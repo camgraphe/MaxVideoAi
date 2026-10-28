@@ -7,8 +7,7 @@ import { isPlaceholderMediaUrl, isTemporaryProviderMediaUrl, normalizeMediaUrl }
 export type GalleryVariant = 'desktop' | 'mobile' | 'responsive';
 export type GalleryFeedType = 'video' | 'image';
 
-export function orderGalleryGroups(groups: GroupSummary[], feedType: GalleryFeedType): GroupSummary[] {
-  if (feedType !== 'video') return groups;
+export function orderGalleryGroups(groups: GroupSummary[]): GroupSummary[] {
   // A render keeps its chronological position when it moves from local state
   // to history. Identity breaks timestamp ties independently of either list.
   return [...groups].sort((a, b) => {

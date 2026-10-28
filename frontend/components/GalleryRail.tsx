@@ -66,7 +66,7 @@ export function GalleryRail({
   }, [responsiveVariant]);
   const isDesktopVariant = variant === 'desktop' || (responsiveVariant && responsiveDesktop);
   const copy = t('workspace.generate.galleryRail', DEFAULT_GALLERY_COPY) as GalleryCopy;
-  const { data, error, isLoading, isValidating, setSize, mutate, stableJobs } = useInfiniteJobs(24, feedSurface ? { surface: feedSurface } : { type: feedType });
+  const { data, error, isLoading, isValidating, size, setSize, mutate, stableJobs } = useInfiniteJobs(24, feedSurface ? { surface: feedSurface } : { type: feedType });
   const [backgroundWarmCount, setBackgroundWarmCount] = useState(INITIAL_EAGER_PREVIEW_COUNT);
   const hasEngineRegistry = Array.isArray(engineRegistry) && engineRegistry.length > 0;
   const { data: enginesData } = useEngines('video', { includeAverages: false, enabled: !hasEngineRegistry });
@@ -154,8 +154,8 @@ export function GalleryRail({
     const nonCurated = [...normalizedActiveGroups, ...normalizedHistoricalGroups].filter(
       (group) => !group.hero.job?.curated
     );
-    return orderGalleryGroups(nonCurated.length ? nonCurated : [...normalizedActiveGroups, ...normalizedHistoricalGroups], feedType);
-  }, [feedType, normalizedActiveGroups, normalizedHistoricalGroups]);
+    return orderGalleryGroups(nonCurated.length ? nonCurated : [...normalizedActiveGroups, ...normalizedHistoricalGroups]);
+  }, [normalizedActiveGroups, normalizedHistoricalGroups]);
   const renderedGroups = useMemo(() => (hasMounted ? combinedGroups : []), [combinedGroups, hasMounted]);
   useEffect(() => {
     if (feedType !== 'video') return undefined;
@@ -202,7 +202,7 @@ export function GalleryRail({
   const lastPage = data?.[data.length - 1];
   const hasMore = Boolean(lastPage?.nextCursor);
   const isInitialLoading = hasMounted && isLoading && filteredJobs.length === 0;
-  const isFetchingMore = hasMounted && isValidating && filteredJobs.length > 0;
+  const isFetchingMore = hasMounted && isValidating && filteredJobs.length > 0 && !data?.[size - 1];
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [snackbar, setSnackbar] = useState<SnackbarState | null>(null);
   const {
