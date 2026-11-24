@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { uploadImageToStorage, type UploadResult } from '@/server/storage';
+import { PRIVATE_DERIVATIVE_WRITE, readVideoDerivativeSource } from './video-derivative-source';
 import { normalizeMediaUrl } from '@/lib/media';
 import { ensureExecutableFfmpegPath } from '@/server/ffmpeg-runtime';
 
@@ -52,6 +53,7 @@ type EnsureThumbnailOptions = {
   storeImage?: (data: Buffer) => Promise<UploadResult>;
   jobId: string;
   userId?: string | null;
+  privateOutput?: boolean;
   videoUrl: string;
   aspectRatio?: string | null;
   seekSec?: number | null;
@@ -85,6 +87,7 @@ export async function ensureJobThumbnail(options: EnsureThumbnailOptions): Promi
   try {
     const upload = await captureThumbnailFromVideo({
       storeImage: options.storeImage,
+      privateOutput: options.privateOutput,
       jobId,
       userId: userId ?? undefined,
       videoUrl,
@@ -93,8 +96,8 @@ export async function ensureJobThumbnail(options: EnsureThumbnailOptions): Promi
     });
     if (!upload) return null;
     return normalizeMediaUrl(upload.url) ?? upload.url;
-  } catch (error) {
-    console.warn('[thumbnails] failed to create thumbnail', { jobId, videoUrl, error });
+  } catch {
+    console.warn('[thumbnails] failed to create thumbnail', { jobId });
     return null;
   }
 }
@@ -103,6 +106,7 @@ async function captureThumbnailFromVideo(params: {
   storeImage?: (data: Buffer) => Promise<UploadResult>;
   jobId: string;
   userId?: string;
+  privateOutput?: boolean;
   videoUrl: string;
   aspectRatio?: string;
   seekSec?: number;
@@ -123,16 +127,11 @@ async function captureThumbnailFromVideo(params: {
   const outputPath = path.join(tempDir, 'thumb.jpg');
 
   try {
-    const response = await fetch(params.videoUrl);
-    if (!response.ok) {
-      console.warn('[thumbnails] failed to fetch video for thumbnail', {
-        jobId: params.jobId,
-        status: response.status,
-      });
-      return null;
-    }
-    const buffer = Buffer.from(await response.arrayBuffer());
-    await writeFile(inputPath, buffer);
+    const source = await readVideoDerivativeSource({
+      url: params.videoUrl, userId: params.userId, signal: AbortSignal.timeout(60_000),
+    });
+    if (!source) return null;
+    await writeFile(inputPath, source.bytes);
 
     const seeks =
       typeof params.seekSec === 'number' && Number.isFinite(params.seekSec)
@@ -165,6 +164,7 @@ async function captureThumbnailFromVideo(params: {
       userId: params.userId,
       prefix: 'renders',
       fileName: `${params.jobId}.jpg`,
+      ...(source.privateRead || params.privateOutput ? PRIVATE_DERIVATIVE_WRITE : {}),
     });
     return upload;
   } finally {

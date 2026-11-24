@@ -17,6 +17,7 @@ type RouteParams = {
 };
 
 type ThumbnailRow = {
+  visibility: string | null;
   job_id: string;
   user_id: string | null;
   surface: string | null;
@@ -68,7 +69,7 @@ export async function POST(req: NextRequest, props: RouteParams) {
     const rows = await query<ThumbnailRow>(
       `SELECT job_id, user_id, surface, video_url, audio_url,
               to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url,
-              aspect_ratio, thumb_url, render_ids, duration_sec, status
+              aspect_ratio, thumb_url, render_ids, duration_sec, status, visibility
          FROM app_jobs
         WHERE job_id = $1
         LIMIT 1`,
@@ -84,6 +85,7 @@ export async function POST(req: NextRequest, props: RouteParams) {
     }
 
     const nextThumbUrl = await ensureJobThumbnail({
+      privateOutput: job.visibility === 'private',
       jobId: job.job_id,
       userId: job.user_id ?? undefined,
       videoUrl: job.video_url,

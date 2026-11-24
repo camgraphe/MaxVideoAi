@@ -17,6 +17,7 @@ type FetchOptions = {
   userId?: string | null;
   aspectRatio?: string | null;
   existingThumbUrl?: string | null;
+  privateOutput?: boolean;
   currentJobStatus?: string | null;
   settingsSnapshot?: unknown;
 };
@@ -136,6 +137,7 @@ export async function fetchFalJobMedia(options: FetchOptions): Promise<FetchResu
 
   if (videoUrl && (!thumbUrl || thumbUrl.startsWith('/assets/'))) {
     const generatedThumb = await ensureJobThumbnail({
+      privateOutput: options.privateOutput,
       jobId: options.jobId,
       userId: options.userId ?? undefined,
       videoUrl,

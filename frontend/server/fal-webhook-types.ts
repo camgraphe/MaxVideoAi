@@ -18,6 +18,7 @@ export type AppJobRow = {
   aspect_ratio: string | null;
   preview_frame: string | null;
   message: string | null;
+  visibility?: string | null;
   has_audio: boolean | null;
   render_ids: unknown;
   hero_render_id: string | null;
