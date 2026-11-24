@@ -103,19 +103,33 @@ test('real Fal finalization persists measured facts and measurement absence keep
     '@/server/video-keyframes': 'export const generateAndPersistJobKeyframes = async () => {};',
     '@/server/video-preview': 'export const generateAndPersistJobPreviewVideo = async () => {};',
     '@/server/fal-job-sync': 'export const fetchFalJobMedia = async () => ({ videoUrl: fixture.url, thumbUrl: "https://owned.test/thumb.jpg", videoMediaFacts: fixture.facts });',
-    '@/server/media/detect-has-audio': 'export const detectHasAudioStream = async () => false; export const detectVideoDimensions = async () => ({ width:1280,height:720 });',
+    '@/server/media/detect-has-audio': 'export const detectHasAudioStream = async (url) => { fixture.audioProbes.push(url); return null; }; export const detectVideoDimensions = async () => ({ width:1280,height:720 });',
     '@/server/media-library': 'export const upsertLegacyJobOutputs = async (value) => fixture.outputs.push(value);',
     './upscale-duration-integrity': 'export const checkUpscaleDuration = async () => "complete"; export const rejectTruncatedUpscale = async () => {};',
     './fal-webhook-image-output': 'export const persistFalWebhookImageOutputs = async () => { throw Error("Unexpected image"); };',
   };
-  for (const [measured, recovery] of [[true, false], [false, false], [true, true], [false, true]]) {
+  const audible = factsFromProbe({ streams: [{ codec_type: 'video', duration: '15.001' }, { codec_type: 'audio' }] }, facts.original)!;
+  const silent = facts;
+  const { hasAudio: _, ...legacy } = facts;
+  const { hasAudio: __, ...legacyAudible } = { ...audible, audioDurationSec: 15 };
+  const other = { ...audible, original: { ...audible.original, url: libraryUrl } };
+  for (const [measured, outputFacts, audio, priorAudio, recovery] of [
+    [audible, audible, true, false, false],
+    [audible, audible, true, false, true],
+    [legacyAudible, legacyAudible, true, false, true],
+    [silent, silent, false, true, false],
+    [legacy, legacy, null, false, true],
+    [undefined, null, null, false, false],
+    [undefined, null, null, false, true],
+    [other, null, null, false, true],
+  ] as const) {
     const updates: unknown[][] = [];
-    const fixture = { url: originalUrl, facts: measured ? facts : undefined, recovery,
+    const fixture = { url: originalUrl, facts: measured, recovery, audioProbes: [] as string[],
       env: { S3_PUBLIC_BASE_URL: 'https://owned.test' },
       result: recovery ? {} : { video: { url: 'https://provider.test/source.mp4' }, thumb_url: 'https://owned.test/thumb.jpg' },
       outputs: [] as any[], query: async (sql: string, params: unknown[]) => {
         if (sql.startsWith('SELECT')) return [{ job_id: 'job', user_id: 'owner', engine_id: 'minimax-h3', engine_label: 'MiniMax H3', status: 'running',
-          progress: 30, payment_status: 'paid_wallet', duration_sec: 10, video_url: null, render_ids: [], has_audio: false, created_at: '2026-09-11T12:00:00Z' }];
+          progress: 30, payment_status: 'paid_wallet', duration_sec: 10, video_url: null, render_ids: [], has_audio: priorAudio, created_at: '2026-09-11T12:00:00Z' }];
         if (sql.startsWith('UPDATE app_jobs')) { updates.push(params); return [{ job_id: 'job' }]; }
         if (sql.startsWith('UPDATE provider_attempts') || sql.startsWith('INSERT INTO fal_queue_log')) return [];
         throw new Error('Unexpected SQL boundary');
@@ -125,7 +139,10 @@ test('real Fal finalization persists measured facts and measurement absence keep
     assert.equal(updates[0][1], 'completed');
     assert.equal(fixture.outputs[0].status, 'completed');
     assert.equal(fixture.outputs[0].duration_sec, 10);
-    assert.equal(fixture.outputs[0].video_media_facts?.durationSec ?? null, measured ? 15.001 : null);
+    assert.equal(updates[0][3], originalUrl);
+    assert.equal(updates[0][12], audio);
+    assert.deepEqual(fixture.audioProbes, audio === null ? [originalUrl] : []);
+    assert.deepEqual(fixture.outputs[0].video_media_facts, outputFacts);
   }
 });
 

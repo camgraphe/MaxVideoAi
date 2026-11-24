@@ -414,12 +414,11 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     nextStatus === 'failed' &&
     (!nextThumbUrl || !resolvedThumbUrl || (resolvedThumbUrl && isPlaceholderThumbnail(resolvedThumbUrl)));
 
-  let detectedHasAudio: boolean | null = null;
-  if (shouldClearVideo || isImageEngine) {
-    detectedHasAudio = false;
-  } else if (finalVideoUrl && (!job.has_audio || finalVideoUrl !== job.video_url)) {
-    detectedHasAudio = await detectHasAudioStream(finalVideoUrl);
-  }
+  // The stored original can require a read grant. Prefer its local copy probe when available.
+  const measuredVideo = readGeneratedVideoFacts(videoMediaFacts, finalVideoUrl ?? '');
+  const measuredHasAudio = measuredVideo?.hasAudio ?? (measuredVideo?.audioDurationSec != null ? true : null);
+  const detectedHasAudio = shouldClearVideo || isImageEngine ? false : measuredHasAudio ??
+    (finalVideoUrl && (!job.has_audio || finalVideoUrl !== job.video_url) ? await detectHasAudioStream(finalVideoUrl) : null);
 
   let detectedAspectRatio: string | null = null;
   let detectedDimensions: { width: number; height: number } | null = null;
@@ -563,7 +562,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     user_id: job.user_id,
     surface: isImageEngine ? 'image' : 'video',
     video_url: shouldClearVideo ? null : finalVideoUrl ?? job.video_url,
-    video_media_facts: readGeneratedVideoFacts(videoMediaFacts, finalVideoUrl ?? ''),
+    video_media_facts: measuredVideo,
     audio_url: null,
     thumb_url: shouldClearThumb ? null : finalThumbUrl ?? job.thumb_url,
     preview_frame: shouldClearThumb ? null : finalPreviewFrame ?? job.preview_frame,
