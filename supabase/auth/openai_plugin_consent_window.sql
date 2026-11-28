@@ -26,7 +26,10 @@ BEGIN
     'withinTenMinutes', (SELECT count(*) FROM cohort WHERE registered >= p_from
                             AND registered BETWEEN granted_at - interval '10 minutes' AND granted_at),
     'members', (SELECT coalesce(jsonb_agg(jsonb_build_object(
-        'key', encode(sha256(convert_to(user_id::text, 'UTF8')), 'hex'), 'since', granted_at)), '[]') FROM bounded)
+        'key', encode(sha256(convert_to(b.user_id::text, 'UTF8')), 'hex'), 'since', b.granted_at,
+        'session_seen', EXISTS (SELECT 1 FROM auth.sessions s WHERE s.user_id=b.user_id AND s.oauth_client_id=client
+                        AND s.created_at >= b.granted_at AND s.created_at < p_until)
+      )), '[]') FROM bounded b)
   ) INTO result;
   RETURN result;
 END;

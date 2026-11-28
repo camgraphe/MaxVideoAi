@@ -12,6 +12,7 @@ test('published plugin cohort joins post-consent actions and owned jobs, isolate
   await pool.query(`
     CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth;
     CREATE TABLE auth.users(id uuid PRIMARY KEY, created_at timestamptz);
+    CREATE TABLE auth.sessions(user_id uuid, oauth_client_id uuid, created_at timestamptz);
     CREATE TABLE auth.oauth_consents(user_id uuid, client_id uuid, granted_at timestamptz, revoked_at timestamptz);
     CREATE TABLE mcp_audit_events(event_type text,user_id text,oauth_client_id text,created_at timestamptz,outcome text,tool_name text,error_code text);
     CREATE TABLE mcp_generation_quotes(quote_id text,user_id text,oauth_client_id text,created_at timestamptz,auth_origin text,job_id text,state text,expires_at timestamptz);
@@ -43,6 +44,7 @@ test('published plugin cohort joins post-consent actions and owned jobs, isolate
   const params=[client,from,until];
   const cohort=(await pool.query(COHORT_SQL,[...params,JSON.stringify(consent.members),'1 day'])).rows[0].result;
   assert.deepEqual([cohort.initialized,cohort.active,cohort.quoted,cohort.submitted,cohort.ready],[2,1,1,1,1]);
+  assert.equal(cohort.sessionWithoutInit,0);
   assert.equal(cohort.medianSeconds,240); assert.equal(cohort.returnedWeek,1); assert.equal(cohort.eligibleWeek,1);
   assert.deepEqual(cohort.journeys,[{path:'Connexion seule',accounts:1},{path:'Modèles',accounts:1}]);
   assert.equal(cohort.timeline.length,19); assert.equal(cohort.timeline[0].granted,2);
@@ -51,4 +53,14 @@ test('published plugin cohort joins post-consent actions and owned jobs, isolate
   assert.equal(activity.calls,6); assert.equal(activity.technical,2);
   const production=(await pool.query(PRODUCTION_SQL,params)).rows[0].result;
   assert.deepEqual(production.surfaces,[{surface:'video',ready:1,failed:0,pending:0,submitted:1}]);
+  const laterUser = '00000000-0000-0000-0000-000000000003';
+  await pool.query("INSERT INTO auth.users VALUES ($1,'2025-01-03Z')",[laterUser]);
+  await pool.query("INSERT INTO auth.oauth_consents VALUES ($1,$2,'2025-01-03Z',NULL)",[laterUser,client]);
+  await pool.query("INSERT INTO auth.sessions VALUES ($1,$2,'2025-01-03T01:00Z')",[laterUser,client]);
+  const refreshed=(await pool.query('SELECT public.openai_plugin_consent_window($1,$2) AS value',[from,until])).rows[0].value;
+  const observed=(await pool.query(COHORT_SQL,[...params,JSON.stringify(refreshed.members),'1 day'])).rows[0].result;
+  assert.equal(refreshed.grants,3);
+  assert.equal(observed.sessionWithoutInit,1);
+  assert.equal(observed.initialized,2);
+
 });

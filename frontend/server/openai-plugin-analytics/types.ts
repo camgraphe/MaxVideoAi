@@ -9,11 +9,11 @@ export function reportingWindow(range: unknown, now = new Date()) {
 }
 
 export type Consent = { linked: number; grants: number; revoked: number; newAccounts: number; withinTenMinutes: number };
-export type Member = { key: string; since: string };
+export type Member = { key: string; since: string; session_seen: boolean };
 export type Bucket = { start: string; granted: number; active: number };
 export type Cohort = {
   journeys: { path: string; accounts: number }[];
-  initialized: number; active: number; quoted: number; submitted: number; ready: number;
+  initialized: number; sessionWithoutInit: number; active: number; quoted: number; submitted: number; ready: number;
   eligibleWeek: number; returnedWeek: number; medianSeconds: number | null; timeline: Bucket[];
 };
 export type Tool = { name: string; accounts: number; calls: number; failures: number };

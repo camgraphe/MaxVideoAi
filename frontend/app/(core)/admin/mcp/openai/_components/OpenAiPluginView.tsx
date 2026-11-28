@@ -67,7 +67,7 @@ export function OpenAiPluginView({ report }: { report: PluginReport }) {
           </table></div></details></> : missing}
       </Panel>
       <Panel title="Points à examiner">
-        <div className={s.issue}><strong>{consent && cohort ? number(consent.grants-cohort.initialized) : '—'}</strong><div><b>Autorisations sans connexion observée</b><small>Vérifier le retour de connexion, puis le premier appel.</small></div></div>
+        <div className={s.issue}><strong>{consent && cohort ? number(consent.grants-cohort.initialized) : '—'}</strong><div><b>Autorisations sans connexion observée</b><small>{consent && cohort ? `${cohort.sessionWithoutInit} avec session OAuth retrouvée · ${consent.grants-cohort.initialized-cohort.sessionWithoutInit} sans session retrouvée.` : 'Session OAuth et initialisation du serveur.'}</small></div></div>
         <div className={s.issue}><strong>{number(production?.expired)}</strong><div><b>Devis expirés sans génération</b><small>{number(production?.pending)} devis encore confirmables.</small></div></div>
         <div className={s.issue}><strong>{number(activity?.failures)}</strong><div><b>Appels en erreur</b><small>{activity ? `${number(activity.calls - activity.failures)} appels réussis sur ${number(activity.calls)}.` : 'Journal indisponible.'}</small></div></div>
         {activity && activity.errors.length > 0 && <details className={s.details} open><summary>Causes signalées</summary><div className={s.scroll}><table><thead><tr><th>Outil / erreur</th><th>Appels</th><th>Comptes</th></tr></thead>

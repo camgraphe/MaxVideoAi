@@ -628,7 +628,10 @@ sur la période, la cohorte reste indisponible et les totaux indépendants reste
 
 L'activation suit une initialisation puis un outil réussi, à l'exception des
 appels de statut. Une préparation peut écrire son devis avant d'enregistrer le
-succès de l'outil. Les jobs sont joints au devis et à son propriétaire.
+succès de l'outil. Pour les autorisations sans initialisation, une session OAuth retrouvée
+indique qu'une session de ce client existe encore et a été créée après le
+consentement dans la fenêtre. Une absence peut refléter la rétention Auth.
+Les jobs sont joints au devis et à son propriétaire.
 La rétention en deuxième semaine exige 14 jours d'observation. L'export horodaté
 sert aux comparaisons ultérieures, car le statut des devis, des jobs et des
 consentements peut évoluer. Tester avec `tests/openai-plugin-dashboard-postgres.test.ts`.

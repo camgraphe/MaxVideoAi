@@ -28,7 +28,7 @@ SELECT jsonb_build_object(
 
 export const COHORT_SQL = `
 WITH members AS MATERIALIZED (
- SELECT key, since FROM jsonb_to_recordset($4::jsonb) m(key text,since timestamptz)
+ SELECT key, since, session_seen FROM jsonb_to_recordset($4::jsonb) m(key text,since timestamptz,session_seen boolean)
 ), events AS MATERIALIZED (
  SELECT m.key, e.created_at, e.event_type, e.tool_name
  FROM mcp_audit_events e JOIN members m ON m.key = encode(sha256(convert_to(e.user_id,'UTF8')),'hex')
@@ -58,12 +58,12 @@ WITH members AS MATERIALIZED (
  SELECT coalesce(p.path,CASE WHEN i.key IS NULL THEN 'Autorisation seule' ELSE 'Connexion seule' END) AS path,
         count(*) AS accounts FROM members m LEFT JOIN paths p USING(key) LEFT JOIN init i USING(key) GROUP BY 1
 ), accounts AS (
- SELECT m.key, m.since, i.first_init,
+ SELECT m.key, m.since, m.session_seen, i.first_init,
         min(e.created_at) AS first_use,
         bool_or(e.created_at >= m.since + interval '7 days' AND e.created_at < m.since + interval '14 days') AS used_week
  FROM members m LEFT JOIN init i USING(key)
  LEFT JOIN useful e ON e.key=m.key
- GROUP BY m.key,m.since,i.first_init
+ GROUP BY m.key,m.since,m.session_seen,i.first_init
 ), quotes AS (
  SELECT a.key, count(*) AS quotes, count(DISTINCT j.job_id) AS jobs,
         count(DISTINCT j.job_id) FILTER (WHERE j.status='completed') AS ready
@@ -80,6 +80,7 @@ WITH members AS MATERIALIZED (
  LEFT JOIN steps s ON s.since >= tick AND s.since < tick + $5::interval GROUP BY tick
 )
 SELECT jsonb_build_object(
+ 'sessionWithoutInit',count(*) FILTER(WHERE session_seen AND first_init IS NULL),
  'initialized',count(first_init),'active',count(first_use),'quoted',count(*) FILTER(WHERE quotes>0),
  'submitted',count(*) FILTER(WHERE jobs>0),'ready',count(*) FILTER(WHERE ready>0),
  'medianSeconds',round((percentile_cont(0.5) WITHIN GROUP(ORDER BY extract(epoch FROM first_use-since)))::numeric),

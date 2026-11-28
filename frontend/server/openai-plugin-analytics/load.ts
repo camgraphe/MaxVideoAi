@@ -28,7 +28,7 @@ async function readConsents(from: string, until: string): Promise<Consent & { me
   const counts = ['linked', 'grants', 'newAccounts', 'withinTenMinutes', 'revoked'];
   if (!data || counts.some(k => !Number.isSafeInteger(data[k]) || data[k] < 0)
       || !Array.isArray(data.members) || data.members.length !== Math.min(data.grants, 10_000)
-      || data.members.some((m: Member) => !m || !/^[a-f0-9]{64}$/.test(m.key) || !Number.isFinite(Date.parse(m.since)))) {
+      || data.members.some((m: Member) => !m || typeof m.session_seen !== 'boolean' || !/^[a-f0-9]{64}$/.test(m.key) || !Number.isFinite(Date.parse(m.since)))) {
     throw new Error('Invalid consent report');
   }
   return data;
