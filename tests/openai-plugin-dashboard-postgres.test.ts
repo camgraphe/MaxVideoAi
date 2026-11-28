@@ -43,7 +43,8 @@ test('published plugin cohort joins post-consent actions and owned jobs, isolate
   const params=[client,from,until];
   const cohort=(await pool.query(COHORT_SQL,[...params,JSON.stringify(consent.members),'1 day'])).rows[0].result;
   assert.deepEqual([cohort.initialized,cohort.active,cohort.quoted,cohort.submitted,cohort.ready],[2,1,1,1,1]);
-  assert.equal(cohort.medianSeconds,240); assert.equal(cohort.returnedWeek,1); assert.equal(cohort.eligibleWeek,2);
+  assert.equal(cohort.medianSeconds,240); assert.equal(cohort.returnedWeek,1); assert.equal(cohort.eligibleWeek,1);
+  assert.deepEqual(cohort.journeys,[{path:'Connexion seule',accounts:1},{path:'Modèles',accounts:1}]);
   assert.equal(cohort.timeline.length,19); assert.equal(cohort.timeline[0].granted,2);
   assert.equal(cohort.timeline[1].granted,0);
   const activity=(await pool.query(ACTIVITY_SQL,params)).rows[0].result;

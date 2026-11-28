@@ -74,17 +74,22 @@ export function OpenAiPluginView({ report }: { report: PluginReport }) {
           <tbody>{activity.errors.map(e => <tr key={e.tool+':'+e.code}><td>{names[e.tool] ?? e.tool}<small>{e.code}</small></td><td>{e.calls}</td><td>{e.accounts}</td></tr>)}</tbody></table></div></details>}
       </Panel>
     </div>
+    <Panel title="Parcours observés" note="Premier passage dans chaque usage, dans l’ordre. Chaque compte de la cohorte figure une fois.">
+      {cohort && consent ? cohort.journeys.length ? <div className={s.journeys}>{cohort.journeys.map(row =>
+        <div key={row.path}><span>{row.path}</span><b>{number(row.accounts)}</b><small>{percent(row.accounts,consent.grants)}</small></div>
+      )}</div> : <p className={s.empty}>Aucun compte dans cette cohorte.</p> : missing}
+    </Panel>
     <Panel title="Délai et retours"><div className={s.miniGrid}>
       <div><Clock3 /><strong>{delay}</strong><b>Autorisation → premier outil</b><small>Médiane · {number(cohort?.active)} comptes activés</small></div>
       <div><AudioLines /><strong>{number(activity?.recent)}</strong><b>Actifs sur 15 minutes</b><small>Action utile réussie</small></div>
-      <div><UsersRound /><strong>{cohort && cohort.eligibleWeek > 0 ? percent(cohort.returnedWeek,cohort.eligibleWeek) : '—'}</strong><b>Retour en deuxième semaine</b><small>{cohort && !cohort.eligibleWeek ? 'Aucune cohorte âgée de 14 jours dans cette fenêtre' : `${number(cohort?.returnedWeek)} retours / ${number(cohort?.eligibleWeek)} comptes éligibles`}</small></div>
+      <div><UsersRound /><strong>{cohort && cohort.eligibleWeek > 0 ? percent(cohort.returnedWeek,cohort.eligibleWeek) : '—'}</strong><b>Retour en deuxième semaine</b><small>{cohort && !cohort.eligibleWeek ? 'Aucun compte activé en semaine 1 avec 14 jours de recul' : `${number(cohort?.returnedWeek)} retours / ${number(cohort?.eligibleWeek)} comptes éligibles`}</small></div>
     </div></Panel>
     <details className={s.method}><summary>Devis, résultats et périmètre de mesure</summary>
       <p>{number(production?.quotes)} devis · {number(production?.quotingAccounts)} comptes avec devis · {number(consent?.revoked)} révocations · {number(consent?.withinTenMinutes)} comptes créés dans les dix minutes précédant leur autorisation.</p>
       {production && production.surfaces.length > 0 && <table><thead><tr><th>Média</th><th>Lancés</th><th>Prêts</th><th>Échecs</th><th>En cours</th></tr></thead>
         <tbody>{production.surfaces.map(row=><tr key={row.surface}><td>{row.surface}</td><td>{row.submitted}</td><td>{row.ready}</td><td>{row.failed}</td><td>{row.pending}</td></tr>)}</tbody></table>}
       <p>Client OAuth de la fiche officielle. Les visites, installations et minutes de lecture chez OpenAI restent inconnues. Un compte technique peut figurer dans les totaux. Les autorisations reflètent les consentements conservés par Auth.</p>
-      <p>Le parcours suit les mêmes comptes après leur consentement. Une action utile est un appel d’outil réussi hors interrogation de statut. Les médias proviennent des jobs rattachés aux devis OAuth. Le retour couvre les jours 7 à 13 révolus depuis le consentement.</p>
+      <p>Le parcours suit les mêmes comptes après leur consentement. Une action utile est un appel d’outil réussi hors interrogation de statut. Les médias proviennent des jobs rattachés aux devis OAuth. Le retour couvre les jours 7 à 13 révolus parmi les comptes activés en première semaine et observables pendant 14 jours.</p>
     </details>
   </div>;
 }

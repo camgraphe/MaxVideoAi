@@ -36,13 +36,33 @@ WITH members AS MATERIALIZED (
    AND e.created_at >= m.since AND e.outcome='success'
 ), init AS (
  SELECT key,min(created_at) AS first_init FROM events WHERE event_type='connection_initialized' GROUP BY key
+), useful AS (
+ SELECT e.key,e.created_at,e.tool_name FROM events e JOIN init i USING(key)
+ WHERE e.event_type='tool_call' AND ${meaningful} AND e.created_at >= i.first_init
+), categories AS (
+ SELECT key, min(created_at) AS first_at, CASE
+   WHEN tool_name IN ('list_models','get_model_details','recommend_models') THEN 'Modèles'
+   WHEN tool_name IN ('calculate_project_budget','compare_generation_prices','create_topup_link') THEN 'Budget'
+   WHEN tool_name ~ 'reference|list_media' THEN 'Références'
+   WHEN tool_name ~ 'character|recast' THEN 'Personnages'
+   WHEN tool_name ~ 'audio|voice' THEN 'Audio'
+   WHEN tool_name ~ 'subtitle|caption|transcri' THEN 'Sous-titres'
+   WHEN tool_name ~ 'studio|montage|export' THEN 'Montage'
+   WHEN tool_name IN ('prepare_generation','confirm_generation') THEN 'Génération'
+   WHEN tool_name ~ 'download|present_generation|recent_generations' THEN 'Résultats'
+   ELSE 'Autres outils' END AS category
+ FROM useful GROUP BY key,category
+), paths AS (
+ SELECT key,string_agg(category,' → ' ORDER BY first_at,category) AS path FROM categories GROUP BY key
+), journeys AS (
+ SELECT coalesce(p.path,CASE WHEN i.key IS NULL THEN 'Autorisation seule' ELSE 'Connexion seule' END) AS path,
+        count(*) AS accounts FROM members m LEFT JOIN paths p USING(key) LEFT JOIN init i USING(key) GROUP BY 1
 ), accounts AS (
  SELECT m.key, m.since, i.first_init,
         min(e.created_at) AS first_use,
         bool_or(e.created_at >= m.since + interval '7 days' AND e.created_at < m.since + interval '14 days') AS used_week
  FROM members m LEFT JOIN init i USING(key)
- LEFT JOIN events e ON e.key=m.key AND e.event_type='tool_call' AND ${meaningful}
-                      AND e.created_at >= i.first_init
+ LEFT JOIN useful e ON e.key=m.key
  GROUP BY m.key,m.since,i.first_init
 ), quotes AS (
  SELECT a.key, count(*) AS quotes, count(DISTINCT j.job_id) AS jobs,
@@ -63,8 +83,9 @@ SELECT jsonb_build_object(
  'initialized',count(first_init),'active',count(first_use),'quoted',count(*) FILTER(WHERE quotes>0),
  'submitted',count(*) FILTER(WHERE jobs>0),'ready',count(*) FILTER(WHERE ready>0),
  'medianSeconds',round((percentile_cont(0.5) WITHIN GROUP(ORDER BY extract(epoch FROM first_use-since)))::numeric),
- 'eligibleWeek',count(*) FILTER(WHERE since + interval '14 days' <= $3::timestamptz),
- 'returnedWeek',count(*) FILTER(WHERE since + interval '14 days' <= $3::timestamptz AND used_week),
+ 'eligibleWeek',count(*) FILTER(WHERE since + interval '14 days' <= $3::timestamptz AND first_use < since + interval '7 days'),
+ 'returnedWeek',count(*) FILTER(WHERE since + interval '14 days' <= $3::timestamptz AND first_use < since + interval '7 days' AND used_week),
+ 'journeys',(SELECT coalesce(jsonb_agg(to_jsonb(journeys) ORDER BY accounts DESC,path),'[]') FROM journeys),
  'timeline',(SELECT jsonb_agg(to_jsonb(buckets) ORDER BY start) FROM buckets)
 ) AS result FROM steps`;
 

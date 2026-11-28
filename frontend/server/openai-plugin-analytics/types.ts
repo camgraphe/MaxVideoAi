@@ -12,6 +12,7 @@ export type Consent = { linked: number; grants: number; revoked: number; newAcco
 export type Member = { key: string; since: string };
 export type Bucket = { start: string; granted: number; active: number };
 export type Cohort = {
+  journeys: { path: string; accounts: number }[];
   initialized: number; active: number; quoted: number; submitted: number; ready: number;
   eligibleWeek: number; returnedWeek: number; medianSeconds: number | null; timeline: Bucket[];
 };
