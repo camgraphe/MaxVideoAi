@@ -185,6 +185,39 @@ for (const engineId of ['wan-3', 'wan-3-prime']) {
   });
 }
 
+test('VideoRouter accounts for the purchased host even without a current routing profile', async () => {
+  const job = { ...baseJob, provider: 'videorouter', engine_id: 'minimax-h3-max', engine_label: 'MiniMax H3 Max' };
+  const purchasedModel = 'minimax/h3-max/sandbase';
+  let breakdown: { provider_model: string | null; provider_cost_usd_effective: number } | undefined;
+  const response = await runAlibabaModelStudioPoll({ provider: 'videorouter', deps: {
+    claimPollFn: allowGenerationPoll,
+    queryFn: async (sql, params) => {
+      if (sql.includes('ORDER BY updated_at ASC')) return [job] as never;
+      if (sql.includes('FROM provider_attempts pa')) {
+        assert.deepEqual(params, [job.job_id, job.provider, job.provider_job_id]);
+        return [{ id: 34, attempt_index: 1, provider_model: purchasedModel }] as never;
+      }
+      if (sql.includes("SET status = 'completed'")) {
+        breakdown = JSON.parse(String(params?.[3]));
+        return [{ job_id: job.job_id }] as never;
+      }
+      return [] as never;
+    },
+    getVideoRouterClientFn: () => ({
+      createVideo: async () => assert.fail('Accounting must not create a video'),
+      getTask: async () => ({ providerJobId: job.provider_job_id, status: 'completed', rawStatus: 'completed',
+        videoUrl: 'https://provider.example/output.mp4', usage: null, message: null, raw: {}, providerCostUsd: 0.648 }),
+    }),
+    ensureFastStartVideoFn: async () => 'https://media.example/owned.mp4',
+    detectVideoDimensionsFn: async () => null, ensureJobThumbnailFn: async () => null,
+    upsertLegacyJobOutputsFn: async () => {}, generateAndPersistJobPreviewVideoFn: async () => null,
+    generateAndPersistJobKeyframesFn: async () => null,
+  } });
+  assert.equal((await response.json()).updates, 1);
+  assert.equal(breakdown?.provider_model, purchasedModel);
+  assert.equal(breakdown.provider_cost_usd_effective, 0.648);
+});
+
 test('HappyHorse completion still copies the original output and accounts only for generated seconds', async () => {
   const job = { ...baseJob, engine_id: 'happy-horse-1-1', engine_label: 'HappyHorse 1.1', duration_sec: 5,
     settings_snapshot: { inputMode: 't2v', core: { durationSec: 5, resolution: '720p' } } };
