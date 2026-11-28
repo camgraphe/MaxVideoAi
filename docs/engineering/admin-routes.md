@@ -612,3 +612,23 @@ reservation transaction. Replays, dispatch and refunds reuse that record. The ad
 matches the receipt's owner and job to a single quote. Old clients and historical receipts have
 no platform icon unless that confirmation recorded a platform. Login provider and payment method
 are independent. Mobile Create routes are delivered separately from the Studio routes.
+
+### Analytics du plugin OpenAI
+
+`/admin/mcp/openai` et son export JSON exigent le même accès admin. Le serveur
+utilise l'identifiant OAuth du paquet publié pour attribuer les appels et les devis.
+La période est bornée à 30 jours et commence au plus tôt au relevé de publication.
+Les lectures de Neon et de Supabase restent indépendantes en cas de panne.
+
+Appliquer la fonction Auth de `supabase/auth/openai_plugin_consent_window.sql`
+au projet Supabase du client. Le service reçoit temporairement des empreintes de
+comptes et leurs dates de consentement pour joindre les événements dans Neon.
+Seuls les agrégats sont transmis au navigateur. Au-delà de 10 000 consentements
+sur la période, la cohorte reste indisponible et les totaux indépendants restent visibles.
+
+L'activation suit une initialisation puis un outil réussi, à l'exception des
+appels de statut. Une préparation peut écrire son devis avant d'enregistrer le
+succès de l'outil. Les jobs sont joints au devis et à son propriétaire.
+La rétention en deuxième semaine exige 14 jours d'observation. L'export horodaté
+sert aux comparaisons ultérieures, car le statut des devis, des jobs et des
+consentements peut évoluer. Tester avec `tests/openai-plugin-dashboard-postgres.test.ts`.

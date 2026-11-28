@@ -17,3 +17,8 @@ Do not run `supabase db push` to migrate MaxVideoAI application tables.
 Auth consent/session records. It creates no application tables and changes no
 user sessions. Follow [the OAuth verification guide](../docs/engineering/mcp-oauth-verification.md)
 before applying it. A checked-in SQL file is not evidence that it is installed.
+
+`auth/openai_plugin_consent_window.sql` supplies the private admin plugin report
+with counts and bounded pseudonymous cohort keys for the directory's published
+OAuth client. Apply this Auth-only function explicitly. Only the backend service
+role can call it. The browser and JSON export receive aggregates.
