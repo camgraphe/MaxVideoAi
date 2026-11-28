@@ -14,7 +14,7 @@ test('published plugin cohort joins post-consent actions and owned jobs, isolate
     CREATE TABLE auth.users(id uuid PRIMARY KEY, created_at timestamptz);
     CREATE TABLE auth.sessions(user_id uuid, oauth_client_id uuid, created_at timestamptz);
     CREATE TABLE auth.oauth_consents(user_id uuid, client_id uuid, granted_at timestamptz, revoked_at timestamptz);
-    CREATE TABLE mcp_audit_events(event_type text,user_id text,oauth_client_id text,created_at timestamptz,outcome text,tool_name text,error_code text);
+    CREATE TABLE mcp_audit_events(event_type text,user_id text,oauth_client_id text,created_at timestamptz,outcome text,tool_name text,error_code text,id bigserial);
     CREATE TABLE mcp_generation_quotes(quote_id text,user_id text,oauth_client_id text,created_at timestamptz,auth_origin text,job_id text,state text,expires_at timestamptz);
     CREATE TABLE app_jobs(job_id text,user_id text,created_at timestamptz,status text,surface text);
     INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001','2025-01-01T00:03Z'),('00000000-0000-0000-0000-000000000002','2024-01-01Z');
@@ -62,5 +62,24 @@ test('published plugin cohort joins post-consent actions and owned jobs, isolate
   assert.equal(refreshed.grants,3);
   assert.equal(observed.sessionWithoutInit,1);
   assert.equal(observed.initialized,2);
+
+  await pool.query(`INSERT INTO mcp_audit_events (event_type,user_id,oauth_client_id,created_at,outcome,tool_name,error_code)
+    SELECT 'tool_call',u,$1,at::timestamptz,outcome,tool,'REFERENCE_INVALID' FROM (VALUES
+      ('a','2025-01-19T16:00Z','failure','prepare_generation'),
+      ('a','2025-01-19T16:10Z','failure','prepare_generation'),
+      ('a','2025-01-19T16:11Z','success','prepare_generation'),
+      ('b','2025-01-19T19:00Z','failure','prepare_generation'),
+      ('b','2025-01-19T19:01Z','success','list_models'),
+      ('b','2025-01-19T20:00Z','success','prepare_generation'),
+      ('c','2025-01-19T23:55Z','failure','recommend_models'),
+      ('d','2025-01-19T23:56Z','failure','get_generation_status')) AS e(u,at,outcome,tool)`,[client]);
+  const friction=(await pool.query(ACTIVITY_SQL,params)).rows[0].result.friction;
+  assert.deepEqual(friction,{affected:3,recovered:1,unobserved:1,observing:1,repeated:1});
+  await pool.query(`INSERT INTO mcp_generation_quotes VALUES
+    ('prior','00000000-0000-0000-0000-000000000001',$1,'2024-12-31Z','oauth','prior','accepted','2025-01-10Z');
+  `,[client]);
+  await pool.query(`INSERT INTO app_jobs VALUES('prior','00000000-0000-0000-0000-000000000001','2025-01-02Z','completed','image')`);
+  const delivered=(await pool.query(PRODUCTION_SQL,params)).rows[0].result;
+  assert.deepEqual([delivered.quotes,delivered.convertedAccounts,delivered.launchAccounts,delivered.readyAccounts,delivered.repeatDays],[2,1,1,1,1]);
 
 });

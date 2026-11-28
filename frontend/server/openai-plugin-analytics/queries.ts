@@ -4,7 +4,7 @@ const meaningful = "tool_name <> 'get_account_status' AND tool_name !~ '_status$
 
 export const ACTIVITY_SQL = `
 WITH events AS MATERIALIZED (
- SELECT event_type, user_id, tool_name, outcome, error_code, created_at
+ SELECT id, event_type, user_id, tool_name, outcome, error_code, created_at
  FROM mcp_audit_events WHERE oauth_client_id = $1 AND created_at >= $2 AND created_at < $3
 ), tools AS (
  SELECT tool_name AS name, count(*) AS calls, count(DISTINCT user_id) AS accounts,
@@ -13,6 +13,24 @@ WITH events AS MATERIALIZED (
 ), errors AS (
  SELECT tool_name AS tool, coalesce(error_code, 'UNKNOWN') AS code, count(*) AS calls, count(DISTINCT user_id) AS accounts
  FROM events WHERE event_type = 'tool_call' AND outcome = 'failure' GROUP BY 1,2
+), tool_stream AS (
+ SELECT user_id, tool_name, outcome, created_at, id,
+        min(created_at) FILTER (WHERE outcome='success') OVER (
+          PARTITION BY user_id,tool_name ORDER BY created_at,id ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING
+        ) AS next_success,
+        lag(created_at) OVER (PARTITION BY user_id,tool_name,outcome,error_code ORDER BY created_at,id) AS previous_same
+ FROM events WHERE event_type='tool_call' AND ${meaningful} AND user_id IS NOT NULL
+), last_error AS (
+ SELECT DISTINCT ON (user_id) user_id,created_at,
+        coalesce(next_success <= created_at + interval '30 minutes',false) AS recovered
+ FROM tool_stream WHERE outcome='failure' ORDER BY user_id,created_at DESC,id DESC
+), friction AS (
+ SELECT count(*) AS affected, count(*) FILTER (WHERE recovered) AS recovered,
+        count(*) FILTER (WHERE NOT recovered AND created_at + interval '30 minutes' <= $3::timestamptz) AS unobserved,
+        count(*) FILTER (WHERE NOT recovered AND created_at + interval '30 minutes' > $3::timestamptz) AS observing,
+        (SELECT count(DISTINCT user_id) FROM tool_stream WHERE outcome='failure'
+           AND previous_same >= created_at - interval '30 minutes') AS repeated
+ FROM last_error
 )
 SELECT jsonb_build_object(
  'initialized', count(DISTINCT user_id) FILTER (WHERE event_type='connection_initialized' AND outcome='success'),
@@ -22,6 +40,7 @@ SELECT jsonb_build_object(
  'recent', count(DISTINCT user_id) FILTER (WHERE event_type='tool_call' AND outcome='success' AND ${meaningful}
                                           AND created_at >= $3::timestamptz - interval '15 minutes'),
  'technical', count(*) FILTER (WHERE event_type='tool_call' AND NOT (${meaningful})),
+ 'friction',(SELECT to_jsonb(friction) FROM friction),
  'tools', (SELECT coalesce(jsonb_agg(to_jsonb(tools) ORDER BY calls DESC,name), '[]') FROM tools),
  'errors', (SELECT coalesce(jsonb_agg(to_jsonb(errors) ORDER BY calls DESC,tool,code), '[]') FROM errors)
 ) AS result FROM events`;
@@ -96,14 +115,26 @@ WITH linked AS (
  FROM mcp_generation_quotes q
  LEFT JOIN app_jobs j ON q.job_id=j.job_id AND q.user_id=j.user_id AND j.created_at < $3
  WHERE q.oauth_client_id=$1 AND q.auth_origin='oauth' AND q.created_at >= $2 AND q.created_at < $3
+), jobs AS MATERIALIZED (
+ SELECT j.job_id,j.user_id,j.created_at,j.surface,j.status
+ FROM app_jobs j JOIN mcp_generation_quotes q ON q.job_id=j.job_id AND q.user_id=j.user_id
+ WHERE q.oauth_client_id=$1 AND q.auth_origin='oauth' AND j.created_at >= $2 AND j.created_at < $3
+), creators AS (
+ SELECT user_id, bool_or(status='completed') AS ready,
+        count(DISTINCT (created_at AT TIME ZONE 'Europe/Madrid')::date) FILTER (WHERE status='completed') AS ready_days
+ FROM jobs GROUP BY user_id
 ), surfaces AS (
  SELECT coalesce(surface,'other') AS surface, count(DISTINCT job_id) AS submitted,
  count(DISTINCT job_id) FILTER (WHERE status='completed') AS ready,
  count(DISTINCT job_id) FILTER (WHERE status IN ('failed','error','cancelled','canceled')) AS failed,
  count(DISTINCT job_id) FILTER (WHERE coalesce(status,'') NOT IN ('completed','failed','error','cancelled','canceled')) AS pending
- FROM linked WHERE job_id IS NOT NULL GROUP BY 1
+ FROM jobs GROUP BY 1
 )
 SELECT jsonb_build_object('quotes',count(*),'quotingAccounts',count(DISTINCT user_id),
+ 'launchAccounts',(SELECT count(*) FROM creators),
+ 'readyAccounts',(SELECT count(*) FROM creators WHERE ready),
+ 'repeatDays',(SELECT count(*) FROM creators WHERE ready_days>=2),
+ 'convertedAccounts',count(DISTINCT user_id) FILTER (WHERE job_id IS NOT NULL),
  'expired',count(*) FILTER(WHERE job_id IS NULL AND (state='expired' OR (state='prepared' AND expires_at <= $3))),
  'pending',count(*) FILTER(WHERE job_id IS NULL AND state='prepared' AND expires_at > $3),
  'surfaces',(SELECT coalesce(jsonb_agg(to_jsonb(surfaces) ORDER BY submitted DESC,surface),'[]') FROM surfaces)

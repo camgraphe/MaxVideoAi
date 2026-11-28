@@ -71,3 +71,10 @@
 .journeys { display:grid; gap:2px; }
 .journeys>div { display:grid; grid-template-columns:minmax(0,1fr) auto 52px; align-items:baseline; gap:8px; padding:7px 0; border-bottom:1px solid var(--tint); font-size:13px; }
 .journeys small { text-align:right; }
+
+.signal { display:flex; align-items:baseline; justify-content:space-between; gap:15px; border-bottom:1px solid var(--tint); padding:8px 0; font-size:13px; }
+.signal strong { font-size:19px; }
+.signal[data-tone=good] strong {color:#238064;}
+.signal[data-tone=attention] strong {color:#b16624;}
+.outcomes { display:flex; gap:6px 12px; flex-wrap:wrap; align-items:baseline; margin:12px 0 7px; font-size:12px; }
+.followUp { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; border-left:3px solid #8773d9; padding:8px 12px; background:var(--tint); border-radius:0 7px 7px 0; font-size:13px; }

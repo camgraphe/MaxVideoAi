@@ -20,6 +20,7 @@ export type Tool = { name: string; accounts: number; calls: number; failures: nu
 export type Failure = { tool: string; code: string; calls: number; accounts: number };
 export type Activity = {
   initialized: number; active: number; calls: number; failures: number; technical: number;
+  friction: { affected: number; recovered: number; unobserved: number; observing: number; repeated: number };
   recent: number; tools: Tool[]; errors: Failure[];
 };
 export type PluginReport = {
@@ -28,6 +29,7 @@ export type PluginReport = {
 };
 
 export type Production = {
+  launchAccounts: number; readyAccounts: number; repeatDays: number; convertedAccounts: number;
   quotes: number; quotingAccounts: number; expired: number; pending: number;
   surfaces: { surface: string; submitted: number; ready: number; failed: number; pending: number }[];
 };

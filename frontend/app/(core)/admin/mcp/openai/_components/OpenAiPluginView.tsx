@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
 import type { Period, PluginReport } from '@/server/openai-plugin-analytics/types';
 import { AcquisitionChart, JourneyBars, number, percent, stamp } from './JourneyCharts';
+import { UsageSignals } from './UsageSignals';
 import s from './plugin.module.css';
 
 const periods: [Period, string][] = [['day','24 h'],['week','7 jours'],['month','30 jours']];
@@ -41,7 +42,7 @@ export function OpenAiPluginView({ report }: { report: PluginReport }) {
       <Kpi label="Comptes liés" value={consent?.linked} detail="Autorisations en cours" color="indigo" icon={<KeyRound />} />
       <Kpi label="Nouveaux comptes" value={consent?.newAccounts} detail="Inscrits puis liés sur la période" color="cyan" icon={<UsersRound />} />
       <Kpi label="Comptes actifs" value={activity?.active} detail="Au moins un outil utile réussi" color="blue" icon={<MousePointer2 />} />
-      <Kpi label="Médias prêts" value={jobs} detail="Issus des devis de la période" color="green" icon={<CircleCheck />} />
+      <Kpi label="Médias prêts" value={jobs} detail="Parmi les jobs lancés sur la période" color="green" icon={<CircleCheck />} />
     </div>
     <div className={s.mainGrid}>
       <Panel title="De l’autorisation au média" note="Comptes ayant autorisé le plugin sur la période.">
@@ -54,6 +55,7 @@ export function OpenAiPluginView({ report }: { report: PluginReport }) {
         </> : missing}
       </Panel>
     </div>
+    <UsageSignals report={report} />
     <div className={s.mainGrid}>
       <Panel title="Usages les plus fréquents" note="Appels de tous les comptes sur la période.">
         {activity ? <>
