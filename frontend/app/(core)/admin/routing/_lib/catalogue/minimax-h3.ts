@@ -45,11 +45,13 @@ function h3GoldQuote(request: ComparisonRequest): CatalogueQuote {
 export function h3MaxFalQuote(request: ComparisonRequest): PurchaseCandidate<'fal'> {
   const resolution = MINIMAX_H3_MAX_RESOLUTIONS.find(value => value === request.resolution.toUpperCase());
   const mode = request.mode;
-  const supported = mode === 't2v' || mode === 'i2v';
+  const supported = mode === 't2v' || mode === 'i2v' || (mode === 'ref2v' &&
+    Number.isSafeInteger(request.referenceTokenBudget) && (request.referenceTokenBudget ?? -1) >= 0);
   const excluded = h3Profile(request) ?? (!supported ? 'Fal reference mode requires a trusted token budget' : null)
     ?? (!resolution ? 'Unsupported H3 Max resolution' : null);
   const cost = !excluded && supported && resolution
-    ? calculateMinimaxH3MaxProviderCost({ mode, resolution, durationSec: request.durationSec }) : null;
+    ? calculateMinimaxH3MaxProviderCost({ mode, resolution, durationSec: request.durationSec,
+      referenceTokenBudget: mode === 'ref2v' ? request.referenceTokenBudget : undefined }) : null;
   return { provider: 'fal', terminal: true, tariff: 'Fal MiniMax H3 Max · standard rate', excluded,
     sourceUrl: 'https://fal.ai/models/minimax/h3-max/' + (mode === 't2v' ? 'text-to-video' : mode === 'ref2v' ? 'reference-to-video' : 'image-to-video'),
     costMicros: cost ? Math.round(cost.providerCostUsd * 1e6) : null };

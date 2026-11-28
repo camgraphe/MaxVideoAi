@@ -79,5 +79,14 @@ test('H3 WaveSpeed quote stays within the observed options, media roles and edit
     assert.ok(!offer || offer.costMicros === null && offer.excluded, JSON.stringify(change));
   }
   const max = quoteComparisonRequest({ ...balancedReference, engineId: 'minimax-h3-max' });
-  assert.equal(max?.candidates.some(row => row.provider === 'videorouter'), false);
+  assert.equal(max?.candidates.find(row => row.provider === 'videorouter')?.costMicros, null);
+  const exact = { ...balancedReference, engineId: 'minimax-h3-max', resolution: '768p', aspectRatio: '16:9',
+    durationSec: 10, images: 2, referenceTokenBudget: 3200 } as const;
+  const quoted = quoteComparisonRequest(exact);
+  assert.equal(quoted?.baselineMicros, 800_000);
+  assert.equal(quoted?.candidates.find(row => row.provider === 'videorouter')?.costMicros, 656_000);
+  for (const change of [{ h3PromptExpansion: 'quality' }, { h3PromptExpansion: 'disabled' }, { referenceTokenBudget: undefined },
+    { aspectRatio: 'auto' }, { images: 4 }, { hasAudioReference: true }, { hasVideo: true }, { ownedReferenceImages: false }]) {
+    assert.equal(quoteComparisonRequest({ ...exact, ...change })?.candidates.find(row => row.provider === 'videorouter')?.costMicros, null);
+  }
 });

@@ -4,7 +4,7 @@ import { markProviderAttemptFailed } from '../provider-attempts';
 
 type Stop = { jobId: string; userId: string; message: string; attemptId: number | null; errorCode: string; errorClass: 'invalid' | 'refused' };
 type Intent = { job_id: string; user_id: string; message: string; attempt_id: string | null };
-const eligible = `j.surface='video' AND j.engine_id IN ('kling-v4','minimax-h3') AND j.provider_job_id IS NULL AND j.payment_status='paid_wallet'`;
+const eligible = `j.surface='video' AND j.engine_id IN ('kling-v4','minimax-h3','minimax-h3-max') AND j.provider_job_id IS NULL AND j.payment_status='paid_wallet'`;
 // Keep the persisted Kling marker readable across deployments.
 const markerKey = "CASE j.engine_id WHEN 'kling-v4' THEN 'klingV4WalletStop' ELSE 'videoRouterWalletStop' END";
 const marker = `(j.settings_snapshot->(${markerKey}))`;

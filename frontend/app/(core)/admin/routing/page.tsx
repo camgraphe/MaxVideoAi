@@ -1,5 +1,6 @@
 import { klingV4VideoRouterEnabled } from '@/server/video-providers/videorouter/kling-v4';
 import { minimaxH3VideoRouterEnabled } from '@/server/video-providers/videorouter/minimax-h3';
+import { h3MaxSandBaseEnabled } from '@/server/video-providers/videorouter/minimax-h3-max';
 import Link from 'next/link';
 import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
 import { requireAdmin } from '@/server/admin';
@@ -49,6 +50,8 @@ export default async function AdminVideoRoutingPage({ searchParams }: { searchPa
           ? 'SandBase when cheaper · Fal backup within ceiling' : 'fal direct'}</span>
         <span><strong>MiniMax H3</strong> · {minimaxH3VideoRouterEnabled()
           ? 'WaveSpeed when cheaper · Fal backup within ceiling' : 'Fal direct'}</span>
+        <span><strong>MiniMax H3 Max</strong> · {h3MaxSandBaseEnabled()
+          ? 'SandBase for eligible Balanced image references · Fal backup within ceiling' : 'Fal direct'}</span>
       </div>
       <WanReplay requested={params.replay === 'wan-prime'} />
       <RoutingHistory jobs={jobs} />

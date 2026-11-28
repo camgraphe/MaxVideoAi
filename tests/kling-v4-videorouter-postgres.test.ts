@@ -12,6 +12,7 @@ import { getDb } from '../frontend/src/lib/db';
 import { ENV } from '../frontend/src/lib/env';
 import { klingV4SandBasePlan, klingV4SandBaseProjection } from '../frontend/src/server/video-providers/videorouter/kling-v4';
 import { createPaidGenerationTestSchema, startDisposablePostgres } from './helpers/disposable-postgres';
+import { h3MaxSandBasePlan, h3MaxSandBaseProjection } from '../frontend/src/server/video-providers/videorouter/minimax-h3-max';
 
 const storageOrigin = 'https://kling-read-fixture.s3.us-east-1.amazonaws.com';
 const storedImages = Array.from({ length: 8 }, (_, i) => storageOrigin + '/media-assets/fixture-user/' + (i + 1) + '.jpg');
@@ -106,6 +107,24 @@ test('Kling price preflight checks the quoted host, each requested dimension and
   }
 });
 
+test('H3 Max admits only ordered images, Balanced, fixed framing and a trusted token budget', () => {
+  const base = request('h3-max', 100, images.slice(0, 2)).falPayload;
+  const payload = { ...base, engineId: 'minimax-h3-max', resolution: '768P', durationSec: 10, durationOption: 10,
+    inputs: base.inputs!.map(input => ({ ...input, slotId: 'reference_image_urls' })) };
+  const shape = h3MaxSandBaseProjection(payload, 3200)!;
+  assert.deepEqual(shape.urls, payload.referenceImages);
+  assert.equal(h3MaxSandBasePlan(shape, 1_000_000)?.candidates[0].costMicros, 656_000);
+  assert.equal(h3MaxSandBasePlan({ ...shape, referenceTokenBudget: 5096 }, 1_000_000)?.baselineMicros, 820_000);
+  assert.equal(h3MaxSandBaseProjection(payload), null);
+  for (const variation of [{ audio: false }, { seed: 0 }, { aspectRatio: 'auto' }, { resolution: '480P' },
+    { referenceImages: [...payload.referenceImages!].reverse() }, { durationOption: 15 }, { fps: 30 },
+    { extraInputValues: { prompt_expansion_mode: 'disabled' } }, { extraInputValues: { prompt_expansion_mode: 'quality' } },
+    { inputs: [...payload.inputs, { ...payload.inputs[0], slotId: 'reference_audio_urls', kind: 'audio' as const }] },
+    { inputs: payload.inputs.map(input => ({ ...input, assetId: 'duplicate' })) }]) {
+    assert.equal(h3MaxSandBaseProjection({ ...payload, ...variation }, 3200), null);
+  }
+});
+
 const purchaseProfiles = [
   { engineId: 'kling-v4', label: 'Kling V4', resolution: '720p', ratio: '16:9', count: 3, duration: 3,
     flag: 'KLING_V4_VIDEOROUTER_CANARY', host: 'sandbase', model: 'kuaishou/kling-v4.0/sandbase', hostModel: 'sandbase/kling-v4.0',
@@ -115,11 +134,16 @@ const purchaseProfiles = [
     flag: 'MINIMAX_H3_VIDEOROUTER_CANARY', host: 'wavespeed', model: 'minimax/h3/wavespeed', hostModel: 'wavespeed/minimax-h3-native',
     falModel: 'minimax/h3/reference-to-video', slot: 'reference_image_urls', estimate: 0.41, finalCost: 0.405,
     marker: 'videoRouterWalletStop', partialBudget: 44 },
+  { engineId: 'minimax-h3-max', label: 'MiniMax H3 Max', resolution: '768P', ratio: '16:9', count: 2, duration: 10,
+    flag: 'MINIMAX_H3_MAX_VIDEOROUTER_CANARY', host: 'sandbase', model: 'minimax/h3-max/sandbase', hostModel: 'sandbase/h3-max',
+    falModel: 'minimax/h3-max/reference-to-video', slot: 'reference_image_urls', estimate: 0.648, finalCost: 0.648,
+    marker: 'videoRouterWalletStop', partialBudget: 70 },
 ] as const;
 
 test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and ambiguous submissions', async t => {
   const pg = await startDisposablePostgres('kling-v4-videorouter');
   const env = { DATABASE_URL: pg.databaseUrl, KLING_V4_VIDEOROUTER_CANARY: 'public', MINIMAX_H3_VIDEOROUTER_CANARY: 'public', VIDEOROUTER_API_KEY: 'offline',
+    MINIMAX_H3_MAX_VIDEOROUTER_CANARY: 'public',
     S3_BUCKET: 'kling-read-fixture', S3_REGION: 'us-east-1', S3_PUBLIC_BASE_URL: storageOrigin,
     S3_ACCESS_KEY_ID: 'fixture-access', S3_SECRET_ACCESS_KEY: 'fixture-secret' };
   const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
@@ -153,7 +177,8 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
     { ...purchaseProfiles[1], count: 8, ratio: '4:3', resolution: '768P', estimate: 0.82, finalCost: 0.81 },
     { ...purchaseProfiles[1], count: 8, duration: 11, ratio: '1:1', resolution: '768P', estimate: 0.891, finalCost: 0.891 }].flatMap(profile => {
     if (profile.count === 8) return ['success', profile.duration === 11 ? 'estimate' : 'quota'].map(scenario => ({ profile, scenario }));
-    const profileScenarios = [...scenarios, 'text-fallback', 'frames-fallback'];
+    const profileScenarios = profile.engineId === 'minimax-h3-max' ? [...scenarios, 'mismatched-asset', 'quality', 'no-token-budget']
+      : [...scenarios, 'text-fallback', 'frames-fallback'];
     if (profile.engineId === 'minimax-h3') profileScenarios.push('mismatched-asset', 'fal-cheaper', 'fal-over-ceiling');
     return profileScenarios.map(scenario => ({ profile, scenario }));
   });
@@ -171,11 +196,13 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
       Object.assign(params.falPayload, { engineId: profile.engineId, durationSec: profile.duration, durationOption: String(profile.duration),
         resolution: profile.resolution, aspectRatio: profile.ratio, referenceImages: orderedImages.slice(),
         inputs: params.falPayload.inputs!.slice(0, profile.count).map(input => ({ ...input, slotId: profile.slot })),
-        ...(profile.engineId === 'minimax-h3' ? { extraInputValues: { prompt_expansion_mode: 'balanced' } } : {}) });
+        ...(profile.engineId !== 'kling-v4' ? { extraInputValues: { prompt_expansion_mode: scenario === 'quality' ? 'quality' : 'balanced' } } : {}) });
+      if (profile.engineId === 'minimax-h3-max' && scenario !== 'no-token-budget')
+        params.pricing.meta = { request: { referenceTokenBudget: 3200 } };
       params.falInputSummary.referenceImageCount = profile.count;
       params.pricing.base.seconds = profile.duration;
       if (scenario === 'mismatched-asset') params.falPayload.inputs![0].assetId = 'unrelated-asset';
-      const nativeOnly = ['other-settings', 'flag-off', 'external-image', 'mismatched-asset', 'fal-cheaper'].includes(scenario);
+      const nativeOnly = ['other-settings', 'flag-off', 'external-image', 'mismatched-asset', 'fal-cheaper', 'quality', 'no-token-budget'].includes(scenario);
       const textOnly = scenario === 'text-fallback';
       const frames = scenario === 'frames-fallback';
       const falModel = textOnly ? profile.falModel.replace('reference-to-video','text-to-video')
@@ -206,7 +233,7 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
       }
       if (scenario === 'other-settings') {
         // This valid setting is native-only. Direct Fal must receive the exact original shape.
-        params.effectiveResolution = profile.engineId === 'minimax-h3' ? '2K' : '4k';
+        params.effectiveResolution = profile.engineId === 'minimax-h3-max' ? '1080P' : profile.engineId === 'minimax-h3' ? '2K' : '4k';
         params.falPayload.resolution = params.effectiveResolution;
         params.falPayload.aspectRatio = '9:16';
         params.aspectRatio = '9:16';
@@ -231,6 +258,7 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
           falPosts++;
           assert.equal(url.pathname, '/' + falModel);
           if (profile.engineId === 'minimax-h3') assert.equal(body.prompt_expansion_mode, 'balanced');
+          if (profile.engineId === 'minimax-h3-max') assert.equal(body.prompt_expansion_mode, scenario === 'quality' ? 'quality' : 'balanced');
           if (frames) assertReferenceTransport([body[profile.engineId === 'minimax-h3' ? 'image_url' : 'start_image_url'], body.end_image_url], images.slice(0,2));
           if (!textOnly && !frames) assertReferenceTransport(body[profile.slot], original.referenceImages!);
           else assert.equal(body[profile.slot], undefined);
@@ -246,6 +274,7 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
         assert.equal(body.generate_audio, undefined);
         assert.equal(body.model, profile.model);
         assert.equal(body.prompt_extend, profile.engineId === 'minimax-h3' ? true : undefined);
+        assert.equal(body.prompt_expansion_mode, undefined);
         if (frames) assertReferenceTransport([body.start_image_url, body.end_image_url], images.slice(0,2));
         if (!textOnly && !frames) assertReferenceTransport(body.input_references.map((item: {image_url: {url:string}}) => item.image_url.url), orderedImages);
         else assert.equal(body.input_references, undefined);
@@ -303,6 +332,12 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
         assert.equal(attempts[0].status, 'accepted');
         assert.equal(attempts[0].provider_model, profile.model);
         const snapshot = attempts[0].request_snapshot;
+        if (profile.engineId === 'minimax-h3-max') {
+          assert.equal(snapshot.promptExpansionMode, 'balanced');
+          assert.equal(snapshot.expansionSource, 'sandbase_default');
+          assert.equal(snapshot.referenceTokenBudget, 3200);
+          assert.equal(snapshot.purchaseRouting.baselineMicros, 800_000);
+        }
         if (profile.engineId === 'minimax-h3') {
           assert.equal(snapshot.promptExpansionMode, 'balanced');
           assert.equal(snapshot.providerPromptExtend, true);

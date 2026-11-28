@@ -10,6 +10,7 @@ import { createPinnedVideoRouterClient, VideoRouterSubmitError } from '@/server/
 import { stopFalBackedWalletPurchase } from '@/server/video-providers/videorouter/fal-backed-wallet-stop';
 import { falBackedVideoRouterProfile } from '@/server/video-providers/videorouter/fal-backed-profiles';
 import { minimaxH3OwnedReferences } from '@/server/video-providers/videorouter/minimax-h3-owned-references';
+import { isH3SourceOperation } from '@/lib/h3-source-operations';
 import { buildPersistedVideoJobResponse, type PersistedVideoJob } from './persisted-video-job';
 import { persistDirectProviderAcceptance } from './direct-provider-acceptance';
 import type { GenerateProviderSubmissionParams, GenerateProviderSubmissionResult } from './video-provider-submission';
@@ -71,22 +72,29 @@ Promise<GenerateProviderSubmissionResult | null> {
       RETURNING id`, [jobId, userId, provider]);
     return rows.length === 1;
   }
-  const projection = profile.project(params.falPayload);
+  const pricedRequest = params.pricing.meta?.request;
+  const tokenBudget = pricedRequest && typeof pricedRequest === 'object' && 'referenceTokenBudget' in pricedRequest
+    ? pricedRequest.referenceTokenBudget : undefined;
+  const projection = profile.project(params.falPayload, typeof tokenBudget === 'number' ? tokenBudget : undefined);
   const matches = projection && params.mode === projection.mode && params.audioEnabled !== false && !params.negativePrompt &&
     params.cfgScale == null && params.prompt === params.falPayload.prompt && params.durationSec === projection.durationSec &&
     params.effectiveResolution?.trim().toLowerCase() === projection.resolution && (params.aspectRatio ?? null) === projection.aspectRatio &&
     (!params.imageUrl || (projection.mode === 'i2v' && params.imageUrl.trim() === projection.urls[0]));
   const verified = matches && projection.urls.every(url => Boolean(ownedMediaStorageKeyForUrl({ url, userId }))) &&
-    (params.engineId !== 'minimax-h3' || !projection.urls.length || await minimaxH3OwnedReferences(userId, params.falPayload.inputs ?? [], queryFn));
+    (params.engineId === 'kling-v4' || !projection.urls.length || await minimaxH3OwnedReferences(userId, params.falPayload.inputs ?? [], queryFn));
   const verifiedFacts = verified ? {
     engineId: params.engineId, mode: projection.mode, durationSec: projection.durationSec, promptLength: projection.prompt.length,
     resolution: projection.resolution, aspectRatio: projection.aspectRatio, referenceImageCount: projection.referenceImageCount,
     ownedReferenceImages: true, hasSeed: false, unreviewedOptions: false, audioEnabled: true,
     ...(projection.promptExtend !== undefined ? { promptExpansionMode: projection.promptExtend ? 'balanced' : 'disabled', providerPromptExtend: projection.promptExtend } : {}),
+    ...(params.engineId === 'minimax-h3-max' ? { promptExpansionMode: 'balanced', expansionSource: 'sandbase_default',
+      referenceTokenBudget: projection.referenceTokenBudget } : {}),
     hasStartImage: projection.mode === 'i2v', hasEndImage: projection.mode === 'i2v' && projection.urls.length === 2,
     referenceVideoCount: 0, referenceAudioCount: 0,
   } : null;
-  const providerModel = (profile.falEndpoints as Readonly<Record<string, string>>)[params.mode];
+  const operation = params.falPayload.operation;
+  const providerModel = params.engineId === 'minimax-h3-max' && params.mode === 'v2v' && isH3SourceOperation(operation)
+    ? 'minimax/h3-max/' + operation.slice(3) : (profile.falEndpoints as Readonly<Record<string, string>>)[params.mode];
   const plan = verified && profile.enabled() ? profile.plan(projection, customerPurchaseCeiling(params.pricing), Date.now()) : null;
   if (!projection || !plan || plan.order[0] === 'fal') {
     // Native-only requests and equally or more expensive broker offers use the original Fal request.

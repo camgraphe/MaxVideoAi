@@ -22,7 +22,7 @@ export function quoteComparisonRequest(request: ComparisonRequest, cards = catal
   const quote = baselineOffers(request);
   if (!quote) return null;
   const candidates: (PurchaseCandidate<PurchaseProviderKey> & Pick<CatalogueQuote, 'excludedAtEveryRatio'>)[] = [...quote.candidates];
-  if (request.engineId === 'minimax-h3' || request.engineId === 'kling-v4') {
+  if (request.engineId === 'minimax-h3' || request.engineId === 'minimax-h3-max' || request.engineId === 'kling-v4') {
     candidates.unshift(falBackedBrokerOffer(request));
   } else if (isWan3EngineId(request.engineId) && !candidates.some(c => c.provider === 'videorouter')) {
     const excluded = videoRouterWanExclusion(request);

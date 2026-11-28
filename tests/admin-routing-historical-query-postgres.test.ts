@@ -204,6 +204,22 @@ test('Madrid boundaries, private media roles, final owner, credits and measured 
     }
   });
 
+  await t.test('H3 Max replay carries the SandBase default and the trusted image budget into the comparison', async () => {
+    const engine = 'minimax-h3-max';
+    const settings = { ...basicSettings(engine), inputMode: 'ref2v' };
+    const id = await insert({ engine, provider: 'videorouter', settings, created: '2026-10-29T09:00:00Z' });
+    await attempt(id, 1, 'videorouter', 'completed', { engineId: engine, mode: 'ref2v', resolution: '768p',
+      aspectRatio: '16:9', durationSec: 10, promptLength: 32, ownedReferenceImages: true, hasSeed: false,
+      unreviewedOptions: false, audioEnabled: true, referenceImageCount: 2, referenceVideoCount: 0, referenceAudioCount: 0,
+      hasStartImage: false, hasEndImage: false, promptExpansionMode: 'balanced', expansionSource: 'sandbase_default',
+      referenceTokenBudget: 3200 }, 'private-remote', 'minimax/h3-max/sandbase');
+    const rows = await loadHistoricalReplayGroups('2026-10-02','2026-11-01',execute);
+    const request = rows.find(row => row.engineId === engine && row.bucketAt === '2026-10-29T09:00:00Z')?.request;
+    assert.equal(request?.h3PromptExpansion, 'balanced');
+    assert.equal(request.referenceTokenBudget, 3200);
+    assert.equal(request.ownedReferenceImages, true);
+  });
+
   await t.test('H3 replay requires attested ownership, eligible options and the reviewed native or WaveSpeed model', async () => {
     const engine = 'minimax-h3';
     const fal = 'minimax/h3/reference-to-video';

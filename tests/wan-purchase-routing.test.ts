@@ -186,7 +186,8 @@ test('Wan Prime pilots require admin preproduction access and keep the installed
     process.env.VERCEL_ENV = 'production';
     assert.equal(route(true, 'wan-3'), undefined);
     const map = installedRoutes();
-    assert.equal(map.length, 9);
+    assert.equal(map.length, 10);
+    assert.deepEqual(map.find(row => row.engineId === 'minimax-h3-max')?.installedTargets, ['videorouter', 'fal']);
     assert.deepEqual(map.find(row => row.engineId === 'kling-v4')?.installedTargets, ['videorouter', 'fal']);
     assert.deepEqual(map.find(row => row.engineId === 'wan-3')?.installedTargets, ['videorouter', 'alibaba_model_studio', 'fal']);
   } finally {
