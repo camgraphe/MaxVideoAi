@@ -6,7 +6,7 @@ import type { WanPurchaseCanary } from '@/server/video-providers/router';
 import { nextPurchaseProvider, purchaseRoutingSnapshot, type PurchaseDecision } from '@/lib/video-purchase-decision';
 export { resolveWanMediaInputs as resolveAlibabaSubmissionMediaInputs } from '@/lib/video-routing/wan-media';
 import { wanRequestFacts, type WanRequestFacts } from '@/lib/video-routing/wan-request';
-import { buildWanPurchaseDecision } from './wan-purchase-routing';
+import { buildWanPurchaseDecision, readWanFirstFrameAspectRatio } from './wan-purchase-routing';
 import type { GeneratePayload, GenerateResult } from '@/lib/fal';
 import { query } from '@/lib/db';
 import type { NormalizedVideoProviderTask, VideoProviderKey } from '@/server/video-providers/types';
@@ -331,9 +331,14 @@ export async function submitAlibabaModelStudioGenerateTask(params: WanSubmission
     imageUrl: media.startImageUrl ?? undefined, endImageUrl: media.endImageUrl ?? undefined,
   };
   const facts = route.family === 'wan3' ? wanRequestFacts(wanPayload, media, params.negativePrompt) : null;
-  if (facts?.mode === 'ref2v' && media.referenceImages.length) {
-    facts.ownedReferenceImages = media.referenceImages.every(image =>
-      Boolean((deps.ownedMediaStorageKeyForUrlFn ?? ownedMediaStorageKeyForUrl)({ url: image.url, userId: params.userId })));
+  if (facts && facts.images > 0) {
+    const imageUrls = [media.startImageUrl, media.endImageUrl, ...media.referenceImages.map(image => image.url)];
+    const storageKey = deps.ownedMediaStorageKeyForUrlFn ?? ownedMediaStorageKeyForUrl;
+    facts.ownedReferenceImages = imageUrls.every(url => url === null || Boolean(storageKey({ url, userId: params.userId })));
+  }
+  if (params.purchaseCanary === 'with-videorouter' && facts?.mode === 'i2v' && facts.ownedReferenceImages &&
+      media.startImageUrl && facts.aspectRatio && !['auto', 'adaptive'].includes(facts.aspectRatio)) {
+    facts.firstFrameAspectRatio = await readWanFirstFrameAspectRatio(params.engineId, params.userId, media.startImageUrl, queryFn);
   }
   const decision = facts ? buildWanPurchaseDecision(params, facts) : null;
   const active = Boolean(params.purchaseCanary && decision?.canaryEligible);
@@ -413,7 +418,7 @@ async function submitWanAttempt(
       referenceAudioCount: media.referenceAudio.length,
       promptLength: params.prompt.length,
       ...(context.facts ? { trimmedPromptLength: context.facts.promptCharacters,
-        ownedReferenceImages: context.facts.ownedReferenceImages, hasSeed: context.facts.hasSeed,
+        ownedReferenceImages: context.facts.ownedReferenceImages, firstFrameAspectRatio: context.facts.firstFrameAspectRatio, hasSeed: context.facts.hasSeed,
         promptExpansionEnabled: context.facts.promptExpansionEnabled, unreviewedWanOptions: context.facts.hasUnpricedOptions } : {}),
       estimatedProviderCostUsd: costMicros == null ? estimate.providerCostUsd : costMicros / 1e6,
       ...(plan ? { purchaseRouting: purchaseRoutingSnapshot(plan, active ? 'canary' : 'shadow') } : {}),
@@ -458,7 +463,7 @@ async function submitWanAttempt(
       videorouter: deps.getVideoRouterClientFn, apimart: deps.getApimartClientFn, alibaba_model_studio: deps.getAlibabaModelStudioClientFn,
     });
     sent = true;
-    const task = await client.createVideo(transport.payload);
+    const task = await client.createVideo(transport.payload, { firstFrameAspectRatio: context.facts?.firstFrameAspectRatio, maximumMicros: costMicros });
     acceptedProviderJobId = task.providerJobId;
     acceptedTask = task;
   } catch (error) {

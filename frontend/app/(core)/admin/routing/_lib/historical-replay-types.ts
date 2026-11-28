@@ -16,6 +16,7 @@ export type HistoricalReplayGroup = {
   request: ComparisonRequest | null;
   ceilingMicros: number | null;
   missingReason?: string;
+  videoRouterRefused?: boolean;
 };
 
 export type ReplayChoice = {

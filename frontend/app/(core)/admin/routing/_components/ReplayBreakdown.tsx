@@ -51,7 +51,7 @@ export function ReplayBreakdown({ report, labels, onEngine }: {
       {report.excludedReasons.length > 0 && <details><summary>Exclusion reasons ({report.excludedReasons.length})</summary>
         <ul>{report.excludedReasons.map(row => <li key={row.reason}><strong>{row.reason}</strong><small>{row.jobs} jobs</small></li>)}</ul>
       </details>}
-      <p>Profiles group requests with matching settings. Historical ownership comes from recorded jobs. Purchase costs use estimated rate cards. Candidate access, supplier balances and delivery outcomes are unverified.</p>
+      <p>Recorded jobs identify the serving supplier. Comparisons use published rates and the standard VideoRouter fee. A delivered aspect ratio alone cannot establish the original framing for a substitution. Recorded failed VideoRouter attempts are excluded from the replay for those jobs.</p>
     </section>
   </div>;
 }

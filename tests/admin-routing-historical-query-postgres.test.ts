@@ -171,8 +171,12 @@ test('Madrid boundaries, private media roles, final owner, credits and measured 
       assert.equal(trace.excludedReason, null);
       if (row.engineId === 'kling-v4') {
         assert.equal(row.request?.images, 3);
-        if (row.request?.ownedReferenceImages) {
-          assert.equal(row.jobs, row.historicalProvider === 'fal' ? 2 : 1);
+        if (row.videoRouterRefused) {
+          assert.equal(trace.historicalProvider, 'fal');
+          assert.deepEqual(trace.installed?.order, ['fal']);
+          assert.equal(report.totals.installedSavingsMicros, 0);
+        } else if (row.request?.ownedReferenceImages) {
+          assert.equal(row.jobs, 1);
           assert.equal(row.request.hasSeed, false);
           assert.equal(trace.installed?.provider, 'videorouter');
           assert.equal(trace.historicalMicros, row.historicalProvider === 'fal' ? 785_000 : 683_932);
@@ -194,7 +198,8 @@ test('Madrid boundaries, private media roles, final owner, credits and measured 
         assert.equal(trace.installed.costMicros, 113_263);
       } else {
         assert.equal(row.request?.promptExpansionEnabled, undefined);
-        assert.equal(trace.offers.some(offer => offer.provider === 'videorouter'), false);
+        assert.ok(trace.offers.find(offer => offer.provider === 'videorouter')?.reason);
+        assert.equal(report.totals.installedSavingsMicros, 0);
       }
     }
   });
@@ -240,10 +245,49 @@ test('Madrid boundaries, private media roles, final owner, credits and measured 
     const report = buildHistoricalReplay(groups);
     const qualified = report.traces.filter(row => row.installed?.provider === 'videorouter');
     assert.deepEqual(qualified.map(row => [row.historicalProvider, row.jobs, row.historicalMicros]).sort(),
-      [['fal', 2, 750_000], ['videorouter', 1, 615_000]]);
+      [['fal', 1, 750_000], ['videorouter', 1, 615_000]]);
     assert.ok(qualified.every(row => row.profile?.aspectRatio === '21:9' && row.profile.observedAspectRatio === '26:15' &&
       row.installed?.costMicros === 615_000));
-    assert.equal(report.totals.installedSavingsMicros, 270_000);
+    assert.equal(report.totals.installedSavingsMicros, 135_000);
+  });
+
+  await t.test('new mode receipts establish exact H3, Kling and Wan inputs; older missing ownership and muted requests do not earn savings', async () => {
+    const created = '2026-10-30T17:04:00Z';
+    const base = { resolution: '480p', aspectRatio: '16:9', durationSec: 10,
+      promptLength: 14, trimmedPromptLength: 14, ownedReferenceImages: true, hasSeed: false,
+      unreviewedOptions: false, unreviewedWanOptions: false, audioEnabled: true,
+      hasStartImage: false, hasEndImage: false, referenceImageCount: 0, referenceAudioCount: 0, referenceVideoCount: 0 };
+    const rows = [
+      { engine: h3, provider: 'fal', mode: 't2v', model: 'minimax/h3/text-to-video',
+        facts: { promptExpansionMode: 'disabled', providerPromptExtend: false }, price: 410_000 },
+      { engine: 'kling-v4', provider: 'fal', mode: 'i2v', model: 'kling/v4/image-to-video',
+        facts: { resolution: '1080p', aspectRatio: null, hasStartImage: true, hasEndImage: true }, price: 2_047_438 },
+      { engine: wan, provider: 'alibaba_model_studio', mode: 'ref2v', model: 'wan3.0-video',
+        facts: { promptExpansionEnabled: true, resolution: '1080p', referenceImageCount: 1, durationSec: 15 }, price: 1_356_075 },
+      { engine: wan, provider: 'alibaba_model_studio', mode: 'ref2v', model: 'wan3.0-video',
+        facts: { promptExpansionEnabled: true, aspectRatio: '9:16', referenceImageCount: 7, durationSec: 27 }, price: 611_618 },
+      { engine: wan, provider: 'alibaba_model_studio', mode: 'i2v', model: 'wan3.0-video',
+        facts: { promptExpansionEnabled: true, hasStartImage: true, firstFrameAspectRatio: '16:9' }, price: 226_525 },
+    ];
+    for (const row of rows) {
+      const settings = { ...basicSettings(row.engine), inputMode: row.mode };
+      const facts = { ...base, ...row.facts, engineId: row.engine, mode: row.mode };
+      const job = await insert({ created, engine: row.engine, provider: row.provider, settings, price: { currency: 'USD', totalCents: 500 } });
+      await attempt(job, 1, row.provider, 'completed', facts, 'private-remote', row.model);
+      if (row.engine === wan && row.mode === 'i2v') {
+        for (const change of [{ firstFrameAspectRatio: null }, { ownedReferenceImages: null }, { audioEnabled: false }]) {
+          const legacy = await insert({ created, engine: wan, provider: row.provider, settings, price: { currency: 'USD', totalCents: 500 } });
+          await attempt(legacy, 1, row.provider, 'completed', { ...facts, ...change }, 'private-remote', row.model);
+        }
+      }
+    }
+    const groups = (await loadHistoricalReplayGroups('2026-10-02', '2026-11-01', execute)).filter(g => g.bucketAt === '2026-10-30T17:00:00Z');
+    assert.equal(groups.reduce((count, g) => count + g.jobs, 0), rows.length + 3);
+    const report = buildHistoricalReplay(groups);
+    assert.deepEqual(report.traces.filter(t => t.installed?.provider === 'videorouter').map(t => t.installed!.costMicros).sort((a,b) => a-b),
+      rows.map(row => row.price).sort((a,b) => a-b));
+    assert.equal(report.traces.filter(t => t.engineId === wan && t.mode === 'i2v' && t.installed?.provider === 'alibaba_model_studio').length, 3);
+    assert.doesNotMatch(JSON.stringify(groups), /private|https/);
   });
 
 });

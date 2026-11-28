@@ -32,20 +32,26 @@ test('historical costing uses the delivered supplier tariff and shares a single 
 });
 
 test('delivered H3 price survives loss of original framing, substitution needs separate proof', () => {
-  const ref = {...textClip, engineId:'minimax-h3', mode:'ref2v', resolution:'480P', durationSec:15, images:2,
+  const ref = {...textClip, engineId:'minimax-h3', mode:'ref2v', resolution:'480P', durationSec:10, images:2,
     requestedRatioVerified:false, aspectRatio:null, observedAspectRatio:'26:15', h3PromptExpansion:'balanced', promptCharacters:120};
   const unknown = {...ref,resolution:'768P',observedAspectRatio:'16:9',h3PromptExpansion:'disabled'};
-  const rows = [group(ref,{jobs:3,historicalProvider:'fal'}),group(unknown,{historicalProvider:'fal'}),
+  const rows = [group(ref,{jobs:21,historicalProvider:'fal'}),group({...ref,images:3},{jobs:10,historicalProvider:'fal'}),group(unknown,{historicalProvider:'fal'}),
     group({...ref,engineId:'minimax-h3-max'},{historicalProvider:'fal'})];
   const r = buildHistoricalReplay(rows);
-  const qualified = r.traces.find(t => t.jobs === 3)!;
-  assert.deepEqual(qualified.all?.order,['fal']);
-  assert.ok(qualified.basisNote);
-  assert.equal(qualified.profile?.observedAspectRatio,'26:15');
-  assert.equal(r.totals.historicalPricedJobs,4);
-  assert.equal(r.totals.comparableJobs,3);
-  assert.equal(r.totals.historicalPricedMicros,3 * 750_000 + 900_000);
-  assert.equal(r.totals.historicalMicros,3 * 750_000);
+  for (const jobs of [21, 10]) {
+    const trace = r.traces.find(t => t.jobs === jobs)!;
+    assert.equal(trace.all, null);
+    assert.equal(trace.installed, null);
+    assert.equal(trace.historicalMicros, 500_000);
+    assert.equal(trace.profile?.observedAspectRatio, '26:15');
+    assert.equal(trace.profile?.requestedRatioVerified, false);
+    assert.match(trace.excludedReason ?? '', /requested aspect ratio is unverified/);
+  }
+  assert.equal(r.totals.historicalPricedJobs,32);
+  assert.equal(r.totals.comparableJobs,0);
+  assert.equal(r.totals.historicalPricedMicros,31 * 500_000 + 600_000);
+  assert.equal(r.totals.historicalMicros,0);
+  assert.equal(r.totals.installedSavingsMicros,0);
   assert.equal(r.totals.additionalSavingsMicros,0);
   assert.ok(r.coverageGaps.some(g => g.reason.includes('Original requested') && g.aspectRatio === '16:9'));
   assert.ok(r.coverageGaps.some(g => g.reason.includes('reference tokens')));

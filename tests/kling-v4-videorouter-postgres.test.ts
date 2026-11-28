@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { acceptedVideoRouterQuoteCheck } from './helpers/videorouter-estimate';
 import type { GenerateProviderSubmissionParams } from '../frontend/app/api/generate/_lib/video-provider-submission';
 import { customerGenerationResponse } from '../frontend/app/api/generate/_lib/customer-generation-response';
 import { reconcileFalBackedWalletStops } from '../frontend/src/server/video-providers/videorouter/fal-backed-wallet-stop';
@@ -9,11 +10,12 @@ import { createPinnedVideoRouterClient, VideoRouterSubmitError } from '../fronte
 import { klingV4SandBaseRequest } from '../frontend/src/server/video-providers/videorouter/kling-v4';
 import { getDb } from '../frontend/src/lib/db';
 import { ENV } from '../frontend/src/lib/env';
-import { klingV4SandBasePlan, klingV4SandBaseReferences } from '../frontend/src/server/video-providers/videorouter/kling-v4';
+import { klingV4SandBasePlan, klingV4SandBaseProjection } from '../frontend/src/server/video-providers/videorouter/kling-v4';
 import { createPaidGenerationTestSchema, startDisposablePostgres } from './helpers/disposable-postgres';
 
 const storageOrigin = 'https://kling-read-fixture.s3.us-east-1.amazonaws.com';
-const images = [1, 2, 3].map(n => storageOrigin + '/media-assets/fixture-user/' + n + '.jpg');
+const storedImages = Array.from({ length: 8 }, (_, i) => storageOrigin + '/media-assets/fixture-user/' + (i + 1) + '.jpg');
+const images = storedImages.slice(0, 3);
 const externalImage = 'https://external-fixture.example/media-assets/fixture-user/2.jpg';
 
 function assertReferenceTransport(urls: string[], originals: string[]) {
@@ -30,16 +32,16 @@ function assertReferenceTransport(urls: string[], originals: string[]) {
   });
 }
 
-function request(jobId: string, totalCents = 70): GenerateProviderSubmissionParams {
+function request(jobId: string, totalCents = 70, media = images): GenerateProviderSubmissionParams {
   const prompt = 'Use the ordered reference images in a three-second shot.';
-  const inputs = images.map((url, i) => ({ name: i + '.jpg', type: 'image/jpeg', size: 5000, kind: 'image' as const,
+  const inputs = media.map((url, i) => ({ name: i + '.jpg', type: 'image/jpeg', size: 5000, kind: 'image' as const,
     slotId: 'image_urls', url, assetId: 'asset-' + i }));
   return {
     providerRoutingPlan: { kind: 'fal_only', primaryProvider: 'fal', fallbackEnabled: false },
     engineId: 'kling-v4', jobId, userId: 'fixture-user', engineLabel: 'Kling V4', providerKey: 'fal', mode: 'ref2v',
     durationSec: 3, prompt, aspectRatio: '16:9', effectiveResolution: '720p', audioEnabled: true, cfgScale: null, imageUrl: null,
     falPayload: { engineId: 'kling-v4', prompt, durationSec: 3, durationOption: '3', resolution: '720p', mode: 'ref2v',
-      jobId, aspectRatio: '16:9', audio: true, inputs, referenceImages: [...images] },
+      jobId, aspectRatio: '16:9', audio: true, inputs, referenceImages: [...media] },
     falInputSummary: { primaryImageUrl: null, primaryAudioUrl: null, referenceImageCount: 3, referenceVideoCount: 0,
       referenceAudioCount: 0, hasFirstFrame: false, hasLastFrame: false, inputSlots: [] },
     pricing: { currency: 'USD', totalCents, subtotalBeforeDiscountCents: totalCents, base: { amountCents: totalCents, seconds: 3, rate: 0.157 },
@@ -50,29 +52,45 @@ function request(jobId: string, totalCents = 70): GenerateProviderSubmissionPara
   };
 }
 
-test('Kling profiles preserve original requests and admit only the reviewed contract', async () => {
-  assert.equal(klingV4SandBasePlan(30, 50_000_000).candidates[0].costMicros, 4_103_588);
-  assert.equal(klingV4SandBasePlan(30, 50_000_000).baselineMicros, 4_710_000);
+test('Kling SDR projection preserves the complete image-only matrix and declines unrepresentable options', () => {
   const valid = request('fixture').falPayload;
-  assert.deepEqual(klingV4SandBaseReferences(valid), images);
-  assert.deepEqual(klingV4SandBaseReferences({ ...valid, referenceImages: undefined }), images);
+  const shape = klingV4SandBaseProjection(valid)!;
+  assert.equal(klingV4SandBasePlan({ ...shape, durationSec: 30 }, 50_000_000)!.candidates[0].costMicros, 4_103_588);
+  assert.equal(klingV4SandBasePlan({ ...shape, durationSec: 30 }, 50_000_000)!.baselineMicros, 4_710_000);
+  assert.deepEqual(shape.urls, images);
+  assert.deepEqual(klingV4SandBaseProjection({ ...valid, referenceImages: undefined })?.urls, images);
+  for (const resolution of ['720p','1080p']) for (const aspectRatio of ['16:9','9:16','21:9','1:1']) {
+    for (const durationSec of [3, 10, 30]) for (const count of [1, 2, 3, 10]) {
+      const inputs = Array.from({ length: count }, (_, i) => ({ ...valid.inputs![0], assetId: String(i), url: storageOrigin + '/' + i }));
+      const projected = klingV4SandBaseProjection({ ...valid, aspectRatio, resolution, durationSec, durationOption: durationSec, inputs, referenceImages: undefined })!;
+      const plan = klingV4SandBasePlan(projected, 100_000_000)!;
+      assert.deepEqual(plan.order, ['videorouter','fal']);
+      assert.equal(plan.baselineMicros, durationSec * (resolution === '720p' ? 157_000 : 235_000));
+    }
+  }
   for (const variation of [{ audio: false }, { videoUrl: 'https://fixture.example/source.mp4' }, { extraInputValues: { hdr: true } },
     { seed: 0 }, { multiPrompt: [{ prompt: 'A different shot', duration: 3 }] }, { durationSec: 31 }, { durationOption: 2 },
-    { aspectRatio: 'auto' }, { resolution: '1080p' }, { imageUrl: images[0] }, { apiKey: 'caller-key' },
+    { aspectRatio: 'auto' }, { resolution: '4k' }, { imageUrl: images[0] }, { apiKey: 'caller-key' },
     { referenceImages: images.slice(0, 2) }, { inputs: valid.inputs!.slice().reverse() },
     { inputs: valid.inputs!.map(item => ({ ...item, assetId: undefined })) }, { engineId: 'kling-v4-flash' }]) {
     const params = request('fixture');
     Object.assign(params.falPayload, variation);
     const before = structuredClone(params.falPayload);
-    assert.equal(klingV4SandBaseReferences(params.falPayload), null);
+    assert.equal(klingV4SandBaseProjection(params.falPayload), null);
     assert.deepEqual(params.falPayload, before);
   }
+  const text = klingV4SandBaseProjection({ ...valid, mode: 't2v', inputs: undefined, referenceImages: undefined })!;
+  assert.equal(klingV4SandBaseRequest(text, [], 1).body.input_references, undefined);
+  const frame = klingV4SandBaseProjection({ ...valid, mode: 'i2v', referenceImages: undefined, aspectRatio: undefined,
+    inputs: [{ ...valid.inputs![1], slotId: 'end_image_url' }, { ...valid.inputs![0], slotId: 'image_url' }] })!;
+  assert.deepEqual(frame.urls, images.slice(0,2));
+  assert.equal(klingV4SandBaseRequest(frame, frame.urls, 1).body.end_image_url, images[1]);
 });
 
 test('Kling price preflight checks the quoted host, each requested dimension and the maximum before purchase', async () => {
   const assumptions = { duration_secs: 3, resolution: '720p', reference_images: 3, aspect_ratio: '16:9' };
   const quote = { object: 'pricing.estimate', type: 'video', model: 'sandbase/kling-v4.0', currency: 'USD',
-    estimated_cost_usd: 0.405, max_cost_usd: 0.41, assumptions };
+    estimated_cost_usd: 0.405, max_cost_usd: 0.41, request_check: acceptedVideoRouterQuoteCheck('sandbase/kling-v4.0', 3, '720p'), assumptions };
   for (const patch of [{ model: 'another/kling-v4.0' }, { max_cost_usd: 0.42 }, { max_cost_usd: null }, { max_cost_usd: 0.39 },
     { currency: 'EUR' }, ...Object.entries({ duration_secs: 4, resolution: '1080p', reference_images: 2, aspect_ratio: '9:16' })
       .map(([field, value]) => ({ assumptions: { ...assumptions, [field]: value } }))]) {
@@ -82,7 +100,7 @@ test('Kling price preflight checks the quoted host, each requested dimension and
       calls++;
       return Response.json({ ...quote, ...patch });
     });
-    await assert.rejects(client.createVideo(klingV4SandBaseRequest('The scene.', 3, images, 0.41)),
+    await assert.rejects(client.createVideo(klingV4SandBaseRequest(klingV4SandBaseProjection(request('fixture').falPayload)!, images, 0.41)),
       error => error instanceof VideoRouterSubmitError && error.outcome === 'refused');
     assert.equal(calls, 1);
   }
@@ -93,10 +111,10 @@ const purchaseProfiles = [
     flag: 'KLING_V4_VIDEOROUTER_CANARY', host: 'sandbase', model: 'kuaishou/kling-v4.0/sandbase', hostModel: 'sandbase/kling-v4.0',
     falModel: 'kling/v4/reference-to-video', slot: 'image_urls', estimate: 0.4, finalCost: 0.405354,
     marker: 'klingV4WalletStop', partialBudget: 42 },
-  { engineId: 'minimax-h3', label: 'MiniMax H3', resolution: '480P', ratio: '21:9', count: 2, duration: 15,
+  { engineId: 'minimax-h3', label: 'MiniMax H3', resolution: '480P', ratio: '21:9', count: 2, duration: 10,
     flag: 'MINIMAX_H3_VIDEOROUTER_CANARY', host: 'wavespeed', model: 'minimax/h3/wavespeed', hostModel: 'wavespeed/minimax-h3-native',
-    falModel: 'minimax/h3/reference-to-video', slot: 'reference_image_urls', estimate: 0.615, finalCost: 0.6075,
-    marker: 'videoRouterWalletStop', partialBudget: 67 },
+    falModel: 'minimax/h3/reference-to-video', slot: 'reference_image_urls', estimate: 0.41, finalCost: 0.405,
+    marker: 'videoRouterWalletStop', partialBudget: 44 },
 ] as const;
 
 test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and ambiguous submissions', async t => {
@@ -127,21 +145,29 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
   await pg.pool.query('INSERT INTO user_assets VALUES ($1,$2,$3,$4)', ['asset-0', 'fixture-user', images[0], 'image/jpeg']);
   await pg.pool.query("INSERT INTO media_assets VALUES ('internal-id',$1,$2,$3,'image/jpeg','image','ready',NULL)",
     ['asset-1', 'fixture-user', images[1]]);
+  for (let i = 2; i < storedImages.length; i++) {
+    await pg.pool.query('INSERT INTO user_assets VALUES ($1,$2,$3,$4)', ['asset-' + i, 'fixture-user', storedImages[i], 'image/jpeg']);
+  }
   const scenarios = ['success', 'quota', 'timeout', 'invalid', 'budget', 'estimate', 'over-budget-fallback', 'flag-off', 'other-settings', 'external-image', 'refund-outage', 'budget-outage'];
-  const cases = purchaseProfiles.flatMap(profile => {
-    const profileScenarios = profile.engineId === 'minimax-h3' ? [...scenarios, 'mismatched-asset'] : scenarios;
+  const cases = [...purchaseProfiles, { ...purchaseProfiles[1], count: 3, ratio: '9:16' },
+    { ...purchaseProfiles[1], count: 8, ratio: '4:3', resolution: '768P', estimate: 0.82, finalCost: 0.81 },
+    { ...purchaseProfiles[1], count: 8, duration: 11, ratio: '1:1', resolution: '768P', estimate: 0.891, finalCost: 0.891 }].flatMap(profile => {
+    if (profile.count === 8) return ['success', profile.duration === 11 ? 'estimate' : 'quota'].map(scenario => ({ profile, scenario }));
+    const profileScenarios = [...scenarios, 'text-fallback', 'frames-fallback'];
+    if (profile.engineId === 'minimax-h3') profileScenarios.push('mismatched-asset', 'fal-cheaper', 'fal-over-ceiling');
     return profileScenarios.map(scenario => ({ profile, scenario }));
   });
   for (const { profile, scenario } of cases) {
-    await t.test(profile.engineId + ' ' + scenario, async sub => {
-      const jobId = profile.engineId + '-' + scenario;
+    await t.test(profile.engineId + ' ' + profile.duration + 's ' + profile.count + ' refs ' + scenario, async sub => {
+      const promotionClock = profile.duration === 11 ? sub.mock.method(Date, 'now', () => Date.parse('2026-11-28T20:00:00Z')) : null;
+      const jobId = profile.engineId + '-' + profile.duration + '-' + profile.count + '-' + scenario;
       const taskId = profile.host + ':opaque-id';
-      const budget = scenario === 'budget' || scenario === 'budget-outage';
+      const budget = ['budget','budget-outage','fal-over-ceiling'].includes(scenario);
       const refundOutage = scenario.endsWith('-outage');
-      const params = request(jobId, budget ? 35 : scenario === 'over-budget-fallback' ? profile.partialBudget : 100);
+      const orderedImages = storedImages.slice(0, profile.count);
+      const params = request(jobId, budget ? 35 : scenario === 'over-budget-fallback' ? profile.partialBudget : 100, orderedImages);
       Object.assign(params, { engineId: profile.engineId, engineLabel: profile.label, durationSec: profile.duration,
         effectiveResolution: profile.resolution, aspectRatio: profile.ratio });
-      const orderedImages = images.slice(0, profile.count);
       Object.assign(params.falPayload, { engineId: profile.engineId, durationSec: profile.duration, durationOption: String(profile.duration),
         resolution: profile.resolution, aspectRatio: profile.ratio, referenceImages: orderedImages.slice(),
         inputs: params.falPayload.inputs!.slice(0, profile.count).map(input => ({ ...input, slotId: profile.slot })),
@@ -149,7 +175,30 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
       params.falInputSummary.referenceImageCount = profile.count;
       params.pricing.base.seconds = profile.duration;
       if (scenario === 'mismatched-asset') params.falPayload.inputs![0].assetId = 'unrelated-asset';
-      const nativeOnly = ['other-settings', 'flag-off', 'external-image', 'mismatched-asset'].includes(scenario);
+      const nativeOnly = ['other-settings', 'flag-off', 'external-image', 'mismatched-asset', 'fal-cheaper'].includes(scenario);
+      const textOnly = scenario === 'text-fallback';
+      const frames = scenario === 'frames-fallback';
+      const falModel = textOnly ? profile.falModel.replace('reference-to-video','text-to-video')
+        : frames ? profile.falModel.replace('reference-to-video','image-to-video') : profile.falModel;
+      if (textOnly || frames) {
+        params.mode = textOnly ? 't2v' : 'i2v';
+        params.falPayload.mode = params.mode;
+        params.falPayload.referenceImages = undefined;
+        const [first, second] = params.falPayload.inputs!;
+        params.falPayload.inputs = frames ? [{ ...second, slotId: 'end_image_url' }, { ...first, slotId: 'image_url' }] : undefined;
+        params.falInputSummary.referenceImageCount = 0;
+        if (frames) {
+          params.aspectRatio = null;
+          params.falPayload.aspectRatio = undefined;
+          params.imageUrl = first.url;
+          params.falPayload.imageUrl = first.url;
+          params.falPayload.endImageUrl = second.url;
+        }
+      }
+      if (scenario === 'fal-cheaper' || scenario === 'fal-over-ceiling') {
+        params.effectiveResolution = '768P';
+        params.falPayload.resolution = '768P';
+      }
       if (scenario === 'external-image') {
         // Same user-looking prefix, slot and asset ID, but a different host.
         params.falPayload.inputs![1].url = externalImage;
@@ -157,8 +206,8 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
       }
       if (scenario === 'other-settings') {
         // This valid setting is native-only. Direct Fal must receive the exact original shape.
-        params.falPayload.resolution = '1080p';
-        params.effectiveResolution = '1080p';
+        params.effectiveResolution = profile.engineId === 'minimax-h3' ? '2K' : '4k';
+        params.falPayload.resolution = params.effectiveResolution;
         params.falPayload.aspectRatio = '9:16';
         params.aspectRatio = '9:16';
       }
@@ -180,13 +229,15 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
         const body = JSON.parse(String(init.body));
         if (url.hostname === 'queue.fal.run') {
           falPosts++;
-          assert.equal(url.pathname, '/' + profile.falModel);
+          assert.equal(url.pathname, '/' + falModel);
           if (profile.engineId === 'minimax-h3') assert.equal(body.prompt_expansion_mode, 'balanced');
-          assertReferenceTransport(body[profile.slot], original.referenceImages!);
+          if (frames) assertReferenceTransport([body[profile.engineId === 'minimax-h3' ? 'image_url' : 'start_image_url'], body.end_image_url], images.slice(0,2));
+          if (!textOnly && !frames) assertReferenceTransport(body[profile.slot], original.referenceImages!);
+          else assert.equal(body[profile.slot], undefined);
           assert.equal(body.resolution, params.effectiveResolution);
-          assert.equal(body.aspect_ratio, params.aspectRatio);
+          assert.equal(body.aspect_ratio ?? null, params.aspectRatio);
           const id = 'fal-fixture';
-          const base = 'https://queue.fal.run/' + profile.falModel.split('/').slice(0, 2).join('/') + '/requests/' + id;
+          const base = 'https://queue.fal.run/' + falModel.split('/').slice(0, 2).join('/') + '/requests/' + id;
           return Response.json({ request_id: id, status_url: base + '/status', response_url: base, cancel_url: base + '/cancel' });
         }
         assert.equal(url.hostname, 'videorouter.sh');
@@ -195,25 +246,29 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
         assert.equal(body.generate_audio, undefined);
         assert.equal(body.model, profile.model);
         assert.equal(body.prompt_extend, profile.engineId === 'minimax-h3' ? true : undefined);
-        assertReferenceTransport(body.input_references.map((item: {image_url: {url:string}}) => item.image_url.url), orderedImages);
+        if (frames) assertReferenceTransport([body.start_image_url, body.end_image_url], images.slice(0,2));
+        if (!textOnly && !frames) assertReferenceTransport(body.input_references.map((item: {image_url: {url:string}}) => item.image_url.url), orderedImages);
+        else assert.equal(body.input_references, undefined);
         if (url.pathname === '/v1/pricing/estimate') {
           quotes++;
           return Response.json({ object: 'pricing.estimate', type: 'video', model: profile.hostModel, currency: 'USD',
+            request_check: acceptedVideoRouterQuoteCheck(profile.hostModel, profile.duration, profile.resolution.toLowerCase()),
             estimated_cost_usd: profile.estimate, max_cost_usd: scenario === 'estimate' ? profile.estimate + 0.02 : profile.estimate,
-            assumptions: { duration_secs: profile.duration, resolution: profile.resolution, reference_images: profile.count, aspect_ratio: profile.ratio } });
+            assumptions: { duration_secs: profile.duration, resolution: profile.resolution, reference_images: textOnly || frames ? 0 : profile.count, aspect_ratio: profile.ratio } });
         }
         assert.equal(url.pathname, '/v1/videos');
         routerPosts++;
         if (scenario === 'timeout') throw new Error('lost ACK');
         if (scenario === 'invalid' || scenario === 'refund-outage') return Response.json({ error: { code: 'policy_violation' } }, { status: 422 });
-        if (scenario === 'quota' || scenario === 'over-budget-fallback') return Response.json({ error: { code: 'insufficient_credits' } }, { status: 402 });
+        if (scenario === 'quota' || scenario === 'over-budget-fallback' || textOnly || frames) return Response.json({ error: { code: 'insufficient_credits' } }, { status: 402 });
         return Response.json({ id: taskId });
       });
       const [response] = await Promise.all([submitGenerateProviderTask(params), submitGenerateProviderTask(params)]);
+      promotionClock?.mock.restore();
       assert.deepEqual(params.falPayload, original);
       assert.equal(quotes, (budget || nativeOnly) ? 0 : 1);
       assert.equal(routerPosts, (budget || scenario === 'estimate' || nativeOnly) ? 0 : 1);
-      assert.equal(falPosts, (nativeOnly || ['quota', 'estimate'].includes(scenario)) ? 1 : 0);
+      assert.equal(falPosts, (nativeOnly || textOnly || frames || ['quota', 'estimate'].includes(scenario)) ? 1 : 0);
       if (refundOutage) {
         const held = (await pg.pool.query('SELECT * FROM app_jobs WHERE job_id=$1', [jobId])).rows[0];
         assert.equal(held.status, 'provider_polling_stalled');
@@ -253,6 +308,10 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
           assert.equal(snapshot.providerPromptExtend, true);
         }
         assert.equal(snapshot.purchaseRouting.baselineProvider, 'fal');
+        if (profile.duration === 11) {
+          assert.match(snapshot.purchaseRouting.candidates[0].tariff, /promotional/);
+          assert.equal(snapshot.purchaseRouting.baselineMicros, 900_000);
+        }
         assert.equal(snapshot.ownedReferenceImages, true);
         assert.equal(snapshot.hasSeed, false);
         assert.equal(snapshot.unreviewedOptions, false);
@@ -299,7 +358,7 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
         assert.equal(job.provider_job_id, 'fal-fixture');
         if (nativeOnly) {
           assert.deepEqual(attempts.map(a => a.provider), ['fal']);
-          if (scenario === 'flag-off') {
+          if (scenario === 'flag-off' || scenario === 'fal-cheaper') {
             assert.equal(attempts[0].request_snapshot.ownedReferenceImages, true);
             assert.equal(attempts[0].request_snapshot.hasSeed, false);
             assert.equal(attempts[0].request_snapshot.unreviewedOptions, false);
@@ -312,6 +371,7 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
         } else {
           assert.equal(attempts[0].fallback_to_attempt_id, attempts[1].id);
           assert.equal(attempts[1].status, 'accepted');
+          assert.equal(attempts[1].provider_model, falModel);
         }
         const logs = await pg.pool.query(`SELECT provider_job_id, payload->'falQueueReceipt' AS receipt FROM fal_queue_log
           WHERE job_id=$1 AND engine_id=$2 AND provider='fal' AND status='enqueue'`, [jobId, profile.engineId]);
