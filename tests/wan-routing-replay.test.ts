@@ -58,3 +58,25 @@ test('scenario prices and reachable suppliers distinguish installed host offers,
     assert.equal(decision.candidates.find(c => c.provider === first)?.costMicros, micros);
   }
 });
+
+
+test('prospective scenarios use the installed supplier and its actual wire format without historical receipts', () => {
+  const scenarios = routingScenarios();
+  for (const [id, costMicros] of [
+    ['prime-portrait-frames', 1302160], ['h3-square-seven', 574000], ['kling-v4-square-text', 1228463],
+  ] as const) {
+    const scenario = scenarios.find(item => item.id === id)!;
+    const offers = rankQuotedOffers(scenario.candidates.filter(c => !c.simulationOnly && !c.pilotOnly),
+      { ceilingMicros: scenario.ceiling, strategy: scenario.strategy });
+    assert.equal(offers.order[0], 'videorouter');
+    assert.equal(offers.candidates.find(c => c.provider === 'videorouter')?.costMicros, costMicros);
+    const body = scenario.inputExamples.find(example => example.provider === 'videorouter')?.input;
+    assert.ok(body && 'model' in body);
+    if (id === 'prime-portrait-frames') {
+      assert.ok('start_image_url' in body && 'end_image_url' in body);
+      assert.equal('aspect_ratio' in body, false);
+    } else {
+      assert.ok('aspect_ratio' in body && body.aspect_ratio === '1:1');
+    }
+  }
+});

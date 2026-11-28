@@ -185,6 +185,10 @@ For text and references, Wan admits 16:9 and 9:16. H3 admits 21:9, 16:9, 4:3, 1:
 
 The four public admission switches are `WAN_STANDARD_VIDEOROUTER_CANARY`, `WAN_PRIME_VIDEOROUTER_CANARY`, `MINIMAX_H3_VIDEOROUTER_CANARY` and `KLING_V4_VIDEOROUTER_CANARY`. Wan also requires its Alibaba route to admit the request. Pausing new purchases leaves previously accepted tasks pollable while the server retains its VideoRouter credential.
 
+### Future requests and zero-volume scenarios
+
+Eligibility depends on the provider contract, the request and its purchase price. Volume and past invoices inform prioritization. The first real request for any supported combination can qualify. To explore one before it arrives, select a **What if** scenario in the admin simulator. The prospective examples cover a portrait Wan Prime clip with first and last frames, a square H3 clip with seven references, and a square Kling V4 text request. They use the live encoders and standard rate cards with synthetic inputs. The historical replay and the accounting exports read separate job records.
+
 ### Adding a small adaptation
 
 Record the engine edition, pinned host, source date, ordinary unit price and applicable account terms. Start with a real request shape. Add the mapping in the engine profile and reuse it for purchase and the admin simulator. Document each translated control and the case that must use the incumbent. Cover the wire body, ownership and media order, price boundaries, a supplier that ignores the option and an explicit pre-acceptance refusal. Exercise the normal wallet-backed entry point and confirm a single customer charge and a single accepted supplier job. Record the product decision alongside each approximation that can change creative behavior, as with H3 Balanced.

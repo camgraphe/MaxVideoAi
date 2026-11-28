@@ -57,7 +57,12 @@ test('preserves the first and last frames on both calls when the source supplies
 test('a definite unsupported option can fall back; policy refusals and lost acknowledgements keep their own dispositions', async () => {
   const declined = () => Response.json({ error: { code: 'prompt_extend_not_supported' } }, { status: 400 });
   await assert.rejects(run(candidate, declined()).result, classified('refused'));
+  const noHost = () => Response.json({ error: { code: 'no_compatible_provider' } }, { status: 422 });
+  const freeCheck = run(candidate, noHost());
+  await assert.rejects(freeCheck.result, classified('refused'));
+  assert.equal(freeCheck.bodies.length, 1);
   for (const [response, expected] of [
+    [noHost(), 'refused'],
     [declined(), 'refused'], [Response.json({ error: { code: 'rpm_limit' } }, { status: 429 }), 'refused'],
     [Response.json({ error: { code: 'policy_violation' } }, { status: 422 }), 'invalid'],
     [Response.json({ task_id: 'possible-owner', error: { code: 'unsupported_duration' } }, { status: 400 }), 'uncertain'],

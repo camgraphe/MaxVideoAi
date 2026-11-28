@@ -83,6 +83,10 @@ export function routingScenarios(): RoutingScenario[] {
     scenario('frame-pair', 'First and last frames', {
       ...ownedWan, firstFrameAspectRatio: '16:9', mode: 'i2v', images: 1, hasStartFrame: true, hasEndFrame: true,
     }),
+    scenario('prime-portrait-frames', 'What if · portrait first and last frames at 1080p', {
+      ...ownedWan, mode: 'i2v', images: 1, hasStartFrame: true, hasEndFrame: true,
+      durationSec: 8, resolution: '1080p', aspectRatio: '9:16', firstFrameAspectRatio: '9:16',
+    }),
     scenario('two-references', 'Two reference images', { ...ownedWan, mode: 'ref2v', durationSec: 30, images: 2 }),
     scenario('video', 'Reference video', {
       referenceVideoSeconds: [5],
@@ -139,6 +143,9 @@ export function routingScenarios(): RoutingScenario[] {
     scenario('h3-768-nine-references', 'Nine images · 5 seconds at 768p', {
       ...h3References, resolution: '768p', images: 9, durationSec: 5,
     }),
+    scenario('h3-square-seven', 'What if · seven images in a square clip', {
+      ...h3References, images: 7, durationSec: 7, resolution: '768p', aspectRatio: '1:1',
+    }),
     scenario('h3-native-frames', 'Start and end frames · native framing', {
       ...h3References, mode: 'i2v', images: 1, aspectRatio: null, hasStartFrame: true, hasEndFrame: true, h3PromptExpansion: 'disabled',
     }),
@@ -181,6 +188,9 @@ export function routingScenarios(): RoutingScenario[] {
     scenario('kling-v4-four-references', 'Four images · 10 seconds at 720p', {
       ...wan, engineId: 'kling-v4', mode: 'ref2v', images: 4, resolution: '720p', durationSec: 10,
       hasSeed: false, ownedReferenceImages: true,
+    }),
+    scenario('kling-v4-square-text', 'What if · square text to video at 1080p', {
+      ...wan, engineId: 'kling-v4', durationSec: 6, resolution: '1080p', aspectRatio: '1:1', hasSeed: false,
     }),
     scenario('kling-text', 'Text to video', kling),
     scenario('kling-image', 'Start image', { ...kling, mode: 'i2v', images: 1, audioEnabled: false }),

@@ -35,7 +35,7 @@ function taskId(id: unknown): id is string {
 // These are refusals of a host capability, before a task is accepted. A moderation
 // or bad-media error retains its original disposition.
 const capabilityRefusals = new Set([
-  'unsupported_duration', 'resolution_not_supported', 'unsupported_resolution', 'unsupported_aspect_ratio', 'unsupported_reference_type',
+  'no_compatible_provider', 'unsupported_duration', 'resolution_not_supported', 'unsupported_resolution', 'unsupported_aspect_ratio', 'unsupported_reference_type',
   'unsupported_reference_count', 'unsupported_input_references', 'unsupported_parameter',
   'prompt_extend_not_supported', 'generate_audio_not_supported', 'seed_not_supported',
   'end_image_not_supported', 'start_image_not_supported', 'end_image_url_not_supported', 'start_image_url_not_supported',
