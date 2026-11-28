@@ -148,18 +148,47 @@ To resume, open branch `codex/video-provider-router` and the **Preproduction ope
 
 ## Qualified VideoRouter routes · November 28, 2026
 
-The server checks the submitted options against these paid profiles. Wan uses BotSmart with generated audio and prompt expansion. Kling uses SandBase's native sound. Reference inputs must be owned by the caller and readable through a signed MaxVideoAI media URL. Other settings follow the existing route for the selected engine.
+The private purchase router starts with the model edition and creative settings from the accepted customer quote. It compares the cost of producing that specific clip. Web, mobile, MCP and the ChatGPT integration use the server submission flow. Routing details, costs and supplier refusals are visible in the admin.
 
-| Engine | Admitted request | Supplier ceiling per generated second, including the regular fee | Fallback on an explicit capacity or funds refusal |
-| --- | --- | ---: | --- |
-| Wan Prime | 480p 16:9 text, 2–5 s or exactly 15 s | $0.0406925 | Alibaba, then eligible fal |
-| Wan Prime | 720p 16:9 text or one reference image, 2–30 s | $0.081385 | Alibaba, then eligible fal |
-| Wan Standard | 480p 9:16, one reference image, 2–30 s | $0.0226525 | Alibaba, then eligible fal |
-| MiniMax H3 | 480p 21:9, 15 s, native audio, two ordered image references, Balanced | $0.041 | fal |
-| Kling V4 | SDR 720p 16:9 with three ordered reference images, 3–30 s | $0.13678625 | fal |
+| Edition and pinned VideoRouter host | Requests eligible for a free supplier estimate | Ordinary USD per output second with 2.5% fee | Incumbent route |
+| --- | --- | --- | --- |
+| Wan 3 Standard · BotSmart | 2–30 s, text, first frame with optional last frame, or 1–10 ordered image references | 480p $0.0226525 · 720p $0.0452025 · 1080p $0.090405 | Alibaba, then eligible Fal |
+| Wan 3 Prime · BotSmart | Same modes, duration and media roles, with its own edition and price card | 480p $0.0406925 · 720p $0.081385 · 1080p $0.16277 | Alibaba, then eligible Fal |
+| MiniMax H3 · WaveSpeed | 5–15 s, text, first frame with optional last frame, or 1–9 ordered images | 480p $0.041 · 768p $0.082 | Fal, including its reference-image surcharge above five |
+| Kling V4 SDR · SandBase | 3–30 s, text, first frame with optional last frame, or 1–10 ordered images | 720p $0.13678625 · 1080p $0.20474375 | Fal |
 
-The production switches are `WAN_PRIME_VIDEOROUTER_CANARY`, `WAN_STANDARD_VIDEOROUTER_CANARY`, `KLING_V4_VIDEOROUTER_CANARY` and `MINIMAX_H3_VIDEOROUTER_CANARY`. Set each to `public` to admit its qualifying wallet purchases. Wan also requires the existing Alibaba route to admit the request. Clearing a switch stops new purchases on that path. Keep `VIDEOROUTER_API_KEY` valid to poll accepted jobs. Traffic continues without a trial clock or request quota.
+For Wan Standard the purchase guard uses 70% of Alibaba list as its comparison ceiling, allowing for the possible 30% account discount. Current invoice evidence is needed to book that discount. The Prime comparison uses Alibaba list. At 15 s in 1080p Standard with one image the ordinary BotSmart ceiling is $1.356075 against $2.10 with the assumed discount ($3.00 list). At 27 s in 480p with seven images it is $0.611618 against $0.945 with the discount ($1.35 list).
 
-Each job gets one customer quote and wallet charge. A free supplier estimate must match the pinned host and request and stay within the qualified tariff, incumbent purchase cost and customer ceiling. Internal supplier fallback is disabled. An ambiguous acknowledgement goes to reconciliation. An accepted job stays with its owner through delivery to Media. Terminal failure and a wallet refund settle atomically. A delayed supplier charge can be reconciled from the existing job ID after delivery. Supplier costs and routing decisions are internal.
+Costs use the [VideoRouter rate index](https://videorouter.sh/pricing-index.json) and the pinned host cards for [Wan Standard](https://videorouter.sh/video/alibaba/wan-3.0/botsmart), [Wan Prime](https://videorouter.sh/video/alibaba/wan-3.0-prime/botsmart), [H3](https://videorouter.sh/video/minimax/h3/wavespeed) and [Kling](https://videorouter.sh/video/kuaishou/kling-v4.0/sandbase). Customer prices and supplier purchase prices have separate owners. The free quote checks the exact host, all-in purchase ceiling and options on every eligible request. A tariff estimate is distinct from a reconciled supplier expense.
 
-MiniMax H3 maps Balanced (including its default) to WaveSpeed’s enabled prompt expansion. This is an approved approximation. The free estimate pins the WaveSpeed host and must fit $0.615 for the full 15-second clip. Direct Fal costs $0.75 for this profile and preserves the original Balanced setting on fallback. Other H3 durations, shapes, optimization levels, and H3 Max continue on their existing paths.
+At 768p the same H3 host can cost more than Fal for text and fewer references. At ordinary rates it wins for seven references at 5–7 s, eight at 5–10 s, and nine at 5–14 s. During the account promotion, eight at 11 s and nine at 15 s can also qualify if the free quote confirms a price strictly below Fal. For example, eight at 11 s costs $0.891 with the promotion, against $0.90 on Fal and $0.902 at the ordinary VideoRouter rate. The simulator uses the ordinary fee for repeatable comparisons.
+
+### How an adapter translates the request
+
+| Customer intent | Mapping sent to VideoRouter | When the incumbent handles it |
+| --- | --- | --- |
+| Exact duration and resolution | Normalize resolution casing, preserve seconds and set `strict_duration: true`. Pin one host with upstream fallback disabled. | The host reports a different tier, duration or cost above the allowed maximum. |
+| Text or ordered image references | Preserve the prompt and requested fixed aspect ratio. Encode each owned image in order under `input_references`. Issue scoped media URLs after ownership checks. | Auto framing for references, unknown image ownership, audio/video source assets, or an unsupported control. |
+| First frame and optional last frame | Use named `start_image_url` and `end_image_url`. The host inherits framing from the first image. Wan may translate a fixed ratio into inherited framing when trusted original dimensions prove an exact match. | A frame is missing, roles disagree, or a fixed-frame conversion lacks evidence. |
+| Wan sound and expansion | For sound on, use the model's native soundtrack. For silence, send `generate_audio: false`. Preserve the requested `prompt_extend` boolean. | The estimate ignores a requested switch. BotSmart previously reported that it could not verify the explicit sound switch. |
+| H3 expansion | The approved approximation maps Balanced, including its default, to `prompt_extend: true`. Disabled maps to `false`. Fal receives the original mode on fallback. | Fast or Quality expansion, H3 Max, or any unmapped control. |
+| Kling sound and format | Keep Kling V4 native sound and SDR. | Silence, HDR, unreviewed Kling editions, or controls requiring a different request. |
+
+For text and references, Wan admits 16:9 and 9:16. H3 admits 21:9, 16:9, 4:3, 1:1, 3:4 and 9:16. Kling admits 16:9, 9:16, 1:1 and 21:9. The host, application and mode must all support the framing. Wan Edit/Extend needs the original video operation. Seedance keeps its BytePlus direct path. A similarly named supplier endpoint does not establish equivalence for either case.
+
+### Purchase, fallback and replay
+
+1. Build the incumbent request, validate its options and resolve the exact media roles. Compare eligible suppliers against the incumbent purchase cost and the accepted customer price. On H3, count the actual references when computing Fal's surcharge. For example, a 10 s 480p clip with two or three references costs $0.41 at the ordinary WaveSpeed rate against $0.50 on Fal.
+2. Send the translated request to the free estimate endpoint. Verify its model, exact host, duration, resolution, reference count and fixed ratio. Require an accepted `request_check` with no adjusted, ignored, assumed or unverified inputs. A missing or incompatible price check returns the request to its eligible incumbent before purchase.
+3. Submit with the original job ID and wallet reservation. A definite funds, capacity or supported capability refusal can move to the next eligible supplier under budget. A validation or moderation rejection ends the request. An ambiguous paid submission enters reconciliation. An accepted task keeps its owner through polling, storage in Media and settlement.
+4. Inspect **Admin → Video routing** for the request, selected host and fallback. Use **Routing economics** for actual attempts, estimated purchases and accounting exports. Historical replay needs evidence of the original options. A delivered aspect ratio alone cannot establish the framing the customer selected.
+
+The four public admission switches are `WAN_STANDARD_VIDEOROUTER_CANARY`, `WAN_PRIME_VIDEOROUTER_CANARY`, `MINIMAX_H3_VIDEOROUTER_CANARY` and `KLING_V4_VIDEOROUTER_CANARY`. Wan also requires its Alibaba route to admit the request. Pausing new purchases leaves previously accepted tasks pollable while the server retains its VideoRouter credential.
+
+### Future requests and zero-volume scenarios
+
+Eligibility depends on the provider contract, the request and its purchase price. Volume and past invoices inform prioritization. The first real request for any supported combination can qualify. To explore one before it arrives, select a **What if** scenario in the admin simulator. The prospective examples cover a portrait Wan Prime clip with first and last frames, a square H3 clip with seven references, and a square Kling V4 text request. They use the live encoders and standard rate cards with synthetic inputs. The historical replay and the accounting exports read separate job records.
+
+### Adding a small adaptation
+
+Record the engine edition, pinned host, source date, ordinary unit price and applicable account terms. Start with a real request shape. Add the mapping in the engine profile and reuse it for purchase and the admin simulator. Document each translated control and the case that must use the incumbent. Cover the wire body, ownership and media order, price boundaries, a supplier that ignores the option and an explicit pre-acceptance refusal. Exercise the normal wallet-backed entry point and confirm a single customer charge and a single accepted supplier job. Record the product decision alongside each approximation that can change creative behavior, as with H3 Balanced.

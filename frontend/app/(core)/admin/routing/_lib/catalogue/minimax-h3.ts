@@ -60,14 +60,3 @@ export const apimartH3: CatalogueCard = {
   engines: ['minimax-h3', 'minimax-h3-max'],
   quote: h3GoldQuote,
 };
-
-/** The replay must have the same evidence as the paid adapter before it can price a substitution. */
-export function h3WaveSpeedInputsMatch(request: ComparisonRequest) {
-  return request.engineId === 'minimax-h3' && request.mode === 'ref2v' && request.images === 2 &&
-    request.ownedReferenceImages === true && request.durationSec === 15 && request.resolution.toLowerCase() === '480p' &&
-    request.hasStartFrame === false && request.hasEndFrame === false && request.hasVideo === false &&
-    request.inputVideoSeconds === 0 && !request.referenceVideoSeconds?.length && request.hasAudioReference === false &&
-    request.hasDocument === false && request.audioEnabled === true && request.hasSeed === false &&
-    request.hasUnpricedOptions === false && !request.requiresDirectControls && request.h3PromptExpansion === 'balanced' &&
-    request.promptExpansionEnabled === undefined;
-}

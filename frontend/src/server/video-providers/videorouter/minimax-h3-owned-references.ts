@@ -4,7 +4,7 @@ type Query = <T>(sql: string, values?: unknown[]) => Promise<T[]>;
 const imageMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
 export async function minimaxH3OwnedReferences(userId: string, inputs: NonNullable<GeneratePayload['inputs']>, queryFn: Query): Promise<boolean> {
-  if (inputs.length !== 2) return false;
+  if (inputs.length < 1 || inputs.length > 9) return false;
   try {
     const ids: string[] = [];
     const urls: string[] = [];

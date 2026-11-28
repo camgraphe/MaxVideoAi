@@ -1,56 +1,45 @@
 import type { GeneratePayload } from '@/lib/fal-types';
 import { buildKlingV4FalRequest } from '@/lib/kling-v4';
 import { klingV4PricingUsage } from '@/lib/kling-v4-pricing';
-import { rankQuotedOffers } from '@/lib/video-purchase-decision';
-import type { VideoProviderKey } from '../types';
-import type { PinnedVideoRequest } from './client';
+import { KLING_V4_ASPECT_RATIOS } from '@/src/config/fal-engines/kling-v4';
+import { buildFalBackedPinnedRequest, falBackedPlan, hasReviewedFields, matchesFalBackedShape, projectFalMedia,
+  type FalBackedProjection, type FalBackedShape } from './fal-backed-shape';
 
 export const KLING_V4_SANDBASE_MODEL = 'kuaishou/kling-v4.0/sandbase';
+const mediaSlots = { references: ['image_urls', 'reference_image_urls', 'reference_images'], start: ['image_url', 'start_image_url', 'first_frame_url'],
+  end: ['end_image_url', 'last_frame_url'] };
+const mediaFields = { references: 'image_urls', start: 'start_image_url' };
+const reviewedFalFields = ['prompt', 'duration', 'resolution', 'aspect_ratio', 'image_urls', 'start_image_url', 'end_image_url'];
+
 export function klingV4VideoRouterEnabled() {
   return process.env.KLING_V4_VIDEOROUTER_CANARY === 'public' && Boolean(process.env.VIDEOROUTER_API_KEY?.trim());
 }
 
-const reviewedFields = new Set(['engineId', 'mode', 'prompt', 'durationSec', 'durationOption', 'aspectRatio', 'resolution',
-  'audio', 'inputs', 'referenceImages', 'idempotencyKey', 'jobId', 'localKey', 'submissionMode']);
-const referenceSlots = new Set(['image_urls', 'reference_image_urls', 'reference_images']);
-
-export function klingV4SandBasePlan(durationSec: number, ceilingMicros: number) {
-  const fal = klingV4PricingUsage({ mode: 'ref2v', resolution: '720p', durationSec, hasVideoInput: false });
-  const baselineMicros = Math.round(fal.supplierExactCents * 10_000);
-  const publishedMicros = Math.ceil(133_450 * durationSec * 1025 / 1000);
-  const plan = rankQuotedOffers<VideoProviderKey>([
-    { provider: 'videorouter', tariff: 'SandBase 720p with standard fee', costMicros: publishedMicros, excluded: null },
-    { provider: 'fal', tariff: 'Fal Kling V4 SDR 720p, image references', costMicros: baselineMicros, excluded: null },
-  ], { ceilingMicros: Math.min(baselineMicros, ceilingMicros) });
-  return { ...plan, baselineProvider: 'fal' as const, baselineMicros, engineId: 'kling-v4' };
+export function klingV4SandBasePlan(shape: FalBackedShape, ceilingMicros: number, promoCheckAt?: number) {
+  const resolution = shape.resolution.toLowerCase();
+  if ((resolution !== '720p' && resolution !== '1080p') || !matchesFalBackedShape(shape, 3, 30, 10, KLING_V4_ASPECT_RATIOS)) return null;
+  const fal = klingV4PricingUsage({ mode: shape.mode, resolution, durationSec: shape.durationSec, hasVideoInput: false });
+  const hostSubtotalMicros = (resolution === '720p' ? 133_450 : 199_750) * shape.durationSec;
+  return falBackedPlan('kling-v4', 'SandBase SDR ' + resolution, 'Fal Kling V4 SDR ' + resolution,
+    hostSubtotalMicros, Math.round(fal.supplierExactCents * 10_000), ceilingMicros, promoCheckAt);
 }
 
-/** Match the submitted Fal contract before translating. No caller fields are removed or rewritten. */
-export function klingV4SandBaseReferences(payload: GeneratePayload): string[] | null {
-  if (payload.engineId !== 'kling-v4' || payload.mode !== 'ref2v' ||
-      Object.entries(payload).some(([field, value]) => value != null && !reviewedFields.has(field))) return null;
+export function klingV4SandBaseProjection(payload: GeneratePayload): FalBackedProjection | null {
+  if (payload.engineId !== 'kling-v4' || !hasReviewedFields(payload)) return null;
   try {
-    const { requestBody } = buildKlingV4FalRequest(payload);
-    const keys = ['prompt', 'duration', 'resolution', 'aspect_ratio', 'image_urls'];
-    if (Object.keys(requestBody).some(key => !keys.includes(key)) || !requestBody.prompt ||
-        requestBody.duration !== payload.durationSec || requestBody.resolution !== '720p' ||
-        requestBody.aspect_ratio !== '16:9' || !Array.isArray(requestBody.image_urls) || requestBody.image_urls.length !== 3) return null;
-    const images = requestBody.image_urls as string[];
-    // On all entry points owned-media validation binds each ordered original to an attachment.
-    if (payload.inputs?.length !== images.length || payload.inputs.some((input, i) => input.kind !== 'image' ||
-        !referenceSlots.has(input.slotId ?? '') || !input.assetId || !input.url || input.url.trim() !== images[i] ||
-        Boolean(input.dataUrl) || !images[i].startsWith('https://'))) return null;
-    return images;
+    const { requestBody: body } = buildKlingV4FalRequest(payload);
+    if (Object.keys(body).some(key => !reviewedFalFields.includes(key)) || typeof body.prompt !== 'string' || !body.prompt ||
+        typeof body.duration !== 'number' || body.duration !== payload.durationSec || typeof body.resolution !== 'string' || !payload.mode) return null;
+    const urls = projectFalMedia(payload, body, mediaSlots, mediaFields);
+    if (!urls) return null;
+    const projection = { mode: payload.mode, durationSec: body.duration, resolution: body.resolution, prompt: body.prompt, urls,
+      aspectRatio: typeof body.aspect_ratio === 'string' ? body.aspect_ratio : null, referenceImageCount: payload.mode === 'ref2v' ? urls.length : 0 };
+    return klingV4SandBasePlan(projection, Number.MAX_SAFE_INTEGER) ? projection : null;
   } catch {
     return null;
   }
 }
 
-export function klingV4SandBaseRequest(prompt: string, durationSec: number, urls: string[], maximumUsd: number): PinnedVideoRequest {
-  // The qualified host uses Kling's native audio. An explicit generate_audio switch is not equivalent.
-  return { maximumUsd, hostModel: 'sandbase/kling-v4.0', body: {
-    model: KLING_V4_SANDBASE_MODEL, provider: { only: ['sandbase'], allow_fallbacks: false },
-    duration_secs: durationSec, strict_duration: true, resolution: '720p', aspect_ratio: '16:9',
-    prompt: prompt.trim(), input_references: urls.map(url => ({ type: 'image_url', image_url: { url } })),
-  } };
+export function klingV4SandBaseRequest(projection: FalBackedProjection, urls: string[], maximumUsd: number) {
+  return buildFalBackedPinnedRequest(projection, urls, maximumUsd, KLING_V4_SANDBASE_MODEL, 'sandbase', 'sandbase/kling-v4.0');
 }

@@ -39,11 +39,15 @@ test('Wan canary retains ordered frame roles and accepts up to ten reference ima
   }
 });
 
-test('observed H3 and Seedance examples retain a single provider and Wan Standard prices are tier-specific', () => {
+test('scenario prices and reachable suppliers distinguish installed host offers, comparison cards and Seedance direct', () => {
   const scenarios = routingScenarios();
   for (const [id, first, micros, count] of [
-    ['standard-reference', 'videorouter', 679575, 5], ['standard-image', 'apimart', 328750, 4],
-    ['h3-references', 'fal', 500000, 1], ['h3-text', 'fal', 750000, 1],
+    ['standard-reference', 'videorouter', 679575, 5], ['standard-image', 'videorouter', 226013, 5],
+    ['standard-1080-reference', 'videorouter', 1356075, 5], ['standard-seven-references', 'videorouter', 611618, 5],
+    ['h3-two-references-10s', 'videorouter', 410000, 2], ['h3-references', 'videorouter', 410000, 2],
+    ['h3-text', 'videorouter', 615000, 2], ['h3-768-two-references', 'fal', 600000, 1],
+    ['h3-native-frames', 'videorouter', 615000, 2], ['h3-768-nine-references', 'videorouter', 410000, 2],
+    ['kling-v4-text', 'videorouter', 2047438, 2], ['kling-v4-four-references', 'videorouter', 1367863, 2],
     ['seedance-reference', 'byteplus_modelark', 5094270, 1], ['seedance-text', 'byteplus_modelark', 723876, 1],
     ['seedance-image', 'byteplus_modelark', 427219, 1],
   ] as const) {
@@ -52,5 +56,27 @@ test('observed H3 and Seedance examples retain a single provider and Wan Standar
     assert.equal(decision.order[0], first);
     assert.equal(decision.order.length, count);
     assert.equal(decision.candidates.find(c => c.provider === first)?.costMicros, micros);
+  }
+});
+
+
+test('prospective scenarios use the installed supplier and its actual wire format without historical receipts', () => {
+  const scenarios = routingScenarios();
+  for (const [id, costMicros] of [
+    ['prime-portrait-frames', 1302160], ['h3-square-seven', 574000], ['kling-v4-square-text', 1228463],
+  ] as const) {
+    const scenario = scenarios.find(item => item.id === id)!;
+    const offers = rankQuotedOffers(scenario.candidates.filter(c => !c.simulationOnly && !c.pilotOnly),
+      { ceilingMicros: scenario.ceiling, strategy: scenario.strategy });
+    assert.equal(offers.order[0], 'videorouter');
+    assert.equal(offers.candidates.find(c => c.provider === 'videorouter')?.costMicros, costMicros);
+    const body = scenario.inputExamples.find(example => example.provider === 'videorouter')?.input;
+    assert.ok(body && 'model' in body);
+    if (id === 'prime-portrait-frames') {
+      assert.ok('start_image_url' in body && 'end_image_url' in body);
+      assert.equal('aspect_ratio' in body, false);
+    } else {
+      assert.ok('aspect_ratio' in body && body.aspect_ratio === '1:1');
+    }
   }
 });

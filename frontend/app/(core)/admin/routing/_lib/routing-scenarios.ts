@@ -1,3 +1,4 @@
+import { falBackedInputExamples } from './fal-backed-input-examples';
 import { wanInputExamples } from './wan-input-examples';
 import { type ComparisonRequest, quoteComparisonRequest } from './comparison-offers';
 import { getBaseEngineIncludingHidden } from '@/lib/engines';
@@ -10,13 +11,19 @@ const wan: ComparisonRequest = {
   resolution: '480p',
   aspectRatio: '16:9',
   images: 0,
+  hasStartFrame: false,
   hasEndFrame: false,
+  hasUnpricedOptions: false,
+  requiresDirectControls: false,
   hasVideo: false,
   hasAudioReference: false,
   hasDocument: false,
   inputVideoSeconds: 0,
   audioEnabled: true,
 };
+const ownedWan = { ...wan, ownedReferenceImages: true, hasSeed: false, promptExpansionEnabled: true };
+const h3References = { ...wan, engineId: 'minimax-h3', mode: 'ref2v', resolution: '480p', aspectRatio: '21:9',
+  h3PromptExpansion: 'balanced', hasSeed: false, ownedReferenceImages: true };
 const kling = { ...wan, engineId: 'kling-3-pro', durationSec: 5, resolution: '1080p' };
 
 function scenario(id: string, label: string, request: ComparisonRequest) {
@@ -29,7 +36,8 @@ function scenario(id: string, label: string, request: ComparisonRequest) {
   const settings = [
     seconds,
     request.resolution,
-    request.aspectRatio,
+    request.aspectRatio ?? (request.hasStartFrame ? 'frame aspect' : ''),
+    request.images > 0 && !request.hasStartFrame ? request.images + (request.images === 1 ? ' reference' : ' references') : '',
     typeof request.audioEnabled === 'boolean' ? (request.audioEnabled ? 'audio on' : 'audio off') : '',
     request.h3PromptExpansion === 'disabled' ? 'prompt expansion off' : request.h3PromptExpansion === 'balanced' ? 'Balanced expansion' : '',
     request.observedVideoTokens ? request.observedVideoTokens.toLocaleString('en-US') + ' observed tokens' : '',
@@ -40,13 +48,14 @@ function scenario(id: string, label: string, request: ComparisonRequest) {
     id,
     label,
     settings,
-    inputExamples: wanInputExamples(request),
+    inputExamples: [...wanInputExamples(request), ...falBackedInputExamples(request, quote.candidates)],
     engineId: request.engineId,
     engineLabel: getBaseEngineIncludingHidden(request.engineId)?.label ?? request.engineId,
     priceAssumption: request.engineId === 'wan-3'
-      ? 'If the 30% Alibaba account discount applies, its estimate for this request is $' + (quote.baselineMicros * 0.7 / 1e6).toFixed(2) + '.'
-      : id === 'h3-balanced-wavespeed'
-        ? 'WaveSpeed uses prompt_extend=true as a proxy for Balanced. The standard rate including fees is $0.041/s ($0.615 for 15 s). The promotional account quote was $0.6075. Fal direct costs $0.05/s ($0.75).'
+      ? 'With the assumed 30% Alibaba discount this request would cost $' + (quote.baselineMicros * 0.7 / 1e6).toFixed(2) + '.'
+        + (request.audioEnabled === false ? ' BotSmart requires a live host estimate that honors the mute switch.' : '')
+      : request.engineId === 'minimax-h3' && request.h3PromptExpansion === 'balanced'
+        ? 'WaveSpeed uses prompt_extend=true as an approximation of Fal’s Balanced mode. Estimates use the standard VideoRouter fee.'
         : null,
     strategy: quote.strategy,
     candidates: quote.candidates,
@@ -70,11 +79,15 @@ export function routingScenarios(): RoutingScenario[] {
       hasSeed: false, promptExpansionEnabled: true, ownedReferenceImages: true,
       images: 1,
     }),
-    scenario('start-frame', 'Start image', { ...wan, mode: 'i2v', images: 1, hasStartFrame: true }),
+    scenario('start-frame', 'Start image', { ...ownedWan, firstFrameAspectRatio: '16:9', mode: 'i2v', images: 1, hasStartFrame: true }),
     scenario('frame-pair', 'First and last frames', {
-      ...wan, mode: 'i2v', images: 1, hasStartFrame: true, hasEndFrame: true,
+      ...ownedWan, firstFrameAspectRatio: '16:9', mode: 'i2v', images: 1, hasStartFrame: true, hasEndFrame: true,
     }),
-    scenario('two-references', 'Two reference images', { ...wan, mode: 'ref2v', durationSec: 30, images: 2 }),
+    scenario('prime-portrait-frames', 'What if · portrait first and last frames at 1080p', {
+      ...ownedWan, mode: 'i2v', images: 1, hasStartFrame: true, hasEndFrame: true,
+      durationSec: 8, resolution: '1080p', aspectRatio: '9:16', firstFrameAspectRatio: '9:16',
+    }),
+    scenario('two-references', 'Two reference images', { ...ownedWan, mode: 'ref2v', durationSec: 30, images: 2 }),
     scenario('video', 'Reference video', {
       referenceVideoSeconds: [5],
       ...wan,
@@ -87,6 +100,7 @@ export function routingScenarios(): RoutingScenario[] {
     scenario('extend', 'Extend video', {
       ...wan,
       mode: 'extend',
+      referenceVideoSeconds: [5],
       durationSec: 5,
       resolution: '720p',
       hasVideo: true,
@@ -96,25 +110,44 @@ export function routingScenarios(): RoutingScenario[] {
       ...wan, engineId: 'wan-3', mode: 'ref2v', images: 1, durationSec: 30, aspectRatio: '9:16',
       hasSeed: false, promptExpansionEnabled: true, ownedReferenceImages: true,
     }),
+    scenario('standard-1080-reference', 'One image · 15 seconds at 1080p', {
+      ...ownedWan, engineId: 'wan-3', mode: 'ref2v', images: 1, durationSec: 15, resolution: '1080p',
+    }),
+    scenario('standard-seven-references', 'Seven images · 27 seconds at 480p', {
+      ...ownedWan, engineId: 'wan-3', mode: 'ref2v', images: 7, durationSec: 27, aspectRatio: '9:16',
+    }),
     scenario('standard-image', 'Start image · list prices', {
-      ...wan, engineId: 'wan-3', mode: 'i2v', images: 1, hasStartFrame: true, durationSec: 5,
+      ...ownedWan, engineId: 'wan-3', firstFrameAspectRatio: '16:9', mode: 'i2v', images: 1, hasStartFrame: true, durationSec: 5,
       resolution: '720p', audioEnabled: false,
     }),
-    scenario('standard-text', 'Text to video · list prices', { ...wan, engineId: 'wan-3', durationSec: 30, aspectRatio: '9:16' }),
+    scenario('standard-text', 'Text to video · list prices', { ...ownedWan, engineId: 'wan-3', durationSec: 30, aspectRatio: '9:16' }),
     scenario('standard-source', 'Five-second source video', {
       ...wan, engineId: 'wan-3', mode: 'ref2v', durationSec: 5, resolution: '720p',
       hasVideo: true, inputVideoSeconds: 5, referenceVideoSeconds: [5],
     }),
     scenario('h3-balanced-wavespeed', 'Two owned references · WaveSpeed via VideoRouter', {
-      ...wan, engineId: 'minimax-h3', mode: 'ref2v', images: 2, resolution: '480p', durationSec: 15,
-      aspectRatio: '21:9', h3PromptExpansion: 'balanced', hasStartFrame: false, hasSeed: false,
-      hasUnpricedOptions: false, ownedReferenceImages: true,
+      ...h3References, images: 2, durationSec: 15,
+    }),
+    scenario('h3-two-references-10s', 'Two images · 10 seconds at 480p', {
+      ...h3References, images: 2, durationSec: 10,
     }),
     scenario('h3-2k', '2K text to video', {
       ...wan, engineId: 'minimax-h3', resolution: '2K', durationSec: 5, aspectRatio: '21:9', promptCharacters: 120, h3PromptExpansion: 'disabled',
     }),
     scenario('h3-six-images', 'Six reference images', {
-      ...wan, engineId: 'minimax-h3', mode: 'ref2v', resolution: '768p', images: 6, durationSec: 10, promptCharacters: 120, h3PromptExpansion: 'disabled',
+      ...h3References, resolution: '768p', images: 6, durationSec: 10, h3PromptExpansion: 'disabled',
+    }),
+    scenario('h3-768-two-references', 'Two images · 10 seconds at 768p', {
+      ...h3References, resolution: '768p', images: 2, durationSec: 10,
+    }),
+    scenario('h3-768-nine-references', 'Nine images · 5 seconds at 768p', {
+      ...h3References, resolution: '768p', images: 9, durationSec: 5,
+    }),
+    scenario('h3-square-seven', 'What if · seven images in a square clip', {
+      ...h3References, images: 7, durationSec: 7, resolution: '768p', aspectRatio: '1:1',
+    }),
+    scenario('h3-native-frames', 'Start and end frames · native framing', {
+      ...h3References, mode: 'i2v', images: 1, aspectRatio: null, hasStartFrame: true, hasEndFrame: true, h3PromptExpansion: 'disabled',
     }),
     scenario('h3-max-text', 'Text to video', {
       ...wan, engineId: 'minimax-h3-max', durationSec: 5, resolution: '768p', promptCharacters: 120, h3PromptExpansion: 'disabled',
@@ -124,9 +157,9 @@ export function routingScenarios(): RoutingScenario[] {
       aspectRatio: null, resolution: '1080p', durationSec: 10, promptCharacters: 120, h3PromptExpansion: 'disabled',
     }),
     scenario('h3-references', 'Three reference images', {
-      ...wan, engineId: 'minimax-h3', mode: 'ref2v', images: 3, durationSec: 10, aspectRatio: '21:9', audioEnabled: undefined,
+      ...h3References, images: 3, durationSec: 10,
     }),
-    scenario('h3-text', 'Text to video', { ...wan, engineId: 'minimax-h3', aspectRatio: '21:9', audioEnabled: undefined }),
+    scenario('h3-text', 'Text to video', { ...h3References, mode: 't2v', images: 0 }),
     scenario('seedance-reference', 'Image reference · observed usage', {
       ...wan, engineId: 'seedance-2-5', mode: 'ref2v', images: 1, durationSec: 22, resolution: '720p', observedVideoTokens: 476100,
     }),
@@ -148,6 +181,16 @@ export function routingScenarios(): RoutingScenario[] {
     scenario('kling-v4-sandbase', 'Three reference images · SandBase', {
       ...wan, engineId: 'kling-v4', mode: 'ref2v', images: 3, resolution: '720p', durationSec: 30,
       aspectRatio: '16:9', hasSeed: false, ownedReferenceImages: true,
+    }),
+    scenario('kling-v4-text', 'Portrait text to video · 1080p', {
+      ...wan, engineId: 'kling-v4', durationSec: 10, resolution: '1080p', aspectRatio: '9:16', hasSeed: false,
+    }),
+    scenario('kling-v4-four-references', 'Four images · 10 seconds at 720p', {
+      ...wan, engineId: 'kling-v4', mode: 'ref2v', images: 4, resolution: '720p', durationSec: 10,
+      hasSeed: false, ownedReferenceImages: true,
+    }),
+    scenario('kling-v4-square-text', 'What if · square text to video at 1080p', {
+      ...wan, engineId: 'kling-v4', durationSec: 6, resolution: '1080p', aspectRatio: '1:1', hasSeed: false,
     }),
     scenario('kling-text', 'Text to video', kling),
     scenario('kling-image', 'Start image', { ...kling, mode: 'i2v', images: 1, audioEnabled: false }),

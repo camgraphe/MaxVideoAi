@@ -13,6 +13,7 @@ export type PurchaseRequest = {
   hasDocument: boolean;
   hasEndFrame: boolean;
   hasStartFrame?: boolean;
+  firstFrameAspectRatio?: string;
   observedVideoTokens?: number;
   audioEnabled?: boolean;
   hasSeed?: boolean;

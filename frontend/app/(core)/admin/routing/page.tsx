@@ -25,7 +25,7 @@ export default async function AdminVideoRoutingPage({ searchParams }: { searchPa
   const [jobs, params] = await Promise.all([recentRoutingJobs().catch(() => null), searchParams]);
   const pilotLabels = {
     'alibaba-fal': 'Alibaba pilot · Fal backup when enabled',
-    'with-videorouter': 'BotSmart on eligible Wan profiles · Alibaba backup',
+    'with-videorouter': 'BotSmart and Alibaba · lowest eligible purchase cost',
     'with-apimart': 'APIMart pilot · installed suppliers eligible for fallback',
     shadow: 'Price simulation only',
   };
@@ -46,9 +46,9 @@ export default async function AdminVideoRoutingPage({ searchParams }: { searchPa
           <span key={engine}><strong>{label}</strong> · {pilotLabels[configuredWanPurchaseCanary(engine) ?? 'shadow']}</span>
         ))}
         <span><strong>Kling V4</strong> · {klingV4VideoRouterEnabled()
-          ? 'SandBase for three reference images · fal backup' : 'fal direct'}</span>
+          ? 'SandBase when cheaper · Fal backup within ceiling' : 'fal direct'}</span>
         <span><strong>MiniMax H3</strong> · {minimaxH3VideoRouterEnabled()
-          ? 'WaveSpeed for the qualified two-image profile · Fal backup' : 'Fal direct'}</span>
+          ? 'WaveSpeed when cheaper · Fal backup within ceiling' : 'Fal direct'}</span>
       </div>
       <WanReplay requested={params.replay === 'wan-prime'} />
       <RoutingHistory jobs={jobs} />

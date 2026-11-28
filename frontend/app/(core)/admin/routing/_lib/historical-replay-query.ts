@@ -1,3 +1,9 @@
+import { KLING_V4_ENDPOINTS } from '@/config/fal-engines/kling-v4';
+import { MINIMAX_H3_ENDPOINTS } from '@/config/fal-engines/minimax-h3';
+import { KLING_V4_SANDBASE_MODEL } from '@/server/video-providers/videorouter/kling-v4';
+import { botSmartModelForWan } from '@/server/video-providers/videorouter/wan-profiles';
+import { resolveAlibabaModelRoute } from '@/server/video-providers/alibaba-model-studio/model-map';
+import { MINIMAX_H3_WAVESPEED_MODEL } from '@/server/video-providers/videorouter/minimax-h3';
 import { PURCHASE_ROUTING_ENGINE_IDS } from '@/lib/video-purchase-decision';
 import { ADMIN_EXCLUDED_USER_IDS } from '@/lib/admin/exclusions';
 import { query, type QueryExecutor } from '@/lib/db';
@@ -14,6 +20,20 @@ const bool = (expression: string) => `CASE WHEN jsonb_typeof(${expression}) = 'b
 const directKeys = arrayOfKeys([...KLING_DIRECT_ONLY_FAL_EXTRA_KEYS]);
 const wanExtras = arrayOfKeys(WAN_REVIEWED_EXTRA_KEYS);
 const supported = arrayOfKeys(PURCHASE_ROUTING_ENGINE_IDS);
+const wanAttemptModels = (['wan-3', 'wan-3-prime'] as const).map(id => {
+  const native = resolveAlibabaModelRoute(id, 't2v')!.model;
+  return `(engine='${id}' AND adapter_model=CASE WHEN adapter='videorouter' THEN '${botSmartModelForWan(native)}' ELSE '${native}' END)`;
+}).join(' OR ');
+
+function imageAttempt(engine: string, host: string, endpoints: Record<'t2v' | 'i2v' | 'ref2v', string>, inJoin = false) {
+  const [id, snapshot, adapter, model] = inJoin
+    ? ['j.engine_id', 'first.request_snapshot', 'first.provider', 'first.provider_model']
+    : ['engine', 'a', 'adapter', 'adapter_model'];
+  const nativeMode = (['t2v', 'i2v', 'ref2v'] as const).map(m => `WHEN '${m}' THEN '${endpoints[m]}'`).join(' ');
+  return `(${id}='${engine}' AND ${snapshot}->>'engineId'=${id} AND ${snapshot}->>'mode' IN ('t2v','i2v','ref2v')
+    AND ((${adapter}='videorouter' AND ${model}='${host}')
+      OR (${adapter}='fal' AND ${model}=CASE ${snapshot}->>'mode' ${nativeMode} END)))`;
+}
 
 // Private media values exist only inside aggregates to deduplicate duplicated attachment projections.
 // No raw settings, URLs, prompt text, job/account IDs, or provider task IDs enter the grouped result.
@@ -29,13 +49,12 @@ export const HISTORICAL_REPLAY_QUERY = `WITH population AS (
       WHEN NULLIF(BTRIM(j.provider_job_id),'') IS NULL AND accepted.n = 1 THEN accepted.provider END AS owner,
     j.settings_snapshot AS s, j.pricing_snapshot AS p, j.cost_breakdown_usd AS cost,
     j.duration_sec AS duration, first.request_snapshot AS a, first.provider AS adapter,
-    first.provider_model AS adapter_model, fal_request.ratio AS queued_ratio
+    first.provider_model AS adapter_model, first.status AS attempt_status, fal_request.ratio AS queued_ratio
   FROM app_jobs j
   LEFT JOIN provider_attempts first ON first.job_id=j.id AND first.attempt_index=1
-    AND ((j.engine_id<>'minimax-h3' AND first.provider IN ('alibaba_model_studio','apimart','videorouter','kling_direct'))
-      OR (j.engine_id='minimax-h3' AND ((first.provider='videorouter' AND first.provider_model='minimax/h3/wavespeed')
-        OR (first.provider='fal' AND first.provider_model='minimax/h3/reference-to-video')))
-      OR (j.engine_id='kling-v4' AND first.provider='fal' AND first.provider_model='kling/v4/reference-to-video'))
+    AND ((j.engine_id NOT IN ('kling-v4','minimax-h3') AND first.provider IN ('alibaba_model_studio','apimart','videorouter','kling_direct'))
+      OR ${imageAttempt('kling-v4', KLING_V4_SANDBASE_MODEL, KLING_V4_ENDPOINTS, true)}
+      OR ${imageAttempt('minimax-h3', MINIMAX_H3_WAVESPEED_MODEL, MINIMAX_H3_ENDPOINTS, true)})
   -- The completion webhook can replace core.aspectRatio with the delivered raster ratio.
   -- Use only a queue receipt for this exact provider task, rejecting conflicting values.
   LEFT JOIN LATERAL (
@@ -57,13 +76,9 @@ export const HISTORICAL_REPLAY_QUERY = `WITH population AS (
     engine IN ('wan-3','wan-3-prime') AS wan,
     engine IN ('kling-3-pro','kling-o3-pro') AS kling,
     engine IN ('wan-3','wan-3-prime') AND a->>'engineId'=engine
-      AND adapter IN ('alibaba_model_studio','apimart','videorouter') AS wan_attempt,
-    engine='kling-v4' AND a->>'engineId'=engine AND a->>'mode'='ref2v'
-      AND ((adapter='videorouter' AND adapter_model='kuaishou/kling-v4.0/sandbase')
-        OR (adapter='fal' AND adapter_model='kling/v4/reference-to-video')) AS kling_v4_attempt,
-    engine='minimax-h3' AND a->>'engineId'=engine AND a->>'mode'='ref2v'
-      AND ((adapter='videorouter' AND adapter_model='minimax/h3/wavespeed')
-        OR (adapter='fal' AND adapter_model='minimax/h3/reference-to-video')) AS h3_attempt,
+      AND adapter IN ('alibaba_model_studio','apimart','videorouter') AND (${wanAttemptModels}) AS wan_attempt,
+    ${imageAttempt('kling-v4', KLING_V4_SANDBASE_MODEL, KLING_V4_ENDPOINTS)} AS kling_v4_attempt,
+    ${imageAttempt('minimax-h3', MINIMAX_H3_WAVESPEED_MODEL, MINIMAX_H3_ENDPOINTS)} AS h3_attempt,
     CASE WHEN a->>'mode' = s->>'inputMode' OR s->>'inputMode' IS NULL THEN a->>'mode'
       WHEN a->>'mode' IS NULL THEN s->>'inputMode' END AS raw_mode,
     COALESCE(a->>'resolution', s#>>'{core,resolution}') AS raw_resolution,
@@ -162,7 +177,8 @@ export const HISTORICAL_REPLAY_QUERY = `WITH population AS (
     COALESCE(CASE WHEN wan_attempt THEN ${nonnegativeInt("a->'trimmedPromptLength'")}
       WHEN image_attempt THEN ${nonnegativeInt("a->'promptLength'")} END,
       CASE WHEN (h3 OR wan) AND jsonb_typeof(s->'prompt')='string' THEN char_length(btrim(s->>'prompt')) END) AS prompt_chars,
-    CASE WHEN h3_attempt THEN CASE WHEN a->>'promptExpansionMode'='balanced' AND a->'providerPromptExtend'='true'::jsonb THEN 'balanced' END
+    CASE WHEN h3_attempt THEN CASE WHEN a->>'promptExpansionMode'='balanced' AND a->'providerPromptExtend'='true'::jsonb THEN 'balanced'
+      WHEN a->>'promptExpansionMode'='disabled' AND a->'providerPromptExtend'='false'::jsonb THEN 'disabled' END
       WHEN h3 AND options->>'prompt_expansion_mode' IN ('disabled','fast','balanced','quality') THEN options->>'prompt_expansion_mode'
       WHEN h3 AND NOT (options ? 'prompt_expansion_mode') THEN 'balanced' END AS expansion,
     CASE WHEN engine='seedance-2-5' AND owner='byteplus_modelark' AND cost->>'provider_cost_status'='list_estimate_from_provider_usage'
@@ -183,11 +199,13 @@ export const HISTORICAL_REPLAY_QUERY = `WITH population AS (
         CASE WHEN wan_attempt AND adv ? 'seed' AND jsonb_typeof(adv->'seed') IN ('null','number')
           THEN jsonb_typeof(adv->'seed')='number' END),
       'ownedReferenceImages',CASE WHEN wan_attempt OR image_attempt THEN ${bool("a->'ownedReferenceImages'")} END,
+      'firstFrameAspectRatio',CASE WHEN wan_attempt AND has_start AND a->>'firstFrameAspectRatio' ~ '^[0-9]{1,4}:[0-9]{1,4}$'
+        THEN a->>'firstFrameAspectRatio' END,
       'promptExpansionEnabled',CASE WHEN wan_attempt THEN COALESCE(${bool("a->'promptExpansionEnabled'")},
         ${bool("options->'enable_prompt_expansion'")}) END,
       'referenceVideoSeconds',CASE WHEN wan AND has_video AND total_secs>0 THEN CASE WHEN n_videos=1 THEN jsonb_build_array(total_secs)
         WHEN n_videos=nclips AND clip_total=total_secs THEN durations END END))
-      || jsonb_build_object('aspectRatio',CASE WHEN h3 AND mode='i2v' THEN NULL ELSE ratio END,'inputVideoSeconds',
+      || jsonb_build_object('aspectRatio',CASE WHEN (h3 OR engine='kling-v4') AND mode='i2v' THEN NULL ELSE ratio END,'inputVideoSeconds',
         CASE WHEN NOT has_video THEN 0 WHEN wan THEN total_secs WHEN engine='seedance-2-5' THEN ${seconds("s->'byteplusInputVideoDurationSec'")} END)
     END AS request
   FROM facts
@@ -195,6 +213,8 @@ export const HISTORICAL_REPLAY_QUERY = `WITH population AS (
   SELECT bucket, jsonb_build_object('engineId',engine,'status',status,'paidWallet',paid,'source',source,
     'bucketAt',to_char(bucket,'YYYY-MM-DD"T"HH24:00:00"Z"'),'historicalProvider',owner,'mode',mode,'resolution',res,'durationSec',sec,
     'request',request,'ceilingMicros',ceiling) ||
+    CASE WHEN adapter='videorouter' AND attempt_status='failed' AND owner IS NOT NULL AND owner<>adapter
+      THEN jsonb_build_object('videoRouterRefused',true) ELSE '{}'::jsonb END ||
     CASE WHEN request IS NULL THEN jsonb_build_object('missingReason',CASE WHEN engine <> ALL(${supported})
       THEN 'No reviewed tariff for this engine' WHEN snapshot_ok IS NOT TRUE THEN 'Settings snapshot incomplete'
       ELSE 'Incomplete media roles or generation settings' END) ELSE '{}'::jsonb END AS profile

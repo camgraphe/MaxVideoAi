@@ -82,6 +82,6 @@ test('no implicit supplier default changes expansion and unknown historical prom
   assert.match(wanFlatExclusion('wavespeed', {...facts, promptCharacters: undefined}) ?? '', /prompt/);
   const scenario = routingScenarios().find(r => r.id === 'frame-pair');
   const examples = scenario?.inputExamples;
-  assert.deepEqual(examples?.map(e => e.provider), ['fal','wavespeed']);
-  assert.equal(examples?.[1].input.last_image, 'https://example.invalid/last.jpg');
+  assert.deepEqual(examples?.map(e => e.provider), ['alibaba_model_studio','videorouter','fal','wavespeed']);
+  assert.equal(examples?.find(e => e.provider === 'wavespeed')?.input.last_image, 'https://example.invalid/last.jpg');
 });

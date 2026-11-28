@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { acceptedVideoRouterQuoteCheck } from './helpers/videorouter-estimate';
+import { buildFalRequestParts } from '../frontend/app/api/generate/_lib/fal-request';
 import type { PricingSnapshot } from '@maxvideoai/pricing';
 import {
   createAtomicInitialVideoJob,
@@ -27,11 +29,22 @@ const reference = {
   supplierMicros: 560_000,
   quoteCents: 85,
 } as const;
-type Profile = { mode: 't2v' | 'ref2v'; seconds: number; resolution: string; supplierMicros: number; quoteCents: number; audio?: boolean; engine?: 'wan-3' | 'wan-3-prime'; ratio?: string; ownedRef?: boolean };
+type Profile = {
+  mode: 't2v' | 'ref2v' | 'i2v'; seconds: number; resolution: string; supplierMicros: number; quoteCents: number;
+  audio?: boolean; expand?: boolean; engine?: 'wan-3' | 'wan-3-prime'; ratio?: string;
+  ownedRef?: boolean; refCount?: number; endFrame?: boolean; prompt?: string; publicUser?: boolean;
+};
 const engineId = 'wan-3-prime';
 const userId = 'pilot-owner';
 const refUrl = 'https://example.test/reference.png';
-const prompt = 'Offline Wan Prime preview';
+const prompt = 'A watchmaker lifts the brass escapement under a warm bench lamp. Keep the mechanism in focus.';
+const firstFrameUrl = 'https://example.test/first-frame.png';
+const lastFrameUrl = 'https://example.test/last-frame.png';
+function referenceUrls(profile: Profile) {
+  return profile.mode === 'ref2v' ? Array.from({ length: profile.refCount ?? 1 },
+    (_, index) => index === 0 ? refUrl : 'https://example.test/reference-' + index + '.png') : [];
+}
+const signedUrl = (url: string) => url.replace('https://example.test/', 'https://storage.example.test/grants/');
 
 function initialJob(jobId: string, profile: Profile) {
   const profileEngine = profile.engine ?? engineId;
@@ -72,7 +85,7 @@ function initialJob(jobId: string, profile: Profile) {
       engineId: profileEngine,
       engineLabel: profileEngine === 'wan-3' ? 'Wan 3' : 'Wan 3 Prime',
       durationSec: profile.seconds,
-      prompt,
+      prompt: profile.prompt ?? prompt,
       thumbUrl: '/thumb.svg',
       aspectRatio: profile.ratio ?? '16:9',
       hasAudio: profile.audio ?? true,
@@ -199,12 +212,32 @@ test(
       const plan = resolveVideoProviderRoutingPlan({
         engineId: profileEngine,
         mode: profile.mode,
-        isAdmin: true,
-        env: { ALIBABA_MODEL_STUDIO_ENABLED: '1', ALIBABA_MODEL_STUDIO_FALLBACK_TO_FAL_ENABLED: '1' },
+        isAdmin: profile.publicUser !== true,
+        env: { ALIBABA_MODEL_STUDIO_ENABLED: '1', ALIBABA_MODEL_STUDIO_FALLBACK_TO_FAL_ENABLED: '1',
+          ALIBABA_MODEL_STUDIO_ADMIN_ONLY:'0', ALIBABA_MODEL_STUDIO_PUBLIC_ROUTING_ENABLED:'1' },
       });
       assert.equal(plan.kind, 'alibaba_model_studio_primary');
       assert.ok(plan.kind === 'alibaba_model_studio_primary' && plan.purchaseCanary === (routerFetch ? 'with-videorouter' : 'alibaba-fal'));
-      const hasImage = profile.mode === 'ref2v';
+      const images = referenceUrls(profile);
+      const first = profile.mode === 'i2v' ? firstFrameUrl : undefined;
+      const last = first && profile.endFrame ? lastFrameUrl : undefined;
+      const generationPrompt = profile.prompt ?? prompt;
+      const attachments = [
+        ...images.map(url => ({url, slotId:'reference_image_urls'})),
+        ...(first ? [{url:first, slotId:'start_image_url'}] : []),
+        ...(last ? [{url:last, slotId:'end_image_url'}] : []),
+      ].map(item => ({...item, kind:'image' as const, type:'image/png', name:'source.png', size:30_000}));
+      const { falPayload, falInputSummary } = buildFalRequestParts({
+        engineId:profileEngine, mode:profile.mode, prompt:generationPrompt, jobId, attachments, apiKey:undefined, localKey:null,
+        needsFirstLastFrames:false, needsImage:Boolean(first), initialImageUrl:first, resolvedFirstFrameUrl:first, lastFrameUrl:last,
+        resolvedAudioUrl:undefined, normalizedReferenceImages:images, videoUrls:[], audioUrls:[], soraRequest:null, isLumaRay2:false,
+        loop:false, multiPrompt:null, shotType:null, seed:routerFetch ? null : 0, cameraFixed:null, safetyChecker:null,
+        voiceIds:[], elements:null, endImageUrl:last ?? null, extraInputValues:routerFetch
+          ? (profile.expand === undefined ? {} : {enable_prompt_expansion:profile.expand}) : {enable_prompt_expansion:false},
+        supportsDuration:true, durationSec:profile.seconds, durationOption:profile.seconds + 's', numFrames:null,
+        supportsAspectRatio:true, aspectRatio:ratio, supportsResolution:true, resolution:profile.resolution,
+        audioEnabled:profile.audio ?? true, supportsFps:true, fps:30, cfgScale:null,
+      });
       const submit = () =>
         submitAlibabaModelStudioGenerateTask({
           jobId,
@@ -212,12 +245,12 @@ test(
           engineId: profileEngine,
           engineLabel: profileEngine === 'wan-3' ? 'Wan 3' : 'Wan 3 Prime',
           mode: profile.mode,
-          prompt,
+          prompt: generationPrompt,
           durationSec: profile.seconds,
           aspectRatio: ratio,
           audioEnabled: profile.audio ?? true,
           effectiveResolution: profile.resolution,
-          imageUrl: null,
+          imageUrl: first,
           placeholderThumb: '/thumb.svg',
           pricing,
           paymentStatus: 'paid_wallet',
@@ -226,28 +259,7 @@ test(
           walletChargeReserved: true,
           fallbackToFalEnabled: plan.fallbackEnabled,
           purchaseCanary: plan.purchaseCanary,
-          falPayload: {
-            jobId,
-            engineId: profileEngine,
-            mode: profile.mode,
-            prompt,
-            durationSec: profile.seconds,
-            resolution: profile.resolution,
-            aspectRatio: ratio,
-            audio: profile.audio ?? true,
-            ...(routerFetch ? {} : { seed: 0, extraInputValues: { enable_prompt_expansion: false } }),
-            referenceImages: hasImage ? [refUrl] : [],
-          },
-          falInputSummary: {
-            primaryImageUrl: null,
-            primaryAudioUrl: null,
-            referenceImageCount: Number(hasImage),
-            referenceVideoCount: 0,
-            referenceAudioCount: 0,
-            hasFirstFrame: false,
-            hasLastFrame: false,
-            inputSlots: [],
-          },
+          falPayload, falInputSummary,
           isLumaRay2: false,
           batchId: null,
           groupId: null,
@@ -261,8 +273,8 @@ test(
             queryFn: read,
             getVideoRouterClientFn: () => createVideoRouterClient('offline', routerFetch),
             getApimartClientFn: () => assert.fail('APIMart is disabled'),
-            ownedMediaStorageKeyForUrlFn: ({ url, userId: owner }) => profile.ownedRef && owner === userId && url === refUrl ? 'owner/image.png' : null,
-            createOwnedMediaReadUrlFn: async (input) => profile.ownedRef ? 'https://storage.example.test/grant' : input.url,
+            ownedMediaStorageKeyForUrlFn: ({ url, userId: owner }) => profile.ownedRef && owner === userId && attachments.some(a => a.url === url) ? 'owner/image.png' : null,
+            createOwnedMediaReadUrlFn: async (input) => profile.ownedRef ? signedUrl(input.url) : input.url,
             getAlibabaModelStudioClientFn: () => ({
               createVideo: direct,
               getTask: () => assert.fail('no polling at submission'),
@@ -294,11 +306,12 @@ test(
             paths.push(url.pathname);
             const body = JSON.parse(String(init?.body));
             assert.deepEqual(body.provider, { only: ['botsmart'], allow_fallbacks: false });
-            assert.equal(body.generate_audio, true);
+            assert.equal(body.generate_audio, undefined);
             assert.equal(body.prompt_extend, true);
             if (url.pathname === '/v1/pricing/estimate') return Response.json({
               object: 'pricing.estimate', type: 'video', currency: 'USD', model: 'botsmart/wan-3.0-prime',
               assumptions: { duration_secs: seconds, resolution: '480p', aspect_ratio: '16:9' },
+              request_check: acceptedVideoRouterQuoteCheck('botsmart/wan-3.0-prime', seconds, '480p'),
               estimated_cost_usd: seconds * 0.0402, max_cost_usd: seconds * 0.0402,
             });
             assert.equal(url.pathname, '/v1/videos');
@@ -324,7 +337,7 @@ test(
       }
     });
 
-    await t.test('production-sized Prime text and both owned reference profiles persist one accepted job and one wallet debit', async t => {
+    await t.test('public paid Wan entry preserves long prompts, seven references, frame roles and a single wallet charge', async t => {
       const flags = ['WAN_PRIME_VIDEOROUTER_CANARY', 'WAN_STANDARD_VIDEOROUTER_CANARY', 'VIDEOROUTER_API_KEY'];
       const values = flags.map(flag => process.env[flag]);
       flags.forEach(flag => { process.env[flag] = flag === 'VIDEOROUTER_API_KEY' ? 'offline' : 'public'; });
@@ -332,24 +345,40 @@ test(
         const value = values[index];
         if (value === undefined) delete process.env[flag]; else process.env[flag] = value;
       }));
+      await pg.pool.query(`CREATE TABLE IF NOT EXISTS user_assets(asset_id text,user_id text,url text,width integer,height integer)`);
+      await pg.pool.query('INSERT INTO user_assets(asset_id,user_id,url,width,height) VALUES($1,$2,$3,1920,1080)', ['start-frame',userId,firstFrameUrl]);
       const cases: Profile[] = [
         {mode:'t2v',seconds:30,resolution:'720p',supplierMicros:4200000,quoteCents:500},
         { ...reference, ownedRef:true },
+        {mode:'ref2v',seconds:15,resolution:'1080p',engine:'wan-3',supplierMicros:3_000_000,quoteCents:405,ownedRef:true,
+          prompt:'Image 1 anchors the rider and bicycle. Track alongside as she pedals through the wet market, maintaining the red panniers and storefront reflections.'},
+        {mode:'ref2v',seconds:27,resolution:'480p',engine:'wan-3',ratio:'9:16',supplierMicros:1_350_000,quoteCents:190,ownedRef:true,
+          refCount:7,expand:false,prompt:'Follow the courier in Image 1 through the six streets in Images 2 through 7, in that order. Hold on the station clock in Image 7.'},
+        {mode:'i2v',seconds:7,resolution:'720p',engine:'wan-3-prime',supplierMicros:980_000,quoteCents:130,ownedRef:true,endFrame:true,
+          prompt:'Hold the opening composition. Push in as the watchmaker lowers the crystal, then match the final frame.'},
         {mode:'ref2v',seconds:30,resolution:'480p',supplierMicros:1500000,quoteCents:190,engine:'wan-3',ratio:'9:16',ownedRef:true},
       ];
       for (const [i,profile] of cases.entries()) {
         const id = 'extended-wan-' + i;
         const standard = profile.engine === 'wan-3';
         const paths: string[] = [];
-        const run = request(id, profile, async () => assert.fail('Alibaba should be the backup'), async (input, init) => {
+        const run = request(id, { ...profile, publicUser:true }, async () => assert.fail('Alibaba should be the backup'), async (input, init) => {
           const path = new URL(String(input)).pathname;
           paths.push(path);
           const body = JSON.parse(String(init?.body));
           assert.equal(body.model, 'alibaba/' + (standard ? 'wan-3.0' : 'wan-3.0-prime') + '/botsmart');
-          assert.deepEqual(body.input_references, profile.ownedRef ? [{type:'image_url',image_url:{url:'https://storage.example.test/grant'}}] : undefined);
+          const references = referenceUrls(profile);
+          assert.deepEqual(body.input_references, references.length ? references.map(url => ({type:'image_url',image_url:{url:signedUrl(url)}})) : undefined);
+          assert.equal(body.prompt, profile.prompt ?? prompt);
+          assert.equal(body.generate_audio, undefined);
+          assert.equal(body.prompt_extend, profile.expand ?? true);
+          assert.equal(body.start_image_url, profile.mode === 'i2v' ? signedUrl(firstFrameUrl) : undefined);
+          assert.equal(body.end_image_url, profile.endFrame ? signedUrl(lastFrameUrl) : undefined);
+          assert.equal(body.aspect_ratio, profile.mode === 'i2v' ? undefined : profile.ratio ?? '16:9');
           if (path === '/v1/pricing/estimate') return Response.json({ object:'pricing.estimate', type:'video', currency:'USD',
-            model:body.model, estimated_cost_usd:0.30, max_cost_usd:0.30, assumptions:{duration_secs:profile.seconds, resolution:profile.resolution,
-              aspect_ratio:profile.ratio ?? '16:9', reference_images:profile.ownedRef ? 1 : 0} });
+            model:body.model, estimated_cost_usd:0.30, max_cost_usd:0.30,
+            request_check:acceptedVideoRouterQuoteCheck(standard ? 'botsmart/wan-3.0' : 'botsmart/wan-3.0-prime',profile.seconds,profile.resolution),
+            assumptions:{duration_secs:profile.seconds, resolution:profile.resolution,aspect_ratio:body.aspect_ratio,reference_images:references.length} });
           return Response.json({id:'botsmart:paid-' + i});
         });
         assert.equal((await run.reserve()).kind,'created');
@@ -358,6 +387,80 @@ test(
         assert.deepEqual((await attempts(id)).map(a=>[a.provider,a.status]),[['videorouter','accepted']]);
         assert.deepEqual(await receipts(id),[{type:'charge',amount_cents:profile.quoteCents}]);
         assert.equal((await job(id)).provider_job_id,'botsmart:paid-' + i);
+      }
+
+      const mutedId = 'extended-wan-muted';
+      const muted: Profile = { ...reference, ownedRef:true, audio:false, expand:false, publicUser:true };
+      let estimates = 0;
+      let directPosts = 0;
+      const muteRun = request(mutedId, muted, async direct => {
+        directPosts++;
+        assert.equal(direct.parameters.audio, false);
+        assert.equal(direct.parameters.prompt_extend, false);
+        assert.deepEqual(direct.input.media, [{type:'reference_image',url:signedUrl(refUrl)}]);
+        return { providerJobId:'alibaba-muted', status:'queued', rawStatus:'PENDING', videoUrl:null, usage:null, message:null, raw:{} };
+      }, async (input, init) => {
+        assert.equal(new URL(String(input)).pathname, '/v1/pricing/estimate');
+        estimates++;
+        assert.equal(JSON.parse(String(init?.body)).generate_audio, false);
+        return Response.json({
+          object:'pricing.estimate',type:'video',currency:'USD',model:'botsmart/wan-3.0-prime',estimated_cost_usd:0.32,max_cost_usd:0.32,
+          assumptions:{duration_secs:4,resolution:'720p',aspect_ratio:'16:9',reference_images:1},
+          request_check:{...acceptedVideoRouterQuoteCheck('botsmart/wan-3.0-prime',4,'720p'),
+            ignored_fields:[{field:'generate_audio',reason:'no host on this route has a verified sound switch'}]},
+        });
+      });
+      await muteRun.reserve();
+      await Promise.all([muteRun.submit(), muteRun.submit()]);
+      assert.deepEqual([estimates, directPosts], [1, 1]);
+      assert.deepEqual((await attempts(mutedId)).map(a => [a.provider, a.status]),
+        [['videorouter','failed'], ['alibaba_model_studio','accepted']]);
+      assert.deepEqual(await receipts(mutedId), [{type:'charge',amount_cents:muted.quoteCents}]);
+
+      const previousCap = process.env.WAN_STANDARD_PURCHASE_CEILING_USD;
+      const clock = t.mock.method(Date, 'now', () => Date.parse('2026-11-28T12:00Z'));
+      process.env.WAN_STANDARD_PURCHASE_CEILING_USD = '0.09';
+      try {
+        for (const [id, livePrice] of [['promo-eligible',0.089505], ['promo-expired',0.09061]] as const) {
+          const profile: Profile = {mode:'ref2v', engine:'wan-3', seconds:4, resolution:'480p', ratio:'9:16',
+            quoteCents:30, supplierMicros:200_000, ownedRef:true, publicUser:true};
+          const paths: string[] = [];
+          const run = request(id, profile, async () => assert.fail('Alibaba exceeds the configured per-clip ceiling'), async input => {
+            const path = new URL(String(input)).pathname;
+            paths.push(path);
+            if (path === '/v1/pricing/estimate') return Response.json({
+              object:'pricing.estimate',type:'video',currency:'USD',model:'botsmart/wan-3.0',
+              estimated_cost_usd:livePrice,max_cost_usd:livePrice,
+              assumptions:{duration_secs:4,resolution:'480p',aspect_ratio:'9:16',reference_images:1},
+              request_check:acceptedVideoRouterQuoteCheck('botsmart/wan-3.0',4,'480p'),
+            });
+            return Response.json({id:'botsmart:promo'});
+          });
+          await run.reserve();
+          await Promise.all([run.submit(),run.submit()]);
+          const accepted = livePrice <= 0.09;
+          assert.deepEqual(paths,accepted ? ['/v1/pricing/estimate','/v1/videos'] : ['/v1/pricing/estimate']);
+          const ledger = await receipts(id);
+          assert.deepEqual(ledger.filter(r => r.type === 'charge').map(r => r.amount_cents), [profile.quoteCents]);
+          assert.equal(ledger.filter(r => r.type === 'refund').length, accepted ? 0 : 1);
+        }
+      } finally {
+        clock.mock.restore();
+        if (previousCap === undefined) delete process.env.WAN_STANDARD_PURCHASE_CEILING_USD;
+        else process.env.WAN_STANDARD_PURCHASE_CEILING_USD = previousCap;
+      }
+
+      for (const [id, profile] of [
+        ['mismatched-frame', {...text, mode:'i2v',ratio:'9:16',ownedRef:true}],
+        ['external-ref', {...reference,ownedRef:false}],
+      ] as const) {
+        const native = request(id, {...profile, publicUser:true}, async () => ({
+          providerJobId:'alibaba-' + id, status:'queued', rawStatus:'PENDING', videoUrl:null, usage:null, message:null, raw:{},
+        }), async () => assert.fail('A mismatched or unowned image must remain with the original supplier'));
+        await native.reserve();
+        await native.submit();
+        assert.deepEqual((await attempts(id)).map(a => a.provider), ['alibaba_model_studio']);
+        assert.deepEqual(await receipts(id), [{type:'charge',amount_cents:profile.quoteCents}]);
       }
     });
 
@@ -382,6 +485,7 @@ test(
           object: 'pricing.estimate', type: 'video', currency: 'USD', model: 'botsmart/wan-3.0-prime',
           estimated_cost_usd: 0.080392, max_cost_usd: 0.080392,
           assumptions: { duration_secs: 2, resolution: '480p', aspect_ratio: '16:9' },
+          request_check: acceptedVideoRouterQuoteCheck('botsmart/wan-3.0-prime', 2, '480p'),
         });
         if (path === '/v1/videos') return Response.json({ id: supplierId, status: 'queued' });
         assert.equal(path, '/v1/videos/' + encodeURIComponent(supplierId));
