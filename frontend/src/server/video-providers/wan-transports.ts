@@ -8,11 +8,11 @@ import type { AlibabaVideoPayload } from './alibaba-model-studio/types';
 import { ApimartSubmitError, createApimartClient } from './apimart/wan-prime';
 import { APIMART_PRIME_MICROS_PER_SECOND } from './purchase/wan';
 import type { NormalizedVideoProviderTask, VideoProviderKey } from './types';
-import { createVideoRouterClient, VideoRouterSubmitError } from './videorouter/wan-prime';
+import { createVideoRouterClient, VideoRouterSubmitError, type WanSubmissionQuote } from './videorouter/wan-prime';
 
 import { botSmartModelForWan } from './videorouter/wan-profiles';
 
-type WanSubmissionClient = { createVideo(payload: AlibabaVideoPayload): Promise<NormalizedVideoProviderTask> };
+type WanSubmissionClient = { createVideo(payload: AlibabaVideoPayload, quote?: WanSubmissionQuote): Promise<NormalizedVideoProviderTask> };
 type AccountingJob = Parameters<typeof estimateAlibabaJobCost>[0];
 export type WanPollOverrides = {
   getAlibabaModelStudioClientFn?: () => { getTask(id: string): Promise<unknown> };

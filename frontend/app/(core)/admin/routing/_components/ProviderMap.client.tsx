@@ -47,7 +47,7 @@ export function ProviderMap({ routes }: { routes: InstalledRoute[] }) {
             </button>
           ))}
         </div>
-        <span>{configured ? 'Current environment' : routes.length + ' engine / mode examples'}</span>
+        <span>{configured ? 'Current environment · eligible paths' : routes.length + ' engine / mode examples'}</span>
       </div>
       <div className={s.networkLabels}>
         <span>
@@ -131,14 +131,14 @@ export function ProviderMap({ routes }: { routes: InstalledRoute[] }) {
           <p>
             {engine
               ? matching.length
-                ? matching.map((link) => name(link.provider)).join(' → ')
+                ? matching.map((link) => name(link.provider)).join(' · ')
                 : 'Unavailable in this environment.'
               : provider
                 ? matching.length
                   ? matching.map((link) => routes[link.engineIndex].label).join(' · ')
                   : 'No configured path from these engine examples.'
                 : configured
-                  ? 'Select an engine or provider. Dashed lines show configured fallbacks.'
+                  ? 'Select an engine or provider. The simulator orders eligible suppliers for each request.'
                   : 'Select an engine or provider to trace its integration.'}
           </p>
         </div>

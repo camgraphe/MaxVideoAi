@@ -1,3 +1,5 @@
+import { mergeOrderedImageProjections } from '../ordered-image-projections';
+import { isWan3EngineId } from '../wan3-pricing';
 import type { GeneratePayload } from '../fal-types';
 
 type WanMediaAsset = { url: string; mimeType?: string | null; durationSec?: number | null };
@@ -36,7 +38,9 @@ export function resolveWanMediaInputs(params: {
   const referenceVideos: WanMediaAsset[] = [];
   const referenceAudio: WanMediaAsset[] = [];
 
-  for (const url of params.falPayload.referenceImages ?? []) addUniqueAsset(referenceImages, url);
+  const flatImageUrls = (params.falPayload.referenceImages ?? []).map(cleanUrl).filter((url): url is string => url !== null);
+  const attachmentImageUrls: string[] = [];
+  for (const url of flatImageUrls) addUniqueAsset(referenceImages, url);
   addUniqueAsset(referenceVideos, params.falPayload.videoUrl);
   addUniqueAsset(referenceAudio, params.falPayload.audioUrl);
 
@@ -54,6 +58,7 @@ export function resolveWanMediaInputs(params: {
       endImageUrl ??= url;
     } else if (input.kind === 'image') {
       if (!['reference_image_urls', 'reference_images'].includes(slotId)) ambiguousMedia = true;
+      attachmentImageUrls.push(url);
       addUniqueAsset(referenceImages, url, metadata);
     } else if (input.kind === 'video') {
       if (!['reference_video_urls', 'video_url'].includes(slotId)) ambiguousMedia = true;
@@ -64,6 +69,10 @@ export function resolveWanMediaInputs(params: {
     } else ambiguousMedia = true;
   }
 
+  const imageByUrl = new Map(referenceImages.map(asset => [asset.url, asset]));
+  const orderedImages = isWan3EngineId(params.falPayload.engineId) && params.falPayload.mode === 'ref2v'
+    ? mergeOrderedImageProjections(flatImageUrls, attachmentImageUrls).map(url => imageByUrl.get(url)!)
+    : referenceImages;
   const knownVideoDurations = referenceVideos
     .map((asset) => asset.durationSec)
     .filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
@@ -71,7 +80,7 @@ export function resolveWanMediaInputs(params: {
     ambiguousMedia,
     startImageUrl,
     endImageUrl,
-    referenceImages,
+    referenceImages: orderedImages,
     referenceVideos,
     referenceAudio,
     inputVideoDurationSec:

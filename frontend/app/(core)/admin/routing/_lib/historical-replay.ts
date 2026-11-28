@@ -52,7 +52,7 @@ function comparableInput(r: ComparisonRequest) {
 // Fal bills these completed H3 profiles by duration, resolution and reference count. Ratio never enters its tariff.
 function deliveredFalH3Cost(r: ComparisonRequest): number | null {
   if (r.durationSec < 5 || r.durationSec > 15 || !['t2v','i2v','ref2v'].includes(r.mode) ||
-      r.hasVideo || r.hasAudioReference || r.hasDocument || r.hasEndFrame || r.images > 9 || r.requiresDirectControls) return null;
+      r.hasVideo || r.hasAudioReference || r.hasDocument || r.hasEndFrame && !(r.engineId === 'minimax-h3' && r.mode === 'i2v') || r.images > 9 || r.requiresDirectControls) return null;
   if (r.engineId === 'minimax-h3') {
     const resolution = MINIMAX_H3_RESOLUTIONS.find(v => v === r.resolution.toUpperCase());
     if (resolution) return Math.round(calculateMinimaxH3ProviderPrice({
@@ -83,7 +83,7 @@ function evaluate(group: HistoricalReplayGroup, options: ReplayOptions): ReplayT
   if (group.missingReason) return exclude(group.missingReason);
   if (!r || r.engineId !== group.engineId) return exclude('Exact request profile is unavailable');
   const isH3 = r.engineId === 'minimax-h3' || r.engineId === 'minimax-h3-max';
-  const inheritedRatio = isH3 && r.mode === 'i2v' && r.hasStartFrame && r.aspectRatio == null;
+  const inheritedRatio = (isH3 || r.engineId === 'kling-v4') && r.mode === 'i2v' && r.hasStartFrame && r.aspectRatio == null;
   const verifiedRatio = r.requestedRatioVerified === true && Boolean(r.aspectRatio?.trim());
   trace.profile = {
     aspectRatio: verifiedRatio ? r.aspectRatio : null, observedAspectRatio: r.observedAspectRatio ?? null,
@@ -102,15 +102,22 @@ function evaluate(group: HistoricalReplayGroup, options: ReplayOptions): ReplayT
   if (!quote) return exclude('Engine has no reviewed purchase policy');
   const retainFal = !verifiedRatio && !inheritedRatio && paidFalH3 != null &&
     quote.candidates.every(offer => offer.provider === 'fal' || (offer.excluded && offer.excludedAtEveryRatio));
-  if (!verifiedRatio && !inheritedRatio && !retainFal) return exclude('Original requested aspect ratio is unverified');
+  if (!verifiedRatio && !inheritedRatio && !retainFal) {
+    if (paidFalH3 != null) trace.basisNote = 'Fal’s estimated price uses duration, resolution and image count. Comparing suppliers also requires the original framing.';
+    return exclude('Original requested aspect ratio is unverified');
+  }
   if (retainFal) trace.basisNote = 'Fal delivered this profile at a rate independent of framing. The recorded settings establish no other eligible supplier.';
   const ceiling = group.ceilingMicros;
   if (ceiling == null || !Number.isSafeInteger(ceiling) || ceiling < 0)
     return exclude('Trusted USD purchase ceiling is missing');
 
   const candidates = quote.candidates.map(c => {
+    if (c.provider === 'videorouter' && group.videoRouterRefused)
+      return { ...c, excluded: 'Recorded VideoRouter attempt failed before the serving provider accepted' };
     if (retainFal && c.provider === 'fal') return {...c, costMicros: paidFalH3, excluded: null};
-    if (retainFal && c.provider !== 'fal') return {...c, costMicros: null, excluded: 'No matching tariff or equivalent prompt expansion'};
+    if (retainFal && c.provider !== 'fal') return {...c, costMicros: null};
+    if (c.provider === 'videorouter' && r.engineId.startsWith('wan-3') && r.audioEnabled === false)
+      return { ...c, costMicros: null, excluded: 'BotSmart mute requires a matching host estimate that honors generate_audio=false' };
     return options.alibabaStandardDiscount && r.engineId === 'wan-3' && c.provider === 'alibaba_model_studio' && c.costMicros != null
       ? { ...c, costMicros: Math.round(c.costMicros * 0.7), tariff: c.tariff + ' · assumed 30% discount' } : c;
   });

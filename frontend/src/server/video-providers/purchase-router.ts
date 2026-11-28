@@ -7,7 +7,7 @@ import {
 } from '@/lib/video-purchase-decision';
 import type { VideoProviderKey } from './types';
 import type { PurchaseRequest, PurchaseOffer } from './purchase/types';
-import { eligibleVideoRouterCanary, isReviewedWanPilotRequest, WAN_OFFERS } from './purchase/wan';
+import { isReviewedWanPilotRequest, WAN_OFFERS } from './purchase/wan';
 import { findBotSmartProfile } from './videorouter/wan-profiles';
 import type { WanPurchaseCanary } from './router';
 import { H3_FAL_OFFER, SEEDANCE_25_BYTEPLUS_OFFER } from './purchase/h3-seedance';
@@ -61,11 +61,18 @@ export function rankPurchaseOffers(
 }
 
 /** Retain raw capability/price facts so the simulator can reapply availability, budget and ordering. */
-function videoRouterOffer(request: PurchaseRequest): PurchaseCandidate {
-  const profile = findBotSmartProfile(request);
-  if (!profile) throw new Error('Missing reviewed BotSmart profile');
-  return { provider: 'videorouter', tariff: 'BotSmart ' + request.resolution + ' incl. standard fee',
-    excluded: null, costMicros: profile.costMicros,
+function videoRouterOffer(request: PurchaseRequest, alibabaListMicros: number, ceilingMicros = alibabaListMicros,
+  promoCheckAt?: number): PurchaseCandidate | undefined {
+  // Standard's last known account offer was 30% off. Protect that comparison without
+  // treating a provisional discount as an invoice or removing the existing Fal fallback.
+  const incumbentMicros = request.engineId === 'wan-3' ? Math.floor(alibabaListMicros * 70 / 100) : alibabaListMicros;
+  const maximum = Math.min(incumbentMicros - 1, ceilingMicros);
+  const profile = findBotSmartProfile(request, maximum, promoCheckAt);
+  if (!profile) return;
+  return { provider: 'videorouter', tariff: 'BotSmart ' + request.resolution + (profile.conditional
+      ? ' · 1.25% promotional fee requires an account quote' : ' incl. standard fee'),
+    excluded: profile.costMicros < incumbentMicros ? null : 'No saving against the Alibaba purchase comparison',
+    costMicros: profile.costMicros,
     sourceUrl: 'https://videorouter.sh/video/' + profile.model };
 }
 
@@ -73,8 +80,11 @@ export function quoteVideoPurchase(request: PurchaseRequest, purpose: 'routing' 
   const policy = policies.get(request.engineId);
   if (!policy) return null;
   const candidates = quoteOffers(request, policy.offers, purpose);
-  if (purpose === 'comparison' && eligibleVideoRouterCanary(request)) candidates.unshift(videoRouterOffer(request));
   const baseline = candidates.find((row) => row.provider === policy.baseline);
+  if (purpose === 'comparison') {
+    const botSmart = videoRouterOffer(request, baseline?.costMicros ?? -1);
+    if (botSmart) candidates.unshift(botSmart);
+  }
   return {
     engineId: request.engineId,
     strategy: policy.strategy,
@@ -113,12 +123,14 @@ const pilotSuppliers: Record<WanPurchaseCanary, ReadonlySet<VideoProviderKey>> =
 
 /** The preproduction transport is qualified independently of a price comparison. */
 export function planWanPurchase(
-  request: PurchaseRequest, limits: Partial<PurchaseLimits> = {}, pilot?: WanPurchaseCanary
+  request: PurchaseRequest, limits: Partial<PurchaseLimits> = {}, pilot?: WanPurchaseCanary, promoCheckAt?: number
 ) {
   const quote = policies.get(request.engineId) === wan ? quoteVideoPurchase(request) : null;
   if (!quote) return { ...rankQuotedOffers<VideoProviderKey>([], { ceilingMicros: -1 }), canaryEligible: false };
   const installedOnly = pilot === 'alibaba-fal';
-  if (pilot === 'with-videorouter' && eligibleVideoRouterCanary(request)) quote.candidates.unshift(videoRouterOffer(request));
+  const botSmart = pilot === 'with-videorouter'
+    ? videoRouterOffer(request, quote.baselineMicros, limits.ceilingMicros, promoCheckAt) : undefined;
+  if (botSmart) quote.candidates.unshift(botSmart);
   const unavailable = { ...limits.unavailable };
   if (pilot) {
     for (const offer of quote.candidates) {
@@ -127,7 +139,7 @@ export function planWanPurchase(
   }
   const plan = selectPurchasePlan(quote, { ...limits, unavailable });
   const permitted = request.engineId === 'wan-3-prime' || (request.engineId === 'wan-3' && (installedOnly || pilot === 'with-videorouter'));
-  return { ...plan, canaryEligible: permitted && (pilot === 'with-videorouter' ? eligibleVideoRouterCanary(request) : isReviewedWanPilotRequest(request)) };
+  return { ...plan, canaryEligible: permitted && (pilot === 'with-videorouter' ? Boolean(botSmart) : isReviewedWanPilotRequest(request)) };
 }
 
 export function planWanPrimePurchase(request: PurchaseRequest, limits: Partial<PurchaseLimits> = {}) {

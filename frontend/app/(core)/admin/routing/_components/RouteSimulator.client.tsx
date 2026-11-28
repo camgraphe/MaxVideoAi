@@ -185,6 +185,11 @@ export function RouteSimulator({
               Compare installed suppliers only
             </label>
           </div>}
+          <p className={s.funding}>{decision.order.length
+            ? 'First choice · ' + PROVIDER_LABELS[decision.order[0]] + (decision.order.length > 1
+              ? '. After a confirmed refusal · ' + decision.order.slice(1).map(key => PROVIDER_LABELS[key]).join(' → ') + '.'
+              : '. This request has no eligible fallback within the ceiling.')
+            : 'No eligible supplier within the purchase ceiling.'}</p>
           {scenario.priceAssumption && <div className={s.funding}>{scenario.priceAssumption}</div>}
           {standby.map((route) => (
             <div className={s.funding} key={route.provider}>

@@ -1,81 +1,59 @@
 import type { GeneratePayload } from '@/lib/fal-types';
 import { buildMinimaxH3FalRequest } from '@/lib/minimax-h3';
 import { calculateMinimaxH3ProviderPrice } from '@/lib/minimax-h3-pricing';
-import { rankQuotedOffers } from '@/lib/video-purchase-decision';
-import { MINIMAX_H3_ID } from '@/src/config/fal-engines/minimax-h3';
-import type { VideoProviderKey } from '../types';
-import type { PinnedVideoRequest } from './client';
+import { MINIMAX_H3_FIXED_ASPECT_RATIOS, MINIMAX_H3_ID } from '@/src/config/fal-engines/minimax-h3';
+import { buildFalBackedPinnedRequest, falBackedPlan, hasReviewedFields, matchesFalBackedShape, projectFalMedia,
+  type FalBackedProjection, type FalBackedShape } from './fal-backed-shape';
 
 export const MINIMAX_H3_WAVESPEED_MODEL = 'minimax/h3/wavespeed';
-const durationSeconds = 15;
-const imageCount = 2;
-// $0.04/s subtotal plus the standard 2.5% fee. The live account estimate may be lower.
-const publishedMicros = 41_000 * durationSeconds;
-const reviewedFields = new Set([
-  'engineId', 'mode', 'prompt', 'durationSec', 'durationOption', 'resolution', 'aspectRatio',
-  'inputs', 'referenceImages', 'extraInputValues', 'audio', 'jobId', 'localKey', 'idempotencyKey', 'submissionMode',
-]);
-const reviewedFalFields = new Set(['prompt', 'duration', 'resolution', 'aspect_ratio', 'reference_image_urls', 'prompt_expansion_mode']);
+const mediaSlots = { references: ['reference_image_urls'], start: ['image_url'], end: ['end_image_url'] };
+const mediaFields = { references: 'reference_image_urls', start: 'image_url' };
+const reviewedFalFields = ['prompt', 'duration', 'resolution', 'aspect_ratio', 'reference_image_urls', 'image_url', 'end_image_url', 'prompt_expansion_mode'];
 
 export function minimaxH3VideoRouterEnabled() {
   return process.env.MINIMAX_H3_VIDEOROUTER_CANARY === 'public' && Boolean(process.env.VIDEOROUTER_API_KEY?.trim());
 }
 
-export function minimaxH3WaveSpeedPlan(durationSec: number, ceilingMicros: number) {
-  const fal = calculateMinimaxH3ProviderPrice({ durationSec, resolution: '480P', referenceImageCount: imageCount });
-  const baselineMicros = Math.round(fal.subtotalUsd * 1_000_000);
-  const plan = rankQuotedOffers<VideoProviderKey>([
-    { provider: 'videorouter', tariff: 'WaveSpeed H3 480p with standard fee',
-      costMicros: durationSec === durationSeconds ? publishedMicros : null, excluded: null },
-    { provider: 'fal', tariff: 'Fal H3 480P, two image references', costMicros: baselineMicros, excluded: null },
-  ], { ceilingMicros: Math.min(baselineMicros, ceilingMicros) });
-  return { ...plan, baselineProvider: 'fal' as const, baselineMicros, engineId: MINIMAX_H3_ID };
+export function minimaxH3PromptExtend(mode: unknown) {
+  if (mode === undefined || mode === 'balanced') return true;
+  if (mode === 'disabled') return false;
+  return null;
 }
 
-export function minimaxH3WaveSpeedReferences(payload: GeneratePayload): string[] | null {
-  if (payload.engineId !== MINIMAX_H3_ID || payload.mode !== 'ref2v' || payload.durationSec !== durationSeconds ||
-      (payload.audio != null && payload.audio !== true) ||
-      Object.entries(payload).some(([key, value]) => value != null && !reviewedFields.has(key))) return null;
+export function minimaxH3WaveSpeedPlan(shape: FalBackedShape, ceilingMicros: number, promoCheckAt?: number) {
+  const resolution = shape.resolution.toUpperCase();
+  if ((resolution !== '480P' && resolution !== '768P') || !matchesFalBackedShape(shape, 5, 15, 9, MINIMAX_H3_FIXED_ASPECT_RATIOS)) return null;
+  const fal = calculateMinimaxH3ProviderPrice({ durationSec: shape.durationSec, resolution, referenceImageCount: shape.referenceImageCount });
+  // WaveSpeed has no image surcharge. Fal charges per additional reference after the fifth.
+  const hostSubtotalMicros = (resolution === '480P' ? 40_000 : 80_000) * shape.durationSec;
+  return falBackedPlan(MINIMAX_H3_ID, 'WaveSpeed H3 ' + resolution, 'Fal H3 ' + resolution,
+    hostSubtotalMicros, Math.round(fal.subtotalUsd * 1_000_000), ceilingMicros, promoCheckAt);
+}
 
+export function minimaxH3WaveSpeedProjection(payload: GeneratePayload): FalBackedProjection | null {
+  if (payload.engineId !== MINIMAX_H3_ID || !hasReviewedFields(payload, ['extraInputValues', 'shotType', 'fps']) ||
+      (payload.fps != null && payload.fps !== 24) ||
+      (payload.shotType != null && !(payload.mode === 'i2v' && payload.shotType === 'customize'))) return null;
   const extra = payload.extraInputValues;
-  if (extra != null && (Array.isArray(extra) || typeof extra !== 'object' ||
-      Object.entries(extra).some(([key, value]) => key !== 'prompt_expansion_mode' || value !== 'balanced'))) return null;
-
+  if (extra != null && (typeof extra !== 'object' || Array.isArray(extra) || Object.keys(extra).some(key => key !== 'prompt_expansion_mode'))) return null;
+  const promptExtend = minimaxH3PromptExtend(extra?.prompt_expansion_mode);
+  if (promptExtend == null) return null;
   try {
-    const { requestBody } = buildMinimaxH3FalRequest(payload);
-    const images = requestBody.reference_image_urls;
-    if (!requestBody.prompt || requestBody.duration !== durationSeconds || String(requestBody.resolution).toLowerCase() !== '480p' ||
-        requestBody.aspect_ratio !== '21:9' || Object.keys(requestBody).some(key => !reviewedFalFields.has(key)) ||
-        (requestBody.prompt_expansion_mode !== undefined && requestBody.prompt_expansion_mode !== 'balanced') ||
-        !Array.isArray(images) || images.length !== imageCount) return null;
-
-    // Fal merges top-level references and attachment URLs. Only admit an unambiguous, ordered projection.
-    if (payload.referenceImages && (payload.referenceImages.length !== imageCount ||
-        payload.referenceImages.some((url, index) => url.trim() !== images[index]))) return null;
-    const inputs = payload.inputs;
-    if (inputs?.length !== imageCount || inputs.some((input, index) => input.slotId !== 'reference_image_urls' ||
-        input.kind !== 'image' || !input.assetId?.trim() || input.dataUrl || !input.url?.startsWith('https://') ||
-        input.url.trim() !== images[index]) || inputs[0].assetId === inputs[1].assetId) return null;
-    return images;
+    const { requestBody: body } = buildMinimaxH3FalRequest(payload);
+    if (Object.keys(body).some(key => !reviewedFalFields.includes(key)) || typeof body.prompt !== 'string' || !body.prompt ||
+        typeof body.duration !== 'number' || body.duration !== payload.durationSec || typeof body.resolution !== 'string' || !payload.mode) return null;
+    const urls = projectFalMedia(payload, body, mediaSlots, mediaFields);
+    if (!urls || (payload.mode === 'ref2v' && new Set(payload.inputs?.map(input => input.assetId!.trim())).size !== urls.length)) return null;
+    const projection = {
+      mode: payload.mode, durationSec: body.duration, resolution: body.resolution.toLowerCase(), prompt: body.prompt, promptExtend, urls,
+      aspectRatio: typeof body.aspect_ratio === 'string' ? body.aspect_ratio : null, referenceImageCount: payload.mode === 'ref2v' ? urls.length : 0,
+    };
+    return minimaxH3WaveSpeedPlan(projection, Number.MAX_SAFE_INTEGER) ? projection : null;
   } catch {
     return null;
   }
 }
 
-export function minimaxH3WaveSpeedRequest(prompt: string, durationSec: number, urls: string[], maximumUsd: number): PinnedVideoRequest {
-  if (durationSec !== durationSeconds || urls.length !== imageCount || !Number.isFinite(maximumUsd) || maximumUsd < 0) {
-    throw new Error('Outside the reviewed WaveSpeed H3 request.');
-  }
-  return {
-    hostModel: 'wavespeed/minimax-h3-native',
-    maximumUsd: Math.min(maximumUsd, publishedMicros / 1_000_000),
-    body: {
-      model: MINIMAX_H3_WAVESPEED_MODEL,
-      provider: { only: ['wavespeed'], allow_fallbacks: false },
-      prompt: prompt.trim(), duration_secs: durationSec, strict_duration: true, resolution: '480p', aspect_ratio: '21:9',
-      // The host exposes a boolean approximation of Fal's balanced expansion, with native audio.
-      prompt_extend: true,
-      input_references: urls.map(url => ({ type: 'image_url', image_url: { url } })),
-    },
-  };
+export function minimaxH3WaveSpeedRequest(projection: FalBackedProjection, urls: string[], maximumUsd: number) {
+  return buildFalBackedPinnedRequest(projection, urls, maximumUsd, MINIMAX_H3_WAVESPEED_MODEL, 'wavespeed', 'wavespeed/minimax-h3-native');
 }

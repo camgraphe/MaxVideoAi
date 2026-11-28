@@ -5,7 +5,7 @@ import type { PurchaseOffer, PurchaseRequest } from './types';
 
 // Only the text and image-only profiles reviewed in the admin comparison.
 function simpleMedia(r: PurchaseRequest, maxImages: number) {
-  if (r.hasVideo || r.hasAudioReference || r.hasDocument || r.hasEndFrame || r.hasUnpricedOptions
+  if (r.hasVideo || r.hasAudioReference || r.hasDocument || (r.hasEndFrame && !(r.engineId === 'minimax-h3' && r.mode === 'i2v')) || r.hasUnpricedOptions
     || r.requiresDirectControls || !Number.isInteger(r.images)) return false;
   if (r.mode === 'i2v') return r.hasStartFrame === true && r.images === 1;
   if (r.hasStartFrame) return false;

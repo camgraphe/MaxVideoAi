@@ -6,7 +6,7 @@ import { klingV4VideoRouterEnabled } from '@/server/video-providers/videorouter/
 import { minimaxH3VideoRouterEnabled } from '@/server/video-providers/videorouter/minimax-h3';
 import type { Mode } from '@/types/engines';
 
-// Use the same non-submitting resolver as prepared paid requests. Examples cover every installed path.
+// The map shows installed paths for these engine/mode examples. Configured paths use the paid entry point’s resolver.
 const EXAMPLES: ReadonlyArray<[VideoProviderKey, string, Mode]> = [
   ['fal', 'minimax-h3', 'ref2v'],
   ['alibaba_model_studio', 'wan-3-prime', 't2v'],
@@ -26,10 +26,9 @@ export function installedRoutes() {
     const wan = engineId === 'wan-3' || engineId === 'wan-3-prime';
     const sandbase = engineId === 'kling-v4';
     const h3 = engineId === 'minimax-h3';
-    const installedTargets = wan ? ['videorouter', 'alibaba_model_studio']
+    const installedTargets = wan ? ['videorouter', 'alibaba_model_studio', 'fal']
       : sandbase || h3 ? ['videorouter', 'fal'] : [provider];
-    const profile = h3 ? '15 s · 480p · 21:9 · two owned images · native audio · Balanced'
-      : sandbase ? '720p · three images' : engineId === 'wan-3' ? '480p portrait · one image' : wan ? '720p landscape · text' : '';
+    const profile = h3 ? 'WaveSpeed · native audio' : sandbase ? 'SandBase · native audio' : wan ? 'BotSmart' : '';
     const targets: string[] = [];
     if (result?.ok) {
       const { providerRoutingPlan: plan, providerKey } = result.context;

@@ -71,26 +71,30 @@ Promise<GenerateProviderSubmissionResult | null> {
       RETURNING id`, [jobId, userId, provider]);
     return rows.length === 1;
   }
-  const matches = params.mode === 'ref2v' && params.audioEnabled !== false && !params.negativePrompt &&
-    !params.imageUrl && params.cfgScale == null && params.prompt === params.falPayload.prompt &&
-    params.durationSec === params.falPayload.durationSec && params.effectiveResolution?.toLowerCase() === profile.resolution && params.aspectRatio === profile.aspectRatio;
-  const images = matches ? profile.references(params.falPayload) : null;
-  const verifiedFacts = images?.every(url => Boolean(ownedMediaStorageKeyForUrl({ url, userId }))) &&
-    (params.engineId !== 'minimax-h3' || await minimaxH3OwnedReferences(userId, params.falPayload.inputs ?? [], queryFn)) ? {
-    engineId: params.engineId, mode: params.mode, durationSec: params.durationSec, promptLength: params.prompt.trim().length,
-    resolution: profile.resolution, aspectRatio: params.aspectRatio, referenceImageCount: images.length,
+  const projection = profile.project(params.falPayload);
+  const matches = projection && params.mode === projection.mode && params.audioEnabled !== false && !params.negativePrompt &&
+    params.cfgScale == null && params.prompt === params.falPayload.prompt && params.durationSec === projection.durationSec &&
+    params.effectiveResolution?.trim().toLowerCase() === projection.resolution && (params.aspectRatio ?? null) === projection.aspectRatio &&
+    (!params.imageUrl || (projection.mode === 'i2v' && params.imageUrl.trim() === projection.urls[0]));
+  const verified = matches && projection.urls.every(url => Boolean(ownedMediaStorageKeyForUrl({ url, userId }))) &&
+    (params.engineId !== 'minimax-h3' || !projection.urls.length || await minimaxH3OwnedReferences(userId, params.falPayload.inputs ?? [], queryFn));
+  const verifiedFacts = verified ? {
+    engineId: params.engineId, mode: projection.mode, durationSec: projection.durationSec, promptLength: projection.prompt.length,
+    resolution: projection.resolution, aspectRatio: projection.aspectRatio, referenceImageCount: projection.referenceImageCount,
     ownedReferenceImages: true, hasSeed: false, unreviewedOptions: false, audioEnabled: true,
-    ...(params.engineId === 'minimax-h3' ? { promptExpansionMode: 'balanced', providerPromptExtend: true } : {}),
-    hasStartImage: false, hasEndImage: false, referenceVideoCount: 0, referenceAudioCount: 0,
+    ...(projection.promptExtend !== undefined ? { promptExpansionMode: projection.promptExtend ? 'balanced' : 'disabled', providerPromptExtend: projection.promptExtend } : {}),
+    hasStartImage: projection.mode === 'i2v', hasEndImage: projection.mode === 'i2v' && projection.urls.length === 2,
+    referenceVideoCount: 0, referenceAudioCount: 0,
   } : null;
-  if (!images || !verifiedFacts || !profile.enabled()) {
-    // Every routed wallet request claims the same first slot before dispatch, including native-only settings.
-    const providerModel = (profile.falEndpoints as Readonly<Record<string, string>>)[params.mode];
-    const native = await claim({ attemptIndex: 1, provider: 'fal', providerModel, requestSnapshot: verifiedFacts });
+  const providerModel = (profile.falEndpoints as Readonly<Record<string, string>>)[params.mode];
+  const plan = verified && profile.enabled() ? profile.plan(projection, customerPurchaseCeiling(params.pricing), Date.now()) : null;
+  if (!projection || !plan || plan.order[0] === 'fal') {
+    // Native-only requests and equally or more expensive broker offers use the original Fal request.
+    const requestSnapshot = verifiedFacts && plan ? { ...verifiedFacts, purchaseRouting: purchaseRoutingSnapshot(plan, 'canary') } : verifiedFacts;
+    const native = await claim({ attemptIndex: 1, provider: 'fal', providerModel, requestSnapshot });
     if (!native || !await bindProvider('fal')) return deferred(jobId);
     return sendFal(native.id);
   }
-  const plan = profile.plan(params.durationSec, customerPurchaseCeiling(params.pricing));
   const snapshot = purchaseRoutingSnapshot(plan, 'canary');
   async function stop(message: string, attemptId: number | null, errorCode: string, errorClass: 'refused' | 'invalid') {
     try {
@@ -110,9 +114,9 @@ Promise<GenerateProviderSubmissionResult | null> {
 
   let task;
   try {
-    const urls = await Promise.all(images.map(url => (deps.sign ?? createOwnedMediaReadUrl)({ url, userId, expiresInSeconds: 3600 })))
+    const urls = await Promise.all(projection.urls.map(url => (deps.sign ?? createOwnedMediaReadUrl)({ url, userId, expiresInSeconds: 3600 })))
       .catch(() => { throw new VideoRouterSubmitError('invalid', 'REFERENCE_INVALID'); });
-    const request = profile.request(params.prompt, params.durationSec, urls, requestSnapshot.estimatedProviderCostUsd);
+    const request = profile.request(projection, urls, requestSnapshot.estimatedProviderCostUsd);
     task = await (deps.client ?? createPinnedVideoRouterClient()).createVideo(request);
   } catch (err) {
     const failure = err instanceof VideoRouterSubmitError ? err : new VideoRouterSubmitError('uncertain', 'SUBMISSION_UNCONFIRMED');
@@ -131,7 +135,7 @@ Promise<GenerateProviderSubmissionResult | null> {
       return stop('This generation could not start with the requested inputs.', attempt.id, failure.code, failure.outcome);
     }
     await markProviderAttemptFailed({ attemptId: attempt.id, errorCode: failure.code, errorClass: failure.outcome, fallbackEligible: true, queryFn });
-    const fallback = await claim({ attemptIndex: 2, provider: 'fal', providerModel: profile.falEndpoints.ref2v,
+    const fallback = await claim({ attemptIndex: 2, provider: 'fal', providerModel,
       status: 'fallback_started', requestSnapshot: { fallbackFrom: 'videorouter', fallbackReason: failure.code } });
     if (!fallback) return deferred(jobId);
     await linkProviderFallbackAttempt({ fromAttemptId: attempt.id, toAttemptId: fallback.id, queryFn });
