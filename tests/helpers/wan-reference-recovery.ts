@@ -43,7 +43,7 @@ export async function qualifyWanReferenceRecovery(t: TestContext, fixture: Fixtu
   for (const scenario of [
     'concurrent-success', 'stale-primary-success', 'duplicate-direct-success', 'duplicate-during-copy',
     'primary-failure-during-copy', 'direct-failure-during-copy', 'alibaba-failed', 'alibaba-wrong-task',
-    'alibaba-refused', 'alibaba-unknown', 'refund-outage', 'ack-projection-outage', 'attempt-ack-outage', 'output-insert-outage',
+    'alibaba-refused', 'alibaba-unknown', 'alibaba-conflicting-response', 'refund-outage', 'ack-projection-outage', 'attempt-ack-outage', 'output-insert-outage',
     'invalid-grant', 'moderation', 'wrong-task', 'cost-absent', 'late-zero-cost', 'nonzero-cost',
     'primary-output', 'changed-refs', 'historical-attempt', 'over-ceiling', 'original-ceiling',
     'already-projected', 'already-refunded', 'wrong-charge-amount', 'wrong-charge-currency', 'disabled',
@@ -111,6 +111,9 @@ export async function qualifyWanReferenceRecovery(t: TestContext, fixture: Fixtu
           if (init?.method === 'POST') {
             assert.equal(url.pathname, '/api/v1/services/aigc/video-generation/video-synthesis');
             directPosts.push(JSON.parse(String(init.body)));
+            if (scenario === 'alibaba-conflicting-response') return Response.json({
+              code: 'InsufficientBalance', output: {task_id: fallback, task_status: 'PENDING'},
+            }, {status: 400});
             if (scenario === 'alibaba-unknown') throw Error('lost acknowledgement after POST');
             if (scenario === 'alibaba-refused' || scenario === 'refund-outage') return Response.json({ code: 'InvalidParameter' }, { status: 400 });
             return Response.json({ output: { task_status: 'PENDING', task_id: fallback } });
@@ -264,7 +267,7 @@ export async function qualifyWanReferenceRecovery(t: TestContext, fixture: Fixtu
       }
       const completes = primaryCopy || latePrimary || directReplay ||
         ['ack-projection-outage', 'attempt-ack-outage', 'output-insert-outage', 'late-zero-cost'].includes(scenario);
-      const recovers = (completes && !primaryCopy) || ['alibaba-failed', 'alibaba-wrong-task', 'alibaba-refused', 'alibaba-unknown', 'refund-outage'].includes(scenario);
+      const recovers = (completes && !primaryCopy) || ['alibaba-failed', 'alibaba-wrong-task', 'alibaba-refused', 'alibaba-unknown', 'alibaba-conflicting-response', 'refund-outage'].includes(scenario);
       assert.equal(directPosts.length, recovers ? 1 : 0);
       if (recovers) {
         assert.deepEqual(freshReads, images);
@@ -341,9 +344,9 @@ export async function qualifyWanReferenceRecovery(t: TestContext, fixture: Fixtu
           assert.deepEqual(await ledger(), [charge]);
         } else assert.deepEqual(await outputs(), []);
         assert.deepEqual(await query('SELECT id FROM media_assets WHERE source_job_id=$1', [id]), []);
-        if (scenario === 'wrong-task' || scenario === 'alibaba-wrong-task' || scenario === 'primary-output' || scenario === 'alibaba-unknown') {
+        if (scenario === 'wrong-task' || scenario === 'alibaba-wrong-task' || scenario === 'primary-output' || scenario === 'alibaba-unknown' || scenario === 'alibaba-conflicting-response') {
           assert.equal(final.payment_status, 'paid_wallet');
-          if (scenario === 'alibaba-unknown') {
+          if (scenario === 'alibaba-unknown' || scenario === 'alibaba-conflicting-response') {
             assert.equal(final.status, 'provider_polling_stalled');
             assert.equal(history[1].status, 'polling_stalled');
           }
