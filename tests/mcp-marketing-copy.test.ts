@@ -4,6 +4,7 @@ import test from 'node:test';
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
+import { firstVideoRequest } from '../frontend/components/marketing/mcp/first-video-request';
 import { getMcpEditorialCopy } from '../frontend/components/marketing/mcp/mcp-editorial-copy';
 import { getMcpClientActionConfig, getMcpPublicIntegrationIds } from '../frontend/lib/mcp-integration-registry';
 import { getIntegrationCopy } from '../frontend/app/(localized)/[locale]/(marketing)/integrations/_lib/integration-copy';
@@ -40,8 +41,12 @@ test('the hub puts the installation, account and six localized guides ahead of c
   assert.equal(desktopPreload?.getAttribute('imagesizes'), maya?.getAttribute('sizes'));
   assert.equal(doc.querySelectorAll('.hub-example').length, 4);
   assert.equal(doc.querySelector('.hub-example video, .hub-example audio'), null);
+  const request = doc.querySelector('#assistant-first-request-text')!;
   const gallery = doc.querySelector('.hub-gallery')!;
-  assert.ok(hero.compareDocumentPosition(gallery) & 4);
+  assert.ok(hero.querySelector('a[href="#first-video"]'));
+  assert.equal(request.textContent, firstVideoRequest[locale]);
+  assert.ok(hero.compareDocumentPosition(request) & 4);
+  assert.ok(request.compareDocumentPosition(gallery) & 4);
   const duplicates = [...doc.querySelectorAll('[id]')].map(el=>el.id);
   assert.equal(new Set(duplicates).size,duplicates.length);
   dom.window.close();
@@ -85,6 +90,13 @@ test('ChatGPT and Codex show localized directory setup, first request and the ma
    const workflow = document.querySelector('.mcp-integration-workflow');
    const advanced = document.querySelector('#advanced-setup');
    assert.ok(native && workflow && advanced);
+   if (client === 'chatgpt') {
+    assert.equal(workflow.querySelector('blockquote')?.textContent, firstVideoRequest[locale]);
+   }
+   const balanceHelp = Array.from(document.querySelectorAll('details[data-faq-item]')).find(item =>
+    /balance is too low|solde est insuffisant|saldo suficiente/i.test(item.querySelector('summary')?.textContent ?? '')
+   );
+   assert.match(balanceHelp?.querySelector('p')?.textContent ?? '', /maxvideoai\.com/);
    assert.equal(native.querySelector('a')?.getAttribute('href'), listing.deepLink);
    const setup = native.textContent ?? '';
    assert.match(setup, /maxvideoai\.com/);

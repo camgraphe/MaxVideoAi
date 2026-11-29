@@ -21,11 +21,10 @@ export function McpPageView({ compatibility, copy, locale, hostProof = null, pub
   return <div className="mcp-redesign mcp-hub">
     <McpHeroSection locale={locale} publication={publication} copy={copy}/>
     {live ? <>
+      <AssistantFirstRequest locale={locale} showReferences={publication.showReferenceClaim} proofHref={hostProof ? '#real-result' : undefined}/>
       <McpHubGallery locale={locale}/>
       <McpCreationStories locale={locale}/>
       <McpEditorialSections locale={locale} hostProof={hostProof}/>
-      <AssistantFirstRequest locale={locale} proofHref={hostProof ? '#real-result' : undefined}
-        prompt={{en:'Use MaxVideoAI to compare two models for animating my product photo.', fr:'Compare deux modèles avec MaxVideoAI pour animer ma photo de produit.', es:'Compara dos modelos con MaxVideoAI para animar mi foto de producto.'}[locale]}/>
       <McpTrustStrip locale={locale}/>
     </> : null}
     <McpFaqResourcesSection copy={copy} lastChecked={compatibility.lastChecked} locale={locale} publication={publication}/>
