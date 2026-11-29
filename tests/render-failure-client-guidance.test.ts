@@ -120,3 +120,23 @@ test('Studio retains the Google output refusal when generation status includes r
     assert.doesNotMatch(displayed, /prompt|référence|fresh exact quote/);
   }
 });
+
+test('assistants receive the proven cause even when only the stored code survives', () => {
+  for (const [failureCode, expected] of [
+    ['output_video_blocked', /generated video was blocked/i],
+    ['reference_audio_blocked', /reference audio file/i],
+    ['missing_image_reference', /reference number/i],
+  ] as const) {
+    for (const payment_status of ['paid_wallet', 'refunded_wallet']) {
+      const status = mapGenerationStatusRecordToAgent(failedRecord({ message: 'Generation failed.',
+        payment_status, settings_snapshot: { providerFailure: { failureCode } } }))!;
+      assert.equal(status.failureCode, failureCode);
+      assert.match(status.message ?? '', expected);
+      assert.equal(/returned to your wallet/i.test(status.message ?? ''), payment_status === 'refunded_wallet');
+      assert.match(status.message ?? '', /fresh exact quote/i);
+      assert.equal(status.retryAfterSeconds, null);
+    }
+  }
+  const unknown = mapGenerationStatusRecordToAgent(failedRecord({ message: 'Unprocessable Entity' }))!;
+  assert.doesNotMatch(unknown.message ?? '', /safety|unsupported|selected inputs/i);
+});

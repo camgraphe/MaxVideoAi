@@ -1,5 +1,6 @@
+import { findGenerationIssue, generationIssues } from '@/lib/generation-issue-guidance';
 import { getSeedanceFailureMessage, seedanceFailureCodeFromMessage } from '@/lib/seedance-failure-messages';
-import { getGeneratedImageFailureMessage, getKnownGenerationFailureMessage, getInputFailureMessage } from '@/lib/generation-failure-messages';
+import { contentCheckCodeFromMessage, getGeneratedImageFailureMessage, getKnownGenerationFailureMessage, getInputFailureMessage } from '@/lib/generation-failure-messages';
 import { getWanImageFailureMessage } from '@/lib/wan-image-failure-messages';
 import { SEEDANCE_CONTENT_BLOCKED, SEEDANCE_OUTPUT_AUDIO_BLOCKED, SEEDANCE_PROMPT_BLOCKED, SEEDANCE_REFERENCE_MEDIA_BLOCKED, SEEDANCE_REFERENCE_MEDIA_UNAVAILABLE, SEEDANCE_REFERENCE_VIDEO_BLOCKED, SEEDANCE_REFERENCE_VIDEO_DURATION_EXCEEDED } from '@/lib/video-failure-codes';
 
@@ -76,7 +77,6 @@ function classifyFailure(message: string | null): FailureCategory | null {
       'not supported',
       'invalid request',
       'invalid_request',
-      'unprocessable',
       'cannot be processed for this engine',
       'selected inputs',
       'does not support',
@@ -112,7 +112,6 @@ function classifyFailure(message: string | null): FailureCategory | null {
       'grace period',
       'non-terminal',
       'not ready',
-      'exceeded',
     ])
   ) {
     return 'timeout';
@@ -187,46 +186,46 @@ function classifySeedanceSpecificFailure(message: string | null): SeedanceSpecif
 function messageForCategory(category: FailureCategory): string {
   switch (category) {
     case 'busy':
-      return 'The render queue is temporarily busy. Please retry in a few moments.';
+      return generationIssues.busy.en;
     case 'copyright':
-      return SEEDANCE_COPYRIGHT_FAILURE_MESSAGE;
+      return generationIssues.copyright.en;
     case 'no_output':
-      return 'The render finished without a usable output. Please retry or contact support with your request ID if it happens again.';
+      return generationIssues.no_output.en;
     case 'reference':
-      return 'MaxVideoAI could not read the reference media for this render. Select the reference again or upload a new file before trying again.';
+      return generationIssues.reference.en;
     case 'safety':
       return 'This request was blocked by safety checks. Review the prompt and any reference images, video, or audio before trying again.';
     case 'start':
       return 'MaxVideoAI could not start this render. Please retry in a few moments.';
     case 'storage':
-      return 'The render finished, but MaxVideoAI could not prepare the output for download. Please retry.';
+      return generationIssues.storage.en;
     case 'timeout':
-      return 'This render exceeded the expected processing window. Please retry in a few moments.';
+      return generationIssues.timeout.en;
     case 'unsupported':
-      return 'This request is not supported with the selected inputs. Adjust the prompt, media, or settings and try again.';
+      return generationIssues.unsupported.en;
   }
 }
 
 function refundReasonForCategory(category: FailureCategory): string {
   switch (category) {
     case 'busy':
-      return 'Render queue was temporarily busy.';
+      return generationIssues.busy.receipt;
     case 'copyright':
-      return SEEDANCE_COPYRIGHT_REFUND_REASON;
+      return generationIssues.copyright.receipt;
     case 'no_output':
-      return 'Render finished without a usable output.';
+      return generationIssues.no_output.receipt;
     case 'reference':
-      return 'Reference media could not be read.';
+      return generationIssues.reference.receipt;
     case 'safety':
       return 'Request was blocked by safety checks.';
     case 'start':
       return 'Render could not start.';
     case 'storage':
-      return 'Output could not be prepared for download.';
+      return generationIssues.storage.receipt;
     case 'timeout':
-      return 'Render exceeded the expected processing window.';
+      return generationIssues.timeout.receipt;
     case 'unsupported':
-      return 'Request was not supported with the selected inputs.';
+      return generationIssues.unsupported.receipt;
   }
 }
 
@@ -274,7 +273,7 @@ export function toUserFacingFailureMessage(message: string | null | undefined): 
   if (seedanceFailure === 'start') return SEEDANCE_START_FAILURE_MESSAGE;
   if (seedanceFailure === 'task_output') return SEEDANCE_TASK_FAILURE_MESSAGE;
   const category = classifyFailure(normalized);
-  if (category === 'copyright') return messageForCategory(category);
+  if (category === 'copyright') return findGenerationIssue(normalized)?.en ?? messageForCategory(category);
   const sharedMessage = getKnownGenerationFailureMessage({ message: normalized });
   if (sharedMessage) return sharedMessage;
   if (category) return messageForCategory(category);
@@ -287,7 +286,9 @@ export function toUserFacingRefundReason(message: string | null | undefined): st
   const wanImage = getWanImageFailureMessage(normalized);
   if (wanImage) return wanImage;
   if (getGeneratedImageFailureMessage(normalized)) return 'Generated image was blocked by safety checks.';
-  const inputFailure = getInputFailureMessage({ message: normalized });
+  const issue = findGenerationIssue(normalized);
+  if (issue) return issue.receipt ?? issue.en;
+  const inputFailure = getInputFailureMessage({ message: normalized, failureCode: contentCheckCodeFromMessage(normalized ?? '') });
   if (inputFailure) return inputFailure;
   const specificCode = seedanceFailureCodeFromMessage(normalized);
   if (specificCode === SEEDANCE_PROMPT_BLOCKED) return 'Prompt was blocked by Seedance safety checks.';

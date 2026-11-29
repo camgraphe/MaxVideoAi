@@ -72,3 +72,29 @@ test('Fal webhook diagnostics prefer a nested provider message over an error typ
 
   assert.equal(message, 'The provider rejected the rendered input.');
 });
+
+test('structured moderation retains the verified input field without forwarding submitted values', () => {
+  const detail = (loc: unknown[], msg = 'Flagged by a content checker.') => ({
+    loc, msg, type: 'content_policy_violation', input: 'https://private.test/?token=secret',
+  });
+  for (const [loc, expected] of [
+    [['body', 'prompt'], /prompt was blocked/i],
+    [['body', 'input.start_image_url'], /reference image was blocked/i],
+    [['body', 'input', 'reference_audio_urls', 0], /reference audio file was blocked/i],
+    [['body', 'reference_video_urls', 1], /reference video was blocked/i],
+  ] as const) {
+    const message = extractFalErrorMessage({ error: { detail: [detail([...loc])] } });
+    assert.match(toUserFacingFailureMessage(message), expected);
+    assert.match(toUserFacingRefundReason(message), expected);
+    assert.doesNotMatch(message ?? '', /private|token|secret|_url|https:/);
+  }
+  for (const entries of [
+    [detail(['body', 'output_image_url'])], [detail(['body', 'prompt']), detail(['body', 'image_url'])],
+    [detail(['body', 'prompt'], 'The generated result was rejected.')],
+    [detail(['body', 'unknown', 'image_url'])],
+  ]) {
+    const message = extractFalErrorMessage({ error: { detail: entries } });
+    assert.match(message ?? '', /request content was blocked/i);
+    assert.doesNotMatch(message ?? '', /prompt was blocked|reference image was blocked|private|secret/i);
+  }
+});

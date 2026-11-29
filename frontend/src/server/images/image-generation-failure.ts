@@ -1,4 +1,5 @@
 import { ApiError, ValidationError } from '@fal-ai/client';
+import { getGenerationFailureFallbackMessage } from '@/lib/generation-failure-messages';
 import { query } from '@/lib/db';
 import type { PricingSnapshot } from '@/types/engines';
 import type { ImageGenerationMode } from '@/types/image-generation';
@@ -100,13 +101,14 @@ export async function persistFailedImageGeneration(params: {
   const bodyError = providerBody && typeof providerBody === 'object'
     ? (providerBody as { error?: { code?: unknown } }).error : null;
   const seedreamSafetyCode = providerMode === 'byteplus_modelark' && typeof bodyError?.code === 'string'
-    ? bodyError.code : null;
+    ? bodyError.code.replace(/\.PolicyViolation$/, '') : null;
   const safetySubjects: Record<string, string> = {
     OutputImageSensitiveContentDetected: 'generated image',
     InputImageSensitiveContentDetected: 'reference image',
     InputTextSensitiveContentDetected: 'prompt',
   };
-  const safetySubject = seedreamSafetyCode ? safetySubjects[seedreamSafetyCode] : null;
+  const safetySubject = seedreamSafetyCode && Object.hasOwn(safetySubjects, seedreamSafetyCode)
+    ? safetySubjects[seedreamSafetyCode] : null;
   const safetyReason = safetySubject
     ? `${safetySubject[0].toUpperCase()}${safetySubject.slice(1)} was blocked by safety checks.`
     : null;
@@ -117,7 +119,7 @@ export async function persistFailedImageGeneration(params: {
     providerErrors.length > 0
       ? providerErrors.slice(0, 3).join(' · ')
       : providerStatus === 422 && messageBase === 'Unprocessable Entity'
-        ? 'Fal rejected the input (422). Check that your reference image URLs are reachable and valid image files.'
+        ? getGenerationFailureFallbackMessage()
         : messageBase);
 
   try {
