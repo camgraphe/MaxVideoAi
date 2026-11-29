@@ -1,0 +1,98 @@
+// Match only known diagnostics and messages we emit. Never interpolate provider text into public copy.
+type Guidance = { en: string; fr: string; es: string; receipt?: string; diagnostic?: RegExp; code?: string };
+
+export const generationIssues = {
+  outputVideo: {
+    diagnostic: /^Green net check rejected video \(output\)\.?$/i,
+    receipt: 'Generated video was blocked by safety checks.',
+    en: 'The generated video was blocked by safety checks. Change the scene described in the prompt before trying again.',
+    fr: 'La vidéo générée a été bloquée par les contrôles de sécurité. Modifiez la scène décrite dans le prompt avant de réessayer.',
+    es: 'Los controles de seguridad han bloqueado el vídeo generado. Cambia la escena que describes en el prompt antes de volver a intentarlo.',
+  },
+  copyright: {
+    receipt: 'Request was blocked for possible copyright-restricted content.',
+    en: 'This request was blocked for possible copyright-restricted content. Check the rights to the content in your request before trying again.',
+    fr: 'La demande a été bloquée en raison de possibles restrictions de droits d’auteur. Vérifiez les droits sur le contenu utilisé avant de réessayer.',
+    es: 'La solicitud se ha bloqueado por posibles restricciones de derechos de autor. Comprueba los derechos del contenido utilizado antes de volver a intentarlo.',
+  },
+  outputCopyright: {
+    receipt: 'Output was blocked for possible copyright-restricted content.',
+    en: 'The output checks detected possible copyright-restricted content. Review the scene and your reference media before trying again.',
+    fr: 'Les contrôles du résultat ont signalé un contenu potentiellement soumis à des restrictions de droits d’auteur. Vérifiez la scène et vos médias de référence avant de réessayer.',
+    es: 'La revisión del resultado detectó contenido posiblemente sujeto a restricciones de derechos de autor. Revisa la escena y los archivos de referencia antes de volver a intentarlo.',
+  },
+  differentFrames: {
+    code: 'identical_keyframes',
+    diagnostic: /^First and last frames must be different images\.?$/i,
+    en: 'Choose two different images for the first and last frames.',
+    fr: 'Choisissez deux images différentes pour le début et la fin du clip.',
+    es: 'Elige dos imágenes distintas para el primer y el último fotograma.',
+  },
+  middleFrame: {
+    code: 'invalid_middle_frame_time',
+    diagnostic: /^Middle frame time must round strictly between the first and last requested frames at 24 fps\.$/,
+    en: 'Move the middle frame away from the start or end of the clip, for example to the midpoint.',
+    fr: 'Décalez l’image intermédiaire pour qu’elle soit distincte du début et de la fin du clip, par exemple à mi-durée.',
+    es: 'Aleja el fotograma intermedio del inicio o del final del clip. Por ejemplo, colócalo a mitad de la duración.',
+  },
+  referenceIndex: {
+    code: 'missing_image_reference',
+    diagnostic: /^Invalid reference index \d{1,4} for image\. Only \d{1,4} images? provided\.$/i,
+    en: 'An image reference points to an image that is missing. Update the reference number or attach the missing image.',
+    fr: 'Une référence pointe vers une image manquante. Corrigez son numéro ou joignez l’image correspondante.',
+    es: 'Una referencia apunta a una imagen que falta. Corrige su número o adjunta la imagen correspondiente.',
+  },
+  upscale: {
+    diagnostic: /^The video is already at or larger than the target resolution\. If you wish to upscale it further, please use a higher target resolution or use factor-based upscale mode\.$/,
+    en: 'Your video already meets or exceeds the selected resolution. Choose a higher output resolution to upscale it.',
+    fr: 'Votre vidéo atteint ou dépasse déjà la résolution choisie. Sélectionnez une résolution de sortie supérieure pour l’agrandir.',
+    es: 'El vídeo ya alcanza o supera la resolución elegida. Selecciona una resolución de salida superior para ampliarlo.',
+  },
+  reference: {
+    diagnostic: /^(?:(?:input\.)?(?:image_urls?|start_image_url|end_image_url|reference_image_urls)(?:\.\d+)?:\s*)?Failed to download the file\. Please check if the URL is accessible and try again\.$/i,
+    receipt: 'Reference media could not be read.',
+    en: 'MaxVideoAI could not read the reference media for this render. Select the reference again or upload a new file before trying again.',
+    fr: 'MaxVideoAI n’a pas pu lire le fichier de référence. Sélectionnez-le à nouveau ou importez une nouvelle copie avant de réessayer.',
+    es: 'MaxVideoAI no ha podido leer el archivo de referencia. Vuelve a seleccionarlo o sube una nueva copia antes de intentarlo de nuevo.',
+  },
+  busy: {
+    receipt: 'Render queue was temporarily busy.',
+    en: 'The render queue is temporarily busy. Please retry in a few moments.',
+    fr: 'La file de rendu est temporairement saturée. Réessayez dans quelques instants.',
+    es: 'La cola de generación está temporalmente saturada. Vuelve a intentarlo en unos instantes.',
+  },
+  timeout: {
+    receipt: 'Render exceeded the expected processing window.',
+    en: 'This render exceeded the expected processing window. Please retry in a few moments.',
+    fr: 'Le rendu a dépassé le délai de traitement prévu. Réessayez dans quelques instants.',
+    es: 'La generación ha superado el tiempo de procesamiento previsto. Vuelve a intentarlo en unos instantes.',
+  },
+  no_output: {
+    receipt: 'Render finished without a usable output.',
+    en: 'The render finished without a usable output. Please retry or contact support with your request ID if it happens again.',
+    fr: 'Le rendu s’est terminé sans livrer de fichier utilisable. Réessayez. Si le problème se reproduit, transmettez l’identifiant de la demande au support.',
+    es: 'La generación terminó sin entregar un archivo utilizable. Vuelve a intentarlo. Si el problema se repite, envía el identificador de la solicitud a soporte.',
+  },
+  storage: {
+    receipt: 'Output could not be prepared for download.',
+    en: 'The render finished, but MaxVideoAI could not prepare the output for download. Please retry.',
+    fr: 'Le rendu est terminé. MaxVideoAI n’a pas pu préparer le fichier pour le téléchargement.',
+    es: 'La generación ha terminado. MaxVideoAI no ha podido preparar el archivo para la descarga.',
+  },
+  unsupported: {
+    receipt: 'Request was not supported with the selected inputs.',
+    en: 'This request is not supported with the selected inputs. Adjust the prompt, media, or settings and try again.',
+    fr: 'Ce modèle ne prend pas en charge cette combinaison de paramètres et de médias. Modifiez les options ou les références avant de réessayer.',
+    es: 'Este modelo no admite esta combinación de ajustes y archivos. Cambia las opciones o las referencias antes de volver a intentarlo.',
+  },
+} satisfies Record<string, Guidance>;
+
+const issues: Guidance[] = Object.values(generationIssues);
+
+export function findGenerationIssue(message?: string | null, failureCode?: string | null): Guidance | undefined {
+  const coded = failureCode ? issues.find(issue => issue.code === failureCode) : undefined;
+  if (coded) return coded;
+  const normalized = message?.trim();
+  if (!normalized) return undefined;
+  return issues.find(issue => issue.en === normalized || issue.receipt === normalized || issue.diagnostic?.test(normalized));
+}

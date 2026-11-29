@@ -1,3 +1,4 @@
+import { contentCheckInputCode, getInputFailureMessage } from '@/lib/generation-failure-messages';
 import type { FalWebhookPayload } from './fal-webhook-mapping-types';
 
 const ERROR_MESSAGE_KEYS = [
@@ -39,6 +40,21 @@ function normalizeErrorText(value: unknown): string | null {
   return null;
 }
 
+const contentRefusal = 'The request content was blocked by safety checks. Review the prompt and reference media before trying again.';
+
+function falContentRefusal(value: unknown): string | null {
+  if (!value || typeof value !== 'object' || !('type' in value) || value.type !== 'content_policy_violation') return null;
+  if ('msg' in value && (typeof value.msg !== 'string' ||
+    !/^(?:The content could not be processed because it contained material flagged by a content checker|Flagged by (?:a )?content checker|Content blocked)\.?$/i.test(value.msg))) return contentRefusal;
+  if (!('loc' in value) || !Array.isArray(value.loc)) return contentRefusal;
+  const loc = value.loc[0] === 'body' ? value.loc.slice(1) : value.loc;
+  const path = loc[0] === 'input' ? loc.slice(1) : loc;
+  const [field, index] = path;
+  if (typeof field !== 'string' || path.length > 2 || (path.length === 2 && (!Number.isSafeInteger(index) || index < 0 || !field.endsWith('_urls')))) return contentRefusal;
+  // loc contains the field that failed validation. Neither the rejected input nor the free-form message is public.
+  return getInputFailureMessage({ failureCode: contentCheckInputCode(field) }) ?? contentRefusal;
+}
+
 function findFirstErrorMessage(payload: unknown): string | null {
   const visited = new Set<unknown>();
   const stack: unknown[] = [payload];
@@ -57,13 +73,18 @@ function findFirstErrorMessage(payload: unknown): string | null {
     if (visited.has(current)) continue;
     visited.add(current);
     if (Array.isArray(current)) {
-      stack.push(...current.slice(0, 50).reverse());
+      const entries = current.slice(0, 50);
+      const refusals = entries.map(falContentRefusal);
+      if (refusals.some(Boolean)) {
+        const [first] = refusals;
+        return first && entries.length === current.length && refusals.every(reason => reason === first) ? first : contentRefusal;
+      }
+      stack.push(...entries.reverse());
       continue;
     }
     const record = current as Record<string, unknown>;
-    if (record.type === 'content_policy_violation') {
-      return 'The request content was blocked by safety checks. Review the prompt and reference media before trying again.';
-    }
+    const refusal = falContentRefusal(record);
+    if (refusal) return refusal;
     // Traverse diagnostic containers only. Never treat echoed input, media URLs,
     // request IDs, status values, metrics or seeds as a failure explanation.
     const keys = ['payload', 'body', ...ERROR_MESSAGE_KEYS, 'result', 'response', 'data'];

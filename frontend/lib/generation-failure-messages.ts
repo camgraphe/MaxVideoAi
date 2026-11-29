@@ -1,3 +1,4 @@
+import { findGenerationIssue, generationIssues } from './generation-issue-guidance';
 import { getSeedanceFailureMessage } from './seedance-failure-messages';
 import { getWanImageFailureMessage } from './wan-image-failure-messages';
 
@@ -25,6 +26,8 @@ const copy = {
     generic: 'MaxVideoAI could not complete this render. Contact support with your request ID if the problem continues.',
     promptBlocked: 'The prompt was blocked by safety checks. Change the prompt before trying again.',
     referenceBlocked: 'A reference image was blocked by safety checks. Replace the reference image before trying again.',
+    videoBlocked: 'A reference video was blocked by safety checks. Replace the reference video before trying again.',
+    audioBlocked: 'A reference audio file was blocked by safety checks. Replace the audio reference before trying again.',
     image: 'image',
     images: 'images',
   },
@@ -50,6 +53,8 @@ const copy = {
     generic: 'MaxVideoAI n’a pas pu terminer ce rendu. Contactez le support avec l’identifiant de la demande si le problème persiste.',
     promptBlocked: 'Le prompt a été bloqué par les contrôles de sécurité. Modifiez le prompt avant de réessayer.',
     referenceBlocked: 'Une image de référence a été bloquée par les contrôles de sécurité. Remplacez cette image avant de réessayer.',
+    videoBlocked: 'Une vidéo de référence a été bloquée par les contrôles de sécurité. Remplacez cette vidéo avant de réessayer.',
+    audioBlocked: 'Un fichier audio de référence a été bloqué par les contrôles de sécurité. Remplacez ce fichier avant de réessayer.',
     image: 'image',
     images: 'images',
   },
@@ -75,6 +80,8 @@ const copy = {
     generic: 'MaxVideoAI no ha podido completar este renderizado. Contacta con soporte con el identificador de la solicitud si el problema persiste.',
     promptBlocked: 'El prompt ha sido bloqueado por los controles de seguridad. Cambia el prompt antes de intentarlo de nuevo.',
     referenceBlocked: 'Una imagen de referencia ha sido bloqueada por los controles de seguridad. Sustituye esa imagen antes de intentarlo de nuevo.',
+    videoBlocked: 'Los controles de seguridad han bloqueado un vídeo de referencia. Sustitúyelo antes de volver a intentarlo.',
+    audioBlocked: 'Los controles de seguridad han bloqueado un archivo de audio de referencia. Sustitúyelo antes de volver a intentarlo.',
     image: 'imagen',
     images: 'imágenes',
   },
@@ -116,8 +123,10 @@ export function localizeGenerationRefundDescription(description: string | null, 
   if (!description) return description;
   const match = description.match(/^Refund (.+?)(?: - (\d+)s| - (\d+) images?)? - (.+)$/);
   if (!match) return description;
-  // Short Seedance reasons need the model context; exact output-image reasons must stay unprefixed.
-  const reason = getSeedanceFailureMessage({ failureCode, message: `${match[1]} ${match[4]}`, locale })
+  // A field-level refusal does not establish why a model blocked the reference.
+  const input = !failureCode ? getInputFailureMessage({ message: match[4], locale }) : null;
+  // Short legacy Seedance reasons need the model context.
+  const reason = input ?? getSeedanceFailureMessage({ failureCode, message: `${match[1]} ${match[4]}`, locale })
     ?? getKnownGenerationFailureMessage({ failureCode, message: match[4], locale })
     ?? getGenerationFailureFallbackMessage(locale);
   const language = localeKey(locale);
@@ -131,6 +140,21 @@ export function getGenerationFailureFallbackMessage(locale = 'en'): string {
   return copy[localeKey(locale)].generic;
 }
 
+/** Only fields with an unambiguous input role can identify a rejected reference. */
+export function contentCheckInputCode(field: string) {
+  const key = field.replace(/^input\./, '').replace(/(_urls)\.\d+$/, '$1');
+  if (key === 'prompt') return 'prompt_blocked';
+  if (/^(?:image_urls?|start_image_url|end_image_url|reference_image_urls?)$/.test(key)) return 'reference_image_blocked';
+  if (/^(?:video_urls?|reference_video_urls?)$/.test(key)) return 'reference_video_blocked';
+  if (/^(?:audio_urls?|reference_audio_urls?)$/.test(key)) return 'reference_audio_blocked';
+  return null;
+}
+
+export function contentCheckCodeFromMessage(message: string) {
+  const match = /^(?:((?:input\.)?[a-z_]+(?:\.\d+)?):\s*)?The content could not be processed because it contained material flagged by a content checker\.$/i.exec(message);
+  return match ? contentCheckInputCode(match[1]?.toLowerCase() ?? '') ?? 'moderation' : null;
+}
+
 export function getInputFailureMessage(params: {
   message?: string | null;
   failureCode?: string | null;
@@ -142,6 +166,8 @@ export function getInputFailureMessage(params: {
     || /^(?:Seedream blocked the prompt during safety checks\.|Prompt was blocked by safety checks\.|The prompt was blocked by safety checks\.)/i.test(message)) return text.promptBlocked;
   if (params.failureCode === 'reference_image_blocked' || /^Green net check rejected image \(input\)$/i.test(message)
     || /^(?:Seedream blocked the reference image during safety checks\.|Reference image was blocked by safety checks\.|A reference image was blocked by safety checks\.)/i.test(message)) return text.referenceBlocked;
+  if (params.failureCode === 'reference_video_blocked' || message === copy.en.videoBlocked) return text.videoBlocked;
+  if (params.failureCode === 'reference_audio_blocked' || message === copy.en.audioBlocked) return text.audioBlocked;
   if (params.failureCode === 'reference_download_failed' || message === copy.en.referenceDownload) return text.referenceDownload;
   return null;
 }
@@ -165,12 +191,12 @@ export function getKnownGenerationFailureMessage(params: {
   if (params.failureCode === 'moderation') return text.safety;
   const inputFailure = getInputFailureMessage(params);
   if (inputFailure) return inputFailure;
-  const contentChecker = /^(?:([a-z_]+(?:\.\d+)*):\s*)?The content could not be processed because it contained material flagged by a content checker\.$/i.exec(message);
-  if (contentChecker) {
-    if (contentChecker[1]?.toLowerCase() === 'prompt') return text.promptBlocked;
-    if (/^(?:image_url|image_urls|reference_image_urls)(?:\.\d+)?$/i.test(contentChecker[1] ?? '')) return text.referenceBlocked;
-    return text.safety;
-  }
+  if (params.failureCode === 'output_video_blocked') return generationIssues.outputVideo[localeKey(params.locale)];
+  if (params.failureCode === 'output_image_blocked') return text.outputImage;
+  const issue = findGenerationIssue(message, params.failureCode);
+  if (issue) return issue[localeKey(params.locale)];
+  const contentCode = contentCheckCodeFromMessage(message);
+  if (contentCode) return getInputFailureMessage({ failureCode: contentCode, locale: params.locale }) ?? text.safety;
   if (['reference_link_unsupported', 'IMAGE_HOST_NOT_ALLOWED'].includes(params.failureCode ?? '')
     || /^This reference link cannot be used\./i.test(message)) return text.referenceLink;
   if (params.failureCode === 'LUMA_MODE_UNAVAILABLE'

@@ -3,7 +3,7 @@
 import { useCallback, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { runImageGeneration } from '@/lib/api';
 import type { PricingSnapshot } from '@maxvideoai/pricing';
-import { localizeGoogleImageModerationMessage } from '@/lib/generation-failure-messages';
+import { getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
 import { useOptionalI18n } from '@/lib/i18n/I18nProvider';
 import { getDefaultAspectRatio } from '@/lib/image/inputSchema';
 import { validateGptImage2CustomImageSize } from '@/lib/image/gptImage2';
@@ -276,7 +276,7 @@ export function useImageGenerationRunner({
         void mutateJobs();
       } catch (err) {
         const message = err instanceof Error ? err.message : resolvedCopy.errors.generic;
-        setError(localizeGoogleImageModerationMessage(message, locale) ?? message);
+        setError(getKnownGenerationFailureMessage({ message, locale }) ?? message);
       } finally {
         if (!keepActiveGroup) {
           setPendingGroups((prev) => prev.filter((group) => group.id !== pendingId));

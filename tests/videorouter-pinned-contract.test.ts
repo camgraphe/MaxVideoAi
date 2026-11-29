@@ -169,3 +169,35 @@ test('a contradictory failure with any output remains with the provider for reco
     await assert.rejects(poll({ error, ...fields }), /^Error: VideoRouter returned conflicting output and failure$/);
   }
 });
+
+test('a documented output refusal is distinct from unsafe inputs and never enables reference recovery', async () => {
+  for (const kind of ['image', 'video']) {
+    const detail = 'task failed, code: DataInspectionFailed , message: Green net check rejected ' + kind + ' (output)';
+    const task = await poll({ error: 'Content moderation: the provider rejected the request. Provider detail: ' + detail, message: detail });
+    assert.equal(task.errorCode, 'output_' + kind + '_blocked');
+    assert.match(task.message ?? '', new RegExp('generated ' + kind + ' was blocked', 'i'));
+    assert.doesNotMatch(JSON.stringify(task), /reference_download_failed|Green net|DataInspectionFailed|refund/i);
+    const conflicting = await poll({ error: detail, message: 'Green net check rejected image (input)' });
+    assert.equal(conflicting.errorCode ?? null, null);
+  }
+});
+
+test('pinned routes retain explicit cross-model input diagnostics without disclosing the provider payload', async () => {
+  const checker = 'The content could not be processed because it contained material flagged by a content checker.';
+  for (const [detail, code, expected] of [
+    ['First and last frames must be different images', 'identical_keyframes', /different images/i],
+    ['Invalid reference index 4 for image. Only 2 images provided.', 'missing_image_reference', /attach the missing image/i],
+    ['Middle frame time must round strictly between the first and last requested frames at 24 fps.', 'invalid_middle_frame_time', /middle frame/i],
+    ['input.reference_video_urls.0: ' + checker, 'reference_video_blocked', /reference video/i],
+    ['audio_url: ' + checker, 'reference_audio_blocked', /reference audio/i],
+  ] as const) {
+    const task = await poll({ error: { message: detail } });
+    assert.equal(task.errorCode, code);
+    assert.match(task.message ?? '', expected);
+    assert.doesNotMatch(JSON.stringify(task), /reference_download_failed|24 fps|image\. Only 2|flagged by a content checker/i);
+    for (const fields of [{ message: 'Unknown upstream error' }, { error_type: 'provider_timeout' }]) {
+      const conflict = await poll({ error: { message: detail }, ...fields });
+      assert.equal(conflict.errorCode ?? null, null);
+    }
+  }
+});

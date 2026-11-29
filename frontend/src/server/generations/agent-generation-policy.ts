@@ -85,6 +85,15 @@ const FAILED_ATTEMPT_BOUNDARY =
 
 const SAFE_AGENT_FAILURE_CODES = new Set([
   'reference_link_unsupported',
+  'prompt_blocked',
+  'reference_image_blocked',
+  'reference_audio_blocked',
+  'reference_video_blocked',
+  'missing_image_reference',
+  'identical_keyframes',
+  'invalid_middle_frame_time',
+  'output_image_blocked',
+  'output_video_blocked',
   SEEDANCE_CONTENT_BLOCKED,
   SEEDANCE_OUTPUT_AUDIO_BLOCKED,
   SEEDANCE_PROMPT_BLOCKED,
@@ -317,6 +326,7 @@ function buildAgentMessage(
       failureMessage = AGENT_FAILURE_COPY.seedanceTaskType;
     } else if (knownMessage) {
       failureMessage = knownMessage
+        .replace(/ Please retry(?: in a few moments| or contact support with your request ID if it happens again)?\.$/, '')
         .replace(/before trying again\./g, 'before preparing a new request.')
         .replace(/and try again\./g, 'before preparing a new request.')
         .replace(/then try again\./g, 'then prepare a new request.');
@@ -331,13 +341,13 @@ function buildAgentMessage(
         (/failed to download the file/iu.test(message) && /check if the url is accessible/iu.test(message))
       ) {
         failureMessage = AGENT_FAILURE_COPY.reference;
-      } else if (/unsupported|not supported|invalid request|unprocessable|does not support/iu.test(message)) {
+      } else if (/unsupported|not supported|invalid request|does not support/iu.test(message)) {
         failureMessage = AGENT_FAILURE_COPY.unsupported;
       } else if (/no result|no video|no usable output|returned no|without a usable output/iu.test(message)) {
         failureMessage = AGENT_FAILURE_COPY.noOutput;
       } else if (/copy|copied|storage|download|fast-start|faststart/iu.test(message)) {
         failureMessage = AGENT_FAILURE_COPY.storage;
-      } else if (/timeout|timed out|processing window|expected window|grace period|exceeded/iu.test(message)) {
+      } else if (/timeout|timed out|processing window|expected window|grace period/iu.test(message)) {
         failureMessage = AGENT_FAILURE_COPY.timeout;
       } else if (/rate limit|temporarily unavailable|temporarily busy|quota|credits exhausted|too many requests|queue is/iu.test(message)) {
         failureMessage = AGENT_FAILURE_COPY.busy;

@@ -65,7 +65,7 @@ test('real webhook persists the same content refusal in job, output, refund and 
     assert.equal(updates[0][1], 'failed');
     const message = updates[0][6] as string;
     assert.match(message, /blocked by safety checks/);
-    assert.match(message, /reference images, video, or audio/);
+    assert.match(message, /replace the reference image/i);
     assert.doesNotMatch(message, /422|PRIVATE_REFERENCE/);
     assert.equal(fixture.reads, nativePayload ? 0 : 1);
     assert.equal(fixture.outputs[0].status, 'failed');

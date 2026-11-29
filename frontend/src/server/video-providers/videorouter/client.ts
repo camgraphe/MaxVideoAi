@@ -1,4 +1,5 @@
-import { getGenerationFailureFallbackMessage, getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
+import { findGenerationIssue } from '@/lib/generation-issue-guidance';
+import { contentCheckCodeFromMessage, getGenerationFailureFallbackMessage, getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
 import type { SubmitOutcome } from '@/lib/video-purchase-decision';
 import type { NormalizedVideoProviderTask } from '../types';
 
@@ -51,12 +52,17 @@ function capabilityRefusal(status: number, code: unknown) {
 const errorFields = new Set(['type', 'code', 'message', 'param', 'error_type', 'error_code', 'error_message']);
 const downloadFailure = /^(task failed,\s*code:\s*InvalidParameter\s*,\s*message:\s*)?Failed to download media\s*\(media\[\d+\],\s*url:\s*(?:https?:\/\/[^\s()]+|\[redacted\]\.\.\.)\)\.?$/i;
 // The dashboard can wrap the upstream message in a help paragraph. Only the
-// explicit input verdict is actionable. Never persist or display its raw text.
-function moderationTarget(value: unknown) {
+// explicit moderation verdict is actionable. Never persist or display its raw text.
+function terminalDiagnostic(value: unknown) {
   if (typeof value !== 'string') return null;
-  const detail = value.trim().replace(/^Content moderation:[^\r\n]{1,400}?Provider detail:\s*/i, '');
+  const message = value.trim();
+  const precise = contentCheckCodeFromMessage(message) ?? findGenerationIssue(message)?.code;
+  if (precise) return precise;
+  const detail = message.replace(/^Content moderation:[^\r\n]{1,400}?Provider detail:\s*/i, '');
   const match = /^(?:task failed,\s*code:\s*DataInspectionFailed\s*,\s*message:\s*)?Green net check rejected (text|image) \(input\)\.?$/i.exec(detail);
   if (match) return match[1].toLowerCase() === 'text' ? 'prompt_blocked' : 'reference_image_blocked';
+  const output = /^(?:task failed,\s*code:\s*DataInspectionFailed\s*,\s*message:\s*)?Green net check rejected (image|video) \(output\)\.?$/i.exec(detail);
+  if (output) return output[1].toLowerCase() === 'video' ? 'output_video_blocked' : 'output_image_blocked';
   return /^Content moderation: the provider's safety filter rejected this request's prompt or media\.(?:\s|$)/i.test(value.trim())
     ? 'moderation' : null;
 }
@@ -72,8 +78,12 @@ function terminalErrorCode(data: Record<string, unknown>) {
   const codes = [data.error_code, data.code, nested.code, nested.error_code].filter(value => value != null);
   const messages = [data.error_message, data.message, nested.message, nested.error_message,
     typeof error === 'string' ? error : null].filter(value => value != null);
-  const moderated = moderationTarget(messages[0]);
-  if (moderated && messages.every(value => moderationTarget(value) === moderated)) return moderated;
+  const diagnostic = terminalDiagnostic(messages[0]);
+  if (diagnostic) {
+    const contradictsVerdict = [...types, ...codes].some(value => typeof value !== 'string' ||
+      /(?:timeout|timed_out|rate_limit|concurrency_limit|insufficient_credits|spend_cap|invalid_api_key|unavailable)/i.test(value));
+    return !contradictsVerdict && messages.every(value => terminalDiagnostic(value) === diagnostic) ? diagnostic : null;
+  }
   // Download recovery can submit a second job. Require an explicit empty output field.
   if (!Object.hasOwn(data, 'data')) return null;
   const invalidInput = 'provider_invalid_input';
