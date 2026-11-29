@@ -41,6 +41,7 @@ export function McpHeroSection({ locale, publication, copy }: {
             <Link href="#integrations" className={installUrl ? 'hub-link' : 'mcp-button'} data-analytics-event="cta_click" data-analytics-cta-name="mcp_choose_integration" data-analytics-cta-location="mcp_hero" data-analytics-target-family="mcp">
               {labels.guides}<ArrowDown size={15} aria-hidden="true"/>
             </Link>
+            {live && <a href="#first-video" className="hub-link">{labels.firstRequest}<ArrowDown size={15} aria-hidden="true"/></a>}
           </div>
         </div>
         <McpHubDirectory locale={locale} publication={publication}/>

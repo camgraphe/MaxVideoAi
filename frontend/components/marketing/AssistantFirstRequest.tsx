@@ -1,11 +1,12 @@
 import { CopyPromptButton } from '@/components/CopyPromptButton';
+import { ReferenceFirstRequests } from '@/components/marketing/mcp/ReferenceFirstRequests';
+import { firstVideoRequest } from '@/components/marketing/mcp/first-video-request';
 import type { AppLocale } from '@/i18n/locales';
 
 type FirstRequestCopy = {
   eyebrow: string;
   title: string;
   intro: string;
-  prompt: string;
   copyLabel: string;
   copiedLabel: string;
   note: string;
@@ -15,9 +16,8 @@ type FirstRequestCopy = {
 const COPY: Record<AppLocale, FirstRequestCopy> = {
   en: {
     eyebrow: 'YOUR FIRST VIDEO',
-    title: 'Start with the project already in your conversation.',
-    intro: 'Once MaxVideoAI is connected, paste this request into the conversation where you are preparing your site, product or campaign.',
-    prompt: 'Use the project we are working on to propose a short launch video with MaxVideoAI. Compare two suitable, currently available models, including their trade-offs and prices for the proposed settings. Ask me for any missing context or references. Wait for my choice, then my approval of the exact quote, before generating anything.',
+    title: 'Turn your project into a Reel.',
+    intro: 'Once MaxVideoAI is connected, try this in the conversation where you described your project. Starting a new chat? Add a sentence about what you do.',
     copyLabel: 'Copy my first request',
     copiedLabel: 'Request copied',
     note: 'Planning is free on MaxVideoAI. Generation uses your MaxVideoAI credits after you approve the exact price.',
@@ -25,9 +25,8 @@ const COPY: Record<AppLocale, FirstRequestCopy> = {
   },
   fr: {
     eyebrow: 'VOTRE PREMIÈRE VIDÉO',
-    title: 'Partez du projet déjà présent dans votre conversation.',
-    intro: 'Une fois MaxVideoAI connecté, collez cette demande dans la discussion où vous préparez votre site, votre produit ou votre campagne.',
-    prompt: 'À partir du projet que nous préparons ici, propose une courte vidéo de lancement avec MaxVideoAI. Compare deux modèles disponibles et adaptés, avec leurs compromis et les prix pour les réglages proposés. Demande-moi le contexte ou les références qui te manquent. Attends mon choix, puis mon accord sur le devis exact, avant toute génération.',
+    title: 'Présentez votre activité en un Reel.',
+    intro: 'Une fois MaxVideoAI connecté, essayez cette demande dans la discussion où vous avez décrit votre projet. Vous partez d’une nouvelle discussion ? Ajoutez une phrase sur votre activité.',
     copyLabel: 'Copier ma première demande',
     copiedLabel: 'Demande copiée',
     note: 'La préparation est gratuite sur MaxVideoAI. La génération utilise vos crédits MaxVideoAI après validation du prix exact.',
@@ -35,9 +34,8 @@ const COPY: Record<AppLocale, FirstRequestCopy> = {
   },
   es: {
     eyebrow: 'TU PRIMER VIDEO',
-    title: 'Parte del proyecto que ya está en tu conversación.',
-    intro: 'Una vez conectado MaxVideoAI, pega esta petición en la conversación donde preparas tu web, producto o campaña.',
-    prompt: 'A partir del proyecto que estamos preparando, propón un video corto de lanzamiento con MaxVideoAI. Compara dos modelos disponibles y adecuados, con sus ventajas, limitaciones y precios para los ajustes propuestos. Pídeme el contexto o las referencias que falten. Espera mi elección y después mi autorización del precio exacto antes de generar nada.',
+    title: 'Presenta lo que haces en un reel.',
+    intro: 'Tras conectar MaxVideoAI, prueba esta petición en la conversación donde describiste tu proyecto. Si empiezas un chat nuevo, añade una frase sobre lo que haces.',
     copyLabel: 'Copiar mi primera petición',
     copiedLabel: 'Petición copiada',
     note: 'La planificación es gratuita en MaxVideoAI. La generación utiliza tus créditos de MaxVideoAI cuando autorizas el precio exacto.',
@@ -45,7 +43,7 @@ const COPY: Record<AppLocale, FirstRequestCopy> = {
   },
 };
 
-export function AssistantFirstRequest({ locale, proofHref, prompt }: { locale: AppLocale; proofHref?: string; prompt?: string }) {
+export function AssistantFirstRequest({ locale, proofHref, showReferences }: { locale: AppLocale; proofHref?: string; showReferences: boolean }) {
   const copy = COPY[locale];
 
   return (
@@ -62,7 +60,7 @@ export function AssistantFirstRequest({ locale, proofHref, prompt }: { locale: A
           ) : null}
         </div>
         <div className="rounded-2xl border border-hairline bg-bg p-5 sm:p-6" data-assistant-first-request>
-          <p id="assistant-first-request-text" className="select-text text-base leading-7 text-text-primary">{prompt ?? copy.prompt}</p>
+          <p id="assistant-first-request-text" className="select-text text-base leading-7 text-text-primary">{firstVideoRequest[locale]}</p>
           <div className="mt-5">
             <CopyPromptButton
               promptElementId="assistant-first-request-text"
@@ -70,6 +68,7 @@ export function AssistantFirstRequest({ locale, proofHref, prompt }: { locale: A
               copiedLabel={copy.copiedLabel}
             />
           </div>
+          {showReferences && <ReferenceFirstRequests locale={locale} copyLabel={copy.copyLabel} copiedLabel={copy.copiedLabel} />}
           <p className="mt-4 text-xs leading-5 text-text-secondary">{copy.note}</p>
         </div>
       </div>
