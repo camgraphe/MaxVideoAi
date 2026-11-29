@@ -45,6 +45,35 @@ function capabilityRefusal(status: number, code: unknown) {
   return (status === 400 || status === 422) && typeof code === 'string' && capabilityRefusals.has(code);
 }
 
+// A generic invalid-input or failed status can also represent moderation or a late render.
+// Only this structured upstream signature identifies a reference fetch failure.
+const errorFields = new Set(['type', 'code', 'message', 'param', 'error_type', 'error_code', 'error_message']);
+const downloadFailure = /^(task failed,\s*code:\s*InvalidParameter\s*,\s*message:\s*)?Failed to download media\s*\(media\[\d+\],\s*url:\s*(?:https?:\/\/[^\s()]+|\[redacted\]\.\.\.)\)\.?$/i;
+function terminalErrorCode(data: Record<string, unknown>) {
+  const error = data.error;
+  if (data.cause != null || data.error_details != null ||
+      (data.errors != null && !(Array.isArray(data.errors) && data.errors.length === 0))) return null;
+  if (error != null && typeof error !== 'string' && (typeof error !== 'object' || Array.isArray(error))) return null;
+  const nested = record(error);
+  if (Object.entries(nested).some(([key, value]) => !errorFields.has(key) && value != null)) return null;
+  const types = [data.error_type, nested.type, nested.error_type].filter(value => value != null);
+  const codes = [data.error_code, data.code, nested.code, nested.error_code].filter(value => value != null);
+  const messages = [data.error_message, data.message, nested.message, nested.error_message,
+    typeof error === 'string' ? error : null].filter(value => value != null);
+  const invalidInput = 'provider_invalid_input';
+  if (!types.every(value => value === invalidInput) ||
+      !codes.every(value => value === invalidInput || value === 'InvalidParameter')) return null;
+  const first = messages[0];
+  if (typeof first !== 'string' || !messages.every(value => typeof value === 'string' && value.trim() === first.trim())) return null;
+  const signature = downloadFailure.exec(first.trim());
+  if (!signature) return null;
+  // GET may supply just the message in its error field. Require the embedded upstream
+  // InvalidParameter code when the provider_invalid_input classification is absent.
+  const officialMessage = typeof error === 'string' || typeof nested.message === 'string';
+  const classifiedInput = types.includes(invalidInput) || codes.includes(invalidInput);
+  return classifiedInput || (officialMessage && signature[1]) ? 'reference_download_failed' : null;
+}
+
 function confirmsExactRequest(value: unknown, request: PinnedVideoRequest) {
   const check = record(value);
   const { body, hostModel } = request;
@@ -122,14 +151,24 @@ export function createPinnedVideoRouterClient(key = process.env.VIDEOROUTER_API_
     async getTask(id: string): Promise<NormalizedVideoProviderTask> {
       if (!taskId(id)) throw new Error('Invalid VideoRouter job ID');
       const { status: http, data } = await request('videos/' + encodeURIComponent(id));
-      const rawStatus = String(data.status);
-      if (http !== 200 || data.id !== id || !Object.hasOwn(statuses, rawStatus)) throw new Error('VideoRouter poll unavailable');
+      const rawStatus = data.status;
+      if (http !== 200 || data.id !== id || typeof rawStatus !== 'string' || !Object.hasOwn(statuses, rawStatus)) {
+        throw new Error('VideoRouter poll unavailable');
+      }
       const status = statuses[rawStatus as keyof typeof statuses];
+      // Failure with an output contradicts the poll contract. Recheck the same owner before settlement.
+      if (status === 'failed' && [data.data, data.output, data.outputs, data.video_url, data.output_url].some(
+        value => value != null && !(Array.isArray(value) && value.length === 0),
+      )) {
+        throw new Error('VideoRouter returned conflicting output and failure');
+      }
       const url = Array.isArray(data.data) ? record(data.data[0]).url : null;
       const videoUrl = typeof url === 'string' && url.startsWith('https://') ? url : null;
       if (status === 'completed' && !videoUrl) throw new Error('VideoRouter output pending');
       const cost = amount(data.cost_usd) ? data.cost_usd : null;
+      const errorCode = rawStatus === 'failed' && Object.hasOwn(data, 'data') ? terminalErrorCode(data) : null;
       return { providerJobId: id, status, rawStatus, videoUrl, usage: null, providerCostUsd: cost,
+        ...(errorCode ? { errorCode } : {}),
         message: status === 'failed' ? 'Video generation failed.' : null, raw: { id, status: rawStatus, cost_usd: cost } };
     },
   };

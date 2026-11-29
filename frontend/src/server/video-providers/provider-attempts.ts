@@ -233,7 +233,8 @@ export async function markProviderAttemptFinished(params: {
             provider_cost_units = $4,
             provider_cost_usd = $5,
             updated_at = NOW()
-      WHERE id = $1 AND (status <> 'completed' OR $2 = 'completed')`,
+      WHERE id = $1 AND (status <> 'completed' OR $2 = 'completed')
+        AND ($2 <> 'polling' OR fallback_to_attempt_id IS NULL)`,
     [
       params.attemptId,
       params.status,

@@ -2,12 +2,39 @@ import Link from 'next/link';
 import { AdminSection } from '@/components/admin-system/shell/AdminSection';
 import { PROVIDER_LABELS, PURCHASE_STRATEGY_LABELS } from '@/lib/video-purchase-decision';
 import type { RoutingJob } from '../_lib/routing-data';
+import type { RoutingAttempt } from '../_lib/attempt-diagnostics';
 
 function label(provider: string) {
   return Object.hasOwn(PROVIDER_LABELS, provider)
     ? PROVIDER_LABELS[provider as keyof typeof PROVIDER_LABELS]
     : provider;
 }
+
+function AttemptDetails({ attempt, deliveredBy }: { attempt: RoutingAttempt; deliveredBy: string | null }) {
+  const { index, provider, status, reason, fallbackProvider, fallbackStatus, linkCount, mediaAccess } = attempt;
+  return <li>
+    <span className="font-medium">{index}. {label(provider)} · {status}</span>
+    {reason && <p>{reason}</p>}
+    {fallbackProvider && <p>{fallbackStatus === 'completed' && fallbackProvider === deliveredBy ? 'Recovered by ' : 'Fallback to '}{label(fallbackProvider)}</p>}
+    {(linkCount !== null || mediaAccess.length > 0) && <details className="mt-1 text-xs text-text-secondary">
+      <summary className="cursor-pointer">Reference links · {mediaAccess.length === 32 ? 'latest 32' : mediaAccess.length} recorded {mediaAccess.length === 1 ? 'request' : 'requests'}</summary>
+      {linkCount !== null && <p>{linkCount} temporary {linkCount === 1 ? 'link' : 'links'} prepared for signed redirects.</p>}
+      {mediaAccess.length > 0 && <>
+        <ul className="my-1 space-y-1">
+          {mediaAccess.map((hit, i) => <li key={i}>
+            <time dateTime={hit.observedAt}>{hit.observedAt.slice(0, 19).replace('T', ' ')} UTC</time>
+            {' · Reference '}{hit.reference}{' · '}{hit.method}{hit.range ? ' with Range' : ''}{' · HTTP '}{hit.status}
+            {hit.status === 307 && ' · Storage redirect issued'}
+            {hit.status === 404 && ' · Link declined. Check its expiry.'}
+            {hit.status === 503 && ' · Storage signing unavailable'}
+          </li>)}
+        </ul>
+        <p>The link records the HTTP response it issued. A completed download requires separate storage evidence.</p>
+      </>}
+    </details>}
+  </li>;
+}
+
 export function RoutingHistory({ jobs }: { jobs: RoutingJob[] | null }) {
   return (
     <AdminSection
@@ -75,14 +102,9 @@ export function RoutingHistory({ jobs }: { jobs: RoutingJob[] | null }) {
                   </td>
                   <td className="p-2">
                     {job.attempts.length ? (
-                      <ol>
-                        {job.attempts.map((a, i) => (
-                          <li key={i}>
-                            {i + 1}. {label(a.provider)} · {a.status}
-                            {a.reason && ' · ' + a.reason}
-                          </li>
-                        ))}
-                      </ol>
+                      <ol className="space-y-2">{job.attempts.map(attempt => (
+                        <AttemptDetails key={attempt.index} attempt={attempt} deliveredBy={job.status === 'completed' ? job.provider : null} />
+                      ))}</ol>
                     ) : job.provider ? (
                       label(job.provider)
                     ) : (

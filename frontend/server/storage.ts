@@ -634,7 +634,9 @@ export async function createSignedUploadUrl(params: {
   }; } finally { client.destroy(); }
 }
 
-export async function getStorageObjectMetadata(key: string, signal?: AbortSignal): Promise<{ size: number | null; mime: string | null }> {
+export async function getStorageObjectMetadata(key: string, signal?: AbortSignal, includeMetadata = false): Promise<{
+  size: number | null; mime: string | null; metadata?: Record<string, string>;
+}> {
   const client = getS3Client();
   const response = await client.send(
     new HeadObjectCommand({
@@ -646,6 +648,7 @@ export async function getStorageObjectMetadata(key: string, signal?: AbortSignal
   return {
     size: typeof response.ContentLength === 'number' ? response.ContentLength : null,
     mime: response.ContentType ?? null,
+    ...(includeMetadata ? { metadata: response.Metadata } : {}),
   };
 }
 
@@ -699,7 +702,7 @@ export async function uploadFilePath(params: {
   prefix?: string;
   cacheControl?: string;
   acl?: string | null;
-}): Promise<{ key: string; url: string }> {
+}, conditionalCreate?: { key: string; metadata: Record<string, string> }): Promise<{ key: string; url: string }> {
   if (!Number.isSafeInteger(params.sizeBytes) || params.sizeBytes <= 0) {
     throw new StorageUploadError('Cannot upload an empty or invalid file.', {
       prefix: params.prefix ?? 'files',
@@ -709,16 +712,18 @@ export async function uploadFilePath(params: {
   }
 
   const client = getS3Client();
-  const key = buildObjectKey({
+  const key = conditionalCreate?.key ?? buildObjectKey({
     prefix: params.prefix ?? 'files',
     userId: params.userId ?? 'anonymous',
     leafName: buildStorageLeafName({ mime: params.mime || 'application/octet-stream', fileName: params.fileName }),
   });
+  const body = createReadStream(params.path);
   const command = new PutObjectCommand({
     Bucket: S3_BUCKET,
     Key: key,
-    Body: createReadStream(params.path),
+    Body: body,
     ContentLength: params.sizeBytes,
+    ...(conditionalCreate ? { IfNoneMatch: '*', Metadata: conditionalCreate.metadata } : {}),
     ContentType: params.mime || 'application/octet-stream',
     CacheControl: params.cacheControl ?? S3_CACHE_CONTROL,
   });
@@ -732,7 +737,8 @@ export async function uploadFilePath(params: {
 
   try {
     await client.send(command);
-  } catch {
+  } catch (error) {
+    if (conditionalCreate) throw createFileBufferUploadError({ key, conditionalCreate: true }, error);
     throw new StorageUploadError('Failed to upload file to storage.', {
       key,
       keyBytes: getObjectKeySizeBytes(key),
@@ -740,6 +746,8 @@ export async function uploadFilePath(params: {
       userId: params.userId ?? 'anonymous',
       originalFileName: params.fileName ?? null,
     });
+  } finally {
+    body.destroy();
   }
 
   return { key, url: buildPublicUrl(key) };

@@ -71,3 +71,66 @@ test('a definite unsupported option can fall back; policy refusals and lost ackn
     await assert.rejects(run(candidate, Response.json(estimate(check)), response).result, classified(expected));
   }
 });
+
+const downloadMessage = 'task failed, code: InvalidParameter , message: Failed to download media (media[1], url: https://private.example/reference.png?token=secret)';
+const redactedDownloadMessage = 'task failed, code: InvalidParameter , message: Failed to download media (media[1], url: [redacted]...)';
+function poll(overrides: Record<string, unknown>) {
+  const client = createPinnedVideoRouterClient('fixture', async (_url, options) => {
+    assert.equal(options?.method, 'GET');
+    return Response.json({ id: 'fixture', status: 'failed', data: null, ...overrides });
+  });
+  return client.getTask('fixture');
+}
+
+test('a confirmed reference download error produces only a safe code on the matching terminal response', async () => {
+  const type = 'provider_invalid_input';
+  for (const fields of [
+    { error_type: type, error_message: downloadMessage },
+    { error: { type, message: downloadMessage, code: 'InvalidParameter' } },
+    { error: { error_type: type, error_message: downloadMessage }, data: [] },
+    { error: { code: type, message: downloadMessage } },
+    { error_type: type, error_message: redactedDownloadMessage },
+    { error: redactedDownloadMessage }, { error: { message: downloadMessage } },
+  ]) {
+    const task = await poll(fields);
+    assert.equal(task.errorCode, 'reference_download_failed');
+    assert.equal(task.status, 'failed');
+    assert.doesNotMatch(JSON.stringify(task), /private\.example|token=|secret|media\[1\]|InvalidParameter/);
+  }
+});
+
+test('policy, cancellation, ambiguous errors and nonterminal responses cannot authorize a new render', async () => {
+  const failure = { type: 'provider_invalid_input', message: downloadMessage };
+  for (const fields of [
+    { error: 'Failed to download media (media[1], url: [redacted]...)' },
+    { error: { message: 'Failed to download media (media[1], url: https://private.example/reference.png)' } },
+    { error: redactedDownloadMessage, cause: 'moderation' },
+    { error: redactedDownloadMessage, error_code: 'content_filter' },
+    { error: { message: redactedDownloadMessage, type: 'provider_timeout' } },
+    { error: redactedDownloadMessage + ' Reason: content moderation.' },
+    { error: redactedDownloadMessage.replace('[redacted]...', 'a policy refusal') },
+    { message: redactedDownloadMessage },
+    { error: redactedDownloadMessage, error_message: redactedDownloadMessage.replace('media[1]', 'media[2]') },
+    { error: { ...failure, type: 'moderation' } }, { error: { ...failure, code: 'content_policy_violation' } },
+    { error: { ...failure, details: { reason: 'content_policy_violation' } } },
+    { error: failure, message: 'Rejected by moderation.' }, { error: failure, errors: [{ code: 'content_filter' }] },
+    { error: { ...failure, message: 'Invalid input or unsupported media.' } },
+    { error: { ...failure, message: downloadMessage + ' Content policy violation.' } },
+    { error: failure, error_type: 'provider_timeout' }, { error: failure, status: 'canceled' },
+    { error: failure, status: 'in_progress' }, { error: failure, data: undefined },
+  ]) {
+    const task = await poll(fields);
+    assert.equal(task.errorCode ?? null, null);
+    assert.doesNotMatch(JSON.stringify(task), /private\.example|token=|secret|InvalidParameter/);
+  }
+});
+
+test('a contradictory failure with any output remains with the provider for reconciliation', async () => {
+  const error = { type: 'provider_invalid_input', message: downloadMessage };
+  for (const fields of [
+    { data: [{ url: 'https://private.example/video.mp4' }] }, { data: [null, { url: 'https://private.example/video.mp4' }] },
+    { data: [{}] }, { data: { url: 'https://private.example/video.mp4' } }, { output: 'https://private.example/video.mp4' },
+  ]) {
+    await assert.rejects(poll({ error, ...fields }), /^Error: VideoRouter returned conflicting output and failure$/);
+  }
+});

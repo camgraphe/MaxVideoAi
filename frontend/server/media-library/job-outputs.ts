@@ -25,7 +25,7 @@ export async function upsertJobOutputs(outputs: JobOutputRecord[], options: { ex
   await persistAvailableJobOutputs(outputs, options);
 }
 
-async function persistAvailableJobOutputs(outputs: JobOutputRecord[], options: { executor?: TransactionQueryExecutor } = {}): Promise<JobOutputRecord[]> {
+export async function persistAvailableJobOutputs(outputs: JobOutputRecord[], options: { executor?: TransactionQueryExecutor } = {}): Promise<JobOutputRecord[]> {
   if (!outputs.length) return [];
   if (options.executor && !isTransactionQueryExecutor(options.executor)) throw new Error('Active transaction required for job outputs.');
   if (!options.executor) await ensureMediaLibrarySchema();

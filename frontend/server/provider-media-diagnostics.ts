@@ -15,7 +15,8 @@ export function sanitizeProviderMediaDiagnostics(value: unknown, canonicalByGran
           encodingDepth++;
         }
         const url = new URL(decoded);
-        if ([...url.searchParams.keys()].some(key => /^x-amz-/i.test(key))) {
+        if ((url.pathname === '/api/provider-media/wan-image' && url.searchParams.has('token'))
+          || [...url.searchParams.keys()].some(key => /^x-amz-/i.test(key))) {
           let canonical = `${url.origin}${url.pathname}`;
           for (let depth = 0; depth < encodingDepth; depth++) canonical = encodeURIComponent(canonical);
           return canonical;
@@ -25,7 +26,8 @@ export function sanitizeProviderMediaDiagnostics(value: unknown, canonicalByGran
     };
     return result
       .replace(/https?:\/\/[^\s"'<>]+/gi, sanitizeUrl)
-      .replace(/https?%(?:25){0,2}3a%(?:25){0,2}2f%(?:25){0,2}2f(?:%[a-f0-9]{2}|[a-z0-9_.!~*()-])+/gi, sanitizeUrl);
+      .replace(/https?%(?:25){0,2}3a%(?:25){0,2}2f%(?:25){0,2}2f(?:%[a-f0-9]{2}|[a-z0-9_.!~*()-])+/gi, sanitizeUrl)
+      .replace(/wanref1_[a-zA-Z0-9_-]+/g, '[private reference]');
   };
   const visited = new WeakMap<object, unknown>();
   const visit = (current: unknown): unknown => {
@@ -43,7 +45,7 @@ export function sanitizeProviderMediaDiagnostics(value: unknown, canonicalByGran
     for (const key of Object.getOwnPropertyNames(current)) {
       if (/^x-amz-/i.test(key)) continue;
       if (/draftcache/i.test(key.replace(/_/g,''))) { record[key]='[private Draft cache]'; continue; }
-      record[key] = visit((current as Record<string, unknown>)[key]);
+      record[text(key)] = visit((current as Record<string, unknown>)[key]);
     }
     return record;
   };
