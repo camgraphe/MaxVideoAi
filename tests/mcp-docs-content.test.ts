@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { firstVideoRequest } from '../frontend/components/marketing/mcp/first-video-request';
 
 const DOCS = {
   en: 'content/docs/mcp.mdx',
@@ -36,7 +37,7 @@ test('localized guides expose current metadata, OAuth, and the copyable producti
     assert.match(markdown, /^title:\s*['"].+['"]$/m);
     assert.match(markdown, /^description:\s*['"].+['"]$/m);
     assert.match(markdown, /^date:\s*['"]2026-07-14['"]$/m);
-    assert.match(markdown, /^updatedAt:\s*['"]2026-11-28['"]$/m);
+    assert.match(markdown, /^updatedAt:\s*['"]2026-11-29['"]$/m);
     assert.match(markdown, /^authorId:\s*['"]maxvideoai['"]$/m);
     assert.match(markdown, /^slug:\s*['"]mcp['"]$/m);
     assert.match(markdown, /```text\s+https:\/\/api\.maxvideoai\.com\/mcp\s+```/);
@@ -48,6 +49,16 @@ test('localized guides expose current metadata, OAuth, and the copyable producti
     assert.match(markdown, /sign in to MaxVideoAI or create|connectez-vous à MaxVideoAI ou créez|inicia sesión en MaxVideoAI o crea/i);
     assert.match(markdown, /connecting is free|connexion.*gratuite|conectar.*gratis/i);
     assert.doesNotMatch(markdown, /localhost|staging[^\n]*\/mcp/i, `${locale} must not publish a non-production endpoint`);
+  }
+});
+
+test('each guide starts with the same Reel request as its localized ChatGPT page', () => {
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const markdown = source(DOCS[locale]);
+    const firstRequest = markdown.split(/\r?\n/).find(line => line.startsWith('> ') && line.includes(firstVideoRequest[locale]));
+    assert.ok(firstRequest, locale);
+    const path = { en: '/integrations', fr: '/fr/integrations', es: '/es/integraciones' }[locale];
+    assert.ok(firstRequest.includes(`(${path}/chatgpt#first-video)`), locale);
   }
 });
 
