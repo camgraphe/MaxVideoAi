@@ -149,6 +149,10 @@ export function routingScenarios(): RoutingScenario[] {
     scenario('h3-native-frames', 'Start and end frames · native framing', {
       ...h3References, mode: 'i2v', images: 1, aspectRatio: null, hasStartFrame: true, hasEndFrame: true, h3PromptExpansion: 'disabled',
     }),
+    scenario('h3-max-balanced-references', 'Two image references · SandBase Balanced default', {
+      ...h3References, engineId: 'minimax-h3-max', durationSec: 10, resolution: '768p', aspectRatio: '16:9',
+      images: 2, referenceTokenBudget: 3200,
+    }),
     scenario('h3-max-text', 'Text to video', {
       ...wan, engineId: 'minimax-h3-max', durationSec: 5, resolution: '768p', promptCharacters: 120, h3PromptExpansion: 'disabled',
     }),

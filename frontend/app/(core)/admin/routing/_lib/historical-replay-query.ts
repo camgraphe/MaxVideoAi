@@ -1,5 +1,7 @@
 import { KLING_V4_ENDPOINTS } from '@/config/fal-engines/kling-v4';
 import { MINIMAX_H3_ENDPOINTS } from '@/config/fal-engines/minimax-h3';
+import { MINIMAX_H3_MAX_ENDPOINTS } from '@/config/fal-engines/minimax-h3-max';
+import { H3_MAX_SANDBASE_MODEL } from '@/server/video-providers/videorouter/minimax-h3-max';
 import { KLING_V4_SANDBASE_MODEL } from '@/server/video-providers/videorouter/kling-v4';
 import { botSmartModelForWan } from '@/server/video-providers/videorouter/wan-profiles';
 import { resolveAlibabaModelRoute } from '@/server/video-providers/alibaba-model-studio/model-map';
@@ -52,7 +54,8 @@ export const HISTORICAL_REPLAY_QUERY = `WITH population AS (
     first.provider_model AS adapter_model, first.status AS attempt_status, fal_request.ratio AS queued_ratio
   FROM app_jobs j
   LEFT JOIN provider_attempts first ON first.job_id=j.id AND first.attempt_index=1
-    AND ((j.engine_id NOT IN ('kling-v4','minimax-h3') AND first.provider IN ('alibaba_model_studio','apimart','videorouter','kling_direct'))
+    AND ((j.engine_id NOT IN ('kling-v4','minimax-h3','minimax-h3-max') AND first.provider IN ('alibaba_model_studio','apimart','videorouter','kling_direct'))
+      OR ${imageAttempt('minimax-h3-max', H3_MAX_SANDBASE_MODEL, MINIMAX_H3_MAX_ENDPOINTS, true)}
       OR ${imageAttempt('kling-v4', KLING_V4_SANDBASE_MODEL, KLING_V4_ENDPOINTS, true)}
       OR ${imageAttempt('minimax-h3', MINIMAX_H3_WAVESPEED_MODEL, MINIMAX_H3_ENDPOINTS, true)})
   -- The completion webhook can replace core.aspectRatio with the delivered raster ratio.
@@ -79,6 +82,7 @@ export const HISTORICAL_REPLAY_QUERY = `WITH population AS (
       AND adapter IN ('alibaba_model_studio','apimart','videorouter') AND (${wanAttemptModels}) AS wan_attempt,
     ${imageAttempt('kling-v4', KLING_V4_SANDBASE_MODEL, KLING_V4_ENDPOINTS)} AS kling_v4_attempt,
     ${imageAttempt('minimax-h3', MINIMAX_H3_WAVESPEED_MODEL, MINIMAX_H3_ENDPOINTS)} AS h3_attempt,
+    ${imageAttempt('minimax-h3-max', H3_MAX_SANDBASE_MODEL, MINIMAX_H3_MAX_ENDPOINTS)} AS h3_max_attempt,
     CASE WHEN a->>'mode' = s->>'inputMode' OR s->>'inputMode' IS NULL THEN a->>'mode'
       WHEN a->>'mode' IS NULL THEN s->>'inputMode' END AS raw_mode,
     COALESCE(a->>'resolution', s#>>'{core,resolution}') AS raw_resolution,
@@ -89,7 +93,7 @@ export const HISTORICAL_REPLAY_QUERY = `WITH population AS (
     CASE WHEN upper(p->>'currency')='USD' THEN ${nonnegativeInt("p->'totalCents'")}::bigint * 10000 END AS ceiling
   FROM population
 ), evidence AS MATERIALIZED (
-  SELECT snapshots.*, (kling_v4_attempt OR h3_attempt) AS image_attempt,
+  SELECT snapshots.*, (kling_v4_attempt OR h3_attempt OR h3_max_attempt) AS image_attempt,
     CASE WHEN raw_mode ~ '^[a-z0-9_-]{1,30}$' THEN raw_mode END AS mode,
     CASE WHEN raw_resolution ~ '^[0-9]{1,4}[pPkK]$' THEN raw_resolution END AS res,
     CASE WHEN raw_ratio ~ '^([0-9]{1,3}:[0-9]{1,3}|auto|adaptive)$' THEN raw_ratio END AS ratio,
@@ -147,7 +151,7 @@ export const HISTORICAL_REPLAY_QUERY = `WITH population AS (
       WHEN refs_ok THEN video_ref OR jsonb_array_length(${jsonArray("r->'videoUrls'")}) > 0 OR COALESCE(${bool("a->'hasSourceVideo'")},false) END AS has_video,
     CASE WHEN wan OR image_attempt THEN ${nonnegativeInt("a->'referenceAudioCount'")} > 0
       WHEN refs_ok THEN audio_ref OR NULLIF(btrim(r->>'audioUrl'),'') IS NOT NULL END AS has_audio_ref,
-    CASE WHEN h3_attempt THEN ${bool("a->'audioEnabled'")}
+    CASE WHEN h3_attempt OR h3_max_attempt THEN ${bool("a->'audioEnabled'")}
       WHEN h3 AND mode IN ('t2v','i2v','ref2v') THEN true
       ELSE COALESCE(${bool("a->'audioEnabled'")}, ${bool("cost->'generate_audio'")}, ${bool("core->'audio'")}) END AS output_audio,
     NULLIF(btrim(options->>'file_url'),'') IS NOT NULL OR NULLIF(btrim(options->>'web_url'),'') IS NOT NULL AS doc,
@@ -177,7 +181,8 @@ export const HISTORICAL_REPLAY_QUERY = `WITH population AS (
     COALESCE(CASE WHEN wan_attempt THEN ${nonnegativeInt("a->'trimmedPromptLength'")}
       WHEN image_attempt THEN ${nonnegativeInt("a->'promptLength'")} END,
       CASE WHEN (h3 OR wan) AND jsonb_typeof(s->'prompt')='string' THEN char_length(btrim(s->>'prompt')) END) AS prompt_chars,
-    CASE WHEN h3_attempt THEN CASE WHEN a->>'promptExpansionMode'='balanced' AND a->'providerPromptExtend'='true'::jsonb THEN 'balanced'
+    CASE WHEN h3_max_attempt THEN CASE WHEN a->>'promptExpansionMode'='balanced' AND a->>'expansionSource'='sandbase_default' THEN 'balanced' END
+      WHEN h3_attempt THEN CASE WHEN a->>'promptExpansionMode'='balanced' AND a->'providerPromptExtend'='true'::jsonb THEN 'balanced'
       WHEN a->>'promptExpansionMode'='disabled' AND a->'providerPromptExtend'='false'::jsonb THEN 'disabled' END
       WHEN h3 AND options->>'prompt_expansion_mode' IN ('disabled','fast','balanced','quality') THEN options->>'prompt_expansion_mode'
       WHEN h3 AND NOT (options ? 'prompt_expansion_mode') THEN 'balanced' END AS expansion,
@@ -195,6 +200,7 @@ export const HISTORICAL_REPLAY_QUERY = `WITH population AS (
       'requestedRatioVerified',ratio IS NOT NULL,'observedAspectRatio',
       CASE WHEN observed_ratio ~ '^[0-9]{1,4}:[0-9]{1,4}$' THEN observed_ratio END,
       'audioEnabled',output_audio,'observedVideoTokens',tokens,'promptCharacters',prompt_chars,'h3PromptExpansion',expansion,
+      'referenceTokenBudget',CASE WHEN h3_max_attempt THEN ${nonnegativeInt("a->'referenceTokenBudget'")} END,
       'hasSeed',COALESCE(CASE WHEN wan_attempt OR image_attempt THEN ${bool("a->'hasSeed'")} END,
         CASE WHEN wan_attempt AND adv ? 'seed' AND jsonb_typeof(adv->'seed') IN ('null','number')
           THEN jsonb_typeof(adv->'seed')='number' END),

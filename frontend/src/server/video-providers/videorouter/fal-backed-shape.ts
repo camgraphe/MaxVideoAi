@@ -10,6 +10,7 @@ export type FalBackedShape = {
   resolution: string;
   aspectRatio?: string | null;
   referenceImageCount: number;
+  referenceTokenBudget?: number;
 };
 
 export type FalBackedProjection = FalBackedShape & {

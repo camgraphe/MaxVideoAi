@@ -264,10 +264,10 @@ export async function findProviderAttemptForJob(params: {
   provider: VideoProviderKey;
   providerJobId: string;
   queryFn?: QueryFn;
-}): Promise<ProviderAttemptRef | null> {
+}): Promise<(ProviderAttemptRef & { providerModel: string | null }) | null> {
   const queryFn = params.queryFn ?? query;
-  const rows = await queryFn<{ id: number; attempt_index: number; request_snapshot?: unknown }>(
-    `SELECT pa.id, pa.attempt_index, pa.request_snapshot
+  const rows = await queryFn<{ id: number; attempt_index: number; request_snapshot?: unknown; provider_model: string | null }>(
+    `SELECT pa.id, pa.attempt_index, pa.request_snapshot, pa.provider_model
        FROM provider_attempts pa
        JOIN app_jobs aj ON aj.id = pa.job_id
       WHERE aj.job_id = $1
@@ -279,7 +279,7 @@ export async function findProviderAttemptForJob(params: {
   );
   const row = rows[0];
   return row
-    ? { id: Number(row.id), attemptIndex: Number(row.attempt_index), requestSnapshot: row.request_snapshot }
+    ? { id: Number(row.id), attemptIndex: Number(row.attempt_index), requestSnapshot: row.request_snapshot, providerModel: row.provider_model }
     : null;
 }
 

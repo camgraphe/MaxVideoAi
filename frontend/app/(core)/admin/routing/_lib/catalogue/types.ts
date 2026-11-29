@@ -6,6 +6,7 @@ export type ComparisonRequest = PurchaseRequest & {
   referenceVideoSeconds?: readonly number[];
   promptCharacters?: number;
   h3PromptExpansion?: string;
+  referenceTokenBudget?: number;
   requestedRatioVerified?: boolean;
   observedAspectRatio?: string;
 };

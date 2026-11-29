@@ -4,6 +4,7 @@ import type { PurchaseCandidate } from '@/lib/video-purchase-decision';
 import { KLING_V4_SANDBASE_MODEL, klingV4SandBasePlan } from '@/server/video-providers/videorouter/kling-v4';
 import { MINIMAX_H3_WAVESPEED_MODEL, minimaxH3PromptExtend, minimaxH3WaveSpeedPlan } from '@/server/video-providers/videorouter/minimax-h3';
 import type { ComparisonRequest } from './types';
+import { H3_MAX_SANDBASE_MODEL, h3MaxSandBasePlan } from '@/server/video-providers/videorouter/minimax-h3-max';
 
 function falBackedShape(r: ComparisonRequest) {
   return { mode: r.mode, resolution: r.resolution.toLowerCase(), durationSec: r.durationSec, aspectRatio: r.aspectRatio,
@@ -39,11 +40,12 @@ function brokerInputExclusion(r: ComparisonRequest) {
 
 export function falBackedBrokerOffer(r: ComparisonRequest): PurchaseCandidate<'videorouter'> {
   const h3 = r.engineId === 'minimax-h3';
-  const host = h3 ? 'WaveSpeed H3' : 'SandBase Kling V4';
-  const sourceUrl = 'https://videorouter.sh/video/' + (h3 ? MINIMAX_H3_WAVESPEED_MODEL : KLING_V4_SANDBASE_MODEL);
-  const shape = falBackedShape(r);
-  const quote = h3 ? minimaxH3WaveSpeedPlan : klingV4SandBasePlan;
-  const evidence = brokerInputExclusion(r);
+  const max = r.engineId === 'minimax-h3-max';
+  const host = max ? 'SandBase H3 Max' : h3 ? 'WaveSpeed H3' : 'SandBase Kling V4';
+  const sourceUrl = 'https://videorouter.sh/video/' + (max ? H3_MAX_SANDBASE_MODEL : h3 ? MINIMAX_H3_WAVESPEED_MODEL : KLING_V4_SANDBASE_MODEL);
+  const shape = { ...falBackedShape(r), referenceTokenBudget: r.referenceTokenBudget };
+  const quote = max ? h3MaxSandBasePlan : h3 ? minimaxH3WaveSpeedPlan : klingV4SandBasePlan;
+  const evidence = brokerInputExclusion(r) ?? (max && r.h3PromptExpansion !== 'balanced' ? 'SandBase uses its documented Balanced default' : null);
   const plan = quote(shape, Number.MAX_SAFE_INTEGER);
   const offer = plan?.candidates.find(c => c.provider === 'videorouter');
   if (!offer || evidence) return {

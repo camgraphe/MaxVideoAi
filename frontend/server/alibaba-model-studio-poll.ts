@@ -110,11 +110,13 @@ function costForJob(job: AlibabaPendingJob, task?: NormalizedVideoProviderTask) 
   return wanTransports[job.provider ?? ALIBABA_MODEL_STUDIO_PROVIDER].estimateCost(job, task, resolutionForJob(job));
 }
 
-function costBreakdown(job: AlibabaPendingJob, task: NormalizedVideoProviderTask) {
+function costBreakdown(job: AlibabaPendingJob, task: NormalizedVideoProviderTask, purchasedModel?: string | null) {
   const estimate = costForJob(job, task);
   const route = resolveAlibabaModelRoute(job.engine_id, modeForJob(job));
   const provider = job.provider ?? ALIBABA_MODEL_STUDIO_PROVIDER;
-  const pinnedModel = provider === 'videorouter' ? falBackedVideoRouterProfile(job.engine_id)?.providerModel : undefined;
+  const pinnedModel = provider === 'videorouter'
+    ? cleanString(purchasedModel) ?? falBackedVideoRouterProfile(job.engine_id)?.providerModel
+    : undefined;
   return {
     provider,
     provider_cost_source: estimate.source,
@@ -400,7 +402,7 @@ export async function runAlibabaModelStudioPoll(options: { jobId?: string; provi
           job.job_id,
           copiedVideoUrl,
           thumb,
-          JSON.stringify(costBreakdown(job, task)),
+          JSON.stringify(costBreakdown(job, task, attempt?.providerModel)),
           detectedAspectRatio,
           ACTIVE_JOB_STATUSES, provider, job.provider_job_id,
         ]

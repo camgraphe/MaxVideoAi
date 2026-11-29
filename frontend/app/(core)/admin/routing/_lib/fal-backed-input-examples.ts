@@ -1,6 +1,7 @@
 import type { GeneratePayload, GenerateAttachment } from '@/lib/fal-types';
 import { buildKlingV4FalRequest } from '@/lib/kling-v4';
 import { buildMinimaxH3FalRequest } from '@/lib/minimax-h3';
+import { buildMinimaxH3MaxFalRequestFromPayload } from '@/lib/minimax-h3-max';
 import type { PurchaseCandidate, PurchaseProviderKey } from '@/lib/video-purchase-decision';
 import { falBackedVideoRouterProfile } from '@/server/video-providers/videorouter/fal-backed-profiles';
 import type { ComparisonRequest } from './comparison-offers';
@@ -8,7 +9,8 @@ import type { ComparisonRequest } from './comparison-offers';
 export function falBackedInputExamples(r: ComparisonRequest, candidates: PurchaseCandidate<PurchaseProviderKey>[]) {
   const profile = falBackedVideoRouterProfile(r.engineId);
   if (!profile) return [];
-  const h3 = r.engineId === 'minimax-h3';
+  const max = r.engineId === 'minimax-h3-max';
+  const h3 = r.engineId === 'minimax-h3' || max;
   const attachment = (name: string, slotId: string): GenerateAttachment => ({
     name, slotId, url: 'https://example.invalid/' + name + '.jpg', assetId: name, kind: 'image', type: 'image/jpeg', size: 0,
   });
@@ -20,9 +22,9 @@ export function falBackedInputExamples(r: ComparisonRequest, candidates: Purchas
     prompt: 'Example prompt', aspectRatio: r.aspectRatio ?? undefined, audio: r.audioEnabled, inputs,
     ...(h3 && r.h3PromptExpansion ? { extraInputValues: { prompt_expansion_mode: r.h3PromptExpansion } } : {}),
   };
-  const native = h3 ? buildMinimaxH3FalRequest(payload) : buildKlingV4FalRequest(payload);
+  const native = max ? buildMinimaxH3MaxFalRequestFromPayload(payload) : h3 ? buildMinimaxH3FalRequest(payload) : buildKlingV4FalRequest(payload);
   const offer = candidates.find(c => c.provider === 'videorouter');
-  const projection = offer?.costMicros != null ? profile.project(payload) : null;
+  const projection = offer?.costMicros != null ? profile.project(payload, r.referenceTokenBudget) : null;
   const host = projection && offer?.costMicros != null ? [{
     provider: 'videorouter' as const, input: profile.request(projection, projection.urls, offer.costMicros / 1e6).body,
   }] : [];
