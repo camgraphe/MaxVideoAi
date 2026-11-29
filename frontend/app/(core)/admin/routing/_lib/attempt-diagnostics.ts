@@ -16,6 +16,8 @@ const reasons: Record<string, string> = {
   SUBMISSION_UNCONFIRMED: 'The acknowledgement was lost. Verify the supplier task before retrying.',
   UNRECOGNIZED_ACK: 'The acknowledgement could not be matched to a task. Verify it with the supplier.',
   REQUEST_REJECTED: 'The supplier rejected the request. Review the input requirements.',
+  prompt_blocked: 'The safety check rejected the input prompt.',
+  reference_image_blocked: 'The safety check rejected an input image.',
   moderation: 'The supplier rejected the content under its policy.',
   invalid: 'The supplier rejected the request.',
   invalid_request: 'The supplier reported invalid input.',
