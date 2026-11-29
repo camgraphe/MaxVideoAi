@@ -56,6 +56,7 @@ export function AdminMcpView({ metrics, outcomes, selectedRange }: AdminMcpViewP
         description="Authoritative acquisition, conversion and operating signals for ChatGPT, Claude, Codex and other MCP clients. Installs are not directly observable; authenticated initialization is the source of truth for connected users. All windows use UTC [from, to)."
         actions={
           <div className="flex flex-wrap gap-2" aria-label="MCP reporting range">
+            <Link href="/admin/mcp/openai" prefetch={false} className="rounded-lg border border-border px-3 py-2 text-sm font-semibold">Plugin OpenAI</Link>
             <Link href="/admin/assistants?source=mcp" prefetch={false} className="text-sm underline">Review preparations</Link>
             {ADMIN_MCP_RANGE_OPTIONS.map((option) => (
               <Link
