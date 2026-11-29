@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { acceptedVideoRouterQuoteCheck } from './helpers/videorouter-estimate';
+import { qualifyWanReferenceRecovery } from './helpers/wan-reference-recovery';
 import { buildFalRequestParts } from '../frontend/app/api/generate/_lib/fal-request';
 import type { PricingSnapshot } from '@maxvideoai/pricing';
 import {
@@ -105,7 +106,12 @@ function initialJob(jobId: string, profile: Profile) {
       finalPriceCents: totalCents,
       pricingSnapshotJson: JSON.stringify(pricing),
       costBreakdownJson: null,
-      settingsSnapshotJson: JSON.stringify({ inputMode: profile.mode, core: { resolution: profile.resolution } }),
+      settingsSnapshotJson: JSON.stringify({
+        inputMode: profile.mode,
+        core: { resolution: profile.resolution, durationSec: profile.seconds, aspectRatio: profile.ratio ?? '16:9', audio: profile.audio ?? true },
+        refs: { referenceImages: referenceUrls(profile) },
+        advanced: { extraInputValues: profile.expand === undefined ? null : { enable_prompt_expansion: profile.expand } },
+      }),
       currency: 'USD',
       vendorAccountId: null,
       paymentStatus: 'paid_wallet',
@@ -723,6 +729,16 @@ test(
       } finally {
         await pg.pool.query('ALTER TABLE held_pilot_attempts RENAME TO provider_attempts');
       }
+    });
+    await t.test('accepted Prime reference recovery through the production poll', async t => {
+      const profile = { ...reference, ownedRef: true, publicUser: true, refCount: 2, expand: false };
+      const falCount = falPosts.length;
+      await qualifyWanReferenceRecovery(t, {
+        db: pg, owner: userId, prompt, images: referenceUrls(profile), price: profile.quoteCents,
+        request: (id, routerFetch) => request(id, profile,
+          async () => assert.fail('unexpected synchronous handoff during primary submission'), routerFetch),
+      });
+      assert.equal(falPosts.length, falCount);
     });
   },
 );

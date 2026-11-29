@@ -23,6 +23,7 @@ import {
   resolveAlibabaModelRoute,
 } from '@/server/video-providers/alibaba-model-studio/model-map';
 import { buildAlibabaVideoPayload } from '@/server/video-providers/alibaba-model-studio/payload';
+import { wanReferenceRecoveryHash } from '@/server/wan-reference-recovery-payload';
 import { createWanMediaTransport } from '@/server/video-providers/alibaba-model-studio/media-access';
 import type { createOwnedMediaReadUrl } from '@/server/owned-media-read-access';
 import { sanitizeProviderMediaDiagnostics } from '@/server/provider-media-diagnostics';
@@ -457,7 +458,17 @@ async function submitWanAttempt(
       seed: params.falPayload.seed,
     });
     if (!providerModel) throw new Error('No reviewed provider model for this route');
-    const transport = await createWanMediaTransport({ payload, userId: params.userId }, { read: deps.createOwnedMediaReadUrlFn });
+    if (provider === 'videorouter' && active && params.engineId === 'wan-3-prime' && params.mode === 'ref2v' &&
+        context.facts?.ownedReferenceImages && plan?.order[1] === 'alibaba_model_studio' &&
+        params.paymentMode === 'wallet' && params.walletChargeReserved) {
+      await queryFn(`UPDATE provider_attempts SET request_snapshot=request_snapshot ||
+        jsonb_build_object('wanReferenceRecoveryHash',$2::text) WHERE id=$1`, [attempt.id, wanReferenceRecoveryHash(payload)]);
+    }
+    const useImageLinks = provider === 'videorouter' || (provider === 'alibaba_model_studio'
+      && previousAttemptId !== null && plan?.order[0] === 'videorouter');
+    const transport = await createWanMediaTransport({
+      payload, userId: params.userId, attemptId: useImageLinks ? attempt.id : undefined,
+    }, { read: deps.createOwnedMediaReadUrlFn, queryFn });
     sanitizeDiagnostics = transport.sanitize;
     const client = getWanSubmissionClient(provider, {
       videorouter: deps.getVideoRouterClientFn, apimart: deps.getApimartClientFn, alibaba_model_studio: deps.getAlibabaModelStudioClientFn,

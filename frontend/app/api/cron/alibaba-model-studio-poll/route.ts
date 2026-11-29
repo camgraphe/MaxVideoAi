@@ -3,6 +3,7 @@ import { runAlibabaModelStudioPoll } from '@/server/alibaba-model-studio-poll';
 import { enabledWanPollProviders } from '@/server/video-providers/wan-transports';
 import { reconcileVideoRouterCosts } from '@/server/video-providers/videorouter/settlement';
 import { reconcileFalBackedWalletStops } from '@/server/video-providers/videorouter/fal-backed-wallet-stop';
+import { reconcileWanReferenceHandoffs } from '@/server/wan-reference-recovery';
 import { reconcileWanPilotWalletStops } from '@/server/wan-pilot-refunds';
 import { authorizeCronRequest } from '@/server/vercel-cron';
 
@@ -38,6 +39,9 @@ async function triggerPoll(req: Request) {
   const falBackedRecovery = reconcileFalBackedWalletStops().then(result => {
     if (result.errors) console.warn('[video-purchase] refund reconciliation incomplete', result);
   }).catch(() => console.warn('[video-purchase] refund reconciliation unavailable'));
+  const referenceRecovery = reconcileWanReferenceHandoffs().then(result => {
+    if (result.errors) console.warn('[wan-purchase] reference recovery projection pending', result);
+  }).catch(() => console.warn('[wan-purchase] reference recovery projection unavailable'));
   const recovery = reconcileWanPilotWalletStops().then(result => {
     if (result.errors) console.warn('[wan-purchase] refund reconciliation incomplete', result);
   }).catch(() => console.warn('[wan-purchase] refund reconciliation unavailable'));
@@ -57,7 +61,7 @@ async function triggerPoll(req: Request) {
     console.error('[cron-alibaba-model-studio-poll] failed to run poll', error);
     return NextResponse.json({ ok: false, error: 'Failed to run direct video poll' }, { status: 500 });
   } finally {
-    await Promise.all([recovery, falBackedRecovery]);
+    await Promise.all([recovery, falBackedRecovery, referenceRecovery]);
   }
 }
 

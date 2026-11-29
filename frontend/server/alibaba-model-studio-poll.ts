@@ -1,7 +1,9 @@
+import { claimWanReferenceOutput, isWanReferenceOutput } from '@/server/wan-reference-output';
+import { recoverWanReference, type WanReferenceRecoveryDeps } from '@/server/wan-reference-recovery';
 import { wanTransports, type WanDirectProvider, type WanPollOverrides } from '@/server/video-providers/wan-transports';
 import { claimGenerationPoll } from '@/server/generation-poll-state';
 import { NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { query, withDbTransaction } from '@/lib/db';
 import { withWalletFailureSettlement, type WalletFailureSettlementDependencies } from '@/server/fal-webhook-refunds';
 import { falBackedVideoRouterProfile } from '@/server/video-providers/videorouter/fal-backed-profiles';
 import {
@@ -15,7 +17,9 @@ import { ensureJobThumbnail, isPlaceholderThumbnail } from '@/server/thumbnails'
 import { ensureFastStartVideo } from '@/server/video-faststart';
 import { generateAndPersistJobKeyframes } from '@/server/video-keyframes';
 import { generateAndPersistJobPreviewVideo } from '@/server/video-preview';
-import { upsertLegacyJobOutputs } from '@/server/media-library';
+import { mapLegacyJobRowToOutputs, upsertLegacyJobOutputs } from '@/server/media-library';
+import { persistAvailableJobOutputs } from '@/server/media-library/job-outputs';
+import { promoteCompletedMcpJobOutputs } from '@/server/media-library/mcp-output-assets';
 import { detectVideoDimensions } from '@/server/media/detect-has-audio';
 import { formatAspectRatioLabel } from '@/server/fal-webhook-media';
 import {
@@ -62,6 +66,7 @@ type AlibabaPendingJob = {
 type AlibabaPollDeps = WanPollOverrides & {
   queryFn?: QueryFn;
   settlement?: WalletFailureSettlementDependencies;
+  wanReferenceRecovery?: WanReferenceRecoveryDeps;
   claimPollFn?: typeof claimGenerationPoll;
   ensureFastStartVideoFn?: typeof ensureFastStartVideo;
   detectVideoDimensionsFn?: typeof detectVideoDimensions;
@@ -152,9 +157,10 @@ async function finishFailedAttempt(params: {
   responseSnapshot: unknown;
   queryFn: QueryFn;
   status?: 'failed' | 'polling_stalled';
+  task?: NormalizedVideoProviderTask;
 }) {
   if (!params.attempt) return;
-  const estimate = costForJob(params.job);
+  const estimate = costForJob(params.job, params.task);
   await markProviderAttemptFailed({
     attemptId: params.attempt.id,
     status: params.status,
@@ -180,7 +186,9 @@ async function markJobFailed(
   errorCode: string | null,
   responseSnapshot: unknown,
   queryFn: QueryFn,
-  settlement: AlibabaPollDeps['settlement']
+  settlement: AlibabaPollDeps['settlement'],
+  task?: NormalizedVideoProviderTask,
+  storageCopyFailure = false
 ) {
   const provider = job.provider ?? ALIBABA_MODEL_STUDIO_PROVIDER;
   const userMessage = toUserFacingFailureMessage(message);
@@ -191,6 +199,13 @@ async function markJobFailed(
       engineLabel: job.engine_label, providerJobId: job.provider_job_id,
       failureMessage: userMessage, failureOrigin: 'provider_terminal_failure',
     }, async (tx) => {
+      if (attempt && isWanReferenceOutput(attempt.requestSnapshot)) {
+        const [evidence] = await tx.query<{observed: boolean}>(`SELECT
+          (a.request_snapshot->>'wanOutputObserved'='true' OR EXISTS
+            (SELECT 1 FROM job_outputs o WHERE o.job_id=$2)) IS TRUE AS observed
+          FROM provider_attempts a WHERE a.id=$1`, [attempt.id, job.job_id]);
+        if (evidence?.observed && !storageCopyFailure) throw obsolete;
+      }
       const rows = await tx.query(
         `UPDATE app_jobs SET status = 'failed', progress = 0, message = $2, provisional = FALSE, updated_at = NOW()
           WHERE job_id = $1 AND status = ANY($3::text[]) AND provider = $4 AND provider_job_id = $5
@@ -199,7 +214,7 @@ async function markJobFailed(
       );
       if (!rows.length) throw obsolete;
       await finishFailedAttempt({
-        job, attempt, errorCode, errorClass: 'provider_terminal_failure', responseSnapshot, queryFn: tx.query,
+        job, attempt, errorCode, errorClass: 'provider_terminal_failure', responseSnapshot, queryFn: tx.query, task,
       });
       return true;
     }, settlement);
@@ -215,6 +230,8 @@ async function markJobStalled(job: AlibabaPendingJob, queryFn: QueryFn) {
         SET status = 'provider_polling_stalled', progress = GREATEST(progress, 90),
             message = $2, provisional = FALSE, updated_at = NOW()
       WHERE job_id = $1 AND status = ANY($3::text[]) AND provider = $4 AND provider_job_id = $5
+      AND NOT EXISTS (SELECT 1 FROM provider_attempts a WHERE a.job_id=app_jobs.id
+        AND a.provider_job_id=$5 AND a.provider=$4 AND (a.request_snapshot->>'wanCopyUntil')::timestamptz>NOW())
       RETURNING job_id`,
     [job.job_id, STALLED_MESSAGE, ACTIVE_JOB_STATUSES, job.provider ?? ALIBABA_MODEL_STUDIO_PROVIDER, job.provider_job_id]
   );
@@ -247,7 +264,7 @@ async function deferStorageCopyRetry(
       `The output video could not be prepared for download after ${nextCopyState.attempts} attempts.`,
       task.errorCode ?? task.rawStatus,
       task.raw,
-      queryFn, settlement
+      queryFn, settlement, task, true
     );
     return;
   }
@@ -306,10 +323,12 @@ export async function runAlibabaModelStudioPoll(options: { jobId?: string; provi
 
     const pollClaim = await (deps.claimPollFn ?? claimGenerationPoll)(job.job_id, queryFn);
     if (!pollClaim) continue;
+    let releaseCopy: (() => Promise<void>) | undefined;
     try {
       const attempt = await findAttempt(job, queryFn);
       const task = await wanTransports[provider].readTask(job.provider_job_id,
         resolveAlibabaModelRoute(job.engine_id, modeForJob(job))?.family === 'wan3', deps);
+      if (task.providerJobId !== job.provider_job_id) throw new Error('Provider returned a different task ID.');
       await pollClaim.checked();
       const estimate = costForJob(job, task);
       if (task.status === 'queued' || task.status === 'running') {
@@ -341,12 +360,17 @@ export async function runAlibabaModelStudioPoll(options: { jobId?: string; provi
         continue;
       }
       if (task.status === 'failed') {
+        if (provider === 'videorouter' && await recoverWanReference(job, attempt, task, queryFn,
+          deps.settlement?.withTransaction, deps.wanReferenceRecovery)) {
+          updates += 1;
+          continue;
+        }
         if (await markJobFailed(
           job,
           task.message ?? 'The render failed before producing a usable output.',
           task.errorCode ?? task.rawStatus,
           task.raw,
-          queryFn, deps.settlement
+          queryFn, deps.settlement, task
         )) updates += 1;
         continue;
       }
@@ -359,10 +383,17 @@ export async function runAlibabaModelStudioPoll(options: { jobId?: string; provi
 
       const copyState = getProviderVideoCopyState(job.settings_snapshot);
       if (!isProviderVideoCopyRetryDue(copyState)) continue;
+      const guardedCopy = attempt && isWanReferenceOutput(attempt.requestSnapshot);
+      if (guardedCopy) {
+        const claim = await claimWanReferenceOutput(job, attempt.id, queryFn);
+        if (!claim) continue;
+        releaseCopy = claim;
+      }
       const copiedVideoUrl = await ensureFastStartVideoFn({
         jobId: job.job_id,
         userId: job.user_id ?? undefined,
         videoUrl: task.videoUrl,
+        ...(guardedCopy ? { idempotentOutput: true } : {}),
       });
       if (!copiedVideoUrl) {
         await deferStorageCopyRetry(job, task, queryFn, deps.settlement);
@@ -385,7 +416,7 @@ export async function runAlibabaModelStudioPoll(options: { jobId?: string; provi
           existingThumbUrl: thumb,
         }) ?? thumb;
       }
-      const completedRows = await queryFn<{ job_id: string }>(
+      const completeJob = (execute: QueryFn) => execute<{ job_id: string }>(
         `UPDATE app_jobs
             SET status = 'completed', progress = 100, video_url = $2, thumb_url = $3,
                 preview_frame = $3, message = NULL, cost_breakdown_usd = $4::jsonb,
@@ -407,8 +438,7 @@ export async function runAlibabaModelStudioPoll(options: { jobId?: string; provi
           ACTIVE_JOB_STATUSES, provider, job.provider_job_id,
         ]
       );
-      if (!completedRows.length) continue;
-      await upsertLegacyJobOutputsFn({
+      const output = {
         job_id: job.job_id,
         user_id: job.user_id,
         surface: 'video',
@@ -422,7 +452,24 @@ export async function runAlibabaModelStudioPoll(options: { jobId?: string; provi
         render_ids: null,
         duration_sec: job.duration_sec,
         status: 'completed',
-      });
+      } as const;
+      if (guardedCopy) {
+        // Commit the durable job and library slot together. A projection error can then retry the same stored original.
+        const tx = deps.settlement?.withTransaction ?? withDbTransaction;
+        const outputs = await tx(async executor => {
+          if (!(await completeJob(executor.query)).length) return [];
+          const saved = await persistAvailableJobOutputs(mapLegacyJobRowToOutputs(output), {executor});
+          if (!saved.length) throw new Error('Video library projection unavailable.');
+          await markProviderAttemptFinished({attemptId: attempt.id, status:'completed', responseSnapshot:task.raw,
+            providerCostUnits:estimate.providerCostUnits, providerCostUsd:estimate.providerCostUsd, queryFn:executor.query});
+          return saved;
+        });
+        if (!outputs.length) continue;
+        await promoteCompletedMcpJobOutputs(outputs).catch(() => console.warn('[wan-reference] library promotion pending', {jobId:job.job_id}));
+      } else {
+        if (!(await completeJob(queryFn)).length) continue;
+        await upsertLegacyJobOutputsFn(output);
+      }
       await Promise.allSettled([
         generateAndPersistJobPreviewVideoFn({
           jobId: job.job_id,
@@ -438,7 +485,7 @@ export async function runAlibabaModelStudioPoll(options: { jobId?: string; provi
           existingKeyframeUrls: job.keyframe_urls,
         }),
       ]);
-      if (attempt) {
+      if (attempt && !guardedCopy) {
         await markProviderAttemptFinished({
           attemptId: attempt.id,
           status: 'completed',
@@ -462,7 +509,7 @@ export async function runAlibabaModelStudioPoll(options: { jobId?: string; provi
         [job.job_id, ACTIVE_JOB_STATUSES, provider, job.provider_job_id]
       );
     } finally {
-      await pollClaim.release();
+      try { await releaseCopy?.(); } finally { await pollClaim.release(); }
     }
   }
 

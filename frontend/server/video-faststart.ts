@@ -11,11 +11,13 @@ import { normalizeMediaUrl } from '@/lib/media';
 import { ensureExecutableFfmpegPath } from '@/server/ffmpeg-runtime';
 import { isStorageConfigured, uploadFileBuffer } from '@/server/storage';
 import { copyProviderVideoOriginal } from './provider-video-original-copy';
+import { existingWanRecoveredVideo, storeWanRecoveredVideo } from './wan-recovered-video-storage';
 
 type EnsureFastStartVideoOptions = {
   jobId: string;
   userId?: string | null;
   videoUrl: string;
+  idempotentOutput?: boolean;
   onVideoMediaFacts?: (facts: GeneratedVideoFacts) => void;
 };
 
@@ -116,8 +118,17 @@ export async function ensureFastStartVideo(
   if (!options.jobId || !/^https?:\/\//i.test(sourceUrl)) return null;
   if (isDisabled() || !isStorageConfiguredFn() || isStorageUrlFn(sourceUrl)) return null;
 
+  if (options.idempotentOutput) {
+    // A previous copy can be durable even if the database completion or storage acknowledgement failed.
+    try {
+      const existing = await existingWanRecoveredVideo(options);
+      if (existing) return existing;
+    } catch {
+      return null;
+    }
+  }
   const ffmpegPath = getFfmpegPathFn();
-  if (!ffmpegPath) return null;
+  if (!ffmpegPath && !options.idempotentOutput) return null;
 
   const controller = new AbortController();
   let headerTimeout: ReturnType<typeof setTimeout> | null = setTimeout(
@@ -141,7 +152,7 @@ export async function ensureFastStartVideo(
 
     const lengthHeader = response.headers.get('content-length');
     const maxBytes = getMaxBytes();
-    if (!lengthHeader || !Number.isFinite(Number(lengthHeader)) || Number(lengthHeader) > maxBytes) {
+    if (!ffmpegPath || !lengthHeader || !Number.isFinite(Number(lengthHeader)) || Number(lengthHeader) > maxBytes) {
       bodyTimeout = setTimeout(() => controller.abort(), DOWNLOAD_BODY_TIMEOUT_MS);
       return await copyProviderVideoOriginal(response, options);
     }
@@ -150,6 +161,7 @@ export async function ensureFastStartVideo(
     const buffer = Buffer.from(await response.arrayBuffer());
     clearTimeout(bodyTimeout);
     bodyTimeout = null;
+    if (options.idempotentOutput && buffer.length !== Number(lengthHeader)) return null;
     if (!buffer.length || buffer.length > maxBytes) {
       console.warn('[video-faststart] downloaded source too large or empty', {
         jobId: options.jobId,
@@ -168,16 +180,18 @@ export async function ensureFastStartVideo(
     const optimized = await readFile(outputPath);
     if (!optimized.length) return null;
 
-    const upload = await uploadFileBufferFn({
-      data: optimized,
-      mime: 'video/mp4',
-      userId: options.userId ?? undefined,
-      prefix: 'renders',
-      fileName: `${options.jobId}-faststart.mp4`,
-      cacheControl: 'public, max-age=5184000, immutable',
-    });
+    const upload = options.idempotentOutput
+      ? await storeWanRecoveredVideo(options, outputPath, optimized.length)
+      : await uploadFileBufferFn({
+        data: optimized,
+        mime: 'video/mp4',
+        userId: options.userId ?? undefined,
+        prefix: 'renders',
+        fileName: `${options.jobId}-faststart.mp4`,
+        cacheControl: 'public, max-age=5184000, immutable',
+      });
     const uploadedUrl = normalizeMediaUrl(upload.url) ?? upload.url;
-    if (options.userId && options.onVideoMediaFacts) {
+    if (options.userId && options.onVideoMediaFacts && (!('created' in upload) || upload.created)) {
       const probe = await (dependencies.probeVideoFileFn ?? probeGeneratedVideoFile)(outputPath).catch(() => null);
       publishVideoFacts(probe, { url: uploadedUrl, sha256: createHash('sha256').update(optimized).digest('hex'),
         sizeBytes: optimized.length }, options.onVideoMediaFacts);

@@ -163,6 +163,12 @@ export function shouldFallbackFromAlibabaSubmit(params: {
 export function classifyAlibabaPurchaseFailure(error: unknown): { outcome: Exclude<SubmitOutcome, 'accepted'>; code: string } {
   const failure = classifyAlibabaModelStudioError(error);
   const code = failure.code ?? failure.errorClass;
+  const reply = asRecord(failure.raw);
+  const output = asRecord(reply?.output);
+  // A request_id alone identifies an HTTP request. A task identity or output contradicts a clean refusal.
+  if (reply?.task_id != null || output?.task_id != null || output?.task_status != null || output?.video_url != null) {
+    return { outcome: 'uncertain', code: 'SUBMISSION_UNCONFIRMED' };
+  }
   if (
     failure.status === 429 ||
     (failure.status != null &&
