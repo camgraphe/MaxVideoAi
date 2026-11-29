@@ -231,6 +231,32 @@ for (const { status, message } of [
   });
 }
 
+test('a typed Fal input refusal at submission keeps its target on the response, job and wallet reason', async () => {
+  const record = (field: string) => ({
+    type: 'content_policy_violation', loc: ['body', field], input: 'private submitted value',
+    msg: 'The content could not be processed because it contained material flagged by a content checker.',
+  });
+  for (const [detail, expected] of [
+    [[record('image_url')], /reference image was blocked/i],
+    [[record('prompt')], /prompt was blocked/i],
+    [[record('reference_audio_urls')], /reference audio file was blocked/i],
+    [[record('prompt'), record('image_url')], /request was blocked/i],
+  ] as const) {
+    const { result, queries, settlements, refundMessage } = await submitRejectedEnqueue(new FalGenerationError(
+      'Unprocessable Entity', { status: 422, body: { detail } }
+    ));
+    assert.equal(result.ok, false);
+    if (result.ok) return;
+    const saved = queries.find(({ sql }) => sql.includes("SET status = 'failed'"))?.params?.[1];
+    assert.match(String(saved), expected);
+    assert.equal(result.body.message, saved);
+    assert.equal(refundMessage, saved);
+    assert.equal(settlements, 1);
+    assert.equal(result.body.paymentStatus, 'refunded_wallet');
+    assert.doesNotMatch(JSON.stringify(result.body), /private submitted|_urls|HTTP 422/i);
+  }
+});
+
 for (const status of [403, 422]) {
   test(`a definitive ${status} error with a Fal request id still follows the refund policy`, async () => {
     const { result, settlements } = await submitRejectedEnqueue(new FalGenerationError(
@@ -303,6 +329,7 @@ async function submitRejectedEnqueue(error: Error) {
     vendorAccountId: null,
   };
   let settlements = 0;
+  let refundMessage: string | undefined;
   const job = { job_id: 'job_enqueue', status: 'pending', payment_status: 'paid_wallet' };
   const queryFn = async <T>(sql: string, params?: unknown[]): Promise<T[]> => {
     queries.push({ sql, params });
@@ -333,7 +360,8 @@ async function submitRejectedEnqueue(error: Error) {
       withFalTimeoutFn: async (promise) => promise,
       queryFn,
       rollbackPendingPaymentFn: async () => { assert.fail('Wallet failures must use atomic settlement'); },
-      withFailureSettlementFn: async (_jobId, _context, persist) => {
+      withFailureSettlementFn: async (_jobId, context, persist) => {
+        refundMessage = context.failureMessage;
         const outcome = await persist({ query: queryFn } as TransactionQueryExecutor);
         settlements++;
         job.payment_status = 'refunded_wallet';
@@ -341,7 +369,7 @@ async function submitRejectedEnqueue(error: Error) {
       },
     },
   }));
-  return { result, queries, settlements };
+  return { result, queries, settlements, refundMessage };
 }
 
 async function withMutedFalLogs<T>(fn: () => Promise<T>): Promise<T> {

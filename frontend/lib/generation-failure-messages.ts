@@ -114,6 +114,9 @@ export function localizeGoogleImageModerationMessage(
 }
 
 export function getGeneratedImageFailureMessage(message: string | null | undefined, locale = 'en'): string | null {
+  if (message?.trim() === 'Seedream blocked the generated image during safety checks. Review the prompt and any reference images before trying again.') {
+    return copy[localeKey(locale)].outputImage;
+  }
   return /^(?:Green net check rejected image \(output\)|(?:A )?generated image was blocked by safety checks\.(?: Change the prompt before trying again\.)?)$/i.test(message?.trim() ?? '')
     ? copy[localeKey(locale)].outputImage : null;
 }

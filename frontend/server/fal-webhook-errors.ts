@@ -55,6 +55,16 @@ function falContentRefusal(value: unknown): string | null {
   return getInputFailureMessage({ failureCode: contentCheckInputCode(field) }) ?? contentRefusal;
 }
 
+/** Only typed validation entries can attribute a refusal to a particular input. */
+export function getFalContentRefusalFromDetail(detail: unknown): string | null {
+  if (!Array.isArray(detail)) return falContentRefusal(detail);
+  const entries = detail.slice(0, 50);
+  const reasons = entries.map(falContentRefusal);
+  if (!reasons.some(Boolean)) return null;
+  const [first] = reasons;
+  return first && entries.length === detail.length && reasons.every(reason => reason === first) ? first : contentRefusal;
+}
+
 function findFirstErrorMessage(payload: unknown): string | null {
   const visited = new Set<unknown>();
   const stack: unknown[] = [payload];
@@ -72,19 +82,13 @@ function findFirstErrorMessage(payload: unknown): string | null {
     }
     if (visited.has(current)) continue;
     visited.add(current);
+    const refusal = getFalContentRefusalFromDetail(current);
+    if (refusal) return refusal;
     if (Array.isArray(current)) {
-      const entries = current.slice(0, 50);
-      const refusals = entries.map(falContentRefusal);
-      if (refusals.some(Boolean)) {
-        const [first] = refusals;
-        return first && entries.length === current.length && refusals.every(reason => reason === first) ? first : contentRefusal;
-      }
-      stack.push(...entries.reverse());
+      stack.push(...current.slice(0, 50).reverse());
       continue;
     }
     const record = current as Record<string, unknown>;
-    const refusal = falContentRefusal(record);
-    if (refusal) return refusal;
     // Traverse diagnostic containers only. Never treat echoed input, media URLs,
     // request IDs, status values, metrics or seeds as a failure explanation.
     const keys = ['payload', 'body', ...ERROR_MESSAGE_KEYS, 'result', 'response', 'data'];

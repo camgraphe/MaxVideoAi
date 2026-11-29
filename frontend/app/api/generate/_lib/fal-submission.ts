@@ -19,6 +19,7 @@ import {
   shouldDeferFalError,
   withFalTimeout,
 } from './fal-error-handling';
+import { getFalContentRefusalFromDetail } from '@/server/fal-webhook-errors';
 import { projectProviderErrorResponse } from '@/server/provider-error-projection';
 import type { ProviderClientErrorPolicy } from '@/types/engines';
 import { createFalMediaTransport } from '@/server/fal-provider-media-access';
@@ -240,7 +241,10 @@ export async function submitFalGenerateTask(params: {
       message: effectiveProviderMessage ?? providerMessage ?? fallbackMessage,
       providerMessage: effectiveProviderMessage ?? providerMessage ?? null,
     });
-    const failureMessage = toUserFacingFailureMessage(translation.message);
+    const validationDetail = detail && typeof detail === 'object' && 'detail' in detail ? detail.detail : detail;
+    const contentRefusal = status === 400 || status === 403 || status === 422
+      ? getFalContentRefusalFromDetail(validationDetail) : null;
+    const failureMessage = toUserFacingFailureMessage(contentRefusal ?? translation.message);
     const errorCode = translation.code;
     const phase = error instanceof FalGenerationError ? error.phase : undefined;
     const providerJobId: string | null =
@@ -424,7 +428,7 @@ export async function submitFalGenerateTask(params: {
         providerMessage,
         isLumaRay2: params.isLumaRay2,
       });
-      const userMessage = toUserFacingFailureMessage(translated.userMessage);
+      const userMessage = contentRefusal ? failureMessage : toUserFacingFailureMessage(translated.userMessage);
 
       params.logMetricFn('failed', {
         errorCode: translated.errorCode,

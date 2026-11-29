@@ -12,8 +12,11 @@ the reference number. A standalone HTTP 422 provides no evidence for any of thes
    the original diagnostic and the public English message saved on a job.
 2. In the adapter, allowlist only the structured field or exact diagnostic that
    establishes the cause. Fal can identify a prompt or an input image, video or audio
-   file through a typed validation location. Mixed targets yield a general content
-   refusal. VideoRouter polls with conflicting reasons retain an unspecified failure.
+   file through a typed validation location at submission or at the final webhook.
+   Mixed targets yield a general content refusal. VideoRouter polls with conflicting
+   reasons retain an unspecified failure. Seedream may append `.PolicyViolation`
+   to its input or generated-image moderation code. Preserve the subject from the
+   code when saving the job, displaying its status and describing the wallet refund.
 3. Exercise a persisted job, a historical receipt, and an assistant status. Test
    opaque errors, mixed evidence and unconfirmed refunds. A new explanatory code
    has no authority to retry a job or to move wallet funds.
