@@ -101,6 +101,31 @@ for (const [locale, prompt, reference, wallet] of [
   ['fr', /prompt a été bloqué/i, /image de référence a été bloquée/i, /recrédit/i],
   ['es', /prompt ha sido bloqueado/i, /imagen de referencia ha sido bloqueada/i, /devuelto/i],
 ] as const) {
+  test(`Wan input moderation reaches the job, wallet receipt and workspace in ${locale}`, () => {
+    for (const [failureCode, target] of [['prompt_blocked', prompt], ['reference_image_blocked', reference]] as const) {
+      const message = guidance.getInputFailureMessage({ failureCode });
+      assert.ok(message);
+      const saved = toUserFacingFailureMessage(message);
+      const reason = toUserFacingRefundReason(saved);
+      assert.match(guidance.localizeGenerationRefundDescription(`Refund Wan 3 - 30s - ${reason}`, locale) ?? '', target);
+      for (const paymentStatus of ['paid_wallet', 'refunded_wallet']) {
+        const displayed = getWorkspaceGenerationFailureMessage({ status: 'failed', message: saved, paymentStatus,
+          finalPriceCents: 195, currency: 'USD' }, workspaceCopy, { locale }) ?? '';
+        assert.match(displayed, target);
+        assert.equal(wallet.test(displayed), paymentStatus === 'refunded_wallet');
+      }
+    }
+  });
+
+  test(`reference download errors keep a localized cause on the recorded refund, ${locale}`, () => {
+    const reason = guidance.getKnownGenerationFailureMessage({ failureCode: 'reference_download_failed' });
+    assert.ok(reason);
+    const refund = toUserFacingRefundReason(toUserFacingFailureMessage(reason));
+    const shown = guidance.localizeGenerationRefundDescription(`Refund Wan 3 - 30s - ${refund}`, locale);
+    const expected = guidance.getKnownGenerationFailureMessage({ failureCode: 'reference_download_failed', locale });
+    assert.ok(expected && shown?.includes(expected));
+  });
+
   test(`content-checker refusals retain the recorded input target in ${locale}`, () => {
     const reason = 'The content could not be processed because it contained material flagged by a content checker.';
     for (const [field, target] of [

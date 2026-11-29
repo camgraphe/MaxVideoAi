@@ -16,6 +16,7 @@ const copy = {
     unverified: 'We could not verify the duration of a reference video. Upload it again before generating.',
     measured: 'Measured duration: {duration} seconds.',
     noCharge: 'No credits were charged.',
+    referenceDownload: 'The video model could not download the reference image. Select the image again or upload it before retrying.',
     referenceLink: 'This reference link cannot be used. Import the original file into MaxVideoAI before preparing a new request.',
     imageSmall: 'The reference image is too small. Use an image with each side at least 256 pixels before trying again.',
     imageRatio: 'The reference image is too wide or too tall. Crop or pad it to a width/height ratio between 0.4 and 2.5 before trying again.',
@@ -40,6 +41,7 @@ const copy = {
     unverified: 'Nous n’avons pas pu vérifier la durée d’une vidéo de référence. Importez-la à nouveau avant de générer.',
     measured: 'Durée mesurée : {duration} secondes.',
     noCharge: 'Aucun crédit n’a été débité.',
+    referenceDownload: 'Le modèle vidéo n’a pas pu télécharger l’image de référence. Sélectionnez-la à nouveau ou importez-la avant de réessayer.',
     referenceLink: 'Ce lien de référence ne peut pas être utilisé. Importez le fichier original dans MaxVideoAI avant de préparer une nouvelle demande.',
     imageSmall: 'L’image de référence est trop petite. Utilisez une image dont chaque côté mesure au moins 256 pixels avant de réessayer.',
     imageRatio: 'L’image de référence est trop large ou trop haute. Recadrez-la ou ajoutez des marges pour obtenir un rapport largeur/hauteur compris entre 0,4 et 2,5 avant de réessayer.',
@@ -64,6 +66,7 @@ const copy = {
     unverified: 'No hemos podido verificar la duración de un vídeo de referencia. Vuelve a subirlo antes de generar.',
     measured: 'Duración medida: {duration} segundos.',
     noCharge: 'No se han descontado créditos.',
+    referenceDownload: 'El modelo de vídeo no pudo descargar la imagen de referencia. Vuelve a seleccionarla o súbela antes de intentarlo de nuevo.',
     referenceLink: 'Este enlace de referencia no se puede utilizar. Importa el archivo original en MaxVideoAI antes de preparar una nueva solicitud.',
     imageSmall: 'La imagen de referencia es demasiado pequeña. Utiliza una imagen con al menos 256 píxeles por lado antes de intentarlo de nuevo.',
     imageRatio: 'La imagen de referencia es demasiado ancha o alta. Recórtala o añade márgenes para obtener una relación de ancho/alto entre 0,4 y 2,5 antes de intentarlo de nuevo.',
@@ -128,6 +131,21 @@ export function getGenerationFailureFallbackMessage(locale = 'en'): string {
   return copy[localeKey(locale)].generic;
 }
 
+export function getInputFailureMessage(params: {
+  message?: string | null;
+  failureCode?: string | null;
+  locale?: string;
+}): string | null {
+  const message = params.message?.trim() ?? '';
+  const text = copy[localeKey(params.locale)];
+  if (params.failureCode === 'prompt_blocked' || /^Green net check rejected text \(input\)$/i.test(message)
+    || /^(?:Seedream blocked the prompt during safety checks\.|Prompt was blocked by safety checks\.|The prompt was blocked by safety checks\.)/i.test(message)) return text.promptBlocked;
+  if (params.failureCode === 'reference_image_blocked' || /^Green net check rejected image \(input\)$/i.test(message)
+    || /^(?:Seedream blocked the reference image during safety checks\.|Reference image was blocked by safety checks\.|A reference image was blocked by safety checks\.)/i.test(message)) return text.referenceBlocked;
+  if (params.failureCode === 'reference_download_failed' || message === copy.en.referenceDownload) return text.referenceDownload;
+  return null;
+}
+
 /** Return public templates only; known diagnostics may supply validated numeric measurements. */
 export function getKnownGenerationFailureMessage(params: {
   failureCode?: string | null;
@@ -144,14 +162,15 @@ export function getKnownGenerationFailureMessage(params: {
   if (outputImage) return outputImage;
   const text = copy[localeKey(params.locale)];
   const message = params.message?.trim() ?? '';
+  if (params.failureCode === 'moderation') return text.safety;
+  const inputFailure = getInputFailureMessage(params);
+  if (inputFailure) return inputFailure;
   const contentChecker = /^(?:([a-z_]+(?:\.\d+)*):\s*)?The content could not be processed because it contained material flagged by a content checker\.$/i.exec(message);
   if (contentChecker) {
     if (contentChecker[1]?.toLowerCase() === 'prompt') return text.promptBlocked;
     if (/^(?:image_url|image_urls|reference_image_urls)(?:\.\d+)?$/i.test(contentChecker[1] ?? '')) return text.referenceBlocked;
     return text.safety;
   }
-  if (/^Green net check rejected text \(input\)$/i.test(message)) return text.promptBlocked;
-  if (/^Green net check rejected image \(input\)$/i.test(message)) return text.referenceBlocked;
   if (['reference_link_unsupported', 'IMAGE_HOST_NOT_ALLOWED'].includes(params.failureCode ?? '')
     || /^This reference link cannot be used\./i.test(message)) return text.referenceLink;
   if (params.failureCode === 'LUMA_MODE_UNAVAILABLE'
@@ -160,8 +179,6 @@ export function getKnownGenerationFailureMessage(params: {
     || /^The reference image is too small\./i.test(message)) return text.imageSmall;
   if (/^The aspect ratio of the image should be between 0\.4 and 2\.5\.$/i.test(message)
     || /^The reference image is too wide or too tall\./i.test(message)) return text.imageRatio;
-  if (/^(?:Seedream blocked the prompt during safety checks\.|Prompt was blocked by safety checks\.|The prompt was blocked by safety checks\.)/i.test(message)) return text.promptBlocked;
-  if (/^(?:Seedream blocked the reference image during safety checks\.|Reference image was blocked by safety checks\.|A reference image was blocked by safety checks\.)/i.test(message)) return text.referenceBlocked;
   if (/^(?:MaxVideoAI could not start this render\.|Render could not start\.)/i.test(message)) return text.start;
   if (/^(?:MaxVideoAI could not complete this render\.|Render could not be completed\.)/i.test(message)) return text.generic;
   // Known historical H3 input rejection; no conclusion about a stored clip's actual duration.

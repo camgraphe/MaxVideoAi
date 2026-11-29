@@ -82,6 +82,40 @@ function poll(overrides: Record<string, unknown>) {
   return client.getTask('fixture');
 }
 
+test('a terminal moderation verdict identifies the rejected input and never authorizes download recovery', async () => {
+  const detail = 'task failed, code: DataInspectionFailed , message: Green net check rejected text (input)';
+  const wrapped = 'Content moderation: the provider rejected the request. Provider detail: ' + detail;
+  for (const fields of [
+    { error: detail, data: undefined },
+    { error: wrapped },
+    { error: { code: 'task_failed', message: detail }, error_message: wrapped },
+    { error_type: 'content_moderation', error_message: detail },
+  ]) {
+    const task = await poll(fields);
+    assert.equal(task.errorCode, 'prompt_blocked');
+    assert.match(task.message ?? '', /prompt was blocked by safety checks/i);
+    assert.doesNotMatch(JSON.stringify(task), /green net|DataInspectionFailed|Provider detail|refund|reference_download_failed/i);
+  }
+  const unspecified = await poll({ error: "Content moderation: the provider's safety filter rejected this request's prompt or media." });
+  assert.equal(unspecified.errorCode, 'moderation');
+  assert.match(unspecified.message ?? '', /request was blocked by safety checks/i);
+  assert.doesNotMatch(unspecified.message ?? '', /prompt was blocked|image was blocked/i);
+  const image = await poll({ error: detail.replace('text (input)', 'image (input)') });
+  assert.equal(image.errorCode, 'reference_image_blocked');
+  assert.match(image.message ?? '', /reference image was blocked/i);
+  for (const fields of [
+    { error: { code: 'DataInspectionFailed' } },
+    { error: 'unrelated error mentioning DataInspectionFailed' },
+    { error: detail + ' https://private.example/private-prompt' },
+    { error: detail, message: detail.replace('text (input)', 'image (input)') },
+    { error: detail, status: 'cancelled' },
+  ]) {
+    const unknown = await poll(fields);
+    assert.equal(unknown.errorCode ?? null, null);
+    assert.doesNotMatch(JSON.stringify(unknown), /moderation|green net|DataInspectionFailed|private-prompt|refund|safety/i);
+  }
+});
+
 test('a confirmed reference download error produces only a safe code on the matching terminal response', async () => {
   const type = 'provider_invalid_input';
   for (const fields of [
@@ -94,6 +128,7 @@ test('a confirmed reference download error produces only a safe code on the matc
   ]) {
     const task = await poll(fields);
     assert.equal(task.errorCode, 'reference_download_failed');
+    assert.match(task.message ?? '', /could not download the reference image/);
     assert.equal(task.status, 'failed');
     assert.doesNotMatch(JSON.stringify(task), /private\.example|token=|secret|media\[1\]|InvalidParameter/);
   }

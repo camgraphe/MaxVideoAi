@@ -1,5 +1,5 @@
 import { getSeedanceFailureMessage, seedanceFailureCodeFromMessage } from '@/lib/seedance-failure-messages';
-import { getGeneratedImageFailureMessage, getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
+import { getGeneratedImageFailureMessage, getKnownGenerationFailureMessage, getInputFailureMessage } from '@/lib/generation-failure-messages';
 import { getWanImageFailureMessage } from '@/lib/wan-image-failure-messages';
 import { SEEDANCE_CONTENT_BLOCKED, SEEDANCE_OUTPUT_AUDIO_BLOCKED, SEEDANCE_PROMPT_BLOCKED, SEEDANCE_REFERENCE_MEDIA_BLOCKED, SEEDANCE_REFERENCE_MEDIA_UNAVAILABLE, SEEDANCE_REFERENCE_VIDEO_BLOCKED, SEEDANCE_REFERENCE_VIDEO_DURATION_EXCEEDED } from '@/lib/video-failure-codes';
 
@@ -287,6 +287,8 @@ export function toUserFacingRefundReason(message: string | null | undefined): st
   const wanImage = getWanImageFailureMessage(normalized);
   if (wanImage) return wanImage;
   if (getGeneratedImageFailureMessage(normalized)) return 'Generated image was blocked by safety checks.';
+  const inputFailure = getInputFailureMessage({ message: normalized });
+  if (inputFailure) return inputFailure;
   const specificCode = seedanceFailureCodeFromMessage(normalized);
   if (specificCode === SEEDANCE_PROMPT_BLOCKED) return 'Prompt was blocked by Seedance safety checks.';
   if (specificCode === SEEDANCE_CONTENT_BLOCKED) return 'Request was blocked by Seedance safety checks.';

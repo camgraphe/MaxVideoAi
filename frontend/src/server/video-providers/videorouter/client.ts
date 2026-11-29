@@ -1,3 +1,4 @@
+import { getGenerationFailureFallbackMessage, getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
 import type { SubmitOutcome } from '@/lib/video-purchase-decision';
 import type { NormalizedVideoProviderTask } from '../types';
 
@@ -49,6 +50,17 @@ function capabilityRefusal(status: number, code: unknown) {
 // Only this structured upstream signature identifies a reference fetch failure.
 const errorFields = new Set(['type', 'code', 'message', 'param', 'error_type', 'error_code', 'error_message']);
 const downloadFailure = /^(task failed,\s*code:\s*InvalidParameter\s*,\s*message:\s*)?Failed to download media\s*\(media\[\d+\],\s*url:\s*(?:https?:\/\/[^\s()]+|\[redacted\]\.\.\.)\)\.?$/i;
+// The dashboard can wrap the upstream message in a help paragraph. Only the
+// explicit input verdict is actionable. Never persist or display its raw text.
+function moderationTarget(value: unknown) {
+  if (typeof value !== 'string') return null;
+  const detail = value.trim().replace(/^Content moderation:[^\r\n]{1,400}?Provider detail:\s*/i, '');
+  const match = /^(?:task failed,\s*code:\s*DataInspectionFailed\s*,\s*message:\s*)?Green net check rejected (text|image) \(input\)\.?$/i.exec(detail);
+  if (match) return match[1].toLowerCase() === 'text' ? 'prompt_blocked' : 'reference_image_blocked';
+  return /^Content moderation: the provider's safety filter rejected this request's prompt or media\.(?:\s|$)/i.test(value.trim())
+    ? 'moderation' : null;
+}
+
 function terminalErrorCode(data: Record<string, unknown>) {
   const error = data.error;
   if (data.cause != null || data.error_details != null ||
@@ -60,6 +72,10 @@ function terminalErrorCode(data: Record<string, unknown>) {
   const codes = [data.error_code, data.code, nested.code, nested.error_code].filter(value => value != null);
   const messages = [data.error_message, data.message, nested.message, nested.error_message,
     typeof error === 'string' ? error : null].filter(value => value != null);
+  const moderated = moderationTarget(messages[0]);
+  if (moderated && messages.every(value => moderationTarget(value) === moderated)) return moderated;
+  // Download recovery can submit a second job. Require an explicit empty output field.
+  if (!Object.hasOwn(data, 'data')) return null;
   const invalidInput = 'provider_invalid_input';
   if (!types.every(value => value === invalidInput) ||
       !codes.every(value => value === invalidInput || value === 'InvalidParameter')) return null;
@@ -166,10 +182,11 @@ export function createPinnedVideoRouterClient(key = process.env.VIDEOROUTER_API_
       const videoUrl = typeof url === 'string' && url.startsWith('https://') ? url : null;
       if (status === 'completed' && !videoUrl) throw new Error('VideoRouter output pending');
       const cost = amount(data.cost_usd) ? data.cost_usd : null;
-      const errorCode = rawStatus === 'failed' && Object.hasOwn(data, 'data') ? terminalErrorCode(data) : null;
+      const errorCode = rawStatus === 'failed' ? terminalErrorCode(data) : null;
       return { providerJobId: id, status, rawStatus, videoUrl, usage: null, providerCostUsd: cost,
         ...(errorCode ? { errorCode } : {}),
-        message: status === 'failed' ? 'Video generation failed.' : null, raw: { id, status: rawStatus, cost_usd: cost } };
+        message: status === 'failed' ? getKnownGenerationFailureMessage({ failureCode: errorCode }) ?? getGenerationFailureFallbackMessage() : null,
+        raw: { id, status: rawStatus, cost_usd: cost, ...(errorCode ? { errorCode } : {}) } };
     },
   };
 }
