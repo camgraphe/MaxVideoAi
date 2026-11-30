@@ -35,6 +35,19 @@ export type GenerationAttachmentPayload = {
   assetId?: string;
 };
 
+export function omitUnusedH3MiddleFrameTime(
+  engineId: string,
+  values: Record<string, unknown>,
+  inputs: readonly { slotId?: string }[] | undefined,
+): Record<string, unknown> {
+  if (engineId !== 'minimax-h3-max' || !Object.hasOwn(values, 'middle_frame_time') ||
+      inputs?.some(input => input.slotId === 'middle_image_url')) return values;
+
+  const activeValues = { ...values };
+  delete activeValues.middle_frame_time;
+  return activeValues;
+}
+
 export function buildWorkspacePreflightInputs(
   inputAssets: Record<string, (ReferenceAsset | null)[]>,
 ): PreflightMediaInput[] {
@@ -509,7 +522,7 @@ export function prepareGenerationInputs(options: PrepareGenerationInputsOptions)
     primaryImageUrl,
     primaryAudioUrl,
     endImageUrl,
-    extraInputValues,
+    extraInputValues: omitUnusedH3MiddleFrameTime(options.selectedEngineId, extraInputValues, inputsPayload),
     klingElementsPayload: klingResult.klingElementsPayload,
     multiPromptPayload,
   };
