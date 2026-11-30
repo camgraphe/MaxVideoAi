@@ -185,12 +185,16 @@ export function buildGenerationPricingSnapshot(
   };
 }
 
-/** Shared read-only verification and canonical pricing. No quote, wallet or reservation writes. */
-export async function readGenerationPricing(request: CanonicalGenerationRequest,principal: GenerationActor,dependencies: GenerationPricingReadDependencies) {
-  requireGenerationActor(principal);
+export function assertReferenceBindingChannel(request: CanonicalGenerationRequest, principal: GenerationActor) {
   if (principal.authMethod !== 'mobile-session' && (request.orderedMediaReferences || request.orderedImageReferences)) {
     throw new AgentApiError('PARAMETER_INVALID', 'Native reference bindings require a mobile Create session.');
   }
+}
+
+/** Shared read-only verification and canonical pricing. No quote, wallet or reservation writes. */
+export async function readGenerationPricing(request: CanonicalGenerationRequest,principal: GenerationActor,dependencies: GenerationPricingReadDependencies) {
+  requireGenerationActor(principal);
+  assertReferenceBindingChannel(request, principal);
   const fluxDraftSource = await (dependencies.resolveFluxLineage ?? resolveCanonicalFluxLineage)(request,principal);
   const lumaSource = await resolveCanonicalLumaLineage(request, principal);
   const inherited = await resolveAgentSeedanceWorkflow(request, principal.userId);

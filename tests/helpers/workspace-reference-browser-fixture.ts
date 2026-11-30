@@ -46,13 +46,19 @@ export async function startWorkspaceReferenceFixture(options: { source?: string;
   const frontend = join(process.cwd(), 'frontend');
   const requireFrontend = createRequire(join(frontend, 'package.json'));
   const source = options.source ?? workspaceReferenceFixtureSource;
+  // These isolated Composer scenarios model accounts that have already agreed.
+  // The connected Studio browser and reference-rights tests exercise the real consent flow.
+  const hostModules: Record<string, string> = {
+    '@/components/legal/ensure-reference-rights.client': 'export const ensureReferenceRights = async (owner) => owner;',
+    ...options.hostModules,
+  };
   const bundle = await build({ stdin: { contents: source, loader: 'tsx', resolveDir: frontend },
     outdir: '/reference-fixture', external: ['/assets/*'], write: false, bundle: true, platform: 'browser', format: 'iife', jsx: 'automatic', minify: true,
     tsconfig: join(frontend, 'tsconfig.json'), define: { 'process.env.NEXT_PUBLIC_SONIOX_DICTATION': JSON.stringify(options.hostedDictation ? '1' : '0'), 'process.env.NODE_ENV': JSON.stringify(options.assistancePreview ? 'development' : 'production'), 'process.env.NEXT_PUBLIC_PROMPT_ASSISTANCE_PERCEPTION': JSON.stringify(options.perception?'1':''), 'process.env.NEXT_PUBLIC_PROMPT_ASSISTANCE_LIVE': JSON.stringify(options.assistanceLive ? '1' : ''), 'process.env.NEXT_PUBLIC_PROMPT_ASSISTANCE_PREVIEW': JSON.stringify(options.assistancePreview ? '1' : '') },
-    plugins: options.hostModules ? [{ name: 'workspace-host-boundaries', setup(builder) {
-      builder.onResolve({ filter: /.*/ }, args => options.hostModules?.[args.path] !== undefined ? { path: args.path, namespace: 'workspace-host' } : undefined);
-      builder.onLoad({ filter: /.*/, namespace: 'workspace-host' }, args => ({ contents: options.hostModules![args.path], loader: 'tsx', resolveDir: frontend }));
-    } }] : [],
+    plugins: [{ name: 'workspace-host-boundaries', setup(builder) {
+      builder.onResolve({ filter: /.*/ }, args => Object.hasOwn(hostModules, args.path) ? { path: args.path, namespace: 'workspace-host' } : undefined);
+      builder.onLoad({ filter: /.*/, namespace: 'workspace-host' }, args => ({ contents: hostModules[args.path], loader: 'tsx', resolveDir: frontend }));
+    } }],
   });
   const styles = await Promise.all(['app/globals.css', 'src/styles/tokens.css', 'src/styles/skeleton.css', 'src/styles/app-experience.css', 'src/styles/app-shell.css', 'components/library/compact-library.css'].map(path => readFile(join(frontend, path), 'utf8')));
   const css = await requireFrontend('postcss')([requireFrontend('tailwindcss')({ ...tailwindConfig, content: [

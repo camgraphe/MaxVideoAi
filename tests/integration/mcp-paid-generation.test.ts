@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { acceptReferenceRights } from '../../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -107,7 +109,7 @@ test('paid facade completes deterministic SDK, PostgreSQL, pricing, recovery, co
     audioGeneration: true,
     studioMontageCreation: false,
   });
-  const mediaIdentity = principal('p11-media');
+  const mediaIdentity = principal(randomUUID(), 'p11-media-client');
   await addTopup(postgres.pool, mediaIdentity.userId, 1_100_000);
   await postgres.pool.query(
     `INSERT INTO app_receipts (user_id, type, amount_cents, currency, description)
@@ -155,6 +157,11 @@ test('paid facade completes deterministic SDK, PostgreSQL, pricing, recovery, co
     settings: { resolution: '1024x1024', quality: 'high', aspectRatio: '1:1' },
     references: [{ kind: 'https', url: imageReference, role: 'source', mediaKind: 'image' }], outputCount: 1,
   };
+  const firstReference = await media.client.callTool({ name: 'prepare_generation', arguments: i2iInput }) as CallToolResult;
+  assert.equal(errorCode(firstReference), 'REFERENCE_RIGHTS_REQUIRED');
+  const next = record(record(structured(firstReference).error).nextAction);
+  assert.equal(new URL(String(next.url)).pathname, '/account/reference-rights');
+  await acceptReferenceRights(mediaIdentity.userId, 'en');
   const i2iPrepared = await callPrepared(media.client, i2iInput);
   assert.deepEqual(i2iPrepared.summary, normalizeGenerationRequest(i2iInput));
   const i2iQuoteId = String(i2iPrepared.quoteId);
@@ -501,7 +508,8 @@ test('paid facade completes deterministic SDK, PostgreSQL, pricing, recovery, co
       (SELECT count(*) FROM app_jobs WHERE user_id = $1)::text AS jobs`, [restrictedIdentity.userId]);
   assert.deepEqual(restrictedMutation.rows[0], { charges: '0', jobs: '0' });
 
-  const ownerIdentity = principal('p11-owner', 'p11-owner-client');
+  const ownerIdentity = principal(randomUUID(), 'p11-owner-client');
+  await acceptReferenceRights(ownerIdentity.userId, 'en');
   await addTopup(postgres.pool, ownerIdentity.userId, 10_000);
   const owner = await sessionFor(ownerIdentity);
   const ownedPrepared = await callPrepared(owner.client, i2iInput);

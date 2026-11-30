@@ -1,3 +1,4 @@
+import { acceptReferenceRights } from '../../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ENV } from '../../frontend/src/lib/env';
@@ -44,7 +45,7 @@ export async function qualifyPaidSeedanceEdit(transport: 'las' | 'modelark') {
     process.env.DATABASE_URL = db.databaseUrl;
     process.env.NODE_ENV = 'development'; process.env.PRICING_SANDBOX = '1';
     process.env.S3_PUBLIC_BASE_URL = 'https://cdn.maxvideoai.com';
-    const identity = { userId: 'las-owner', clientId: 'las-oauth-client', emailVerified: true, authMethod: 'oauth' as const };
+    const identity = { userId: '00000000-0000-4000-8000-000000000221', clientId: 'las-oauth-client', emailVerified: true, authMethod: 'oauth' as const };
     const assetId = 'ma_11111111111111111111111111111111';
     const imageId = 'ma_22222222222222222222222222222222';
     const audioId = 'ma_33333333333333333333333333333333';
@@ -95,10 +96,11 @@ export async function qualifyPaidSeedanceEdit(transport: 'las' | 'modelark') {
     }) as typeof fetch;
     try {
       await createPaidGenerationTestSchema(db.pool);
+      await acceptReferenceRights(identity.userId, 'en');
       await db.pool.query(`ALTER TABLE app_jobs ADD COLUMN mcp_trial_outcome_disposition text;
         CREATE TABLE fal_queue_log (job_id text, provider text, provider_job_id text, engine_id text, status text, payload jsonb);
-        CREATE TABLE app_pricing_change_events (id uuid PRIMARY KEY, domain text);
-        INSERT INTO app_receipts(user_id,type,amount_cents,currency) VALUES ('las-owner','topup',10000,'USD');`);
+        CREATE TABLE app_pricing_change_events (id uuid PRIMARY KEY, domain text);`);
+      await db.pool.query("INSERT INTO app_receipts(user_id,type,amount_cents,currency) VALUES ($1,'topup',10000,'USD')", [identity.userId]);
       for (const migration of ['54_customer_tariff_cells.sql', '55_customer_tariff_versions.sql', '47_generation_poll_state.sql', '53_studio_media_generation_scope.sql']) {
         await db.pool.query(readFileSync(`neon/migrations/${migration}`, 'utf8'));
       }
@@ -116,11 +118,11 @@ export async function qualifyPaidSeedanceEdit(transport: 'las' | 'modelark') {
       [JSON.stringify(Object.entries(selector).sort(([a], [b]) => a.localeCompare(b))), selector, price]);
       await db.pool.query('UPDATE app_customer_tariff_state SET active=true,revision=1');
       await db.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,size_bytes,width,height,source,status,metadata)
-        VALUES ('source-internal',$1,'las-owner','video',$2,'video/mp4',1000,1280,720,'upload','ready',
-          '{"durationSec":4,"originalName":"source.mp4"}')`, [assetId, sourceUrl]);
+        VALUES ('source-internal',$1,$3,'video',$2,'video/mp4',1000,1280,720,'upload','ready',
+          '{"durationSec":4,"originalName":"source.mp4"}')`, [assetId, sourceUrl, identity.userId]);
       await db.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,size_bytes,width,height,source,status,metadata)
-        VALUES ('image-internal',$1,'las-owner','image','https://cdn.maxvideoai.com/owned/reference.png','image/png',1000,512,512,'upload','ready','{"originalName":"reference.png"}'),
-          ('audio-internal',$2,'las-owner','audio','https://cdn.maxvideoai.com/owned/reference.mp3','audio/mpeg',1000,NULL,NULL,'upload','ready','{"durationSec":2,"originalName":"reference.mp3"}')`, [imageId, audioId]);
+        VALUES ('image-internal',$1,$3,'image','https://cdn.maxvideoai.com/owned/reference.png','image/png',1000,512,512,'upload','ready','{"originalName":"reference.png"}'),
+          ('audio-internal',$2,$3,'audio','https://cdn.maxvideoai.com/owned/reference.mp3','audio/mpeg',1000,NULL,NULL,'upload','ready','{"durationSec":2,"originalName":"reference.mp3"}')`, [imageId, audioId, identity.userId]);
       const prepared = await prepare(request, identity);
       quoteId = prepared.quoteId;
       assert.equal(prepared.price.amountCents, expectedPrice);

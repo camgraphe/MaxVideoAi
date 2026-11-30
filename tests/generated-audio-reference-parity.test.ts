@@ -148,6 +148,7 @@ test('actual preparation rejects the legacy extension before pricing, wallet or 
   let financialCalls = 0;
   const forbidden = async (): Promise<never> => { financialCalls += 1; throw new Error('No financial action may run for invalid media'); };
   await assert.rejects(prepareGenerationForActor(request, actor, {
+    requireReferenceRights: async () => {},
     paidGenerationEnabled: () => true, getAccountRestriction: async () => null,
     listPublicEngines: async () => [candidate], resolveGenerationReferences: async () => [resolved],
     resolveRequestExecutability: () => ({ executable: true, reason: 'available' }),

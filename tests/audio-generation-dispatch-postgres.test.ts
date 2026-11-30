@@ -1,3 +1,4 @@
+import { acceptReferenceRights } from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -201,6 +202,7 @@ test('Audio dispatch reserves and runs at most once against durable PostgreSQL s
 
   await t.test('a source deleted after confirmation is re-resolved and rejected before provider use', async () => {
     const { principal } = await seed();
+    await acceptReferenceRights(principal.userId, 'en');
     const assetId = 'ma_' + 'a'.repeat(32);
     await pg.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,status,metadata)
       VALUES($1,$1,$2,'audio','https://media.maxvideoai.com/original-voice.mp3','audio/mpeg','ready','{"durationSec":4}')`, [assetId, principal.userId]);

@@ -178,9 +178,6 @@ export async function prepareAudioGenerationForActor(
     mapPreparationError(error);
   }
 
-  if (usesReferenceMedia(request)) {
-    await (dependencies.requireReferenceRights ?? requireAgentReferenceRights)(principal.userId, dependencies.accountUrl);
-  }
   const capabilities = dependencies.listCapabilities();
   const capability = capabilities.modes.find(mode => mode.mode === request.mode && mode.engineId === request.engineId);
   if (!capability?.available || !capability.variants.some(variant => variant.available
@@ -188,6 +185,10 @@ export async function prepareAudioGenerationForActor(
       request.settings[key as keyof typeof request.settings] === undefined
       || request.settings[key as keyof typeof request.settings] === value))) {
     throw new AgentApiError('ENGINE_UNAVAILABLE', 'The selected Audio mode is unavailable.');
+  }
+
+  if (usesReferenceMedia(request)) {
+    await (dependencies.requireReferenceRights ?? requireAgentReferenceRights)(principal.userId, dependencies.accountUrl);
   }
 
   let references: ResolvedAudioReference[];

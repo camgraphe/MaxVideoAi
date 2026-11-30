@@ -63,6 +63,10 @@ test('analysis review works on desktop/mobile and only explicit confirmation que
     const evidence=join(process.cwd(),'.superpowers/sdd/2026-10-06-studio-media-analysis/browser');await mkdir(evidence,{recursive:true});await page.screenshot({path:join(evidence,'analysis-mobile.png'),fullPage:true});
     const confirmed=page.waitForResponse(response=>response.url().endsWith(`/api/studio/projects/${project.projectId}/analyses/${quote.analysisId}`)&&response.request().method()==='POST',{timeout:30_000});
     await card.getByRole('button',{name:/Analyse with Milo Max/}).click();
+    const agreement = page.getByRole('dialog').getByRole('button', { name: 'Agree and continue' });
+    await expect(agreement).toBeVisible();
+    assert.equal((await analysis.read(quote.analysisId)).state, 'prepared');
+    await agreement.click();
     const confirmationResponse=await confirmed;
     assert.equal(confirmationResponse.status(),200,JSON.stringify(await confirmationResponse.json()));
     await expect(card.getByText('Analysis in progress. Your media is preserved.')).toBeVisible();

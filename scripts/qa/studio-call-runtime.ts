@@ -1,3 +1,4 @@
+import { acceptReferenceRights } from '../../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {randomUUID,createHash} from 'node:crypto';
@@ -82,6 +83,7 @@ export async function createStudioCallRuntime(catalog:AgentPublicGenerationEngin
     async function ensureCase(id:string){
       if(ensuredCases.has(id))return;
       const userId=ownerFor(id);
+      await acceptReferenceRights(userId, 'en');
       await pg.pool.query("INSERT INTO profiles VALUES ($1,'usd')",[userId]);
       for(const fixture of fixtures){
         const url=fixtureUrl(id,fixture);

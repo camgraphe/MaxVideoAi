@@ -15,7 +15,7 @@ import {
 import { getWalletSummary, type WalletSummary } from '@/server/wallet-summary';
 
 import { AgentApiError } from './errors';
-import {readGenerationPricing} from './generation-pricing-read';
+import { assertReferenceBindingChannel, readGenerationPricing } from './generation-pricing-read';
 export {buildGenerationPricingSnapshot} from './generation-pricing-read';
 import {
   hashCanonicalGenerationRequest,
@@ -320,6 +320,7 @@ export async function prepareGenerationForActor(
     }
   }
 
+  assertReferenceBindingChannel(request, principal);
   if (usesReferenceMedia(request)) {
     await (dependencies.requireReferenceRights ?? requireAgentReferenceRights)(principal.userId, dependencies.accountUrl);
   }

@@ -1,3 +1,4 @@
+import { acceptReferenceRights } from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -32,13 +33,14 @@ for (const finalResolution of ['1080p', '4k'] as const) test(`MCP native Draft a
     payloads.push(JSON.parse(String(init?.body)));
     return new Response(JSON.stringify({ id: `cgt-fixture-${payloads.length}`, status: 'queued' }), { status: 202 });
   }) as typeof fetch;
-  const identity = { userId: 'draft-owner', clientId: 'draft-client', emailVerified: true, authMethod: 'oauth' as const };
+  const identity = { userId: '00000000-0000-4000-8000-000000000222', clientId: 'draft-client', emailVerified: true, authMethod: 'oauth' as const };
   try {
     await createPaidGenerationTestSchema(db.pool);
+    await acceptReferenceRights(identity.userId, 'en');
     await db.pool.query(`ALTER TABLE app_jobs ADD COLUMN mcp_trial_outcome_disposition text;
       CREATE TABLE fal_queue_log(job_id text,provider text,provider_job_id text,engine_id text,status text,payload jsonb);
-      CREATE TABLE app_pricing_change_events(id uuid PRIMARY KEY,domain text);
-      INSERT INTO app_receipts(user_id,type,amount_cents,currency) VALUES ('draft-owner','topup',10000,'USD');`);
+      CREATE TABLE app_pricing_change_events(id uuid PRIMARY KEY,domain text);`);
+    await db.pool.query("INSERT INTO app_receipts(user_id,type,amount_cents,currency) VALUES ($1,'topup',10000,'USD')", [identity.userId]);
     for (const migration of ['54_customer_tariff_cells.sql','55_customer_tariff_versions.sql','53_seedance_draft_links.sql','59_seedance_draft_final_state.sql']) {
       await db.pool.query(readFileSync(`neon/migrations/${migration}`, 'utf8'));
     }
@@ -83,7 +85,9 @@ for (const finalResolution of ['1080p', '4k'] as const) test(`MCP native Draft a
     // Fixture durable completion; the existing real poll/refund tests own storage and callback qualification.
     await db.pool.query("UPDATE app_jobs SET status='completed',video_url='https://cdn.example.test/draft.mp4' WHERE job_id=$1",[draft.quoteId]);
     await db.pool.query("UPDATE seedance_draft_links SET draft_state='ready' WHERE draft_job_id=$1",[draft.quoteId]);
-    await assert.rejects(prepare(finalInput,{...identity,userId:'other-owner'}),/Draft/i);
+    const otherOwner = '00000000-0000-4000-8000-000000000223';
+    await acceptReferenceRights(otherOwner, 'en');
+    await assert.rejects(prepare(finalInput,{...identity,userId:otherOwner}),/Draft/i);
     const staleParent = await prepare(finalInput,identity);
     await db.pool.query("UPDATE app_jobs SET settings_snapshot=jsonb_set(settings_snapshot,'{advanced}', '{\"extraInputValues\":{\"watermark\":true}}'::jsonb) WHERE job_id=$1",[draft.quoteId]);
     await assert.rejects(confirm({quoteId:staleParent.quoteId,confirmed:true},identity),/Draft facts changed/i);
