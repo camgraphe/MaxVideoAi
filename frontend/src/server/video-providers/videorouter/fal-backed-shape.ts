@@ -11,6 +11,7 @@ export type FalBackedShape = {
   aspectRatio?: string | null;
   referenceImageCount: number;
   referenceTokenBudget?: number;
+  promptCharacters?: number;
 };
 
 export type FalBackedProjection = FalBackedShape & {
@@ -40,11 +41,11 @@ export function matchesFalBackedShape(shape: FalBackedShape, minSeconds: number,
 }
 
 export function falBackedPlan(engineId: string, hostTariff: string, falTariff: string, hostSubtotalMicros: number,
-  baselineMicros: number, ceilingMicros: number, promoCheckAt?: number) {
+  baselineMicros: number, ceilingMicros: number, promoCheckAt?: number, hostExclusion?: string) {
   const { costMicros, conditional } = quoteVideoRouterFee(hostSubtotalMicros, Math.min(ceilingMicros, baselineMicros - 1), promoCheckAt);
   const tariff = hostTariff + (conditional ? ' · 1.25% promotional fee requires an account quote' : ' · standard 2.5% fee');
   const plan = rankQuotedOffers<VideoProviderKey>([
-    { provider: 'videorouter', tariff, costMicros, excluded: costMicros >= baselineMicros ? 'No saving against Fal for these settings' : null },
+    { provider: 'videorouter', tariff, costMicros, excluded: hostExclusion ?? (costMicros >= baselineMicros ? 'No saving against Fal for these settings' : null) },
     { provider: 'fal', tariff: falTariff, costMicros: baselineMicros, excluded: null },
   ], { ceilingMicros: Math.min(ceilingMicros, baselineMicros) });
   return { ...plan, baselineProvider: 'fal' as const, baselineMicros, engineId };

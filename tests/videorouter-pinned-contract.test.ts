@@ -72,6 +72,33 @@ test('a definite unsupported option can fall back; policy refusals and lost ackn
   }
 });
 
+test('quote and submit rejections retain only verified public reasons', async () => {
+  for (const [status, code, expected, outcome] of [
+    [422, 'policy_violation', 'moderation', 'invalid'],
+    [400, 'prompt_too_long', 'prompt_too_long', 'invalid'],
+    [422, 'unknown-private-value', 'REQUEST_REJECTED', 'invalid'],
+    [429, 'rpm_limit', 'rpm_limit', 'refused'],
+  ] as const) {
+    for (const phase of ['quote', 'submit']) {
+      const denied = Response.json({ error: { code, message: 'private text' } }, { status });
+      const result = phase === 'quote' ? run(candidate, denied) : run(candidate, Response.json(estimate(check)), denied);
+      await assert.rejects(result.result, err => err instanceof VideoRouterSubmitError && err.code === expected && err.outcome === outcome);
+      assert.equal(result.bodies.length, phase === 'quote' ? 1 : 2);
+    }
+  }
+});
+
+test('a refusal before rendering can identify a checked input but cannot diagnose an output', async () => {
+  for (const [code, message, expected] of [
+    ['policy_violation', 'Green net check rejected text (input)', 'prompt_blocked'],
+    ['provider_invalid_input', 'Green net check rejected video (output)', 'REQUEST_REJECTED'],
+  ]) {
+    const denied = Response.json({ error: { code, message } }, { status: 422 });
+    await assert.rejects(run(candidate, Response.json(estimate(check)), denied).result,
+      err => err instanceof VideoRouterSubmitError && err.code === expected && err.outcome === 'invalid');
+  }
+});
+
 const downloadMessage = 'task failed, code: InvalidParameter , message: Failed to download media (media[1], url: https://private.example/reference.png?token=secret)';
 const redactedDownloadMessage = 'task failed, code: InvalidParameter , message: Failed to download media (media[1], url: [redacted]...)';
 function poll(overrides: Record<string, unknown>) {

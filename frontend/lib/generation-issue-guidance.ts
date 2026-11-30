@@ -55,6 +55,31 @@ export const generationIssues = {
     fr: 'MaxVideoAI n’a pas pu lire le fichier de référence. Sélectionnez-le à nouveau ou importez une nouvelle copie avant de réessayer.',
     es: 'MaxVideoAI no ha podido leer el archivo de referencia. Vuelve a seleccionarlo o sube una nueva copia antes de intentarlo de nuevo.',
   },
+  promptTooLong: {
+    code: 'prompt_too_long',
+    receipt: 'Prompt exceeded the supported length.',
+    en: 'The prompt is too long for this request. Shorten it before submitting again.',
+    fr: 'Le prompt est trop long pour cette demande. Raccourcissez-le avant de la renvoyer.',
+    es: 'El texto es demasiado largo para esta solicitud. Acórtalo antes de volver a enviarla.',
+  },
+  declined: {
+    receipt: 'Request declined before rendering. Reason unconfirmed.',
+    en: 'The request was declined before rendering. We could not verify the reason. Contact support with your request ID for help.',
+    fr: 'La demande a été refusée avant le rendu. Nous n’avons pas pu vérifier le motif. Transmettez l’identifiant de la demande au support.',
+    es: 'La solicitud se rechazó antes de generar el vídeo. No hemos podido verificar el motivo. Contacta con soporte con el identificador de la solicitud.',
+  },
+  submissionUnavailable: {
+    receipt: 'Render submission was unavailable.',
+    en: 'We could not submit this render. Contact support with your request ID for help.',
+    fr: 'Nous n’avons pas pu lancer ce rendu. Transmettez l’identifiant de la demande au support.',
+    es: 'No hemos podido enviar esta solicitud de generación. Contacta con soporte con el identificador de la solicitud.',
+  },
+  quotedPriceUnavailable: {
+    receipt: 'Render unavailable at the quoted price.',
+    en: 'This render is unavailable at the quoted price.',
+    fr: 'Ce rendu est indisponible au prix annoncé.',
+    es: 'Esta generación no está disponible al precio indicado.',
+  },
   busy: {
     receipt: 'Render queue was temporarily busy.',
     en: 'The render queue is temporarily busy. Please retry in a few moments.',

@@ -88,6 +88,25 @@ test('Kling SDR projection preserves the complete image-only matrix and declines
   assert.equal(klingV4SandBaseRequest(frame, frame.urls, 1).body.end_image_url, images[1]);
 });
 
+test('Kling text routing checks the effective prompt against SandBase and preserves the Fal price ceiling', () => {
+  const valid = request('fixture').falPayload;
+  const route = (prompt: string, ceiling: number) => {
+    const shape = klingV4SandBaseProjection({ ...valid, mode: 't2v', durationSec: 30, durationOption: 30,
+      prompt, inputs: undefined, referenceImages: undefined });
+    assert.ok(shape);
+    return klingV4SandBasePlan(shape, ceiling)!;
+  };
+  const atLimit = 'a'.repeat(2499) + '🎥';
+  assert.deepEqual(route('  ' + atLimit + '  ', 7_070_000).order, ['videorouter', 'fal']);
+  for (const prompt of [atLimit + 'b', 'a'.repeat(3122)]) {
+    const plan = route(prompt, 7_070_000);
+    assert.deepEqual(plan.order, ['fal']);
+    assert.equal(plan.baselineMicros, 4_710_000);
+    assert.match(plan.candidates.find(row => row.provider === 'videorouter')!.excluded!, /2,500/);
+    assert.deepEqual(route(prompt, 4_200_000).order, []);
+  }
+});
+
 test('Kling price preflight checks the quoted host, each requested dimension and the maximum before purchase', async () => {
   const assumptions = { duration_secs: 3, resolution: '720p', reference_images: 3, aspect_ratio: '16:9' };
   const quote = { object: 'pricing.estimate', type: 'video', model: 'sandbase/kling-v4.0', currency: 'USD',
@@ -180,6 +199,7 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
     const profileScenarios = profile.engineId === 'minimax-h3-max' ? [...scenarios, 'mismatched-asset', 'quality', 'no-token-budget']
       : [...scenarios, 'text-fallback', 'frames-fallback'];
     if (profile.engineId === 'minimax-h3') profileScenarios.push('mismatched-asset', 'fal-cheaper', 'fal-over-ceiling');
+    if (profile.engineId === 'kling-v4') profileScenarios.push('long-text', 'long-text-budget', 'unknown-refusal');
     return profileScenarios.map(scenario => ({ profile, scenario }));
   });
   for (const { profile, scenario } of cases) {
@@ -187,10 +207,10 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
       const promotionClock = profile.duration === 11 ? sub.mock.method(Date, 'now', () => Date.parse('2026-11-28T20:00:00Z')) : null;
       const jobId = profile.engineId + '-' + profile.duration + '-' + profile.count + '-' + scenario;
       const taskId = profile.host + ':opaque-id';
-      const budget = ['budget','budget-outage','fal-over-ceiling'].includes(scenario);
+      const budget = ['budget','budget-outage','fal-over-ceiling','long-text-budget'].includes(scenario);
       const refundOutage = scenario.endsWith('-outage');
       const orderedImages = storedImages.slice(0, profile.count);
-      const params = request(jobId, budget ? 35 : scenario === 'over-budget-fallback' ? profile.partialBudget : 100, orderedImages);
+      const params = request(jobId, scenario === 'long-text-budget' ? 42 : budget ? 35 : scenario === 'over-budget-fallback' ? profile.partialBudget : 100, orderedImages);
       Object.assign(params, { engineId: profile.engineId, engineLabel: profile.label, durationSec: profile.duration,
         effectiveResolution: profile.resolution, aspectRatio: profile.ratio });
       Object.assign(params.falPayload, { engineId: profile.engineId, durationSec: profile.duration, durationOption: String(profile.duration),
@@ -202,8 +222,10 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
       params.falInputSummary.referenceImageCount = profile.count;
       params.pricing.base.seconds = profile.duration;
       if (scenario === 'mismatched-asset') params.falPayload.inputs![0].assetId = 'unrelated-asset';
-      const nativeOnly = ['other-settings', 'flag-off', 'external-image', 'mismatched-asset', 'fal-cheaper', 'quality', 'no-token-budget'].includes(scenario);
-      const textOnly = scenario === 'text-fallback';
+      const nativeOnly = ['other-settings', 'flag-off', 'external-image', 'mismatched-asset', 'fal-cheaper', 'quality', 'no-token-budget', 'long-text'].includes(scenario);
+      const longText = scenario.startsWith('long-text');
+      const textOnly = scenario === 'text-fallback' || longText;
+      if (longText) params.falPayload.prompt = params.prompt = 'a'.repeat(3122);
       const frames = scenario === 'frames-fallback';
       const falModel = textOnly ? profile.falModel.replace('reference-to-video','text-to-video')
         : frames ? profile.falModel.replace('reference-to-video','image-to-video') : profile.falModel;
@@ -256,6 +278,7 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
         const body = JSON.parse(String(init.body));
         if (url.hostname === 'queue.fal.run') {
           falPosts++;
+          if (longText) assert.equal(body.prompt, params.prompt);
           assert.equal(url.pathname, '/' + falModel);
           if (profile.engineId === 'minimax-h3') assert.equal(body.prompt_expansion_mode, 'balanced');
           if (profile.engineId === 'minimax-h3-max') assert.equal(body.prompt_expansion_mode, scenario === 'quality' ? 'quality' : 'balanced');
@@ -287,6 +310,7 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
         }
         assert.equal(url.pathname, '/v1/videos');
         routerPosts++;
+        if (scenario === 'unknown-refusal') return Response.json({ error: { code: 'unrecognized', message: 'private fixture' } }, { status: 422 });
         if (scenario === 'timeout') throw new Error('lost ACK');
         if (scenario === 'invalid' || scenario === 'refund-outage') return Response.json({ error: { code: 'policy_violation' } }, { status: 422 });
         if (scenario === 'quota' || scenario === 'over-budget-fallback' || textOnly || frames) return Response.json({ error: { code: 'insufficient_credits' } }, { status: 402 });
@@ -297,7 +321,7 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
       assert.deepEqual(params.falPayload, original);
       assert.equal(quotes, (budget || nativeOnly) ? 0 : 1);
       assert.equal(routerPosts, (budget || scenario === 'estimate' || nativeOnly) ? 0 : 1);
-      assert.equal(falPosts, (nativeOnly || textOnly || frames || ['quota', 'estimate'].includes(scenario)) ? 1 : 0);
+      assert.equal(falPosts, (!budget && (nativeOnly || textOnly || frames) || ['quota', 'estimate'].includes(scenario)) ? 1 : 0);
       if (refundOutage) {
         const held = (await pg.pool.query('SELECT * FROM app_jobs WHERE job_id=$1', [jobId])).rows[0];
         assert.equal(held.status, 'provider_polling_stalled');
@@ -320,12 +344,17 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
       }
       const [job] = (await pg.pool.query('SELECT * FROM app_jobs WHERE job_id=$1', [jobId])).rows;
       const attempts = (await pg.pool.query('SELECT a.* FROM provider_attempts a JOIN app_jobs j ON j.id=a.job_id WHERE j.job_id=$1 ORDER BY a.attempt_index', [jobId])).rows;
-      const receipts = (await pg.pool.query('SELECT type,amount_cents FROM app_receipts WHERE job_id=$1 ORDER BY id', [jobId])).rows;
-      const refused = budget || refundOutage || ['invalid', 'over-budget-fallback'].includes(scenario);
+      const receipts = (await pg.pool.query('SELECT type,amount_cents,description FROM app_receipts WHERE job_id=$1 ORDER BY id', [jobId])).rows;
+      const refused = budget || refundOutage || ['invalid', 'unknown-refusal', 'over-budget-fallback'].includes(scenario);
       assert.equal(job.payment_status, refused ? 'refunded_wallet' : 'paid_wallet');
       assert.equal(receipts[0].amount_cents, params.pricing.totalCents);
       assert.deepEqual(receipts.map(r => r.type), refused ? ['charge','refund'] : ['charge']);
       if (refused) assert.equal(receipts[1].amount_cents, params.pricing.totalCents);
+      if (scenario === 'invalid' || scenario === 'unknown-refusal') {
+        const expected = scenario === 'invalid' ? 'Request was blocked by safety checks.' : 'Request declined before rendering. Reason unconfirmed.';
+        assert.equal(receipts[1].description, 'Refund ' + profile.label + ' - ' + profile.duration + 's - ' + expected);
+        assert.doesNotMatch(job.message, /few moments|private fixture/);
+      }
       if (scenario === 'success') {
         assert.equal(job.provider, 'videorouter');
         assert.equal(job.provider_job_id, taskId);
@@ -393,7 +422,7 @@ test('Fal-backed purchases reconcile pinned video jobs, fallback receipts and am
         assert.equal(job.provider_job_id, 'fal-fixture');
         if (nativeOnly) {
           assert.deepEqual(attempts.map(a => a.provider), ['fal']);
-          if (scenario === 'flag-off' || scenario === 'fal-cheaper') {
+          if (scenario === 'flag-off' || scenario === 'fal-cheaper' || longText) {
             assert.equal(attempts[0].request_snapshot.ownedReferenceImages, true);
             assert.equal(attempts[0].request_snapshot.hasSeed, false);
             assert.equal(attempts[0].request_snapshot.unreviewedOptions, false);

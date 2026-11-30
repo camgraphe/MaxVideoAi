@@ -6,6 +6,7 @@ import { buildFalBackedPinnedRequest, falBackedPlan, hasReviewedFields, matchesF
   type FalBackedProjection, type FalBackedShape } from './fal-backed-shape';
 
 export const KLING_V4_SANDBASE_MODEL = 'kuaishou/kling-v4.0/sandbase';
+const sandBaseTextPromptLimit = 2500;
 const mediaSlots = { references: ['image_urls', 'reference_image_urls', 'reference_images'], start: ['image_url', 'start_image_url', 'first_frame_url'],
   end: ['end_image_url', 'last_frame_url'] };
 const mediaFields = { references: 'image_urls', start: 'start_image_url' };
@@ -20,8 +21,10 @@ export function klingV4SandBasePlan(shape: FalBackedShape, ceilingMicros: number
   if ((resolution !== '720p' && resolution !== '1080p') || !matchesFalBackedShape(shape, 3, 30, 10, KLING_V4_ASPECT_RATIOS)) return null;
   const fal = klingV4PricingUsage({ mode: shape.mode, resolution, durationSec: shape.durationSec, hasVideoInput: false });
   const hostSubtotalMicros = (resolution === '720p' ? 133_450 : 199_750) * shape.durationSec;
+  const hostExclusion = shape.mode === 't2v' && (shape.promptCharacters ?? Infinity) > sandBaseTextPromptLimit
+    ? 'SandBase text-to-video requires a verified prompt of 2,500 characters or fewer' : undefined;
   return falBackedPlan('kling-v4', 'SandBase SDR ' + resolution, 'Fal Kling V4 SDR ' + resolution,
-    hostSubtotalMicros, Math.round(fal.supplierExactCents * 10_000), ceilingMicros, promoCheckAt);
+    hostSubtotalMicros, Math.round(fal.supplierExactCents * 10_000), ceilingMicros, promoCheckAt, hostExclusion);
 }
 
 export function klingV4SandBaseProjection(payload: GeneratePayload): FalBackedProjection | null {
@@ -33,6 +36,7 @@ export function klingV4SandBaseProjection(payload: GeneratePayload): FalBackedPr
     const urls = projectFalMedia(payload, body, mediaSlots, mediaFields);
     if (!urls) return null;
     const projection = { mode: payload.mode, durationSec: body.duration, resolution: body.resolution, prompt: body.prompt, urls,
+      promptCharacters: Array.from(body.prompt).length,
       aspectRatio: typeof body.aspect_ratio === 'string' ? body.aspect_ratio : null, referenceImageCount: payload.mode === 'ref2v' ? urls.length : 0 };
     return klingV4SandBasePlan(projection, Number.MAX_SAFE_INTEGER) ? projection : null;
   } catch {
