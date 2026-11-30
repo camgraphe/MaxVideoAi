@@ -62,6 +62,13 @@ const REFERENCE_CONSTRAINT_MESSAGES: Record<ReferenceConstraintFailure, string> 
   image_dimensions_too_small: 'The reference image is too small for the selected model mode. Check get_model_details and import a larger original image.',
 };
 
+// Preserve the existing API error while exposing the exact failing stage to comparisons.
+export class GenerationPriceLookupError extends AgentApiError {
+  constructor() {
+    super('PARAMETER_INVALID', 'The selected settings cannot be priced for this model.');
+  }
+}
+
 class ActionableReferencePricingError extends AgentApiError {
   constructor(error: ActionableReferenceCapabilityError) {
     super('REFERENCE_INVALID', error.userMessage);
@@ -273,10 +280,7 @@ export async function readGenerationPricing(request: CanonicalGenerationRequest,
       { resolvedReferences, resolvedEngine: candidate.engine, seedanceFinalFacts: finalFacts, fluxDraftSource },
     );
   } catch {
-    throw new AgentApiError(
-      'PARAMETER_INVALID',
-      'The selected settings cannot be priced for this model.',
-    );
+    throw new GenerationPriceLookupError();
   }
   const pricingSnapshot = { ...buildGenerationPricingSnapshot(pricing, request, catalogRevision, membership, resolvedReferences),
     ...generationOperationQuoteBinding(request, resolvedReferences,fluxDraftSource),

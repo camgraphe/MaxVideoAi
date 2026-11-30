@@ -477,18 +477,16 @@ test('recommendations exclude public models disabled in the connected environmen
 
 
 test('owner Modify preferences rank compatible options without changing Extend or explicit choice', async context => {
-  context.mock.timers.setTime(new Date('2026-10-23T12:00:00Z').getTime());
-  const catalog = deps(['gemini-omni-flash', 'kling-o3-standard', 'kling-o3-pro', 'wan-3', 'wan-3-prime']
+  context.mock.timers.setTime(new Date('2026-11-30T12:00:00Z').getTime());
+  const catalog = deps(['gemini-omni-flash', 'kling-o3-standard', 'kling-o3-pro', 'wan-3', 'wan-3-prime', 'luma-ray-3-2']
     .map(id => candidate(id, { modes: ['v2v', 'extend'] })));
   const modify = await recommendAgentModels({ mode: 'v2v' }, catalog);
-  assert.equal(modify.recommendations[0]?.model.id, 'wan-3-prime');
-  assert.equal(modify.recommendations[1]?.model.id, 'kling-o3-pro');
-  assert.equal(modify.recommendations[2]?.model.id, 'wan-3', 'Family diversity must not promote last-ranked Omni over the owner preference');
-  assert.ok(modify.recommendations.every(item => item.tradeoffs.some(reason => /single iPhone clip/i.test(reason))));
-  const explicit = await recommendAgentModels({ mode: 'v2v', preferredModelIds: ['gemini-omni-flash'] }, catalog);
-  assert.equal(explicit.recommendations[0]?.model.id, 'gemini-omni-flash');
-  const excluded = await recommendAgentModels({ mode: 'v2v', excludedModelIds: ['wan-3-prime'] }, catalog);
-  assert.equal(excluded.recommendations[0]?.model.id, 'kling-o3-pro');
+  assert.deepEqual(modify.recommendations.map(item => item.model.id), ['wan-3','wan-3-prime','kling-o3-pro']);
+  assert.ok(modify.recommendations.every(item => item.tradeoffs.some(reason => /editing an existing clip/i.test(reason))));
+  const explicit = await recommendAgentModels({ mode: 'v2v', preferredModelIds: ['luma-ray-3-2'] }, catalog);
+  assert.equal(explicit.recommendations[0]?.model.id, 'luma-ray-3-2');
+  const excluded = await recommendAgentModels({ mode: 'v2v', excludedModelIds: ['wan-3'] }, catalog);
+  assert.deepEqual(excluded.recommendations.slice(0,2).map(item => item.model.id), ['wan-3-prime','kling-o3-pro']);
   const extend = await recommendAgentModels({ mode: 'extend' }, catalog);
   assert.ok(extend.recommendations.every(item => !item.reasons.some(reason => /Owner's Modify/.test(reason))));
 });

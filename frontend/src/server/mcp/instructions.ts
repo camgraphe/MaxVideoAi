@@ -40,7 +40,7 @@ export function buildMaxVideoAiMcpInstructions(
   }
   instructions.push(
     'Discovery: list_models, get_model_details. Use compare_generation_prices for up to three compatible prices, recommend_models for an open choice only; calculate_project_budget for shot budgets. Estimates are not quotes. Never substitute a named model without approval; if unavailable or incompatible, explain and ask before alternatives.',
-    'The host owns creative discussion, prompts, scripts, shot plans and reference media creation/selection; an idea or single asset may be enough. Use live facts, not memory or fixed rankings. Ask only what changes the result/budget. Omit unstated nullable inputs or send null; never invent constraints.',
+    'Host owns creative discussion, prompts, scripts, shot plans and reference media creation/selection. Reply in the user’s language. For briefs, use context; suggest one idea or ask one focused question. Use live facts, not memory or fixed rankings. Omit unstated nullable inputs or send null.',
     'get_account_status identifies account/credits. Use only returned URLs and private assets; never claim a browser step completed.',
   );
   if (capabilities.referenceUploads) {

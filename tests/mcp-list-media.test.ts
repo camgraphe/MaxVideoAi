@@ -56,7 +56,7 @@ type AgentMediaPage = {
 
 type MediaLibraryModule = {
   listAgentMedia(
-    input: { kind?: 'image' | 'video' | 'audio'; cursor?: string | null; limit?: number },
+    input: { kind?: 'image' | 'video' | 'audio'; cursor?: string | null; limit?: number; includePreviews?: boolean },
     currentPrincipal: AgentPrincipal,
     dependencies: {
       listAssetPage(params: Record<string, unknown>): Promise<{
@@ -144,6 +144,34 @@ test('listAgentMedia exposes owned canonical job identity for exact reuse withou
   assert.equal(page.items.find(item => item.sourceJobId === 'job-owned')?.assetId, publicIdFor('owned-output'));
   assert.equal(page.items[1].sourceJobId, null);
   assert.doesNotMatch(JSON.stringify(page), /spoofed-job|job-other-user|foreign-output/);
+});
+
+test('a first-use text lookup can report an empty library without requesting files', async () => {
+  const { listAgentMedia } = await loadMediaLibrary();
+  const result = await listAgentMedia({ kind: 'video', limit: 1, includePreviews: false }, principal, {
+    async listAssetPage(params) {
+      assert.equal(params.userId, principal.userId);
+      return { items: [], hasMore: false, nextCursor: null };
+    },
+    async createPrivatePreviewUrl() { throw new Error('An empty library has no preview'); },
+  });
+  assert.deepEqual(result, { items: [], hasMore: false, nextCursor: null });
+});
+
+test('a text-only existence check reads one owned video without signing or delivering a preview', async () => {
+  const { listAgentMedia } = await loadMediaLibrary();
+  const result = await listAgentMedia({ kind: 'video', limit: 1, includePreviews: false }, principal, {
+    async listAssetPage(params) {
+      assert.equal(params.userId, principal.userId);
+      assert.equal(params.limit, 1);
+      assert.equal(params.kind, 'video');
+      return { items: [asset({ kind: 'video', mimeType: 'video/mp4', durationSec: 4 })], hasMore: false, nextCursor: null };
+    },
+    async createPrivatePreviewUrl() { throw new Error('Text lookup must not request any signed URL'); },
+  });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].previewUrl, null);
+  assert.equal(result.items[0].assetId, publicIdFor('asset-upload'));
 });
 
 test('listAgentMedia performs one unfiltered owner page read and returns safe multimodal DTOs', async () => {
@@ -467,10 +495,17 @@ test('list_media is feature-gated, strict, read-only, non-destructive, and close
   assert.deepEqual(result.structuredContent, { items: [], nextCursor: null, hasMore: false });
   assert.deepEqual(calls, [{ input: { kind: 'video', cursor, limit: 50 }, principal }]);
 
+  const textOnly = await enabledClient.callTool({
+    name: 'list_media',
+    arguments: { kind: 'video', limit: 1, includePreviews: false },
+  });
+  assert.deepEqual(textOnly.structuredContent, { items: [], nextCursor: null, hasMore: false });
+  assert.deepEqual(calls[1], { input: { kind: 'video', limit: 1, includePreviews: false }, principal });
+
   const invalid = await enabledClient.callTool({
     name: 'list_media',
     arguments: { limit: 51, originUrl: 'https://private.example/image.png' },
   });
   assert.equal(invalid.isError, true);
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2);
 });

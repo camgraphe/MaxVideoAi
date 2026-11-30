@@ -28,6 +28,7 @@ export function registerCreateReferenceUploadLinkTool(
       title: 'Upload private reference media',
       description: [
         'Use this when the host cannot expose a file handle and the user needs a private image, video or audio reference.',
+        'Check for a usable host attachment first. If the user says the file is on their computer, offer this importer instead of searching their library.',
         'It creates a short-lived handoff for the requested media kind.',
         'A compatible UI host can show the in-chat multi-file importer; the exact returned browser destination is the manual fallback.',
         'For local files in Codex or Claude Code, create one link per file and use the packaged local helper.',

@@ -126,3 +126,31 @@ test('a single-clip duration failure cannot suppress a full-film plan',async()=>
   await createStudioConversationDirector({mediaEnabled:true,taskExecution:{...execution,maxCalls:1,previousWork:[{action:'pricing.compare',callId:'old',completed:true,result:rejected,comparison:previous}]},createResponse:async()=>response(0,{...previous,filmDurationSec:60})})({...context,message:'Yes, use the complete-film plan.',comparisonCatalogFingerprint:async()=> 'catalog',execute:async()=>{reads++;return failure;}});
   assert.equal(reads,1);
 });
+
+test('Studio records visual guides on the initial tool action and preserves requested start/end frames', async () => {
+  const {actionFromTool} = await import('../frontend/lib/studio/conversation-action-contract');
+  for (const [roles, mode] of [
+    [['reference'],'ref2v'], [['first_frame','first_frame'],'ref2v'],
+    [['reference','reference','reference'],'ref2v'], [['first_frame'],'i2v'], [['first_frame','last_frame'],'i2v'],
+  ] as const) {
+    const references=roles.map((role,index)=>({ref:{type:'asset',assetId:'photo-'+index,kind:'image'},role,slot:null}));
+    const fields={mode:'i2v',settings:[{name:'durationSec',value:6}],references};
+    const {freezeStudioCreationResponse} = await import('../frontend/src/server/studio/conversation-director');
+    for (const [name, raw] of [
+      ['pricing_compare',{...scenario,...fields}],
+      ['video_prepare',{...fields,reply:'Review the setup.',prompt:'Create one shot',modelId:'seedance-2-5',aspectRatio:'16:9',outputCount:1,source:null}],
+    ] as const) {
+      const saved = response(0, raw);
+      const original = saved.output[0];
+      assert.ok(original.type === 'function_call');
+      original.name = name;
+      const next = freezeStudioCreationResponse(saved, null).output[0];
+      assert.ok(next.type === 'function_call');
+      const action = actionFromTool(name, JSON.parse(next.arguments));
+      assert.equal(JSON.parse(original.arguments).mode, 'i2v');
+      assert.ok(action.action === 'pricing.compare' || action.action === 'video.prepare');
+      assert.equal(action.mode,mode);
+      assert.deepEqual(action.references?.map(item=>item.role),mode==='ref2v'?roles.map(()=>'reference'):roles);
+    }
+  }
+});

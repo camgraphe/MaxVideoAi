@@ -1,3 +1,4 @@
+import { VIDEO_IMAGE_ROLE_GUIDE } from '@/lib/video-image-intent';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { resolveMediaFieldMinDuration } from '@/lib/media-field-constraints';
@@ -583,6 +584,8 @@ export async function getAgentModelDetails(
     recommendedByDefault: isAgentModelRecommendationEligible(candidate.engine.id, runtime?.lifecycle),
     prelaunch,
     modes: Object.freeze(candidate.publicModes.map((mode) => projectAgentModelModeDetails(candidate, mode))),
+    ...(candidate.surface === 'video' && candidate.publicModes.some(mode => ['i2v', 'ref2v', 'fl2v'].includes(mode))
+      ? { videoImageGuidance: VIDEO_IMAGE_ROLE_GUIDE } : {}),
     guidance,
     editorialGuidance: getAgentModelEditorialGuidance(candidate.engine.id),
     promptingSources,

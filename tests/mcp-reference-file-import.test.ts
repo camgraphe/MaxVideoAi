@@ -126,6 +126,7 @@ test('operational MCP accepts a bounded array of ChatGPT file parameters and ret
     (candidate) => candidate.name === 'import_reference_files',
   );
   assert.ok(tool, 'reference uploads should expose the direct private-file import tool');
+  assert.match(tool.description ?? '', /all requested compatible attachments.*only if the selection is unclear/);
   assert.deepEqual(tool._meta?.['openai/fileParams'], ['files']);
   assert.deepEqual(tool.inputSchema.required, ['files']);
   assert.equal(tool.inputSchema.additionalProperties, false);
@@ -169,7 +170,11 @@ test('operational MCP accepts a bounded array of ChatGPT file parameters and ret
   });
 
   assert.equal(result.isError, undefined);
-  assert.deepEqual(result.structuredContent, expected);
+  const {videoImageGuidance, ...imported} = result.structuredContent!;
+  assert.deepEqual(imported, expected);
+  assert.match(String(videoImageGuidance), /visual references for one shot by default/);
+  assert.match(String(videoImageGuidance), /first_frame.*last_frame/);
+  assert.match(String(videoImageGuidance), /Ask once before preparation if context leaves a frame or image trade-off undecided/i);
   assert.deepEqual(received, [{ input: { files }, principal }]);
 });
 

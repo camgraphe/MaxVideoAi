@@ -1,10 +1,13 @@
 import type {StudioCreatorPreparation} from '@/lib/studio/conversation-creator-contract';
 import type {ResolvedReference} from '@/server/agent-api/reference-types';
+import modifyReview from '@/config/video-modify-review.json';
 
-/** Studio recommends source edits separately from the manual Create selector. */
+/** Featured ordinary source edits, followed by compatible recovery options. */
 export const videoEditModels = [
   { id: 'wan-3', label: 'Wan 3' },
   { id: 'wan-3-prime', label: 'Wan 3 Prime' },
+  { id: 'kling-o3-pro', label: 'Kling 3.0 Omni Pro' },
+  { id: 'kling-o3-standard', label: 'Kling 3.0 Omni Standard' },
   { id: 'luma-ray-3-2', label: 'Luma Ray 3.2' },
 ] as const;
 
@@ -14,10 +17,10 @@ export function studioEditComparisonPolicy(message: string) {
   const negated = /\b(?:no|not|never|don't|dont|isn't|isnt|pas|sans|aucun|peu importe|indiferente|sin)\b/;
   const clauses = text.split(/[,;.!?]|\b(?:mais|but|pero|plutot|instead|sino)\b/);
   const byPrice = clauses.some(clause=>economic.test(clause) && !negated.test(clause));
-  return { preferred: byPrice ? [] : videoEditModels.map(m=>m.id) };
+  return { preferred: byPrice ? [] : modifyReview.order };
 }
 
-export const studioVideoEditAdvice = `For ordinary source-video edits, including a recognizable person, recommend ${videoEditModels.map(m=>m.label).join(', then ')}, only when available and compatible with the operation, source and requested settings. Honor an explicit model choice or lowest-price request. Use accepted output settings independently of measured input duration and retain the frame when possible. Seedance 2.5 can reject recognizable faces in reference media, including generated images. This face restriction does not apply to text-only or product/ad shots without recognizable people.`;
+export const studioVideoEditAdvice = `For ordinary source-video edits, including a recognizable person, recommend ${videoEditModels.slice(0,3).map(m=>m.label).join(', then ')}, only when available and compatible with the operation, source and requested settings. For an edit of the original clip with Kling Omni use kling-edit. Honor an explicit model choice or lowest-price request. Use accepted output settings independently of measured input duration and retain the frame when possible. Seedance 2.5 can reject recognizable faces in reference media, including generated images. This face restriction does not apply to text-only or product/ad shots without recognizable people.`;
 
 /** For a quote-only revision there is no model call. Use only positive evidence from the saved brief. */
 export function mentionsPersonToPreserve(brief: string) {

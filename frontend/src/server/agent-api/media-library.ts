@@ -35,6 +35,7 @@ const MEDIA_KIND_SET = new Set<AgentMediaKind>(['image', 'video', 'audio']);
 
 export type ListAgentMediaInput = {
   kind?: AgentMediaKind;
+  includePreviews?: boolean;
   cursor?: string | null;
   limit?: number;
 };
@@ -197,7 +198,7 @@ export async function listAgentMedia(
       height: normalizeDimension(asset.height),
       durationSec: resolved.durationSec,
       mimeType: resolved.media.canonicalMime,
-      previewUrl: controlledPrivatePreview(await createPrivatePreviewUrl(asset)),
+      previewUrl: input.includePreviews === false ? null : controlledPrivatePreview(await createPrivatePreviewUrl(asset)),
       source: normalizeSource(asset.source),
       createdAt: asset.createdAt!,
     })),

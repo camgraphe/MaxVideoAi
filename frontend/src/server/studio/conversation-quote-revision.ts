@@ -145,8 +145,8 @@ export function studioQuoteRevision(
       const caps = request.mode === 'v2v' ? engine?.modeCaps?.v2v : undefined;
       const aspectRatio = previous.aspectRatio ?? (caps?.aspectRatio?.includes('auto') ? 'auto' : null);
       // These edit models deliver MP4 directly without Seedance's container selector.
-      const fixedMp4 =
-        request.mode === 'v2v' && videoEditModels.some((candidate) => candidate.id === model.modelId);
+      const fixedMp4 = request.mode === 'v2v' && (operation === 'kling-edit' ||
+        ['wan-3', 'wan-3-prime', 'luma-ray-3-2'].includes(model.modelId));
       const settings = (previous.settings ?? []).filter(
         (s) => !(fixedMp4 && s.name === 'outputFormat' && s.value === 'mp4'),
       );

@@ -1,4 +1,5 @@
 import {getBaseEngineIncludingHidden} from '@/lib/engines';
+import {resolveVideoOperationEngine} from '@/lib/video-operation';
 import {editOutputSeconds,editSourceAspect} from '@/lib/video-edit-output-defaults';
 import {videoDurationPolicy,videoInheritsSourceFraming} from '@/lib/video-workflow-capabilities';
 import type {StudioActionRequest} from '@/lib/studio/conversation-action-contract';
@@ -36,16 +37,20 @@ export async function recoverPortraitEdit(action:Creator,context:StudioDirectorC
   const receipt=context.referenceMentions?.find(ref=>ref.assetId===reference.assetId);
   const sourceLabel=receipt ? studioReferenceDisplayLabel(receipt.label,locale) : {en:'your video',fr:'ta vidéo',es:'tu vídeo'}[locale];
   for (const model of videoEditModels) {
-    const engine=getBaseEngineIncludingHidden(model.id);
-    const caps=engine?.modeCaps?.v2v;
-    if (!engine||!caps) continue;
+    const baseEngine=getBaseEngineIncludingHidden(model.id);
+    if (!baseEngine) continue;
+    const operation=baseEngine.operationCaps?.['kling-edit']?.operation;
+    const engine=resolveVideoOperationEngine(baseEngine,'v2v',operation);
+    const caps=engine.modeCaps?.v2v;
+    if (!caps) continue;
     const seconds=videoDurationPolicy(engine,'v2v',caps)==='requested' ? editOutputSeconds(caps.duration,engine.maxDurationSec,reference.durationSec) : undefined;
     const aspectRatio=videoInheritsSourceFraming(engine,'v2v') ? null : editSourceAspect(caps.aspectRatio??[],reference.width,reference.height)??null;
     const reply={fr:`Voici la retouche avec ${model.label} à partir de ${sourceLabel}.`,en:`Here’s the edit with ${model.label} using ${sourceLabel}.`,es:`Esta es la edición con ${model.label} a partir de ${sourceLabel}.`}[locale];
-    const candidate:Video={action:'video.prepare',mode:'v2v',modelId:model.id,prompt:instruction,source:null,aspectRatio,
+    const candidate:Video={action:'video.prepare',mode:'v2v',modelId:model.id,...(operation?{operation}:{}),prompt:instruction,source:null,aspectRatio,
       reply,references:[{role:'source',ref:source}],settings:[
         ...(typeof resolution==='string'?[{name:'resolution',value:resolution}]:[]),
-        ...(seconds!==undefined?[{name:'durationSec',value:seconds}]:[]),...(mute?[{name:'audio',value:false}]:[])]};
+        ...(seconds!==undefined?[{name:'durationSec',value:seconds}]:[]),
+        ...(mute?[{name:operation==='kling-edit'?'keepAudio':'audio',value:false}]:[])]};
     const problem=await context.validateRevision(candidate);
     if (problem) {
       if (problem.code==='MODE_UNSUPPORTED'||problem.code==='ENGINE_UNAVAILABLE'||problem.code==='PARAMETER_INVALID') continue;
@@ -70,7 +75,8 @@ export async function offerCompatibleEdit(action:Video,context:StudioDirectorCon
   const label=mention?studioReferenceDisplayLabel(mention.label,locale):{fr:'ta vidéo',en:'your video',es:'tu vídeo'}[locale];
   for (const model of videoEditModels) {
     if (model.id===action.modelId) continue;
-    const problem=await context.validateRevision({...action,modelId:model.id});
+    const operation=getBaseEngineIncludingHidden(model.id)?.operationCaps?.['kling-edit']?.operation;
+    const problem=await context.validateRevision({...action,modelId:model.id,operation});
     if (!problem) return {image:null,reply:{
       fr:`Le modèle choisi ne propose pas cette retouche avec ces réglages. Je peux reprendre la même direction avec ${model.label} sur ${label}. Veux-tu le devis ?`,
       en:`The selected model can’t do this edit with these settings. I can use ${model.label} with ${label} for the same edit. Would you like the quote?`,

@@ -9,7 +9,7 @@ import {
   type McpHttpHandlerDeps,
 } from '../frontend/src/server/mcp/http-handler';
 import { resolveAgentPrincipal } from '../frontend/src/server/mcp/oauth-adapter';
-import type { MaxVideoAiMcpServices } from '../frontend/src/server/mcp/server';
+import { createDefaultMaxVideoAiMcpServices, type MaxVideoAiMcpServices } from '../frontend/src/server/mcp/server';
 
 const principal: AgentPrincipal = {
   userId: 'user-1',
@@ -791,4 +791,71 @@ test('streaming body read errors preserve the 500 failure and release the reader
   assert.match(await response.text(), /MCP request handling failed/u);
   const reader = body.getReader();
   reader.releaseLock();
+});
+
+test('a comparison trace joins the recorded audit row and keeps only catalog facts and safe failure fields', async t => {
+  const logs: string[] = [];
+  t.mock.method(console, 'info', (tag: string, data: string) => { if (tag === '[mcp:comparison]') logs.push(data); });
+  const compare = async () => {
+    throw new AgentApiError('PARAMETER_INVALID', 'PRIVATE-REASON', false, {
+      type: 'generation_comparison', constraintMismatch: true, durationMismatch: false,
+      validationFailures: [{ modelId: 'wan-3', field: 'references', reason: 'reference_invalid' },
+        { modelId: 'PRIVATE-MODEL', field: 'PRIVATE-FIELD', reason: 'PRIVATE-REASON' }],
+    });
+  };
+  const options = deps({
+    recordEvent: async (_event, afterInsert) => { afterInsert?.('511'); return true; },
+    runtimeCapabilities: { paidGeneration: false, referenceUploads: false, audioGeneration: false },
+  });
+  options.services = {
+    ...createDefaultMaxVideoAiMcpServices(options.config, { clientIp: null, userAgent: null }, options.runtimeCapabilities!),
+    compareGenerationPrices: compare,
+  };
+  const args = {
+    surface: 'video', mode: 'i2v', prompt: 'PRIVATE-PROMPT', candidateModelIds: ['wan-3', 'PRIVATE-MODEL'],
+    references: [{ kind: 'asset', assetId: 'PRIVATE-ASSET', role: 'reference' }],
+    settings: { durationSec: 5, negativePrompt: 'PRIVATE-PROMPT' },
+  };
+  for (const arguments_ of [args, { ...args, settings: { resolution: { credential: 'PRIVATE-SECRET' } } }]) {
+    const response = await handleMcpHttpRequest(protocolRequest({
+      jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'compare_generation_prices', arguments: arguments_ },
+    }), options);
+    assert.equal(response.status, 200);
+    const payload = await readProtocolPayload(response);
+    assert.ok(payload.result?.isError || payload.error);
+  }
+  assert.equal(logs.length, 2);
+  assert.doesNotMatch(logs.join(' '), /PRIVATE-|user-1|client-1|access-token|credential/);
+  const [failure, invalid] = logs.map(line => JSON.parse(line));
+  assert.equal(failure.auditEventId, '511');
+  assert.equal(failure.reason, 'candidate_constraints');
+  assert.deepEqual(failure.requestedModels, ['wan-3', null]);
+  assert.deepEqual(failure.roles, { reference: 1 });
+  assert.deepEqual(failure.candidateFailures, [
+    { model: 'wan-3', field: 'references', reason: 'reference_invalid' },
+    { model: null, field: null, reason: null },
+  ]);
+  assert.equal(invalid.reason, 'input_schema');
+  assert.deepEqual(invalid.schemaFields, ['settings.resolution']);
+});
+
+test('success traces contain selected models and Luma failures report only recognized fields', async () => {
+  const { buildComparisonDiagnostic } = await import('../frontend/src/server/mcp/comparison-diagnostic');
+  const body = { params: { arguments: { engineId: 'luma-ray-3-2', mode: 'v2v', surface: 'video' } } };
+  const success = buildComparisonDiagnostic('compare_generation_prices', body, {
+    result: { structuredContent: { options: [{ modelId: 'wan-3', private: 'private-marker' }] } },
+  }, null);
+  assert.equal(success.reason, 'compared');
+  assert.deepEqual(success.returnedModels, ['wan-3']);
+  for (const [message, expected] of [
+    ['The generation field "resolution" is invalid or missing for the selected model.', 'resolution'],
+    ['The generation field "privateMarker" is invalid or missing for the selected model.', null],
+    ['An internal message with private-marker.', null],
+  ]) {
+    const failure = buildComparisonDiagnostic('prepare_generation', body, {
+      result: { isError: true, structuredContent: { error: { code: 'PARAMETER_INVALID', message } } },
+    }, 'PARAMETER_INVALID');
+    assert.equal(failure.field, expected);
+    assert.doesNotMatch(JSON.stringify([success, failure]), /private-marker|privateMarker/);
+  }
 });

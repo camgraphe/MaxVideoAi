@@ -1,5 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { isIP } from 'node:net';
+import { buildComparisonDiagnostic } from '@/server/mcp/comparison-diagnostic';
 import { classifyMcpClient } from '@/server/mcp/client-family';
 
 import { getMcpRequestHost } from '@/lib/mcp-host-routing';
@@ -41,7 +42,7 @@ export type McpHttpHandlerDeps = {
   enabled: boolean;
   config: McpConfig;
   resolvePrincipal(request: Request, context: McpAuthenticationContext): Promise<AgentPrincipal>;
-  recordEvent?(event: McpAuditEvent): Promise<boolean>;
+  recordEvent?(event: McpAuditEvent, afterInsert?: (eventId: string) => void): Promise<boolean>;
   recordConnection?(principal: AgentPrincipal): Promise<McpConnectionBindingResult>;
   accountStatusDeps?: AgentAccountStatusWalletDeps;
   services?: MaxVideoAiMcpServices;
@@ -226,7 +227,7 @@ async function recordProtocolActivity(
   body: unknown,
   response: Response,
   principal: AgentPrincipal,
-  recorder: ((event: McpAuditEvent) => Promise<boolean>) | undefined,
+  recorder: McpHttpHandlerDeps['recordEvent'],
   connectionRecorder: ((principal: AgentPrincipal) => Promise<McpConnectionBindingResult>) | undefined,
 ): Promise<void> {
   const method = protocolMethod(body);
@@ -256,15 +257,22 @@ async function recordProtocolActivity(
   if (method === 'tools/call' && recorder) {
     const tool = toolName(body);
     if (!tool) return;
+    const errorCode = toolErrorCode(payload);
+    const dimensions = toolAuditDimensions(body);
+    const traceComparison = tool === 'compare_generation_prices'
+      || (tool === 'prepare_generation' && dimensions.engineId === 'luma-ray-3-2' && errorCode !== null);
     await recorder({
       eventType: 'tool_call',
       userId: principal.userId,
       oauthClientId: principal.clientId,
       tool,
       outcome: toolOutcome(payload),
-      ...toolAuditDimensions(body),
-      errorCode: toolErrorCode(payload),
-    }).catch(() => false);
+      ...dimensions,
+      errorCode,
+    }, traceComparison ? auditEventId => {
+      const trace = buildComparisonDiagnostic(tool, body, payload, errorCode);
+      console.info('[mcp:comparison]', JSON.stringify({ auditEventId, ...trace }));
+    } : undefined).catch(() => false);
   }
 }
 
@@ -408,7 +416,8 @@ export async function handleMcpHttpRequest(
   try {
     await server.connect(transport);
     const response = await transport.handleRequest(request, { parsedBody });
-    const recorder = injectedDeps ? injectedDeps.recordEvent : recordMcpEvent;
+    const recorder: McpHttpHandlerDeps['recordEvent'] = injectedDeps ? injectedDeps.recordEvent
+      : (event, afterInsert) => recordMcpEvent(event, undefined, afterInsert);
     const connectionRecorder = injectedDeps
       ? injectedDeps.recordConnection
       : bindAuthenticatedMcpConnection;

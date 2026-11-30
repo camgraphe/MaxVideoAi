@@ -348,6 +348,20 @@ test('MiniMax rejects undersized owned start images before pricing or quote crea
   assert.equal(captures.inserted.length, 0);
 });
 
+test('multiple opening frames return a role correction before pricing or saving a quote', async () => {
+  const {deps, captures} = baseDependencies();
+  await assert.rejects(prepareGeneration({...videoInput, mode:'i2v',
+    references:['image-a','image-b'].map(assetId=>({kind:'asset',assetId,role:'first_frame'}))},principal,deps), (error:unknown) => {
+    assert.ok(error instanceof AgentApiError);
+    assert.equal(error.code, 'REFERENCE_INVALID');
+    assert.deepEqual(error.nextAction, {type:'check_image_roles',tool:'get_model_details'});
+    assert.match(error.message, /opening frame without identifying which image, ask which one/);
+    return true;
+  });
+  assert.equal(captures.priced.length, 0);
+  assert.equal(captures.inserted.length, 0);
+});
+
 test('valid video and image requests persist immutable exact quotes before returning', async () => {
   for (const [input, expectedPrice] of [[videoInput, 125], [imageInput, 45]] as const) {
     const { deps, captures } = baseDependencies();

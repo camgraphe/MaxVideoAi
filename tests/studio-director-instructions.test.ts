@@ -116,6 +116,7 @@ test('director sends creative purpose, current help and live quote rules with it
       assert.equal(names.includes('export_prepare'),enabled);
       if (enabled) {
         assert.match(instructions,/Timeline.*collapse/i);
+        assert.match(instructions,/Ask once before preparation if context leaves a frame or image trade-off undecided/i);
         assert.match(instructions,/extension.*edits/i);
         assert.match(instructions,/voice cloning.*owned sample/i);
         assert.match(instructions,/songs.*effects.*ambience.*soundtracks/i);
@@ -244,7 +245,7 @@ test('Studio scopes the recognizable-person edit preference to compatible video 
     const director=createStudioConversationDirector({mediaEnabled:true,createResponse:async params=>{
       const input=JSON.stringify(params.input);
       if(refs.length) {
-        assert.match(input,/including a recognizable person, recommend Wan 3, then Wan 3 Prime, then Luma Ray 3.2/);
+        assert.match(input,/including a recognizable person, recommend Wan 3, then Wan 3 Prime, then Kling 3\.0 Omni Pro/);
         assert.match(input,/only when available and compatible with the operation, source and requested settings/);
         assert.match(input,/Honor an explicit model choice/);
         assert.match(input,/does not apply to text-only or product\/ad shots without recognizable people/);

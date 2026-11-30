@@ -1,8 +1,12 @@
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { registerCompareGenerationPricesTool } from '../frontend/src/server/mcp/tools/compare-generation-prices';
 import { studioCurrentComparisonReply } from '../frontend/src/server/studio/conversation-current-comparison-reply';
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getFalEngineById } from "../frontend/src/config/falEngines";
-import { compareGenerationPrices } from "../frontend/src/server/agent-api/generation-price-comparison";
+import { compareGenerationPrices, type GenerationPriceComparison } from "../frontend/src/server/agent-api/generation-price-comparison";
 import type { GenerationPricingReadDependencies } from "../frontend/src/server/agent-api/generation-pricing-read";
 import type { AgentPublicGenerationEngine } from "../frontend/src/server/agent-api/model-catalog";
 
@@ -120,7 +124,10 @@ test('a rejected image-to-video selection returns exact role and parameter facts
 test('pricing outages are not cached as a proven incompatible input',async()=>{
   const {AgentApiError}=await import('../frontend/src/server/agent-api/errors');
   await assert.rejects(compareGenerationPrices({...input,candidateModelIds:['seedance-2-5']},actor,dependencies({priceGeneration:async()=>{throw new AgentApiError('ENGINE_UNAVAILABLE','Pricing unavailable',true);}})),(error:any)=>{
-    assert.equal(error.nextAction.constraintMismatch,false);return true;
+    assert.equal(error.nextAction.constraintMismatch,false);
+    assert.equal(error.nextAction.priceLookupRejected,true);
+    assert.match(error.message,/pricing lookup/i);
+    return true;
   });
 });
 
@@ -158,6 +165,7 @@ test("a sound mismatch is not diagnosed as an unsupported duration", async () =>
     const failure = error as {nextAction: Record<string, any>};
     assert.equal(failure.nextAction?.durationMismatch, false);
     assert.equal(failure.nextAction?.models[0].audio, 'always_generated');
+    assert.deepEqual(failure.nextAction?.validationFailures.map((item: {field: string}) => item.field), ['audio']);
     return true;
   });
 });
@@ -591,7 +599,7 @@ test('Studio recommends compatible edit models for the actual clip and keeps an 
   const source={assetId:'ma_'+'a'.repeat(32),mediaKind:'video' as const,role:'source' as const,width:1080,height:1920,durationSec:4.132,
     storageUrl:'https://cdn.maxvideoai.com/source.mov',mimeType:'video/quicktime',sizeBytes:100000};
   const refs=[{kind:'asset' as const,role:'source' as const,assetId:source.assetId}];
-  const amounts:Record<string,number>={'gemini-omni-flash':36,'wan-3':72,'wan-3-prime':109,'luma-ray-3-2':118};
+  const amounts:Record<string,number>={'gemini-omni-flash':36,'wan-3':72,'wan-3-prime':109,'luma-ray-3-2':118,'kling-o3-pro':130,'kling-o3-standard':115};
   const priced=dependencies({
     listPublicEngines:async()=>Object.keys(amounts).map(candidate),resolveGenerationReferences:async()=>[source],
     priceGeneration:async(request,tier)=>({priceCents:amounts[request.engineId],currency:'USD',membershipTier:tier,pricingSnapshot:{totalCents:amounts[request.engineId],currency:'USD',membershipTier:tier}}),
@@ -599,7 +607,22 @@ test('Studio recommends compatible edit models for the actual clip and keeps an 
   const compare=(message:string,settings:Record<string,number|string>={},candidateModelIds?:string[])=>compareGenerationPrices({
     surface:'video',mode:'v2v',prompt:'Make the hair glow.',settings,references:refs,candidateModelIds,studioEdit:studioEditComparisonPolicy(message)},actor,priced);
   const ordinary=await compare('J’aimerais que mes cheveux prennent feu dans la vidéo');
-  assert.deepEqual(ordinary.options.slice(0,2).map(option=>option.modelId),['wan-3','wan-3-prime'],JSON.stringify(ordinary.unavailable));
+  assert.deepEqual(ordinary.options.map(option=>option.modelId),['wan-3','wan-3-prime','kling-o3-pro'],JSON.stringify(ordinary.unavailable));
+  const kling = ordinary.options[2];
+  assert.equal(kling.operation, 'kling-edit');
+  assert.equal(kling.settings.resolution, '1080p');
+  assert.deepEqual(kling.references, refs);
+  const hd = await compare('Retouche en 720p', {resolution:'720p'});
+  assert.deepEqual(hd.options.map(option=>option.modelId), ['wan-3','wan-3-prime','kling-o3-standard']);
+  assert.equal(hd.options[2].operation, 'kling-edit');
+  const luma = await compare('Utilise Luma pour retoucher ma vidéo', {}, ['luma-ray-3-2']);
+  assert.deepEqual(luma.options.map(option=>option.modelId), ['luma-ray-3-2']);
+  const tooLong = await compareGenerationPrices({
+    surface:'video', mode:'v2v', prompt:'Edit this clip', settings:{}, references:refs,
+    studioEdit:studioEditComparisonPolicy('Edit this clip'),
+  }, actor, {...priced, resolveGenerationReferences:async()=>[{...source, durationSec:16}]});
+  assert.ok(tooLong.unavailable.some(row=>row.modelId==='kling-o3-pro' && row.code==='REFERENCE_INVALID'));
+  assert.ok(!tooLong.options.some(row=>row.modelId==='kling-o3-pro'));
   for(const wan of ordinary.options.slice(0,2)){
     assert.equal(wan.settings.durationSec,4);assert.equal(wan.settings.aspectRatio,'9:16');
     assert.deepEqual(wan.references,refs);
@@ -612,4 +635,146 @@ test('Studio recommends compatible edit models for the actual clip and keeps an 
   const explicit=await compare('Wan 3, sortie en 5 secondes et en 16:9',{durationSec:5,aspectRatio:'16:9'},['wan-3']);
   assert.equal(explicit.options[0].settings.durationSec,5);assert.equal(explicit.options[0].settings.aspectRatio,'16:9');
   await assert.rejects(compare('Exact output required',{durationSec:4.132},['wan-3']),{code:'PARAMETER_INVALID'});
+});
+
+test('empty original settings have the same meaning as an omitted baseline through the directory MCP tool', async () => {
+  const server = new McpServer({ name: 'comparison-test', version: '1' });
+  const owner = { authMethod: 'oauth' as const, userId: 'owner', clientId: 'client', emailVerified: true };
+  registerCompareGenerationPricesTool(server, owner, {
+    getAccountStatus: async () => { throw new Error('unexpected account read'); },
+    getModelDetails: async () => { throw new Error('unexpected details read'); },
+    listModels: async () => [],
+    recommendModels: async () => ({ recommendations: [], nextAction: 'clarify_requirements' }),
+    compareGenerationPrices: (request, principal) => compareGenerationPrices(request, principal, dependencies()),
+  }, 'openai-directory');
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'comparison-replay', version: '1' });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  try {
+    for (const baselineSettings of [undefined, null, {}, { audio: null, durationSec: null }, { audio: false }]) {
+      const result = await client.callTool({
+        name: 'compare_generation_prices',
+        arguments: { ...input, baselineSettings },
+      });
+      if (baselineSettings?.audio === false) {
+        assert.equal(result.isError, true);
+        assert.equal((result.structuredContent as any)?.error.code, 'PARAMETER_INVALID');
+      } else {
+        assert.ok(!result.isError, JSON.stringify(baselineSettings));
+        assert.equal((result.structuredContent as any)?.options.length, 3);
+      }
+    }
+    const named = await client.callTool({
+      name: 'compare_generation_prices',
+      arguments: { ...input, baselineModelId: 'wan-3', baselineSettings: { durationSec: 6 } },
+    });
+    assert.ok(!named.isError);
+    assert.equal((named.structuredContent as any)?.baseline?.settings.durationSec, 6);
+  } finally {
+    await client.close();
+    await server.close();
+  }
+});
+
+test('a mix of invalid input and failed pricing never attributes every candidate to the tariff lookup', async () => {
+  await assert.rejects(compareGenerationPrices({
+    ...input, settings: { durationSec: 12, audio: false }, candidateModelIds: ['minimax-h3', 'wan-3'],
+  }, actor, dependencies({ priceGeneration: async () => { throw new Error('fixture'); } })), (error: any) => {
+    assert.equal(error.nextAction.constraintMismatch, false);
+    assert.equal(error.nextAction.priceLookupRejected, undefined);
+    return true;
+  });
+});
+
+test('four owned images can guide one clip together but cannot all be its first frame', async () => {
+  const imageIds = ['photo-a', 'photo-b', 'photo-c', 'photo-d'];
+  const models = ['wan-3', 'seedance-2-5'];
+  const deps = dependencies({
+    listPublicEngines: async () => models.map(candidate),
+    resolveGenerationReferences: async request => request.references.map(ref => {
+      assert.equal(ref.kind, 'asset');
+      const assetId = (ref as {assetId: string}).assetId;
+      return { assetId, role: ref.role, mediaKind: 'image', storageUrl: 'https://fixture.invalid/' + assetId,
+        width: 1920, height: 1080, mimeType: 'image/png', sizeBytes: 250000 };
+    }),
+  });
+  for (const mode of ['i2v', 'ref2v'] as const) {
+    const role = mode === 'i2v' ? 'first_frame' : 'reference';
+    const result = compareGenerationPrices({
+      ...input, mode, candidateModelIds: models, settings: {durationSec: 6, resolution: '1080p'},
+      references: imageIds.map(assetId => ({ kind: 'asset', assetId, role })),
+    }, actor, deps);
+    if (mode === 'i2v') {
+      await assert.rejects(result, (error: any) => {
+        assert.deepEqual(error.nextAction?.validationFailures.map((item: {field: string}) => item.field), ['references', 'references']);
+        return true;
+      });
+    } else {
+      assert.deepEqual((await result).options.map(option => option.modelId), models);
+    }
+  }
+});
+
+test('plugin compares a set of owned photos as guides for one shot and preserves explicitly pinned frames', async t => {
+  const models = ['wan-3-prime', 'seedance-2-5'];
+  const ids = ['photo-d', 'photo-b', 'photo-c', 'photo-a'];
+  const owner = {authMethod:'oauth' as const, userId:'owner', clientId:'client', emailVerified:true};
+  let reads = 0;
+  const deps = dependencies({
+    listPublicEngines: async () => models.map(candidate),
+    resolveGenerationReferences: async request => {
+      reads++;
+      return request.references.map(ref => {
+        assert.ok(ref.kind === 'asset');
+        return {assetId:ref.assetId, role:ref.role, slot:ref.slot, mediaKind:'image',
+          storageUrl:'https://fixture.invalid/' + ref.assetId, width:1920, height:1080, mimeType:'image/png', sizeBytes:250000};
+      });
+    },
+  });
+  const server = new McpServer({name:'image-intent',version:'1'});
+  registerCompareGenerationPricesTool(server, owner, {
+    getAccountStatus: async () => { throw new Error('unexpected wallet read'); },
+    getModelDetails: async () => { throw new Error('unexpected details read'); },
+    listModels: async () => [],
+    recommendModels: async () => ({recommendations:[],nextAction:'clarify_requirements'}),
+    compareGenerationPrices: (request,principal) => compareGenerationPrices(request,principal,deps),
+  }, 'openai-directory');
+  const [a,b] = InMemoryTransport.createLinkedPair();
+  const client = new Client({name:'replay',version:'1'});
+  await server.connect(b);
+  await client.connect(a);
+  t.after(async () => { await client.close(); await server.close(); });
+  const compare = async (roles: ('reference'|'first_frame'|'last_frame')[], candidateModelIds=models) => {
+    const result = await client.callTool({name:'compare_generation_prices', arguments:{
+      ...input, mode:'i2v', settings:{durationSec:6,resolution:'1080p'}, candidateModelIds,
+      references:roles.map((role,i)=>({kind:'asset',assetId:ids[i],role})),
+    }});
+    assert.ok(!result.isError, JSON.stringify(result.structuredContent));
+    return result.structuredContent as GenerationPriceComparison;
+  };
+  for (const roles of [['reference'], ['reference','reference'], Array(4).fill('first_frame')] as const) {
+    const result = await compare([...roles]);
+    assert.ok(result.options.length > 0);
+    for (const option of result.options) {
+      assert.equal(option.mode,'ref2v');
+      assert.equal(option.referenceCount,roles.length);
+      assert.ok(option.references.every(ref => ref.role === 'reference'));
+      if (option.modelId === 'wan-3-prime') assert.deepEqual(option.references.map(ref=>ref.kind==='asset'&&ref.assetId),ids.slice(0,roles.length));
+    }
+  }
+  for (const roles of [['first_frame'], ['first_frame','last_frame']] as const) {
+    const result = await compare([...roles],['seedance-2-5']);
+    assert.equal(result.options[0].mode,'i2v');
+    assert.deepEqual(result.options[0].references.map(ref=>ref.role),roles);
+  }
+  assert.equal(reads,5,'each selection resolves its private assets only once');
+  const sixteenGuides = { ...input, mode:'i2v', settings:{durationSec:6,resolution:'1080p'},
+    references:Array.from({length:16}, (_,i)=>({kind:'asset',assetId:'image-'+i,role:'first_frame'})) };
+  const accepted = await client.callTool({name:'compare_generation_prices', arguments:{...sixteenGuides,candidateModelIds:['seedance-2-5']}});
+  assert.ok(!accepted.isError);
+  assert.equal((accepted.structuredContent as GenerationPriceComparison).options[0].referenceCount,16);
+  const overCapacity = await client.callTool({name:'compare_generation_prices', arguments:{...sixteenGuides,candidateModelIds:['wan-3-prime']}});
+  assert.equal(overCapacity.isError,true,'must keep the entire set and the named model');
+  assert.equal((overCapacity.structuredContent as any).error.nextAction.mode,'ref2v');
 });

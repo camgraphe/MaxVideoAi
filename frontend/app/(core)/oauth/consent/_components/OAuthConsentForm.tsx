@@ -1,8 +1,11 @@
 import { Button } from '@/components/ui/Button';
-import { LEGAL_MIN_AGE } from '@/lib/legal-policy';
-import { MCP_OAUTH_CONSENT_COPY as copy } from '../_lib/consent-copy';
+import type { AppLocale } from '@/i18n/locales';
+import { localizePathFromEnglish } from '@/lib/i18n/paths';
+import { MCP_OAUTH_CONSENT_COPY } from '../_lib/consent-copy';
 
 type OAuthConsentFormProps = {
+  locale: AppLocale;
+  ageStatement: string;
   authorizationId: string;
   connectionBindingToken?: string | null;
   clientName: string;
@@ -12,6 +15,8 @@ type OAuthConsentFormProps = {
 };
 
 export function OAuthConsentForm({
+  locale,
+  ageStatement,
   authorizationId,
   connectionBindingToken,
   clientName,
@@ -19,8 +24,9 @@ export function OAuthConsentForm({
   redirectUri,
   scopes,
 }: OAuthConsentFormProps) {
+  const copy = MCP_OAUTH_CONSENT_COPY[locale];
   return (
-    <main className="container-page flex min-h-screen max-w-2xl items-center py-12">
+    <main lang={locale} className="container-page flex min-h-screen max-w-2xl items-center py-12">
       <section className="w-full rounded-card border border-border bg-surface p-6 shadow-card sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">{copy.eyebrow}</p>
         <h1 className="mt-2 text-3xl font-semibold text-text-primary">{copy.title}</h1>
@@ -40,6 +46,8 @@ export function OAuthConsentForm({
           </p>
         </div>
 
+        <p className="mt-5 text-sm leading-6 text-text-secondary">{copy.afterApproval}</p>
+
         <form action="/api/oauth/decision" method="post" className="mt-6 flex flex-wrap gap-3">
           <input type="hidden" name="authorization_id" value={authorizationId} />
           {connectionBindingToken ? (
@@ -48,8 +56,8 @@ export function OAuthConsentForm({
           <label className="flex w-full items-start gap-3 text-sm text-text-secondary">
             <input type="checkbox" name="age_confirmed" value="true" required className="mt-1" />
             <span>
-              I confirm I am at least {LEGAL_MIN_AGE} years old and have reached the age of legal majority in my country,
-              as required by the <a href="/legal/terms" target="_blank" rel="noopener noreferrer" className="text-brand underline">Terms of Service</a>.
+              {ageStatement}{' '}
+              <a href={localizePathFromEnglish(locale, '/legal/terms')} target="_blank" rel="noopener noreferrer" className="text-brand underline">{copy.termsLabel}</a>
             </span>
           </label>
           <Button type="submit" name="decision" value="approve">

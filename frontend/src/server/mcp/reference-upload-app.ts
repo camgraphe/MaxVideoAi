@@ -2,16 +2,19 @@ import { MAXVIDEOAI_WIDGET_DOMAIN } from '@/server/mcp/widget-metadata';
 import type { McpDistributionProfile } from '@/server/mcp/distribution-profile';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
+import { REFERENCE_UPLOAD_COPY } from './reference-upload-copy';
+import { buildReferenceUploadAppV3Html, REFERENCE_UPLOAD_V3_CONNECT_DOMAINS } from './reference-upload-app-v3';
 import { buildLegacyReferenceUploadAppHtml } from '@/server/mcp/reference-upload-app-legacy';
 import {
   buildReferenceUploadAppV2Html,
   REFERENCE_UPLOAD_V2_CONNECT_DOMAINS,
 } from '@/server/mcp/reference-upload-app-v2';
 
-export const REFERENCE_UPLOAD_APP_URI = 'ui://maxvideoai/reference-upload-v3.html';
+export const REFERENCE_UPLOAD_APP_URI = 'ui://maxvideoai/reference-upload-v4.html';
 export const LEGACY_REFERENCE_UPLOAD_APP_URIS = [
   'ui://maxvideoai/reference-upload-v2.html',
   'ui://maxvideoai/reference-upload-v1.html',
+  'ui://maxvideoai/reference-upload-v3.html',
 ] as const;
 
 const CONNECT_DOMAINS = [
@@ -51,7 +54,7 @@ export function buildReferenceUploadAppHtml(): string {
   </head>
   <body>
     <main class="card">
-      <h1>Import private references</h1>
+      <h1 id="heading">Import private references</h1>
       <p id="summary">Choose up to 8 files. They are saved in your connected MaxVideoAI library.</p>
       <label for="files"><span id="selection">Choose files</span></label>
       <input id="files" type="file" multiple />
@@ -65,6 +68,22 @@ export function buildReferenceUploadAppHtml(): string {
       const upload = document.getElementById('upload');
       const error = document.getElementById('error');
       const results = document.getElementById('results');
+      const messages = ${JSON.stringify(REFERENCE_UPLOAD_COPY)};
+      let copy = messages.en;
+
+      function setLanguage(value) {
+        if (typeof value !== 'string') return;
+        const language = value.toLowerCase().split(/[-_]/)[0];
+        const locale = language === 'fr' || language === 'es' ? language : 'en';
+        copy = messages[locale];
+        document.documentElement.lang = locale;
+        document.title = copy.title;
+        document.getElementById('heading').textContent = copy.title;
+        document.getElementById('summary').textContent = copy.summary;
+        upload.textContent = copy.add;
+        if (!input.files?.length && !hasUploadedBatch) selection.textContent = copy.choose;
+      }
+
       let handoff = null;
       let requestId = 1;
       let initialized = false;
@@ -213,19 +232,19 @@ export function buildReferenceUploadAppHtml(): string {
         if (uploadInProgress) return;
         const files = Array.from(input.files || []);
         if (files.length > 8) {
-          error.textContent = 'Choose no more than 8 files.';
+          error.textContent = copy.tooMany;
           input.value = '';
-          selection.textContent = 'Choose files';
+          selection.textContent = copy.choose;
           upload.disabled = true;
           return;
         }
         if (handoff && files.some((file) => file.size < 1 || file.size > handoff.maxBytes)) {
-          error.textContent = 'One or more files exceed the private upload limit.';
+          error.textContent = copy.invalidSize;
           upload.disabled = true;
           return;
         }
         error.textContent = '';
-        selection.textContent = files.length ? files.length + ' file(s) selected' : 'Choose files';
+        selection.textContent = files.length ? copy.selected.replace('{n}', String(files.length)) : copy.choose;
         upload.disabled = files.length < 1 || !handoff;
       });
 
@@ -257,12 +276,12 @@ export function buildReferenceUploadAppHtml(): string {
               assets.push(asset);
               importedAssets.set(asset.assetId, asset);
               const item = document.createElement('li');
-              item.textContent = file.name + ' — ready';
+              item.textContent = file.name + ' — ' + copy.ready;
               results.appendChild(item);
             } catch (uploadError) {
               failures.push({ index, fileName: file.name });
               const item = document.createElement('li');
-              item.textContent = file.name + ' — failed';
+              item.textContent = file.name + ' — ' + copy.failed;
               item.className = 'error';
               results.appendChild(item);
             }
@@ -272,9 +291,9 @@ export function buildReferenceUploadAppHtml(): string {
             // Include earlier successes when reporting a retried file.
             await reportAssets(Array.from(importedAssets.values()));
           }
-          selection.textContent = assets.length + ' reference(s) ready';
+          selection.textContent = copy.totalReady.replace('{n}', String(assets.length));
           error.textContent = failures.length
-            ? failures.length + ' file(s) failed. Select only those files to retry.'
+            ? copy.retry.replace('{n}', String(failures.length))
             : '';
         } finally {
           uploadInProgress = false;
@@ -300,16 +319,18 @@ export function buildReferenceUploadAppHtml(): string {
       }, { passive: true });
 
       async function connect() {
-        await request('ui/initialize', {
+        const init = await request('ui/initialize', {
           appInfo: { name: 'MaxVideoAI private reference import', version: '1.0.0' },
           appCapabilities: {},
           protocolVersion: '2026-01-26',
         });
+        setLanguage(init?.hostContext?.locale);
         notify('ui/notifications/initialized');
         initialized = true;
         void initialized;
       }
 
+      setLanguage(window.openai?.locale || navigator.language);
       if (window.openai?.toolOutput) renderHandoff(window.openai.toolOutput);
       void connect().catch(() => undefined);
     </script>
@@ -320,7 +341,8 @@ export function buildReferenceUploadAppHtml(): string {
 export function registerReferenceUploadApp(server: McpServer, profile: McpDistributionProfile = 'direct'): void {
   const domain = profile === 'openai-directory' ? MAXVIDEOAI_WIDGET_DOMAIN : undefined;
   const resources = [
-    { uri: REFERENCE_UPLOAD_APP_URI, name: 'maxvideoai-reference-upload-3', html: buildReferenceUploadAppHtml, connectDomains: CONNECT_DOMAINS },
+    { uri: REFERENCE_UPLOAD_APP_URI, name: 'maxvideoai-reference-upload-4', html: buildReferenceUploadAppHtml, connectDomains: CONNECT_DOMAINS },
+    { uri: LEGACY_REFERENCE_UPLOAD_APP_URIS[2], name: 'maxvideoai-reference-upload-3', html: buildReferenceUploadAppV3Html, connectDomains: REFERENCE_UPLOAD_V3_CONNECT_DOMAINS },
     { uri: LEGACY_REFERENCE_UPLOAD_APP_URIS[0], name: 'maxvideoai-reference-upload-1', html: buildReferenceUploadAppV2Html, connectDomains: REFERENCE_UPLOAD_V2_CONNECT_DOMAINS },
     { uri: LEGACY_REFERENCE_UPLOAD_APP_URIS[1], name: 'maxvideoai-reference-upload-2', html: buildLegacyReferenceUploadAppHtml, connectDomains: REFERENCE_UPLOAD_V2_CONNECT_DOMAINS },
   ];

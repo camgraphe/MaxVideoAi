@@ -231,6 +231,7 @@ export type AgentModelModeDetails = Readonly<{
 }>;
 
 export type AgentModelDetails = Readonly<{
+  videoImageGuidance?: string;
   id: string;
   label: string;
   slug: string;

@@ -68,6 +68,7 @@ test('recordMcpEvent inserts an allowlisted payload with positional parameters',
 
   assert.equal(recorded, true);
   assert.match(capturedSql, /INSERT INTO mcp_audit_events/);
+  assert.doesNotMatch(capturedSql, /RETURNING/);
   assert.deepEqual(capturedParams, [
     'tool_discovery',
     'user-1',
@@ -146,4 +147,30 @@ test('audit storage failures never change the caller result', async () => {
 test('runtime schema exports MCP schema bootstrap', () => {
   const schemaIndex = readFileSync(join(process.cwd(), 'frontend/src/lib/schema.ts'), 'utf8');
   assert.match(schemaIndex, /ensureMcpSchema/);
+});
+
+test('a diagnostic can join its exact audit event even when inserts interleave or logging fails', async () => {
+  const input = {
+    eventType: 'tool_call' as const, userId: 'user', oauthClientId: null, tool: 'compare_generation_prices',
+    outcome: 'failure' as const, surface: 'video' as const, engineId: null, errorCode: 'PARAMETER_INVALID',
+  };
+  let queryCount = 0;
+  const ids: string[] = [];
+  const deps = {
+    ensureSchema: async () => undefined,
+    executor: { async query<T>(sql: string) {
+      assert.match(sql, /RETURNING id::text/);
+      queryCount++;
+      const id = String(9007199254740993n + BigInt(queryCount));
+      await Promise.resolve();
+      return [{ id }] as T[];
+    } },
+  };
+  const observed = await Promise.all([1, 2].map(() => recordMcpEvent(input, deps, id => {
+    ids.push(id);
+    throw new Error('logger unavailable');
+  })));
+  assert.deepEqual(observed, [true, true]);
+  assert.deepEqual(ids.sort(), ['9007199254740994', '9007199254740995']);
+  assert.equal(queryCount, 2);
 });

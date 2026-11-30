@@ -170,6 +170,20 @@ the capability cannot bypass ownership checks on the underlying session.
    selected file fails.
 6. Never expose capability URLs, raw local paths, or internal IDs in normal chat.
 
+## Host language and existing attachments — 29 November 2026
+
+When the chat already contains a usable, authorized attachment, import it directly
+and reuse the returned asset ID. A file still on the user's device goes through the
+private picker or the previously documented fallback available to that host.
+
+The picker at `ui://maxvideoai/reference-upload-v4.html` displays English,
+French or Spanish. It uses the host language from initialization when available
+and falls back to the initial host/browser language. The v1, v2 and v3 URIs
+continue serving their original documents. The rendered SHA-256 for v3 is
+`3c8941079cfbec74e7807c14ea86745cedc951a009aa712f5e16755ae7380fcc`.
+The widget regression executes a French-to-Spanish host initialization and
+exercises private uploads and partial retries offline.
+
 ## Verification
 
 Focused contracts live in:
