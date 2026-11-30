@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -16,6 +17,9 @@ import {
 } from "./helpers/disposable-postgres";
 import { addTopup, ProviderHarness } from "./helpers/mcp-paid-e2e-harness";
 
+const ownerFixtureId = '10000000-0000-4000-8000-000000000107';
+const foreignFixtureId = '10000000-0000-4000-8000-000000000108';
+
 test("image chat persists its intent and exact quote, resumes safely and leaves confirmation to the client", async (t) => {
   const pg = await startDisposablePostgres("studio-chat-turns");
   const previous = process.env.DATABASE_URL;
@@ -27,16 +31,18 @@ test("image chat persists its intent and exact quote, resumes safely and leaves 
     await pg.cleanup();
   });
   await createPaidGenerationTestSchema(pg.pool);
+  await acceptReferenceRights(ownerFixtureId, 'en');
+  await acceptReferenceRights(foreignFixtureId, 'en');
   await pg.pool.query(
     "CREATE TABLE studio_projects (id text PRIMARY KEY, user_id text NOT NULL, name text NOT NULL, deleted_at timestamptz)",
   );
   await pg.pool.query(
-    "INSERT INTO studio_projects VALUES ('project-a','owner','First image',NULL), ('project-b','owner','Other',NULL), ('project-foreign','foreign','Private',NULL)",
+    `INSERT INTO studio_projects VALUES ('project-a','${ownerFixtureId}','First image',NULL), ('project-b','${ownerFixtureId}','Other',NULL), ('project-foreign','${foreignFixtureId}','Private',NULL)`,
   );
   await pg.pool.query(
     readFileSync("neon/migrations/50_studio_image_conversation.sql", "utf8"),
   );
-  await addTopup(pg.pool, "owner", 10000);
+  await addTopup(pg.pool, ownerFixtureId, 10000);
   await pg.pool.query(readFileSync("neon/migrations/51_studio_image_model_usage.sql", "utf8"));
   const entry = getFalEngineById("gpt-image-2");
   assert.ok(entry);
@@ -70,7 +76,7 @@ test("image chat persists its intent and exact quote, resumes safely and leaves 
     });
   const actor = {
     authMethod: "studio-session" as const,
-    userId: "owner",
+    userId: ownerFixtureId,
     projectId: "project-a",
     clientId: null,
   };
@@ -123,7 +129,7 @@ test("image chat persists its intent and exact quote, resumes safely and leaves 
       requestId: input.requestId,
       quoteId: turn.quote.quoteId,
       confirmed: true,
-      userId: "foreign",
+      userId: foreignFixtureId,
     }),
     /unrecognized/i,
   );
@@ -192,7 +198,7 @@ test("image chat persists its intent and exact quote, resumes safely and leaves 
     CREATE TABLE media_assets (id text PRIMARY KEY, public_id text, user_id text, kind text, url text, mime_type text, size_bytes bigint, width int, height int, status text, deleted_at timestamptz, metadata jsonb, source_job_id text, source_output_id text, thumb_url text, preview_url text)`);
   const assetId = "ma_" + "a".repeat(32);
   await pg.pool.query(
-    `INSERT INTO media_assets (id, public_id, user_id, kind, url, mime_type, size_bytes, width, height, status, metadata) VALUES ('asset-owned',$1,'owner','image','https://cdn.maxvideoai.com/first-reference.png','image/png',1024,1024,1024,'ready','{}')`,
+    `INSERT INTO media_assets (id, public_id, user_id, kind, url, mime_type, size_bytes, width, height, status, metadata) VALUES ('asset-owned',$1,'${ownerFixtureId}','image','https://cdn.maxvideoai.com/first-reference.png','image/png',1024,1024,1024,'ready','{}')`,
     [assetId],
   );
   const withRef = await service.submit({

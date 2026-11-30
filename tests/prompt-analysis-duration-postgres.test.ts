@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {randomUUID} from 'node:crypto';
@@ -12,6 +13,8 @@ import sharp from '../frontend/node_modules/sharp';
 import {getDb} from '../frontend/src/lib/db';
 import {createPaidGenerationTestSchema,startDisposablePostgres} from './helpers/disposable-postgres';
 
+const ownerFixtureId = '10000000-0000-4000-8000-000000000106';
+
 Object.assign(process.env,{ASSET_HOST_ALLOWLIST:'fixture-media.test',FAL_KEY:'fixture',ALIBABA_MODEL_STUDIO_API_KEY:'fixture',ALIBABA_MODEL_STUDIO_ADMIN_ONLY:'false',ALIBABA_MODEL_STUDIO_ENABLED:'true',ALIBABA_MODEL_STUDIO_PUBLIC_ROUTING_ENABLED:'true',
   PROMPT_ASSISTANCE_PERCEPTION_ENABLED:'true',STUDIO_ASSISTANCE_ENABLED:'true',STUDIO_MEDIA_ANALYSIS_ENABLED:'true',STUDIO_MEDIA_ANALYSIS_APPROVED_POLICY:'duration-fixture',
   STUDIO_MEDIA_ANALYSIS_POLICY_JSON:JSON.stringify({version:'duration-fixture',processingNanoUsdPerSecond:100_000,marginPercent:1,video:{maxInputTokens:12000,maxOutputTokens:2200},audio:{maxInputTokens:4096,maxOutputTokens:1200,rateVersion:'fixture',textInputNanoUsd:2500,audioInputNanoUsd:32000,textOutputNanoUsd:10000}})});
@@ -20,13 +23,14 @@ test('Milo cost review verifies an older owned Wan Modify output without using r
   const pg=await startDisposablePostgres('milo-duration');const prior=process.env.DATABASE_URL;process.env.DATABASE_URL=pg.databaseUrl;
   t.after(async()=>{await getDb().end();if(prior===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=prior;await pg.cleanup();});
   await createPaidGenerationTestSchema(pg.pool);
+  await acceptReferenceRights(ownerFixtureId, 'en');
   await pg.pool.query(`CREATE TABLE studio_projects(id text PRIMARY KEY,user_id text,deleted_at timestamptz);
     CREATE TABLE engine_settings(engine_id text,options jsonb,pricing jsonb,updated_at timestamptz,updated_by text);
     CREATE TABLE engine_overrides(engine_id text,active boolean,availability text,status text,latency_tier text);
     CREATE TABLE job_outputs(id text PRIMARY KEY,job_id text,user_id text,kind text,url text,storage_url text,mime_type text,status text,metadata jsonb,width int,height int,updated_at timestamptz);
     CREATE TABLE media_assets(id text PRIMARY KEY,public_id text,user_id text,kind text,url text,mime_type text,status text,metadata jsonb,deleted_at timestamptz,source_job_id text,source_output_id text,width int,height int,updated_at timestamptz);`);
   for(const name of ['54_studio_assistance_ledger.sql','62_studio_assistance_resolutions.sql','63_studio_assistance_credits.sql','64_studio_media_analysis.sql','85_prompt_assistance.sql','86_milo_three_levels.sql','87_milo_runtime_bounds.sql','96_milo_lite_output_allowance.sql','89_composer_reference_analysis.sql'])await pg.pool.query(readFileSync('neon/migrations/'+name,'utf8'));
-  const user='duration-owner',job='duration-job',output='duration-job:video:0',url='https://fixture-media.test/original.mp4';
+  const user=ownerFixtureId,job='duration-job',output='duration-job:video:0',url='https://fixture-media.test/original.mp4';
   await pg.pool.query("INSERT INTO app_jobs(job_id,user_id,engine_id,status,duration_sec) VALUES($1,$2,'wan-3-prime','completed',24)",[job,user]);
   await pg.pool.query("INSERT INTO job_outputs(id,job_id,user_id,kind,url,mime_type,status,metadata,width,height) VALUES($1,$2,$3,'video',$4,'video/mp4','ready','{}',720,1280)",[output,job,user,url]);
   const {chooseStudioAssistance}=await import('../frontend/src/server/studio/assistance-ledger');

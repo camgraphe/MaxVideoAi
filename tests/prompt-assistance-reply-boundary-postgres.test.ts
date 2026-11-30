@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {randomUUID} from 'node:crypto';
@@ -32,7 +33,12 @@ test('provider destination is frozen before dispatch; conversation output never 
  const policy=studioAssistancePolicy({STUDIO_ASSISTANCE_ENABLED:'true'});
  const deps={policy,buildContext:async(userId:string,input:ReturnType<typeof request>)=>buildPromptAssistanceContext(userId,input,{catalog}),count:async()=>100};
  const row=async(id:string)=>(await pg.pool.query('SELECT * FROM prompt_assistance_requests WHERE request_id=$1',[id])).rows[0];
- const owner=async()=>{const id=randomUUID();await chooseStudioAssistance(id,{action:'select_luna',expectedRevision:0},policy);return id;};
+ const owner=async()=>{
+  const id=randomUUID();
+  await acceptReferenceRights(id,'en');
+  await chooseStudioAssistance(id,{action:'select_luna',expectedRevision:0},policy);
+  return id;
+ };
  await t.test('structured recommendation survives real worker settlement, session reload and recovery without another call',async()=>{
   const userId=await owner(),input=request();input.draft.engineId='seedance-2-5';input.draft.mode='ref2v';input.draft.workflow='references';
   const ref={type:'asset' as const,assetId:'ma_'+'a'.repeat(32),kind:'video' as const};

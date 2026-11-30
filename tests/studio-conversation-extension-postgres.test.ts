@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -97,6 +98,7 @@ test('one Studio extension request persists its plan, confirms one generation an
   const pg=await startDisposablePostgres('studio-extension-flow');const prior=process.env.DATABASE_URL;process.env.DATABASE_URL=pg.databaseUrl;
   t.after(async()=>{await getDb().end();if(prior===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=prior;await pg.cleanup();});
   await createPaidGenerationTestSchema(pg.pool);
+  await acceptReferenceRights(STUDIO_FIXTURE_OWNERS[0], 'en');
   for(const name of ['26_studio_projects.sql','42_studio_connected_montages.sql','50_studio_image_conversation.sql','51_studio_image_model_usage.sql','52_studio_conversation_runs.sql','53_studio_media_generation_scope.sql'])await pg.pool.query(readFileSync('neon/migrations/'+name,'utf8'));
   const actor={authMethod:'studio-session' as const,userId:STUDIO_FIXTURE_OWNERS[0],clientId:null,projectId:''};
   const project=await createStudioConversationProject(actor,{name:'Extend my clip',idempotencyKey:randomUUID()},{featureEnabled:true});actor.projectId=project.projectId;

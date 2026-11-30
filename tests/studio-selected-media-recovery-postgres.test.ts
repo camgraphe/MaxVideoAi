@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -87,6 +88,7 @@ test('selected media survives an interrupted canonical quote transaction and ret
   });
   await createPaidGenerationTestSchema(pg.pool);
   const userId = '00000000-0000-4000-8000-000000000085';
+  await acceptReferenceRights(userId, 'en');
   await pg.pool.query(`CREATE TABLE studio_projects(id text PRIMARY KEY,user_id text,name text,deleted_at timestamptz);
     CREATE TABLE studio_sequences(id text PRIMARY KEY);
     CREATE TABLE profiles(id uuid PRIMARY KEY,preferred_currency text);

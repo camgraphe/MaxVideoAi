@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -32,6 +33,7 @@ test('seven certified Audio packs use real canonical quotes, exact owned sources
     CREATE TABLE job_outputs(id text PRIMARY KEY,job_id text,user_id text,kind text,url text,storage_url text,mime_type text,status text,duration_sec double precision,width int,height int,metadata jsonb);
     CREATE TABLE media_assets(id text PRIMARY KEY,public_id text,user_id text,kind text,url text,mime_type text,width int,height int,size_bytes bigint,status text,deleted_at timestamptz,metadata jsonb,source_job_id text,source_output_id text);`);
   const userId='00000000-0000-4000-8000-000000000098';
+  await acceptReferenceRights(userId, 'en');
   await pg.pool.query("INSERT INTO profiles VALUES ($1,'usd');",[userId]);
   await pg.pool.query("INSERT INTO studio_projects VALUES ('audio',$1,'Audio',NULL),('other',$1,'Other',NULL)",[userId]);
   await pg.pool.query("INSERT INTO app_receipts(user_id,type,amount_cents,currency) VALUES ($1,'topup',10000,'USD')",[userId]);

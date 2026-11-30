@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -11,6 +12,10 @@ import { createStudioImageGenerationService } from '../frontend/src/server/studi
 import { createPaidGenerationTestSchema, startDisposablePostgres } from './helpers/disposable-postgres';
 import { addTopup } from './helpers/mcp-paid-e2e-harness';
 
+const ownerFixtureId = '10000000-0000-4000-8000-000000000107';
+const foreignFixtureId = '10000000-0000-4000-8000-000000000108';
+const artistFixtureId = '10000000-0000-4000-8000-000000000111';
+
 test('saved labels survive failed renewal, immutable replay and history without granting foreign asset access', async t => {
   const pg = await startDisposablePostgres('studio-reference-mentions');
   const previous = process.env.DATABASE_URL;
@@ -22,25 +27,28 @@ test('saved labels survive failed renewal, immutable replay and history without 
     await pg.cleanup();
   });
   await createPaidGenerationTestSchema(pg.pool);
+  await acceptReferenceRights(ownerFixtureId, 'en');
+  await acceptReferenceRights(artistFixtureId, 'en');
+  await acceptReferenceRights(foreignFixtureId, 'en');
   await pg.pool.query(`CREATE TABLE studio_projects(id text PRIMARY KEY,user_id text,name text,deleted_at timestamptz);
-    INSERT INTO studio_projects VALUES('project-labels','owner','Labels',NULL);
+    INSERT INTO studio_projects VALUES('project-labels','${ownerFixtureId}','Labels',NULL);
     CREATE TABLE job_outputs(id text PRIMARY KEY,job_id text,user_id text,status text,kind text,url text);
     CREATE TABLE media_assets(id text PRIMARY KEY,public_id text,user_id text,kind text,url text,mime_type text,size_bytes bigint,width int,height int,status text,deleted_at timestamptz,metadata jsonb,source_job_id text,source_output_id text,thumb_url text,preview_url text);`);
   for (const name of ['50_studio_image_conversation.sql', '51_studio_image_model_usage.sql']) await pg.pool.query(readFileSync('neon/migrations/' + name, 'utf8'));
-  await addTopup(pg.pool, 'owner', 10000);
+  await addTopup(pg.pool, ownerFixtureId, 10000);
   const imageA = 'ma_' + 'a'.repeat(32);
   const imageB = 'ma_' + 'b'.repeat(32);
   const foreign = 'ma_' + 'c'.repeat(32);
   for (const [index, assetId] of [imageA, imageB, foreign].entries()) await pg.pool.query(
     `INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,size_bytes,width,height,status,metadata) VALUES($1,$2,$3,'image',$4,'image/png',1024,1024,1024,'ready','{}')`,
-    [`asset-${index}`, assetId, index === 2 ? 'foreign' : 'owner', `https://cdn.maxvideoai.com/owned-${index}.png`],
+    [`asset-${index}`, assetId, index === 2 ? foreignFixtureId : ownerFixtureId, `https://cdn.maxvideoai.com/owned-${index}.png`],
   );
   const engine = getFalEngineById('gpt-image-2')!;
   const catalog = [{ engine: engine.engine, surface: 'image' as const, publicModes: ['t2i' as const, 'i2i' as const], modeCaps: Object.fromEntries(engine.modes.map(mode => [mode.mode, mode.ui])) }];
   const factory: ImageGenerationFactory = (actor, options) => createStudioImageGenerationService(actor, { ...options,
     prepareDependencies: { listPublicEngines: async () => catalog, resolveRequestExecutability: () => ({ executable: true, reason: 'available' }) },
   });
-  const actor = { authMethod: 'studio-session' as const, userId: 'owner', projectId: 'project-labels', clientId: null };
+  const actor = { authMethod: 'studio-session' as const, userId: ownerFixtureId, projectId: 'project-labels', clientId: null };
   let calls = 0;
   let observedHistory: ImageConversationHistoryTurn[] = [];
   const service = createImageConversationService(actor, { enabled: true, generationFactory: factory, director: async (input, history, refs) => {
@@ -110,11 +118,11 @@ test('saved labels survive failed renewal, immutable replay and history without 
   const recallB = 'ma_' + 'e'.repeat(32);
   for (const [id, template] of [[recallA,imageA],[recallB,imageB]]) {
     await pg.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,size_bytes,width,height,status,metadata)
-      SELECT $1,$1,'artist',kind,url,mime_type,size_bytes,width,height,status,metadata FROM media_assets WHERE public_id=$2`,[id,template]);
+      SELECT $1,$1,'${artistFixtureId}',kind,url,mime_type,size_bytes,width,height,status,metadata FROM media_assets WHERE public_id=$2`,[id,template]);
   }
-  await addTopup(pg.pool, 'artist', 1000);
-  await pg.pool.query("INSERT INTO studio_projects VALUES ('recall','artist','Retouche',NULL)");
-  const project = {...actor,userId:'artist',projectId:'recall'};
+  await addTopup(pg.pool, artistFixtureId, 1000);
+  await pg.pool.query(`INSERT INTO studio_projects VALUES ('recall','${artistFixtureId}','Retouche',NULL)`);
+  const project = {...actor,userId:artistFixtureId,projectId:'recall'};
   const seen: string[][] = [];
   const open = (context = project) => createImageConversationService(context,{enabled:true,generationFactory:factory,
     director:async (input,_history,refs) => {
@@ -142,15 +150,15 @@ test('saved labels survive failed renewal, immutable replay and history without 
   assert.deepEqual(new Set(seen.at(-1)),new Set([recallA,recallB]));
   // Seed a reopened project across multiple days, independently of the hourly pilot limit.
   const archiveProject = {...project,projectId:'recall-archive'};
-  await pg.pool.query("INSERT INTO studio_projects VALUES ('recall-archive','artist','Archives',NULL)");
+  await pg.pool.query(`INSERT INTO studio_projects VALUES ('recall-archive','${artistFixtureId}','Archives',NULL)`);
   const archivedInputs = [firstPhoto, {...plain('Deuxième photo'), references:[recallB],
     referenceMentions:[{assetId:recallB,label:'Image 2'}]}, ...Array.from({length:35},()=>plain('Décision neutre.'))];
   for (const [index, saved] of archivedInputs.entries()) await pg.pool.query(`INSERT INTO studio_image_turns
     (user_id,project_id,request_id,request_hash,input_json,draft_json,draft_reference_fingerprint,lease_id,lease_expires_at,state,created_at)
-    VALUES ('artist','recall-archive',$1,$2,$3,$4,$2,$5,clock_timestamp(),'ready',clock_timestamp()-interval '2 days'+$6*interval '1 minute')`,
+    VALUES ('${artistFixtureId}','recall-archive',$1,$2,$3,$4,$2,$5,clock_timestamp(),'ready',clock_timestamp()-interval '2 days'+$6*interval '1 minute')`,
     [saved.requestId,'a'.repeat(64),saved,{reply:'Noté.',image:null},randomUUID(),index]);
   assert.deepEqual(await readStudioProjectReferenceOrdinals(archiveProject),{image:2,video:0,audio:0});
-  assert.deepEqual(await readStudioProjectReferenceOrdinals({...archiveProject,userId:'foreign'}),{image:0,video:0,audio:0});
+  assert.deepEqual(await readStudioProjectReferenceOrdinals({...archiveProject,userId:foreignFixtureId}),{image:0,video:0,audio:0});
   const compare = await open(archiveProject).submit(plain('Compara Imagen 2 y 1.'));
   assert.deepEqual(seen.at(-1),[recallB,recallA]);
   assert.deepEqual(compare.references,[]);

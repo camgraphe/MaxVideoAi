@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
@@ -15,6 +16,9 @@ import {
 } from "./helpers/mcp-paid-e2e-harness";
 import { getFalEngineById } from "../frontend/src/config/falEngines";
 import type { AgentPublicGenerationEngine } from "../frontend/src/server/agent-api/model-catalog";
+
+const flareFixtureId = '10000000-0000-4000-8000-000000000109';
+const studioFixtureId = '10000000-0000-4000-8000-000000000110';
 
 for (const scenario of [
   { engineId: 'gpt-image-2-5-flare', mode: 'i2i' },
@@ -36,6 +40,8 @@ for (const scenario of [
     await pg.cleanup();
   });
   await createPaidGenerationTestSchema(pg.pool);
+  await acceptReferenceRights(flareFixtureId, 'en');
+  await acceptReferenceRights(studioFixtureId, 'en');
   if (gpt26) {
     Object.assign(process.env, { NODE_ENV: 'development', PRICING_SANDBOX: '1' });
     await pg.pool.query('CREATE TABLE app_pricing_change_events(domain text)');
@@ -55,7 +61,7 @@ for (const scenario of [
     [JSON.stringify(Object.entries(selected.selector).sort(([a], [b]) => a.localeCompare(b))), selected.selector, selected.price]);
     await pg.pool.query('UPDATE app_customer_tariff_state SET active=TRUE,revision=1');
   }
-  await addTopup(pg.pool, "flare-owner", 10000);
+  await addTopup(pg.pool, flareFixtureId, 10000);
   await pg.pool.query("CREATE TABLE job_outputs (id text PRIMARY KEY, job_id text, user_id text, status text, kind text, url text)");
   await pg.pool.query(`CREATE TABLE media_assets (
     id text PRIMARY KEY, public_id text, user_id text, kind text, url text,
@@ -65,7 +71,7 @@ for (const scenario of [
   const assetId = "ma_11111111111111111111111111111111";
   await pg.pool.query(`INSERT INTO media_assets
     (id,public_id,user_id,kind,url,mime_type,size_bytes,width,height,status,metadata)
-    VALUES ('owned-flare',$1,'flare-owner','image','https://cdn.maxvideoai.com/owned-reference.png',
+    VALUES ('owned-flare',$1,'${flareFixtureId}','image','https://cdn.maxvideoai.com/owned-reference.png',
     'image/png',1024,1024,1024,'ready','{}')`, [assetId]);
   const entry = getFalEngineById(scenario.engineId);
   assert.ok(entry);
@@ -79,7 +85,7 @@ for (const scenario of [
   const prepareNow = () => prepareTime ?? new Date();
   const availability = () => ({ executable: true as const, reason: "available" as const });
   const studio = createStudioImageGenerationService({
-    authMethod: "studio-session", userId: "flare-owner", projectId: "flare-project", clientId: null,
+    authMethod: "studio-session", userId: flareFixtureId, projectId: "flare-project", clientId: null,
   }, {
     enabled: true,
     prepareDependencies: { listPublicEngines: async () => catalog, resolveRequestExecutability: availability, now: prepareNow },
@@ -104,15 +110,15 @@ for (const scenario of [
           ? [{kind: 'asset', role: 'reference', assetId}] : [{
             kind: "https", role: "reference", mediaKind: "image",
             url: "https://cdn.maxvideoai.com/owned-reference.png",
-          }]}, principal("flare-owner"));
+          }]}, principal(flareFixtureId));
       const before = await pg.pool.query("SELECT COUNT(*)::int AS n FROM app_receipts WHERE job_id=$1 AND type='charge'", [prepared.quoteId]);
       assert.equal(before.rows[0].n, 0);
       const input = {quoteId: prepared.quoteId, confirmed: true as const};
       const results = transport === "studio"
         ? await Promise.all([studio.confirm(input), studio.confirm(input)])
         : await Promise.all([
-            mcp.confirmGeneration!(input, principal("flare-owner")),
-            mcp.confirmGeneration!(input, principal("flare-owner")),
+            mcp.confirmGeneration!(input, principal(flareFixtureId)),
+            mcp.confirmGeneration!(input, principal(flareFixtureId)),
           ]);
       assert.ok(results.every(result => result.jobId === prepared.quoteId));
       const receipts = await pg.pool.query("SELECT amount_cents FROM app_receipts WHERE job_id=$1 AND type='charge'", [prepared.quoteId]);
@@ -125,7 +131,7 @@ for (const scenario of [
         assert.deepEqual(stored.settings_snapshot.settings, request.settings);
         assert.equal(stored.settings_snapshot.engineId, scenario.engineId);
         const recovered = transport === 'studio' ? await studio.recover(prepared.quoteId)
-          : await mcp.getGenerationStatus!({jobId: prepared.quoteId}, principal('flare-owner'));
+          : await mcp.getGenerationStatus!({jobId: prepared.quoteId}, principal(flareFixtureId));
         assert.equal(recovered?.jobId, prepared.quoteId);
         assert.equal(provider.captures.filter(call => call.quoteId === prepared.quoteId).length, 1, 'Recovery must not dispatch again');
       }
@@ -137,15 +143,15 @@ for (const scenario of [
         assert.equal(stored.settings_snapshot.settings.complexity, 'high');
         assert.equal(stored.pricing_snapshot.meta.providerCostIncomplete, true);
         const recovered = transport === 'studio' ? await studio.recover(prepared.quoteId)
-          : await mcp.getGenerationStatus!({jobId: prepared.quoteId}, principal('flare-owner'));
+          : await mcp.getGenerationStatus!({jobId: prepared.quoteId}, principal(flareFixtureId));
         assert.equal(recovered?.jobId, prepared.quoteId);
         assert.equal(provider.captures.filter(call => call.quoteId === prepared.quoteId).length, 1, 'Recovery must not dispatch again');
         prepareTime = new Date(Date.now() - 46 * 60_000);
         const stale = transport === 'studio' ? await studio.prepare({...request, references: scenario.mode === 't2i' ? [] : [{kind: 'asset', role: 'reference', assetId}]})
-          : await mcp.prepareGeneration!({...request, references: scenario.mode === 't2i' ? [] : [{kind: 'asset', role: 'reference', assetId}]}, principal('flare-owner'));
+          : await mcp.prepareGeneration!({...request, references: scenario.mode === 't2i' ? [] : [{kind: 'asset', role: 'reference', assetId}]}, principal(flareFixtureId));
         prepareTime = undefined;
         await assert.rejects(transport === 'studio' ? studio.confirm({quoteId: stale.quoteId, confirmed: true})
-          : mcp.confirmGeneration!({quoteId: stale.quoteId, confirmed: true}, principal('flare-owner')), {code: 'QUOTE_EXPIRED'});
+          : mcp.confirmGeneration!({quoteId: stale.quoteId, confirmed: true}, principal(flareFixtureId)), {code: 'QUOTE_EXPIRED'});
         assert.equal(provider.captures.some(call => call.quoteId === stale.quoteId), false);
       }
     });
@@ -164,7 +170,9 @@ test("Studio session prepares without spending, confirms once and recovers throu
     await pg.cleanup();
   });
   await createPaidGenerationTestSchema(pg.pool);
-  await addTopup(pg.pool, "studio-owner", 10000);
+  await acceptReferenceRights(flareFixtureId, 'en');
+  await acceptReferenceRights(studioFixtureId, 'en');
+  await addTopup(pg.pool, studioFixtureId, 10000);
   const entry = getFalEngineById("gpt-image-2");
   assert.ok(entry);
   const catalog: AgentPublicGenerationEngine[] = [
@@ -196,7 +204,7 @@ test("Studio session prepares without spending, confirms once and recovers throu
   };
   const actor = {
     authMethod: "studio-session" as const,
-    userId: "studio-owner",
+    userId: studioFixtureId,
     projectId: "project-a",
     clientId: null,
   };
@@ -225,7 +233,7 @@ test("Studio session prepares without spending, confirms once and recovers throu
   await assert.rejects(
     oauth.confirmGeneration!(
       { quoteId: prepared.quoteId, confirmed: true },
-      { ...principal("studio-owner"), clientId: null },
+      { ...principal(studioFixtureId), clientId: null },
     ),
     { code: "QUOTE_EXPIRED" },
   );

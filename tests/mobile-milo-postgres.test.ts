@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -364,7 +365,18 @@ test('mobile shares Milo selection and owner-scoped requests without granting a 
   assert.deepEqual(await balances(), { ...after, provider_calls: 1 });
 });
 
-test('each published Create mode admits its native prompt workflow and projects analysis for capable clients', async () => {
+test('each published Create mode admits its native prompt workflow and projects analysis for capable clients', async t => {
+  const pg = await startDisposablePostgres('milo-ref');
+  const previous = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = pg.databaseUrl;
+  t.after(async () => {
+    await getDb().end();
+    if (previous === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = previous;
+    await pg.cleanup();
+  });
+  const ownerId = '10000000-0000-4000-8000-000000000201';
+  await createPaidGenerationTestSchema(pg.pool);
+  await acceptReferenceRights(ownerId,'en');
   const { initialStatus } = await import('./helpers/milo-status-fixture');
   for (const surface of ['video', 'image'] as const) {
     const catalog = {
@@ -421,10 +433,10 @@ test('each published Create mode admits its native prompt workflow and projects 
         route('', { action: 'message', request }, inlineAnalysis ? { ...headers, 'x-milo-inline-analysis': '1' } : headers),
         {
           enabled: true,
-          user: async () => 'native-owner',
+          user: async () => ownerId,
           models,
           send: async (owner, input) => {
-            assert.equal(owner, 'native-owner');
+            assert.equal(owner, ownerId);
             assert.deepEqual(input, request);
             return {
               sessionId: input.sessionId,
