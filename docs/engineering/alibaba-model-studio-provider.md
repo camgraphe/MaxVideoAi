@@ -4,6 +4,16 @@ This guide owns the operational contract for the direct Alibaba Model Studio vid
 
 The [video purchase routing guide](video-purchase-routing.md) covers the Wan Prime price comparison, isolated administrator canary and admin viewer.
 
+## Supplier cost at completion
+
+Alibaba reports billable seconds and a resolution tier in `usage.SR`. The poller prices that tier
+at the stored list rate. If the tier is missing, it uses the request snapshot of the attempt that
+owns the remote task, then the saved job settings. The job records this provenance in
+`cost_breakdown_usd.resolution_source`. Missing or unpriced tiers leave the USD estimate
+unavailable while retaining known usage and allowing delivery. The attempt and job share the
+same calculation. VideoRouter uses its reported dollar amount. This accounting runs on active
+jobs and leaves historical receipts and customer quotes intact.
+
 ## Ownership and model mapping
 
 The integration reuses the shared video-provider boundaries:

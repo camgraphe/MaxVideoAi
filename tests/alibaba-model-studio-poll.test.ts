@@ -61,8 +61,8 @@ test('Alibaba poll copies the expiring provider output before completing the exi
       claimPollFn: allowGenerationPoll,
       queryFn: async (sql, params) => {
         queries.push({ sql, params });
-        if (/FROM app_jobs/.test(sql) && /provider = \$1/.test(sql)) return [baseJob] as never;
-        if (/FROM provider_attempts/.test(sql)) return [{ id: 31, attempt_index: 1 }] as never;
+        if (/FROM app_jobs/.test(sql) && /provider = \$1/.test(sql)) return [{ ...baseJob, settings_snapshot: null }] as never;
+        if (/FROM provider_attempts/.test(sql)) return [{ id: 31, attempt_index: 1, request_snapshot: { mode: 'v2v', resolution: '720p' } }] as never;
         if (/SET status = 'completed'/.test(sql)) {
           actions.push('completed');
           return [{ job_id: baseJob.job_id }] as never;
@@ -78,7 +78,7 @@ test('Alibaba poll copies the expiring provider output before completing the exi
             video_url: signedOutput,
             diagnostic: `Result ready at ${signedOutput}`,
           },
-          usage: { duration: 15, input_video_duration: 5, output_video_duration: 10 },
+          usage: { SR: 1080, duration: 20, input_video_duration: 10, output_video_duration: 10 },
         }),
       }),
       ensureFastStartVideoFn: async (payload) => {
@@ -100,16 +100,20 @@ test('Alibaba poll copies the expiring provider output before completing the exi
   assert.equal(completed?.params?.[1], 'https://cdn.maxvideoai.com/renders/job_alibaba_123-faststart.mp4');
   const cost = JSON.parse(String(completed?.params?.[3]));
   assert.equal(cost.provider, 'alibaba_model_studio');
-  assert.equal(cost.provider_cost_units, 15);
-  assert.equal(cost.provider_cost_usd, 3);
+  assert.equal(cost.provider_cost_units, 20);
+  assert.equal(cost.provider_cost_usd, 4);
+  assert.equal(cost.resolution, '1080p');
+  assert.equal(cost.resolution_source, 'provider_usage');
+  assert.equal(cost.mode, 'v2v');
   assert.equal(cost.provider_cost_status, 'list_estimate_from_provider_usage');
-  assert.equal(cost.input_video_duration_sec, 5);
+  assert.equal(cost.input_video_duration_sec, 10);
   assert.equal(cost.output_video_duration_sec, 10);
   assert.equal(cost.provider_cost_usd_effective, null, 'LIST is not account or invoice evidence');
   assert.match(JSON.stringify(outputs[0]), /cdn\.maxvideoai\.com/);
   const attempt = queries.find((entry) => /provider_cost_usd/.test(entry.sql));
   assert.equal(attempt?.params?.[0], 31);
-  assert.equal(attempt?.params?.[4], 3);
+  assert.equal(attempt?.params?.[4], 4);
+  assert.ok(queries.every(entry => !/app_receipts|UPDATE app_wallet/i.test(entry.sql)));
   assert.doesNotMatch(JSON.stringify({ queries, outputs }), /X-Amz-|output-private-signature|output-private-access/,
     'persisted output diagnostics must not retain the temporary provider grant');
 });
@@ -186,16 +190,16 @@ for (const engineId of ['wan-3', 'wan-3-prime']) {
 }
 
 test('VideoRouter accounts for the purchased host even without a current routing profile', async () => {
-  const job = { ...baseJob, provider: 'videorouter', engine_id: 'minimax-h3-max', engine_label: 'MiniMax H3 Max' };
+  const job = { ...baseJob, provider: 'videorouter', engine_id: 'minimax-h3-max', engine_label: 'MiniMax H3 Max', settings_snapshot: null };
   const purchasedModel = 'minimax/h3-max/sandbase';
-  let breakdown: { provider_model: string | null; provider_cost_usd_effective: number } | undefined;
+  let breakdown: { provider_model: string | null; provider_cost_usd_effective: number; resolution: string; resolution_source: string } | undefined;
   const response = await runAlibabaModelStudioPoll({ provider: 'videorouter', deps: {
     claimPollFn: allowGenerationPoll,
     queryFn: async (sql, params) => {
       if (sql.includes('ORDER BY updated_at ASC')) return [job] as never;
       if (sql.includes('FROM provider_attempts pa')) {
         assert.deepEqual(params, [job.job_id, job.provider, job.provider_job_id]);
-        return [{ id: 34, attempt_index: 1, provider_model: purchasedModel }] as never;
+        return [{ id: 34, attempt_index: 1, provider_model: purchasedModel, request_snapshot: { resolution: '768p' } }] as never;
       }
       if (sql.includes("SET status = 'completed'")) {
         breakdown = JSON.parse(String(params?.[3]));
@@ -216,6 +220,8 @@ test('VideoRouter accounts for the purchased host even without a current routing
   assert.equal((await response.json()).updates, 1);
   assert.equal(breakdown?.provider_model, purchasedModel);
   assert.equal(breakdown.provider_cost_usd_effective, 0.648);
+  assert.equal(breakdown.resolution, '768p');
+  assert.equal(breakdown.resolution_source, 'provider_request');
 });
 
 test('HappyHorse completion still copies the original output and accounts only for generated seconds', async () => {
