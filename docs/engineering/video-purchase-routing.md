@@ -156,7 +156,7 @@ The private purchase router starts with the model edition and creative settings 
 | Wan 3 Prime · BotSmart | Same modes, duration and media roles, with its own edition and price card | 480p $0.0406925 · 720p $0.081385 · 1080p $0.16277 | Alibaba, then eligible Fal |
 | MiniMax H3 · WaveSpeed | 5–15 s, text, first frame with optional last frame, or 1–9 ordered images | 480p $0.041 · 768p $0.082 | Fal, including its reference-image surcharge above five |
 | MiniMax H3 Max · SandBase | 5–15 s, 768p, 16:9, native audio, Balanced, 1–3 ordered owned reference images and a trusted reference token budget | $0.0656/s with the standard fee | Fal H3 Max, including any reference-token surcharge, within the accepted ceiling |
-| Kling V4 SDR · SandBase | 3–30 s, text, first frame with optional last frame, or 1–10 ordered images | 720p $0.13678625 · 1080p $0.20474375 | Fal |
+| Kling V4 SDR · SandBase | 3–30 s, [text up to 2,500 characters](https://www.sandbase.ai/models/kwaivgi/kling-video/v4/text-to-video), first frame with optional last frame, or 1–10 ordered images | 720p $0.13678625 · 1080p $0.20474375 | Fal |
 
 For Wan Standard the purchase guard uses 70% of Alibaba list as its comparison ceiling, allowing for the possible 30% account discount. Current invoice evidence is needed to book that discount. The Prime comparison uses Alibaba list. At 15 s in 1080p Standard with one image the ordinary BotSmart ceiling is $1.356075 against $2.10 with the assumed discount ($3.00 list). At 27 s in 480p with seven images it is $0.611618 against $0.945 with the discount ($1.35 list).
 

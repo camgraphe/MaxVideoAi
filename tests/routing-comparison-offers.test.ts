@@ -19,6 +19,15 @@ function candidate(provider: string, request: ComparisonRequest) {
   return row;
 }
 
+test('admin Kling comparisons observe the same SandBase text limit as live purchases', () => {
+  const request = { ...textClip, engineId: 'kling-v4', durationSec: 30, resolution: '720p',
+    hasStartFrame: false, hasSeed: false, hasUnpricedOptions: false };
+  assert.equal(candidate('videorouter', { ...request, promptCharacters: 2500 }).excluded, null);
+  const long = { ...request, promptCharacters: 3122 };
+  assert.match(candidate('videorouter', long).excluded!, /2,500/);
+  assert.equal(candidate('fal', long).excluded, null);
+});
+
 test('new suppliers are simulated separately from the canary and historical purchase policies', () => {
   for (const [id, provider, micros] of [
     ['text', 'wavespeed', 1_012_500], ['reference', 'wavespeed', 540_000],

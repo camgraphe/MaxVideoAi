@@ -1,3 +1,4 @@
+import { generationIssues } from '@/lib/generation-issue-guidance';
 import { query } from '@/lib/db';
 import { nextPurchaseProvider, purchaseRoutingSnapshot } from '@/lib/video-purchase-decision';
 import type { withWalletFailureSettlement } from '@/server/fal-webhook-refunds';
@@ -6,7 +7,7 @@ import { ownedMediaStorageKeyForUrl } from '@/server/storage-read';
 import { createProviderAttempt, linkProviderFallbackAttempt, markProviderAttemptAccepted, markProviderAttemptFailed,
   ProviderAttemptAlreadyClaimed, syncProviderAttemptTerminalStatus } from '@/server/video-providers/provider-attempts';
 import { customerPurchaseCeiling } from '@/server/video-providers/purchase-router';
-import { createPinnedVideoRouterClient, VideoRouterSubmitError } from '@/server/video-providers/videorouter/client';
+import { createPinnedVideoRouterClient, videoRouterRefusalMessage, VideoRouterSubmitError } from '@/server/video-providers/videorouter/client';
 import { stopFalBackedWalletPurchase } from '@/server/video-providers/videorouter/fal-backed-wallet-stop';
 import { falBackedVideoRouterProfile } from '@/server/video-providers/videorouter/fal-backed-profiles';
 import { minimaxH3OwnedReferences } from '@/server/video-providers/videorouter/minimax-h3-owned-references';
@@ -83,7 +84,7 @@ Promise<GenerateProviderSubmissionResult | null> {
   const verified = matches && projection.urls.every(url => Boolean(ownedMediaStorageKeyForUrl({ url, userId }))) &&
     (params.engineId === 'kling-v4' || !projection.urls.length || await minimaxH3OwnedReferences(userId, params.falPayload.inputs ?? [], queryFn));
   const verifiedFacts = verified ? {
-    engineId: params.engineId, mode: projection.mode, durationSec: projection.durationSec, promptLength: projection.prompt.length,
+    engineId: params.engineId, mode: projection.mode, durationSec: projection.durationSec, promptLength: projection.promptCharacters ?? projection.prompt.length,
     resolution: projection.resolution, aspectRatio: projection.aspectRatio, referenceImageCount: projection.referenceImageCount,
     ownedReferenceImages: true, hasSeed: false, unreviewedOptions: false, audioEnabled: true,
     ...(projection.promptExtend !== undefined ? { promptExpansionMode: projection.promptExtend ? 'balanced' : 'disabled', providerPromptExtend: projection.promptExtend } : {}),
@@ -115,7 +116,7 @@ Promise<GenerateProviderSubmissionResult | null> {
       return deferred(jobId);
     }
   }
-  if (plan.order[0] !== 'videorouter') return stop('No compatible provider fits the purchase ceiling.', null, 'PURCHASE_CEILING', 'refused');
+  if (plan.order[0] !== 'videorouter') return stop(generationIssues.quotedPriceUnavailable.en, null, 'PURCHASE_CEILING', 'refused');
   const requestSnapshot = { ...verifiedFacts, estimatedProviderCostUsd: plan.candidates[0].costMicros! / 1e6, purchaseRouting: snapshot };
   const attempt = await claim({ attemptIndex: 1, provider: 'videorouter', providerModel: profile.providerModel, requestSnapshot });
   if (!attempt || !await bindProvider('videorouter')) return deferred(jobId);
@@ -140,7 +141,7 @@ Promise<GenerateProviderSubmissionResult | null> {
       return deferred(jobId);
     }
     if (nextPurchaseProvider(plan.order, 'videorouter', failure.outcome) !== 'fal') {
-      return stop('This generation could not start with the requested inputs.', attempt.id, failure.code, failure.outcome);
+      return stop(videoRouterRefusalMessage(failure), attempt.id, failure.code, failure.outcome);
     }
     await markProviderAttemptFailed({ attemptId: attempt.id, errorCode: failure.code, errorClass: failure.outcome, fallbackEligible: true, queryFn });
     const fallback = await claim({ attemptIndex: 2, provider: 'fal', providerModel,
