@@ -13,13 +13,14 @@ export async function hasReferenceRights(userId: string, executor: QueryExecutor
   return row?.accepted === true;
 }
 
-export async function acceptReferenceRights(userId: string, locale: string, executor: QueryExecutor = { query }) {
+export async function acceptReferenceRights(userId: string, locale: string, executor: QueryExecutor = { query },
+  source: 'reference_confirmation' | 'chatgpt_reference_confirmation' = 'reference_confirmation') {
   await executor.query(
     `insert into user_consents (user_id, doc_key, doc_version, accepted, accepted_at, locale, source)
-     values ($1, 'reference_rights', $2, true, now(), $3, 'reference_confirmation')
+     values ($1, 'reference_rights', $2, true, now(), $3, $4)
      on conflict (user_id, doc_key, doc_version) do update set accepted = true, accepted_at = now(),
        locale = excluded.locale, source = excluded.source where not user_consents.accepted`,
-    [userId, REFERENCE_RIGHTS_VERSION, locale]);
+    [userId, REFERENCE_RIGHTS_VERSION, locale, source]);
 }
 
 export async function referenceRightsResponse(request: Request, userId: string) {

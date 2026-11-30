@@ -9,11 +9,15 @@ export function referenceAccountBinding(userId: string) {
   return createHash('sha256').update('reference-rights:' + userId).digest('hex');
 }
 
-export async function requireAgentReferenceRights(userId: string, accountUrl: string, executor?: QueryExecutor) {
-  if (await hasReferenceRights(userId, executor)) return;
+export function referenceAccountHandoff(userId: string, accountUrl: string) {
   const url = new URL(REFERENCE_RIGHTS_PATH, trustedAccountUrlFromOrigin(accountUrl));
   url.searchParams.set('account', referenceAccountBinding(userId));
+  return url.toString();
+}
+
+export async function requireAgentReferenceRights(userId: string, accountUrl: string, executor?: QueryExecutor) {
+  if (await hasReferenceRights(userId, executor)) return;
   throw new AgentApiError(REFERENCE_RIGHTS_REQUIRED,
     'Open MaxVideoAI and accept the reference rules once, then retry this action.', false,
-    { type: 'open_url', url: url.toString() });
+    { type: 'open_url', url: referenceAccountHandoff(userId, accountUrl) });
 }

@@ -108,7 +108,7 @@ test('a failed import clears the input and retry keeps imported media staged unt
     assert.equal(input.value,'');assert.equal(uploads,0);await React.act(async()=>fixture.dom.window.document.querySelector<HTMLButtonElement>('.app-library-import button')!.click());
     await React.act(async()=>{await expect.poll(()=>uploads).toBe(1);});
     assert.match(fixture.dom.window.document.querySelector('.app-library-import')!.textContent!,/Failed/);assert.deepEqual(fixture.selected,[]);
-    await fixture.click('Retry');assert.equal(uploads,2);assert.deepEqual(fixture.selected,[]);
+    await fixture.click('Retry');await React.act(async()=>{await expect.poll(()=>uploads).toBe(2);});assert.deepEqual(fixture.selected,[]);
     await fixture.click('Choose · study.webp');await fixture.click('Add to conversation');assert.equal(fixture.selected[0].url,image.url);
   }finally{await fixture.dispose();}
 });
