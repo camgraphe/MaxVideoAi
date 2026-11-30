@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import {mediaGridGlobals} from './helpers/media-grid-dom';
 import './helpers/uppy-node-fixture';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ const output = {id: 'out-1',jobId: 'job-1',url: image.url,thumbUrl: image.thumbU
 const response = (payload: unknown, ok = true) => ({ok,json: async () => payload}) as Response;
 
 async function mountChooser(rawRequest: typeof fetch, options: {purpose?: 'reference'|'timeline';locale?: 'en'|'fr'|'es';characterProjectId?:string} = {}, strict = false, explicitOpener = false) {
-  const request: typeof fetch = async (url,init) => String(url).includes('/selection/validate') ? response({ok:true,results:JSON.parse(String(init?.body)).candidates.map((candidate:any)=>({reference:candidate.reference}))}) : String(url).endsWith('/organization') ? response({ok:true,succeededCount:1,failedCount:0,results:[{status:'succeeded',state:{favorite:false,trashedAt:null,collectionIds:[]}}]}) : rawRequest(url,init);
+  const request: typeof fetch = async (url,init) => String(url)==='/api/legal/reference-rights' ? Response.json({accepted:true,userId:'account-A',version:'2026-11-30'}) : String(url).includes('/selection/validate') ? response({ok:true,results:JSON.parse(String(init?.body)).candidates.map((candidate:any)=>({reference:candidate.reference}))}) : String(url).endsWith('/organization') ? response({ok:true,succeededCount:1,failedCount:0,results:[{status:'succeeded',state:{favorite:false,trashedAt:null,collectionIds:[]}}]}) : rawRequest(url,init);
   const dom = new JSDOM('<button id="opener">Open</button><textarea id="composer"></textarea><div id="root"></div>', {url: 'https://maxvideoai.test/app/studio'});
   if (strict) {
     // JSDOM lacks modal inertness. Native dialogs reject outside focus while open,
@@ -69,7 +70,7 @@ test('library choice is staged, thumbnail fallback preserves the original and Ad
     await React.act(async () => thumbnail.dispatchEvent(new fixture.dom.window.Event('error')));
     assert.notEqual(fixture.dom.window.document.querySelector('img')?.getAttribute('src'),image.url,'failed poster must not fetch the original into the grid');
     await fixture.click('Add to conversation');
-    assert.equal(fixture.selected.length,1); assert.equal(fixture.selected[0].assetId,image.assetId); assert.equal(fixture.selected[0].url,image.url);
+    await React.act(async()=>{await expect.poll(()=>fixture.selected.length).toBe(1);}); assert.equal(fixture.selected[0].assetId,image.assetId); assert.equal(fixture.selected[0].url,image.url);
   } finally {await fixture.dispose();}
 });
 
@@ -93,7 +94,7 @@ test('recent creation is promoted only on Add and a media filter retains the cap
     assert.equal(fixture.dom.window.document.querySelector<HTMLInputElement>('.compact-media-check input')!.checked,true);
     await fixture.click('Add to timeline');
     assert.deepEqual(writes,[{jobId: 'job-1',outputId: 'out-1'}]);
-    assert.equal(fixture.selected.length,1); assert.equal(fixture.selected[0].assetId,image.assetId); assert.equal(fixture.selected[0].url,image.url);
+    await React.act(async()=>{await expect.poll(()=>fixture.selected.length).toBe(1);}); assert.equal(fixture.selected[0].assetId,image.assetId); assert.equal(fixture.selected[0].url,image.url);
   } finally {await fixture.dispose();}
 });
 
@@ -105,6 +106,7 @@ test('a failed import clears the input and retry keeps imported media staged unt
     Object.defineProperty(input,'files',{configurable:true,value:[new fixture.dom.window.File(['image'],'study.webp',{type:'image/webp'})]});
     await React.act(async()=>input.dispatchEvent(new fixture.dom.window.Event('change',{bubbles:true})));
     assert.equal(input.value,'');assert.equal(uploads,0);await React.act(async()=>fixture.dom.window.document.querySelector<HTMLButtonElement>('.app-library-import button')!.click());
+    await React.act(async()=>{await expect.poll(()=>uploads).toBe(1);});
     assert.match(fixture.dom.window.document.querySelector('.app-library-import')!.textContent!,/Failed/);assert.deepEqual(fixture.selected,[]);
     await fixture.click('Retry');assert.equal(uploads,2);assert.deepEqual(fixture.selected,[]);
     await fixture.click('Choose · study.webp');await fixture.click('Add to conversation');assert.equal(fixture.selected[0].url,image.url);

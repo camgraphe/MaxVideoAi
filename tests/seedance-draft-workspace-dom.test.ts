@@ -15,6 +15,7 @@ for (const mode of ['t2v', 'i2v', 'ref2v', 'v2v', 'extend'] as const) test(`${mo
   const quotes: any[] = [], submissions: any[] = [];
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document, navigator: dom.window.navigator, IS_REACT_ACT_ENVIRONMENT: true,
     fetch: async (url: string, options?: RequestInit) => {
+      if (String(url) === '/api/legal/reference-rights') return Response.json({ accepted: true, userId: 'owner', version: '2026-11-30' });
       if (url === '/api/preflight') { quotes.push(JSON.parse(String(options?.body))); return new Response(JSON.stringify({ ok: true, total: 129, currency: 'USD', pricing: { totalCents: 129, currency: 'USD', meta: { workflowStep: 'draft', pricingMode: 'manual_tariff', customerTariffRevision: 328 } } })); }
       if (url === '/api/generate') { submissions.push({ body: JSON.parse(String(options?.body)), headers: new Headers(options?.headers) }); return new Response(JSON.stringify({ error: 'SEEDANCE_WORKFLOW_SUBMISSION_UNCERTAIN', message: 'Response lost', jobId: submissions.at(-1).body.jobId }), { status: 503 }); }
       return new Response('{}', { status: 404 });

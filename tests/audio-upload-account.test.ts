@@ -26,6 +26,7 @@ async function fixture() {
   w.fetch = async (url: string, init: RequestInit) => {
     if (url === '/api/legal/reference-rights') {
       assert.equal(new Headers(init.headers).get('authorization'), 'Bearer token-A');
+      assert.equal(init.credentials, 'omit');
       return Response.json({ accepted: true, userId: 'A', version: '2026-11-30' });
     }
     requests.push({ url, init });

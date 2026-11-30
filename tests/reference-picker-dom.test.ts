@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import {mediaGridGlobals} from './helpers/media-grid-dom';
 import './helpers/uppy-node-fixture';
 import { mockBrowserSession } from './helpers/browser-session-fixture';
@@ -485,11 +486,11 @@ test('one dialog retains its real import queue after close/reopen and stages suc
  const {LibraryPickerDialog}=await import('../frontend/components/library/LibraryPickerDialog.client');
  const session=await mockBrowserSession('A'),h=await harness(),oldFetch=globalThis.fetch;
  const uploaded={id:'internal',assetId:'ma_'+'a'.repeat(32),url:'https://example.invalid/import.png',kind:'image'};let finish!:(x:Response)=>void,uploads=0,accepted=0;
- globalThis.fetch=async(url,init)=>{if(String(url).includes('/collections'))return Response.json({ok:true,items:[],hasMore:false,nextCursor:null});if(String(url).includes('/uploads/')){uploads++;return new Promise(done=>finish=done);}if(String(url).endsWith('/organization'))return Response.json({ok:true,succeededCount:1,failedCount:0});return Response.json({ok:true,results:JSON.parse(String(init?.body)).candidates.map((c:any)=>({reference:c.reference}))});};
+ globalThis.fetch=async(url,init)=>{if(String(url).includes('/collections'))return Response.json({ok:true,items:[],hasMore:false,nextCursor:null});if (String(url) === '/api/legal/reference-rights') return Response.json({ accepted: true, userId: 'A', version: '2026-11-30' });if(String(url).includes('/uploads/')){uploads++;return new Promise(done=>finish=done);}if(String(url).endsWith('/organization'))return Response.json({ok:true,succeededCount:1,failedCount:0});return Response.json({ok:true,results:JSON.parse(String(init?.body)).candidates.map((c:any)=>({reference:c.reference}))});};
  const view=(open:boolean)=>React.createElement(LibraryPickerDialog,{...props,assets:[],open,userId:'A',intent:'model:references',selection:{onConfirm:()=>{accepted++;}}});
  try{
  await h.render(view(true));const input=h.doc.querySelector<HTMLInputElement>('input[type=file]')!;Object.defineProperty(input,'files',{configurable:true,value:[new h.dom.window.File(['png'],'source.png',{type:'image/png'})]});await act(async()=>input.dispatchEvent(new h.dom.window.Event('change',{bubbles:true})));
- await h.click('.app-library-import button');assert.equal(uploads,1);await h.render(view(false));assert.equal(h.doc.querySelector('[role=dialog]'),null);
+ await h.click('.app-library-import button');await expect.poll(()=>uploads).toBe(1);await h.render(view(false));assert.equal(h.doc.querySelector('[role=dialog]'),null);
  await act(async()=>finish(Response.json({ok:true,asset:uploaded})));assert.equal(accepted,0);
  await h.render(view(true));assert.equal(h.doc.querySelectorAll('[role=dialog]').length,1);assert.equal(h.doc.querySelectorAll('[data-basket-item]').length,0);
  const queue=[...h.doc.querySelectorAll('button')].find(b=>b.textContent?.startsWith('1 ·'))!;await act(async()=>queue.click());

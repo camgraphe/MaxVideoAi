@@ -36,10 +36,12 @@ function promptForRule(userId: string): Promise<void> {
   });
 }
 
-export async function ensureReferenceRights(expectedUserId?: string | null, headers?: Headers,
-  signal?: AbortSignal | null, canContinue?: () => boolean): Promise<string> {
+type CheckOptions = Pick<RequestInit, 'headers' | 'signal' | 'credentials'> & { canContinue?: () => boolean };
+
+export async function ensureReferenceRights(expectedUserId?: string | null, options: CheckOptions = {}): Promise<string> {
+  const { headers, signal, credentials, canContinue } = options;
   if (expectedUserId && acceptedOwner === expectedUserId) return expectedUserId;
-  const response = await fetchWithSession('/api/legal/reference-rights', { cache: 'no-store', headers, signal });
+  const response = await fetchWithSession('/api/legal/reference-rights', { cache: 'no-store', headers, signal, credentials });
   if (!response.ok) throw new Error('Unable to verify the current account.');
   const { userId, accepted, version } = await response.json();
   if (typeof userId !== 'string' || (expectedUserId && userId !== expectedUserId) || version !== REFERENCE_RIGHTS_VERSION) {

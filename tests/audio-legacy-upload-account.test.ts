@@ -58,6 +58,10 @@ async function fixture() {
   w.sessionStorage.setItem('last-known:user-id', 'A');
   w.getSession = async () => ({ data: { session: { user: { id: 'A' }, access_token: 'token-A' } }, error: null });
   w.fetch = async (url: string, init: RequestInit) => {
+    if (url === '/api/legal/reference-rights') {
+      assert.equal(init.credentials, 'omit');
+      return Response.json({ accepted: true, userId: 'A', version: '2026-11-30' });
+    }
     requests.push({ url, init });
     return new Response(JSON.stringify({ ok: true, asset: { url: 'https://example.invalid/uploaded.wav', name: 'Uploaded voice' } }));
   };

@@ -85,6 +85,7 @@ async function mount(host: 'workspace' | 'image', options: { characterMode?: boo
   w.getSession = async () => ({ data: { session: { user: { id: 'A' }, access_token: 'fixture-A' } }, error: null });
   const reads: string[] = [], validations: any[] = [];
   w.fetch = async (url: string, init: RequestInit = {}) => {
+    if (url === '/api/legal/reference-rights') return Response.json({ accepted: true, userId: w.owner, version: '2026-11-30' });
     if (url.includes('/selection/validate')) {
       const candidates = JSON.parse(init.body as string).candidates;
       validations.push(candidates);

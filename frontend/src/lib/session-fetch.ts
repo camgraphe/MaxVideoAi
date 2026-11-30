@@ -22,7 +22,7 @@ export async function fetchWithSession(
       const { supabase } = await import('@/lib/supabaseClient');
       const { data } = await supabase.auth.getSession();
       token = data.session?.access_token ?? null;
-      ownerId ??= data.session?.user.id;
+      ownerId ??= data.session?.user?.id;
     } catch {
       token = null;
     }

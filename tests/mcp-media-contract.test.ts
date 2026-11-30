@@ -142,6 +142,7 @@ test('reference and upload failures have one stable AgentApiError code owner', a
     'REFERENCE_FORBIDDEN',
     'UPLOAD_EXPIRED',
     'UPLOAD_ALREADY_USED',
+    'REFERENCE_RIGHTS_REQUIRED',
   ] as const;
   const errorsSource = source(errorsPath);
   assert.match(errorsSource, /export const REFERENCE_ERROR_CODES\s*=/u);

@@ -21,7 +21,9 @@ export function authFetch(
       authHeaders.set('authorization', authorization);
       authHeaders.set('x-maxvideoai-auth-mode', 'bearer');
     }
-    const owner = await ensureReferenceRights(ownerId, authHeaders, init?.signal, canContinue);
+    const owner = await ensureReferenceRights(ownerId, {
+      headers: authHeaders, credentials: init?.credentials, signal: init?.signal, canContinue,
+    });
     headers.set('x-reference-rights-owner', owner);
   });
 }
