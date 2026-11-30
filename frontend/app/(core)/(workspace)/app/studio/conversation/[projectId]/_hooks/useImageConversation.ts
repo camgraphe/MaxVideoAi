@@ -1,4 +1,5 @@
 "use client";
+import { usesReferenceMedia } from '@/lib/reference-rights';
 import { useCallback, useEffect, useRef, useState } from "react";
 import { dispatchAnalyticsEvent } from "@/lib/analytics-client";
 import { readAnalyticsJourney } from "@/lib/analytics/journey-browser";
@@ -221,6 +222,17 @@ export function useImageConversation(
   async function submit(input: ImageTurnInput) {
     if (!isCurrent() || requests.mutationInFlight) return;
     requests.mutationInFlight = true;
+    if (usesReferenceMedia(input)) {
+      try {
+        const { ensureReferenceRights } = await import('@/components/legal/ensure-reference-rights.client');
+        await ensureReferenceRights(accountKey);
+        if (!isCurrent()) return;
+      } catch (failure) {
+        if (isCurrent() && !(failure instanceof DOMException && failure.name === 'AbortError')) setError(conversationIssue('submit', failure));
+        return;
+      } finally { requests.mutationInFlight = false; }
+      requests.mutationInFlight = true;
+    }
     requests.pending = input;
     setBusy(true);
     setError(null);

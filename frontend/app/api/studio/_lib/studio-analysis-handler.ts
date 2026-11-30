@@ -1,3 +1,4 @@
+import {referenceRightsResponse} from '@/server/reference-rights';
 import type {NextRequest} from 'next/server';
 import {z,ZodError} from 'zod';
 import {resolveStudioApiAccess} from '@/server/studio/access';
@@ -19,7 +20,7 @@ async function readBody(req:NextRequest){
   try{while(true){const next=await reader.read();if(next.done)break;size+=next.value.byteLength;if(size>24_000){await reader.cancel();throw new Error('BODY_TOO_LARGE');}chunks.push(next.value);}}finally{reader.releaseLock();}
   return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
 }
-export async function handleStudioAnalysis(req:NextRequest,projectId:string,operation:'prepare'|'read'|'confirm',analysisId?:string,dependencies:{resolveAccess?:typeof resolveStudioApiAccess;scheduleWorker?:typeof scheduleStudioWorker;serviceFactory?:(actor:Parameters<typeof createStudioAnalysisService>[0])=>AnalysisService}={}){
+export async function handleStudioAnalysis(req:NextRequest,projectId:string,operation:'prepare'|'read'|'confirm',analysisId?:string,dependencies:{checkRights?:typeof referenceRightsResponse;resolveAccess?:typeof resolveStudioApiAccess;scheduleWorker?:typeof scheduleStudioWorker;serviceFactory?:(actor:Parameters<typeof createStudioAnalysisService>[0])=>AnalysisService}={}){
   const access=await (dependencies.resolveAccess??resolveStudioApiAccess)(req);
   if(!access.ok)return studioJson({ok:false,error:access.error},{status:access.status});
   if(!projectId||projectId!==projectId.trim()||projectId.length>128)return studioJson({ok:false,error:'INVALID_PROJECT'},{status:400});
@@ -41,6 +42,8 @@ export async function handleStudioAnalysis(req:NextRequest,projectId:string,oper
     if(operation==='prepare'){
       if(studioAnalysisPilotEnabled()&&!supportsPilot)return refreshRequired();
       const input=z.object({request:studioAnalysisPrepareSchema,requestKey:z.string().uuid()}).strict().parse(raw);
+      const required=await (dependencies.checkRights??referenceRightsResponse)(req,access.userId);
+      if(required)return required;
       const result=await service.prepare(input.request,input.requestKey);
       if(isSponsoredQuote(result)){
         (dependencies.scheduleWorker??scheduleStudioWorker)('analysis',{userId:access.userId,projectId,requestId:result.analysisId});
@@ -49,6 +52,8 @@ export async function handleStudioAnalysis(req:NextRequest,projectId:string,oper
     }
     const input=studioAnalysisConfirmSchema.parse(raw);
     if(input.analysisId!==analysisId)return studioJson({ok:false,error:'INVALID_ANALYSIS'},{status:400});
+    const required=await (dependencies.checkRights??referenceRightsResponse)(req,access.userId);
+    if(required)return required;
     const result=await service.confirm(input);
     if(result&&typeof result==='object'&&'state' in result&&result.state==='queued')
       (dependencies.scheduleWorker??scheduleStudioWorker)('analysis',{userId:access.userId,projectId,requestId:analysisId!});

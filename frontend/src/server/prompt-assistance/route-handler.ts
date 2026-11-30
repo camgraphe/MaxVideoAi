@@ -1,3 +1,4 @@
+import {referenceRightsResponse} from '@/server/reference-rights';
 import {NextResponse,type NextRequest} from 'next/server';
 import {z,ZodError} from 'zod';
 import {resolveStudioApiAccess,type StudioAccessDecision} from '@/server/studio/access';
@@ -61,6 +62,10 @@ export async function handlePromptAssistance(req:NextRequest,overrides:PromptHan
     }
     const input=bodySchema.parse(await boundedPromptJson(req));
     await bearer?.validateCommand(input);
+    if(input.action==='message' && input.request.draft.references.some(reference => reference.ref)) {
+      const required=await referenceRightsResponse(req,access.userId);
+      if(required)return required;
+    }
     if(input.action==='choose')return json({ok:true,result:await chooseStudioAssistance(access.userId,input.choice)});
     const result=input.action==='recover'?await(overrides.recover??recoverPromptAssistance)(access.userId,input.sessionId,input.requestId):await(overrides.send??sendPromptAssistance)(access.userId,input.request,bearer ? {clientSurface:'mobile'} : undefined);
     if(result.state==='pending'){

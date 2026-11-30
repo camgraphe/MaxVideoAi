@@ -1,3 +1,4 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
 import { NextRequest, NextResponse } from 'next/server';
 import { FEATURES } from '@/content/feature-flags';
 import { readCreatorJson, runCreatorHttp } from '@/server/tools/creator-http';
@@ -31,6 +32,8 @@ export function POST(request: NextRequest) {
   return runCreatorHttp(request, async (actor) => {
     if (await getActiveAccountRestriction(actor.userId))
       throw new AgentApiError('ACCOUNT_RESTRICTED', 'Account restricted.');
+    const required = await referenceRightsResponse(request, actor.userId);
+    if (required) return required;
     const body = await readCreatorJson(request);
     if (!body || typeof body !== 'object') return failure('PARAMETER_INVALID', 400);
     const mode =

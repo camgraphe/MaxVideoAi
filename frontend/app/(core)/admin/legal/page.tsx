@@ -116,6 +116,7 @@ export default function AdminLegalPage() {
             <AdminActionLink href={`/admin/consents.csv?from=${today}`} prefetch={false}>
               Consent CSV
             </AdminActionLink>
+            <AdminActionLink href="/admin/legal/reference-reviews">Reference reviews</AdminActionLink>
             <AdminActionLink href="/admin/marketing">
               Marketing
             </AdminActionLink>

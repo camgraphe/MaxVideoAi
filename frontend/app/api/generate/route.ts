@@ -1,3 +1,5 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
+import { usesReferenceMedia } from '@/lib/reference-rights';
 import { requireCurrentWebPricingPolicy } from '@/server/pricing/web-pricing-policy';
 export const runtime = 'nodejs';
 
@@ -61,6 +63,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: error.code, message: error.message }, { status: error.status });
   }
 
+  if (usesReferenceMedia(body)) {
+    const required = await referenceRightsResponse(req, userGate.userId);
+    if (required) return required;
+  }
   const requestOptionsResult = buildGenerateRequestOptions({ body, engine, mode, isBytePlusV1a });
   if (!requestOptionsResult.ok) {
     if (requestOptionsResult.metric) logMetric('rejected', requestOptionsResult.metric);

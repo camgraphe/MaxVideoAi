@@ -22,5 +22,5 @@ export async function ownedAuthFetch(
   const headers = new Headers(init?.headers);
   headers.set('Authorization', `Bearer ${session.access_token}`);
   headers.set('x-maxvideoai-auth-mode', 'bearer');
-  return authFetch(input, { ...init, headers, credentials: 'same-origin' });
+  return authFetch(input, { ...init, headers, credentials: 'same-origin' }, undefined, expectedUserId);
 }

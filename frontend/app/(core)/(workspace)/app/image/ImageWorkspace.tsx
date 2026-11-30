@@ -260,8 +260,8 @@ export default function ImageWorkspace({ engines, accountId }: ImageWorkspacePro
   });
 
   const handleEditSelectedPreview = useCallback(
-    (url: string) => {
-      handleReferenceUrl(0, url, 'library');
+    async (url: string) => {
+      if (!await handleReferenceUrl(0, url, 'library')) return;
       setMode(selectedEngine?.modes.includes('i2i') ? 'i2i' : selectedEngine?.modes[0] ?? 't2i');
       setPrompt('');
       setError(null);

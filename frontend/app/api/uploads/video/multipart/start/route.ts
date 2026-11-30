@@ -1,3 +1,4 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
 import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { isRecastAudioFile } from '@/lib/character-studio-recast';
@@ -26,6 +27,8 @@ export async function POST(req: NextRequest) {
     return uploadJsonError('UNAUTHORIZED', 401);
   }
 
+  const required = await referenceRightsResponse(req, userId);
+  if (required) return required;
   const payload = (await req.json().catch(() => null)) as StartMultipartVideoUploadPayload | null;
   const fileName = readUploadFileName(payload?.fileName);
   const mime = readUploadMime(payload?.mime);

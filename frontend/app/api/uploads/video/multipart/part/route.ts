@@ -1,3 +1,4 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
 import { NextRequest, NextResponse } from 'next/server';
 import { getRouteAuthContext } from '@/lib/supabase-ssr';
 import { uploadFileBuffer } from '@/server/storage';
@@ -19,6 +20,8 @@ export async function POST(req: NextRequest) {
     return uploadJsonError('UNAUTHORIZED', 401);
   }
 
+  const required = await referenceRightsResponse(req, userId);
+  if (required) return required;
   const form = await req.formData();
   const uploadId = readString(form.get('uploadId'));
   const key = readString(form.get('key'));

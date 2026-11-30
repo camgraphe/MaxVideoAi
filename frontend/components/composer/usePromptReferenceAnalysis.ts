@@ -45,7 +45,7 @@ export function usePromptReferenceAnalysis(scopeKey:string,onCompleted:()=>void,
     const action=(body as {action?:string}|undefined)?.action;
     const preparedConfirmation=action==='confirm'&&view.owner===owner&&view.status?.state==='prepared'&&view.status.quote.analysisId===identity?.analysisId?view.status:null;
     owner.busy=true;update({busy:true,error:null,errorCode:null});
-    const controller=new AbortController(),timeout=window.setTimeout(()=>controller.abort(),30_000);
+    const controller=new AbortController();let timeout:number|undefined;
     try {
       const search=identity?new URLSearchParams({
         sessionId:identity.sessionId,
@@ -53,6 +53,12 @@ export function usePromptReferenceAnalysis(scopeKey:string,onCompleted:()=>void,
       }):null;
       const url='/api/prompt-assistance/analyses'+(!body&&search?'?'+search:'');
       const headers={[STUDIO_ANALYSIS_PILOT_HEADER]:'1',...(body?{'content-type':'application/json'}:{})};
+      if(body){
+        const {ensureReferenceRights}=await import('@/components/legal/ensure-reference-rights.client');
+        await ensureReferenceRights();
+        if(!active())return;
+      }
+      timeout=window.setTimeout(()=>controller.abort(),30_000);
       const response=await fetch(url,{method:body?'POST':'GET',credentials:'same-origin',headers,body:body?JSON.stringify(body):undefined,signal:controller.signal});
       const data=await response.json();
       if(!response.ok||!data.ok){

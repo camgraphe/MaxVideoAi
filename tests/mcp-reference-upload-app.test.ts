@@ -355,6 +355,7 @@ test('the actual import widget uploads to the dedicated handoff and rejects fore
   assert.ok(config);
   const now = new Date('2026-10-07T12:00:00.000Z');
   const createLink = createReferenceUploadLinkService({
+    requireReferenceRights: async () => {},
     baseUrl: config.accountUrl,
     async createUploadSession(input) {
       return {

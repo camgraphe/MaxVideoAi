@@ -27,6 +27,10 @@ For GPT Image edits, use only the returned image roles such as `source`,
 dimensions. For `auto`, use a private owned reference so dimensions can be
 verified before quoting.
 
+If a tool returns `REFERENCE_RIGHTS_REQUIRED`, show its account link to the user.
+They accept the rules once on MaxVideoAI. After they return, retry the interrupted
+step with the same references. Keep the usual explicit approval for paid generation.
+
 When an asset is absent, prefer `import_reference_files` for user-authorized
 host attachments or generated results that expose temporary file handles. It
 accepts up to eight files and returns private asset IDs in input order. Keep

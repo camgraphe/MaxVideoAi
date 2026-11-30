@@ -1,3 +1,4 @@
+import { requireAgentReferenceRights } from './reference-rights';
 import { MAX_IMAGE_UPLOAD_BYTES } from '@/server/uploads/store-image-upload';
 import {
   audioUploadLimitBytes,
@@ -57,6 +58,7 @@ export type ReferenceUploadLink = {
 };
 
 type CreateReferenceUploadLinkDependencies = {
+  requireReferenceRights?: typeof requireAgentReferenceRights;
   baseUrl: string;
   createUploadSession(input: {
     userId: string;
@@ -93,6 +95,7 @@ export function createReferenceUploadLinkService(
     if (!input || (input.kind !== 'image' && input.kind !== 'video' && input.kind !== 'audio')) {
       throw new AgentApiError('REFERENCE_INVALID', 'Choose an image, video, or audio reference.');
     }
+    await (dependencies.requireReferenceRights ?? requireAgentReferenceRights)(principal.userId, dependencies.baseUrl);
     const policy = getReferenceUploadPolicy(input.kind);
     const created = await dependencies.createUploadSession({
       userId: principal.userId,

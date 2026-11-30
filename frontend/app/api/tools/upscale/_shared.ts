@@ -1,3 +1,5 @@
+import { usesReferenceMedia } from '@/lib/reference-rights';
+import { referenceRightsResponse } from '@/server/reference-rights';
 import { requireCurrentWebPricingPolicy } from '@/server/pricing/web-pricing-policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { getRouteAuthContext } from '@/lib/supabase-ssr';
@@ -64,6 +66,10 @@ export async function handleUpscaleToolRequest(
       },
       { status: 401 }
     );
+  }
+  if (usesReferenceMedia(body)) {
+    const required = await referenceRightsResponse(req, userId);
+    if (required) return required;
   }
   const pricingPolicyError = requireCurrentWebPricingPolicy(req, 'tool');
   if (pricingPolicyError) return pricingPolicyError;

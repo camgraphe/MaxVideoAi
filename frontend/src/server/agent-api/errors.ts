@@ -5,6 +5,7 @@ export const REFERENCE_ERROR_CODES = [
   'REFERENCE_FORBIDDEN',
   'UPLOAD_EXPIRED',
   'UPLOAD_ALREADY_USED',
+  'REFERENCE_RIGHTS_REQUIRED',
 ] as const;
 
 export type ReferenceErrorCode = (typeof REFERENCE_ERROR_CODES)[number];

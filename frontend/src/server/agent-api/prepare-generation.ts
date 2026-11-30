@@ -1,3 +1,5 @@
+import { requireAgentReferenceRights } from './reference-rights';
+import { usesReferenceMedia } from '@/lib/reference-rights';
 import { prepareOwnedFluxDraftSource } from '@/server/prepare-flux-draft-source';
 import { validateGenerationPricingCapabilities } from './generation-pricing-read';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
@@ -104,6 +106,7 @@ type QuoteInsertDependencies = {
 };
 
 export type PrepareGenerationDependencies = {
+  requireReferenceRights?: typeof requireAgentReferenceRights;
   prepareFluxDraftSource?: typeof prepareOwnedFluxDraftSource;
   resolveFluxLineage?: typeof import('./generation-flux-lineage').resolveCanonicalFluxLineage;
   paidGenerationEnabled(): boolean;
@@ -317,6 +320,9 @@ export async function prepareGenerationForActor(
     }
   }
 
+  if (usesReferenceMedia(request)) {
+    await (dependencies.requireReferenceRights ?? requireAgentReferenceRights)(principal.userId, dependencies.accountUrl);
+  }
   let prospectiveTrial = false;
   if (originalTrialCandidate && principal.authMethod === 'oauth' && principal.clientId !== null) {
     try {

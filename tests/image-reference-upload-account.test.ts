@@ -33,6 +33,9 @@ async function mount() {
   w.URL.createObjectURL=(file:File)=>'blob:'+file.name;
   w.URL.revokeObjectURL=()=>{};
   w.fetch=(url:string,init:RequestInit)=>{
+    if (url === '/api/legal/reference-rights') return Promise.resolve({
+      ok: true, json: async () => ({ accepted: true, userId: w.owner, version: '2026-11-30' }),
+    });
     const response=deferred<any>();
     requests.push({url,init,...response});
     return response.promise;

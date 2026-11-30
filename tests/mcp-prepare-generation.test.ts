@@ -196,6 +196,7 @@ function baseDependencies(
 ): { deps: PrepareGenerationDependencies; captures: Captures } {
   const captures: Captures = { events: [], inserted: [], priced: [], spendingExecutors: [] };
   const deps: PrepareGenerationDependencies = {
+    requireReferenceRights: async () => {},
     paidGenerationEnabled: () => {
       captures.events.push('feature');
       return true;

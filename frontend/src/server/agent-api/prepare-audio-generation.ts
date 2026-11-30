@@ -1,3 +1,5 @@
+import { requireAgentReferenceRights } from './reference-rights';
+import { usesReferenceMedia } from '@/lib/reference-rights';
 import { getAudioPackConfig } from '@/lib/audio-generation';
 import { DEFAULT_ELEVEN_VOICE_ID } from '@/lib/audio-eleven-voices';
 import { withDbTransaction, type QueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
@@ -55,6 +57,7 @@ type AccountRestriction = Awaited<ReturnType<typeof getActiveAccountRestriction>
 type AudioCapabilities = ReturnType<typeof listAudioCapabilities>;
 
 export type PrepareAudioGenerationDependencies = {
+  requireReferenceRights?: typeof requireAgentReferenceRights;
   paidGenerationEnabled(): boolean;
   getAccountRestriction(userId: string): Promise<AccountRestriction>;
   listCapabilities(): AudioCapabilities;
@@ -175,6 +178,9 @@ export async function prepareAudioGenerationForActor(
     mapPreparationError(error);
   }
 
+  if (usesReferenceMedia(request)) {
+    await (dependencies.requireReferenceRights ?? requireAgentReferenceRights)(principal.userId, dependencies.accountUrl);
+  }
   const capabilities = dependencies.listCapabilities();
   const capability = capabilities.modes.find(mode => mode.mode === request.mode && mode.engineId === request.engineId);
   if (!capability?.available || !capability.variants.some(variant => variant.available

@@ -1,3 +1,4 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
 import { NextRequest, NextResponse } from 'next/server';
 import { getRouteAuthContext } from '@/lib/supabase-ssr';
 import { createSignedUploadUrl } from '@/server/storage';
@@ -36,6 +37,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'UNAUTHORIZED' }, { status: 401 });
   }
 
+  const required = await referenceRightsResponse(req, userId);
+  if (required) return required;
   const payload = (await req.json().catch(() => null)) as DirectVideoUploadPayload | null;
   const fileName = readFileName(payload?.fileName);
   const mime = readMime(payload?.mime);

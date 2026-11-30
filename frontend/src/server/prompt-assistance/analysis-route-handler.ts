@@ -1,3 +1,4 @@
+import {referenceRightsResponse} from '@/server/reference-rights';
 import {NextResponse,type NextRequest} from 'next/server';
 import {z,ZodError} from 'zod';
 import {resolveStudioApiAccess,type StudioAccessDecision} from '@/server/studio/access';
@@ -32,6 +33,8 @@ export async function handlePromptAnalysis(req:NextRequest,deps:{enabled?:boolea
     const input=promptAnalysisActionSchema.parse(await boundedPromptJson(req,PROMPT_ANALYSIS_BODY_MAX_BYTES));
     if(bearer&&input.action==='startRecommended')throw new SyntaxError('Choose the current reference and interval.');
     if(input.action==='prepare')await bearer?.validateDraft(input.draft);
+    const required = await referenceRightsResponse(req, access.userId);
+    if (required) return required;
     if(input.action!=='confirm'){
       if(input.action==='prepare'&&studioAnalysisPilotEnabled()&&req.headers.get(STUDIO_ANALYSIS_PILOT_HEADER)!=='1'){
         return json({ok:false,error:'ANALYSIS_REFRESH_REQUIRED',message:'Refresh Milo to start an included analysis.'},409);

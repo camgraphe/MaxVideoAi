@@ -290,7 +290,7 @@ function OwnedImageReferenceLibrary({
                 : purpose === 'timeline'
                 ? t('Add to timeline', 'Ajouter à la timeline', 'Añadir a la línea de tiempo')
                 : t('Add to conversation', 'Ajouter à la conversation', 'Añadir a la conversación'),
-            ownerId: accountKey,
+            ownerId: accountKey, usesReferenceRights: purpose !== 'timeline',
             scope: JSON.stringify([accountKey, characterProjectId, purpose]),
             importQueue: queue,
             busy,

@@ -54,8 +54,12 @@ the actual publication time recorded in Admin.
    without an account.
 2. In Admin → Legal documents, publish both Terms and Privacy as `2026-11-30`
    with the actual timestamp after confirming the texts are live. Use the
-   existing re-consent flow. Confirm that prior acceptances retain their
+   account-wide signup receipt for new accounts. For accounts on the immediately
+   preceding Terms and Privacy revision, present the reference amendment at
+   first media use. Other outstanding legal updates follow normal re-consent. Confirm that prior acceptances retain their
    original versions and that new acceptances record the version displayed.
 3. A recorded Terms acceptance identifies the account holder's contractual
    commitment. Evidence for a particular person's likeness has its own scope.
    Enabling a provider feature is a separate operational decision.
+4. Apply `109_reference_rights_reviews.sql` on the release database for Admin → Legal → Reference reviews. Operators record the identifier of their restricted evidence file, account and owned asset or job. A recorded request is distinct from a completed review. The register does not authenticate a customer, alert on incidents or block an asset automatically.
+5. Exercise the first reference in web and MCP with the same account. A legacy account accepts the scoped rule once. An account with a matching Terms receipt proceeds directly. The scoped receipt leaves the versions of previously accepted full documents intact.

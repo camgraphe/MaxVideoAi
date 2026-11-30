@@ -58,6 +58,7 @@ const producerFenceStubs = {
 
 test('link service creates one private 15-minute browser handoff for the OAuth principal', async () => {
   const createLink = createReferenceUploadLinkService({
+    requireReferenceRights: async () => {},
     baseUrl: 'https://maxvideoai.com/account/connections',
     createUploadSession: async (input) => {
       assert.deepEqual(input, {
@@ -170,6 +171,7 @@ test('create_reference_upload_link is gated, strict, non-destructive, and open-w
 
 test('reference handoffs keep staging uploads and library links on the same trusted origin', async () => {
   const createLink = createReferenceUploadLinkService({
+    requireReferenceRights: async () => {},
     baseUrl: 'https://maxvideoai-mcp-staging.vercel.app/account/connections',
     createUploadSession: async () => ({ token, session }),
   });
