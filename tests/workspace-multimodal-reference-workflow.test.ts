@@ -9,6 +9,7 @@ import { coerceFormState } from '../frontend/app/(core)/(workspace)/app/_lib/wor
 import { buildMinimaxH3MaxFalRequestFromPayload } from '../frontend/src/lib/minimax-h3-max';
 import type { Mode } from '../frontend/types/engines';
 import { prepareGenerationInputs } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-generation-inputs';
+import { buildWorkspacePreflightRequest } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-preflight-request';
 import { getGenerationIterationGuardMessage } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-generation-guards';
 
 const ids = ['wan-3', 'wan-3-prime', 'minimax-h3', 'minimax-h3-max'];
@@ -197,6 +198,40 @@ test('H3 Max duplicate portrait/reference slot keeps creation counts and explici
   assert.deepEqual(portraits?.requiredInModes, ['v2v']);
 });
 
+
+test('H3 Max quotes and generates with the saved middle time only while its image is attached', () => {
+  const id = 'minimax-h3-max';
+  const extras = { middle_frame_time: 5, prompt_expansion_mode: 'balanced' };
+  const portraits = [asset('portrait-a', 'image'), asset('portrait-b', 'image')];
+  for (const hasMiddle of [false, true]) {
+    const inputAssets = {
+      image_url: [asset('image_url', 'image')],
+      reference_image_urls: portraits,
+      middle_image_url: [hasMiddle ? asset('middle_image_url', 'image') : null],
+      end_image_url: [hasMiddle ? asset('end_image_url', 'image') : null],
+    };
+    const { engine, workflow, prepared } = prepareWorkspaceInputs(id, inputAssets, 'ref2v', extras);
+    if (!prepared.ok) assert.fail(prepared.message);
+    const form = { ...coerceFormState(engine, 'ref2v', null), durationSec: 12, durationOption: 12, resolution: '768P', extraInputValues: extras };
+    const quote = buildWorkspacePreflightRequest({
+      form, selectedEngine: engine, submissionMode: workflow.submissionMode, effectiveDurationSec: 12,
+      inputAssets, supportsAudioToggle: false, voiceControlEnabled: false, memberTier: 'Member',
+    });
+    for (const values of [quote.extraInputValues, prepared.extraInputValues]) {
+      assert.equal(values?.middle_frame_time, hasMiddle ? 5 : undefined);
+      assert.equal(values?.prompt_expansion_mode, 'balanced');
+    }
+    const { requestBody } = buildMinimaxH3MaxFalRequestFromPayload({
+      engineId: id, mode: workflow.submissionMode, prompt: 'Walk into the room', durationSec: 12,
+      resolution: '768P', inputs: prepared.inputsPayload, extraInputValues: prepared.extraInputValues,
+    });
+    assert.deepEqual(requestBody.reference_image_urls, portraits.map(portrait => portrait.url));
+    assert.equal(requestBody.image_url, inputAssets.image_url[0].url);
+    assert.equal(requestBody.middle_frame_time, hasMiddle ? 5 : undefined);
+    assert.equal(requestBody.middle_image_url, inputAssets.middle_image_url[0]?.url);
+    assert.equal(extras.middle_frame_time, 5, 'Preparing requests must preserve the saved draft');
+  }
+});
 
 test('H3 Max Create retains native frames plus ordered multimodal references through the provider builder', () => {
   const inputAssets = Object.fromEntries([

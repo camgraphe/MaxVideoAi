@@ -5,7 +5,7 @@ import { filterVideoOperationValues } from '@/lib/video-operation';
 import type { EngineCaps, Mode, PreflightRequest } from '@/types/engines';
 import type { FormState } from './workspace-form-state';
 import type { ReferenceAsset } from './workspace-assets';
-import { buildKlingElementsPayload, buildWorkspacePreflightInputs } from './workspace-generation-inputs';
+import { buildKlingElementsPayload, buildWorkspacePreflightInputs, omitUnusedMiddleFrameTime } from './workspace-generation-inputs';
 import { workspaceModeSupportsRequestField } from './workspace-mode-request-fields';
 import { getAlternateCreateOpeningFrame } from './workspace-multimodal-workflow';
 
@@ -33,7 +33,6 @@ export function buildWorkspacePreflightRequest({
   const mediaError = isKlingV4 ? getWorkspaceKlingV4MediaError({ engineId: selectedEngine.id, mode: submissionMode, inputAssets, klingElements }) : null;
   if (mediaError) throw new Error(mediaError);
   const activeAssets = isKlingV4 ? getWorkspaceKlingV4ActiveAssets(submissionMode, inputAssets, selectedEngine.id) : inputAssets;
-  const extraInputValues = filterVideoOperationValues(selectedEngine, submissionMode, form.extraInputValues);
   const allowedMedia = new Set([...(selectedEngine.inputSchema?.required ?? []), ...(selectedEngine.inputSchema?.optional ?? [])]
     .filter(field => !field.modes?.length || field.modes.includes(submissionMode)).map(field => field.id));
   const quoteAssets = form.operation || selectedEngine.id === 'luma-ray-3-2' ? Object.fromEntries(Object.entries(activeAssets).filter(([field]) => allowedMedia.has(field))) : activeAssets;
@@ -44,6 +43,9 @@ export function buildWorkspacePreflightRequest({
   const inputs = opening && !quoteAssets[opening.primary.id]?.some(Boolean)
     ? quoteInputs.map(input => input.slotId === opening.alternate.id ? { ...input, slotId: opening.primary.id } : input)
     : quoteInputs;
+  const extraInputValues = omitUnusedMiddleFrameTime(
+    selectedEngine.inputSchema, filterVideoOperationValues(selectedEngine, submissionMode, form.extraInputValues), inputs,
+  );
   const capability = selectedEngine.modeCaps?.[submissionMode];
   // Match generation: the editor's frame clock is not an unsupported provider control.
   const shouldSendFps = !capability
