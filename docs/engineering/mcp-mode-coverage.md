@@ -239,8 +239,9 @@ informational and does not disable a mode. The four paid reference trials all
 returned the provider's person-reference rejection; this is not proof that every
 future reference will be rejected.
 
-`config/video-modify-review.json` records the owner's preference from one iPhone
-noir-edit trial: Luma, Wan 3 Prime, Kling Pro, Wan 3, Kling Standard, Omni. Live mode
+`config/video-modify-review.json` records the owner's editorial preference for
+editing an existing clip. On 2026-11-29 Wan 3, Wan 3 Prime and Kling Omni Pro
+became the first three suggestions. Luma Ray 3.2 remains available. Live mode
 details expose its basis and scope. Recommendations use it only for Modify, after
 explicit choices and requested priorities, with the existing availability and
 capability filters and a 90-day review window. It does not publish admin models,

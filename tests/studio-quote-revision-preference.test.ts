@@ -39,9 +39,12 @@ test('Studio offers only the first compatible portrait edit model and applies th
   const offered = studioRevisionAlternatives(request, draft, [source], 'fr');
   assert.deepEqual(
     offered.map((item) => item.label),
-    ['Wan 3', 'Wan 3 Prime', 'Luma Ray 3.2', 'Seedance 2.5'],
+    ['Wan 3', 'Wan 3 Prime', 'Kling 3.0 Omni Pro', 'Kling 3.0 Omni Standard', 'Luma Ray 3.2', 'Seedance 2.5'],
   );
-  for (const model of ['Wan 3', 'Wan 3 Prime', 'Luma Ray 3.2']) {
+  const kling = offered.find(item => item.action.modelId === 'kling-o3-pro')?.action;
+  assert.equal(kling?.action === 'video.prepare' && kling.operation, 'kling-edit');
+  assert.equal(studioQuoteRevision(request, draft, 'luma-ray-3-2', [source], 'fr').action?.modelId, 'luma-ray-3-2');
+  for (const model of ['Wan 3', 'Wan 3 Prime', 'Kling 3.0 Omni Pro', 'Kling 3.0 Omni Standard', 'Luma Ray 3.2']) {
     const checked: string[] = [];
     const wanted = offered.find((item) => item.label === model)!;
     const reply = await prepareStudioQuoteRevision(
@@ -67,6 +70,6 @@ test('Studio offers only the first compatible portrait edit model and applies th
       [source],
       'en',
     ).map((item) => item.label),
-    ['Wan 3', 'Wan 3 Prime', 'Luma Ray 3.2', 'Seedance 2.5'],
+    ['Wan 3', 'Wan 3 Prime', 'Kling 3.0 Omni Pro', 'Kling 3.0 Omni Standard', 'Luma Ray 3.2', 'Seedance 2.5'],
   );
 });

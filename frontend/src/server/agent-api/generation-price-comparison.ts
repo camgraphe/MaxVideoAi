@@ -1,3 +1,4 @@
+import { isVisualGuideSelection } from '@/lib/video-image-intent';
 import {editOutputSeconds,editSourceAspect} from '@/lib/video-edit-output-defaults';
 import {videoInheritsSourceFraming} from '@/lib/video-workflow-capabilities';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
@@ -12,9 +13,11 @@ import {
 import {createHash} from 'node:crypto';
 import { GenerationNormalizationError,normalizeGenerationRequest,normalizeGenerationComparisonRequest,orderedGenerationReferenceRole,stableJson } from "./generation-normalization";
 import type {AgentPublicGenerationEngine} from './model-catalog';
+import type {Mode} from '@/types/engines';
 import type { CanonicalGenerationRequest } from "./generation-types";
 import {
   readGenerationPricing,
+  GenerationPriceLookupError,
   type GenerationPricingReadDependencies,
 } from "./generation-pricing-read";
 import { projectAgentModelModeDetails } from "./model-details";
@@ -68,6 +71,15 @@ function supportsComparisonOperation(candidate: AgentPublicGenerationEngine, inp
   return !input.operation || candidate.engine.operationCaps?.[input.operation]?.mode === input.mode;
 }
 
+function comparisonEngine(candidate: AgentPublicGenerationEngine, input: GenerationPriceComparisonInput) {
+  const sourceEdit = input.studioEdit && input.mode === 'v2v' && input.references.some(ref => ref.role === 'source');
+  const operation = input.operation ?? (sourceEdit
+    ? candidate.engine.operationCaps?.['kling-edit']?.operation : undefined);
+  if (!operation) return { candidate, operation };
+  const engine = resolveVideoOperationEngine(candidate.engine, input.mode as Mode, operation);
+  return { candidate: {...candidate, engine, modeCaps: {...candidate.modeCaps, ...engine.modeCaps}}, operation };
+}
+
 function comparisonCandidates(input:ComparisonCatalogScope,catalog:readonly AgentPublicGenerationEngine[]) {
   const explicitIds=new Set([...(input.candidateModelIds??[]),...(input.baselineModelId?[input.baselineModelId]:[])]);
   return catalog.filter(candidate=>candidate.surface===input.surface&&candidate.publicModes.includes(input.mode)
@@ -117,34 +129,45 @@ export async function compareGenerationPrices(
       "PARAMETER_INVALID",
       "Original settings require a baselineModelId for comparison.",
     );
-  let base: CanonicalGenerationRequest;
-  try {
-    base = normalizeGenerationComparisonRequest({
-      surface: input.surface,
-      mode: input.mode,
-      prompt: input.prompt,
-      settings: input.settings,
-      references: input.references,
-      engineId: input.baselineModelId ?? "comparison",
-      outputCount: 1,
-    });
-  } catch {
-    throw new AgentApiError(
-      "PARAMETER_INVALID",
-      "Use supported canonical comparison settings, including durationSec for video.",
-    );
+  const guideIntent = actor.authMethod === 'oauth' && input.surface === 'video' && !input.operation
+    && !input.baselineSettings && !input.sourceJobId && !input.sourceOutputId
+    && Array.isArray(input.references) && input.references.every(ref => ref?.kind === 'asset')
+    && new Set(input.references.map(ref => ref.kind === 'asset' && ref.assetId)).size === input.references.length
+    && isVisualGuideSelection(input.mode, input.references.map(ref => ref.role), Object.keys(input.settings ?? {}));
+  function envelope(mode: CanonicalGenerationRequest['mode'], references: CanonicalGenerationRequest['references']) {
+    try {
+      return normalizeGenerationComparisonRequest({
+        surface: input.surface, mode, prompt: input.prompt, settings: input.settings, references,
+        engineId: input.baselineModelId ?? 'comparison', outputCount: 1,
+      });
+    } catch {
+      throw new AgentApiError('PARAMETER_INVALID', 'Use supported canonical comparison settings, including durationSec for video.');
+    }
   }
-  if (base.references.some((ref) => ref.kind !== "asset"))
-    throw new AgentApiError(
-      "REFERENCE_INVALID",
-      "Import saved owned media before comparing reference-based generation.",
-    );
+  // Validate authored reference slots in the intended mode. Ownership and image kind are
+  // checked before any candidate is priced. Other media keep their original typed scenario.
+  let base = guideIntent
+    ? envelope('ref2v', input.references.map(ref => ({ ...ref, role: 'reference' })))
+    : envelope(input.mode, input.references);
+  if (base.references.some((ref) => ref.kind !== 'asset'))
+    throw new AgentApiError('REFERENCE_INVALID', 'Import saved owned media before comparing reference-based generation.');
+
   const catalog = await deps.listPublicEngines();
-  const references = base.references.length
-    ? await (
-        deps.resolveGenerationReferences ?? resolveGenerationReferencesForActor
-      )(base, actor)
-    : [];
+  const nativeGuidesOnly = guideIntent && input.references.every(ref => ref.role === 'reference')
+    && (input.candidateModelIds?.length || input.baselineModelId)
+    && comparisonCandidates({...input, mode: 'ref2v'}, catalog).length === 0;
+  if (nativeGuidesOnly) base = envelope(input.mode, input.references);
+  const resolveRefs = deps.resolveGenerationReferences ?? resolveGenerationReferencesForActor;
+  let references = base.references.length ? await resolveRefs(base, actor) : [];
+  if (guideIntent && !nativeGuidesOnly) {
+    const images = new Set(references.filter(ref => ref.mediaKind === 'image').map(ref => ref.assetId));
+    const allImages = images.size === base.references.length && references.length === images.size
+      && base.references.every(ref => ref.kind === 'asset' && images.has(ref.assetId));
+    if (!allImages) {
+      base = envelope(input.mode, input.references);
+      references = await resolveRefs(base, actor);
+    }
+  }
   const membership = await deps.resolveMembershipPricing(actor.userId);
   const estimatedAt = new Date().toISOString();
   const unavailable: GenerationPriceComparison["unavailable"] = [];
@@ -180,25 +203,22 @@ export async function compareGenerationPrices(
       });
   }
   let incompatibleInputs=0;
+  let failedOptionPriceLookups = 0;
   const validationFailures:{modelId:string;code:AgentApiErrorCode;field:string;reason:string}[]=[];
   // Small batches bound concurrent database price reads; no provider inference calls.
   for (let start = 0; start < scenarios.length; start += 4) {
     await Promise.all(
       scenarios.slice(start, start + 4).map(async (scenario) => {
-        let { candidate } = scenario;
-        const modelId = candidate.engine.id;
+        const modelId = scenario.candidate.engine.id;
         let validatedInput=false;
         try {
-          if (input.operation) { const engine = resolveVideoOperationEngine(candidate.engine, base.mode as import('@/types/engines').Mode, input.operation); candidate = {...candidate,engine,modeCaps:{...candidate.modeCaps,...engine.modeCaps}}; }
+          const { candidate, operation } = comparisonEngine(scenario.candidate, input);
           const details = projectAgentModelModeDetails(candidate, base.mode);
           const settings = { ...scenario.settings };
           const defaultedSettings: string[] = [];
           if (settings.audio !== undefined && details.audio !== "optional") {
             if (settings.audio !== (details.audio === "always_generated"))
-              throw new AgentApiError(
-                "PARAMETER_INVALID",
-                "The model cannot satisfy the requested audio setting.",
-              );
+              throw new GenerationCapabilityError("audio");
             delete settings.audio;
           }
           const defaults: Record<string, unknown> = {
@@ -239,7 +259,7 @@ export async function compareGenerationPrices(
           const request = normalizeGenerationRequest({
             ...base,
             ...(input.sourceJobId ? { sourceJobId: input.sourceJobId, sourceOutputId: input.sourceOutputId } : {}),
-            ...(input.operation ? {operation:input.operation}:{}),
+            ...(operation ? {operation}:{}),
             engineId: modelId,
             settings,
             references:base.references.map(reference=>{
@@ -329,6 +349,7 @@ export async function compareGenerationPrices(
             return;
           }
           if (!(error instanceof AgentApiError)) throw error;
+          if (!scenario.baseline && error instanceof GenerationPriceLookupError) failedOptionPriceLookups++;
           if(!validatedInput&&['PARAMETER_INVALID','REFERENCE_INVALID','REFERENCE_REQUIRED'].includes(error.code)&&!error.retryable)incompatibleInputs++;
           unavailable.push({
             modelId,
@@ -342,9 +363,9 @@ export async function compareGenerationPrices(
   if (!options.length) {
     // An exact scenario with no match is different from malformed input. Keep
     // the single-output contract and provide live facts for a workflow decision.
-    const models = candidates.flatMap(candidate => {
+    const models = candidates.flatMap(entry => {
       try {
-        if (input.operation) { const engine = resolveVideoOperationEngine(candidate.engine, base.mode as import('@/types/engines').Mode, input.operation); candidate = {...candidate,engine,modeCaps:{...candidate.modeCaps,...engine.modeCaps}}; }
+        const { candidate } = comparisonEngine(entry, input);
         const details = projectAgentModelModeDetails(candidate, base.mode);
         const {mode,duration,durationPolicy,audio,resolutions,aspectRatios,references,settings}=details;
         return [{modelId: candidate.engine.id,mode,duration,durationPolicy,audio,resolutions,aspectRatios,references,settings}];
@@ -365,14 +386,19 @@ export async function compareGenerationPrices(
       const longest=(model:typeof a)=>model.duration?.range?.max??Math.max(0,...(model.duration?.options??[]));
       return longest(b)-longest(a)||a.modelId.localeCompare(b.modelId);
     });
+    const priceLookupRejected = candidates.length > 0 && failedOptionPriceLookups === candidates.length;
+    const mismatchMessage = priceLookupRejected
+      ? "The pricing lookup could not return an amount for any eligible model. Report unavailable pricing for this setup and keep the requested settings. No quote or generation was created."
+      : "No current model could be verified and priced for all these constraints and references. Keep the requirements; use the returned mode facts to explain the mismatch or unavailable pricing. No quote or generation was created.";
     throw new AgentApiError(
       "PARAMETER_INVALID",
       durationMismatch
         ? `No current model in this comparison supports ${requestedDurationSec} seconds as a single clip. Keep the requested total duration; propose a supported multi-clip workflow and separate scripted voiceover when needed. No quote or generation was created.`
-        : "No current model could be verified and priced for all these constraints and references. Keep the requirements; use the returned mode facts to explain the mismatch or unavailable pricing. No quote or generation was created.",
+        : mismatchMessage,
       false,
       {type: 'generation_comparison', reason: 'no_matching_scenario', surface: base.surface, mode: base.mode,
         requestedDurationSec, durationMismatch, constraintMismatch:scenarios.length>0&&incompatibleInputs===scenarios.length, catalogFingerprint:generationComparisonCatalogFingerprint({...input,surface:base.surface,mode:base.mode},catalog),
+        ...(priceLookupRejected ? { priceLookupRejected: true } : {}),
         ...(durationMismatch?{modelsOrder:'longest_supported_clip'}:{}),
         models: models.slice(0, 8), modelsTruncated: models.length > 8,
         validationFailures:validationFailures.sort((a,b)=>a.modelId.localeCompare(b.modelId)).slice(0,8),validationFailuresTruncated:validationFailures.length>8},

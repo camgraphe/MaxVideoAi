@@ -405,6 +405,7 @@ test('all ten candidate widgets declare the dedicated origin and preserve direct
       'ui://maxvideoai/reference-upload-v1.html',
       'ui://maxvideoai/reference-upload-v2.html',
       'ui://maxvideoai/reference-upload-v3.html',
+      'ui://maxvideoai/reference-upload-v4.html',
     ]);
     assert.deepEqual(resources.map(resource => resource.uri), directResources.map(resource => resource.uri));
     for (const resource of resources) {

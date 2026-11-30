@@ -35,6 +35,7 @@ export function registerListRecentGenerationsTool(
         'Filter by surface video, image or audio when known, preserve the existing job IDs and use get_generation_status for follow-up.',
         'Do not claim completion for accepted/running jobs or use this to generate, retry, or charge.',
         'Native Seedance Draft and final steps retain their draftJobId; inspect get_generation_status for current eligibility and expiry before finalizing.',
+        'For a text-only library search, use list_media if available and request metadata only when supported. If access is declined, explain that the search was not verified.',
         'Completed results can be delivered through present_generation.',
       ].join(' '),
       inputSchema: listRecentGenerationsInputSchema,

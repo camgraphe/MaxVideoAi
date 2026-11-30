@@ -93,12 +93,12 @@ test('MCP preparation accepts all declared new options and ordered reference slo
 });
 
 test('the supplied Modify review is mode-specific and available equally to MCP and Studio',()=>{
-  const ids=['luma-ray-3-2','wan-3-prime','kling-o3-pro','wan-3','kling-o3-standard','gemini-omni-flash'];
+  const ids=['wan-3','wan-3-prime','kling-o3-pro','kling-o3-standard','luma-ray-3-2','gemini-omni-flash'];
   ids.forEach((id,index)=>{
     const entry=candidate(id),details=projectAgentModelModeDetails(entry,'v2v');
     assert.equal(details.editorialPreference?.rank,index+1,id);
     assert.equal(details.editorialPreference?.basis,'owner_observation');
-    assert.match(details.editorialPreference?.scope??'',/single.*iPhone/i);
+    assert.match(details.editorialPreference?.scope??'',/editing an existing clip/i);
     const studio=studioVisualCapabilityDetails(entry);
     assert.notEqual(studio.surface,'audio');
     if(studio.surface==='audio')return;

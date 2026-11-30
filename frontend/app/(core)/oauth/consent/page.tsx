@@ -1,3 +1,8 @@
+import { getTranslations } from 'next-intl/server';
+import { LOCALE_COOKIE } from '@/lib/i18n/constants';
+import { resolveCookieLocale } from '@/lib/i18n/cookie-locale';
+import type { AppLocale } from '@/i18n/locales';
+import { LEGAL_MIN_AGE } from '@/lib/legal-policy';
 import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import {
@@ -15,7 +20,7 @@ import {
 } from '@/server/mcp/oauth-consent';
 import { isMcpFoundationFeatureEnabled } from '@/server/mcp/feature-access';
 import { OAuthConsentForm } from './_components/OAuthConsentForm';
-import { MCP_OAUTH_CONSENT_COPY as copy } from './_lib/consent-copy';
+import { MCP_OAUTH_CONSENT_COPY } from './_lib/consent-copy';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,9 +28,10 @@ type ConsentPageProps = {
   searchParams: Promise<{ authorization_id?: string | string[] }>;
 };
 
-function InvalidAuthorizationRequest() {
+function InvalidAuthorizationRequest({ locale }: { locale: AppLocale }) {
+  const copy = MCP_OAUTH_CONSENT_COPY[locale];
   return (
-    <main className="container-page flex min-h-screen max-w-xl items-center py-12">
+    <main lang={locale} className="container-page flex min-h-screen max-w-xl items-center py-12">
       <section className="rounded-card border border-border bg-surface p-6 shadow-card">
         <h1 className="text-2xl font-semibold text-text-primary">{copy.invalidTitle}</h1>
         <p className="mt-3 text-sm text-text-secondary">{copy.invalidDescription}</p>
@@ -39,10 +45,12 @@ export default async function OAuthConsentPage({ searchParams }: ConsentPageProp
   const requestHost = getMcpRequestHost(requestHeaders);
   if (!isMcpFoundationFeatureEnabled('oauth', process.env, requestHost)) notFound();
 
+  const cookieStore = await cookies();
+  const locale = resolveCookieLocale(cookieStore.get(LOCALE_COOKIE)?.value, cookieStore.get('NEXT_LOCALE')?.value);
   const params = await searchParams;
   const authorizationId = params.authorization_id;
   if (!isValidAuthorizationId(authorizationId)) {
-    return <InvalidAuthorizationRequest />;
+    return <InvalidAuthorizationRequest locale={locale} />;
   }
 
   const supabase = await createSupabaseServerClient();
@@ -59,13 +67,12 @@ export default async function OAuthConsentPage({ searchParams }: ConsentPageProp
 
   const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(authorizationId);
   if (error || !data) {
-    return <InvalidAuthorizationRequest />;
+    return <InvalidAuthorizationRequest locale={locale} />;
   }
   if (!('authorization_id' in data)) {
     redirect(resolveOAuthRedirectUrl(data.redirect_url));
   }
 
-  const cookieStore = await cookies();
   const signedCookie = cookieStore.get(MCP_ACQUISITION_COOKIE_NAME)?.value;
   let connectionBindingToken: string | null = null;
   if (signedCookie) {
@@ -85,8 +92,11 @@ export default async function OAuthConsentPage({ searchParams }: ConsentPageProp
     }
   }
 
+  const terms = await getTranslations({ locale, namespace: 'auth.terms' });
   return (
     <OAuthConsentForm
+      locale={locale}
+      ageStatement={terms('age', { age: LEGAL_MIN_AGE })}
       authorizationId={data.authorization_id}
       connectionBindingToken={connectionBindingToken}
       clientName={data.client.name}

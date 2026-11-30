@@ -11,6 +11,7 @@ import { runAgentTool } from '@/server/mcp/tool-result';
 export const listMediaInputSchema = z.object({
   kind: z.enum(['image', 'video', 'audio']).optional(),
   cursor: z.string().min(1).max(1_024).optional(),
+  includePreviews: z.boolean().optional().describe('Set false for text-only library lookups. Omit for the usual preview links.'),
   limit: z.number().int().min(1).max(50).default(20),
 }).strict();
 
@@ -28,7 +29,12 @@ export function registerListMediaTool(
     {
       title: 'List private MaxVideoAI reference media',
       description:
-        'Use this when the user needs reusable private MaxVideoAI image, video, or audio asset IDs; filter by the required media kind and use only the returned safe metadata and controlled previews. Do not use it to upload files, expose storage or provider URLs, or start generation.',
+        [
+          'Use this when looking for a private image, video, or audio asset or its reusable ID. Filter by the requested media kind.',
+          'For “do I have a video?” request limit 1 and includePreviews false. For titles or dates alone, also omit previews. Follow nextCursor if a page has no matches and hasMore is true.',
+          'If access was declined, say you could not check. Only report no matching media after checking all result pages successfully.',
+          'When the user wants to browse or see media, return the usual controlled previews. Do not use this to upload files, expose storage or provider URLs, or start generation.',
+        ].join(' '),
       inputSchema: listMediaInputSchema,
       ...(profile === 'openai-directory' ? { outputSchema: withToolErrorOutput(listMediaOutputSchema) } : {}),
       annotations: {

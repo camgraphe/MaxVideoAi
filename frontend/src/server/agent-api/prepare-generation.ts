@@ -302,6 +302,12 @@ export async function prepareGenerationForActor(
     );
   }
 
+  if (principal.authMethod === 'oauth' && input.surface === 'video' && input.mode === 'i2v'
+    && Array.isArray(input.references) && input.references.length > 1 && input.references.every(ref => ref?.role === 'first_frame')) {
+    throw new AgentApiError('REFERENCE_INVALID',
+      'A clip has one opening frame. For images guiding the same shot, check the selected model’s ref2v support and reference limit, then use role reference for each guide. Keep an explicitly requested start and end as first_frame and last_frame. If the conversation asks for an opening frame without identifying which image, ask which one.',
+      false, { type: 'check_image_roles', tool: 'get_model_details' });
+  }
   let request = originalTrialCandidate;
   if (!request) {
     try {

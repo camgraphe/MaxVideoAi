@@ -71,15 +71,16 @@ function isMcpAuditEvent(value: unknown): value is McpAuditEvent {
 
 export async function recordMcpEvent(
   input: McpAuditEvent,
-  deps: McpAuditDeps = defaultDeps
+  deps: McpAuditDeps = defaultDeps,
+  afterInsert?: (eventId: string) => void,
 ): Promise<boolean> {
   if (!isMcpAuditEvent(input)) return false;
   try {
     await deps.ensureSchema();
-    await deps.executor.query(
+    const rows = await deps.executor.query<{ id: string }>(
       `INSERT INTO mcp_audit_events (
         event_type, user_id, oauth_client_id, tool_name, outcome, surface, engine_id, error_code, client_family
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)${afterInsert ? ' RETURNING id::text' : ''}`,
       [
         input.eventType,
         input.userId,
@@ -92,6 +93,9 @@ export async function recordMcpEvent(
         input.clientFamily ?? null,
       ]
     );
+    if (afterInsert && rows[0] && /^[1-9][0-9]{0,18}$/u.test(rows[0].id)) {
+      try { afterInsert(rows[0].id); } catch { /* The event is already recorded. */ }
+    }
     return true;
   } catch {
     return false;

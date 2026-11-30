@@ -49,3 +49,9 @@ Kling4 exposes the shared Create/Modify controls, never Extend or native technic
 `ComposerPromptHeader` places the Multi-prompt action alongside Clear with a compact localized mobile label and pressed state. Promoted actions retain their existing area. Scene editing never gains a destructive global Clear; switching scenes off restores the authored prompt. Browser checks cover Chromium/WebKit at320/390/1440px, both composer densities and EN/FR/ES, including Clear/undo, focus, overlap and overflow.
 
 `useWorkspaceActiveDraft` updates its save-error notice through one stable, idempotent callback. Re-dispatching an unchanged notice from a layout effect can repeatedly replay a pending model-selection edit. Serialization, envelope failures and hydration reset share this guard; notice changes do not invalidate the setup serialization or add work to unchanged drafts. The assembled browser fixture and active-draft performance/error-recovery contracts cover this boundary.
+
+## Source video edits (2026-11-29)
+
+Modify highlights Wan 3, Wan 3 Prime and Kling 3.0 Omni Pro in that order.
+Studio and the MCP use the same first three for a compatible edit. Studio prices
+Kling's Edit operation for the original clip. Luma Ray 3.2 stays selectable.

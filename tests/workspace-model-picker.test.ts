@@ -33,7 +33,10 @@ test('Kling 4 promotion preserves mode admission and the contextual Modify short
     { ...kling, modeAvailability: { t2v: { available: false } } },
   ]) assert.deepEqual(quality(engines.map(item => item.id === kling.id ? excluded : item), 't2v'), ['seedance-2-5', 'wan-3-prime']);
   assert.ok(!quality(engines, 'fl2v').includes(kling.id), 'promotion cannot invent a first/last contract');
-  assert.deepEqual(quality(engines, 'v2v'), ['luma-ray-3-2', 'kling-o3-pro', 'wan-3-prime']);
+  assert.deepEqual(getPickerRecommendations(engines, 'v2v'), [
+    { group: 'balanced', ids: ['wan-3'] },
+    { group: 'quality', ids: ['wan-3-prime', 'kling-o3-pro'] },
+  ]);
 });
 test('Create budgets lead with Mini only when that model and mode are admitted', () => {
   const mini = engine('seedance-2-0-mini');

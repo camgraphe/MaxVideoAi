@@ -1178,3 +1178,94 @@ declares it in its output schema. It does not copy arbitrary metadata, expose a
 provider/storage URL, or add a new read. The exact DTO and ownership regression
 cover generated assets, uploads and foreign records. Tool descriptions and server
 instructions are unchanged from the measured Audio guidance above.
+
+### First conversation and private library lookups — 29 November 2026
+
+The host uses the conversation's project context for a creative brief. It can
+suggest one idea or ask one focused question. For an existence check, use
+`list_media` with the requested kind, `limit: 1` and `includePreviews: false`.
+The connected owner and normal filters still apply. The service skips preview
+signing for this request and returns a null preview URL. Older callers can omit
+the field and receive the usual controlled previews. Check the next page after
+an empty filtered page when `hasMore` is true. A declined read leaves the answer
+unknown. Use job history for job recovery. Price comparisons name the settings
+and limit a cheapest-price claim to the configurations returned.
+
+Offline discovery measured a maximum of 1,991 UTF-8 bytes across 512 combinations
+of the nine instruction inputs. Measured tool description sizes were 597 bytes
+for `list_media`, 816 for `list_recent_generations`, 833 for
+`import_reference_files`, 1,104 for `create_reference_upload_link` and 1,163 for
+`compare_generation_prices`. Reviewed policy fingerprint
+`636acd4df621e2ddaa6149298eb427b3c1b835975fc3cd2b476304eac4b84377`.
+The 70 curated decisions are unchanged. The in-memory MCP test exercises the
+optional input and the business test verifies that no preview signer runs.
+When a user selects several compatible attachments, import them together. Ask which
+files to use only if the intended selection is unclear.
+On release, check the observed behavior again in a fresh conversation after the
+host has refreshed its tool definitions.
+
+## Comparison diagnostics (30 November 2026, local candidate)
+
+Comparison diagnostics preserve the permissions and input schema. First-use wording
+changes are documented above.
+An unspecified original configuration may arrive as null, an empty object, or
+an object of nulls. When there is no baseline model these all mean the same
+thing. Explicit original settings still need an original model. If every eligible
+option passed validation and failed inside the price lookup, the no-match
+response identifies that stage. Mixed failures retain the broader explanation.
+
+For each comparison and each rejected Luma Ray 3.2 generation preparation, the
+HTTP audit can emit one bounded runtime log tagged `[mcp:comparison]`. Find the
+existing `mcp_audit_events.id` in Neon and match the log's `auditEventId` as a
+string. Compare it to the next successful comparison for the same account and
+OAuth client. A later success does not establish which arguments were retried.
+Read the log within the hosting plan's retention window. Older deployments
+cannot supply this detail retroactively.
+
+The log contains catalog IDs, recognized setting names, selected technical
+values, reference role counts, bounded schema/validation fields and returned
+model IDs. Free text, prompts, media identities, account IDs, tokens and URLs
+are omitted. The database keeps its existing coarse columns. An observation
+failure cannot change the tool result or retry the insert. The directory-tool,
+transport and audit-event tests exercise these boundaries offline.
+
+### Image intent for a single video shot · 30 November 2026, local candidate
+
+An image can identify the subject, setting, product or visual style. One or more images
+can guide the same shot. An opening or ending frame is an explicit timing instruction.
+An attachment's position or filename is insufficient to infer such an instruction.
+
+| Example request | Expected assistant behaviour |
+| --- | --- |
+| “MaxVideoAI, use these four photos for a campaign shot.” | Keep all four as visual references to one shot. Check the selected mode’s limits. |
+| “Use the lighting in this photo.” | Treat the single photo as a visual guide. |
+| “Animate this photo.” | Use the one photo as the opening frame on a compatible model. |
+| “Start on A and end on B.” | Pin A and B to the corresponding roles on a supported mode. |
+| “Start on one of these three photos.” | If the conversation does not identify which photo, ask which one opens the shot. |
+| “Start on A, end on B and keep this third photo for the outfit.” | Check the exact model and combination. If unavailable, explain the choice before dropping a guide or changing a pinned frame. |
+| “Make a separate clip from each photo.” | Follow the requested shot breakdown. |
+| “Edit the colours in these photos.” | Keep the image-edit workflow. |
+
+Use the wording of the request and the existing conversation first. If a frame is
+still ambiguous, or a supported setup requires changing a requested image, ask one
+focused question before preparation. An ordinary set of visual guides can proceed
+without this extra turn.
+
+The English guidance is returned with imported images and relevant model details,
+and is available to the Studio director. New Studio calls resolve roles before
+checkpointing. Old checkpoints retain their recorded decisions. The OAuth
+comparison verifies owned media, preserves model selection, and returns the
+effective mode and reference roles with each option. The standalone prepare tool
+gives a correction when multiple opening frames are sent for one image-to-video clip.
+Native timed keyframes and explicitly supported combinations still use the model’s
+declared input fields.
+
+Image role mapping affects tool results and the Studio director. Local tests cover role mapping,
+capabilities and transport. Whether the published host chooses the right action from
+each natural-language example requires a separate conversation test.
+
+OpenAI recommends labelled prompt sets and checking which arguments real hosts
+send. MCP defines structured results and tool errors that clients can act on.
+The creative defaults above belong to MaxVideoAI.
+[OpenAI metadata evaluation](https://developers.openai.com/plugins/guides/optimize-metadata)
+and [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).

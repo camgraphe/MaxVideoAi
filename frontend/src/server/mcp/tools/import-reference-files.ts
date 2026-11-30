@@ -1,3 +1,4 @@
+import { VIDEO_IMAGE_ROLE_GUIDE } from '@/lib/video-image-intent';
 import { withToolErrorOutput } from '@/server/mcp/output-schemas/tool-errors';
 import type { McpDistributionProfile } from '@/server/mcp/distribution-profile';
 import { importReferenceFilesOutputSchema } from '@/server/mcp/output-schemas/references';
@@ -36,6 +37,7 @@ export function registerImportReferenceFilesTool(
       description: [
         'Use this to import up to eight user-authorized image, video or audio files from temporary host file handles, including attachments or authorized generation results, into the connected private MaxVideoAI library.',
         'MaxVideoAI manages these references; the host owns creating or selecting reference media.',
+        'Reuse available handles for all requested compatible attachments in the conversation. Ask which files only if the selection is unclear.',
         'Use returned asset IDs directly and preserve input order; do not call list_media after a successful direct import.',
         'On partial failure, keep successful IDs and retry only failed files.',
         'Do not invent or substitute download URLs, send local filesystem paths, re-import existing library assets, generate, or spend.',
@@ -55,6 +57,10 @@ export function registerImportReferenceFilesTool(
         'openai/toolInvocation/invoked': 'Private references ready',
       },
     },
-    async (input) => runAgentTool(() => services.importReferenceFiles!(input, principal)),
+    async (input) => runAgentTool(async () => {
+      const result = await services.importReferenceFiles!(input, principal);
+      return result.assets.some(asset => asset.kind === 'image')
+        ? { ...result, videoImageGuidance: VIDEO_IMAGE_ROLE_GUIDE } : result;
+    }),
   );
 }

@@ -18,7 +18,7 @@ import {
   type MaxVideoAiMcpServices,
 } from '../frontend/src/server/mcp/server';
 
-const APP_URI = 'ui://maxvideoai/reference-upload-v3.html';
+const APP_URI = 'ui://maxvideoai/reference-upload-v4.html';
 const V2_APP_URI = 'ui://maxvideoai/reference-upload-v2.html';
 const LEGACY_APP_URI = 'ui://maxvideoai/reference-upload-v1.html';
 const token = `mru_${'U'.repeat(43)}`;
@@ -146,6 +146,27 @@ test('reference handoff renders a portable multi-file MCP App that reports impor
   assert.ok(legacyScript);
   assert.doesNotThrow(() => new Script(legacyScript), 'the frozen v1 MCP App JavaScript must parse');
   assert.notEqual(legacyHtml, html, 'the v1 cache key must retain its pre-v2 document');
+});
+
+test('private importer follows the browser language and prefers the host language once initialized', async (t) => {
+  const { buildReferenceUploadAppHtml } = await import('../frontend/src/server/mcp/reference-upload-app');
+  const dom = new JSDOM(buildReferenceUploadAppHtml(), {
+    runScripts: 'dangerously',
+    beforeParse(window) {
+      Object.defineProperty(window.navigator, 'language', { value: 'fr-FR' });
+    },
+  });
+  t.after(() => dom.window.close());
+  const { document } = dom.window;
+  assert.equal(document.documentElement.lang, 'fr');
+  assert.equal(document.getElementById('selection')?.textContent, 'Choisir des fichiers');
+  dom.window.dispatchEvent(new dom.window.MessageEvent('message', {
+    source: dom.window, data: { jsonrpc: '2.0', id: 1, result: { hostContext: { locale: 'es-MX' } } },
+  }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(document.documentElement.lang, 'es');
+  assert.equal(document.getElementById('upload')?.textContent, 'Añadir a MaxVideoAI');
+  assert.match(document.getElementById('summary')?.textContent ?? '', /biblioteca/);
 });
 
 test('reference handoff requests a fresh capability when retrying a failed later file', async () => {
@@ -305,6 +326,8 @@ test('the directory advertises a new widget with exact review-origin CSP and kee
   const tools = await client.listTools();
   assert.equal(tools.tools.find((tool) => tool.name === 'create_reference_upload_link')?._meta?.['openai/outputTemplate'], APP_URI);
   const resources = await client.listResources();
+  const v3 = (await client.readResource({ uri: 'ui://maxvideoai/reference-upload-v3.html' })).contents[0];
+  assert.equal(createHash('sha256').update(String(v3.text)).digest('hex'), '3c8941079cfbec74e7807c14ea86745cedc951a009aa712f5e16755ae7380fcc');
   const declaredCsp = resources.resources.find((resource) => resource.uri === APP_URI)?._meta?.ui as { csp: { connectDomains: string[] } };
   const current = (await client.readResource({ uri: APP_URI })).contents[0];
   const ui = current._meta?.ui as { csp: { connectDomains: string[] } };

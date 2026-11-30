@@ -1,3 +1,4 @@
+import { isVisualGuideSelection } from '@/lib/video-image-intent';
 import {offerCompatibleEdit,recoverPortraitEdit,unavailableEditSource} from './conversation-edit-recovery';
 import {STUDIO_CHARACTER_AUTHORING_DIRECTOR_TOOLS} from '@/lib/studio/conversation-character-authoring-contract';
 import {STUDIO_CREATOR_DIRECTOR_TOOLS} from '@/lib/studio/conversation-creator-contract';
@@ -114,16 +115,31 @@ export function isReplayableStudioResponse(response: StudioDirectorResponse): bo
   } catch { return false; }
 }
 
-/** Freeze the brief's total before checkpointing, so fresh execution and paid replay hash the same action. */
-function freezeStudioFilmResponse(response:StudioDirectorResponse,filmDuration:number|null):StudioDirectorResponse {
-  if(!filmDuration)return response;
-  return {...response,output:response.output.map(item=>{
-    if(item.type!=='function_call'||item.name!=='pricing_compare')return item;
+/** Freeze new assistant decisions before checkpointing. Stored calls always replay their original arguments. */
+export function freezeStudioCreationResponse(response: StudioDirectorResponse, filmDuration: number | null): StudioDirectorResponse {
+  return {...response, output: response.output.map(item => {
+    if (item.type !== 'function_call' || (item.name !== 'pricing_compare' && item.name !== 'video_prepare')) return item;
     try {
-      const args=JSON.parse(item.arguments),request=actionFromTool(item.name,args);
-      return request.action==='pricing.compare'&&request.surface==='video'
-        ? {...item,arguments:JSON.stringify({...args,settings:request.settings.filter(setting=>setting.name!=='durationSec'||setting.value!==filmDuration),filmDurationSec:filmDuration})}:item;
-    } catch {return item;}
+      const args = JSON.parse(item.arguments);
+      const action = actionFromTool(item.name, args);
+      const comparison = action.action === 'pricing.compare' && action.surface === 'video';
+      if (!comparison && action.action !== 'video.prepare') return item;
+      const preserveSetup = action.action === 'video.prepare'
+        ? action.source || action.elements?.length || action.subjects?.length || action.shotPlan?.length
+        : action.baselineSettings?.length;
+      const refs = action.references ?? [];
+      const guides = !action.operation && !preserveSetup && refs.every(item => item.ref.kind === 'image')
+        && isVisualGuideSelection(action.mode, refs.map(item => item.role), (action.settings ?? []).map(item => item.name));
+      if (guides) {
+        args.mode = 'ref2v';
+        args.references = refs.map(ref => ({...ref, role:'reference'}));
+      }
+      if (comparison && filmDuration) {
+        args.settings = action.settings.filter(setting => setting.name !== 'durationSec' || setting.value !== filmDuration);
+        args.filmDurationSec = filmDuration;
+      }
+      return guides || (comparison && filmDuration) ? {...item, arguments: JSON.stringify(args)} : item;
+    } catch { return item; }
   })};
 }
 
@@ -248,7 +264,7 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
       try {
         response = await context.checkpoint(index, async () => {
           freshResponse = true;
-          return freezeStudioFilmResponse(await create(params, extendedInput), filmDuration ?? failedFilmComparison?.request.filmDurationSec ?? null);
+          return freezeStudioCreationResponse(await create(params, extendedInput), filmDuration ?? failedFilmComparison?.request.filmDurationSec ?? null);
         }, params, {
           referenceContent,
           replayOnly: correctionRejected || !!comparisonReplayOnly || failedFilmComparison?.replayOnly,

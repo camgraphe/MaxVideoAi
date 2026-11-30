@@ -185,7 +185,8 @@ test('model details project one executable public model into the exact safe shap
     detailsDeps([engine('minimax-h3', ['t2v', 'i2v', 'ref2v'])]),
   );
 
-  const {editorialGuidance,...capabilityDetails}=details;
+  const {editorialGuidance,videoImageGuidance,...capabilityDetails}=details;
+  assert.match(videoImageGuidance ?? '', /visual references for one shot by default/);
   assert.equal(editorialGuidance?.level,'alternative');
   assert.equal(editorialGuidance?.basis,'product_editorial_preference');
   assert.deepEqual(capabilityDetails, {
@@ -394,6 +395,7 @@ test('LTX audio-to-video details expose trusted per-file duration limits', async
 
 test('MiniMax reference image details require verified assets and publish the accepted geometry', async () => {
   const details = await getAgentModelDetails('minimax-h3', realRegistryDetailsDeps());
+  assert.match(details.videoImageGuidance ?? '', /first_frame.*last_frame/);
   const field = details.modes.find((mode) => mode.mode === 'ref2v')?.references.find((reference) => reference.type === 'image');
   assert.ok(field);
   assert.equal(field.assetRequired, true);
