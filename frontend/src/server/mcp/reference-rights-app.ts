@@ -9,7 +9,7 @@ import { acceptReferenceRights, hasReferenceRights } from '@/server/reference-ri
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import { referenceAccountHandoff } from '@/server/agent-api/reference-rights';
 import { withToolErrorOutput } from './output-schemas/tool-errors';
-import { successfulToolResult } from './tool-result';
+import { runAgentTool, successfulToolResult } from './tool-result';
 import { buildReferenceRightsCard, REFERENCE_RIGHTS_CARD } from './reference-rights-card';
 import { MAXVIDEOAI_WIDGET_DOMAIN } from './widget-metadata';
 
@@ -73,8 +73,8 @@ export function registerReferenceRightsApp(server: McpServer, principal: AgentPr
     _meta: { ui: { resourceUri: REFERENCE_RIGHTS_CARD }, 'ui/resourceUri': REFERENCE_RIGHTS_CARD,
       'openai/outputTemplate': REFERENCE_RIGHTS_CARD },
   }, async () => {
-    const accepted = await hasReferenceRights(principal.userId);
-    const challenge = accepted ? null : issueChallenge(principal);
+    const accepted = await hasReferenceRights(principal.userId).catch(() => null);
+    const challenge = accepted === false ? issueChallenge(principal) : null;
     const status = accepted ? 'accepted' : challenge ? 'awaiting_user' : 'open_account';
     return { ...successfulToolResult({ status, accountUrl: handoff }), ...(challenge ? { _meta: { challenge } } : {}) };
   });
@@ -87,11 +87,9 @@ export function registerReferenceRightsApp(server: McpServer, principal: AgentPr
     outputSchema: withToolErrorOutput(choiceSchema),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { ui: { visibility: ['app'] }, 'openai/visibility': 'private', 'openai/widgetAccessible': true },
-  }, async input => {
-    if (!validChallenge(principal, input.challenge)) {
-      return successfulToolResult({ status: 'open_account', accountUrl: handoff });
-    }
+  }, async input => runAgentTool(async () => {
+    if (!validChallenge(principal, input.challenge)) return { status: 'open_account', accountUrl: handoff };
     await acceptReferenceRights(principal.userId, input.locale, undefined, 'chatgpt_reference_confirmation');
-    return successfulToolResult({ status: 'accepted', accountUrl: handoff });
-  });
+    return { status: 'accepted', accountUrl: handoff };
+  }));
 }

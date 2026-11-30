@@ -149,4 +149,11 @@ test('ChatGPT reference card requires a personal click and shares one account re
   assert.ok((await prepare(direct,referenceRequest)).structuredContent?.quoteId);
   assert.deepEqual(await wallet(),initialWallet);
   assert.equal(provider.captures.length,0);
+  await pg.pool.query('alter table user_consents rename to temporarily_unavailable');
+  try {
+    assert.equal((await read()).structuredContent?.status,'open_account');
+    const failed = await save(chat,args);
+    assert.equal(errorCode(failed),'INTERNAL_ERROR');
+    assert.doesNotMatch(JSON.stringify(failed.content),/user_consents|relation does not exist/i);
+  } finally { await pg.pool.query('alter table temporarily_unavailable rename to user_consents'); }
 });
