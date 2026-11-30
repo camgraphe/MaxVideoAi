@@ -197,10 +197,8 @@ export function WorkspaceReferenceSection({ rightsNotice, managementRef, managem
       }}>+{selectedCollections.length - visibleCollections.length}</button> : <span>+{selectedCollections.length - visibleCollections.length}</span> : null}
     </div> : null}
     {engine.activeVideoOperation === 'h3-recast' && selectedCollections.some(({ entry }) => entry.field.id === 'reference_image_urls') ? <p className="app-reference-required" role="note">{mentionCopy.portraits}</p> : null}
-    {!activeCommand && (selected.length > 0 || subjectReferences?.hasSubjects) ? rightsNotice : null}
     {subjectsVisible ? <div id={subjectPanelId} data-subject-references>{subjectReferences?.content}</div> : null}
     {popupFields.length || (activeCommand === 'collections' || activeCommand === 'all') && (subjectReferences || hasParked) ? <WorkspaceReferencePopup singleRole={Boolean(activeFrame || activeSource)} title={popupTitle} closeLabel={copy.close} onClose={close}>
-      {rightsNotice}
       <WorkspaceReferenceInventory fields={popupFields} sourceFieldId={sourceField?.id} initialFieldId={popupTarget?.fieldId} assets={assets} locale={locale} renderField={(entry) => <>
         {compact && entry.field.type === 'video' ? workflowNotices.map(note=><p key={note.code} role="note" className="mb-3 text-xs leading-relaxed text-text-muted">{note.message}</p>) : null}
         {onOpenLibrary && (entry.field.maxCount ?? 1) > 1 ? <button type="button" className="app-reference-command" disabled={entry.disabled} onClick={() => openLibrary(entry.field)}>{copy.library}</button> : null}
@@ -240,6 +238,7 @@ export function WorkspaceReferenceSection({ rightsNotice, managementRef, managem
       </button>
       <p id={`${subjectPanelId}-description`} className="text-xs text-text-muted">{copy.subjectsHint}</p>
       </div> : null}
+      {rightsNotice}
     </WorkspaceReferencePopup> : null}
   </section>;
 }

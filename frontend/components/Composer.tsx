@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { CURRENCY_LOCALE } from '@/lib/intl';
 import type {PromptReferenceManager} from '@/components/composer/PromptAssistanceComposer.client';
 import { WorkspaceReferenceSection } from '@/components/composer/WorkspaceReferenceSection.client';
+import { ReferenceRightsLink } from '@/components/legal/ReferenceRightsLink';
 import { ComposerCommandBar, useComposerWorkspaceControls } from '@/components/composer/ComposerWorkspaceControls.client';
 import { workspaceReferenceCopy } from '@/components/composer/workspace-reference-copy';
 import { ComposerReferenceFields } from '@/components/composer/ComposerReferenceFields';
@@ -17,7 +18,7 @@ import { ComposerPromotedActionIcon } from '@/components/composer/ComposerPromot
 import { ComposerGenerationActivity, GenerationSpinner } from '@/components/composer/ComposerGenerationActivity.client';
 import { ComposerGenerationQuote } from '@/components/composer/ComposerGenerationQuote.client';
 import { ComposerPromptHeader } from '@/components/composer/ComposerPromptHeader.client';
-import { ComposerNotices, ComposerReferenceMentionNotice, ComposerReferenceRightsNotice, ComposerSoraImageNotice } from '@/components/composer/ComposerNotices.client';
+import { ComposerNotices, ComposerReferenceMentionNotice, ComposerSoraImageNotice } from '@/components/composer/ComposerNotices.client';
 import { useComposerVideoSourceWorkflow } from '@/components/composer/useComposerVideoSourceWorkflow';
 import { useComposerReferenceMentions } from '@/components/composer/useComposerReferenceMentions';
 import { hasMissingRequiredComposerAsset } from '@/components/composer/composer-generation';
@@ -154,7 +155,7 @@ export function Composer({
     (negativePromptField && negativePromptRequired && !negativePromptValue) ||
     missingRequiredAsset;
   const showSoraImageWarning = engine.id.startsWith('sora-2') && assetFields.some((entry) => entry.field.type === 'image');
-  const referenceRightsNotice = showSoraImageWarning ? null : <ComposerReferenceRightsNotice locale={locale} />;
+  const referenceRightsNotice = showSoraImageWarning ? null : <ReferenceRightsLink locale={locale} />;
   const hasReferenceImage = useMemo(() => {
     return assetFields.some((entry) => {
       if (entry.field.type !== 'image') return false;
