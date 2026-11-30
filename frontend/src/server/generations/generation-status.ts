@@ -65,6 +65,7 @@ export type AgentGenerationStatus = {
 };
 
 export type GenerationStatusRecord = {
+  visibility?: string | null;
   id: number;
   job_id: string;
   user_id: string | null;
@@ -105,7 +106,7 @@ export type GenerationStatusRecord = {
   aspect_ratio: string | null;
 };
 
-export const GENERATION_STATUS_SELECT = `id, job_id, user_id, status, progress, provider_job_id, provider, surface, billing_product_key, video_url, preview_video_url, audio_url, thumb_url, preview_frame, engine_id, engine_label, duration_sec, prompt, created_at, final_price_cents, pricing_snapshot, settings_snapshot, currency, payment_status, vendor_account_id, stripe_payment_intent_id, stripe_charge_id, batch_id, group_id, iteration_index, iteration_count, render_ids, hero_render_id, local_key, message, eta_seconds, eta_label, aspect_ratio`;
+export const GENERATION_STATUS_SELECT = `id, job_id, user_id, status, progress, provider_job_id, provider, surface, billing_product_key, video_url, preview_video_url, audio_url, thumb_url, preview_frame, engine_id, engine_label, duration_sec, prompt, created_at, final_price_cents, pricing_snapshot, settings_snapshot, currency, payment_status, vendor_account_id, stripe_payment_intent_id, stripe_charge_id, batch_id, group_id, iteration_index, iteration_count, render_ids, hero_render_id, local_key, message, eta_seconds, eta_label, aspect_ratio, visibility`;
 
 type GenerationStatusQuery = (
   sql: string,

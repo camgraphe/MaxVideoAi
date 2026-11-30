@@ -302,7 +302,7 @@ export async function detectHasAudioStream(videoUrl: string, options: DetectOpti
  */
 export async function detectVideoDimensions(
   videoUrl: string,
-  options: DetectOptions = {}
+  options: DetectOptions & { userId?: string | null } = {}
 ): Promise<VideoDimensions | null> {
   if (!ffprobe.path) {
     console.warn('[video-metadata] ffprobe binary not available.');
@@ -313,6 +313,14 @@ export async function detectVideoDimensions(
   }
 
   const timeoutMs = options.timeoutMs ?? 12_000;
+  if ('userId' in options) {
+    const { probeVideoDerivativeDimensions } = await import('../video-derivative-source');
+    return probeVideoDerivativeDimensions(videoUrl, options.userId ?? null, url => probeVideoDimensions(url, timeoutMs)).catch(() => null);
+  }
+  return probeVideoDimensions(videoUrl, timeoutMs);
+}
+
+async function probeVideoDimensions(videoUrl: string, timeoutMs: number): Promise<VideoDimensions | null> {
   const args = [
     '-v',
     'error',
@@ -338,10 +346,8 @@ export async function detectVideoDimensions(
       return null;
     }
     return { width, height };
-  } catch (error) {
-    const reason =
-      error instanceof Error && typeof error.message === 'string' ? error.message : 'unknown error running ffprobe';
-    console.warn('[video-metadata] ffprobe failed', { videoUrl, reason });
+  } catch {
+    // The command error can contain a private GET grant. Propagate only the missing measurement.
     return null;
   }
 }

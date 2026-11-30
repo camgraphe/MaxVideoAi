@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { query } from '@/lib/db';
+import { PRIVATE_DERIVATIVE_WRITE, readVideoDerivativeSource } from './video-derivative-source';
 import { normalizeMediaUrl } from '@/lib/media';
 import { ensureExecutableFfmpegPath } from '@/server/ffmpeg-runtime';
 import { isStorageConfigured, uploadFileBuffer } from '@/server/storage';
@@ -12,6 +13,7 @@ import { isStorageConfigured, uploadFileBuffer } from '@/server/storage';
 type EnsureJobPreviewVideoOptions = {
   jobId: string;
   userId?: string | null;
+  privateOutput?: boolean;
   videoUrl: string;
   existingPreviewVideoUrl?: string | null;
 };
@@ -71,15 +73,6 @@ function getPreviewFps(): number {
   return Math.max(8, Math.min(24, Math.round(configured)));
 }
 
-function isMp4Url(videoUrl: string, contentType?: string | null): boolean {
-  if (contentType?.toLowerCase().includes('video/mp4')) return true;
-  try {
-    return new URL(videoUrl).pathname.toLowerCase().endsWith('.mp4');
-  } catch {
-    return videoUrl.toLowerCase().includes('.mp4');
-  }
-}
-
 async function runPreviewFfmpeg(ffmpegPath: string, inputPath: string, outputPath: string): Promise<void> {
   const dimension = String(getPreviewMaxDimension());
   const fps = String(getPreviewFps());
@@ -137,36 +130,15 @@ export async function ensureJobPreviewVideo(options: EnsureJobPreviewVideoOption
   let tempDir: string | null = null;
 
   try {
-    const response = await fetch(sourceUrl, { cache: 'no-store', signal: controller.signal });
-    if (!response.ok) {
-      console.warn('[video-preview] source fetch failed', { jobId: options.jobId, status: response.status });
-      return null;
-    }
-
-    const contentType = response.headers.get('content-type');
-    if (!isMp4Url(sourceUrl, contentType)) return null;
-
-    const lengthHeader = response.headers.get('content-length');
-    const maxBytes = getMaxBytes();
-    if (lengthHeader && Number(lengthHeader) > maxBytes) {
-      console.warn('[video-preview] source too large', { jobId: options.jobId, size: Number(lengthHeader), maxBytes });
-      return null;
-    }
-
-    const buffer = Buffer.from(await response.arrayBuffer());
-    if (!buffer.length || buffer.length > maxBytes) {
-      console.warn('[video-preview] downloaded source too large or empty', {
-        jobId: options.jobId,
-        size: buffer.length,
-        maxBytes,
-      });
-      return null;
-    }
+    const source = await readVideoDerivativeSource({
+      url: sourceUrl, userId: options.userId, signal: controller.signal, maxBytes: getMaxBytes(), mp4Only: true,
+    });
+    if (!source) return null;
 
     tempDir = await mkdtemp(path.join(tmpdir(), 'mv-preview-'));
     const inputPath = path.join(tempDir, 'source.mp4');
     const outputPath = path.join(tempDir, 'preview.mp4');
-    await writeFile(inputPath, buffer);
+    await writeFile(inputPath, source.bytes);
     await runPreviewFfmpeg(executableFfmpegPath, inputPath, outputPath);
     const preview = await readFile(outputPath);
     if (!preview.length) return null;
@@ -177,14 +149,11 @@ export async function ensureJobPreviewVideo(options: EnsureJobPreviewVideoOption
       userId: options.userId ?? undefined,
       prefix: 'renders/previews',
       fileName: `${options.jobId}-preview.mp4`,
-      cacheControl: PREVIEW_CACHE_CONTROL,
+      ...(source.privateRead || options.privateOutput ? PRIVATE_DERIVATIVE_WRITE : { cacheControl: PREVIEW_CACHE_CONTROL }),
     });
     return normalizeMediaUrl(upload.url) ?? upload.url;
-  } catch (error) {
-    console.warn('[video-preview] failed', {
-      jobId: options.jobId,
-      error: error instanceof Error ? error.message : error,
-    });
+  } catch {
+    console.warn('[video-preview] failed', { jobId: options.jobId });
     return null;
   } finally {
     clearTimeout(timeout);
