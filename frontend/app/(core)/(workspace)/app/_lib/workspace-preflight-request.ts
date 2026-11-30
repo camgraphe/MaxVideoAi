@@ -5,7 +5,7 @@ import { filterVideoOperationValues } from '@/lib/video-operation';
 import type { EngineCaps, Mode, PreflightRequest } from '@/types/engines';
 import type { FormState } from './workspace-form-state';
 import type { ReferenceAsset } from './workspace-assets';
-import { buildKlingElementsPayload, buildWorkspacePreflightInputs, omitUnusedH3MiddleFrameTime } from './workspace-generation-inputs';
+import { buildKlingElementsPayload, buildWorkspacePreflightInputs, omitUnusedMiddleFrameTime } from './workspace-generation-inputs';
 import { workspaceModeSupportsRequestField } from './workspace-mode-request-fields';
 import { getAlternateCreateOpeningFrame } from './workspace-multimodal-workflow';
 
@@ -43,8 +43,8 @@ export function buildWorkspacePreflightRequest({
   const inputs = opening && !quoteAssets[opening.primary.id]?.some(Boolean)
     ? quoteInputs.map(input => input.slotId === opening.alternate.id ? { ...input, slotId: opening.primary.id } : input)
     : quoteInputs;
-  const extraInputValues = omitUnusedH3MiddleFrameTime(
-    selectedEngine.id, filterVideoOperationValues(selectedEngine, submissionMode, form.extraInputValues), inputs,
+  const extraInputValues = omitUnusedMiddleFrameTime(
+    selectedEngine.inputSchema, filterVideoOperationValues(selectedEngine, submissionMode, form.extraInputValues), inputs,
   );
   const capability = selectedEngine.modeCaps?.[submissionMode];
   // Match generation: the editor's frame clock is not an unsupported provider control.
