@@ -17,7 +17,7 @@ import { ComposerPromotedActionIcon } from '@/components/composer/ComposerPromot
 import { ComposerGenerationActivity, GenerationSpinner } from '@/components/composer/ComposerGenerationActivity.client';
 import { ComposerGenerationQuote } from '@/components/composer/ComposerGenerationQuote.client';
 import { ComposerPromptHeader } from '@/components/composer/ComposerPromptHeader.client';
-import { ComposerNotices, ComposerReferenceMentionNotice, ComposerSoraImageNotice } from '@/components/composer/ComposerNotices.client';
+import { ComposerNotices, ComposerReferenceMentionNotice, ComposerReferenceRightsNotice, ComposerSoraImageNotice } from '@/components/composer/ComposerNotices.client';
 import { useComposerVideoSourceWorkflow } from '@/components/composer/useComposerVideoSourceWorkflow';
 import { useComposerReferenceMentions } from '@/components/composer/useComposerReferenceMentions';
 import { hasMissingRequiredComposerAsset } from '@/components/composer/composer-generation';
@@ -154,6 +154,7 @@ export function Composer({
     (negativePromptField && negativePromptRequired && !negativePromptValue) ||
     missingRequiredAsset;
   const showSoraImageWarning = engine.id.startsWith('sora-2') && assetFields.some((entry) => entry.field.type === 'image');
+  const referenceRightsNotice = showSoraImageWarning ? null : <ComposerReferenceRightsNotice locale={locale} />;
   const hasReferenceImage = useMemo(() => {
     return assetFields.some((entry) => {
       if (entry.field.type !== 'image') return false;
@@ -305,7 +306,7 @@ export function Composer({
 
   const renderReferences = (insert?: (token: string) => void, manager?:PromptReferenceManager) => workspaceDensity && (sourceControl || assetFields.length > 0 || subjectReferences || parkedReferences?.length) ? <>
           {sourceControl}
-          {assetFields.length > 0 || subjectReferences || parkedReferences?.length ? <WorkspaceReferenceSection managementRef={manager} managementMode={assistance?.live?.mode as import('@/types/engines').Mode|undefined} compact={assistanceEnabled} engine={engine} caps={caps} assetFields={orderedAssetFields} assets={assets}
+          {assetFields.length > 0 || subjectReferences || parkedReferences?.length ? <WorkspaceReferenceSection rightsNotice={referenceRightsNotice} managementRef={manager} managementMode={assistance?.live?.mode as import('@/types/engines').Mode|undefined} compact={assistanceEnabled} engine={engine} caps={caps} assetFields={orderedAssetFields} assets={assets}
             mentions={referenceMentions.mentions} onInsertMention={!multiPromptEnabled && (!engine.activeVideoOperation || promptField) ? insert ?? referenceMentions.insert : undefined}
             extensionWorkflow={extensionWorkflow} videoSourceWorkflow={videoSourceWorkflow}
             referenceAuthAction={referenceAuthAction} subjectReferences={subjectReferences} parkedReferences={parkedReferences}
@@ -443,7 +444,7 @@ export function Composer({
                 onAssetAdd={onAssetAdd} onAssetRemove={onAssetRemove} onNotice={onNotice}
                 onOpenLibrary={onOpenLibrary} onAssetUrlSelect={onAssetUrlSelect} referenceWarning={composerCopy.assetSlots.referenceWarning} />
             </div>
-            {showSoraImageWarning ? <ComposerSoraImageNotice /> : null}
+            {showSoraImageWarning ? <ComposerSoraImageNotice /> : referenceRightsNotice}
             {afterAssets}
           </div>
         ) : null}

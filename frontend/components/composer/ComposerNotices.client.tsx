@@ -1,6 +1,24 @@
 'use client';
 
+import { defaultLocale, type AppLocale } from '@/i18n/locales';
 import { referenceMentionCopy } from './workspace-reference-mentions';
+
+const referenceRightsCopy = {
+  en: ['If someone is recognizable, make sure you have permission to use their image or voice for this creation.', 'Reference rights'],
+  fr: ['Si une personne est reconnaissable, assurez-vous d’avoir l’autorisation d’utiliser son image ou sa voix pour cette création.', 'Droits sur les références'],
+  es: ['Si se reconoce a una persona, asegúrate de tener autorización para usar su imagen o su voz en esta creación.', 'Derechos sobre las referencias'],
+} satisfies Record<AppLocale, [string, string]>;
+
+export function ComposerReferenceRightsNotice({ locale }: { locale: AppLocale }) {
+  const [reminder, linkLabel] = referenceRightsCopy[locale];
+  const prefix = locale === defaultLocale ? '' : `/${locale}`;
+  return (
+    <p className="text-xs leading-relaxed text-text-muted" role="note">
+      {reminder}{' '}
+      <a className="underline underline-offset-2" href={`${prefix}/legal/terms#reference-rights`} target="_blank" rel="noopener noreferrer">{linkLabel}</a>
+    </p>
+  );
+}
 
 export function ComposerSoraImageNotice({ workspace = false }: { workspace?: boolean }) {
   return (
