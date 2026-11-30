@@ -1,4 +1,4 @@
-import { findGenerationIssue } from '@/lib/generation-issue-guidance';
+import { findGenerationIssue, generationIssues } from '@/lib/generation-issue-guidance';
 import { contentCheckCodeFromMessage, getGenerationFailureFallbackMessage, getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
 import type { SubmitOutcome } from '@/lib/video-purchase-decision';
 import type { NormalizedVideoProviderTask } from '../types';
@@ -113,15 +113,44 @@ function confirmsExactRequest(value: unknown, request: PinnedVideoRequest) {
     [check.ignored_fields, check.unverified, check.assumed_inputs].every(list => Array.isArray(list) && list.length === 0);
 }
 
+const rateLimits = new Set(['concurrency_limit', 'rpm_limit', 'tpm_limit', 'org_rpm_limit']);
+
+function refusedBeforeSubmission(status: number, code: unknown): code is string {
+  if (typeof code !== 'string') return false;
+  return capabilityRefusal(status, code) || (status === 402 && ['spend_cap_exceeded', 'insufficient_credits'].includes(code)) ||
+    (status === 429 && rateLimits.has(code)) || (status === 401 && code === 'invalid_api_key') ||
+    (status === 403 && code === 'missing_scope');
+}
+
+const inputSafetyCodes = new Set(['prompt_blocked', 'reference_image_blocked', 'reference_video_blocked', 'reference_audio_blocked']);
+const inputValidationCodes = new Set(['identical_keyframes', 'invalid_middle_frame_time', 'missing_image_reference']);
+
+function invalidSubmissionCode(body: Record<string, unknown>) {
+  const code = record(body.error).code;
+  if (code === 'prompt_too_long') return code;
+  const policy = code === 'policy_violation' || code === 'content_policy_violation';
+  if (!policy && code !== 'provider_invalid_input' && code !== 'invalid_request') return 'REQUEST_REJECTED';
+  const detail = terminalErrorCode(body);
+  if (detail && inputSafetyCodes.has(detail)) return detail;
+  if (policy || detail === 'moderation') return 'moderation';
+  return detail && inputValidationCodes.has(detail) ? detail : 'REQUEST_REJECTED';
+}
+
+export function videoRouterRefusalMessage(failure: VideoRouterSubmitError) {
+  if (rateLimits.has(failure.code)) return generationIssues.busy.en;
+  if (capabilityRefusals.has(failure.code) && failure.code !== 'no_compatible_provider') return generationIssues.unsupported.en;
+  if (failure.code === 'REFERENCE_INVALID') return generationIssues.reference.en;
+  return getKnownGenerationFailureMessage({ failureCode: failure.code }) ??
+    (failure.outcome === 'invalid' ? generationIssues.declined.en : generationIssues.submissionUnavailable.en);
+}
+
 function rejectSubmission(status: number, body: Record<string, unknown>): never {
   const code = record(body.error).code;
-  if (capabilityRefusal(status, code) || (status === 402 && ['spend_cap_exceeded', 'insufficient_credits'].includes(String(code))) ||
-      (status === 429 && ['concurrency_limit', 'rpm_limit', 'tpm_limit', 'org_rpm_limit'].includes(String(code))) ||
-      (status === 401 && code === 'invalid_api_key') || (status === 403 && code === 'missing_scope')) {
-    throw new VideoRouterSubmitError('refused', String(code));
+  if (refusedBeforeSubmission(status, code)) {
+    throw new VideoRouterSubmitError('refused', code);
   }
   if ((status === 400 || status === 422 || status === 403) && typeof code === 'string') {
-    throw new VideoRouterSubmitError('invalid', 'REQUEST_REJECTED');
+    throw new VideoRouterSubmitError('invalid', invalidSubmissionCode(body));
   }
   throw new VideoRouterSubmitError('uncertain', 'SUBMISSION_UNCONFIRMED');
 }
@@ -150,9 +179,11 @@ export function createPinnedVideoRouterClient(key = process.env.VIDEOROUTER_API_
       // The quote does not render. Only this phase may hand off after a lost response.
       const quote = await request('pricing/estimate', { ...body, type: 'video' }).catch(() => null);
       const quoteError = record(quote?.data.error).code;
-      if (quote && [400, 403, 422].includes(quote.status) && quoteError !== 'missing_scope' &&
-          !capabilityRefusal(quote.status, quoteError)) {
-        throw new VideoRouterSubmitError('invalid', 'REQUEST_REJECTED');
+      if (quote && refusedBeforeSubmission(quote.status, quoteError)) {
+        throw new VideoRouterSubmitError('refused', quoteError);
+      }
+      if (quote && [400, 403, 422].includes(quote.status) && quoteError !== 'missing_scope') {
+        throw new VideoRouterSubmitError('invalid', invalidSubmissionCode(quote.data));
       }
       const price = quote?.data;
       const shape = record(price?.assumptions);

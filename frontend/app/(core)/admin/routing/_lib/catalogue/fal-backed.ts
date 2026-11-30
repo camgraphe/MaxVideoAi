@@ -43,7 +43,7 @@ export function falBackedBrokerOffer(r: ComparisonRequest): PurchaseCandidate<'v
   const max = r.engineId === 'minimax-h3-max';
   const host = max ? 'SandBase H3 Max' : h3 ? 'WaveSpeed H3' : 'SandBase Kling V4';
   const sourceUrl = 'https://videorouter.sh/video/' + (max ? H3_MAX_SANDBASE_MODEL : h3 ? MINIMAX_H3_WAVESPEED_MODEL : KLING_V4_SANDBASE_MODEL);
-  const shape = { ...falBackedShape(r), referenceTokenBudget: r.referenceTokenBudget };
+  const shape = { ...falBackedShape(r), promptCharacters: r.promptCharacters, referenceTokenBudget: r.referenceTokenBudget };
   const quote = max ? h3MaxSandBasePlan : h3 ? minimaxH3WaveSpeedPlan : klingV4SandBasePlan;
   const evidence = brokerInputExclusion(r) ?? (max && r.h3PromptExpansion !== 'balanced' ? 'SandBase uses its documented Balanced default' : null);
   const plan = quote(shape, Number.MAX_SAFE_INTEGER);

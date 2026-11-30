@@ -35,6 +35,20 @@ export type GenerationAttachmentPayload = {
   assetId?: string;
 };
 
+export function omitUnusedMiddleFrameTime(
+  schema: EngineCaps['inputSchema'] | null,
+  values: Record<string, unknown>,
+  inputs: readonly { slotId?: string }[] | undefined,
+): Record<string, unknown> {
+  if (!Object.hasOwn(values, 'middle_frame_time')) return values;
+  const hasOptionalMiddleFrame = schema?.optional?.some(field => field.id === 'middle_image_url' && field.type === 'image');
+  if (!hasOptionalMiddleFrame || inputs?.some(input => input.slotId === 'middle_image_url')) return values;
+
+  const activeValues = { ...values };
+  delete activeValues.middle_frame_time;
+  return activeValues;
+}
+
 export function buildWorkspacePreflightInputs(
   inputAssets: Record<string, (ReferenceAsset | null)[]>,
 ): PreflightMediaInput[] {
@@ -509,7 +523,7 @@ export function prepareGenerationInputs(options: PrepareGenerationInputsOptions)
     primaryImageUrl,
     primaryAudioUrl,
     endImageUrl,
-    extraInputValues,
+    extraInputValues: omitUnusedMiddleFrameTime(options.inputSchema, extraInputValues, inputsPayload),
     klingElementsPayload: klingResult.klingElementsPayload,
     multiPromptPayload,
   };
