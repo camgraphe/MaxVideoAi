@@ -74,8 +74,14 @@ export function TermsArticleFr({
       <section id="generated-media-rights" className="stack-gap-sm scroll-mt-[calc(var(--header-height)+24px)]">
         <h3 className="text-lg font-semibold text-text-primary">6. Contenus utilisateur &amp; médias générés</h3>
         <p>
-          Vous conservez la propriété de vos prompts, uploads, références, légendes ou autres éléments fournis au Service. Nous pouvons stocker, traiter et afficher ces assets uniquement pour livrer le rendu demandé (texte-vers-vidéo ou image-vers-vidéo), router les jobs, fournir les fonctionnalités activées dans votre workspace et respecter nos obligations de sécurité. Nous ne revendiquons aucune propriété sur les uploads.
+          Vous conservez les droits que vous détenez sur les contenus fournis au Service. Les tiers conservent leurs propres droits. Nous pouvons stocker, traiter et afficher ces assets uniquement pour livrer le rendu demandé (texte-vers-vidéo ou image-vers-vidéo), router les jobs, fournir les fonctionnalités activées dans votre workspace et respecter nos obligations de sécurité. Nous ne revendiquons aucune propriété sur les uploads.
         </p>
+        <div id="reference-rights" className="stack-gap-sm scroll-mt-[calc(var(--header-height)+24px)]">
+          <h4 className="font-semibold text-text-primary">Visage ou voix d’une personne réelle.</h4>
+          <p>Avant d’utiliser une photo, une vidéo ou un enregistrement comme référence, vous garantissez que vous avez les droits sur le fichier et, pour chaque personne identifiable, son accord explicite ou une autre autorisation valable pour l’usage prévu. Un représentant légal ou habilité peut donner cet accord lorsque la loi le permet.</p>
+          <p>L’autorisation doit couvrir l’utilisation de l’apparence ou de la voix pour la création demandée, ainsi que la transmission de la référence et le traitement des données du visage ou de la voix par MaxVideoAI et les prestataires qui réalisent cette création. Cela vaut aussi pour les fichiers provenant d’Internet, des réseaux sociaux ou d’une caméra de surveillance.</p>
+          <p>Vous devez pouvoir justifier cette autorisation sur demande raisonnable. Si elle expire ou est retirée, cessez les nouvelles utilisations qui en dépendent. Toute diffusion du résultat doit respecter les usages autorisés. MaxVideoAI peut refuser une référence ou suspendre sa réutilisation en cas de contestation.</p>
+        </div>
         <ul className="ml-5 list-disc space-y-2">
           <li>
             <strong>Utilisation commerciale.</strong> Les utilisateurs peuvent utiliser commercialement leurs générations, sous réserve des droits de
@@ -83,6 +89,7 @@ export function TermsArticleFr({
           </li>
           <li>
             <strong>Licence sur les médias générés.</strong> Pour chaque sortie produite via MaxVideoAI, vous nous accordez une licence mondiale, non exclusive, gratuite, transférable et sous-licenciable pour héberger, reproduire, indexer, afficher et utiliser ces vidéos afin (a) d’exploiter le Service, (b) d’améliorer le routage, les protections et les modèles, (c) de mener des enquêtes sécurité/abus et (d) de présenter la galerie Examples, les pages modèles, études de cas ou supports marketing.
+            {' '}La publication par MaxVideoAI d’un résultat où une personne réelle est identifiable, notamment en galerie ou en publicité, exige des droits couvrant cet usage.
           </li>
           <li>
             <strong>Publication et retrait.</strong> Les nouveaux rendus sont privés par défaut et ne figurent pas dans les galeries publiques. MaxVideoAI peut en publier une sélection après revue, selon la licence ci-dessus. Pour demander un retrait, une désindexation ou un effacement, écrivez à{' '}
@@ -97,7 +104,7 @@ export function TermsArticleFr({
             ; nous honorerons votre demande sauf obligation légale contraire. Un lien de fichier partagé peut donner accès au média. Le retrait d’une page publique n’efface pas à lui seul les fichiers stockés ni les copies déjà téléchargées par des tiers.
           </li>
           <li>
-            <strong>Uploads vs. médias générés.</strong> Les logos, images ou vidéos importés restent votre propriété ; nous ne les utilisons que pour produire le rendu demandé ou diagnostiquer la qualité. Les rendus vous appartiennent sous réserve de la licence ci-dessus et vous êtes responsable des droits de tiers incorporés.
+            <strong>Uploads vs. médias générés.</strong> Les logos, images ou vidéos importés restent la propriété de leurs titulaires respectifs. Nous les utilisons pour produire le rendu demandé ou en diagnostiquer la qualité, dans les conditions prévues ci-dessus. Les rendus vous appartiennent sous réserve de la licence ci-dessus et vous êtes responsable des droits de tiers incorporés.
           </li>
           <li>
             <strong>Notre propriété intellectuelle.</strong> MaxVideoAI conserve la propriété de la plateforme, des interfaces, des pipelines, des améliorations techniques et des systèmes de sécurité. Aucune cession d’IP n’est accordée au-delà des droits limités prévus ici.
@@ -156,7 +163,7 @@ export function TermsArticleFr({
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">13. Indemnisation</h3>
         <p>
-          Vous acceptez de nous indemniser contre toute réclamation liée à vos contenus, à l’usage des sorties ou à la violation des présentes Conditions.
+          Vous acceptez de nous indemniser contre toute réclamation liée à vos contenus, à l’usage des sorties ou à la violation des présentes Conditions. Cette obligation s’applique notamment si vous déclarez à tort avoir obtenu une autorisation. Vous répondez uniquement des conséquences qui vous sont imputables. MaxVideoAI reste responsable de ses propres manquements. Vous conservez vos droits impératifs de consommateur.
         </p>
       </section>
 
@@ -200,7 +207,7 @@ export function TermsArticleFr({
           />
           .
         </p>
-        <p className="text-sm text-text-muted">Informations mises à jour : 11 novembre 2026</p>
+        <p className="text-sm text-text-muted">Informations mises à jour : 30 novembre 2026</p>
       </section>
     </article>
   );

@@ -6,8 +6,8 @@ import { isDatabaseConfigured, query } from '@/lib/db';
 export type LegalDocumentKey = 'terms' | 'privacy' | 'cookies';
 
 export const LEGAL_FALLBACK_VERSIONS = {
-  terms: '2026-11-11',
-  privacy: '2026-11-11',
+  terms: '2026-11-30',
+  privacy: '2026-11-30',
   cookies: '2025-10-26',
 } as const satisfies Record<LegalDocumentKey, string>;
 

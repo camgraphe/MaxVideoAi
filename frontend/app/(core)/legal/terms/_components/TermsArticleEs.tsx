@@ -73,10 +73,16 @@ export function TermsArticleEs({
       <section id="generated-media-rights" className="stack-gap-sm scroll-mt-[calc(var(--header-height)+24px)]">
         <h3 className="text-lg font-semibold text-text-primary">6. Contenido del usuario y medios generados</h3>
         <p>
-          Conservas la propiedad de tus prompts, archivos cargados, referencias, subtítulos y demás activos que aportes al Servicio. Podemos almacenar, procesar y mostrar
+          Conservas los derechos que tengas sobre los contenidos que aportes al Servicio. Los terceros conservan sus propios derechos. Podemos almacenar, procesar y mostrar
           dichos activos únicamente para entregar el render solicitado (texto-a-video o imagen-a-video), encaminar trabajos, habilitar las funciones que hayas activado en
           tu espacio de trabajo y cumplir obligaciones de seguridad. No reclamamos la propiedad de los archivos cargados.
         </p>
+        <div id="reference-rights" className="stack-gap-sm scroll-mt-[calc(var(--header-height)+24px)]">
+          <h4 className="font-semibold text-text-primary">Uso del rostro o la voz de una persona real.</h4>
+          <p>Antes de utilizar una foto, un vídeo o una grabación como referencia, garantizas que tienes los derechos para usar el archivo. Por cada persona identificable, garantizas que has obtenido su consentimiento expreso u otra autorización válida para el uso previsto. Un representante legal o autorizado puede dar el consentimiento cuando la ley lo permita.</p>
+          <p>La autorización debe cubrir el uso de la imagen o la voz para la creación solicitada, el envío de la referencia a MaxVideoAI y a los proveedores que realizan la generación, y el tratamiento de los datos del rostro o la voz por esas partes para ese fin. Esto también se aplica a los archivos obtenidos de internet, redes sociales o cámaras de vigilancia.</p>
+          <p>Debes poder acreditar la autorización si se te solicita de forma razonable. Si caduca o se retira, deja de hacer nuevos usos que dependan de ella. Toda difusión del resultado debe respetar los usos autorizados. MaxVideoAI puede rechazar una referencia o suspender su reutilización si se cuestiona la autorización.</p>
+        </div>
         <ul className="ml-5 list-disc space-y-2">
           <li>
             <strong>Uso comercial.</strong> Los usuarios pueden usar comercialmente sus generaciones, siempre que respeten los derechos de terceros,
@@ -87,6 +93,7 @@ export function TermsArticleEs({
             transferible y sublicenciable para alojar, reproducir, indexar, mostrar y usar esos medios con el fin de (a) operar el Servicio, (b) mejorar el enrutamiento, las
             protecciones y los modelos, (c) realizar investigaciones de seguridad o abuso y (d) mostrar galerías de Ejemplos, páginas de plantillas, casos de uso u otras
             acciones de marketing.
+            {' '}Para publicar un resultado en el que se pueda identificar a una persona real, incluso en una galería o un anuncio, MaxVideoAI debe contar con los derechos para ese uso.
           </li>
           <li>
             <strong>Publicación y retirada.</strong> Los nuevos renders son privados por defecto y no aparecen en las galerías públicas. MaxVideoAI puede publicar una selección tras revisarla, conforme a la licencia anterior. Para solicitar su retirada, desindexación o supresión, escribe a{' '}
@@ -101,7 +108,7 @@ export function TermsArticleEs({
             ; atenderemos la solicitud salvo obligación legal en contrario. Un enlace de archivo compartido puede dar acceso al medio. Retirar una publicación no borra por sí sola los archivos almacenados ni las copias ya descargadas por terceros.
           </li>
           <li>
-            <strong>Cargas vs. contenido generado.</strong> Los logotipos, imágenes o vídeos que cargas siguen siendo tuyos; solo los usamos para producir el render o resolver
+            <strong>Cargas vs. contenido generado.</strong> Los logotipos, imágenes o vídeos que cargas siguen perteneciendo a sus respectivos titulares. Los utilizamos en las condiciones descritas anteriormente para producir el vídeo o resolver
             incidencias. Las salidas también son tuyas, sujetas a la licencia anterior, y eres responsable de los derechos de terceros incluidos en tus entradas o salidas.
           </li>
           <li>
@@ -165,7 +172,7 @@ export function TermsArticleEs({
 
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">13. Indemnización</h3>
-        <p>Te comprometes a indemnizarnos frente a reclamaciones derivadas de tu contenido, de tu uso de las salidas o del incumplimiento de estos Términos.</p>
+        <p>Te comprometes a indemnizarnos frente a reclamaciones derivadas de tu contenido, de tu uso de las salidas o del incumplimiento de estos Términos. Esta obligación incluye las reclamaciones derivadas de una declaración falsa de autorización. Se limita a las consecuencias que te sean imputables. MaxVideoAI sigue respondiendo de sus propios incumplimientos y se mantienen tus derechos irrenunciables como consumidor.</p>
       </section>
 
       <section className="stack-gap-sm">
@@ -210,7 +217,7 @@ export function TermsArticleEs({
           />
           .
         </p>
-        <p className="text-sm text-text-muted">Información actualizada: 11 de noviembre de 2026</p>
+        <p className="text-sm text-text-muted">Información actualizada: 30 de noviembre de 2026</p>
       </section>
     </article>
   );

@@ -41,3 +41,21 @@ keeps the reconsent prompt blocking. No account is deleted or provider removed.
 
 The candidate migration has been exercised only on disposable local PostgreSQL 17.
 There has been no production registry change or application deployment.
+
+## Real-person reference rights candidate, 2026-11-30
+
+The Terms and Privacy changes concern recognizable people in references across
+supported models. The version identifies this revision. The effective date is
+the actual publication time recorded in Admin.
+
+1. After approval, deploy the matching English, French and Spanish texts. Open
+   the Terms at `#reference-rights` and the Privacy provider section in each
+   language. Check that the support and privacy contact routes work for people
+   without an account.
+2. In Admin → Legal documents, publish both Terms and Privacy as `2026-11-30`
+   with the actual timestamp after confirming the texts are live. Use the
+   existing re-consent flow. Confirm that prior acceptances retain their
+   original versions and that new acceptances record the version displayed.
+3. A recorded Terms acceptance identifies the account holder's contractual
+   commitment. Evidence for a particular person's likeness has its own scope.
+   Enabling a provider feature is a separate operational decision.

@@ -82,6 +82,7 @@ export function PrivacyArticleEs({
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">5. Proveedores</h3>
         <p>El alojamiento, almacenamiento, autenticación, pagos y correos utilizan los servicios de nuestra lista de proveedores. Según la función, los proveedores de IA reciben los prompts, ajustes y referencias necesarios para generar medios. Milo, en los generadores y en Studio, envía a OpenAI los mensajes, el modelo y los ajustes elegidos, el contexto pertinente del borrador, del proyecto y del historial, y las referencias o fragmentos seleccionados para la asistencia y los análisis solicitados.</p>
+        <p>Cuando un cliente usa un rostro o una voz como referencia, el proveedor que realiza la generación recibe el archivo y trata los datos del rostro o de la voz necesarios para el resultado solicitado. Por ejemplo, BytePlus trata estos datos en las solicitudes de Seedance que le enviamos. Si apareces en el archivo o se escucha tu voz, puedes usar los datos de contacto que figuran más abajo para denunciar un uso no autorizado o retirar tu consentimiento para usos futuros, incluso sin cuenta.</p>
         <p><Link href={links.subprocessorsHref} className="text-brand underline hover:text-brandHover">Proveedores y datos tratados</Link>.</p>
         <p>Si utilizas un asistente externo mediante MCP, los datos tratados por ese asistente también están sujetos a su propia política de privacidad.</p>
       </section>
@@ -153,7 +154,7 @@ export function PrivacyArticleEs({
           />
           .
         </p>
-        <p className="text-sm text-text-muted">Información actualizada: 11 de noviembre de 2026</p>
+        <p className="text-sm text-text-muted">Información actualizada: 30 de noviembre de 2026</p>
       </section>
     </article>
   );
