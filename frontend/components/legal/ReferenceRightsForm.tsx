@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { authFetch } from '@/lib/authFetch';
+import { fetchWithSession } from '@/lib/session-fetch';
 import { referenceRightsCopy, REFERENCE_RIGHTS_VERSION } from '@/lib/reference-rights';
 import type { AppLocale } from '@/i18n/locales';
 
@@ -13,7 +13,7 @@ export function ReferenceRightsForm({ userId, locale, onAccepted, onCancel }: Pr
   async function accept() {
     setState('saving');
     try {
-      const response = await authFetch('/api/legal/reference-rights', {
+      const response = await fetchWithSession('/api/legal/reference-rights', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ accepted: true, userId, locale, version: REFERENCE_RIGHTS_VERSION }),
       });

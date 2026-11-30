@@ -1,3 +1,4 @@
+import { acceptedReferenceSession } from './client-flow-dom';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -49,7 +50,7 @@ export async function startWorkspaceReferenceFixture(options: { source?: string;
   // These isolated Composer scenarios model accounts that have already agreed.
   // The connected Studio browser and reference-rights tests exercise the real consent flow.
   const hostModules: Record<string, string> = {
-    '@/components/legal/ensure-reference-rights.client': 'export const ensureReferenceRights = async (owner) => owner;',
+    ...acceptedReferenceSession,
     ...options.hostModules,
   };
   const bundle = await build({ stdin: { contents: source, loader: 'tsx', resolveDir: frontend },

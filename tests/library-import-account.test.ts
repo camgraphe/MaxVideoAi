@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bundleClientFlow, createClientFlowDom } from './helpers/client-flow-dom';
+import { acceptedReferenceSession, bundleClientFlow, createClientFlowDom } from './helpers/client-flow-dom';
 import { deferred } from './helpers/auth-legal-client-fixture';
 import { chunkedVideoUploadFixture } from './helpers/chunked-video-upload-fixture';
 
   const boundaries = {
+    ...acceptedReferenceSession,
     '@/components/HeaderBar': 'export const HeaderBar=()=>null;',
     '@/components/AppSidebar': 'export const AppSidebar=()=>null;',
     '@/components/library/MediaDestinationActions.client': 'export const MediaDestinationActions=()=>null;',

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  acceptedReferenceSession,
   bundleClientFlow,
   createClientFlowDom,
 } from './helpers/client-flow-dom';
@@ -10,6 +11,7 @@ import { deferred } from './helpers/auth-legal-client-fixture';
 // Real React owners, SWR, image preparation, upload transport and Kling file input.
 // Only session lookup, browser bitmap decoding and HTTP are controlled boundaries.
 const sessionBoundary = {
+  ...acceptedReferenceSession,
   '@/lib/supabaseClient':
     'export const supabase={auth:{getSession:()=>window.getSession()}};',
 };

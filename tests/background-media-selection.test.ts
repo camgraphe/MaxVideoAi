@@ -1,3 +1,4 @@
+import { acceptedReferenceSession } from './helpers/client-flow-dom';
 import assert from 'node:assert/strict';
 import { installMediaGridGeometry } from './helpers/media-grid-dom';
 import test from 'node:test';
@@ -5,7 +6,8 @@ import path from 'node:path';
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
 const root = process.cwd(), frontend = path.join(root, 'frontend');
-async function fixture(contents: string, stubs: Record<string,string> = {}) {
+async function fixture(contents: string, overrides: Record<string,string> = {}) {
+  const stubs: Record<string,string> = { ...acceptedReferenceSession, ...overrides };
   const bundle = await build({ absWorkingDir: frontend, bundle: true, format: 'iife', platform: 'browser', jsx: 'automatic', write: false, define: { 'process.env.NODE_ENV': '"test"' }, loader: { '.css': 'empty', '.module.css': 'empty' }, tsconfig: path.join(frontend, 'tsconfig.json'), plugins: [{ name: 'controlled-boundaries', setup(b) {
     b.onResolve({ filter: /.*/ }, a => a.path in stubs ? { path: a.path, namespace: 'fixture' } : undefined);
     b.onLoad({ filter: /.*/, namespace: 'fixture' }, a => ({ contents: stubs[a.path], loader: 'tsx', resolveDir: frontend }));

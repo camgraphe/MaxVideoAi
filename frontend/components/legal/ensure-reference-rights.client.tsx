@@ -1,7 +1,7 @@
 'use client';
 
 import { createRoot } from 'react-dom/client';
-import { authFetch } from '@/lib/authFetch';
+import { fetchWithSession } from '@/lib/session-fetch';
 import { ReferenceRightsForm } from './ReferenceRightsForm';
 import { referenceRightsCopy, REFERENCE_RIGHTS_VERSION } from '@/lib/reference-rights';
 
@@ -36,15 +36,18 @@ function promptForRule(userId: string): Promise<void> {
   });
 }
 
-export async function ensureReferenceRights(expectedUserId?: string | null, headers?: Headers): Promise<string> {
+export async function ensureReferenceRights(expectedUserId?: string | null, headers?: Headers,
+  signal?: AbortSignal | null, canContinue?: () => boolean): Promise<string> {
   if (expectedUserId && acceptedOwner === expectedUserId) return expectedUserId;
-  const response = await authFetch('/api/legal/reference-rights', { cache: 'no-store', headers });
+  const response = await fetchWithSession('/api/legal/reference-rights', { cache: 'no-store', headers, signal });
   if (!response.ok) throw new Error('Unable to verify the current account.');
   const { userId, accepted, version } = await response.json();
   if (typeof userId !== 'string' || (expectedUserId && userId !== expectedUserId) || version !== REFERENCE_RIGHTS_VERSION) {
     throw new Error('The active account or reference rules changed.');
   }
   if (!accepted) {
+    signal?.throwIfAborted();
+    if (canContinue?.() === false) throw new DOMException('Request canceled before acceptance.', 'AbortError');
     let prompt = pending.get(userId);
     if (!prompt) {
       prompt = promptForRule(userId).finally(() => pending.delete(userId));
@@ -52,7 +55,7 @@ export async function ensureReferenceRights(expectedUserId?: string | null, head
     }
     await prompt;
     // The account may have switched while the dialog was open.
-    const current = await authFetch('/api/legal/reference-rights', { cache: 'no-store' });
+    const current = await fetchWithSession('/api/legal/reference-rights', { cache: 'no-store', signal });
     const receipt = current.ok ? await current.json() : null;
     if (receipt?.userId !== userId || receipt.accepted !== true || receipt.version !== REFERENCE_RIGHTS_VERSION) {
       throw new DOMException('Account or rules changed', 'AbortError');
