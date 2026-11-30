@@ -249,6 +249,88 @@
   line-height: 1.55;
 }
 
+.profileIntro a {
+  color: var(--bronze);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.matrix .profileRow { display: table-row; }
+.matrix .profileRow > td { display: table-cell; width: 100%; padding: 0; }
+
+.profile { padding: .55rem 1rem 0; }
+
+.profile .profileIntro {
+  max-width: 92ch;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.profile:has(details:not([open])) > h3 { display: none; }
+.profile:has(details:not([open])) > .profileIntro {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.profile summary {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  width: 100%;
+  min-height: 36px;
+  padding: .35rem 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--bronze);
+  font-size: .85rem;
+  font-weight: 620;
+}
+
+.profile summary::-webkit-details-marker { display: none; }
+.profile summary::before {
+  content: '';
+  width: .45rem;
+  height: .45rem;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: rotate(-45deg);
+}
+
+.profile details[open] summary::before { transform: rotate(45deg); }
+.profile summary:hover { background: var(--paper); }
+.profile summary:focus-visible { outline: 2px solid var(--bronze); outline-offset: -3px; }
+
+.profileBody {
+  max-width: 82ch;
+  padding: 0 0 1.25rem;
+}
+
+.profile > h3 {
+  max-width: 76ch;
+  margin: .4rem 0 .6rem;
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  line-height: 1.25;
+  font-weight: 630;
+}
+
+.profileBody p, .profileBody dd {
+  margin: .65rem 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.profileBody dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .8rem;
+  margin: 1rem 0 0;
+}
+
+.profileBody dt { font-weight: 650; }
+.profileBody dd { margin-top: .2rem; }
+
 .duels {
   color: #f8f4eb;
   background: #242823;
@@ -371,6 +453,8 @@
   }
 
   .matrix tr:last-child { border-bottom: 0; }
+  .matrix .profileRow, .matrix .profileRow > td { display: block; }
+  .profile summary { min-height: 44px; }
 
   .matrix th,
   .matrix td {

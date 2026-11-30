@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -5,6 +6,7 @@ import type { AppLocale } from '@/i18n/locales';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
 import { projectAttemptBudget, projectCostExample } from '@/lib/marketing/project-cost-example';
 import { platformEvidence, platformGuideChecked, platformGuideCopy, type GuideSource, type PlatformId } from './blog-platform-guide-copy';
+import { englishPlatformProfiles } from './blog-platform-profiles';
 import styles from './blog-platform-guide.module.css';
 
 const platformIds = Object.keys(platformEvidence) as PlatformId[];
@@ -12,6 +14,7 @@ const angleScene = '/assets/tools/angle-orbit-hero-dialogue';
 const angleSizes = '(max-width: 760px) 44vw, (max-width: 1240px) 36vw, 442px';
 
 function Sources({ sources, platform, locale }: { sources: GuideSource[]; platform: PlatformId; locale: AppLocale }) {
+  if (sources.length === 0) return null;
   const labels = platformGuideCopy[locale].labels;
   return (
     <div className={styles.sources}>
@@ -104,24 +107,54 @@ export function BlogPlatformGuide({ locale }: { locale: AppLocale }) {
             {platformIds.map((id) => {
               const platform = platformEvidence[id];
               const row = copy.matrix.rows[id];
+              if (!row) return null;
+              const profile = locale === 'en' ? englishPlatformProfiles[id] : undefined;
               return (
-                <tr key={id} id={'platform-' + id} data-platform-id={id} role="row">
-                  <th id={'platform-name-' + id} scope="row" role="rowheader">
-                    <strong>{platform.name}</strong>
-                    <p>{row.fit}</p>
-                    <Sources platform={id} sources={platform.workflow} locale={locale} />
-                  </th>
-                  <td headers={'platform-name-' + id + ' platform-web-column'} role="cell">
-                    <span className={styles.mobileLabel} aria-hidden="true">{copy.matrix.columns[1]}</span>
-                    <p>{row.web}</p>
-                    <Sources platform={id} sources={platform.web} locale={locale} />
-                  </td>
-                  <td headers={'platform-name-' + id + ' platform-mcp-column'} role="cell">
-                    <span className={styles.mobileLabel} aria-hidden="true">{copy.matrix.columns[2]}</span>
-                    <p>{row.assistant}</p>
-                    <Sources platform={id} sources={platform.assistant} locale={locale} />
-                  </td>
-                </tr>
+                <Fragment key={id}>
+                  <tr id={'platform-' + id} data-platform-id={id} role="row">
+                    <th id={'platform-name-' + id} scope="row" role="rowheader">
+                      <strong>{platform.name}</strong>
+                      <p>{row.fit}</p>
+                      <Sources platform={id} sources={platform.workflow} locale={locale} />
+                    </th>
+                    <td headers={'platform-name-' + id + ' platform-web-column'} role="cell">
+                      <span className={styles.mobileLabel} aria-hidden="true">{copy.matrix.columns[1]}</span>
+                      <p>{row.web}</p>
+                      <Sources platform={id} sources={platform.web} locale={locale} />
+                    </td>
+                    <td headers={'platform-name-' + id + ' platform-mcp-column'} role="cell">
+                      <span className={styles.mobileLabel} aria-hidden="true">{copy.matrix.columns[2]}</span>
+                      <p>{row.assistant}</p>
+                      <Sources platform={id} sources={platform.assistant} locale={locale} />
+                    </td>
+                  </tr>
+                  {profile && (
+                    <tr className={styles.profileRow} role="row">
+                      <td colSpan={3} headers={'platform-name-' + id} role="cell">
+                        <div className={styles.profile} id={'profile-' + id}>
+                          <h3>{profile.title}</h3>
+                          <p className={styles.profileIntro}>{profile.intro}</p>
+                          <details>
+                            <summary><span>{platform.name} profile</span></summary>
+                            <div className={styles.profileBody}>
+                              {profile.creditDetails && <p>{profile.creditDetails}</p>}
+                              <dl>
+                                <div><dt>Best for</dt><dd>{profile.bestFor}</dd></div>
+                                <div><dt>Workflow</dt><dd>{profile.workflow}</dd></div>
+                                {id === 'overchat' && (
+                                  <>
+                                    <div><dt>{copy.matrix.columns[1]}</dt><dd>{row.web}</dd></div>
+                                    <div><dt>{copy.matrix.columns[2]}</dt><dd>{row.assistant}</dd></div>
+                                  </>
+                                )}
+                              </dl>
+                            </div>
+                          </details>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               );
             })}
           </tbody>
