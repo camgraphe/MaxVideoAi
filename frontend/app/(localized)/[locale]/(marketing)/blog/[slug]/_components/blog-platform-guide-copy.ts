@@ -42,6 +42,12 @@ export const platformEvidence = {
       { label: 'mcp', href: 'https://openart.ai/mcp/claude-ai-video-generator/' },
     ],
   },
+  overchat: {
+    name: 'Overchat AI',
+    workflow: [],
+    web: [{ label: 'credits', href: 'https://overchat.ai/help/credits/how-credits-work' }],
+    assistant: [{ label: 'assistant', href: 'https://overchat.ai/help/models/which-models' }],
+  },
   krea: {
     name: 'Krea',
     workflow: [
@@ -107,7 +113,7 @@ type GuideCopy = {
     title: string;
     intro: string;
     columns: [string, string, string];
-    rows: Record<PlatformId, PlatformRow>;
+    rows: Record<Exclude<PlatformId, 'overchat'>, PlatformRow> & { overchat?: PlatformRow };
     note: string;
   };
   duels: {
@@ -129,7 +135,7 @@ type GuideCopy = {
 
 export const platformGuideCopy: Record<AppLocale, GuideCopy> = {
   en: {
-    checked: 'Public terms checked on',
+    checked: 'Comparison first checked on',
     publisher: 'Published by MaxVideoAI, one of the platforms compared.',
     contentsLabel: 'In this guide',
     labels: { workflow: 'Workflow', credits: 'Credit terms', packs: 'Credit packs', assistant: 'Assistant', mcp: 'MCP', offer: 'Offer', realtime: 'Realtime', nodes: 'Nodes' },
@@ -148,13 +154,14 @@ export const platformGuideCopy: Record<AppLocale, GuideCopy> = {
       imageLink: 'See how Angle works',
     },
     matrix: {
-      title: 'Compare seven AI video platforms',
+      title: 'Compare eight AI video platforms',
       intro: 'MCP connects a compatible AI assistant to a platform’s tools. The table separates Web credit terms from the rules inside an assistant.',
       columns: ['Platform and workflow', 'Web purchase and balance', 'Assistant and MCP'],
       rows: {
         maxvideoai: { fit: 'Generate individual shots across models and check the price before rendering.', web: 'Media top-ups from US$10 without a MaxVideoAI subscription. Purchased media credits stay available between projects.', assistant: 'Milo Lite has free assistance within limits. MCP planning and quotes use no media credits. Paid renders require approval.' },
         higgsfield: { fit: 'Cinema Studio for camera, lens and lighting controls.', web: 'An active plan is required to buy Web packs. Plan credits reset each cycle. Packs last 90 days and can still be used on eligible Free-plan models after cancellation.', assistant: 'Supercomputer Free mode uses zero credits for text when available. Media uses credits. Standard MCP requires a subscription. New Claude MCP users may qualify for unlimited eligible generations.' },
         openart: { fit: 'Director assembles multi-scene projects with audio.', web: 'Monthly plan credits reset. Plus, Pro and Wonder offer extra packs that renew automatically each month until canceled. Unused add-on credits roll over while subscribed. New accounts have a limited trial.', assistant: 'Chat Mode text is free. Renders use credits. MCP is included from Starter. Check trial eligibility for your host and model.' },
+        overchat: { fit: 'Multiple AI video models in one browser interface for text-to-video and image-to-video clips.', web: '100 credits a day on Free. Monthly plans from US$15. Plan credits reset monthly. One-time pack credits do not expire.', assistant: 'Superchat Agent can generate images and video on paid plans. Public MCP availability is unverified.' },
         krea: { fit: 'Realtime canvas and reusable Nodes graphs for visual iteration.', web: 'Paid plans can buy Web packs that expire after 90 days. Included units on individual paid plans reset each cycle.', assistant: 'Free-plan Agent text can use units. Media generation uses units. MCP can use workspace units or a separate API balance, depending on the connection.' },
         kling: { fit: 'Frame and multi-shot controls, depending on the model and mode.', web: 'The payment policy describes one-off credits valid for two years. Check the local checkout and any member-only uses.', assistant: 'The cost of Canvas Agent text alone is unverified. MCP and CLI accept paid Personal credits from non-subscribers, with one concurrent video.' },
         magnific: { fit: 'Spaces and Agents for reusable visual workflows.', web: 'Plan credits reset on renewal. Eligible packs can last up to three years with an active subscription. Remaining pack credits expire when the subscription ends.', assistant: 'Agents offer a Brainstorm mode. Text-only cost is unverified. MCP requires a paid plan and media uses credits.' },
