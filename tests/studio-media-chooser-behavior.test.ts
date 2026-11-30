@@ -124,7 +124,7 @@ for (const purpose of ['reference','timeline'] as const) {
       Object.defineProperty(input,'files',{configurable:true,value:[file]});
       await React.act(async()=>input.dispatchEvent(new fixture.dom.window.Event('change',{bubbles:true})));
       assert.equal(fixture.dom.window.document.querySelector('[role="alert"]')===null,true,'the video import must succeed');
-      assert.equal(upload.completed,false); await React.act(async()=>fixture.dom.window.document.querySelector<HTMLButtonElement>('.app-library-import button')!.click()); assert.equal(upload.completed,true); assert.equal(fixture.selected.length,0); await fixture.click('Choose · reference.mov');await fixture.click(purpose==='reference'?'Add to conversation':'Add to timeline');
+      assert.equal(upload.completed,false); await React.act(async()=>fixture.dom.window.document.querySelector<HTMLButtonElement>('.app-library-import button')!.click()); await React.act(async()=>{await expect.poll(()=>upload.completed).toBe(true);}); assert.equal(fixture.selected.length,0); await fixture.click('Choose · reference.mov');await fixture.click(purpose==='reference'?'Add to conversation':'Add to timeline');
       assert.equal(fixture.selected.length,1);
       assert.equal(fixture.selected[0].assetId,upload.asset.assetId);
       assert.equal(fixture.selected[0].kind,'video');
