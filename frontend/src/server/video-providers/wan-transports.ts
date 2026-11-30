@@ -1,5 +1,5 @@
 import type { SubmitOutcome } from '@/lib/video-purchase-decision';
-import { estimateAlibabaJobCost } from '@/server/alibaba-job-accounting';
+import { estimateAlibabaJobCost, type readPurchaseFacts } from '@/server/alibaba-job-accounting';
 import { getAlibabaModelStudioClient } from './alibaba-model-studio/client';
 import { classifyAlibabaPurchaseFailure } from './alibaba-model-studio/errors';
 import { normalizeAlibabaPolledTask } from './alibaba-model-studio/response';
@@ -24,7 +24,7 @@ type Transport = {
   createClient(): WanSubmissionClient;
   readTask(id: string, isWan: boolean, overrides: WanPollOverrides): Promise<NormalizedVideoProviderTask>;
   pollEnabled(): boolean;
-  estimateCost(job: AccountingJob, task: NormalizedVideoProviderTask | undefined, resolution: string): Omit<ReturnType<typeof estimateAlibabaJobCost>, 'status'> & {
+  estimateCost(job: AccountingJob, task: NormalizedVideoProviderTask | undefined, facts: ReturnType<typeof readPurchaseFacts>): Omit<ReturnType<typeof estimateAlibabaJobCost>, 'status'> & {
     status: ReturnType<typeof estimateAlibabaJobCost>['status'] | 'provider_reported' | 'provider_cost_pending';
   };
   classifyFailure(error: unknown): { outcome: Exclude<SubmitOutcome, 'accepted'>; code: string };
@@ -63,9 +63,9 @@ export const wanTransports = {
     readTask: (id, _isWan, overrides) => (overrides.getApimartClientFn ?? createApimartClient)().getTask(id),
     // Accepted jobs keep their owner after new submissions have been disabled.
     pollEnabled: () => Boolean(process.env.APIMART_API_KEY?.trim()),
-    estimateCost: (job, _task, resolution) => {
-      const rate = APIMART_PRIME_MICROS_PER_SECOND[resolution.toLowerCase()];
-      const supported = job.engine_id === 'wan-3-prime' && Number.isSafeInteger(rate) &&
+    estimateCost: (job, _task, { resolution }: { resolution: string | null }) => {
+      const rate = resolution === null ? undefined : APIMART_PRIME_MICROS_PER_SECOND[resolution.toLowerCase()];
+      const supported = job.engine_id === 'wan-3-prime' && typeof rate === 'number' && Number.isSafeInteger(rate) &&
         Number.isInteger(job.duration_sec) && job.duration_sec >= 2 && job.duration_sec <= 30;
       return {
         providerCostUsd: supported ? rate * job.duration_sec / 1e6 : null,

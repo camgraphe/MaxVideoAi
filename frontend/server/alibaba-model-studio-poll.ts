@@ -1,6 +1,8 @@
 import { claimWanReferenceOutput, isWanReferenceOutput } from '@/server/wan-reference-output';
 import { recoverWanReference, type WanReferenceRecoveryDeps } from '@/server/wan-reference-recovery';
 import { wanTransports, type WanDirectProvider, type WanPollOverrides } from '@/server/video-providers/wan-transports';
+import { readPurchaseFacts } from '@/server/alibaba-job-accounting';
+import { isWan3EngineId } from '@/lib/wan3-pricing';
 import { claimGenerationPoll } from '@/server/generation-poll-state';
 import { NextResponse } from 'next/server';
 import { query, withDbTransaction } from '@/lib/db';
@@ -86,50 +88,30 @@ function positiveInt(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? Math.trunc(parsed) : fallback;
 }
 
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : null;
-}
-
-function cleanString(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() ? value.trim() : null;
-}
-
-function nestedValue(snapshot: unknown, key: string): unknown {
-  const record = asRecord(snapshot);
-  return record?.[key] ?? asRecord(record?.core)?.[key];
-}
-
-function modeForJob(job: AlibabaPendingJob): string {
-  return cleanString(nestedValue(job.settings_snapshot, 'inputMode'))
-    ?? cleanString(nestedValue(job.settings_snapshot, 'mode'))
-    ?? 't2v';
-}
-
-function resolutionForJob(job: AlibabaPendingJob): string {
-  return cleanString(nestedValue(job.settings_snapshot, 'resolution')) ?? '720p';
-}
-
-function costForJob(job: AlibabaPendingJob, task?: NormalizedVideoProviderTask) {
-  return wanTransports[job.provider ?? ALIBABA_MODEL_STUDIO_PROVIDER].estimateCost(job, task, resolutionForJob(job));
-}
-
-function costBreakdown(job: AlibabaPendingJob, task: NormalizedVideoProviderTask, purchasedModel?: string | null) {
-  const estimate = costForJob(job, task);
-  const route = resolveAlibabaModelRoute(job.engine_id, modeForJob(job));
+function costForJob(job: AlibabaPendingJob, task: NormalizedVideoProviderTask | undefined, attempt: ProviderAttemptRef | null) {
   const provider = job.provider ?? ALIBABA_MODEL_STUDIO_PROVIDER;
-  const pinnedModel = provider === 'videorouter'
-    ? cleanString(purchasedModel) ?? falBackedVideoRouterProfile(job.engine_id)?.providerModel
-    : undefined;
+  const facts = readPurchaseFacts(job, attempt?.requestSnapshot, provider === ALIBABA_MODEL_STUDIO_PROVIDER ? task?.raw : undefined);
+  return {
+    ...wanTransports[provider].estimateCost(job, task, facts),
+    mode: facts.mode,
+    resolution: facts.resolution,
+    resolutionSource: facts.resolutionSource,
+  };
+}
+
+function costBreakdown(job: AlibabaPendingJob, estimate: ReturnType<typeof costForJob>, purchasedModel?: string | null) {
+  const route = estimate.mode ? resolveAlibabaModelRoute(job.engine_id, estimate.mode) : null;
+  const provider = job.provider ?? ALIBABA_MODEL_STUDIO_PROVIDER;
+  const pinnedModel = purchasedModel ?? (provider === 'videorouter' ? falBackedVideoRouterProfile(job.engine_id)?.providerModel : null);
   return {
     provider,
     provider_cost_source: estimate.source,
     provider_model: pinnedModel ?? (route ? wanTransports[provider].modelId(route) : null),
-    mode: modeForJob(job),
+    mode: estimate.mode,
     duration_sec: job.duration_sec,
     has_audio: job.has_audio === true,
-    resolution: resolutionForJob(job),
+    resolution: estimate.resolution,
+    resolution_source: estimate.resolutionSource,
     provider_cost_units: estimate.providerCostUnits,
     provider_cost_status: estimate.status,
     input_video_duration_sec: estimate.inputVideoDurationSec,
@@ -160,7 +142,7 @@ async function finishFailedAttempt(params: {
   task?: NormalizedVideoProviderTask;
 }) {
   if (!params.attempt) return;
-  const estimate = costForJob(params.job, params.task);
+  const estimate = costForJob(params.job, params.task, params.attempt);
   await markProviderAttemptFailed({
     attemptId: params.attempt.id,
     status: params.status,
@@ -327,10 +309,10 @@ export async function runAlibabaModelStudioPoll(options: { jobId?: string; provi
     try {
       const attempt = await findAttempt(job, queryFn);
       const task = await wanTransports[provider].readTask(job.provider_job_id,
-        resolveAlibabaModelRoute(job.engine_id, modeForJob(job))?.family === 'wan3', deps);
+        isWan3EngineId(job.engine_id), deps);
       if (task.providerJobId !== job.provider_job_id) throw new Error('Provider returned a different task ID.');
       await pollClaim.checked();
-      const estimate = costForJob(job, task);
+      const estimate = costForJob(job, task, attempt);
       if (task.status === 'queued' || task.status === 'running') {
         const progressRows = await queryFn<{ job_id: string }>(
           `UPDATE app_jobs
@@ -433,7 +415,7 @@ export async function runAlibabaModelStudioPoll(options: { jobId?: string; provi
           job.job_id,
           copiedVideoUrl,
           thumb,
-          JSON.stringify(costBreakdown(job, task, attempt?.providerModel)),
+          JSON.stringify(costBreakdown(job, estimate, attempt?.providerModel)),
           detectedAspectRatio,
           ACTIVE_JOB_STATUSES, provider, job.provider_job_id,
         ]

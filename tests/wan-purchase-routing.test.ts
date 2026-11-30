@@ -315,7 +315,7 @@ test('registered transports own accepted tasks, supplier model names and account
   assert.equal(wanTransports.apimart.modelId(standard), null);
   assert.equal(wanTransports.alibaba_model_studio.modelId(standard), 'wan3.0-video');
   const job = {engine_id: 'wan-3-prime', duration_sec: 4, settings_snapshot: {}, pricing_snapshot: {}};
-  assert.equal(wanTransports.apimart.estimateCost(job, undefined, '720p').providerCostUsd, 0.41144);
-  assert.equal(wanTransports.apimart.estimateCost(job, undefined, '2K').providerCostUsd, null);
-  assert.equal(wanTransports.apimart.estimateCost({...job, engine_id: 'wan-3'}, undefined, '720p').providerCostUsd, null);
+  assert.equal(wanTransports.apimart.estimateCost(job, undefined, { resolution: '720p' }).providerCostUsd, 0.41144);
+  assert.equal(wanTransports.apimart.estimateCost(job, undefined, { resolution: '2K' }).providerCostUsd, null);
+  assert.equal(wanTransports.apimart.estimateCost({...job, engine_id: 'wan-3'}, undefined, { resolution: '720p' }).providerCostUsd, null);
 });
