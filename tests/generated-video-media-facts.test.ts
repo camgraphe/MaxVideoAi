@@ -16,6 +16,12 @@ test('retains divergent video, audio and container durations', () => {
   assert.equal(facts?.containerDurationSec, 15.04);
   assert.equal(facts?.durationSec, 15.04);
 });
+test('records audio presence independently of track duration and keeps an unclassified track unknown', () => {
+  const video = { codec_type: 'video', duration: '15' };
+  assert.equal(factsFromProbe({ streams: [video, { codec_type: 'audio' }] }, original)?.hasAudio, true);
+  assert.equal(factsFromProbe({ streams: [video, { codec_type: 'subtitle' }] }, original)?.hasAudio, false);
+  assert.equal(factsFromProbe({ streams: [video, { codec_type: 'unknown' }] }, original)?.hasAudio, undefined);
+});
 test('URL replacement invalidates provenance instead of resurrecting nominal duration', () => {
   const facts = factsFromProbe({ streams: [{ codec_type: 'video', duration: '15.001' }] }, original);
   assert.equal(readGeneratedVideoFacts(facts, 'https://owned.test/replacement.mp4'), null);

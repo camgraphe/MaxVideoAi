@@ -4,6 +4,7 @@ import { updateJobFromFalWebhook } from '@/server/fal-webhook-handler';
 import { fetchFalJobMedia } from '@/server/fal-job-sync';
 
 type LinkableJobRow = {
+  visibility: string | null;
   job_id: string;
   engine_id: string | null;
   provider_job_id: string | null;
@@ -36,7 +37,7 @@ export async function linkFalJob(options: {
   }
 
   const rows = await query<LinkableJobRow>(
-    `SELECT job_id, engine_id, provider_job_id, user_id, aspect_ratio, thumb_url, status, settings_snapshot
+    `SELECT job_id, engine_id, provider_job_id, user_id, aspect_ratio, thumb_url, status, settings_snapshot, visibility
        FROM app_jobs
       WHERE job_id = $1
       LIMIT 1`,
@@ -55,6 +56,7 @@ export async function linkFalJob(options: {
   }
 
   const { normalizedResult, videoUrl, thumbUrl, videoMediaFacts } = await fetchFalJobMedia({
+    privateOutput: job.visibility === 'private',
     jobId: job.job_id,
     engineId: job.engine_id,
     providerJobId,

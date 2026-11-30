@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { query } from '@/lib/db';
+import { PRIVATE_DERIVATIVE_WRITE, readVideoDerivativeSource } from './video-derivative-source';
 import { normalizeMediaUrl } from '@/lib/media';
 import { ensureExecutableFfmpegPath } from '@/server/ffmpeg-runtime';
 import { isStorageConfigured, uploadFileBuffer } from '@/server/storage';
@@ -18,6 +19,7 @@ export type JobKeyframeUrls = {
 type EnsureJobKeyframesOptions = {
   jobId: string;
   userId?: string | null;
+  privateOutput?: boolean;
   videoUrl: string;
   durationSec?: number | null;
   existingKeyframeUrls?: unknown;
@@ -75,14 +77,18 @@ function normalizeKeyframeValue(value: unknown): string | null {
   return typeof value === 'string' ? normalizeMediaUrl(value) ?? value : null;
 }
 
-export function normalizeJobKeyframeUrls(value: unknown): JobKeyframeUrls | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+function existingKeyframes(value: unknown): JobKeyframeUrls {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const record = value as Record<string, unknown>;
-  const normalized = {
+  return {
     start: normalizeKeyframeValue(record.start),
     middle: normalizeKeyframeValue(record.middle),
     end: normalizeKeyframeValue(record.end),
   };
+}
+
+export function normalizeJobKeyframeUrls(value: unknown): JobKeyframeUrls | null {
+  const normalized = existingKeyframes(value);
   return REQUIRED_KEYS.every((key) => Boolean(normalized[key])) ? normalized : null;
 }
 
@@ -94,15 +100,6 @@ function buildKeyframeSpecs(durationSec?: number | null): KeyframeSpec[] {
     { key: 'middle', seekSec: Math.min(endSafe, Math.max(0, duration * 0.5)), fileName: 'middle.jpg' },
     { key: 'end', seekSec: endSafe, fileName: 'end.jpg' },
   ];
-}
-
-function isMp4Url(videoUrl: string, contentType?: string | null): boolean {
-  if (contentType?.toLowerCase().includes('video/mp4')) return true;
-  try {
-    return new URL(videoUrl).pathname.toLowerCase().endsWith('.mp4');
-  } catch {
-    return videoUrl.toLowerCase().includes('.mp4');
-  }
 }
 
 async function runKeyframeFfmpeg(ffmpegPath: string, inputPath: string, outputPath: string, seekSec: number): Promise<void> {
@@ -152,38 +149,18 @@ export async function ensureJobKeyframes(options: EnsureJobKeyframesOptions): Pr
   let tempDir: string | null = null;
 
   try {
-    const response = await fetch(sourceUrl, { cache: 'no-store', signal: controller.signal });
-    if (!response.ok) {
-      console.warn('[video-keyframes] source fetch failed', { jobId: options.jobId, status: response.status });
-      return null;
-    }
-
-    const contentType = response.headers.get('content-type');
-    if (!isMp4Url(sourceUrl, contentType)) return null;
-
-    const lengthHeader = response.headers.get('content-length');
-    const maxBytes = getMaxBytes();
-    if (lengthHeader && Number(lengthHeader) > maxBytes) {
-      console.warn('[video-keyframes] source too large', { jobId: options.jobId, size: Number(lengthHeader), maxBytes });
-      return null;
-    }
-
-    const buffer = Buffer.from(await response.arrayBuffer());
-    if (!buffer.length || buffer.length > maxBytes) {
-      console.warn('[video-keyframes] downloaded source too large or empty', {
-        jobId: options.jobId,
-        size: buffer.length,
-        maxBytes,
-      });
-      return null;
-    }
+    const source = await readVideoDerivativeSource({
+      url: sourceUrl, userId: options.userId, signal: controller.signal, maxBytes: getMaxBytes(), mp4Only: true,
+    });
+    if (!source) return null;
 
     tempDir = await mkdtemp(path.join(tmpdir(), 'mv-keyframes-'));
     const inputPath = path.join(tempDir, 'source.mp4');
-    await writeFile(inputPath, buffer);
+    await writeFile(inputPath, source.bytes);
 
-    const result: JobKeyframeUrls = {};
+    const result = existingKeyframes(options.existingKeyframeUrls);
     for (const spec of buildKeyframeSpecs(options.durationSec)) {
+      if (result[spec.key]) continue;
       const outputPath = path.join(tempDir, spec.fileName);
       await runKeyframeFfmpeg(executableFfmpegPath, inputPath, outputPath, spec.seekSec);
       const data = await readFile(outputPath);
@@ -194,17 +171,14 @@ export async function ensureJobKeyframes(options: EnsureJobKeyframesOptions): Pr
         userId: options.userId ?? undefined,
         prefix: 'renders/keyframes',
         fileName: `${options.jobId}-${spec.fileName}`,
-        cacheControl: KEYFRAME_CACHE_CONTROL,
+        ...(source.privateRead || options.privateOutput ? PRIVATE_DERIVATIVE_WRITE : { cacheControl: KEYFRAME_CACHE_CONTROL }),
       });
       result[spec.key] = normalizeMediaUrl(upload.url) ?? upload.url;
     }
 
     return normalizeJobKeyframeUrls(result);
-  } catch (error) {
-    console.warn('[video-keyframes] failed', {
-      jobId: options.jobId,
-      error: error instanceof Error ? error.message : error,
-    });
+  } catch {
+    console.warn('[video-keyframes] failed', { jobId: options.jobId });
     return null;
   } finally {
     clearTimeout(timeout);
@@ -224,8 +198,9 @@ export async function generateAndPersistJobKeyframes(options: EnsureJobKeyframes
             updated_at = NOW()
       WHERE job_id = $1
         AND status = 'completed'
-        AND (keyframe_urls IS NULL OR keyframe_urls = '{}'::jsonb)`,
-    [options.jobId, JSON.stringify(keyframes)]
+        AND COALESCE(keyframe_urls, '{}'::jsonb) = COALESCE($3::jsonb, '{}'::jsonb)
+        AND keyframe_urls IS DISTINCT FROM $2::jsonb`,
+    [options.jobId, JSON.stringify(keyframes), options.existingKeyframeUrls == null ? null : JSON.stringify(options.existingKeyframeUrls)]
   ).catch((error) => {
     console.warn('[video-keyframes] failed to persist keyframes', {
       jobId: options.jobId,

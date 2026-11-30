@@ -119,7 +119,7 @@ export function useWorkspaceGalleryActions({
 
   const bootSampleGroups = useMemo(() => {
     if (!guestStarterReady || !recentJobs?.length || recentJobs.some(job => !job.curated)) return [];
-    return orderGalleryGroups(normalizeGroupSummaries(groupJobsIntoSummaries(recentJobs, { includeSinglesAsGroups: true }).groups), 'video');
+    return orderGalleryGroups(normalizeGroupSummaries(groupJobsIntoSummaries(recentJobs, { includeSinglesAsGroups: true }).groups));
   }, [guestStarterReady, recentJobs]);
   const guidedSampleGroups = guidedSampleFeed.visibleGroups.length ? guidedSampleFeed.visibleGroups : bootSampleGroups;
   const isGuidedSamplesActive = guidedSampleFeed.sampleOnly || (!guidedSampleFeed.visibleGroups.length && bootSampleGroups.length > 0);

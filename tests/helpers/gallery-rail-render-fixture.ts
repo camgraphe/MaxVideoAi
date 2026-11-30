@@ -54,7 +54,7 @@ export async function buildGalleryRenderFixture() {
         videoUrl: 'https://fixture.invalid/video-' + index + '.mp4' });
       let jobs = [];
       function updateFeed(extra = {}) {
-        window.galleryFeed = { data: [{ jobs, nextCursor: 'next-page' }], stableJobs: jobs,
+        window.galleryFeed = { data: [{ jobs, nextCursor: 'next-page' }], size: 1, stableJobs: jobs,
           mutate: noop, setSize: () => window.galleryProbe.pageRequests++, isLoading: false, isValidating: false, ...extra };
       }
       function Parent() {
@@ -77,7 +77,7 @@ export async function buildGalleryRenderFixture() {
         job(index, patch) { jobs=jobs.map((job,i)=>i===index?{...job,...patch}:job); updateFeed(); render(); },
         append() { jobs=[...jobs,makeJob(jobs.length)]; updateFeed(); render(); },
         addMember() { jobs=[...jobs,{...makeJob(jobs.length),groupId:'group-0'}]; updateFeed(); render(); },
-        loading(value) { updateFeed({isValidating:value}); render(); },
+        loading(value) { updateFeed({isValidating:value, size:value ? 2 : 1}); render(); },
         unmount() { root.unmount(); }
       };
     ` },

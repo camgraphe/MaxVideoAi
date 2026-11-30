@@ -56,7 +56,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
 
   const identifiers = extractIdentifiersFromPayload(payload);
   let jobRows = await query<AppJobRow>(
-    `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
+    `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
      FROM app_jobs
      WHERE provider_job_id = $1
      LIMIT 1`,
@@ -65,7 +65,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
 
   if (!jobRows.length && identifiers.jobId) {
     jobRows = await query<AppJobRow>(
-      `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
+      `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
        FROM app_jobs
        WHERE job_id = $1
        LIMIT 1`,
@@ -75,7 +75,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
 
   if (!jobRows.length && identifiers.localKey) {
     jobRows = await query<AppJobRow>(
-      `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
+      `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
        FROM app_jobs
        WHERE local_key = $1
        ORDER BY updated_at DESC
@@ -95,7 +95,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     );
     if (logRows.length) {
       jobRows = await query<AppJobRow>(
-        `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
+        `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
          FROM app_jobs
          WHERE job_id = $1
          LIMIT 1`,
@@ -221,6 +221,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     try {
       const fallback = await fetchFalJobMedia({
         jobId: job.job_id,
+        privateOutput: job.visibility === 'private',
         engineId: effectiveEngineId,
         providerJobId: requestId,
         userId: job.user_id,
@@ -279,7 +280,9 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
       return;
     }
   }
-  let resolvedThumbUrl = nextThumbUrl ?? job.thumb_url;
+  let resolvedThumbUrl = !isImageEngine && isPlaceholderThumbnail(nextThumbUrl) && !isPlaceholderThumbnail(job.thumb_url)
+    ? job.thumb_url
+    : nextThumbUrl ?? job.thumb_url;
   if (!resolvedThumbUrl) {
     resolvedThumbUrl = fallbackThumbnail(job.aspect_ratio);
   }
@@ -291,6 +294,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   ) {
     const generatedThumb = await ensureJobThumbnail({
       jobId: job.job_id,
+      privateOutput: job.visibility === 'private',
       userId: job.user_id ?? undefined,
       videoUrl: rawVideoSource,
       aspectRatio: job.aspect_ratio ?? undefined,
@@ -345,6 +349,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   ) {
     const generatedThumb = await ensureJobThumbnail({
       jobId: job.job_id,
+      privateOutput: job.visibility === 'private',
       userId: job.user_id ?? undefined,
       videoUrl: finalVideoUrl,
       aspectRatio: job.aspect_ratio ?? undefined,
@@ -409,17 +414,16 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     nextStatus === 'failed' &&
     (!nextThumbUrl || !resolvedThumbUrl || (resolvedThumbUrl && isPlaceholderThumbnail(resolvedThumbUrl)));
 
-  let detectedHasAudio: boolean | null = null;
-  if (shouldClearVideo || isImageEngine) {
-    detectedHasAudio = false;
-  } else if (finalVideoUrl && (!job.has_audio || finalVideoUrl !== job.video_url)) {
-    detectedHasAudio = await detectHasAudioStream(finalVideoUrl);
-  }
+  // The stored original can require a read grant. Prefer its local copy probe when available.
+  const measuredVideo = readGeneratedVideoFacts(videoMediaFacts, finalVideoUrl ?? '');
+  const measuredHasAudio = measuredVideo?.hasAudio ?? (measuredVideo?.audioDurationSec != null ? true : null);
+  const detectedHasAudio = shouldClearVideo || isImageEngine ? false : measuredHasAudio ??
+    (finalVideoUrl && (!job.has_audio || finalVideoUrl !== job.video_url) ? await detectHasAudioStream(finalVideoUrl) : null);
 
   let detectedAspectRatio: string | null = null;
   let detectedDimensions: { width: number; height: number } | null = null;
   if (!shouldClearVideo && finalVideoUrl) {
-    const dimensions = await detectVideoDimensions(finalVideoUrl).catch(() => null);
+    const dimensions = await detectVideoDimensions(finalVideoUrl, { userId: job.user_id }).catch(() => null);
     if (dimensions) {
       detectedDimensions = dimensions;
       detectedAspectRatio = formatAspectRatioLabel(dimensions.width, dimensions.height);
@@ -558,7 +562,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     user_id: job.user_id,
     surface: isImageEngine ? 'image' : 'video',
     video_url: shouldClearVideo ? null : finalVideoUrl ?? job.video_url,
-    video_media_facts: readGeneratedVideoFacts(videoMediaFacts, finalVideoUrl ?? ''),
+    video_media_facts: measuredVideo,
     audio_url: null,
     thumb_url: shouldClearThumb ? null : finalThumbUrl ?? job.thumb_url,
     preview_frame: shouldClearThumb ? null : finalPreviewFrame ?? job.preview_frame,
@@ -576,12 +580,14 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     await Promise.allSettled([
       generateAndPersistJobPreviewVideo({
         jobId: job.job_id,
+        privateOutput: job.visibility === 'private',
         userId: job.user_id ?? undefined,
         videoUrl: finalVideoUrl,
         existingPreviewVideoUrl: job.preview_video_url,
       }),
       generateAndPersistJobKeyframes({
         jobId: job.job_id,
+        privateOutput: job.visibility === 'private',
         userId: job.user_id ?? undefined,
         videoUrl: finalVideoUrl,
         durationSec: job.duration_sec,

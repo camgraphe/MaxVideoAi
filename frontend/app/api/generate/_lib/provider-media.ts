@@ -66,6 +66,7 @@ export function buildInitialProviderMediaState(params: {
 }
 
 export async function resolveProviderMediaState(params: {
+  privateOutput?: boolean;
   state: ProviderMediaState;
   generationResult: GenerateResult;
   jobId: string;
@@ -160,6 +161,7 @@ export async function resolveProviderMediaState(params: {
   const thumbnailSourceVideoUrl = video ?? sourceVideoUrl;
   if (thumbnailSourceVideoUrl && /^https?:\/\//i.test(thumbnailSourceVideoUrl) && isPlaceholderThumbnailFn(thumb)) {
     const generatedThumb = await ensureJobThumbnailFn({
+      privateOutput: params.privateOutput,
       jobId: params.jobId,
       userId: params.userId,
       videoUrl: thumbnailSourceVideoUrl,

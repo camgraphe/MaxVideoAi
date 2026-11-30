@@ -333,6 +333,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
             if (/^https?:\/\//i.test(vUrl) && isPlaceholderThumbnail(thumbUrl)) {
               const generatedThumb = await ensureJobThumbnail({
                 jobId,
+                privateOutput: job.visibility === 'private',
                 userId: job.user_id ?? undefined,
                 videoUrl,
                 aspectRatio: job.aspect_ratio ?? undefined,
@@ -458,6 +459,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
     if (responseVideoUrl && isPlaceholderThumbnail(normalizedThumbUrl)) {
       const generatedThumb = await ensureJobThumbnail({
         jobId,
+        privateOutput: job.visibility === 'private',
         userId: job.user_id ?? undefined,
         videoUrl: responseVideoUrl,
         aspectRatio: job.aspect_ratio ?? undefined,
