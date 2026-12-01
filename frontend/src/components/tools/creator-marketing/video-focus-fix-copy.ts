@@ -4,8 +4,8 @@ import type { CreatorMarketingCopy } from './creator-copy-types';
 const copy: Record<AppLocale, CreatorMarketingCopy> = {
   en: {
     name: 'Unblur a Video', title: 'Unblur a video',
-    description: 'Unblur a video with slightly missed focus or remove motion blur from a filmed shot. You can also correct missed focus on a photo.',
-    intro: 'Recover detail in a photo or video with slightly missed focus. For blur caused by movement during filming, use the dedicated motion-blur tool.',
+    description: 'Unblur a video with slightly missed focus or remove motion blur caused by the camera or subject moving. Fix missed focus on photos too.',
+    intro: 'A slightly out-of-focus shot or streaks from camera or subject movement? Choose the correction that fits. You can also fix missed focus on a photo.',
     input: 'A photo or an MP4 or MOV clip', adjustment: 'Video correction strength', output: 'A PNG photo or MP4 with sound when present',
     steps: ['Upload the original or choose it in Media. For a video, you can select a shorter passage.', 'For video, start with Normal and use Strong when you need more correction. Check the exact price before confirming.', 'Compare with the original, then download the result or use it in Studio.'],
     limits: ['Use a clip up to 60 seconds, or select a passage up to 30 seconds. Supports up to 4K and 60 fps. Source videos already in Media can be up to 100 MB.', 'Focus Fix is designed for slightly missed focus. Severe blur can hide details that cannot be recovered.', 'Review faces, lettering and moving textures at normal playback speed.'],
@@ -17,8 +17,8 @@ const copy: Record<AppLocale, CreatorMarketingCopy> = {
   },
   fr: {
     name: 'Enlever le flou d’une vidéo', title: 'Enlever le flou d’une vidéo',
-    description: 'Enlevez le flou d’une vidéo en corrigeant la mise au point ou le flou de mouvement. La correction de mise au point fonctionne aussi sur une photo floue.',
-    intro: 'Récupérez du détail sur une photo floue ou un plan vidéo légèrement flou. Choisissez la correction adaptée à la mise au point ou au flou de mouvement.',
+    description: 'Enlevez le flou d’une vidéo dû à une mise au point ratée ou au mouvement de la caméra ou du sujet. Corrigez aussi la mise au point d’une photo floue.',
+    intro: 'Un plan légèrement flou après le tournage ? Corrigez la mise au point ou le flou de mouvement de la caméra ou du sujet. La mise au point se corrige aussi sur une photo floue.',
     input: 'Une photo ou un clip MP4 ou MOV', adjustment: 'Intensité de la correction vidéo', output: 'Un PNG ou un MP4 qui conserve le son du plan',
     steps: ['Importez l’original ou choisissez-le dans Médias. Pour une vidéo, vous pouvez sélectionner le passage à corriger.', 'En vidéo, commencez en intensité normale. Choisissez Forte au besoin et consultez le prix avant de confirmer.', 'Comparez avec l’original, puis téléchargez le résultat ou utilisez-le dans Studio.'],
     limits: ['Utilisez un clip de 60 secondes maximum ou choisissez un passage de 30 secondes maximum. Jusqu’à 4K et 60 i/s. Un plan déjà dans Médias peut atteindre 100 Mo.', 'Focus Fix vise les légers défauts de mise au point. Un flou prononcé peut rendre certains détails irrécupérables.', 'Vérifiez les visages, les textes et les textures à vitesse normale.'],

@@ -60,7 +60,7 @@ const en: DetailDictionary = {
 
 const fr: DetailDictionary = {
   tools: {
-    'video-focus-fix': { action: 'Corriger la mise au point', title: 'Retrouvez du détail dans votre plan', intro: 'Choisissez un passage court et comparez la netteté des deux versions en lecture.', steps: ['Choisissez un plan', 'Réglez l’intensité', 'Comparez et enregistrez'], artAlt: 'Un exemple illustré montre une femme sur un quai, floue à gauche et nette à droite.' },
+    'video-focus-fix': { action: 'Corriger la mise au point', title: 'Comment enlever le flou d’une vidéo ?', intro: 'Pour une mise au point légèrement ratée, commencez par un extrait et comparez les deux versions en lecture.', steps: ['Choisissez un plan', 'Réglez l’intensité', 'Comparez et enregistrez'], artAlt: 'Un exemple illustré montre une femme sur un quai, floue à gauche et nette à droite.' },
     subtitles: {
       action: 'Sous-titrer ma vidéo',
       title: 'Vos mots. Votre style.',
