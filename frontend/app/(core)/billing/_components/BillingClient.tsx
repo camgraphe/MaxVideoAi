@@ -180,6 +180,7 @@ export function BillingClient({
     toggleReceipts,
     loadMoreReceipts,
     refreshReceipts,
+    loadCheckoutReceipt,
     exportCSV,
   } = useBillingReceipts({
     authLoading,
@@ -190,10 +191,13 @@ export function BillingClient({
   const {
     reconcile: reconcileCheckoutReturn,
     status: checkoutReconciliationStatus,
+    checkoutSessionId: returnedCheckoutSessionId,
+    receipt: checkoutReturnReceipt,
   } = useBillingCheckoutReconciliation({
     accountId: authLoading ? null : session?.user?.id ?? null,
     refreshWallet,
     refreshReceipts,
+    loadCheckoutReceipt,
   });
 
   useEffect(() => {
@@ -321,6 +325,10 @@ export function BillingClient({
               <BillingCheckoutReturnNotice
                 copy={copy}
                 href={checkoutReturnTarget}
+                checkoutSessionId={returnedCheckoutSessionId}
+                receipt={checkoutReturnReceipt}
+                formatCredits={formatLocalAmount}
+                onVerify={reconcileCheckoutReturn}
                 reconciliationStatus={checkoutReconciliationStatus}
                 status={checkoutReturnStatus}
               />
@@ -355,6 +363,7 @@ export function BillingClient({
                 handleTopUp={handleTopUp}
                 isTopupStarting={hostedCheckout.isSubmitting || expressPaying}
                 hostedCheckoutStarting={hostedCheckout.isSubmitting}
+                hostedCheckoutRedirecting={hostedCheckout.isRedirecting}
                 locale={locale}
                 normalizedChargeCurrency={normalizedChargeCurrency}
                 onCustomAmountInputChange={onCustomAmountInputChange}

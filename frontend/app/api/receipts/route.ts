@@ -6,6 +6,7 @@ import { resolveStripeBillingDocument } from '@/lib/stripe-receipts';
 import { getRouteAuthContext } from '@/lib/supabase-ssr';
 import { localizeGenerationRefundDescription } from '@/lib/generation-failure-messages';
 import { getVideoFailureCodeFromSettingsSnapshot } from '@/lib/video-failure-codes';
+import { isStripeCheckoutSessionId } from '@/lib/wallet/checkout-return';
 
 export const runtime = 'nodejs';
 
@@ -21,8 +22,12 @@ export async function GET(req: NextRequest) {
   }
 
   const url = new URL(req.url);
-  const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit') ?? '50')));
+  const checkoutSessionId = url.searchParams.get('checkoutSessionId');
   const cursor = url.searchParams.get('cursor');
+  if (checkoutSessionId !== null && (!isStripeCheckoutSessionId(checkoutSessionId) || cursor !== null)) {
+    return NextResponse.json({ error: 'Invalid checkout receipt request' }, { status: 400 });
+  }
+  const limit = checkoutSessionId === null ? Math.min(100, Math.max(1, Number(url.searchParams.get('limit') ?? '50'))) : 1;
   const scope = url.searchParams.get('scope') ?? 'activity';
   if (scope !== 'activity' && scope !== 'documents') {
     return NextResponse.json({ error: 'Invalid receipt scope' }, { status: 400 });
@@ -33,6 +38,14 @@ export async function GET(req: NextRequest) {
 
   const params: Array<string | number> = [userId];
   let where = 'WHERE user_id = $1';
+  if (checkoutSessionId !== null) {
+    params.push(checkoutSessionId);
+    const sessionParam = `$${params.length}`;
+    where += ` AND type = 'topup' AND amount_cents > 0
+      AND (stripe_checkout_session_id = ${sessionParam}
+        OR (NULLIF(stripe_checkout_session_id, '') IS NULL
+          AND COALESCE(metadata->>'sessionId', metadata->>'session_id') = ${sessionParam}))`;
+  }
   if (scope === 'documents') {
     where += ` AND type = 'topup'
       AND (
@@ -49,6 +62,9 @@ export async function GET(req: NextRequest) {
     where += ` AND id < $${params.length}`;
   }
 
+  const orderBy = checkoutSessionId === null
+    ? 'id DESC'
+    : "NULLIF(stripe_checkout_session_id, '') IS NULL, id DESC";
   params.push(limit + 1);
   type ReceiptRow = {
     id: number;
@@ -109,7 +125,7 @@ export async function GET(req: NextRequest) {
          ) END AS job_failure_snapshot
        FROM app_receipts
        ${where}
-       ORDER BY id DESC
+       ORDER BY ${orderBy}
        LIMIT $${params.length}`,
       params
     );
@@ -120,7 +136,7 @@ export async function GET(req: NextRequest) {
 
   const hasMore = rows.length > limit;
   const items = hasMore ? rows.slice(0, -1) : rows;
-  const nextCursor = hasMore ? String(items[items.length - 1].id) : null;
+  const nextCursor = hasMore && checkoutSessionId === null ? String(items[items.length - 1].id) : null;
 
   const sanitized = await Promise.all(
     items.map(async (row) => {
@@ -128,7 +144,10 @@ export async function GET(req: NextRequest) {
       const hasCachedReceiptWithoutInvoice = Boolean(row.stripe_receipt_url && !row.stripe_invoice_id);
       // Legacy test checkouts can remain in the ledger; their objects do not exist in live mode.
       const testCheckoutInLiveMode = stripeLivemode && row.stripe_checkout_session_id?.startsWith('cs_test_');
-      const lookupClient = hasCachedInvoice || hasCachedReceiptWithoutInvoice || testCheckoutInLiveMode ? null : stripe;
+      // The return only needs the ledger entry. History can resolve a missing Stripe document separately.
+      const lookupClient = checkoutSessionId !== null || hasCachedInvoice || hasCachedReceiptWithoutInvoice || testCheckoutInLiveMode
+        ? null
+        : stripe;
       const document = await resolveStripeBillingDocument(lookupClient, {
         type: row.kind,
         stripeInvoiceId: row.stripe_invoice_id,

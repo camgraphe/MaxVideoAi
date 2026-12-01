@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
+import type { ReceiptItem } from '../_lib/billing-types';
 import {
   runBillingCheckoutReconciliation,
   type BillingCheckoutReconciliationResult,
@@ -8,33 +9,55 @@ import {
 
 import { useBillingRequestOwner } from './useBillingRequestOwner';
 
-export type BillingCheckoutReconciliationStatus = 'idle' | 'refreshing' | Exclude<BillingCheckoutReconciliationResult, 'cancelled'>;
+export type BillingCheckoutReconciliationStatus = 'idle' | 'refreshing' | 'confirmed' | Exclude<BillingCheckoutReconciliationResult, 'cancelled'>;
 
 export function useBillingCheckoutReconciliation({
   accountId,
   refreshWallet,
   refreshReceipts,
+  loadCheckoutReceipt,
 }: {
   accountId: string | null;
   refreshWallet: () => Promise<boolean>;
   refreshReceipts: () => Promise<boolean>;
+  loadCheckoutReceipt?: (checkoutSessionId: string) => Promise<ReceiptItem | null>;
 }) {
   const { owner, isActive } = useBillingRequestOwner(accountId);
-  const [state, setState] = useState<{ owner: typeof owner; status: BillingCheckoutReconciliationStatus }>({ owner, status: 'idle' });
+  const [state, setState] = useState<{
+    owner: typeof owner;
+    status: BillingCheckoutReconciliationStatus;
+    checkoutSessionId?: string;
+    receipt?: ReceiptItem;
+  }>({ owner, status: 'idle' });
   const generationRef = useRef(0);
 
-  const reconcile = useCallback(async () => {
+  const reconcile = useCallback(async (checkoutSessionId?: string) => {
     if (!isActive()) return;
     const generation = ++generationRef.current;
-    setState({ owner, status: 'refreshing' });
+    const isCurrent = () => isActive() && generationRef.current === generation;
+    setState({ owner, status: 'refreshing', checkoutSessionId });
+    let matched = false;
     const result = await runBillingCheckoutReconciliation({
       refreshWallet,
       refreshReceipts,
-      isActive: () => isActive() && generationRef.current === generation,
+      isActive: isCurrent,
+      checkCheckoutReceipt: checkoutSessionId && loadCheckoutReceipt ? async () => {
+        const receipt = await loadCheckoutReceipt(checkoutSessionId);
+        if (!isCurrent() || !receipt) return false;
+        matched = true;
+        setState({ owner, status: 'confirmed', checkoutSessionId, receipt });
+        return true;
+      } : undefined,
     });
-    if (!isActive() || generationRef.current !== generation || result === 'cancelled') return;
-    setState({ owner, status: result });
-  }, [isActive, owner, refreshReceipts, refreshWallet]);
+    if (!isCurrent() || result === 'cancelled' || matched) return;
+    setState({ owner, status: result, checkoutSessionId });
+  }, [isActive, loadCheckoutReceipt, owner, refreshReceipts, refreshWallet]);
 
-  return { reconcile, status: accountId && state.owner === owner ? state.status : 'idle' as const };
+  const active = Boolean(accountId && state.owner === owner);
+  return {
+    reconcile,
+    status: active ? state.status : 'idle' as const,
+    checkoutSessionId: active ? state.checkoutSessionId : undefined,
+    receipt: active ? state.receipt : undefined,
+  };
 }

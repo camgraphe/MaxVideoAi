@@ -203,8 +203,10 @@ test('quote input identity masks every changed render and rejects late currency/
   }
 });
 
-test('actual success-return composition starts both bounded refresh rounds only after auth and preserves return payload once', async () => {
-  const fixture = installDom('https://maxvideoai.test/billing?status=success&amount=25&amountCents=2500&currency=EUR&keep=yes#history');
+test('success return waits for auth and confirms the exact receipt when it appears', async () => {
+  const sessionId = 'cs_live_exactRecharge';
+  const fixture = installDom(`https://maxvideoai.test/billing?status=success&amount=25&amountCents=2500&currency=EUR&checkoutSessionId=${sessionId}&keep=yes#history`);
+  Object.defineProperty(navigator, 'sendBeacon', { value: () => true });
   persistPendingWalletCheckoutReturn('/app');
   const root = createRoot(fixture.container);
   const calls: unknown[][] = [];
@@ -216,6 +218,15 @@ test('actual success-return composition starts both bounded refresh rounds only 
   }) as typeof window.setTimeout;
   const refreshWallet = async () => { calls.push(['wallet']); return true; };
   const refreshReceipts = async () => { calls.push(['receipts']); return true; };
+  const receipt = {
+    id: 8, type: 'topup', amount_cents: 2500, currency: 'USD', description: null,
+    created_at: '2026-12-01T10:00:00Z', job_id: null, tax_amount_cents: null, discount_amount_cents: null,
+  };
+  let lookupCount = 0;
+  const loadCheckoutReceipt = async (id: string) => {
+    calls.push(['lookup', id]);
+    return ++lookupCount === 1 ? null : receipt;
+  };
   let reconciliation!: ReturnType<typeof useBillingCheckoutReconciliation>;
   const callbacks = {
     cancelledMessage: 'cancelled', successMessage: 'refreshing account data',
@@ -227,7 +238,9 @@ test('actual success-return composition starts both bounded refresh rounds only 
     onToast: () => {},
   };
   function Probe({ accountId, authLoading }: { accountId: string | null; authLoading: boolean }) {
-    reconciliation = useBillingCheckoutReconciliation({ accountId: authLoading ? null : accountId, refreshWallet, refreshReceipts });
+    reconciliation = useBillingCheckoutReconciliation({
+      accountId: authLoading ? null : accountId, refreshWallet, refreshReceipts, loadCheckoutReceipt,
+    });
     useBillingCheckoutReturnToast({ ...callbacks, accountId, authLoading, onSuccess: reconciliation.reconcile });
     return null;
   }
@@ -242,10 +255,13 @@ test('actual success-return composition starts both bounded refresh rounds only 
     assert.equal(new URL(window.location.href).searchParams.get('status'), 'success');
     await render('A', false);
     assert.equal(reconciliation.status, 'refreshing');
+    assert.equal(reconciliation.receipt, undefined);
     assert.deepEqual(calls.filter(([name]) => name === 'wallet' || name === 'receipts'), [['wallet'], ['receipts']]);
     assert.ok(delayed);
     await act(async () => delayed!());
-    assert.equal(reconciliation.status, 'refreshed');
+    assert.equal(reconciliation.status, 'confirmed');
+    assert.deepEqual(reconciliation.receipt, receipt);
+    assert.deepEqual(calls.filter(([name]) => name === 'lookup'), [['lookup', sessionId], ['lookup', sessionId]]);
     await render('A', false);
     assert.deepEqual(calls.filter(([name]) => name === 'wallet' || name === 'receipts'), [['wallet'], ['receipts'], ['wallet'], ['receipts']]);
     assert.deepEqual(calls.filter(([name]) => name === 'amount'), [['amount', 2500]]);
@@ -254,6 +270,7 @@ test('actual success-return composition starts both bounded refresh rounds only 
     assert.equal(window.location.href, 'https://maxvideoai.test/billing?keep=yes#history');
     const oldReconcile = reconciliation.reconcile;
     await render('B', false);
+    assert.equal(reconciliation.receipt, undefined);
     await render('A', false);
     const count = calls.length;
     await act(async () => oldReconcile());

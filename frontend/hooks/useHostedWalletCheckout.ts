@@ -63,7 +63,7 @@ export function useHostedWalletCheckout({
   onFailed,
   onRateLimited,
 }: UseHostedWalletCheckoutOptions) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submission, setSubmission] = useState<'idle' | 'submitting' | 'redirecting'>('idle');
   const [challengeState, dispatchChallenge] = useReducer(
     hostedCheckoutChallengeReducer,
     undefined,
@@ -103,7 +103,7 @@ export function useHostedWalletCheckout({
 
   const resetCheckout = useCallback(() => {
     retireAttempt();
-    setIsSubmitting(false);
+    setSubmission('idle');
     dispatchChallenge({ type: 'reset' });
     setFailureReason(null);
     setRetryAfterSeconds(null);
@@ -113,7 +113,12 @@ export function useHostedWalletCheckout({
   useLayoutEffect(() => {
     committedScopeRef.current = scope;
     resetCheckout();
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) resetCheckout();
+    };
+    window.addEventListener('pageshow', handlePageShow);
     return () => {
+      window.removeEventListener('pageshow', handlePageShow);
       committedScopeRef.current = null;
       retireAttempt();
     };
@@ -166,7 +171,7 @@ export function useHostedWalletCheckout({
     activeAttemptRef.current = attempt;
     const isCurrent = () => committedScopeRef.current === scope && activeAttemptRef.current === attempt;
     beginHostedWalletCheckoutAttempt();
-    setIsSubmitting(true);
+    setSubmission('submitting');
     setFailureReason(null);
     setRetryAfterSeconds(null);
     recordCheckoutInteractionEvent({
@@ -176,6 +181,7 @@ export function useHostedWalletCheckout({
       source,
       metadata: { currency, locale },
     });
+    let navigating = false;
     try {
       const analyticsJourney = readWalletAnalyticsJourney();
       let ga4LookupStatus = 'unobserved';
@@ -245,6 +251,8 @@ export function useHostedWalletCheckout({
         if (returnTarget) persistPendingWalletCheckoutReturn(returnTarget);
         dispatchChallenge({ type: 'reset' });
         window.location.href = result.url;
+        navigating = true;
+        setSubmission('redirecting');
         return;
       }
 
@@ -255,9 +263,13 @@ export function useHostedWalletCheckout({
           if (!isCurrent()) return;
           if (stripe?.redirectToCheckout) {
             if (returnTarget) persistPendingWalletCheckoutReturn(returnTarget);
+            setSubmission('redirecting');
             const redirectResult = await stripe.redirectToCheckout({ sessionId: result.sessionId });
             if (!isCurrent()) return;
-            if (redirectResult && !redirectResult.error) return;
+            if (redirectResult && !redirectResult.error) {
+              navigating = true;
+              return;
+            }
           }
         }
       }
@@ -265,10 +277,10 @@ export function useHostedWalletCheckout({
     } catch {
       if (isCurrent()) reportFailure('stripe', null);
     } finally {
-      if (isCurrent()) {
+      if (isCurrent() && !navigating) {
         activeAttemptRef.current = null;
         submissionGuardRef.current.finish();
-        setIsSubmitting(false);
+        setSubmission('idle');
       }
     }
   }, [
@@ -296,7 +308,8 @@ export function useHostedWalletCheckout({
     failureReason,
     handleCaptchaError,
     handleCaptchaToken,
-    isSubmitting,
+    isSubmitting: submission !== 'idle',
+    isRedirecting: submission === 'redirecting',
     requireCaptcha,
     resetCheckout,
     retryAfterSeconds,

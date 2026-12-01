@@ -38,6 +38,7 @@ type WalletTopupPanelProps = {
   handleTopUp: () => void;
   isTopupStarting: boolean;
   hostedCheckoutStarting: boolean;
+  hostedCheckoutRedirecting?: boolean;
   locale: string;
   normalizedChargeCurrency: string;
   onCustomAmountInputChange: (value: string) => void;
@@ -84,6 +85,7 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
     handleTopUp,
     isTopupStarting,
     hostedCheckoutStarting,
+    hostedCheckoutRedirecting,
     locale,
     normalizedChargeCurrency,
     onCustomAmountInputChange,
@@ -149,9 +151,9 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
             quoteLoading={quoteLoading}
             quoteError={quoteError}
             isTopupStarting={isTopupStarting}
+            isRedirecting={hostedCheckoutRedirecting}
             onCheckout={handleTopUp}
-          >
-            {checkoutCaptchaRequired ? (
+            securityCheck={checkoutCaptchaRequired ? (
               <section className={styles.securityCheck} aria-live="polite">
                 <strong>{copy.wallet.captchaPrompt}</strong>
                 {turnstileSiteKey ? (
@@ -170,7 +172,7 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
                 </p>
               </section>
             ) : null}
-
+          >
             {session?.user?.id ? (
               <WalletExpressCheckout
                 key={session.user.id}

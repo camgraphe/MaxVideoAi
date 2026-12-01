@@ -94,6 +94,22 @@ export function useBillingReceipts({
     [receiptsView, refreshReceiptScope],
   );
 
+  const loadCheckoutReceipt = useCallback(async (checkoutSessionId: string): Promise<ReceiptItem | null> => {
+    if (!isActive() || !accountId) return null;
+    try {
+      const headers = accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined;
+      const query = new URLSearchParams({ checkoutSessionId });
+      const response = await fetch(`/api/receipts?${query}`, { headers, cache: 'no-store' });
+      if (!response.ok) return null;
+      const data = await response.json();
+      if (!isActive() || !data?.ok || !Array.isArray(data.receipts)) return null;
+      const receipt: ReceiptItem | undefined = data.receipts[0];
+      return receipt?.type === 'topup' && receipt.amount_cents > 0 ? receipt : null;
+    } catch {
+      return null;
+    }
+  }, [accessToken, accountId, isActive]);
+
   useEffect(() => {
     if (accountId) void refreshReceiptScope('documents');
   }, [accountId, refreshReceiptScope]);
@@ -166,6 +182,7 @@ export function useBillingReceipts({
     toggleReceipts,
     loadMoreReceipts,
     refreshReceipts,
+    loadCheckoutReceipt,
     exportCSV,
   };
 }

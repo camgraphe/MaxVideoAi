@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, LockKeyhole } from 'lucide-react';
+import { ArrowRight, LoaderCircle, LockKeyhole } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import type { BillingCopy } from '../_lib/billing-copy';
@@ -13,6 +13,8 @@ type WalletCheckoutSummaryProps = {
   quoteLoading: boolean;
   quoteError: string | null;
   isTopupStarting: boolean;
+  isRedirecting?: boolean;
+  securityCheck?: ReactNode;
   onCheckout: () => void;
   children?: ReactNode;
 };
@@ -24,6 +26,8 @@ export function WalletCheckoutSummary({
   quoteLoading,
   quoteError,
   isTopupStarting,
+  isRedirecting = false,
+  securityCheck,
   onCheckout,
   children,
 }: WalletCheckoutSummaryProps) {
@@ -47,26 +51,31 @@ export function WalletCheckoutSummary({
       </dl>
       <p className={styles.quoteCaption}>{quoteError ?? copy.wallet.quoteCurrent}</p>
 
-      {children}
+      {securityCheck}
 
       <div className={styles.hostedCheckout}>
         <Button
           type="button"
           size="lg"
           disabled={quoteLoading || isTopupStarting}
+          aria-busy={isRedirecting || undefined}
           onClick={onCheckout}
           className={styles.checkoutButton}
         >
-          {copy.wallet.checkoutCta}
-          <ArrowRight size={17} aria-hidden="true" />
+          {isRedirecting ? copy.wallet.checkoutOpening : copy.wallet.checkoutCta}
+          {isRedirecting
+            ? <LoaderCircle size={17} className={styles.checkoutOpeningIcon} aria-hidden="true" />
+            : <ArrowRight size={17} aria-hidden="true" />}
         </Button>
       </div>
+      <span className="sr-only" role="status">{isRedirecting ? copy.wallet.checkoutOpening : ''}</span>
       <p className={styles.checkoutTrust}>
         <LockKeyhole size={14} aria-hidden="true" />
         <span>{copy.wallet.checkoutSecure}</span>
         <span className={styles.stripeWordmark} role="img" aria-label="Stripe" />
       </p>
       <p className={styles.checkoutNote}>{copy.wallet.checkoutNote}</p>
+      {children}
     </div>
   );
 }

@@ -194,7 +194,7 @@
   background: var(--success-bg);
 }
 
-.returnNotice[data-status='cancelled'] {
+.returnNotice:not([data-status='confirmed']) {
   border-color: var(--border);
   color: var(--text-secondary);
   background: var(--surface-2);
@@ -215,6 +215,16 @@
 
 .spinning {
   animation: billing-spin 0.8s linear infinite;
+}
+
+.returnActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.returnActions:empty {
+  display: none;
 }
 
 @keyframes billing-spin {
@@ -296,9 +306,8 @@
     grid-template-columns: 22px minmax(0, 1fr);
   }
 
-  .returnNotice a {
+  .returnActions {
     grid-column: 1 / -1;
-    width: 100%;
   }
 }
 
