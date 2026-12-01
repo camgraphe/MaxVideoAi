@@ -1644,7 +1644,7 @@ function assertPrepareAdapterBoundary(source: string): void {
         `Unexpected adapter dependency: ${node.moduleSpecifier.getText(tree)}`);
       const pureSchemaOwner = node.moduleSpecifier.text === '@/lib/video-operation' ? 'VIDEO_OPERATIONS'
         : node.moduleSpecifier.text === '@/lib/generation-reference-limits' ? 'MAX_GENERATION_REFERENCES'
-        : node.moduleSpecifier.text === '@/server/mcp/output-schemas/tool-errors' ? 'withToolErrorOutput'
+        : node.moduleSpecifier.text === '@/server/mcp/output-schemas/tool-errors' ? 'withPublishedPrepareErrors'
         : node.moduleSpecifier.text === '@/server/mcp/output-schemas/generation' ? 'prepareGenerationOutputSchema'
         : node.moduleSpecifier.text === '@/server/mcp/distribution-profile' ? 'McpDistributionProfile' : null;
       if (pureSchemaOwner) {
@@ -1690,7 +1690,8 @@ test('adapter boundary permits provider guidance but rejects executable dependen
     `import * as operations from '@/lib/video-operation';`,
     `export { VIDEO_OPERATIONS } from '@/lib/video-operation';`,
     `import * as outputs from '@/server/mcp/output-schemas/generation';`,
-    `export { withToolErrorOutput } from '@/server/mcp/output-schemas/tool-errors';`,
+    `import { withToolErrorOutput } from '@/server/mcp/output-schemas/tool-errors';`,
+    `export { withPublishedPrepareErrors } from '@/server/mcp/output-schemas/tool-errors';`,
     `import { McpDistributionProfile } from '@/server/mcp/distribution-profile';`,
     `import { resolveMcpDistributionProfile } from '@/server/mcp/distribution-profile';`,
     `import * as ledger from '@/server/wallet';`,
