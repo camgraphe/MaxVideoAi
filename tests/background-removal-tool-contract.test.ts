@@ -130,7 +130,7 @@ test('transparent web previews expose checkerboard behind alpha video', () => {
   assert.match(settingsPanelSource, /fieldset disabled=\{props.running\}/);
   const sharedPreview = readFileSync(join(root, 'frontend/src/components/tools/ToolboxVideoPreview.tsx'), 'utf8');
   assert.match(sharedPreview, /conic-gradient/);
-  assert.match(sharedPreview, /preload="none"/);
+  assert.match(sharedPreview, /preload=\{showFirstFrame && !poster \? 'auto' : 'none'\}/);
   assert.doesNotMatch(sharedPreview, /bg-black/);
   assert.doesNotMatch(settingsPanelSource, /<video/);
   assert.doesNotMatch(settingsPanelSource, /border border-border bg-black object-contain/);

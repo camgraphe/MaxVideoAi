@@ -1,4 +1,4 @@
-import { authFetch } from '@/lib/authFetch';
+import { mediaReadAccessFields } from '@/lib/library-media-access';
 import { uploadVideoFile } from '@/lib/client-video-upload';
 import { ownedAuthFetch } from '@/lib/owned-auth-fetch';
 import {
@@ -166,7 +166,8 @@ export function assetToSourceAsset(asset: NonNullable<MediaLibraryAssetResponse[
     mime: asset.mimeType ?? inferVideoMimeType(asset.url),
     width: asset.width ?? null,
     height: asset.height ?? null,
-    thumbUrl: asset.thumbUrl ?? asset.previewUrl ?? null,
+    thumbUrl: asset.thumbUrl ?? null,
+    ...mediaReadAccessFields(asset),
   };
 }
 
@@ -185,10 +186,10 @@ export function resolveRecentBackgroundRemovalResult(job: Job): RecentBackground
   };
 }
 
-export async function fetchBackgroundRemovalLibraryAssets(source: string): Promise<BackgroundRemovalSourceAsset[]> {
+export async function fetchBackgroundRemovalLibraryAssets(source: string, userId: string): Promise<BackgroundRemovalSourceAsset[]> {
   const params = new URLSearchParams({ kind: 'video', limit: '48' });
   if (source !== 'all') params.set('source', source);
-  const response = await authFetch(`/api/media-library/assets?${params.toString()}`);
+  const response = await ownedAuthFetch(`/api/media-library/assets?${params.toString()}`, userId);
   const payload = (await response.json().catch(() => null)) as MediaLibraryAssetResponse | null;
   if (!response.ok || !payload?.ok || !Array.isArray(payload.assets)) {
     throw new Error(payload?.error ?? `Library request failed (${response.status})`);

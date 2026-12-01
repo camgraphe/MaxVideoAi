@@ -1,5 +1,6 @@
 import type { BackgroundRemovalToolOutput, BackgroundRemovalToolResponse } from '@/types/tools-background-removal';
 import type { Job } from '@/types/jobs';
+import type { MediaReadAccess } from '@/lib/media-read-access';
 
 export type BackgroundRemovalVideoMetadata = {
   width: number | null;
@@ -8,7 +9,7 @@ export type BackgroundRemovalVideoMetadata = {
   fps?: number | null;
 };
 
-export type BackgroundRemovalSourceAsset = {
+export type BackgroundRemovalSourceAsset = MediaReadAccess & {
   id?: string | null;
   jobId?: string | null;
   url: string;
@@ -37,12 +38,11 @@ export type BillingProductResponse = {
 
 export type MediaLibraryAssetResponse = {
   ok?: boolean;
-  assets?: Array<{
+  assets?: Array<MediaReadAccess & {
     id: string;
     kind: 'image' | 'video' | 'audio';
     url: string;
     thumbUrl?: string | null;
-    previewUrl?: string | null;
     mimeType?: string | null;
     width?: number | null;
     height?: number | null;

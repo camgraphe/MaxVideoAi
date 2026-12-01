@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLibraryMediaAccess } from '@/hooks/useLibraryMediaAccess';
 import {
   fetchBackgroundRemovalLibraryAssets,
   readBackgroundRemovalVideoMetadata,
@@ -18,11 +19,19 @@ export function useBackgroundRemovalSourceMedia(params: {
 }) {
   const libraryRequestRef = useRef(0);
   const uploadRequestRef = useRef<AbortController | null>(null);
+  const uploadPreviewRef = useRef<string | null>(null);
+  const [uploadPreviewUrl, setUploadPreviewUrl] = useState<string | null>(null);
+  const releaseUploadPreview = useCallback(() => {
+    if (uploadPreviewRef.current) URL.revokeObjectURL(uploadPreviewRef.current);
+    uploadPreviewRef.current = null;
+  }, []);
+
   useEffect(() => () => {
     libraryRequestRef.current += 1;
     uploadRequestRef.current?.abort();
     uploadRequestRef.current = null;
-  }, []);
+    releaseUploadPreview();
+  }, [releaseUploadPreview]);
   const [loadedLibrarySource, setLoadedLibrarySource] = useState<LibrarySource | null>(null);
   const [videoUrl, setVideoUrl] = useState('');
   const [source, setSource] = useState<BackgroundRemovalSourceAsset | null>(null);
@@ -51,6 +60,8 @@ export function useBackgroundRemovalSourceMedia(params: {
     (asset: BackgroundRemovalSourceAsset | null, url: string) => {
       uploadRequestRef.current?.abort();
       uploadRequestRef.current = null;
+      releaseUploadPreview();
+      setUploadPreviewUrl(null);
       setUploading(false);
       setSource(asset);
       setVideoUrl(url);
@@ -58,7 +69,7 @@ export function useBackgroundRemovalSourceMedia(params: {
       setSourceError(null);
       params.onSourceChanged?.();
     },
-    [params]
+    [params, releaseUploadPreview]
   );
 
   const changeVideoUrl = useCallback(
@@ -76,6 +87,13 @@ export function useBackgroundRemovalSourceMedia(params: {
       uploadRequestRef.current = controller;
       setUploading(true);
       setSourceError(null);
+      releaseUploadPreview();
+      try {
+        uploadPreviewRef.current = URL.createObjectURL(file);
+      } catch {
+        // The uploaded asset can still be previewed if the local URL cannot be created.
+      }
+      setUploadPreviewUrl(uploadPreviewRef.current);
       try {
         const uploaded = await uploadSourceVideo(file, params.userId, controller.signal);
         if (controller.signal.aborted || uploadRequestRef.current !== controller) return;
@@ -86,19 +104,22 @@ export function useBackgroundRemovalSourceMedia(params: {
       } finally {
         if (uploadRequestRef.current === controller) {
           uploadRequestRef.current = null;
+          releaseUploadPreview();
+          setUploadPreviewUrl(null);
           setUploading(false);
         }
       }
     },
-    [applySource, params.userId]
+    [applySource, params.userId, releaseUploadPreview]
   );
 
   const refreshLibrary = useCallback(async () => {
+    if (!params.userId) return;
     const requestId = ++libraryRequestRef.current;
     setLibraryLoading(true);
     setLibraryError(null);
     try {
-      const assets = await fetchBackgroundRemovalLibraryAssets(librarySource);
+      const assets = await fetchBackgroundRemovalLibraryAssets(librarySource, params.userId);
       if (requestId !== libraryRequestRef.current) return;
       setLibraryAssets(assets);
       setLoadedLibrarySource(librarySource);
@@ -108,7 +129,7 @@ export function useBackgroundRemovalSourceMedia(params: {
     } finally {
       if (requestId === libraryRequestRef.current) setLibraryLoading(false);
     }
-  }, [librarySource]);
+  }, [librarySource, params.userId]);
 
   useEffect(() => {
     if (!libraryOpen) return;
@@ -123,8 +144,19 @@ export function useBackgroundRemovalSourceMedia(params: {
     [applySource]
   );
 
+  const sourceAccess = useLibraryMediaAccess({ userId: params.userId, asset: source ?? {} });
+  const { refresh: refreshSourceAccess } = sourceAccess;
+  const needsReadAccess = Boolean(source?.readAccessRef || source?.readAccessOwnerId);
+  const sourceReadUrl = sourceAccess.retired ? '' : sourceAccess.access.accessUrl ?? (needsReadAccess ? '' : videoUrl.trim());
+  const sourceThumbnailUrl = sourceAccess.retired ? null :
+    sourceAccess.access.thumbnailAccessUrl ?? (needsReadAccess ? null : source?.thumbUrl);
+
   useEffect(() => {
-    const url = videoUrl.trim();
+    if (needsReadAccess && !sourceAccess.retired && !sourceReadUrl) void refreshSourceAccess();
+  }, [needsReadAccess, refreshSourceAccess, sourceAccess.retired, sourceReadUrl]);
+
+  useEffect(() => {
+    const url = sourceReadUrl;
     if (!url) {
       setMetadata(null);
       setMetadataLoading(false);
@@ -159,7 +191,7 @@ export function useBackgroundRemovalSourceMedia(params: {
     return () => {
       cancelled = true;
     };
-  }, [params.maxDurationSeconds, videoUrl]);
+  }, [params.maxDurationSeconds, source, sourceReadUrl, videoUrl]);
 
   return {
     changeVideoUrl,
@@ -173,11 +205,16 @@ export function useBackgroundRemovalSourceMedia(params: {
     metadata,
     metadataLoading,
     refreshLibrary,
+    ensureSourceAccess: sourceAccess.ensureFresh,
+    refreshSourceAccess,
     selectLibraryAsset,
     setLibraryOpen,
     setLibrarySource,
     source,
     sourceError,
+    sourceReadUrl,
+    sourceThumbnailUrl,
+    uploadPreviewUrl,
     uploading,
     videoUrl,
   };
