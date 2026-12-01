@@ -25,14 +25,14 @@ export function CreatorLandingView({ id, locale, publicReleased = isCreatorToolP
   const videoHero = id === 'product-video-editor';
   const appHref = `/app/tools/${id}`;
   const cta = (location: string) => <a className="creator-primary" href={appHref} data-analytics-event="tool_cta_click" data-analytics-tool-name={id.replace(/-/g, '_')} data-analytics-tool-surface="public" data-analytics-cta-location={location}>{toolDetail.action}<ArrowRight aria-hidden="true" size={20}/></a>;
-  const motionCta = () => <Link className="creator-text-link" href="/app/tools/fix-blur" prefetch={false}>{getVideoBlurChoicesCopy(locale).motionAction}<ArrowRight aria-hidden="true" size={17} /></Link>;
+  const motionCta = () => <Link className="creator-primary creator-primary--motion" href="/app/tools/fix-blur" prefetch={false}>{getVideoBlurChoicesCopy(locale).motionAction}<ArrowRight aria-hidden="true" size={20} /></Link>;
   return <div className="creator-tools-page" data-creator-tool={id}>
     <section className={`creator-hero${hasIllustratedHero ? '' : ' creator-hero--editorial'}`}>
       <div className="creator-hero-copy">
         <nav className="creator-breadcrumb" aria-label={labels.tools}><a href={localizePathFromEnglish(locale, '/tools')}>{labels.tools}</a><span aria-hidden="true">/</span><span>{content.name}</span></nav>
         <h1>{content.title}</h1>
         <p className="creator-intro">{content.intro}</p>
-        <div className="creator-actions">{cta('creator_tool_hero')}{focus ? motionCta() : <a className="creator-text-link" href="#workflow">{labels.how}<ArrowDown aria-hidden="true" size={17}/></a>}</div>
+        <div className={focus ? 'creator-actions video-blur-actions' : 'creator-actions'}>{cta('creator_tool_hero')}{focus ? motionCta() : <a className="creator-text-link" href="#workflow">{labels.how}<ArrowDown aria-hidden="true" size={17}/></a>}</div>
       </div>
       {hasIllustratedHero ? <figure className="creator-hero-art"><CreatorArtwork id={id} alt={toolDetail.artAlt} priority sizes="(max-width: 760px) 100vw, (max-width: 1100px) 54vw, 58vw"/><figcaption>{labels.illustration}</figcaption></figure> : null}
       {focus ? <VideoFocusIllustration locale={locale} alt={toolDetail.artAlt} /> : null}
@@ -54,7 +54,7 @@ export function CreatorLandingView({ id, locale, publicReleased = isCreatorToolP
 
     <section className="creator-limits"><h2>{labels.limits}</h2><ul>{content.limits.map(limit => <li key={limit}>{limit}</li>)}</ul></section>
     <section className="creator-faq" aria-label={labels.faq}>{content.questions.map(question => <details key={question.question}><summary>{question.question}<Plus aria-hidden="true" size={22}/></summary><p>{question.answer}</p></details>)}</section>
-    <div className="creator-final-action">{cta('creator_tool_final')}{focus ? motionCta() : null}</div>
+    <div className="creator-final-action">{focus ? <div className="video-blur-actions">{cta('creator_tool_final')}{motionCta()}</div> : cta('creator_tool_final')}</div>
     {related.length ? <section className="creator-related"><h2>{labels.related}</h2><div>{related.map(tool => <a key={tool} href={localizePathFromEnglish(locale, `/tools/${tool}`)}><CreatorToolMark id={tool}/><span>{getCreatorMarketingCopy(locale, tool).name}<ArrowRight aria-hidden="true" size={18}/></span></a>)}</div></section> : null}
     {publicReleased ? <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildToolBreadcrumbJsonLd({ locale, canonicalUrl, breadcrumb: { home: labels.home, tools: labels.tools, current: content.name } })) }}/><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildMarketingServiceJsonLd({ name: content.name, description: content.description, url: canonicalUrl, serviceType: content.name })) }}/></> : null}
   </div>;

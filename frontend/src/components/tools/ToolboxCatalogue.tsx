@@ -17,7 +17,14 @@ export function ToolboxCatalogue({ locale, mediaKind, onSelect }: { locale: stri
   const id = useId();
   const quickTools = [...TOOLBOX.filter(tool => tool.group === 'quick'),
     ...CREATOR_TOOLBOX.filter(tool => tool.id === 'video-focus-fix' && isCreatorToolPublic(tool.id))];
-  const quick = quickTools.flatMap(tool => tool.inputKinds.map(kind => ({ ...tool, mediaKind: kind, visual: (tool.id === 'upscale' ? `upscale-${kind}` : tool.id) as ToolboxVisualId }))).filter(tool => filter === 'all' || tool.mediaKind === filter);
+  const quick = quickTools.flatMap(tool => {
+    // Focus Fix has one card and opens the mode matching the current media filter.
+    const kinds: readonly ToolMediaKind[] = tool.id === 'video-focus-fix' ? [filter === 'image' ? 'image' : 'video'] : tool.inputKinds;
+    return kinds.filter(kind => filter === 'all' || kind === filter).map(kind => ({
+      ...tool, mediaKind: kind, visual: (tool.id === 'upscale' ? `upscale-${kind}` : tool.id) as ToolboxVisualId,
+      href: tool.id === 'upscale' || (tool.id === 'video-focus-fix' && kind === 'image') ? `${tool.href}?kind=${kind}` : tool.href,
+    }));
+  });
   const workshops = TOOLBOX.filter(tool => tool.group === 'workshop' && (filter === 'all' || tool.inputKinds.includes(filter)));
   const visibleCount = quick.length;
   return <div className={styles.catalogue}>
@@ -53,7 +60,7 @@ export function ToolboxCatalogue({ locale, mediaKind, onSelect }: { locale: stri
           <p>{text.body}</p>
         </div>
       </>;
-      return <li key={tool.visual}>{onSelect ? <button type="button" className={styles.quickTool} onClick={() => onSelect(tool.id, tool.mediaKind)}>{content}</button> : <Link prefetch={false} className={styles.quickTool} href={`${tool.href}${tool.id === 'upscale' ? `?kind=${tool.mediaKind}` : ''}`} aria-label={`${text.title} — ${copy.open}`}>{content}</Link>}</li>;
+      return <li key={tool.visual}>{onSelect ? <button type="button" className={styles.quickTool} onClick={() => onSelect(tool.id, tool.mediaKind)}>{content}</button> : <Link prefetch={false} className={styles.quickTool} href={tool.href} aria-label={`${text.title} — ${copy.open}`}>{content}</Link>}</li>;
     })}</ul> : <div className={styles.empty}><span aria-hidden="true" className={styles.sound}>▂ ▅ ▃ ▇ ▄ ▆ ▂</span><h3>{copy.noAudio}</h3><p>{copy.audioHint}</p><Link href="/app/audio" prefetch={false}>{copy.audioOpen}</Link></div>}
     {getReleasedCreatorToolIds().length > 0 ? <CreatorCatalogueSection locale={locale} filter={filter} onSelect={onSelect} /> : null}
   </div>;

@@ -7,7 +7,7 @@ const copy = {
   en: {
     title: 'What made the shot blurry?',
     focus: 'Missed focus', focusBody: 'The subject looks soft even when it stays still. Another part of the frame may be sharp.', focusAction: 'Fix video focus',
-    motion: 'Motion blur', motionBody: 'Edges streak in the direction the camera or subject moved during exposure.', motionAction: 'Fix motion blur',
+    motion: 'Motion blur', motionBody: 'Edges streak in the direction the camera or subject moved during exposure.', motionAction: 'Remove motion blur',
   },
   fr: {
     title: 'D’où vient le flou du plan ?',

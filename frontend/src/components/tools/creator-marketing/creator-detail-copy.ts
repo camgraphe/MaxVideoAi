@@ -39,7 +39,7 @@ const en: DetailDictionary = {
       steps: ['Select your passage', 'Set the direction', 'Watch both versions'],
       artAlt: 'Presentation artwork: a blue and chrome sneaker surrounded by golden light and reflective columns.',
     },
-    'video-focus-fix': { action: 'Correct video focus', title: 'From soft focus to more definition', intro: 'Choose a short passage and compare how the correction holds up in motion.', steps: ['Choose a clip', 'Set the strength', 'Compare and save'], artAlt: 'An illustrative split showing a woman at a coastal train platform, soft on the left and sharp on the right.' },
+    'video-focus-fix': { action: 'Correct video focus', title: 'How to unblur a video', intro: 'Choose a short passage and compare how the correction holds up in motion.', steps: ['Choose a clip', 'Set the strength', 'Compare and save'], artAlt: 'An illustrative split showing a woman at a coastal train platform, soft on the left and sharp on the right.' },
     'motion-transfer': {
       action: 'Animate my character',
       title: 'Start with a gesture.',

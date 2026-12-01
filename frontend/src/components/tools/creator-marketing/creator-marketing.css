@@ -288,6 +288,14 @@
 .video-focus-labels span { background: rgb(0 0 0 / 72%); border-radius: .45rem; padding: .35rem .55rem; }
 .video-focus-illustration figcaption { margin-top: .6rem; color: var(--creator-muted); font-size: .75rem; }
 
+.video-blur-actions { display: grid; grid-auto-rows: 1fr; gap: .75rem; width: min(100%, 22rem); }
+.video-blur-actions .creator-primary { min-width: 0; gap: .75rem; }
+.video-blur-actions .creator-primary svg { flex: none; }
+.video-blur-actions .creator-primary:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+.creator-primary--motion { background: #294b61; }
+.creator-primary--motion:hover { background: #203b4d; }
+.creator-hero .video-blur-actions { margin-bottom: 1.5rem; }
+
 .video-blur-choices { padding: clamp(2rem, 5vw, 4rem) 0; }
 .video-blur-choices h2 { font-size: clamp(1.7rem, 3.2vw, 3rem); line-height: 1.1; font-weight: 650; }
 .video-blur-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
@@ -297,5 +305,3 @@
 @media (max-width: 640px) { .video-blur-grid { grid-template-columns: 1fr; } }
 
 .creator-tools-page[data-creator-tool="video-focus-fix"] .creator-workflow { grid-template-columns: minmax(0, 42rem); }
-
-.creator-tools-page[data-creator-tool="video-focus-fix"] .creator-final-action { gap: 1.25rem; flex-wrap: wrap; }

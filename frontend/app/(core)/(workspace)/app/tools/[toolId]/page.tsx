@@ -32,7 +32,8 @@ export default async function ToolPage({ params, searchParams }: { params: Promi
       return <SubtitleWorkspace studioSource={studioSource} executionEnabled={enabled} initialOperationId={operationId} initialDocument={documentId ? {id:documentId,revision} : undefined} />;
     }
     if (!enabled && !operationId && creatorId !== 'video-focus-fix') notFound();
-    return <CreatorWorkspace toolId={creatorId!} executionEnabled={enabled} initialOperationId={operationId} motionControlEnabled={isCreatorMotionControlEnabled()} profiles={listCreatorToolProfiles({enabled}).filter(profile => profile.toolId === creatorId)} />;
+    const initialFocusKind = creatorId === 'video-focus-fix' && query?.kind === 'image' ? 'image' : undefined;
+    return <CreatorWorkspace toolId={creatorId!} executionEnabled={enabled} initialOperationId={operationId} initialFocusKind={initialFocusKind} motionControlEnabled={isCreatorMotionControlEnabled()} profiles={listCreatorToolProfiles({enabled}).filter(profile => profile.toolId === creatorId)} />;
   }
   if (!FEATURES.workflows.toolsSection || !isFinishingToolId(toolId)) notFound();
   const releasedQualities = FINISHING_QUALITY_CHOICES[toolId].filter(quality => {

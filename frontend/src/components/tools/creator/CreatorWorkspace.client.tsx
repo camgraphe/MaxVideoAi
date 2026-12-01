@@ -28,14 +28,16 @@ import styles from './creator-workspace.module.css';
 
 type CreatorReadableResult = Omit<CreatorOperationResult,'outputs'> & {outputs: Array<CreatorOperationResult['outputs'][number] & {readUrl?: string | null;thumbnailReadUrl?: string | null}>};
 type Role = CreatorSourceInput['role'];
-export default function CreatorWorkspace({ toolId, lipVideoEnabled = true, executionEnabled = true, initialOperationId, motionControlEnabled = false, profiles }: { toolId: CreatorToolId; lipVideoEnabled?: boolean; executionEnabled?:boolean;initialOperationId?:string;motionControlEnabled?:boolean;profiles?:CreatorAvailableProfile[] }) {
+type FocusKind = 'image' | 'video';
+type CreatorWorkspaceProps = { toolId: CreatorToolId; lipVideoEnabled?: boolean; executionEnabled?: boolean; initialOperationId?: string; initialFocusKind?: FocusKind; motionControlEnabled?: boolean; profiles?: CreatorAvailableProfile[] };
+export default function CreatorWorkspace({ toolId, lipVideoEnabled = true, executionEnabled = true, initialOperationId, initialFocusKind, motionControlEnabled = false, profiles }: CreatorWorkspaceProps) {
   const auth = useRequireAuth({ redirectIfLoggedOut:false }), { locale } = useI18n();
-  return <CreatorSession key={`${auth.user?.id ?? 'guest'}:${toolId}:${initialOperationId ?? ''}`} userId={auth.user?.id} locale={locale} toolId={toolId} lipVideoEnabled={lipVideoEnabled} executionEnabled={executionEnabled} initialOperationId={initialOperationId} motionControlEnabled={motionControlEnabled} profiles={profiles} />;
+  return <CreatorSession key={`${auth.user?.id ?? 'guest'}:${toolId}:${initialOperationId ?? ''}:${initialFocusKind ?? ''}`} userId={auth.user?.id} locale={locale} toolId={toolId} lipVideoEnabled={lipVideoEnabled} executionEnabled={executionEnabled} initialOperationId={initialOperationId} initialFocusKind={initialFocusKind} motionControlEnabled={motionControlEnabled} profiles={profiles} />;
 }
-export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true, executionEnabled = true, initialOperationId, motionControlEnabled = false, profiles }: { toolId: CreatorToolId; userId?: string; locale: string; lipVideoEnabled?: boolean; executionEnabled?:boolean; initialOperationId?:string;motionControlEnabled?:boolean;profiles?:CreatorAvailableProfile[] }) {
+export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true, executionEnabled = true, initialOperationId, initialFocusKind = 'video', motionControlEnabled = false, profiles }: CreatorWorkspaceProps & { userId?: string; locale: string }) {
   const copy = creatorWorkspaceCopy(locale), experience = creatorExperienceCopy(locale), operation = useCreatorOperation<CreatorReadableResult>({ userId,toolId,family:'creator',executionEnabled,initialOperationId });
   const [motionProfileId,setMotionProfileId] = useState(motionControlEnabled ? 'motion-kling-v3-v1' : 'motion-wan-reference-v1');
-  const [focusKind, setFocusKind] = useState<'image' | 'video'>('video');
+  const [focusKind, setFocusKind] = useState<FocusKind>(initialFocusKind);
   const [settings,setSettings] = useState<Record<string,string>>(() => ({ ...CREATOR_DEFAULT_SETTINGS[toolId] }));
   const [sources,setSources] = useState<Partial<Record<Role,CreatorSource>>>({}), [segments,setSegments] = useState<Partial<Record<Role,SegmentDraft>>>({});
   const [uploadBusy,setUploadBusy] = useState(false), [view,setView] = useState<'source'|'result'|'compare'>(toolId === 'product-video-editor' || toolId === 'video-focus-fix' ? 'compare' : 'result');
@@ -75,7 +77,7 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
   function changeSource(role: Role, next: CreatorSource | null) {
     if (operation.running) return; changed(); setUnavailableSources(value => value.filter(entry => entry !== role)); setSources(value => ({ ...value,[role]:next ?? undefined })); setSegments(value => ({ ...value,[role]:undefined }));
   }
-  function changeFocusKind(kind: 'image' | 'video') {
+  function changeFocusKind(kind: FocusKind) {
     if (disabled || kind === focusKind) return;
     changeSource('source', null);
     setSettings({ ...CREATOR_DEFAULT_SETTINGS['video-focus-fix'] });
@@ -142,7 +144,7 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
         <MediaDestinationActions presentation="creator" locale={locale} userId={userId} asset={{id:output.asset.type === 'asset' ? output.asset.assetId : output.asset.outputId,url:output.originalUrl,kind:output.kind,thumbUrl:output.thumbnailUrl,jobId:operation.result!.jobId,sourceOutputId:output.asset.type === 'job-output' ? output.asset.outputId : null}} />
       </div><button type="button" className={styles.startAnother} disabled={disabled} onClick={operation.reset}><RotateCcw size={16} aria-hidden="true" />{copy.newResult}</button></div> : null}
     </div>;
-  const notices = <>{(!executionEnabled || (focus && profile?.deploymentGateOpen === false)) ? <p className={styles.notice} role="status">{focus ? focusCopy.unavailable : copy.executionClosed}</p> : null}{!userId ? <ToolAuthNotice locale={locale} path={`/app/tools/${toolId}`} /> : null}
+  const notices = <>{(!executionEnabled || (focus && profile?.deploymentGateOpen === false)) ? <p className={styles.notice} role="status">{focus ? focusCopy.unavailable : copy.executionClosed}</p> : null}{!userId ? <ToolAuthNotice locale={locale} path={`/app/tools/${toolId}${focusPhoto ? '?kind=image' : ''}`} /> : null}
     <ToolMediaHandoff userId={userId} destination={toolId} locale={locale} disabled={disabled} onSelect={asset => {
       const role: Role = lip && asset.kind === 'audio' ? 'audio' : motion && asset.kind === 'video' ? 'motion' : 'source';
       if (focus) {
