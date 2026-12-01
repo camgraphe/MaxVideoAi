@@ -1,6 +1,6 @@
 import { getBackgroundRemovalOutputExtension } from '@/lib/tools-background-removal';
 import { isStorageConfigured, recordUserAsset, uploadFileBuffer } from '@/server/storage';
-import { createUploadVideoThumbnail } from '@/server/upload-thumbnails';
+import { createUploadImageThumbnail, createUploadVideoThumbnail } from '@/server/upload-thumbnails';
 import type {
   BackgroundRemovalEngineId,
   BackgroundRemovalOutputCodec,
@@ -80,14 +80,12 @@ export async function persistBackgroundRemovalOutput(params: {
       prefix: 'background-removal',
       fileName: `background-removal-${engineId}.${extension}`,
     });
-    const thumbUrl =
-      mime === 'image/gif'
-        ? null
-        : await createUploadVideoThumbnail({
-            data: buffer,
-            userId,
-            fileName: `background-removal-${engineId}`,
-          }).catch(() => null);
+    const createThumbnail = mime === 'image/gif' ? createUploadImageThumbnail : createUploadVideoThumbnail;
+    const thumbUrl = await createThumbnail({
+      data: buffer,
+      userId,
+      fileName: `background-removal-${engineId}`,
+    }).catch(() => null);
     const assetId = await recordUserAsset({
       userId,
       url: upload.url,

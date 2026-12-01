@@ -20,9 +20,19 @@ export function ToolWorkbench({ locale, visual, title, source, settings, preview
   if (embedded) return body;
   return <div className="flex min-h-screen flex-col bg-bg"><HeaderBar /><div className="flex min-w-0 flex-1 flex-col md:flex-row"><AppSidebar /><main className="app-scroll-surface min-w-0 flex-1 overflow-y-auto">{body}</main></div></div>;
 }
-export function ToolEmptyPreview({ locale, visual }: { locale: string; visual: ToolboxVisualId }) {
+export function ToolEmptyPreview({ locale, visual, posterUrl }: { locale: string; visual: ToolboxVisualId; posterUrl?: string }) {
   const copy = toolboxCopy(locale);
-  return <div className={styles.emptyPreview}><div className={styles.scene}><ToolboxScene kind={visual} /><span>{copy.illustration}</span></div></div>;
+  return (
+    <div className={styles.emptyPreview}>
+      <div className={styles.scene}>
+        {posterUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img alt="" className="absolute inset-0 h-full w-full object-contain" src={posterUrl} />
+        ) : <ToolboxScene kind={visual} />}
+        <span>{copy.illustration}</span>
+      </div>
+    </div>
+  );
 }
 export function ToolSourceInput({ locale, kind, onKindChange, url, name, disabled, uploading, onUpload, onLibrary, onUrlChange, allowUrl = true }: { locale: string; kind: 'image' | 'video'; onKindChange?: (kind: 'image' | 'video') => void; url: string; name?: string | null; disabled?: boolean; uploading?: boolean; onUpload: ChangeEventHandler<HTMLInputElement>; onLibrary: () => void; onUrlChange: (url: string) => void; allowUrl?: boolean }) {
   const copy = toolboxCopy(locale);

@@ -27,6 +27,7 @@ import { useBackgroundRemovalRecentActions } from './background-removal/_hooks/u
 import { useBackgroundRemovalRecentJobs } from './background-removal/_hooks/useBackgroundRemovalRecentJobs';
 import { useBackgroundRemovalSourceMedia } from './background-removal/_hooks/useBackgroundRemovalSourceMedia';
 import { DEFAULT_BACKGROUND_REMOVAL_COPY } from './background-removal/_lib/background-removal-workspace-copy';
+import { BACKGROUND_REMOVAL_HERO_BEFORE_AFTER } from './background-removal/landing/background-removal-landing-assets';
 import {
   backgroundRemovalRecentToResult,
   getBackgroundRemovalOutputDownloadExtension,
@@ -115,7 +116,7 @@ export function BackgroundRemovalSession({ auth }: { auth: ReturnType<typeof use
   );
 
   useEffect(() => {
-    if (runnerResult || runnerRunning || sourceMedia.videoUrl) return;
+    if (runnerResult || runnerRunning || sourceMedia.videoUrl || sourceMedia.uploading) return;
     const latestCompleted = recentResults.find((item) => {
       const status = typeof item.job.status === 'string' ? item.job.status.toLowerCase() : '';
       return status === 'completed';
@@ -130,7 +131,7 @@ export function BackgroundRemovalSession({ auth }: { auth: ReturnType<typeof use
     setRunnerResult(backgroundRemovalRecentToResult(latestCompleted));
     setViewMode('result');
     autoSelectedResultJobIdRef.current = latestCompleted.job.jobId;
-  }, [recentResults, runnerResult, runnerRunning, setRunnerResult, sourceMedia.videoUrl]);
+  }, [recentResults, runnerResult, runnerRunning, setRunnerResult, sourceMedia.uploading, sourceMedia.videoUrl]);
   const canRun = Boolean(
     user &&
       sourceMedia.videoUrl.trim() &&
@@ -163,7 +164,7 @@ export function BackgroundRemovalSession({ auth }: { auth: ReturnType<typeof use
   function handleDownload() {
     const output = runner.result?.output;
     const resultUrl = output?.url;
-    const activeUrl = viewMode === 'result' && resultUrl ? resultUrl : sourceMedia.videoUrl;
+    const activeUrl = viewMode === 'result' && resultUrl ? resultUrl : sourceMedia.sourceReadUrl;
     if (!activeUrl) return;
     const fileName =
       viewMode === 'result' && resultUrl
@@ -257,8 +258,23 @@ export function BackgroundRemovalSession({ auth }: { auth: ReturnType<typeof use
                 /> : null}
     preview={<>
       {runner.running ? <ToolProcessing locale={locale} /> : null}
-      <ToolboxVideoPreview locale={locale} sourceUrl={sourceMedia.videoUrl} result={runner.result} viewMode={viewMode} onViewModeChange={setViewMode} onSave={handleSaveOutput} onDownload={handleDownload} />
-      {output?.url && output.assetId ? <MediaDestinationActions locale={locale} userId={user?.id} asset={{ id: output.assetId, url: output.url, kind: 'video', jobId: runner.result?.jobId, thumbUrl: output.thumbUrl }} /> : null}
+      <ToolboxVideoPreview
+        locale={locale}
+        sourceUrl={sourceMedia.uploadPreviewUrl ?? sourceMedia.sourceReadUrl}
+        sourceThumbnailUrl={sourceMedia.uploading ? null : sourceMedia.sourceThumbnailUrl}
+        result={output && !sourceMedia.uploading ? { output: { url: output.url, thumbnailUrl: output.thumbUrl } } : null}
+        viewMode={sourceMedia.uploading ? 'source' : viewMode}
+        onViewModeChange={mode => {
+          if (mode === 'source') void sourceMedia.ensureSourceAccess();
+          setViewMode(mode);
+        }}
+        onSourceError={sourceMedia.uploading ? undefined : () => { void sourceMedia.refreshSourceAccess(); }}
+        onSave={handleSaveOutput}
+        onDownload={sourceMedia.uploading ? undefined : handleDownload}
+        emptyPosterUrl={BACKGROUND_REMOVAL_HERO_BEFORE_AFTER}
+        showFirstFrame
+      />
+      {!sourceMedia.uploading && output?.url && output.assetId ? <MediaDestinationActions locale={locale} userId={user?.id} asset={{ id: output.assetId, url: output.url, kind: 'video', jobId: runner.result?.jobId, thumbUrl: output.thumbUrl }} /> : null}
     </>}
   >
     {!user ? <ToolAuthNotice locale={locale} path="/app/tools/background-removal" /> : null}
