@@ -3960,7 +3960,8 @@
         "addFunds": "{amount}",
         "quickAmount": "{amount}",
         "selectedAmount": "Importe seleccionado",
-        "checkoutCta": "Tarjeta u otro método",
+        "checkoutCta": "Continuar a Stripe",
+        "checkoutOpening": "Abriendo Stripe…",
         "checkoutSecure": "Pago seguro con",
         "checkoutNote": "Los créditos se añaden tras la confirmación; tu recibo se guarda aquí.",
         "customLabel": "Importe personalizado",
@@ -3975,11 +3976,11 @@
         "chooseAmount": "Seleccionar",
         "expressTitle": "Pagar al instante",
         "expressLoading": "Cargando los métodos de pago seguros…",
-        "expressSlow": "Los métodos de pago tardan más en cargar. También puedes pagar con tarjeta abajo.",
+        "expressSlow": "Las carteras digitales tardan más en cargar. Puedes continuar a Stripe.",
         "expressRetry": "Reintentar",
-        "expressUnavailable": "El pago instantáneo no está disponible. Elige otro método de pago abajo.",
-        "expressError": "No se pudo abrir el pago instantáneo. Elige otro método de pago abajo.",
-        "expressClosed": "Ventana de pago cerrada. Inténtalo de nuevo o elige otro método abajo.",
+        "expressUnavailable": "El pago instantáneo no está disponible. Puedes continuar a Stripe.",
+        "expressError": "No se pudo abrir el pago instantáneo. Puedes continuar a Stripe.",
+        "expressClosed": "Ventana de pago cerrada. Inténtalo de nuevo o continúa a Stripe.",
         "expressAriaLabel": "Pago exprés",
         "captchaPrompt": "Verificación de seguridad requerida antes del Checkout.",
         "captchaComplete": "Verificación completada. Continúa al pago.",
@@ -4057,10 +4058,14 @@
       },
       "checkoutReturn": {
         "successTitle": "Regreso del pago",
+        "verifyingTitle": "Verificando el pago…",
+        "creditedTitle": "{amount} añadidos",
+        "creditedDetail": "El crédito está disponible en tu billetera.",
+        "verifyAgain": "Volver a comprobar",
         "cancelledTitle": "Checkout cancelado",
         "refreshingDetail": "Actualizando el saldo y el historial…",
         "refreshedDetail": "Se cargaron el saldo y el historial más recientes.",
-        "delayedDetail": "El pago ha regresado. La cuenta puede seguir actualizándose; vuelve a actualizar en unos instantes.",
+        "delayedDetail": "Es posible que la recarga aún esté en curso. Vuelve a comprobarlo en unos instantes.",
         "cancelledDetail": "No se completó ningún cargo. Se conservó el importe seleccionado."
       },
       "refunds": {
@@ -4094,7 +4099,7 @@
         "footnote": "IVA incluido cuando aplica. Reembolsos en renders fallidos. “Funciona con” indica compatibilidad; las marcas pertenecen a sus dueños."
       },
       "toasts": {
-        "success": "Pago realizado con éxito. Fondos añadidos a tu billetera.",
+        "success": "Verificando tu recarga…",
         "cancelled": "Checkout cerrado. No se aplicó ningún cargo.",
         "returnToWorkspace": "Volver al espacio de vídeo"
       },

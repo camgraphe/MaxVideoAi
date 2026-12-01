@@ -161,6 +161,28 @@ test('Billing GETs read only the authenticated ledger and expose database failur
     assert.match(fixture.statements[0], /type = 'topup'/);
     assert.match(fixture.statements[0], /stripe_invoice_id IS NOT NULL/);
   });
+  await t.test('checkout return finds only the authenticated top-up for the requested session', async sub => {
+    await pg.pool.query(`INSERT INTO app_receipts
+      (user_id,type,amount_cents,currency,description,stripe_checkout_session_id,stripe_payment_intent_id,metadata) VALUES
+      ($1,'topup',1250,'USD','Exact recharge','cs_live_exactRecharge','pi_exact_recharge','{}'),
+      ($1,'topup',1900,'USD','Legacy recharge',NULL,NULL,'{"session_id":"cs_live_legacyRecharge"}'),
+      ($1,'refund',1250,'USD','Unrelated credit',NULL,NULL,'{"sessionId":"cs_live_exactRecharge"}'),
+      ($2,'topup',2300,'USD','Someone else’s recharge','cs_live_otherRecharge',NULL,'{}')`, [fixtureUser, otherUser]);
+    sub.after(async () => {
+      await pg.pool.query(`DELETE FROM app_receipts WHERE description IN
+        ('Exact recharge', 'Legacy recharge', 'Unrelated credit', 'Someone else’s recharge')`);
+    });
+    const fetchForSession = (id: string) => routes.getReceipts(new Request(`http://localhost/api/receipts?checkoutSessionId=${encodeURIComponent(id)}`));
+    fixture.stripeLookups.length = 0;
+    const exact = await (await fetchForSession('cs_live_exactRecharge')).json();
+    assert.deepEqual(exact.receipts.map((row: { amount_cents: number }) => row.amount_cents), [1250]);
+    const legacy = await (await fetchForSession('cs_live_legacyRecharge')).json();
+    assert.deepEqual(legacy.receipts.map((row: { amount_cents: number }) => row.amount_cents), [1900]);
+    const other = await (await fetchForSession('cs_live_otherRecharge')).json();
+    assert.deepEqual(other.receipts, []);
+    assert.equal((await fetchForSession('invalid')).status, 400);
+    assert.deepEqual(fixture.stripeLookups, [], 'a ledger match must not wait for a Stripe document lookup');
+  });
   await t.test('unknown receipt scopes are rejected before database access', async () => {
     fixture.statements.length = 0;
     const response = await routes.getReceipts(new Request('http://localhost/api/receipts?scope=private'));

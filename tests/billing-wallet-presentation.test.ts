@@ -17,13 +17,14 @@ async function loadBillingPresentation() {
     module.exports = { __esModule: true, default: classes };
   };
   try {
-    const [{ BillingWalletOverview }, { WalletCheckoutSummary }, { ReceiptsPanel }, { WalletTopupPanel }] = await Promise.all([
+    const [{ BillingWalletOverview }, { WalletCheckoutSummary }, { ReceiptsPanel }, { WalletTopupPanel }, { BillingCheckoutReturnNotice }] = await Promise.all([
       import('../frontend/app/(core)/billing/_components/BillingWalletOverview'),
       import('../frontend/app/(core)/billing/_components/WalletCheckoutSummary'),
       import('../frontend/app/(core)/billing/_components/ReceiptsPanel'),
       import('../frontend/app/(core)/billing/_components/WalletTopupPanel'),
+      import('../frontend/app/(core)/billing/_components/BillingCheckoutReturnNotice'),
     ]);
-    return { BillingWalletOverview, WalletCheckoutSummary, ReceiptsPanel, WalletTopupPanel };
+    return { BillingWalletOverview, WalletCheckoutSummary, ReceiptsPanel, WalletTopupPanel, BillingCheckoutReturnNotice };
   } finally {
     if (previousCssLoader) require.extensions['.css'] = previousCssLoader;
     else delete require.extensions['.css'];
@@ -63,7 +64,7 @@ test('checkout summary separates the quoted payment from USD wallet credits', as
     quoteError: null,
     isTopupStarting: false,
     onCheckout() {},
-  }));
+  }, React.createElement('p', { 'data-wallet-loading': '' }, 'Loading secure payment options…')));
   const document = new JSDOM(markup).window.document;
   const rows = Array.from(document.querySelectorAll('dl > div')).map((row) => row.textContent?.trim());
 
@@ -73,8 +74,9 @@ test('checkout summary separates the quoted payment from USD wallet credits', as
   ]);
   assert.match(
     document.querySelector('button')?.textContent ?? '',
-    /Card or other methods/,
+    /Continue to Stripe/,
   );
+  assert.ok(document.querySelector('button')!.compareDocumentPosition(document.querySelector('[data-wallet-loading]')!) & document.defaultView!.Node.DOCUMENT_POSITION_FOLLOWING);
   assert.ok(document.querySelector('[role="img"][aria-label="Stripe"]'));
   assert.match(document.querySelector('.checkoutTrust')?.textContent ?? '', /Secure payment by/);
 });
@@ -89,6 +91,33 @@ test('billing copy exposes the paid-versus-received distinction in every locale'
     assert.ok(wallet.creditsReceived.length > 0);
     assert.notEqual(wallet.paymentAmount, wallet.creditsReceived);
   }
+});
+
+test('checkout return displays a verified credit amount and document only after a receipt is available', async () => {
+  const { BillingCheckoutReturnNotice } = await loadBillingPresentation();
+  const props = {
+    copy: DEFAULT_BILLING_COPY, href: null, status: 'success' as const, checkoutSessionId: 'cs_live_exactRecharge',
+    formatCredits: (cents: number, currency: string) => `${currency} ${(cents / 100).toFixed(2)}`,
+    onVerify() {},
+  };
+  const pending = renderToStaticMarkup(React.createElement(BillingCheckoutReturnNotice, {
+    ...props, reconciliationStatus: 'delayed',
+  }));
+  assert.match(pending, /Verifying your payment/);
+  assert.match(pending, /Check again/);
+  assert.doesNotMatch(pending, /View receipt|USD 12\.50 added/);
+
+  const confirmed = renderToStaticMarkup(React.createElement(BillingCheckoutReturnNotice, {
+    ...props, reconciliationStatus: 'confirmed',
+    receipt: {
+      id: 8, type: 'topup', amount_cents: 1250, currency: 'USD', description: null,
+      created_at: '2026-12-01T10:00:00Z', job_id: null, tax_amount_cents: null, discount_amount_cents: null,
+      document_type: 'receipt', document_url: 'https://pay.example.test/receipt/8',
+    },
+  }));
+  const document = new JSDOM(confirmed).window.document;
+  assert.equal(document.querySelector('strong')?.textContent, 'USD 12.50 added');
+  assert.equal(document.querySelector('a')?.getAttribute('href'), 'https://pay.example.test/receipt/8');
 });
 
 test('billing history separates Stripe documents from wallet activity', async () => {

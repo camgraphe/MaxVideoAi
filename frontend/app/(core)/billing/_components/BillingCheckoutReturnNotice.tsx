@@ -1,47 +1,73 @@
 import { CheckCircle2, CircleX, LoaderCircle } from 'lucide-react';
-import { ButtonLink } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import type { WalletCheckoutReturnTarget } from '@/lib/wallet/checkout-return';
 import type { BillingCheckoutReconciliationStatus } from '../_hooks/useBillingCheckoutReconciliation';
 import type { BillingCopy } from '../_lib/billing-copy';
+import type { ReceiptItem } from '../_lib/billing-types';
 import styles from './billing-layout.module.css';
 
 export function BillingCheckoutReturnNotice({
   copy,
   href,
+  checkoutSessionId,
+  receipt,
+  formatCredits,
+  onVerify,
   reconciliationStatus,
   status,
 }: {
   copy: BillingCopy;
   href: WalletCheckoutReturnTarget | null;
+  checkoutSessionId?: string;
+  receipt?: ReceiptItem;
+  formatCredits: (amountCents: number, currency: string) => string;
+  onVerify: (checkoutSessionId: string) => void;
   reconciliationStatus: BillingCheckoutReconciliationStatus;
   status: 'success' | 'cancelled';
 }) {
   const isSuccess = status === 'success';
-  const detail = !isSuccess
-    ? copy.checkoutReturn.cancelledDetail
-    : reconciliationStatus === 'refreshing' || reconciliationStatus === 'idle'
-      ? copy.checkoutReturn.refreshingDetail
-      : reconciliationStatus === 'delayed'
-        ? copy.checkoutReturn.delayedDetail
-        : copy.checkoutReturn.refreshedDetail;
-  const Icon = !isSuccess
-    ? CircleX
-    : reconciliationStatus === 'refreshing' || reconciliationStatus === 'idle'
-      ? LoaderCircle
-      : CheckCircle2;
+  const confirmed = isSuccess ? receipt : undefined;
+  const refreshing = reconciliationStatus === 'refreshing' || reconciliationStatus === 'idle';
+  const delayed = reconciliationStatus === 'delayed';
+  let title = copy.checkoutReturn.cancelledTitle;
+  let detail = copy.checkoutReturn.cancelledDetail;
+  if (confirmed) {
+    title = copy.checkoutReturn.creditedTitle.replace('{amount}', formatCredits(confirmed.amount_cents, confirmed.currency));
+    detail = copy.checkoutReturn.creditedDetail;
+  } else if (isSuccess) {
+    title = checkoutSessionId ? copy.checkoutReturn.verifyingTitle : copy.checkoutReturn.successTitle;
+    detail = delayed
+      ? copy.checkoutReturn.delayedDetail
+      : refreshing ? copy.checkoutReturn.refreshingDetail : copy.checkoutReturn.refreshedDetail;
+  }
+  const Icon = confirmed ? CheckCircle2 : isSuccess ? LoaderCircle : CircleX;
 
   return (
-    <section className={styles.returnNotice} data-status={status} role="status" aria-live="polite">
+    <section className={styles.returnNotice} data-status={confirmed ? 'confirmed' : status} aria-label={title}>
       <Icon
         size={20}
         aria-hidden="true"
-        className={reconciliationStatus === 'refreshing' ? styles.spinning : undefined}
+        className={isSuccess && !confirmed && refreshing ? styles.spinning : undefined}
       />
-      <div>
-        <strong>{isSuccess ? copy.checkoutReturn.successTitle : copy.checkoutReturn.cancelledTitle}</strong>
+      <div role="status">
+        <strong>{title}</strong>
         <p>{detail}</p>
       </div>
-      {href ? <ButtonLink href={href} size="sm">{copy.toasts.returnToWorkspace}</ButtonLink> : null}
+      <div className={styles.returnActions}>
+        {confirmed && (confirmed.document_url ? (
+          <ButtonLink href={confirmed.document_url} size="sm" target="_blank" rel="noreferrer">
+            {confirmed.document_type === 'invoice' ? copy.receipts.viewInvoice : copy.receipts.viewReceipt}
+          </ButtonLink>
+        ) : (
+          <ButtonLink href="#billing-history-title" size="sm">{copy.receipts.openDocuments}</ButtonLink>
+        ))}
+        {isSuccess && !confirmed && delayed && checkoutSessionId ? (
+          <Button type="button" size="sm" variant="outline" onClick={() => onVerify(checkoutSessionId)}>
+            {copy.checkoutReturn.verifyAgain}
+          </Button>
+        ) : null}
+        {href ? <ButtonLink href={href} size="sm">{copy.toasts.returnToWorkspace}</ButtonLink> : null}
+      </div>
     </section>
   );
 }

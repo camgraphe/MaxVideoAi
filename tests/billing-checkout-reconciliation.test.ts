@@ -43,3 +43,16 @@ test('checkout reconciliation reports delayed account data when the final refres
 
   assert.equal(result, 'delayed');
 });
+
+test('a successful history refresh leaves an unmatched checkout pending', async () => {
+  const lookups: number[] = [];
+  const result = await runBillingCheckoutReconciliation({
+    refreshWallet: async () => true,
+    refreshReceipts: async () => true,
+    checkCheckoutReceipt: async () => { lookups.push(1); return false; },
+    wait: async () => {},
+    isActive: () => true,
+  });
+  assert.equal(lookups.length, 2);
+  assert.equal(result, 'delayed');
+});
