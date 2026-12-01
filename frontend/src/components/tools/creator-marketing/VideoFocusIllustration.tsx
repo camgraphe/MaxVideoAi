@@ -3,9 +3,9 @@ import type { AppLocale } from '@/i18n/locales';
 import { CreatorArtwork } from './CreatorArtwork';
 
 const labels = {
-  en: { before: 'Missed focus', after: 'Sharp focus', disclosure: 'Illustration of optical defocus' },
-  fr: { before: 'Mise au point ratée', after: 'Sujet net', disclosure: 'Simulation d’un flou de mise au point' },
-  es: { before: 'Fuera de foco', after: 'Sujeto enfocado', disclosure: 'Simulación de un error de enfoque' },
+  en: { before: 'Slightly out of focus', after: 'Sharp focus', disclosure: 'Illustration of optical defocus' },
+  fr: { before: 'Léger flou', after: 'Sujet net', disclosure: 'Simulation d’un flou de mise au point' },
+  es: { before: 'Ligero desenfoque', after: 'Sujeto enfocado', disclosure: 'Simulación de un error de enfoque' },
 };
 
 export function VideoFocusIllustration({ locale, alt }: { locale: AppLocale; alt: string }) {

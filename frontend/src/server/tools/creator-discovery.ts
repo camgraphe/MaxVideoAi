@@ -54,7 +54,7 @@ export function readCreatorToolDiscovery(options: { enabled: boolean; accountUrl
     directExecutionEnabled: options.enabled,
     tools: CREATOR_TOOL_IDS.map(id => ({ id, defaults: id==='subtitles'?{}:CREATOR_DEFAULT_SETTINGS[id],
       source: id === 'subtitles' ? ['audio', 'video'] : id === 'lip-sync' ? ['image+audio', 'video+audio']
-        : id === 'motion-transfer' ? ['image+video'] : [id === 'product-photo-editor' ? 'image' : 'video'],
+        : id === 'motion-transfer' ? ['image+video'] : id === 'video-focus-fix' ? ['image', 'video'] : [id === 'product-photo-editor' ? 'image' : 'video'],
       profiles: id === 'subtitles' ? [{ id: 'scribe-v2', deploymentGateOpen: options.enabled,
         webDeploymentGateOpen: webEnabled, editing: 'text, timing and style; no new transcription', exports: ['srt', 'vtt', 'mp4 from video source'] }]
         : profiles.filter(profile => profile.toolId === id).map(profile => ({ ...profile,

@@ -1,7 +1,44 @@
 import { AgentApiError } from '@/server/agent-api/errors';
+import { CREATOR_PHOTO_FOCUS_PROFILE } from '@/lib/toolbox/creator-tools';
 import { quoteCreatorProviderBillingSnapshot } from '@/server/pricing/quote-creator';
 import { CREATOR_FOCUS_ENGINE, CREATOR_FOCUS_FIX_ID, estimateTopazFocusCredits, topazFocusCreditCostCents } from './creator-focus-topaz';
 import type { PreparedCreatorProfile } from './creator-profiles';
+
+export const CREATOR_PHOTO_FOCUS_ENGINE = 'toolbox-photo-focus-fix';
+export const CREATOR_PHOTO_FOCUS_ENDPOINT = 'topaz/sharpen/image';
+export const CREATOR_PHOTO_FOCUS_MAX_BYTES = 20 * 1024 * 1024;
+export const isCreatorPhotoFocusEnabled = () => process.env.CREATOR_PHOTO_FOCUS_FIX_ENABLED === '1'
+  && Boolean(process.env.FAL_API_KEY?.trim() || process.env.FAL_DIRECT_KEY?.trim() || process.env.FAL_KEY?.trim());
+
+function creatorPhotoFocusSource(prepared: PreparedCreatorProfile) {
+  const source = prepared.sources.find(entry => entry.input.role === 'source');
+  if (prepared.profile.id !== CREATOR_PHOTO_FOCUS_PROFILE || prepared.input.toolId !== 'video-focus-fix' || source?.facts.kind !== 'image') {
+    throw new AgentApiError('PARAMETER_INVALID', 'Choose an owned source photo for focus correction.');
+  }
+  return source;
+}
+
+export function prepareCreatorPhotoFocusProvider(prepared: PreparedCreatorProfile) {
+  return { endpoint: CREATOR_PHOTO_FOCUS_ENDPOINT, input: { source: creatorPhotoFocusSource(prepared) } } as const;
+}
+
+export function buildPhotoFocusProviderInput(imageUrl: string) {
+  return { image_url: imageUrl, model: 'Lens Blur V2', output_format: 'png' };
+}
+
+export function quoteCreatorPhotoFocus(prepared: PreparedCreatorProfile) {
+  const { facts: { width, height } } = creatorPhotoFocusSource(prepared);
+  if (!width || !height) throw new AgentApiError('PARAMETER_INVALID', 'Source dimensions are unavailable.');
+  const unitCents = 8, megapixels = width * height / 1_000_000;
+  const quantity = Math.ceil(megapixels / 24);
+  const vendorSubtotalExactCents = quantity * unitCents;
+  return quoteCreatorProviderBillingSnapshot({
+    toolId: 'video-focus-fix',
+    facts: { engineId: CREATOR_PHOTO_FOCUS_ENGINE, currency: 'USD', vendorSubtotalExactCents, unit: 'image', quantity },
+    base: { seconds: 0, rate: unitCents / 100, unit: 'image', amountCents: vendorSubtotalExactCents },
+    meta: { profileId: CREATOR_PHOTO_FOCUS_PROFILE, provider: 'fal', providerCostKind: 'list-reference', providerCostSource: 'https://fal.ai/models/topaz/sharpen/image', megapixels },
+  });
+}
 
 export function creatorFocusSource(prepared: PreparedCreatorProfile) {
   const source = prepared.sources.find(entry => entry.input.role === 'source');

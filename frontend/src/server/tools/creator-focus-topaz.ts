@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CREATOR_FOCUS_DURATION, CREATOR_VIDEO_FOCUS_PROFILE } from '@/lib/toolbox/creator-tools';
 import type { CreatorMediaFacts } from './creator-profiles';
 
 const API = 'https://api.topazlabs.com/video';
@@ -7,11 +8,11 @@ const requestIdSchema = z.string().uuid();
 const submissionSchema = z.object({ requestId: requestIdSchema });
 const statusSchema = z.object({ status: z.string(), download: z.object({ url: z.string().url().startsWith('https://') }).nullish() });
 
-export const CREATOR_FOCUS_FIX_ID = 'focus-topaz-proteus-v1';
+export const CREATOR_FOCUS_FIX_ID = CREATOR_VIDEO_FOCUS_PROFILE;
 export const CREATOR_FOCUS_ENGINE = 'toolbox-focus-fix';
 export const CREATOR_FOCUS_ENDPOINT = 'topaz-video-express';
 export const CREATOR_FOCUS_MAX_BYTES = 100 * 1024 * 1024;
-export const CREATOR_FOCUS_MAX_SECONDS = 60;
+export const CREATOR_FOCUS_MAX_SECONDS = CREATOR_FOCUS_DURATION.max;
 export const CREATOR_FOCUS_MAX_PIXELS = 3840 * 2160;
 
 export function topazFocusCreditCostCents() {

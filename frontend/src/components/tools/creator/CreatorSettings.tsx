@@ -16,11 +16,7 @@ export function CreatorSettings({ toolId, locale, settings, onChange, disabled, 
   const select = (key: string, label: string, choices: [string,string][]) => <label key={key}>{label}<select aria-label={label} value={settings[key]} disabled={disabled} onChange={event => onChange({ [key]: event.target.value })}>{choices.map(([value,text]) => <option key={value} value={value}>{text}</option>)}</select></label>;
   if (toolId === 'video-focus-fix') {
     const focus = videoFocusWorkspaceCopy(locale);
-    return <div className={styles.settings}>
-      {select('strength', focus.strength, [['normal', focus.normal], ['strong', focus.strong]])}
-      <p className={styles.notice}>{focus.range}</p>
-      <details className={styles.disclosure}><summary>{copy.details}</summary><p>{focus.disclosure}</p></details>
-    </div>;
+    return select('strength', focus.strength, [['normal', focus.normal], ['strong', focus.strong]]);
   }
   const specialist = motion && motionProfileId === 'motion-kling-v3-v1';
   const choices = photo ? [{id:'studio',label:copy.studio,Icon:Box},{id:'lifestyle',label:copy.lifestyle,Icon:ImageIcon},{id:'lighting',label:copy.lighting,Icon:Sun}]

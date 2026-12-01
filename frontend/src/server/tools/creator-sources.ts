@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { AgentApiError } from '@/server/agent-api/errors';
-import { creatorOperationInputSchema, type CreatorOperationInput } from '@/lib/toolbox/creator-tools';
+import { CREATOR_FOCUS_DURATION, creatorOperationInputSchema, type CreatorOperationInput } from '@/lib/toolbox/creator-tools';
+import { mediaExcerptDuration } from '@/lib/media-excerpt-timing';
 import { createConversationMediaReadAccess } from '@/server/studio/conversation-media-read-access';
 import { resolveStudioMedia, type StudioResolvedMedia } from '@/server/studio/media-resolver';
 import { buildObjectKey, uploadFileBufferToKey } from '@/server/storage';
@@ -11,6 +12,7 @@ import { downloadCreatorMedia, inspectCreatorBytes, trimCreatorBytes, validateCr
 import { prepareCreatorProfile, isCreatorLipVideoEnabled, isCreatorMotionControlEnabled, type CreatorMediaFacts, type CreatorResolvedSource } from './creator-profiles';
 
 import { isCreatorFocusFixEnabled } from './creator-focus-topaz';
+import { isCreatorPhotoFocusEnabled } from './creator-profiles-focus';
 
 export const creatorSourceFingerprint = (media: StudioResolvedMedia): string => createHash('sha256').update(JSON.stringify({id:media.id,ref:media.ref,url:media.url,kind:media.kind,mime:media.mime,sizeBytes:media.sizeBytes,width:media.width,height:media.height,durationSec:media.durationSec})).digest('hex');
 export type CreatorSourcesDependencies = {
@@ -70,7 +72,17 @@ export async function resolveCreatorSources(input: CreatorOperationInput, userId
 export async function prepareCreatorOperation(value: unknown, userId: string, dependencies: Partial<CreatorSourcesDependencies> = {}) {
   if (!userId) throw new AgentApiError('AUTH_REQUIRED','Authenticate before preparing a tool.');
   const input = creatorOperationInputSchema.parse(value);
-  if (input.toolId === 'video-focus-fix' && !isCreatorFocusFixEnabled()) throw new AgentApiError('ENGINE_UNAVAILABLE', 'Focus correction is currently unavailable.');
+  if (input.toolId === 'video-focus-fix') {
+    const enabled = input.inputs[0]?.source.kind === 'image' ? isCreatorPhotoFocusEnabled() : isCreatorFocusFixEnabled();
+    if (!enabled) throw new AgentApiError('ENGINE_UNAVAILABLE', 'Focus correction is currently unavailable.');
+    const segment = input.inputs[0]?.segment;
+    if (segment) {
+      const length = mediaExcerptDuration(segment);
+      if (length < CREATOR_FOCUS_DURATION.min || length > CREATOR_FOCUS_DURATION.maxSegmentSeconds) {
+        throw new AgentApiError('PARAMETER_INVALID', 'Choose a focus correction passage between 1 and 30 seconds.');
+      }
+    }
+  }
   // Reject closed profiles before performing storage work. Duration compatibility is validated again in the profile.
   if (input.profileId==='motion-kling-v3-v1'&&!isCreatorMotionControlEnabled()) throw new AgentApiError('ENGINE_UNAVAILABLE','This specialist profile requires qualification.');
   if (input.toolId === 'product-photo-editor' && (input.settings.preservation === 'pixels' || input.inputs.some(entry=>entry.role==='mask'))) throw new AgentApiError('ENGINE_UNAVAILABLE','Pixel or masked preservation requires qualification.');

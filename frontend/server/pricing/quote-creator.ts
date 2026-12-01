@@ -10,6 +10,7 @@ import { buildBillingPricingFacts } from '@/lib/pricing-billing-facts';
 import type { PricingContext } from '@/lib/pricing-context';
 import { getVersionedPricingPolicy } from '@/lib/pricing-policy-defaults';
 import { CREATOR_TOOL_IDS, type CreatorToolId } from '@/lib/toolbox/catalogue';
+import { UPSCALE_VIDEO_DEFAULT_PRICE_MULTIPLIER } from '@/lib/tools-dynamic-pricing';
 import { resolveServerBillingPolicy, type ResolveServerPricingPolicyDependencies } from './resolve-pricing-policy';
 
 export const CREATOR_COMMERCIAL_POLICY_ID = 'creator-tools:provider-plus-120:v1';
@@ -32,8 +33,10 @@ export function quoteCreatorProviderBillingSnapshot(input: {
   const compatibilityProfile = getVersionedPricingPolicy().compatibilityProfiles.find(profile => profile.id === 'standard');
   if (!compatibilityProfile) throw new Error('Missing standard pricing profile.');
   const subtitle = input.toolId === 'subtitles';
-  const policyId = subtitle ? SUBTITLE_COMMERCIAL_POLICY_ID : CREATOR_COMMERCIAL_POLICY_ID;
-  const markupPercent = subtitle ? 2 : 1.2;
+  const focusVideo = input.toolId === 'video-focus-fix' && input.facts.unit === 'video';
+  const policyId = subtitle ? SUBTITLE_COMMERCIAL_POLICY_ID : focusVideo ? 'creator-focus-video:provider-plus-300:v1' : CREATOR_COMMERCIAL_POLICY_ID;
+  const multiplier = subtitle ? 3 : focusVideo ? UPSCALE_VIDEO_DEFAULT_PRICE_MULTIPLIER : 2.2;
+  const markupPercent = subtitle ? 2 : focusVideo ? UPSCALE_VIDEO_DEFAULT_PRICE_MULTIPLIER - 1 : 1.2;
   const policy: ResolvedPricingPolicy = {
     source: 'versioned', matchedBy: 'precise', sourceRuleId: policyId,
     rule: { id: policyId, engineId: input.facts.engineId, currency: 'USD',
@@ -51,7 +54,7 @@ export function quoteCreatorProviderBillingSnapshot(input: {
     meta: { ...input.meta, surface: 'tool', toolId: input.toolId, creatorPricingPolicy: policyId,
       ...(input.providerCostBasis === 'estimate' ? { providerCostEstimateCents: input.facts.vendorSubtotalExactCents }
         : { providerCostExactCents: input.facts.vendorSubtotalExactCents }),
-      providerCostMultiplier: subtitle ? 3 : 2.2, ruleId: policy.sourceRuleId },
+      providerCostMultiplier: multiplier, ruleId: policy.sourceRuleId },
   });
 }
 

@@ -375,10 +375,14 @@ shared Desktop checkout.
 ## Video blur correction
 
 The shared marketing page explains optical defocus and motion blur and links to
-both tools. Video Focus Fix accepts one owned video or an explicit passage and
-uses Proteus `prob-4` with `Normal` or `Strong` Focus Fix. Motion blur still uses
-its own finishing profile. The public comparison illustration is simulated.
-The authenticated workbench compares the actual original and saved result.
+both tools. Focus Fix uses the same workspace shell as Upscale and accepts one
+owned photo or video. The video mode reuses the reference timeline to select an
+explicit 1–30 second passage before the quote. It uses Proteus `prob-4` with
+`Normal` or `Strong` Focus Fix. The photo mode uses Topaz Lens Blur V2 via fal
+and returns a PNG at the source dimensions. Motion blur still uses its own
+finishing profile. The public comparison illustration is simulated. The
+authenticated workbench compares the actual original and saved result, using
+the selected source times for video and a draggable divider for photos.
 
 The specialist uses the documented Topaz Video Express API. After the wallet
 quote is claimed, it sends one request with a short-lived URL for the prepared
@@ -392,10 +396,16 @@ Apply `110_creator_video_focus_fix.sql` before enabling the tool. Confirm that
 the Topaz agreement covers live processing for MaxVideoAI customers, as required
 by [Topaz's API license](https://www.topazlabs.com/eula). Set `TOPAZ_API_KEY` on
 the server for the direct API. Configure the account's cost per Topaz credit in USD cents with
-`CREATOR_FOCUS_FIX_CREDIT_COST_CENTS`. The supplier estimate uses the measured
-frame count, source dimensions, a bounded output bitrate and Topaz's published
-Proteus credit formula. It feeds the existing creator commercial policy. Record
+`CREATOR_FOCUS_FIX_CREDIT_COST_CENTS`. The video supplier estimate uses the
+measured frame count, source dimensions, a bounded output bitrate and Topaz's
+published Proteus credit formula. The customer quote uses Upscale Video's
+default 4× multiplier and the focus-specific supplier estimate. The photo
+quote uses fal's published Lens Blur V2 pricing of $0.08 per started 24 MP and
+the creator photo policy. Photo readiness requires the server-side fal key and
+the separate `CREATOR_PHOTO_FOCUS_FIX_ENABLED=1` gate. Record
 the direct Topaz video and audio data transfer in the subprocessor inventory
 before introducing it to customers.
 Capture an owned before/after and confirm supplier spend, cadence, sound and
-wallet settlement before enabling `CREATOR_FOCUS_FIX_ENABLED=1`.
+wallet settlement before enabling `CREATOR_FOCUS_FIX_ENABLED=1`. For photo,
+verify the Lens Blur V2 output dimensions, focus improvement, price and receipt
+on a representative owned photo before opening the photo gate.

@@ -43,7 +43,9 @@ export async function inspectCreatorBytes(bytes: Uint8Array, kind: CreatorMediaF
   if (kind === 'image') {
     const metadata = await sharp(bytes, { limitInputPixels: 40_000_000 }).metadata();
     if (!metadata.width || !metadata.height || (metadata.pages ?? 1) !== 1) throw new CreatorMediaError('Choose a still image.');
-    return { kind, width: metadata.width, height: metadata.height, durationSec: null, fps: null, hasAudio: false, sizeBytes: bytes.length, mimeType };
+    const display = metadata.autoOrient;
+    const displayDimensions = display && (display.width !== metadata.width || display.height !== metadata.height) ? display : undefined;
+    return { kind, width: metadata.width, height: metadata.height, ...(displayDimensions ? { displayDimensions } : {}), durationSec: null, fps: null, hasAudio: false, sizeBytes: bytes.length, mimeType };
   }
   return workspace(async directory => {
     const path = join(directory, 'source'); await writeFile(path, bytes);

@@ -4,12 +4,50 @@ import { creatorOperationInputSchema } from '../frontend/src/lib/toolbox/creator
 
 const source = { role: 'source', source: { type: 'asset', assetId: 'owned-video', kind: 'video' } };
 
-test('video focus correction takes one owned video and defaults to normal strength', () => {
+test('focus correction takes one owned video or photo and defaults to normal strength', () => {
   const block = { version: 1, toolId: 'video-focus-fix', inputs: [source], settings: {} };
   assert.deepEqual(creatorOperationInputSchema.parse(block).settings, { strength: 'normal' });
   assert.equal(creatorOperationInputSchema.safeParse({ ...block, settings: { strength: 'strong' } }).success, true);
   assert.equal(creatorOperationInputSchema.safeParse({ ...block, settings: { strength: 'none' } }).success, false);
-  assert.equal(creatorOperationInputSchema.safeParse({ ...block, inputs: [{ ...source, source: { ...source.source, kind: 'image' } }] }).success, false);
+  const photo = { ...source, source: { ...source.source, kind: 'image' } };
+  assert.equal(creatorOperationInputSchema.safeParse({ ...block, inputs: [photo] }).success, true);
+  assert.equal(creatorOperationInputSchema.safeParse({ ...block, inputs: [photo], settings: { strength: 'strong' } }).success, false);
+  assert.equal(creatorOperationInputSchema.safeParse({ ...block, inputs: [{ ...photo, segment: { startSec: 1, endSec: 2 } }] }).success, false);
+});
+
+test('photo focus uses the documented Lens Blur V2 parameters and 24 MP price buckets', async () => {
+  const { prepareCreatorProfile } = await import('../frontend/src/server/tools/creator-profiles');
+  const { buildPhotoFocusProviderInput, prepareCreatorPhotoFocusProvider, quoteCreatorPhotoFocus } = await import('../frontend/src/server/tools/creator-profiles-focus');
+  const { validateCreatorFinalFacts } = await import('../frontend/src/server/tools/creator-finalize');
+  const asset = { type: 'asset' as const, assetId: 'owned-photo', kind: 'image' as const };
+  const input = creatorOperationInputSchema.parse({ version: 1, toolId: 'video-focus-fix', inputs: [{ role: 'source', source: asset }], settings: {} });
+  const facts = { kind: 'image' as const, width: 6000, height: 4000, durationSec: null, hasAudio: false, fps: null, sizeBytes: 1234, mimeType: 'image/jpeg' };
+  const resolved = { input: input.inputs[0], asset, url: 'https://storage.example/owned.jpg', fingerprint: 'source', facts };
+  const prepared = prepareCreatorProfile(input, [resolved]);
+  assert.equal(prepared.request.surface, 'image');
+  assert.equal(prepareCreatorPhotoFocusProvider(prepared).endpoint, 'topaz/sharpen/image');
+  assert.deepEqual(buildPhotoFocusProviderInput('https://storage.example/signed.jpg?signature=test'), {
+    image_url: 'https://storage.example/signed.jpg?signature=test', model: 'Lens Blur V2', output_format: 'png',
+  });
+  assert.equal(quoteCreatorPhotoFocus(prepared).meta?.providerCostExactCents, 8);
+  assert.equal(quoteCreatorPhotoFocus(prepareCreatorProfile(input, [{ ...resolved, facts: { ...facts, width: 6001 } }])).meta?.providerCostExactCents, 16);
+  assert.doesNotThrow(() => validateCreatorFinalFacts(prepared, { ...facts, mimeType: 'image/png' }));
+  assert.throws(() => validateCreatorFinalFacts(prepared, facts), /did not return a PNG/);
+  assert.throws(() => validateCreatorFinalFacts(prepared, { ...facts, width: 3000 }), /image dimensions/);
+  const portrait = prepareCreatorProfile(input, [{ ...resolved, facts: { ...facts, displayDimensions: { width: 4000, height: 6000 } } }]);
+  assert.doesNotThrow(() => validateCreatorFinalFacts(portrait, { ...facts, width: 4000, height: 6000, mimeType: 'image/png' }));
+});
+
+test('the video focus service rejects overlong or too-short passages before resolving media', async (t) => {
+  const previous = [process.env.CREATOR_FOCUS_FIX_ENABLED, process.env.TOPAZ_API_KEY, process.env.CREATOR_FOCUS_FIX_CREDIT_COST_CENTS];
+  const keys = ['CREATOR_FOCUS_FIX_ENABLED', 'TOPAZ_API_KEY', 'CREATOR_FOCUS_FIX_CREDIT_COST_CENTS'];
+  for (const [index, value] of ['1', 'fake-test-token', '10'].entries()) process.env[keys[index]] = value;
+  t.after(() => keys.forEach((key, index) => { if (previous[index] === undefined) delete process.env[key]; else process.env[key] = previous[index]; }));
+  const { prepareCreatorOperation } = await import('../frontend/src/server/tools/creator-sources');
+  const resolve = async () => { assert.fail('invalid passages must fail before media resolution'); };
+  for (const endSec of [1.5, 31.01]) {
+    await assert.rejects(prepareCreatorOperation({ version: 1, toolId: 'video-focus-fix', inputs: [{ ...source, segment: { startSec: 1, endSec } }], settings: {} }, 'owner', { resolve }), /between 1 and 30 seconds/);
+  }
 });
 
 test('Topaz request uses the focus filter at the measured size and cadence', async () => {

@@ -11,7 +11,7 @@ export const CREATOR_TOOLBOX: readonly {
   { id: 'lip-sync', inputKinds: ['image', 'video', 'audio'], outputKinds: ['video'], href: '/app/tools/lip-sync', mcpExecution: 'gated' },
   { id: 'product-photo-editor', inputKinds: ['image'], outputKinds: ['image'], href: '/app/tools/product-photo-editor', mcpExecution: 'gated' },
   { id: 'product-video-editor', inputKinds: ['video'], outputKinds: ['video'], href: '/app/tools/product-video-editor', mcpExecution: 'gated' },
-  { id: 'video-focus-fix', inputKinds: ['video'], outputKinds: ['video'], href: '/app/tools/video-focus-fix', mcpExecution: 'gated' },
+  { id: 'video-focus-fix', inputKinds: ['image', 'video'], outputKinds: ['image', 'video'], href: '/app/tools/video-focus-fix', mcpExecution: 'gated' },
   { id: 'motion-transfer', inputKinds: ['image', 'video'], outputKinds: ['video'], href: '/app/tools/motion-transfer', mcpExecution: 'gated' },
 ];
 export type ToolId = 'upscale' | 'background-removal' | 'character-builder' | 'storyboard' | 'angle' | 'restore-video' | 'denoise' | 'fix-blur' | 'smooth-motion';

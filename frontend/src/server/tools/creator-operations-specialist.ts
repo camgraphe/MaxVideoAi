@@ -4,6 +4,7 @@ import { customerDisplayPrice } from '@/lib/customer-price-presentation';
 import { loadPricingPolicyOverridesWithExecutor } from '@/lib/pricing-rule-store';
 import { getUserPreferredCurrency } from '@/lib/currency';
 import { createInitialVideoJobInExecutor } from '@/app/api/generate/_lib/initial-video-job';
+import { createInitialImageJobInExecutor } from '@/server/images/image-initial-job';
 import { getActiveAccountRestrictionInExecutor } from '@/server/fraud-cleanup';
 import { getWalletSummary } from '@/server/wallet-summary';
 import { isStorageConfigured } from '@/server/storage';
@@ -75,8 +76,17 @@ export async function confirmCreatorSpecialist(actor:GenerationActor,operationId
     const spending=await checkMcpConfirmationSpendingLimits({userId:actor.userId,priceCents:quote.priceCents,currency:quote.currency},{executor:tx});
     if(!spending.allowed)throw new AgentApiError('SPENDING_LIMIT_EXCEEDED','This operation exceeds your account spending controls.');
     const pricingJson=JSON.stringify(pricing);
-    const inserted=await createInitialVideoJobInExecutor(tx,{jobId:operationId,userId:actor.userId,paymentMode:'wallet',walletReservation:'reserve',funding:{kind:'wallet',reservation:'reserve'},preferredCurrency,resolvedCurrencyLower:quote.currency.toLowerCase(),pendingReceipt:{userId:actor.userId,jobId:operationId,amountCents:quote.priceCents,currency:quote.currency,description:profile.label,snapshot:pricing,applicationFeeCents:null,vendorAccountId:pricing.vendorAccountId??null},jobInsert:{jobId:operationId,userId:actor.userId,engineId:profile.engineId,engineLabel:profile.label,durationSec:Math.ceil(prepared.expectedDurationSec!),prompt:prepared.request.prompt,thumbUrl:'/assets/frames/thumb-1x1.svg',aspectRatio:null,hasAudio:prepared.audioPolicy==='preserve',canUpscale:false,previewFrame:'/assets/frames/thumb-1x1.svg',batchId:null,groupId:null,iterationIndex:null,iterationCount:null,renderIdsJson:null,heroRenderId:null,localKey:null,message:null,etaSeconds:null,etaLabel:null,provider:profile.provider,finalPriceCents:quote.priceCents,pricingSnapshotJson:pricingJson,costBreakdownJson:null,settingsSnapshotJson:JSON.stringify({toolId:prepared.input.toolId,creatorOperationId:operationId,profileId:prepared.profile.id}),currency:quote.currency,vendorAccountId:pricing.vendorAccountId??null,paymentStatus:'paid_wallet',stripePaymentIntentId:null,stripeChargeId:null,visibility:'private',indexable:false}});
+    const settingsSnapshotJson = JSON.stringify({ toolId: prepared.input.toolId, creatorOperationId: operationId, profileId: prepared.profile.id });
+    const inserted = prepared.request.surface === 'image' ? await createInitialImageJobInExecutor(tx, {
+      mode: 'i2i', surface: 'image', billingProductKey: null, jobId: operationId, userId: actor.userId,
+      engineId: profile.engineId, engineLabel: profile.label, description: profile.label, prompt: prepared.request.prompt,
+      durationSec: 0, aspectRatio: null, canUpscale: false, finalPriceCents: quote.priceCents, amountCents: quote.priceCents,
+      pricingSnapshotJson: pricingJson, costBreakdownJson: null, settingsSnapshotJson, currency: quote.currency,
+      applicationFeeCents: null, vendorAccountId: pricing.vendorAccountId ?? null,
+      preferredCurrency, walletReservation: 'reserve', visibility: 'private', indexable: false,
+    }) : await createInitialVideoJobInExecutor(tx,{jobId:operationId,userId:actor.userId,paymentMode:'wallet',walletReservation:'reserve',funding:{kind:'wallet',reservation:'reserve'},preferredCurrency,resolvedCurrencyLower:quote.currency.toLowerCase(),pendingReceipt:{userId:actor.userId,jobId:operationId,amountCents:quote.priceCents,currency:quote.currency,description:profile.label,snapshot:pricing,applicationFeeCents:null,vendorAccountId:pricing.vendorAccountId??null},jobInsert:{jobId:operationId,userId:actor.userId,engineId:profile.engineId,engineLabel:profile.label,durationSec:Math.ceil(prepared.expectedDurationSec!),prompt:prepared.request.prompt,thumbUrl:'/assets/frames/thumb-1x1.svg',aspectRatio:null,hasAudio:prepared.audioPolicy==='preserve',canUpscale:false,previewFrame:'/assets/frames/thumb-1x1.svg',batchId:null,groupId:null,iterationIndex:null,iterationCount:null,renderIdsJson:null,heroRenderId:null,localKey:null,message:null,etaSeconds:null,etaLabel:null,provider:profile.provider,finalPriceCents:quote.priceCents,pricingSnapshotJson:pricingJson,costBreakdownJson:null,settingsSnapshotJson,currency:quote.currency,vendorAccountId:pricing.vendorAccountId??null,paymentStatus:'paid_wallet',stripePaymentIntentId:null,stripeChargeId:null,visibility:'private',indexable:false}});
     if(inserted.kind!=='created')throw new Error('Unexpected existing job.');
+    if (prepared.request.surface === 'image') await tx.query('UPDATE app_jobs SET provider=$2 WHERE job_id=$1', [operationId, profile.provider]);
     const accepted=await quotes.claimPreparedQuote({...owner,jobId:operationId},{executor:tx,claimedAt:databaseNow});
     if(!accepted)throw new Error('Quote claim failed.');
     await tx.query("UPDATE creator_operations SET status='running',provider_state='submitting',provider_started_at=now(),updated_at=now() WHERE id=$1",[operationId]);

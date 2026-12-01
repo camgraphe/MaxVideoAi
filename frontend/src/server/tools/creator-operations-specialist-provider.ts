@@ -13,6 +13,7 @@ import { persistCreatorMedia } from './creator-sources';
 import { resolveStudioMedia } from '@/server/studio/media-resolver';
 import { createConversationMediaReadAccess } from '@/server/studio/conversation-media-read-access';
 import { buildTopazFocusRequest, CREATOR_FOCUS_ENDPOINT, readTopazFocusStatus, submitTopazFocusOnce } from './creator-focus-topaz';
+import { buildPhotoFocusProviderInput, CREATOR_PHOTO_FOCUS_ENDPOINT } from './creator-profiles-focus';
 
 export type CreatorSpecialistSubmission={kind:'accepted';requestId:string}|{kind:'rejected'}|{kind:'ambiguous'};
 /** A single paid POST. The SDK queue submit retry policy is intentionally bypassed. */
@@ -33,8 +34,18 @@ export async function submitCreatorSpecialistOnce(request:CreatorSpecialistReque
   }
   if(!isCreatorSpecialistEndpoint(request.endpoint))throw new Error('Invalid specialist endpoint.');
   if(!apiKey)return{kind:'rejected'};
+  let input: object = request.input;
+  if (request.endpoint === CREATOR_PHOTO_FOCUS_ENDPOINT) {
+    if (!userId || !('source' in request.input)) return { kind: 'rejected' };
+    try {
+      const { source } = request.input;
+      const owned = await resolveStudioMedia(userId, source.asset);
+      if (owned.url !== source.url) return { kind: 'rejected' };
+      input = buildPhotoFocusProviderInput((await createConversationMediaReadAccess(userId, owned)).url);
+    } catch { return { kind: 'rejected' }; }
+  }
   try {
-    const response=await fetcher(`https://queue.fal.run/${request.endpoint}`,{method:'POST',redirect:'error',headers:{Authorization:`Key ${apiKey}`,'Content-Type':'application/json'},body:JSON.stringify(request.input),signal:AbortSignal.timeout(30_000)});
+    const response=await fetcher(`https://queue.fal.run/${request.endpoint}`,{method:'POST',redirect:'error',headers:{Authorization:`Key ${apiKey}`,'Content-Type':'application/json'},body:JSON.stringify(input),signal:AbortSignal.timeout(30_000)});
     if(!response.ok)return{kind:[400,401,403,404,422,429].includes(response.status)?'rejected':'ambiguous'};
     const parsed=z.object({request_id:z.string().min(1).max(512)}).safeParse(await response.json());
     return parsed.success?{kind:'accepted',requestId:parsed.data.request_id}:{kind:'ambiguous'};
@@ -55,12 +66,13 @@ const defaults={
   poll:async(requestId:string,signal:AbortSignal,endpoint:string)=>getFalClient().queue.status(endpoint,{requestId,logs:false,abortSignal:signal}),
   result:async(requestId:string,signal:AbortSignal,endpoint:string)=>getFalClient().queue.result(endpoint,{requestId,abortSignal:signal}),
   persist:async(actor:GenerationActor,row:StoredCreatorOperation,data:unknown)=>withCreatorMediaSlot(actor.userId,async()=>{
-    const video=z.object({video:z.object({url:z.string().url().startsWith('https://')})}).parse(data).video;
-    const file=await downloadCreatorMedia({file_id:row.id,download_url:video.url});const facts=await inspectCreatorBytes(file.bytes,'video',file.mimeType);
-    validateCreatorOutputTiming(row.snapshot.expectedDurationSec!,facts.durationSec,facts.fps);
+    const kind = row.snapshot.request.surface;
+    const { url } = z.object({ [kind]: z.object({ url: z.string().url().startsWith('https://') }) }).parse(data)[kind];
+    const file=await downloadCreatorMedia({file_id:row.id,download_url:url});const facts=await inspectCreatorBytes(file.bytes,kind,file.mimeType);
+    if (kind === 'video') validateCreatorOutputTiming(row.snapshot.expectedDurationSec!,facts.durationSec,facts.fps);
     const saved=await persistCreatorMedia(actor.userId,file.bytes,facts,{version:1,toolId:row.tool_id,profileId:row.profile_id,operationId:row.id,role:'provider-original'});
-    const outputId=`${row.job_id}:video:0`;
-    await upsertJobOutputs([{id:outputId,jobId:row.job_id!,userId:actor.userId,kind:'video',url:saved.url,storageUrl:saved.url,thumbUrl:saved.thumbnailUrl,previewUrl:null,mimeType:facts.mimeType,width:facts.width,height:facts.height,durationSec:facts.durationSec,position:0,status:'ready',metadata:{creatorOperationId:row.id,mediaFacts:{source:'probe',...facts}}}]);
+    const outputId=`${row.job_id}:${kind}:0`;
+    await upsertJobOutputs([{id:outputId,jobId:row.job_id!,userId:actor.userId,kind,url:saved.url,storageUrl:saved.url,thumbUrl:saved.thumbnailUrl,previewUrl:null,mimeType:facts.mimeType,width:facts.width,height:facts.height,durationSec:facts.durationSec,position:0,status:'ready',metadata:{creatorOperationId:row.id,mediaFacts:{source:'probe',...facts}}}]);
     return{url:saved.url,thumbnailUrl:saved.thumbnailUrl};
   }),
 };
@@ -99,7 +111,7 @@ export async function refreshCreatorSpecialist(actor:GenerationActor,row:StoredC
     await withDbTransaction(async tx=>{
       const updated=await tx.query("UPDATE creator_operations SET provider_state='completed',provider_lease_token=NULL,provider_lease_expires_at=NULL,updated_at=now() WHERE id=$1 AND provider_lease_token=$2::uuid AND provider_state='persisting' AND status='running' RETURNING id",[row.id,token]);
       if(!updated.length)return;
-      await tx.query("UPDATE app_jobs SET status='completed',progress=100,video_url=$2,thumb_url=$3,provisional=FALSE,updated_at=now() WHERE job_id=$1 AND user_id=$4 AND payment_status='paid_wallet'",[row.job_id,output.url,output.thumbnailUrl,actor.userId]);
+      await tx.query("UPDATE app_jobs SET status='completed',progress=100,video_url=$2,thumb_url=$3,preview_frame=CASE WHEN surface='image' THEN $3 ELSE preview_frame END,provisional=FALSE,updated_at=now() WHERE job_id=$1 AND user_id=$4 AND payment_status='paid_wallet'",[row.job_id,output.url,output.thumbnailUrl,actor.userId]);
     });
   }catch{
     // Storage/probe failures retry from the durable provider ID. The one-hour bound guarantees reconciliation.

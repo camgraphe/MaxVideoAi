@@ -3,6 +3,9 @@ import { toolAssetRefSchema, type ToolAssetRef } from './contract';
 
 export const CREATOR_TOOL_IDS = ['lip-sync', 'product-photo-editor', 'product-video-editor', 'motion-transfer', 'video-focus-fix'] as const;
 export type CreatorToolId = typeof CREATOR_TOOL_IDS[number];
+export const CREATOR_FOCUS_DURATION = { min: 1, max: 60, maxSegmentSeconds: 30 } as const;
+export const CREATOR_VIDEO_FOCUS_PROFILE = 'focus-topaz-proteus-v1';
+export const CREATOR_PHOTO_FOCUS_PROFILE = 'focus-topaz-lens-blur-v2';
 export const creatorSegmentSchema = z.object({ startSec: z.number().finite().min(0), endSec: z.number().finite().positive() }).strict().refine(value => value.endSec > value.startSec, 'Segment end must follow its start.');
 const input = z.object({ role: z.enum(['source', 'audio', 'style', 'motion', 'mask']), source: toolAssetRefSchema, segment: creatorSegmentSchema.optional() }).strict();
 const instruction = z.string().trim().max(2000).default('');
@@ -19,7 +22,8 @@ export const creatorOperationInputSchema = z.discriminatedUnion('toolId', [
   const roles = block.inputs.map(entry => entry.role);
   const issue = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
   if (new Set(roles).size !== roles.length) issue('Choose only one input for each role.');
-  const sourceKind = block.toolId === 'product-video-editor' || block.toolId === 'video-focus-fix' || (block.toolId === 'lip-sync' && block.settings.mode === 'video') ? 'video' : 'image';
+  const sourceKind = block.toolId === 'video-focus-fix' ? (block.inputs[0]?.source.kind === 'image' ? 'image' : 'video')
+    : block.toolId === 'product-video-editor' || (block.toolId === 'lip-sync' && block.settings.mode === 'video') ? 'video' : 'image';
   if (!block.inputs.some(entry => entry.role === 'source' && entry.source.kind === sourceKind)) issue(`Choose a ${sourceKind} source.`);
   const allowed = block.toolId === 'product-photo-editor' ? ['source', 'style', 'mask'] : block.toolId === 'lip-sync' ? ['source', 'audio'] : block.toolId === 'motion-transfer' ? ['source', 'motion'] : ['source'];
   for (const entry of block.inputs) {
@@ -30,6 +34,7 @@ export const creatorOperationInputSchema = z.discriminatedUnion('toolId', [
   }
   if (block.toolId === 'lip-sync' && !roles.includes('audio')) issue('Choose an audio source.');
   if (block.toolId === 'motion-transfer' && !roles.includes('motion')) issue('Choose a performance video.');
+  if (block.toolId === 'video-focus-fix' && sourceKind === 'image' && block.settings.strength !== 'normal') issue('The photo profile uses Lens Blur V2 without a strength setting.');
 });
 export type CreatorOperationInput = z.infer<typeof creatorOperationInputSchema>;
 export type CreatorSourceInput = CreatorOperationInput['inputs'][number];

@@ -15,7 +15,7 @@ const en = {
   photo: 'Photo', video: 'Video', audio: 'Audio', voice: 'Create a voice', language: 'Language', auto: 'Automatic',
   transcript: 'Subtitles', text: 'Text', clean: 'Clean', activeWord: 'Highlighted word', contrast: 'High contrast', style: 'Style',
   save: 'Save changes', saved: 'Saved', exportSrt: 'Download SRT', exportVtt: 'Download VTT', burn: 'Prepare MP4 export', exportIncluded: 'MP4 export included', exportStart: 'Create the MP4', exportIncludedHint: 'Included with your transcription. No additional charge.',
-  titles: { subtitles: 'Subtitles', 'lip-sync': 'Lip Sync', 'product-photo-editor': 'Product Photo Editor', 'product-video-editor': 'Product Video Editor', 'motion-transfer': 'Motion Transfer', 'video-focus-fix': 'Fix Video Focus' },
+  titles: { subtitles: 'Subtitles', 'lip-sync': 'Lip Sync', 'product-photo-editor': 'Product Photo Editor', 'product-video-editor': 'Product Video Editor', 'motion-transfer': 'Motion Transfer', 'video-focus-fix': 'Fix Focus' },
   sourceLabels: { source: 'Your file', audio: 'Voice recording', style: 'Setting reference (optional)', motion: 'Movement video', mask: 'Mask for details to keep (optional)' },
 };
 type Copy = typeof en;
