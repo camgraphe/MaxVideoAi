@@ -272,6 +272,42 @@ test('the dedicated HTTP channel projects account data and rejects a purchase ca
   });
 });
 
+test('directory preparation retains the published error contract and audits missing reference permission', async () => {
+  await withDirectoryChannel(async () => {
+    const deps = channelDeps();
+    const accountUrl = 'https://maxvideoai.com/account/reference-rights?account=test';
+    const audit: Array<string | null> = [];
+    deps.services.prepareGeneration = async () => {
+      throw new AgentApiError('REFERENCE_RIGHTS_REQUIRED', 'Review reference permissions.', false,
+        { type: 'open_url', url: accountUrl });
+    };
+    const host = 'openai-mcp.maxvideoai.com';
+    const { result: { tools } } = await httpPayload(await handleMcpHttpRequest(channelRequest(host), deps));
+    for (const name of ['prepare_generation', 'confirm_generation', 'review_reference_rights']) {
+      const { outputSchema } = tools.find((tool: { name: string }) => tool.name === name);
+      for (const schema of [outputSchema, outputSchema.anyOf[1]]) {
+        const codes: string[] = schema.properties.error.properties.code.enum;
+        assert.ok(codes.includes('CONFIRMATION_REQUIRED'));
+        assert.equal(codes.includes('REFERENCE_RIGHTS_REQUIRED'), name !== 'prepare_generation');
+      }
+    }
+
+    const response = await handleMcpHttpRequest(channelRequest(host, 'tools/call', {
+      name: 'prepare_generation', arguments: { surface: 'image', engineId: 'gpt-image-2', mode: 'i2i',
+        prompt: 'A blue poster', references: [{ kind: 'asset', role: 'source', assetId: 'test-image' }] },
+    }), { ...deps, recordEvent: async event => { audit.push(event.errorCode); return true; } });
+    const { result } = await httpPayload(response);
+    assert.equal(result.isError, true);
+    assert.equal(result.structuredContent.error.code, 'CONFIRMATION_REQUIRED');
+    assert.equal(result.structuredContent.error.retryable, false);
+    assert.deepEqual(result.structuredContent.error.nextAction, {
+      type: 'open_url', url: accountUrl, reason: 'REFERENCE_RIGHTS_REQUIRED',
+    });
+    assert.equal(result.structuredContent.quoteId, undefined);
+    assert.deepEqual(audit, ['REFERENCE_RIGHTS_REQUIRED']);
+  });
+});
+
 test('the candidate OAuth challenge names its own resource, while disabled and unknown hosts never authenticate', async () => {
   await withDirectoryChannel(async () => {
     const unauthorizedDeps = { ...channelDeps(), resolvePrincipal: async () => { throw new AgentApiError('AUTH_REQUIRED', 'Reconnect.', false); } };

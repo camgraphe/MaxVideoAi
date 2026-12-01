@@ -1,3 +1,21 @@
+## OpenAI reference permissions during preparation — 1 December 2026
+
+For the one-time reference agreement, the directory adapter returns
+`CONFIRMATION_REQUIRED`, a code in the published `prepare_generation` definition. The response
+includes the account-bound link and sets `nextAction.reason` to
+`REFERENCE_RIGHTS_REQUIRED`, which is also the cause recorded in the audit.
+Read the current receipt with `review_reference_rights` when available. An
+accepted receipt allows preparation to resume. Otherwise the person can choose
+on the card or the linked account page. A paid generation requires its own
+subsequent approval of an exact quote. The direct MCP profile and other
+directory tools retain their existing rights error codes.
+
+The local candidate's SDK discovery matches the 1 December OpenAI export of the
+published preparation title, description (1,692 UTF-8 bytes), input schema and
+output schema. The directory HTTP and reference-card browser tests cover the
+response, account link, audit cause and preparation after a personal click.
+Deployment and the OpenAI portal scan are separate release checks.
+
 ## Reference acceptance — 30 November 2026
 
 A media import, upload link or generation using references can return

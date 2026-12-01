@@ -206,12 +206,17 @@ function toolOutcome(payload: Record<string, unknown>): 'success' | 'failure' {
 
 const PUBLIC_ERROR_CODES = new Set<string>(AGENT_API_ERROR_CODES);
 
-function toolErrorCode(payload: Record<string, unknown>): string | null {
+function toolErrorCode(tool: string, payload: Record<string, unknown>): string | null {
   if (toolOutcome(payload) !== 'failure') return null;
   const protocolError = payload.error as { code?: unknown } | undefined;
   if (protocolError?.code === -32602 || protocolError?.code === -32600) return 'PARAMETER_INVALID';
-  const result = payload.result as { structuredContent?: { error?: { code?: unknown } } } | undefined;
-  const code = result?.structuredContent?.error?.code;
+  const result = payload.result as { structuredContent?: { error?: { code?: unknown; nextAction?: { reason?: unknown } | null } } } | undefined;
+  const error = result?.structuredContent?.error;
+  const code = error?.code;
+  if (tool === 'prepare_generation' && code === 'CONFIRMATION_REQUIRED'
+    && error?.nextAction?.reason === 'REFERENCE_RIGHTS_REQUIRED') {
+    return 'REFERENCE_RIGHTS_REQUIRED';
+  }
   return typeof code === 'string' && PUBLIC_ERROR_CODES.has(code) ? code : 'MCP_TOOL_ERROR';
 }
 
@@ -257,7 +262,7 @@ async function recordProtocolActivity(
   if (method === 'tools/call' && recorder) {
     const tool = toolName(body);
     if (!tool) return;
-    const errorCode = toolErrorCode(payload);
+    const errorCode = toolErrorCode(tool, payload);
     const dimensions = toolAuditDimensions(body);
     const traceComparison = tool === 'compare_generation_prices'
       || (tool === 'prepare_generation' && dimensions.engineId === 'luma-ray-3-2' && errorCode !== null);

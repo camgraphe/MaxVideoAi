@@ -11,24 +11,20 @@ const toolFailure = z.object({
   }).passthrough(),
 }).passthrough();
 const failureJson = z.toJSONSchema(toolFailure);
+// prepare_generation's published directory contract predates the dedicated rights code.
+const error = toolFailure.shape.error;
+const publishedPrepareFailureJson = z.toJSONSchema(toolFailure.extend({
+  error: error.extend({ code: error.shape.code.exclude(['REFERENCE_RIGHTS_REQUIRED']) }),
+}));
 const projected = new WeakMap<z.ZodObject, z.ZodObject>();
 const objectSchema = (schema: z.core.JSONSchema._JSONSchema): z.core.JSONSchema.JSONSchema =>
   typeof schema === 'boolean' ? (schema ? {} : { not: {} }) : schema;
 
-/** Keep server success validation strict, while advertising both wire results.
- * SDK clients validate structuredContent even when isError is true. Zod metadata
- * supplies the JSON Schema alternative without changing parsing or returned data.
- */
-export function withToolErrorOutput<T extends z.ZodObject>(
-  success: T,
-  profile: McpDistributionProfile = 'openai-directory',
-): T {
-  if (profile !== 'openai-directory') return success;
-  const cached = projected.get(success);
-  if (cached) return cached as T;
+// Keep strict SDK success parsing while advertising both possible wire responses.
+function withFailureSchema<T extends z.ZodObject>(success: T, failure: typeof failureJson): T {
   const successJson = z.toJSONSchema(success);
   const properties = { ...successJson.properties };
-  for (const [name, failureProperty] of Object.entries(failureJson.properties ?? {})) {
+  for (const [name, failureProperty] of Object.entries(failure.properties ?? {})) {
     const successProperty = properties[name];
     // Root properties apply alongside anyOf. A failure's `ok: false` must not
     // override a successful confirmation's `ok: true` before branch validation.
@@ -36,12 +32,26 @@ export function withToolErrorOutput<T extends z.ZodObject>(
       ? { anyOf: [objectSchema(successProperty), objectSchema(failureProperty)] }
       : failureProperty;
   }
-  const result = success.meta({
+  return success.meta({
     properties,
     required: [],
     additionalProperties: true,
-    anyOf: [successJson, failureJson],
+    anyOf: [successJson, failure],
   });
+}
+
+export function withPublishedPrepareErrors<T extends z.ZodObject>(success: T): T {
+  return withFailureSchema(success, publishedPrepareFailureJson);
+}
+
+export function withToolErrorOutput<T extends z.ZodObject>(
+  success: T,
+  profile: McpDistributionProfile = 'openai-directory',
+): T {
+  if (profile !== 'openai-directory') return success;
+  const cached = projected.get(success);
+  if (cached) return cached as T;
+  const result = withFailureSchema(success, failureJson);
   projected.set(success, result);
   return result;
 }
