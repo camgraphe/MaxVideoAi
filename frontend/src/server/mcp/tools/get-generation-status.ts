@@ -8,6 +8,7 @@ import { buildGenerationResourceLinks } from '@/server/agent-api/generation-stat
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { runAgentToolWithResourceLinks } from '@/server/mcp/tool-result';
+import { withChatGptVideoPlayback } from '@/server/mcp/generation-playback';
 
 export const getGenerationStatusInputSchema = z.object({
   jobId: z.string().trim().min(1).max(256),
@@ -47,7 +48,10 @@ export function registerGetGenerationStatusTool(
       },
     },
     async (input) => runAgentToolWithResourceLinks(
-      () => services.getGenerationStatus!(input, principal),
+      async () => {
+        const recovery = await services.getGenerationStatus!(input, principal);
+        return profile === 'openai-directory' ? withChatGptVideoPlayback(recovery, principal) : recovery;
+      },
       buildGenerationResourceLinks,
     ),
   );

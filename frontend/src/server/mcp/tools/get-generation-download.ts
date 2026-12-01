@@ -7,6 +7,7 @@ import type { AgentPrincipal } from '@/server/agent-api/principal';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { runAgentTool } from '@/server/mcp/tool-result';
 import { getGenerationStatusInputSchema } from '@/server/mcp/tools/get-generation-status';
+import { extractedFrameDownload } from '@/server/mcp/generation-playback';
 import { resolveGenerationDownload } from '@/server/mcp/tools/present-generation';
 
 const generationDownloadOutputSchema = z.object({
@@ -50,7 +51,9 @@ export function registerGetGenerationDownloadTool(
       const recovery = await services.getGenerationStatus!({ jobId: input.jobId }, principal);
       return {
         jobId: recovery.jobId,
-        download: await resolveGenerationDownload(recovery, principal, services, input.outputRole),
+        download: await resolveGenerationDownload(recovery, principal, services, input.outputRole)
+          ?? (profile === 'openai-directory' && input.outputRole === 'last_frame'
+            ? extractedFrameDownload(recovery, principal) : null),
       };
     }),
   );

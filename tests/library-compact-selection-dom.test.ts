@@ -1181,6 +1181,30 @@ async function viewerLifecycleFixture(trashed = false) {
   };
 }
 
+test('a private video deep link waits for its exact output and stays closed after dismissal', async () => {
+  const f = await viewerLifecycleFixture();
+  try {
+    f.w.scope = { view: 'review', kind: 'video', jobId: 'target', sort: 'recent' };
+    const video = { ...f.assets[0], kind: 'video', jobId: 'target', url: '/fixture/target.mp4' };
+    f.w.assets = [{ ...video, jobId: 'other-job' }];
+    await f.render();
+    assert.equal(f.title(), null);
+    f.w.assets = [video, { ...f.assets[1], kind: 'video', jobId: 'target', url: '/fixture/alternate.mp4' }];
+    await f.render();
+    assert.equal(f.title(), null, 'multiple video outputs require a choice');
+    f.w.assets = [video];
+    await f.render();
+    assert.equal(f.title(), 'item-1');
+    const close = f.w.document.querySelector('[role=dialog] button[aria-label="Close"]');
+    await f.w.fx.act(async () => close.click());
+    f.w.assets = [{ ...video }];
+    await f.render();
+    assert.equal(f.title(), null);
+  } finally {
+    await f.close();
+  }
+});
+
 test('actual compact inspector permanently retires A→B→A filters while retaining sort and same-scope replacement', async () => {
   const f = await viewerLifecycleFixture();
   try {

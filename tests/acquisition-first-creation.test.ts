@@ -3,10 +3,22 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { safeInternalReturnTarget } from '../frontend/lib/auth-return-target';
 import { stageGuestCreation, consumeGuestCreation } from '../frontend/lib/guest-creation-continuation';
-import { canVisitorBrowseWorkspacePath } from '../frontend/lib/visitor-access';
+import { canVisitorBrowseWorkspacePath, isOwnedWorkspaceResultLink } from '../frontend/lib/visitor-access';
 import { activityLoadedJobs } from '../frontend/app/(core)/jobs/_lib/jobs-activity';
 import type { Job } from '../frontend/types/jobs';
 const read = (path: string) => readFileSync(path, 'utf8');
+
+test('a guest result link requires login with its job, media kind and reuse selection intact', () => {
+  for (const href of ['/app?job=portrait','/app/library?view=review&kind=image&job=portrait','/app/audio?job=sound&reuse=1']) {
+    const url = new URL(href, 'https://maxvideoai.com');
+    assert.equal(isOwnedWorkspaceResultLink(url.pathname, url.searchParams), true);
+    assert.equal(safeInternalReturnTarget(url.pathname + url.search), href);
+  }
+  for (const href of ['/app','/app?engine=wan','/app/library?kind=video','/app/studio?job=preview']) {
+    const url = new URL(href, 'https://maxvideoai.com');
+    assert.equal(isOwnedWorkspaceResultLink(url.pathname, url.searchParams), false);
+  }
+});
 
 test('continuations reject external and normalized authority redirects and retain legitimate context', () => {
   for (const candidate of ['//evil.test', '/\\evil.test', '/\n/evil.test', 'https://evil.test']) {

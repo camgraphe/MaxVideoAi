@@ -10,6 +10,8 @@ import {ownedMediaStorageKeyForUrl} from '@/server/storage';
 const id = z.string().min(1).max(256);
 const sourceSchema = z.union([
   z.object({type:z.literal('generation'),jobId:id}).strict(),
+  z.object({type:z.literal('generation-playback'),jobId:id}).strict(),
+  z.object({type:z.literal('generation-last-frame'),jobId:id}).strict(),
   z.object({type:z.literal('export'),exportId:id}).strict(),
   toolAssetRefSchema,
 ]);
@@ -45,9 +47,11 @@ function signedExpiry(url:string):number|null {
 }
 
 /** An optional, short-lived bearer link for Markdown. Never replaces native original media. */
-export function createMcpMediaLink(params:{
+type McpMediaLinkInput = {
   principal:AgentPrincipal;origin:string;source:McpMediaSource;url:string;expiresAt?:string|null;
-},now=Date.now()):string|null {
+};
+
+export function createMcpMediaGrant(params: McpMediaLinkInput, now = Date.now()) {
   try {
     if(params.principal.authMethod!=='oauth' || !params.principal.clientId)return null;
     const origin = parseTrustedAccountUrl(new URL('/account/connections',params.origin).href).origin;
@@ -62,11 +66,15 @@ export function createMcpMediaLink(params:{
     const payload = Buffer.from(JSON.stringify(claims)).toString('base64url');
     const link = new URL(MCP_MEDIA_LINK_PATH,origin);
     link.searchParams.set('token',`${payload}.${signature(payload).toString('base64url')}`);
-    return link.href;
+    return {url: link.href, expiresAt: new Date(exp * 1000).toISOString()};
   } catch {
     // A missing/invalid existing secret must not break completed media or invent a public URL.
     return null;
   }
+}
+
+export function createMcpMediaLink(params: McpMediaLinkInput, now = Date.now()): string | null {
+  return createMcpMediaGrant(params, now)?.url ?? null;
 }
 
 export function verifyMcpMediaToken(token:string,audience:string,now=Date.now()):McpMediaClaims|null {

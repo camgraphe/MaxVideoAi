@@ -15,6 +15,7 @@ import type {
 } from '@/server/agent-api/generation-status';
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import { GENERATION_RESULT_APP_URI } from '@/server/mcp/generation-result-app';
+import { withChatGptVideoPlayback } from '@/server/mcp/generation-playback';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { runAgentToolWithResourceLinks } from '@/server/mcp/tool-result';
 import { getGenerationStatusInputSchema } from '@/server/mcp/tools/get-generation-status';
@@ -155,7 +156,8 @@ export function registerPresentGenerationTool(
             jobId: recovery.jobId,
           });
         }
-        return { ...recovery, download };
+        const presented = profile === 'openai-directory' ? withChatGptVideoPlayback(recovery, principal) : recovery;
+        return { ...presented, download };
       },
       buildGenerationResourceLinks,
     ),
