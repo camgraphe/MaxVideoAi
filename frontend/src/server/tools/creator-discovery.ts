@@ -59,7 +59,8 @@ export function readCreatorToolDiscovery(options: { enabled: boolean; accountUrl
         webDeploymentGateOpen: webEnabled, editing: 'text, timing and style; no new transcription', exports: ['srt', 'vtt', 'mp4 from video source'] }]
         : profiles.filter(profile => profile.toolId === id).map(profile => ({ ...profile,
           webDeploymentGateOpen: webProfiles.find(candidate => candidate.id === profile.id)?.deploymentGateOpen === true })),
-      web: { url: new URL(`/app/tools/${id}`, origin).toString(), publicReleased: isCreatorToolPublic(id), executionGateOpen: webEnabled },
+      web: { url: new URL(`/app/tools/${id}`, origin).toString(), publicReleased: isCreatorToolPublic(id), executionGateOpen: id === 'video-focus-fix'
+        ? webProfiles.some(profile => profile.toolId === id && profile.deploymentGateOpen) : webEnabled },
     })),
     webTools: webToolHandoffs(origin),
     webHandoff: { startsOperation: false as const, transfersMedia: false as const,

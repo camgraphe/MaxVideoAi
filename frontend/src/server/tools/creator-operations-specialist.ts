@@ -21,8 +21,14 @@ import { prepareCreatorProfile } from './creator-profiles';
 import { creatorSpecialistProfile,prepareCreatorSpecialistProvider } from './creator-profiles-specialist';
 import { insertCreatorOperation,readCreatorOperation,type CreatorOperationSnapshot } from './creator-operations-store';
 import { submitCreatorSpecialistOnce,failCreatorSpecialist } from './creator-operations-specialist-provider';
+import type { quoteCreatorLipSync } from './creator-profiles-lipsync';
+import type { PreparedCreatorProfile } from './creator-profiles';
 
-const defaults={submit:submitCreatorSpecialistOnce,storageReady:isStorageConfigured,providerReady:()=>Boolean(ENV.FAL_API_KEY)};
+const defaults={submit:submitCreatorSpecialistOnce,storageReady:isStorageConfigured,providerReady:(provider: 'fal' | 'topaz') => Boolean(provider === 'fal' ? ENV.FAL_API_KEY : process.env.TOPAZ_API_KEY?.trim())};
+function quoteSpecialist(profile: ReturnType<typeof creatorSpecialistProfile>, prepared: PreparedCreatorProfile, tx: TransactionQueryExecutor, quote?: typeof quoteCreatorLipSync) {
+  const options = { pricingPolicy: { loadOverrides: () => loadPricingPolicyOverridesWithExecutor(tx, { lock: true }) } };
+  return quote ? quote(prepared.expectedDurationSec!, options) : profile.quote(prepared, options);
+}
 function repository(actor:GenerationActor){return createQuoteRepository(generationQuoteCodec,actor.authMethod==='studio-session'?{origin:actor.authMethod,projectId:actor.projectId}:{origin:actor.authMethod});}
 function requireReleased(enabled:boolean,profileId:string){if(!enabled||!creatorSpecialistProfile(profileId).isEnabled())throw new AgentApiError('ENGINE_UNAVAILABLE','This specialist profile requires qualification before activation.');}
 async function requireAccount(actor:GenerationActor,tx:TransactionQueryExecutor){if(await getActiveAccountRestrictionInExecutor(actor.userId,tx))throw new AgentApiError('ACCOUNT_RESTRICTED','This account cannot purchase generation.');}
@@ -32,13 +38,13 @@ async function verifySources(actor:GenerationActor,snapshot:CreatorOperationSnap
   for(const ref of snapshot.request.references){if(ref.kind!=='asset')throw new Error('Owned references required.');const asset=await resolveOwnedReferenceAssetForActor(actor,ref.assetId,{executor:tx});await resolveStudioMedia(actor.userId,{type:'asset',assetId:ref.assetId,kind:asset.mediaKind},(sql,params)=>tx.query(sql,params),{lockAsset:true});references.push({...asset,role:ref.role,...(ref.slot===undefined?{}:{slot:ref.slot})});}
   if(studioReferenceFingerprint(references)!==snapshot.referenceFingerprint)throw new AgentApiError('REFERENCE_INVALID','The selected media changed. Prepare a new quote.');
 }
-export async function prepareCreatorSpecialistQuote(actor:GenerationActor,snapshot:CreatorOperationSnapshot,enabled:boolean,dependencies:Partial<typeof defaults>&{quote?:ReturnType<typeof creatorSpecialistProfile>['quote'];onPrepared?:(quote:McpGenerationQuote,executor:TransactionQueryExecutor)=>Promise<void>}={}):Promise<PreparedGeneration>{
-  requireReleased(enabled,snapshot.profile.id);const profile=creatorSpecialistProfile(snapshot.profile.id);const deps={...defaults,quote:profile.quote,...dependencies};
-  if(!deps.storageReady()||!deps.providerReady())throw new AgentApiError('ENGINE_UNAVAILABLE','This specialist execution is not configured.');
+export async function prepareCreatorSpecialistQuote(actor:GenerationActor,snapshot:CreatorOperationSnapshot,enabled:boolean,dependencies:Partial<typeof defaults>&{quote?:typeof quoteCreatorLipSync;onPrepared?:(quote:McpGenerationQuote,executor:TransactionQueryExecutor)=>Promise<void>}={}):Promise<PreparedGeneration>{
+  requireReleased(enabled,snapshot.profile.id);const profile=creatorSpecialistProfile(snapshot.profile.id);const deps={...defaults,...dependencies};
+  if(!deps.storageReady()||!deps.providerReady(profile.provider))throw new AgentApiError('ENGINE_UNAVAILABLE','This specialist execution is not configured.');
   prepareCreatorSpecialistProvider(snapshot);
   return withDbTransaction(async tx=>{
     await requireAccount(actor,tx);await verifySources(actor,snapshot,tx);
-    const pricing=await deps.quote(snapshot.expectedDurationSec!,{pricingPolicy:{loadOverrides:()=>loadPricingPolicyOverridesWithExecutor(tx,{lock:true})}});
+    const pricing=await quoteSpecialist(profile,snapshot,tx,dependencies.quote);
     const spending=await checkMcpSpendingLimits({userId:actor.userId,priceCents:pricing.totalCents,currency:pricing.currency},{executor:tx});
     if(!spending.allowed)throw new AgentApiError('SPENDING_LIMIT_EXCEEDED','This operation exceeds your account spending controls.');
     const balance=await getWalletSummary(actor.userId,tx);
@@ -49,7 +55,7 @@ export async function prepareCreatorSpecialistQuote(actor:GenerationActor,snapsh
     return{quoteId:quote.quoteId,expiresAt:quote.expiresAt.toISOString(),requestHash:quote.requestHash,summary:quote.request,price:customerDisplayPrice(quote.priceCents,quote.currency),balance:{beforeCents:balance.balanceCents,afterCents:balance.balanceCents-quote.priceCents},fundingMode:'wallet',confirmationRequired:true,topupRequired:balance.balanceCents<quote.priceCents};
   });
 }
-export async function confirmCreatorSpecialist(actor:GenerationActor,operationId:string,enabled:boolean,dependencies:Partial<typeof defaults>&{quote?:ReturnType<typeof creatorSpecialistProfile>['quote']}={}):Promise<void>{
+export async function confirmCreatorSpecialist(actor:GenerationActor,operationId:string,enabled:boolean,dependencies:Partial<typeof defaults>&{quote?:typeof quoteCreatorLipSync}={}):Promise<void>{
   const deps={...defaults,...dependencies};const quotes=repository(actor);const owner={quoteId:operationId,userId:actor.userId,oauthClientId:actor.clientId};
   const preferredCurrency=await getUserPreferredCurrency(actor.userId);
   const claimed=await withDbTransaction(async tx=>{
@@ -59,17 +65,17 @@ export async function confirmCreatorSpecialist(actor:GenerationActor,operationId
     if(quote.jobId)return null;
     requireReleased(enabled,operation.profile_id);
     const profile=creatorSpecialistProfile(operation.profile_id);
-    if(!deps.providerReady()||!deps.storageReady())throw new AgentApiError('ENGINE_UNAVAILABLE','This specialist execution is not configured.');
+    if(!deps.providerReady(profile.provider)||!deps.storageReady())throw new AgentApiError('ENGINE_UNAVAILABLE','This specialist execution is not configured.');
     if(quote.state!=='prepared'||quote.expiresAt<=databaseNow)throw new AgentApiError('QUOTE_EXPIRED','Prepare a new quote.');
     const prepared=prepareCreatorProfile(operation.snapshot.input,operation.snapshot.sources);
     if(prepared.profile.id!==operation.profile_id||prepared.profile.revision!==operation.profile_revision||hashCanonicalGenerationRequest(prepared.request)!==quote.requestHash||operation.request_hash!==quote.requestHash)throw new AgentApiError('QUOTE_EXPIRED','The tool profile changed. Prepare a new quote.');
     await requireAccount(actor,tx);await verifySources(actor,operation.snapshot,tx);
-    const pricing=await (dependencies.quote??profile.quote)(prepared.expectedDurationSec!,{pricingPolicy:{loadOverrides:()=>loadPricingPolicyOverridesWithExecutor(tx,{lock:true})}});
+    const pricing=await quoteSpecialist(profile,prepared,tx,dependencies.quote);
     if(pricing.totalCents!==quote.priceCents||pricing.currency!==quote.currency||stableJson(pricing)!==stableJson(quote.pricingSnapshot.canonicalPricing))throw new AgentApiError('QUOTE_EXPIRED','The price changed. Prepare a new quote.');
     const spending=await checkMcpConfirmationSpendingLimits({userId:actor.userId,priceCents:quote.priceCents,currency:quote.currency},{executor:tx});
     if(!spending.allowed)throw new AgentApiError('SPENDING_LIMIT_EXCEEDED','This operation exceeds your account spending controls.');
     const pricingJson=JSON.stringify(pricing);
-    const inserted=await createInitialVideoJobInExecutor(tx,{jobId:operationId,userId:actor.userId,paymentMode:'wallet',walletReservation:'reserve',funding:{kind:'wallet',reservation:'reserve'},preferredCurrency,resolvedCurrencyLower:quote.currency.toLowerCase(),pendingReceipt:{userId:actor.userId,jobId:operationId,amountCents:quote.priceCents,currency:quote.currency,description:profile.label,snapshot:pricing,applicationFeeCents:null,vendorAccountId:pricing.vendorAccountId??null},jobInsert:{jobId:operationId,userId:actor.userId,engineId:profile.engineId,engineLabel:profile.label,durationSec:Math.ceil(prepared.expectedDurationSec!),prompt:prepared.request.prompt,thumbUrl:'/assets/frames/thumb-1x1.svg',aspectRatio:null,hasAudio:prepared.audioPolicy==='preserve',canUpscale:false,previewFrame:'/assets/frames/thumb-1x1.svg',batchId:null,groupId:null,iterationIndex:null,iterationCount:null,renderIdsJson:null,heroRenderId:null,localKey:null,message:null,etaSeconds:null,etaLabel:null,provider:'fal',finalPriceCents:quote.priceCents,pricingSnapshotJson:pricingJson,costBreakdownJson:null,settingsSnapshotJson:JSON.stringify({toolId:prepared.input.toolId,creatorOperationId:operationId,profileId:prepared.profile.id}),currency:quote.currency,vendorAccountId:pricing.vendorAccountId??null,paymentStatus:'paid_wallet',stripePaymentIntentId:null,stripeChargeId:null,visibility:'private',indexable:false}});
+    const inserted=await createInitialVideoJobInExecutor(tx,{jobId:operationId,userId:actor.userId,paymentMode:'wallet',walletReservation:'reserve',funding:{kind:'wallet',reservation:'reserve'},preferredCurrency,resolvedCurrencyLower:quote.currency.toLowerCase(),pendingReceipt:{userId:actor.userId,jobId:operationId,amountCents:quote.priceCents,currency:quote.currency,description:profile.label,snapshot:pricing,applicationFeeCents:null,vendorAccountId:pricing.vendorAccountId??null},jobInsert:{jobId:operationId,userId:actor.userId,engineId:profile.engineId,engineLabel:profile.label,durationSec:Math.ceil(prepared.expectedDurationSec!),prompt:prepared.request.prompt,thumbUrl:'/assets/frames/thumb-1x1.svg',aspectRatio:null,hasAudio:prepared.audioPolicy==='preserve',canUpscale:false,previewFrame:'/assets/frames/thumb-1x1.svg',batchId:null,groupId:null,iterationIndex:null,iterationCount:null,renderIdsJson:null,heroRenderId:null,localKey:null,message:null,etaSeconds:null,etaLabel:null,provider:profile.provider,finalPriceCents:quote.priceCents,pricingSnapshotJson:pricingJson,costBreakdownJson:null,settingsSnapshotJson:JSON.stringify({toolId:prepared.input.toolId,creatorOperationId:operationId,profileId:prepared.profile.id}),currency:quote.currency,vendorAccountId:pricing.vendorAccountId??null,paymentStatus:'paid_wallet',stripePaymentIntentId:null,stripeChargeId:null,visibility:'private',indexable:false}});
     if(inserted.kind!=='created')throw new Error('Unexpected existing job.');
     const accepted=await quotes.claimPreparedQuote({...owner,jobId:operationId},{executor:tx,claimedAt:databaseNow});
     if(!accepted)throw new Error('Quote claim failed.');
@@ -78,7 +84,7 @@ export async function confirmCreatorSpecialist(actor:GenerationActor,operationId
   });
   if(!claimed)return;
   // Exactly one POST follows the durable reservation; duplicates only observe the claimed quote.
-  const outcome=await deps.submit(prepareCreatorSpecialistProvider(claimed));
+  const outcome=await deps.submit(prepareCreatorSpecialistProvider(claimed), undefined, undefined, actor.userId);
   if(outcome.kind==='rejected'){await failCreatorSpecialist(actor,operationId,'The provider rejected this operation.');return;}
   await withDbTransaction(async tx=>{
     // Confirmation always locks quote before operation. Keep that order while recording

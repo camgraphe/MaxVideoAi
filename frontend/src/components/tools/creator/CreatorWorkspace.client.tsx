@@ -19,6 +19,7 @@ import { CreatorMediaPreview } from './CreatorMediaPreview';
 import { CreatorVideoComparison } from './CreatorVideoComparison.client';
 import { CreatorOperationPanel } from './CreatorOperationPanel';
 import { useCreatorOperation } from './useCreatorOperation';
+import { videoFocusWorkspaceCopy } from './video-focus-fix-workspace-copy';
 import { creatorWorkspaceCopy } from './creator-workspace-copy';
 import styles from './creator-workspace.module.css';
 
@@ -33,7 +34,7 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
   const [motionProfileId,setMotionProfileId] = useState(motionControlEnabled ? 'motion-kling-v3-v1' : 'motion-wan-reference-v1');
   const [settings,setSettings] = useState<Record<string,string>>(() => ({ ...CREATOR_DEFAULT_SETTINGS[toolId] }));
   const [sources,setSources] = useState<Partial<Record<Role,CreatorSource>>>({}), [segments,setSegments] = useState<Partial<Record<Role,SegmentDraft>>>({});
-  const [uploadBusy,setUploadBusy] = useState(false), [view,setView] = useState<'source'|'result'|'compare'>(toolId === 'product-video-editor' ? 'compare' : 'result');
+  const [uploadBusy,setUploadBusy] = useState(false), [view,setView] = useState<'source'|'result'|'compare'>(toolId === 'product-video-editor' || toolId === 'video-focus-fix' ? 'compare' : 'result');
   const [validation,setValidation] = useState(false), [unavailableSources,setUnavailableSources] = useState<Role[]>([]);
   useEffect(() => {
     const snapshot = operation.readContext, input = creatorOperationInputSchema.safeParse(snapshot?.input);
@@ -49,13 +50,16 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
   }, [operation.readContext,toolId,copy.source]);
   const disabled = operation.busy || operation.running || uploadBusy;
   const photo = toolId === 'product-photo-editor', lip = toolId === 'lip-sync', motion = toolId === 'motion-transfer';
-  const profileId = motion ? motionProfileId : lip ? settings.mode === 'video' ? 'lip-video-wan-v1' : 'lip-photo-wan-v1' : photo ? settings.model === 'nano-banana-2' ? 'product-photo-nano-v1' : 'product-photo-gpt-v1' : 'product-video-wan-v1';
+  const focus = toolId === 'video-focus-fix';
+  const focusCopy = videoFocusWorkspaceCopy(locale);
+  const supportsComparison = focus || toolId === 'product-video-editor';
+  const profileId = focus ? 'focus-topaz-proteus-v1' : motion ? motionProfileId : lip ? settings.mode === 'video' ? 'lip-video-wan-v1' : 'lip-photo-wan-v1' : photo ? settings.model === 'nano-banana-2' ? 'product-photo-nano-v1' : 'product-photo-gpt-v1' : 'product-video-wan-v1';
   const profile = profiles?.find(value => value.id === profileId);
-  const sourceKind = toolId === 'product-video-editor' || (lip && settings.mode === 'video') ? 'video' : 'image';
+  const sourceKind = supportsComparison || (lip && settings.mode === 'video') ? 'video' : 'image';
   const output = operation.result?.outputs[0], source = sources.source;
   const outputReadUrl = output?.readUrl === undefined ? output?.originalUrl : output.readUrl;
   const outputPoster = output?.thumbnailReadUrl === undefined ? output?.thumbnailUrl : output.thumbnailReadUrl;
-  useEffect(() => { if (operation.result) setView(toolId === 'product-video-editor' ? 'compare' : 'result'); }, [operation.result,toolId]);
+  useEffect(() => { if (operation.result) setView(supportsComparison ? 'compare' : 'result'); }, [operation.result,supportsComparison]);
   const videoClosed = lip && settings.mode === 'video' && !lipVideoEnabled;
   function changed() { operation.invalidate(); setValidation(false); }
   function changeSettings(patch: Record<string,string>) {
@@ -73,8 +77,8 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
   const block = creatorOperationInputSchema.safeParse({ version:1,toolId,profileId,inputs,settings });
   const lipTiming = lip ? getCreatorLipTiming(settings.mode, sources, segments) : undefined;
   const timingError = lipTiming ? creatorLipTimingMessage(locale, lipTiming) : undefined;
-  const sourceLabel = photo ? experience.photoSource : lip ? sourceKind === 'video' ? experience.lipVideoSource : experience.portraitSource : motion ? experience.characterSource : experience.videoSource;
-  const sourceHint = photo ? experience.photoHint : lip ? sourceKind === 'video' ? experience.videoHint : experience.faceHint : motion ? experience.characterHint : experience.videoHint;
+  const sourceLabel = focus ? focusCopy.source : photo ? experience.photoSource : lip ? sourceKind === 'video' ? experience.lipVideoSource : experience.portraitSource : motion ? experience.characterSource : experience.videoSource;
+  const sourceHint = focus ? focusCopy.hint : photo ? experience.photoHint : lip ? sourceKind === 'video' ? experience.videoHint : experience.faceHint : motion ? experience.characterHint : experience.videoHint;
   const disabledReason = !userId ? copy.signIn : !executionEnabled ? copy.executionClosed : videoClosed ? copy.videoClosed : profile?.deploymentGateOpen === false ? copy.unavailable : !source ? experience.chooseSource : lip && !sources.audio ? experience.needAudio : motion && !sources.motion ? experience.needMotion : !block.success ? copy.validation : timingError;
   const sourcePicker = (role: Role,kind: 'image'|'video'|'audio') => <div key={role}>
     <CreatorSourcePicker intent={JSON.stringify([toolId,profileId,settings.mode,role])} userId={userId} locale={locale} kind={kind} label={role === 'source' ? sourceLabel : copy.sourceLabels[role]} hint={role === 'source' ? sourceHint : role === 'audio' ? experience.audioHint : role === 'motion' ? experience.motionHint : experience.styleHint} source={sources[role] ?? null} disabled={disabled}
@@ -83,7 +87,7 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
     {kind !== 'image' && sources[role] ? <CreatorSegmentFields locale={locale} role={role} source={sources[role]!} value={segments[role]} disabled={disabled} onChange={range => { changed(); setSegments(value => ({ ...value,[role]:range })); }} /> : null}
   </div>;
   const displayedResult = view !== 'source' && output;
-  const canCompare = toolId === 'product-video-editor' && source && output?.kind === 'video' && outputReadUrl;
+  const canCompare = supportsComparison && source && output?.kind === 'video' && outputReadUrl;
   const selectedRange = segments.source?.enabled ? segments.source : undefined;
   return <CreatorWorkbench locale={locale} toolId={toolId} title={copy.titles[toolId]} activeStep={output || operation.running ? 2 : source ? 1 : 0}
     source={<div className={styles.sourceGroup} data-paired={lip || motion}>{lip ? <div className={styles.segmented}>{(['photo','video'] as const).map(mode => <button type="button" key={mode} aria-pressed={settings.mode === mode} disabled={disabled} onClick={() => changeSettings({mode})}>{copy[mode]}</button>)}</div> : null}
@@ -98,7 +102,7 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
     </div>}
     preview={<div className={styles.stage}>{operation.running ? <div className={styles.stageStatus} role="status"><Loader2 size={18} className={styles.spinner} aria-hidden="true" />{operation.needsAttention ? copy.verifying : copy.working}</div> : output ? <div className={styles.stageStatus} role="status"><CheckCircle2 size={18} aria-hidden="true" />{experience.resultReady}</div> : null}{source || output ? <><div className={styles.stageHeading}><div className={styles.segmented}>
       {(['source','result'] as const).map(mode => <button type="button" key={mode} aria-pressed={(output ? view : 'source') === mode} disabled={mode === 'result' ? !output : !source} onClick={() => setView(mode)}>{mode === 'source' ? copy.original : copy.result}</button>)}
-      {toolId === 'product-video-editor' ? <button type="button" aria-pressed={Boolean(canCompare && view === 'compare')} disabled={!canCompare} onClick={() => setView('compare')}>{copy.compare}</button> : null}
+      {supportsComparison ? <button type="button" aria-pressed={Boolean(canCompare && view === 'compare')} disabled={!canCompare} onClick={() => setView('compare')}>{copy.compare}</button> : null}
     </div></div>{canCompare && view === 'compare' ? <CreatorVideoComparison key={operation.readRevision} locale={locale} sourceMedia={source} sourceUrl={source.url} resultUrl={outputReadUrl!} sourcePoster={source.thumbnailUrl} resultPoster={outputPoster} sourceStartSec={selectedRange ? Number(selectedRange.start) : 0} sourceEndSec={selectedRange ? Number(selectedRange.end) : undefined} onRetry={operation.running ? undefined : operation.retry} /> : <CreatorMediaPreview key={operation.readRevision} locale={locale} source={displayedResult ? undefined : source} url={displayedResult ? outputReadUrl ?? undefined : source?.url} kind={displayedResult ? output.kind : sourceKind} poster={displayedResult ? outputPoster : source?.thumbnailUrl} name={source?.name} unavailable={Boolean(displayedResult && !outputReadUrl)} onRetry={displayedResult ? operation.retry : undefined} />}</> : <CreatorInspiration locale={locale} toolId={toolId} />}
       {sources.audio && !displayedResult ? <div className={styles.actions}><CreatorMediaPreview locale={locale} source={sources.audio} url={sources.audio.url} kind="audio" name={copy.audio} /></div> : null}
       {sources.motion && !displayedResult ? <><p className={styles.stageHeading}>{copy.sourceLabels.motion}</p><CreatorMediaPreview locale={locale} source={sources.motion} url={sources.motion.url} kind="video" poster={sources.motion.thumbnailUrl} /></> : null}
@@ -106,7 +110,7 @@ export function CreatorSession({ toolId, userId, locale, lipVideoEnabled = true,
         <MediaDestinationActions presentation="creator" locale={locale} userId={userId} asset={{id:output.asset.type === 'asset' ? output.asset.assetId : output.asset.outputId,url:output.originalUrl,kind:output.kind,thumbUrl:output.thumbnailUrl,jobId:operation.result!.jobId,sourceOutputId:output.asset.type === 'job-output' ? output.asset.outputId : null}} />
       </div><button type="button" className={styles.startAnother} disabled={disabled} onClick={operation.reset}><RotateCcw size={16} aria-hidden="true" />{copy.newResult}</button></div> : null}
     </div>}
-  >{!executionEnabled ? <p className={styles.notice} role="status">{copy.executionClosed}</p> : null}{!userId ? <ToolAuthNotice locale={locale} path={`/app/tools/${toolId}`} /> : null}
+  >{(!executionEnabled || (focus && profile?.deploymentGateOpen === false)) ? <p className={styles.notice} role="status">{focus ? focusCopy.unavailable : copy.executionClosed}</p> : null}{!userId ? <ToolAuthNotice locale={locale} path={`/app/tools/${toolId}`} /> : null}
     <ToolMediaHandoff userId={userId} destination={toolId} locale={locale} disabled={disabled} onSelect={asset => {
       const role: Role = lip && asset.kind === 'audio' ? 'audio' : motion && asset.kind === 'video' ? 'motion' : 'source';
       if (lip && role === 'source') {

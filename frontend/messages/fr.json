@@ -234,7 +234,8 @@
           "lip-sync": "Lip Sync",
           "product-photo-editor": "Retouche photo produit",
           "product-video-editor": "Retouche vidéo produit",
-          "motion-transfer": "Motion Transfer"
+          "motion-transfer": "Motion Transfer",
+          "video-focus-fix": "Correction du flou vidéo"
         },
         "heading": "Préparez votre prochaine scène.",
         "intro": "Créez vos références, changez un angle et soignez les détails.",

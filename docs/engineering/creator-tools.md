@@ -371,3 +371,31 @@ Run focused `creator-*`, `subtitles-*` and relevant existing Toolbox/Studio test
 The new runtime, migration and pricing owners select all required Quality CI lanes.
 Use the normal GitHub delivery and domain-alignment procedure; never deploy the
 shared Desktop checkout.
+
+## Video blur correction
+
+The shared marketing page explains optical defocus and motion blur and links to
+both tools. Video Focus Fix accepts one owned video or an explicit passage and
+uses Proteus `prob-4` with `Normal` or `Strong` Focus Fix. Motion blur still uses
+its own finishing profile. The public comparison illustration is simulated.
+The authenticated workbench compares the actual original and saved result.
+
+The specialist uses the documented Topaz Video Express API. After the wallet
+quote is claimed, it sends one request with a short-lived URL for the prepared
+owned video. The creator worker observes that request, saves its video and
+remuxes the selected source sound when present. A result with unexpected
+resolution, frame rate or duration fails finalization. A lost acknowledgement
+never starts a replacement render. The web and MCP paths reuse the same scoped
+creator operation, and MCP purchase remains subject to its own capability gate.
+
+Apply `110_creator_video_focus_fix.sql` before enabling the tool. Confirm that
+the Topaz agreement covers live processing for MaxVideoAI customers, as required
+by [Topaz's API license](https://www.topazlabs.com/eula). Set `TOPAZ_API_KEY` on
+the server for the direct API. Configure the account's cost per Topaz credit in USD cents with
+`CREATOR_FOCUS_FIX_CREDIT_COST_CENTS`. The supplier estimate uses the measured
+frame count, source dimensions, a bounded output bitrate and Topaz's published
+Proteus credit formula. It feeds the existing creator commercial policy. Record
+the direct Topaz video and audio data transfer in the subprocessor inventory
+before introducing it to customers.
+Capture an owned before/after and confirm supplier spend, cadence, sound and
+wallet settlement before enabling `CREATOR_FOCUS_FIX_ENABLED=1`.

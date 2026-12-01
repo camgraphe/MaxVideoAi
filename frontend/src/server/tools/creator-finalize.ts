@@ -28,6 +28,15 @@ export function validateCreatorFinalFacts(prepared:PreparedCreatorProfile,facts:
   if(facts.kind!==prepared.request.surface) throw new CreatorFinalizationError('The generated media kind is invalid.');
   if(facts.kind==='video') {
     try {validateCreatorOutputTiming(prepared.expectedDurationSec!,facts.durationSec,facts.fps);} catch {throw new CreatorFinalizationError('Output duration differs from the selected segment. No audio was cut or looped.');}
+    if (prepared.input.toolId === 'video-focus-fix') {
+      const source = prepared.sources.find(entry => entry.input.role === 'source')?.facts;
+      // Topaz rounds dimensions to a multiple of four; never accept an upscale, crop or cadence conversion.
+      if (!source?.width || !source.height || !source.fps || !facts.width || !facts.height || !facts.fps
+        || Math.abs(facts.width - source.width) > 3 || Math.abs(facts.height - source.height) > 3
+        || Math.abs(facts.fps - source.fps) > 0.02) {
+        throw new CreatorFinalizationError('Focus correction changed the video geometry or cadence.');
+      }
+    }
     if(facts.hasAudio!==(prepared.audioPolicy==='preserve')) throw new CreatorFinalizationError('The output audio policy could not be preserved.');
     if(facts.hasAudio) {
       try {validateCreatorOutputTiming(prepared.expectedDurationSec!,facts.audioDurationSec??null,facts.fps);} catch {throw new CreatorFinalizationError('The output audio duration could not be preserved.');}

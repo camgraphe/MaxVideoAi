@@ -12,6 +12,7 @@ const expectedVisuals = [
   'restore-video',
   'denoise',
   'fix-blur',
+  'video-focus-fix',
   'smooth-motion',
 ] as const;
 
@@ -25,7 +26,7 @@ test('every quick tool has its own production-ready artwork', async () => {
   assert.equal(new Set(assetPaths).size, expectedVisuals.length, 'quick tools should not share generic artwork');
 
   for (const assetPath of assetPaths) {
-    assert.match(assetPath, /^\/assets\/tools\/catalogue\/[a-z-]+\.webp$/);
+    assert.match(assetPath, /^\/assets\/tools\/(?:catalogue\/[a-z-]+|creator-art\/video-focus-fix-640)\.webp$/);
     const diskPath = join(root, 'frontend/public', assetPath);
     assert.equal(existsSync(diskPath), true, `${assetPath} should be shipped with the app`);
     assert.ok(statSync(diskPath).size > 20_000, `${assetPath} should be a finished raster asset`);

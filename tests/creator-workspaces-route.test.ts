@@ -13,7 +13,7 @@ test('creator route gates new execution, preserves owned recovery entry and keep
     '@/components/tools/creator/CreatorWorkspace.client':'export default function CreatorWorkspace(){}',
     '@/components/tools/creator/SubtitleWorkspace.client':'export default function SubtitleWorkspace(){}',
     '@/components/tools/FinishingWorkspace':'export default function FinishingWorkspace(){}',
-    '@/lib/toolbox/creator-tools':"export const CREATOR_TOOL_IDS=['lip-sync','product-photo-editor','product-video-editor','motion-transfer'];",
+    '@/lib/toolbox/creator-tools':"export const CREATOR_TOOL_IDS=['lip-sync','product-photo-editor','product-video-editor','motion-transfer','video-focus-fix'];",
     '@/server/tools/creator-availability':'export const isCreatorExecutionEnabled=()=>globalThis.fixtureCreatorEnabled;',
     '@/server/tools/creator-profiles':'export const isCreatorLipVideoEnabled=()=>false;export const isCreatorMotionControlEnabled=()=>false;export const listCreatorToolProfiles=({enabled})=>[{toolId:"lip-sync",id:"lip-video-wan-v1",available:enabled},{toolId:"motion-transfer",id:"motion-wan-v1",available:enabled}];',
   };
@@ -23,6 +23,10 @@ test('creator route gates new execution, preserves owned recovery entry and keep
   (globalThis as any).fixtureCreatorEnabled=false;(globalThis as any).fixtureLipEnabled=false;
   try{
     for(const tool of ['subtitles','lip-sync','product-photo-editor','product-video-editor','motion-transfer'])await assert.rejects(page(tool),/NOT_FOUND/);
+    const focus = await page('video-focus-fix');
+    assert.equal(focus.type.name, 'CreatorWorkspace');
+    assert.equal(focus.props.toolId, 'video-focus-fix');
+    assert.equal(focus.props.executionEnabled, false);
     const doc=await page('subtitles',{document:'captions-1',revision:'3'});assert.equal(doc.type.name,'SubtitleWorkspace');assert.equal(doc.props.executionEnabled,false);assert.deepEqual(doc.props.initialDocument,{id:'captions-1',revision:3});
     const op='12345678-1234-4234-8234-123456789abc',recovery=await page('lip-sync',{operation:op});assert.equal(recovery.props.initialOperationId,op);assert.equal(recovery.props.executionEnabled,false);
     await assert.rejects(page('subtitles',{document:['one','two']}),/NOT_FOUND/);await assert.rejects(page('subtitles',{document:'one',revision:['1']}),/NOT_FOUND/);await assert.rejects(page('lip-sync',{operation:'invalid'}),/NOT_FOUND/);

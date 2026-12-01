@@ -22,6 +22,7 @@ const en = {
     subtitles: 'Make every word easy to follow.', 'lip-sync': 'Give your portrait a voice.',
     'product-photo-editor': 'Your product deserves another scene.', 'product-video-editor': 'A fresh setting for your product in motion.',
     'motion-transfer': 'Give your character a new performance.',
+    'video-focus-fix': 'Recover detail in a soft shot.',
   },
   descriptions: {
     subtitles: 'Import a video or audio file. Edit the words, style your captions, then export.',
@@ -29,11 +30,13 @@ const en = {
     'product-photo-editor': 'A new setting, a different light. Start with your product photo.',
     'product-video-editor': 'Change the background, lighting or visual style of your product clip.',
     'motion-transfer': 'Pair a character photo with a video that guides its movement.',
+    'video-focus-fix': 'Correct slightly missed focus in an existing camera shot.',
   },
   artHints: {
     subtitles: 'Add your media to create and edit its captions.', 'lip-sync': 'Add your face and audio to create your own version.',
     'product-photo-editor': 'Add your photo to create your first version.', 'product-video-editor': 'Add your clip and describe the change you have in mind.',
     'motion-transfer': 'Choose your character and the movement you want to follow.',
+    'video-focus-fix': 'Add your camera original and choose a correction strength.',
   },
   placeholders: {
     'product-photo-editor': 'A sculptural setting, warm side lighting…', 'product-video-editor': 'A darker background with soft, warm lighting…',
@@ -63,6 +66,7 @@ const fr: Copy = {
     subtitles: 'Chaque mot mérite d’être suivi.', 'lip-sync': 'Donnez une voix à votre portrait.',
     'product-photo-editor': 'Votre produit mérite une autre scène.', 'product-video-editor': 'Un nouveau décor pour votre produit en mouvement.',
     'motion-transfer': 'Donnez une nouvelle performance à votre personnage.',
+    'video-focus-fix': 'Récupérez un plan légèrement flou.',
   },
   descriptions: {
     subtitles: 'Importez une vidéo ou un audio. Modifiez le texte, choisissez le style, puis exportez.',
@@ -70,11 +74,13 @@ const fr: Copy = {
     'product-photo-editor': 'Un nouveau décor, une nouvelle lumière. Partez de votre photo.',
     'product-video-editor': 'Changez le décor, la lumière ou le style visuel de votre vidéo produit.',
     'motion-transfer': 'Associez une photo du personnage à une vidéo qui guide son mouvement.',
+    'video-focus-fix': 'Rattrapez un défaut de mise au point sur un plan filmé.',
   },
   artHints: {
     subtitles: 'Ajoutez votre média pour créer et modifier ses sous-titres.', 'lip-sync': 'Ajoutez votre visage et votre audio pour créer votre version.',
     'product-photo-editor': 'Ajoutez votre photo pour créer votre première version.', 'product-video-editor': 'Ajoutez votre clip et décrivez le changement souhaité.',
     'motion-transfer': 'Choisissez votre personnage et le mouvement à suivre.',
+    'video-focus-fix': 'Importez votre plan et choisissez l’intensité de la correction.',
   },
   placeholders: {
     'product-photo-editor': 'Un décor sculptural, une lumière rasante…', 'product-video-editor': 'Un fond plus sombre et une lumière douce, chaleureuse…',
@@ -103,6 +109,7 @@ const es: Copy = {
     subtitles: 'Haz que cada palabra se entienda.', 'lip-sync': 'Dale voz a tu retrato.',
     'product-photo-editor': 'Tu producto merece otro escenario.', 'product-video-editor': 'Un nuevo escenario para tu producto en movimiento.',
     'motion-transfer': 'Dale una nueva actuación a tu personaje.',
+    'video-focus-fix': 'Recupera detalle en un plano desenfocado.',
   },
   descriptions: {
     subtitles: 'Importa un vídeo o audio. Edita las palabras, elige el estilo y exporta.',
@@ -110,11 +117,13 @@ const es: Copy = {
     'product-photo-editor': 'Un nuevo escenario, otra luz. Empieza con tu foto.',
     'product-video-editor': 'Cambia el fondo, la iluminación o el estilo de tu vídeo de producto.',
     'motion-transfer': 'Combina la foto de un personaje con un vídeo que guíe su movimiento.',
+    'video-focus-fix': 'Corrige un ligero error de enfoque en un plano ya grabado.',
   },
   artHints: {
     subtitles: 'Añade tu archivo para crear y editar sus subtítulos.', 'lip-sync': 'Añade un rostro y un audio para crear tu versión.',
     'product-photo-editor': 'Añade tu foto para crear tu primera versión.', 'product-video-editor': 'Añade tu clip y describe el cambio que imaginas.',
     'motion-transfer': 'Elige tu personaje y el movimiento que quieres seguir.',
+    'video-focus-fix': 'Sube el plano y elige la intensidad de la corrección.',
   },
   placeholders: {
     'product-photo-editor': 'Un escenario escultural, luz lateral cálida…', 'product-video-editor': 'Un fondo más oscuro con luz suave y cálida…',

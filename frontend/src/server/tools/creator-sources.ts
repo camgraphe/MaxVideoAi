@@ -10,6 +10,8 @@ import { createUploadVideoThumbnail, createUploadImageThumbnail } from '@/server
 import { downloadCreatorMedia, inspectCreatorBytes, trimCreatorBytes, validateCreatorSegment, withCreatorMediaSlot } from './creator-segment-media';
 import { prepareCreatorProfile, isCreatorLipVideoEnabled, isCreatorMotionControlEnabled, type CreatorMediaFacts, type CreatorResolvedSource } from './creator-profiles';
 
+import { isCreatorFocusFixEnabled } from './creator-focus-topaz';
+
 export const creatorSourceFingerprint = (media: StudioResolvedMedia): string => createHash('sha256').update(JSON.stringify({id:media.id,ref:media.ref,url:media.url,kind:media.kind,mime:media.mime,sizeBytes:media.sizeBytes,width:media.width,height:media.height,durationSec:media.durationSec})).digest('hex');
 export type CreatorSourcesDependencies = {
   resolve: typeof resolveStudioMedia;
@@ -68,6 +70,7 @@ export async function resolveCreatorSources(input: CreatorOperationInput, userId
 export async function prepareCreatorOperation(value: unknown, userId: string, dependencies: Partial<CreatorSourcesDependencies> = {}) {
   if (!userId) throw new AgentApiError('AUTH_REQUIRED','Authenticate before preparing a tool.');
   const input = creatorOperationInputSchema.parse(value);
+  if (input.toolId === 'video-focus-fix' && !isCreatorFocusFixEnabled()) throw new AgentApiError('ENGINE_UNAVAILABLE', 'Focus correction is currently unavailable.');
   // Reject closed profiles before performing storage work. Duration compatibility is validated again in the profile.
   if (input.profileId==='motion-kling-v3-v1'&&!isCreatorMotionControlEnabled()) throw new AgentApiError('ENGINE_UNAVAILABLE','This specialist profile requires qualification.');
   if (input.toolId === 'product-photo-editor' && (input.settings.preservation === 'pixels' || input.inputs.some(entry=>entry.role==='mask'))) throw new AgentApiError('ENGINE_UNAVAILABLE','Pixel or masked preservation requires qualification.');

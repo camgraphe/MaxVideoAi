@@ -44,6 +44,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
          AND engine_id IS DISTINCT FROM 'toolbox-subtitles'
           AND engine_id IS DISTINCT FROM 'toolbox-lip-sync'
           AND engine_id IS DISTINCT FROM 'toolbox-motion-control'
+          AND engine_id IS DISTINCT FROM 'toolbox-focus-fix'
 	       AND status IN ('pending', 'queued', 'running', 'processing', 'in_progress')
      ORDER BY updated_at ASC
      LIMIT 10`
@@ -53,7 +54,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
   let updates = 0;
 
   for (const job of rows) {
-    if (job.surface === 'audio' || job.engine_id === 'toolbox-finishing' || job.engine_id === 'toolbox-subtitles' || job.engine_id === 'toolbox-lip-sync' || job.engine_id === 'toolbox-motion-control' || job.engine_id.startsWith('audio-')) {
+    if (job.surface === 'audio' || job.engine_id === 'toolbox-finishing' || job.engine_id === 'toolbox-subtitles' || job.engine_id === 'toolbox-lip-sync' || job.engine_id === 'toolbox-motion-control' || job.engine_id === 'toolbox-focus-fix' || job.engine_id.startsWith('audio-')) {
       continue;
     }
 
@@ -370,6 +371,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
          AND engine_id IS DISTINCT FROM 'toolbox-subtitles'
           AND engine_id IS DISTINCT FROM 'toolbox-lip-sync'
           AND engine_id IS DISTINCT FROM 'toolbox-motion-control'
+          AND engine_id IS DISTINCT FROM 'toolbox-focus-fix'
         AND status = 'completed'
         AND video_url ILIKE '%.fal.media/%'
         AND updated_at > NOW() - INTERVAL '7 days'

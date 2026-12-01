@@ -9,5 +9,5 @@ export function CreatorArtwork({ id, alt, priority = false, className, sizes = '
   // Authored WebP variants are already bounded/responsive; no second optimizer request.
   // eslint-disable-next-line @next/next/no-img-element
   return <img className={className} src={`${base}-960.webp`} srcSet={`${base}-640.webp 640w, ${base}-960.webp 960w, ${base}-1536.webp 1536w`}
-    sizes={sizes} width={1536} height={1024} alt={alt} loading={priority ? 'eager' : 'lazy'} {...priority ? { fetchpriority: 'high' } : {}} decoding="async" />;
+    sizes={sizes} width={1536} height={1024} alt={alt} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} decoding="async" />;
 }

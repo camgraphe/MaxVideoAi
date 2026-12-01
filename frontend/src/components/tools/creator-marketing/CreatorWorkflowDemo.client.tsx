@@ -8,7 +8,7 @@ import { CreatorRealResultDemo } from './CreatorRealResultDemo';
 import { SubtitleResultDemo } from './SubtitleResultDemo.client';
 
 /** Local presentation controls never upload, quote or start a generation. */
-export function CreatorWorkflowDemo({ id, labels, locale = 'en' }: { id: CreatorToolId; labels: CreatorMarketingLabels; locale?: AppLocale }) {
+export function CreatorWorkflowDemo({ id, labels, locale = 'en' }: { id: Exclude<CreatorToolId, 'video-focus-fix'>; labels: CreatorMarketingLabels; locale?: AppLocale }) {
   return <figure className="creator-demo" data-tool={id} aria-label={labels.demo}>
     {id === 'subtitles' ? <SubtitleResultDemo locale={locale} /> : id === 'lip-sync' ? <CreatorLipSyncDemo locale={locale} /> : <CreatorRealResultDemo id={id} locale={locale} />}
   </figure>;

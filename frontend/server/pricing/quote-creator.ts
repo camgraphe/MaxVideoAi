@@ -23,6 +23,7 @@ export function quoteCreatorProviderBillingSnapshot(input: {
   addons?: PricingSnapshot['addons'];
   vendorAccountId?: string | null;
   meta?: Record<string, unknown>;
+  providerCostBasis?: 'estimate';
 }): PricingSnapshot {
   if (!CREATOR_TOOL_IDS.includes(input.toolId) || input.facts.currency !== 'USD'
     || !Number.isFinite(input.facts.vendorSubtotalExactCents) || input.facts.vendorSubtotalExactCents <= 0) {
@@ -48,7 +49,8 @@ export function quoteCreatorProviderBillingSnapshot(input: {
   return projectCanonicalQuoteToSnapshot({ quote, base: input.base, addons: input.addons ?? [],
     vendorAccountId: input.vendorAccountId ?? null,
     meta: { ...input.meta, surface: 'tool', toolId: input.toolId, creatorPricingPolicy: policyId,
-      providerCostExactCents: input.facts.vendorSubtotalExactCents,
+      ...(input.providerCostBasis === 'estimate' ? { providerCostEstimateCents: input.facts.vendorSubtotalExactCents }
+        : { providerCostExactCents: input.facts.vendorSubtotalExactCents }),
       providerCostMultiplier: subtitle ? 3 : 2.2, ruleId: policy.sourceRuleId },
   });
 }

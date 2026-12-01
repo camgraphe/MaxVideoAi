@@ -61,6 +61,7 @@ const CREATOR_TOOL_ITEMS: Record<CreatorToolId, AppNavItem> = {
   'product-photo-editor': { id: 'product-photo-editor', label: 'Product Photo Editor', href: '/app/tools/product-photo-editor', glyph: 'image' },
   'product-video-editor': { id: 'product-video-editor', label: 'Product Video Editor', href: '/app/tools/product-video-editor', glyph: 'video' },
   'motion-transfer': { id: 'motion-transfer', label: 'Motion Transfer', href: '/app/tools/motion-transfer', glyph: 'video' },
+  'video-focus-fix': { id: 'video-focus-fix', label: 'Fix Video Focus', href: '/app/tools/video-focus-fix', glyph: 'video' },
 };
 export function canShowStudioNavigation(): boolean {
   return FEATURES.studio.maxVideoAiEditor;

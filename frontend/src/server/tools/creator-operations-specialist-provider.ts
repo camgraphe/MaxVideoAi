@@ -10,10 +10,27 @@ import { readCreatorOperation,type StoredCreatorOperation } from './creator-oper
 import { refundCreatorFinalization } from './creator-operations-refund';
 import { downloadCreatorMedia,inspectCreatorBytes,withCreatorMediaSlot,validateCreatorOutputTiming } from './creator-segment-media';
 import { persistCreatorMedia } from './creator-sources';
+import { resolveStudioMedia } from '@/server/studio/media-resolver';
+import { createConversationMediaReadAccess } from '@/server/studio/conversation-media-read-access';
+import { buildTopazFocusRequest, CREATOR_FOCUS_ENDPOINT, readTopazFocusStatus, submitTopazFocusOnce } from './creator-focus-topaz';
 
 export type CreatorSpecialistSubmission={kind:'accepted';requestId:string}|{kind:'rejected'}|{kind:'ambiguous'};
 /** A single paid POST. The SDK queue submit retry policy is intentionally bypassed. */
-export async function submitCreatorSpecialistOnce(request:CreatorSpecialistRequest,fetcher:typeof fetch=fetch,apiKey:string|undefined=ENV.FAL_API_KEY):Promise<CreatorSpecialistSubmission>{
+export async function submitCreatorSpecialistOnce(request:CreatorSpecialistRequest,fetcher:typeof fetch=fetch,apiKey:string|undefined=ENV.FAL_API_KEY,userId?:string):Promise<CreatorSpecialistSubmission>{
+  if (request.endpoint === CREATOR_FOCUS_ENDPOINT) {
+    if (!userId || !('source' in request.input)) return { kind: 'rejected' };
+    const { source, strength } = request.input;
+    let input: ReturnType<typeof buildTopazFocusRequest>;
+    try {
+      const owned = await resolveStudioMedia(userId, source.asset);
+      if (owned.url !== source.url) return { kind: 'rejected' };
+      const access = await createConversationMediaReadAccess(userId, owned);
+      input = buildTopazFocusRequest(source.facts, strength, access.url);
+    } catch {
+      return { kind: 'rejected' };
+    }
+    return submitTopazFocusOnce(input, fetcher);
+  }
   if(!isCreatorSpecialistEndpoint(request.endpoint))throw new Error('Invalid specialist endpoint.');
   if(!apiKey)return{kind:'rejected'};
   try {
@@ -34,6 +51,7 @@ export async function failCreatorSpecialist(actor:GenerationActor,id:string,mess
   });
 }
 const defaults={
+  pollTopaz: readTopazFocusStatus,
   poll:async(requestId:string,signal:AbortSignal,endpoint:string)=>getFalClient().queue.status(endpoint,{requestId,logs:false,abortSignal:signal}),
   result:async(requestId:string,signal:AbortSignal,endpoint:string)=>getFalClient().queue.result(endpoint,{requestId,abortSignal:signal}),
   persist:async(actor:GenerationActor,row:StoredCreatorOperation,data:unknown)=>withCreatorMediaSlot(actor.userId,async()=>{
@@ -55,7 +73,21 @@ export async function refreshCreatorSpecialist(actor:GenerationActor,row:StoredC
   let data:unknown;
   const signal=AbortSignal.timeout(10_000);
   const endpoint=creatorSpecialistProfile(row.profile_id).endpoint;
-  try {const status=await deps.poll(row.provider_request_id,signal,endpoint);if(status.status!=='COMPLETED')return;data=(await deps.result(row.provider_request_id,signal,endpoint)).data;}
+  try {
+    if (endpoint === CREATOR_FOCUS_ENDPOINT) {
+      const status = await deps.pollTopaz(row.provider_request_id, signal);
+      if (status.kind === 'failed') {
+        await failCreatorSpecialist(actor, row.id, 'Topaz could not process this video.');
+        return;
+      }
+      if (status.kind === 'pending') return;
+      data = status.data;
+    } else {
+      const status = await deps.poll(row.provider_request_id, signal, endpoint);
+      if (status.status !== 'COMPLETED') return;
+      data = (await deps.result(row.provider_request_id, signal, endpoint)).data;
+    }
+  }
   catch(error){if(error&&typeof error==='object'&&'status' in error&&[400,422].includes(Number(error.status)))await failCreatorSpecialist(actor,row.id,'Provider processing failed.');return;}
   if(signal.aborted)return;
   const token=randomUUID();

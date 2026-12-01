@@ -7,6 +7,7 @@ export const CREATOR_TOOL_AVAILABILITY: Readonly<Record<CreatorToolId, { publicR
   'product-photo-editor': { publicReleased: true },
   'product-video-editor': { publicReleased: true },
   'motion-transfer': { publicReleased: true },
+  'video-focus-fix': { publicReleased: true },
 };
 export function isCreatorToolPublic(id: string): id is CreatorToolId {
   return Object.prototype.hasOwnProperty.call(CREATOR_TOOL_AVAILABILITY, id)
