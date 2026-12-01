@@ -73,7 +73,7 @@ export async function prepareCreatorOperation(value: unknown, userId: string, de
   if (!userId) throw new AgentApiError('AUTH_REQUIRED','Authenticate before preparing a tool.');
   const input = creatorOperationInputSchema.parse(value);
   if (input.toolId === 'video-focus-fix') {
-    const enabled = input.inputs[0]?.source.kind === 'image' ? isCreatorPhotoFocusEnabled() : isCreatorFocusFixEnabled();
+    const enabled = input.inputs[0]?.source.kind === 'image' ? isCreatorPhotoFocusEnabled() : isCreatorFocusFixEnabled(userId);
     if (!enabled) throw new AgentApiError('ENGINE_UNAVAILABLE', 'Focus correction is currently unavailable.');
     const segment = input.inputs[0]?.segment;
     if (segment) {

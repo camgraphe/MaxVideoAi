@@ -20,8 +20,13 @@ export function topazFocusCreditCostCents() {
   return Number.isFinite(cost) && cost > 0 ? cost : null;
 }
 
-export function isCreatorFocusFixEnabled() {
-  return process.env.CREATOR_FOCUS_FIX_ENABLED === '1' && Boolean(process.env.TOPAZ_API_KEY?.trim())
+const focusFixPilotUserId = () => process.env.CREATOR_FOCUS_FIX_PILOT_USER_ID?.trim();
+export const hasCreatorFocusFixPilot = () => Boolean(focusFixPilotUserId());
+
+export function isCreatorFocusFixEnabled(userId?: string | null) {
+  const pilotUserId = focusFixPilotUserId();
+  const admitted = pilotUserId ? userId === pilotUserId : process.env.CREATOR_FOCUS_FIX_ENABLED === '1';
+  return admitted && Boolean(process.env.TOPAZ_API_KEY?.trim())
     && topazFocusCreditCostCents() !== null;
 }
 

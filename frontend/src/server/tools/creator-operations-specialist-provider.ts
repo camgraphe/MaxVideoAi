@@ -12,14 +12,14 @@ import { downloadCreatorMedia,inspectCreatorBytes,withCreatorMediaSlot,validateC
 import { persistCreatorMedia } from './creator-sources';
 import { resolveStudioMedia } from '@/server/studio/media-resolver';
 import { createConversationMediaReadAccess } from '@/server/studio/conversation-media-read-access';
-import { buildTopazFocusRequest, CREATOR_FOCUS_ENDPOINT, readTopazFocusStatus, submitTopazFocusOnce } from './creator-focus-topaz';
+import { buildTopazFocusRequest, CREATOR_FOCUS_ENDPOINT, isCreatorFocusFixEnabled, readTopazFocusStatus, submitTopazFocusOnce } from './creator-focus-topaz';
 import { buildPhotoFocusProviderInput, CREATOR_PHOTO_FOCUS_ENDPOINT } from './creator-profiles-focus';
 
 export type CreatorSpecialistSubmission={kind:'accepted';requestId:string}|{kind:'rejected'}|{kind:'ambiguous'};
 /** A single paid POST. The SDK queue submit retry policy is intentionally bypassed. */
 export async function submitCreatorSpecialistOnce(request:CreatorSpecialistRequest,fetcher:typeof fetch=fetch,apiKey:string|undefined=ENV.FAL_API_KEY,userId?:string):Promise<CreatorSpecialistSubmission>{
   if (request.endpoint === CREATOR_FOCUS_ENDPOINT) {
-    if (!userId || !('source' in request.input)) return { kind: 'rejected' };
+    if (!userId || !isCreatorFocusFixEnabled(userId) || !('source' in request.input)) return { kind: 'rejected' };
     const { source, strength } = request.input;
     let input: ReturnType<typeof buildTopazFocusRequest>;
     try {

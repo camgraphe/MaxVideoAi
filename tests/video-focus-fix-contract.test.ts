@@ -50,6 +50,35 @@ test('the video focus service rejects overlong or too-short passages before reso
   }
 });
 
+test('a configured video focus pilot takes precedence over public availability', async (t) => {
+  const environment = {
+    CREATOR_FOCUS_FIX_ENABLED: '1',
+    CREATOR_FOCUS_FIX_PILOT_USER_ID: 'focus-pilot-owner',
+    TOPAZ_API_KEY: 'test-key-not-sent',
+    CREATOR_FOCUS_FIX_CREDIT_COST_CENTS: '10',
+  };
+  const previous = Object.entries(environment).map(([key, value]) => {
+    const saved = process.env[key];
+    process.env[key] = value;
+    return [key, saved] as const;
+  });
+  t.after(() => previous.forEach(([key, saved]) => {
+    if (saved === undefined) delete process.env[key]; else process.env[key] = saved;
+  }));
+  const { isCreatorFocusFixEnabled } = await import('../frontend/src/server/tools/creator-focus-topaz');
+  const { listCreatorToolProfiles } = await import('../frontend/src/server/tools/creator-profiles');
+  const { prepareCreatorOperation } = await import('../frontend/src/server/tools/creator-sources');
+  assert.equal(isCreatorFocusFixEnabled(), false);
+  assert.equal(isCreatorFocusFixEnabled('other-account'), false);
+  assert.equal(isCreatorFocusFixEnabled('focus-pilot-owner'), true);
+  assert.equal(listCreatorToolProfiles().find(profile => profile.id === 'focus-topaz-proteus-v1')?.deploymentGateOpen, false);
+  assert.equal(listCreatorToolProfiles({ userId: 'focus-pilot-owner' }).find(profile => profile.id === 'focus-topaz-proteus-v1')?.deploymentGateOpen, true);
+  const input = { version: 1, toolId: 'video-focus-fix', inputs: [source], settings: {} };
+  await assert.rejects(prepareCreatorOperation(input, 'other-account', { resolve: async () => assert.fail('an excluded account must not resolve or read source media') }), { code: 'ENGINE_UNAVAILABLE' });
+  process.env.CREATOR_FOCUS_FIX_ENABLED = '0';
+  assert.equal(isCreatorFocusFixEnabled('focus-pilot-owner'), true);
+});
+
 test('Topaz request uses the focus filter at the measured size and cadence', async () => {
   const { buildTopazFocusRequest } = await import('../frontend/src/server/tools/creator-focus-topaz');
   const url = 'https://storage.example/owned.mp4?signature=temporary';

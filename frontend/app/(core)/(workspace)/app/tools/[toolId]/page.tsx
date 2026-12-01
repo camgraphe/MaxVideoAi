@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { FEATURES } from '@/content/feature-flags';
+import { getRouteAuthContext } from '@/lib/supabase-ssr';
 import { isFinishingToolId, FINISHING_QUALITY_CHOICES } from '@/lib/toolbox/finishing';
 import { FINISHING_PROFILES } from '@/server/tools/finishing-providers';
 import { isFinishingProfileReleased } from '@/server/tools/finishing-release';
@@ -8,6 +9,7 @@ import SubtitleWorkspace from '@/components/tools/creator/SubtitleWorkspace.clie
 import { CREATOR_TOOL_IDS } from '@/lib/toolbox/creator-tools';
 import { isCreatorMotionControlEnabled, listCreatorToolProfiles } from '@/server/tools/creator-profiles';
 import { isCreatorExecutionEnabled } from '@/server/tools/creator-availability';
+import { hasCreatorFocusFixPilot } from '@/server/tools/creator-focus-topaz';
 import FinishingWorkspace from '@/components/tools/FinishingWorkspace';
 export default async function ToolPage({ params, searchParams }: { params: Promise<{ toolId: string }>; searchParams?: Promise<Record<string,string | string[] | undefined>> }) {
   const { toolId } = await params;
@@ -33,7 +35,10 @@ export default async function ToolPage({ params, searchParams }: { params: Promi
     }
     if (!enabled && !operationId && creatorId !== 'video-focus-fix') notFound();
     const initialFocusKind = creatorId === 'video-focus-fix' && query?.kind === 'image' ? 'image' : undefined;
-    return <CreatorWorkspace toolId={creatorId!} executionEnabled={enabled} initialOperationId={operationId} initialFocusKind={initialFocusKind} motionControlEnabled={isCreatorMotionControlEnabled()} profiles={listCreatorToolProfiles({enabled}).filter(profile => profile.toolId === creatorId)} />;
+    const pilotUserId = enabled && creatorId === 'video-focus-fix' && hasCreatorFocusFixPilot()
+      ? (await getRouteAuthContext()).userId
+      : null;
+    return <CreatorWorkspace toolId={creatorId!} executionEnabled={enabled} initialOperationId={operationId} initialFocusKind={initialFocusKind} motionControlEnabled={isCreatorMotionControlEnabled()} profiles={listCreatorToolProfiles({enabled,userId:pilotUserId}).filter(profile => profile.toolId === creatorId)} />;
   }
   if (!FEATURES.workflows.toolsSection || !isFinishingToolId(toolId)) notFound();
   const releasedQualities = FINISHING_QUALITY_CHOICES[toolId].filter(quality => {
