@@ -438,6 +438,7 @@ test('directory widgets declare their origin and shared resources preserve direc
       'ui://maxvideoai/generation-result-v5.html',
       'ui://maxvideoai/generation-result-v6.html',
       'ui://maxvideoai/generation-result-v7.html',
+      'ui://maxvideoai/generation-result-v8.html',
       'ui://maxvideoai/reference-rights-v1.html',
       'ui://maxvideoai/reference-upload-v1.html',
       'ui://maxvideoai/reference-upload-v2.html',

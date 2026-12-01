@@ -68,6 +68,25 @@ export function extractStorageKeyFromUrl(assetUrl: string): string | null {
   return extractObjectKeyFromUrl(assetUrl);
 }
 
+/** The regional virtual-hosted endpoint used by our S3 signer. */
+export function regionalMediaStorageOrigin(): string | null {
+  if (!S3_BUCKET || !S3_REGION) return null;
+  return `https://${S3_BUCKET}.s3.${S3_REGION}.amazonaws.com`;
+}
+
+/** Read-only recognition of URLs after a canonical asset has been presigned. */
+export function extractMediaReadKey(url: string): string | null {
+  const canonical = extractStorageKeyFromUrl(url);
+  if (canonical) return canonical;
+  try {
+    const parsed = new URL(url);
+    if (parsed.origin !== regionalMediaStorageOrigin() || parsed.username || parsed.password || parsed.hash) return null;
+    return parsed.pathname.slice(1) || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function createSignedDownloadUrl(
   key: string,
   {
@@ -127,6 +146,6 @@ export function isOwnedMediaStorageKey(params: { key: string; userId: string }):
 }
 
 export function ownedMediaStorageKeyForUrl(params: { url: string; userId: string }): string | null {
-  const key = extractObjectKeyFromUrl(params.url);
+  const key = extractMediaReadKey(params.url);
   return key && isOwnedMediaStorageKey({ key, userId: params.userId }) ? key : null;
 }

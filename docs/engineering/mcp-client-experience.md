@@ -1,3 +1,25 @@
+## 1 December 2026 — Private video delivery from ChatGPT
+
+Result widget v8 renews an expired playback grant via an authenticated read of the completed job.
+It also restores late host output. A failed renewal offers manual retry. Open video obtains a fresh
+media URL. Open MaxVideoAI library and Reuse settings open the website and use its own session.
+The frame actions require a returned last-frame asset. The attachment is always the original,
+including when playback uses a separate full-length derivative. Hosts advertising `downloadFile`
+receive `ui/download-file`. Other hosts receive the signed attachment through the open-link bridge.
+An unsuccessful host download leaves retry in the card. Versions 1–7 retain their existing HTML.
+
+The media read path recognizes both the delivery CDN and the configured signer’s exact regional
+S3 origin and checks the owner's key before signing. Declare that origin in the widget resource and
+redirect policies. The first-party Markdown link retains its five-minute limit and cookie-free access.
+The revised presenter description (650 UTF-8 bytes) distinguishes the media link from the signed-in
+workspace. Maximum global instructions remain 1,991 bytes. The local policy fingerprint is
+`2f501b329c33f58d5d7614525b495a055a77f7217eaa5a66c58993d197d575ab`.
+
+Local verification uses a synthetic MP4 with WebKit and Chromium mobile emulation, an MCP host
+fixture and a byte-for-byte check of the saved attachment. The release check is a newly presented
+existing job in the published ChatGPT mobile app, including reopening after expiry and saving the
+original with the website signed out. A past chat card may still resolve the frozen v7 template.
+
 ## OpenAI reference permissions during preparation — 1 December 2026
 
 For the one-time reference agreement, the directory adapter returns
