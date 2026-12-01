@@ -17,7 +17,7 @@ import { addTopup } from './helpers/mcp-paid-e2e-harness';
 test('Focus Fix prepares and claims one OAuth-scoped quote against the migrated database', async t => {
   const pg = await startDisposablePostgres('creator-focus');
   const environment = {
-    DATABASE_URL: pg.databaseUrl, CREATOR_FOCUS_FIX_ENABLED: '1', TOPAZ_API_KEY: 'test-key-not-sent',
+    DATABASE_URL: pg.databaseUrl, CREATOR_FOCUS_FIX_ENABLED: '0', CREATOR_FOCUS_FIX_PILOT_USER_ID: 'owner', TOPAZ_API_KEY: 'test-key-not-sent',
     CREATOR_FOCUS_FIX_CREDIT_COST_CENTS: '10', CREATOR_PHOTO_FOCUS_FIX_ENABLED: '1', FAL_API_KEY: 'test-key-not-sent',
   };
   const old = Object.entries(environment).map(([key, value]) => {
@@ -50,6 +50,7 @@ test('Focus Fix prepares and claims one OAuth-scoped quote against the migrated 
     referenceFingerprint: studioReferenceFingerprint([{ ...await resolveOwnedReferenceAssetForActor(actor, asset.assetId), role: 'source' }]),
   };
   const dependencies = { storageReady: () => true, providerReady: () => true };
+  await assert.rejects(prepareCreatorSpecialistQuote({ ...actor, userId: 'other-user' }, snapshot, true, dependencies), { code: 'ENGINE_UNAVAILABLE' });
   await assert.rejects(prepareCreatorSpecialistQuote(actor, snapshot, true, dependencies), { code: '23514' });
   const migration = readFileSync('neon/migrations/110_creator_video_focus_fix.sql', 'utf8');
   await pg.pool.query(migration);
@@ -58,6 +59,13 @@ test('Focus Fix prepares and claims one OAuth-scoped quote against the migrated 
   assert.equal((await readCreatorOperation(actor, quote.quoteId)).tool_id, 'video-focus-fix');
   assert.equal((await pg.pool.query("SELECT count(*)::int AS count FROM app_receipts WHERE type='charge'")).rows[0].count, 0);
   await assert.rejects(confirmCreatorSpecialist({ ...actor, clientId: 'host-b' }, quote.quoteId, true, dependencies));
+  process.env.CREATOR_FOCUS_FIX_PILOT_USER_ID = 'other-user';
+  try {
+    await assert.rejects(confirmCreatorSpecialist(actor, quote.quoteId, true, dependencies), { code: 'ENGINE_UNAVAILABLE' });
+    assert.equal((await pg.pool.query("SELECT count(*)::int AS count FROM app_receipts WHERE type='charge'")).rows[0].count, 0);
+  } finally {
+    process.env.CREATOR_FOCUS_FIX_PILOT_USER_ID = 'owner';
+  }
   let submissions = 0;
   const submission = { ...dependencies, submit: async (request: { endpoint: string }) => {
     assert.equal(request.endpoint, 'topaz-video-express');

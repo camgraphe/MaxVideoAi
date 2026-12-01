@@ -394,7 +394,7 @@ creator operation, and MCP purchase remains subject to its own capability gate.
 
 Apply `110_creator_video_focus_fix.sql` before enabling the tool. Confirm that
 the Topaz agreement covers live processing for MaxVideoAI customers, as required
-by [Topaz's API license](https://www.topazlabs.com/eula). Set `TOPAZ_API_KEY` on
+by [Topaz's API license](https://docs.topazlabs.com/sales-account-licensing/end-user-license-agreements). Set `TOPAZ_API_KEY` on
 the server for the direct API. Configure the account's cost per Topaz credit in USD cents with
 `CREATOR_FOCUS_FIX_CREDIT_COST_CENTS`. The video supplier estimate uses the
 measured frame count, source dimensions, a bounded output bitrate and Topaz's
@@ -405,7 +405,14 @@ the creator photo policy. Photo readiness requires the server-side fal key and
 the separate `CREATOR_PHOTO_FOCUS_FIX_ENABLED=1` gate. Record
 the direct Topaz video and audio data transfer in the subprocessor inventory
 before introducing it to customers.
+Set `CREATOR_FOCUS_FIX_PILOT_USER_ID` to the verified account ID of the internal
+operator for a private production test on MaxVideoAI-owned media. This takes
+precedence over the public flag. The signed-in workbench, quote, confirmation and
+provider submission all use the same account restriction. Public capability
+discovery reports the video profile as closed during the pilot.
+
 Capture an owned before/after and confirm supplier spend, cadence, sound and
-wallet settlement before enabling `CREATOR_FOCUS_FIX_ENABLED=1`. For photo,
+wallet settlement before enabling `CREATOR_FOCUS_FIX_ENABLED=1` for customers.
+Remove the pilot ID only after completing the public rollout requirements. For photo,
 verify the Lens Blur V2 output dimensions, focus improvement, price and receipt
 on a representative owned photo before opening the photo gate.

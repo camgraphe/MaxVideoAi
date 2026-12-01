@@ -31,7 +31,7 @@ function quoteSpecialist(profile: ReturnType<typeof creatorSpecialistProfile>, p
   return quote ? quote(prepared.expectedDurationSec!, options) : profile.quote(prepared, options);
 }
 function repository(actor:GenerationActor){return createQuoteRepository(generationQuoteCodec,actor.authMethod==='studio-session'?{origin:actor.authMethod,projectId:actor.projectId}:{origin:actor.authMethod});}
-function requireReleased(enabled:boolean,profileId:string){if(!enabled||!creatorSpecialistProfile(profileId).isEnabled())throw new AgentApiError('ENGINE_UNAVAILABLE','This specialist profile requires qualification before activation.');}
+function requireReleased(enabled:boolean,profileId:string,userId:string){if(!enabled||!creatorSpecialistProfile(profileId).isEnabled(userId))throw new AgentApiError('ENGINE_UNAVAILABLE','This specialist profile requires qualification before activation.');}
 async function requireAccount(actor:GenerationActor,tx:TransactionQueryExecutor){if(await getActiveAccountRestrictionInExecutor(actor.userId,tx))throw new AgentApiError('ACCOUNT_RESTRICTED','This account cannot purchase generation.');}
 async function verifySources(actor:GenerationActor,snapshot:CreatorOperationSnapshot,tx:TransactionQueryExecutor){
   for(const source of snapshot.sources){const original=await resolveStudioMedia(actor.userId,source.input.source,(sql,params)=>tx.query(sql,params),{lockAsset:true});if(creatorSourceFingerprint(original)!==source.fingerprint)throw new AgentApiError('REFERENCE_INVALID','An original source changed. Prepare a new quote.');}
@@ -40,7 +40,7 @@ async function verifySources(actor:GenerationActor,snapshot:CreatorOperationSnap
   if(studioReferenceFingerprint(references)!==snapshot.referenceFingerprint)throw new AgentApiError('REFERENCE_INVALID','The selected media changed. Prepare a new quote.');
 }
 export async function prepareCreatorSpecialistQuote(actor:GenerationActor,snapshot:CreatorOperationSnapshot,enabled:boolean,dependencies:Partial<typeof defaults>&{quote?:typeof quoteCreatorLipSync;onPrepared?:(quote:McpGenerationQuote,executor:TransactionQueryExecutor)=>Promise<void>}={}):Promise<PreparedGeneration>{
-  requireReleased(enabled,snapshot.profile.id);const profile=creatorSpecialistProfile(snapshot.profile.id);const deps={...defaults,...dependencies};
+  requireReleased(enabled,snapshot.profile.id,actor.userId);const profile=creatorSpecialistProfile(snapshot.profile.id);const deps={...defaults,...dependencies};
   if(!deps.storageReady()||!deps.providerReady(profile.provider))throw new AgentApiError('ENGINE_UNAVAILABLE','This specialist execution is not configured.');
   prepareCreatorSpecialistProvider(snapshot);
   return withDbTransaction(async tx=>{
@@ -64,7 +64,7 @@ export async function confirmCreatorSpecialist(actor:GenerationActor,operationId
     if(!locked||!quoteMatchesActor(locked.quote,actor))throw new AgentApiError('QUOTE_EXPIRED','This tool quote is unavailable.');
     const operation=await readCreatorOperation(actor,operationId,tx,true);const {quote,databaseNow}=locked;
     if(quote.jobId)return null;
-    requireReleased(enabled,operation.profile_id);
+    requireReleased(enabled,operation.profile_id,actor.userId);
     const profile=creatorSpecialistProfile(operation.profile_id);
     if(!deps.providerReady(profile.provider)||!deps.storageReady())throw new AgentApiError('ENGINE_UNAVAILABLE','This specialist execution is not configured.');
     if(quote.state!=='prepared'||quote.expiresAt<=databaseNow)throw new AgentApiError('QUOTE_EXPIRED','Prepare a new quote.');
