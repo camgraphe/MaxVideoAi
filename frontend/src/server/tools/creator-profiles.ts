@@ -1,11 +1,14 @@
-import type { CreatorOperationInput, CreatorSourceInput, CreatorProfileDescriptor } from '@/lib/toolbox/creator-tools';
+import { CREATOR_FOCUS_DURATION, CREATOR_PHOTO_FOCUS_PROFILE, type CreatorOperationInput, type CreatorSourceInput, type CreatorProfileDescriptor } from '@/lib/toolbox/creator-tools';
 import type { ToolAssetRef } from '@/lib/toolbox/contract';
 import type { CanonicalGenerationRequest, CanonicalGenerationReference } from '@/server/agent-api/generation-types';
 import { normalizeGenerationRequest } from '@/server/agent-api/generation-normalization';
 import { AgentApiError } from '@/server/agent-api/errors';
+import { CREATOR_FOCUS_ENGINE, CREATOR_FOCUS_FIX_ID, CREATOR_FOCUS_MAX_BYTES, CREATOR_FOCUS_MAX_SECONDS, isCreatorFocusFixEnabled, validateTopazFocusSource } from './creator-focus-topaz';
+import { CREATOR_PHOTO_FOCUS_ENGINE, CREATOR_PHOTO_FOCUS_MAX_BYTES, isCreatorPhotoFocusEnabled } from './creator-profiles-focus';
+
 class CreatorProfileError extends AgentApiError { constructor(message:string){super('PARAMETER_INVALID',message);} }
 
-export type CreatorMediaFacts = { kind: 'image' | 'video' | 'audio'; width: number | null; height: number | null; durationSec: number | null; fps: number | null; hasAudio: boolean; sizeBytes: number; mimeType: string; audioDurationSec?:number|null; audioStartSec?:number|null };
+export type CreatorMediaFacts = { kind: 'image' | 'video' | 'audio'; width: number | null; height: number | null; displayDimensions?: { width: number; height: number }; durationSec: number | null; fps: number | null; frameCount?: number; hasAudio: boolean; sizeBytes: number; mimeType: string; audioDurationSec?:number|null; audioStartSec?:number|null };
 export type CreatorResolvedSource = { input: CreatorSourceInput; asset: Extract<ToolAssetRef, { type: 'asset' }>; url: string; facts: CreatorMediaFacts; fingerprint: string };
 export type CreatorProfile = CreatorProfileDescriptor;
 export const isCreatorLipVideoEnabled=()=>process.env.CREATOR_LIP_VIDEO_ENABLED==='1';
@@ -14,6 +17,8 @@ export type CreatorOutputTiming = { kind: 'trim-generated-tail'; generatedDurati
 export type PreparedCreatorProfile = { outputTiming?: CreatorOutputTiming; input: CreatorOperationInput; profile: CreatorProfile; sources: CreatorResolvedSource[]; request: CanonicalGenerationRequest; expectedDurationSec: number | null; audioPolicy: 'preserve' | 'mute'; audioSourceRole: 'source' | 'audio' | 'motion' | null };
 
 export const CREATOR_PROFILES: readonly CreatorProfile[] = [
+  { toolId: 'video-focus-fix', id: CREATOR_FOCUS_FIX_ID, revision: 1, qualification: 'tool-specific', disclosure: 'Topaz Proteus Focus Fix targets slightly missed focus. Results depend on the source. Original sound is preserved when present and may be encoded as AAC.', constraints: { sourceKinds: ['video'], duration: { ...CREATOR_FOCUS_DURATION, wholeSeconds: false }, audioPolicies: ['preserve', 'mute'], resolution: 'provider', maxSourceBytes: CREATOR_FOCUS_MAX_BYTES, acceptsInstruction: false } },
+  { toolId: 'video-focus-fix', id: CREATOR_PHOTO_FOCUS_PROFILE, revision: 1, qualification: 'tool-specific', disclosure: 'Topaz Lens Blur V2 targets missed focus on photos at the original resolution.', constraints: { sourceKinds: ['image'], audioPolicies: ['mute'], resolution: 'provider', maxSourceBytes: CREATOR_PHOTO_FOCUS_MAX_BYTES, acceptsInstruction: false } },
   { toolId:'product-photo-editor',constraints:{sourceKinds:['image'],audioPolicies:[],resolution:'selectable',pixelPreservation:false},id: 'product-photo-gpt-v1', revision: 1, qualification: 'canonical', disclosure: 'Generative image editing. Appearance preservation is instructed; unchanged pixels are not guaranteed.' },
   { toolId:'product-photo-editor',constraints:{sourceKinds:['image'],audioPolicies:[],resolution:'selectable',pixelPreservation:false},id: 'product-photo-nano-v1', revision: 1, qualification: 'canonical', disclosure: 'Generative image editing. Appearance preservation is instructed; unchanged pixels are not guaranteed.' },
   { toolId:'lip-sync',constraints:{sourceKinds:['image','audio'],duration:{min:2,max:15,wholeSeconds:false},audioPolicies:['preserve'],resolution:'selectable',maxSourceBytes:104857600},id: 'lip-photo-wan-v1', revision: 1, qualification: 'canonical', disclosure: 'Wan 3 uses your portrait and selected voice recording. Generation rounds up to a whole second; only the extra generated video tail is removed. The selected audio is preserved and may be encoded as AAC. Review mouth fidelity.' },
@@ -24,7 +29,7 @@ export const CREATOR_PROFILES: readonly CreatorProfile[] = [
   { toolId:'motion-transfer',constraints:{sourceKinds:['image','video'],duration:{min:2,max:30,wholeSeconds:false,maxByOrientation:{image:10,video:30}},audioPolicies:['preserve','mute'],resolution:'provider',maxSourceBytes:104857600},id: 'motion-kling-v3-v1', revision: 1, qualification: 'tool-specific', disclosure: 'Kling V3 Standard Motion Control uses the chosen character orientation and explicit performance segment. Release requires qualification; transfer quality and account billing have not been benchmarked. Preserved sound may be encoded as AAC.' },
 ];
 export function listCreatorToolProfiles(options:{enabled?:boolean}={}) {
-  return CREATOR_PROFILES.map(profile=>({...profile,deploymentGateOpen:options.enabled!==false&&profile.qualification!=='closed'&&(profile.id==='lip-video-latentsync-v1'?isCreatorLipVideoEnabled():profile.id==='motion-kling-v3-v1'?isCreatorMotionControlEnabled():true)}));
+  return CREATOR_PROFILES.map(profile=>({...profile,deploymentGateOpen:options.enabled!==false&&profile.qualification!=='closed'&&(profile.id==='lip-video-latentsync-v1'?isCreatorLipVideoEnabled():profile.id==='motion-kling-v3-v1'?isCreatorMotionControlEnabled():profile.id===CREATOR_FOCUS_FIX_ID?isCreatorFocusFixEnabled():profile.id===CREATOR_PHOTO_FOCUS_PROFILE?isCreatorPhotoFocusEnabled():true)}));
 }
 function duration(source: CreatorResolvedSource, min: number, max: number): number {
   const value = source.facts.durationSec;
@@ -90,6 +95,24 @@ export function prepareCreatorProfile(input: CreatorOperationInput, sources: Cre
         settings:{durationSec:generatedDurationSec,resolution:input.settings.resolution,aspectRatio,audio:true},references:[ref('source',video ? 'source' : 'reference'),ref('audio','reference')] };
     }
     audioPolicy = 'preserve'; audioSourceRole = 'audio';
+  } else if (input.toolId === 'video-focus-fix' && input.inputs[0]?.source.kind === 'image') {
+    const photo = source('source');
+    if (photo.facts.kind !== 'image' || !photo.facts.width || !photo.facts.height || photo.facts.sizeBytes > CREATOR_PHOTO_FOCUS_MAX_BYTES) {
+      throw new CreatorProfileError('Choose a still photo up to 20 MB.');
+    }
+    profileId = CREATOR_PHOTO_FOCUS_PROFILE;
+    request = { ...request, surface: 'image', mode: 'i2i', engineId: CREATOR_PHOTO_FOCUS_ENGINE, prompt: 'Correct missed focus with Topaz Lens Blur V2.', references: [ref('source', 'source')] };
+  } else if (input.toolId === 'video-focus-fix') {
+    const video = source('source');
+    expectedDurationSec = duration(video, CREATOR_FOCUS_DURATION.min, CREATOR_FOCUS_MAX_SECONDS);
+    if (video.facts.sizeBytes > CREATOR_FOCUS_MAX_BYTES) throw new CreatorProfileError('Choose a video up to 100 MB.');
+    try { validateTopazFocusSource(video.facts); } catch (error) {
+      throw new CreatorProfileError(error instanceof Error ? error.message : 'The video format is unsupported.');
+    }
+    profileId = CREATOR_FOCUS_FIX_ID;
+    audioPolicy = video.facts.hasAudio ? 'preserve' : 'mute';
+    audioSourceRole = video.facts.hasAudio ? 'source' : null;
+    request = { ...request, engineId: CREATOR_FOCUS_ENGINE, prompt: `Correct missed focus with ${input.settings.strength} strength.`, settings: { durationSec: Math.ceil(expectedDurationSec), audio: video.facts.hasAudio }, references: [ref('source', 'source')] };
   } else {
     const motion = input.toolId === 'motion-transfer';
     const videoRole = motion ? 'motion' : 'source';

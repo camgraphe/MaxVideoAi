@@ -78,6 +78,11 @@ export const routing = defineRouting({
       fr: '/outils/motion-transfer',
       es: '/herramientas/motion-transfer',
     },
+    '/tools/video-focus-fix': {
+      en: '/tools/video-focus-fix',
+      fr: '/outils/corriger-flou-video',
+      es: '/herramientas/corregir-desenfoque-video',
+    },
     '/tools/angle': {
       en: '/tools/angle',
       fr: '/outils/angle',

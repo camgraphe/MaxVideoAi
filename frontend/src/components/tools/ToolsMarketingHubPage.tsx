@@ -5,6 +5,7 @@ import type { Dictionary } from '@/lib/i18n/types';
 import { resolveLocale, resolveDictionary } from '@/lib/i18n/server';
 import { Link } from '@/i18n/navigation';
 import { getToolDefinition } from '@/lib/toolbox/catalogue';
+import { isCreatorToolPublic } from '@/lib/toolbox/creator-availability';
 import { QUICK_TOOL_ART, WORKSHOP_ART } from './toolbox-art';
 import { toolboxCopy } from './toolbox-copy';
 
@@ -19,7 +20,12 @@ export async function ToolsMarketingHubPage({ content }: { content: Content }) {
     {id:'angle',href:'/tools/angle',src:WORKSHOP_ART.angle},
     {id:'storyboard',href:getToolDefinition('storyboard')!.href,src:WORKSHOP_ART.storyboard},
   ] as const;
-  const finishing=Object.entries(QUICK_TOOL_ART).map(([id,src])=>({id,src,href:id.startsWith('upscale')?'/tools/upscale':id==='background-removal'?'/tools/background-removal':getToolDefinition(id)!.href}));
+  const blurPagePublished = isCreatorToolPublic('video-focus-fix');
+  const finishing = Object.entries(QUICK_TOOL_ART).filter(([id]) => id !== 'video-focus-fix' || blurPagePublished).map(([id, src]) => ({
+    id, src,
+    href: id.startsWith('upscale') ? '/tools/upscale' : id === 'background-removal' ? '/tools/background-removal'
+      : id === 'video-focus-fix' || (id === 'fix-blur' && blurPagePublished) ? '/tools/video-focus-fix' : getToolDefinition(id)!.href,
+  }));
   return <div className="tools-hub-redesign">
     <section className="tools-hub-hero"><div className="container-page">
       <div className="tools-hub-intro"><p className="tool-kicker">{content.hero.badge}</p><h1>{content.hero.title}</h1><p>{content.hero.body}</p><div className="tool-actions"><a href="#workshops" className="tool-primary-action">{c.browse}<ArrowDown size={17}/></a><Link href="/app/tools" prefetch={false}>{c.studio}<ArrowUpRight size={17}/></Link></div></div>

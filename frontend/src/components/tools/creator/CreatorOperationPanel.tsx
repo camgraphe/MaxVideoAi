@@ -5,8 +5,8 @@ import { creatorExperienceCopy } from './creator-experience-copy';
 import { creatorWorkspaceCopy } from './creator-workspace-copy';
 import type { useCreatorOperation } from './useCreatorOperation';
 import styles from './creator-workspace.module.css';
-export function CreatorOperationPanel({ locale, operation, onPrepare, disabled, action, disabledReason, includedExport = false }: {
-  locale: string; operation: ReturnType<typeof useCreatorOperation>; onPrepare(): void; disabled?: boolean; action?: string; disabledReason?: string; includedExport?: boolean;
+export function CreatorOperationPanel({ locale, operation, onPrepare, disabled, action, disabledReason, includedExport = false, showPriceHint = true }: {
+  locale: string; operation: ReturnType<typeof useCreatorOperation>; onPrepare(): void; disabled?: boolean; action?: string; disabledReason?: string; includedExport?: boolean; showPriceHint?: boolean;
 }) {
   const copy = creatorWorkspaceCopy(locale), experience = creatorExperienceCopy(locale), quote = operation.quote;
   const included = includedExport && quote?.price.amountCents === 0;
@@ -23,6 +23,6 @@ export function CreatorOperationPanel({ locale, operation, onPrepare, disabled, 
       {operation.expired ? <><p role="status">{copy.expiredQuote}</p>{operation.needsConfirmation ? <button type="button" onClick={operation.discardExpired}>{copy.newResult}</button> : null}</> : <button type="button" className={styles.primary} disabled={disabled || operation.busy || quote.topupRequired} onClick={() => void operation.confirm()}>{operation.busy ? copy.loading : operation.needsConfirmation ? copy.retryConfirm : included ? copy.exportStart : copy.confirm}<ArrowRight size={18} aria-hidden="true" /></button>}
     </div> : null}
     {!operation.running && (!quote || operation.expired) ? <button type="button" className={styles.primary} disabled={disabled || operation.busy} onClick={onPrepare}>{operation.busy ? copy.loading : action ?? copy.quote}<ArrowRight size={18} aria-hidden="true" /></button> : null}
-    {!operation.running && !quote ? <p className={styles.priceHint} role={disabledReason ? 'status' : undefined}>{disabledReason ?? (includedExport ? copy.exportIncludedHint : experience.priceHint)}</p> : null}
+    {!operation.running && !quote && (showPriceHint || disabledReason) ? <p className={styles.priceHint} role={disabledReason ? 'status' : undefined}>{disabledReason ?? (includedExport ? copy.exportIncludedHint : experience.priceHint)}</p> : null}
   </div>;
 }

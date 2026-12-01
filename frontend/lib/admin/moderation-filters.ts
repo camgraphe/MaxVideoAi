@@ -25,6 +25,7 @@ export const TOOL_MODERATION_FILTERS = [
   { id: 'lip-sync', label: 'Lip Sync', by: 'creator' },
   { id: 'product-photo-editor', label: 'Product Photo Editor', by: 'creator' },
   { id: 'product-video-editor', label: 'Product Video Editor', by: 'creator' },
+  { id: 'video-focus-fix', label: 'Fix Video Focus', by: 'creator' },
   { id: 'motion-transfer', label: 'Motion Transfer', by: 'creator' },
 ] as const satisfies readonly ModerationFilter[];
 

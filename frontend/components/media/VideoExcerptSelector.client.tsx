@@ -27,6 +27,7 @@ export type VideoExcerptSelectorProps = {
   durationSec: number;
   limits: VideoExcerptLimits;
   locale: string;
+  hint?: string;
   initialRange?: VideoExcerptRange;
   onApply: (range: VideoExcerptRange) => Promise<void>;
   onCancel: () => void;
@@ -42,6 +43,7 @@ export function VideoExcerptSelector({
   durationSec,
   limits,
   locale,
+  hint,
   initialRange,
   onApply,
   onCancel,
@@ -226,7 +228,7 @@ export function VideoExcerptSelector({
         {!valid && !previewPending && !previewError ? <p role="alert">{rangeMessage}</p> : null}
         {error ? <p role="alert">{error}</p> : null}
         {copyNotice ? <p data-testid="video-compatible-copy-disclosure" role="status">{copyNotice}</p> : null}
-        <p id={hintId}>{copy.quote}</p>
+        <p id={hintId}>{hint ?? copy.quote}</p>
         <div className="video-excerpt-actions">
           <button type="button" onClick={onCancel}>
             {copy.cancel}

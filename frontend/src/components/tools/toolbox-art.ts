@@ -4,6 +4,7 @@ export const QUICK_TOOL_ART = {
   'background-removal': '/assets/tools/catalogue/background-removal.webp',
   'restore-video': '/assets/tools/catalogue/restore-video.webp',
   denoise: '/assets/tools/catalogue/denoise.webp',
+  'video-focus-fix': '/assets/tools/creator-art/video-focus-fix-640.webp',
   'fix-blur': '/assets/tools/catalogue/fix-blur.webp',
   'smooth-motion': '/assets/tools/catalogue/smooth-motion.webp',
 } as const;

@@ -5,7 +5,7 @@ export type CreatorMarketingCopy = {
   steps: [string, string, string]; limits: string[];
   questions: Array<{ question: string; answer: string }>;
 };
-export type CreatorMarketingDictionary = Record<CreatorToolId, CreatorMarketingCopy>;
+export type CreatorMarketingDictionary = Record<Exclude<CreatorToolId, 'video-focus-fix'>, CreatorMarketingCopy>;
 export type CreatorMarketingLabels = {
   home: string; tools: string; eyebrow: string; open: string; how: string;
   inputs: string; settings: string; result: string; workflow: string; limits: string; faq: string;

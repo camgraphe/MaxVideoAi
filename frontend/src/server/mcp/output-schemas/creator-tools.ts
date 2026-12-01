@@ -2,7 +2,7 @@ import * as z from 'zod/v4';
 import { mediaKind, money, strings } from './common';
 
 const object = <T extends z.ZodRawShape>(shape: T) => z.object(shape).passthrough();
-const toolId = z.enum(['subtitles', 'lip-sync', 'product-photo-editor', 'product-video-editor', 'motion-transfer']);
+const toolId = z.enum(['subtitles', 'lip-sync', 'product-photo-editor', 'product-video-editor', 'motion-transfer', 'video-focus-fix']);
 const asset = z.discriminatedUnion('type', [
   object({ type: z.literal('asset'), assetId: z.string(), kind: mediaKind }),
   object({ type: z.literal('job-output'), jobId: z.string(), outputId: z.string(), kind: mediaKind }),
@@ -14,7 +14,7 @@ const profile = object({
   constraints: object({
     sourceKinds: z.array(mediaKind), audioPolicies: z.array(audioPolicy), resolution: z.enum(['provider', 'selectable']),
     duration: object({ min: z.number(), max: z.number(), wholeSeconds: z.boolean(),
-      matchingAudioVideo: z.boolean().optional(), maxByOrientation: object({ image: z.number(), video: z.number() }).optional(),
+      maxSegmentSeconds: z.number().optional(), matchingAudioVideo: z.boolean().optional(), maxByOrientation: object({ image: z.number(), video: z.number() }).optional(),
     }).optional(),
     minVideoFps: z.number().optional(), maxSourceBytes: z.number().optional(),
     pixelPreservation: z.boolean().optional(), acceptsInstruction: z.boolean().optional(),

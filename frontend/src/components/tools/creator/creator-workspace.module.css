@@ -22,6 +22,16 @@
 .previewPanel { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
 .recent { margin-top: 32px; border-top: 1px solid var(--app-line,var(--border)); padding-top: 22px; }
 .sourceGroup { min-width: 0; }
+.focusControls { width: 100%; order: 1; display: grid; gap: 16px; }
+.focusControls .sourceCard { padding: 0; }
+.focusExcerpt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.focusExcerpt small,.focusExcerpt p { flex-basis: 100%; font-size: 12px; color: var(--app-muted,var(--text-secondary)); }
+.wholeVideo { font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.focusPoster { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.photoComparison img { position: absolute; inset: 0; max-height: none; }
+.photoDivider { position: absolute; inset-block: 0; border-left: 2px solid white; pointer-events: none; }
+.photoComparisonControls { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 8px 12px; font-size: 11px; }
+.photoComparisonControls input { width: 100%; accent-color: var(--app-accent,var(--brand)); }
 .sourceCard { padding: 16px 0; }
 .sourceGroup>div:first-child>.sourceCard { padding-top: 0; }
 .sourceGroup>.segmented { margin-bottom: 16px; }

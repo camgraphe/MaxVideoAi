@@ -119,7 +119,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   if (isExternalFalImport(job.settings_snapshot)) return;
 
   // Subtitle documents and rendered outputs have a separate durable completion owner.
-  if (job.engine_id === 'toolbox-subtitles' || job.engine_id === 'toolbox-lip-sync' || job.engine_id === 'toolbox-motion-control') return;
+  if (job.engine_id === 'toolbox-subtitles' || job.engine_id === 'toolbox-lip-sync' || job.engine_id === 'toolbox-motion-control' || job.engine_id === 'toolbox-focus-fix') return;
 
   const originalEngineId = job.engine_id;
   // Correlation can recover a submission whose acknowledgment or DB write was lost.

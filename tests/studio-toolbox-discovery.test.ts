@@ -30,7 +30,9 @@ test('Milo tool discovery reads owned project context and returns navigation wit
   if (!result.ok || result.action !== 'tools.read') throw new Error('Expected creator discovery');
   assert.equal(result.data.executionSurface, 'studio');
   assert.equal(result.data.directExecutionEnabled, false);
-  assert.equal(result.data.tools.length, 5);
+  const focus = result.data.tools.find(tool => tool.id === 'video-focus-fix');
+  assert.equal(focus?.web.url, 'https://review.example.test/app/tools/video-focus-fix');
+  assert.equal(focus?.web.executionGateOpen, false);
   assert.ok(result.data.tools.every(tool => tool.profiles.every(profile => profile.deploymentGateOpen === false)));
   assert.equal(result.data.tools[0].web.url, 'https://review.example.test/app/tools/subtitles');
   assert.equal(result.data.webHandoff.startsOperation, false);

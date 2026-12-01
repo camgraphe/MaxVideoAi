@@ -1356,3 +1356,17 @@ send. MCP defines structured results and tool errors that clients can act on.
 The creative defaults above belong to MaxVideoAI.
 [OpenAI metadata evaluation](https://developers.openai.com/plugins/guides/optimize-metadata)
 and [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
+
+## 1 December 2026 — Video Focus Fix candidate
+
+`list_creator_tools` reports the Proteus video and Lens Blur V2 photo profiles
+with independent runtime gates. `prepare_creator_tool` accepts `video-focus-fix`
+and one owned photo or video. Video optionally takes `normal` or `strong`
+strength and an explicit 1–30 second range. Photo uses empty settings. The
+existing scoped confirm and recovery tools remain the purchase and recovery
+paths. Preparation never starts Topaz.
+The local SDK metadata check measures 569 bytes for discovery, 901 bytes for
+preparation and a maximum of 1,991 bytes for global instructions. A disposable
+PostgreSQL check covers the stored quote, OAuth scope, duplicate confirmation
+and refund. MCP host verification and a paid supplier canary are separate
+release checks.

@@ -61,6 +61,7 @@ const CREATOR_TOOL_ITEMS: Record<CreatorToolId, AppNavItem> = {
   'product-photo-editor': { id: 'product-photo-editor', label: 'Product Photo Editor', href: '/app/tools/product-photo-editor', glyph: 'image' },
   'product-video-editor': { id: 'product-video-editor', label: 'Product Video Editor', href: '/app/tools/product-video-editor', glyph: 'video' },
   'motion-transfer': { id: 'motion-transfer', label: 'Motion Transfer', href: '/app/tools/motion-transfer', glyph: 'video' },
+  'video-focus-fix': { id: 'video-focus-fix', label: 'Fix Focus', href: '/app/tools/video-focus-fix', glyph: 'video' },
 };
 export function canShowStudioNavigation(): boolean {
   return FEATURES.studio.maxVideoAiEditor;
@@ -111,11 +112,12 @@ export function getAppNavigationSelection(
 const LOCAL_LABELS: Record<string, [string, string]> = {
   subtitles: ['Sous-titres', 'Subtítulos'], 'lip-sync': ['Lip Sync', 'Lip Sync'],
   'product-photo-editor': ['Photo produit', 'Foto de producto'], 'product-video-editor': ['Vidéo produit', 'Vídeo de producto'], 'motion-transfer': ['Motion Transfer', 'Transferencia de movimiento'],
+  'video-focus-fix': ['Corriger la mise au point', 'Corregir el enfoque'],
   create: ['Créer', 'Crear'], media: ['Médias', 'Medios'], tools: ['Outils', 'Herramientas'], activity: ['Activité', 'Actividad'], account: ['Compte', 'Cuenta'],
   studio: ['Studio', 'Studio'],
   video: ['Vidéo', 'Vídeo'], image: ['Image', 'Imagen'], audio: ['Audio', 'Audio'], library: ['Médias', 'Medios'], jobs: ['Activité', 'Actividad'], billing: ['Facturation', 'Facturación'], settings: ['Paramètres', 'Ajustes'], connections: ['Connexions', 'Conexiones'],
   'character-builder': ['Créateur de personnages', 'Creador de personajes'], storyboard: ['Storyboard', 'Guion gráfico'], angle: ['Angle / Perspective', 'Ángulo / Perspectiva'], upscale: ['Améliorer la résolution', 'Mejorar resolución'], 'background-removal': ['Supprimer le fond', 'Eliminar fondo'],
-  'restore-video': ['Restaurer une vidéo', 'Restaurar vídeo'], denoise: ['Débruiter une vidéo', 'Reducir ruido'], 'fix-blur': ['Corriger le flou', 'Corregir desenfoque'], 'smooth-motion': ['Fluidifier une vidéo', 'Suavizar movimiento'],
+  'restore-video': ['Restaurer une vidéo', 'Restaurar vídeo'], denoise: ['Débruiter une vidéo', 'Reducir ruido'], 'fix-blur': ['Corriger le flou de mouvement', 'Corregir el desenfoque de movimiento'], 'smooth-motion': ['Fluidifier une vidéo', 'Suavizar movimiento'],
 };
 export function appNavLabel(item: Pick<AppNavItem, 'id' | 'label'>, locale: string): string {
   return (locale === 'fr' ? LOCAL_LABELS[item.id]?.[0] : locale === 'es' ? LOCAL_LABELS[item.id]?.[1] : undefined) ?? item.label;

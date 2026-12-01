@@ -43,12 +43,14 @@ export async function inspectCreatorBytes(bytes: Uint8Array, kind: CreatorMediaF
   if (kind === 'image') {
     const metadata = await sharp(bytes, { limitInputPixels: 40_000_000 }).metadata();
     if (!metadata.width || !metadata.height || (metadata.pages ?? 1) !== 1) throw new CreatorMediaError('Choose a still image.');
-    return { kind, width: metadata.width, height: metadata.height, durationSec: null, fps: null, hasAudio: false, sizeBytes: bytes.length, mimeType };
+    const display = metadata.autoOrient;
+    const displayDimensions = display && (display.width !== metadata.width || display.height !== metadata.height) ? display : undefined;
+    return { kind, width: metadata.width, height: metadata.height, ...(displayDimensions ? { displayDimensions } : {}), durationSec: null, fps: null, hasAudio: false, sizeBytes: bytes.length, mimeType };
   }
   return workspace(async directory => {
     const path = join(directory, 'source'); await writeFile(path, bytes);
-    const { stdout } = await exec(ffprobe.path!, ['-v','error','-protocol_whitelist','file,pipe','-show_entries','stream=codec_type,width,height,avg_frame_rate,duration,start_time:format=duration','-of','json',path], { timeout: 15_000, maxBuffer: 1024 * 1024 });
-    const data = JSON.parse(stdout) as { streams: Array<{codec_type:string;width?:number;height?:number;avg_frame_rate?:string;duration?:string;start_time?:string}>; format?:{duration?:string} };
+    const { stdout } = await exec(ffprobe.path!, ['-v','error','-protocol_whitelist','file,pipe','-show_entries','stream=codec_type,width,height,avg_frame_rate,nb_frames,duration,start_time:format=duration','-of','json',path], { timeout: 15_000, maxBuffer: 1024 * 1024 });
+    const data = JSON.parse(stdout) as { streams: Array<{codec_type:string;width?:number;height?:number;avg_frame_rate?:string;nb_frames?:string;duration?:string;start_time?:string}>; format?:{duration?:string} };
     const video = data.streams.find(stream => stream.codec_type === 'video');
     const audio = data.streams.find(stream => stream.codec_type === 'audio');
     if ((kind === 'video' && !video) || (kind === 'audio' && (!audio || video))) throw new CreatorMediaError('The measured media kind does not match the selected source.');
@@ -56,9 +58,10 @@ export async function inspectCreatorBytes(bytes: Uint8Array, kind: CreatorMediaF
     const [n,d] = (video?.avg_frame_rate ?? '').split('/').map(Number);
     const fps = video ? n / d : null;
     if (!Number.isFinite(durationSec) || durationSec <= 0 || durationSec > 180 || (video && (!video.width || !video.height || video.width*video.height>16_777_216 || !fps || !Number.isFinite(fps) || fps>120))) throw new CreatorMediaError('Source metadata is invalid or exceeds the media preparation limits.');
+    const frameCount = Number(video?.nb_frames);
     const audioDuration=Number(audio?.duration??(kind==='audio'?data.format?.duration:undefined));
     const audioStart=Number(audio?.start_time??(kind==='audio'?0:undefined));
-    return { kind, width: video?.width ?? null, height: video?.height ?? null, durationSec, fps, hasAudio: Boolean(audio), sizeBytes: bytes.length, mimeType,
+    return { kind, width: video?.width ?? null, height: video?.height ?? null, durationSec, fps, ...(Number.isSafeInteger(frameCount) && frameCount > 0 ? { frameCount } : {}), hasAudio: Boolean(audio), sizeBytes: bytes.length, mimeType,
       audioDurationSec:audio&&Number.isFinite(audioDuration)?audioDuration:null,audioStartSec:audio&&Number.isFinite(audioStart)?audioStart:null };
   });
 }

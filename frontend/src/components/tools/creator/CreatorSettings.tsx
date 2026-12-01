@@ -6,6 +6,7 @@ import type { CreatorSource } from './creator-source-selection';
 import { creatorWorkspaceCopy } from './creator-workspace-copy';
 import { creatorExperienceCopy } from './creator-experience-copy';
 import { CreatorSegmentPreview } from './CreatorSegmentPreview.client';
+import { videoFocusWorkspaceCopy } from './video-focus-fix-workspace-copy';
 import styles from './creator-workspace.module.css';
 export type SegmentDraft = { enabled: boolean; start: string; end: string };
 export function CreatorSettings({ toolId, locale, settings, onChange, disabled, profile, motionProfileId, motionControlEnabled, onMotionProfileChange }: {
@@ -13,6 +14,10 @@ export function CreatorSettings({ toolId, locale, settings, onChange, disabled, 
 }) {
   const copy = creatorWorkspaceCopy(locale), experience = creatorExperienceCopy(locale), photo = toolId === 'product-photo-editor', motion = toolId === 'motion-transfer';
   const select = (key: string, label: string, choices: [string,string][]) => <label key={key}>{label}<select aria-label={label} value={settings[key]} disabled={disabled} onChange={event => onChange({ [key]: event.target.value })}>{choices.map(([value,text]) => <option key={value} value={value}>{text}</option>)}</select></label>;
+  if (toolId === 'video-focus-fix') {
+    const focus = videoFocusWorkspaceCopy(locale);
+    return select('strength', focus.strength, [['normal', focus.normal], ['strong', focus.strong]]);
+  }
   const specialist = motion && motionProfileId === 'motion-kling-v3-v1';
   const choices = photo ? [{id:'studio',label:copy.studio,Icon:Box},{id:'lifestyle',label:copy.lifestyle,Icon:ImageIcon},{id:'lighting',label:copy.lighting,Icon:Sun}]
     : [{id:'background',label:copy.background,Icon:ImageIcon},{id:'lighting',label:copy.lighting,Icon:Sun},{id:'style',label:copy.styleAction,Icon:Palette}];

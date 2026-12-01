@@ -7,7 +7,7 @@ import { buildCreatorToolMetadata } from '../frontend/src/components/tools/creat
 import { localizePathFromEnglish, englishPathFromLocale } from '../frontend/lib/i18n/paths';
 import { routing } from '../frontend/i18n/routing';
 
-test('the five released creators are discoverable without publishing unknown identities', () => {
+test('the released creator tools are discoverable without publishing unknown identities', () => {
   assert.deepEqual(getReleasedCreatorToolIds(), CREATOR_TOOL_IDS);
   for (const id of CREATOR_TOOL_IDS) {
     assert.equal(isCreatorToolPublic(id), true);
@@ -21,7 +21,9 @@ test('the five released creators are discoverable without publishing unknown ide
 test('all creator pages retain exact localized canonical and reciprocal language routes', () => {
   for (const id of CREATOR_TOOL_IDS) {
     const en = `/tools/${id}`;
-    const paths = { en, fr: `/fr/outils/${id}`, es: `/es/herramientas/${id}` };
+    const paths = id === 'video-focus-fix'
+      ? { en, fr: '/fr/outils/corriger-flou-video', es: '/es/herramientas/corregir-desenfoque-video' }
+      : { en, fr: `/fr/outils/${id}`, es: `/es/herramientas/${id}` };
     for (const locale of ['en', 'fr', 'es'] as const) {
       const metadata = buildCreatorToolMetadata(id, locale);
       assert.equal(metadata.alternates?.canonical, `https://maxvideoai.com${paths[locale]}`);
@@ -58,7 +60,8 @@ test('unreleased route rendering and metadata stop at the same not-found gate', 
     const route = await import(`../frontend/app/(localized)/[locale]/(marketing)/tools/${id}/page.tsx`);
     const props = { params: Promise.resolve({ locale: 'fr' }) };
     assert.ok(await route.default(props));
-    assert.equal((await route.generateMetadata(props)).alternates?.canonical, `https://maxvideoai.com/fr/outils/${id}`);
+    assert.equal((await route.generateMetadata(props)).alternates?.canonical, id === 'video-focus-fix'
+      ? 'https://maxvideoai.com/fr/outils/corriger-flou-video' : `https://maxvideoai.com/fr/outils/${id}`);
     const released = CREATOR_TOOL_AVAILABILITY[id].publicReleased;
     CREATOR_TOOL_AVAILABILITY[id].publicReleased = false;
     try {

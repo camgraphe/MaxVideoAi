@@ -395,3 +395,102 @@ test('Lip Sync shows the duration failure instead of a generic outage after a re
     assert.equal(buttons(f.w,'Download').length,0);
   }finally{await f.close();}
 });
+
+test('Focus Fix quotes the chosen passage and compares it with the corrected video after confirmation', async () => {
+  const f = await mount('video-focus-fix');
+  try {
+    const original = source('video');
+    const signedResult = 'https://private.invalid/focus-output.mp4?signature=corrected';
+    await f.act(async () => f.w.pickers.video.onChange(original));
+    assert.equal(f.w.document.querySelectorAll('ol').length, 0);
+    assert.equal(buttons(f.w, 'Before / after').length, 0);
+    await click(f, 'Choose section');
+    assert.ok(f.w.document.querySelector('[role=dialog]'));
+    await edit(f, 'Start (seconds)', '1.5', 'input');
+    await edit(f, 'End (seconds)', '4', 'input');
+    await click(f, 'Use this section');
+    assert.equal(f.w.document.querySelector('[role=dialog]'), null);
+    assert.equal(f.w.requests.length, 0);
+    assert.equal(f.w.document.querySelector('video').src, `${original.url}#t=1.5,4`);
+
+    await click(f, 'See price');
+    const quoteRequest = f.w.requests.at(-1);
+    assert.equal(quoteRequest.url, '/api/tools/creator/prepare');
+    assert.deepEqual(JSON.parse(quoteRequest.init.body), {
+      version: 1, toolId: 'video-focus-fix', profileId: 'focus-topaz-proteus-v1',
+      inputs: [{ role: 'source', source: original.ref, segment: { startSec: 1.5, endSec: 4 } }], settings: { strength: 'normal' },
+    });
+    await f.respond(quoteRequest, { ok: true, operationId: opId, quote: price });
+    await click(f, 'Confirm price and create');
+    const confirmation = f.w.requests.at(-1);
+    assert.equal(confirmation.url, '/api/tools/creator/confirm');
+    assert.deepEqual(JSON.parse(confirmation.init.body), { operationId: opId, confirmed: true });
+    await f.respond(confirmation, { ok: true, operationId: opId, status: 'running' });
+    const completed = {
+      ok: true, operationId: opId, status: 'completed', input: JSON.parse(quoteRequest.init.body),
+      sourceMedia: [{ role: 'source', ref: original.ref, readUrl: original.url, name: original.name, durationSec: 8, segment: { startSec: 1.5, endSec: 4 } }],
+      result: { toolId: 'video-focus-fix', jobId: 'focus-job', version: 1, sourceAssets: [original.ref], outputs: [
+        { asset: { type: 'asset', assetId: `ma_${'2'.repeat(32)}`, kind: 'video' }, kind: 'video', originalUrl: 'https://private.invalid/canonical.mp4', readUrl: signedResult },
+      ] },
+    };
+    await f.respond(f.w.requests.at(-1), completed);
+    const urls = () => Array.from(f.w.document.querySelectorAll('video'), (video: any) => video.src);
+    assert.deepEqual(urls(), [original.url, signedResult]);
+    assert.equal(buttons(f.w, 'Before / after')[0].getAttribute('aria-pressed'), 'true');
+    assert.match(f.w.document.body.textContent, /Selected passage · 1\.5–4 s/);
+    assert.ok(Array.from(f.w.document.querySelectorAll('video')).every((video: any) => video.preload === 'none' && !video.autoplay));
+    await click(f, 'Before · Original');
+    assert.deepEqual(urls(), [`${original.url}#t=1.5,4`]);
+    await click(f, 'After · Corrected');
+    assert.deepEqual(urls(), [signedResult]);
+    await click(f, 'Before / after');
+    assert.deepEqual(urls(), [original.url, signedResult]);
+
+    await f.act(async () => f.w.document.querySelectorAll('video')[1].dispatchEvent(new f.w.Event('error')));
+    await click(f, 'Try again');
+    await f.respond(f.w.requests.at(-1), { ...completed, sourceMedia: [{ ...completed.sourceMedia[0], readUrl: null }] });
+    assert.deepEqual(urls(), [signedResult]);
+    assert.equal(buttons(f.w, 'After · Corrected')[0].getAttribute('aria-pressed'), 'true');
+    assert.equal(buttons(f.w, 'Before / after')[0].disabled, true);
+    assert.equal(f.w.requests.filter((request: any) => request.url === '/api/tools/creator/confirm').length, 1);
+  } finally { await f.close(); }
+});
+
+test('Focus Fix switches to a photo, quotes one Lens Blur correction and opens its comparison', async () => {
+  const f = await mount('video-focus-fix');
+  try {
+    await f.act(async () => f.w.pickers.video.onChange(source('video')));
+    await click(f, 'Photo');
+    assert.equal(f.w.pickers.image.source, null);
+    assert.equal(buttons(f.w, 'Choose section').length, 0);
+    assert.equal(f.w.document.querySelector('select'), null);
+
+    const original = source('image');
+    const signedResult = 'https://private.invalid/focus-output.png?signature=corrected';
+    await f.act(async () => f.w.pickers.image.onChange(original));
+    await click(f, 'See price');
+    const quoteRequest = f.w.requests.at(-1);
+    const input = JSON.parse(quoteRequest.init.body);
+    assert.deepEqual(input, { version: 1, toolId: 'video-focus-fix', profileId: 'focus-topaz-lens-blur-v2',
+      inputs: [{ role: 'source', source: original.ref }], settings: { strength: 'normal' } });
+    await f.respond(quoteRequest, { ok: true, operationId: opId, quote: price });
+    await click(f, 'Confirm price and create');
+    await f.respond(f.w.requests.at(-1), { ok: true, operationId: opId, status: 'running' });
+    await f.respond(f.w.requests.at(-1), {
+      ok: true, operationId: opId, status: 'completed', input,
+      sourceMedia: [{ role: 'source', ref: original.ref, readUrl: original.url, name: original.name }],
+      result: { toolId: 'video-focus-fix', jobId: 'focus-photo-job', version: 1, sourceAssets: [original.ref], outputs: [
+        { asset: { type: 'asset', assetId: `ma_${'2'.repeat(32)}`, kind: 'image' }, kind: 'image', originalUrl: 'https://private.invalid/canonical.png', readUrl: signedResult },
+      ] },
+    });
+    const originalLayer = f.w.document.querySelector('img[alt="Before · Original"]');
+    assert.equal(originalLayer.src, original.url);
+    assert.equal(f.w.document.querySelector('img[alt="After · Corrected"]').src, signedResult);
+    assert.equal(originalLayer.style.clipPath, 'inset(0 50% 0 0)');
+    await edit(f, 'Move before and after divider', '75', 'input');
+    assert.equal(originalLayer.style.clipPath, 'inset(0 25% 0 0)');
+    await click(f, 'Video');
+    assert.equal(f.w.pickers.video.source, null);
+    assert.equal(buttons(f.w, 'Before / after').length, 0);
+  } finally { await f.close(); }
+});

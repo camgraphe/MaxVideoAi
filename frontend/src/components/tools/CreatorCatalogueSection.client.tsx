@@ -10,7 +10,7 @@ export default function CreatorCatalogueSection({ locale, filter, onSelect }: {
   locale: string; filter: ToolMediaKind | 'all'; onSelect?: (id: string, kind?: ToolMediaKind) => void;
 }) {
   const language = locale.startsWith('fr') ? 'fr' : locale.startsWith('es') ? 'es' : 'en';
-  const tools = CREATOR_TOOLBOX.filter(tool => isCreatorToolPublic(tool.id) && (filter === 'all' || tool.inputKinds.includes(filter)));
+  const tools = CREATOR_TOOLBOX.filter(tool => tool.id !== 'video-focus-fix' && isCreatorToolPublic(tool.id) && (filter === 'all' || tool.inputKinds.includes(filter)));
   if (!tools.length) return null;
   return <section className={styles.workshopSection}>
     <div className={styles.sectionBar}><h2>{language === 'fr' ? 'Créer et retoucher' : language === 'es' ? 'Crear y editar' : 'Create and edit'}</h2></div>

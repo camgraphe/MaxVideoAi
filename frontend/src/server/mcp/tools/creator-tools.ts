@@ -32,11 +32,12 @@ export const prepareCreatorToolInputSchema = z.object({ request: z.discriminated
     action: z.enum(['background', 'lighting', 'style']).optional(), instruction, resolution, audioPolicy,
   }).strict() }).strict(),
   z.object({ ...base, toolId: z.literal('lip-sync'), settings: z.object({ mode: z.enum(['photo', 'video']), instruction, resolution }).strict() }).strict(),
+  z.object({ ...base, toolId: z.literal('video-focus-fix'), inputs: z.array(input).length(1), settings: z.object({ strength: z.enum(['normal', 'strong']).optional() }).strict() }).strict(),
   z.object({ ...base, toolId: z.literal('motion-transfer'), settings: z.object({
     orientation: z.enum(['image', 'video']).optional(), instruction, resolution, audioPolicy,
   }).strict() }).strict(),
 ]) }).strict();
-const operation = { toolId: z.enum(['subtitles', 'lip-sync', 'product-photo-editor', 'product-video-editor', 'motion-transfer']), operationId: z.string().uuid() };
+const operation = { toolId: z.enum(['subtitles', 'lip-sync', 'product-photo-editor', 'product-video-editor', 'motion-transfer', 'video-focus-fix']), operationId: z.string().uuid() };
 const document = { documentId: z.string().min(1).max(200) };
 const revision = z.number().int().positive();
 const style = z.object({ preset: z.enum(['clean', 'active-word', 'high-contrast']), position: z.enum(['bottom', 'center', 'top']),
@@ -54,13 +55,13 @@ export function registerCreatorTools(server: McpServer, principal: AgentPrincipa
   server.registerTool('list_creator_tools', {
     ...(options.distributionProfile === 'openai-directory' ? { outputSchema: withToolErrorOutput(listCreatorToolsOutputSchema) } : {}),
     title: 'Discover creative tools and qualified profiles',
-    description: 'Read current Subtitles, Lip Sync, Product Photo Editor, Product Video Editor and Motion Transfer profiles before choosing one. Closed profiles cannot execute. Results also list web-only tools and links for this instance; opening a link neither transfers media nor starts a job. Respect returned web gates and pilot limits. Character Builder uses its dedicated tools. Disclosures describe limits, not measured quality. Use owned exact media IDs returned by list_media or reference import; never guess IDs or replace the requested model without approval.',
+    description: 'Read current Subtitles, Lip Sync, Product Photo Editor, Product Video Editor, Motion Transfer and Video Focus Fix profiles before choosing one. Closed profiles cannot execute. Results also list web-only tools and links for this instance; opening a link neither transfers media nor starts a job. Respect returned web gates and pilot limits. Character Builder uses its dedicated tools. Disclosures describe limits, not measured quality. Use owned exact media IDs returned by list_media or reference import; never guess IDs or replace the requested model without approval.',
     inputSchema: z.object({}).strict(), annotations: readAnnotations,
   }, () => run('list_creator_tools', () => service.list(principal)));
   if (options.executionEnabled !== false) server.registerTool('prepare_creator_tool', {
     ...(options.distributionProfile === 'openai-directory' ? { outputSchema: withToolErrorOutput(prepareCreatorToolOutputSchema) } : {}),
     title: 'Prepare an exact creative tool quote',
-    description: 'Prepare one non-spending tool operation from private owned media. No provider generation starts here. Source roles are explicit: Lip Sync needs image/video source plus audio; Motion Transfer needs image source plus motion video. Use explicit start/end segments when required; never silently cut, stretch or loop media. Subtitles accepts audio/video and optional language/keyterms. Present the exact returned price, expiry and fidelity/audio disclosures and wait for explicit user approval before confirm_creator_tool. Subtitle MP4 burn-in is included in transcription pricing but still needs separate revision-bound preparation and confirmation; text/style edits and SRT/VTT export do not retranscribe. Changed sources/settings require a fresh quote.',
+    description: 'Prepare one non-spending tool operation from private owned media. No provider generation starts here. Source roles are explicit: Lip Sync needs image/video source plus audio; Motion Transfer needs image source plus motion video. Use explicit start/end segments when required; never silently cut, stretch or loop media. Subtitles accepts audio/video and optional language/keyterms. Focus Fix takes one owned photo or video. For photos use empty settings. Video supports normal or strong and an explicit passage from 1 to 30 seconds. Present the exact returned price, expiry and fidelity/audio disclosures and wait for explicit user approval before confirm_creator_tool. Subtitle MP4 burn-in is included in transcription pricing but still needs separate revision-bound preparation and confirmation; text/style edits and SRT/VTT export do not retranscribe. Changed sources/settings require a fresh quote.',
     inputSchema: prepareCreatorToolInputSchema, annotations: prepareAnnotations,
   }, input => run('prepare_creator_tool', () => service.prepare(input.request, principal)));
   if (options.executionEnabled !== false) server.registerTool('confirm_creator_tool', {

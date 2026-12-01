@@ -39,6 +39,7 @@ const en: DetailDictionary = {
       steps: ['Select your passage', 'Set the direction', 'Watch both versions'],
       artAlt: 'Presentation artwork: a blue and chrome sneaker surrounded by golden light and reflective columns.',
     },
+    'video-focus-fix': { action: 'Correct video focus', title: 'How to unblur a video', intro: 'Choose a short passage and compare how the correction holds up in motion.', steps: ['Choose a clip', 'Set the strength', 'Compare and save'], artAlt: 'An illustrative split showing a woman at a coastal train platform, soft on the left and sharp on the right.' },
     'motion-transfer': {
       action: 'Animate my character',
       title: 'Start with a gesture.',
@@ -59,6 +60,7 @@ const en: DetailDictionary = {
 
 const fr: DetailDictionary = {
   tools: {
+    'video-focus-fix': { action: 'Corriger la mise au point', title: 'Comment enlever le flou d’une vidéo ?', intro: 'Pour une mise au point légèrement ratée, commencez par un extrait et comparez les deux versions en lecture.', steps: ['Choisissez un plan', 'Réglez l’intensité', 'Comparez et enregistrez'], artAlt: 'Un exemple illustré montre une femme sur un quai, floue à gauche et nette à droite.' },
     subtitles: {
       action: 'Sous-titrer ma vidéo',
       title: 'Vos mots. Votre style.',
@@ -107,6 +109,7 @@ const fr: DetailDictionary = {
 
 const es: DetailDictionary = {
   tools: {
+    'video-focus-fix': { action: 'Corregir el enfoque', title: 'Recupera detalle en tu plano', intro: 'Elige un fragmento corto y compara la nitidez de las dos versiones durante la reproducción.', steps: ['Elige un plano', 'Ajusta la intensidad', 'Compara y guarda'], artAlt: 'Una mujer en un andén, desenfocada a la izquierda y nítida a la derecha, en una ilustración dividida.' },
     subtitles: {
       action: 'Subtitular mi vídeo',
       title: 'Tus palabras. Tu estilo.',

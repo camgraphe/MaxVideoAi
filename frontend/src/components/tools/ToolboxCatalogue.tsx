@@ -3,11 +3,11 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useId, useState } from 'react';
-import { TOOLBOX, type ToolMediaKind } from '@/lib/toolbox/catalogue';
+import { CREATOR_TOOLBOX, TOOLBOX, type ToolMediaKind } from '@/lib/toolbox/catalogue';
 import { isQuickToolArtId, QUICK_TOOL_ART, WORKSHOP_ART } from './toolbox-art';
 import { toolboxCopy, type ToolboxVisualId } from './toolbox-copy';
 import styles from './tools-catalogue.module.css';
-import { getReleasedCreatorToolIds } from '@/lib/toolbox/creator-availability';
+import { getReleasedCreatorToolIds, isCreatorToolPublic } from '@/lib/toolbox/creator-availability';
 const CreatorCatalogueSection = dynamic(() => import('./CreatorCatalogueSection.client'));
 
 /** Capability projection shared with embedded tool choosers. */
@@ -15,7 +15,16 @@ export function ToolboxCatalogue({ locale, mediaKind, onSelect }: { locale: stri
   const [filter, setFilter] = useState<ToolMediaKind | 'all'>(mediaKind ?? 'all');
   const copy = toolboxCopy(locale);
   const id = useId();
-  const quick = TOOLBOX.filter(tool => tool.group === 'quick').flatMap(tool => tool.inputKinds.map(kind => ({ ...tool, mediaKind: kind, visual: (tool.id === 'upscale' ? `upscale-${kind}` : tool.id) as ToolboxVisualId }))).filter(tool => filter === 'all' || tool.mediaKind === filter);
+  const quickTools = [...TOOLBOX.filter(tool => tool.group === 'quick'),
+    ...CREATOR_TOOLBOX.filter(tool => tool.id === 'video-focus-fix' && isCreatorToolPublic(tool.id))];
+  const quick = quickTools.flatMap(tool => {
+    // Focus Fix has one card and opens the mode matching the current media filter.
+    const kinds: readonly ToolMediaKind[] = tool.id === 'video-focus-fix' ? [filter === 'image' ? 'image' : 'video'] : tool.inputKinds;
+    return kinds.filter(kind => filter === 'all' || kind === filter).map(kind => ({
+      ...tool, mediaKind: kind, visual: (tool.id === 'upscale' ? `upscale-${kind}` : tool.id) as ToolboxVisualId,
+      href: tool.id === 'upscale' || (tool.id === 'video-focus-fix' && kind === 'image') ? `${tool.href}?kind=${kind}` : tool.href,
+    }));
+  });
   const workshops = TOOLBOX.filter(tool => tool.group === 'workshop' && (filter === 'all' || tool.inputKinds.includes(filter)));
   const visibleCount = quick.length;
   return <div className={styles.catalogue}>
@@ -51,7 +60,7 @@ export function ToolboxCatalogue({ locale, mediaKind, onSelect }: { locale: stri
           <p>{text.body}</p>
         </div>
       </>;
-      return <li key={tool.visual}>{onSelect ? <button type="button" className={styles.quickTool} onClick={() => onSelect(tool.id, tool.mediaKind)}>{content}</button> : <Link prefetch={false} className={styles.quickTool} href={`${tool.href}${tool.id === 'upscale' ? `?kind=${tool.mediaKind}` : ''}`} aria-label={`${text.title} — ${copy.open}`}>{content}</Link>}</li>;
+      return <li key={tool.visual}>{onSelect ? <button type="button" className={styles.quickTool} onClick={() => onSelect(tool.id, tool.mediaKind)}>{content}</button> : <Link prefetch={false} className={styles.quickTool} href={tool.href} aria-label={`${text.title} — ${copy.open}`}>{content}</Link>}</li>;
     })}</ul> : <div className={styles.empty}><span aria-hidden="true" className={styles.sound}>▂ ▅ ▃ ▇ ▄ ▆ ▂</span><h3>{copy.noAudio}</h3><p>{copy.audioHint}</p><Link href="/app/audio" prefetch={false}>{copy.audioOpen}</Link></div>}
     {getReleasedCreatorToolIds().length > 0 ? <CreatorCatalogueSection locale={locale} filter={filter} onSelect={onSelect} /> : null}
   </div>;

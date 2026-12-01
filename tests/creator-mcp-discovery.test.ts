@@ -36,10 +36,10 @@ test('creator discovery reports the effective execution gate for subtitles and e
   for (const enabled of [false, true]) {
     const result = await createService({ enabled, accountUrl: 'https://review.example.test/account/connections' }).list(principal);
     assert.deepEqual(Array.from(result.tools, (tool: any) => tool.id),
-      ['subtitles', 'lip-sync', 'product-photo-editor', 'product-video-editor', 'motion-transfer']);
+      ['subtitles', 'lip-sync', 'product-photo-editor', 'product-video-editor', 'motion-transfer', 'video-focus-fix']);
     for (const tool of result.tools) {
       for (const profile of tool.profiles) {
-        const specialist = ['lip-video-latentsync-v1', 'motion-kling-v3-v1'].includes(profile.id);
+        const specialist = profile.qualification === 'tool-specific' || profile.qualification === 'closed';
         assert.equal(profile.deploymentGateOpen, enabled && !specialist, `${profile.id}: enabled=${enabled}`);
       }
     }
@@ -82,6 +82,27 @@ test('web gates and closed finishing profiles are respected independently of MCP
   const scoped = await fixture({ closeFinishing: true, env: { CREATOR_TOOLS_ENABLED: '1' } });
   const result = await scoped({ enabled: false, accountUrl: 'https://maxvideoai.example/account/connections' }).list();
   assert.deepEqual(Array.from(result.webTools, (tool: any) => tool.id), ['upscale', 'background-removal', 'storyboard', 'angle']);
-  assert.ok(result.tools.every((tool: any) => tool.web.executionGateOpen === true));
+  assert.ok(result.tools.every((tool: any) => tool.web.executionGateOpen === (tool.id !== 'video-focus-fix')));
   assert.ok(result.tools.every((tool: any) => tool.profiles.every((profile: any) => profile.deploymentGateOpen === false)));
+});
+
+
+test('focus correction is advertised as executable only when its own rate and provider configuration are present', async () => {
+  const createService = await fixture({ env: {
+    CREATOR_TOOLS_ENABLED: '1', CREATOR_FOCUS_FIX_ENABLED: '1', TOPAZ_API_KEY: 'test-key-not-sent',
+    CREATOR_FOCUS_FIX_CREDIT_COST_CENTS: '10',
+  } });
+  for (const enabled of [false, true]) {
+    const result = await createService({ enabled, accountUrl: 'https://review.example.test/account/connections' }).list();
+    const focus = result.tools.find((tool: any) => tool.id === 'video-focus-fix');
+    assert.equal(focus.profiles[0].deploymentGateOpen, enabled);
+    assert.equal(focus.profiles.find((profile: any) => profile.id === 'focus-topaz-lens-blur-v2').deploymentGateOpen, false);
+    assert.equal(focus.web.executionGateOpen, true);
+  }
+  const photoService = await fixture({ env: { CREATOR_TOOLS_ENABLED: '1', CREATOR_PHOTO_FOCUS_FIX_ENABLED: '1', FAL_API_KEY: 'test-key-not-sent' } });
+  const result = await photoService({ enabled: true, accountUrl: 'https://review.example.test/account/connections' }).list();
+  const focus = result.tools.find((tool: any) => tool.id === 'video-focus-fix');
+  assert.deepEqual(Array.from(focus.source), ['image', 'video']);
+  assert.equal(focus.profiles.find((profile: any) => profile.id === 'focus-topaz-proteus-v1').deploymentGateOpen, false);
+  assert.equal(focus.profiles.find((profile: any) => profile.id === 'focus-topaz-lens-blur-v2').deploymentGateOpen, true);
 });

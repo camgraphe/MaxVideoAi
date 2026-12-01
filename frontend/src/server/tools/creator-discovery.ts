@@ -54,12 +54,13 @@ export function readCreatorToolDiscovery(options: { enabled: boolean; accountUrl
     directExecutionEnabled: options.enabled,
     tools: CREATOR_TOOL_IDS.map(id => ({ id, defaults: id==='subtitles'?{}:CREATOR_DEFAULT_SETTINGS[id],
       source: id === 'subtitles' ? ['audio', 'video'] : id === 'lip-sync' ? ['image+audio', 'video+audio']
-        : id === 'motion-transfer' ? ['image+video'] : [id === 'product-photo-editor' ? 'image' : 'video'],
+        : id === 'motion-transfer' ? ['image+video'] : id === 'video-focus-fix' ? ['image', 'video'] : [id === 'product-photo-editor' ? 'image' : 'video'],
       profiles: id === 'subtitles' ? [{ id: 'scribe-v2', deploymentGateOpen: options.enabled,
         webDeploymentGateOpen: webEnabled, editing: 'text, timing and style; no new transcription', exports: ['srt', 'vtt', 'mp4 from video source'] }]
         : profiles.filter(profile => profile.toolId === id).map(profile => ({ ...profile,
           webDeploymentGateOpen: webProfiles.find(candidate => candidate.id === profile.id)?.deploymentGateOpen === true })),
-      web: { url: new URL(`/app/tools/${id}`, origin).toString(), publicReleased: isCreatorToolPublic(id), executionGateOpen: webEnabled },
+      web: { url: new URL(`/app/tools/${id}`, origin).toString(), publicReleased: isCreatorToolPublic(id), executionGateOpen: id === 'video-focus-fix'
+        ? webProfiles.some(profile => profile.toolId === id && profile.deploymentGateOpen) : webEnabled },
     })),
     webTools: webToolHandoffs(origin),
     webHandoff: { startsOperation: false as const, transfersMedia: false as const,
