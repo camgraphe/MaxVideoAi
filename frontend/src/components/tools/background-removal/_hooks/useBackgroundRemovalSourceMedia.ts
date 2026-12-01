@@ -87,11 +87,14 @@ export function useBackgroundRemovalSourceMedia(params: {
       uploadRequestRef.current = controller;
       setUploading(true);
       setSourceError(null);
+      releaseUploadPreview();
       try {
-        releaseUploadPreview();
-        const previewUrl = URL.createObjectURL(file);
-        uploadPreviewRef.current = previewUrl;
-        setUploadPreviewUrl(previewUrl);
+        uploadPreviewRef.current = URL.createObjectURL(file);
+      } catch {
+        // The uploaded asset can still be previewed if the local URL cannot be created.
+      }
+      setUploadPreviewUrl(uploadPreviewRef.current);
+      try {
         const uploaded = await uploadSourceVideo(file, params.userId, controller.signal);
         if (controller.signal.aborted || uploadRequestRef.current !== controller) return;
         applySource(uploaded, uploaded.url);
