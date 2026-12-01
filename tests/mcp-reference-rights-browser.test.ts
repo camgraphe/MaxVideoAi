@@ -50,9 +50,15 @@ test('ChatGPT reference card requires a personal click and shares one account re
   const prepare = async (client: typeof chat, input: object) => await client.callTool({name:'prepare_generation',arguments:{...input}}) as CallToolResult;
   assert.ok((await prepare(chat,textRequest)).structuredContent?.quoteId);
   const denied = await prepare(chat,referenceRequest);
-  assert.equal(errorCode(denied),'REFERENCE_RIGHTS_REQUIRED');
+  assert.equal(errorCode(denied),'CONFIRMATION_REQUIRED');
+  const handoff = denied.structuredContent?.error as { nextAction: { type: string; url: string; reason: string } };
+  assert.equal(handoff.nextAction.type, 'open_url');
+  assert.equal(handoff.nextAction.reason, 'REFERENCE_RIGHTS_REQUIRED');
+  assert.deepEqual(JSON.parse((denied.content[0] as { text: string }).text), denied.structuredContent);
+  assert.equal(errorCode(await prepare(direct,referenceRequest)), 'REFERENCE_RIGHTS_REQUIRED');
   assert.match(JSON.stringify(denied.content),/review_reference_rights/);
   const card = await read();
+  assert.equal(handoff.nextAction.url, card.structuredContent?.accountUrl);
   const token = card._meta?.challenge;
   assert.equal(typeof token,'string');
   assert.ok(!JSON.stringify([card.structuredContent,card.content]).includes(String(token)));
@@ -116,7 +122,7 @@ test('ChatGPT reference card requires a personal click and shares one account re
   assert.equal((await read())._meta?.challenge,undefined);
   assert.equal((await read()).structuredContent?.status,'accepted');
   assert.equal(await hasReferenceRights(b.userId),false);
-  assert.equal(errorCode(await prepare(other,referenceRequest)),'REFERENCE_RIGHTS_REQUIRED');
+  assert.equal(errorCode(await prepare(other,referenceRequest)),'CONFIRMATION_REQUIRED');
 
   // Exercise the ChatGPT-specific bridge as well as the standard MCP Apps bridge.
   const secondCard = await read(other);
