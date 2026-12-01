@@ -1,5 +1,9 @@
 export type WalletCheckoutReturnTarget = '/app';
 
+export function isStripeCheckoutSessionId(value: string | null | undefined): value is string {
+  return typeof value === 'string' && /^cs_(test|live)_[A-Za-z0-9_]{1,120}$/.test(value);
+}
+
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 type StorageOptions = {

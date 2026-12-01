@@ -3968,7 +3968,8 @@
         "addFunds": "{amount}",
         "quickAmount": "{amount}",
         "selectedAmount": "Montant sélectionné",
-        "checkoutCta": "Carte ou autre moyen",
+        "checkoutCta": "Continuer sur Stripe",
+        "checkoutOpening": "Ouverture de Stripe…",
         "checkoutSecure": "Paiement sécurisé par",
         "checkoutNote": "Crédits ajoutés après confirmation ; votre reçu est conservé ici.",
         "customLabel": "Montant personnalisé",
@@ -3983,11 +3984,11 @@
         "chooseAmount": "Sélectionner",
         "expressTitle": "Payer instantanément",
         "expressLoading": "Chargement des moyens de paiement sécurisés…",
-        "expressSlow": "Les moyens de paiement mettent plus de temps à charger. Vous pouvez aussi payer par carte ci-dessous.",
+        "expressSlow": "Les wallets prennent plus de temps à charger. Vous pouvez continuer sur Stripe.",
         "expressRetry": "Réessayer",
-        "expressUnavailable": "Le paiement instantané est indisponible. Choisissez un autre moyen ci-dessous.",
-        "expressError": "Impossible d’ouvrir le paiement instantané. Choisissez un autre moyen ci-dessous.",
-        "expressClosed": "Fenêtre de paiement fermée. Réessayez ou choisissez un autre moyen ci-dessous.",
+        "expressUnavailable": "Le paiement instantané est indisponible. Vous pouvez continuer sur Stripe.",
+        "expressError": "Impossible d’ouvrir le paiement instantané. Vous pouvez continuer sur Stripe.",
+        "expressClosed": "Fenêtre de paiement fermée. Réessayez ou continuez sur Stripe.",
         "expressAriaLabel": "Paiement express",
         "captchaPrompt": "Vérification de sécurité requise avant le Checkout.",
         "captchaComplete": "Vérification terminée. Continuez vers le paiement.",
@@ -4065,10 +4066,14 @@
       },
       "checkoutReturn": {
         "successTitle": "Retour du paiement",
+        "verifyingTitle": "Vérification du paiement…",
+        "creditedTitle": "{amount} ajoutés",
+        "creditedDetail": "Vos crédits sont disponibles dans le portefeuille.",
+        "verifyAgain": "Vérifier à nouveau",
         "cancelledTitle": "Checkout annulé",
         "refreshingDetail": "Actualisation du solde et de l’historique…",
         "refreshedDetail": "Derniers solde et historique chargés.",
-        "delayedDetail": "Le paiement est revenu. La mise à jour du compte peut encore être en cours ; actualisez dans un instant.",
+        "delayedDetail": "Votre recharge est peut-être encore en cours de traitement. Vérifiez à nouveau dans un instant.",
         "cancelledDetail": "Aucun débit n’a été finalisé. Le montant sélectionné est conservé."
       },
       "refunds": {
@@ -4102,7 +4107,7 @@
         "footnote": "TVA incluse le cas échéant. Remboursements en cas d’échec. « Fonctionne avec » indique la compatibilité ; les marques appartiennent à leurs propriétaires."
       },
       "toasts": {
-        "success": "Paiement réussi. Fonds ajoutés à votre portefeuille.",
+        "success": "Vérification de votre recharge…",
         "cancelled": "Checkout fermé. Aucun débit appliqué.",
         "returnToWorkspace": "Retourner à l’espace vidéo"
       },

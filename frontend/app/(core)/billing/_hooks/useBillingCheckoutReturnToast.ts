@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import {
   clearPendingWalletCheckoutReturn,
   consumePendingWalletCheckoutReturn,
+  isStripeCheckoutSessionId,
   type WalletCheckoutReturnTarget,
 } from '@/lib/wallet/checkout-return';
 import { recordCheckoutInteractionEvent } from '../_lib/checkout-interaction-events';
@@ -15,7 +16,7 @@ type CheckoutReturnToastOptions = {
   onGoogleAdsConversion: (value?: number, currency?: string) => void;
   onReturnTarget: (target: WalletCheckoutReturnTarget | null) => void;
   onStatus: (status: 'success' | 'cancelled') => void;
-  onSuccess: () => void;
+  onSuccess: (checkoutSessionId?: string) => void;
   onToast: (message: string | null) => void;
   successMessage: string;
 };
@@ -58,7 +59,7 @@ export function useBillingCheckoutReturnToast({
     onAmountReturned(parsedAmountCents);
     const timeout = window.setTimeout(() => onToast(null), 4000);
     if (returnStatus === 'success') {
-      onSuccess();
+      onSuccess(isStripeCheckoutSessionId(checkoutSessionIdParam) ? checkoutSessionIdParam : undefined);
       onReturnTarget(consumePendingWalletCheckoutReturn());
       onGoogleAdsConversion(amountParam ? Number(amountParam) : undefined, currencyParam ?? undefined);
       if (checkoutSessionIdParam) {

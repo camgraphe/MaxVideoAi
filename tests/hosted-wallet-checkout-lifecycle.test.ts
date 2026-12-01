@@ -60,6 +60,26 @@ async function fixture() {
 
 const ready = (id: string) => Response.json({ id: `cs_${id}`, url: `#${id}` });
 
+test('a committed hosted redirect stays busy until the page is restored', async () => {
+  const f = await fixture();
+  try {
+    await f.render('A');
+    const { pending } = await f.start();
+    await act(async () => { f.requests[0].resolve(ready('A')); await pending; });
+    assert.equal(f.current.isSubmitting, true);
+    assert.equal(f.current.isRedirecting, true);
+    await f.start();
+    assert.equal(f.requests.length, 1, 'a repeated click cannot create another session while leaving');
+    await act(async () => {
+      f.dom.window.dispatchEvent(new f.dom.window.PageTransitionEvent('pageshow', { persisted: true }));
+    });
+    assert.equal(f.current.isSubmitting, false);
+    assert.equal(f.current.isRedirecting, false);
+  } finally {
+    await f.close();
+  }
+});
+
 test('a hosted response from a retired account cannot redirect, write return storage or report analytics', async () => {
   const f = await fixture();
   try {
