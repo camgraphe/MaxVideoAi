@@ -6,7 +6,7 @@ import { mapSelectedPreviewToGroup } from '../frontend/lib/video-preview-group';
 import { createGenerationDownloadDescriptor } from '../frontend/src/server/mcp/tools/present-generation';
 import { applyGenerationPollToRender, applyGenerationPollToSelectedPreview, projectGenerationPollStatus } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-generation-polling';
 import { mapRecentGenerationRecordToWeb } from '../frontend/src/server/generations/recent-generations';
-import { buildGenerationResultAppHtml } from '../frontend/src/server/mcp/generation-result-app';
+import { buildGenerationResultAppV8Html } from '../frontend/src/server/mcp/generation-result-app';
 import { JSDOM } from 'jsdom';
 const original = 'https://media.maxvideoai.com/renders/owner/original.mov';
 const playback = 'https://media.maxvideoai.com/renders/owner/playback.mp4';
@@ -70,10 +70,10 @@ test('a changed original clears client playback and returned-frame bindings', ()
   assert.equal(next.lastFrameUrl, undefined);
 });
 
-test('MCP result app plays the full derivative and exposes independent JPEG download and reuse actions', async () => {
+test('the frozen v8 MCP result app plays the full derivative and exposes independent JPEG download and reuse actions', async () => {
   const opened: string[] = [];
   const calls: Array<{ name: string; arguments: Record<string, string> }> = [];
-  const dom = new JSDOM(buildGenerationResultAppHtml(), { url: 'https://maxvideoai.com', runScripts: 'dangerously',
+  const dom = new JSDOM(buildGenerationResultAppV8Html(), { url: 'https://maxvideoai.com', runScripts: 'dangerously',
     pretendToBeVisual: true, beforeParse(window) {
       window.HTMLMediaElement.prototype.pause = () => {};
       window.HTMLMediaElement.prototype.load = () => {};

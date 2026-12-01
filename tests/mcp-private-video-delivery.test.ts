@@ -193,12 +193,12 @@ test('a configured CDN and the signer regional URL refer to the same owned origi
   assert.ok(widget.generationResultAppRedirectDomains().includes(origin));
 });
 
-async function player(options: { lateGlobals?: boolean; decline?: boolean; failRead?: boolean; withFrame?: boolean; linkOnly?: boolean } = {}) {
-  const { buildGenerationResultAppHtml } = await import('../frontend/src/server/mcp/generation-result-app');
+async function player(options: { lateGlobals?: boolean; decline?: boolean; failRead?: boolean; withFrame?: boolean; legacyV8?: boolean; linkOnly?: boolean } = {}) {
+  const { buildGenerationResultAppHtml, buildGenerationResultAppV8Html } = await import('../frontend/src/server/mcp/generation-result-app');
   const calls: string[] = [];
   const files: Array<{ type: string; uri: string; name: string }> = [];
   const urls: string[] = [];
-  const dom = new JSDOM(buildGenerationResultAppHtml(), {
+  const dom = new JSDOM(options.legacyV8 ? buildGenerationResultAppV8Html() : buildGenerationResultAppHtml(), {
     runScripts: 'dangerously',
     pretendToBeVisual: true,
     beforeParse(w) {
@@ -266,15 +266,19 @@ test('reopening an expired portrait renews playback once and saves its exact ori
   assert.deepEqual(urls, []);
 });
 
-test('a video can reuse its settings and only shows last-frame actions for a returned frame', async (t) => {
-  const { dom, urls } = await player();
-  t.after(() => dom.window.close());
-  const button = (id: string) => dom.window.document.getElementById(id) as HTMLButtonElement;
-  assert.equal(button('reuse').disabled, false);
-  button('reuse').click();
-  assert.deepEqual(urls, ['https://maxvideoai.com/app?job=portrait']);
-  assert.ok(button('last-frame-download').hidden);
-  assert.ok(button('last-frame-reuse').hidden);
+test('the current video card shows only playback, original download and library actions', async (t) => {
+  for (const withFrame of [true, false]) {
+    const { dom } = await player({ withFrame });
+    t.after(() => dom.window.close());
+    const buttons = dom.window.document.querySelectorAll<HTMLButtonElement>('.action-buttons button');
+    assert.deepEqual(Array.from(buttons, button => [button.id, button.disabled, button.hidden]), [
+      ['open-video', false, false], ['download', false, false], ['open', false, false],
+    ]);
+    const shell = dom.window.getComputedStyle(dom.window.document.querySelector('.card')!);
+    assert.equal(shell.borderRadius, '0');
+    assert.equal(shell.boxShadow, 'none');
+    assert.equal(dom.window.getComputedStyle(dom.window.document.body).padding, '0px');
+  }
 });
 
 test('late ChatGPT globals restore the video and a declined download does not open a second destination', async (t) => {
@@ -318,8 +322,8 @@ test('Open video obtains a fresh media link, independently of opening the signed
 });
 
 
-test('a derived frame downloads as a JPEG and reuse opens the same job after login', async (t) => {
-  const {dom, urls, files} = await player({withFrame: true});
+test('in v8, a derived frame downloads as a JPEG and reuse opens the same job after login', async (t) => {
+  const {dom, urls, files} = await player({withFrame: true, legacyV8: true});
   t.after(() => dom.window.close());
   for (const id of ['last-frame-download', 'last-frame-reuse']) {
     const button = dom.window.document.getElementById(id) as HTMLButtonElement;
