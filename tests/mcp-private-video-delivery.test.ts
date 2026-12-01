@@ -1,0 +1,205 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { JSDOM } from 'jsdom';
+
+const bucket = 'test-video-storage';
+const region = 'us-east-1';
+const origin = 'https://' + bucket + '.s3.' + region + '.amazonaws.com';
+const original = origin + '/renders/owner/portrait.mp4';
+const expired = original + '?X-Amz-Date=20260101T000000Z&X-Amz-Expires=300';
+const fresh = original + '?refreshed=true';
+const initial = {
+  status: 'completed',
+  surface: 'video',
+  jobId: 'portrait',
+  result: { surface: 'video', videoUrl: expired },
+  workspace: { url: 'https://maxvideoai.com/app?job=portrait' },
+  library: { url: 'https://maxvideoai.com/app/library' },
+  download: null,
+};
+
+test('a configured CDN and the signer regional URL refer to the same owned original', async () => {
+  process.env.S3_BUCKET = bucket;
+  process.env.S3_REGION = region;
+  process.env.S3_PUBLIC_BASE_URL = 'https://media.example.test';
+  process.env.MCP_ACQUISITION_SIGNING_SECRET = 'fixture-local-only-signing-key-with-at-least-32-bytes';
+  process.env.S3_ACCESS_KEY_ID = 'fixture';
+  process.env.S3_SECRET_ACCESS_KEY = 'test-only';
+  const storage = await import('../frontend/server/storage-read');
+  const widget = await import('../frontend/src/server/mcp/generation-result-app');
+  const { resolveGenerationDownload } = await import('../frontend/src/server/mcp/tools/present-generation');
+  const { getAgentGenerationStatus } = await import('../frontend/src/server/agent-api/generation-status');
+  const principal = {
+    userId: 'owner',
+    clientId: 'reader',
+    authMethod: 'oauth' as const,
+    emailVerified: true,
+  };
+  const recovery = await getAgentGenerationStatus({ jobId: 'portrait' }, principal, {
+    readStatus: async () => ({
+      ...initial,
+      status: 'completed',
+      surface: 'video',
+      progress: 100,
+      currency: 'USD',
+      priceCents: 33,
+      message: null,
+      paymentStatus: 'paid_wallet',
+      retryAfterSeconds: null,
+      result: {
+        surface: 'video',
+        videoUrl: 'https://media.example.test/renders/owner/portrait.mp4',
+        previewUrl: null,
+        thumbnailUrl: null,
+        audioUrl: null,
+      },
+    }),
+  });
+  const signed = recovery.result?.surface === 'video' && recovery.result.videoUrl;
+  assert.ok(signed);
+  assert.equal(new URL(signed).origin, origin);
+  assert.equal(
+    storage.ownedMediaStorageKeyForUrl({ url: signed, userId: 'owner' }),
+    'renders/owner/portrait.mp4',
+  );
+  assert.equal(storage.ownedMediaStorageKeyForUrl({ url: signed, userId: 'someone-else' }), null);
+  assert.ok(recovery.openUrl);
+  const { deliverMcpMediaLink } = await import('../frontend/src/server/mcp/media-link-delivery');
+  const mediaResponse = await deliverMcpMediaLink(
+    new Request(recovery.openUrl + '&utm_source=chatgpt.com'),
+    {
+      readSource: async () => 'https://media.example.test/renders/owner/portrait.mp4',
+    },
+  );
+  assert.equal(mediaResponse.status, 307);
+  assert.equal(new URL(mediaResponse.headers.get('location')!).pathname, '/renders/owner/portrait.mp4');
+  const download = await resolveGenerationDownload(recovery, principal, {});
+  assert.ok(download);
+  const url = new URL(download.url);
+  assert.equal(url.origin + url.pathname, original);
+  assert.match(url.searchParams.get('response-content-disposition') ?? '', /attachment.*portrait\.mp4/);
+  assert.ok(widget.generationResultAppResourceDomains().includes(origin));
+  assert.ok(widget.generationResultAppRedirectDomains().includes(origin));
+});
+
+async function player(options: { lateGlobals?: boolean; decline?: boolean; failRead?: boolean } = {}) {
+  const { buildGenerationResultAppHtml } = await import('../frontend/src/server/mcp/generation-result-app');
+  const calls: string[] = [];
+  const files: Array<{ type: string; uri: string; name: string }> = [];
+  const urls: string[] = [];
+  const dom = new JSDOM(buildGenerationResultAppHtml(), {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    beforeParse(w) {
+      w.HTMLMediaElement.prototype.load = () => {};
+      w.HTMLMediaElement.prototype.pause = () => {};
+      Object.defineProperty(w, 'openai', {
+        value: {
+          toolOutput: options.lateGlobals ? null : initial,
+          openExternal: ({ href }: { href: string }) => urls.push(href),
+        },
+      });
+      w.postMessage = (msg) => {
+        let result;
+        if (msg.method === 'ui/initialize')
+          result = { hostCapabilities: { downloadFile: {}, serverTools: {} } };
+        if (msg.method === 'ui/download-file') {
+          files.push(...msg.params.contents);
+          result = { isError: Boolean(options.decline) };
+        }
+        if (msg.method === 'tools/call') {
+          calls.push(msg.params.name);
+          assert.equal(msg.params.arguments.jobId, 'portrait');
+          result = {
+            structuredContent:
+              msg.params.name === 'get_generation_status'
+                ? options.failRead
+                  ? null
+                  : { ...initial, result: { surface: 'video', videoUrl: fresh } }
+                : {
+                    jobId: 'portrait',
+                    download: {
+                      url: original + '?disposition=attachment',
+                      filename: 'portrait.mp4',
+                      expiresAt: new Date(Date.now() + 3600_000).toISOString(),
+                    },
+                  },
+          };
+        }
+        if (result)
+          queueMicrotask(() =>
+            w.dispatchEvent(
+              new w.MessageEvent('message', { source: w, data: { jsonrpc: '2.0', id: msg.id, result } }),
+            ),
+          );
+      };
+    },
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  return { dom, calls, files, urls };
+}
+
+test('reopening an expired portrait renews playback once and saves its exact original through the host', async (t) => {
+  const { dom, calls, files, urls } = await player();
+  t.after(() => dom.window.close());
+  const video = dom.window.document.querySelector('video')!;
+  assert.equal(video.src, fresh);
+  assert.deepEqual(calls, ['get_generation_status']);
+  (dom.window.document.getElementById('download') as HTMLButtonElement).click();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(files.length, 1);
+  assert.equal(files[0].uri, original + '?disposition=attachment');
+  assert.equal(files[0].name, 'portrait.mp4');
+  assert.deepEqual(urls, []);
+});
+
+test('a video can reuse its settings and only shows last-frame actions for a returned frame', async (t) => {
+  const { dom, urls } = await player();
+  t.after(() => dom.window.close());
+  const button = (id: string) => dom.window.document.getElementById(id) as HTMLButtonElement;
+  assert.equal(button('reuse').disabled, false);
+  button('reuse').click();
+  assert.deepEqual(urls, ['https://maxvideoai.com/app?job=portrait']);
+  assert.ok(button('last-frame-download').hidden);
+  assert.ok(button('last-frame-reuse').hidden);
+});
+
+test('late ChatGPT globals restore the video and a declined download does not open a second destination', async (t) => {
+  const { dom, files, urls } = await player({ lateGlobals: true, decline: true });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  w.dispatchEvent(
+    new w.CustomEvent('openai:set_globals', { detail: { globals: { toolOutput: initial } } }),
+  );
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(w.document.querySelector('video')?.src, fresh);
+  (w.document.getElementById('download') as HTMLButtonElement).click();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(files.length, 1);
+  assert.deepEqual(urls, []);
+  assert.match(w.document.getElementById('feedback')?.textContent ?? '', /not completed/i);
+});
+
+test('the widget stops after one failed refresh and retries only on request', async (t) => {
+  const { dom, calls } = await player({ failRead: true });
+  t.after(() => dom.window.close());
+  const w = dom.window;
+  assert.deepEqual(calls, ['get_generation_status']);
+  const reload = w.document.getElementById('reload') as HTMLButtonElement;
+  assert.equal(reload.hidden, false);
+  reload.click();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(calls, ['get_generation_status', 'get_generation_status']);
+});
+
+test('Open video obtains a fresh media link, independently of opening the signed-in library', async (t) => {
+  const { dom, urls, calls } = await player();
+  t.after(() => dom.window.close());
+  const openVideo = dom.window.document.getElementById('open-video') as HTMLButtonElement;
+  assert.ok(openVideo);
+  assert.equal(openVideo.hidden, false);
+  openVideo.click();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(urls, [fresh]);
+  assert.deepEqual(calls, ['get_generation_status', 'get_generation_status']);
+});
