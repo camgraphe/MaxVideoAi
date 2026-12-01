@@ -406,7 +406,7 @@ export async function handleMcpHttpRequest(
       },
       injectedDeps?.accountStatusDeps,
     ),
-    serverOptions,
+    { ...serverOptions, accountUrl: config.accountUrl },
   );
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,

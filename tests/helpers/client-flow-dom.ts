@@ -2,6 +2,11 @@ import { build } from 'esbuild';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 
+// For isolated owner/transport scenarios with an existing account receipt.
+export const acceptedReferenceSession = {
+  '@/components/legal/ensure-reference-rights.client': 'export const ensureReferenceRights = async (owner) => owner;',
+};
+
 // Real browser owners are bundled together; only external adapters are replaced.
 export async function bundleClientFlow(contents: string, boundaries: Record<string, string>) {
   const frontend = resolve('frontend');

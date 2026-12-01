@@ -4,7 +4,7 @@ import { VideoExcerptControl } from '@/components/media/VideoExcerptControl.clie
 import {videoWorkflowNotices} from '@/lib/video-workflow-capabilities';
 /* eslint-disable @next/next/no-img-element */
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Pencil } from 'lucide-react';
 import { flushSync } from 'react-dom';
 import { AssetDropzone } from '@/components/AssetDropzone';
@@ -26,9 +26,9 @@ import type {Mode} from '@/types/engines';
 import { ReferenceThumbnail } from './ReferenceThumbnail.client';
 import { buildReferenceMentions, selectedReferenceLabel, referenceMentionCopy, type ReferenceMention } from './workspace-reference-mentions';
 
-type Props = Pick<ComposerProps, 'engine' | 'caps' | 'assetFields' | 'assets' | 'onPrepareVideoExcerpt' | 'onVideoExcerptEditorChange' | 'onAssetAdd' | 'onAssetRemove' | 'onNotice' | 'onOpenLibrary' | 'onAssetUrlSelect' | 'referenceAuthAction' | 'subjectReferences' | 'parkedReferences'> & { managementRef?:PromptReferenceManager; managementMode?:Mode; referenceWarning: string; compact?: boolean; extensionWorkflow?: boolean; videoSourceWorkflow?: VideoSourceWorkflow; mentions?: ReferenceMention[]; onInsertMention?: (token: string) => void };
+type Props = Pick<ComposerProps, 'engine' | 'caps' | 'assetFields' | 'assets' | 'onPrepareVideoExcerpt' | 'onVideoExcerptEditorChange' | 'onAssetAdd' | 'onAssetRemove' | 'onNotice' | 'onOpenLibrary' | 'onAssetUrlSelect' | 'referenceAuthAction' | 'subjectReferences' | 'parkedReferences'> & { rightsNotice?: ReactNode; managementRef?:PromptReferenceManager; managementMode?:Mode; referenceWarning: string; compact?: boolean; extensionWorkflow?: boolean; videoSourceWorkflow?: VideoSourceWorkflow; mentions?: ReferenceMention[]; onInsertMention?: (token: string) => void };
 
-export function WorkspaceReferenceSection({ managementRef, managementMode, compact = false, assetFields, assets, engine, caps, onPrepareVideoExcerpt, onVideoExcerptEditorChange, onAssetAdd, onAssetRemove, onNotice, onOpenLibrary, onAssetUrlSelect, referenceWarning, referenceAuthAction, subjectReferences, parkedReferences, extensionWorkflow = false, videoSourceWorkflow, mentions, onInsertMention }: Props) {
+export function WorkspaceReferenceSection({ rightsNotice, managementRef, managementMode, compact = false, assetFields, assets, engine, caps, onPrepareVideoExcerpt, onVideoExcerptEditorChange, onAssetAdd, onAssetRemove, onNotice, onOpenLibrary, onAssetUrlSelect, referenceWarning, referenceAuthAction, subjectReferences, parkedReferences, extensionWorkflow = false, videoSourceWorkflow, mentions, onInsertMention }: Props) {
   const { locale } = useI18n();
   const copy = workspaceReferenceCopy(locale);
   const mentionCopy = referenceMentionCopy(locale);
@@ -238,6 +238,7 @@ export function WorkspaceReferenceSection({ managementRef, managementMode, compa
       </button>
       <p id={`${subjectPanelId}-description`} className="text-xs text-text-muted">{copy.subjectsHint}</p>
       </div> : null}
+      {rightsNotice}
     </WorkspaceReferencePopup> : null}
   </section>;
 }

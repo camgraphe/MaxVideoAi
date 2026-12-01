@@ -498,6 +498,7 @@ function baseDependencies(
     },
   } as TransactionQueryExecutor;
   const dependencies: ConfirmGenerationDependencies = {
+    requireReferenceRights: async () => {},
     paidGenerationEnabled: () => {
       captures.events.push('feature');
       return true;
@@ -1582,6 +1583,7 @@ async function prepareOwnedReferenceQuote(surface: 'video' | 'image', mediaKind:
   const pricing = { priceCents: stored.priceCents, currency: stored.currency,
     membershipTier: 'member' as const, pricingSnapshot: canonicalPricing(stored.priceCents) };
   const prepared = await prepareGenerationForActor(request, actor, {
+    requireReferenceRights: async () => {},
     paidGenerationEnabled: () => true,
     getAccountRestriction: async () => null,
     listPublicEngines: async () => [candidate],
@@ -1665,6 +1667,15 @@ for (const surface of ['video', 'image'] as const) {
     assert.equal(captures.providerCalls, 1, 'neither a refund nor recovery authorizes a second attempt');
   });
 }
+
+test('a prepared reference quote waits for the account commitment before spending', async () => {
+  const { prepared, dependencies, captures } = await prepareOwnedReferenceQuote('image');
+  dependencies.requireReferenceRights = async () => { throw new AgentApiError('REFERENCE_RIGHTS_REQUIRED', 'Review the reference rules.'); };
+  await expectAgentError(confirmGeneration({ quoteId: prepared.quoteId, confirmed: true }, principal, dependencies), 'REFERENCE_RIGHTS_REQUIRED');
+  assert.equal(captures.events.includes('spending'), false);
+  assert.equal(captures.events.includes('claim_quote'), false);
+  assert.equal(captures.providerCalls, 0);
+});
 
 test('owned video quote rejects changed measured duration without a price change', async () => {
   const { original, prepared, dependencies, captures } = await prepareOwnedReferenceQuote('video', 'video');

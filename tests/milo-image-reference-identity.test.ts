@@ -1,3 +1,4 @@
+import { acceptedReferenceSession } from './helpers/client-flow-dom';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import test from 'node:test';
@@ -23,7 +24,7 @@ function App(){
  const persistence=useImageComposerPersistence({...setters,accountId:'owner',engineId:'seedream',engines,mode:'i2i',prompt:'Poster',numImages:1,aspectRatio:'auto',resolution:'2k',seed:'',outputFormat:'jpeg',quality:null,background:null,style:null,maskUrl:'',enableWebSearch:false,thinkingLevel:null,complexity:null,limitGenerations:false,watermark:false,customImageWidth:'',customImageHeight:'',persistableReferenceSlots:state.persistableReferenceSlots,setReferenceSlots:state.setReferenceSlots});
  window.probe={...state,references:composerAssistanceReferences(engine,assets.referenceAssetFields,assets.composerReferenceAssets,'i2i'),hydrated:persistence.storageHydrated};return <output data-reference-name>{assets.composerReferenceAssets.reference_images?.[0]?.name}</output>;
 }`;
-const stubs={'@/lib/supabaseClient':`export const supabase={auth:{getSession:async()=>({data:{session:{user:{id:'owner'},access_token:'synthetic'}},error:null})}};`};
+const stubs={...acceptedReferenceSession,'@/lib/supabaseClient':`export const supabase={auth:{getSession:async()=>({data:{session:{user:{id:'owner'},access_token:'synthetic'}},error:null})}};`};
 const plain=(value:any)=>JSON.parse(JSON.stringify(value));
 async function mount(saved?:unknown){return mountToolFixture(source,stubs,w=>{
  w.sessionStorage.setItem('last-known:user-id','owner');w.createImageBitmap=async()=>({width:10,height:10,close(){}});w.fetch=w.fixtureFetch;

@@ -43,7 +43,7 @@ test('analysis review works on desktop/mobile and only explicit confirmation que
     const conversationPath=`/app/studio/conversation/${project.projectId}`;
     // Prepare cold Next dev compilation separately from the browser's functional
     // response deadlines. These real authenticated GETs must not dispatch work.
-    for(const path of [conversationPath,`/api/studio/projects/${project.projectId}/image-conversation`,`/api/studio/projects/${project.projectId}/analyses/${quote.analysisId}`]){
+    for(const path of [conversationPath,'/api/legal/reference-rights',`/api/studio/projects/${project.projectId}/image-conversation`,`/api/studio/projects/${project.projectId}/analyses/${quote.analysisId}`]){
       const prepared=await owned.context.request.get(runtime.browserOrigin+path,{timeout:90_000,maxRedirects:0});
       assert.equal(prepared.status(),200,`Studio fixture preparation failed: ${path}`);
       await prepared.dispose();
@@ -61,9 +61,19 @@ test('analysis review works on desktop/mobile and only explicit confirmation que
     await page.setViewportSize({width:390,height:844});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
     const evidence=join(process.cwd(),'.superpowers/sdd/2026-10-06-studio-media-analysis/browser');await mkdir(evidence,{recursive:true});await page.screenshot({path:join(evidence,'analysis-mobile.png'),fullPage:true});
-    const confirmed=page.waitForResponse(response=>response.url().endsWith(`/api/studio/projects/${project.projectId}/analyses/${quote.analysisId}`)&&response.request().method()==='POST',{timeout:30_000});
-    await card.getByRole('button',{name:/Analyse with Milo Max/}).click();
-    const confirmationResponse=await confirmed;
+    const [rightsResponse] = await Promise.all([
+      page.waitForResponse(response => new URL(response.url()).pathname === '/api/legal/reference-rights' && response.request().method() === 'GET'),
+      card.getByRole('button', { name: /Analyse with Milo Max/ }).click(),
+    ]);
+    assert.equal(rightsResponse.status(), 200);
+    assert.equal((await rightsResponse.json()).accepted, false);
+    const agreement = page.getByRole('dialog').getByRole('button', { name: 'Agree and continue' });
+    await expect(agreement).toBeVisible();
+    assert.equal((await analysis.read(quote.analysisId)).state, 'prepared');
+    const [confirmationResponse] = await Promise.all([
+      page.waitForResponse(response => response.url().endsWith(`/api/studio/projects/${project.projectId}/analyses/${quote.analysisId}`) && response.request().method() === 'POST', { timeout: 30_000 }),
+      agreement.click(),
+    ]);
     assert.equal(confirmationResponse.status(),200,JSON.stringify(await confirmationResponse.json()));
     await expect(card.getByText('Analysis in progress. Your media is preserved.')).toBeVisible();
     assert.equal((await analysis.read(quote.analysisId)).state,'queued');

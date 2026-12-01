@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import {mediaGridGlobals} from './helpers/media-grid-dom';
 import './helpers/uppy-node-fixture';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ const output = {id: 'out-1',jobId: 'job-1',url: image.url,thumbUrl: image.thumbU
 const response = (payload: unknown, ok = true) => ({ok,json: async () => payload}) as Response;
 
 async function mountChooser(rawRequest: typeof fetch, options: {purpose?: 'reference'|'timeline';locale?: 'en'|'fr'|'es';characterProjectId?:string} = {}, strict = false, explicitOpener = false) {
-  const request: typeof fetch = async (url,init) => String(url).includes('/selection/validate') ? response({ok:true,results:JSON.parse(String(init?.body)).candidates.map((candidate:any)=>({reference:candidate.reference}))}) : String(url).endsWith('/organization') ? response({ok:true,succeededCount:1,failedCount:0,results:[{status:'succeeded',state:{favorite:false,trashedAt:null,collectionIds:[]}}]}) : rawRequest(url,init);
+  const request: typeof fetch = async (url,init) => String(url)==='/api/legal/reference-rights' ? Response.json({accepted:true,userId:'account-A',version:'2026-11-30'}) : String(url).includes('/selection/validate') ? response({ok:true,results:JSON.parse(String(init?.body)).candidates.map((candidate:any)=>({reference:candidate.reference}))}) : String(url).endsWith('/organization') ? response({ok:true,succeededCount:1,failedCount:0,results:[{status:'succeeded',state:{favorite:false,trashedAt:null,collectionIds:[]}}]}) : rawRequest(url,init);
   const dom = new JSDOM('<button id="opener">Open</button><textarea id="composer"></textarea><div id="root"></div>', {url: 'https://maxvideoai.test/app/studio'});
   if (strict) {
     // JSDOM lacks modal inertness. Native dialogs reject outside focus while open,
@@ -49,7 +50,13 @@ async function mountChooser(rawRequest: typeof fetch, options: {purpose?: 'refer
   const settle = () => React.act(async () => {await new Promise(resolve => setTimeout(resolve,230));});
   const button = (label: string) => label.startsWith('Choose ')&&!label.startsWith('Choose ·') ? [...dom.window.document.querySelectorAll<HTMLInputElement>('.compact-media-check input')].find(item=>item.getAttribute('aria-label')==='Select '+label.slice(7)) : [...dom.window.document.querySelectorAll<HTMLButtonElement>('button')].find(item => item.getAttribute('aria-label')?.replace(' · ', ' ').replace(/^Selected /,'Choose ') === label || item.textContent?.trim() === label);
   await settle();
-  return {dom,selected,button,settle,unmount,focusBeforeModal,session,
+  async function selectedAsset() {
+    await React.act(async () => {
+      await expect.poll(() => selected.length).toBe(1);
+    });
+    return selected[0];
+  }
+  return {dom,selected,selectedAsset,button,settle,unmount,focusBeforeModal,session,
     async click(label: string) {const value=({'Recent creations':'recent','Library':'all','Videos':'video','Images':'image'} as Record<string,string>)[label];if(value){const select=[...dom.window.document.querySelectorAll('select')].find(select=>[...select.options].some(option=>option.value===value))!;assert.ok(select,'filter '+label);await React.act(async()=>{select.value=value;select.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});return;} const target = button(label);assert.ok(target,'button '+label+' exists');await React.act(async () => target.click());},
     async dispose() {await unmount();session.restore();dom.window.close();for(const [key,descriptor] of previous){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else Reflect.deleteProperty(globalThis,key);}},
   };
@@ -69,7 +76,9 @@ test('library choice is staged, thumbnail fallback preserves the original and Ad
     await React.act(async () => thumbnail.dispatchEvent(new fixture.dom.window.Event('error')));
     assert.notEqual(fixture.dom.window.document.querySelector('img')?.getAttribute('src'),image.url,'failed poster must not fetch the original into the grid');
     await fixture.click('Add to conversation');
-    assert.equal(fixture.selected.length,1); assert.equal(fixture.selected[0].assetId,image.assetId); assert.equal(fixture.selected[0].url,image.url);
+    const selected = await fixture.selectedAsset();
+    assert.equal(selected.assetId, image.assetId);
+    assert.equal(selected.url, image.url);
   } finally {await fixture.dispose();}
 });
 
@@ -93,7 +102,9 @@ test('recent creation is promoted only on Add and a media filter retains the cap
     assert.equal(fixture.dom.window.document.querySelector<HTMLInputElement>('.compact-media-check input')!.checked,true);
     await fixture.click('Add to timeline');
     assert.deepEqual(writes,[{jobId: 'job-1',outputId: 'out-1'}]);
-    assert.equal(fixture.selected.length,1); assert.equal(fixture.selected[0].assetId,image.assetId); assert.equal(fixture.selected[0].url,image.url);
+    const selected = await fixture.selectedAsset();
+    assert.equal(selected.assetId, image.assetId);
+    assert.equal(selected.url, image.url);
   } finally {await fixture.dispose();}
 });
 
@@ -105,9 +116,12 @@ test('a failed import clears the input and retry keeps imported media staged unt
     Object.defineProperty(input,'files',{configurable:true,value:[new fixture.dom.window.File(['image'],'study.webp',{type:'image/webp'})]});
     await React.act(async()=>input.dispatchEvent(new fixture.dom.window.Event('change',{bubbles:true})));
     assert.equal(input.value,'');assert.equal(uploads,0);await React.act(async()=>fixture.dom.window.document.querySelector<HTMLButtonElement>('.app-library-import button')!.click());
+    await React.act(async()=>{await expect.poll(()=>uploads).toBe(1);});
     assert.match(fixture.dom.window.document.querySelector('.app-library-import')!.textContent!,/Failed/);assert.deepEqual(fixture.selected,[]);
-    await fixture.click('Retry');assert.equal(uploads,2);assert.deepEqual(fixture.selected,[]);
-    await fixture.click('Choose · study.webp');await fixture.click('Add to conversation');assert.equal(fixture.selected[0].url,image.url);
+    await fixture.click('Retry');await React.act(async()=>{await expect.poll(()=>uploads).toBe(2);});assert.deepEqual(fixture.selected,[]);
+    await fixture.click('Choose · study.webp');
+    await fixture.click('Add to conversation');
+    assert.equal((await fixture.selectedAsset()).url, image.url);
   }finally{await fixture.dispose();}
 });
 
@@ -122,12 +136,12 @@ for (const purpose of ['reference','timeline'] as const) {
       Object.defineProperty(input,'files',{configurable:true,value:[file]});
       await React.act(async()=>input.dispatchEvent(new fixture.dom.window.Event('change',{bubbles:true})));
       assert.equal(fixture.dom.window.document.querySelector('[role="alert"]')===null,true,'the video import must succeed');
-      assert.equal(upload.completed,false); await React.act(async()=>fixture.dom.window.document.querySelector<HTMLButtonElement>('.app-library-import button')!.click()); assert.equal(upload.completed,true); assert.equal(fixture.selected.length,0); await fixture.click('Choose · reference.mov');await fixture.click(purpose==='reference'?'Add to conversation':'Add to timeline');
-      assert.equal(fixture.selected.length,1);
-      assert.equal(fixture.selected[0].assetId,upload.asset.assetId);
-      assert.equal(fixture.selected[0].kind,'video');
-      assert.equal(fixture.selected[0].name,'reference.mov');
-      assert.deepEqual(fixture.selected[0].mediaFacts,upload.asset.mediaFacts);
+      assert.equal(upload.completed,false); await React.act(async()=>fixture.dom.window.document.querySelector<HTMLButtonElement>('.app-library-import button')!.click()); await React.act(async()=>{await expect.poll(()=>upload.completed).toBe(true);}); assert.equal(fixture.selected.length,0); await fixture.click('Choose · reference.mov');await fixture.click(purpose==='reference'?'Add to conversation':'Add to timeline');
+      const selected = await fixture.selectedAsset();
+      assert.equal(selected.assetId, upload.asset.assetId);
+      assert.equal(selected.kind, 'video');
+      assert.equal(selected.name, 'reference.mov');
+      assert.deepEqual(selected.mediaFacts, upload.asset.mediaFacts);
     }finally{await fixture.dispose();}
   });
 }
@@ -194,7 +208,9 @@ test('a late pagination response cannot replace another media kind and video ori
     assert.equal(fixture.button('Choose Watch study'),undefined);
     assert.equal(fixture.dom.window.document.querySelectorAll('img').length,0,'video original is never treated as a thumbnail');
     await fixture.click('Choose Film study');await fixture.click('Add to conversation');
-    assert.equal(fixture.selected[0].url,video.url); assert.equal(fixture.selected[0].assetId,video.assetId);
+    const selected = await fixture.selectedAsset();
+    assert.equal(selected.url, video.url);
+    assert.equal(selected.assetId, video.assetId);
   } finally {await fixture.dispose();}
 });
 
@@ -230,7 +246,7 @@ test('an explicit clicked trigger receives focus when Safari leaves the active e
 
 test('visiting the specialized saved-character source preserves the ordinary captured basket and modal host',async()=>{
  const fixture=await mountChooser((async()=>response({ok:true,assets:[image],characters:[]})) as typeof fetch,{characterProjectId:'project-A'});
- try{await fixture.click('Choose Watch study');const dialog=fixture.dom.window.document.querySelector('dialog');await fixture.click('Saved characters');await fixture.click('Media');assert.equal(fixture.dom.window.document.querySelector('dialog'),dialog);assert.equal(fixture.dom.window.document.querySelectorAll('[data-basket-item]').length,1);assert.equal(fixture.selected.length,0);await fixture.click('Add to conversation');assert.equal(fixture.selected[0].assetId,image.assetId);}finally{await fixture.dispose();}
+ try{await fixture.click('Choose Watch study');const dialog=fixture.dom.window.document.querySelector('dialog');await fixture.click('Saved characters');await fixture.click('Media');assert.equal(fixture.dom.window.document.querySelector('dialog'),dialog);assert.equal(fixture.dom.window.document.querySelectorAll('[data-basket-item]').length,1);assert.equal(fixture.selected.length,0);await fixture.click('Add to conversation');assert.equal((await fixture.selectedAsset()).assetId,image.assetId);}finally{await fixture.dispose();}
 });
 
 for (const kind of ['audio', 'video'] as const) test(`Saved characters retires the active ${kind} reader without losing basket or imports`, async () => {

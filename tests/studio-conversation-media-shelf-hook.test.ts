@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import { STUDIO_CONVERSATION_MAX_ATTACHMENTS } from '../frontend/lib/studio/conversation-creation-contract';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -34,6 +35,7 @@ async function mount(initialTurns:ImageConversationTurn[]=[],mediaEnabled=true,d
   for(const [key,value] of Object.entries({window:dom.window,document:dom.window.document,navigator:dom.window.navigator,
     File:dom.window.File,FormData:dom.window.FormData,IS_REACT_ACT_ENVIRONMENT:true,
     fetch:async(url:string,options?:RequestInit)=>{
+      if (String(url) === '/api/legal/reference-rights') return Response.json({ accepted: true, userId: 'account-A', version: '2026-11-30' });
       requests.push({url,options});
       if(uploadRequest)return uploadRequest(url,options);
       const response=await responses.shift()?.();
@@ -71,16 +73,16 @@ function currentInput(view:Awaited<ReturnType<typeof mount>>):ImageTurnInput {
 test('duplicate media stays one exact attachment; the shared attachment ceiling is enforced and detach/reattach retains its label',async()=>{
   const view=await mount();
   try {
-    await act(async()=>{view.state.attach(asset(1));view.state.attach({...asset(1),name:'renamed.png'});});
+    await act(async()=>{await view.state.attachWithRights(asset(1));await view.state.attachWithRights({...asset(1),name:'renamed.png'});});
     assert.equal(view.state.references.length,1);
     assert.equal(view.state.items.length,1);
     assert.equal(view.state.references[0].label,'Image 1');
-    await act(async()=>{for(let index=2;index<=STUDIO_CONVERSATION_MAX_ATTACHMENTS;index++)view.state.attach(asset(index));});
-    await act(async()=>{assert.equal(view.state.attach(asset(STUDIO_CONVERSATION_MAX_ATTACHMENTS+1)),null);});
+    await act(async()=>{for(let index=2;index<=STUDIO_CONVERSATION_MAX_ATTACHMENTS;index++)await view.state.attachWithRights(asset(index));});
+    await act(async()=>{assert.equal(await view.state.attachWithRights(asset(STUDIO_CONVERSATION_MAX_ATTACHMENTS+1)),null);});
     assert.equal(view.state.references.length,STUDIO_CONVERSATION_MAX_ATTACHMENTS);
     assert.equal(view.state.items.length,STUDIO_CONVERSATION_MAX_ATTACHMENTS);
     assert.ok(view.state.error?.includes(String(STUDIO_CONVERSATION_MAX_ATTACHMENTS)));
-    await act(async()=>{view.state.detach(asset(1).assetId);view.state.attach(asset(1));});
+    await act(async()=>{view.state.detach(asset(1).assetId);await view.state.attachWithRights(asset(1));});
     assert.equal(view.state.references.at(-1)?.label,'Image 1');
     assert.equal(view.state.items.length,STUDIO_CONVERSATION_MAX_ATTACHMENTS);
     assert.equal(imageTurnInputSchema.safeParse(currentInput(view)).success,true);
@@ -91,10 +93,10 @@ test('mobile attachments keep the conversation visible and resizing narrower col
   const view=await mount([],true,false);
   try {
     assert.equal(view.state.expanded,false);
-    await act(async()=>view.state.attach(asset(1)));
+    await act(async()=>await view.state.attachWithRights(asset(1)));
     assert.equal(view.state.expanded,false);
     await view.viewport(true);
-    await act(async()=>view.state.attach(asset(2)));
+    await act(async()=>await view.state.attachWithRights(asset(2)));
     assert.equal(view.state.expanded,true);
     await view.viewport(false);
     assert.equal(view.state.expanded,false);
@@ -105,9 +107,9 @@ test('mobile attachments keep the conversation visible and resizing narrower col
 test('late history with a reused label cannot create two current targets for the same mention',async()=>{
   const view=await mount();
   try {
-    await act(async()=>{view.state.attach(asset(1));});
+    await act(async()=>{await view.state.attachWithRights(asset(1));});
     await view.rerender([turn([{assetId:asset(2).assetId,label:'Image 1'}])]);
-    await act(async()=>{view.state.attach(asset(2));});
+    await act(async()=>{await view.state.attachWithRights(asset(2));});
     assert.deepEqual(view.state.references.map(item=>[item.assetId,item.label]),[[asset(1).assetId,'Image 1'],[asset(2).assetId,'Image 2']]);
     assert.equal(new Set(view.state.items.map(item=>item.label)).size,view.state.items.length);
     assert.equal(imageTurnInputSchema.safeParse(currentInput(view)).success,true);
@@ -121,7 +123,7 @@ test('restoring a pending draft preserves its exact aliases and safely relabels 
     await act(async()=>view.state.restore(saved));
     assert.deepEqual(view.state.references.map(({assetId,label})=>({assetId,label})),saved.referenceMentions);
     assert.equal(view.state.items.find(item=>item.assetId===asset(2).assetId)?.label,'Image 8');
-    await act(async()=>view.state.attach(asset(2)));
+    await act(async()=>await view.state.attachWithRights(asset(2)));
     assert.equal(imageTurnInputSchema.safeParse(currentInput(view)).success,true);
     assert.equal(new Set(view.state.items.map(item=>item.label)).size,view.state.items.length);
   }finally{await view.close();}
@@ -131,7 +133,7 @@ test('reloading turn aliases reuses the latest label and keeps image/video/audio
   const history=[turn([{assetId:asset(1).assetId,label:'Image 1'}]),turn([{assetId:asset(1).assetId,label:'Image 7'},{assetId:asset(2).assetId,label:'Video 3'},{assetId:asset(3).assetId,label:'Audio 2'}])];
   const view=await mount(history);
   try {
-    await act(async()=>{view.state.attach(asset(1));view.state.attach(asset(2,'video'));view.state.attach(asset(3,'audio'));});
+    await act(async()=>{await view.state.attachWithRights(asset(1));await view.state.attachWithRights(asset(2,'video'));await view.state.attachWithRights(asset(3,'audio'));});
     assert.deepEqual(view.state.references.map(item=>item.label),['Image 7','Video 3','Audio 2']);
     assert.equal(imageTurnInputSchema.safeParse(currentInput(view)).success,true);
     assert.equal(view.requests.length,0);
@@ -141,7 +143,7 @@ test('reloading turn aliases reuses the latest label and keeps image/video/audio
 test('an unsupported or over-cap upload batch fails before importing any file',async()=>{
   const view=await mount();
   try {
-    await act(async()=>view.state.attach(asset(1)));
+    await act(async()=>await view.state.attachWithRights(asset(1)));
     await act(async()=>view.state.upload([view.file(),view.file('vector.svg','image/svg+xml')]));
     assert.equal(view.requests.length,0);
     assert.deepEqual(view.state.references.map(item=>item.assetId),[asset(1).assetId]);
@@ -200,9 +202,9 @@ for(const change of ['unmount','account'] as const)test('a large Studio drop sto
 test('image-only Studio cannot reattach historical video or audio and submit an unbound mention',async()=>{
   const view=await mount([turn([{assetId:asset(2).assetId,label:'Video 3'},{assetId:asset(3).assetId,label:'Audio 2'}])],false);
   try {
-    await act(async()=>view.state.attach(asset(1)));
+    await act(async()=>await view.state.attachWithRights(asset(1)));
     for(const item of [asset(2,'video'),asset(3,'audio')]) {
-      await act(async()=>{assert.equal(view.state.attach(item),null);});
+      await act(async()=>{assert.equal(await view.state.attachWithRights(item),null);});
       assert.ok(view.state.error);
     }
     assert.deepEqual(view.state.references.map(item=>item.assetId),[asset(1).assetId]);
@@ -229,7 +231,7 @@ test('restored unsupported references keep their exact aliases until removed and
 test('a partial upload failure retains prior and completed attachments and visibly stops the batch',async()=>{
   const view=await mount();
   try {
-    await act(async()=>view.state.attach(asset(1)));
+    await act(async()=>await view.state.attachWithRights(asset(1)));
     view.queue({ok:true,payload:{ok:true,asset:asset(2)}});
     view.queue({ok:false,payload:{ok:false}});
     await act(async()=>view.state.upload([view.file('one.png'),view.file('two.png'),view.file('three.png')]));
@@ -251,7 +253,7 @@ test('an upload completing after history refresh uses current aliases without co
     assert.equal(view.state.uploading,true);
     await view.rerender([turn([{assetId:asset(1).assetId,label:'Image 1'}])]);
     await act(async()=>{response.resolve({ok:true,payload:{ok:true,asset:asset(2)}});await upload;});
-    await act(async()=>view.state.attach(asset(1)));
+    await act(async()=>await view.state.attachWithRights(asset(1)));
     assert.deepEqual(view.state.references.map(item=>[item.assetId,item.label]),[[asset(2).assetId,'Image 2'],[asset(1).assetId,'Image 1']]);
     assert.equal(imageTurnInputSchema.safeParse(currentInput(view)).success,true);
   }finally{await view.close();}
@@ -264,6 +266,7 @@ test('unmount during an upload prevents attaching its result or uploading the re
     view.queue(()=>response.promise);
     let upload!:Promise<void>;
     await act(async()=>{upload=view.state.upload([view.file('one.png'),view.file('two.png')]);});
+    await expect.poll(()=>view.requests.length).toBe(1);
     await view.unmount();
     response.resolve({ok:true,payload:{ok:true,asset:asset(1)}});
     await upload;

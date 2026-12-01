@@ -423,7 +423,7 @@ export function AssetLibraryModal({
       <AssetLibraryBrowser
         locale={uiLocale}
         selection={{
-          ownerId, browseLibrary: true, importQueue, scope: target?.scope ?? fieldLabel, busy,
+          ownerId, usesReferenceRights: true, browseLibrary: true, importQueue, scope: target?.scope ?? fieldLabel, busy,
           onBusyChange: setIsSelecting, onConfirm: onSelect, onConfirmMany: onSelectMany, getEligibility,
           directImport: importQueue ? undefined : {
             label: isImporting ? importingLabel : importLabel,

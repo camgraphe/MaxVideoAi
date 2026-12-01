@@ -1,3 +1,5 @@
+import { requireAgentReferenceRights } from './reference-rights';
+import { usesReferenceMedia } from '@/lib/reference-rights';
 import { generationClaimPlatform } from './native-generation-platform';
 import type { QuoteClaimDependencies } from './quote-repository';
 import { audioDispatchObservation } from '@/lib/audio-dispatch-observation';
@@ -51,6 +53,7 @@ type AudioCapabilities = ReturnType<typeof listAudioCapabilities>;
 type Reservation = ReturnType<typeof buildAudioRunReservation>;
 
 export type ConfirmAudioGenerationDependencies = {
+  requireReferenceRights?: typeof requireAgentReferenceRights;
   paidGenerationEnabled(): boolean;
   withTransaction<TResult>(callback: (executor: TransactionQueryExecutor) => Promise<TResult>): Promise<TResult>;
   lockOwnedQuote(input: OwnedQuoteInput, dependencies: { executor: TransactionQueryExecutor }): Promise<LockedOwnedQuote<CanonicalAudioRequest> | null>;
@@ -296,6 +299,9 @@ async function confirmationTransaction(
       throw new AgentApiError('ACCOUNT_RESTRICTED', 'This account is temporarily restricted. Open MaxVideoAI for help.');
     }
     if (hashCanonicalAudioRequest(quote.request) !== quote.requestHash) staleQuote();
+    if (usesReferenceMedia(quote.request)) {
+      await (dependencies.requireReferenceRights ?? requireAgentReferenceRights)(principal.userId, dependencies.accountUrl, executor);
+    }
     const capability = dependencies.listCapabilities();
     const mode = capability.modes.find(candidate => candidate.mode === quote.request.mode && candidate.engineId === quote.request.engineId);
     if (!mode?.available || capability.revision !== quote.catalogRevision) staleQuote();

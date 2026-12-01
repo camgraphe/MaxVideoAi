@@ -1,3 +1,4 @@
+import {acceptedReferenceSession} from './helpers/client-flow-dom';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {mountToolFixture} from './helpers/tool-selection-fixture';
@@ -14,6 +15,7 @@ function view(error = 'MEDIA_DELETED', locked = false) {
 async function mountTimeline(error = 'MEDIA_DELETED', locked = false) {
   const f = await mountToolFixture(`import {ConversationTimeline} from '${directory}ConversationTimeline.client';
     function App(){return <ConversationTimeline accountKey="owner" projectId="film" projectName="Film" refreshKey={window.refreshKey} onOpenLibrary={()=>{}} onExportChange={()=>{}}/>}`,{
+    ...acceptedReferenceSession,
     'next/navigation':'export const useRouter=()=>({push(){}});',
     '../conversation-timeline.module.css':'export default {};',
     './image-reference-library.module.css':'export default {};',

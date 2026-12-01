@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -11,24 +12,29 @@ import {createStudioConversationDirector} from '../frontend/src/server/studio/co
 import type {StudioActionRequest} from '../frontend/lib/studio/conversation-action-contract';
 import {createPaidGenerationTestSchema,startDisposablePostgres} from './helpers/disposable-postgres';
 
+const ownerFixtureId = '10000000-0000-4000-8000-000000000107';
+const foreignFixtureId = '10000000-0000-4000-8000-000000000108';
+
 test('old project outputs support exact pricing and a fresh extension quote after leaving the media list',async t=>{
   const pg=await startDisposablePostgres('studio-output-pricing');
   const previous=process.env.DATABASE_URL;process.env.DATABASE_URL=pg.databaseUrl;
   t.after(async()=>{await getDb().end();if(previous===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=previous;await pg.cleanup();});
   await createPaidGenerationTestSchema(pg.pool);
+  await acceptReferenceRights(ownerFixtureId, 'en');
+  await acceptReferenceRights(foreignFixtureId, 'en');
   await pg.pool.query(`CREATE TABLE studio_projects(id text PRIMARY KEY,user_id text,name text,deleted_at timestamptz,revision bigint);
-    INSERT INTO studio_projects VALUES('project','owner','Film',NULL,0),('other','owner','Other',NULL,0);
+    INSERT INTO studio_projects VALUES('project','${ownerFixtureId}','Film',NULL,0),('other','${ownerFixtureId}','Other',NULL,0);
     CREATE TABLE studio_conversation_memory(user_id text,project_id text,revision bigint,brief text,decisions jsonb);
     CREATE TABLE studio_image_turns(user_id text,project_id text,quote_id uuid,created_at timestamptz);
     CREATE TABLE job_outputs(id text PRIMARY KEY,job_id text,user_id text,status text,kind text,url text,mime_type text,width int,height int,size_bytes bigint,duration_sec double precision,metadata jsonb,created_at timestamptz DEFAULT clock_timestamp());
     CREATE TABLE media_assets(id text PRIMARY KEY,public_id text,user_id text,kind text,url text,mime_type text,status text,deleted_at timestamptz,metadata jsonb,source_job_id text,source_output_id text);
-    INSERT INTO app_jobs(job_id,user_id,engine_id,engine_label,status) VALUES('original','owner','gpt-image-2','Image','completed');
-    INSERT INTO job_outputs VALUES('output','original','owner','ready','image','https://cdn.maxvideoai.com/original.png','image/png',1024,1024,1024,NULL,'{}',clock_timestamp());
+    INSERT INTO app_jobs(job_id,user_id,engine_id,engine_label,status) VALUES('original','${ownerFixtureId}','gpt-image-2','Image','completed');
+    INSERT INTO job_outputs VALUES('output','original','${ownerFixtureId}','ready','image','https://cdn.maxvideoai.com/original.png','image/png',1024,1024,1024,NULL,'{}',clock_timestamp());
     INSERT INTO mcp_generation_quotes(quote_id,user_id,request_json,request_hash,catalog_revision,pricing_snapshot,price_cents,currency,funding_mode,state,job_id,expires_at,auth_origin,studio_project_id)
-      VALUES('10000000-0000-4000-8000-000000000001','owner','{"schemaVersion":1,"surface":"image"}',repeat('a',64),'catalog','{}',1,'USD','wallet','prepared',NULL,now()+interval '45 minutes','studio-session','project');
+      VALUES('10000000-0000-4000-8000-000000000001','${ownerFixtureId}','{"schemaVersion":1,"surface":"image"}',repeat('a',64),'catalog','{}',1,'USD','wallet','prepared',NULL,now()+interval '45 minutes','studio-session','project');
     UPDATE mcp_generation_quotes SET state='claimed',job_id='original',claimed_at=clock_timestamp(),updated_at=clock_timestamp();
     UPDATE mcp_generation_quotes SET state='accepted';`);
-  const actor={authMethod:'studio-session' as const,userId:'owner',projectId:'project',clientId:null};
+  const actor={authMethod:'studio-session' as const,userId:ownerFixtureId,projectId:'project',clientId:null};
   const entry=getFalEngineById('gpt-image-2')!;
   const generation=createStudioImageGenerationService(actor,{enabled:true,prepareDependencies:{
     listPublicEngines:async()=>[{engine:entry.engine,surface:'image',publicModes:['i2i'],modeCaps:Object.fromEntries(entry.modes.map(mode=>[mode.mode,mode.ui]))}],
@@ -48,16 +54,16 @@ test('old project outputs support exact pricing and a fresh extension quote afte
   assert.equal(denied.ok,false);
   if(!denied.ok)assert.equal(denied.error.code,'REFERENCE_INVALID');
   await pg.pool.query(readFileSync('neon/migrations/53_studio_media_generation_scope.sql','utf8'));
-  await pg.pool.query(`INSERT INTO app_jobs(job_id,user_id,engine_id,engine_label,status) VALUES('video-original','owner','wan-3','Wan','completed');
-    INSERT INTO job_outputs VALUES('video-output','video-original','owner','ready','video','https://cdn.maxvideoai.com/original.mp4','video/mp4',1280,720,1024,5.104,'{"mediaFacts":{"source":"probe","durationSec":5.104,"width":1280,"height":720,"hasAudio":true}}',clock_timestamp());
+  await pg.pool.query(`INSERT INTO app_jobs(job_id,user_id,engine_id,engine_label,status) VALUES('video-original','${ownerFixtureId}','wan-3','Wan','completed');
+    INSERT INTO job_outputs VALUES('video-output','video-original','${ownerFixtureId}','ready','video','https://cdn.maxvideoai.com/original.mp4','video/mp4',1280,720,1024,5.104,'{"mediaFacts":{"source":"probe","durationSec":5.104,"width":1280,"height":720,"hasAudio":true}}',clock_timestamp());
     INSERT INTO mcp_generation_quotes(quote_id,user_id,request_json,request_hash,catalog_revision,pricing_snapshot,price_cents,currency,funding_mode,state,expires_at,auth_origin,studio_project_id)
-      VALUES('10000000-0000-4000-8000-000000000002','owner','{"schemaVersion":1,"surface":"video"}',repeat('b',64),'catalog','{}',1,'USD','wallet','prepared',now()+interval '45 minutes','studio-session','project');
+      VALUES('10000000-0000-4000-8000-000000000002','${ownerFixtureId}','{"schemaVersion":1,"surface":"video"}',repeat('b',64),'catalog','{}',1,'USD','wallet','prepared',now()+interval '45 minutes','studio-session','project');
     UPDATE mcp_generation_quotes SET state='claimed',job_id='video-original',claimed_at=clock_timestamp(),updated_at=clock_timestamp() WHERE state='prepared';
     UPDATE mcp_generation_quotes SET state='accepted' WHERE state='claimed';`);
   const wan=getFalEngineById('wan-3')!;
   // Put the original outside the ordinary media picker. Reuse must still verify its exact project, job and output.
   await pg.pool.query(`INSERT INTO job_outputs(id,job_id,user_id,status,kind,url)
-    SELECT 'newer-'||i,'video-original','owner','ready','video','https://cdn.maxvideoai.com/newer.mp4'
+    SELECT 'newer-'||i,'video-original','${ownerFixtureId}','ready','video','https://cdn.maxvideoai.com/newer.mp4'
     FROM generate_series(1,31) i`);
   assert.ok(!(await readStudioProjectMedia(actor)).some(item=>item.ref.type==='job-output' && item.ref.outputId==='video-output'));
   const source={type:'job-output' as const,jobId:'video-original',outputId:'video-output',kind:'video' as const};
@@ -117,16 +123,18 @@ test('price comparison reads owned attached images and preserves prepared quotes
   process.env.DATABASE_URL=pg.databaseUrl;
   t.after(async()=>{await getDb().end();if(previous===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=previous;await pg.cleanup();});
   await createPaidGenerationTestSchema(pg.pool);
+  await acceptReferenceRights(ownerFixtureId, 'en');
+  await acceptReferenceRights(foreignFixtureId, 'en');
   await pg.pool.query(`CREATE TABLE studio_projects(id text PRIMARY KEY,user_id text,name text,deleted_at timestamptz,revision bigint);
-    INSERT INTO studio_projects VALUES ('project','owner','Creative work',NULL,0);
+    INSERT INTO studio_projects VALUES ('project','${ownerFixtureId}','Creative work',NULL,0);
     CREATE TABLE studio_conversation_memory(user_id text,project_id text,revision bigint,brief text,decisions jsonb);
     CREATE TABLE studio_image_turns(user_id text,project_id text,quote_id uuid,created_at timestamptz);
     CREATE TABLE job_outputs(id text PRIMARY KEY,job_id text,user_id text,status text,kind text,url text);
     CREATE TABLE media_assets(id text PRIMARY KEY,public_id text,user_id text,kind text,url text,mime_type text,size_bytes bigint,width int,height int,status text,deleted_at timestamptz,metadata jsonb,source_job_id text,source_output_id text,thumb_url text,preview_url text);`);
   const assetId='ma_11111111111111111111111111111111';
   await pg.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,size_bytes,width,height,status,metadata)
-    VALUES('ref',$1,'owner','image','https://cdn.maxvideoai.com/reference.png','image/png',1024,1024,1024,'ready','{}')`,[assetId]);
-  const actor={authMethod:'studio-session' as const,userId:'owner',projectId:'project',clientId:null};
+    VALUES('ref',$1,'${ownerFixtureId}','image','https://cdn.maxvideoai.com/reference.png','image/png',1024,1024,1024,'ready','{}')`,[assetId]);
+  const actor={authMethod:'studio-session' as const,userId:ownerFixtureId,projectId:'project',clientId:null};
   const entry=getFalEngineById('gpt-image-2')!;
   let currentPrice=123;
   let pricingReads=0;
@@ -188,9 +196,9 @@ test('price comparison reads owned attached images and preserves prepared quotes
   const unattachedComparison=await createStudioActionExecutor(actor,{...dependencies,attachedImageIds:[]})(comparison);
   assert.equal(unattachedComparison.ok,false);
   if(!unattachedComparison.ok)assert.equal(unattachedComparison.error.code,'REFERENCE_INVALID');
-  const foreign=await createStudioActionExecutor({...actor,userId:'foreign'},dependencies)(scenario);
+  const foreign=await createStudioActionExecutor({...actor,userId:foreignFixtureId},dependencies)(scenario);
   assert.equal(foreign.ok,false);
-  await pg.pool.query("UPDATE media_assets SET user_id='foreign' WHERE id='ref'");
+  await pg.pool.query(`UPDATE media_assets SET user_id='${foreignFixtureId}' WHERE id='ref'`);
   const revoked=await execute(scenario);
   assert.equal(revoked.ok,false);
   if(!revoked.ok)assert.equal(revoked.error.code,'REFERENCE_INVALID');

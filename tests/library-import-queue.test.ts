@@ -3,6 +3,7 @@ import test from 'node:test';
 import fs from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  acceptedReferenceSession,
   bundleClientFlow,
   createClientFlowDom,
 } from './helpers/client-flow-dom';
@@ -78,6 +79,7 @@ test('actual adapters import mixed media, keep canonical successful results thro
     await bundleClientFlow(
       `import{createLibraryImportQueue}from'./lib/library-import-queue';window.createLibraryImportQueue=createLibraryImportQueue;`,
       {
+        ...acceptedReferenceSession,
         '@/lib/supabaseClientLoader': `export const loadSupabaseClient=async()=>({auth:{getSession:async()=>({data:{session:{user:{id:'owner'},access_token:'token'}}})}});`,
       },
     ),
@@ -240,6 +242,7 @@ for (const difference of ['lastModified', 'mime', 'bytes']) {
       window.createLibraryImportQueue = createLibraryImportQueue;
     `,
         {
+          ...acceptedReferenceSession,
           '@/lib/supabaseClientLoader': `export const loadSupabaseClient=async()=>({auth:{getSession:async()=>({data:{session:{user:{id:'owner'},access_token:'token'}}})}});`,
         },
       ),
@@ -341,6 +344,7 @@ test('page import alert clears when explicit queue Retry resolves the only faile
     const root=createRoot(document.getElementById('root'));window.IS_REACT_ACT_ENVIRONMENT=true;window.fx={act,render:()=>root.render(<Host/>),unmount:()=>root.unmount()};
   `, {
     './library-file-import': `export class LibraryImportCompletionError extends Error{};export const finishLibraryImport=async()=>{};export async function importLibraryFile(file){window.uploads.push(file.name);if(file.name==='retry.png'&&window.failed)throw Error('transient');return{id:file.name,kind:'image',url:'https://example.invalid/'+file.name}}`,
+    ...acceptedReferenceSession,
     '@/lib/supabaseClientLoader': 'export const loadSupabaseClient=async()=>({auth:{getSession:async()=>({data:{session:null}})}});',
   }));
   try {

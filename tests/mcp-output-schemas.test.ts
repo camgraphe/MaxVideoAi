@@ -48,7 +48,7 @@ test('directory tools declare success output schemas for every capability mask; 
     for (let mask = 0; mask < 256; mask++) {
       await withClient({ distributionProfile, paidGeneration: !!(mask & 1), referenceUploads: !!(mask & 2), audioGeneration: !!(mask & 4), montagePreparation: !!(mask & 8), studioMontageCreation: !!(mask & 16), studioTimelineEditing: !!(mask & 32), studioExports: !!(mask & 64), creatorTools: !!(mask & 128) }, async client => {
         const { tools } = await client.listTools();
-        if (mask === 255) assert.equal(tools.length, distributionProfile === 'direct' ? 35 : 34);
+        if (mask === 255) assert.equal(tools.length, distributionProfile === 'direct' ? 35 : 36);
         const creatorNames = tools.filter(tool => /creator|subtitle/.test(tool.name));
         assert.equal(creatorNames.length, (mask & 131) === 131 ? ((mask & 32) ? 9 : 8) : 5);
         assert.ok(tools.some(tool => tool.name === 'compare_generation_prices'));
@@ -264,7 +264,7 @@ test('current Character Studio and all other directory capabilities coexist with
     prepareRecast: unused, confirmRecast: unused, getRecastQuote: unused, recoverRecast: unused });
   await withClient({ ...enabled, creatorTools: true, characterStudio: true, distributionProfile: 'openai-directory' }, async client => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 42);
+    assert.equal(tools.length, 44);
     assert.equal(tools.some(tool => tool.name === 'create_topup_link'), false);
     for (const name of ['confirm_recast', 'prepare_studio_export', 'prepare_studio_subtitles', 'compare_generation_prices']) assert.ok(tools.some(tool => tool.name === name));
     for (const tool of tools) {

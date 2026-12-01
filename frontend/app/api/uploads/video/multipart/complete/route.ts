@@ -1,3 +1,4 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
 import { createUploadedMediaReadAccess } from '@/server/media-library/upload-read-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { isRecastAudioFile } from '@/lib/character-studio-recast';
@@ -60,6 +61,8 @@ export async function POST(req: NextRequest) {
     return uploadJsonError('UNAUTHORIZED', 401);
   }
 
+  const required = await referenceRightsResponse(req, userId);
+  if (required) return required;
   const payload = (await req.json().catch(() => null)) as CompleteMultipartVideoUploadPayload | null;
   const uploadId = readString(payload?.uploadId);
   const key = readString(payload?.key);

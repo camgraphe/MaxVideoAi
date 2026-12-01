@@ -9,7 +9,7 @@ const id='f2929a29-91b4-4c81-a731-820d6d3d7102';
 test('analysis status is a read-only authenticated operation and confirmation requires same origin',async()=>{
   let reads=0,confirms=0;
   const service={read:async()=>{reads++;return {state:'prepared'};},confirm:async()=>{confirms++;return {state:'queued'};},prepare:async()=>{throw new Error('Unexpected prepare');}};
-  const dependencies={resolveAccess:access,serviceFactory:()=>service};
+  const dependencies={checkRights:async()=>null,resolveAccess:access,serviceFactory:()=>service};
   const endpoint=`https://maxvideoai.com/api/studio/projects/film/analyses/${id}`;
   const read=await handleStudioAnalysis(new NextRequest(endpoint),'film','read',id,dependencies);
   assert.equal(read.status,200);assert.equal(reads,1);assert.equal(confirms,0);
@@ -22,7 +22,7 @@ test('confirmation rejects oversized and mismatched identities before mutation',
   let confirms=0;
   const service={read:async()=>null,confirm:async()=>{confirms++;return {state:'queued'};},prepare:async()=>null};
   const endpoint=`https://maxvideoai.com/api/studio/projects/film/analyses/${id}`;
-  const dependencies={resolveAccess:access,serviceFactory:()=>service};
+  const dependencies={checkRights:async()=>null,resolveAccess:access,serviceFactory:()=>service};
   const headers={origin:'https://maxvideoai.com','content-type':'application/json'};
   const large=await handleStudioAnalysis(new NextRequest(endpoint,{method:'POST',headers,body:'x'.repeat(24_001)}),'film','confirm',id,dependencies);
   assert.equal(large.status,413);
@@ -31,7 +31,7 @@ test('confirmation rejects oversized and mismatched identities before mutation',
 });
 test('only exact client confirmation schedules owned analysis; status reads never do',async()=>{
   const scheduled:unknown[]=[];
-  const dependencies={resolveAccess:access,scheduleWorker:(...args:unknown[])=>{scheduled.push(args);},serviceFactory:()=>({read:async()=>({state:'queued'}),prepare:async()=>null,confirm:async()=>({analysisId:id,state:'queued'})})};
+  const dependencies={checkRights:async()=>null,resolveAccess:access,scheduleWorker:(...args:unknown[])=>{scheduled.push(args);},serviceFactory:()=>({read:async()=>({state:'queued'}),prepare:async()=>null,confirm:async()=>({analysisId:id,state:'queued'})})};
   const endpoint=`https://maxvideoai.com/api/studio/projects/film/analyses/${id}`;
   await handleStudioAnalysis(new NextRequest(endpoint),'film','read',id,dependencies);
   assert.equal(scheduled.length,0);
@@ -43,7 +43,7 @@ test('only exact client confirmation schedules owned analysis; status reads neve
 test('preparing a sponsored Studio analysis wakes the owned worker without a confirmation POST',async()=>{
   const scheduled:unknown[]=[];
   const dependencies={
-    resolveAccess:access,
+    checkRights:async()=>null,resolveAccess:access,
     scheduleWorker:(...args:unknown[])=>{scheduled.push(args);},
     serviceFactory:()=>({read:async()=>null,prepare:async()=>({analysisId:id,confirmationRequired:false,maxCredits:0}),confirm:async()=>{throw new Error('Unexpected confirmation');}}),
   };
@@ -59,7 +59,7 @@ test('preparing a sponsored Studio analysis wakes the owned worker without a con
 
 test('the sponsored status can be reopened with the supported client and tells old tabs to refresh',async()=>{
   const quote={analysisId:id,confirmationRequired:false,maxCredits:0};
-  const dependencies={resolveAccess:access,serviceFactory:()=>({read:async()=>({state:'queued',quote}),prepare:async()=>null,confirm:async()=>null})};
+  const dependencies={checkRights:async()=>null,resolveAccess:access,serviceFactory:()=>({read:async()=>({state:'queued',quote}),prepare:async()=>null,confirm:async()=>null})};
   const endpoint='https://maxvideoai.com/api/studio/projects/film/analyses/'+id;
   const oldTab=await handleStudioAnalysis(new NextRequest(endpoint),'film','read',id,dependencies);
   assert.equal(oldTab.status,409);

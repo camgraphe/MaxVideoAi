@@ -105,6 +105,7 @@ for(const writer of ['creator','studio-save','studio-upload'])for(const outcome 
  w.getSession=async()=>({data:{session:{user:{id:w.owner},access_token:'token-'+w.owner}},error:null});const pending=deferred<any>();let writes=0,changed=false,lookups=0;const reads:string[]=[];
  const asset=(owner:string)=>({id:owner+(changed?'-new':'-old'),assetId:'ma_'+'a'.repeat(32),url:'https://example.invalid/'+owner+'.png',kind:'image',organization:{key:'lo_'+owner}});
  w.fetch=async(url:string,init:RequestInit={})=>{const owner=new Headers(init.headers).get('Authorization')?.replace('Bearer token-','')??w.owner;
+ if(url==='/api/legal/reference-rights')return Response.json({accepted:true,userId:owner,version:'2026-11-30'});
  if(url.includes('/selection/validate'))return {ok:true,json:async()=>({ok:true,results:JSON.parse(init.body as string).candidates.map((candidate:any)=>({reference:candidate.reference}))})};if(url.endsWith('/organization'))return {ok:true,json:async()=>({ok:true,succeededCount:1,failedCount:0})};
  if(init.method==='POST'){writes++;if(outcome==='lookup-retry-denied'&&writes===2)return {ok:false,json:async()=>({ok:false})};return pending.promise;}if(url.includes('/browse'))reads.push(owner);if(url.includes('originUrl=')&&outcome.startsWith('lookup-')&&++lookups<=(outcome==='lookup-retry-denied'?2:1))return {ok:false,json:async()=>({ok:false})};
  if(url.includes('recent-outputs'))return {ok:true,json:async()=>({ok:true,outputs:[{id:'out',jobId:'job',url:'https://example.invalid/recent.png',status:'ready'}]})};

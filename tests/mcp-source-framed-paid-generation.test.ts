@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -24,6 +25,8 @@ import {
   missingDisposablePostgresCommand,
   startDisposablePostgres,
 } from './helpers/disposable-postgres';
+
+const ownerFixtureId = '10000000-0000-4000-8000-000000000103';
 
 function registryCapability(engineId: string): AgentPublicGenerationEngine {
   const entry = getFalEngineById(engineId);
@@ -57,8 +60,9 @@ test('real H3 source-framed i2v and target-audio t2v prepare and confirm owned r
     await postgres.cleanup();
   });
   await createPaidGenerationTestSchema(postgres.pool);
+  await acceptReferenceRights(ownerFixtureId, 'en');
 
-  const identity = principal('source-framed-i2v-user');
+  const identity = principal(ownerFixtureId);
   await addTopup(postgres.pool, identity.userId, 100_000);
   const provider = new ProviderHarness(postgres.pool);
   const h3 = registryCapability('minimax-h3');

@@ -269,6 +269,9 @@ test('native chat timeline, persistent app themes and mobile chat access ('+brow
       const index=name==='Watch study'?0:1;
       assert.deepEqual(checked.request().postDataJSON(),{candidates:[{reference:{type:'asset',assetId:referenceIds[index],kind:'image'},originalUrl:referenceUrls[index]}]});
       assert.equal(body.results[0].error,undefined);assert.ok(body.results[0].sourceRevision);
+      const rights = page.getByRole('dialog',{name:'Using references'});
+      if (index === 0) await rights.getByRole('button',{name:'Agree and continue'}).click();
+      await expect(rights).toHaveCount(0);
       // The validation response precedes the picker callback that saves the selection.
       await expect(page.getByRole('button',{name:`Remove Image ${index+1}`,exact:true})).toBeVisible();
     }

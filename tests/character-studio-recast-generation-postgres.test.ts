@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -8,6 +9,8 @@ import { getFalEngineById } from '../frontend/src/config/falEngines';
 import { prepareRecast, confirmRecast } from '../frontend/server/character-studio/recast';
 import { createCreatorGenerationService } from '../frontend/src/server/tools/creator-generation-service';
 import { seedRecastPricingPolicy } from './helpers/character-recast-harness';
+
+const ownerFixtureId = '10000000-0000-4000-8000-000000000101';
 
 test('Recast binds both independently trimmed asset IDs and output format to one exact confirmed wallet charge', async (t) => {
   const pg = await startDisposablePostgres('character-recast');
@@ -20,6 +23,7 @@ test('Recast binds both independently trimmed asset IDs and output format to one
     await pg.cleanup();
   });
   await createPaidGenerationTestSchema(pg.pool);
+  await acceptReferenceRights(ownerFixtureId, 'en');
   await seedRecastPricingPolicy(pg.pool);
   for (const file of [
     '53_studio_media_generation_scope.sql',
@@ -28,7 +32,7 @@ test('Recast binds both independently trimmed asset IDs and output format to one
   ]) {
     await pg.pool.query(readFileSync('neon/migrations/' + file, 'utf8'));
   }
-  const actor = { userId: 'recast-test', authMethod: 'toolbox-session' as const, clientId: null };
+  const actor = { userId: ownerFixtureId, authMethod: 'toolbox-session' as const, clientId: null };
   await addTopup(pg.pool, actor.userId, 10000);
   await pg.pool.query(
     'CREATE TABLE job_outputs (id text PRIMARY KEY,job_id text,user_id text,status text,kind text,url text)',

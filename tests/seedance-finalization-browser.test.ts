@@ -30,6 +30,9 @@ test('library and Studio final controls replace a 1080p quote before submitting 
   const server = createServer((request, response) => {
     const path = new URL(request.url ?? '/', 'http://fixture').pathname;
     const json = (value: unknown) => { response.setHeader('content-type', 'application/json'); response.end(JSON.stringify(value)); };
+    if (path === '/api/legal/reference-rights' && request.method === 'GET') {
+      return json({ accepted: true, userId: 'owner', version: '2026-11-30' });
+    }
     if (path === '/api/preflight' || path === '/api/generate') {
       let body = '';
       request.on('data', chunk => { body += chunk; });

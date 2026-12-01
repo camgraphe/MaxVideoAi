@@ -1,3 +1,5 @@
+import { requireAgentReferenceRights } from './reference-rights';
+import { usesReferenceMedia } from '@/lib/reference-rights';
 import { getAudioPackConfig } from '@/lib/audio-generation';
 import { DEFAULT_ELEVEN_VOICE_ID } from '@/lib/audio-eleven-voices';
 import { withDbTransaction, type QueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
@@ -55,6 +57,7 @@ type AccountRestriction = Awaited<ReturnType<typeof getActiveAccountRestriction>
 type AudioCapabilities = ReturnType<typeof listAudioCapabilities>;
 
 export type PrepareAudioGenerationDependencies = {
+  requireReferenceRights?: typeof requireAgentReferenceRights;
   paidGenerationEnabled(): boolean;
   getAccountRestriction(userId: string): Promise<AccountRestriction>;
   listCapabilities(): AudioCapabilities;
@@ -182,6 +185,10 @@ export async function prepareAudioGenerationForActor(
       request.settings[key as keyof typeof request.settings] === undefined
       || request.settings[key as keyof typeof request.settings] === value))) {
     throw new AgentApiError('ENGINE_UNAVAILABLE', 'The selected Audio mode is unavailable.');
+  }
+
+  if (usesReferenceMedia(request)) {
+    await (dependencies.requireReferenceRights ?? requireAgentReferenceRights)(principal.userId, dependencies.accountUrl);
   }
 
   let references: ResolvedAudioReference[];

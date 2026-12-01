@@ -7,7 +7,7 @@ import type {StudioMediaIntent} from '../../frontend/lib/studio/conversation-med
 import {resolveVideoOperationEngine,usesOperationReferenceSettlement} from '../../frontend/lib/video-operation';
 import {isLumaRay2EngineId} from '../../frontend/src/lib/luma-ray2';
 
-export const workflowActor={authMethod:'studio-session' as const,userId:'workflow-owner',projectId:'workflow-project',clientId:null};
+export const workflowActor={authMethod:'studio-session' as const,userId:'10000000-0000-4000-8000-000000000200',projectId:'workflow-project',clientId:null};
 export const workflowAssetIds={image:'ma_'+'1'.repeat(32),video:'ma_'+'2'.repeat(32),audio:'ma_'+'3'.repeat(32)};
 export const workflowLumaVideoId='ma_'+'4'.repeat(32);
 export const workflowInput={requestId:'123e4567-e89b-42d3-a456-426614174000',message:'Use these exact owned media.',references:[workflowAssetIds.image],attachments:[{type:'asset' as const,kind:'video' as const,assetId:workflowLumaVideoId},{type:'asset' as const,kind:'video' as const,assetId:workflowAssetIds.video},{type:'asset' as const,kind:'audio' as const,assetId:workflowAssetIds.audio}]};

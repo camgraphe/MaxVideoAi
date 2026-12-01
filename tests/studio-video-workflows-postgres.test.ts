@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -58,6 +59,7 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
   const pg=await startDisposablePostgres('studio-video-workflows');process.env.DATABASE_URL=pg.databaseUrl;
   t.after(async()=>{await getDb().end();delete process.env.DATABASE_URL;await pg.cleanup();});
   await createPaidGenerationTestSchema(pg.pool);
+  await acceptReferenceRights(workflowActor.userId, 'en');
   await pg.pool.query(`CREATE TABLE app_pricing_change_events(domain text);`);
   await pg.pool.query(readFileSync('neon/migrations/54_customer_tariff_cells.sql','utf8'));
   await pg.pool.query(readFileSync('neon/migrations/55_customer_tariff_versions.sql','utf8'));
@@ -260,7 +262,7 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
     assert.equal((await pg.pool.query<{n:number}>('SELECT count(*)::int n FROM mcp_generation_quotes')).rows[0].n,before);assert.equal(provider.captures.length,dispatches);
   });
   await t.test('a paid video response cannot quote a source changed during review and replays without a second model purchase',async()=>{
-    await pg.pool.query(`CREATE TABLE studio_projects(id text PRIMARY KEY,user_id text,name text,deleted_at timestamptz);CREATE TABLE studio_sequences(id text PRIMARY KEY);INSERT INTO studio_projects VALUES('workflow-project','workflow-owner','Test',NULL);`);
+    await pg.pool.query(`CREATE TABLE studio_projects(id text PRIMARY KEY,user_id text,name text,deleted_at timestamptz);CREATE TABLE studio_sequences(id text PRIMARY KEY);INSERT INTO studio_projects VALUES('workflow-project','${workflowActor.userId}','Test',NULL);`);
     for(const file of ['42_studio_connected_montages.sql','50_studio_image_conversation.sql','51_studio_image_model_usage.sql','52_studio_conversation_runs.sql','54_studio_assistance_ledger.sql','62_studio_assistance_resolutions.sql'])await pg.pool.query(readFileSync('neon/migrations/'+file,'utf8'));
     const policy={enabled:true,credits:false,solAllowanceNanoUsd:1_000_000_000,lunaAllowanceNanoUsd:250_000_000,campaignNanoUsd:100_000_000_000,maxAdditionalBudgetCents:2000};
     await chooseStudioAssistance(workflowActor.userId,{action:'authorize_paid',budgetCents:100,tariffVersion:STUDIO_ASSISTANCE_TARIFF.version,expectedRevision:0},policy);

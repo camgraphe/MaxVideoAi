@@ -1,3 +1,4 @@
+import { requireAgentReferenceRights } from './reference-rights';
 import type { CanonicalReferenceMediaKind } from './generation-types';
 import { AgentApiError } from './errors';
 import type { AgentPrincipal } from './principal';
@@ -53,6 +54,7 @@ export type StoreReferenceFileInput = DownloadedReferenceFile & {
 export type StoredReferenceFile = Omit<ImportedReferenceAsset, 'index'>;
 
 export type ReferenceFileImportDependencies = {
+  requireReferenceRights?: typeof requireAgentReferenceRights;
   baseUrl: string;
   downloadReferenceFile(file: HostReferenceFile): Promise<DownloadedReferenceFile>;
   storeReferenceFile(input: StoreReferenceFileInput): Promise<StoredReferenceFile>;
@@ -113,6 +115,7 @@ export function createReferenceFileImportService(
       );
     }
 
+    await (dependencies.requireReferenceRights ?? requireAgentReferenceRights)(principal.userId, dependencies.baseUrl);
     const assets: ImportedReferenceAsset[] = [];
     const failures: ReferenceFileImportFailure[] = [];
     for (const [index, hostFile] of input.files.entries()) {
@@ -154,6 +157,7 @@ export function createReferenceFileImportService(
 }
 
 type DefaultReferenceFileImportDependencies = {
+  requireReferenceRights: typeof requireAgentReferenceRights;
   downloadReferenceFile: typeof downloadReferenceFile;
   storeImageUpload: typeof storeImageUpload;
   loadStoredImageUploadRouteAsset: typeof loadStoredImageUploadRouteAsset;
@@ -163,6 +167,7 @@ type DefaultReferenceFileImportDependencies = {
 };
 
 const defaultReferenceFileImportDependencies: DefaultReferenceFileImportDependencies = {
+  requireReferenceRights: requireAgentReferenceRights,
   downloadReferenceFile,
   storeImageUpload,
   loadStoredImageUploadRouteAsset,
@@ -178,6 +183,7 @@ export function createDefaultReferenceFileImportService(
   const dependencies = { ...defaultReferenceFileImportDependencies, ...overrides };
   return createReferenceFileImportService({
     baseUrl,
+    requireReferenceRights: dependencies.requireReferenceRights,
     downloadReferenceFile: dependencies.downloadReferenceFile,
     async storeReferenceFile(input) {
       if (input.kind === 'image') {

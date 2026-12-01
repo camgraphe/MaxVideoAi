@@ -87,6 +87,18 @@ export function useConversationMediaShelf(turns:ImageConversationTurn[],locale:C
   function attach(asset:ImageLibraryAsset) {
     return attachMany([asset])===true?all.current.find(item=>item.assetId===asset.assetId)!:null;
   }
+  async function attachWithRights(asset: ImageLibraryAsset) {
+    try {
+      const { ensureReferenceRights } = await import('@/components/legal/ensure-reference-rights.client');
+      await ensureReferenceRights(accountKey);
+      if (alive.current && context.current === captured) return attach(asset);
+    } catch (failure) {
+      if (alive.current && !(failure instanceof DOMException && failure.name === 'AbortError')) {
+        setError(t('Could not verify the reference rules.', 'Impossible de vérifier les droits sur les références.'));
+      }
+    }
+    return null;
+  }
   function detach(assetId:string) {
     attached.current=attached.current.filter(item=>item.assetId!==assetId);setReferences(attached.current);
     saveSelection();
@@ -141,5 +153,5 @@ export function useConversationMediaShelf(turns:ImageConversationTurn[],locale:C
     } catch {if(alive.current)setError(t('This import did not finish. Your attached media are still here. Try again from the library.','L’import n’a pas abouti. Vos médias joints sont conservés. Réessayez depuis la bibliothèque.'));}
     finally {busy.current=false;if(pendingUpload.current===controller)pendingUpload.current=null;if(alive.current)setUploading(false);}
   }
-  return {items,references,selectedId,expanded,setSelectedId,setExpanded,attach,attachMany,detach,clear,restore,upload,uploading,error,setError};
+  return {items,references,selectedId,expanded,setSelectedId,setExpanded,attachWithRights,attachMany,detach,clear,restore,upload,uploading,error,setError};
 }

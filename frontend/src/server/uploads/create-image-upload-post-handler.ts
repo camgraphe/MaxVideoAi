@@ -1,3 +1,4 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
 import { createUploadedMediaReadAccess } from '@/server/media-library/upload-read-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { canonicalMediaAssetFields } from '@/lib/media-identity';
@@ -13,6 +14,7 @@ import {
 } from '@/server/uploads/store-image-upload';
 
 type ImageUploadRouteDependencies = {
+  referenceRightsResponse: typeof referenceRightsResponse;
   getRouteAuthContext: typeof getRouteAuthContext;
   storeImageUpload: typeof storeImageUpload;
   loadStoredImageUploadRouteAsset: typeof loadStoredImageUploadRouteAsset;
@@ -24,6 +26,7 @@ type ImageUploadRouteLimits = {
 };
 
 const defaultDependencies: ImageUploadRouteDependencies = {
+  referenceRightsResponse,
   getRouteAuthContext,
   storeImageUpload,
   loadStoredImageUploadRouteAsset,
@@ -82,6 +85,8 @@ export function createImageUploadPostHandler(
       );
     }
 
+    const required = await dependencies.referenceRightsResponse(req, userId);
+    if (required) return required;
     const form = await req.formData().catch(() => null);
     if (!form) {
       return NextResponse.json({ ok: false, error: 'INVALID_MULTIPART' }, { status: 400 });

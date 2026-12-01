@@ -230,9 +230,9 @@ export class ProviderHarness {
     });
 }
 
-export async function connect(identity: AgentPrincipal, services = createServices(), paidGeneration = true) {
+export async function connect(identity: AgentPrincipal, services = createServices(), paidGeneration = true, distributionProfile: 'direct' | 'openai-directory' = 'direct') {
   const server = createMaxVideoAiMcpServer(identity, services, {
-    paidGeneration,
+    distributionProfile, paidGeneration,
     referenceUploads: false,
     audioGeneration: false,
   });

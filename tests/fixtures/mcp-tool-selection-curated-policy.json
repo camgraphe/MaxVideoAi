@@ -1,7 +1,7 @@
 {
   "version": 3,
   "evidenceKind": "curated-offline-policy-expectations",
-  "policyFingerprintSha256": "636acd4df621e2ddaa6149298eb427b3c1b835975fc3cd2b476304eac4b84377",
+  "policyFingerprintSha256": "269a178e9662e54edfb35a6fdd67302dfe3fe3ae2e04f8f3fec425b4ab271b0d",
   "fixtureContractSha256": "05f0fd68e1f8b0a403760bd68368a1cfeb73d85308750ffbc6808dc7e08cdb04",
   "policyCoverage": {
     "fixtureCount": 70,

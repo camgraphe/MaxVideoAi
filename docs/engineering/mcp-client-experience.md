@@ -1,3 +1,13 @@
+## Reference acceptance — 30 November 2026
+
+A media import, upload link or generation using references can return
+`REFERENCE_RIGHTS_REQUIRED` with an account-bound first-party URL. The account
+holder confirms on MaxVideoAI. The receipt is shared across the browser and
+connected hosts. The packaged reference guide explains this handoff. Its reviewed
+policy fingerprint is `269a178e9662e54edfb35a6fdd67302dfe3fe3ae2e04f8f3fec425b4ab271b0d`.
+Preparing a text-only request and recovering an existing job
+do not require this step. Exact-quote confirmation still governs spending.
+
 ## Seedance runtime Edit controls — 16 November 2026
 
 The configured BytePlus runtime projection owns Edit timing and framing for both

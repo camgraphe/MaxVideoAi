@@ -88,6 +88,7 @@ test('prepare_audio_generation returns an exact owned quote without charging or 
     debitWallet: async () => { debitCalls += 1; },
     executeRun: async () => { providerCalls += 1; },
     accountUrl: 'https://maxvideoai.com',
+    requireReferenceRights: async () => {},
   } as never);
 
   assert.equal(result.quoteId, '00000000-0000-4000-8000-000000000071');
@@ -242,6 +243,7 @@ test('confirm_audio_generation reserves once, executes outside the transaction, 
     },
     readAudioStatus: async () => status(),
     accountUrl: 'https://maxvideoai.com',
+    requireReferenceRights: async () => {},
     randomUUID: () => '11111111-1111-4111-8111-111111111111',
   } as never;
 
@@ -439,6 +441,7 @@ test('worker Audio confirmation enqueues inside the reservation transaction and 
     },
     readAudioStatus: async () => status(),
     accountUrl: 'https://maxvideoai.com',
+    requireReferenceRights: async () => {},
     randomUUID: () => '11111111-1111-4111-8111-111111111111',
   } as never;
 

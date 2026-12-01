@@ -1,3 +1,4 @@
+import { acceptReferenceRights } from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -357,6 +358,7 @@ test('Audio prepare/confirm services preserve exact quote and reservation semant
 
     const refPrincipal = identity('89');
     await seedWallet(refPrincipal, 1000);
+    await acceptReferenceRights(refPrincipal.userId, 'en');
     const assetId = 'ma_11111111111111111111111111111111';
     await pg.pool.query(`INSERT INTO media_assets
       (id,public_id,user_id,kind,url,mime_type,size_bytes,status,metadata)

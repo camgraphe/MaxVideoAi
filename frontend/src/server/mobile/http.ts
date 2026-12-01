@@ -18,6 +18,10 @@ export async function mobileResponse<T>(action: () => Promise<T>) {
       );
     }
     if (error instanceof AgentApiError) {
+      if (error.code === 'REFERENCE_RIGHTS_REQUIRED') {
+        return NextResponse.json({ error: { code: error.code, message: error.message, nextAction: error.nextAction } },
+          { status: 428, headers });
+      }
       const status =
         error.code === 'AUTH_REQUIRED'
           ? 401

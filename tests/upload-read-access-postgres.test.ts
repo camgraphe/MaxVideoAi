@@ -14,6 +14,7 @@ test('successful tool upload DTOs carry exact stored read leases into real consu
  const fixture={userId:'alice',stored:{} as any};(globalThis as any).__uploadRead=fixture;let close:(()=>Promise<void>)|undefined;
  t.after(async()=>{await close?.();if(previous===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=previous;delete (globalThis as any).__uploadRead;rmSync(folder,{recursive:true,force:true});await pg.cleanup();});
  const stubs:Record<string,string>={
+ '@/server/reference-rights':'export const referenceRightsResponse=async()=>null;',
  '@/lib/supabase-ssr':'export const createSupabaseServerClient=()=>{throw Error("unexpected server auth")};export const getRouteAuthContext=async()=>({userId:globalThis.__uploadRead.userId});',
  '@/server/uploads/store-media-upload':`export class MediaUploadError extends Error{};export const getMaxAudioUploadMB=()=>100;export const getMaxVideoUploadMB=()=>100;export const storeAudioUpload=async()=>globalThis.__uploadRead.stored;export const storeVideoUpload=async()=>globalThis.__uploadRead.stored;`,
  '@/server/media/detect-has-audio':'export const probeMediaBuffer=()=>{throw Error("unexpected probe")};export const detectMediaBufferDuration=async()=>5;',

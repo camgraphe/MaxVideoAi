@@ -72,6 +72,7 @@ export async function startDisposablePostgres(prefix: string): Promise<Disposabl
 }
 
 export async function createPaidGenerationTestSchema(pool: Pool): Promise<void> {
+  await pool.query(readFileSync('neon/migrations/02_user_consents.sql', 'utf8'));
   await pool.query(readFileSync('neon/migrations/30_mcp_paid_generation.sql', 'utf8'));
   await pool.query(readFileSync('neon/migrations/39_mcp_quote_lifetime.sql', 'utf8'));
   await pool.query(readFileSync('neon/migrations/49_studio_generation_scope.sql', 'utf8'));

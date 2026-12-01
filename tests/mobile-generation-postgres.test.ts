@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import { updateMobileSetting } from '../frontend/lib/mobile-model-settings';
 import { ensureMediaLibrarySchema } from '../frontend/src/lib/schema/media-library-schema';
 import { ensureMediaLibraryOrganizationSchema } from '../frontend/src/lib/schema/media-library-organization-schema';
@@ -26,6 +27,9 @@ import { listMobileJobs, readMobileJob } from '../frontend/src/server/mobile/gen
 import { createPaidGenerationTestSchema, startDisposablePostgres } from './helpers/disposable-postgres';
 import { addTopup, ProviderHarness, sharedWebPrice } from './helpers/mcp-paid-e2e-harness';
 
+const ownerFixtureId = '10000000-0000-4000-8000-000000000104';
+const secondFixtureId = '10000000-0000-4000-8000-000000000105';
+
 test(
   'native quotes preserve canonical price, single reservation, account and transport scope',
   { timeout: 90_000 },
@@ -40,6 +44,8 @@ test(
       await database.cleanup();
     });
     await createPaidGenerationTestSchema(database.pool);
+  await acceptReferenceRights(ownerFixtureId, 'en');
+  await acceptReferenceRights(secondFixtureId, 'en');
     await ensureMediaLibrarySchema();
     await database.pool.query(readFileSync('neon/migrations/106_generation_confirmation_platform.sql', 'utf8'));
     await database.pool.query(readFileSync('neon/migrations/107_mobile_create_quote_scope.sql', 'utf8'));
@@ -55,8 +61,8 @@ test(
     assert.equal(model.id, engineId);
     const mode = model.modes.find((control) => control.mode === 't2v')!;
     assert.equal(typeof mode.defaults.durationSec, 'number');
-    const owner = 'native-account-1';
-    const other = 'native-account-2';
+    const owner = ownerFixtureId;
+    const other = secondFixtureId;
     await addTopup(database.pool, owner, 10_000);
     const provider = new ProviderHarness(database.pool);
     const dependencies = {

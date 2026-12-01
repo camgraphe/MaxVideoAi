@@ -92,7 +92,10 @@ test('upscaler retains the ordinary upload path for small videos and images', as
 
 async function exerciseSourceHook(request: RequestFn, locale: string, file: File) {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost' });
-  const globals = { window: dom.window, document: dom.window.document, React, IS_REACT_ACT_ENVIRONMENT: true, fetch: request };
+  const fetchWithReceipt: RequestFn = (input, init) => input === '/api/legal/reference-rights'
+    ? Promise.resolve(Response.json({ accepted: true, userId: 'upscale-owner', version: '2026-11-30' }))
+    : request(input, init);
+  const globals = { window: dom.window, document: dom.window.document, React, IS_REACT_ACT_ENVIRONMENT: true, fetch: fetchWithReceipt };
   const previous = new Map(Object.keys(globals).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
   let handleUpload!: ReturnType<typeof useUpscaleSourceMedia>['handleUpload'];

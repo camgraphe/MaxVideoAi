@@ -94,6 +94,7 @@ import type {
 import type { McpConfig } from '@/server/mcp/config';
 import { buildMaxVideoAiMcpInstructions } from '@/server/mcp/instructions';
 import { registerGenerationResultApp } from '@/server/mcp/generation-result-app';
+import { registerReferenceRightsApp } from '@/server/mcp/reference-rights-app';
 import { registerReferenceUploadApp } from '@/server/mcp/reference-upload-app';
 import type { McpRuntimeCapabilities } from '@/server/mcp/operational-access';
 import {
@@ -218,6 +219,7 @@ export type MaxVideoAiMcpServices = {
 };
 
 export type MaxVideoAiMcpServerOptions = {
+  accountUrl?: string;
   creatorTools?: boolean;
   characterStudio?: boolean;
   distributionProfile?: McpDistributionProfile;
@@ -398,6 +400,9 @@ export function createMaxVideoAiMcpServer(
     }
   );
 
+  if (distributionProfile === 'openai-directory' && (paidGeneration || referenceUploads)) {
+    registerReferenceRightsApp(server, principal, options.accountUrl ?? 'https://maxvideoai.com/account/connections');
+  }
   registerGetAccountStatusTool(server, principal, services, distributionProfile);
   registerListModelsTool(server, principal, services, distributionProfile);
   registerGetModelDetailsTool(server, principal, services, distributionProfile);

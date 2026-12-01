@@ -22,7 +22,7 @@ function lifecycle() {
 test('MCP explicit prepare recovers historical native Draft before exact quote, while pricing.read stays read-only',async()=>{
  const state=lifecycle();let writes=0;
  const principal={userId:'owner',clientId:'client',authMethod:'oauth' as const,emailVerified:true};
- const deps={paidGenerationEnabled:()=>true,getAccountRestriction:async()=>null,listPublicEngines:async()=>[candidate],
+ const deps={requireReferenceRights:async()=>{},paidGenerationEnabled:()=>true,getAccountRestriction:async()=>null,listPublicEngines:async()=>[candidate],
   prepareFluxDraftSource:state.prepare,resolveFluxLineage:async()=>state.resolve({userId:'owner',sourceJobId:'draft',sourceOutputId:'out'}),
   resolveRequestExecutability:()=>({executable:true as const,reason:'available' as const}),
   resolveMembershipPricing:async()=>({tier:'member' as const,source:'app_receipts_rolling_30d' as const,spent30Cents:0,thresholdCents:0,discountPercent:0}),

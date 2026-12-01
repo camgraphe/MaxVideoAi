@@ -1,3 +1,4 @@
+import { acceptReferenceRights } from '../frontend/server/reference-rights';
 import { ensureMediaLibraryOrganizationSchema } from '../frontend/src/lib/schema/media-library-organization-schema';
 import { mutateLibraryOrganization } from '../frontend/server/media-library/organization';
 import assert from 'node:assert/strict';
@@ -95,6 +96,7 @@ test('mobile standalone audio has scoped quotes, canonical wallet and idempotent
   const other = '00000000-0000-4000-8000-000000000085';
   await db.pool.query('CREATE TABLE profiles(id uuid PRIMARY KEY,preferred_currency text)');
   await db.pool.query("INSERT INTO profiles VALUES ($1,'usd')", [owner]);
+  await acceptReferenceRights(owner, 'en');
   await db.pool.query(
     "INSERT INTO app_receipts(user_id,type,amount_cents,currency) VALUES ($1,'topup',5000,'USD')",
     [owner],

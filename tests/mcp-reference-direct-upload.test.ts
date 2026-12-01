@@ -76,6 +76,7 @@ function attempt(overrides: Record<string, unknown> = {}) {
 }
 
 const common = {
+    referenceRightsResponse: async () => null,
   isEnabled: () => true,
   isSameOriginRequest: () => true,
   async getRouteAuthContext() { return { userId: 'user-a' } as never; },

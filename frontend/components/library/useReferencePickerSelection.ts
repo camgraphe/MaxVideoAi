@@ -157,6 +157,11 @@ export function useReferencePickerSelection({
           return;
         }
       }
+      if (selection.usesReferenceRights) {
+        const { ensureReferenceRights } = await import('@/components/legal/ensure-reference-rights.client');
+        await ensureReferenceRights(owner);
+        if (!isCurrent()) return;
+      }
       const live = latestSelection.current;
       if (candidates.some((item) => live.isDisabled?.(item) || live.getEligibility?.(item)?.status === 'blocked')) {
         setFailure(copy.error);
@@ -165,8 +170,8 @@ export function useReferencePickerSelection({
       const result = multiple ? await live.onConfirmMany?.(candidates, { isCurrent }) : await live.onConfirm?.(candidates[0]);
       if (!isCurrent()) return;
       if (result === false || typeof result === 'string') setFailure(typeof result === 'string' ? result : copy.error);
-    } catch {
-      if (isCurrent()) setFailure(copy.error);
+    } catch (error) {
+      if (isCurrent() && !(error instanceof DOMException && error.name === 'AbortError')) setFailure(copy.error);
     } finally {
       if (isCurrent()) {
         inFlight.current = false;

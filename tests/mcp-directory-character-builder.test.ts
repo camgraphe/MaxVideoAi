@@ -96,7 +96,7 @@ test('dedicated Builder activation is independent; closing execution retains kno
     const client=new Client({name:'reviewer-capabilities',version:'1'});await client.connect(ct);
     t.after(async()=>{await client.close();await server.close();});
     const tools=(await client.listTools()).tools;
-    assert.equal(tools.length,enabled?46:44);
+    assert.equal(tools.length,enabled?48:46);
     assert.ok(Buffer.byteLength(client.getInstructions()??'')<=2000);
     assert.ok(tools.every(tool=>Buffer.byteLength(tool.description??'')<=2000));
     assert.equal(tools.some(t=>t.name==='prepare_character_builder'),enabled);

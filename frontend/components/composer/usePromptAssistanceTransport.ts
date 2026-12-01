@@ -132,6 +132,21 @@ export function usePromptAssistanceTransport(scopeKey:string,enabled:boolean,onR
     const valid=()=>active()&&owner.chatEpoch===epoch&&owner.sessionId===pending.sessionId&&owner.pending===pending;
     const controller=new AbortController();owner.controller=controller;owner.waiting=true;update({waiting:true,error:null,unavailableReferenceLabel:null,nextAction:null});
     try{
+      if (pending.references?.length && (body as {action?:string}).action === 'message') {
+        const { ensureReferenceRights } = await import('@/components/legal/ensure-reference-rights.client');
+        try { await ensureReferenceRights(options?.accountKey); } catch (error) {
+          if (valid()) {
+            owner.pending = null;
+            if (owner.previousRef && samePreviousReply(owner.previousRef,pending)) {
+              clearPreviousReply(accountKey,owner.previousRef);
+              owner.previousRef=null;
+            }
+            save();update({recovery:false,previousRef:owner.previousRef,error:error instanceof DOMException && error.name==='AbortError'?null:'ASSISTANCE_UNAVAILABLE'});
+          }
+          return;
+        }
+        if (!valid() || controller.signal.aborted) return;
+      }
       let result=validatedPromptReply(await promptReplyHttp('/api/prompt-assistance',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)},controller.signal),pending);
       if(!valid()||controller.signal.aborted)return;
       pending.deadlineAt??=result.deadlineAt;rememberStatus(pending,result);update({phase:result.phase});

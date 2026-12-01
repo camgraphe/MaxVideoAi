@@ -1,3 +1,5 @@
+import { requireAgentReferenceRights } from './reference-rights';
+import { usesReferenceMedia } from '@/lib/reference-rights';
 import { generationClaimPlatform } from './native-generation-platform';
 import type { QuoteClaimDependencies } from './quote-repository';
 import { resolveCanonicalFluxLineage } from './generation-flux-lineage';
@@ -99,6 +101,7 @@ type SpendingDependencies = ExecutorDependencies;
 type AccountRestriction = Awaited<ReturnType<typeof getActiveAccountRestrictionInExecutor>>;
 
 export type ConfirmGenerationDependencies = {
+  requireReferenceRights?: typeof requireAgentReferenceRights;
   paidGenerationEnabled(): boolean;
   trialGenerationEnabled(): boolean;
   trialRiskContext: TrialRiskRequestContext;
@@ -353,6 +356,9 @@ async function confirmationTransaction(
       staleQuote();
     }
 
+    if (usesReferenceMedia(quote.request)) {
+      await (dependencies.requireReferenceRights ?? requireAgentReferenceRights)(principal.userId, dependencies.accountUrl, executor);
+    }
     const fluxDraftSource = await resolveCanonicalFluxLineage(quote.request,principal,executor);
     const lumaSource = await resolveCanonicalLumaLineage(quote.request, principal, executor);
     const inherited = await resolveAgentSeedanceWorkflow(quote.request, principal.userId, { queryFn: executor.query.bind(executor) });

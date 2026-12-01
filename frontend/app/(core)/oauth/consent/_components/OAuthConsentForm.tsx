@@ -1,3 +1,4 @@
+import { ReferenceRightsLink } from '@/components/legal/ReferenceRightsLink';
 import { Button } from '@/components/ui/Button';
 import type { AppLocale } from '@/i18n/locales';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
@@ -67,6 +68,7 @@ export function OAuthConsentForm({
             {copy.deny}
           </Button>
         </form>
+        <p className="mt-3"><ReferenceRightsLink locale={locale} /></p>
       </section>
     </main>
   );

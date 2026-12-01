@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -14,17 +15,20 @@ import { startDisposablePostgres,createPaidGenerationTestSchema } from './helper
 import { addTopup,ProviderHarness } from './helpers/mcp-paid-e2e-harness';
 import { priceCanonicalGeneration } from '../frontend/src/server/agent-api/generation-pricing';
 
+const ownerFixtureId = '10000000-0000-4000-8000-000000000102';
+
 test('creator operation binds one quote, scopes confirmation, recovers one charge and leases finalization/refund',async t=>{
   const pg=await startDisposablePostgres('creator-operations');const previous=process.env.DATABASE_URL;process.env.DATABASE_URL=pg.databaseUrl;
   t.after(async()=>{await getDb().end();if(previous===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=previous;await pg.cleanup();});
   await createPaidGenerationTestSchema(pg.pool);
+  await acceptReferenceRights(ownerFixtureId, 'en');
   for(const path of ['53_studio_media_generation_scope.sql','69_toolbox_generation_scope.sql','71_creator_operations.sql']) await pg.pool.query(readFileSync(`neon/migrations/${path}`,'utf8'));
-  await addTopup(pg.pool,'creator-owner',10000);
+  await addTopup(pg.pool,ownerFixtureId,10000);
   await pg.pool.query('CREATE TABLE job_outputs (id text PRIMARY KEY,job_id text,user_id text,status text,kind text,url text)');
   await pg.pool.query(`CREATE TABLE media_assets(id text PRIMARY KEY,public_id text,user_id text,kind text,url text,mime_type text,size_bytes bigint,width int,height int,status text,deleted_at timestamptz,metadata jsonb,source_job_id text,source_output_id text,thumb_url text,preview_url text)`);
   const assetId='ma_11111111111111111111111111111111';
-  await pg.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,size_bytes,width,height,status,metadata) VALUES('image',$1,'creator-owner','image','https://cdn.maxvideoai.com/image.png','image/png',1234,1024,1024,'ready','{}')`,[assetId]);
-  const actor={authMethod:'toolbox-session' as const,userId:'creator-owner',clientId:null};
+  await pg.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,size_bytes,width,height,status,metadata) VALUES('image',$1,'${ownerFixtureId}','image','https://cdn.maxvideoai.com/image.png','image/png',1234,1024,1024,'ready','{}')`,[assetId]);
+  const actor={authMethod:'toolbox-session' as const,userId:ownerFixtureId,clientId:null};
   const input=creatorOperationInputSchema.parse({toolId:'product-photo-editor',version:1,inputs:[{role:'source',source:{type:'asset',assetId,kind:'image'}}],settings:{}});
   const entry=getFalEngineById('gpt-image-2-5-flare')!;
   const catalog=[{engine:entry.engine,surface:'image' as const,publicModes:['i2i'],modeCaps:Object.fromEntries(entry.modes.map(mode=>[mode.mode,mode.ui]))}];

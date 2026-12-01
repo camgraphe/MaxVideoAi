@@ -47,7 +47,11 @@ export async function runAgentTool(
     return successfulToolResult(await operation(), [], policy);
   } catch (error) {
     if (error instanceof AgentApiError) {
-      const failure = projectMcpToolResult(toAgentApiFailure(error), policy);
+      const response = toAgentApiFailure(error);
+      if (error.code === 'REFERENCE_RIGHTS_REQUIRED') {
+        response.error.message = 'If review_reference_rights is available, show the user that card. Otherwise show the account link. Wait for their choice before retrying.';
+      }
+      const failure = projectMcpToolResult(response, policy);
       return {
         isError: true,
         content: resultContent(failure),

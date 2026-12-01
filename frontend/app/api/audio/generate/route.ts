@@ -1,3 +1,5 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
+import { usesReferenceMedia } from '@/lib/reference-rights';
 import { NextRequest, NextResponse } from 'next/server';
 import { isCurrentAudioPricingPolicy } from '@/lib/audio-pricing-policy';
 
@@ -29,6 +31,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'INVALID_JSON', message: 'Invalid JSON payload.' }, { status: 400 });
   }
 
+  if (usesReferenceMedia(body)) {
+    const required = await referenceRightsResponse(req, userId);
+    if (required) return required;
+  }
   try {
     const response = await generateAudioRun({
       body: body as Parameters<typeof generateAudioRun>[0]['body'],

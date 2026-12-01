@@ -152,6 +152,7 @@ for (const [engineId, operation, resolution] of [
   const b = await billing([engineId, 'v2v', operation, resolution]);
   let inserted = 0, prepared = 0, priced = 0;
   const service = (falApiKey: string) => createPrepareGenerationForActorService('https://maxvideoai.com/account', { clientIp: null, userAgent: null }, {
+    requireReferenceRights: async () => {},
     paidGenerationEnabled: () => true, getAccountRestriction: async () => null,
     listPublicEngines: () => catalog(falApiKey),
     resolveRequestExecutability: (request, candidate, refs) => resolveAgentGenerationRequestExecutability(request, candidate.engine, refs, { ...environment, falApiKey }),

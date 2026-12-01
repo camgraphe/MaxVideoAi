@@ -98,6 +98,10 @@ export async function computeReconsentStatus(userId: string): Promise<ReconsentS
     } else if (doc.key === 'cookies') {
       acceptedVersion = profile?.cookiesVersion ?? latestConsents.cookies;
     }
+    // The November reference amendment is presented at first media use.
+    // Older outstanding updates and future revisions retain the normal policy.
+    if ((doc.key === 'terms' || doc.key === 'privacy') && acceptedVersion === '2026-11-11'
+      && doc.version === '2026-11-30') continue;
     if (acceptedVersion !== doc.version) {
       mismatches.push({
         key: doc.key,

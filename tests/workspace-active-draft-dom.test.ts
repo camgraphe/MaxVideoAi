@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mockBrowserSession } from './helpers/browser-session-fixture';
@@ -75,8 +76,9 @@ async function mount({
         }
       : dom.window.sessionStorage,
     IS_REACT_ACT_ENVIRONMENT: true,
-    fetch: (url: string) =>
-      new Promise<Response>((resolve, reject) => {
+    fetch: (url: string) => url === '/api/legal/reference-rights'
+      ? Promise.resolve(Response.json({ accepted: true, userId: accountId, version: '2026-11-30' }))
+      : new Promise<Response>((resolve, reject) => {
         assert.ok(url.startsWith('/api/'), 'no external requests');
         requests.push({ url, resolve, reject });
       }),
@@ -880,7 +882,7 @@ for (const departure of ['route', 'account'] as const) {
               }),
             );
         });
-        assert.equal(view.requests.length, 1);
+        await expect.poll(() => view.requests.length).toBe(1);
         assert.ok(
           view.requests[0].url ===
             (kind === 'field-mirror' ? '/api/media-library/ensure' : '/api/uploads/image'),

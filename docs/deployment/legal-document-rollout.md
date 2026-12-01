@@ -41,3 +41,26 @@ keeps the reconsent prompt blocking. No account is deleted or provider removed.
 
 The candidate migration has been exercised only on disposable local PostgreSQL 17.
 There has been no production registry change or application deployment.
+
+## Real-person reference rights candidate, 2026-11-30
+
+The Terms and Privacy changes concern recognizable people in references across
+supported models. The version identifies this revision. The effective date is
+the actual publication time recorded in Admin.
+
+1. After approval, deploy the matching English, French and Spanish texts. Open
+   the Terms at `#reference-rights` and the Privacy provider section in each
+   language. Check that the support and privacy contact routes work for people
+   without an account.
+2. In Admin → Legal documents, publish both Terms and Privacy as `2026-11-30`
+   with the actual timestamp after confirming the texts are live. Use the
+   account-wide signup receipt for new accounts. For accounts on the immediately
+   preceding Terms and Privacy revision, present the reference amendment at
+   first media use. Other outstanding legal updates follow normal re-consent. Confirm that prior acceptances retain their
+   original versions and that new acceptances record the version displayed.
+3. A recorded Terms acceptance identifies the account holder's contractual
+   commitment. Evidence for a particular person's likeness has its own scope.
+   Enabling a provider feature is a separate operational decision.
+4. Apply `109_reference_rights_reviews.sql` on the release database for Admin → Legal → Reference reviews. Operators record the identifier of their restricted evidence file, account and owned asset or job. A recorded request is distinct from a completed review. The register does not authenticate a customer, alert on incidents or block an asset automatically.
+5. Exercise the first reference in web and MCP with the same account. A legacy account accepts the scoped rule once. An account with a matching Terms receipt proceeds directly. The scoped receipt leaves the versions of previously accepted full documents intact.
+6. For the official ChatGPT connection, check the published availability of both `review_reference_rights` and the component-only `record_reference_choice` after the server rollout. OpenAI scans hosted tools daily and supports an immediate rescan in the portal. The existing account link covers hosts awaiting a scan or lacking a card. See [OpenAI’s hosted MCP update process](https://developers.openai.com/plugins/deploy/submission#update-to-your-mcp-server).

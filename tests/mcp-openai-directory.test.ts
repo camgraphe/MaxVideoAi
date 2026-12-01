@@ -89,7 +89,7 @@ test('directory profile exposes generation and recovery without a purchase tool,
     const instructions = c.client.getInstructions() ?? '';
     assert.ok(Buffer.byteLength(instructions) <= 2000);
     assert.match(Buffer.from(instructions).subarray(0, 1000).toString(), /exact quote.*explicit user approval.*one paid attempt/);
-    assert.equal(tools.length, 25);
+    assert.equal(tools.length, 27);
     for (const name of ['compare_generation_prices', 'prepare_audio_generation', 'confirm_audio_generation', 'prepare_montage', 'create_studio_montage', 'get_studio_timeline', 'edit_studio_timeline', 'prepare_studio_export', 'confirm_studio_export', 'get_studio_export']) {
       assert.ok(tools.some(tool => tool.name === name), name);
     }
@@ -388,7 +388,7 @@ test('directory Audio and Studio exports stop on insufficient entitlements witho
   }
 });
 
-test('all ten candidate widgets declare the dedicated origin and preserve direct HTML and CSP', async () => {
+test('directory widgets declare their origin and shared resources preserve direct HTML and CSP', async () => {
   const direct = await connected('direct', { referenceUploads: true });
   const directory = await connected('openai-directory', { referenceUploads: true });
   try {
@@ -402,14 +402,17 @@ test('all ten candidate widgets declare the dedicated origin and preserve direct
       'ui://maxvideoai/generation-result-v5.html',
       'ui://maxvideoai/generation-result-v6.html',
       'ui://maxvideoai/generation-result-v7.html',
+      'ui://maxvideoai/reference-rights-v1.html',
       'ui://maxvideoai/reference-upload-v1.html',
       'ui://maxvideoai/reference-upload-v2.html',
       'ui://maxvideoai/reference-upload-v3.html',
       'ui://maxvideoai/reference-upload-v4.html',
     ]);
-    assert.deepEqual(resources.map(resource => resource.uri), directResources.map(resource => resource.uri));
+    const shared = resources.filter(resource => resource.uri !== 'ui://maxvideoai/reference-rights-v1.html');
+    assert.deepEqual(shared.map(resource => resource.uri), directResources.map(resource => resource.uri));
     for (const resource of resources) {
       assert.equal((resource._meta?.ui as { domain?: string })?.domain, 'https://openai-mcp.maxvideoai.com');
+      if (resource.uri === 'ui://maxvideoai/reference-rights-v1.html') continue;
       const a = (await direct.client.readResource({ uri: resource.uri })).contents[0];
       const b = (await directory.client.readResource({ uri: resource.uri })).contents[0];
       assert.equal(b.text, a.text, resource.uri);
@@ -431,7 +434,7 @@ test('dedicated HTTP feature switches expose the complete candidate without chan
     try {
       for (const key of keys) process.env[key] = 'true';
       const candidate = await names('openai-mcp.maxvideoai.com');
-      assert.equal(candidate.length, 25);
+      assert.equal(candidate.length, 27);
       assert.ok(candidate.includes('compare_generation_prices'));
       assert.ok(candidate.includes('get_studio_timeline'));
       assert.ok(candidate.includes('confirm_studio_export'));

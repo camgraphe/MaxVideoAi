@@ -1,3 +1,4 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
 import { createUploadedMediaReadAccess } from '@/server/media-library/upload-read-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { canonicalMediaAssetFields } from '@/lib/media-identity';
@@ -45,6 +46,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'UNAUTHORIZED' }, { status: 401 });
   }
 
+  const required = await referenceRightsResponse(req, userId);
+  if (required) return required;
   const maxVideoMB = getMaxVideoUploadMB();
   const maxBytes = videoUploadLimitBytes(maxVideoMB);
   if (exceedsContentLength(req, maxBytes)) {

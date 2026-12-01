@@ -26,6 +26,11 @@ for(const kind of ['image','audio','video'])for(const switchAccount of [true,fal
   w.owner='A';w.kind=kind;w.selected=[];w.sessionStorage.setItem('last-known:user-id','A');
   w.getSession=()=>{entered.resolve();return lookup.promise;};
   w.fetch=async(url:string,init:RequestInit)=>{
+    if (url === '/api/legal/reference-rights') {
+      assert.equal(new Headers(init.headers).get('authorization'), 'Bearer token-' + w.owner);
+      assert.equal(init.credentials, 'same-origin');
+      return Response.json({ accepted: true, userId: w.owner, version: '2026-11-30' });
+    }
     requests.push({url,init});return {ok:true,json:async()=>({ok:true,asset:{id:`ma_${'1'.repeat(32)}`,assetId:`ma_${'1'.repeat(32)}`,kind,url:'https://owned.invalid/file'}})};
   };
   w.eval(await bundle);
@@ -47,6 +52,11 @@ test('a multipart video stops at the account boundary and never sends later part
   const dom=createClientFlowDom('/app/tools/subtitles'),w=dom.window as any,part=deferred<any>(),requests:any[]=[];
   w.owner='A';w.kind='video';w.selected=[];w.sessionStorage.setItem('last-known:user-id','A');w.getSession=async()=>session(w.owner);
   w.fetch=async(url:string,init:RequestInit)=>{
+    if (url === '/api/legal/reference-rights') {
+      assert.equal(new Headers(init.headers).get('authorization'), 'Bearer token-' + w.owner);
+      assert.equal(init.credentials, 'same-origin');
+      return Response.json({ accepted: true, userId: w.owner, version: '2026-11-30' });
+    }
     requests.push({url,init});
     if(url.endsWith('/start'))return {ok:true,json:async()=>({ok:true,upload:{uploadId:'upload-A',key:'A/video',chunkSizeBytes:3_670_016}})};
     if(url.endsWith('/part'))return part.promise;

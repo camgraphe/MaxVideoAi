@@ -23,6 +23,7 @@ import type { MediaInputEligibility } from '@/lib/media-input-eligibility';
 import { mediaInputEligibilityMessage } from './media-input-eligibility-copy';
 
 export type ReferencePickerSelection = {
+  usesReferenceRights?: boolean;
   scope: string;
   confirmLabel?: string;
   ownerId?: string | null;

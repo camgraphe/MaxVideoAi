@@ -1,3 +1,4 @@
+import { acceptedReferenceSession } from './helpers/client-flow-dom';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {mountToolFixture} from './helpers/tool-selection-fixture';
@@ -6,7 +7,7 @@ const source=`import {usePromptAssistanceTransport} from './components/composer/
 function App(){const transport=usePromptAssistanceTransport('reference-preflight',true,(result)=>window.results.push(result));window.probe=transport;return <output>{transport.referencePreflight?.label??''}</output>;}`;
 const valid={type:'job-output',jobId:'owned-job',outputId:'owned-output',kind:'image'};
 const request=(surface='image',references:any[]=[]):any=>({draftRevision:0,locale:'en',message:'Keep this unsent instruction.',draft:{surface,engineId:'fixture',mode:'fixture',target:'prompt',text:'Original draft',settings:{resolution:'2k'},references}});
-const mount=()=>mountToolFixture(source,{},w=>{w.fetch=w.fixtureFetch;w.results=[];});
+const mount=()=>mountToolFixture(source,acceptedReferenceSession,w=>{w.fetch=w.fixtureFetch;w.results=[];});
 
 for(const [surface,kind,label]of [['image','image','Image 1'],['video','video','Video 1'],['audio','audio','Audio 1']])test(`${surface} null identity is local, while optional absence and canonical references remain admissible`,async()=>{
  const f=await mount();try{

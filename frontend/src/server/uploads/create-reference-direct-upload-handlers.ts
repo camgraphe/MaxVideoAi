@@ -1,3 +1,4 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
 import { createHash, randomUUID } from 'node:crypto';
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -130,6 +131,7 @@ function safeError(error: unknown): NextResponse {
 }
 
 type CommonDependencies = {
+  referenceRightsResponse: typeof referenceRightsResponse;
   isEnabled(request: NextRequest): boolean;
   isSameOriginRequest(request: NextRequest): boolean;
   getStoragePrefix(request: NextRequest): string;
@@ -139,6 +141,7 @@ type CommonDependencies = {
   now(): Date;
 };
 const commonDefaults: CommonDependencies = {
+  referenceRightsResponse,
   isEnabled: () => false, isSameOriginRequest: isSameOriginConsentRequest, getRouteAuthContext,
   getUploadSessionByToken,
   getStoragePrefix: () => MCP_REFERENCE_PRODUCTION_STORAGE_PREFIX,
@@ -172,6 +175,8 @@ export function createReferenceUploadStartHandler(overrides: Partial<CommonDepen
     if (typeof authorized !== 'string') return authorized;
     const userId = authorized;
     try {
+      const required = await dependencies.referenceRightsResponse(request, userId);
+      if (required) return required;
       const owned = await dependencies.getOwnedUploadSession({ token, userId });
       if (!owned) throw new AgentApiError('REFERENCE_NOT_FOUND', 'Reference upload session not found.');
       if (owned.state !== 'created' || owned.claimId) throw new AgentApiError('UPLOAD_ALREADY_USED', 'Reference upload link has already been used.');
@@ -248,6 +253,8 @@ export function createReferenceUploadPartHandler(overrides: Partial<PartDependen
       const declaredSha = request.headers.get('x-content-sha256');
       if (!uploadId || !UUID_PATTERN.test(uploadId) || !Number.isSafeInteger(partNumber)
         || partNumber < 1 || !declaredSha || !SHA_PATTERN.test(declaredSha)) return json({ ok: false, error: 'REFERENCE_INVALID' }, 400);
+      const required = await dependencies.referenceRightsResponse(request, userId);
+      if (required) return required;
       const attempt = await dependencies.getOwnedReferenceUploadAttempt({ token, userId, uploadId });
       if (attempt.protocolVersion !== 2 || attempt.chunkBytes === null || attempt.totalParts === null) {
         await abortAndCleanup(attempt, dependencies);
@@ -344,6 +351,8 @@ export function createReferenceUploadCompleteHandler(overrides: Partial<Completi
     try {
       const body = await readBoundedJson(request);
       if (typeof body.uploadId !== 'string' || !UUID_PATTERN.test(body.uploadId)) return json({ ok: false, error: 'REFERENCE_INVALID' }, 400);
+      const required = await dependencies.referenceRightsResponse(request, userId);
+      if (required) return required;
       const initial = await dependencies.getOwnedReferenceUploadAttempt({ token, userId, uploadId: body.uploadId });
       if (initial.protocolVersion !== 2 || initial.fileSha256 === null
         || initial.chunkBytes === null || initial.totalParts === null) {

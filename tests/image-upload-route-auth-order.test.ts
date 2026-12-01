@@ -116,6 +116,7 @@ test('oversized Content-Length stops before multipart parsing', async () => {
   const handler = route.createImageUploadPostHandler(
     {
       getRouteAuthContext: async () => ({ userId: 'user_1' }),
+    referenceRightsResponse: async () => null,
       storeImageUpload: async () => {
         stored = true;
         throw new Error('must not store');
@@ -134,6 +135,16 @@ test('oversized Content-Length stops before multipart parsing', async () => {
   assert.equal(stored, false);
 });
 
+test('a missing reference receipt stops an upload before reading the file', async () => {
+  const route = await loadRouteHandler();
+  const handler = route.createImageUploadPostHandler({
+    getRouteAuthContext: async () => ({userId: 'old-account'}),
+    referenceRightsResponse: async () => new Response(null, {status: 428}),
+  });
+  const result = await handler({ headers: new Headers(), formData() { throw new Error('must not read the file'); } });
+  assert.equal(result.status, 428);
+});
+
 test('authenticated malformed multipart uploads return a stable client error', async () => {
   const route = await loadRouteHandler();
   const request = new NextRequest('https://maxvideoai.com/api/uploads/image', {
@@ -143,6 +154,7 @@ test('authenticated malformed multipart uploads return a stable client error', a
   });
   const handler = route.createImageUploadPostHandler({
     getRouteAuthContext: async () => ({ userId: 'user_1' }),
+    referenceRightsResponse: async () => null,
     storeImageUpload: async () => {
       throw new Error('must not store');
     },
@@ -166,6 +178,7 @@ test('authenticated upload preserves the existing route response projection', as
   });
   const handler = route.createImageUploadPostHandler({
     getRouteAuthContext: async () => ({ userId: 'user_1' }),
+    referenceRightsResponse: async () => null,
     storeImageUpload: async (params: any) => {
       assert.equal(params.userId, 'user_1');
       assert.equal(params.fileName, 'reference.png');

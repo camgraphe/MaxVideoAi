@@ -55,7 +55,7 @@ export function useImageReferenceSlots({
   supportedReferenceFormatsLabel,
   toolsEnabled,
 }: UseImageReferenceSlotsParams) {
-  const { referenceSlots, setReferenceSlots, beginUpload } = useImageReferenceSlotLifecycle(accountId);
+  const { referenceSlots, setReferenceSlots, beginUpload, captureSelection } = useImageReferenceSlotLifecycle(accountId);
   const [libraryModal, setLibraryModal] = useState<ImageLibraryModalState>({
     open: false,
     slotIndex: null,
@@ -307,13 +307,26 @@ export function useImageReferenceSlots({
     ]
   );
 
+  const authorizeSelection = useCallback(async () => {
+    const isCurrent = captureSelection();
+    try {
+      const { ensureReferenceRights } = await import('@/components/legal/ensure-reference-rights.client');
+      await ensureReferenceRights(accountId);
+      return isCurrent();
+    } catch (failure) {
+      if (isCurrent() && !(failure instanceof DOMException && failure.name === 'AbortError')) setError(resolvedCopy.errors.uploadFailed);
+      return false;
+    }
+  }, [accountId, captureSelection, resolvedCopy.errors.uploadFailed, setError]);
+
   const handleReferenceUrl = useCallback(
-    (index: number, url: string, source: ReferenceSlotValue['source']) => {
+    async (index: number, url: string, source: ReferenceSlotValue['source']) => {
       if (!url) return;
       if (!isSupportedReferenceAsset(null, url)) {
         showUnsupportedFormatError();
         return;
       }
+      if (!await authorizeSelection()) return false;
       setReferenceSlots((previous) => {
         const next = previous.slice();
         cleanupSlotPreview(next[index]);
@@ -326,8 +339,9 @@ export function useImageReferenceSlots({
         };
         return next;
       });
+      return true;
     },
-    [isSupportedReferenceAsset, showUnsupportedFormatError, setReferenceSlots]
+    [authorizeSelection, isSupportedReferenceAsset, showUnsupportedFormatError, setReferenceSlots]
   );
 
   const resolveTargetReferenceSlotIndex = useCallback(
@@ -371,7 +385,7 @@ export function useImageReferenceSlots({
   }, [referenceSlotLimit, referenceSlots]);
 
   const toggleCharacterReference = useCallback(
-    (reference: CharacterReferenceSelection) => {
+    async (reference: CharacterReferenceSelection) => {
       if (!supportsCharacterReferences) {
         return;
       }
@@ -389,7 +403,7 @@ export function useImageReferenceSlots({
         return;
       }
       const nextIndex = resolveTargetReferenceSlotIndex(libraryModal.slotIndex);
-      if (nextIndex >= referenceSlotLimit) {
+      if (nextIndex >= referenceSlotLimit || !await authorizeSelection()) {
         return;
       }
       setReferenceSlots((previous) => {
@@ -400,6 +414,7 @@ export function useImageReferenceSlots({
       });
     },
     [
+      authorizeSelection,
       characterSelectionLimit,
       libraryModal.slotIndex,
       referenceSlotLimit,

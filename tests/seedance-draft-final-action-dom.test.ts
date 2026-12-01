@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
@@ -17,6 +18,7 @@ for (const resolution of ['1080p', '4k'] as const) test(`shared library/Studio $
   const navigation: string[] = [];
   for (const [key, value] of Object.entries({ React, window: dom.window, document: dom.window.document, navigator: dom.window.navigator, IS_REACT_ACT_ENVIRONMENT: true,
     fetch: async (url: string, init?: RequestInit) => {
+      if (String(url) === '/api/legal/reference-rights') return Response.json({ accepted: true, userId: 'owner', version: '2026-11-30' });
       if (url === '/api/preflight') { assert.equal(JSON.parse(String(init?.body)).resolution, resolution); return new Response(JSON.stringify({ ok: true, total: 651, currency: 'USD', pricing: { totalCents: 651, currency: 'USD', meta: { workflowStep: 'final', pricingMode: 'manual_tariff', customerTariffRevision: 328 } } })); }
       if (url === '/api/generate') { assert.equal(JSON.parse(String(init?.body)).resolution, resolution); submissions++; view = { ...view, eligibility: 'finalized', final: { jobId: 'final', resolution, status: 'completed', amountCents: 651, currency: 'USD', paymentStatus: 'paid_wallet', videoUrl: '/final.mp4', thumbUrl: null } }; return new Response(JSON.stringify({ ok: true, jobId: 'final' })); }
       return new Response(JSON.stringify(url.endsWith('/seedance-workflow') ? view : { ok: true, status: 'completed' }));
@@ -43,7 +45,7 @@ for (const resolution of ['1080p', '4k'] as const) test(`shared library/Studio $
     assert.match(dom.window.document.body.textContent!, /7,80/);
     assert.equal(submissions, 0, 'reading a price does not submit or charge');
     await click('Lancer le final');
-    assert.equal(submissions, 1);
+    await act(async () => { await expect.poll(() => submissions).toBe(1); });
     assert.equal(dom.window.document.querySelector('a[href="/app?job=draft"]')?.textContent, 'Revoir le Draft 480p');
     assert.equal(dom.window.document.querySelector('a[href="/app?job=final"]')?.textContent, `Voir le final ${resolution === '4k' ? '4K' : '1080p'}`);
     await act(async () => root.unmount());

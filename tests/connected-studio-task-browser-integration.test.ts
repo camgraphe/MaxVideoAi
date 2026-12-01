@@ -103,6 +103,10 @@ test('Milo modes preserve model selection, credits, references and explicit cons
     const acceptedBody=await acceptedSelection.json();assert.equal(acceptedSelection.status(),200,JSON.stringify(acceptedBody));
     assert.equal(acceptedBody.results[0].error,undefined);assert.ok(acceptedBody.results[0].sourceRevision);
     assert.deepEqual(acceptedSelection.request().postDataJSON(),{candidates:[{reference:{type:'asset',assetId:selectedImage,kind:'image'},originalUrl:selectedImageUrl}]});
+    const rights = page.getByRole('dialog',{name:'Using references'});
+    await rights.getByRole('button',{name:'Agree and continue'}).click();
+    await expect(rights).toHaveCount(0);
+    await expect(page.getByRole('button',{name:'Remove Image 1',exact:true})).toBeVisible();
     await page.reload({waitUntil:'domcontentloaded'});
     await expect(page.getByRole('button',{name:'Remove Image 1',exact:true})).toBeVisible();
     const picker=page.getByRole('group',{name:'Work allowance'}),message=page.getByRole('textbox',{name:'Message Milo'});

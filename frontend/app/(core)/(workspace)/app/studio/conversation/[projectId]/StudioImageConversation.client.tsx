@@ -154,11 +154,11 @@ function StudioImageConversationWorkspace({
     if (result === true) setLibrary(false);
     return result;
   }
-  function mention(item:ShelfMedia) {
+  async function mention(item:ShelfMedia) {
     const textarea=composerRegion.current?.querySelector('textarea');
     const inserted=insertMediaMention(text,item.label,textarea?.selectionStart??text.length,textarea?.selectionEnd??text.length);
     if(!inserted){shelf.setError(t('Make a little room in your message to add this reference.','Raccourcissez un peu votre message pour ajouter cette référence.'));return;}
-    if(!shelf.attach(item))return;
+    if(!await shelf.attachWithRights(item))return;
     setText(inserted.text);
     requestAnimationFrame(()=>{textarea?.focus();textarea?.setSelectionRange(inserted.caret,inserted.caret);});
   }
@@ -421,7 +421,7 @@ function StudioImageConversationWorkspace({
           <p className={styles.footnote}>{t('Review the price before each generation.', 'Vérifiez le prix avant chaque génération.')}</p>
         </div>
         <ConversationMobilePanel mobile={mobile} open={mobilePanel === 'references'} title={t('References', 'Références')} closeLabel={t('Close references', 'Fermer les références')} kind="references" trigger={referencesTrigger} onClose={() => setMobilePanel(null)}>
-          <ConversationMediaShelf projectId={projectId} items={shelf.items} selectedId={shelf.selectedId} expanded={mobile ? mobilePanel === 'references' : shelf.expanded} attachedIds={references.map(ref=>ref.assetId)} locale={locale} onSelect={shelf.setSelectedId} onToggle={()=>shelf.setExpanded(current=>!current)} onMention={item=>{mention(item);if(mobile){setMobilePanel(null);requestAnimationFrame(()=>composerRegion.current?.querySelector('textarea')?.focus());}}} onAttach={shelf.attach} onDetach={detach} onInsert={editingEnabled?asset=>{setTimelineInsertion({key:crypto.randomUUID(),asset});if(mobile)setMobilePanel('film');}:undefined}/>
+          <ConversationMediaShelf projectId={projectId} items={shelf.items} selectedId={shelf.selectedId} expanded={mobile ? mobilePanel === 'references' : shelf.expanded} attachedIds={references.map(ref=>ref.assetId)} locale={locale} onSelect={shelf.setSelectedId} onToggle={()=>shelf.setExpanded(current=>!current)} onMention={item=>{mention(item);if(mobile){setMobilePanel(null);requestAnimationFrame(()=>composerRegion.current?.querySelector('textarea')?.focus());}}} onAttach={item => { void shelf.attachWithRights(item); }} onDetach={detach} onInsert={editingEnabled?asset=>{setTimelineInsertion({key:crypto.randomUUID(),asset});if(mobile)setMobilePanel('film');}:undefined}/>
           {mobile && <><p className={mobileStyles.referenceHint}>{t('Attached to your next message', 'Jointes à votre prochain message')}</p><div className={mobileStyles.referenceAttachments}>{references.map(ref=><button key={ref.assetId} type="button" onClick={()=>detach(ref)} aria-label={t('Remove ', 'Retirer ')+ref.label}>{ref.label}<X size={14}/></button>)}{!references.length && <p className={mobileStyles.referenceHint}>{t('No references attached', 'Aucune référence jointe')}</p>}</div></>}
         </ConversationMobilePanel>
       </div>

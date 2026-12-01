@@ -1,3 +1,4 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
 import { createUploadedMediaReadAccess } from '@/server/media-library/upload-read-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { canonicalMediaAssetFields } from '@/lib/media-identity';
@@ -68,6 +69,7 @@ export function resolveAudioUploadConstraint(form: FormData):
 export async function handleAudioUpload(
   req: NextRequest,
   deps: {
+    checkRights?: typeof referenceRightsResponse;
     getRouteAuthContextFn?: (request: NextRequest) => Promise<{ userId: string | null }>;
   } = {}
 ) {
@@ -76,6 +78,8 @@ export async function handleAudioUpload(
     return NextResponse.json({ ok: false, error: 'UNAUTHORIZED' }, { status: 401 });
   }
 
+  const required = await (deps.checkRights ?? referenceRightsResponse)(req, userId);
+  if (required) return required;
   const maxAudioMB = getMaxAudioUploadMB();
   const form = await req.formData();
   const blob = form.get('file');

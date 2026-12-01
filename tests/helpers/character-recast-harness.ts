@@ -1,3 +1,4 @@
+import {acceptReferenceRights} from '../../frontend/server/reference-rights';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { TestContext } from 'node:test';
@@ -86,10 +87,11 @@ export async function recastHarness(t: TestContext, options: {userId?:string} = 
     }
   await pg.pool.query('UPDATE app_customer_tariff_state SET active=TRUE');
   const actor = {
-    userId: options.userId ?? 'recast-test',
+    userId: options.userId ?? '10000000-0000-4000-8000-000000000101',
     authMethod: 'toolbox-session' as const,
     clientId: null,
   };
+  await acceptReferenceRights(actor.userId, 'en');
   await addTopup(pg.pool, actor.userId, 100000);
   await pg.pool.query(
     'CREATE TABLE job_outputs (id text PRIMARY KEY,job_id text,user_id text,status text,kind text,url text)',

@@ -145,7 +145,7 @@ test('FAST 4096/4097 boundary is enforced before canonical pricing and Site rese
   else {
    await assert.rejects(price(),{code:'PARAMETER_INVALID'});
    let writes=0;const forbidden=async()=>{writes++;throw new Error('Cannot write or reserve an invalid request');};
-   await assert.rejects(prepareGenerationForActor(request,actor,{...deps,paidGenerationEnabled:()=>true,getAccountRestriction:async()=>null,getWalletSummary:forbidden,withTransaction:forbidden,insertPreparedQuote:forbidden} as never),{code:'PARAMETER_INVALID'});
+   await assert.rejects(prepareGenerationForActor(request,actor,{...deps,requireReferenceRights:async()=>{},paidGenerationEnabled:()=>true,getAccountRestriction:async()=>null,getWalletSummary:forbidden,withTransaction:forbidden,insertPreparedQuote:forbidden} as never),{code:'PARAMETER_INVALID'});
    assert.equal(writes,0);assert.throws(()=>buildFalGenerationRequest(body,'wrong'),/4096/);}
   assert.equal(buildGenerateRequestOptions({body,engine:candidate.engine,mode:'v2v',isBytePlusV1a:false}).ok,length===4096);
  }

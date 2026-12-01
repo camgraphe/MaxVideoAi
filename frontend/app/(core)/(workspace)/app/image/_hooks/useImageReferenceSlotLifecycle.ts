@@ -53,5 +53,10 @@ export function useImageReferenceSlotLifecycle(accountId: string | null) {
     };
   }, [accountId]);
 
-  return { referenceSlots, setReferenceSlots, beginUpload };
+  const captureSelection = useCallback(() => {
+    const slots = slotsRef.current;
+    return () => mounted.current && owner.current === accountId && slotsRef.current === slots;
+  }, [accountId]);
+
+  return { referenceSlots, setReferenceSlots, beginUpload, captureSelection };
 }

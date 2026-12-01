@@ -82,6 +82,7 @@ export function PrivacyArticleEn({
       <section className="stack-gap-sm">
         <h3 className="text-lg font-semibold text-text-primary">5. Service providers</h3>
         <p>Hosting, storage, authentication, payments and emails use the services listed in our provider register. Depending on the feature, AI providers receive the prompts, settings and references needed for generation. Milo, in the generators and Studio, sends OpenAI messages, selected models and settings, relevant draft/project/history context and selected references or media excerpts for assistance and requested analyses.</p>
+        <p>When a customer uses a face or voice as a reference, the provider running the generation receives the media and processes the facial or voice data needed for the requested output. For example, BytePlus processes these data for Seedance requests that we send to it. If you are the person depicted or heard, you can use the contact details below to report unauthorized use or withdraw your consent for future uses, even without an account.</p>
         <p><Link href={links.subprocessorsHref} className="text-brand underline hover:text-brandHover">Providers and data concerned</Link>.</p>
         <p>If you use an external assistant through MCP, data handled by that assistant also falls under its own privacy policy.</p>
       </section>
@@ -152,7 +153,7 @@ export function PrivacyArticleEn({
           />
           .
         </p>
-        <p className="text-sm text-text-muted">Information updated: 11 November 2026</p>
+        <p className="text-sm text-text-muted">Information updated: 30 November 2026</p>
       </section>
     </article>
   );

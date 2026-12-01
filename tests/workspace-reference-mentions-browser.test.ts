@@ -28,6 +28,8 @@ test('actual Composer inserts at the cursor, protects changed references, and lo
       await page.addScriptTag({ url: `${fixture.url}/${fixture.script}` });
       try { await expect(page.locator('.app-reference-selected-item')).toHaveCount(3); }
       catch (error) { throw new Error(`Composer render failed: ${errors.join('; ')}; ${error}`); }
+      const rightsLink = page.getByRole('link', { name: 'Vous utilisez l’image ou la voix d’une personne réelle ?' });
+      await expect(rightsLink).toHaveCount(0);
       await expect(page.locator('.app-generation-action')).toBeEnabled();
       await expect(page.locator('[data-reference-label="Vidéo 1"] img')).toHaveAttribute('src', '/first.svg');
       const portrait = page.locator('[data-reference-label="Image 2"] .app-reference-thumbnail img');
@@ -62,6 +64,11 @@ test('actual Composer inserts at the cursor, protects changed references, and lo
       await expect(page.locator('[data-reference-label="Vidéo 1"] .app-reference-thumbnail img')).toHaveCount(0);
       assert.deepEqual(mediaRequests, [], 'a missing video poster falls back to a media glyph, never its MP4');
       assert.deepEqual(errors, []);
+      await page.evaluate(() => (globalThis as any).updateReferences({}));
+      await expect(rightsLink).toHaveCount(0);
+      await page.locator('[data-reference-command="collections"]').click();
+      await expect(page.getByRole('dialog').getByRole('link', { name: 'Vous utilisez l’image ou la voix d’une personne réelle ?' })).toBeVisible();
+      await expect(rightsLink).toHaveAttribute('href', '/fr/legal/terms#reference-rights');
       await page.close();
     }
   } finally { await browser.close(); await fixture.close(); }

@@ -1,3 +1,5 @@
+import { referenceRightsResponse } from '@/server/reference-rights';
+import { usesReferenceMedia } from '@/lib/reference-rights';
 import {createStudioTaskConversationAdapter} from '@/server/studio/tasks/conversation-adapter';
 import {studioTasksEnabled} from '@/server/studio/tasks/policy';
 import {scheduleStudioWorker} from '@/server/studio/worker-host';
@@ -52,6 +54,7 @@ export async function handleStudioImageConversation(
     tasksEnabled?:boolean;
     taskAdapterFactory?:typeof createStudioTaskConversationAdapter;
     scheduleWorker?:typeof scheduleStudioWorker;
+    checkRights?: typeof referenceRightsResponse;
     resolveAccess?: (req: NextRequest) => Promise<StudioAccessDecision>;
     serviceFactory?: typeof createImageConversationService;
   } = {},
@@ -106,12 +109,17 @@ export async function handleStudioImageConversation(
     )(actor, { enabled, ...(process.env.STUDIO_CONVERSATION_ACTIONS_ENABLED === "true" ? {actionsEnabled: true,
       mediaEnabled: process.env.STUDIO_CONVERSATION_MEDIA_ENABLED === 'true',editingEnabled: process.env.STUDIO_CONVERSATION_EDITING_ENABLED === 'true',exportsEnabled: process.env.STUDIO_CONVERSATION_EXPORTS_ENABLED === 'true',requestOrigin: req.nextUrl.origin} : {}) });
     const adapter=(overrides.taskAdapterFactory??createStudioTaskConversationAdapter)(actor,service,overrides.tasksEnabled??studioTasksEnabled());
+    const body = action === 'read' ? null : await readStudioConversationBody(req);
+    if (action === 'submit' && usesReferenceMedia(body)) {
+      const required = await (overrides.checkRights ?? referenceRightsResponse)(req, actor.userId);
+      if (required) return required;
+    }
     const result =
       action === "read"
         ? await adapter.read()
         : action === "submit"
-          ? await ((overrides.tasksEnabled??studioTasksEnabled())?adapter:service).submit(await readStudioConversationBody(req))
-          : await service.confirm(await readStudioConversationBody(req));
+          ? await ((overrides.tasksEnabled??studioTasksEnabled())?adapter:service).submit(body)
+          : await service.confirm(body);
     if(action==='submit'&&result&&'task' in result&&result.task?.state==='queued')
       (overrides.scheduleWorker??scheduleStudioWorker)('task',{userId:actor.userId,projectId,requestId:result.task.requestId});
     return studioJson({ ok: true, result });
