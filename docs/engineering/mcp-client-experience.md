@@ -1,3 +1,12 @@
+## 1 December 2026 — Simplified generation result card (local candidate)
+
+Result v9 uses the host-provided border. The inner document has no outer padding,
+border, radius or shadow. A completed video offers Open video, Download original
+and Open MaxVideoAI library alongside the inline player. The direct MCP and
+OpenAI directory profiles use the same presentation. Result v8 remains readable
+at its versioned URI with its original bytes and controls. The download tool
+remains app-only. Owned result data can still include the last-frame link.
+
 ## 1 December 2026 — Mobile result follow-up candidate
 
 In the published iPhone app a completed portrait showed a crossed play icon, an external download

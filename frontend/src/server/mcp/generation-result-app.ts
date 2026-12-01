@@ -1,10 +1,11 @@
 import { regionalMediaStorageOrigin } from '@/server/storage-read';
-import { currentGenerationResultDocument } from './generation-result-view';
+import { resultPlayerScriptV8 } from './generation-result-view-v8';
+import { currentGenerationResultDocument, generationResultDocument } from './generation-result-view';
 import { MAXVIDEOAI_WIDGET_DOMAIN } from '@/server/mcp/widget-metadata';
 import type { McpDistributionProfile } from '@/server/mcp/distribution-profile';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
-export const GENERATION_RESULT_APP_URI = 'ui://maxvideoai/generation-result-v8.html';
+export const GENERATION_RESULT_APP_URI = 'ui://maxvideoai/generation-result-v9.html';
 export const LEGACY_GENERATION_RESULT_APP_URIS = [
   'ui://maxvideoai/generation-result-v1.html',
   'ui://maxvideoai/generation-result-v2.html',
@@ -13,6 +14,7 @@ export const LEGACY_GENERATION_RESULT_APP_URIS = [
   'ui://maxvideoai/generation-result-v5.html',
   'ui://maxvideoai/generation-result-v6.html',
   'ui://maxvideoai/generation-result-v7.html',
+  'ui://maxvideoai/generation-result-v8.html',
 ] as const;
 
 const FIXED_MEDIA_ORIGINS = [
@@ -737,6 +739,10 @@ function buildGenerationResultAppV7Html(): string {
   );
 }
 
+export function buildGenerationResultAppV8Html(): string {
+  return generationResultDocument(buildGenerationResultAppV7Html(), resultPlayerScriptV8);
+}
+
 export function buildGenerationResultAppHtml(): string {
   return currentGenerationResultDocument(buildGenerationResultAppV7Html());
 }
@@ -768,6 +774,7 @@ export function registerGenerationResultApp(server: McpServer, profile: McpDistr
           mimeType: 'text/html;profile=mcp-app',
           text: resourceUri === GENERATION_RESULT_APP_URI
             ? buildGenerationResultAppHtml()
+            : resourceUri === 'ui://maxvideoai/generation-result-v8.html' ? buildGenerationResultAppV8Html()
             : resourceUri === 'ui://maxvideoai/generation-result-v7.html' ? buildGenerationResultAppV7Html()
             : resourceUri === 'ui://maxvideoai/generation-result-v6.html' ? buildGenerationResultAppV6Html()
             : resourceUri === 'ui://maxvideoai/generation-result-v5.html' ? buildGenerationResultAppV5Html()

@@ -1,5 +1,5 @@
 /** The current renderer shares the card's markup with the frozen v7 resource. */
-export function currentGenerationResultDocument(previousDocument: string): string {
+export function generationResultDocument(previousDocument: string, script: string): string {
   return previousDocument
     .replace('<div class="action-buttons">', '<div class="action-buttons"><button class="secondary" type="button" id="open-video" hidden>Open video</button>')
     .replace('<footer class="actions">', `<div aria-live="polite">
@@ -7,7 +7,18 @@ export function currentGenerationResultDocument(previousDocument: string): strin
         <button type="button" class="secondary" id="reload" hidden>Reload video</button>
       </div>
       <footer class="actions">`)
-    .replace(/<script>[\s\S]*?<\/script>/u, () => '<script>' + playerScript + '</script>');
+    .replace(/<script>[\s\S]*?<\/script>/u, () => '<script>' + script + '</script>');
+}
+
+export function currentGenerationResultDocument(previousDocument: string): string {
+  return generationResultDocument(previousDocument, playerScript)
+    .replace(/^[ \t]*<button\b[^>]* id="(?:last-frame-download|last-frame-reuse|reuse)"[^>]*>[^<]*<\/button>\n/gm, '')
+    .replace('</style>', `body { padding: 0; }
+      .card { border: 0; border-radius: 0; box-shadow: none; }
+      @media (max-width: 520px) {
+        .card .action-buttons:has(#open-video[hidden]) { grid-template-columns: 1fr; }
+      }
+    </style>`);
 }
 
 const playerScript = String.raw`
@@ -16,10 +27,7 @@ const video = byId('video'),
   audio = byId('audio'),
   image = byId('image');
 const downloadButton = byId('download'),
-  reuseButton = byId('reuse'),
   openButton = byId('open');
-const frameDownload = byId('last-frame-download'),
-  frameReuse = byId('last-frame-reuse');
 const feedback = byId('feedback'),
   reload = byId('reload');
 const record = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : null);
@@ -50,24 +58,6 @@ function buildResultLibraryUrl(libraryUrl, jobId, resultSurface) {
   url.searchParams.set('view', 'review');
   url.searchParams.set('kind', resultSurface);
   url.searchParams.set('job', jobId);
-  return url.href;
-}
-
-function reuseDestination(workspace, jobId, surface) {
-  if (!workspace || !jobId || !['image', 'video', 'audio'].includes(surface)) return null;
-  const url = new URL(workspace);
-  if (
-    ![
-      'https://maxvideoai.com',
-      'https://maxvideoai-mcp-staging.vercel.app',
-      'https://openai-review.maxvideoai.com',
-    ].includes(url.origin)
-  )
-    return null;
-  url.pathname = surface === 'video' ? '/app' : '/app/' + surface;
-  url.search = '';
-  url.searchParams.set('job', jobId);
-  if (surface === 'audio') url.searchParams.set('reuse', '1');
   return url.href;
 }
 
@@ -206,19 +196,9 @@ function render(value) {
     loading: false,
     attempted: false,
     open: buildResultLibraryUrl(libraryUrl, result?.jobId, result?.surface) || workspace || libraryUrl,
-    reuse: isComplete && reuseDestination(workspace, jobId, result.surface),
-    frame:
-      isComplete && media?.surface === 'video' && safeUrl(media.lastFrameUrl)
-        ? buildResultLibraryUrl(libraryUrl, jobId, 'image')
-        : null,
   };
-  const hasFrame = isComplete && jobId && media?.surface === 'video' && safeUrl(media.lastFrameUrl);
-  frameDownload.hidden = frameDownload.disabled = !hasFrame;
-  frameReuse.hidden = frameReuse.disabled = !current.frame;
   downloadButton.disabled = !isComplete || !jobId;
   downloadButton.textContent = 'Download original';
-  reuseButton.hidden = reuseButton.disabled = !current.reuse;
-  reuseButton.title = 'Open these settings in your MaxVideoAI workspace';
   openButton.disabled = !current.open;
   openButton.textContent = libraryUrl ? 'Open MaxVideoAI library' : 'Open in MaxVideoAI';
   byId('open-video').disabled = byId('open-video').hidden = !videoUrl || !jobId;
@@ -307,26 +287,22 @@ byId('open-video').addEventListener('click', async (event) => {
   }
 });
 openButton.addEventListener('click', () => openWorkspace(current?.open));
-reuseButton.addEventListener('click', () => openWorkspace(current?.reuse));
-frameReuse.addEventListener('click', () => openWorkspace(current?.frame));
 
-async function downloadFile(frame) {
+async function downloadOriginal() {
   const state = current;
   if (!state?.jobId) return;
-  const button = frame ? frameDownload : downloadButton;
-  button.disabled = true;
+  downloadButton.disabled = true;
   feedback.textContent = '';
   try {
-    const args = frame ? { jobId: state.jobId, outputRole: 'last_frame' } : { jobId: state.jobId };
-    const response = await callTool('get_generation_download', args).catch(() => null);
+    const response = await callTool('get_generation_download', { jobId: state.jobId }).catch(() => null);
     if (state !== current || disposed) return;
     const cached =
-      !frame && Date.parse(state.download?.expiresAt) > Date.now() + 10000 ? state.download : null;
+      Date.parse(state.download?.expiresAt) > Date.now() + 10000 ? state.download : null;
     const file = ((!response?.jobId || response.jobId === state.jobId) && response?.download) || cached;
     const url = safeUrl(file?.url);
     if (!url) throw new Error('No attachment');
     if (hostCapabilities.downloadFile) {
-      const name = file.filename || (frame ? 'maxvideoai-last-frame.jpg' : 'maxvideoai-original');
+      const name = file.filename || 'maxvideoai-original';
       const result = await request('ui/download-file', {
         contents: [{ type: 'resource_link', uri: url, name }],
       });
@@ -338,11 +314,10 @@ async function downloadFile(frame) {
     if (state === current && !disposed)
       feedback.textContent = 'Download was not completed. You can try again.';
   } finally {
-    if (state === current && !disposed) button.disabled = false;
+    if (state === current && !disposed) downloadButton.disabled = false;
   }
 }
-downloadButton.addEventListener('click', () => void downloadFile(false));
-frameDownload.addEventListener('click', () => void downloadFile(true));
+downloadButton.addEventListener('click', downloadOriginal);
 reload.addEventListener('click', () => void renewVideo(current));
 video.addEventListener('loadedmetadata', () => {
   if (!video.hidden && Number.isFinite(video.duration))
