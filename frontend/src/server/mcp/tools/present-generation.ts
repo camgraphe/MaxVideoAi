@@ -15,6 +15,7 @@ import type {
 } from '@/server/agent-api/generation-status';
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import { GENERATION_RESULT_APP_URI } from '@/server/mcp/generation-result-app';
+import { directoryVideoDownload, withChatGptVideoPlayback } from '@/server/mcp/generation-playback';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { runAgentToolWithResourceLinks } from '@/server/mcp/tool-result';
 import { getGenerationStatusInputSchema } from '@/server/mcp/tools/get-generation-status';
@@ -101,7 +102,11 @@ export async function resolveGenerationDownload(
   principal: AgentPrincipal,
   services: GenerationDownloadServices,
   outputRole: 'primary' | 'last_frame' = 'primary',
+  profile: McpDistributionProfile = 'direct',
 ): Promise<AgentGenerationDownload | null> {
+  if (profile === 'openai-directory' && recovery.result?.surface === 'video') {
+    return directoryVideoDownload(recovery, principal, outputRole);
+  }
   if (outputRole === 'primary' && services.createGenerationDownload) return services.createGenerationDownload(recovery, principal);
   return createGenerationDownloadDescriptor(recovery, {
     extractStorageKeyFromUrl: url => ownedMediaStorageKeyForUrl({ url, userId: principal.userId }),
@@ -149,13 +154,14 @@ export function registerPresentGenerationTool(
         const recovery = await services.getGenerationStatus!(input, principal);
         let download: AgentGenerationDownload | null = null;
         try {
-          download = await resolveGenerationDownload(recovery, principal, services);
+          download = await resolveGenerationDownload(recovery, principal, services, 'primary', profile);
         } catch {
           console.error('[mcp] failed to prepare a direct generation download', {
             jobId: recovery.jobId,
           });
         }
-        return { ...recovery, download };
+        const presented = profile === 'openai-directory' ? withChatGptVideoPlayback(recovery, principal) : recovery;
+        return { ...presented, download };
       },
       buildGenerationResourceLinks,
     ),

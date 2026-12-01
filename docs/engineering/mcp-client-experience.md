@@ -1,3 +1,31 @@
+## 1 December 2026 — Mobile result follow-up candidate
+
+In the published iPhone app a completed portrait showed a crossed play icon, an external download
+and three disabled actions. On the same production job ChatGPT on desktop played all five seconds
+and saved the 5,068,909-byte H.264 original. The publisher portal showed an incomplete scan for
+`present_generation` and kept its previous widget published. A website release and a successful
+desktop download do not demonstrate playback or a native save on an iPhone.
+
+The candidate serves short-lived, owner-bound MP4 range reads on the MaxVideoAI site origin.
+The directory sends the video, poster and original attachment through the same site origin, including refreshed downloads and recent results. Each grant binds its role, file and owner. The route streams the current stored bytes, answers GET/HEAD and single byte ranges, and sets Content-Disposition on attachment responses. The saved original is independent of any playback derivative. An exact-result website link retains the job and
+library filters through login. If no frame was returned for an owned MP4, the directory adapter can
+issue a grant for its final decoded video frame. HEAD checks eligibility. GET decodes the original
+on demand with bounded input and a deadline. An explicit library action imports that JPEG and
+passes the saved asset to Create. Direct MCP clients keep their existing responses. Widget URIs,
+tool schemas and descriptions are unchanged by this follow-up.
+
+On the public ChatGPT profile, recent results, status and presentation supply a stable link to
+the signed-in library viewer for completed saved videos. This URL identifies the job and grants
+no media access by itself. The web session resolves the owned result after login. A single
+matching video opens in the existing player. Multiple video outputs remain available for selection.
+The inline source and the original attachment continue to have separate, time-limited grants.
+
+Local checks covered the iOS initial byte range, account and source binding, the login continuation,
+an audio tail, an exact comparison with frame 150 of the portrait, and playback of that MP4 in
+iPhone WebKit and Android Chromium emulation. Native file saving and reopening in the published
+iPhone app require a device check. Before broad activation, measure Vercel data transfer during
+playback and extraction CPU on a preview. The initial candidate limit is 120 MiB per extraction.
+
 ## 1 December 2026 — Private video delivery from ChatGPT
 
 Result widget v8 renews an expired playback grant via an authenticated read of the completed job.

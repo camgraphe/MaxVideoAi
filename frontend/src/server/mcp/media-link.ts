@@ -10,6 +10,13 @@ import {ownedMediaStorageKeyForUrl} from '@/server/storage';
 const id = z.string().min(1).max(256);
 const sourceSchema = z.union([
   z.object({type:z.literal('generation'),jobId:id}).strict(),
+  z.object({type:z.literal('generation-playback'),jobId:id}).strict(),
+  z.object({type:z.literal('generation-last-frame'),jobId:id}).strict(),
+  z.object({
+    type: z.literal('generation-file'), jobId: id,
+    role: z.enum(['original', 'poster', 'preview', 'attachment', 'frame', 'frame-attachment']),
+    filename: z.string().regex(/^[a-zA-Z0-9._-]{1,160}$/),
+  }).strict(),
   z.object({type:z.literal('export'),exportId:id}).strict(),
   toolAssetRefSchema,
 ]);
@@ -44,10 +51,19 @@ function signedExpiry(url:string):number|null {
   return Number.isFinite(start) ? Math.floor(start/1000)+seconds : null;
 }
 
-/** An optional, short-lived bearer link for Markdown. Never replaces native original media. */
-export function createMcpMediaLink(params:{
+function grantLifetime(source: McpMediaSource): number {
+  return source.type === 'generation-file' && (source.role === 'attachment' || source.role === 'frame-attachment') ? 3600 : 300;
+}
+
+export function mcpMediaPath(source: McpMediaSource): string {
+  return source.type === 'generation-file' ? MCP_MEDIA_LINK_PATH + '/' + source.filename : MCP_MEDIA_LINK_PATH;
+}
+
+type McpMediaLinkInput = {
   principal:AgentPrincipal;origin:string;source:McpMediaSource;url:string;expiresAt?:string|null;
-},now=Date.now()):string|null {
+};
+
+export function createMcpMediaGrant(params: McpMediaLinkInput, now = Date.now()) {
   try {
     if(params.principal.authMethod!=='oauth' || !params.principal.clientId)return null;
     const origin = parseTrustedAccountUrl(new URL('/account/connections',params.origin).href).origin;
@@ -55,18 +71,22 @@ export function createMcpMediaLink(params:{
     if(!key)return null;
     const iat = Math.floor(now/1000);
     const explicitExpiry = params.expiresAt ? Math.floor(Date.parse(params.expiresAt)/1000) : Infinity;
-    const exp = Math.min(iat+300,signedExpiry(params.url)??Infinity,explicitExpiry);
+    const exp = Math.min(iat+grantLifetime(params.source),signedExpiry(params.url)??Infinity,explicitExpiry);
     if(!Number.isSafeInteger(exp) || exp<=iat)return null;
     const claims = claimsSchema.parse({v:1,aud:origin,userId:params.principal.userId,clientId:params.principal.clientId,
       source:params.source,mediaHash:mcpMediaHash(key),iat,exp});
     const payload = Buffer.from(JSON.stringify(claims)).toString('base64url');
-    const link = new URL(MCP_MEDIA_LINK_PATH,origin);
+    const link = new URL(mcpMediaPath(params.source),origin);
     link.searchParams.set('token',`${payload}.${signature(payload).toString('base64url')}`);
-    return link.href;
+    return {url: link.href, expiresAt: new Date(exp * 1000).toISOString()};
   } catch {
     // A missing/invalid existing secret must not break completed media or invent a public URL.
     return null;
   }
+}
+
+export function createMcpMediaLink(params: McpMediaLinkInput, now = Date.now()): string | null {
+  return createMcpMediaGrant(params, now)?.url ?? null;
 }
 
 export function verifyMcpMediaToken(token:string,audience:string,now=Date.now()):McpMediaClaims|null {
@@ -78,7 +98,7 @@ export function verifyMcpMediaToken(token:string,audience:string,now=Date.now())
     if(actual.length!==expected.length || !timingSafeEqual(actual,expected))return null;
     const claims = claimsSchema.parse(JSON.parse(Buffer.from(payload,'base64url').toString('utf8')));
     const seconds = Math.floor(now/1000);
-    if(claims.aud!==audience || claims.iat>seconds || claims.exp<=seconds || claims.exp<=claims.iat || claims.exp-claims.iat>300)return null;
+    if(claims.aud!==audience || claims.iat>seconds || claims.exp<=seconds || claims.exp<=claims.iat || claims.exp-claims.iat>grantLifetime(claims.source))return null;
     return claims;
   } catch {return null;}
 }

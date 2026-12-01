@@ -8,7 +8,7 @@ import { FEATURES } from '@/content/feature-flags';
 import { LOGOUT_INTENT_COOKIE } from '@/lib/logout-intent-cookie';
 import { getMcpApiRewritePath } from '@/lib/mcp-host-routing';
 import { isMcpPublicSourcePath } from '@/lib/mcp-publication';
-import { canVisitorBrowseWorkspacePath } from '@/lib/visitor-access';
+import { canVisitorBrowseWorkspacePath, isOwnedWorkspaceResultLink } from '@/lib/visitor-access';
 import { editorialSignInRedirect } from '@/lib/editorial/login';
 import { MiddlewareAuthTimeoutError } from '@/lib/middleware/auth-deadline';
 import {
@@ -267,7 +267,8 @@ export async function middleware(req: NextRequest) {
     return finalizeResponse(unauthorized, hasLogoutIntentCookie, trackingNoindex, appNoindex);
   }
 
-  if (hasLogoutIntentCookie) {
+  const opensOwnedResult = isOwnedWorkspaceResultLink(pathname, req.nextUrl.searchParams);
+  if (hasLogoutIntentCookie && !opensOwnedResult) {
     const redirectUrl = req.nextUrl.clone();
     redirectUrl.pathname = '/';
     redirectUrl.search = '';
@@ -276,7 +277,7 @@ export async function middleware(req: NextRequest) {
     return finalizeResponse(logoutResponse, true, trackingNoindex, appNoindex);
   }
 
-  if (canVisitorBrowseWorkspacePath(pathname)) {
+  if (!opensOwnedResult && canVisitorBrowseWorkspacePath(pathname)) {
     return finalizeResponse(response, hasLogoutIntentCookie, trackingNoindex, appNoindex);
   }
 
@@ -292,7 +293,7 @@ export async function middleware(req: NextRequest) {
 
   const loginResponse = NextResponse.redirect(redirectUrl);
   mergeResponseCookies(loginResponse, response);
-  return finalizeResponse(loginResponse, false, trackingNoindex, appNoindex);
+  return finalizeResponse(loginResponse, hasLogoutIntentCookie, trackingNoindex, appNoindex);
 }
 
 export const config = {
