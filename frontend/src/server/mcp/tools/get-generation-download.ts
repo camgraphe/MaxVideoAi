@@ -50,7 +50,7 @@ export function registerGetGenerationDownloadTool(
       const recovery = await services.getGenerationStatus!({ jobId: input.jobId }, principal);
       return {
         jobId: recovery.jobId,
-        download: await resolveGenerationDownload(recovery, principal, services, input.outputRole),
+        download: await resolveGenerationDownload(recovery, principal, services, input.outputRole, profile),
       };
     }),
   );

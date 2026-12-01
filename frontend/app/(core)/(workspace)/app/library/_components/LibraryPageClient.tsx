@@ -34,6 +34,7 @@ import {
   type SavedAssetSource,
 } from '../_lib/library-page-helpers';
 
+const LastFrameHandoff = dynamic(() => import('./LastFrameHandoff.client').then(module => module.LastFrameHandoff));
 const LibraryCharacters = dynamic(() => import('@/components/library/LibraryCharacters.client').then(module => module.LibraryCharacters));
 export function LibraryPageClient() {
   const { user, loading: authLoading } = useRequireAuth({ redirectIfLoggedOut: false });
@@ -196,6 +197,10 @@ function OwnedLibraryPageClient({ user, authLoading }: { user: { id: string } | 
               />
 
               {importQueueOpen ? <LibraryImportDialog queue={importQueue} locale={locale} onClose={() => setImportQueueOpen(false)} /> : null}
+              {activeJobId && activeKind === 'image' && !recentLoading && !recentError && !searchQuery
+                && currentAssets.length === 0 && libraryEntry.kind === 'image' && activeSource === 'all' ? (
+                <LastFrameHandoff key={user.id + ':' + activeJobId} userId={user.id} jobId={activeJobId} locale={locale} />
+              ) : null}
               {activeJobId ? (
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm">
                   <span className="text-text-secondary">{t('workspace.library.review.linkedResult', 'Linked result')}</span>

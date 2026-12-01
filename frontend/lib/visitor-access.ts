@@ -6,6 +6,14 @@ export const VISITOR_WORKSPACE_ENABLED =
   VISITOR_WORKSPACE_RAW !== 'off' &&
   VISITOR_WORKSPACE_RAW !== 'disabled';
 
+/** Result links open a private job after signing in, even on a guest-browsable page. */
+export function isOwnedWorkspaceResultLink(pathname: string, search: URLSearchParams): boolean {
+  const path = pathname.replace(/\/+$/, '');
+  if (!search.get('job')?.trim()) return false;
+  return path === '/app' || path === '/app/image' || path === '/app/audio'
+    || (path === '/app/library' && search.get('view') === 'review');
+}
+
 export function canVisitorBrowseWorkspacePath(pathname: string): boolean {
   if (!VISITOR_WORKSPACE_ENABLED) return false;
   const normalized = pathname.replace(/\/+$/, '') || '/';

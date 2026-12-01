@@ -1,6 +1,6 @@
 'use client';
 import { CompactLibrarySource } from './CompactLibrarySource.client';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { AssetBrowserAsset, AssetLibraryBrowserProps } from './AssetLibraryBrowser';
 import { compactLibraryCopy } from './compact-library-copy';
@@ -161,6 +161,19 @@ function OwnedCompactLibraryBrowser({
     context: typeof context;
     asset: AssetBrowserAsset;
   } | null>(null);
+  const linkedJob = scope.view === 'review' && scope.kind === 'video' && !scope.trash ? scope.jobId : undefined;
+  const openedLinkedJob = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!linkedJob) {
+      openedLinkedJob.current = undefined;
+      return;
+    }
+    if (openedLinkedJob.current === linkedJob || isLoading || error || hasMore) return;
+    const matches = assets.filter(asset => asset.kind === 'video' && asset.jobId === linkedJob);
+    if (matches.length !== 1) return;
+    openedLinkedJob.current = linkedJob;
+    setViewer({ context, asset: matches[0] });
+  }, [assets, context, error, hasMore, isLoading, linkedJob]);
   // Listing replacement may choose a saved mirror. Refresh management metadata,
   // while the reader and all source actions retain the exact opened original/ref.
   const current =
