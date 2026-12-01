@@ -5,7 +5,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import * as z from 'zod/v4';
 
 import { buildGenerationResourceLinks } from '@/server/agent-api/generation-status';
-import { withSavedVideoLink } from '@/server/mcp/generation-playback';
+import { withChatGptVideoPlayback } from '@/server/mcp/generation-playback';
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { runAgentToolWithResourceLinks } from '@/server/mcp/tool-result';
@@ -50,7 +50,7 @@ export function registerListRecentGenerationsTool(
     async (input) => runAgentToolWithResourceLinks(
       async () => {
         const page = await services.listRecentGenerations!(input, principal);
-        return profile === 'openai-directory' ? { ...page, items: page.items.map(withSavedVideoLink) } : page;
+        return profile === 'openai-directory' ? { ...page, items: page.items.map(item => withChatGptVideoPlayback(item, principal)) } : page;
       },
       (page) => page.items.flatMap(buildGenerationResourceLinks),
     ),

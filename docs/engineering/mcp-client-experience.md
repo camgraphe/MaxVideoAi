@@ -7,7 +7,7 @@ and saved the 5,068,909-byte H.264 original. The publisher portal showed an inco
 desktop download do not demonstrate playback or a native save on an iPhone.
 
 The candidate serves short-lived, owner-bound MP4 range reads on the MaxVideoAI site origin.
-The original attachment keeps its original bytes. An exact-result website link retains the job and
+The directory sends the video, poster and original attachment through the same site origin, including refreshed downloads and recent results. Each grant binds its role, file and owner. The route streams the current stored bytes, answers GET/HEAD and single byte ranges, and sets Content-Disposition on attachment responses. The saved original is independent of any playback derivative. An exact-result website link retains the job and
 library filters through login. If no frame was returned for an owned MP4, the directory adapter can
 issue a grant for its final decoded video frame. HEAD checks eligibility. GET decodes the original
 on demand with bounded input and a deadline. An explicit library action imports that JPEG and

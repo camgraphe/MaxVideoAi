@@ -1,6 +1,6 @@
 import type { AgentGenerationRecovery } from '@/server/agent-api/generation-status';
 import type { AgentPrincipal } from '@/server/agent-api/principal';
-import { createMcpMediaGrant, createMcpMediaLink } from './media-link';
+import { createMcpMediaGrant, createMcpMediaLink, type McpMediaSource } from './media-link';
 
 function isMp4(source: string) {
   return URL.canParse(source) && new URL(source).pathname.toLowerCase().endsWith('.mp4');
@@ -34,7 +34,30 @@ export function withSavedVideoLink(recovery: AgentGenerationRecovery): AgentGene
   };
 }
 
-/** Present supported private MP4s on the site origin and leave the original download intact. */
+type FileRole = Extract<McpMediaSource, {type: 'generation-file'}>['role'];
+
+function videoFile(recovery: AgentGenerationRecovery, principal: AgentPrincipal, role: FileRole, url: string | null | undefined) {
+  if (!url || !URL.canParse(url)) return null;
+  const extension = new URL(url).pathname.match(/\.([a-z0-9]{2,5})$/i)?.[1].toLowerCase();
+  const id = recovery.jobId.replace(/[^a-z0-9._-]+/gi, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 96) || 'generation';
+  const suffix = role === 'poster' || role === 'preview' ? '-' + role : role.startsWith('frame') ? '-last-frame' : '';
+  const fallback = role === 'poster' || role.startsWith('frame') ? 'jpg' : 'mp4';
+  const filename = `maxvideoai-${id}${suffix}.${extension ?? fallback}`;
+  const grant = createMcpMediaGrant({
+    principal, origin: recovery.library.url, url,
+    source: {type: 'generation-file', jobId: recovery.jobId, role, filename},
+  });
+  return grant && {...grant, filename};
+}
+
+export function directoryVideoDownload(recovery: AgentGenerationRecovery, principal: AgentPrincipal, role: 'primary' | 'last_frame') {
+  const media = recovery.result;
+  if (recovery.status !== 'completed' || media?.surface !== 'video') return null;
+  if (role === 'primary') return videoFile(recovery, principal, 'attachment', media.videoUrl);
+  return media.lastFrameUrl ? videoFile(recovery, principal, 'frame-attachment', media.lastFrameUrl) : extractedFrameDownload(recovery, principal);
+}
+
+/** Keep the exact original independent of the playback derivative and the poster. */
 export function withChatGptVideoPlayback(recovery: AgentGenerationRecovery, principal: AgentPrincipal): AgentGenerationRecovery {
   const media = recovery.result;
   if (recovery.status !== 'completed' || media?.surface !== 'video') return recovery;
@@ -42,8 +65,13 @@ export function withChatGptVideoPlayback(recovery: AgentGenerationRecovery, prin
   const playback = isMp4(source) ? createMcpMediaLink({
     principal, origin: recovery.library.url, source: {type: 'generation-playback', jobId: recovery.jobId}, url: source,
   }) : null;
-  const frame = extractedFrameDownload(recovery, principal);
-  const linked = withSavedVideoLink(recovery);
-  if (!playback && !frame) return linked;
-  return {...linked, result: {...media, ...(playback && {playbackVideoUrl: playback}), ...(frame && {lastFrameUrl: frame.url})}};
+  const original = videoFile(recovery, principal, 'original', media.videoUrl);
+  const poster = videoFile(recovery, principal, 'poster', media.thumbnailUrl);
+  const preview = videoFile(recovery, principal, 'preview', media.previewUrl);
+  const frame = media.lastFrameUrl ? videoFile(recovery, principal, 'frame', media.lastFrameUrl) : extractedFrameDownload(recovery, principal);
+  return {...withSavedVideoLink(recovery), result: {
+    ...media, videoUrl: original?.url ?? media.videoUrl, thumbnailUrl: poster?.url ?? media.thumbnailUrl,
+    previewUrl: preview?.url ?? media.previewUrl,
+    ...(playback && {playbackVideoUrl: playback}), ...(frame && {lastFrameUrl: frame.url}),
+  }};
 }

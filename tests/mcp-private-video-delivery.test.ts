@@ -78,7 +78,7 @@ test('a configured CDN and the signer regional URL refer to the same owned origi
   assert.equal(presentation.openUrl, 'https://maxvideoai.com/app/library?view=review&kind=video&job=portrait');
   assert.equal(presentation.library.url, presentation.openUrl);
   assert.ok(presentation.result?.surface === 'video' && presentation.result.playbackVideoUrl);
-  assert.equal(presentation.result.videoUrl, signed);
+  assert.equal(new URL(presentation.result.videoUrl).origin, 'https://maxvideoai.com');
   const playback = presentation.result.playbackVideoUrl;
   assert.equal(new URL(playback).origin, 'https://maxvideoai.com');
   const response = await deliverMcpMediaLink(new Request(playback, {headers: {range: 'bytes=0-1'}}), {
@@ -132,6 +132,63 @@ test('a configured CDN and the signer regional URL refer to the same owned origi
   const url = new URL(download.url);
   assert.equal(url.origin + url.pathname, original);
   assert.match(url.searchParams.get('response-content-disposition') ?? '', /attachment.*portrait\.mp4/);
+  // The host can fetch every URL advertised for a multi-rendition video on its approved origin.
+  const sourceFor = (file: string) => origin + '/renders/owner/' + file;
+  assert.ok(recovery.result?.surface === 'video');
+  const rich = {...recovery, result: {...recovery.result,
+    playbackVideoUrl: sourceFor('compatible.mp4'), thumbnailUrl: sourceFor('cover.webp'),
+    previewUrl: sourceFor('short.mp4'), lastFrameUrl: sourceFor('end.jpg'),
+  }};
+  const connected = withChatGptVideoPlayback(rich, principal);
+  assert.ok(connected.result?.surface === 'video');
+  const media = connected.result;
+  const attachment = await resolveGenerationDownload(rich, principal, {}, 'primary', 'openai-directory');
+  const finalFrame = await resolveGenerationDownload(rich, principal, {}, 'last_frame', 'openai-directory');
+  assert.ok(attachment && finalFrame);
+  assert.ok(Date.parse(attachment.expiresAt) > Date.now());
+  const cases = [
+    [media.videoUrl, original, 'video/mp4', null],
+    [media.playbackVideoUrl, rich.result.playbackVideoUrl, 'video/mp4', null],
+    [media.thumbnailUrl, rich.result.thumbnailUrl, 'image/webp', null],
+    [media.previewUrl, rich.result.previewUrl, 'video/mp4', null],
+    [media.lastFrameUrl, rich.result.lastFrameUrl, 'image/jpeg', null],
+    [attachment.url, original, 'video/mp4', 'attachment; filename="maxvideoai-portrait.mp4"'],
+    [finalFrame.url, rich.result.lastFrameUrl, 'image/jpeg', 'attachment; filename="maxvideoai-portrait-last-frame.jpg"'],
+  ] as const;
+  const contents = Uint8Array.from([0,24,1,2]);
+  for (const [link, stored, mime, disposition] of cases) {
+    assert.ok(link);
+    const parsed = new URL(link);
+    assert.equal(parsed.origin, 'https://maxvideoai.com');
+    for (const method of ['GET','HEAD']) {
+      const file = await deliverMcpMediaLink(new Request(link, {method}), {
+        readSource: async () => stored,
+        fetchObject: async (target, options) => {
+          assert.equal(new URL(String(target)).pathname, new URL(stored).pathname);
+          assert.equal(options?.method, method);
+          assert.equal(options?.redirect, 'error');
+          return new Response(method === 'HEAD' ? null : contents, {headers: {'Content-Type':'application/octet-stream'}});
+        },
+      });
+      assert.equal(file.status, 200);
+      assert.equal(file.headers.get('location'), null);
+      assert.equal(file.headers.get('content-type'), mime);
+      assert.equal(file.headers.get('content-disposition'), disposition);
+      assert.deepEqual(new Uint8Array(await file.arrayBuffer()), method === 'HEAD' ? new Uint8Array() : contents);
+    }
+    for (const unavailable of [null, sourceFor('replaced.mp4'), origin + '/renders/another/portrait.mp4']) {
+      assert.equal((await deliverMcpMediaLink(new Request(link), {readSource: async () => unavailable})).status, 404);
+    }
+    parsed.pathname += '.html';
+    assert.equal((await deliverMcpMediaLink(new Request(parsed))).status, 404);
+  }
+  for (const [link, stored] of [[media.thumbnailUrl!, rich.result.thumbnailUrl], [attachment.url, original]]) {
+    const file = await deliverMcpMediaLink(new Request(link), {
+      readSource: async () => stored,
+      fetchObject: async () => new Response('<html>', {headers: {'content-type':'text/html'}}),
+    });
+    assert.equal(file.status, 404);
+  }
   assert.ok(widget.generationResultAppResourceDomains().includes(origin));
   assert.ok(widget.generationResultAppRedirectDomains().includes(origin));
 });

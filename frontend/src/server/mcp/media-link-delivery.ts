@@ -5,14 +5,21 @@ import {query} from '@/lib/db';
 import {resolveStudioMedia} from '@/server/studio/media-resolver';
 import {readOwnedCompletedTimelineExport} from '@/server/timeline-exports/media-access';
 import {createSignedDownloadUrl,ownedMediaStorageKeyForUrl} from '@/server/storage';
-import {MCP_MEDIA_LINK_PATH,mcpMediaHash,primaryGenerationMediaUrl,verifyMcpMediaToken,type McpMediaClaims} from './media-link';
+import {mcpMediaPath,mcpMediaHash,primaryGenerationMediaUrl,verifyMcpMediaToken,type McpMediaClaims} from './media-link';
 
 async function readSource(claims:McpMediaClaims):Promise<string|null> {
   const {source,userId} = claims;
-  if (source.type === 'generation-playback' || source.type === 'generation-last-frame') {
-    const media = await visibleGenerationMedia(userId, source.jobId, source.type === 'generation-last-frame');
+  if (source.type === 'generation-file' || source.type === 'generation-playback' || source.type === 'generation-last-frame') {
+    const frame = source.type === 'generation-last-frame' || (source.type === 'generation-file' && source.role.startsWith('frame'));
+    const media = await visibleGenerationMedia(userId, source.jobId, frame);
     if (media?.surface !== 'video') return null;
-    return source.type === 'generation-last-frame' ? media.videoUrl : media.playbackVideoUrl || media.videoUrl;
+    if (source.type === 'generation-playback') return media.playbackVideoUrl || media.videoUrl;
+    if (source.type === 'generation-file') {
+      if (source.role === 'poster') return media.thumbnailUrl;
+      if (source.role === 'preview') return media.previewUrl;
+      if (frame) return media.lastFrameUrl ?? null;
+    }
+    return media.videoUrl;
   }
   if(source.type==='generation') {
     const visible = await query<{job_id:string}>(
@@ -28,6 +35,28 @@ async function readSource(claims:McpMediaClaims):Promise<string|null> {
   return (await resolveStudioMedia(userId,source)).url;
 }
 
+const VIDEO_TYPES: Record<string, string> = {
+  mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm',
+};
+const IMAGE_TYPES: Record<string, string> = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif',
+};
+
+function streamContentType(key: string, header: string | null, source: McpMediaClaims['source']) {
+  const role = source.type === 'generation-file' ? source.role : 'playback';
+  const image = role === 'poster' || role === 'frame' || role === 'frame-attachment';
+  const types = image ? IMAGE_TYPES : VIDEO_TYPES;
+  const extension = key.split('.').pop()?.toLowerCase() ?? '';
+  const fallback = types[extension];
+  const type = header?.split(';', 1)[0].trim().toLowerCase();
+  if (!type || type === 'application/octet-stream' || type === 'binary/octet-stream') {
+    return fallback ?? (role === 'attachment' ? 'application/octet-stream' : null);
+  }
+  if (type === 'application/mp4' && !image) return 'video/mp4';
+  if (role === 'playback') return type === 'video/mp4' ? type : null;
+  return Object.values(types).includes(type) ? type : null;
+}
+
 /** Cookie-free, exact-media capability, with the same bearer semantics as a presigned S3 read. */
 export async function deliverMcpMediaLink(request:Request,dependencies:{
   now?:()=>number;readSource?:(claims:McpMediaClaims)=>Promise<string|null>;sign?:typeof createSignedDownloadUrl;
@@ -39,13 +68,13 @@ export async function deliverMcpMediaLink(request:Request,dependencies:{
   try {
     if(!['GET','HEAD'].includes(request.method) || request.url.length>8192)return denied();
     const url = new URL(request.url);
-    if(url.pathname!==MCP_MEDIA_LINK_PATH || url.searchParams.getAll('token').length!==1)return denied();
+    if(url.searchParams.getAll('token').length!==1)return denied();
     for(const [key,value] of url.searchParams) {
       if(key!=='token' && (!/^utm_[a-z0-9_]{1,32}$/i.test(key) || value.length>256))return denied();
     }
     const now = dependencies.now??Date.now;
     const claims = verifyMcpMediaToken(url.searchParams.get('token')??'',url.origin,now());
-    if(!claims)return denied();
+    if(!claims || url.pathname !== mcpMediaPath(claims.source))return denied();
     const source = await (dependencies.readSource??readSource)(claims);
     const key = source && ownedMediaStorageKeyForUrl({url:source,userId:claims.userId});
     if(!key || mcpMediaHash(key)!==claims.mediaHash)return denied();
@@ -66,7 +95,7 @@ export async function deliverMcpMediaLink(request:Request,dependencies:{
       method:request.method as 'GET'|'HEAD',expiresInSeconds:ttl,signingDate:new Date(signingTime),
     });
     if(now()>=claims.exp*1000)return denied();
-    if (claims.source.type === 'generation-playback') {
+    if (claims.source.type === 'generation-playback' || claims.source.type === 'generation-file') {
       const range = request.headers.get('range');
       if (range && !/^bytes=(?:\d{1,16}-\d{0,16}|-\d{1,16})$/i.test(range)) {
         return new Response(null, {status: 416, headers});
@@ -86,14 +115,16 @@ export async function deliverMcpMediaLink(request:Request,dependencies:{
         if (range) responseHeaders.set('Content-Range', range);
         return new Response(null, {status: 416, headers: responseHeaders});
       }
-      const mediaType = upstream.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
-      if (mediaType && !['video/mp4', 'application/mp4', 'application/octet-stream', 'binary/octet-stream'].includes(mediaType)) {
+      const mediaType = streamContentType(key, upstream.headers.get('content-type'), claims.source);
+      if (!mediaType || now() >= claims.exp * 1000) {
         await upstream.body?.cancel();
         return denied();
       }
       const responseHeaders = new Headers(headers);
-      // This grant is issued only for our known MP4 playback; legacy objects can be stored as generic binary.
-      responseHeaders.set('Content-Type', 'video/mp4');
+      responseHeaders.set('Content-Type', mediaType);
+      if (claims.source.type === 'generation-file' && (claims.source.role === 'attachment' || claims.source.role === 'frame-attachment')) {
+        responseHeaders.set('Content-Disposition', 'attachment; filename="' + claims.source.filename + '"');
+      }
       for (const name of ['Content-Length', 'Content-Range', 'Accept-Ranges']) {
         const value = upstream.headers.get(name);
         if (value) responseHeaders.set(name, value);
