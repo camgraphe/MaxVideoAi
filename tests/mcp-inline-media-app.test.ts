@@ -19,7 +19,7 @@ import {
   type MaxVideoAiMcpServices,
 } from '../frontend/src/server/mcp/server';
 
-const TEMPLATE_URI = 'ui://maxvideoai/generation-result-v7.html';
+const TEMPLATE_URI = 'ui://maxvideoai/generation-result-v8.html';
 const LEGACY_TEMPLATE_URIS = [
   'ui://maxvideoai/generation-result-v1.html',
   'ui://maxvideoai/generation-result-v2.html',
@@ -27,6 +27,7 @@ const LEGACY_TEMPLATE_URIS = [
   'ui://maxvideoai/generation-result-v4.html',
   'ui://maxvideoai/generation-result-v5.html',
   'ui://maxvideoai/generation-result-v6.html',
+  'ui://maxvideoai/generation-result-v7.html',
 ] as const;
 
 const principal: AgentPrincipal = {
@@ -205,7 +206,7 @@ test('generation presenter resource is a portable light and dark MCP App with na
   assert.match(html, /searchParams\.set\(['"]kind['"],\s*resultSurface\)/);
   assert.match(html, /searchParams\.set\(['"]job['"],\s*jobId\)/);
   assert.match(html, /const download\s*=\s*record\(result\?\.download\)/);
-  assert.match(html, /name:\s*['"]get_generation_download['"]/);
+  assert.match(html, /callTool\(['"]get_generation_download['"]/);
   assert.match(html, /downloadButton\.addEventListener\(['"]click['"]/);
   assert.match(html, /prefers-color-scheme:\s*dark/);
   assert.match(html, /result\?\.status === ['"]failed['"]/);
@@ -242,6 +243,10 @@ test('generation presenter keeps previous resource versions readable for existin
     assert.equal(result.contents[0]?.uri, uri);
     assert.equal(result.contents[0]?.mimeType, 'text/html;profile=mcp-app');
     assert.match(result.contents[0]?.text ?? '', /MaxVideoAI generation result/);
+    if (uri === 'ui://maxvideoai/generation-result-v7.html') {
+      assert.equal(createHash('sha256').update(result.contents[0]?.text ?? '').digest('hex'),
+        '767f6131a6a7450593f73828a7e197e0d256e9375e6666b238ba8903f1a5917e');
+    }
     if (uri === 'ui://maxvideoai/generation-result-v6.html') {
       assert.equal(createHash('sha256').update(result.contents[0]?.text ?? '').digest('hex'),
         'db42147716e3dcf5d9380e35a2718d0a6137870aa15cadafa0ea04c5f3a7c7bc');

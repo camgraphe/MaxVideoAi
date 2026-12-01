@@ -1,8 +1,10 @@
+import { regionalMediaStorageOrigin } from '@/server/storage-read';
+import { currentGenerationResultDocument } from './generation-result-view';
 import { MAXVIDEOAI_WIDGET_DOMAIN } from '@/server/mcp/widget-metadata';
 import type { McpDistributionProfile } from '@/server/mcp/distribution-profile';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
-export const GENERATION_RESULT_APP_URI = 'ui://maxvideoai/generation-result-v7.html';
+export const GENERATION_RESULT_APP_URI = 'ui://maxvideoai/generation-result-v8.html';
 export const LEGACY_GENERATION_RESULT_APP_URIS = [
   'ui://maxvideoai/generation-result-v1.html',
   'ui://maxvideoai/generation-result-v2.html',
@@ -10,6 +12,7 @@ export const LEGACY_GENERATION_RESULT_APP_URIS = [
   'ui://maxvideoai/generation-result-v4.html',
   'ui://maxvideoai/generation-result-v5.html',
   'ui://maxvideoai/generation-result-v6.html',
+  'ui://maxvideoai/generation-result-v7.html',
 ] as const;
 
 const FIXED_MEDIA_ORIGINS = [
@@ -42,6 +45,7 @@ function safeHttpsOrigin(value: string | undefined): string | null {
 
 function configuredOrigins(): string[] {
   const candidates = [
+    regionalMediaStorageOrigin() ?? undefined,
     process.env.S3_PUBLIC_BASE_URL,
     process.env.TEST_VIDEO_BASE_URL,
     process.env.NEXT_PUBLIC_SITE_URL,
@@ -724,13 +728,17 @@ function buildGenerationResultAppV6Html(): string {
 }
 
 // Keep deployed v6 bytes frozen; v7 also supports Audio reuse on the review app.
-export function buildGenerationResultAppHtml(): string {
+function buildGenerationResultAppV7Html(): string {
   return buildGenerationResultAppV6Html().replace(
     `destination.protocol === 'https:'
             && (destination.hostname === 'maxvideoai.com'
               || destination.hostname === 'maxvideoai-mcp-staging.vercel.app')`,
     `['https://maxvideoai.com', 'https://maxvideoai-mcp-staging.vercel.app', 'https://openai-review.maxvideoai.com'].includes(destination.origin)`,
   );
+}
+
+export function buildGenerationResultAppHtml(): string {
+  return currentGenerationResultDocument(buildGenerationResultAppV7Html());
 }
 
 export function registerGenerationResultApp(server: McpServer, profile: McpDistributionProfile = 'direct'): void {
@@ -760,6 +768,7 @@ export function registerGenerationResultApp(server: McpServer, profile: McpDistr
           mimeType: 'text/html;profile=mcp-app',
           text: resourceUri === GENERATION_RESULT_APP_URI
             ? buildGenerationResultAppHtml()
+            : resourceUri === 'ui://maxvideoai/generation-result-v7.html' ? buildGenerationResultAppV7Html()
             : resourceUri === 'ui://maxvideoai/generation-result-v6.html' ? buildGenerationResultAppV6Html()
             : resourceUri === 'ui://maxvideoai/generation-result-v5.html' ? buildGenerationResultAppV5Html()
             : buildGenerationResultAppV4Html(),

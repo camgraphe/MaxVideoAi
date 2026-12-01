@@ -1,5 +1,5 @@
 import type {AgentGenerationStatus} from '@/server/generations/generation-status';
-import {createSignedDownloadUrl, extractStorageKeyFromUrl, ownedMediaStorageKeyForUrl} from '@/server/storage';
+import {createSignedDownloadUrl, extractMediaReadKey, ownedMediaStorageKeyForUrl} from '@/server/storage-read';
 
 export class GenerationMediaOwnershipError extends Error {
   constructor() {
@@ -18,7 +18,7 @@ export async function buildOwnedGenerationMediaAccess(
   const cache = new Map<string, Promise<string>>();
   async function readable(url: string): Promise<string> {
     const key = ownedMediaStorageKeyForUrl({url, userId});
-    if (extractStorageKeyFromUrl(url) && !key) throw new GenerationMediaOwnershipError();
+    if (extractMediaReadKey(url) && !key) throw new GenerationMediaOwnershipError();
     if (!key) return url;
     if (!cache.has(key)) cache.set(key, sign(key, {expiresInSeconds: 300}));
     return cache.get(key)!;
