@@ -8,6 +8,7 @@ import {
 } from '../frontend/src/lib/db';
 import {
   CREATOR_REWARD_POLICY,
+  getCreatorRewardPolicy,
   type CreatorAdminAction,
   type CreatorEvidence,
 } from '../frontend/lib/creator-rewards-contract';
@@ -27,6 +28,20 @@ import {
   listCreatorGallery,
 } from '../frontend/server/creator-rewards/reads';
 import { startDisposablePostgres, createPaidGenerationTestSchema } from './helpers/disposable-postgres';
+
+// These exact payouts and edge cases describe the original pilot. A freshly selected catalog
+// version has its own amounts and budget; the default production path is exercised separately below.
+const pilotV1 = getCreatorRewardPolicy('pilot-draft-v1');
+function admitPilotMember(tx: TransactionQueryExecutor, userId: string, adminId: string) {
+  return admitCreator(tx, userId, adminId, pilotV1);
+}
+function reviewPilotPost(
+  tx: TransactionQueryExecutor,
+  adminId: string,
+  action: Parameters<typeof reviewPost>[2],
+) {
+  return reviewPost(tx, adminId, action, pilotV1);
+}
 
 test('creator cohort, public approval, incremented awards, account history and withdrawal', async (t) => {
   const pg = await startDisposablePostgres('creator-pilot');
@@ -74,10 +89,13 @@ test('creator cohort, public approval, incremented awards, account history and w
       ...patch,
     });
     assert.ok(action.action === 'review');
-    return tx((q) => reviewPost(q, 'admin', action));
+    return tx((q) => reviewPilotPost(q, 'admin', action));
   };
-  await tx((q) => admitCreator(q, owner, 'admin'));
-  await Promise.all([tx((q) => admitCreator(q, owner, 'admin')), tx((q) => admitCreator(q, owner, 'admin'))]);
+  await tx((q) => admitPilotMember(q, owner, 'admin'));
+  await Promise.all([
+    tx((q) => admitPilotMember(q, owner, 'admin')),
+    tx((q) => admitPilotMember(q, owner, 'admin')),
+  ]);
   const sum = async () =>
     Number(
       (
@@ -156,7 +174,7 @@ test('creator cohort, public approval, incremented awards, account history and w
   assert.equal(await sum(), 2800);
   await assert.rejects(approve(), /clôturée/);
   // Refreshed totals are allowed after the observation window, but no additional tranches.
-  await tx((q) => admitCreator(q, 'creator-B', 'admin'));
+  await tx((q) => admitPilotMember(q, 'creator-B', 'admin'));
   const older = await post('creator-B', 'https://www.tiktok.com/@second/video/32345678901234567');
   await pg.pool.query("UPDATE creator_reward_posts SET submitted_at=now()-interval '31 days' WHERE id=$1", [
     older,
@@ -176,7 +194,7 @@ test('creator cohort, public approval, incremented awards, account history and w
   const applicants = Array.from({ length: 6 }, (_, i) => 'applicant-' + i);
   await Promise.all(applicants.map((uid) => tx((q) => registerMember(q, uid))));
   const admissions = await Promise.allSettled(
-    applicants.map((uid) => tx((q) => admitCreator(q, uid, 'admin'))),
+    applicants.map((uid) => tx((q) => admitPilotMember(q, uid, 'admin'))),
   );
   assert.equal(admissions.filter((r) => r.status === 'fulfilled').length, 3);
   assert.equal(
@@ -196,7 +214,7 @@ test('failed wallet grant rolls back cohort admission and issue, then retries cl
   const tx = <T>(fn: (q: TransactionQueryExecutor) => Promise<T>) => withDbTransaction(fn, { pool: pg.pool });
   await tx((q) => registerMember(q, 'candidate'));
   await assert.rejects(
-    tx((q) => admitCreator(q, 'candidate', 'reviewer')),
+    tx((q) => admitPilotMember(q, 'candidate', 'reviewer')),
     /grant_creator_wallet_credit/,
   );
   const [unadmitted] = (
@@ -206,7 +224,7 @@ test('failed wallet grant rolls back cohort admission and issue, then retries cl
   assert.equal(unadmitted.policy, null);
   assert.equal((await pg.pool.query('SELECT id FROM creator_reward_issues')).rowCount, 0);
   await pg.pool.query(readFileSync('neon/migrations/111_creator_wallet.sql', 'utf8'));
-  await tx((q) => admitCreator(q, 'candidate', 'reviewer'));
+  await tx((q) => admitPilotMember(q, 'candidate', 'reviewer'));
   const member = (
     await pg.pool.query(
       "SELECT admitted_at,policy_version,policy FROM creator_reward_members WHERE user_id='candidate'",
@@ -252,7 +270,7 @@ test('earlier posts require a qualifying review after admission, zero base rates
   const original = await post(owner, link);
   const review = (id: string, author: string, organicViews: number, disclosed: boolean) =>
     tx((q) =>
-      reviewPost(q, 'admin', {
+      reviewPilotPost(q, 'admin', {
         action: 'review',
         decision: 'approve',
         claimId: id,
@@ -277,7 +295,7 @@ test('earlier posts require a qualifying review after admission, zero base rates
       ).rows[0].sum,
     );
   await review(original, 'originalhandle', 2500, true);
-  await tx((q) => admitCreator(q, owner, 'admin'));
+  await tx((q) => admitPilotMember(q, owner, 'admin'));
   // An admitted policy snapshot can have zero base awards while still paying view bonuses.
   await pg.pool.query(
     `UPDATE creator_reward_members SET policy=policy||'{"originalCents":0,"crosspostCents":0}'::jsonb WHERE user_id=$1`,
@@ -308,7 +326,7 @@ test('earlier posts require a qualifying review after admission, zero base rates
   );
   await tx((q) => changeOwnPost(q, owner, { action: 'withdraw', claimId: original }));
   const duplicate = await post('other', link + '?si=alias');
-  await tx((q) => admitCreator(q, 'other', 'admin'));
+  await tx((q) => admitPilotMember(q, 'other', 'admin'));
   await assert.rejects(review(duplicate, 'newhandle', 50000, true), /déjà été qualifiée/);
   assert.equal(await total('other'), 300);
   const states = (
@@ -329,7 +347,7 @@ test('all cohorts share the active global stop while earlier members keep their 
   for (const file of ['111_creator_wallet.sql', '112_creator_rewards_program.sql'])
     await pg.pool.query(readFileSync('neon/migrations/' + file, 'utf8'));
   const tx = <T>(fn: (q: TransactionQueryExecutor) => Promise<T>) => withDbTransaction(fn, { pool: pg.pool });
-  const current = CREATOR_REWARD_POLICY;
+  const current = pilotV1;
   // Historical cohort had a larger budget, higher personal ceiling, and no welcome grant.
   // Leave precisely one current original award in the global budget after its first publication.
   const legacy = {
@@ -347,7 +365,7 @@ test('all cohorts share the active global stop while earlier members keep their 
       [legacy.version, JSON.stringify(legacy)],
     );
     await registerMember(q, 'current');
-    await admitCreator(q, 'current', 'admin');
+    await admitPilotMember(q, 'current', 'admin');
   });
   const evidence: CreatorEvidence = {
     status: 'manual',
@@ -376,7 +394,7 @@ test('all cohorts share the active global stop while earlier members keep their 
       ),
     );
     await tx((q) =>
-      reviewPost(q, 'admin', {
+      reviewPilotPost(q, 'admin', {
         action: 'review',
         decision: 'approve',
         claimId: post,
@@ -421,4 +439,34 @@ test('all cohorts share the active global stop while earlier members keep their 
     issues.reduce((total, row) => total + row.amount_cents, 0),
     current.budgetCents,
   );
+});
+
+test('default admission persists the selected catalog version and issues its configured welcome lot', async (t) => {
+  const pg = await startDisposablePostgres('creator-active-policy');
+  t.after(() => pg.cleanup());
+  await createPaidGenerationTestSchema(pg.pool);
+  for (const file of ['111_creator_wallet.sql', '112_creator_rewards_program.sql'])
+    await pg.pool.query(readFileSync('neon/migrations/' + file, 'utf8'));
+  const userId = 'active-member';
+  await withDbTransaction(
+    async (tx) => {
+      await registerMember(tx, userId);
+      await admitCreator(tx, userId, 'admin');
+      await admitCreator(tx, userId, 'admin');
+    },
+    { pool: pg.pool },
+  );
+  const { member, lots } = await readCreatorDashboard(userId, createQueryExecutor(pg.pool));
+  assert.ok(member?.admittedAt);
+  assert.deepEqual(member.policy, CREATOR_REWARD_POLICY);
+  assert.equal(member.policyVersion, CREATOR_REWARD_POLICY.version);
+  assert.equal(member.issuedCents, CREATOR_REWARD_POLICY.welcomeCents);
+  assert.equal(lots.length, CREATOR_REWARD_POLICY.welcomeCents > 0 ? 1 : 0);
+  if (lots.length) {
+    assert.equal(lots[0].kind, 'welcome');
+    assert.equal(lots[0].remainingCents, CREATOR_REWARD_POLICY.welcomeCents);
+    const expected = new Date(member.admittedAt).getTime() + CREATOR_REWARD_POLICY.welcomeDays * 86400000;
+    assert.equal(new Date(lots[0].expiresAt).getTime(), expected);
+  }
+  t.diagnostic('Active ' + member.policyVersion + '; welcome cents: ' + member.issuedCents);
 });

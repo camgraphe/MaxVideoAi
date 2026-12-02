@@ -28,7 +28,12 @@ type Award = {
   at: Date;
   cents: number;
 };
-async function issueReward(tx: TransactionQueryExecutor, policy: CreatorRewardPolicy, award: Award) {
+async function issueReward(
+  tx: TransactionQueryExecutor,
+  policy: CreatorRewardPolicy,
+  activeBudgetCents: number,
+  award: Award,
+) {
   if (!award.cents) return false;
   // All award paths lock the same budget before reading totals (including across different policy versions).
   await tx.query("SELECT pg_advisory_xact_lock(hashtextextended('creator_rewards_budget',0))");
@@ -40,7 +45,7 @@ async function issueReward(tx: TransactionQueryExecutor, policy: CreatorRewardPo
   );
   if (
     totals.personal + award.cents > policy.lifetimeCents ||
-    totals.overall + award.cents > CREATOR_REWARD_POLICY.budgetCents
+    totals.overall + award.cents > activeBudgetCents
   )
     return false;
   const [issue] = await tx.query<{ id: string }>(
@@ -70,6 +75,7 @@ async function issueReward(tx: TransactionQueryExecutor, policy: CreatorRewardPo
 export async function applyPostRewards(
   tx: TransactionQueryExecutor,
   policy: CreatorRewardPolicy,
+  activeBudgetCents: number,
   data: {
     userId: string;
     postId: string;
@@ -104,7 +110,7 @@ export async function applyPostRewards(
   }
   const baseCents = isOriginal ? policy.originalCents : policy.crosspostCents;
   if (baseCents > 0) {
-    await issueReward(tx, policy, { ...data, kind, period, cents: baseCents });
+    await issueReward(tx, policy, activeBudgetCents, { ...data, kind, period, cents: baseCents });
     const [paid] = await tx.query(
       'SELECT post_id FROM creator_reward_issues WHERE user_id=$1 AND kind=$2 AND period=$3 AND post_id=$4',
       [data.userId, kind, period, data.postId],
@@ -119,15 +125,19 @@ export async function applyPostRewards(
     [data.workId],
   );
   if (target > earned.total)
-    await issueReward(tx, policy, {
+    await issueReward(tx, policy, activeBudgetCents, {
       ...data,
       kind: 'bonus',
       period: data.workId + ':' + target,
       cents: target - earned.total,
     });
 }
-export async function admitCreator(tx: TransactionQueryExecutor, userId: string, adminId: string) {
-  const policy = CREATOR_REWARD_POLICY;
+export async function admitCreator(
+  tx: TransactionQueryExecutor,
+  userId: string,
+  adminId: string,
+  policy = CREATOR_REWARD_POLICY,
+) {
   await tx.query("SELECT pg_advisory_xact_lock(hashtextextended('creator_rewards_pilot_admissions',0))");
   const [member] = await tx.query<{ admitted_at: Date | null }>(
     'SELECT admitted_at FROM creator_reward_members WHERE user_id=$1 FOR UPDATE',
@@ -145,7 +155,7 @@ export async function admitCreator(tx: TransactionQueryExecutor, userId: string,
     `UPDATE creator_reward_members SET admitted_at=clock_timestamp(),admitted_by=$2,policy_version=$3,policy=$4::jsonb WHERE user_id=$1 RETURNING admitted_at AS at`,
     [userId, adminId, policy.version, JSON.stringify(policy)],
   );
-  const granted = await issueReward(tx, policy, {
+  const granted = await issueReward(tx, policy, policy.budgetCents, {
     userId,
     postId: null,
     workId: null,

@@ -57,7 +57,12 @@ async function bindVerifiedAccount(
     );
 }
 
-export async function reviewPost(tx: TransactionQueryExecutor, adminId: string, action: ReviewAction) {
+export async function reviewPost(
+  tx: TransactionQueryExecutor,
+  adminId: string,
+  action: ReviewAction,
+  activePolicy = CREATOR_REWARD_POLICY,
+) {
   // Every modification of a creator's posts locks their membership first, so that a parent
   // cannot be withdrawn or regrouped between checking its status and awarding the crosspost.
   const [member] = await tx.query<{ admitted_at: Date | null; policy: CreatorRewardPolicy | null }>(
@@ -86,7 +91,7 @@ export async function reviewPost(tx: TransactionQueryExecutor, adminId: string, 
   const original = approval
     ? await resolveOriginalWork(tx, post.user_id, post.id, post.platform, originalId, true)
     : null;
-  if (approval && (member.policy ?? CREATOR_REWARD_POLICY).eligiblePlatforms.includes(post.platform))
+  if (approval && (member.policy ?? activePolicy).eligiblePlatforms.includes(post.platform))
     await bindVerifiedAccount(tx, post, approval, adminId);
   if (
     approval?.disclosureVerified &&
@@ -160,7 +165,7 @@ export async function reviewPost(tx: TransactionQueryExecutor, adminId: string, 
     throw error;
   }
   if (approval?.disclosureVerified && approval.linkVerified && member.policy)
-    await applyPostRewards(tx, member.policy, {
+    await applyPostRewards(tx, member.policy, activePolicy.budgetCents, {
       userId: post.user_id,
       postId: post.id,
       workId: originalId ?? post.id,
