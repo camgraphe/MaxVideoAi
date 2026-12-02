@@ -96,9 +96,11 @@ try {
   for (const label of [/cette personne contrôle le compte auteur/, /J’ai contrôlé la présence/, /J’ai vérifié le lien/, /La collaboration était signalée/]) {
     await card.getByLabel(label).check();
   }
-  const review = team.waitForResponse(r => r.url() === site + adminRoute && r.request().method() === 'POST');
-  await card.getByRole('button', { name: 'Valider ce relevé' }).click();
-  assert.equal((await review).status(), 200);
+  const [review] = await Promise.all([
+    team.waitForResponse(r => new URL(r.url()).pathname === adminRoute && r.request().method() === 'POST'),
+    card.getByRole('button', { name: 'Valider ce relevé' }).click(),
+  ]);
+  assert.equal(review.status(), 200);
   assertWallet(await dashboard(creator), initialPaid, 1);
 
   await creator.goto(site + '/fr/createurs?vue=credits', { waitUntil: 'domcontentloaded' });
