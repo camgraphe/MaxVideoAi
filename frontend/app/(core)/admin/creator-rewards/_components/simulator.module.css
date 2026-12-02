@@ -50,3 +50,13 @@
 .simulator button:disabled {
   opacity: 0.5;
 }
+.settings {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.45rem;
+}
+.settings summary {
+  cursor: pointer;
+  font-weight: 600;
+}

@@ -84,6 +84,48 @@ try {
         .getByRole('spinbutton', { name: 'Par création originale ($)' })
         .fill(String(original.originalCents / 100 + 1));
       await expect(total).not.toHaveText(before);
+      await simulator.locator('summary').filter({ hasText: 'Paramètres du pilote' }).click();
+      const exportButton = simulator.getByRole('button', { name: 'Exporter le barème proposé' });
+      const budget = simulator.getByRole('spinbutton', { name: 'Enveloppe totale ($)' });
+      const cap = simulator.getByRole('spinbutton', { name: 'Plafond par créateur ($)' });
+      const welcome = simulator.getByRole('spinbutton', { name: 'À l’admission ($)' });
+      const slots = simulator.getByRole('spinbutton', { name: 'Places dans le pilote' });
+      const days = simulator.getByRole('spinbutton', { name: 'Validité des crédits de bienvenue (jours)' });
+      await welcome.fill('0');
+      await cap.fill('0');
+      await expect(exportButton).toBeDisabled();
+      await cap.fill(String(original.lifetimeCents / 100));
+      await welcome.fill(String(original.welcomeCents / 100));
+      await slots.fill('9007199254740992');
+      await expect(exportButton).toBeDisabled();
+      await slots.fill(String(original.admissions + 1));
+      await days.fill('1.5');
+      await expect(exportButton).toBeDisabled();
+      await days.fill(String(original.welcomeDays + 2));
+      await simulator
+        .getByRole('spinbutton', { name: /Validité des crédits de publication/ })
+        .fill(String(original.rewardDays + 3));
+      await simulator
+        .getByRole('spinbutton', { name: /Fenêtre de relevé/ })
+        .fill(String(original.observationDays + 4));
+      await budget.fill('0');
+      await expect(exportButton).toBeDisabled();
+      if (original.welcomeCents > 0) {
+        const shortfall = (original.admissions + 1) * original.welcomeCents - 1;
+        await budget.fill(String(shortfall / 100));
+        await expect(exportButton).toBeDisabled();
+      }
+      const revisedBudgetCents = original.budgetCents + original.welcomeCents + 123;
+      await budget.fill(String(revisedBudgetCents / 100));
+      const firstThreshold = simulator.getByRole('spinbutton', { name: 'Vues du palier 1', exact: true });
+      await firstThreshold.fill('0');
+      await expect(exportButton).toBeDisabled();
+      await firstThreshold.fill(String(original.viewTiers[0].minViews));
+      const award = simulator.getByRole('spinbutton', { name: 'Bonus du palier 1 ($)', exact: true });
+      await award.fill('0.001');
+      await expect(exportButton).toBeDisabled();
+      await award.fill(String(original.viewTiers[0].bonusCents / 100));
+      await expect(exportButton).toBeEnabled();
       const exported = page.waitForEvent('download');
       await simulator.getByRole('button', { name: 'Exporter le barème proposé' }).click();
       const download = await exported;
@@ -92,14 +134,21 @@ try {
       assert.deepEqual(draft.versions[catalog.activeVersion], original);
       assert.notEqual(draft.activeVersion, catalog.activeVersion);
       assert.equal(draft.versions[draft.activeVersion].originalCents, original.originalCents + 100);
+      assert.equal(draft.versions[draft.activeVersion].admissions, original.admissions + 1);
+      assert.equal(draft.versions[draft.activeVersion].welcomeDays, original.welcomeDays + 2);
+      assert.equal(draft.versions[draft.activeVersion].rewardDays, original.rewardDays + 3);
+      assert.equal(draft.versions[draft.activeVersion].observationDays, original.observationDays + 4);
+      assert.equal(draft.versions[draft.activeVersion].budgetCents, revisedBudgetCents);
+      assert.equal(draft.versions[draft.activeVersion].lifetimeCents, original.lifetimeCents);
+
       assert.deepEqual(writes, []);
-      await simulator.getByRole('button', { name: 'Rétablir les montants du pilote' }).click();
+      await simulator.getByRole('button', { name: 'Rétablir le barème du pilote' }).click();
       await expect(total).toHaveText(before);
     }
     await page.close();
   }
   console.log(
-    'Creator rewards gallery, network filters, mobile layout, auth returns and both preview roles passed.',
+    'Creator rewards gallery, mobile layout, role access, simulator validation and budget export passed.',
   );
 } finally {
   await browser.close();
