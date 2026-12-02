@@ -1,0 +1,222 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import {
+  withDbTransaction,
+  createQueryExecutor,
+  type TransactionQueryExecutor,
+} from '../frontend/src/lib/db';
+import type { CreatorAdminAction, CreatorEvidence } from '../frontend/lib/creator-rewards-contract';
+import { parseCreatorPostUrl } from '../frontend/server/creator-rewards/evidence';
+import { parseReviewAction } from '../frontend/server/creator-rewards/input';
+import {
+  changeOwnPost,
+  recordCreatorPost,
+  registerMember,
+  trackCreatorLink,
+} from '../frontend/server/creator-rewards/submissions';
+import { admitCreator } from '../frontend/server/creator-rewards/awards';
+import { reviewPost } from '../frontend/server/creator-rewards/review';
+import {
+  readAdminDashboard,
+  readCreatorDashboard,
+  listCreatorGallery,
+} from '../frontend/server/creator-rewards/reads';
+import { startDisposablePostgres, createPaidGenerationTestSchema } from './helpers/disposable-postgres';
+
+test('creator cohort, public approval, incremented awards, account history and withdrawal', async (t) => {
+  const pg = await startDisposablePostgres('creator-pilot');
+  t.after(() => pg.cleanup());
+  await createPaidGenerationTestSchema(pg.pool);
+  for (const file of ['111_creator_wallet.sql', '112_creator_rewards_program.sql'])
+    await pg.pool.query(readFileSync('neon/migrations/' + file, 'utf8'));
+  const sql = createQueryExecutor(pg.pool);
+  const tx = <T>(fn: (q: TransactionQueryExecutor) => Promise<T>) => withDbTransaction(fn, { pool: pg.pool });
+  const evidence: CreatorEvidence = {
+    status: 'manual',
+    source: 'manual',
+    checkedAt: new Date().toISOString(),
+    title: null,
+    author: null,
+    text: null,
+    views: null,
+    publishedAt: null,
+    brandMention: false,
+    brandLink: false,
+    creatorLink: false,
+  };
+  const link = 'https://www.tiktok.com/@author/video/12345678901234567';
+  const post = (user: string, url = link, originalId: string | null = null) =>
+    tx((q) =>
+      recordCreatorPost(q, user, parseCreatorPostUrl(url)!, 'Private proof here', evidence, originalId),
+    );
+  const owner = 'creator-A';
+  const id = await post(owner);
+  assert.equal(id, await post(owner, link + '?t=abc'));
+  const approve = (patch: Partial<Extract<CreatorAdminAction, { decision: 'approve' }>> = {}) => {
+    const action = parseReviewAction({
+      action: 'review',
+      decision: 'approve',
+      claimId: id,
+      author: '@Author',
+      verifiedViews: 18000,
+      organicViews: 3400,
+      organicEvidence: 'Private analytics report',
+      ownershipVerified: true,
+      brandVerified: true,
+      disclosureVerified: true,
+      linkVerified: true,
+      note: 'Internal review',
+      ...patch,
+    });
+    assert.ok(action.action === 'review');
+    return tx((q) => reviewPost(q, 'admin', action));
+  };
+  await tx((q) => admitCreator(q, owner, 'admin'));
+  await Promise.all([tx((q) => admitCreator(q, owner, 'admin')), tx((q) => admitCreator(q, owner, 'admin'))]);
+  const sum = async () =>
+    Number(
+      (
+        await pg.pool.query('SELECT sum(amount_cents) AS n FROM creator_reward_issues WHERE user_id=$1', [
+          owner,
+        ])
+      ).rows[0].n,
+    );
+  assert.equal(await sum(), 300);
+  await assert.rejects(approve({ author: 'other-handle' }), /correspondre/);
+  assert.equal((await listCreatorGallery(sql)).length, 0);
+  await Promise.all([approve(), approve()]);
+  assert.equal(await sum(), 1000);
+  await approve({ organicViews: 2999 });
+  assert.equal(await sum(), 1000);
+  await tx((q) => changeOwnPost(q, owner, { action: 'requestRecheck', claimId: id, note: 'Updated proof' }));
+  await assert.rejects(
+    tx((q) => changeOwnPost(q, 'other', { action: 'withdraw', claimId: id })),
+    /introuvable/,
+  );
+  await approve({ organicViews: 5800 });
+  assert.equal(await sum(), 1000);
+  const otherId = await post('creator-B', link);
+  await assert.rejects(approve({ claimId: otherId }), /autre créateur/);
+  const youtube = await post(owner, 'https://youtu.be/abcd1234XYZ', id);
+  await approve({ claimId: youtube, organicViews: 6000, originalClaimId: id });
+  assert.equal(await sum(), 1050, '5800+6000 views across networks do not reach the 10k tier');
+  await approve({ claimId: youtube, organicViews: 10000 });
+  assert.equal(await sum(), 1250, '$2 incremental upgrade, not another $7');
+  const sameNetwork = await post(owner, 'https://youtu.be/abcd1234ABC', id);
+  await assert.rejects(approve({ claimId: sameNetwork }), /déjà publiée/);
+  await assert.rejects(post('creator-B', 'https://youtu.be/abcd1234ABC', id), /même compte/);
+  const instagram = await post(owner, 'https://www.instagram.com/reel/Abcdefg/', id);
+  await approve({ claimId: instagram, verifiedViews: 95000, organicViews: 50000 });
+  assert.equal(await sum(), 2600, '$3 welcome + $2 original + $1 crossposts + $20 total cumulative bonus');
+  const x = await post(owner, 'https://x.com/author/status/123456789');
+  await approve({ claimId: x });
+  assert.equal(await sum(), 2600, 'X remains editorial');
+  const next = await post(owner, link.replace(/67$/, '68'));
+  await approve({ claimId: next, organicViews: 10000 });
+  assert.equal(
+    await sum(),
+    2800,
+    'A second original can earn a base reward; a tier exceeding remaining headroom is not paid partially.',
+  );
+  const gallery = await listCreatorGallery(sql);
+  assert.equal(gallery.length, 5);
+  assert.deepEqual(Object.keys(gallery[0]).sort(), [
+    'author',
+    'canonicalUrl',
+    'observedAt',
+    'platform',
+    'rewarded',
+    'verifiedViews',
+  ]);
+  const my = await readCreatorDashboard(owner, sql);
+  assert.equal(
+    my.lots.reduce((a, l) => a + l.remainingCents, 0),
+    2800,
+  );
+  assert.equal(my.lots.find((l) => l.kind === 'welcome')!.amountCents, 300);
+  assert.ok(my.claims.find((p) => p.id === id)!.history.some((r) => r.creatorNote === 'Updated proof'));
+  assert.ok(!JSON.stringify(my).includes('Private analytics report'));
+  assert.ok(!JSON.stringify(await readCreatorDashboard('creator-B', sql)).includes('Internal review'));
+  const staff = await readAdminDashboard(0, owner, sql);
+  assert.ok(JSON.stringify(staff).includes('Private analytics report'));
+  assert.equal(staff.members[0].issuedCents, 2800);
+  assert.deepEqual(staff.members[0].verifiedHandles, ['instagram:author', 'tiktok:author', 'youtube:author']);
+  const code = my.member!.trackingPath.slice(3);
+  assert.match((await trackCreatorLink(code, false, sql))!, /^\/\?utm_/);
+  await trackCreatorLink(code, true, sql);
+  assert.equal((await readCreatorDashboard(owner, sql)).member!.clicks, 1);
+  assert.equal(await trackCreatorLink('invalid', true, sql), null);
+  await tx((q) => changeOwnPost(q, owner, { action: 'withdraw', claimId: id }));
+  assert.equal((await listCreatorGallery(sql)).length, 4);
+  assert.equal(await sum(), 2800);
+  await assert.rejects(approve(), /clôturée/);
+  // Refreshed totals are allowed after the observation window, but no additional tranches.
+  await tx((q) => admitCreator(q, 'creator-B', 'admin'));
+  const older = await post('creator-B', 'https://www.tiktok.com/@second/video/32345678901234567');
+  await pg.pool.query("UPDATE creator_reward_posts SET submitted_at=now()-interval '31 days' WHERE id=$1", [
+    older,
+  ]);
+  await approve({ claimId: older, author: 'second', organicViews: 18000 });
+  assert.equal(
+    Number(
+      (
+        await pg.pool.query(
+          "SELECT sum(amount_cents) AS n FROM creator_reward_issues WHERE user_id='creator-B'",
+        )
+      ).rows[0].n,
+    ),
+    500,
+  );
+  // Three slots available, six concurrent candidates.
+  const applicants = Array.from({ length: 6 }, (_, i) => 'applicant-' + i);
+  await Promise.all(applicants.map((uid) => tx((q) => registerMember(q, uid))));
+  const admissions = await Promise.allSettled(
+    applicants.map((uid) => tx((q) => admitCreator(q, uid, 'admin'))),
+  );
+  assert.equal(admissions.filter((r) => r.status === 'fulfilled').length, 3);
+  assert.equal(
+    Number(
+      (await pg.pool.query("SELECT count(*) AS n FROM creator_reward_issues WHERE kind='welcome'")).rows[0].n,
+    ),
+    5,
+  );
+});
+
+test('failed wallet grant rolls back cohort admission and issue, then retries cleanly', async (t) => {
+  const pg = await startDisposablePostgres('creator-grant-rollback');
+  t.after(() => pg.cleanup());
+  await createPaidGenerationTestSchema(pg.pool);
+  // Install claims first: even an out-of-order wallet rollout must never leave a phantom grant.
+  await pg.pool.query(readFileSync('neon/migrations/112_creator_rewards_program.sql', 'utf8'));
+  const tx = <T>(fn: (q: TransactionQueryExecutor) => Promise<T>) => withDbTransaction(fn, { pool: pg.pool });
+  await tx((q) => registerMember(q, 'candidate'));
+  await assert.rejects(
+    tx((q) => admitCreator(q, 'candidate', 'reviewer')),
+    /grant_creator_wallet_credit/,
+  );
+  const [unadmitted] = (
+    await pg.pool.query("SELECT admitted_at,policy FROM creator_reward_members WHERE user_id='candidate'")
+  ).rows;
+  assert.equal(unadmitted.admitted_at, null);
+  assert.equal(unadmitted.policy, null);
+  assert.equal((await pg.pool.query('SELECT id FROM creator_reward_issues')).rowCount, 0);
+  await pg.pool.query(readFileSync('neon/migrations/111_creator_wallet.sql', 'utf8'));
+  await tx((q) => admitCreator(q, 'candidate', 'reviewer'));
+  const member = (
+    await pg.pool.query(
+      "SELECT admitted_at,policy_version,policy FROM creator_reward_members WHERE user_id='candidate'",
+    )
+  ).rows[0];
+  assert.ok(member.admitted_at);
+  assert.equal(member.policy_version, member.policy.version);
+  assert.equal(member.policy.lifetimeCents, 3000);
+  const [lot] = (
+    await pg.pool.query(
+      "SELECT amount_cents, metadata->>'creator_expires_at' AS expires_at FROM app_receipts WHERE user_id='candidate'",
+    )
+  ).rows;
+  assert.equal(lot.amount_cents, 300);
+  const expected = new Date(member.admitted_at).getTime() + 14 * 86400000;
+  assert.ok(Math.abs(new Date(lot.expires_at).getTime() - expected) < 2);
+});

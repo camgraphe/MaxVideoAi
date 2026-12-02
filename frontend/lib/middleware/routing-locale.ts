@@ -12,6 +12,7 @@ const NEXT_LOCALE_COOKIE = 'NEXT_LOCALE';
 const NON_LOCALIZED_PREFIXES = [
   '/api',
   '/trpc',
+  '/r/',
   '/admin',
   '/account',
   '/billing',
