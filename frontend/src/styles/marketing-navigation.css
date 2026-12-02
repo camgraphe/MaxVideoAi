@@ -36,6 +36,10 @@
 .marketing-site .marketing-nav-trigger[aria-current="page"], .marketing-site .marketing-menu-row[aria-current="page"] {
   color:var(--text-primary); text-decoration:underline; text-decoration-color:var(--brand); text-underline-offset:.36em;
 }
+.marketing-site > header:has(.marketing-creators-link[aria-current="page"]) {
+  background-color:color-mix(in srgb, var(--brand) 10%, var(--bg));
+  border-bottom-color:color-mix(in srgb, var(--brand) 24%, var(--hairline));
+}
 .marketing-site > header .marketing-creators-link[aria-current="page"],
 .marketing-site .marketing-menu-nav .marketing-creators-link[aria-current="page"] {
   color:var(--brand); font-weight:650; text-decoration:underline 2px; text-underline-offset:.36em;

@@ -31,6 +31,26 @@ async function expectActiveCreator(link: Locator) {
   assert.equal(ink, brand);
 }
 
+async function expectHeaderTint(header: Locator, active: boolean) {
+  const values = await header.evaluate((node, selected) => {
+    const swatch = node.appendChild(document.createElement('span'));
+    swatch.style.backgroundColor = selected ? 'color-mix(in srgb, var(--brand) 10%, var(--bg))' : 'var(--bg)';
+    swatch.style.borderBottomColor = selected
+      ? 'color-mix(in srgb, var(--brand) 24%, var(--hairline))'
+      : 'var(--hairline)';
+    const actual = getComputedStyle(node);
+    const expected = getComputedStyle(swatch);
+    const result = {
+      actual: [actual.backgroundColor, actual.borderBottomColor],
+      expected: [expected.backgroundColor, expected.borderBottomColor],
+    };
+    swatch.remove();
+    return result;
+  }, active);
+  assert.deepEqual(values.actual, values.expected);
+  return values.actual[0];
+}
+
 test('the last content link is distinct in SSR, after hydration, and in the mobile menu', async () => {
   const fixture = await createMarketingNavigationBrowserFixture({ creatorsEnabled: true });
   const browser = await chromium.launch();
@@ -44,6 +64,7 @@ test('the last content link is distinct in SSR, after hydration, and in the mobi
     await expect(mobile).toHaveAttribute('href', '/fr/createurs');
     await expectActiveCreator(desktop);
     await expectActiveCreator(mobile);
+    await expectHeaderTint(header, true);
     fixture.releaseHydration();
     await page.waitForFunction(() => Boolean((window as any).__fixtureHydrated));
     assert.deepEqual(await page.evaluate(() => (window as any).__fixtureHydrationErrors), []);
@@ -62,6 +83,13 @@ test('the last content link is distinct in SSR, after hydration, and in the mobi
       assert.ok(geometry.gap >= 12, `language switch touches the last link at ${width}px`);
     }
     await page.setViewportSize({ width: 390, height: 844 });
+    const overlay = page.locator('.marketing-menu-overlay');
+    await expect(overlay).toBeHidden();
+    const lightTint = await expectHeaderTint(header, true);
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    const darkTint = await expectHeaderTint(header, true);
+    assert.notEqual(darkTint, lightTint);
+    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
     await header.locator('button[aria-haspopup="dialog"]').click();
     await expect(mobile).toBeVisible();
     await expectActiveCreator(mobile);
@@ -70,9 +98,14 @@ test('the last content link is distinct in SSR, after hydration, and in the mobi
       await page.goto(fixture.url + '/fr/createurs' + query, { waitUntil: 'load' });
       await expectActiveCreator(desktop);
       await expectActiveCreator(mobile);
+      await expect(overlay).toBeHidden();
+      await expectHeaderTint(header, true);
     }
     for (const href of ['/fr', '/es', '/']) {
       await page.goto(fixture.url + href, { waitUntil: 'load' });
+      await expect(overlay).toBeHidden();
+      const normalBackground = await expectHeaderTint(header, false);
+      assert.notEqual(normalBackground, lightTint);
       const creators = page.locator('a.marketing-creators-link');
       if (href === '/fr') {
         assert.equal(await creators.count(), 2);
