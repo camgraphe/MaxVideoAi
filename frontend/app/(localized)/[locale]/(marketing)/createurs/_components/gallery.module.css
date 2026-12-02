@@ -1,6 +1,7 @@
 .gallery {
   max-width: 84rem;
   margin-inline: auto;
+  padding-top: clamp(1.5rem, 3.3vw, 3rem);
   color: var(--text-primary);
   background: var(--bg);
 }

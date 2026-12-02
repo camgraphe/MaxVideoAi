@@ -1,6 +1,6 @@
 # Creator rewards pilot
 
-The French creator section is a native Next route at `/fr/createurs`. Its gallery combines dated historical observations from MaxVideoAI's own accounts with public posts approved by staff. Each item opens its original publication. The creator's private workspace accepts posts, issues a personal link, shows review decisions and lists credit lots and expiration dates. The review queue lives at `/admin/creator-rewards`.
+The French creator section opens on the program at `/fr/createurs`. Its gallery at `/fr/createurs?vue=galerie` combines dated historical observations from MaxVideoAI's own accounts with public posts approved by staff. Each item opens its original publication. The creator's private workspace accepts posts, issues a personal link, shows review decisions and lists credit lots and expiration dates. The review queue lives at `/admin/creator-rewards`.
 
 ## Try the complete flow locally
 

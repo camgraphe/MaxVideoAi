@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { Plus, UserRound } from 'lucide-react';
 import { isCreatorRewardsEnabled } from '@/config/creator-rewards';
 import { CreatorGallery } from './_components/CreatorGallery.client';
 import { CreatorProgram } from './_components/CreatorProgram';
@@ -22,31 +23,36 @@ type PageProps = {
 export default async function CreatorsPage({ params, searchParams }: PageProps) {
   if ((await params).locale !== 'fr' || !isCreatorRewardsEnabled()) notFound();
   const requested = (await searchParams).vue;
-  const program = requested === 'programme' || requested === 'guide' || requested === 'pilotage';
+  const gallery = requested === 'galerie' || requested === 'explorer';
   const submit = requested === 'relier' || requested === 'diffuser';
-  const view = program ? 'programme' : submit ? 'relier' : requested === 'credits' ? 'credits' : 'explorer';
+  const view = gallery ? 'galerie' : submit ? 'relier' : requested === 'credits' ? 'credits' : 'programme';
 
   return (
     <div className={styles.root}>
-      <nav className={styles.sectionNav} aria-label="Rubrique créateurs">
-        <strong>Créateurs</strong>
-        <Link href="/fr/createurs" aria-current={view === 'explorer' ? 'page' : undefined}>
-          Les plus vus
-        </Link>
-        <Link href="?vue=programme" aria-current={program ? 'page' : undefined}>
-          Le programme
-        </Link>
-        <Link href="?vue=credits" aria-current={view === 'credits' ? 'page' : undefined}>
-          Mon espace
-        </Link>
-        <Link href="?vue=relier" className={styles.cta} aria-current={submit ? 'page' : undefined}>
-          ＋ Relier un post
-        </Link>
-      </nav>
-      <div className={styles.content}>
-        {view === 'explorer' ? (
+      <div className={styles.navBand}>
+        <nav className={`container-page ${styles.sectionNav}`} aria-label="Rubrique créateurs">
+          <div className={styles.tabs}>
+            <Link href="/fr/createurs" aria-current={view === 'programme' ? 'page' : undefined}>
+              Le programme
+            </Link>
+            <Link href="?vue=galerie" aria-current={gallery ? 'page' : undefined}>
+              Galerie
+            </Link>
+          </div>
+          <div className={styles.tools}>
+            <Link href="?vue=credits" aria-current={view === 'credits' ? 'page' : undefined}>
+              <UserRound size={15} aria-hidden="true" /> Mon espace
+            </Link>
+            <Link href="?vue=relier" aria-current={submit ? 'page' : undefined}>
+              <Plus size={16} aria-hidden="true" /> Relier un post
+            </Link>
+          </div>
+        </nav>
+      </div>
+      <div className={`container-page ${styles.content}`}>
+        {view === 'galerie' ? (
           <CreatorGallery />
-        ) : program ? (
+        ) : view === 'programme' ? (
           <CreatorProgram />
         ) : (
           <CreatorSpace submit={submit} />

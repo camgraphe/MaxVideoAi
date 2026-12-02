@@ -12,10 +12,24 @@ const browser = await chromium.launch();
 try {
   for (const width of [390, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    await page.goto(site + '/fr/createurs', { waitUntil: 'domcontentloaded' });
+    const menu = page.getByRole('navigation', { name: 'Rubrique créateurs' });
+    await expect(menu.getByRole('link', { name: 'Le programme' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Des crédits pour.*tes publications/s);
+    const examples = page.locator('figure').getByRole('link', { name: /nouvel onglet/ });
+    await expect(examples).toHaveCount(3);
+    await page
+      .locator('figure img')
+      .evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
+    await page.getByRole('link', { name: 'Voir les récompenses' }).click();
+    await expect(page).toHaveURL(/#recompenses$/);
+    await page.locator('summary').filter({ hasText: 'Conditions du pilote' }).click();
+    await expect(page.getByText('Les réseaux éligibles sont', { exact: false })).toBeVisible();
     const ready = page.waitForResponse(
       (response) => response.url() === site + '/api/creator-rewards/gallery',
     );
-    await page.goto(site + '/fr/createurs', { waitUntil: 'domcontentloaded' });
+    await menu.getByRole('link', { name: 'Galerie' }).click();
+    await expect(menu.getByRole('link', { name: 'Galerie' })).toHaveAttribute('aria-current', 'page');
     assert.equal((await ready).status(), 200);
     await page.waitForFunction(() => document.querySelector('article img')?.naturalWidth > 0);
     for (const name of ['TikTok', 'X', 'YouTube']) {
@@ -29,7 +43,6 @@ try {
     await page.getByRole('button', { name: 'Tous les réseaux' }).click();
     await page.locator('article').first().locator('button').click();
     await page.getByRole('button', { name: 'Tous les comptes' }).click();
-    const menu = page.getByRole('navigation', { name: 'Rubrique créateurs' });
     await menu.getByRole('link', { name: 'Le programme' }).click();
     await expect(page.getByRole('heading', { name: /Des crédits pour/ })).toBeVisible();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
