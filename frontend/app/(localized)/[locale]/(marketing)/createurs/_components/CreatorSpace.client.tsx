@@ -1,8 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Check, Copy, Link2, LockKeyhole, MousePointer2, UserRound } from 'lucide-react';
-import { useState, useCallback, useEffect, type FormEvent } from 'react';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Copy,
+  Link2,
+  LockKeyhole,
+  MousePointer2,
+  RefreshCw,
+  UserRound,
+} from 'lucide-react';
+import { useState, useCallback, useEffect, useRef, type FormEvent } from 'react';
 import { buildLoginHref } from '@/lib/auth-entry-href';
 import {
   CREATOR_REWARD_POLICY as policy,
@@ -11,6 +21,7 @@ import {
 } from '@/lib/creator-rewards-contract';
 import { creatorRequest, CreatorRequestError } from '@/lib/creator-rewards-client';
 import { PostHistory, WalletLots } from './CreatorHistory';
+import { CreatorYouTubeConnection } from './CreatorYouTubeConnection.client';
 import styles from '../creators.module.css';
 import space from './espace.module.css';
 import { formatDate, platformNames } from '../_lib/gallery';
@@ -28,6 +39,10 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
   const [copied, setCopied] = useState(false);
   const [version, setVersion] = useState(0);
   const [origin, setOrigin] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const readId = useRef(0);
+  const actionInFlight = useRef(false);
+  const authenticated = Boolean(data && !guest);
   const onError = useCallback((e: unknown) => {
     if (e instanceof CreatorRequestError && e.status === 401) {
       setGuest(true);
@@ -37,21 +52,47 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
     }
   }, []);
   useEffect(() => {
+    if (actionInFlight.current) return;
     const controller = new AbortController();
+    const id = ++readId.current;
+    const current = () => !controller.signal.aborted && id === readId.current;
+    setRefreshing(true);
     setOrigin(window.location.origin);
     setError('');
     setGuest(false);
     creatorRequest<CreatorDashboard>(api, undefined, controller.signal)
       .then((result) => {
-        if (!controller.signal.aborted) setData(result);
+        if (current()) setData(result);
       })
       .catch((e) => {
-        if (!controller.signal.aborted) onError(e);
+        if (current()) onError(e);
+      })
+      .finally(() => {
+        if (current()) setRefreshing(false);
       });
     return () => controller.abort();
   }, [onError, version]);
+  useEffect(() => {
+    if (!authenticated || busy) return;
+    let lastRefresh = 0;
+    const refreshVisibleAccount = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastRefresh < 1000) return;
+      lastRefresh = Date.now();
+      setVersion((v) => v + 1);
+    };
+    window.addEventListener('focus', refreshVisibleAccount);
+    document.addEventListener('visibilitychange', refreshVisibleAccount);
+    return () => {
+      window.removeEventListener('focus', refreshVisibleAccount);
+      document.removeEventListener('visibilitychange', refreshVisibleAccount);
+    };
+  }, [authenticated, busy]);
   async function act(action: CreatorAction, success: string) {
-    if (busy) return false;
+    if (actionInFlight.current) return false;
+    actionInFlight.current = true;
+    // A read started before this mutation must not replace the resulting balance or status.
+    readId.current++;
+    setRefreshing(false);
     setBusy(true);
     setNotice('');
     setError('');
@@ -63,6 +104,7 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
       onError(e);
       return false;
     } finally {
+      actionInFlight.current = false;
       setBusy(false);
     }
   }
@@ -73,8 +115,8 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
         {
           action: 'submit',
           postUrl: postUrl.trim(),
-          proofNote: proofNote.trim(),
-          originalClaimId: originalClaimId || null,
+          ...(proofNote.trim() ? { proofNote: proofNote.trim() } : {}),
+          ...(originalClaimId ? { originalClaimId } : {}),
         },
         'Post reçu. Tu peux suivre la vérification dans ton espace.',
       )
@@ -84,6 +126,10 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
       setOriginalClaimId('');
     }
   }
+  const originals =
+    data?.claims.filter(
+      (claim) => !claim.originalClaimId && (claim.status === 'submitted' || claim.status === 'approved'),
+    ) ?? [];
   const memberPolicy = data?.member?.policy ?? policy;
   const capacity = data?.member ? Math.max(0, memberPolicy.lifetimeCents - data.member.issuedCents) / 100 : 0;
   const link = data?.member ? origin + data.member.trackingPath : '';
@@ -179,6 +225,26 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
           </button>
         </>
       )}
+      {pilot?.monthlyUsage && (
+        <div className={space.accountFoot}>
+          <strong>Publications récompensées ce mois-ci</strong>
+          <p>
+            {pilot.monthlyUsage.used} sur {pilot.monthlyUsage.limit} · Renouvellement le{' '}
+            {formatDate(pilot.monthlyUsage.resetsAt)} (UTC).
+          </p>
+          <p>
+            Les originaux et leurs republications partagent ce quota. Tu peux toujours déposer un lien ou
+            demander un nouveau relevé.
+          </p>
+        </div>
+      )}
+      <CreatorYouTubeConnection
+        onRevocation={(message) => {
+          setNotice(message);
+          setData(null);
+          setVersion((v) => v + 1);
+        }}
+      />
       <Link className={space.textLink} href="?vue=programme">
         Lire les conditions du pilote <ArrowRight size={14} aria-hidden="true" />
       </Link>
@@ -202,20 +268,33 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
           </h1>
           <p className={styles.lead}>
             {submit
-              ? 'Partage une publication de ton compte et indique le passage où tu parles de MaxVideoAI.'
+              ? 'Colle le lien de ta publication. MaxVideoAI se charge de la vérification.'
               : 'Retrouve ton lien personnel, tes publications et les échéances de tes crédits.'}
           </p>
         </div>
-        {data && !submit && (
-          <Link className={styles.cta} href="?vue=relier">
-            Relier un post <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        )}
-        {submit && data && data.claims.length > 0 && (
-          <a className={space.textLink} href="#mes-depots">
-            Voir mes dépôts <ArrowRight size={14} aria-hidden="true" />
-          </a>
-        )}
+        <div className={space.headActions}>
+          {data && (
+            <button
+              className={styles.secondary}
+              type="button"
+              disabled={busy || refreshing}
+              onClick={() => setVersion((v) => v + 1)}
+            >
+              <RefreshCw size={15} aria-hidden="true" />
+              {refreshing ? 'Actualisation…' : 'Actualiser'}
+            </button>
+          )}
+          {data && !submit && (
+            <Link className={styles.cta} href="?vue=relier">
+              Relier un post <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          )}
+          {submit && data && data.claims.length > 0 && (
+            <a className={space.textLink} href="#mes-depots">
+              Voir mes dépôts <ArrowRight size={14} aria-hidden="true" />
+            </a>
+          )}
+        </div>
       </header>
       {error && (
         <div role="alert" className={styles.notice}>
@@ -258,7 +337,7 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
             <h2>{submit ? 'Avant de déposer' : 'Le programme pilote'}</h2>
             <p>
               {submit
-                ? 'Prépare le lien public de ta publication et le passage où apparaît MaxVideoAI. Si tu as utilisé un lien personnel, indique où le trouver.'
+                ? 'Copie le lien de ta publication sur YouTube, TikTok, Instagram ou X. Tu peux le déposer sans connecter ton compte social.'
                 : `Le pilote accueille jusqu’à ${policy.admissions} créateurs. L’équipe examine chaque candidature avant d’ouvrir les crédits de bienvenue.`}
             </p>
             <Link href="?vue=programme" className={space.textLink}>
@@ -280,7 +359,7 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
                 <h2>Ta publication</h2>
                 <div className={styles.stack}>
                   <label className={styles.field}>
-                    Lien public du post
+                    Lien du post
                     <input
                       type="url"
                       required
@@ -290,51 +369,48 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
                       placeholder="https://…"
                     />
                     <small>
-                      TikTok, YouTube, Instagram ou X. Copie l’adresse de la publication d’origine.
+                      TikTok, YouTube, Instagram ou X. Une vidéo YouTube de ta chaîne connectée peut aussi
+                      être déposée avant sa mise en ligne.
                     </small>
                   </label>
-                  <label className={styles.field}>
-                    Création
-                    <select
-                      value={originalClaimId}
-                      onChange={(event) => setOriginalClaimId(event.target.value)}
-                    >
-                      <option value="">Nouvelle création originale</option>
-                      {data.claims
-                        .filter(
-                          (c) => !c.originalClaimId && (c.status === 'submitted' || c.status === 'approved'),
-                        )
-                        .map((c) => (
-                          <option key={c.id} value={c.id}>
-                            Même création que {c.postUrl}
-                          </option>
-                        ))}
-                    </select>
-                    <small>
-                      Si tu as déjà déposé cette création sur un autre réseau, sélectionne sa première
-                      publication.
-                    </small>
-                  </label>
-                  <label className={styles.field}>
-                    Où apparaît MaxVideoAI ?
-                    <textarea
-                      required
-                      maxLength={1500}
-                      value={proofNote}
-                      onChange={(event) => setProofNote(event.target.value)}
-                      placeholder="À 0:12, je montre le résultat. Mon lien se trouve…"
-                    />
-                    <small>
-                      Précise ton compte et le passage à regarder. Pour le pilote, indique la déclaration
-                      commerciale et le relevé daté des vues organiques.
-                    </small>
-                  </label>
+                  <details className={space.optional}>
+                    <summary>
+                      Ajouter des détails facultatifs <ChevronDown size={16} aria-hidden="true" />
+                    </summary>
+                    <div className={styles.stack}>
+                      {originals.length > 0 && (
+                        <label className={styles.field}>
+                          Création déjà déposée
+                          <select
+                            value={originalClaimId}
+                            onChange={(event) => setOriginalClaimId(event.target.value)}
+                          >
+                            <option value="">Laisser MaxVideoAI vérifier le rattachement</option>
+                            {originals.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                Même création que {c.postUrl}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                      <label className={styles.field}>
+                        Note pour l’équipe
+                        <textarea
+                          maxLength={1500}
+                          value={proofNote}
+                          onChange={(event) => setProofNote(event.target.value)}
+                          placeholder="Par exemple, MaxVideoAI apparaît à 0:12."
+                        />
+                      </label>
+                    </div>
+                  </details>
                 </div>
                 <p className={space.privacy}>
                   <LockKeyhole size={16} aria-hidden="true" />
                   <span>
-                    Tes indications restent privées. Après validation, la galerie affiche ton compte, ton post
-                    et le relevé de vues daté.
+                    La galerie affiche uniquement les posts validés, le compte auteur et le relevé public
+                    daté. Ta note reste privée.
                   </span>
                 </p>
                 <div className={styles.actions}>

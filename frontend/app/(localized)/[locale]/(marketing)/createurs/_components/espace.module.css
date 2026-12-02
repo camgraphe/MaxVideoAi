@@ -379,3 +379,38 @@
 .recordBody form button {
   justify-self: start;
 }
+
+.optional {
+  padding-block: 0.6rem;
+  border-block: 1px solid var(--hairline);
+}
+.optional summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-height: 2.5rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 550;
+}
+.optional summary::-webkit-details-marker {
+  display: none;
+}
+.optional[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.optional[open] > div {
+  padding-block: 0.55rem;
+}
+.accountFoot > button {
+  margin-top: 0.6rem;
+}
+
+.headActions,
+.headActions button {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}

@@ -5,6 +5,7 @@ import {
   type CreatorClaim,
   type CreatorMember,
 } from '@/lib/creator-rewards-contract';
+import { CreatorInspectionFacts } from '@/components/creator-rewards/CreatorInspectionFacts';
 import { OriginalPostSelect } from './OriginalPostSelect';
 import styles from './review.module.css';
 
@@ -25,7 +26,9 @@ export function CreatorReviewCard({
   onFilter: (userId: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
-  const [decision, setDecision] = useState('approve');
+  const [requestedDecision, setDecision] = useState('approve');
+  const decision =
+    requestedDecision === 'qualify' && claim.automation?.qualifiedAt ? 'approve' : requestedDecision;
   const recent = claim.history.find((review) => review.status === 'approved');
   const evidence = claim.evidence;
   const canReview = ['submitted', 'approved'].includes(claim.status);
@@ -37,15 +40,28 @@ export function CreatorReviewCard({
       return onAction({ action: 'review', claimId: claim.id, decision: 'reject', note });
     if (decision === 'withdraw')
       return onAction({ action: 'review', claimId: claim.id, decision: 'withdraw', note });
+    const original = form.get('original');
+    if (typeof original !== 'string' || !original) return;
+    const originalClaimId = original === 'new' ? null : original;
+    if (decision === 'qualify') {
+      if (!form.has('disclosureAtPublication')) return;
+      return onAction({
+        action: 'qualify',
+        claimId: claim.id,
+        originalClaimId,
+        disclosureAtPublication: true,
+      });
+    }
     const organic = form.get('organicViews')?.toString().trim();
+    const publicViews = form.get('views')?.toString().trim();
     await onAction({
       action: 'review',
       claimId: claim.id,
       decision: 'approve',
       note,
-      originalClaimId: form.get('original') === 'new' ? null : String(form.get('original')),
+      originalClaimId,
       author: String(form.get('author')).trim(),
-      verifiedViews: Number(form.get('views')),
+      verifiedViews: publicViews ? Number(publicViews) : null,
       organicViews: organic ? Number(organic) : null,
       organicEvidence: String(form.get('proof') ?? '').trim(),
       ownershipVerified: form.has('owner'),
@@ -67,7 +83,8 @@ export function CreatorReviewCard({
           Ouvrir le post original ↗
         </a>
       </header>
-      <p>{claim.proofNote}</p>
+      <CreatorInspectionFacts claim={claim} />
+      {claim.proofNote && <p>Indication du créateur · {claim.proofNote}</p>}
       <p>
         Crédits attribués à ce post ·{' '}
         {(claim.awardedCents / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'USD' })}
@@ -112,16 +129,22 @@ export function CreatorReviewCard({
               <strong>
                 {statuses[review.status]} · {date(review.at)}
               </strong>
-              <p>{review.note}</p>
+              {review.note && <p>{review.note}</p>}
               <p>
                 Compte {review.author || '—'} · vues {review.verifiedViews ?? '—'} · organiques{' '}
                 {review.organicViews ?? '—'}
               </p>
+              {review.source === 'youtube-analytics' && (
+                <p>Source · YouTube Analytics de la chaîne connectée.</p>
+              )}
               {review.organicEvidence && <p>{review.organicEvidence}</p>}
               {review.creatorNote && <p>Demande du créateur · {review.creatorNote}</p>}
             </div>
           ))}
         </details>
+      )}
+      {claim.automation?.qualifiedAt && (
+        <p>Création qualifiée le {date(claim.automation.qualifiedAt)} pour le suivi automatique.</p>
       )}
       {canReview && (
         <details className={styles.details} onToggle={(event) => setEditing(event.currentTarget.open)}>
@@ -135,6 +158,9 @@ export function CreatorReviewCard({
                 <option value="approve">
                   {claim.status === 'approved' ? 'Actualiser les vues' : 'Publier après contrôle'}
                 </option>
+                {claim.platform === 'youtube' && !claim.automation?.qualifiedAt && (
+                  <option value="qualify">Qualifier pour le suivi YouTube automatique</option>
+                )}
                 {claim.status === 'submitted' ? (
                   <option value="reject">Refuser</option>
                 ) : (
@@ -142,9 +168,25 @@ export function CreatorReviewCard({
                 )}
               </select>
             </label>
+            {(decision === 'approve' || decision === 'qualify') && editing && (
+              <OriginalPostSelect claim={claim} />
+            )}
+            {decision === 'qualify' && (
+              <>
+                <p>
+                  Vérifiez le contenu et son rattachement à la création. Une fois la vidéo publique, une
+                  chaîne connectée et le suivi YouTube activé permettent de traiter les relevés exploitables
+                  sans ressaisir les compteurs.
+                </p>
+                <label className={styles.check}>
+                  <input name="disclosureAtPublication" type="checkbox" required /> J’ai vérifié la
+                  déclaration commerciale dans la version préparée avant publication ou dans une preuve datée
+                  de sa mise en ligne.
+                </label>
+              </>
+            )}
             {decision === 'approve' && (
               <>
-                {editing && <OriginalPostSelect claim={claim} />}
                 <div className={styles.pair}>
                   <label>
                     Compte auteur public
@@ -152,19 +194,18 @@ export function CreatorReviewCard({
                       name="author"
                       required
                       maxLength={120}
-                      defaultValue={recent?.author ?? ''}
+                      defaultValue={recent?.author ?? evidence.author ?? ''}
                       placeholder="@nom"
                     />
                   </label>
                   <label>
-                    Vues totales vérifiées
+                    Vues publiques vérifiées
                     <input
                       name="views"
                       type="number"
-                      required
                       min={0}
                       step={1}
-                      placeholder="Compteur exact"
+                      placeholder="Laisser vide si le compteur est indisponible"
                     />
                   </label>
                 </div>
@@ -209,12 +250,18 @@ export function CreatorReviewCard({
                 )}
               </>
             )}
-            <label>
-              {decision === 'reject' ? 'Motif visible par le créateur' : 'Note de l’équipe'}
-              <textarea name="note" required={decision !== 'approve'} maxLength={1500} />
-            </label>
+            {decision !== 'qualify' && (
+              <label>
+                {decision === 'reject' ? 'Motif visible par le créateur' : 'Note de l’équipe'}
+                <textarea name="note" required={decision !== 'approve'} maxLength={1500} />
+              </label>
+            )}
             <button type="submit" disabled={busy}>
-              {decision === 'approve' ? 'Valider ce relevé' : 'Enregistrer la décision'}
+              {decision === 'approve'
+                ? 'Valider ce relevé'
+                : decision === 'qualify'
+                  ? 'Qualifier la création'
+                  : 'Enregistrer la décision'}
             </button>
           </form>
         </details>

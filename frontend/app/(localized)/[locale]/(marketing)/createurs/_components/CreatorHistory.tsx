@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, CalendarClock, ChevronDown, History, WalletCards } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
+import { CreatorInspectionFacts } from '@/components/creator-rewards/CreatorInspectionFacts';
 import {
   type CreatorRewardPolicy,
   type CreatorAction,
@@ -111,27 +112,19 @@ function PostRecord({
   busy: boolean;
   onAction: ActionHandler;
 }) {
-  const [note, setNote] = useState('');
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
-  const rewarded = lots.some(
-    (lot) => (lot.kind === 'publication' || lot.kind === 'crosspost') && lot.postId === claim.id,
-  );
+  const bonuses = lots.filter((lot) => lot.kind === 'bonus' && lot.postId === claim.id);
+  const bonusCents = bonuses.reduce((total, lot) => total + lot.amountCents, 0);
+  const latestBonusAt = bonuses
+    .map((lot) => lot.grantedAt)
+    .sort()
+    .at(-1);
   const eligible =
-    rewarded &&
+    policy.eligiblePlatforms.includes(claim.platform) &&
     (!claim.originalClaimId || Boolean(original)) &&
     claim.status === 'approved' &&
     !claim.recheckAt &&
     Date.now() <= Date.parse(original?.submittedAt ?? claim.submittedAt) + policy.observationDays * 86400000;
-  async function recheck(event: FormEvent) {
-    event.preventDefault();
-    if (
-      await onAction(
-        { action: 'requestRecheck', claimId: claim.id, note: note.trim() },
-        'Nouveau relevé demandé.',
-      )
-    )
-      setNote('');
-  }
   return (
     <details className={space.record} open={open}>
       <summary>
@@ -148,14 +141,26 @@ function PostRecord({
         <a className={space.textLink} href={claim.postUrl} target="_blank" rel="noopener noreferrer">
           Ouvrir la publication <ArrowUpRight size={15} aria-hidden="true" />
         </a>
-        <p>
-          <strong>Indications fournies</strong>
-          <br />
-          {claim.proofNote}
-        </p>
+        <CreatorInspectionFacts claim={claim} />
+        {claim.proofNote && (
+          <p>
+            <strong>Ta note</strong>
+            <br />
+            {claim.proofNote}
+          </p>
+        )}
         <p>
           {claim.originalClaimId ? 'Reprise d’une création déjà déposée' : 'Création originale'} ·{' '}
-          {money.format(claim.awardedCents / 100)} attribués à ce post
+          {money.format(claim.awardedCents / 100)} attribués à ce post.
+          {bonusCents > 0 ? (
+            <>
+              {' '}
+              Dont {money.format(bonusCents / 100)} de bonus de vues
+              {latestBonusAt && ` (dernière attribution le ${formatDate(latestBonusAt)})`}.
+            </>
+          ) : (
+            ' Aucun bonus de vues attribué à ce post.'
+          )}
         </p>
         {original && (
           <a className={space.textLink} href={original.postUrl} target="_blank" rel="noopener noreferrer">
@@ -166,16 +171,18 @@ function PostRecord({
           <div key={review.at + index} className={space.review}>
             <strong>{statusName[review.status]}</strong> ·{' '}
             <time dateTime={review.at}>{formatDate(review.at)}</time>
-            {review.verifiedViews !== null && (
+            {review.status === 'approved' && (
               <p>
-                {review.verifiedViews.toLocaleString('fr-FR')} vues vérifiées
-                {review.organicViews !== null
-                  ? `, dont ${review.organicViews.toLocaleString('fr-FR')} organiques`
-                  : ''}
-                .
+                {review.verifiedViews == null
+                  ? 'Compteur public indisponible'
+                  : `${review.verifiedViews.toLocaleString('fr-FR')} vues publiques`}
+                {' · '}
+                {review.organicViews == null
+                  ? 'Vues organiques non établies'
+                  : `${review.source === 'youtube-analytics' ? 'Au moins ' : ''}${review.organicViews.toLocaleString('fr-FR')} vues organiques vérifiées`}
               </p>
             )}
-            {review.note && <p>{review.note}</p>}
+            {review.status === 'rejected' && review.note && <p>{review.note}</p>}
           </div>
         ))}
         {claim.recheckAt && (
@@ -184,21 +191,18 @@ function PostRecord({
           </p>
         )}
         {eligible && (
-          <form onSubmit={recheck} className={styles.stack}>
-            <label className={styles.field}>
-              Nouveau relevé de vues organiques
-              <textarea
-                required
-                maxLength={1500}
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-                placeholder="Indique le nombre, la date et la source du relevé."
-              />
-            </label>
-            <button type="submit" disabled={busy} className={styles.secondary}>
-              Demander une nouvelle vérification
+          <div>
+            <button
+              type="button"
+              disabled={busy}
+              className={styles.secondary}
+              onClick={() =>
+                void onAction({ action: 'requestRecheck', claimId: claim.id }, 'Nouveau relevé demandé.')
+              }
+            >
+              Demander un nouveau relevé
             </button>
-          </form>
+          </div>
         )}
         {['submitted', 'approved'].includes(claim.status) && (
           <div className={styles.actions}>

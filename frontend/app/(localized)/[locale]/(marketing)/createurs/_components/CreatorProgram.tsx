@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { CREATOR_REWARD_POLICY as policy } from '@/lib/creator-rewards-contract';
+import { creatorYouTubeVerificationEnabled } from '@/server/creator-rewards/verification';
 import { editorialPosts, platformNames } from '../_lib/gallery';
 import styles from '../creators.module.css';
 import program from './program.module.css';
@@ -14,6 +15,7 @@ const showcase = ['officiel-pr-074', 'officiel-rs-mamie-parkour-001', 'officiel-
   .flatMap((post) => (post?.image ? [{ ...post, image: post.image }] : []));
 
 export function CreatorProgram() {
+  const youtubeTracking = creatorYouTubeVerificationEnabled();
   const example = policy.viewTiers[Math.min(1, policy.viewTiers.length - 1)];
   const networks = policy.eligiblePlatforms.map((p) => platformNames[p]);
   const [first, second] = networks;
@@ -24,7 +26,7 @@ export function CreatorProgram() {
     {
       label: 'Par création originale',
       amount: policy.originalCents,
-      detail: 'Dès que l’équipe valide ton post.',
+      detail: 'Après vérification de la publication et de son auteur.',
     },
     ...(second
       ? [
@@ -106,21 +108,31 @@ export function CreatorProgram() {
             </div>
           ))}
         </dl>
+        <p>
+          Jusqu’à {policy.monthlyPostLimit} publications récompensées par mois et par créateur, originaux et
+          republications compris. Tu peux toujours déposer d’autres liens.
+        </p>
       </section>
 
       <section className={program.reach} aria-labelledby="titre-bonus">
         <div>
           <h2 id="titre-bonus">Le bonus de vues</h2>
           <p>
-            L’équipe retient le meilleur relevé de vues organiques sur une seule publication de ta création.
-            Quand elle franchit le palier suivant, tu reçois la différence.
+            Le meilleur relevé de vues organiques obtenu sur une seule publication de ta création fixe le
+            bonus. Les vues issues de publicités sont exclues. Si ce relevé atteint un nouveau palier, tu
+            reçois la différence.
+          </p>
+          <p>
+            {youtubeTracking
+              ? 'Sur YouTube, tu peux connecter ta chaîne une fois. MaxVideoAI suit ensuite les vues éligibles de tes vidéos validées. Sur TikTok, Instagram ou sans connexion sociale, l’équipe se charge du contrôle.'
+              : 'L’équipe se charge du contrôle sur YouTube, TikTok et Instagram. Quand le suivi YouTube est activé dans ton espace, il suffit de connecter ta chaîne une fois pour suivre tes vidéos validées.'}
           </p>
         </div>
         <table>
           <caption className="sr-only">Paliers de vues organiques et bonus total par création</caption>
           <thead>
             <tr>
-              <th scope="col">Vues vérifiées</th>
+              <th scope="col">Vues organiques vérifiées</th>
               <th scope="col">Bonus total</th>
             </tr>
           </thead>
@@ -155,8 +167,8 @@ export function CreatorProgram() {
           <li>
             <h3>Relie ton post</h3>
             <p>
-              Dépose l’URL, indique où l’on voit ou entend MaxVideoAI et précise comment vérifier tes vues
-              organiques. Pour une republication, sélectionne ta création d’origine.
+              Colle simplement le lien de la publication. MaxVideoAI vérifie le compte auteur, la mention, le
+              lien personnel, la déclaration commerciale et s’il s’agit d’un original ou d’une republication.
             </p>
           </li>
         </ol>
@@ -168,6 +180,17 @@ export function CreatorProgram() {
             <p>
               Les réseaux éligibles sont {networks.join(', ')}. Tu peux aussi proposer une publication sur X
               pour la galerie à titre volontaire.
+            </p>
+            <p>
+              Sur YouTube, tu peux connecter ta chaîne si l’option est disponible. Tu peux déposer le lien de
+              ta première vidéo avant sa mise en ligne. Si MaxVideoAI observe la déclaration commerciale avant
+              puis après la publication, ou si l’équipe qualifie la création, les vérifications suivantes
+              peuvent déclencher automatiquement les crédits. YouTube Analytics permet de confirmer un minimum
+              de vues organiques. Ton espace distingue ce relevé du compteur public.
+            </p>
+            <p>
+              Le quota mensuel est rattaché à la date du dépôt, en UTC. Demander un nouveau relevé ne consomme
+              pas de place supplémentaire.
             </p>
             <p>
               La bienvenue est valable {policy.welcomeDays} jours. Les crédits de publication et de vues
