@@ -19,8 +19,9 @@ export function CreatorProgram() {
   const example = policy.viewTiers[Math.min(1, policy.viewTiers.length - 1)];
   const networks = policy.eligiblePlatforms.map((p) => platformNames[p]);
   const [first, second] = networks;
+  const exampleIncludesRepost = Boolean(second) && policy.monthlyPostLimit >= 2;
   const exampleTotal =
-    policy.welcomeCents + policy.originalCents + (second ? policy.crosspostCents : 0) + example.bonusCents;
+    policy.welcomeCents + policy.originalCents + (exampleIncludesRepost ? policy.crosspostCents : 0) + example.bonusCents;
   const payments = [
     { label: 'À l’admission', amount: policy.welcomeCents, detail: 'Pour préparer ta première publication.' },
     {
@@ -201,10 +202,10 @@ export function CreatorProgram() {
               Le plafond est de {money(policy.lifetimeCents)} par créateur, avec une enveloppe totale de{' '}
               {money(policy.budgetCents)}. Chaque attribution doit tenir dans les deux plafonds.
             </p>
-            {exampleTotal <= Math.min(policy.budgetCents, policy.lifetimeCents) && (
+            {policy.monthlyPostLimit > 0 && exampleTotal <= Math.min(policy.budgetCents, policy.lifetimeCents) && (
               <p>
                 Par exemple, une première création validée sur {first}
-                {second ? `, reprise sur ${second},` : ''} qui atteint {count(example.minViews)} vues
+                {exampleIncludesRepost ? `, reprise sur ${second},` : ''} qui atteint {count(example.minViews)} vues
                 organiques sur un réseau donne {money(exampleTotal)} de crédits, bienvenue comprise.
               </p>
             )}

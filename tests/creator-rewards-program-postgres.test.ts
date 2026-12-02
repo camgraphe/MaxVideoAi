@@ -142,9 +142,13 @@ test('creator cohort, public approval, incremented awards, account history and w
   const next = await post(owner, link.replace(/67$/, '68'));
   await approve({ claimId: next, organicViews: 10000 });
   assert.equal(await sum(), 2600, 'The fourth distinct post in this month stays unpaid.');
+  const atCapacity = await readCreatorDashboard(owner, sql);
+  assert.equal(atCapacity.member?.monthlyUsage.used, 3);
+  assert.equal(atCapacity.member?.monthlyUsage.limit, CREATOR_REWARD_POLICY.monthlyPostLimit);
   assert.equal(
-    (await readCreatorDashboard(owner, sql)).claims.find((claim) => claim.id === next)?.monthlyLimitReached,
-    true,
+    atCapacity.claims.find((claim) => claim.id === next)?.monthlyLimitReached,
+    atCapacity.member!.monthlyUsage.used >= CREATOR_REWARD_POLICY.monthlyPostLimit,
+    'The dashboard reflects the currently selected catalog even when this test settles at the original rate.',
   );
   // Put a previously funded post in the previous UTC month to exercise a month with one free slot.
   await pg.pool.query(
