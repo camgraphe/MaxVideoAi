@@ -239,6 +239,51 @@ test('a first owned draft and its public release earn the base without counters,
   );
 });
 
+test('a requested bonus waits for organic evidence, settles a zero reading and pays only a verified increase', async (t) => {
+  const c = await setup(t);
+  const key = 'claimview01';
+  const id = await c.post(key);
+  await c.qualify(id);
+  const check = async (organicViews: number | null) => {
+    await c.due(id);
+    return processDueCreatorChecks(c.readings(c.observation(key, {
+      publicViews: 60_000, organicViews, coverage: organicViews === null ? null : coverage,
+    })), id);
+  };
+  const ask = (note: string) => c.tx((q) =>
+    changeOwnPost(q, c.owner, { action: 'requestRecheck', claimId: id, note }));
+  const claim = async () => (await readCreatorDashboard(c.owner, c.db)).claims.find((post) => post.id === id)!;
+
+  await check(0);
+  await ask('Le compteur public a augmenté.');
+  await check(null);
+  await check(null);
+  const pending = await claim();
+  assert.ok(pending.recheckAt);
+  assert.equal(pending.recheckNote, 'Le compteur public a augmenté.');
+  assert.equal(pending.history.filter((review) => review.organicViews === null).length, 1);
+  assert.ok(pending.history.every((review) => review.creatorNote === null));
+  await assert.rejects(ask('Nouvelle tentative'), { code: 'recheck_pending' });
+
+  await check(0);
+  const settled = await claim();
+  assert.equal(settled.recheckAt, null);
+  assert.ok(settled.history.some((review) =>
+    review.organicViews === 0 && review.creatorNote === 'Le compteur public a augmenté.'));
+  assert.deepEqual(await c.issues(), [{ kind: 'publication', amount_cents: 200 }]);
+
+  await check(2_000);
+  await ask('');
+  await check(10_000);
+  await check(10_000);
+  assert.equal((await claim()).recheckAt, null);
+  assert.deepEqual(await c.issues(), [
+    { kind: 'bonus', amount_cents: 200 },
+    { kind: 'bonus', amount_cents: 500 },
+    { kind: 'publication', amount_cents: 200 },
+  ]);
+});
+
 test('public-only, amended disclosure, duplicate or disconnected drafts need intervention; team qualification starts automatic awards', async (t) => {
   const c = await setup(t);
   const key = 'abcdefg0011',

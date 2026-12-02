@@ -376,7 +376,7 @@
   transform: rotate(45deg);
 }
 .lots[open] > summary > svg,
-.record[open] > summary > svg,
+.record > details[open] > summary > svg,
 .optional[open] > summary svg {
   transform: rotate(180deg);
 }
@@ -748,12 +748,54 @@
 .record + .record {
   margin-top: 0.45rem;
 }
-.record[open] {
+.record:has(> details[open]) {
   background: var(--surface);
 }
-.record summary {
-  padding: 0.72rem 0.8rem;
+.recordHead {
+  display: flex;
+  align-items: center;
   gap: 0.7rem;
+  padding: 0.72rem 0.8rem;
+}
+.record > details {
+  margin: 0 0.8rem;
+  border-top: 1px solid var(--desk-rule);
+}
+.record summary {
+  justify-content: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0.4rem;
+  padding: 0.5rem 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+.bonusRequest {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  padding: 0.65rem 0.8rem;
+  margin: 0 0.8rem 0.65rem;
+  background: color-mix(in srgb, var(--desk-amber) 8%, var(--surface));
+  border-radius: 0.65rem;
+}
+.bonusRequest > div {
+  flex: 1 1 15rem;
+}
+.bonusRequest strong {
+  font-size: 0.85rem;
+}
+.bonusRequest p,
+.record .bonusResult {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+.record .bonusResult {
+  margin: 0 0.8rem 0.65rem;
+}
+.bonusRequest button {
+  min-height: 44px;
 }
 .recordIcon {
   width: 35px;
@@ -764,15 +806,18 @@
   flex: 1;
   min-width: 0;
 }
-.recordName strong,
+.recordName h3,
 .recordName small {
   display: block;
 }
-.recordName strong {
-  font-size: 0.9rem;
-  white-space: nowrap;
+.recordName h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  line-height: 1.25;
 }
 .recordName small {
   margin-top: 0.13rem;
@@ -814,7 +859,7 @@
 .recordBody {
   display: grid;
   gap: 0.8rem;
-  padding: 0 clamp(0.85rem, 2vw, 1.35rem) 1.1rem;
+  padding: 0.15rem 0 1.1rem;
   overflow-wrap: anywhere;
 }
 .recordBody .actions {
@@ -988,7 +1033,7 @@
   .pageHead h1 {
     font-size: clamp(2.05rem, 7.6vw, 2.7rem);
   }
-  .record summary {
+  .recordHead {
     gap: 0.4rem;
   }
   .empty .textLink {

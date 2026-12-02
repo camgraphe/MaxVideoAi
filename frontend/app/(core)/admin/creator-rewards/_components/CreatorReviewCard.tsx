@@ -1,10 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import {
-  CREATOR_REWARD_POLICY as policy,
-  type CreatorAdminAction,
-  type CreatorClaim,
-  type CreatorMember,
-} from '@/lib/creator-rewards-contract';
+import type { CreatorAdminAction, CreatorAdminClaim } from '@/lib/creator-rewards-contract';
 import { CreatorInspectionFacts } from '@/components/creator-rewards/CreatorInspectionFacts';
 import { OriginalPostSelect } from './OriginalPostSelect';
 import styles from './review.module.css';
@@ -14,13 +9,11 @@ const statuses = { submitted: 'À vérifier', approved: 'Publié', rejected: 'Re
 
 export function CreatorReviewCard({
   claim,
-  member,
   busy,
   onAction,
   onFilter,
 }: {
-  claim: CreatorClaim;
-  member?: CreatorMember;
+  claim: CreatorAdminClaim;
   busy: boolean;
   onAction: (action: CreatorAdminAction) => Promise<void>;
   onFilter: (userId: string) => void;
@@ -92,15 +85,13 @@ export function CreatorReviewCard({
       <button className={styles.textButton} type="button" onClick={() => onFilter(claim.userId)}>
         Voir les antécédents de ce compte →
       </button>
-      {member && (
-        <p>
-          {member.admittedAt ? 'Membre admis' : 'Candidature en attente'} · Lien personnel{' '}
-          <code>{member.trackingPath}</code>
-        </p>
-      )}
+      <p>
+        {claim.reviewAccount.admitted ? 'Membre admis' : 'Candidature en attente'} · Lien personnel{' '}
+        <code>{claim.reviewAccount.trackingPath}</code>
+      </p>
       {claim.recheckAt && (
         <p className={styles.highlight}>
-          Nouveau relevé demandé le {date(claim.recheckAt)}. {claim.recheckNote}
+          Vérification du bonus demandée le {date(claim.recheckAt)}. {claim.recheckNote}
         </p>
       )}
       <details className={styles.details} open={claim.status === 'submitted'}>
@@ -149,7 +140,7 @@ export function CreatorReviewCard({
       {canReview && (
         <details className={styles.details} onToggle={(event) => setEditing(event.currentTarget.open)}>
           <summary>
-            {claim.status === 'approved' ? 'Actualiser le relevé ou retirer le post' : 'Examiner le dépôt'}
+            {claim.recheckAt ? 'Examiner la demande de bonus' : claim.status === 'approved' ? 'Actualiser le relevé ou retirer le post' : 'Examiner le dépôt'}
           </summary>
           <form className={styles.form} onSubmit={submit}>
             <label>
@@ -217,7 +208,7 @@ export function CreatorReviewCard({
                   <input name="brand" type="checkbox" required /> J’ai contrôlé la présence de MaxVideoAI dans
                   la publication.
                 </label>
-                {(member?.policy ?? policy).eligiblePlatforms.includes(claim.platform) && (
+                {claim.reviewAccount.platformEligible && (
                   <>
                     <label className={styles.check}>
                       <input name="link" type="checkbox" /> J’ai vérifié le lien personnel publié dans le post

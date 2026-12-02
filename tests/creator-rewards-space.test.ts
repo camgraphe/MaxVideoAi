@@ -76,6 +76,7 @@ test('creator can submit just a link, inspect measured views and request a new r
       },
     ],
   };
+  let respondToRecheck = () => { data.claims[0].recheckAt = now; };
   const calls: unknown[] = [];
   const youtubeCalls: unknown[] = [];
   const dom = new JSDOM('<div id="root"></div>', {
@@ -100,7 +101,11 @@ test('creator can submit just a link, inspect measured views and request a new r
         });
       }
       assert.equal(url, '/api/creator-rewards');
-      if (init.body) calls.push(JSON.parse(String(init.body)));
+      if (init.body) {
+        const action = JSON.parse(String(init.body));
+        calls.push(action);
+        if (action.action === 'requestRecheck') respondToRecheck();
+      }
       return Response.json(data);
     },
   })) {
@@ -189,8 +194,44 @@ test('creator can submit just a link, inspect measured views and request a new r
   assert.ok(doc.querySelector('a[href="#mes-depots"]'));
   const button = (label: string) =>
     [...doc.querySelectorAll('button')].find((item) => item.textContent?.trim() === label)!;
-  await act(async () => button('Demander un nouveau relevé').click());
+  assert.equal(button('Vérifier mon bonus'), undefined, 'an unfunded post over the quota offers only a views check');
+  assert.ok(button('Actualiser mes vues'));
+  data.claims[0].monthlyLimitReached = false;
+  data.claims[0].awardedCents = 200;
+  data.claims.push({ ...data.claims[0], id: 'repost', originalClaimId: 'one', platform: 'instagram', awardedCents: 550 });
+  data.lots[1].postId = 'repost';
+  await act(async () => button('Actualiser').click());
+  const record = doc.getElementById('publication-one')!.closest('article')!;
+  assert.match(record.textContent!, /Prochain palier · 10\s000 vues organiques/);
+  assert.match(record.textContent!, /2,00\s*\$US de crédits supplémentaires/);
+  assert.equal(record.querySelector('details')?.open, false);
+  assert.equal(button('Vérifier mon bonus').closest('details'), null, 'the claim action remains available outside the collapsed details');
+  await act(async () => button('Vérifier mon bonus').click());
   assert.deepEqual(calls[1], { action: 'requestRecheck', claimId: 'one' });
+  assert.match(doc.body.textContent!, /Ta demande de vérification a été enregistrée/);
+  assert.match(record.textContent!, /Vérification demandée/);
+  assert.doesNotMatch(record.textContent!, /Vérifier mon bonus/);
+  data.claims[0].recheckAt = null;
+  data.claims[0].history.unshift({ ...data.claims[0].history[0], creatorNote: '', organicViews: 2400 });
+  await act(async () => button('Actualiser').click());
+  assert.match(record.textContent!, /Dernière demande vérifiée/);
+  assert.match(record.textContent!, /Aucun nouveau palier confirmé sur ce post/);
+  respondToRecheck = () => {
+    data.claims[0].history.unshift({ ...data.claims[0].history[0], organicViews: 12500 });
+    data.claims[0].awardedCents += 200;
+    data.lots.push({ ...data.lots[1], claimId: 'reward-three', postId: 'one', amountCents: 200 });
+  };
+  await act(async () => button('Vérifier mon bonus').click());
+  assert.match(doc.body.textContent!, /Ton portefeuille a reçu 2\s*\$ de bonus/);
+  assert.match(record.textContent!, /Cette création a déjà reçu 7,00\s*\$US de bonus/);
+  assert.doesNotMatch(record.textContent!, /Aucun nouveau palier/);
+  assert.match(record.textContent!, /Prochain palier · 50\s000/);
+  respondToRecheck = () => { data.claims[0].history.unshift({ ...data.claims[0].history[0] }); };
+  await act(async () => button('Vérifier mon bonus').click());
+  assert.match(doc.body.textContent!, /Aucun crédit supplémentaire attribué/);
+  assert.match(record.textContent!, /Aucun nouveau palier confirmé sur ce post/);
+  data.claims.pop();
+  data.claims[0].history.splice(1);
   assert.match(doc.body.textContent!, /Chaîne de test/);
   await act(async () => button('Déconnecter la chaîne').click());
   assert.deepEqual(youtubeCalls, [{ action: 'disconnect' }]);
@@ -208,13 +249,19 @@ test('creator can submit just a link, inspect measured views and request a new r
   await act(async () => button('En vérification').click());
   assert.equal(button('En vérification').getAttribute('aria-pressed'), 'true');
   assert.equal(history.querySelectorAll('details').length, 1);
-  assert.match(history.querySelector('summary')!.textContent!, /En vérification/);
+  assert.match(history.querySelector('article header')!.textContent!, /En vérification/);
   assert.equal(history.querySelector('details')?.open, true);
   await act(async () => button('Toutes').click());
   assert.equal(history.querySelectorAll('details').length, 2);
+  data.member!.issuedCents = data.member!.policy!.lifetimeCents;
+  await act(async () => button('Actualiser').click());
+  assert.equal(button('Vérifier mon bonus'), undefined, 'the next bonus must fit the remaining personal allowance');
+  assert.ok(button('Actualiser mes vues'));
+  data.member!.issuedCents = 0;
   data.member!.admittedAt = null;
   await act(async () => button('Actualiser').click());
   assert.match(doc.body.textContent!, /Candidature en cours/);
+  assert.equal(button('Vérifier mon bonus'), undefined, 'a pending member can only refresh the views');
   assert.match(doc.body.textContent!, /L’équipe étudie ta candidature/);
   data.member = null;
   data.claims = [];

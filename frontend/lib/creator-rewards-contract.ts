@@ -108,9 +108,12 @@ export interface CreatorDashboard {
   claims: CreatorClaim[];
   lots: CreatorLot[];
 }
+export interface CreatorAdminClaim extends CreatorClaim {
+  reviewAccount: { admitted: boolean; trackingPath: string; platformEligible: boolean };
+}
 export interface CreatorAdminDashboard {
   members: CreatorMember[];
-  claims: CreatorClaim[];
+  claims: CreatorAdminClaim[];
   /** Continue reading older records with ?offset=. */
   nextOffset: number | null;
 }

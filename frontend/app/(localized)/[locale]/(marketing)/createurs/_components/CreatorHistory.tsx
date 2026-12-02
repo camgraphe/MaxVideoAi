@@ -3,11 +3,13 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarClock,
+  Clock3,
   ChevronDown,
   Film,
   History,
   Layers3,
   Link2,
+  ScanEye,
   Plus,
   Video,
   WalletCards,
@@ -17,6 +19,7 @@ import { CreatorCreditModels } from '@/components/creator-rewards/CreatorCreditM
 import { CREATOR_CREDIT_MODELS } from '@/lib/creator-credit-engines';
 import { CreatorInspectionFacts } from '@/components/creator-rewards/CreatorInspectionFacts';
 import {
+  getCreatorViewBonus,
   type CreatorRewardPolicy,
   type CreatorAction,
   type CreatorClaim,
@@ -142,12 +145,16 @@ function PostRecord({
   busy,
   onAction,
   policy,
+  remainingAllowanceCents,
   original,
+  workBonusCents,
   open,
 }: {
   open: boolean;
   original?: CreatorClaim;
+  workBonusCents: number;
   policy: CreatorRewardPolicy;
+  remainingAllowanceCents: number;
   claim: CreatorClaim;
   lots: CreatorLot[];
   busy: boolean;
@@ -160,133 +167,213 @@ function PostRecord({
     .map((lot) => lot.grantedAt)
     .sort()
     .at(-1);
+  const nextTier = policy.viewTiers
+    .filter((tier) => tier.bonusCents > workBonusCents)
+    .sort((a, b) => a.minViews - b.minViews)[0];
+  const lastRequestIndex = claim.history.findIndex((review) => review.creatorNote != null);
+  const lastRequest = claim.history[lastRequestIndex];
+  const lastRequestedViews = lastRequest?.status === 'approved' ? lastRequest.organicViews : null;
+  const previousReading =
+    lastRequestIndex >= 0
+      ? claim.history
+          .slice(lastRequestIndex + 1)
+          .find((review) => review.status === 'approved' && review.organicViews != null)
+      : undefined;
+  const sameOrLowerTier =
+    lastRequestedViews != null &&
+    getCreatorViewBonus(policy, lastRequestedViews) <=
+      getCreatorViewBonus(policy, previousReading?.organicViews ?? 0);
   const eligible =
     policy.eligiblePlatforms.includes(claim.platform) &&
     (!claim.originalClaimId || Boolean(original)) &&
     claim.status === 'approved' &&
     !claim.recheckAt &&
     Date.now() <= Date.parse(original?.submittedAt ?? claim.submittedAt) + policy.observationDays * 86400000;
+  const claimableTier =
+    eligible && !claim.monthlyLimitReached && nextTier && nextTier.bonusCents - workBonusCents <= remainingAllowanceCents
+      ? nextTier
+      : undefined;
   return (
-    <details className={space.record} open={open}>
-      <summary>
+    <article className={space.record} aria-labelledby={`publication-${claim.id}`}>
+      <header className={space.recordHead}>
         <span className={space.recordIcon}>
           <Video size={18} aria-hidden="true" />
         </span>
-        <span className={space.recordName}>
-          <strong>
+        <div className={space.recordName}>
+          <h3 id={`publication-${claim.id}`}>
             {claim.evidence.title ||
               (claim.originalClaimId ? 'Republication' : 'Publication') +
                 ' sur ' +
                 platformNames[claim.platform]}
-          </strong>
+          </h3>
           <small>
             {platformNames[claim.platform]} ·{' '}
             <time dateTime={claim.submittedAt}>{formatDate(claim.submittedAt)}</time>
           </small>
-        </span>
+        </div>
         <span className={space.tag} data-status={claim.status}>
           {statusName[claim.status]}
         </span>
         {claim.awardedCents > 0 && (
           <strong className={space.recordAward}>{money.format(claim.awardedCents / 100)}</strong>
         )}
-        <ChevronDown size={16} aria-hidden="true" />
-      </summary>
-      <div className={space.recordBody}>
-        <a className={space.textLink} href={claim.postUrl} target="_blank" rel="noopener noreferrer">
-          Ouvrir la publication <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
-        <CreatorInspectionFacts claim={claim} />
-        {claim.proofNote && (
-          <p>
-            <strong>Ta note</strong>
-            <br />
-            {claim.proofNote}
-          </p>
-        )}
-        <p>
-          {claim.originalClaimId ? 'Reprise d’une création déjà déposée' : 'Création originale'} ·{' '}
-          {money.format(claim.awardedCents / 100)} attribués à ce post.
-          {bonusCents > 0 ? (
-            <>
-              {' '}
-              Dont {money.format(bonusCents / 100)} de bonus de vues
-              {latestBonusAt && ` (dernière attribution le ${formatDate(latestBonusAt)})`}.
-            </>
-          ) : (
-            ' Aucun bonus de vues attribué à ce post.'
-          )}
-        </p>
-        {original && (
-          <a className={space.textLink} href={original.postUrl} target="_blank" rel="noopener noreferrer">
-            Voir le post original <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-        )}
-        {claim.history.map((review, index) => (
-          <div key={review.at + index} className={space.review}>
-            <strong>{statusName[review.status]}</strong> ·{' '}
-            <time dateTime={review.at}>{formatDate(review.at)}</time>
-            {review.status === 'approved' && (
-              <p>
-                {review.verifiedViews == null
-                  ? 'Compteur public indisponible'
-                  : `${review.verifiedViews.toLocaleString('fr-FR')} vues publiques`}
-                {' · '}
-                {review.organicViews == null
-                  ? 'Vues organiques non établies'
-                  : `${review.source === 'youtube-analytics' ? 'Au moins ' : ''}${review.organicViews.toLocaleString('fr-FR')} vues organiques vérifiées`}
-              </p>
-            )}
-            {review.status === 'rejected' && review.note && <p>{review.note}</p>}
-          </div>
-        ))}
-        {claim.recheckAt && (
-          <p className={space.feedback}>
-            Nouveau relevé demandé le {formatDate(claim.recheckAt)}. {claim.recheckNote}
-          </p>
-        )}
-        {eligible && (
+      </header>
+      {claim.recheckAt ? (
+        <div className={space.bonusRequest} role="status">
+          <Clock3 size={17} aria-hidden="true" />
           <div>
+            <strong>Vérification demandée</strong>
+            <p>
+              Demande reçue le <time dateTime={claim.recheckAt}>{formatDate(claim.recheckAt)}</time>. Tu
+              retrouveras le résultat ici.
+            </p>
+            {claim.recheckNote && <p>{claim.recheckNote}</p>}
+          </div>
+        </div>
+      ) : (
+        <>
+          {lastRequest?.status === 'approved' && (
+            <p className={space.bonusResult}>
+              Dernière demande vérifiée le <time dateTime={lastRequest.at}>{formatDate(lastRequest.at)}</time>
+              .{' '}
+              {lastRequestedViews == null
+                ? 'Les vues organiques restent à confirmer.'
+                : `${lastRequest.source === 'youtube-analytics' ? 'Au moins ' : ''}${lastRequestedViews.toLocaleString('fr-FR')} vues organiques vérifiées.`}
+              {sameOrLowerTier && ' Aucun nouveau palier confirmé sur ce post.'}
+              {workBonusCents > 0 &&
+                ` Cette création a déjà reçu ${money.format(workBonusCents / 100)} de bonus.`}
+            </p>
+          )}
+          {claimableTier && (
+            <div className={space.bonusRequest}>
+              <div>
+                <strong>
+                  Prochain palier · {claimableTier.minViews.toLocaleString('fr-FR')} vues organiques
+                </strong>
+                <p>
+                  Jusqu’à {money.format((claimableTier.bonusCents - workBonusCents) / 100)} de crédits
+                  supplémentaires à ce palier.
+                </p>
+              </div>
+              <button
+                type="button"
+                className={space.quietButton}
+                disabled={busy}
+                onClick={() =>
+                  void onAction(
+                    { action: 'requestRecheck', claimId: claim.id },
+                    'Vérification du bonus demandée.',
+                  )
+                }
+              >
+                <ScanEye size={16} aria-hidden="true" /> Vérifier mon bonus
+              </button>
+            </div>
+          )}
+        </>
+      )}
+      <details open={open}>
+        <summary>
+          Vues et crédits de la publication <ChevronDown size={15} aria-hidden="true" />
+        </summary>
+        <div className={space.recordBody}>
+          <a className={space.textLink} href={claim.postUrl} target="_blank" rel="noopener noreferrer">
+            Ouvrir la publication <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+          <CreatorInspectionFacts claim={claim} />
+          {claim.proofNote && (
+            <p>
+              <strong>Ta note</strong>
+              <br />
+              {claim.proofNote}
+            </p>
+          )}
+          <p>
+            {claim.originalClaimId ? 'Reprise d’une création déjà déposée' : 'Création originale'} ·{' '}
+            {money.format(claim.awardedCents / 100)} attribués à ce post.
+            {bonusCents > 0 ? (
+              <>
+                {' '}
+                Dont {money.format(bonusCents / 100)} de bonus de vues
+                {latestBonusAt && ` (dernière attribution le ${formatDate(latestBonusAt)})`}.
+              </>
+            ) : (
+              ' Aucun bonus de vues attribué à ce post.'
+            )}
+          </p>
+          {original && (
+            <a className={space.textLink} href={original.postUrl} target="_blank" rel="noopener noreferrer">
+              Voir le post original <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          )}
+          {claim.history.map((review, index) => (
+            <div key={review.at + index} className={space.review}>
+              <strong>{statusName[review.status]}</strong> ·{' '}
+              <time dateTime={review.at}>{formatDate(review.at)}</time>
+              {review.status === 'approved' && (
+                <p>
+                  {review.verifiedViews == null
+                    ? 'Compteur public indisponible'
+                    : `${review.verifiedViews.toLocaleString('fr-FR')} vues publiques`}
+                  {' · '}
+                  {review.organicViews == null
+                    ? 'Vues organiques non établies'
+                    : `${review.source === 'youtube-analytics' ? 'Au moins ' : ''}${review.organicViews.toLocaleString('fr-FR')} vues organiques vérifiées`}
+                </p>
+              )}
+              {review.status === 'rejected' && review.note && <p>{review.note}</p>}
+            </div>
+          ))}
+          {claimableTier && (
+            <p>
+              Si plusieurs paliers sont franchis, le plus élevé confirmé fixe le bonus de la création. Les
+              crédits déjà attribués pour ses vues sont déduits.
+            </p>
+          )}
+          {eligible && !claimableTier && (
             <button
               type="button"
               disabled={busy}
-              className={space.quietButton}
+              className={space.textLink}
               onClick={() =>
-                void onAction({ action: 'requestRecheck', claimId: claim.id }, 'Nouveau relevé demandé.')
+                void onAction(
+                  { action: 'requestRecheck', claimId: claim.id },
+                  'Vérification des vues demandée.',
+                )
               }
             >
-              Demander un nouveau relevé
+              Actualiser mes vues
             </button>
-          </div>
-        )}
-        {['submitted', 'approved'].includes(claim.status) && (
-          <div className={space.actions}>
-            {confirmWithdraw ? (
-              <>
-                <span>Retirer ce post de ton espace public ?</span>
-                <button
-                  type="button"
-                  className={space.quietButton}
-                  disabled={busy}
-                  onClick={() =>
-                    void onAction({ action: 'withdraw', claimId: claim.id }, 'Publication retirée.')
-                  }
-                >
-                  Confirmer le retrait
+          )}
+          {['submitted', 'approved'].includes(claim.status) && (
+            <div className={space.actions}>
+              {confirmWithdraw ? (
+                <>
+                  <span>Retirer ce post de ton espace public ?</span>
+                  <button
+                    type="button"
+                    className={space.quietButton}
+                    disabled={busy}
+                    onClick={() =>
+                      void onAction({ action: 'withdraw', claimId: claim.id }, 'Publication retirée.')
+                    }
+                  >
+                    Confirmer le retrait
+                  </button>
+                  <button type="button" onClick={() => setConfirmWithdraw(false)}>
+                    Annuler
+                  </button>
+                </>
+              ) : (
+                <button type="button" className={space.quietButton} onClick={() => setConfirmWithdraw(true)}>
+                  Retirer ce post
                 </button>
-                <button type="button" onClick={() => setConfirmWithdraw(false)}>
-                  Annuler
-                </button>
-              </>
-            ) : (
-              <button type="button" className={space.quietButton} onClick={() => setConfirmWithdraw(true)}>
-                Retirer ce post
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-    </details>
+              )}
+            </div>
+          )}
+        </div>
+      </details>
+    </article>
   );
 }
 
@@ -296,16 +383,25 @@ export function PostHistory({
   busy,
   onAction,
   policy,
+  remainingAllowanceCents,
   submit,
 }: {
   submit: boolean;
   policy: CreatorRewardPolicy;
+  remainingAllowanceCents: number;
   claims: CreatorClaim[];
   lots: CreatorLot[];
   busy: boolean;
   onAction: ActionHandler;
 }) {
   const byId = new Map(claims.map((claim) => [claim.id, claim]));
+  const workBonuses = new Map<string, number>();
+  for (const lot of lots) {
+    const workId = lot.postId && byId.get(lot.postId)?.workId;
+    if (lot.kind === 'bonus' && workId) {
+      workBonuses.set(workId, (workBonuses.get(workId) ?? 0) + lot.amountCents);
+    }
+  }
   const [selected, setSelected] = useState<CreatorClaim['status'] | 'all'>('all');
   const statuses = (Object.keys(statusName) as CreatorClaim['status'][]).filter((status) =>
     claims.some((claim) => claim.status === status),
@@ -367,6 +463,8 @@ export function PostHistory({
             policy={policy}
             original={claim.originalClaimId ? byId.get(claim.originalClaimId) : undefined}
             claim={claim}
+            workBonusCents={workBonuses.get(claim.workId) ?? 0}
+            remainingAllowanceCents={remainingAllowanceCents}
             lots={lots}
             busy={busy}
             onAction={onAction}

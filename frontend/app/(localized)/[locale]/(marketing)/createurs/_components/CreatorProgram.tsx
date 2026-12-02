@@ -75,7 +75,7 @@ export function CreatorProgram({ showConditions = false }: { showConditions?: bo
           <div>
             <h3>Vues prises en compte</h3>
             <p>Le meilleur relevé organique sur une seule publication détermine le bonus de la création. Les vues publicitaires sont exclues. Au palier suivant, tu reçois la différence.</p>
-            <p>Tu peux demander un nouveau relevé pendant les {policy.observationDays} jours suivant le dépôt de l’original, sans utiliser une nouvelle place dans le quota mensuel.</p>
+            <p>Tes vues ont augmenté ? Dans « Mes publications », ouvre le post validé et choisis « Vérifier mon bonus ». Tu peux le faire pendant les {policy.observationDays} jours suivant le dépôt de l’original. Cette demande ne consomme aucune place dans ton quota mensuel.</p>
           </div>
           {policy.eligiblePlatforms.includes('youtube') && (
             <div>

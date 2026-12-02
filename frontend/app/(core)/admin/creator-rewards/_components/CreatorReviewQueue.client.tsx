@@ -145,7 +145,7 @@ export function CreatorReviewQueue() {
               >
                 <option value="all">Tous les dépôts de la page</option>
                 <option value="submitted">À vérifier</option>
-                <option value="recheck">Relevé demandé</option>
+                <option value="recheck">Vérifications de bonus demandées</option>
                 <option value="approved">Publiés</option>
                 <option value="rejected">Refusés</option>
                 <option value="withdrawn">Retirés</option>
@@ -158,7 +158,6 @@ export function CreatorReviewQueue() {
                 <CreatorReviewCard
                   key={claim.id + ':' + claim.history.length}
                   claim={claim}
-                  member={data.members.find((member) => member.userId === claim.userId)}
                   busy={busy}
                   onAction={act}
                   onFilter={filterUser}

@@ -23,12 +23,26 @@ import {
 import { parseCreatorPostUrl, tikTokShareUrl } from '@/lib/creator-post-url';
 import { creatorRequest, CreatorRequestError } from '@/lib/creator-rewards-client';
 import { platformNames } from '../_lib/gallery';
+import { creditAmount } from '../_lib/program-estimate';
 import { CreatorAccess } from './CreatorAccess';
 import { CreatorAccount } from './CreatorAccount';
 import { PostHistory, WalletLots } from './CreatorHistory';
 import ui from './espace.module.css';
 
 const api = '/api/creator-rewards';
+
+function bonusNotice(previous: CreatorDashboard, current: CreatorDashboard, postId: string) {
+  const post = current.claims.find((claim) => claim.id === postId);
+  if (!post || post.status !== 'approved') return 'Le suivi de ta publication a été actualisé.';
+  if (post.recheckAt) return 'Ta demande de vérification a été enregistrée.';
+  const known = new Set(previous.lots.map((lot) => lot.claimId));
+  const added = current.lots
+    .filter((lot) => lot.kind === 'bonus' && lot.postId === postId && !known.has(lot.claimId))
+    .reduce((sum, lot) => sum + lot.amountCents, 0);
+  if (added > 0) return `Ton portefeuille a reçu ${creditAmount(added)} de bonus de vues supplémentaires.`;
+  return 'Vérification terminée. Aucun crédit supplémentaire attribué.';
+}
+
 export function CreatorSpace({ submit }: { submit: boolean }) {
   const [data, setData] = useState<CreatorDashboard | null>(null);
   const [guest, setGuest] = useState(false);
@@ -99,8 +113,9 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
     setNotice('');
     setError('');
     try {
-      setData(await creatorRequest<CreatorDashboard>(api, action));
-      setNotice(success);
+      const updated = await creatorRequest<CreatorDashboard>(api, action);
+      setData(updated);
+      setNotice(action.action === 'requestRecheck' && data ? bonusNotice(data, updated, action.claimId) : success);
       return true;
     } catch (e) {
       onError(e);
@@ -329,6 +344,7 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
           </div>
           <PostHistory
             policy={memberPolicy}
+            remainingAllowanceCents={data.member?.admittedAt ? memberPolicy.lifetimeCents - data.member.issuedCents : 0}
             claims={data.claims}
             lots={data.lots}
             busy={busy}

@@ -121,6 +121,14 @@ test('creator cohort, public approval, incremented awards, account history and w
     tx((q) => changeOwnPost(q, 'other', { action: 'withdraw', claimId: id })),
     /introuvable/,
   );
+  await approve({ organicViews: 0 });
+  await approve({ organicViews: 0 });
+  const checked = (await readCreatorDashboard(owner, sql)).claims.find((claim) => claim.id === id)!;
+  assert.equal(checked.recheckAt, null);
+  const zeroReadings = checked.history.filter((review) => review.organicViews === 0);
+  assert.equal(zeroReadings.length, 1);
+  assert.equal(zeroReadings[0].creatorNote, 'Updated proof');
+  assert.equal(await sum(), 1000);
   await approve({ organicViews: 5800 });
   assert.equal(await sum(), 1000);
   const otherId = await post('creator-B', link);
@@ -229,6 +237,37 @@ test('creator cohort, public approval, incremented awards, account history and w
     ),
     5,
   );
+
+  await t.test('an older post queued for bonus verification appears before fifty newer submissions', async () => {
+    const queueOwner = 'creator-B';
+    const olderPost = await post(queueOwner, 'https://www.instagram.com/reel/returning/');
+    await pg.pool.query(
+      "UPDATE creator_reward_posts SET status='approved', submitted_at=now()-interval '1 day' WHERE id=$1",
+      [olderPost],
+    );
+    await pg.pool.query(
+      `INSERT INTO creator_reward_posts(id,user_id,platform,post_key,canonical_url,proof_note,evidence)
+       SELECT gen_random_uuid(),$1,'instagram','instagram:new-'||n,'https://www.instagram.com/reel/new-'||n||'/','','{}'
+       FROM generate_series(1,51) n`,
+      [queueOwner],
+    );
+    const before = await readAdminDashboard(0, queueOwner, sql);
+    assert.ok(!before.claims.some((claim) => claim.id === olderPost));
+    await tx((q) => changeOwnPost(q, queueOwner, { action: 'requestRecheck', claimId: olderPost }));
+    const after = await readAdminDashboard(0, queueOwner, sql);
+    assert.equal(after.claims[0].id, olderPost);
+    assert.ok(after.claims[0].recheckAt);
+    assert.equal(after.nextOffset, 50);
+    await pg.pool.query(
+      `INSERT INTO creator_reward_members(user_id,tracking_code)
+       SELECT 'new-applicant-'||n,'queue-fixture-'||n FROM generate_series(1,51) n`,
+    );
+    const globalQueue = await readAdminDashboard(0, null, sql);
+    assert.ok(!globalQueue.members.some((member) => member.userId === queueOwner));
+    assert.equal(globalQueue.claims[0].id, olderPost);
+    assert.equal(globalQueue.claims[0].reviewAccount.trackingPath, after.members[0].trackingPath);
+    assert.equal(globalQueue.claims[0].reviewAccount.platformEligible, true);
+  });
 });
 
 test('failed wallet grant rolls back cohort admission and issue, then retries cleanly', async (t) => {
@@ -327,10 +366,15 @@ test('earlier posts require a qualifying review after admission, zero base rates
     );
   await review(original, 'originalhandle', 2500, true);
   await tx((q) => admitPilotMember(q, owner, 'admin'));
-  // An admitted policy snapshot can have zero base awards while still paying view bonuses.
+  // The earlier editorial review and the admission may be only microseconds apart.
   await pg.pool.query(
-    `UPDATE creator_reward_members SET policy=policy||'{"originalCents":0,"crosspostCents":0}'::jsonb WHERE user_id=$1`,
-    [owner],
+    `WITH earlier AS (
+      UPDATE creator_reward_reviews SET reviewed_at=date_trunc('milliseconds',reviewed_at)+interval '1 microsecond'
+      WHERE post_id=$2 RETURNING reviewed_at
+    )
+    UPDATE creator_reward_members SET admitted_at=earlier.reviewed_at+interval '1 microsecond',
+      policy=policy||'{"originalCents":0,"crosspostCents":0}'::jsonb FROM earlier WHERE user_id=$1`,
+    [owner, original],
   );
   assert.equal(await total(owner), 300);
   await review(original, 'originalhandle', 2500, true);

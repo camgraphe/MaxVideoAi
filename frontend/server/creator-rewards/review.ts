@@ -20,6 +20,7 @@ type PostRow = {
   status: string;
   submitted_at: Date;
   recheck_note: string | null;
+  recheck_at: Date | null;
   original_post_id: string | null;
   qualification_at: Date | null;
   first_qualified_at: Date | null;
@@ -70,11 +71,11 @@ export async function reviewPost(
   // Every modification of a creator's posts locks their membership first, so that a parent
   // cannot be withdrawn or regrouped between checking its status and awarding the crosspost.
   const [member] = await tx.query<{
-    admitted_at: Date | null;
+    admitted_at: string | null;
     policy: CreatorRewardPolicy | null;
   }>(
     `
-    SELECT m.admitted_at,m.policy FROM creator_reward_members m JOIN creator_reward_posts p ON p.user_id=m.user_id
+    SELECT m.admitted_at::text AS admitted_at,m.policy FROM creator_reward_members m JOIN creator_reward_posts p ON p.user_id=m.user_id
     WHERE p.id=$1 FOR UPDATE OF m`,
     [action.claimId],
   );
@@ -129,6 +130,8 @@ export async function reviewPost(
         'Cette publication ou cette diffusion sur le même réseau a déjà été qualifiée.',
       );
   }
+  // A public count can verify publication while the requested organic report is still arriving.
+  const completeRecheck = adminId !== 'youtube-analytics' || approval?.organicViews != null;
   const fields = [
     post.id,
     adminId,
@@ -142,7 +145,7 @@ export async function reviewPost(
     !!approval,
     approval?.disclosureVerified ?? false,
     approval?.linkVerified ?? false,
-    post.recheck_note,
+    completeRecheck && post.recheck_at ? post.recheck_note ?? '' : null,
     approval?.disclosureVerified && approval.linkVerified ? member.admitted_at : null,
   ];
   // One audit event for identical retries. A requested recheck or a changed reading always records a new observation.
@@ -162,7 +165,9 @@ export async function reviewPost(
   if (review) {
     try {
       await tx.query(
-        `UPDATE creator_reward_posts SET status=$2,original_post_id=$3,recheck_note=NULL,recheck_at=NULL,
+        `UPDATE creator_reward_posts SET status=$2,original_post_id=$3,
+        recheck_note=CASE WHEN $5 THEN NULL ELSE recheck_note END,
+        recheck_at=CASE WHEN $5 THEN NULL ELSE recheck_at END,
         first_qualified_at=CASE WHEN $4 THEN COALESCE(first_qualified_at,clock_timestamp()) ELSE first_qualified_at END WHERE id=$1`,
         [
           post.id,
@@ -173,6 +178,7 @@ export async function reviewPost(
             approval?.disclosureVerified &&
             approval.linkVerified
           ),
+          completeRecheck,
         ],
       );
     } catch (error) {
