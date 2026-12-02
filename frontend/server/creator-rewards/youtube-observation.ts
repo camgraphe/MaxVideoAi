@@ -43,7 +43,7 @@ const isoDay = (time: number) => pacificDate.format(new Date(time));
 const shiftDay = (date: string, days: number) =>
   new Date(Date.parse(date + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
 
-function reportDates(window: CreatorYouTubeWindow, checkedAt: string) {
+export function getCreatorYouTubeReportDates(window: Pick<CreatorYouTubeWindow, 'startAt' | 'endAt'>, checkedAt: string) {
   const start = Date.parse(window.startAt),
     end = Math.min(Date.parse(window.endAt), Date.parse(checkedAt));
   if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end) return null;
@@ -111,7 +111,7 @@ async function nativeDiscovery(
   checkedAt: string,
   publicViews: number,
 ) {
-  const dates = reportDates(window, checkedAt);
+  const dates = getCreatorYouTubeReportDates(window, checkedAt);
   if (!dates) return null;
   // Reports can lag. Use only a date explicitly returned by the video's native daily report.
   const daily = await report(token, channel, video, dates.startDate, dates.endDate, 'day');
