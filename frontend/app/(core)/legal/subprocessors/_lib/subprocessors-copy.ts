@@ -22,7 +22,7 @@ export const PAGE_COPY = {
   "en": {
     "title": "Service providers",
     "intro": "The services below receive data needed for the features you use. AI providers depend on the selected model and route, including any fallback; they do not all receive every request.",
-    "lastUpdated": "Information updated: 23 November 2026",
+    "lastUpdated": "Information updated: 2 December 2026",
     "columns": {
       "provider": "Provider",
       "service": "Purpose",
@@ -33,7 +33,7 @@ export const PAGE_COPY = {
   "fr": {
     "title": "Prestataires",
     "intro": "Les services ci-dessous reçoivent les données nécessaires aux fonctionnalités utilisées. Les fournisseurs IA dépendent du modèle et du parcours, y compris un éventuel secours ; tous ne reçoivent pas chaque demande.",
-    "lastUpdated": "Informations mises à jour : 23 novembre 2026",
+    "lastUpdated": "Informations mises à jour : 2 décembre 2026",
     "columns": {
       "provider": "Prestataire",
       "service": "Finalité",
@@ -44,7 +44,7 @@ export const PAGE_COPY = {
   "es": {
     "title": "Proveedores",
     "intro": "Los servicios siguientes reciben los datos necesarios para las funciones utilizadas. Los proveedores de IA dependen del modelo y de la ruta, incluido un posible servicio de respaldo; no todos reciben cada solicitud.",
-    "lastUpdated": "Información actualizada: 23 de noviembre de 2026",
+    "lastUpdated": "Información actualizada: 2 de diciembre de 2026",
     "columns": {
       "provider": "Proveedor",
       "service": "Finalidad",
@@ -105,6 +105,11 @@ export const SUBPROCESSORS = {
       "provider": "Fal.ai · BytePlus ModelArk · Alibaba Model Studio · Kling · Luma · Google Vertex AI · OpenAI",
       "service": "Media generation, depending on model and route",
       "data": "Prompts, settings, supplied references, results and request identifiers."
+    },
+    {
+      "provider": "Topaz Labs",
+      "service": "Video focus correction",
+      "data": "Selected video or excerpt, including any audio track in the supplied clip, correction settings, processed video and request identifiers."
     },
     {
       "provider": "Google Analytics / Ads / Tag Manager",
@@ -169,6 +174,11 @@ export const SUBPROCESSORS = {
       "data": "Prompts, réglages, références fournies, résultats et identifiants de demande."
     },
     {
+      "provider": "Topaz Labs",
+      "service": "Correction de la mise au point vidéo",
+      "data": "Vidéo ou extrait sélectionné, avec sa piste audio le cas échéant, réglages de correction, vidéo traitée et identifiants de demande."
+    },
+    {
       "provider": "Google Analytics / Ads / Tag Manager",
       "service": "Mesure d’audience et attribution",
       "data": "Navigation, événements d’usage/achat et identifiants de navigateur/session ; traceurs non essentiels soumis au consentement. Voir la notice cookies."
@@ -229,6 +239,11 @@ export const SUBPROCESSORS = {
       "provider": "Fal.ai · BytePlus ModelArk · Alibaba Model Studio · Kling · Luma · Google Vertex AI · OpenAI",
       "service": "Generación de medios según el modelo y la ruta",
       "data": "Prompts, ajustes, referencias aportadas, resultados e identificadores de solicitud."
+    },
+    {
+      "provider": "Topaz Labs",
+      "service": "Corrección del enfoque de vídeo",
+      "data": "Vídeo o fragmento seleccionado, incluida su pista de audio si la tiene, ajustes de corrección, vídeo procesado e identificadores de solicitud."
     },
     {
       "provider": "Google Analytics / Ads / Tag Manager",
