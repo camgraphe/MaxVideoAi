@@ -40,7 +40,7 @@ async function issueReward(tx: TransactionQueryExecutor, policy: CreatorRewardPo
   );
   if (
     totals.personal + award.cents > policy.lifetimeCents ||
-    totals.overall + award.cents > policy.budgetCents
+    totals.overall + award.cents > CREATOR_REWARD_POLICY.budgetCents
   )
     return false;
   const [issue] = await tx.query<{ id: string }>(

@@ -6,7 +6,11 @@ import {
   createQueryExecutor,
   type TransactionQueryExecutor,
 } from '../frontend/src/lib/db';
-import type { CreatorAdminAction, CreatorEvidence } from '../frontend/lib/creator-rewards-contract';
+import {
+  CREATOR_REWARD_POLICY,
+  type CreatorAdminAction,
+  type CreatorEvidence,
+} from '../frontend/lib/creator-rewards-contract';
 import { parseCreatorPostUrl } from '../frontend/server/creator-rewards/evidence';
 import { parseReviewAction } from '../frontend/server/creator-rewards/input';
 import {
@@ -316,4 +320,105 @@ test('earlier posts require a qualifying review after admission, zero base rates
     { user_id: owner, status: 'withdrawn' },
     { user_id: 'other', status: 'submitted' },
   ]);
+});
+
+test('all cohorts share the active global stop while earlier members keep their own rates and ceiling', async (t) => {
+  const pg = await startDisposablePostgres('creator-budget-versions');
+  t.after(() => pg.cleanup());
+  await createPaidGenerationTestSchema(pg.pool);
+  for (const file of ['111_creator_wallet.sql', '112_creator_rewards_program.sql'])
+    await pg.pool.query(readFileSync('neon/migrations/' + file, 'utf8'));
+  const tx = <T>(fn: (q: TransactionQueryExecutor) => Promise<T>) => withDbTransaction(fn, { pool: pg.pool });
+  const current = CREATOR_REWARD_POLICY;
+  // Historical cohort had a larger budget, higher personal ceiling, and no welcome grant.
+  // Leave precisely one current original award in the global budget after its first publication.
+  const legacy = {
+    ...current,
+    version: 'historical-pilot',
+    budgetCents: 50000,
+    lifetimeCents: 40000,
+    originalCents: current.budgetCents - current.welcomeCents - current.originalCents,
+    welcomeCents: 0,
+  };
+  await tx(async (q) => {
+    await registerMember(q, 'legacy');
+    await q.query(
+      "UPDATE creator_reward_members SET admitted_at=now(),admitted_by='admin',policy_version=$1,policy=$2::jsonb WHERE user_id='legacy'",
+      [legacy.version, JSON.stringify(legacy)],
+    );
+    await registerMember(q, 'current');
+    await admitCreator(q, 'current', 'admin');
+  });
+  const evidence: CreatorEvidence = {
+    status: 'manual',
+    source: 'manual',
+    checkedAt: new Date().toISOString(),
+    title: null,
+    author: null,
+    text: null,
+    views: null,
+    publishedAt: null,
+    brandMention: false,
+    brandLink: false,
+    creatorLink: false,
+  };
+  for (const [user, id] of [
+    ['legacy', 'abcdefgh123'],
+    ['current', 'abcdefgh124'],
+  ]) {
+    const post = await tx((q) =>
+      recordCreatorPost(
+        q,
+        user,
+        parseCreatorPostUrl('https://youtu.be/' + id)!,
+        'Shown in caption',
+        evidence,
+      ),
+    );
+    await tx((q) =>
+      reviewPost(q, 'admin', {
+        action: 'review',
+        decision: 'approve',
+        claimId: post,
+        author: user,
+        note: '',
+        verifiedViews: 50000,
+        organicViews: 50000,
+        organicEvidence: 'Creator analytics',
+        ownershipVerified: true,
+        brandVerified: true,
+        disclosureVerified: true,
+        linkVerified: true,
+      }),
+    );
+  }
+  const issues = (
+    await pg.pool.query(
+      'SELECT user_id,policy_version,kind,amount_cents FROM creator_reward_issues ORDER BY user_id,kind',
+    )
+  ).rows;
+  assert.deepEqual(issues, [
+    {
+      user_id: 'current',
+      policy_version: current.version,
+      kind: 'publication',
+      amount_cents: current.originalCents,
+    },
+    {
+      user_id: 'current',
+      policy_version: current.version,
+      kind: 'welcome',
+      amount_cents: current.welcomeCents,
+    },
+    {
+      user_id: 'legacy',
+      policy_version: legacy.version,
+      kind: 'publication',
+      amount_cents: legacy.originalCents,
+    },
+  ]);
+  assert.equal(
+    issues.reduce((total, row) => total + row.amount_cents, 0),
+    current.budgetCents,
+  );
 });
