@@ -1,0 +1,91 @@
+/**
+ * Start the actual Next application with disposable PostgreSQL and locally signed
+ * fixture accounts. The persona chooser only exists in this development process.
+ * Run from an isolated checkout with pnpm exec tsx scripts/creator-rewards-preview.ts.
+ */
+import { spawn, type ChildProcess } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { startStudioAuthFixture, STUDIO_FIXTURE_NON_ADMIN, STUDIO_FIXTURE_OWNERS } from '../tests/helpers/studio-auth-fixture';
+import { startDisposablePostgres, createPaidGenerationTestSchema } from '../tests/helpers/disposable-postgres';
+import { createStudioPreviewEnvironment } from './_lib/studio-preview-environment.mjs';
+
+async function main() {
+  const appPort = Number(process.argv[2] ?? 44620);
+  if (!Number.isInteger(appPort) || appPort < 1024 || appPort > 65533) throw Error('Specify a local port between 1024 and 65533.');
+  const appOrigin = 'http://127.0.0.1:' + appPort;
+  const chooserOrigin = 'http://127.0.0.1:' + (appPort+1);
+  const frontend = resolve('frontend');
+  for (const dir of ['.', frontend]) {
+    for (const file of ['.env', '.env.local', '.env.development', '.env.development.local']) {
+      if (existsSync(resolve(dir, file))) throw Error('Use an isolated checkout without Next environment files.');
+    }
+  }
+  const database = await startDisposablePostgres('creator-preview');
+  let child: ChildProcess | undefined;
+  let auth: Awaited<ReturnType<typeof startStudioAuthFixture>> | undefined;
+  let chooser: ReturnType<typeof createServer> | undefined;
+  let closing = false;
+  async function close() {
+    if (closing) return;
+    closing = true;
+    child?.kill();
+    chooser?.closeAllConnections();
+    chooser?.close();
+    await auth?.close();
+    await database.cleanup();
+  }
+  try {
+    await createPaidGenerationTestSchema(database.pool);
+    for (const migration of ['111_creator_wallet.sql','112_creator_rewards_program.sql']) {
+      await database.pool.query(readFileSync(resolve('neon/migrations', migration),'utf8'));
+    }
+    await database.pool.query('CREATE TABLE user_roles (user_id text, role text)');
+    await database.pool.query('INSERT INTO user_roles VALUES ($1, $2)',[STUDIO_FIXTURE_OWNERS[0],'admin']);
+    auth = await startStudioAuthFixture({appOrigin});
+    const fixture = auth;
+    const personas = new Map([
+      ['/creator', {id: STUDIO_FIXTURE_NON_ADMIN, destination: '/fr/createurs?vue=credits'}],
+      ['/team', {id: STUDIO_FIXTURE_OWNERS[0], destination: '/admin/creator-rewards'}],
+    ]);
+    chooser = createServer((req,res) => {
+      res.setHeader('Cache-Control','no-store');
+      res.setHeader('Content-Security-Policy',"default-src 'none'; form-action 'self'; frame-ancestors 'none'");
+      res.setHeader('Referrer-Policy','no-referrer');
+      if (req.headers.host !== new URL(chooserOrigin).host) { res.writeHead(400).end(); return; }
+      if (req.method === 'GET' && req.url === '/') {
+        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(
+          '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Essayer le programme Créateurs</title><h1>Essayer le programme Créateurs</h1><p>Comptes de démonstration et base de données locale. Les décisions et les crédits disparaissent à l’arrêt du serveur.</p><form action="/creator" method="post"><button>Entrer comme créateur</button></form><p></p><form action="/team" method="post"><button>Entrer comme membre de l’équipe</button></form></html>'
+        );
+        return;
+      }
+      const persona = personas.get(req.url ?? '');
+      if (req.method !== 'POST' || req.headers.origin !== chooserOrigin || !persona) { res.writeHead(403).end(); return; }
+      const session = fixture.createSession(persona.id);
+      res.setHeader('Set-Cookie',fixture.cookiesFor(session).map(c => c.name+'='+c.value+'; Path=/; SameSite=Lax'));
+      res.writeHead(303, {Location:appOrigin + persona.destination}).end();
+    });
+    await new Promise<void>((ok, fail) => {
+      chooser!.once('error', fail);
+      chooser!.listen(appPort+1,'127.0.0.1',ok);
+    });
+    const runtime = createRequire(resolve(frontend, 'package.json')).resolve('next/dist/bin/next');
+    child = spawn(process.execPath,[runtime,'dev','--hostname','127.0.0.1','--port',String(appPort)],{
+      cwd: frontend, stdio: 'inherit',
+      env: {
+        ...createStudioPreviewEnvironment({port:appPort,executable:process.execPath,inherited:process.env}),
+        CREATOR_REWARDS_ENABLED:'1', DATABASE_URL:database.databaseUrl,
+        NEXT_PUBLIC_SUPABASE_URL:auth.origin,NEXT_PUBLIC_SUPABASE_ANON_KEY:auth.anonKey,
+        SUPABASE_SERVICE_ROLE_KEY:auth.serviceRoleKey, NEXT_PUBLIC_ENV_LABEL:'Programme créateurs · essai local',
+      },
+    });
+    child.once('error', async error => { console.error(error.message); process.exitCode = 1; await close(); });
+    child.once('exit', async code => { process.exitCode = code ?? 0; await close(); });
+    process.once('SIGINT',close); process.once('SIGTERM',close);
+    console.log('Galerie ' + appOrigin+'/fr/createurs\nComptes de démonstration '+chooserOrigin);
+  } catch (error) { await close(); throw error; }
+}
+
+main().catch(error => { console.error(error); process.exitCode=1; });
