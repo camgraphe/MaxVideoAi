@@ -142,12 +142,11 @@ test('one caller-owned video executor locks, reserves the wallet, and inserts wi
   try {
     const { createInitialVideoJobInExecutor } = await import('../frontend/app/api/generate/_lib/initial-video-job');
     const calls: string[] = [];
+    const lockKeys: unknown[] = [];
     const executor = {
-      async query<TRecord>(sql: string) {
+      async query<TRecord>(sql: string, values?: readonly unknown[]) {
         calls.push(sql);
-        if (/ORDER BY id[\s\S]*FOR UPDATE/i.test(sql)) {
-          return [{ id: 'wallet-lock' }] as TRecord[];
-        }
+        if (sql.includes('pg_advisory_xact_lock')) lockKeys.push(values?.[0]);
         if (/WITH receipts AS/i.test(sql)) {
           return [
             {
@@ -162,9 +161,11 @@ test('one caller-owned video executor locks, reserves the wallet, and inserts wi
       },
     } as TransactionQueryExecutor;
 
-    const result = await createInitialVideoJobInExecutor(executor, videoParams());
+    const params = videoParams();
+    const result = await createInitialVideoJobInExecutor(executor, params);
     assert.deepEqual(result, { kind: 'created', walletChargeReserved: true });
     assert.match(calls[0], /pg_advisory_xact_lock/);
+    assert.deepEqual(lockKeys, [params.jobId, 'wallet:user-1']);
     assert.equal(calls.filter((sql) => /WITH receipts AS/i.test(sql)).length, 1);
     assert.equal(calls.filter((sql) => /INSERT INTO app_jobs/i.test(sql)).length, 1);
     assert.equal(

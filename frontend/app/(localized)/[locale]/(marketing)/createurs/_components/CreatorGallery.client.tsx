@@ -40,6 +40,7 @@ function GalleryCard({
             src={post.image}
             fill
             alt=""
+            aria-hidden="true"
             sizes={
               layout === "lead"
                 ? "(max-width: 700px) 40vw, 22vw"

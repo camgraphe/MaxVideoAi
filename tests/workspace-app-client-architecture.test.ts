@@ -22,7 +22,7 @@ test('workspace app client delegates bootstrap data and copy orchestration', () 
   const entry = readFileSync(entryPath, 'utf8');
   const page = readFileSync('frontend/app/(core)/(workspace)/app/page.tsx', 'utf8');
   assert.match(page, /import WorkspaceEntry from '\.\/WorkspaceEntry'/);
-  assert.match(entry, /const app = useWorkspaceAppBootstrap\(\)/);
+  assert.match(entry, /const app = useWorkspaceAppBootstrap\(props\.creatorMode\)/);
   assert.match(entry, /lazy\(\(\) => import\('\.\/AppClient'\)\)/);
   assert.match(entry, /<WorkspaceBootSurface initialPreviewGroup=\{props\.initialPreviewGroup\}/);
   assert.match(entry, /<AppClient[^>]*app=\{app\}/);

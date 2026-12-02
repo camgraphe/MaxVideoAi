@@ -53,7 +53,10 @@
   .marketing-header-with-creators :is(.marketing-header-brand-group,.marketing-header-account) {gap:10px}
   .marketing-header-with-creators a[data-analytics-cta-name="marketing_nav_start_app"] {padding-inline:12px}
 }
-@media(min-width:1200px) and (max-width:1259px){
+@media(min-width:1024px) and (max-width:1199px){
+  .marketing-header-with-creators .marketing-header-brand > span {display:none}
+}
+@media(min-width:1200px) and (max-width:1359px){
   .marketing-header-with-creators .marketing-desktop-nav {gap:14px;font-size:13px}
 }
 .marketing-menu-subnav a {min-height:42px;align-content:center}

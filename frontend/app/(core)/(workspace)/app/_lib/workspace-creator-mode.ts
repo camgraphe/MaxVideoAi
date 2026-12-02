@@ -1,5 +1,5 @@
 import { creatorCreditGenerationEligible } from '@/lib/creator-credit-engines';
-import type { EngineCaps, EngineInputField, Mode } from '@/types/engines';
+import type { EngineCaps, EngineInputField } from '@/types/engines';
 
 export function creatorWorkspaceEngines(engines: EngineCaps[]): EngineCaps[] {
   return engines.flatMap(engine => {
@@ -7,12 +7,15 @@ export function creatorWorkspaceEngines(engines: EngineCaps[]): EngineCaps[] {
     const resolutions = engine.resolutions.filter(eligible);
     if (!resolutions.length || engine.availability === 'paused' || engine.availability === 'waitlist') return [];
 
-    const modeCaps = { ...engine.modeCaps };
-    const modes = engine.modes.filter((mode: Mode) => {
-      const caps = modeCaps[mode];
-      if (!caps?.resolution) return true;
+    const modeCaps = engine.modeCaps && { ...engine.modeCaps };
+    const modes = engine.modes.filter(mode => {
+      const caps = modeCaps?.[mode];
+      if (!modeCaps || !caps?.resolution) return true;
       const allowed = caps.resolution.filter(r => resolutions.some(value => value === r));
-      if (!allowed.length) return false;
+      if (!allowed.length) {
+        delete modeCaps[mode];
+        return false;
+      }
       modeCaps[mode] = { ...caps, resolution: allowed };
       return true;
     });

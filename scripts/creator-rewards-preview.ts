@@ -3,7 +3,7 @@
  * fixture accounts. The persona chooser only exists in this development process.
  * Run from an isolated checkout with pnpm exec tsx scripts/creator-rewards-preview.ts.
  */
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -47,15 +47,21 @@ async function main() {
     await database.cleanup();
   }
   try {
+    const migrate = (file: string) => database.pool.query(readFileSync(resolve('neon/migrations', file), 'utf8'));
     await createPaidGenerationTestSchema(database.pool);
+    await migrate('00_create_profiles.sql');
+    execFileSync(resolve('frontend/node_modules/.bin/tsx'), [
+      '--tsconfig', 'frontend/tsconfig.json', 'scripts/bootstrap-application-schema.ts', '--allow-local-postgres-test',
+    ], {
+      env: { PATH: process.env.PATH, NODE_ENV: 'test', APPLICATION_DATABASE_URL: database.databaseUrl },
+      stdio: 'inherit',
+    });
     for (const migration of [
-      '00_create_profiles.sql',
       '01_legal_documents.sql',
       '04_profiles_timestamps.sql',
-      '08_admin_controls.sql',
-      '09_engine_settings.sql',
       '12_app_settings.sql',
-      '27_pricing_admin_cockpit.sql',
+      '45_generation_timing_samples.sql',
+      '46_generation_provider_timing.sql',
       '54_customer_tariff_cells.sql',
       '55_customer_tariff_versions.sql',
       '99_legal_adult_eligibility.sql',
@@ -64,9 +70,8 @@ async function main() {
       '113_creator_youtube_connections.sql',
       '114_creator_reward_verification.sql',
     ]) {
-      await database.pool.query(readFileSync(resolve('neon/migrations', migration), 'utf8'));
+      await migrate(migration);
     }
-    await database.pool.query('CREATE TABLE user_roles (user_id text, role text)');
     await database.pool.query('INSERT INTO user_roles VALUES ($1, $2)', [STUDIO_FIXTURE_OWNERS[0], 'admin']);
     auth = await startStudioAuthFixture({ appOrigin });
     const fixture = auth;

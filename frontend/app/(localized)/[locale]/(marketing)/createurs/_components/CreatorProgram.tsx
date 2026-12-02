@@ -78,6 +78,7 @@ export function CreatorProgram() {
                 <Image
                   src={post.image}
                   alt=""
+                  aria-hidden="true"
                   fill
                   priority={index === 1}
                   sizes="(max-width: 700px) 34vw, (max-width: 1279px) 19vw, 220px"

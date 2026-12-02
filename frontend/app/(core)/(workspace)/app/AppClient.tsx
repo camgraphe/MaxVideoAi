@@ -1,7 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-import { creatorWorkspaceCopy } from './_lib/workspace-creator-mode';
 import type { WorkspaceEntryProps } from './WorkspaceEntry';
 import { getWorkspaceAppLoadState } from './_components/WorkspaceAppLoadState';
 import { WorkspaceAppReadyView } from './_components/WorkspaceAppReadyView';
@@ -297,22 +295,14 @@ export default function AppClientPage({
     setSharedPrompt: routeForm.setSharedPrompt,
   });
   const loadState = getWorkspaceAppLoadState({
-    authLoading: app.authLoading,
-    engineCount: app.engines.length,
-    enginesError: app.enginesError,
+    app,
     hasForm: activeDraft.ready && Boolean(routeForm.form) && !videoSettings.sharedVideoImportPending,
     hasSelectedEngine: Boolean(composer.selectedEngine),
     initialPreviewFallbackGroup: previewState.initialPreviewFallbackGroup,
     initialPreviewPosterSrc: previewState.compositePreviewPosterSrc,
-    isLoading: app.isLoading,
-    loadEnginesError: app.workspaceCopy.errors.loadEngines,
-    noEnginesError: app.creatorMode ? creatorWorkspaceCopy[app.uiLocale].empty : app.workspaceCopy.errors.noEngines,
   });
   return (
     <>
-      {app.creatorMode && loadState && !app.isLoading && !app.engines.length && (
-        <Link className="block p-3 text-center underline" href="/app" prefetch={false}>{creatorWorkspaceCopy[app.uiLocale].exit}</Link>
-      )}
       {loadState}
       <WorkspaceAppReadyView
         seedanceDraftWorkflowEnabled={seedanceDraftWorkflowEnabled}

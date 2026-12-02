@@ -1,20 +1,28 @@
 /** Browser smoke for the two local services started by scripts/creator-rewards-preview.ts. */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { chromium, expect } from '@playwright/test';
+import { chromium, expect as browserExpect } from '@playwright/test';
 
 const port = Number(process.argv[2] ?? 44620);
 assert.ok(Number.isInteger(port) && port > 1023 && port < 65534, 'Expected a local preview port');
 const site = 'http://127.0.0.1:' + port;
 const chooser = 'http://127.0.0.1:' + (port + 1);
 const browser = await chromium.launch();
+const expect = browserExpect.configure({ timeout: 30_000 });
+
+// The real development server compiles each route on its first browser visit.
+async function newPreviewPage(options) {
+  const page = await browser.newPage(options);
+  page.setDefaultTimeout(90_000);
+  return page;
+}
 
 const modelRows = (section) => section.locator('dl > div').allTextContents();
 let publicModelRows;
 
 try {
   for (const width of [390, 1440]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    const page = await newPreviewPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(site + '/fr/createurs', { waitUntil: 'domcontentloaded' });
     const menu = page.getByRole('navigation', { name: 'Rubrique créateurs' });
     await expect(menu.getByRole('link', { name: 'Le programme' })).toHaveAttribute('aria-current', 'page');
@@ -76,7 +84,7 @@ try {
 
   const models = JSON.parse(await readFile(new URL('../../frontend/config/creator-credit-models.json', import.meta.url), 'utf8'));
   if (models.length > 0) {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const page = await newPreviewPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const submissions = [];
     page.on('request', (req) => {
       if (req.method() === 'POST' && new URL(req.url()).pathname === '/api/generate') submissions.push(req.url());
@@ -107,8 +115,10 @@ try {
     const last = models[0].resolutions.at(-1);
     await page.getByText(last, { exact: true }).last().click();
     await expect(resolution).toContainText(last);
+    await page.getByRole('button', { name: 'Open MaxVideoAI menu' }).click();
     await page.getByRole('button', { name: 'Change workspace language' }).click();
     await page.getByRole('menuitemradio', { name: /Français/ }).click();
+    await page.getByRole('button', { name: /Fermer ×/ }).click();
     await expect(page.getByText('Mode créateur', { exact: true })).toBeVisible();
     await expect(page).toHaveURL(/[?&]creator=1/);
     await page.getByRole('link', { name: 'Quitter le mode créateur' }).click();
@@ -118,7 +128,7 @@ try {
   }
 
   for (const role of ['creator', 'admin']) {
-    const page = await browser.newPage();
+    const page = await newPreviewPage();
     await page.goto(chooser);
     await page
       .getByRole('button', {

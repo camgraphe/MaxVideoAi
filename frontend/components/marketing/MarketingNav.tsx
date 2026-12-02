@@ -284,7 +284,8 @@ export function MarketingNav({ navigation: { links, dropdowns }, initialEmail = 
           <Link
             href="/"
             prefetch={false}
-            className="flex items-center gap-1.5 text-text-primary whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:gap-2"
+            aria-label={brand}
+            className="marketing-header-brand flex items-center gap-1.5 text-text-primary whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:gap-2"
           >
             <Image
               src="/assets/branding/logo-mark.svg"

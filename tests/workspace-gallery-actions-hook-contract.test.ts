@@ -48,7 +48,7 @@ test('guest starter boot and explicit guided selection use the gallery action ow
   assert.doesNotMatch(appSource, /suppressGuidedSampleAutoApply/);
   assert.match(hookSource, /handleGalleryGroupAction\(target, 'open', \{ autoPlayPreview: true \}\)/);
   assert.match(hookSource, /handleGalleryGroupAction\(firstSample, 'open', \{ automaticStarter: true \}\)/);
-  assert.match(appSource, /guestStarterReady: app.authStatus === 'loggedOut' && activeDraft.ready/);
+  assert.match(appSource, /guestStarterReady: !app\.creatorMode && app.authStatus === 'loggedOut' && activeDraft.ready/);
   assert.match(appSource, /!draft.hasStoredFormRef.current && !draft.fromVideoId && !draft.requestedJobId/);
   assert.match(appSource, /!draft.effectiveRequestedEngineId/);
   assert.match(appSource, /!draft.effectiveRequestedEngineToken && !draft.effectiveRequestedMode/);

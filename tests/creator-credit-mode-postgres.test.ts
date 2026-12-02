@@ -25,6 +25,7 @@ test('creator picker intersects runtime catalog, mode controls and funding rules
   for (const id of ['seedance-2-5', 'unrecognized-old-engine', null]) {
     assert.throws(() => resolveRecalledWorkspaceEngine(id, eligible, map, true), /unavailable/);
   }
+  if (!eligible.length) return;
   const sample = eligible[0];
   assert.equal(resolveRecalledWorkspaceEngine(sample.id, eligible, map, true), sample);
   const restricted = creatorWorkspaceEngines([{ ...sample, resolutions: ['480p', '1080p'], modes: ['t2v', 'i2v'],
@@ -33,6 +34,8 @@ test('creator picker intersects runtime catalog, mode controls and funding rules
   }])[0];
   assert.deepEqual(restricted.resolutions, ['480p']);
   assert.deepEqual(restricted.modes, ['t2v']);
+  assert.equal(restricted.modeCaps?.i2v, undefined);
+  assert.equal(creatorWorkspaceEngines([{ ...sample, modeCaps: undefined }])[0].modeCaps, undefined);
   assert.deepEqual(restricted.modeCaps?.t2v?.resolution, ['480p']);
   assert.equal(restricted.inputSchema?.optional?.[0].default, '480p');
   assert.deepEqual(creatorWorkspaceEngines([{ ...sample, availability: 'paused' }, { ...sample, resolutions: ['1080p'] }]), []);

@@ -1,41 +1,40 @@
 'use client';
 
+import Link from 'next/link';
 import type { VideoGroup } from '@/types/video-groups';
+import { creatorWorkspaceCopy } from '../_lib/workspace-creator-mode';
+import type { useWorkspaceAppBootstrap } from '../_hooks/useWorkspaceAppBootstrap';
 import { WorkspaceBootSurface } from './WorkspaceBootSurface';
 
 type WorkspaceAppLoadStateOptions = {
-  authLoading: boolean;
-  engineCount: number;
-  enginesError?: Error | null;
+  app: Pick<ReturnType<typeof useWorkspaceAppBootstrap>,
+    'authLoading' | 'creatorMode' | 'engines' | 'enginesError' | 'isLoading' | 'uiLocale' | 'workspaceCopy'>;
   hasForm: boolean;
   hasSelectedEngine: boolean;
   initialPreviewFallbackGroup: VideoGroup | null;
   initialPreviewPosterSrc: string | null;
-  isLoading: boolean;
-  loadEnginesError: string;
-  noEnginesError: string;
 };
 
 export function shouldShowWorkspaceBootSurface({
   authLoading,
   engineCount,
   isLoading,
-}: Pick<WorkspaceAppLoadStateOptions, 'authLoading' | 'engineCount' | 'isLoading'>): boolean {
+}: { authLoading: boolean; engineCount: number; isLoading: boolean }): boolean {
   return engineCount === 0 && (authLoading || isLoading);
 }
 
 export function getWorkspaceAppLoadState({
-  authLoading,
-  engineCount,
-  enginesError,
+  app,
   hasForm,
   hasSelectedEngine,
   initialPreviewFallbackGroup,
   initialPreviewPosterSrc,
-  isLoading,
-  loadEnginesError,
-  noEnginesError,
 }: WorkspaceAppLoadStateOptions) {
+  const { authLoading, enginesError, isLoading } = app;
+  const engineCount = app.engines.length;
+  const creatorCopy = app.creatorMode ? creatorWorkspaceCopy[app.uiLocale] : null;
+  const { loadEngines: loadEnginesError, noEngines } = app.workspaceCopy.errors;
+  const noEnginesError = creatorCopy?.empty ?? noEngines;
   if (shouldShowWorkspaceBootSurface({ authLoading, engineCount, isLoading })) {
     return (
       <WorkspaceBootSurface
@@ -45,10 +44,15 @@ export function getWorkspaceAppLoadState({
     );
   }
 
+  const exitLink = creatorCopy && (
+    <Link href="/app" prefetch={false} className="underline">{creatorCopy.exit}</Link>
+  );
+
   if (enginesError && engineCount === 0) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-bg text-state-warning">
-        {loadEnginesError}: {enginesError.message}
+      <main className="flex min-h-screen flex-col items-center justify-center gap-2 bg-bg text-state-warning">
+        <span>{loadEnginesError}: {enginesError.message}</span>
+        {exitLink}
       </main>
     );
   }
@@ -64,8 +68,9 @@ export function getWorkspaceAppLoadState({
     }
 
     return (
-      <main className="flex min-h-screen items-center justify-center bg-bg text-text-secondary">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-2 bg-bg text-text-secondary">
         {noEnginesError}
+        {exitLink}
       </main>
     );
   }

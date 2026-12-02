@@ -30,7 +30,7 @@ test('workspace shell, notice, preview composition, and route navigation are own
   assert.match(appSource, /<WorkspaceAppReadyView/);
   assert.match(appSource, /useWorkspaceNotice\(\)/);
   assert.match(appSource, /useWorkspacePreviewState\(\{/);
-  assert.match(appSource, /useWorkspaceRouteNavigation\(\)/);
+  assert.match(appSource, /useWorkspaceRouteNavigation\(app\.creatorMode\)/);
 
   assert.doesNotMatch(appSource, /authFetch/);
   assert.doesNotMatch(appSource, /useRouter/);

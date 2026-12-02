@@ -6,11 +6,7 @@ import { ensureBillingSchema } from '@/lib/schema';
 import { manualAdminCreditExclusionClause } from '@/server/admin-metrics/admin-topup-filter';
 import type { AdminMetrics } from '@/lib/admin/types';
 import { loadEngineUsageRows } from '@/server/admin-metrics/admin-metrics-engine-usage';
-import {
-  buildBehaviorMetrics,
-  buildFunnelMetrics,
-  buildHealthMetrics,
-} from '@/server/admin-metrics/admin-metrics-shaping';
+import { buildBehaviorMetrics, buildFunnelMetrics, buildHealthMetrics } from '@/server/admin-metrics/admin-metrics-shaping';
 import {
   buildEmptyMetrics,
   coerceNumber,
