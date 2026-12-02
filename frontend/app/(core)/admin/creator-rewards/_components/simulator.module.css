@@ -65,3 +65,12 @@
   margin-top: 1rem;
   font-weight: 600;
 }
+
+.cohort {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  margin-block: 1rem;
+}
+.cohort dt { font-size: .8rem; }
+.cohort dd { margin: .25rem 0 0; font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }

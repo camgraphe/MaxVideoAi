@@ -6,7 +6,11 @@ import { useState } from 'react';
 import { ArrowRight, Link2, CircleCheck } from 'lucide-react';
 import s from './program.module.css';
 
-export function CreatorPublishingGuide({ networks, youtubeTracking }: { networks: { key: string; label: string }[]; youtubeTracking: boolean }) {
+export function CreatorPublishingGuide({ networks, youtubeTracking, localPreview }: {
+  networks: { key: string; label: string }[];
+  youtubeTracking: boolean;
+  localPreview: boolean;
+}) {
   const ready = useCreatorControlsReady();
   const [selected, select] = useState(networks.find(item => item.key === 'youtube') ?? networks[0]);
   return (
@@ -40,6 +44,9 @@ export function CreatorPublishingGuide({ networks, youtubeTracking }: { networks
           <Link className={s.textAction} href="?vue=relier">Relier un post <ArrowRight size={17} aria-hidden="true" /></Link>
         </>
       ) : <p>Aucun réseau ouvert aux récompenses de publication pour le moment.</p>}
+      {localPreview && (
+        <div><Link className={s.textAction} href="?vue=preparer">Tester la programmation YouTube <ArrowRight size={17} aria-hidden="true" /></Link></div>
+      )}
     </section>
   );
 }

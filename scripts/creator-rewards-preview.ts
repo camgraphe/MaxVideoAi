@@ -18,16 +18,20 @@ import {
   createPaidGenerationTestSchema,
 } from '../tests/helpers/disposable-postgres';
 import { createStudioPreviewEnvironment } from './_lib/studio-preview-environment.mjs';
+import { creatorPreviewLabel } from '../frontend/config/creator-rewards';
 
 async function main() {
-  const appPort = Number(process.argv[2] ?? 44620);
-  if (!Number.isInteger(appPort) || appPort < 1024 || appPort > 65533)
-    throw Error('Specify a local port between 1024 and 65533.');
+  const args = process.argv.slice(2);
+  const productionBuild = args.includes('--build');
+  const portArgs = args.filter((arg) => arg !== '--build');
+  const appPort = Number(portArgs[0] ?? 44620);
+  if (portArgs.length > 1 || !Number.isInteger(appPort) || appPort < 1024 || appPort > 65533)
+    throw Error('Usage: pnpm preview:creator-rewards [port between 1024 and 65533] [--build]');
   const appOrigin = 'http://127.0.0.1:' + appPort;
   const chooserOrigin = 'http://127.0.0.1:' + (appPort + 1);
   const frontend = resolve('frontend');
   for (const dir of ['.', frontend]) {
-    for (const file of ['.env', '.env.local', '.env.development', '.env.development.local']) {
+    for (const file of ['.env', '.env.local', '.env.development', '.env.development.local', '.env.production', '.env.production.local']) {
       if (existsSync(resolve(dir, file)))
         throw Error('Use an isolated checkout without Next environment files.');
     }
@@ -115,22 +119,30 @@ async function main() {
       chooser!.listen(appPort + 1, '127.0.0.1', ok);
     });
     const runtime = createRequire(resolve(frontend, 'package.json')).resolve('next/dist/bin/next');
-    child = spawn(process.execPath, [runtime, 'dev', '--hostname', '127.0.0.1', '--port', String(appPort)], {
+    const env = {
+      ...createStudioPreviewEnvironment({ port: appPort, executable: process.execPath, inherited: process.env }),
+      NODE_ENV: productionBuild ? 'production' : 'development',
+      CREATOR_REWARDS_ENABLED: '1',
+      DATABASE_URL: database.databaseUrl,
+      NEXT_PUBLIC_SUPABASE_URL: auth.origin,
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: auth.anonKey,
+      SUPABASE_SERVICE_ROLE_KEY: auth.serviceRoleKey,
+      NEXT_PUBLIC_ENV_LABEL: creatorPreviewLabel,
+    };
+    process.once('SIGINT', close);
+    process.once('SIGTERM', close);
+    if (productionBuild) {
+      await new Promise<void>((complete, fail) => {
+        child = spawn(process.execPath, [runtime, 'build'], { cwd: frontend, env, stdio: 'inherit' });
+        child.once('error', fail);
+        child.once('exit', (code) => code === 0 ? complete() : fail(Error('The isolated Next build failed.')));
+      });
+    }
+    const command = productionBuild ? 'start' : 'dev';
+    child = spawn(process.execPath, [runtime, command, '--hostname', '127.0.0.1', '--port', String(appPort)], {
       cwd: frontend,
+      env,
       stdio: 'inherit',
-      env: {
-        ...createStudioPreviewEnvironment({
-          port: appPort,
-          executable: process.execPath,
-          inherited: process.env,
-        }),
-        CREATOR_REWARDS_ENABLED: '1',
-        DATABASE_URL: database.databaseUrl,
-        NEXT_PUBLIC_SUPABASE_URL: auth.origin,
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: auth.anonKey,
-        SUPABASE_SERVICE_ROLE_KEY: auth.serviceRoleKey,
-        NEXT_PUBLIC_ENV_LABEL: 'Programme créateurs · essai local',
-      },
     });
     child.once('error', async (error) => {
       console.error(error.message);
@@ -141,8 +153,6 @@ async function main() {
       process.exitCode = code ?? 0;
       await close();
     });
-    process.once('SIGINT', close);
-    process.once('SIGTERM', close);
     console.log('Galerie ' + appOrigin + '/fr/createurs\nComptes de démonstration ' + chooserOrigin);
   } catch (error) {
     await close();

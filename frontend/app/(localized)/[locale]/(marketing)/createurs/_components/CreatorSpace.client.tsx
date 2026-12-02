@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ChevronDown,
   CircleAlert,
-  CornerDownLeft,
   Link2,
   LoaderCircle,
   LockKeyhole,
@@ -20,10 +19,10 @@ import {
   type CreatorAction,
   type CreatorDashboard,
 } from '@/lib/creator-rewards-contract';
-import { parseCreatorPostUrl, tikTokShareUrl } from '@/lib/creator-post-url';
 import { creatorRequest, CreatorRequestError } from '@/lib/creator-rewards-client';
+import { clearCreatorDraft, creatorLink, readCreatorDraft } from '../_lib/creator-draft';
 import { platformNames } from '../_lib/gallery';
-import { creditAmount } from '../_lib/program-estimate';
+import { creditAmount } from '@/lib/creator-reward-estimate';
 import { CreatorAccess } from './CreatorAccess';
 import { CreatorAccount } from './CreatorAccount';
 import { PostHistory, WalletLots } from './CreatorHistory';
@@ -89,6 +88,9 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
     return () => controller.abort();
   }, [onError, version]);
   useEffect(() => {
+    if (submit) setPostUrl((current) => current || readCreatorDraft());
+  }, [submit]);
+  useEffect(() => {
     if (!authenticated || busy) return;
     let lastRefresh = 0;
     const refreshVisibleAccount = () => {
@@ -138,6 +140,7 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
         'Lien enregistré. Le suivi est disponible dans tes publications.',
       )
     ) {
+      clearCreatorDraft();
       setPostUrl('');
       setProofNote('');
       setOriginalClaimId('');
@@ -149,8 +152,8 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
     ) ?? [];
   const memberPolicy = data?.member?.policy ?? CREATOR_REWARD_POLICY;
   const trimmedUrl = postUrl.trim();
-  const network =
-    parseCreatorPostUrl(trimmedUrl)?.platform ?? (trimmedUrl && tikTokShareUrl(trimmedUrl) ? 'tiktok' : null);
+  const network = creatorLink(trimmedUrl)?.platform;
+  const admitted = Boolean(data?.member?.admittedAt);
   const account = data && (
     <CreatorAccount
       member={data.member}
@@ -164,7 +167,7 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
       }}
     />
   );
-  const wallet = data && <WalletLots lots={data.lots} />;
+  const wallet = data && <WalletLots lots={data.lots} monthly={data.member?.monthlyUsage} />;
 
   if (guest) return <CreatorAccess submit={submit} />;
   return (
@@ -180,16 +183,7 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
         </div>
         {data && (
           <div className={ui.headActions}>
-            <button
-              type="button"
-              className={ui.quietButton}
-              disabled={busy || refreshing}
-              onClick={() => setVersion((v) => v + 1)}
-            >
-              <RefreshCw size={15} aria-hidden="true" className={refreshing ? ui.spin : undefined} />{' '}
-              {refreshing ? 'Actualisation…' : 'Actualiser'}
-            </button>
-            {!submit && (
+            {!submit && admitted && (
               <Link className={ui.primaryButton} href="?vue=relier">
                 <Link2 size={16} aria-hidden="true" /> Relier un post
               </Link>
@@ -199,6 +193,16 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
                 Mes publications <ArrowDown size={14} aria-hidden="true" />
               </a>
             )}
+            <button
+              type="button"
+              className={ui.refreshButton}
+              aria-label={refreshing ? 'Actualisation…' : 'Actualiser'}
+              title="Actualiser"
+              disabled={busy || refreshing}
+              onClick={() => setVersion((v) => v + 1)}
+            >
+              <RefreshCw size={15} aria-hidden="true" className={refreshing ? ui.spin : undefined} />
+            </button>
           </div>
         )}
       </header>
@@ -231,126 +235,110 @@ export function CreatorSpace({ submit }: { submit: boolean }) {
         )
       ) : (
         <>
-          <div className={submit ? ui.depositGrid : ui.summaryGrid}>
+          <div className={submit ? ui.depositGrid : ui.workspaceGrid}>
             {submit ? (
-              <>
-                <form onSubmit={sendPost} className={ui.formPanel}>
-                  <div className={ui.formHeading}>
-                    <span className={ui.formMark}>
-                      <Link2 size={25} aria-hidden="true" />
-                    </span>
-                    <h2>Ta publication</h2>
-                  </div>
-                  <label className={ui.field} htmlFor="creator-post-url">
-                    Lien du post
-                  </label>
-                  <div className={ui.urlBox}>
-                    <Link2 aria-hidden="true" size={18} />
-                    <input
-                      id="creator-post-url"
-                      type="url"
-                      required
-                      maxLength={2048}
-                      value={postUrl}
-                      aria-describedby="creator-network-hint"
-                      inputMode="url"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      onChange={(event) => setPostUrl(event.target.value)}
-                      placeholder="Colle le lien de ta publication"
-                    />
-                  </div>
-                  <div className={ui.networks} id="creator-network-hint" aria-live="polite">
-                    {network ? (
-                      <>
-                        <Video aria-hidden="true" size={14} />
-                        <strong>{platformNames[network]}</strong> ·{' '}
-                        {memberPolicy.eligiblePlatforms.includes(network)
-                          ? 'Réseau éligible au pilote'
-                          : 'Soumission pour la galerie'}
-                      </>
-                    ) : trimmedUrl ? (
-                      'Colle le lien direct d’une publication YouTube, Instagram, TikTok ou X.'
-                    ) : (
-                      <>
-                        YouTube <i /> Instagram <i /> TikTok <i /> X
-                      </>
-                    )}
-                  </div>
-                  <details className={ui.optional}>
-                    <summary>
-                      <span>Ajouter des détails facultatifs</span>
-                      <ChevronDown size={16} aria-hidden="true" />
-                    </summary>
-                    <div className={ui.extraFields}>
-                      {originals.length > 0 && (
-                        <label>
-                          Création déjà déposée
-                          <select
-                            value={originalClaimId}
-                            onChange={(event) => setOriginalClaimId(event.target.value)}
-                          >
-                            <option value="">Laisser l’équipe identifier la création</option>
-                            {originals.map((claim) => (
-                              <option key={claim.id} value={claim.id}>
-                                Même création que {claim.postUrl}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      )}
-                      <label>
-                        Note pour l’équipe
-                        <textarea
-                          maxLength={1500}
-                          value={proofNote}
-                          onChange={(event) => setProofNote(event.target.value)}
-                          placeholder="Par exemple, la mention MaxVideoAI apparaît à 0:12."
-                        />
-                      </label>
-                    </div>
-                  </details>
-                  <button type="submit" className={ui.amberButton} disabled={busy}>
-                    {actionName === 'submit' ? (
-                      <LoaderCircle size={16} className={ui.spin} aria-hidden="true" />
-                    ) : (
-                      <Send size={16} aria-hidden="true" />
-                    )}
-                    {actionName === 'submit' ? 'Envoi en cours…' : 'Envoyer le lien'}
-                  </button>
-                  <div className={ui.formHelp}>
-                    <LockKeyhole size={15} aria-hidden="true" />
-                    <p>
-                      Ta note reste privée. Une publication validée peut apparaître en galerie avec son auteur
-                      et le relevé de vues publiques.
-                    </p>
-                  </div>
-                  <div className={ui.formHelp}>
-                    <CornerDownLeft size={15} aria-hidden="true" />
-                    <p>Chaîne YouTube connectée ? Tu peux aussi déposer ta vidéo avant sa mise en public.</p>
-                  </div>
-                </form>
-                <div className={ui.side}>
-                  {account}
-                  {wallet}
+              <form onSubmit={sendPost} className={ui.formPanel}>
+                <label className={ui.field} htmlFor="creator-post-url">
+                  Lien du post
+                </label>
+                <div className={ui.urlBox}>
+                  <Link2 aria-hidden="true" size={18} />
+                  <input
+                    id="creator-post-url"
+                    type="url"
+                    required
+                    maxLength={2048}
+                    value={postUrl}
+                    aria-describedby="creator-network-hint"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    onChange={(event) => setPostUrl(event.target.value)}
+                    placeholder="Colle le lien de ta publication"
+                  />
                 </div>
-              </>
-            ) : (
-              <>
-                {wallet}
-                {account}
-              </>
-            )}
+                <div className={ui.networks} id="creator-network-hint" aria-live="polite">
+                  {network ? (
+                    <>
+                      <Video aria-hidden="true" size={14} />
+                      <strong>{platformNames[network]}</strong> ·{' '}
+                      {memberPolicy.eligiblePlatforms.includes(network)
+                        ? 'Réseau éligible au pilote'
+                        : 'Soumission pour la galerie'}
+                    </>
+                  ) : trimmedUrl ? (
+                    'Colle le lien direct d’une publication YouTube, Instagram, TikTok ou X.'
+                  ) : (
+                    <>
+                      YouTube <i /> Instagram <i /> TikTok <i /> X
+                    </>
+                  )}
+                </div>
+                <details className={ui.optional}>
+                  <summary>
+                    <span>Ajouter des détails facultatifs</span>
+                    <ChevronDown size={16} aria-hidden="true" />
+                  </summary>
+                  <div className={ui.extraFields}>
+                    {originals.length > 0 && (
+                      <label>
+                        Création déjà déposée
+                        <select
+                          value={originalClaimId}
+                          onChange={(event) => setOriginalClaimId(event.target.value)}
+                        >
+                          <option value="">Laisser l’équipe identifier la création</option>
+                          {originals.map((claim) => (
+                            <option key={claim.id} value={claim.id}>
+                              Même création que {claim.postUrl}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    <label>
+                      Note pour l’équipe
+                      <textarea
+                        maxLength={1500}
+                        value={proofNote}
+                        onChange={(event) => setProofNote(event.target.value)}
+                        placeholder="Par exemple, la mention MaxVideoAI apparaît à 0:12."
+                      />
+                    </label>
+                  </div>
+                </details>
+                <button type="submit" className={ui.amberButton} disabled={busy}>
+                  {actionName === 'submit' ? (
+                    <LoaderCircle size={16} className={ui.spin} aria-hidden="true" />
+                  ) : (
+                    <Send size={16} aria-hidden="true" />
+                  )}
+                  {actionName === 'submit' ? 'Envoi en cours…' : 'Envoyer le lien'}
+                </button>
+                <div className={ui.formHelp}>
+                  <LockKeyhole size={15} aria-hidden="true" />
+                  <p>
+                    Ta note reste privée. Une publication validée peut apparaître en galerie avec son auteur
+                    et le relevé de vues publiques.
+                  </p>
+                </div>
+              </form>
+            ) : !admitted ? account : null}
+            {wallet}
           </div>
-          <PostHistory
-            policy={memberPolicy}
-            remainingAllowanceCents={data.member?.admittedAt ? memberPolicy.lifetimeCents - data.member.issuedCents : 0}
-            claims={data.claims}
-            lots={data.lots}
-            busy={busy}
-            onAction={act}
-            submit={submit}
-          />
+
+          <div className={ui.activityGrid}>
+            <PostHistory
+              policy={memberPolicy}
+              remainingAllowanceCents={admitted ? memberPolicy.lifetimeCents - (data.member?.issuedCents ?? 0) : 0}
+              claims={data.claims}
+              lots={data.lots}
+              busy={busy}
+              onAction={act}
+              submit={submit}
+            />
+            {(admitted || submit) && account}
+          </div>
         </>
       )}
     </div>

@@ -1,0 +1,32 @@
+.preview { max-width: 990px; margin-inline: auto; }
+.back { display: inline-flex; align-items: center; gap: .32rem; color: var(--text-secondary); font-size: .88rem; min-height: 34px; }
+.header { margin: .5rem 0 1.65rem; }
+.header h1 { font-size: clamp(2.35rem, 5vw, 4.1rem); line-height: 1.04; letter-spacing: -.07em; font-weight: 650; }
+.header p { margin-top: .5rem; color: var(--text-secondary); }
+.layout { display: grid; align-items: start; grid-template-columns: minmax(200px, .7fr) minmax(0, 1fr); gap: clamp(1.3rem, 4vw, 3.4rem); }
+.screen { min-width: 0; overflow: clip; border-radius: .85rem; background: #191c18; color: #fffaf0; }
+.screen video { display: block; width: 100%; aspect-ratio: 9/13; object-fit: contain; background: #121511; }
+.source { display: flex; gap: .75rem; align-items: center; padding: 1rem; font-size: .93rem; }
+.source small { display: block; margin-top: .18rem; color: #dfded3; }
+.fields, .receipt { display: grid; gap: 1.12rem; min-width: 0; }
+.fields label { display: grid; gap: .32rem; font-size: .9rem; font-weight: 600; }
+.fields :is(input:not([type='checkbox'],[type='radio']),textarea) { min-width: 0; padding: .68rem .77rem; border: 1px solid var(--creator-line); border-radius: .5rem; background: var(--surface); color: var(--text-primary); }
+.fields input[type='datetime-local'] { width: 100%; }
+.fields textarea { resize: vertical; }
+.fields :is(.disclosures,.choices) label { display: flex; align-items: center; gap: .5rem; min-height: 32px; }
+.choices { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .25rem; }
+.fields input:is([type='checkbox'],[type='radio']) { accent-color: var(--brand); width: 1rem; height: 1rem; }
+.fields legend { font-weight: 660; font-size: .93rem; }
+.when { margin-top: .45rem; }
+.when span { display: inline-flex; align-items: center; gap: .4rem; }
+.confirm, .secondary { width: fit-content; min-height: 44px; padding: .58rem .85rem; border-radius: .55rem; background: var(--text-primary); color: var(--surface); font-size: .88rem; font-weight: 610; }
+.confirm:hover, .secondary:hover { opacity: .8; }
+.receipt { padding: clamp(1rem, 3vw, 1.8rem); border: 1px solid var(--creator-line); border-radius: .72rem; background: var(--surface); }
+.receipt h2 { font-size: 1.36rem; letter-spacing: -.035em; font-weight: 660; }
+.receipt svg { color: var(--brand); }
+.receipt p { color: var(--text-secondary); line-height: 1.48; }
+.error { color: var(--danger, #ac331d); }
+@media (max-width: 650px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .screen { display: grid; grid-template-columns: minmax(5rem, 22%) minmax(0, 1fr); }
+}

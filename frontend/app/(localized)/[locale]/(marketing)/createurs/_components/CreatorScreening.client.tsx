@@ -7,8 +7,6 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  Film,
-  ListVideo,
   Play,
   RotateCw,
   X,
@@ -53,15 +51,6 @@ export function CreatorScreening({ posts, onPlay, initialFilmId }: ScreeningProp
       <div className={styles.feature}>
         {poster && (
           <div className={styles.featureImage} key={poster}>
-            <Image
-              className={styles.ambient}
-              src={poster}
-              alt=""
-              aria-hidden="true"
-              fill
-              sizes="(max-width: 700px) 100vw, 55vw"
-              priority
-            />
             <span className={styles.featureStill}>
               <Image
                 src={poster}
@@ -75,9 +64,6 @@ export function CreatorScreening({ posts, onPlay, initialFilmId }: ScreeningProp
           </div>
         )}
         <div className={styles.featureCopy} key={current.url}>
-          <div className={styles.featureLabel}>
-            <Film size={14} aria-hidden="true" /> À l’affiche
-          </div>
           <div className={styles.featureText}>
             <p className={styles.featureAuthor}>
               {platform}
@@ -127,12 +113,6 @@ export function CreatorScreening({ posts, onPlay, initialFilmId }: ScreeningProp
         )}
       </div>
       <section className={styles.lineup} aria-label="Sélection de films">
-        <div className={styles.lineupHead}>
-          <h3>
-            <ListVideo size={18} aria-hidden="true" /> La sélection
-          </h3>
-          <span>{posts.length} films</span>
-        </div>
         <div className={styles.lineupItems}>
           {posts.map((post) => {
             const media = filmFor(post);
@@ -144,8 +124,11 @@ export function CreatorScreening({ posts, onPlay, initialFilmId }: ScreeningProp
                 disabled={!controlsReady}
                 key={post.url}
                 aria-pressed={post === current}
-                aria-label={`Mettre « ${post.title} » à l’affiche`}
-                onClick={() => select(post)}
+                aria-label={media ? `Lire « ${post.title} » depuis la sélection` : `Mettre « ${post.title} » à l’affiche`}
+                onClick={() => {
+                  select(post);
+                  if (media) onPlay(post);
+                }}
               >
                 <span className={styles.cueImage}>
                   {image && <Image src={image} alt="" aria-hidden="true" fill sizes="60px" />}
@@ -174,7 +157,7 @@ export function GalleryHeading() {
     <header className={styles.heading}>
       <h1>La galerie</h1>
       <a href="#catalogue-createurs">
-        Explorer les publications <ArrowDown size={15} aria-hidden="true" />
+        Toutes les publications <ArrowDown size={15} aria-hidden="true" />
       </a>
     </header>
   );

@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { query, type QueryExecutor, type TransactionQueryExecutor, withDbTransaction } from '@/lib/db';
+import { creatorReferralDestination, isCreatorReferralCode } from '@/lib/creator-referral';
 import type { CreatorAction, CreatorEvidence } from '@/lib/creator-rewards-contract';
 import { inspectCreatorPost, parseCreatorPostUrl, resolveCreatorPostUrl } from './evidence';
 import { resolveOriginalWork } from './work';
@@ -205,7 +206,7 @@ export async function runCreatorAction(userId: string, action: CreatorAction) {
 }
 
 export async function trackCreatorLink(code: string, countClick: boolean, db: QueryExecutor = { query }) {
-  if (!/^[a-f0-9]{24}$/.test(code)) return null;
+  if (!isCreatorReferralCode(code)) return null;
   const rows = countClick
     ? await db.query(
         `INSERT INTO creator_reward_daily_clicks(user_id,day,clicks)
@@ -214,7 +215,5 @@ export async function trackCreatorLink(code: string, countClick: boolean, db: Qu
         [code],
       )
     : await db.query('SELECT user_id FROM creator_reward_members WHERE tracking_code=$1', [code]);
-  return rows.length
-    ? '/?utm_source=creator&utm_medium=referral&utm_campaign=creator-pilot&utm_content=' + code
-    : null;
+  return rows.length ? creatorReferralDestination(code) : null;
 }

@@ -4,7 +4,7 @@ import { useCreatorControlsReady } from '../_lib/use-creator-controls-ready';
 import { useState, type CSSProperties } from 'react';
 import { SlidersHorizontal, Minus, Plus } from 'lucide-react';
 import type { CreatorRewardPolicy } from '@/lib/creator-rewards-contract';
-import { creditAmount, estimateFirstCreation, maximumNetworks } from '../_lib/program-estimate';
+import { creditAmount, estimateFirstCreation, maximumNetworks } from '@/lib/creator-reward-estimate';
 import s from './program.module.css';
 
 export function CreatorRewardEstimate({ policy }: { policy: CreatorRewardPolicy }) {
@@ -18,12 +18,12 @@ export function CreatorRewardEstimate({ policy }: { policy: CreatorRewardPolicy 
   const lines = [
     ['Bienvenue', estimate.welcome],
     ['Original', estimate.original],
-    ['Republications', estimate.reposts],
+    ['Reprises', estimate.reposts],
     ['Bonus de vues', estimate.bonus],
   ] as const;
 
   return (
-    <section className={s.simulator} id="recompenses" aria-labelledby="titre-simulateur">
+    <section className={s.simulator} aria-labelledby="titre-simulateur">
       <div className={s.simHead}>
         <span className={s.toolIcon}><SlidersHorizontal size={19} aria-hidden="true" /></span>
         <h2 id="titre-simulateur">Simule tes crédits</h2>

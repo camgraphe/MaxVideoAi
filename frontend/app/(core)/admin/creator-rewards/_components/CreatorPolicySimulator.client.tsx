@@ -8,6 +8,7 @@ import {
   type CreatorRewardPolicy,
 } from '@/lib/creator-rewards-contract';
 import catalog from '@/config/creator-reward-policies.json';
+import { CreatorCohortEstimate } from './CreatorCohortEstimate';
 import styles from './simulator.module.css';
 
 const money = (cents: number) =>
@@ -94,8 +95,8 @@ export function CreatorPolicySimulator() {
   const [policy, setPolicy] = useState(CREATOR_REWARD_POLICY);
   const [reset, setReset] = useState(0);
   const [views, setViews] = useState(10400);
-  const [reposts, setReposts] = useState(Math.min(1, CREATOR_REWARD_POLICY.eligiblePlatforms.length - 1));
-  const maxReposts = policy.eligiblePlatforms.length - 1;
+  const [reposts, setReposts] = useState(Math.max(0, Math.min(1, CREATOR_REWARD_POLICY.eligiblePlatforms.length - 1)));
+  const maxReposts = Math.max(0, policy.eligiblePlatforms.length - 1);
   const error = policyError(policy);
   const bonus = getCreatorViewBonus(policy, views);
   const publishing = policy.originalCents + policy.crosspostCents * reposts;
@@ -247,6 +248,7 @@ export function CreatorPolicySimulator() {
           <strong>{money(policy.budgetCents)}</strong> de crédits pour l’ensemble du pilote.
         </p>
       )}
+      {validScenario && <CreatorCohortEstimate policy={policy} views={views} networks={1 + reposts} />}
       <button type="button" disabled={Boolean(error)} onClick={exportCandidate}>
         Exporter le barème proposé
       </button>

@@ -140,7 +140,7 @@ test('creator can submit just a link, inspect measured views and request a new r
   );
   const creatorLink = wallet.querySelector('a[href="/app?creator=1"]');
   if (CREATOR_CREDIT_MODELS.length > 0) {
-    assert.equal(creatorLink?.textContent?.trim(), 'Générer en mode créateur');
+    assert.equal(creatorLink, null, 'a zero balance does not offer creator generation');
     assert.match(wallet.textContent!, /uniquement ces crédits/);
   } else {
     assert.equal(creatorLink, null);
@@ -185,6 +185,7 @@ test('creator can submit just a link, inspect measured views and request a new r
     dom.window.dispatchEvent(new dom.window.Event('focus'));
   });
   assert.match(wallet.textContent!, /Échéance de 5,00\s*\$US/);
+  if (CREATOR_CREDIT_MODELS.length) assert.match(wallet.querySelector('a[href="/app?creator=1"]')?.textContent ?? '', /Utiliser mes crédits/);
   assert.equal(wallet.querySelector('time')?.dateTime, now);
   assert.equal(url.value, postUrl, 'refreshing the balance keeps the URL being edited');
   await act(async () => Simulate.submit(form));
@@ -193,7 +194,7 @@ test('creator can submit just a link, inspect measured views and request a new r
   assert.match(doc.querySelector('[role="status"]')!.textContent!, /Lien enregistré/);
   assert.ok(doc.querySelector('a[href="#mes-depots"]'));
   const button = (label: string) =>
-    [...doc.querySelectorAll('button')].find((item) => item.textContent?.trim() === label)!;
+    [...doc.querySelectorAll('button')].find((item) => (item.getAttribute('aria-label') || item.textContent?.trim()) === label)!;
   assert.equal(button('Vérifier mon bonus'), undefined, 'an unfunded post over the quota offers only a views check');
   assert.ok(button('Actualiser mes vues'));
   data.claims[0].monthlyLimitReached = false;

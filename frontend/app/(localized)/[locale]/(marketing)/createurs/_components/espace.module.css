@@ -1,7 +1,5 @@
 .desk,
 .access {
-  --desk-ink: #191918;
-  --desk-gold: #ffd298;
   --desk-amber: #805225;
   --desk-rule: color-mix(in srgb, var(--text-primary) 12%, transparent);
   --desk-wash: color-mix(in srgb, var(--text-primary) 4%, var(--surface));
@@ -10,8 +8,7 @@
 :global([data-theme='dark']) :is(.desk, .access) {
   --desk-amber: #efbd82;
 }
-.desk,
-.side {
+.desk {
   display: grid;
   align-content: start;
   gap: clamp(16px, 2vw, 26px);
@@ -30,11 +27,8 @@
 .quietButton,
 .primaryButton,
 .amberButton,
-.onDarkLink,
 .textLink,
-.billingLink,
-.galleryLink,
-.formHeading {
+.billingLink {
   display: flex;
   align-items: center;
 }
@@ -84,11 +78,9 @@
 .quietButton,
 .primaryButton,
 .amberButton,
-.onDarkLink,
 .copyButton,
 .textLink,
-.billingLink,
-.galleryLink {
+.billingLink {
   width: fit-content;
   justify-content: center;
   gap: 0.5rem;
@@ -102,50 +94,20 @@
     transform 0.18s,
     border-color 0.18s;
 }
-.quietButton,
-.primaryButton,
-.amberButton,
-.onDarkLink {
-  min-height: 42px;
-  padding: 0.65rem 1rem;
-  border-radius: 0.65rem;
+.quietButton, .primaryButton, .amberButton {
+  min-height: 44px;
+  padding: .65rem .95rem;
+  border-radius: .6rem;
 }
 .quietButton {
   background: var(--surface);
   color: var(--text-primary);
   border: 1px solid var(--desk-rule);
 }
-.quietButton:hover,
-.copyButton:hover {
-  background: var(--desk-wash);
-  border-color: var(--text-secondary);
-}
-.primaryButton {
-  background: var(--text-primary);
-  color: var(--surface);
-  border: 1px solid transparent;
-}
-.amberButton {
-  background: var(--desk-gold);
-  color: #261b12;
-  border: 1px solid #efbf83;
-}
-.amberButton:hover {
-  background: #ffe2bd;
-}
-.primaryButton:hover,
-.amberButton:hover,
-.galleryLink:hover {
-  transform: translateY(-2px);
-}
-.onDarkLink {
-  color: #f5f0e9;
-  border: 1px solid #656057;
-  background: transparent;
-}
-.onDarkLink:hover {
-  background: #343027;
-}
+.quietButton:hover, .copyButton:hover { background: var(--desk-wash); border-color: var(--text-secondary); }
+.primaryButton, .amberButton { background: var(--text-primary); color: var(--surface); }
+.primaryButton:hover, .amberButton:hover { opacity: .85; }
+
 .textLink,
 .billingLink {
   min-height: 32px;
@@ -182,18 +144,27 @@
   display: flex;
   align-items: center;
 }
-.summaryGrid,
-.depositGrid {
+.workspaceGrid,
+.depositGrid,
+.activityGrid {
   display: grid;
   align-items: start;
-  gap: clamp(16px, 2vw, 26px);
+  gap: clamp(16px, 2.4vw, 36px);
 }
-.summaryGrid {
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+.workspaceGrid:has(> .panel) { grid-template-columns: minmax(0, .8fr) minmax(0, 1.22fr); }
+.depositGrid { grid-template-columns: minmax(0, 1.22fr) minmax(0, .82fr); }
+.activityGrid:has(> .panel) { grid-template-columns: minmax(0, 1.52fr) minmax(0, .85fr); }
+
+.refreshButton {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--text-secondary);
+  border-radius: .55rem;
 }
-.depositGrid {
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-}
+.refreshButton:hover { background: var(--desk-wash); color: var(--text-primary); }
+.refreshButton:disabled { opacity: .58; }
 .panel,
 .wallet,
 .history,
@@ -208,12 +179,10 @@
   padding: clamp(1.1rem, 2.2vw, 1.8rem);
 }
 .sectionHead,
-.walletTop,
-.formHeading {
+.walletTop {
   gap: 0.65rem;
 }
 .icon,
-.formMark,
 .recordIcon,
 .channelIcon,
 .emptyMark {
@@ -445,82 +414,21 @@
   font-size: 0.79rem;
 }
 .wallet {
-  overflow: clip;
+  padding: clamp(.85rem, 2vw, 1.5rem);
 }
-.walletFace,
-.formPanel,
-.access {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  color: #fffaf3;
-  background: #1c1c1c;
-}
-.walletFace {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: clamp(1.25rem, 2.4vw, 2rem);
-  background: linear-gradient(110deg, #161716 8%, #24211f 85%);
-}
-.walletFace::before {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  z-index: -1;
-  width: 76%;
-  aspect-ratio: 1;
-  right: -17%;
-  top: -38%;
-  border-radius: 50%;
-  opacity: 0.76;
-  background: repeating-radial-gradient(
-    ellipse at 63% 45%,
-    transparent 0 5px,
-    #e1ae7052 6px,
-    transparent 7px 10px
-  );
-  mask-image: radial-gradient(ellipse at 65% 35%, #000 14%, #0009 50%, transparent 73%);
-}
-.walletTop svg {
-  color: #ebbd84;
-}
-.walletTop h2 {
-  color: #fff7ec;
-  font-size: 1.08rem;
-  letter-spacing: -0.02em;
-}
-.balanceLabel {
-  margin-top: clamp(1.35rem, 3vw, 2.4rem);
-  color: #dbd3c7;
-  font-size: 0.82rem;
-}
-.balance {
-  color: #fffaf3;
-  font-size: clamp(2.8rem, 5vw, 4.7rem);
-  line-height: 1.08;
-  font-weight: 550;
-  letter-spacing: -0.075em;
-  font-variant-numeric: tabular-nums;
-}
-.walletBottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.8rem 1rem;
-  margin-top: 1.25rem;
-}
-.expiry {
-  color: #f5dbb9;
-  font-size: 0.82rem;
-  line-height: 1.35;
-}
-.walletInfo {
-  padding: 0.35rem clamp(1.1rem, 2.1vw, 1.7rem) 0.8rem;
-}
-.walletInfo p {
-  margin-block: 0.55rem;
-}
+.walletFace { padding-bottom: .85rem; }
+.walletTop { gap: .55rem; }
+.walletTop svg { color: var(--desk-amber); }
+.walletTop h2 { font-size: 1.08rem; letter-spacing: -.025em; }
+.walletBottom { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem clamp(1.05rem, 4vw, 3.75rem); margin-top: .9rem; }
+.walletMetric { display: grid; align-content: center; gap: .15rem; min-width: 0; }
+.walletMetric span { display: flex; align-items: center; gap: .35rem; font-size: .79rem; color: var(--text-secondary); }
+.walletMetric strong { font-size: .95rem; line-height: 1.2; font-weight: 635; font-variant-numeric: tabular-nums; }
+.walletMetric .balance { font-size: clamp(1.65rem, 3.5vw, 2.55rem); line-height: 1.05; letter-spacing: -.06em; }
+.walletMetric small { color: var(--text-secondary); font-size: .71rem; }
+.walletBottom .primaryButton { margin-inline-start: auto; }
+.walletInfo { border-top: 1px solid var(--desk-rule); padding-top: .4rem; }
+.walletInfo p { margin-block: .55rem; }
 .lots li {
   display: flex;
   justify-content: space-between;
@@ -543,25 +451,7 @@
 .billingLink {
   margin-block: 0.15rem 0;
 }
-.formPanel {
-  padding: clamp(1.25rem, 3.8vw, 3rem);
-  background: radial-gradient(ellipse at 100% 0%, #413426, transparent 60%), #1a1b1b;
-  border-color: #363431;
-}
-.formHeading {
-  margin-bottom: 1.7rem;
-}
-.formHeading h2 {
-  font-size: clamp(1.7rem, 2.6vw, 2.5rem);
-  color: #fff8f1;
-}
-.formMark {
-  width: 42px;
-  height: 42px;
-  border: 1px solid #6c5740;
-  color: #ffd194;
-  border-radius: 12px;
-}
+.formPanel { padding: clamp(1rem, 2.8vw, 2rem); }
 .field,
 .extraFields label {
   display: grid;
@@ -571,20 +461,21 @@
 }
 .field {
   margin-bottom: 0.55rem;
-  color: #f2e9db;
+  color: var(--text-primary);
 }
 .urlBox {
   display: flex;
   align-items: center;
   gap: 0.6rem;
   padding: 0 0.85rem;
-  background: #fcf8f2;
+  background: var(--bg);
+  border: 1px solid var(--desk-rule);
   border-radius: 0.7rem;
-  color: #84633f;
+  color: var(--desk-amber);
   transition: box-shadow 0.18s;
 }
 .urlBox:focus-within {
-  box-shadow: 0 0 0 3px #efa951;
+  box-shadow: 0 0 0 3px var(--creator-gold);
 }
 .urlBox svg {
   flex: none;
@@ -594,7 +485,7 @@
   min-width: 0;
   padding: 0.94rem 0;
   border: 0;
-  color: #1a1918;
+  color: var(--text-primary);
   background: transparent;
   font-size: 1rem;
 }
@@ -619,14 +510,14 @@
 }
 .optional {
   margin: 0.9rem 0 1rem;
-  color: #efe7db;
+  color: var(--text-primary);
   font-size: 0.87rem;
 }
 .optional summary {
   justify-content: flex-start;
 }
 .optional summary svg {
-  color: #c9bfb1;
+  color: var(--text-secondary);
 }
 .extraFields {
   display: grid;
@@ -635,10 +526,9 @@
 }
 .extraFields :is(select, textarea) {
   width: 100%;
-  border: 1px solid #736858;
-  color: #fff6eb;
-  color-scheme: dark;
-  background: #252523;
+  border: 1px solid var(--desk-rule);
+  color: var(--text-primary);
+  background: var(--bg);
   padding: 0.6rem 0.7rem;
   font-size: 0.9rem;
   border-radius: 0.45rem;
@@ -648,7 +538,7 @@
   resize: vertical;
 }
 .extraFields textarea::placeholder {
-  color: #bbb4aa;
+  color: var(--text-muted);
 }
 .formHelp {
   display: flex;
@@ -662,24 +552,15 @@
 }
 .formHelp svg {
   flex: none;
-  color: #d3b792;
+  color: var(--desk-amber);
   margin-top: 0.12rem;
 }
 .formHelp p {
   font-size: 0.81rem;
-  color: #d4cdc2;
+  color: var(--text-secondary);
 }
 .formPanel > button + .formHelp {
   margin-top: 1.6rem;
-}
-.side .walletFace {
-  padding-block: 1.1rem;
-}
-.side .balanceLabel {
-  margin-top: 1rem;
-}
-.side .balance {
-  font-size: 2.8rem;
 }
 .history {
   scroll-margin-block-start: 5rem;
@@ -741,13 +622,9 @@
   margin-inline-start: auto;
 }
 .record {
-  background: var(--desk-wash);
-  border: 1px solid var(--desk-rule);
-  border-radius: 0.68rem;
+  border-top: 1px solid var(--desk-rule);
 }
-.record + .record {
-  margin-top: 0.45rem;
-}
+.record + .record { margin-top: .45rem; }
 .record:has(> details[open]) {
   background: var(--surface);
 }
@@ -798,10 +675,13 @@
   min-height: 44px;
 }
 .recordIcon {
-  width: 35px;
-  height: 35px;
-  border-radius: 0.56rem;
+  width: 43px;
+  height: 53px;
+  border-radius: .45rem;
+  flex: none;
+  overflow: clip;
 }
+.recordIcon img { width: 100%; height: 100%; object-fit: cover; }
 .recordName {
   flex: 1;
   min-width: 0;
@@ -876,104 +756,14 @@
 }
 .access {
   display: grid;
-  grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
-  align-items: stretch;
+  align-content: start;
+  gap: 1rem;
+  max-width: 660px;
   min-height: 340px;
-  border-radius: 1.25rem;
-  border: 1px solid #494238;
-  background: radial-gradient(ellipse at 70% 20%, #3a3024, transparent 58%), #181919;
+  padding-block: clamp(1rem, 4vw, 3.6rem);
 }
-.accessIntro {
-  align-self: center;
-  padding: clamp(1.7rem, 4vw, 4.35rem);
-}
-.access h1 {
-  font-weight: 560;
-  max-width: 10ch;
-  font-size: clamp(2.6rem, 4.9vw, 5.1rem);
-  color: #fff9f0;
-  line-height: 0.98;
-  letter-spacing: -0.061em;
-  text-wrap: balance;
-}
-.accessIntro p {
-  max-width: 37ch;
-  margin: 1.15rem 0 1.55rem;
-  color: #d6cec2;
-  font-size: 0.98rem;
-}
-.accessGallery {
-  position: relative;
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 330px;
-  text-decoration: none;
-}
-.accessGallery::before {
-  content: '';
-  position: absolute;
-  inset: 20% 5% 10%;
-  z-index: -1;
-  background: radial-gradient(ellipse, #97754652, transparent 68%);
-}
-.posters {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  padding: 1.5rem 0.85rem 2.8rem;
-}
-.posters > span {
-  position: relative;
-  flex: 0 1 32%;
-  min-width: 0;
-  max-width: 155px;
-  aspect-ratio: 9/15.5;
-  border-radius: 12px;
-  overflow: hidden;
-  outline: 1px solid #c6b89e55;
-  background: #302f2e;
-  box-shadow: -10px 12px 30px #0005;
-  transition: transform 0.32s ease;
-}
-.posters > span:first-child {
-  transform: translate(20%, 7%) rotate(-12deg);
-}
-.posters > span:nth-child(2) {
-  z-index: 1;
-  transform: translateY(-4%);
-}
-.posters > span:last-child {
-  transform: translate(-20%, 8%) rotate(12deg);
-}
-.posters img {
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-}
-.galleryLink {
-  position: absolute;
-  z-index: 2;
-  inset: auto auto 1.15rem;
-  min-height: 38px;
-  padding: 0.6rem 0.9rem;
-  border-radius: 0.65rem;
-  border: 1px solid #b1a18466;
-  background: #26241f;
-  color: #fff5e7;
-}
-@media (hover: hover) {
-  .accessGallery:hover .posters > span:first-child {
-    transform: translate(14%, 7%) rotate(-16deg);
-  }
-  .accessGallery:hover .posters > span:last-child {
-    transform: translate(-14%, 8%) rotate(16deg);
-  }
-  .accessGallery:hover .galleryLink {
-    background: #40382d;
-  }
-}
+.access h1 { font-weight: 660; font-size: clamp(2.5rem, 5.2vw, 4.65rem); line-height: 1; letter-spacing: -.075em; }
+.access > p { max-width: 42ch; color: var(--text-secondary); margin-bottom: .75rem; }
 .spin {
   animation: waiting 0.9s linear infinite;
 }
@@ -982,87 +772,22 @@
     transform: rotate(360deg);
   }
 }
-@media (max-width: 850px) {
-  .depositGrid {
-    grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr);
-  }
-  .summaryGrid,
-  .depositGrid,
-  .side,
-  .desk {
-    gap: 1rem;
-  }
-  .formPanel {
-    padding: 1.25rem;
-  }
-  .copyButton {
-    font-size: 0.76rem;
-  }
-  .panel,
-  .history {
-    padding: 1rem;
-  }
-}
-@media (max-width: 700px) {
-  .summaryGrid,
-  .depositGrid,
-  .access {
+@media (max-width: 820px) {
+  .workspaceGrid:has(> .panel), .depositGrid, .activityGrid:has(> .panel) {
     grid-template-columns: minmax(0, 1fr);
   }
-  .accessIntro {
-    padding: 1.65rem;
-  }
-  .access h1 {
-    max-width: 12ch;
-  }
-  .accessGallery {
-    min-height: 210px;
-  }
-  .posters {
-    padding: 0.35rem 0.7rem 2.9rem;
-  }
-  .posters > span {
-    max-width: 103px;
-  }
-  .galleryLink {
-    bottom: 0.7rem;
-  }
-  .headActions {
-    width: 100%;
-  }
-  .pageHead h1 {
-    font-size: clamp(2.05rem, 7.6vw, 2.7rem);
-  }
-  .recordHead {
-    gap: 0.4rem;
-  }
-  .empty .textLink {
-    margin-inline-start: 0;
-  }
+  .desk, .workspaceGrid, .depositGrid, .activityGrid { gap: 1rem; }
+  .panel, .history { padding: 1rem; }
 }
-@media (max-width: 400px) {
-  .recordIcon {
-    display: none;
-  }
-  .empty {
-    align-items: flex-start;
-  }
-  .emptyMark {
-    width: 32px;
-    height: 32px;
-  }
-  .empty > div:nth-child(2) {
-    flex: 1 1 65%;
-  }
+@media (max-width: 600px) {
+  .pageHead h1 { font-size: clamp(2rem, 7.6vw, 2.7rem); }
+  .pageHead { gap: .75rem; }
+  .headActions { width: 100%; }
+  .recordHead { gap: .5rem; }
+  .empty .textLink { margin-inline-start: 0; }
+  .walletBottom .primaryButton { margin-inline-start: 0; }
 }
-.desk :is(.walletFace, .formPanel) :focus-visible,
-.access :focus-visible {
-  outline: 2px solid #ffd298;
-  outline-offset: 3px;
-}
-.desk .urlBox input:focus-visible {
-  outline: none;
-}
+.desk .urlBox input:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .desk *,
   .access *,

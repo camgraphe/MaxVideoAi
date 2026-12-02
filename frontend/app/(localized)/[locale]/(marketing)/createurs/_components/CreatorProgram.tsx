@@ -1,54 +1,59 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown, Clapperboard, Play } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, Clapperboard, Play } from 'lucide-react';
 import { CreatorCreditModels } from '@/components/creator-rewards/CreatorCreditModels';
 import { CREATOR_CREDIT_MODELS } from '@/lib/creator-credit-engines';
 import { CREATOR_REWARD_POLICY as policy } from '@/lib/creator-rewards-contract';
 import { creatorYouTubeVerificationEnabled } from '@/server/creator-rewards/verification';
 import { platformNames } from '../_lib/gallery';
-import { creditAmount } from '../_lib/program-estimate';
+import { creditAmount } from '@/lib/creator-reward-estimate';
 import { CreatorPublishingGuide } from './CreatorPublishingGuide.client';
 import { CreatorRewardEstimate } from './CreatorRewardEstimate.client';
+import { CreatorLinkEntry } from './CreatorLinkEntry.client';
 import s from './program.module.css';
 
-export function CreatorProgram({ showConditions = false }: { showConditions?: boolean }) {
+export function CreatorProgram({ showConditions, localPreview }: { showConditions: boolean; localPreview: boolean }) {
   const youtubeTracking = creatorYouTubeVerificationEnabled();
   const networks = policy.eligiblePlatforms.map(key => ({ key, label: platformNames[key] ?? key }));
 
   return (
     <div className={s.program}>
       <div className={s.stage}>
-        <header className={s.cover}>
-          <Image
-            src="/assets/creators/films/pr-067-landscape.webp" fill priority alt="" aria-hidden="true"
-            sizes="(max-width: 760px) 100vw, (max-width: 1279px) 52vw, 630px"
-            className={s.coverArt}
-          />
-          <Link className={s.filmLink} href="/fr/createurs?vue=galerie&film=officiel-pr-067#projection"
-            aria-label="Voir Camping au bord du vide dans la galerie">
-            <span className={s.playIcon}><Play size={14} fill="currentColor" aria-hidden="true" /></span>
-            <span>Camping au bord du vide<small>Reel de MaxVideoAI</small></span>
-          </Link>
-          <div className={s.coverCopy}>
-            <h1>Des crédits pour<br />tes publications.</h1>
-            <p>Ton tuto, ton montage ou ton avis sur MaxVideoAI peut financer ta prochaine vidéo.</p>
-            <div className={s.coverActions}>
-              <Link className={s.join} href="?vue=credits">
-                Demander une place <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <a className={s.coverAnchor} href="#mode-createur">Modèles éligibles <ArrowDownRight size={15} aria-hidden="true" /></a>
-            </div>
+        <header className={s.welcome}>
+          <h1>Relie ta publication</h1>
+          <p>Les Shorts, Reels et TikToks qui présentent MaxVideoAI peuvent te rapporter des crédits pour tes prochaines vidéos.</p>
+          <CreatorLinkEntry eligiblePlatforms={policy.eligiblePlatforms} />
+          <div className={s.welcomeLinks}>
+            <Link href="?vue=credits">Demander une place <ArrowRight size={15} aria-hidden="true" /></Link>
+            <a href="#preparer">Préparer ma publication</a>
           </div>
         </header>
-        <CreatorRewardEstimate policy={policy} />
+        <Link className={s.cover} href="/fr/createurs?vue=galerie&film=officiel-pr-067#projection"
+          aria-label="Voir Camping au bord du vide dans la galerie">
+          <Image
+            src="/assets/creators/films/pr-067-landscape.webp" fill priority alt="" aria-hidden="true"
+            sizes="(max-width: 760px) 94vw, (max-width: 1279px) 46vw, 600px"
+            className={s.coverArt}
+          />
+          <div className={s.filmLink}>
+            <span className={s.playIcon}><Play size={16} fill="currentColor" aria-hidden="true" /></span>
+            <span>Camping au bord du vide<small>Voir dans la galerie</small></span>
+            <ArrowUpRight size={19} aria-hidden="true" />
+          </div>
+        </Link>
       </div>
 
-      <div className={s.tools}>
-        <CreatorPublishingGuide networks={networks} youtubeTracking={youtubeTracking} />
+      <details className={s.conditions} id="recompenses">
+        <summary><span>Simuler mes crédits</span><ChevronDown size={18} aria-hidden="true" /></summary>
+        <CreatorRewardEstimate policy={policy} />
+      </details>
+
+      <div className={s.tools} id="preparer">
+        <CreatorPublishingGuide networks={networks} youtubeTracking={youtubeTracking} localPreview={localPreview} />
         <section id="mode-createur" className={s.generate} aria-labelledby="titre-mode-createur">
           <div className={s.panelTitle}><Clapperboard size={20} aria-hidden="true" /><h2 id="titre-mode-createur">Générer avec tes crédits créateurs</h2></div>
           {CREATOR_CREDIT_MODELS.length > 0 && (
-            <p>Choisis un modèle et une résolution. Le mode créateur utilise uniquement ton solde de crédits créateurs.</p>
+            <p>Modèles et résolutions disponibles avec les crédits du programme.</p>
           )}
           <div className={s.models}><CreatorCreditModels /></div>
           {CREATOR_CREDIT_MODELS.length > 0 && (

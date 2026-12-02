@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getCreatorRewardPolicy } from '../frontend/lib/creator-rewards-contract';
-import { estimateFirstCreation, maximumNetworks } from '../frontend/app/(localized)/[locale]/(marketing)/createurs/_lib/program-estimate';
+import { estimateFirstCreation, maximumNetworks } from '../frontend/lib/creator-reward-estimate';
 
 const pilot = getCreatorRewardPolicy('pilot-draft-v1');
 

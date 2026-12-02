@@ -18,3 +18,5 @@
 .form button { justify-self:start; }
 .pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.8rem; }
 .queue .highlight { border-left:3px solid var(--brand); padding:.65rem 1rem; background:var(--surface-2); }
+
+.evidenceGuide { margin-block: .2rem; font-size: .86rem; line-height: 1.48; max-width: 62ch; }

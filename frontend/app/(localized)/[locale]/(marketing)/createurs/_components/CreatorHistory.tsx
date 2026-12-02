@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -24,8 +25,11 @@ import {
   type CreatorAction,
   type CreatorClaim,
   type CreatorLot,
+  type CreatorMember,
 } from '@/lib/creator-rewards-contract';
-import { formatDate, platformNames } from '../_lib/gallery';
+import { creatorFilmFor } from '../_lib/creator-films';
+import { creatorLink } from '../_lib/creator-draft';
+import { editorialPosts, formatDate, platformNames } from '../_lib/gallery';
 import space from './espace.module.css';
 
 const money = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD' });
@@ -43,7 +47,10 @@ const kindName = {
 };
 type ActionHandler = (action: CreatorAction, message: string) => Promise<boolean>;
 
-export function WalletLots({ lots }: { lots: CreatorLot[] }) {
+export function WalletLots({ lots, monthly }: {
+  lots: CreatorLot[];
+  monthly?: CreatorMember['monthlyUsage'];
+}) {
   const available = lots.reduce((sum, lot) => sum + lot.remainingCents, 0);
   const byExpiry = [...lots].sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt));
   const next = byExpiry.find((lot) => lot.remainingCents > 0);
@@ -61,21 +68,27 @@ export function WalletLots({ lots }: { lots: CreatorLot[] }) {
           <WalletCards size={21} aria-hidden="true" />
           <h2>Mes crédits créateurs</h2>
         </div>
-        <span className={space.balanceLabel}>Solde disponible</span>
-        <strong className={space.balance}>{money.format(available / 100)}</strong>
         <div className={space.walletBottom}>
+          <div className={space.walletMetric}>
+            <span>Solde disponible</span>
+            <strong className={space.balance}>{money.format(available / 100)}</strong>
+          </div>
           {next && (
-            <span className={space.expiry}>
-              <CalendarClock size={15} aria-hidden="true" />
-              <span>
-                Échéance de {money.format(expiringCents / 100)} le{' '}
-                <time dateTime={next.expiresAt}>{formatDate(next.expiresAt)}</time>
-              </span>
-            </span>
+            <div className={space.walletMetric}>
+              <span><CalendarClock size={14} aria-hidden="true" /> Prochaine échéance</span>
+              <strong>Échéance de {money.format(expiringCents / 100)} le <time dateTime={next.expiresAt}>{formatDate(next.expiresAt)}</time></strong>
+            </div>
           )}
-          {CREATOR_CREDIT_MODELS.length > 0 && (
-            <Link className={space.amberButton} href="/app?creator=1">
-              Générer en mode créateur <ArrowRight size={15} aria-hidden="true" />
+          {monthly && (
+            <div className={space.walletMetric}>
+              <span>Publications récompensées</span>
+              <strong>{monthly.used} sur {monthly.limit} ce mois-ci</strong>
+              <small>Renouvellement le <time dateTime={monthly.resetsAt}>{formatDate(monthly.resetsAt)}</time> (UTC)</small>
+            </div>
+          )}
+          {available > 0 && CREATOR_CREDIT_MODELS.length > 0 && (
+            <Link className={space.primaryButton} href="/app?creator=1">
+              Utiliser mes crédits <ArrowRight size={15} aria-hidden="true" />
             </Link>
           )}
         </div>
@@ -139,6 +152,14 @@ export function WalletLots({ lots }: { lots: CreatorLot[] }) {
   );
 }
 
+const editorialThumbnails = new Map(
+  editorialPosts.flatMap((post) => {
+    const link = creatorLink(post.url);
+    const poster = creatorFilmFor(post.id)?.poster ?? post.image;
+    return link && poster ? [[link.url, poster] as const] : [];
+  }),
+);
+
 function PostRecord({
   claim,
   lots,
@@ -161,12 +182,11 @@ function PostRecord({
   onAction: ActionHandler;
 }) {
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const postUrl = creatorLink(claim.postUrl)?.url;
+  const thumbnail = postUrl && editorialThumbnails.get(postUrl);
   const bonuses = lots.filter((lot) => lot.kind === 'bonus' && lot.postId === claim.id);
   const bonusCents = bonuses.reduce((total, lot) => total + lot.amountCents, 0);
-  const latestBonusAt = bonuses
-    .map((lot) => lot.grantedAt)
-    .sort()
-    .at(-1);
+  const latestBonus = [...bonuses].sort((a, b) => b.grantedAt.localeCompare(a.grantedAt))[0];
   const nextTier = policy.viewTiers
     .filter((tier) => tier.bonusCents > workBonusCents)
     .sort((a, b) => a.minViews - b.minViews)[0];
@@ -196,8 +216,10 @@ function PostRecord({
   return (
     <article className={space.record} aria-labelledby={`publication-${claim.id}`}>
       <header className={space.recordHead}>
-        <span className={space.recordIcon}>
-          <Video size={18} aria-hidden="true" />
+        <span className={space.recordIcon} data-thumbnail={Boolean(thumbnail)}>
+          {thumbnail ? (
+            <Image src={thumbnail} alt="" aria-hidden="true" width={80} height={108} sizes="54px" />
+          ) : <Video size={20} aria-hidden="true" />}
         </span>
         <div className={space.recordName}>
           <h3 id={`publication-${claim.id}`}>
@@ -240,6 +262,10 @@ function PostRecord({
                 ? 'Les vues organiques restent à confirmer.'
                 : `${lastRequest.source === 'youtube-analytics' ? 'Au moins ' : ''}${lastRequestedViews.toLocaleString('fr-FR')} vues organiques vérifiées.`}
               {sameOrLowerTier && ' Aucun nouveau palier confirmé sur ce post.'}
+              {latestBonus && (
+                <> Dernier bonus de <strong>{money.format(latestBonus.amountCents / 100)}</strong> le{' '}
+                  <time dateTime={latestBonus.grantedAt}>{formatDate(latestBonus.grantedAt)}</time>.</>
+              )}
               {workBonusCents > 0 &&
                 ` Cette création a déjà reçu ${money.format(workBonusCents / 100)} de bonus.`}
             </p>
@@ -295,7 +321,7 @@ function PostRecord({
               <>
                 {' '}
                 Dont {money.format(bonusCents / 100)} de bonus de vues
-                {latestBonusAt && ` (dernière attribution le ${formatDate(latestBonusAt)})`}.
+                {latestBonus && ` (dernière attribution le ${formatDate(latestBonus.grantedAt)})`}.
               </>
             ) : (
               ' Aucun bonus de vues attribué à ce post.'

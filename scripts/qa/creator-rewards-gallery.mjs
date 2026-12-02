@@ -41,7 +41,7 @@ try {
     await expect(cards).toHaveCount(12);
     const gallery = page.getByRole('region', { name: 'Galerie des créateurs' });
     await expect(gallery.locator('button:enabled, select:enabled, input:enabled')).toHaveCount(0);
-    await expect(gallery.getByRole('link', { name: 'Explorer les publications' })).toHaveAttribute(
+    await expect(gallery.getByRole('link', { name: 'Toutes les publications' })).toHaveAttribute(
       'href',
       '#catalogue-createurs',
     );
@@ -56,12 +56,12 @@ try {
   await expect(page.getByRole('region', { name: 'Sélection de films' }).getByRole('button')).toHaveCount(5);
   await page.getByRole('button', { name: 'Film suivant à l’affiche' }).click();
   await expect(title).toHaveText('Mamie explique le parkour en sept pas');
-  await page.getByRole('button', { name: /Mettre « Camping/ }).click();
-  await expect(title).toHaveText('Camping au bord du vide');
-  assert.deepEqual(filmRequests, [], 'Selecting a poster must not start a film download');
+  assert.deepEqual(filmRequests, [], 'Moving to the next poster must not start a film download');
 
-  await launch.focus();
+  const filmCue = page.getByRole('button', { name: 'Lire « Camping au bord du vide » depuis la sélection' });
+  await filmCue.focus();
   await page.keyboard.press('Enter');
+  await expect(title).toHaveText('Camping au bord du vide');
   await expect(dialog).toHaveAccessibleName('Camping au bord du vide');
   await page.waitForFunction(() => document.querySelector('dialog video')?.currentTime > 0.2);
   const dimensions = await dialog.locator('video').evaluate((video) => [video.videoWidth, video.videoHeight]);
@@ -73,7 +73,7 @@ try {
   );
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await expect(launch).toBeFocused();
+  await expect(filmCue).toBeFocused();
 
   await expect(cards).toHaveCount(12);
   await catalogue.getByRole('button', { name: 'Afficher plus de publications' }).click();

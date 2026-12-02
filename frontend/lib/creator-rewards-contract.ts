@@ -109,7 +109,13 @@ export interface CreatorDashboard {
   lots: CreatorLot[];
 }
 export interface CreatorAdminClaim extends CreatorClaim {
-  reviewAccount: { admitted: boolean; trackingPath: string; platformEligible: boolean };
+  reviewAccount: {
+    admitted: boolean;
+    trackingPath: string;
+    platformEligible: boolean;
+    observedFrom: string;
+    observedUntil: string;
+  };
 }
 export interface CreatorAdminDashboard {
   members: CreatorMember[];

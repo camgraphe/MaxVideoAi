@@ -26,3 +26,9 @@ Le bouton Déconnecter bloque les nouveaux contrôles, puis révoque le jeton au
 ## Essai local
 
 `node_modules/.bin/tsx --tsconfig frontend/tsconfig.json --test tests/creator-youtube-oauth-postgres.test.ts` exerce les routes Next, l’authentification locale, le stockage PostgreSQL jetable et des réponses Google simulées. Un contrôle de bout en bout auprès de Google requiert un compte test explicitement autorisé et un client OAuth configuré.
+
+## Répétition avant une ouverture
+
+Sur une base jetable, reprendre les scénarios inscrits dans `creator-youtube-oauth-postgres.test.ts` avec les doubles Google. Comparer source payante, source native, délai de remontée, rupture d’autorisation, retrait et répétition du même relevé. La borne organique reste celle de la source native admissible la plus élevée jusqu’à comparaison sur une vraie chaîne test. Une fois la chaîne autorisée, rapprocher une vidéo et ses journées de rapport à YouTube Studio, relever les écarts et valider le cadre du bonus avec les conditions YouTube avant d’activer l’attribution automatique.
+
+Sur Instagram et TikTok, rapprocher la publication du compte auteur puis utiliser les statistiques accessibles à l’équipe. Les vues de la période et leur ventilation doivent venir du même post. Utiliser un exemple boosté existant pour constater quels chiffres le tableau de bord sépare. Le Display API de TikTok donne un compteur global par vidéo. Instagram Insights propose des métriques pour un média d’un compte professionnel, selon les permissions obtenues. L’équipe peut approuver la publication pendant que le montant organique reste à établir. [Instagram Insights](https://developers.facebook.com/docs/insights/references/) · [TikTok Display API](https://developers.tiktok.com/docs/en/tiktok-api-v2-video-query)

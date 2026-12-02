@@ -27,33 +27,43 @@ try {
   // The server-rendered page may be visible before the browser has downloaded React.
   const staticPage = await newPreviewPage({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
   await staticPage.goto(site + '/fr/createurs');
+  await expect(staticPage.getByRole('button', { name: 'Continuer' })).toBeDisabled();
+  await staticPage.locator('#recompenses > summary').click();
   await expect(staticPage.getByRole('button', { name: 'Ajouter un réseau' })).toBeDisabled();
-  await expect(staticPage.getByRole('button', { name: 'Réduire le menu créateurs' })).toBeDisabled();
   await staticPage.getByRole('link', { name: 'Voir Camping au bord du vide dans la galerie' }).click();
   await expect(staticPage.locator('#projection h2')).toHaveText('Camping au bord du vide');
   await expect(staticPage.getByRole('button', { name: /Lire le film/ })).toBeDisabled();
   await staticPage.close();
+
+  for (const width of [320, 390, 873, 1440]) {
+    const layout = await newPreviewPage({ viewport: { width, height: 900 } });
+    await layout.goto(site + '/fr/createurs', { waitUntil: 'domcontentloaded' });
+    const links = await layout.getByRole('navigation', { name: 'Rubrique créateurs' }).locator('a[href^="/"]')
+      .evaluateAll((anchors) => anchors.map((anchor) => {
+        const { left, right } = anchor.getBoundingClientRect();
+        return { left, right };
+      }));
+    assert.ok(links.every(({ left, right }, index) => left >= (links[index - 1]?.right ?? 0) && right <= width),
+      `The creator navigation must fit without overlapping at ${width}px`);
+    await layout.close();
+  }
 
   for (const width of [390, 1440]) {
     const page = await newPreviewPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(site + '/fr/createurs', { waitUntil: 'domcontentloaded' });
     const menu = page.getByRole('navigation', { name: 'Rubrique créateurs' });
     await expect(menu.getByRole('link', { name: 'Le programme' })).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Des crédits pour.*tes publications/s);
-    if (width >= 1280) {
-      await menu.getByRole('button', { name: 'Réduire le menu créateurs' }).click();
-      const expand = menu.getByRole('button', { name: 'Déployer le menu créateurs' });
-      await expect(expand).toHaveAttribute('aria-expanded', 'false');
-      await expect(menu.getByRole('link', { name: 'Le programme' })).toBeVisible();
-      await expand.click();
-    }
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Relie ta publication');
+    await expect(page.getByRole('textbox', { name: 'Lien de ta publication' })).toBeInViewport();
     const featuredFilm = page.getByRole('link', { name: 'Voir Camping au bord du vide dans la galerie' });
     await featuredFilm.click();
     await expect(page).toHaveURL(/[?]vue=galerie&film=officiel-pr-067#projection$/);
     await expect(page.locator('#projection').getByRole('heading', { name: 'Camping au bord du vide' })).toBeVisible();
     await menu.getByRole('link', { name: 'Le programme' }).click();
-    await page.locator('header img').evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
+    await page.locator('main img').evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
     const calculator = page.getByRole('region', { name: 'Simule tes crédits' });
+    await expect(calculator).toBeHidden();
+    await page.locator('#recompenses > summary').click();
     const output = calculator.getByLabel('Estimation en crédits créateurs');
     await expect(output).toContainText('$');
     const tiers = calculator.getByRole('radio');
@@ -74,7 +84,7 @@ try {
       await channels.first().check();
       await expect(page.getByRole('heading', { name: /Avant de publier sur / })).toBeVisible();
     }
-    await page.locator('a[href="#mode-createur"]').click();
+    await page.goto(site + '/fr/createurs#mode-createur');
     await expect(page).toHaveURL(/#mode-createur$/);
     const creatorMode = page.getByRole('region', { name: 'Générer avec tes crédits créateurs' });
     await expect(creatorMode).toBeInViewport();
@@ -87,7 +97,7 @@ try {
       await expect(creatorMode.getByText(/momentanément suspendue/)).toBeVisible();
     }
     await page.goto(site + '/fr/createurs#recompenses');
-    await expect(calculator).toBeInViewport();
+    await expect(page.locator('#recompenses > summary')).toBeInViewport();
     await page.locator('summary').filter({ hasText: 'Conditions du pilote' }).click();
     await expect(page.getByText('Les réseaux éligibles sont', { exact: false })).toBeVisible();
     const ready = page.waitForResponse(
@@ -109,8 +119,23 @@ try {
     await page.locator('article').first().getByRole('button', { name: /Filtrer les publications du compte/ }).click();
     await page.getByRole('button', { name: 'Tous les comptes' }).click();
     await menu.getByRole('link', { name: 'Le programme' }).click();
-    await expect(page.getByRole('heading', { name: /Des crédits pour/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Relie ta publication' })).toBeVisible();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const draftUrl = 'https://www.instagram.com/reel/LocalDraftOnly/';
+    await page.getByRole('textbox', { name: 'Lien de ta publication' }).fill(draftUrl + '?igsh=tracking');
+    await expect(page.getByText('Instagram détecté', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+    await expect(page).toHaveURL(site + '/fr/createurs?vue=relier');
+    await expect(page.getByRole('textbox', { name: 'Lien de ta publication' })).toHaveValue(draftUrl);
+    await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+    await expect(page).toHaveURL(/\/login\?.*next=%2Ffr%2Fcreateurs%3Fvue%3Drelier/);
+    const signedIn = await page.request.post(chooser + '/creator', { headers: { Origin: chooser }, maxRedirects: 0 });
+    assert.equal(signedIn.status(), 303);
+    await page.goto(site + '/fr/createurs?vue=relier');
+    await expect(page.getByRole('textbox', { name: 'Lien du post' })).toHaveValue(draftUrl);
+    await expect(page.getByRole('button', { name: 'Envoyer le lien' })).toBeVisible();
+    await page.context().clearCookies();
+    await page.goto(site + '/fr/createurs');
     await page.getByRole('link', { name: 'Demander une place' }).click();
     await expect(page.locator('main').getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
       'href',
@@ -122,6 +147,39 @@ try {
       /next=%2Ffr%2Fcreateurs%3Fvue%3Drelier/,
     );
     await page.close();
+  }
+
+  if (process.argv.includes('--built')) {
+    const productionPage = await newPreviewPage();
+    await productionPage.goto(site + '/fr/createurs?vue=preparer');
+    await expect(productionPage.getByRole('heading', { name: /Préparer un Short/ })).toHaveCount(0);
+    await productionPage.close();
+  } else {
+    const publisher = await newPreviewPage({ viewport: { width: 390, height: 860 }, timezoneId: 'Europe/Madrid' });
+    const outbound = [];
+    publisher.on('request', (request) => {
+      if (request.method() === 'POST' || /googleapis|youtube\.com/.test(request.url())) outbound.push(request.url());
+    });
+    await publisher.goto(site + '/fr/createurs?vue=preparer');
+    await publisher.getByRole('heading', { name: 'Préparer un Short YouTube' }).waitFor();
+    const localDate = await publisher.evaluate(() => {
+      const future = new Date(Date.now() + 72 * 60 * 60 * 1000);
+      const local = new Date(future.getTime() - future.getTimezoneOffset() * 60 * 1000);
+      return local.toISOString().slice(0, 16);
+    });
+    await publisher.getByLabel('Date et heure locales').fill(localDate);
+    await publisher.getByRole('button', { name: 'Simuler la programmation' }).click();
+    await expect(publisher.getByRole('heading', { name: 'Programmation simulée' })).toBeVisible();
+    const utc = await publisher.evaluate((date) => new Date(date).toISOString(), localDate);
+    await expect(publisher.locator('time')).toHaveAttribute('datetime', utc);
+    await publisher.getByRole('button', { name: 'Modifier le brouillon' }).click();
+    await expect(publisher.getByLabel('Date et heure locales')).toHaveValue(localDate);
+    await publisher.getByRole('radio', { name: 'Maintenant' }).check();
+    await publisher.getByRole('button', { name: 'Simuler la mise en ligne' }).click();
+    await expect(publisher.getByRole('heading', { name: 'Mise en ligne simulée' })).toBeVisible();
+    assert.deepEqual(outbound, [], 'The publishing preview must not send requests to YouTube or reward endpoints');
+    await publisher.close();
+
   }
 
   const models = JSON.parse(await readFile(new URL('../../frontend/config/creator-credit-models.json', import.meta.url), 'utf8'));
@@ -183,8 +241,10 @@ try {
       await expect(walletHeading).toBeVisible();
       const wallet = page.locator('section').filter({ has: walletHeading }).last();
       assert.deepEqual(await modelRows(wallet), publicModelRows);
-      const launch = wallet.getByRole('link', { name: 'Générer en mode créateur' });
-      if (publicModelRows.length) await expect(launch).toHaveAttribute('href', '/app?creator=1');
+      const dashboard = await (await page.request.get(site + '/api/creator-rewards')).json();
+      const available = dashboard.lots.some((lot) => lot.remainingCents > 0);
+      const launch = wallet.getByRole('link', { name: 'Utiliser mes crédits' });
+      if (available && publicModelRows.length) await expect(launch).toHaveAttribute('href', '/app?creator=1');
       else await expect(launch).toHaveCount(0);
       await page
         .getByRole('navigation', { name: 'Rubrique créateurs' })
@@ -204,6 +264,14 @@ try {
       await expect(page.getByText('Comptes créateurs', { exact: true })).toBeVisible();
       await expect(page.getByLabel('Filtrer les publications de cette page')).toBeVisible();
       const simulator = page.getByRole('region', { name: 'Simuler un barème' });
+      await simulator.locator('summary').filter({ hasText: 'Budget et charge de la cohorte' }).click();
+      const cohort = simulator.locator('details').filter({ hasText: 'Budget et charge de la cohorte' });
+      await expect(cohort.getByText('Coût fournisseur estimé')).toBeVisible();
+      await cohort.getByRole('spinbutton', { name: 'Part des crédits qui seraient utilisés (%)' }).fill('50');
+      await cohort.getByRole('spinbutton', { name: 'Coût fournisseur pour 100 $ de crédits utilisés ($)' }).fill('40');
+      await cohort.getByRole('spinbutton', { name: 'Minutes de contrôle manuel par publication' }).fill('6');
+      await expect(cohort.getByText(/ h$/, { exact: false })).toBeVisible();
+      await expect(cohort.getByText('À renseigner', { exact: true })).toHaveCount(0);
       const total = simulator.locator('p[aria-live] strong');
       const before = await total.textContent();
       const writes = [];
@@ -214,8 +282,9 @@ try {
         .getByRole('spinbutton', { name: 'Par création originale ($)' })
         .fill(String(original.originalCents / 100 + 1));
       await expect(total).not.toHaveText(before);
-      await simulator.locator('summary').filter({ hasText: 'Paramètres du pilote' }).click();
-      assert.deepEqual(await modelRows(simulator.locator('details')), publicModelRows);
+      const settings = simulator.locator('details').filter({ hasText: 'Paramètres du pilote' });
+      await settings.locator('summary').click();
+      assert.deepEqual(await modelRows(settings), publicModelRows);
       const exportButton = simulator.getByRole('button', { name: 'Exporter le barème proposé' });
       const budget = simulator.getByRole('spinbutton', { name: 'Enveloppe totale ($)' });
       const cap = simulator.getByRole('spinbutton', { name: 'Plafond par créateur ($)' });

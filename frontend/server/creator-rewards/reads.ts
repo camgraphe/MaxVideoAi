@@ -105,11 +105,16 @@ export async function readAdminDashboard(
     db.query<CreatorAdminClaim>(
       `SELECT ${postColumns(true)}, jsonb_build_object(
         'admitted',owner.admitted_at IS NOT NULL,'trackingPath','/r/' || owner.tracking_code,
-        'platformEligible',COALESCE(owner.policy->'eligiblePlatforms',$3::jsonb) ? p.platform) AS "reviewAccount"
+        'platformEligible',COALESCE(owner.policy->'eligiblePlatforms',$3::jsonb) ? p.platform,
+        'observedFrom',COALESCE(original.submitted_at,p.submitted_at),
+        'observedUntil',COALESCE(original.submitted_at,p.submitted_at)
+          + make_interval(secs=>COALESCE((owner.policy->>'observationDays')::int,$4)*86400.0)
+       ) AS "reviewAccount"
        FROM creator_reward_posts p JOIN creator_reward_members owner ON owner.user_id=p.user_id
+       LEFT JOIN creator_reward_posts original ON original.id=p.original_post_id
        WHERE ($2::text IS NULL OR p.user_id=$2)
        ORDER BY p.recheck_at ASC NULLS LAST,p.submitted_at DESC,p.id LIMIT 51 OFFSET $1`,
-      [offset, userId, JSON.stringify(CREATOR_REWARD_POLICY.eligiblePlatforms)],
+      [offset, userId, JSON.stringify(CREATOR_REWARD_POLICY.eligiblePlatforms), CREATOR_REWARD_POLICY.observationDays],
     ),
   ]);
   const nextOffset = members.length > 50 || claims.length > 50 ? offset + 50 : null;

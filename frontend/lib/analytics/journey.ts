@@ -9,6 +9,7 @@ import {
 } from './journey-contract';
 import { getPublicVideoRenditionAssetIds } from '@/lib/public-video-renditions';
 import { getMcpDirectoryGuidePaths, getMcpPublicIntegrationPaths } from '@/lib/mcp-integration-registry';
+import { isCreatorReferralTouch } from '@/lib/creator-referral';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -152,7 +153,7 @@ function isApprovedUtmTouch(input: {
   campaign?: string;
   content?: string;
 }): boolean {
-  return APPROVED_UTM_TOUCHES.some((touch) => (
+  return isCreatorReferralTouch(input) || APPROVED_UTM_TOUCHES.some((touch) => (
     touch.source === input.source
     && touch.medium === input.medium
     && touch.campaign === input.campaign
@@ -316,12 +317,9 @@ export function resolveAnalyticsTouch(input: AnalyticsTouchInput): AnalyticsTouc
   if (source && medium) {
     const campaign = sanitizeAttributionFieldValue(pageUrl.searchParams.get('utm_campaign'));
     const content = sanitizeAttributionFieldValue(pageUrl.searchParams.get('utm_content'));
-    const approved = APPROVED_UTM_TOUCHES.some((touch) => (
-      touch.source === source
-      && touch.medium === medium
-      && touch.campaign === (campaign ?? undefined)
-      && (touch.contents ? Boolean(content && touch.contents.includes(content)) : !content)
-    ));
+    const approved = isApprovedUtmTouch({
+      source, medium, campaign: campaign ?? undefined, content: content ?? undefined,
+    });
     if (approved) {
       return {
         source,

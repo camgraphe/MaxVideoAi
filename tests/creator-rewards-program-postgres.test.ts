@@ -238,6 +238,45 @@ test('creator cohort, public approval, incremented awards, account history and w
     5,
   );
 
+  await t.test('the pilot readout counts attributed external payers and rejects sandbox, self and unknown sources', async () => {
+    const report = readFileSync('docs/analytics/creator-pilot-readout.sql', 'utf8');
+    const attribution = {
+      first_touch_source: 'creator',
+      first_touch_medium: 'referral',
+      first_touch_campaign: 'creator-pilot',
+      first_touch_content: code,
+      analytics_consent: 'granted',
+      stripe_livemode: true,
+      first_recorded_external_payment: 'true',
+    };
+    const fixtures = [
+      ['buyer', {}],
+      ['buyer', {}],
+      ['admin-buyer', {}],
+      [owner, {}],
+      ['sandbox-buyer', { stripe_livemode: false }],
+      ['known-buyer', { first_recorded_external_payment: 'false' }],
+      ['anonymous-buyer', { analytics_consent: 'denied' }],
+      ['unattributed-buyer', { first_touch_content: 'unknown' }],
+    ] as const;
+    for (const [index, [buyer, changes]] of fixtures.entries())
+      await pg.pool.query(
+        `INSERT INTO app_receipts(user_id,type,amount_cents,currency,stripe_payment_intent_id,metadata)
+         VALUES($1,'topup',1250,'USD',$2,$3)`,
+        [buyer, 'pi_fixture_' + index, { ...attribution, ...changes }],
+      );
+    const dates = await pg.pool.query<{ start: string; end: string }>(
+      `SELECT ((now() AT TIME ZONE 'UTC')::date-2)::text AS start,
+              ((now() AT TIME ZONE 'UTC')::date+1)::text AS "end"`,
+    );
+    const [day] = dates.rows;
+    const [metrics] = (await pg.pool.query(report, [day.start, day.end, ['admin-buyer']])).rows;
+    assert.equal(Number(metrics.attributed_first_external_wallet_payers), 1);
+    assert.equal(Number(metrics.recorded_clicks), 1);
+    assert.ok(Number(metrics.issued_creator_cents) > 0);
+    assert.equal((await pg.pool.query(report, [day.end, day.start, []])).rowCount, 0);
+  });
+
   await t.test('an older post queued for bonus verification appears before fifty newer submissions', async () => {
     const queueOwner = 'creator-B';
     const olderPost = await post(queueOwner, 'https://www.instagram.com/reel/returning/');

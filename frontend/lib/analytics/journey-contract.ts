@@ -1,3 +1,5 @@
+import { creatorReferral, isCreatorReferralTouch } from '@/lib/creator-referral';
+
 export const ANALYTICS_JOURNEY_VERSION = 1 as const;
 export const ANALYTICS_JOURNEY_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 export const ANALYTICS_JOURNEY_STORAGE_KEY = 'mvai.analytics-journey.v1';
@@ -93,6 +95,15 @@ export function parseWalletAnalyticsJourney(value: unknown): WalletAnalyticsJour
   ) {
     return null;
   }
+  for (const [source, medium, campaign, content] of [
+    [firstSource, firstMedium, firstCampaign, firstContent],
+    [lastSource, lastMedium, lastCampaign, lastContent],
+  ] as const) {
+    if (source === creatorReferral.source && !isCreatorReferralTouch({
+      source, medium, campaign: campaign ?? undefined, content: content ?? undefined,
+    })) return null;
+  }
+
   if (firstCampaign) parsed.firstCampaign = firstCampaign;
   if (firstContent) parsed.firstContent = firstContent;
   if (lastCampaign) parsed.lastCampaign = lastCampaign;

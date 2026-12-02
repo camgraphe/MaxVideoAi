@@ -6,6 +6,11 @@ import styles from './review.module.css';
 
 const date = (value: string) => new Date(value).toLocaleString('fr-FR', { timeZone: 'UTC' }) + ' UTC';
 const statuses = { submitted: 'À vérifier', approved: 'Publié', rejected: 'Refusé', withdrawn: 'Retiré' };
+const analyticsSource: Record<string, string> = {
+  youtube: 'YouTube Studio et la répartition des sources de trafic',
+  instagram: 'les statistiques du Reel dans le tableau de bord Instagram',
+  tiktok: 'TikTok Studio et les données de mise en avant du post',
+};
 
 export function CreatorReviewCard({
   claim,
@@ -219,6 +224,13 @@ export function CreatorReviewCard({
                       publication. J’ai vérifié le post ou sa preuve d’origine et la déclaration sur la
                       plateforme.
                     </label>
+                    <p className={styles.evidenceGuide}>
+                      Compare le compteur public avec {analyticsSource[claim.platform] ?? 'les statistiques du réseau'}.
+                      Période enregistrée du <time dateTime={claim.reviewAccount.observedFrom}>{date(claim.reviewAccount.observedFrom)}</time>
+                      {' '}au <time dateTime={claim.reviewAccount.observedUntil}>{date(claim.reviewAccount.observedUntil)}</time>,
+                      retiens les vues dont la source organique est établie.
+                      Si le post a été boosté, relève la ventilation de la plateforme. Pour une reprise, pars de la période de l’original. Laisse le champ vide si l’origine des vues reste à confirmer.
+                    </p>
                     <label>
                       Vues organiques vérifiées
                       <input

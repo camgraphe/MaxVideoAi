@@ -35,7 +35,6 @@ export function CreatorAccount({
   const [copyError, setCopyError] = useState(false);
   const policy = member?.policy ?? CREATOR_REWARD_POLICY;
   const link = member ? origin + member.trackingPath : '';
-  const monthly = member?.monthlyUsage;
   async function copy() {
     try {
       await navigator.clipboard.writeText(link);
@@ -94,30 +93,6 @@ export function CreatorAccount({
               {member.admittedAt ? 'Pilote actif' : 'Candidature en cours'}
             </span>
           </div>
-          {monthly && (
-            <div className={ui.quota}>
-              <div>
-                <strong>Publications récompensées ce mois-ci</strong>
-                <span>
-                  {monthly.used} sur {monthly.limit}
-                </span>
-              </div>
-              {monthly.limit > 0 && (
-                <progress
-                  aria-label="Publications récompensées ce mois-ci"
-                  max={monthly.limit}
-                  value={Math.min(monthly.limit, monthly.used)}
-                />
-              )}
-              <p>
-                {monthly.used >= monthly.limit
-                  ? 'Quota atteint. Tu peux toujours déposer un lien.'
-                  : 'Les originaux et leurs republications partagent ce quota.'}{' '}
-                Renouvellement le <time dateTime={monthly.resetsAt}>{formatDate(monthly.resetsAt)}</time>{' '}
-                (UTC).
-              </p>
-            </div>
-          )}
           <details className={ui.disclosure}>
             <summary>
               <span>
