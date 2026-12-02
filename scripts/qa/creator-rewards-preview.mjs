@@ -18,20 +18,62 @@ async function newPreviewPage(options) {
 }
 
 const modelRows = (section) => section.locator('dl > div').allTextContents();
+const catalog = JSON.parse(await readFile(new URL('../../frontend/config/creator-reward-policies.json', import.meta.url), 'utf8'));
+const original = catalog.versions[catalog.activeVersion];
+const eligibleNetworks = Math.min(original.monthlyPostLimit, original.eligiblePlatforms.length);
 let publicModelRows;
 
 try {
+  // The server-rendered page may be visible before the browser has downloaded React.
+  const staticPage = await newPreviewPage({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+  await staticPage.goto(site + '/fr/createurs');
+  await expect(staticPage.getByRole('button', { name: 'Ajouter un réseau' })).toBeDisabled();
+  await expect(staticPage.getByRole('button', { name: 'Réduire le menu créateurs' })).toBeDisabled();
+  await staticPage.getByRole('link', { name: 'Voir Camping au bord du vide dans la galerie' }).click();
+  await expect(staticPage.locator('#projection h2')).toHaveText('Camping au bord du vide');
+  await expect(staticPage.getByRole('button', { name: /Lire le film/ })).toBeDisabled();
+  await staticPage.close();
+
   for (const width of [390, 1440]) {
     const page = await newPreviewPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(site + '/fr/createurs', { waitUntil: 'domcontentloaded' });
     const menu = page.getByRole('navigation', { name: 'Rubrique créateurs' });
     await expect(menu.getByRole('link', { name: 'Le programme' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Des crédits pour.*tes publications/s);
-    const examples = page.locator('figure').getByRole('link', { name: /nouvel onglet/ });
-    await expect(examples).toHaveCount(3);
-    await page
-      .locator('figure img')
-      .evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
+    if (width >= 1280) {
+      await menu.getByRole('button', { name: 'Réduire le menu créateurs' }).click();
+      const expand = menu.getByRole('button', { name: 'Déployer le menu créateurs' });
+      await expect(expand).toHaveAttribute('aria-expanded', 'false');
+      await expect(menu.getByRole('link', { name: 'Le programme' })).toBeVisible();
+      await expand.click();
+    }
+    const featuredFilm = page.getByRole('link', { name: 'Voir Camping au bord du vide dans la galerie' });
+    await featuredFilm.click();
+    await expect(page).toHaveURL(/[?]vue=galerie&film=officiel-pr-067#projection$/);
+    await expect(page.locator('#projection').getByRole('heading', { name: 'Camping au bord du vide' })).toBeVisible();
+    await menu.getByRole('link', { name: 'Le programme' }).click();
+    await page.locator('header img').evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
+    const calculator = page.getByRole('region', { name: 'Simule tes crédits' });
+    const output = calculator.getByLabel('Estimation en crédits créateurs');
+    await expect(output).toContainText('$');
+    const tiers = calculator.getByRole('radio');
+    if (eligibleNetworks && await tiers.count() > 1) {
+      await expect(tiers.first()).toBeEnabled();
+      await tiers.last().check();
+      await expect(tiers.last()).toBeChecked();
+      await tiers.first().check();
+      await expect(tiers.first()).toBeChecked();
+    }
+    const increase = calculator.getByRole('button', { name: 'Ajouter un réseau' });
+    if (eligibleNetworks > 1) {
+      await increase.click();
+      await expect(calculator.getByRole('group', { name: 'Réseaux de publication' })).toContainText('2');
+    }
+    const channels = page.getByRole('region', { name: 'Préparer ma publication' }).getByRole('radio');
+    if (await channels.count()) {
+      await channels.first().check();
+      await expect(page.getByRole('heading', { name: /Avant de publier sur / })).toBeVisible();
+    }
     await page.locator('a[href="#mode-createur"]').click();
     await expect(page).toHaveURL(/#mode-createur$/);
     const creatorMode = page.getByRole('region', { name: 'Générer avec tes crédits créateurs' });
@@ -44,8 +86,8 @@ try {
       await expect(launch).toHaveCount(0);
       await expect(creatorMode.getByText(/momentanément suspendue/)).toBeVisible();
     }
-    await page.getByRole('link', { name: 'Voir les récompenses' }).click();
-    await expect(page).toHaveURL(/#recompenses$/);
+    await page.goto(site + '/fr/createurs#recompenses');
+    await expect(calculator).toBeInViewport();
     await page.locator('summary').filter({ hasText: 'Conditions du pilote' }).click();
     await expect(page.getByText('Les réseaux éligibles sont', { exact: false })).toBeVisible();
     const ready = page.waitForResponse(
@@ -64,7 +106,7 @@ try {
     }
     await page.getByRole('combobox', { name: 'Trier les posts' }).selectOption('date');
     await page.getByRole('button', { name: 'Tous les réseaux' }).click();
-    await page.locator('article').first().locator('button').click();
+    await page.locator('article').first().getByRole('button', { name: /Filtrer les publications du compte/ }).click();
     await page.getByRole('button', { name: 'Tous les comptes' }).click();
     await menu.getByRole('link', { name: 'Le programme' }).click();
     await expect(page.getByRole('heading', { name: /Des crédits pour/ })).toBeVisible();
@@ -151,17 +193,16 @@ try {
       await expect(page.locator('main form input[required]')).toHaveCount(1);
       await expect(page.locator('main form input[type=url]')).toBeVisible();
       await page.getByText('Ajouter des détails facultatifs', { exact: true }).click();
+      const termsLink = page.getByRole('link', { name: 'Conditions du pilote' });
+      if (!(await termsLink.isVisible())) await page.getByText('Participation au pilote', { exact: true }).click();
+      await termsLink.click();
+      const conditions = page.locator('#conditions-du-pilote');
+      await expect(conditions).toHaveAttribute('open', '');
+      await expect(conditions.getByRole('heading', { name: 'Vues prises en compte' })).toBeVisible();
     } else {
       await expect(page).toHaveURL(site + '/admin/creator-rewards');
       await expect(page.getByText('Comptes créateurs', { exact: true })).toBeVisible();
       await expect(page.getByLabel('Filtrer les publications de cette page')).toBeVisible();
-      const catalog = JSON.parse(
-        await readFile(
-          new URL('../../frontend/config/creator-reward-policies.json', import.meta.url),
-          'utf8',
-        ),
-      );
-      const original = catalog.versions[catalog.activeVersion];
       const simulator = page.getByRole('region', { name: 'Simuler un barème' });
       const total = simulator.locator('p[aria-live] strong');
       const before = await total.textContent();

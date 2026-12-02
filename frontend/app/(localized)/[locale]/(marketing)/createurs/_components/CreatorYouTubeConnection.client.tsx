@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { creatorRequest } from '@/lib/creator-rewards-client';
-import styles from '../creators.module.css';
+import { Link2, Unlink2, Youtube } from 'lucide-react';
 import space from './espace.module.css';
 
 type Connection = {
@@ -63,15 +63,29 @@ export function CreatorYouTubeConnection({ onRevocation }: { onRevocation: (mess
     }
   }
   return (
-    <div className={space.accountFoot}>
-      <strong>Chaîne YouTube</strong>
-      <p>
-        {connection?.channel
-          ? `${connection.channel.disconnectPending ? 'Accès suspendu, déconnexion en attente' : 'Chaîne connectée'} · ${connection.channel.title || connection.channel.id}`
-          : 'Tu peux autoriser MaxVideoAI à vérifier les vues de tes vidéos avec YouTube Analytics. Cette connexion est facultative.'}
-      </p>
+    <div className={space.youtube}>
+      <div className={space.channel}>
+        <span className={space.channelIcon}>
+          <Youtube size={20} aria-hidden="true" />
+        </span>
+        <div>
+          <strong>{connection?.channel?.title || connection?.channel?.id || 'Chaîne YouTube'}</strong>
+          <p>
+            {connection?.channel
+              ? connection.channel.disconnectPending
+                ? 'Accès suspendu · déconnexion en attente'
+                : 'Connectée · accès en lecture seule'
+              : 'Autorise la lecture des vues de ta chaîne pour les vérifications automatiques.'}
+          </p>
+        </div>
+      </div>
       {(connection?.channel || connection?.available) && (
-        <button type="button" className={styles.secondary} disabled={busy} onClick={changeConnection}>
+        <button type="button" className={space.quietButton} disabled={busy} onClick={changeConnection}>
+          {connection?.channel ? (
+            <Unlink2 size={14} aria-hidden="true" />
+          ) : (
+            <Link2 size={14} aria-hidden="true" />
+          )}
           {connection?.channel?.disconnectPending
             ? 'Réessayer la déconnexion'
             : connection?.channel

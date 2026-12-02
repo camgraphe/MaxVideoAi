@@ -10,6 +10,7 @@ export type GalleryPost = {
   image?: string;
   handle: string;
   rewarded?: boolean;
+  editorialId?: string;
 };
 
 export const editorialPosts: (GalleryPost & { views: number })[] = editorial;
@@ -30,13 +31,21 @@ function socialPostKey(post: GalleryPost) {
   return post.platform + ':' + url.pathname.replace(/\/$/, '');
 }
 
+export function recentFirst(a: GalleryPost, b: GalleryPost) {
+  return Date.parse(b.reviewedAt) - Date.parse(a.reviewedAt);
+}
+
 export function rankPosts(approved: GalleryPost[]) {
   // A creator may submit a post previously included in the editorial selection.
-  const postsByUrl = new Map<string, GalleryPost>(editorialPosts.map((post) => [socialPostKey(post), post]));
+  const postsByUrl = new Map<string, GalleryPost>(
+    editorialPosts.map((post) => [socialPostKey(post), { ...post, editorialId: post.id }]),
+  );
   for (const post of approved) {
-    const original = postsByUrl.get(socialPostKey(post));
-    postsByUrl.set(socialPostKey(post), {
+    const key = socialPostKey(post);
+    const original = postsByUrl.get(key);
+    postsByUrl.set(key, {
       ...post,
+      editorialId: original?.editorialId,
       views: post.views ?? original?.views ?? null,
       reviewedAt: post.views === null && original?.views != null ? original.reviewedAt : post.reviewedAt,
       image: original?.image,
@@ -44,10 +53,12 @@ export function rankPosts(approved: GalleryPost[]) {
     });
   }
   return [...postsByUrl.values()].sort(
-    (a, b) => (b.views ?? -1) - (a.views ?? -1) || b.reviewedAt.localeCompare(a.reviewedAt),
+    (a, b) => (b.views ?? -1) - (a.views ?? -1) || recentFirst(a, b),
   );
 }
 
+const observedDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'UTC' });
+
 export function formatDate(date: string) {
-  return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
+  return observedDate.format(new Date(date));
 }

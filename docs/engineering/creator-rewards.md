@@ -1,6 +1,6 @@
 # Creator rewards pilot
 
-The French creator section opens on the program at `/fr/createurs`. Its gallery at `/fr/createurs?vue=galerie` combines dated historical observations from MaxVideoAI's own accounts with public posts approved by staff. Each item opens its original publication. The creator's private workspace accepts posts, issues a personal link, shows review decisions and lists credit lots and expiration dates. The review queue lives at `/admin/creator-rewards`.
+The French creator section opens on the program at `/fr/createurs`. The public calculator estimates the first creation using the active rates, eligible networks and monthly and financial limits. Its gallery at `/fr/createurs?vue=galerie` combines dated historical observations from MaxVideoAI's own accounts with public posts approved by staff. Each item opens its original publication. The creator's private workspace accepts posts, issues a personal link, shows review decisions and lists credit lots and expiration dates. The review queue lives at `/admin/creator-rewards`.
 
 ## Try the complete flow locally
 
@@ -10,7 +10,7 @@ Use an isolated checkout with Node 22, pnpm and PostgreSQL 17 installed. From th
 2. Paste the post or share URL. This is the only required field. Creators can optionally identify an earlier original or add context. Open the team role from the persona chooser to admit the creator, review their prior posts, open the sources and compare the creative.
 3. The review team checks account ownership, the mention, personal link and disclosure. It can approve a publication even when its view count is unavailable. A view bonus requires dated evidence of eligible traffic. Reopen the creator's workspace to see the decision, issued lots and expiration times.
 4. Submit another network's URL for the same work, or request a new reading in one click. The ledger records a publication once per eligible network and pays only the increase over the highest view bonus previously awarded for that work. Withdrawal takes a community post out of the public gallery. The private audit trail remains available.
-5. The administrator's simulator accepts draft rates and thresholds. Open **Paramètres du pilote** to change the number of rewarded posts per month, seats, total budget, credit expirations or observation window. The personal ceiling and overall budget are independent. Compare the sample award and export a proposed version for review. With the preview running, `node scripts/qa/creator-rewards-preview.mjs` checks mobile and desktop navigation, both roles and the simulator download. Ending the preview discards the fixture accounts, database and grants.
+5. The administrator's simulator accepts draft rates and thresholds. Open **Paramètres du pilote** to change the number of rewarded posts per month, seats, total budget, credit expirations or observation window. The personal ceiling and overall budget are independent. Compare the sample award and export a proposed version for review. With the preview running, `node scripts/qa/creator-rewards-preview.mjs` checks mobile and desktop navigation, the public calculator, both roles and the admin simulator download. Run `node scripts/qa/creator-rewards-gallery.mjs` to exercise on-demand playback, keyboard controls and the media retry flow. Ending the preview discards the fixture accounts, database and grants.
 
 ## Edit terms before activation
 
@@ -53,3 +53,17 @@ Store one publication per destination and link it to the owned generation, the c
 - **TikTok after approval.** Direct Post requires a public-use audit for public visibility. The creator must be able to edit preset captions and hashtags, choose visibility and approve the publication. Avoid adding promotional overlays to their video. Validate the scheduled-consent design with TikTok before exposing scheduling. [Content Sharing Guidelines](https://developers.tiktok.com/docs/en/content-sharing-guidelines)
 
 Run the connector first with mocked provider responses, then an explicitly authorized test account. Test publication time zones, rescheduling, platform outages, a worker crash after remote acceptance, an edited caption, a duplicate manual submission, late analytics, a crossed monthly boundary and revocation. Keep selling the creator on the time saved when posting a finished video. An initial one-network pilot can measure how often creators publish, how many finish the connection step and what share of posts and view tiers can be verified without staff.
+
+## Gallery playback
+
+The screening room plays five full-length MaxVideoAI films on demand. The editorial publication ID binds the MP4, its poster and the original network URL. Other posts open on their original network. Adding a post to the program cannot attach a private source or an arbitrary video URL to the player. The public view counts remain dated network observations.
+
+The source of each web copy was checked against the master SHA-256 recorded for the published episode. The local H.264/AAC copies have their MP4 playback index at the beginning and contain no source-file metadata. Each screening poster is a frame from its film. The program cover uses the establishing shot of PR-067 at 2.45 seconds.
+
+| Episode | Master SHA-256 |
+| --- | --- |
+| PR-067 | `fcc372a5b3c8b704581e84df74f081a6c2b01a0a0b8e90788eb9448945c102b3` |
+| PR-088 | `f53ba334e7ca15c84384ea4a95457890903a764e1dcfa14c8474ae38d73d0edb` |
+| PR-102 | `b910ef32525184ba9f4f47c1647d4549160a761350ba42423f663181335a0cd4` |
+| RS-MAMIES-001 | `63c9e16706a250978db390592020d904a1a2a2f7a00c22d5f4f9673a581e1b7d` |
+| RS-MAMIE-PARKOUR-001 | `c029484f2283a6d227eff9c53f4a7da5ddb1d72093368d02766186c3febfa193` |

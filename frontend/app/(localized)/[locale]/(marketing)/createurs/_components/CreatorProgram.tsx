@@ -1,238 +1,100 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown, Clapperboard, Play } from 'lucide-react';
 import { CreatorCreditModels } from '@/components/creator-rewards/CreatorCreditModels';
 import { CREATOR_CREDIT_MODELS } from '@/lib/creator-credit-engines';
 import { CREATOR_REWARD_POLICY as policy } from '@/lib/creator-rewards-contract';
 import { creatorYouTubeVerificationEnabled } from '@/server/creator-rewards/verification';
-import { editorialPosts, platformNames } from '../_lib/gallery';
-import styles from '../creators.module.css';
-import program from './program.module.css';
+import { platformNames } from '../_lib/gallery';
+import { creditAmount } from '../_lib/program-estimate';
+import { CreatorPublishingGuide } from './CreatorPublishingGuide.client';
+import { CreatorRewardEstimate } from './CreatorRewardEstimate.client';
+import s from './program.module.css';
 
-const money = (cents: number) =>
-  (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: cents % 100 ? 2 : 0 }) + ' $';
-const count = (n: number) => n.toLocaleString('fr-FR');
-const showcase = ['officiel-pr-074', 'officiel-rs-mamie-parkour-001', 'officiel-rs-alpagas-dontcrydance-001']
-  .map((id) => editorialPosts.find((post) => post.id === id))
-  .flatMap((post) => (post?.image ? [{ ...post, image: post.image }] : []));
-
-export function CreatorProgram() {
+export function CreatorProgram({ showConditions = false }: { showConditions?: boolean }) {
   const youtubeTracking = creatorYouTubeVerificationEnabled();
-  const example = policy.viewTiers[Math.min(1, policy.viewTiers.length - 1)];
-  const networks = policy.eligiblePlatforms.map((p) => platformNames[p]);
-  const [first, second] = networks;
-  const exampleIncludesRepost = Boolean(second) && policy.monthlyPostLimit >= 2;
-  const exampleTotal =
-    policy.welcomeCents + policy.originalCents + (exampleIncludesRepost ? policy.crosspostCents : 0) + example.bonusCents;
-  const payments = [
-    { label: 'À l’admission', amount: policy.welcomeCents, detail: 'Pour préparer ta première publication.' },
-    {
-      label: 'Par création originale',
-      amount: policy.originalCents,
-      detail: 'Après vérification de la publication et de son auteur.',
-    },
-    ...(second
-      ? [
-          {
-            label: 'Par republication',
-            amount: policy.crosspostCents,
-            detail: 'Pour la même création sur un autre réseau éligible.',
-          },
-        ]
-      : []),
-  ];
+  const networks = policy.eligiblePlatforms.map(key => ({ key, label: platformNames[key] ?? key }));
 
   return (
-    <>
-      <header className={program.hero}>
-        <div className={program.heroCopy}>
-          <p className={program.eyebrow}>Programme créateurs</p>
-          <h1>
-            Des crédits pour
-            <br />
-            <em>tes publications.</em>
-          </h1>
-          <p className={program.intro}>
-            Tu publies un tuto, un montage ou un avis sur MaxVideoAI&nbsp;? Ta publication peut te rapporter des{' '}
-            <a className={styles.inlineLink} href="#mode-createur">crédits créateurs</a>.
-          </p>
-          <div className={program.heroActions}>
-            <Link href="?vue=credits" className={styles.cta}>
-              Demander une place <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-            <a href="#recompenses" className={styles.inlineLink}>
-              Voir les récompenses <ArrowDown size={15} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-        <figure className={program.showcase}>
-          <div className={program.stills}>
-            {showcase.map((post, index) => (
-              <a
-                key={post.id}
-                href={post.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Voir « ${post.title} » sur ${platformNames[post.platform]} (nouvel onglet)`}
-              >
-                <Image
-                  src={post.image}
-                  alt=""
-                  aria-hidden="true"
-                  fill
-                  priority={index === 1}
-                  sizes="(max-width: 700px) 34vw, (max-width: 1279px) 19vw, 220px"
-                />
-                <span className={program.stillLink}>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </span>
-                <span className={program.stillTitle}>{post.title}</span>
-              </a>
-            ))}
-          </div>
-          <figcaption>
-            <span>Extraits des comptes MaxVideoAI</span>
-            <Link href="?vue=galerie">
-              Voir la galerie <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </figcaption>
-        </figure>
-      </header>
-
-      <section id="recompenses" className={program.rewards} aria-labelledby="titre-recompenses">
-        <h2 id="titre-recompenses">Les récompenses</h2>
-        <dl className={program.rates}>
-          {payments.map(({ label, amount, detail }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>
-                <strong>{money(amount)}</strong>
-                <p>{detail}</p>
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p>
-          Jusqu’à {policy.monthlyPostLimit} publications récompensées par mois et par créateur, originaux et
-          republications compris. Tu peux toujours déposer d’autres liens.
-        </p>
-      </section>
-
-      <section className={program.reach} aria-labelledby="titre-bonus">
-        <div>
-          <h2 id="titre-bonus">Le bonus de vues</h2>
-          <p>
-            Le meilleur relevé de vues organiques obtenu sur une seule publication de ta création fixe le
-            bonus. Les vues issues de publicités sont exclues. Si ce relevé atteint un nouveau palier, tu
-            reçois la différence.
-          </p>
-          <p>
-            {youtubeTracking
-              ? 'Sur YouTube, tu peux connecter ta chaîne une fois. MaxVideoAI suit ensuite les vues éligibles de tes vidéos validées. Sur TikTok, Instagram ou sans connexion sociale, l’équipe se charge du contrôle.'
-              : 'L’équipe se charge du contrôle sur YouTube, TikTok et Instagram. Quand le suivi YouTube est activé dans ton espace, il suffit de connecter ta chaîne une fois pour suivre tes vidéos validées.'}
-          </p>
-        </div>
-        <table>
-          <caption className="sr-only">Paliers de vues organiques et bonus total par création</caption>
-          <thead>
-            <tr>
-              <th scope="col">Vues organiques vérifiées</th>
-              <th scope="col">Bonus total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {policy.viewTiers.map((tier) => (
-              <tr key={tier.minViews}>
-                <th scope="row">{count(tier.minViews)}</th>
-                <td>{money(tier.bonusCents)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section id="mode-createur" className={program.reach} aria-labelledby="titre-mode-createur">
-        <div>
-          <h2 id="titre-mode-createur">Générer avec tes crédits créateurs</h2>
-          {CREATOR_CREDIT_MODELS.length > 0 && (
-            <>
-              <p>
-                Le mode créateur utilise uniquement tes crédits de bienvenue et de publication. Si leur
-                solde ne couvre pas le prix de la vidéo, le générateur te prévient avant le lancement.
-              </p>
-              <Link className={styles.inlineLink} href="/app?creator=1">
-                Générer en mode créateur <ArrowRight size={16} aria-hidden="true" />
+    <div className={s.program}>
+      <div className={s.stage}>
+        <header className={s.cover}>
+          <Image
+            src="/assets/creators/films/pr-067-landscape.webp" fill priority alt="" aria-hidden="true"
+            sizes="(max-width: 760px) 100vw, (max-width: 1279px) 52vw, 630px"
+            className={s.coverArt}
+          />
+          <Link className={s.filmLink} href="/fr/createurs?vue=galerie&film=officiel-pr-067#projection"
+            aria-label="Voir Camping au bord du vide dans la galerie">
+            <span className={s.playIcon}><Play size={14} fill="currentColor" aria-hidden="true" /></span>
+            <span>Camping au bord du vide<small>Reel de MaxVideoAI</small></span>
+          </Link>
+          <div className={s.coverCopy}>
+            <h1>Des crédits pour<br />tes publications.</h1>
+            <p>Ton tuto, ton montage ou ton avis sur MaxVideoAI peut financer ta prochaine vidéo.</p>
+            <div className={s.coverActions}>
+              <Link className={s.join} href="?vue=credits">
+                Demander une place <ArrowRight size={17} aria-hidden="true" />
               </Link>
-            </>
-          )}
-        </div>
-        <CreatorCreditModels />
-      </section>
-
-      <section className={program.guide} aria-labelledby="titre-participer">
-        <h2 id="titre-participer">Comment participer</h2>
-        <ol>
-          <li>
-            <h3>Récupère ton lien</h3>
-            <p>
-              Demande une place dans ton espace créateur, puis copie ton lien personnel. Le pilote accueille{' '}
-              {policy.admissions} personnes.
-            </p>
-          </li>
-          <li>
-            <h3>Publie ta création</h3>
-            <p>
-              Mentionne MaxVideoAI et l’avantage en crédits. Utilise la déclaration commerciale du réseau et
-              place ton lien dans le post ou dans la bio vers laquelle tu renvoies.
-            </p>
-          </li>
-          <li>
-            <h3>Relie ton post</h3>
-            <p>
-              Colle simplement le lien de la publication. MaxVideoAI vérifie le compte auteur, la mention, le
-              lien personnel, la déclaration commerciale et s’il s’agit d’un original ou d’une republication.
-            </p>
-          </li>
-        </ol>
-        <details className={program.conditions}>
-          <summary>
-            Conditions du pilote <ChevronDown size={18} aria-hidden="true" />
-          </summary>
-          <div>
-            <p>
-              Les réseaux éligibles sont {networks.join(', ')}. Tu peux aussi proposer une publication sur X
-              pour la galerie à titre volontaire.
-            </p>
-            <p>
-              Sur YouTube, tu peux connecter ta chaîne si l’option est disponible. Tu peux déposer le lien de
-              ta première vidéo avant sa mise en ligne. Si MaxVideoAI observe la déclaration commerciale avant
-              puis après la publication, ou si l’équipe qualifie la création, les vérifications suivantes
-              peuvent déclencher automatiquement les crédits. YouTube Analytics permet de confirmer un minimum
-              de vues organiques. Ton espace distingue ce relevé du compteur public.
-            </p>
-            <p>
-              Le quota mensuel est rattaché à la date du dépôt, en UTC. Demander un nouveau relevé ne consomme
-              pas de place supplémentaire.
-            </p>
-            <p>
-              La bienvenue est valable {policy.welcomeDays} jours. Les crédits de publication et de vues
-              expirent {policy.rewardDays} jours après leur attribution. Tu peux demander un nouveau relevé
-              pendant les {policy.observationDays} jours suivant le dépôt de l’original.
-            </p>
-            <p>
-              Le plafond est de {money(policy.lifetimeCents)} par créateur, avec une enveloppe totale de{' '}
-              {money(policy.budgetCents)}. Chaque attribution doit tenir dans les deux plafonds.
-            </p>
-            {policy.monthlyPostLimit > 0 && exampleTotal <= Math.min(policy.budgetCents, policy.lifetimeCents) && (
-              <p>
-                Par exemple, une première création validée sur {first}
-                {exampleIncludesRepost ? `, reprise sur ${second},` : ''} qui atteint {count(example.minViews)} vues
-                organiques sur un réseau donne {money(exampleTotal)} de crédits, bienvenue comprise.
-              </p>
-            )}
+              <a className={s.coverAnchor} href="#mode-createur">Modèles éligibles <ArrowDownRight size={15} aria-hidden="true" /></a>
+            </div>
           </div>
-        </details>
-      </section>
-    </>
+        </header>
+        <CreatorRewardEstimate policy={policy} />
+      </div>
+
+      <div className={s.tools}>
+        <CreatorPublishingGuide networks={networks} youtubeTracking={youtubeTracking} />
+        <section id="mode-createur" className={s.generate} aria-labelledby="titre-mode-createur">
+          <div className={s.panelTitle}><Clapperboard size={20} aria-hidden="true" /><h2 id="titre-mode-createur">Générer avec tes crédits créateurs</h2></div>
+          {CREATOR_CREDIT_MODELS.length > 0 && (
+            <p>Choisis un modèle et une résolution. Le mode créateur utilise uniquement ton solde de crédits créateurs.</p>
+          )}
+          <div className={s.models}><CreatorCreditModels /></div>
+          {CREATOR_CREDIT_MODELS.length > 0 && (
+            <Link className={s.generateAction} href="/app?creator=1">
+              Générer en mode créateur <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+          )}
+        </section>
+      </div>
+
+      <details className={s.conditions} id="conditions-du-pilote" open={showConditions || undefined}>
+        <summary><span>Conditions du pilote</span><ChevronDown size={18} aria-hidden="true" /></summary>
+        <div className={s.policyGrid}>
+          <div>
+            <h3>Entrer dans le programme</h3>
+            <p>Le pilote prévoit {policy.admissions} places. Demande la tienne dans ton espace créateur et récupère ton lien personnel.</p>
+            <p>Les réseaux éligibles sont {networks.map(item => item.label).join(', ') || 'momentanément indisponibles'}. {policy.eligiblePlatforms.includes('x') ? '' : 'Tu peux proposer un post sur X pour la galerie à titre volontaire.'}</p>
+          </div>
+          <div>
+            <h3>Publications et republications</h3>
+            <p>Un original validé vaut {creditAmount(policy.originalCents)}. Chaque reprise de la même création sur un autre réseau éligible vaut {creditAmount(policy.crosspostCents)}.</p>
+            <p>Jusqu’à {policy.monthlyPostLimit} publications récompensées par mois, reprises comprises. Le mois correspond à la date du dépôt en UTC. Tu peux toujours proposer d’autres liens.</p>
+          </div>
+          <div>
+            <h3>Vues prises en compte</h3>
+            <p>Le meilleur relevé organique sur une seule publication détermine le bonus de la création. Les vues publicitaires sont exclues. Au palier suivant, tu reçois la différence.</p>
+            <p>Tu peux demander un nouveau relevé pendant les {policy.observationDays} jours suivant le dépôt de l’original, sans utiliser une nouvelle place dans le quota mensuel.</p>
+          </div>
+          {policy.eligiblePlatforms.includes('youtube') && (
+            <div>
+              <h3>Suivi sur YouTube</h3>
+              {youtubeTracking ? (
+                <>
+                  <p>Connecte ta chaîne dans ton espace et dépose le lien de ta première vidéo avant sa mise en public. MaxVideoAI peut ainsi vérifier la déclaration commerciale avant et après publication.</p>
+                  <p>Une fois la vidéo validée, le suivi peut déclencher les crédits. Ton espace affiche les vues organiques confirmées par YouTube Analytics et le compteur public.</p>
+                </>
+              ) : <p>Pour le moment, l’équipe vérifie les liens YouTube. Le compteur public sert de repère. Le bonus dépend des vues organiques que l’équipe peut confirmer.</p>}
+            </div>
+          )}
+          <div>
+            <h3>Validité et plafonds</h3>
+            <p>Les {creditAmount(policy.welcomeCents)} de bienvenue expirent après {policy.welcomeDays} jours. Les autres crédits sont valables {policy.rewardDays} jours à partir de leur attribution.</p>
+            <p>Chaque attribution doit tenir dans les plafonds de {creditAmount(policy.lifetimeCents)} par créateur et de {creditAmount(policy.budgetCents)} pour tout le pilote.</p>
+          </div>
+        </div>
+      </details>
+    </div>
   );
 }

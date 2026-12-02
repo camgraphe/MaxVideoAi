@@ -5,6 +5,7 @@ import test from 'node:test';
 import {
   editorialPosts,
   rankPosts,
+  recentFirst,
 } from '../frontend/app/(localized)/[locale]/(marketing)/createurs/_lib/gallery';
 
 test('editorial records carry their observed date, original social post and approved local image', async () => {
@@ -36,6 +37,7 @@ test('public ranking merges a verified post with its historical Shorts or X addr
     assert.equal(result[0].views, 999_999);
     assert.equal(result[0].title, old.title);
     assert.equal(result[0].image, old.image);
+    assert.equal(result[0].editorialId, old.id);
     assert.notEqual(old.views, result[0].views);
   }
 });
@@ -60,4 +62,21 @@ test('unknown totals retain the date of the last known reading and sort after me
       ['unknown', null],
     ],
   );
+});
+
+test('a bundled film belongs only to its matching editorial publication', () => {
+  const film = editorialPosts.find(post => post.id === 'officiel-pr-088')!;
+  const communityUrl = 'https://www.instagram.com/reel/different-work/';
+  const rows = rankPosts([{ ...film, url: communityUrl, editorialId: film.id }]);
+  assert.equal(rows.find(post => post.url === film.url)?.editorialId, film.id);
+  const community = rows.find(post => post.url === communityUrl)!;
+  assert.equal(community.editorialId, undefined);
+  assert.equal(community.image, undefined);
+});
+
+test('recent readings sort by the observation instant across time-zone offsets', () => {
+  const film = editorialPosts[0];
+  const later = { ...film, reviewedAt: '2026-11-30T12:15:00Z' };
+  const earlier = { ...film, reviewedAt: '2026-11-30T13:00:00+02:00' };
+  assert.deepEqual([earlier, later].sort(recentFirst), [later, earlier]);
 });

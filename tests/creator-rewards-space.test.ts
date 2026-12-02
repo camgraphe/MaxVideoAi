@@ -152,11 +152,20 @@ test('creator can submit just a link, inspect measured views and request a new r
   assert.match(doc.body.textContent!, /3 sur 3/);
   assert.match(doc.body.textContent!, /Quota atteint pour le mois de ce dépôt/);
   assert.doesNotMatch(doc.body.textContent!, /private-review|private-source|private-provider-reason/);
+  const editUrl = async (value: string) => {
+    await act(async () => {
+      url.value = value;
+      Simulate.change(url);
+    });
+    return doc.getElementById('creator-network-hint')!.textContent!;
+  };
+  assert.match(await editUrl('https://youtube.com/watch?v=short'), /lien direct/);
+  assert.match(await editUrl('https://youtube.com.attacker.invalid/shorts/Acb123ABCdE'), /lien direct/);
+  assert.match(await editUrl('https://youtu.be/Acb123ABCdE'), /YouTube.*éligible au pilote/);
+  assert.match(await editUrl('https://vm.tiktok.com/abcd1234/'), /TikTok.*éligible au pilote/);
+  assert.match(await editUrl('https://x.com/example/status/120001'), /X.*pour la galerie/);
   const postUrl = 'https://www.instagram.com/reel/OnlyLink/';
-  await act(async () => {
-    url.value = postUrl;
-    Simulate.change(url);
-  });
+  assert.match(await editUrl(postUrl), /Instagram.*éligible au pilote/);
   data.lots.push({
     claimId: 'reward',
     kind: 'welcome',
@@ -166,13 +175,18 @@ test('creator can submit just a link, inspect measured views and request a new r
     expiresAt: now,
     grantedAt: now,
   });
+  data.lots.push({ ...data.lots[0], kind: 'bonus', claimId: 'reward-two', amountCents: 500, remainingCents: 200 });
   await act(async () => {
     dom.window.dispatchEvent(new dom.window.Event('focus'));
   });
-  assert.match(doc.body.textContent!, /3,00\s*\$US/);
+  assert.match(wallet.textContent!, /Échéance de 5,00\s*\$US/);
+  assert.equal(wallet.querySelector('time')?.dateTime, now);
   assert.equal(url.value, postUrl, 'refreshing the balance keeps the URL being edited');
   await act(async () => Simulate.submit(form));
   assert.deepEqual(calls, [{ action: 'submit', postUrl }]);
+  assert.equal(url.value, '');
+  assert.match(doc.querySelector('[role="status"]')!.textContent!, /Lien enregistré/);
+  assert.ok(doc.querySelector('a[href="#mes-depots"]'));
   const button = (label: string) =>
     [...doc.querySelectorAll('button')].find((item) => item.textContent?.trim() === label)!;
   await act(async () => button('Demander un nouveau relevé').click());
@@ -187,4 +201,25 @@ test('creator can submit just a link, inspect measured views and request a new r
   const publicCount = [...doc.querySelectorAll('dt')].find((item) => item.textContent === 'Vues publiques')!;
   assert.equal(publicCount.nextElementSibling?.querySelector('strong')?.textContent, '0');
   assert.match(doc.body.textContent!, /Non établies/);
+  data.claims.push({ ...data.claims[0], id: 'two', status: 'submitted', history: [] });
+  await act(async () => button('Actualiser').click());
+  const history = doc.getElementById('mes-depots')!;
+  assert.equal(history.querySelectorAll('details').length, 2);
+  await act(async () => button('En vérification').click());
+  assert.equal(button('En vérification').getAttribute('aria-pressed'), 'true');
+  assert.equal(history.querySelectorAll('details').length, 1);
+  assert.match(history.querySelector('summary')!.textContent!, /En vérification/);
+  assert.equal(history.querySelector('details')?.open, true);
+  await act(async () => button('Toutes').click());
+  assert.equal(history.querySelectorAll('details').length, 2);
+  data.member!.admittedAt = null;
+  await act(async () => button('Actualiser').click());
+  assert.match(doc.body.textContent!, /Candidature en cours/);
+  assert.match(doc.body.textContent!, /L’équipe étudie ta candidature/);
+  data.member = null;
+  data.claims = [];
+  data.lots = [];
+  await act(async () => button('Actualiser').click());
+  assert.ok(button('Demander une place'));
+  assert.ok(history.querySelector('a[href="#creator-post-url"]'));
 });
