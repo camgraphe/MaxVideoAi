@@ -31,7 +31,7 @@ type Award = {
 async function issueReward(
   tx: TransactionQueryExecutor,
   policy: CreatorRewardPolicy,
-  activeBudgetCents: number,
+  activePolicy: CreatorRewardPolicy,
   award: Award,
 ) {
   if (!award.cents) return false;
@@ -45,9 +45,25 @@ async function issueReward(
   );
   if (
     totals.personal + award.cents > policy.lifetimeCents ||
-    totals.overall + award.cents > activeBudgetCents
+    totals.overall + award.cents > activePolicy.budgetCents
   )
     return false;
+  // The issue and its slot share the budget lock. A retry or later tier on a paid post
+  // never takes another slot. A zero-rate base only counts when a positive bonus is issued.
+  if (award.postId) {
+    const [month] = await tx.query<{ alreadyPaid: boolean; paidPosts: number }>(
+      `WITH target AS (
+        SELECT date_trunc('month', submitted_at AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' AS start_at
+        FROM creator_reward_posts WHERE id=$1 AND user_id=$2
+      ) SELECT EXISTS(SELECT 1 FROM creator_reward_issues WHERE post_id=$1) AS "alreadyPaid",
+        (SELECT COUNT(DISTINCT i.post_id)::int FROM creator_reward_issues i
+          JOIN creator_reward_posts p ON p.id=i.post_id
+          WHERE i.user_id=$2 AND p.submitted_at >= target.start_at
+            AND p.submitted_at < (target.start_at AT TIME ZONE 'UTC' + interval '1 month') AT TIME ZONE 'UTC') AS "paidPosts"
+      FROM target`, [award.postId, award.userId],
+    );
+    if (!month || (!month.alreadyPaid && month.paidPosts >= activePolicy.monthlyPostLimit)) return false;
+  }
   const [issue] = await tx.query<{ id: string }>(
     `INSERT INTO creator_reward_issues(id,user_id,post_id,work_id,kind,period,amount_cents,policy_version)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING id`,
@@ -75,7 +91,7 @@ async function issueReward(
 export async function applyPostRewards(
   tx: TransactionQueryExecutor,
   policy: CreatorRewardPolicy,
-  activeBudgetCents: number,
+  activePolicy: CreatorRewardPolicy,
   data: {
     userId: string;
     postId: string;
@@ -84,6 +100,8 @@ export async function applyPostRewards(
     views: number;
     at: Date;
     submittedAt: Date;
+    /** Internal verifier only. A delayed native report may settle the closed window but cannot create a base grant. */
+    bonusThrough?: Date;
   },
 ) {
   if (!policy.eligiblePlatforms.includes(data.platform)) return;
@@ -110,14 +128,14 @@ export async function applyPostRewards(
   }
   const baseCents = isOriginal ? policy.originalCents : policy.crosspostCents;
   if (baseCents > 0) {
-    await issueReward(tx, policy, activeBudgetCents, { ...data, kind, period, cents: baseCents });
+    if (!data.bonusThrough) await issueReward(tx, policy, activePolicy, { ...data, kind, period, cents: baseCents });
     const [paid] = await tx.query(
       'SELECT post_id FROM creator_reward_issues WHERE user_id=$1 AND kind=$2 AND period=$3 AND post_id=$4',
       [data.userId, kind, period, data.postId],
     );
     if (!paid) return;
   }
-  if (data.at.getTime() - data.submittedAt.getTime() > policy.observationDays * 86400000) return;
+  if ((data.bonusThrough ?? data.at).getTime() - data.submittedAt.getTime() > policy.observationDays * 86400000) return;
   // Each observation belongs to one network. Only the highest cumulative award for this work counts.
   const target = getCreatorViewBonus(policy, data.views);
   const [earned] = await tx.query<{ total: number }>(
@@ -125,7 +143,7 @@ export async function applyPostRewards(
     [data.workId],
   );
   if (target > earned.total)
-    await issueReward(tx, policy, activeBudgetCents, {
+    await issueReward(tx, policy, activePolicy, {
       ...data,
       kind: 'bonus',
       period: data.workId + ':' + target,
@@ -155,7 +173,7 @@ export async function admitCreator(
     `UPDATE creator_reward_members SET admitted_at=clock_timestamp(),admitted_by=$2,policy_version=$3,policy=$4::jsonb WHERE user_id=$1 RETURNING admitted_at AS at`,
     [userId, adminId, policy.version, JSON.stringify(policy)],
   );
-  const granted = await issueReward(tx, policy, policy.budgetCents, {
+  const granted = await issueReward(tx, policy, policy, {
     userId,
     postId: null,
     workId: null,

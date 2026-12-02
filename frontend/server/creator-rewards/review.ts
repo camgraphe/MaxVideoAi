@@ -5,6 +5,7 @@ import {
   type CreatorAdminAction,
 } from '@/lib/creator-rewards-contract';
 import { resolveOriginalWork } from './work';
+import { qualifyCreatorPost } from './qualification';
 import { CreatorProgramError } from './input';
 import { admitCreator, applyPostRewards } from './awards';
 
@@ -20,6 +21,8 @@ type PostRow = {
   submitted_at: Date;
   recheck_note: string | null;
   original_post_id: string | null;
+  qualification_at: Date | null;
+  first_qualified_at: Date | null;
 };
 
 async function bindVerifiedAccount(
@@ -62,10 +65,14 @@ export async function reviewPost(
   adminId: string,
   action: ReviewAction,
   activePolicy = CREATOR_REWARD_POLICY,
+  bonusThrough?: Date,
 ) {
   // Every modification of a creator's posts locks their membership first, so that a parent
   // cannot be withdrawn or regrouped between checking its status and awarding the crosspost.
-  const [member] = await tx.query<{ admitted_at: Date | null; policy: CreatorRewardPolicy | null }>(
+  const [member] = await tx.query<{
+    admitted_at: Date | null;
+    policy: CreatorRewardPolicy | null;
+  }>(
     `
     SELECT m.admitted_at,m.policy FROM creator_reward_members m JOIN creator_reward_posts p ON p.user_id=m.user_id
     WHERE p.id=$1 FOR UPDATE OF m`,
@@ -86,7 +93,10 @@ export async function reviewPost(
     throw new CreatorProgramError(409, 'approved', 'Utilisez le retrait pour un post publié.');
   const originalId =
     approval?.originalClaimId === undefined ? post.original_post_id : approval.originalClaimId;
-  if (post.status === 'approved' && post.original_post_id !== originalId)
+  if (
+    (post.first_qualified_at || post.qualification_at || post.status === 'approved') &&
+    post.original_post_id !== originalId
+  )
     throw new CreatorProgramError(409, 'work_locked', 'Le groupe d’un post publié est fixé.');
   const original = approval
     ? await resolveOriginalWork(tx, post.user_id, post.id, post.platform, originalId, true)
@@ -106,10 +116,10 @@ export async function reviewPost(
     const [claimed] = await tx.query(
       `SELECT p.id FROM creator_reward_posts p
       JOIN creator_reward_members m ON m.user_id=p.user_id
-      WHERE p.platform=$1 AND (p.post_key=$2 OR COALESCE(p.original_post_id,p.id)=$4) AND p.id<>$3 AND EXISTS(
+      WHERE p.platform=$1 AND (p.post_key=$2 OR COALESCE(p.original_post_id,p.id)=$4) AND p.id<>$3 AND (p.first_qualified_at IS NOT NULL OR EXISTS(
         SELECT 1 FROM creator_reward_reviews r WHERE r.post_id=p.id AND r.status='approved'
           AND r.link_verified AND r.disclosure_verified AND r.reviewed_at>=m.admitted_at
-          AND m.policy->'eligiblePlatforms' ? p.platform) LIMIT 1`,
+          AND m.policy->'eligiblePlatforms' ? p.platform)) LIMIT 1`,
       [post.platform, post.post_key, post.id, originalId ?? post.id],
     );
     if (claimed)
@@ -142,40 +152,69 @@ export async function reviewPost(
     SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13
     WHERE $13::text IS NOT NULL OR NOT EXISTS (SELECT 1 FROM (SELECT * FROM creator_reward_reviews WHERE post_id=$1 ORDER BY id DESC LIMIT 1) r
       WHERE ($14::timestamptz IS NULL OR r.reviewed_at>=$14)
-        AND ROW(r.status,r.note,r.author,r.verified_views,r.organic_views,r.organic_evidence,r.disclosure_verified,r.link_verified)
+        AND r.reviewer=$2 AND ROW(r.status,r.note,r.author,r.verified_views,r.organic_views,r.organic_evidence,r.disclosure_verified,r.link_verified)
       IS NOT DISTINCT FROM ROW($3::text,$4::text,$5::text,$6::bigint,$7::bigint,$8::text,$11::boolean,$12::boolean))
     RETURNING reviewed_at AS at`,
     fields,
   );
-  if (!review) return;
-  try {
-    await tx.query(
-      'UPDATE creator_reward_posts SET status=$2,original_post_id=$3,recheck_note=NULL,recheck_at=NULL WHERE id=$1',
-      [post.id, status, originalId],
-    );
-  } catch (error) {
-    if ((error as { constraint?: string }).constraint === 'creator_reward_approved_work_network')
-      throw new CreatorProgramError(
-        409,
-        'duplicate_network',
-        'Cette création est déjà publiée sur ce réseau.',
+  // The same official reading may now fit an adjusted budget. Keep the audit entry unique.
+  if (!review && adminId !== 'youtube-analytics') return;
+  if (review) {
+    try {
+      await tx.query(
+        `UPDATE creator_reward_posts SET status=$2,original_post_id=$3,recheck_note=NULL,recheck_at=NULL,
+        first_qualified_at=CASE WHEN $4 THEN COALESCE(first_qualified_at,clock_timestamp()) ELSE first_qualified_at END WHERE id=$1`,
+        [
+          post.id,
+          status,
+          originalId,
+          !!(
+            member.policy?.eligiblePlatforms.includes(post.platform) &&
+            approval?.disclosureVerified &&
+            approval.linkVerified
+          ),
+        ],
       );
-    if ((error as { constraint?: string }).constraint === 'creator_reward_verified_post')
-      throw new CreatorProgramError(409, 'post_already_public', 'Ce post figure déjà dans la galerie.');
-    throw error;
+    } catch (error) {
+      if ((error as { constraint?: string }).constraint === 'creator_reward_approved_work_network')
+        throw new CreatorProgramError(
+          409,
+          'duplicate_network',
+          'Cette création est déjà publiée sur ce réseau.',
+        );
+      if ((error as { constraint?: string }).constraint === 'creator_reward_verified_post')
+        throw new CreatorProgramError(409, 'post_already_public', 'Ce post figure déjà dans la galerie.');
+      throw error;
+    }
+    if (adminId !== 'youtube-analytics' && post.platform === 'youtube') {
+      // Fence any observation fetched against an earlier human decision and wake a previously held post.
+      await tx.query(
+        `UPDATE creator_reward_posts SET verification_lease=NULL,verification_lease_until=NULL, verification_public=NULL,
+       verification_next_at=CASE WHEN status='approved' THEN clock_timestamp() ELSE NULL END,
+       verification_status=CASE WHEN status='approved' THEN 'pending' ELSE 'ended' END, verification_reason=NULL WHERE id=$1`,
+        [post.id],
+      );
+    }
   }
   if (approval?.disclosureVerified && approval.linkVerified && member.policy)
-    await applyPostRewards(tx, member.policy, activePolicy.budgetCents, {
+    await applyPostRewards(tx, member.policy, activePolicy, {
       userId: post.user_id,
       postId: post.id,
       workId: originalId ?? post.id,
       platform: post.platform,
       views: approval.organicViews ?? 0,
-      at: review.at,
+      at: review?.at ?? new Date(),
+      bonusThrough,
       submittedAt: original?.submitted_at ?? post.submitted_at,
     });
 }
-export function runAdminAction(adminId: string, action: CreatorAdminAction) {
+export async function runAdminAction(adminId: string, action: CreatorAdminAction) {
   if (action.action === 'admit') return withDbTransaction((tx) => admitCreator(tx, action.userId, adminId));
+  if (action.action === 'qualify') {
+    await withDbTransaction((tx) => qualifyCreatorPost(tx, adminId, action));
+    const { verifyCreatorClaim } = await import('./verification');
+    await verifyCreatorClaim(action.claimId);
+    return;
+  }
   return withDbTransaction((tx) => reviewPost(tx, adminId, action));
 }
