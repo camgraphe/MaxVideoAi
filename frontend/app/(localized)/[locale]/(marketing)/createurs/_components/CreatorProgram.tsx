@@ -8,7 +8,9 @@ const usd = (cents: number) =>
 
 export function CreatorProgram() {
   const example = policy.viewTiers[Math.min(1, policy.viewTiers.length - 1)];
-  const exampleTotal = policy.originalCents + policy.crosspostCents + example.bonusCents;
+  const [firstNetwork, secondNetwork] = policy.eligiblePlatforms.map((p) => platformNames[p]);
+  const exampleTotal = policy.originalCents + (secondNetwork ? policy.crosspostCents : 0) + example.bonusCents;
+  const withWelcome = exampleTotal + policy.welcomeCents;
   return (
     <>
       <header className={styles.pageHead}>
@@ -42,13 +44,15 @@ export function CreatorProgram() {
             <strong>{usd(policy.originalCents)}</strong>
             <p>Pour la première publication validée d’une création originale.</p>
           </div>
-          <div className={styles.rule}>
-            <strong>{usd(policy.crosspostCents)}</strong>
-            <p>
-              Pour cette même création sur chaque autre réseau éligible. Sélectionne l’original quand tu
-              déposes le nouveau lien.
-            </p>
-          </div>
+          {secondNetwork && (
+            <div className={styles.rule}>
+              <strong>{usd(policy.crosspostCents)}</strong>
+              <p>
+                Pour cette même création sur chaque autre réseau éligible. Sélectionne l’original quand tu
+                déposes le nouveau lien.
+              </p>
+            </div>
+          )}
           <h2 className={styles.ruleHeading}>Le bonus de vues</h2>
           <p>
             Pour chaque création, l’équipe retient le meilleur relevé de vues organiques vérifiées sur un seul
@@ -61,12 +65,15 @@ export function CreatorProgram() {
               <p>de bonus total à {tier.minViews.toLocaleString('fr-FR')} vues organiques</p>
             </div>
           ))}
-          <p className={styles.notice}>
-            Exemple · Ton TikTok original est validé, puis ton Reel Instagram reprend la même création. Si le
-            Reel atteint {example.minViews.toLocaleString('fr-FR')} vues organiques vérifiées, la création
-            rapporte {usd(exampleTotal)}. Avec la bienvenue, ton total atteint{' '}
-            {usd(exampleTotal + policy.welcomeCents)}.
-          </p>
+          {withWelcome <= Math.min(policy.lifetimeCents, policy.budgetCents) && (
+            <p className={styles.notice}>
+              Tu publies ta première création sur {firstNetwork}
+              {secondNetwork ? `, puis tu la reprends sur ${secondNetwork}` : ''}. Si la publication sur{' '}
+              {secondNetwork || firstNetwork} atteint {example.minViews.toLocaleString('fr-FR')} vues
+              organiques vérifiées, cette création rapporte {usd(exampleTotal)}. Avec la bienvenue, ton
+              total atteint {usd(withWelcome)}.
+            </p>
+          )}
           <p>
             Chaque attribution de publication ou de vues expire après {policy.rewardDays} jours. Le pilote
             prévoit un plafond de {usd(policy.lifetimeCents)} par créateur et une enveloppe de{' '}
