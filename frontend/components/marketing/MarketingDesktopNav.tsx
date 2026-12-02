@@ -21,14 +21,14 @@ type Props = {
   onOpenDesktopDropdown: (key: string) => void;
 };
 
-// A streamed menu needs JavaScript to reveal its full subtree. Keep the six
+// A streamed menu needs JavaScript to reveal its full subtree. Keep the
 // section destinations usable in the original desktop document while it waits.
 export function MarketingDesktopSectionLinks({ links, dropdowns, pathname, locale, t }:
   Pick<Props, 'links' | 'dropdowns' | 'pathname' | 't'> & { locale: AppLocale }) {
   return (
     <nav aria-label={t('nav.primaryNavigation', 'Main navigation')} className="marketing-desktop-nav marketing-section-links hidden lg:flex">
       {links.map(item => (
-        <a key={item.key} href={localizeMarketingPathname(item.href, locale)} className="marketing-nav-trigger"
+        <a key={item.key} href={localizeMarketingPathname(item.href, locale)} className={clsx('marketing-nav-trigger', item.key === 'creators' && 'marketing-creators-link')}
           aria-current={pathname === item.href ? 'page' : undefined}>
           {t<string>(`nav.linkLabels.${item.key}`, item.key)}
           {item.key === 'connect' ? <span className="marketing-mcp-tag">MCP</span> : null}
@@ -60,7 +60,7 @@ export const MarketingDesktopNav = memo(function MarketingDesktopNav({ desktopDr
       const dropdown = dropdowns[item.key];
       const label = t<string>(`nav.linkLabels.${item.key}`, item.key) ?? item.key;
       const active = pathname === item.href || pathname?.startsWith(`${item.href}/`) || dropdown?.items.some(entry => typeof entry.href === 'string' && (pathname === entry.href || pathname?.startsWith(`${entry.href}/`)));
-      if (!dropdown) return <Link key={item.key} href={item.href} prefetch={false} className="marketing-nav-trigger" aria-current={active ? 'page' : undefined}>{label}</Link>;
+      if (!dropdown) return <Link key={item.key} href={item.href} prefetch={false} className={clsx('marketing-nav-trigger', item.key === 'creators' && 'marketing-creators-link')} aria-current={active ? 'page' : undefined}>{label}</Link>;
       const isOpen = desktopDropdownOpen === item.key;
       const panelId = `marketing-${item.key}-dropdown`;
       const twoColumns = dropdown.desktopColumns === 2 || item.key === 'compare';

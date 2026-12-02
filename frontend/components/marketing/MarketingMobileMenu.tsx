@@ -118,6 +118,7 @@ export function MarketingMobileMenu({
                   aria-current={pathname === item.href ? 'page' : undefined}
                   className={clsx(
                     'marketing-menu-row',
+                    item.key === 'creators' && 'marketing-creators-link',
                     pathname === item.href ? 'bg-surface-2 text-text-primary' : 'bg-transparent'
                   )}
                 >

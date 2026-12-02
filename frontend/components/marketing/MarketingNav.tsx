@@ -48,6 +48,7 @@ export function MarketingNav({ navigation: { links, dropdowns }, initialEmail = 
   const generateLabelMobile = locale === 'fr' ? 'Générer' : locale === 'es' ? 'Generar' : 'Generate';
   const loginHref = buildLoginHref({ mode: 'signin', nextPath: '/app', locale });
   const isAuthenticated = Boolean(email);
+  const hasCreatorsLink = links.some((item) => item.key === 'creators');
 
   const handleAdminNavigation = (event: React.MouseEvent<HTMLAnchorElement>) => {
     setAccountMenuOpen(false);
@@ -261,9 +262,9 @@ export function MarketingNav({ navigation: { links, dropdowns }, initialEmail = 
 
   return (
     <>
-    <header className={clsx('sticky top-0 z-40 border-b border-hairline bg-surface dark:bg-surface-glass-90 dark:backdrop-blur-xl', isHomePage && 'home-monochrome')}>
+    <header className={clsx('sticky top-0 z-40 border-b border-hairline bg-surface dark:bg-surface-glass-90 dark:backdrop-blur-xl', isHomePage && 'home-monochrome', hasCreatorsLink && 'marketing-header-with-creators')}>
       <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3 sm:gap-6">
+        <div className="marketing-header-brand-group flex items-center gap-3 sm:gap-6">
           <Button
             type="button"
             size="sm"
@@ -309,7 +310,7 @@ export function MarketingNav({ navigation: { links, dropdowns }, initialEmail = 
             />
           </Suspense>
         </div>
-        <div className="flex items-center gap-2 whitespace-nowrap sm:gap-3 lg:gap-4">
+        <div className="marketing-header-account flex items-center gap-2 whitespace-nowrap sm:gap-3 lg:gap-4">
           <div className="hidden items-center gap-1 md:flex">
             <LanguageToggle variant="icon" />
 

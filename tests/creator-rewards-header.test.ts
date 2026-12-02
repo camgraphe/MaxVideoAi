@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { chromium, expect, type Locator } from '@playwright/test';
+import { createMarketingNavigationBrowserFixture } from './helpers/marketing-navigation-browser-fixture';
+import { getMarketingHeaderNavigation, marketingHeaderNavigation } from '../frontend/config/public-marketing-navigation';
+
+test('only the enabled French header appends the creators destination after the normal sections', () => {
+  for (const locale of ['en', 'fr', 'es']) {
+    for (const enabled of [false, true]) {
+      const links = getMarketingHeaderNavigation(locale, enabled).links;
+      if (locale === 'fr' && enabled) {
+        assert.deepEqual(links, [...marketingHeaderNavigation.links, { key: 'creators', href: '/createurs' }]);
+      } else {
+        assert.deepEqual(links, marketingHeaderNavigation.links);
+      }
+    }
+  }
+});
+
+async function expectActiveCreator(link: Locator) {
+  await expect(link).toHaveAttribute('aria-current', 'page');
+  await expect(link).toHaveCSS('text-decoration-line', 'underline');
+  await expect(link).toHaveCSS('text-decoration-thickness', '2px');
+  const [ink, brand] = await link.evaluate(node => {
+    const swatch = node.appendChild(document.createElement('span'));
+    swatch.style.color = 'var(--brand)';
+    const colors = [getComputedStyle(node).color, getComputedStyle(swatch).color];
+    swatch.remove();
+    return colors;
+  });
+  assert.equal(ink, brand);
+}
+
+test('the last content link is distinct in SSR, after hydration, and in the mobile menu', async () => {
+  const fixture = await createMarketingNavigationBrowserFixture({ creatorsEnabled: true });
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const header = page.locator('.marketing-site > header');
+    const desktop = header.locator('nav > :last-child');
+    const mobile = page.locator('.marketing-menu-nav > :last-child');
+    await page.goto(fixture.url + '/fr/createurs?vue=relier', { waitUntil: 'commit' });
+    await expect(desktop).toHaveAttribute('href', '/fr/createurs');
+    await expect(mobile).toHaveAttribute('href', '/fr/createurs');
+    await expectActiveCreator(desktop);
+    await expectActiveCreator(mobile);
+    fixture.releaseHydration();
+    await page.waitForFunction(() => Boolean((window as any).__fixtureHydrated));
+    assert.deepEqual(await page.evaluate(() => (window as any).__fixtureHydrationErrors), []);
+    for (const width of [1024, 1100, 1121, 1199, 1200, 1260, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(desktop).toBeVisible();
+      await expectActiveCreator(desktop);
+      const geometry = await header.evaluate(h => {
+        const nav = h.querySelector('nav')!;
+        return {
+          width: h.scrollWidth,
+          gap: nav.parentElement!.nextElementSibling!.getBoundingClientRect().left - nav.getBoundingClientRect().right,
+        };
+      });
+      assert.ok(geometry.width <= width, `header overflows at ${width}px`);
+      assert.ok(geometry.gap >= 12, `language switch touches the last link at ${width}px`);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await header.locator('button[aria-haspopup="dialog"]').click();
+    await expect(mobile).toBeVisible();
+    await expectActiveCreator(mobile);
+    assert.equal(await mobile.evaluate(n => n.parentElement!.nextElementSibling!.classList.contains('marketing-menu-account')), true);
+    for (const query of ['', '?vue=programme', '?vue=galerie', '?vue=credits']) {
+      await page.goto(fixture.url + '/fr/createurs' + query, { waitUntil: 'load' });
+      await expectActiveCreator(desktop);
+      await expectActiveCreator(mobile);
+    }
+    for (const href of ['/fr', '/es', '/']) {
+      await page.goto(fixture.url + href, { waitUntil: 'load' });
+      const creators = page.locator('a.marketing-creators-link');
+      if (href === '/fr') {
+        assert.equal(await creators.count(), 2);
+        assert.equal(await page.locator('a.marketing-creators-link[aria-current]').count(), 0);
+      } else {
+        await expect(creators).toHaveCount(0);
+      }
+    }
+  } finally { await browser.close(); await fixture.close(); }
+});
