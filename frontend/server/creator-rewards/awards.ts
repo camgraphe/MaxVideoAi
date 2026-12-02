@@ -86,23 +86,32 @@ export async function applyPostRewards(
   const kind = isOriginal ? 'publication' : 'crosspost';
   const period = data.workId + ':' + data.platform;
   if (!isOriginal) {
-    const [original] = await tx.query(
-      "SELECT id FROM creator_reward_issues WHERE work_id=$1 AND kind='publication'",
-      [data.workId],
-    );
+    // With a zero-valued original reward, its dated review certifies eligibility in place of a receipt.
+    const [original] =
+      policy.originalCents > 0
+        ? await tx.query("SELECT id FROM creator_reward_issues WHERE work_id=$1 AND kind='publication'", [
+            data.workId,
+          ])
+        : await tx.query(
+            `SELECT p.id FROM creator_reward_posts p
+      JOIN creator_reward_members m ON m.user_id=p.user_id WHERE p.id=$1 AND p.status='approved'
+        AND m.policy->'eligiblePlatforms' ? p.platform
+        AND EXISTS(SELECT 1 FROM creator_reward_reviews r WHERE r.post_id=p.id AND r.status='approved'
+          AND r.disclosure_verified AND r.link_verified AND r.reviewed_at>=m.admitted_at)`,
+            [data.workId],
+          );
     if (!original) return;
   }
-  await issueReward(tx, policy, {
-    ...data,
-    kind,
-    period,
-    cents: isOriginal ? policy.originalCents : policy.crosspostCents,
-  });
-  const [paid] = await tx.query(
-    'SELECT post_id FROM creator_reward_issues WHERE user_id=$1 AND kind=$2 AND period=$3 AND post_id=$4',
-    [data.userId, kind, period, data.postId],
-  );
-  if (!paid || data.at.getTime() - data.submittedAt.getTime() > policy.observationDays * 86400000) return;
+  const baseCents = isOriginal ? policy.originalCents : policy.crosspostCents;
+  if (baseCents > 0) {
+    await issueReward(tx, policy, { ...data, kind, period, cents: baseCents });
+    const [paid] = await tx.query(
+      'SELECT post_id FROM creator_reward_issues WHERE user_id=$1 AND kind=$2 AND period=$3 AND post_id=$4',
+      [data.userId, kind, period, data.postId],
+    );
+    if (!paid) return;
+  }
+  if (data.at.getTime() - data.submittedAt.getTime() > policy.observationDays * 86400000) return;
   // Each observation belongs to one network. Only the highest cumulative award for this work counts.
   const target = getCreatorViewBonus(policy, data.views);
   const [earned] = await tx.query<{ total: number }>(

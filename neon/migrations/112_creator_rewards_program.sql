@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS creator_reward_reviews (
   creator_note text,
   CHECK (status <> 'approved' OR (author IS NOT NULL AND verified_views IS NOT NULL AND ownership_verified AND brand_verified))
 );
+-- disclosure_verified attests that disclosure was present at publication, including on later reviews.
 CREATE INDEX IF NOT EXISTS creator_reward_reviews_post ON creator_reward_reviews(post_id,id DESC);
 CREATE TABLE IF NOT EXISTS creator_reward_issues (
   id uuid PRIMARY KEY, user_id text NOT NULL REFERENCES creator_reward_members(user_id),

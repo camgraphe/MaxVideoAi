@@ -15,6 +15,7 @@ type PostRow = {
   user_id: string;
   platform: string;
   canonical_url: string;
+  post_key: string;
   status: string;
   submitted_at: Date;
   recheck_note: string | null;
@@ -87,6 +88,32 @@ export async function reviewPost(tx: TransactionQueryExecutor, adminId: string, 
     : null;
   if (approval && (member.policy ?? CREATOR_REWARD_POLICY).eligiblePlatforms.includes(post.platform))
     await bindVerifiedAccount(tx, post, approval, adminId);
+  if (
+    approval?.disclosureVerified &&
+    approval.linkVerified &&
+    member.policy?.eligiblePlatforms.includes(post.platform)
+  ) {
+    // Public visibility can be withdrawn, but a qualifying canonical publication cannot finance
+    // a second person's wallet under a different handle or URL alias.
+    await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [
+      'creator_reward_post:' + post.post_key,
+    ]);
+    const [claimed] = await tx.query(
+      `SELECT p.id FROM creator_reward_posts p
+      JOIN creator_reward_members m ON m.user_id=p.user_id
+      WHERE p.platform=$1 AND (p.post_key=$2 OR COALESCE(p.original_post_id,p.id)=$4) AND p.id<>$3 AND EXISTS(
+        SELECT 1 FROM creator_reward_reviews r WHERE r.post_id=p.id AND r.status='approved'
+          AND r.link_verified AND r.disclosure_verified AND r.reviewed_at>=m.admitted_at
+          AND m.policy->'eligiblePlatforms' ? p.platform) LIMIT 1`,
+      [post.platform, post.post_key, post.id, originalId ?? post.id],
+    );
+    if (claimed)
+      throw new CreatorProgramError(
+        409,
+        'reward_post_already_claimed',
+        'Cette publication ou cette diffusion sur le même réseau a déjà été qualifiée.',
+      );
+  }
   const fields = [
     post.id,
     adminId,
@@ -101,6 +128,7 @@ export async function reviewPost(tx: TransactionQueryExecutor, adminId: string, 
     approval?.disclosureVerified ?? false,
     approval?.linkVerified ?? false,
     post.recheck_note,
+    approval?.disclosureVerified && approval.linkVerified ? member.admitted_at : null,
   ];
   // One audit event for identical retries. A requested recheck or a changed reading always records a new observation.
   const [review] = await tx.query<{ at: Date }>(
@@ -108,7 +136,8 @@ export async function reviewPost(tx: TransactionQueryExecutor, adminId: string, 
     (post_id,reviewer,status,note,author,verified_views,organic_views,organic_evidence,ownership_verified,brand_verified,disclosure_verified,link_verified,creator_note)
     SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13
     WHERE $13::text IS NOT NULL OR NOT EXISTS (SELECT 1 FROM (SELECT * FROM creator_reward_reviews WHERE post_id=$1 ORDER BY id DESC LIMIT 1) r
-      WHERE ROW(r.status,r.note,r.author,r.verified_views,r.organic_views,r.organic_evidence,r.disclosure_verified,r.link_verified)
+      WHERE ($14::timestamptz IS NULL OR r.reviewed_at>=$14)
+        AND ROW(r.status,r.note,r.author,r.verified_views,r.organic_views,r.organic_evidence,r.disclosure_verified,r.link_verified)
       IS NOT DISTINCT FROM ROW($3::text,$4::text,$5::text,$6::bigint,$7::bigint,$8::text,$11::boolean,$12::boolean))
     RETURNING reviewed_at AS at`,
     fields,

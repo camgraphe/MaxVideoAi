@@ -104,7 +104,7 @@ test('creator cohort, public approval, incremented awards, account history and w
   await approve({ claimId: youtube, organicViews: 10000 });
   assert.equal(await sum(), 1250, '$2 incremental upgrade, not another $7');
   const sameNetwork = await post(owner, 'https://youtu.be/abcd1234ABC', id);
-  await assert.rejects(approve({ claimId: sameNetwork }), /déjà publiée/);
+  await assert.rejects(approve({ claimId: sameNetwork }), /déjà été qualifiée/);
   await assert.rejects(post('creator-B', 'https://youtu.be/abcd1234ABC', id), /même compte/);
   const instagram = await post(owner, 'https://www.instagram.com/reel/Abcdefg/', id);
   await approve({ claimId: instagram, verifiedViews: 95000, organicViews: 50000 });
@@ -219,4 +219,101 @@ test('failed wallet grant rolls back cohort admission and issue, then retries cl
   assert.equal(lot.amount_cents, 300);
   const expected = new Date(member.admitted_at).getTime() + 14 * 86400000;
   assert.ok(Math.abs(new Date(lot.expires_at).getTime() - expected) < 2);
+});
+
+test('earlier posts require a qualifying review after admission, zero base rates keep view tiers, withdrawal preserves reward identity', async (t) => {
+  const pg = await startDisposablePostgres('creator-history');
+  t.after(() => pg.cleanup());
+  await createPaidGenerationTestSchema(pg.pool);
+  for (const file of ['111_creator_wallet.sql', '112_creator_rewards_program.sql'])
+    await pg.pool.query(readFileSync('neon/migrations/' + file, 'utf8'));
+  const tx = <T>(fn: (q: TransactionQueryExecutor) => Promise<T>) => withDbTransaction(fn, { pool: pg.pool });
+  const evidence: CreatorEvidence = {
+    status: 'manual',
+    source: 'manual',
+    checkedAt: new Date().toISOString(),
+    title: null,
+    author: null,
+    text: null,
+    views: null,
+    publishedAt: null,
+    brandMention: false,
+    brandLink: false,
+    creatorLink: false,
+  };
+  const link = 'https://youtu.be/abcd1234XYZ';
+  const post = (user: string, url: string, original: string | null = null) =>
+    tx((q) => recordCreatorPost(q, user, parseCreatorPostUrl(url)!, 'From 0:12', evidence, original));
+  const owner = 'first';
+  const original = await post(owner, link);
+  const review = (id: string, author: string, organicViews: number, disclosed: boolean) =>
+    tx((q) =>
+      reviewPost(q, 'admin', {
+        action: 'review',
+        decision: 'approve',
+        claimId: id,
+        author,
+        note: 'Reviewed original post',
+        verifiedViews: 60000,
+        disclosureVerified: disclosed,
+        ownershipVerified: true,
+        brandVerified: true,
+        linkVerified: true,
+        organicViews,
+        organicEvidence: 'Creator analytics at review',
+      }),
+    );
+  const total = async (userId: string) =>
+    Number(
+      (
+        await pg.pool.query(
+          'SELECT COALESCE(sum(amount_cents),0) AS sum FROM creator_reward_issues WHERE user_id=$1',
+          [userId],
+        )
+      ).rows[0].sum,
+    );
+  await review(original, 'originalhandle', 2500, true);
+  await tx((q) => admitCreator(q, owner, 'admin'));
+  // An admitted policy snapshot can have zero base awards while still paying view bonuses.
+  await pg.pool.query(
+    `UPDATE creator_reward_members SET policy=policy||'{"originalCents":0,"crosspostCents":0}'::jsonb WHERE user_id=$1`,
+    [owner],
+  );
+  assert.equal(await total(owner), 300);
+  await review(original, 'originalhandle', 2500, true);
+  assert.equal(
+    await total(owner),
+    800,
+    'identical figures still require a fresh dated review after admission',
+  );
+  await review(original, 'originalhandle', 2500, true);
+  assert.equal(await total(owner), 800);
+  const cross = await post(owner, 'https://instagram.com/reel/AbcDe4/', original);
+  await review(cross, 'originalhandle', 10000, false);
+  assert.equal(await total(owner), 800, 'a current view count alone cannot qualify even an eligible member');
+  await review(cross, 'originalhandle', 10000, true);
+  assert.equal(
+    await total(owner),
+    1000,
+    'zero publication and crosspost rates allow the incremental $2 bonus',
+  );
+  assert.equal(
+    (await pg.pool.query("SELECT id FROM creator_reward_issues WHERE kind IN ('publication','crosspost')"))
+      .rowCount,
+    0,
+  );
+  await tx((q) => changeOwnPost(q, owner, { action: 'withdraw', claimId: original }));
+  const duplicate = await post('other', link + '?si=alias');
+  await tx((q) => admitCreator(q, 'other', 'admin'));
+  await assert.rejects(review(duplicate, 'newhandle', 50000, true), /déjà été qualifiée/);
+  assert.equal(await total('other'), 300);
+  const states = (
+    await pg.pool.query('SELECT user_id,status FROM creator_reward_posts WHERE id=ANY($1) ORDER BY user_id', [
+      [original, duplicate],
+    ])
+  ).rows;
+  assert.deepEqual(states, [
+    { user_id: owner, status: 'withdrawn' },
+    { user_id: 'other', status: 'submitted' },
+  ]);
 });
