@@ -21,6 +21,7 @@ test('each selectable policy can fund admission and has strictly increasing orga
     for (const value of [policy.welcomeCents, policy.originalCents, policy.crosspostCents]) {
       assert.ok(Number.isSafeInteger(value) && value >= 0);
     }
+    assert.ok(Number.isSafeInteger(policy.monthlyPostLimit) && policy.monthlyPostLimit >= 0);
     assert.ok(policy.welcomeCents <= policy.lifetimeCents);
     assert.ok(policy.admissions * policy.welcomeCents <= policy.budgetCents);
     assert.deepEqual([...new Set(policy.eligiblePlatforms)], policy.eligiblePlatforms);

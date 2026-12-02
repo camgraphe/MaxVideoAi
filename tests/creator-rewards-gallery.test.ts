@@ -39,3 +39,25 @@ test('public ranking merges a verified post with its historical Shorts or X addr
     assert.notEqual(old.views, result[0].views);
   }
 });
+
+test('unknown totals retain the date of the last known reading and sort after measured zero', () => {
+  const prior = editorialPosts[0];
+  const unknown = {
+    ...prior,
+    id: 'unknown',
+    url: 'https://www.instagram.com/reel/qaUnknown/',
+    platform: 'instagram',
+    views: null,
+  };
+  const knownZero = { ...unknown, id: 'zero', url: 'https://www.instagram.com/reel/qaZero/', views: 0 };
+  const ranked = rankPosts([{ ...prior, views: null, reviewedAt: '2027-01-01' }, unknown, knownZero]);
+  assert.equal(ranked.find((row) => row.id === prior.id)?.views, prior.views);
+  assert.equal(ranked.find((row) => row.id === prior.id)?.reviewedAt, prior.reviewedAt);
+  assert.deepEqual(
+    ranked.slice(-2).map((row) => [row.id, row.views]),
+    [
+      ['zero', 0],
+      ['unknown', null],
+    ],
+  );
+});

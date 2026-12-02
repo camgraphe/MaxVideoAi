@@ -5,14 +5,14 @@ export type GalleryPost = {
   title: string;
   platform: string;
   url: string;
-  views: number;
+  views: number | null;
   reviewedAt: string;
   image?: string;
   handle: string;
   rewarded?: boolean;
 };
 
-export const editorialPosts: GalleryPost[] = editorial;
+export const editorialPosts: (GalleryPost & { views: number })[] = editorial;
 export const platformNames: Record<string, string> = {
   instagram: 'Instagram',
   youtube: 'YouTube',
@@ -32,17 +32,19 @@ function socialPostKey(post: GalleryPost) {
 
 export function rankPosts(approved: GalleryPost[]) {
   // A creator may submit a post previously included in the editorial selection.
-  const postsByUrl = new Map(editorialPosts.map((post) => [socialPostKey(post), post]));
+  const postsByUrl = new Map<string, GalleryPost>(editorialPosts.map((post) => [socialPostKey(post), post]));
   for (const post of approved) {
     const original = postsByUrl.get(socialPostKey(post));
     postsByUrl.set(socialPostKey(post), {
       ...post,
+      views: post.views ?? original?.views ?? null,
+      reviewedAt: post.views === null && original?.views != null ? original.reviewedAt : post.reviewedAt,
       image: original?.image,
       title: original?.title ?? post.title,
     });
   }
   return [...postsByUrl.values()].sort(
-    (a, b) => b.views - a.views || b.reviewedAt.localeCompare(a.reviewedAt),
+    (a, b) => (b.views ?? -1) - (a.views ?? -1) || b.reviewedAt.localeCompare(a.reviewedAt),
   );
 }
 

@@ -30,6 +30,8 @@ function policyError(policy: CreatorRewardPolicy): string | null {
   if (![policy.admissions, ...periods.map(([key]) => policy[key])].every(positive)) {
     return 'Les places et les durées doivent être des nombres entiers positifs représentables exactement.';
   }
+  if (!Number.isSafeInteger(policy.monthlyPostLimit) || policy.monthlyPostLimit < 0)
+    return 'Le nombre de publications récompensées par mois doit être un nombre entier positif ou nul.';
   if (![policy.budgetCents, policy.lifetimeCents].every(positive)) {
     return 'L’enveloppe totale et le plafond par créateur doivent être supérieurs à zéro, en centimes entiers.';
   }
@@ -158,6 +160,11 @@ export function CreatorPolicySimulator() {
               onEdit={(admissions) => setPolicy((current) => ({ ...current, admissions }))}
             />
             <NumericField
+              label="Publications récompensées par créateur et par mois"
+              initial={CREATOR_REWARD_POLICY.monthlyPostLimit}
+              onEdit={(monthlyPostLimit) => setPolicy((current) => ({ ...current, monthlyPostLimit }))}
+            />
+            <NumericField
               label="Enveloppe totale ($)"
               dollars
               min={0.01}
@@ -223,6 +230,8 @@ export function CreatorPolicySimulator() {
           <p aria-live="polite">
             Bienvenue {money(policy.welcomeCents)} + publications {money(publishing)} + palier {money(bonus)}{' '}
             = <strong>{money(total)}</strong> de crédits avant plafond.
+            {reposts + 1 > policy.monthlyPostLimit &&
+              ' Cet exemple dépasse le nombre de publications récompensables pour le mois de dépôt.'}
             {total > policy.lifetimeCents &&
               ' Ce scénario dépasse le plafond du créateur. Un versement qui le dépasserait est bloqué.'}
             {total > policy.budgetCents && ' Ce scénario dépasse l’enveloppe totale du pilote.'}

@@ -79,7 +79,7 @@ function GalleryCard({
         <div className={styles.observation}>
           <span className={styles.views}>
             <Eye size={16} aria-hidden="true" />
-            {number.format(post.views)} vues
+            {post.views === null ? "Vues indisponibles" : number.format(post.views) + " vues"}
           </span>
           <time dateTime={post.reviewedAt}>
             Relevé le {formatDate(post.reviewedAt)}

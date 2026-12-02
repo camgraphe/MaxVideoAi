@@ -52,6 +52,8 @@ async function main() {
       '01_legal_documents.sql', '12_app_settings.sql',
       '111_creator_wallet.sql',
       '112_creator_rewards_program.sql',
+      '113_creator_youtube_connections.sql',
+      '114_creator_reward_verification.sql',
     ]) {
       await database.pool.query(readFileSync(resolve('neon/migrations', migration), 'utf8'));
     }

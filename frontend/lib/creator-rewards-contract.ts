@@ -6,6 +6,7 @@ export type CreatorRewardKind = 'welcome' | 'publication' | 'crosspost' | 'bonus
 export interface CreatorRewardPolicy {
   version: string;
   admissions: number;
+  monthlyPostLimit: number;
   budgetCents: number;
   lifetimeCents: number;
   welcomeCents: number;
@@ -52,8 +53,10 @@ export interface CreatorMember {
   admittedAt: string | null;
   trackingPath: string;
   clicks: number;
+  monthlyUsage: { used: number; limit: number; resetsAt: string };
 }
 export interface CreatorReview {
+  source?: 'youtube-analytics' | 'team';
   at: string;
   status: CreatorPostStatus;
   note: string;
@@ -66,7 +69,16 @@ export interface CreatorReview {
   creatorNote: string | null;
   reviewer?: string;
 }
+export interface CreatorAutomation {
+  qualifiedAt?: string | null;
+  status: 'pending' | 'needs_review' | 'needs_connection' | 'waiting' | 'verified' | 'unavailable' | 'ended';
+  checkedAt: string | null;
+  nextCheckAt: string | null;
+  reason: string | null;
+}
 export interface CreatorClaim {
+  monthlyLimitReached?: boolean;
+  automation?: CreatorAutomation;
   id: string;
   userId: string;
   platform: CreatorPlatform;
@@ -107,16 +119,17 @@ export interface CreatorGalleryPost {
   canonicalUrl: string;
   rewarded: boolean;
   author: string;
-  verifiedViews: number;
+  verifiedViews: number | null;
   observedAt: string;
 }
 export type CreatorAction =
   | { action: 'join' }
-  | { action: 'submit'; postUrl: string; proofNote: string; originalClaimId?: string | null }
-  | { action: 'requestRecheck'; claimId: string; note: string }
+  | { action: 'submit'; postUrl: string; proofNote?: string; originalClaimId?: string | null }
+  | { action: 'requestRecheck'; claimId: string; note?: string }
   | { action: 'withdraw'; claimId: string };
 export type CreatorAdminAction =
   | { action: 'admit'; userId: string }
+  | { action: 'qualify'; claimId: string; originalClaimId: string | null; disclosureAtPublication: true }
   | { action: 'review'; claimId: string; decision: 'reject' | 'withdraw'; note: string }
   | {
       action: 'review';
@@ -125,7 +138,7 @@ export type CreatorAdminAction =
       note: string;
       originalClaimId?: string | null;
       author: string;
-      verifiedViews: number;
+      verifiedViews: number | null;
       organicViews?: number | null;
       organicEvidence?: string;
       ownershipVerified: boolean;

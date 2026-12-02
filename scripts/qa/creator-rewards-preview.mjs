@@ -74,7 +74,9 @@ try {
         .getByRole('navigation', { name: 'Rubrique créateurs' })
         .getByRole('link', { name: 'Relier un post' })
         .click();
-      await expect(page.getByRole('combobox', { name: /Création/ })).toBeVisible();
+      await expect(page.locator('main form input[required]')).toHaveCount(1);
+      await expect(page.locator('main form input[type=url]')).toBeVisible();
+      await page.getByText('Ajouter des détails facultatifs', { exact: true }).click();
     } else {
       await expect(page).toHaveURL(site + '/admin/creator-rewards');
       await expect(page.getByText('Comptes créateurs', { exact: true })).toBeVisible();
@@ -130,6 +132,10 @@ try {
       }
       const revisedBudgetCents = original.budgetCents + original.welcomeCents + 123;
       await budget.fill(String(revisedBudgetCents / 100));
+      const monthly = simulator.getByRole('spinbutton', { name: 'Publications récompensées par créateur et par mois' });
+      await monthly.fill('-1');
+      await expect(exportButton).toBeDisabled();
+      await monthly.fill(String(original.monthlyPostLimit + 1));
       const firstThreshold = simulator.getByRole('spinbutton', { name: 'Vues du palier 1', exact: true });
       await firstThreshold.fill('0');
       await expect(exportButton).toBeDisabled();
@@ -147,6 +153,7 @@ try {
       assert.deepEqual(draft.versions[catalog.activeVersion], original);
       assert.notEqual(draft.activeVersion, catalog.activeVersion);
       assert.equal(draft.versions[draft.activeVersion].originalCents, original.originalCents + 100);
+      assert.equal(draft.versions[draft.activeVersion].monthlyPostLimit, original.monthlyPostLimit + 1);
       assert.equal(draft.versions[draft.activeVersion].admissions, original.admissions + 1);
       assert.equal(draft.versions[draft.activeVersion].welcomeDays, original.welcomeDays + 2);
       assert.equal(draft.versions[draft.activeVersion].rewardDays, original.rewardDays + 3);

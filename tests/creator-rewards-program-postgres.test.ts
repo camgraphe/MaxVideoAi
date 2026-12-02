@@ -47,7 +47,12 @@ test('creator cohort, public approval, incremented awards, account history and w
   const pg = await startDisposablePostgres('creator-pilot');
   t.after(() => pg.cleanup());
   await createPaidGenerationTestSchema(pg.pool);
-  for (const file of ['111_creator_wallet.sql', '112_creator_rewards_program.sql'])
+  for (const file of [
+    '111_creator_wallet.sql',
+    '112_creator_rewards_program.sql',
+    '113_creator_youtube_connections.sql',
+    '114_creator_reward_verification.sql',
+  ])
     await pg.pool.query(readFileSync('neon/migrations/' + file, 'utf8'));
   const sql = createQueryExecutor(pg.pool);
   const tx = <T>(fn: (q: TransactionQueryExecutor) => Promise<T>) => withDbTransaction(fn, { pool: pg.pool });
@@ -136,6 +141,23 @@ test('creator cohort, public approval, incremented awards, account history and w
   assert.equal(await sum(), 2600, 'X remains editorial');
   const next = await post(owner, link.replace(/67$/, '68'));
   await approve({ claimId: next, organicViews: 10000 });
+  assert.equal(await sum(), 2600, 'The fourth distinct post in this month stays unpaid.');
+  assert.equal(
+    (await readCreatorDashboard(owner, sql)).claims.find((claim) => claim.id === next)?.monthlyLimitReached,
+    true,
+  );
+  // Put a previously funded post in the previous UTC month to exercise a month with one free slot.
+  await pg.pool.query(
+    `UPDATE creator_reward_posts SET submitted_at =
+    (date_trunc('month',now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') - interval '1 second' WHERE id=$1`,
+    [youtube],
+  );
+  await tx((q) => changeOwnPost(q, owner, { action: 'requestRecheck', claimId: next }));
+  await approve({ claimId: next, organicViews: 10000 });
+  assert.equal(
+    (await readCreatorDashboard(owner, sql)).claims.find((claim) => claim.id === next)?.monthlyLimitReached,
+    false,
+  );
   assert.equal(
     await sum(),
     2800,
@@ -247,7 +269,12 @@ test('earlier posts require a qualifying review after admission, zero base rates
   const pg = await startDisposablePostgres('creator-history');
   t.after(() => pg.cleanup());
   await createPaidGenerationTestSchema(pg.pool);
-  for (const file of ['111_creator_wallet.sql', '112_creator_rewards_program.sql'])
+  for (const file of [
+    '111_creator_wallet.sql',
+    '112_creator_rewards_program.sql',
+    '113_creator_youtube_connections.sql',
+    '114_creator_reward_verification.sql',
+  ])
     await pg.pool.query(readFileSync('neon/migrations/' + file, 'utf8'));
   const tx = <T>(fn: (q: TransactionQueryExecutor) => Promise<T>) => withDbTransaction(fn, { pool: pg.pool });
   const evidence: CreatorEvidence = {
@@ -344,7 +371,12 @@ test('all cohorts share the active global stop while earlier members keep their 
   const pg = await startDisposablePostgres('creator-budget-versions');
   t.after(() => pg.cleanup());
   await createPaidGenerationTestSchema(pg.pool);
-  for (const file of ['111_creator_wallet.sql', '112_creator_rewards_program.sql'])
+  for (const file of [
+    '111_creator_wallet.sql',
+    '112_creator_rewards_program.sql',
+    '113_creator_youtube_connections.sql',
+    '114_creator_reward_verification.sql',
+  ])
     await pg.pool.query(readFileSync('neon/migrations/' + file, 'utf8'));
   const tx = <T>(fn: (q: TransactionQueryExecutor) => Promise<T>) => withDbTransaction(fn, { pool: pg.pool });
   const current = pilotV1;
@@ -445,7 +477,12 @@ test('default admission persists the selected catalog version and issues its con
   const pg = await startDisposablePostgres('creator-active-policy');
   t.after(() => pg.cleanup());
   await createPaidGenerationTestSchema(pg.pool);
-  for (const file of ['111_creator_wallet.sql', '112_creator_rewards_program.sql'])
+  for (const file of [
+    '111_creator_wallet.sql',
+    '112_creator_rewards_program.sql',
+    '113_creator_youtube_connections.sql',
+    '114_creator_reward_verification.sql',
+  ])
     await pg.pool.query(readFileSync('neon/migrations/' + file, 'utf8'));
   const userId = 'active-member';
   await withDbTransaction(

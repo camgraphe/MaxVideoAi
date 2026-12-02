@@ -4,6 +4,7 @@
     "pilot-draft-v1": {
       "version": "pilot-draft-v1",
       "admissions": 5,
+      "monthlyPostLimit": 3,
       "budgetCents": 15000,
       "lifetimeCents": 3000,
       "welcomeCents": 300,

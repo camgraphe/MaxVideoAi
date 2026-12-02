@@ -50,6 +50,8 @@ test('creator HTTP routes isolate private records and only count deliberate GET 
   const db = pg.pool;
   await createPaidGenerationTestSchema(db);
   await db.query(readFileSync('neon/migrations/112_creator_rewards_program.sql', 'utf8'));
+  for (const migration of ['113_creator_youtube_connections.sql', '114_creator_reward_verification.sql'])
+    await db.query(readFileSync('neon/migrations/' + migration, 'utf8'));
   await db.query('CREATE TABLE user_roles (user_id text, role text)');
   await db.query("INSERT INTO user_roles VALUES ($1,'admin')", [reviewerId]);
   await db.query('INSERT INTO creator_reward_members(user_id,tracking_code) VALUES($1,$2)', [
@@ -122,6 +124,31 @@ test('creator HTTP routes isolate private records and only count deliberate GET 
       'verifiedViews',
     ]);
     assert.doesNotMatch(JSON.stringify(posts), /private proof|private analytics|internal note|Pending/);
+  });
+  await t.test('a creator submits a link and requests a new reading without entering evidence', async () => {
+    const postAction = (payload: object) =>
+      owner.POST(
+        new NextRequest('https://maxvideoai.example/api/creator-rewards', {
+          method: 'POST',
+          headers: { authorization: `Bearer ${creator}`, 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        }),
+      );
+    const postUrl = 'https://www.instagram.com/reel/OnlyLink/';
+    const submitted = await postAction({ action: 'submit', postUrl });
+    assert.equal(submitted.status, 200);
+    const saved = await db.query(
+      'SELECT proof_note FROM creator_reward_posts WHERE user_id=$1 AND canonical_url=$2',
+      [creatorId, postUrl],
+    );
+    assert.deepEqual(saved.rows, [{ proof_note: '' }]);
+    const recheck = await postAction({ action: 'requestRecheck', claimId: post.id });
+    assert.equal(recheck.status, 200);
+    const refreshed = await db.query('SELECT recheck_note,recheck_at FROM creator_reward_posts WHERE id=$1', [
+      post.id,
+    ]);
+    assert.equal(refreshed.rows[0].recheck_note, '');
+    assert.ok(refreshed.rows[0].recheck_at);
   });
   await t.test('HEAD and prefetch resolve the campaign link without incrementing clicks', async () => {
     for (const response of [
