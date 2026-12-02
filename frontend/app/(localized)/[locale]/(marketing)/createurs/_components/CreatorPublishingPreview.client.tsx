@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { CalendarClock, ChevronLeft, CircleCheck, Youtube } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { creatorFilmFor } from '../_lib/creator-films';
+import { useCreatorControlsReady } from '../_lib/use-creator-controls-ready';
 import { previewYouTubeDraft } from '../_lib/youtube-preview';
 import s from './publishing-preview.module.css';
 
@@ -11,6 +12,7 @@ const sample = creatorFilmFor('officiel-pr-067')!;
 type SavedVideo = Extract<ReturnType<typeof previewYouTubeDraft>, { ok: true }>;
 
 export function CreatorPublishingPreview() {
+  const ready = useCreatorControlsReady();
   const [title, setTitle] = useState('Camping au bord du vide');
   const [description, setDescription] = useState('Un court métrage créé avec MaxVideoAI.\n\n#MaxVideoAI #Shorts');
   const [mode, setMode] = useState<'now' | 'schedule'>('schedule');
@@ -61,28 +63,36 @@ export function CreatorPublishingPreview() {
             <button type="button" className={s.secondary} onClick={() => setSaved(null)}>Modifier le brouillon</button>
           </section>
         ) : (
-          <form onSubmit={simulate} className={s.fields}>
-            <label>Titre<input name="title" value={title} maxLength={100} onChange={(event) => setTitle(event.target.value)} required /></label>
-            <label>Description et hashtags<textarea name="description" rows={5} value={description} onChange={(event) => setDescription(event.target.value)} /></label>
-            <div className={s.disclosures}>
-              <label><input type="checkbox" checked={commercial} onChange={(event) => setCommercial(event.target.checked)} /> Collaboration commerciale déclarée</label>
-              <label><input type="checkbox" checked={synthetic} onChange={(event) => setSynthetic(event.target.checked)} /> Contenu synthétique déclaré</label>
-            </div>
-            <fieldset>
-              <legend>Mise en ligne</legend>
-              <div className={s.choices}>
-                <label><input type="radio" name="mode" checked={mode === 'now'} onChange={() => { setError(''); setMode('now'); }} /> Maintenant</label>
-                <label><input type="radio" name="mode" checked={mode === 'schedule'} onChange={() => { setError(''); setMode('schedule'); }} /> Programmer</label>
+          <form onSubmit={simulate} aria-busy={!ready}>
+            <fieldset className={s.fields} disabled={!ready}>
+              <label>
+                Titre
+                <input name="title" value={title} maxLength={100} onChange={(event) => setTitle(event.target.value)} required />
+              </label>
+              <label>
+                Description et hashtags
+                <textarea name="description" rows={5} value={description} onChange={(event) => setDescription(event.target.value)} />
+              </label>
+              <div className={s.disclosures}>
+                <label><input type="checkbox" checked={commercial} onChange={(event) => setCommercial(event.target.checked)} /> Collaboration commerciale déclarée</label>
+                <label><input type="checkbox" checked={synthetic} onChange={(event) => setSynthetic(event.target.checked)} /> Contenu synthétique déclaré</label>
               </div>
-              {mode === 'schedule' && (
-                <label className={s.when}>
-                  <span><CalendarClock size={16} aria-hidden="true" /> Date et heure locales</span>
-                  <input type="datetime-local" value={date} onChange={(event) => setDate(event.target.value)} required />
-                </label>
-              )}
+              <fieldset>
+                <legend>Mise en ligne</legend>
+                <div className={s.choices}>
+                  <label><input type="radio" name="mode" checked={mode === 'now'} onChange={() => { setError(''); setMode('now'); }} /> Maintenant</label>
+                  <label><input type="radio" name="mode" checked={mode === 'schedule'} onChange={() => { setError(''); setMode('schedule'); }} /> Programmer</label>
+                </div>
+                {mode === 'schedule' && (
+                  <label className={s.when}>
+                    <span><CalendarClock size={16} aria-hidden="true" /> Date et heure locales</span>
+                    <input type="datetime-local" value={date} onChange={(event) => setDate(event.target.value)} required />
+                  </label>
+                )}
+              </fieldset>
+              {error && <p role="alert" className={s.error}>{error}</p>}
+              <button className={s.confirm} type="submit">{mode === 'schedule' ? 'Simuler la programmation' : 'Simuler la mise en ligne'}</button>
             </fieldset>
-            {error && <p role="alert" className={s.error}>{error}</p>}
-            <button className={s.confirm} type="submit">{mode === 'schedule' ? 'Simuler la programmation' : 'Simuler la mise en ligne'}</button>
           </form>
         )}
       </div>

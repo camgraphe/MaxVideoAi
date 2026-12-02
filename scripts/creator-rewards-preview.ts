@@ -27,8 +27,11 @@ async function main() {
   const appPort = Number(portArgs[0] ?? 44620);
   if (portArgs.length > 1 || !Number.isInteger(appPort) || appPort < 1024 || appPort > 65533)
     throw Error('Usage: pnpm preview:creator-rewards [port between 1024 and 65533] [--build]');
-  const appOrigin = 'http://127.0.0.1:' + appPort;
-  const chooserOrigin = 'http://127.0.0.1:' + (appPort + 1);
+  // Next start gives loopback requests a localhost origin. Bind to the same
+  // loopback socket but use that browser URL in the optimized rehearsal.
+  const host = productionBuild ? 'localhost' : '127.0.0.1';
+  const appOrigin = `http://${host}:${appPort}`;
+  const chooserOrigin = `http://${host}:${appPort + 1}`;
   const frontend = resolve('frontend');
   for (const dir of ['.', frontend]) {
     for (const file of ['.env', '.env.local', '.env.development', '.env.development.local', '.env.production', '.env.production.local']) {
@@ -124,6 +127,8 @@ async function main() {
       NODE_ENV: productionBuild ? 'production' : 'development',
       CREATOR_REWARDS_ENABLED: '1',
       DATABASE_URL: database.databaseUrl,
+      NEXT_PUBLIC_SITE_URL: appOrigin,
+      SITE_URL: appOrigin,
       NEXT_PUBLIC_SUPABASE_URL: auth.origin,
       NEXT_PUBLIC_SUPABASE_ANON_KEY: auth.anonKey,
       SUPABASE_SERVICE_ROLE_KEY: auth.serviceRoleKey,

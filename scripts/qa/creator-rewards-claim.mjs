@@ -1,11 +1,12 @@
-/** Run against a fresh disposable creator preview: node scripts/qa/creator-rewards-claim.mjs PORT */
+/** Run against a fresh disposable creator preview: node scripts/qa/creator-rewards-claim.mjs PORT [--built] */
 import assert from 'node:assert/strict';
 import { chromium, expect as browserExpect } from '@playwright/test';
 
 const port = Number(process.argv[2]);
 assert.ok(Number.isInteger(port) && port > 1023 && port < 65534, 'Pass the port of a fresh local creator preview');
-const site = 'http://127.0.0.1:' + port;
-const chooser = 'http://127.0.0.1:' + (port + 1);
+const host = process.argv.includes('--built') ? 'localhost' : '127.0.0.1';
+const site = `http://${host}:${port}`;
+const chooser = `http://${host}:${port + 1}`;
 const ownerRoute = '/api/creator-rewards';
 const adminRoute = '/api/admin/creator-rewards';
 const expect = browserExpect.configure({ timeout: 60_000 });
@@ -15,7 +16,7 @@ async function signIn(role) {
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 }, reducedMotion: 'reduce' });
   // OAuth, the role chooser and Next each use a local port. A test never needs a live social website.
   await page.context().route('**/*', route =>
-    new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort(),
+    ['127.0.0.1', 'localhost'].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort(),
   );
   const response = await page.request.post(chooser + '/' + role, {
     headers: { Origin: chooser }, maxRedirects: 0,
@@ -63,10 +64,17 @@ try {
   assertWallet(admitted, policy.welcomeCents, 0);
 
   // Instagram uses the team's manual evidence path and makes no external metadata request.
-  const posted = await action(creator, ownerRoute, {
-    action: 'submit', postUrl: 'https://www.instagram.com/reel/LocalClaimFixture/',
-    proofNote: 'Vidéo de démonstration locale',
-  });
+  const postUrl = 'https://www.instagram.com/reel/LocalClaimFixture/';
+  await creator.goto(site + '/fr/createurs?vue=relier', { waitUntil: 'domcontentloaded' });
+  const linkField = creator.getByRole('textbox', { name: 'Lien du post' });
+  await linkField.fill(postUrl);
+  const submission = creator.waitForResponse(r => r.url() === site + ownerRoute && r.request().method() === 'POST');
+  await creator.getByRole('button', { name: 'Envoyer le lien' }).click();
+  const submitted = await submission;
+  assert.equal(submitted.status(), 200);
+  await expect(creator.getByRole('status').filter({ hasText: 'Lien enregistré' })).toBeVisible();
+  await expect(linkField).toHaveValue('');
+  const posted = await submitted.json();
   const claimId = posted.claims[0].id;
   const approve = (organicViews) => action(team, adminRoute, {
     action: 'review', decision: 'approve', claimId, originalClaimId: null,
@@ -74,7 +82,23 @@ try {
     organicEvidence: 'Relevé organique simulé pour le test local',
     ownershipVerified: true, brandVerified: true, linkVerified: true, disclosureVerified: true, note: '',
   });
-  await approve(first.minViews);
+  await team.goto(site + '/admin/creator-rewards', { waitUntil: 'domcontentloaded' });
+  const card = team.locator('article').filter({ has: team.locator(`a[href="${postUrl}"]`) });
+  await card.getByText('Examiner le dépôt', { exact: true }).click();
+  await card.getByLabel('Création vérifiée').selectOption({ label: 'Première publication de cette création' });
+  const [from, until] = await card.locator('time[datetime]').evaluateAll(times => times.map(time => Date.parse(time.dateTime)));
+  assert.equal(from, Date.parse(posted.claims[0].submittedAt));
+  assert.equal(until - from, policy.observationDays * 86_400_000);
+  await card.getByLabel('Compte auteur public').fill('@exemple');
+  await card.getByLabel('Vues publiques vérifiées').fill(String(second.minViews + 100));
+  await card.getByLabel('Vues organiques vérifiées').fill(String(first.minViews));
+  await card.getByLabel('Justificatif organique privé').fill('Relevé organique simulé pour le test local');
+  for (const label of [/cette personne contrôle le compte auteur/, /J’ai contrôlé la présence/, /J’ai vérifié le lien/, /La collaboration était signalée/]) {
+    await card.getByLabel(label).check();
+  }
+  const review = team.waitForResponse(r => r.url() === site + adminRoute && r.request().method() === 'POST');
+  await card.getByRole('button', { name: 'Valider ce relevé' }).click();
+  assert.equal((await review).status(), 200);
   assertWallet(await dashboard(creator), initialPaid, 1);
 
   await creator.goto(site + '/fr/createurs?vue=credits', { waitUntil: 'domcontentloaded' });

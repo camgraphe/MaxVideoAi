@@ -5,8 +5,10 @@ import { chromium, expect as browserExpect } from '@playwright/test';
 
 const port = Number(process.argv[2] ?? 44620);
 assert.ok(Number.isInteger(port) && port > 1023 && port < 65534, 'Expected a local preview port');
-const site = 'http://127.0.0.1:' + port;
-const chooser = 'http://127.0.0.1:' + (port + 1);
+const built = process.argv.includes('--built');
+const host = built ? 'localhost' : '127.0.0.1';
+const site = `http://${host}:${port}`;
+const chooser = `http://${host}:${port + 1}`;
 const browser = await chromium.launch();
 const expect = browserExpect.configure({ timeout: 30_000 });
 
@@ -33,6 +35,10 @@ try {
   await staticPage.getByRole('link', { name: 'Voir Camping au bord du vide dans la galerie' }).click();
   await expect(staticPage.locator('#projection h2')).toHaveText('Camping au bord du vide');
   await expect(staticPage.getByRole('button', { name: /Lire le film/ })).toBeDisabled();
+  if (!built) {
+    await staticPage.goto(site + '/fr/createurs?vue=preparer');
+    await expect(staticPage.getByRole('button', { name: 'Simuler la programmation' })).toBeDisabled();
+  }
   await staticPage.close();
 
   for (const width of [320, 390, 873, 1440]) {
@@ -149,9 +155,10 @@ try {
     await page.close();
   }
 
-  if (process.argv.includes('--built')) {
+  if (built) {
     const productionPage = await newPreviewPage();
-    await productionPage.goto(site + '/fr/createurs?vue=preparer');
+    const response = await productionPage.goto(site + '/fr/createurs?vue=preparer');
+    assert.equal(response.status(), 404);
     await expect(productionPage.getByRole('heading', { name: /Préparer un Short/ })).toHaveCount(0);
     await productionPage.close();
   } else {
@@ -189,12 +196,12 @@ try {
     page.on('request', (req) => {
       if (req.method() === 'POST' && new URL(req.url()).pathname === '/api/generate') submissions.push(req.url());
     });
-    const quoted = page.waitForResponse((response) =>
-      new URL(response.url()).pathname === '/api/preflight' && response.status() === 200,
-    );
-    await page.goto(site + '/app?creator=1&engine=seedance-2-5&resolution=1080p');
+    const [quoted] = await Promise.all([
+      page.waitForResponse((response) => new URL(response.url()).pathname === '/api/preflight' && response.status() === 200),
+      page.goto(site + '/app?creator=1&engine=seedance-2-5&resolution=1080p', { waitUntil: 'domcontentloaded' }),
+    ]);
     await expect(page.getByText('Creator mode', { exact: true })).toBeVisible();
-    assert.equal((await (await quoted).json()).ok, true);
+    assert.equal((await quoted.json()).ok, true);
     const cookies = page.getByRole('button', { name: 'Reject all' });
     if (await cookies.isVisible()) await cookies.click();
     const model = page.getByRole('button', { name: /^Change model/ });

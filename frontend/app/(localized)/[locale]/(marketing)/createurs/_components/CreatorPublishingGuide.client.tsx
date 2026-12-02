@@ -14,7 +14,7 @@ export function CreatorPublishingGuide({ networks, youtubeTracking, localPreview
   const ready = useCreatorControlsReady();
   const [selected, select] = useState(networks.find(item => item.key === 'youtube') ?? networks[0]);
   return (
-    <section className={s.guide} aria-labelledby="titre-participer">
+    <section aria-labelledby="titre-participer">
       <div className={s.panelTitle}><Link2 size={20} aria-hidden="true" /><h2 id="titre-participer">Préparer ma publication</h2></div>
       {selected ? (
         <>
