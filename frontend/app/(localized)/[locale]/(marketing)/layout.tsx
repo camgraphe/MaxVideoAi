@@ -4,10 +4,25 @@ import '@/styles/marketing-navigation.css';
 import { MarketingMotion } from '@/components/marketing/MarketingMotion.client';
 import { MarketingFooter } from '@/components/marketing/MarketingFooter';
 import { MarketingNav } from '@/components/marketing/MarketingNav';
-import { marketingFooterNavigation, marketingHeaderNavigation } from '@/config/public-marketing-navigation';
+import { marketingFooterNavigation, marketingHeaderNavigation as regularHeaderNavigation, type MarketingHeaderNavigation } from '@/config/public-marketing-navigation';
+import { isCreatorRewardsEnabled } from '@/config/creator-rewards';
 import { DeferredPublicSessionWatchdog } from '@/components/auth/DeferredPublicSessionWatchdog';
 
-export default function MarketingLayout({ children }: { children: React.ReactNode }) {
+type MarketingLayoutProps = {
+  children: React.ReactNode;
+  params?: Promise<{ locale: string }>;
+};
+
+export default async function MarketingLayout({ children, params }: MarketingLayoutProps) {
+  const locale = (await params)?.locale;
+  const marketingHeaderNavigation: MarketingHeaderNavigation = locale === 'fr' && isCreatorRewardsEnabled()
+    ? {
+        ...regularHeaderNavigation,
+        links: regularHeaderNavigation.links.flatMap(link => link.key === 'examples'
+          ? [link, { key: 'creators', href: '/createurs' } as const]
+          : [link]),
+      }
+    : regularHeaderNavigation;
   return (
     <div className="marketing-site flex min-h-screen flex-col bg-bg">
       <DeferredPublicSessionWatchdog />

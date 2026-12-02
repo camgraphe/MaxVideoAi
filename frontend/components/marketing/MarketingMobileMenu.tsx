@@ -3,7 +3,7 @@
 import clsx from 'clsx';
 import { useEffect, useState, type RefObject } from 'react';
 import { useMarketingMenuFocus } from './useMarketingMenuFocus';
-import { AudioWaveform, Boxes, Clapperboard, Images, Plug, Scale, WalletCards, Wrench, type LucideIcon } from 'lucide-react';
+import { AudioWaveform, Boxes, Clapperboard, Images, Plug, Scale, WalletCards, Wrench, UsersRound, type LucideIcon } from 'lucide-react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { LanguageToggle } from '@/components/marketing/LanguageToggle';
@@ -14,7 +14,7 @@ import type { MarketingHeaderNavigation } from '@/config/public-marketing-naviga
 import { buildLoginHref } from '@/lib/auth-entry-href';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { localizeMarketingNavHref } from '@/lib/i18n/marketing-locale-switch';
-const MENU_ICONS: Record<string, LucideIcon> = { models: Boxes, examples: Clapperboard, compare: Scale, tools: Wrench, pricing: WalletCards, connect: Plug };
+const MENU_ICONS: Record<string, LucideIcon> = { models: Boxes, examples: Clapperboard, compare: Scale, tools: Wrench, pricing: WalletCards, connect: Plug, creators: UsersRound };
 type MarketingTranslate = <T = unknown>(key: string, fallback?: T) => T | undefined;
 type MarketingMobileMenuProps = {
   cta: string;
@@ -115,6 +115,7 @@ export function MarketingMobileMenu({
                   key={item.key}
                   href={item.href}
                   onClick={onClose}
+                  aria-current={pathname === item.href ? 'page' : undefined}
                   className={clsx(
                     'marketing-menu-row',
                     pathname === item.href ? 'bg-surface-2 text-text-primary' : 'bg-transparent'

@@ -5,8 +5,9 @@ export function isEnglishOnlyMarketingPath(englishPath: string): boolean {
   return englishPath.replace(/\/$/, '') === '/tools/video-background-changer';
 }
 
-/** English-only use-case pages return language choices to an existing destination. */
+/** A language switch must land on an existing destination. */
 export function marketingPageFallback(englishPath: string, targetLocale: Locale): string | null {
+  if (englishPath.replace(/\/$/, '') === '/createurs' && targetLocale !== 'fr') return '/examples';
   return isEnglishOnlyMarketingPath(englishPath) && targetLocale !== 'en'
     ? '/tools'
     : null;

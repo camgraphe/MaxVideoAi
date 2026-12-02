@@ -1,0 +1,224 @@
+import { useState, type FormEvent } from 'react';
+import {
+  CREATOR_REWARD_POLICY as policy,
+  type CreatorAdminAction,
+  type CreatorClaim,
+  type CreatorMember,
+} from '@/lib/creator-rewards-contract';
+import { OriginalPostSelect } from './OriginalPostSelect';
+import styles from './review.module.css';
+
+const date = (value: string) => new Date(value).toLocaleString('fr-FR', { timeZone: 'UTC' }) + ' UTC';
+const statuses = { submitted: 'À vérifier', approved: 'Publié', rejected: 'Refusé', withdrawn: 'Retiré' };
+
+export function CreatorReviewCard({
+  claim,
+  member,
+  busy,
+  onAction,
+  onFilter,
+}: {
+  claim: CreatorClaim;
+  member?: CreatorMember;
+  busy: boolean;
+  onAction: (action: CreatorAdminAction) => Promise<void>;
+  onFilter: (userId: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [decision, setDecision] = useState('approve');
+  const recent = claim.history.find((review) => review.status === 'approved');
+  const evidence = claim.evidence;
+  const canReview = ['submitted', 'approved'].includes(claim.status);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const note = String(form.get('note') ?? '').trim();
+    if (decision === 'reject')
+      return onAction({ action: 'review', claimId: claim.id, decision: 'reject', note });
+    if (decision === 'withdraw')
+      return onAction({ action: 'review', claimId: claim.id, decision: 'withdraw', note });
+    const organic = form.get('organicViews')?.toString().trim();
+    await onAction({
+      action: 'review',
+      claimId: claim.id,
+      decision: 'approve',
+      note,
+      originalClaimId: form.get('original') === 'new' ? null : String(form.get('original')),
+      author: String(form.get('author')).trim(),
+      verifiedViews: Number(form.get('views')),
+      organicViews: organic ? Number(organic) : null,
+      organicEvidence: String(form.get('proof') ?? '').trim(),
+      ownershipVerified: form.has('owner'),
+      brandVerified: form.has('brand'),
+      linkVerified: form.has('link'),
+      disclosureVerified: form.has('disclosure'),
+    });
+  }
+  return (
+    <article className={styles.card}>
+      <header className={styles.head}>
+        <div>
+          <strong>
+            {statuses[claim.status]} · {claim.platform}
+          </strong>
+          <p>Déposé le {date(claim.submittedAt)}</p>
+        </div>
+        <a href={claim.postUrl} target="_blank" rel="noopener noreferrer">
+          Ouvrir le post original ↗
+        </a>
+      </header>
+      <p>{claim.proofNote}</p>
+      <p>
+        Crédits attribués à ce post ·{' '}
+        {(claim.awardedCents / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'USD' })}
+      </p>
+      <button className={styles.textButton} type="button" onClick={() => onFilter(claim.userId)}>
+        Voir les antécédents de ce compte →
+      </button>
+      {member && (
+        <p>
+          {member.admittedAt ? 'Membre admis' : 'Candidature en attente'} · Lien personnel{' '}
+          <code>{member.trackingPath}</code>
+        </p>
+      )}
+      {claim.recheckAt && (
+        <p className={styles.highlight}>
+          Nouveau relevé demandé le {date(claim.recheckAt)}. {claim.recheckNote}
+        </p>
+      )}
+      <details className={styles.details} open={claim.status === 'submitted'}>
+        <summary>Indices relevés sur la publication</summary>
+        <p>
+          {evidence.status === 'available' ? `Source ${evidence.source}` : 'Lecture manuelle nécessaire'} ·{' '}
+          {date(evidence.checkedAt)}
+        </p>
+        {[evidence.author, evidence.title, evidence.text].filter(Boolean).map((text, index) => (
+          <p key={index}>{text}</p>
+        ))}
+        {evidence.views !== null && <p>{evidence.views.toLocaleString('fr-FR')} vues publiques au relevé.</p>}
+        <p>
+          Mention dans le texte · {evidence.brandMention ? 'détectée' : 'à vérifier'}
+          <br />
+          Lien MaxVideoAI · {evidence.brandLink ? 'détecté' : 'à vérifier'}
+          <br />
+          Lien personnel · {evidence.creatorLink ? 'détecté' : 'à vérifier'}
+        </p>
+      </details>
+      {claim.history.length > 0 && (
+        <details className={styles.details}>
+          <summary>Historique des décisions ({claim.history.length})</summary>
+          {claim.history.map((review, index) => (
+            <div key={review.at + index}>
+              <strong>
+                {statuses[review.status]} · {date(review.at)}
+              </strong>
+              <p>{review.note}</p>
+              <p>
+                Compte {review.author || '—'} · vues {review.verifiedViews ?? '—'} · organiques{' '}
+                {review.organicViews ?? '—'}
+              </p>
+              {review.organicEvidence && <p>{review.organicEvidence}</p>}
+              {review.creatorNote && <p>Demande du créateur · {review.creatorNote}</p>}
+            </div>
+          ))}
+        </details>
+      )}
+      {canReview && (
+        <details className={styles.details} onToggle={(event) => setEditing(event.currentTarget.open)}>
+          <summary>
+            {claim.status === 'approved' ? 'Actualiser le relevé ou retirer le post' : 'Examiner le dépôt'}
+          </summary>
+          <form className={styles.form} onSubmit={submit}>
+            <label>
+              Décision
+              <select value={decision} onChange={(event) => setDecision(event.target.value)}>
+                <option value="approve">
+                  {claim.status === 'approved' ? 'Actualiser les vues' : 'Publier après contrôle'}
+                </option>
+                {claim.status === 'submitted' ? (
+                  <option value="reject">Refuser</option>
+                ) : (
+                  <option value="withdraw">Retirer de la galerie</option>
+                )}
+              </select>
+            </label>
+            {decision === 'approve' && (
+              <>
+                {editing && <OriginalPostSelect claim={claim} />}
+                <div className={styles.pair}>
+                  <label>
+                    Compte auteur public
+                    <input
+                      name="author"
+                      required
+                      maxLength={120}
+                      defaultValue={recent?.author ?? ''}
+                      placeholder="@nom"
+                    />
+                  </label>
+                  <label>
+                    Vues totales vérifiées
+                    <input
+                      name="views"
+                      type="number"
+                      required
+                      min={0}
+                      step={1}
+                      placeholder="Compteur exact"
+                    />
+                  </label>
+                </div>
+                <label className={styles.check}>
+                  <input name="owner" type="checkbox" required /> J’ai vérifié que cette personne contrôle le
+                  compte auteur.
+                </label>
+                <label className={styles.check}>
+                  <input name="brand" type="checkbox" required /> J’ai contrôlé la présence de MaxVideoAI dans
+                  la publication.
+                </label>
+                {(member?.policy ?? policy).eligiblePlatforms.includes(claim.platform) && (
+                  <>
+                    <label className={styles.check}>
+                      <input name="link" type="checkbox" /> J’ai vérifié le lien personnel publié dans le post
+                      ou la bio.
+                    </label>
+                    <label className={styles.check}>
+                      <input name="disclosure" type="checkbox" /> La collaboration était signalée dès la
+                      publication. J’ai vérifié le post ou sa preuve d’origine et la déclaration sur la
+                      plateforme.
+                    </label>
+                    <label>
+                      Vues organiques vérifiées
+                      <input
+                        name="organicViews"
+                        type="number"
+                        min={0}
+                        step={1}
+                        placeholder="Laisser vide si le justificatif manque"
+                      />
+                    </label>
+                    <label>
+                      Justificatif organique privé
+                      <textarea
+                        name="proof"
+                        maxLength={1500}
+                        placeholder="Source, compte, post, période et compteur exact."
+                      />
+                    </label>
+                  </>
+                )}
+              </>
+            )}
+            <label>
+              {decision === 'reject' ? 'Motif visible par le créateur' : 'Note de l’équipe'}
+              <textarea name="note" required={decision !== 'approve'} maxLength={1500} />
+            </label>
+            <button type="submit" disabled={busy}>
+              {decision === 'approve' ? 'Valider ce relevé' : 'Enregistrer la décision'}
+            </button>
+          </form>
+        </details>
+      )}
+    </article>
+  );
+}
