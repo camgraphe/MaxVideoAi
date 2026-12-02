@@ -112,7 +112,7 @@ export async function changeOwnPost(
         FROM creator_reward_posts p
         JOIN creator_reward_members m ON m.user_id=p.user_id AND m.admitted_at IS NOT NULL
         JOIN creator_youtube_connections c ON c.user_id=p.user_id AND c.revoking_at IS NULL
-        WHERE p.id=$1 AND (p.previously_qualified OR p.qualification_at IS NOT NULL)
+        WHERE p.id=$1 AND (p.first_qualified_at IS NOT NULL OR p.qualification_at IS NOT NULL)
           AND p.verification_status IN ('pending','verified','waiting','unavailable')`,
         [action.claimId],
       );

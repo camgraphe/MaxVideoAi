@@ -43,7 +43,7 @@ const isoDay = (time: number) => pacificDate.format(new Date(time));
 const shiftDay = (date: string, days: number) =>
   new Date(Date.parse(date + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
 
-export function getCreatorYouTubeReportDates(window: Pick<CreatorYouTubeWindow, 'startAt' | 'endAt'>, checkedAt: string) {
+export function getCreatorYouTubeReportDates(window: CreatorYouTubeWindow, checkedAt: string) {
   const start = Date.parse(window.startAt),
     end = Math.min(Date.parse(window.endAt), Date.parse(checkedAt));
   if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end) return null;

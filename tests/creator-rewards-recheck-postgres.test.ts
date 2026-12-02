@@ -75,8 +75,8 @@ test('a requested YouTube reading wakes only an eligible connected post and boun
       key = id.replace(/-/g, '').slice(0, 11);
     await pg.pool.query(
       `INSERT INTO creator_reward_posts(id,user_id,platform,post_key,canonical_url,proof_note,evidence,status,
-      previously_qualified,verification_status,verification_checked_at,verification_next_at)
-      VALUES($1,$2,$3,$4,$5,'','{}','approved',true,$6,now()-interval '2 hours',now()+interval '12 hours')`,
+      first_qualified_at,verification_status,verification_checked_at,verification_next_at)
+      VALUES($1,$2,$3,$4,$5,'','{}','approved',now(),$6,now()-interval '2 hours',now()+interval '12 hours')`,
       [id, user, platform, platform + ':' + key, 'https://youtu.be/' + key, status],
     );
     return id;
