@@ -46,7 +46,7 @@ prices. Never present remembered facts as live results.
 4. Respect a model the user already chose. Validate it, but never silently
    substitute it or reopen the choice unless the request is incompatible.
 5. For an open simple request, normally offer three suitable choices with
-   different verified prices. Preserve the user's priorities and exact
+   verified current prices. Preserve the user's priorities and exact
    constraints; fewer compatible choices is honest. Keep labels brief and
    do not infer quality from price or add routine lip-sync caveats. Lead with the
    best executable fit first for creative priorities; include distinct model families
@@ -62,7 +62,7 @@ prices. Never present remembered facts as live results.
   actual imported owned references. It returns up to three compatible prices
   in one read. Preserve reference kinds, roles and combinations, duration,
   resolution and required sound; never relax them to fill three. Disclose
-  returned presets for unspecified settings. Use `recommend_models` for
+  the lowest verified price for each model when resolution is open, including 480p when cheapest. Mention other returned resolution prices under that model. Keep creative order unless the user asks for the cheapest model. Use `recommend_models` for
   additional creative guidance when useful. An estimate is not a quote.
 - **Multi-shot project:** define named proposals, then validate each with
   `calculate_project_budget` using the same intended output and attempt
@@ -73,7 +73,7 @@ prices. Never present remembered facts as live results.
 For requested alternatives, include the original model as `baselineModelId`
 to reprice it with the current scenario. Quote the returned savings and
 currency; disclose different settings when `configurationDiffers` is true.
-When changing resolution or duration, pass the original settings as
+For “make it cheaper”, start with only the current model in `candidateModelIds`. Keep sound, duration and references. Leave the new resolution open if flexible. When changing resolution or duration, pass the original settings as
 `baselineSettings` to reprice the original configuration as well.
 Never assume a Mini variant is cheaper from its name or use an old quote price
 as current comparison evidence. After choice, inspect its exact details and

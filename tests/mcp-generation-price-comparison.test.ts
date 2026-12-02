@@ -80,6 +80,7 @@ test("MCP comparison is read only, calls the authorized shared service and prese
       assert.deepEqual(input.settings, { durationSec: 12, audio: true });
       assert.deepEqual(input.references, []);
       assert.equal(input.baselineModelId, undefined);
+      assert.equal(input.modelOrder, 'recommended');
       return comparison;
     },
   } satisfies MaxVideoAiMcpServices;

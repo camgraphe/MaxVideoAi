@@ -1,9 +1,4 @@
 import { isVisualGuideSelection } from '@/lib/video-image-intent';
-import {editOutputSeconds,editSourceAspect} from '@/lib/video-edit-output-defaults';
-import {videoInheritsSourceFraming} from '@/lib/video-workflow-capabilities';
-import { resolveVideoOperationEngine } from '@/lib/video-operation';
-import { customerDisplayPrice } from "@/lib/customer-price-presentation";
-import { recordedGenerationOutputDuration, recordedGenerationSourceVideoOutput } from "@/lib/generation-output-duration";
 import { getRuntimeModelById } from "@/config/model-runtime";
 import { AgentApiError, type AgentApiErrorCode } from "./errors";
 import {
@@ -11,24 +6,21 @@ import {
   type GenerationActor,
 } from "./generation-actor";
 import {createHash} from 'node:crypto';
-import { GenerationNormalizationError,normalizeGenerationRequest,normalizeGenerationComparisonRequest,orderedGenerationReferenceRole,stableJson } from "./generation-normalization";
+import { normalizeGenerationComparisonRequest, stableJson } from "./generation-normalization";
 import type {AgentPublicGenerationEngine} from './model-catalog';
 import type {Mode} from '@/types/engines';
 import type { CanonicalGenerationRequest } from "./generation-types";
-import {
-  readGenerationPricing,
-  GenerationPriceLookupError,
-  type GenerationPricingReadDependencies,
-} from "./generation-pricing-read";
+import type { GenerationPricingReadDependencies } from "./generation-pricing-read";
 import { projectAgentModelModeDetails } from "./model-details";
 import {
   getAgentModelEditorialSummary,
   isAgentModelRecommendationEligible,
 } from "./model-editorial-policy";
-import { getAgentModelGuidance } from "./model-guidance";
+import { comparisonEngine, priceComparisonScenario } from './generation-price-scenario';
+import { comparableVideoPrices } from './generation-price-comparable-video';
+import { getPickerRecommendations } from '@/lib/model-picker-policy';
+import { currentVideoWorkflowPreferenceRank } from '@/lib/video-workflow-review';
 import { resolveGenerationReferencesForActor } from "./resolve-generation-references";
-import {GenerationCapabilityError,validateCanonicalGenerationCapabilities} from './generation-capability-validation';
-import type { ResolvedReference } from "./reference-types";
 import type { StudioPricingEstimate } from "@/lib/studio/conversation-pricing-contract";
 
 export type GenerationPriceComparisonInput = Pick<
@@ -39,6 +31,11 @@ export type GenerationPriceComparisonInput = Pick<
   baselineModelId?: string;
   baselineSettings?: CanonicalGenerationRequest["settings"];
   candidateModelIds?: string[];
+  modelOrder?: "recommended" | "lowest_price";
+  /** Internal multi-clip planning must consider complete cut costs before shortlisting. */
+  includeAllModels?: true;
+  /** Per-output ceiling in customer USD cents. */
+  maxPriceCents?: number;
   /** Studio recommendations for an existing clip. Applied after price and capability validation. */
   studioEdit?: {preferred: readonly string[]};
 };
@@ -47,6 +44,7 @@ export type GenerationPriceOption = StudioPricingEstimate & {
   audio: "optional" | "always_generated" | "unavailable";
   references: CanonicalGenerationRequest["references"];
   defaultedSettings: string[];
+  resolutionOptions?: Array<{resolution: string; price: StudioPricingEstimate["price"]}>;
   editorialGuidance: ReturnType<typeof getAgentModelEditorialSummary>;
   bestFor: readonly string[];
   savings?: {
@@ -56,7 +54,11 @@ export type GenerationPriceOption = StudioPricingEstimate & {
     configurationDiffers: boolean;
   };
 };
+export type VideoPriceComparisonAssumptions = {
+  resolution: string; aspectRatio: string | null; durationSec: number | null; audio: boolean; fps: number | null;
+};
 export type GenerationPriceComparison = {
+  comparisonAssumptions?: VideoPriceComparisonAssumptions;
   options: GenerationPriceOption[];
   baseline: GenerationPriceOption | null;
   comparisonCurrency?: string;
@@ -71,15 +73,6 @@ function supportsComparisonOperation(candidate: AgentPublicGenerationEngine, inp
   return !input.operation || candidate.engine.operationCaps?.[input.operation]?.mode === input.mode;
 }
 
-function comparisonEngine(candidate: AgentPublicGenerationEngine, input: GenerationPriceComparisonInput) {
-  const sourceEdit = input.studioEdit && input.mode === 'v2v' && input.references.some(ref => ref.role === 'source');
-  const operation = input.operation ?? (sourceEdit
-    ? candidate.engine.operationCaps?.['kling-edit']?.operation : undefined);
-  if (!operation) return { candidate, operation };
-  const engine = resolveVideoOperationEngine(candidate.engine, input.mode as Mode, operation);
-  return { candidate: {...candidate, engine, modeCaps: {...candidate.modeCaps, ...engine.modeCaps}}, operation };
-}
-
 function comparisonCandidates(input:ComparisonCatalogScope,catalog:readonly AgentPublicGenerationEngine[]) {
   const explicitIds=new Set([...(input.candidateModelIds??[]),...(input.baselineModelId?[input.baselineModelId]:[])]);
   return catalog.filter(candidate=>candidate.surface===input.surface&&candidate.publicModes.includes(input.mode)
@@ -92,29 +85,7 @@ function comparisonCandidates(input:ComparisonCatalogScope,catalog:readonly Agen
 export function generationComparisonCatalogFingerprint(input:ComparisonCatalogScope,catalog:readonly AgentPublicGenerationEngine[]):string {
   const models=comparisonCandidates(input,catalog).map(candidate=>({modelId:candidate.engine.id,engine:candidate.engine,modeCaps:candidate.modeCaps,publicModes:candidate.publicModes}))
     .sort((a,b)=>a.modelId.localeCompare(b.modelId));
-  return createHash('sha256').update(stableJson(JSON.parse(JSON.stringify({validationPolicy:'canonical-video-references-v2',surface:input.surface,mode:input.mode,...(input.operation ? {operation:input.operation}:{}),models})))).digest('hex');
-}
-
-function defaultAspectRatio(
-  values: readonly string[],
-  references: readonly ResolvedReference[],
-): string | undefined {
-  const image = references.find(
-    (ref) => ref.mediaKind === "image" && ref.width && ref.height,
-  );
-  const ratio = image?.width && image.height ? image.width / image.height : 1;
-  return values
-    .filter((value) => /^\d+:\d+$/.test(value))
-    .sort((a, b) => {
-      const numeric = (value: string) => {
-        const [w, h] = value.split(":").map(Number);
-        return w / h;
-      };
-      return (
-        Math.abs(Math.log(numeric(a) / ratio)) -
-        Math.abs(Math.log(numeric(b) / ratio))
-      );
-    })[0];
+  return createHash('sha256').update(stableJson(JSON.parse(JSON.stringify({validationPolicy:input.surface === 'video' ? 'canonical-video-delivery-tiers-v3' : 'canonical-video-references-v2',surface:input.surface,mode:input.mode,...(input.operation ? {operation:input.operation}:{}),models})))).digest('hex');
 }
 
 /** Prices only: validates actual owned references and executability through the quote's canonical read seam. */
@@ -124,6 +95,8 @@ export async function compareGenerationPrices(
   deps: GenerationPricingReadDependencies,
 ): Promise<GenerationPriceComparison> {
   requireGenerationActor(actor);
+  if (input.maxPriceCents !== undefined && (!Number.isSafeInteger(input.maxPriceCents) || input.maxPriceCents < 0))
+    throw new AgentApiError("PARAMETER_INVALID", "Use a nonnegative whole number of USD cents for maxPriceCents.");
   if (input.baselineSettings && !input.baselineModelId)
     throw new AgentApiError(
       "PARAMETER_INVALID",
@@ -205,160 +178,31 @@ export async function compareGenerationPrices(
   let incompatibleInputs=0;
   let failedOptionPriceLookups = 0;
   const validationFailures:{modelId:string;code:AgentApiErrorCode;field:string;reason:string}[]=[];
-  // Small batches bound concurrent database price reads; no provider inference calls.
+  const pricingDeps: GenerationPricingReadDependencies = {
+    ...deps,
+    listPublicEngines: async () => catalog,
+    resolveMembershipPricing: async () => membership,
+    comparisonCatalogRevisions: new WeakMap(),
+  };
+  // Each model reads its finite set of native delivery tiers sequentially, with four models in flight.
   for (let start = 0; start < scenarios.length; start += 4) {
-    await Promise.all(
-      scenarios.slice(start, start + 4).map(async (scenario) => {
-        const modelId = scenario.candidate.engine.id;
-        let validatedInput=false;
-        try {
-          const { candidate, operation } = comparisonEngine(scenario.candidate, input);
-          const details = projectAgentModelModeDetails(candidate, base.mode);
-          const settings = { ...scenario.settings };
-          const defaultedSettings: string[] = [];
-          if (settings.audio !== undefined && details.audio !== "optional") {
-            if (settings.audio !== (details.audio === "always_generated"))
-              throw new GenerationCapabilityError("audio");
-            delete settings.audio;
-          }
-          const defaults: Record<string, unknown> = {
-            resolution: details.resolutions.find(
-              (value) => value !== "auto" && value !== "custom",
-            ),
-            aspectRatio: defaultAspectRatio(details.aspectRatios, references),
-          };
-          if (input.studioEdit && base.mode === 'v2v') {
-            const source = references.find(ref => ref.role === 'source' && ref.mediaKind === 'video');
-            defaults.aspectRatio = videoInheritsSourceFraming(candidate.engine, 'v2v') ? undefined :
-              editSourceAspect(details.aspectRatios, source?.width ?? null, source?.height ?? null);
-            if (details.durationPolicy === 'requested') {
-            // This is an OUTPUT default. The pricing resolver retains the exact measured input duration.
-            const duration = candidate.modeCaps.v2v?.duration;
-            defaults.durationSec = editOutputSeconds(duration,candidate.engine.maxDurationSec,source?.durationSec ?? null);
-            }
-          }
-          for (const setting of details.settings) {
-            if (
-              ["imageWidth", "imageHeight"].includes(setting.key) &&
-              (settings.resolution ?? defaults.resolution) !== "custom"
-            )
-              continue;
-            if (setting.default !== null)
-              defaults[setting.key] = setting.default;
-          }
-          for (const [key, value] of Object.entries(defaults))
-            if (
-              settings[key] === undefined &&
-              value !== undefined &&
-              value !== null
-            ) {
-              settings[key] = value as string | number | boolean;
-              defaultedSettings.push(key);
-            }
-          const orderedRole=orderedGenerationReferenceRole(base.mode,modelId,modelId==='minimax-h3-max'&&typeof settings.referenceOrder==='string');
-          const request = normalizeGenerationRequest({
-            ...base,
-            ...(input.sourceJobId ? { sourceJobId: input.sourceJobId, sourceOutputId: input.sourceOutputId } : {}),
-            ...(operation ? {operation}:{}),
-            engineId: modelId,
-            settings,
-            references:base.references.map(reference=>{
-              if(reference.role===orderedRole)return reference;
-              const identity={...reference};
-              delete identity.slot;
-              return identity;
-            }),
-          });
-          const candidateReferences=request.references.map(reference=>{
-            const resolved=references.find(value=>reference.kind==='asset'&&value.assetId===reference.assetId&&value.role===reference.role
-              &&(reference.slot===undefined||value.slot===reference.slot));
-            if(!resolved)throw new AgentApiError('REFERENCE_INVALID','A selected reference could not be verified.');
-            const facts={...resolved};
-            if(reference.slot===undefined)delete facts.slot;
-            else facts.slot=reference.slot;
-            return facts;
-          });
-          validateCanonicalGenerationCapabilities(request,candidate,{resolvedReferences:candidateReferences});
-          validatedInput=true;
-          const { pricing, pricingSnapshot } = await readGenerationPricing(
-            request,
-            actor,
-            {
-              ...deps,
-              listPublicEngines: async () => catalog,
-              resolveGenerationReferences: async () => candidateReferences,
-              resolveMembershipPricing: async () => membership,
-            },
-          );
-          const scalarSettings: Record<
-            string,
-            string | number | boolean | null
-          > = {};
-          for (const [key, value] of Object.entries(request.settings)) {
-            if (
-              value !== null &&
-              !["string", "number", "boolean"].includes(typeof value)
-            )
-              throw new AgentApiError(
-                "PARAMETER_INVALID",
-                "Only simple settings can be compared.",
-              );
-            scalarSettings[key] = value as string | number | boolean | null;
-          }
-          const outputDurationSec =
-            request.surface === "video"
-              ? recordedGenerationOutputDuration(pricingSnapshot)
-              : undefined;
-          const sourceVideoOutput = request.surface === "video" ? recordedGenerationSourceVideoOutput(pricingSnapshot) : undefined;
-          const option: GenerationPriceOption = {
-            modelId,
-            modelLabel: candidate.engine.label,
-            ...(request.operation ? {operation:request.operation}:{}),
-            surface: request.surface,
-            mode: request.mode,
-            settings: scalarSettings,
-            references: request.references,
-            referenceCount: request.references.length,
-            outputCount: 1,
-            ...(outputDurationSec !== undefined ? { outputDurationSec } : {}),
-            ...(sourceVideoOutput ? { sourceVideoOutput } : {}),
-            audio: details.audio,
-            defaultedSettings,
-            editorialGuidance: getAgentModelEditorialSummary(modelId),
-            bestFor: getAgentModelGuidance(modelId)?.bestFor ?? [],
-            price: customerDisplayPrice(pricing.priceCents, pricing.currency),
-            estimatedAt,
-            quoteRequired: true,
-          };
-          if (scenario.baseline) originalBaseline = option;
-          else options.push(option);
-        } catch (error) {
-          if(error instanceof GenerationCapabilityError){
-            const code=error.kind==='reference_required'?'REFERENCE_REQUIRED':error.kind==='reference_invalid'?'REFERENCE_INVALID':'PARAMETER_INVALID';
-            // Fixed canonical fields/reasons only: no provider field names,
-            // exception messages, media identities or original URLs.
-            const field=['mode','prompt','references','outputCount','durationSec','resolution','aspectRatio','audio','fps'].includes(error.field)?error.field:'settings';
-            validationFailures.push({modelId,code,field,reason:error.referenceFailure??error.kind});
-            incompatibleInputs++;
-            unavailable.push({modelId,code,...(scenario.baseline?{baseline:true as const}:{})});
-            return;
-          }
-          if(error instanceof GenerationNormalizationError){
-            incompatibleInputs++;
-            unavailable.push({modelId,code:'PARAMETER_INVALID',...(scenario.baseline?{baseline:true as const}:{})});
-            return;
-          }
-          if (!(error instanceof AgentApiError)) throw error;
-          if (!scenario.baseline && error instanceof GenerationPriceLookupError) failedOptionPriceLookups++;
-          if(!validatedInput&&['PARAMETER_INVALID','REFERENCE_INVALID','REFERENCE_REQUIRED'].includes(error.code)&&!error.retryable)incompatibleInputs++;
-          unavailable.push({
-            modelId,
-            code: error.code,
-            ...(scenario.baseline ? { baseline: true as const } : {}),
-          });
-        }
-      }),
-    );
+    const batch = scenarios.slice(start, start + 4);
+    const results = await Promise.all(batch.map(scenario =>
+      priceComparisonScenario(scenario, input, base, references, actor, estimatedAt, pricingDeps)));
+    for (const [index, result] of results.entries()) {
+      const scenario = batch[index];
+      if ('options' in result) {
+        if (scenario.baseline) originalBaseline = result.options[0];
+        else options.push(...result.options);
+        continue;
+      }
+      const modelId = scenario.candidate.engine.id;
+      const {code, incompatible, priceLookup, validation} = result.failure;
+      if (incompatible) incompatibleInputs++;
+      if (priceLookup && !scenario.baseline) failedOptionPriceLookups++;
+      if (validation) validationFailures.push({modelId, code, ...validation});
+      unavailable.push({modelId, code, ...(scenario.baseline ? {baseline: true as const} : {})});
+    }
   }
   if (!options.length) {
     // An exact scenario with no match is different from malformed input. Keep
@@ -410,32 +254,40 @@ export async function compareGenerationPrices(
       a.price.amountCents - b.price.amountCents ||
       a.modelId.localeCompare(b.modelId),
   );
-  const baseline = input.baselineSettings
-    ? originalBaseline
-    : (options.find((option) => option.modelId === input.baselineModelId) ??
-      null);
-  const currencies = [
-    ...new Set(options.map((option) => option.price.currency)),
-  ];
-  const comparisonCurrency =
-    baseline?.price.currency ??
-    currencies.sort(
-      (a, b) =>
-        options.filter((option) => option.price.currency === b).length -
-          options.filter((option) => option.price.currency === a).length ||
-        a.localeCompare(b),
-    )[0];
-  const comparable = options.filter(
-    (option) => option.price.currency === comparisonCurrency,
-  );
+  const currencies = [...new Set(options.map(option => option.price.currency))];
+  currencies.sort((a, b) => options.filter(option => option.price.currency === b).length
+    - options.filter(option => option.price.currency === a).length || a.localeCompare(b));
+  const baselineOptions = options.filter(option => option.modelId === input.baselineModelId);
+  const comparisonCurrency = input.maxPriceCents !== undefined ? 'USD'
+    : originalBaseline?.price.currency ?? currencies.find(currency => baselineOptions.some(option => option.price.currency === currency))
+      ?? currencies[0];
+  const baseline = input.baselineSettings ? originalBaseline
+    : baselineOptions.find(option => option.price.currency === comparisonCurrency) ?? baselineOptions[0] ?? null;
+  const ceiling = input.maxPriceCents;
+  let comparable = options.filter(option => option.price.currency === comparisonCurrency
+    && (ceiling === undefined || option.price.amountCents <= ceiling));
+  if (ceiling !== undefined) {
+    for (const option of comparable) {
+      if (!option.resolutionOptions) continue;
+      const underCeiling = option.resolutionOptions.filter(other => other.price.amountCents <= ceiling);
+      if (underCeiling.length) option.resolutionOptions = underCeiling;
+      else delete option.resolutionOptions;
+    }
+  }
   const excludedCurrencies = options
     .filter((option) => option.price.currency !== comparisonCurrency)
     .map((option) => ({
       modelId: option.modelId,
       currency: option.price.currency,
     }));
+  let comparisonAssumptions: VideoPriceComparisonAssumptions | undefined;
+  if (base.surface === 'video' && input.modelOrder === 'lowest_price' && comparable.length) {
+    const group = comparableVideoPrices(comparable, baseline);
+    comparable = group.options;
+    comparisonAssumptions = group.assumptions;
+  }
   if (baseline)
-    for (const option of options) {
+    for (const option of comparable) {
       if (
         option.price.currency !== baseline.price.currency ||
         option.price.amountCents >= baseline.price.amountCents
@@ -474,6 +326,27 @@ export async function compareGenerationPrices(
       estimatedAt,
       quoteRequired: true,
     };
+  if (input.modelOrder && base.surface === 'video') {
+    if (input.modelOrder === 'recommended') {
+      const mode = base.mode as Mode;
+      const picker = getPickerRecommendations(candidates.map(candidate => candidate.engine), mode).flatMap(group => group.ids);
+      const priorities = [...new Set([...(input.candidateModelIds ?? []), ...(input.studioEdit?.preferred ?? [])])];
+      const rank = (ids: string[], id: string) => {
+        const index = ids.indexOf(id);
+        return index === -1 ? Infinity : index;
+      };
+      const editorial = (option: GenerationPriceOption) =>
+        option.editorialGuidance.reviewStatus === 'current' ? {reference: 2, alternative: 1, on_request: 0}[option.editorialGuidance.level] : 0;
+      comparable.sort((a, b) => rank(priorities, a.modelId) - rank(priorities, b.modelId)
+        || currentVideoWorkflowPreferenceRank(a.modelId, mode) - currentVideoWorkflowPreferenceRank(b.modelId, mode)
+        || rank(picker, a.modelId) - rank(picker, b.modelId)
+        || editorial(b) - editorial(a)
+        || a.modelId.localeCompare(b.modelId));
+    }
+    return {options: input.includeAllModels ? comparable : comparable.slice(0, 3), baseline, comparisonCurrency, excludedCurrencies,
+      ...(comparisonAssumptions ? {comparisonAssumptions} : {}),
+      unavailable: unavailable.sort((a,b) => a.modelId.localeCompare(b.modelId)), estimatedAt, quoteRequired: true};
+  }
   if (input.studioEdit?.preferred.length && base.surface === 'video' && base.mode === 'v2v' && !input.baselineModelId && !input.candidateModelIds?.length) {
     const preferred = input.studioEdit.preferred.flatMap(id => comparable.filter(option => option.modelId === id));
     return {options:[...preferred,...comparable.filter(option=>!preferred.includes(option))].slice(0,3),

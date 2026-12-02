@@ -53,7 +53,8 @@ test('Studio prices a five-second portrait Modify with an owned source and suppl
   assert.equal(compared.options[0].quoteRequired,true);
   const estimate=await service.estimate({...scenario,settings:{...scenario.settings,resolution:'480p',audio:true}},resolveReferences);
   assert.equal(estimate.price.amountCents,123);
-  assert.equal(priceReads,2);
+  assert.ok(compared.options[0].resolutionOptions?.length);
+  assert.equal(priceReads,2 + (compared.options[0].resolutionOptions?.length ?? 0), 'One read per compatible resolution and one exact estimate.');
   assert.doesNotMatch(JSON.stringify(compared),/storageUrl|owned-\d|clip-\d|quoteId/);
 });
 

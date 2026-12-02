@@ -13,6 +13,9 @@ const option = z.object({
   settings: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])),
   outputCount: z.literal(1), outputDurationSec: z.number().optional(), referenceCount: z.number(),
   price: money.extend({ formattedAmount: z.string().optional() }),
+  resolutionOptions: z.array(z.object({
+    resolution: z.string(), price: money.extend({ formattedAmount: z.string().optional() }),
+  })).optional(),
   estimatedAt: z.string(), quoteRequired: z.literal(true),
   audio: z.enum(['optional', 'always_generated', 'unavailable']),
   references: canonicalRequest.shape.references, defaultedSettings: strings,
@@ -26,6 +29,7 @@ const option = z.object({
 // disclosed settings, currency exclusions and additive data in both results.
 export const compareGenerationPricesOutputSchema = z.object({
   options: z.array(option), baseline: option.nullable(), comparisonCurrency: z.string().optional(),
+  comparisonAssumptions: z.object({resolution:z.string(),aspectRatio:z.string().nullable(),durationSec:z.number().nullable(),audio:z.boolean(),fps:z.number().nullable()}).optional(),
   excludedCurrencies: z.array(z.object({ modelId: z.string(), currency: z.string() }).passthrough()).optional(),
   unavailable: z.array(z.object({ modelId: z.string(), code: z.string(), baseline: z.literal(true).optional() }).passthrough()),
   estimatedAt: z.string(), quoteRequired: z.literal(true),

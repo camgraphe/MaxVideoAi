@@ -308,3 +308,31 @@ test('selecting the cheapest edit prepares a fresh quote on the original video, 
     assert.deepEqual(counts, { attachments: 1, quotes: 1, jobs: 0, charges: 0 });
   }
 });
+
+test('a resolution choice reuses the shown configuration and asks for a model when ambiguous', () => {
+  const rows = [option('wan-3',33),option('wan-3-prime',45)].map(row => ({
+    ...row, settings:{aspectRatio:'16:9',resolution:'480p',audio:true}, resolutionOptions:[
+      {resolution:'720p',price:{amountCents:65,currency:'USD'}},
+    ],
+  }));
+  function choice(text:string, mode='v2v') {
+    const empty = mode==='t2v';
+    const action = {...comparison,mode,references:empty ? [] : comparison.references};
+    const options = rows.map(row=>({...row,mode,...(empty ? {references:[],referenceCount:0} : {})}));
+    return chooseComparedEdit({action_json:action,result_json:{...result,data:{...result.data,options}}},
+      empty?[]:[{assetId,kind:'video',label:'Video 1',requestId:randomUUID()}], 'fr', comparisonSelection(text)!);
+  }
+  assert.ok('clarification' in choice('720p')!);
+  for (const mode of ['v2v','t2v']){
+    const selected = choice('Je prends Wan 3 en 720p',mode);
+    assert.ok(selected && 'revision' in selected);
+    const action = selected.revision?.action;
+    assert.ok(action?.action==='video.prepare');
+    assert.equal(action.modelId,'wan-3');
+    assert.equal(action.settings.find(s=>s.name==='resolution')?.value,'720p');
+    assert.equal(action.settings.find(s=>s.name==='audio')?.value,true);
+    assert.equal(action.references?.length,mode==='t2v'?0:1);
+    assert.equal(action.prompt,prompt);
+  }
+  assert.equal(choice('Crée une vidéo en 720p'),null);
+});

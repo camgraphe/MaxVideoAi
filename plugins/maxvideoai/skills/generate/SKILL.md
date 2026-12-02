@@ -51,7 +51,7 @@ and settings and explain the remaining blocker without inventing prices.
 
 When the request is concrete but the image/video model is open, first offer
 the compatible priced choices through `compare_generation_prices` as described
-in `plan`. Normally show three brief options at different verified prices,
+in `plan`. With no requested video resolution, use its lowest verified price, including 480p, even for a named model (compare only its ID). Show the resolution and its verified alternatives before preparing the selected settings. Normally show three brief model options,
 fewer when fewer meet the exact requirements. Never reopen an explicitly
 selected model unless the user asks for alternatives.
 

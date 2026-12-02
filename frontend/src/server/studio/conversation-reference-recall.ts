@@ -397,7 +397,7 @@ export async function recallStudioReferences(
         .map((ref) => [ref.assetId, ref]),
     ).values(),
   ];
-  if (!selected.length) return unchanged;
+  if (!selected.length) return comparisonChoice && revision?.action ? {input,sources:[],revision} : unchanged;
   if (selected.length + current.length > STUDIO_CONVERSATION_MAX_ATTACHMENTS) return clarify('ambiguous');
   if (!(await projectStillContainsReferences(actor, before, selected))) return clarify('missing');
   for (const ref of selected) {
