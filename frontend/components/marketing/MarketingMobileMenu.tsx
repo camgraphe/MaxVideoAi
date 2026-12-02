@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/Button';
 import { UIIcon } from '@/components/ui/UIIcon';
 import { MarketingNavEntryContent } from '@/components/marketing/MarketingNavEntryContent';
 import type { MarketingHeaderNavigation } from '@/config/public-marketing-navigation';
-import { buildLoginHref } from '@/lib/auth-entry-href';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { localizeMarketingNavHref } from '@/lib/i18n/marketing-locale-switch';
 const MENU_ICONS: Record<string, LucideIcon> = { models: Boxes, examples: Clapperboard, compare: Scale, tools: Wrench, pricing: WalletCards, connect: Plug, creators: UsersRound };
@@ -22,7 +21,7 @@ type MarketingMobileMenuProps = {
   generateLabel: string;
   isAuthenticated: boolean;
   links: MarketingHeaderNavigation['links'];
-  login: string;
+  login: { label: string; href: string };
   menuId: string;
   menuRef: RefObject<HTMLDivElement>;
   pathname: string | null;
@@ -37,7 +36,7 @@ export function MarketingMobileMenu({
   generateLabel,
   isAuthenticated,
   links,
-  login,
+  login: { label: login, href: loginHref },
   menuId,
   menuRef,
   pathname,
@@ -71,7 +70,6 @@ export function MarketingMobileMenu({
     return () => { menu.removeEventListener('toggle', syncOpen); desktop.removeEventListener('change', closeOnDesktop); };
   }, [menuRef]);
   const { locale } = useI18n();
-  const loginHref = buildLoginHref({ mode: 'signin', nextPath: '/app', locale });
   return (
     <div id={menuId} ref={menuRef} popover="auto" className="marketing-menu-overlay fixed inset-0 z-50 overflow-y-auto overscroll-y-contain lg:hidden">
       <button type="button" tabIndex={-1} aria-hidden="true" className="marketing-menu-backdrop" popoverTarget={menuId} popoverTargetAction="hide" />

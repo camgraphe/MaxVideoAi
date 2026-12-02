@@ -1,3 +1,4 @@
+import { creatorCreditGenerationEligible } from '@/lib/creator-credit-engines';
 import { type QueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
 import { reserveWalletChargeInExecutor } from '@/lib/wallet';
 import type { Currency } from '@/lib/currency';
@@ -84,6 +85,9 @@ type ExistingVideoChargeRow = {
   currency: string | null;
   surface: string | null;
   billing_product_key: string | null;
+  creator_applied_cents: number;
+  creator_engine: string | null;
+  creator_resolution: string | null;
 };
 
 export type ProvisionalVideoJobInsert = {
@@ -125,6 +129,9 @@ export type ProvisionalVideoJobInsert = {
 type CreateVideoInitialJobBaseParams = {
   /** Trusted route selection, never read from request settings or snapshot metadata. */
   billingProduct?: 'character-recast';
+  /** Output resolution validated for the provider by the web route or the stored quote. */
+  videoOutputResolution?: string | null;
+  creatorCreditsOnly?: boolean;
   seedanceFinal?: SeedanceFinalReservation;
   auditPricingSnapshot?: unknown;
   jobId: string;
@@ -300,6 +307,14 @@ export async function createInitialVideoJobInExecutor(
   params: CreateVideoInitialJobParams
 ): Promise<VideoInitialJobResult> {
   const includedTrialFunding = validateInitialVideoFunding(params);
+  const creatorEngine = params.billingProduct || params.seedanceFinal ? undefined : params.jobInsert.engineId;
+  const eligible = creatorCreditGenerationEligible(creatorEngine, params.videoOutputResolution);
+  if (params.creatorCreditsOnly === true && (params.paymentMode !== 'wallet' || !eligible)) {
+    throw new VideoInitialJobError('This generation cannot use Creator credits.', {
+      status: 422, body: { ok: false, error: 'CREATOR_FUNDING_UNAVAILABLE' },
+      metricKind: 'rejected', metricCode: 'CREATOR_FUNDING_UNAVAILABLE',
+    });
+  }
   await lockInitialJobReservation(executor, params.jobId);
 
   const existingJobs = await executor.query<ExistingVideoJobRow>(
@@ -381,7 +396,10 @@ export async function createInitialVideoJobInExecutor(
          amount_cents,
          currency,
          surface,
-         billing_product_key
+         billing_product_key,
+         COALESCE((metadata->>'creator_applied_cents')::integer, 0) AS creator_applied_cents,
+         metadata->>'creator_engine' AS creator_engine,
+         metadata->>'creator_resolution' AS creator_resolution
        FROM app_receipts
        WHERE job_id = $1
          AND type = 'charge'
@@ -406,7 +424,10 @@ export async function createInitialVideoJobInExecutor(
         existingCharge.amount_cents !== params.pendingReceipt?.amountCents ||
         existingCurrency !== DISPLAY_CURRENCY ||
         (existingCharge.surface ?? null) !== 'video' ||
-        (existingCharge.billing_product_key ?? null) !== null
+        (existingCharge.billing_product_key ?? null) !== null ||
+        (params.creatorCreditsOnly === true && existingCharge.creator_applied_cents !== existingCharge.amount_cents) ||
+        (existingCharge.creator_applied_cents > 0 && (!eligible || existingCharge.creator_engine !== creatorEngine
+          || existingCharge.creator_resolution !== params.videoOutputResolution))
       ) {
         throw new VideoInitialJobError('This job id conflicts with an existing charge.', {
           status: 409,
@@ -448,7 +469,9 @@ export async function createInitialVideoJobInExecutor(
           description: params.pendingReceipt.description,
           jobId: params.jobId,
           surface: 'video',
-          videoEngineId: params.billingProduct || params.seedanceFinal ? undefined : params.jobInsert.engineId,
+          videoEngineId: creatorEngine,
+          videoOutputResolution: params.videoOutputResolution,
+          creatorCreditsOnly: params.creatorCreditsOnly,
           billingProductKey: null,
           pricingSnapshotJson: params.jobInsert.pricingSnapshotJson,
           auditPricingSnapshot: params.pendingReceipt.auditPricingSnapshot,

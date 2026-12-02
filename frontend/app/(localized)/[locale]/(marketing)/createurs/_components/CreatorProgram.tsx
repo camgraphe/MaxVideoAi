@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { CreatorCreditModels } from '@/components/creator-rewards/CreatorCreditModels';
+import { CREATOR_CREDIT_MODELS } from '@/lib/creator-credit-engines';
 import { CREATOR_REWARD_POLICY as policy } from '@/lib/creator-rewards-contract';
 import { creatorYouTubeVerificationEnabled } from '@/server/creator-rewards/verification';
 import { editorialPosts, platformNames } from '../_lib/gallery';
@@ -51,8 +53,8 @@ export function CreatorProgram() {
             <em>tes publications.</em>
           </h1>
           <p className={program.intro}>
-            Tu publies un tuto, un montage ou un avis sur MaxVideoAI&nbsp;? Gagne des crédits pour réaliser
-            tes prochaines vidéos avec Seedance 2.0 Mini et Fast.
+            Tu publies un tuto, un montage ou un avis sur MaxVideoAI&nbsp;? Ta publication peut te rapporter des{' '}
+            <a className={styles.inlineLink} href="#mode-createur">crédits créateurs</a>.
           </p>
           <div className={program.heroActions}>
             <Link href="?vue=credits" className={styles.cta}>
@@ -146,6 +148,24 @@ export function CreatorProgram() {
             ))}
           </tbody>
         </table>
+      </section>
+
+      <section id="mode-createur" className={program.reach} aria-labelledby="titre-mode-createur">
+        <div>
+          <h2 id="titre-mode-createur">Générer avec tes crédits créateurs</h2>
+          {CREATOR_CREDIT_MODELS.length > 0 && (
+            <>
+              <p>
+                Le mode créateur utilise uniquement tes crédits de bienvenue et de publication. Si leur
+                solde ne couvre pas le prix de la vidéo, le générateur te prévient avant le lancement.
+              </p>
+              <Link className={styles.inlineLink} href="/app?creator=1">
+                Générer en mode créateur <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </>
+          )}
+        </div>
+        <CreatorCreditModels />
       </section>
 
       <section className={program.guide} aria-labelledby="titre-participer">

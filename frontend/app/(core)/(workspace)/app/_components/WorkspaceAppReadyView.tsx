@@ -12,6 +12,7 @@ import { WorkspaceActiveDraftStatus } from './WorkspaceActiveDraftStatus';
 import { useWorkspaceModelReview } from '../_hooks/useWorkspaceModelReview';
 import { WorkspaceModelReviewCommands } from './WorkspaceModelReviewCommands';
 import { useWorkspaceModelPicker } from '../_hooks/useWorkspaceModelPicker';
+import { WorkspaceCreatorBalance } from './WorkspaceCreatorBalance';
 import { WorkspaceAppShell } from './WorkspaceAppShell';
 import { WorkspaceRecentReferences } from './WorkspaceRecentReferences.client';
 import { getKlingO3AssetState, supportsKlingO3VideoToVideo } from '../_lib/kling-o3-unified-workflow';
@@ -298,6 +299,9 @@ export function WorkspaceAppReadyView({
           showLumaRay32KeyframeEditor: selectedEngine.id === 'luma-ray-3-2' && submissionMode === 'v2v',
         }}>
       {({ recentMedia, recentDropProps, refreshRecentMedia }) => <WorkspaceAppShell
+        creatorMode={app.creatorMode}
+        creatorBalance={app.creatorMode ? <WorkspaceCreatorBalance authStatus={app.authStatus}
+          accountId={app.user?.id} accessToken={app.session?.access_token} locale={app.uiLocale} /> : null}
         recentMedia={recentMedia}
         onOpenRecentMedia={refreshRecentMedia}
         recentDropProps={recentDropProps}
@@ -440,7 +444,7 @@ export function WorkspaceAppReadyView({
             setViewMode={setViewMode}
           />
         }
-        previewSupplement={draftWorkflow.selected && draftWorkflow.draftId ? <div>
+        previewSupplement={app.creatorMode ? null : draftWorkflow.selected && draftWorkflow.draftId ? <div>
           {draftWorkflow.canResume ? <Button size="sm" variant="outline" onClick={() => void draftWorkflow.resume()}>Réessayer l’envoi du même Draft</Button> : null}
           <SeedanceDraftFinalAction jobId={draftWorkflow.draftId} locale={uiLocale} account={workflowAccount} />
           <Button size="sm" variant="outline" disabled={draftWorkflow.pending || !draftWorkflow.view || ['pending', 'finalizing', 'unavailable'].includes(draftWorkflow.view.eligibility)} onClick={draftWorkflow.restart}>Nouveau Draft</Button>

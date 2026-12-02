@@ -313,7 +313,7 @@ export async function createMcpTopupHandoff(
       throw new AgentApiError('INTERNAL_ERROR', 'The wallet balance is unavailable.');
     }
     const availableCents = wallet.balanceCents + (quote.request.surface === 'video'
-      ? spendableCreatorCents(quote.request.engineId, wallet.creatorBalanceCents) : 0);
+      ? spendableCreatorCents(quote.request.engineId, wallet.creatorBalanceCents, quote.request.settings.resolution) : 0);
     if (availableCents >= quote.priceCents) {
       return { kind: 'not_required', quoteId: quote.quoteId, audio: quote.request.surface === 'audio' };
     }

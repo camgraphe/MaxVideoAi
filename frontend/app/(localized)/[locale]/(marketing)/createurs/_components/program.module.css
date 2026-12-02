@@ -189,6 +189,9 @@
   max-width: 44ch;
   margin-top: 0.8rem;
 }
+.reach p + a {
+  margin-top: 0.9rem;
+}
 .reach table {
   width: 100%;
   border-collapse: collapse;

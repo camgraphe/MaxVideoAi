@@ -5,6 +5,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Simulate } from 'react-dom/test-utils';
 import { JSDOM } from 'jsdom';
+import { CREATOR_CREDIT_MODELS } from '../frontend/lib/creator-credit-engines';
 import { CREATOR_REWARD_POLICY, type CreatorDashboard } from '../frontend/lib/creator-rewards-contract';
 
 test('creator can submit just a link, inspect measured views and request a new reading in one click', async (t) => {
@@ -127,6 +128,19 @@ test('creator can submit just a link, inspect measured views and request a new r
   );
   await act(async () => root.render(React.createElement(CreatorSpace, { submit: true })));
   const doc = dom.window.document;
+  const wallet = [...doc.querySelectorAll('h2')].find((item) => item.textContent === 'Mes crédits créateurs')!.closest('section')!;
+  assert.deepEqual(
+    [...wallet.querySelectorAll('dl > div')].map((row) => [row.querySelector('dt')?.textContent, row.querySelector('dd')?.textContent]),
+    CREATOR_CREDIT_MODELS.map(({ label, resolutions }) => [label, resolutions.join(' · ')]),
+  );
+  const creatorLink = wallet.querySelector('a[href="/app?creator=1"]');
+  if (CREATOR_CREDIT_MODELS.length > 0) {
+    assert.equal(creatorLink?.textContent?.trim(), 'Générer en mode créateur');
+    assert.match(wallet.textContent!, /uniquement ces crédits/);
+  } else {
+    assert.equal(creatorLink, null);
+    assert.match(wallet.textContent!, /momentanément suspendue/);
+  }
   const form = doc.querySelector('form')!;
   assert.equal(form.querySelectorAll('[required]').length, 1);
   const url = form.querySelector('input[type="url"]') as HTMLInputElement;

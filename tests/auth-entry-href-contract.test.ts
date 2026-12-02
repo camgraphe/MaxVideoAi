@@ -43,14 +43,13 @@ test('auth return target retains the current query without adding empty punctuat
 });
 
 test('links labelled login use signin mode on public and workspace mobile navigation', () => {
-  for (const source of [marketingNavSource, marketingMobileSource]) {
-    assert.match(source, /buildLoginHref/);
-  }
+  assert.match(marketingNavSource, /buildLoginHref/);
+  assert.match(marketingNavSource, /login=\{\{ label: [^}]*href: loginHref \}\}/);
   assert.match(headerMobileSource, /loginHref:\s*string/);
   assert.doesNotMatch(marketingNavSource, /href="\/login\?next=\/app"/);
   assert.doesNotMatch(marketingMobileSource, /href="\/login\?next=\/app"/);
   assert.match(marketingNavSource, /mode:\s*'signin'/);
-  assert.match(marketingMobileSource, /mode:\s*'signin'/);
+  assert.match(marketingMobileSource, /href=\{loginHref\}/);
 });
 
 test('workspace header carries pathname and query into desktop and mobile auth entries', () => {

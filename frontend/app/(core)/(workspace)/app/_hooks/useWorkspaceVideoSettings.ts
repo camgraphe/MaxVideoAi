@@ -89,6 +89,7 @@ type UseWorkspaceVideoSettingsOptions = {
   initialPreviewGroup?: VideoGroup | null;
   engines: EngineCaps[];
   engineMap: Map<string, EngineCaps>;
+  catalogOnly?: boolean;
   provider: ResultProvider;
   fromVideoId: string | null;
   requestedJobId: string | null;
@@ -137,6 +138,7 @@ export function useWorkspaceVideoSettings({
   initialPreviewGroup = null,
   engines,
   engineMap,
+  catalogOnly = false,
   provider,
   fromVideoId,
   requestedJobId,
@@ -292,6 +294,7 @@ export function useWorkspaceVideoSettings({
         const resolved = resolveVideoSettingsSnapshot(snapshot, {
           engines,
           engineMap,
+          catalogOnly,
           createLocalId,
           createFallbackScene: createMultiPromptScene,
           createFallbackKlingElement: createKlingElement,
@@ -356,6 +359,7 @@ export function useWorkspaceVideoSettings({
       recallFailureMessage,
       locale,
       engineMap,
+      catalogOnly,
       engines,
       focusComposer,
       setCfgScale,
@@ -419,7 +423,7 @@ export function useWorkspaceVideoSettings({
             recall.cancelImport = operation.cancel;
             try {
               const resolved = resolveVideoSettingsSnapshot(payload.settingsSnapshot, {
-                engines, engineMap, createLocalId, createFallbackScene: createMultiPromptScene,
+                engines, engineMap, catalogOnly, createLocalId, createFallbackScene: createMultiPromptScene,
                 createFallbackKlingElement: createKlingElement,
               });
               references = await importPublicRecipeReferences(resolved, accountScope === 'public' ? null
@@ -471,7 +475,7 @@ export function useWorkspaceVideoSettings({
         }
       }
     },
-    [valid, accountScope, searchString, replaceRoute, beginPublicImport, engines, engineMap, locale, applyVideoSettingsSnapshot, recallFailureMessage, setNotice, setCompositeOverride, setSelectedPreview],
+    [valid, accountScope, searchString, replaceRoute, beginPublicImport, engines, engineMap, catalogOnly, locale, applyVideoSettingsSnapshot, recallFailureMessage, setNotice, setCompositeOverride, setSelectedPreview],
   );
 
   useEffect(() => {
@@ -494,7 +498,7 @@ export function useWorkspaceVideoSettings({
         // Feed metadata is a display summary, not a generation recipe. Keep the
         // last committed draft intact until detail supplies its full settings.
         if (tile.settingsSnapshot == null || tile.curated) {
-          return Boolean(resolveRecalledWorkspaceEngine(tile.engineId, engines, engineMap));
+          return Boolean(resolveRecalledWorkspaceEngine(tile.engineId, engines, engineMap, catalogOnly));
         }
         return applyVideoSettingsSnapshot(buildVideoSettingsSnapshotFromTile(tile), options?.promptSuffix);
       } catch (error) {
@@ -504,7 +508,7 @@ export function useWorkspaceVideoSettings({
         return false;
       }
     },
-    [valid, engines, engineMap, locale, setNotice, applyVideoSettingsSnapshot, clearPublicRecallIntent],
+    [valid, engines, engineMap, catalogOnly, locale, setNotice, applyVideoSettingsSnapshot, clearPublicRecallIntent],
   );
 
   useEffect(() => {

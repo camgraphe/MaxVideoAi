@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { creatorWorkspaceCopy } from './_lib/workspace-creator-mode';
 import type { WorkspaceEntryProps } from './WorkspaceEntry';
 import { getWorkspaceAppLoadState } from './_components/WorkspaceAppLoadState';
 import { WorkspaceAppReadyView } from './_components/WorkspaceAppReadyView';
@@ -34,11 +36,12 @@ export default function AppClientPage({
   const assetState = useWorkspaceAssetState(draftOwner);
   const noticeState = useWorkspaceNotice();
   const draft = useWorkspaceDraftStorage({
+    creatorMode: app.creatorMode,
     authLoading: app.authLoading,
     authStatus: app.authStatus,
     authenticatedUserId: app.user?.id,
   });
-  const { replaceWorkspaceRoute } = useWorkspaceRouteNavigation();
+  const { replaceWorkspaceRoute } = useWorkspaceRouteNavigation(app.creatorMode);
   const renderState = useWorkspaceRenderState({
     recentJobs: app.recentJobs,
     engineIdByLabel: app.engineIdByLabel,
@@ -56,6 +59,7 @@ export default function AppClientPage({
   const activeDraft = useWorkspaceDraftHydration({
     ...routeForm,
     ...assetState,
+    creatorMode: app.creatorMode,
     authStatus: app.authStatus, initialPreviewGroup,
     accountId: confirmedAccount,
     accessToken: app.session?.access_token ?? null,
@@ -107,6 +111,7 @@ export default function AppClientPage({
     initialPreviewGroup,
     engines: app.engines,
     engineMap: app.engineMap,
+    catalogOnly: app.creatorMode,
     provider: app.provider,
     fromVideoId: draft.fromVideoId,
     requestedJobId: draft.requestedJobId,
@@ -201,6 +206,7 @@ export default function AppClientPage({
     supportsKlingV3Controls: composer.supportsKlingV3Controls,
   });
   const generation = useWorkspaceGenerationRunner({
+    creatorCreditsOnly: app.creatorMode,
     audioWorkflowUnsupported: composer.audioWorkflowUnsupported,
     klingO3UnsupportedVideoReason: composer.klingO3UnsupportedVideoReason,
     form: settingsReady ? routeForm.form : null,
@@ -263,7 +269,7 @@ export default function AppClientPage({
     klingElements: routeForm.klingElements,
   });
   const gallery = useWorkspaceGalleryActions({
-    guestStarterReady: app.authStatus === 'loggedOut' && activeDraft.ready &&
+    guestStarterReady: !app.creatorMode && app.authStatus === 'loggedOut' && activeDraft.ready &&
       !draft.hasStoredFormRef.current && !draft.fromVideoId && !draft.requestedJobId && !draft.effectiveRequestedEngineId &&
       !draft.effectiveRequestedEngineToken && !draft.effectiveRequestedMode && renderState.renders.length === 0 &&
       (!initialPreviewGroup || initialPreviewGroup.items.every(item => item.meta?.curated)),
@@ -300,10 +306,13 @@ export default function AppClientPage({
     initialPreviewPosterSrc: previewState.compositePreviewPosterSrc,
     isLoading: app.isLoading,
     loadEnginesError: app.workspaceCopy.errors.loadEngines,
-    noEnginesError: app.workspaceCopy.errors.noEngines,
+    noEnginesError: app.creatorMode ? creatorWorkspaceCopy[app.uiLocale].empty : app.workspaceCopy.errors.noEngines,
   });
   return (
     <>
+      {app.creatorMode && loadState && !app.isLoading && !app.engines.length && (
+        <Link className="block p-3 text-center underline" href="/app" prefetch={false}>{creatorWorkspaceCopy[app.uiLocale].exit}</Link>
+      )}
       {loadState}
       <WorkspaceAppReadyView
         seedanceDraftWorkflowEnabled={seedanceDraftWorkflowEnabled}

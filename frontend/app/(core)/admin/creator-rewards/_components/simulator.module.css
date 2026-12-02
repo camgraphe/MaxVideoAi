@@ -60,3 +60,8 @@
   cursor: pointer;
   font-weight: 600;
 }
+
+.modelsTitle {
+  margin-top: 1rem;
+  font-weight: 600;
+}

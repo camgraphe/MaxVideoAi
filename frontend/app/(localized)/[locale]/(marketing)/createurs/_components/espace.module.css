@@ -113,6 +113,12 @@
   font-weight: 600;
   margin: 0.1rem 0 0.2rem;
 }
+.modelsTitle {
+  margin: 1.15rem 0 0.1rem;
+  color: var(--text-primary);
+  font-size: 0.93rem;
+  font-weight: 600;
+}
 .wallet .walletNote {
   margin: 0.7rem 0 0.8rem;
   font-size: 0.85rem;

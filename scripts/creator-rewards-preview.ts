@@ -49,7 +49,16 @@ async function main() {
   try {
     await createPaidGenerationTestSchema(database.pool);
     for (const migration of [
-      '01_legal_documents.sql', '12_app_settings.sql',
+      '00_create_profiles.sql',
+      '01_legal_documents.sql',
+      '04_profiles_timestamps.sql',
+      '08_admin_controls.sql',
+      '09_engine_settings.sql',
+      '12_app_settings.sql',
+      '27_pricing_admin_cockpit.sql',
+      '54_customer_tariff_cells.sql',
+      '55_customer_tariff_versions.sql',
+      '99_legal_adult_eligibility.sql',
       '111_creator_wallet.sql',
       '112_creator_rewards_program.sql',
       '113_creator_youtube_connections.sql',

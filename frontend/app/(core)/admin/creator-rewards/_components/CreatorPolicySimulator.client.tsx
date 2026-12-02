@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { CreatorCreditModels } from '@/components/creator-rewards/CreatorCreditModels';
 import {
   CREATOR_REWARD_POLICY,
   getCreatorViewBonus,
@@ -181,6 +182,8 @@ export function CreatorPolicySimulator() {
               />
             ))}
           </div>
+          <h3 className={styles.modelsTitle}>Modèles et résolutions actuellement autorisés</h3>
+          <CreatorCreditModels />
         </details>
         <fieldset>
           <legend>Paliers de vues organiques</legend>

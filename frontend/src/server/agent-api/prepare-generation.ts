@@ -400,7 +400,7 @@ export async function prepareGenerationForActor(
 
   const wallet = await dependencies.getWalletSummary(principal.userId);
   const balanceBefore = requireWallet(wallet, pricing.currency)
-    + (request.surface === 'video' ? spendableCreatorCents(request.engineId, wallet.creatorBalanceCents) : 0);
+    + (request.surface === 'video' ? spendableCreatorCents(request.engineId, wallet.creatorBalanceCents, request.settings.resolution) : 0);
 
   const quote = await dependencies.withTransaction(async (executor) => {
     if (fundingMode === 'wallet') {

@@ -16,6 +16,9 @@ export const DEFAULT_WORKSPACE_COPY = {
   wallet: {
     insufficient: 'Insufficient wallet balance. Please add funds to continue generating.',
     insufficientWithAmount: 'Insufficient wallet balance. Add at least {amount} to continue generating.',
+    creatorInsufficient: 'Your Creator credits do not cover this generation. Choose a lower-cost setting or open the standard generator to use your wallet.',
+    creatorSettingsUnavailable: 'Choose a model and resolution included in Creator mode. Other settings are available in the standard generator.',
+    creatorBalanceUnavailable: 'We could not check your Creator balance. Try again.',
   },
   topUp: {
     title: 'Add credits',

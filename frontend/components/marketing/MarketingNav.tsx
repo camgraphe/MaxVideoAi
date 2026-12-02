@@ -46,9 +46,10 @@ export function MarketingNav({ navigation: { links, dropdowns }, initialEmail = 
   const generateLabel = t('nav.cta', 'Generate');
   const loginLabelMobile = locale === 'fr' ? 'Connexion' : locale === 'es' ? 'Entrar' : 'Log in';
   const generateLabelMobile = locale === 'fr' ? 'Générer' : locale === 'es' ? 'Generar' : 'Generate';
-  const loginHref = buildLoginHref({ mode: 'signin', nextPath: '/app', locale });
+  const creatorsLink = links.find(item => item.key === 'creators');
+  const loginNextPath = creatorsLink && pathname === creatorsLink.href ? '/fr/createurs' : '/app';
+  const loginHref = buildLoginHref({ mode: 'signin', nextPath: loginNextPath, locale });
   const isAuthenticated = Boolean(email);
-  const hasCreatorsLink = links.some((item) => item.key === 'creators');
 
   const handleAdminNavigation = (event: React.MouseEvent<HTMLAnchorElement>) => {
     setAccountMenuOpen(false);
@@ -262,7 +263,7 @@ export function MarketingNav({ navigation: { links, dropdowns }, initialEmail = 
 
   return (
     <>
-    <header className={clsx('sticky top-0 z-40 border-b border-hairline bg-surface dark:bg-surface-glass-90 dark:backdrop-blur-xl', isHomePage && 'home-monochrome', hasCreatorsLink && 'marketing-header-with-creators')}>
+    <header className={clsx('sticky top-0 z-40 border-b border-hairline bg-surface dark:bg-surface-glass-90 dark:backdrop-blur-xl', isHomePage && 'home-monochrome', creatorsLink && 'marketing-header-with-creators')}>
       <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="marketing-header-brand-group flex items-center gap-3 sm:gap-6">
           <Button
@@ -375,7 +376,7 @@ export function MarketingNav({ navigation: { links, dropdowns }, initialEmail = 
           generateLabel={generateLabel ?? 'Generate'}
           isAuthenticated={isAuthenticated}
           links={links}
-          login={login ?? 'Log in'}
+          login={{ label: login ?? 'Log in', href: loginHref }}
           menuId={mobileMenuId}
           menuRef={mobileMenuRef}
           pathname={pathname}

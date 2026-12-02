@@ -1,0 +1,12 @@
+[
+  {
+    "engineId": "seedance-2-0-mini",
+    "label": "Dreamina Seedance 2.0 Mini",
+    "resolutions": ["480p", "720p"]
+  },
+  {
+    "engineId": "seedance-2-0-fast",
+    "label": "Seedance 2.0 Fast",
+    "resolutions": ["480p", "720p"]
+  }
+]

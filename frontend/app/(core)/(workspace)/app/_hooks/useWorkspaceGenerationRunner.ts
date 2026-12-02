@@ -9,37 +9,26 @@ import type { SWRInfiniteKeyedMutator } from 'swr/infinite';
 import type { LocalRender } from '../_lib/render-persistence';
 import { emitClientMetric } from '../_lib/workspace-client-helpers';
 import type { FormState } from '../_lib/workspace-form-state';
+import { workspaceGenerateResolution } from '../_lib/workspace-generation-payload';
 import { prepareGenerationInputs } from '../_lib/workspace-generation-inputs';
 import {
   getLumaRay2GenerationContext,
   getStartRenderValidationMessage, getWorkspaceGenerationModeMessage,
   supportsNegativePromptInput,
 } from '../_lib/workspace-generation-guards';
-import type {
-  WorkspaceInputFieldEntry,
-  WorkspaceInputSchemaSummary,
-} from '../_lib/workspace-input-schema';
+import type { WorkspaceInputFieldEntry, WorkspaceInputSchemaSummary } from '../_lib/workspace-input-schema';
 import type { ReferenceAsset } from '../_lib/workspace-assets';
+import type { WorkspaceCopy } from '../_lib/workspace-copy';
 import type { WorkspaceFailureCopy } from '../_lib/workspace-failure-messages';
 import { useWorkspaceSubmissionScope } from './useWorkspaceSubmissionScope';
+import type { TopUpModalState } from './useWorkspacePricingGate';
 import { useWorkspaceWalletPreflight } from './useWorkspaceWalletPreflight';
 import { runWorkspaceGenerationIteration } from './workspace-generation-iteration-runner';
 
 type MemberTier = 'Member' | 'Plus' | 'Pro';
 type ShotType = 'customize' | 'intelligent';
 
-type TopUpModalState = {
-  message: string;
-  amountLabel?: string;
-  shortfallCents?: number;
-} | null;
-
-type WorkspaceGenerationCopy = WorkspaceFailureCopy & {
-  wallet: {
-    insufficient: string;
-    insufficientWithAmount: string;
-  };
-};
+type WorkspaceGenerationCopy = WorkspaceFailureCopy & Pick<WorkspaceCopy, 'wallet'>;
 
 type WorkflowCopy = {
   audioUnsupported: string;
@@ -50,6 +39,7 @@ type WorkflowCopy = {
 type MutateLatestJobs = SWRInfiniteKeyedMutator<JobsPage[]>;
 
 type UseWorkspaceGenerationRunnerOptions = {
+  creatorCreditsOnly?: boolean;
   audioWorkflowUnsupported: boolean;
   klingO3UnsupportedVideoReason?: string | null;
   form: FormState | null;
@@ -113,6 +103,7 @@ type UseWorkspaceGenerationRunnerOptions = {
 };
 
 export function useWorkspaceGenerationRunner({
+  creatorCreditsOnly = false,
   audioWorkflowUnsupported,
   klingO3UnsupportedVideoReason,
   form,
@@ -178,11 +169,12 @@ export function useWorkspaceGenerationRunner({
   const submissionGuardRef = useRef(false);
   const { captureAttempt, isMounted } = useWorkspaceSubmissionScope({
     preflight, accessToken, authChecked,
-    draft: { form, engine: selectedEngine?.id, activeMode, submissionMode, effectivePrompt,
+    draft: { creatorCreditsOnly, form, engine: selectedEngine?.id, activeMode, submissionMode, effectivePrompt,
       effectiveDurationSec, negativePrompt, inputAssets, memberTier, cfgScale, supportsAudioToggle,
       multiPromptActive, multiPromptScenes, voiceIds, voiceControlEnabled, shotType, klingElements },
   });
   const { presentInsufficientFunds, verifyWalletBalance } = useWorkspaceWalletPreflight({
+    creatorCreditsOnly,
     workspaceCopy,
     setTopUpModal,
     showComposerError,
@@ -262,7 +254,13 @@ export function useWorkspaceGenerationRunner({
       const currencyCode = preflight?.pricing?.currency ?? preflight?.currency ?? 'USD';
 
       if (paymentMode === 'wallet') {
-        const hasWalletBalance = await verifyWalletBalance({ preflight, engineId: selectedEngine.id, iterationCount, currencyCode, accessToken: token, isCurrent: isSubmissionCurrent });
+        const resolution = workspaceGenerateResolution({
+          submissionMode, capability, inputSchema: selectedEngine.inputSchema, lumaContext, form,
+        });
+        const hasWalletBalance = await verifyWalletBalance({
+          preflight, engineId: selectedEngine.id, resolution, iterationCount,
+          currencyCode, accessToken: token, isCurrent: isSubmissionCurrent,
+        });
         if (!hasWalletBalance || !isSubmissionCurrent()) return;
       }
 
@@ -315,6 +313,7 @@ export function useWorkspaceGenerationRunner({
           memberTier,
           mutateLatestJobs,
           paymentMode,
+          creatorCreditsOnly,
           preflight,
           presentInsufficientFunds,
           primaryAssetFieldLabel,
@@ -350,6 +349,7 @@ export function useWorkspaceGenerationRunner({
       if (isMounted()) setIsSubmitting(false);
     }
   }, [
+    creatorCreditsOnly,
     audioWorkflowUnsupported,
     klingO3UnsupportedVideoReason,
     form,

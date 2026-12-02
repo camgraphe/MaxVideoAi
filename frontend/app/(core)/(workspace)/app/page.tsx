@@ -14,15 +14,16 @@ function hasTargetedPreview(params: SearchParams): boolean {
 
 export default async function Page({ searchParams }: { searchParams?: Promise<SearchParams> }) {
   const params = (await searchParams) ?? {};
-  const initialPreviewGroup = hasTargetedPreview(params) ? null : await resolveInitialAppPreviewGroup();
-  const localSeedanceDraftPreview = params.draftPreview === '1' && allowLocalSeedanceDraftPreview({
+  const creatorMode = params.creator === '1';
+  const initialPreviewGroup = creatorMode || hasTargetedPreview(params) ? null : await resolveInitialAppPreviewGroup();
+  const localSeedanceDraftPreview = !creatorMode && params.draftPreview === '1' && allowLocalSeedanceDraftPreview({
     requested: params.draftPreview,
     host: (await headers()).get('host'),
     environment: process.env.NODE_ENV,
     sandbox: process.env.PRICING_SANDBOX,
   });
 
-  const seedanceDraftWorkflowEnabled = seedanceWorkflowEnabled(`http://${(await headers()).get('host') ?? 'invalid'}`);
+  const seedanceDraftWorkflowEnabled = !creatorMode && seedanceWorkflowEnabled(`http://${(await headers()).get('host') ?? 'invalid'}`);
 
-  return <WorkspaceEntry seedanceDraftWorkflowEnabled={seedanceDraftWorkflowEnabled} initialPreviewGroup={initialPreviewGroup} localSeedanceDraftPreview={localSeedanceDraftPreview} />;
+  return <WorkspaceEntry key={creatorMode ? 'creator' : 'regular'} creatorMode={creatorMode} seedanceDraftWorkflowEnabled={seedanceDraftWorkflowEnabled} initialPreviewGroup={initialPreviewGroup} localSeedanceDraftPreview={localSeedanceDraftPreview} />;
 }

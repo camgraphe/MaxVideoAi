@@ -41,6 +41,17 @@ BEGIN
   END IF;
 END $$;
 
+-- Keep these pairs in sync with frontend/config/creator-credit-models.json.
+CREATE OR REPLACE FUNCTION creator_wallet_generation_eligible(engine_id text, output_resolution text)
+RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
+  SELECT COALESCE((engine_id, output_resolution) IN (
+    ('seedance-2-0-mini', '480p'),
+    ('seedance-2-0-mini', '720p'),
+    ('seedance-2-0-fast', '480p'),
+    ('seedance-2-0-fast', '720p')
+  ), false)
+$$;
+
 CREATE OR REPLACE FUNCTION allocate_creator_wallet_funding() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   original app_receipts%ROWTYPE;
@@ -53,9 +64,12 @@ DECLARE
 BEGIN
   IF NEW.type='charge' THEN
     needed := COALESCE((NEW.metadata->>'creator_applied_cents')::integer,0);
+    IF NEW.metadata->'creator_only' = 'true'::jsonb AND needed IS DISTINCT FROM NEW.amount_cents THEN
+      RAISE EXCEPTION 'Invalid restricted creator funding';
+    END IF;
     IF needed=0 THEN RETURN NULL; END IF;
     IF needed<0 OR needed>NEW.amount_cents OR NEW.currency IS DISTINCT FROM 'USD' OR NEW.surface IS DISTINCT FROM 'video'
-       OR COALESCE(NEW.metadata->>'creator_engine','') NOT IN ('seedance-2-0-fast','seedance-2-0-mini')
+       OR NOT creator_wallet_generation_eligible(NEW.metadata->>'creator_engine', NEW.metadata->>'creator_resolution')
        OR NEW.billing_product_key IS NOT NULL OR NEW.job_id IS NULL OR NEW.stripe_payment_intent_id IS NOT NULL OR NEW.stripe_charge_id IS NOT NULL THEN
        RAISE EXCEPTION 'Invalid restricted creator funding';
     END IF;
@@ -110,5 +124,5 @@ BEGIN
 END $$;
 DROP TRIGGER IF EXISTS allocate_creator_wallet_funding ON app_receipts;
 CREATE TRIGGER allocate_creator_wallet_funding AFTER INSERT ON app_receipts FOR EACH ROW
-  WHEN ((NEW.type='charge' AND NEW.metadata ? 'creator_applied_cents') OR NEW.type='refund')
+  WHEN ((NEW.type='charge' AND NEW.metadata ?| ARRAY['creator_applied_cents','creator_only']) OR NEW.type='refund')
   EXECUTE FUNCTION allocate_creator_wallet_funding();

@@ -59,12 +59,18 @@ test('the last content link is distinct in SSR, after hydration, and in the mobi
     const header = page.locator('.marketing-site > header');
     const desktop = header.locator('nav > :last-child');
     const mobile = page.locator('.marketing-menu-nav > :last-child');
+    const loginLinks = page.locator('a[data-analytics-cta-name="marketing_nav_login"]');
+    const expectLoginNext = async (target: string) => {
+      assert.deepEqual(await loginLinks.evaluateAll(links => links.map(link =>
+        new URL((link as HTMLAnchorElement).href).searchParams.get('next'))), [target, target]);
+    };
     await page.goto(fixture.url + '/fr/createurs?vue=relier', { waitUntil: 'commit' });
     await expect(desktop).toHaveAttribute('href', '/fr/createurs');
     await expect(mobile).toHaveAttribute('href', '/fr/createurs');
     await expectActiveCreator(desktop);
     await expectActiveCreator(mobile);
     await expectHeaderTint(header, true);
+    await expectLoginNext('/fr/createurs');
     fixture.releaseHydration();
     await page.waitForFunction(() => Boolean((window as any).__fixtureHydrated));
     assert.deepEqual(await page.evaluate(() => (window as any).__fixtureHydrationErrors), []);
@@ -100,11 +106,13 @@ test('the last content link is distinct in SSR, after hydration, and in the mobi
       await expectActiveCreator(mobile);
       await expect(overlay).toBeHidden();
       await expectHeaderTint(header, true);
+      await expectLoginNext('/fr/createurs');
     }
     for (const href of ['/fr', '/es', '/']) {
       await page.goto(fixture.url + href, { waitUntil: 'load' });
       await expect(overlay).toBeHidden();
       const normalBackground = await expectHeaderTint(header, false);
+      await expectLoginNext('/app');
       assert.notEqual(normalBackground, lightTint);
       const creators = page.locator('a.marketing-creators-link');
       if (href === '/fr') {

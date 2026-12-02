@@ -1,6 +1,7 @@
 'use client';
 
 import { FileText, RefreshCw } from 'lucide-react';
+import { CreatorCreditModels } from '@/components/creator-rewards/CreatorCreditModels';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import type { BillingWalletStatus } from '../_hooks/useBillingSessionState';
 import type { BillingCopy } from '../_lib/billing-copy';
@@ -25,6 +26,7 @@ export function BillingWalletOverview({
   canRefresh = true,
   onRefresh,
 }: BillingWalletOverviewProps) {
+  const creatorBalanceCents = wallet?.creatorBalanceCents ?? 0;
   const isRefreshing = walletStatus === 'loading' || walletStatus === 'refreshing';
   const balanceStatus = walletStatus === 'loading'
     ? copy.wallet.balanceLoading
@@ -47,7 +49,15 @@ export function BillingWalletOverview({
         <div className={styles.balanceValue}>
           <span>{copy.wallet.balanceLabel}</span>
           <strong data-wallet-balance>{wallet ? `$${wallet.balance.toFixed(2)}` : '—'}</strong>
-          {Boolean(wallet?.creatorBalanceCents) && <small>{copy.wallet.creatorBalanceLabel.replace('{amount}', `$${((wallet?.creatorBalanceCents ?? 0) / 100).toFixed(2)}`)}</small>}
+          {creatorBalanceCents > 0 && (
+            <>
+              <small>{copy.wallet.creatorBalanceLabel.replace('{amount}', `$${(creatorBalanceCents / 100).toFixed(2)}`)}</small>
+              <details className={styles.creatorModels}>
+                <summary>{copy.wallet.creatorModelsLabel}</summary>
+                <CreatorCreditModels emptyMessage={copy.wallet.creatorModelsEmpty} />
+              </details>
+            </>
+          )}
           {wallet?.nextCreatorExpiry && dateFormatter && <small>
             {copy.wallet.creatorNextExpiry.replace('{date}', dateFormatter.format(new Date(wallet.nextCreatorExpiry)))}
           </small>}

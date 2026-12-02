@@ -1,4 +1,4 @@
-import { creatorCreditEngineEligible } from '@/lib/creator-credit-engines';
+import { creatorCreditGenerationEligible } from '@/lib/creator-credit-engines';
 import { CREATOR_AVAILABLE_CENTS_SQL, UNRESTRICTED_RECEIPT_CENTS_SQL, WALLET_FUNDED_RECEIPT_SQL } from '@/lib/wallet-funding';
 import { isDatabaseConfigured, query, type QueryExecutor, withDbTransaction } from '@/lib/db';
 import { receiptsPriceOnlyEnabled } from '@/lib/env';
@@ -135,6 +135,8 @@ export type ReserveWalletChargeParams = {
   auditPricingSnapshot?: unknown;
   /** Trusted engine resolved by the video job owner; never supplied by a wallet client. */
   videoEngineId?: string;
+  videoOutputResolution?: string | null;
+  creatorCreditsOnly?: boolean;
   applicationFeeCents: number | null;
   vendorAccountId: string | null;
   stripePaymentIntentId?: string | null;
@@ -169,7 +171,13 @@ async function reserveWalletChargeWithQueryExecutor(
 ): Promise<ReserveWalletChargeResult> {
   const normalizedCurrencyLower = normalizeCurrencyCode(params.currency) ?? 'usd';
   const normalizedCurrencyUpper = normalizedCurrencyLower.toUpperCase();
+  const creatorCreditsOnly = params.creatorCreditsOnly === true;
+  const creatorEngine = params.surface === 'video' && !params.billingProductKey && params.currency.toUpperCase() === 'USD'
+    && !params.stripePaymentIntentId && !params.stripeChargeId && creatorCreditGenerationEligible(params.videoEngineId, params.videoOutputResolution)
+    ? params.videoEngineId : null;
+  if (creatorCreditsOnly && !creatorEngine) return { ok: false, balanceCents: 0 };
   const fallbackToMock = () => {
+    if (creatorCreditsOnly) return { ok: false as const, balanceCents: 0 };
     const result = consumeMockWalletBalance(params.userId, params.amountCents);
     if (!result.ok) {
       return { ok: false as const, balanceCents: result.balanceCents };
@@ -265,7 +273,8 @@ async function reserveWalletChargeWithQueryExecutor(
           FROM balances
         ),
         balance AS (
-          SELECT unrestricted_cents + creator_cents AS balance_cents, creator_cents, has_mismatch, has_account
+          SELECT (CASE WHEN $16::boolean THEN 0 ELSE unrestricted_cents END) + creator_cents AS balance_cents,
+            creator_cents, has_mismatch, has_account
           FROM wallet_totals
         ),
         ins AS (
@@ -305,7 +314,8 @@ async function reserveWalletChargeWithQueryExecutor(
             $10,
             CASE WHEN balance.creator_cents > 0 AND $2 > 0 THEN
               COALESCE($13::jsonb, '{}'::jsonb) || jsonb_build_object('creator_engine',$14::text,
-                'creator_applied_cents',LEAST(balance.creator_cents,$2)::int)
+                'creator_resolution',$15::text, 'creator_applied_cents',LEAST(balance.creator_cents,$2)::int)
+              || CASE WHEN $16::boolean THEN '{"creator_only":true}'::jsonb ELSE '{}'::jsonb END
               ELSE $13::jsonb END
           FROM balance
           WHERE balance.has_account AND balance.balance_cents >= $2::bigint
@@ -333,9 +343,9 @@ async function reserveWalletChargeWithQueryExecutor(
         params.stripePaymentIntentId ?? null,
         params.stripeChargeId ?? null,
         params.auditPricingSnapshot == null ? null : JSON.stringify({ pricing_audit_snapshot: params.auditPricingSnapshot }),
-        params.surface === 'video' && !params.billingProductKey && normalizedCurrencyUpper === 'USD'
-          && !params.stripePaymentIntentId && !params.stripeChargeId && creatorCreditEngineEligible(params.videoEngineId)
-          ? params.videoEngineId : null,
+        creatorEngine,
+        params.videoOutputResolution ?? null,
+        creatorCreditsOnly,
       ]
     );
 

@@ -5,6 +5,7 @@ import test from 'node:test';
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
+import { CREATOR_CREDIT_MODELS } from '../frontend/lib/creator-credit-engines';
 import { DEFAULT_BILLING_COPY } from '../frontend/app/(core)/billing/_lib/billing-copy';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -52,6 +53,30 @@ test('wallet overview makes the available balance, refresh action, and billing d
     DEFAULT_BILLING_COPY.receipts.openDocuments,
   );
   assert.match(document.body.textContent ?? '', new RegExp(DEFAULT_BILLING_COPY.hero.testMode));
+});
+
+test('creator funds are separate from purchased funds and show the current model restrictions in each locale', async () => {
+  const { BillingWalletOverview } = await loadBillingPresentation();
+  for (const locale of ['en', 'fr', 'es']) {
+    const copy = JSON.parse(readFileSync(`frontend/messages/${locale}.json`, 'utf8')).workspace.billing;
+    const markup = renderToStaticMarkup(React.createElement(BillingWalletOverview, {
+      copy,
+      stripeMode: 'disabled',
+      wallet: { balance: 42.5, creatorBalanceCents: 300, currency: 'USD' },
+      walletStatus: 'ready',
+      onRefresh() {},
+    }));
+    const doc = new JSDOM(markup).window.document;
+    assert.equal(doc.querySelector('[data-wallet-balance]')?.textContent, '$42.50');
+    assert.ok(doc.body.textContent?.includes(copy.wallet.creatorBalanceLabel.replace('{amount}', '$3.00')));
+    assert.equal(doc.querySelector('summary')?.textContent, copy.wallet.creatorModelsLabel);
+    const details = doc.querySelector('details')!;
+    assert.deepEqual(
+      [...details.querySelectorAll('dl > div')].map((row) => [row.querySelector('dt')?.textContent, row.querySelector('dd')?.textContent]),
+      CREATOR_CREDIT_MODELS.map(({ label, resolutions }) => [label, resolutions.join(' · ')]),
+    );
+    if (!CREATOR_CREDIT_MODELS.length) assert.ok(details.textContent?.includes(copy.wallet.creatorModelsEmpty));
+  }
 });
 
 test('checkout summary separates the quoted payment from USD wallet credits', async () => {

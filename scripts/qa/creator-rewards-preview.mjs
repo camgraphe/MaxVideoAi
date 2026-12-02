@@ -9,6 +9,9 @@ const site = 'http://127.0.0.1:' + port;
 const chooser = 'http://127.0.0.1:' + (port + 1);
 const browser = await chromium.launch();
 
+const modelRows = (section) => section.locator('dl > div').allTextContents();
+let publicModelRows;
+
 try {
   for (const width of [390, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
@@ -21,6 +24,18 @@ try {
     await page
       .locator('figure img')
       .evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
+    await page.locator('a[href="#mode-createur"]').click();
+    await expect(page).toHaveURL(/#mode-createur$/);
+    const creatorMode = page.getByRole('region', { name: 'Générer avec tes crédits créateurs' });
+    await expect(creatorMode).toBeInViewport();
+    publicModelRows = await modelRows(creatorMode);
+    const launch = creatorMode.getByRole('link', { name: 'Générer en mode créateur' });
+    if (publicModelRows.length) {
+      await expect(launch).toHaveAttribute('href', '/app?creator=1');
+    } else {
+      await expect(launch).toHaveCount(0);
+      await expect(creatorMode.getByText(/momentanément suspendue/)).toBeVisible();
+    }
     await page.getByRole('link', { name: 'Voir les récompenses' }).click();
     await expect(page).toHaveURL(/#recompenses$/);
     await page.locator('summary').filter({ hasText: 'Conditions du pilote' }).click();
@@ -59,6 +74,49 @@ try {
     await page.close();
   }
 
+  const models = JSON.parse(await readFile(new URL('../../frontend/config/creator-credit-models.json', import.meta.url), 'utf8'));
+  if (models.length > 0) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const submissions = [];
+    page.on('request', (req) => {
+      if (req.method() === 'POST' && new URL(req.url()).pathname === '/api/generate') submissions.push(req.url());
+    });
+    const quoted = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === '/api/preflight' && response.status() === 200,
+    );
+    await page.goto(site + '/app?creator=1&engine=seedance-2-5&resolution=1080p');
+    await expect(page.getByText('Creator mode', { exact: true })).toBeVisible();
+    assert.equal((await (await quoted).json()).ok, true);
+    const cookies = page.getByRole('button', { name: 'Reject all' });
+    if (await cookies.isVisible()) await cookies.click();
+    const model = page.getByRole('button', { name: /^Change model/ });
+    await model.click();
+    const dialog = page.getByRole('dialog').filter({ has: page.getByRole('tab', { name: 'All models' }) });
+    await dialog.getByRole('tab', { name: 'All models' }).click();
+    const choices = dialog.getByRole('button', { name: /^Choose / });
+    assert.deepEqual(
+      (await choices.evaluateAll((items) => items.map((item) => item.getAttribute('aria-label')))).sort(),
+      models.map(({ label }) => 'Choose ' + label).sort(),
+    );
+    await dialog.getByRole('button', { name: 'Choose ' + models[0].label, exact: true }).click();
+    await expect(model).toContainText(models[0].label);
+    const resolution = page.getByRole('button', { name: /^Resolution:/ });
+    await resolution.click();
+    for (const value of models[0].resolutions) await expect(page.getByText(value, { exact: true }).last()).toBeVisible();
+    await expect(page.getByText('1080p', { exact: true })).toHaveCount(0);
+    const last = models[0].resolutions.at(-1);
+    await page.getByText(last, { exact: true }).last().click();
+    await expect(resolution).toContainText(last);
+    await page.getByRole('button', { name: 'Change workspace language' }).click();
+    await page.getByRole('menuitemradio', { name: /Français/ }).click();
+    await expect(page.getByText('Mode créateur', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/[?&]creator=1/);
+    await page.getByRole('link', { name: 'Quitter le mode créateur' }).click();
+    await expect(page).toHaveURL(site + '/app');
+    assert.deepEqual(submissions, []);
+    await page.close();
+  }
+
   for (const role of ['creator', 'admin']) {
     const page = await browser.newPage();
     await page.goto(chooser);
@@ -69,7 +127,13 @@ try {
       .click();
     if (role === 'creator') {
       await expect(page).toHaveURL(site + '/fr/createurs?vue=credits');
-      await expect(page.getByRole('heading', { name: 'Mes crédits créateurs' })).toBeVisible();
+      const walletHeading = page.getByRole('heading', { name: 'Mes crédits créateurs' });
+      await expect(walletHeading).toBeVisible();
+      const wallet = page.locator('section').filter({ has: walletHeading }).last();
+      assert.deepEqual(await modelRows(wallet), publicModelRows);
+      const launch = wallet.getByRole('link', { name: 'Générer en mode créateur' });
+      if (publicModelRows.length) await expect(launch).toHaveAttribute('href', '/app?creator=1');
+      else await expect(launch).toHaveCount(0);
       await page
         .getByRole('navigation', { name: 'Rubrique créateurs' })
         .getByRole('link', { name: 'Relier un post' })
@@ -100,6 +164,7 @@ try {
         .fill(String(original.originalCents / 100 + 1));
       await expect(total).not.toHaveText(before);
       await simulator.locator('summary').filter({ hasText: 'Paramètres du pilote' }).click();
+      assert.deepEqual(await modelRows(simulator.locator('details')), publicModelRows);
       const exportButton = simulator.getByRole('button', { name: 'Exporter le barème proposé' });
       const budget = simulator.getByRole('spinbutton', { name: 'Enveloppe totale ($)' });
       const cap = simulator.getByRole('spinbutton', { name: 'Plafond par créateur ($)' });
@@ -168,7 +233,7 @@ try {
     await page.close();
   }
   console.log(
-    'Creator rewards gallery, mobile layout, role access, simulator validation and budget export passed.',
+    'Creator rewards gallery, mobile layout, creator-only catalog and quotes, role access, simulator validation and budget export passed.',
   );
 } finally {
   await browser.close();

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, CalendarClock, ChevronDown, History, WalletCards } from 'lucide-react';
 import { useState } from 'react';
+import { CreatorCreditModels } from '@/components/creator-rewards/CreatorCreditModels';
+import { CREATOR_CREDIT_MODELS } from '@/lib/creator-credit-engines';
 import { CreatorInspectionFacts } from '@/components/creator-rewards/CreatorInspectionFacts';
 import {
   type CreatorRewardPolicy,
@@ -40,7 +42,6 @@ export function WalletLots({ lots }: { lots: CreatorLot[] }) {
         <h2>Mes crédits créateurs</h2>
       </div>
       <div className={space.balance}>{money.format(available / 100)}</div>
-      <p>Disponibles sur Seedance 2.0 Mini et Fast.</p>
       {next && (
         <div className={space.expiry}>
           <CalendarClock size={17} aria-hidden="true" />
@@ -49,10 +50,19 @@ export function WalletLots({ lots }: { lots: CreatorLot[] }) {
           </span>
         </div>
       )}
-      <p className={space.walletNote}>
-        Les crédits les plus proches de leur échéance sont utilisés d’abord. Ton solde ordinaire couvre le
-        complément.
-      </p>
+      <h3 className={space.modelsTitle}>Modèles et résolutions éligibles</h3>
+      <CreatorCreditModels />
+      {CREATOR_CREDIT_MODELS.length > 0 && (
+        <>
+          <p className={space.walletNote}>
+            Le mode créateur utilise uniquement ces crédits, en commençant par ceux qui expirent le plus tôt.
+            Dans le générateur habituel, ton solde ordinaire peut couvrir le complément.
+          </p>
+          <Link className={styles.cta} href="/app?creator=1">
+            Générer en mode créateur <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </>
+      )}
       {lots.length > 0 && (
         <details className={space.lots}>
           <summary>
