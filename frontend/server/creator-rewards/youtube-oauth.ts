@@ -243,7 +243,9 @@ export async function youtubeAccess(userId: string) {
   const row = await connection(userId);
   if (!row) return null;
   const token = await access(row);
-  return token ? { token, channelId: row.channel_id, connectionId: row.connection_id } : null;
+  // Public video metadata remains readable after a Brand Account transfer. Reconfirm current ownership.
+  if (!token || (await ownedChannel(token))?.id !== row.channel_id) return null;
+  return { token, channelId: row.channel_id, connectionId: row.connection_id };
 }
 export async function youtubeConnectionStatus(userId: string) {
   const available = youtubeOAuthAvailable();

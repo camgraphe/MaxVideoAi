@@ -77,7 +77,8 @@ test('creator OAuth, owned observations and grant locking use the same local acc
     id = 'A123456789B',
     link = 'https://youtu.be/' + id,
     tracking = 'official42';
-  let videoChannel = channel,
+  let ownedChannel = channel,
+    videoChannel = channel,
     privacy = 'public',
     description = 'Max Video AI · https://maxvideoai.com/r/' + tracking,
     grantValid = true,
@@ -123,7 +124,7 @@ test('creator OAuth, owned observations and grant locking use the same local acc
     assert.deepEqual(init?.headers, { Authorization: 'Bearer access-fixture' });
     if (u.pathname === '/youtube/v3/channels') {
       assert.equal(u.searchParams.get('mine'), 'true');
-      return reply({ items: [{ id: channel, snippet: { title: 'Demo channel' } }] });
+      return reply({ items: [{ id: ownedChannel, snippet: { title: 'Demo channel' } }] });
     }
     if (u.pathname === '/youtube/v3/videos') {
       assert.equal(u.searchParams.get('id'), id);
@@ -228,6 +229,9 @@ test('creator OAuth, owned observations and grant locking use the same local acc
   videoChannel = 'UC' + 'b'.repeat(22);
   assert.equal(await observe(), null);
   videoChannel = channel;
+  ownedChannel = 'UC' + 'c'.repeat(22);
+  assert.equal(await observe(), null, 'a public video cannot prove ownership after a channel transfer');
+  ownedChannel = channel;
   for (const rows of [
     [['ADVERTISING', 5000]],
     [],
