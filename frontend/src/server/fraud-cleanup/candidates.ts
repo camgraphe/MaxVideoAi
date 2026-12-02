@@ -1,4 +1,4 @@
-import { WALLET_FUNDED_RECEIPT_SQL } from '@/lib/wallet-funding';
+import { UNRESTRICTED_RECEIPT_CENTS_SQL, WALLET_FUNDED_RECEIPT_SQL } from '@/lib/wallet-funding';
 import { query } from '@/lib/db';
 import { getUserIdentity } from '@/server/supabase-admin';
 import { DEFAULT_SMALL_TOPUP_MAX_CENTS, FRAUD_REVERSAL_REASON } from './constants';
@@ -135,8 +135,8 @@ async function fetchUserStats(
           COALESCE(SUM(
             CASE
               WHEN type = 'topup' THEN amount_cents
-              WHEN type = 'refund' THEN amount_cents
-              WHEN type = 'charge' THEN -amount_cents
+              WHEN type = 'refund' THEN ${UNRESTRICTED_RECEIPT_CENTS_SQL}
+              WHEN type = 'charge' THEN -${UNRESTRICTED_RECEIPT_CENTS_SQL}
               ELSE 0
             END
           ), 0)::bigint AS balance_cents

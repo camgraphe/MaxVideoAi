@@ -448,6 +448,7 @@ export async function createInitialVideoJobInExecutor(
           description: params.pendingReceipt.description,
           jobId: params.jobId,
           surface: 'video',
+          videoEngineId: params.billingProduct || params.seedanceFinal ? undefined : params.jobInsert.engineId,
           billingProductKey: null,
           pricingSnapshotJson: params.jobInsert.pricingSnapshotJson,
           auditPricingSnapshot: params.pendingReceipt.auditPricingSnapshot,

@@ -1,3 +1,4 @@
+import { UNRESTRICTED_RECEIPT_CENTS_SQL } from '@/lib/wallet-funding';
 export const FUNNEL_SQL = `/* admin-mcp:funnel */
   WITH window_events AS (
     SELECT event_type, stage, user_id, acquisition_client, quote_id, job_id, occurred_at
@@ -166,13 +167,13 @@ export const RECEIPTS_SQL = `/* admin-mcp:receipts */
     WHERE event_type = 'paid_generation_accepted'
       AND job_id IS NOT NULL
   ), scoped AS (
-    SELECT receipt.type, receipt.amount_cents, receipt.currency, receipt.job_id
+    SELECT receipt.type, receipt.amount_cents, receipt.metadata, receipt.currency, receipt.job_id
     FROM app_receipts receipt JOIN mcp_jobs ON mcp_jobs.job_id = receipt.job_id
     WHERE receipt.created_at >= $1 AND receipt.created_at < $2
   )
   SELECT
-    COALESCE(SUM(amount_cents) FILTER (WHERE type = 'charge'), 0)::bigint AS revenue_cents,
-    COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refunds_cents,
+    COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}) FILTER (WHERE type = 'charge'), 0)::bigint AS revenue_cents,
+    COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}) FILTER (WHERE type = 'refund'), 0)::bigint AS refunds_cents,
     COUNT(DISTINCT job_id) FILTER (WHERE type = 'charge')::bigint AS charged_jobs,
     COUNT(DISTINCT job_id) FILTER (WHERE type = 'refund')::bigint AS refunded_jobs,
     COUNT(*) FILTER (WHERE type IN ('charge', 'refund') AND currency IS DISTINCT FROM 'USD')::bigint AS non_usd_receipts

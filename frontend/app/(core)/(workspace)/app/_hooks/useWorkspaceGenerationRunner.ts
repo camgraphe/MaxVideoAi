@@ -262,7 +262,7 @@ export function useWorkspaceGenerationRunner({
       const currencyCode = preflight?.pricing?.currency ?? preflight?.currency ?? 'USD';
 
       if (paymentMode === 'wallet') {
-        const hasWalletBalance = await verifyWalletBalance({ preflight, iterationCount, currencyCode, accessToken: token, isCurrent: isSubmissionCurrent });
+        const hasWalletBalance = await verifyWalletBalance({ preflight, engineId: selectedEngine.id, iterationCount, currencyCode, accessToken: token, isCurrent: isSubmissionCurrent });
         if (!hasWalletBalance || !isSubmissionCurrent()) return;
       }
 

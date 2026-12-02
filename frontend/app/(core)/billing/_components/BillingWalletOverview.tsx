@@ -8,8 +8,9 @@ import styles from './billing-layout.module.css';
 
 type BillingWalletOverviewProps = {
   copy: BillingCopy;
+  dateFormatter?: Intl.DateTimeFormat;
   stripeMode: 'test' | 'live' | 'disabled';
-  wallet: { balance: number; currency: string } | null;
+  wallet: { balance: number; creatorBalanceCents?: number; nextCreatorExpiry?: string | null; currency: string } | null;
   walletStatus: BillingWalletStatus;
   canRefresh?: boolean;
   onRefresh: () => void;
@@ -17,6 +18,7 @@ type BillingWalletOverviewProps = {
 
 export function BillingWalletOverview({
   copy,
+  dateFormatter,
   stripeMode,
   wallet,
   walletStatus,
@@ -45,6 +47,10 @@ export function BillingWalletOverview({
         <div className={styles.balanceValue}>
           <span>{copy.wallet.balanceLabel}</span>
           <strong data-wallet-balance>{wallet ? `$${wallet.balance.toFixed(2)}` : '—'}</strong>
+          {Boolean(wallet?.creatorBalanceCents) && <small>{copy.wallet.creatorBalanceLabel.replace('{amount}', `$${((wallet?.creatorBalanceCents ?? 0) / 100).toFixed(2)}`)}</small>}
+          {wallet?.nextCreatorExpiry && dateFormatter && <small>
+            {copy.wallet.creatorNextExpiry.replace('{date}', dateFormatter.format(new Date(wallet.nextCreatorExpiry)))}
+          </small>}
           <small className={walletStatus === 'ready' && wallet ? 'sr-only' : undefined} role="status" aria-live="polite">{balanceStatus}</small>
         </div>
         <Button

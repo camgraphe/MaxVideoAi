@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
+import { spendableCreatorCents } from '@/lib/creator-credit-engines';
 import { authFetch } from '@/lib/authFetch';
 import { CURRENCY_LOCALE } from '@/lib/intl';
 import type { PreflightResponse } from '@/types/engines';
@@ -27,6 +28,7 @@ type VerifyWalletBalanceOptions = {
   accessToken?: string;
   isCurrent?: () => boolean;
   preflight: PreflightResponse | null;
+  engineId?: string;
   iterationCount: number;
   currencyCode: string;
 };
@@ -84,7 +86,7 @@ export function useWorkspaceWalletPreflight({
   );
 
   const verifyWalletBalance = useCallback(
-    async ({ preflight, iterationCount, currencyCode, accessToken, isCurrent }: VerifyWalletBalanceOptions) => {
+    async ({ preflight, engineId, iterationCount, currencyCode, accessToken, isCurrent }: VerifyWalletBalanceOptions) => {
       if (isCurrent && !isCurrent()) return false;
       const unitCostCents = resolvePreflightUnitCostCents(preflight);
       if (!preflight?.ok || typeof unitCostCents !== 'number' || !Number.isFinite(unitCostCents) || unitCostCents < 0) {
@@ -100,7 +102,9 @@ export function useWorkspaceWalletPreflight({
         if (!res.ok) return true;
         const walletJson = await res.json();
         if (isCurrent && !isCurrent()) return false;
-        const balanceCents = resolveWalletBalanceCents(walletJson);
+        const unrestricted = resolveWalletBalanceCents(walletJson);
+        const creator = spendableCreatorCents(engineId, walletJson.creatorBalanceCents);
+        const balanceCents = unrestricted === undefined ? undefined : unrestricted + creator;
         if (typeof balanceCents !== 'number') return true;
         const shortfall = requiredCents - balanceCents;
         if (shortfall <= 0) return true;

@@ -1,3 +1,4 @@
+import { UNRESTRICTED_RECEIPT_CENTS_SQL } from '@/lib/wallet-funding';
 import { applicationJobSql } from '@/server/app-job-origin';
 import { RENDER_CHARGE_SQL } from '@/server/wallet-receipt-classification';
 import { isDatabaseConfigured } from '@/lib/db';
@@ -31,7 +32,7 @@ export async function loadEngineUsageRows(excludedUserIds?: string[]): Promise<E
           ${excludeUserIdClause}
       ),
       charge_window AS (
-        SELECT job_id, COALESCE(SUM(amount_cents), 0)::bigint AS amount_cents
+        SELECT job_id, COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}), 0)::bigint AS amount_cents
         FROM app_receipts
         WHERE ${RENDER_CHARGE_SQL}
           AND created_at >= NOW() - INTERVAL '${ENGINE_USAGE_WINDOW_DAYS} days'

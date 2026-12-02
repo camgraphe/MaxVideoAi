@@ -335,3 +335,27 @@ test('explicit quote retry creates a fresh observation for identical wire input 
     assert.ok(requests.every(entry=>entry.body===requests[0].body));assert.doesNotMatch(requests[0].body,/nonce|retry/);
   } finally {await act(async()=>root.unmount());dom.window.close();for (const [key,descriptor] of previous){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else Reflect.deleteProperty(globalThis,key);}}
 });
+
+test('video preflight offers creator credits only for eligible engines', async () => {
+  const fixture = await mount();
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async (input, init) => {
+      if (input === '/api/wallet') return Response.json({ balance: 0.25, creatorBalanceCents: 100 });
+      if (input === '/api/preflight') return originalFetch(input, init);
+      return Response.json({});
+    };
+    for (const [engineId, expected] of [['seedance-2-0-fast', true], ['seedance-2-0-mini', true], ['seedance-2-5', false]] as const) {
+      let accepted = false;
+      await act(async () => {
+        accepted = await fixture.wallet.verifyWalletBalance({
+          engineId, accessToken: 'fixture-a', preflight: { ok: true, total: 125 }, iterationCount: 1, currencyCode: 'USD',
+        });
+      });
+      assert.equal(accepted, expected, engineId);
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+    await fixture.dispose();
+  }
+});

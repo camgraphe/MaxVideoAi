@@ -15,6 +15,7 @@ export type RawTransactionRow = {
   user_id: string | null;
   type: string;
   amount_cents: number | string | null;
+  creator_cents?: number | null;
   currency: string | null;
   description: string | null;
   refund_reason_code: string | null;
@@ -48,6 +49,7 @@ export type AdminTransactionRecord = {
   userEmail: string | null;
   type: 'topup' | 'charge' | 'refund' | 'discount' | 'tax';
   amountCents: number;
+  creatorCents?: number;
   currency: string;
   description: string | null;
   refundReason: string | null;

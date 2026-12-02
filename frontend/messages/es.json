@@ -3944,6 +3944,8 @@
         "addCreditsTitle": "Añadir créditos",
         "description": "Tu saldo paga solo renders completados. Los créditos no usados permanecen en tu billetera.",
         "balanceLabel": "Saldo actual",
+        "creatorNextExpiry": "Próximo vencimiento de créditos de creadores: {date}",
+        "creatorBalanceLabel": "Crédito de creadores adicional para Seedance Mini y Fast: {amount}",
         "balanceReady": "Disponible para crear",
         "balanceLoading": "Cargando saldo…",
         "balanceRefreshing": "Actualizando saldo…",
@@ -4039,6 +4041,7 @@
         "loadMore": "Cargar más",
         "exportCsv": "Exportar CSV",
         "typeLabels": {
+          "creator": "Crédito de creadores",
           "charge": "Cargo",
           "refund": "Reembolso",
           "topup": "Recarga"
@@ -4090,7 +4093,7 @@
           },
           {
             "question": "¿Caducan mis créditos?",
-            "answer": "No, mientras la cuenta siga activa."
+            "answer": "Los créditos comprados siguen disponibles mientras tu cuenta esté activa. Cada lote de créditos de creadores tiene su propia fecha de vencimiento."
           },
           {
             "question": "¿Qué precio se aplica?",

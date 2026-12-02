@@ -144,6 +144,8 @@ export async function GET(req: NextRequest) {
     const summary = await getWalletSummary(userId);
     return json({
       balance: summary.balanceCents / 100,
+      creatorBalanceCents: summary.creatorBalanceCents ?? 0,
+      nextCreatorExpiry: summary.nextCreatorExpiry ?? null,
       currency: summary.currency,
       settlementCurrency: fallbackResolution.currency.toUpperCase(),
       hasCompletedTopUp: summary.hasCompletedTopUp,

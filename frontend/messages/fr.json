@@ -70,6 +70,7 @@
     "cta": "Générer",
     "startCreating": "Commencer à créer",
     "linkLabels": {
+      "creators": "Créateurs",
       "models": "Modèles",
       "examples": "Exemples",
       "tools": "Outils",
@@ -3952,6 +3953,8 @@
         "addCreditsTitle": "Ajouter des crédits",
         "description": "Votre solde paie uniquement les rendus réussis. Les crédits non utilisés restent dans votre portefeuille.",
         "balanceLabel": "Solde actuel",
+        "creatorNextExpiry": "Prochaine échéance des crédits créateurs le {date}",
+        "creatorBalanceLabel": "Crédits créateurs pour Seedance Mini et Fast en supplément : {amount}",
         "balanceReady": "Disponible pour créer",
         "balanceLoading": "Chargement du solde…",
         "balanceRefreshing": "Actualisation du solde…",
@@ -4047,6 +4050,7 @@
         "loadMore": "Charger plus",
         "exportCsv": "Exporter en CSV",
         "typeLabels": {
+          "creator": "Crédits créateurs",
           "charge": "Débit",
           "refund": "Remboursement",
           "topup": "Recharge"
@@ -4098,7 +4102,7 @@
           },
           {
             "question": "Mes crédits expirent-ils ?",
-            "answer": "Non, tant que le compte reste actif."
+            "answer": "Vos crédits achetés restent disponibles tant que votre compte est actif. Chaque lot de crédits créateurs a sa propre échéance."
           },
           {
             "question": "Quel tarif s’applique ?",

@@ -52,6 +52,7 @@ export function mapAdminTransactionRow(
     userEmail,
     type,
     amountCents: coerceNumber(row.amount_cents),
+    ...(row.creator_cents ? { creatorCents: coerceNumber(row.creator_cents) } : {}),
     currency: normalizeCurrency(row.currency),
     description: row.description,
     refundReason: type === 'refund' ? refundReason(row.refund_reason_code, row.refund_note) : null,
