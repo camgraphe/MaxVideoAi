@@ -1,0 +1,381 @@
+.head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.15rem;
+  padding-top: clamp(1.75rem, 4vw, 3.5rem);
+  margin-bottom: clamp(1.75rem, 4vw, 3rem);
+}
+.head p {
+  max-width: 64ch;
+}
+.head a,
+.guestMain a,
+.account button {
+  gap: 0.45rem;
+}
+.layout,
+.aside {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  min-width: 0;
+}
+.summaryGrid,
+.depositGrid,
+.guest {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+  align-items: start;
+}
+.summaryGrid {
+  align-items: stretch;
+}
+.depositGrid {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+.guest {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+}
+.guestMain,
+.wallet,
+.account,
+.history,
+.formPanel {
+  min-width: 0;
+}
+.guest .guestMain,
+.layout .wallet,
+.layout .account,
+.layout .history,
+.layout .formPanel {
+  padding: clamp(1.25rem, 2.4vw, 2.25rem);
+}
+.guestMain h2,
+.guestAside h2 {
+  margin: 0.85rem 0 0.45rem;
+}
+.guestMain p,
+.guestAside p {
+  max-width: 48ch;
+}
+.guestAside {
+  border-inline-start: 1px solid var(--hairline);
+  padding-inline: clamp(1.25rem, 3vw, 3rem);
+}
+.guestAside h2 {
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.guestAside p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin: 0 0 0.8rem;
+}
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+  margin-bottom: 0.9rem;
+}
+.sectionTitle h2 {
+  margin: 0;
+}
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.72rem;
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+.layout .wallet {
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--brand) 6%, var(--surface)),
+    var(--surface) 88%
+  );
+}
+.balance {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2.4rem, 4vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.065em;
+  font-weight: 600;
+  margin: 0.1rem 0 0.2rem;
+}
+.wallet .walletNote {
+  margin: 0.7rem 0 0.8rem;
+  font-size: 0.85rem;
+  max-width: 55ch;
+  color: var(--text-secondary);
+}
+.expiry,
+.clicks,
+.textLink,
+.copyButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+.expiry,
+.clicks {
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+}
+.expiry {
+  margin-top: 0.85rem;
+  color: var(--brand);
+}
+.expiry time {
+  font-weight: 650;
+}
+.accountFoot {
+  padding-top: 0.9rem;
+  margin-top: 0.9rem;
+  border-top: 1px solid var(--hairline);
+}
+.accountFoot strong {
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+.accountFoot p {
+  margin: 0.2rem 0 0;
+}
+.account > button {
+  margin: 0.9rem 0 0.4rem;
+}
+.account > .textLink,
+.wallet > .textLink {
+  display: flex;
+  width: fit-content;
+  margin-top: 0.85rem;
+}
+.textLink {
+  color: var(--brand);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.textLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.shareField {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--bg);
+  margin: 0.85rem 0 0.5rem;
+  padding: 0.3rem;
+}
+.shareField input {
+  flex: 1 1 4rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.45rem 0.45rem;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  background: transparent;
+  text-overflow: ellipsis;
+}
+.copyButton {
+  flex-shrink: 0;
+  padding: 0.5rem 0.65rem;
+  min-height: 2.35rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  border-radius: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.lots {
+  margin-top: 0.7rem;
+  border-block: 1px solid var(--hairline);
+}
+.lots summary,
+.record summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  list-style: none;
+  color: var(--text-primary);
+}
+.lots summary {
+  padding: 0.68rem 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.lots summary::-webkit-details-marker,
+.record summary::-webkit-details-marker {
+  display: none;
+}
+.lots[open] > summary > svg,
+.record[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.lots ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lots li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--hairline);
+}
+.lots li strong,
+.lots li span {
+  display: block;
+}
+.lots li strong {
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+.lots li span,
+.record summary time {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+.lotRemaining {
+  text-align: end;
+  min-width: fit-content;
+}
+.formPanel h2 {
+  margin-bottom: 1.3rem;
+}
+.formPanel textarea {
+  min-height: 7rem;
+}
+.privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 1.2rem 0 0;
+  padding: 0.8rem;
+  border-radius: 0.6rem;
+  background: var(--surface-2);
+}
+.formPanel .privacy {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.privacy svg {
+  flex: none;
+  margin-top: 0.1rem;
+}
+.record {
+  border-top: 1px solid var(--hairline);
+}
+.record summary {
+  padding: 0.82rem 0;
+}
+.record summary > span:first-child {
+  flex: 1;
+}
+.record summary strong,
+.record summary time {
+  display: block;
+}
+.record summary strong {
+  font-weight: 600;
+}
+.tag {
+  display: inline-flex;
+  padding: 0.18rem 0.55rem;
+  border: 1px solid var(--hairline);
+  border-radius: 2rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--surface-2);
+}
+.tag[data-status='approved'] {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.recordBody {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.2rem 0 1.15rem;
+  overflow-wrap: anywhere;
+}
+.recordBody p {
+  margin: 0;
+}
+.recordBody strong {
+  color: var(--text-primary);
+}
+.review {
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: 0.8rem;
+  font-size: 0.85rem;
+}
+.review time {
+  color: var(--text-secondary);
+}
+@media (max-width: 760px) {
+  .summaryGrid,
+  .depositGrid,
+  .guest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guestAside {
+    padding: 0.1rem 1rem;
+  }
+  .sectionTitle {
+    margin-bottom: 0.7rem;
+  }
+  .account > .textLink,
+  .wallet > .textLink,
+  .textLink,
+  .copyButton,
+  .lots summary {
+    min-height: 2.75rem;
+  }
+  .wallet,
+  .account {
+    overflow-wrap: anywhere;
+  }
+}
+
+.handles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.85rem;
+  padding: 0;
+  margin: 0.6rem 0 0;
+  list-style: none;
+}
+.account .handles li {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+.history {
+  scroll-margin-block-start: 5rem;
+}
+
+.recordBody form {
+  max-width: 42rem;
+}
+.recordBody form button {
+  justify-self: start;
+}
