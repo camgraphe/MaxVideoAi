@@ -1,3 +1,4 @@
+import {studioResolutionPrices} from './conversation-resolution-prices';
 import {seedanceEditSourceLabel} from '@/lib/seedance-edit-source-copy';
 import type {StudioActionRequest,StudioActionResult} from '@/lib/studio/conversation-action-contract';
 import type {GenerationPriceOption} from '@/server/agent-api/generation-price-comparison';
@@ -45,11 +46,18 @@ export function studioCurrentComparisonReply(request:Extract<StudioActionRequest
       option.defaultedSettings.length?bounded(`${words.defaults}: ${option.defaultedSettings.join(', ')}`,100):null].filter(Boolean).join('; ');
     const title=`- ${bounded(option.modelLabel,80)}: ${option.price.formattedAmount}`;
     const summary=settingSummary(option.settings,locale,option,Math.min(280,Math.max(80,460-title.length-notes.length)));
-    return `${title} (${summary})${notes?`. ${notes}`:''}`;
+    const variants=studioResolutionPrices(option);
+    return `${title} (${summary})${variants ? ` · ${variants}` : ''}${notes?`. ${notes}`:''}`;
   });
+  const source=data.baseline;
+  const sameModelAtFloor = source && data.options.length===1 && data.options[0].modelId===source.modelId
+    && [data.options[0].price, ...(data.options[0].resolutionOptions??[]).map(row=>row.price)]
+      .every(price=>price.currency===source.price.currency && price.amountCents>=source.price.amountCents);
+  const floor = sameModelAtFloor ? (locale==='fr'?'Pour ces réglages, aucun prix inférieur vérifié sur ce modèle.'
+    :locale==='es'?'No se verificó un precio inferior para este modelo con estos ajustes.':'No lower price was verified for this model with these settings.') : '';
   const baseline=data.baseline?bounded(`${words.baseline}: ${bounded(data.baseline.modelLabel,80)} ${data.baseline.price.formattedAmount} (${settingSummary(data.baseline.settings,locale,data.baseline)}).`,400):'';
   return {image:null,reply:projectStudioReply([
     `${saved}${words.heading} (${data.estimatedAt}). ${request.surface==='video'?words.scope:''} ${words.confirmation}`,
-    ...options,baseline,data.unavailable.length||data.excludedCurrencies?.length?words.missing:'',
+    ...options,!options.length && request.maxPriceCents!=null ? (locale==='fr'?'Aucune option vérifiée dans ce budget.':locale==='es'?'Ninguna opción verificada dentro de ese presupuesto.':'No verified option within that budget.') : '',baseline,floor,data.unavailable.length||data.excludedCurrencies?.length?words.missing:'',
   ].filter(Boolean).join('\n'))};
 }

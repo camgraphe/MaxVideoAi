@@ -92,3 +92,53 @@ test('a selected model with shorter capabilities receives compatible fully price
   const data=await priceStudioFilm({...input,candidateModelIds:['veo-3-1']},100,native);
   assert.ok(data.filmPlans!.length>=2);for(const plan of data.filmPlans!){assert.equal(plan.clip.modelId,'veo-3-1');assert.ok([4,6,8].includes(plan.clip.outputDurationSec!));assert.equal(plan.totalDurationSec,100);}
 });
+
+test('open film prices each resolution on the same cut and its own exact tail', async () => {
+  const film = {...input, settings:{durationSec:10, aspectRatio:'16:9', audio:true}, candidateModelIds:['wan-3']};
+  const calls: string[] = [];
+  const reader: Parameters<typeof priceStudioFilm>[2] = { compare: async request => {
+    const duration = Number(request.settings?.durationSec);
+    const resolution = request.settings?.resolution;
+    calls.push(`${duration}/${resolution ?? 'open'}`);
+    assert.equal(request.settings?.audio, true);
+    assert.equal(request.settings?.aspectRatio, '16:9');
+    const price = (amountCents:number) => ({amountCents,currency:'USD',formattedAmount:`$${(amountCents / 100).toFixed(2)}`});
+    const base = (await service().compare({...input,settings:{...input.settings,durationSec:10},candidateModelIds:['ltx-2-5-fast']})).options[0];
+    const option = {...base,modelId:'wan-3', modelLabel:'Wan 3',outputDurationSec:duration,
+      settings:{...film.settings,durationSec:duration,resolution:resolution??'480p'},
+      price:price(duration===10 ? 50 : resolution==='480p' ? 45 : 10),
+      ...(resolution==null ? {resolutionOptions:[{resolution:'720p',price:price(60)}]} : {})};
+    return {options:[option],baseline:null,unavailable:[],estimatedAt:base.estimatedAt,quoteRequired:true};
+  }};
+  const result = await priceStudioFilm(film,15,reader);
+  const plan = result.filmPlans![0];
+  assert.equal(plan.clip.settings.resolution,'720p');
+  assert.equal(plan.price.amountCents,70);
+  assert.deepEqual(plan.resolutionOptions?.map(row=>[row.resolution,row.price.amountCents]),[['480p',95]]);
+  assert.deepEqual(calls.sort(),['10/open','5/480p','5/720p']);
+  assert.match(studioFilmComparisonReply(result,'en').reply,/480p.*\$0\.95 total/);
+  const ceiling = await priceStudioFilm({...film,maxPriceCents:75},15,reader);
+  assert.equal(ceiling.filmPlans?.[0].price.amountCents,70);
+  assert.equal(ceiling.filmPlans?.[0].resolutionOptions,undefined);
+});
+
+test('a budget or lowest-model request can select the fourth model by its finished film total', async () => {
+  const models=['A','B','C','D'];
+  const film={...input,settings:{...input.settings,durationSec:10}};
+  const base=(await service().compare({...input,settings:{...input.settings,durationSec:10},candidateModelIds:['ltx-2-5-fast']})).options[0];
+  const reader: Parameters<typeof priceStudioFilm>[2] = { compare: async request => {
+    const duration = Number(request.settings?.durationSec);
+    const ids = duration===10 ? (request.includeAllModels ? models : models.slice(0,3)) : request.candidateModelIds!;
+    const options = ids.map(id=>{
+      const amountCents=duration===10 ? 100+models.indexOf(id) : id==='D' ? 5 : 80;
+      return {...base,modelId:id,outputDurationSec:duration,price:{amountCents,currency:'USD'},settings:{...base.settings,durationSec:duration}};
+    });
+    return {options,baseline:null,unavailable:[],estimatedAt:base.estimatedAt,quoteRequired:true};
+  }};
+  for(const settings of [{maxPriceCents:120},{modelOrder:'lowest_price' as const}]){
+    const result = await priceStudioFilm({...film,...settings},15,reader);
+    assert.equal(result.filmPlans?.[0].clip.modelId,'D');
+    assert.equal(result.filmPlans?.[0].price.amountCents,108);
+  }
+  assert.equal((await priceStudioFilm(film,15,reader)).filmPlans?.[0].clip.modelId,'A');
+});

@@ -1370,3 +1370,22 @@ preparation and a maximum of 1,991 bytes for global instructions. A disposable
 PostgreSQL check covers the stored quote, OAuth scope, duplicate confirmation
 and refund. MCP host verification and a paid supplier canary are separate
 release checks.
+
+## 2 December 2026 — Video comparison and resolution choice (local candidate)
+
+Studio and both MCP profiles read the same customer pricing service. On an open
+resolution, each recommended model leads with its least expensive verified
+native resolution for the given mode, duration, framing, sound and references.
+Equal prices favor the higher resolution. A specified resolution stays fixed.
+An explicit cheapest-model comparison ranks a shared scenario. Its
+`comparisonAssumptions` identify that scenario. A USD ceiling filters eligible
+video options before the shortlist. Studio film totals include the last clip at
+the selected resolution, including any billed trim.
+
+Old comparison requests can omit the new options. Directory and direct MCP
+results include same-model alternatives in `resolutionOptions`. Choosing a
+setting still requires a fresh exact quote and separate user confirmation.
+The comparison descriptor measures 1,736 UTF-8 bytes. The local policy
+fingerprint is `e3bb5390ac6db328bddea11554d4fcbfb3b4d65c7aea2e94ffa6d98153e952a8`.
+After a release, verify both an open resolution and an explicit resolution
+in a new ChatGPT conversation after tool discovery refreshes.

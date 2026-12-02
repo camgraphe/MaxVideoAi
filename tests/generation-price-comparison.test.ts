@@ -90,6 +90,153 @@ const input = {
   references: [],
 };
 
+type PriceRequest = Parameters<GenerationPricingReadDependencies['priceGeneration']>[0];
+function verifiedPrice(amountFor: (request: PriceRequest) => number, currencyFor: (request: PriceRequest) => string = () => 'USD'): GenerationPricingReadDependencies['priceGeneration'] {
+  return async (request, membershipTier) => {
+    const priceCents = amountFor(request);
+    const currency = currencyFor(request);
+    return {priceCents, currency, membershipTier, pricingSnapshot: {totalCents: priceCents, currency, membershipTier}};
+  };
+}
+
+test('open video resolution reads each executable ordinary setup and favors detail on an equal customer price', async () => {
+  const calls: PriceRequest[] = [];
+  const deps = dependencies({
+    listPublicEngines: async () => [candidate('seedance-2-5')],
+    priceGeneration: verifiedPrice(request => {
+      calls.push(request);
+      const resolution = String(request.settings.resolution);
+      if (resolution === '4k') throw new Error('Tariff unavailable');
+      return resolution === '480p' ? 100 : 75;
+    }),
+  });
+  const scenario = {...input, settings: {durationSec: 6, aspectRatio: '9:16', audio: false}};
+  const result = await compareGenerationPrices(scenario, actor, deps);
+  assert.deepEqual(calls.map(request => request.settings.resolution), ['480p', '720p', '1080p', '4k']);
+  assert.ok(calls.every(request => request.engineId === 'seedance-2-5' && !request.seedanceWorkflow
+    && request.settings.durationSec === 6 && request.settings.aspectRatio === '9:16' && request.settings.audio === false));
+  const [primary] = result.options;
+  assert.equal(primary.settings.resolution, '1080p');
+  assert.equal(primary.price.amountCents, 75);
+  assert.ok(primary.defaultedSettings.includes('resolution'));
+  assert.deepEqual(primary.resolutionOptions?.map(other => [other.resolution, other.price.amountCents]), [['720p', 75], ['480p', 100]]);
+  assert.deepEqual(result.unavailable, []);
+
+  calls.length = 0;
+  const fixed = await compareGenerationPrices({...scenario, settings: {...scenario.settings, resolution: '480p'}}, actor, deps);
+  assert.deepEqual(calls.map(request => request.settings.resolution), ['480p']);
+  assert.equal(fixed.options[0].price.amountCents, 100);
+  assert.equal(fixed.options[0].resolutionOptions, undefined);
+  assert.ok(!fixed.options[0].defaultedSettings.includes('resolution'));
+  await assert.rejects(compareGenerationPrices({...scenario, settings: {...scenario.settings, resolution: '4k'}}, actor, deps),
+    (error: any) => error.nextAction.priceLookupRejected === true && !error.nextAction.constraintMismatch);
+});
+
+test('a failed readiness check skips its tariff, and an unavailable tariff cannot replace an executable lower resolution', async () => {
+  const calls: string[] = [];
+  const result = await compareGenerationPrices({...input, settings: {durationSec: 6}, candidateModelIds: ['seedance-2-5']}, actor, dependencies({
+    resolveRequestExecutability: request => ({executable: request.settings.resolution !== '1080p', reason: 'available'}),
+    priceGeneration: verifiedPrice(request => {
+      const value = String(request.settings.resolution);
+      calls.push(value);
+      if (value === '720p') throw new Error('Tariff unavailable');
+      return value === '480p' ? 45 : 320;
+    }),
+  }));
+  assert.deepEqual(calls, ['480p', '720p', '4k']);
+  assert.deepEqual(result.options.map(option => [option.settings.resolution, option.price.amountCents]), [['480p', 45]]);
+  assert.deepEqual(result.options[0].resolutionOptions?.map(other => [other.resolution, other.price.amountCents]), [['4k', 320]]);
+});
+
+test('open-resolution comparison shares its catalog and membership snapshot and bounds concurrent customer reads', async () => {
+  let catalogReads = 0, membershipReads = 0, active = 0, highest = 0, total = 0;
+  const price = verifiedPrice(request => prices[request.engineId]);
+  await compareGenerationPrices(input, actor, dependencies({
+    listPublicEngines: async () => { catalogReads++; return ids.map(candidate); },
+    resolveMembershipPricing: async () => { membershipReads++; return membership; },
+    priceGeneration: async (...args) => {
+      active++;
+      highest = Math.max(highest, active);
+      total++;
+      try {
+        await new Promise<void>(resolve => setImmediate(resolve));
+        return await price(...args);
+      } finally { active--; }
+    },
+  }));
+  assert.equal(catalogReads, 1);
+  assert.equal(membershipReads, 1);
+  assert.ok(total > ids.length);
+  assert.ok(highest > 1 && highest <= 4);
+});
+
+test('each validated model keeps its own cheapest setup while model choice follows creative or explicit budget intent', async () => {
+  const requested = ['seedance-2-5', 'wan-3-prime', 'wan-3', 'minimax-h3', 'minimax-h3-max'];
+  const deps = dependencies();
+  const recommend = (candidateModelIds?: string[], maxPriceCents?: number) =>
+    compareGenerationPrices({...input, modelOrder: 'recommended', candidateModelIds, maxPriceCents}, actor, deps);
+  const shortlist = await recommend(requested);
+  assert.deepEqual(shortlist.options.map(option => option.modelId), requested.slice(0, 3));
+  assert.deepEqual((await recommend()).options.map(option => option.modelId), requested.slice(0, 3), 'current Create recommendations');
+  assert.deepEqual((await recommend(requested, 156)).options.map(option => option.modelId), ['wan-3','minimax-h3','minimax-h3-max']);
+  const cheapest = await compareGenerationPrices({...input, modelOrder: 'lowest_price', candidateModelIds: requested}, actor, deps);
+  assert.deepEqual(cheapest.options.map(option => option.modelId), ['wan-3', 'wan-3-prime']);
+  assert.equal(cheapest.comparisonAssumptions?.fps, 30, '24 fps models cannot establish a cheaper price for the selected 30 fps scenario');
+  assert.deepEqual((await compareGenerationPrices({...input, modelOrder: 'recommended', includeAllModels: true, candidateModelIds: requested}, actor, deps)).options.map(option => option.modelId), requested);
+  assert.deepEqual((await recommend(requested, 0)).options, []);
+  await assert.rejects(recommend(requested, -1), {code: 'PARAMETER_INVALID'});
+});
+
+for (const mismatch of ['audio', 'aspectRatio'] as const) test(`cross-model minimum uses a common resolution and excludes an incompatible ${mismatch} default`, async () => {
+  const models = ['wan-3', 'wan-3-prime', 'seedance-2-5'];
+  const deps = dependencies({
+    listPublicEngines: async () => models.map(id => {
+      const entry = candidate(id);
+      const competing = id === 'seedance-2-5';
+      const silent = competing && mismatch === 'audio';
+      const modeCaps = {...entry.modeCaps.t2v, fps: 30, audioToggle: !silent,
+        aspectRatio: competing && mismatch === 'aspectRatio' ? ['9:16' as const] : ['16:9' as const],
+        resolution: id === 'wan-3' ? ['480p' as const, '720p' as const, '1080p' as const] : ['720p' as const, '1080p' as const]};
+      return {...entry, engine: {...entry.engine, audio: !silent}, modeCaps: {...entry.modeCaps, t2v: modeCaps}};
+    }),
+    priceGeneration: verifiedPrice(request => {
+      if (request.engineId === 'seedance-2-5') return 2;
+      if (request.settings.resolution === '480p') return 10;
+      return (request.engineId === 'wan-3' ? 50 : 30) + (request.settings.resolution === '1080p' ? 100 : 0);
+    }),
+  });
+  const result = await compareGenerationPrices({...input, modelOrder: 'lowest_price', settings: {durationSec: 6}}, actor, deps);
+  assert.deepEqual(result.comparisonAssumptions, {resolution: '720p', aspectRatio: '16:9', durationSec: 6, audio: true, fps: 30});
+  assert.deepEqual(result.options.map(option => [option.modelId, option.settings.resolution, option.price.amountCents]),
+    [['wan-3-prime', '720p', 30], ['wan-3', '720p', 50]]);
+  assert.ok(result.options[1].resolutionOptions?.some(other => other.resolution === '480p' && other.price.amountCents === 10));
+  const original = await compareGenerationPrices({...input, modelOrder: 'lowest_price', settings: {durationSec: 6},
+    baselineModelId: 'wan-3', baselineSettings: {durationSec: 6, resolution: '1080p', aspectRatio: '16:9'}}, actor, deps);
+  assert.equal(original.comparisonAssumptions?.resolution, '1080p');
+  assert.equal(original.options[0].savings?.amountCents, 20, 'savings use the actual compared resolution');
+});
+
+test('a budget admits only verified USD prices and alternatives, preserving the named original above the ceiling', async () => {
+  const scenarios = ['wan-3', 'seedance-2-5'];
+  const request = {...input, settings: {durationSec: 6}, baselineModelId: 'wan-3', baselineSettings: {durationSec: 6, resolution: '1080p'},
+    candidateModelIds: scenarios, modelOrder: 'recommended' as const, maxPriceCents: 90};
+  const result = await compareGenerationPrices(request, actor, dependencies({
+    listPublicEngines: async () => scenarios.map(candidate),
+    priceGeneration: verifiedPrice(scenario => {
+      const tier = scenario.settings.resolution;
+      return tier === '480p' ? 10 : tier === '720p' ? 90 : 140;
+    }, scenario => scenario.engineId === 'seedance-2-5' || scenario.settings.resolution === '480p' ? 'EUR' : 'USD'),
+  }));
+  assert.equal(result.comparisonCurrency, 'USD');
+  assert.deepEqual(result.options.map(option => [option.modelId, option.settings.resolution, option.price.amountCents]), [['wan-3', '720p', 90]]);
+  assert.equal(result.options[0].resolutionOptions, undefined);
+  assert.deepEqual(result.excludedCurrencies, scenarios.slice().sort().map(modelId => ({modelId, currency: 'EUR'})));
+  assert.equal(result.baseline?.settings.resolution, '1080p');
+  assert.equal(result.baseline?.price.amountCents, 140);
+  assert.equal(result.options[0].savings?.amountCents, 50);
+  assert.equal(result.options[0].savings?.configurationDiffers, true);
+});
+
 for (const baseline of [false,true]) test(`reference comparisons preserve authored order across ordered and unordered candidates, baseline=${baseline}`,async()=>{
   const references=['z','a','b'].map((assetId,slot)=>({kind:'asset' as const,assetId,role:'reference' as const,slot}));
   const priced:import('../frontend/src/server/agent-api/generation-types').CanonicalGenerationRequest[]=[];

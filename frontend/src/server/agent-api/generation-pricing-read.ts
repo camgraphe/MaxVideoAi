@@ -24,7 +24,10 @@ import type {ResolvedReference} from './reference-types';
 import {assertGenerationReferenceUrls,resolveGenerationReferencesForActor} from './resolve-generation-references';
 import type {PrepareGenerationDependencies} from './prepare-generation';
 
-export type GenerationPricingReadDependencies=Pick<PrepareGenerationDependencies,'resolveFluxLineage' | 'listPublicEngines' | 'resolveGenerationReferences' | 'resolveRequestExecutability' | 'resolveMembershipPricing' | 'priceGeneration'>;
+export type GenerationPricingReadDependencies=Pick<PrepareGenerationDependencies,'resolveFluxLineage' | 'listPublicEngines' | 'resolveGenerationReferences' | 'resolveRequestExecutability' | 'resolveMembershipPricing' | 'priceGeneration'> & {
+  /** Optional per-comparison cache for repeated reads against the very same catalog snapshot. */
+  comparisonCatalogRevisions?: WeakMap<readonly AgentPublicGenerationEngine[], string>;
+};
 
 // Error presentation only: never expose provider aliases, arbitrary field names or values.
 const PUBLIC_CANONICAL_PARAMETER_FIELDS = new Set([
@@ -266,7 +269,9 @@ export async function readGenerationPricing(request: CanonicalGenerationRequest,
     );
   }
 
-  const catalogRevision = computeGenerationCatalogRevision(publicEngines);
+  const revisions = dependencies.comparisonCatalogRevisions;
+  const catalogRevision = revisions?.get(publicEngines) ?? computeGenerationCatalogRevision(publicEngines);
+  revisions?.set(publicEngines, catalogRevision);
   let membership: MembershipPricingContext;
   try {
     membership = requireMembershipPricing(

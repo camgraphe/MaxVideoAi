@@ -9,7 +9,7 @@ import type { StudioQuoteRevision } from './conversation-quote-revision';
 
 type Locale = 'en' | 'fr' | 'es';
 type Choice = { sources: StudioRecalledReference[]; revision?: StudioQuoteRevision } | { clarification: string };
-type PriceSelection = { by: 'minimum' } | { by: 'amount'; cents: number; currency: string } | { by: 'director' };
+type PriceSelection = { by: 'minimum' } | { by: 'amount'; cents: number; currency: string } | { by: 'resolution'; resolution: string; model?: string } | { by: 'director' };
 const minimumChoice = [
   /^(?:(?:teste[rz]?|essaie|essaye|prends?|utilise[rz]?|choisis|on (?:prend|essaie|part sur)|partons sur|va pour|allons[- ]y avec|je (?:prends|choisis|veux)) )?(?:ton|ta|le|la|l'option|le modele|l'alternative) (?:la |le )?moins cher(?:e)?(?: des (?:deux|trois|options|modeles))?(?: alors)?$/,
   /^(?:(?:try|test|use|pick|choose|take|go with|let's (?:try|use|go with)|i(?:'ll| will) (?:take|try)) )?(?:(?:your|the) )?(?:cheapest|least expensive|lowest[- ]priced)(?: (?:one|model|option))?$/,
@@ -29,6 +29,11 @@ export function comparisonSelection(message: string): PriceSelection | null {
     .replace(/\s+/g, ' ')
     .trim();
   if (minimumChoice.some((pattern) => pattern.test(words))) return { by: 'minimum' };
+  const tier = words.match(/^(?:(?:je prends|je choisis|prends|take|choose|use|elijo|quiero) )?(?:(?:le|la|the|el) )?(\d{3,4}p|[24]k)$/);
+  if (tier) return { by: 'resolution', resolution: tier[1] };
+  const namedTier = words.match(/^(?:(?:je prends|je choisis|prends|take|choose|use|elijo|quiero) )?([\p{L}\d][\p{L}\d .-]{0,70}?) (?:en |in |at |a )?(\d{3,4}p|[24]k)$/u);
+  if (namedTier && !/\b(?:pas|sans|not|no|sin|mais|but|pero)\b/.test(namedTier[1]))
+    return { by: 'resolution', resolution: namedTier[2], model: namedTier[1] };
   const amount = words.match(
     /^(?:(?:celui|celle|l'option) a|(?:je prends|teste|essaie) (?:celui|celle) a|(?:use |try |take )?the (?:one|option) (?:at|for)|(?:el|la|prueba el|prueba la) de)\s+(?:(us\$|usd|\$|eur|€)\s*)?(\d{1,5})[.,](\d{2})(?:\s*(\$us|us\$|usd|\$|eur|€))?(?: me (?:va|convient)| works for me| me (?:vale|parece bien))?$/,
   );
@@ -52,6 +57,10 @@ export function comparisonSelection(message: string): PriceSelection | null {
   return { by: 'amount', cents: Number(amount[2]) * 100 + Number(amount[3]), currency };
 }
 
+const storedPrice = z.object({
+  amountCents: z.number().int().nonnegative().safe(),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+});
 const storedOption = z.object({
   modelId: z.string().min(1),
   modelLabel: z.string().min(1),
@@ -70,10 +79,8 @@ const storedOption = z.object({
     }),
   ),
   settings: z.record(z.union([z.string(), z.number().finite(), z.boolean(), z.null()])),
-  price: z.object({
-    amountCents: z.number().int().nonnegative().safe(),
-    currency: z.string().regex(/^[A-Z]{3}$/),
-  }),
+  price: storedPrice,
+  resolutionOptions: z.array(z.object({resolution:z.string().min(1),price:storedPrice})).optional(),
 });
 const storedResult = z.object({
   ok: z.literal(true),
@@ -104,9 +111,8 @@ export function chooseComparedEdit(
   const action = studioPricingCompareSchema.safeParse(receipt.action_json);
   if (
     !action.success ||
-    !['i2i', 'v2v'].includes(action.data.mode) ||
-    action.data.filmDurationSec ||
-    !action.data.references.length
+    !['i2i', 'v2v', 't2v', 'i2v', 'ref2v'].includes(action.data.mode) ||
+    action.data.filmDurationSec
   )
     return null;
   const compare = action.data;
@@ -115,7 +121,20 @@ export function chooseComparedEdit(
   if (!result.success) return uncertain;
   const { options, baseline, comparisonCurrency } = result.data.data;
   // A separately priced baseline may use a different configuration of the same model.
-  const candidates = baseline ? [...options, baseline] : options;
+  const offered: z.infer<typeof storedOption>[] = (selection.by === 'amount' || selection.by === 'resolution')
+    ? options.flatMap(row => [row, ...(row.resolutionOptions ?? []).map(({resolution,price}) =>
+        ({...row, settings:{...row.settings,resolution}, price}))])
+    : options;
+  // A named resolution on a specific model must match the model actually offered.
+  const normalizeModel = (value:string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const possible = baseline ? [...offered, baseline] : offered;
+  const candidates = selection.by === 'resolution'
+    ? possible.filter(row => String(row.settings.resolution).toLowerCase() === selection.resolution
+        && (!selection.model || [row.modelId, row.modelLabel].some(id => normalizeModel(id) === normalizeModel(selection.model!))))
+    : possible;
+  if (!candidates.length && selection.by === 'resolution' && selection.model &&
+      !possible.some(row => [row.modelId, row.modelLabel].some(id => normalizeModel(id) === normalizeModel(selection.model!)))) return null;
+  if (!candidates.length) return uncertain;
   if (
     candidates.some(
       (row) =>
@@ -127,13 +146,13 @@ export function chooseComparedEdit(
   const amount =
     selection.by === 'amount' ? selection.cents : Math.min(...candidates.map((row) => row.price.amountCents));
   const matches =
-    selection.by === 'director' ? candidates : candidates.filter((row) => row.price.amountCents === amount);
+    selection.by === 'director' || selection.by === 'resolution' ? candidates : candidates.filter((row) => row.price.amountCents === amount);
   if (!matches.length) return uncertain;
   const option = matches[0];
   if (matches.some((row) => !isDeepStrictEqual(row.references, option.references))) return uncertain;
   if (
     selection.by !== 'director' &&
-    (!options.includes(option) ||
+    (!offered.includes(option) ||
       matches.some(
         (row) =>
           row.modelId !== option.modelId ||

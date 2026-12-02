@@ -1,3 +1,4 @@
+import {studioResolutionPrices} from './conversation-resolution-prices';
 import {createHash} from 'node:crypto';
 import type {AgentApiFailure} from '@/server/agent-api/errors';
 import {stableJson} from '@/server/agent-api/generation-normalization';
@@ -57,7 +58,7 @@ export function studioRepeatedComparisonReply(failure:ComparisonFailure,complete
 export function studioRecoveredComparisonReply(result:StudioActionResult,completedEdits:number,locale?:'en'|'fr'|'es') {
   const saved=completedEdits?(locale==='fr'?`${completedEdits} modification(s) de la timeline enregistrée(s). `:locale==='es'?`${completedEdits} cambio(s) guardado(s) en la línea de tiempo. `:`Saved ${completedEdits} timeline edit${completedEdits===1?'':'s'}. `):'';
   const facts=result.ok&&result.action==='pricing.compare'
-    ? result.data.options.map(option=>`${option.modelLabel}: ${option.price.formattedAmount}${option.outputDurationSec?` (${option.outputDurationSec}s)`:''}`).join('; ')
+    ? result.data.options.map(option=>`${option.modelLabel}: ${option.price.formattedAmount}${option.outputDurationSec?` (${option.outputDurationSec}s)`:''} ${option.settings.resolution??''} ${studioResolutionPrices(option)}`).join('; ')
     :locale==='fr'?'Aucun prix compatible n’a pu être vérifié.':locale==='es'?'No se ha podido verificar un precio compatible.':!result.ok?`${result.error.code}: ${result.error.message.slice(0,800)}`:'No compatible price was recovered.';
   const guidance=locale==='fr'
     ? 'Comparaison récupérée sans nouvel appel d’assistance. Ce résultat concerne uniquement la sélection comparée. La création nécessite encore un devis exact et sa confirmation.'

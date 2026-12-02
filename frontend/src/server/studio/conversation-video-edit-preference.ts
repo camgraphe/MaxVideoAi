@@ -11,7 +11,8 @@ export const videoEditModels = [
   { id: 'luma-ray-3-2', label: 'Luma Ray 3.2' },
 ] as const;
 
-export function studioEditComparisonPolicy(message: string) {
+export function studioEditComparisonPolicy(message: string, modelOrder?: 'recommended' | 'lowest_price') {
+  if (modelOrder) return { preferred: modelOrder === 'recommended' ? modifyReview.order : [] };
   const text = message.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const economic = /\b(?:cheap\w*|lowest|least expensive|save money|econom\w*|moins (?:cher\w*|cout\w*)|meilleur prix|petit (?:prix|budget)|prix (?:mini\w*|le plus bas)|mas barat\w*|menor (?:precio|coste)|asequible|(?:tight|limited|small) budget|budget (?:serre|limite)|presupuesto (?:limitado|ajustado))\b/;
   const negated = /\b(?:no|not|never|don't|dont|isn't|isnt|pas|sans|aucun|peu importe|indiferente|sin)\b/;

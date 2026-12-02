@@ -124,7 +124,9 @@ export function createStudioActionExecutor(actor: StudioGenerationActor, depende
             const ordinaryEdit = dependencies.clientMessage && request.surface === 'video' && request.mode === 'v2v'
               && !request.filmDurationSec && !operation;
             const comparison={...scenario,prompt:request.prompt,
-              ...(ordinaryEdit ? {studioEdit:studioEditComparisonPolicy(dependencies.clientMessage!)} : {}),
+              ...(request.surface==='video' || request.modelOrder ? {modelOrder:request.modelOrder??'recommended' as const} : {}),
+              ...(request.maxPriceCents!=null ? {maxPriceCents:request.maxPriceCents} : {}),
+              ...(ordinaryEdit ? {studioEdit:studioEditComparisonPolicy(dependencies.clientMessage!,request.modelOrder??'recommended')} : {}),
               ...(request.baselineModelId?{baselineModelId:request.baselineModelId}:{}),...(request.baselineSettings?{baselineSettings:conversationSelectionSettings(request.baselineSettings)}:{}),...(request.candidateModelIds?{candidateModelIds:request.candidateModelIds}:{})};
             const pricingService={...service,compare:(input:Parameters<typeof service.compare>[0])=>service.compare(input,selected.resolveReferences)};
             return {ok:true,action:request.action,data:request.filmDurationSec?await priceStudioFilm(comparison,request.filmDurationSec,pricingService):await pricingService.compare(comparison)};
