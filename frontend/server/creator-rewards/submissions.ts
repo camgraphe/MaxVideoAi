@@ -3,6 +3,7 @@ import { query, type QueryExecutor, type TransactionQueryExecutor, withDbTransac
 import type { CreatorAction, CreatorEvidence } from '@/lib/creator-rewards-contract';
 import { inspectCreatorPost, parseCreatorPostUrl, resolveCreatorPostUrl } from './evidence';
 import { resolveOriginalWork } from './work';
+import { youtubeOAuthAvailable } from './youtube-oauth';
 import { CREATOR_REWARD_POLICY } from '@/lib/creator-rewards-contract';
 import { requireUnrestricted } from './awards';
 import { CreatorProgramError } from './input';
@@ -68,8 +69,14 @@ export async function changeOwnPost(
   action: Extract<CreatorAction, { action: 'withdraw' | 'requestRecheck' }>,
 ) {
   await tx.query('SELECT user_id FROM creator_reward_members WHERE user_id=$1 FOR UPDATE', [userId]);
-  const [p] = await tx.query<{ status: string; platform: string; open: boolean; eligible: boolean }>(
-    `SELECT p.status,p.platform,
+  const [p] = await tx.query<{
+    status: string;
+    platform: string;
+    open: boolean;
+    eligible: boolean;
+    pending: boolean;
+  }>(
+    `SELECT p.status,p.platform,p.recheck_at IS NOT NULL AS pending,
     COALESCE(o.submitted_at,p.submitted_at)+make_interval(days=>COALESCE((m.policy->>'observationDays')::int,$3)) >= clock_timestamp() AS open,
     COALESCE(m.policy->'eligiblePlatforms',$4::jsonb) ? p.platform AS eligible
     FROM creator_reward_posts p JOIN creator_reward_members m ON m.user_id=p.user_id
@@ -85,11 +92,44 @@ export async function changeOwnPost(
   if (action.action === 'requestRecheck') {
     if (p.status !== 'approved' || !p.eligible || !p.open)
       throw new CreatorProgramError(409, 'recheck_closed', 'La révision du bonus est fermée.');
+    if (p.pending)
+      throw new CreatorProgramError(
+        409,
+        'recheck_pending',
+        'Un nouveau relevé est déjà demandé pour ce post.',
+      );
+    let wake = false;
+    if (
+      p.platform === 'youtube' &&
+      youtubeOAuthAvailable() &&
+      process.env.CREATOR_REWARDS_AUTOMATION_ENABLED === '1'
+    ) {
+      // Only a connected, qualified post can bypass the normal polling interval. Human holds stay in their queue.
+      const [eligible] = await tx.query<{ recent: boolean; in_flight: boolean }>(
+        `
+        SELECT p.verification_checked_at > clock_timestamp()-interval '15 minutes' AS recent,
+          p.verification_lease_until > clock_timestamp() AS in_flight
+        FROM creator_reward_posts p
+        JOIN creator_reward_members m ON m.user_id=p.user_id AND m.admitted_at IS NOT NULL
+        JOIN creator_youtube_connections c ON c.user_id=p.user_id AND c.revoking_at IS NULL
+        WHERE p.id=$1 AND (p.previously_qualified OR p.qualification_at IS NOT NULL)
+          AND p.verification_status IN ('pending','verified','waiting','unavailable')`,
+        [action.claimId],
+      );
+      if (eligible?.recent && !eligible.in_flight)
+        throw new CreatorProgramError(
+          429,
+          'recheck_cooldown',
+          'Un contrôle vient d’être effectué. Réessaie quinze minutes après le dernier relevé.',
+        );
+      wake = Boolean(eligible && !eligible.in_flight);
+    }
     await tx.query(
-      'UPDATE creator_reward_posts SET recheck_note=$2,recheck_at=clock_timestamp() WHERE id=$1',
-      [action.claimId, action.note],
+      `UPDATE creator_reward_posts SET recheck_note=$2,recheck_at=clock_timestamp(),
+       verification_next_at=CASE WHEN $3 THEN clock_timestamp() ELSE verification_next_at END WHERE id=$1`,
+      [action.claimId, action.note ?? '', wake],
     );
-    return;
+    return wake;
   }
   if (p.status === 'withdrawn') return;
   await tx.query(
@@ -109,7 +149,14 @@ export async function runCreatorAction(userId: string, action: CreatorAction) {
       await requireUnrestricted(tx, userId);
       await registerMember(tx, userId);
     });
-  if (action.action !== 'submit') return withDbTransaction((tx) => changeOwnPost(tx, userId, action));
+  if (action.action !== 'submit') {
+    const wake = await withDbTransaction((tx) => changeOwnPost(tx, userId, action));
+    if (wake) {
+      const { verifyCreatorClaim } = await import('./verification');
+      await verifyCreatorClaim(action.claimId);
+    }
+    return;
+  }
   // Check auth, restrictions, and budget before resolving a platform short link.
   const direct = parseCreatorPostUrl(action.postUrl);
   const context = await withDbTransaction(async (tx) => {
@@ -148,9 +195,13 @@ export async function runCreatorAction(userId: string, action: CreatorAction) {
       'Ouvrez la publication sur TikTok, YouTube, Instagram ou X puis copiez son lien complet.',
     );
   const evidence = await inspectCreatorPost(post.canonicalUrl, context);
-  await withDbTransaction((tx) =>
-    recordCreatorPost(tx, userId, post, action.proofNote, evidence, action.originalClaimId),
+  const id = await withDbTransaction((tx) =>
+    recordCreatorPost(tx, userId, post, action.proofNote ?? '', evidence, action.originalClaimId),
   );
+  if (post.platform === 'youtube') {
+    const { verifyCreatorClaim } = await import('./verification');
+    await verifyCreatorClaim(id);
+  }
 }
 
 export async function trackCreatorLink(code: string, countClick: boolean, db: QueryExecutor = { query }) {
