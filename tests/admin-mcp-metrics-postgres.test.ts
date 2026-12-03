@@ -96,6 +96,7 @@ test('admin MCP aggregates enforce causal ordering, canonical UTC windows, and t
       ON mcp_audit_events (event_type, created_at DESC);
 
     CREATE TABLE app_receipts (
+      metadata JSONB,
       type TEXT NOT NULL,
       amount_cents INTEGER NOT NULL,
       currency TEXT,
@@ -238,6 +239,9 @@ test('admin MCP aggregates enforce causal ordering, canonical UTC windows, and t
     assert.equal(Number(row.refunds_cents), 200);
     assert.equal(Number(row.charged_jobs), 1);
     assert.equal(Number(row.refunded_jobs), 1);
+    await client.query(`UPDATE app_receipts SET metadata='{"creator_applied_cents":50}' WHERE type='charge' AND amount_cents=1000`);
+    const afterCreatorFunding = (await client.query(RECEIPTS_SQL, params)).rows[0];
+    assert.equal(Number(afterCreatorFunding.revenue_cents), 950, 'promotional spend is excluded from MCP revenue');
   });
 
   await t.test('provider attempt timestamps own the UTC window and missing costs stay visible', async () => {

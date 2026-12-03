@@ -34,6 +34,7 @@ export type BuildWorkspaceGeneratePayloadOptions = {
   effectiveDurationSec: number;
   memberTier?: string;
   paymentMode: 'wallet' | 'platform';
+  creatorCreditsOnly?: boolean;
   cfgScale?: number | null;
   capability?: EngineModeUiCaps | null;
   inputSchema?: EngineCaps['inputSchema'] | null;
@@ -73,6 +74,21 @@ function schemaSupportsField(inputSchema: EngineCaps['inputSchema'] | null | und
   });
 }
 
+export function workspaceGenerateResolution(
+  options: Pick<BuildWorkspaceGeneratePayloadOptions, 'submissionMode' | 'capability' | 'inputSchema' | 'lumaContext' | 'form'>
+): string | undefined {
+  const supported = workspaceModeSupportsRequestField({
+    inputSchema: options.inputSchema,
+    capability: options.capability,
+    fieldId: 'resolution',
+    mode: options.submissionMode as Mode,
+  });
+  if (!supported) return undefined;
+  return options.lumaContext.isLumaRay2GenerateWorkflow && options.lumaContext.lumaResolution
+    ? options.lumaContext.lumaResolution.value
+    : options.form.resolution;
+}
+
 export function buildWorkspaceGeneratePayload(
   options: BuildWorkspaceGeneratePayloadOptions
 ): WorkspaceGeneratePayloadBuildResult {
@@ -107,16 +123,7 @@ export function buildWorkspaceGeneratePayload(
           options.effectiveDurationSec
         : options.form.durationOption ?? options.effectiveDurationSec;
   const shouldSendDuration = !options.capability || Boolean(options.capability.duration || options.capability.frames);
-  const shouldSendResolution = workspaceModeSupportsRequestField({
-    inputSchema: options.inputSchema,
-    capability: options.capability,
-    fieldId: 'resolution',
-    mode: requestMode,
-  });
-  const resolvedResolution =
-    options.lumaContext.isLumaRay2GenerateWorkflow && options.lumaContext.lumaResolution
-      ? options.lumaContext.lumaResolution.value
-      : options.form.resolution;
+  const resolution = workspaceGenerateResolution(options);
   const shouldSendFps =
     !options.capability ||
     (Array.isArray(options.capability.fps) ? options.capability.fps.length > 0 : typeof options.capability.fps === 'number');
@@ -141,13 +148,14 @@ export function buildWorkspaceGeneratePayload(
     ...((options.form.operation === 'flux-draft-enhance' || (options.form.engineId === 'luma-ray-3-2' && requestMode === 'extend')) && options.form.extraInputValues.source_job_id ? {sourceJobId:String(options.form.extraInputValues.source_job_id),...(options.form.extraInputValues.source_output_id ? {sourceOutputId:String(options.form.extraInputValues.source_output_id)} : {})} : {}),
     membershipTier: 'Member',
     payment: { mode: options.paymentMode },
+    ...(options.creatorCreditsOnly ? { creatorCreditsOnly: true } : {}),
     cfgScale: !isKlingV4FalQueueEngineId(options.selectedEngineId) && typeof options.cfgScale === 'number' ? options.cfgScale : undefined,
     ...(options.selectedEngineId.startsWith('sora-2')
       ? { variant: options.selectedEngineId === 'sora-2-pro' ? 'sora2pro' : 'sora2' }
       : {}),
     ...(shouldSendDuration ? { durationOption: resolvedDurationLabel } : {}),
     ...(shouldSendDuration && options.form.numFrames != null ? { numFrames: options.form.numFrames } : {}),
-    ...(shouldSendResolution ? { resolution: resolvedResolution } : {}),
+    ...(resolution ? { resolution } : {}),
     ...(shouldSendFps ? { fps: options.form.fps } : {}),
     ...(shouldSendAspectRatio ? { aspectRatio: options.form.aspectRatio } : {}),
     ...(options.supportsNegativePrompt && options.trimmedNegativePrompt

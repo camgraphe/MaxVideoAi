@@ -1,0 +1,24 @@
+{
+  "activeVersion": "pilot-draft-v1",
+  "versions": {
+    "pilot-draft-v1": {
+      "version": "pilot-draft-v1",
+      "admissions": 5,
+      "monthlyPostLimit": 3,
+      "budgetCents": 15000,
+      "lifetimeCents": 3000,
+      "welcomeCents": 300,
+      "welcomeDays": 14,
+      "originalCents": 200,
+      "crosspostCents": 50,
+      "eligiblePlatforms": ["tiktok", "instagram", "youtube"],
+      "observationDays": 30,
+      "rewardDays": 30,
+      "viewTiers": [
+        { "minViews": 2000, "bonusCents": 500 },
+        { "minViews": 10000, "bonusCents": 700 },
+        { "minViews": 50000, "bonusCents": 2000 }
+      ]
+    }
+  }
+}

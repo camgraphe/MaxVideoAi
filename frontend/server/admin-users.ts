@@ -1,3 +1,4 @@
+import { UNRESTRICTED_RECEIPT_CENTS_SQL } from '@/lib/wallet-funding';
 import { applicationJobSql } from '@/server/app-job-origin';
 import { CREDIT_REVERSAL_SQL } from '@/server/wallet-receipt-classification';
 import { query } from '@/lib/db';
@@ -149,7 +150,7 @@ async function fetchWallet(userId: string): Promise<AdminUserWallet | null> {
       `
         SELECT CASE WHEN type = 'charge' AND ${CREDIT_REVERSAL_SQL}
           THEN 'credit_reversal' ELSE type END AS type,
-          COALESCE(SUM(amount_cents), 0)::bigint AS total
+          COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}), 0)::bigint AS total
         FROM app_receipts
         WHERE user_id = $1
         GROUP BY 1
@@ -182,8 +183,13 @@ async function fetchUsage(userId: string): Promise<AdminUserUsage | null> {
             COALESCE(NULLIF(engine_label, ''), COALESCE(NULLIF(engine_id, ''), 'unknown')) AS engine_label,
             engine_id,
             COUNT(*)::bigint AS render_count,
-            COALESCE(SUM(final_price_cents), 0)::bigint AS spend_cents
+            COALESCE(SUM(final_price_cents - COALESCE(creator.used_cents,0)), 0)::bigint AS spend_cents
           FROM app_jobs
+          LEFT JOIN LATERAL (
+            SELECT SUM((metadata->>'creator_applied_cents')::integer) AS used_cents
+            FROM app_receipts r WHERE r.user_id=app_jobs.user_id AND r.job_id=app_jobs.job_id
+              AND r.type='charge' AND r.metadata ? 'creator_applied_cents'
+          ) creator ON true
           WHERE ${applicationJobSql('app_jobs')} AND user_id = $1
             AND status = 'completed'
           GROUP BY engine_label, engine_id

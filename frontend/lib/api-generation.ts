@@ -36,6 +36,7 @@ type GeneratePayload = {
   audio?: boolean;
   cfgScale?: number | null;
   membershipTier?: string;
+  creatorCreditsOnly?: boolean;
   payment?: { mode?: string | null; paymentIntentId?: string | null } | null;
   negativePrompt?: string;
   inputs?: GenerateAttachment[] | undefined;

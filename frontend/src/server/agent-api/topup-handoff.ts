@@ -1,3 +1,4 @@
+import { spendableCreatorCents } from '@/lib/creator-credit-engines';
 import {
   createHmac,
   randomUUID,
@@ -311,10 +312,12 @@ export async function createMcpTopupHandoff(
     ) {
       throw new AgentApiError('INTERNAL_ERROR', 'The wallet balance is unavailable.');
     }
-    if (wallet.balanceCents >= quote.priceCents) {
+    const availableCents = wallet.balanceCents + (quote.request.surface === 'video'
+      ? spendableCreatorCents(quote.request.engineId, wallet.creatorBalanceCents, quote.request.settings.resolution) : 0);
+    if (availableCents >= quote.priceCents) {
       return { kind: 'not_required', quoteId: quote.quoteId, audio: quote.request.surface === 'audio' };
     }
-    const amountCents = Math.max(MIN_TOPUP_CENTS, quote.priceCents - wallet.balanceCents);
+    const amountCents = Math.max(MIN_TOPUP_CENTS, quote.priceCents - availableCents);
     const quoteIntentId = dependencies.randomUUID();
     if (!UUID_V4_PATTERN.test(quoteIntentId)) throw new Error('Invalid MCP top-up intent UUID source.');
     const expiresAt = Math.floor(databaseNow.getTime() / 1000) + TOKEN_LIFETIME_SECONDS;

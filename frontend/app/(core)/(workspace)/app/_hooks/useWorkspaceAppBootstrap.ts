@@ -19,7 +19,9 @@ import {
 } from '../_lib/workspace-copy';
 import { getWorkspaceGenerationFailureMessage } from '../_lib/workspace-failure-messages';
 
-export function useWorkspaceAppBootstrap() {
+import { creatorWorkspaceEngines } from '../_lib/workspace-creator-mode';
+
+export function useWorkspaceAppBootstrap(creatorMode = false) {
   const { user, session, loading: authLoading, authStatus } = useRequireAuth({ redirectIfLoggedOut: false });
   const enginesAuthScope = useMemo<NonNullable<Parameters<typeof useEngines>[1]>['authScope']>(() => {
     if (authStatus === 'authed' && user?.id && session?.access_token) {
@@ -36,7 +38,7 @@ export function useWorkspaceAppBootstrap() {
     authScope: enginesAuthScope,
     includeAverages: true,
   });
-  const engines = useMemo(() => data?.engines ?? [], [data]);
+  const engines = useMemo(() => creatorMode ? creatorWorkspaceEngines(data?.engines ?? []) : data?.engines ?? [], [creatorMode, data]);
   const engineScores = useMemo(() => data?.engineScores ?? {}, [data?.engineScores]);
   const engineScoreReviews = useMemo(() => data?.engineScoreReviews ?? {}, [data?.engineScoreReviews]);
   const { data: latestJobsPages, mutate: mutateLatestJobs } = useInfiniteJobs(24, { type: 'video' });
@@ -109,6 +111,7 @@ export function useWorkspaceAppBootstrap() {
   );
 
   return {
+    creatorMode,
     authLoading,
     authStatus,
     engineIdByLabel,

@@ -7,6 +7,8 @@ import { useBillingRequestOwner } from './useBillingRequestOwner';
 
 type BillingWallet = {
   balance: number;
+  creatorBalanceCents: number;
+  nextCreatorExpiry: string | null;
   currency: string;
   hasCompletedTopUp: boolean;
 };
@@ -57,7 +59,9 @@ export function useBillingSessionState({
       const currency = typeof data.currency === 'string' ? data.currency : 'USD';
       const nextWallet = {
         balance,
+        creatorBalanceCents: Number.isSafeInteger(data.creatorBalanceCents) ? data.creatorBalanceCents : 0,
         currency,
+        nextCreatorExpiry: typeof data.nextCreatorExpiry === 'string' && Number.isFinite(Date.parse(data.nextCreatorExpiry)) ? data.nextCreatorExpiry : null,
         hasCompletedTopUp: data.hasCompletedTopUp === true,
       };
       setState({ owner, wallet: nextWallet, status: 'ready', error: null });

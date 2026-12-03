@@ -3385,7 +3385,10 @@
       },
       "wallet": {
         "insufficient": "Saldo insuficiente. Añade fondos para seguir creando.",
-        "insufficientWithAmount": "Saldo insuficiente. Añade al menos {amount} para continuar."
+        "insufficientWithAmount": "Saldo insuficiente. Añade al menos {amount} para continuar.",
+        "creatorInsufficient": "Tus créditos de creador son insuficientes para esta generación. Elige un ajuste más económico o abre el generador estándar para usar tu monedero.",
+        "creatorSettingsUnavailable": "Elige un modelo y una resolución incluidos en el modo Creador. Los demás ajustes están disponibles en el generador estándar.",
+        "creatorBalanceUnavailable": "No se ha podido comprobar tu saldo de creador. Vuelve a intentarlo."
       },
       "topUp": {
         "title": "Añadir créditos",
@@ -3944,6 +3947,10 @@
         "addCreditsTitle": "Añadir créditos",
         "description": "Tu saldo paga solo renders completados. Los créditos no usados permanecen en tu billetera.",
         "balanceLabel": "Saldo actual",
+        "creatorNextExpiry": "Próximo vencimiento de créditos de creadores: {date}",
+        "creatorBalanceLabel": "{amount} adicionales en créditos de creador",
+        "creatorModelsLabel": "Modelos y resoluciones disponibles",
+        "creatorModelsEmpty": "La generación en modo creador está en pausa.",
         "balanceReady": "Disponible para crear",
         "balanceLoading": "Cargando saldo…",
         "balanceRefreshing": "Actualizando saldo…",
@@ -4039,6 +4046,7 @@
         "loadMore": "Cargar más",
         "exportCsv": "Exportar CSV",
         "typeLabels": {
+          "creator": "Crédito de creadores",
           "charge": "Cargo",
           "refund": "Reembolso",
           "topup": "Recarga"
@@ -4090,7 +4098,7 @@
           },
           {
             "question": "¿Caducan mis créditos?",
-            "answer": "No, mientras la cuenta siga activa."
+            "answer": "Los créditos comprados siguen disponibles mientras tu cuenta esté activa. Cada lote de créditos de creadores tiene su propia fecha de vencimiento."
           },
           {
             "question": "¿Qué precio se aplica?",

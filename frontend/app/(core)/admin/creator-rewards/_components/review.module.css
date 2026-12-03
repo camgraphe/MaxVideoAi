@@ -1,0 +1,22 @@
+.queue { display:grid; gap:1.2rem; color:var(--text-primary); }
+.queue p,.details p { color:var(--text-secondary); font-size:.875rem; line-height:1.55; margin:.4rem 0; overflow-wrap:anywhere; }
+.actions,.head,.member { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem; }
+.head,.member { justify-content:space-between; }
+.head a,.member a,.actions a,.textButton { text-decoration:underline; text-underline-offset:.2em; overflow-wrap:anywhere; font-size:.875rem; }
+.actions button,.form button { border:1px solid var(--hairline); padding:.45rem .8rem; border-radius:.45rem; background:var(--surface-2); color:var(--text-primary); font-size:.85rem; }
+.member { padding:.85rem 0; border-bottom:1px solid var(--hairline); }
+.member>div { min-width:0; }
+.cards { display:grid; gap:1rem; }
+.card { border:1px solid var(--hairline); border-radius:.75rem; padding:1rem; min-width:0; }
+.details { border-top:1px solid var(--hairline); padding:.85rem 0; margin-top:.85rem; }
+.details summary { cursor:pointer; font-weight:550; }
+.details>div { padding:.6rem 0; }
+.form { margin-top:.75rem; display:grid; gap:.8rem; max-width:42rem; }
+.form label { display:grid; gap:.3rem; font-size:.875rem; }
+.form input:not([type=checkbox]),.form textarea,.queue select { border:1px solid var(--hairline); border-radius:.4rem; background:var(--surface); padding:.5rem; color:var(--text-primary); width:100%; min-width:0; }
+.form .check { display:flex; align-items:baseline; gap:.5rem; }
+.form button { justify-self:start; }
+.pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.8rem; }
+.queue .highlight { border-left:3px solid var(--brand); padding:.65rem 1rem; background:var(--surface-2); }
+
+.evidenceGuide { margin-block: .2rem; font-size: .86rem; line-height: 1.48; max-width: 62ch; }

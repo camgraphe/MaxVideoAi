@@ -359,6 +359,28 @@ test('sufficient wallet balance preserves the quote and returns safe confirmatio
   assert.equal(invalidated, false);
 });
 
+test('a top-up handoff checks current creator credits against the specific stored generation settings', async () => {
+  for (const [engineId, resolution, eligible] of [
+    ['seedance-2-0-mini', '480p', true],
+    ['seedance-2-0-fast', '720p', true],
+    ['seedance-2-0-mini', '1080p', false],
+    ['seedance-2-0-mini', undefined, false],
+    ['seedance-2-5', '720p', false],
+  ] as const) {
+    const request = quote().request;
+    const locked = quote({ request: { ...request, engineId, settings: resolution ? { resolution } : {} } });
+    const { deps } = dependencies({
+      lockOwnedQuote: async () => ({ quote: locked, databaseNow: NOW }),
+      getWalletSummary: async () => ({
+        balanceCents: 250, creatorBalanceCents: 1500, currency: 'USD', pendingCents: 0, hasCompletedTopUp: true,
+      }),
+    });
+    const result = await createMcpTopupHandoff({ quoteId: QUOTE_ID }, principal, deps);
+    assert.equal(result.topupRequired, !eligible, `${engineId} ${resolution}`);
+    if (result.topupRequired) assert.equal(result.amountCents, 1500);
+  }
+});
+
 test('missing, wrong-owner, stale, expired, and already-invalidated quotes share a stale safe failure', async () => {
   const cases = [
     null,

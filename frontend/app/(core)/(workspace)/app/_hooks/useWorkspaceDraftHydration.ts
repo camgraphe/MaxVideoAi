@@ -16,6 +16,8 @@ import {
   readStoredWorkspaceForm,
 } from '../_lib/workspace-hydration';
 import { createLocalId, createMultiPromptScene } from '../_lib/workspace-input-helpers';
+import { creatorWorkspaceScope } from '../_lib/workspace-creator-mode';
+import { parseStoredForm } from '../_lib/workspace-form-state';
 import { STORAGE_KEYS } from '../_lib/workspace-storage';
 
 type ShotType = 'customize' | 'intelligent';
@@ -24,6 +26,7 @@ type MemberTier = 'Member' | 'Plus' | 'Pro';
 type UseWorkspaceDraftHydrationOptions = {
   initialPreviewGroup?: VideoGroup | null;
   authStatus: string;
+  creatorMode?: boolean;
   accountId: string | null;
   accessToken: string | null;
   locale: string;
@@ -79,6 +82,7 @@ type UseWorkspaceDraftHydrationOptions = {
 export function useWorkspaceDraftHydration({
   initialPreviewGroup,
   authStatus,
+  creatorMode = false,
   accountId,
   accessToken,
   locale,
@@ -163,9 +167,11 @@ export function useWorkspaceDraftHydration({
       voiceIdsInput,
     ],
   );
+  const localDraftAccount = accountId && creatorWorkspaceScope(accountId, creatorMode);
+  const guestScope = creatorWorkspaceScope('anon', creatorMode);
   const activeDraft = useWorkspaceActiveDraft({
     authStatus,
-    accountId,
+    accountId: localDraftAccount,
     accessToken,
     locale,
     engines,
@@ -197,7 +203,7 @@ export function useWorkspaceDraftHydration({
             effectiveRequestedMode,
           ])
         : '',
-    storageReady: accountId === storageScope,
+    storageReady: localDraftAccount === storageScope,
     legacyReady: hydratedForScope === storageScope,
     markLegacyReady: () => {
       hasStoredFormRef.current = true;
@@ -208,7 +214,7 @@ export function useWorkspaceDraftHydration({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (!engines.length) return;
-    if (!activeDraft.allowLegacy || (authStatus === 'loggedOut' && storageScope !== 'anon')) return;
+    if (!activeDraft.allowLegacy || (authStatus === 'loggedOut' && storageScope !== guestScope)) return;
     if (hydratedForScope === storageScope && form) return;
     setHydratedForScope(null);
 
@@ -241,11 +247,11 @@ export function useWorkspaceDraftHydration({
       const formValue = readStorage(STORAGE_KEYS.form);
       const initialForm = buildInitialWorkspaceFormState({
         engines,
-        storedFormRaw: readStoredWorkspaceForm(storageScope, formValue),
+        storedFormRaw: creatorMode ? (formValue ? parseStoredForm(formValue) : null) : readStoredWorkspaceForm(storageScope, formValue),
         effectiveRequestedEngineId,
         effectiveRequestedEngineToken,
         effectiveRequestedMode,
-        preferredDefaultEngineId: authStatus === 'loggedOut' && storageScope === 'anon'
+        preferredDefaultEngineId: authStatus === 'loggedOut' && storageScope === guestScope
           && !fromVideoId && !requestedJobId && !effectiveRequestedEngineId
           && !effectiveRequestedEngineToken && !effectiveRequestedMode
           && (!promptValue?.trim() || promptValue === DEFAULT_PROMPT)
@@ -296,6 +302,8 @@ export function useWorkspaceDraftHydration({
       setHydratedForScope(storageScope);
     }
   }, [
+    creatorMode,
+    guestScope,
     activeDraft.allowLegacy,
     authStatus,
     form,

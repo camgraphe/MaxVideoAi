@@ -89,6 +89,9 @@ async function mount() {
       wallet: {
         insufficient: 'Insufficient funds',
         insufficientWithAmount: 'Insufficient funds by {amount}',
+        creatorInsufficient: 'Use the standard generator to spend wallet funds.',
+        creatorSettingsUnavailable: 'Select a model and resolution included in Creator mode.',
+        creatorBalanceUnavailable: 'Creator balance unavailable.',
       },
     } as never,
     capability: undefined,
@@ -146,6 +149,12 @@ async function mount() {
   return {
     wallet, walletRequests, generated, errors, topups,
     get preview() { return preview.displayCompositeGroup; },
+    async failGeneration(error: 'INSUFFICIENT_WALLET_FUNDS' | 'CREATOR_FUNDING_UNAVAILABLE') {
+      await act(async () => {
+        generationResponses[0](Response.json({ error }, { status: error === 'INSUFFICIENT_WALLET_FUNDS' ? 402 : 422 }));
+        await new Promise(resolve => setTimeout(resolve, 0));
+      });
+    },
     async complete() {
       await act(async () => {
         generationResponses[0](new Response(JSON.stringify({ ok: true, jobId: 'job_completed_fixture',
@@ -170,7 +179,7 @@ async function mount() {
     get options() { return options; },
     async start() { await act(async () => { submission = generation.startRender(); for (let i = 0; i < 20 && !sessions.length; i++) await new Promise(resolve => setTimeout(resolve, 5)); }); },
     async session(token: string | null = 'fixture-a') { await act(async () => { sessions.shift()!({ data: { session: token ? { access_token: token } as never : null }, error: null }); await new Promise(resolve => setTimeout(resolve, 0)); }); },
-    async balance(balanceCents = 100000) { await act(async () => { wallet[0](new Response(JSON.stringify({ balanceCents }))); await submission; }); },
+    async balance(balanceCents = 100000, creatorBalanceCents = 0) { await act(async () => { wallet[0](new Response(JSON.stringify({ balanceCents, creatorBalanceCents }))); await submission; }); },
     async update(patch: Partial<typeof options>) { options = { ...options, ...patch }; await act(async () => root.render(React.createElement(Fixture))); },
     async unmount() { await act(async () => root.unmount()); mounted = false; },
     async dispose() { if (mounted) await act(async () => root.unmount()); supabase.auth.getSession = original; dom.window.close(); for (const [key, descriptor] of previous) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } },
@@ -199,12 +208,13 @@ test('unavailable Edit rejects a cached quote before session, wallet or provider
 });
 
 for (const boundary of ['session', 'wallet'] as const) {
-  for (const change of ['draft', 'account', 'iterations', 'auth', 'quote', 'prompt', 'unmount'] as const) {
+  for (const change of ['draft', 'account', 'iterations', 'auth', 'quote', 'prompt', 'creator mode', 'unmount'] as const) {
     test(`${change} change during ${boundary} wait cancels submission`, async () => {
       const f = await mount();
       try {
         await f.start();
         if (boundary === 'wallet') { await f.session(); assert.equal(f.wallet.length, 1); }
+        if (change === 'creator mode') await f.update({ creatorCreditsOnly: true });
         if (change === 'draft') await f.update({ form: { ...f.options.form!, durationSec: 10 } });
         if (change === 'account') await f.update({ accessToken: 'fixture-b' });
         if (change === 'iterations') await f.update({ form: { ...f.options.form!, iterations: 3 } });
@@ -238,10 +248,80 @@ for (const total of [125, 0]) {
       assert.equal(f.generated.length, 1);
       const payload = JSON.parse(f.generated[0].body as string);
       assert.equal(payload.durationSec, 5);
+      assert.equal(payload.creatorCreditsOnly, undefined);
       assert.equal(new Headers(f.generated[0].headers).get('Authorization'), 'Bearer fixture-a');
     } finally { await f.dispose(); }
   });
 }
+
+test('Creator mode sends the exclusive funding request and never substitutes paid funds', async () => {
+  for (const creatorBalance of [124, 125]) {
+    const f = await mount();
+    try {
+      const engineId = 'seedance-2-0-mini';
+      await f.update({
+        creatorCreditsOnly: true,
+        selectedEngine: { ...f.options.selectedEngine!, id: engineId },
+        form: { ...f.options.form!, engineId, resolution: '720p' },
+      });
+      await f.start();
+      await f.session();
+      await f.balance(10_000, creatorBalance);
+      assert.deepEqual(f.topups, []);
+      if (creatorBalance === 124) {
+        assert.equal(f.generated.length, 0);
+        assert.match(f.errors[0], /standard generator/);
+      } else {
+        const payload = JSON.parse(String(f.generated[0].body));
+        assert.equal(payload.creatorCreditsOnly, true);
+        assert.equal(payload.resolution, '720p');
+      }
+    } finally { await f.dispose(); }
+  }
+});
+
+test('Creator mode handles a changed server balance or eligibility without a paid top-up', async () => {
+  for (const [error, message] of [
+    ['INSUFFICIENT_WALLET_FUNDS', /standard generator/],
+    ['CREATOR_FUNDING_UNAVAILABLE', /model and resolution/],
+  ] as const) {
+    const f = await mount();
+    try {
+      const engineId = 'seedance-2-0-fast';
+      await f.update({
+        creatorCreditsOnly: true,
+        selectedEngine: { ...f.options.selectedEngine!, id: engineId },
+        form: { ...f.options.form!, engineId, resolution: '480p' },
+      });
+      await f.start();
+      await f.session();
+      await f.balance(10_000, 125);
+      await f.failGeneration(error);
+      assert.match(f.errors[0], message);
+      assert.deepEqual(f.topups, []);
+      assert.equal(f.generated.length, 1);
+    } finally { await f.dispose(); }
+  }
+});
+
+test('Creator mode rejects an ineligible resolution even on a free quote', async () => {
+  const f = await mount();
+  try {
+    const engineId = 'seedance-2-0-fast';
+    await f.update({
+      creatorCreditsOnly: true,
+      selectedEngine: { ...f.options.selectedEngine!, id: engineId },
+      form: { ...f.options.form!, engineId, resolution: '1080p' },
+      preflight: { ok: true, total: 0 },
+    });
+    await f.start();
+    await f.session();
+    assert.equal(f.wallet.length, 0);
+    assert.equal(f.generated.length, 0);
+    assert.deepEqual(f.topups, []);
+    assert.match(f.errors[0], /model and resolution/);
+  } finally { await f.dispose(); }
+});
 
 test('returning to the original draft does not revive an in-flight attempt', async () => {
   const f = await mount();

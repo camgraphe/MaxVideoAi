@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { receiptFundingAmounts } from '../_lib/billing-utils';
 import type {
   BillingReceiptsView,
   BillingSession,
@@ -150,13 +151,13 @@ export function useBillingReceipts({
   const exportCSV = useCallback(() => {
     if (!isActive()) return;
     const rows: string[] = [
-      'id,type,amount,currency,description,created_at,job_id,tax_amount_cents,discount_amount_cents,document_type,document_url',
+      'id,type,amount,currency,description,created_at,job_id,tax_amount_cents,discount_amount_cents,document_type,document_url,creator_credit_cents,amount_excluding_creator_cents',
     ];
-    const toSign = (type: string, cents: number) => (type === 'charge' ? -cents : cents);
     receipts.items.forEach((receipt) => {
-      const amount = (toSign(receipt.type, receipt.amount_cents) / 100).toFixed(2);
+      const { signedCents, creatorCents, otherCents } = receiptFundingAmounts(receipt);
+      const amount = (signedCents / 100).toFixed(2);
       rows.push(
-        `${receipt.id},${receipt.type},${amount},${receipt.currency},"${(receipt.description ?? '').replaceAll('"', '""')}",${receipt.created_at},${receipt.job_id ?? ''},${receipt.tax_amount_cents ?? ''},${receipt.discount_amount_cents ?? ''},${receipt.document_type ?? ''},${receipt.document_url ?? ''}`
+        `${receipt.id},${receipt.type},${amount},${receipt.currency},"${(receipt.description ?? '').replaceAll('"', '""')}",${receipt.created_at},${receipt.job_id ?? ''},${receipt.tax_amount_cents ?? ''},${receipt.discount_amount_cents ?? ''},${receipt.document_type ?? ''},${receipt.document_url ?? ''},${creatorCents},${otherCents}`
       );
     });
     const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });

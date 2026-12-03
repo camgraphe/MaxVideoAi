@@ -219,6 +219,7 @@ function videoInitialParams(
   }
   return {
     seedanceFinal: input.seedanceWorkflow?.seedanceFinal,
+    videoOutputResolution: typeof quote.request.settings.resolution === 'string' ? quote.request.settings.resolution : null,
     jobId: quote.quoteId,
     userId: quote.userId,
     paymentMode: 'wallet',

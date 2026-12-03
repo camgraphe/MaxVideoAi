@@ -79,6 +79,7 @@ type RunWorkspaceGenerationIterationOptions = {
   memberTier: MemberTier;
   mutateLatestJobs: MutateLatestJobs;
   paymentMode: 'wallet' | 'platform';
+  creatorCreditsOnly?: boolean;
   preflight: PreflightResponse | null;
   presentInsufficientFunds: PresentInsufficientFunds;
   primaryAssetFieldLabel: string;
@@ -105,7 +106,7 @@ type RunWorkspaceGenerationIterationOptions = {
   voiceControlEnabled: boolean;
   voiceIds: string[];
   workflowCopy: WorkflowCopy;
-  workspaceCopy: WorkspaceFailureCopy;
+  workspaceCopy: WorkspaceFailureCopy & { wallet: { creatorSettingsUnavailable: string } };
   writeScopedStorage: (base: string, value: string | null) => void;
 };
 
@@ -131,6 +132,7 @@ export async function runWorkspaceGenerationIteration({
   memberTier,
   mutateLatestJobs,
   paymentMode,
+  creatorCreditsOnly,
   preflight,
   presentInsufficientFunds,
   primaryAssetFieldLabel,
@@ -250,6 +252,7 @@ export async function runWorkspaceGenerationIteration({
       effectiveDurationSec,
       memberTier,
       paymentMode,
+      creatorCreditsOnly,
       cfgScale,
       capability,
       inputSchema: selectedEngine.inputSchema,
@@ -425,6 +428,10 @@ export async function runWorkspaceGenerationIteration({
     setActiveBatchId((current) => (current === batchId ? fallbackBatchId : current));
     setActiveGroupId((current) => (current === batchId ? fallbackBatchId : current));
     setSelectedPreview((current) => (current && current.localKey === localKey ? null : current));
+    if (creatorCreditsOnly && error instanceof Error && (error as { error?: string }).error === 'CREATOR_FUNDING_UNAVAILABLE') {
+      showComposerError(workspaceCopy.wallet.creatorSettingsUnavailable);
+      return;
+    }
     if (isInsufficientFundsError(error)) {
       const shortfallCents = error.details?.requiredCents;
       presentInsufficientFunds({ currencyCode, shortfallCents });

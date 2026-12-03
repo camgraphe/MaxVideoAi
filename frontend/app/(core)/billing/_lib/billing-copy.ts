@@ -11,6 +11,10 @@ export const DEFAULT_BILLING_COPY = {
     addCreditsTitle: 'Add credits',
     description: 'Your balance pays for successful renders only. Unused credits stay in your wallet.',
     balanceLabel: 'Current balance',
+    creatorNextExpiry: 'Next creator credit expiration: {date}',
+    creatorBalanceLabel: '{amount} in additional creator credits',
+    creatorModelsLabel: 'Eligible models and resolutions',
+    creatorModelsEmpty: 'Creator-mode generation is temporarily paused.',
     balanceReady: 'Available to create',
     balanceLoading: 'Loading balance…',
     balanceRefreshing: 'Refreshing balance…',
@@ -96,6 +100,7 @@ export const DEFAULT_BILLING_COPY = {
     collapsedLabel: 'Show',
     expandedLabel: 'Hide',
     typeLabels: {
+      creator: 'Creator credit',
       charge: 'Charge',
       refund: 'Refund',
       topup: 'Top-up',
@@ -139,7 +144,7 @@ export const DEFAULT_BILLING_COPY = {
     entries: [
       { question: 'Do I need a subscription?', answer: 'No. Pay as you go.' },
       { question: 'Can I buy just one small render?', answer: 'Yes — funds are debited per run from your $10 Starter balance.' },
-      { question: 'Will my credits expire?', answer: 'Credits don’t expire while your account remains active.' },
+      { question: 'Will my credits expire?', answer: 'Purchased credits remain available while your account is active. Each creator grant has its own expiration date.' },
       { question: 'Which price applies?', answer: 'New generations use standard pricing. The exact price is shown before confirmation.' },
     ],
     footnote:

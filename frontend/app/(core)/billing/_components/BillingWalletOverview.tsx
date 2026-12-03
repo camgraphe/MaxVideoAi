@@ -1,6 +1,7 @@
 'use client';
 
 import { FileText, RefreshCw } from 'lucide-react';
+import { CreatorCreditModels } from '@/components/creator-rewards/CreatorCreditModels';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import type { BillingWalletStatus } from '../_hooks/useBillingSessionState';
 import type { BillingCopy } from '../_lib/billing-copy';
@@ -8,8 +9,9 @@ import styles from './billing-layout.module.css';
 
 type BillingWalletOverviewProps = {
   copy: BillingCopy;
+  dateFormatter?: Intl.DateTimeFormat;
   stripeMode: 'test' | 'live' | 'disabled';
-  wallet: { balance: number; currency: string } | null;
+  wallet: { balance: number; creatorBalanceCents?: number; nextCreatorExpiry?: string | null; currency: string } | null;
   walletStatus: BillingWalletStatus;
   canRefresh?: boolean;
   onRefresh: () => void;
@@ -17,12 +19,14 @@ type BillingWalletOverviewProps = {
 
 export function BillingWalletOverview({
   copy,
+  dateFormatter,
   stripeMode,
   wallet,
   walletStatus,
   canRefresh = true,
   onRefresh,
 }: BillingWalletOverviewProps) {
+  const creatorBalanceCents = wallet?.creatorBalanceCents ?? 0;
   const isRefreshing = walletStatus === 'loading' || walletStatus === 'refreshing';
   const balanceStatus = walletStatus === 'loading'
     ? copy.wallet.balanceLoading
@@ -45,6 +49,18 @@ export function BillingWalletOverview({
         <div className={styles.balanceValue}>
           <span>{copy.wallet.balanceLabel}</span>
           <strong data-wallet-balance>{wallet ? `$${wallet.balance.toFixed(2)}` : '—'}</strong>
+          {creatorBalanceCents > 0 && (
+            <>
+              <small>{copy.wallet.creatorBalanceLabel.replace('{amount}', `$${(creatorBalanceCents / 100).toFixed(2)}`)}</small>
+              <details className={styles.creatorModels}>
+                <summary>{copy.wallet.creatorModelsLabel}</summary>
+                <CreatorCreditModels emptyMessage={copy.wallet.creatorModelsEmpty} />
+              </details>
+            </>
+          )}
+          {wallet?.nextCreatorExpiry && dateFormatter && <small>
+            {copy.wallet.creatorNextExpiry.replace('{date}', dateFormatter.format(new Date(wallet.nextCreatorExpiry)))}
+          </small>}
           <small className={walletStatus === 'ready' && wallet ? 'sr-only' : undefined} role="status" aria-live="polite">{balanceStatus}</small>
         </div>
         <Button

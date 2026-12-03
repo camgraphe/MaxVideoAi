@@ -1,3 +1,4 @@
+import { UNRESTRICTED_RECEIPT_CENTS_SQL } from '@/lib/wallet-funding';
 import { applicationJobSql } from '@/server/app-job-origin';
 import { CREDIT_REVERSAL_SQL, RENDER_CHARGE_SQL } from '@/server/wallet-receipt-classification';
 import { isDatabaseConfigured } from '@/lib/db';
@@ -107,11 +108,11 @@ export async function fetchAdminMetricsComparison(
         SELECT
           date_trunc('day', created_at) AS bucket,
           COUNT(*) FILTER (WHERE ${RENDER_CHARGE_SQL})::bigint AS charge_count,
-          COALESCE(SUM(amount_cents) FILTER (WHERE ${RENDER_CHARGE_SQL}), 0)::bigint AS charge_cents,
+          COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}) FILTER (WHERE ${RENDER_CHARGE_SQL}), 0)::bigint AS charge_cents,
           COUNT(*) FILTER (WHERE type = 'charge' AND ${CREDIT_REVERSAL_SQL})::bigint AS credit_reversal_count,
           COALESCE(SUM(amount_cents) FILTER (WHERE type = 'charge' AND ${CREDIT_REVERSAL_SQL}), 0)::bigint AS credit_reversal_cents,
           COUNT(*) FILTER (WHERE type = 'refund')::bigint AS refund_count,
-          COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
+          COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
         FROM app_receipts
         WHERE type IN ('charge', 'refund')
           AND created_at >= NOW() - INTERVAL '${doubledRange.days} days'

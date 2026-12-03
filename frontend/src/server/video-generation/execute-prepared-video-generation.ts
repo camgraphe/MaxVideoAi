@@ -128,6 +128,9 @@ export async function executePreparedVideoGeneration(params: ExecutePreparedVide
   let walletChargeReserved = false;
   let settingsSnapshotJson = JSON.stringify(settingsSnapshot);
 
+  if (body.creatorCreditsOnly === true && (paymentMode !== 'wallet' || params.preReservedInitialState)) {
+    return { status: 422, body: { ok: false, error: 'CREATOR_FUNDING_UNAVAILABLE' } };
+  }
   const trialInitialState = params.preReservedInitialState
     && 'funding' in params.preReservedInitialState
     ? params.preReservedInitialState
@@ -167,6 +170,8 @@ export async function executePreparedVideoGeneration(params: ExecutePreparedVide
       }
       const initialJobParams = {
         seedanceFinal: params.seedanceWorkflow?.seedanceFinal,
+        videoOutputResolution: effectiveResolution,
+        creatorCreditsOnly: body.creatorCreditsOnly === true,
         jobId,
         userId,
         pendingReceipt,

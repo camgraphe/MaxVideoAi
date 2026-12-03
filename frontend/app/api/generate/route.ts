@@ -1,3 +1,4 @@
+import { creatorCreditGenerationEligible } from '@/lib/creator-credit-engines';
 import { referenceRightsResponse } from '@/server/reference-rights';
 import { usesReferenceMedia } from '@/lib/reference-rights';
 import { requireCurrentWebPricingPolicy } from '@/server/pricing/web-pricing-policy';
@@ -81,6 +82,11 @@ export async function POST(req: NextRequest) {
   });
   const requestOptions = { ...requestOptionsResult.options, ...normalizedResolution };
   metricState.resolution = requestOptions.effectiveResolution;
+  const paymentMode = routeContext.context.payment.mode ?? 'wallet';
+  if (body.creatorCreditsOnly === true && (paymentMode !== 'wallet' || seedanceWorkflow
+    || !creatorCreditGenerationEligible(engine.id, requestOptions.effectiveResolution))) {
+    return NextResponse.json({ ok: false, error: 'CREATOR_FUNDING_UNAVAILABLE' }, { status: 422 });
+  }
 
   metricState.userId = userGate.userId;
   const pricingPolicyError = requireCurrentWebPricingPolicy(req, 'video');

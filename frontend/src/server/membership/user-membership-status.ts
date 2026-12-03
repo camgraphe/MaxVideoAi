@@ -1,3 +1,4 @@
+import { UNRESTRICTED_RECEIPT_CENTS_SQL } from '@/lib/wallet-funding';
 import { LIVE_MEMBERSHIP_POLICY } from '@/lib/membership-policy';
 import { query, type QueryExecutor } from '@/lib/db';
 import {
@@ -69,8 +70,8 @@ export async function getUserMembershipStatus(
         COALESCE(
           SUM(
             CASE
-              WHEN type = 'charge' THEN amount_cents
-              WHEN type = 'refund' THEN -amount_cents
+              WHEN type = 'charge' THEN ${UNRESTRICTED_RECEIPT_CENTS_SQL}
+              WHEN type = 'refund' THEN -${UNRESTRICTED_RECEIPT_CENTS_SQL}
               ELSE 0
             END
           ),
@@ -81,8 +82,8 @@ export async function getUserMembershipStatus(
             CASE
               WHEN created_at >= now() - interval '1 day' THEN
                 CASE
-                  WHEN type = 'charge' THEN amount_cents
-                  WHEN type = 'refund' THEN -amount_cents
+                  WHEN type = 'charge' THEN ${UNRESTRICTED_RECEIPT_CENTS_SQL}
+                  WHEN type = 'refund' THEN -${UNRESTRICTED_RECEIPT_CENTS_SQL}
                   ELSE 0
                 END
               ELSE 0

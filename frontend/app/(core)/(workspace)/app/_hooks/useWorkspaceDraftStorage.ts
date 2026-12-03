@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { CREATOR_CREDIT_MODELS } from '@/lib/creator-credit-engines';
+import { creatorWorkspaceScope } from '../_lib/workspace-creator-mode';
 import { readLastKnownUserId } from '@/lib/last-known';
 import type { Mode } from '@/types/engines';
 import {
@@ -16,6 +18,7 @@ import {
 } from '../_lib/workspace-storage';
 
 type UseWorkspaceDraftStorageOptions = {
+  creatorMode?: boolean;
   authLoading: boolean;
   authStatus: string;
   authenticatedUserId?: string | null;
@@ -53,6 +56,7 @@ export function useWorkspaceDraftStorage({
   authLoading,
   authStatus,
   authenticatedUserId,
+  creatorMode = false,
 }: UseWorkspaceDraftStorageOptions): UseWorkspaceDraftStorageResult {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -60,36 +64,39 @@ export function useWorkspaceDraftStorage({
   const [authChecked, setAuthChecked] = useState(false);
   const [hydratedForScope, setHydratedForScope] = useState<string | null>(null);
 
-  const storageScope = useMemo(() => userId ?? 'anon', [userId]);
+  const storageScope = creatorWorkspaceScope(userId ?? 'anon', creatorMode);
+  const key = useCallback((base: string) => creatorWorkspaceScope(base, creatorMode), [creatorMode]);
   const readScopedStorage = useCallback(
-    (base: string): string | null => readScopedWorkspaceStorage(base, storageScope),
-    [storageScope],
+    (base: string): string | null => readScopedWorkspaceStorage(key(base), storageScope),
+    [key, storageScope],
   );
   const readStorage = useCallback(
     (base: string): string | null =>
       authStatus === 'authed'
-        ? readScopedWorkspaceStorage(base, storageScope)
-        : readWorkspaceStorage(base, storageScope),
-    [authStatus, storageScope],
+        ? readScopedWorkspaceStorage(key(base), storageScope)
+        : readWorkspaceStorage(key(base), storageScope),
+    [authStatus, key, storageScope],
   );
   const writeScopedStorage = useCallback(
     (base: string, value: string | null) => {
-      writeScopedWorkspaceStorage(base, storageScope, value);
+      writeScopedWorkspaceStorage(key(base), storageScope, value);
     },
-    [storageScope],
+    [key, storageScope],
   );
   const writeStorage = useCallback(
     (base: string, value: string | null) => {
-      if (authStatus === 'authed') writeScopedWorkspaceStorage(base, storageScope, value);
-      else if (authStatus === 'loggedOut') writeWorkspaceStorage(base, storageScope, value);
+      if (authStatus === 'authed') writeScopedWorkspaceStorage(key(base), storageScope, value);
+      else if (authStatus === 'loggedOut') writeWorkspaceStorage(key(base), storageScope, value);
     },
-    [authStatus, storageScope],
+    [authStatus, key, storageScope],
   );
 
-  const workspaceRequest = useMemo(
-    () => resolveWorkspaceRequestParams(searchParams, pathname),
-    [pathname, searchParams],
-  );
+  const workspaceRequest = useMemo(() => {
+    const request = resolveWorkspaceRequestParams(searchParams, pathname);
+    if (!creatorMode || !request.resolvedRequestedEngineId ||
+        CREATOR_CREDIT_MODELS.some(model => model.engineId === request.resolvedRequestedEngineId)) return request;
+    return { ...request, resolvedRequestedEngineId: null, requestedEngineToken: '', requestedMode: null, requestedWorkflow: null };
+  }, [creatorMode, pathname, searchParams]);
   const {
     fromVideoId,
     requestedJobId,

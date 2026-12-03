@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyAnalyticsTouch, createAnalyticsJourneyRecord, prepareJourneyEvents, projectAllowedAnalyticsPayload, resolveAnalyticsTouch } from '../frontend/lib/analytics/journey';
 
+import { creatorReferralDestination } from '../frontend/lib/creator-referral';
+import { buildTopupAttributionGa4Params, buildWalletAttributionMetadata, normalizeWalletAttribution } from '../frontend/server/wallet-attribution';
+
 const route = { landingRouteFamily: 'marketing', landingSurface: '/pricing', locale: 'en' };
 const uuid = '7df6d42a-4b70-4eca-82fe-3a320c4a6eb9';
 
@@ -11,6 +14,42 @@ test('resolution prioritizes campaign, organic, referral, then direct', () => {
   assert.equal(resolveAnalyticsTouch({ href: 'https://maxvideoai.com/', referrer: 'https://www.google.com/search?q=x', siteOrigin: 'https://maxvideoai.com', ...route }).medium, 'organic');
   assert.equal(resolveAnalyticsTouch({ href: 'https://maxvideoai.com/', referrer: 'https://partner.example/post', siteOrigin: 'https://maxvideoai.com', ...route }).medium, 'referral');
   assert.equal(resolveAnalyticsTouch({ href: 'https://maxvideoai.com/', referrer: '', siteOrigin: 'https://maxvideoai.com', ...route }).source, 'direct');
+});
+
+test('a Creator referral survives signup and Stripe attribution without accepting arbitrary tracking codes', () => {
+  const origin = 'https://maxvideoai.com';
+  const code = '44ab'.repeat(6);
+  const input = {
+    href: origin + creatorReferralDestination(code),
+    referrer: '',
+    siteOrigin: origin,
+    ...route,
+  };
+  const touch = resolveAnalyticsTouch(input);
+  assert.deepEqual(touch, { source: 'creator', medium: 'referral', campaign: 'creator-pilot', content: code, ...route });
+  const now = Date.UTC(2026, 11, 3);
+  const journey = createAnalyticsJourneyRecord({ journeyId: uuid, now, touch });
+  const signup = prepareJourneyEvents(journey, 'sign_up_completed', { method: 'email' }, now + 500);
+  assert.equal(signup.events.find(({ event }) => event === 'sign_up_completed')?.payload.first_touch_content, code);
+
+  const funding = {
+    version: 1,
+    journeyId: journey.journeyId,
+    cohortWeek: journey.cohortWeek,
+    firstSource: journey.firstTouch.source,
+    firstMedium: journey.firstTouch.medium,
+    firstCampaign: journey.firstTouch.campaign,
+    firstContent: journey.firstTouch.content,
+    lastSource: 'direct',
+    lastMedium: 'none',
+  };
+  const receipt = buildTopupAttributionGa4Params(buildWalletAttributionMetadata(normalizeWalletAttribution(funding, true)));
+  assert.equal(receipt.first_touch_content, code);
+  assert.equal(receipt.first_touch_campaign, 'creator-pilot');
+  assert.equal(normalizeWalletAttribution(funding, false), null);
+  const invalid = 'https://example.test/receipt';
+  assert.equal(normalizeWalletAttribution({ ...funding, firstContent: invalid }, true), null);
+  assert.equal(resolveAnalyticsTouch({ ...input, href: origin + creatorReferralDestination(invalid) }).source, 'direct');
 });
 
 test('payment and authentication return domains do not replace acquisition', () => {

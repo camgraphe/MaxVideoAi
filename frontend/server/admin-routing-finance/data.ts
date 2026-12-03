@@ -71,7 +71,8 @@ const purchases = `SELECT j.job_id AS job, j.created_at AS at, j.engine_id AS en
 
 // Refunds may only carry the original charge reference. Both joins require the same ledger owner.
 const ledger = `SELECT r.created_at AS at,r.id::text AS receipt,original.id::text AS original,
-    j.job_id AS job,j.engine_id AS engine,r.type AS kind,r.amount_cents AS cents,upper(r.currency) AS currency
+    j.job_id AS job,j.engine_id AS engine,r.type AS kind,
+    r.amount_cents - COALESCE((r.metadata->>'creator_applied_cents')::integer,0) AS cents,upper(r.currency) AS currency
   FROM app_receipts r LEFT JOIN app_receipts original
     ON r.type='refund' AND original.id=CASE WHEN r.metadata->>'original_receipt_id' ~ '^[0-9]{1,19}$'
       AND (length(r.metadata->>'original_receipt_id') < 19 OR (r.metadata->>'original_receipt_id') COLLATE "C" <= '9223372036854775807')

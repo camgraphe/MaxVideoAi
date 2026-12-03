@@ -103,6 +103,7 @@ export const routing = defineRouting({
       fr: '/outils/character-builder',
       es: '/herramientas/character-builder',
     },
+    '/createurs': '/createurs',
     '/examples': {
       en: '/examples',
       fr: '/galerie',

@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { resolveRuntimePublicSlug } from '@/config/model-runtime';
+import { isCreatorRewardsEnabled } from '@/config/creator-rewards';
 import type { AppLocale } from '@/i18n/locales';
 import { LOCALIZED_SEGMENT_VALUES, splitLocaleFromPath } from './routing-locale';
 
@@ -165,6 +166,9 @@ export function handleMarketingSlug(
 ): NextResponse | null {
   const { localePrefix, pathWithoutLocale } = splitLocaleFromPath(pathname);
   const normalizedPath = normalizePath(pathWithoutLocale);
+  if (normalizedPath === '/createurs' && localePrefix === '/fr' && isCreatorRewardsEnabled()) {
+    return null;
+  }
   const localizedEnglishModelRedirect = resolveLocalizedEnglishModelSegment(
     req,
     normalizedPath,

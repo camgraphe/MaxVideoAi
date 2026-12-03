@@ -34,11 +34,12 @@ export default function AppClientPage({
   const assetState = useWorkspaceAssetState(draftOwner);
   const noticeState = useWorkspaceNotice();
   const draft = useWorkspaceDraftStorage({
+    creatorMode: app.creatorMode,
     authLoading: app.authLoading,
     authStatus: app.authStatus,
     authenticatedUserId: app.user?.id,
   });
-  const { replaceWorkspaceRoute } = useWorkspaceRouteNavigation();
+  const { replaceWorkspaceRoute } = useWorkspaceRouteNavigation(app.creatorMode);
   const renderState = useWorkspaceRenderState({
     recentJobs: app.recentJobs,
     engineIdByLabel: app.engineIdByLabel,
@@ -56,6 +57,7 @@ export default function AppClientPage({
   const activeDraft = useWorkspaceDraftHydration({
     ...routeForm,
     ...assetState,
+    creatorMode: app.creatorMode,
     authStatus: app.authStatus, initialPreviewGroup,
     accountId: confirmedAccount,
     accessToken: app.session?.access_token ?? null,
@@ -107,6 +109,7 @@ export default function AppClientPage({
     initialPreviewGroup,
     engines: app.engines,
     engineMap: app.engineMap,
+    catalogOnly: app.creatorMode,
     provider: app.provider,
     fromVideoId: draft.fromVideoId,
     requestedJobId: draft.requestedJobId,
@@ -201,6 +204,7 @@ export default function AppClientPage({
     supportsKlingV3Controls: composer.supportsKlingV3Controls,
   });
   const generation = useWorkspaceGenerationRunner({
+    creatorCreditsOnly: app.creatorMode,
     audioWorkflowUnsupported: composer.audioWorkflowUnsupported,
     klingO3UnsupportedVideoReason: composer.klingO3UnsupportedVideoReason,
     form: settingsReady ? routeForm.form : null,
@@ -263,7 +267,7 @@ export default function AppClientPage({
     klingElements: routeForm.klingElements,
   });
   const gallery = useWorkspaceGalleryActions({
-    guestStarterReady: app.authStatus === 'loggedOut' && activeDraft.ready &&
+    guestStarterReady: !app.creatorMode && app.authStatus === 'loggedOut' && activeDraft.ready &&
       !draft.hasStoredFormRef.current && !draft.fromVideoId && !draft.requestedJobId && !draft.effectiveRequestedEngineId &&
       !draft.effectiveRequestedEngineToken && !draft.effectiveRequestedMode && renderState.renders.length === 0 &&
       (!initialPreviewGroup || initialPreviewGroup.items.every(item => item.meta?.curated)),
@@ -291,16 +295,11 @@ export default function AppClientPage({
     setSharedPrompt: routeForm.setSharedPrompt,
   });
   const loadState = getWorkspaceAppLoadState({
-    authLoading: app.authLoading,
-    engineCount: app.engines.length,
-    enginesError: app.enginesError,
+    app,
     hasForm: activeDraft.ready && Boolean(routeForm.form) && !videoSettings.sharedVideoImportPending,
     hasSelectedEngine: Boolean(composer.selectedEngine),
     initialPreviewFallbackGroup: previewState.initialPreviewFallbackGroup,
     initialPreviewPosterSrc: previewState.compositePreviewPosterSrc,
-    isLoading: app.isLoading,
-    loadEnginesError: app.workspaceCopy.errors.loadEngines,
-    noEnginesError: app.workspaceCopy.errors.noEngines,
   });
   return (
     <>
