@@ -12,7 +12,7 @@ import { downloadCreatorMedia,inspectCreatorBytes,withCreatorMediaSlot,validateC
 import { persistCreatorMedia } from './creator-sources';
 import { resolveStudioMedia } from '@/server/studio/media-resolver';
 import { createConversationMediaReadAccess } from '@/server/studio/conversation-media-read-access';
-import { buildTopazFocusRequest, CREATOR_FOCUS_ENDPOINT, isCreatorFocusFixEnabled, readTopazFocusStatus, submitTopazFocusOnce } from './creator-focus-topaz';
+import { buildTopazFocusRequest, CREATOR_FOCUS_ENDPOINT, CREATOR_FOCUS_FIX_ID, isCreatorFocusFixEnabled, readTopazFocusStatus, submitTopazFocusOnce } from './creator-focus-topaz';
 import { buildPhotoFocusProviderInput, CREATOR_PHOTO_FOCUS_ENDPOINT } from './creator-profiles-focus';
 
 export type CreatorSpecialistSubmission={kind:'accepted';requestId:string}|{kind:'rejected'}|{kind:'ambiguous'};
@@ -68,7 +68,13 @@ const defaults={
   persist:async(actor:GenerationActor,row:StoredCreatorOperation,data:unknown)=>withCreatorMediaSlot(actor.userId,async()=>{
     const kind = row.snapshot.request.surface;
     const { url } = z.object({ [kind]: z.object({ url: z.string().url().startsWith('https://') }) }).parse(data)[kind];
-    const file=await downloadCreatorMedia({file_id:row.id,download_url:url});const facts=await inspectCreatorBytes(file.bytes,kind,file.mimeType);
+    // Topaz Express returns the requested MP4 even when its storage omits Content-Type.
+    const file = await downloadCreatorMedia({
+      file_id: row.id,
+      download_url: url,
+      mime_type: row.profile_id === CREATOR_FOCUS_FIX_ID ? 'video/mp4' : undefined,
+    });
+    const facts = await inspectCreatorBytes(file.bytes, kind, file.mimeType);
     if (kind === 'video') validateCreatorOutputTiming(row.snapshot.expectedDurationSec!,facts.durationSec,facts.fps);
     const saved=await persistCreatorMedia(actor.userId,file.bytes,facts,{version:1,toolId:row.tool_id,profileId:row.profile_id,operationId:row.id,role:'provider-original'});
     const outputId=`${row.job_id}:${kind}:0`;

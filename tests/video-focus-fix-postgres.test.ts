@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { publicMediaTransport } from '../frontend/server/public-media-transport';
 import { getDb } from '../frontend/src/lib/db';
 import { creatorOperationInputSchema } from '../frontend/src/lib/toolbox/creator-tools';
 import { resolveOwnedReferenceAssetForActor } from '../frontend/src/server/agent-api/reference-assets';
@@ -78,6 +79,29 @@ test('Focus Fix prepares and claims one OAuth-scoped quote against the migrated 
   const job = (await pg.pool.query('SELECT engine_id, provider, payment_status FROM app_jobs WHERE job_id=$1', [quote.quoteId])).rows[0];
   assert.deepEqual(job, { engine_id: 'toolbox-focus-fix', provider: 'topaz', payment_status: 'paid_wallet' });
   const operation = await readCreatorOperation(actor, quote.quoteId);
+  let startedDownloading = false;
+  const lookup = t.mock.method(publicMediaTransport, 'lookupHost', async () => [{ address: '8.8.8.8', family: 4 as const }]);
+  const download = t.mock.method(publicMediaTransport, 'openPinnedHttps', async () => ({
+    statusCode: 200,
+    headers: {},
+    body: {
+      async *[Symbol.asyncIterator]() {
+        startedDownloading = true;
+        throw new Error('Connection interrupted while streaming the fixture');
+      },
+    },
+  }));
+  try {
+    await refreshCreatorSpecialist(actor, operation, {
+      pollTopaz: async () => ({ kind: 'complete' as const, data: { video: { url: 'https://results.example/focus.mp4' } } }),
+    });
+    assert.ok(startedDownloading, 'a completed Topaz MP4 without Content-Type must enter the bounded downloader');
+    assert.equal((await readCreatorOperation(actor, quote.quoteId)).provider_state, 'pending');
+  } finally {
+    download.mock.restore();
+    lookup.mock.restore();
+  }
+
   const observe = { pollTopaz: async () => ({ kind: 'failed' as const }) };
   await Promise.all([refreshCreatorSpecialist(actor, operation, observe), refreshCreatorSpecialist(actor, operation, observe)]);
   const receipts = (await pg.pool.query('SELECT type, amount_cents FROM app_receipts WHERE job_id=$1 ORDER BY type', [quote.quoteId])).rows;
