@@ -9,6 +9,7 @@ import { getBytePlusSeedanceModeResolutions } from '../frontend/lib/byteplus-mod
 import { normalizeBytePlusOptions } from '../frontend/app/api/generate/_lib/request-options-byteplus';
 import { buildPublicPricingFacts } from '../frontend/src/lib/pricing-public-facts';
 import { resolveMediaAwarePreflight } from '../frontend/app/api/preflight/_lib/media-aware-preflight';
+import { computeConfiguredPreflight } from '../frontend/src/server/engines';
 import { quotePublicModelScenario } from '../frontend/server/pricing/quote-public-model-scenario';
 import { normalizeGenerationRequest } from '../frontend/src/server/agent-api/generation-normalization';
 import { priceCanonicalGeneration } from '../frontend/src/server/agent-api/generation-pricing';
@@ -72,6 +73,37 @@ test('adaptive pricing refuses a partially covered ratio domain', async () => {
   tariffs.versionedCells = tariffs.versionedCells.filter(cell => cell.selector.aspectRatio !== '9:16');
   await assert.rejects(computeCanonicalBillingSnapshot(context, { pricingPolicy: policy, loadCustomerTariffState: async () => tariffs }),
     error => (error as { code?: string }).code === 'missing_cell');
+});
+
+test('Seedance 2.5 Create with one image uses the generation tariff for Auto and fixed framing', async () => {
+  const base = engine('seedance-2-5');
+  assert.ok(base.pricingDetails?.tokenPricing);
+  // Match a configured legacy rate that differs from the reviewed no-video rate.
+  const tokenPricing = { ...base.pricingDetails.tokenPricing,
+    unitPriceUsdPer1kTokens: base.pricingDetails.tokenPricing.unitPriceUsdPer1kTokens * 2 };
+  const selected = { ...base, pricingDetails: { ...base.pricingDetails, tokenPricing } };
+  const context = { engine: selected, mode: 'ref2v' as const, resolution: '480p', aspectRatio: 'auto',
+    durationSec: 5, hasVideoInput: false };
+  const tariffs = state(context);
+  const quote = (input: PricingContext) => computeCanonicalBillingSnapshot(input, {
+    pricingPolicy: policy, loadCustomerTariffState: async () => tariffs,
+  });
+
+  for (const aspectRatio of ['auto', '21:9', '16:9'] as const) {
+    const expected = await quote({ ...context, aspectRatio });
+    const response = await resolveMediaAwarePreflight({ request: {
+      engine: selected.id, mode: 'ref2v', resolution: '480p', aspectRatio, durationSec: 5,
+      inputs: [{ kind: 'image', assetId: 'image-1', slotId: 'image_urls', url: 'https://media.example.test/reference.jpg' }],
+    } }, {
+      getConfiguredEngineFn: async () => selected,
+      computeConfiguredPreflightFn: (request, options) => computeConfiguredPreflight(request, { ...options, computePublicSnapshot: quote }),
+    });
+
+    assert.equal(response.ok, true, `${aspectRatio}: ${JSON.stringify(response.error)}`);
+    assert.equal(response.total, expected.totalCents, aspectRatio);
+    assert.equal(response.pricing?.meta?.customerTariffCellId, expected.meta?.customerTariffCellId, aspectRatio);
+    assert.equal(response.pricing?.meta?.byteplus_billing_input_type, 'no_video_input', aspectRatio);
+  }
 });
 
 test('ModelArk 1080p Edit admission retains the narrower LAS resolution contract', () => {
