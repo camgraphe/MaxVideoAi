@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
+import { buildAppDownloadUrl } from '../frontend/lib/download';
+
 import {
   buildMediaAssetInsert,
   mapLegacyJobRowToOutputs,
@@ -56,6 +58,17 @@ test('an invalid explicit exact-job filter cannot broaden into recent outputs', 
     provided: true,
     error: 'INVALID_JOB_ID',
   });
+});
+
+test('the library read-access route can build an original download URL on the server', () => {
+  const helper = fs.readFileSync(path.join(process.cwd(), 'frontend/lib/download.ts'), 'utf8');
+  assert.doesNotMatch(helper, /^\s*['"]use client['"]/);
+
+  const original = 'https://media.example/private.mp4?signature=a%2Bb&expires=123';
+  const download = new URL(buildAppDownloadUrl(original, 'video originale.mp4'), 'https://app.example');
+  assert.equal(download.pathname, '/api/download');
+  assert.equal(download.searchParams.get('url'), original);
+  assert.equal(download.searchParams.get('filename'), 'video originale.mp4');
 });
 
 test('recent-output route rejects an invalid explicit job filter', () => {
