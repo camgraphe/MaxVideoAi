@@ -283,9 +283,14 @@ export async function resolveAdmittedMediaAwarePreflight(
   const needsReferenceImageCount = requiresReferenceImageCount(engine, request);
   const needsInputAudioDuration = requiresInputAudioDuration(engine, request);
   const needsTrustedOwnedMedia = requiresTrustedOwnedMedia(engine, request) && Boolean(request.inputs?.length || request.mode !== 't2v');
-  const needsSeedanceReferenceDuration = isBytePlusInputVideoPricingModel(engine.id)
+  const usesSeedanceVideoPricing = isBytePlusInputVideoPricingModel(engine.id);
+  const needsSeedanceReferenceDuration = usesSeedanceVideoPricing
     && ['ref2v', 'v2v', 'extend'].includes(request.mode)
     && request.inputs?.some((reference) => reference.kind === 'video') === true;
+  if (usesSeedanceVideoPricing) {
+    // Match generation's explicit tariff class. Video references still require verified input duration below.
+    request.hasVideoInput = request.mode === 'v2v' || request.mode === 'extend' || needsSeedanceReferenceDuration;
+  }
   const needsSeedanceSourceAspect = Boolean(seedanceAutomaticDurationBounds(engine.id)
     && (isSeedanceAdaptiveAspect(request.aspectRatio) || (isSeedance25EngineId(engine.id) && ['i2v', 'extend'].includes(request.mode)))
     && ['i2v', 'v2v', 'extend'].includes(request.mode));
@@ -428,7 +433,7 @@ export async function resolveAdmittedMediaAwarePreflight(
   const priced = normalizeSeedancePricingContext({ ...request, engine, resolution: request.resolution ?? '480p', seedanceEditSource, seedanceSourceAspectRatio });
   return computeConfiguredPreflightFn({ ...request, durationSec: inheritedDurationSec ?? operationSeconds ?? (needsLumaSourceTiming && request.mode === 'v2v'
     ? lumaModifyTariffDurationSec(processed.trustedDurationSecByField.video_url![0]!) : priced.durationSec),
-    ...(isKlingV4FalQueueEngineId(engine.id)?{hasVideoInput:Number(inputVideoDurationSec)>0}:needsSeedanceReferenceDuration ? { hasVideoInput: true } : {}),
+    ...(isKlingV4FalQueueEngineId(engine.id) ? { hasVideoInput: Number(inputVideoDurationSec) > 0 } : {}),
     ...(seedanceEditSource ? { durationSec: seedanceEditSource.billedDurationSec, aspectRatio: seedanceEditSource.pricingAspectRatio } : {}),
   }, {
     seedanceWorkflowStep: input.trustedSeedanceWorkflow?.workflow.step,
