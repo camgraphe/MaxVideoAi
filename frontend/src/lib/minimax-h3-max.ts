@@ -1,4 +1,5 @@
-import { orderedH3References, validateH3MiddleFrame } from '../../lib/h3-reference-controls';
+import { hasOnlyH3MaxStartOrEndFrames, orderedH3References, validateH3MiddleFrame } from '../../lib/h3-reference-controls';
+import { generationIssues } from '../../lib/generation-issue-guidance';
 import { isH3SourceOperation, buildH3SourceRequest } from '../../lib/h3-source-operations';
 import {
   MINIMAX_H3_MAX_ENDPOINTS,
@@ -195,6 +196,10 @@ export function buildMinimaxH3MaxFalRequest(input: MinimaxH3MaxRequestInput): {
   if (!ordered && request.references.image.length) requestBody.reference_image_urls = request.references.image;
   if (!ordered && request.references.video.length) requestBody.reference_video_urls = request.references.video;
   if (!ordered && request.references.audio.length) requestBody.reference_audio_urls = request.references.audio;
+
+  if (hasOnlyH3MaxStartOrEndFrames(MINIMAX_H3_MAX_ID, request.mode, (fieldId) => Boolean(requestBody[fieldId]))) {
+    throw new Error(generationIssues.h3MaxFrameOnly.en);
+  }
 
   return {
     model: resolveMinimaxH3MaxEndpoint(request.mode),

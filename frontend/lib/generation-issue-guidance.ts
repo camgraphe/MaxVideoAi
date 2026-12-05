@@ -28,6 +28,12 @@ export const generationIssues = {
     fr: 'Choisissez deux images différentes pour le début et la fin du clip.',
     es: 'Elige dos imágenes distintas para el primer y el último fotograma.',
   },
+  h3MaxFrameOnly: {
+    code: 'H3_MAX_REFERENCE_REQUIRED',
+    en: 'Use Image → Video to animate start or end images on their own. To stay in Reference mode, add an image, video or audio reference.',
+    fr: 'Pour animer vos images de début ou de fin seules, passez en mode Image → vidéo. En mode Références, ajoutez une image, une vidéo ou un audio de référence.',
+    es: 'Para animar solo los fotogramas de inicio o fin, elige Imagen → vídeo. En modo Referencias, añade una imagen, un vídeo o un audio de referencia.',
+  },
   middleFrame: {
     code: 'invalid_middle_frame_time',
     diagnostic: /^Middle frame time must round strictly between the first and last requested frames at 24 fps\.$/,

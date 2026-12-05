@@ -1,3 +1,14 @@
+export function hasOnlyH3MaxStartOrEndFrames(
+  engineId: string | null | undefined,
+  mode: string,
+  hasMedia: (fieldId: string) => boolean,
+): boolean {
+  return engineId === 'minimax-h3-max'
+    && mode === 'ref2v'
+    && (hasMedia('image_url') || hasMedia('end_image_url'))
+    && !['middle_image_url', 'reference_image_urls', 'reference_video_urls', 'reference_audio_urls', 'reference_conditions'].some(hasMedia);
+}
+
 export type H3ReferenceCondition = {type:'image'|'video'|'audio';url:string};
 /** Reference order is a complete permutation of owned modality slots, e.g. video1,image1.
  * No URLs enter through this scalar control. Provider reference_conditions and legacy lists

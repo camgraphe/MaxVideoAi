@@ -8,6 +8,8 @@ import { hasPromptDirectedNativeAudio } from '@/lib/prompt-directed-audio';
 import { gptImage26ReferenceFailure, isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { isFluxLtxSourceOperation } from '@/lib/flux-ltx-operations';
 import { isH3SourceOperation } from '@/lib/h3-source-operations';
+import { generationIssues } from '@/lib/generation-issue-guidance';
+import { hasOnlyH3MaxStartOrEndFrames } from '@/lib/h3-reference-controls';
 import { validateLumaCanonicalShape } from './generation-luma-shape';
 import { validateOwnedKlingElements, isElementReference } from '@/lib/kling-owned-elements';
 import { resolveVideoOperationEngine, validateKlingEditSourceDimensions } from '@/lib/video-operation';
@@ -1046,6 +1048,11 @@ function validateReferences(
       counts.set(field, (counts.get(field) ?? 0) + 1);
     }
   }
+  if (hasOnlyH3MaxStartOrEndFrames(candidate.engine.id, request.mode,
+    (fieldId) => selectedFields.some((fields) => fields.some((field) => field.id === fieldId)))) {
+    throw new ActionableReferenceCapabilityError(generationIssues.h3MaxFrameOnly.en);
+  }
+
   const possibleFields = new Set(
     request.references.flatMap((reference) =>
       fieldsForReference(request, candidate, reference, null)),

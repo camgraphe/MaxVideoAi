@@ -29,8 +29,9 @@ const workflowCopy = { generateVideo: 'Generate', removeAudioToUnlock: 'Remove a
 const original = { id: 'owned-source', fieldId: 'video_url', kind: 'video', name: 'Owned source.mp4', type: 'video/mp4', size: 1000, status: 'ready', assetId: 'owned-source', durationSec: 4.25, url: 'https://example.test/exact-original.mp4', previewUrl: 'https://example.test/display-preview.mp4' };
 function Fixture() {
   const [engine, setEngine] = useState(globalThis.seedanceFixtureEngine);
-  const [form, setForm] = useState(() => coerceFormState(engine, 't2v', null));
-  const [inputAssets, setInputAssets] = useState({});
+  const startFrame = globalThis.workspaceStartFrame;
+  const [form, setForm] = useState(() => coerceFormState(engine, startFrame ? 'ref2v' : 't2v', null));
+  const [inputAssets, setInputAssets] = useState(() => startFrame ? { image_url: [startFrame] } : {});
   const [prompt, setPrompt] = useState('Change the lighting while preserving the camera movement.');
   const [captured, setCaptured] = useState(null);
   const [quoted, setQuoted] = useState(true);
@@ -48,6 +49,7 @@ function Fixture() {
     <button onClick={() => setRejected(true)}>Reject quote fixture</button><button onClick={() => setRejected(false)}>Accept quote fixture</button><button onClick={() => setQuoted(false)}>Missing Edit tariff fixture</button><button onClick={() => setQuoted(true)}>Restore Edit quote fixture</button>
     <WorkspaceComposerSurface {...mode} sourceAccount={account} form={form} setForm={setForm} prompt={prompt} setPrompt={setPrompt} negativePrompt="" setNegativePrompt={noop}
       price={quoted ? quote.price : null} currency="USD" isPricing={quote.isPricing} isSubmitting={false} preflight={rejected ? {ok:false,error:'Fixture rejected'} : quoted ? quote.preflight : null} preflightError={quoted ? quote.preflightError : 'Quote unavailable'} pendingGenerations={[]}
+      referenceModeGuidance={quote.referenceModeGuidance}
       startRender={() => setCaptured({ mode: mode.submissionMode, resolution: form.resolution, inputs: buildWorkspacePreflightInputs(inputAssets) })}
       inputSchemaSummary={schema.inputSchemaSummary} inputAssets={inputAssets} workflowCopy={workflowCopy} guestUploadLockedReason={null} uiLocale="en"
       handleAssetAdd={noop} handleAssetRemove={(field,index) => setInputAssets(current => ({ ...current, [field.id]: (current[field.id] ?? []).filter((_,i) => i !== index) }))}
@@ -272,6 +274,52 @@ test('real workspace source selection enables Edit and preserves unavailable sav
         }
       }
     }
+    await t.test('H3 Max switches to Image to Video with the original start image and a fresh quote', async () => {
+      await page.setViewportSize({ width: 390, height: 900 });
+      await page.goto('http://127.0.0.1:' + address.port + '/app');
+      const engine = getBaseEnginesByCategory('video').find(({ id }) => id === 'minimax-h3-max')!;
+      const frame = {
+        id: 'start-frame', assetId: 'start-frame', fieldId: 'image_url', kind: 'image',
+        name: 'Start frame.png', type: 'image/png', size: 1000, width: 768, height: 768, status: 'ready',
+        url: 'https://example.test/original.png', previewUrl: 'https://example.test/preview.png',
+      };
+      await page.evaluate(({ engine, frame }) => {
+        Object.assign(globalThis, {
+          seedanceFixtureEngine: engine,
+          workspaceStartFrame: frame,
+          process: { env: { NODE_ENV: 'production' } },
+        });
+      }, { engine, frame });
+      const quotedModes: string[] = [];
+      const recordQuote = (request: import('@playwright/test').Request) => {
+        if (request.url().endsWith('/api/preflight')) quotedModes.push(request.postDataJSON().mode);
+      };
+      page.on('request', recordQuote);
+      try {
+        await page.addScriptTag({ url: 'http://127.0.0.1:' + address.port + '/fixture.js' });
+        const switchMode = page.getByRole('button', { name: /Image.*Video/i });
+        const generate = page.locator('.app-generation-action');
+        await expect(page.locator('[data-mode]')).toHaveText('ref2v');
+        await expect(switchMode).toBeVisible();
+        await expect(generate).toBeDisabled();
+        await expect(page.locator('[data-quote]')).toHaveText('null');
+
+        await switchMode.click();
+        await expect(page.locator('[data-mode]')).toHaveText('i2v');
+        await expect(switchMode).toHaveCount(0);
+        await expect(page.locator('[data-quote]')).toContainText('"total":123');
+        await expect(generate).toBeEnabled();
+        await generate.click();
+        const request = JSON.parse(await page.locator('[data-captured]').innerText());
+        assert.equal(request.mode, 'i2v');
+        assert.equal(request.inputs[0].slotId, 'image_url');
+        assert.equal(request.inputs[0].assetId, frame.assetId);
+        assert.equal(request.inputs[0].url, frame.url);
+        assert.deepEqual(quotedModes, ['i2v']);
+      } finally {
+        page.off('request', recordQuote);
+      }
+    });
     assert.deepEqual(errors, []);
     t.diagnostic(`Chromium ${browser.version()}: six Seedance/Kling variants preserve exact source capture; ${catalogCases} source workflows across the entire public video catalog pass on desktop/mobile.`);
   } finally {

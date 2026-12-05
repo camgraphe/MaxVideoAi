@@ -14,6 +14,19 @@ test('MiniMax H3 Max rejects image-to-video without either frame', () => {
   }), /start or end image/i);
 });
 
+test('MiniMax H3 Max routes start and end images alone through image-to-video', () => {
+  const withFrames = {
+    prompt: 'The still life starts to move.',
+    imageUrl: 'https://example.test/first.png',
+    endImageUrl: 'https://example.test/last.png',
+  };
+  assert.throws(() => buildMinimaxH3MaxFalRequest({ ...withFrames, mode: 'ref2v' }), /Image → Video/);
+  const image = buildMinimaxH3MaxFalRequest({ ...withFrames, mode: 'i2v' });
+  assert.equal(image.model, 'minimax/h3-max/image-to-video');
+  assert.equal(image.requestBody.image_url, withFrames.imageUrl);
+  assert.equal(image.requestBody.end_image_url, withFrames.endImageUrl);
+});
+
 test('MiniMax H3 Max rejects reference media outside image, video, and audio', () => {
   assert.throws(() => buildMinimaxH3MaxFalRequest({
     mode: 'ref2v',

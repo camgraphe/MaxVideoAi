@@ -95,6 +95,7 @@ type WorkspaceComposerSurfaceProps = {
   isPricing: boolean;
   isSubmitting: boolean;
   preflightError: ComposerProps['error'];
+  referenceModeGuidance?: string | null;
   videoDurationBlocked?: boolean;
   referenceUploadStatus?: ReferenceUploadStatus;
   preflight: ComposerProps['preflight'];
@@ -225,6 +226,7 @@ export function WorkspaceComposerSurface({
   isPricing,
   isSubmitting,
   preflightError,
+  referenceModeGuidance,
   videoDurationBlocked = false,
   referenceUploadStatus,
   preflight,
@@ -574,8 +576,22 @@ export function WorkspaceComposerSurface({
               }
             : null
         }
-        disableGenerate={videoDurationBlocked || Boolean(klingV4Error) || Boolean(modeUnavailableMessage) || quoteUnavailable || draftSettingsLocked || multiPromptInvalid || audioWorkflowUnsupported || Boolean(klingO3UnsupportedVideoReason)}
-        beforeAssets={<VideoOperationSelector locale={uiLocale} engine={selectedEngine} mode={submissionMode} form={form} setForm={setForm} />}
+        disableGenerate={Boolean(referenceModeGuidance) || videoDurationBlocked || Boolean(klingV4Error) || Boolean(modeUnavailableMessage) || quoteUnavailable || draftSettingsLocked || multiPromptInvalid || audioWorkflowUnsupported || Boolean(klingO3UnsupportedVideoReason)}
+        beforeAssets={
+          <>
+            <VideoOperationSelector locale={uiLocale} engine={selectedEngine} mode={submissionMode} form={form} setForm={setForm} />
+            {referenceModeGuidance ? (
+              <div className="flex flex-wrap items-center gap-2 rounded-input border border-border px-3 py-2">
+                <p role="status" className="min-w-[12rem] flex-1 text-[13px] text-text-secondary">{referenceModeGuidance}</p>
+                {selectedEngine.modes.includes('i2v') && !getEngineModeUnavailableMessage(selectedEngine, 'i2v', uiLocale) ? (
+                  <Button type="button" size="sm" variant="outline" onClick={() => handleComposerModeToggle('i2v')}>
+                    {getLocalizedModeLabel('i2v', uiLocale)}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+          </>
+        }
         sourceControl={ownedGenerationRequired ?
               <OwnedGenerationSourcePicker compact authAction={referenceAuthAction} key={`${sourceAccount?.userId ?? ''}:${form.operation ?? 'luma-extend'}`} account={sourceAccount}
                 operation={form.operation === 'flux-draft-enhance' ? 'flux-draft-enhance' : 'luma-extend'} locale={uiLocale}

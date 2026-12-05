@@ -64,6 +64,23 @@ test('duration validation disables the workspace action without disabling guest 
   }
 });
 
+test('H3 Max reference guidance offers Image to Video and disables Generate', () => {
+  const controls = { available: false, selected: false, phase: 'setup', live: true, toggle: noop, generate: noop } as const;
+  const notice = 'Use Image → Video to animate your start image.';
+  const dom = composer('minimax-h3-max', controls, 'ref2v', 1, {
+    price: null, referenceModeGuidance: notice,
+  });
+  try {
+    const { document } = dom.window;
+    const hint = [...document.querySelectorAll('[role="status"]')].find(element => element.textContent === notice);
+    const action = hint?.parentElement?.querySelector('button');
+    assert.match(action?.textContent ?? '', /Image.*Video/i);
+    assert.equal(action?.type, 'button');
+    assert.equal(document.querySelector<HTMLButtonElement>('.app-generation-action')?.disabled, true);
+    assert.equal(document.querySelector('[role="alert"]'), null);
+  } finally { dom.window.close(); }
+});
+
 test('Kling empty subject builder is optional on the first composer render', () => {
   const controls = { available: false, selected: false, phase: 'setup', live: true, toggle: noop, generate: noop } as const;
   const dom = composer('kling-o3-pro', controls, 'i2v', 1, {
