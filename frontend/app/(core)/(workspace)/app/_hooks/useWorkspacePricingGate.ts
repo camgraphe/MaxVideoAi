@@ -9,6 +9,9 @@ import { dispatchGaEvent } from '@/lib/analytics/ga-events';
 import { classifyTopupFailure } from '@/lib/analytics/topup-failure';
 import { getVideoExcerptLimits, mediaExcerptNeedsSelection } from '@/lib/video-excerpt';
 import { getEngineModeUnavailableMessage } from '@/lib/engine-mode-availability';
+import { getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
+import { generationIssues } from '@/lib/generation-issue-guidance';
+import { hasOnlyH3MaxStartOrEndFrames } from '@/lib/h3-reference-controls';
 import { getVideoWorkflowSourceField, getVideoWorkflowSourceState, isVideoSourceWorkflow } from '@/lib/video-source-workflow';
 import { formatRateLimitMessage } from '@/lib/wallet/rate-limit-message';
 import type { KlingElementState } from '@/components/KlingElementsBuilder';
@@ -57,6 +60,7 @@ type UseWorkspacePricingGateOptions = {
 type UseWorkspacePricingGateResult = {
   preflight: PreflightResponse | null;
   preflightError: string | undefined;
+  referenceModeGuidance: string | null;
   videoDurationBlocked: boolean;
   referenceUploadStatus: ReferenceUploadStatus;
   isPricing: boolean;
@@ -114,6 +118,11 @@ export function useWorkspacePricingGate({
   const elementError = elementValidation && !elementValidation.ok ? elementValidation.message
     : isKlingV4FalQueueEngineId(selectedEngine?.id) ? getWorkspaceKlingV4MediaError({ engineId: selectedEngine?.id, mode: submissionMode, inputAssets, klingElements, locale }) : null;
   const modeUnavailableMessage = getEngineModeUnavailableMessage(selectedEngine, submissionMode, locale);
+  const referenceModeGuidance = !referenceUploadStatus && !modeUnavailableMessage
+    && hasOnlyH3MaxStartOrEndFrames(selectedEngine?.id, submissionMode,
+      (fieldId) => inputAssets[fieldId]?.some((asset) => asset?.status === 'ready') === true)
+    ? getKnownGenerationFailureMessage({ failureCode: generationIssues.h3MaxFrameOnly.code, locale })
+    : null;
   const waitingForExcerpt = selectedEngine && mediaExcerptNeedsSelection(selectedEngine, submissionMode, inputAssets);
   const ownedGenerationRequired = (selectedEngine?.id === 'luma-ray-3-2' && submissionMode === 'extend') || form?.operation === 'flux-draft-enhance';
   const waitingForVideoSource = (ownedGenerationRequired && !form?.extraInputValues.source_job_id) || isVideoSourceWorkflow(submissionMode)
@@ -123,7 +132,7 @@ export function useWorkspacePricingGate({
     engine: selectedEngine, mode: submissionMode, inputAssets, outputDurationSec: effectiveDurationSec, locale,
   });
   const { preflight, preflightError: quoteError, videoDurationBlocked: serverVideoDurationBlocked, setPreflightError, isPricing, price, currency } = useWorkspacePreflightQuote({
-    request: form && selectedEngine && !referenceUploadStatus && !modeUnavailableMessage && !waitingForVideoSource && !waitingForExcerpt && !elementError && !videoDurationError ? buildWorkspacePreflightRequest({
+    request: form && selectedEngine && !referenceUploadStatus && !modeUnavailableMessage && !waitingForVideoSource && !waitingForExcerpt && !elementError && !referenceModeGuidance && !videoDurationError ? buildWorkspacePreflightRequest({
       form, selectedEngine, memberTier, supportsAudioToggle,
       effectiveDurationSec, voiceControlEnabled, submissionMode, inputAssets, klingElements,
     }) : null,
@@ -253,6 +262,7 @@ export function useWorkspacePricingGate({
     () => ({
       preflight,
       preflightError,
+      referenceModeGuidance,
       videoDurationBlocked,
       referenceUploadStatus,
       isPricing,
@@ -299,6 +309,7 @@ export function useWorkspacePricingGate({
       isTopUpLoading,
       preflight,
       preflightError,
+      referenceModeGuidance,
       videoDurationBlocked,
       referenceUploadStatus,
       price,

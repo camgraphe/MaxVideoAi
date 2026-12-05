@@ -4,6 +4,8 @@ import { isFluxLtxSourceOperation, validateFluxLtxSource } from '@/lib/flux-ltx-
 import { resolveOwnedFluxDraftSource } from '@/server/flux-draft-cache-store';
 import { fluxDraftQuoteBinding } from '@/server/flux-draft-cache';
 import { isH3SourceOperation, validateH3Source } from '@/lib/h3-source-operations';
+import { generationIssues } from '@/lib/generation-issue-guidance';
+import { hasOnlyH3MaxStartOrEndFrames } from '@/lib/h3-reference-controls';
 import { resolveOwnedLumaGenerationSource, lumaLineageQuoteBinding } from '@/server/agent-api/generation-luma-lineage';
 import { buildLumaAgentsVideoPayload } from '@/server/video-providers/luma-agents/payload';
 import { validateExtraInputValues } from '@/app/api/generate/_lib/extra-input-values';
@@ -274,6 +276,12 @@ export async function resolveAdmittedMediaAwarePreflight(
       'PREFLIGHT_REQUEST_INVALID',
       'Invalid preflight request.',
     );
+  }
+
+  if (hasOnlyH3MaxStartOrEndFrames(engine.id, request.mode,
+    (fieldId) => request.inputs?.some((input) => input.slotId === fieldId) === true)) {
+    const guidance = generationIssues.h3MaxFrameOnly;
+    return mediaPricingFailure(guidance.code, guidance.en, { field: 'references' });
   }
 
   const needsLumaSourceTiming = isLumaSourceVideoMode(engine.id, request.mode);

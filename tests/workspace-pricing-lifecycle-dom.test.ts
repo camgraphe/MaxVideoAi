@@ -111,6 +111,45 @@ test(`${id}: Modify prices only a ready source and removes the previous quote im
   } finally { await f.dispose(); }
 });
 }
+
+test('H3 Max guides a lone start frame to image-to-video and resumes pricing after either correction', async () => {
+  const f = await mount();
+  try {
+    const engine = listFalEngines().find(entry => entry.id === 'minimax-h3-max')!.engine;
+    const frame = {
+      id: 'start-frame', fieldId: 'image_url', kind: 'image', name: 'start.png',
+      type: 'image/png', size: 1, url: 'https://example.com/start.png',
+      previewUrl: 'https://example.com/start.png', status: 'ready',
+    } as const;
+    const frames = { image_url: [frame] };
+    const refForm = coerceFormState(engine, 'ref2v', null);
+    await f.update({ locale: 'fr', selectedEngine: engine, submissionMode: 'ref2v', form: refForm, inputAssets: frames });
+    assert.match(f.current.referenceModeGuidance ?? '', /Image → vidéo/);
+    await f.tick();
+    assert.equal(f.requests.length, 0);
+    assert.equal(f.current.price, null);
+
+    const reference = { ...frame, id: 'reference', fieldId: 'reference_image_urls' };
+    await f.update({ inputAssets: { ...frames, reference_image_urls: [reference] } });
+    assert.equal(f.current.referenceModeGuidance, null);
+    await f.tick();
+    assert.equal(f.requests.length, 1);
+    await f.respond(0);
+    assert.equal(f.current.price, 1.25);
+
+    await f.update({ inputAssets: frames });
+    masked(f);
+    await f.tick();
+    assert.equal(f.requests.length, 1);
+    await f.update({ submissionMode: 'i2v', form: coerceFormState(engine, 'i2v', null) });
+    assert.equal(f.current.referenceModeGuidance, null);
+    await f.tick();
+    assert.equal(f.requests.length, 2);
+    await f.respond(1);
+    assert.equal(f.current.price, 1.25);
+  } finally { await f.dispose(); }
+});
+
 test('Edit availability immediately revokes its quote and requests a fresh quote when restored', async () => {
   const f = await mount();
   try {

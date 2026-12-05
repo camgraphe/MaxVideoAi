@@ -362,6 +362,7 @@ export function WorkspaceAppReadyView({
             isPricing={draftWorkflow.selected ? draftWorkflow.isPricing : isPricing}
             isSubmitting={generation.isSubmitting || draftWorkflow.pending}
             preflightError={draftWorkflow.selected ? draftWorkflow.error ?? undefined : preflightError}
+            referenceModeGuidance={pricing.referenceModeGuidance}
             videoDurationBlocked={!draftWorkflow.selected && pricing.videoDurationBlocked}
             referenceUploadStatus={pricing.referenceUploadStatus}
             preflight={draftWorkflow.selected ? draftWorkflow.preflight : preflight}

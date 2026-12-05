@@ -174,6 +174,19 @@ test('reference keyframes and complete cross-modality order reach the exact mutu
 
 import { validateCanonicalGenerationCapabilities } from '../frontend/src/server/agent-api/generation-capability-validation';
 import { buildPaidVideoRequestBody } from '../frontend/src/server/agent-api/paid-video-request-body';
+test('canonical H3 Max capability validation guides a lone start frame before pricing', () => {
+  const request = normalizeGenerationRequest({
+    surface: 'video', engineId: 'minimax-h3-max', mode: 'ref2v', prompt: 'Animate the still',
+    settings: { durationSec: 5, resolution: '768P', aspectRatio: 'auto' },
+    references: [{ kind: 'asset', assetId: 'ma_00000000000000000000000000000001', role: 'first_frame' }],
+  });
+  const engine = MINIMAX_H3_MAX_ENGINE;
+  assert.throws(() => validateCanonicalGenerationCapabilities(request, {
+    engine, surface: 'video', publicModes: ['ref2v'], modeCaps: engine.modeCaps!,
+  }), (error: unknown) => error instanceof Error && 'userMessage' in error
+    && typeof error.userMessage === 'string' && /Image → Video/.test(error.userMessage));
+});
+
 test('canonical references survive capability validation and paid-body materialization with middle-frame controls',()=>{
  const roles=['first_frame','middle_frame','last_frame','reference'] as const;
  const refs=roles.map((role,index)=>({kind:'asset' as const,assetId:`ma_${String(index+1).padStart(32,'0')}`,role}));

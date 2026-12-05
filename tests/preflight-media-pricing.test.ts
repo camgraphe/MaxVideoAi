@@ -181,6 +181,28 @@ test('configured preflight rejects client media scalars even when an engine is a
   assert.equal(result.error?.code, 'PRICING_MEDIA_FACTS_UNTRUSTED');
 });
 
+
+test('H3 Max reference preflight explains a lone start frame before reading media or quoting', async () => {
+  const engine = MINIMAX_H3_MAX_ENGINE;
+  const result = await resolveMediaAwarePreflight({
+    userId: 'pricing-user',
+    request: {
+      ...requestFor(engine, 'ref2v'),
+      resolution: '768P',
+      inputs: [{ assetId: 'start-frame', slotId: 'image_url', kind: 'image',
+        url: 'https://media.maxvideoai.com/user-assets/pricing-user/start.png' }],
+    },
+  }, {
+    getConfiguredEngineFn: async () => engine,
+    processAttachmentsFn: async () => assert.fail('A start frame alone must not need a reference media read'),
+    computeConfiguredPreflightFn: async () => assert.fail('A start frame alone must not get a reference quote'),
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(result.error?.code, 'H3_MAX_REFERENCE_REQUIRED');
+  assert.match(result.error?.message ?? '', /Image → Video/);
+});
+
 test('public preflight rejects client-declared H3 Max reference-token facts', async () => {
   const result = await computeConfiguredPreflight({
     engine: 'minimax-h3-max',

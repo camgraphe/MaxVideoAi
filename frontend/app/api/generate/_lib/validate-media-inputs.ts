@@ -1,5 +1,7 @@
 import type { Mode } from '../../../../fixtures/engineCaps';
 import type { EngineInputSchema } from '@/types/engines';
+import { generationIssues } from '@/lib/generation-issue-guidance';
+import { hasOnlyH3MaxStartOrEndFrames } from '@/lib/h3-reference-controls';
 import { VIDEO_MEDIA_FIELD_CANDIDATES } from '@/lib/video-input-schema';
 import {
   evaluateReferenceBudget,
@@ -603,6 +605,11 @@ function validateRef2vInputs(engineId: string, payload: Record<string, unknown>)
   const endImageUrls = normalizeStringArray(payload['end_image_url']);
   const hasH3MaxFrame = engineId === 'minimax-h3-max'
     && (normalizeStringArray(payload['image_url']).length > 0 || endImageUrls.length > 0);
+  if (!imageUrls.length && !videoUrls.length && !audioUrls.length
+    && hasOnlyH3MaxStartOrEndFrames(engineId, 'ref2v', (fieldId) => normalizeStringArray(payload[fieldId]).length > 0)) {
+    const guidance = generationIssues.h3MaxFrameOnly;
+    return { ok: false, error: { code: guidance.code, field: 'references', message: guidance.en } };
+  }
   const imageFieldId = schemaImageUrls.length
     ? configured.imageFieldId
     : referenceImageUrls.length ||

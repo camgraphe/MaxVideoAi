@@ -91,6 +91,22 @@ test('MiniMax H3 Max accepts a timed middle frame with both ends and two charact
   assert.deepEqual(result.payload.reference_image_urls, h3ReferenceSlots.reference_image_urls);
 });
 
+
+test('MiniMax H3 Max rejects a start image by itself in reference mode before billing', () => {
+  const result = buildGenerateValidationPayload({
+    ...h3ReferenceParams,
+    lastFrameUrl: null,
+    normalizedReferenceImages: [],
+    referenceValuesByField: { image_url: h3KeyframeSlots.image_url },
+    referenceMediaItems: h3ReferenceParams.referenceMediaItems.filter(({ fieldId }) => fieldId === 'image_url'),
+  });
+
+  if (result.ok) assert.fail('A start image alone must not reach Fal reference-to-video');
+  assert.equal(result.status, 400);
+  assert.equal(result.body.error, 'H3_MAX_REFERENCE_REQUIRED');
+  assert.match(String(result.body.message), /Image → Video/);
+});
+
 test('MiniMax H3 Max keyframes satisfy the reference requirement by themselves', () => {
   const result = buildGenerateValidationPayload({
     ...h3ReferenceParams,
