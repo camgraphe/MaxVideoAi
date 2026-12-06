@@ -29,6 +29,11 @@ const smokeRoutes: SmokeRoute[] = [
     section: 'Wallet credits, generation charges and refunds.',
   },
   {
+    path: '/admin/mcp/openai',
+    heading: 'Plugin OpenAI',
+    section: 'Appel au même outil réussi sous 30 min',
+  },
+  {
     path: '/admin/video-seo',
     heading: 'Video SEO watch pages',
     section: 'Eligible for the video sitemap',

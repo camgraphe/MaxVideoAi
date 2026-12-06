@@ -1,6 +1,20 @@
 export const VIDEO_IMAGE_CLARIFICATION =
   'Ask once before preparation if context leaves a frame or image trade-off undecided.';
 
+export const VIDEO_FRAME_IMAGE_GUIDANCE =
+  'This image-to-video setup needs a frame image. Reuse an image already imported for this request in the intended frame role supported by the model. '
+  + 'If the image is missing, ask for it and import it. Validate the original model selection and settings with that image before showing a price.';
+
+export function isImageToVideoWithoutReferences(request: {
+  surface: string;
+  mode: string;
+  references: readonly unknown[];
+}): boolean {
+  return request.surface === 'video'
+    && (request.mode === 'i2v' || request.mode === 'i2v_standard')
+    && request.references.length === 0;
+}
+
 /** Assistant default for a new clip. The selected model still owns roles, combinations and limits. */
 export const VIDEO_IMAGE_ROLE_GUIDE =
   'For a video, use images as visual references for one shot by default (ref2v/reference where supported). '

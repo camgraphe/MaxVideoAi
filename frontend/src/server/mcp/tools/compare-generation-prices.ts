@@ -8,6 +8,7 @@ import { CANONICAL_GENERATION_MODES } from "@/server/agent-api/generation-types"
 import type { AgentPrincipal } from "@/server/agent-api/principal";
 import type { MaxVideoAiMcpServices } from "@/server/mcp/server";
 import { omitNullishToolInput } from "@/server/mcp/optional-tool-input";
+import { normalizeMcpFrameReference } from "@/server/mcp/reference-tool-input";
 import { runAgentTool } from "@/server/mcp/tool-result";
 import { compareGenerationPricesOutputSchema } from "@/server/mcp/output-schemas/price-comparison";
 import { canonicalSettingsSchema } from "./prepare-generation";
@@ -127,12 +128,9 @@ export function registerCompareGenerationPricesTool(
             settings: input.settings
               ? omitNullishToolInput(input.settings)
               : {},
-            references: (input.references ?? []).map((ref) => ({
-              kind: ref.kind,
-              assetId: ref.assetId,
-              role: ref.role,
-              ...(ref.slot === null ? {} : { slot: ref.slot }),
-            })),
+            references: (input.references ?? []).map(({ slot, ...reference }) =>
+              normalizeMcpFrameReference(slot === null ? reference : { ...reference, slot }),
+            ),
             ...(input.baselineModelId
               ? { baselineModelId: input.baselineModelId }
               : {}),

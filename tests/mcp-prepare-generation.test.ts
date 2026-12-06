@@ -5,6 +5,7 @@ import type * as TypeScript from '../frontend/node_modules/typescript';
 import test from 'node:test';
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
 import { listFalEngines } from '../frontend/src/config/falEngines';
@@ -32,6 +33,7 @@ import {
   createMaxVideoAiMcpServer,
   type MaxVideoAiMcpServices,
 } from '../frontend/src/server/mcp/server';
+import { registerPrepareGenerationTool } from '../frontend/src/server/mcp/tools/prepare-generation';
 
 const principal: AgentPrincipal = {
   userId: 'user-1',
@@ -306,6 +308,58 @@ async function expectAgentError(
     return true;
   });
 }
+
+test('the published preparation tool resumes an imported Seedance starting image with a zero slot', async t => {
+  const frame = {kind: 'asset' as const, assetId: 'owned-first-image', role: 'first_frame' as const};
+  const { deps, captures } = baseDependencies({
+    listPublicEngines: async () => [registryCapability('seedance-2-5')],
+    resolveGenerationReferences: async (request, actor) => {
+      assert.equal(actor.userId, principal.userId);
+      assert.deepEqual(request.references, [frame]);
+      return [{assetId: frame.assetId, mediaKind: 'image', role: frame.role,
+        storageUrl: 'https://cdn.maxvideoai.com/test-reference.png', mimeType: 'image/png',
+        width: 1280, height: 720, sizeBytes: 1200}];
+    },
+  });
+  const server = new McpServer({name: 'prepare-reference-test', version: '1'});
+  registerPrepareGenerationTool(server, principal, {
+    getAccountStatus: async () => { throw new Error('unexpected account status call'); },
+    getModelDetails: async () => { throw new Error('unexpected model details call'); },
+    listModels: async () => [],
+    recommendModels: async () => ({recommendations: [], nextAction: 'clarify_requirements'}),
+    prepareGeneration: (input, owner) => prepareGeneration(input, owner, deps),
+  }, 'openai-directory');
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({name: 'prepare-reference-replay', version: '1'});
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  t.after(async () => { await client.close(); await server.close(); });
+
+  const args = {...videoInput, engineId: 'seedance-2-5', mode: 'i2v',
+    settings: {durationSec: 12, resolution: '720p', outputFormat: 'mp4'}};
+  const prepare = (references: Array<typeof frame & {slot: number}>) =>
+    client.callTool({name: 'prepare_generation', arguments: {...args, references}});
+  const missing = await prepare([]);
+  assert.equal(missing.isError, true);
+  const missingError = missing.structuredContent?.error as {code: string; nextAction: unknown};
+  assert.equal(missingError.code, 'REFERENCE_REQUIRED');
+  assert.deepEqual(missingError.nextAction, {type: 'add_frame_image', field: 'references'});
+
+  const invalid = await prepare([{...frame, slot: 1}]);
+  assert.equal(invalid.isError, true);
+  const invalidError = invalid.structuredContent?.error as {code: string; nextAction: unknown};
+  assert.equal(invalidError.code, 'PARAMETER_INVALID');
+  assert.deepEqual(invalidError.nextAction, {type: 'remove_reference_slot', field: 'references.slot'});
+  assert.equal(captures.priced.length, 0);
+  assert.equal(captures.inserted.length, 0);
+
+  const ready = await prepare([{...frame, slot: 0}]);
+  assert.ok(!ready.isError, JSON.stringify(ready.structuredContent));
+  assert.equal(ready.structuredContent?.quoteId, quoteId);
+  assert.equal(captures.inserted.length, 1);
+  assert.deepEqual(captures.priced[0].references, [frame]);
+  assert.equal(captures.priced[0].settings.durationSec, 12);
+});
 
 test('Veo rejects unsupported reference hosts before pricing or persisting a payable quote', async () => {
   for (const host of ['cloud.inference.sh', 'tempfile.redpandaai.co']) {
@@ -739,6 +793,22 @@ test('real provider cross-field constraints reject Hailuo end-frame 512P and Lum
     assert.equal(captures.events.includes('pricing'), false);
     assert.equal(captures.inserted.length, 0);
   }
+});
+
+test('a missing image does not hide an incompatible Luma loop setting from preparation', async () => {
+  const engineId = 'luma-ray-3-2';
+  const { deps, captures } = baseDependencies({
+    listPublicEngines: async () => [registryCapability(engineId)],
+  });
+  await assert.rejects(prepareGeneration({
+    ...videoInput, engineId, mode:'i2v',
+    settings:{durationSec:10, resolution:'720p', aspectRatio:'16:9', loop:true},
+  }, principal, deps), {
+    code:'PARAMETER_INVALID',
+    message:/field "loop"/,
+  });
+  assert.equal(captures.priced.length, 0);
+  assert.equal(captures.inserted.length, 0);
 });
 
 test('request-aware provider readiness rejects an unavailable routed provider before pricing', async () => {
@@ -1632,6 +1702,7 @@ const prepareAdapterImports = new Set([
   '@modelcontextprotocol/sdk/server/mcp.js', 'zod/v4',
   '@/server/agent-api/principal', '@/server/agent-api/generation-types',
   '@/server/mcp/server', '@/server/mcp/optional-tool-input', '@/server/mcp/tool-result',
+  '@/server/mcp/reference-tool-input',
   '@/server/mcp/output-schemas/tool-errors', '@/server/mcp/output-schemas/generation',
   '@/server/mcp/distribution-profile',
   '@/lib/video-operation', '@/lib/generation-reference-limits',
@@ -1644,6 +1715,7 @@ function assertPrepareAdapterBoundary(source: string): void {
         `Unexpected adapter dependency: ${node.moduleSpecifier.getText(tree)}`);
       const pureSchemaOwner = node.moduleSpecifier.text === '@/lib/video-operation' ? 'VIDEO_OPERATIONS'
         : node.moduleSpecifier.text === '@/lib/generation-reference-limits' ? 'MAX_GENERATION_REFERENCES'
+        : node.moduleSpecifier.text === '@/server/mcp/reference-tool-input' ? 'normalizeMcpFrameReference'
         : node.moduleSpecifier.text === '@/server/mcp/output-schemas/tool-errors' ? 'withPublishedPrepareErrors'
         : node.moduleSpecifier.text === '@/server/mcp/output-schemas/generation' ? 'prepareGenerationOutputSchema'
         : node.moduleSpecifier.text === '@/server/mcp/distribution-profile' ? 'McpDistributionProfile' : null;
@@ -1652,7 +1724,7 @@ function assertPrepareAdapterBoundary(source: string): void {
           && node.importClause.namedBindings && ts.isNamedImports(node.importClause.namedBindings)
           && node.importClause.namedBindings.elements.length === 1
           && (node.importClause.namedBindings.elements[0].propertyName?.text ?? node.importClause.namedBindings.elements[0].name.text) === pureSchemaOwner,
-          'Only the reviewed schema symbol or distribution type may cross this adapter boundary');
+          'Only the reviewed symbol may cross this adapter boundary');
         if (pureSchemaOwner === 'McpDistributionProfile') {
           assert.ok(node.importClause.isTypeOnly, 'Distribution-profile access must remain type-only');
         }

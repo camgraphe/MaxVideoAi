@@ -8,6 +8,7 @@ import { generationOperationQuoteBinding } from './generation-operation-facts';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
 import { toEngineGenerationMode } from './generation-mode-aliases';
 import {videoDurationPolicy} from '@/lib/video-workflow-capabilities';
+import { isImageToVideoWithoutReferences, VIDEO_FRAME_IMAGE_GUIDANCE } from '@/lib/video-image-intent';
 import { seedanceWorkflowCandidate } from './seedance-workflow-capabilities';
 import { resolveAgentSeedanceWorkflow, seedanceWorkflowQuoteBinding } from './seedance-workflow';
 import {retireMembershipPricing} from '@/lib/membership-policy';
@@ -219,7 +220,18 @@ export async function readGenerationPricing(request: CanonicalGenerationRequest,
   if (!candidate.publicModes.includes(request.mode)) {
     throw new AgentApiError('MODE_UNSUPPORTED', 'The selected model does not support this mode.');
   }
-  if (!finalFacts) validateGenerationPricingCapabilities(request, candidate);
+  if (!finalFacts) {
+    try {
+      validateGenerationPricingCapabilities(request, candidate);
+    } catch (error) {
+      if (principal.authMethod === 'oauth' && error instanceof AgentApiError && error.code === 'REFERENCE_REQUIRED'
+        && isImageToVideoWithoutReferences(request)) {
+        throw new AgentApiError('REFERENCE_REQUIRED', VIDEO_FRAME_IMAGE_GUIDANCE, false,
+          { type: 'add_frame_image', field: 'references' });
+      }
+      throw error;
+    }
+  }
   validateRepresentablePricingFacts(request);
   assertGenerationReferenceUrls(request);
   let resolvedReferences: ResolvedReference[] = [];

@@ -10,6 +10,8 @@ import { isFluxLtxSourceOperation } from '@/lib/flux-ltx-operations';
 import { isH3SourceOperation } from '@/lib/h3-source-operations';
 import { generationIssues } from '@/lib/generation-issue-guidance';
 import { hasOnlyH3MaxStartOrEndFrames } from '@/lib/h3-reference-controls';
+import { isImageToVideoWithoutReferences } from '@/lib/video-image-intent';
+import { LumaAgentsError } from '@/server/video-providers/luma-agents/errors';
 import { validateLumaCanonicalShape } from './generation-luma-shape';
 import { validateOwnedKlingElements, isElementReference } from '@/lib/kling-owned-elements';
 import { resolveVideoOperationEngine, validateKlingEditSourceDimensions } from '@/lib/video-operation';
@@ -546,6 +548,7 @@ function validateVideoExecutionConstraints(
   request: CanonicalGenerationRequest,
   candidate: AgentPublicGenerationEngine,
   options: GenerationCapabilityValidationOptions,
+  settingsOnly = false,
 ): void {
   const payload = buildProviderConstraintPayload(request, candidate, options);
   // Asset modality is unavailable during initial canonical ingress. Keep all other
@@ -560,7 +563,12 @@ function validateVideoExecutionConstraints(
     normalizedMode: toEngineGenerationMode(request.engineId, request.mode),
     payload,
   });
-  if (!provider.ok) fail(provider.error.field ?? 'settings');
+  if (!provider.ok) {
+    const field = provider.error.field;
+    if (!settingsOnly || (field && Object.hasOwn(payload, field) && payload[field] !== undefined)) {
+      fail(field ?? 'settings');
+    }
+  }
   const controls = validateProviderControls(payload);
   if (!controls.ok) fail(controls.error.field ?? 'settings');
 }
@@ -1125,6 +1133,24 @@ function validateReferences(
   validateCombinedReferenceDurations(request, candidate, options);
 }
 
+const LUMA_SHAPE_FIELDS = new Map([
+  ['LUMA_AGENTS_10S_FRAME_UNSUPPORTED', 'durationSec'],
+  ['LUMA_AGENTS_HDR_RESOLUTION_UNSUPPORTED', 'resolution'],
+  ['LUMA_AGENTS_HDR_10S_UNSUPPORTED', 'durationSec'],
+  ['LUMA_AGENTS_HDR_LOOP_UNSUPPORTED', 'loop'],
+  ['LUMA_AGENTS_EXR_REQUIRES_HDR', 'exrExport'],
+]);
+
+function validateLumaGenerationShape(request: CanonicalGenerationRequest): void {
+  try {
+    validateLumaCanonicalShape(request, Object.fromEntries(Object.entries(request.settings)
+      .map(([key, value]) => [VIDEO_FIELD_BY_SETTING[key] ?? key, value])));
+  } catch (error) {
+    const field = error instanceof LumaAgentsError ? LUMA_SHAPE_FIELDS.get(error.code ?? '') : undefined;
+    fail(field ?? 'settings');
+  }
+}
+
 export function validateCanonicalGenerationCapabilities(
   request: CanonicalGenerationRequest,
   candidate: AgentPublicGenerationEngine,
@@ -1159,12 +1185,23 @@ export function validateCanonicalGenerationCapabilities(
   try { validateOwnedKlingElements(request, options.resolvedReferences); } catch { fail('elements', 'reference_invalid'); }
   const ordinaryRequest = request.engineId === 'luma-ray-3-2' && request.mode === 'extend' ? { ...request, references: [] } : request.elements ? { ...request, references: request.references.filter(ref => !isElementReference(ref, request.elements)) } : request;
   const ordinaryOptions = request.elements && options.resolvedReferences ? { ...options, resolvedReferences: options.resolvedReferences.filter(ref => !isElementReference(ref, request.elements)) } : options;
-  validateReferences(ordinaryRequest, candidate, ordinaryOptions);
+  try {
+    validateReferences(ordinaryRequest, candidate, ordinaryOptions);
+  } catch (error) {
+    if (error instanceof GenerationCapabilityError && error.kind === 'reference_required'
+      && isImageToVideoWithoutReferences(ordinaryRequest)) {
+      // Report incompatible settings already present in the request before asking for the image.
+      validateVideoExecutionConstraints(ordinaryRequest, candidate, ordinaryOptions, true);
+      if (request.engineId === 'luma-ray-3-2' && request.mode === 'i2v') {
+        // The shape check uses a placeholder only to test compatibility with a starting frame.
+        validateLumaGenerationShape({
+          ...request, references: [{ kind: 'asset', role: 'first_frame', assetId: 'shape-validation-only' }],
+        });
+      }
+    }
+    throw error;
+  }
   validateDerivedSourceFacts(ordinaryRequest, candidate, ordinaryOptions);
   if (request.surface === 'video') validateVideoExecutionConstraints(ordinaryRequest, candidate, ordinaryOptions);
-  if (request.engineId === 'luma-ray-3-2') {
-    try { validateLumaCanonicalShape(request, Object.fromEntries(Object.entries(request.settings)
-      .map(([key, value]) => [VIDEO_FIELD_BY_SETTING[key] ?? key, value]))); }
-    catch { fail('settings'); }
-  }
+  if (request.engineId === 'luma-ray-3-2') validateLumaGenerationShape(request);
 }
