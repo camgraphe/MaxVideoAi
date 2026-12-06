@@ -24,7 +24,7 @@ export function HealthPanel({
       value: failedRenders ? formatNumber(failedRenders) : 'Clear',
       helper: failedRenders
         ? `${formatNumber(flaggedRows.length)} engine${flaggedRows.length > 1 ? 's' : ''} still show unresolved failures.`
-        : 'No unresolved failure recorded in the last 30 days.',
+        : 'No unresolved failure recorded in the selected period.',
       href: '/admin/jobs',
       tone: failedRenders ? 'warning' : 'success',
     },
@@ -103,7 +103,7 @@ export function HealthPanel({
           </div>
         </div>
       ) : (
-        <EmptyStateCard>No unresolved failures recorded in the past 30 days.</EmptyStateCard>
+        <EmptyStateCard>No unresolved failures recorded in the selected period.</EmptyStateCard>
       )}
     </div>
   );

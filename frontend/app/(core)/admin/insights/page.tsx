@@ -5,6 +5,7 @@ import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader
 import { AdminSection } from '@/components/admin-system/shell/AdminSection';
 import { requireAdmin } from '@/server/admin';
 import { ADMIN_EXCLUDED_USER_IDS, resolveExcludeAdminParam } from '@/lib/admin/exclusions';
+import { ADMIN_TIME_ZONE, formatAdminReportingTime } from '@/lib/admin/reporting-window';
 import type { ChartGranularity, PageProps } from './_lib/insights-types';
 import {
   buildBehaviorStats,
@@ -56,6 +57,7 @@ export default async function AdminInsightsPage(props: PageProps) {
     excludeUserIds: excludeAdmin ? ADMIN_EXCLUDED_USER_IDS : [],
     excludeManualAdminTopups: excludeAdmin,
     customDays,
+    now: new Date(),
   };
 
   const [metrics, comparison] = await Promise.all([
@@ -63,6 +65,7 @@ export default async function AdminInsightsPage(props: PageProps) {
     fetchAdminMetricsComparison(searchParams?.range, queryOptions),
   ]);
 
+  const rolling24Hours = metrics.range.label === '24h';
   const granularity: ChartGranularity = metrics.range.days >= 14 ? resolveGranularity(searchParams?.grain) : 'daily';
   const humanRange = describeRange(metrics.range.label, metrics.range.days);
   const focusMetric = buildFocusMetricData(focus, metrics, comparison, humanRange);
@@ -96,9 +99,13 @@ export default async function AdminInsightsPage(props: PageProps) {
         compare={compare}
       />
 
+      <p className="text-xs text-text-secondary">
+        {formatAdminReportingTime(metrics.range.from)} – {formatAdminReportingTime(metrics.range.to)} · {ADMIN_TIME_ZONE}
+      </p>
+
       <section aria-labelledby="insights-trend-heading" className="min-w-0">
         <h2 id="insights-trend-heading" className="sr-only">Activity over time</h2>
-        <InsightsTrendSummary metric={focusMetric} humanRange={humanRange} showComparison={compare} />
+        <InsightsTrendSummary metric={focusMetric} humanRange={humanRange} showComparison={compare} rolling24Hours={rolling24Hours} />
         <div className="mt-4 min-w-0">
           <ComparisonChart
             ariaLabel={`${focusMetric.label} over the last ${humanRange}`}
@@ -108,7 +115,7 @@ export default async function AdminInsightsPage(props: PageProps) {
             showComparison={compare}
             currentPoints={focusMetric.currentPoints}
             previousPoints={focusMetric.previousPoints}
-            currentDayKey={metrics.range.to.slice(0, 10)}
+            lastPointIsPartial={!rolling24Hours}
             tabs={<MetricFocusTabs
               current={focus}
               range={metrics.range.label}
@@ -122,7 +129,7 @@ export default async function AdminInsightsPage(props: PageProps) {
         <p className="mt-1 text-xs text-text-muted">
           {focusMetric.description}
           {granularity === 'weekly' ? ` Seven-day totals align to the latest day.${metrics.range.days % 7 ? ` The first bucket covers ${metrics.range.days % 7} days.` : ''}` : ''}
-          {' '}The latest bucket includes today in progress and appears as an open point.
+          {rolling24Hours ? ' The point marks the end of the 24-hour window.' : ' The latest bucket includes today in progress and appears as an open point.'}
         </p>
       </section>
 
@@ -158,7 +165,7 @@ export default async function AdminInsightsPage(props: PageProps) {
 
       <details className="group border-t border-hairline pt-4">
         <summary className="cursor-pointer text-base font-semibold text-text-primary">Engine demand and reliability</summary>
-        <p className="mt-1 text-sm text-text-secondary">Model demand and unresolved generation failures. Reliability uses the last 30 days.</p>
+        <p className="mt-1 text-sm text-text-secondary">Model demand covers the last 30 days. Reliability follows the selected period.</p>
         <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_360px]">
           <EngineMixTable engines={featuredEngines} />
           <HealthPanel
@@ -171,10 +178,10 @@ export default async function AdminInsightsPage(props: PageProps) {
       </details>
 
       <details className="group border-t border-hairline pt-4">
-        <summary className="cursor-pointer text-base font-semibold text-text-primary">Daily ledger and monthly totals</summary>
-        <p className="mt-1 text-sm text-text-secondary">Recent daily activity and six-month totals, shown separately.</p>
+        <summary className="cursor-pointer text-base font-semibold text-text-primary">Ledger and monthly totals</summary>
+        <p className="mt-1 text-sm text-text-secondary">Recent activity and six-month totals.</p>
         <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_360px]">
-          <DailyLedgerTable rows={dailyLedgerRows} />
+          <DailyLedgerTable rows={dailyLedgerRows} rolling24Hours={rolling24Hours} />
           <MonthlyRollupTable rows={monthlyRows} />
         </div>
       </details>

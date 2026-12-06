@@ -153,7 +153,7 @@ test('admin user detail exposes gross charges, refunds, and net spend as separat
 test('daily and monthly ledger rows expose refunds and net render spend', () => {
   assert.deepEqual(buildRecentLedgerRows(metrics), [
     {
-      date: '2026-08-26',
+      date: currentDate,
       signups: 1,
       active: 1,
       topupsUsd: 100,

@@ -1,8 +1,9 @@
+import { ADMIN_TIME_ZONE } from '@/lib/admin/reporting-window';
 import type { DeltaSnapshot, SmallStat } from './insights-types';
 
-const dayFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
-const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' });
-const fullDateFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const dayFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: ADMIN_TIME_ZONE });
+const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: ADMIN_TIME_ZONE });
+const fullDateFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: ADMIN_TIME_ZONE });
 const currencyFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const preciseCurrencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',

@@ -140,7 +140,7 @@ export function buildPrioritySignals(
       value: metrics.health.failedRenders30d ? formatNumber(metrics.health.failedRenders30d) : 'Clear',
       helper: flaggedEngines.length
         ? `${formatNumber(flaggedEngines.length)} engine${flaggedEngines.length > 1 ? 's' : ''} still impacted by unresolved failures.`
-        : 'No unresolved failures in the current 30-day health window.',
+        : 'No unresolved failures in the selected period.',
       href: '/admin/jobs',
       tone: metrics.health.failedRenders30d ? 'warning' : 'success',
     },
@@ -210,7 +210,7 @@ export function buildQuickInsights(metrics: AdminMetrics, comparison: AdminMetri
   if (flaggedEngines.length) {
     insights.push(`${formatNumber(flaggedEngines.length)} engine${flaggedEngines.length > 1 ? 's' : ''} still show unresolved failures.`);
   } else {
-    insights.push('No unresolved failures detected in the last 30 days.');
+    insights.push('No unresolved failures detected in the selected period.');
   }
 
   return insights;

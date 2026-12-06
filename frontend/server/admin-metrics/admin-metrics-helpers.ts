@@ -1,4 +1,5 @@
 import { query } from '@/lib/db';
+import { ADMIN_TIME_ZONE, adminCalendarDayStart, adminReportingWindow } from '@/lib/admin/reporting-window';
 import type {
   AdminMetrics,
   AmountSeriesPoint,
@@ -12,6 +13,7 @@ export type AdminMetricsOptions = {
   excludeUserIds?: string[];
   excludeManualAdminTopups?: boolean;
   customDays?: number;
+  now?: Date;
 };
 
 export type CountRow = {
@@ -159,43 +161,49 @@ export function normalizeMetricsRange(candidate?: string | null): MetricsRangeLa
   return DEFAULT_METRIC_RANGE;
 }
 
-export function resolveRange(candidate?: string | null, customDays?: number): MetricsRange {
+export function resolveRange(candidate?: string | null, customDays?: number, now = new Date()): MetricsRange {
   const label = normalizeMetricsRange(candidate);
   const validCustomDays = typeof customDays === 'number' && Number.isInteger(customDays) && customDays >= 2 && customDays <= 90;
   const days = label === 'custom' ? (validCustomDays ? customDays : 30) : RANGE_DAYS[label];
-  return buildRange(days, label);
+  return buildRange(days, label, now);
 }
 
-export function buildRange(days: number, label: MetricsRangeLabel): MetricsRange {
-  const now = new Date();
-  const todayStart = startOfUtcDay(now);
-  const rangeStart = new Date(todayStart);
-  rangeStart.setUTCDate(rangeStart.getUTCDate() - (days - 1));
+export function buildRange(days: number, label: MetricsRangeLabel, now = new Date()): MetricsRange {
+  const from = label === '24h'
+    ? adminReportingWindow('24h', now).from
+    : adminCalendarDayStart(now, 1 - days).toISOString();
+  return { label, days, from, to: now.toISOString() };
+}
+
+export function buildPreviousRange(range: MetricsRange): MetricsRange {
+  const end = new Date(range.from);
+  if (range.label === '24h') return buildRange(range.days, range.label, end);
   return {
-    label,
-    days,
-    from: rangeStart.toISOString(),
-    to: now.toISOString(),
+    ...range,
+    from: adminCalendarDayStart(end, -range.days).toISOString(),
+    to: range.from,
   };
 }
 
-function startOfUtcDay(date: Date): Date {
-  const copy = new Date(date);
-  copy.setUTCHours(0, 0, 0, 0);
-  return copy;
+export const METRICS_WINDOW_SQL = 'created_at >= $1::timestamptz AND created_at < $2::timestamptz';
+
+export function metricsSeriesWindow(range: MetricsRange, excludedUserIds: string[], previous?: MetricsRange) {
+  const params = [previous?.from ?? range.from, range.to, excludedUserIds];
+  if (range.label !== '24h') {
+    return { params, bucket: `date_trunc('day', created_at, '${ADMIN_TIME_ZONE}')` };
+  }
+  // Use the window end as its bucket key so accounts are counted once across midnight.
+  if (!previous) return { params, bucket: '$2::timestamptz' };
+  return {
+    params: [...params, previous.to],
+    bucket: 'CASE WHEN created_at < $4::timestamptz THEN $4::timestamptz ELSE $2::timestamptz END',
+  };
 }
 
-function buildDailyBuckets(range: MetricsRange): string[] {
-  const buckets: string[] = [];
-  const todayStart = startOfUtcDay(new Date());
-  const start = new Date(todayStart);
-  start.setUTCDate(start.getUTCDate() - (range.days - 1));
-  for (let i = 0; i < range.days; i += 1) {
-    const current = new Date(start);
-    current.setUTCDate(start.getUTCDate() + i);
-    buckets.push(current.toISOString());
-  }
-  return buckets;
+export function buildMetricsBuckets(range: MetricsRange): string[] {
+  if (range.label === '24h') return [range.to];
+  const start = new Date(range.from);
+  return Array.from({ length: range.days }, (_, index) => adminCalendarDayStart(start, index).toISOString());
 }
 
 export function toISO(value: Date | string): string {
@@ -267,51 +275,18 @@ export function mapReceiptFlowRows(rows: ReceiptFlowRow[]): {
   };
 }
 
-export function fillDailySeries(points: TimeSeriesPoint[], range: MetricsRange): TimeSeriesPoint[] {
-  if (range.days === 1) {
-    return [
-      {
-        date: range.to,
-        value: points.reduce((sum, point) => sum + point.value, 0),
-      },
-    ];
-  }
-
-  const buckets = buildDailyBuckets(range);
-  const map = new Map(points.map((point) => [point.date.slice(0, 10), point.value]));
-  return buckets.map((iso) => {
-    const key = iso.slice(0, 10);
-    return {
-      date: iso,
-      value: map.get(key) ?? 0,
-    };
-  });
+export function fillDailySeries(points: TimeSeriesPoint[], buckets: string[]): TimeSeriesPoint[] {
+  const byDate = new Map(points.map((point) => [point.date, point.value]));
+  return buckets.map((date) => ({ date, value: byDate.get(date) ?? 0 }));
 }
 
-export function fillAmountSeries(points: AmountSeriesPoint[], range: MetricsRange): AmountSeriesPoint[] {
-  if (range.days === 1) {
-    return [
-      {
-        date: range.to,
-        count: points.reduce((sum, point) => sum + point.count, 0),
-        amountCents: points.reduce((sum, point) => sum + point.amountCents, 0),
-      },
-    ];
-  }
-
-  const buckets = buildDailyBuckets(range);
-  const map = new Map(points.map((point) => [point.date.slice(0, 10), point]));
-  return buckets.map((iso) => {
-    const key = iso.slice(0, 10);
-    const entry = map.get(key);
-    if (entry) {
-      return { date: iso, count: entry.count, amountCents: entry.amountCents };
-    }
-    return { date: iso, count: 0, amountCents: 0 };
-  });
+export function fillAmountSeries(points: AmountSeriesPoint[], buckets: string[]): AmountSeriesPoint[] {
+  const byDate = new Map(points.map((point) => [point.date, point]));
+  return buckets.map((date) => byDate.get(date) ?? { date, count: 0, amountCents: 0 });
 }
 
 export function buildEmptyMetrics(range: MetricsRange): AdminMetrics {
+  const buckets = buildMetricsBuckets(range);
   return {
     totals: {
       totalAccounts: 0,
@@ -324,11 +299,11 @@ export function buildEmptyMetrics(range: MetricsRange): AdminMetrics {
     },
     range,
     timeseries: {
-      signupsDaily: fillDailySeries([], range),
-      activeAccountsDaily: fillDailySeries([], range),
-      topupsDaily: fillAmountSeries([], range),
-      chargesDaily: fillAmountSeries([], range),
-      refundsDaily: fillAmountSeries([], range),
+      signupsDaily: fillDailySeries([], buckets),
+      activeAccountsDaily: fillDailySeries([], buckets),
+      topupsDaily: fillAmountSeries([], buckets),
+      chargesDaily: fillAmountSeries([], buckets),
+      refundsDaily: fillAmountSeries([], buckets),
     },
     monthly: {
       signupsMonthly: [],

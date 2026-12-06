@@ -17,7 +17,7 @@ type ControlState = {
 };
 
 const PRESETS: Array<{ value: MetricsRangeLabel; label: string }> = [
-  { value: '24h', label: '24h' },
+  { value: '24h', label: 'Last 24 hours' },
   { value: '7d', label: '7 days' },
   { value: '30d', label: '30 days' },
   { value: '90d', label: '90 days' },
@@ -73,7 +73,7 @@ export function InsightsControls({ current, days, excludeAdmin, focus, grain, co
 
       <div className="hidden h-6 border-l border-hairline lg:block" aria-hidden />
 
-      <div className="relative">
+      {current !== '24h' ? <div className="relative">
         <button type="button" aria-expanded={openMenu === 'granularity'} aria-controls="insights-granularity-options" onClick={() => setOpenMenu(openMenu === 'granularity' ? null : 'granularity')} className="rounded-md border border-border px-3 py-1.5 text-sm font-medium text-text-secondary hover:text-text-primary">
           <span className="inline-flex items-center gap-2">{grain === 'daily' ? 'Daily' : '7-day totals'} <ChevronDown size={14} aria-hidden /></span>
         </button>
@@ -81,7 +81,7 @@ export function InsightsControls({ current, days, excludeAdmin, focus, grain, co
           <Link href={href({ grain: 'daily' })} onClick={() => setOpenMenu(null)} aria-current={grain === 'daily' ? 'page' : undefined} className="block rounded px-3 py-2 text-sm text-text-primary hover:bg-bg">Daily</Link>
           {days >= 14 ? <Link href={href({ grain: 'weekly' })} onClick={() => setOpenMenu(null)} aria-current={grain === 'weekly' ? 'page' : undefined} className="block rounded px-3 py-2 text-sm text-text-primary hover:bg-bg">7-day totals</Link> : null}
         </div> : null}
-      </div>
+      </div> : null}
 
       <Link
         href={href({ compare: !compare })}
