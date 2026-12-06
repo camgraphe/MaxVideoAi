@@ -4,6 +4,7 @@ import { resolveActiveVideoInputField } from '@/lib/video-input-schema';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
 import { customerDisplayPrice } from '@/lib/customer-price-presentation';
 import { recordedGenerationOutputDuration, recordedGenerationSourceVideoOutput } from '@/lib/generation-output-duration';
+import { isImageToVideoWithoutReferences } from '@/lib/video-image-intent';
 import type { Mode } from '@/types/engines';
 import { AgentApiError, type AgentApiErrorCode } from './errors';
 import type { GenerationActor } from './generation-actor';
@@ -256,9 +257,13 @@ export async function priceComparisonScenario(
       }
     }
     if (prices.length) return {options: resolutionOptionsByCurrency(prices)};
+    // At an open resolution, one usable tier may only be waiting for its frame.
+    const missingFrame = explore && actor.authMethod === 'oauth' && isImageToVideoWithoutReferences(base)
+      ? failures.find(item => item.code === 'REFERENCE_REQUIRED')
+      : undefined;
     // An operational failure cannot establish that the scenario is incompatible.
     const failure = failures.find(item => !item.incompatible && !item.priceLookup)
-      ?? failures.find(item => item.priceLookup) ?? failures[0];
+      ?? failures.find(item => item.priceLookup) ?? missingFrame ?? failures[0];
     return {failure};
   } catch (error) {
     return {failure: scenarioFailure(error, false)};

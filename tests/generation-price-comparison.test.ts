@@ -339,6 +339,18 @@ test('comparison rejects a Luma duration incompatible with an image even before 
   });
 });
 
+test('a remaining HDR resolution can request the frame when the user left resolution open', async () => {
+  const owner = {authMethod:'oauth' as const, userId:'owner', clientId:'client', emailVerified:true};
+  const model = 'luma-ray-3-2';
+  const settings = {durationSec:5, aspectRatio:'16:9', hdr:true};
+  const scenario = {...input, mode:'i2v' as const, settings, candidateModelIds:[model]};
+  const deps = dependencies({listPublicEngines:async () => [candidate(model)]});
+  await assert.rejects(compareGenerationPrices(scenario, owner, deps), {code:'REFERENCE_REQUIRED'});
+  await assert.rejects(compareGenerationPrices({
+    ...scenario, settings:{...settings, resolution:'540p'},
+  }, owner, deps), {code:'PARAMETER_INVALID'});
+});
+
 test("a sound mismatch is not diagnosed as an unsupported duration", async () => {
   await assert.rejects(compareGenerationPrices(
     {...input, settings: {durationSec: 12, audio: false}, candidateModelIds: ['minimax-h3']}, actor, dependencies(),
