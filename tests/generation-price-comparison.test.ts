@@ -892,10 +892,10 @@ test('plugin compares a set of owned photos as guides for one shot and preserves
   await server.connect(b);
   await client.connect(a);
   t.after(async () => { await client.close(); await server.close(); });
-  const compare = async (roles: ('reference'|'first_frame'|'last_frame')[], candidateModelIds=models) => {
+  const compare = async (roles: ('reference'|'first_frame'|'last_frame')[], candidateModelIds=models, slot?: number) => {
     const result = await client.callTool({name:'compare_generation_prices', arguments:{
       ...input, mode:'i2v', settings:{durationSec:6,resolution:'1080p'}, candidateModelIds,
-      references:roles.map((role,i)=>({kind:'asset',assetId:ids[i],role})),
+      references:roles.map((role,i)=>({kind:'asset',assetId:ids[i],role,...(slot === undefined ? {} : {slot})})),
     }});
     assert.ok(!result.isError, JSON.stringify(result.structuredContent));
     return result.structuredContent as GenerationPriceComparison;
@@ -915,7 +915,12 @@ test('plugin compares a set of owned photos as guides for one shot and preserves
     assert.equal(result.options[0].mode,'i2v');
     assert.deepEqual(result.options[0].references.map(ref=>ref.role),roles);
   }
-  assert.equal(reads,5,'each selection resolves its private assets only once');
+  const legacyFrame = await compare(['first_frame', 'last_frame'], ['seedance-2-5'], 0);
+  assert.deepEqual(legacyFrame.options[0].references, [
+    {kind:'asset', assetId:ids[0], role:'first_frame'},
+    {kind:'asset', assetId:ids[1], role:'last_frame'},
+  ]);
+  assert.equal(reads,6,'each selection resolves its private assets only once');
   const sixteenGuides = { ...input, mode:'i2v', settings:{durationSec:6,resolution:'1080p'},
     references:Array.from({length:16}, (_,i)=>({kind:'asset',assetId:'image-'+i,role:'first_frame'})) };
   const accepted = await client.callTool({name:'compare_generation_prices', arguments:{...sixteenGuides,candidateModelIds:['seedance-2-5']}});
@@ -924,4 +929,26 @@ test('plugin compares a set of owned photos as guides for one shot and preserves
   const overCapacity = await client.callTool({name:'compare_generation_prices', arguments:{...sixteenGuides,candidateModelIds:['wan-3-prime']}});
   assert.equal(overCapacity.isError,true,'must keep the entire set and the named model');
   assert.equal((overCapacity.structuredContent as any).error.nextAction.mode,'ref2v');
+});
+
+test('a comparison without a required starting image tells the host how to resume the same request', async () => {
+  const owner = {authMethod:'oauth' as const, userId:'owner', clientId:'client', emailVerified:true};
+  const models = ['kling-o3-pro', 'kling-o3-standard', 'wan-3', 'seedance-2-5'];
+  let priced = 0;
+  await assert.rejects(compareGenerationPrices({
+    ...input, mode:'i2v', baselineModelId:models[0], candidateModelIds:models.slice(1),
+    settings:{durationSec:4, resolution:'1080p', audio:false},
+  }, owner, dependencies({
+    listPublicEngines:async () => models.map(candidate),
+    priceGeneration:async () => { priced++; throw new Error('Missing media must prevent pricing'); },
+  })), (error: unknown) => {
+    assert.ok(error instanceof Error);
+    const failure = error as Error & {code: string; nextAction: Record<string, unknown>};
+    assert.equal(failure.code, 'REFERENCE_REQUIRED');
+    assert.match(failure.message, /starting image.*already imported/i);
+    assert.equal(failure.nextAction.startingImageRequired, true);
+    assert.equal(failure.nextAction.mode, 'i2v');
+    return true;
+  });
+  assert.equal(priced, 0);
 });

@@ -9,6 +9,7 @@ import type { AgentPrincipal } from '@/server/agent-api/principal';
 import { CANONICAL_GENERATION_MODES } from '@/server/agent-api/generation-types';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { omitNullishToolInput } from '@/server/mcp/optional-tool-input';
+import { normalizeMcpFrameReference } from '@/server/mcp/reference-tool-input';
 import { runAgentTool } from '@/server/mcp/tool-result';
 import type { McpDistributionProfile } from '@/server/mcp/distribution-profile';
 
@@ -181,6 +182,7 @@ function normalizePrepareGenerationInput(
   return { ...omitNullishToolInput({
     ...rest,
     settings: input.settings === null ? null : omitNullishToolInput(input.settings),
+    references: input.references?.map(normalizeMcpFrameReference),
   }), ...(elements ? {elements} : {}) };
 }
 

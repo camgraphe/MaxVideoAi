@@ -1,4 +1,4 @@
-import { isVisualGuideSelection } from '@/lib/video-image-intent';
+import { isImageToVideoWithoutReferences, isVisualGuideSelection, VIDEO_STARTING_IMAGE_GUIDANCE } from '@/lib/video-image-intent';
 import { getRuntimeModelById } from "@/config/model-runtime";
 import { AgentApiError, type AgentApiErrorCode } from "./errors";
 import {
@@ -231,11 +231,16 @@ export async function compareGenerationPrices(
       return longest(b)-longest(a)||a.modelId.localeCompare(b.modelId);
     });
     const priceLookupRejected = candidates.length > 0 && failedOptionPriceLookups === candidates.length;
-    const mismatchMessage = priceLookupRejected
-      ? "The pricing lookup could not return an amount for any eligible model. Report unavailable pricing for this setup and keep the requested settings. No quote or generation was created."
-      : "No current model could be verified and priced for all these constraints and references. Keep the requirements; use the returned mode facts to explain the mismatch or unavailable pricing. No quote or generation was created.";
+    const startingImageRequired = actor.authMethod === 'oauth' && isImageToVideoWithoutReferences(base)
+      && !durationMismatch && scenarios.length > 0 && validationFailures.length === scenarios.length
+      && validationFailures.every(failure => failure.code === 'REFERENCE_REQUIRED');
+    let mismatchMessage = "No current model could be verified and priced for all these constraints and references. Keep the requirements; use the returned mode facts to explain the mismatch or unavailable pricing. No quote or generation was created.";
+    if (priceLookupRejected) {
+      mismatchMessage = "The pricing lookup could not return an amount for any eligible model. Report unavailable pricing for this setup and keep the requested settings. No quote or generation was created.";
+    }
+    if (startingImageRequired) mismatchMessage = VIDEO_STARTING_IMAGE_GUIDANCE;
     throw new AgentApiError(
-      "PARAMETER_INVALID",
+      startingImageRequired ? "REFERENCE_REQUIRED" : "PARAMETER_INVALID",
       durationMismatch
         ? `No current model in this comparison supports ${requestedDurationSec} seconds as a single clip. Keep the requested total duration; propose a supported multi-clip workflow and separate scripted voiceover when needed. No quote or generation was created.`
         : mismatchMessage,
@@ -243,6 +248,7 @@ export async function compareGenerationPrices(
       {type: 'generation_comparison', reason: 'no_matching_scenario', surface: base.surface, mode: base.mode,
         requestedDurationSec, durationMismatch, constraintMismatch:scenarios.length>0&&incompatibleInputs===scenarios.length, catalogFingerprint:generationComparisonCatalogFingerprint({...input,surface:base.surface,mode:base.mode},catalog),
         ...(priceLookupRejected ? { priceLookupRejected: true } : {}),
+        ...(startingImageRequired ? { startingImageRequired: true } : {}),
         ...(durationMismatch?{modelsOrder:'longest_supported_clip'}:{}),
         models: models.slice(0, 8), modelsTruncated: models.length > 8,
         validationFailures:validationFailures.sort((a,b)=>a.modelId.localeCompare(b.modelId)).slice(0,8),validationFailuresTruncated:validationFailures.length>8},

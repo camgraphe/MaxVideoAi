@@ -36,12 +36,12 @@ export function UsageSignals({ report }: { report: PluginReport }) {
         <p className={s.note}>Parmi les {number(production?.quotingAccounts)} comptes avec devis sur la période, {number(production?.convertedAccounts)} ont lancé un job associé.</p>
       </section>
       <section className={s.panel}><h2>Après une erreur</h2>
-        <p className={s.note}>Dernier échec d’outil utile par compte · reprise sur le même outil sous 30 min.</p>
-        <Signal label="Comptes avec une reprise réussie" value={friction?.recovered} tone="good" />
-        <Signal label="Sans réussite observée dans les 30 min" value={friction?.unobserved} tone="attention" />
+        <p className={s.note}>Le suivi part du dernier échec d’outil utile de chaque compte.</p>
+        <Signal label="Même outil réussi sous 30 min" value={friction?.recovered} tone="good" />
+        <Signal label="Sans succès du même outil sous 30 min" value={friction?.unobserved} tone="attention" />
         <Signal label="Encore dans le délai d’observation" value={friction?.observing} />
         <div className={s.outcomes}><b>{number(friction?.affected)} comptes touchés</b><span>{number(friction?.repeated)} avec la même erreur répétée sous 30 min</span></div>
-        <p className={s.note}>Ces événements décrivent la reprise technique. Le ressenti de la personne reste inconnu.</p>
+        <p className={s.note}>Le rapprochement se fait par compte et par outil. Les médias prêts sont comptés dans « Jusqu’à la génération ».</p>
       </section>
     </div>
     {check && <aside className={s.followUp}><b>À vérifier en premier</b><span>{check}</span></aside>}

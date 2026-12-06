@@ -8,6 +8,7 @@ import { generationOperationQuoteBinding } from './generation-operation-facts';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
 import { toEngineGenerationMode } from './generation-mode-aliases';
 import {videoDurationPolicy} from '@/lib/video-workflow-capabilities';
+import { isImageToVideoWithoutReferences, VIDEO_STARTING_IMAGE_GUIDANCE } from '@/lib/video-image-intent';
 import { seedanceWorkflowCandidate } from './seedance-workflow-capabilities';
 import { resolveAgentSeedanceWorkflow, seedanceWorkflowQuoteBinding } from './seedance-workflow';
 import {retireMembershipPricing} from '@/lib/membership-policy';
@@ -93,6 +94,10 @@ export function validateGenerationPricingCapabilities(
     if (error instanceof ActionableReferenceCapabilityError) throw new ActionableReferencePricingError(error);
     if (error instanceof GenerationCapabilityError) {
       if (error.kind === 'reference_required') {
+        if (isImageToVideoWithoutReferences(request)) {
+          throw new AgentApiError('REFERENCE_REQUIRED', VIDEO_STARTING_IMAGE_GUIDANCE, false,
+            { type: 'add_starting_image', field: 'references' });
+        }
         throw new AgentApiError('REFERENCE_REQUIRED', 'This generation mode requires reference media.');
       }
       if (error.kind === 'reference_invalid') {
