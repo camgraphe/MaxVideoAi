@@ -1,9 +1,9 @@
 export const VIDEO_IMAGE_CLARIFICATION =
   'Ask once before preparation if context leaves a frame or image trade-off undecided.';
 
-export const VIDEO_STARTING_IMAGE_GUIDANCE =
-  'Image-to-video requires a starting image. Reuse the starting image already imported for this request. '
-  + 'If it is missing, ask for the image and import it before retrying with the same model selection and settings.';
+export const VIDEO_FRAME_IMAGE_GUIDANCE =
+  'This image-to-video setup needs a frame image. Reuse an image already imported for this request in the intended frame role supported by the model. '
+  + 'If the image is missing, ask for it and import it. Validate the original model selection and settings with that image before showing a price.';
 
 export function isImageToVideoWithoutReferences(request: {
   surface: string;

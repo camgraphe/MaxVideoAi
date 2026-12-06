@@ -1,16 +1,19 @@
 ## 6 December 2026 — Recover image-to-video preparation
 
-The MCP preparation and comparison adapters accept the published zero slot on
-a fixed starting, middle or ending frame. The adapter keeps the image and frame
-role and drops the redundant slot before canonical validation. A nonzero slot
-on a fixed frame returns a correction for that field. Explicit positions on
-ordered references still reach the existing validator.
+The MCP adapters accept the published zero slot on supported fixed frame roles.
+Preparation accepts a starting, middle or ending frame. Comparison accepts a
+starting or ending frame. The adapters keep the image and role and drop the
+redundant slot before canonical validation. A nonzero slot on a fixed frame
+returns a correction for that field. Explicit positions on ordered references
+still reach the existing validator.
 
-An eligible image-to-video preparation or comparison that requires a missing
-starting image returns guidance to reuse the image imported for that request or
-ask for it, then retry with the same model selection and settings. Comparison
-retains the candidate constraints and model facts. The directory discovery
-schemas and confirmation contract do not change.
+An OAuth image-to-video preparation or comparison with a missing frame image
+returns guidance to reuse the image imported for that request or ask for it.
+The host revalidates the original model and settings with the image in the
+intended supported frame role. Known incompatible settings such as a Luma
+10-second loop are reported even when the image is missing. Comparison retains
+the candidate constraints and model facts. The directory uses its published
+discovery schemas and quote confirmation contract.
 
 ## 1 December 2026 — Simplified generation result card (local candidate)
 

@@ -343,7 +343,7 @@ test('the published preparation tool resumes an imported Seedance starting image
   assert.equal(missing.isError, true);
   const missingError = missing.structuredContent?.error as {code: string; nextAction: unknown};
   assert.equal(missingError.code, 'REFERENCE_REQUIRED');
-  assert.deepEqual(missingError.nextAction, {type: 'add_starting_image', field: 'references'});
+  assert.deepEqual(missingError.nextAction, {type: 'add_frame_image', field: 'references'});
 
   const invalid = await prepare([{...frame, slot: 1}]);
   assert.equal(invalid.isError, true);
@@ -793,6 +793,22 @@ test('real provider cross-field constraints reject Hailuo end-frame 512P and Lum
     assert.equal(captures.events.includes('pricing'), false);
     assert.equal(captures.inserted.length, 0);
   }
+});
+
+test('a missing image does not hide an incompatible Luma loop setting from preparation', async () => {
+  const engineId = 'luma-ray-3-2';
+  const { deps, captures } = baseDependencies({
+    listPublicEngines: async () => [registryCapability(engineId)],
+  });
+  await assert.rejects(prepareGeneration({
+    ...videoInput, engineId, mode:'i2v',
+    settings:{durationSec:10, resolution:'720p', aspectRatio:'16:9', loop:true},
+  }, principal, deps), {
+    code:'PARAMETER_INVALID',
+    message:/field "loop"/,
+  });
+  assert.equal(captures.priced.length, 0);
+  assert.equal(captures.inserted.length, 0);
 });
 
 test('request-aware provider readiness rejects an unavailable routed provider before pricing', async () => {

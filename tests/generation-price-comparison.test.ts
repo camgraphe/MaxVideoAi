@@ -305,6 +305,40 @@ test("a one-minute single-output comparison reports live clip durations without 
   assert.equal(priced, 0);
 });
 
+test('a missing image does not hide an incompatible Luma loop setting from comparison', async () => {
+  const owner = {authMethod:'oauth' as const, userId:'owner', clientId:'client', emailVerified:true};
+  const model = 'luma-ray-3-2';
+  await assert.rejects(compareGenerationPrices({
+    ...input, mode:'i2v', candidateModelIds:[model],
+    settings:{durationSec:10, resolution:'720p', aspectRatio:'16:9', loop:true},
+  }, owner, dependencies({listPublicEngines:async () => [candidate(model)]})), (error: unknown) => {
+    assert.ok(error instanceof Error);
+    const failure = error as Error & {code: string; nextAction: Record<string, unknown>};
+    assert.equal(failure.code, 'PARAMETER_INVALID');
+    assert.deepEqual(failure.nextAction.validationFailures, [
+      {modelId: model, code:'PARAMETER_INVALID', field:'loop', reason:'parameter_invalid'},
+    ]);
+    return true;
+  });
+});
+
+test('comparison rejects a Luma duration incompatible with an image even before the image is supplied', async () => {
+  const owner = {authMethod:'oauth' as const, userId:'owner', clientId:'client', emailVerified:true};
+  const model = 'luma-ray-3-2';
+  await assert.rejects(compareGenerationPrices({
+    ...input, mode:'i2v', candidateModelIds:[model],
+    settings:{durationSec:10, resolution:'720p', aspectRatio:'16:9'},
+  }, owner, dependencies({listPublicEngines:async () => [candidate(model)]})), (error: unknown) => {
+    assert.ok(error instanceof Error);
+    const failure = error as Error & {code: string; nextAction: Record<string, unknown>};
+    assert.equal(failure.code, 'PARAMETER_INVALID');
+    assert.deepEqual(failure.nextAction.validationFailures, [
+      {modelId: model, code:'PARAMETER_INVALID', field:'durationSec', reason:'parameter_invalid'},
+    ]);
+    return true;
+  });
+});
+
 test("a sound mismatch is not diagnosed as an unsupported duration", async () => {
   await assert.rejects(compareGenerationPrices(
     {...input, settings: {durationSec: 12, audio: false}, candidateModelIds: ['minimax-h3']}, actor, dependencies(),
@@ -945,10 +979,28 @@ test('a comparison without a required starting image tells the host how to resum
     assert.ok(error instanceof Error);
     const failure = error as Error & {code: string; nextAction: Record<string, unknown>};
     assert.equal(failure.code, 'REFERENCE_REQUIRED');
-    assert.match(failure.message, /starting image.*already imported/i);
-    assert.equal(failure.nextAction.startingImageRequired, true);
+    assert.match(failure.message, /frame image.*already imported/i);
+    assert.equal(failure.nextAction.frameImageRequired, true);
     assert.equal(failure.nextAction.mode, 'i2v');
     return true;
   });
   assert.equal(priced, 0);
+});
+
+test('a missing MiniMax H3 frame exposes the supported start-or-end choice', async () => {
+  const owner = {authMethod:'oauth' as const, userId:'owner', clientId:'client', emailVerified:true};
+  await assert.rejects(compareGenerationPrices({
+    ...input, mode:'i2v', candidateModelIds:['minimax-h3'],
+    settings:{durationSec:6, resolution:'768P'},
+  }, owner, dependencies()), (error: unknown) => {
+    assert.ok(error instanceof Error);
+    const failure = error as Error & {code: string; nextAction: {
+      models: Array<{referenceRequirement: { alternatives: Array<{ roles: string[] }> }}>;
+    }};
+    assert.equal(failure.code, 'REFERENCE_REQUIRED', JSON.stringify(failure.nextAction));
+    assert.ok(failure.nextAction.models[0].referenceRequirement.alternatives.some(
+      alternative => alternative.roles.includes('last_frame'),
+    ));
+    return true;
+  });
 });

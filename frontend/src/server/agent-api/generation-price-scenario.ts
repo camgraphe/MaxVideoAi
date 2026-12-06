@@ -67,7 +67,7 @@ function scenarioFailure(error: unknown, validated: boolean): ScenarioFailure {
     const code = error.kind === 'reference_required' ? 'REFERENCE_REQUIRED'
       : error.kind === 'reference_invalid' ? 'REFERENCE_INVALID' : 'PARAMETER_INVALID';
     // Only canonical field names and fixed reasons are safe in public diagnostics.
-    const fields = ['mode','prompt','references','outputCount','durationSec','resolution','aspectRatio','audio','fps'];
+    const fields = ['mode','prompt','references','outputCount','durationSec','resolution','aspectRatio','audio','fps','loop','exrExport'];
     const field = fields.includes(error.field) ? error.field : 'settings';
     return {code, incompatible: true, priceLookup: false, validation: {field, reason: error.referenceFailure ?? error.kind}};
   }

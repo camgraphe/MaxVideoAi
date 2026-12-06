@@ -36,11 +36,11 @@ export function UsageSignals({ report }: { report: PluginReport }) {
         <p className={s.note}>Parmi les {number(production?.quotingAccounts)} comptes avec devis sur la période, {number(production?.convertedAccounts)} ont lancé un job associé.</p>
       </section>
       <section className={s.panel}><h2>Après une erreur</h2>
-        <p className={s.note}>Le suivi part du dernier échec d’outil utile de chaque compte.</p>
-        <Signal label="Même outil réussi sous 30 min" value={friction?.recovered} tone="good" />
+        <p className={s.note}>Les trois compteurs partent du dernier échec d’outil utile de chaque compte.</p>
+        <Signal label="Appel au même outil réussi sous 30 min" value={friction?.recovered} tone="good" />
         <Signal label="Sans succès du même outil sous 30 min" value={friction?.unobserved} tone="attention" />
         <Signal label="Encore dans le délai d’observation" value={friction?.observing} />
-        <div className={s.outcomes}><b>{number(friction?.affected)} comptes touchés</b><span>{number(friction?.repeated)} avec la même erreur répétée sous 30 min</span></div>
+        <div className={s.outcomes}><b>{number(friction?.affected)} comptes touchés</b><span>{number(friction?.repeated)} avec une répétition sous 30 min sur la période, pour le même outil et le même code d’erreur</span></div>
         <p className={s.note}>Le rapprochement se fait par compte et par outil. Les médias prêts sont comptés dans « Jusqu’à la génération ».</p>
       </section>
     </div>
