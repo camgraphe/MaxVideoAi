@@ -1,3 +1,4 @@
+import { formatAdminReportingTime } from '@/lib/admin/reporting-window';
 import type { AdminMetrics, AdminMetricsComparison, AmountSeriesPoint, TimeSeriesPoint } from '@/lib/admin/types';
 import type { ChartTheme, DeltaSnapshot, FocusMetric, FocusMetricData, SmallStat } from './insights-types';
 import {
@@ -35,20 +36,24 @@ export function buildFocusMetricData(
   comparison: AdminMetricsComparison,
   humanRange: string
 ): FocusMetricData {
+  const rolling24Hours = metrics.range.label === '24h';
+  const formatPointLabel = rolling24Hours ? formatAdminReportingTime : formatDay;
   if (focus === 'active') {
     return {
       key: 'active',
-      label: 'Active account-days',
-      description: 'Sum of daily active accounts. An account active on several days is counted on each day.',
+      label: rolling24Hours ? 'Active accounts' : 'Active account-days',
+      description: rolling24Hours
+        ? 'Unique accounts with a completed generation in each window.'
+        : 'Sum of daily active accounts. An account active on several days is counted on each day.',
       theme: CHART_THEMES.active,
       currentPoints: comparison.current.activeAccountsDaily.map((point) => ({
         date: point.date,
-        label: formatDay(point.date),
+        label: formatPointLabel(point.date),
         value: point.value,
       })),
       previousPoints: comparison.previous.activeAccountsDaily.map((point) => ({
         date: point.date,
-        label: formatDay(point.date),
+        label: formatPointLabel(point.date),
         value: point.value,
       })),
       valueKind: 'count',
@@ -64,16 +69,16 @@ export function buildFocusMetricData(
     return {
       key: 'topups',
       label: 'Wallet top-ups',
-      description: 'Daily wallet loads, including manual credits.',
+      description: 'Wallet loads recorded in the selected period.',
       theme: CHART_THEMES.topups,
       currentPoints: comparison.current.topupsDaily.map((point) => ({
         date: point.date,
-        label: formatDay(point.date),
+        label: formatPointLabel(point.date),
         value: point.amountCents / 100,
       })),
       previousPoints: comparison.previous.topupsDaily.map((point) => ({
         date: point.date,
-        label: formatDay(point.date),
+        label: formatPointLabel(point.date),
         value: point.amountCents / 100,
       })),
       valueKind: 'currency',
@@ -85,16 +90,16 @@ export function buildFocusMetricData(
     return {
       key: 'charges',
       label: 'Gross render charges',
-      description: 'Daily generation charges before refunds. Refunds and net spend appear in the wallet table.',
+      description: 'Generation charges before refunds. Refunds and net spend appear in the wallet table.',
       theme: CHART_THEMES.charges,
       currentPoints: comparison.current.chargesDaily.map((point) => ({
         date: point.date,
-        label: formatDay(point.date),
+        label: formatPointLabel(point.date),
         value: point.amountCents / 100,
       })),
       previousPoints: comparison.previous.chargesDaily.map((point) => ({
         date: point.date,
-        label: formatDay(point.date),
+        label: formatPointLabel(point.date),
         value: point.amountCents / 100,
       })),
       valueKind: 'currency',
@@ -104,17 +109,17 @@ export function buildFocusMetricData(
 
   return {
     key: 'signups',
-    label: 'Signups per day',
-    description: 'Daily signups recorded in synchronized account profiles.',
+    label: rolling24Hours ? 'Signups' : 'Signups per day',
+    description: 'Signups recorded in synchronized account profiles.',
     theme: CHART_THEMES.signups,
     currentPoints: comparison.current.signupsDaily.map((point) => ({
       date: point.date,
-      label: formatDay(point.date),
+      label: formatPointLabel(point.date),
       value: point.value,
     })),
     previousPoints: comparison.previous.signupsDaily.map((point) => ({
       date: point.date,
-      label: formatDay(point.date),
+      label: formatPointLabel(point.date),
       value: point.value,
     })),
     valueKind: 'count',

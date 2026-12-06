@@ -18,7 +18,8 @@ test('overview uses bounded reads and represents unavailable measurements honest
   assert.match(boundedReads, /page <= 100/);
   assert.doesNotMatch(loader, /ensure.*Schema|INSERT INTO|UPDATE |DELETE FROM/);
   assert.match(view, /Unavailable/);
-  assert.match(view, /Europe\/Madrid/);
+  assert.match(view, /import \{ formatAdminReportingTime as time \} from '@\/lib\/admin\/reporting-window'/);
+  assert.match(view, /\{data\.window\.timeZone\}/);
   assert.doesNotMatch(view, /buildUtilizationScore|buildSystemRows|MonthlyStatsChart|Live sync/);
 });
 

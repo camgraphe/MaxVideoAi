@@ -1,17 +1,10 @@
 import Link from 'next/link';
+import { formatAdminReportingTime as time } from '@/lib/admin/reporting-window';
 import type { AdminOverview } from '@/server/admin-overview';
 import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
 import { AdminMetricGrid } from '@/components/admin-system/surfaces/AdminMetricGrid';
 import { AdminDataTable } from '@/components/admin-system/surfaces/AdminDataTable';
 
-const time = (value: string) =>
-  new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Madrid',
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value));
 const money = (cents: number, currency: string) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
 
@@ -88,7 +81,7 @@ export function AdminDashboardView({ data }: { data: AdminOverview }) {
         ]}
       />
       <p className="text-xs text-text-secondary">
-        {time(data.window.from)} – {time(data.window.to)} · Europe/Madrid · Loaded {time(data.loadedAt)} · Reload to
+        {time(data.window.from)} – {time(data.window.to)} · {data.window.timeZone} · Loaded {time(data.loadedAt)} · Reload to
         update
       </p>
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">

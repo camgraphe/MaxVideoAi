@@ -21,6 +21,7 @@ import {
 } from './insights-series-helpers';
 
 export function buildRevenueBoardRows(comparison: AdminMetricsComparison): RevenueBoardRow[] {
+  const rolling24Hours = comparison.range.label === '24h';
   const signupsCurrent = sumTimeSeries(comparison.current.signupsDaily);
   const signupsPrevious = sumTimeSeries(comparison.previous.signupsDaily);
   const activeCurrent = sumTimeSeries(comparison.current.activeAccountsDaily);
@@ -54,11 +55,11 @@ export function buildRevenueBoardRows(comparison: AdminMetricsComparison): Reven
       helper: 'Total signups recorded in the current and previous window',
     },
     {
-      label: 'Active account-days',
+      label: rolling24Hours ? 'Active accounts' : 'Active account-days',
       current: activeCurrent,
       previous: activePrevious,
       formatValue: formatNumber,
-      helper: 'Summed daily activity counts, useful as a pace indicator',
+      helper: rolling24Hours ? 'Unique accounts with a completed generation' : 'Sum of daily active-account counts',
     },
     {
       label: 'Wallet top-ups',
@@ -216,19 +217,15 @@ export function createPulseCard({
 }
 
 export function buildRecentLedgerRows(metrics: AdminMetrics): LedgerRow[] {
-  const signupsMap = new Map(metrics.timeseries.signupsDaily.map((point) => [point.date.slice(0, 10), point.value]));
-  const activeMap = new Map(metrics.timeseries.activeAccountsDaily.map((point) => [point.date.slice(0, 10), point.value]));
-  const topupsMap = new Map(metrics.timeseries.topupsDaily.map((point) => [point.date.slice(0, 10), point.amountCents / 100]));
-  const chargesMap = new Map(metrics.timeseries.chargesDaily.map((point) => [point.date.slice(0, 10), point.amountCents / 100]));
-  const refundsMap = new Map(metrics.timeseries.refundsDaily.map((point) => [point.date.slice(0, 10), point.amountCents / 100]));
+  const signupsMap = new Map(metrics.timeseries.signupsDaily.map((point) => [point.date, point.value]));
+  const activeMap = new Map(metrics.timeseries.activeAccountsDaily.map((point) => [point.date, point.value]));
+  const topupsMap = new Map(metrics.timeseries.topupsDaily.map((point) => [point.date, point.amountCents / 100]));
+  const chargesMap = new Map(metrics.timeseries.chargesDaily.map((point) => [point.date, point.amountCents / 100]));
+  const refundsMap = new Map(metrics.timeseries.refundsDaily.map((point) => [point.date, point.amountCents / 100]));
 
   const dates = Array.from(
     new Set([
-      ...metrics.timeseries.signupsDaily.map((point) => point.date.slice(0, 10)),
-      ...metrics.timeseries.activeAccountsDaily.map((point) => point.date.slice(0, 10)),
-      ...metrics.timeseries.topupsDaily.map((point) => point.date.slice(0, 10)),
-      ...metrics.timeseries.chargesDaily.map((point) => point.date.slice(0, 10)),
-      ...metrics.timeseries.refundsDaily.map((point) => point.date.slice(0, 10)),
+      ...signupsMap.keys(), ...activeMap.keys(), ...topupsMap.keys(), ...chargesMap.keys(), ...refundsMap.keys(),
     ])
   )
     .sort((a, b) => a.localeCompare(b))
@@ -273,21 +270,21 @@ export function buildMonthlyRows(metrics: AdminMetrics) {
   });
 
   metrics.monthly.signupsMonthly.forEach((point) => {
-    const key = point.date.slice(0, 7);
+    const key = point.date;
     const existing = map.get(key) ?? emptyRow(point.date);
     existing.signups = point.value;
     map.set(key, existing);
   });
 
   metrics.monthly.topupsMonthly.forEach((point) => {
-    const key = point.date.slice(0, 7);
+    const key = point.date;
     const existing = map.get(key) ?? emptyRow(point.date);
     existing.topupsUsd = point.amountCents / 100;
     map.set(key, existing);
   });
 
   metrics.monthly.chargesMonthly.forEach((point) => {
-    const key = point.date.slice(0, 7);
+    const key = point.date;
     const existing = map.get(key) ?? emptyRow(point.date);
     existing.grossChargesUsd = point.amountCents / 100;
     existing.netSpendUsd = existing.grossChargesUsd - existing.refundsUsd;
@@ -295,7 +292,7 @@ export function buildMonthlyRows(metrics: AdminMetrics) {
   });
 
   metrics.monthly.refundsMonthly.forEach((point) => {
-    const key = point.date.slice(0, 7);
+    const key = point.date;
     const existing = map.get(key) ?? emptyRow(point.date);
     existing.refundsUsd = point.amountCents / 100;
     existing.netSpendUsd = existing.grossChargesUsd - existing.refundsUsd;

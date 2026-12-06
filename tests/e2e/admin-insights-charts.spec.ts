@@ -16,6 +16,12 @@ test('insights charts keep period, granularity and display choices usable', asyn
   await mkdir(evidenceDir, { recursive: true });
   await page.screenshot({ path: `${evidenceDir}/admin-insights-desktop.png` });
 
+  await page.getByRole('link', { name: 'Last 24 hours', exact: true }).click();
+  await expect(page).toHaveURL(/range=24h/);
+  await expect(page.getByText(/\d{2}:\d{2} – .*\d{2}:\d{2} · Europe\/Madrid/)).toBeVisible();
+  await expect(page.getByRole('img', { name: /Signups over the last 24 hours/ })).toBeVisible();
+  await expect(page.getByText('The point marks the end of the 24-hour window.', { exact: false })).toBeVisible();
+
   await page.getByRole('button', { name: 'Custom days' }).click();
   await page.getByLabel('Last number of days').fill('45');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { formatAdminReportingTime } from '@/lib/admin/reporting-window';
 import type { AdminMetrics } from '@/lib/admin/types';
 import { type AdminStatColumn, AdminStatTable } from '@/components/admin-system/surfaces/AdminStatTable';
 import type { FunnelStep, LedgerRow, RevenueBoardRow, SmallStat } from '../_lib/insights-types';
@@ -221,7 +222,7 @@ export function EngineMixTable({ engines }: { engines: AdminMetrics['engines'] }
   );
 }
 
-export function DailyLedgerTable({ rows }: { rows: LedgerRow[] }) {
+export function DailyLedgerTable({ rows, rolling24Hours }: { rows: LedgerRow[]; rolling24Hours: boolean }) {
   if (!rows.length) {
     return <EmptyStateCard>No recent daily entries.</EmptyStateCard>;
   }
@@ -229,9 +230,9 @@ export function DailyLedgerTable({ rows }: { rows: LedgerRow[] }) {
   const columns: AdminStatColumn<LedgerRow>[] = [
     {
       key: 'date',
-      header: 'Date',
+      header: rolling24Hours ? 'Window end' : 'Date',
       cellClassName: 'text-text-secondary',
-      render: (row) => formatDay(row.date),
+      render: (row) => rolling24Hours ? formatAdminReportingTime(row.date) : formatDay(row.date),
     },
     {
       key: 'signups',
@@ -274,8 +275,8 @@ export function DailyLedgerTable({ rows }: { rows: LedgerRow[] }) {
   return (
     <div className="min-w-0 overflow-hidden border-b border-hairline">
       <div className="border-b border-hairline px-4 py-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">Latest 7 days</p>
-        <p className="mt-1 text-sm text-text-secondary">Recent daily registrations and wallet activity.</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">{rolling24Hours ? 'Last 24 hours' : 'Recent days'}</p>
+        <p className="mt-1 text-sm text-text-secondary">Registrations and wallet activity.</p>
       </div>
       <AdminStatTable columns={columns} rows={rows} getRowKey={(row) => row.date} empty={null} className="rounded-none border-0" tableClassName="min-w-[640px]" headerClassName="bg-surface" bodyClassName="divide-y divide-hairline" />
     </div>

@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolveRange } from '../frontend/server/admin-metrics/admin-metrics-helpers';
+import { formatAdminReportingTime } from '../frontend/lib/admin/reporting-window';
+import { buildEmptyMetrics, resolveRange } from '../frontend/server/admin-metrics/admin-metrics-helpers';
 import { aggregateChartPoints, chartLabelIndices } from '../frontend/app/(core)/admin/insights/_lib/insights-chart-model';
+import { formatDay, formatMonth } from '../frontend/app/(core)/admin/insights/_lib/insights-formatters';
 import { buildInsightsHref, resolveComparison, resolveCustomDays, resolveGranularity } from '../frontend/app/(core)/admin/insights/_lib/insights-navigation';
+import { buildRecentLedgerRows } from '../frontend/app/(core)/admin/insights/_lib/insights-revenue-helpers';
 import type { ChartPoint } from '../frontend/app/(core)/admin/insights/_lib/insights-types';
 
 test('custom insights periods remain bounded before they reach metric queries', () => {
@@ -29,6 +32,18 @@ test('7-day totals preserve counts and alignment including a partial final bucke
   assert.equal(aggregateChartPoints(points, 'daily'), points);
   assert.deepEqual(chartLabelIndices(30), [0, 7, 15, 22, 29]);
   assert.deepEqual(chartLabelIndices(30, 3), [0, 15, 29]);
+});
+
+test('Insights labels Madrid calendar buckets across the end of summer time', () => {
+  const range = resolveRange('custom', 2, new Date('2026-10-25T23:30:00Z'));
+  const ledger = buildRecentLedgerRows(buildEmptyMetrics(range));
+  assert.deepEqual(ledger.map((row) => row.date), [
+    '2026-10-25T23:00:00.000Z',
+    '2026-10-24T22:00:00.000Z',
+  ]);
+  assert.deepEqual(ledger.map((row) => formatDay(row.date)), ['Oct 26', 'Oct 25']);
+  assert.equal(formatMonth('2026-03-31T22:00:00Z'), 'Apr 2026');
+  assert.equal(formatAdminReportingTime(range.to), '26 Oct, 00:30');
 });
 
 test('chart choices survive metric and period navigation', () => {

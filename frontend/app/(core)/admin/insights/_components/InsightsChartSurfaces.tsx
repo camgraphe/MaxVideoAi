@@ -13,7 +13,7 @@ export function ComparisonChart({
   showComparison = true,
   valueKind = 'count',
   tabs,
-  currentDayKey,
+  lastPointIsPartial,
 }: {
   currentPoints: ChartPoint[];
   previousPoints: ChartPoint[];
@@ -23,11 +23,10 @@ export function ComparisonChart({
   showComparison?: boolean;
   valueKind?: 'count' | 'currency';
   tabs: ReactNode;
-  currentDayKey: string;
+  lastPointIsPartial: boolean;
 }) {
   const current = aggregateChartPoints(currentPoints, granularity);
   const previous = aggregateChartPoints(previousPoints, granularity);
-  const lastPointIsPartial = current.at(-1)?.date.slice(0, 10) === currentDayKey;
   const values = [...current.map((point) => point.value), ...(showComparison ? previous.map((point) => point.value) : [])];
   const ticks = buildChartTicks(Math.max(0, ...values));
 
