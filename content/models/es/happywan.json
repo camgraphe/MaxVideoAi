@@ -388,29 +388,29 @@
       "referencesTitle": "Dar una función a cada archivo"
     },
     "recipe": {
-      "label": "Ejemplo de guion",
-      "excerpt": "Una repartidora en bici lleva un paquete al ferri nocturno. La cámara sigue la llegada y se queda en la entrega antes de que se cierre la verja.",
-      "note": "Un punto de partida para el modo Crear. Elige los ajustes y añade tus referencias en el espacio de trabajo.",
+      "label": "Dirigir Last Coin",
+      "excerpt": "Un restaurante de carretera está a punto de cerrar. Mara echa una moneda en la gramola y convierte la última canción en una decisión sobre el futuro.",
+      "note": "Une cada cambio a un gesto visible. La caja se apoya, suena la canción y el círculo de neón vuelve a encenderse.",
       "factors": [
         {
           "icon": "subject",
           "title": "Plantea la escena",
-          "body": "Da una función a la ciclista, el paquete y la taquilla."
+          "body": "Coloca las llaves y la caja entre los dos personajes para que su decisión se vea."
         },
         {
           "icon": "motion",
           "title": "Ordena la acción",
-          "body": "Muestra la llegada, la entrega y el cierre de la verja, en ese orden."
+          "body": "Deja que Mara dude antes de pulsar el botón y que Ed reaccione antes del último diálogo."
         },
         {
           "icon": "framing",
           "title": "Mueve la cámara",
-          "body": "Sigue la bicicleta de perfil y mantén el encuadre al llegar a la taquilla."
+          "body": "Pasa del mostrador a la gramola y vuelve a mostrar el interior desde la calle cuando se encienda el neón."
         },
         {
           "icon": "sound",
           "title": "Define el sonido",
-          "body": "Indica el roce de las ruedas, una campana breve y el motor de la verja."
+          "body": "Haz que se oigan las llaves y la aguja antes de las dos últimas réplicas."
         }
       ]
     },
@@ -541,9 +541,9 @@
           "layout": "shots",
           "showWhenReady": true,
           "eyebrow": "Guía de prompts",
-          "title": "Dar una intención al gesto",
-          "body": "Describe qué quiere el personaje, qué le hace dudar y con qué gesto hace avanzar la escena.",
-          "note": "Fíjate en cómo una decisión da pie a la acción siguiente.",
+          "title": "Una decisión visible",
+          "body": "Un restaurante de carretera está a punto de cerrar. Mara echa una moneda en la gramola y convierte la última canción en una decisión sobre el futuro.",
+          "note": "Une cada cambio a un gesto visible. La caja se apoya, suena la canción y el círculo de neón vuelve a encenderse.",
           "assetIds": [
             "happywan-prompt-guide"
           ]
@@ -577,7 +577,7 @@
         },
         {
           "id": "happywan-prompt-guide",
-          "title": "Una decisión en pantalla"
+          "title": "Last Coin"
         },
         {
           "id": "happywan-output-details",

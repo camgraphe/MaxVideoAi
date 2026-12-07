@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import records from '@/config/model-cinematic-happywan-demos.json';
+import { getHappyWanEditorialPreviewKey, isCinematicPreviewMediaUrl } from './model-page-cinematic-editorial-review';
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const mediaUrl = z.string().regex(/^(?:\/api\/preview-media\/happywan\/modes|https:\/\/media\.maxvideoai\.com\/editorial\/public\/model-examples\/happywan-modes)\/[a-f0-9]{64}\.(?:webp|mp4|m4a)$/);
@@ -45,6 +46,9 @@ export function getCapabilityDemoMedia(modelSlug: string, capabilityId: string) 
     return source;
   });
   if (result?.kind !== 'video') throw new Error(`Missing model workflow result: ${modelSlug}/${capabilityId}`);
+  const protectedMedia = [result, ...sources].some(record => isCinematicPreviewMediaUrl(record.src)
+    || (record.kind === 'video' && [record.poster, ...(record.filmstrip?.map(frame => frame.url) ?? [])].some(isCinematicPreviewMediaUrl)));
+  if (protectedMedia && !getHappyWanEditorialPreviewKey()) return null;
   const [source] = sources;
   if (capabilityId === 'extend' && (source?.kind !== 'video' || !source.filmstrip || !result.filmstrip)) {
     throw new Error(`Missing continuation filmstrip frames: ${modelSlug}/${capabilityId}`);

@@ -18,7 +18,7 @@
       "kind": "audio",
       "src": "/api/preview-media/happywan/modes/dd4fc49c87451a46ae273a6624337f4defa7942cf737dd68e272f0c48aa04f6b.m4a",
       "originalSha256": "979625c088fbb13bbaef060b047627b51df0c2cebbe8b36496bd77ab400b5bf2",
-      "durationSeconds": 2.0
+      "durationSeconds": 2
     },
     "source-video": {
       "kind": "video",
@@ -27,7 +27,7 @@
       "originalSha256": "6b5842fc6208b6be1e5347e3dcac69f07fb21909600de739f663c2d61f899a4e",
       "width": 854,
       "height": 480,
-      "durationSeconds": 2.0,
+      "durationSeconds": 2,
       "audio": true
     },
     "happywan-image-to-video": {
@@ -109,6 +109,23 @@
       "height": 480,
       "durationSeconds": 3.041667,
       "audio": true
+    },
+    "happywan-prime-references-source-1": {
+      "kind": "image",
+      "src": "/api/preview-media/happywan/modes/f24464600b09ed73576bc6a326f1c85e60674087071ef876d2af175dd47c5ee7.webp",
+      "width": 768,
+      "height": 432,
+      "originalSha256": "d21e74ebe79150c1855c43e08d79337b36c36f46c40ebfccd75f8095c7d859e3"
+    },
+    "happywan-prime-references-reviewed": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/fd17a2b2516d617c1e966691df70f20f54f404fa7c22c8eb23183b949e9148a5.mp4",
+      "poster": "/api/preview-media/happywan/modes/3b0d45d8bf6c3dc51a95bac721842c89cfe8c34b085ede88b5b7ed05792057ec.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 31.061,
+      "originalSha256": "fe734d794dacd3032814b311338f9a45255c2a4912f7b99e2465e79a24380927"
     }
   },
   "models": {
@@ -155,12 +172,11 @@
       },
       "references": {
         "sources": [
-          "source-first-frame",
-          "source-video",
-          "source-audio"
+          "happywan-prime-references-source-1"
         ],
-        "result": "happywan-prime-reference-to-video",
-        "prompt": "Stay with the exact dancer, jacket and ivory-and-red quarry from Image 1 and Video 1. Shoot a daring, low 35 mm tracking angle close to the last row of tiles, with the dancer’s full body beyond it, as one complete ceramic wave goes outwards. Carry the rhythmic impacts of Audio 1, backed by tile clacks."
+        "result": "happywan-prime-references-reviewed",
+        "prompt": "TITLE: STRICTLY LIVE\n\nCreate a complete 31-second live-action comedy in 16:9. The setting is a small present-day Philadelphia television station that refuses to throw away good hardware. Use the submitted reference image to maintain the director's face, cropped hair, tortoiseshell glasses and green silk shirt, and to establish the look of her control room. The reference is for identity and production design. The film can open on the broadcast. Tone: dry British understatement delivered as if the whole apparatus were working perfectly, with fast physical action happening just outside the picture.\n\nTHE PEOPLE\nThe director is a warm, formidable American in her forties. She is both the first person to notice a problem and the only one who finds it funny. She walks quickly when everyone expects her to shout. The guest is an adult British etiquette expert in a precise dark suit with a badly concealed competitive streak. He treats staying on air as an elegant sport. Give them one real conspiratorial look after the mess. A camera operator may appear in glimpses. No other identifiable performers.\n\nTHE BROADCAST\nWe are already on air. The guest faces a little set camera beside a ridiculously small lacquered table. He tells America, with complete sincerity, “Composure is the art of making no sudden movements.” His teaspoon touches the china. Cut to the director as she hears a faint mechanical knock under the floor, then the familiar motor sound at entirely the wrong moment. On her monitor, the interview wall starts moving. She murmurs into the headset, “Then he's going to have a difficult minute.”\n\nTHE TURN\nThe rotating stage is starting too early. Expose the mechanism with one clear wide angle. The walls are painted plywood and everything obeys ordinary gravity. The guest rises, taking his cup, and walks with the camera as the set turns out of view. A very wide weather set with a three-dimensional cardboard cloud appears. He explains to the lens, “A change of scenery may occur. One should never mention it.” The camera operator has to hurry past a row of false doors and briefly ducks a low plywood lintel. Keep the movement motivated, lateral, and legible. The guest passes through a tiny scarlet cooking set, steps around a rolling trolley and gently hands the wrong teaspoon back to its empty place. Between the two sets the director is already on the floor, silently redirecting the camera with a brisk two-finger gesture. Let us register that she is solving the mess rather than simply watching it.\n\nTHE RECOVERY\nThe director slides a folding chair into the path of the guest at the last usable doorway. As she does, he tells the lens, “If offered a second chair, take the one that's moving least.” He sits with extraordinary dignity. The image is suddenly perfectly composed. The scenery still rattles beyond the door as if none of that were his business. He notices the tally light and asks, much more quietly, “Live, are we?” From beside the camera she answers, “Painfully.” Both nearly smile. End on the one tiny teaspoon clink after the motors finally stop. Give the last look and clink room to land.\n\nHOW IT LOOKS\nContemporary performers inside a decidedly hand-built room. Green enamel, old burgundy velvet, copper screws, pine edges under the paint, painted weatherclouds, the hot scarlet kitchen bleeding into the green control room. The director's green blouse stays the same in both rooms. Mechanical details and human reactions deserve close views. Wide perspectives make the architecture amusing, without distorting faces or switching screen direction arbitrarily. Near the end we finally get a still, dead-straight frame. Actors look at each other before making a joke, never toward the real viewer except when the guest is addressing his fictional broadcast camera.\n\nHOW IT SOUNDS\nThe exact dialogue is in English. The guest has a natural restrained British accent and the director a natural American voice. Favor audible, unhurried consonants, no talking over the joke. Mouth movements should match the spoken line. Layer individual motor knocks, casters, a lav mic rustle, teakettle metal and china, but dip them under dialogue. No laugh track. An original low, dry pizzicato pulse can begin after the first motor knock, then stop entirely before “Live, are we?” No subtitles, logos, readable branding, credits or text on the screens.",
+        "reviewed": true
       },
       "modify": {
         "sources": [
@@ -199,6 +215,9 @@
     "dd040a0523e6c92ab566f426e20d6a14099eabfc50134e5ef14982e26763797f.mp4": 294273,
     "dd4fc49c87451a46ae273a6624337f4defa7942cf737dd68e272f0c48aa04f6b.m4a": 25951,
     "e8ba9b43a028b76c03cf06e002b25baf978bb92d344451727415f719fbb0c1f0.webp": 32138,
-    "efbb0bc93b80667007cc4fa95783628a37ed8991a6649eb43b6b1e34a8f029f2.webp": 19864
+    "efbb0bc93b80667007cc4fa95783628a37ed8991a6649eb43b6b1e34a8f029f2.webp": 19864,
+    "f24464600b09ed73576bc6a326f1c85e60674087071ef876d2af175dd47c5ee7.webp": 49372,
+    "fd17a2b2516d617c1e966691df70f20f54f404fa7c22c8eb23183b949e9148a5.mp4": 3890837,
+    "3b0d45d8bf6c3dc51a95bac721842c89cfe8c34b085ede88b5b7ed05792057ec.webp": 29764
   }
 }

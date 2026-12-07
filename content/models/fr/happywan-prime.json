@@ -254,13 +254,11 @@
             }
           ],
           "demonstration": {
-            "caption": "L’image fournit le décor, le clip sert de référence pour le mouvement et la piste audio pour le rythme. Le rendu montre la danseuse sous un autre angle dans la carrière.",
+            "caption": "La réalisatrice garde le même visage et la même chemise verte quand l’action passe de la régie au plateau. L’invité poursuit l’entretien à travers les décors.",
             "sourceLabels": [
-              "Image de référence",
-              "Clip de référence",
-              "Piste audio"
+              "La réalisatrice et sa régie"
             ],
-            "resultLabel": "La danseuse dans la carrière"
+            "resultLabel": "Strictly Live"
           }
         },
         {

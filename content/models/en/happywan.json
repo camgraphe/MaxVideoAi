@@ -388,29 +388,29 @@
       "referencesTitle": "Direct each input"
     },
     "recipe": {
-      "label": "Example brief",
-      "excerpt": "A cyclist delivers a parcel to a night ferry. The camera follows her approach and holds on the handoff before the gate closes.",
-      "note": "A written starting point for Create. Choose settings and add any reference media in the workspace.",
+      "label": "Directing Last Coin",
+      "excerpt": "A roadside diner is closing. Mara takes a quarter to the jukebox and a last song becomes a decision about what happens next.",
+      "note": "Give each change a visible action. The box is set down, the song begins and the neon ring comes back on.",
       "factors": [
         {
           "icon": "subject",
           "title": "Set the scene",
-          "body": "Give the cyclist, parcel and ferry booth distinct roles."
+          "body": "Put the keys and the half-packed box between the two people so the decision is visible."
         },
         {
           "icon": "motion",
           "title": "Order the action",
-          "body": "Show the approach, the handoff and the closing gate in that order."
+          "body": "Give Mara a pause before she presses the jukebox button and give Ed a reaction before the final exchange."
         },
         {
           "icon": "framing",
           "title": "Move the camera",
-          "body": "Track beside the bicycle, then hold at the booth."
+          "body": "Move from the counter to the jukebox, then show the room again from outside when the neon returns."
         },
         {
           "icon": "sound",
           "title": "Build the sound",
-          "body": "Name tire hiss, a short bell and the motor of the gate."
+          "body": "Let the sound of the keys and the needle lead into the two short lines."
         }
       ]
     },
@@ -541,9 +541,9 @@
           "layout": "shots",
           "showWhenReady": true,
           "eyebrow": "Prompt guide",
-          "title": "Give the action a reason",
-          "body": "Describe what the character wants, what makes them hesitate, and the gesture that moves the scene forward.",
-          "note": "Watch how a choice leads to the next action.",
+          "title": "A decision you can see",
+          "body": "A roadside diner is closing. Mara takes a quarter to the jukebox and a last song becomes a decision about what happens next.",
+          "note": "Give each change a visible action. The box is set down, the song begins and the neon ring comes back on.",
           "assetIds": [
             "happywan-prompt-guide"
           ]
@@ -577,7 +577,7 @@
         },
         {
           "id": "happywan-prompt-guide",
-          "title": "A choice on screen"
+          "title": "Last Coin"
         },
         {
           "id": "happywan-output-details",

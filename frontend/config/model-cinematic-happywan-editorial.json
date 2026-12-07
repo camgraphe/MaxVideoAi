@@ -21,6 +21,25 @@
             "height": 432
           },
           "sourceSha256": "91d544b7c7481b105dba3eb7f5945d71d4409784cb2ea5e15a9add89c6cf3aac"
+        },
+        {
+          "id": "happywan-prompt-guide",
+          "display": {
+            "url": "/api/preview-media/happywan/modes/204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34.webp",
+            "sha256": "204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34",
+            "width": 768,
+            "height": 432
+          },
+          "sourceSha256": "ef193aecadc40a029830e4014dd729f3a9965ece89d0f763bf66fa8d598a79df",
+          "video": {
+            "src": "/api/preview-media/happywan/modes/cf485488420d0790505204b74cf2a674061e6f532fe07f761244dfca586b7049.mp4",
+            "poster": "/api/preview-media/happywan/modes/204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34.webp",
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 22.058,
+            "audio": true
+          },
+          "prompt": "TITLE: LAST COIN\n\nCreate a 22-second, 16:9 live-action short set in a nearly empty roadside diner outside Tucumcari, New Mexico, just after sunset in 1989. This is the last evening before the owner shuts it down. Tell the story through a choice we can see. Let the performances and the sound decide how the film cuts. \n\nMara, an adult woman in her thirties with close-cropped dark curls and a faded blue denim jacket, arrives with a half-packed cardboard box. Ed, the older man behind the counter, looks exhausted. He has already taken off his apron. He slides the diner keys toward her and says, quietly, “I turned the sign off.” The thin scrape of the keys carries in the quiet room. Mara puts the box down. A scuffed quarter glints in her palm. She crosses to the old jukebox and puts it in. Give her the briefest pause before she presses the button. A needle catches, then an original, unrecognizable few bars of soft pedal steel and upright bass begin.\n\nEd asks, “One last song?” Mara catches his eye and replies, “First one.” She picks up the keys. Finish outside and see their small silhouettes in the window as an unlettered red neon ring comes back on, warming the otherwise blue frontage. The red in the glass should make the last image feel like a decision, not a decorative light effect.\n\nWarm tungsten where the diner is lit, real desert-blue dusk through the windows, worn ruby vinyl and tobacco-colored chrome, 35mm spherical film. Human-scale camerawork, held reactions, two recognizable faces throughout. English dialogue with natural American voices and clean lip sync, original instrumentals only, practical sounds under the scene. The opening, decision, and payoff should read with sound off as well. No subtitles, readable branding, or graphic title."
         }
       ],
       "create": {
@@ -185,6 +204,8 @@
     "7b22bf8c111702a0b63b14586e60da72d902489e9aff75420eb39f42e84b4fd6.webp": 35794,
     "b020a986549ba32971721555d1d4c9430a1be22402ccb12d0e2371b9819abdf0.webp": 18750,
     "3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f.webp": 42598,
-    "be433da756eb5ed18817b73db185f7fc9f9e0ec0281d396c736c5a714201ce45.mp4": 3968987
+    "be433da756eb5ed18817b73db185f7fc9f9e0ec0281d396c736c5a714201ce45.mp4": 3968987,
+    "204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34.webp": 25282,
+    "cf485488420d0790505204b74cf2a674061e6f532fe07f761244dfca586b7049.mp4": 3841751
   }
 }

@@ -388,29 +388,29 @@
       "referencesTitle": "Donner une fonction à chaque source"
     },
     "recipe": {
-      "label": "Exemple de brief",
-      "excerpt": "Une coursière à vélo livre un colis au ferry de nuit. La caméra suit son arrivée puis s’immobilise sur la remise du colis, juste avant que la grille se ferme.",
-      "note": "Un point de départ écrit pour le mode Créer. Choisissez les réglages et ajoutez vos références dans le studio.",
+      "label": "Diriger Last Coin",
+      "excerpt": "Un diner de bord de route ferme. Mara glisse une pièce dans le jukebox et la dernière chanson devient une décision pour la suite.",
+      "note": "Associez un geste visible à chaque temps fort. Le carton se pose, la chanson démarre et le cercle de néon se rallume.",
       "factors": [
         {
           "icon": "subject",
           "title": "Installez la scène",
-          "body": "Donnez un rôle à la coursière, au colis et à la guérite."
+          "body": "Placez les clés et le carton à moitié rempli entre les deux personnages. Leur décision devient visible."
         },
         {
           "icon": "motion",
           "title": "Ordonnez les gestes",
-          "body": "Montrez l’arrivée, la remise du colis et la fermeture de la grille dans cet ordre."
+          "body": "Laissez à Mara une pause avant le bouton et à Ed une réaction avant la dernière réplique."
         },
         {
           "icon": "framing",
           "title": "Placez la caméra",
-          "body": "Suivez le vélo de profil puis immobilisez la caméra au guichet."
+          "body": "Déplacez le regard du comptoir au jukebox, puis montrez la salle depuis la rue au retour du néon."
         },
         {
           "icon": "sound",
           "title": "Précisez le son",
-          "body": "Décrivez les pneus sur le sol mouillé, une cloche brève et le moteur de la grille."
+          "body": "Faites entendre les clés et le départ du disque avant les deux dernières répliques."
         }
       ]
     },
@@ -541,9 +541,9 @@
           "layout": "shots",
           "showWhenReady": true,
           "eyebrow": "Guide de prompts",
-          "title": "Donner une intention au geste",
-          "body": "Décrivez ce que le personnage veut, ce qui le fait hésiter et le geste qui fait avancer la scène.",
-          "note": "Observez comment une décision entraîne l’action suivante.",
+          "title": "Une décision qui se voit",
+          "body": "Un diner de bord de route ferme. Mara glisse une pièce dans le jukebox et la dernière chanson devient une décision pour la suite.",
+          "note": "Associez un geste visible à chaque temps fort. Le carton se pose, la chanson démarre et le cercle de néon se rallume.",
           "assetIds": [
             "happywan-prompt-guide"
           ]
@@ -577,7 +577,7 @@
         },
         {
           "id": "happywan-prompt-guide",
-          "title": "Un choix à l’écran"
+          "title": "Last Coin"
         },
         {
           "id": "happywan-output-details",

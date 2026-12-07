@@ -11,6 +11,7 @@ import { ModelCinematicCreateSection } from '../frontend/app/(localized)/[locale
 import { ModelCinematicHero } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicHero';
 import { parseModelCinematicContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-content';
 import { buildCinematicPresentation, type CinematicPresentation } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-data';
+import { getCapabilityDemoMedia } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-capability-demo-media';
 import { getCinematicVideoMedia } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-media';
 import { buildModelDecisionData } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-decision-data';
 import { parseModelExamplesContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-content';
@@ -95,7 +96,10 @@ test('a cinematic video text hero and gallery link render without presenting ano
   assert.throws(() => buildCinematicPresentation(textHero, examples, [], 'en', getCinematicVideoMedia('seedance-2-5-flash')), /No reviewed media/);
 });
 
-test('both HappyWan pages keep the shared cinematic tabs and mode links while new proofs are pending', () => {
+test('both HappyWan pages keep the shared cinematic tabs and mode links outside protected review', t => {
+  const previous = process.env.VERCEL_ENV;
+  t.after(() => { if (previous === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = previous; });
+  process.env.VERCEL_ENV = 'production';
   for (const locale of locales) {
     for (const slug of models) {
       const copy = read(locale, slug);
@@ -124,6 +128,34 @@ test('both HappyWan pages keep the shared cinematic tabs and mode links while ne
       assert.ok(presentation.capabilities.items.every(item => !item.demonstration));
     }
   }
+});
+
+test('a reviewed capability only projects its protected source and result with the Preview key', t => {
+  const environment = ['VERCEL_ENV', 'MAXVIDEOAI_HAPPYWAN_MODE_MEDIA_PREVIEW_KEY'];
+  const previous = new Map(environment.map(key => [key, process.env[key]]));
+  t.after(() => {
+    for (const [key, value] of previous) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  process.env.VERCEL_ENV = 'preview';
+  delete process.env.MAXVIDEOAI_HAPPYWAN_MODE_MEDIA_PREVIEW_KEY;
+  assert.equal(getCapabilityDemoMedia('happywan-prime', 'references'), null);
+  process.env.MAXVIDEOAI_HAPPYWAN_MODE_MEDIA_PREVIEW_KEY = Buffer.alloc(32, 1).toString('base64');
+  const proof = getCapabilityDemoMedia('happywan-prime', 'references');
+  assert.ok(proof?.prompt.startsWith('TITLE: STRICTLY LIVE'));
+  assert.equal(proof.sources.length, 1);
+  assert.equal(proof.sources[0].kind, 'image');
+  assert.equal(proof.result.height, 720);
+  assert.equal(proof.result.audio, true);
+  const french = read('fr', 'happywan-prime');
+  const content = parseModelCinematicContent(french.cinematic, 'happywan-prime');
+  const examples = parseModelExamplesContent(french.examples, 'happywan-prime', 'fr');
+  const presentation = buildCinematicPresentation(content, examples, [], 'fr');
+  const demo = presentation?.capabilities?.items.find(item => item.id === 'references')?.demonstration;
+  assert.equal(demo?.resultLabel, 'Strictly Live');
+  assert.equal(demo?.sourceLabels.length, proof.sources.length);
 });
 
 test('a cinematic hero can link directly to its original film with sound before any video mounts', () => {

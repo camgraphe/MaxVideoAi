@@ -254,13 +254,11 @@
             }
           ],
           "demonstration": {
-            "caption": "The image establishes the setting, the clip guides the movement, and the audio track supplies a rhythm reference. The render shows the dancer from a new angle in the quarry.",
+            "caption": "The director remains recognisable in her green shirt when the action moves onto the floor. The guest continues his interview across the rotating sets.",
             "sourceLabels": [
-              "Reference image",
-              "Motion reference clip",
-              "Audio track"
+              "The director and her control room"
             ],
-            "resultLabel": "Dancer in the quarry"
+            "resultLabel": "Strictly Live"
           }
         },
         {

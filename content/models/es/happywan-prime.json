@@ -254,13 +254,11 @@
             }
           ],
           "demonstration": {
-            "caption": "La imagen aporta el escenario, el clip sirve de referencia para el movimiento y la pista de audio para el ritmo. El resultado muestra a la bailarina desde otro ángulo en la cantera.",
+            "caption": "La realizadora conserva el rostro y la camisa verde cuando la acción pasa de la sala de control al plató. El invitado sigue hablando mientras atraviesa los decorados.",
             "sourceLabels": [
-              "Imagen de referencia",
-              "Clip de referencia",
-              "Pista de audio"
+              "La realizadora y su sala de control"
             ],
-            "resultLabel": "La bailarina en la cantera"
+            "resultLabel": "Strictly Live"
           }
         },
         {
