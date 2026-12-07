@@ -21,6 +21,7 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
   const gallery = galleryItems.length === 0 ? examples.gallery : undefined;
   const preview = galleryOnly && gallery ? assets.find(asset => asset.id === gallery.previewAssetId) : undefined;
   const emptyGallery = gallery && (preview || !gallery.previewLabel) ? gallery : undefined;
+  const showGallery = hasRenderedVideos && (galleryItems.length > 0 || !emptyGallery);
   const proofPanels = galleryOnly ? [] : examples.panels.filter(panel => !panel.placement || panel.placement === 'examples');
   return <section id={galleryOnly ? 'rendered-examples' : 'examples'} className="cinema-examples" aria-label={examples.title ?? viewModel.section.title}>
     {viewModel.anchorId !== 'examples' && viewModel.anchorId !== 'rendered-examples' ? <span id={viewModel.anchorId} /> : null}
@@ -30,7 +31,7 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
         {viewModel.decision.examplesLinkHref ? <Link href={viewModel.decision.examplesLinkHref} prefetch={false} className="cinema-source-link" data-analytics-event="cta_click" data-analytics-cta-name="see_examples" data-analytics-cta-location="model_related" data-analytics-target-family="examples">{emptyGallery.linkLabel}<CinematicArrow /></Link> : null}
       </div>
     </div></div> : null}
-    {galleryItems.length > 0 ? <ModelCinematicGallery title={viewModel.section.title}
+    {showGallery ? <ModelCinematicGallery title={viewModel.section.title}
       items={buildCinematicGalleryItems(galleryItems, presentation.content.modelSlug, presentation.locale)} ui={ui}
       examplesHref={viewModel.decision.examplesLinkHref} examplesLabel={viewModel.decision.viewAllLabel} /> : null}
     {examples.source ? <div className="cinema-wrap cinema-examples-source">
