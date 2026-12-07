@@ -5,6 +5,11 @@ import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
 import { firstVideoRequest } from '../frontend/components/marketing/mcp/first-video-request';
+import {
+  MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND,
+  MAXVIDEOAI_CODEX_PLUGIN_ADD_COMMAND,
+  MAXVIDEOAI_PUBLIC_PLUGIN_SOURCE_TAG,
+} from '../frontend/config/maxvideoai-plugin-release';
 import { getMcpEditorialCopy } from '../frontend/components/marketing/mcp/mcp-editorial-copy';
 import { getMcpClientActionConfig, getMcpPublicIntegrationIds } from '../frontend/lib/mcp-integration-registry';
 import { getIntegrationCopy } from '../frontend/app/(localized)/[locale]/(marketing)/integrations/_lib/integration-copy';
@@ -106,9 +111,18 @@ test('ChatGPT and Codex show localized directory setup, first request and the ma
    assert.ok(native.compareDocumentPosition(workflow) & 4);
    assert.ok(workflow.compareDocumentPosition(advanced) & 4);
    assert.equal(advanced.querySelector('details')?.open, false);
-   assert.match(advanced.textContent ?? '', client === 'codex'
-    ? /codex plugin marketplace add camgraphe\/maxvideoai-plugin --ref v0\.3\.8.*codex plugin add maxvideoai@maxvideoai/s
-    : /api\.maxvideoai\.com\/mcp/);
+   if (client === 'codex') {
+    assert.deepEqual(Array.from(advanced.querySelectorAll('.mcp-commands pre code'), code => code.textContent), [
+     MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND,
+     MAXVIDEOAI_CODEX_PLUGIN_ADD_COMMAND,
+    ]);
+    assert.equal(
+     advanced.querySelector('.mcp-commands a')?.getAttribute('href'),
+     `https://github.com/camgraphe/maxvideoai-plugin/releases/tag/${MAXVIDEOAI_PUBLIC_PLUGIN_SOURCE_TAG}`,
+    );
+   } else {
+    assert.match(advanced.textContent ?? '', /api\.maxvideoai\.com\/mcp/);
+   }
    const disabled = renderToStaticMarkup(React.createElement(IntegrationPageView, {
     compatibility: evidence.clients[client]!, copy: getIntegrationCopy(locale, client), locale,
     publication: {...live, connectionAvailable: false, showPaidGenerationClaim: false},
