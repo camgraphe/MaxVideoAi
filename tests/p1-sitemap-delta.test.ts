@@ -12,17 +12,17 @@ const comparisonPaths = getHubComparisonSlugsForSitemap().map(
 const modelPaths = modelRoster.map(({ modelSlug }) => `/models/${modelSlug}`);
 const dynamicPaths = new Set([...modelPaths, ...comparisonPaths]);
 
-test('P1 and subsequent candidates add thirty-one English routes while retaining the historical inventory', () => {
-  assert.equal(modelPaths.length - fixture.publishedModelCount, 15);
-  assert.equal(comparisonPaths.length - fixture.publishedComparisonCount, 16);
-  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 31);
+test('P1 and subsequent candidates add 36 English routes while retaining the historical inventory', () => {
+  assert.equal(modelPaths.length - fixture.publishedModelCount, 17);
+  assert.equal(comparisonPaths.length - fixture.publishedComparisonCount, 19);
+  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 36);
 
   const localizedLocCount = modelRoster.length * 3 + getHubComparisonSlugsForSitemap().reduce(
     (total, slug) => total + getIndexableComparisonLocales(slug).length,
     0,
   );
-  // Kling Image 4.0 adds three localized model URLs to the existing inventory.
-  assert.equal(localizedLocCount - fixture.localizedLocCount, 38 - 82 + 3 + 6 + 9 + 3 + 6 + 21 + 3);
+  // HappyWan adds two model pages and three comparison pages across all locales.
+  assert.equal(localizedLocCount - fixture.localizedLocCount, 38 - 82 + 3 + 6 + 9 + 3 + 6 + 21 + 3 + 15);
   const v4 = modelRoster.find(model => model.modelSlug === 'kling-v4');
   assert.ok(v4);
   assert.deepEqual(v4.surfaces.modelPage, { indexable: true, includeInSitemap: true });
@@ -43,10 +43,15 @@ test('P1 and subsequent candidates add thirty-one English routes while retaining
     '/models/kling-v4-flash',
     '/models/gpt-image-2-6-flare',
     '/models/gpt-image-2-6-sunburst',
+    '/models/happywan',
+    '/models/happywan-prime',
     '/ai-video-engines/kling-v4-vs-kling-v4-flash',
     '/ai-video-engines/flux-3-vs-flux-3-max',
     '/ai-video-engines/seedance-2-5-vs-wan-3',
     '/ai-video-engines/minimax-h3-max-vs-seedance-2-5',
+    '/ai-video-engines/happywan-vs-happywan-prime',
+    '/ai-video-engines/happywan-vs-wan-3',
+    '/ai-video-engines/happy-horse-1-1-vs-happywan',
   ]) assert.equal(dynamicPaths.has(path), true, path);
   for (const path of fixture.protectedEnglishPaths) assert.equal(dynamicPaths.has(path), true, path);
 });

@@ -1,6 +1,6 @@
 import { getKlingV4FlashControlViolation } from '@/lib/kling-v4-flash';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
-import { HAPPYWAN_DEFAULT_DURATION_SEC, isHappyWanEngineId, isHappyWanMode, parseHappyWanOutputDuration } from '@/lib/happywan';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { withoutRetiredOutputControls } from '@/lib/generation-output-policy';
 import { resolveVideoOperationRequestEngine } from '@/lib/video-operation';
 import { getEngineCaps } from '@/fixtures/engineCaps';
@@ -18,9 +18,11 @@ import { isLumaRay32EngineId, isLumaRay32PublicMode } from '@/lib/luma-agents';
 import { isSoraEngineId, type SoraRequest } from '@/lib/sora';
 import type { EngineCaps, Mode } from '@/types/engines';
 import { normalizeBytePlusOptions } from './request-options-byteplus';
+import { normalizeHappyWanRequestOptions } from './request-options-happywan';
 import {
+  normalizeAdvancedGenerationControls,
+  normalizeGeneratedAudioFlag,
   normalizeGenerationControls,
-  normalizeSeed,
   normalizeStringArray,
   trimString,
   type GenerationElement,
@@ -109,30 +111,20 @@ export function buildGenerateRequestOptions(params: {
     const violation = getKlingV4FlashControlViolation(mode, body);
     if (violation) return {ok:false,status:400,body:{ok:false,error:'ENGINE_CONSTRAINT',message:violation}};
   }
-  const isHappyWan = isHappyWanEngineId(engine.id);
-  if (isHappyWan && !isHappyWanMode(mode)) return { ok: false, status: 400,
-    body: { ok: false, error: 'ENGINE_CONSTRAINT', field: 'mode', message: 'Choose a supported HappyWan generation mode.' } };
+  const rawDurationOption = typeof body.durationOption === 'number' || typeof body.durationOption === 'string'
+    ? body.durationOption : null;
+  const happyWan = isHappyWanEngineId(engine.id)
+    ? normalizeHappyWanRequestOptions({ body, engineId: engine.id, mode, rawDurationOption }) : undefined;
+  if (happyWan?.ok === false) return happyWan;
+  const isHappyWan = Boolean(happyWan);
   const prompt = isHappyWan && typeof body.prompt !== 'string' ? '' : String(body.prompt || '');
-  const controls = normalizeGenerationControls(body, engine.id);
+  const controls = happyWan?.controls ?? normalizeGenerationControls(body, engine.id);
   if (!controls.ok) return {ok:false, status:400, body:{ok:false, error:controls.error}};
   const {multiPrompt, elements} = controls;
-  if (isHappyWan && multiPrompt) {
-    return { ok: false, status: 400, body: { ok: false, error: 'ENGINE_CONSTRAINT', field: 'multiPrompt',
-      message: 'Use a single prompt for HappyWan.' } };
-  }
-  if (isHappyWan && [body.audio, body.generate_audio].some(value => value != null && typeof value !== 'boolean')) {
-    return { ok: false, status: 400, body: { ok: false, error: 'ENGINE_CONSTRAINT', field: 'audio',
-      message: 'Choose whether to generate audio.' } };
-  }
   const multiPromptTotalSec = multiPrompt
     ? multiPrompt.reduce((sum: number, entry: MultiPromptEntry) => sum + (entry.duration || 0), 0)
     : 0;
-  let audioEnabled =
-    typeof body.audio === 'boolean'
-      ? body.audio
-      : typeof body.generate_audio === 'boolean'
-        ? body.generate_audio
-        : isHappyWan ? true : undefined;
+  let audioEnabled = happyWan?.audioEnabled ?? normalizeGeneratedAudioFlag(body);
   const isLumaRay2 = isLumaRay2EngineId(engine.id);
   const fixtureCapability = body.operation ? engine.modeCaps?.[mode] : getEngineCaps(engine.id, mode);
   const resolutionPolicy = resolveRuntimeResolutionPolicy(engine, mode);
@@ -150,23 +142,8 @@ export function buildGenerateRequestOptions(params: {
       : typeof capability.fps === 'number'
     : true;
   const supportsAspectRatio = capability ? Boolean(capability.aspectRatio && capability.aspectRatio.length) : true;
-  const rawDurationOption =
-    typeof body.durationOption === 'number' || typeof body.durationOption === 'string' ? body.durationOption : null;
-  if (isHappyWan && mode === 'v2v' && rawDurationOption !== null) {
-    return { ok: false, status: 400, body: { ok: false, error: 'ENGINE_CONSTRAINT', field: 'durationOption',
-      message: 'HappyWan editing uses the duration of the selected source video.' } };
-  }
   const defaultDurationSec = usesRuntimeSchema ? getRuntimeDurationDefault(capability, 4) : 4;
-  let durationSec = Number(body.durationSec || body.duration || defaultDurationSec);
-  if (isHappyWan && mode !== 'v2v') {
-    const rawDuration = body.durationSec ?? body.duration;
-    const normalized = parseHappyWanOutputDuration(rawDurationOption ?? rawDuration ?? HAPPYWAN_DEFAULT_DURATION_SEC);
-    if (normalized === undefined || (rawDuration !== undefined && parseHappyWanOutputDuration(rawDuration) !== normalized)) {
-      return { ok: false, status: 400, body: { ok: false, error: 'ENGINE_CONSTRAINT', field: 'durationSec',
-        message: 'Choose a whole number between 2 and 45 seconds.' } };
-    }
-    durationSec = normalized;
-  }
+  let durationSec = happyWan?.durationSec ?? Number(body.durationSec || body.duration || defaultDurationSec);
   if (multiPromptTotalSec > 0) {
     durationSec = multiPromptTotalSec;
   }
@@ -186,13 +163,7 @@ export function buildGenerateRequestOptions(params: {
   if (lumaDurationInfo) {
     durationSec = lumaDurationInfo.seconds;
   }
-  const shotTypeRaw = !isHappyWan && typeof body.shotType === 'string' ? body.shotType.trim().toLowerCase() : '';
-  const shotType = shotTypeRaw === 'intelligent' ? 'intelligent' : shotTypeRaw === 'customize' ? 'customize' : null;
-  const seed = isHappyWan ? null : normalizeSeed(body.seed);
-  const cameraFixed = !isHappyWan && typeof body.cameraFixed === 'boolean' ? body.cameraFixed : null;
-  const safetyChecker = !isHappyWan && typeof body.safetyChecker === 'boolean' ? body.safetyChecker : null;
-  const voiceIds = isHappyWan ? [] : normalizeStringArray(body.voiceIds);
-  const voiceControl = !isHappyWan && (Boolean(body.voiceControl) || voiceIds.length > 0);
+  const { shotType, seed, cameraFixed, safetyChecker, voiceIds, voiceControl } = normalizeAdvancedGenerationControls(isHappyWan ? {} : body);
   if (voiceControl) {
     audioEnabled = true;
   }

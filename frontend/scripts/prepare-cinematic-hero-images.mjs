@@ -17,7 +17,18 @@ const originals = [
   ...(await readJson(path.join(root, 'config/model-kling-image-v4-editorial-images.json'))),
 ];
 // This reviewed editorial profile is independent of the shared Next image optimizer.
-const profile = { version: 2, format: 'avif', quality: 40, effort: 6, desktopWidths: [960, 1600, 2560], mobile: { '55-above-the-clouds': { widths: [480, 720], aspect: .5, position: .45 }, 'midnight-run': { widths: [640, 1280], aspect: 16 / 9, position: 1 }, 'sd25-hero': { widths: [640, 1280], aspect: 16 / 9, position: 0.5 }, 'fluxmax-hero': { widths: [640, 1280], aspect: 20 / 11, position: 0.5 }, 'kling-v4-hero': { widths: [640, 1280], aspect: 16 / 9, position: 0.5 }, 'kling-image-4-pixel-makeup': { widths: [480, 780], aspect: 4 / 3, position: 0.5 } } };
+const profile = {
+  version: 2, format: 'avif', quality: 40, effort: 6, desktopWidths: [960, 1600, 2560],
+  mobile: {
+    '55-above-the-clouds': { widths: [480, 720], aspect: .5, position: .45 },
+    'midnight-run': { widths: [640, 1280], aspect: 16 / 9, position: 1 },
+    'sd25-hero': { widths: [640, 1280], aspect: 16 / 9, position: 0.5 },
+    'fluxmax-hero': { widths: [640, 1280], aspect: 20 / 11, position: 0.5 },
+    'kling-v4-hero': { widths: [640, 1280], aspect: 16 / 9, position: 0.5 },
+    'kling-image-4-pixel-makeup': { widths: [480, 780], aspect: 4 / 3, position: 0.5 },
+    'happywan-prime-create': { widths: [640, 1280], aspect: 16 / 9, position: 0.5 },
+  },
+};
 const requestedSources = Object.fromEntries(process.argv.filter(arg => arg.startsWith('--source=')).map(arg => {
   const value = arg.slice(9); const index = value.indexOf('=');
   assert.ok(index > 0, 'Use --source=asset-id=/absolute/original');

@@ -73,12 +73,12 @@ craft; it is not evidence of current
 MaxVideoAI availability, settings, pricing, or execution. The live contract is
 authoritative for those facts.
 
-For an existing library reference, call `list_media` by image, video, or audio
-kind. For new user-authorized host attachments or an authorized generation
-result with temporary file handles, call `import_reference_files` once with up
-to eight files. Preserve input order and use its returned asset IDs directly;
-do not call `list_media` after a successful direct import. Keep successful IDs
-from a partial batch and retry only the failed files. Never invent a file URL.
+For existing library references, call `list_media` by kind.
+`import_reference_files` uses temporary host file handles for authorized
+attachments or generation results. Send ordered batches of up to eight files
+within the selected mode's live limits. Use returned asset IDs directly in
+original input order. Keep successful IDs and retry only failed files.
+Never invent a file URL.
 
 When the host cannot expose a file handle, call
 `create_reference_upload_link` for the required kind. A compatible UI host can

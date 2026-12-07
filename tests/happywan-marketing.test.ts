@@ -22,6 +22,8 @@ import { getExamplesHref, resolveExampleCanonicalSlug } from '../frontend/lib/ex
 import { getIndexableComparisonLocales } from '../frontend/lib/compare-hub/indexation';
 import { isPublishedComparisonSlug } from '../frontend/lib/compare-hub/data';
 import { getExampleFamilyCurrentModelSlugs, getExampleFamilyPrimaryModelSlug } from '../frontend/lib/model-families';
+import { getVideoEditorialPreset } from '../frontend/lib/video/editorial-presets';
+import { MARKETING_NAV_DROPDOWNS, MARKETING_NAV_MODELS } from '../frontend/config/navigation';
 
 const requireFrontend = createRequire(path.resolve('frontend/package.json'));
 const React = requireFrontend('react');
@@ -89,6 +91,31 @@ test('a cinematic video text hero and gallery link render without presenting ano
   assert.throws(() => buildCinematicPresentation(textHero, examples, [], 'en', getCinematicVideoMedia('seedance-2-5-flash')), /No reviewed media/);
 });
 
+test('the HappyWan Prime showcase reuses its verified original and exact text-to-video recipe', () => {
+  const slug = 'happywan-prime';
+  const media = getCinematicVideoMedia(slug);
+  assert.equal(media?.heroAutoplay, false);
+  assert.ok(media?.publicProofs?.length);
+  for (const locale of locales) {
+    const copy = read(locale, slug);
+    const content = parseModelCinematicContent(copy.cinematic, slug);
+    const examples = parseModelExamplesContent(copy.examples, slug, locale);
+    const hero = buildCinematicPresentation(content, examples, [], locale)?.hero;
+    assert.ok(hero?.video && hero.videoCreation);
+    assert.equal(hero.engineId, slug);
+    assert.equal(hero.watchHref, undefined);
+    assert.equal(hero.originalVideoHref, hero.video.src);
+    const href = new URL(hero.videoCreation.href, 'https://maxvideoai.com');
+    assert.equal(href.searchParams.get('engine'), slug);
+    assert.equal(href.searchParams.get('mode'), 't2v');
+    assert.equal(href.searchParams.get('lang'), locale);
+    assert.equal(href.searchParams.has('from'), false);
+    const recipe = getVideoEditorialPreset(slug, href.searchParams.get('videoPrompt')!);
+    assert.equal(recipe?.prompt, hero.prompt);
+    assert.deepEqual(recipe?.snapshot.core, { durationSec: 18, resolution: '720p', aspectRatio: '16:9', audio: true });
+  }
+});
+
 test('one HappyWan gallery owns both variants and connects to the three localized comparisons', () => {
   assert.equal(resolveExampleCanonicalSlug('happywan-prime'), 'happywan');
   assert.equal(getExampleFamilyPrimaryModelSlug('happywan'), 'happywan');
@@ -108,4 +135,12 @@ test('one HappyWan gallery owns both variants and connects to the three localize
       assert.ok(getComparePageOverride(locale, pair)?.primaryLinks?.some(link => link.href === galleryPaths[locale]));
     }
   }
+});
+
+test('the Models menu links to the default Alibaba variant and preserves its primary inventory', () => {
+  assert.ok(MARKETING_NAV_MODELS.length <= 14);
+  const happywan = MARKETING_NAV_DROPDOWNS.models?.sections?.flatMap(section => section.items)
+    .find(item => item.key === 'happywan');
+  assert.equal(happywan?.brandId, 'alibaba');
+  assert.deepEqual(happywan?.href, { pathname: '/models/[slug]', params: { slug: 'happywan' } });
 });

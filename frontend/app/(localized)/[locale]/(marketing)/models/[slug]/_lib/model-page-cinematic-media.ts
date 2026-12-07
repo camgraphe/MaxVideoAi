@@ -47,6 +47,7 @@ const videoMedia: Record<string, CinematicVideoMedia> = {
     { modelSlug: 'seedance-2-5', modelLabel: 'Seedance 2.5' },
     { modelSlug: 'flux-3-max', modelLabel: 'FLUX 3 Max' },
     { modelSlug: 'kling-v4', modelLabel: 'Kling 4.0', heroAutoplay: false },
+    { modelSlug: 'happywan-prime', modelLabel: 'HappyWan Prime', heroAutoplay: false },
   ].map(model => {
     const proofs = publicProofs.filter(proof => proof.modelSlug === model.modelSlug);
     const create = proofs.find(proof => proof.id.endsWith('-create'));

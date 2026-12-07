@@ -82,14 +82,6 @@
     ],
     "decisionCards": [
       {
-        "title": "Comparer avec HappyWan",
-        "body": "HappyWan produit des clips jusqu’à 45 secondes et accepte davantage de références mixtes. Comparez les sources admissibles et les tarifs actuels.",
-        "cta": {
-          "label": "Comparer avec HappyWan",
-          "href": "/fr/comparatif/happywan-vs-wan-3"
-        }
-      },
-      {
         "title": "Idéal pour une route Wan polyvalente",
         "body": "Choisissez Wan 3 pour les storyboards, les objets en mouvement et les scènes de personnages qui alternent entre texte, image et références pendant l'itération.",
         "cta": {

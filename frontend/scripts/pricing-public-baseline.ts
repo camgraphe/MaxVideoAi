@@ -85,6 +85,18 @@ async function main(): Promise<void> {
   if (!isDeepStrictEqual(seedanceFlash.rows, flashPublicIds.map(id => ({
     id, surface: id.split(':')[0], engineId: 'seedance-2-5-flash', status: 'unavailable',
   })))) throw new Error('Flash publication requires an active customer tariff; no offline fallback price.');
+  const happyWanLaunch = JSON.parse(await readFile(
+    new URL('../../tests/fixtures/happywan-public-projections-2026-12-07.json', import.meta.url), 'utf8',
+  )) as { rows: typeof rows };
+  const happyWanPublicIds = ['happywan', 'happywan-prime'].flatMap(engineId => [
+    ...['member', 'plus', 'pro'].map(tier => `estimator:${engineId}:${tier}:default`),
+    `json-ld:${engineId}:offer`, `model-page:${engineId}:default`,
+    ...['10s-1080p', '10s-1080p-audio', '10s-720p', '4k-route', '5s-720p', '8s-1080p', 'entry-route']
+      .map(preset => `pricing-hub-video:${engineId}:${preset}`),
+  ]);
+  if (!isDeepStrictEqual(happyWanLaunch.rows, happyWanPublicIds.map(id => ({
+    id, surface: id.split(':')[0], engineId: id.split(':')[1], status: 'unavailable',
+  })))) throw new Error('HappyWan public prices require an active customer tariff.');
   const klingPublicDiscovery = JSON.parse(await readFile(
     new URL('../../tests/fixtures/kling-v4-public-discovery-projections-2026-10-27.json', import.meta.url), 'utf8',
   )) as { rows: typeof rows };
@@ -233,7 +245,7 @@ async function main(): Promise<void> {
   }
   // Approved archive sunsets: remove purchasable surfaces and invalidate Product offers.
   // Keep the pre-archive fixtures intact as historical pricing evidence.
-  const expectedWithLaunch = [...expected, ...launchAdditions.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows, ...seedreamLaunch.rows, ...seedanceFlash.rows, ...novemberImageAdmission.rows, ...novemberMarketing.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...klingImageLaunch.rows].map((row) => {
+  const expectedWithLaunch = [...expected, ...launchAdditions.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows, ...seedreamLaunch.rows, ...seedanceFlash.rows, ...happyWanLaunch.rows, ...novemberImageAdmission.rows, ...novemberMarketing.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...klingImageLaunch.rows].map((row) => {
     const repair = customerOfferRepairs.get(row.id);
     if (!repair) return row;
     if (row.surface !== 'json-ld' || row.status !== 'exact' || row.customerTotalCents !== repair.previousCents) {

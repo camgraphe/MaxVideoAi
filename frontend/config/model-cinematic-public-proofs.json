@@ -297,5 +297,36 @@
     },
     "sourcePoster": "https://media.maxvideoai.com/marketing-media/74a2c6b5-5484-4885-9ab6-fbbf922504db/00a65f0d00c44b9ce6a016a17135cf2f992183be9f435cee97f194eb123885ef.webp",
     "reviewedPublicAt": "2026-11-20"
+  },
+  {
+    "id": "happywan-prime-create",
+    "modelSlug": "happywan-prime",
+    "kind": "video-poster",
+    "original": {
+      "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/22abe6a728476fedd3dbb8db80193aad7e1314544b8a1ac2b18871c2ac1e8df7.jpg",
+      "sha256": "22abe6a728476fedd3dbb8db80193aad7e1314544b8a1ac2b18871c2ac1e8df7",
+      "width": 1280,
+      "height": 720
+    },
+    "display": {
+      "url": "/assets/model-examples/happywan-prime/9cdbffe4356510ce9239050549fb3bced73721827ceed5897229994197a182c1.webp",
+      "sha256": "9cdbffe4356510ce9239050549fb3bced73721827ceed5897229994197a182c1",
+      "width": 1280,
+      "height": 720
+    },
+    "clip": {
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/8c59befd057986c6cf779af143684a81199bd4ded911e4075ec6c070dccffb44.mp4",
+      "poster": "/assets/model-examples/happywan-prime/9cdbffe4356510ce9239050549fb3bced73721827ceed5897229994197a182c1.webp",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 18.041667,
+      "audio": true,
+      "sha256": "8c59befd057986c6cf779af143684a81199bd4ded911e4075ec6c070dccffb44"
+    },
+    "sourcePoster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/22abe6a728476fedd3dbb8db80193aad7e1314544b8a1ac2b18871c2ac1e8df7.jpg",
+    "prompt": "18-second original photorealistic dance film, three purposeful cuts, tactile and exuberant. A vast circular amphitheater made of small ivory ceramic tiles is set into a deep wine-red open quarry at daybreak. One adult woman dancer in a saturated ultramarine jacket and matte black trousers, no crowd. The only surreal rule is that her footfalls physically articulate the floor. Keep the dancer, jacket and geometry consistent.\n\n0–5 seconds: Start inches above the ceramic floor, tracking laterally just ahead of the dancer's feet as she sprints into a heel-toe step and spins through frame; cut from the boot hitting a dark seam to a wide side orbit. Hear the hard ceramics and shoe rhythm in precise sync. Low sunlight and long warm shadows, hot ultramarine against stark ivory and dark red rock.\n\n5–12 seconds: Keep circling her at waist height while she breaks into footwork and a rapid turn. The next downbeat sends a giant circular wave through the floor, from her feet to the edge of the arena. Individual real porcelain tiles hinge upright like piano keys, one band after the other, catching golden light on their edges. Dust falls from the grout. The choreography reads in full body through the controlled camera move. Tiles move outwards, not towards the dancer.\n\n12–18 seconds: Cut to a rising, spinning overhead crane shot as a second wave forms a towering ivory spiral around the central blue figure. The quarry rim and deep crimson rock appear as the camera rises with the last drum strike. She takes one decisive running step into the light between two moving bands. End on the monumental moving spiral. Sound is original layered hand percussion, ceramic clacks, footwork and quarry air. No speaking, vocal music, text, brands, lens dirt or levitating confetti.",
+    "promptLanguage": "en",
+    "providerModelId": "alibaba/happy-wan/prime/text-to-video",
+    "reviewedPublicAt": "2026-12-07"
   }
 ]

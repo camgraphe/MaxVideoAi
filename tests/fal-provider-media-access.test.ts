@@ -176,6 +176,54 @@ test('all typed Fal media inputs receive grants while external and descriptive t
   assert.deepEqual(payload, canonical);
 });
 
+test('HappyWan signs each exact Fal media field without changing the saved inputs', async () => {
+  const { buildFalGenerationRequest } = await import('../frontend/src/lib/fal-request-body');
+  const end = `${base}/media-assets/owner/end.png`;
+  const source = `${base}/renders/owner/source.mp4`;
+  const extraVideo = `${base}/renders/owner/reaction.mp4`;
+  const mixed = { reference_image_urls: [owned], reference_video_urls: [extraVideo],
+    reference_audio_urls: [`${base}/user-assets/owner/source.wav`] };
+  const variants: Array<{ engineId: string; mode: string; endpoint: string; fields: Record<string, string | string[]> }> = [
+    { engineId: 'happywan', mode: 'i2v', endpoint: 'image-to-video', fields: { start_image_url: owned, end_image_url: end } },
+    { engineId: 'happywan-prime', mode: 'i2v', endpoint: 'prime/image-to-video', fields: { end_image_url: end } },
+    { engineId: 'happywan', mode: 'ref2v', endpoint: 'reference-to-video', fields: mixed },
+    { engineId: 'happywan-prime', mode: 'v2v', endpoint: 'prime/edit-video', fields: { ...mixed, video_url: source } },
+    { engineId: 'happywan', mode: 'extend', endpoint: 'extend-video', fields: { ...mixed, video_url: source } },
+  ];
+  for (const { engineId, mode, endpoint, fields } of variants) {
+    const inputs: NonNullable<GeneratePayload['inputs']> = Object.entries(fields).flatMap(([slotId, value]) => {
+      const kind = slotId.includes('video') ? 'video' : slotId.includes('audio') ? 'audio' : 'image';
+      return (Array.isArray(value) ? value : [value]).map(url => ({
+        url, slotId, kind, name: 'asset', type: `${kind}/fixture`, size: 1,
+      }));
+    });
+    const payload: GeneratePayload = { engineId, mode, prompt: 'Use each assigned input.', durationSec: 5, inputs, submissionMode: 'enqueue' };
+    const canonical = structuredClone(payload);
+    const records: unknown[] = [];
+    const result = await submit(payload, async (transport, hooks) => {
+      const { model, requestBody } = buildFalGenerationRequest(transport, 'unused');
+      assert.equal(model, `alibaba/happy-wan/${endpoint}`);
+      assert.deepEqual(Object.keys(requestBody).filter(field => /_urls?$/u.test(field)).sort(), Object.keys(fields).sort());
+      for (const [field, original] of Object.entries(fields)) {
+        const signed = requestBody[field];
+        if (Array.isArray(original)) {
+          assert.ok(Array.isArray(signed));
+          assert.equal(signed.length, original.length);
+          original.forEach((url, index) => assertGrant(signed[index], url));
+        } else {
+          assert.ok(typeof signed === 'string');
+          assertGrant(signed, original);
+        }
+      }
+      await hooks?.onRequestId?.('provider-fixture');
+      return accepted;
+    }, records);
+    assert.equal(result.ok, true);
+    assert.deepEqual(payload, canonical);
+    assert.doesNotMatch(JSON.stringify({ records, result }), /X-Amz-|fixture-secret/);
+  }
+});
+
 test('echoed private grants in Fal errors cannot reach logs, persistence or client responses', async t => {
   const recorded: unknown[] = [];
   for (const method of ['error', 'warn', 'info'] as const) t.mock.method(console, method, (...args) => { recorded.push(args); });

@@ -1,3 +1,4 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { createHash } from 'node:crypto';
 import type { ManualTariffCell } from '@maxvideoai/pricing';
@@ -20,9 +21,9 @@ export function cutoverDigest(value: unknown): string {
   return createHash('sha256').update(canonical(value)).digest('hex');
 }
 export function collectCustomerTariffCutoverCheckpoints() {
-  // New Kling Image and native Kling 4K offers have dedicated launch tariffs.
+  // Kling Image, native Kling 4K and HappyWan have dedicated launch tariffs.
   const current = collectSellableManualTariffCoverage().scenarios.filter(scenario =>
-    !isKlingImageV4EngineId(scenario.modelId)
+    !isHappyWanEngineId(scenario.modelId) && !isKlingImageV4EngineId(scenario.modelId)
     && !(scenario.modelId === 'kling-v4' && scenario.selector.resolution === '4k'));
   // Preserve every original financial identity as a negative current quote check.
   const archived = current.filter(s => isSeedance25LasInputPricing(s.modelId, s.selector.mode) && s.context.resolution === '720p')

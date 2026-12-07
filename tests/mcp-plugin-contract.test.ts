@@ -384,6 +384,18 @@ test('planning and execution skills preserve distinct decisions and paid-action 
   assert.match(generate, /provider.*(?:guide|source).*not.*(?:availability|price|pricing)/is);
 });
 
+test('generation guidance preserves ordered import batches and follows live frame and guide roles', () => {
+  const guide = read('skills/generate/references/reference-inputs.md');
+  for (const document of [read('skills/generate/SKILL.md'), guide]) {
+    assert.match(document, /ordered batches of\s+up to eight files/i);
+    assert.match(document, /selected mode'?s\s+(?:live\s+)?(?:reference\s+)?limits/i);
+    assert.match(document, /retry only\s+(?:the\s+)?failed files/i);
+    assert.doesNotMatch(document, /import_reference_files\x60 once/i);
+  }
+  assert.match(guide, /\x60i2v\x60[^\n]*[\s\S]{0,180}(?:first frame only|first frame, a last frame, or both)/i);
+  assert.match(guide, /\x60v2v\x60[^\n]*[\s\S]{0,180}additional videos/i);
+});
+
 test('the package explains the customer-facing account and library journey', () => {
   const readme = read('README.md');
   const safety = read('skills/generate/references/generation-safety.md');

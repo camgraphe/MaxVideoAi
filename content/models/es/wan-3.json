@@ -82,14 +82,6 @@
     ],
     "decisionCards": [
       {
-        "title": "Comparar con HappyWan",
-        "body": "HappyWan admite clips de hasta 45 segundos y más referencias mixtas. Compara los archivos admitidos y los precios actuales.",
-        "cta": {
-          "label": "Comparar con HappyWan",
-          "href": "/es/comparativa/happywan-vs-wan-3"
-        }
-      },
-      {
         "title": "Ideal para una ruta Wan versátil",
         "body": "Elige Wan 3 para guiones visuales, movimiento de producto y escenas de personajes que alternen entre texto, imagen y referencias durante la iteración.",
         "cta": {

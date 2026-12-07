@@ -10,14 +10,17 @@ chosen settings, select a private MaxVideoAI asset. Do not infer requirements
 from a familiar mode name.
 
 - `t2v` is text to video and normally has no media source.
-- `i2v` uses a first or start image and may accept a last or end frame.
+- `i2v` follows the live frame roles and reference requirements. When the mode
+  permits a first frame, a last frame, or both, preserve the supplied frame roles.
 - `i2v_standard` is a distinct image-to-video route, not image editing. Treat
   its price as live data from the current quote, not as a permanent tier.
 - `ref2v` uses only the supported image, video, and audio reference types.
 - `fl2v` requires first and last frame images in their canonical roles.
-- `v2v` uses a source video plus any supported image or audio references.
+- `v2v` uses a source video and the optional guide kinds the mode supports.
+  Include additional videos when the live reference roles allow them.
 - `r2v` preserves the user's authored order for reference videos.
-- `extend` preserves the user's authored order for source clips.
+- `extend` preserves the user's authored order for source clips and any allowed
+  additional references.
 - `a2v` follows verified source audio.
 - `retake` replaces a selected part of a verified source clip.
 - `reframe` changes the canvas of a verified source clip.
@@ -32,10 +35,10 @@ They accept the rules once on MaxVideoAI. After they return, retry the interrupt
 step with the same references. Keep the usual explicit approval for paid generation.
 
 When an asset is absent, prefer `import_reference_files` for user-authorized
-host attachments or generated results that expose temporary file handles. It
-accepts up to eight files and returns private asset IDs in input order. Keep
-successful IDs on a partial batch, retry only failed files, and do not re-list
-the library after a successful direct import.
+host attachments or generated results that expose temporary file handles. Send
+ordered batches of up to eight files within the selected mode's reference limits.
+Use the private asset IDs directly and keep their original positions across
+batches. Keep successful IDs on a partial batch and retry only failed files.
 
 If the host cannot expose a file handle, request a short-lived upload
 destination for the correct media kind. A compatible host may render an in-chat

@@ -119,7 +119,6 @@ const MODEL_MENU_CANDIDATES: readonly LabeledSlug[] = [
   { slug: 'minimax-h3', label: 'MiniMax H3', badge: 'new' },
   { slug: 'minimax-h3-max', label: 'MiniMax H3 Max', badge: 'new' },
   { slug: 'seedance-2-5', label: 'Seedance 2.5', badge: 'new' },
-  { slug: 'happywan', label: 'HappyWan', badge: 'new' },
   { slug: 'kling-3-pro', label: 'Kling 3 Pro' },
   { slug: 'kling-3-turbo-pro', label: 'Kling 3 Turbo Pro' },
   { slug: 'veo-3-1', label: 'Veo 3.1' },
@@ -142,7 +141,7 @@ export function buildMarketingModelMenu(models: readonly RuntimeModelEntry[]): L
       return !successor?.publication.model.published || !successor.publication.model.indexable;
     });
   // Launch cards add slots while preserving existing model discovery.
-  const capacity = 11 + visibleCandidates.filter(({ slug }) => ['kling-v4', 'kling-v4-flash', 'seedance-2-5-flash', 'happywan'].includes(slug)).length;
+  const capacity = 11 + visibleCandidates.filter(({ slug }) => ['kling-v4', 'kling-v4-flash', 'seedance-2-5-flash'].includes(slug)).length;
   return visibleCandidates
     .slice(0, capacity)
     .map((item) => {
@@ -337,15 +336,16 @@ export const MARKETING_NAV_DROPDOWNS: Partial<Record<string, MarketingNavDropdow
     sections: [MARKETING_MODELS_USE_CASE_SECTION, {
       key: 'moreModels', titleKey: 'nav.dropdown.moreModels', titleFallback: 'More creative possibilities',
       items: [
+        {slug:'happywan',label:'HappyWan',brandId:'alibaba'},
         {slug:'gpt-image-2-6-flare',label:'GPT Image 2.6 Flare',icon:'image' as const},
         {slug:'gpt-image-2-6-sunburst',label:'GPT Image 2.6 Sunburst',icon:'image' as const},
         {slug:'gpt-image-2-5-flare',label:'GPT Image 2.5 Flare',icon:'image' as const},
         {slug:'flux-3',label:'FLUX 3',icon:'cinema' as const},
         {slug:'gemini-omni-flash',label:'Gemini Omni Flash 1.2',icon:'cinema' as const},
-      ].flatMap(({slug,label,icon}) => {
+      ].flatMap(({slug,label,icon,brandId}) => {
         const model = listRuntimeModels().find(item => item.slug === slug && item.publication.model.published && item.publication.model.indexable && item.lifecycle !== 'retired' && item.lifecycle !== 'deep_legacy');
         if (!model) return [];
-        return [{key:slug,label,href:modelLink(slug),icon}];
+        return [{key:slug,label,href:modelLink(slug),icon,...(brandId ? {brandId} : {})}];
       }),
     }],
     allHref: { pathname: '/models' },

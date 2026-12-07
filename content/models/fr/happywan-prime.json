@@ -171,7 +171,7 @@
   "cinematic": {
     "modelSlug": "happywan-prime",
     "variant": "video",
-    "heroAssetId": null,
+    "heroAssetId": "happywan-prime-create",
     "titleLines": [
       "HappyWan Prime"
     ],
@@ -499,7 +499,13 @@
         "title": "Exemples HappyWan",
         "intro": "La galerie réunit les clips publiés de HappyWan et HappyWan Prime et indique le modèle utilisé pour chacun. Ouvrez une vidéo pour retrouver son prompt, ses réglages et son tarif actuel estimé.",
         "linkLabel": "Ouvrir la galerie HappyWan"
-      }
+      },
+      "assetTitles": [
+        {
+          "id": "happywan-prime-create",
+          "title": "Le battement du sol"
+        }
+      ]
     }
   }
 }
