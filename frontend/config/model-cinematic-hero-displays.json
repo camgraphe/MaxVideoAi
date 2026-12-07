@@ -58,14 +58,6 @@
         "aspect": 1.3333333333333333,
         "position": 0.5
       },
-      "happywan-create": {
-        "widths": [
-          640,
-          1280
-        ],
-        "aspect": 2.3333333333333335,
-        "position": 0.5
-      },
       "happywan-prime-create": {
         "widths": [
           640,
@@ -172,55 +164,6 @@
           "width": 1280,
           "height": 704,
           "bytes": 13693
-        }
-      ]
-    },
-    {
-      "id": "happywan-create",
-      "originalSha256": "a4da789af723ae9ec722d80f4acbb28b142c40ba8dd4828a17e0044cf0857284",
-      "crop": {
-        "left": 0,
-        "top": 0,
-        "width": 1470,
-        "height": 630
-      },
-      "desktop": [
-        {
-          "url": "/assets/model-examples/cinematic-heroes/05d6b6700967b2bcdb7edf89dc1bb6ae19baee547d96c156f1cf96b971e1ede4.avif",
-          "sha256": "05d6b6700967b2bcdb7edf89dc1bb6ae19baee547d96c156f1cf96b971e1ede4",
-          "width": 960,
-          "height": 411,
-          "bytes": 8996
-        },
-        {
-          "url": "/assets/model-examples/cinematic-heroes/807ae1165315350ffa7a9cb7899fee887bcc0ff5a22c42232bdfa5bd2552b93b.avif",
-          "sha256": "807ae1165315350ffa7a9cb7899fee887bcc0ff5a22c42232bdfa5bd2552b93b",
-          "width": 1470,
-          "height": 630,
-          "bytes": 14874
-        },
-        {
-          "url": "/assets/model-examples/cinematic-heroes/807ae1165315350ffa7a9cb7899fee887bcc0ff5a22c42232bdfa5bd2552b93b.avif",
-          "sha256": "807ae1165315350ffa7a9cb7899fee887bcc0ff5a22c42232bdfa5bd2552b93b",
-          "width": 1470,
-          "height": 630,
-          "bytes": 14874
-        }
-      ],
-      "mobile": [
-        {
-          "url": "/assets/model-examples/cinematic-heroes/eca7221524ba3a1486e37a907a49415ec031a034d79455f71e97e9d32521cf1e.avif",
-          "sha256": "eca7221524ba3a1486e37a907a49415ec031a034d79455f71e97e9d32521cf1e",
-          "width": 640,
-          "height": 274,
-          "bytes": 5413
-        },
-        {
-          "url": "/assets/model-examples/cinematic-heroes/01dd1c6c9242ed6b9972e9404a30d1236a3456959d82137b6ef173b9aa9a2a1c.avif",
-          "sha256": "01dd1c6c9242ed6b9972e9404a30d1236a3456959d82137b6ef173b9aa9a2a1c",
-          "width": 1280,
-          "height": 549,
-          "bytes": 12431
         }
       ]
     },

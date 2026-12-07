@@ -24,6 +24,8 @@ import { isPublishedComparisonSlug } from '../frontend/lib/compare-hub/data';
 import { getExampleFamilyCurrentModelSlugs, getExampleFamilyPrimaryModelSlug } from '../frontend/lib/model-families';
 import { getVideoEditorialPreset } from '../frontend/lib/video/editorial-presets';
 import { MARKETING_NAV_DROPDOWNS, MARKETING_NAV_MODELS } from '../frontend/config/navigation';
+import publicProofs from '../frontend/config/model-cinematic-public-proofs.json';
+import heroDisplays from '../frontend/config/model-cinematic-hero-displays.json';
 
 const requireFrontend = createRequire(path.resolve('frontend/package.json'));
 const React = requireFrontend('react');
@@ -91,8 +93,30 @@ test('a cinematic video text hero and gallery link render without presenting ano
   assert.throws(() => buildCinematicPresentation(textHero, examples, [], 'en', getCinematicVideoMedia('seedance-2-5-flash')), /No reviewed media/);
 });
 
-test('each HappyWan showcase reuses its verified original and exact text-to-video recipe', () => {
-  const expected = [['happywan', '21:9', 1470, 630], ['happywan-prime', '16:9', 1280, 720]] as const;
+test('the HappyWan train retains its original and recipe for Examples without a marketing placement', () => {
+  const slug = 'happywan';
+  const trainId = 'happywan-create';
+  for (const locale of locales) {
+    const copy = read(locale, slug);
+    const content = parseModelCinematicContent(copy.cinematic, slug);
+    const examples = parseModelExamplesContent(copy.examples, slug, locale);
+    const presentation = buildCinematicPresentation(content, examples, [], locale);
+    assert.ok(presentation);
+    assert.notEqual(presentation.hero?.id, trainId);
+    assert.ok(!presentation.assets.some(asset => asset.id === trainId));
+  }
+  const proof = publicProofs.find(item => item.id === trainId);
+  assert.ok(proof);
+  assert.equal(proof.placement, 'examples-only');
+  assert.ok(proof.clip.src.endsWith(`/${proof.clip.sha256}.mp4`));
+  const recipe = getVideoEditorialPreset(slug, trainId);
+  assert.equal(recipe?.prompt, proof.prompt);
+  assert.deepEqual(recipe?.snapshot.core, { durationSec: 18, resolution: '720p', aspectRatio: '21:9', audio: true });
+  assert.ok(!heroDisplays.assets.some(asset => asset.id === trainId));
+});
+
+test('each featured HappyWan showcase reuses its verified original and exact text-to-video recipe', () => {
+  const expected = [['happywan-prime', '16:9', 1280, 720]] as const;
   for (const [slug, aspectRatio, width, height] of expected) {
     const media = getCinematicVideoMedia(slug);
     assert.equal(media?.heroAutoplay, false);

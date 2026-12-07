@@ -301,6 +301,7 @@
   {
     "id": "happywan-create",
     "modelSlug": "happywan",
+    "placement": "examples-only",
     "kind": "video-poster",
     "original": {
       "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan/a4da789af723ae9ec722d80f4acbb28b142c40ba8dd4828a17e0044cf0857284.jpg",

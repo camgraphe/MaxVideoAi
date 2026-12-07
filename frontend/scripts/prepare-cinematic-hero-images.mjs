@@ -13,7 +13,7 @@ const originals = [
   await readJson(path.join(root, 'config/model-cinematic-flash-hero.json')),
   ...(await readJson(path.join(root, 'config/seedream-editorial-images.json'))),
   ...(await readJson(path.join(root, 'config/model-cinematic-start-frames.json'))),
-  ...(await readJson(path.join(root, 'config/model-cinematic-public-proofs.json'))),
+  ...(await readJson(path.join(root, 'config/model-cinematic-public-proofs.json'))).filter(asset => asset.placement !== 'examples-only'),
   ...(await readJson(path.join(root, 'config/model-kling-image-v4-editorial-images.json'))),
 ];
 // This reviewed editorial profile is independent of the shared Next image optimizer.
@@ -26,7 +26,6 @@ const profile = {
     'fluxmax-hero': { widths: [640, 1280], aspect: 20 / 11, position: 0.5 },
     'kling-v4-hero': { widths: [640, 1280], aspect: 16 / 9, position: 0.5 },
     'kling-image-4-pixel-makeup': { widths: [480, 780], aspect: 4 / 3, position: 0.5 },
-    'happywan-create': { widths: [640, 1280], aspect: 21 / 9, position: 0.5 },
     'happywan-prime-create': { widths: [640, 1280], aspect: 16 / 9, position: 0.5 },
   },
 };

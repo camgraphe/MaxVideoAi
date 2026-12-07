@@ -47,10 +47,9 @@ const videoMedia: Record<string, CinematicVideoMedia> = {
     { modelSlug: 'seedance-2-5', modelLabel: 'Seedance 2.5' },
     { modelSlug: 'flux-3-max', modelLabel: 'FLUX 3 Max' },
     { modelSlug: 'kling-v4', modelLabel: 'Kling 4.0', heroAutoplay: false },
-    { modelSlug: 'happywan', modelLabel: 'HappyWan', heroAutoplay: false },
     { modelSlug: 'happywan-prime', modelLabel: 'HappyWan Prime', heroAutoplay: false },
   ].map(model => {
-    const proofs = publicProofs.filter(proof => proof.modelSlug === model.modelSlug);
+    const proofs = publicProofs.filter(proof => proof.modelSlug === model.modelSlug && proof.placement !== 'examples-only');
     const create = proofs.find(proof => proof.id.endsWith('-create'));
     if (!create) throw new Error(`Missing reviewed Create proof: ${model.modelSlug}`);
     const createStills = create.id === klingShotStills.sourceProofId && create.clip.src === klingShotStills.sourceUrl

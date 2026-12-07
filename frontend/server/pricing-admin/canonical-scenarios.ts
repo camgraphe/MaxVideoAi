@@ -22,6 +22,13 @@ import { PricingAdminError } from './errors';
 import { buildLiveProductPolicyScenarios, buildLiveProductPolicyFacts } from './product-policy-scenarios';
 import { isRecastPolicySelector, validateRecastPolicyRule } from './recast-policy';
 
+export function hasDedicatedCustomerTariff(engineId: string): boolean {
+  return isHappyWanEngineId(engineId) || engineId === 'seedance-2-5-flash'
+    || isNewSeedreamEngineId(engineId) || engineId === NANO21_ENGINE_ID
+    || isKlingV4FalQueueEngineId(engineId) || isGptImage26EngineId(engineId)
+    || isKlingImageV4EngineId(engineId);
+}
+
 export type PricingScenarioSelector = Pick<PricingPolicyRule, 'engineId' | 'mode' | 'resolution'>;
 export type PricingMembershipDiscountMap = Record<'member' | 'plus' | 'pro', number>;
 export type RequestedPricingSurcharge = {
@@ -221,7 +228,7 @@ function quoteCanonicalScenarios(
           reason: 'product_policy_not_authoritative', warning: 'HappyWan uses active customer rates per output and input second.',
           policyProvenance: { source: policy.source, matchedBy: policy.matchedBy, sourceRuleId: policy.sourceRuleId, compatibilityProfile: profileId } };
       }
-      if (scenario.engineId === 'seedance-2-5-flash' || isNewSeedreamEngineId(scenario.engineId) || scenario.engineId === NANO21_ENGINE_ID || isKlingV4FalQueueEngineId(scenario.engineId) || isGptImage26EngineId(scenario.engineId) || isKlingImageV4EngineId(scenario.engineId)) {
+      if (hasDedicatedCustomerTariff(scenario.engineId)) {
         return { status: 'unsupported', scenarioId: scenario.id, engineId: scenario.engineId, surface: scenario.surface,
           reason: 'product_policy_not_authoritative',
           warning: isKlingImageV4EngineId(scenario.engineId) ? 'Kling Image 4.0 requires an approved exact customer tariff.' : scenario.engineId === 'seedance-2-5-flash' ? 'Seedance 2.5 Flash requires approved customer tariffs; legacy percentage-policy previews cannot reprice it.' : isNewSeedreamEngineId(scenario.engineId) ? 'Seedream 5.5 and Flash use versioned per-image customer tariffs; percentage-policy previews cannot reprice them.' : isGptImage26EngineId(scenario.engineId) ? 'GPT Image 2.6 requires reviewed customer tariffs; supplier input costs remain unqualified.' : isKlingV4FalQueueEngineId(scenario.engineId)
