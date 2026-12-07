@@ -57,6 +57,7 @@ test('Seedance 2.5 is the public flagship across every product surface', () => {
 
   assert.equal(model.publication.examples.familyRank, 0);
   assert.deepEqual(model.publication.compare.suggestedOpponentIds, [
+    'happywan',
     'wan-3',
     'minimax-h3-max',
     'seedance-2-0',
@@ -66,6 +67,7 @@ test('Seedance 2.5 is the public flagship across every product surface', () => {
     'seedance-2-5-flash',
   ]);
   assert.deepEqual(model.publication.compare.publishedPairIds, [
+    'happywan',
     'seedance-2-0',
     'kling-3-pro',
     'minimax-h3',

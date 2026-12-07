@@ -129,10 +129,6 @@
       },
       "quickLinks": [
         {
-          "label": "Seedance 2.5 vs Wan 3",
-          "href": "/fr/comparatif/seedance-2-5-vs-wan-3"
-        },
-        {
           "label": "Comparer avec Seedance 2.0",
           "href": "/fr/comparatif/seedance-2-0-vs-seedance-2-5?order=seedance-2-5"
         },
@@ -147,6 +143,10 @@
         {
           "label": "Seedance 2.5 vs Flash",
           "href": "/fr/comparatif/seedance-2-5-vs-seedance-2-5-flash"
+        },
+        {
+          "label": "Seedance 2.5 vs Wan 3",
+          "href": "/fr/comparatif/seedance-2-5-vs-wan-3"
         }
       ]
     },
