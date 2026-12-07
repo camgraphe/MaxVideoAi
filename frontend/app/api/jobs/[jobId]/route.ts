@@ -27,6 +27,8 @@ import { getVisitorImageLikeJob, getVisitorStarterJob } from '@/server/visitor-w
 import { deriveJobSurface } from '@/lib/job-surface';
 import { updateJobFromFalWebhook } from '@/server/fal-webhook-handler';
 import { applyOutputsToJobPayload, listJobOutputsByJobIds, upsertLegacyJobOutputs } from '@/server/media-library';
+import { buildOwnedExternalFalVideoDetail, usesOwnedExternalFalVideoDetail } from '@/server/generations/external-fal-video-detail';
+import { GenerationMediaOwnershipError } from '@/server/generations/generation-media-access';
 import {
   mapGenerationStatusRecordToWeb,
   readOwnedGenerationRecord,
@@ -136,6 +138,13 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
 
   if (!job) {
     return json({ ok: false, error: 'Not found' }, { status: 404 });
+  }
+  if (usesOwnedExternalFalVideoDetail(job)) {
+    try { return json(await buildOwnedExternalFalVideoDetail(userId, job)); }
+    catch (error) {
+      if (error instanceof GenerationMediaOwnershipError) return json({ ok: false, error: 'Not found' }, { status: 404 });
+      return json({ ok: false, error: 'Video temporarily unavailable' }, { status: 503 });
+    }
   }
   // Finishing tools own their original output and provider reconciliation.
   if (job.surface === 'tool') return json(mapGenerationStatusRecordToWeb(job));

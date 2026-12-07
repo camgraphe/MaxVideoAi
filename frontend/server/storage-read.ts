@@ -135,12 +135,13 @@ const OWNED_MEDIA_STORAGE_PREFIXES = [
   'renders',
   'files',
 ] as const;
+export const EDITORIAL_OWNED_MEDIA_PREFIX = 'editorial/drafts/owned-media/by-content';
 
 export function isOwnedMediaStorageKey(params: { key: string; userId: string }): boolean {
   if (!params.key || !params.userId) return false;
   const contentOwner = createHash('sha256').update(params.userId).digest('hex').slice(0, 32);
   if (isStorageKeyWithinUserPrefix({
-    key: params.key, prefix: 'editorial/drafts/owned-media/by-content', userId: contentOwner,
+    key: params.key, prefix: EDITORIAL_OWNED_MEDIA_PREFIX, userId: contentOwner,
   })) return true;
   return OWNED_MEDIA_STORAGE_PREFIXES.some((prefix) =>
     isStorageKeyWithinUserPrefix({ key: params.key, prefix, userId: params.userId })

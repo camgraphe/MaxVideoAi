@@ -222,6 +222,10 @@ Inventory lists the matching model playlist, the HappyWan family and Video SEO
 as pending placement. The import creates private media history for the account.
 For a reviewed placement, use the separate [marketing-media workflow](marketing-media.md).
 
+The saved video links to its private job detail. That owned read signs the
+ready original and cover for playback without rewriting the stored URLs or
+re-entering the application generation repair path.
+
 ## Transactional adoption
 
 After the runtime guards and migration are released, use the exact fingerprints
