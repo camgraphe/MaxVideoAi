@@ -1,3 +1,4 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
@@ -213,6 +214,11 @@ function quoteCanonicalScenarios(
         try { validateRecastPolicyRule(policy.rule as unknown as Record<string, unknown>); } catch { qualified = false; }
         if (!qualified) return { status: 'unsupported', scenarioId: scenario.id, engineId: scenario.engineId, surface: scenario.surface,
           reason: 'product_policy_not_authoritative', warning: 'Recast requires an exact scoped supplier-cost pricing rule; its current price is unavailable.',
+          policyProvenance: { source: policy.source, matchedBy: policy.matchedBy, sourceRuleId: policy.sourceRuleId, compatibilityProfile: profileId } };
+      }
+      if (isHappyWanEngineId(scenario.engineId)) {
+        return { status: 'unsupported', scenarioId: scenario.id, engineId: scenario.engineId, surface: scenario.surface,
+          reason: 'product_policy_not_authoritative', warning: 'HappyWan uses active customer rates per output and input second.',
           policyProvenance: { source: policy.source, matchedBy: policy.matchedBy, sourceRuleId: policy.sourceRuleId, compatibilityProfile: profileId } };
       }
       if (scenario.engineId === 'seedance-2-5-flash' || isNewSeedreamEngineId(scenario.engineId) || scenario.engineId === NANO21_ENGINE_ID || isKlingV4FalQueueEngineId(scenario.engineId) || isGptImage26EngineId(scenario.engineId) || isKlingImageV4EngineId(scenario.engineId)) {

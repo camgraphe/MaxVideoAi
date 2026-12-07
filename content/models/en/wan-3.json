@@ -82,6 +82,14 @@
     ],
     "decisionCards": [
       {
+        "title": "Compare with HappyWan",
+        "body": "HappyWan supports clips up to 45 seconds and has a larger mixed-reference capacity. Compare the supported inputs and current prices.",
+        "cta": {
+          "label": "Compare with HappyWan",
+          "href": "/ai-video-engines/happywan-vs-wan-3"
+        }
+      },
+      {
         "title": "Best fit: one flexible Wan route",
         "body": "Pick Wan 3 for storyboards, product motion and character scenes that may move between prompt-only, image-led and reference-led direction during iteration.",
         "cta": {

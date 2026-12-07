@@ -1,3 +1,6 @@
+import { isHappyWanEngineId, HAPPYWAN_MIN_DURATION_SEC, HAPPYWAN_MAX_DURATION_SEC } from '@/lib/happywan';
+import { happyWanPricesInputVideo } from '@/lib/happywan-pricing';
+import { resolveHappyWanTariffScenarioId, withHappyWanTariffDurations } from '@/lib/pricing-audit/happywan-tariff-scenario';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import {CustomerTariffUnavailableError} from '@/server/pricing/resolve-customer-tariff';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
@@ -61,6 +64,8 @@ export function chooseCustomerTariffScenario(
   let omniSource: number | undefined;
   let omniInherited: number | undefined;
   let openQuantity: number | undefined;
+  let happyWanOutput: number | undefined;
+  let happyWanInput: number | undefined;
   for (const key of SCENARIO_DIMENSIONS) {
     const audioBounds = ltx25AudioTariffBounds(candidates[0].modelId, candidates[0].selector.mode);
     const omni = supportsOmniTariffMedia(candidates[0].modelId, candidates[0].selector.mode);
@@ -69,6 +74,29 @@ export function chooseCustomerTariffScenario(
       || (key === 'inputVideoDurationSec' && candidates[0].selector.mode === 'retake'))) continue;
     const options = [...new Set(candidates.map((scenario) => scenario.selector[key] ?? ''))]
       .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+    if (isHappyWanEngineId(candidates[0].modelId)) {
+      const mode = candidates[0].selector.mode;
+      if (key === 'durationSec' && mode === 'v2v') {
+        happyWanOutput = Number(requested[key] ?? options[0]);
+        if (!Number.isFinite(happyWanOutput) || happyWanOutput < HAPPYWAN_MIN_DURATION_SEC || happyWanOutput > HAPPYWAN_MAX_DURATION_SEC) {
+          throw new PricingAdminError('unsupported_scenario', 'Enter a HappyWan Edit source length from 2 to 45 seconds.');
+        }
+        choices.push({ key, value: String(happyWanOutput), options: [],
+          range: { minInclusive: HAPPYWAN_MIN_DURATION_SEC, max: HAPPYWAN_MAX_DURATION_SEC } });
+        candidates = candidates.filter(row => row.selector.durationSec === options[0]);
+        continue;
+      }
+      if (key === 'inputVideoDurationSec' && happyWanPricesInputVideo(mode)) {
+        const output = happyWanOutput ?? candidates[0].context.durationSec;
+        happyWanInput = Number(requested[key] ?? (mode === 'ref2v' ? 0 : mode === 'v2v' ? output : HAPPYWAN_MIN_DURATION_SEC));
+        try { withHappyWanTariffDurations(candidates[0], output, happyWanInput); }
+        catch { throw new PricingAdminError('unsupported_scenario', 'Enter valid HappyWan input-video seconds, including the source when required.'); }
+        choices.push({ key, value: String(happyWanInput), options: [],
+          range: { minInclusive: mode === 'ref2v' ? 0 : mode === 'v2v' ? output : HAPPYWAN_MIN_DURATION_SEC, max: HAPPYWAN_MAX_DURATION_SEC } });
+        candidates = [candidates[0]];
+        continue;
+      }
+    }
     if (options.length === 1 && options[0] === '') continue;
     if (key === openTariffQuantityKey(candidates[0].modelId, candidates[0].selector.mode)) {
       const value = requested[key] ?? options[0];
@@ -146,6 +174,10 @@ export function chooseCustomerTariffScenario(
   if (candidates.length !== 1 || !candidates[0]) {
     throw new PricingAdminError('ambiguous_selector', 'Tariff selector does not resolve to one supported scenario');
   }
+  if (happyWanInput !== undefined) {
+    return { scenario: withHappyWanTariffDurations(candidates[0],
+      happyWanOutput ?? candidates[0].context.durationSec, happyWanInput), choices };
+  }
   return { scenario: klingV4Input !== undefined ? withKlingV4TariffInput(candidates[0],klingV4Input) : seedanceInputDuration !== undefined ? withSeedanceTariffInputDuration(candidates[0], seedanceInputDuration)
     : openQuantity !== undefined ? withOpenTariffQuantity(candidates[0], openQuantity)
     : omniSource !== undefined || omniInherited !== undefined ? withOmniTariffMedia(candidates[0], {
@@ -175,7 +207,7 @@ export async function loadCustomerTariffScenarioDetail(
   } catch { /* No numeric fallback for an unavailable live quote. */ }
   const staged = currentDatabaseCell(state, cellId(scenario));
   const [supplierComparison] = buildProviderCostComparisonRows([{ ...providerComparisonForTariffScenario(scenario), customerQuote }], new Date().toISOString());
-  const continuousInputTariff = ((['kling-v4', 'kling-v4-flash'].includes(scenario.modelId) && scenario.selector.billingInputType === 'video_input') || supportsWan3TariffInputDuration(scenario.modelId, scenario.selector.mode)
+  const continuousInputTariff = (isHappyWanEngineId(scenario.modelId) || (['kling-v4', 'kling-v4-flash'].includes(scenario.modelId) && scenario.selector.billingInputType === 'video_input') || supportsWan3TariffInputDuration(scenario.modelId, scenario.selector.mode)
     || supportsSeedanceInputTariff(scenario.modelId, scenario.selector.mode, scenario.selector.billingInputType)
     || isOpenQuantityTariff(scenario.modelId, scenario.selector.mode)
     || ltx25AudioTariffBounds(scenario.modelId, scenario.selector.mode) || supportsOmniTariffMedia(scenario.modelId, scenario.selector.mode))
@@ -200,7 +232,7 @@ function scenarioById(id: string): ManualTariffCoverageScenario {
   const coverage = adminTariffCoverage().scenarios;
   const modelId = new URLSearchParams(id.replaceAll('|', '&')).get('engineId');
   const scenario = coverage.find(candidate => candidate.modelId === modelId && candidate.id === id)
-    ?? resolveKlingV4TariffScenarioId(coverage,id) ?? resolveSeedanceTariffScenarioId(coverage, id) ?? resolveWan3TariffScenarioId(coverage, id) ?? resolveLtx25AudioTariffScenarioId(coverage, id) ?? resolveOmniTariffScenarioId(coverage, id) ?? resolveOpenTariffScenarioId(coverage, id);
+    ?? resolveHappyWanTariffScenarioId(coverage, id) ?? resolveKlingV4TariffScenarioId(coverage,id) ?? resolveSeedanceTariffScenarioId(coverage, id) ?? resolveWan3TariffScenarioId(coverage, id) ?? resolveLtx25AudioTariffScenarioId(coverage, id) ?? resolveOmniTariffScenarioId(coverage, id) ?? resolveOpenTariffScenarioId(coverage, id);
   if (!scenario) throw new PricingAdminError('unsupported_scenario', 'Unknown or unsupported tariff scenario');
   return scenario;
 }

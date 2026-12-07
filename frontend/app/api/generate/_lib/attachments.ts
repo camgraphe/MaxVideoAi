@@ -6,7 +6,7 @@ export type { NormalizedAttachment } from './generation-attachment-types';
 type AttachmentProcessingErrorBody =
   | {
       ok: false;
-      error: 'INVALID_VIDEO_ASSET' | 'INVALID_AUDIO_ASSET' | 'INLINE_ASSET_UNSUPPORTED' | 'IMAGE_UPLOAD_FAILED';
+      error: 'INVALID_VIDEO_ASSET' | 'INVALID_AUDIO_ASSET' | 'INLINE_ASSET_UNSUPPORTED' | 'IMAGE_UPLOAD_FAILED' | 'OWNED_MEDIA_REQUIRED';
       message?: string;
     }
   | {
@@ -50,6 +50,7 @@ function positiveNumber(value: unknown): number | null {
 export async function processGenerationAttachments(params: {
   rawInputs: unknown;
   userId: string;
+  persistedOnly?: boolean;
 }): Promise<AttachmentProcessingResult> {
   const rawAttachments = Array.isArray(params.rawInputs) ? params.rawInputs : [];
   const processedAttachments: NormalizedAttachment[] = [];
@@ -76,6 +77,11 @@ export async function processGenerationAttachments(params: {
     const durationSec = positiveNumber(candidate.durationSec ?? candidate.duration ?? candidate.mediaDurationSec);
     const assetId = typeof candidate.assetId === 'string' ? candidate.assetId : undefined;
     const declaredMimeType = base.type.trim().toLowerCase();
+
+    if (params.persistedOnly && (!urlCandidate || !assetId?.trim())) {
+      return { ok: false, status: 422, body: { ok: false, error: 'OWNED_MEDIA_REQUIRED',
+        message: 'Select an owned original from your MaxVideoAI library.' } };
+    }
 
     if (
       base.kind === 'video' &&
@@ -122,7 +128,7 @@ export async function processGenerationAttachments(params: {
 
       let sizeBytes = base.size;
       let mimeType = base.type;
-      if (base.kind === 'image' && (!sizeBytes || !mimeType || mimeType === 'application/octet-stream')) {
+      if (!params.persistedOnly && base.kind === 'image' && (!sizeBytes || !mimeType || mimeType === 'application/octet-stream')) {
         const probe = await probeImageUrl(urlCandidate);
         if (!probe.ok) {
           return {

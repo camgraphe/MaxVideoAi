@@ -26,6 +26,8 @@ import { isManagedStorageUrl } from '@/server/provider-output-policy';
 import type { ResolvedReference } from '@/server/agent-api/reference-types';
 import { isWan3EngineId } from '@/lib/wan3-pricing';
 import { getWanReferenceValidationMessage } from '@/lib/wan-image-failure-messages';
+import { isHappyWanEngineId, isHappyWanSourceDuration } from '@/lib/happywan';
+import { inspectOwnedHappyWanAudio, inspectOwnedHappyWanObject, inspectOwnedHappyWanVideo, isHappyWanVideoFrameRate } from '@/server/video-generation/happywan-owned-media';
 
 type QueryFn = <T = unknown>(sql: string, params?: readonly unknown[]) => Promise<T[]>;
 
@@ -179,6 +181,9 @@ export async function validateGenerationMediaConstraints(params: {
     detectVideoDimensionsFn?: typeof detectVideoDimensions;
     detectMediaDurationFn?: typeof detectMediaDuration;
     detectVideoMetadataFn?: typeof detectVideoMetadata;
+    inspectHappyWanVideoFn?: typeof inspectOwnedHappyWanVideo;
+    inspectHappyWanAudioFn?: typeof inspectOwnedHappyWanAudio;
+    inspectHappyWanObjectFn?: typeof inspectOwnedHappyWanObject;
   };
 }): Promise<GenerationMediaConstraintValidationResult> {
   const engine =
@@ -186,6 +191,7 @@ export async function validateGenerationMediaConstraints(params: {
     getPrivateRuntimeEngineById(params.engineId) ??
     (isMinimaxH3EngineId(params.engineId) ? MINIMAX_H3_ENGINE : undefined);
   if (!engine) return { ok: true };
+  const isHappyWan = isHappyWanEngineId(params.engineId);
   if (isLumaSourceVideoMode(params.engineId, params.mode)) {
     const sources = params.attachments.filter((attachment) =>
       attachment.kind === 'video' || attachment.slotId?.trim() === 'video_url');
@@ -200,7 +206,7 @@ export async function validateGenerationMediaConstraints(params: {
     ? (params.inputSchema?.required?.some(field=>field.id==='reference_image_url') ? 'h3-relight' : 'h3-recast') : undefined;
   const combinedModes = params.inputSchema?.constraints?.combinedDurationModes;
   const applyCombinedLimits = !Array.isArray(combinedModes) || combinedModes.includes(params.mode);
-  const requiresExactOwnedMedia = isSeedance25EngineId(params.engineId) && params.mode === 'v2v';
+  const requiresExactOwnedMedia = isHappyWan || (isSeedance25EngineId(params.engineId) && params.mode === 'v2v');
   const requiresOwnedMedia = requiresExactOwnedMedia || params.inputSchema?.constraints?.ownedAssetModes?.includes(params.mode) === true;
 
   const constrainedFields = [
@@ -233,15 +239,17 @@ export async function validateGenerationMediaConstraints(params: {
     .filter((item) => fieldsById.has(item.fieldId) && item.url.trim().length > 0)
     .filter(
       (item, index, items) =>
-        (keepRepeatedVideos && item.kind === 'video') ||
+        isHappyWan || (keepRepeatedVideos && item.kind === 'video') ||
         items.findIndex(
           (candidate) =>
             candidate.fieldId === item.fieldId && candidate.url.trim() === item.url.trim()
         ) === index
     )
-    .map((item) => {
+    .map((item, index) => {
       const url = item.url.trim();
-      const attachment = params.attachments.find(
+      const occurrence = params.attachments[index];
+      const attachment = isHappyWan ? (occurrence?.url?.trim() === url && occurrence.slotId?.trim() === item.fieldId
+        && occurrence.kind === item.kind ? occurrence : undefined) : params.attachments.find(
         (candidate) => candidate.url?.trim() === url && candidate.slotId?.trim() === item.fieldId
       ) ?? params.attachments.find((candidate) => candidate.url?.trim() === url);
       return { fieldId: item.fieldId, kind: item.kind, url, assetId: attachment?.assetId?.trim() || null };
@@ -260,7 +268,7 @@ export async function validateGenerationMediaConstraints(params: {
         resolved.assetId === candidate.assetId
         && resolved.storageUrl === candidate.url
         && resolved.mediaKind === candidate.kind);
-      if (matches.length !== 1) return [];
+      if (!matches.length || (!isHappyWan && matches.length !== 1)) return [];
       const resolved = matches[0]!;
       return [{
         asset_id: resolved.assetId,
@@ -310,6 +318,7 @@ export async function validateGenerationMediaConstraints(params: {
          FROM media_assets
         WHERE user_id = $1
           AND deleted_at IS NULL
+          ${isHappyWan ? "AND status = 'ready'" : ''}
           AND (
             id = ANY($2::text[])
             OR public_id = ANY($2::text[])
@@ -324,6 +333,9 @@ export async function validateGenerationMediaConstraints(params: {
 
   const trustedMediaReferences: MinimaxH3MaxPricingReference[] = [];
   const durationByKindAndUrl = new Map<string, { kind: 'video' | 'audio'; durationSec: number; fieldId: string }>();
+  const happyWanObjectProbes = new Map<string, Awaited<ReturnType<typeof inspectOwnedHappyWanObject>>>();
+  const happyWanVideoProbes = new Map<string, Awaited<ReturnType<typeof inspectOwnedHappyWanVideo>>>();
+  const happyWanAudioProbes = new Map<string, Awaited<ReturnType<typeof inspectOwnedHappyWanAudio>>>();
   for (const candidate of candidates) {
     const requiresExactSource = Boolean(h3Operation || fluxLtxOperation) || (requiresOwnedMedia && candidate.fieldId === 'video_url') || requiresExactOwnedMedia || (isLumaSourceVideoMode(params.engineId, params.mode) && candidate.kind === 'video');
     const matchingRows = rows.filter((row) => {
@@ -335,8 +347,16 @@ export async function validateGenerationMediaConstraints(params: {
       (candidate.assetId
         ? matchingRows.find((row) => row.asset_id === candidate.assetId || row.public_asset_id === candidate.assetId)
         : undefined) ?? (requiresExactSource && candidate.assetId ? undefined : matchingRows[0]);
-    const sizeBytes = stored ? normalizeSizeBytes(stored.size_bytes) : null;
-    if (!stored || sizeBytes == null) {
+    let sizeBytes = stored ? normalizeSizeBytes(stored.size_bytes) : null;
+    let ownedMime: string | undefined;
+    if (stored && isHappyWan && (sizeBytes === null || !stored.mime_type)) {
+      if (!happyWanObjectProbes.has(stored.url)) happyWanObjectProbes.set(stored.url,
+        await (params.deps?.inspectHappyWanObjectFn ?? inspectOwnedHappyWanObject)(stored.url, params.userId));
+      const object = happyWanObjectProbes.get(stored.url);
+      sizeBytes = object?.bytes ?? sizeBytes;
+      ownedMime = object?.mime;
+    }
+    if (!stored || sizeBytes == null || (isHappyWan && !candidate.assetId)) {
       if (candidate.kind === 'image' && isWan3EngineId(params.engineId)) {
         return failure({ error: 'MEDIA_DIMENSIONS_UNVERIFIED', fieldId: candidate.fieldId,
           message: getWanReferenceValidationMessage({ engineId: params.engineId, field: candidate.fieldId,
@@ -353,7 +373,7 @@ export async function validateGenerationMediaConstraints(params: {
     const field = fieldsById.get(candidate.fieldId)!;
     const constraint = resolveEngineMediaFieldConstraint({ engine, field });
     const trustedName = normalizeUrl(stored.original_name) ?? normalizeUrl(stored.origin_url) ?? stored.url;
-    const trustedMime = normalizeUrl(stored.mime_type) ?? inferredAudioMime(trustedName);
+    const trustedMime = ownedMime ?? normalizeUrl(stored.mime_type) ?? inferredAudioMime(trustedName);
     if (requiresOwnedMedia && !trustedMime.startsWith(`${candidate.kind}/`)) {
       return failure({ error: 'MEDIA_FORMAT_UNSUPPORTED', fieldId: candidate.fieldId, message: 'The stored media type does not match this reference field.' });
     }
@@ -518,6 +538,29 @@ export async function validateGenerationMediaConstraints(params: {
     if ((field.type === 'video' || field.type === 'audio') && requiresTrustedDuration) {
       // Start from the qualified projection: source probes above supersede stored timing.
       let durationSec = trustedReference.durationSec ?? null;
+      if (isHappyWan && field.type === 'video') {
+        const resolved = params.trustedResolvedReferences?.find(reference => reference.assetId === candidate.assetId
+          && reference.storageUrl === stored.url && reference.mediaKind === 'video');
+        if (!isHappyWanVideoFrameRate(resolved?.fps) || !isHappyWanSourceDuration(resolved?.durationSec)) {
+          if (!happyWanVideoProbes.has(stored.url)) happyWanVideoProbes.set(stored.url,
+            await (params.deps?.inspectHappyWanVideoFn ?? inspectOwnedHappyWanVideo)(stored.url, params.userId));
+          const facts = happyWanVideoProbes.get(stored.url);
+          if (!facts || !isHappyWanVideoFrameRate(facts.fps) || !isHappyWanSourceDuration(facts.durationSec)) {
+            return failure({ error: 'MEDIA_DURATION_UNVERIFIED', fieldId: candidate.fieldId,
+              message: 'HappyWan requires a verified 2–45-second video at 24–60 fps.' });
+          }
+          trustedReference.width = facts.width;
+          trustedReference.height = facts.height;
+          durationSec = facts.durationSec;
+        } else {
+          durationSec = resolved!.durationSec;
+        }
+      }
+      if (isHappyWan && field.type === 'audio') {
+        if (!happyWanAudioProbes.has(stored.url)) happyWanAudioProbes.set(stored.url,
+          await (params.deps?.inspectHappyWanAudioFn ?? inspectOwnedHappyWanAudio)(stored.url, params.userId));
+        durationSec = happyWanAudioProbes.get(stored.url) ?? null;
+      }
       // Older web uploads have no measured duration. Only probe an owned storage
       // original, never an arbitrary browser URL or a claimed client duration.
       if (durationSec == null && isSeedance25EngineId(params.engineId) && field.type === 'video') {
@@ -553,7 +596,7 @@ export async function validateGenerationMediaConstraints(params: {
           durationSec,
         });
       }
-      const durationKey = keepRepeatedVideos && field.type === 'video'
+      const durationKey = isHappyWan || (keepRepeatedVideos && field.type === 'video')
         ? `${field.type}:${candidate.url}:${durationByKindAndUrl.size}`
         : `${field.type}:${candidate.url}`;
       durationByKindAndUrl.set(durationKey, {
@@ -573,7 +616,7 @@ export async function validateGenerationMediaConstraints(params: {
     if (typeof maxDurationSec !== 'number' || !Number.isFinite(maxDurationSec)) continue;
     const matching = [...durationByKindAndUrl.values()].filter((entry) => entry.kind === kind);
     const durationSec = matching.reduce((total, entry) => total + entry.durationSec, 0);
-    if (durationSec <= maxDurationSec) continue;
+    if (durationSec <= maxDurationSec + (isHappyWan ? 1e-8 : 0)) continue;
     return failure({
       error: 'MEDIA_COMBINED_DURATION_EXCEEDED',
       fieldId: matching[0]?.fieldId ?? (kind === 'video' ? 'video_urls' : 'audio_urls'),

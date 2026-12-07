@@ -53,6 +53,7 @@ export type CustomerTariffScenarioDetail = {
     price: ManualTariffCell['price'] | null;
     klingV4Billable?: boolean;
     outputCents: number;
+    outputCentsPerSecond?: number;
     inputCentsPerSecond: number;
     maxInputSeconds: number;
     minInputSeconds?: number | null;

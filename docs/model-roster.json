@@ -38,6 +38,44 @@
     }
   },
   {
+    "engineId": "happywan",
+    "marketingName": "HappyWan",
+    "brandId": "alibaba",
+    "modelSlug": "happywan",
+    "family": "happywan",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "versionLabel": "1",
+    "availability": "available",
+    "logoPolicy": "logoAllowed",
+    "surfaces": {
+      "modelPage": {
+        "indexable": true,
+        "includeInSitemap": true
+      }
+    }
+  },
+  {
+    "engineId": "happywan-prime",
+    "marketingName": "HappyWan Prime",
+    "brandId": "alibaba",
+    "modelSlug": "happywan-prime",
+    "family": "happywan",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "versionLabel": "1",
+    "availability": "available",
+    "logoPolicy": "logoAllowed",
+    "surfaces": {
+      "modelPage": {
+        "indexable": true,
+        "includeInSitemap": true
+      }
+    }
+  },
+  {
     "engineId": "flux-3",
     "marketingName": "FLUX 3",
     "brandId": "black-forest-labs",

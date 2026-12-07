@@ -117,7 +117,7 @@ test('bounded discovery surfaces retain both H3 variants and Seedance 2.5 after 
   assert.ok(MARKETING_NAV_COMPARE.some(({ key }) => key === 'minimax-h3-vs-seedance-2-5'));
 
   const popular = getPopularComparisons();
-  assert.equal(compareHubConfig.popularComparisons.length, 48, 'planned comparison inventory includes P0, P1, trend and Max scoreboards');
+  assert.equal(compareHubConfig.popularComparisons.length, 51, 'planned comparison inventory includes the HappyWan scoreboards');
   assert.deepEqual(popular.slice(0, 2).map(({ slug }) => slug), ['flux-3-vs-flux-3-max', 'minimax-h3-vs-seedance-2-5']);
 
   const buckets = new Map(getUseCaseBuckets().map((bucket) => [bucket.id, bucket.pairs]));

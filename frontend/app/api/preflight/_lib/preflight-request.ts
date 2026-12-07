@@ -1,6 +1,7 @@
 import { VIDEO_OPERATIONS } from '@/lib/video-operation';
 import { GPT_IMAGE_26_PRESET_SIZES } from '@/lib/image/gptImage26Dimensions';
 import { isKlingImageV4EngineId, KLING_IMAGE_V4_RESOLUTIONS } from '@/lib/image/kling-image-v4';
+import { HAPPYWAN_MAX_REFERENCES, isHappyWanEngineId, isHappyWanMode, parseHappyWanOutputDuration, type HappyWanEngineId } from '@/lib/happywan';
 import { z } from 'zod';
 
 import type { PreflightRequest, PreflightResponse } from '@/types/engines';
@@ -97,7 +98,7 @@ const preflightRequestSchema = z.object({
   audio: z.boolean().optional(),
   hasVideoInput: z.boolean().optional(),
   voiceControl: z.boolean().optional(),
-  inputs: z.array(persistedReferenceSchema).max(MAX_PREFLIGHT_INPUTS).optional(),
+  inputs: z.array(persistedReferenceSchema).max(HAPPYWAN_MAX_REFERENCES).optional(),
   elements: z.array(ownedKlingSubject).max(7).optional(),
   extraInputValues: extraInputValuesSchema.optional(),
   user: z.object({ memberTier: z.string().trim().min(1).max(32).optional() }).strict().optional(),
@@ -105,9 +106,21 @@ const preflightRequestSchema = z.object({
   if (request.resolution === '8K' && (!isKlingImageV4EngineId(request.engine) || !['t2i', 'i2i'].includes(request.mode))) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ['resolution'], message: '8K is available for Kling Image generation and editing.' });
   }
-  if (request.durationSec === undefined
-    && (request.engine !== 'kling-v4' || request.mode !== 'v2v' || request.durationOption !== undefined)) {
+  const isHappyWan = isHappyWanEngineId(request.engine);
+  const inheritsSourceTiming = request.mode === 'v2v' && (request.engine === 'kling-v4' || isHappyWan);
+  if (isHappyWan && !isHappyWanMode(request.mode)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['mode'], message: 'Select a supported HappyWan generation mode.' });
+  }
+  if (request.durationSec === undefined && (!inheritsSourceTiming || request.durationOption !== undefined)) {
     context.addIssue({code:z.ZodIssueCode.custom,path:['durationSec'],message:'An explicit duration is required for this model and mode.'});
+  }
+  if (isHappyWan && (inheritsSourceTiming ? request.durationOption !== undefined
+    : parseHappyWanOutputDuration(request.durationSec) === undefined
+      || (request.durationOption !== undefined && parseHappyWanOutputDuration(request.durationOption) !== request.durationSec))) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['durationSec'], message: 'Select a whole-number duration of 2–45 seconds outside HappyWan Edit.' });
+  }
+  if (!isHappyWan && (request.inputs?.length ?? 0) > MAX_PREFLIGHT_INPUTS) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['inputs'], message: 'Too many input references.' });
   }
   // The transport ceiling does not widen Seedance's separate admission contract.
   if (request.engine.startsWith('seedance-') && (request.inputs?.length ?? 0) > 50)
@@ -122,10 +135,10 @@ type PreflightRequestFailure = {
   response: PreflightResponse;
 };
 
-/** Only the current V4 Modify transport admits source-duration omission. */
+/** Source-timed Modify requests can omit their duration. */
 export type AppPreflightRequest = PreflightRequest | (
   Omit<PreflightRequest, 'engine' | 'mode' | 'durationSec'> & {
-    engine: 'kling-v4'; mode: 'v2v'; durationSec?: number;
+    engine: 'kling-v4' | HappyWanEngineId; mode: 'v2v'; durationSec?: number;
   }
 );
 
@@ -176,7 +189,7 @@ export function parsePreflightRequestPayload(payload: unknown): PreflightRequest
     return failure(400, 'PREFLIGHT_REQUEST_INVALID', 'Invalid preflight request.');
   }
   if (parsed.data.durationSec === undefined) {
-    return {ok:true,request:{...parsed.data,engine:'kling-v4',mode:'v2v'}};
+    return {ok:true,request:{...parsed.data,engine:parsed.data.engine as 'kling-v4' | HappyWanEngineId,mode:'v2v'}};
   }
   return { ok: true, request: {...parsed.data,durationSec:parsed.data.durationSec} };
 }

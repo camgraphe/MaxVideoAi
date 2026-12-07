@@ -1,4 +1,5 @@
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { resolveCanonicalFluxLineage } from './generation-flux-lineage';
 import { fluxDraftQuoteBinding } from '@/server/flux-draft-cache';
 import { isFluxLtxSourceOperation } from '@/lib/flux-ltx-operations';
@@ -60,6 +61,7 @@ const REFERENCE_CONSTRAINT_MESSAGES: Record<ReferenceConstraintFailure, string> 
   duration_unverified: 'Reference duration is unverified. Re-import the original file before preparing another quote.',
   duration_unsupported: 'Reference duration is outside the selected model mode limits. Check get_model_details and choose a supported clip.',
   combined_duration_exceeded: 'Combined reference duration exceeds the selected model mode limit. Remove or shorten clips using the limits in get_model_details.',
+  video_frame_rate_unsupported: 'Use an owned original video with a verified frame rate supported by the selected model mode.',
   size_exceeded: 'Reference file size exceeds the selected model mode limit. Check get_model_details and import a smaller file.',
   format_unsupported: 'Reference file format is unsupported for the selected model mode. Check get_model_details and import a supported format.',
   image_aspect_ratio_unsupported: 'Reference image aspect ratio is outside the selected model mode limits. Check get_model_details and import a supported image.',
@@ -247,7 +249,7 @@ export async function readGenerationPricing(request: CanonicalGenerationRequest,
           throw new AgentApiError('REFERENCE_INVALID', REFERENCE_CONSTRAINT_MESSAGES.duration_unverified);
         request = { ...request, settings: { ...request.settings, durationSec: Math.ceil(audio.durationSec) } };
       }
-      if (request.surface === 'video' && request.operation !== 'kling-edit' && !isH3SourceOperation(request.operation) && !isFluxLtxSourceOperation(request.operation) && request.settings.durationSec === undefined
+      if (request.surface === 'video' && !isHappyWanEngineId(request.engineId) && request.operation !== 'kling-edit' && !isH3SourceOperation(request.operation) && !isFluxLtxSourceOperation(request.operation) && request.settings.durationSec === undefined
         && videoDurationPolicy(candidate.engine, request.mode, candidate.modeCaps[request.mode]) === 'source_video') {
         const source = resolvedReferences.filter(reference => reference.role === 'source' && reference.mediaKind === 'video');
         if (source.length !== 1 || typeof source[0].durationSec !== 'number'

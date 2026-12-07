@@ -246,6 +246,14 @@
     ],
     "decisionCards": [
       {
+        "title": "Compare with HappyWan",
+        "body": "HappyWan supports longer clips, mixed references, video editing and extension. Compare the modes and current prices for your shot.",
+        "cta": {
+          "label": "Compare with HappyWan",
+          "href": "/ai-video-engines/happy-horse-1-1-vs-happywan"
+        }
+      },
+      {
         "title": "Happy Horse 1.1 or Seedance?",
         "body": "Use Happy Horse 1.1 for Alibaba native-audio text, image and reference generation. Use Seedance 2.0 when multimodal references, longer production continuity and current Seedance behavior are the priority.",
         "cta": {

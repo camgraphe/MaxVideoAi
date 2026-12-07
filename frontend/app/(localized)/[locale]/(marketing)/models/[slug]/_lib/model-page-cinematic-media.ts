@@ -13,12 +13,19 @@ export type CinematicMotionProof = {
   character: Pick<typeof createMedia.character, 'display' | 'width' | 'height'>;
   source: CinematicClip; result: CinematicClip;
 };
+type PublicProofRecord = (typeof publicProofs)[number];
+export type CinematicPublicVideoProof = Omit<PublicProofRecord, 'clip' | 'jobId'> & {
+  jobId?: string;
+  providerModelId?: string;
+  promptLanguage?: string;
+  clip: CinematicClip & { sha256?: string };
+};
 export type CinematicVideoMedia = {
   modelSlug: string; modelLabel: string; frameSourceLabel: string;
   openingRecipe?: Pick<typeof flashHero, 'id' | 'mode' | 'prompt' | 'original'>;
   frames: readonly unknown[];
   heroAutoplay?: boolean;
-  publicProofs?: readonly (typeof publicProofs)[number][];
+  publicProofs?: readonly CinematicPublicVideoProof[];
   create: CinematicClip;
   createStills?: readonly CinematicShotStill[];
   promptingFrame?: {

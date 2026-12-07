@@ -1,11 +1,19 @@
+import { isHappyWanEngineId, isHappyWanSourceDuration } from '@/lib/happywan';
+import { recordedGenerationOutputDuration } from '@/lib/generation-output-duration';
 import { usesOperationReferenceSettlement, videoOperationTariffIdentity } from '@/lib/video-operation';
 import type { CanonicalGenerationRequest } from './generation-types';
 
-/** Reservation receives the locked, freshly repriced snapshot. Only strict source
- * operation identities may use measured duration; request duration is forbidden.
- * The integer job column is a display projection, never the billed quantity. */
+/** Inherited timing comes from the locked, freshly repriced snapshot.
+ * The integer job column is a display projection of the billed quantity. */
 export function operationReservationDuration(request: CanonicalGenerationRequest, snapshot: Record<string, unknown>,
   canonicalPricing: Record<string, unknown>): number | undefined {
+  if (isHappyWanEngineId(request.engineId) && request.mode === 'v2v') {
+    const seconds = recordedGenerationOutputDuration({ canonicalPricing });
+    if (!isHappyWanSourceDuration(seconds) || request.settings.durationSec !== undefined || request.settings.durationOption !== undefined) {
+      throw new Error('Verified HappyWan source duration is required before reservation.');
+    }
+    return Math.max(1, Math.round(seconds));
+  }
   if (!usesOperationReferenceSettlement(request.engineId, request.mode, request.operation)) return undefined;
   if (request.settings.durationSec !== undefined || request.settings.durationOption !== undefined) throw new Error('Source operation cannot supply a requested duration.');
   const identity = videoOperationTariffIdentity(request.engineId, request.mode, request.operation)!;

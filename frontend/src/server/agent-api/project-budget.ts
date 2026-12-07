@@ -1,5 +1,6 @@
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { getUserMembershipStatus, type UserMembershipStatus } from '@/server/membership/user-membership-status';
 
 import { computeGenerationCatalogRevision } from './catalog-revision';
@@ -512,11 +513,11 @@ export async function calculateAgentProjectBudget(
           'references',
         );
       }
-      if ((engineId === 'wan-3' || engineId === 'wan-3-prime')
+      if ((engineId === 'wan-3' || engineId === 'wan-3-prime' || isHappyWanEngineId(engineId))
         && (mode === 'ref2v' || mode === 'v2v' || mode === 'extend')) {
         editProjectLine(
           'REFERENCE_REQUIRED',
-          'Wan reference and source-video pricing requires the actual media to include input video duration. Use prepare_generation with asset references for a fixed customer quote.',
+          `${isHappyWanEngineId(engineId) ? 'HappyWan' : 'Wan'} reference and source-video pricing requires the actual media to include input video duration. Use prepare_generation with asset references for a fixed customer quote.`,
           proposalIndex,
           lineIndex,
           'references',

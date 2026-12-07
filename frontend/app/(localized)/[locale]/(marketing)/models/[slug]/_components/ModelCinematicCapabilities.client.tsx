@@ -14,7 +14,9 @@ import { ModelCinematicVideoPrompt } from './ModelCinematicVideoPrompt.client';
 const icons = { create: Film, modify: SlidersHorizontal, extend: Film, text: Type, image: ImageIcon, endpoints: ImageIcon, keyframes: Layers };
 
 /** All useful copy is server-rendered; tabs only select which workflow is visible. */
-export function ModelCinematicCapabilities({ copy, ui }: { copy: CinematicCapabilities; ui?: CinematicPresentation['ui'] }) {
+export function ModelCinematicCapabilities({ copy, ui, standalone = false }: { copy: CinematicCapabilities; ui?: CinematicPresentation['ui']; standalone?: boolean }) {
+  const Heading = standalone ? 'h2' : 'h3';
+  const PanelHeading = standalone ? 'h3' : 'h4';
   const [selected, setSelected] = useState(copy.items[0].id);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   useEffect(() => {
@@ -39,14 +41,14 @@ export function ModelCinematicCapabilities({ copy, ui }: { copy: CinematicCapabi
     event.preventDefault(); selectTab(copy.items[next].id); tabs.current[next]?.focus();
   }
   return <section id="capabilities" className="cinema-capabilities" aria-labelledby="cinema-capabilities-title">
-    <header><h3 id="cinema-capabilities-title">{copy.title}</h3><p>{copy.intro}</p></header>
+    <header><Heading id="cinema-capabilities-title">{copy.title}</Heading><p>{copy.intro}</p></header>
     <div role="tablist" aria-label={copy.title} className="cinema-capability-tabs">{copy.items.map((item, index) => {
       const Icon = icons[item.id as keyof typeof icons] ?? Film;
       return <button key={item.id} id={`capability-tab-${item.id}`} ref={node => { tabs.current[index] = node; }} type="button" role="tab" aria-selected={selected === item.id}
         aria-controls={`capability-${item.id}`} tabIndex={selected === item.id ? 0 : -1} onClick={() => selectTab(item.id)} onKeyDown={event => navigate(event, index)}><Icon size={19} aria-hidden="true" />{item.label}</button>;
     })}</div>
     {copy.items.map(item => <div key={item.id} id={`capability-${item.id}`} role="tabpanel" aria-labelledby={`capability-tab-${item.id}`} hidden={selected !== item.id} tabIndex={0} className={`cinema-capability-panel${item.proof || item.visual ? ' cinema-capability-panel--visual' : ''}`}>
-      <div className="cinema-capability-copy"><h4>{item.title}</h4><p>{item.body}</p>
+      <div className="cinema-capability-copy"><PanelHeading>{item.title}</PanelHeading><p>{item.body}</p>
         <div className="cinema-capability-actions">{item.actions.map((action, index) => <a key={action.href} href={action.href} className={index === 0 ? 'cinema-button' : 'cinema-source-link'}
           data-analytics-event="cta_click" data-analytics-cta-name="open_workspace" data-analytics-cta-location="model_capabilities" data-analytics-target-family="workspace">{action.label}<CinematicArrow /></a>)}</div>
         {item.proof && ui ? <ModelCinematicVideoPrompt title={item.title} prompt={item.proof.prompt} note={item.proof.note} imageDetailsLabel={ui.prompt} ui={ui} triggerLabel={ui.prompt} creation={item.proof.creation} /> : null}

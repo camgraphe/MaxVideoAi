@@ -854,6 +854,7 @@ html:has(.model-cinematic-page)::-webkit-scrollbar-thumb{background:#707b8880;bo
 .marketing-site .model-cinematic-page--video .cinema-gallery-bridge-inner{grid-template-columns:220px minmax(0,1fr);gap:clamp(32px,5vw,72px);padding-block:48px}
 .marketing-site .model-cinematic-page--video .cinema-gallery-bridge figure{height:260px}
 .marketing-site .model-cinematic-page--video .cinema-gallery-bridge h2{font-size:clamp(30px,3.3vw,48px);max-width:26ch}
+.marketing-site .model-cinematic-page .cinema-gallery-bridge--text .cinema-gallery-bridge-inner{display:block}
 .marketing-site .model-cinematic-page--video .cinema-gallery-source{background:var(--surface)}
 .marketing-site .model-cinematic-page--video .cinema-prompting>.cinema-wrap>.cinema-section-heading{display:block;margin-bottom:36px}
 .marketing-site .model-cinematic-page--video .cinema-prompting h2{max-width:24ch;font-size:clamp(36px,4.4vw,64px);line-height:1.07}
@@ -1056,6 +1057,9 @@ html:has(.model-cinematic-page)::-webkit-scrollbar-thumb{background:#707b8880;bo
 .marketing-site .model-cinematic-page .cinema-hero--briefs .cinema-hero-facts dt,
 .marketing-site .model-cinematic-page .cinema-hero--briefs .cinema-hero-intro {
   color: var(--cinema-muted);
+}
+.marketing-site .model-cinematic-page .cinema-hero--video.cinema-hero--briefs {
+  background: radial-gradient(ellipse at 82% 28%, #324a59, transparent 64%), #17232f;
 }
 .marketing-site .model-cinematic-page .cinema-hero--image.cinema-hero--framed {
   --cinema-ink: #282524;

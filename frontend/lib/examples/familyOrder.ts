@@ -6,6 +6,7 @@ export const EXAMPLES_HUB_FAMILY_PRIORITY: readonly ModelFamilyId[] = [
   'ltx',
   'kling',
   'wan',
+  'happywan',
   'happy-horse',
   'sora',
 ] as const;

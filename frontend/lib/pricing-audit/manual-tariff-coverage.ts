@@ -1,3 +1,4 @@
+import { isHappyWanEngineId, HAPPYWAN_MAX_DURATION_SEC, HAPPYWAN_MIN_DURATION_SEC } from '@/lib/happywan';
 import {
   isKlingImageV4EngineId, KLING_IMAGE_V4_MAX_OUTPUTS, KLING_IMAGE_V4_MAX_REFERENCES, KLING_IMAGE_V4_RESOLUTIONS,
 } from '@/lib/image/kling-image-v4';
@@ -73,6 +74,11 @@ function mediaDimensions(modelId: string, mode: string, durationSec: number): Pr
       const inputVideoDurationSec = index + first;
       return { context: { inputVideoDurationSec, hasVideoInput: inputVideoDurationSec > 0 } };
     });
+  }
+  if (isHappyWanEngineId(modelId) && ['ref2v', 'v2v', 'extend'].includes(mode)) {
+    const minimum = mode === 'ref2v' ? 0 : mode === 'v2v' ? durationSec : HAPPYWAN_MIN_DURATION_SEC;
+    return [...new Set([minimum, ...(mode === 'ref2v' ? [HAPPYWAN_MIN_DURATION_SEC] : []), HAPPYWAN_MAX_DURATION_SEC])]
+      .map(inputVideoDurationSec => ({ context: { inputVideoDurationSec, hasVideoInput: inputVideoDurationSec > 0 } }));
   }
   if (modelId === 'gemini-omni-flash' && ['v2v', 'extend', 'retake'].includes(mode)) {
     return (mode === 'v2v' ? [durationSec] : mode === 'retake' ? [0] : [3, 10]).map((inputVideoDurationSec) => ({

@@ -76,6 +76,18 @@ require owned MaxVideoAI assets whose persisted MIME type, file extension, byte
 size, and applicable duration metadata pass the same generation-route checks as
 the workspace. Raw media URLs cannot satisfy that contract.
 
+HappyWan and HappyWan Prime expose `t2v`, `i2v`, `ref2v`, `v2v` and `extend`
+through the same catalog as Workspace and Studio. Image to Video accepts the
+first frame, the last frame or both. Reference mode requires at least one owned
+image, video or audio clip. Edit and Extend require an owned source video and
+accept optional references. The source occupies one of ten video places. Both
+variants accept up to 50 images and 10 audio clips, with independent 45-second
+totals for video and audio. Exact preparation and confirmation measure owned
+originals and count every submitted video occurrence. Modify uses the exact
+source duration. Extend requests 2–45 new seconds and returns the continuation.
+Project budget lines carry reference roles only. For the three modes that may
+use video inputs, use `prepare_generation` with the actual owned references.
+
 ## Specialized workflows still closed
 
 One app-published model-mode pair remains intentionally absent from MCP execution:

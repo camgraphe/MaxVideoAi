@@ -44,6 +44,10 @@ gallery membership. The pilots are Seedream 5.5 and Seedance 2.5 Flash.
    derivatives use `model-cinematic-hero-displays.json` and its preparation script.
    Retain unique visual placements; a comparison may reuse its exact source chain.
    Mark illustrations as illustrations, not successful generated video proofs.
+   During review, a video page can explicitly set its hero asset ID to null and
+   direct visitors to its family gallery. Add supported workflows through
+   capability diagrams. Keep named hero assets and proof panels tied to reviewed
+   media from that exact model.
 4. Register every displayed recipe with the relevant shared preset helper. Preserve
    exact prompts. Attach output settings only when recorded; explain required user
    references for planned workflows. Preserve login/draft restoration precedence.
@@ -77,12 +81,16 @@ The original prompt, provenance and reuse actions remain server-rendered in the
 closed dialog. Additional prompt recipes live inside the prompt-writing disclosure,
 clearly labelled as prompts to adapt; exact public-example links stay with their recipe.
 
-- `model-cinematic-public-proofs.json` records selected **already-public** jobs,
-  exact prompts, original video URLs, measured dimensions/audio and immutable posters.
+- `model-cinematic-public-proofs.json` records reviewed public films with exact
+  prompts, original video URLs, measured dimensions/audio and immutable posters.
   A new bundle is explicit in `model-page-cinematic-media.ts`; there is no fallback
   to Flash or another family member. Public-job reuse uses `from=<jobId>` and the
   existing shared-video/settings reader, not a newly authored preset or a submitted
   prompt in the URL. This is an alternative to preset registration for existing jobs.
+  An approved direct-provider text-to-video film can use a hash-addressed first-party
+  original and its exact provider model with no public job ID. Its matching recipe
+  in `model-cinematic-gallery-presets.json` opens Create using `videoPrompt`.
+  Standalone Watch and `from` links require the real public job ID.
 - `ModelCinematicSpecialty.tsx` accepts the existing validated keyframe-demo view
   model. It preserves reference order, indices, public ownership checks and reuse
   destinations. Without a validated result it renders only an explanatory setup.
@@ -125,10 +133,12 @@ model exposes, separately from its reviewed video proofs. Do not add an unproved
 Modify/Extend film to `workflows.items` just to document a supported workflow.
 `ModelCinematicCapabilities.client.tsx` renders every explanation in server HTML
 and selects one panel at a time, with tab/arrow/Home/End keyboard navigation.
-The block sits inside the Create proof section and replaces redundant specialty
-note cards. Give each tab in a new cinematic page a model-specific film, still
-sequence, or attributed illustration. Keep the text-only path for existing
-pages without registered media.
+The block sits inside the Create proof section when there is one. On pages that
+use the family gallery and have no authored workflow proofs, it sits immediately
+after the section navigation. Give each tab a reviewed model-specific film, still
+sequence, attributed illustration or an accurate diagram of the required inputs,
+settings and output. Prompt Lab text templates can carry their authored language
+for assistive technology while recorded examples retain their original wording.
 
 The optional `capabilities.items[].proof` adds a visual explanation: two references
 and one scene, a full-frame reveal comparator, or an extendable filmstrip. Its copy

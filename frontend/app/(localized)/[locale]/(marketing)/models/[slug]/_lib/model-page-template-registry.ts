@@ -9,6 +9,7 @@ import {
 import { grokImagineVideo15TemplateConfig } from './model-page-templates/grok-imagine-video-1-5';
 import { happyHorse10TemplateConfig } from './model-page-templates/happy-horse-1-0';
 import { happyHorse11TemplateConfig } from './model-page-templates/happy-horse-1-1';
+import { happywanPrimeTemplateConfig, happywanTemplateConfig } from './model-page-templates/happywan';
 import { kling25TurboTemplateConfig } from './model-page-templates/kling-2-5-turbo';
 import { kling26ProTemplateConfig } from './model-page-templates/kling-2-6-pro';
 import { kling34kTemplateConfig } from './model-page-templates/kling-3-4k';
@@ -74,6 +75,8 @@ const MODEL_PAGE_TEMPLATE_REGISTRY: Record<string, ModelPageTemplateConfig> = {
   [grokImagineVideo15TemplateConfig.slug]: grokImagineVideo15TemplateConfig,
   [happyHorse10TemplateConfig.slug]: happyHorse10TemplateConfig,
   [happyHorse11TemplateConfig.slug]: happyHorse11TemplateConfig,
+  [happywanTemplateConfig.slug]: happywanTemplateConfig,
+  [happywanPrimeTemplateConfig.slug]: happywanPrimeTemplateConfig,
   [kling25TurboTemplateConfig.slug]: kling25TurboTemplateConfig,
   [kling26ProTemplateConfig.slug]: kling26ProTemplateConfig,
   [kling34kTemplateConfig.slug]: kling34kTemplateConfig,

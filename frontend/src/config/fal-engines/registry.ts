@@ -22,6 +22,7 @@ import { KLING_3_TURBO_STANDARD_FAL_ENGINE_REGISTRY } from './kling-3-turbo-stan
 import { KLING_3_TURBO_PRO_FAL_ENGINE_REGISTRY } from './kling-3-turbo-pro';
 import { KLING_V4_FAL_ENGINE_REGISTRY } from './kling-v4';
 import { HAPPY_HORSE_FAL_ENGINE_REGISTRY } from './happy-horse';
+import { HAPPYWAN_FAL_ENGINE_REGISTRY } from './happywan';
 import { SEEDANCE_1_5_FAL_ENGINE_REGISTRY } from './seedance-1-5';
 import { SEEDANCE_2_STANDARD_FAL_ENGINE_REGISTRY } from './seedance-2-standard';
 import { SEEDANCE_2_FAST_FAL_ENGINE_REGISTRY } from './seedance-2-fast';
@@ -81,6 +82,7 @@ export const RAW_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [
   ...KLING_3_TURBO_PRO_FAL_ENGINE_REGISTRY,
   ...KLING_V4_FAL_ENGINE_REGISTRY,
   ...HAPPY_HORSE_FAL_ENGINE_REGISTRY,
+  ...HAPPYWAN_FAL_ENGINE_REGISTRY,
   ...SEEDANCE_1_5_FAL_ENGINE_REGISTRY,
   ...SEEDANCE_2_STANDARD_FAL_ENGINE_REGISTRY,
   ...SEEDANCE_2_FAST_FAL_ENGINE_REGISTRY,

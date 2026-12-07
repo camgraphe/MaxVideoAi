@@ -1,3 +1,5 @@
+import { continuousHappyWanTariffSelector, happyWanPricesInputVideo } from '@/lib/happywan-pricing';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { klingImageV4ManualTariffScenario, klingImageV4QuantityTariffSelector } from '@/lib/image/kling-image-v4-pricing';
 import { isNewSeedreamEngineId, seedreamNewModelPricingUsage } from '@/lib/image/seedream-pricing';
@@ -30,6 +32,7 @@ export function continuousWan3TariffSelector(selector: ManualTariffSelector): Ma
 
 /** Reviewed continuous classes only; every other model keeps exact matching. */
 export function continuousInputTariffSelector(selector: ManualTariffSelector): ManualTariffSelector | null {
+  if (isHappyWanEngineId(selector.engineId)) return continuousHappyWanTariffSelector(selector);
   if (isKlingImageV4EngineId(selector.engineId)) return klingImageV4QuantityTariffSelector(selector);
   if (isGptImage26EngineId(selector.engineId)) return gptImage26ContinuousTariffSelector(selector);
   if (['kling-v4', 'kling-v4-flash'].includes(selector.engineId) && selector.billingInputType === 'video_input') {
@@ -179,6 +182,7 @@ export function buildManualTariffScenario(context: PricingContext, facts: Pricin
       ? {input_video_seconds:billedDuration} : {}),
     output_units: facts.quantity,
     ...(media.inputVideoDurationSec !== undefined || (isWan3EngineId(facts.engineId) && context.mode === 'ref2v')
+      || (isHappyWanEngineId(facts.engineId) && happyWanPricesInputVideo(selector.mode))
       ? { input_video_seconds: media.inputVideoDurationSec ?? 0 } : {}),
     ...(media.inputAudioDurationSec !== undefined ? { input_audio_seconds: media.inputAudioDurationSec } : {}),
     ...(media.referenceTokenBudget !== undefined ? { reference_tokens: media.referenceTokenBudget } : {}),

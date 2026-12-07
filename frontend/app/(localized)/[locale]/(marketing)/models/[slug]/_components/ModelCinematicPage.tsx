@@ -12,6 +12,7 @@ import { ModelCinematicExamples } from './ModelCinematicExamples';
 import { ModelCinematicPrompting } from './ModelCinematicPrompting';
 import { ModelCinematicDetails, type CinematicDetailsProps } from './ModelCinematicDetails';
 import { ModelCinematicWorkflowProofs } from './ModelCinematicWorkflowProofs';
+import { ModelCinematicCapabilities } from './ModelCinematicCapabilities.client';
 
 /** Independent composition. Legacy model sections are deliberately not its visual primitives. */
 export function ModelCinematicPage({ presentation, decision, examples, hasRenderedVideos, prompting, details, keyframeDemo }: {
@@ -20,18 +21,21 @@ export function ModelCinematicPage({ presentation, decision, examples, hasRender
   examples: ModelExamplesViewModel; hasRenderedVideos: boolean;
   prompting: ModelPromptingViewModel; details: CinematicDetailsProps;
 }) {
-  const { content } = presentation;
+  const { content, capabilities } = presentation;
+  const standaloneCapabilities = content.workflows ? undefined : capabilities;
+  const examplesAnchor = standaloneCapabilities ? '#capabilities' : '#examples';
   return <div className={`model-cinematic-page model-cinematic-page--${content.variant}`}>
-    <ModelCinematicHero presentation={presentation} decision={decision} />
+    <ModelCinematicHero presentation={presentation} decision={decision} examplesAnchor={examplesAnchor} />
     <nav className="cinema-nav" aria-label={content.overviewLabel}>
       <div className="cinema-wrap cinema-nav-inner">
         <a href="#top" className="cinema-nav-model">{content.titleLines.join(' ')}</a>
-        <div className="cinema-nav-links"><a href="#overview">{content.overviewLabel}</a><a href="#examples">{content.examplesLabel}</a>
-          {presentation.examples.gallery ? <a href="#rendered-examples">{presentation.examples.gallery.navLabel}</a> : null}
+        <div className="cinema-nav-links"><a href="#overview">{content.overviewLabel}</a><a href={examplesAnchor}>{content.examplesLabel}</a>
+          {presentation.examples.gallery && (content.workflows || standaloneCapabilities) ? <a href={content.workflows ? '#rendered-examples' : '#examples'}>{presentation.examples.gallery.navLabel}</a> : null}
           <a href="#prompting">{content.promptingLabel}</a><a href="#specs">{content.detailsLabel}</a><a href="#decision-pricing">{content.pricingLabel}</a><a href="#faq">FAQ</a></div>
         <Link href={decision.hero.primaryCta.href} prefetch={false} className="cinema-button" data-analytics-event="cta_click" data-analytics-cta-name="open_workspace" data-analytics-cta-location="model_nav" data-analytics-target-family="workspace">{content.primaryLabel}<CinematicArrow disc /></Link>
       </div>
     </nav>
+    {standaloneCapabilities ? <div className="cinema-wrap"><ModelCinematicCapabilities copy={standaloneCapabilities} ui={presentation.ui} standalone /></div> : null}
     {content.workflows ? <ModelCinematicWorkflowProofs presentation={presentation} workspaceHref={decision.hero.primaryCta.href} /> : <ModelCinematicExamples presentation={presentation} viewModel={examples} hasRenderedVideos={hasRenderedVideos} />}
     {content.specialty ? <ModelCinematicSpecialty presentation={presentation} demo={keyframeDemo} /> : null}
     {content.workflows && (hasRenderedVideos || presentation.examples.gallery) ? <ModelCinematicExamples presentation={presentation} viewModel={examples} hasRenderedVideos={hasRenderedVideos} excludedJobId={keyframeDemo?.recipe.jobId} galleryOnly /> : null}

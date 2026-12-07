@@ -1,4 +1,5 @@
 import type { GenerateAttachment, GeneratePayload } from '@/lib/fal';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { isLumaRay32EngineId, isLumaRay32PublicMode } from '@/lib/luma-agents';
 import type { SoraRequest } from '@/lib/sora';
 import type { MaxVideoProviderElement } from '@/lib/video-provider-elements';
@@ -96,6 +97,7 @@ export function buildFalRequestParts(params: {
   fps: unknown;
   cfgScale: unknown;
 }): FalRequestParts {
+  const isHappyWan = isHappyWanEngineId(params.engineId);
   const falInputs = buildFalInputs(params.attachments);
   const falInputSummary: FalInputSummary = {
     primaryImageUrl: params.initialImageUrl ?? params.resolvedFirstFrameUrl ?? null,
@@ -124,6 +126,7 @@ export function buildFalRequestParts(params: {
 
   const falPayload: GeneratePayload = {
     engineId: params.engineId,
+    ...(isHappyWan ? { submissionMode: 'enqueue' } : {}),
     ...(params.operation ? { operation: params.operation } : {}),
     prompt: params.prompt,
     mode: params.mode,
@@ -146,7 +149,7 @@ export function buildFalRequestParts(params: {
         ? params.loop
         : undefined,
     multiPrompt: params.multiPrompt ?? undefined,
-    shotType: params.mode === 'i2v' && !['kling-v4', 'kling-v4-flash'].includes(params.engineId) ? 'customize' : params.shotType ?? undefined,
+    shotType: params.mode === 'i2v' && !isHappyWan && !['kling-v4', 'kling-v4-flash'].includes(params.engineId) ? 'customize' : params.shotType ?? undefined,
     seed: typeof params.seed === 'number' ? params.seed : undefined,
     cameraFixed: typeof params.cameraFixed === 'boolean' ? params.cameraFixed : undefined,
     safetyChecker: typeof params.safetyChecker === 'boolean' ? params.safetyChecker : undefined,

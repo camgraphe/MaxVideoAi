@@ -290,6 +290,7 @@
           "published": true,
           "indexed": true,
           "suggestedOpponentIds": [
+            "happywan",
             "seedance-2-0",
             "kling-3-pro",
             "veo-3-1",
@@ -297,6 +298,7 @@
             "seedance-2-0-mini"
           ],
           "publishedPairIds": [
+            "happywan",
             "seedance-2-0",
             "kling-3-pro",
             "veo-3-1",
@@ -318,6 +320,108 @@
         "pricing": {
           "published": true,
           "featuredScenario": "happy-horse-1-1-native-audio-video"
+        },
+        "sitemap": {
+          "published": true
+        }
+      },
+      "lifecycle": "current",
+      "successorId": null,
+      "successorSlug": null
+    },
+    {
+      "id": "happywan",
+      "label": "HappyWan",
+      "slug": "happywan",
+      "family": "happywan",
+      "category": "video",
+      "aliases": {
+        "internal": [],
+        "publicSlugs": []
+      },
+      "publication": {
+        "model": {
+          "published": true,
+          "indexable": true
+        },
+        "examples": {
+          "published": true,
+          "includeInFamilyCopy": true,
+          "current": true,
+          "familyRank": 0
+        },
+        "compare": {
+          "published": true,
+          "indexed": true,
+          "suggestedOpponentIds": [
+            "happywan-prime",
+            "wan-3",
+            "happy-horse-1-1"
+          ],
+          "publishedPairIds": [
+            "happywan-prime",
+            "wan-3",
+            "happy-horse-1-1"
+          ]
+        },
+        "app": {
+          "published": true,
+          "discoveryRank": 0,
+          "variantGroup": "happywan",
+          "variantLabel": "Standard",
+          "launchBadge": "new"
+        },
+        "pricing": {
+          "published": true
+        },
+        "sitemap": {
+          "published": true
+        }
+      },
+      "lifecycle": "current",
+      "successorId": null,
+      "successorSlug": null
+    },
+    {
+      "id": "happywan-prime",
+      "label": "HappyWan Prime",
+      "slug": "happywan-prime",
+      "family": "happywan",
+      "category": "video",
+      "aliases": {
+        "internal": [],
+        "publicSlugs": []
+      },
+      "publication": {
+        "model": {
+          "published": true,
+          "indexable": true
+        },
+        "examples": {
+          "published": true,
+          "includeInFamilyCopy": true,
+          "current": true,
+          "familyRank": 1
+        },
+        "compare": {
+          "published": true,
+          "indexed": true,
+          "suggestedOpponentIds": [
+            "happywan"
+          ],
+          "publishedPairIds": [
+            "happywan"
+          ]
+        },
+        "app": {
+          "published": true,
+          "discoveryRank": 1,
+          "variantGroup": "happywan",
+          "variantLabel": "Prime",
+          "launchBadge": "new"
+        },
+        "pricing": {
+          "published": true
         },
         "sitemap": {
           "published": true
@@ -3112,11 +3216,13 @@
           "published": true,
           "indexed": true,
           "suggestedOpponentIds": [
+            "happywan",
             "seedance-2-5",
             "wan-3-prime",
             "wan-2-6"
           ],
           "publishedPairIds": [
+            "happywan",
             "seedance-2-5",
             "wan-2-6",
             "wan-3-prime"

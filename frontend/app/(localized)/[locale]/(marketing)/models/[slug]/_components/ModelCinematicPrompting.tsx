@@ -40,7 +40,7 @@ export function ModelCinematicPrompting({ viewModel: vm, presentation }: { viewM
       {vm.recipe ? <div className="cinema-prompt-notes">{vm.referenceWorkflows.map(item => <article key={item.title}><h3>{item.title}</h3><p>{item.body}</p></article>)}</div> : null}
       <ul>{vm.globalPrinciples.map(item => <li key={item}>{item}</li>)}</ul>{vm.section.tip ? <p>{vm.section.tip}</p> : null}
       {vm.tabs.items.length ? <div className="cinema-prompt-recipes"><h3>{ui.promptLibrary}</h3>{vm.tabs.items.map(item => <article key={item.id}>
-        <ModelCinematicVideoPrompt title={item.title} triggerLabel={item.title} prompt={item.copy}
+        <ModelCinematicVideoPrompt title={item.title} triggerLabel={item.title} prompt={item.copy} promptLanguage={item.language}
           note={[item.description, vm.tabs.notesById[item.id]].filter(Boolean).join(' ')} imageDetailsLabel={ui.sourcePrompt}
           ui={item.matchPublicExample ? ui : { ...ui, videoPrompt: ui.promptTemplate, copyVideo: vm.ui.copyTemplate }}
           creation={cinematicRecipeLinks(item.exampleLinks?.usePromptHref, presentation.locale)} />

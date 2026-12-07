@@ -1,3 +1,4 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { seedreamListModelForEngine } from '@/lib/image/seedream-pricing';
 import { getFalEngineById } from '@/config/falEngines';
 import { buildBillingPricingFacts } from '@/lib/pricing-billing-facts';
@@ -68,6 +69,18 @@ export function catalogSupplierReference(context: PricingContext): CatalogSuppli
   // Presentation addons are rounded cents. Only exact factual components may split a supplier subtotal.
   const rateBreakdown: SupplierRateLine[] = [{ label: 'Supplier reference including selected options', quantity, unit,
     unitPriceUsd: precise(amountUsd / quantity), amountUsd }];
+  if (isHappyWanEngineId(engine.id)) {
+    const inputSeconds = Number(pricing.meta.input_video_duration_sec);
+    rateBreakdown.splice(0, rateBreakdown.length, {
+      label: 'Generated video', quantity, unit: 'second', unitPriceUsd: pricing.base.rate,
+      amountUsd: precise(pricing.base.amountCents / 100),
+    });
+    if (inputSeconds > 0) rateBreakdown.push({
+      label: 'Input video', quantity: inputSeconds, unit: 'second',
+      unitPriceUsd: precise(Number(pricing.meta.input_video_rate_usd)),
+      amountUsd: precise(Number(pricing.meta.input_video_subtotal_exact_cents) / 100),
+    });
+  }
   if (isGptImage25EngineId(engine.id)) {
     const outputRate = Number(pricing.meta.base_unit_price_exact_cents) / 100;
     const referencesUsd = Number(pricing.meta.reference_image_subtotal_exact_cents) / 100;

@@ -15,14 +15,16 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
   presentation: CinematicPresentation; viewModel: ModelExamplesViewModel; hasRenderedVideos: boolean; galleryOnly?: boolean; excludedJobId?: string;
 }) {
   const { assets, examples, imageBriefs, ui } = presentation;
-  const preview = galleryOnly && !hasRenderedVideos && examples.gallery ? assets.find(asset => asset.id === examples.gallery!.previewAssetId) : null;
+  const gallery = !hasRenderedVideos ? examples.gallery : undefined;
+  const preview = galleryOnly && gallery ? assets.find(asset => asset.id === gallery.previewAssetId) : undefined;
+  const emptyGallery = gallery && (preview || !gallery.previewLabel) ? gallery : undefined;
   const proofPanels = galleryOnly ? [] : examples.panels.filter(panel => !panel.placement || panel.placement === 'examples');
   return <section id={galleryOnly ? 'rendered-examples' : 'examples'} className="cinema-examples" aria-label={examples.title ?? viewModel.section.title}>
     {viewModel.anchorId !== 'examples' && viewModel.anchorId !== 'rendered-examples' ? <span id={viewModel.anchorId} /> : null}
-    {preview && examples.gallery ? <div className="cinema-gallery-bridge"><div className="cinema-wrap cinema-gallery-bridge-inner">
-      <figure><Image src={preview.display.url} width={preview.display.width} height={preview.display.height} alt={preview.title} sizes="(min-width: 768px) 200px, 35vw" loading="lazy" /><figcaption>{examples.gallery.previewLabel}</figcaption></figure>
-      <div><p className="cinema-eyebrow">{examples.gallery.navLabel}</p><h2>{examples.gallery.title}</h2><p>{examples.gallery.intro}</p>
-        {viewModel.decision.examplesLinkHref ? <Link href={viewModel.decision.examplesLinkHref} prefetch={false} className="cinema-source-link" data-analytics-event="cta_click" data-analytics-cta-name="see_examples" data-analytics-cta-location="model_related" data-analytics-target-family="examples">{examples.gallery.linkLabel}<CinematicArrow /></Link> : null}
+    {emptyGallery ? <div className={`cinema-gallery-bridge${preview ? '' : ' cinema-gallery-bridge--text'}`}><div className="cinema-wrap cinema-gallery-bridge-inner">
+      {preview ? <figure><Image src={preview.display.url} width={preview.display.width} height={preview.display.height} alt={preview.title} sizes="(min-width: 768px) 200px, 35vw" loading="lazy" /><figcaption>{emptyGallery.previewLabel}</figcaption></figure> : null}
+      <div><p className="cinema-eyebrow">{emptyGallery.navLabel}</p><h2>{emptyGallery.title}</h2><p>{emptyGallery.intro}</p>
+        {viewModel.decision.examplesLinkHref ? <Link href={viewModel.decision.examplesLinkHref} prefetch={false} className="cinema-source-link" data-analytics-event="cta_click" data-analytics-cta-name="see_examples" data-analytics-cta-location="model_related" data-analytics-target-family="examples">{emptyGallery.linkLabel}<CinematicArrow /></Link> : null}
       </div>
     </div></div> : null}
     {hasRenderedVideos ? <ModelCinematicGallery title={viewModel.section.title}

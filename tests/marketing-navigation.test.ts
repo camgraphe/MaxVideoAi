@@ -92,7 +92,7 @@ test('marketing top navigation stays clean while Best-For links live inside drop
   assert.match(marketingDesktopNavSource, /font-semibold text-text-primary/);
 });
 
-test('public dropdowns limit launch badges to the nine promoted current models with none on comparisons', () => {
+test('public dropdowns limit launch badges to promoted current models', () => {
   const badgedEntries = Object.values(MARKETING_NAV_DROPDOWNS)
     .flatMap((dropdown) => dropdown?.items ?? [])
     .filter(({ badge }) => badge === 'new')
@@ -106,6 +106,7 @@ test('public dropdowns limit launch badges to the nine promoted current models w
     'minimax-h3',
     'minimax-h3-max',
     'seedance-2-5',
+    'happywan',
     'wan-3',
     'wan-3-prime',
   ]);

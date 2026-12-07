@@ -1,5 +1,6 @@
 import { KLING_IMAGE_V4_ID } from '@/lib/image/kling-image-v4';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { HAPPYWAN_PROMPT_MAX_CHARS, isHappyWanEngineId } from '@/lib/happywan';
 import { isGptImage26EngineId, normalizeGptImage26Settings } from '@/lib/image/gptImage26';
 import { KLING_V4_PROMPT_MAX_CHARS } from '@/config/fal-engines/kling-v4';
 import { NANO21_ENGINE_ID, normalizeNano21Settings, assertNano21Scenario, assertNano21UnsupportedFields } from '@/lib/nano-banana-2-1';
@@ -516,6 +517,7 @@ export function orderedGenerationReferenceRole(
   engineId: string,
   explicitReferenceOrder = false,
 ): CanonicalGenerationReference['role'] | null {
+  if (isHappyWanEngineId(engineId) && (mode === 'ref2v' || mode === 'extend')) return 'reference';
   return ([NANO21_ENGINE_ID, KLING_IMAGE_V4_ID, 'seedream-5-5', 'seedream-5-0-flash'].includes(engineId) || explicitReferenceOrder) && mode === 'i2i' ? 'reference' : mode === 'extend'
     ? 'source'
     : mode === 'r2v' || mode === 'v2v' || ((['flux-3-max','flux-3','flux-3-draft','kling-v4','kling-v4-flash','wan-3-prime'].includes(engineId) || explicitReferenceOrder) && mode === 'ref2v') || (engineId === 'luma-ray-3-2' && mode === 't2v')
@@ -669,7 +671,11 @@ function normalizeGenerationInput(input: unknown,comparison = false): CanonicalG
   const settings = normalizeSettings(input.settings, mode, engineId);
   const optionalPrompt = engineId === 'kling-v4-flash' && mode === 'i2v';
   const noPrompt = operation === 'ltx23-reframe' || operation === 'flux-draft-enhance';
-  const prompt = normalizeText((final || noPrompt || optionalPrompt || isH3SourceOperation(operation)) && input.prompt === undefined ? '' : input.prompt, 'prompt', isKlingV4FalQueueEngineId(engineId) ? KLING_V4_PROMPT_MAX_CHARS : isGptImage26EngineId(engineId) ? 32000 : MAX_CANONICAL_PROMPT_CHARS, true);
+  const promptLimit = isKlingV4FalQueueEngineId(engineId) ? KLING_V4_PROMPT_MAX_CHARS
+    : isGptImage26EngineId(engineId) ? 32000
+    : isHappyWanEngineId(engineId) ? HAPPYWAN_PROMPT_MAX_CHARS
+    : MAX_CANONICAL_PROMPT_CHARS;
+  const prompt = normalizeText((final || noPrompt || optionalPrompt || isH3SourceOperation(operation)) && input.prompt === undefined ? '' : input.prompt, 'prompt', promptLimit, true);
   if (engineId === 'kling-v4' && prompt && Array.isArray(settings.multiPrompt)) fail('prompt', 'Choose a prompt or shot plan, exclusively.');
   if (!prompt && !optionalPrompt && !final && !noPrompt && !isH3SourceOperation(operation) && !Array.isArray(settings.multiPrompt)) {
     fail('prompt', 'prompt has an invalid length.');

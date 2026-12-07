@@ -1,3 +1,5 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { assertHappyWanTariffPrice } from '@/lib/happywan-pricing';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { assertKlingImageV4QuantityPrice } from '@/lib/image/kling-image-v4-pricing';
 import {
@@ -59,6 +61,9 @@ export function resolveCustomerTariffQuote(input: {
       catch (error) { throw new ManualTariffError('invalid_cell', (error as Error).message); }
     } else if (isGptImage26EngineId(selector.engineId)) {
       try { assertGptImage26RasterTariffPrice(selector, cell.price); }
+      catch (error) { throw new ManualTariffError('invalid_cell', (error as Error).message); }
+    } else if (isHappyWanEngineId(selector.engineId)) {
+      try { assertHappyWanTariffPrice(selector.mode, cell.price); }
       catch (error) { throw new ManualTariffError('invalid_cell', (error as Error).message); }
     } else {
       const units = manualTariffUnitNames(cell.price);

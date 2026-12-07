@@ -1,3 +1,6 @@
+import { happyWanCustomerTariffs } from '@/config/happywan-customer-tariffs';
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { assertHappyWanTariffPrice, happyWanPricesInputVideo } from '@/lib/happywan-pricing';
 import { klingV4FlashPricingUsage } from '@/lib/kling-v4-flash-pricing';
 import { klingV4PricingUsage } from '@/lib/kling-v4-pricing';
 import type { ManualTariffPrice } from '@maxvideoai/pricing';
@@ -22,6 +25,13 @@ import { isOperationContinuousTariff, compileOperationContinuousTariffPrice, val
 export async function compileCurrentContinuousTariffPrice(scenario: ManualTariffCoverageScenario, rules: PricingPolicyOverrideLoadResult) {
   if (['kling-v4', 'kling-v4-flash'].includes(scenario.modelId)) throw new Error('A separately reviewed Kling V4 price is required; no legacy price can be preserved.');
   if (rules.status !== 'loaded') throw new Error('Effective pricing rules are unavailable');
+  if (isHappyWanEngineId(scenario.modelId)) {
+    const selector = continuousInputTariffSelector(scenario.selector);
+    const cell = happyWanCustomerTariffs.find(candidate => candidate.selector.engineId === selector?.engineId
+      && candidate.selector.mode === selector.mode && candidate.selector.resolution === selector.resolution);
+    if (!cell) throw new Error('HappyWan requires a versioned launch tariff.');
+    return cell.price;
+  }
   const { policy } = await resolveServerBillingPolicy({ engineId: scenario.modelId, mode: scenario.context.mode, resolution: scenario.context.resolution },
     null, { loadOverrides: async () => rules });
   const facts = buildBillingPricingFacts(scenario.context, scenario.context.engine.pricingDetails, 'USD');
@@ -37,6 +47,13 @@ export async function compileCurrentContinuousTariffPrice(scenario: ManualTariff
 
 /** Migration and admin authoring share the same reviewed whole-domain guard. */
 export function validateCurrentContinuousTariffDomain(input: { context: PricingContext; price: ManualTariffPrice }) {
+  if (isHappyWanEngineId(input.context.engine.id)) {
+    const mode = input.context.mode ?? 't2v';
+    const facts = buildBillingPricingFacts(input.context, input.context.engine.pricingDetails, 'USD');
+    assertHappyWanTariffPrice(mode, input.price, { outputCentsPerSecond: facts.base.rate * 100,
+      inputCentsPerSecond: Number(facts.meta.input_video_rate_usd) * 100 });
+    return { maxInputSeconds: happyWanPricesInputVideo(mode) ? 45 : 0, checkedBoundaries: 2, minimumGrossCents: 0 };
+  }
   if (['kling-v4', 'kling-v4-flash'].includes(input.context.engine.id)) {
     const flash = input.context.engine.id === 'kling-v4-flash';
     const usage = flash ? klingV4FlashPricingUsage(input.context) : klingV4PricingUsage(input.context);

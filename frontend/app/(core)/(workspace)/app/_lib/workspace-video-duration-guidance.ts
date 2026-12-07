@@ -1,4 +1,5 @@
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import type { EngineCaps, Mode, PreflightResponse } from '@/types/engines';
 import { listActiveVideoInputFields } from '@/lib/video-input-schema';
 import { getMediaExcerptLimits } from '@/lib/video-excerpt';
@@ -52,7 +53,7 @@ export function getWorkspaceVideoDurationGuidance({ engine, mode, inputAssets, o
   outputDurationSec: number;
   locale: string;
 }): string | undefined {
-  if (!engine || (mode !== 'v2v' && mode !== 'extend')) return undefined;
+  if (!engine || (mode !== 'v2v' && mode !== 'extend' && !(isHappyWanEngineId(engine.id) && mode === 'ref2v'))) return undefined;
   const message = (kind: keyof typeof copy.en, duration: number, limit: number) =>
     formatGuidance(kind, duration, limit, locale, engine.label);
   const constraints = engine.inputSchema?.constraints;
@@ -70,8 +71,7 @@ export function getWorkspaceVideoDurationGuidance({ engine, mode, inputAssets, o
       if (typeof limit === 'number' && limit > 0 && asset.durationSec > limit) {
         return message('single', asset.durationSec, limit);
       }
-      // Match server counting: repeated extension clips consume time in Seedance 2.5.
-      const key = isSeedance25EngineId(engine.id) && mode === 'extend'
+      const key = isHappyWanEngineId(engine.id) || (isSeedance25EngineId(engine.id) && mode === 'extend')
         ? String(durations.size) : asset.url ?? asset.id;
       durations.set(key, asset.durationSec);
     }
@@ -80,7 +80,7 @@ export function getWorkspaceVideoDurationGuidance({ engine, mode, inputAssets, o
   const combinedModes = constraints?.combinedDurationModes;
   const combinedLimit = constraints?.maxCombinedVideoDurationSec;
   if ((!Array.isArray(combinedModes) || combinedModes.includes(mode))
-    && typeof combinedLimit === 'number' && total > combinedLimit) {
+    && typeof combinedLimit === 'number' && total > combinedLimit + (isHappyWanEngineId(engine.id) ? 1e-8 : 0)) {
     return message('combined', total, combinedLimit);
   }
   const outputLimit = constraints?.maxSourcePlusOutputDurationSec;

@@ -1,4 +1,5 @@
 import { prepareGenerationLineage } from './prepare-generation-lineage';
+import { getHappyWanInputVideoDurationSec, isHappyWanEngineId } from '@/lib/happywan';
 import { fluxDraftQuoteBinding } from '@/server/flux-draft-cache';
 import { lumaLineageQuoteBinding } from '@/server/agent-api/generation-luma-lineage';
 import { normalizeVideoOperation } from '@/lib/video-operation';
@@ -155,12 +156,14 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
   } = attachmentProcessing;
   const isBytePlus = isBytePlusInputVideoPricingModel(engine.id);
   const isKlingV4 = ['kling-v4', 'kling-v4-flash'].includes(engine.id);
+  const isHappyWan = isHappyWanEngineId(engine.id);
   const klingV4InheritsDuration=engine.id==='kling-v4'&&mode==='v2v'&&body.durationSec===undefined&&body.durationOption==null;
   const isWan3 = engine.id === 'wan-3' || engine.id === 'wan-3-prime';
   let inputVideoDurationSec: number | undefined;
-  if (isWan3 || isBytePlus || isKlingV4) {
+  if (isWan3 || isBytePlus || isKlingV4 || isHappyWan) {
     try {
-      inputVideoDurationSec = isKlingV4 ? (attachmentProcessing.trustedMediaReferences ?? []).filter(ref=>ref.kind==='video').reduce((sum,ref)=>sum+(ref.durationSec??NaN),0) : finalFacts?.inputVideoDurationSec ?? (isBytePlus
+      inputVideoDurationSec = isHappyWan ? getHappyWanInputVideoDurationSec(attachmentProcessing.trustedMediaReferences ?? [])
+        : isKlingV4 ? (attachmentProcessing.trustedMediaReferences ?? []).filter(ref=>ref.kind==='video').reduce((sum,ref)=>sum+(ref.durationSec??NaN),0) : finalFacts?.inputVideoDurationSec ?? (isBytePlus
         ? bytePlusInputVideoDurationSec(engine.id, attachmentProcessing.trustedMediaReferences ?? [])
         : getWan3InputVideoDurationSec(attachmentProcessing.trustedMediaReferences ?? []));
     } catch {
@@ -198,10 +201,11 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
     message: error instanceof Error ? error.message : 'Verified Edit source facts are required.' } }; }
   const effectiveDurationSec = finalFacts?.durationSec ?? seedanceEditSource?.billedDurationSec ?? sourceVideoContext.durationSec;
   const effectiveDurationLabel = seedanceEditSource ? `${seedanceEditSource.durationSec}s source · ${effectiveDurationSec}s tariff class` : sourceVideoContext.durationLabel;
-  const hasVideoInput=isKlingV4?Number(inputVideoDurationSec)>0:sourceVideoContext.hasVideoInput;
+  const hasVideoInput = isKlingV4 || isHappyWan ? Number(inputVideoDurationSec) > 0 : sourceVideoContext.hasVideoInput;
   if (seedanceEditSource) aspectRatio = seedanceEditSource.pricingAspectRatio;
   const trustedSourceVideoDurationSec = trustedDurationSecByField.video_url?.[0];
-  const inheritedDurationSec = klingV4InheritsDuration ? trustedSourceVideoDurationSec : await resolveGoogleOmniInheritedDurationSec({
+  const inheritedDurationSec = klingV4InheritsDuration || (isHappyWan && mode === 'v2v')
+    ? trustedSourceVideoDurationSec : await resolveGoogleOmniInheritedDurationSec({
     engineId: engine.id,
     mode,
     userId,
@@ -320,7 +324,7 @@ export async function executeVideoGeneration(params: ExecuteVideoGenerationOptio
             ? normalizedReferenceImages.length
             : 0,
     inputVideoDurationSec:
-      isWan3 || isBytePlus || isKlingV4
+      isWan3 || isBytePlus || isKlingV4 || isHappyWan
         ? inputVideoDurationSec
         : mode === 'v2v' || mode === 'extend'
           ? trustedSourceVideoDurationSec

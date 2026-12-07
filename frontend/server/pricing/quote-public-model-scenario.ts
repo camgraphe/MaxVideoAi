@@ -1,3 +1,4 @@
+import { isHappyWanEngineId, HAPPYWAN_REFERENCE_LIMITS } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
@@ -113,16 +114,44 @@ function resolveGpt26PublicScenario(input: PublicModelQuoteInput): ManualTariffC
   } catch { return null; }
 }
 
+function resolveHappyWanPublicScenario(input: PublicModelQuoteInput): ManualTariffCoverageScenario | null {
+  const entry = getFalEngineById(input.modelId);
+  const mode = entry?.modes.find(candidate => candidate.mode === input.mode);
+  if (!entry || !mode || !mode.ui.resolution?.some(resolution => resolution === input.resolution)) return null;
+  if (input.aspectRatio !== undefined && !mode.ui.aspectRatio?.some(ratio => ratio === input.aspectRatio)) return null;
+  if (input.operation !== undefined || input.durationOption !== undefined || input.quality !== undefined
+    || input.inputAudioDurationSec !== undefined || input.referenceTokenBudget !== undefined
+    || input.customImageSize !== undefined || input.voiceControl || input.hdr || input.exrExport) return null;
+  if (input.inheritedDurationSec !== undefined &&
+    (input.mode !== 'v2v' || input.inheritedDurationSec !== input.durationSec)) return null;
+  const maxImages = input.mode === 't2v' ? 0 : input.mode === 'i2v' ? 2 : HAPPYWAN_REFERENCE_LIMITS.image;
+  if (input.referenceImageCount !== undefined && (!Number.isSafeInteger(input.referenceImageCount)
+    || input.referenceImageCount < 0 || input.referenceImageCount > maxImages)) return null;
+
+  try {
+    return buildManualTariffCoverageScenario({
+      engine: entry.engine, mode: mode.mode, resolution: input.resolution, durationSec: input.durationSec,
+      aspectRatio: input.aspectRatio, inputVideoDurationSec: input.inputVideoDurationSec,
+      hasVideoInput: input.hasVideoInput, referenceImageCount: input.referenceImageCount,
+      ...(input.audio === undefined ? {} : { addons: { audio: input.audio } }),
+    }, `${entry.id}:${mode.mode}:${input.resolution}`);
+  } catch {
+    return null;
+  }
+}
+
 /** Public quoting accepts only catalog-supported exact scenarios and public model identities. */
 export function resolvePublicModelScenario(input: PublicModelQuoteInput): ManualTariffCoverageScenario | null {
   const model = getRuntimeModelById(input.modelId);
   if (!model || !model.publication.app.published ||
       !(model.publication.pricing.published || model.publication.model.published) ||
-      !Number.isFinite(input.durationSec) || (input.operation !== 'kling-edit' && !ltx25AudioTariffBounds(input.modelId, input.mode)
+      !Number.isFinite(input.durationSec) || (input.operation !== 'kling-edit' && !(isHappyWanEngineId(input.modelId) && input.mode === 'v2v')
+        && !ltx25AudioTariffBounds(input.modelId, input.mode)
         && !(supportsOmniTariffMedia(input.modelId, input.mode) && input.mode !== 'extend') && !Number.isInteger(input.durationSec))
       || input.durationSec < 1 || (openTariffQuantityKey(input.modelId, input.mode) === 'durationSec'
         ? !Number.isSafeInteger(input.durationSec) : input.durationSec > 120) ||
       !input.mode || !input.resolution || (input.quantity ?? 1) !== 1) return null;
+  if (isHappyWanEngineId(model.id)) return resolveHappyWanPublicScenario(input);
   if (input.referenceImageCount !== undefined && (!Number.isSafeInteger(input.referenceImageCount)
     || input.referenceImageCount < 0 || input.referenceImageCount > 32)) return null;
   if (input.operation !== undefined) {
@@ -371,6 +400,7 @@ export async function quotePublicModelScenario(
         : `${seconds}s${ltx25AudioTariffBounds(input.modelId, input.mode) ? ' source audio' : ''}`;
     const sourceLabel = !inheritsEditSource && ((scenario.modelId === 'kling-v4' && scenario.context.hasVideoInput)
       || supportsWan3TariffInputDuration(scenario.modelId, scenario.selector.mode)
+      || (isHappyWanEngineId(scenario.modelId) && Number(scenario.context.inputVideoDurationSec) > 0)
       || supportsSeedanceInputTariff(scenario.modelId, scenario.selector.mode, scenario.selector.billingInputType))
       ? ` output + ${scenario.context.inputVideoDurationSec}s input` : '';
     const outputEstimateLabel = snapshot.meta?.providerCostKind === 'conservative-list-output-bound'

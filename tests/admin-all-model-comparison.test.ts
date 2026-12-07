@@ -9,8 +9,16 @@ import { filterProviderComparisonRows } from '../frontend/app/(core)/admin/prici
 test('admin comparison includes published models and the closed launch tariff candidates once', () => {
   const expected = listRuntimeModels().filter((model) => model.publication.app.published);
   const rows = buildAllModelComparisonScenarios();
-  assert.equal(expected.length, 57);
+  assert.equal(expected.length, 59);
   assert.equal(rows.filter(({ entry }) => entry.id === 'seedance-2-5-flash').length, 1);
+  for (const id of ['happywan', 'happywan-prime']) {
+    const entries = rows.filter(({ entry }) => entry.id === id);
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].entry.family, 'happywan');
+    const [preview] = quoteCanonicalAdminScenarios({ databaseRules: [], scenarios: [entries[0].scenario] });
+    assert.equal(preview.status, 'unsupported');
+    if (preview.status === 'unsupported') assert.equal(preview.reason, 'product_policy_not_authoritative');
+  }
   assert.equal(rows.some(({entry})=>entry.id==='pika-text-to-video'),false,'Archived Pika is excluded from the active admin comparison.');
   const closedLaunchIds = ['kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst']
     .filter(id => !expected.some(model => model.id === id));
@@ -31,7 +39,7 @@ test('admin comparison includes published models and the closed launch tariff ca
 
   assert.ok(rows.some(({ entry }) => entry.id === 'lumaRay2'));
   assert.ok(rows.some(({ entry }) => entry.id === 'lumaRay2_flash'));
-  assert.equal(new Set(expected.map((model) => model.family)).size, 14);
+  assert.equal(new Set(expected.map((model) => model.family)).size, 15);
   assert.ok(rows.every(({ scenario }) => scenario.durationSec && scenario.resolution && scenario.mode));
   const quotes = quoteCanonicalAdminScenarios({ databaseRules: [], scenarios: rows.filter(({entry})=>entry.id!=='kling-v4').map(({ scenario }) => scenario) });
   assert.equal(quotes.filter((quote) => quote.status === 'quoted').length, 48);

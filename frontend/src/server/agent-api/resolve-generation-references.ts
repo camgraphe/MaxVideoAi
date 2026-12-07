@@ -1,4 +1,5 @@
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import {validateKlingV4OwnedMedia,type KlingV4OwnedMediaDependencies} from '@/app/api/generate/_lib/kling-v4-owned-media';
 import { qualifyFluxLtxSourceReference } from './flux-ltx-source-reference';
 import { inspectOwnedFluxLtxSource } from '@/server/video-excerpts/flux-ltx-source';
@@ -12,6 +13,7 @@ import {
   type OwnedReferenceAsset,
 } from './reference-assets';
 import type { ResolvedReference } from './reference-types';
+import { verifyHappyWanReferenceFacts, type HappyWanMediaInspection } from './happywan-reference-facts';
 import { AgentApiError } from './errors';
 import { isAllowedAssetHost } from '@/server/storage';
 
@@ -29,8 +31,12 @@ export function assertGenerationReferenceUrls(request: CanonicalGenerationReques
   }
 }
 
-export type ResolveGenerationReferencesDependencies = {
+type VerifyResolvedGenerationReferencesDependencies = {
   klingV4MediaDependencies?: KlingV4OwnedMediaDependencies;
+  happyWanMedia?: HappyWanMediaInspection;
+};
+
+export type ResolveGenerationReferencesDependencies = VerifyResolvedGenerationReferencesDependencies & {
   inspectFluxLtxSource?: typeof inspectOwnedFluxLtxSource;
   inspectH3Source?: typeof inspectOwnedH3Source;
   resolveOwnedReferenceAsset(
@@ -57,16 +63,19 @@ export async function resolveGenerationReferencesForActor(
       ? await qualifyH3SourceReference(referenceFacts, request.operation, principal.userId, dependencies.inspectH3Source)
       : await qualifyFluxLtxSourceReference(referenceFacts,request.operation,principal.userId,dependencies.inspectFluxLtxSource));
   }
-  return verifyResolvedGenerationReferencesForActor(request, principal, resolved, dependencies.klingV4MediaDependencies);
+  return verifyResolvedGenerationReferencesForActor(request, principal, resolved, dependencies);
 }
 
 /** Reuse only after a caller has established owned original identities (including Studio provenance locks). */
 export async function verifyResolvedGenerationReferencesForActor(
   request: CanonicalGenerationRequest, principal: GenerationActor, resolved: ResolvedReference[],
-  klingV4MediaDependencies?: KlingV4OwnedMediaDependencies,
+  dependencies: VerifyResolvedGenerationReferencesDependencies = {},
 ): Promise<ResolvedReference[]> {
   if (request.orderedImageReferences && (resolved.length !== request.references.length || resolved.some(ref => ref.mediaKind !== 'image'))) {
     throw new AgentApiError('REFERENCE_INVALID', 'Select an owned image for each reference slot.');
+  }
+  if (isHappyWanEngineId(request.engineId)) {
+    return verifyHappyWanReferenceFacts(principal.userId, resolved, dependencies.happyWanMedia);
   }
   if (isKlingV4FalQueueEngineId(request.engineId) && resolved.length) {
     if (request.references.some(reference=>reference.kind!=='asset')) throw new AgentApiError('REFERENCE_INVALID','Kling 4 requires owned original references.');
@@ -74,7 +83,7 @@ export async function verifyResolvedGenerationReferencesForActor(
     const media = resolved.map((reference,index)=>({fieldId:`${reference.role === 'reference' && reference.slot !== undefined && subjectSlots.has(reference.slot) ? 'canonical_subject_video' : 'canonical_reference'}.${index}`,kind:reference.mediaKind,url:reference.storageUrl}));
     const verified = await validateKlingV4OwnedMedia({engineId:request.engineId,mode:request.mode as 't2v'|'i2v'|'ref2v'|'v2v',userId:principal.userId,
       attachments:resolved.map((reference,index)=>({assetId:reference.assetId,kind:reference.mediaKind,url:reference.storageUrl,slotId:media[index].fieldId,name:reference.originalName??'reference',type:reference.mimeType,size:reference.sizeBytes??0})),
-      referenceMediaItems:media,trustedResolvedReferences:resolved,deps:klingV4MediaDependencies});
+      referenceMediaItems:media,trustedResolvedReferences:resolved,deps:dependencies.klingV4MediaDependencies});
     if (!verified.ok) throw new AgentApiError('REFERENCE_INVALID',verified.body.message as string);
     return resolved.map((reference,index)=>{
       const facts=verified.trustedMediaReferences[index];

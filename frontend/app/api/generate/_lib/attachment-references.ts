@@ -2,6 +2,7 @@ import { mergeOrderedImageProjections } from '@/lib/ordered-image-projections';
 import { isWan3EngineId } from '@/lib/wan3-pricing';
 import type { EngineInputSchema, Mode } from '@/types/engines';
 import { isHappyHorseEngineId, supportsHappyHorseVideoEdit } from '@/lib/happy-horse-workflow';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import type { ReferenceBudgetMediaItem, ReferenceBudgetValuesByField } from '@/lib/reference-budget';
 import { isSoraEngineId } from '@/lib/sora';
 import type { NormalizedAttachment } from './generation-attachment-types';
@@ -81,6 +82,7 @@ function positiveDuration(value: unknown): number | null {
 }
 
 export function deriveGenerationAttachmentReferences(params: AttachmentReferenceParams): AttachmentReferenceResult {
+  const isHappyWan = isHappyWanEngineId(params.engineId);
   const maxUploadedBytes =
     params.attachments.reduce((max, attachment) => Math.max(max, attachment.size ?? 0), 0) ?? 0;
   const firstFrameUrl =
@@ -99,7 +101,7 @@ export function deriveGenerationAttachmentReferences(params: AttachmentReference
     (attachment) =>
       attachment.kind === 'image' &&
       typeof attachment.url === 'string' &&
-      isPrimaryImageSlot(attachment.slotId)
+      (isPrimaryImageSlot(attachment.slotId) || (isHappyWan && attachment.slotId?.trim() === 'start_image_url'))
   );
   const attachmentPrimaryImageUrl =
     attachmentPrimaryImageIndex >= 0
@@ -169,7 +171,8 @@ export function deriveGenerationAttachmentReferences(params: AttachmentReference
   const directReferenceImages = normalizeStringList(referenceImagesInput).filter(
     (url) => url !== middleFrameUrl || attachmentReferenceImageUrls.includes(url)
   );
-  const normalizedReferenceImages = (isWan3EngineId(params.engineId) || ['flux-3-max','flux-3','flux-3-draft'].includes(params.engineId)) && params.mode === 'ref2v'
+  const normalizedReferenceImages = isHappyWan ? attachmentReferenceImageUrls
+    : (isWan3EngineId(params.engineId) || ['flux-3-max','flux-3','flux-3-draft'].includes(params.engineId)) && params.mode === 'ref2v'
     || (['kling-v4', 'kling-v4-flash'].includes(params.engineId) && ['ref2v', 'v2v'].includes(params.mode))
     ? mergeOrderedImageProjections(directReferenceImages, attachmentReferenceImageUrls)
     : Array.from(new Set([...directReferenceImages, ...attachmentReferenceImageUrls]));
@@ -180,12 +183,12 @@ export function deriveGenerationAttachmentReferences(params: AttachmentReference
       ? Number(right.slotId?.trim() === 'video_url') - Number(left.slotId?.trim() === 'video_url') : 0)
     .map((attachment) => attachment.url!.trim())
     .filter((url) => url.length > 0);
-  const videoUrls = params.mode === 'extend' ? rawVideoUrls : uniqueNonEmpty(rawVideoUrls);
-  const audioUrls = uniqueNonEmpty(
-    params.attachments
+  const videoUrls = params.mode === 'extend' || isHappyWan ? rawVideoUrls : uniqueNonEmpty(rawVideoUrls);
+  const rawAudioUrls = params.attachments
       .filter((attachment) => attachment.kind === 'audio' && typeof attachment.url === 'string')
       .map((attachment) => attachment.url!.trim())
-  );
+      .filter(Boolean);
+  const audioUrls = isHappyWan ? rawAudioUrls : uniqueNonEmpty(rawAudioUrls);
   const referenceValuesByField = new Map<string, string[]>();
   const referenceMediaItems: ReferenceBudgetMediaItem[] = [];
   const referenceProvenanceIssues: ReferenceProvenanceIssue[] = [];
@@ -371,7 +374,7 @@ export function deriveGenerationAttachmentReferences(params: AttachmentReference
       : params.attachments.find(
           (attachment) => attachment.slotId === 'start_image_url'
         )?.url?.trim();
-  const sourceInputVideoUrl = sourceOrderedEdit
+  const sourceInputVideoUrl = sourceOrderedEdit || isHappyWan
     ? params.attachments.find(attachment => attachment.kind === 'video' && attachment.slotId?.trim() === 'video_url')?.url?.trim()
     : videoUrls[0];
   if (initialImageUrl && directPrimaryImageUrl) {

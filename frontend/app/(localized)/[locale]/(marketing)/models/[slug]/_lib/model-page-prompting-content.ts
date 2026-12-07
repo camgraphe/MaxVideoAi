@@ -10,6 +10,7 @@ const tabSchema = z.object({
   title: nonEmptyString,
   description: nullableString,
   copy: nonEmptyString,
+  language: z.enum(['en', 'fr', 'es']).optional(),
   matchPublicExample: z.boolean().optional(),
 }).strict();
 const demoSchema = z.object({

@@ -115,6 +115,22 @@ export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
       },
     ],
   },
+  happywan: {
+    metaTitle: 'HappyWan & HappyWan Prime Video Examples',
+    metaDescription: 'Explore HappyWan and HappyWan Prime video examples. Open a clip for the exact model, prompt, settings and current price estimate.',
+    heroTitle: 'HappyWan and HappyWan Prime video examples',
+    subtitle: 'A shared gallery for Alibaba’s two HappyWan variants, with prompts and settings on each video’s detail page.',
+    intro: 'Each published example identifies the variant that generated it. Watch the whole clip and check what the prompt asks for at the beginning, through the action and at the end. Use the model pages to explore the controls for your own scene.',
+    sectionTitles: ['Briefs for longer scenes', 'Choose Create, Modify or Extend', 'Compare current prices'],
+    promptPatterns: 'Give a longer clip an opening, one main action and a closing beat. When your shot uses references, identify the purpose of each image, video or audio clip in the prompt.',
+    strengthsLimits: 'Create starts a new clip from text, frames or references. Modify takes a source video for a targeted edit. Extend creates a separate continuation. HappyWan and Prime share these controls and support 2–45 seconds for new clips.',
+    pricingNotes: 'Open the video detail for the prompt, recorded settings and current price estimate. To recreate it, select a variant, add your own sources when required and review the new quote in the workspace.',
+    faq: [
+      { question: 'Does the gallery include both HappyWan variants?', answer: 'HappyWan and HappyWan Prime share this gallery. Each published clip keeps its own model label and settings.' },
+      { question: 'Can I adapt a HappyWan example?', answer: 'Open its video detail for the prompt and settings, then recreate the setup in the workspace. Add your own source clip or reference media when required.' },
+      { question: 'How do I compare the price of HappyWan and Prime?', answer: 'Select each variant in the workspace with the same mode, resolution, duration and sources. Compare the current quotes before generating.' },
+    ],
+  },
   'happy-horse': {
     heroTitle: 'Happy Horse 1.1 & 1.0 video examples',
     subtitle: 'Watch Happy Horse 1.1 and 1.0 results. Open a video for its prompt, settings and current price estimate.',

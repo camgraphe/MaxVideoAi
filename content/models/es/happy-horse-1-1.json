@@ -246,6 +246,14 @@
     ],
     "decisionCards": [
       {
+        "title": "Comparar con HappyWan",
+        "body": "HappyWan admite clips más largos, referencias mixtas, edición y extensión. Compara los modos y los precios actuales para tu plano.",
+        "cta": {
+          "label": "Comparar con HappyWan",
+          "href": "/es/comparativa/happy-horse-1-1-vs-happywan"
+        }
+      },
+      {
         "title": "¿Happy Horse 1.1 o Seedance?",
         "body": "Usa Happy Horse 1.1 para generación Alibaba con audio nativo desde texto, imagen o referencias. Usa Seedance 2.0 para referencias multimodales y continuidad actual de producción Seedance.",
         "cta": {

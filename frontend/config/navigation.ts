@@ -119,6 +119,7 @@ const MODEL_MENU_CANDIDATES: readonly LabeledSlug[] = [
   { slug: 'minimax-h3', label: 'MiniMax H3', badge: 'new' },
   { slug: 'minimax-h3-max', label: 'MiniMax H3 Max', badge: 'new' },
   { slug: 'seedance-2-5', label: 'Seedance 2.5', badge: 'new' },
+  { slug: 'happywan', label: 'HappyWan', badge: 'new' },
   { slug: 'kling-3-pro', label: 'Kling 3 Pro' },
   { slug: 'kling-3-turbo-pro', label: 'Kling 3 Turbo Pro' },
   { slug: 'veo-3-1', label: 'Veo 3.1' },
@@ -141,7 +142,7 @@ export function buildMarketingModelMenu(models: readonly RuntimeModelEntry[]): L
       return !successor?.publication.model.published || !successor.publication.model.indexable;
     });
   // Launch cards add slots while preserving existing model discovery.
-  const capacity = 11 + visibleCandidates.filter(({ slug }) => ['kling-v4', 'kling-v4-flash', 'seedance-2-5-flash'].includes(slug)).length;
+  const capacity = 11 + visibleCandidates.filter(({ slug }) => ['kling-v4', 'kling-v4-flash', 'seedance-2-5-flash', 'happywan'].includes(slug)).length;
   return visibleCandidates
     .slice(0, capacity)
     .map((item) => {
@@ -166,7 +167,7 @@ const EXAMPLES_MENU: LabeledSlug[] = orderExamplesHubFamilyIds(AVAILABLE_EXAMPLE
     brandId: family.brandId,
   }));
 
-const PRIORITY_EXAMPLE_FAMILIES = ['ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo', 'happy-horse'];
+const PRIORITY_EXAMPLE_FAMILIES = ['ltx', 'kling', 'seedance', 'wan', 'happywan', 'veo', 'hailuo', 'happy-horse'];
 const PRIORITY_EXAMPLES = PRIORITY_EXAMPLE_FAMILIES.flatMap(id => EXAMPLES_MENU.filter(item => item.slug === id));
 const OTHER_EXAMPLES = EXAMPLES_MENU.filter(item => !PRIORITY_EXAMPLE_FAMILIES.includes(item.slug));
 const FOOTER_EXAMPLES_MENU: LabeledSlug[] = [...PRIORITY_EXAMPLES, ...OTHER_EXAMPLES];

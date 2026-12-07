@@ -36,6 +36,14 @@ The integration reuses the shared video-provider boundaries:
 
 Wan 2.5, Wan 2.6, and HappyHorse 1.0 are intentionally outside this direct route.
 
+HappyWan and HappyWan Prime launch through the Fal queue as their own model
+family. Their source/target duration and Prime input pricing contracts differ
+from Wan 3. Direct HappyWan routing requires its own regional API payload,
+provider usage and account verification before the Model Studio adapter can
+serve it. The listed Frankfurt price uses the region's Global deployment
+scope and a dedicated workspace host and credential.
+
+
 ### Wan 3 input parity
 
 Wan 3 and Prime require at least 240 pixels on each side of an input image,

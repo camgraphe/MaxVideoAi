@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import test from 'node:test';
+import { JSDOM } from 'jsdom';
+
+import { ModelCinematicExamples } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicExamples';
+import { ModelCinematicHero } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicHero';
+import { parseModelCinematicContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-content';
+import { buildCinematicPresentation } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-data';
+import { getCinematicVideoMedia } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-media';
+import { buildModelDecisionData } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-decision-data';
+import { parseModelExamplesContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-content';
+import type { ModelExamplesViewModel } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-view-model';
+import { parseModelPromptingContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prompting-content';
+import { buildExamplesNextStepLinks } from '../frontend/app/(localized)/[locale]/(marketing)/examples/_lib/examples-page-copy';
+import { getComparePageOverride } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides';
+import { getFalEngineById } from '../frontend/src/config/falEngines';
+import { getExampleModelLanding } from '../frontend/lib/examples/modelLanding';
+import { getExamplesHref, resolveExampleCanonicalSlug } from '../frontend/lib/examples-links';
+import { getIndexableComparisonLocales } from '../frontend/lib/compare-hub/indexation';
+import { isPublishedComparisonSlug } from '../frontend/lib/compare-hub/data';
+import { getExampleFamilyCurrentModelSlugs, getExampleFamilyPrimaryModelSlug } from '../frontend/lib/model-families';
+
+const requireFrontend = createRequire(path.resolve('frontend/package.json'));
+const React = requireFrontend('react');
+const { renderToStaticMarkup } = requireFrontend('react-dom/server');
+const { NextIntlClientProvider } = requireFrontend('next-intl');
+(globalThis as typeof globalThis & { React: typeof React }).React = React;
+
+const locales = ['en', 'fr', 'es'] as const;
+const models = ['happywan', 'happywan-prime'];
+const pairs = ['happywan-vs-happywan-prime', 'happywan-vs-wan-3', 'happy-horse-1-1-vs-happywan'];
+const galleryPaths = { en: '/examples/happywan', fr: '/fr/galerie/happywan', es: '/es/galeria/happywan' };
+const read = (locale: string, slug: string) => JSON.parse(readFileSync(`content/models/${locale}/${slug}.json`, 'utf8'));
+
+test('HappyWan pages opt into the cinematic template and use the exact localized variant and modes', () => {
+  for (const locale of locales) {
+    for (const slug of models) {
+      const copy = read(locale, slug);
+      const engine = getFalEngineById(slug);
+      assert.ok(engine);
+      const decision = buildModelDecisionData({ engine, locale, decisionContent: copy.decision });
+      const content = parseModelCinematicContent(copy.cinematic, slug);
+      const examples = parseModelExamplesContent(copy.examples, slug, locale);
+      const prompts = parseModelPromptingContent(copy.prompting, slug, locale);
+      const presentation = buildCinematicPresentation(content, examples, [], locale);
+      assert.ok(decision && presentation);
+      assert.equal(presentation.content.variant, 'video');
+      assert.equal(presentation.content.titleLines.join(' '), engine.marketingName);
+      assert.equal(decision.hero.primaryCta.href, `/app?engine=${slug}`);
+      assert.equal(decision.hero.secondaryCta.href, galleryPaths[locale]);
+      assert.deepEqual(presentation.capabilities?.items.flatMap(item => item.actions.map(action => action.mode)), engine.engine.modes);
+      for (const action of presentation.capabilities?.items.flatMap(item => item.actions) ?? []) {
+        const destination = new URL(action.href, 'https://maxvideoai.com');
+        assert.equal(destination.searchParams.get('engine'), slug);
+        assert.equal(destination.searchParams.get('lang'), locale);
+      }
+      assert.equal(prompts.tabs.length, 4);
+      assert.ok(prompts.tabs.every(tab => !tab.matchPublicExample));
+      assert.ok(prompts.tabs.every(tab => tab.language === locale));
+    }
+  }
+});
+
+test('a cinematic video text hero and gallery link render without presenting another model as proof', () => {
+  const slug = 'happywan';
+  const copy = read('en', slug);
+  const engine = getFalEngineById(slug)!;
+  const decision = buildModelDecisionData({ engine, locale: 'en', decisionContent: copy.decision })!;
+  const textHero = parseModelCinematicContent({ ...copy.cinematic, modelSlug: 'future-video', heroAssetId: null, capabilities: undefined }, 'future-video')!;
+  const examples = parseModelExamplesContent({ ...copy.examples, modelSlug: 'future-video', cinematic: {
+    ...copy.examples.cinematic,
+    panels: [],
+    gallery: { ...copy.examples.cinematic.gallery, previewAssetId: undefined, previewLabel: undefined },
+  } }, 'future-video', 'en');
+  const presentation = buildCinematicPresentation(textHero, examples, [], 'en')!;
+  const viewModel = { section: examples.section, decision: { examplesLinkHref: getExamplesHref(slug) } } as ModelExamplesViewModel;
+  const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale: 'en', messages: {}, timeZone: 'UTC' },
+    React.createElement(React.Fragment, null,
+      React.createElement(ModelCinematicHero, { presentation, decision }),
+      React.createElement(ModelCinematicExamples, { presentation, viewModel, hasRenderedVideos: false }))));
+  const document = new JSDOM(html).window.document;
+  assert.equal(document.querySelector('h1')?.textContent, 'HappyWan');
+  assert.equal(document.querySelector('video, img, link[rel="preload"]'), null);
+  assert.equal(document.querySelector('a[data-analytics-cta-name="see_examples"]')?.getAttribute('href'), galleryPaths.en);
+  assert.throws(() => buildCinematicPresentation({ ...textHero, heroAssetId: 'missing' }, examples, [], 'en'), /No reviewed media/);
+  assert.throws(() => buildCinematicPresentation(textHero, examples, [], 'en', getCinematicVideoMedia('seedance-2-5-flash')), /No reviewed media/);
+});
+
+test('one HappyWan gallery owns both variants and connects to the three localized comparisons', () => {
+  assert.equal(resolveExampleCanonicalSlug('happywan-prime'), 'happywan');
+  assert.equal(getExampleFamilyPrimaryModelSlug('happywan'), 'happywan');
+  assert.deepEqual(getExampleFamilyCurrentModelSlugs('happywan'), models);
+  assert.equal(resolveExampleCanonicalSlug('wan-3'), 'wan');
+  assert.equal(resolveExampleCanonicalSlug('happy-horse-1-1'), 'happy-horse');
+  for (const pair of pairs) {
+    assert.ok(isPublishedComparisonSlug(pair), pair);
+    assert.deepEqual(getIndexableComparisonLocales(pair), locales);
+  }
+  for (const locale of locales) {
+    assert.match(getExampleModelLanding(locale, 'happywan')?.heroTitle ?? '', /HappyWan.*HappyWan Prime/);
+    const links = buildExamplesNextStepLinks({ appLocale: locale, locale, familySlug: 'happywan', pricingPath: '/pricing',
+      isKlingLanding: false, isLtxLanding: false, isSeedanceLanding: false, isVeoLanding: false });
+    assert.deepEqual(links.map(link => link.href.split('/').pop()), pairs);
+    for (const pair of pairs) {
+      assert.ok(getComparePageOverride(locale, pair)?.primaryLinks?.some(link => link.href === galleryPaths[locale]));
+    }
+  }
+});

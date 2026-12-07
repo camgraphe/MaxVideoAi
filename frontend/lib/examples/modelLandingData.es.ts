@@ -114,6 +114,22 @@ export const ES_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
       },
     ],
   },
+  happywan: {
+    metaTitle: 'Ejemplos de vídeo de HappyWan y HappyWan Prime',
+    metaDescription: 'Explora los ejemplos de HappyWan y HappyWan Prime. Abre un vídeo para consultar el modelo, su prompt, ajustes y precio estimado actual.',
+    heroTitle: 'Ejemplos de vídeo de HappyWan y HappyWan Prime',
+    subtitle: 'Una galería compartida por las dos variantes de HappyWan de Alibaba, con prompts y ajustes en la ficha de cada vídeo.',
+    intro: 'Cada ejemplo publicado identifica la variante que lo generó. Mira el clip completo y comprueba qué pide el prompt para el inicio, la acción y el final. Consulta las páginas de modelo para conocer los controles de tu propia escena.',
+    sectionTitles: ['Guiones para escenas largas', 'Cuándo crear, modificar o extender', 'Comparar los precios actuales'],
+    promptPatterns: 'Da al clip largo una apertura, una acción principal y un momento final. Si usas referencias, indica en el prompt la función de cada imagen, clip de vídeo o pista de audio.',
+    strengthsLimits: 'Crear genera un clip a partir de texto, fotogramas o referencias. Modificar retoca un vídeo de origen. Extender genera la continuación como segmento aparte. HappyWan y Prime comparten estos modos y admiten clips nuevos de 2 a 45 segundos.',
+    pricingNotes: 'Abre la ficha del vídeo para ver el prompt, los ajustes utilizados y el precio estimado actual. Para recrearlo, elige una variante, añade tus referencias cuando hagan falta y revisa el presupuesto del espacio de trabajo.',
+    faq: [
+      { question: '¿La galería incluye ambas variantes de HappyWan?', answer: 'HappyWan y HappyWan Prime comparten la galería. Cada clip publicado conserva la etiqueta del modelo y sus propios ajustes.' },
+      { question: '¿Puedo adaptar un ejemplo de HappyWan?', answer: 'Abre la ficha del vídeo para ver su prompt y sus ajustes y recrea el proyecto en tu espacio de trabajo. Añade tu propio clip o tus referencias si el modo lo requiere.' },
+      { question: '¿Cómo comparo el precio de HappyWan y Prime?', answer: 'Selecciona cada variante con el mismo modo, resolución, duración y referencias. Compara los presupuestos del espacio de trabajo antes de generar.' },
+    ],
+  },
   'happy-horse': {
     heroTitle: 'Ejemplos de video Happy Horse 1.1 y 1.0',
     subtitle: 'Mira videos Happy Horse 1.1 y 1.0 y abre cada uno para ver su prompt, ajustes y precio actual estimado.',

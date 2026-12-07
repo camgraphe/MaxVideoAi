@@ -217,7 +217,15 @@ test('retired lifecycle and replacement retirement remain one canonical contract
 
 test('canonical registry validates the committed document', () => {
   const document = validateModelRegistryDocument(valid);
-  assert.equal(document.models.length, 65);
+  assert.equal(document.models.length, 67);
+  for (const [id, variantLabel] of [['happywan', 'Standard'], ['happywan-prime', 'Prime']]) {
+    const model = document.models.find((candidate) => candidate.id === id);
+    assert.ok(model);
+    assert.equal(model.family, 'happywan');
+    assert.equal(model.publication.app.variantGroup, 'happywan');
+    assert.equal(model.publication.app.variantLabel, variantLabel);
+    assert.equal(model.successorId, null);
+  }
   for (const id of ['kling-image-v4', 'seedream-5-0-flash', 'seedream-5-5']) {
     const model = document.models.find((candidate) => candidate.id === id);
     assert.ok(model, `${id} keeps an authored canonical identity`);

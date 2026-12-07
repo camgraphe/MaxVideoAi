@@ -3,7 +3,7 @@ import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import { buildCinematicCapabilities, type CinematicCapabilities } from './model-page-capabilities';
 import workspacePreviews from '@/config/model-cinematic-workspace-previews.json';
 import draftIllustration from '@/config/model-draft-workflow-illustration.json';
-import type { AppLocale } from '@/i18n/locales';
+import { locales, type AppLocale } from '@/i18n/locales';
 import type { ModelEditorialImage } from './model-page-editorial-images';
 import type { ModelExamplesContent } from './model-page-examples-content';
 import type { ModelCinematicContent, ModelCinematicExamplesContent } from './model-page-cinematic-content';
@@ -13,9 +13,12 @@ import { KLING_IMAGE_V4_ID } from '@/lib/image/kling-image-v4';
 import type { PublicModelQuoteInput } from '@/lib/pricing-public-model-contract';
 import { cinematicProofVideo } from './model-page-proof-video';
 import { getCinematicVideoMedia, cinematicVideoMetadata, type CinematicVideoMedia } from './model-page-cinematic-media';
+import { getFalEngineBySlug } from '@/config/falEngines';
+import { getGalleryVideoPreset } from '@/lib/video/gallery-presets';
 import { cinematicWorkflowHref } from './model-page-workflow-proofs';
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
+const promptLanguageSchema = z.enum(locales).optional();
 const file = z.object({ url: z.string(), sha256: hash, width: z.number().positive(), height: z.number().positive() });
 const frameSchema = z.object({
   id: z.string(), sourceEngineId: z.string().min(1), kind: z.literal('start-frame'),
@@ -38,7 +41,9 @@ const creationUi = {
 };
 export type CinematicAsset = Pick<ModelEditorialImage, 'id' | 'title' | 'prompt' | 'original' | 'display' | 'metadataLabel' | 'source' | 'alphaVerified' | 'illustrative'> & {
   engineId?: string;
+  promptLanguage?: AppLocale;
   watchHref?: string;
+  originalVideoHref?: string;
   video?: NonNullable<ReturnType<typeof cinematicProofVideo>>;
   videoCreation?: { href: string; refineHref: string };
   creation?: { href: string; refineHref: string; quoteInput: PublicModelQuoteInput; locale: AppLocale; isStartFrame: boolean };
@@ -70,10 +75,15 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   if (content.modelSlug === KLING_IMAGE_V4_ID && editorialImages.some(image => image.illustrative || image.engineId !== KLING_IMAGE_V4_ID)) {
     throw new Error('Kling Image examples must come from Kling Image 4.0');
   }
-  let assets: CinematicAsset[] = editorialImages;
-  const media = content.variant === 'video' ? registeredMedia ?? getCinematicVideoMedia(content.modelSlug) : undefined;
-  if (content.variant === 'video') {
-    if (!media || media.modelSlug !== content.modelSlug) throw new Error('No reviewed media registered for this model');
+  const isVideo = content.variant === 'video';
+  // A text hero is intentional. Named proof panels and media keep their exact-model requirements.
+  const hasTextHero = isVideo && content.heroAssetId === null && !content.workflows && Boolean(examples.cinematic.gallery);
+  let assets: CinematicAsset[] = isVideo ? [] : editorialImages;
+  const media = isVideo ? registeredMedia ?? getCinematicVideoMedia(content.modelSlug) : undefined;
+  if ((isVideo && !media && !hasTextHero) || (media && media.modelSlug !== content.modelSlug)) {
+    throw new Error('No reviewed media registered for this model');
+  }
+  if (media) {
     assets = z.array(frameSchema).parse(media.frames).map(frame => {
       if (!frame.display.url.startsWith(`/assets/model-examples/${content.modelSlug}/`)) throw new Error('Start-frame media belongs to another model');
       const title = examples.cinematic?.assetTitles?.find(item => item.id === frame.id)?.title;
@@ -85,9 +95,26 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
       if (proof.modelSlug !== content.modelSlug || !proof.display.url.startsWith(`/assets/model-examples/${content.modelSlug}/`)) throw new Error('Public proof belongs to another model');
       const title = examples.cinematic.assetTitles?.find(item => item.id === proof.id)?.title;
       if (!title) throw new Error('Missing localized public proof title');
-      const params = new URLSearchParams({ engine: content.modelSlug, from: proof.jobId, lang: locale });
+      const params = new URLSearchParams({ engine: content.modelSlug });
+      if (proof.jobId) {
+        params.set('from', proof.jobId);
+      } else {
+        const recipe = getGalleryVideoPreset(content.modelSlug, proof.id);
+        const providerModelId = getFalEngineBySlug(content.modelSlug)?.modes.find(mode => mode.mode === 't2v')?.falModelId;
+        const sourceHash = proof.clip.sha256;
+        if (!providerModelId || proof.providerModelId !== providerModelId || recipe?.prompt !== proof.prompt ||
+          !sourceHash || !hash.safeParse(sourceHash).success || !proof.clip.src.startsWith('https://media.maxvideoai.com/') ||
+          !proof.clip.src.endsWith(`/${sourceHash}.mp4`)) {
+          throw new Error('Direct video proof needs its exact provider model, original and workspace recipe');
+        }
+        params.set('mode', 't2v');
+        params.set('videoPrompt', recipe.id);
+      }
+      params.set('lang', locale);
       const href = `/app?${params}`;
-      assets.push({ ...proof, title, engineId: content.modelSlug, metadataLabel: '', watchHref: buildVideoWatchPath(proof.jobId),
+      assets.push({ ...proof, title, engineId: content.modelSlug, metadataLabel: '', watchHref: proof.jobId ? buildVideoWatchPath(proof.jobId) : undefined,
+        originalVideoHref: proof.jobId ? undefined : proof.clip.src,
+        promptLanguage: promptLanguageSchema.parse(proof.promptLanguage),
         videoCreation: { href, refineHref: `${href}&assistant=milo&refine=example` } });
     }
     if (media.promptingFrame) {
@@ -122,7 +149,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   const { imageBriefs: briefCopy, panels: authoredPanels } = examples.cinematic;
   const hasHeroBrief = content.variant === 'image' && briefCopy &&
     (content.heroAssetId === null || briefCopy.items.some(item => item.recipeId === content.heroAssetId));
-  if (!hero && !hasHeroBrief) {
+  if (!hero && !hasHeroBrief && !hasTextHero) {
     throw new Error('Missing reviewed cinematic hero');
   }
   const panels = authoredPanels.filter(panel => !panel.showWhenReady || panel.assetIds.every(id => assets.some(asset => asset.id === id)));

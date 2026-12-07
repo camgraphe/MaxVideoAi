@@ -114,6 +114,22 @@ export const FR_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
       },
     ],
   },
+  happywan: {
+    metaTitle: 'Exemples vidéo HappyWan et HappyWan Prime',
+    metaDescription: 'Découvrez les exemples de HappyWan et HappyWan Prime. Ouvrez un clip pour connaître son modèle, son prompt, ses réglages et son tarif actuel estimé.',
+    heroTitle: 'Exemples vidéo HappyWan et HappyWan Prime',
+    subtitle: 'Une galerie commune aux deux variantes HappyWan d’Alibaba. Retrouvez le prompt et les réglages sur la fiche de chaque vidéo.',
+    intro: 'Chaque exemple publié indique la variante utilisée. Regardez le clip en entier et observez comment le prompt décrit l’ouverture, l’action et la fin. Les fiches modèles détaillent les réglages disponibles pour votre propre scène.',
+    sectionTitles: ['Préparer un brief pour une scène longue', 'Choisir entre Créer, Modifier et Prolonger', 'Comparer les tarifs actuels'],
+    promptPatterns: 'Prévoyez une ouverture, une action principale et un dernier temps pour un clip long. Si vous ajoutez des références, donnez un rôle précis à chaque image, vidéo ou fichier audio dans le prompt.',
+    strengthsLimits: 'Créer produit un nouveau clip à partir de texte, d’images ou de références. Modifier retouche une vidéo source. Prolonger génère la suite dans un segment séparé. HappyWan et Prime partagent ces modes et produisent des clips de 2 à 45 secondes dans Créer.',
+    pricingNotes: 'La fiche vidéo indique le prompt, les réglages utilisés et le tarif actuel estimé. Pour reprendre l’exemple, sélectionnez la variante, ajoutez vos propres sources si nécessaire et vérifiez le nouveau devis dans le studio.',
+    faq: [
+      { question: 'La galerie couvre-t-elle les deux variantes HappyWan ?', answer: 'HappyWan et HappyWan Prime partagent cette galerie. Chaque clip publié affiche son modèle et ses réglages.' },
+      { question: 'Puis-je adapter un exemple HappyWan ?', answer: 'Ouvrez la fiche vidéo pour lire le prompt et les réglages, puis reprenez-les dans le studio. Ajoutez vos propres références ou votre clip source si le mode l’exige.' },
+      { question: 'Comment comparer les tarifs de HappyWan et de Prime ?', answer: 'Sélectionnez tour à tour les deux variantes avec le même mode, la même résolution, la même durée et les mêmes sources. Comparez les devis dans le studio avant de générer.' },
+    ],
+  },
   'happy-horse': {
     heroTitle: 'Exemples vidéo Happy Horse 1.1 et 1.0',
     subtitle: 'Regardez des vidéos Happy Horse 1.1 et 1.0, puis ouvrez-les pour voir leurs prompts, réglages et tarifs actuels estimés.',

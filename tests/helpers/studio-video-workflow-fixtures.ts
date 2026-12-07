@@ -6,6 +6,7 @@ import type {ResolvedReference} from '../../frontend/src/server/agent-api/refere
 import type {StudioMediaIntent} from '../../frontend/lib/studio/conversation-media-contract';
 import {resolveVideoOperationEngine,usesOperationReferenceSettlement} from '../../frontend/lib/video-operation';
 import {isLumaRay2EngineId} from '../../frontend/src/lib/luma-ray2';
+import {isHappyWanEngineId} from '../../frontend/lib/happywan';
 
 export const workflowActor={authMethod:'studio-session' as const,userId:'10000000-0000-4000-8000-000000000200',projectId:'workflow-project',clientId:null};
 export const workflowAssetIds={image:'ma_'+'1'.repeat(32),video:'ma_'+'2'.repeat(32),audio:'ma_'+'3'.repeat(32)};
@@ -15,8 +16,10 @@ export async function workflowCatalog(){const entries=listFalEngines();return(aw
 export function workflowReference(kind:ResolvedReference['mediaKind'],role:ResolvedReference['role'],slot?:number,engineId?:string):ResolvedReference {
   const lumaVideo=kind==='video'&&engineId==='luma-ray-3-2';
   const extension=kind==='image'?'png':kind==='video'?'mp4':'wav';
-  return {assetId:lumaVideo?workflowLumaVideoId:workflowAssetIds[kind],role,mediaKind:kind,...(slot===undefined?{}:{slot}),storageUrl:`https://cdn.maxvideoai.com/${lumaVideo?'luma-workflow':'workflow'}.${extension}`,mimeType:kind==='image'?'image/png':kind==='video'?'video/mp4':'audio/wav',width:kind==='audio'?null:1920,height:kind==='audio'?null:1080,durationSec:kind==='image'?null:lumaVideo?5:6,sizeBytes:4096,originalName:`${lumaVideo?'luma-workflow':'workflow'}.${extension}`};
+  return {assetId:lumaVideo?workflowLumaVideoId:workflowAssetIds[kind],role,mediaKind:kind,...(slot===undefined?{}:{slot}),storageUrl:`https://cdn.maxvideoai.com/${lumaVideo?'luma-workflow':'workflow'}.${extension}`,mimeType:kind==='image'?'image/png':kind==='video'?'video/mp4':'audio/wav',width:kind==='audio'?null:1920,height:kind==='audio'?null:1080,durationSec:kind==='image'?null:lumaVideo?5:6,sizeBytes:4096,originalName:`${lumaVideo?'luma-workflow':'workflow'}.${extension}`,
+    ...(isHappyWanEngineId(engineId)&&kind==='video'?{fps:24}:{})};
 }
+export const workflowHappyWanMedia={video:async()=>({width:1920,height:1080,durationSec:6,fps:24})};
 export function workflowAction(candidate:AgentPublicGenerationEngine,mode:CanonicalGenerationRequest['mode']):Extract<StudioMediaIntent,{action:'video.prepare'}> {
   const operation=mode==='v2v'?(candidate.engine.id==='minimax-h3-max'?'h3-recast':candidate.engine.id==='flux-3'?'flux-fast-edit':candidate.engine.id==='flux-3-draft'?'flux-draft-enhance':undefined)
     :candidate.engine.id==='ltx-2-3'&&mode==='reframe'?'ltx23-reframe':undefined;
@@ -27,7 +30,7 @@ export function workflowAction(candidate:AgentPublicGenerationEngine,mode:Canoni
   const settings=details.settings.filter(s=>s.default!==null&&s.type!=='multi_prompt'&&!['durationSec','resolution','aspectRatio','documentUrl','webpageUrl'].includes(s.key)).map(s=>({name:s.key,value:s.default}));
   if(['flux-3-max','flux-3','flux-3-draft'].includes(candidate.engine.id)&&mode==='ref2v')settings.push({name:'keyframeIndexes',value:'0'});
   const derived=mode==='a2v'||mode==='reframe'&&candidate.engine.id!=='luma-ray-3-2'||mode==='v2v'&&isLumaRay2EngineId(candidate.engine.id);
-  if(!sourceOperation)settings.push({name:'durationSec',value:derived?6:details.duration?.options?.[0]??details.duration?.range?.min??5});
+  if(!sourceOperation&&!(isHappyWanEngineId(candidate.engine.id)&&mode==='v2v'))settings.push({name:'durationSec',value:derived?6:details.duration?.options?.[0]??details.duration?.range?.min??5});
   settings.push({name:'resolution',value:mode==='v2v'&&isLumaRay2EngineId(candidate.engine.id)?candidate.engine.resolutions.find(r=>r!=='auto')!:details.resolutions[0]});
   if(details.aspectRatios.length&&!sourceOperation)settings.push({name:'aspectRatio',value:details.aspectRatios.includes('16:9')?'16:9':details.aspectRatios[0]});
   if(operation==='h3-recast')pairs.push(['image','reference']);

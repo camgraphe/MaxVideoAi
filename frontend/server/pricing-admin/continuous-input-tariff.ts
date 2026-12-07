@@ -1,3 +1,5 @@
+import { isHappyWanEngineId, HAPPYWAN_MAX_DURATION_SEC } from '@/lib/happywan';
+import { assertHappyWanTariffPrice, happyWanPricesInputVideo } from '@/lib/happywan-pricing';
 import { compileCurrentContinuousTariffPrice, validateCurrentContinuousTariffDomain } from '@/server/pricing/compile-current-continuous-tariff';
 import { ManualTariffError, manualTariffUnitNames, quoteCanonicalManualTariff, resolveManualTariffCell, type ManualTariffCell } from '@maxvideoai/pricing';
 import { continuousInputTariffSelector } from '@/lib/pricing-manual-scenario';
@@ -65,6 +67,16 @@ export async function continuousInputTariffDetail(scenario: ManualTariffCoverage
   const price = cell?.price ?? await compileCurrentContinuousTariffPrice(scenario, rules);
   if (price.kind === 'fixed') throw new PricingAdminError('unsupported_scenario', 'Continuous source pricing requires unit amounts');
   const terms = price.kind === 'unit_terms' || price.kind === 'unit_bands' ? price.terms : price.components.flatMap(c => c.terms);
+  if (isHappyWanEngineId(scenario.modelId)) {
+    validateCurrentContinuousTariffDomain({ context: scenario.context, price });
+    const outputCentsPerSecond = terms.find(term => term.unit === 'output_seconds')!.centsPerUnit;
+    const inputCentsPerSecond = terms.find(term => term.unit === 'input_video_seconds')?.centsPerUnit ?? 0;
+    return { kind: 'video', tariffCellId: identity.id, prepared: cell?.source === 'database', price,
+      outputCents: quoteContinuousInputPrice(scenario, price, 0), outputCentsPerSecond, inputCentsPerSecond,
+      minInputSeconds: scenario.selector.mode === 'v2v' ? scenario.context.durationSec : scenario.selector.mode === 'ref2v' ? 0 : 2,
+      maxInputSeconds: happyWanPricesInputVideo(scenario.selector.mode) ? HAPPYWAN_MAX_DURATION_SEC : 0,
+    };
+  }
   const audioBounds = ltx25AudioTariffBounds(scenario.modelId, scenario.selector.mode);
   const omni = scenario.modelId === 'gemini-omni-flash';
   const retake = omni && scenario.selector.mode === 'retake';
@@ -123,7 +135,17 @@ export async function prepareContinuousInputTariffChange(input: {
     if (seedance && !['seedance_billable', 'preserve_current'].includes(proposal.price?.kind)) {
       throw new PricingAdminError('invalid_payload', 'Seedance requires proportional billable-second pricing.');
     }
-    if (proposal.price?.kind === 'preserve_current') {
+    if (isHappyWanEngineId(scenario.modelId) && proposal.price?.kind === 'linear_video') {
+      const { outputCentsPerSecond, inputCentsPerSecond } = proposal.price;
+      const withInput = happyWanPricesInputVideo(scenario.selector.mode);
+      if (!withInput && inputCentsPerSecond !== 0) throw new PricingAdminError('invalid_number', 'This mode has no input-video rate');
+      price = { kind: 'unit_terms', rounding: 'up', terms: [
+        { unit: 'output_seconds', centsPerUnit: outputCentsPerSecond },
+        ...(withInput ? [{ unit: 'input_video_seconds', centsPerUnit: inputCentsPerSecond }] : []),
+      ] };
+      try { assertHappyWanTariffPrice(scenario.selector.mode, price); }
+      catch { throw new PricingAdminError('invalid_number', 'Enter positive HappyWan output and applicable input rates.'); }
+    } else if (proposal.price?.kind === 'preserve_current') {
       if (state.active && !current) throw new PricingAdminError('unsupported_scenario', 'No current continuous tariff');
       price = state.active ? current!.price : await compileCurrentContinuousTariffPrice(scenario, input.policy);
     } else if (proposal.price?.kind === 'kling_v4_billable') {

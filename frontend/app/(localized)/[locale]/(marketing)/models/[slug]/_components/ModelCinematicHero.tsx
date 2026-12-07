@@ -11,8 +11,8 @@ import { ModelCinematicOverview } from './ModelCinematicOverview';
 import { ModelCinematicHeroMotion } from './ModelCinematicHeroMotion.client';
 
 /** Full-bleed opening owned by the opt-in cinematic template. */
-export function ModelCinematicHero({ presentation, decision }: {
-  presentation: CinematicPresentation; decision: ModelDecisionData;
+export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#examples' }: {
+  presentation: CinematicPresentation; decision: ModelDecisionData; examplesAnchor?: '#examples' | '#capabilities';
 }) {
   const { content, hero } = presentation;
   const display = hero ? resolveCinematicHeroDisplay(hero) : undefined;
@@ -41,7 +41,7 @@ export function ModelCinematicHero({ presentation, decision }: {
       <div className="cinema-hero-bottom">
         <div className="cinema-actions">
           <Link href={decision.hero.primaryCta.href} prefetch={false} className="cinema-button" data-analytics-event="cta_click" data-analytics-cta-name="open_workspace" data-analytics-cta-location="model_hero" data-analytics-target-family="workspace">{content.primaryLabel}<CinematicArrow disc /></Link>
-          <a href="#examples" className="cinema-text-link">{content.examplesLabel}<CinematicArrow direction="down" /></a>
+          <a href={examplesAnchor} className="cinema-text-link">{content.examplesLabel}<CinematicArrow direction="down" /></a>
         </div>
       </div>
       {content.highlights ? <ModelCinematicHighlights items={content.highlights} /> : content.workflows ? <ModelCinematicWorkflowNav workflows={content.workflows} /> : overview ? <ModelCinematicBenefits overview={overview} /> : <dl className="cinema-hero-facts">{content.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}

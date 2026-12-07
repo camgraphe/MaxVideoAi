@@ -346,6 +346,15 @@ export interface PreflightRequest {
   };
 }
 
+/** An inherited source supplies timing at the authenticated preflight boundary. */
+export type PreflightClientRequest = PreflightRequest | (
+  Omit<PreflightRequest, 'engine' | 'mode' | 'durationSec'> & {
+    engine: 'kling-v4' | 'happywan' | 'happywan-prime';
+    mode: 'v2v';
+    durationSec?: number;
+  }
+);
+
 export type PreflightMediaInput = {
   assetId: string;
   slotId: string;

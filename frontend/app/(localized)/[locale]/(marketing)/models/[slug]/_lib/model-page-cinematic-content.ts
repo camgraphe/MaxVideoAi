@@ -81,8 +81,8 @@ export const cinematicExamplesSchema = z.object({
   intro: text.optional(),
   gallery: z.object({
     navLabel: text, title: text, intro: text, linkLabel: text,
-    previewAssetId: id.optional(), previewLabel: text,
-  }).strict().optional(),
+    previewAssetId: id.optional(), previewLabel: text.optional(),
+  }).strict().refine(gallery => !gallery.previewAssetId || Boolean(gallery.previewLabel), 'A gallery preview needs a label').optional(),
   assetTitles: z.array(z.object({ id, title: text }).strict()).optional(),
   provenance: text,
   source: z.object({ label: text, href: z.string().url() }).strict().optional(),
@@ -104,7 +104,7 @@ export const cinematicExamplesSchema = z.object({
     recipe: z.object({ id, label: text }).strict().optional(),
   }).strict()).max(6),
   shotPlans: z.array(z.object({ assetId: id, motion: text, sound: text, prompt: text.optional(), proofNote: text.optional() }).strict()).optional(),
-}).strict().refine(copy => copy.panels.length > 0 || copy.imageBriefs, 'A cinematic examples section needs proofs or image briefs');
+}).strict().refine(copy => copy.panels.length > 0 || copy.imageBriefs || copy.gallery, 'A cinematic examples section needs proofs, briefs, or a family gallery');
 
 export type ModelCinematicContent = z.infer<typeof heroSchema>;
 export type ModelCinematicExamplesContent = z.infer<typeof cinematicExamplesSchema>;

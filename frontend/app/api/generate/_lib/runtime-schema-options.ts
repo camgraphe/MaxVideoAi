@@ -1,3 +1,4 @@
+import { HAPPYWAN_DURATION_OPTIONS, isHappyWanEngineId, parseHappyWanOutputDuration } from '@/lib/happywan';
 import type { EngineCaps, EngineInputSchema, EngineModeDurationCaps, EngineModeUiCaps, Mode } from '@/types/engines';
 
 function getActiveEnumField(
@@ -135,8 +136,11 @@ export function validateRuntimeRequestSettings(input: {
 
   // Source-timed operations validate owned media later; the UI duration is not a selection.
   const inheritsSourceTiming = (Boolean(input.engine.activeVideoOperation) && capability?.durationPolicy === 'source_video')
-    || (input.engine.id === 'luma-ray-3-2' && input.mode === 'v2v');
+    || ((input.engine.id === 'luma-ray-3-2' || isHappyWanEngineId(input.engine.id)) && input.mode === 'v2v');
   if (input.durationSec !== undefined && !inheritsSourceTiming) {
+    if (isHappyWanEngineId(input.engine.id) && parseHappyWanOutputDuration(input.durationSec) === undefined) {
+      return failure('durationSec', input.durationSec, HAPPYWAN_DURATION_OPTIONS);
+    }
     if (!capability?.duration) return failure('durationSec', input.durationSec, []);
     const decision = durationAllowed(input.durationSec, capability.duration, input.engine.maxDurationSec);
     if (!decision.valid) return failure('durationSec', input.durationSec, decision.allowed);
