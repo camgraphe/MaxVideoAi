@@ -227,7 +227,7 @@
             "sourceLabels": [
               "Image de départ au terrain"
             ],
-            "resultLabel": "Open Late · 26 s",
+            "resultLabel": "Open Late",
             "textExampleLabel": "Voir « Sortie 17 », créé à partir d’un texte"
           }
         },
@@ -284,11 +284,11 @@
             }
           ],
           "demonstration": {
-            "caption": "Les carreaux de l’amphithéâtre passent de l’ivoire au bleu cobalt. On reconnaît les pas de la danseuse et le soulèvement des carreaux dans les deux clips.",
+            "caption": "Le papier corail et son disque imprimé remplacent le fond bleu. Maya traverse le même cadre pour rejoindre Leo sur le banc.",
             "sourceLabels": [
-              "Plan source"
+              "Fond bleu"
             ],
-            "resultLabel": "Amphithéâtre bleu cobalt"
+            "resultLabel": "Half the Frame"
           }
         },
         {
@@ -314,11 +314,11 @@
             }
           ],
           "demonstration": {
-            "caption": "Le nouveau segment poursuit le mouvement pendant que la caméra recule et dévoile la carrière. Il se raccorde au plan source au montage.",
+            "caption": "La suite reprend le chariot devant l’ouverture blanche. En réécoutant la bande, Denise reconnaît la voix de sa mère.",
             "sourceLabels": [
-              "Plan source"
+              "Source · 18 s"
             ],
-            "resultLabel": "Segment · 3 s",
+            "resultLabel": "Under the Applause · 18 s",
             "continuation": {
               "previewLabel": "Prévisualiser la suite",
               "resetLabel": "Réinitialiser la timeline"

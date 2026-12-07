@@ -225,12 +225,86 @@
     "happywan-references-reviewed": {
       "kind": "video",
       "src": "/api/preview-media/happywan/modes/01d1a5ab457261263c23bcc758297f29883e13c2aa97768a935e00212501c51f.mp4",
-      "poster": "/api/preview-media/happywan/modes/3266b46b6700742ab1e3d0de91a5e837f628952e7ce8ffc6a65548fb0a471d4a.webp",
+      "poster": "/api/preview-media/happywan/modes/f32450df16889cd368c83dd1df9e21bc4986def8edaa581d943ac08a0708f085.webp",
       "width": 1280,
       "height": 720,
       "audio": true,
       "durationSeconds": 34.048,
       "originalSha256": "82d0271230dec68afdf11a08c87524f7cf10b8d3dcda520686c4792d640c30d9"
+    },
+    "happywan-prime-extend-source-1": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/1a9cf1f3f89239cb20e45d438bf3a9f12c8efad9ea94beba3c630a99e756ac84.mp4",
+      "poster": "/api/preview-media/happywan/modes/cd09f8dd22ab3ff1839c3154e7c52a4451817db58ad018abc8855ec17ade3e5a.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 18.048,
+      "originalSha256": "eece3000ef862be8a54193fc2ab27b50a39eb9d9f97a99d4d0e1ea93ada5b8a7",
+      "filmstrip": [
+        {
+          "url": "/api/preview-media/happywan/modes/f49e9296cbcd7336322fa7da138b3e3aeafb00c178c973e669c40cf011fd8b4d.webp",
+          "width": 768,
+          "height": 432
+        },
+        {
+          "url": "/api/preview-media/happywan/modes/d9e38b48c0099ad642fbd462749b2e8f83f68ccc09b0ca5a1e22aaec3b408d68.webp",
+          "width": 768,
+          "height": 432
+        },
+        {
+          "url": "/api/preview-media/happywan/modes/eff5551e002458956dff37c65ca0affc5a5a248e1fc3133390e4bc0662788c47.webp",
+          "width": 768,
+          "height": 432
+        }
+      ]
+    },
+    "happywan-prime-extend-reviewed": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/00a568ba52b4be31130cca1cffd68b2210419948c997e8502a7d57d3bfe2905f.mp4",
+      "poster": "/api/preview-media/happywan/modes/a5dd12919c0452d56601bcff1a67798604b93e19ce697f215c326f568f0f73bb.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 18.048,
+      "originalSha256": "7b459f43a813009bb9f5ccba89b9f08ab44688fd88fad2591cdaec0866a8e5b6",
+      "filmstrip": [
+        {
+          "url": "/api/preview-media/happywan/modes/922a43039a092241235cb4d485d415a9d82360a1b51f2d5cc95392f5b289af8e.webp",
+          "width": 768,
+          "height": 432
+        },
+        {
+          "url": "/api/preview-media/happywan/modes/e90270c542374aff37dab621c76047a9a5c16775f411d058858998bc34e0a1f9.webp",
+          "width": 768,
+          "height": 432
+        },
+        {
+          "url": "/api/preview-media/happywan/modes/5c7e75b58d5804c6a29b561c30c02e70731ea230b47d8bbab33e821bfdbef4a0.webp",
+          "width": 768,
+          "height": 432
+        }
+      ]
+    },
+    "happywan-prime-modify-source-1": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/63502dc23573bac9ba8c34c3db45fb7914ea3639928b99b1b679800af918fc7e.mp4",
+      "poster": "/api/preview-media/happywan/modes/94e265e320d373a8e5a98822c3d5560ab727c3beb4959b6c8d08fd0d7421e957.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 26.048,
+      "originalSha256": "6c128d822dab1ef7fe602a049123ca005acb79e8817e5f16aa336f6f6ebd1ad8"
+    },
+    "happywan-prime-modify-reviewed": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/ae298ffb6d3713c13219dbe675951feba7f3f5eb54bb1b2a8c9f690319f91e9b.mp4",
+      "poster": "/api/preview-media/happywan/modes/0a6c82d48136c8e56e533d48b43cbb7a38e7b34a30ca2f994b5b7982bf5bf2c6.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 26.048,
+      "originalSha256": "93ce5a034fa7c7d4dbfc31458012b9f509b8b69a0484de202c15aa53b3cb9038"
     }
   },
   "models": {
@@ -286,17 +360,19 @@
       },
       "modify": {
         "sources": [
-          "source-video"
+          "happywan-prime-modify-source-1"
         ],
-        "result": "happywan-prime-edit-video",
-        "prompt": "Retain the dancer and her exact choreography, camera orbit and the rising tiles. Change the ivory tile surfaces to deep smoked cobalt ceramic, and let the seams hold bright reflections of real sunlight. Keep the red quarry wall and blue jacket distinct. Preserve the source framing and duration."
+        "result": "happywan-prime-modify-reviewed",
+        "prompt": "TITLE: HALF THE FRAME — CORAL STUDIO BACKDROP EDIT\n\nEdit the submitted 26-second source film. Replace only the cobalt-blue seamless studio backdrop directly behind the birch bench with a matte coral scenic paper. The backdrop has one large, flat pale-apricot sun disk printed slightly left of center. The disk is roughly the height of the seated adults and lives on the upright part of the same continuous backdrop behind them. Its position and scale stay fixed in the real room. Retain the original slope where the cobalt paper sweeps down toward the floor. Carry the solid coral color down the sweep while the top half of the paper keeps its subtle real texture and original soft shadow. The graphic is a practical printed design, with neither an opening in the wall nor a glowing object.\n\nIn every angle, use the same anchored paper and printed disk. At the wide tripod view, the design is readable behind the near-empty bench. When Maya crosses from the tripod and takes the space Leo left, preserve their original occlusions, hands and silhouettes. In the tight last two-shot, accept the crop of the disk that the real camera angle supplies. Do not recenter the image, animate the disk or change the light to make the background fit. Preserve the gray concrete floor outside the paper, the white window, the camera and tripod, the birch bench, the practical room and both actors' costumes and skin tones as they are in the source.\n\nKeep every original movement, expressions and duration. Preserve the camera path, edit, gestures and final photograph. The timer, shutter, room tone and the English conversation stay at the same moments, particularly “Does Sunday work?” and “Only if I don’t have to invoice you.” Keep the recorded voices as close as possible, with no rewritten lines, additional sound or titles. The comedy is still in the space on the bench and their smiles. The sole visual edit is the new printed backdrop.",
+        "reviewed": true
       },
       "extend": {
         "sources": [
-          "source-video"
+          "happywan-prime-extend-source-1"
         ],
-        "result": "happywan-prime-extend-video",
-        "prompt": "Continue Video 1 directly. Finish the existing heel turn and a wave of ceramic tiles; lift into a clean widening overhead reveal, matching the red stone quarry and precise light direction. Carry the same dry footwork rhythm into a final ceramic snap. Return the new three-second segment."
+        "result": "happywan-prime-extend-reviewed",
+        "prompt": "TITLE: UNDER THE APPLAUSE — KEEP THE ROOM\n\nGenerate exactly the next 18 seconds after the final frame of the submitted 18-second source. This is the second half of a contemporary American dramatic short. Start with the movement that is actually in the last frame: a side view, rolling left to right, Denise in a blue work jacket at a turquoise handle, Luis in muted olive just behind her, a clear reel case on top of the dark deck. The luminous white opening is still ahead on the right. Match the first image closely and carry the lateral direction, body rhythm and sound of shoes and cart across the edit. The cart has not yet passed into that opening. Continue its push for a moment, then let Denise start a smooth controlled right turn into the passage. The people and the cart have ordinary weight and stay on the floor. Keep the opening, pale salt layers, wardrobe, case and device consistent. The camera can follow their shoulders into the white light rather than looking down at the wheels.\n\nA modern compact listening bay is just inside the passage. Denise stops the cart against a low console. Luis keeps his hand on the top deck for a beat, listening, then asks in his quiet natural American voice, “Want me to clean up the crowd?” He taps playback. Hear the same slightly narrow radio sound from the first film: real crowd applause and the same adult woman's voice under it saying “Wait. Somebody’s still out there.” Preserve the foreground silence that gives the little word “Wait” its shape. Denise realizes whose voice she is hearing. She stops looking at the deck and says, quite matter-of-factly, “That’s my mother.” Luis turns toward her. “You sure?” “I know that ‘wait’.” Her small unsteady smile lasts less than a second. Let the recording and their faces tell us why it matters.\n\nLuis moves one hand toward the console. Denise places the clear reel case on the illuminated counter exactly as it is and tells him, “Leave the room in.” He takes his hand away. The applause and the voice remain audible together for one last beat, in the modern cold-white listening bay where they can both hear it. End in a stable frame on Denise and Luis standing side by side, looking at that reel case rather than looking out at the camera. Spare original room tone. Let everybody finish speaking in natural American English, with visible lips on the foreground lines and a different, thinner sound for the recorded voice. Keep the strong scale of the salt architecture and modern white light. No time jump, extra people, added score, subtitle, title, caption, legible screen text or end credits.",
+        "reviewed": true
       }
     }
   },
@@ -343,6 +419,20 @@
     "5e05a0f2bdd9256c3ff105ee0f71128a8b83407cdc85ca09bf2f81355ac5679a.webp": 25480,
     "a7409b12fc24e63e0dfdba3bb59fd4e16de9067e39fd61909bcb5e67eebd5d74.webp": 80254,
     "01d1a5ab457261263c23bcc758297f29883e13c2aa97768a935e00212501c51f.mp4": 3840815,
-    "3266b46b6700742ab1e3d0de91a5e837f628952e7ce8ffc6a65548fb0a471d4a.webp": 31944
+    "1a9cf1f3f89239cb20e45d438bf3a9f12c8efad9ea94beba3c630a99e756ac84.mp4": 3689451,
+    "cd09f8dd22ab3ff1839c3154e7c52a4451817db58ad018abc8855ec17ade3e5a.webp": 30482,
+    "f49e9296cbcd7336322fa7da138b3e3aeafb00c178c973e669c40cf011fd8b4d.webp": 25512,
+    "d9e38b48c0099ad642fbd462749b2e8f83f68ccc09b0ca5a1e22aaec3b408d68.webp": 29780,
+    "eff5551e002458956dff37c65ca0affc5a5a248e1fc3133390e4bc0662788c47.webp": 29882,
+    "00a568ba52b4be31130cca1cffd68b2210419948c997e8502a7d57d3bfe2905f.mp4": 3681134,
+    "a5dd12919c0452d56601bcff1a67798604b93e19ce697f215c326f568f0f73bb.webp": 23134,
+    "5c7e75b58d5804c6a29b561c30c02e70731ea230b47d8bbab33e821bfdbef4a0.webp": 22408,
+    "e90270c542374aff37dab621c76047a9a5c16775f411d058858998bc34e0a1f9.webp": 19554,
+    "922a43039a092241235cb4d485d415a9d82360a1b51f2d5cc95392f5b289af8e.webp": 33626,
+    "f32450df16889cd368c83dd1df9e21bc4986def8edaa581d943ac08a0708f085.webp": 33090,
+    "63502dc23573bac9ba8c34c3db45fb7914ea3639928b99b1b679800af918fc7e.mp4": 3779789,
+    "94e265e320d373a8e5a98822c3d5560ab727c3beb4959b6c8d08fd0d7421e957.webp": 22410,
+    "ae298ffb6d3713c13219dbe675951feba7f3f5eb54bb1b2a8c9f690319f91e9b.mp4": 3764849,
+    "0a6c82d48136c8e56e533d48b43cbb7a38e7b34a30ca2f994b5b7982bf5bf2c6.webp": 23038
   }
 }

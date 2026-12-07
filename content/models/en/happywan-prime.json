@@ -227,7 +227,7 @@
             "sourceLabels": [
               "Field opening image"
             ],
-            "resultLabel": "Open Late · 26 s",
+            "resultLabel": "Open Late",
             "textExampleLabel": "Watch Exit 17, created from text"
           }
         },
@@ -284,11 +284,11 @@
             }
           ],
           "demonstration": {
-            "caption": "The amphitheater tiles go from ivory to cobalt blue. The dancer’s steps and the rising tiles are recognizable in both clips.",
+            "caption": "Coral paper with a printed disc replaces the blue backdrop. Maya crosses the same frame and sits beside Leo.",
             "sourceLabels": [
-              "Source clip"
+              "Blue backdrop"
             ],
-            "resultLabel": "Cobalt blue amphitheater"
+            "resultLabel": "Half the Frame"
           }
         },
         {
@@ -314,11 +314,11 @@
             }
           ],
           "demonstration": {
-            "caption": "The new segment continues the movement as the camera pulls back to reveal the quarry. Join it to the source clip in the edit.",
+            "caption": "The continuation picks up with the cart outside the white passage. As they play the tape back, Denise recognizes her mother’s voice.",
             "sourceLabels": [
-              "Source clip"
+              "Source · 18 s"
             ],
-            "resultLabel": "New clip · 3 s",
+            "resultLabel": "Under the Applause · 18 s",
             "continuation": {
               "previewLabel": "Preview extension",
               "resetLabel": "Reset timeline"

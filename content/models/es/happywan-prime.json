@@ -227,7 +227,7 @@
             "sourceLabels": [
               "Fotograma inicial del campo"
             ],
-            "resultLabel": "Open Late · 26 s",
+            "resultLabel": "Open Late",
             "textExampleLabel": "Ver «Salida 17», creado a partir de texto"
           }
         },
@@ -284,11 +284,11 @@
             }
           ],
           "demonstration": {
-            "caption": "Las baldosas del anfiteatro pasan del marfil al azul cobalto. Los pasos de la bailarina y el movimiento de las baldosas se reconocen en los dos clips.",
+            "caption": "El fondo azul da paso a un papel coral con un disco impreso. Maya cruza el mismo encuadre y se sienta junto a Leo.",
             "sourceLabels": [
-              "Plano original"
+              "Fondo azul"
             ],
-            "resultLabel": "Anfiteatro azul cobalto"
+            "resultLabel": "Half the Frame"
           }
         },
         {
@@ -314,11 +314,11 @@
             }
           ],
           "demonstration": {
-            "caption": "El nuevo segmento continúa el movimiento mientras la cámara se aleja y descubre la cantera. Puede unirse al plano original en el montaje.",
+            "caption": "La continuación retoma el carro frente al pasillo blanco. Al volver a escuchar la cinta, Denise reconoce la voz de su madre.",
             "sourceLabels": [
-              "Plano original"
+              "Origen · 18 s"
             ],
-            "resultLabel": "Nuevo tramo · 3 s",
+            "resultLabel": "Under the Applause · 18 s",
             "continuation": {
               "previewLabel": "Ver la extensión",
               "resetLabel": "Restablecer la línea de tiempo"
