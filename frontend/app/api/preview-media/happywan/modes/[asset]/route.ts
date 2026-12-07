@@ -8,8 +8,15 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
 const storagePrefix = 'editorial/previews/happywan-modes/encrypted/';
+const previewPrefix = '/api/preview-media/happywan/modes/';
 const envelopeBytes = 28;
 const mediaTypes = { webp: 'image/webp', mp4: 'video/mp4', m4a: 'audio/mp4' } as const;
+const modeAssets: Readonly<Record<string, { kind: string; src: string }>> = records.assets;
+const reviewedModeVideoPaths = new Set(Object.values(records.models)
+  .flatMap(modes => Object.values(modes))
+  .filter(mode => 'reviewed' in mode && mode.reviewed === true)
+  .flatMap(mode => [...mode.sources, mode.result])
+  .flatMap(id => modeAssets[id]?.kind === 'video' ? [modeAssets[id].src] : []));
 const privateHeaders = {
   'Cache-Control': 'private, no-store',
   'X-Robots-Tag': 'noindex, nofollow',
@@ -32,11 +39,13 @@ async function respond(request: Request, { params }: Context, method: 'GET' | 'H
   if (!encodedKey) return reject(404);
   const { asset } = await params;
   const extension = /^[a-f0-9]{64}\.(webp|mp4|m4a)$/.exec(asset)?.[1] as MediaExtension | undefined;
+  if (!extension) return reject(404);
   const modeSize = (records.previewSizes as Record<string, number>)[asset];
   const editorialSize = getCinematicEditorialPreviewSize(asset);
   if (modeSize && editorialSize && modeSize !== editorialSize) return reject(404);
-  const size = editorialSize ?? (modeSize <= 2_000_000 ? modeSize : undefined);
-  if (!extension || !size) return reject(404);
+  const modeLimit = extension === 'mp4' && reviewedModeVideoPaths.has(previewPrefix + asset) ? 4_000_000 : 2_000_000;
+  const size = editorialSize ?? (Number.isSafeInteger(modeSize) && modeSize > 0 && modeSize <= modeLimit ? modeSize : undefined);
+  if (!size) return reject(404);
   const rangeHeader = method === 'GET' ? request.headers.get('range') : null;
   const range = rangeHeader ? parseRange(rangeHeader, size) : null;
   if (rangeHeader && !range) return new Response(null, { status: 416, headers: {
