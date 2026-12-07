@@ -27,11 +27,14 @@ function reviewVideoUrl(): URL | null {
 }
 
 function reviewPoster(): ArrayBuffer | null {
-  const value = process.env.MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64;
-  if (!value || value.length > Math.ceil(maxPosterBytes / 3) * 4 || !/^[\w+/]+={0,2}$/.test(value)) return null;
+  const first = process.env.MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64;
+  if (!first) return null;
+  const value = first + (process.env.MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64_TAIL ?? '');
+  if (value.length > Math.ceil(maxPosterBytes / 3) * 4 || !/^[\w+/]+={0,2}$/.test(value)) return null;
   const bytes = Buffer.from(value, 'base64');
-  if (bytes.length > maxPosterBytes || bytes.toString('base64') !== value
-    || bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP') return null;
+  if (bytes.length < 12 || bytes.length > maxPosterBytes || bytes.toString('base64') !== value
+    || bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP'
+    || bytes.readUInt32LE(4) + 8 !== bytes.length) return null;
   return Uint8Array.from(bytes).buffer;
 }
 

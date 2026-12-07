@@ -6,6 +6,7 @@ const prefix = '/api/preview-media/happywan/soft-capture/';
 const previewEnv = {
   VERCEL_ENV: 'preview',
   MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW: '1',
+  MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64_TAIL: '',
   MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_VIDEO_URL: 'https://storage.example.fal.media/files/soft-capture.mp4',
   MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64: Buffer.from('RIFF\x04\x00\x00\x00WEBP', 'binary').toString('base64'),
 };
@@ -46,6 +47,22 @@ test('the protected review serves the poster without exposing the configured sou
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
     assert.equal(Buffer.from(await response.arrayBuffer()).toString('base64'), previewEnv.MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64);
     assert.equal((await GET(requestFor('other'), context('other'))).status, 404);
+  });
+});
+
+test('large review posters can be split across environment variables and a truncated RIFF is rejected', async () => {
+  const full = previewEnv.MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64;
+  const first = full.slice(0, -4);
+  await withEnv({ MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64: first }, async () => {
+    assert.equal((await GET(requestFor('poster'), context('poster'))).status, 404);
+  });
+  await withEnv({
+    MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64: first,
+    MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64_TAIL: full.slice(-4),
+  }, async () => {
+    const response = await GET(requestFor('poster'), context('poster'));
+    assert.equal(response.status, 200);
+    assert.equal(Buffer.from(await response.arrayBuffer()).toString('base64'), full);
   });
 });
 
