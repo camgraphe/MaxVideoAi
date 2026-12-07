@@ -745,10 +745,12 @@ Sharp encoding quality and Next's admitted request quality are separate contract
 
 ### Cinematic mode demonstrations
 
-The model-page capability renderer uses reviewed source and result media in
-document order. Display clips preserve the source cadence and keep the verified
-audio track. Each result owns its prompt and exact model/mode destination. The
-gallery and canonical watch routes keep their own registration and permissions.
+The shared Create composition owns the lead film, its action and the mode
+switcher. The switcher keeps the active demonstration mounted and uses reviewed
+inputs and results. Moving comparisons use the existing reveal player and
+continuations use the existing filmstrip controls. Each result keeps the
+verified audio track, original cadence, prompt and exact model/mode destination.
+Gallery and watch registration keep their existing permissions.
 
 The HappyWan review uses content-addressed, encrypted display files in the review
 prefix. Only the scoped Vercel Preview key can open them. The review route

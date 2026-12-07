@@ -321,7 +321,11 @@
             "sourceLabels": [
               "Plano original"
             ],
-            "resultLabel": "Nuevo segmento de tres segundos"
+            "resultLabel": "Nuevo segmento de tres segundos",
+            "continuation": {
+              "previewLabel": "Ver la extensión",
+              "resetLabel": "Restablecer la línea de tiempo"
+            }
           }
         }
       ],
@@ -545,8 +549,9 @@
       ],
       "previewFilm": {
         "id": "soft-capture",
+        "placement": "create",
         "title": "Soft Capture",
-        "eyebrow": "Cortometraje",
+        "eyebrow": "Crear",
         "body": "Seis personas van a bordo de un carguero a la deriva. Para atracarlo, la jefa de atraque debe soltar la única cápsula de evacuación.",
         "soundLabel": "Ver la película con sonido",
         "dialogueLabel": "Diálogos en inglés"

@@ -320,7 +320,11 @@
             "sourceLabels": [
               "Source clip"
             ],
-            "resultLabel": "New three-second segment"
+            "resultLabel": "New three-second segment",
+            "continuation": {
+              "previewLabel": "Preview extension",
+              "resetLabel": "Reset timeline"
+            }
           }
         }
       ],
@@ -529,17 +533,21 @@
     "cinematic": {
       "title": "HappyWan examples",
       "provenance": "Each published clip is credited to the variant that generated it.",
+      "createFilm": {
+        "assetId": "happywan-prime-the-last-pair",
+        "eyebrow": "Create",
+        "body": "At an empty roller rink, a man surprises his skating partner with a pair of vintage skates in her size."
+      },
       "panels": [
         {
           "id": "cinema-shorts",
           "layout": "grid",
           "showWhenReady": true,
-          "eyebrow": "Short films",
-          "title": "Dialogue and choreography",
-          "body": "A gift changes the mood at an empty roller rink. In a ceramic amphitheater, the dancer’s steps set the tiles in motion.",
-          "note": "Play either film to hear its original soundtrack.",
+          "eyebrow": "Short film",
+          "title": "Choreography",
+          "body": "In a ceramic amphitheater, the dancer’s steps set the tiles in motion.",
+          "note": "Play the film to hear its original soundtrack.",
           "assetIds": [
-            "happywan-prime-the-last-pair",
             "happywan-prime-create"
           ]
         }

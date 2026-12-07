@@ -56,6 +56,10 @@ export type CinematicPresentation = {
   assets: CinematicAsset[];
   hero?: CinematicAsset;
   previewFilm?: ReturnType<typeof getCinematicPreviewFilm>;
+  createFilm?: {
+    id: string; title: string; eyebrow: string; body: string; video: string; poster: string; metadata: string; audio: boolean;
+    preview?: boolean; soundLabel?: string; prompt?: string; creation?: { href: string; refineHref: string };
+  };
   imageBriefs?: {
     title: string;
     intro: string;
@@ -208,7 +212,14 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   });
   const galleryAssetId = examples.cinematic.gallery?.previewAssetId;
   if (galleryAssetId && !assets.some(asset => asset.id === galleryAssetId)) throw new Error('Gallery preview needs a reviewed asset');
-  const visualIds = [...(hero ? [hero.id] : []), ...panelVisualIds, ...focuses.map(focus => focus.assetId), ...(galleryAssetId ? [galleryAssetId] : [])];
+  const createCopy = examples.cinematic.createFilm;
+  const createAsset = assets.find(asset => asset.id === createCopy?.assetId);
+  if (createCopy && (content.workflows || examples.cinematic.previewFilm?.placement === 'create'
+    || !createAsset?.video || !createAsset.videoCreation || createAsset.engineId !== content.modelSlug)) {
+    throw new Error('Create needs one reviewed film from the same model');
+  }
+  const visualIds = [...(hero ? [hero.id] : []), ...(createAsset ? [createAsset.id] : []), ...panelVisualIds,
+    ...focuses.map(focus => focus.assetId), ...(galleryAssetId ? [galleryAssetId] : [])];
   if (new Set(visualIds).size !== visualIds.length) throw new Error('A cinematic visual has one placement; only the edit comparator may reuse its sources');
   for (const panel of panels) {
     const selected = panel.assetIds.map(id => assets.find(asset => asset.id === id));
@@ -244,5 +255,9 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   }
   if (content.specialty && !draftVisual && !workspacePreview) throw new Error('Missing exact-locale workspace preview');
   const previewFilm = getCinematicPreviewFilm(content.modelSlug, examples.cinematic.previewFilm);
-  return { locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale), workspacePreview, draftVisual, examples: { ...examples.cinematic, panels }, assets, hero, previewFilm, imageBriefs, media, ui: { ...ui[locale], ...creationUi[locale] }, assistantHref: assistantEntry.pathname + assistantEntry.search };
+  const createFilm = previewFilm?.placement === 'create' ? { ...previewFilm, audio: true, preview: true }
+    : createCopy && createAsset?.video ? { ...createCopy, id: createAsset.id, title: createAsset.title,
+      video: createAsset.video.src, poster: createAsset.video.poster, audio: createAsset.video.audio,
+      metadata: createAsset.metadataLabel, prompt: createAsset.prompt, creation: createAsset.videoCreation } : undefined;
+  return { locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale), workspacePreview, draftVisual, examples: { ...examples.cinematic, panels }, assets, hero, previewFilm, createFilm, imageBriefs, media, ui: { ...ui[locale], ...creationUi[locale] }, assistantHref: assistantEntry.pathname + assistantEntry.search };
 }

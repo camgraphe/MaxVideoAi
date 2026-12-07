@@ -10,8 +10,9 @@ import type { CinematicPresentation } from '../_lib/model-page-cinematic-data';
 import { ModelCinematicCapabilityProof, ModelCinematicCapabilityReveal } from './ModelCinematicCapabilityProof.client';
 import { ModelCinematicKeyframeBoard } from './ModelCinematicKeyframeBoard.client';
 import { ModelCinematicVideoPrompt } from './ModelCinematicVideoPrompt.client';
+import { ModelCinematicCapabilityDemo } from './ModelCinematicCapabilityDemo';
 
-const icons = { create: Film, modify: SlidersHorizontal, extend: Film, text: Type, image: ImageIcon, endpoints: ImageIcon, keyframes: Layers };
+const icons = { create: Film, references: Layers, modify: SlidersHorizontal, extend: Film, text: Type, image: ImageIcon, endpoints: ImageIcon, keyframes: Layers };
 
 /** All useful copy is server-rendered; tabs only select which workflow is visible. */
 export function ModelCinematicCapabilities({ copy, ui, standalone = false }: { copy: CinematicCapabilities; ui?: CinematicPresentation['ui']; standalone?: boolean }) {
@@ -47,7 +48,7 @@ export function ModelCinematicCapabilities({ copy, ui, standalone = false }: { c
       return <button key={item.id} id={`capability-tab-${item.id}`} ref={node => { tabs.current[index] = node; }} type="button" role="tab" aria-selected={selected === item.id}
         aria-controls={`capability-${item.id}`} tabIndex={selected === item.id ? 0 : -1} onClick={() => selectTab(item.id)} onKeyDown={event => navigate(event, index)}><Icon size={19} aria-hidden="true" />{item.label}</button>;
     })}</div>
-    {copy.items.map(item => <div key={item.id} id={`capability-${item.id}`} role="tabpanel" aria-labelledby={`capability-tab-${item.id}`} hidden={selected !== item.id} tabIndex={0} className={`cinema-capability-panel${item.proof || item.visual ? ' cinema-capability-panel--visual' : ''}`}>
+    {copy.items.map(item => <div key={item.id} id={`capability-${item.id}`} role="tabpanel" aria-labelledby={`capability-tab-${item.id}`} hidden={selected !== item.id} tabIndex={0} className={`cinema-capability-panel${item.proof || item.visual || item.demonstration ? ' cinema-capability-panel--visual' : ''}`}>
       <div className="cinema-capability-copy"><PanelHeading>{item.title}</PanelHeading><p>{item.body}</p>
         <div className="cinema-capability-actions">{item.actions.map((action, index) => <a key={action.href} href={action.href} className={index === 0 ? 'cinema-button' : 'cinema-source-link'}
           data-analytics-event="cta_click" data-analytics-cta-name="open_workspace" data-analytics-cta-location="model_capabilities" data-analytics-target-family="workspace">{action.label}<CinematicArrow /></a>)}</div>
@@ -55,8 +56,15 @@ export function ModelCinematicCapabilities({ copy, ui, standalone = false }: { c
         {item.videoRecipe && ui ? <ModelCinematicVideoPrompt title={item.videoRecipe.title}
           prompt={item.videoRecipe.prompt} note={item.videoRecipe.note} imageDetailsLabel={ui.prompt}
           ui={ui} triggerLabel={ui.prompt} creation={item.videoRecipe.creation} /> : null}
+        {item.demonstration ? <>
+          {item.demonstration.textExampleLabel ? <a className="cinema-source-link cinema-mode-demo-text-proof" href="#top">{item.demonstration.textExampleLabel}<CinematicArrow /></a> : null}
+          <p className="cinema-capability-limit">{item.note}</p>
+          {ui ? <ModelCinematicVideoPrompt title={item.demonstration.resultLabel} prompt={item.demonstration.prompt}
+            note={item.demonstration.caption} imageDetailsLabel={ui.prompt} ui={ui} triggerLabel={ui.prompt} /> : null}
+        </> : null}
       </div>
-      {item.proof ? <ModelCinematicCapabilityProof proof={item.proof} compare={ui?.compare ?? item.proof.labels.join(' / ')} /> : item.visual ? <figure className={`cinema-mode-visual cinema-mode-visual--${item.id}`}>
+      {item.demonstration ? selected === item.id && ui ? <ModelCinematicCapabilityDemo mode={item.id} demo={item.demonstration} ui={ui} locale={copy.locale} /> : null
+        : item.proof ? <ModelCinematicCapabilityProof proof={item.proof} compare={ui?.compare ?? item.proof.labels.join(' / ')} /> : item.visual ? <figure className={`cinema-mode-visual cinema-mode-visual--${item.id}`}>
         {item.visual.reveal ? <ModelCinematicCapabilityReveal {...item.visual.reveal}
           labels={[item.visual.labels[0], item.visual.labels[1]]} compare={ui?.compare ?? item.label} />
           : item.visual.storyboard && item.visual.seconds ? <ModelCinematicKeyframeBoard {...item.visual.storyboard} images={item.visual.images}

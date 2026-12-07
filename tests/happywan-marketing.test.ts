@@ -6,7 +6,9 @@ import test from 'node:test';
 import { JSDOM } from 'jsdom';
 
 import { ModelCinematicExamples } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicExamples';
-import { ModelCinematicCapabilityProofs } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicCapabilityProofs';
+import { ModelCinematicCapabilities } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicCapabilities.client';
+import { ModelCinematicCapabilityDemo } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicCapabilityDemo';
+import { ModelCinematicCreateSection } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicCreateSection';
 import { ModelCinematicHero } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicHero';
 import { parseModelCinematicContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-content';
 import { buildCinematicPresentation, type CinematicPresentation } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-data';
@@ -94,7 +96,7 @@ test('a cinematic video text hero and gallery link render without presenting ano
   assert.throws(() => buildCinematicPresentation(textHero, examples, [], 'en', getCinematicVideoMedia('seedance-2-5-flash')), /No reviewed media/);
 });
 
-test('both HappyWan cinematic templates show four real media demonstrations and link to all five modes', () => {
+test('both HappyWan pages use the shared cinematic tabs with distinct real results and all five mode links', () => {
   for (const locale of locales) {
     for (const slug of models) {
       const copy = read(locale, slug);
@@ -103,25 +105,36 @@ test('both HappyWan cinematic templates show four real media demonstrations and 
       const presentation = buildCinematicPresentation(content, examples, [], locale)!;
       assert.ok(presentation.capabilities);
       const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
-        React.createElement(ModelCinematicCapabilityProofs, { copy: presentation.capabilities, ui: presentation.ui, locale })));
+        React.createElement(ModelCinematicCapabilities, { copy: presentation.capabilities, ui: presentation.ui })));
       const document = new JSDOM(html).window.document;
-      assert.equal(document.querySelector('[role="tablist"]'), null);
-      const sections = [...document.querySelectorAll('#capabilities article')];
+      assert.equal(document.querySelectorAll('[role="tablist"] [role="tab"]').length, 4);
+      assert.equal(document.querySelector('[role="tab"][aria-selected="true"]')?.id, 'capability-tab-create');
+      const sections = [...document.querySelectorAll('#capabilities [role="tabpanel"]')];
       assert.deepEqual(sections.map(section => section.id), ['capability-create', 'capability-references', 'capability-modify', 'capability-extend']);
-      assert.equal(sections[0].querySelectorAll('figure.cinema-capability-proof-asset--image').length, slug === 'happywan' ? 2 : 1);
+      assert.equal(sections[0].querySelectorAll('.cinema-capability-references img').length, slug === 'happywan' ? 2 : 1);
       assert.ok(sections[0].querySelector('a[href="#top"]'));
-      assert.equal(sections[1].querySelectorAll('figure.cinema-capability-proof-asset').length, 4);
-      assert.ok(sections[1].querySelector('audio[preload="none"]'));
-      assert.equal(sections[2].querySelectorAll('video').length, 2);
-      assert.equal(sections[3].querySelectorAll('video').length, 2);
-      assert.equal(document.querySelectorAll('video[preload="none"]').length, 7);
+      assert.equal(document.querySelector('.cinema-capability-guide'), null);
+      assert.ok(sections.slice(1).every(section => section.hasAttribute('hidden') && !section.querySelector('video,audio')));
+      assert.equal(document.querySelectorAll('video[preload="none"]').length, 1);
       assert.equal(document.querySelector('video[autoplay]'), null);
-      assert.deepEqual([...document.querySelectorAll('a[data-analytics-cta-location="model_workflow"]')].map(node => {
+      assert.deepEqual([...document.querySelectorAll('a[data-analytics-cta-location="model_capabilities"]')].map(node => {
         const href = new URL(node.getAttribute('href')!, 'https://maxvideoai.com');
         assert.equal(href.searchParams.get('engine'), slug);
         assert.equal(href.searchParams.get('lang'), locale);
         return href.searchParams.get('mode');
       }), ['t2v', 'i2v', 'ref2v', 'v2v', 'extend']);
+      const demos = presentation.capabilities.items;
+      assert.equal(new Set(demos.map(item => item.demonstration!.result.src)).size,4);
+      assert.deepEqual(demos[1].demonstration?.sources.map(source => source.kind), ['image','video','audio']);
+      const renderDemo = (index: number) => new JSDOM(renderToStaticMarkup(React.createElement(ModelCinematicCapabilityDemo, {
+        mode: demos[index].id, demo: demos[index].demonstration, ui: presentation.ui, locale,
+      }))).window.document;
+      const modify = renderDemo(2);
+      assert.equal(modify.querySelectorAll('.cinema-edit-stage video[preload="none"]').length,2);
+      assert.ok(modify.querySelector('.cinema-edit-stage input[type="range"]'));
+      const extend = renderDemo(3);
+      assert.ok(extend.querySelector('.cinema-capability-filmstrip button[aria-expanded="true"]'));
+      assert.equal(extend.querySelector('.cinema-capability-extension-preview video')?.getAttribute('src'), demos[3].demonstration?.result.src);
     }
   }
 });
@@ -187,7 +200,7 @@ test('a reviewed cinematic short keeps the original playback and video prompt ha
   });
 });
 
-test('Soft Capture appears between the gallery and Prompt Lab only on an enabled HappyWan preview', t => {
+test('Soft Capture leads the shared Create section only on an enabled HappyWan preview', t => {
   const enable = 'MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW';
   const prompt = 'MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_PROMPT';
   const env = [enable, prompt, 'VERCEL_ENV'];
@@ -209,7 +222,9 @@ test('Soft Capture appears between the gallery and Prompt Lab only on an enabled
     const viewModel = { section: examples.section, decision: { examplesLinkHref: galleryPaths[locale] } } as ModelExamplesViewModel;
     const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
       React.createElement(React.Fragment, null,
-        React.createElement(ModelCinematicExamples, { presentation, viewModel, hasRenderedVideos: false }),
+        React.createElement(ModelCinematicCreateSection, { presentation, workspaceHref: '/app?engine=' + slug }),
+        React.createElement(ModelCinematicExamples, { presentation, viewModel, hasRenderedVideos: false,
+          sectionId: presentation.createFilm ? 'rendered-examples' : 'examples' }),
         React.createElement('section', { id: 'prompting' }))));
     return new JSDOM(html).window.document;
   }
@@ -223,15 +238,16 @@ test('Soft Capture appears between the gallery and Prompt Lab only on an enabled
   assert.equal(render('fr', 'happywan-prime').querySelector('#proof-soft-capture'), null);
   for (const locale of locales) {
     const document = render(locale);
-    const film = document.querySelector('#examples .cinema-gallery-bridge + #proof-soft-capture');
-    assert.ok(document.querySelector('#examples + #prompting'));
-    assert.equal(film?.querySelector('h2')?.textContent, 'Soft Capture');
-    assert.equal(film?.querySelector('.cinema-editorial-media--frame video[preload="none"]')?.getAttribute('src'), base + '/video');
+    const film = document.querySelector('#proof-create .cinema-create-editorial figure#proof-soft-capture');
+    assert.ok(document.querySelector('#examples + #rendered-examples + #prompting'));
+    assert.equal(document.querySelector('#proof-create h2')?.textContent, 'Soft Capture');
+    assert.ok(document.querySelector('#proof-create #capabilities [role="tablist"]'));
+    assert.equal(film?.querySelector('.cinema-editorial-media--create video[preload="none"]')?.getAttribute('src'), base + '/video');
     assert.equal(film?.querySelector('video')?.hasAttribute('autoplay'), false);
     assert.equal(film?.querySelector('video')?.hasAttribute('muted'), false);
     assert.equal(film?.querySelector('img[loading="lazy"]')?.getAttribute('src'), base + '/poster');
     assert.equal(film?.querySelector('button[aria-label="' + soundLabels[locale] + ' — Soft Capture"]')?.textContent, soundLabels[locale]);
-    assert.equal(film?.querySelector('dialog'), null, 'Unverified text is never shown as the production prompt');
+    assert.equal(document.querySelector('#proof-create .cinema-create-actions dialog'), null, 'Unverified text is never shown as the production prompt');
   }
 });
 
@@ -342,10 +358,13 @@ test('The Last Pair and the dance preview remain distinct HappyWan Prime example
     const content = parseModelCinematicContent(copy.cinematic, slug);
     const examples = parseModelExamplesContent(copy.examples, slug, locale);
     const presentation = buildCinematicPresentation(content, examples, [], locale)!;
-    const panel = presentation.examples.panels.find(panel => panel.assetIds.includes(shortId));
-    assert.deepEqual(panel?.assetIds, [shortId, 'happywan-prime-create']);
+    const panel = presentation.examples.panels.find(panel => panel.id === 'cinema-shorts');
+    assert.deepEqual(panel?.assetIds, ['happywan-prime-create']);
     const short = presentation.assets.find(asset => asset.id === shortId);
     assert.ok(short?.video && short.videoCreation);
+    assert.equal(presentation.createFilm?.id,shortId);
+    assert.equal(presentation.createFilm?.video,short.video.src);
+    assert.deepEqual(presentation.createFilm?.creation,short.videoCreation);
     assert.equal(short.originalVideoHref, short.video.src);
     assert.equal(short.promptLanguage, 'en');
     assert.equal(short.video.width / short.video.height, 16 / 9);

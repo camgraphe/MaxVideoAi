@@ -320,7 +320,11 @@
             "sourceLabels": [
               "Plano original"
             ],
-            "resultLabel": "Nuevo segmento de tres segundos"
+            "resultLabel": "Nuevo segmento de tres segundos",
+            "continuation": {
+              "previewLabel": "Ver la extensión",
+              "resetLabel": "Restablecer la línea de tiempo"
+            }
           }
         }
       ],
@@ -529,17 +533,21 @@
     "cinematic": {
       "title": "Ejemplos de HappyWan",
       "provenance": "Cada clip publicado indica qué variante lo generó.",
+      "createFilm": {
+        "assetId": "happywan-prime-the-last-pair",
+        "eyebrow": "Crear",
+        "body": "En una pista de patinaje vacía, un hombre sorprende a su compañera con unos patines antiguos de su talla."
+      },
       "panels": [
         {
           "id": "cinema-shorts",
           "layout": "grid",
           "showWhenReady": true,
-          "eyebrow": "Cortometrajes",
-          "title": "Diálogo y coreografía",
-          "body": "Un regalo cambia el ambiente en una pista de patinaje vacía. En un anfiteatro, los pasos de una bailarina ponen las baldosas en movimiento.",
-          "note": "Reproduce cualquiera de los cortos para escuchar su banda sonora original.",
+          "eyebrow": "Cortometraje",
+          "title": "Coreografía",
+          "body": "En un anfiteatro, los pasos de una bailarina ponen las baldosas en movimiento.",
+          "note": "Reproduce el corto para escuchar su banda sonora original.",
           "assetIds": [
-            "happywan-prime-the-last-pair",
             "happywan-prime-create"
           ]
         }

@@ -40,13 +40,16 @@ export const cinematicCapabilitiesSchema = z.object({
     }).strict().optional(),
     demonstration: z.object({
       caption: text, sourceLabels: z.array(text).min(1).max(3), resultLabel: text, textExampleLabel: text.optional(),
+      continuation: z.object({ previewLabel: text, resetLabel: text }).strict().optional(),
     }).strict().optional(),
   }).strict()).min(3).max(4),
   controls: z.object({ title: text, body: text }).strict(),
   handoff: z.object({ title: text, body: text, actions: z.array(action).length(2) }).strict().optional(),
 }).strict()
   .refine(copy => new Set(copy.items.map(item => item.id)).size === copy.items.length, 'Unique workflow sections')
-  .refine(copy => copy.items.every(item => Boolean(item.demonstration) === Boolean(copy.items[0].demonstration)), 'Every demonstrated mode needs reviewed media');
+  .refine(copy => copy.items.every(item => Boolean(item.demonstration) === Boolean(copy.items[0].demonstration)), 'Every demonstrated mode needs reviewed media')
+  .refine(copy => copy.items.every(item => !item.demonstration || (item.id === 'extend') === Boolean(item.demonstration.continuation)),
+    'Only the continuation demonstration has filmstrip controls');
 
 /** Editorial modes must exist in Create. A neighbouring model is always named in the UI. */
 export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabilitiesSchema> | undefined, model: string, locale: AppLocale) {
@@ -59,7 +62,7 @@ export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabil
     const params = new URLSearchParams({ engine: engine.id, mode: value.mode, lang: locale });
     return { ...value, href: `/app?${params}` };
   }
-  return { ...copy, items: copy.items.map(item => {
+  return { ...copy, locale, items: copy.items.map(item => {
     const demo = item.demonstration ? getCapabilityDemoMedia(model, item.id) : undefined;
     if (item.demonstration && item.demonstration.sourceLabels.length !== demo?.sources.length) {
       throw new Error(`Missing exact workflow media or source label: ${model}/${item.id}`);

@@ -321,7 +321,11 @@
             "sourceLabels": [
               "Plan source"
             ],
-            "resultLabel": "Nouveau segment de trois secondes"
+            "resultLabel": "Nouveau segment de trois secondes",
+            "continuation": {
+              "previewLabel": "Prévisualiser la suite",
+              "resetLabel": "Réinitialiser la timeline"
+            }
           }
         }
       ],
@@ -545,8 +549,9 @@
       ],
       "previewFilm": {
         "id": "soft-capture",
+        "placement": "create",
         "title": "Soft Capture",
-        "eyebrow": "Court métrage",
+        "eyebrow": "Créer",
         "body": "Six personnes dérivent à bord d’un cargo. Pour libérer le sas et les sauver, la cheffe d’amarrage doit larguer la seule capsule de secours.",
         "soundLabel": "Voir le film avec le son",
         "dialogueLabel": "Dialogues en anglais"

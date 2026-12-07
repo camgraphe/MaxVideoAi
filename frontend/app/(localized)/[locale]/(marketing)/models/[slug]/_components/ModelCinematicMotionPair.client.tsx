@@ -6,12 +6,13 @@ import { ArrowLeftRight, LoaderCircle, Play, Pause } from 'lucide-react';
 import { usePublicVideoControls } from '@/components/media/usePublicVideoControls';
 import type { CinematicPresentation } from '../_lib/model-page-cinematic-data';
 
-type Clip = { src: string; poster: string; width: number; height: number; durationSeconds: number };
+type Clip = { src: string; poster: string; width: number; height: number; durationSeconds: number; unoptimizedPoster?: boolean };
 
 /** Two unchanged originals, one silent playback control and native-speed time axis. */
-export function ModelCinematicMotionPair({ source, result, sourceLabel, resultLabel, ui, layout = 'pair' }: {
+export function ModelCinematicMotionPair({ source, result, sourceLabel, resultLabel, ui, layout = 'pair', naturalAspect = false }: {
   source: Clip; result: Clip; sourceLabel: string; resultLabel: string; ui: CinematicPresentation['ui'];
   layout?: 'pair' | 'reveal';
+  naturalAspect?: boolean;
 }) {
   const sliderId = useId();
   const [reveal, setReveal] = useState(50);
@@ -57,11 +58,11 @@ export function ModelCinematicMotionPair({ source, result, sourceLabel, resultLa
   }
   return <div className={`cinema-motion-player${layout === 'reveal' ? ' cinema-edit-player' : ''}`} ref={container}>
     {layout === 'reveal' ? <>
-      <div className="cinema-edit-stage">
+      <div className="cinema-edit-stage" style={naturalAspect ? { aspectRatio: source.width / source.height } : undefined}>
         {clips.map(({clip, label, controls, ready, readyNow}, index) => <div className="cinema-edit-layer" key={clip.src} style={index ? {clipPath:`inset(0 0 0 ${reveal}%)`} : undefined}>
           <video ref={controls.videoRef} src={clip.src} preload="none" muted playsInline aria-label={label}
             {...controls.events} onPlaying={event => {controls.events.onPlaying(event); readyNow();}} onEnded={pause} />
-          {!ready || error ? <Image src={clip.poster} alt={label} fill sizes="(min-width: 768px) 48vw, 90vw" loading="lazy" /> : null}
+          {!ready || error ? <Image src={clip.poster} alt={label} fill sizes="(min-width: 768px) 48vw, 90vw" loading="lazy" unoptimized={clip.unoptimizedPoster} /> : null}
         </div>)}
         <span className="cinema-compare-tag cinema-compare-tag--before">{sourceLabel}</span><span className="cinema-compare-tag cinema-compare-tag--after">{resultLabel}</span>
         <span className="cinema-compare-divider" style={{left:`${reveal}%`}} aria-hidden="true"><span><ArrowLeftRight size={20} strokeWidth={1.5} /></span></span>
@@ -84,7 +85,7 @@ export function ModelCinematicMotionPair({ source, result, sourceLabel, resultLa
           <video ref={controls.videoRef} src={clip.src} preload="none" muted playsInline aria-label={label}
             {...controls.events} onPlaying={event => { controls.events.onPlaying(event); readyNow(); }}
             onEnded={pause} />
-          {!ready || error ? <Image src={clip.poster} alt={label} fill sizes="(min-width: 768px) 220px, 44vw" loading="lazy" /> : null}
+          {!ready || error ? <Image src={clip.poster} alt={label} fill sizes="(min-width: 768px) 220px, 44vw" loading="lazy" unoptimized={clip.unoptimizedPoster} /> : null}
         </div>
         <figcaption>{label}</figcaption>
       </figure>)}

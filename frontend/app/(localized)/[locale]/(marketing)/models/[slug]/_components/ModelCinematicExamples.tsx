@@ -12,8 +12,9 @@ import { imageEditorialPresetHref } from '@/lib/image/editorial-presets';
 import { ModelDecisionCopyButton } from './ModelDecisionCopyButton.client';
 import { ModelCinematicPreviewFilm } from './ModelCinematicPreviewFilm';
 
-export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVideos, galleryOnly = false, excludedJobId }: {
+export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVideos, galleryOnly = false, excludedJobId, sectionId }: {
   presentation: CinematicPresentation; viewModel: ModelExamplesViewModel; hasRenderedVideos: boolean; galleryOnly?: boolean; excludedJobId?: string;
+  sectionId?: 'examples' | 'rendered-examples';
 }) {
   const { assets, examples, imageBriefs, ui } = presentation;
   const galleryItems = hasRenderedVideos ? viewModel.decision.items.filter(item => item.id !== excludedJobId
@@ -23,7 +24,7 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
   const emptyGallery = gallery && (preview || !gallery.previewLabel) ? gallery : undefined;
   const showGallery = hasRenderedVideos && (galleryItems.length > 0 || !emptyGallery);
   const proofPanels = galleryOnly ? [] : examples.panels.filter(panel => !panel.placement || panel.placement === 'examples');
-  return <section id={galleryOnly ? 'rendered-examples' : 'examples'} className="cinema-examples" aria-label={examples.title ?? viewModel.section.title}>
+  return <section id={sectionId ?? (galleryOnly ? 'rendered-examples' : 'examples')} className="cinema-examples" aria-label={examples.title ?? viewModel.section.title}>
     {viewModel.anchorId !== 'examples' && viewModel.anchorId !== 'rendered-examples' ? <span id={viewModel.anchorId} /> : null}
     {emptyGallery ? <div className={`cinema-gallery-bridge${preview ? '' : ' cinema-gallery-bridge--text'}`}><div className="cinema-wrap cinema-gallery-bridge-inner">
       {preview ? <figure><Image src={preview.display.url} width={preview.display.width} height={preview.display.height} alt={preview.title} sizes="(min-width: 768px) 200px, 35vw" loading="lazy" /><figcaption>{emptyGallery.previewLabel}</figcaption></figure> : null}
@@ -38,7 +39,8 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
       <p>{examples.provenance}</p>
       <a href={examples.source.href} className="cinema-source-link" target="_blank" rel="noopener noreferrer">{examples.source.label}<CinematicArrow direction="external" /></a>
     </div> : null}
-    {!galleryOnly && presentation.previewFilm ? <ModelCinematicPreviewFilm film={presentation.previewFilm} ui={ui} /> : null}
+    {!galleryOnly && presentation.previewFilm && presentation.previewFilm.placement !== 'create'
+      ? <ModelCinematicPreviewFilm film={presentation.previewFilm} ui={ui} /> : null}
     {proofPanels.map((panel, index) => {
       const selected = panel.assetIds.map(id => assets.find(asset => asset.id === id)!);
       const portrait = panel.layout === 'feature' && selected.length === 1 && selected[0].display.height > selected[0].display.width;

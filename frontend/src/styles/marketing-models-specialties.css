@@ -366,6 +366,19 @@
 .cinema-mode-stills figure { position: relative; flex: 1; min-width: 0; margin: 0; }
 .cinema-mode-stills img { width: 100%; height: auto; border-radius: 5px; }
 /* Keep the submitted frames and the measured output uncropped. */
+.marketing-site .model-cinematic-page .cinema-mode-demo-references{grid-template-rows:none;align-content:start}
+.cinema-mode-demo-still{aspect-ratio:16/9}
+.cinema-mode-demo-asset{min-width:0;margin:0}
+.cinema-mode-demo-asset audio{display:block;width:100%;height:34px}
+.cinema-mode-demo-asset figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;padding-top:5px;font-size:12px;line-height:1.35}
+.cinema-mode-demo-asset figcaption small{color:var(--cinema-muted);white-space:nowrap}
+.marketing-site .model-cinematic-page .cinema-mode-demo .cinema-capability-result .cinema-editorial-media{aspect-ratio:1.35}
+.marketing-site .model-cinematic-page .cinema-mode-demo .cinema-capability-extension-preview .cinema-editorial-media{aspect-ratio:2}
+.cinema-mode-demo-text-proof{order:4;align-self:start;margin-top:12px}
+.marketing-site .model-cinematic-page .cinema-create-visual[id]{scroll-margin-top:126px}
+@media(max-width:700px){
+  .cinema-mode-demo-text-proof{margin-top:0}
+}
 .cinema-mode-comparison { display: grid; grid-template-columns: minmax(76px, 1fr) minmax(0, 4fr); align-items: center; gap: clamp(10px, 1.3vw, 20px); }
 .cinema-mode-inputs { display: grid; gap: 12px; }
 .cinema-mode-comparison figure { margin: 0; min-width: 0; }

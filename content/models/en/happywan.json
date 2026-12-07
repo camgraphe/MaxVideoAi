@@ -321,7 +321,11 @@
             "sourceLabels": [
               "Source clip"
             ],
-            "resultLabel": "New three-second segment"
+            "resultLabel": "New three-second segment",
+            "continuation": {
+              "previewLabel": "Preview extension",
+              "resetLabel": "Reset timeline"
+            }
           }
         }
       ],
@@ -545,8 +549,9 @@
       ],
       "previewFilm": {
         "id": "soft-capture",
+        "placement": "create",
         "title": "Soft Capture",
-        "eyebrow": "Short film",
+        "eyebrow": "Create",
         "body": "Six people are aboard a drifting freighter. To bring it in, the docking chief must release the crew’s only way home.",
         "soundLabel": "Watch the film with sound",
         "dialogueLabel": "English dialogue"
