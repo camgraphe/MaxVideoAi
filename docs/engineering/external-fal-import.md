@@ -177,6 +177,8 @@ Use `happywan` or `happywan-prime` with the exact native Fal endpoint for
 `t2v`, `i2v`, `ref2v`, `v2v` or `extend`. The two variants share the Fal
 queue owner and application, `alibaba/happy-wan`. Use the original submitted
 JSON as `providerInput`. It includes the requested audio toggle and resolution.
+If the I2V submission omits `aspect_ratio`, keep it absent in `providerInput`.
+Fal uses its adaptive default, which appears as Auto when reusing the settings.
 Edit inherits the source duration and omits the Fal `duration` field. Extend
 sets the new segment duration. Both omit the aspect ratio.
 

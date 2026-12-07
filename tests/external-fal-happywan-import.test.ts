@@ -114,6 +114,32 @@ function captured(input: ReturnType<typeof fixture>, intent: object) {
     })) as Record<keyof typeof doc, { utf8: string; sha256: string }> };
 }
 
+test('HappyWan I2V preserves an omitted aspect ratio in the Fal evidence and reuses the provider default', () => {
+  for (const engineId of HAPPYWAN_ENGINE_IDS) {
+    const manifest = fixture(engineId, 'i2v');
+    const opening = reference('start_image_url', 'image', provider.start, '1');
+    const providerInput = { prompt: manifest.providerInput.prompt, resolution: '720p', audio: true,
+      duration: 3, start_image_url: provider.start };
+    const bundle = captured(manifest, { model: engineId, endpoint: manifest.endpoint, payload: providerInput });
+    const evidence = Buffer.from(JSON.stringify(bundle));
+    const input = parseExternalFalImport({ ...manifest, providerInput, references: [opening], evidenceSha256: sha(evidence) });
+    assert.ok(isHappyWanExternalFalImport(input));
+    assert.deepEqual(input.providerInput, providerInput);
+    assert.equal(verifyImportJournal(input, evidence), importDigest(JSON.parse(bundle.files.result.utf8)));
+
+    const asset = { public_id: opening.assetId, url: 'https://media.maxvideoai.com/owner/first.png',
+      mime_type: 'image/png', size_bytes: 300, width: 1278, height: 720 };
+    const settings = happyWanImportSettings(input, [asset], []);
+    assert.equal(settings.core.aspectRatio, 'auto');
+    assert.equal(settings.refs.inputs[0].url, asset.url);
+    assert.deepEqual([settings.refs.inputs[0].width, settings.refs.inputs[0].height], [1278, 720]);
+  }
+
+  const text = fixture('happywan', 't2v');
+  const { aspect_ratio: _aspect, ...providerInput } = text.providerInput;
+  assert.throws(() => parseExternalFalImport({ ...text, providerInput }), /NOT_CANONICAL/);
+});
+
 test('HappyWan accepts the observed separate Fal files and rejects substituted evidence', () => {
   const film = fixture('happywan', 't2v');
   const edit = fixture('happywan-prime', 'v2v');

@@ -64,7 +64,11 @@ export function parseHappyWanExternalFalImport(value: unknown): HappyWanExternal
       name: ref.slotId, type: `${ref.kind}/*`, size: 0 })),
   });
   if (parsed.endpoint !== canonical.model) throw new Error('IMPORT_ENDPOINT_MODE_MISMATCH');
-  if (!isDeepStrictEqual(canonical.requestBody, input)) throw new Error('IMPORT_INPUT_NOT_CANONICAL');
+  // Fal I2V defaults to adaptive when the field is omitted. Keep the recorded body intact.
+  const comparableInput = parsed.mode === 'i2v' && input.aspect_ratio === undefined
+    ? { ...input, aspect_ratio: 'adaptive' }
+    : input;
+  if (!isDeepStrictEqual(canonical.requestBody, comparableInput)) throw new Error('IMPORT_INPUT_NOT_CANONICAL');
   const mappings = parsed.references.map(({ slotId, kind, providerUrl }) => ({ slotId, kind, providerUrl }));
   if (!isDeepStrictEqual(mappings, refs)) throw new Error('IMPORT_REFERENCE_MAPPING_MISMATCH');
   if (parsed.references.some(ref => ref.kind !== 'image' && ref.storedRepresentation)) throw new Error('IMPORT_REFERENCE_TRANSFORM_KIND');
@@ -93,10 +97,11 @@ export function happyWanImportSettings(
   const lastFrameUrl = inputAssets.find(asset => asset.slotId === 'end_image_url')?.url ?? null;
   const urls = (slots: string[]) => inputAssets.flatMap(asset => asset.url && slots.includes(asset.slotId ?? '') ? [asset.url] : []);
   const videoUrls = urls(['video_url', 'reference_video_urls']);
+  const aspectRatio = provider.aspect_ratio ?? (input.mode === 'i2v' ? 'adaptive' : null);
   return {
     prompt: provider.prompt, negativePrompt: null,
     core: { durationSec: provider.duration ?? null, durationOption: provider.duration === undefined ? null : String(provider.duration),
-      resolution: provider.resolution, aspectRatio: provider.aspect_ratio === 'adaptive' ? 'auto' : provider.aspect_ratio ?? null,
+      resolution: provider.resolution, aspectRatio: aspectRatio === 'adaptive' ? 'auto' : aspectRatio,
       audio: provider.audio, fps: null, iterationCount: 1, numFrames: null },
     advanced: { seed: null, extraInputValues: null },
     refs: { inputs: inputAssets, imageUrl: firstFrameUrl, firstFrameUrl, lastFrameUrl, endImageUrl: lastFrameUrl,
