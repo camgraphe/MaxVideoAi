@@ -22,6 +22,7 @@ test('a real external result imports atomically once, privately, with no financi
   t.after(async () => { await getDb().end(); process.env.DATABASE_URL = previousDatabase; await db.cleanup(); });
   await createPaidGenerationTestSchema(db.pool);
   await db.pool.query(`ALTER TABLE app_jobs ADD COLUMN IF NOT EXISTS hidden boolean DEFAULT false;
+    ALTER TABLE app_jobs ALTER COLUMN duration_sec SET NOT NULL;
     CREATE TABLE user_roles(user_id text,role text);
     CREATE TABLE app_admins(user_id text);
     CREATE TABLE media_assets(id text PRIMARY KEY,public_id text UNIQUE,user_id text,kind text,url text,thumb_url text,
@@ -275,11 +276,43 @@ test('a real external result imports atomically once, privately, with no financi
     [['video', 'https://media.maxvideoai.com/ref.mp4'], ['audio', audioUrl]]);
   assert.equal((await db.pool.query('SELECT source_job_id FROM media_assets WHERE public_id=$1', [happyWanInput.videoAssetId])).rows[0].source_job_id,
     happyWanResults[0].jobId);
+  // The job's legacy integer duration follows the measured Edit output. The recipe remains source-driven.
+  const editInput = { ...happyWanInput, engineId: 'happywan', mode: 'v2v', endpoint: 'alibaba/happy-wan/edit-video',
+    providerRequestId: '77777777-7777-4777-8777-777777777777', videoAssetId: 'ma_' + 'b'.repeat(32),
+    providerInput: { prompt: 'Change the set decoration.', resolution: '480p', audio: false, video_url: source.providerUrl },
+    references: [source] };
+  await db.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,thumb_url,mime_type,width,height,size_bytes,source,status)
+    VALUES ('happywan-edit',$1,$2,'video',$3,'https://media.maxvideoai.com/happywan-edit-poster.webp','video/mp4',1280,704,100,'upload','ready')`,
+    [editInput.videoAssetId, owner, videoUrl]);
+  const measuredDuration = 6.525;
+  const editVerified = await verifyExternalFalImport(editInput, { ...deps, verifyEvidence: async () => {
+    const evidence = await happyWanDeps.verifyEvidence();
+    return { ...evidence, referenceProofs: [{ ...evidence.referenceProofs[0], durationSec: 6.49 }],
+      video: { ...evidence.video, hasAudio: false, mediaFacts: { ...evidence.video.mediaFacts, durationSec: measuredDuration,
+        videoDurationSec: measuredDuration, audioDurationSec: null, hasAudio: false, containerDurationSec: measuredDuration } } };
+  } });
+  const applyEdit = () => withDbTransaction(executor => applyExternalFalImport(editVerified, {
+    executor, actorUserId: owner, approvedPlanSha256: editVerified.planSha256 }), { pool: db.pool });
+  const edited = await applyEdit();
+  assert.equal(edited.created, true);
+  assert.equal((await applyEdit()).created, false);
+  const editRow = (await db.pool.query('SELECT * FROM app_jobs WHERE job_id=$1', [edited.jobId])).rows[0];
+  assert.equal(editRow.duration_sec, 7);
+  assert.equal(editRow.settings_snapshot.core.durationSec, null);
+  assert.equal(editRow.settings_snapshot.core.durationOption, null);
+  assert.equal(editRow.settings_snapshot.refs.inputs[0].durationSec, 6.49);
+  assert.deepEqual(editRow.settings_snapshot.externalImport.providerInput, editInput.providerInput);
+  assert.equal(editRow.payment_status, 'external_not_billed');
+  assert.equal(editRow.final_price_cents, null);
+  assert.equal(editRow.pricing_snapshot, null);
+  const editOutput = (await db.pool.query('SELECT duration_sec,metadata FROM job_outputs WHERE id=$1', [edited.outputId])).rows[0];
+  assert.equal(editOutput.duration_sec, 7);
+  assert.equal(editOutput.metadata.mediaFacts.durationSec, measuredDuration);
   for (const table of ['app_receipts','fal_queue_log','provider_attempts','app_generate_metrics','generation_timing_samples'])
     assert.equal((await db.pool.query(`SELECT count(*)::int n FROM ${table}`)).rows[0].n, 0, table);
   // A native job continues contributing normally.
-  await db.pool.query(`INSERT INTO app_jobs(job_id,user_id,engine_id,provider,surface,status,video_url,created_at)
-    VALUES ('native',$1,'flux-3-max','fal','video','completed','real.mp4',now()-interval '2 minutes')`, [owner]);
+  await db.pool.query(`INSERT INTO app_jobs(job_id,user_id,engine_id,provider,surface,status,video_url,duration_sec,created_at)
+    VALUES ('native',$1,'flux-3-max','fal','video','completed','real.mp4',5,now()-interval '2 minutes')`, [owner]);
   assert.equal((await db.pool.query('SELECT count(*)::int n FROM generation_timing_samples')).rows[0].n, 1);
   assert.equal((await db.pool.query(`SELECT count(*)::int n FROM app_jobs WHERE ${applicationJobSql()}`)).rows[0].n, 1);
   assert.equal(Number((await loadEngineUsageRows())[0].render_count), 1);

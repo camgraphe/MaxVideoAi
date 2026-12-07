@@ -180,11 +180,15 @@ export async function applyExternalFalImport(verified: VerifiedImport, options: 
   }
   const snapshot = settingsForImport(verified);
   const video = verified.evidence.video;
+  // HappyWan Edit inherits source timing. Only the legacy display column needs an integer.
+  const jobDurationSec = isHappyWanExternalFalImport(input) && input.mode === 'v2v'
+    ? Math.round(video.mediaFacts.durationSec)
+    : snapshot.core.durationSec;
   await executor.query(`INSERT INTO app_jobs(job_id,user_id,surface,engine_id,engine_label,duration_sec,prompt,thumb_url,video_url,preview_video_url,
     aspect_ratio,has_audio,provider,provider_job_id,status,progress,settings_snapshot,visibility,indexable,provisional,
     payment_status,final_price_cents,pricing_snapshot,cost_breakdown_usd,currency)
     VALUES ($1,$2,'video',$3,$12,$4,$5,$6,$7,$13,$8,$9,'fal',$10,'completed',100,$11::jsonb,'private',false,false,
-      'external_not_billed',NULL,NULL,NULL,NULL)`, [plan.jobId,input.ownerUserId,input.engineId,snapshot.core.durationSec,
+      'external_not_billed',NULL,NULL,NULL,NULL)`, [plan.jobId,input.ownerUserId,input.engineId,jobDurationSec,
     input.providerInput.prompt ?? '',assets[0].thumb_url,assets[0].url,snapshot.core.aspectRatio,video.hasAudio,input.providerRequestId,JSON.stringify(snapshot),engineLabels[input.engineId],isKlingExternalFalImport(input) ? input.media.preview.url : null]);
   await upsertJobOutputs([{ id: outputId, jobId: plan.jobId, userId: input.ownerUserId, kind: 'video', url: assets[0].url,
     storageUrl: assets[0].url, thumbUrl: assets[0].thumb_url, previewUrl: isKlingExternalFalImport(input) ? input.media.preview.url : null, mimeType: 'video/mp4',
