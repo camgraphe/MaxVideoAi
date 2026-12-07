@@ -23,7 +23,9 @@ export function ExampleGalleryCard({video,locale,altText,detailsCtaLabel,priorit
   requested,frame,onVisibility,onIntent,onOpen,priceSlot}:Props) {
   const cardRef=useRef<HTMLDivElement>(null);
   const {videoRef,playbackAttempt,events,videoReady}=useExampleCardPlayback(video.previewVideoUrl??null,requested,false);
-  const watchAnchorText=buildWatchAnchorText(locale,video);
+  const isReview=isHappyWanGalleryReviewWatchPath(video.href);
+  const watchLabel=locale==='fr'?'Voir la vidéo':locale==='es'?'Ver el vídeo':'Watch video';
+  const watchAnchorText=isReview?`${watchLabel} · ${video.sourcePromptExcerpt ?? video.engineLabel}`:buildWatchAnchorText(locale,video);
   const ratio=galleryVideoRatio(video);
   // The desktop vw branch makes Next include small srcset widths; CSS caps portrait cards at ratio × 340px.
   const posterSizes=frame==='lead'?'(max-width: 767px) 100vw, 55vw'
@@ -37,7 +39,7 @@ export function ExampleGalleryCard({video,locale,altText,detailsCtaLabel,priorit
     observer.observe(node);return ()=>{observer.disconnect();onVisibility(video.id,false);};
   },[video.id,onVisibility]);
   const open=(event:MouseEvent<HTMLAnchorElement>)=>{
-    if(!onOpen||isHappyWanGalleryReviewWatchPath(video.href)||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+    if(!onOpen||isReview||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
     event.preventDefault();onOpen(video);
   };
   return <div ref={cardRef} className={styles.card} data-frame={frame} style={frame?undefined:{aspectRatio:ratio}}
@@ -59,7 +61,7 @@ export function ExampleGalleryCard({video,locale,altText,detailsCtaLabel,priorit
         {video.sourcePromptExcerpt ? <span className={styles.promptExcerpt} data-example-prompt>{video.sourcePromptExcerpt}</span> : null}
         {priceSlot !== undefined ? <span className={styles.priceSlot}>{priceSlot}</span>
           : video.priceLabel && <span>{video.priceLabel}</span>}
-        <p aria-hidden="true" className={styles.detailLabel}>{detailsCtaLabel} ↗</p>
+        <p aria-hidden="true" className={styles.detailLabel}>{isReview?watchLabel:detailsCtaLabel} ↗</p>
       </span>
       {video.hasAudio?<span className="sr-only">{audioAvailableLabel}</span>:null}
     </Link>

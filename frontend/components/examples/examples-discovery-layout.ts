@@ -1,12 +1,13 @@
 import { EXAMPLE_OPENING_RATIO_TOLERANCE, getAspectRatioFromDimensions, getAspectRatioNumber } from '@/lib/aspect';
-type FramedVideo = {id: string; aspectRatio?: string | null; outputWidth?: number | null; outputHeight?: number | null};
+import { isHappyWanGalleryReviewWatchPath } from '@/lib/happywan-gallery-review-paths';
+type FramedVideo = {id: string; href?: string; aspectRatio?: string | null; outputWidth?: number | null; outputHeight?: number | null};
 export function galleryVideoRatio(video: FramedVideo, fallback=16/9): number {
   const dimensions = getAspectRatioFromDimensions(video.outputWidth,video.outputHeight);
   return dimensions ? dimensions.width/dimensions.height : getAspectRatioNumber(video.aspectRatio,fallback);
 }
 /** Opening selection stays inside this page. The remaining sequence never changes. */
 export function buildGalleryOpening<T extends FramedVideo>(videos: T[], enabled: boolean): {opening:T[];rest:T[]} {
-  if(!enabled) return {opening:[],rest:videos};
+  if(!enabled || videos.some(video => video.href && isHappyWanGalleryReviewWatchPath(video.href))) return {opening:[],rest:videos};
   const opening:T[]=[];
   for(const ratio of [16/9,9/16,16/9,16/9]) {
     const item=videos.find(video=>!opening.includes(video)&&Math.abs(galleryVideoRatio(video,NaN)/ratio-1)<=EXAMPLE_OPENING_RATIO_TOLERANCE);

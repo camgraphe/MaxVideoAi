@@ -6,6 +6,7 @@ import { quoteCurrentExamplePrice } from '../frontend/server/current-example-pri
 import type { GalleryVideo } from '../frontend/server/videos-normalization';
 import { shouldHandleLocale } from '../frontend/lib/middleware/routing-locale';
 import { HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX, isHappyWanGalleryReviewWatchPath } from '../frontend/lib/happywan-gallery-review-paths';
+import { buildGalleryOpening } from '../frontend/components/examples/examples-discovery-layout';
 
 const approvedOrigin = 'https://maxvideoai-fixture-camgraphes-projects.vercel.app';
 const unrelatedDb = 'postgresql://fixture:fixture@unrelated-pooler.example.com/neondb?sslmode=require';
@@ -22,6 +23,16 @@ test('the protected watch path bypasses marketing locale rewrites', () => {
   assert.equal(isHappyWanGalleryReviewWatchPath('/review/happywan/hwr_' + '1'.repeat(32)), false);
   assert.equal(shouldHandleLocale(path), false);
   assert.equal(shouldHandleLocale('/review/another-project'), true);
+});
+
+test('the portrait Train stays first when reviewed landscapes would fill the automatic opening', () => {
+  const films = [
+    { id: 'train', href: '/video/train', aspectRatio: '9:16' },
+    { id: 'confirmed', href: '/video/confirmed', aspectRatio: '16:9' },
+    { id: 'review', href: HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX + 'hwr_' + '1'.repeat(32), aspectRatio: '16:9' },
+    { id: 'later', href: '/video/later', aspectRatio: '16:9' },
+  ];
+  assert.deepEqual(buildGalleryOpening(films, true), { opening: [], rest: films });
 });
 
 test('the public film keeps its identity and gets one loop, while private siblings remain non-indexable', () => {
