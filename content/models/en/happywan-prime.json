@@ -382,7 +382,8 @@
         "label": "Alibaba model documentation",
         "href": "https://www.alibabacloud.com/help/en/model-studio/video-generate-edit-model/"
       },
-      "referencesTitle": "Direct each input"
+      "referencesTitle": "Direct each input",
+      "showPromptLibrary": true
     },
     "recipe": {
       "label": "Directing Runaway Sun",
@@ -413,39 +414,68 @@
     },
     "tabs": [
       {
-        "id": "create",
-        "label": "Create a scene",
-        "title": "Create a scene",
-        "description": "Set up the location and resolve the action in three beats.",
-        "copy": "A ferry terminal at blue hour. Track beside a bicycle courier as she rides past puddles toward a lit ticket booth. She brakes at the window, hands a small kraft parcel to the attendant, and waits while the gate slides shut. Hold on her hands releasing the parcel. Use tire hiss on wet pavement, a single ferry bell and the gate motor.",
+        "id": "create-text",
+        "label": "Text to video",
+        "title": "Two Seconds Early",
+        "description": "A daylight mystery built around a reflection that moves early.",
+        "copy": "Create a complete 27-second live-action mystery in a bright, present-day Denver office atrium. The only anomaly is in one tall pane of glass. Celia, in a cream commuter jacket, approaches it holding a cobalt envelope. Her free hand stays down while its reflection rises, open-palm, a beat before the real hand moves. She stops. The reflection completes its turn anyway, looks just past her shoulder and silently mouths “Wait.” Let us see exactly which movements agree and which ones diverge. At the other end of the atrium a man in a charcoal coat is about to leave a matching cobalt envelope on the wrong bench. Celia sees him without turning, in the glass. She calls, “You’re looking for me.” He checks the envelope, then asks, “Have we met?” She waits for her reflection to smile first. “Give it a second.” Finish when her real smile catches up. Clear eye lines, honest glass reflections, daylight, dry footsteps and natural American English. Let the timing of the performances choose the cuts.",
+        "language": "en"
+      },
+      {
+        "id": "create-image",
+        "label": "Image to video",
+        "title": "Two Lost Gloves",
+        "description": "Connect two supplied frames in a handmade animated comedy.",
+        "copy": "Animate the supplied opening and closing images as the two ends of a 15-second handmade stop-motion short. In the first image, two small mismatched felt gloves hang on opposite sides of a contemporary coin laundry. Keep the mustard left glove, striped blue right glove, the paired washing machines and their positions. In the final image, the two gloves sit together on the sill, pinkies hooked. Make the distance between those images the story. The blue glove taps its fingers against a machine. The mustard glove repeats the rhythm at the other end. They hop closer by taking turns, one using the edge of a basket, the other walking its fingertips along a tabletop. Both try to climb onto the sill at once and get in each other’s way. One goes still, offers a pinkie, and the other accepts. End in the supplied composition and hold long enough to read the gesture. Felt fibers, clear miniature scale, practical light and tactile tap-rustle sounds. No speech.",
         "language": "en"
       },
       {
         "id": "references",
-        "label": "Give references a role",
-        "title": "Give references a role",
-        "description": "Add your own permitted images, video and audio.",
-        "copy": "Use Image 1 for the cyclist’s jacket and bicycle. Use Video 1 for the lateral tracking motion. Use Audio 1 for the slow rhythm and dock ambience. Set the scene at a lit ferry terminal at blue hour. End on the handoff at the booth.",
+        "label": "References",
+        "title": "One Color Left",
+        "description": "Assign a different role to a character photo, a motion clip and a beat.",
+        "copy": "Create a 19-second live-action short at a colorful neighborhood mural unveiling in present-day Cleveland. Use the supplied portrait to preserve the painter’s recognizable face, haircut and overalls. Use the supplied motion clip for the weight and timing of a two-handed downward pull. Use the supplied audio track for the pulse of the action; keep dialogue clear above it. The painter goes up to the enormous wall beside her former teacher, who has quietly brought a small untouched can. Hold the red handle in the painter’s real grip. She pulls down a masking sheet in a single broad action, revealing a beautifully painted city with one clean band of pale sidewalk along the bottom. The teacher takes a half step forward. “You left a gap.” She steps back far enough to take in the whole wall. “That’s where the people go.” A few visitors’ silhouettes appear along the foot of the wall, their shadows briefly completing it. Keep the graphic reveal, faces and the natural American dialogue readable.",
         "language": "en"
       },
       {
         "id": "modify",
-        "label": "Revise a source clip",
-        "title": "Revise a source clip",
-        "description": "Select the original video in Modify.",
-        "copy": "In the source clip, warm only the light inside the ticket booth. Keep the cyclist, parcel, wet pavement, camera path and timing consistent. Preserve the blue light outside the booth.",
+        "label": "Modify",
+        "title": "A Lamp for Mom",
+        "description": "Change one prop’s material while preserving the original performance.",
+        "copy": "Edit the supplied clip of an adult daughter giving a handmade table lamp to her mother. Replace only the white ceramic outer shade with thin brushed copper of exactly the same shape. Use a fine matte grain and a small realistic reflection that moves with the shade as the mother turns it. When a hand overlaps it, keep that hand in front, with the original fingers, shadows and timing. Keep the lamp base, switch and cord, and the warm level of the light she turns on. Preserve both people, expressions, dialogue, room tone, camera, cuts, duration and composition. The reveal still happens at the original moment she switches the lamp on. In the final close view, the shade should still look like the mother can lift it with one hand. The warm reflection belongs on the new copper only; leave skin, upholstery and the daylight window as in the source.",
         "language": "en"
       },
       {
         "id": "extend",
-        "label": "Continue a source clip",
-        "title": "Continue a source clip",
-        "description": "Select the source in Extend and set the duration for the new segment.",
-        "copy": "Continue from the cyclist at the booth. After the gate closes, the attendant puts the parcel down and switches off the booth light. Hold the same camera height and blue-hour light. Continue the ferry ambience into the new segment.",
+        "label": "Extend",
+        "title": "After the First Note",
+        "description": "Continue a movement and carry its sound across the edit.",
+        "copy": "Generate the next 12 seconds of the supplied clip of a cellist playing under a concrete overpass in Houston. Begin at the actual last frame, with the same direction of bow travel, hand positions, framing and daylight. Carry the last audible cello note straight across the join. As the long stroke comes to rest, let the camera drift just enough to reveal a retired city bus driver sitting a few feet away, humming the next note of the tune. The young cellist looks up without lowering the instrument. “I forgot what came next.” He taps his thumb against a paper coffee cup and says, “You used to make me sing it.” She puts the bow back on the string, takes the note from him and plays the next phrase. Keep the setting, clothes, ambient traffic, pacing and scale of the source. Keep their few spoken words natural American English. End as she takes up the tune he is humming.",
         "language": "en"
       }
     ],
-    "tabNotes": [],
+    "tabNotes": [
+      {
+        "tabId": "create-text",
+        "body": "Start from text. Try 27 s in 16:9 with sound."
+      },
+      {
+        "tabId": "create-image",
+        "body": "Upload a start and an end image with the same gloves and laundromat. Try 15 s with sound."
+      },
+      {
+        "tabId": "references",
+        "body": "Attach a portrait of your painter, a clip showing a broad downward pull, and a beat you can use. Try 19 s with sound."
+      },
+      {
+        "tabId": "modify",
+        "body": "Use your clip of a lamp being turned in someone’s hands. Keep the original duration."
+      },
+      {
+        "tabId": "extend",
+        "body": "Use your clip ending mid-bow on a cellist. Request a 12 s continuation."
+      }
+    ],
     "globalPrinciples": [
       "Describe visible changes in the order they happen.",
       "Give each source a clear role and use media you have permission to process.",

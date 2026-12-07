@@ -43,7 +43,10 @@ const galleryPaths = { en: '/examples/happywan', fr: '/fr/galerie/happywan', es:
 const read = (locale: string, slug: string) => JSON.parse(readFileSync(`content/models/${locale}/${slug}.json`, 'utf8'));
 
 test('HappyWan pages opt into the cinematic template and use the exact localized variant and modes', () => {
+  const promptIds = ['create-text', 'create-image', 'references', 'modify', 'extend'];
+  const englishTemplatesByModel = new Map<string, string[]>();
   for (const locale of locales) {
+    const localizedTitles = new Set<string>();
     for (const slug of models) {
       const copy = read(locale, slug);
       const engine = getFalEngineById(slug);
@@ -64,11 +67,20 @@ test('HappyWan pages opt into the cinematic template and use the exact localized
         assert.equal(destination.searchParams.get('engine'), slug);
         assert.equal(destination.searchParams.get('lang'), locale);
       }
-      assert.equal(prompts.tabs.length, 4);
+      assert.equal(prompts.section.showPromptLibrary, true);
+      assert.deepEqual(prompts.tabs.map(tab => tab.id), promptIds);
+      assert.deepEqual(prompts.tabNotes.map(note => note.tabId), promptIds);
       assert.ok(prompts.tabs.every(tab => !tab.matchPublicExample));
-      assert.ok(prompts.tabs.every(tab => tab.language === locale));
+      assert.ok(prompts.tabs.every(tab => tab.language === 'en' && tab.description));
+      const templates = prompts.tabs.map(tab => tab.copy);
+      const firstTemplates = englishTemplatesByModel.get(slug);
+      if (firstTemplates) assert.deepEqual(templates, firstTemplates);
+      else englishTemplatesByModel.set(slug, templates);
+      for (const tab of prompts.tabs) localizedTitles.add(tab.title);
     }
+    assert.equal(localizedTitles.size, models.length * promptIds.length);
   }
+  assert.equal(new Set([...englishTemplatesByModel.values()].flat()).size, models.length * promptIds.length);
 });
 
 test('a cinematic video text hero and gallery link render without presenting another model as proof', () => {

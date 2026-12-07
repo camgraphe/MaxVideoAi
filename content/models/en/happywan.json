@@ -384,7 +384,8 @@
         "label": "Alibaba model documentation",
         "href": "https://www.alibabacloud.com/help/en/model-studio/video-generate-edit-model/"
       },
-      "referencesTitle": "Direct each input"
+      "referencesTitle": "Direct each input",
+      "showPromptLibrary": true
     },
     "recipe": {
       "label": "Directing Last Coin",
@@ -415,39 +416,68 @@
     },
     "tabs": [
       {
-        "id": "create",
-        "label": "Create a scene",
-        "title": "Create a scene",
-        "description": "Set up the location and resolve the action in three beats.",
-        "copy": "A ferry terminal at blue hour. Track beside a bicycle courier as she rides past puddles toward a lit ticket booth. She brakes at the window, hands a small kraft parcel to the attendant, and waits while the gate slides shut. Hold on her hands releasing the parcel. Use tire hiss on wet pavement, a single ferry bell and the gate motor.",
+        "id": "create-text",
+        "label": "Text to video",
+        "title": "Out in the Light",
+        "description": "Two greenhouse workers decide what a visiting funder should see first.",
+        "copy": "Create a 20-second live-action short in a neighborhood greenhouse in present-day Oregon. The morning before a funding visit, Avery carries a tray of healthy seedlings toward the bright aisle. A groundskeeper emerges from the back with a tray of wilted plants and starts to slide it under a bench. Follow their movement at bench height, with mint-green framing, soft sunlight and water ticking into the drainage trays.\n\nAvery asks, “Why are those going under the bench?” He replies, “They’re coming to see what’s working.” She looks over the empty planting beds. “Then they should see what we’re waiting on.” She takes his end of the wilted tray and they carry it into the light together. Hold on the real shift of weight between them. Use natural American English, close footsteps, leaves brushing sleeves and the scrape of the tray settling on the table.",
+        "language": "en"
+      },
+      {
+        "id": "create-image",
+        "label": "Image to video",
+        "title": "One More Pass",
+        "description": "A moment at an aquarium shifts from taking a picture to sharing the view.",
+        "copy": "Start from the supplied image of two adult coworkers at the glass of a public aquarium after closing. One wears a dark orange sweater, the other a plain navy coat. Preserve their faces, clothing, positions, the vertical seam in the glass and the tank’s cool light. Let the visitor lower her phone as the employee reaches for the lights. Move slowly along the glass so their reflections drift together while the animals remain behind the pane.\n\nThe visitor says, “I don’t need a photo. I know what she looks like.” The employee leaves the lights on. “Then stay until she comes back around.” A ray crosses the tank from their left and both turn to follow it. Hold the change in their posture. Let the pump hum, soft shoe scuffs and their natural American English fill the space.",
         "language": "en"
       },
       {
         "id": "references",
-        "label": "Give references a role",
-        "title": "Give references a role",
-        "description": "Add your own permitted images, video and audio.",
-        "copy": "Use Image 1 for the cyclist’s jacket and bicycle. Use Video 1 for the lateral tracking motion. Use Audio 1 for the slow rhythm and dock ambience. Set the scene at a lit ferry terminal at blue hour. End on the handoff at the booth.",
+        "label": "References",
+        "title": "Made for That Hand",
+        "description": "A reference image defines the workshop, a guide clip sets the camera’s movement, and a sound reference establishes the room.",
+        "copy": "Set a 16-second live-action scene in a sunny community pottery workshop in Michigan. Use Image 1 for two fictional adult potters and their aprons, the worktable and the window light. Use Video 1 for the slow lateral camera move along the table as one person hands a cup to the other. Use Audio 1 for the workshop’s close room tone, a soft footstep and the click of ceramic on wood.\n\nOne potter picks up a cup with an angled handle and reaches toward the seconds shelf. “The handle came out crooked.” Her coworker takes it in his bent fingers. “Try it this way.” He settles the handle against his hand and lifts it comfortably. “That’s the first one I haven’t had to fight.” Follow her glance from his grip to the shelf of finished work. She clears a place for the cup there. Keep the exchange quiet and natural, in American English.",
         "language": "en"
       },
       {
         "id": "modify",
-        "label": "Revise a source clip",
-        "title": "Revise a source clip",
-        "description": "Select the original video in Modify.",
-        "copy": "In the source clip, warm only the light inside the ticket booth. Keep the cyclist, parcel, wet pavement, camera path and timing consistent. Preserve the blue light outside the booth.",
+        "label": "Modify",
+        "title": "The Return Counter",
+        "description": "Change one wall panel while keeping the handoff and performances readable.",
+        "copy": "Edit Video 1, an uninterrupted original shot at a small instrument repair counter. Change the single pale acoustic panel on the back wall to a matte, deep petrol blue. Keep its original dimensions, seams, surface texture and placement. Carry the color cleanly behind the moving silhouettes while maintaining the practical light on the two adults and the existing reflections across the counter.\n\nFollow the exact original action and timing as the repairer slides a violin case toward its owner, the owner tests the latch and both pause before she takes the case. Keep their expressions, hand contact, clothing, the case and the violin as recorded. Preserve the existing camera movement and framing, along with the source dialogue and room sound if present. The blue panel should remain readable throughout the same exchange, including when a shoulder briefly covers part of it.",
         "language": "en"
       },
       {
         "id": "extend",
-        "label": "Continue a source clip",
-        "title": "Continue a source clip",
-        "description": "Select the source in Extend and set the duration for the new segment.",
-        "copy": "Continue from the cyclist at the booth. After the gate closes, the attendant puts the parcel down and switches off the booth light. Hold the same camera height and blue-hour light. Continue the ferry ambience into the new segment.",
+        "label": "Extend",
+        "title": "The Next Page",
+        "description": "Carry a moving doorway shot straight into a new exchange on the courthouse steps.",
+        "copy": "Continue directly from Video 1. Its final moment follows an adult woman already pushing a glass revolving door outward from a contemporary American courthouse, folded papers in her left hand. Resume that rotation, her pace, the camera’s distance and the light falling through the glass. Carry the same movement onto the broad plaza. She takes two steps toward the street and notices another adult woman waiting on the steps.\n\n“I didn’t know you stayed.” The other woman answers, “They only let one of us speak.” The first unfolds her papers, sits beside her and offers a page. “Then you get the next page.” Let the camera come to rest when the page changes hands. Keep the door’s soft rush of air and the plaza sounds under their natural American English. Deliver the new continuation segment.",
         "language": "en"
       }
     ],
-    "tabNotes": [],
+    "tabNotes": [
+      {
+        "tabId": "create-text",
+        "body": "Start with text alone. Try 20 seconds at 720p in 16:9 with sound enabled."
+      },
+      {
+        "tabId": "create-image",
+        "body": "Attach one first frame showing both adults beside the aquarium glass. Try 14 seconds at 720p with sound, using the image’s framing."
+      },
+      {
+        "tabId": "references",
+        "body": "Attach a workshop image, a 4–6 second guide clip with a slow lateral move, and 4–6 seconds of workshop ambience as WAV or MP3. Try a 16-second 720p output with sound."
+      },
+      {
+        "tabId": "modify",
+        "body": "Attach the original shot of the handoff with the pale panel visible behind it. Modify inherits the source clip’s verified duration."
+      },
+      {
+        "tabId": "extend",
+        "body": "Attach a source clip that ends midway through the revolving door’s turn, with the woman and the folded papers visible. Set 12 seconds for the new segment in 720p with sound."
+      }
+    ],
     "globalPrinciples": [
       "Describe visible changes in the order they happen.",
       "Give each source a clear role and use media you have permission to process.",
