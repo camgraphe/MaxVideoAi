@@ -320,7 +320,7 @@
             "sourceLabels": [
               "Plano original"
             ],
-            "resultLabel": "Nuevo segmento de tres segundos",
+            "resultLabel": "Nuevo tramo · 3 s",
             "continuation": {
               "previewLabel": "Ver la extensión",
               "resetLabel": "Restablecer la línea de tiempo"

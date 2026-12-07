@@ -320,7 +320,7 @@
             "sourceLabels": [
               "Source clip"
             ],
-            "resultLabel": "New three-second segment",
+            "resultLabel": "New clip · 3 s",
             "continuation": {
               "previewLabel": "Preview extension",
               "resetLabel": "Reset timeline"

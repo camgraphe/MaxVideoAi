@@ -321,7 +321,7 @@
             "sourceLabels": [
               "Plan source"
             ],
-            "resultLabel": "Nouveau segment de trois secondes",
+            "resultLabel": "Segment · 3 s",
             "continuation": {
               "previewLabel": "Prévisualiser la suite",
               "resetLabel": "Réinitialiser la timeline"
