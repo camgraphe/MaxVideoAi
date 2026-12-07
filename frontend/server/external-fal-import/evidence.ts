@@ -1,10 +1,12 @@
-import { isKlingExternalFalImport } from './kling-v4';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
+import { getHappyWanInputVideoDurationSec, HAPPYWAN_MAX_DURATION_SEC, isHappyWanSourceDuration } from '@/lib/happywan';
+import { isHappyWanExternalFalImport } from './happywan';
+import { isKlingExternalFalImport } from './kling-v4';
 import { canonicalImportJson, importDigest, type ExternalFalImport } from './contract';
 import type { ImportAsset, ImportEvidence } from '../external-fal-import';
-import { probeExternalImportVideo } from './probe';
-import { verifyExternalReferenceCopies } from './reference-copies';
+import { probeExternalImportHappyWanAudio, probeExternalImportVideo } from './probe';
+import { verifyExternalReferenceCopies, type ExternalReferenceProof } from './reference-copies';
 import { createOwnedMediaReadUrl } from '../owned-media-read-access';
 import { readExternalFalRecordedFiles } from './recorded-files';
 
@@ -114,14 +116,16 @@ export async function verifyExternalFalEvidence(input: ExternalFalImport, assets
   const fetcher = options.fetcher ?? fetch;
   const readUrl = options.readUrl ?? createOwnedMediaReadUrl;
   const video = assets.find(asset => asset.public_id === input.videoAssetId)!;
-  const maximum = isKlingExternalFalImport(input) ? 300 * 1024 * 1024 : MAX_MEDIA_BYTES;
+  const isHappyWan = isHappyWanExternalFalImport(input);
+  const isKling = isKlingExternalFalImport(input);
+  const maximum = isKling || isHappyWan ? 300 * 1024 * 1024 : MAX_MEDIA_BYTES;
   const providerBytes = await readBytes(providerVideoUrl, fetcher, maximum);
   assertDigest(providerBytes, input.videoSha256, 'provider-video');
   const durableBytes = await readBytes(await readUrl({ url: video.url, userId: input.ownerUserId }), fetcher, maximum);
   assertDigest(durableBytes, input.videoSha256, 'durable-video');
   const posterBytes = await readBytes(await readUrl({ url: video.thumb_url!, userId: input.ownerUserId }), fetcher, 8 * 1024 * 1024);
   let display: ImportEvidence['display'];
-  if (isKlingExternalFalImport(input)) {
+  if (isKling) {
     if (video.thumb_url !== input.media.poster.url || video.preview_url !== input.media.preview.url
       || [input.media.poster.url, input.media.preview.url].includes(video.url)) throw new Error('IMPORT_KLING_PREVIEW_OR_POSTER_MISMATCH');
     assertDigest(posterBytes, input.media.poster.sha256, 'poster');
@@ -137,24 +141,53 @@ export async function verifyExternalFalEvidence(input: ExternalFalImport, assets
       preview: { ...input.media.preview, width: preview.width, height: preview.height, hasAudio: preview.hasAudio,
         durationSec: preview.mediaFacts.durationSec, sizeBytes: previewBytes.length } };
   }
-  const referenceProofs = [];
+  if (isHappyWan) {
+    const poster = sharp(posterBytes, { failOn: 'error', limitInputPixels: 40_000_000 });
+    const metadata = await poster.metadata();
+    if (!metadata.width || !metadata.height || (metadata.pages ?? 1) !== 1 || !['webp', 'png', 'jpeg'].includes(metadata.format ?? '')) {
+      throw new Error('IMPORT_HAPPYWAN_POSTER_INVALID');
+    }
+    await poster.raw().toBuffer();
+  }
+  const referenceProofs: ExternalReferenceProof[] = [];
   let referenceVideoDuration = 0;
   for (const reference of input.references) {
     const asset = assets.find(candidate => candidate.public_id === reference.assetId)!;
-    const isVideo = isKlingExternalFalImport(input) && 'kind' in reference && reference.kind === 'video';
-    const referenceMaximum = isVideo ? 300 * 1024 * 1024 : isKlingExternalFalImport(input) ? 30 * 1024 * 1024 : 20 * 1024 * 1024;
-    const original = await readBytes(providerMediaUrl(reference.providerUrl), fetcher, referenceMaximum);
-    const stored = await readBytes(await readUrl({ url: asset.url, userId: input.ownerUserId }), fetcher, referenceMaximum);
-    if (isVideo) {
+    const kind = 'kind' in reference ? reference.kind : 'image';
+    const limitMb = isHappyWan ? { video: 100, audio: 15, image: 30 }[kind]
+      : isKling ? (kind === 'video' ? 300 : 30) : 20;
+    const original = await readBytes(providerMediaUrl(reference.providerUrl), fetcher, limitMb * 1024 * 1024);
+    const stored = await readBytes(await readUrl({ url: asset.url, userId: input.ownerUserId }), fetcher, limitMb * 1024 * 1024);
+    const proof = await verifyExternalReferenceCopies(reference, original, stored);
+    if (isHappyWan && Number(asset.size_bytes) !== stored.length) throw new Error('IMPORT_HAPPYWAN_REFERENCE_SIZE_MISMATCH');
+    if (isHappyWan && kind === 'video') {
+      const measured = await probeExternalImportVideo(stored, { url: asset.url, sha256: reference.sha256, sizeBytes: stored.length }, 'source');
+      proof.durationSec = measured.mediaFacts.videoDurationSec ?? measured.mediaFacts.durationSec;
+      proof.fps = 'fps' in measured ? measured.fps : undefined;
+      proof.width = measured.width;
+      proof.height = measured.height;
+    }
+    if (isHappyWan && kind === 'audio') {
+      proof.durationSec = await probeExternalImportHappyWanAudio(stored);
+      if (!isHappyWanSourceDuration(proof.durationSec)) throw new Error('IMPORT_HAPPYWAN_AUDIO_DURATION_LIMIT');
+    }
+    if (isKling && 'kind' in reference && reference.kind === 'video') {
       const measured = await probeExternalImportVideo(stored, { url: asset.url, sha256: reference.sha256, sizeBytes: stored.length });
       const maximumSeconds = input.engineId === 'kling-v4-flash' ? (reference.slotId.startsWith('elements.') ? 8.05 : 20.05) : 30.05;
       if (measured.mediaFacts.durationSec < 3 || measured.mediaFacts.durationSec > maximumSeconds) throw new Error('IMPORT_KLING_SOURCE_VIDEO_DURATION_LIMIT');
       referenceVideoDuration += measured.mediaFacts.durationSec;
     }
-    referenceProofs.push(await verifyExternalReferenceCopies(reference, original, stored));
+    referenceProofs.push(proof);
   }
-  if (isKlingExternalFalImport(input) && input.mode === 'ref2v' && referenceVideoDuration > (input.engineId === 'kling-v4-flash' ? 20 : 30)) throw new Error('IMPORT_KLING_REFERENCE_VIDEO_DURATION_LIMIT');
-  const measured = await probeExternalImportVideo(durableBytes, { url: video.url, sha256: input.videoSha256, sizeBytes: durableBytes.length });
+  if (isKling && input.mode === 'ref2v' && referenceVideoDuration > (input.engineId === 'kling-v4-flash' ? 20 : 30)) throw new Error('IMPORT_KLING_REFERENCE_VIDEO_DURATION_LIMIT');
+  if (isHappyWan) {
+    const durations = input.references.map((reference, index) => ({ kind: reference.kind, durationSec: referenceProofs[index].durationSec }));
+    getHappyWanInputVideoDurationSec(durations);
+    const audioDuration = durations.reduce((total, reference) => total + (reference.kind === 'audio' ? reference.durationSec ?? 0 : 0), 0);
+    if (audioDuration > HAPPYWAN_MAX_DURATION_SEC + 1e-8) throw new Error('IMPORT_HAPPYWAN_REFERENCE_AUDIO_DURATION_LIMIT');
+  }
+  const measured = await probeExternalImportVideo(durableBytes, { url: video.url, sha256: input.videoSha256, sizeBytes: durableBytes.length },
+    isHappyWan ? 'output' : undefined);
   if (display && display.preview.durationSec > measured.mediaFacts.durationSec + 0.1) throw new Error('IMPORT_KLING_PREVIEW_LONGER_THAN_ORIGINAL');
   return { ...(display ? { display } : {}), referenceProofs, providerResultSha256, providerVideoUrl, verifiedAt: new Date().toISOString(),
     ...(Number.isSafeInteger(response.data?.seed) ? { resolvedSeed: response.data!.seed! } : {}),

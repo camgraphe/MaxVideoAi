@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { buildFlux3MaxFalRequest, resolveFlux3MaxEndpoint } from '@/lib/flux-3-max';
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { parseHappyWanExternalFalImport, type HappyWanExternalFalImport } from './happywan';
 import { parseKlingV4ExternalFalImport, parseKlingV4FlashExternalFalImport, type KlingExternalFalImport } from './kling-v4';
 import { EXTERNAL_FAL_IMPORT_ORIGIN } from '../app-job-origin';
 
@@ -26,7 +28,7 @@ const schema = z.object({
   }).strict()).max(10),
 }).strict();
 export type FluxExternalFalImport = z.infer<typeof schema>;
-export type ExternalFalImport = FluxExternalFalImport | KlingExternalFalImport;
+export type ExternalFalImport = FluxExternalFalImport | KlingExternalFalImport | HappyWanExternalFalImport;
 
 export function canonicalImportJson(value: unknown): string {
   if (Array.isArray(value)) return '[' + value.map(canonicalImportJson).join(',') + ']';
@@ -39,6 +41,7 @@ export function importDigest(value: unknown): string { return createHash('sha256
 export function parseExternalFalImport(value: unknown): ExternalFalImport {
   if (value && typeof value === 'object' && 'engineId' in value && value.engineId === 'kling-v4') return parseKlingV4ExternalFalImport(value);
   if (value && typeof value === 'object' && 'engineId' in value && value.engineId === 'kling-v4-flash') return parseKlingV4FlashExternalFalImport(value);
+  if (value && typeof value === 'object' && 'engineId' in value && isHappyWanEngineId(value.engineId)) return parseHappyWanExternalFalImport(value);
   const parsed = schema.parse(value);
   const input = parsed.providerInput;
   if (parsed.endpoint !== resolveFlux3MaxEndpoint(parsed.mode)) throw new Error('IMPORT_ENDPOINT_MODE_MISMATCH');

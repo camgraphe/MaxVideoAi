@@ -89,6 +89,30 @@ test('content-addressed storage rejects foreign owners, near hashes and unapprov
   }
 });
 
+test('private editorial media signs only the qualified content-addressed scope and owner', async () => {
+  const module = await pending;
+  assert.ok(module?.createOwnedMediaReadUrl);
+  const scope = 'editorial/drafts/owned-media/by-content';
+  const key = `${scope}/${ownerContentHash}/${contentLeaf}`;
+  const url = `${base}/${key}`;
+  const readable = new URL(await module.createOwnedMediaReadUrl({ url, userId: 'owner' }));
+  assert.equal(readable.pathname, `/${key}`);
+  assert.equal(readable.searchParams.get('X-Amz-Expires'), '300');
+  assert.ok(readable.searchParams.has('X-Amz-Signature'));
+  const noGrant = { sign: async () => { throw new Error('UNEXPECTED_GRANT'); } };
+  for (const input of [
+    { url, userId: 'other' },
+    { url, userId: null },
+    { url: `${base}/${scope}/owner/${contentLeaf}`, userId: 'owner' },
+    { url: `${base}/${scope}/${ownerContentHash}-extra/${contentLeaf}`, userId: 'owner' },
+    { url: `${base}/${scope}-extra/${ownerContentHash}/${contentLeaf}`, userId: 'owner' },
+    { url: `${base}/editorial/drafts/owned-media/${ownerContentHash}/${contentLeaf}`, userId: 'owner' },
+    { url: `${base}/editorial/drafts/launch-media/by-content/${ownerContentHash}/${contentLeaf}`, userId: 'owner' },
+  ]) {
+    await assert.rejects(() => module.createOwnedMediaReadUrl(input, noGrant), /MEDIA_NOT_AVAILABLE/);
+  }
+});
+
 test('content-addressed ownership follows the configured reference and render namespaces', async (t) => {
   const storage = await import('../frontend/server/storage');
   const module = await pending;

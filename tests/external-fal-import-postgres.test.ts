@@ -238,6 +238,45 @@ test('a real external result imports atomically once, privately, with no financi
   assert.equal(flashOutput.thumb_url, flashInput.media.poster.url);
   for (const table of ['app_receipts','fal_queue_log','provider_attempts','app_generate_metrics','generation_timing_samples'])
     assert.equal((await db.pool.query(`SELECT count(*)::int n FROM ${table}`)).rows[0].n, 0, table);
+  // HappyWan continuation retains an owned video plus audio, and no fabricated provider aspect ratio.
+  const source = { ...klingInput.references[0], slotId: 'video_url', kind: 'video' };
+  const audio = { slotId: 'reference_audio_urls.0', kind: 'audio', providerUrl: 'https://fal.media/reference.wav',
+    assetId: 'ma_' + '7'.repeat(32), sha256: '7'.repeat(64) };
+  const audioUrl = 'https://media.maxvideoai.com/user-assets/' + owner + '/reference.wav';
+  const happyWanInput = { schemaVersion: 1, ownerUserId: owner, engineId: 'happywan-prime', mode: 'extend',
+    endpoint: 'alibaba/happy-wan/prime/extend-video', providerRequestId: '66666666-6666-4666-8666-666666666666',
+    providerInput: { prompt: 'Continue the take.', resolution: '480p', audio: true, duration: 3,
+      video_url: source.providerUrl, reference_audio_urls: [audio.providerUrl] },
+    videoAssetId: 'ma_' + '8'.repeat(32), videoSha256: 'a'.repeat(64), evidenceSha256: 'b'.repeat(64),
+    references: [source, audio] };
+  await db.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,thumb_url,mime_type,width,height,size_bytes,source,status)
+    VALUES ('happywan-video',$1,$2,'video',$3,'https://media.maxvideoai.com/happywan-poster.webp','video/mp4',1280,704,100,'upload','ready')`,
+    [happyWanInput.videoAssetId, owner, videoUrl]);
+  await db.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,size_bytes,source,status)
+    VALUES ('happywan-audio',$1,$2,'audio',$3,'audio/wav',100,'upload','ready')`, [audio.assetId, owner, audioUrl]);
+  const happyWanDeps = { ...deps, verifyEvidence: async () => ({ ...await deps.verifyEvidence(),
+    referenceProofs: [source, audio].map(ref => ({ assetId: ref.assetId, providerSha256: ref.sha256, durableSha256: ref.sha256,
+      transform: 'none' as const, durationSec: ref.kind === 'video' ? 6 : 3, ...(ref.kind === 'video' ? { fps: 30 } : {}) })) }) };
+  await assert.rejects(verifyExternalFalImport({ ...happyWanInput, references: [happyWanInput.references[0],
+    { ...happyWanInput.references[1], assetId: references[0].assetId }] }, happyWanDeps), /ASSET_KIND/);
+  const happyWanVerified = await verifyExternalFalImport(happyWanInput, happyWanDeps);
+  const applyHappyWan = () => withDbTransaction(executor => applyExternalFalImport(happyWanVerified, {
+    executor, actorUserId: owner, approvedPlanSha256: happyWanVerified.planSha256 }), { pool: db.pool });
+  const happyWanResults = await Promise.all([applyHappyWan(), applyHappyWan()]);
+  assert.equal(happyWanResults.filter(value => value.created).length, 1);
+  const happyWanRow = (await db.pool.query('SELECT * FROM app_jobs WHERE job_id=$1', [happyWanResults[0].jobId])).rows[0];
+  assert.equal(happyWanRow.engine_label, 'HappyWan Prime');
+  assert.equal(happyWanRow.visibility, 'private'); assert.equal(happyWanRow.indexable, false);
+  assert.equal(happyWanRow.payment_status, 'external_not_billed'); assert.equal(happyWanRow.final_price_cents, null);
+  assert.equal(happyWanRow.settings_snapshot.inputMode, 'extend');
+  assert.equal(happyWanRow.settings_snapshot.core.durationSec, 3); assert.equal(happyWanRow.settings_snapshot.core.aspectRatio, null);
+  assert.deepEqual(happyWanRow.settings_snapshot.externalImport.providerInput, happyWanInput.providerInput);
+  assert.deepEqual(happyWanRow.settings_snapshot.refs.inputs.map((ref: { kind: string; url: string }) => [ref.kind, ref.url]),
+    [['video', 'https://media.maxvideoai.com/ref.mp4'], ['audio', audioUrl]]);
+  assert.equal((await db.pool.query('SELECT source_job_id FROM media_assets WHERE public_id=$1', [happyWanInput.videoAssetId])).rows[0].source_job_id,
+    happyWanResults[0].jobId);
+  for (const table of ['app_receipts','fal_queue_log','provider_attempts','app_generate_metrics','generation_timing_samples'])
+    assert.equal((await db.pool.query(`SELECT count(*)::int n FROM ${table}`)).rows[0].n, 0, table);
   // A native job continues contributing normally.
   await db.pool.query(`INSERT INTO app_jobs(job_id,user_id,engine_id,provider,surface,status,video_url,created_at)
     VALUES ('native',$1,'flux-3-max','fal','video','completed','real.mp4',now()-interval '2 minutes')`, [owner]);

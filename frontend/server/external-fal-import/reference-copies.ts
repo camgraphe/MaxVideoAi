@@ -4,7 +4,7 @@ import { decodeImageUpload } from '@/server/uploads/store-image-upload';
 import type { ExternalFalImport } from './contract';
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 export type ExternalReferenceProof = { assetId: string; providerSha256: string; durableSha256: string;
-  transform: 'none' | 'canonical-png-normalization-v1'; pixelEquivalence?: 'exact-rgba'; width?: number; height?: number; pixelSha256?: string };
+  transform: 'none' | 'canonical-png-normalization-v1'; pixelEquivalence?: 'exact-rgba'; width?: number; height?: number; pixelSha256?: string; durationSec?: number; fps?: number };
 
 /** A storage re-encode is admitted only by explicit manifest identity and exact normalized pixels. */
 export async function verifyExternalReferenceCopies(reference: ExternalFalImport['references'][number], provider: Buffer, durable: Buffer): Promise<ExternalReferenceProof> {
