@@ -254,13 +254,11 @@
             }
           ],
           "demonstration": {
-            "caption": "La imagen aporta el escenario, el clip sirve de referencia para el movimiento y la pista de audio para el ritmo. El resultado muestra a la bailarina desde otro ángulo en la cantera.",
+            "caption": "Cal se enfrenta a Quinn en una plaza de Dallas mientras vigila a su hija Dot tras el cristal. El reflejo de una pelota naranja cambia el rumbo del duelo.",
             "sourceLabels": [
-              "Imagen de referencia",
-              "Clip de referencia",
-              "Pista de audio"
+              "Cal, Dot y Quinn en la plaza"
             ],
-            "resultLabel": "La bailarina en la cantera"
+            "resultLabel": "One Hand Free · 34 s"
           }
         },
         {

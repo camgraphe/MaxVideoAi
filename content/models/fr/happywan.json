@@ -254,13 +254,11 @@
             }
           ],
           "demonstration": {
-            "caption": "L’image fournit le décor, le clip sert de référence pour le mouvement et la piste audio pour le rythme. Le rendu montre la danseuse sous un autre angle dans la carrière.",
+            "caption": "Cal affronte Quinn sur une place de Dallas, l’œil sur sa fille Dot derrière la vitre. Le reflet d’une balle orange suffit à faire basculer le duel.",
             "sourceLabels": [
-              "Image de référence",
-              "Clip de référence",
-              "Piste audio"
+              "Cal, Dot et Quinn sur la place"
             ],
-            "resultLabel": "La danseuse dans la carrière"
+            "resultLabel": "One Hand Free · 34 s"
           }
         },
         {

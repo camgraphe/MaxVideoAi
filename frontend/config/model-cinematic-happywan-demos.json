@@ -214,6 +214,23 @@
           "height": 432
         }
       ]
+    },
+    "happywan-references-source-1": {
+      "kind": "image",
+      "src": "/api/preview-media/happywan/modes/a7409b12fc24e63e0dfdba3bb59fd4e16de9067e39fd61909bcb5e67eebd5d74.webp",
+      "width": 768,
+      "height": 432,
+      "originalSha256": "36632ee6fe40ba6d5d31ae86a3bb59353375bb6469e6bdb8c732e17c217546d2"
+    },
+    "happywan-references-reviewed": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/01d1a5ab457261263c23bcc758297f29883e13c2aa97768a935e00212501c51f.mp4",
+      "poster": "/api/preview-media/happywan/modes/3266b46b6700742ab1e3d0de91a5e837f628952e7ce8ffc6a65548fb0a471d4a.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 34.048,
+      "originalSha256": "82d0271230dec68afdf11a08c87524f7cf10b8d3dcda520686c4792d640c30d9"
     }
   },
   "models": {
@@ -228,12 +245,11 @@
       },
       "references": {
         "sources": [
-          "source-first-frame",
-          "source-video",
-          "source-audio"
+          "happywan-references-source-1"
         ],
-        "result": "happywan-reference-to-video",
-        "prompt": "Stay with the exact dancer, jacket and ivory-and-red quarry from Image 1 and Video 1. Shoot a daring, low 35 mm tracking angle close to the last row of tiles, with the dancer’s full body beyond it, as one complete ceramic wave goes outwards. Carry the rhythmic impacts of Audio 1, backed by tile clacks."
+        "result": "happywan-references-reviewed",
+        "prompt": "TITLE: ONE HAND FREE\n\nMake a complete 34-second 16:9 live-action comedy in present-day Dallas. It starts as big, bright American superhero action and ends as a joke about the impossible job of getting a toddler to stand still. Use the submitted reference image for Cal's, Dot's and Quinn's faces and outfits, the architecture, and Dot's one small orange foam ball. The still is an identity reference. Start elsewhere, in motion. Choose camera cuts based on movement and timing.\n\nCal Rowan is a dad in his late thirties. Brown curls, faint freckles, slightly crooked nose, teal blue protective costume with bone-colored forearm plates and one yellow seam. He shapes pale-cyan transparent shields with an open palm. Dot, his two-year-old daughter, wears a lilac windbreaker, indigo play trousers and little yellow boots. She is curious, giggling, determined to play and usually only half comprehensible. Quinn is an adult woman with olive skin, cropped dark hair, burgundy and dusk-gray field gear and the clear protective visor from the still. She sends one stylized red-violet pressure wave at a time. This is a clash between the two adults. Dot is in a separate sunlit indoor lobby, beside a fixed bench and a closed floor-to-ceiling window. That space remains quiet, intact and safe throughout. There are exactly three characters.\n\nSTART WITH THE TWO ADULTS\nOpen wide outdoors as Quinn deliberately throws a bright red-violet arc toward Cal across the spacious pedestrian plaza. He steps out to meet it head-on, turning it up and away with a single pale-cyan shield. Keep the two effects readable, bright on real surfaces, spatially contained on the plaza and well away from the building. In an early reverse, we see the face of the other half of Cal's attention: Dot pressing both palms and her nose to the lobby window, laughing at his funny stance. She puts one boot over a yellow tile line inside. Cal stoops beside the closed lobby window for just a second, close enough to talk to her through the glass. “Dot. Both boots on the yellow line, please.” Cut inside for her reply, exactly as if she won an argument. “Goo ga-ga!” He says back, “That sounds like a counteroffer.” Make these three little lines audible in their proper acoustic places.\n\nGive the adults two fast clear exchanges in exterior space. Quinn follows up. Cal steps with one foot and rotates his shield to turn a second red-violet ripple away over the paving. Quinn asks him, “Are you going to use both hands?” He still makes the little open calming gesture at his daughter through the window. “You try getting those boots back on.” Show him solve both tasks with different hands for one half-second. Cut quietly inside. Dot giggles and copies his open-palm gesture exactly. Her ball is still beside her.\n\nA TINY DISTRACTION\nDot scoops up her little orange foam ball and makes a playful underhand bounce against the inside of the pane. Show the real soft ball bounce straight back beside her boots entirely indoors; it never exits the lobby. Outdoor Quinn glances past Cal. An angled second pane frames one large round orange reflection that zips across Quinn's clear visor and makes her blink and look aside for one instinctive beat. Connect the soft tap and the reflected color in one easy-to-understand visual beat. There is no physical contact with Quinn. In that opening, the handheld motion steadies as Cal places a broad pale-cyan barrier across Quinn's open path. It meets her adult field, the two pulses cancel cleanly, and her hands go down. The contest is over. Keep the result clear without injuries, spectacle at the window, or destruction of their surroundings.\n\nWhen both adults are perfectly steady again, Cal finally brings his face back to the lobby window. Dot holds up her soft ball, pleased with herself. “Again?” Cal looks toward Quinn, then back toward Dot, and says, completely spent, “She wants best of three.” End on their two very different adult reactions before a gentle return to Dot's giggle. No fresh attack or unresolved motion.\n\nPresent-day Dallas architecture, warm pale concrete, crisp sun, civic blue glass. Large-format studio action with grounded footsteps, separate motivated eye lines, real skin texture and tactile costume design. Natural American English, exact clearly articulated dialogue with matching visible mouths. Give the sound strong contrast between exterior action and the quiet indoor ball bounce. No existing superhero costumes, slogans, titles, subtitles, blood, weapons, debris, branded logos or text. The adults do all physical action at a clear distance from the building and Dot's entire performance is a safe small child's play scene inside the calm lobby.",
+        "reviewed": true
       },
       "modify": {
         "sources": [
@@ -324,6 +340,9 @@
     "65aebea7be68c2545ec2e9370b70144f314ebca988804c590f0323a2c3c33657.webp": 25334,
     "f8dbc7d18b452ae38ce7b6d8e4d4f183c8a8c62aea3a2106d0450ad984034da5.webp": 6960,
     "b44774b0e997b43977861902b3c6a47588d9e761a8020ec3048b3eeb2287aef8.webp": 18634,
-    "5e05a0f2bdd9256c3ff105ee0f71128a8b83407cdc85ca09bf2f81355ac5679a.webp": 25480
+    "5e05a0f2bdd9256c3ff105ee0f71128a8b83407cdc85ca09bf2f81355ac5679a.webp": 25480,
+    "a7409b12fc24e63e0dfdba3bb59fd4e16de9067e39fd61909bcb5e67eebd5d74.webp": 80254,
+    "01d1a5ab457261263c23bcc758297f29883e13c2aa97768a935e00212501c51f.mp4": 3840815,
+    "3266b46b6700742ab1e3d0de91a5e837f628952e7ce8ffc6a65548fb0a471d4a.webp": 31944
   }
 }

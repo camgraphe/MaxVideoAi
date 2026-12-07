@@ -254,13 +254,11 @@
             }
           ],
           "demonstration": {
-            "caption": "The image establishes the setting, the clip guides the movement, and the audio track supplies a rhythm reference. The render shows the dancer from a new angle in the quarry.",
+            "caption": "Cal faces Quinn in a Dallas plaza while keeping an eye on Dot behind glass. A reflection from her orange ball turns the duel.",
             "sourceLabels": [
-              "Reference image",
-              "Motion reference clip",
-              "Audio track"
+              "Cal, Dot and Quinn in the plaza"
             ],
-            "resultLabel": "Dancer in the quarry"
+            "resultLabel": "One Hand Free · 34 s"
           }
         },
         {
