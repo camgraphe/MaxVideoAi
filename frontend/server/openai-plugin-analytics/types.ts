@@ -24,7 +24,8 @@ export type Activity = {
   recent: number; tools: Tool[]; errors: Failure[];
 };
 export type PluginReport = {
-  window: ReturnType<typeof reportingWindow>; consent: Consent | null; cohort: Cohort | null;
+  window: ReturnType<typeof reportingWindow>;
+  excludeInternal: boolean; consent: Consent | null; cohort: Cohort | null;
   activity: Activity | null; production: Production | null; cohortLimit: boolean;
 };
 
