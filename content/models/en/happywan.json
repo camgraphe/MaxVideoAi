@@ -316,11 +316,11 @@
             }
           ],
           "demonstration": {
-            "caption": "The new segment continues the movement as the camera pulls back to reveal the quarry. Join it to the source clip in the edit.",
+            "caption": "The continuation picks up behind the truck in the dust. June reaches the tower and helps a worker into the cab.",
             "sourceLabels": [
-              "Source clip"
+              "Source · 14 s"
             ],
-            "resultLabel": "New clip · 3 s",
+            "resultLabel": "Tower Seven · 18 s",
             "continuation": {
               "previewLabel": "Preview extension",
               "resetLabel": "Reset timeline"

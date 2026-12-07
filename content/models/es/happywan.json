@@ -316,11 +316,11 @@
             }
           ],
           "demonstration": {
-            "caption": "El nuevo segmento continúa el movimiento mientras la cámara se aleja y descubre la cantera. Puede unirse al plano original en el montaje.",
+            "caption": "La continuación retoma el plano trasero de la camioneta entre el polvo. June llega a la torre y ayuda a un trabajador a subir a la cabina.",
             "sourceLabels": [
-              "Plano original"
+              "Origen · 14 s"
             ],
-            "resultLabel": "Nuevo tramo · 3 s",
+            "resultLabel": "Tower Seven · 18 s",
             "continuation": {
               "previewLabel": "Ver la extensión",
               "resetLabel": "Restablecer la línea de tiempo"

@@ -316,11 +316,11 @@
             }
           ],
           "demonstration": {
-            "caption": "Le nouveau segment poursuit le mouvement pendant que la caméra recule et dévoile la carrière. Il se raccorde au plan source au montage.",
+            "caption": "La suite reprend la vue arrière du pick-up dans la poussière. June atteint la tour et aide un travailleur à monter.",
             "sourceLabels": [
-              "Plan source"
+              "Source · 14 s"
             ],
-            "resultLabel": "Segment · 3 s",
+            "resultLabel": "Tower Seven · 18 s",
             "continuation": {
               "previewLabel": "Prévisualiser la suite",
               "resetLabel": "Réinitialiser la timeline"

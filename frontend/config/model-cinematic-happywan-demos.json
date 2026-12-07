@@ -160,6 +160,60 @@
       "audio": true,
       "durationSeconds": 26.048,
       "originalSha256": "fd0448ea846df8b35afe2e978733ac918379e09dd8e471a601a39df0301b64e2"
+    },
+    "happywan-extend-source-1": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/84bbaee1516319e6cce06bd5ebda79122a244bc0817e7da4d62cd5a1e97faafa.mp4",
+      "poster": "/api/preview-media/happywan/modes/de1b57a8479f15c625f34e8ae0302ddab2ac190b108487b6c132f23754755a0d.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 14.058,
+      "originalSha256": "5bb9d13d4e0c1af8dc868d9b5090021ffc81a5aea1be8ef050c17c70b3299229",
+      "filmstrip": [
+        {
+          "url": "/api/preview-media/happywan/modes/de79edd5feca31a4c6f0cec41fd5a9c96d60590c0d8028fa3d4c4bc662c13f01.webp",
+          "width": 384,
+          "height": 216
+        },
+        {
+          "url": "/api/preview-media/happywan/modes/08521dc1d37bcb56d4cce6952b3ddba13c65f0fb11e5dfcdb857fd94f2043b23.webp",
+          "width": 384,
+          "height": 216
+        },
+        {
+          "url": "/api/preview-media/happywan/modes/d228a344d19dbaebdd411ba3b72633d5ca52a4af618e759b33442eec9b171e66.webp",
+          "width": 384,
+          "height": 216
+        }
+      ]
+    },
+    "happywan-extend-reviewed": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/b2a14525002d13987c42a216217a5668eda7239a12d175e74a06a2723c305708.mp4",
+      "poster": "/api/preview-media/happywan/modes/65aebea7be68c2545ec2e9370b70144f314ebca988804c590f0323a2c3c33657.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 18.048,
+      "originalSha256": "ae236b550c643541530c2e159d295f1e290d63e4023857b8cb632fc1aec79797",
+      "filmstrip": [
+        {
+          "url": "/api/preview-media/happywan/modes/f8dbc7d18b452ae38ce7b6d8e4d4f183c8a8c62aea3a2106d0450ad984034da5.webp",
+          "width": 768,
+          "height": 432
+        },
+        {
+          "url": "/api/preview-media/happywan/modes/b44774b0e997b43977861902b3c6a47588d9e761a8020ec3048b3eeb2287aef8.webp",
+          "width": 768,
+          "height": 432
+        },
+        {
+          "url": "/api/preview-media/happywan/modes/5e05a0f2bdd9256c3ff105ee0f71128a8b83407cdc85ca09bf2f81355ac5679a.webp",
+          "width": 768,
+          "height": 432
+        }
+      ]
     }
   },
   "models": {
@@ -190,10 +244,11 @@
       },
       "extend": {
         "sources": [
-          "source-video"
+          "happywan-extend-source-1"
         ],
-        "result": "happywan-extend-video",
-        "prompt": "Continue Video 1 directly. Finish the existing heel turn and a wave of ceramic tiles; lift into a clean widening overhead reveal, matching the red stone quarry and precise light direction. Carry the same dry footwork rhythm into a final ceramic snap. Return the new three-second segment."
+        "result": "happywan-extend-reviewed",
+        "prompt": "TITLE: TOWER SEVEN — THE PICKUP\n\nExtend Video 1 with a new 18-second live-action segment in the same 16:9 composition and 720p. Start from the exact final movement in Video 1. Its last view sits low behind a white utility pickup with two glowing red rear lamps, half swallowed by fast copper dust. Continue the vanishing road, the position and speed of that truck, the dust that is already moving past it and the same engine sound. Keep the existing source ending intact. Output the continuation only.\n\nThe tracking camera moves alongside as the pickup reaches the bottom of the same pale solar tower that appeared in the source. It slows hard enough to move the driver's weight in the seat. The solar mirrors are largely obscured now. Through the dust we see the bottom of a metal stairway at the tower. June is the same adult woman in the same cobalt work jacket with its reflective white band and short dark hair. She is physically focused. She hears the same adult man over the radio, closer and breathless: “I can't see where the stairs end.” June answers, “Listen for me.” Two deliberate short horn notes punch through the wind. After the second note, hold long enough to make it clear that someone has heard it.\n\nThe lone worker who was visible on the maintenance platform now appears at ground level through the dusty gap on the passenger side, in a pale dirty work jacket and eye protection. He follows the sound. June leans across to push the door open from inside. Let their hands actually meet as she pulls him onto the seat. The door thumps shut and the cab goes startlingly quiet for half a beat. He asks, “I thought you'd left.” She checks that his legs are clear and answers, “I was trying to.” Only now let a slight smile break through. The truck begins to move again as the dust briefly thins ahead. End on the two exhausted people in the cab with the white sun just becoming visible through the windshield. Feeling: rescue achieved, the storm still present.\n\nMatch the originating storm color, American English voices, actor identity, actual white pickup and solar site. Keep the action urgent and physical, with no sudden changes of vehicle or geography. Engines, pebbles on metal, two sharp horn notes, muffled sound as the door closes. Dialogue clean against that soundscape. Give the rescue one broad angle for geography and let human reactions determine the other cuts. No subtitles, video overlays, logos, or new conspicuous text.",
+        "reviewed": true
       }
     },
     "happywan-prime": {
@@ -259,6 +314,16 @@
     "94b8cd9402dba6ca301c5af3a613c44a95593231f4ffe3ece9b73bd6e0987f7a.webp": 46028,
     "a28666b07c0cb26ae7c34081beb3cd3b6fcb6550582bf7acb9a44e2396c34d12.webp": 40840,
     "4ca7b63f6465337fc6b003e25db15db03d6c7b1162766192ef8a5f03b47d6b71.mp4": 3714966,
-    "8a654fb1015073727964bd99899866f48b639c4ee991c079a95ea0ff19db13ad.webp": 36672
+    "8a654fb1015073727964bd99899866f48b639c4ee991c079a95ea0ff19db13ad.webp": 36672,
+    "84bbaee1516319e6cce06bd5ebda79122a244bc0817e7da4d62cd5a1e97faafa.mp4": 3899562,
+    "de1b57a8479f15c625f34e8ae0302ddab2ac190b108487b6c132f23754755a0d.webp": 27914,
+    "08521dc1d37bcb56d4cce6952b3ddba13c65f0fb11e5dfcdb857fd94f2043b23.webp": 9490,
+    "d228a344d19dbaebdd411ba3b72633d5ca52a4af618e759b33442eec9b171e66.webp": 2200,
+    "de79edd5feca31a4c6f0cec41fd5a9c96d60590c0d8028fa3d4c4bc662c13f01.webp": 14314,
+    "b2a14525002d13987c42a216217a5668eda7239a12d175e74a06a2723c305708.mp4": 3695173,
+    "65aebea7be68c2545ec2e9370b70144f314ebca988804c590f0323a2c3c33657.webp": 25334,
+    "f8dbc7d18b452ae38ce7b6d8e4d4f183c8a8c62aea3a2106d0450ad984034da5.webp": 6960,
+    "b44774b0e997b43977861902b3c6a47588d9e761a8020ec3048b3eeb2287aef8.webp": 18634,
+    "5e05a0f2bdd9256c3ff105ee0f71128a8b83407cdc85ca09bf2f81355ac5679a.webp": 25480
   }
 }
