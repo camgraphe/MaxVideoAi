@@ -221,7 +221,16 @@
               "label": "Image to video",
               "mode": "i2v"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "The opening and closing images guide a short shot of a dancer among the moving ceramic tiles.",
+            "sourceLabels": [
+              "Opening image",
+              "Closing image"
+            ],
+            "resultLabel": "Image-to-video result with sound",
+            "textExampleLabel": "Watch One Step Lower, created from text"
+          }
         },
         {
           "id": "references",
@@ -244,7 +253,16 @@
               "label": "Reference to video",
               "mode": "ref2v"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "The image establishes the setting, the clip guides the movement, and the audio track supplies a rhythm reference. The render shows the dancer from a new angle in the quarry.",
+            "sourceLabels": [
+              "Reference image",
+              "Motion reference clip",
+              "Audio track"
+            ],
+            "resultLabel": "Dancer in the quarry"
+          }
         },
         {
           "id": "modify",
@@ -267,7 +285,14 @@
               "label": "Open Modify",
               "mode": "v2v"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "The amphitheater tiles go from ivory to cobalt blue. The dancer’s steps and the rising tiles are recognizable in both clips.",
+            "sourceLabels": [
+              "Source clip"
+            ],
+            "resultLabel": "Cobalt blue amphitheater"
+          }
         },
         {
           "id": "extend",
@@ -290,7 +315,14 @@
               "label": "Open Extend",
               "mode": "extend"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "The new segment continues the movement as the camera pulls back to reveal the quarry. Join it to the source clip in the edit.",
+            "sourceLabels": [
+              "Source clip"
+            ],
+            "resultLabel": "New three-second segment"
+          }
         }
       ],
       "controls": {

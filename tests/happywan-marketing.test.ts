@@ -6,6 +6,7 @@ import test from 'node:test';
 import { JSDOM } from 'jsdom';
 
 import { ModelCinematicExamples } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicExamples';
+import { ModelCinematicCapabilityProofs } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicCapabilityProofs';
 import { ModelCinematicHero } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicHero';
 import { parseModelCinematicContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-content';
 import { buildCinematicPresentation, type CinematicPresentation } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-data';
@@ -91,6 +92,38 @@ test('a cinematic video text hero and gallery link render without presenting ano
   assert.equal(document.querySelector('a[data-analytics-cta-name="see_examples"]')?.getAttribute('href'), galleryPaths.en);
   assert.throws(() => buildCinematicPresentation({ ...textHero, heroAssetId: 'missing' }, examples, [], 'en'), /No reviewed media/);
   assert.throws(() => buildCinematicPresentation(textHero, examples, [], 'en', getCinematicVideoMedia('seedance-2-5-flash')), /No reviewed media/);
+});
+
+test('both HappyWan cinematic templates show four real media demonstrations and link to all five modes', () => {
+  for (const locale of locales) {
+    for (const slug of models) {
+      const copy = read(locale, slug);
+      const content = parseModelCinematicContent(copy.cinematic, slug);
+      const examples = parseModelExamplesContent(copy.examples, slug, locale);
+      const presentation = buildCinematicPresentation(content, examples, [], locale)!;
+      assert.ok(presentation.capabilities);
+      const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
+        React.createElement(ModelCinematicCapabilityProofs, { copy: presentation.capabilities, ui: presentation.ui, locale })));
+      const document = new JSDOM(html).window.document;
+      assert.equal(document.querySelector('[role="tablist"]'), null);
+      const sections = [...document.querySelectorAll('#capabilities article')];
+      assert.deepEqual(sections.map(section => section.id), ['capability-create', 'capability-references', 'capability-modify', 'capability-extend']);
+      assert.equal(sections[0].querySelectorAll('figure.cinema-capability-proof-asset--image').length, slug === 'happywan' ? 2 : 1);
+      assert.ok(sections[0].querySelector('a[href="#top"]'));
+      assert.equal(sections[1].querySelectorAll('figure.cinema-capability-proof-asset').length, 4);
+      assert.ok(sections[1].querySelector('audio[preload="none"]'));
+      assert.equal(sections[2].querySelectorAll('video').length, 2);
+      assert.equal(sections[3].querySelectorAll('video').length, 2);
+      assert.equal(document.querySelectorAll('video[preload="none"]').length, 7);
+      assert.equal(document.querySelector('video[autoplay]'), null);
+      assert.deepEqual([...document.querySelectorAll('a[data-analytics-cta-location="model_workflow"]')].map(node => {
+        const href = new URL(node.getAttribute('href')!, 'https://maxvideoai.com');
+        assert.equal(href.searchParams.get('engine'), slug);
+        assert.equal(href.searchParams.get('lang'), locale);
+        return href.searchParams.get('mode');
+      }), ['t2v', 'i2v', 'ref2v', 'v2v', 'extend']);
+    }
+  }
 });
 
 test('a cinematic hero can link directly to its original film with sound before any video mounts', () => {

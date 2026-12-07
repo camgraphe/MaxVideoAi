@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GET, HEAD } from '../frontend/app/api/preview-media/happywan/soft-capture/[asset]/route';
+import { GET as getModeMedia } from '../frontend/app/api/preview-media/happywan/modes/[asset]/route';
+import modeMedia from '../frontend/config/model-cinematic-happywan-demos.json';
 
 const prefix = '/api/preview-media/happywan/soft-capture/';
 const previewEnv = {
@@ -9,6 +11,7 @@ const previewEnv = {
   MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64_TAIL: '',
   MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_VIDEO_URL: 'https://storage.example.fal.media/files/soft-capture.mp4',
   MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64: Buffer.from('RIFF\x04\x00\x00\x00WEBP', 'binary').toString('base64'),
+  MAXVIDEOAI_HAPPYWAN_MODE_MEDIA_PREVIEW_KEY: Buffer.alloc(32, 1).toString('base64'),
 };
 const context = (asset: string) => ({ params: Promise.resolve({ asset }) });
 const requestFor = (asset: string, range?: string) =>
@@ -48,6 +51,25 @@ test('the protected review serves the poster without exposing the configured sou
     assert.equal(Buffer.from(await response.arrayBuffer()).toString('base64'), previewEnv.MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_POSTER_B64);
     assert.equal((await GET(requestFor('other'), context('other'))).status, 404);
   });
+});
+
+test('the capability demonstrations admit only registered Preview assets and single byte ranges', async (t) => {
+  const fetcher = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Rejected media must never access storage'); });
+  const known = Object.keys(modeMedia.previewSizes).find(asset => asset.endsWith('.mp4'))!;
+  await withEnv({ VERCEL_ENV: 'production' }, async () => {
+    assert.equal((await getModeMedia(requestFor(known), context(known))).status, 404);
+  });
+  await withEnv({ MAXVIDEOAI_HAPPYWAN_MODE_MEDIA_PREVIEW_KEY: '' }, async () => {
+    assert.equal((await getModeMedia(requestFor(known), context(known))).status, 404);
+  });
+  await withEnv({}, async () => {
+    const unknown = '0'.repeat(64) + '.mp4';
+    assert.equal((await getModeMedia(requestFor(unknown), context(unknown))).status, 404);
+    const badRange = await getModeMedia(requestFor(known, 'bytes=0-1,4-5'), context(known));
+    assert.equal(badRange.status, 416);
+    assert.match(badRange.headers.get('content-range')!, /^bytes \*\/\d+$/);
+  });
+  assert.equal(fetcher.mock.callCount(), 0);
 });
 
 test('large review posters can be split across environment variables and a truncated RIFF is rejected', async () => {

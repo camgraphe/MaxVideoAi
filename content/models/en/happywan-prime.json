@@ -221,7 +221,15 @@
               "label": "Image to video",
               "mode": "i2v"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "The camera moves toward the dancer as she turns, using the supplied image to guide the final frame.",
+            "sourceLabels": [
+              "Closing image"
+            ],
+            "resultLabel": "Silent image-to-video result",
+            "textExampleLabel": "Watch Exit 17, created from text"
+          }
         },
         {
           "id": "references",
@@ -244,7 +252,16 @@
               "label": "Reference to video",
               "mode": "ref2v"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "The image establishes the setting, the clip guides the movement, and the audio track supplies a rhythm reference. The render shows the dancer from a new angle in the quarry.",
+            "sourceLabels": [
+              "Reference image",
+              "Motion reference clip",
+              "Audio track"
+            ],
+            "resultLabel": "Dancer in the quarry"
+          }
         },
         {
           "id": "modify",
@@ -267,7 +284,14 @@
               "label": "Open Modify",
               "mode": "v2v"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "The amphitheater tiles go from ivory to cobalt blue. The dancer’s steps and the rising tiles are recognizable in both clips.",
+            "sourceLabels": [
+              "Source clip"
+            ],
+            "resultLabel": "Cobalt blue amphitheater"
+          }
         },
         {
           "id": "extend",
@@ -290,7 +314,14 @@
               "label": "Open Extend",
               "mode": "extend"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "The new segment continues the movement as the camera pulls back to reveal the quarry. Join it to the source clip in the edit.",
+            "sourceLabels": [
+              "Source clip"
+            ],
+            "resultLabel": "New three-second segment"
+          }
         }
       ],
       "controls": {

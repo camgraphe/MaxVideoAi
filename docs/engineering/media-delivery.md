@@ -742,6 +742,19 @@ Native comparison posters use `buildPublicVideoPosterUrl` and the shared hero pr
 
 Sharp encoding quality and Next's admitted request quality are separate contracts. A source thumbnail encoded at one quality does not authorize that number as a Next request parameter. For public immutable images, source/version and cache lifetime must agree; replacing bytes beneath a long-lived immutable URL is not an update mechanism.
 
+### Cinematic mode demonstrations
+
+The model-page capability renderer uses reviewed source and result media in
+document order. Display clips preserve the source cadence and keep the verified
+audio track. Each result owns its prompt and exact model/mode destination. The
+gallery and canonical watch routes keep their own registration and permissions.
+
+The HappyWan review uses content-addressed, encrypted display files in the review
+prefix. Only the scoped Vercel Preview key can open them. The review route
+verifies the asset hash and grants no storage URL. Players retain lazy posters
+and fetch media on explicit playback. Before release, replace those review paths
+with approved stable display assets and verify the dedicated placements.
+
 ### Editorial image galleries on model pages
 
 The route-local `model-page-editorial-images.ts` adapts approved public image

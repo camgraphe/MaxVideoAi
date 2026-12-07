@@ -1,0 +1,204 @@
+{
+  "assets": {
+    "source-first-frame": {
+      "kind": "image",
+      "src": "/api/preview-media/happywan/modes/0be07e20fc4d5aa9ce03f57e09ca45cd69ff3057dc3370203c5eb52b4211017e.webp",
+      "originalSha256": "00be9d08664ffaf8657ce13399af26b8fa2aa87626317be725448b4e676e8f81",
+      "width": 854,
+      "height": 480
+    },
+    "source-last-frame": {
+      "kind": "image",
+      "src": "/api/preview-media/happywan/modes/cd11d0a96fe4c58b3c61629688c6bf713c98a8024d318df0453edb4f64bfe20c.webp",
+      "originalSha256": "8e3b0bfe94ca12f360519ed3962ebca41166d8b127268180136f8b3e305599a8",
+      "width": 854,
+      "height": 480
+    },
+    "source-audio": {
+      "kind": "audio",
+      "src": "/api/preview-media/happywan/modes/dd4fc49c87451a46ae273a6624337f4defa7942cf737dd68e272f0c48aa04f6b.m4a",
+      "originalSha256": "979625c088fbb13bbaef060b047627b51df0c2cebbe8b36496bd77ab400b5bf2",
+      "durationSeconds": 2.0
+    },
+    "source-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/89604be1ed1303d3d2815c57468de82521b0f246d8e375c02623be9423b28cc8.mp4",
+      "poster": "/api/preview-media/happywan/modes/1ba58062b73e54dba8e95a146fdebade6f6058c51cffaaec115cb17a2123f547.webp",
+      "originalSha256": "6b5842fc6208b6be1e5347e3dcac69f07fb21909600de739f663c2d61f899a4e",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 2.0,
+      "audio": true
+    },
+    "happywan-image-to-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/dd040a0523e6c92ab566f426e20d6a14099eabfc50134e5ef14982e26763797f.mp4",
+      "poster": "/api/preview-media/happywan/modes/15dc1895b648bb6ce43a69f3ee175e31f6a8e8344650f3ed66e96bde693f0b04.webp",
+      "originalSha256": "8a7ac8f6185d6e24c4a621388b0a5a52f65207f20505be07100ef6673b9bb949",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 3.041667,
+      "audio": true
+    },
+    "happywan-reference-to-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/84b3b1ea069d09a7bf25627bdb7fcd3a2e23b5611adf4a61242e4f176aa80e8c.mp4",
+      "poster": "/api/preview-media/happywan/modes/efbb0bc93b80667007cc4fa95783628a37ed8991a6649eb43b6b1e34a8f029f2.webp",
+      "originalSha256": "871a047fc234aeb9120af1dbd6d6bff48dd434a10a0a2db41f34821a77de4137",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 3.041667,
+      "audio": true
+    },
+    "happywan-edit-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/b322f5434c0ab38629bf26239719e0c0cb2f821ba57d9c94b9c747aee419cc9b.mp4",
+      "poster": "/api/preview-media/happywan/modes/c7540852728ddceca20000b160c6efe537df2afe5fae77d1d2559c52d1cef11f.webp",
+      "originalSha256": "cabfdfee7caf74d2c05c323d736eb63e000345793e25d38bad10ad09066616da",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 1.875,
+      "audio": true
+    },
+    "happywan-extend-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/0d6f9867e3efd3438721767c5738499b7ca7dae2849a59c23cc345f8edaf660e.mp4",
+      "poster": "/api/preview-media/happywan/modes/345c1aa3e170ab2eea3c3dc5e5b3e123719b6337c547bb38f193f80e55d43673.webp",
+      "originalSha256": "40769dab2f39a0a267c93a40abc031c43a92dfdedd2ca867b9769cdbd74a9f96",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 3.041667,
+      "audio": true
+    },
+    "happywan-prime-image-to-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/2d698a18a02aef8f87e87bfdc6f772ad5cc7b6b46d175032ef6dfa84ac9f1f1a.mp4",
+      "poster": "/api/preview-media/happywan/modes/e8ba9b43a028b76c03cf06e002b25baf978bb92d344451727415f719fbb0c1f0.webp",
+      "originalSha256": "d9e8ade20157fb9d245f83b6d12c77aadda9ca5fdabef14bf91c2b48f2421392",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 3.041667,
+      "audio": false
+    },
+    "happywan-prime-reference-to-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/1628fc01333a5be1baf865b0a566b81acd23309d44c86a4583d6c6cb6fc0807e.mp4",
+      "poster": "/api/preview-media/happywan/modes/66fb355e5efab1458c216314664f154ed20a6112b32856b784c5cf6fa19920b3.webp",
+      "originalSha256": "1d413a0b7b71ee9d6b6f5a2ddc8919248002044580c6242da6badca0008d3789",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 3.041667,
+      "audio": true
+    },
+    "happywan-prime-edit-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/5d0625bdba5c1b80e282b0837dd5510b5dec7fab8efb8b3a81abf8d7bc346b4a.mp4",
+      "poster": "/api/preview-media/happywan/modes/78f8e2a9d397658c5aa00c7e3fccbbc422491f3f8c5a8f019bc80c7a21fc1622.webp",
+      "originalSha256": "f9a0b2b93f04abc391c02c082cedec753dd9c26c702e210a8297a68e75d037e6",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 1.875,
+      "audio": true
+    },
+    "happywan-prime-extend-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/b81c8fc5d833bcc53fee8443dabaa1c26562363351259290dffbe6a53543685e.mp4",
+      "poster": "/api/preview-media/happywan/modes/ac0487b9cf4ceb1247a4303ae930f1eb804c3e267f4056e9c4c689aa6b5230dc.webp",
+      "originalSha256": "ecfc2e253e33d7b218c8172e57b5714da1a7c1f5ec122a6e43ab19532f7b67a6",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 3.041667,
+      "audio": true
+    }
+  },
+  "models": {
+    "happywan": {
+      "create": {
+        "sources": [
+          "source-first-frame",
+          "source-last-frame"
+        ],
+        "result": "happywan-image-to-video",
+        "prompt": "A single overhead crane runs in toward an ultra-blue dancer as she finishes a spiral of tight footwork in a white porcelain amphitheater. Begin on the first frame; preserve the dancer and tile rings as one wave of hinged tiles rises toward the exact end frame. Dry heel strikes, reflected ceramic snaps, no voice."
+      },
+      "references": {
+        "sources": [
+          "source-first-frame",
+          "source-video",
+          "source-audio"
+        ],
+        "result": "happywan-reference-to-video",
+        "prompt": "Stay with the exact dancer, jacket and ivory-and-red quarry from Image 1 and Video 1. Shoot a daring, low 35 mm tracking angle close to the last row of tiles, with the dancer’s full body beyond it, as one complete ceramic wave goes outwards. Carry the rhythmic impacts of Audio 1, backed by tile clacks."
+      },
+      "modify": {
+        "sources": [
+          "source-video"
+        ],
+        "result": "happywan-edit-video",
+        "prompt": "Retain the dancer and her exact choreography, camera orbit and the rising tiles. Change the ivory tile surfaces to deep smoked cobalt ceramic, and let the seams hold bright reflections of real sunlight. Keep the red quarry wall and blue jacket distinct. Preserve the source framing and duration."
+      },
+      "extend": {
+        "sources": [
+          "source-video"
+        ],
+        "result": "happywan-extend-video",
+        "prompt": "Continue Video 1 directly. Finish the existing heel turn and a wave of ceramic tiles; lift into a clean widening overhead reveal, matching the red stone quarry and precise light direction. Carry the same dry footwork rhythm into a final ceramic snap. Return the new three-second segment."
+      }
+    },
+    "happywan-prime": {
+      "create": {
+        "sources": [
+          "source-last-frame"
+        ],
+        "result": "happywan-prime-image-to-video",
+        "prompt": "A silent single overhead crane runs in toward an ultra-blue dancer as she finishes a spiral of tight footwork in a white porcelain amphitheater. A wave of hinged tiles rises toward the exact end frame. Her body energy and the tilted concentric rings carry the cut. No extra people and no audio."
+      },
+      "references": {
+        "sources": [
+          "source-first-frame",
+          "source-video",
+          "source-audio"
+        ],
+        "result": "happywan-prime-reference-to-video",
+        "prompt": "Stay with the exact dancer, jacket and ivory-and-red quarry from Image 1 and Video 1. Shoot a daring, low 35 mm tracking angle close to the last row of tiles, with the dancer’s full body beyond it, as one complete ceramic wave goes outwards. Carry the rhythmic impacts of Audio 1, backed by tile clacks."
+      },
+      "modify": {
+        "sources": [
+          "source-video"
+        ],
+        "result": "happywan-prime-edit-video",
+        "prompt": "Retain the dancer and her exact choreography, camera orbit and the rising tiles. Change the ivory tile surfaces to deep smoked cobalt ceramic, and let the seams hold bright reflections of real sunlight. Keep the red quarry wall and blue jacket distinct. Preserve the source framing and duration."
+      },
+      "extend": {
+        "sources": [
+          "source-video"
+        ],
+        "result": "happywan-prime-extend-video",
+        "prompt": "Continue Video 1 directly. Finish the existing heel turn and a wave of ceramic tiles; lift into a clean widening overhead reveal, matching the red stone quarry and precise light direction. Carry the same dry footwork rhythm into a final ceramic snap. Return the new three-second segment."
+      }
+    }
+  },
+  "previewSizes": {
+    "0be07e20fc4d5aa9ce03f57e09ca45cd69ff3057dc3370203c5eb52b4211017e.webp": 42586,
+    "0d6f9867e3efd3438721767c5738499b7ca7dae2849a59c23cc345f8edaf660e.mp4": 292705,
+    "15dc1895b648bb6ce43a69f3ee175e31f6a8e8344650f3ed66e96bde693f0b04.webp": 31248,
+    "1628fc01333a5be1baf865b0a566b81acd23309d44c86a4583d6c6cb6fc0807e.mp4": 341286,
+    "1ba58062b73e54dba8e95a146fdebade6f6058c51cffaaec115cb17a2123f547.webp": 31434,
+    "2d698a18a02aef8f87e87bfdc6f772ad5cc7b6b46d175032ef6dfa84ac9f1f1a.mp4": 263822,
+    "345c1aa3e170ab2eea3c3dc5e5b3e123719b6337c547bb38f193f80e55d43673.webp": 25798,
+    "5d0625bdba5c1b80e282b0837dd5510b5dec7fab8efb8b3a81abf8d7bc346b4a.mp4": 281103,
+    "66fb355e5efab1458c216314664f154ed20a6112b32856b784c5cf6fa19920b3.webp": 24118,
+    "78f8e2a9d397658c5aa00c7e3fccbbc422491f3f8c5a8f019bc80c7a21fc1622.webp": 40766,
+    "84b3b1ea069d09a7bf25627bdb7fcd3a2e23b5611adf4a61242e4f176aa80e8c.mp4": 330419,
+    "89604be1ed1303d3d2815c57468de82521b0f246d8e375c02623be9423b28cc8.mp4": 215102,
+    "ac0487b9cf4ceb1247a4303ae930f1eb804c3e267f4056e9c4c689aa6b5230dc.webp": 30050,
+    "b322f5434c0ab38629bf26239719e0c0cb2f821ba57d9c94b9c747aee419cc9b.mp4": 283227,
+    "b81c8fc5d833bcc53fee8443dabaa1c26562363351259290dffbe6a53543685e.mp4": 286950,
+    "c7540852728ddceca20000b160c6efe537df2afe5fae77d1d2559c52d1cef11f.webp": 41436,
+    "cd11d0a96fe4c58b3c61629688c6bf713c98a8024d318df0453edb4f64bfe20c.webp": 39976,
+    "dd040a0523e6c92ab566f426e20d6a14099eabfc50134e5ef14982e26763797f.mp4": 294273,
+    "dd4fc49c87451a46ae273a6624337f4defa7942cf737dd68e272f0c48aa04f6b.m4a": 25951,
+    "e8ba9b43a028b76c03cf06e002b25baf978bb92d344451727415f719fbb0c1f0.webp": 32138,
+    "efbb0bc93b80667007cc4fa95783628a37ed8991a6649eb43b6b1e34a8f029f2.webp": 19864
+  }
+}

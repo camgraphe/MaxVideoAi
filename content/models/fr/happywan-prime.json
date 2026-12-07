@@ -221,7 +221,15 @@
               "label": "Image vers vidéo",
               "mode": "i2v"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "La caméra se rapproche pendant que la danseuse tourne. L’image fournie guide le cadrage final.",
+            "sourceLabels": [
+              "Image de fin"
+            ],
+            "resultLabel": "Rendu image vers vidéo sans son",
+            "textExampleLabel": "Voir « Sortie 17 », créé à partir d’un texte"
+          }
         },
         {
           "id": "references",
@@ -244,7 +252,16 @@
               "label": "Références vers vidéo",
               "mode": "ref2v"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "L’image fournit le décor, le clip sert de référence pour le mouvement et la piste audio pour le rythme. Le rendu montre la danseuse sous un autre angle dans la carrière.",
+            "sourceLabels": [
+              "Image de référence",
+              "Clip de référence",
+              "Piste audio"
+            ],
+            "resultLabel": "La danseuse dans la carrière"
+          }
         },
         {
           "id": "modify",
@@ -267,7 +284,14 @@
               "label": "Ouvrir Modifier",
               "mode": "v2v"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "Les carreaux de l’amphithéâtre passent de l’ivoire au bleu cobalt. On reconnaît les pas de la danseuse et le soulèvement des carreaux dans les deux clips.",
+            "sourceLabels": [
+              "Plan source"
+            ],
+            "resultLabel": "Amphithéâtre bleu cobalt"
+          }
         },
         {
           "id": "extend",
@@ -290,7 +314,14 @@
               "label": "Ouvrir Prolonger",
               "mode": "extend"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "Le nouveau segment poursuit le mouvement pendant que la caméra recule et dévoile la carrière. Il se raccorde au plan source au montage.",
+            "sourceLabels": [
+              "Plan source"
+            ],
+            "resultLabel": "Nouveau segment de trois secondes"
+          }
         }
       ],
       "controls": {

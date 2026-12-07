@@ -221,7 +221,15 @@
               "label": "Imagen a vídeo",
               "mode": "i2v"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "La cámara se acerca mientras la bailarina gira. El fotograma aportado guía el encuadre final.",
+            "sourceLabels": [
+              "Fotograma final"
+            ],
+            "resultLabel": "Resultado de imagen a vídeo sin sonido",
+            "textExampleLabel": "Ver «Salida 17», creado a partir de texto"
+          }
         },
         {
           "id": "references",
@@ -244,7 +252,16 @@
               "label": "Referencias a vídeo",
               "mode": "ref2v"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "La imagen aporta el escenario, el clip sirve de referencia para el movimiento y la pista de audio para el ritmo. El resultado muestra a la bailarina desde otro ángulo en la cantera.",
+            "sourceLabels": [
+              "Imagen de referencia",
+              "Clip de referencia",
+              "Pista de audio"
+            ],
+            "resultLabel": "La bailarina en la cantera"
+          }
         },
         {
           "id": "modify",
@@ -267,7 +284,14 @@
               "label": "Abrir Modificar",
               "mode": "v2v"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "Las baldosas del anfiteatro pasan del marfil al azul cobalto. Los pasos de la bailarina y el movimiento de las baldosas se reconocen en los dos clips.",
+            "sourceLabels": [
+              "Plano original"
+            ],
+            "resultLabel": "Anfiteatro azul cobalto"
+          }
         },
         {
           "id": "extend",
@@ -290,7 +314,14 @@
               "label": "Abrir Extender",
               "mode": "extend"
             }
-          ]
+          ],
+          "demonstration": {
+            "caption": "El nuevo segmento continúa el movimiento mientras la cámara se aleja y descubre la cantera. Puede unirse al plano original en el montaje.",
+            "sourceLabels": [
+              "Plano original"
+            ],
+            "resultLabel": "Nuevo segmento de tres segundos"
+          }
         }
       ],
       "controls": {

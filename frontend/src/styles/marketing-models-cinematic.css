@@ -678,6 +678,39 @@ html:has(.model-cinematic-page)::-webkit-scrollbar-thumb{background:#707b8880;bo
 .marketing-site .model-cinematic-page .cinema-storyboard-stages>span:last-child{text-align:right}
 .marketing-site .model-cinematic-page .cinema-workflow-source{background:#e9eeec;display:flex;justify-content:flex-end;padding-bottom:20px;color:#4b6267}
 .marketing-site .model-cinematic-page .cinema-workflow-source a{display:inline-flex;align-items:center;gap:7px;font-size:11px;text-decoration:underline;text-underline-offset:4px}
+.marketing-site .model-cinematic-page .cinema-capability-proof-index{padding-block:52px 32px}
+.marketing-site .model-cinematic-page .cinema-capability-proof-index header>p{margin-top:12px;max-width:60ch;color:var(--cinema-muted)}
+.marketing-site .model-cinematic-page .cinema-capability-proof-index ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.marketing-site .model-cinematic-page .cinema-capability-proof-index li>a{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--cinema-line);border-radius:8px;padding:9px 14px;font-size:14px}
+.marketing-site .model-cinematic-page .cinema-capability-proof-index li>a:hover{background:#e6edf2}
+.marketing-site .model-cinematic-page .cinema-capability-proof{scroll-margin-top:124px}
+.marketing-site .model-cinematic-page .cinema-capability-proof--create{background:#eef1f3}
+.marketing-site .model-cinematic-page .cinema-capability-proof--modify{background:#e7edf4}
+.marketing-site .model-cinematic-page .cinema-capability-proof--extend{background:#edf1eb}
+.marketing-site .model-cinematic-page .cinema-capability-proof .cinema-workflow-heading{margin-bottom:14px}
+.marketing-site .model-cinematic-page .cinema-capability-proof-caption{max-width:63ch;margin:0 0 24px;color:var(--cinema-muted);font-size:17px;line-height:1.55}
+.marketing-site .model-cinematic-page .cinema-capability-proof-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.marketing-site .model-cinematic-page .cinema-capability-proof-sources{display:grid;gap:12px}
+.marketing-site .model-cinematic-page .cinema-capability-proof-sources--multiple{grid-template-columns:repeat(2,minmax(0,1fr))}
+.marketing-site .model-cinematic-page .cinema-capability-proof-asset{min-width:0;margin:0}
+.marketing-site .model-cinematic-page .cinema-capability-proof-asset img{display:block;width:100%;height:auto;border-radius:6px}
+.marketing-site .model-cinematic-page .cinema-capability-proof-asset--audio{grid-column:1/-1}
+.marketing-site .model-cinematic-page .cinema-capability-proof-asset audio{display:block;width:100%;max-width:100%;height:42px}
+.marketing-site .model-cinematic-page .cinema-capability-proof-asset figcaption{display:flex;justify-content:space-between;align-items:start;gap:8px;padding-top:8px;font-size:13px;font-weight:600;line-height:1.4}
+.marketing-site .model-cinematic-page .cinema-capability-proof-asset figcaption small{color:var(--cinema-muted);white-space:nowrap;font-size:11px;font-weight:450}
+.marketing-site .model-cinematic-page .cinema-capability-proof-footer{display:flex;justify-content:space-between;align-items:start;gap:24px;margin-top:30px}
+.marketing-site .model-cinematic-page .cinema-capability-proof-copy{max-width:58ch;line-height:1.55}
+.marketing-site .model-cinematic-page .cinema-capability-proof-copy>.cinema-source-link{margin-top:12px}
+.marketing-site .model-cinematic-page .cinema-capability-proof-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;max-width:420px}
+.marketing-site .model-cinematic-page .cinema-capability-proof-settings{display:flex;align-items:baseline;gap:12px 24px;padding-block:22px 30px}
+.marketing-site .model-cinematic-page .cinema-capability-proof-settings strong{flex:none}
+.marketing-site .model-cinematic-page .cinema-capability-proof-settings p{font-size:14px;color:var(--cinema-muted)}
+@media(max-width:700px){
+  .marketing-site .model-cinematic-page .cinema-capability-proof-index{padding-block:32px 24px}
+  .marketing-site .model-cinematic-page .cinema-capability-proof-media{grid-template-columns:1fr}
+  .marketing-site .model-cinematic-page .cinema-capability-proof-footer,.marketing-site .model-cinematic-page .cinema-capability-proof-settings{flex-direction:column}
+  .marketing-site .model-cinematic-page .cinema-capability-proof-sources--multiple figcaption{flex-wrap:wrap}
+}
 .marketing-site .model-cinematic-page--video .cinema-prompting{background:var(--bg)}
 .marketing-site .model-cinematic-page--video .cinema-specs{background:var(--surface)}
 .marketing-site .model-cinematic-page--video .cinema-faq{background:var(--bg)}

@@ -13,6 +13,7 @@ import { ModelCinematicPrompting } from './ModelCinematicPrompting';
 import { ModelCinematicDetails, type CinematicDetailsProps } from './ModelCinematicDetails';
 import { ModelCinematicWorkflowProofs } from './ModelCinematicWorkflowProofs';
 import { ModelCinematicCapabilities } from './ModelCinematicCapabilities.client';
+import { ModelCinematicCapabilityProofs } from './ModelCinematicCapabilityProofs';
 
 /** Independent composition. Legacy model sections are deliberately not its visual primitives. */
 export function ModelCinematicPage({ presentation, decision, examples, hasRenderedVideos, prompting, details, keyframeDemo }: {
@@ -35,7 +36,9 @@ export function ModelCinematicPage({ presentation, decision, examples, hasRender
         <Link href={decision.hero.primaryCta.href} prefetch={false} className="cinema-button" data-analytics-event="cta_click" data-analytics-cta-name="open_workspace" data-analytics-cta-location="model_nav" data-analytics-target-family="workspace">{content.primaryLabel}<CinematicArrow disc /></Link>
       </div>
     </nav>
-    {standaloneCapabilities ? <div className="cinema-wrap"><ModelCinematicCapabilities copy={standaloneCapabilities} ui={presentation.ui} standalone /></div> : null}
+    {standaloneCapabilities?.items[0].demonstration
+      ? <ModelCinematicCapabilityProofs copy={standaloneCapabilities} ui={presentation.ui} locale={presentation.locale} />
+      : standaloneCapabilities ? <div className="cinema-wrap"><ModelCinematicCapabilities copy={standaloneCapabilities} ui={presentation.ui} standalone /></div> : null}
     {content.workflows ? <ModelCinematicWorkflowProofs presentation={presentation} workspaceHref={decision.hero.primaryCta.href} /> : <ModelCinematicExamples presentation={presentation} viewModel={examples} hasRenderedVideos={hasRenderedVideos} />}
     {content.specialty ? <ModelCinematicSpecialty presentation={presentation} demo={keyframeDemo} /> : null}
     {content.workflows && (hasRenderedVideos || presentation.examples.gallery) ? <ModelCinematicExamples presentation={presentation} viewModel={examples} hasRenderedVideos={hasRenderedVideos} excludedJobId={keyframeDemo?.recipe.jobId} galleryOnly /> : null}
