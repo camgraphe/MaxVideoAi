@@ -28,7 +28,7 @@ export function UsageSignals({ report }: { report: PluginReport }) {
   return <>
     <div className={s.mainGrid}>
       <section className={s.panel}><h2>Jusqu’à la génération</h2>
-        <p className={s.note}>Tous les comptes du plugin · jobs lancés pendant la période.</p>
+        <p className={s.note}>Comptes inclus de la fiche officielle · jobs lancés pendant la période.</p>
         <Signal label="Comptes ayant lancé une génération" value={production?.launchAccounts} />
         <Signal label="Comptes avec au moins un média prêt" value={production?.readyAccounts} tone="good" />
         <Signal label="Comptes ayant obtenu des médias sur deux jours distincts" value={production?.repeatDays} tone="good" />

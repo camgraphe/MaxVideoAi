@@ -20,5 +20,7 @@ before applying it. A checked-in SQL file is not evidence that it is installed.
 
 `auth/openai_plugin_consent_window.sql` supplies the private admin plugin report
 with counts and bounded pseudonymous cohort keys for the directory's published
-OAuth client. Apply this Auth-only function explicitly. Only the backend service
-role can call it. The browser and JSON export receive aggregates.
+OAuth client. Apply this Auth-only function explicitly before deploying the
+report that supplies account exclusions. The previous two-argument call still
+works during rollout. Only the backend service role can call either signature.
+The browser and JSON export receive aggregates.

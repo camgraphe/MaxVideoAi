@@ -23,21 +23,27 @@ function Kpi({ label, value, detail, icon, color }: {label: string; value: numbe
 }
 const missing = <p className={s.empty}>Source momentanément indisponible.</p>;
 export function OpenAiPluginView({ report }: { report: PluginReport }) {
-  const { consent, cohort, activity, production, window } = report;
+  const { consent, cohort, activity, production, window, excludeInternal } = report;
+  const filter = excludeInternal ? '' : '&excludeAdmin=0';
   const activeRate = consent && cohort ? percent(cohort.active, consent.grants) : '—';
   const jobs = production?.surfaces.reduce((sum, item) => sum + item.ready, 0);
   const stages: [string, number][] = cohort && consent ? [
     ['Autorisation accordée',consent.grants], ['Connexion établie',cohort.initialized], ['Premier outil utile',cohort.active],
-    ['Devis créé',cohort.quoted], ['Génération lancée',cohort.submitted], ['Média prêt',cohort.ready],
+    ['Devis créé',cohort.quoted], ['Génération lancée',cohort.submitted], ['Au moins un média prêt',cohort.ready],
   ] : [];
   const median = cohort?.medianSeconds;
   const delay = median == null ? '—' : median < 60 ? `${number(median)} s` : median < 3600 ?
     `${number(Math.round(median / 60))} min` : `${number(Math.round(median / 3600))} h`;
   return <div className={s.root} lang="fr">
-    <AdminPageHeader title="Plugin OpenAI" description={`${stamp(window.from)} → ${stamp(window.until)} · Madrid`}
-      actions={<><nav className={s.switcher} aria-label="Période">{periods.map(([id,label]) =>
-        <Link key={id} prefetch={false} aria-current={id === window.period ? 'page' : undefined} href={`?range=${id}`}>{label}</Link>)}</nav>
-        <a className={s.export} href={`/admin/mcp/openai/export?range=${window.period}`}><ArrowDownToLine size={16} />Relevé JSON</a></>} />
+    <AdminPageHeader title="Plugin OpenAI" description={`${stamp(window.from)} → ${stamp(window.until)} · Madrid · Fiche du répertoire ChatGPT`}
+      actions={<>
+        <nav className={s.switcher} aria-label="Période">{periods.map(([id,label]) =>
+          <Link key={id} prefetch={false} aria-current={id === window.period ? 'page' : undefined} href={`?range=${id}${filter}`}>{label}</Link>)}</nav>
+        <Link className={s.export} prefetch={false} href={`?range=${window.period}&excludeAdmin=${excludeInternal ? '0' : '1'}`}>
+          {excludeInternal ? 'Inclure l’activité interne' : 'Exclure l’activité interne'}
+        </Link>
+        <a className={s.export} href={`/admin/mcp/openai/export?range=${window.period}${filter}`}><ArrowDownToLine size={16} />Relevé JSON</a>
+      </>} />
     <div className={s.kpis}>
       <Kpi label="Comptes liés" value={consent?.linked} detail="Autorisations en cours" color="indigo" icon={<KeyRound />} />
       <Kpi label="Nouveaux comptes" value={consent?.newAccounts} detail="Inscrits puis liés sur la période" color="cyan" icon={<UsersRound />} />
@@ -45,7 +51,7 @@ export function OpenAiPluginView({ report }: { report: PluginReport }) {
       <Kpi label="Médias prêts" value={jobs} detail="Parmi les jobs lancés sur la période" color="green" icon={<CircleCheck />} />
     </div>
     <div className={s.mainGrid}>
-      <Panel title="De l’autorisation au média" note="Comptes ayant autorisé le plugin sur la période.">
+      <Panel title="De l’autorisation au média" note="Nombre de comptes ayant autorisé la fiche sur la période.">
         {stages.length ? <JourneyBars steps={stages} /> : report.cohortLimit ? <p className={s.empty}>Plus de 10 000 comptes. Sélectionner une période plus courte.</p> : missing}
       </Panel>
       <Panel title="Acquisition et activation" note="Chaque compte est placé à la date de son autorisation.">
@@ -57,7 +63,7 @@ export function OpenAiPluginView({ report }: { report: PluginReport }) {
     </div>
     <UsageSignals report={report} />
     <div className={s.mainGrid}>
-      <Panel title="Usages les plus fréquents" note="Appels de tous les comptes sur la période.">
+      <Panel title="Usages les plus fréquents" note="Appels des comptes inclus sur la période.">
         {activity ? <>
           {activity.tools.length ? <div className={s.usage}>{activity.tools.slice(0,5).map(tool =>
             <div key={tool.name}><div className={s.stepHead}><span>{names[tool.name] ?? tool.name}</span><strong>{number(tool.calls)}</strong></div>
@@ -90,7 +96,7 @@ export function OpenAiPluginView({ report }: { report: PluginReport }) {
       <p>{number(production?.quotes)} devis · {number(production?.quotingAccounts)} comptes avec devis · {number(consent?.revoked)} révocations · {number(consent?.withinTenMinutes)} comptes créés dans les dix minutes précédant leur autorisation.</p>
       {production && production.surfaces.length > 0 && <table><thead><tr><th>Média</th><th>Lancés</th><th>Prêts</th><th>Échecs</th><th>En cours</th></tr></thead>
         <tbody>{production.surfaces.map(row=><tr key={row.surface}><td>{row.surface}</td><td>{row.submitted}</td><td>{row.ready}</td><td>{row.failed}</td><td>{row.pending}</td></tr>)}</tbody></table>}
-      <p>Client OAuth de la fiche officielle. Les visites, installations et minutes de lecture chez OpenAI restent inconnues. Un compte technique peut figurer dans les totaux. Les autorisations reflètent les consentements conservés par Auth.</p>
+      <p>Ce rapport suit la fiche officielle à partir de sa publication. Le <Link href="/admin/transactions">registre des transactions</Link> couvre aussi les connexions ChatGPT personnalisées. {excludeInternal ? 'Les comptes internes configurés sont exclus.' : 'Les comptes internes configurés sont inclus.'} Les autorisations reflètent les consentements conservés par Auth.</p>
       <p>Le parcours suit les mêmes comptes après leur consentement. Une action utile est un appel d’outil réussi hors interrogation de statut. Les médias proviennent des jobs rattachés aux devis OAuth. Le retour couvre les jours 7 à 13 révolus parmi les comptes activés en première semaine et observables pendant 14 jours.</p>
     </details>
   </div>;

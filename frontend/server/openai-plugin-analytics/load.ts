@@ -1,5 +1,6 @@
 import 'server-only';
 import directory from '../../../plugins/maxvideoai/openai-directory.json';
+import { ADMIN_EXCLUDED_USER_IDS } from '@/lib/admin/exclusions';
 import { query } from '@/lib/db';
 import { ACTIVITY_SQL, COHORT_SQL, PRODUCTION_SQL } from './queries';
 import { reportingWindow, type Activity, type Cohort, type Consent, type Member, type PluginReport, type Production } from './types';
@@ -13,7 +14,7 @@ async function available<T>(source: string, read: () => Promise<T>): Promise<T |
   }
 }
 
-async function readConsents(from: string, until: string): Promise<Consent & { members: Member[] }> {
+async function readConsents(from: string, until: string, excludeUserIds: string[]): Promise<Consent & { members: Member[] }> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error('Auth unavailable');
@@ -21,7 +22,7 @@ async function readConsents(from: string, until: string): Promise<Consent & { me
     method: 'POST', cache: 'no-store', redirect: 'error',
     signal: AbortSignal.timeout(10_000),
     headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ p_from: from, p_until: until }),
+    body: JSON.stringify({ p_from: from, p_until: until, p_exclude_user_ids: excludeUserIds }),
   });
   if (!response.ok) throw new Error('Consent query unavailable');
   const data = await response.json();
@@ -40,14 +41,16 @@ async function aggregate<T>(sql: string, params: unknown[]): Promise<T> {
   return row.result;
 }
 
-export async function loadPluginReport(range: unknown): Promise<PluginReport> {
+export async function loadPluginReport(range: unknown, excludeInternal = true): Promise<PluginReport> {
   const window = reportingWindow(range);
   const { from, until } = window;
   const base = [directory.oauthClient.clientId, from, until];
+  const excludeUserIds = excludeInternal ? ADMIN_EXCLUDED_USER_IDS : [];
+  const usageParams = [...base, excludeUserIds];
   const [auth, activity, production] = await Promise.all([
-    available('auth', () => readConsents(from, until)),
-    available('activity', () => aggregate<Activity>(ACTIVITY_SQL, base)),
-    available('production', () => aggregate<Production>(PRODUCTION_SQL, base)),
+    available('auth', () => readConsents(from, until, excludeUserIds)),
+    available('activity', () => aggregate<Activity>(ACTIVITY_SQL, usageParams)),
+    available('production', () => aggregate<Production>(PRODUCTION_SQL, usageParams)),
   ]);
   const cohortLimit = Boolean(auth && auth.members.length < auth.grants);
   const hours = (Date.parse(until) - Date.parse(from)) / 3_600_000;
@@ -57,5 +60,5 @@ export async function loadPluginReport(range: unknown): Promise<PluginReport> {
   // The linking keys must never cross the server boundary (including JSON downloads).
   const consent = auth && { linked: auth.linked, grants: auth.grants, newAccounts: auth.newAccounts,
     withinTenMinutes: auth.withinTenMinutes, revoked: auth.revoked };
-  return { window, consent, activity, production, cohort, cohortLimit };
+  return { window, excludeInternal, consent, activity, production, cohort, cohortLimit };
 }

@@ -1,4 +1,5 @@
-// Parameters are the published OAuth client, inclusive start, exclusive end, then the cohort.
+// Parameters start with the published OAuth client, inclusive start and exclusive end.
+// Activity and production then take excluded account IDs. The journey takes an already filtered cohort.
 // The account/status reads stay visible in tool totals but cannot activate a creative journey.
 const meaningful = "tool_name <> 'get_account_status' AND tool_name !~ '_status$'";
 
@@ -6,6 +7,7 @@ export const ACTIVITY_SQL = `
 WITH events AS MATERIALIZED (
  SELECT id, event_type, user_id, tool_name, outcome, error_code, created_at
  FROM mcp_audit_events WHERE oauth_client_id = $1 AND created_at >= $2 AND created_at < $3
+   AND (user_id IS NULL OR user_id <> ALL($4::text[]))
 ), tools AS (
  SELECT tool_name AS name, count(*) AS calls, count(DISTINCT user_id) AS accounts,
         count(*) FILTER (WHERE outcome = 'failure') AS failures
@@ -115,10 +117,12 @@ WITH linked AS (
  FROM mcp_generation_quotes q
  LEFT JOIN app_jobs j ON q.job_id=j.job_id AND q.user_id=j.user_id AND j.created_at < $3
  WHERE q.oauth_client_id=$1 AND q.auth_origin='oauth' AND q.created_at >= $2 AND q.created_at < $3
+   AND q.user_id <> ALL($4::text[])
 ), jobs AS MATERIALIZED (
  SELECT j.job_id,j.user_id,j.created_at,j.surface,j.status
  FROM app_jobs j JOIN mcp_generation_quotes q ON q.job_id=j.job_id AND q.user_id=j.user_id
  WHERE q.oauth_client_id=$1 AND q.auth_origin='oauth' AND j.created_at >= $2 AND j.created_at < $3
+   AND q.user_id <> ALL($4::text[])
 ), creators AS (
  SELECT user_id, bool_or(status='completed') AS ready,
         count(DISTINCT (created_at AT TIME ZONE 'Europe/Madrid')::date) FILTER (WHERE status='completed') AS ready_days
