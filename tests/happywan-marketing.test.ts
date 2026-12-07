@@ -159,6 +159,7 @@ test('a cinematic hero can link directly to its original film with sound before 
   assert.equal(link?.textContent, watchWithSoundLabel);
   assert.equal(link?.href, presentation.hero.video.src);
   assert.equal(link?.rel, 'noopener noreferrer');
+  assert.ok(document.querySelector('.cinema-actions a[href="/fr/modeles/happywan"]'));
   assert.equal(document.querySelector('video'), null);
   assert.ok(document.querySelector('.cinema-hero-playback'));
 

@@ -47,7 +47,7 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
           {soundHref && content.watchWithSoundLabel ? <a href={soundHref} target="_blank" rel="noopener noreferrer"
             className="cinema-text-link">{content.watchWithSoundLabel}<CinematicArrow direction="external" /></a> : null}
           <a href={examplesAnchor} className="cinema-text-link">{content.examplesLabel}<CinematicArrow direction="down" /></a>
-          {variants.map(variant => <a key={variant.href} href={variant.href} className="cinema-text-link">{variant.label}<CinematicArrow /></a>)}
+          {variants.map(variant => <Link key={variant.href} href={variant.href} prefetch={false} className="cinema-text-link">{variant.label}<CinematicArrow /></Link>)}
         </div>
       </div>
       {content.highlights ? <ModelCinematicHighlights items={content.highlights} /> : content.workflows ? <ModelCinematicWorkflowNav workflows={content.workflows} /> : overview ? <ModelCinematicBenefits overview={overview} /> : <dl className="cinema-hero-facts">{content.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
