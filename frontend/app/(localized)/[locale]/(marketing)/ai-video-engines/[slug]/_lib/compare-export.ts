@@ -6,7 +6,7 @@ import type { CompareMetric } from './compare-page-scorecard';
 import type { ComparePricingDisplay } from './compare-page-types';
 import { localizeSpecDetailValue } from './compare-page-spec-values';
 import { comparePriceLines } from './compare-pricing-copy';
-import { SCORE_TEXT } from './compare-score-copy';
+import { formatLaunchReviewScore, formatScoreDate, SCORE_TEXT, type ComparisonLaunchReview } from './compare-score-copy';
 import { samePromptAnchor, samePromptClipFacts, samePromptExampleNote, samePromptText } from './compare-same-prompt-copy';
 import type { SamePromptCase } from './compare-same-prompt-data';
 import { describeCompareMetric, formatCompareScoreValue, labelCompareMetric, orderCompareMetrics } from '../_components/CompareScoreGrid';
@@ -23,9 +23,10 @@ export function buildComparisonExport(input: {
   labels: { pending: string; supported: string; notSupported: string; na: string };
   sources: Array<{ name: string; urls: string[] }>; summary?: string;
   scoreReviews?: Array<{ name: string; review?: BenchmarkScoreReview | null }>;
+  editorialReview?: Pick<ComparisonLaunchReview, 'date' | 'score'> & { modelName: string; note?: string };
   samePromptCase?: SamePromptCase;
 }): string {
-  const { locale, leftName, rightName, labels } = input;
+  const { locale, leftName, rightName, labels, editorialReview } = input;
   const text = SCORE_TEXT[locale];
   const headings = {
     en: { scores: 'Editorial scores (0–10)', specs: 'Capabilities in MaxVideoAI', pricing: 'Estimated prices · USD', snapshot: 'Price snapshot generated', source: 'Capability sources', caveat: 'These are configuration limits, not a guarantee of output quality. Provider verification dates are not recorded here; consult the linked model documentation.', criterion: 'Criterion' },
@@ -38,7 +39,14 @@ export function buildComparisonExport(input: {
   const note = example && samePromptExampleNote(example, locale);
   return [
     `# ${leftName} vs ${rightName}`, input.summary ?? '', publicComparisonUrl(input.path), '',
-    `## ${headings.scores}`, text.subtitle, text.formula,
+    ...(editorialReview ? [
+      `## ${text.launchReviewLabel}`,
+      `${editorialReview.modelName} · ${formatLaunchReviewScore(editorialReview.score, locale)}/10 · ${formatScoreDate(editorialReview.date, locale, text.missingDate)}`,
+      editorialReview.note,
+      '',
+    ] : []),
+    `## ${editorialReview ? text.benchmarkDetails : headings.scores}`, text.subtitle,
+    editorialReview ? text.benchmarkFormula : text.formula,
     `${text.updated}: ${leftName}: ${input.leftUpdated ?? text.missingDate}; ${rightName}: ${input.rightUpdated ?? text.missingDate}.`,
     ...(input.scoreReviews ?? []).flatMap(({ name, review }) => review ? [`${name}: ${review.disclosure[locale]}`, review.sourceUrl ?? ''] : []),
     `| ${headings.criterion} | ${leftName} | ${rightName} |`, '| --- | --- | --- |',

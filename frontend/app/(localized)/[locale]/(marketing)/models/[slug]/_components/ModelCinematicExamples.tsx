@@ -16,7 +16,9 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
   presentation: CinematicPresentation; viewModel: ModelExamplesViewModel; hasRenderedVideos: boolean; galleryOnly?: boolean; excludedJobId?: string;
 }) {
   const { assets, examples, imageBriefs, ui } = presentation;
-  const gallery = !hasRenderedVideos ? examples.gallery : undefined;
+  const galleryItems = hasRenderedVideos ? viewModel.decision.items.filter(item => item.id !== excludedJobId
+    && !presentation.media?.publicProofs?.some(proof => proof.jobId === item.id || proof.exampleVideoId === item.id)) : [];
+  const gallery = galleryItems.length === 0 ? examples.gallery : undefined;
   const preview = galleryOnly && gallery ? assets.find(asset => asset.id === gallery.previewAssetId) : undefined;
   const emptyGallery = gallery && (preview || !gallery.previewLabel) ? gallery : undefined;
   const proofPanels = galleryOnly ? [] : examples.panels.filter(panel => !panel.placement || panel.placement === 'examples');
@@ -28,8 +30,8 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
         {viewModel.decision.examplesLinkHref ? <Link href={viewModel.decision.examplesLinkHref} prefetch={false} className="cinema-source-link" data-analytics-event="cta_click" data-analytics-cta-name="see_examples" data-analytics-cta-location="model_related" data-analytics-target-family="examples">{emptyGallery.linkLabel}<CinematicArrow /></Link> : null}
       </div>
     </div></div> : null}
-    {hasRenderedVideos ? <ModelCinematicGallery title={viewModel.section.title}
-      items={buildCinematicGalleryItems(viewModel.decision.items.filter(item => item.id !== excludedJobId && !presentation.media?.publicProofs?.some(proof => proof.jobId === item.id)), presentation.content.modelSlug, presentation.locale)} ui={ui}
+    {galleryItems.length > 0 ? <ModelCinematicGallery title={viewModel.section.title}
+      items={buildCinematicGalleryItems(galleryItems, presentation.content.modelSlug, presentation.locale)} ui={ui}
       examplesHref={viewModel.decision.examplesLinkHref} examplesLabel={viewModel.decision.viewAllLabel} /> : null}
     {examples.source ? <div className="cinema-wrap cinema-examples-source">
       <p>{examples.provenance}</p>

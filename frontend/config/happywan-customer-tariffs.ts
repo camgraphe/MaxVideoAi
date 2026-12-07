@@ -3,18 +3,18 @@ import type { ManualTariffCell } from '@maxvideoai/pricing';
 import { HAPPYWAN_ENGINE_IDS, HAPPYWAN_MODES, HAPPYWAN_RESOLUTIONS } from '@/lib/happywan';
 import { happyWanPricesInputVideo } from '@/lib/happywan-pricing';
 
-// Launch retail rates in cents per second, based on the verified US-dollar
-// catalog rates and the standard 30% markup. The supplier promotion is temporary.
+// Launch retail rates in cents per second, set at 1.6 times the Fal list rates.
+// The temporary supplier promotion only affects settlement.
 const RATES = {
   happywan: {
-    '480p': { output: 6.5, input: 6.5 },
-    '720p': { output: 13, input: 13 },
-    '1080p': { output: 26, input: 26 },
+    '480p': { output: 8, input: 8 },
+    '720p': { output: 16, input: 16 },
+    '1080p': { output: 32, input: 32 },
   },
   'happywan-prime': {
-    '480p': { output: 8.84, input: 5.304 },
-    '720p': { output: 18.2, input: 10.92 },
-    '1080p': { output: 36.4, input: 21.84 },
+    '480p': { output: 10.88, input: 6.528 },
+    '720p': { output: 22.4, input: 13.44 },
+    '1080p': { output: 44.8, input: 26.88 },
   },
 } as const;
 

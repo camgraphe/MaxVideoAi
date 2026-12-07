@@ -1654,11 +1654,13 @@ independent 45-second limits. Image and audio references do not add charges.
 
 Fal catalog rates at 480p/720p/1080p are USD 0.05/0.10/0.20 per second for
 both Standard quantities. Prime output is USD 0.068/0.14/0.28 and Prime input
-is USD 0.0408/0.084/0.168. The initial customer cells apply the standard 30%
-markup to these list rates and round the total up to the cent. Fal's temporary
-promotion affects supplier settlement. The current quote locks the authored
-customer cell and its revision. If the active tariff is unavailable, the
-generation preflight fails before provider submission or wallet reservation.
+is USD 0.0408/0.084/0.168. The initial customer cells apply a multiplier of 1.6
+to these list rates for both variants and round the total up to the cent. This
+is a 60% markup and a 37.5% gross margin before rounding, fees and operating
+costs. Fal's temporary promotion affects supplier settlement. The current
+quote locks the authored customer cell and its revision. If the active tariff
+is unavailable, the generation preflight fails before provider submission or
+wallet reservation.
 
 Pricing Admin supports distinct output and input quantities and guards changes
 against both supplier rate components. Public pricing simulates settings only.

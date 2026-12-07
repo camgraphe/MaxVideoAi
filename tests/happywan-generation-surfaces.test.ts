@@ -278,11 +278,11 @@ test('MCP prepared quote, Studio estimate and locked repricing use the same acti
   const audio = reference(5, 'audio', 'reference', 2.5);
   const executor = { query: async () => { throw new Error('The local quote fixture must never execute SQL.'); } } as TransactionQueryExecutor;
   for (const [mode, originals, output, inputVideo, cents] of [
-    ['t2v', [], 8, 0, 292],
-    ['i2v', [image], 8, 0, 292],
-    ['ref2v', [additional, audio], 8, 2.5, 346],
-    ['v2v', [source, additional], 6.25, 8.75, 419],
-    ['extend', [source, additional], 8, 8.75, 483],
+    ['t2v', [], 8, 0, 359],
+    ['i2v', [image], 8, 0, 359],
+    ['ref2v', [additional, audio], 8, 2.5, 426],
+    ['v2v', [source, additional], 6.25, 8.75, 516],
+    ['extend', [source, additional], 8, 8.75, 594],
   ] as const) {
     const { request, resolvedReferences } = canonical('happywan-prime', mode, originals);
     let captured: { request: CanonicalGenerationRequest; canonicalPricing: PricingSnapshot } | undefined;
@@ -348,8 +348,8 @@ test('HappyWan project budget prices text and frame requests and defers media-de
     const budget = await calculateAgentProjectBudget({ proposals: [{ name: 'Shoot', lines: [{
       ...line, mode, ...(mode === 'i2v' ? { referenceRoles: ['last_frame'] as const } : {}),
     }] }] }, mcpActor, dependencies);
-    assert.equal(budget.proposals[0].lines[0].unitPrice.amountCents, 104);
-    assert.equal(budget.proposals[0].total.amountCents, 624);
+    assert.equal(budget.proposals[0].lines[0].unitPrice.amountCents, 128);
+    assert.equal(budget.proposals[0].total.amountCents, 768);
     assert.equal(budget.quoteRequired, true);
   }
   for (const mode of ['ref2v', 'v2v', 'extend'] as const) {

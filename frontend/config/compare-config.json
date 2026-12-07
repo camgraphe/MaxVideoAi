@@ -18,6 +18,18 @@
     "ltx-2-3-pro-vs-veo-3-1",
     "ltx-2-vs-sora-2"
   ],
+  "comparisonLaunchReviews": [
+    {
+      "modelSlug": "happywan",
+      "score": 9.3,
+      "date": "2026-12-07",
+      "comparisonSlugs": [
+        "happywan-vs-seedance-2-5",
+        "happywan-vs-wan-3",
+        "happywan-vs-happywan-prime"
+      ]
+    }
+  ],
   "scoreboardOnlyComparisons": [
     "happywan-vs-seedance-2-5",
     "happywan-vs-happywan-prime",

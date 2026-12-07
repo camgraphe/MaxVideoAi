@@ -1,4 +1,4 @@
-import { SCORE_TEXT } from '../_lib/compare-score-copy';
+import { formatScoreDate, SCORE_TEXT } from '../_lib/compare-score-copy';
 import { getCompareEditorialCopy, getCompareDetailActions } from '../_lib/compare-editorial-copy';
 import { ChevronDown } from 'lucide-react';
 import { BenchmarkMethodologyLink } from '@/components/marketing/BenchmarkMethodologyLink';
@@ -17,14 +17,6 @@ import { CompareGenerateCard } from './CompareGenerateCard';
 import { CompareScoreGrid, orderCompareMetrics } from './CompareScoreGrid';
 import { CompareScoreActions } from './CompareScoreActions.client';
 
-
-function formatScoreDate(value: string | null, locale: AppLocale, missing: string) {
-  if (!value) return missing;
-  const date = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return value;
-  const language = { en: 'en-US', fr: 'fr-FR', es: 'es-ES' }[locale];
-  return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
-}
 
 type CompareScorecardSectionProps = {
   activeLocale: AppLocale;
@@ -47,6 +39,7 @@ type CompareScorecardSectionProps = {
   rightScoreUpdated: string | null;
   scorecardCriteriaLabel: string;
   scorecardProvisionalNote: string | null;
+  withLaunchEditorialReview?: boolean;
 };
 
 export function CompareScorecardSection({
@@ -63,6 +56,7 @@ export function CompareScorecardSection({
   rightCanGenerate,
   rightScoreUpdated,
   scorecardProvisionalNote,
+  withLaunchEditorialReview,
 }: CompareScorecardSectionProps) {
   const copy = getCompareEditorialCopy(activeLocale);
   const actions = getCompareDetailActions(activeLocale);
@@ -77,7 +71,7 @@ export function CompareScorecardSection({
       <div id="scores" className="compare-score-panel">
         <div className="compare-score-intro">
           <h2 className="text-xl font-semibold text-text-primary">
-            {copy.scoreTitle}
+            {withLaunchEditorialReview ? text.benchmarkDetails : copy.scoreTitle}
           </h2>
           <p>{text.subtitle}</p>
           <p className="compare-score-dates">{text.updated}: {leftName} {leftScoreUpdated ? <time dateTime={leftScoreUpdated}>{formatScoreDate(leftScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate} · {rightName} {rightScoreUpdated ? <time dateTime={rightScoreUpdated}>{formatScoreDate(rightScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate}</p>
@@ -113,7 +107,7 @@ export function CompareScorecardSection({
 
         <div className="compare-score-footer">
           <div>
-            <p>{text.formula}</p>
+            <p>{withLaunchEditorialReview ? text.benchmarkFormula : text.formula}</p>
             <p>{text.pricing}</p>
           </div>
           <CompareScoreActions locale={activeLocale} markdown={comparisonMarkdown} canonicalUrl={canonicalUrl} />

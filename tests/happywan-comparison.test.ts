@@ -6,6 +6,7 @@ import { getComparePageOverride } from '../frontend/app/(localized)/[locale]/(ma
 import { resolveEngines } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-routing';
 import { buildCompareSpecRows, selectCapabilityScoreboardRows } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-spec-rows';
 import { buildSpecValues } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-spec-values';
+import { getComparisonLaunchReview } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-score-copy';
 import { computeOverall } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-score-utils';
 import { loadEngineScores } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-data-loaders';
 import { getHubComparisonSlugsForSitemap, getPopularComparisons, getSuggestedOpponentSlugs } from '../frontend/lib/compare-hub/data';
@@ -75,6 +76,21 @@ test('the capability scoreboard compares configured limits and follows the selec
     assert.deepEqual(buildRows(left, right), expected);
     assert.deepEqual(buildRows(right, left), expected.map(([key, a, b]) => [key, b, a]));
   }
+});
+
+test('one launch editorial grade follows HappyWan Standard only in its three reviewed comparisons', () => {
+  const review = getComparisonLaunchReview('happywan', 'seedance-2-5');
+  assert.ok(review);
+  assert.equal(review.modelSlug, 'happywan');
+  assert.equal(review.score, 9.3);
+  assert.equal(review.date, '2026-12-07');
+  for (const opponent of ['seedance-2-5', 'wan-3', 'happywan-prime']) {
+    assert.equal(getComparisonLaunchReview('happywan', opponent), review);
+    assert.equal(getComparisonLaunchReview(opponent, 'happywan'), review);
+  }
+  assert.equal(getComparisonLaunchReview('happywan', 'happy-horse-1-1'), undefined);
+  assert.equal(getComparisonLaunchReview('happywan-prime', 'seedance-2-5'), undefined);
+  assert.equal(getComparisonLaunchReview('seedance-2-5', 'wan-3'), undefined);
 });
 
 test('the capabilities launch preserves historical Seedance scores and omits unreviewed HappyWan scores', async () => {

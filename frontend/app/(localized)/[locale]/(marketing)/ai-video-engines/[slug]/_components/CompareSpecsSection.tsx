@@ -6,7 +6,7 @@ import type { AppLocale } from '@/i18n/locales';
 import { Link } from '@/i18n/navigation';
 import type { CompareDetailLabels, ComparePageCopy } from '../_lib/compare-page-copy';
 import type { ComparePageOverride } from '../_lib/compare-page-overrides';
-import type { CompareSpecRow } from '../_lib/compare-page-spec-rows';
+import { selectCapabilityScoreboardRows, type CompareSpecRow } from '../_lib/compare-page-spec-rows';
 import {
   formatEngineName,
   localizeSpecDetailValue,
@@ -25,6 +25,22 @@ type CompareSpecsSectionProps = {
   right: EngineCatalogEntry;
   specRows: CompareSpecRow[];
 };
+
+export function CompareCapabilityScoreboard({ activeLocale, compareCopy, labels, left, pageOverride, right, specRows }:
+  Pick<CompareSpecsSectionProps, 'activeLocale' | 'compareCopy' | 'labels' | 'left' | 'pageOverride' | 'right' | 'specRows'>) {
+  const scoreboard = pageOverride?.capabilityScoreboard;
+  if (!scoreboard) return null;
+
+  return (
+    <section id="capabilities" className="compare-spec-panel mx-auto max-w-[940px]">
+      <h2 className="text-center text-2xl font-semibold text-text-primary">{scoreboard.title}</h2>
+      <CompareSpecsTable rows={selectCapabilityScoreboardRows(specRows)} locale={activeLocale} labels={labels}
+        leftName={formatEngineName(left)} rightName={formatEngineName(right)}
+        criterionLabel={compareCopy.keySpecs?.keyLabel ?? 'Key spec'} />
+      <p className="mt-3 text-center text-sm text-text-secondary">{scoreboard.scoreNote}</p>
+    </section>
+  );
+}
 
 function formatSourceEntries(values: string[]) {
   const entries = values.map(value => {

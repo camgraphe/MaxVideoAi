@@ -14,8 +14,9 @@ export type CinematicMotionProof = {
   source: CinematicClip; result: CinematicClip;
 };
 type PublicProofRecord = (typeof publicProofs)[number];
-export type CinematicPublicVideoProof = Omit<PublicProofRecord, 'clip' | 'jobId'> & {
+export type CinematicPublicVideoProof = Omit<PublicProofRecord, 'clip' | 'jobId' | 'exampleVideoId'> & {
   jobId?: string;
+  exampleVideoId?: string;
   providerModelId?: string;
   promptLanguage?: string;
   clip: CinematicClip & { sha256?: string };

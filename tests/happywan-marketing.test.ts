@@ -12,7 +12,7 @@ import { buildCinematicPresentation, type CinematicPresentation } from '../front
 import { getCinematicVideoMedia } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-media';
 import { buildModelDecisionData } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-decision-data';
 import { parseModelExamplesContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-content';
-import type { ModelExamplesViewModel } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-view-model';
+import type { ModelExamplesGalleryItem, ModelExamplesViewModel } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-view-model';
 import { parseModelPromptingContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prompting-content';
 import { buildExamplesNextStepLinks } from '../frontend/app/(localized)/[locale]/(marketing)/examples/_lib/examples-page-copy';
 import { getComparePageOverride } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides';
@@ -260,6 +260,44 @@ test('each featured HappyWan showcase reuses its verified original and exact tex
       assert.equal(recipe?.prompt, hero.prompt);
       assert.deepEqual(recipe?.snapshot.core, { durationSec: 7, resolution: '720p', aspectRatio: '16:9', audio: true });
     }
+  }
+});
+
+test('model pages keep their featured HappyWan film and omit its imported copy from the gallery rail', () => {
+  for (const slug of models) {
+    const locale = 'en';
+    const copy = read(locale, slug);
+    const content = parseModelCinematicContent(copy.cinematic, slug);
+    const examples = parseModelExamplesContent(copy.examples, slug, locale);
+    const presentation = buildCinematicPresentation(content, examples, [], locale)!;
+    const proof = presentation.media?.publicProofs?.find(item => item.id === presentation.hero?.id);
+    assert.ok(proof?.exampleVideoId);
+
+    const imported: ModelExamplesGalleryItem = {
+      id: proof.exampleVideoId,
+      href: '/video/' + proof.exampleVideoId,
+      videoUrl: 'https://media.maxvideoai.com/editorial/imported-example.mp4',
+      posterUrl: proof.display.url,
+      title: 'Featured film copy',
+      alt: 'Featured film copy',
+      audioBadgeLabel: null, durationLabel: '7s', aspectRatio: '16:9', category: 'video',
+      recreateHref: null, recreateLabel: null, tags: [],
+    };
+    const render = (items: ModelExamplesGalleryItem[]) => {
+      const viewModel = { section: examples.section, anchorId: 'examples', decision: {
+        items, examplesLinkHref: galleryPaths[locale], viewAllLabel: 'See all examples',
+      } } as ModelExamplesViewModel;
+      const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
+        React.createElement(ModelCinematicExamples, { presentation, viewModel, hasRenderedVideos: true })));
+      return new JSDOM(html).window.document;
+    };
+    const bridge = render([imported]);
+    assert.equal(bridge.querySelector('.cinema-gallery-card'), null);
+    assert.ok(bridge.querySelector('.cinema-gallery-bridge a[href="/examples/happywan"]'));
+    const withAnother = render([imported, { ...imported, id: 'another-film', href: '/video/another-film', title: 'Another film' }]);
+    assert.equal(withAnother.querySelectorAll('.cinema-gallery-card').length, 1);
+    assert.equal(withAnother.querySelector('.cinema-gallery-card figcaption a')?.getAttribute('href'), '/video/another-film');
+    assert.equal(presentation.hero?.originalVideoHref, proof.clip.src);
   }
 });
 

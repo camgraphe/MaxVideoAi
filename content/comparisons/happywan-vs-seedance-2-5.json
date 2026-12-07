@@ -13,7 +13,7 @@
     ],
     "capabilityScoreboard": {
       "title": "Capabilities on MaxVideoAI",
-      "scoreNote": "Seedance 2.5’s editorial score is from August 8, 2026. A quality assessment for this matchup requires paired renders."
+      "scoreNote": "The HappyWan launch score reflects the longer scenes, flexible image references, and narrative editing observed in the short film. It also accounts for the lower quote for a 5-second 720p clip with audio on. Seedance 2.5 retains its August 8, 2026 benchmark score."
     },
     "heroIntro": "Both models can generate audio and work with images, video and audio references. The choice depends on the duration, how you direct the scene and your delivery format.",
     "quickVerdict": {
@@ -53,7 +53,7 @@
     ],
     "capabilityScoreboard": {
       "title": "Capacités sur MaxVideoAI",
-      "scoreNote": "La note éditoriale de Seedance 2.5 date du 8 août 2026. La comparaison de qualité entre les deux modèles demande des rendus appariés."
+      "scoreNote": "La note de lancement HappyWan tient compte de la durée des scènes, de la souplesse des références et du découpage observé dans le court métrage. Elle intègre aussi le devis inférieur pour 5 s en 720p avec le son activé. Seedance 2.5 conserve sa note du référentiel du 8 août 2026."
     },
     "heroIntro": "Les deux modèles génèrent du son et acceptent des références en image, en vidéo et en audio. Le choix dépend de la durée, de la façon de guider la scène et du format de livraison.",
     "quickVerdict": {
@@ -93,7 +93,7 @@
     ],
     "capabilityScoreboard": {
       "title": "Capacidades en MaxVideoAI",
-      "scoreNote": "La nota editorial de Seedance 2.5 es del 8 de agosto de 2026. Evaluar la calidad de ambos modelos requiere generar muestras con las mismas condiciones."
+      "scoreNote": "La nota de lanzamiento de HappyWan valora la duración de las escenas, la flexibilidad de las referencias y el montaje observado en el cortometraje. También tiene en cuenta el presupuesto más bajo para 5 s en 720p con audio activado. Seedance 2.5 conserva su nota del baremo del 8 de agosto de 2026."
     },
     "heroIntro": "Ambos modelos generan audio y admiten imágenes, vídeo y audio de referencia. La elección depende de la duración, de cómo quieras dirigir la escena y del formato de entrega.",
     "quickVerdict": {

@@ -1,5 +1,33 @@
+import compareConfig from '@/config/compare-config.json';
+import type { AppLocale } from '@/i18n/locales';
+import { buildCanonicalCompareSlug } from '@/lib/compare-hub/pairs';
+
+export type ComparisonLaunchReview = typeof compareConfig.comparisonLaunchReviews[number];
+
+export function getComparisonLaunchReview(leftSlug: string, rightSlug: string): ComparisonLaunchReview | undefined {
+  const slug = buildCanonicalCompareSlug(leftSlug, rightSlug);
+  return compareConfig.comparisonLaunchReviews.find(review =>
+    review.comparisonSlugs.includes(slug) && (review.modelSlug === leftSlug || review.modelSlug === rightSlug)
+  );
+}
+
+export function formatLaunchReviewScore(score: number, locale: AppLocale): string {
+  return new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(score);
+}
+
+export function formatScoreDate(value: string | null, locale: AppLocale, missing: string): string {
+  if (!value) return missing;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  const language = { en: 'en-US', fr: 'fr-FR', es: 'es-ES' }[locale];
+  return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
 export const SCORE_TEXT = {
   en: {
+    launchReviewLabel: 'Launch editorial score',
+    benchmarkDetails: 'Detailed benchmark notes',
+    benchmarkFormula: 'The benchmark’s overall score averages prompt adherence, motion realism and temporal consistency.',
     subtitle: 'These are MaxVideoAI editorial assessments, not same-prompt test results. The dates below record score updates. MaxVideoAI sells access to the models it covers.',
     formula: 'The overall scores above average prompt adherence, motion realism and temporal consistency. Small differences are directional, not a verdict.',
     pricing: 'For cost, compare the current quotes and settings below. This comparison excludes the price/value rating in the broader methodology.',
@@ -8,6 +36,9 @@ export const SCORE_TEXT = {
     missingDate: 'date unavailable',
   },
   fr: {
+    launchReviewLabel: 'Note éditoriale de lancement',
+    benchmarkDetails: 'Notes détaillées du référentiel',
+    benchmarkFormula: 'La note globale du référentiel combine le respect du prompt, le mouvement et la cohérence temporelle.',
     subtitle: 'Ces évaluations éditoriales MaxVideoAI ne sont pas les résultats d’un test avec le même prompt. Les dates indiquent la mise à jour des notes. MaxVideoAI commercialise l’accès aux modèles présentés.',
     formula: 'Les notes globales ci-dessus sont la moyenne du respect du prompt, du mouvement et de la cohérence temporelle. Un petit écart donne une tendance, pas un verdict.',
     pricing: 'Pour le coût, comparez les devis et leurs réglages ci-dessous. Ce comparatif exclut la note prix/valeur de la méthodologie générale.',
@@ -16,6 +47,9 @@ export const SCORE_TEXT = {
     missingDate: 'date indisponible',
   },
   es: {
+    launchReviewLabel: 'Nota editorial de lanzamiento',
+    benchmarkDetails: 'Notas detalladas del baremo',
+    benchmarkFormula: 'La nota global del baremo promedia la fidelidad al prompt, el movimiento y la coherencia temporal.',
     subtitle: 'Son evaluaciones editoriales de MaxVideoAI, no resultados obtenidos con el mismo prompt. Las fechas indican la actualización de las notas. MaxVideoAI comercializa acceso a los modelos que presenta.',
     formula: 'Las notas globales anteriores promedian fidelidad al prompt, movimiento y coherencia temporal. Una diferencia pequeña indica una tendencia, no un veredicto.',
     pricing: 'Para comparar costes, consulta los presupuestos actuales y sus ajustes abajo. Esta comparación excluye la nota precio/valor de la metodología general.',

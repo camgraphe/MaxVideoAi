@@ -367,6 +367,7 @@
   {
     "id": "happywan-atlantic-stairs",
     "modelSlug": "happywan",
+    "exampleVideoId": "mfal_89ad89b739f3a4d484a38ccd3d689732c7a1c7d03d56a87b6cca84a8db65b140",
     "kind": "video-poster",
     "original": {
       "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan/08795c6378a86534df5a69c7d7fe6f972dbdbcb2b6be547d56edc6efe59328e2.jpg",
@@ -399,6 +400,7 @@
   {
     "id": "happywan-prime-exit-17",
     "modelSlug": "happywan-prime",
+    "exampleVideoId": "mfal_c8d4122ea964b8479b847daa6b757a0e5ee35c0d12517d1fab9a1a72c7c86706",
     "kind": "video-poster",
     "original": {
       "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/8fac59cdb3d3a7c7175a17d7cbdc5c3648ed18408a789d54f816b48e72af0adb.jpg",

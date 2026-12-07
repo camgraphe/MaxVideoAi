@@ -55,8 +55,8 @@ poster matched their content-addressed SHA-256 values. FFprobe measured
 the accepted Fal request, exact submitted prompt and settings, and recovered
 result. It contains no credentials.
 
-The **Import publication** admin action recognizes the one reviewed
-`maxvideoai-happywan-example/v1` manifest by its fingerprint. It keeps provider
+The **Import publication** admin action recognizes reviewed
+`maxvideoai-happywan-example/v1` manifests by their fingerprints. It keeps provider
 provenance private and rechecks both public files against their declared size,
 MIME type and SHA-256 during the copy. This approval remains usable after the
 Fal result expires. The normal copy lease, permission check, retry policy and
@@ -70,8 +70,16 @@ collection does not exist. The collection creator defaults to public.
 Return to **Marketing media** and choose **Add to HappyWan Examples**
 on the published film. The action appends to the existing public collection
 and preserves its position on retry. The managed family editor requires
-four opening videos, so keep this single-entry collection unmanaged. Per-model collections also feed model
-detail pages, so the launch film belongs in the family collection.
+four opening videos, so keep this single-entry collection unmanaged.
+
+The same import accepts the reviewed *Encore une marche* (HappyWan) and
+*Sortie 17* (HappyWan Prime) manifests. Add the published copies to the
+`examples-happywan` and `examples-happywan-prime` collections, respectively,
+in **Galleries → Collection maintenance**. Comparison pages read each model's
+collection, and the family gallery inherits both clips below the train. The
+model template uses the reviewed publication IDs to omit copies of films
+already featured on the page, preserving direct playback of the original.
+
 Canonical watch indexing needs its own editorial approval. The gallery
 uses the copied cover and the full original for manual playback. The
 recorded settings control current pricing and prompt reuse.

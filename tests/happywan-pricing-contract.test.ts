@@ -94,7 +94,7 @@ test('the active customer tariff covers both variants at every resolution and mo
         const billing = buildBillingPricingFacts(pricing, pricing.engine.pricingDetails, 'USD').facts;
         const quoted = resolveCustomerTariffQuote({ context: pricing, facts: billing, state, at: '2026-12-07T18:00:00Z' });
         assert.ok(quoted, `${engineId} ${input.mode} ${resolution}`);
-        assert.equal(quoted.quote.customerTotalCents, Math.ceil(billing.vendorSubtotalExactCents * 1.3 - 1e-8));
+        assert.equal(quoted.quote.customerTotalCents, Math.ceil(billing.vendorSubtotalExactCents * 1.6 - 1e-8));
       }
     }
   }
