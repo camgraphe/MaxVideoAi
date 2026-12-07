@@ -279,7 +279,7 @@
             "Replace a background element.",
             "Adjust the look of a shot."
           ],
-          "note": "The edit follows the source duration and framing. The source counts toward the limit of 10 video inputs and the 45-second limit for all input video.",
+          "note": "Edit uses the source duration and framing to set up the request. The source counts toward the limit of 10 video inputs and the 45-second limit for all input video.",
           "actions": [
             {
               "label": "Open Modify",

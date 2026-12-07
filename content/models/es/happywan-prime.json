@@ -278,7 +278,7 @@
             "Sustituye un objeto de fondo.",
             "Ajusta el aspecto del plano."
           ],
-          "note": "La edición sigue la duración y el encuadre del original. El clip de origen cuenta para el límite de diez vídeos y de 45 segundos de vídeo de entrada.",
+          "note": "Editar utiliza el encuadre y la duración del original para configurar la generación. El clip de origen cuenta para el límite de diez vídeos y de 45 segundos de vídeo de entrada.",
           "actions": [
             {
               "label": "Abrir Modificar",

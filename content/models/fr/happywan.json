@@ -279,7 +279,7 @@
             "Remplacer un objet à l’arrière-plan.",
             "Modifier l’ambiance du plan."
           ],
-          "note": "Le clip modifié reprend la durée et le cadrage de la source. La source compte dans la limite de 10 vidéos et de 45 secondes de vidéo en entrée.",
+          "note": "Modifier utilise le cadrage et la durée de la source pour régler la génération. La source compte dans la limite de 10 vidéos et de 45 secondes de vidéo en entrée.",
           "actions": [
             {
               "label": "Ouvrir Modifier",
