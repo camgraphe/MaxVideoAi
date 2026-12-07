@@ -99,6 +99,25 @@
             "height": 432
           },
           "sourceSha256": "9726ddece734752729ee740ad1d3578c5585cec0aa762e512139f6015f9ed0b6"
+        },
+        {
+          "id": "happywan-prime-prompt-guide",
+          "display": {
+            "url": "/api/preview-media/happywan/modes/3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f.webp",
+            "sha256": "3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f",
+            "width": 768,
+            "height": 432
+          },
+          "sourceSha256": "2881ce7c74b7348c431c9fd39dce29cc72775355dac1afb946f5760bcb8a75fa",
+          "video": {
+            "src": "/api/preview-media/happywan/modes/be433da756eb5ed18817b73db185f7fc9f9e0ec0281d396c736c5a714201ce45.mp4",
+            "poster": "/api/preview-media/happywan/modes/3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f.webp",
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 28.053,
+            "audio": true
+          },
+          "prompt": "TITLE: RUNAWAY SUN\n\nMake an original 28-second live-action urban action short in 16:9. Present-day San Francisco, bright late-afternoon sun, a steep city street during a handmade art parade. Give an absurd practical object the physical weight and presence of a blockbuster set piece. Let the characters’ reactions and the changing distance do the cutting. The audience should always know what the runaway object is headed toward.\n\nAn eight-metre gold sun sculpture with hammered copper rays is on its side on a low wheeled parade rig. A big, grinning hand-painted face on the hub remains visible as it rolls. A moment after we see an adult drummer step out with one earphone in, the sun gets loose and starts down the street. Its metal rays shiver; its shadow sweeps through the shop fronts. Street-level camera beside Lena, an adult parade fabricator in electric-blue workwear, as she sees the drummer in the sun's path. Establish both people and the downhill direction clearly.\n\nLena runs alongside the accelerating sun, cuts across its long shadow and pulls the drummer behind the tall stone corner of a building. The whole gilded face flashes almost at arm's length past the camera and rolls straight through a wall of oversized tissue-paper parade flowers. A warm explosion of petals briefly fills the sky; the rig comes to rest beyond the flower wall. Keep the two adults unharmed. Give them a beat to breathe. The drummer peeks around the stone corner and says, “Is that ours?” Lena watches a petal land on her sleeve. “It was.”\n\nModern, bold physical action with daylight clarity. Sun-faded pastel San Francisco facades, hard blue shadows, yellow metal and saturated hand-dyed paper. Use at least one wide view that shows the slope and the real scale, then get close to faces, hands and shaking metal. Real human performances, American English dialogue with natural lip sync. Let rattling wheels become a rhythm, then a short hush at the rescue, then a papery roar. Use original music sparingly. No text overlays, logos, subtitles, cape or franchise imagery."
         }
       ],
       "create": {
@@ -164,6 +183,8 @@
     "06c2c2f75031b1b7422345476224408a9af384f02ea6bb34aaade0709ca30638.webp": 12568,
     "39e1733914e4258cb00c77ba236069201e342b7ea532ba3e59f5c955187ef0bf.webp": 15518,
     "7b22bf8c111702a0b63b14586e60da72d902489e9aff75420eb39f42e84b4fd6.webp": 35794,
-    "b020a986549ba32971721555d1d4c9430a1be22402ccb12d0e2371b9819abdf0.webp": 18750
+    "b020a986549ba32971721555d1d4c9430a1be22402ccb12d0e2371b9819abdf0.webp": 18750,
+    "3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f.webp": 42598,
+    "be433da756eb5ed18817b73db185f7fc9f9e0ec0281d396c736c5a714201ce45.mp4": 3968987
   }
 }

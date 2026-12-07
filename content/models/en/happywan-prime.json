@@ -387,29 +387,29 @@
       "referencesTitle": "Direct each input"
     },
     "recipe": {
-      "label": "Example brief",
-      "excerpt": "A cyclist delivers a parcel to a night ferry. The camera follows her approach and holds on the handoff before the gate closes.",
-      "note": "A written starting point for Create. Choose settings and add any reference media in the workspace.",
+      "label": "Directing Runaway Sun",
+      "excerpt": "A parade sculpture breaks loose on a San Francisco hill. Lena spots the drummer in its path and pulls him behind a stone corner.",
+      "note": "The prompt links a wide setup, a physical decision and a two-line payoff.",
       "factors": [
         {
           "icon": "subject",
           "title": "Set the scene",
-          "body": "Give the cyclist, parcel and ferry booth distinct roles."
+          "body": "Establish the slope and the two people before the sun starts to roll."
         },
         {
           "icon": "motion",
           "title": "Order the action",
-          "body": "Show the approach, the handoff and the closing gate in that order."
+          "body": "Let Lena’s turn across the shadow lead directly to the rescue."
         },
         {
           "icon": "framing",
           "title": "Move the camera",
-          "body": "Track beside the bicycle, then hold at the booth."
+          "body": "Show the reach for the drummer’s hand after establishing the scale of the street."
         },
         {
           "icon": "sound",
           "title": "Build the sound",
-          "body": "Name tire hiss, a short bell and the motor of the gate."
+          "body": "Give the wheel rattle a rhythm, then let the short exchange land after the rush of paper."
         }
       ]
     },
@@ -557,9 +557,9 @@
           "layout": "shots",
           "showWhenReady": true,
           "eyebrow": "Prompt guide",
-          "title": "Give the reaction room",
-          "body": "Allow a beat for the look or gesture that follows the event, even in a short scene.",
-          "note": "Follow the change in the character’s expression.",
+          "title": "A rescue in the sun’s path",
+          "body": "A parade sculpture breaks loose on a San Francisco hill. Lena spots the drummer in its path and pulls him behind a stone corner.",
+          "note": "The prompt links a wide setup, a physical decision and a two-line payoff.",
           "assetIds": [
             "happywan-prime-prompt-guide"
           ]
@@ -601,7 +601,7 @@
         },
         {
           "id": "happywan-prime-prompt-guide",
-          "title": "A reaction after the reveal"
+          "title": "Runaway Sun"
         },
         {
           "id": "happywan-prime-output-details",

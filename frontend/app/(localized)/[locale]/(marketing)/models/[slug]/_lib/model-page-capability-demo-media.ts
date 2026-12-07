@@ -14,22 +14,21 @@ const asset = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('audio'), ...base, durationSeconds: z.number().positive() }),
 ]);
 const schema = z.object({
-  ready: z.boolean().default(false),
   assets: z.record(asset),
-  models: z.record(z.record(z.object({ sources: z.array(z.string()).min(1).max(3), result: z.string(), prompt: z.string().min(1) }))),
-  previewSizes: z.record(z.number().int().positive().max(2_000_000)),
+  models: z.record(z.record(z.object({ sources: z.array(z.string()).min(1).max(3), result: z.string(), prompt: z.string().min(1),
+    reviewed: z.boolean().default(false) }))),
+  previewSizes: z.record(z.number().int().positive().max(4_000_000)),
 });
 const data = schema.parse(records);
 
-if (data.ready) {
-  const seen = new Set<string>();
-  for (const demos of Object.values(data.models)) {
-    for (const demo of Object.values(demos)) {
-      for (const id of [...demo.sources, demo.result]) {
-        const record = data.assets[id];
-        if (!record || seen.has(record.originalSha256)) throw new Error('Each mode demonstration needs its own original media');
-        seen.add(record.originalSha256);
-      }
+const seen = new Set<string>();
+for (const demos of Object.values(data.models)) {
+  for (const demo of Object.values(demos)) {
+    if (!demo.reviewed) continue;
+    for (const id of [...demo.sources, demo.result]) {
+      const record = data.assets[id];
+      if (!record || seen.has(record.originalSha256)) throw new Error('Each mode demonstration needs its own original media');
+      seen.add(record.originalSha256);
     }
   }
 }
@@ -38,7 +37,7 @@ export function getCapabilityDemoMedia(modelSlug: string, capabilityId: string) 
   const demo = data.models[modelSlug]?.[capabilityId];
   if (!demo) return undefined;
   // Keep the mode's authored copy and actions while its reviewed media is pending.
-  if (!data.ready) return null;
+  if (!demo.reviewed) return null;
   const result = data.assets[demo.result];
   const sources = demo.sources.map(id => {
     const source = data.assets[id];

@@ -387,29 +387,29 @@
       "referencesTitle": "Donner une fonction à chaque source"
     },
     "recipe": {
-      "label": "Exemple de brief",
-      "excerpt": "Une coursière à vélo livre un colis au ferry de nuit. La caméra suit son arrivée puis s’immobilise sur la remise du colis, juste avant que la grille se ferme.",
-      "note": "Un point de départ écrit pour le mode Créer. Choisissez les réglages et ajoutez vos références dans le studio.",
+      "label": "Diriger Runaway Sun",
+      "excerpt": "Un soleil de parade se décroche sur une rue en pente de San Francisco. Lena voit le batteur sur sa trajectoire et le tire derrière un angle de pierre.",
+      "note": "Le prompt relie la mise en place, le geste de sauvetage et deux répliques de chute.",
       "factors": [
         {
           "icon": "subject",
           "title": "Installez la scène",
-          "body": "Donnez un rôle à la coursière, au colis et à la guérite."
+          "body": "Installez la pente et les deux personnages avant que le soleil commence à rouler."
         },
         {
           "icon": "motion",
           "title": "Ordonnez les gestes",
-          "body": "Montrez l’arrivée, la remise du colis et la fermeture de la grille dans cet ordre."
+          "body": "Faites du changement de direction de Lena le début du sauvetage."
         },
         {
           "icon": "framing",
           "title": "Placez la caméra",
-          "body": "Suivez le vélo de profil puis immobilisez la caméra au guichet."
+          "body": "Montrez l’échelle de la rue, puis rapprochez-vous quand Lena saisit la main du batteur."
         },
         {
           "icon": "sound",
           "title": "Précisez le son",
-          "body": "Décrivez les pneus sur le sol mouillé, une cloche brève et le moteur de la grille."
+          "body": "Donnez un rythme aux roues, puis laissez les deux répliques retomber après le fracas du papier."
         }
       ]
     },
@@ -557,9 +557,9 @@
           "layout": "shots",
           "showWhenReady": true,
           "eyebrow": "Guide de prompts",
-          "title": "Laisser une place à la réaction",
-          "body": "Même dans un plan bref, réservez un temps au regard ou au geste qui répond à l’événement.",
-          "note": "Suivez le changement d’expression du personnage.",
+          "title": "Un sauvetage sur la pente",
+          "body": "Un soleil de parade se décroche sur une rue en pente de San Francisco. Lena voit le batteur sur sa trajectoire et le tire derrière un angle de pierre.",
+          "note": "Le prompt relie la mise en place, le geste de sauvetage et deux répliques de chute.",
           "assetIds": [
             "happywan-prime-prompt-guide"
           ]
@@ -601,7 +601,7 @@
         },
         {
           "id": "happywan-prime-prompt-guide",
-          "title": "La réaction après la surprise"
+          "title": "Runaway Sun"
         },
         {
           "id": "happywan-prime-output-details",

@@ -387,29 +387,29 @@
       "referencesTitle": "Dar una función a cada archivo"
     },
     "recipe": {
-      "label": "Ejemplo de guion",
-      "excerpt": "Una repartidora en bici lleva un paquete al ferri nocturno. La cámara sigue la llegada y se queda en la entrega antes de que se cierre la verja.",
-      "note": "Un punto de partida para el modo Crear. Elige los ajustes y añade tus referencias en el espacio de trabajo.",
+      "label": "Dirigir Runaway Sun",
+      "excerpt": "Un sol de desfile se suelta en una calle empinada de San Francisco. Lena ve al batería en su trayectoria y lo pone a cubierto tras una esquina de piedra.",
+      "note": "El prompt enlaza el planteamiento, el gesto del rescate y dos réplicas finales.",
       "factors": [
         {
           "icon": "subject",
           "title": "Plantea la escena",
-          "body": "Da una función a la ciclista, el paquete y la taquilla."
+          "body": "Sitúa a los dos personajes en la cuesta antes de que el sol empiece a rodar."
         },
         {
           "icon": "motion",
           "title": "Ordena la acción",
-          "body": "Muestra la llegada, la entrega y el cierre de la verja, en ese orden."
+          "body": "Haz que el cambio de dirección de Lena lleve directamente al rescate."
         },
         {
           "icon": "framing",
           "title": "Mueve la cámara",
-          "body": "Sigue la bicicleta de perfil y mantén el encuadre al llegar a la taquilla."
+          "body": "Muestra primero la escala de la calle y acércate cuando Lena agarre la mano del batería."
         },
         {
           "icon": "sound",
           "title": "Define el sonido",
-          "body": "Indica el roce de las ruedas, una campana breve y el motor de la verja."
+          "body": "Da ritmo a las ruedas y reserva un instante para las dos réplicas después del estallido de papel."
         }
       ]
     },
@@ -557,9 +557,9 @@
           "layout": "shots",
           "showWhenReady": true,
           "eyebrow": "Guía de prompts",
-          "title": "Dar espacio a la reacción",
-          "body": "Incluso en un plano breve, deja tiempo para la mirada o el gesto que sigue a la sorpresa.",
-          "note": "Fíjate en cómo cambia la expresión del personaje.",
+          "title": "Un rescate en plena cuesta",
+          "body": "Un sol de desfile se suelta en una calle empinada de San Francisco. Lena ve al batería en su trayectoria y lo pone a cubierto tras una esquina de piedra.",
+          "note": "El prompt enlaza el planteamiento, el gesto del rescate y dos réplicas finales.",
           "assetIds": [
             "happywan-prime-prompt-guide"
           ]
@@ -601,7 +601,7 @@
         },
         {
           "id": "happywan-prime-prompt-guide",
-          "title": "La reacción tras la sorpresa"
+          "title": "Runaway Sun"
         },
         {
           "id": "happywan-prime-output-details",
