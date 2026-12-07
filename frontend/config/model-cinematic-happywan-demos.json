@@ -305,6 +305,26 @@
       "audio": true,
       "durationSeconds": 26.048,
       "originalSha256": "93ce5a034fa7c7d4dbfc31458012b9f509b8b69a0484de202c15aa53b3cb9038"
+    },
+    "happywan-modify-source-1": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/8663b1f90a20ca7d073ae990402867dee0c8914b1a8b79b989512caa2827bc0b.mp4",
+      "poster": "/api/preview-media/happywan/modes/02406a8a16e1d28c35d9bf2884e6aa18e671726654102379a840b9f2a58d7154.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 25.045,
+      "originalSha256": "a9c48a0d3e179981ffd02b7004a5724e3cd71a4ca5102ec414d0068f182e591c"
+    },
+    "happywan-modify-reviewed": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/845804ecffb444053d25a002a701fa5191a0ae554d9e0d0ab8dc49fdf768ca55.mp4",
+      "poster": "/api/preview-media/happywan/modes/8612e648e644290fbda302a3e50683eb2d8d9724f0e91b05c0d6bde92dcee050.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 25.045,
+      "originalSha256": "1e8592407fa270b2fa3420b845544cf294a578f5ba837ed55dda9701ce5c50b7"
     }
   },
   "models": {
@@ -327,10 +347,11 @@
       },
       "modify": {
         "sources": [
-          "source-video"
+          "happywan-modify-source-1"
         ],
-        "result": "happywan-edit-video",
-        "prompt": "Retain the dancer and her exact choreography, camera orbit and the rising tiles. Change the ivory tile surfaces to deep smoked cobalt ceramic, and let the seams hold bright reflections of real sunlight. Keep the red quarry wall and blue jacket distinct. Preserve the source framing and duration."
+        "result": "happywan-modify-reviewed",
+        "prompt": "TITLE: NO FIXED ADDRESS — TERRACOTTA SIDING EDIT\n\nEdit the submitted 25-second source clip. Change only the blue painted horizontal clapboard siding of the small house being moved on the black flatbed to a rich warm terracotta red, the color of matte fired roof tile in daylight. Apply that change to the same material on each visible side, including the clapboard triangles below the gables. Keep the existing grain, overlapping boards, weathering, small nail shadows, highlights and all precisely moving boundaries. It should look as if these exact boards had been painted red before the shoot.\n\nThe relevant house is absent from the opening view of the empty lot. Leave those opening views alone. On the first wide reveal, the transported house is already terracotta. Its horizontal boards stay uniformly terracotta as it travels, as Malik approaches, through the handoff, behind Ruth at the window, and in the final wide departure. Preserve the white door and window frames, sills, porch posts, railings and all trim. Keep the dark roof, gray window glass and reflections, and the exposed platform and tires exactly as photographed. Leave actual cast shadows and sun direction intact. The surrounding houses, lawns, autumn trees, sky and traffic retain the source colors. Keep Malik’s navy clothes, Ruth’s plum sweater, both faces and the yellow envelope completely unchanged. Use the original hand and body occlusions when Malik passes in front of the siding.\n\nPreserve the entire cut, camera path, image framing, truck motion, gestures and the exact moment the letter changes hands. Reuse the original sound bed, score, footfalls and all English dialogue as closely as possible in the same timing, without replacement voices, relipsync or new music. Keep the same duration and ordering as the source, with no added shots, titles, captions or graphic effects. The only visible change is the paint on the clapboard of the house on the flatbed.",
+        "reviewed": true
       },
       "extend": {
         "sources": [
@@ -433,6 +454,10 @@
     "63502dc23573bac9ba8c34c3db45fb7914ea3639928b99b1b679800af918fc7e.mp4": 3779789,
     "94e265e320d373a8e5a98822c3d5560ab727c3beb4959b6c8d08fd0d7421e957.webp": 22410,
     "ae298ffb6d3713c13219dbe675951feba7f3f5eb54bb1b2a8c9f690319f91e9b.mp4": 3764849,
-    "0a6c82d48136c8e56e533d48b43cbb7a38e7b34a30ca2f994b5b7982bf5bf2c6.webp": 23038
+    "0a6c82d48136c8e56e533d48b43cbb7a38e7b34a30ca2f994b5b7982bf5bf2c6.webp": 23038,
+    "8663b1f90a20ca7d073ae990402867dee0c8914b1a8b79b989512caa2827bc0b.mp4": 3746914,
+    "02406a8a16e1d28c35d9bf2884e6aa18e671726654102379a840b9f2a58d7154.webp": 22892,
+    "845804ecffb444053d25a002a701fa5191a0ae554d9e0d0ab8dc49fdf768ca55.mp4": 3757751,
+    "8612e648e644290fbda302a3e50683eb2d8d9724f0e91b05c0d6bde92dcee050.webp": 32040
   }
 }
