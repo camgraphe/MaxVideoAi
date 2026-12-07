@@ -4,6 +4,8 @@ import { getHappyWanGalleryReviewOrigin, mergeHappyWanGalleryReview } from '../f
 import { streamHappyWanGalleryReviewMedia } from '../frontend/server/happywan-gallery-review-stream';
 import { quoteCurrentExamplePrice } from '../frontend/server/current-example-price';
 import type { GalleryVideo } from '../frontend/server/videos-normalization';
+import { shouldHandleLocale } from '../frontend/lib/middleware/routing-locale';
+import { HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX, isHappyWanGalleryReviewWatchPath } from '../frontend/lib/happywan-gallery-review-paths';
 
 const approvedOrigin = 'https://maxvideoai-fixture-camgraphes-projects.vercel.app';
 const unrelatedDb = 'postgresql://fixture:fixture@unrelated-pooler.example.com/neondb?sslmode=require';
@@ -12,6 +14,14 @@ const env = { VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'codex/happywan-laun
 
 test('a similarly configured deployment cannot read review media using another database', () => {
   assert.equal(getHappyWanGalleryReviewOrigin(env), null);
+});
+
+test('the protected watch path bypasses marketing locale rewrites', () => {
+  const path = '/video/review/happywan/hwr_' + '1'.repeat(32);
+  assert.equal(isHappyWanGalleryReviewWatchPath(path), true);
+  assert.equal(isHappyWanGalleryReviewWatchPath('/review/happywan/hwr_' + '1'.repeat(32)), false);
+  assert.equal(shouldHandleLocale(path), false);
+  assert.equal(shouldHandleLocale('/review/another-project'), true);
 });
 
 test('the public film keeps its identity and gets one loop, while private siblings remain non-indexable', () => {
@@ -28,7 +38,7 @@ test('the public film keeps its identity and gets one loop, while private siblin
 
 test('review films do not receive a fallback text-to-video price', async () => {
   const clip = { engineId: 'happywan', durationSec: 25, visibility: 'private',
-    previewReviewHref: '/review/happywan/hwr_' + '1'.repeat(32) } as GalleryVideo;
+    previewReviewHref: HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX + 'hwr_' + '1'.repeat(32) } as GalleryVideo;
   assert.deepEqual(await quoteCurrentExamplePrice(clip, { quote: async () => {
     assert.fail('review titles do not identify a quotable recipe');
   } }), { kind: 'unavailable', modelId: 'happywan' });
