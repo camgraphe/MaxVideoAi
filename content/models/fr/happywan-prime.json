@@ -223,11 +223,11 @@
             }
           ],
           "demonstration": {
-            "caption": "La caméra se rapproche pendant que la danseuse tourne. L’image fournie guide le cadrage final.",
+            "caption": "Un gardien montre les poteaux à une joueuse venue s’entraîner de nuit. Elle retente son tir et il lui laisse le terrain ouvert.",
             "sourceLabels": [
-              "Image de fin"
+              "Image de départ au terrain"
             ],
-            "resultLabel": "Rendu image vers vidéo sans son",
+            "resultLabel": "Open Late · 26 s",
             "textExampleLabel": "Voir « Sortie 17 », créé à partir d’un texte"
           }
         },

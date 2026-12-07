@@ -223,12 +223,11 @@
             }
           ],
           "demonstration": {
-            "caption": "The opening and closing images guide a short shot of a dancer among the moving ceramic tiles.",
+            "caption": "A bike courier rides through the print shop’s strip curtain and hands an orange envelope to the press operator in one continuous shot.",
             "sourceLabels": [
-              "Opening image",
-              "Closing image"
+              "Print shop opening image"
             ],
-            "resultLabel": "Image-to-video result with sound",
+            "resultLabel": "After Hours · 14 s",
             "textExampleLabel": "Watch One Step Lower, created from text"
           }
         },

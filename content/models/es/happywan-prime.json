@@ -223,11 +223,11 @@
             }
           ],
           "demonstration": {
-            "caption": "La cámara se acerca mientras la bailarina gira. El fotograma aportado guía el encuadre final.",
+            "caption": "El encargado del campo le señala los postes a una jugadora que entrena de noche. Ella vuelve a chutar y él le deja el campo abierto.",
             "sourceLabels": [
-              "Fotograma final"
+              "Fotograma inicial del campo"
             ],
-            "resultLabel": "Resultado de imagen a vídeo sin sonido",
+            "resultLabel": "Open Late · 26 s",
             "textExampleLabel": "Ver «Salida 17», creado a partir de texto"
           }
         },

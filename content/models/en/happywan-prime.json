@@ -223,11 +223,11 @@
             }
           ],
           "demonstration": {
-            "caption": "The camera moves toward the dancer as she turns, using the supplied image to guide the final frame.",
+            "caption": "A groundskeeper points out the uprights to a player practicing after dark. She tries another kick, and he keeps the field open for her.",
             "sourceLabels": [
-              "Closing image"
+              "Field opening image"
             ],
-            "resultLabel": "Silent image-to-video result",
+            "resultLabel": "Open Late · 26 s",
             "textExampleLabel": "Watch Exit 17, created from text"
           }
         },

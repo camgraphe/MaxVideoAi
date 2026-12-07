@@ -223,12 +223,11 @@
             }
           ],
           "demonstration": {
-            "caption": "Los fotogramas inicial y final guían el encuadre de la bailarina entre las baldosas de cerámica que se levantan.",
+            "caption": "Una mensajera atraviesa en bicicleta la cortina de tiras de la imprenta y entrega un sobre naranja a la operaria en un plano continuo.",
             "sourceLabels": [
-              "Fotograma inicial",
-              "Fotograma final"
+              "Fotograma inicial de la imprenta"
             ],
-            "resultLabel": "Resultado de imagen a vídeo con sonido",
+            "resultLabel": "After Hours · 14 s",
             "textExampleLabel": "Ver «Un peldaño más abajo», creado a partir de texto"
           }
         },

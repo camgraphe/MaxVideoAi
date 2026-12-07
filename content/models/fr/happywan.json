@@ -223,12 +223,11 @@
             }
           ],
           "demonstration": {
-            "caption": "Les images de départ et de fin guident le cadrage autour de la danseuse, au milieu des carreaux qui se soulèvent.",
+            "caption": "En un plan continu, une coursière traverse à vélo les lanières de l’imprimerie et remet une enveloppe orange à l’opératrice.",
             "sourceLabels": [
-              "Image de départ",
-              "Image de fin"
+              "Image de départ à l’imprimerie"
             ],
-            "resultLabel": "Rendu image vers vidéo avec son",
+            "resultLabel": "After Hours · 14 s",
             "textExampleLabel": "Voir « Encore une marche », créé à partir d’un texte"
           }
         },
