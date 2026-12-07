@@ -117,20 +117,25 @@ test('reviewed gallery recipes restore exact framing and keep private supplier d
     createFallbackScene: () => ({ id: 'scene', prompt: '', duration: 5 }),
     createFallbackKlingElement: () => ({ id: 'element', frontal: null, references: [], video: null }) };
   for (const recipe of recipes) {
-    const preset = getVideoEditorialPreset(engine, recipe.id)!;
+    const preset = getVideoEditorialPreset(recipe.engineId, recipe.id);
+    assert.ok(preset, recipe.id);
     const resolved = resolveVideoSettingsSnapshot(preset.snapshot, options);
     assert.equal(resolved.prompt, recipe.prompt);
     assert.equal(resolved.mode, 't2v');
     assert.equal(preset.snapshot.core?.aspectRatio, recipe.aspectRatio);
-    assert.equal(preset.snapshot.core?.durationSec, 8);
-    assert.equal(preset.snapshot.core?.resolution, '720p');
+    assert.equal(preset.snapshot.core?.durationSec, recipe.durationSec);
+    assert.equal(preset.snapshot.core?.resolution, recipe.resolution);
+    assert.equal(resolved.formValues.aspectRatio, recipe.aspectRatio);
+    assert.equal(resolved.formValues.durationSec, recipe.durationSec);
+    assert.equal(resolved.formValues.resolution, recipe.resolution);
+    assert.equal(resolved.formValues.audio, recipe.audio);
     assert.deepEqual(resolved.inputAssets, {});
     assert.doesNotMatch(JSON.stringify(preset), /accountId|providerTaskId|assetId|supplierListCost|reservedList/);
     assert.equal(getVideoEditorialPreset('seedance-2-0', recipe.id), null);
     const item = { id: 'a-published-or-local-id', href: '/video/example', posterUrl: '/poster.webp', alt: 'Cinema', title: 'Derived title',
-      category: 'portrait', prompt: recipe.prompt, audioBadgeLabel: null, durationLabel: '8s', aspectRatio: recipe.aspectRatio,
-      recreateHref: `/app?engine=${engine}&from=existing&lang=fr`, recreateLabel: 'Use', tags: [] };
-    const [projected] = buildCinematicGalleryItems([item], engine);
+      category: 'portrait', prompt: recipe.prompt, audioBadgeLabel: null, durationLabel: `${recipe.durationSec}s`, aspectRatio: recipe.aspectRatio,
+      recreateHref: `/app?engine=${recipe.engineId}&from=existing&lang=fr`, recreateLabel: 'Use', tags: [] };
+    const [projected] = buildCinematicGalleryItems([item], recipe.engineId);
     assert.equal(projected.title, recipe.title);
     assert.equal(projected.id, item.id);
     assert.equal(projected.href, item.href);
@@ -139,7 +144,7 @@ test('reviewed gallery recipes restore exact framing and keep private supplier d
     assert.equal(reuse.searchParams.has('from'), false, 'Explicit T2V prompt handoff must not conflict with a job hydration');
     assert.equal(reuse.searchParams.get('lang'), 'fr');
     for (const locale of ['en', 'fr', 'es'] as const) {
-      const [localized] = buildCinematicGalleryItems([{ ...item, recreateHref: `/app?engine=${engine}&from=existing` }], engine, locale);
+      const [localized] = buildCinematicGalleryItems([{ ...item, recreateHref: `/app?engine=${recipe.engineId}&from=existing` }], recipe.engineId, locale);
       for (const href of [localized.creation!.href, localized.creation!.refineHref]) {
         assert.equal(new URL(href, 'https://example.test').searchParams.get('lang'), locale);
       }

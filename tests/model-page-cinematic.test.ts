@@ -352,7 +352,9 @@ test('responsive cinematic hero displays retain their exact sources and immutabl
       assert.equal(meta.width, file.width);
       assert.equal(meta.height, file.height);
     }
-    assert.ok(asset.mobile.every(file => Math.abs(file.width / file.height - asset.crop.width / asset.crop.height) < 0.002));
+    for (const file of asset.mobile) {
+      assert.equal(file.height, Math.round(file.width * asset.crop.height / asset.crop.width), file.url);
+    }
   }
 });
 

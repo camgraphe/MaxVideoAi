@@ -26,6 +26,7 @@ const profile = {
     'fluxmax-hero': { widths: [640, 1280], aspect: 20 / 11, position: 0.5 },
     'kling-v4-hero': { widths: [640, 1280], aspect: 16 / 9, position: 0.5 },
     'kling-image-4-pixel-makeup': { widths: [480, 780], aspect: 4 / 3, position: 0.5 },
+    'happywan-create': { widths: [640, 1280], aspect: 21 / 9, position: 0.5 },
     'happywan-prime-create': { widths: [640, 1280], aspect: 16 / 9, position: 0.5 },
   },
 };

@@ -392,7 +392,7 @@ test('generation guidance preserves ordered import batches and follows live fram
     assert.match(document, /retry only\s+(?:the\s+)?failed files/i);
     assert.doesNotMatch(document, /import_reference_files\x60 once/i);
   }
-  assert.match(guide, /\x60i2v\x60[^\n]*[\s\S]{0,180}(?:first frame only|first frame, a last frame, or both)/i);
+  assert.match(guide, /\x60i2v\x60[^\n]*[\s\S]{0,180}a first frame,\s+a last frame,\s+or both/i);
   assert.match(guide, /\x60v2v\x60[^\n]*[\s\S]{0,180}additional videos/i);
 });
 

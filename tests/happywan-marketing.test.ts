@@ -91,28 +91,32 @@ test('a cinematic video text hero and gallery link render without presenting ano
   assert.throws(() => buildCinematicPresentation(textHero, examples, [], 'en', getCinematicVideoMedia('seedance-2-5-flash')), /No reviewed media/);
 });
 
-test('the HappyWan Prime showcase reuses its verified original and exact text-to-video recipe', () => {
-  const slug = 'happywan-prime';
-  const media = getCinematicVideoMedia(slug);
-  assert.equal(media?.heroAutoplay, false);
-  assert.ok(media?.publicProofs?.length);
-  for (const locale of locales) {
-    const copy = read(locale, slug);
-    const content = parseModelCinematicContent(copy.cinematic, slug);
-    const examples = parseModelExamplesContent(copy.examples, slug, locale);
-    const hero = buildCinematicPresentation(content, examples, [], locale)?.hero;
-    assert.ok(hero?.video && hero.videoCreation);
-    assert.equal(hero.engineId, slug);
-    assert.equal(hero.watchHref, undefined);
-    assert.equal(hero.originalVideoHref, hero.video.src);
-    const href = new URL(hero.videoCreation.href, 'https://maxvideoai.com');
-    assert.equal(href.searchParams.get('engine'), slug);
-    assert.equal(href.searchParams.get('mode'), 't2v');
-    assert.equal(href.searchParams.get('lang'), locale);
-    assert.equal(href.searchParams.has('from'), false);
-    const recipe = getVideoEditorialPreset(slug, href.searchParams.get('videoPrompt')!);
-    assert.equal(recipe?.prompt, hero.prompt);
-    assert.deepEqual(recipe?.snapshot.core, { durationSec: 18, resolution: '720p', aspectRatio: '16:9', audio: true });
+test('each HappyWan showcase reuses its verified original and exact text-to-video recipe', () => {
+  const expected = [['happywan', '21:9', 1470, 630], ['happywan-prime', '16:9', 1280, 720]] as const;
+  for (const [slug, aspectRatio, width, height] of expected) {
+    const media = getCinematicVideoMedia(slug);
+    assert.equal(media?.heroAutoplay, false);
+    assert.ok(media?.publicProofs?.length);
+    for (const locale of locales) {
+      const copy = read(locale, slug);
+      const content = parseModelCinematicContent(copy.cinematic, slug);
+      const examples = parseModelExamplesContent(copy.examples, slug, locale);
+      const hero = buildCinematicPresentation(content, examples, [], locale)?.hero;
+      assert.ok(hero?.video && hero.videoCreation);
+      assert.equal(hero.engineId, slug);
+      assert.equal(hero.watchHref, undefined);
+      assert.equal(hero.originalVideoHref, hero.video.src);
+      assert.equal(hero.video.width, width);
+      assert.equal(hero.video.height, height);
+      const href = new URL(hero.videoCreation.href, 'https://maxvideoai.com');
+      assert.equal(href.searchParams.get('engine'), slug);
+      assert.equal(href.searchParams.get('mode'), 't2v');
+      assert.equal(href.searchParams.get('lang'), locale);
+      assert.equal(href.searchParams.has('from'), false);
+      const recipe = getVideoEditorialPreset(slug, href.searchParams.get('videoPrompt')!);
+      assert.equal(recipe?.prompt, hero.prompt);
+      assert.deepEqual(recipe?.snapshot.core, { durationSec: 18, resolution: '720p', aspectRatio, audio: true });
+    }
   }
 });
 

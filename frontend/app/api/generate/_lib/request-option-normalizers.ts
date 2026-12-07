@@ -19,7 +19,8 @@ export function normalizeGeneratedAudioFlag(body: Record<string, unknown>): bool
 
 export function normalizeAdvancedGenerationControls(body: Record<string, unknown>) {
   const rawShotType = typeof body.shotType === 'string' ? body.shotType.trim().toLowerCase() : '';
-  const shotType = rawShotType === 'intelligent' || rawShotType === 'customize' ? rawShotType : null;
+  const shotType: 'intelligent' | 'customize' | null =
+    rawShotType === 'intelligent' || rawShotType === 'customize' ? rawShotType : null;
   const voiceIds = normalizeStringArray(body.voiceIds);
   return {
     shotType,

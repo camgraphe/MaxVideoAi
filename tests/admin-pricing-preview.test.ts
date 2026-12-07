@@ -317,6 +317,8 @@ test('canonical projection returns one explicit outcome for every selected scena
     [
       ...['flare', 'sunburst'].flatMap(variant => ['member', 'plus', 'pro'].map(tier =>
         `billing:gpt-image-2-6-${variant}:t2i:10:1024x1024:${tier}`)),
+      ...['happywan-prime', 'happywan'].flatMap(modelId => ['member', 'plus', 'pro'].map(tier =>
+        `billing:${modelId}:t2v:5:1080p:${tier}`)),
       ...['member', 'plus', 'pro'].map(tier => `billing:kling-image-v4:t2i:1:2K:${tier}`),
       ...['member', 'plus', 'pro'].map(tier => `billing:kling-v4-flash:t2v:5:720p:${tier}`),
       'billing:nano-banana-2-1:t2i:1:1k:member',
@@ -327,6 +329,8 @@ test('canonical projection returns one explicit outcome for every selected scena
         `billing:${modelId}:t2i:1:2K:${tier}`)),
       'estimator:gpt-image-2-6-flare:10:1024x1024',
       'estimator:gpt-image-2-6-sunburst:10:1024x1024',
+      'estimator:happywan-prime:5:1080p',
+      'estimator:happywan:5:1080p',
       'estimator:kling-image-v4:1:2K',
       'estimator:kling-v4-flash:5:720p',
       'estimator:nano-banana-2-1:1:1k',

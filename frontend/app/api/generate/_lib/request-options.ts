@@ -23,7 +23,6 @@ import {
   normalizeAdvancedGenerationControls,
   normalizeGeneratedAudioFlag,
   normalizeGenerationControls,
-  normalizeStringArray,
   trimString,
   type GenerationElement,
   type MultiPromptEntry,

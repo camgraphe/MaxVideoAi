@@ -336,16 +336,17 @@ export const MARKETING_NAV_DROPDOWNS: Partial<Record<string, MarketingNavDropdow
     sections: [MARKETING_MODELS_USE_CASE_SECTION, {
       key: 'moreModels', titleKey: 'nav.dropdown.moreModels', titleFallback: 'More creative possibilities',
       items: [
-        {slug:'happywan',label:'HappyWan',brandId:'alibaba'},
+        {slug:'happywan',label:'HappyWan'},
         {slug:'gpt-image-2-6-flare',label:'GPT Image 2.6 Flare',icon:'image' as const},
         {slug:'gpt-image-2-6-sunburst',label:'GPT Image 2.6 Sunburst',icon:'image' as const},
         {slug:'gpt-image-2-5-flare',label:'GPT Image 2.5 Flare',icon:'image' as const},
         {slug:'flux-3',label:'FLUX 3',icon:'cinema' as const},
         {slug:'gemini-omni-flash',label:'Gemini Omni Flash 1.2',icon:'cinema' as const},
-      ].flatMap(({slug,label,icon,brandId}) => {
+      ].flatMap(({slug,label,icon}) => {
         const model = listRuntimeModels().find(item => item.slug === slug && item.publication.model.published && item.publication.model.indexable && item.lifecycle !== 'retired' && item.lifecycle !== 'deep_legacy');
         if (!model) return [];
-        return [{key:slug,label,href:modelLink(slug),icon,...(brandId ? {brandId} : {})}];
+        const brandId = !icon && model.family ? getModelFamilyDefinition(model.family)?.brandId : undefined;
+        return [{key:slug,label,href:modelLink(slug),icon,brandId}];
       }),
     }],
     allHref: { pathname: '/models' },

@@ -173,6 +173,7 @@ async function descriptions() {
 test('model details carry mode and reference guidance at the point of discovery', async () => {
   const d = (await descriptions()).get_model_details;
   for (const mode of ['t2v', 'i2v_standard', 'ref2v', 'fl2v', 'v2v', 'r2v', 'extend', 'a2v', 'retake', 'reframe']) assert.ok(d.includes(mode), mode);
+  assert.match(d, /i2v and i2v_standard.*selected mode.*first frame alone, a last frame alone, or both when supported/i);
   assert.match(d, /assetRequired.*assetRequiredWhen.*private.*never.*HTTPS/s);
   assert.match(d, /aspectRatios.*empty.*omit aspectRatio.*non-empty.*supported aspectRatio/s);
   assert.match(d, /always_generated.*unavailable.*omit settings.audio.*optional/s);

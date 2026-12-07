@@ -171,7 +171,7 @@
   "cinematic": {
     "modelSlug": "happywan",
     "variant": "video",
-    "heroAssetId": null,
+    "heroAssetId": "happywan-create",
     "titleLines": [
       "HappyWan"
     ],
@@ -499,7 +499,13 @@
         "title": "Ejemplos de HappyWan",
         "intro": "La galería reúne los clips publicados de HappyWan y HappyWan Prime e identifica el modelo de cada uno. Abre un vídeo para consultar su prompt, ajustes y precio estimado actual.",
         "linkLabel": "Abrir la galería de HappyWan"
-      }
+      },
+      "assetTitles": [
+        {
+          "id": "happywan-create",
+          "title": "El último tren vertical"
+        }
+      ]
     }
   }
 }

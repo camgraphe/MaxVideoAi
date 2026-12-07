@@ -171,7 +171,7 @@
   "cinematic": {
     "modelSlug": "happywan",
     "variant": "video",
-    "heroAssetId": null,
+    "heroAssetId": "happywan-create",
     "titleLines": [
       "HappyWan"
     ],
@@ -499,7 +499,13 @@
         "title": "HappyWan examples",
         "intro": "The shared gallery shows published HappyWan and HappyWan Prime clips with their original model label. Open a video to see its prompt, settings and current price estimate.",
         "linkLabel": "Open the HappyWan gallery"
-      }
+      },
+      "assetTitles": [
+        {
+          "id": "happywan-create",
+          "title": "The last vertical train"
+        }
+      ]
     }
   }
 }
