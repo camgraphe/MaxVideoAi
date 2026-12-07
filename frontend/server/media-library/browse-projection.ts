@@ -22,6 +22,7 @@ export type BrowseRow = DbMediaAssetRow & {
     job_prompt: string | null;
     job_duration_sec: number | null;
     job_aspect_ratio: string | null;
+    external_fal_job_id: string | null;
 };
 export function browseRowReference(row: BrowseRow): LibraryMediaReference {
     return { ...(row.type === 'job-output' ? { type: row.type, jobId: row.jobId!, outputId: row.id, kind: row.kind } : { type: row.type, assetId: row.public_id ?? row.id, kind: row.kind }), sourceRevision: row.revision };

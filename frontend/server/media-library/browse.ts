@@ -2,6 +2,7 @@ import { FEATURES } from '@/content/feature-flags';
 import { query } from '@/lib/db';
 import type { LibraryBrowseAsset, LibraryBrowseScope } from '@/lib/library-browse';
 import { mapAssetRow, normalizeMetadata } from '../media-library-records';
+import { EXTERNAL_FAL_IMPORT_ORIGIN } from '../app-job-origin';
 import { serializeLibraryAsset } from './asset-response';
 import { createLibraryMediaReadAccess } from './read-access';
 import { projectMissingAudioDurations } from './audio-duration-projection';
@@ -30,9 +31,22 @@ export async function browseLibrary(input: {
         error: string | null;
         rows: BrowseRow[];
     }>(`WITH ${libraryBrowseCtes(toolsEnabled)}, page AS (
-    SELECT * FROM browse_filtered WHERE $5::timestamptz IS NULL OR ${cursorCondition} ORDER BY ${browseOrder(scope.sort)} LIMIT $7)
+    SELECT * FROM browse_filtered WHERE $5::timestamptz IS NULL OR ${cursorCondition} ORDER BY ${browseOrder(scope.sort)} LIMIT $7
+    ), page_with_job_details AS (
+      SELECT page.*, CASE WHEN page.type='asset' AND page.kind='video' AND page.source='upload' THEN (
+        SELECT j.job_id FROM app_jobs j
+        JOIN job_outputs output ON output.job_id=j.job_id AND output.user_id=j.user_id
+        WHERE j.user_id=$1 AND j.job_id=page."jobId" AND NOT j.hidden
+          AND j.settings_snapshot->>'origin'='${EXTERNAL_FAL_IMPORT_ORIGIN}'
+          AND j.settings_snapshot->'externalImport'->>'videoAssetId'=page.public_id
+          AND output.id=page."outputId" AND output.kind='video' AND output.status='ready'
+          AND COALESCE(output.storage_url,output.url)=page.display_url
+          AND output.metadata->>'origin'='${EXTERNAL_FAL_IMPORT_ORIGIN}'
+          AND output.metadata->'externalImport'->>'videoAssetId'=page.public_id
+      ) END AS external_fal_job_id FROM page
+    )
     SELECT $4::text AS cursor_name,(SELECT count(*) FROM browse_filtered) AS total_count,(SELECT min(identity_error) FROM browse_ranked WHERE matches_search) AS error,
-      COALESCE((SELECT jsonb_agg(to_jsonb(page) ORDER BY ${browseOrder(scope.sort)}) FROM page),'[]'::jsonb) AS rows`, [input.userId, JSON.stringify(scope), buildMediaLibrarySearchPattern(scope.q), cursor?.name ?? null, cursor?.time ?? null, cursor?.key ?? null, limit + 1]);
+      COALESCE((SELECT jsonb_agg(to_jsonb(page_with_job_details) ORDER BY ${browseOrder(scope.sort)}) FROM page_with_job_details),'[]'::jsonb) AS rows`, [input.userId, JSON.stringify(scope), buildMediaLibrarySearchPattern(scope.q), cursor?.name ?? null, cursor?.time ?? null, cursor?.key ?? null, limit + 1]);
     if (result.error)
         throw new LibraryOrganizationError(result.error, 409);
     const rows = result.rows.slice(0, limit), hasMore = result.rows.length > limit;
@@ -42,6 +56,7 @@ export async function browseLibrary(input: {
     const assets: LibraryBrowseAsset[] = await Promise.all(records.map(async (record, index) => {
         const row = rows[index], libraryRef = browseRowReference(row);
         return { ...serializeLibraryAsset(record, await createLibraryMediaReadAccess(input.userId, record, browseRowReference(row))),
+            ...(row.external_fal_job_id ? { externalFalJobId: row.external_fal_job_id } : {}),
             ...(libraryRef.type === 'job-output' ? { ref: { type: 'job-output' as const, jobId: libraryRef.jobId, outputId: libraryRef.outputId, kind: libraryRef.kind } } : {}),
             libraryRef, sourceRevision: row.revision, organization: { key: row.organization_key, favorite: row.favorite, trashedAt: row.trashed_at, collectionIds: row.collection_ids },
             position: row.position ?? undefined, status: 'ready', isSaved: Boolean(row.saved_asset_id), savedAssetId: row.saved_asset_id,
