@@ -25,10 +25,11 @@ test('the protected watch path bypasses marketing locale rewrites', () => {
   assert.equal(shouldHandleLocale('/review/another-project'), true);
 });
 
-test('the portrait Train stays first when reviewed landscapes would fill the automatic opening', () => {
+test('the Train stays first when the collection could fill the automatic opening', () => {
   const films = [
-    { id: 'train', href: '/video/train', aspectRatio: '9:16' },
+    { id: 'train', href: '/video/train', aspectRatio: '21:9' },
     { id: 'confirmed', href: '/video/confirmed', aspectRatio: '16:9' },
+    { id: 'portrait', href: '/video/portrait', aspectRatio: '9:16' },
     { id: 'review', href: HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX + 'hwr_' + '1'.repeat(32), aspectRatio: '16:9' },
     { id: 'later', href: '/video/later', aspectRatio: '16:9' },
   ];
@@ -50,9 +51,12 @@ test('the public film keeps its identity and gets one loop, while private siblin
 test('review films do not receive a fallback text-to-video price', async () => {
   const clip = { engineId: 'happywan', durationSec: 25, visibility: 'private',
     previewReviewHref: HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX + 'hwr_' + '1'.repeat(32) } as GalleryVideo;
+  let quoteAttempted = false;
   assert.deepEqual(await quoteCurrentExamplePrice(clip, { quote: async () => {
-    assert.fail('review titles do not identify a quotable recipe');
+    quoteAttempted = true;
+    throw new Error('Review titles do not identify a quotable recipe');
   } }), { kind: 'unavailable', modelId: 'happywan' });
+  assert.equal(quoteAttempted, false);
 });
 
 test('protected review streams matched S3 ranges without disclosing the access grant or upstream headers', async () => {
