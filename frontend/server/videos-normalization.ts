@@ -53,6 +53,7 @@ export type GalleryVideo = {
   thumbUrl?: string;
   videoUrl?: string;
   previewVideoUrl?: string;
+  previewReviewHref?: string;
   keyframeUrls?: JobKeyframeUrls | null;
   aspectRatio?: string;
   outputWidth?: number | null;

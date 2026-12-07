@@ -143,7 +143,7 @@ export async function quoteCurrentExamplePrice(
 ): Promise<CurrentExamplePrice> {
   const model = resolveRuntimeEngineInput(video.engineId);
   const modelId = model?.id ?? null;
-  if (!model?.publication.app.published) return { kind: 'unavailable', modelId };
+  if (video.previewReviewHref || !model?.publication.app.published) return { kind: 'unavailable', modelId };
   const entry = getFalEngineById(model.id);
   if (!entry || entry.category === 'image') return { kind: 'unavailable', modelId };
   const exact = exactContext(video, entry);

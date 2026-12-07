@@ -4,6 +4,7 @@ import { permanentRedirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { resolveDictionary } from '@/lib/i18n/server';
 import { listExampleFamilyPage, listExamples, listExamplesPage } from '@/server/videos';
+import { readHappyWanReviewFamilyPage } from '@/server/happywan-gallery-review';
 import { readFirstFamilyGalleryPage } from './_lib/first-family-gallery-page';
 import { localePathnames, type AppLocale } from '@/i18n/locales';
 import { buildMetadataUrls } from '@/lib/metadataUrls';
@@ -217,7 +218,8 @@ export default async function ExamplesPage(props: ExamplesPageProps) {
   }
 
   const offset = (currentPage - 1) * EXAMPLES_PAGE_SIZE;
-  const pageResult =
+  const review = engineFromPath ? await readHappyWanReviewFamilyPage(collapsedEngineParam, sort, EXAMPLES_PAGE_SIZE, offset) : null;
+  const pageResult = review ?? (
     engineFromPath && collapsedEngineParam
       ? currentPage === 1 && sort === DEFAULT_SORT
         ? await readFirstFamilyGalleryPage(collapsedEngineParam)
@@ -227,7 +229,7 @@ export default async function ExamplesPage(props: ExamplesPageProps) {
           limit: EXAMPLES_PAGE_SIZE,
           offset,
           engineGroup: collapsedEngineParam || undefined,
-        });
+        }));
   const allVideos = pageResult.items;
   const totalCount = pageResult.total;
   const totalPages = Math.max(1, Math.ceil(totalCount / EXAMPLES_PAGE_SIZE));

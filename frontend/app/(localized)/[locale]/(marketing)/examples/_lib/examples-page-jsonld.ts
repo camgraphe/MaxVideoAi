@@ -107,7 +107,7 @@ function buildExamplesItemListElements({
   galleryVideos: ExampleRouteVideo[];
   locale: AppLocale;
 }) {
-  return galleryVideos.map((video, index) => {
+  return galleryVideos.filter(video => !video.previewReviewHref).map((video, index) => {
     const canonicalEngineId = resolveEngineLinkId(video.engineId);
     const engineKey = canonicalEngineId?.toLowerCase() ?? video.engineId?.toLowerCase() ?? '';
     const engineMeta = engineKey ? ENGINE_META.get(engineKey) : null;

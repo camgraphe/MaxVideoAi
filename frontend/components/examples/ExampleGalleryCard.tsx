@@ -4,6 +4,7 @@ import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Play } from 'lucide-react';
+import { isHappyWanGalleryReviewPoster, isHappyWanGalleryReviewWatchPath } from '@/lib/happywan-gallery-review-paths';
 import { buildWatchAnchorText } from './examples-gallery-helpers';
 import type { ExampleGalleryVideo } from './examples-gallery-types';
 import { galleryVideoRatio } from './examples-discovery-layout';
@@ -36,14 +37,14 @@ export function ExampleGalleryCard({video,locale,altText,detailsCtaLabel,priorit
     observer.observe(node);return ()=>{observer.disconnect();onVisibility(video.id,false);};
   },[video.id,onVisibility]);
   const open=(event:MouseEvent<HTMLAnchorElement>)=>{
-    if(!onOpen||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+    if(!onOpen||isHappyWanGalleryReviewWatchPath(video.href)||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
     event.preventDefault();onOpen(video);
   };
   return <div ref={cardRef} className={styles.card} data-frame={frame} style={frame?undefined:{aspectRatio:ratio}}
     onMouseEnter={()=>onIntent(video.id)} onMouseLeave={()=>onIntent(null)} onFocus={()=>onIntent(video.id)} onBlur={()=>onIntent(null)}>
     <Link href={video.href} onClick={open} prefetch={false} aria-label={watchAnchorText}
       className={styles.watchLink} data-analytics-event="cta_click" data-analytics-cta-name="view_example_details" data-analytics-cta-location="examples_gallery">
-      {video.rawPosterUrl ? <Image src={video.rawPosterUrl} alt={altText} fill
+      {video.rawPosterUrl ? <Image src={video.rawPosterUrl} alt={altText} fill unoptimized={isHappyWanGalleryReviewPoster(video.rawPosterUrl)}
         className={frame==='side'?styles.crop:styles.native} sizes={posterSizes}
         quality={52} priority={prioritizePoster}
         loading={prioritizePoster || frame ? 'eager' : 'lazy'}
