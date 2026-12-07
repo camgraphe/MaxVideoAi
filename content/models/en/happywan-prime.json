@@ -561,11 +561,6 @@
     "cinematic": {
       "title": "HappyWan examples",
       "provenance": "Each published clip is credited to the variant that generated it.",
-      "createFilm": {
-        "assetId": "happywan-prime-the-last-pair",
-        "eyebrow": "Create",
-        "body": "At an empty roller rink, a man surprises his skating partner with a pair of vintage skates in her size."
-      },
       "panels": [
         {
           "id": "cinema-shorts",
@@ -577,7 +572,8 @@
           "note": "Play the film to hear its original soundtrack.",
           "assetIds": [
             "happywan-prime-create"
-          ]
+          ],
+          "placement": "details"
         },
         {
           "id": "prompt-guide",
@@ -591,37 +587,18 @@
           "assetIds": [
             "happywan-prime-prompt-guide"
           ]
-        },
-        {
-          "id": "output-details",
-          "placement": "details",
-          "layout": "shots",
-          "showWhenReady": true,
-          "eyebrow": "Details",
-          "title": "Look closely at the output",
-          "body": "Check what the frame keeps in view as the action gives way to dialogue.",
-          "note": "Frame from the original render.",
-          "assetIds": [
-            "happywan-prime-output-details"
-          ]
         }
       ],
       "gallery": {
         "navLabel": "Examples",
         "title": "HappyWan examples",
         "intro": "The shared gallery shows published HappyWan and HappyWan Prime clips with their original model label. Open a video to see its prompt, settings and current price estimate.",
-        "linkLabel": "Open the HappyWan gallery",
-        "previewAssetId": "happywan-prime-gallery-preview",
-        "previewLabel": "Exit 17"
+        "linkLabel": "Open the HappyWan gallery"
       },
       "assetTitles": [
         {
           "id": "happywan-prime-exit-17",
           "title": "Exit 17"
-        },
-        {
-          "id": "happywan-prime-the-last-pair",
-          "title": "The Last Pair"
         },
         {
           "id": "happywan-prime-create",
@@ -630,47 +607,9 @@
         {
           "id": "happywan-prime-prompt-guide",
           "title": "Runaway Sun"
-        },
-        {
-          "id": "happywan-prime-output-details",
-          "title": "A smile over the gift in The Last Pair"
-        },
-        {
-          "id": "happywan-prime-gallery-preview",
-          "title": "A woman looks up at the raised truck chassis"
         }
       ],
-      "createBreakdown": {
-        "title": "Five moments from The Last Pair",
-        "caption": "Frames from the original 720p short generated with HappyWan Prime.",
-        "shots": [
-          {
-            "id": "pair-01",
-            "title": "On the rink",
-            "detail": "Their skates glide under the rink lights."
-          },
-          {
-            "id": "pair-02",
-            "title": "The blue ribbon",
-            "detail": "He turns with a box tied in blue."
-          },
-          {
-            "id": "pair-03",
-            "title": "The handoff",
-            "detail": "She takes the gift."
-          },
-          {
-            "id": "pair-04",
-            "title": "The pair",
-            "detail": "Inside the box is a pair of cream roller skates."
-          },
-          {
-            "id": "pair-05",
-            "title": "“You remembered my size.”",
-            "detail": "She looks up from the open box."
-          }
-        ]
-      }
+      "showModesInExamples": true
     }
   }
 }

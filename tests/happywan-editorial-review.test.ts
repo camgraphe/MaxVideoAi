@@ -23,7 +23,7 @@ const { NextIntlClientProvider } = requireFrontend('next-intl');
 
 const modelSlug = 'happywan-prime';
 const media = getCinematicVideoMedia(modelSlug)!;
-const filmId = 'happywan-prime-the-last-pair';
+const filmId = 'happywan-prime-create';
 const sourceSha256 = media.publicProofs?.find(proof => proof.id === filmId)?.clip.sha256 ?? '';
 const route = '/api/preview-media/happywan/modes/';
 const size = { width: 512, height: 288 };
@@ -60,7 +60,7 @@ function withPreview<T>(environment: string, key: string, run: () => T): T {
 function build(review = editorialReview) {
   const copy = JSON.parse(readFileSync(`content/models/en/${modelSlug}.json`, 'utf8'));
   const cinematic = copy.examples.cinematic;
-  cinematic.createFilm = { assetId: filmId, eyebrow: 'Create', body: 'A skating film.' };
+  cinematic.createFilm = { assetId: filmId, eyebrow: 'Create', body: 'A dance film.' };
   cinematic.createBreakdown = { title: 'The cuts', caption: 'Frames from this film.',
     shots: frames.map(item => ({ id: item.id, title: item.id, detail: 'A change in the scene.' })) };
   cinematic.gallery = { ...cinematic.gallery, previewAssetId: 'review-gallery', previewLabel: 'The family gallery' };
@@ -129,7 +129,7 @@ test('production and a Preview without its key retain the public film and omit t
 test('reviewed Create stills must match their film, source hash and localized sequence', () => {
   withPreview('preview', previewKey, () => {
     for (const create of [
-      { ...editorialReview.create, filmId: 'happywan-prime-create' },
+      { ...editorialReview.create, filmId: 'another-film' },
       { ...editorialReview.create, sourceSha256: 'a'.repeat(64) },
       { ...editorialReview.create, frames: frames.slice(1) },
       { ...editorialReview.create, frames: [...frames].reverse() },

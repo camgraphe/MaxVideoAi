@@ -561,11 +561,6 @@
     "cinematic": {
       "title": "Exemples HappyWan",
       "provenance": "Chaque clip publié est attribué à la variante qui l’a généré.",
-      "createFilm": {
-        "assetId": "happywan-prime-the-last-pair",
-        "eyebrow": "Créer",
-        "body": "Sur une piste de roller déserte, un patineur offre à sa partenaire des patins rétro. Il se souvient de sa pointure."
-      },
       "panels": [
         {
           "id": "cinema-shorts",
@@ -577,7 +572,8 @@
           "note": "Lancez le film pour écouter sa bande-son d’origine.",
           "assetIds": [
             "happywan-prime-create"
-          ]
+          ],
+          "placement": "details"
         },
         {
           "id": "prompt-guide",
@@ -591,37 +587,18 @@
           "assetIds": [
             "happywan-prime-prompt-guide"
           ]
-        },
-        {
-          "id": "output-details",
-          "placement": "details",
-          "layout": "shots",
-          "showWhenReady": true,
-          "eyebrow": "Détails",
-          "title": "Examiner le rendu",
-          "body": "Regardez ce que le cadre garde à l’image quand le geste laisse place au dialogue.",
-          "note": "Photogramme extrait du rendu original.",
-          "assetIds": [
-            "happywan-prime-output-details"
-          ]
         }
       ],
       "gallery": {
         "navLabel": "Exemples",
         "title": "Exemples HappyWan",
         "intro": "La galerie réunit les clips publiés de HappyWan et HappyWan Prime et indique le modèle utilisé pour chacun. Ouvrez une vidéo pour retrouver son prompt, ses réglages et son tarif actuel estimé.",
-        "linkLabel": "Ouvrir la galerie HappyWan",
-        "previewAssetId": "happywan-prime-gallery-preview",
-        "previewLabel": "Sortie 17"
+        "linkLabel": "Ouvrir la galerie HappyWan"
       },
       "assetTitles": [
         {
           "id": "happywan-prime-exit-17",
           "title": "Sortie 17"
-        },
-        {
-          "id": "happywan-prime-the-last-pair",
-          "title": "La dernière paire"
         },
         {
           "id": "happywan-prime-create",
@@ -630,47 +607,9 @@
         {
           "id": "happywan-prime-prompt-guide",
           "title": "Runaway Sun"
-        },
-        {
-          "id": "happywan-prime-output-details",
-          "title": "Un sourire après la surprise dans La dernière paire"
-        },
-        {
-          "id": "happywan-prime-gallery-preview",
-          "title": "Une femme lève les yeux vers le châssis du camion"
         }
       ],
-      "createBreakdown": {
-        "title": "La dernière paire en cinq images",
-        "caption": "Photogrammes du court métrage original généré en 720p avec HappyWan Prime.",
-        "shots": [
-          {
-            "id": "pair-01",
-            "title": "Sur la piste",
-            "detail": "Les patins glissent sous les lumières de la piste."
-          },
-          {
-            "id": "pair-02",
-            "title": "Le ruban bleu",
-            "detail": "Il se retourne avec une boîte nouée d’un ruban bleu."
-          },
-          {
-            "id": "pair-03",
-            "title": "Le cadeau",
-            "detail": "Elle reçoit le cadeau."
-          },
-          {
-            "id": "pair-04",
-            "title": "La paire",
-            "detail": "La boîte révèle une paire de patins couleur crème."
-          },
-          {
-            "id": "pair-05",
-            "title": "« You remembered my size. »",
-            "detail": "Elle relève les yeux vers lui."
-          }
-        ]
-      }
+      "showModesInExamples": true
     }
   }
 }

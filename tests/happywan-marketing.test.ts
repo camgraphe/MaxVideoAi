@@ -382,27 +382,35 @@ test('model pages keep their featured HappyWan film and omit its imported copy f
   }
 });
 
-test('The Last Pair and the dance preview remain distinct HappyWan Prime examples below the opening', () => {
+test('Prime opens its Create examples with the four modes and shows the dance film in Specifications', () => {
   const slug = 'happywan-prime';
-  const shortId = 'happywan-prime-the-last-pair';
+  const filmId = 'happywan-prime-create';
   for (const locale of locales) {
     const copy = read(locale, slug);
     const content = parseModelCinematicContent(copy.cinematic, slug);
     const examples = parseModelExamplesContent(copy.examples, slug, locale);
     const presentation = buildCinematicPresentation(content, examples, [], locale)!;
-    const panel = presentation.examples.panels.find(panel => panel.id === 'cinema-shorts');
-    assert.deepEqual(panel?.assetIds, ['happywan-prime-create']);
-    const short = presentation.assets.find(asset => asset.id === shortId);
-    assert.ok(short?.video && short.videoCreation);
-    assert.equal(presentation.createFilm?.id,shortId);
-    assert.equal(presentation.createFilm?.video,short.video.src);
-    assert.deepEqual(presentation.createFilm?.creation,short.videoCreation);
-    assert.equal(short.originalVideoHref, short.video.src);
-    assert.equal(short.promptLanguage, 'en');
-    assert.equal(short.video.width / short.video.height, 16 / 9);
-    const recipe = getVideoEditorialPreset(slug, shortId);
-    assert.equal(recipe?.prompt, short.prompt);
-    assert.deepEqual(recipe?.snapshot.core, { durationSec: 7, resolution: '720p', aspectRatio: '16:9', audio: true });
+    assert.equal(presentation.createFilm, undefined);
+    assert.equal(presentation.createBreakdown, undefined);
+    assert.equal(presentation.examples.showModesInExamples, true);
+    assert.deepEqual(presentation.examples.panels.find(panel => panel.placement === 'details')?.assetIds, [filmId]);
+    assert.ok(!presentation.examples.panels.some(panel => panel.placement !== 'details' && panel.assetIds.includes(filmId)));
+    assert.ok(!presentation.assets.some(asset => asset.id === 'happywan-prime-the-last-pair'));
+    assert.equal(presentation.examples.gallery?.previewAssetId, undefined);
+
+    const film = presentation.assets.find(asset => asset.id === filmId);
+    assert.ok(film?.video && film.videoCreation);
+    assert.equal(film.video.audio, true);
+    assert.equal(film.video.width / film.video.height, 16 / 9);
+    assert.equal(film.originalVideoHref, film.video.src);
+    assert.equal(getVideoEditorialPreset(slug, filmId)?.prompt, film.prompt);
+
+    const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
+      React.createElement(ModelCinematicCreateSection, { presentation, workspaceHref: '/app?engine=' + slug })));
+    const document = new JSDOM(html).window.document;
+    assert.equal(document.querySelectorAll('#examples [role="tablist"] button').length, 4);
+    assert.ok(document.querySelector('#examples #capability-create[role="tabpanel"]:not([hidden])'));
+    assert.equal(document.querySelector('#shot-breakdown, #proof-happywan-prime-the-last-pair'), null);
   }
 });
 

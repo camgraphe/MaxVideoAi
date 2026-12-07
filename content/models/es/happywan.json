@@ -564,7 +564,7 @@
       "panels": [
         {
           "id": "wrong-roar",
-          "placement": "examples",
+          "placement": "details",
           "layout": "feature",
           "showWhenReady": true,
           "eyebrow": "Corto de animación",
@@ -587,28 +587,13 @@
           "assetIds": [
             "happywan-prompt-guide"
           ]
-        },
-        {
-          "id": "output-details",
-          "placement": "details",
-          "layout": "shots",
-          "showWhenReady": true,
-          "eyebrow": "Detalles",
-          "title": "Examinar el resultado",
-          "body": "Comprueba el encuadre y los datos medidos del archivo original.",
-          "note": "Fotograma extraído del vídeo original.",
-          "assetIds": [
-            "happywan-output-details"
-          ]
         }
       ],
       "gallery": {
         "navLabel": "Ejemplos",
         "title": "Ejemplos de HappyWan",
         "intro": "La galería reúne los clips publicados de HappyWan y HappyWan Prime e identifica el modelo de cada uno. Abre un vídeo para consultar su prompt, ajustes y precio estimado actual.",
-        "linkLabel": "Abrir la galería de HappyWan",
-        "previewAssetId": "happywan-gallery-preview",
-        "previewLabel": "Un peldaño más abajo"
+        "linkLabel": "Abrir la galería de HappyWan"
       },
       "assetTitles": [
         {
@@ -622,14 +607,6 @@
         {
           "id": "happywan-prompt-guide",
           "title": "Last Coin"
-        },
-        {
-          "id": "happywan-output-details",
-          "title": "Dentro del módulo en Soft Capture"
-        },
-        {
-          "id": "happywan-gallery-preview",
-          "title": "Dos pasajeros en la escalera del transatlántico"
         }
       ],
       "previewFilm": {

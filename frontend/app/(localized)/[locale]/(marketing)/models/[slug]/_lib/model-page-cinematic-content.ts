@@ -87,6 +87,7 @@ export const cinematicExamplesSchema = z.object({
   }).strict().refine(gallery => !gallery.previewAssetId || Boolean(gallery.previewLabel), 'A gallery preview needs a label').optional(),
   previewFilm: z.object({ id, title: text, eyebrow: text, body: text, soundLabel: text, dialogueLabel: text,
     placement: z.literal('create').optional() }).strict().optional(),
+  showModesInExamples: z.boolean().optional(),
   createFilm: z.object({ assetId: id, eyebrow: text, body: text }).strict().optional(),
   createBreakdown: shotBreakdown.optional(),
   assetTitles: z.array(z.object({ id, title: text }).strict()).optional(),

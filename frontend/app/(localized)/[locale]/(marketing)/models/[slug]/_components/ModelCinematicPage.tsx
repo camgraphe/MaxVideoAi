@@ -23,7 +23,8 @@ export function ModelCinematicPage({ presentation, decision, examples, hasRender
   prompting: ModelPromptingViewModel; details: CinematicDetailsProps;
 }) {
   const { content, capabilities } = presentation;
-  const hasCreateSection = Boolean(content.workflows || presentation.createFilm);
+  const hasCreateSection = Boolean(content.workflows || presentation.createFilm
+    || (presentation.examples.showModesInExamples && capabilities));
   const standaloneCapabilities = hasCreateSection ? undefined : capabilities;
   const examplesAnchor = standaloneCapabilities ? '#capabilities' : '#examples';
   return <div className={`model-cinematic-page model-cinematic-page--${content.variant}`}>
@@ -39,7 +40,7 @@ export function ModelCinematicPage({ presentation, decision, examples, hasRender
     </nav>
     {standaloneCapabilities ? <div className="cinema-wrap"><ModelCinematicCapabilities copy={standaloneCapabilities} ui={presentation.ui} standalone /></div> : null}
     {content.workflows ? <ModelCinematicWorkflowProofs presentation={presentation} workspaceHref={decision.hero.primaryCta.href} />
-      : presentation.createFilm ? <ModelCinematicCreateSection presentation={presentation} workspaceHref={decision.hero.primaryCta.href} />
+      : hasCreateSection ? <ModelCinematicCreateSection presentation={presentation} workspaceHref={decision.hero.primaryCta.href} />
         : <ModelCinematicExamples presentation={presentation} viewModel={examples} hasRenderedVideos={hasRenderedVideos} />}
     {content.specialty ? <ModelCinematicSpecialty presentation={presentation} demo={keyframeDemo} /> : null}
     {hasCreateSection && (hasRenderedVideos || presentation.examples.gallery) ? <ModelCinematicExamples presentation={presentation}

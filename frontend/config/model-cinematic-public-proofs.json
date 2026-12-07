@@ -429,37 +429,5 @@
     "promptLanguage": "en",
     "providerModelId": "alibaba/happy-wan/prime/text-to-video",
     "reviewedPublicAt": "2026-12-07"
-  },
-  {
-    "id": "happywan-prime-the-last-pair",
-    "modelSlug": "happywan-prime",
-    "kind": "video-poster",
-    "original": {
-      "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/d55302922166b4d93db0c150e6debc7318fa8412a5cfec8653c4dfe4ee611b4f.jpg",
-      "sha256": "d55302922166b4d93db0c150e6debc7318fa8412a5cfec8653c4dfe4ee611b4f",
-      "width": 1280,
-      "height": 720
-    },
-    "display": {
-      "url": "/assets/model-examples/happywan-prime/38376258410dc55ee263eae8523a5ddc735bc6f52d4d2b628900c2a79c6c48f8.webp",
-      "sha256": "38376258410dc55ee263eae8523a5ddc735bc6f52d4d2b628900c2a79c6c48f8",
-      "width": 1280,
-      "height": 720
-    },
-    "clip": {
-      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/9726ddece734752729ee740ad1d3578c5585cec0aa762e512139f6015f9ed0b6.mp4",
-      "poster": "/assets/model-examples/happywan-prime/38376258410dc55ee263eae8523a5ddc735bc6f52d4d2b628900c2a79c6c48f8.webp",
-      "width": 1280,
-      "height": 720,
-      "durationSeconds": 7.041667,
-      "audio": true,
-      "sha256": "9726ddece734752729ee740ad1d3578c5585cec0aa762e512139f6015f9ed0b6"
-    },
-    "sourcePoster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/d55302922166b4d93db0c150e6debc7318fa8412a5cfec8653c4dfe4ee611b4f.jpg",
-    "posterTimeSeconds": 5.75,
-    "prompt": "A seven-second live-action moment from an original quiet American romantic movie, 2 a.m. in a soon-to-close roller rink outside Pittsburgh. Cast two original adults, a woman in her thirties with a brown bob and plum satin jacket and a man in his thirties with dark skin, a rust work shirt and well-used cream roller skates. Dolly sideways close to floor level as they roll backward together across a broad empty varnished floor; spinning disco reflections rush across wood. He stops and spins a paper-wrapped shoebox across the low rink rail into her hands. Cut on the catch to her unoccluded close-up, her exact wardrobe and hair. She sees pristine vintage skates her own size, laughs just once and says in natural American English, 'You remembered my size.' They briefly touch fingertips on the box while their skates still roll; cut out on the shared glance. Warm red lamps and solitary blue fluorescents, motion has visible momentum, no glamour smiles, no kiss or branding, no subtitles, no vocals in the wall-speaker song under the clear line.",
-    "promptLanguage": "en",
-    "providerModelId": "alibaba/happy-wan/prime/text-to-video",
-    "reviewedPublicAt": "2026-12-07"
   }
 ]

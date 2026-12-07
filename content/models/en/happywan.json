@@ -564,7 +564,7 @@
       "panels": [
         {
           "id": "wrong-roar",
-          "placement": "examples",
+          "placement": "details",
           "layout": "feature",
           "showWhenReady": true,
           "eyebrow": "Animated short",
@@ -587,28 +587,13 @@
           "assetIds": [
             "happywan-prompt-guide"
           ]
-        },
-        {
-          "id": "output-details",
-          "placement": "details",
-          "layout": "shots",
-          "showWhenReady": true,
-          "eyebrow": "Details",
-          "title": "Look closely at the output",
-          "body": "Check the framing and the measured properties of the original file.",
-          "note": "Frame from the original render.",
-          "assetIds": [
-            "happywan-output-details"
-          ]
         }
       ],
       "gallery": {
         "navLabel": "Examples",
         "title": "HappyWan examples",
         "intro": "The shared gallery shows published HappyWan and HappyWan Prime clips with their original model label. Open a video to see its prompt, settings and current price estimate.",
-        "linkLabel": "Open the HappyWan gallery",
-        "previewAssetId": "happywan-gallery-preview",
-        "previewLabel": "One Step Lower"
+        "linkLabel": "Open the HappyWan gallery"
       },
       "assetTitles": [
         {
@@ -622,14 +607,6 @@
         {
           "id": "happywan-prompt-guide",
           "title": "Last Coin"
-        },
-        {
-          "id": "happywan-output-details",
-          "title": "Inside the module in Soft Capture"
-        },
-        {
-          "id": "happywan-gallery-preview",
-          "title": "Two passengers on the ship’s staircase"
         }
       ],
       "previewFilm": {
