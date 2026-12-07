@@ -32,7 +32,8 @@ export function getHappyWanGalleryReviewOrigin(env = process.env): string | null
 
 export async function canReadHappyWanGalleryReview(request?: Request) {
   const origin = getHappyWanGalleryReviewOrigin();
-  if (!origin || (request && new URL(request.url).origin !== origin)) return false;
+  if (!origin) return false;
+  // Next can reconstruct the route URL using an internal origin. Check the ingress host.
   return (request?.headers ?? await headers()).get('host') === new URL(origin).host;
 }
 
