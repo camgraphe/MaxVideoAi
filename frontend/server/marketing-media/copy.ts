@@ -3,6 +3,7 @@ import { query, withDbTransaction, type QueryExecutor } from '@/lib/db';
 import {
   completeMarketingSnapshot,
   BYTEPLUS_MARKETING_SCHEMA,
+  HAPPYWAN_EXAMPLE_IMPORT_SCHEMA,
   MARKETING_PUBLICATION_IMPORT_SCHEMA,
   MarketingMediaError,
   marketingSourceFingerprint,
@@ -37,6 +38,8 @@ export async function promoteMarketingVideo(
     if (previous?.state === 'ready') return { ready: previous };
     if (record(previous?.source_record).schemaVersion === BYTEPLUS_MARKETING_SCHEMA)
       throw new MarketingMediaError('Retry this BytePlus import with its original private manifest.', 409);
+    if (record(previous?.source_record).schemaVersion === HAPPYWAN_EXAMPLE_IMPORT_SCHEMA)
+      throw new MarketingMediaError('Retry this HappyWan import with the original Fal evidence.', 409);
     if (record(previous?.source_record).schemaVersion === MARKETING_PUBLICATION_IMPORT_SCHEMA)
       throw new MarketingMediaError('Retry this publication through Import publication using the same manifest.', 409);
     if (

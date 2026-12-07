@@ -1,20 +1,13 @@
 import type { QueryExecutor } from '@/lib/db';
 import { ownedMediaStorageKeyForUrl } from '@/server/storage';
 import type { BytePlusMarketingInput } from './contract';
+import { assertMarketingImportAdmin } from '../import-admin';
 
 export type BytePlusImportAsset = { public_id: string; user_id: string; kind: string; url: string; thumb_url: string | null;
   mime_type: string; size_bytes: number | string; status: string; deleted_at: string | null };
 
 export async function assertBytePlusImportAdmin(db: QueryExecutor, actorId: string, lock = false) {
-  if (lock) await db.query('LOCK TABLE user_roles IN SHARE MODE');
-  const admins = await db.query<{ user_id: string }>("SELECT user_id FROM user_roles WHERE role='admin'");
-  if (admins.length) {
-    if (!admins.some(admin => admin.user_id === actorId)) throw new Error('BYTEPLUS_IMPORT_ADMIN_REQUIRED');
-  } else {
-    if (lock) await db.query('LOCK TABLE app_admins IN SHARE MODE');
-    if ((await db.query('SELECT user_id FROM app_admins WHERE user_id=$1', [actorId])).length !== 1)
-      throw new Error('BYTEPLUS_IMPORT_ADMIN_REQUIRED');
-  }
+  return assertMarketingImportAdmin(db, actorId, lock, new Error('BYTEPLUS_IMPORT_ADMIN_REQUIRED'));
 }
 
 export async function loadBytePlusImportAssets(input: BytePlusMarketingInput, db: QueryExecutor, lock = false) {

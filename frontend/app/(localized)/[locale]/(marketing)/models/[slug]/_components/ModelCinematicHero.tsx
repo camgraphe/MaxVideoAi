@@ -17,6 +17,7 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
   const { content, hero } = presentation;
   const display = hero ? resolveCinematicHeroDisplay(hero) : undefined;
   const isVideo = content.variant === 'video';
+  const soundHref = isVideo && hero?.video?.audio ? hero.originalVideoHref : undefined;
   const framed = !isVideo && Boolean(presentation.imageBriefs && display);
   const overview = content.overview;
   // The landscape Flash poster covers a tall mobile opening; choose its prepared 1280 px copy.
@@ -41,6 +42,8 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
       <div className="cinema-hero-bottom">
         <div className="cinema-actions">
           <Link href={decision.hero.primaryCta.href} prefetch={false} className="cinema-button" data-analytics-event="cta_click" data-analytics-cta-name="open_workspace" data-analytics-cta-location="model_hero" data-analytics-target-family="workspace">{content.primaryLabel}<CinematicArrow disc /></Link>
+          {soundHref && content.watchWithSoundLabel ? <a href={soundHref} target="_blank" rel="noopener noreferrer"
+            className="cinema-text-link">{content.watchWithSoundLabel}<CinematicArrow direction="external" /></a> : null}
           <a href={examplesAnchor} className="cinema-text-link">{content.examplesLabel}<CinematicArrow direction="down" /></a>
         </div>
       </div>

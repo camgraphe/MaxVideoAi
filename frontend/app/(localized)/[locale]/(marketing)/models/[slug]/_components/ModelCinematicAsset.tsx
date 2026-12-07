@@ -8,6 +8,18 @@ export { ModelCinematicPrompt } from './ModelCinematicPrompt.client';
 import { ModelCinematicZoom } from './ModelCinematicZoom.client';
 import { ModelCinematicShotPlan } from './ModelCinematicShotPlan.client';
 import { ModelCinematicFilm } from './ModelCinematicFilm.client';
+import { ModelCinematicVideoPrompt } from './ModelCinematicVideoPrompt.client';
+
+export function ModelCinematicProofPrompt({ asset, ui, triggerLabel, renderLabel = ui.original }: {
+  asset: CinematicAsset; ui: CinematicPresentation['ui']; triggerLabel?: string; renderLabel?: string;
+}) {
+  const { watchHref, originalVideoHref } = asset;
+  return <ModelCinematicVideoPrompt title={asset.title} prompt={asset.prompt} note={asset.metadataLabel}
+    imageDetailsLabel={ui.sourcePrompt} promptLanguage={asset.promptLanguage} ui={ui}
+    triggerLabel={triggerLabel} creation={asset.videoCreation}
+    details={watchHref ? <Link href={watchHref} prefetch={false} className="cinema-source-link">{renderLabel}<CinematicArrow /></Link>
+      : originalVideoHref ? <a href={originalVideoHref} className="cinema-source-link" target="_blank" rel="noopener noreferrer">{renderLabel}<CinematicArrow direction="external" /></a> : undefined} />;
+}
 
 export function ModelCinematicAsset({ asset, ui, plan, compact = false, inspect = false, details, sizes }: {
   asset: CinematicAsset; ui: CinematicPresentation['ui']; plan?: { motion: string; sound: string }; compact?: boolean; inspect?: boolean;
@@ -20,6 +32,9 @@ export function ModelCinematicAsset({ asset, ui, plan, compact = false, inspect 
       <span aria-hidden="true"><CinematicArrow direction="external" /></span>
     </a>}
     <figcaption><h4>{asset.watchHref ? <Link href={asset.watchHref} prefetch={false} className="cinema-watch-title">{asset.title}<CinematicArrow /></Link> : asset.title}</h4><p>{asset.metadataLabel}</p></figcaption>
-    {details ?? <>{plan ? <ModelCinematicShotPlan plan={plan} ui={ui} /> : null}<ModelCinematicPrompt asset={asset} ui={ui} /></>}
+    {details ?? <>
+      {plan ? <ModelCinematicShotPlan plan={plan} ui={ui} /> : null}
+      {asset.video && asset.videoCreation ? <ModelCinematicProofPrompt asset={asset} ui={ui} /> : <ModelCinematicPrompt asset={asset} ui={ui} />}
+    </>}
   </figure>;
 }

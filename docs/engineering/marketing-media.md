@@ -45,6 +45,37 @@ payment or pre-existing public export. Public imports and private provider adopt
 share `import-copy.ts` for copying, leases and readiness while retaining separate
 source validation. Existing galleries and placement controls are unchanged.
 
+## Reviewed HappyWan Examples publication
+
+The HappyWan Standard film *Le dernier train vertical* was produced outside
+the application. Its authenticated Fal queue result and video bytes matched
+the recorded manifest on December 7, 2026. The public original and its JPEG
+poster matched their content-addressed SHA-256 values. FFprobe measured
+18.041667 seconds at 1470 × 630 with audio. The private evidence includes
+the accepted Fal request, exact submitted prompt and settings, and recovered
+result. It contains no credentials.
+
+The **Import publication** admin action recognizes the one reviewed
+`maxvideoai-happywan-example/v1` manifest by its fingerprint. It keeps provider
+provenance private and rechecks both public files against their declared size,
+MIME type and SHA-256 during the copy. This approval remains usable after the
+Fal result expires. The normal copy lease, permission check, retry policy and
+storage readiness checks apply. The import creates one private independent
+publication and leaves personal jobs, receipts, and placements untouched.
+
+After reviewing the copy, use **Publish on site** to enable public visibility
+and catalog discovery. In **Galleries → Collection maintenance**, create
+**HappyWan Examples** with slug `family-happywan` if an unmanaged public
+collection does not exist. The collection creator defaults to public.
+Return to **Marketing media** and choose **Add to HappyWan Examples**
+on the published film. The action appends to the existing public collection
+and preserves its position on retry. The managed family editor requires
+four opening videos, so keep this single-entry collection unmanaged. Per-model collections also feed model
+detail pages, so the launch film belongs in the family collection.
+Canonical watch indexing needs its own editorial approval. The gallery
+uses the copied cover and the full original for manual playback. The
+recorded settings control current pricing and prompt reuse.
+
 ## Public compatibility
 
 `marketingVideoReader` is used only by public/editorial read owners. It overlays ready publications over the existing `app_jobs` identity in the same SQL request. Personal activity, billing, job reads and private share tokens keep their own owners. No public page route, video ID, redirect, canonical slug, hreflang, editorial approval or sitemap publication rule changes. Output dimensions are retained independently of personal output rows.

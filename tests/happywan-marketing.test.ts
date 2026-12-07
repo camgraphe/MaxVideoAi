@@ -8,7 +8,7 @@ import { JSDOM } from 'jsdom';
 import { ModelCinematicExamples } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicExamples';
 import { ModelCinematicHero } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicHero';
 import { parseModelCinematicContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-content';
-import { buildCinematicPresentation } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-data';
+import { buildCinematicPresentation, type CinematicPresentation } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-data';
 import { getCinematicVideoMedia } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-media';
 import { buildModelDecisionData } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-decision-data';
 import { parseModelExamplesContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-content';
@@ -91,6 +91,67 @@ test('a cinematic video text hero and gallery link render without presenting ano
   assert.equal(document.querySelector('a[data-analytics-cta-name="see_examples"]')?.getAttribute('href'), galleryPaths.en);
   assert.throws(() => buildCinematicPresentation({ ...textHero, heroAssetId: 'missing' }, examples, [], 'en'), /No reviewed media/);
   assert.throws(() => buildCinematicPresentation(textHero, examples, [], 'en', getCinematicVideoMedia('seedance-2-5-flash')), /No reviewed media/);
+});
+
+test('a cinematic hero can link directly to its original film with sound before any video mounts', () => {
+  const slug = 'happywan-prime';
+  const locale = 'fr';
+  const copy = read(locale, slug);
+  const watchWithSoundLabel = 'Voir le film avec le son';
+  const engine = getFalEngineById(slug)!;
+  const decision = buildModelDecisionData({ engine, locale, decisionContent: copy.decision })!;
+  const content = parseModelCinematicContent({ ...copy.cinematic, watchWithSoundLabel }, slug);
+  const examples = parseModelExamplesContent(copy.examples, slug, locale);
+  const presentation = buildCinematicPresentation(content, examples, [], locale)!;
+  assert.ok(presentation.hero?.video);
+  const render = (value: CinematicPresentation) => new JSDOM(renderToStaticMarkup(
+    React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
+      React.createElement(ModelCinematicHero, { presentation: value, decision })),
+  )).window.document;
+  const document = render(presentation);
+  const link = document.querySelector<HTMLAnchorElement>('.cinema-actions a[target="_blank"]');
+  assert.equal(link?.textContent, watchWithSoundLabel);
+  assert.equal(link?.href, presentation.hero.video.src);
+  assert.equal(link?.rel, 'noopener noreferrer');
+  assert.equal(document.querySelector('video'), null);
+  assert.ok(document.querySelector('.cinema-hero-playback'));
+
+  const silent = { ...presentation, hero: { ...presentation.hero, video: { ...presentation.hero.video, audio: false } } };
+  assert.equal(render(silent).querySelector('.cinema-actions a[target="_blank"]'), null);
+});
+
+test('a reviewed cinematic short keeps the original playback and video prompt handoff below the hero', () => {
+  const slug = 'happywan-prime';
+  const locale = 'fr';
+  const copy = read(locale, slug);
+  const content = parseModelCinematicContent({ ...copy.cinematic, heroAssetId: null }, slug);
+  const proof = getCinematicVideoMedia(slug)?.publicProofs?.find(item => item.id === 'happywan-prime-create');
+  assert.ok(proof);
+  function render(assetId: string) {
+    const examples = parseModelExamplesContent({ ...copy.examples, cinematic: {
+      ...copy.examples.cinematic,
+      panels: [{
+        id: 'cinema-short', layout: 'grid', showWhenReady: true, eyebrow: 'Court métrage',
+        title: 'Une scène courte', body: 'Une danse en amphithéâtre.', note: 'Son natif.', assetIds: [assetId],
+      }],
+    } }, slug, locale);
+    const presentation = buildCinematicPresentation(content, examples, [], locale)!;
+    const viewModel = { section: examples.section, decision: { examplesLinkHref: galleryPaths[locale] } } as ModelExamplesViewModel;
+    const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
+      React.createElement(ModelCinematicExamples, { presentation, viewModel, hasRenderedVideos: false })));
+    return new JSDOM(html).window.document;
+  }
+  assert.equal(render('unreviewed-short').querySelector('#proof-cinema-short'), null);
+  const panel = render(proof.id).querySelector('#proof-cinema-short');
+  const video = panel?.querySelector('.cinema-editorial-media--frame video[preload="none"]');
+  assert.equal(video?.getAttribute('src'), proof.clip.src);
+  assert.equal(panel?.querySelector('dialog p[lang="en"]')?.textContent, proof.prompt);
+  assert.equal(panel?.querySelector('dialog .cinema-source-link')?.getAttribute('href'), proof.clip.src);
+  const reuseHref = panel?.querySelector('dialog a[data-analytics-cta-name="reuse_example"]')?.getAttribute('href');
+  assert.ok(reuseHref);
+  assert.deepEqual(Object.fromEntries(new URL(reuseHref, 'https://maxvideoai.com').searchParams), {
+    engine: slug, mode: 't2v', videoPrompt: proof.id, lang: locale,
+  });
 });
 
 test('the HappyWan train retains its original and recipe for Examples without a marketing placement', () => {

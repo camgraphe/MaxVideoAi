@@ -11,6 +11,7 @@ const heroSchema = z.object({
   titleLines: z.array(text).min(1).max(2),
   subtitle: text,
   primaryLabel: text,
+  watchWithSoundLabel: text.optional(),
   byline: text,
   overviewLabel: text,
   detailsLabel: text,

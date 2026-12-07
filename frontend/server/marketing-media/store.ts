@@ -1,7 +1,7 @@
 import { query, type QueryExecutor } from '@/lib/db';
 import type { MarketingMediaFile, MarketingMediaItem } from '@/lib/marketing-media';
 import { imageThumbFallbackSelect, PUBLIC_VIDEO_SOURCE_ELIGIBILITY } from '@/server/videos-query';
-import { BYTEPLUS_MARKETING_SCHEMA, MARKETING_PUBLICATION_IMPORT_SCHEMA, record, type MarketingSource } from './snapshot';
+import { BYTEPLUS_MARKETING_SCHEMA, HAPPYWAN_EXAMPLE_IMPORT_SCHEMA, MARKETING_PUBLICATION_IMPORT_SCHEMA, record, type MarketingSource } from './snapshot';
 
 export type MarketingRow = {
   video_id: string;
@@ -54,12 +54,15 @@ export async function readMarketingSource(videoId: string, db: QueryExecutor): P
 export function marketingItem(row: MarketingRow): MarketingMediaItem {
   const publication = record(row.publication);
   const source = record(row.source_record?.job);
+  const sourceSchema = record(row.source_record).schemaVersion;
   return {
     videoId: row.video_id,
-    sourceKind: record(row.source_record).schemaVersion === BYTEPLUS_MARKETING_SCHEMA ? 'byteplus'
-      : record(row.source_record).schemaVersion === MARKETING_PUBLICATION_IMPORT_SCHEMA ? 'import' : 'job',
+    sourceKind: sourceSchema === BYTEPLUS_MARKETING_SCHEMA ? 'byteplus'
+      : sourceSchema === HAPPYWAN_EXAMPLE_IMPORT_SCHEMA ? 'fal'
+      : sourceSchema === MARKETING_PUBLICATION_IMPORT_SCHEMA ? 'import' : 'job',
     state: row.state,
     visibility: publication.visibility === 'public' ? 'public' : 'private',
+    indexable: publication.indexable === true,
     prompt: String(publication.prompt ?? source.prompt ?? ''),
     engineLabel: String(publication.engine_label ?? source.engine_label ?? ''),
     ...(row.state === 'ready'

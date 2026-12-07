@@ -1,9 +1,10 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { isPurchaseRoutingEngine } from './video-purchase-decision';
 import type { EngineCaps } from '@/types/engines';
 
 /** Workspace controls use model capabilities. The customer price comes from the quote. */
 export function customerEngineCatalogEntry(engine: EngineCaps): EngineCaps {
-  if (!isPurchaseRoutingEngine(engine.id)) return engine;
+  if (!isPurchaseRoutingEngine(engine.id) && !isHappyWanEngineId(engine.id)) return engine;
   return {
     id: engine.id,
     label: engine.label,

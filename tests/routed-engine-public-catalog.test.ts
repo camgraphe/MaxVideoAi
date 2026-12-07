@@ -30,7 +30,7 @@ for (const degraded of [false, true]) {
       degraded?: boolean;
     };
     assert.equal(Boolean(responseDegraded), degraded);
-    for (const id of PURCHASE_ROUTING_ENGINE_IDS) {
+    for (const id of [...PURCHASE_ROUTING_ENGINE_IDS, 'happywan', 'happywan-prime']) {
       const engine = engines.find((entry) => entry.id === id);
       const canonical = catalog.find((entry) => entry.id === id);
       assert.ok(engine && canonical, id);
