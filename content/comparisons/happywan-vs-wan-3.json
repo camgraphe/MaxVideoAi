@@ -9,8 +9,8 @@
     "decisionSummary": "Choose HappyWan if your brief requires more than 30 seconds in one generation or a bigger reference set. Choose Wan 3 for a shorter setup that already works with its controls.",
     "decisionLinks": [
       {
-        "href": "/models/happywan",
-        "label": "HappyWan"
+        "href": "/ai-video-engines/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
       },
       {
         "href": "/models/wan-3",
@@ -76,8 +76,8 @@
     "decisionSummary": "Choisissez HappyWan si le brief demande plus de 30 secondes par génération ou davantage de références. Choisissez Wan 3 si vos réglages pour un clip plus court vous conviennent déjà.",
     "decisionLinks": [
       {
-        "href": "/fr/modeles/happywan",
-        "label": "HappyWan"
+        "href": "/fr/comparatif/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
       },
       {
         "href": "/fr/modeles/wan-3",
@@ -143,8 +143,8 @@
     "decisionSummary": "Elige HappyWan si el guion necesita más de 30 segundos en una sola generación o más referencias. Elige Wan 3 si ya tienes un flujo de clips cortos que funciona con sus opciones.",
     "decisionLinks": [
       {
-        "href": "/es/modelos/happywan",
-        "label": "HappyWan"
+        "href": "/es/comparativa/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
       },
       {
         "href": "/es/modelos/wan-3",

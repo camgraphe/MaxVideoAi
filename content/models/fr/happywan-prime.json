@@ -76,6 +76,10 @@
           "href": "/fr/modeles/happywan"
         },
         {
+          "label": "HappyWan (Standard) vs Seedance 2.5",
+          "href": "/fr/comparatif/happywan-vs-seedance-2-5"
+        },
+        {
           "label": "Atelier de prompts",
           "href": "#prompting"
         }

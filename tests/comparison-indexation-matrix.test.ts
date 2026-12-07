@@ -268,7 +268,7 @@ test('the generated inventory covers all 975 localized published comparison URLs
   assert.equal(artifacts.document.summary.gscRowsOutsidePublishedSetWithClicks, 2);
   assert.equal(artifacts.document.legacyGscRows.length, 21);
   assert.equal(artifacts.document.rows.length, 975);
-  for (const slug of ['happywan-vs-happywan-prime', 'happywan-vs-wan-3', 'happy-horse-1-1-vs-happywan']) {
+  for (const slug of ['happywan-vs-seedance-2-5', 'happywan-vs-happywan-prime', 'happywan-vs-wan-3']) {
     assert.deepEqual(artifacts.document.rows.filter(row => row.slug === slug).map(row => row.locale).sort(), ['en', 'es', 'fr']);
   }
   assert.equal(

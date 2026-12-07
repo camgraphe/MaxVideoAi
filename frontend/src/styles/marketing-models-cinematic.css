@@ -939,6 +939,17 @@ html:has(.model-cinematic-page)::-webkit-scrollbar-thumb{background:#707b8880;bo
  .marketing-site .model-cinematic-page .cinema-media-control{width:44px;height:44px}
 }
 
+.marketing-site .model-cinematic-page .cinema-media-control--labelled {
+  display: inline-flex;
+  width: auto;
+  gap: 8px;
+  padding-inline: 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fffdf2ed;
+}
+
 /* Below-fold films keep their existing rectangular figure and full original framing. */
 .marketing-site .model-cinematic-page .cinema-editorial-media--frame{position:relative;aspect-ratio:16/9;overflow:hidden;background:#14222c}
 .marketing-site .model-cinematic-page .cinema-editorial-media--frame video,.marketing-site .model-cinematic-page .cinema-editorial-media--frame img{width:100%;height:100%;object-fit:contain;object-position:center}

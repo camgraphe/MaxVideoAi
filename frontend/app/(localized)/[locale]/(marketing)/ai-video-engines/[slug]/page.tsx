@@ -156,6 +156,7 @@ export default async function CompareDetailPage(
     rightPricingDisplay,
     pairHasNativeAudio,
     specLabels,
+    withCapabilityScoreboard: Boolean(pageOverride?.capabilityScoreboard),
   });
 
   const relatedLinks = buildRelatedComparisonLinks(canonicalSlug, activeLocale);

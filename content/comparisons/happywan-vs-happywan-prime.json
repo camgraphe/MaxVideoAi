@@ -9,8 +9,8 @@
     "decisionSummary": "Start with HappyWan, the standard variant. If iteration speed matters, compare the Prime quote at the same settings.",
     "decisionLinks": [
       {
-        "href": "/models/happywan",
-        "label": "HappyWan"
+        "href": "/ai-video-engines/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
       },
       {
         "href": "/models/happywan-prime",
@@ -72,8 +72,8 @@
     "decisionSummary": "Commencez par HappyWan, la variante standard. Si la rapidité des essais compte, comparez le devis de Prime avec les mêmes réglages.",
     "decisionLinks": [
       {
-        "href": "/fr/modeles/happywan",
-        "label": "HappyWan"
+        "href": "/fr/comparatif/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
       },
       {
         "href": "/fr/modeles/happywan-prime",
@@ -135,8 +135,8 @@
     "decisionSummary": "Empieza con HappyWan, la variante estándar. Si te importa la velocidad de cada prueba, compara el presupuesto de Prime con los mismos ajustes.",
     "decisionLinks": [
       {
-        "href": "/es/modelos/happywan",
-        "label": "HappyWan"
+        "href": "/es/comparativa/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
       },
       {
         "href": "/es/modelos/happywan-prime",

@@ -1,0 +1,123 @@
+{
+  "slug": "happywan-vs-seedance-2-5",
+  "en": {
+    "meta": {
+      "title": "HappyWan vs Seedance 2.5 — Duration, References and Draft",
+      "description": "Compare HappyWan and Seedance 2.5 for long scenes, image references, 4K, native Draft and MaxVideoAI pricing.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Choose HappyWan for a scene up to 45 s in one generation or a brief that needs more image references. Choose Seedance 2.5 for a 4K deliverable or a native Draft workflow.",
+    "decisionLinks": [
+      { "href": "/ai-video-engines/happywan-vs-happywan-prime", "label": "HappyWan vs HappyWan Prime" },
+      { "href": "/ai-video-engines/happywan-vs-wan-3", "label": "HappyWan vs Wan 3" }
+    ],
+    "capabilityScoreboard": {
+      "title": "Capabilities on MaxVideoAI",
+      "scoreNote": "Seedance 2.5’s editorial score is from August 8, 2026. A quality assessment for this matchup requires paired renders."
+    },
+    "heroIntro": "Both models can generate audio and work with images, video and audio references. The choice depends on the duration, how you direct the scene and your delivery format.",
+    "quickVerdict": {
+      "title": "HappyWan for longer scenes",
+      "body": "HappyWan gives you up to 45 seconds in one generation and up to 50 images in reference mode. Seedance 2.5 goes up to 30 seconds and 30 reference images. Its native Draft starts in 480p and can be finalized in 1080p or 4K."
+    },
+    "primaryLinksTitle": "Model pages and examples",
+    "primaryLinks": [
+      { "href": "/models/happywan", "label": "HappyWan model" },
+      { "href": "/models/seedance-2-5", "label": "Seedance 2.5 model" },
+      { "href": "/examples/happywan", "label": "HappyWan gallery" },
+      { "href": "/examples/seedance", "label": "Seedance gallery" }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "Which model can generate a 45-second scene?",
+          "answer": "HappyWan can generate a clip of up to 45 seconds. With Seedance 2.5, you can generate up to 30 seconds at a time and edit several clips together for a longer scene."
+        },
+        {
+          "question": "How do I compare prices for the same scene?",
+          "answer": "Set the same duration, resolution, audio and inputs in both models where supported. The workspace shows the current quote for the exact setup before you generate. A native Draft and its final render have separate quotes."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "meta": {
+      "title": "HappyWan vs Seedance 2.5 – durée, références et Draft",
+      "description": "Comparez HappyWan et Seedance 2.5 pour les scènes longues, les images de référence, la 4K, le Draft natif et les tarifs MaxVideoAI.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Choisissez HappyWan pour une scène jusqu’à 45 s en une génération ou davantage d’images de référence. Seedance 2.5 convient à une livraison en 4K ou à un travail en Draft natif.",
+    "decisionLinks": [
+      { "href": "/fr/comparatif/happywan-vs-happywan-prime", "label": "HappyWan vs HappyWan Prime" },
+      { "href": "/fr/comparatif/happywan-vs-wan-3", "label": "HappyWan vs Wan 3" }
+    ],
+    "capabilityScoreboard": {
+      "title": "Capacités sur MaxVideoAI",
+      "scoreNote": "La note éditoriale de Seedance 2.5 date du 8 août 2026. La comparaison de qualité entre les deux modèles demande des rendus appariés."
+    },
+    "heroIntro": "Les deux modèles génèrent du son et acceptent des références en image, en vidéo et en audio. Le choix dépend de la durée, de la façon de guider la scène et du format de livraison.",
+    "quickVerdict": {
+      "title": "Avantage HappyWan pour les scènes longues",
+      "body": "HappyWan génère jusqu’à 45 secondes d’un seul rendu et accepte jusqu’à 50 images en mode Références. Seedance 2.5 va jusqu’à 30 secondes et 30 images de référence. Son Draft natif en 480p peut être finalisé en 1080p ou en 4K."
+    },
+    "primaryLinksTitle": "Fiches modèles et exemples",
+    "primaryLinks": [
+      { "href": "/fr/modeles/happywan", "label": "Fiche HappyWan" },
+      { "href": "/fr/modeles/seedance-2-5", "label": "Fiche Seedance 2.5" },
+      { "href": "/fr/galerie/happywan", "label": "Galerie HappyWan" },
+      { "href": "/fr/galerie/seedance", "label": "Galerie Seedance" }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "Quel modèle peut générer une scène de 45 secondes ?",
+          "answer": "HappyWan peut générer jusqu’à 45 secondes d’un seul rendu. Seedance 2.5 permet de générer jusqu’à 30 secondes à la fois, puis d’assembler plusieurs clips pour une scène plus longue."
+        },
+        {
+          "question": "Comment comparer les prix pour une même scène ?",
+          "answer": "Sélectionnez la même durée, la même résolution, le même réglage audio et les mêmes entrées quand ils sont disponibles. Le studio affiche le devis exact avant la génération. Le Draft natif et son rendu final ont chacun leur devis."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "HappyWan vs Seedance 2.5 — duración, referencias y Draft",
+      "description": "Compara HappyWan y Seedance 2.5 para escenas largas, imágenes de referencia, 4K, Draft nativo y precios en MaxVideoAI.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Elige HappyWan para una escena de hasta 45 s en una sola generación o para usar más imágenes de referencia. Elige Seedance 2.5 para una entrega en 4K o para trabajar con Draft nativo.",
+    "decisionLinks": [
+      { "href": "/es/comparativa/happywan-vs-happywan-prime", "label": "HappyWan vs HappyWan Prime" },
+      { "href": "/es/comparativa/happywan-vs-wan-3", "label": "HappyWan vs Wan 3" }
+    ],
+    "capabilityScoreboard": {
+      "title": "Capacidades en MaxVideoAI",
+      "scoreNote": "La nota editorial de Seedance 2.5 es del 8 de agosto de 2026. Evaluar la calidad de ambos modelos requiere generar muestras con las mismas condiciones."
+    },
+    "heroIntro": "Ambos modelos generan audio y admiten imágenes, vídeo y audio de referencia. La elección depende de la duración, de cómo quieras dirigir la escena y del formato de entrega.",
+    "quickVerdict": {
+      "title": "HappyWan para escenas más largas",
+      "body": "HappyWan genera hasta 45 segundos de una sola vez y admite hasta 50 imágenes en el modo Referencias. Seedance 2.5 llega a 30 segundos y 30 imágenes de referencia. Su Draft nativo se genera en 480p y puede finalizarse en 1080p o 4K."
+    },
+    "primaryLinksTitle": "Modelos y ejemplos",
+    "primaryLinks": [
+      { "href": "/es/modelos/happywan", "label": "Ficha de HappyWan" },
+      { "href": "/es/modelos/seedance-2-5", "label": "Ficha de Seedance 2.5" },
+      { "href": "/es/galeria/happywan", "label": "Galería de HappyWan" },
+      { "href": "/es/galeria/seedance", "label": "Galería de Seedance" }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "¿Qué modelo puede generar una escena de 45 segundos?",
+          "answer": "HappyWan puede generar un clip de hasta 45 segundos. Con Seedance 2.5 puedes generar hasta 30 segundos de una vez y montar varios clips para crear una escena más larga."
+        },
+        {
+          "question": "¿Cómo comparo los precios de una misma escena?",
+          "answer": "Usa la misma duración, resolución, configuración de audio y archivos de entrada en ambos modelos cuando estén disponibles. El espacio de trabajo muestra el presupuesto de esa configuración antes de generar. El Draft nativo y la versión final tienen presupuestos separados."
+        }
+      ]
+    }
+  }
+}

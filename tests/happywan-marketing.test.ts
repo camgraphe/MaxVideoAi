@@ -35,7 +35,7 @@ const { NextIntlClientProvider } = requireFrontend('next-intl');
 
 const locales = ['en', 'fr', 'es'] as const;
 const models = ['happywan', 'happywan-prime'];
-const pairs = ['happywan-vs-happywan-prime', 'happywan-vs-wan-3', 'happy-horse-1-1-vs-happywan'];
+const pairs = ['happywan-vs-seedance-2-5', 'happywan-vs-happywan-prime', 'happywan-vs-wan-3'];
 const galleryPaths = { en: '/examples/happywan', fr: '/fr/galerie/happywan', es: '/es/galeria/happywan' };
 const read = (locale: string, slug: string) => JSON.parse(readFileSync(`content/models/${locale}/${slug}.json`, 'utf8'));
 
@@ -154,6 +154,54 @@ test('a reviewed cinematic short keeps the original playback and video prompt ha
   });
 });
 
+test('Soft Capture appears between the gallery and Prompt Lab only on an enabled HappyWan preview', t => {
+  const enable = 'MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW';
+  const prompt = 'MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_PROMPT';
+  const env = [enable, prompt, 'VERCEL_ENV'];
+  const previous = new Map(env.map(key => [key, process.env[key]]));
+  t.after(() => {
+    for (const [key, value] of previous) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  process.env[prompt] = 'Unverified prompt';
+  const base = '/api/preview-media/happywan/soft-capture';
+  const soundLabels = { en: 'Watch the film with sound', fr: 'Voir le film avec le son', es: 'Ver la película con sonido' };
+  function render(locale: (typeof locales)[number], slug = 'happywan') {
+    const copy = read(locale, slug);
+    const content = parseModelCinematicContent(copy.cinematic, slug);
+    const examples = parseModelExamplesContent(copy.examples, slug, locale);
+    const presentation = buildCinematicPresentation(content, examples, [], locale)!;
+    const viewModel = { section: examples.section, decision: { examplesLinkHref: galleryPaths[locale] } } as ModelExamplesViewModel;
+    const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
+      React.createElement(React.Fragment, null,
+        React.createElement(ModelCinematicExamples, { presentation, viewModel, hasRenderedVideos: false }),
+        React.createElement('section', { id: 'prompting' }))));
+    return new JSDOM(html).window.document;
+  }
+  process.env[enable] = '1';
+  process.env.VERCEL_ENV = 'production';
+  assert.equal(render('fr').querySelector('#proof-soft-capture'), null);
+  process.env.VERCEL_ENV = 'preview';
+  delete process.env[enable];
+  assert.equal(render('fr').querySelector('#proof-soft-capture'), null);
+  process.env[enable] = '1';
+  assert.equal(render('fr', 'happywan-prime').querySelector('#proof-soft-capture'), null);
+  for (const locale of locales) {
+    const document = render(locale);
+    const film = document.querySelector('#examples .cinema-gallery-bridge + #proof-soft-capture');
+    assert.ok(document.querySelector('#examples + #prompting'));
+    assert.equal(film?.querySelector('h2')?.textContent, 'Soft Capture');
+    assert.equal(film?.querySelector('.cinema-editorial-media--frame video[preload="none"]')?.getAttribute('src'), base + '/video');
+    assert.equal(film?.querySelector('video')?.hasAttribute('autoplay'), false);
+    assert.equal(film?.querySelector('video')?.hasAttribute('muted'), false);
+    assert.equal(film?.querySelector('img[loading="lazy"]')?.getAttribute('src'), base + '/poster');
+    assert.equal(film?.querySelector('button[aria-label="' + soundLabels[locale] + ' — Soft Capture"]')?.textContent, soundLabels[locale]);
+    assert.equal(film?.querySelector('dialog'), null, 'Unverified text is never shown as the production prompt');
+  }
+});
+
 test('the HappyWan train retains its original and recipe for Examples without a marketing placement', () => {
   const slug = 'happywan';
   const trainId = 'happywan-create';
@@ -236,7 +284,7 @@ test('The Last Pair and the dance preview remain distinct HappyWan Prime example
   }
 });
 
-test('one HappyWan gallery owns both variants and connects to the three localized comparisons', () => {
+test('one HappyWan gallery owns both variants and leads with the localized Seedance comparison', () => {
   assert.equal(resolveExampleCanonicalSlug('happywan-prime'), 'happywan');
   assert.equal(getExampleFamilyPrimaryModelSlug('happywan'), 'happywan');
   assert.deepEqual(getExampleFamilyCurrentModelSlugs('happywan'), models);

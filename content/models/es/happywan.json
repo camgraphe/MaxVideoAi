@@ -76,6 +76,10 @@
           "href": "/es/modelos/happywan-prime"
         },
         {
+          "label": "Happy Horse 1.1",
+          "href": "/es/modelos/happy-horse-1-1"
+        },
+        {
           "label": "Taller de prompts",
           "href": "#prompting"
         }
@@ -295,8 +299,12 @@
       }
     },
     "alternatives": {
-      "title": "Compara los modelos de vídeo de Alibaba",
+      "title": "Comparar modelos de vídeo",
       "models": [
+        {
+          "slug": "seedance-2-5",
+          "reason": "Clips de hasta 30 s, salida en 4K o modo Draft nativo."
+        },
         {
           "slug": "happywan-prime",
           "reason": "La variante más rápida según Alibaba, con los mismos controles y su propia tarifa."
@@ -304,10 +312,6 @@
         {
           "slug": "wan-3",
           "reason": "Creación a partir de texto, fotogramas o referencias mixtas para clips de hasta 30 segundos."
-        },
-        {
-          "slug": "happy-horse-1-1",
-          "reason": "Un modelo independiente para clips de 3 a 15 segundos con audio generado y referencias visuales."
         }
       ]
     },
@@ -506,7 +510,15 @@
           "id": "happywan-atlantic-stairs",
           "title": "Un peldaño más abajo"
         }
-      ]
+      ],
+      "previewFilm": {
+        "id": "soft-capture",
+        "title": "Soft Capture",
+        "eyebrow": "Cortometraje",
+        "body": "Seis personas van a bordo de un carguero a la deriva. Para atracarlo, la jefa de atraque debe soltar la única cápsula de evacuación.",
+        "soundLabel": "Ver la película con sonido",
+        "dialogueLabel": "Diálogos en inglés"
+      }
     }
   }
 }

@@ -76,6 +76,10 @@
           "href": "/fr/modeles/happywan-prime"
         },
         {
+          "label": "Happy Horse 1.1",
+          "href": "/fr/modeles/happy-horse-1-1"
+        },
+        {
           "label": "Atelier de prompts",
           "href": "#prompting"
         }
@@ -295,8 +299,12 @@
       }
     },
     "alternatives": {
-      "title": "Comparez les modèles vidéo Alibaba",
+      "title": "Comparer les modèles vidéo",
       "models": [
+        {
+          "slug": "seedance-2-5",
+          "reason": "Plans jusqu’à 30 s, sortie 4K ou mode Draft natif."
+        },
         {
           "slug": "happywan-prime",
           "reason": "La variante plus rapide selon Alibaba, avec les mêmes commandes et son propre tarif."
@@ -304,10 +312,6 @@
         {
           "slug": "wan-3",
           "reason": "Création à partir de texte, d’images ou de références mixtes pour des clips de 30 secondes maximum."
-        },
-        {
-          "slug": "happy-horse-1-1",
-          "reason": "Un modèle distinct pour des clips de 3 à 15 secondes avec audio généré et références visuelles."
         }
       ]
     },
@@ -506,7 +510,15 @@
           "id": "happywan-atlantic-stairs",
           "title": "Encore une marche"
         }
-      ]
+      ],
+      "previewFilm": {
+        "id": "soft-capture",
+        "title": "Soft Capture",
+        "eyebrow": "Court métrage",
+        "body": "Six personnes dérivent à bord d’un cargo. Pour libérer le sas et les sauver, la cheffe d’amarrage doit larguer la seule capsule de secours.",
+        "soundLabel": "Voir le film avec le son",
+        "dialogueLabel": "Dialogues en anglais"
+      }
     }
   }
 }

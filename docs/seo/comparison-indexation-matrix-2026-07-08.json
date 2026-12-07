@@ -510,28 +510,6 @@
       ]
     },
     {
-      "url": "https://maxvideoai.com/ai-video-engines/happy-horse-1-1-vs-happywan",
-      "locale": "en",
-      "slug": "happy-horse-1-1-vs-happywan",
-      "clicks": 0,
-      "impressions": 0,
-      "ctr": 0,
-      "position": 0,
-      "hasGscRow": false,
-      "gscSourceUrls": [],
-      "hasLocalizedOverride": true,
-      "strategicSignals": [
-        "popular",
-        "related_graph",
-        "scoreboard"
-      ],
-      "classification": "keep",
-      "rationale": [
-        "localized_editorial_override",
-        "english_strategic_surface"
-      ]
-    },
-    {
       "url": "https://maxvideoai.com/ai-video-engines/happy-horse-1-1-vs-kling-3-pro",
       "locale": "en",
       "slug": "happy-horse-1-1-vs-kling-3-pro",
@@ -739,6 +717,29 @@
         "popular",
         "related_graph",
         "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/happywan-vs-seedance-2-5",
+      "locale": "en",
+      "slug": "happywan-vs-seedance-2-5",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard",
+        "use_case_bucket"
       ],
       "classification": "keep",
       "rationale": [
@@ -7145,27 +7146,6 @@
       ]
     },
     {
-      "url": "https://maxvideoai.com/fr/comparatif/happy-horse-1-1-vs-happywan",
-      "locale": "fr",
-      "slug": "happy-horse-1-1-vs-happywan",
-      "clicks": 0,
-      "impressions": 0,
-      "ctr": 0,
-      "position": 0,
-      "hasGscRow": false,
-      "gscSourceUrls": [],
-      "hasLocalizedOverride": true,
-      "strategicSignals": [
-        "popular",
-        "related_graph",
-        "scoreboard"
-      ],
-      "classification": "keep",
-      "rationale": [
-        "localized_editorial_override"
-      ]
-    },
-    {
       "url": "https://maxvideoai.com/fr/comparatif/happy-horse-1-1-vs-kling-3-pro",
       "locale": "fr",
       "slug": "happy-horse-1-1-vs-kling-3-pro",
@@ -7363,6 +7343,28 @@
         "popular",
         "related_graph",
         "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/happywan-vs-seedance-2-5",
+      "locale": "fr",
+      "slug": "happywan-vs-seedance-2-5",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard",
+        "use_case_bucket"
       ],
       "classification": "keep",
       "rationale": [
@@ -13460,27 +13462,6 @@
       ]
     },
     {
-      "url": "https://maxvideoai.com/es/comparativa/happy-horse-1-1-vs-happywan",
-      "locale": "es",
-      "slug": "happy-horse-1-1-vs-happywan",
-      "clicks": 0,
-      "impressions": 0,
-      "ctr": 0,
-      "position": 0,
-      "hasGscRow": false,
-      "gscSourceUrls": [],
-      "hasLocalizedOverride": true,
-      "strategicSignals": [
-        "popular",
-        "related_graph",
-        "scoreboard"
-      ],
-      "classification": "keep",
-      "rationale": [
-        "localized_editorial_override"
-      ]
-    },
-    {
       "url": "https://maxvideoai.com/es/comparativa/happy-horse-1-1-vs-kling-3-pro",
       "locale": "es",
       "slug": "happy-horse-1-1-vs-kling-3-pro",
@@ -13681,6 +13662,28 @@
         "popular",
         "related_graph",
         "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/happywan-vs-seedance-2-5",
+      "locale": "es",
+      "slug": "happywan-vs-seedance-2-5",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard",
+        "use_case_bucket"
       ],
       "classification": "keep",
       "rationale": [

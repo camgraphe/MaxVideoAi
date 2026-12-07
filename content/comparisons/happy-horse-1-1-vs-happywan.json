@@ -9,12 +9,12 @@
     "decisionSummary": "Start with Happy Horse 1.1 for a short performance driven by a prompt, opening image or still references. Choose HappyWan when the brief needs a longer sequence, video or audio references, or work on an existing clip.",
     "decisionLinks": [
       {
-        "href": "/models/happy-horse-1-1",
-        "label": "Happy Horse 1.1"
+        "href": "/ai-video-engines/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
       },
       {
-        "href": "/models/happywan",
-        "label": "HappyWan"
+        "href": "/models/happy-horse-1-1",
+        "label": "Happy Horse 1.1"
       }
     ],
     "quickVerdict": {
@@ -76,12 +76,12 @@
     "decisionSummary": "Essayez Happy Horse 1.1 pour une courte performance guidée par un texte ou des images. Choisissez HappyWan si la séquence nécessite plus de temps, des références vidéo ou audio, ou de retravailler un clip.",
     "decisionLinks": [
       {
-        "href": "/fr/modeles/happy-horse-1-1",
-        "label": "Happy Horse 1.1"
+        "href": "/fr/comparatif/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
       },
       {
-        "href": "/fr/modeles/happywan",
-        "label": "HappyWan"
+        "href": "/fr/modeles/happy-horse-1-1",
+        "label": "Happy Horse 1.1"
       }
     ],
     "quickVerdict": {
@@ -143,12 +143,12 @@
     "decisionSummary": "Prueba Happy Horse 1.1 para una actuación breve guiada por un texto o imágenes. Elige HappyWan si necesitas más tiempo, referencias de vídeo o audio, o trabajar sobre un clip existente.",
     "decisionLinks": [
       {
-        "href": "/es/modelos/happy-horse-1-1",
-        "label": "Happy Horse 1.1"
+        "href": "/es/comparativa/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
       },
       {
-        "href": "/es/modelos/happywan",
-        "label": "HappyWan"
+        "href": "/es/modelos/happy-horse-1-1",
+        "label": "Happy Horse 1.1"
       }
     ],
     "quickVerdict": {

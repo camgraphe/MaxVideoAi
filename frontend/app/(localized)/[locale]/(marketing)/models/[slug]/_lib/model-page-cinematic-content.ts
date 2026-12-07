@@ -84,6 +84,7 @@ export const cinematicExamplesSchema = z.object({
     navLabel: text, title: text, intro: text, linkLabel: text,
     previewAssetId: id.optional(), previewLabel: text.optional(),
   }).strict().refine(gallery => !gallery.previewAssetId || Boolean(gallery.previewLabel), 'A gallery preview needs a label').optional(),
+  previewFilm: z.object({ id, title: text, eyebrow: text, body: text, soundLabel: text, dialogueLabel: text }).strict().optional(),
   assetTitles: z.array(z.object({ id, title: text }).strict()).optional(),
   provenance: text,
   source: z.object({ label: text, href: z.string().url() }).strict().optional(),

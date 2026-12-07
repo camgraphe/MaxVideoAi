@@ -61,7 +61,7 @@ test('runtime model projection matches every baseline identity and surface', () 
   const reciprocalLaterPairByOwner = new Map([
     ['gemini-omni-flash', 'kling-3-turbo-pro'],
     ['wan-3', 'happywan'],
-    ['happy-horse-1-1', 'happywan'],
+    ['seedance-2-5', 'happywan'],
   ]);
   for (const expected of baseline.models) {
     const actual = runtimeById.get(expected.id);

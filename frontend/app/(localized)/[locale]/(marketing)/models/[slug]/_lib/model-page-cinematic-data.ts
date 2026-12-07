@@ -16,6 +16,7 @@ import { getCinematicVideoMedia, cinematicVideoMetadata, type CinematicVideoMedi
 import { getFalEngineBySlug } from '@/config/falEngines';
 import { getGalleryVideoPreset } from '@/lib/video/gallery-presets';
 import { cinematicWorkflowHref } from './model-page-workflow-proofs';
+import { getCinematicPreviewFilm } from './model-page-cinematic-preview-film';
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const promptLanguageSchema = z.enum(locales).optional();
@@ -54,6 +55,7 @@ export type CinematicPresentation = {
   examples: ModelCinematicExamplesContent;
   assets: CinematicAsset[];
   hero?: CinematicAsset;
+  previewFilm?: ReturnType<typeof getCinematicPreviewFilm>;
   imageBriefs?: {
     title: string;
     intro: string;
@@ -241,5 +243,6 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
     if (new Set(angleIds).size !== 3 || !draftVisual.angles.every(angle => angleIds.includes(angle.id)) || !angleIds.includes(draftVisual.selectedAngleId)) throw new Error('Draft illustration needs matching localized camera angles');
   }
   if (content.specialty && !draftVisual && !workspacePreview) throw new Error('Missing exact-locale workspace preview');
-  return { locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale), workspacePreview, draftVisual, examples: { ...examples.cinematic, panels }, assets, hero, imageBriefs, media, ui: { ...ui[locale], ...creationUi[locale] }, assistantHref: assistantEntry.pathname + assistantEntry.search };
+  const previewFilm = getCinematicPreviewFilm(content.modelSlug, examples.cinematic.previewFilm);
+  return { locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale), workspacePreview, draftVisual, examples: { ...examples.cinematic, panels }, assets, hero, previewFilm, imageBriefs, media, ui: { ...ui[locale], ...creationUi[locale] }, assistantHref: assistantEntry.pathname + assistantEntry.search };
 }

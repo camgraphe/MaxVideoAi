@@ -10,6 +10,7 @@ import { buildCinematicGalleryItems } from '../_lib/model-page-cinematic-gallery
 import { ModelCinematicDetailCrop } from './ModelCinematicZoom.client';
 import { imageEditorialPresetHref } from '@/lib/image/editorial-presets';
 import { ModelDecisionCopyButton } from './ModelDecisionCopyButton.client';
+import { ModelCinematicPreviewFilm } from './ModelCinematicPreviewFilm';
 
 export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVideos, galleryOnly = false, excludedJobId }: {
   presentation: CinematicPresentation; viewModel: ModelExamplesViewModel; hasRenderedVideos: boolean; galleryOnly?: boolean; excludedJobId?: string;
@@ -34,6 +35,7 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
       <p>{examples.provenance}</p>
       <a href={examples.source.href} className="cinema-source-link" target="_blank" rel="noopener noreferrer">{examples.source.label}<CinematicArrow direction="external" /></a>
     </div> : null}
+    {!galleryOnly && presentation.previewFilm ? <ModelCinematicPreviewFilm film={presentation.previewFilm} ui={ui} /> : null}
     {proofPanels.map((panel, index) => {
       const selected = panel.assetIds.map(id => assets.find(asset => asset.id === id)!);
       const portrait = panel.layout === 'feature' && selected.length === 1 && selected[0].display.height > selected[0].display.width;

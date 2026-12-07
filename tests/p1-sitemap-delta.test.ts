@@ -51,7 +51,7 @@ test('P1 and subsequent candidates add 36 English routes while retaining the his
     '/ai-video-engines/minimax-h3-max-vs-seedance-2-5',
     '/ai-video-engines/happywan-vs-happywan-prime',
     '/ai-video-engines/happywan-vs-wan-3',
-    '/ai-video-engines/happy-horse-1-1-vs-happywan',
+    '/ai-video-engines/happywan-vs-seedance-2-5',
   ]) assert.equal(dynamicPaths.has(path), true, path);
   for (const path of fixture.protectedEnglishPaths) assert.equal(dynamicPaths.has(path), true, path);
 });
@@ -62,6 +62,7 @@ test('aliases and excluded products add no canonical route', () => {
     '/models/gemini-omni-1-1-flash',
     '/models/gemini-omni-flash-1-0',
     '/models/minimax-h3-max-turbo',
+    '/ai-video-engines/happy-horse-1-1-vs-happywan',
   ]) {
     assert.equal(dynamicPaths.has(path), false, path);
   }

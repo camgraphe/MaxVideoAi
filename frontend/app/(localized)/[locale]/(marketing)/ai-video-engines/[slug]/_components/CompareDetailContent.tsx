@@ -11,7 +11,7 @@ import type { EngineAccent } from '../_lib/compare-page-helpers';
 import type { ComparePageOverride } from '../_lib/compare-page-overrides';
 import type { RelatedComparisonLink } from '../_lib/compare-page-related-links';
 import type { CompareMetric } from '../_lib/compare-page-scorecard';
-import type { CompareSpecRow } from '../_lib/compare-page-spec-rows';
+import { selectCapabilityScoreboardRows, type CompareSpecRow } from '../_lib/compare-page-spec-rows';
 import type { ComparePricingDisplay, EngineCatalogEntry } from '../_lib/compare-page-types';
 import { CompareDetailHero } from './CompareDetailHero';
 import { CompareEngineHeroCards } from './CompareEngineHeroCards';
@@ -24,6 +24,7 @@ import type { CompareGalleryVideo } from '../_lib/compare-gallery-data';
 import type { SamePromptCase } from '../_lib/compare-same-prompt-data';
 import { CompareSamePromptSection } from './CompareSamePromptSection';
 import { CompareSpecsSection } from './CompareSpecsSection';
+import { CompareSpecsTable } from './CompareSpecsTable';
 
 type CompareDetailContentProps = {
   galleries: { left: CompareGalleryVideo[]; right: CompareGalleryVideo[] };
@@ -133,6 +134,15 @@ export function CompareDetailContent({
             prelaunchNotice={prelaunchNotice}
             right={right}
           />
+          {pageOverride?.capabilityScoreboard ? (
+            <section id="capabilities" className="compare-spec-panel mx-auto max-w-[940px]">
+              <h2 className="text-center text-2xl font-semibold text-text-primary">{pageOverride.capabilityScoreboard.title}</h2>
+              <CompareSpecsTable rows={selectCapabilityScoreboardRows(specRows)} locale={activeLocale} labels={labels}
+                leftName={formatEngineName(left)} rightName={formatEngineName(right)}
+                criterionLabel={compareCopy.keySpecs?.keyLabel ?? 'Key spec'} />
+              <p className="mt-3 text-center text-sm text-text-secondary">{pageOverride.capabilityScoreboard.scoreNote}</p>
+            </section>
+          ) : null}
           <CompareEngineHeroCards
             activeLocale={activeLocale}
             compareCopy={compareCopy}

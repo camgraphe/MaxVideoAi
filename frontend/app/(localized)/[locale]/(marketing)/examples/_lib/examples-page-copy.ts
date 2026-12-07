@@ -218,12 +218,11 @@ export function buildExamplesNextStepLinks({
       ['minimax-hailuo-02-text-vs-veo-3-1-fast', 'Hailuo 02 vs Veo 3.1 Fast'],
     ],
     happywan: [
+      ['happywan-vs-seedance-2-5', 'HappyWan vs Seedance 2.5'],
       ['happywan-vs-happywan-prime', 'HappyWan vs HappyWan Prime'],
       ['happywan-vs-wan-3', 'HappyWan vs Wan 3'],
-      ['happy-horse-1-1-vs-happywan', 'Happy Horse 1.1 vs HappyWan'],
     ],
     'happy-horse': [
-      ['happy-horse-1-1-vs-happywan', 'Happy Horse 1.1 vs HappyWan'],
       ['happy-horse-1-1-vs-veo-3-1-fast', 'Happy Horse 1.1 vs Veo 3.1 Fast'],
       ['happy-horse-1-1-vs-kling-o3-pro', 'Happy Horse 1.1 vs Kling 3.0 Omni Pro'],
     ],

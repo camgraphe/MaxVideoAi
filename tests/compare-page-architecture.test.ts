@@ -283,6 +283,7 @@ const trendingScoreboardOnlyComparisons = [
 ];
 
 const happywanScoreboardOnlyComparisons = [
+  'happywan-vs-seedance-2-5',
   'happywan-vs-happywan-prime',
   'happywan-vs-wan-3',
   'happy-horse-1-1-vs-happywan',

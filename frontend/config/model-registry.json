@@ -290,7 +290,6 @@
           "published": true,
           "indexed": true,
           "suggestedOpponentIds": [
-            "happywan",
             "seedance-2-0",
             "kling-3-pro",
             "veo-3-1",
@@ -298,7 +297,6 @@
             "seedance-2-0-mini"
           ],
           "publishedPairIds": [
-            "happywan",
             "seedance-2-0",
             "kling-3-pro",
             "veo-3-1",
@@ -354,14 +352,14 @@
           "published": true,
           "indexed": true,
           "suggestedOpponentIds": [
+            "seedance-2-5",
             "happywan-prime",
-            "wan-3",
-            "happy-horse-1-1"
+            "wan-3"
           ],
           "publishedPairIds": [
+            "seedance-2-5",
             "happywan-prime",
-            "wan-3",
-            "happy-horse-1-1"
+            "wan-3"
           ]
         },
         "app": {
@@ -2418,6 +2416,7 @@
           "published": true,
           "indexed": true,
           "suggestedOpponentIds": [
+            "happywan",
             "wan-3",
             "minimax-h3-max",
             "seedance-2-0",
@@ -2427,6 +2426,7 @@
             "seedance-2-5-flash"
           ],
           "publishedPairIds": [
+            "happywan",
             "seedance-2-0",
             "kling-3-pro",
             "minimax-h3",

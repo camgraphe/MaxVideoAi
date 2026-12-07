@@ -76,6 +76,10 @@
           "href": "/models/happywan"
         },
         {
+          "label": "HappyWan (Standard) vs Seedance 2.5",
+          "href": "/ai-video-engines/happywan-vs-seedance-2-5"
+        },
+        {
           "label": "Prompt Lab",
           "href": "#prompting"
         }

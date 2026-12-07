@@ -12350,7 +12350,6 @@
       },
       "compare": {
         "suggestOpponents": [
-          "happywan",
           "seedance-2-0",
           "kling-3-pro",
           "veo-3-1",
@@ -12358,7 +12357,6 @@
           "dreamina-seedance-2-0-mini"
         ],
         "publishedPairs": [
-          "happywan",
           "seedance-2-0",
           "kling-3-pro",
           "veo-3-1",
@@ -13595,14 +13593,14 @@
       },
       "compare": {
         "suggestOpponents": [
+          "seedance-2-5",
           "happywan-prime",
-          "wan-3",
-          "happy-horse-1-1"
+          "wan-3"
         ],
         "publishedPairs": [
+          "seedance-2-5",
           "happywan-prime",
-          "wan-3",
-          "happy-horse-1-1"
+          "wan-3"
         ],
         "includeInHub": true
       },
@@ -18689,6 +18687,7 @@
       },
       "compare": {
         "suggestOpponents": [
+          "happywan",
           "wan-3",
           "minimax-h3-max",
           "seedance-2-0",
@@ -18698,6 +18697,7 @@
           "seedance-2-5-flash"
         ],
         "publishedPairs": [
+          "happywan",
           "seedance-2-0",
           "kling-3-pro",
           "minimax-h3",
