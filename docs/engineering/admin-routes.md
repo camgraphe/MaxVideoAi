@@ -620,10 +620,15 @@ are independent. Mobile Create routes are delivered separately from the Studio r
 `/admin/mcp/openai` et son export JSON exigent le même accès admin. Le serveur
 utilise l'identifiant OAuth du paquet publié pour attribuer les appels et les devis.
 La période est bornée à 30 jours et commence au plus tôt au relevé de publication.
-Les lectures de Neon et de Supabase restent indépendantes en cas de panne.
+Le registre des transactions couvre aussi les connexions ChatGPT personnalisées.
+Le filtre interne partagé de `frontend/lib/admin/exclusions.ts` s’applique par défaut
+aux consentements, aux appels, aux devis et aux rendus. `excludeAdmin=0` inclut
+les comptes internes dans la page et dans l’export JSON. Les lectures de Neon et
+de Supabase restent indépendantes en cas de panne.
 
 Appliquer la fonction Auth de `supabase/auth/openai_plugin_consent_window.sql`
-au projet Supabase du client. Le service reçoit temporairement des empreintes de
+au projet Supabase du client avant le déploiement du rapport. Le fichier ajoute
+la signature avec les exclusions et conserve l’appel historique à deux arguments. Le service reçoit temporairement des empreintes de
 comptes et leurs dates de consentement pour joindre les événements dans Neon.
 Seuls les agrégats sont transmis au navigateur. Au-delà de 10 000 consentements
 sur la période, la cohorte reste indisponible et les totaux indépendants restent visibles.

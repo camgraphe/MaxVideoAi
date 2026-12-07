@@ -42,6 +42,7 @@ test('published plugin cohort joins post-consent actions and owned jobs, isolate
     FROM auth.users CROSS JOIN (VALUES ('owned'),('foreign')) v(j) WHERE id::text LIKE '%1'`,[client]);
   await pool.query(`INSERT INTO app_jobs SELECT CASE WHEN id::text LIKE '%1' THEN 'owned' ELSE 'foreign' END,id::text,'2025-01-01T00:11Z','completed','video' FROM auth.users`);
   const params=[client,from,until];
+  const unfilteredParams=[...params,[]];
   const cohort=(await pool.query(COHORT_SQL,[...params,JSON.stringify(consent.members),'1 day'])).rows[0].result;
   assert.deepEqual([cohort.initialized,cohort.active,cohort.quoted,cohort.submitted,cohort.ready],[2,1,1,1,1]);
   assert.equal(cohort.sessionWithoutInit,0);
@@ -49,9 +50,9 @@ test('published plugin cohort joins post-consent actions and owned jobs, isolate
   assert.deepEqual(cohort.journeys,[{path:'Connexion seule',accounts:1},{path:'Modèles',accounts:1}]);
   assert.equal(cohort.timeline.length,19); assert.equal(cohort.timeline[0].granted,2);
   assert.equal(cohort.timeline[1].granted,0);
-  const activity=(await pool.query(ACTIVITY_SQL,params)).rows[0].result;
+  const activity=(await pool.query(ACTIVITY_SQL,unfilteredParams)).rows[0].result;
   assert.equal(activity.calls,6); assert.equal(activity.technical,2);
-  const production=(await pool.query(PRODUCTION_SQL,params)).rows[0].result;
+  const production=(await pool.query(PRODUCTION_SQL,unfilteredParams)).rows[0].result;
   assert.deepEqual(production.surfaces,[{surface:'video',ready:1,failed:0,pending:0,submitted:1}]);
   const laterUser = '00000000-0000-0000-0000-000000000003';
   await pool.query("INSERT INTO auth.users VALUES ($1,'2025-01-03Z')",[laterUser]);
@@ -73,13 +74,57 @@ test('published plugin cohort joins post-consent actions and owned jobs, isolate
       ('b','2025-01-19T20:00Z','success','prepare_generation'),
       ('c','2025-01-19T23:55Z','failure','recommend_models'),
       ('d','2025-01-19T23:56Z','failure','get_generation_status')) AS e(u,at,outcome,tool)`,[client]);
-  const friction=(await pool.query(ACTIVITY_SQL,params)).rows[0].result.friction;
+  const friction=(await pool.query(ACTIVITY_SQL,unfilteredParams)).rows[0].result.friction;
   assert.deepEqual(friction,{affected:3,recovered:1,unobserved:1,observing:1,repeated:1});
   await pool.query(`INSERT INTO mcp_generation_quotes VALUES
     ('prior','00000000-0000-0000-0000-000000000001',$1,'2024-12-31Z','oauth','prior','accepted','2025-01-10Z');
   `,[client]);
   await pool.query(`INSERT INTO app_jobs VALUES('prior','00000000-0000-0000-0000-000000000001','2025-01-02Z','completed','image')`);
-  const delivered=(await pool.query(PRODUCTION_SQL,params)).rows[0].result;
+  const delivered=(await pool.query(PRODUCTION_SQL,unfilteredParams)).rows[0].result;
   assert.deepEqual([delivered.quotes,delivered.convertedAccounts,delivered.launchAccounts,delivered.readyAccounts,delivered.repeatDays],[2,1,1,1,1]);
 
+  const internal = '00000000-0000-0000-0000-000000000001';
+  const customer = '00000000-0000-0000-0000-000000000002';
+  await pool.query(`INSERT INTO mcp_audit_events (event_type,user_id,oauth_client_id,created_at,outcome,tool_name)
+    VALUES ('tool_call',$2,$1,'2025-01-01T00:08Z','success','prepare_audio_generation')`,[client,customer]);
+  await pool.query(`INSERT INTO mcp_generation_quotes VALUES
+    ('customer-public',$2,$1,'2025-01-01T00:10Z','oauth','customer-public','accepted','2025-01-02Z'),
+    ('customer-custom',$2,'other-chatgpt','2025-01-01T00:10Z','oauth','customer-custom','accepted','2025-01-02Z')`,[client,customer]);
+  await pool.query(`INSERT INTO app_jobs VALUES
+    ('customer-public',$1,'2025-01-01T00:11Z','completed','audio'),
+    ('customer-custom',$1,'2025-01-01T00:11Z','completed','video')`,[customer]);
+
+  const { rows: [{ filtered, legacy, canExecute }] } = await pool.query(`
+    SELECT public.openai_plugin_consent_window($1,$2,$3::uuid[]) AS filtered,
+           public.openai_plugin_consent_window($1,$2) AS legacy,
+           has_function_privilege('authenticated','public.openai_plugin_consent_window(timestamptz,timestamptz,uuid[])','EXECUTE') AS "canExecute"
+  `,[from,until,[internal]]);
+  assert.equal(canExecute,false);
+  assert.equal(legacy.linked,3);
+  assert.equal(legacy.grants,3);
+  assert.equal(legacy.newAccounts,2);
+  const included=(await pool.query(
+    'SELECT public.openai_plugin_consent_window($1,$2,$3::uuid[]) AS value',[from,until,[]],
+  )).rows[0].value;
+  assert.deepEqual(included,legacy);
+  assert.equal(filtered.linked,2);
+  assert.equal(filtered.grants,2);
+  assert.equal(filtered.newAccounts,1);
+  assert.equal(filtered.withinTenMinutes,1);
+
+  const customerCohort=(await pool.query(COHORT_SQL,[...params,JSON.stringify(filtered.members),'1 day'])).rows[0].result;
+  assert.deepEqual(
+    [customerCohort.initialized,customerCohort.active,customerCohort.quoted,customerCohort.submitted,customerCohort.ready],
+    [1,1,1,1,1],
+  );
+  const filterParams=[...params,[internal]];
+  const customerActivity=(await pool.query(ACTIVITY_SQL,filterParams)).rows[0].result;
+  assert.ok(customerActivity.tools.some((tool: {name: string}) => tool.name === 'prepare_audio_generation'));
+  assert.deepEqual(
+    customerActivity.tools.find((tool: {name: string}) => tool.name === 'recommend_models'),
+    {name:'recommend_models',calls:1,accounts:1,failures:1},
+  );
+  const customerProduction=(await pool.query(PRODUCTION_SQL,filterParams)).rows[0].result;
+  assert.equal(customerProduction.readyAccounts,1);
+  assert.deepEqual(customerProduction.surfaces,[{surface:'audio',ready:1,failed:0,pending:0,submitted:1}]);
 });
