@@ -171,12 +171,13 @@
   "cinematic": {
     "modelSlug": "happywan",
     "variant": "video",
-    "heroAssetId": null,
+    "heroAssetId": "happywan-atlantic-stairs",
     "titleLines": [
       "HappyWan"
     ],
     "subtitle": "Donnez jusqu’à 45 secondes à votre scène.",
     "primaryLabel": "Créer avec HappyWan",
+    "watchWithSoundLabel": "Voir le film avec le son",
     "byline": "Alibaba · Générateur vidéo IA",
     "overviewLabel": "Vue d’ensemble",
     "detailsLabel": "Caractéristiques",
@@ -499,7 +500,13 @@
         "title": "Exemples HappyWan",
         "intro": "La galerie réunit les clips publiés de HappyWan et HappyWan Prime et indique le modèle utilisé pour chacun. Ouvrez une vidéo pour retrouver son prompt, ses réglages et son tarif actuel estimé.",
         "linkLabel": "Ouvrir la galerie HappyWan"
-      }
+      },
+      "assetTitles": [
+        {
+          "id": "happywan-atlantic-stairs",
+          "title": "Encore une marche"
+        }
+      ]
     }
   }
 }

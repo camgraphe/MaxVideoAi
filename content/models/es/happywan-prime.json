@@ -171,12 +171,13 @@
   "cinematic": {
     "modelSlug": "happywan-prime",
     "variant": "video",
-    "heroAssetId": "happywan-prime-create",
+    "heroAssetId": "happywan-prime-exit-17",
     "titleLines": [
       "HappyWan Prime"
     ],
     "subtitle": "Prueba más versiones a partir del mismo guion.",
     "primaryLabel": "Crear con HappyWan Prime",
+    "watchWithSoundLabel": "Ver la película con sonido",
     "byline": "Alibaba · Variante rápida de HappyWan",
     "overviewLabel": "Resumen",
     "detailsLabel": "Características",
@@ -493,7 +494,21 @@
     "cinematic": {
       "title": "Ejemplos de HappyWan",
       "provenance": "Cada clip publicado indica qué variante lo generó.",
-      "panels": [],
+      "panels": [
+        {
+          "id": "cinema-shorts",
+          "layout": "grid",
+          "showWhenReady": true,
+          "eyebrow": "Cortometrajes",
+          "title": "Diálogo y coreografía",
+          "body": "Un regalo cambia el ambiente en una pista de patinaje vacía. En un anfiteatro, los pasos de una bailarina ponen las baldosas en movimiento.",
+          "note": "Reproduce cualquiera de los cortos para escuchar su banda sonora original.",
+          "assetIds": [
+            "happywan-prime-the-last-pair",
+            "happywan-prime-create"
+          ]
+        }
+      ],
       "gallery": {
         "navLabel": "Ejemplos",
         "title": "Ejemplos de HappyWan",
@@ -501,6 +516,14 @@
         "linkLabel": "Abrir la galería de HappyWan"
       },
       "assetTitles": [
+        {
+          "id": "happywan-prime-exit-17",
+          "title": "Salida 17"
+        },
+        {
+          "id": "happywan-prime-the-last-pair",
+          "title": "El último par"
+        },
         {
           "id": "happywan-prime-create",
           "title": "El pulso del suelo"

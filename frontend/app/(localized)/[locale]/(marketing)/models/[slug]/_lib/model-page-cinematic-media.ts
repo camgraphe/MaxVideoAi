@@ -47,10 +47,11 @@ const videoMedia: Record<string, CinematicVideoMedia> = {
     { modelSlug: 'seedance-2-5', modelLabel: 'Seedance 2.5' },
     { modelSlug: 'flux-3-max', modelLabel: 'FLUX 3 Max' },
     { modelSlug: 'kling-v4', modelLabel: 'Kling 4.0', heroAutoplay: false },
-    { modelSlug: 'happywan-prime', modelLabel: 'HappyWan Prime', heroAutoplay: false },
-  ].map(model => {
+    { modelSlug: 'happywan', modelLabel: 'HappyWan', heroAutoplay: false, createProofId: 'happywan-atlantic-stairs' },
+    { modelSlug: 'happywan-prime', modelLabel: 'HappyWan Prime', heroAutoplay: false, createProofId: 'happywan-prime-exit-17' },
+  ].map(({ createProofId, ...model }) => {
     const proofs = publicProofs.filter(proof => proof.modelSlug === model.modelSlug && proof.placement !== 'examples-only');
-    const create = proofs.find(proof => proof.id.endsWith('-create'));
+    const create = proofs.find(proof => createProofId ? proof.id === createProofId : proof.id.endsWith('-create'));
     if (!create) throw new Error(`Missing reviewed Create proof: ${model.modelSlug}`);
     const createStills = create.id === klingShotStills.sourceProofId && create.clip.src === klingShotStills.sourceUrl
       ? klingShotStills.frames : undefined;

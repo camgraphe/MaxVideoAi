@@ -177,31 +177,62 @@ test('the HappyWan train retains its original and recipe for Examples without a 
 });
 
 test('each featured HappyWan showcase reuses its verified original and exact text-to-video recipe', () => {
-  const expected = [['happywan-prime', '16:9', 1280, 720]] as const;
-  for (const [slug, aspectRatio, width, height] of expected) {
+  const expected = [['happywan', 'happywan-atlantic-stairs'], ['happywan-prime', 'happywan-prime-exit-17']] as const;
+  const withSound = { en: 'Watch the film with sound', fr: 'Voir le film avec le son', es: 'Ver la película con sonido' };
+  for (const [slug, id] of expected) {
     const media = getCinematicVideoMedia(slug);
     assert.equal(media?.heroAutoplay, false);
     assert.ok(media?.publicProofs?.length);
+    const proof = media.publicProofs.find(item => item.id === id);
+    assert.ok(proof);
+    assert.equal(media.create.src, proof.clip.src);
+    assert.ok(heroDisplays.assets.some(asset => asset.id === id && asset.originalSha256 === proof.original.sha256));
     for (const locale of locales) {
       const copy = read(locale, slug);
       const content = parseModelCinematicContent(copy.cinematic, slug);
       const examples = parseModelExamplesContent(copy.examples, slug, locale);
       const hero = buildCinematicPresentation(content, examples, [], locale)?.hero;
       assert.ok(hero?.video && hero.videoCreation);
+      assert.equal(content?.watchWithSoundLabel, withSound[locale]);
+      assert.equal(hero.id, id);
       assert.equal(hero.engineId, slug);
       assert.equal(hero.watchHref, undefined);
       assert.equal(hero.originalVideoHref, hero.video.src);
-      assert.equal(hero.video.width, width);
-      assert.equal(hero.video.height, height);
+      assert.equal(hero.video.src, proof.clip.src);
+      assert.equal(hero.video.width, 1280);
+      assert.equal(hero.video.height, 720);
+      assert.equal(hero.video.audio, true);
       const href = new URL(hero.videoCreation.href, 'https://maxvideoai.com');
       assert.equal(href.searchParams.get('engine'), slug);
       assert.equal(href.searchParams.get('mode'), 't2v');
       assert.equal(href.searchParams.get('lang'), locale);
       assert.equal(href.searchParams.has('from'), false);
-      const recipe = getVideoEditorialPreset(slug, href.searchParams.get('videoPrompt')!);
+      assert.equal(href.searchParams.get('videoPrompt'), id);
+      const recipe = getVideoEditorialPreset(slug, id);
       assert.equal(recipe?.prompt, hero.prompt);
-      assert.deepEqual(recipe?.snapshot.core, { durationSec: 18, resolution: '720p', aspectRatio, audio: true });
+      assert.deepEqual(recipe?.snapshot.core, { durationSec: 7, resolution: '720p', aspectRatio: '16:9', audio: true });
     }
+  }
+});
+
+test('The Last Pair and the dance preview remain distinct HappyWan Prime examples below the opening', () => {
+  const slug = 'happywan-prime';
+  const shortId = 'happywan-prime-the-last-pair';
+  for (const locale of locales) {
+    const copy = read(locale, slug);
+    const content = parseModelCinematicContent(copy.cinematic, slug);
+    const examples = parseModelExamplesContent(copy.examples, slug, locale);
+    const presentation = buildCinematicPresentation(content, examples, [], locale)!;
+    const panel = presentation.examples.panels.find(panel => panel.assetIds.includes(shortId));
+    assert.deepEqual(panel?.assetIds, [shortId, 'happywan-prime-create']);
+    const short = presentation.assets.find(asset => asset.id === shortId);
+    assert.ok(short?.video && short.videoCreation);
+    assert.equal(short.originalVideoHref, short.video.src);
+    assert.equal(short.promptLanguage, 'en');
+    assert.equal(short.video.width / short.video.height, 16 / 9);
+    const recipe = getVideoEditorialPreset(slug, shortId);
+    assert.equal(recipe?.prompt, short.prompt);
+    assert.deepEqual(recipe?.snapshot.core, { durationSec: 7, resolution: '720p', aspectRatio: '16:9', audio: true });
   }
 });
 

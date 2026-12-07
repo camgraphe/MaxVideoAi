@@ -58,5 +58,35 @@
     "aspectRatio": "16:9",
     "audio": true,
     "engineId": "happywan-prime"
+  },
+  {
+    "id": "happywan-atlantic-stairs",
+    "title": "One Step Lower",
+    "prompt": "A seven-second excerpt from a fictional 1936 American Atlantic-liner disaster film set off Massachusetts at night. Invent the ship and two adult American passengers. No famous faces, trademark, captions, signature costumes or recognizable shot from another film. Open in a wide 24mm shot inside an immense art-deco ballroom instantly listing steeply under red emergency lamps. Brass instruments slide across the empty mezzanine, an intact chandelier swings toward the floor and two formally dressed passengers scramble up the sideways carpeted stair, the woman in a patterned wine-colored gown leading. At second 3, hard-cut into a low close travelling shot as she arrests her slide by grabbing the rail and reaches with her free hand. The man is just below her. Her mouth stays clear as she says in urgently dry natural American English, 'Give me your hand.' He catches her wrist; camera tilts with both of them to hold the dizzy scale and their little flash of relief. Real steam and steel, boots, one crack of a beam, thin ballroom music already failing, clear single native line, practical film photography, not a water effects study. End on their hands locking.",
+    "durationSec": 7,
+    "resolution": "720p",
+    "aspectRatio": "16:9",
+    "audio": true,
+    "engineId": "happywan"
+  },
+  {
+    "id": "happywan-prime-exit-17",
+    "title": "Exit 17",
+    "prompt": "Seven seconds from an original live-action American roadside science-fiction feature, rural Nevada at peach sunrise. A young adult American woman mechanic in a pale denim jacket and dark curly hair is the only person, originally cast. A sun-faded burgundy 1989 tow truck rests across a cracked road at a shuttered desert gas station. One low dolly passes her as the truck's headlights blink. In a physically logical heavy mechanism, the front bumper drops to form stabilizer legs, the fenders pivot back exposing four real pistons, the cab lifts three meters and becomes the jointed shoulders of a huge upright rescue crane, with the original tow chain still visibly attached. Heavy mechanical parts move with weight and dust. At second 5, hard cut to the mechanic's clear three-quarter face in the same light. She looks upward, perfectly steady, and in quick dry natural U.S. English says, 'Tell me it has brakes.' End on a single brake squeal while the machine freezes over her. Practical steel reflections, anamorphic light, no brands, names, emblems, weapons or generated captions, no robot face, no singing or score over the line.",
+    "durationSec": 7,
+    "resolution": "720p",
+    "aspectRatio": "16:9",
+    "audio": true,
+    "engineId": "happywan-prime"
+  },
+  {
+    "id": "happywan-prime-the-last-pair",
+    "title": "The Last Pair",
+    "prompt": "A seven-second live-action moment from an original quiet American romantic movie, 2 a.m. in a soon-to-close roller rink outside Pittsburgh. Cast two original adults, a woman in her thirties with a brown bob and plum satin jacket and a man in his thirties with dark skin, a rust work shirt and well-used cream roller skates. Dolly sideways close to floor level as they roll backward together across a broad empty varnished floor; spinning disco reflections rush across wood. He stops and spins a paper-wrapped shoebox across the low rink rail into her hands. Cut on the catch to her unoccluded close-up, her exact wardrobe and hair. She sees pristine vintage skates her own size, laughs just once and says in natural American English, 'You remembered my size.' They briefly touch fingertips on the box while their skates still roll; cut out on the shared glance. Warm red lamps and solitary blue fluorescents, motion has visible momentum, no glamour smiles, no kiss or branding, no subtitles, no vocals in the wall-speaker song under the clear line.",
+    "durationSec": 7,
+    "resolution": "720p",
+    "aspectRatio": "16:9",
+    "audio": true,
+    "engineId": "happywan-prime"
   }
 ]

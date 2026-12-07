@@ -171,12 +171,13 @@
   "cinematic": {
     "modelSlug": "happywan",
     "variant": "video",
-    "heroAssetId": null,
+    "heroAssetId": "happywan-atlantic-stairs",
     "titleLines": [
       "HappyWan"
     ],
     "subtitle": "Give a scene up to 45 seconds to unfold.",
     "primaryLabel": "Create with HappyWan",
+    "watchWithSoundLabel": "Watch the film with sound",
     "byline": "Alibaba · AI video generator",
     "overviewLabel": "Overview",
     "detailsLabel": "Specifications",
@@ -499,7 +500,13 @@
         "title": "HappyWan examples",
         "intro": "The shared gallery shows published HappyWan and HappyWan Prime clips with their original model label. Open a video to see its prompt, settings and current price estimate.",
         "linkLabel": "Open the HappyWan gallery"
-      }
+      },
+      "assetTitles": [
+        {
+          "id": "happywan-atlantic-stairs",
+          "title": "One Step Lower"
+        }
+      ]
     }
   }
 }

@@ -171,12 +171,13 @@
   "cinematic": {
     "modelSlug": "happywan-prime",
     "variant": "video",
-    "heroAssetId": "happywan-prime-create",
+    "heroAssetId": "happywan-prime-exit-17",
     "titleLines": [
       "HappyWan Prime"
     ],
     "subtitle": "Keep the same brief moving through more revisions.",
     "primaryLabel": "Create with HappyWan Prime",
+    "watchWithSoundLabel": "Watch the film with sound",
     "byline": "Alibaba · Faster HappyWan variant",
     "overviewLabel": "Overview",
     "detailsLabel": "Specifications",
@@ -493,7 +494,21 @@
     "cinematic": {
       "title": "HappyWan examples",
       "provenance": "Each published clip is credited to the variant that generated it.",
-      "panels": [],
+      "panels": [
+        {
+          "id": "cinema-shorts",
+          "layout": "grid",
+          "showWhenReady": true,
+          "eyebrow": "Short films",
+          "title": "Dialogue and choreography",
+          "body": "A gift changes the mood at an empty roller rink. In a ceramic amphitheater, the dancer’s steps set the tiles in motion.",
+          "note": "Play either film to hear its original soundtrack.",
+          "assetIds": [
+            "happywan-prime-the-last-pair",
+            "happywan-prime-create"
+          ]
+        }
+      ],
       "gallery": {
         "navLabel": "Examples",
         "title": "HappyWan examples",
@@ -501,6 +516,14 @@
         "linkLabel": "Open the HappyWan gallery"
       },
       "assetTitles": [
+        {
+          "id": "happywan-prime-exit-17",
+          "title": "Exit 17"
+        },
+        {
+          "id": "happywan-prime-the-last-pair",
+          "title": "The Last Pair"
+        },
         {
           "id": "happywan-prime-create",
           "title": "The pulse of the floor"

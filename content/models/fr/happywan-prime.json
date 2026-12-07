@@ -171,12 +171,13 @@
   "cinematic": {
     "modelSlug": "happywan-prime",
     "variant": "video",
-    "heroAssetId": "happywan-prime-create",
+    "heroAssetId": "happywan-prime-exit-17",
     "titleLines": [
       "HappyWan Prime"
     ],
     "subtitle": "Enchaînez les essais à partir du même brief.",
     "primaryLabel": "Créer avec HappyWan Prime",
+    "watchWithSoundLabel": "Voir le film avec le son",
     "byline": "Alibaba · Variante rapide de HappyWan",
     "overviewLabel": "Vue d’ensemble",
     "detailsLabel": "Caractéristiques",
@@ -493,7 +494,21 @@
     "cinematic": {
       "title": "Exemples HappyWan",
       "provenance": "Chaque clip publié est attribué à la variante qui l’a généré.",
-      "panels": [],
+      "panels": [
+        {
+          "id": "cinema-shorts",
+          "layout": "grid",
+          "showWhenReady": true,
+          "eyebrow": "Courts métrages",
+          "title": "Dialogue et chorégraphie",
+          "body": "Un cadeau change l’ambiance sur une piste de roller déserte. Dans un amphithéâtre, les pas d’une danseuse mettent les carreaux en mouvement.",
+          "note": "Lancez un film pour écouter sa bande-son d’origine.",
+          "assetIds": [
+            "happywan-prime-the-last-pair",
+            "happywan-prime-create"
+          ]
+        }
+      ],
       "gallery": {
         "navLabel": "Exemples",
         "title": "Exemples HappyWan",
@@ -501,6 +516,14 @@
         "linkLabel": "Ouvrir la galerie HappyWan"
       },
       "assetTitles": [
+        {
+          "id": "happywan-prime-exit-17",
+          "title": "Sortie 17"
+        },
+        {
+          "id": "happywan-prime-the-last-pair",
+          "title": "La dernière paire"
+        },
         {
           "id": "happywan-prime-create",
           "title": "Le battement du sol"

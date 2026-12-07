@@ -93,6 +93,23 @@ test('hidden or offscreen manual playback pauses and does not restart on return'
   } finally { await f.cleanup(); }
 });
 
+test('a visible Play click after scrolling starts before the viewport observer catches up', async () => {
+  const f = await mountPublicMedia(player());
+  try {
+    await f.visible(false);
+    f.video().getBoundingClientRect = () => new f.dom.window.DOMRect(8, 24, 360, 202);
+    await f.click('Play video');
+    assert.deepEqual(f.plays, [MOBILE]);
+    await f.emit('playing');
+    assert.equal(f.video().paused, false);
+
+    await f.visible(false);
+    await f.visible(true);
+    assert.equal(f.video().paused, true);
+    assert.deepEqual(f.plays, [MOBILE]);
+  } finally { await f.cleanup(); }
+});
+
 test('unknown signed media stays exact and has no misleading quality choice', async () => {
   const signed = 'https://private.example/video.mp4?signature=keep-exact&expires=123';
   const f = await mountPublicMedia(player(signed));
