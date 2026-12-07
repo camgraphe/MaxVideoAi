@@ -535,6 +535,19 @@
       "provenance": "Cada clip publicado indica qué variante lo generó.",
       "panels": [
         {
+          "id": "wrong-roar",
+          "placement": "examples",
+          "layout": "feature",
+          "showWhenReady": true,
+          "eyebrow": "Corto de animación",
+          "title": "The Wrong Roar",
+          "body": "Nibs quiere parecer un guardián temible. Cuando un pichón resbala hacia el borde de la azotea, se olvida de hacerse el duro.",
+          "note": "Diálogo en inglés.",
+          "assetIds": [
+            "happywan-wrong-roar"
+          ]
+        },
+        {
           "id": "prompt-guide",
           "placement": "prompting",
           "layout": "shots",
@@ -570,6 +583,10 @@
         "previewLabel": "Un peldaño más abajo"
       },
       "assetTitles": [
+        {
+          "id": "happywan-wrong-roar",
+          "title": "The Wrong Roar"
+        },
         {
           "id": "happywan-atlantic-stairs",
           "title": "Un peldaño más abajo"

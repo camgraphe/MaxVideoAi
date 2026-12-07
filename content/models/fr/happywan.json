@@ -535,6 +535,19 @@
       "provenance": "Chaque clip publié est attribué à la variante qui l’a généré.",
       "panels": [
         {
+          "id": "wrong-roar",
+          "placement": "examples",
+          "layout": "feature",
+          "showWhenReady": true,
+          "eyebrow": "Court d’animation",
+          "title": "The Wrong Roar",
+          "body": "Nibs voudrait faire peur comme un vrai gardien. Quand un pigeonneau glisse vers le bord du toit, il oublie de jouer les durs.",
+          "note": "Réplique en anglais.",
+          "assetIds": [
+            "happywan-wrong-roar"
+          ]
+        },
+        {
           "id": "prompt-guide",
           "placement": "prompting",
           "layout": "shots",
@@ -570,6 +583,10 @@
         "previewLabel": "Encore une marche"
       },
       "assetTitles": [
+        {
+          "id": "happywan-wrong-roar",
+          "title": "The Wrong Roar"
+        },
         {
           "id": "happywan-atlantic-stairs",
           "title": "Encore une marche"

@@ -535,6 +535,19 @@
       "provenance": "Each published clip is credited to the variant that generated it.",
       "panels": [
         {
+          "id": "wrong-roar",
+          "placement": "examples",
+          "layout": "feature",
+          "showWhenReady": true,
+          "eyebrow": "Animated short",
+          "title": "The Wrong Roar",
+          "body": "Nibs wants to look like a fearless rooftop guard. When a fledgling slides toward the edge, he forgets to look tough.",
+          "note": "Spoken line in English.",
+          "assetIds": [
+            "happywan-wrong-roar"
+          ]
+        },
+        {
           "id": "prompt-guide",
           "placement": "prompting",
           "layout": "shots",
@@ -570,6 +583,10 @@
         "previewLabel": "One Step Lower"
       },
       "assetTitles": [
+        {
+          "id": "happywan-wrong-roar",
+          "title": "The Wrong Roar"
+        },
         {
           "id": "happywan-atlantic-stairs",
           "title": "One Step Lower"
