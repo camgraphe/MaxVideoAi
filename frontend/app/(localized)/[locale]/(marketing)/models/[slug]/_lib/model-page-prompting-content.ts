@@ -50,6 +50,7 @@ const promptingSchema = z.object({
     tip: nullableString,
     guide: z.object({ label: nonEmptyString, href: nonEmptyString }).strict().nullable(),
     referencesTitle: nullableString,
+    showPromptLibrary: z.boolean().optional(),
   }).strict(),
   tabs: z.array(tabSchema),
   recipe: z.object({
