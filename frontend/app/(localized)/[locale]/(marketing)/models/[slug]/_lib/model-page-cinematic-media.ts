@@ -6,9 +6,10 @@ import boards from '@/config/model-cinematic-workflow-boards.json';
 import publicProofs from '@/config/model-cinematic-public-proofs.json';
 import klingShotStills from '@/config/model-kling-v4-shot-stills.json';
 import klingWorkflowVisuals from '@/config/model-kling-v4-workflow-visuals.json';
+import { getCinematicEditorialModelReview, type CinematicEditorialModelReview } from './model-page-cinematic-editorial-review';
 
 export type CinematicClip = Pick<typeof createMedia.create, 'src' | 'poster' | 'width' | 'height' | 'durationSeconds' | 'audio'> & { displayFormat?: string };
-export type CinematicShotStill = (typeof klingShotStills.frames)[number];
+export type CinematicShotStill = Pick<(typeof klingShotStills.frames)[number], 'id' | 'url' | 'width' | 'height' | 'sha256'>;
 export type CinematicMotionProof = {
   character: Pick<typeof createMedia.character, 'display' | 'width' | 'height'>;
   source: CinematicClip; result: CinematicClip;
@@ -38,6 +39,7 @@ export type CinematicVideoMedia = {
   focuses: Record<string, CinematicMotionProof>;
   boards: readonly Pick<typeof boards[number], 'id' | 'display'>[];
   examples: Record<string, CinematicClip>;
+  editorialReview?: CinematicEditorialModelReview;
 };
 
 /** Reviewed media registration, separate from model identity/publication policy.
@@ -74,7 +76,9 @@ const videoMedia: Record<string, CinematicVideoMedia> = {
 };
 
 export function getCinematicVideoMedia(modelSlug: string): CinematicVideoMedia | undefined {
-  return videoMedia[modelSlug];
+  const media = videoMedia[modelSlug];
+  const editorialReview = getCinematicEditorialModelReview(modelSlug);
+  return media && editorialReview ? { ...media, editorialReview } : media;
 }
 
 export function cinematicVideoMetadata(media: CinematicVideoMedia, clip: CinematicClip, soundLabel: string) {

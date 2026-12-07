@@ -550,13 +550,41 @@
           "assetIds": [
             "happywan-prime-create"
           ]
+        },
+        {
+          "id": "prompt-guide",
+          "placement": "prompting",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Guide de prompts",
+          "title": "Laisser une place à la réaction",
+          "body": "Même dans un plan bref, réservez un temps au regard ou au geste qui répond à l’événement.",
+          "note": "Suivez le changement d’expression du personnage.",
+          "assetIds": [
+            "happywan-prime-prompt-guide"
+          ]
+        },
+        {
+          "id": "output-details",
+          "placement": "details",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Détails",
+          "title": "Examiner le rendu",
+          "body": "Regardez ce que le cadre garde à l’image quand le geste laisse place au dialogue.",
+          "note": "Photogramme extrait du rendu original.",
+          "assetIds": [
+            "happywan-prime-output-details"
+          ]
         }
       ],
       "gallery": {
         "navLabel": "Exemples",
         "title": "Exemples HappyWan",
         "intro": "La galerie réunit les clips publiés de HappyWan et HappyWan Prime et indique le modèle utilisé pour chacun. Ouvrez une vidéo pour retrouver son prompt, ses réglages et son tarif actuel estimé.",
-        "linkLabel": "Ouvrir la galerie HappyWan"
+        "linkLabel": "Ouvrir la galerie HappyWan",
+        "previewAssetId": "happywan-prime-gallery-preview",
+        "previewLabel": "Sortie 17"
       },
       "assetTitles": [
         {
@@ -570,8 +598,51 @@
         {
           "id": "happywan-prime-create",
           "title": "Le battement du sol"
+        },
+        {
+          "id": "happywan-prime-prompt-guide",
+          "title": "La réaction après la surprise"
+        },
+        {
+          "id": "happywan-prime-output-details",
+          "title": "Un sourire après la surprise dans La dernière paire"
+        },
+        {
+          "id": "happywan-prime-gallery-preview",
+          "title": "Une femme lève les yeux vers le châssis du camion"
         }
-      ]
+      ],
+      "createBreakdown": {
+        "title": "La dernière paire en cinq images",
+        "caption": "Photogrammes du court métrage original généré en 720p avec HappyWan Prime.",
+        "shots": [
+          {
+            "id": "pair-01",
+            "title": "Sur la piste",
+            "detail": "Les patins glissent sous les lumières de la piste."
+          },
+          {
+            "id": "pair-02",
+            "title": "Le ruban bleu",
+            "detail": "Il se retourne avec une boîte nouée d’un ruban bleu."
+          },
+          {
+            "id": "pair-03",
+            "title": "Le cadeau",
+            "detail": "Elle reçoit le cadeau."
+          },
+          {
+            "id": "pair-04",
+            "title": "La paire",
+            "detail": "La boîte révèle une paire de patins couleur crème."
+          },
+          {
+            "id": "pair-05",
+            "title": "« You remembered my size. »",
+            "detail": "Elle relève les yeux vers lui."
+          }
+        ]
+      }
     }
   }
 }

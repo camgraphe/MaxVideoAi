@@ -64,7 +64,7 @@ export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabil
   }
   return { ...copy, locale, items: copy.items.map(item => {
     const demo = item.demonstration ? getCapabilityDemoMedia(model, item.id) : undefined;
-    if (item.demonstration && item.demonstration.sourceLabels.length !== demo?.sources.length) {
+    if (item.demonstration && demo !== null && item.demonstration.sourceLabels.length !== demo?.sources.length) {
       throw new Error(`Missing exact workflow media or source label: ${model}/${item.id}`);
     }
     if (item.proof && (model !== illustrations.modelSlug || item.id !== item.proof.kind)) throw new Error('Missing model-owned capability illustration');

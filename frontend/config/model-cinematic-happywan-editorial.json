@@ -1,0 +1,169 @@
+{
+  "models": {
+    "happywan": {
+      "assets": [
+        {
+          "id": "happywan-gallery-preview",
+          "display": {
+            "url": "/api/preview-media/happywan/modes/06c2c2f75031b1b7422345476224408a9af384f02ea6bb34aaade0709ca30638.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "06c2c2f75031b1b7422345476224408a9af384f02ea6bb34aaade0709ca30638"
+          },
+          "sourceSha256": "1275a4106c8bb79fe0a6dc76ebb3018a4ae0b6b3486ad12eb2dd12c53e095504"
+        },
+        {
+          "id": "happywan-output-details",
+          "display": {
+            "url": "/api/preview-media/happywan/modes/7b22bf8c111702a0b63b14586e60da72d902489e9aff75420eb39f42e84b4fd6.webp",
+            "sha256": "7b22bf8c111702a0b63b14586e60da72d902489e9aff75420eb39f42e84b4fd6",
+            "width": 768,
+            "height": 432
+          },
+          "sourceSha256": "91d544b7c7481b105dba3eb7f5945d71d4409784cb2ea5e15a9add89c6cf3aac"
+        }
+      ],
+      "create": {
+        "filmId": "soft-capture",
+        "sourceSha256": "91d544b7c7481b105dba3eb7f5945d71d4409784cb2ea5e15a9add89c6cf3aac",
+        "frames": [
+          {
+            "id": "soft-01",
+            "url": "/api/preview-media/happywan/modes/3f4aea759cdacd03096cac0ea263a1e53044c716a8ca02c76f28365c922e2d16.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "3f4aea759cdacd03096cac0ea263a1e53044c716a8ca02c76f28365c922e2d16",
+            "frameIndex": 30
+          },
+          {
+            "id": "soft-02",
+            "url": "/api/preview-media/happywan/modes/3dbb3e8233044b885de3348327c558ba1b8ebe20378c03ac16b28eccde4cb34b.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "3dbb3e8233044b885de3348327c558ba1b8ebe20378c03ac16b28eccde4cb34b",
+            "frameIndex": 215
+          },
+          {
+            "id": "soft-03",
+            "url": "/api/preview-media/happywan/modes/477b7dd9735e04ed08d4d206a20363b0c8617f1d20da8e893137ede024efc6c2.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "477b7dd9735e04ed08d4d206a20363b0c8617f1d20da8e893137ede024efc6c2",
+            "frameIndex": 392
+          },
+          {
+            "id": "soft-04",
+            "url": "/api/preview-media/happywan/modes/03f5bcf136bf9688ed6745768495304fa4563bee41b6d5ca5974843bb26e6fca.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "03f5bcf136bf9688ed6745768495304fa4563bee41b6d5ca5974843bb26e6fca",
+            "frameIndex": 740
+          },
+          {
+            "id": "soft-05",
+            "url": "/api/preview-media/happywan/modes/8a4fe4fd1900a2175ed7ecfad22c73256a368ff3895d1f18ac05edf76fb0b2b7.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "8a4fe4fd1900a2175ed7ecfad22c73256a368ff3895d1f18ac05edf76fb0b2b7",
+            "frameIndex": 875
+          },
+          {
+            "id": "soft-06",
+            "url": "/api/preview-media/happywan/modes/2a5e62cf5e05280fc02b5c3433fda34d9b9e71972609cb0079b7fcf0f8541245.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "2a5e62cf5e05280fc02b5c3433fda34d9b9e71972609cb0079b7fcf0f8541245",
+            "frameIndex": 1012
+          }
+        ]
+      }
+    },
+    "happywan-prime": {
+      "assets": [
+        {
+          "id": "happywan-prime-gallery-preview",
+          "display": {
+            "url": "/api/preview-media/happywan/modes/39e1733914e4258cb00c77ba236069201e342b7ea532ba3e59f5c955187ef0bf.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "39e1733914e4258cb00c77ba236069201e342b7ea532ba3e59f5c955187ef0bf"
+          },
+          "sourceSha256": "5841c725a55ef70bd40de03acb82beacb16a08bd5b01bff71035b5cca58f51f7"
+        },
+        {
+          "id": "happywan-prime-output-details",
+          "display": {
+            "url": "/api/preview-media/happywan/modes/b020a986549ba32971721555d1d4c9430a1be22402ccb12d0e2371b9819abdf0.webp",
+            "sha256": "b020a986549ba32971721555d1d4c9430a1be22402ccb12d0e2371b9819abdf0",
+            "width": 768,
+            "height": 432
+          },
+          "sourceSha256": "9726ddece734752729ee740ad1d3578c5585cec0aa762e512139f6015f9ed0b6"
+        }
+      ],
+      "create": {
+        "filmId": "happywan-prime-the-last-pair",
+        "sourceSha256": "9726ddece734752729ee740ad1d3578c5585cec0aa762e512139f6015f9ed0b6",
+        "frames": [
+          {
+            "id": "pair-01",
+            "url": "/api/preview-media/happywan/modes/339c6b274cbbd42dfd8518041f4276fe5aec812735eb3126968e24a3d7ac393b.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "339c6b274cbbd42dfd8518041f4276fe5aec812735eb3126968e24a3d7ac393b",
+            "frameIndex": 12
+          },
+          {
+            "id": "pair-02",
+            "url": "/api/preview-media/happywan/modes/e6dbfa700188737a74d7dac757f3312f72cb8e34d1df5371e1dcc737d447b702.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "e6dbfa700188737a74d7dac757f3312f72cb8e34d1df5371e1dcc737d447b702",
+            "frameIndex": 45
+          },
+          {
+            "id": "pair-03",
+            "url": "/api/preview-media/happywan/modes/a017f94d2e9998473a76a45afb0667c392430eb7ce00c83c5dd8d83cefcb21fa.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "a017f94d2e9998473a76a45afb0667c392430eb7ce00c83c5dd8d83cefcb21fa",
+            "frameIndex": 61
+          },
+          {
+            "id": "pair-04",
+            "url": "/api/preview-media/happywan/modes/f7d470bc55ca10f996cc037dbf90af599b340a06f372c9fe065fa55fb2690ce4.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "f7d470bc55ca10f996cc037dbf90af599b340a06f372c9fe065fa55fb2690ce4",
+            "frameIndex": 90
+          },
+          {
+            "id": "pair-05",
+            "url": "/api/preview-media/happywan/modes/cfc35c8ed72437bfac46c8713346a81d30cff506d539c9ccbaa3eb929019d51e.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "cfc35c8ed72437bfac46c8713346a81d30cff506d539c9ccbaa3eb929019d51e",
+            "frameIndex": 151
+          }
+        ]
+      }
+    }
+  },
+  "previewSizes": {
+    "3f4aea759cdacd03096cac0ea263a1e53044c716a8ca02c76f28365c922e2d16.webp": 18216,
+    "3dbb3e8233044b885de3348327c558ba1b8ebe20378c03ac16b28eccde4cb34b.webp": 10486,
+    "477b7dd9735e04ed08d4d206a20363b0c8617f1d20da8e893137ede024efc6c2.webp": 11058,
+    "03f5bcf136bf9688ed6745768495304fa4563bee41b6d5ca5974843bb26e6fca.webp": 11782,
+    "8a4fe4fd1900a2175ed7ecfad22c73256a368ff3895d1f18ac05edf76fb0b2b7.webp": 23118,
+    "2a5e62cf5e05280fc02b5c3433fda34d9b9e71972609cb0079b7fcf0f8541245.webp": 13702,
+    "339c6b274cbbd42dfd8518041f4276fe5aec812735eb3126968e24a3d7ac393b.webp": 10452,
+    "e6dbfa700188737a74d7dac757f3312f72cb8e34d1df5371e1dcc737d447b702.webp": 10088,
+    "a017f94d2e9998473a76a45afb0667c392430eb7ce00c83c5dd8d83cefcb21fa.webp": 10376,
+    "f7d470bc55ca10f996cc037dbf90af599b340a06f372c9fe065fa55fb2690ce4.webp": 10240,
+    "cfc35c8ed72437bfac46c8713346a81d30cff506d539c9ccbaa3eb929019d51e.webp": 10334,
+    "06c2c2f75031b1b7422345476224408a9af384f02ea6bb34aaade0709ca30638.webp": 12568,
+    "39e1733914e4258cb00c77ba236069201e342b7ea532ba3e59f5c955187ef0bf.webp": 15518,
+    "7b22bf8c111702a0b63b14586e60da72d902489e9aff75420eb39f42e84b4fd6.webp": 35794,
+    "b020a986549ba32971721555d1d4c9430a1be22402ccb12d0e2371b9819abdf0.webp": 18750
+  }
+}

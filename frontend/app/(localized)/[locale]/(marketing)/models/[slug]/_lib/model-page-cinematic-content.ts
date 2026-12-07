@@ -3,6 +3,11 @@ import { cinematicCapabilitiesSchema } from './model-page-capabilities';
 
 const text = z.string().trim().min(1);
 const id = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const shotBreakdown = z.object({
+  title: text,
+  caption: text,
+  shots: z.array(z.object({ id, title: text, detail: text }).strict()).min(2).max(6),
+}).strict();
 
 const heroSchema = z.object({
   modelSlug: id,
@@ -59,11 +64,7 @@ const heroSchema = z.object({
       action: text, prompt: text, inspect: text,
       compactFacts: text.optional(), promptLabel: text.optional(), promptSummary: text.optional(), proofLabel: text.optional(), proofNote: text.optional(),
       createMode: z.enum(['t2v', 'i2v', 'ref2v']).optional(),
-      shotBreakdown: z.object({
-        title: text,
-        caption: text,
-        shots: z.array(z.object({ id, title: text, detail: text }).strict()).min(2).max(6),
-      }).strict().optional(),
+      shotBreakdown: shotBreakdown.optional(),
       timeline: z.object({ label: text, source: text, continuation: text, note: text }).strict().optional(),
       focus: z.object({
         id, eyebrow: text, title: text, body: text, assetId: id,
@@ -87,6 +88,7 @@ export const cinematicExamplesSchema = z.object({
   previewFilm: z.object({ id, title: text, eyebrow: text, body: text, soundLabel: text, dialogueLabel: text,
     placement: z.literal('create').optional() }).strict().optional(),
   createFilm: z.object({ assetId: id, eyebrow: text, body: text }).strict().optional(),
+  createBreakdown: shotBreakdown.optional(),
   assetTitles: z.array(z.object({ id, title: text }).strict()).optional(),
   provenance: text,
   source: z.object({ label: text, href: z.string().url() }).strict().optional(),

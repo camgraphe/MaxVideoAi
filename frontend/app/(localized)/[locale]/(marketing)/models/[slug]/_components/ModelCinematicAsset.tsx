@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation';
 import type { ReactNode } from 'react';
 import { CinematicArrow } from './ModelCinematicMarks';
 import type { CinematicAsset, CinematicPresentation } from '../_lib/model-page-cinematic-data';
+import { isCinematicPreviewMediaUrl } from '../_lib/model-page-cinematic-editorial-review';
 import { ModelCinematicPrompt } from './ModelCinematicPrompt.client';
 export { ModelCinematicPrompt } from './ModelCinematicPrompt.client';
 import { ModelCinematicZoom } from './ModelCinematicZoom.client';
@@ -25,16 +26,22 @@ export function ModelCinematicAsset({ asset, ui, plan, compact = false, inspect 
   asset: CinematicAsset; ui: CinematicPresentation['ui']; plan?: { motion: string; sound: string }; compact?: boolean; inspect?: boolean;
   details?: ReactNode; sizes?: string;
 }) {
+  const protectedImage = isCinematicPreviewMediaUrl(asset.display.url);
+  const prompt = asset.editorialReview || (asset.video && asset.videoCreation)
+    ? asset.prompt && <ModelCinematicProofPrompt asset={asset} ui={ui} />
+    : <ModelCinematicPrompt asset={asset} ui={ui} />;
   return <figure className={`cinema-asset${compact ? ' cinema-asset--compact' : ''}`}>
-    {asset.video ? <ModelCinematicFilm video={asset.video.src} poster={asset.video.poster} title={asset.title} ui={ui} mask="frame" /> : inspect ? <ModelCinematicZoom asset={asset} ui={ui} /> : <a className="cinema-asset-image" href={asset.original.url} target="_blank" rel="noopener noreferrer" aria-label={`${ui.original} — ${asset.title}`}>
+    {asset.video ? <ModelCinematicFilm video={asset.video.src} poster={asset.video.poster} title={asset.title} ui={ui} mask="frame"
+      unoptimizedPoster={isCinematicPreviewMediaUrl(asset.video.poster)} hasAudio={asset.editorialReview ? asset.video.audio : undefined} />
+      : inspect && !protectedImage ? <ModelCinematicZoom asset={asset} ui={ui} /> : <a className="cinema-asset-image" href={asset.original.url} target="_blank" rel="noopener noreferrer" aria-label={`${ui.original} — ${asset.title}`}>
       <Image src={asset.display.url} width={asset.display.width} height={asset.display.height} alt={asset.title}
-        sizes={sizes ?? (compact ? '(min-width: 768px) 42vw, 90vw' : '(min-width: 1440px) 1280px, 90vw')} loading="lazy" />
+        sizes={sizes ?? (compact ? '(min-width: 768px) 42vw, 90vw' : '(min-width: 1440px) 1280px, 90vw')} loading="lazy" unoptimized={protectedImage} />
       <span aria-hidden="true"><CinematicArrow direction="external" /></span>
     </a>}
-    <figcaption><h4>{asset.watchHref ? <Link href={asset.watchHref} prefetch={false} className="cinema-watch-title">{asset.title}<CinematicArrow /></Link> : asset.title}</h4><p>{asset.metadataLabel}</p></figcaption>
+    <figcaption><h4>{asset.watchHref ? <Link href={asset.watchHref} prefetch={false} className="cinema-watch-title">{asset.title}<CinematicArrow /></Link> : asset.title}</h4>{asset.metadataLabel ? <p>{asset.metadataLabel}</p> : null}</figcaption>
     {details ?? <>
       {plan ? <ModelCinematicShotPlan plan={plan} ui={ui} /> : null}
-      {asset.video && asset.videoCreation ? <ModelCinematicProofPrompt asset={asset} ui={ui} /> : <ModelCinematicPrompt asset={asset} ui={ui} />}
+      {prompt}
     </>}
   </figure>;
 }

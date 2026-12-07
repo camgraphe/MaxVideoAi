@@ -534,17 +534,58 @@
     "cinematic": {
       "title": "HappyWan examples",
       "provenance": "Each published clip is credited to the variant that generated it.",
-      "panels": [],
+      "panels": [
+        {
+          "id": "prompt-guide",
+          "placement": "prompting",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Prompt guide",
+          "title": "Give the action a reason",
+          "body": "Describe what the character wants, what makes them hesitate, and the gesture that moves the scene forward.",
+          "note": "Watch how a choice leads to the next action.",
+          "assetIds": [
+            "happywan-prompt-guide"
+          ]
+        },
+        {
+          "id": "output-details",
+          "placement": "details",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Details",
+          "title": "Look closely at the output",
+          "body": "Check the framing and the measured properties of the original file.",
+          "note": "Frame from the original render.",
+          "assetIds": [
+            "happywan-output-details"
+          ]
+        }
+      ],
       "gallery": {
         "navLabel": "Examples",
         "title": "HappyWan examples",
         "intro": "The shared gallery shows published HappyWan and HappyWan Prime clips with their original model label. Open a video to see its prompt, settings and current price estimate.",
-        "linkLabel": "Open the HappyWan gallery"
+        "linkLabel": "Open the HappyWan gallery",
+        "previewAssetId": "happywan-gallery-preview",
+        "previewLabel": "One Step Lower"
       },
       "assetTitles": [
         {
           "id": "happywan-atlantic-stairs",
           "title": "One Step Lower"
+        },
+        {
+          "id": "happywan-prompt-guide",
+          "title": "A choice on screen"
+        },
+        {
+          "id": "happywan-output-details",
+          "title": "Inside the module in Soft Capture"
+        },
+        {
+          "id": "happywan-gallery-preview",
+          "title": "Two passengers on the ship’s staircase"
         }
       ],
       "previewFilm": {
@@ -555,6 +596,42 @@
         "body": "Six people are aboard a drifting freighter. To bring it in, the docking chief must release the crew’s only way home.",
         "soundLabel": "Watch the film with sound",
         "dialogueLabel": "English dialogue"
+      },
+      "createBreakdown": {
+        "title": "Six moments from Soft Capture",
+        "caption": "Frames from the original 720p film generated with HappyWan.",
+        "shots": [
+          {
+            "id": "soft-01",
+            "title": "Approach",
+            "detail": "An orange module drifts past the station."
+          },
+          {
+            "id": "soft-02",
+            "title": "At the window",
+            "detail": "A hand rises behind the glass."
+          },
+          {
+            "id": "soft-03",
+            "title": "Reported empty",
+            "detail": "The operator confronts her crewmate about the cargo manifest."
+          },
+          {
+            "id": "soft-04",
+            "title": "Taking control",
+            "detail": "The two crewmates work the control together."
+          },
+          {
+            "id": "soft-05",
+            "title": "Docking",
+            "detail": "The module reaches the docking ring."
+          },
+          {
+            "id": "soft-06",
+            "title": "“All six.”",
+            "detail": "The crew confirms the headcount from the flight deck."
+          }
+        ]
       }
     }
   }

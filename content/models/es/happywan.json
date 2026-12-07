@@ -534,17 +534,58 @@
     "cinematic": {
       "title": "Ejemplos de HappyWan",
       "provenance": "Cada clip publicado indica qué variante lo generó.",
-      "panels": [],
+      "panels": [
+        {
+          "id": "prompt-guide",
+          "placement": "prompting",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Guía de prompts",
+          "title": "Dar una intención al gesto",
+          "body": "Describe qué quiere el personaje, qué le hace dudar y con qué gesto hace avanzar la escena.",
+          "note": "Fíjate en cómo una decisión da pie a la acción siguiente.",
+          "assetIds": [
+            "happywan-prompt-guide"
+          ]
+        },
+        {
+          "id": "output-details",
+          "placement": "details",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Detalles",
+          "title": "Examinar el resultado",
+          "body": "Comprueba el encuadre y los datos medidos del archivo original.",
+          "note": "Fotograma extraído del vídeo original.",
+          "assetIds": [
+            "happywan-output-details"
+          ]
+        }
+      ],
       "gallery": {
         "navLabel": "Ejemplos",
         "title": "Ejemplos de HappyWan",
         "intro": "La galería reúne los clips publicados de HappyWan y HappyWan Prime e identifica el modelo de cada uno. Abre un vídeo para consultar su prompt, ajustes y precio estimado actual.",
-        "linkLabel": "Abrir la galería de HappyWan"
+        "linkLabel": "Abrir la galería de HappyWan",
+        "previewAssetId": "happywan-gallery-preview",
+        "previewLabel": "Un peldaño más abajo"
       },
       "assetTitles": [
         {
           "id": "happywan-atlantic-stairs",
           "title": "Un peldaño más abajo"
+        },
+        {
+          "id": "happywan-prompt-guide",
+          "title": "Una decisión en pantalla"
+        },
+        {
+          "id": "happywan-output-details",
+          "title": "Dentro del módulo en Soft Capture"
+        },
+        {
+          "id": "happywan-gallery-preview",
+          "title": "Dos pasajeros en la escalera del transatlántico"
         }
       ],
       "previewFilm": {
@@ -555,6 +596,42 @@
         "body": "Seis personas van a bordo de un carguero a la deriva. Para atracarlo, la jefa de atraque debe soltar la única cápsula de evacuación.",
         "soundLabel": "Ver la película con sonido",
         "dialogueLabel": "Diálogos en inglés"
+      },
+      "createBreakdown": {
+        "title": "Soft Capture en seis imágenes",
+        "caption": "Fotogramas de la película original generada en 720p con HappyWan.",
+        "shots": [
+          {
+            "id": "soft-01",
+            "title": "La aproximación",
+            "detail": "El módulo naranja pasa a la deriva frente a la estación."
+          },
+          {
+            "id": "soft-02",
+            "title": "Tras el cristal",
+            "detail": "Una mano se alza al otro lado de la ventanilla."
+          },
+          {
+            "id": "soft-03",
+            "title": "Declarado vacío",
+            "detail": "La operadora le pide explicaciones a su compañero por el manifiesto."
+          },
+          {
+            "id": "soft-04",
+            "title": "A los mandos",
+            "detail": "Los dos tripulantes accionan el mando juntos."
+          },
+          {
+            "id": "soft-05",
+            "title": "El acoplamiento",
+            "detail": "El módulo alcanza el anillo de acoplamiento."
+          },
+          {
+            "id": "soft-06",
+            "title": "«All six.»",
+            "detail": "La tripulación confirma el recuento desde la cabina."
+          }
+        ]
       }
     }
   }

@@ -1,6 +1,7 @@
 import { createDecipheriv, createHash } from 'node:crypto';
 import records from '@/config/model-cinematic-happywan-demos.json';
 import { createSignedDownloadUrl } from '@/server/storage-read';
+import { getCinematicEditorialPreviewSize, getHappyWanEditorialPreviewKey } from '@/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-editorial-review';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -27,13 +28,14 @@ function parseRange(value: string, size: number) {
 
 async function respond(request: Request, { params }: Context, method: 'GET' | 'HEAD') {
   const reject = (status: number) => new Response(null, { status, headers: privateHeaders });
-  const encodedKey = process.env.MAXVIDEOAI_HAPPYWAN_MODE_MEDIA_PREVIEW_KEY;
-  if (process.env.VERCEL_ENV !== 'preview' || !encodedKey || !/^[\w+/]{43}=$/.test(encodedKey)) {
-    return reject(404);
-  }
+  const encodedKey = getHappyWanEditorialPreviewKey();
+  if (!encodedKey) return reject(404);
   const { asset } = await params;
   const extension = /^[a-f0-9]{64}\.(webp|mp4|m4a)$/.exec(asset)?.[1] as MediaExtension | undefined;
-  const size = (records.previewSizes as Record<string, number>)[asset];
+  const modeSize = (records.previewSizes as Record<string, number>)[asset];
+  const editorialSize = getCinematicEditorialPreviewSize(asset);
+  if (modeSize && editorialSize && modeSize !== editorialSize) return reject(404);
+  const size = editorialSize ?? (modeSize <= 2_000_000 ? modeSize : undefined);
   if (!extension || !size) return reject(404);
   const rangeHeader = method === 'GET' ? request.headers.get('range') : null;
   const range = rangeHeader ? parseRange(rangeHeader, size) : null;

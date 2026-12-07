@@ -45,7 +45,7 @@ export async function ModelCinematicDetails({ pricing, commercial, schema, decis
   const asset = presentation.assets.find(item => item.id === panel?.assetIds[0]);
   const plan = presentation.examples.shotPlans?.find(item => item.assetId === asset?.id);
   const workflows = presentation.content.workflows;
-  const videoDetails = asset && plan && workflows ? <ModelCinematicVideoPrompt title={asset.title}
+  const videoDetails = asset && !asset.editorialReview && plan && workflows ? <ModelCinematicVideoPrompt title={asset.title}
     prompt={plan.prompt ?? `${presentation.ui.animateFrame} ${plan.motion}\n${presentation.ui.sound}: ${plan.sound}`}
     note={plan.proofNote ?? workflows.promptNote} imageDetailsLabel={workflows.imageDetailsLabel} ui={presentation.ui} asset={asset.video ? undefined : asset} creation={asset.videoCreation ?? cinematicVideoPromptLinks(presentation.assistantHref, asset.id)} /> : undefined;
   const rows = buildCinematicSpecRows(current.keySpecRows, pricingEngine, locale, presentation.content.variant === 'image');

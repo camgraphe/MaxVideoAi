@@ -11,6 +11,7 @@ import { ModelCinematicDetailCrop } from './ModelCinematicZoom.client';
 import { imageEditorialPresetHref } from '@/lib/image/editorial-presets';
 import { ModelDecisionCopyButton } from './ModelDecisionCopyButton.client';
 import { ModelCinematicPreviewFilm } from './ModelCinematicPreviewFilm';
+import { isCinematicPreviewMediaUrl } from '../_lib/model-page-cinematic-editorial-review';
 
 export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVideos, galleryOnly = false, excludedJobId, sectionId }: {
   presentation: CinematicPresentation; viewModel: ModelExamplesViewModel; hasRenderedVideos: boolean; galleryOnly?: boolean; excludedJobId?: string;
@@ -20,14 +21,15 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
   const galleryItems = hasRenderedVideos ? viewModel.decision.items.filter(item => item.id !== excludedJobId
     && !presentation.media?.publicProofs?.some(proof => proof.jobId === item.id || proof.exampleVideoId === item.id)) : [];
   const gallery = galleryItems.length === 0 ? examples.gallery : undefined;
-  const preview = galleryOnly && gallery ? assets.find(asset => asset.id === gallery.previewAssetId) : undefined;
+  const preview = gallery ? assets.find(asset => asset.id === gallery.previewAssetId) : undefined;
   const emptyGallery = gallery && (preview || !gallery.previewLabel) ? gallery : undefined;
   const showGallery = hasRenderedVideos && (galleryItems.length > 0 || !emptyGallery);
   const proofPanels = galleryOnly ? [] : examples.panels.filter(panel => !panel.placement || panel.placement === 'examples');
   return <section id={sectionId ?? (galleryOnly ? 'rendered-examples' : 'examples')} className="cinema-examples" aria-label={examples.title ?? viewModel.section.title}>
     {viewModel.anchorId !== 'examples' && viewModel.anchorId !== 'rendered-examples' ? <span id={viewModel.anchorId} /> : null}
     {emptyGallery ? <div className={`cinema-gallery-bridge${preview ? '' : ' cinema-gallery-bridge--text'}`}><div className="cinema-wrap cinema-gallery-bridge-inner">
-      {preview ? <figure><Image src={preview.display.url} width={preview.display.width} height={preview.display.height} alt={preview.title} sizes="(min-width: 768px) 200px, 35vw" loading="lazy" /><figcaption>{emptyGallery.previewLabel}</figcaption></figure> : null}
+      {preview ? <figure><Image src={preview.display.url} width={preview.display.width} height={preview.display.height} alt={preview.title}
+        sizes="(min-width: 768px) 200px, 35vw" loading="lazy" unoptimized={isCinematicPreviewMediaUrl(preview.display.url)} /><figcaption>{emptyGallery.previewLabel}</figcaption></figure> : null}
       <div><p className="cinema-eyebrow">{emptyGallery.navLabel}</p><h2>{emptyGallery.title}</h2><p>{emptyGallery.intro}</p>
         {viewModel.decision.examplesLinkHref ? <Link href={viewModel.decision.examplesLinkHref} prefetch={false} className="cinema-source-link" data-analytics-event="cta_click" data-analytics-cta-name="see_examples" data-analytics-cta-location="model_related" data-analytics-target-family="examples">{emptyGallery.linkLabel}<CinematicArrow /></Link> : null}
       </div>
@@ -43,7 +45,7 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
       ? <ModelCinematicPreviewFilm film={presentation.previewFilm} ui={ui} /> : null}
     {proofPanels.map((panel, index) => {
       const selected = panel.assetIds.map(id => assets.find(asset => asset.id === id)!);
-      const portrait = panel.layout === 'feature' && selected.length === 1 && selected[0].display.height > selected[0].display.width;
+      const portrait = panel.layout === 'feature' && selected.length === 1 && !selected[0].editorialReview && selected[0].display.height > selected[0].display.width;
       const series = panel.layout === 'series';
       const mediaClass = series ? 'cinema-media-grid cinema-media-grid--series' : selected.length > 1 ? 'cinema-media-grid' : undefined;
       return <article id={`proof-${panel.id}`} key={panel.id} className={`cinema-panel cinema-panel--${panel.layout}${index === 0 && !hasRenderedVideos ? ' cinema-panel--opening' : ''}${portrait ? ' cinema-panel--portrait' : ''}${index % 2 === 1 && panel.layout !== 'cutout' ? ' cinema-panel--quiet' : ''}`} aria-labelledby={`cinema-${panel.id}`}><div className="cinema-wrap cinema-panel-inner">

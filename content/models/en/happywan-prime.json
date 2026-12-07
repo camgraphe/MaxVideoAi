@@ -550,13 +550,41 @@
           "assetIds": [
             "happywan-prime-create"
           ]
+        },
+        {
+          "id": "prompt-guide",
+          "placement": "prompting",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Prompt guide",
+          "title": "Give the reaction room",
+          "body": "Allow a beat for the look or gesture that follows the event, even in a short scene.",
+          "note": "Follow the change in the character’s expression.",
+          "assetIds": [
+            "happywan-prime-prompt-guide"
+          ]
+        },
+        {
+          "id": "output-details",
+          "placement": "details",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Details",
+          "title": "Look closely at the output",
+          "body": "Check what the frame keeps in view as the action gives way to dialogue.",
+          "note": "Frame from the original render.",
+          "assetIds": [
+            "happywan-prime-output-details"
+          ]
         }
       ],
       "gallery": {
         "navLabel": "Examples",
         "title": "HappyWan examples",
         "intro": "The shared gallery shows published HappyWan and HappyWan Prime clips with their original model label. Open a video to see its prompt, settings and current price estimate.",
-        "linkLabel": "Open the HappyWan gallery"
+        "linkLabel": "Open the HappyWan gallery",
+        "previewAssetId": "happywan-prime-gallery-preview",
+        "previewLabel": "Exit 17"
       },
       "assetTitles": [
         {
@@ -570,8 +598,51 @@
         {
           "id": "happywan-prime-create",
           "title": "The pulse of the floor"
+        },
+        {
+          "id": "happywan-prime-prompt-guide",
+          "title": "A reaction after the reveal"
+        },
+        {
+          "id": "happywan-prime-output-details",
+          "title": "A smile over the gift in The Last Pair"
+        },
+        {
+          "id": "happywan-prime-gallery-preview",
+          "title": "A woman looks up at the raised truck chassis"
         }
-      ]
+      ],
+      "createBreakdown": {
+        "title": "Five moments from The Last Pair",
+        "caption": "Frames from the original 720p short generated with HappyWan Prime.",
+        "shots": [
+          {
+            "id": "pair-01",
+            "title": "On the rink",
+            "detail": "Their skates glide under the rink lights."
+          },
+          {
+            "id": "pair-02",
+            "title": "The blue ribbon",
+            "detail": "He turns with a box tied in blue."
+          },
+          {
+            "id": "pair-03",
+            "title": "The handoff",
+            "detail": "She takes the gift."
+          },
+          {
+            "id": "pair-04",
+            "title": "The pair",
+            "detail": "Inside the box is a pair of cream roller skates."
+          },
+          {
+            "id": "pair-05",
+            "title": "“You remembered my size.”",
+            "detail": "She looks up from the open box."
+          }
+        ]
+      }
     }
   }
 }

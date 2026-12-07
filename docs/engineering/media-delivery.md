@@ -748,9 +748,15 @@ Sharp encoding quality and Next's admitted request quality are separate contract
 The shared Create composition owns the lead film, its action and the mode
 switcher. The switcher keeps the active demonstration mounted and uses reviewed
 inputs and results. Moving comparisons use the existing reveal player and
-continuations use the existing filmstrip controls. Each result keeps the
+continuations use the existing filmstrip controls with frames from the submitted
+source and the returned segment. Each result keeps the
 verified audio track, original cadence, prompt and exact model/mode destination.
 Gallery and watch registration keep their existing permissions.
+
+The HappyWan storyboards record the approved original hash and frame indexes.
+The gallery, prompt guide and detail panels take their own reviewed assets from
+the editorial manifest. The model's localized copy owns the captions and panel
+placement.
 
 The HappyWan review uses content-addressed, encrypted display files in the review
 prefix. Only the scoped Vercel Preview key can open them. The review route

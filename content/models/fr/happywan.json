@@ -534,17 +534,58 @@
     "cinematic": {
       "title": "Exemples HappyWan",
       "provenance": "Chaque clip publié est attribué à la variante qui l’a généré.",
-      "panels": [],
+      "panels": [
+        {
+          "id": "prompt-guide",
+          "placement": "prompting",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Guide de prompts",
+          "title": "Donner une intention au geste",
+          "body": "Décrivez ce que le personnage veut, ce qui le fait hésiter et le geste qui fait avancer la scène.",
+          "note": "Observez comment une décision entraîne l’action suivante.",
+          "assetIds": [
+            "happywan-prompt-guide"
+          ]
+        },
+        {
+          "id": "output-details",
+          "placement": "details",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Détails",
+          "title": "Examiner le rendu",
+          "body": "Vérifiez le cadrage et les caractéristiques mesurées du fichier original.",
+          "note": "Photogramme extrait du rendu original.",
+          "assetIds": [
+            "happywan-output-details"
+          ]
+        }
+      ],
       "gallery": {
         "navLabel": "Exemples",
         "title": "Exemples HappyWan",
         "intro": "La galerie réunit les clips publiés de HappyWan et HappyWan Prime et indique le modèle utilisé pour chacun. Ouvrez une vidéo pour retrouver son prompt, ses réglages et son tarif actuel estimé.",
-        "linkLabel": "Ouvrir la galerie HappyWan"
+        "linkLabel": "Ouvrir la galerie HappyWan",
+        "previewAssetId": "happywan-gallery-preview",
+        "previewLabel": "Encore une marche"
       },
       "assetTitles": [
         {
           "id": "happywan-atlantic-stairs",
           "title": "Encore une marche"
+        },
+        {
+          "id": "happywan-prompt-guide",
+          "title": "Un choix à l’écran"
+        },
+        {
+          "id": "happywan-output-details",
+          "title": "À l’intérieur du module dans Soft Capture"
+        },
+        {
+          "id": "happywan-gallery-preview",
+          "title": "Deux passagers dans l’escalier du paquebot"
         }
       ],
       "previewFilm": {
@@ -555,6 +596,42 @@
         "body": "Six personnes dérivent à bord d’un cargo. Pour libérer le sas et les sauver, la cheffe d’amarrage doit larguer la seule capsule de secours.",
         "soundLabel": "Voir le film avec le son",
         "dialogueLabel": "Dialogues en anglais"
+      },
+      "createBreakdown": {
+        "title": "Soft Capture en six images",
+        "caption": "Photogrammes du film original généré en 720p avec HappyWan.",
+        "shots": [
+          {
+            "id": "soft-01",
+            "title": "L’approche",
+            "detail": "Le module orange dérive devant la station."
+          },
+          {
+            "id": "soft-02",
+            "title": "Derrière le hublot",
+            "detail": "Une main se lève derrière la vitre."
+          },
+          {
+            "id": "soft-03",
+            "title": "Déclaré vide",
+            "detail": "L’opératrice demande des comptes à son collègue."
+          },
+          {
+            "id": "soft-04",
+            "title": "La commande",
+            "detail": "Les deux coéquipiers actionnent la commande ensemble."
+          },
+          {
+            "id": "soft-05",
+            "title": "L’amarrage",
+            "detail": "Le module rejoint l’anneau d’amarrage."
+          },
+          {
+            "id": "soft-06",
+            "title": "« All six. »",
+            "detail": "L’équipage confirme le décompte depuis le poste de pilotage."
+          }
+        ]
       }
     }
   }

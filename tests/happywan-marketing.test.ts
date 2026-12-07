@@ -7,7 +7,6 @@ import { JSDOM } from 'jsdom';
 
 import { ModelCinematicExamples } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicExamples';
 import { ModelCinematicCapabilities } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicCapabilities.client';
-import { ModelCinematicCapabilityDemo } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicCapabilityDemo';
 import { ModelCinematicCreateSection } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicCreateSection';
 import { ModelCinematicHero } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicHero';
 import { parseModelCinematicContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-content';
@@ -96,7 +95,7 @@ test('a cinematic video text hero and gallery link render without presenting ano
   assert.throws(() => buildCinematicPresentation(textHero, examples, [], 'en', getCinematicVideoMedia('seedance-2-5-flash')), /No reviewed media/);
 });
 
-test('both HappyWan pages use the shared cinematic tabs with distinct real results and all five mode links', () => {
+test('both HappyWan pages keep the shared cinematic tabs and mode links while new proofs are pending', () => {
   for (const locale of locales) {
     for (const slug of models) {
       const copy = read(locale, slug);
@@ -111,11 +110,10 @@ test('both HappyWan pages use the shared cinematic tabs with distinct real resul
       assert.equal(document.querySelector('[role="tab"][aria-selected="true"]')?.id, 'capability-tab-create');
       const sections = [...document.querySelectorAll('#capabilities [role="tabpanel"]')];
       assert.deepEqual(sections.map(section => section.id), ['capability-create', 'capability-references', 'capability-modify', 'capability-extend']);
-      assert.equal(sections[0].querySelectorAll('.cinema-capability-references img').length, slug === 'happywan' ? 2 : 1);
-      assert.ok(sections[0].querySelector('a[href="#top"]'));
-      assert.equal(document.querySelector('.cinema-capability-guide'), null);
+      assert.equal(sections[0].querySelectorAll('.cinema-capability-references img').length, 0);
+      assert.ok(document.querySelector('.cinema-capability-guide'));
       assert.ok(sections.slice(1).every(section => section.hasAttribute('hidden') && !section.querySelector('video,audio')));
-      assert.equal(document.querySelectorAll('video[preload="none"]').length, 1);
+      assert.equal(document.querySelectorAll('video[preload="none"]').length, 0);
       assert.equal(document.querySelector('video[autoplay]'), null);
       assert.deepEqual([...document.querySelectorAll('a[data-analytics-cta-location="model_capabilities"]')].map(node => {
         const href = new URL(node.getAttribute('href')!, 'https://maxvideoai.com');
@@ -123,18 +121,7 @@ test('both HappyWan pages use the shared cinematic tabs with distinct real resul
         assert.equal(href.searchParams.get('lang'), locale);
         return href.searchParams.get('mode');
       }), ['t2v', 'i2v', 'ref2v', 'v2v', 'extend']);
-      const demos = presentation.capabilities.items;
-      assert.equal(new Set(demos.map(item => item.demonstration!.result.src)).size,4);
-      assert.deepEqual(demos[1].demonstration?.sources.map(source => source.kind), ['image','video','audio']);
-      const renderDemo = (index: number) => new JSDOM(renderToStaticMarkup(React.createElement(ModelCinematicCapabilityDemo, {
-        mode: demos[index].id, demo: demos[index].demonstration, ui: presentation.ui, locale,
-      }))).window.document;
-      const modify = renderDemo(2);
-      assert.equal(modify.querySelectorAll('.cinema-edit-stage video[preload="none"]').length,2);
-      assert.ok(modify.querySelector('.cinema-edit-stage input[type="range"]'));
-      const extend = renderDemo(3);
-      assert.ok(extend.querySelector('.cinema-capability-filmstrip button[aria-expanded="true"]'));
-      assert.equal(extend.querySelector('.cinema-capability-extension-preview video')?.getAttribute('src'), demos[3].demonstration?.result.src);
+      assert.ok(presentation.capabilities.items.every(item => !item.demonstration));
     }
   }
 });

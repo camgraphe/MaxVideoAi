@@ -16,7 +16,13 @@ type Props = {
 const protectedMedia = (url: string) => url.startsWith('/api/preview-media/');
 type Video = Extract<CapabilityDemoAsset, { kind: 'video' }>;
 const clip = (video: Video) => ({ ...video, unoptimizedPoster: protectedMedia(video.poster) });
-const still = (video: Video) => ({ url: video.poster, width: video.width, height: video.height, unoptimized: protectedMedia(video.poster) });
+const still = (video: Video) => ({
+  url: video.poster,
+  width: video.width,
+  height: video.height,
+  unoptimized: protectedMedia(video.poster),
+  filmstrip: video.filmstrip?.map(frame => ({ ...frame, unoptimized: protectedMedia(frame.url) })),
+});
 
 function ProofMedia({ asset, label, ui, locale, result = false }: { asset: CapabilityDemoAsset; label: string; result?: boolean } & Pick<Props, 'ui' | 'locale'>) {
   const protectedSource = asset.src.startsWith('/api/preview-media/');
