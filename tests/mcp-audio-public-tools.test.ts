@@ -110,6 +110,8 @@ test('the production defaults publish Audio guidance for both MCP profiles', asy
       assert.match(guidance, /video-backed mode with an owned source_video/i);
       assert.match(guidance, /musicEnabled=false/i);
       assert.match(guidance, /exportAudioFile=true/i);
+      assert.match(guidance, /dialogue and singing/i);
+      assert.match(guidance, /music and voice-over are separate layers/i);
       assert.match(guidance, /explicit approval/i);
       assert.ok(Buffer.byteLength(guidance) <= 2_000);
       const settings = (tools.get('prepare_audio_generation')!.inputSchema.properties?.settings as {

@@ -14,6 +14,7 @@ import {
   AUDIO_SEED_AUDIO_SAMPLE_RATE_VALUES,
   AUDIO_SEED_AUDIO_VOICE_VALUES,
   AUDIO_SFX_DURATION_OPTIONS_SEC,
+  AUDIO_SFX_MAX_PROMPT_LENGTH,
   AUDIO_VOICE_DELIVERY_VALUES,
   AUDIO_VOICE_GENDER_VALUES,
   AUDIO_VOICE_PROFILE_VALUES,
@@ -107,7 +108,8 @@ export function buildAudioCreationRequest(intent: AudioCreationIntent, draft: Au
 export function isAudioDraftReady(intent: AudioCreationIntent, draft: AudioCreationDraft) {
   if (intent === 'voice') return draft.script.trim().length > 0 && draft.script.length <= 5000;
   if (intent === 'song') return draft.prompt.trim().length >= 10 && draft.prompt.length <= 2000 && draft.lyrics.trim().length > 0 && draft.lyrics.length <= 3500;
-  return draft.prompt.trim().length > 0 && draft.prompt.length <= 2000 && draft.durationSec >= 3 && draft.durationSec <= (intent === 'sfx' ? 30 : 184);
+  const maxPromptLength = intent === 'sfx' ? AUDIO_SFX_MAX_PROMPT_LENGTH : 2000;
+  return draft.prompt.trim().length > 0 && draft.prompt.length <= maxPromptLength && draft.durationSec >= 3 && draft.durationSec <= (intent === 'sfx' ? 30 : 184);
 }
 
 /** Persist canonical audio identity, never temporary transport grants. */

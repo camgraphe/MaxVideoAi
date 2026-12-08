@@ -36,7 +36,7 @@ export const DEFAULT_AUDIO_WORKSPACE_COPY = {
       description: 'Seed Audio narration as an audio file.',
     },
     cinematic: {
-      label: 'Cinematic',
+      label: 'Synchronized effects',
       description: 'Sound effects synchronized to your video.',
     },
     cinematic_voice: {
@@ -192,6 +192,16 @@ export const DEFAULT_AUDIO_WORKSPACE_COPY = {
       spanish: 'ES',
       german: 'DE',
     } satisfies Record<AudioLanguage, string>,
+    soundtrackContents: {
+      title: 'Render contents',
+      effects: 'Synchronized effects',
+      musicOn: 'Music on',
+      musicOff: 'Music off',
+      voiceOn: 'Voice-over added',
+      voiceOff: 'No voice-over',
+      sourceDialogueOff: 'Source dialogue excluded',
+      singingOff: 'Singing excluded from effects',
+    },
     musicToggle: {
       label: 'Music',
       description: 'Add a music bed to the video.',

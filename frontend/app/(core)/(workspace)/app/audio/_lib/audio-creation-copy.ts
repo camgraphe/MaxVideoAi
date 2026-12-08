@@ -1,4 +1,7 @@
+import { AUDIO_SFX_MODEL_LABEL } from '@/lib/audio-generation';
+
 const en = {
+  sfxPromptHint: 'Describe the sound. For effects alone, specify no music, dialogue or singing.',
   stability: 'Stability', similarity: 'Voice similarity', previewUnavailable: 'This voice sample is unavailable. Choose another voice or try again.',
   previewHint: 'Official voice sample. Your generated delivery may differ.',
   accentLabels: { american: 'American', british: 'British', australian: 'Australian' },
@@ -6,7 +9,7 @@ const en = {
   deliveryLabels: { natural: 'Natural', cinematic: 'Cinematic', trailer: 'Trailer', intimate: 'Intimate' }, profileLabels: { balanced: 'Balanced', warm: 'Warm', bright: 'Bright', deep: 'Deep' }, genderLabels: { female: 'Feminine', male: 'Masculine', neutral: 'Neutral' },
   library: 'Choose from Media', close: 'Close', select: 'Select', emptyLibrary: 'No saved audio.', import: 'Import',
   musicClip: 'Lyria 3 Clip', musicClipMeta: '30 sec', musicPro: 'Lyria 3 Pro', musicProMeta: 'up to 3m04',
-  models: { voiceEleven: 'Eleven v4', voiceMinimax: 'MiniMax Speech-02 HD', voiceSeed: 'Seed Audio 1.0', song: 'MiniMax Music 2.6', sfx: 'ElevenLabs SFX v3', ambience: 'Stable Audio 2.5' },
+  models: { voiceEleven: 'Eleven v4', voiceMinimax: 'MiniMax Speech-02 HD', voiceSeed: 'Seed Audio 1.0', song: 'MiniMax Music 2.6', sfx: AUDIO_SFX_MODEL_LABEL, ambience: 'Stable Audio 2.5' },
   title: 'Audio', subtitle: 'Give your idea a sound.',
   intents: { voice: ['Voice over', 'A voice for your words'], music: ['Instrumental', 'Music without vocals'], song: ['Song', 'Lyrics, sung to music'], sfx: ['Sound effects', 'An impact. A gesture. A detail.'], ambience: ['Ambiences', 'A place you can hear'] },
   video: 'Soundtrack a video', videoTiming: 'Synchronize with a video', back: 'Create audio', script: 'Your script', prompt: 'Describe the sound', style: 'Musical direction', lyrics: 'Lyrics',
@@ -19,6 +22,7 @@ const en = {
 };
 type Copy = typeof en;
 const fr: Copy = { ...en,
+  sfxPromptHint: 'Décrivez le son. Pour des bruitages seuls, précisez « sans musique, dialogue ni chant ».',
   stability: 'Stabilité', similarity: 'Fidélité à la voix', previewUnavailable: 'Cet extrait est indisponible. Choisissez une autre voix ou réessayez.',
   previewHint: 'Extrait officiel de la voix. L’interprétation générée peut varier.',
   accentLabels: { american: 'Américain', british: 'Britannique', australian: 'Australien' },
@@ -33,6 +37,7 @@ const fr: Copy = { ...en,
   model: 'Modèle', voice: 'Voix', language: 'Langue', duration: 'Durée', tempo: 'Tempo', options: 'Réglages de voix', speed: 'Vitesse', volume: 'Volume', pitch: 'Hauteur', reference: 'Référence vocale', addReference: 'Ajouter une référence audio', remove: 'Retirer', referenceHint: 'MP3 ou WAV · 30 s / 10 Mo maximum', auto: 'Automatique', fullSong: 'Morceau complet · la durée suit les paroles', ambienceHint: 'Fond continu. Une boucle parfaite n’est pas garantie.', seedHint: 'Voix prédéfinies et référence audio.', minimaxHint: 'Lecture de votre script. Tarif par caractère.', generate: 'Générer', quoteLoading: 'Actualisation du prix…', quoteIdle: 'Complétez votre idée pour voir le prix', quoteError: 'Prix indisponible', retry: 'Réessayer', currentPrice: 'Prix actuel', signIn: 'Se connecter pour générer', saved: 'Brouillon enregistré sur cet appareil', unsaved: 'Brouillon conservé dans cette session', listen: 'Écouter', empty: 'Votre prochain son commence ici', emptyHint: 'Créez, écoutez, puis ajoutez-le à votre projet.', generating: 'Création de votre audio…', generatingHint: 'Vous pouvez continuer à écrire.', failed: 'La création audio a échoué', download: 'Télécharger l’original', reuse: 'Réutiliser les réglages', history: 'Créations récentes', historyHint: 'Sélectionnez un clip pour le charger dans le lecteur.', selected: 'Sélectionné', details: 'Détails', measured: 'Durée mesurée', requested: 'Durée demandée', output: 'Audio original', preview: 'Écouter la voix', stop: 'Arrêter', loading: 'Chargement…', error: 'Une erreur est survenue. Réessayez.', uploadError: 'Choisissez un MP3 ou WAV de 30 secondes et 10 Mo maximum.', loadingHistory: 'Chargement des créations…', emptyHistory: 'Vos créations audio apparaîtront ici.',
 };
 const es: Copy = { ...en,
+  sfxPromptHint: 'Describe el sonido. Si solo quieres efectos, indica «sin música, diálogo ni canto».',
   stability: 'Estabilidad', similarity: 'Similitud de voz', previewUnavailable: 'Esta muestra no está disponible. Elige otra voz o vuelve a intentarlo.',
   previewHint: 'Muestra oficial de la voz. La interpretación generada puede variar.',
   accentLabels: { american: 'Estadounidense', british: 'Británico', australian: 'Australiano' },

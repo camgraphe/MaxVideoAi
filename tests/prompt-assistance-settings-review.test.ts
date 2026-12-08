@@ -141,7 +141,10 @@ test('the video app guide describes only the available settings review path and 
  assert.match(video,/never promise.*Review & use/i);
  const image=promptAssistanceAppGuide('image');
  assert.match(image,/only aspect ratio/i);assert.match(image,/text-to-image.*without references or a mask/i);assert.match(image,/If Review & use is available/);assert.match(image,/Use with current settings/);
- assert.ok(!promptAssistanceAppGuide('audio').includes('Review & use'));
+ const audio=promptAssistanceAppGuide('audio');
+ assert.ok(!audio.includes('Review & use'));
+ assert.match(audio,/music.*dialogue.*singing/i);
+ assert.match(audio,/voice.?over.*separat/i);
 });
 
 for(const reviewed of [false,true])test(`successful ${reviewed?'reviewed':'ordinary'} application keeps ordinary Apply without rebasing review proof`,()=>{

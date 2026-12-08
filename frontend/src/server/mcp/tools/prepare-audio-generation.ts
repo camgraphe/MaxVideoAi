@@ -102,6 +102,7 @@ export function registerPrepareAudioGenerationTool(
           : 'Use this to validate one complete Audio request and save an exact short-lived quote without debiting the wallet or contacting a provider.',
         'Read list_audio_capabilities first for a currently available mode, exact settings and owned reference roles.',
         'For synchronized effects, use a video-backed mode with an owned source_video. Where supported, set musicEnabled=false for effects without music and exportAudioFile=true for a separate audio file.',
+        'The synchronized effects track excludes source dialogue and singing. Music and voice-over are separate layers. Confirm the layers with the user when unclear.',
         'Supply settings.mood when the selected mode marks mood.required; choose an allowed value matching the request or ask if unclear.',
         'For existing media, use an exact assetId returned by list_media (match sourceJobId when a generation is named). Never invent a job-output outputId such as original or 0; use only returned IDs.',
         profile === 'openai-directory'

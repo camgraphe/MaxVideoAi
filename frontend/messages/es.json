@@ -4624,7 +4624,7 @@
           "description": "Narración de Seed Audio como archivo de audio."
         },
         "cinematic": {
-          "label": "Cinemático",
+          "label": "Efectos sincronizados",
           "description": "Efectos sonoros sincronizados con tu vídeo."
         },
         "cinematic_voice": {
@@ -4779,6 +4779,16 @@
           "french": "FR",
           "spanish": "ES",
           "german": "DE"
+        },
+        "soundtrackContents": {
+          "title": "Contenido del resultado",
+          "effects": "Efectos sincronizados",
+          "musicOn": "Música activada",
+          "musicOff": "Música desactivada",
+          "voiceOn": "Voz en off añadida",
+          "voiceOff": "Sin voz en off",
+          "sourceDialogueOff": "Diálogo original excluido",
+          "singingOff": "Canto excluido de los efectos"
         },
         "musicToggle": {
           "label": "Música",

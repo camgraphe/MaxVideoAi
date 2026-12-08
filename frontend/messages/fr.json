@@ -4632,7 +4632,7 @@
           "description": "Narration Seed Audio en fichier audio."
         },
         "cinematic": {
-          "label": "Cinématique",
+          "label": "Effets synchronisés",
           "description": "Effets sonores synchronisés avec votre vidéo."
         },
         "cinematic_voice": {
@@ -4787,6 +4787,16 @@
           "french": "FR",
           "spanish": "ES",
           "german": "DE"
+        },
+        "soundtrackContents": {
+          "title": "Contenu du rendu",
+          "effects": "Bruitages synchronisés",
+          "musicOn": "Musique activée",
+          "musicOff": "Musique désactivée",
+          "voiceOn": "Voix off ajoutée",
+          "voiceOff": "Sans voix off",
+          "sourceDialogueOff": "Dialogues source écartés",
+          "singingOff": "Chant exclu des bruitages"
         },
         "musicToggle": {
           "label": "Musique",
