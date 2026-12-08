@@ -30,6 +30,7 @@ export function ProcessingOverlay({
   className,
   tileIndex,
   tileCount,
+  engineId,
   observation,
   startedAt,
   etaSeconds,
@@ -61,7 +62,7 @@ export function ProcessingOverlay({
           {state === 'error' || (typeof tileCount === 'number' && tileCount > 1) ? <span className="processing-overlay__title text-xs font-semibold" role="presentation">
             {state === 'error' ? processingCopy.errorTitle : processingCopy.takeLabel.replace('{current}', String(tileIndex)).replace('{total}', String(tileCount))}
           </span> : null}
-          {state !== 'error' ? <GenerationPendingStatus observation={observation} startedAt={startedAt} etaSeconds={etaSeconds} etaSource={etaSource} /> : null}
+          {state !== 'error' ? <GenerationPendingStatus engineId={engineId} observation={observation} startedAt={startedAt} etaSeconds={etaSeconds} etaSource={etaSource} /> : null}
           {resolvedMessage ? (
             <span className="processing-overlay__message text-[12px]">{resolvedMessage}</span>
           ) : null}

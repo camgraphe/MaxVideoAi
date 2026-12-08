@@ -34,6 +34,7 @@ export type SelectedVideoPreview = {
   mediaReadAccess?: JobMediaReadAccess;
   playbackVideoUrl?: string;
   lastFrameUrl?: string;
+  engineId?: string;
   startedAt?: number;
   localKey?: string;
   batchId?: string;
@@ -123,6 +124,7 @@ export function mapSelectedPreviewToGroup(
     aspect: toVideoAspect(preview.aspectRatio),
     thumb: preview.thumbUrl ?? undefined,
     jobId: preview.id ?? itemId,
+    engineId: preview.engineId,
     meta: {
       mediaType: preview.videoUrl ? 'video' : 'image',
       prompt: preview.prompt,

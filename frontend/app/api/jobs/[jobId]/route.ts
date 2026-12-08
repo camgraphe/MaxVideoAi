@@ -26,6 +26,7 @@ import { VISITOR_WORKSPACE_ENABLED } from '@/lib/visitor-access';
 import { getVisitorImageLikeJob, getVisitorStarterJob } from '@/server/visitor-workspace';
 import { deriveJobSurface } from '@/lib/job-surface';
 import { updateJobFromFalWebhook } from '@/server/fal-webhook-handler';
+import { readHappyWanFalQueueTimeout } from '@/server/fal-webhook-status';
 import { applyOutputsToJobPayload, listJobOutputsByJobIds, upsertLegacyJobOutputs } from '@/server/media-library';
 import type { JobOutputRecord } from '@/server/media-library-records';
 import { readOrRepairJobDetailOutputs, withJobDetailReadAccess } from '../_lib/jobs-detail-media';
@@ -234,6 +235,14 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
       if (!statusInfo) statusCheckDegraded = true;
       if (statusInfo) {
         await pollClaim.checked();
+        const confirmedTimeout = readHappyWanFalQueueTimeout(job.engine_id, job.provider_job_id, statusInfo);
+        if (confirmedTimeout) {
+          await updateJobFromFalWebhook(confirmedTimeout);
+          const latest = await readOwnedGenerationRecord({ userId, jobId });
+          return latest
+            ? await jobJson(mapGenerationStatusRecordToWeb(latest))
+            : json({ ok: false, error: 'Not found' }, { status: 404 });
+        }
         const state = typeof statusInfo.status === 'string' ? statusInfo.status.toUpperCase() : undefined;
         providerCompleted = Boolean(state && FAL_COMPLETED_STATES.has(state));
         const queueResult =
