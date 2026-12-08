@@ -1,6 +1,5 @@
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -9,7 +8,6 @@ import { GALLERY_HOVER_PROFILE as profile } from '@/lib/gallery-hover-preview';
 import { ensureExecutableFfmpegPath } from '@/server/ffmpeg-runtime';
 
 const exec = promisify(execFile);
-const requireForRuntime = createRequire(import.meta.url);
 const MAX_SOURCE_BYTES = 80 * 1024 ** 2;
 const INPUT_FLAGS = ['-protocol_whitelist', 'file,pipe', '-format_whitelist', 'mov,matroska,webm'];
 export const HOVER_PREVIEW_PREPARATION_MS = 15_000;
@@ -26,9 +24,9 @@ type VideoStream = {
 export async function encodeGalleryHoverPreview(
   data: Buffer,
   signal: AbortSignal,
-  ffmpegPath = process.env.PUBLIC_VIDEO_FFMPEG_PATH || requireForRuntime('@ffmpeg-installer/ffmpeg').path as string,
+  ffmpegPath = process.env.PUBLIC_VIDEO_FFMPEG_PATH || undefined,
 ): Promise<Buffer | null> {
-  if (!data.length || data.length > MAX_SOURCE_BYTES || !ffprobe.path || !ffmpegPath) return null;
+  if (!data.length || data.length > MAX_SOURCE_BYTES || !ffprobe.path || ffmpegPath === '') return null;
   const dir = await mkdtemp(join(tmpdir(), 'mv-gallery-hover-'));
   const input = join(dir, 'original');
   const output = join(dir, 'hover.mp4');
@@ -49,7 +47,8 @@ export async function encodeGalleryHoverPreview(
     const sourceFps = frames / seconds;
     if (!Number.isFinite(sourceFps) || sourceFps < 8 || sourceFps > 120) return null;
     const wideRate = Math.min(profile.maxFps, sourceFps);
-    const ffmpeg = await ensureExecutableFfmpegPath(ffmpegPath);
+    const binary = ffmpegPath ?? (await import('@ffmpeg-installer/ffmpeg')).default.path;
+    const ffmpeg = await ensureExecutableFfmpegPath(binary);
     const passes = [
       { edge: profile.maxEdge, fps: wideRate, rateControl: ['-crf', '30'] },
       { edge: profile.maxEdge, fps: wideRate, rateControl: ['-crf', '34'] },
