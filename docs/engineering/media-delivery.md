@@ -230,7 +230,11 @@ The protected HappyWan review derives its total and pagination from the complete
 private family playlist on the isolated Preview branch. The media endpoint looks
 up its exact review ID inside that playlist. An owned native Fal output joins
 the family review after a measured original, matched poster and loop, and an
-editorial label are available. The response carries same-origin review URLs.
+editorial label are available. The watch page and overlay share the reader
+projection. Exact recorded prompts and settings come from the playlist member.
+Typed references must still match a ready asset owned by the account and are
+served under the same protected, same-origin media route. Text draft reuse
+requires an authenticated Workspace request and an explicit text remix.
 
 Family metadata uses route-local `selectFamilyMetadataVideo` to read the first
 playlist item through `listExampleFamilyPage`, independently of URL sort/page.

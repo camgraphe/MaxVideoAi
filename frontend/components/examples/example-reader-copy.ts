@@ -11,7 +11,7 @@ export function readerCopy(locale: string) {
     proposedNote: 'Ces propositions texte vers vidéo utilisent leurs propres réglages ; elles ne reprennent pas tous les réglages du rendu original.',
     priceNote: 'Vérifiez le prix final dans l’app avant de générer.', use: 'Utiliser ce modèle', useShort: 'Ouvrir l’app', estimate: 'Estimé / vidéo', current: 'Utilisé pour cette vidéo',
     prompt: 'Prompt', copy: 'Copier le prompt', copied: 'Prompt copié', copyError: 'Copie indisponible. Vous pouvez sélectionner le prompt ci-dessous.', manualCopy: 'Prompt à copier manuellement', expand: 'Voir tout le prompt', collapse: 'Réduire',
-    watch: 'Voir la page de cette vidéo', model: 'Découvrir le modèle', sources: 'Images de référence', navError: 'Impossible de charger la suite. Réessayez.', reader: 'Lecteur vidéo', playbackError: 'Lecture indisponible. Réessayez.',
+    watch: 'Voir la page de cette vidéo', model: 'Découvrir le modèle', sources: 'Images de référence', mediaSources: 'Médias de référence', navError: 'Impossible de charger la suite. Réessayez.', reader: 'Lecteur vidéo', playbackError: 'Lecture indisponible. Réessayez.',
   } : locale === 'es' ? {
     close: 'Cerrar el reproductor', previous: 'Vídeo anterior', next: 'Vídeo siguiente', loading: 'Abriendo el vídeo…', error: 'Este vídeo no está disponible por el momento.', retry: 'Reintentar',
     play: 'Reproducir vídeo', pause: 'Pausa', mute: 'Silenciar', unmute: 'Activar sonido', fullscreen: 'Pantalla completa', timeline: 'Posición del vídeo', quality: 'Calidad', original: 'Original',
@@ -24,7 +24,7 @@ export function readerCopy(locale: string) {
     proposedNote: 'Estas propuestas de texto a vídeo usan sus propios ajustes; no reproducen todos los ajustes del vídeo original.',
     priceNote: 'Revisa el precio final en la app antes de generar.', use: 'Usar este modelo', useShort: 'Abrir app', estimate: 'Estimado / vídeo', current: 'Usado en este vídeo',
     prompt: 'Prompt', copy: 'Copiar prompt', copied: 'Prompt copiado', copyError: 'No se pudo copiar. Selecciona el prompt a continuación.', manualCopy: 'Prompt para copiar manualmente', expand: 'Ver el prompt completo', collapse: 'Reducir',
-    watch: 'Ver la página de este vídeo', model: 'Descubrir el modelo', sources: 'Imágenes de referencia', navError: 'No se pudo cargar el siguiente vídeo. Reintenta.', reader: 'Reproductor de vídeo', playbackError: 'Vídeo no disponible. Reintenta.',
+    watch: 'Ver la página de este vídeo', model: 'Descubrir el modelo', sources: 'Imágenes de referencia', mediaSources: 'Medios de referencia', navError: 'No se pudo cargar el siguiente vídeo. Reintenta.', reader: 'Reproductor de vídeo', playbackError: 'Vídeo no disponible. Reintenta.',
   } : {
     close: 'Close video player', previous: 'Previous video', next: 'Next video', loading: 'Opening video…', error: 'This video is unavailable right now.', retry: 'Try again',
     play: 'Play video', pause: 'Pause', mute: 'Mute', unmute: 'Unmute', fullscreen: 'Full screen', timeline: 'Video position', quality: 'Quality', original: 'Original',
@@ -37,7 +37,7 @@ export function readerCopy(locale: string) {
     proposedNote: 'These text-to-video proposals use their own settings; they do not reproduce every original render setting.',
     priceNote: 'Review the final price in the app before generating.', use: 'Use this model', useShort: 'Open app', estimate: 'Estimated / video', current: 'Used for this video',
     prompt: 'Prompt', copy: 'Copy prompt', copied: 'Prompt copied', copyError: 'Copy unavailable. Select the full prompt below.', manualCopy: 'Prompt for manual copying', expand: 'Show full prompt', collapse: 'Show less',
-    watch: 'View this video’s page', model: 'Explore the model', sources: 'Reference images', navError: 'Could not load more videos. Try again.', reader: 'Video player', playbackError: 'Playback unavailable. Try again.',
+    watch: 'View this video’s page', model: 'Explore the model', sources: 'Reference images', mediaSources: 'Reference media', navError: 'Could not load more videos. Try again.', reader: 'Video player', playbackError: 'Playback unavailable. Try again.',
   };
 }
 export type ReaderCopy = ReturnType<typeof readerCopy>;

@@ -1,6 +1,6 @@
 import { hasPublishedRecreationSnapshot } from '../_lib/workspace-shared-video-snapshot';
 import { writeParkedSources } from '../_lib/workspace-parked-source';
-import { buildExampleRecreationSnapshot } from '../_lib/workspace-example-recreation';
+import { buildExampleRecreationSnapshot, getWorkspaceExampleSourceHref } from '../_lib/workspace-example-recreation';
 import { useWorkspaceAssetLifetime } from './useWorkspaceAssetLifetime';
 import { useWorkspaceUploadOperation } from './useWorkspaceUploadOperation';
 import { saveAssetToLibrary } from '@/lib/api-assets';
@@ -675,7 +675,7 @@ export function useWorkspaceVideoSettings({
     let cancelled = false;
     (async () => {
       try {
-        const res = await authFetch(`/api/videos/${encodeURIComponent(fromVideoId)}`, {
+        const res = await authFetch(getWorkspaceExampleSourceHref(fromVideoId, searchString), {
           cache: 'no-store',
         });
         if (!res.ok) throw new Error('Shared video request failed');

@@ -15,6 +15,7 @@ test('video GET preserves public sharing and limits private videos to their owne
     video: null as Record<string, unknown> | null,
     personalVideo: null as Record<string, unknown> | null, isAdmin: false,
     seoVideo: null as Record<string, unknown> | null, seoReads: 0, outputReads: 0,
+    reviewSource: null as Record<string, unknown> | null, reviewReads: 0,
     selections: [] as Array<{ modelSlug: string; jobId: string; referenceImages: string[] }>,
   };
   const globals = globalThis as typeof globalThis & { __videoReadFixture?: typeof fixture };
@@ -32,6 +33,7 @@ test('video GET preserves public sharing and limits private videos to their owne
         '@/server/media-library/job-video-read-access': 'export async function projectOwnedJobVideoReadAccess(userId,job){return {readAccessOwnerId:userId,accessUrl:job.videoUrl+"?grant=fixture"};}',
         '@/server/videos': 'export async function getVideoById(){return globalThis.__videoReadFixture.video;} export async function getPersonalVideoById(){return globalThis.__videoReadFixture.personalVideo;} export async function getSeoVideoById(){globalThis.__videoReadFixture.seoReads++;return globalThis.__videoReadFixture.seoVideo;} export async function updateVideoIndexableForUser(){throw new Error("No writes in GET tests");}',
         '@/server/admin': 'export async function isUserAdmin(){return globalThis.__videoReadFixture.isAdmin;}',
+        '@/server/happywan-gallery-review-watch': 'export async function readHappyWanReviewWorkspaceSource(){globalThis.__videoReadFixture.reviewReads++; return globalThis.__videoReadFixture.reviewSource;}',
         '@/config/model-keyframe-demos.json': 'export default {get demos(){return globalThis.__videoReadFixture.selections;}};',
         '@/lib/supabase-ssr': 'export async function getRouteAuthContext(){globalThis.__videoReadFixture.authCalls++; return {userId:globalThis.__videoReadFixture.userId};}',
       };
@@ -44,6 +46,30 @@ test('video GET preserves public sharing and limits private videos to their owne
   const { GET } = requireFrontend(output) as { GET(req: Request, props: { params: Promise<{ videoId: string }> }): Promise<Response> };
   const request = () => GET(new Request('http://localhost/api/videos/example'), { params: Promise.resolve({ videoId: 'example' }) });
   const video = { id: 'example', userId: 'owner', visibility: 'public', indexable: true, prompt: 'Example prompt', videoUrl: 'https://example.test/video.mp4' };
+
+  await t.test('protected review source requires sign-in and explicit text recreation flags', async () => {
+    const id = 'hwr_' + '1'.repeat(32);
+    const read = (query: string) => GET(new Request(`https://preview.example/api/videos/${id}${query}`), { params: Promise.resolve({ videoId: id }) });
+    fixture.reviewSource = { id, prompt: 'Recorded prompt', engineId: 'happywan', generationMode: 't2v',
+      videoUrl: `/api/preview-media/happywan/gallery/${id}/original` };
+    fixture.userId = 'viewer';
+    for (const query of ['', '?remix=1&mode=ref2v', '?remix=1&mode=t2v&mode=v2v']) {
+      assert.equal((await read(query)).status, 404);
+    }
+    fixture.userId = null;
+    assert.equal((await read('?remix=1&mode=t2v')).status, 404);
+    assert.equal(fixture.reviewReads, 0);
+    fixture.userId = 'viewer';
+    const success = await read('?remix=1&mode=t2v');
+    assert.equal(success.status, 200);
+    assert.deepEqual(await success.json(), { ok: true, video: fixture.reviewSource });
+    assert.equal(success.headers.get('cache-control'), 'private, no-store');
+    assert.equal(success.headers.get('x-robots-tag'), 'noindex, nofollow');
+    fixture.reviewSource = null;
+    assert.equal((await read('?remix=1&mode=t2v')).status, 404);
+    assert.equal(fixture.reviewReads, 2);
+    fixture.userId = null;
+  });
 
   await t.test('public videos stay readable anonymously even when excluded from search', async () => {
     for (const indexable of [true, false]) {

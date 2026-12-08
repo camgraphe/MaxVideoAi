@@ -1,14 +1,16 @@
 import type { HappyWanReviewPart } from './happywan-gallery-review';
+import { happyWanReviewReferenceFormat } from './happywan-gallery-review-references';
 import { createSignedDownloadUrl } from './storage-read';
 
 const privateHeaders = {
   'Cache-Control': 'private, no-store',
   'X-Robots-Tag': 'noindex, nofollow',
   'X-Content-Type-Options': 'nosniff',
+  'Cross-Origin-Resource-Policy': 'same-origin',
   'Referrer-Policy': 'no-referrer',
 };
 type Method = 'GET' | 'HEAD';
-type Media = { key: string; kind: HappyWanReviewPart; size?: number };
+type Media = { key: string; kind: HappyWanReviewPart; size?: number } | { key: string; kind: 'reference'; size: number; mime: string };
 type Transport = { sign: (key: string, method: Method) => Promise<string>; fetch: typeof fetch };
 const defaultTransport: Transport = {
   sign: (key, method) => createSignedDownloadUrl(key, { method, expiresInSeconds: 30 }),
@@ -27,8 +29,10 @@ export async function streamHappyWanGalleryReviewMedia(
   const rawRange = method === 'GET' ? request.headers.get('range') : null;
   const requested = rawRange?.match(/^bytes=(?:(\d{1,12})-(\d{0,12})|-(\d{1,12}))$/);
   if (rawRange && !requested) return happyWanGalleryReviewError(416, media.size);
-  const mime = media.kind === 'poster' ? 'image/jpeg' : 'video/mp4';
-  const maxBytes = media.kind === 'original' ? 100 * 1024 * 1024 : 2 * 1024 * 1024;
+  const referenceFormat = media.kind === 'reference' ? happyWanReviewReferenceFormat(media.mime) : null;
+  if (media.kind === 'reference' && !referenceFormat) return happyWanGalleryReviewError(404);
+  const mime = media.kind === 'reference' ? media.mime : media.kind === 'poster' ? 'image/jpeg' : 'video/mp4';
+  const maxBytes = referenceFormat?.maxSize ?? (media.kind === 'original' ? 100 * 1024 * 1024 : 2 * 1024 * 1024);
   const matchesSize = (size: number) => Number.isSafeInteger(size) && size > 0 && size <= maxBytes && (media.size === undefined || size === media.size);
   try {
     const url = await transport.sign(media.key, method);

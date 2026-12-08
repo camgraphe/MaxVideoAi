@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { cache } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { isHappyWanGalleryReviewId } from '@/lib/happywan-gallery-review-paths';
@@ -6,6 +7,8 @@ import { readHappyWanReviewWatch } from '@/server/happywan-gallery-review-watch'
 import { getVideoWatchPageDataById } from '@/server/video-seo';
 import { prepareExampleWatchDetailContext } from '@/server/example-watch-detail-loader';
 import { getVideoCanonicalRedirectPath } from '@/lib/video-seo-canonical';
+import { LOCALE_COOKIE } from '@/lib/i18n/constants';
+import { resolveCookieLocale } from '@/lib/i18n/cookie-locale';
 import { VideoUnavailableState } from './_components/VideoUnavailableState';
 import { VideoWatchContent } from './_components/VideoWatchContent';
 import { buildMetaTitle, isRenderable } from './_lib/video-watch-page-utils';
@@ -14,7 +17,11 @@ import { buildVideoWatchMetadata } from './_lib/video-watch-metadata';
 type PageProps = { params: Promise<{ id: string }> };
 
 const getWatchPageData = cache(async (id: string) => getVideoWatchPageDataById(id, { includeRelated: false }));
-const getReviewWatchData = cache((id: string) => readHappyWanReviewWatch(id));
+const getReviewWatchData = cache(async (id: string) => {
+  const cookieStore = await cookies();
+  const locale = resolveCookieLocale(cookieStore.get(LOCALE_COOKIE)?.value, cookieStore.get('NEXT_LOCALE')?.value);
+  return readHappyWanReviewWatch(id, undefined, locale);
+});
 
 export const revalidate = 1800;
 

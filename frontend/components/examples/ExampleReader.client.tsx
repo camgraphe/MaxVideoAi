@@ -27,12 +27,14 @@ export default function ExampleReader({ id, locale, onClose, navigation, navigat
     setResult(null);
     dialogRef.current?.scrollTo?.(0, 0);
     const controller = new AbortController();
-    void fetch(`/api/examples/${encodeURIComponent(id)}`, { signal: controller.signal, cache: 'no-store' })
+    void fetch(`/api/examples/${encodeURIComponent(id)}`, {
+      signal: controller.signal, cache: 'no-store', headers: { 'x-example-locale': locale },
+    })
       .then(async response => { if (!response.ok) throw new Error('Unavailable'); return response.json() as Promise<{ detail: ExampleWatchDetail }>; })
       .then(({ detail }) => { if (!controller.signal.aborted && detail?.id === id) setResult({ id, detail, error: false }); })
       .catch(() => { if (!controller.signal.aborted) setResult({ id, detail: null, error: true }); });
     return () => controller.abort();
-  }, [id, retry, dialogRef]);
+  }, [id, locale, retry, dialogRef]);
   useEffect(() => {
     const dialog = dialogRef.current;
     // Navigation/retry can remove the focused control while fetching the next detail.

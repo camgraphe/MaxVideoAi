@@ -8,6 +8,9 @@ import type { GalleryVideo } from '../frontend/server/videos-normalization';
 import { shouldHandleLocale } from '../frontend/lib/middleware/routing-locale';
 import { HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX, isHappyWanGalleryReviewWatchPath } from '../frontend/lib/happywan-gallery-review-paths';
 import { buildGalleryOpening } from '../frontend/components/examples/examples-discovery-layout';
+import { getBaseEngines } from '../frontend/src/lib/engines';
+import { projectExampleWatchDetail } from '../frontend/server/example-watch-detail';
+import { buildExampleRecreationSnapshot, getWorkspaceExampleSourceHref } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-example-recreation';
 
 const approvedOrigin = 'https://maxvideoai-fixture-camgraphes-projects.vercel.app';
 const unrelatedDb = 'postgresql://fixture:fixture@unrelated-pooler.example.com/neondb?sslmode=require';
@@ -77,6 +80,80 @@ test('review films do not receive a fallback text-to-video price', async () => {
   assert.equal(quoteAttempted, false);
 });
 
+const reviewId = 'hwr_' + '7'.repeat(32);
+const reviewMedia = `/api/preview-media/happywan/gallery/${reviewId}`;
+const reviewVideo: GalleryVideo = {
+  id: reviewId, userId: 'private-test-owner', engineId: 'happywan', engineLabel: 'HappyWan', durationSec: 12,
+  prompt: 'A brass inspection booth, with a scratched nickel and a crumpled paper note.', promptExcerpt: 'One Good Note',
+  visibility: 'private', indexable: false, canUpscale: false, hasAudio: true, aspectRatio: '16:9', outputWidth: 1280, outputHeight: 720,
+  createdAt: '2026-12-08T00:26:28.000Z', videoUrl: `${reviewMedia}/original`, thumbUrl: `${reviewMedia}/poster`,
+  generationMode: 't2v', requestedResolution: '720p', finalPriceCents: 192, currency: 'USD',
+};
+const recordedText = { schemaVersion: 1, engineId: 'happywan', surface: 'video', inputMode: 't2v', prompt: reviewVideo.prompt,
+  core: { durationSec: 12, resolution: '720p', aspectRatio: '16:9', audio: true } };
+const reviewProjection = { watchHref: `/video/${reviewId}`, references: [], details: [], controls: [], textOnly: true };
+
+test('the authorized reader uses the exact text recipe and only creates a text draft', async () => {
+  const engines = getBaseEngines();
+  const video = { ...reviewVideo, settingsSnapshot: { ...recordedText, privateProof: 'retained-provider-receipt' } };
+  const detail = await projectExampleWatchDetail(video, null, async context => {
+    assert.equal(context.mode, 't2v');
+    assert.equal(context.referenceImageCount, 0);
+    return { totalCents: 192, currency: 'USD' };
+  }, engines, undefined, reviewProjection);
+  assert.ok(detail?.recreateHref);
+  assert.equal(detail.privatePreview, true);
+  assert.equal(detail.watchHref, reviewProjection.watchHref);
+  assert.equal(detail.title, reviewVideo.promptExcerpt);
+  assert.equal(detail.prompt, reviewVideo.prompt);
+  assert.equal(detail.requestedResolution, '720p');
+  assert.equal(detail.analyticsPath, null);
+  assert.deepEqual(detail.historicalCost, { amountCents: 192, currency: 'USD' });
+  assert.deepEqual(detail.scenario, { durationSec: 12, resolution: '720p', aspectRatio: '16:9', audio: true, mode: 't2v' });
+  assert.ok(detail.quotes.some(quote => quote.engineId === 'happywan' && quote.amountCents === 192 && !quote.changed.length));
+  for (const href of [detail.recreateHref, ...detail.quotes.map(quote => quote.href)]) {
+    const url = new URL(href, approvedOrigin);
+    assert.equal(url.searchParams.get('from'), reviewId);
+    assert.equal(url.searchParams.get('remix'), '1');
+    assert.equal(url.searchParams.get('mode'), 't2v');
+    assert.equal(getWorkspaceExampleSourceHref(reviewId, url.searchParams.toString()), `/api/videos/${reviewId}?remix=1&mode=t2v`);
+    const draft = buildExampleRecreationSnapshot({ ...reviewVideo, outputWidth: 1280, outputHeight: 720 }, url.searchParams.toString(), engines) as {
+      prompt: string; refs: { inputs: unknown[]; elements: unknown[] }; inputMode: string; meta: { source: string };
+    };
+    assert.equal(draft.prompt, reviewVideo.prompt);
+    assert.equal(draft.inputMode, 't2v');
+    assert.deepEqual(draft.refs, { inputs: [], elements: [] });
+    assert.deepEqual(draft.meta, { source: 'example-comparison' });
+    assert.ok(!href.includes(reviewVideo.prompt));
+  }
+  assert.doesNotMatch(JSON.stringify(detail), /private-test-owner|retained-provider-receipt/);
+  assert.equal(getWorkspaceExampleSourceHref(reviewId, 'remix=1&mode=t2v'), `/api/videos/${reviewId}`);
+  assert.equal(getWorkspaceExampleSourceHref('public-id', 'remix=1&mode=t2v'), '/api/videos/public-id');
+});
+
+test('private review keeps actual media inputs and does not synthesize a quote for a different workflow', async () => {
+  const reference = { key: 'reference-0', label: 'Source video', alt: 'Source video', kind: 'video' as const, url: `${reviewMedia}/reference-0` };
+  const options = { ...reviewProjection, references: [reference], textOnly: false };
+  for (const settings of [
+    { ...recordedText, inputMode: 'v2v', core: { ...recordedText.core, durationSec: null } },
+    { ...recordedText, core: { ...recordedText.core, durationSec: 25 } },
+  ]) {
+    let quoteAttempted = false;
+    const detail = await projectExampleWatchDetail({ ...reviewVideo, finalPriceCents: null,
+      settingsSnapshot: { ...settings, refs: { videoUrls: ['https://private.example/exact-source.mp4'] } } },
+    null, async () => { quoteAttempted = true; return { totalCents: 200, currency: 'USD' }; }, getBaseEngines(), undefined,
+    settings.inputMode === 't2v' ? { ...options, textOnly: true } : options);
+    assert.ok(detail);
+    assert.deepEqual(detail.references, [reference]);
+    assert.equal(detail.scenario, null);
+    assert.equal(detail.historicalCost, null);
+    assert.equal(detail.recreateHref, null);
+    assert.deepEqual(detail.quotes, []);
+    assert.equal(quoteAttempted, false);
+    assert.doesNotMatch(JSON.stringify(detail), /private\.example/);
+  }
+});
+
 test('protected review streams matched S3 ranges without disclosing the access grant or upstream headers', async () => {
   const grant = 'https://fixture.s3.amazonaws.com/secret-object?X-Amz-Signature=private';
   const range = new Request(`${approvedOrigin}/private`, { headers: { Range: 'bytes=0-3' } });
@@ -102,4 +179,24 @@ test('protected review streams matched S3 ranges without disclosing the access g
       'content-range': 'bytes 4-7/600000' } }),
   });
   assert.equal(wrong.status, 502);
+});
+
+test('a linked reference can only stream its recorded format and length', async () => {
+  const request = new Request(`${approvedOrigin}${reviewMedia}/reference-2`, { headers: { Range: 'bytes=0-3' } });
+  const reference = { key: 'allowed-audio', kind: 'reference' as const, size: 600_000, mime: 'audio/wav' };
+  const transport = {
+    sign: async (key: string) => {
+      assert.equal(key, 'allowed-audio');
+      return 'https://fixture.s3.amazonaws.com/only-source?signature=secret';
+    },
+    fetch: async () => new Response('RIFF', { status: 206, headers: { 'content-type': 'audio/wav', 'content-length': '4', 'content-range': 'bytes 0-3/600000' } }),
+  };
+  const response = await streamHappyWanGalleryReviewMedia(request, 'GET', reference, transport);
+  assert.equal(response.status, 206);
+  assert.equal(response.headers.get('content-type'), 'audio/wav');
+  assert.equal(response.headers.get('location'), null);
+  assert.equal(response.headers.get('cross-origin-resource-policy'), 'same-origin');
+  assert.equal(await response.text(), 'RIFF');
+  assert.equal((await streamHappyWanGalleryReviewMedia(request, 'GET', { ...reference, size: 5 }, transport)).status, 502);
+  assert.equal((await streamHappyWanGalleryReviewMedia(request, 'GET', { ...reference, mime: 'image/png' }, transport)).status, 502);
 });

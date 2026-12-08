@@ -2,11 +2,12 @@ import { createHash } from 'node:crypto';
 import { headers } from 'next/headers';
 import { query } from '@/lib/db';
 import { publicExampleGenerationMode, publicExampleRequestedResolution } from '@/lib/example-recreation';
-import { isHappyWanEngineId } from '@/lib/happywan';
+import { HAPPYWAN_MAX_REFERENCES, isHappyWanEngineId } from '@/lib/happywan';
 import { HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX, HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX, isHappyWanGalleryReviewId } from '@/lib/happywan-gallery-review-paths';
 import { EXTERNAL_FAL_IMPORT_ORIGIN } from './app-job-origin';
 import { HAPPYWAN_EXAMPLE_IMPORT_SCHEMA } from './marketing-media/snapshot';
 import { ownedMediaStorageKeyForUrl } from './storage-read';
+import { resolveHappyWanReviewReferences, type HappyWanReviewReference } from './happywan-gallery-review-references';
 import { listExampleFamilyPage } from './videos';
 import { paginateGalleryVideos, sortVideosByPreference, type ExampleSort } from './videos-examples';
 import type { GalleryVideo } from './videos-normalization';
@@ -44,6 +45,9 @@ type ReviewRow = {
   width: number; height: number; duration: string; duration_sec: number; created_at: Date | string;
   has_audio: boolean; aspect_ratio: string | null; matching_public_id: string | null;
   recorded_prompt: string | null; requested_resolution: string | null; generation_mode: string | null;
+  recorded_settings: Record<string, unknown> | null; recorded_input_count: number | null;
+  recorded_inputs: Parameters<typeof resolveHappyWanReviewReferences>[0];
+  recorded_price_cents: number | null; recorded_currency: string | null;
 };
 
 async function readReviewRows(slug: string, engineIds: string[], clipHash?: string, includeRecording = false) {
@@ -52,6 +56,20 @@ async function readReviewRows(slug: string, engineIds: string[], clipHash?: stri
       CASE WHEN $9::boolean AND $8::text IS NOT NULL THEN j.prompt END AS recorded_prompt,
       CASE WHEN $9::boolean AND $8::text IS NOT NULL THEN j.settings_snapshot#>>'{core,resolution}' END AS requested_resolution,
       CASE WHEN $9::boolean AND $8::text IS NOT NULL THEN j.settings_snapshot->>'inputMode' END AS generation_mode,
+      CASE WHEN $9::boolean AND $8::text IS NOT NULL AND j.settings_snapshot IS NOT NULL THEN jsonb_build_object(
+        'schemaVersion',j.settings_snapshot->'schemaVersion','surface',j.settings_snapshot->'surface',
+        'engineId',j.settings_snapshot->'engineId','inputMode',j.settings_snapshot->'inputMode',
+        'prompt',j.settings_snapshot->'prompt','negativePrompt',j.settings_snapshot->'negativePrompt',
+        'core',jsonb_build_object('durationSec',j.settings_snapshot#>'{core,durationSec}','resolution',j.settings_snapshot#>'{core,resolution}',
+          'aspectRatio',j.settings_snapshot#>'{core,aspectRatio}','audio',j.settings_snapshot#>'{core,audio}','fps',j.settings_snapshot#>'{core,fps}'),
+        'advanced',jsonb_build_object('seed',j.settings_snapshot#>'{advanced,seed}')) END AS recorded_settings,
+      CASE WHEN $9::boolean AND $8::text IS NOT NULL THEN
+        CASE COALESCE(jsonb_typeof(j.settings_snapshot#>'{refs,inputs}'),'null')
+          WHEN 'array' THEN jsonb_array_length(j.settings_snapshot#>'{refs,inputs}') WHEN 'null' THEN 0 END
+      END AS recorded_input_count,
+      CASE WHEN $9::boolean AND $8::text IS NOT NULL AND j.payment_status='paid_wallet' THEN j.final_price_cents END AS recorded_price_cents,
+      CASE WHEN $9::boolean AND $8::text IS NOT NULL AND j.payment_status='paid_wallet' THEN j.currency END AS recorded_currency,
+      recorded_refs.inputs AS recorded_inputs,
       CASE WHEN j.payment_status='external_not_billed' THEN a.size_bytes::text ELSE o.metadata#>>'{mediaFacts,original,sizeBytes}' END AS size_bytes,
       CASE WHEN j.payment_status='external_not_billed' THEN a.metadata->>'label' ELSE o.metadata->>'label' END AS name,
       o.metadata#>>'{mediaFacts,durationSec}' AS duration, public_copy.video_id AS matching_public_id
@@ -60,6 +78,17 @@ async function readReviewRows(slug: string, engineIds: string[], clipHash?: stri
     JOIN job_outputs o ON o.job_id=j.job_id AND o.user_id=j.user_id AND o.kind='video' AND o.position=0 AND o.status='ready'
     LEFT JOIN media_assets a ON a.source_job_id=j.job_id AND a.source_output_id=o.id AND a.user_id=j.user_id
       AND a.public_id=j.settings_snapshot#>>'{externalImport,videoAssetId}'
+    LEFT JOIN LATERAL (
+      SELECT jsonb_agg(jsonb_build_object('index',saved.position-1,'slotId',saved.input->>'slotId','kind',source.kind,
+        'mime',source.mime_type,'size',source.size_bytes,'url',source.url,'durationSec',saved.input->'durationSec') ORDER BY saved.position) AS inputs
+      FROM jsonb_array_elements(CASE WHEN $9::boolean AND $8::text IS NOT NULL
+        AND jsonb_typeof(j.settings_snapshot#>'{refs,inputs}')='array' THEN j.settings_snapshot#>'{refs,inputs}' ELSE '[]'::jsonb END)
+        WITH ORDINALITY AS saved(input,position)
+      JOIN media_assets source ON source.user_id=j.user_id AND source.public_id=saved.input->>'assetId'
+        AND source.url=saved.input->>'url' AND source.kind=saved.input->>'kind' AND source.mime_type=saved.input->>'type'
+        AND source.status='ready' AND source.deleted_at IS NULL
+      WHERE saved.position<=$10
+    ) recorded_refs ON $9::boolean AND $8::text IS NOT NULL
     LEFT JOIN LATERAL (
       SELECT m.video_id FROM marketing_media m
       JOIN playlist_items public_item ON public_item.video_id=m.video_id
@@ -91,17 +120,18 @@ async function readReviewRows(slug: string, engineIds: string[], clipHash?: stri
       AND EXISTS (SELECT 1 FROM playlists family JOIN playlist_items members ON members.playlist_id=family.id
         WHERE family.slug=$7 AND NOT family.is_public AND family.description=$2 AND family.created_by=p.created_by AND members.video_id=j.job_id)
     ORDER BY pi.order_index DESC, j.job_id`,
-  [slug, HAPPYWAN_REVIEW_PLAYLIST_MARKER, engineIds, EXTERNAL_FAL_IMPORT_ORIGIN, publicPlaylists, HAPPYWAN_EXAMPLE_IMPORT_SCHEMA, HAPPYWAN_FAMILY_REVIEW_PLAYLIST, clipHash ?? null, includeRecording]);
+  [slug, HAPPYWAN_REVIEW_PLAYLIST_MARKER, engineIds, EXTERNAL_FAL_IMPORT_ORIGIN, publicPlaylists, HAPPYWAN_EXAMPLE_IMPORT_SCHEMA, HAPPYWAN_FAMILY_REVIEW_PLAYLIST, clipHash ?? null, includeRecording, HAPPYWAN_MAX_REFERENCES]);
 }
 
 export type HappyWanReviewPart = 'original' | 'loop' | 'poster';
-type ReviewClip = {
+export type HappyWanReviewClip = {
   video: GalleryVideo;
   matchingPublicId: string | null;
   assets: Record<HappyWanReviewPart, { key: string; kind: HappyWanReviewPart; size?: number }>;
+  recording: { durationSec: number; inputCount: number | null; references: HappyWanReviewReference[] } | null;
 };
 
-function reviewClip(row: ReviewRow): ReviewClip | null {
+function reviewClip(row: ReviewRow): HappyWanReviewClip | null {
   const { user_id: userId } = row;
   const title = row.name?.trim();
   const size = Number(row.size_bytes);
@@ -117,11 +147,15 @@ function reviewClip(row: ReviewRow): ReviewClip | null {
       prompt: row.recorded_prompt ?? '', promptExcerpt: title, thumbUrl: `${src}/poster`, previewVideoUrl: `${src}/loop`, videoUrl: `${src}/original`,
       requestedResolution: publicExampleRequestedResolution(row.requested_resolution) ?? undefined,
       generationMode: publicExampleGenerationMode(row.generation_mode),
+      settingsSnapshot: row.recorded_settings ?? undefined,
+      finalPriceCents: row.recorded_price_cents ?? undefined, currency: row.recorded_currency ?? undefined,
       previewReviewHref: HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX + id, aspectRatio: row.aspect_ratio ?? undefined,
       outputWidth: row.width, outputHeight: row.height, createdAt: new Date(row.created_at).toISOString(),
       visibility: 'private', indexable: false, hasAudio: row.has_audio, canUpscale: false },
     matchingPublicId: row.matching_public_id,
     assets: { original: { key: original, kind: 'original', size }, poster: { key: poster, kind: 'poster' }, loop: { key: loop, kind: 'loop' } },
+    recording: row.recorded_settings ? { durationSec: duration, inputCount: row.recorded_input_count,
+      references: resolveHappyWanReviewReferences(row.recorded_inputs, row.generation_mode, userId) } : null,
   };
 }
 
@@ -140,7 +174,7 @@ export function mergeHappyWanGalleryReview<T extends { id: string; previewVideoU
   })];
 }
 
-async function readReviewPlaylist(slug: string, engines: string[], clipHash?: string, includeRecording = false): Promise<ReviewClip[]> {
+async function readReviewPlaylist(slug: string, engines: string[], clipHash?: string, includeRecording = false): Promise<HappyWanReviewClip[]> {
   return (await readReviewRows(slug, engines, clipHash, includeRecording)).flatMap(row => {
     const clip = reviewClip(row);
     return clip ? [clip] : [];

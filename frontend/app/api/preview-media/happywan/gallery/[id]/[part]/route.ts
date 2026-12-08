@@ -1,4 +1,5 @@
 import { canReadHappyWanGalleryReview, findHappyWanReviewClip, type HappyWanReviewPart } from '@/server/happywan-gallery-review';
+import { isHappyWanReviewReferencePart } from '@/server/happywan-gallery-review-references';
 import { happyWanGalleryReviewError, streamHappyWanGalleryReviewMedia } from '@/server/happywan-gallery-review-stream';
 
 export const runtime = 'nodejs';
@@ -11,10 +12,14 @@ const parts: readonly string[] = ['original', 'poster', 'loop'];
 async function respond(request: Request, { params }: Context, method: 'GET' | 'HEAD') {
   if (!await canReadHappyWanGalleryReview(request)) return happyWanGalleryReviewError(404);
   const { id, part } = await params;
-  if (!parts.includes(part)) return happyWanGalleryReviewError(404);
+  const referencePart = isHappyWanReviewReferencePart(part);
+  if (!referencePart && !parts.includes(part)) return happyWanGalleryReviewError(404);
   try {
-    const clip = await findHappyWanReviewClip(id);
-    return clip ? streamHappyWanGalleryReviewMedia(request, method, clip.assets[part as HappyWanReviewPart]) : happyWanGalleryReviewError(404);
+    const clip = await findHappyWanReviewClip(id, { includeRecording: referencePart });
+    if (!clip) return happyWanGalleryReviewError(404);
+    if (!referencePart) return streamHappyWanGalleryReviewMedia(request, method, clip.assets[part as HappyWanReviewPart]);
+    const reference = clip.recording?.references.find(candidate => candidate.part === part);
+    return reference ? streamHappyWanGalleryReviewMedia(request, method, { ...reference, kind: 'reference' }) : happyWanGalleryReviewError(404);
   } catch { return happyWanGalleryReviewError(503); }
 }
 
