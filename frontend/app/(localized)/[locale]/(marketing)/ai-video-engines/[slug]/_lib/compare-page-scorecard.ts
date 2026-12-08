@@ -131,8 +131,8 @@ export function buildComparisonMetrics({
       ...metric,
       leftValue: leftAssessment ? leftAssessment.score : metric.leftValue,
       rightValue: rightAssessment ? rightAssessment.score : metric.rightValue,
-      leftEstimated: leftAssessment ? leftAssessment.score !== null : leftScore?.reviewStatus === 'editorial-estimated',
-      rightEstimated: rightAssessment ? rightAssessment.score !== null : rightScore?.reviewStatus === 'editorial-estimated',
+      leftEstimated: !leftAssessment && leftScore?.reviewStatus === 'editorial-estimated',
+      rightEstimated: !rightAssessment && rightScore?.reviewStatus === 'editorial-estimated',
       ...(leftAssessment && { leftEvidence: leftAssessment.notes[activeLocale] }),
       ...(rightAssessment && { rightEvidence: rightAssessment.notes[activeLocale] }),
     };

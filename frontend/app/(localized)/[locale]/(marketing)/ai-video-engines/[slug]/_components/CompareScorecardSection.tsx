@@ -72,21 +72,11 @@ export function CompareScorecardSection({
       <div id="scores" className="compare-score-panel">
         <div className="compare-score-intro">
           <h2 className="text-xl font-semibold text-text-primary">
-            {withLaunchEditorialReview ? text.benchmarkDetails : copy.scoreTitle}
+            {copy.scoreTitle}
           </h2>
           <p>{text.subtitle}</p>
           <p className="compare-score-dates">{text.updated}: {leftName} {leftScoreUpdated ? <time dateTime={leftScoreUpdated}>{formatScoreDate(leftScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate} · {rightName} {rightScoreUpdated ? <time dateTime={rightScoreUpdated}>{formatScoreDate(rightScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate}</p>
           <BenchmarkMethodologyLink locale={activeLocale} />
-          {withLaunchEditorialReview ? <aside data-score-review="launch-editorial" className="mt-3 text-sm leading-6 text-text-secondary">
-            <p>{text.launchCriteria}</p>
-            <div className="flex flex-wrap gap-x-4">
-              {launchEditorialReviews.map(review => <Link key={review.modelSlug}
-                href={{ pathname: '/models/[slug]', params: { slug: review.modelSlug }, hash: 'examples' }}
-                className="text-brand underline underline-offset-2">
-                {text.launchEvidence} · {review.modelSlug === left.modelSlug ? leftName : rightName}
-              </Link>)}
-            </div>
-          </aside> : null}
           {[{ entry: left, review: leftScoreReview }, { entry: right, review: rightScoreReview }].map(({ entry, review }) => review ? (
             <aside key={entry.modelSlug} data-score-review="editorial-estimated" className="mt-3 text-sm leading-6 text-text-secondary">
               <p className="font-semibold">{formatEngineName(entry)} · {getBenchmarkScoreReviewCopy(activeLocale).label}</p>

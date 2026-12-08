@@ -1,7 +1,7 @@
 import type { AppLocale } from '@/i18n/locales';
 import { Circle, Diamond } from 'lucide-react';
 import type { CompareMetric } from '../_lib/compare-page-scorecard';
-import { formatLaunchReviewScore, SCORE_TEXT } from '../_lib/compare-score-copy';
+import { formatLaunchReviewScore } from '../_lib/compare-score-copy';
 
 const LABELS: Record<AppLocale, Record<string, string>> = {
   en: {
@@ -99,9 +99,8 @@ export function formatCompareScoreValue(value: number | null, missingLabel: stri
   return typeof value === 'number' && Number.isFinite(value) ? formatLaunchReviewScore(value, locale) : missingLabel;
 }
 
-function ScoreCell({ value, side, modelName, missingLabel, locale, estimated, evidence }: {
+function ScoreCell({ value, side, modelName, missingLabel, locale, estimated }: {
   estimated?: boolean;
-  evidence?: string;
   locale: AppLocale;
   value: number | null;
   side: 'left' | 'right';
@@ -109,17 +108,15 @@ function ScoreCell({ value, side, modelName, missingLabel, locale, estimated, ev
   missingLabel: string;
 }) {
   const valid = typeof value === 'number' && Number.isFinite(value);
-  const notEvaluated = !valid && Boolean(evidence);
   return (
     <td className={`compare-score-value compare-score-value--${side}`}>
       <div className="compare-score-cell">
         <span className="compare-score-mobile-name">{modelName}</span>
-        <span className={notEvaluated ? 'text-sm font-semibold text-text-secondary' : 'compare-score-number'}>
-          {estimated && valid ? '≈' : ''}{formatCompareScoreValue(value, notEvaluated ? SCORE_TEXT[locale].notEvaluated : missingLabel, locale)}
+        <span className="compare-score-number">
+          {estimated && valid ? '≈' : ''}{formatCompareScoreValue(value, missingLabel, locale)}
           {valid ? <small>/10</small> : null}
         </span>
-        {notEvaluated ? null : <span className="compare-score-track" aria-hidden="true"><span style={{ width: `${valid ? Math.max(0, Math.min(value, 10)) * 10 : 0}%` }} /></span>}
-        {evidence ? <span className="text-xs leading-snug text-text-secondary">{evidence}</span> : null}
+        <span className="compare-score-track" aria-hidden="true"><span style={{ width: `${valid ? Math.max(0, Math.min(value, 10)) * 10 : 0}%` }} /></span>
       </div>
     </td>
   );
@@ -142,8 +139,8 @@ export function CompareScoreGrid({ metrics, locale, leftName, rightName, missing
       </tr></thead>
       <tbody>{metrics.map((metric) => <tr key={metric.id}>
         <th scope="row"><strong>{labelCompareMetric(metric, locale)}</strong><small>{describeCompareMetric(metric, locale)}</small></th>
-        <ScoreCell estimated={metric.leftEstimated} evidence={metric.leftEvidence} value={metric.leftValue} side="left" modelName={leftName} missingLabel={missingLabel} locale={locale} />
-        <ScoreCell estimated={metric.rightEstimated} evidence={metric.rightEvidence} value={metric.rightValue} side="right" modelName={rightName} missingLabel={missingLabel} locale={locale} />
+        <ScoreCell estimated={metric.leftEstimated} value={metric.leftValue} side="left" modelName={leftName} missingLabel={missingLabel} locale={locale} />
+        <ScoreCell estimated={metric.rightEstimated} value={metric.rightValue} side="right" modelName={rightName} missingLabel={missingLabel} locale={locale} />
       </tr>)}</tbody>
     </table>
   );

@@ -115,14 +115,13 @@ test('the capabilities launch preserves historical Seedance scores and omits unr
   assert.equal(computeOverall(scores.get('happy-horse-1-1')), 8.3);
 });
 
-test('each reviewed comparison shows ten criteria with localized evidence and explicit gaps', async () => {
+test('each reviewed comparison uses the standard score cells and retains localized evidence', async () => {
   const scores = await loadEngineScores();
   const pairs = [
     mainPair, 'happywan-vs-wan-3', 'happywan-vs-happywan-prime', 'happy-horse-1-1-vs-happywan',
     'happywan-vs-seedance-2-5-flash', 'happywan-prime-vs-seedance-2-5', 'happywan-prime-vs-seedance-2-5-flash',
   ];
   const gaps = { happywan: ['speed_stability'], 'happywan-prime': ['text_ui_legibility', 'speed_stability'] };
-  const missingCopy = { en: 'Not evaluated', fr: 'Non évalué', es: 'Sin evaluar' };
   const speeds = { happywan: /392[.,]9/, 'happywan-prime': /127[.,]9/ };
   for (const slug of pairs) {
     const pair = resolveEngines(slug);
@@ -144,18 +143,20 @@ test('each reviewed comparison shows ten criteria with localized evidence and ex
         const document = new JSDOM(html).window.document;
         for (const [side, model, column] of [['left', left, 1], ['right', right, 2]] as const) {
           const cells = [...document.querySelectorAll('tbody tr')].map(row => row.children[column]);
+          assert.ok(cells.every(cell => cell.querySelector('.compare-score-cell')?.children.length === 3));
           if (model === 'happywan' || model === 'happywan-prime') {
-            assert.equal(metrics.filter(metric => metric[side === 'left' ? 'leftEstimated' : 'rightEstimated']).length, 10 - gaps[model].length);
+            assert.ok(cells.every(cell => !cell.textContent?.includes('≈')), model);
+            const evidence = side === 'left' ? 'leftEvidence' : 'rightEvidence';
             if (model === 'happywan') {
               const textIndex = metrics.findIndex(metric => metric.id === 'text_ui_legibility');
               assert.equal(metrics[textIndex][side === 'left' ? 'leftValue' : 'rightValue'], 8);
-              assert.match(cells[textIndex].textContent ?? '', /HOLD, CLEARED, ITEM 06/);
+              assert.match(metrics[textIndex][evidence] ?? '', /HOLD, CLEARED, ITEM 06/);
             }
             for (const id of gaps[model]) {
               const index = metrics.findIndex(metric => metric.id === id);
               assert.equal(metrics[index][side === 'left' ? 'leftValue' : 'rightValue'], null);
-              assert.ok(cells[index].textContent?.includes(missingCopy[locale]));
-              if (id === 'speed_stability') assert.match(cells[index].textContent ?? '', speeds[model]);
+              assert.equal(cells[index].querySelector('.compare-score-number')?.textContent, '—');
+              if (id === 'speed_stability') assert.match(metrics[index][evidence] ?? '', speeds[model]);
             }
           } else {
             const existing = scores.get(model);
