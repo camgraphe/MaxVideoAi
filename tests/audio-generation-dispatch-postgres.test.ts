@@ -5,6 +5,7 @@ import test from 'node:test';
 import { spawn, spawnSync } from 'node:child_process';
 import { setTimeout } from 'node:timers/promises';
 
+import { AUDIO_SFX_MODEL_ID } from '../frontend/src/lib/audio-generation';
 import { getDb, type QueryExecutor } from '../frontend/src/lib/db';
 import { ENV } from '../frontend/src/lib/env';
 import { MCP_OPENAI_DIRECTORY_RESOURCE_URL } from '../frontend/src/lib/mcp-host-routing';
@@ -127,7 +128,7 @@ test('Audio dispatch reserves and runs at most once against durable PostgreSQL s
   });
 
   for (const mode of ['site', 'worker'] as const) {
-    await t.test(`${mode} MCP confirmation recovers a 75-second MMAudio job after a 60-second transport cutoff`, { timeout: 10_000 }, async t => {
+    await t.test(`${mode} MCP confirmation recovers a 75-second sound effects job after a 60-second transport cutoff`, { timeout: 10_000 }, async t => {
       const directoryEnv = {
         NODE_ENV: 'production',
         VERCEL_ENV: 'production',
@@ -158,18 +159,18 @@ test('Audio dispatch reserves and runs at most once against durable PostgreSQL s
       const { principal, quote } = await seed(createPrepareAudioGenerationService(mcpConfig.accountUrl, { ...prepareDependencies, listCapabilities }));
       const providerStarted = Promise.withResolvers<string>();
       const providerFinished = Promise.withResolvers<void>();
-      const originalUrl = 'https://cdn.maxvideoai.com/generated/fixture-mmaudio.m4a';
+      const originalUrl = 'https://cdn.maxvideoai.com/generated/fixture-sfx.mp3';
       let submissions = 0;
       const executeSlowRun = async ({ jobId }: ReservedAudioRun) => {
         assert.equal(await updateAudioJob(jobId, { status: 'running', progress: 24 }), true);
         const output = await generateSoundDesignTrack({ durationSec: 8, mood: 'epic', intensity: 'standard', prompt: request.prompt }, {
           subscribe: async model => {
-            assert.equal(model, 'fal-ai/mmaudio-v2/text-to-audio');
+            assert.equal(model, AUDIO_SFX_MODEL_ID);
             submissions++;
             scheduled.push({ at: 75_000, fire: providerFinished.resolve });
             providerStarted.resolve(jobId);
             await providerFinished.promise;
-            return { requestId: 'fixture-mmaudio-request', data: { audio: { url: originalUrl } } };
+            return { requestId: 'fixture-sfx-request', data: { audio: { url: originalUrl } } };
           },
         });
         assert.equal(await completeAudioJob(jobId, { progress: 100, message: 'Complete', audioUrl: output.url }), true);
@@ -451,7 +452,7 @@ test('Audio dispatch reserves and runs at most once against durable PostgreSQL s
     const calls: string[] = [];
     t.mock.method(globalThis, 'fetch', async (input: URL | string, init?: RequestInit) => {
       const url = new URL(input);
-      assert.equal(url.href, 'https://queue.fal.run/fal-ai/mmaudio-v2/text-to-audio');
+      assert.equal(url.href, `https://queue.fal.run/${AUDIO_SFX_MODEL_ID}`);
       calls.push(init?.method ?? 'GET');
       return Response.json({}, { status: calls.length === 1 ? 503 : 422 });
     });

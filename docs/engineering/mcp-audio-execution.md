@@ -76,7 +76,7 @@ node scripts/run-postgres-tests.mjs pnpm exec tsx --tsconfig frontend/tsconfig.j
   tests/mcp-audio-services-postgres.test.ts tests/mcp-audio-site-runtime.test.ts
 ```
 
-The regression covers a 75-second simulated MMAudio run and a 60-second
+The regression covers a 75-second simulated ElevenLabs SFX run and a 60-second
 connector cutoff. It sends MCP requests through the directory profile, then
 recovers the same job from a fresh connection, including its original Audio
 link. It checks a single provider call and a single wallet debit for the test

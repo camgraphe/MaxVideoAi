@@ -41,8 +41,8 @@ const bundle = build({
     const mocks = {
       'next/navigation': `export const useSearchParams=()=>new URLSearchParams();export const usePathname=()=>'/app/audio';export const useRouter=()=>({replace:url=>{window.lastNavigation=url}});`,
       '@/hooks/useRequireAuth': `export const useRequireAuth=()=>({user:{id:'A'},loading:false});`,
-      '@/lib/i18n/I18nProvider': `export const useI18n=()=>({locale:'en',t:(_key,fallback)=>fallback});`,
-      '@/components/ui/Button': `export const ButtonLink=()=>null;`,
+      '@/lib/i18n/I18nProvider': `export const useI18n=()=>({locale:'en',t:(_key,fallback)=>fallback});export const useOptionalI18n=useI18n;`,
+      '@/components/ui/Button': `import React from 'react';export const ButtonLink=()=>null;export const Button=React.forwardRef((props,ref)=><button ref={ref} {...props}/>);`,
       './AudioLatestRendersRail': `export default()=>null;`,
       './_components/audio-generated-video-picker': `export const AudioGeneratedVideoPickerModal=()=>null;`,
       './_components/audio-workspace-composer-surface': `import React from'react';export const AudioWorkspaceComposerSurface=p=><><input type="file" ref={p.voiceInputRef} onChange={e=>void p.onVoiceFileSelect(e.target.files)}/><button onClick={()=>p.handlePackChange('voice_only')}>Voice</button><button onClick={()=>p.handlePackChange('music_only')}>Music</button><button onClick={()=>p.handleSelectLatestJob('saved-job')}>History</button><output data-busy={p.isUploadingVoice} data-pack={p.pack} data-music={p.musicEnabled} data-export-audio={p.exportAudioFile}>{p.voiceSample?.name}</output></>;`,
