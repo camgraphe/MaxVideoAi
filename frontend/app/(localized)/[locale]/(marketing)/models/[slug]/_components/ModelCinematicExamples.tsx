@@ -6,24 +6,24 @@ import type { ModelExamplesViewModel } from '../_lib/model-page-examples-view-mo
 import { ModelCinematicAsset, ModelCinematicPrompt } from './ModelCinematicAsset';
 import { ModelCinematicCompare, ModelCinematicCutout } from './ModelCinematicCompare.client';
 import { ModelCinematicGallery } from './ModelCinematicGallery.client';
-import { buildCinematicGalleryItems } from '../_lib/model-page-cinematic-gallery';
+import { buildCinematicGalleryItems, selectCinematicExampleItems, type CinematicGalleryItem } from '../_lib/model-page-cinematic-gallery';
 import { ModelCinematicDetailCrop } from './ModelCinematicZoom.client';
 import { imageEditorialPresetHref } from '@/lib/image/editorial-presets';
 import { ModelDecisionCopyButton } from './ModelDecisionCopyButton.client';
 import { ModelCinematicPreviewFilm } from './ModelCinematicPreviewFilm';
 import { isCinematicPreviewMediaUrl } from '../_lib/model-page-cinematic-editorial-review';
 
-export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVideos, galleryOnly = false, excludedJobId, sectionId }: {
+export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVideos, familyExamples = [], galleryOnly = false, excludedJobId, sectionId }: {
   presentation: CinematicPresentation; viewModel: ModelExamplesViewModel; hasRenderedVideos: boolean; galleryOnly?: boolean; excludedJobId?: string;
-  sectionId?: 'examples' | 'rendered-examples';
+  familyExamples?: CinematicGalleryItem[]; sectionId?: 'examples' | 'rendered-examples';
 }) {
   const { assets, examples, imageBriefs, ui } = presentation;
-  const galleryItems = hasRenderedVideos ? viewModel.decision.items.filter(item => item.id !== excludedJobId
-    && !presentation.media?.publicProofs?.some(proof => proof.jobId === item.id || proof.exampleVideoId === item.id)) : [];
+  const galleryItems = hasRenderedVideos ? selectCinematicExampleItems(presentation, viewModel.decision.items, excludedJobId) : [];
   const gallery = galleryItems.length === 0 ? examples.gallery : undefined;
-  const preview = gallery ? assets.find(asset => asset.id === gallery.previewAssetId) : undefined;
-  const emptyGallery = gallery && (preview || !gallery.previewLabel) ? gallery : undefined;
-  const showGallery = hasRenderedVideos && (galleryItems.length > 0 || !emptyGallery);
+  const familyGallery = gallery && familyExamples.length > 0 ? gallery : undefined;
+  const preview = gallery && !familyGallery ? assets.find(asset => asset.id === gallery.previewAssetId) : undefined;
+  const emptyGallery = gallery && !familyGallery && (preview || !gallery.previewLabel) ? gallery : undefined;
+  const showGallery = Boolean(familyGallery) || (hasRenderedVideos && (galleryItems.length > 0 || !emptyGallery));
   const proofPanels = galleryOnly ? [] : examples.panels.filter(panel => !panel.placement || panel.placement === 'examples');
   return <section id={sectionId ?? (galleryOnly ? 'rendered-examples' : 'examples')} className="cinema-examples" aria-label={examples.title ?? viewModel.section.title}>
     {viewModel.anchorId !== 'examples' && viewModel.anchorId !== 'rendered-examples' ? <span id={viewModel.anchorId} /> : null}
@@ -34,9 +34,9 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
         {viewModel.decision.examplesLinkHref ? <Link href={viewModel.decision.examplesLinkHref} prefetch={false} className="cinema-source-link" data-analytics-event="cta_click" data-analytics-cta-name="see_examples" data-analytics-cta-location="model_related" data-analytics-target-family="examples">{emptyGallery.linkLabel}<CinematicArrow /></Link> : null}
       </div>
     </div></div> : null}
-    {showGallery ? <ModelCinematicGallery title={viewModel.section.title}
-      items={buildCinematicGalleryItems(galleryItems, presentation.content.modelSlug, presentation.locale)} ui={ui}
-      examplesHref={viewModel.decision.examplesLinkHref} examplesLabel={viewModel.decision.viewAllLabel} /> : null}
+    {showGallery ? <ModelCinematicGallery title={familyGallery?.title ?? viewModel.section.title}
+      items={familyGallery ? familyExamples : buildCinematicGalleryItems(galleryItems, presentation.content.modelSlug, presentation.locale)} ui={ui}
+      examplesHref={viewModel.decision.examplesLinkHref} examplesLabel={familyGallery?.linkLabel ?? viewModel.decision.viewAllLabel} /> : null}
     {examples.source ? <div className="cinema-wrap cinema-examples-source">
       <p>{examples.provenance}</p>
       <a href={examples.source.href} className="cinema-source-link" target="_blank" rel="noopener noreferrer">{examples.source.label}<CinematicArrow direction="external" /></a>

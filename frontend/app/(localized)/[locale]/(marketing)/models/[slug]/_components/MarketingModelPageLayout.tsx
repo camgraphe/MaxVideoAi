@@ -13,6 +13,8 @@ import { ModelDecisionHeroSection } from './ModelDecisionHeroSection';
 import { ModelCinematicPage } from './ModelCinematicPage';
 import { parseModelCinematicContent } from '../_lib/model-page-cinematic-content';
 import { buildCinematicPresentation } from '../_lib/model-page-cinematic-data';
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { selectCinematicExampleItems } from '../_lib/model-page-cinematic-gallery';
 import { ModelCurrentDetails } from './ModelCurrentDetails';
 import { ModelDetailsAnchorRestore } from './ModelDetailsAnchorRestore.client';
 import {
@@ -418,10 +420,20 @@ export async function MarketingModelPageLayout({
   const legacyPricingCallout = !templateData && pricingCallout ? pricingCallout : null;
   const legacyMicroCta = !templateData && isImageEngine ? copy.microCta : null;
 
-  if (cinematic && templateData) return <ModelCinematicPage presentation={cinematic} decision={templateData} keyframeDemo={keyframeDemo}
-    examples={examplesViewModel} hasRenderedVideos={galleryVideos.some(video => Boolean(video.videoUrl))} prompting={promptingViewModel}
-    details={{ pricing, commercial, schema, decision: templateData, locale, specTitle, specNote, specSections: specSectionsToShow,
-      safetyRules, safetyInterpretation, boundaries, troubleshootingItems, faqList, faqTitle, copy }} />;
+  if (cinematic && templateData) {
+    const hasRenderedVideos = galleryVideos.some(video => Boolean(video.videoUrl));
+    const modelExamples = hasRenderedVideos
+      ? selectCinematicExampleItems(cinematic, examplesViewModel.decision.items, keyframeDemo?.recipe.jobId)
+      : [];
+    const modelSlug = engine.modelSlug;
+    const familyExamples = cinematic.examples.gallery && !modelExamples.length && isHappyWanEngineId(modelSlug)
+      ? import('../_lib/model-page-cinematic-family-examples').then(module => module.loadCinematicFamilyExamples(modelSlug, locale))
+      : undefined;
+    return <ModelCinematicPage presentation={cinematic} decision={templateData} keyframeDemo={keyframeDemo}
+      examples={examplesViewModel} hasRenderedVideos={hasRenderedVideos} familyExamples={familyExamples} prompting={promptingViewModel}
+      details={{ pricing, commercial, schema, decision: templateData, locale, specTitle, specNote, specSections: specSectionsToShow,
+        safetyRules, safetyInterpretation, boundaries, troubleshootingItems, faqList, faqTitle, copy }} />;
+  }
   const details = (
     <ModelCurrentDetails pricing={pricing} commercial={commercial} schema={schema} pricingData={templateData?.pricing ?? null} locale={locale}
       contentProps={{

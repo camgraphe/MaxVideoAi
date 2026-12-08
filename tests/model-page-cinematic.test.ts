@@ -403,7 +403,7 @@ test('cinematic pilots own a separate composition while the legacy model rendere
   const source = (name: string) => readFileSync(root + name, 'utf8');
   const layout = source('MarketingModelPageLayout.tsx');
   const renderer = source('ModelCinematicPage.tsx');
-  assert.match(layout, /if \(cinematic && templateData\) return <ModelCinematicPage/);
+  assert.match(layout, /if \(cinematic && templateData\) \{[\s\S]*?return <ModelCinematicPage/);
   assert.match(layout, /<ModelCurrentDetails/);
   assert.doesNotMatch(source('ModelExamplesSection.tsx'), /[Cc]inematic/);
   assert.doesNotMatch(renderer, /ModelPageContentSections|ModelCurrentDetails|ModelDecisionHeroSection|container-page|model-editorial/);

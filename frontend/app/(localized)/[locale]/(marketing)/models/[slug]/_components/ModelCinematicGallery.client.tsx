@@ -1,17 +1,19 @@
 'use client';
 
 import Image from 'next/image';
+import NextLink from 'next/link';
+import { isHappyWanGalleryReviewPoster } from '@/lib/happywan-gallery-review-paths';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link, type LocalizedLinkHref } from '@/i18n/navigation';
 import type { CinematicPresentation } from '../_lib/model-page-cinematic-data';
-import type { buildCinematicGalleryItems } from '../_lib/model-page-cinematic-gallery';
+import type { CinematicGalleryItem } from '../_lib/model-page-cinematic-gallery';
 import { ModelCinematicVideoPrompt } from './ModelCinematicVideoPrompt.client';
 import { CinematicArrow } from './ModelCinematicMarks';
 import { ModelCinematicFilm } from './ModelCinematicFilm.client';
 
 export function ModelCinematicGallery({ title, items, ui, examplesHref, examplesLabel }: {
-  title: string; items: ReturnType<typeof buildCinematicGalleryItems>; ui: CinematicPresentation['ui'];
+  title: string; items: CinematicGalleryItem[]; ui: CinematicPresentation['ui'];
   examplesHref: LocalizedLinkHref | null; examplesLabel: string;
 }) {
   const rail = useRef<HTMLDivElement>(null);
@@ -40,15 +42,19 @@ export function ModelCinematicGallery({ title, items, ui, examplesHref, examples
       {items.map(item => {
         const [width, height] = (item.aspectRatio ?? '16:9').split(':').map(Number);
         const ratio = width > 0 && height > 0 ? width / height : 16 / 9;
+        const unoptimizedPoster = isHappyWanGalleryReviewPoster(item.posterUrl);
+        const CardLink = item.href.startsWith('/video/') ? NextLink : Link;
         return <figure key={item.id} className="cinema-gallery-card" style={{ '--frame-ratio': ratio } as CSSProperties}>
           <div className="cinema-gallery-image">
-            {item.videoUrl ? <ModelCinematicFilm video={item.videoUrl} poster={item.posterUrl} title={item.title} ui={ui} mask="gallery" /> : <Link href={item.href as LocalizedLinkHref} prefetch={false} aria-label={item.title}>
-              {item.posterUrl ? <Image src={item.posterUrl} alt={item.alt} fill loading="lazy" sizes={ratio > 1 ? '(min-width: 768px) 370px, 320px' : '(min-width: 768px) 120px, 105px'} /> : null}
-            </Link>}
+            {item.videoUrl ? <ModelCinematicFilm video={item.videoUrl} poster={item.posterUrl} title={item.title} ui={ui} mask="gallery"
+              unoptimizedPoster={unoptimizedPoster} hasAudio={item.hasAudio} /> : <CardLink href={item.href} prefetch={false} aria-label={item.title}>
+              {item.posterUrl ? <Image src={item.posterUrl} alt={item.alt} fill loading="lazy" unoptimized={unoptimizedPoster}
+                sizes={ratio > 1 ? '(min-width: 768px) 370px, 320px' : '(min-width: 768px) 120px, 105px'} /> : null}
+            </CardLink>}
             {item.prompt ? <ModelCinematicVideoPrompt title={item.title} prompt={item.prompt} note={item.metadata}
               imageDetailsLabel={ui.sourcePrompt} ui={ui} creation={item.creation} compactTrigger /> : null}
           </div>
-          <figcaption><Link href={item.href as LocalizedLinkHref} prefetch={false}>{item.title}</Link><small>{item.metadata}</small></figcaption>
+          <figcaption><CardLink href={item.href} prefetch={false}>{item.title}</CardLink><small>{item.metadata}</small></figcaption>
         </figure>;
       })}
     </div> : null}

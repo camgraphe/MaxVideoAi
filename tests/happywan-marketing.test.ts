@@ -14,6 +14,11 @@ import { buildCinematicPresentation, type CinematicPresentation } from '../front
 import { getCapabilityDemoMedia } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-capability-demo-media';
 import { getCinematicVideoMedia } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-media';
 import { buildModelDecisionData } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-decision-data';
+import { buildHappyWanFamilyExampleItems } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-family-examples';
+import { buildCinematicAlternatives } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-discovery';
+import type { GalleryVideo } from '../frontend/server/videos-normalization';
+import { HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX, HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX } from '../frontend/lib/happywan-gallery-review-paths';
+import { REVIEWED_HAPPYWAN_EXAMPLE } from '../frontend/lib/marketing-media';
 import { parseModelExamplesContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-content';
 import type { ModelExamplesGalleryItem, ModelExamplesViewModel } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-view-model';
 import { parseModelPromptingContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prompting-content';
@@ -379,6 +384,62 @@ test('model pages keep their featured HappyWan film and omit its imported copy f
     assert.equal(withAnother.querySelectorAll('.cinema-gallery-card').length, 1);
     assert.equal(withAnother.querySelector('.cinema-gallery-card figcaption a')?.getAttribute('href'), '/video/another-film');
     assert.equal(presentation.hero?.originalVideoHref, proof.clip.src);
+  }
+});
+
+test('the cinematic family rail uses the sibling playlist with attributed, playable posters', () => {
+  const id = 'hwr_' + '4'.repeat(32);
+  const review = {
+    id, userId: null, engineId: 'happywan', engineLabel: 'HappyWan', durationSec: 27,
+    prompt: '', promptExcerpt: 'The Wrong Roar', aspectRatio: '16:9', hasAudio: true,
+    videoUrl: HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX + id + '/original',
+    thumbUrl: HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX + id + '/poster',
+    previewReviewHref: HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX + id, canUpscale: false,
+    visibility: 'private', indexable: false, createdAt: '2026-12-07T00:00:00.000Z',
+  } satisfies GalleryVideo;
+  const [publicCopy] = buildHappyWanFamilyExampleItems([{
+    ...review, id: 'public-copy', previewReviewHref: undefined, visibility: 'public', indexable: true,
+    videoUrl: 'https://media.maxvideoai.com/editorial/example.mp4',
+    thumbUrl: 'https://media.maxvideoai.com/editorial/example.jpg',
+  }], 'happywan-prime', 'fr');
+  assert.equal(publicCopy?.href, '/video/public-copy');
+  assert.match(publicCopy.metadata, /^HappyWan · 27 s/);
+  const safeItems = buildHappyWanFamilyExampleItems([
+    { ...review, id: REVIEWED_HAPPYWAN_EXAMPLE.videoId },
+    { ...review, engineId: 'happywan-prime' },
+    { ...review, previewReviewHref: HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX + 'hwr_' + '5'.repeat(32) },
+    { ...review, previewReviewHref: undefined },
+    review,
+  ], 'happywan-prime', 'fr');
+  assert.deepEqual(safeItems.map(item => item.id), [id]);
+  const copy = read('fr', 'happywan-prime');
+  const content = parseModelCinematicContent(copy.cinematic, 'happywan-prime');
+  const examples = parseModelExamplesContent(copy.examples, 'happywan-prime', 'fr');
+  const presentation = buildCinematicPresentation(content, examples, [], 'fr')!;
+  const viewModel = { section: examples.section, anchorId: 'examples', decision: {
+    items: [], examplesLinkHref: galleryPaths.fr, viewAllLabel: 'Voir les exemples',
+  } } as ModelExamplesViewModel;
+  const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale: 'fr', messages: {}, timeZone: 'UTC' },
+    React.createElement(ModelCinematicExamples, { presentation, viewModel, hasRenderedVideos: false, familyExamples: safeItems, galleryOnly: true })));
+  const doc = new JSDOM(html).window.document;
+  assert.equal(doc.querySelector('#rendered-examples h2')?.textContent, 'Exemples de la famille HappyWan');
+  assert.equal(doc.querySelector('.cinema-gallery-card figcaption a')?.getAttribute('href'), review.previewReviewHref);
+  assert.equal(doc.querySelector('.cinema-gallery-card figcaption small')?.textContent, 'HappyWan · 27 s · 16:9');
+  assert.equal(doc.querySelector('.cinema-gallery-card img')?.getAttribute('src'), review.thumbUrl);
+  assert.equal(doc.querySelector('.cinema-gallery-card video')?.getAttribute('preload'), 'none');
+  assert.equal(doc.querySelector('.cinema-gallery-bridge'), null);
+});
+
+test('both HappyWan model sheets decorate every comparison card with a real thumbnail', () => {
+  for (const slug of models) {
+    const copy = read('fr', slug);
+    const alternatives = buildCinematicAlternatives(slug, 'fr', copy.cinematic.alternatives.models);
+    assert.equal(alternatives.length, copy.cinematic.alternatives.models.length);
+    assert.ok(alternatives.every(model => model.poster));
+    if (slug === 'happywan-prime') {
+      const horse = alternatives.find(model => model.slug === 'happy-horse-1-1');
+      assert.equal(horse?.poster, '/assets/models/models-hero-horses-reference.webp');
+    }
   }
 });
 

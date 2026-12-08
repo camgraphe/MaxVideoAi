@@ -160,6 +160,15 @@ admin previews on their existing full-reader fallback; no fresh validation is ca
 or replaced by playlist membership. Source/deletion eligibility remains owned by its
 existing readers. `tests/public-video-presence-postgres.test.ts` guards this parity.
 
+When a HappyWan model page has no further examples after its featured proofs,
+the cinematic rail reads up to three examples of the sibling from the existing
+family playlist. Cards name the generating model and keep the original watch link.
+The Train and registered hero proofs retain their own placements. The Preview
+uses the gated family selection and its same-origin watch and poster paths.
+Published candidates enter through the normal family playlist and visibility check.
+The below-fold rail streams independently of the hero and keeps the family link
+available while loading.
+
 The active model input owner starts the canonical unit/spec price projection as
 soon as the same request's engine override resolves. That read is its only
 asynchronous dependency; gallery, score and spec reads continue independently.
