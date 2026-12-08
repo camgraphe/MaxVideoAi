@@ -10,6 +10,7 @@ import {
 } from '@/lib/audio-generation';
 import { prepareAudioRun, assertAudioProviderConfigured, assertExpectedAudioQuote } from './prepare-audio';
 import { generateSongTrack, generateAmbienceTrack, generateMinimaxVoiceTrack, generateElevenVoiceTrack } from './providers/standalone';
+import { AudioProviderError } from './providers/error';
 import { isDatabaseConfigured } from '@/lib/db';
 import { ensureBillingSchema } from '@/lib/schema';
 import {
@@ -373,6 +374,7 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
       sourceJobId: sourceJob?.job_id ?? null,
     };
   } catch (error) {
+    if (options.durableDispatch && error instanceof AudioProviderError && error.outcomeUnknown) throw error;
     if (error instanceof AudioGenerationError && ['audio_terminal_transition_lost', 'audio_completion_reconciliation_pending'].includes(error.code ?? '')) {
       throw error;
     }

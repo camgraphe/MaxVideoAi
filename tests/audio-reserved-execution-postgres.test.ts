@@ -32,6 +32,15 @@ test('web Audio still reserves once then executes the same runtime, preserving o
   };
   const globals = globalThis as typeof globalThis & { __audioWebFixture?: typeof fixture };
   globals.__audioWebFixture = fixture;
+  t.mock.method(globalThis, 'fetch', async (url: URL | string, options?: RequestInit) => {
+    assert.equal(String(url), 'https://queue.fal.run/elevenlabs/tts/eleven-v4');
+    assert.equal(options?.method, 'POST');
+    const input = JSON.parse(String(options?.body));
+    assert.equal(input.voice, 'CwhRBWXzGAHq8TQ4Fs17');
+    assert.equal('speed' in input || 'voice_setting' in input, false);
+    fixture.submitted++;
+    return Response.json({ request_id: 'fal-eleven-existing' }, { status: 202 });
+  });
   let end: (() => Promise<void>) | undefined = undefined;
   t.after(async () => { await end?.(); if (previousUrl === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = previousUrl;
     delete globals.__audioWebFixture; rmSync(folder, { recursive: true, force: true }); await database.cleanup(); });
@@ -50,7 +59,20 @@ test('web Audio still reserves once then executes the same runtime, preserving o
   const output = join(folder, 'audio.cjs');
   const mocks: Record<string, string> = {
     './prepare-audio': `export const assertExpectedAudioQuote=globalThis.__audioWebFixture.assertExpectedAudioQuote; export const assertAudioProviderConfigured=()=>{}; export async function prepareAudioRun(){ return globalThis.__audioWebFixture.prepared; }`,
-    '@/lib/fal-client': `export function getFalClient(){return {subscribe:async(model,options)=>{const f=globalThis.__audioWebFixture;f.submitted++;if(model!=='elevenlabs/tts/eleven-v4'||options.input.voice!=='CwhRBWXzGAHq8TQ4Fs17'||'speed' in options.input||'voice_setting' in options.input)throw new Error('Wrong Eleven request');return {requestId:'fal-eleven-existing',data:{audio:{url:'https://fixture.example/original.mp3'},timestamps:[{characters:['H'],character_start_times_seconds:[0],character_end_times_seconds:[0.3]}]}};}}}`,
+    '@/lib/fal-client': `
+      function checkRead(model, options) {
+        if (model !== 'elevenlabs/tts/eleven-v4' || options.requestId !== 'fal-eleven-existing') throw new Error('Wrong Eleven queue identity');
+      }
+      export function getFalClient() {
+        return { queue: {
+          subscribeToStatus: async (model, options) => { checkRead(model, options); },
+          result: async (model, options) => {
+            checkRead(model, options);
+            return { requestId: options.requestId, data: { audio: { url: 'https://fixture.example/original.mp3' },
+              timestamps: [{ characters: ['H'], character_start_times_seconds: [0], character_end_times_seconds: [0.3] }] } };
+          },
+        } };
+      }`,
     '@/lib/schema': `export async function ensureBillingSchema(){} export async function ensureMediaLibrarySchema(){}`,
     './providers/standalone': `export async function generateSongTrack(input){ const f=globalThis.__audioWebFixture; f.submitted++; if(f.failed) throw new Error('Fixture provider failure'); if(input.lyrics!==f.prepared.normalized.lyrics) throw new Error('Lyrics changed'); return {url:'https://fixture.example/original.mp3',model:'fixture-song',providerKey:'fixture',providerLabel:'Fixture'}; } export const generateAmbienceTrack=()=>{throw new Error('Wrong provider')}; export const generateMinimaxVoiceTrack=generateAmbienceTrack;export {generateElevenVoiceTrack} from ${JSON.stringify(resolve('frontend/src/server/audio/providers/standalone.ts'))};`,
     '@/server/audio/media': `export async function persistOriginalAudio(input){const f=globalThis.__audioWebFixture;f.persistCalls++;if(input.url!=='https://fixture.example/original.mp3')throw new Error('Original changed');if(f.beforePersist)await f.beforePersist(input.jobId);return {audioUrl:'https://fixture.example/stored-original.mp3',durationSec:123.4};} export const mixAudioTracks=()=>{throw new Error('Unexpected transcode')}; export const mixAudioIntoVideo=mixAudioTracks; export const uploadAudioRenderAudio=mixAudioTracks; export const uploadAudioRenderVideo=mixAudioTracks;`,
