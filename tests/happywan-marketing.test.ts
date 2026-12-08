@@ -31,7 +31,7 @@ import { getExampleModelLanding } from '../frontend/lib/examples/modelLanding';
 import { getExamplesHref, resolveExampleCanonicalSlug } from '../frontend/lib/examples-links';
 import { getIndexableComparisonLocales } from '../frontend/lib/compare-hub/indexation';
 import { isPublishedComparisonSlug } from '../frontend/lib/compare-hub/data';
-import { getExampleFamilyCurrentModelSlugs, getExampleFamilyPageConfig, getExampleFamilyPrimaryModelSlug } from '../frontend/lib/model-families';
+import { getExampleFamilyCurrentModelSlugs, getExampleFamilyPageConfig, getExampleFamilyPrimaryModelSlug, getIndexedExampleFamilyIds } from '../frontend/lib/model-families';
 import { getVideoEditorialPreset } from '../frontend/lib/video/editorial-presets';
 import { MARKETING_NAV_DROPDOWNS, MARKETING_NAV_MODELS } from '../frontend/config/navigation';
 import publicProofs from '../frontend/config/model-cinematic-public-proofs.json';
@@ -554,7 +554,8 @@ test('Prime opens its Create examples with the four modes and shows the dance fi
 
 test('one HappyWan gallery owns both variants and leads with the localized Seedance comparison', () => {
   const publication = getExampleFamilyPageConfig('happywan');
-  assert.equal(publication?.stage, 'public_noindex');
+  assert.equal(publication?.stage, 'indexed');
+  assert.ok(getIndexedExampleFamilyIds().includes('happywan'));
   assert.equal(publication?.showInNav, true);
   assert.equal(resolveExampleCanonicalSlug('happywan-prime'), 'happywan');
   assert.equal(getExampleFamilyPrimaryModelSlug('happywan'), 'happywan');
@@ -586,4 +587,25 @@ test('the Models menu links to the default Alibaba variant and preserves its pri
   assert.equal(moreModels?.length, 6);
   assert.ok(moreModels?.some(item => item.key === 'kling-3-turbo-pro'));
   assert.ok(!moreModels?.some(item => item.key === 'happywan' || item.key === 'happywan-prime'));
+});
+
+test('locale sitemaps include the canonical HappyWan family and omit Prime aliases and pagination', async () => {
+  const react = requireFrontend('react') as { cache?: (fn: unknown) => unknown };
+  react.cache ??= fn => fn;
+  const previousEnvironment = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'development';
+  try {
+    const { getLocaleSitemapEntries } = await import('../frontend/lib/sitemapData');
+    const paths = { en: '/examples/happywan', fr: '/fr/galerie/happywan', es: '/es/galeria/happywan' };
+    for (const locale of ['en', 'fr', 'es'] as const) {
+      const entries = await getLocaleSitemapEntries(locale);
+      const family = entries.filter(entry => entry.englishPath.startsWith('/examples/happywan'));
+      assert.equal(family.length, 1);
+      assert.equal(family[0].englishPath, '/examples/happywan');
+      assert.equal(new URL(family[0].url).pathname, paths[locale]);
+    }
+  } finally {
+    if (previousEnvironment === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousEnvironment;
+  }
 });

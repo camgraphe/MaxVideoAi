@@ -12,6 +12,12 @@ export type ModelGalleryCard = {
   badge?: 'new' | null;
   overallScore?: number | null;
   scoreReview?: BenchmarkScoreReview | null;
+  launchReview?: {
+    score: number;
+    formattedScore: string;
+    label: string;
+    disclosure: string;
+  } | null;
   priceNote?: string | null;
   priceNoteHref?: string | null;
   href: LocalizedLinkHref;

@@ -95,7 +95,9 @@ test('Seedance 2.5 specifications expose the factual public model card contract'
 
 test('score slug lookup exposes the exact current editorial roster', async () => {
   const slugs = await loadBenchmarkScoreSlugs();
-  assert.equal(slugs.size, scores.scores.length);
+  assert.equal(slugs.size, scores.scores.length + 2);
+  assert.ok(slugs.has('happywan'));
+  assert.ok(slugs.has('happywan-prime'));
   assert.ok(slugs.has('kling-3-pro'));
   assert.ok(slugs.has('dreamina-seedance-2-0-mini'));
   assert.ok(slugs.has('seedance-2-5'));

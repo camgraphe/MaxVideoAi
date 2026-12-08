@@ -52,7 +52,8 @@ export function ModelCard({
   const router = useRouter();
   const { t, locale } = useI18n();
   const reviewCopy = getBenchmarkScoreReviewCopy(locale);
-  const scoreEstimated = card.scoreReview?.status === 'editorial-estimated';
+  const launchReview = card.launchReview;
+  const scoreEstimated = !launchReview && card.scoreReview?.status === 'editorial-estimated';
   type RouterPushInput = Parameters<typeof router.push>[0];
   const accent = card.backgroundColor ?? '#6366f1';
   const normalizedCtaLabel = normalizeCtaLabel(ctaLabel);
@@ -64,8 +65,9 @@ export function ModelCard({
   const canCompareCard = compareEnabled && !card.compareDisabled;
   const showCompareAction = canCompareCard && Boolean(card.compareHref);
   const showCompareModeAction = canCompareCard && !card.compareHref;
-  const scoreValue = typeof card.overallScore === 'number' ? card.overallScore.toFixed(1) : null;
-  const scoreSweep = `${Math.max(0, Math.min(360, (card.overallScore ?? 0) * 36))}deg`;
+  const score = launchReview?.score ?? card.overallScore;
+  const scoreValue = launchReview?.formattedScore ?? (typeof score === 'number' ? score.toFixed(1) : null);
+  const scoreSweep = `${Math.max(0, Math.min(360, (score ?? 0) * 36))}deg`;
   const providerBadgeBg = `color-mix(in srgb, ${accent} 2%, white 98%)`;
   const providerBadgeBorder = `color-mix(in srgb, ${accent} 10%, #dbe4ee 90%)`;
   const providerBadgeText = `color-mix(in srgb, ${accent} 16%, #111827 84%)`;
@@ -246,16 +248,17 @@ export function ModelCard({
           {card.label}
         </h3>
 
-        {scoreEstimated ? (
+        {launchReview || scoreEstimated ? (
           <Link
             href={{ pathname: '/benchmarks', hash: `review-${card.id}` }}
-            title={card.scoreReview?.disclosure[locale]}
-            data-score-review="editorial-estimated"
+            prefetch={launchReview ? false : undefined}
+            title={launchReview?.disclosure ?? card.scoreReview?.disclosure[locale]}
+            data-score-review={launchReview ? 'launch-editorial' : 'editorial-estimated'}
             className="mt-2 text-[10px] font-medium text-text-secondary underline underline-offset-2 sm:text-xs"
             onClick={(event) => event.stopPropagation()}
             onKeyDown={(event) => event.stopPropagation()}
           >
-            {reviewCopy.label}
+            {launchReview?.label ?? reviewCopy.label}
           </Link>
         ) : null}
 

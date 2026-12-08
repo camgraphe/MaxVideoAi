@@ -2,6 +2,7 @@ import { labelCompareMetric } from './CompareScoreGrid';
 import type { AppLocale } from '@/i18n/locales';
 import { Link } from '@/i18n/navigation';
 import { getBenchmarkScoreReviewCopy } from '@/lib/benchmark-score-review';
+import { getBenchmarkLaunchScoreDisplay } from '@/lib/benchmark-launch-reviews';
 import type { SelectOption } from '@/components/ui/SelectMenu';
 import { CompareEngineSelector } from '../CompareEngineSelector.client';
 import type { ComparePageCopy } from '../_lib/compare-page-copy';
@@ -65,6 +66,7 @@ function EngineHeroCard({
               side={side}
               engineScores={engineScoresBySlug}
               engineScoreReviews={engineScoreReviewsBySlug}
+              engineLaunchScores={getBenchmarkLaunchScoreDisplay(activeLocale)}
             />
           </div>
           <div className="compare-model-score">

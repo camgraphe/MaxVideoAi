@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import type { BenchmarkScoreReview } from '@/lib/benchmark-score-review';
+import { BENCHMARK_LAUNCH_REVIEWS } from '@/lib/benchmark-launch-reviews';
 import { loadBenchmarkScoreReview, type BenchmarkScoreReviewMetadata } from '@/server/benchmark-score-review';
 
 export type BenchmarkScore = BenchmarkScoreReviewMetadata & {
@@ -126,9 +127,9 @@ export function loadBenchmarkLabStaticData(): Promise<BenchmarkLabStaticData> {
 export async function loadBenchmarkScoreSlugs(): Promise<Set<string>> {
   const data = await loadBenchmarkLabStaticData();
   return new Set(
-    data.scores
-      .map((row) => row.modelSlug ?? row.engineId ?? '')
-      .map((slug) => slug.trim())
-      .filter(Boolean)
+    [
+      ...data.scores.map((row) => row.modelSlug ?? row.engineId ?? ''),
+      ...BENCHMARK_LAUNCH_REVIEWS.map((review) => review.modelSlug),
+    ].map((slug) => slug.trim()).filter(Boolean)
   );
 }

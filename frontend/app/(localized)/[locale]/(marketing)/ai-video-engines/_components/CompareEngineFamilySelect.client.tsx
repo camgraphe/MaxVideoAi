@@ -13,6 +13,7 @@ import { getEngineSelectFamilyRank } from '@/lib/engine-family-priority';
 import { formatEngineSelectScore, getCompactModeLabel } from '@/components/ui/engine-select/engine-select-helpers';
 import type { SelectOption } from '@/components/ui/SelectMenu';
 import type { Mode } from '@/types/engines';
+import type { BenchmarkLaunchScoreDisplay } from '@/lib/benchmark-launch-reviews';
 
 type CompareEngineFamilySelectProps = {
   options: SelectOption[];
@@ -22,6 +23,7 @@ type CompareEngineFamilySelectProps = {
   noResultsLabel: string;
   engineScores?: Record<string, number | null | undefined>;
   engineScoreReviews?: Record<string, 'editorial-estimated'>;
+  engineLaunchScores?: BenchmarkLaunchScoreDisplay;
   buttonClassName?: string;
   triggerActionLabel?: string;
   onChange: (value: string) => void;
@@ -213,6 +215,7 @@ export function CompareEngineFamilySelect({
   noResultsLabel,
   engineScores,
   engineScoreReviews,
+  engineLaunchScores,
   buttonClassName,
   triggerActionLabel,
   onChange,
@@ -393,6 +396,7 @@ export function CompareEngineFamilySelect({
                   {activeFamily?.options.map((option) => {
                     const active = option.value === value;
                     const score = formatEngineSelectScore(engineScores?.[option.value]);
+                    const launch = engineLaunchScores?.[option.value];
                     const modes = option.meta?.modes
                       ?.map((entry) => entry.mode)
                       .filter((mode): mode is Mode => Boolean(mode))
@@ -440,7 +444,12 @@ export function CompareEngineFamilySelect({
                               </span>
                             ) : null}
                           </span>
-                          {score ? <ScoreBadge value={score} estimatedLabel={engineScoreReviews?.[option.value] === 'editorial-estimated' ? getBenchmarkScoreReviewCopy(locale as AppLocale).label : undefined} /> : null}
+                          {launch ? (
+                            <span className="max-w-24 shrink-0 text-right leading-tight">
+                              <span className="block text-xs font-semibold tabular-nums">{launch.value}/10</span>
+                              <span className="block text-[10px] text-text-muted">{launch.label}</span>
+                            </span>
+                          ) : score ? <ScoreBadge value={score} estimatedLabel={engineScoreReviews?.[option.value] === 'editorial-estimated' ? getBenchmarkScoreReviewCopy(locale as AppLocale).label : undefined} /> : null}
                           {active ? <Check aria-hidden="true" className="h-4 w-4 text-brand" /> : null}
                         </button>
                       </li>

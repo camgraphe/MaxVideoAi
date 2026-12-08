@@ -157,6 +157,23 @@ test('catalogue streams the complete stable hero before prices and reveals exact
           const happyWanCard=modelArticles.find(article=>article.querySelector(`a[href="${catalogBase}/happywan"]`));
           assert.ok(happyWanCard,'The HappyWan launch must be visible in the initial catalogue cards');
           assert.equal(happyWanCard.querySelector('[data-model-novelty="new"]')?.textContent,dictionary.nav.badges.new);
+          const launchLabel={en:'Launch editorial score',fr:'Note éditoriale de lancement',es:'Nota editorial de lanzamiento'}[locale as 'en'|'fr'|'es'];
+          const launchGrade=locale==='en'?'9.3/10':'9,3/10';
+          const launchReview=happyWanCard.querySelector('a[data-score-review="launch-editorial"]');
+          assert.equal(launchReview?.textContent,launchLabel);
+          assert.ok(launchReview?.getAttribute('href')?.endsWith('/benchmarks#review-happywan'));
+          assert.ok(happyWanCard.textContent?.includes(launchGrade));
+          assert.doesNotMatch(happyWanCard.textContent??'',/≈/);
+          for (const [id,score] of [['happywan',9.3],['happywan-prime',9.1]]) {
+            const card=cards.find((item:any)=>item.id===id);
+            assert.equal(card?.launchReview?.score,score,`${id}: its own launch grade`);
+            assert.equal(card?.overallScore,null,`${id}: never supply a benchmark sorting value from the launch grade`);
+          }
+          for (const section of scope==='all'?['.catalog-top-picks','#recommended']:['.catalog-top-picks']) {
+            const recommendation=final.window.document.querySelector(`${section} a[href="${catalogBase}/happywan"]`);
+            assert.equal(recommendation?.querySelector('[data-score-review="launch-editorial"]')?.textContent,launchLabel);
+            assert.ok(recommendation?.textContent?.includes(launchGrade));
+          }
           const maxCard=modelArticles.find(article=>article.querySelector('h3')?.textContent==='FLUX 3 Max');
           assert.ok(maxCard,'FLUX 3 Max stays visible in the current catalogue');
           assert.equal(maxCard.querySelector('[data-model-novelty="new"]'),null);
