@@ -82,10 +82,11 @@ Queue `COMPLETED` means processing ended, not necessarily successful inference.
 Polling can settle a structured 422 result as a terminal rejection. For HappyWan
 and HappyWan Prime, a successful queue status read with `COMPLETED`, the exact
 stored request ID and `error_type: request_timeout` also establishes a terminal
-failure. The cron and Web status paths use the same atomic wallet settlement
-as a failed webhook. Authentication, missing-result, rate-limit and server
-read errors must not authorize refunds. Never resubmit a paid generation to
-diagnose its status.
+failure. The cron and Web readers send the exact local job to the handler,
+and the wallet transaction locks and rechecks the Fal request and engine.
+Authentication, missing-result, rate-limit and server read errors leave the
+job eligible for a later poll. Never resubmit a paid generation to diagnose
+its status.
 
 Wallet credits and provider spending are distinct. A refunded job that later
 delivers output needs a chronology audit: distinguish a premature refund from a

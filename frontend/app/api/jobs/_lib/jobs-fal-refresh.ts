@@ -167,7 +167,7 @@ export async function refreshStaleFalJobs({
 
       const confirmedTimeout = readHappyWanFalQueueTimeout(engineIdForLookup, jobRow.provider_job_id, statusInfo);
       if (confirmedTimeout) {
-        await updateJobFromFalWebhook(confirmedTimeout);
+        await updateJobFromFalWebhook(confirmedTimeout, undefined, { jobId: jobRow.job_id, engineId: engineIdForLookup });
         refreshedIds.push(jobRow.job_id);
         continue;
       }

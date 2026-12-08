@@ -55,6 +55,7 @@ test('Fal webhook handler delegates mapping, payload extraction, provisional job
   assert.match(handlerSource, /from '\.\/fal-webhook-mapping'/, 'webhook handler should import mapping helpers');
   assert.match(handlerSource, /from '\.\/fal-webhook-refunds'/, 'webhook handler should import refund helpers');
   assert.match(handlerSource, /from '\.\/fal-webhook-provisional'/, 'webhook handler should import provisional job helpers');
+  assert.match(handlerSource, /from '\.\/fal-webhook-job-lookup'/, 'webhook handler should delegate job correlation');
   assert.match(handlerSource, /from '\.\/fal-webhook-types'/, 'webhook handler should import shared row types');
 
   for (const implementationName of [

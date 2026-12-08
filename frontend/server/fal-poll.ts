@@ -62,6 +62,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
     type MarkFailedOptions = {
       autoRefundEligible?: boolean;
       failureOrigin?: 'provider_terminal' | 'poll_internal';
+      expectedEngineId?: string;
     };
 
     const recordPollEvent = async (status: string, payload: Record<string, unknown>, engineId?: string | null) => {
@@ -107,7 +108,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
           result: { error: userMessage, status: 'failed' } as unknown,
           auto_refund_eligible: autoRefundEligible,
           failure_origin: options.failureOrigin ?? 'poll_internal',
-        });
+        }, undefined, options.expectedEngineId ? { jobId: job.job_id, engineId: options.expectedEngineId } : undefined);
       } catch (updateError) {
         // Settlement rolled back: keep the job active so the next poll can retry it.
         if (autoRefundEligible) throw updateError;
@@ -264,6 +265,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
         await markJobFailed(confirmedTimeout?.response.error ?? providerError ?? 'The render failed before producing a usable output.', {
           autoRefundEligible: true,
           failureOrigin: 'provider_terminal',
+          expectedEngineId: confirmedTimeout ? engineIdForLookup : undefined,
         });
         continue;
       }
