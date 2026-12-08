@@ -139,6 +139,12 @@ Comparison detail pages load optional public `examples-<modelSlug>` playlists th
 
 The comparison reader starts at Original quality with `preload="none"` and reports the comparison play event for the selected model. The comparison URL keeps that event attributable to its original page. It uses the public example detail endpoint for the prompt, settings, sharing and current quotes. Watch routes own canonical resolution and SEO eligibility. Label these clips as independent examples with their original models.
 
+On the protected HappyWan Preview, the comparison already has the selected
+clip's same-origin poster and original. Its modal uses these fields directly
+through the shared player. Opening it makes no separate detail or watch-page
+request. The existing private media proxy keeps `private, no-store` and byte
+range playback. Modified clicks still follow the protected watch link.
+
 ## Model detail examples
 
 Model routes retain playlist curation, public validation and the shared
@@ -168,6 +174,13 @@ uses the gated family selection and its same-origin watch and poster paths.
 Published candidates enter through the normal family playlist and visibility check.
 The below-fold rail streams independently of the hero and keeps the family link
 available while loading.
+
+Cinematic Prompt Lab video cards resolve their authored references through the
+same reviewed cinematic asset or capability result as the rest of the model
+page. The matched result provides the poster, playback URL and exact prompt.
+Unavailable proof is omitted. The cards use the shared manual player with
+lazy posters and no video preload. Preview-only results retain their protected
+media routes.
 
 The active model input owner starts the canonical unit/spec price projection as
 soon as the same request's engine override resolves. That read is its only

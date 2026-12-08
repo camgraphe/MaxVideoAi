@@ -374,6 +374,7 @@ export async function MarketingModelPageLayout({
   const defaultDemoPromptSource = resolveDefaultModelPromptingDemoPromptSource(demoMedia);
   const promptingViewModel = buildModelPromptingViewModel({
     content: promptingContent,
+    cinematic,
     locale,
     engineId: engine.id,
     modelSlug: engine.modelSlug,

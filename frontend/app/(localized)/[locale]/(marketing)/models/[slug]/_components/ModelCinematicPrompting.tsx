@@ -3,9 +3,11 @@ import { Link } from '@/i18n/navigation';
 import NextLink from 'next/link';
 import type { ModelPromptingViewModel } from '../_lib/model-page-prompting-view-model';
 import type { CinematicPresentation } from '../_lib/model-page-cinematic-data';
+import { isCinematicPreviewMediaUrl } from '../_lib/model-page-cinematic-editorial-review';
 import { ModelDecisionCopyButton } from './ModelDecisionCopyButton.client';
 import { ModelCinematicPromptAssistant } from './ModelCinematicPromptAssistant';
 import { ModelCinematicAsset } from './ModelCinematicAsset';
+import { ModelCinematicFilm } from './ModelCinematicFilm.client';
 import { ModelCinematicPromptRecipe } from './ModelCinematicPromptRecipe';
 import { ModelCinematicVideoPrompt } from './ModelCinematicVideoPrompt.client';
 import { CinematicArrow, CinematicPlus } from './ModelCinematicMarks';
@@ -22,10 +24,14 @@ export function ModelCinematicPrompting({ viewModel: vm, presentation }: { viewM
     ui={ui} asset={asset.video || filmFrame ? undefined : asset} creation={asset.videoCreation ?? cinematicVideoPromptLinks(assistantHref, asset.id)} /> : undefined;
   const showPromptLibrary = vm.section.showPromptLibrary === true;
   const promptEntries = vm.tabs.items.map(item => <article key={item.id}>
+    {item.video ? <div className="cinema-prompt-recipe-media">
+      <ModelCinematicFilm video={item.video.src} poster={item.video.poster} title={item.title} ui={ui} mask="gallery"
+        unoptimizedPoster={isCinematicPreviewMediaUrl(item.video.poster)} hasAudio={item.video.audio} />
+    </div> : null}
     {showPromptLibrary ? <p className="cinema-prompt-recipe-mode">{item.label}</p> : null}
     <ModelCinematicVideoPrompt title={item.title} triggerLabel={item.title} prompt={item.copy} promptLanguage={item.language}
       note={[item.description, vm.tabs.notesById[item.id]].filter(Boolean).join(' ')} imageDetailsLabel={ui.sourcePrompt}
-      ui={item.matchPublicExample ? ui : { ...ui, videoPrompt: ui.promptTemplate, copyVideo: vm.ui.copyTemplate }}
+      ui={item.matchPublicExample || item.video ? ui : { ...ui, videoPrompt: ui.promptTemplate, copyVideo: vm.ui.copyTemplate }}
       creation={cinematicRecipeLinks(item.exampleLinks?.usePromptHref, presentation.locale)} />
     {showPromptLibrary && item.description ? <p className="cinema-prompt-recipe-description">{item.description}</p> : null}
     {item.exampleLinks?.exampleHref ? <Link href={item.exampleLinks.exampleHref} prefetch={false} className="cinema-source-link">{vm.ui.viewRender}<CinematicArrow /></Link> : null}

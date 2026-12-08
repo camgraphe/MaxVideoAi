@@ -4,7 +4,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Play } from 'lucide-react';
-import { isHappyWanGalleryReviewPoster, isHappyWanGalleryReviewWatchPath } from '@/lib/happywan-gallery-review-paths';
+import { isHappyWanGalleryReviewPoster } from '@/lib/happywan-gallery-review-paths';
 import { useExampleCardPlayback } from '@/components/examples/useExampleCardPlayback';
 import type { CompareGalleryVideo } from '../_lib/compare-gallery-data';
 import { CompareGalleryReaderContext } from './CompareGalleryReader.client';
@@ -13,7 +13,6 @@ export function CompareGalleryCard({ item, name, watchLabel }: {
   item: CompareGalleryVideo; name: string; watchLabel: string;
 }) {
   const reader = useContext(CompareGalleryReaderContext);
-  const protectedReview = isHappyWanGalleryReviewWatchPath(item.href);
   const link = useRef<HTMLAnchorElement>(null);
   const [visible, setVisible] = useState(false);
   const [intent, setIntent] = useState(false);
@@ -26,12 +25,12 @@ export function CompareGalleryCard({ item, name, watchLabel }: {
   }, []);
   return <Link ref={link} href={item.href} prefetch={false}
     onClick={event => {
-      if (!reader || protectedReview || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!reader || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       setIntent(false);
       reader.open(item);
     }}
-    className="compare-gallery-video" aria-haspopup={protectedReview ? undefined : 'dialog'} aria-label={`${watchLabel} · ${name}${item.duration > 0 ? ` · ${item.duration} s` : ''}`}
+    className="compare-gallery-video" aria-haspopup={reader ? 'dialog' : undefined} aria-label={`${watchLabel} · ${name}${item.duration > 0 ? ` · ${item.duration} s` : ''}`}
     onPointerEnter={event => { if (event.pointerType === 'mouse') setIntent(true); }} onPointerLeave={() => setIntent(false)}
     onFocus={() => setIntent(true)} onBlur={() => setIntent(false)}>
     <Image src={item.poster} alt={`${watchLabel} · ${name}`} fill unoptimized={isHappyWanGalleryReviewPoster(item.poster)} sizes="(max-width: 700px) 33vw, (max-width: 1100px) 16vw, 200px" quality={52} className="object-cover" />

@@ -7,10 +7,11 @@ import type { ExampleGalleryVideo, ExampleSort } from './examples-gallery-types'
 type ReaderVideo = Pick<ExampleGalleryVideo, 'id' | 'href'>;
 type Window = { items: readonly ReaderVideo[]; offset: number; hasMore: boolean };
 type Pagination = { offset: number; sort: ExampleSort; engineFilter?: string | null; locale: string };
-type ReaderOptions = { pagination?: Pagination; keepPageUrl?: boolean };
+type ReaderOptions = { pagination?: Pagination; keepPageUrl?: boolean; includeProtectedReview?: boolean };
 
-export function useGalleryReader(items: readonly ReaderVideo[], { pagination, keepPageUrl = false }: ReaderOptions = {}) {
-  const videos = useMemo(() => items.filter(video => !isHappyWanGalleryReviewWatchPath(video.href)), [items]);
+export function useGalleryReader(items: readonly ReaderVideo[], { pagination, keepPageUrl = false, includeProtectedReview = false }: ReaderOptions = {}) {
+  const videos = useMemo(() => includeProtectedReview ? items : items.filter(video => !isHappyWanGalleryReviewWatchPath(video.href)),
+    [items, includeProtectedReview]);
   const token = useId();
   const offset = pagination?.offset ?? 0;
   const hasMore = Boolean(pagination) && items.length === 24;

@@ -3,6 +3,7 @@ import type { ExampleGalleryVideo } from '@/components/examples/ExamplesGalleryG
 import type { Mode } from '@/types/engines';
 
 import type { FeaturedMedia } from './model-page-media';
+import type { CinematicPresentation } from './model-page-cinematic-data';
 import type { ModelPromptingContent } from './model-page-prompting-content';
 import type { ModelPromptingDemoPromptSource } from './model-page-prompting-prompt-source';
 import {
@@ -10,14 +11,17 @@ import {
   type ModelPromptingUiCopy,
 } from './model-page-prompting-ui-copy';
 
+type PromptingTab = ModelPromptingContent['tabs'][number] & {
+  exampleLinks?: { exampleHref: string | null; usePromptHref: string | null };
+  video?: { src: string; poster: string; audio: boolean };
+};
+
 export type ModelPromptingViewModel = {
   id: string;
   section: ModelPromptingContent['section'];
   recipe?: ModelPromptingContent['recipe'];
   tabs: {
-    items: Array<ModelPromptingContent['tabs'][number] & {
-      exampleLinks?: { exampleHref: string | null; usePromptHref: string | null };
-    }>;
+    items: PromptingTab[];
     notesById: Record<string, string>;
     exampleHref: string | null;
     usePromptHref: string | null;
@@ -62,6 +66,7 @@ export type ModelPromptingViewModel = {
 
 export type BuildModelPromptingViewModelInput = {
   content: ModelPromptingContent;
+  cinematic?: CinematicPresentation | null;
   locale: AppLocale;
   engineId: string;
   modelSlug: string;
@@ -167,6 +172,25 @@ function buildDemoViewModel(
   };
 }
 
+function buildVideoPromptTabs(input: BuildModelPromptingViewModelInput): PromptingTab[] {
+  const { cinematic, content, appGenerationEnabled } = input;
+  if (!cinematic || cinematic.content.variant !== 'video' || cinematic.content.modelSlug !== content.modelSlug) return [];
+  return (content.videoTabs ?? []).flatMap(({ proof, ...tab }) => {
+    const asset = proof.kind === 'asset' ? cinematic.assets.find(item => item.id === proof.id && item.engineId === content.modelSlug) : undefined;
+    const demo = proof.kind === 'capability' ? cinematic.capabilities?.items.find(item => item.id === proof.id)?.demonstration : undefined;
+    const video = asset?.video ?? demo?.result;
+    const copy = asset?.prompt || demo?.prompt;
+    if (!video || !copy) return [];
+    return [{
+      ...tab, copy, video: { src: video.src, poster: video.poster, audio: video.audio },
+      exampleLinks: {
+        exampleHref: asset?.watchHref ?? null,
+        usePromptHref: appGenerationEnabled ? asset?.videoCreation?.href ?? null : null,
+      },
+    }];
+  });
+}
+
 export function buildModelPromptingViewModel(
   input: BuildModelPromptingViewModelInput,
 ): ModelPromptingViewModel {
@@ -181,7 +205,7 @@ export function buildModelPromptingViewModel(
     section: input.content.section,
     recipe: input.content.recipe,
     tabs: {
-      items: input.content.tabs.map(tab => {
+      items: [...input.content.tabs.map(tab => {
         if (!tab.matchPublicExample) return tab;
         // Only the selected public gallery can establish a rendered recipe.
         // Its replay link restores settings and reference images from that job.
@@ -191,7 +215,7 @@ export function buildModelPromptingViewModel(
           exampleHref: example?.href ?? null,
           usePromptHref: input.appGenerationEnabled ? example?.recreateHref ?? null : null,
         } };
-      }),
+      }), ...buildVideoPromptTabs(input)],
       notesById: Object.fromEntries(
         input.content.tabNotes.map((note) => [note.tabId, note.body]),
       ),

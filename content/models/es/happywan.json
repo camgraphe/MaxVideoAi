@@ -412,68 +412,84 @@
         }
       ]
     },
-    "tabs": [
+    "tabs": [],
+    "videoTabs": [
       {
         "id": "create-text",
         "label": "Texto a vídeo",
-        "title": "A plena luz",
-        "description": "Dos trabajadores de un invernadero deciden qué mostrar primero durante una visita de financiación.",
-        "copy": "Create a 20-second live-action short in a neighborhood greenhouse in present-day Oregon. The morning before a funding visit, Avery carries a tray of healthy seedlings toward the bright aisle. A groundskeeper emerges from the back with a tray of wilted plants and starts to slide it under a bench. Follow their movement at bench height, with mint-green framing, soft sunlight and water ticking into the drainage trays.\n\nAvery asks, “Why are those going under the bench?” He replies, “They’re coming to see what’s working.” She looks over the empty planting beds. “Then they should see what we’re waiting on.” She takes his end of the wilted tray and they carry it into the light together. Hold on the real shift of weight between them. Use natural American English, close footsteps, leaves brushing sleeves and the scrape of the tray settling on the table.",
-        "language": "en"
+        "title": "The Wrong Roar",
+        "description": "Una gárgola bebé intenta rugir. Cuando un pajarillo resbala, por fin le sirven sus alas enormes.",
+        "language": "en",
+        "proof": {
+          "kind": "asset",
+          "id": "happywan-wrong-roar"
+        }
       },
       {
         "id": "create-image",
         "label": "Imagen a vídeo",
-        "title": "Una última vuelta",
-        "description": "Tras el cierre del acuario, dos compañeros esperan a que una raya vuelva a pasar antes de apagar las luces.",
-        "copy": "Start from the supplied image of two adult coworkers at the glass of a public aquarium after closing. One wears a dark orange sweater, the other a plain navy coat. Preserve their faces, clothing, positions, the vertical seam in the glass and the tank’s cool light. Let the visitor lower her phone as the employee reaches for the lights. Move slowly along the glass so their reflections drift together while the animals remain behind the pane.\n\nThe visitor says, “I don’t need a photo. I know what she looks like.” The employee leaves the lights on. “Then stay until she comes back around.” A ray crosses the tank from their left and both turn to follow it. Hold the change in their posture. Let the pump hum, soft shoe scuffs and their natural American English fill the space.",
-        "language": "en"
+        "title": "After Hours",
+        "description": "Una mensajera cruza en bicicleta una imprenta de Chicago para entregar la última plancha antes de que arranque la prensa.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "create"
+        }
       },
       {
         "id": "references",
         "label": "Referencias",
-        "title": "A la medida de su mano",
-        "description": "Una imagen define el taller, un clip guía el movimiento de cámara y una pista aporta el sonido del lugar.",
-        "copy": "Set a 16-second live-action scene in a sunny community pottery workshop in Michigan. Use Image 1 for two fictional adult potters and their aprons, the worktable and the window light. Use Video 1 for the slow lateral camera move along the table as one person hands a cup to the other. Use Audio 1 for the workshop’s close room tone, a soft footstep and the click of ceramic on wood.\n\nOne potter picks up a cup with an angled handle and reaches toward the seconds shelf. “The handle came out crooked.” Her coworker takes it in his bent fingers. “Try it this way.” He settles the handle against his hand and lifts it comfortably. “That’s the first one I haven’t had to fight.” Follow her glance from his grip to the shelf of finished work. She clears a place for the cup there. Keep the exchange quiet and natural, in American English.",
-        "language": "en"
+        "title": "One Hand Free",
+        "description": "Cal esquiva los ataques de Quinn mientras Dot juega detrás del cristal. El reflejo de una pelota cambia el duelo.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "references"
+        }
       },
       {
         "id": "modify",
         "label": "Modificar",
-        "title": "En el mostrador de reparaciones",
-        "description": "Cambia el color de un panel de la pared y conserva la entrega del estuche y las reacciones.",
-        "copy": "Edit Video 1, an uninterrupted original shot at a small instrument repair counter. Change the single pale acoustic panel on the back wall to a matte, deep petrol blue. Keep its original dimensions, seams, surface texture and placement. Carry the color cleanly behind the moving silhouettes while maintaining the practical light on the two adults and the existing reflections across the counter.\n\nFollow the exact original action and timing as the repairer slides a violin case toward its owner, the owner tests the latch and both pause before she takes the case. Keep their expressions, hand contact, clothing, the case and the violin as recorded. Preserve the existing camera movement and framing, along with the source dialogue and room sound if present. The blue panel should remain readable throughout the same exchange, including when a shoulder briefly covers part of it.",
-        "language": "en"
+        "title": "No Fixed Address",
+        "description": "El revestimiento azul de la casa pasa a terracota mientras Malik entrega la carta.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "modify"
+        }
       },
       {
         "id": "extend",
         "label": "Extender",
-        "title": "La página siguiente",
-        "description": "Continúa el movimiento de la puerta giratoria hasta un nuevo intercambio en las escaleras del juzgado.",
-        "copy": "Continue directly from Video 1. Its final moment follows an adult woman already pushing a glass revolving door outward from a contemporary American courthouse, folded papers in her left hand. Resume that rotation, her pace, the camera’s distance and the light falling through the glass. Carry the same movement onto the broad plaza. She takes two steps toward the street and notices another adult woman waiting on the steps.\n\n“I didn’t know you stayed.” The other woman answers, “They only let one of us speak.” The first unfolds her papers, sits beside her and offers a page. “Then you get the next page.” Let the camera come to rest when the page changes hands. Keep the door’s soft rush of air and the plaza sounds under their natural American English. Deliver the new continuation segment.",
-        "language": "en"
+        "title": "Tower Seven",
+        "description": "June se adentra en el polvo y guía a su compañero con el claxon de la camioneta.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "extend"
+        }
       }
     ],
     "tabNotes": [
       {
         "tabId": "create-text",
-        "body": "Usa solo el texto. Prueba con 20 s en 720p, en 16:9, con el sonido activado."
+        "body": "Solo texto · 27 s · 720p · 16:9 · Sonido activado."
       },
       {
         "tabId": "create-image",
-        "body": "Adjunta un primer fotograma con los dos adultos junto al cristal del acuario. Prueba con 14 s en 720p con sonido y conserva el encuadre de la imagen."
+        "body": "La imagen aportada fija a la mensajera, la bicicleta y la luz de la entrada. El plano dura 14 segundos."
       },
       {
         "tabId": "references",
-        "body": "Adjunta una imagen del taller, un clip guía de 4 a 6 s con un movimiento lateral lento y de 4 a 6 s de ambiente en WAV o MP3. Prueba con un resultado de 16 s en 720p con sonido."
+        "body": "La imagen de referencia fija a Cal, Dot y Quinn antes de la escena de 34 segundos."
       },
       {
         "tabId": "modify",
-        "body": "Adjunta el plano original de la entrega del estuche, con el panel claro visible detrás de los personajes. Modificar hereda la duración verificada del plano."
+        "body": "El plano original de 25 segundos sirve de entrada. El prompt pide conservar los bordes, el encuadre y el diálogo."
       },
       {
         "tabId": "extend",
-        "body": "Adjunta un clip que termine a mitad del giro de la puerta, con la mujer y los papeles doblados visibles. Elige 12 s para el nuevo segmento en 720p con sonido."
+        "body": "La extensión de 18 segundos retoma las dos luces rojas del final del plano original."
       }
     ],
     "globalPrinciples": [

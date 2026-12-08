@@ -27,6 +27,19 @@ type Props = {
   onComparisonPlayback?: () => void;
 };
 
+export function ExampleReaderNavigation({ copy, navigation, onClose }: {
+  copy: ReaderCopy; navigation: ReaderNavigation; onClose?: () => void;
+}) {
+  return <nav className={styles.playerNavigation} aria-label={copy.reader}>
+    <span>{copy.reader}</span>
+    <div>
+      <button type="button" onClick={navigation.previous} disabled={!navigation.canPrevious || navigation.busy} aria-label={copy.previous}><ChevronLeft size={17}/><span>{copy.previousShort}</span></button>
+      <button type="button" onClick={navigation.next} disabled={!navigation.canNext || navigation.busy} aria-label={copy.next}><span>{copy.nextShort}</span><ChevronRight size={17}/></button>
+      {onClose && <button type="button" onClick={onClose} aria-label={copy.close} data-modal-initial-focus="true"><X size={18}/></button>}
+    </div>
+  </nav>;
+}
+
 export function ExampleReaderContent({ detail, copy, locale, navigation, onClose, headingLevel = 'h2', onComparisonPlayback }: Props) {
   const Heading = headingLevel;
   const SectionHeading = headingLevel === 'h1' ? 'h2' : 'h3';
@@ -49,14 +62,7 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
 
   return <>
     {!onComparisonPlayback && <PublicVideoAnalytics key={detail.id} videoId={detail.id} watchPath={detail.watchHref} analyticsPath={detail.analyticsPath}/>}
-    {navigation && <nav className={styles.playerNavigation} aria-label={copy.reader}>
-      <span>{copy.reader}</span>
-      <div>
-        <button type="button" onClick={navigation.previous} disabled={!navigation.canPrevious || navigation.busy} aria-label={copy.previous}><ChevronLeft size={17}/><span>{copy.previousShort}</span></button>
-        <button type="button" onClick={navigation.next} disabled={!navigation.canNext || navigation.busy} aria-label={copy.next}><span>{copy.nextShort}</span><ChevronRight size={17}/></button>
-        {onClose && <button type="button" onClick={onClose} aria-label={copy.close} data-modal-initial-focus="true"><X size={18}/></button>}
-      </div>
-    </nav>}
+    {navigation && <ExampleReaderNavigation copy={copy} navigation={navigation} onClose={onClose}/>}
     <div className={`${styles.layout} ${portrait ? styles.portrait : ''}`}>
       <div className={styles.media}>
         <DiscoveryVideoPlayer detail={detail} copy={copy} surface={headingLevel === 'h1' ? 'watch' : 'gallery'} onComparisonPlayback={onComparisonPlayback}/>

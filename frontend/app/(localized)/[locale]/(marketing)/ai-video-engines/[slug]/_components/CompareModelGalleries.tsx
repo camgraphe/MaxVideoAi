@@ -17,7 +17,7 @@ export function CompareModelGalleries({ locale, left, right, galleries }: {
   const copy = getCompareEditorialCopy(locale);
   const groups = [['left', left], ['right', right]] as const;
   const videos = groups.flatMap(([side, entry]) =>
-    galleries[side].map(({ id, href }) => ({ id, href, engine: entry.modelSlug })),
+    galleries[side].map(({ id, href, review }) => ({ id, href, review, engine: entry.modelSlug })),
   );
   return <section className="compare-galleries" id="examples">
     <div className="compare-gallery-heading"><h2>{copy.examples}</h2><p>{copy.galleryNote}</p></div>

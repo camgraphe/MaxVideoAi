@@ -59,6 +59,8 @@
   background:var(--cinema-surface);
 }
 .marketing-site .model-cinematic-page .cinema-prompt-recipe-mode{color:var(--cinema-muted);font-size:12px;font-weight:600}
+.marketing-site .model-cinematic-page .cinema-prompt-recipe-media{aspect-ratio:16/9;margin-bottom:8px;min-width:0}
+.marketing-site .model-cinematic-page .cinema-prompt-recipe-media .cinema-inline-film{height:100%}
 .marketing-site .model-cinematic-page .cinema-prompt-recipe-grid .cinema-prompt-trigger{min-height:44px;padding:8px 0;font-size:15px;font-weight:650}
 .marketing-site .model-cinematic-page .cinema-prompt-recipe-description{color:var(--cinema-muted);font-size:13px;line-height:1.55}
 .marketing-site .model-cinematic-page .cinema-prompt-recipe-grid .cinema-source-link{justify-self:start;margin:8px 0 0}

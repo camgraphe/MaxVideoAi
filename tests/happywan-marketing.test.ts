@@ -9,6 +9,7 @@ import { ModelCinematicExamples } from '../frontend/app/(localized)/[locale]/(ma
 import { ModelCinematicCapabilities } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicCapabilities.client';
 import { ModelCinematicCreateSection } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicCreateSection';
 import { ModelCinematicHero } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicHero';
+import { ModelCinematicPrompting } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicPrompting';
 import { parseModelCinematicContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-content';
 import { buildCinematicPresentation, type CinematicPresentation } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-data';
 import { getCapabilityDemoMedia } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-capability-demo-media';
@@ -22,6 +23,7 @@ import { REVIEWED_HAPPYWAN_EXAMPLE } from '../frontend/lib/marketing-media';
 import { parseModelExamplesContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-content';
 import type { ModelExamplesGalleryItem, ModelExamplesViewModel } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-view-model';
 import { parseModelPromptingContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prompting-content';
+import { buildModelPromptingViewModel } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prompting-view-model';
 import { buildExamplesNextStepLinks } from '../frontend/app/(localized)/[locale]/(marketing)/examples/_lib/examples-page-copy';
 import { getComparePageOverride } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides';
 import { getFalEngineById } from '../frontend/src/config/falEngines';
@@ -49,7 +51,6 @@ const read = (locale: string, slug: string) => JSON.parse(readFileSync(`content/
 
 test('HappyWan pages opt into the cinematic template and use the exact localized variant and modes', () => {
   const promptIds = ['create-text', 'create-image', 'references', 'modify', 'extend'];
-  const englishTemplatesByModel = new Map<string, string[]>();
   for (const locale of locales) {
     const localizedTitles = new Set<string>();
     for (const slug of models) {
@@ -73,19 +74,75 @@ test('HappyWan pages opt into the cinematic template and use the exact localized
         assert.equal(destination.searchParams.get('lang'), locale);
       }
       assert.equal(prompts.section.showPromptLibrary, true);
-      assert.deepEqual(prompts.tabs.map(tab => tab.id), promptIds);
+      assert.deepEqual(prompts.tabs, []);
+      assert.deepEqual(prompts.videoTabs?.map(tab => tab.id), promptIds);
       assert.deepEqual(prompts.tabNotes.map(note => note.tabId), promptIds);
-      assert.ok(prompts.tabs.every(tab => !tab.matchPublicExample));
-      assert.ok(prompts.tabs.every(tab => tab.language === 'en' && tab.description));
-      const templates = prompts.tabs.map(tab => tab.copy);
-      const firstTemplates = englishTemplatesByModel.get(slug);
-      if (firstTemplates) assert.deepEqual(templates, firstTemplates);
-      else englishTemplatesByModel.set(slug, templates);
-      for (const tab of prompts.tabs) localizedTitles.add(tab.title);
+      for (const tab of prompts.videoTabs ?? []) {
+        assert.ok(tab.language === 'en' && tab.description);
+        localizedTitles.add(tab.title);
+      }
     }
     assert.equal(localizedTitles.size, models.length * promptIds.length);
   }
-  assert.equal(new Set([...englishTemplatesByModel.values()].flat()).size, models.length * promptIds.length);
+});
+
+test('cinematic Prompt Lab cards use the exact reviewed results and defer playback', t => {
+  const keys = ['VERCEL_ENV', 'MAXVIDEOAI_HAPPYWAN_MODE_MEDIA_PREVIEW_KEY'];
+  const previous = keys.map(key => [key, process.env[key]] as const);
+  t.after(() => previous.forEach(([key, value]) => {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }));
+  process.env.MAXVIDEOAI_HAPPYWAN_MODE_MEDIA_PREVIEW_KEY = Buffer.alloc(32, 1).toString('base64');
+  for (const locale of locales) {
+    const sources = new Set<string>();
+    for (const slug of models) {
+      const copy = read(locale, slug);
+      const content = parseModelPromptingContent(copy.prompting, slug, locale);
+      const examples = parseModelExamplesContent(copy.examples, slug, locale);
+      const cinematic = parseModelCinematicContent(copy.cinematic, slug);
+      const build = () => {
+        const presentation = buildCinematicPresentation(cinematic, examples, [], locale)!;
+        const viewModel = buildModelPromptingViewModel({
+          content, cinematic: presentation, locale, engineId: slug, modelSlug: slug, appGenerationEnabled: true,
+          imageAnchorId: 'prompting', isVideoEngine: true, isImageEngine: false, supportsNativeAudio: true,
+          demoPromptSource: 'editorial', defaultDemoPromptSource: 'editorial', demoMedia: null,
+          defaultDemoPresentation: { audioBadgeLabel: '', altContext: '' }, referenceWorkflows: [],
+        });
+        return { presentation, viewModel };
+      };
+      process.env.VERCEL_ENV = 'production';
+      assert.ok(build().viewModel.tabs.items.every(tab => tab.video && !tab.video.src.startsWith('/api/preview-media/')));
+      process.env.VERCEL_ENV = 'preview';
+      const { viewModel, presentation } = build();
+      assert.equal(viewModel.tabs.items.length, 5, slug);
+      assert.equal(content.videoTabs?.[0].proof.id, slug === 'happywan' ? 'happywan-wrong-roar' : 'happywan-prime-exit-17');
+      for (const [index, item] of viewModel.tabs.items.entries()) {
+        const proof = content.videoTabs![index].proof;
+        const asset = presentation.assets.find(asset => asset.id === proof.id);
+        const demo = presentation.capabilities?.items.find(mode => mode.id === proof.id)?.demonstration;
+        const video = asset?.video ?? demo?.result;
+        assert.ok(video);
+        assert.equal(item.video?.src, video.src);
+        assert.equal(item.video?.poster, video.poster);
+        assert.equal(item.copy, asset?.prompt ?? demo?.prompt);
+        assert.ok(!sources.has(video.src));
+        sources.add(video.src);
+      }
+      const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
+        React.createElement(ModelCinematicPrompting, { viewModel, presentation })));
+      const dom = new JSDOM(html);
+      const cards = dom.window.document.querySelectorAll('.cinema-prompt-recipe-grid > article');
+      assert.equal(cards.length, 5);
+      for (const card of cards) {
+        assert.ok(card.querySelector('img[loading="lazy"]'));
+        assert.ok(card.querySelector('video[preload="none"]:not([autoplay])'));
+        assert.ok(card.querySelector('button[aria-haspopup="dialog"]'));
+        assert.ok(card.querySelector('.cinema-prompt-text[lang="en"]'));
+      }
+      dom.window.close();
+    }
+  }
 });
 
 test('a cinematic video text hero and gallery link render without presenting another model as proof', () => {

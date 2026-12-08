@@ -8,9 +8,11 @@ import type { ReaderCopy } from './example-reader-copy';
 import styles from './example-reader-styles';
 
 export type ReaderNavigation = { previous: () => void; next: () => void; canPrevious: boolean; canNext: boolean; busy: boolean };
+export type DiscoveryVideoDetail = Pick<ExampleWatchDetail,
+  'id' | 'title' | 'videoUrl' | 'posterUrl' | 'aspectRatio' | 'durationSec' | 'hasAudio' | 'analyticsPath'>;
 const time = (seconds: number) => `${Math.floor(seconds / 60)}:${Math.floor(seconds % 60).toString().padStart(2, '0')}`;
 export function DiscoveryVideoPlayer({ detail, copy, surface = 'watch', onComparisonPlayback }: {
-  detail: ExampleWatchDetail;
+  detail: DiscoveryVideoDetail;
   copy: ReaderCopy;
   surface?: 'watch' | 'gallery';
   onComparisonPlayback?: () => void;
