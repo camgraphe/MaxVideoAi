@@ -41,9 +41,7 @@ test('reserveWalletChargeInExecutor returns a committed charge result from the s
   const executor = {
     async query<TRecord = unknown>(text: string, params?: ReadonlyArray<unknown>) {
       calls.push({ text, params });
-      if (/ORDER BY id[\s\S]*FOR UPDATE/i.test(text)) {
-        return [{ id: 'wallet-lock' } as TRecord];
-      }
+      if (!text.includes('INSERT INTO app_receipts')) return [] as TRecord[];
       return [
         {
           balance_cents: 100,
@@ -81,7 +79,8 @@ test('reserveWalletChargeInExecutor returns a committed charge result from the s
   assert.equal(result.ok && result.balanceCents, 100);
   assert.equal(result.ok && result.remainingCents, 84);
   assert.equal(calls.length, 2);
-  assert.match(calls[0]?.text ?? '', /FOR UPDATE/);
+  assert.match(calls[0]?.text ?? '', /SELECT pg_advisory_xact_lock\(hashtext\(\$1\)\)/);
+  assert.deepEqual(calls[0]?.params, ['wallet:user-1']);
   assert.match(calls[1]?.text ?? '', /INSERT INTO app_receipts/);
 });
 

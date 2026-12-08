@@ -15,7 +15,13 @@ export function resolveRecalledWorkspaceEngine(
   savedId: string | null,
   engines: EngineCaps[],
   engineMap: Map<string, EngineCaps>,
+  catalogOnly = false,
 ): EngineCaps | null {
+  if (catalogOnly) {
+    const engine = savedId && engineMap.get(savedId);
+    if (!engine) throw new UnavailableVideoSettingsEngineError(savedId ?? '');
+    return engine;
+  }
   const archived = getArchivedWorkspaceEngine(savedId);
   if (archived) return archived;
 

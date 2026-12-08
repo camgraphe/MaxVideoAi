@@ -1,3 +1,4 @@
+import { UNRESTRICTED_RECEIPT_CENTS_SQL } from '@/lib/wallet-funding';
 import { applicationJobSql } from '@/server/app-job-origin';
 import { query } from '@/lib/db';
 import { getSupabaseAdmin } from '@/server/supabase-admin';
@@ -42,7 +43,7 @@ async function loadFinance(from: string, to: string, excludedUserIds: string[], 
   const manualCreditClause = manualAdminCreditExclusionClause(excludeInternal);
   const [totals, recent, incidents] = await Promise.all([
     query<{ type: string; currency: string; count: string; cents: string }>(
-      `SELECT type, currency, COUNT(*)::text AS count, SUM(amount_cents)::text AS cents FROM app_receipts
+      `SELECT type, currency, COUNT(*)::text AS count, SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL})::text AS cents FROM app_receipts
        WHERE created_at >= $1::timestamptz AND created_at < $2::timestamptz
          AND (user_id IS NULL OR user_id <> ALL($3::text[])) ${manualCreditClause}
        GROUP BY type, currency`,
@@ -56,7 +57,7 @@ async function loadFinance(from: string, to: string, excludedUserIds: string[], 
       currency: string;
       created_at: string;
     }>(
-      `SELECT id, user_id, type, amount_cents, currency, created_at FROM app_receipts
+      `SELECT id, user_id, type, ${UNRESTRICTED_RECEIPT_CENTS_SQL} AS amount_cents, currency, created_at FROM app_receipts
        WHERE created_at >= $1::timestamptz AND created_at < $2::timestamptz
          AND (user_id IS NULL OR user_id <> ALL($3::text[])) ${manualCreditClause}
        ORDER BY created_at DESC, id DESC LIMIT 8`,

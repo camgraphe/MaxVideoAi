@@ -1,3 +1,4 @@
+import { UNRESTRICTED_RECEIPT_CENTS_SQL } from '@/lib/wallet-funding';
 import { applicationJobSql } from '@/server/app-job-origin';
 import { RENDER_CHARGE_SQL } from '@/server/wallet-receipt-classification';
 import { isDatabaseConfigured } from '@/lib/db';
@@ -6,11 +7,7 @@ import { ADMIN_TIME_ZONE } from '@/lib/admin/reporting-window';
 import { manualAdminCreditExclusionClause } from '@/server/admin-metrics/admin-topup-filter';
 import type { AdminMetrics } from '@/lib/admin/types';
 import { loadEngineUsageRows } from '@/server/admin-metrics/admin-metrics-engine-usage';
-import {
-  buildBehaviorMetrics,
-  buildFunnelMetrics,
-  buildHealthMetrics,
-} from '@/server/admin-metrics/admin-metrics-shaping';
+import { buildBehaviorMetrics, buildFunnelMetrics, buildHealthMetrics } from '@/server/admin-metrics/admin-metrics-shaping';
 import {
   buildEmptyMetrics,
   buildMetricsBuckets,
@@ -132,9 +129,9 @@ export async function fetchAdminMetrics(
         SELECT
           ${seriesWindow.bucket} AS bucket,
           COUNT(*) FILTER (WHERE ${RENDER_CHARGE_SQL})::bigint AS charge_count,
-          COALESCE(SUM(amount_cents) FILTER (WHERE ${RENDER_CHARGE_SQL}), 0)::bigint AS charge_cents,
+          COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}) FILTER (WHERE ${RENDER_CHARGE_SQL}), 0)::bigint AS charge_cents,
           COUNT(*) FILTER (WHERE type = 'refund')::bigint AS refund_count,
-          COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
+          COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
         FROM app_receipts
         WHERE type IN ('charge', 'refund')
           AND ${METRICS_WINDOW_SQL}
@@ -176,9 +173,9 @@ export async function fetchAdminMetrics(
         SELECT
           ${monthBucket} AS bucket,
           COUNT(*) FILTER (WHERE ${RENDER_CHARGE_SQL})::bigint AS charge_count,
-          COALESCE(SUM(amount_cents) FILTER (WHERE ${RENDER_CHARGE_SQL}), 0)::bigint AS charge_cents,
+          COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}) FILTER (WHERE ${RENDER_CHARGE_SQL}), 0)::bigint AS charge_cents,
           COUNT(*) FILTER (WHERE type = 'refund')::bigint AS refund_count,
-          COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
+          COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
         FROM app_receipts
         WHERE type IN ('charge', 'refund')
           AND created_at >= NOW() - INTERVAL '12 months'
@@ -230,8 +227,8 @@ export async function fetchAdminMetrics(
     safeQuery<ReceiptFlowSummaryRow>(
       `
         SELECT
-          COALESCE(SUM(amount_cents) FILTER (WHERE ${RENDER_CHARGE_SQL}), 0)::bigint AS charge_cents,
-          COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
+          COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}) FILTER (WHERE ${RENDER_CHARGE_SQL}), 0)::bigint AS charge_cents,
+          COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
         FROM app_receipts
         WHERE type IN ('charge', 'refund')
           ${excludeUserIdClause('user_id', { allowNulls: true })}
@@ -373,7 +370,7 @@ export async function fetchAdminMetrics(
           GROUP BY user_id
         ),
         charge_totals AS (
-          SELECT user_id, SUM(amount_cents)::bigint AS lifetime_charge_cents
+          SELECT user_id, SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL})::bigint AS lifetime_charge_cents
           FROM app_receipts
           WHERE ${RENDER_CHARGE_SQL}
             ${excludeUserIdClause('user_id', { allowNulls: true })}

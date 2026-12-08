@@ -69,6 +69,7 @@ export async function GET(req: NextRequest) {
   type ReceiptRow = {
     id: number;
     kind: string;
+    creator_cents: number;
     amount_cents: number;
     original_amount_cents: number | null;
     original_currency: string | null;
@@ -96,6 +97,7 @@ export async function GET(req: NextRequest) {
       `SELECT
          id,
          type AS kind,
+         COALESCE((metadata->>'creator_applied_cents')::int,0) AS creator_cents,
          amount_cents,
          original_amount_cents,
          original_currency,
@@ -162,6 +164,7 @@ export async function GET(req: NextRequest) {
         id: row.id,
         type: row.kind,
         amount_cents: row.amount_cents,
+        creator_cents: row.creator_cents,
         currency: row.currency,
         payment_amount_cents: row.kind === 'topup' ? row.original_amount_cents : null,
         payment_currency: row.kind === 'topup' ? row.original_currency : null,

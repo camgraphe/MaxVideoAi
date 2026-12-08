@@ -18,7 +18,13 @@ const boundaries: Record<string, string> = {
     import {useI18n} from '@/lib/i18n/I18nProvider';
     import {buildMarketingLocaleSwitchHref} from '@/lib/i18n/marketing-locale-switch';
     const subscribe = listener => {window.addEventListener('popstate',listener); return ()=>window.removeEventListener('popstate',listener)};
-    export const usePathname = () => useSyncExternalStore(subscribe,()=>window.location.pathname,()=>globalThis.__fixtureConfiguration.pathname);
+    export function usePathname() {
+      const path = useSyncExternalStore(subscribe,()=>window.location.pathname,()=>globalThis.__fixtureConfiguration.pathname);
+      // next-intl supplies a locale-independent pathname to marketing navigation.
+      const segments = path.split('/');
+      if (['fr', 'es'].includes(segments[1])) return '/' + segments.slice(2).join('/');
+      return path;
+    }
     export const Link = React.forwardRef(function Link({href,prefetch,children,onClick,...props},ref) {
       const {locale} = useI18n();
       let path = typeof href === 'string' ? href : href.pathname;
@@ -42,7 +48,7 @@ const boundaries: Record<string, string> = {
 const fixture = `
   import {useEffect,useState} from 'react';
   import {MarketingNav} from './components/marketing/MarketingNav';
-  import {marketingHeaderNavigation} from './config/public-marketing-navigation';
+  import {getMarketingHeaderNavigation} from './config/public-marketing-navigation';
   import {I18nProvider} from './lib/i18n/I18nProvider';
   import en from './messages/en.json';
   import fr from './messages/fr.json';
@@ -58,6 +64,7 @@ const fixture = `
     const [locale,setLocale] = useState(globalThis.__fixtureConfiguration.locale);
     useEffect(()=>{window.__fixtureSetLocale=setLocale},[]);
     useEffect(()=>{window.__fixtureHydrated=true;window.__fixtureHydrationDuration=performance.now()-window.__fixtureHydrationStarted},[]);
+    const marketingHeaderNavigation = getMarketingHeaderNavigation(locale, globalThis.__fixtureConfiguration.creatorsEnabled);
     return <I18nProvider locale={locale} dictionary={{en,fr,es}[locale]} fallback={en}>
       <div className={globalThis.__fixtureConfiguration.marketingSite ? "marketing-site" : undefined}><MarketingNav navigation={marketingHeaderNavigation}/><main style={{minHeight:'1800px'}}><h1>Navigation fixture</h1><a href="#after">After navigation</a></main></div>
       <aside className="cookie-consent-overlay"><button type="button">Consent fixture</button></aside>
@@ -65,7 +72,7 @@ const fixture = `
   }
 `;
 
-export async function createMarketingNavigationBrowserFixture({forcePopoverFallback=false,marketingSite=true,deferDesktopServer=false}: {forcePopoverFallback?:boolean;marketingSite?:boolean;deferDesktopServer?:boolean}={}) {
+export async function createMarketingNavigationBrowserFixture({forcePopoverFallback=false,marketingSite=true,deferDesktopServer=false,creatorsEnabled=false}: {forcePopoverFallback?:boolean;marketingSite?:boolean;deferDesktopServer?:boolean;creatorsEnabled?:boolean}={}) {
   const directory = await mkdtemp(join(tmpdir(), 'marketing-navigation-browser-'));
   const nodeOutput = join(directory, 'fixture.cjs');
   const plugin = (external: boolean) => ({ name: 'navigation-next-boundaries', setup(builder: import('esbuild').PluginBuild) {
@@ -82,7 +89,7 @@ export async function createMarketingNavigationBrowserFixture({forcePopoverFallb
     outfile: nodeOutput, bundle: true, platform: 'node', format: 'cjs', jsx: 'automatic', tsconfig: join(frontendRoot,'tsconfig.json'), plugins: [plugin(true)] });
   const browserBundle = await build({ stdin: { contents: fixture + `import {hydrateRoot} from 'react-dom/client';window.__fixtureHydrationStarted=performance.now();window.__fixtureRoot=hydrateRoot(document.getElementById('root'),<Fixture/>,{onRecoverableError:error=>window.__fixtureHydrationErrors.push(error.message)});`, loader:'tsx',resolveDir:frontendRoot },
     write:false,bundle:true,platform:'browser',format:'iife',jsx:'automatic',tsconfig:join(frontendRoot,'tsconfig.json'),define:{'process.env.NODE_ENV':'"production"'},plugins:[plugin(false)] });
-  const styles = await Promise.all(['app/globals.css','src/styles/tokens.css','src/styles/skeleton.css','src/styles/marketing-cinema.css','src/styles/marketing-navigation.css','src/styles/cookie-consent.css'].map(path => readFile(join(frontendRoot,path),'utf8')));
+  const styles = await Promise.all(['app/globals.css','src/styles/tokens.css','src/styles/skeleton.css','src/styles/marketing-redesign.css','src/styles/marketing-cinema.css','src/styles/marketing-navigation.css','src/styles/cookie-consent.css'].map(path => readFile(join(frontendRoot,path),'utf8')));
   // This fixture injects the production config with absolute content paths.
   // Remove file-level config selection; public-prose-styles tests the real @config boundary.
   const cssInput = styles.join('\n').replace(/^@(?:import|config) .*;$/gm,'');
@@ -106,7 +113,7 @@ export async function createMarketingNavigationBrowserFixture({forcePopoverFallb
       response.writeHead(200,{'content-type':'image/svg+xml'});response.end('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"/>');return;
     }
     const locale = pathname.startsWith('/fr') ? 'fr' : pathname.startsWith('/es') ? 'es' : 'en';
-    const configuration = {locale,pathname,marketingSite};
+    const configuration = {locale,pathname,marketingSite,creatorsEnabled};
     Object.assign(globalThis,{__fixtureConfiguration:configuration});
     let markup: string;
     try {

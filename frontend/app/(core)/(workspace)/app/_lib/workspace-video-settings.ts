@@ -43,6 +43,7 @@ type CreateLocalId = (prefix: string) => string;
 export type VideoSettingsSnapshotOptions = {
   engines: EngineCaps[];
   engineMap: Map<string, EngineCaps>;
+  catalogOnly?: boolean;
   createLocalId: CreateLocalId;
   createFallbackScene: () => MultiPromptScene;
   createFallbackKlingElement: () => KlingElementState;
@@ -217,7 +218,7 @@ export function resolveVideoSettingsSnapshot(
   }
 
   const snapshotEngineId = typeof record.engineId === 'string' ? record.engineId : null;
-  const baseEngine = resolveRecalledWorkspaceEngine(snapshotEngineId, options.engines, options.engineMap);
+  const baseEngine = resolveRecalledWorkspaceEngine(snapshotEngineId, options.engines, options.engineMap, options.catalogOnly);
   if (!baseEngine) {
     throw new Error('No engines available to apply this snapshot');
   }

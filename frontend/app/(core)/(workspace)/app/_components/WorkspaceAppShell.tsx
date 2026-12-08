@@ -7,6 +7,7 @@ import type { RecentReferenceDropProps } from './WorkspaceRecentReferences.clien
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { focusWorkspaceRecentTarget } from '../_lib/workspace-recent-focus';
+import { creatorWorkspaceCopy } from '../_lib/workspace-creator-mode';
 import { WorkspaceCreationHeading } from './WorkspaceCreationHeading';
 import type { GalleryRailProps } from '@/components/GalleryRail';
 import type { EngineCaps, Mode } from '@/types/engines';
@@ -32,6 +33,8 @@ type CenterGalleryProps = ComponentProps<typeof WorkspaceCenterGallery>;
 type PreviewDockProps = ComponentProps<typeof WorkspacePreviewDock>;
 
 type WorkspaceAppShellProps = {
+  creatorMode?: boolean;
+  creatorBalance?: ReactNode;
   selectedEngine: EngineCaps;
   engines: EngineCaps[];
   normalizedPendingGroups: GroupSummary[];
@@ -75,6 +78,8 @@ type WorkspaceAppShellProps = {
 };
 
 export function WorkspaceAppShell({
+  creatorMode,
+  creatorBalance,
   selectedEngine,
   engines,
   normalizedPendingGroups,
@@ -123,6 +128,7 @@ export function WorkspaceAppShell({
   const recentPanelId = useId();
   const activityPanelId = useId();
   const copy = recentMediaCopy(modeLabelLocale);
+  const creatorCopy = creatorWorkspaceCopy[modeLabelLocale === 'fr' || modeLabelLocale === 'es' ? modeLabelLocale : 'en'];
   const closeMobileRecent = () => {
     setMobileRecentOpen(false);
     setRailView('activity');
@@ -177,6 +183,12 @@ export function WorkspaceAppShell({
         <button ref={recentOpenerRef} className="app-recent-mobile-open" type="button" aria-expanded={mobileRecentOpen} aria-controls={recentPanelId}
           onClick={() => { openRecentMedia(); requestAnimationFrame(() => { focusWorkspaceRecentTarget(recentPanelRef.current); }); }}><AppGlyph name="library" />{copy.title}</button>
       </> : null} />
+      {creatorMode && (
+        <aside className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card border border-border bg-surface px-4 py-2 text-sm">
+          <strong>{creatorCopy.title}</strong><span>{creatorCopy.funding}</span>{creatorBalance}
+          <Link className="ml-auto underline" href="/app" prefetch={false}>{creatorCopy.exit}</Link>
+        </aside>
+      )}
       {notice && (
         <div className="rounded-card border border-warning-border bg-warning-bg px-4 py-2 text-sm text-warning shadow-card">
           {notice}

@@ -42,7 +42,7 @@ export type MarketingNavDropdown = {
   heading?: string;
 };
 
-export type MarketingTopNavKey = 'models' | 'examples' | 'tools' | 'compare' | 'pricing' | 'blog' | 'connect' | 'studio';
+export type MarketingTopNavKey = 'models' | 'examples' | 'tools' | 'compare' | 'pricing' | 'blog' | 'connect' | 'studio' | 'creators';
 
 export type MarketingTopNavLink = {
   key: MarketingTopNavKey;

@@ -1,3 +1,4 @@
+import { UNRESTRICTED_RECEIPT_CENTS_SQL } from '@/lib/wallet-funding';
 import { NextRequest, NextResponse } from 'next/server';
 import { adminErrorToResponse, requireAdmin } from '@/server/admin';
 import { getWalletBalanceCents } from '@/lib/wallet';
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ userId: s
   let stats = null;
   if (process.env.DATABASE_URL) {
     const aggregates = await query<{ type: string; total: number }>(
-      `SELECT type, COALESCE(SUM(amount_cents), 0) AS total
+      `SELECT type, COALESCE(SUM(${UNRESTRICTED_RECEIPT_CENTS_SQL}), 0) AS total
        FROM app_receipts
        WHERE user_id = $1
        GROUP BY type`,

@@ -82,6 +82,19 @@
   text-transform: uppercase;
 }
 
+.creatorModels {
+  grid-column: 1 / -1;
+  max-width: 22rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.creatorModels summary {
+  padding-block: 0.25rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
 .balanceValue > strong {
   color: var(--text-primary);
   font-size: 1.65rem;

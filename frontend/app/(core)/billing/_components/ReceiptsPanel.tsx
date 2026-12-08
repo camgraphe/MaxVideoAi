@@ -2,7 +2,7 @@ import { ChevronDown, Download, FileText, WalletCards } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { BillingCopy } from '../_lib/billing-copy';
 import type { BillingReceiptsView, ReceiptItem, ReceiptsState } from '../_lib/billing-types';
-import { formatReceiptSurfaceLabel } from '../_lib/billing-utils';
+import { formatReceiptSurfaceLabel, receiptFundingAmounts } from '../_lib/billing-utils';
 import styles from './billing-receipts.module.css';
 import { localizeGenerationRefundDescription } from '@/lib/generation-failure-messages';
 
@@ -129,9 +129,9 @@ function ReceiptRow({
   formatMoney: (amountCents: number, currency: string) => string;
   receipt: ReceiptItem;
 }) {
-  const signedCents = receipt.type === 'charge' ? -receipt.amount_cents : receipt.amount_cents;
+  const { signedCents, creatorCents, otherCents, creatorGrant } = receiptFundingAmounts(receipt);
   const amountDisplay = formatMoney(signedCents, receipt.currency);
-  const typeKey = receipt.type === 'charge' ? 'charge' : receipt.type === 'refund' ? 'refund' : 'topup';
+  const typeKey = creatorGrant ? 'creator' : receipt.type;
   const typeLabel = copy.receipts.typeLabels[typeKey as keyof typeof copy.receipts.typeLabels] ?? receipt.type;
   const surfaceLabel = formatReceiptSurfaceLabel(receipt.surface);
   const taxCents = Number(receipt.tax_amount_cents ?? 0);
@@ -169,10 +169,18 @@ function ReceiptRow({
       </summary>
       <div className={styles.receiptDetails}>
         <dl>
-          <div>
-            <dt>{copy.receipts.fields.walletMovement}</dt>
-            <dd>{amountDisplay}</dd>
-          </div>
+          {!creatorGrant && (
+            <div>
+              <dt>{copy.receipts.fields.walletMovement}</dt>
+              <dd>{formatMoney(otherCents, receipt.currency)}</dd>
+            </div>
+          )}
+          {creatorCents !== 0 && (
+            <div>
+              <dt>{copy.receipts.typeLabels.creator}</dt>
+              <dd>{formatMoney(creatorCents, receipt.currency)}</dd>
+            </div>
+          )}
           {receipt.type === 'topup' && typeof receipt.payment_amount_cents === 'number' && receipt.payment_currency ? (
             <div>
               <dt>{copy.receipts.fields.paymentAmount}</dt>

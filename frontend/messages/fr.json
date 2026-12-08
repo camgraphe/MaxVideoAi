@@ -70,6 +70,7 @@
     "cta": "Générer",
     "startCreating": "Commencer à créer",
     "linkLabels": {
+      "creators": "Créateurs",
       "models": "Modèles",
       "examples": "Exemples",
       "tools": "Outils",
@@ -3384,7 +3385,10 @@
       },
       "wallet": {
         "insufficient": "Solde insuffisant. Merci d’ajouter des fonds pour continuer.",
-        "insufficientWithAmount": "Solde insuffisant. Ajoutez au moins {amount} pour continuer."
+        "insufficientWithAmount": "Solde insuffisant. Ajoutez au moins {amount} pour continuer.",
+        "creatorInsufficient": "Vos crédits Créateur sont insuffisants pour cette génération. Choisissez un réglage moins cher ou ouvrez le générateur classique pour utiliser votre portefeuille.",
+        "creatorSettingsUnavailable": "Choisissez un modèle et une résolution inclus dans le mode Créateur. Les autres réglages sont disponibles dans le générateur classique.",
+        "creatorBalanceUnavailable": "Impossible de vérifier votre solde Créateur. Réessayez."
       },
       "topUp": {
         "title": "Ajouter des crédits",
@@ -3943,6 +3947,10 @@
         "addCreditsTitle": "Ajouter des crédits",
         "description": "Votre solde paie uniquement les rendus réussis. Les crédits non utilisés restent dans votre portefeuille.",
         "balanceLabel": "Solde actuel",
+        "creatorNextExpiry": "Prochaine échéance des crédits créateurs le {date}",
+        "creatorBalanceLabel": "{amount} de crédits créateurs en supplément",
+        "creatorModelsLabel": "Modèles et résolutions éligibles",
+        "creatorModelsEmpty": "La génération en mode créateur est momentanément suspendue.",
         "balanceReady": "Disponible pour créer",
         "balanceLoading": "Chargement du solde…",
         "balanceRefreshing": "Actualisation du solde…",
@@ -4038,6 +4046,7 @@
         "loadMore": "Charger plus",
         "exportCsv": "Exporter en CSV",
         "typeLabels": {
+          "creator": "Crédits créateurs",
           "charge": "Débit",
           "refund": "Remboursement",
           "topup": "Recharge"
@@ -4089,7 +4098,7 @@
           },
           {
             "question": "Mes crédits expirent-ils ?",
-            "answer": "Non, tant que le compte reste actif."
+            "answer": "Vos crédits achetés restent disponibles tant que votre compte est actif. Chaque lot de crédits créateurs a sa propre échéance."
           },
           {
             "question": "Quel tarif s’applique ?",

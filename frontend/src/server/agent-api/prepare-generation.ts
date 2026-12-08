@@ -1,3 +1,4 @@
+import { spendableCreatorCents } from '@/lib/creator-credit-engines';
 import { requireAgentReferenceRights } from './reference-rights';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { recordedGenerationOutputDuration } from '@/lib/generation-output-duration';
@@ -401,7 +402,8 @@ export async function prepareGenerationForActor(
   }
 
   const wallet = await dependencies.getWalletSummary(principal.userId);
-  const balanceBefore = requireWallet(wallet, pricing.currency);
+  const balanceBefore = requireWallet(wallet, pricing.currency)
+    + (request.surface === 'video' ? spendableCreatorCents(request.engineId, wallet.creatorBalanceCents, request.settings.resolution) : 0);
 
   const quote = await dependencies.withTransaction(async (executor) => {
     if (fundingMode === 'wallet') {

@@ -1,4 +1,5 @@
-import { WALLET_FUNDED_RECEIPT_SQL } from '@/lib/wallet-funding';
+import { creatorCreditGenerationEligible } from '@/lib/creator-credit-engines';
+import { CREATOR_AVAILABLE_CENTS_SQL, UNRESTRICTED_RECEIPT_CENTS_SQL, WALLET_FUNDED_RECEIPT_SQL } from '@/lib/wallet-funding';
 import { isDatabaseConfigured, query, type QueryExecutor, withDbTransaction } from '@/lib/db';
 import { receiptsPriceOnlyEnabled } from '@/lib/env';
 import { getUserPreferredCurrency, normalizeCurrencyCode } from '@/lib/currency';
@@ -99,8 +100,8 @@ export async function getWalletBalancesByCurrency(
           COALESCE(SUM(
             CASE
               WHEN type = 'topup' THEN amount_cents
-              WHEN type = 'refund' THEN amount_cents
-              WHEN type = 'charge' THEN -amount_cents
+              WHEN type = 'refund' THEN ${UNRESTRICTED_RECEIPT_CENTS_SQL}
+              WHEN type = 'charge' THEN -${UNRESTRICTED_RECEIPT_CENTS_SQL}
               ELSE 0
             END
           )::bigint, 0::bigint) AS balance_cents
@@ -132,6 +133,10 @@ export type ReserveWalletChargeParams = {
   billingProductKey?: BillingProductKey | null;
   pricingSnapshotJson: string;
   auditPricingSnapshot?: unknown;
+  /** Trusted engine resolved by the video job owner; never supplied by a wallet client. */
+  videoEngineId?: string;
+  videoOutputResolution?: string | null;
+  creatorCreditsOnly?: boolean;
   applicationFeeCents: number | null;
   vendorAccountId: string | null;
   stripePaymentIntentId?: string | null;
@@ -166,7 +171,13 @@ async function reserveWalletChargeWithQueryExecutor(
 ): Promise<ReserveWalletChargeResult> {
   const normalizedCurrencyLower = normalizeCurrencyCode(params.currency) ?? 'usd';
   const normalizedCurrencyUpper = normalizedCurrencyLower.toUpperCase();
+  const creatorCreditsOnly = params.creatorCreditsOnly === true;
+  const creatorEngine = params.surface === 'video' && !params.billingProductKey && params.currency.toUpperCase() === 'USD'
+    && !params.stripePaymentIntentId && !params.stripeChargeId && creatorCreditGenerationEligible(params.videoEngineId, params.videoOutputResolution)
+    ? params.videoEngineId : null;
+  if (creatorCreditsOnly && !creatorEngine) return { ok: false, balanceCents: 0 };
   const fallbackToMock = () => {
+    if (creatorCreditsOnly) return { ok: false as const, balanceCents: 0 };
     const result = consumeMockWalletBalance(params.userId, params.amountCents);
     if (!result.ok) {
       return { ok: false as const, balanceCents: result.balanceCents };
@@ -205,22 +216,9 @@ async function reserveWalletChargeWithQueryExecutor(
     const applicationFeeParam = priceOnly ? null : params.applicationFeeCents;
     const vendorAccountParam = priceOnly ? null : params.vendorAccountId;
 
-    // Every funded account has at least one receipt. Its oldest immutable row is
-    // a collision-free, per-user transaction lock shared by every reservation.
-    // Keep this as a separate statement so READ COMMITTED takes a fresh balance
-    // snapshot after a competing reservation commits.
-    const accountLock = await executor.query<{ id: string }>(
-      `SELECT id
-         FROM app_receipts
-        WHERE user_id = $1 AND ${WALLET_FUNDED_RECEIPT_SQL}
-        ORDER BY id
-        LIMIT 1
-        FOR UPDATE`,
-      [params.userId]
-    );
-    if (!accountLock[0]) {
-      return { ok: false, balanceCents: 0 };
-    }
+    // Exports and generation reservations share the same per-account transaction lock.
+    // Take the balance snapshot in the next statement after competing requests commit.
+    await lockUserWalletInExecutor(executor, params.userId);
 
     const rows = await executor.query<{
       balance_cents: string | number | null;
@@ -233,6 +231,7 @@ async function reserveWalletChargeWithQueryExecutor(
           SELECT
             type,
             amount_cents,
+            metadata,
             CASE
               WHEN currency IS NULL OR TRIM(currency) = '' THEN NULL
               ELSE UPPER(currency)
@@ -246,22 +245,25 @@ async function reserveWalletChargeWithQueryExecutor(
             COALESCE(SUM(
               CASE
                 WHEN type = 'topup' THEN amount_cents
-                WHEN type = 'refund' THEN amount_cents
-                WHEN type = 'charge' THEN -amount_cents
+                WHEN type = 'refund' THEN ${UNRESTRICTED_RECEIPT_CENTS_SQL}
+                WHEN type = 'charge' THEN -${UNRESTRICTED_RECEIPT_CENTS_SQL}
                 ELSE 0
               END
-            )::bigint, 0::bigint) AS net_cents
+            )::bigint, 0::bigint) AS net_cents,
+            SUM(${CREATOR_AVAILABLE_CENTS_SQL}) AS creator_cents
           FROM receipts
           GROUP BY currency
         ),
-        balance AS (
+        wallet_totals AS (
           SELECT
             COALESCE(SUM(
               CASE
                 WHEN currency IS NULL OR currency = $3 THEN net_cents
                 ELSE 0
               END
-            ), 0::bigint) AS balance_cents,
+            ), 0::bigint) AS unrestricted_cents,
+            CASE WHEN $14::text IS NULL THEN 0 ELSE COALESCE(SUM(creator_cents) FILTER (WHERE currency = 'USD'),0) END AS creator_cents,
+            COUNT(*) > 0 AS has_account,
             COALESCE(MAX(
               CASE
                 WHEN currency IS NOT NULL AND currency <> $3 AND net_cents > 0 THEN 1
@@ -269,6 +271,11 @@ async function reserveWalletChargeWithQueryExecutor(
               END
             ), 0) AS has_mismatch
           FROM balances
+        ),
+        balance AS (
+          SELECT (CASE WHEN $16::boolean THEN 0 ELSE unrestricted_cents END) + creator_cents AS balance_cents,
+            creator_cents, has_mismatch, has_account
+          FROM wallet_totals
         ),
         ins AS (
           INSERT INTO app_receipts (
@@ -305,9 +312,13 @@ async function reserveWalletChargeWithQueryExecutor(
             $12,
             $9::integer,
             $10,
-            $13::jsonb
+            CASE WHEN balance.creator_cents > 0 AND $2 > 0 THEN
+              COALESCE($13::jsonb, '{}'::jsonb) || jsonb_build_object('creator_engine',$14::text,
+                'creator_resolution',$15::text, 'creator_applied_cents',LEAST(balance.creator_cents,$2)::int)
+              || CASE WHEN $16::boolean THEN '{"creator_only":true}'::jsonb ELSE '{}'::jsonb END
+              ELSE $13::jsonb END
           FROM balance
-          WHERE balance.balance_cents >= $2::bigint
+          WHERE balance.has_account AND balance.balance_cents >= $2::bigint
             AND COALESCE(balance.has_mismatch, 0) = 0
           RETURNING id
         )
@@ -332,6 +343,9 @@ async function reserveWalletChargeWithQueryExecutor(
         params.stripePaymentIntentId ?? null,
         params.stripeChargeId ?? null,
         params.auditPricingSnapshot == null ? null : JSON.stringify({ pricing_audit_snapshot: params.auditPricingSnapshot }),
+        creatorEngine,
+        params.videoOutputResolution ?? null,
+        creatorCreditsOnly,
       ]
     );
 
@@ -380,14 +394,7 @@ export async function reserveWalletCharge(
       allowMockFallback: true,
     });
   }
-  return withDbTransaction(executor => reserveWalletChargeWithQueryExecutor(
-    executor,
-    params,
-    {
-      ...options,
-      allowMockFallback: true,
-    }
-  ));
+  return withDbTransaction(executor => reserveWalletChargeWithQueryExecutor(executor, params, options));
 }
 
 export async function reserveWalletChargeInExecutor(
@@ -419,7 +426,7 @@ export async function getWalletBalanceCents(userId: string): Promise<{ balanceCe
 
   try {
     const rows = await query<{ type: string; amount_cents: number }>(
-      `SELECT type, amount_cents FROM app_receipts WHERE user_id = $1 AND ${WALLET_FUNDED_RECEIPT_SQL}`,
+      `SELECT type, ${UNRESTRICTED_RECEIPT_CENTS_SQL} AS amount_cents FROM app_receipts WHERE user_id = $1 AND ${WALLET_FUNDED_RECEIPT_SQL}`,
       [userId]
     );
 

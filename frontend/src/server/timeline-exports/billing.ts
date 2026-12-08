@@ -1,4 +1,4 @@
-import { WALLET_FUNDED_RECEIPT_SQL } from '@/lib/wallet-funding';
+import { UNRESTRICTED_RECEIPT_CENTS_SQL, WALLET_FUNDED_RECEIPT_SQL } from '@/lib/wallet-funding';
 import { query, withDbTransaction } from '@/lib/db';
 import { ensureBillingSchema } from '@/lib/schema';
 import { lockUserWalletInExecutor } from '@/lib/wallet';
@@ -72,8 +72,8 @@ export async function reserveTimelineExportBilling(params: {
     const walletRows = await executor.query<{ balance_cents: string | number }>(
       `SELECT GREATEST(0,
           COALESCE(SUM(CASE WHEN type = 'topup' THEN amount_cents ELSE 0 END), 0)
-        + COALESCE(SUM(CASE WHEN type = 'refund' THEN amount_cents ELSE 0 END), 0)
-        - COALESCE(SUM(CASE WHEN type = 'charge' THEN amount_cents ELSE 0 END), 0)
+        + COALESCE(SUM(CASE WHEN type = 'refund' THEN ${UNRESTRICTED_RECEIPT_CENTS_SQL} ELSE 0 END), 0)
+        - COALESCE(SUM(CASE WHEN type = 'charge' THEN ${UNRESTRICTED_RECEIPT_CENTS_SQL} ELSE 0 END), 0)
       )::int AS balance_cents
        FROM app_receipts
       WHERE user_id = $1
@@ -205,8 +205,8 @@ export async function createTimelineExportJobWithReservation(params: {
       const walletRows = await executor.query<{ balance_cents: string | number }>(
         `SELECT GREATEST(0,
             COALESCE(SUM(CASE WHEN type = 'topup' THEN amount_cents ELSE 0 END), 0)
-          + COALESCE(SUM(CASE WHEN type = 'refund' THEN amount_cents ELSE 0 END), 0)
-          - COALESCE(SUM(CASE WHEN type = 'charge' THEN amount_cents ELSE 0 END), 0)
+          + COALESCE(SUM(CASE WHEN type = 'refund' THEN ${UNRESTRICTED_RECEIPT_CENTS_SQL} ELSE 0 END), 0)
+          - COALESCE(SUM(CASE WHEN type = 'charge' THEN ${UNRESTRICTED_RECEIPT_CENTS_SQL} ELSE 0 END), 0)
         )::int AS balance_cents
          FROM app_receipts
         WHERE user_id = $1

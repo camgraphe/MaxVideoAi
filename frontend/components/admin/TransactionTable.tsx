@@ -183,7 +183,7 @@ export function AdminTransactionTable({
                     title={row.type === 'refund' ? refundTooltip(row) : undefined}
                   >
                     <span aria-hidden="true" className={clsx('h-2 w-2 rounded-full', TYPE_ACCENT[row.type].dot)} />
-                    {TYPE_LABEL[row.type]}
+                    {row.billingProductKey === 'creator_reward' ? 'Creator credit' : TYPE_LABEL[row.type]}
                   </span>
                 </td>
                 <TransactionAmount row={row} />
@@ -240,12 +240,16 @@ export function AdminTransactionTable({
             <dl className="space-y-4 text-sm">
               <div>
                 <dt className="text-xs text-text-secondary">Entry</dt>
-                <dd>{TYPE_LABEL[selected.type]}</dd>
+                <dd>{selected.billingProductKey === 'creator_reward' ? 'Creator credit' : TYPE_LABEL[selected.type]}</dd>
               </div>
               <div>
                 <dt className="text-xs text-text-secondary">Recorded · Europe/Madrid</dt>
                 <dd>{formatDate(selected.createdAt)}</dd>
               </div>
+              {Boolean(selected.creatorCents) && <div>
+                <dt className="text-xs text-text-secondary">Creator-funded portion</dt>
+                <dd>{formatCurrency(selected.creatorCents ?? 0, selected.currency)}</dd>
+              </div>}
               {selected.type === 'refund' ? (
                 <div>
                   <dt className="text-xs text-text-secondary">Refund reason</dt>

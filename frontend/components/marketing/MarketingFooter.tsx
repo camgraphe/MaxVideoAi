@@ -27,13 +27,13 @@ export function MarketingFooter({ navigation }: { navigation: MarketingFooterNav
   const path = (usePathname() ?? '').replace(/\/$/, '');
   const { locale } = useI18n();
   if (path === getPathname({ locale, href: '/company' }) || /^\/(?:fr\/|es\/)?company$/.test(path)) return null;
-  const content = <FooterContent navigation={navigation} />;
+  const content = <FooterContent navigation={navigation} compact={path === '/fr/createurs'} />;
   // Keep the complete footer in the first HTML, including when React streams this boundary.
   if (path === '' || path === `/${locale}`) return <Suspense fallback={content}>{content}</Suspense>;
   return content;
 }
 
-function FooterContent({ navigation }: { navigation: MarketingFooterNavigation }) {
+function FooterContent({ navigation, compact }: { navigation: MarketingFooterNavigation; compact: boolean }) {
   const { models: FOOTER_MODELS, comparisons: FOOTER_COMPARISONS, examples: FOOTER_EXAMPLES,
     bestFor: MARKETING_NAV_BEST_FOR_HUB, assistants } = navigation;
   const { locale, t } = useI18n();
@@ -143,6 +143,34 @@ function FooterContent({ navigation }: { navigation: MarketingFooterNavigation }
   const linkClass =
     'text-sm text-text-secondary transition hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg';
 
+  const policyNav = (
+    <nav className={compact ? 'flex flex-wrap gap-4' : 'mt-3 flex flex-wrap gap-4'} aria-label={policiesTitle}>
+      {localizedPolicyLinks.map((item) => (
+        <Link
+          currentLocale={locale}
+          key={`policy-${item.href}`}
+          href={item.href}
+          prefetch={false}
+          locale={item.locale === true ? undefined : false}
+          className={linkClass}
+        >
+          {item.label}
+        </Link>
+      ))}
+      <button type="button" onClick={openCookiePreferences} className={linkClass}>
+        {manageCookiesLabel}
+      </button>
+    </nav>
+  );
+  if (compact) return (
+    <footer className="border-t border-hairline bg-bg">
+      <div className="container-page flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-5">
+        <Link currentLocale={locale} href="/" prefetch={false} className={linkClass}>{brandLabel}</Link>
+        {policyNav}
+      </div>
+    </footer>
+  );
+
   return (
     <footer className="marketing-editorial-footer border-t border-hairline bg-surface">
       <div className="container-page flex flex-col gap-8 py-10">
@@ -235,27 +263,7 @@ function FooterContent({ navigation }: { navigation: MarketingFooterNavigation }
 
         <div className="border-t border-hairline pt-6">
           <p className={sectionTitleClass}>{policiesTitle}</p>
-          <nav className="mt-3 flex flex-wrap gap-4" aria-label={policiesTitle}>
-            {localizedPolicyLinks.map((item) => (
-              <Link
-                currentLocale={locale}
-                key={`policy-${item.href}`}
-                href={item.href}
-                prefetch={false}
-                locale={item.locale === true ? undefined : false}
-                className={linkClass}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <button
-              type="button"
-              onClick={openCookiePreferences}
-              className={linkClass}
-            >
-              {manageCookiesLabel}
-            </button>
-          </nav>
+          {policyNav}
         </div>
       </div>
     </footer>

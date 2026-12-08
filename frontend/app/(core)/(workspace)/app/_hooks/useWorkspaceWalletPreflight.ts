@@ -1,24 +1,15 @@
 import { useCallback } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
+import { creatorCreditGenerationEligible, spendableCreatorCents } from '@/lib/creator-credit-engines';
 import { authFetch } from '@/lib/authFetch';
 import { CURRENCY_LOCALE } from '@/lib/intl';
 import type { PreflightResponse } from '@/types/engines';
-
-type TopUpModalState = {
-  message: string;
-  amountLabel?: string;
-  shortfallCents?: number;
-} | null;
-
-type WorkspaceWalletCopy = {
-  wallet: {
-    insufficient: string;
-    insufficientWithAmount: string;
-  };
-};
+import type { TopUpModalState } from './useWorkspacePricingGate';
+import type { WorkspaceCopy } from '../_lib/workspace-copy';
 
 type UseWorkspaceWalletPreflightOptions = {
-  workspaceCopy: WorkspaceWalletCopy;
+  creatorCreditsOnly?: boolean;
+  workspaceCopy: Pick<WorkspaceCopy, 'wallet'>;
   setTopUpModal: Dispatch<SetStateAction<TopUpModalState>>;
   showComposerError: (message: string) => void;
 };
@@ -27,6 +18,8 @@ type VerifyWalletBalanceOptions = {
   accessToken?: string;
   isCurrent?: () => boolean;
   preflight: PreflightResponse | null;
+  engineId?: string;
+  resolution?: string;
   iterationCount: number;
   currencyCode: string;
 };
@@ -50,12 +43,17 @@ function resolvePreflightUnitCostCents(preflight: PreflightResponse | null): num
 }
 
 export function useWorkspaceWalletPreflight({
+  creatorCreditsOnly = false,
   workspaceCopy,
   setTopUpModal,
   showComposerError,
 }: UseWorkspaceWalletPreflightOptions) {
   const presentInsufficientFunds = useCallback(
     ({ currencyCode, shortfallCents }: PresentInsufficientFundsOptions) => {
+      if (creatorCreditsOnly) {
+        showComposerError(workspaceCopy.wallet.creatorInsufficient);
+        return;
+      }
       const normalizedShortfall = typeof shortfallCents === 'number' ? Math.max(0, shortfallCents) : undefined;
 
       let friendlyNotice: string = workspaceCopy.wallet.insufficient;
@@ -80,15 +78,19 @@ export function useWorkspaceWalletPreflight({
       });
       showComposerError(friendlyNotice);
     },
-    [setTopUpModal, showComposerError, workspaceCopy.wallet.insufficient, workspaceCopy.wallet.insufficientWithAmount]
+    [creatorCreditsOnly, setTopUpModal, showComposerError, workspaceCopy.wallet]
   );
 
   const verifyWalletBalance = useCallback(
-    async ({ preflight, iterationCount, currencyCode, accessToken, isCurrent }: VerifyWalletBalanceOptions) => {
+    async ({ preflight, engineId, resolution, iterationCount, currencyCode, accessToken, isCurrent }: VerifyWalletBalanceOptions) => {
       if (isCurrent && !isCurrent()) return false;
       const unitCostCents = resolvePreflightUnitCostCents(preflight);
       if (!preflight?.ok || typeof unitCostCents !== 'number' || !Number.isFinite(unitCostCents) || unitCostCents < 0) {
         showComposerError('Unable to compute pricing');
+        return false;
+      }
+      if (creatorCreditsOnly && !creatorCreditGenerationEligible(engineId, resolution)) {
+        showComposerError(workspaceCopy.wallet.creatorSettingsUnavailable);
         return false;
       }
       if (unitCostCents === 0) return true;
@@ -97,11 +99,16 @@ export function useWorkspaceWalletPreflight({
       try {
         const res = await authFetch('/api/wallet', accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : undefined);
         if (isCurrent && !isCurrent()) return false;
-        if (!res.ok) return true;
+        if (!res.ok) {
+          if (creatorCreditsOnly) showComposerError(workspaceCopy.wallet.creatorBalanceUnavailable);
+          return !creatorCreditsOnly;
+        }
         const walletJson = await res.json();
         if (isCurrent && !isCurrent()) return false;
-        const balanceCents = resolveWalletBalanceCents(walletJson);
-        if (typeof balanceCents !== 'number') return true;
+        const unrestricted = creatorCreditsOnly ? 0 : resolveWalletBalanceCents(walletJson);
+        const creator = spendableCreatorCents(engineId, walletJson.creatorBalanceCents, resolution);
+        if (unrestricted === undefined) return true;
+        const balanceCents = unrestricted + creator;
         const shortfall = requiredCents - balanceCents;
         if (shortfall <= 0) return true;
         presentInsufficientFunds({ currencyCode, shortfallCents: shortfall });
@@ -109,10 +116,11 @@ export function useWorkspaceWalletPreflight({
       } catch (walletError) {
         if (isCurrent && !isCurrent()) return false;
         console.warn('[startRender] wallet balance check failed', walletError);
-        return true;
+        if (creatorCreditsOnly) showComposerError(workspaceCopy.wallet.creatorBalanceUnavailable);
+        return !creatorCreditsOnly;
       }
     },
-    [presentInsufficientFunds, showComposerError]
+    [creatorCreditsOnly, presentInsufficientFunds, showComposerError, workspaceCopy.wallet]
   );
 
   return {

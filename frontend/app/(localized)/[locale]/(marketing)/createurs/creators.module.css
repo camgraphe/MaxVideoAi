@@ -1,0 +1,93 @@
+.root {
+  --creator-ink: #1d211e;
+  --creator-gold: #e9c591;
+  --creator-line: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  color: var(--text-primary);
+  background: var(--bg);
+  min-height: 78svh;
+}
+
+.workbench {
+  max-width: 1420px;
+  margin-inline: auto;
+  padding: 0 clamp(16px, 4.1vw, 54px) clamp(44px, 6vw, 88px);
+}
+
+.content { min-width: 0; scroll-margin-top: 85px; }
+.root :where([id]) { scroll-margin-top: 88px; }
+
+.sectionNav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.7rem;
+  column-gap: .4rem;
+  margin-bottom: clamp(16px, 3vw, 38px);
+  border-bottom: 1px solid var(--creator-line);
+}
+
+.tabs { display: flex; min-width: 0; gap: clamp(.2rem, 2vw, 1.7rem); }
+
+.navLink, .depositLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.68rem;
+  padding-inline: .3rem;
+  gap: .48rem;
+  color: var(--text-secondary);
+  font-size: .89rem;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.navLink:hover, .depositLink:hover { color: var(--text-primary); }
+.navLink[aria-current='page'], .depositLink[aria-current='page'] { color: var(--text-primary); font-weight: 690; }
+.navLink[aria-current='page']::after, .depositLink[aria-current='page']::after {
+  position: absolute;
+  inset: auto 0 -1px;
+  content: '';
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+  background: var(--brand);
+}
+.depositLink { color: var(--brand); }
+.depositLink svg { flex: none; }
+.depositLink svg:first-child { display: none; }
+
+.skipNav {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  transform: translateY(-200px);
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.skipNav:focus-visible { transform: none; }
+
+.root :is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .workbench { padding-inline: clamp(13px, 4vw, 21px); }
+  .sectionNav { min-height: 3.1rem; }
+  .navLink, .depositLink { min-height: 3.1rem; gap: .28rem; font-size: .79rem; padding-inline: .18rem; }
+  .tabs { gap: clamp(.2rem, 1.7vw, .65rem); }
+  .navLink svg { width: .85rem; height: .85rem; }
+  .depositLink svg:first-child { display: inline; }
+  .depositLink svg:last-child { display: none; }
+}
+
+@media (max-width: 480px) {
+  .navLink svg, .depositLink svg:first-child { display: none; }
+}
+@media (max-width: 360px) {
+  .navLink, .depositLink { font-size: .73rem; }
+}

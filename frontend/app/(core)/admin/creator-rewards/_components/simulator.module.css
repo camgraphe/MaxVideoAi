@@ -1,0 +1,76 @@
+.simulator {
+  margin: 2rem 0;
+  padding: 1.4rem;
+  border: 1px solid #93998c;
+  border-radius: 0.75rem;
+}
+.simulator h2 {
+  font-size: 1.4rem;
+  font-weight: 650;
+}
+.simulator p {
+  margin: 0.7rem 0;
+}
+.simulator fieldset {
+  border-top: 1px solid #93998c;
+  margin-top: 1.2rem;
+}
+.simulator legend {
+  font-weight: 600;
+  padding-right: 0.75rem;
+}
+.inputs,
+.tier {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+  margin: 0.7rem 0;
+  max-width: 54rem;
+}
+.tier {
+  max-width: 26rem;
+}
+.simulator label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+}
+.simulator input,
+.simulator select,
+.simulator button {
+  border: 1px solid #93998c;
+  border-radius: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  background: var(--color-surface, white);
+  color: var(--color-text, #202620);
+}
+.simulator button {
+  margin: 0.3rem 0.6rem 0.1rem 0;
+}
+.simulator button:disabled {
+  opacity: 0.5;
+}
+.settings {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.45rem;
+}
+.settings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.modelsTitle {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+.cohort {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  margin-block: 1rem;
+}
+.cohort dt { font-size: .8rem; }
+.cohort dd { margin: .25rem 0 0; font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }

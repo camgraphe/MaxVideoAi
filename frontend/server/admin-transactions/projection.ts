@@ -43,6 +43,7 @@ export async function transactionSelectForCurrentSchema(receiptDetail = false) {
        r.user_id,
        r.type,
        r.amount_cents,
+       (r.metadata->>'creator_applied_cents')::integer AS creator_cents,
        r.currency,
        r.description,
        CASE WHEN r.type = 'refund' THEN r.metadata ->> 'reason' END AS refund_reason_code,

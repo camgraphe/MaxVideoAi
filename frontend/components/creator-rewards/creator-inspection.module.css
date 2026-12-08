@@ -1,0 +1,39 @@
+.inspection {
+  min-width: 0;
+}
+.inspection .status {
+  margin: 0 0 0.45rem;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.inspection dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.65rem;
+  margin: 0;
+}
+.inspection dl > div {
+  min-width: 0;
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: 0.7rem;
+}
+.inspection dt {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+.inspection dd {
+  margin: 0;
+  color: var(--text-primary);
+}
+.inspection dd strong,
+.inspection dd span {
+  display: block;
+}
+.inspection dd strong {
+  font-size: 0.94rem;
+}
+.inspection dd span {
+  color: var(--text-muted);
+  font-size: 0.77rem;
+}

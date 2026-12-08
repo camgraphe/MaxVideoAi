@@ -33,9 +33,6 @@ test('createAngleInitialJobInExecutor reserves wallet charge and inserts provisi
   const executor = {
     async query<TRecord = unknown>(text: string, params?: ReadonlyArray<unknown>) {
       calls.push({ text, params });
-      if (text.includes('FOR UPDATE')) {
-        return [{ id: 'angle-account-lock' } as TRecord];
-      }
       if (text.includes('INSERT INTO app_receipts')) {
         return [
           {
@@ -72,7 +69,8 @@ test('createAngleInitialJobInExecutor reserves wallet charge and inserts provisi
   restoreDatabaseUrl();
 
   assert.equal(calls.length, 3);
-  assert.match(calls[0]?.text ?? '', /FOR UPDATE/);
+  assert.match(calls[0]?.text ?? '', /SELECT pg_advisory_xact_lock\(hashtext\(\$1\)\)/);
+  assert.deepEqual(calls[0]?.params, ['wallet:user-1']);
   assert.match(calls[1]?.text ?? '', /INSERT INTO app_receipts/);
   assert.match(calls[2]?.text ?? '', /INSERT INTO app_jobs/);
 });
@@ -82,9 +80,6 @@ test('createAngleInitialJobInExecutor surfaces insufficient wallet funds', async
   const { AngleToolError, createAngleInitialJobInExecutor } = await loadAngleAtomicModule();
   const executor = {
     async query<TRecord = unknown>(text: string) {
-      if (text.includes('FOR UPDATE')) {
-        return [{ id: 'angle-account-lock' } as TRecord];
-      }
       return [
         {
           balance_cents: 8,

@@ -28,7 +28,6 @@ test('examples gallery links do not prefetch RSC routes during initial render', 
 
 test('marketing nav login links avoid prefetching app redirects on public pages', () => {
   for (const source of [marketingNavSource, marketingMobileMenuSource]) {
-    assert.match(source, /buildLoginHref\(\{ mode: 'signin', nextPath: '\/app', locale \}\)/);
     assert.match(source, /<Link\s+href=\{loginHref\}[\s\S]{0,220}?prefetch=\{false\}/);
   }
 });

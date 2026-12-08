@@ -855,6 +855,24 @@ test('insufficient funds still persist a quote and expose a non-negative project
   assert.equal(captures.inserted.length, 1);
 });
 
+test('a prepared quote includes only creator credits spendable on its canonical settings', async () => {
+  const { deps } = baseDependencies({
+    getWalletSummary: async () => ({
+      balanceCents: 25, creatorBalanceCents: 100, currency: 'USD', pendingCents: 0, hasCompletedTopUp: false,
+    }),
+  });
+  for (const [resolution, eligible] of [['480p', true], ['720p', true], ['1080p', false]] as const) {
+    const prepared = await prepareGeneration({
+      ...videoInput, settings: { ...videoInput.settings, resolution },
+    }, principal, deps);
+    assert.equal(prepared.topupRequired, !eligible, resolution);
+    assert.equal(prepared.balance.beforeCents, eligible ? 125 : 25, resolution);
+  }
+  const image = await prepareGeneration(imageInput, principal, deps);
+  assert.equal(image.balance.beforeCents, 25);
+  assert.equal(image.topupRequired, true);
+});
+
 test('wallet currency mismatch fails before spending and quote persistence', async () => {
   const { deps, captures } = baseDependencies({
     getWalletSummary: async () => ({

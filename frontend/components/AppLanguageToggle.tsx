@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
 import { Check, Globe } from 'lucide-react';
 import { localeLabels } from '@/i18n/locales';
@@ -20,7 +20,6 @@ const FLAG_MAP: Record<Locale, string> = {
 
 export function AppLanguageToggle() {
   const router = useRouter();
-  const pathname = usePathname();
   const { locale, t } = useI18n();
   const [pendingLocale, setPendingLocale] = useState<Locale>(locale);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -47,10 +46,7 @@ export function AppLanguageToggle() {
     const maxAge = 60 * 60 * 24 * 365;
     document.cookie = `${LOCALE_COOKIE}=${value}; path=/; max-age=${maxAge}; SameSite=Lax`;
     document.cookie = `NEXT_LOCALE=${value}; path=/; max-age=${maxAge}; SameSite=Lax`;
-    startTransition(() => {
-      router.push(pathname ?? '/');
-      router.refresh();
-    });
+    startTransition(() => router.refresh());
   };
 
   useEffect(() => {

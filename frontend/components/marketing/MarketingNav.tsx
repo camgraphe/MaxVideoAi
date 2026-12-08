@@ -46,7 +46,9 @@ export function MarketingNav({ navigation: { links, dropdowns }, initialEmail = 
   const generateLabel = t('nav.cta', 'Generate');
   const loginLabelMobile = locale === 'fr' ? 'Connexion' : locale === 'es' ? 'Entrar' : 'Log in';
   const generateLabelMobile = locale === 'fr' ? 'Générer' : locale === 'es' ? 'Generar' : 'Generate';
-  const loginHref = buildLoginHref({ mode: 'signin', nextPath: '/app', locale });
+  const creatorsLink = links.find(item => item.key === 'creators');
+  const loginNextPath = creatorsLink && pathname === creatorsLink.href ? '/fr/createurs' : '/app';
+  const loginHref = buildLoginHref({ mode: 'signin', nextPath: loginNextPath, locale });
   const isAuthenticated = Boolean(email);
 
   const handleAdminNavigation = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -261,9 +263,9 @@ export function MarketingNav({ navigation: { links, dropdowns }, initialEmail = 
 
   return (
     <>
-    <header className={clsx('sticky top-0 z-40 border-b border-hairline bg-surface dark:bg-surface-glass-90 dark:backdrop-blur-xl', isHomePage && 'home-monochrome')}>
+    <header className={clsx('sticky top-0 z-40 border-b border-hairline bg-surface dark:bg-surface-glass-90 dark:backdrop-blur-xl', isHomePage && 'home-monochrome', creatorsLink && 'marketing-header-with-creators')}>
       <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3 sm:gap-6">
+        <div className="marketing-header-brand-group flex items-center gap-3 sm:gap-6">
           <Button
             type="button"
             size="sm"
@@ -282,7 +284,8 @@ export function MarketingNav({ navigation: { links, dropdowns }, initialEmail = 
           <Link
             href="/"
             prefetch={false}
-            className="flex items-center gap-1.5 text-text-primary whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:gap-2"
+            aria-label={brand}
+            className="marketing-header-brand flex items-center gap-1.5 text-text-primary whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:gap-2"
           >
             <Image
               src="/assets/branding/logo-mark.svg"
@@ -309,7 +312,7 @@ export function MarketingNav({ navigation: { links, dropdowns }, initialEmail = 
             />
           </Suspense>
         </div>
-        <div className="flex items-center gap-2 whitespace-nowrap sm:gap-3 lg:gap-4">
+        <div className="marketing-header-account flex items-center gap-2 whitespace-nowrap sm:gap-3 lg:gap-4">
           <div className="hidden items-center gap-1 md:flex">
             <LanguageToggle variant="icon" />
 
@@ -374,7 +377,7 @@ export function MarketingNav({ navigation: { links, dropdowns }, initialEmail = 
           generateLabel={generateLabel ?? 'Generate'}
           isAuthenticated={isAuthenticated}
           links={links}
-          login={login ?? 'Log in'}
+          login={{ label: login ?? 'Log in', href: loginHref }}
           menuId={mobileMenuId}
           menuRef={mobileMenuRef}
           pathname={pathname}

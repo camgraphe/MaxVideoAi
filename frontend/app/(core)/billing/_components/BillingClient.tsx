@@ -314,6 +314,7 @@ export function BillingClient({
           )}
           <div className={styles.content}>
             <BillingWalletOverview
+              dateFormatter={dateFormatter}
               canRefresh={Boolean(session)}
               copy={copy}
               onRefresh={() => { void refreshWallet(); }}

@@ -1,0 +1,23 @@
+.models {
+  display: grid;
+  width: 100%;
+  margin: 0;
+}
+.models > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.models dt {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.models dd {
+  margin: 0;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}

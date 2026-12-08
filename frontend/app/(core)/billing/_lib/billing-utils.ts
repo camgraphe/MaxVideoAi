@@ -1,3 +1,13 @@
+import type { ReceiptItem } from './billing-types';
+
+export function receiptFundingAmounts(receipt: Pick<ReceiptItem, 'type' | 'amount_cents' | 'creator_cents' | 'billing_product_key'>) {
+  const sign = receipt.type === 'charge' ? -1 : 1;
+  const signedCents = sign * receipt.amount_cents;
+  const creatorGrant = receipt.type === 'discount' && receipt.billing_product_key === 'creator_reward';
+  const creatorCents = creatorGrant ? signedCents : sign * (receipt.creator_cents ?? 0);
+  return { signedCents, creatorCents, otherCents: signedCents - creatorCents, creatorGrant };
+}
+
 export function formatReceiptSurfaceLabel(surface?: string | null): string | null {
   switch ((surface ?? '').toLowerCase()) {
     case 'video':

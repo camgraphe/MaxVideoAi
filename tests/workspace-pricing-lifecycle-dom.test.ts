@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import type { useWorkspacePricingGate } from '../frontend/app/(core)/(workspace)/app/_hooks/useWorkspacePricingGate';
 import { listFalEngines } from '../frontend/src/config/falEngines';
 
+import { DEFAULT_WORKSPACE_COPY } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-copy';
 import {coerceFormState} from '../frontend/app/(core)/(workspace)/app/_lib/workspace-engine-helpers';
 import {resolveVideoOperationEngine} from '../frontend/lib/video-operation';
 type Options = Parameters<typeof useWorkspacePricingGate>[0];
@@ -40,7 +41,7 @@ async function mount() {
   const observed: Array<typeof current> = [];
   function Fixture() {
     current = useGate(options);
-    wallet = useWorkspaceWalletPreflight({ workspaceCopy: { wallet: { insufficient: 'Insufficient', insufficientWithAmount: 'Need {amount}' } }, setTopUpModal: current.setTopUpModal, showComposerError: current.showComposerError });
+    wallet = useWorkspaceWalletPreflight({ workspaceCopy: { wallet: { ...DEFAULT_WORKSPACE_COPY.wallet, insufficient: 'Insufficient', insufficientWithAmount: 'Need {amount}' } }, setTopUpModal: current.setTopUpModal, showComposerError: current.showComposerError });
     observed.push(current); return null;
   }
   const root = createRoot(dom.window.document.getElementById('root')!);
@@ -373,4 +374,35 @@ test('explicit quote retry creates a fresh observation for identical wire input 
     await act(async()=>oldRetry());assert.equal(quote.price,1.25);await tick();assert.equal(requests.length,3);
     assert.ok(requests.every(entry=>entry.body===requests[0].body));assert.doesNotMatch(requests[0].body,/nonce|retry/);
   } finally {await act(async()=>root.unmount());dom.window.close();for (const [key,descriptor] of previous){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else Reflect.deleteProperty(globalThis,key);}}
+});
+
+test('video preflight combines creator and wallet credits only for eligible model and resolution pairs', async () => {
+  const fixture = await mount();
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async (input, init) => {
+      if (input === '/api/wallet') return Response.json({ balance: 0.25, creatorBalanceCents: 100 });
+      if (input === '/api/preflight') return originalFetch(input, init);
+      return Response.json({});
+    };
+    for (const [engineId, resolution, expected] of [
+      ['seedance-2-0-fast', '720p', true],
+      ['seedance-2-0-mini', '480p', true],
+      ['seedance-2-0-fast', '1080p', false],
+      ['seedance-2-0-mini', undefined, false],
+      ['seedance-2-0-mini', 'auto', false],
+      ['seedance-2-5', '720p', false],
+    ] as const) {
+      let accepted = false;
+      await act(async () => {
+        accepted = await fixture.wallet.verifyWalletBalance({
+          engineId, resolution, accessToken: 'fixture-a', preflight: { ok: true, total: 125 }, iterationCount: 1, currencyCode: 'USD',
+        });
+      });
+      assert.equal(accepted, expected, `${engineId} ${resolution}`);
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+    await fixture.dispose();
+  }
 });
