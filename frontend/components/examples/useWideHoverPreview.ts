@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type RefObject } from 'react';
 
-const MIN_DISPLAY_EDGE = 512;
+const MIN_DISPLAY_PIXELS = 320;
 const HOVER_DELAY_MS = 140;
 
 export type HoverPreview = {
@@ -34,7 +34,8 @@ export function useWideHoverPreview(targetRef: HoverPreview['targetRef'] | undef
     let timer: number | undefined;
     const sync = () => {
       const { width, height } = target.getBoundingClientRect();
-      const wide = pointer.matches && Math.max(width, height) >= MIN_DISPLAY_EDGE;
+      const density = Math.min(window.devicePixelRatio || 1, 2);
+      const wide = pointer.matches && Math.max(width, height) * density >= MIN_DISPLAY_PIXELS;
       const next = !wide ? 'base' : cover?.complete === false ? 'cover' : 'dwell';
       if (next === eligibility) return;
       eligibility = next;
@@ -45,7 +46,7 @@ export function useWideHoverPreview(targetRef: HoverPreview['targetRef'] | undef
 
     const observer = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(sync) : null;
     observer?.observe(target);
-    if (!observer) window.addEventListener('resize', sync);
+    window.addEventListener('resize', sync);
     pointer.addEventListener?.('change', sync);
     cover?.addEventListener('load', sync);
     cover?.addEventListener('error', sync);
@@ -53,7 +54,7 @@ export function useWideHoverPreview(targetRef: HoverPreview['targetRef'] | undef
     return () => {
       window.clearTimeout(timer);
       observer?.disconnect();
-      if (!observer) window.removeEventListener('resize', sync);
+      window.removeEventListener('resize', sync);
       pointer.removeEventListener?.('change', sync);
       cover?.removeEventListener('load', sync);
       cover?.removeEventListener('error', sync);

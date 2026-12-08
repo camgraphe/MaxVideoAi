@@ -42,23 +42,30 @@ export async function encodeGalleryHoverPreview(
     ], options);
     const { width = 0, height = 0, sample_aspect_ratio: sar, color_transfer: transfer, avg_frame_rate: rate } =
       (JSON.parse(stdout) as { streams?: VideoStream[] }).streams?.[0] ?? {};
-    if (Math.min(width, height) < 144 || Math.max(width, height) < 640 || Math.max(width, height) > 4096 ||
+    if (Math.min(width, height) < 144 || Math.max(width, height) < 480 || Math.max(width, height) > 4096 ||
         (sar && sar !== '1:1' && sar !== 'N/A') || transfer === 'smpte2084' || transfer === 'arib-std-b67') return null;
 
     const [frames, seconds] = (rate ?? '').split('/').map(Number);
     const sourceFps = frames / seconds;
     if (!Number.isFinite(sourceFps) || sourceFps < 8 || sourceFps > 120) return null;
-    const fps = Math.min(profile.maxFps, sourceFps);
-    const scale = `scale=w='min(iw,${profile.maxEdge})':h='min(ih,${profile.maxEdge})':force_original_aspect_ratio=decrease:flags=lanczos`;
-    const filter = `${scale},scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1,fps=${fps}`;
+    const wideRate = Math.min(profile.maxFps, sourceFps);
     const ffmpeg = await ensureExecutableFfmpegPath(ffmpegPath);
-
-    for (const crf of [30, 34]) {
+    const passes = [
+      { edge: profile.maxEdge, fps: wideRate, rateControl: ['-crf', '30'] },
+      { edge: profile.maxEdge, fps: wideRate, rateControl: ['-crf', '34'] },
+      { edge: 640, fps: Math.min(20, sourceFps), rateControl: ['-crf', '32'] },
+      { edge: 640, fps: Math.min(18, sourceFps), rateControl: ['-b:v', '380k', '-maxrate', '420k', '-bufsize', '150k'] },
+    ];
+    // Fine-grained or fast-moving shots can trade some resolution/cadence
+    // for a usable, five-second clip within the same transfer budget.
+    for (const { edge, fps, rateControl } of passes) {
+      const scale = `scale=w='min(iw,${edge})':h='min(ih,${edge})':force_original_aspect_ratio=decrease:flags=lanczos`;
+      const filter = `${scale},scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1,fps=${fps}`;
       await exec(ffmpeg, [
         '-v', 'error', '-nostdin', '-y', ...INPUT_FLAGS, '-threads', '2', '-i', input,
         '-map', '0:v:0', '-map_metadata', '-1', '-map_chapters', '-1', '-an', '-sn', '-dn',
         '-t', String(profile.durationSec), '-vf', filter, '-filter_threads', '1',
-        '-c:v', 'libx264', '-preset', 'slow', '-threads', '2', '-crf', String(crf),
+        '-c:v', 'libx264', '-preset', 'slow', '-threads', '2', ...rateControl,
         '-g', String(Math.round(fps * 2)), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', output,
       ], options);
       const { size } = await stat(output);

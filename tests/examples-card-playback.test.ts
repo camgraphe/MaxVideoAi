@@ -103,7 +103,7 @@ test('only sustained desktop intent upgrades a wide card, and resizing that same
     await hoverTime();
     assert.equal(fixture.source(), WIDE_PREVIEW);
     await fixture.emit('playing');
-    await fixture.resizeCard(320, 180);
+    await fixture.resizeCard(300, 169);
     assert.equal(fixture.source(), SMALL_PREVIEW);
     assert.match(fixture.container.textContent!, /Poster/);
   } finally { await fixture.cleanup(); }
@@ -145,4 +145,18 @@ test('the wider preview waits for the poster to settle even when already hovered
     await hoverTime();
     assert.deepEqual(fixture.plays, [WIDE_PREVIEW]);
   } finally { await fixture.cleanup(); }
+});
+
+test('mid-size desktop and Retina cards can use the prepared clip while small standard-density cards stay light', async () => {
+  for (const [width, height, density, expected] of [
+    [365, 205, 1, WIDE_PREVIEW], [165, 93, 2, WIDE_PREVIEW], [210, 118, 1, SMALL_PREVIEW],
+  ] as const) {
+    const fixture = await mountPublicMedia(responsiveCard(true, true), {
+      width: 1440, finePointer: true, cardSize: { width, height }, pixelRatio: density,
+    });
+    try {
+      await hoverTime();
+      assert.equal(fixture.source(), expected);
+    } finally { await fixture.cleanup(); }
+  }
 });

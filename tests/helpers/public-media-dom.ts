@@ -10,6 +10,7 @@ export async function mountPublicMedia(element: React.ReactElement, options: {
   saveData?: boolean;
   reducedMotion?: boolean;
   finePointer?: boolean;
+  pixelRatio?: number;
   cardSize?: { width: number; height: number };
 } = {}) {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost', pretendToBeVisual: true });
@@ -40,6 +41,7 @@ export async function mountPublicMedia(element: React.ReactElement, options: {
   Object.defineProperty(dom.window, 'ResizeObserver', { value: ResizeObserver });
   const width = options.width ?? 390;
   Object.defineProperty(dom.window, 'innerWidth', { value: width });
+  Object.defineProperty(dom.window, 'devicePixelRatio', { value: options.pixelRatio ?? 1 });
   Object.defineProperty(dom.window, 'matchMedia', { value: (query: string) => ({
     matches: query.includes('max-width: 767') ? width < 768 : query.includes('prefers-reduced-motion') ? Boolean(options.reducedMotion) : query.includes('pointer: fine') && Boolean(options.finePointer),
     addEventListener() {}, removeEventListener() {},

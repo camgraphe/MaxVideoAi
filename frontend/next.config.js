@@ -406,11 +406,6 @@ const nextConfig = {
       headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
     });
 
-    rules.push({
-      source: '/media/gallery-hover/:asset([a-f0-9]{64}\\.mp4)',
-      headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-    });
-
     MARKETING_CDN_CACHE_PATHS.forEach((source) => {
       // The platform needs this policy in route configuration for dynamic pages.
       // These matches control configured cache headers, not reuse of warmed public HTML.
