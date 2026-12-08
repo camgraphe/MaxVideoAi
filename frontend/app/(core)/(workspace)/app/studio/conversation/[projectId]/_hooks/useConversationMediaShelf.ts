@@ -125,9 +125,9 @@ export function useConversationMediaShelf(turns:ImageConversationTurn[],locale:C
   }
   async function upload(files:File[]) {
     if(busy.current)return;
-    const kinds:Record<string,'image'|'video'|'audio'>={'image/png':'image','image/jpeg':'image','image/webp':'image','video/mp4':'video','video/quicktime':'video','audio/mpeg':'audio','audio/wav':'audio','audio/x-wav':'audio'};
+    const kinds:Record<string,'image'|'video'|'audio'>={'image/png':'image','image/jpeg':'image','image/webp':'image','video/mp4':'video','video/quicktime':'video','audio/mpeg':'audio','audio/wav':'audio','audio/x-wav':'audio','audio/mp4':'audio','audio/x-m4a':'audio','audio/m4a':'audio'};
     if(files.length+attached.current.length>STUDIO_CONVERSATION_MAX_ATTACHMENTS) {setError(t(`Attach up to ${STUDIO_CONVERSATION_MAX_ATTACHMENTS} media at a time.`,`Joignez ${STUDIO_CONVERSATION_MAX_ATTACHMENTS} médias au maximum.`));return;}
-    if(files.some(file=>!kinds[file.type]||(!mediaEnabled&&kinds[file.type]!=='image'))) {setError(t('Choose a supported image'+(mediaEnabled?', MP4/MOV video, or MP3/WAV audio.':': PNG, JPEG or WebP.'),'Choisissez une image compatible'+(mediaEnabled?', une vidéo MP4/MOV ou un audio MP3/WAV.':' : PNG, JPEG ou WebP.')));return;}
+    if(files.some(file=>!kinds[file.type]||(!mediaEnabled&&kinds[file.type]!=='image'))) {setError(t('Choose a supported image'+(mediaEnabled?', MP4/MOV video, or MP3/WAV/M4A audio.':': PNG, JPEG or WebP.'),'Choisissez une image compatible'+(mediaEnabled?', une vidéo MP4/MOV ou un audio MP3/WAV/M4A.':' : PNG, JPEG ou WebP.')));return;}
     busy.current=true;setUploading(true);setError(null);
     const controller=new AbortController();pendingUpload.current=controller;
     const request=(input:RequestInfo|URL,init?:RequestInit)=>ownedAuthFetch(input,accountKey,{...init,signal:controller.signal});

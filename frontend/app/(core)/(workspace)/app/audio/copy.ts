@@ -37,7 +37,7 @@ export const DEFAULT_AUDIO_WORKSPACE_COPY = {
     },
     cinematic: {
       label: 'Cinematic',
-      description: 'SFX + optional background music.',
+      description: 'Sound effects synchronized to your video.',
     },
     cinematic_voice: {
       label: 'Cinematic + Voice',
@@ -194,11 +194,11 @@ export const DEFAULT_AUDIO_WORKSPACE_COPY = {
     } satisfies Record<AudioLanguage, string>,
     musicToggle: {
       label: 'Music',
-      description: 'Background music on. Turn it off for SFX-only or SFX + voice.',
+      description: 'Add a music bed to the video.',
     },
     exportToggle: {
       label: 'Export audio file',
-      description: 'Save a separate audio file too.',
+      description: 'Save a separate track to use in your edit.',
     },
     advanced: {
       title: 'Advanced Options',
@@ -211,7 +211,7 @@ export const DEFAULT_AUDIO_WORKSPACE_COPY = {
     providers: {
       voice: 'Seed Audio 1.0',
       music: 'Google Lyria 3',
-      sfx: 'Mirelo SFX + MMAudio',
+      sfx: 'Mirelo SFX 2.0',
       mix: 'FFmpeg mastering',
     },
   },

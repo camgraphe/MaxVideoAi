@@ -4633,7 +4633,7 @@
         },
         "cinematic": {
           "label": "Cinématique",
-          "description": "SFX + musique de fond optionnelle."
+          "description": "Effets sonores synchronisés avec votre vidéo."
         },
         "cinematic_voice": {
           "label": "Cinématique + voix",
@@ -4790,11 +4790,11 @@
         },
         "musicToggle": {
           "label": "Musique",
-          "description": "Musique de fond activée. Coupe-la pour un rendu SFX seul ou SFX + voix."
+          "description": "Ajoutez une musique de fond à la vidéo."
         },
         "exportToggle": {
           "label": "Exporter un fichier audio",
-          "description": "Enregistre aussi un fichier audio séparé."
+          "description": "Enregistrez une piste séparée pour votre montage."
         },
         "advanced": {
           "title": "Options avancées",
@@ -4807,7 +4807,7 @@
         "providers": {
           "voice": "Seed Audio 1.0",
           "music": "Google Lyria 3",
-          "sfx": "Mirelo SFX + MMAudio",
+          "sfx": "Mirelo SFX 2.0",
           "mix": "Mastering FFmpeg"
         }
       },

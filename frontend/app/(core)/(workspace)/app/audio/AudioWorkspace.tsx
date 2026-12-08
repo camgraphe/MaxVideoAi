@@ -46,8 +46,6 @@ import {
   DEFAULT_INTENSITY,
   DEFAULT_LANGUAGE,
   DEFAULT_MANUAL_DURATION_SEC,
-  DEFAULT_MOOD,
-  DEFAULT_PACK,
   DEFAULT_VOICE_DELIVERY,
   DEFAULT_VOICE_GENDER,
   DEFAULT_VOICE_PROFILE,
@@ -78,8 +76,8 @@ export default function AudioWorkspace() {
     return deepmerge<AudioWorkspaceCopy>(DEFAULT_AUDIO_WORKSPACE_COPY, (rawCopy ?? {}) as Partial<AudioWorkspaceCopy>);
   }, [rawCopy]);
 
-  const [pack, setPack] = useState<AudioPackId>(DEFAULT_PACK);
-  const [mood, setMood] = useState<AudioMood>(DEFAULT_MOOD);
+  const [pack, setPack] = useState<AudioPackId>('cinematic');
+  const [mood, setMood] = useState<AudioMood>('documentary');
   const [intensity, setIntensity] = useState<AudioIntensity>(DEFAULT_INTENSITY);
   const [prompt, setPrompt] = useState('');
   const [script, setScript] = useState('');
@@ -94,8 +92,8 @@ export default function AudioWorkspace() {
   const [seedAudioVolume, setSeedAudioVolume] = useState<number>(DEFAULT_SEED_AUDIO_VOLUME);
   const [seedAudioPitch, setSeedAudioPitch] = useState<number>(DEFAULT_SEED_AUDIO_PITCH);
   const [manualDurationSec, setManualDurationSec] = useState<number>(DEFAULT_MANUAL_DURATION_SEC);
-  const [musicEnabled, setMusicEnabled] = useState(true);
-  const [exportAudioFile, setExportAudioFile] = useState(false);
+  const [musicEnabled, setMusicEnabled] = useState(false);
+  const [exportAudioFile, setExportAudioFile] = useState(true);
   const [sourceVideo, setSourceVideo] = useState<SourceVideoState | null>(null);
   const [voiceSample, setVoiceSample] = useState<{ url: string; name: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);

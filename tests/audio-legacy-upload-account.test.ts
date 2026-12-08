@@ -33,7 +33,7 @@ const bundle = build({
       '@/components/ui/Button': `export const ButtonLink=()=>null;`,
       './AudioLatestRendersRail': `export default()=>null;`,
       './_components/audio-generated-video-picker': `export const AudioGeneratedVideoPickerModal=()=>null;`,
-      './_components/audio-workspace-composer-surface': `import React from'react';export const AudioWorkspaceComposerSurface=p=><><input type="file" ref={p.voiceInputRef} onChange={e=>void p.onVoiceFileSelect(e.target.files)}/><button onClick={()=>p.handlePackChange('voice_only')}>Voice</button><button onClick={()=>p.handlePackChange('music_only')}>Music</button><button onClick={()=>p.handleSelectLatestJob('saved-job')}>History</button><output data-busy={p.isUploadingVoice}>{p.voiceSample?.name}</output></>;`,
+      './_components/audio-workspace-composer-surface': `import React from'react';export const AudioWorkspaceComposerSurface=p=><><input type="file" ref={p.voiceInputRef} onChange={e=>void p.onVoiceFileSelect(e.target.files)}/><button onClick={()=>p.handlePackChange('voice_only')}>Voice</button><button onClick={()=>p.handlePackChange('music_only')}>Music</button><button onClick={()=>p.handleSelectLatestJob('saved-job')}>History</button><output data-busy={p.isUploadingVoice} data-pack={p.pack} data-music={p.musicEnabled} data-export-audio={p.exportAudioFile}>{p.voiceSample?.name}</output></>;`,
       './_hooks/useAudioActiveJobPolling': `export const useAudioActiveJobPolling=()=>{};`,
       './_hooks/useAudioGenerationRunner': `export const useAudioGenerationRunner=()=>({generate(){},quote:null,canSubmit:false});`,
       './_hooks/useAudioGeneratedVideos': `export const useAudioGeneratedVideos=()=>({generatedVideos:[],generatedVideosError:null,isGeneratedVideosLoading:false});`,
@@ -87,6 +87,17 @@ test('the existing soundtrack voice picker uses the owned transport and displays
     assert.ok(f.requests[0].init.signal);
     assert.equal(f.w.document.querySelector('output').textContent, 'Uploaded voice');
     assert.equal(f.w.document.querySelector('output').dataset.busy, 'false');
+  } finally { await f.close(); }
+});
+
+test('opening Soundtrack a video defaults to synchronized sound effects with a separate audio file', async () => {
+  const f = await fixture();
+  try {
+    await f.w.fx.act(async () => f.w.fx.renderWorkspace());
+    const output = f.w.document.querySelector('output');
+    assert.equal(output.dataset.pack, 'cinematic');
+    assert.equal(output.dataset.music, 'false');
+    assert.equal(output.dataset.exportAudio, 'true');
   } finally { await f.close(); }
 });
 
