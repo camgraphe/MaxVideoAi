@@ -14,7 +14,7 @@ export const EXAMPLE_ENGINE_PRIORITY = [
   'kling-3-pro',
   'veo-3-1',
   'veo-3-1-lite',
-  'happy-horse-1-1',
+  'happywan',
   'ltx-2-3-pro',
   'pika-text-to-video',
   'sora-2',
@@ -60,7 +60,7 @@ export const PROVIDER_MODEL_LINKS: Partial<Record<string, LocalizedLinkHref>> = 
   Alibaba: { pathname: '/examples/[model]', params: { model: 'happy-horse' } },
 };
 
-export type HeroEngineId = 'flux-3-max' | 'minimax-h3' | 'seedance-2-5' | 'wan-3' | 'kling-3-pro' | 'ltx-2-5-pro';
+export type HeroEngineId = 'happywan' | 'flux-3-max' | 'minimax-h3' | 'seedance-2-5' | 'wan-3' | 'kling-v4' | 'kling-3-pro' | 'ltx-2-5-pro';
 
 export const HERO_VIDEO_CHIPS: Record<string, string[]> = {
   'flux-3-max': ['Fantasy', 'Native audio'],
@@ -80,10 +80,12 @@ export const HERO_ENGINE_TARGETS: Record<
     mode: Mode;
   }
 > = {
+  happywan: { name: 'HappyWan', exampleFamily: 'happywan', modelSlug: 'happywan', mode: 'ref2v' },
   'flux-3-max': { name: 'FLUX 3 Max', exampleFamily: 'flux', modelSlug: 'flux-3-max', mode: 't2v' },
   'minimax-h3': { name: 'MiniMax H3', exampleFamily: 'hailuo', modelSlug: 'minimax-h3', mode: 't2v' },
   'seedance-2-5': { name: 'Seedance 2.5', exampleFamily: 'seedance', modelSlug: 'seedance-2-5', mode: 't2v' },
   'wan-3': { name: 'Wan 3', exampleFamily: 'wan', modelSlug: 'wan-3', mode: 't2v' },
+  'kling-v4': { name: 'Kling 4.0', exampleFamily: 'kling', modelSlug: 'kling-v4', mode: 't2v' },
   'kling-3-pro': { name: 'Kling 3 Pro', exampleFamily: 'kling', modelSlug: 'kling-3-pro', mode: 'i2v' },
   'ltx-2-5-pro': { name: 'LTX 2.5 Pro', exampleFamily: 'ltx', modelSlug: 'ltx-2-5-pro', mode: 'i2v' },
 };
@@ -95,12 +97,17 @@ export const DEFAULT_MODEL_BY_EXAMPLE_FAMILY: Record<HomepageExampleFamily, stri
   veo: 'veo-3-1',
   hailuo: 'minimax-h3',
   'happy-horse': 'happy-horse-1-1',
+  happywan: 'happywan',
   wan: 'wan-3-prime',
   grok: 'grok-imagine-video-1-5',
   flux: 'flux-3-max',
 };
 
 export const HOMEPAGE_EXAMPLE_VIDEO_OVERRIDES: Partial<Record<string, { videoId?: string; imageSrc?: string }>> = {
+  happywan: {
+    videoId: 'mfal_89ad89b739f3a4d484a38ccd3d689732c7a1c7d03d56a87b6cca84a8db65b140',
+    imageSrc: '/assets/model-examples/happywan/09d6f07340e8c374cbac8340997d9ebb894632c6de3de754f571351622dc3a5f.webp',
+  },
   'veo-3-1': {
     videoId: 'job_c36e082d-cd1d-4a25-9f17-02246a878eb9',
   },

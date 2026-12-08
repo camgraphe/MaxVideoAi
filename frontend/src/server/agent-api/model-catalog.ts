@@ -1,6 +1,8 @@
 import { agentSeedanceWorkflowEnabled } from './seedance-workflow';
 import { listFalEngines } from '@/config/falEngines';
 import { getModelRegistryEntryById } from '@/config/model-registry';
+import { HAPPYWAN_ENGINE_IDS, HAPPYWAN_MAX_DURATION_SEC, isHappyWanEngineId } from '@/lib/happywan';
+import { listActiveVideoInputFields } from '@/lib/video-input-schema';
 import {
   getRuntimeModelById,
   getRuntimeModelSuccessor,
@@ -111,7 +113,13 @@ export function createAgentModelCatalogDeps(
 
 const defaultDeps: AgentModelCatalogDeps = createAgentModelCatalogDeps();
 
-function referenceImagesSupported(modes: AgentGenerationMode[]): boolean {
+function referenceImagesSupported(engine: EngineCaps, modes: AgentGenerationMode[]): boolean {
+  if (isHappyWanEngineId(engine.id)) {
+    return modes.some((mode) =>
+      listActiveVideoInputFields(engine.inputSchema, toEngineGenerationMode(engine.id, mode))
+        .some((field) => field.type === 'image'),
+    );
+  }
   return modes.some((mode) =>
     mode === 'i2v' || mode === 'i2v_standard' || mode === 'ref2v' || mode === 'fl2v' || mode === 'i2i'
   );
@@ -119,8 +127,12 @@ function referenceImagesSupported(modes: AgentGenerationMode[]): boolean {
 
 function maximumModeDurationSec(
   caps: EngineModeUiCaps,
-  engineMaximumDurationSec: number,
+  engine: Pick<EngineCaps, 'id' | 'maxDurationSec'>,
 ): number | null {
+  const engineMaximumDurationSec = engine.maxDurationSec;
+  if (caps.durationPolicy === 'source_video' && isHappyWanEngineId(engine.id)) {
+    return Math.min(engineMaximumDurationSec, HAPPYWAN_MAX_DURATION_SEC);
+  }
   if (!caps.duration) return null;
   if (!('options' in caps.duration)) return engineMaximumDurationSec;
   const numericOptions = caps.duration.options
@@ -147,7 +159,7 @@ function toCandidate(
   const resolutions = scopedMode ? scopedMode.caps.resolution ?? [] : engine.resolutions;
   const maxDurationSec = surface === 'video'
     ? scopedMode
-      ? maximumModeDurationSec(scopedMode.caps, engine.maxDurationSec)
+      ? maximumModeDurationSec(scopedMode.caps, engine)
       : engine.maxDurationSec
     : null;
   return {
@@ -160,7 +172,7 @@ function toCandidate(
       resolutions: [...resolutions],
       maxDurationSec,
       audio: surface === 'video' && engine.audio,
-      referenceImages: referenceImagesSupported(scopedMode ? [scopedMode.mode] : modes),
+      referenceImages: referenceImagesSupported(engine, scopedMode ? [scopedMode.mode] : modes),
       availability: engine.availability,
       generationEnabled,
       lifecycle: runtime?.lifecycle ?? 'current',
@@ -338,5 +350,15 @@ export async function listAgentModels(
   deps: AgentModelCatalogDeps = defaultDeps
 ): Promise<AgentModel[]> {
   const models = (await listAgentModelCandidates(filter, deps)).map((candidate) => candidate.model);
+  const promotedModels = HAPPYWAN_ENGINE_IDS.flatMap((id) =>
+    models.filter((model) => model.id === id && model.generationEnabled),
+  );
+  if (promotedModels.length) {
+    const firstPlacement = models.findIndex((model) => model.generationEnabled &&
+      (isHappyWanEngineId(model.id) || model.id === 'wan-3' || model.id === 'wan-3-prime'));
+    const remaining = models.filter((model) => !promotedModels.includes(model));
+    remaining.splice(firstPlacement, 0, ...promotedModels);
+    return filter.limit === undefined ? remaining : remaining.slice(0, filter.limit);
+  }
   return filter.limit === undefined ? models : models.slice(0, filter.limit);
 }

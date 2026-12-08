@@ -123,7 +123,7 @@ function loadGenericMetadataFallbacks(locale: (typeof LOCALES)[number]): Record<
 
 test('comparison documents are dynamically discovered with unique matching identities and three locales', () => {
   const files = contentFiles();
-  assert.equal(files.length, 79); // Includes six fully localized Seedance 2.5 Flash comparisons.
+  assert.equal(files.length, 83); // Includes four fully localized HappyWan comparisons.
   const identities = new Set<string>();
 
   for (const fileName of files) {

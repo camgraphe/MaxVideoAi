@@ -1,4 +1,6 @@
 import { encodeWanFlatRequest } from './video-routing/wan-request';
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { buildHappyWanFalRequest } from './happywan-fal-request';
 import { buildKlingV4FlashFalRequest, isKlingV4FlashEngineId } from '@/lib/kling-v4-flash';
 import { buildFluxLtxRequest } from './flux-ltx-request';
 import { resolveVideoOperationEngine, videoOperationEndpoint } from '@/lib/video-operation';
@@ -56,6 +58,7 @@ export function buildFalGenerationRequest(
   payload: GeneratePayload,
   defaultModel: string
 ): { model: string; requestBody: Record<string, unknown> } {
+  if (isHappyWanEngineId(payload.engineId)) return buildHappyWanFalRequest(payload);
   if (payload.reviewedWanPilot) {
     const requestBody = encodeWanFlatRequest('fal', payload);
     attachFalMetadata(payload, requestBody);

@@ -40,8 +40,10 @@ type FalVideoCandidate =
 export type FalRunResponse = {
   request_id?: string;
   id?: string;
-  response?: { video?: FalVideoCandidate; videos?: FalVideoCandidate[] };
-  output?: { video?: FalVideoCandidate; videos?: FalVideoCandidate[] };
+  response?: { video?: FalVideoCandidate; videos?: FalVideoCandidate[]; duration?: number };
+  output?: { video?: FalVideoCandidate; videos?: FalVideoCandidate[]; duration?: number };
+  video?: FalVideoCandidate;
+  duration?: number;
   video_url?: string;
   videos?: FalVideoCandidate[];
   assets?: FalVideoCandidate[];
@@ -136,16 +138,17 @@ export function normalizePendingProgress(
 export function extractVideoAsset(response: FalRunResponse | null | undefined): VideoAsset | null {
   if (!response) return null;
   const candidates: FalVideoCandidate[] = [];
-  if (response.response?.video) candidates.push(response.response.video);
+  if (response.response?.video) candidates.push(withOutputDuration(response.response.video, response.response.duration));
   if (Array.isArray(response.response?.videos)) candidates.push(...response.response.videos);
   if (Array.isArray((response.response as { images?: FalVideoCandidate[] } | undefined)?.images)) {
     candidates.push(...(response.response as { images?: FalVideoCandidate[] }).images!);
   }
-  if (response.output?.video) candidates.push(response.output.video);
+  if (response.output?.video) candidates.push(withOutputDuration(response.output.video, response.output.duration));
   if (Array.isArray(response.output?.videos)) candidates.push(...response.output.videos);
   if (Array.isArray((response.output as { images?: FalVideoCandidate[] } | undefined)?.images)) {
     candidates.push(...(response.output as { images?: FalVideoCandidate[] }).images!);
   }
+  if (response.video) candidates.push(withOutputDuration(response.video, response.duration));
   if (response.video_url) candidates.push(response.video_url);
   if (Array.isArray(response.videos)) candidates.push(...response.videos);
   if (Array.isArray((response as { images?: FalVideoCandidate[] }).images)) {
@@ -161,6 +164,12 @@ export function extractVideoAsset(response: FalRunResponse | null | undefined): 
   }
 
   return null;
+}
+
+function withOutputDuration(candidate: FalVideoCandidate, duration: number | undefined): FalVideoCandidate {
+  if (typeof duration !== 'number' || !Number.isFinite(duration) || duration <= 0) return candidate;
+  if (typeof candidate === 'string') return { url: candidate, duration };
+  return getDurationSeconds(candidate) == null ? { ...candidate, duration } : candidate;
 }
 
 export function ensureAssetShape(asset: VideoAsset): VideoAsset {

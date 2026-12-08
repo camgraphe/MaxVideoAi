@@ -172,10 +172,7 @@
       "title": "Explore prompt ideas — Kling 4.0 Flash",
       "intro": "A siege in four shots, created in one generation. Explore the exact prompt and the finished sequence.",
       "tip": "Describe what to preserve and what to change. Give each reference a clear role.",
-      "guide": {
-        "label": "Read provider documentation",
-        "href": "https://fal.ai/models/kling/v4/flash/reference-to-video"
-      },
+      "guide": null,
       "referencesTitle": "Owned visual references"
     },
     "tabs": [

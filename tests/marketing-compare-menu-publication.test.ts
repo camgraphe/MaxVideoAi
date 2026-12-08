@@ -16,7 +16,6 @@ import {
 const EDITORIAL_COMPARISONS = [
   { slug: 'minimax-h3-vs-seedance-2-5', label: 'MiniMax H3 vs Seedance 2.5' },
   { slug: 'minimax-h3-vs-minimax-h3-max', label: 'MiniMax H3 vs H3 Max' },
-  { slug: 'kling-3-pro-vs-seedance-2-5', label: 'Kling 3 Pro vs Seedance 2.5' },
   { slug: 'seedance-2-5-vs-wan-3', label: 'Seedance 2.5 vs Wan 3' },
   { slug: 'ltx-2-5-fast-vs-ltx-2-5-pro', label: 'LTX 2.5 Fast vs Pro' },
   { slug: 'wan-3-vs-wan-3-prime', label: 'Wan 3 vs Wan 3 Prime' },
@@ -25,10 +24,11 @@ const EDITORIAL_COMPARISONS = [
 ] as const;
 
 const CURRENT_EDITORIAL_COMPARISONS = [
+  { slug: 'happywan-vs-seedance-2-5', label: 'HappyWan vs Seedance 2.5' },
+  { slug: 'happywan-vs-wan-3', label: 'HappyWan vs Wan 3' },
   { slug: 'seedance-2-5-vs-seedance-2-5-flash', label: 'Seedance 2.5 vs Flash' },
   { slug: 'kling-v4-vs-kling-v4-flash', label: 'Kling 4.0 vs Kling 4.0 Flash' },
   { slug: 'kling-v4-vs-seedance-2-5', label: 'Kling 4.0 vs Seedance 2.5' },
-  { slug: 'kling-v4-vs-wan-3-prime', label: 'Kling 4.0 vs Wan 3 Prime' },
   ...EDITORIAL_COMPARISONS,
 ] as const;
 
@@ -140,7 +140,7 @@ test('reciprocal and duplicate declarations produce one menu entry in editorial 
     model('h3-id', 'minimax-h3', ['seedance-id', 'seedance-id', 'h3-max-id']),
     model('h3-max-id', 'minimax-h3-max', ['h3-id']),
   ];
-  const expected = [EDITORIAL_COMPARISONS[0], EDITORIAL_COMPARISONS[1], EDITORIAL_COMPARISONS[3]];
+  const expected = EDITORIAL_COMPARISONS.slice(0, 3);
   assert.deepEqual(buildMarketingCompareMenu(models), expected);
   assert.deepEqual(buildMarketingCompareMenu([...models].reverse()), expected);
   assert.deepEqual(buildMarketingCompareMenu([...models, models[0]]), expected);
@@ -200,6 +200,7 @@ test('live runtime comparison menu retains every link, label, brand and badge fr
   assert.deepEqual(buildMarketingCompareMenu(models), CURRENT_EDITORIAL_COMPARISONS);
 
   const brandsBySlug: Record<string, string> = {
+    happywan: 'alibaba',
     'minimax-h3': 'minimax', 'minimax-h3-max': 'minimax', 'seedance-2-5': 'bytedance', 'seedance-2-5-flash': 'bytedance',
     'kling-3-pro': 'kling', 'kling-v4': 'kling', 'kling-v4-flash': 'kling', 'wan-3': 'wan', 'wan-3-prime': 'wan',
     'ltx-2-5-fast': 'lightricks', 'ltx-2-5-pro': 'lightricks',
@@ -213,7 +214,7 @@ test('live runtime comparison menu retains every link, label, brand and badge fr
     comparisonBrands: slug.split('-vs-').map(id => ({ id, brandId: brandsBySlug[id] })),
     badge: undefined,
   })));
-  assert.ok(MARKETING_NAV_COMPARE.length <= 12);
+  assert.equal(MARKETING_NAV_COMPARE.length, 12);
 });
 
 test('comparison menu bounds canonical comparison work to editorial candidates even in a dense graph', (t) => {

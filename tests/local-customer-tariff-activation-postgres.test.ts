@@ -6,7 +6,7 @@ import { startDisposablePostgres } from './helpers/disposable-postgres';
 import { withHistoricalCustomerTariffCatalogue } from './helpers/historical-customer-tariff-catalogue';
 import { getDb, withDbTransaction } from '../frontend/src/lib/db';
 import { loadPricingPolicyOverridesWithExecutor } from '../frontend/src/lib/pricing-rule-store';
-import { collectSellableManualTariffCoverage, collectEffectiveCustomerTariffBaseline } from '../frontend/lib/pricing-audit/manual-tariff-coverage';
+import { collectEffectiveCustomerTariffBaseline } from '../frontend/lib/pricing-audit/manual-tariff-coverage';
 import { computeCanonicalBillingSnapshot } from '../frontend/server/pricing/quote-billing';
 import { prepareLocalCustomerTariffRelease, localTariffSourceStateHash } from '../frontend/server/pricing/customer-tariff-release-evidence';
 import { activateLocalCustomerTariffs } from '../frontend/server/pricing/activate-local-customer-tariffs';
@@ -14,14 +14,14 @@ import { loadEffectiveCustomerTariffState, customerTariffsEnabledByCode } from '
 import { continuousInputTariffSelector } from '../frontend/src/lib/pricing-manual-scenario';
 import { previewPricingPolicyChange } from '../frontend/server/pricing-admin/policy-service';
 import { ENV } from '../frontend/src/lib/env';
-import { computeCustomerTariffInitializationBaseline } from '../frontend/server/pricing/customer-tariff-initialization-baseline';
+import { collectInitialCustomerTariffCoverage, computeCustomerTariffInitializationBaseline } from '../frontend/server/pricing/customer-tariff-initialization-baseline';
 import { collectCustomerTariffCutoverCheckpoints } from '../frontend/server/pricing/customer-tariff-cutover-evidence';
 
 const actor = '11111111-1111-4111-8111-111111111111';
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 
 test('atomic local cutover rejects stale certificates, preserves staged evidence and removes every model margin fallback', async () => withHistoricalCustomerTariffCatalogue(async () => {
-  // Replay the historical catalogue; Kling V4 and Nano21 have separate native tariffs.
+  // Replay the historical catalogue; Kling V4, Nano21 and HappyWan have separate native tariffs.
   const db = await startDisposablePostgres('tariff-cutover');
   const before = { DATABASE_URL: process.env.DATABASE_URL, NODE_ENV: process.env.NODE_ENV, PRICING_SANDBOX: process.env.PRICING_SANDBOX };
   Object.assign(process.env, { DATABASE_URL: db.databaseUrl, NODE_ENV: 'development', PRICING_SANDBOX: '1' });
@@ -42,7 +42,7 @@ test('atomic local cutover rejects stale certificates, preserves staged evidence
     const policy = await loadPricingPolicyOverridesWithExecutor(executor);
     assert.equal(policy.status, 'loaded');
     if (policy.status !== 'loaded') return;
-    const coverage = collectSellableManualTariffCoverage();
+    const coverage = collectInitialCustomerTariffCoverage();
     const oldSelector = coverage.scenarios.find(row => row.modelId === 'pika-text-to-video')!.selector;
     await db.pool.query(`INSERT INTO app_customer_tariff_cells (id, selector_key, selector_json, price_json, currency, effective_from, revision, updated_by)
       VALUES ('old-staged-price', $1, $2::jsonb, '{"kind":"fixed","customerCents":7}'::jsonb, 'USD', '2026-09-01', 1, $3::uuid)`,

@@ -1,4 +1,5 @@
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import type {
   AssetFieldConfig,
   AssetFieldRole,
@@ -20,7 +21,7 @@ import {
 } from './workspace-engine-helpers';
 import type { FormState } from './workspace-form-state';
 import { getEngineModeUnavailableMessage, isEngineModeRuntimeAvailable } from '@/lib/engine-mode-availability';
-import { isVideoSourceWorkflow } from '@/lib/video-source-workflow';
+import { isVideoSourceWorkflow, VIDEO_CREATE_MODES } from '@/lib/video-source-workflow';
 
 export type WorkspaceInputFieldEntry = {
   field: EngineInputField;
@@ -166,7 +167,9 @@ export function summarizeWorkspaceInputSchema({
       && selectedEngine.modes.includes('ref2v') && ['file_url', 'web_url'].includes(field.id) && field.modes?.includes('ref2v')) return true;
     if (allowsMultimodalReferences
       && (field.type === 'image' || field.type === 'video' || field.type === 'audio')
-      && field.modes?.some((mode) => selectedEngine?.modes.includes(mode))) return true;
+      && field.modes?.some((mode) => selectedEngine?.modes.includes(mode))) {
+      return !isHappyWanEngineId(selectedEngine?.id) || field.modes.some(mode => VIDEO_CREATE_MODES.includes(mode));
+    }
     if (
       allowsUnifiedVeoFirstLast
       && unifiedFirstFrameField

@@ -37,6 +37,7 @@ test('reader shows current original-model prices without historical charges and 
     await act(async () => root.render(React.createElement(ExampleReaderContent, { detail, copy: readerCopy('en'), locale: 'en', headingLevel: 'h1' })));
     const doc = dom.window.document;
     assert.equal(doc.querySelector('h1')?.textContent, detail.title, 'the complete watch H1 survives presentation changes');
+    assert.ok(![...doc.links].some(link => link.textContent === readerCopy('en').watch));
     assert.ok(doc.body.textContent?.includes('Current model estimate'));
     assert.ok(!doc.body.textContent?.includes('$1.39'), 'historical paid price cannot be shown on the public reader');
     assert.ok(doc.querySelector('.video-reader-recorded')?.textContent?.includes('$1.46'));
@@ -86,6 +87,32 @@ test('reader shows current original-model prices without historical charges and 
     await act(async () => root.render(React.createElement(ExampleReaderContent, { detail: { ...matching, scenario: null }, copy: readerCopy('en'), locale: 'en', headingLevel: 'h1' })));
     assert.equal(doc.querySelector('.video-reader-comparisonNote')?.textContent, readerCopy('en').proposedNote);
     assert.ok([...doc.querySelectorAll('article')].every(quote => quote.textContent?.includes('Suggested video settings')), 'unknown originals must not claim matching settings');
+
+    const privateDetail = { ...detail, privatePreview: true, watchHref: '/video/hwr_' + '1'.repeat(32) } satisfies ExampleWatchDetail;
+    const privateCopy = readerCopy('fr');
+    await act(async () => root.render(React.createElement(ExampleReaderContent, { detail: privateDetail, copy: privateCopy, locale: 'fr' })));
+    const watchLink = [...doc.links].find(link => link.textContent === privateCopy.watch);
+    assert.equal(watchLink?.getAttribute('href'), privateDetail.watchHref);
+    assert.equal(doc.querySelector('#example-reader-prompt')?.textContent, privateDetail.prompt);
+    assert.ok(doc.querySelector('.video-reader-renderDetails')?.textContent?.includes(settings.resolution));
+    assert.equal(doc.querySelector('#example-reader-comparison-title')?.textContent, privateCopy.compare);
+    assert.equal(doc.querySelectorAll('.video-reader-comparison article').length, privateDetail.quotes.length);
+    assert.equal(doc.querySelector('.video-reader-creationActions a')?.getAttribute('href'), privateDetail.recreateHref);
+    assert.equal(doc.querySelector('[data-analytics-event="cta_click"]'), null);
+    assert.equal(doc.querySelector('a[href^="/app/studio?"]'), null);
+
+    const sources = (['image', 'video', 'audio'] as const).map((kind, index) => ({
+      kind,
+      key: kind, label: kind, alt: kind, url: `/api/preview-media/${index}`,
+    }));
+    await act(async () => root.render(React.createElement(ExampleReaderContent, {
+      detail: { ...privateDetail, scenario: null, requestedResolution: '480p', references: sources }, copy: privateCopy, locale: 'fr',
+    })));
+    assert.ok(doc.querySelector('.video-reader-renderDetails')?.textContent?.includes('480p'));
+    const inputMedia = doc.querySelector('.video-reader-references');
+    assert.equal(inputMedia?.querySelector('h3')?.textContent, privateCopy.mediaSources);
+    assert.deepEqual([...inputMedia!.querySelectorAll('a')].map(link => link.getAttribute('href')), sources.map(source => source.url));
+    assert.equal(inputMedia?.querySelectorAll('img').length, 1, 'display a poster only for an image input');
   } finally {
     await act(async () => root.unmount());
     dom.window.close();

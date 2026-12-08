@@ -1,4 +1,5 @@
 import {verifyResolvedGenerationReferencesForActor} from '@/server/agent-api/resolve-generation-references';
+import type { HappyWanMediaInspection } from '@/server/agent-api/happywan-reference-facts';
 import type {KlingV4OwnedMediaDependencies} from '@/app/api/generate/_lib/kling-v4-owned-media';
 import {isH3SourceOperation} from '@/lib/h3-source-operations';
 import {qualifyH3SourceReference} from '@/server/agent-api/h3-source-reference';
@@ -77,7 +78,7 @@ function certified(catalog: AgentPublicGenerationEngine[], surface: 'image' | 'v
 
 export type StudioImageGenerationOptions = {
   enabled: boolean;
-  referenceDependencies?: {resolveOwnedReferenceAsset?: typeof resolveOwnedReferenceAssetForActor; resolveMedia?: typeof resolveStudioMedia; klingV4Media?: KlingV4OwnedMediaDependencies};
+  referenceDependencies?: {resolveOwnedReferenceAsset?: typeof resolveOwnedReferenceAssetForActor; resolveMedia?: typeof resolveStudioMedia; klingV4Media?: KlingV4OwnedMediaDependencies; happyWanMedia?: HappyWanMediaInspection};
   expectedReferenceFingerprint?: string;
   prepareDependencies?: Partial<
     Omit<PrepareGenerationDependencies, "trialRiskContext">
@@ -168,7 +169,10 @@ function createStudioVisualGenerationService(
         );
       }
     }
-    const verifiedReferences=await verifyResolvedGenerationReferencesForActor(request,actor,references,options.referenceDependencies?.klingV4Media);
+    const verifiedReferences=await verifyResolvedGenerationReferencesForActor(request,actor,references,{
+      klingV4MediaDependencies: options.referenceDependencies?.klingV4Media,
+      happyWanMedia: options.referenceDependencies?.happyWanMedia,
+    });
     if (
       options.expectedReferenceFingerprint !== undefined &&
       studioReferenceFingerprint(verifiedReferences) !==

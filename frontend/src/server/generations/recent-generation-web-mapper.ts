@@ -1,5 +1,5 @@
 import { customerPricingSnapshot } from '@/lib/customer-pricing-snapshot';
-import { isPurchaseRoutingEngine } from '@/lib/video-purchase-decision';
+import { usesCustomerVideoProjection } from '@/lib/customer-engine-catalog';
 import { projectRoutedVideoSettings, routedVideoJobMessage } from './routed-video-client-fields';
 import { deriveJobSurface } from '@/lib/job-surface';
 import { extractRenderIds, extractRenderThumbUrls, parseStoredImageRenders } from '@/lib/image-renders';
@@ -27,7 +27,7 @@ export function mapRecentGenerationRecordToWeb(record: RecentGenerationRecord) {
     videoUrl: record.video_url,
     renderIds: record.render_ids,
   });
-  const routed = isPurchaseRoutingEngine(record.engine_id);
+  const routed = usesCustomerVideoProjection(record.engine_id);
   return {
     jobId: record.job_id,
     surface,

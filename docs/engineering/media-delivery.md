@@ -139,6 +139,12 @@ Comparison detail pages load optional public `examples-<modelSlug>` playlists th
 
 The comparison reader starts at Original quality with `preload="none"` and reports the comparison play event for the selected model. The comparison URL keeps that event attributable to its original page. It uses the public example detail endpoint for the prompt, settings, sharing and current quotes. Watch routes own canonical resolution and SEO eligibility. Label these clips as independent examples with their original models.
 
+On the protected HappyWan Preview, the comparison already has the selected
+clip's same-origin poster and original. Its modal uses these fields directly
+through the shared player. Opening it makes no separate detail or watch-page
+request. The existing private media proxy keeps `private, no-store` and byte
+range playback. Modified clicks still follow the protected watch link.
+
 ## Model detail examples
 
 Model routes retain playlist curation, public validation and the shared
@@ -159,6 +165,22 @@ the full reader. The shared projection's optional ID reader leaves transaction-b
 admin previews on their existing full-reader fallback; no fresh validation is cached
 or replaced by playlist membership. Source/deletion eligibility remains owned by its
 existing readers. `tests/public-video-presence-postgres.test.ts` guards this parity.
+
+When a HappyWan model page has no further examples after its featured proofs,
+the cinematic rail reads up to three examples of the sibling from the existing
+family playlist. Cards name the generating model and keep the original watch link.
+The Train and registered hero proofs retain their own placements. The Preview
+uses the gated family selection and its same-origin watch and poster paths.
+Published candidates enter through the normal family playlist and visibility check.
+The below-fold rail streams independently of the hero and keeps the family link
+available while loading.
+
+Cinematic Prompt Lab video cards resolve their authored references through the
+same reviewed cinematic asset or capability result as the rest of the model
+page. The matched result provides the poster, playback URL and exact prompt.
+Unavailable proof is omitted. The cards use the shared manual player with
+lazy posters and no video preload. Preview-only results retain their protected
+media routes.
 
 The active model input owner starts the canonical unit/spec price projection as
 soon as the same request's engine override resolves. That read is its only
@@ -203,6 +225,16 @@ Keep counts, membership and hydration in the same read-only statement; returning
 lookup executions and publication decodes with the marketing overlay enabled for
 one-item and 24-item page-sized reads. It also retains ordering, pagination and source-deletion
 coverage. Database execution reductions are not a measured browser LCP gain.
+
+The protected HappyWan review derives its total and pagination from the complete
+private family playlist on the isolated Preview branch. The media endpoint looks
+up its exact review ID inside that playlist. An owned native Fal output joins
+the family review after a measured original, matched poster and loop, and an
+editorial label are available. The watch page and overlay share the reader
+projection. Exact recorded prompts and settings come from the playlist member.
+Typed references must still match a ready asset owned by the account and are
+served under the same protected, same-origin media route. Text draft reuse
+requires an authenticated Workspace request and an explicit text remix.
 
 Family metadata uses route-local `selectFamilyMetadataVideo` to read the first
 playlist item through `listExampleFamilyPage`, independently of URL sort/page.
@@ -501,6 +533,8 @@ production cold/warm measurements and Safari/iOS playback remain rollout checks.
 - Use a representative full-duration rendition for a model demonstration after its derivative has passed the measured media gates, explicit visual/audio review, public HTTP readiness and activation. A profile with a validated savings omission deliberately uses the original.
 - Preserve private/signed URL behavior. Public image optimization does not forward a user's authorization headers; do not strip signatures or publish a private source to make optimization work.
 - `server/owned-media-read-access.ts` grants 300-second server GET access only to exact owner-prefixed objects in configured storage. The storage ownership helper also recognizes existing content-addressed uploads under approved `prefix/by-content/SHA256(userId)[0:32]/` namespaces, including configured staging prefixes. Library copies and image/video thumbnail creation use this reader and persist only durable originals/derivatives and original provenance. Foreign-owner or unowned internal objects fail closed; external provider sources retain their existing URLs. The operator thumbnail backfill may explicitly opt ownerless rows into an unsigned HTTPS GET for the exact `renders/images/anonymous/` legacy prefix, without query strings, credentials or fragments. This never signs anonymous media or opens private storage; account-facing callers do not receive the exception. `tests/owned-media-read-access.test.ts` covers ownership denial, signing failure, actual content-addressed uploads, library promotion and the legacy backfill/Sharp/upload path using network doubles.
+- Private operator imports can use `editorial/drafts/owned-media/by-content/<owner hash>/` for originals and posters. The reader recognizes only this exact subtree and the first 32 lowercase hex characters of SHA-256 for the authenticated owner. Before staging, qualify anonymous denial on the regional storage endpoint and CDN with a disposable probe, then verify the signed read. Store canonical object URLs and issue temporary read grants through the existing library reader.
+- Private native HappyWan and HappyWan Prime jobs use that same owner directory for the original, poster, preview loop and keyframes. Both the Fal completion webhook and its polling recovery require a durable owner-scoped original before completion. `private, no-store` complements the bucket and CDN restrictions on that directory. The job and output records keep canonical URLs. The authenticated workspace, library and other generation readers obtain temporary grants for their exact output roles. An approved public example is a separately published Marketing Media copy. Historical files in an older directory require a bounded repair of their stored references and a separate verification of access to the old URLs.
 - `server/fal-provider-media-access.ts` extends that reader at the server-only Fal submission boundary with grants bounded to one hour for asynchronous input retrieval. Sign only typed media fields in a transport copy and pass the authenticated owner through all fallback adapters. The exact-owner check includes the existing authenticated `inline` upload namespace, including its content-addressed form; anonymous and foreign inline objects are not granted access. Persist canonical inputs and enqueue summaries, never access grants. The provider diagnostic sanitizer covers synchronous submission and asynchronous webhook/poll logs, including up to three URL encoding layers, because validation bodies may echo input URLs. Local ownership/signing denial must occur before a paid provider call; a failed input download must not be reported as a completed render whose output could not be stored. `tests/fal-provider-media-access.test.ts` exercises the real submission/request-body owner with local signing and provider doubles.
 - Fal finalization measures video dimensions and prepares the poster, preview and keyframes from the original. If a managed original denies anonymous reads, `server/video-derivative-source.ts` can use a five-minute GET grant for the exact job owner's object. Only canonical URLs are saved. Outputs created from a private read or for an explicitly private job use private cache headers and omit any configured public upload ACL. A completed set is reused; a partially populated keyframe set keeps its existing frames and fills missing slots against the saved snapshot. `tests/private-video-derivatives.test.ts` exercises the storage requests and media tools on loopback.
 - Seedance's `src/server/video-providers/byteplus-modelark-media-access.ts` applies the same owner-checked, one-hour GET grants to typed image, video and audio content only after payload validation and before the provider-attempt marker. This includes already stored private prepared audio without changing its ACL or metadata. Draft inputs use the transport copy; Final retains its owned draft-task identity. Saved inputs and workflow recipes remain canonical. BytePlus diagnostics sanitize signed echoes in both submission and polling, including encoded URLs. Inaccessible input resources have a separate localized reference-access failure; generic startup failures do not infer moderation, while explicit real-person rejections retain their image/video safety guidance. `tests/byteplus-private-media-access.test.ts` covers the real builder/client request boundary, exact-owner denial, no grant persistence and accepted Edit replay without another submission.
@@ -679,6 +713,16 @@ The default complete data projection remains available to existing consumers.
 `video-seo-no-unused-price`, `video-page-quote-context-route` and the real PostgreSQL
 `examples-catalog-pagination-postgres` tests protect parity and bounded hydration.
 
+The HappyWan review uses the same gallery reader and standalone `/video/<id>`
+page. Only its exact `hwr_` identifiers, deployment host, preview environment
+and review playlist membership authorize this reader. The standard detail DTO
+carries the same-origin poster and original through the preview media proxy.
+Only the selected video's detail reader loads its recorded prompt, mode and
+resolution. The gallery and media stream do not project those values.
+The private detail excludes export, recreation and price actions as well as
+public metadata, schema and play analytics. The legacy review route redirects
+only after the same access check.
+
 ### Video audience analytics
 
 From the public-video analytics release, Vercel **Pages** separates approved,
@@ -741,6 +785,27 @@ Native comparison posters use `buildPublicVideoPosterUrl` and the shared hero pr
 `frontend/config/image-optimizer.json` is the shared source for admitted widths/qualities and fallback values, consumed by `next.config.js` and the URL helper. Use `HERO_POSTER_OPTIONS` (1080/75) or `GALLERY_POSTER_OPTIONS` (640/75). A positive finite width rounds up to the next admitted size and caps at the largest; quality uses the nearest admitted value, preferring the lower on ties. Invalid values fall back to 1080/75. No options preserve the original source; data/blob and already optimized URLs pass through.
 
 Sharp encoding quality and Next's admitted request quality are separate contracts. A source thumbnail encoded at one quality does not authorize that number as a Next request parameter. For public immutable images, source/version and cache lifetime must agree; replacing bytes beneath a long-lived immutable URL is not an update mechanism.
+
+### Cinematic mode demonstrations
+
+The shared Create composition owns the lead film, its action and the mode
+switcher. The switcher keeps the active demonstration mounted and uses reviewed
+inputs and results. Moving comparisons use the existing reveal player and
+continuations use the existing filmstrip controls with frames from the submitted
+source and the returned segment. Each result keeps the
+verified audio track, original cadence, prompt and exact model/mode destination.
+Gallery and watch registration keep their existing permissions.
+
+The HappyWan storyboards record the approved original hash and frame indexes.
+The gallery, prompt guide and detail panels take their own reviewed assets from
+the editorial manifest. The model's localized copy owns the captions and panel
+placement.
+
+The HappyWan review uses content-addressed, encrypted display files in the review
+prefix. Only the scoped Vercel Preview key can open them. The review route
+verifies the asset hash and grants no storage URL. Players retain lazy posters
+and fetch media on explicit playback. Before release, replace those review paths
+with approved stable display assets and verify the dedicated placements.
 
 ### Editorial image galleries on model pages
 

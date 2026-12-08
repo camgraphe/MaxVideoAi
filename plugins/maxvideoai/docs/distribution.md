@@ -1,6 +1,6 @@
 # Distribution and installation status
 
-Checked: **2026-10-18 UTC**. Directory policy observations retain their separate dates below.
+Checked: **2026-12-07 UTC**. Directory policy observations retain their separate dates below.
 
 Packaging boundary reviewed **2026-09-22**: this is a source-maintainer document,
 excluded from the customer archive along with `evals/` and `AGENTS.md`. The public
@@ -12,7 +12,21 @@ MaxVideoAI's distributable MCP metadata names the protocol-generic endpoint
 directory distribution so that an installation path is never mistaken for a
 platform approval or a directory record.
 
-## Published release — 2026-10-18 UTC
+## Published release — 2026-12-07 UTC
+
+Plugin **0.3.9** is published through protected run
+[47891932383](https://github.com/camgraphe/MaxVideoAi/actions/runs/47891932383),
+from source `18f9e31bc3d81f717c7b4ef330dde6e1fd946117` to public commit
+`2ce0c7b4adf89201a20ed3a7429c6b25d5ca34a0`.
+[Canonical v0.3.9](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.9)
+contains the verified ZIP and checksum. The downloaded archive matched SHA-256
+`3e74bfd826a11bacc63c39c6743fec8a5602ea89968e73f7849042c9b685bfbe`
+and contains 62 entries. Website install commands use this public tag.
+The generic MCP Registry record reports 0.3.9 active and latest. This release
+used the GitHub package workflow. Host installation and discovery evidence
+are governed by the verified-client matrix below.
+
+## Historical published release — 2026-10-18 UTC
 
 Plugin **0.3.8** is published through protected run
 [39171513467](https://github.com/camgraphe/MaxVideoAi/actions/runs/39171513467),
@@ -104,11 +118,11 @@ verified-client evidence above.
 
 ## Directory status
 
-- **Official MCP Registry — active at `0.3.8`.** The official API record for
+- **Official MCP Registry — active at `0.3.9`.** The official API record for
   [`com.maxvideoai/maxvideoai`](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.maxvideoai%2Fmaxvideoai)
   is active. This protocol registry publication is not an OpenAI, Anthropic, or
   other host-directory listing and does not prove host compatibility.
-  The version and production endpoint were rechecked on **2026-10-18 UTC**; this is a dated observation. Check the exact
+  The version and production endpoint were rechecked on **2026-12-07 UTC**. Check the exact
   public record again before release. Policy review dates below are
   separate from this registry check.
 - **ChatGPT/OpenAI directory — do not submit.** OpenAI's current plugin

@@ -12,7 +12,7 @@ import {ensureExecutableFfmpegPath} from '../frontend/server/ffmpeg-runtime';
 import {getDb,withDbTransaction,type TransactionQueryExecutor} from '../frontend/src/lib/db';
 import {createPaidGenerationTestSchema,startDisposablePostgres} from './helpers/disposable-postgres';
 import {addTopup,ProviderHarness,createServices,principal} from './helpers/mcp-paid-e2e-harness';
-import {workflowCatalog,workflowActor,workflowInput,workflowAction,workflowAssetIds,workflowReference,workflowLumaSource,workflowLumaSourceRow} from './helpers/studio-video-workflow-fixtures';
+import {workflowCatalog,workflowActor,workflowInput,workflowAction,workflowAssetIds,workflowReference,workflowLumaSource,workflowLumaSourceRow,workflowHappyWanMedia} from './helpers/studio-video-workflow-fixtures';
 import {createStudioVideoGenerationService} from '../frontend/src/server/studio/image-generation-service';
 import {studioMediaRequest,type StudioMediaFactories} from '../frontend/src/server/studio/conversation-media-generation';
 import type {CanonicalGenerationRequest} from '../frontend/src/server/agent-api/generation-types';
@@ -44,6 +44,7 @@ import {prepareContinuousInputTariffChange} from '../frontend/server/pricing-adm
 import {resolveGenerationReferencesForActor} from '../frontend/src/server/agent-api/resolve-generation-references';
 import {resolveOwnedReferenceAssetForActor} from '../frontend/src/server/agent-api/reference-assets';
 import {prepareSeedance25CommercialTariffs} from '../frontend/server/pricing/seedance25-commercial-tariffs';
+import {isHappyWanEngineId} from '../frontend/lib/happywan';
 
 test('all certified video tuples share MCP exact price, owned payload and one-attempt confirmed dispatch',async t=>{
   assert.equal(process.env.DATABASE_URL,undefined,'Disposable DB only');
@@ -151,7 +152,7 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
       const [raw]=await deps.executor.query<{active:boolean}>('SELECT active FROM app_customer_tariff_state WHERE singleton=TRUE');
       return computeCanonicalBillingSnapshot(context,{...options,loadCustomerTariffState:async()=>({...state,active:raw.active})});
     }});
-  const hasReviewedTariff=(request:CanonicalGenerationRequest)=>['kling-v4','kling-v4-flash','seedance-2-5-flash'].includes(request.engineId)||Boolean(videoOperationTariffIdentity(request.engineId,request.mode,request.operation))||(request.engineId==='veo-3-1'&&request.mode==='i2v'&&[4,6].includes(Number(request.settings.durationSec)))||(request.engineId==='seedance-2-5'&&request.mode==='v2v');
+  const hasReviewedTariff=(request:CanonicalGenerationRequest)=>isHappyWanEngineId(request.engineId)||['kling-v4','kling-v4-flash','seedance-2-5-flash'].includes(request.engineId)||Boolean(videoOperationTariffIdentity(request.engineId,request.mode,request.operation))||(request.engineId==='veo-3-1'&&request.mode==='i2v'&&[4,6].includes(Number(request.settings.durationSec)))||(request.engineId==='seedance-2-5'&&request.mode==='v2v');
   const preparePrice:PrepareGenerationDependencies['priceGeneration']=async(request,tier,refs)=>hasReviewedTariff(request)
     ?withDbTransaction(executor=>lasPricing(request,tier,{executor,candidate:catalog.find(c=>c.engine.id===request.engineId)!,resolvedReferences:refs.resolvedReferences,fluxDraftSource:refs.fluxDraftSource}))
     :priceCanonicalGeneration(request,tier,undefined,refs);
@@ -160,10 +161,10 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
   const executable=()=>({executable:true as const,reason:'available' as const});
   const klingMedia={detectVideoMetadataFn:async()=>({width:1920,height:1080,durationSec:6,fps:24})};
   const prepareReferences:PrepareGenerationDependencies['resolveGenerationReferences']=(request,actor)=>resolveGenerationReferencesForActor(request,actor,
-    {resolveOwnedReferenceAsset:resolveOwnedReferenceAssetForActor,klingV4MediaDependencies:klingMedia});
+    {resolveOwnedReferenceAsset:resolveOwnedReferenceAssetForActor,klingV4MediaDependencies:klingMedia,happyWanMedia:workflowHappyWanMedia});
   const confirmReferences:ConfirmGenerationDependencies['resolveGenerationReferences']=(request,actor,{executor})=>resolveGenerationReferencesForActor(request,actor,
-    {resolveOwnedReferenceAsset:(current,id)=>resolveOwnedReferenceAssetForActor(current,id,{executor}),klingV4MediaDependencies:klingMedia});
-  const options={enabled:true,referenceDependencies:{klingV4Media:klingMedia},prepareDependencies:{listPublicEngines:async()=>catalog,resolveRequestExecutability:executable,priceGeneration:preparePrice},confirmDependencies:{listPublicEngines:async()=>catalog,resolveRequestExecutability:executable,submitPaidGeneration:provider.submit,priceGeneration:confirmPrice}};
+    {resolveOwnedReferenceAsset:(current,id)=>resolveOwnedReferenceAssetForActor(current,id,{executor}),klingV4MediaDependencies:klingMedia,happyWanMedia:workflowHappyWanMedia});
+  const options={enabled:true,referenceDependencies:{klingV4Media:klingMedia,happyWanMedia:workflowHappyWanMedia},prepareDependencies:{listPublicEngines:async()=>catalog,resolveRequestExecutability:executable,priceGeneration:preparePrice},confirmDependencies:{listPublicEngines:async()=>catalog,resolveRequestExecutability:executable,submitPaidGeneration:provider.submit,priceGeneration:confirmPrice}};
   const service=createStudioVideoGenerationService(workflowActor,options);
   const factories={video:()=>service} as unknown as StudioMediaFactories;
   const mcp=createServices({publicEngines:catalog,resolveRequestExecutability:executable,submitPaidGeneration:provider.submit,
@@ -171,7 +172,7 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
     prepareResolveGenerationReferences:prepareReferences,confirmResolveGenerationReferences:confirmReferences});
   let totalCharge=0;
   for(const candidate of catalog)for(const mode of candidate.publicModes)await t.test(candidate.engine.id+' '+mode,async()=>{
-    const action=workflowAction(candidate,mode);const request=await studioMediaRequest(workflowActor,action,workflowInput,factories,true) as CanonicalGenerationRequest;
+    const action=workflowAction(candidate,mode);const request=await studioMediaRequest(workflowActor,action,workflowInput,factories,true,{happyWanMedia:workflowHappyWanMedia}) as CanonicalGenerationRequest;
     const before=provider.captures.length;const quote=await service.prepare(request);const oauthQuote=await mcp.prepareGeneration!(request,principal(workflowActor.userId));
     assert.deepEqual(quote.summary,oauthQuote.summary,'Same canonical request');assert.equal(quote.requestHash,oauthQuote.requestHash);assert.deepEqual(quote.price,oauthQuote.price,'Same real persisted tariff and owned facts');
     assert.ok(Number.isSafeInteger(quote.price.amountCents)&&quote.price.amountCents>0);assert.equal(provider.captures.length,before,'Preparation never dispatches');

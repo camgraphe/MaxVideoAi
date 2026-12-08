@@ -81,7 +81,7 @@
     },
     {
       "label": "Source-video Reference / Edit",
-      "body": "Modify supports Reference and Edit through fal. Reference uses a 3–15 second source and a separately selected 3–15 second output duration. Edit uses a 3–15 second source, with each side between 720 and 3840 pixels, and inherits its timing and framing. Up to four guidance images and elements combined. No Extend or direct 4K route."
+      "body": "Modify supports Reference and Edit. Reference uses a 3–15 second source and a separately selected 3–15 second output duration. Edit uses a 3–15 second source, with each side between 720 and 3840 pixels, and inherits its timing and framing. Up to four guidance images and elements combined. No Extend or direct 4K route."
     },
     {
       "label": "Resolution",
@@ -108,7 +108,7 @@
     },
     {
       "q": "Does Kling 3.0 Omni 4K support video-to-video?",
-      "a": "Modify supports Reference and Edit through fal. Reference uses a 3–15 second source and a separately selected 3–15 second output duration. Edit uses a 3–15 second source, with each side between 720 and 3840 pixels, and inherits its timing and framing. Up to four guidance images and elements combined. No Extend or direct 4K route."
+      "a": "Modify supports Reference and Edit. Reference uses a 3–15 second source and a separately selected 3–15 second output duration. Edit uses a 3–15 second source, with each side between 720 and 3840 pixels, and inherits its timing and framing. Up to four guidance images and elements combined. No Extend or direct 4K route."
     }
   ],
   "decision": {

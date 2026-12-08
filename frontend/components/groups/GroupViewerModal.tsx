@@ -68,6 +68,7 @@ export function GroupViewerModal({ group, onClose, onRefreshJob, onSaveToLibrary
         label,
         jobId,
         videoUrl: video,
+        mediaReadAccess: item.mediaReadAccess,
         playbackVideoUrl: item.playbackVideoUrl,
         previewUrl: item.previewUrl,
         audioUrl: audio,
@@ -104,7 +105,7 @@ export function GroupViewerModal({ group, onClose, onRefreshJob, onSaveToLibrary
       };
       return item.lastFrameUrl ? [videoEntry, { id: `${item.id}-last-frame`, label: 'Last frame', jobId,
         outputRole: 'last_frame' as const,
-        imageUrl: item.lastFrameUrl, mediaType: 'image' as const, status: 'completed' as const,
+        imageUrl: item.lastFrameUrl, mediaReadAccess: item.mediaReadAccess?.lastFrameReadAccess, mediaType: 'image' as const, status: 'completed' as const,
         engineId: videoEntry.engineId, engineLabel, createdAt: group.createdAt }] : [videoEntry];
     });
   }, [group]);

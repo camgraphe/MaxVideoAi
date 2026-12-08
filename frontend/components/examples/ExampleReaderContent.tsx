@@ -2,7 +2,7 @@
 
 import { PublicVideoAnalytics } from '@/components/analytics/PublicVideoAnalytics.client';
 import { useState } from 'react';
-import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Film, Volume2, VolumeX, X } from 'lucide-react';
 import { EngineIcon } from '@/components/ui/EngineIcon';
 import { copyTextToClipboard } from '@/lib/clipboard';
 import { SITE_ORIGIN } from '@/lib/siteOrigin';
@@ -27,6 +27,19 @@ type Props = {
   onComparisonPlayback?: () => void;
 };
 
+export function ExampleReaderNavigation({ copy, navigation, onClose }: {
+  copy: ReaderCopy; navigation: ReaderNavigation; onClose?: () => void;
+}) {
+  return <nav className={styles.playerNavigation} aria-label={copy.reader}>
+    <span>{copy.reader}</span>
+    <div>
+      <button type="button" onClick={navigation.previous} disabled={!navigation.canPrevious || navigation.busy} aria-label={copy.previous}><ChevronLeft size={17}/><span>{copy.previousShort}</span></button>
+      <button type="button" onClick={navigation.next} disabled={!navigation.canNext || navigation.busy} aria-label={copy.next}><span>{copy.nextShort}</span><ChevronRight size={17}/></button>
+      {onClose && <button type="button" onClick={onClose} aria-label={copy.close} data-modal-initial-focus="true"><X size={18}/></button>}
+    </div>
+  </nav>;
+}
+
 export function ExampleReaderContent({ detail, copy, locale, navigation, onClose, headingLevel = 'h2', onComparisonPlayback }: Props) {
   const Heading = headingLevel;
   const SectionHeading = headingLevel === 'h1' ? 'h2' : 'h3';
@@ -45,27 +58,22 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
   const [width, height] = detail.aspectRatio.split(':').map(Number);
   const portrait = width / height < 1;
   const originalModel = detail.quotes.find(quote => quote.original);
+  const resolution = detail.requestedResolution ?? detail.scenario?.resolution;
   const comparisonNote = !detail.scenario ? copy.proposedNote : detail.quotes.some(quote => quote.changed.length > 0) ? copy.compareNote : null;
+  const referenceHeading = detail.references.some(reference => reference.kind === 'video' || reference.kind === 'audio') ? copy.mediaSources : copy.sources;
 
   return <>
-    {!onComparisonPlayback && <PublicVideoAnalytics key={detail.id} videoId={detail.id} watchPath={detail.watchHref} analyticsPath={detail.analyticsPath}/>}
-    {navigation && <nav className={styles.playerNavigation} aria-label={copy.reader}>
-      <span>{copy.reader}</span>
-      <div>
-        <button type="button" onClick={navigation.previous} disabled={!navigation.canPrevious || navigation.busy} aria-label={copy.previous}><ChevronLeft size={17}/><span>{copy.previousShort}</span></button>
-        <button type="button" onClick={navigation.next} disabled={!navigation.canNext || navigation.busy} aria-label={copy.next}><span>{copy.nextShort}</span><ChevronRight size={17}/></button>
-        {onClose && <button type="button" onClick={onClose} aria-label={copy.close} data-modal-initial-focus="true"><X size={18}/></button>}
-      </div>
-    </nav>}
+    {!detail.privatePreview && !onComparisonPlayback && <PublicVideoAnalytics key={detail.id} videoId={detail.id} watchPath={detail.watchHref} analyticsPath={detail.analyticsPath}/>}
+    {navigation && <ExampleReaderNavigation copy={copy} navigation={navigation} onClose={onClose}/>}
     <div className={`${styles.layout} ${portrait ? styles.portrait : ''}`}>
       <div className={styles.media}>
-        <DiscoveryVideoPlayer detail={detail} copy={copy} surface={headingLevel === 'h1' ? 'watch' : 'gallery'} onComparisonPlayback={onComparisonPlayback}/>
+        <DiscoveryVideoPlayer detail={detail} copy={copy} surface={headingLevel === 'h1' ? 'watch' : 'gallery'} onComparisonPlayback={detail.privatePreview ? undefined : onComparisonPlayback}/>
         <header className={styles.heading}>
           <Heading id="example-reader-title">{detail.title}</Heading>
           <div className={styles.renderDetails}>
             <p className={styles.meta} aria-label={copy.originalSettings}>
               <span>{detail.durationSec} s</span><span>{detail.scenario?.aspectRatio ?? detail.aspectRatio}</span>
-              {detail.scenario && <span>{detail.scenario.resolution}</span>}
+              {resolution && <span>{resolution}</span>}
               <span>{detail.hasAudio ? <Volume2 size={14}/> : <VolumeX size={14}/>} {detail.hasAudio ? copy.audio : copy.silent}</span>
             </p>
             {originalModel && <p className={styles.recorded}>
@@ -79,17 +87,20 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
       <aside className={styles.editorial} aria-label={copy.tools}>
         <section className={styles.action}>
           <div className={styles.modelIdentity}>
-            <div data-theme="dark" aria-hidden="true"><EngineIcon engine={{ id: originalModel?.engineId ?? detail.modelHref?.split('/').pop() ?? '', label: detail.engineLabel, brandId: originalModel?.brandId }} size={42}/></div>
+            <div data-theme="dark" aria-hidden="true"><EngineIcon engine={{ id: originalModel?.engineId ?? detail.modelHref?.split('/').pop() ?? '', label: detail.engineLabel, brandId: originalModel?.brandId ?? detail.engineBrandId }} size={42}/></div>
             <div><p className={styles.model}>{detail.engineLabel}</p>
-              {detail.modelHref && <a className={styles.modelLink} href={localizeMarketingPathname(detail.modelHref, normalizeAppLocale(locale))}>{copy.model}<ArrowUpRight size={14}/></a>}
+              <div className="flex flex-wrap gap-x-2">
+                {detail.modelHref && <a className={styles.modelLink} href={localizeMarketingPathname(detail.modelHref, normalizeAppLocale(locale))}>{copy.model}<ArrowUpRight size={14}/></a>}
+                {headingLevel === 'h2' && <a className={styles.modelLink} href={detail.watchHref}>{copy.watch}<ArrowUpRight size={14}/></a>}
+              </div>
             </div>
           </div>
-          <div className={styles.creationActions}>
-            {detail.recreateHref && <a className={styles.primary} href={detail.recreateHref} data-analytics-event="cta_click" data-analytics-cta-name="reuse_example" data-analytics-cta-location="example_reader">{copy.create}<ArrowUpRight size={17}/></a>}
-            <ExampleContinuationActions key={`${detail.id}:${locale}`} source={exampleRequestSource(detail)} locale={locale}/>
-          </div>
+          {(detail.recreateHref || !detail.privatePreview) && <div className={styles.creationActions}>
+            {detail.recreateHref && <a className={styles.primary} href={detail.recreateHref} data-analytics-event={detail.privatePreview ? undefined : 'cta_click'} data-analytics-cta-name="reuse_example" data-analytics-cta-location="example_reader">{copy.create}<ArrowUpRight size={17}/></a>}
+            {!detail.privatePreview && <ExampleContinuationActions key={`${detail.id}:${locale}`} source={exampleRequestSource(detail)} locale={locale}/>}
+          </div>}
         </section>
-        <section className={styles.prompt} aria-labelledby="example-reader-prompt-title">
+        {(!detail.privatePreview || detail.prompt) && <section className={styles.prompt} aria-labelledby="example-reader-prompt-title">
           <div className={styles.promptHeading}><SectionHeading id="example-reader-prompt-title">{copy.prompt}</SectionHeading>
             <button type="button" className={styles.copyButton} onClick={event => void copyPrompt(event.currentTarget)}>
               {copyStatus === 'copied' ? <Check size={15}/> : <Copy size={15}/>} {copyStatus === 'copied' ? copy.copied : copy.copy}
@@ -99,13 +110,17 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
           <button type="button" className={styles.expand} onClick={() => setExpanded(value => !value)} aria-expanded={expanded} aria-controls="example-reader-prompt">{expanded ? copy.collapse : copy.expand}<ChevronDown size={14}/></button>
           <p role="status" className={copyStatus === 'error' ? styles.copyStatus : 'sr-only'}>{copyStatus === 'copied' ? copy.copied : copyStatus === 'error' ? copy.copyError : ''}</p>
           {copyStatus === 'error' && <textarea className={styles.copyFallback} aria-label={copy.manualCopy} value={detail.prompt} readOnly onFocus={event => event.currentTarget.select()}/>}
-        </section>
-        {detail.references.length > 0 && <section className={styles.references}><SectionHeading>{copy.sources}</SectionHeading><div>{detail.references.map(reference => <a href={reference.url} target="_blank" rel="noopener noreferrer" key={reference.key} aria-label={reference.label}>
-          {/* Approved stable public inputs only, matching the standalone watch-page gate. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={reference.thumbUrl ?? reference.url} alt={reference.alt} loading="lazy" width={96} height={96}/>
-        </a>)}</div></section>}
-        <VideoWatchShare watchUrl={new URL(detail.watchHref, SITE_ORIGIN).toString()} locale={locale}/>
+        </section>}
+        {detail.references.length > 0 && <section className={styles.references}><SectionHeading>{referenceHeading}</SectionHeading><div>{detail.references.map(reference => {
+          const MediaIcon = reference.kind === 'video' ? Film : reference.kind === 'audio' ? Volume2 : null;
+          return <a href={reference.url} target="_blank" rel="noopener noreferrer" key={reference.key} aria-label={reference.label}
+            className={MediaIcon ? styles.referenceMedia : undefined}>
+            {MediaIcon ? <><MediaIcon size={16} aria-hidden="true"/><span>{reference.label}</span></> :
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={reference.thumbUrl ?? reference.url} alt={reference.alt} loading="lazy" width={96} height={96}/>}
+          </a>;
+        })}</div></section>}
+        {!detail.privatePreview && <VideoWatchShare watchUrl={new URL(detail.watchHref, SITE_ORIGIN).toString()} locale={locale}/>}
       </aside>
       <section className={styles.comparison} aria-labelledby="example-reader-comparison-title">
         <div className={styles.comparisonHeading}>
@@ -128,7 +143,7 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
             <p className={styles.settingsStatus} data-adjusted={quote.changed.length > 0 || undefined}>{!detail.scenario ? copy.proposed : quote.changed.length ? copy.adjusted : copy.identical}</p>
           </div>
           <div className={styles.quotePrice}><strong className={styles.price}>{price(quote.amountCents, quote.currency)}</strong><span>{copy.estimate}</span></div>
-          <a className={styles.quoteCta} href={quote.href} aria-label={`${copy.use} · ${quote.label}`} data-analytics-event="cta_click" data-analytics-cta-name="compare_example_model" data-analytics-cta-location="example_reader"><span className={styles.ctaFull}>{copy.use}</span><span className={styles.ctaCompact}>{copy.useShort}</span><ArrowUpRight size={15}/></a>
+          <a className={styles.quoteCta} href={quote.href} aria-label={`${copy.use} · ${quote.label}`} data-analytics-event={detail.privatePreview ? undefined : 'cta_click'} data-analytics-cta-name="compare_example_model" data-analytics-cta-location="example_reader"><span className={styles.ctaFull}>{copy.use}</span><span className={styles.ctaCompact}>{copy.useShort}</span><ArrowUpRight size={15}/></a>
         </article>)}</div> : <p className={styles.note}>{copy.unavailable}</p>}
         {detail.quotes.length > 0 && <p className={styles.footnote}>{copy.textOnly} {copy.priceNote}</p>}
       </section>

@@ -1,7 +1,9 @@
+import type { JobMediaReadAccess } from '@/lib/media-read-access';
 import type { JobSurface } from '@/types/billing';
 import type { GenerationObservation } from '@/lib/generation-observation';
 
 export interface MediaLightboxEntry {
+  mediaReadAccess?: JobMediaReadAccess;
   id: string;
   label: string;
   videoUrl?: string | null;

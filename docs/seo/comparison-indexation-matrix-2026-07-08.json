@@ -38,20 +38,20 @@
     "safety": "Recommendation only; no sitemap, robots, canonical, or noindex change is applied."
   },
   "summary": {
-    "publishedSlugs": 322,
-    "totalUrls": 966,
+    "publishedSlugs": 325,
+    "totalUrls": 975,
     "withGscRows": 639,
-    "withoutGscRows": 327,
+    "withoutGscRows": 336,
     "withClicks": 144,
     "gscRowsOutsidePublishedSet": 21,
     "gscRowsOutsidePublishedSetWithClicks": 2,
     "byLocale": {
-      "en": 322,
-      "fr": 322,
-      "es": 322
+      "en": 325,
+      "fr": 325,
+      "es": 325
     },
     "byClassification": {
-      "keep": 383,
+      "keep": 392,
       "enrich": 28,
       "review": 342,
       "noindex_candidate": 213
@@ -695,6 +695,73 @@
         "popular",
         "related_graph",
         "use_case_bucket"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/happywan-vs-happywan-prime",
+      "locale": "en",
+      "slug": "happywan-vs-happywan-prime",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/happywan-vs-seedance-2-5",
+      "locale": "en",
+      "slug": "happywan-vs-seedance-2-5",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard",
+        "use_case_bucket"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/happywan-vs-wan-3",
+      "locale": "en",
+      "slug": "happywan-vs-wan-3",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [
@@ -7262,6 +7329,70 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/fr/comparatif/happywan-vs-happywan-prime",
+      "locale": "fr",
+      "slug": "happywan-vs-happywan-prime",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/happywan-vs-seedance-2-5",
+      "locale": "fr",
+      "slug": "happywan-vs-seedance-2-5",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard",
+        "use_case_bucket"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/happywan-vs-wan-3",
+      "locale": "fr",
+      "slug": "happywan-vs-wan-3",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/fr/comparatif/kling-2-5-turbo-vs-kling-2-6-pro",
       "locale": "fr",
       "slug": "kling-2-5-turbo-vs-kling-2-6-pro",
@@ -13510,6 +13641,70 @@
         "popular",
         "related_graph",
         "use_case_bucket"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/happywan-vs-happywan-prime",
+      "locale": "es",
+      "slug": "happywan-vs-happywan-prime",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/happywan-vs-seedance-2-5",
+      "locale": "es",
+      "slug": "happywan-vs-seedance-2-5",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard",
+        "use_case_bucket"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/happywan-vs-wan-3",
+      "locale": "es",
+      "slug": "happywan-vs-wan-3",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [

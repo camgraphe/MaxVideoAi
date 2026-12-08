@@ -46,6 +46,8 @@ import { applyEngineVariantPricing } from '@/lib/pricing-addons';
 import { normalizeSeedancePricingContext } from '@/lib/seedance-option-pricing';
 import { applyEnginePricingOverride, buildPricingDefinition } from '@/lib/pricing-definition';
 import { isWan3EngineId, withWan3InputVideoPricing } from '@/lib/wan3-pricing';
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { computeHappyWanPricingFacts } from '@/lib/happywan-pricing';
 import { getPricingKernel } from '@/lib/pricing-kernel';
 import {
   computeSeedance2TokenQuote,
@@ -606,7 +608,7 @@ function buildBillingPricingFactsInternal(
     ...definition,
     currency,
   };
-  let definitionFacts = computePricingDefinitionFacts(factualDefinition, {
+  const definitionInput = {
     durationSec,
     resolution,
     mode,
@@ -617,7 +619,11 @@ function buildBillingPricingFactsInternal(
       ? { referenceImageCount: context.referenceImageCount }
       : {}),
     ...(context.addons ? { addons: context.addons } : {}),
-  });
+  };
+  let definitionFacts = isHappyWanEngineId(engine.id)
+    ? computeHappyWanPricingFacts(factualDefinition, { ...definitionInput, inputVideoDurationSec: context.inputVideoDurationSec,
+      hasVideoInput: context.hasVideoInput, durationOption: context.durationOption })
+    : computePricingDefinitionFacts(factualDefinition, definitionInput);
   if (isWan3EngineId(engine.id)) {
     definitionFacts = withWan3InputVideoPricing(definitionFacts, context);
   }

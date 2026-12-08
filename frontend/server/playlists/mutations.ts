@@ -1,4 +1,7 @@
-import { assertLegacyPlaylistEditable, lockCuration } from './curation-store';
+import { assertLegacyPlaylistEditable, CurationError, lockCuration } from './curation-store';
+import { REVIEWED_HAPPYWAN_EXAMPLE } from '@/lib/marketing-media';
+import { HAPPYWAN_EXAMPLE_IMPORT_SCHEMA, HAPPYWAN_REVIEWED_EXAMPLE_EVIDENCE_SHA256, record } from '@/server/marketing-media/snapshot';
+import { marketingMediaEnabled, readMarketingRow } from '@/server/marketing-media/store';
 import { query, withDbTransaction, type QueryExecutor } from '@/lib/db';
 import { mapCreatedPlaylistRow, type CreatedPlaylistRow } from './mappers';
 import { isLockedPlaylistSlug } from './runtime-meta';
@@ -102,11 +105,35 @@ export async function deletePlaylist(playlistId: string): Promise<string> {
   });
 }
 
-export async function appendPlaylistItem(playlistId: string, videoId: string): Promise<string> {
+type ReviewedPlacementResult = { slug: string; added: boolean };
+
+export function appendPlaylistItem(playlistId: string, videoId: string): Promise<string>;
+export function appendPlaylistItem(playlistId: string, videoId: string,
+  placement: typeof REVIEWED_HAPPYWAN_EXAMPLE.placement): Promise<ReviewedPlacementResult>;
+export async function appendPlaylistItem(playlistId: string, videoId: string, placement?: typeof REVIEWED_HAPPYWAN_EXAMPLE.placement) {
   return withDbTransaction(async executor => {
     const slug = await assertLegacyPlaylistEditable(executor, playlistId);
+    if (!placement) {
+      await appendPlaylistItemWithExecutor(executor, playlistId, videoId);
+      return slug;
+    }
+
+    if (videoId !== REVIEWED_HAPPYWAN_EXAMPLE.videoId)
+      throw new CurationError('Select the reviewed HappyWan film.', 409);
+    const [collection] = await executor.query<PlaylistRoutingState>(
+      'SELECT slug,is_public FROM playlists WHERE id=$1 FOR SHARE', [playlistId],
+    );
+    if (collection?.slug !== REVIEWED_HAPPYWAN_EXAMPLE.collectionSlug || collection.is_public !== true)
+      throw new CurationError('Choose the public HappyWan Examples collection.', 409);
+    const publication = marketingMediaEnabled() ? await readMarketingRow(videoId, executor, true) : null;
+    if (publication?.state !== 'ready' || publication.publication.visibility !== 'public' || publication.publication.indexable !== true
+      || publication.source_fingerprint !== HAPPYWAN_REVIEWED_EXAMPLE_EVIDENCE_SHA256
+      || record(publication.source_record).schemaVersion !== HAPPYWAN_EXAMPLE_IMPORT_SCHEMA)
+      throw new CurationError('Publish the reviewed HappyWan film on the site before adding it.', 409);
+    const [placed] = await executor.query('SELECT 1 FROM playlist_items WHERE playlist_id=$1 AND video_id=$2', [playlistId, videoId]);
+    if (placed) return { slug, added: false };
     await appendPlaylistItemWithExecutor(executor, playlistId, videoId);
-    return slug;
+    return { slug, added: true };
   });
 }
 

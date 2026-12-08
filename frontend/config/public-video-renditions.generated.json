@@ -115,6 +115,16 @@
       "assetId": "flux-3-max-unavailable",
       "desktop": "https://media.maxvideoai.com/marketing/video-renditions/0ed92d4517b23b3218ff97c2464fbec9d42b33d283f9aec2d43e103b65c6b2f1/public-demo-v1/desktop/6ad8e4d4f894130e0537a36ffcd0f80ad0854c4fd57b6fd1e6ab0ce6fe858572.mp4",
       "mobile": "https://media.maxvideoai.com/marketing/video-renditions/0ed92d4517b23b3218ff97c2464fbec9d42b33d283f9aec2d43e103b65c6b2f1/public-demo-v1/mobile/705bc1b82395fa6e416cecaef4a2362c1dc318617b8f808bcb19517366eac267.mp4"
+    },
+    "https://media.maxvideoai.com/editorial/public/model-examples/happywan/abe5d42f2599545d2b638f1732c5aeac599398a9b36b68bdd287db9fa4111d13.mp4": {
+      "assetId": "happywan-one-hand-free-home",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/abe5d42f2599545d2b638f1732c5aeac599398a9b36b68bdd287db9fa4111d13/public-demo-v1/desktop/3e75a52d19a6623326bf154e577fbcf13e6f879a6b6626e9c2a7bce26bbf0259.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/abe5d42f2599545d2b638f1732c5aeac599398a9b36b68bdd287db9fa4111d13/public-demo-v1/mobile/52d2d2e16469d1aeb7b10dc36aed627e00aced310fcbd19b47e3be2627ff021e.mp4"
+    },
+    "https://media.maxvideoai.com/editorial/public/model-examples/kling-v4/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037.mp4": {
+      "assetId": "kling-v4-meter-running-home",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037/public-demo-v1/desktop/75004a220d811900035849f72502f371b9f42340562ac0f6ba82e3019bb8c880.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037/public-demo-v1/mobile/4181e02bc8c056bc48b493cccf25a59da9e1e5c6ac2ce52d0671ac6bf6a3bf63.mp4"
     }
   }
 }

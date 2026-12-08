@@ -37,6 +37,7 @@ const CAPABILITY_COPY: Record<string, { fr: string; es: string }> = {
   'prompt-based sound, camera and edit directions': { fr: 'Son, caméra et modifications guidés par le prompt', es: 'Sonido, cámara y edición guiados por el prompt' },
   'no visible maxvideoai watermark; provider/model provenance markers may apply': { fr: 'Aucun filigrane MaxVideoAI visible ; des marqueurs de provenance du fournisseur ou du modèle peuvent être présents', es: 'Sin marca de agua visible de MaxVideoAI; puede haber marcadores de procedencia del proveedor o del modelo' },
   'optional end frame': { fr: 'image de fin facultative', es: 'imagen final opcional' },
+  'opening image only; no end frame': { fr: 'Image de départ uniquement', es: 'Solo imagen inicial' },
   'single start image plus optional end frame': { fr: 'Une image de départ et une image de fin facultative', es: 'Una imagen inicial y una imagen final opcional' },
   'supported through synchronized audio and audio-to-video workflows': { fr: 'Via l’audio synchronisé et la génération audio-vers-vidéo', es: 'Mediante audio sincronizado y generación de audio a video' },
   'dolly, jib, static and focus-shift presets': { fr: 'Préréglages : travelling, grue, plan fixe et changement de mise au point', es: 'Preajustes: travelling, grúa, plano fijo y cambio de enfoque' },
@@ -53,6 +54,8 @@ const CAPABILITY_COPY: Record<string, { fr: string; es: string }> = {
   'start image, end image, or both': { fr: 'image de début, image de fin ou les deux', es: 'imagen inicial, imagen final o ambas' },
   'video editing and extension': { fr: 'modification et extension vidéo', es: 'edición y extensión de video' },
   'prompt-based camera and multi-shot control': { fr: 'Caméra et séquence de plans guidées par le prompt', es: 'Cámara y secuencia de tomas guiadas por el prompt' },
+  'prompt-based camera and cuts; no structured shot fields': { fr: 'Caméra et coupes guidées par le prompt', es: 'Cámara y cortes guiados por el prompt' },
+  'up to 5 reference videos; 20s combined with video subjects': { fr: 'Jusqu’à 5 vidéos de référence, 20 s au total avec les sujets vidéo', es: 'Hasta 5 vídeos de referencia, 20 s en total con los sujetos de vídeo' },
   'prompt-based camera control': { fr: 'Caméra guidée par le prompt', es: 'Cámara guiada por el prompt' },
 };
 

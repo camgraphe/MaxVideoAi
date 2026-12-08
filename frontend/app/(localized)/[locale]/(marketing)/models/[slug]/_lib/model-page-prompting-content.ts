@@ -4,13 +4,24 @@ import type { AppLocale } from '@/i18n/locales';
 
 const nonEmptyString = z.string().refine((value) => value.trim().length > 0, 'Expected a non-empty string');
 const nullableString = nonEmptyString.nullable();
-const tabSchema = z.object({
+const tabFields = {
   id: nonEmptyString,
   label: nonEmptyString,
   title: nonEmptyString,
   description: nullableString,
+  language: z.enum(['en', 'fr', 'es']).optional(),
+};
+const tabSchema = z.object({
+  ...tabFields,
   copy: nonEmptyString,
   matchPublicExample: z.boolean().optional(),
+}).strict();
+const videoTabSchema = z.object({
+  ...tabFields,
+  proof: z.object({
+    kind: z.enum(['asset', 'capability']),
+    id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  }).strict(),
 }).strict();
 const demoSchema = z.object({
   title: nonEmptyString,
@@ -49,8 +60,10 @@ const promptingSchema = z.object({
     tip: nullableString,
     guide: z.object({ label: nonEmptyString, href: nonEmptyString }).strict().nullable(),
     referencesTitle: nullableString,
+    showPromptLibrary: z.boolean().optional(),
   }).strict(),
   tabs: z.array(tabSchema),
+  videoTabs: z.array(videoTabSchema).optional(),
   recipe: z.object({
     label: nonEmptyString,
     excerpt: nonEmptyString,
@@ -102,8 +115,9 @@ export function parseModelPromptingContent(
   if (result.data.modelSlug !== expectedSlug) {
     throw new Error(`[model-prompting-content] Model identity mismatch in ${source}: expected ${expectedSlug}, received ${result.data.modelSlug}`);
   }
-  const tabIds = new Set(result.data.tabs.map((tab) => tab.id));
-  if (tabIds.size !== result.data.tabs.length) throw new Error(`[model-prompting-content] Duplicate tab id in ${source}`);
+  const tabs = [...result.data.tabs, ...(result.data.videoTabs ?? [])];
+  const tabIds = new Set(tabs.map((tab) => tab.id));
+  if (tabIds.size !== tabs.length) throw new Error(`[model-prompting-content] Duplicate tab id in ${source}`);
   const notedTabIds = new Set<string>();
   for (const note of result.data.tabNotes) {
     if (!tabIds.has(note.tabId)) throw new Error(`[model-prompting-content] Tab note references unknown tab ${note.tabId} in ${source}`);

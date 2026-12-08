@@ -1,0 +1,631 @@
+{
+  "marketingName": "HappyWan Prime",
+  "versionLabel": "Prime",
+  "overview": "Alibaba présente Prime comme la variante plus rapide de HappyWan. Elle partage la plage de 2 à 45 secondes et les modes Créer, Modifier et Prolonger. Sélectionnez Prime pour obtenir son propre devis.",
+  "seo": {
+    "title": "HappyWan Prime | Générateur et éditeur vidéo IA | MaxVideoAI",
+    "description": "Découvrez la variante plus rapide de HappyWan d’Alibaba. Créez des clips de 2 à 45 secondes jusqu’en 1080p avec audio, références, retouche et prolongement."
+  },
+  "pricingNotes": "La résolution, la durée de sortie et la durée facturable des vidéos sources peuvent modifier le tarif. Vérifiez le devis avant de générer.",
+  "technicalOverviewTitle": "Caractéristiques",
+  "technicalOverview": [
+    {
+      "label": "Nouveau clip",
+      "body": "2 à 45 secondes"
+    },
+    {
+      "label": "Résolution",
+      "body": "480p · 720p · 1080p"
+    },
+    {
+      "label": "Limites de référence",
+      "body": "50 images · 10 vidéos · 10 audios"
+    },
+    {
+      "label": "Audio",
+      "body": "Audio généré au choix"
+    },
+    {
+      "label": "Réglages de sortie",
+      "body": "Choisissez 480p, 720p ou 1080p et activez ou désactivez l’audio généré. Le mode Créer propose plusieurs formats. Modifier et Prolonger reprennent le cadrage de la source."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Quelle est la durée maximale d’une vidéo HappyWan ?",
+      "answer": "Dans Créer, les deux variantes produisent des clips de 2 à 45 secondes en 480p, 720p ou 1080p. Modifier suit la durée de la source. Prolonger génère un segment séparé."
+    },
+    {
+      "question": "Quelle est la différence entre HappyWan et HappyWan Prime ?",
+      "answer": "Alibaba présente Prime comme la variante plus rapide. Les deux proposent les mêmes modes et options de sortie, avec des tarifs distincts. Comparez les devis à réglages identiques dans le studio."
+    },
+    {
+      "question": "Combien de références puis-je utiliser ?",
+      "answer": "Le mode Références accepte jusqu’à 50 images, 10 vidéos et 10 audios. Chaque vidéo ou audio doit durer entre 2 et 45 secondes. Les vidéos d’un côté et les audios de l’autre ont chacun une limite cumulée de 45 secondes. Les références vidéo utilisent 24 à 60 i/s. Les références audio utilisent le format WAV ou MP3. Dans Modifier et Prolonger, la source compte parmi les dix vidéos."
+    },
+    {
+      "question": "Puis-je définir les images de début et de fin ?",
+      "answer": "Utilisez les contrôles du mode Image vers vidéo pour guider le début et la fin du clip. Choisissez Références si les médias doivent orienter la scène dans son ensemble."
+    },
+    {
+      "question": "Comment retravailler une vidéo existante ?",
+      "answer": "Utilisez Modifier pour une retouche ciblée. Utilisez Prolonger pour générer la suite et ajouter le segment obtenu à votre montage."
+    }
+  ],
+  "decision": {
+    "modelSlug": "happywan-prime",
+    "hero": {
+      "eyebrow": "Alibaba · Variante rapide de HappyWan",
+      "title": "HappyWan Prime",
+      "subtitle": "Enchaînez les essais à partir du même brief.",
+      "subtitleHighlights": [
+        "Enchaînez les essais à partir du même brief."
+      ],
+      "paragraph": "Alibaba présente Prime comme la variante plus rapide de HappyWan. Elle partage la plage de 2 à 45 secondes et les modes Créer, Modifier et Prolonger. Sélectionnez Prime pour obtenir son propre devis.",
+      "primaryCta": {
+        "label": "Créer avec HappyWan Prime",
+        "href": "/app?engine=happywan-prime"
+      },
+      "secondaryCta": {
+        "label": "Ouvrir la galerie HappyWan",
+        "href": "/fr/galerie/happywan"
+      },
+      "quickLinks": [
+        {
+          "label": "HappyWan",
+          "href": "/fr/modeles/happywan"
+        },
+        {
+          "label": "HappyWan (Standard) vs Seedance 2.5",
+          "href": "/fr/comparatif/happywan-vs-seedance-2-5"
+        },
+        {
+          "label": "Atelier de prompts",
+          "href": "#prompting"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Exemples HappyWan",
+      "description": "Chaque clip publié est attribué à la variante qui l’a généré.",
+      "renderLabel": "Clip d’exemple",
+      "badges": [
+        "1080p"
+      ],
+      "altContext": "HappyWan Prime · Clip d’exemple"
+    },
+    "features": [
+      {
+        "title": "2 à 45 secondes",
+        "body": "Choisissez une durée de 2 à 45 secondes.",
+        "tone": "duration"
+      },
+      {
+        "title": "480p · 720p · 1080p",
+        "body": "Choisissez 480p, 720p ou 1080p et activez ou désactivez l’audio généré. Le mode Créer propose plusieurs formats. Modifier et Prolonger reprennent le cadrage de la source.",
+        "tone": "quality"
+      },
+      {
+        "title": "50 images · 10 vidéos · 10 audios",
+        "body": "Jusqu’à 50 images, 10 vidéos et 10 audios. Les vidéos et les audios de référence ont chacun leur propre limite cumulée de 45 secondes.",
+        "tone": "reference"
+      },
+      {
+        "title": "Poursuivre la scène après le dernier plan",
+        "body": "Vous obtenez un segment à raccorder au clip source dans votre montage. La source compte dans la limite de 10 vidéos et de 45 secondes de vidéo en entrée.",
+        "tone": "continuity"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "HappyWan vs HappyWan Prime",
+        "body": "La variante standard de HappyWan, avec les mêmes commandes et son propre tarif.",
+        "cta": {
+          "label": "HappyWan vs HappyWan Prime",
+          "href": "/fr/comparatif/happywan-vs-happywan-prime"
+        }
+      },
+      {
+        "title": "HappyWan vs Wan 3",
+        "body": "Création à partir de texte, d’images ou de références mixtes pour des clips de 30 secondes maximum.",
+        "cta": {
+          "label": "HappyWan vs Wan 3",
+          "href": "/fr/comparatif/happywan-vs-wan-3"
+        }
+      },
+      {
+        "title": "Happy Horse 1.1 vs HappyWan",
+        "body": "Un modèle distinct pour des clips de 3 à 15 secondes avec audio généré et références visuelles.",
+        "cta": {
+          "label": "Happy Horse 1.1 vs HappyWan",
+          "href": "/fr/comparatif/happy-horse-1-1-vs-happywan"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Créer",
+        "body": "Décrivez l’action et le mouvement de caméra. Utilisez une image de départ, une image de fin ou les deux pour définir le cadrage à ces moments. Choisissez une durée de 2 à 45 secondes."
+      },
+      {
+        "title": "Références",
+        "body": "Donnez un rôle à chaque référence. Utilisez une image pour le sujet ou le décor, une vidéo pour le mouvement et un fichier audio pour le rythme ou l’ambiance. Jusqu’à 50 images, 10 vidéos et 10 audios. Les vidéos et les audios de référence ont chacun leur propre limite cumulée de 45 secondes."
+      },
+      {
+        "title": "Modifier",
+        "body": "Sélectionnez un clip source. Indiquez la modification et les éléments à préserver, comme le sujet ou le mouvement de caméra. Le clip modifié reprend la durée et le cadrage de la source. La source compte dans la limite de 10 vidéos et de 45 secondes de vidéo en entrée."
+      },
+      {
+        "title": "Prolonger",
+        "body": "Sélectionnez le clip source, décrivez la suite de l’action et choisissez la durée du prolongement. Vous obtenez un segment à raccorder au clip source dans votre montage. La source compte dans la limite de 10 vidéos et de 45 secondes de vidéo en entrée."
+      }
+    ],
+    "pricingCopy": {
+      "title": "Estimez le prix du plan",
+      "subtitle": "Comparez plusieurs réglages en texte vers vidéo et consultez le devis actuel de la configuration retenue.",
+      "footnote": "La résolution, la durée de sortie et la durée facturable des vidéos sources peuvent modifier le tarif. Vérifiez le devis avant de générer.",
+      "ctaLabel": "Consulter les tarifs",
+      "ctaHref": "/fr/tarifs#happywan-prime-pricing"
+    },
+    "meta": {
+      "title": "HappyWan Prime | Générateur et éditeur vidéo IA | MaxVideoAI",
+      "description": "Découvrez la variante plus rapide de HappyWan d’Alibaba. Créez des clips de 2 à 45 secondes jusqu’en 1080p avec audio, références, retouche et prolongement."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "happywan-prime",
+    "variant": "video",
+    "heroAssetId": "happywan-prime-exit-17",
+    "titleLines": [
+      "HappyWan Prime"
+    ],
+    "subtitle": "Enchaînez les essais à partir du même brief.",
+    "primaryLabel": "Créer avec HappyWan Prime",
+    "watchWithSoundLabel": "Voir le film avec le son",
+    "byline": "Alibaba · Variante rapide de HappyWan",
+    "overviewLabel": "Vue d’ensemble",
+    "detailsLabel": "Caractéristiques",
+    "promptingLabel": "Atelier de prompts",
+    "intro": "Alibaba présente Prime comme la variante plus rapide de HappyWan. Elle partage la plage de 2 à 45 secondes et les modes Créer, Modifier et Prolonger. Sélectionnez Prime pour obtenir son propre devis.",
+    "caption": "Exemples HappyWan",
+    "proofLabel": "Clip d’exemple",
+    "examplesLabel": "Modes vidéo",
+    "pricingLabel": "Tarifs",
+    "capabilities": {
+      "title": "De quoi partez-vous ?",
+      "intro": "Créez un nouveau plan, modifiez un élément d’un clip existant ou poursuivez l’action après la dernière image.",
+      "diagramLabel": "Étapes",
+      "items": [
+        {
+          "id": "create",
+          "label": "Créer",
+          "title": "Partir d’un texte ou d’une image",
+          "body": "Décrivez l’action et le mouvement de caméra. Utilisez une image de départ, une image de fin ou les deux pour définir le cadrage à ces moments.",
+          "stages": [
+            "Prompt ou images",
+            "Direction",
+            "Nouveau clip"
+          ],
+          "uses": [
+            "Créer un décor à partir d’un texte.",
+            "Animer une image de départ.",
+            "Guider le début et la fin avec deux images."
+          ],
+          "note": "Choisissez une durée de 2 à 45 secondes.",
+          "actions": [
+            {
+              "label": "Texte vers vidéo",
+              "mode": "t2v"
+            },
+            {
+              "label": "Image vers vidéo",
+              "mode": "i2v"
+            }
+          ],
+          "demonstration": {
+            "caption": "Un gardien montre les poteaux à une joueuse venue s’entraîner de nuit. Elle retente son tir et il lui laisse le terrain ouvert.",
+            "sourceLabels": [
+              "Image de départ au terrain"
+            ],
+            "resultLabel": "Open Late",
+            "textExampleLabel": "Voir « Sortie 17 », créé à partir d’un texte"
+          }
+        },
+        {
+          "id": "references",
+          "label": "Références",
+          "title": "Construire un plan à partir de plusieurs médias",
+          "body": "Donnez un rôle à chaque référence. Utilisez une image pour le sujet ou le décor, une vidéo pour le mouvement et un fichier audio pour le rythme ou l’ambiance.",
+          "stages": [
+            "Images, vidéos ou sons",
+            "Rôles des références",
+            "Clip guidé"
+          ],
+          "uses": [
+            "Guider l’apparence du sujet.",
+            "Reprendre un mouvement de caméra.",
+            "Donner un rythme avec le son."
+          ],
+          "note": "Jusqu’à 50 images, 10 vidéos et 10 audios. Les vidéos et les audios de référence ont chacun leur propre limite cumulée de 45 secondes.",
+          "actions": [
+            {
+              "label": "Références vers vidéo",
+              "mode": "ref2v"
+            }
+          ],
+          "demonstration": {
+            "caption": "La réalisatrice garde le même visage et la même chemise verte quand l’action passe de la régie au plateau. L’invité poursuit l’entretien à travers les décors.",
+            "sourceLabels": [
+              "La réalisatrice et sa régie"
+            ],
+            "resultLabel": "Strictly Live"
+          }
+        },
+        {
+          "id": "modify",
+          "label": "Modifier",
+          "title": "Retoucher un élément du plan",
+          "body": "Sélectionnez un clip source. Indiquez la modification et les éléments à préserver, comme le sujet ou le mouvement de caméra.",
+          "stages": [
+            "Clip source",
+            "Retouche ciblée",
+            "Clip modifié"
+          ],
+          "uses": [
+            "Changer la couleur d’un vêtement.",
+            "Remplacer un objet à l’arrière-plan.",
+            "Modifier l’ambiance du plan."
+          ],
+          "note": "Modifier utilise le cadrage et la durée de la source pour régler la génération. La source compte dans la limite de 10 vidéos et de 45 secondes de vidéo en entrée.",
+          "actions": [
+            {
+              "label": "Ouvrir Modifier",
+              "mode": "v2v"
+            }
+          ],
+          "demonstration": {
+            "caption": "Le papier corail et son disque imprimé remplacent le fond bleu. Maya traverse le même cadre pour rejoindre Leo sur le banc.",
+            "sourceLabels": [
+              "Fond bleu"
+            ],
+            "resultLabel": "Half the Frame"
+          }
+        },
+        {
+          "id": "extend",
+          "label": "Prolonger",
+          "title": "Poursuivre la scène après le dernier plan",
+          "body": "Sélectionnez le clip source, décrivez la suite de l’action et choisissez la durée du prolongement.",
+          "stages": [
+            "Clip source",
+            "Suite de l’action",
+            "Nouveau segment"
+          ],
+          "uses": [
+            "Terminer un mouvement de caméra.",
+            "Maintenir une réaction à l’écran.",
+            "Laisser l’action se conclure."
+          ],
+          "note": "Vous obtenez un segment à raccorder au clip source dans votre montage. La source compte dans la limite de 10 vidéos et de 45 secondes de vidéo en entrée.",
+          "actions": [
+            {
+              "label": "Ouvrir Prolonger",
+              "mode": "extend"
+            }
+          ],
+          "demonstration": {
+            "caption": "La suite reprend le chariot devant l’ouverture blanche. En réécoutant la bande, Denise reconnaît la voix de sa mère.",
+            "sourceLabels": [
+              "Source · 18 s"
+            ],
+            "resultLabel": "Under the Applause · 18 s",
+            "continuation": {
+              "previewLabel": "Prévisualiser la suite",
+              "resetLabel": "Réinitialiser la timeline"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "title": "Réglages de sortie",
+        "body": "Choisissez 480p, 720p ou 1080p et activez ou désactivez l’audio généré. Le mode Créer propose plusieurs formats. Modifier et Prolonger reprennent le cadrage de la source."
+      }
+    },
+    "alternatives": {
+      "title": "Comparez les modèles vidéo Alibaba",
+      "models": [
+        {
+          "slug": "happywan",
+          "reason": "La variante standard de HappyWan, avec les mêmes commandes et son propre tarif."
+        },
+        {
+          "slug": "wan-3",
+          "reason": "Création à partir de texte, d’images ou de références mixtes pour des clips de 30 secondes maximum."
+        },
+        {
+          "slug": "happy-horse-1-1",
+          "reason": "Un modèle distinct pour des clips de 3 à 15 secondes avec audio généré et références visuelles."
+        }
+      ]
+    },
+    "promptAssistant": {
+      "title": "Préparez le plan avec Milo",
+      "body": "Décrivez le premier et le dernier temps du plan. Milo vous aide à rédiger un prompt à relire dans le studio vidéo.",
+      "action": "Ouvrir Milo dans Créer"
+    },
+    "facts": [
+      {
+        "label": "Nouveau clip",
+        "value": "2 à 45 secondes"
+      },
+      {
+        "label": "Résolution",
+        "value": "480p · 720p · 1080p"
+      },
+      {
+        "label": "Limites de référence",
+        "value": "50 images · 10 vidéos · 10 audios"
+      },
+      {
+        "label": "Audio",
+        "value": "Audio généré au choix"
+      }
+    ]
+  },
+  "prompting": {
+    "modelSlug": "happywan-prime",
+    "section": {
+      "title": "Écrivez les temps forts de la scène",
+      "intro": "Décrivez une action, puis la manière dont la caméra la suit. Précisez l’image de fin et les sons que vous voulez entendre.",
+      "tip": "Faites un essai court pour vérifier la mise en place avant de demander une prise plus longue.",
+      "guide": {
+        "label": "Documentation des modèles Alibaba",
+        "href": "https://www.alibabacloud.com/help/en/model-studio/video-generate-edit-model/"
+      },
+      "referencesTitle": "Donner une fonction à chaque source",
+      "showPromptLibrary": true
+    },
+    "recipe": {
+      "label": "Diriger Runaway Sun",
+      "excerpt": "Un soleil de parade se décroche sur une rue en pente de San Francisco. Lena voit le batteur sur sa trajectoire et le tire derrière un angle de pierre.",
+      "note": "Le prompt relie la mise en place, le geste de sauvetage et deux répliques de chute.",
+      "factors": [
+        {
+          "icon": "subject",
+          "title": "Installez la scène",
+          "body": "Installez la pente et les deux personnages avant que le soleil commence à rouler."
+        },
+        {
+          "icon": "motion",
+          "title": "Ordonnez les gestes",
+          "body": "Faites du changement de direction de Lena le début du sauvetage."
+        },
+        {
+          "icon": "framing",
+          "title": "Placez la caméra",
+          "body": "Montrez l’échelle de la rue, puis rapprochez-vous quand Lena saisit la main du batteur."
+        },
+        {
+          "icon": "sound",
+          "title": "Précisez le son",
+          "body": "Donnez un rythme aux roues, puis laissez les deux répliques retomber après le fracas du papier."
+        }
+      ]
+    },
+    "tabs": [],
+    "videoTabs": [
+      {
+        "id": "create-text",
+        "label": "Texte vers vidéo",
+        "title": "Sortie 17",
+        "description": "Dans une station-service du Nevada, une dépanneuse se déploie en grue de secours sous les yeux d’une mécanicienne.",
+        "language": "en",
+        "proof": {
+          "kind": "asset",
+          "id": "happywan-prime-exit-17"
+        }
+      },
+      {
+        "id": "create-image",
+        "label": "Image vers vidéo",
+        "title": "Open Late",
+        "description": "Le terrain ferme. Rosa obtient un dernier tir avant son essai du lendemain matin.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "create"
+        }
+      },
+      {
+        "id": "references",
+        "label": "Références",
+        "title": "Strictly Live",
+        "description": "Un expert britannique en bonnes manières poursuit son cours en direct pendant que les décors de télévision se mettent à tourner.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "references"
+        }
+      },
+      {
+        "id": "modify",
+        "label": "Modifier",
+        "title": "Half the Frame",
+        "description": "Un fond corail avec un disque abricot remplace le bleu. Maya rejoint Leo pour le portrait.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "modify"
+        }
+      },
+      {
+        "id": "extend",
+        "label": "Prolonger",
+        "title": "Under the Applause",
+        "description": "Denise reconnaît la voix de sa mère sur une bande d’archives et décide de garder le son de la salle.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "extend"
+        }
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "create-text",
+        "body": "Texte seul · 7 s · 720p · 16:9 · Son activé."
+      },
+      {
+        "tabId": "create-image",
+        "body": "La première image fixe la place de Rosa et du gardien sur le terrain. Le plan dure 26 secondes."
+      },
+      {
+        "tabId": "references",
+        "body": "L’image de référence fixe le présentateur et l’aspect du plateau pour la scène de 31 secondes."
+      },
+      {
+        "tabId": "modify",
+        "body": "Le plan source de 26 secondes fixe les gestes, les répliques et le déclenchement que le prompt demande de conserver."
+      },
+      {
+        "tabId": "extend",
+        "body": "La suite de 18 secondes reprend le mouvement du chariot au passage de la porte."
+      }
+    ],
+    "globalPrinciples": [
+      "Décrivez les changements visibles dans l’ordre où ils se produisent.",
+      "Donnez un rôle à chaque référence et utilisez des médias que vous avez le droit de traiter.",
+      "Vérifiez le rythme, les raccords et le son sur toute la vidéo."
+    ],
+    "engineWhy": [
+      "Alibaba présente Prime comme la variante plus rapide de HappyWan. Elle partage la plage de 2 à 45 secondes et les modes Créer, Modifier et Prolonger. Sélectionnez Prime pour obtenir son propre devis."
+    ],
+    "demo": {
+      "title": "Créer une scène",
+      "promptLabel": "Exemple de brief",
+      "prompt": "Embarcadère à l’heure bleue. La caméra suit de profil une coursière à vélo qui longe les flaques en direction d’un guichet éclairé. Elle freine, tend un petit colis kraft à l’agent et attend que la grille coulisse. Maintenir le cadrage sur ses mains lorsqu’elle lâche le colis. On entend le frottement des pneus, une cloche de ferry et le ronronnement de la grille.",
+      "notes": [
+        "Un point de départ écrit pour le mode Créer. Choisissez les réglages et ajoutez vos références dans le studio."
+      ],
+      "summary": {
+        "subject": "Donnez un rôle à la coursière, au colis et à la guérite.",
+        "action": "Montrez l’arrivée, la remise du colis et la fermeture de la grille dans cet ordre.",
+        "camera": "Suivez le vélo de profil puis immobilisez la caméra au guichet.",
+        "style": "Une coursière à vélo livre un colis au ferry de nuit. La caméra suit son arrivée puis s’immobilise sur la remise du colis, juste avant que la grille se ferme.",
+        "output": "720p · 16:9"
+      },
+      "presentationOverrides": {
+        "modeLabel": "Texte vers vidéo",
+        "outputLabel": "Exemple de brief",
+        "duration": "12 s",
+        "aspectRatio": "16:9",
+        "audioChipMode": "supported",
+        "audioChipLabel": "Audio généré au choix",
+        "altContext": "Exemple de brief"
+      }
+    },
+    "imageExamples": null
+  },
+  "examples": {
+    "modelSlug": "happywan-prime",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Exemples HappyWan",
+      "intro": "La galerie réunit les clips publiés de HappyWan et HappyWan Prime et indique le modèle utilisé pour chacun. Ouvrez une vidéo pour retrouver son prompt, ses réglages et son tarif actuel estimé.",
+      "defaultCtaLabel": "Ouvrir la galerie HappyWan",
+      "recreateLabel": "Recréer dans le studio"
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "Tous les exemples"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "create",
+        "icon": "sparkles",
+        "title": "Créer",
+        "body": "Décrivez l’action et le mouvement de caméra. Utilisez une image de départ, une image de fin ou les deux pour définir le cadrage à ces moments."
+      },
+      {
+        "id": "references",
+        "icon": "image",
+        "title": "Références",
+        "body": "Donnez un rôle à chaque référence. Utilisez une image pour le sujet ou le décor, une vidéo pour le mouvement et un fichier audio pour le rythme ou l’ambiance."
+      },
+      {
+        "id": "modify",
+        "icon": "pen",
+        "title": "Modifier",
+        "body": "Sélectionnez un clip source. Indiquez la modification et les éléments à préserver, comme le sujet ou le mouvement de caméra."
+      },
+      {
+        "id": "extend",
+        "icon": "maximize",
+        "title": "Prolonger",
+        "body": "Sélectionnez le clip source, décrivez la suite de l’action et choisissez la durée du prolongement."
+      },
+      {
+        "id": "audio",
+        "icon": "audio",
+        "title": "Audio",
+        "body": "Audio généré au choix"
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "title": "Exemples HappyWan",
+      "provenance": "Chaque clip publié est attribué à la variante qui l’a généré.",
+      "panels": [
+        {
+          "id": "cinema-shorts",
+          "layout": "grid",
+          "showWhenReady": true,
+          "eyebrow": "Court métrage",
+          "title": "Chorégraphie",
+          "body": "Dans un amphithéâtre, les pas d’une danseuse mettent les carreaux en mouvement.",
+          "note": "Lancez le film pour écouter sa bande-son d’origine.",
+          "assetIds": [
+            "happywan-prime-create"
+          ],
+          "placement": "details"
+        },
+        {
+          "id": "prompt-guide",
+          "placement": "prompting",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Guide de prompts",
+          "title": "Un sauvetage sur la pente",
+          "body": "Un soleil de parade se décroche sur une rue en pente de San Francisco. Lena voit le batteur sur sa trajectoire et le tire derrière un angle de pierre.",
+          "note": "Le prompt relie la mise en place, le geste de sauvetage et deux répliques de chute.",
+          "assetIds": [
+            "happywan-prime-prompt-guide"
+          ]
+        }
+      ],
+      "gallery": {
+        "navLabel": "Exemples",
+        "title": "Exemples de la famille HappyWan",
+        "intro": "La galerie réunit les clips publiés de HappyWan et HappyWan Prime et indique le modèle utilisé pour chacun. Ouvrez une vidéo pour retrouver son prompt, ses réglages et son tarif actuel estimé.",
+        "linkLabel": "Ouvrir la galerie HappyWan"
+      },
+      "assetTitles": [
+        {
+          "id": "happywan-prime-exit-17",
+          "title": "Sortie 17"
+        },
+        {
+          "id": "happywan-prime-create",
+          "title": "Le battement du sol"
+        },
+        {
+          "id": "happywan-prime-prompt-guide",
+          "title": "Runaway Sun"
+        }
+      ],
+      "showModesInExamples": true
+    }
+  }
+}

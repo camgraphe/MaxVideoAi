@@ -43,6 +43,25 @@ test('comparison descriptions announce the criteria actually available in the sc
       assert.equal(metadata.openGraph.description, descriptions[locale]);
       assert.equal(metadata.twitter.description, descriptions[locale]);
     });
+    await t.test('HappyWan versus Seedance 2.5 has a canonical, indexable page in each supported locale', async () => {
+      const slug = 'happywan-vs-seedance-2-5';
+      const canonicalByLocale = {
+        en: `https://maxvideoai.com/ai-video-engines/${slug}`,
+        fr: `https://maxvideoai.com/fr/comparatif/${slug}`,
+        es: `https://maxvideoai.com/es/comparativa/${slug}`,
+      };
+      for (const locale of ['en', 'fr', 'es'] as const) {
+        const metadata = await buildComparePageMetadata({ params: Promise.resolve({ locale, slug }) });
+        assert.equal(metadata.alternates.canonical, canonicalByLocale[locale]);
+        assert.notEqual(metadata.robots?.index, false, locale);
+        assert.match(metadata.description, /HappyWan.*Seedance 2\.5/, locale);
+        for (const alternate of Object.values(canonicalByLocale)) {
+          assert.ok(Object.values(metadata.alternates.languages).includes(alternate), alternate);
+        }
+        const secondary = await buildComparePageMetadata({ params: Promise.resolve({ locale, slug: 'happy-horse-1-1-vs-happywan' }) });
+        assert.deepEqual(secondary.robots, { index: false, follow: true });
+      }
+    });
     await t.test('authored English 11-point wording announces the displayed count', async () => {
       const metadata = await buildComparePageMetadata({ params: Promise.resolve({ locale: 'en', slug: 'kling-2-6-pro-vs-ltx-2' }) });
       assert.match(metadata.description, /a 10-criterion scorecard/);

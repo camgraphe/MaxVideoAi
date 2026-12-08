@@ -1,5 +1,6 @@
 import { CurationError } from '@/server/playlists/curation-store';
 import { NextRequest, NextResponse } from 'next/server';
+import { REVIEWED_HAPPYWAN_EXAMPLE } from '@/lib/marketing-media';
 import { isDatabaseConfigured } from '@/lib/db';
 import { submitToIndexNow } from '@/lib/indexnow';
 import { adminErrorToResponse, requireAdmin } from '@/server/admin';
@@ -40,17 +41,22 @@ export async function POST(req: NextRequest, props: RouteParams) {
   } catch {
     body = undefined;
   }
-  const payload = parseJson<{ videoId?: string }>(body);
+  const payload = parseJson<{ videoId?: string; placement?: string }>(body);
   const videoId = payload?.videoId?.trim();
   if (!videoId) {
     return NextResponse.json({ ok: false, error: 'Missing videoId' }, { status: 400 });
   }
 
   try {
-    const slug = await appendPlaylistItem(playlistId, videoId);
-    revalidateMarketingPlaylist(slug);
-    await submitToIndexNow('/examples');
-    return NextResponse.json({ ok: true });
+    const reviewedPlacement = payload?.placement === REVIEWED_HAPPYWAN_EXAMPLE.placement;
+    const result = reviewedPlacement
+      ? await appendPlaylistItem(playlistId, videoId, REVIEWED_HAPPYWAN_EXAMPLE.placement)
+      : { slug: await appendPlaylistItem(playlistId, videoId), added: true };
+    if (result.added) {
+      revalidateMarketingPlaylist(result.slug);
+      await submitToIndexNow('/examples');
+    }
+    return NextResponse.json({ ok: true, ...(reviewedPlacement ? { added: result.added } : {}) });
   } catch (error) {
     if (error instanceof CurationError) return NextResponse.json({ok:false,error:error.message},{status:error.status});
     console.error('[admin/playlists/:id/items] failed to append', error);

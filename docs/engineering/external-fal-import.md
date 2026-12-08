@@ -1,12 +1,10 @@
 # Adopt a real external Fal result
 
 The operator CLI is `frontend/scripts/import-external-fal-results.ts`. Its strict
-manifest supports FLUX 3 Max through its canonical request builder, Kling V4
-through its four-mode validator and Kling V4 Flash through its separate three-mode
-validator. The engine discriminant
-selects these separate contracts; renaming a Kling request as FLUX is rejected. It recovers an already accepted Fal
-request and adopts an already owned durable Camgraph upload; it never submits a
-provider generation, uploads media, creates a receipt or debits a wallet.
+manifest supports FLUX 3 Max, Kling V4, Kling V4 Flash, HappyWan and HappyWan
+Prime through their respective native mode contracts. It recovers an already
+accepted Fal request and adopts an already owned durable Camgraph upload. The
+provider request, storage preparation and billing each keep their existing owner.
 
 Use the infrastructure release in `external-fal-provenance.md` first. The
 application's existing gallery, playlists, visibility and SEO rules remain the
@@ -26,7 +24,7 @@ container/video/audio duration and original bytes belong to media facts. Preserv
 requested and resolved provider seeds separately. Do not insert a supplier estimate
 as an observed bill or customer price.
 
-The raw journal must contain exactly one `submission_started` and one `accepted`
+A JSONL journal must contain exactly one `submission_started` and one `accepted`
 entry matching the input, endpoint and request ID, plus recorded `recovered`
 `COMPLETED` results with identical model output data. Verification requires live
 Fal GET status `COMPLETED` with `request_id` strictly equal to the accepted ID.
@@ -173,6 +171,61 @@ format does not authorize generation, upload, billing, publication or a differen
 account's assets. Flash imports retain their own model label and pending
 `examples-kling-v4-flash` placement, never a Kling 4 identity or curation slot.
 
+## HappyWan and HappyWan Prime preparation
+
+Use `happywan` or `happywan-prime` with the exact native Fal endpoint for
+`t2v`, `i2v`, `ref2v`, `v2v` or `extend`. The two variants share the Fal
+queue owner and application, `alibaba/happy-wan`. Use the original submitted
+JSON as `providerInput`. It includes the requested audio toggle and resolution.
+If the I2V submission omits `aspect_ratio`, keep it absent in `providerInput`.
+Fal uses its adaptive default, which appears as Auto when reusing the settings.
+Edit inherits the source duration and omits the Fal `duration` field. Extend
+sets the new segment duration. Both omit the aspect ratio.
+
+For these external runs, use `maxvideoai-happywan-recorded-files-v1` with
+`assembledAt` and a `files` object. The assembly date records when the four
+existing files were packaged. Record each file's untouched contents as
+`utf8` and its byte digest as `sha256`.
+
+| Envelope field | Existing capture |
+| --- | --- |
+| `intent` | `*-intent.json` with the native endpoint and `input` or `payload` |
+| `submission` | `*-submitted.json` with the accepted request ID and queue URLs |
+| `status` | `*-status.json` with `COMPLETED` and the same ID and URLs |
+| `result` | `*-response.json` with the original provider output object |
+
+Hash the finished envelope into `evidenceSha256`. Pass the private envelope
+path to `--journal` and keep all four source files intact. Dry-run still
+requires exact Fal GET completion and result, plus matching provider and owned
+media bytes. If a provider URL expires before verification, preserve the
+evidence and reconcile access to that exact original with Fal.
+
+In `references`, use one mapping for each provider input position with its
+`slotId`, `kind`, `providerUrl`, owned `assetId` and original `sha256`.
+List `start_image_url`, `end_image_url` and `video_url` when present, then
+`reference_image_urls.N`, `reference_video_urls.N` and
+`reference_audio_urls.N` in their original array order, starting at index
+zero. A closing-frame-only request has just `end_image_url`. Each occurrence,
+including repeated URLs, remains part of the recipe and of the relevant media
+budget. The importer measures videos at 24–60 fps and videos and WAV/MP3 audio
+at 2–45 seconds each, with separate 45-second totals for video and audio.
+
+Resolve every `assetId` to a ready Camgraph library original. In particular,
+stage the two launch JPEGs as exact bytes through the owned storage flow. The
+standard image uploader re-encodes JPEGs, so its outputs cannot fulfill the
+recorded reference hash. A canonical lossless PNG representation can use the
+same explicit transform proof as the other imports. Verify the actual access
+policy and readback of private objects, including the poster. Keep all URLs,
+receipts and master files outside the public repository.
+
+Inventory lists the matching model playlist, the HappyWan family and Video SEO
+as pending placement. The import creates private media history for the account.
+For a reviewed placement, use the separate [marketing-media workflow](marketing-media.md).
+
+The saved video links to its private job detail. That owned read signs the
+ready original and cover for playback without rewriting the stored URLs or
+re-entering the application generation repair path.
+
 ## Transactional adoption
 
 After the runtime guards and migration are released, use the exact fingerprints
@@ -192,7 +245,7 @@ It inserts one deterministic completed app job and one ready output, preserving
 the existing upload asset's ID, owner, source and URL. The asset links to that
 output; default library readers show one card. The immutable provenance retains
 the original Fal input and request while the reusable snapshot refers to owned
-durable images. No queue, provider-attempt, lifecycle event, receipt, price or
+durable media. No queue, provider-attempt, lifecycle event, receipt, price or
 wallet state is fabricated. The database timing trigger skips this origin.
 
 An exact replay returns `created:false`. A different owner, request binding,

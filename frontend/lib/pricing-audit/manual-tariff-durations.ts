@@ -1,3 +1,4 @@
+import { isHappyWanEngineId, HAPPYWAN_DEFAULT_DURATION_SEC } from '@/lib/happywan';
 import type { FalEngineEntry } from '@/config/falEngines';
 import type { PricingContext } from '@/lib/pricing-context';
 import type { EngineModeDurationCaps, Mode } from '@/types/engines';
@@ -14,6 +15,10 @@ export function manualTariffDurations(entry: FalEngineEntry, mode: Mode, duratio
   values: DurationValue[]; incomplete: boolean;
 } {
   const max = entry.engine.maxDurationSec;
+  if (isHappyWanEngineId(entry.id) && mode === 'v2v') {
+    // The active unit tariff covers verified fractional timing. Use one serviceable example.
+    return { values: [{ durationSec: HAPPYWAN_DEFAULT_DURATION_SEC }], incomplete: false };
+  }
   if (entry.id === 'luma-ray-3-2' && mode === 'v2v') {
     return { values: Array.from({ length: 14 }, (_, index) => ({ durationSec: index + 5 })), incomplete: false };
   }

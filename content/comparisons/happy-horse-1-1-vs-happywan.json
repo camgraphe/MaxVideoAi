@@ -1,0 +1,204 @@
+{
+  "slug": "happy-horse-1-1-vs-happywan",
+  "en": {
+    "meta": {
+      "title": "Happy Horse 1.1 vs HappyWan | Clip length, inputs and pricing",
+      "description": "Compare Happy Horse 1.1 and HappyWan for video duration, audio, image references, video editing and current pricing on MaxVideoAI."
+    },
+    "heroIntro": "Happy Horse 1.1 supports text, first-frame and image-reference creation for 3–15 second clips. HappyWan adds longer clips, mixed references, editing and extension.",
+    "decisionSummary": "Start with Happy Horse 1.1 for a short performance driven by a prompt, opening image or still references. Choose HappyWan when the brief needs a longer sequence, video or audio references, or work on an existing clip.",
+    "decisionLinks": [
+      {
+        "href": "/ai-video-engines/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      },
+      {
+        "href": "/models/happy-horse-1-1",
+        "label": "Happy Horse 1.1"
+      }
+    ],
+    "quickVerdict": {
+      "title": "Choose the input that starts your shot",
+      "body": "Start with Happy Horse 1.1 for a short performance driven by a prompt, opening image or still references. Choose HappyWan when the brief needs a longer sequence, video or audio references, or work on an existing clip."
+    },
+    "topCards": [
+      {
+        "title": "Output formats",
+        "body": "Both offer 480p, 720p and 1080p. Happy Horse 1.1 generates audio. HappyWan offers an audio toggle."
+      },
+      {
+        "title": "Source workflows",
+        "body": "HappyWan Modify edits one source clip. Extend creates a separate continuation. Happy Horse 1.1 focuses on creating a new clip from text or images."
+      }
+    ],
+    "primaryLinksTitle": "Model pages and examples",
+    "primaryLinks": [
+      {
+        "href": "/examples/happywan",
+        "label": "HappyWan gallery"
+      },
+      {
+        "href": "/examples/happy-horse",
+        "label": "Happy Horse gallery"
+      },
+      {
+        "href": "/ai-video-engines/happywan-vs-happywan-prime",
+        "label": "HappyWan vs HappyWan Prime"
+      },
+      {
+        "href": "/ai-video-engines/happywan-vs-wan-3",
+        "label": "HappyWan vs Wan 3"
+      },
+      {
+        "href": "/pricing",
+        "label": "Review model prices"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "Which model supports clips longer than 15 seconds?",
+          "answer": "Choose HappyWan for new clips from 2 to 45 seconds. Happy Horse 1.1 supports durations from 3 to 15 seconds."
+        },
+        {
+          "question": "How do I compare prices for the same shot?",
+          "answer": "Use both models at the same duration, resolution and audio setting if available. The workspace shows the current quote for the exact mode and inputs before generating."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "meta": {
+      "title": "Happy Horse 1.1 vs HappyWan | Durée, sources et tarifs",
+      "description": "Comparez Happy Horse 1.1 et HappyWan pour la durée, l’audio, les références, la modification de vidéos et les tarifs sur MaxVideoAI."
+    },
+    "heroIntro": "Happy Horse 1.1 crée des clips de 3 à 15 secondes à partir de texte, d’une image de départ ou de références visuelles. HappyWan propose des clips plus longs, des références mixtes, la retouche et le prolongement.",
+    "decisionSummary": "Essayez Happy Horse 1.1 pour une courte performance guidée par un texte ou des images. Choisissez HappyWan si la séquence nécessite plus de temps, des références vidéo ou audio, ou de retravailler un clip.",
+    "decisionLinks": [
+      {
+        "href": "/fr/comparatif/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      },
+      {
+        "href": "/fr/modeles/happy-horse-1-1",
+        "label": "Happy Horse 1.1"
+      }
+    ],
+    "quickVerdict": {
+      "title": "Choisir la source qui lance le plan",
+      "body": "Essayez Happy Horse 1.1 pour une courte performance guidée par un texte ou des images. Choisissez HappyWan si la séquence nécessite plus de temps, des références vidéo ou audio, ou de retravailler un clip."
+    },
+    "topCards": [
+      {
+        "title": "Formats de sortie",
+        "body": "Les deux modèles proposent 480p, 720p et 1080p. Happy Horse 1.1 génère de l’audio. HappyWan permet de choisir avec ou sans audio généré."
+      },
+      {
+        "title": "Modifier ou prolonger une source",
+        "body": "HappyWan modifie un clip source ou génère un segment de prolongement. Happy Horse 1.1 se concentre sur la création à partir de texte ou d’images."
+      }
+    ],
+    "primaryLinksTitle": "Fiches modèles et exemples",
+    "primaryLinks": [
+      {
+        "href": "/fr/galerie/happywan",
+        "label": "Galerie HappyWan"
+      },
+      {
+        "href": "/fr/galerie/happy-horse",
+        "label": "Galerie Happy Horse"
+      },
+      {
+        "href": "/fr/comparatif/happywan-vs-happywan-prime",
+        "label": "HappyWan vs HappyWan Prime"
+      },
+      {
+        "href": "/fr/comparatif/happywan-vs-wan-3",
+        "label": "HappyWan vs Wan 3"
+      },
+      {
+        "href": "/fr/tarifs",
+        "label": "Consulter les tarifs des modèles"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "Quel modèle peut dépasser 15 secondes ?",
+          "answer": "Choisissez HappyWan pour produire un nouveau plan de 2 à 45 secondes. Happy Horse 1.1 propose des durées de 3 à 15 secondes."
+        },
+        {
+          "question": "Comment comparer le prix du même plan ?",
+          "answer": "Choisissez la même durée, la même résolution et les mêmes réglages audio quand ils sont disponibles. Le studio affiche le devis exact pour le mode et les sources sélectionnés avant de générer."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "Happy Horse 1.1 vs HappyWan | Duración, fuentes y precios",
+      "description": "Compara Happy Horse 1.1 y HappyWan por duración, audio, referencias visuales, edición de vídeo y precios en MaxVideoAI."
+    },
+    "heroIntro": "Happy Horse 1.1 crea clips de 3 a 15 segundos con texto, un fotograma inicial o referencias de imagen. HappyWan ofrece clips más largos, referencias mixtas, edición y extensión.",
+    "decisionSummary": "Prueba Happy Horse 1.1 para una actuación breve guiada por un texto o imágenes. Elige HappyWan si necesitas más tiempo, referencias de vídeo o audio, o trabajar sobre un clip existente.",
+    "decisionLinks": [
+      {
+        "href": "/es/comparativa/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      },
+      {
+        "href": "/es/modelos/happy-horse-1-1",
+        "label": "Happy Horse 1.1"
+      }
+    ],
+    "quickVerdict": {
+      "title": "Elegir cómo empieza el plano",
+      "body": "Prueba Happy Horse 1.1 para una actuación breve guiada por un texto o imágenes. Elige HappyWan si necesitas más tiempo, referencias de vídeo o audio, o trabajar sobre un clip existente."
+    },
+    "topCards": [
+      {
+        "title": "Formatos de salida",
+        "body": "Ambos ofrecen 480p, 720p y 1080p. Happy Horse 1.1 genera audio. HappyWan permite activarlo o desactivarlo."
+      },
+      {
+        "title": "Editar o extender un clip",
+        "body": "HappyWan modifica un clip de origen o genera una continuación aparte. Happy Horse 1.1 se centra en crear clips nuevos desde texto o imágenes."
+      }
+    ],
+    "primaryLinksTitle": "Páginas de modelo y ejemplos",
+    "primaryLinks": [
+      {
+        "href": "/es/galeria/happywan",
+        "label": "Galería de HappyWan"
+      },
+      {
+        "href": "/es/galeria/happy-horse",
+        "label": "Galería de Happy Horse"
+      },
+      {
+        "href": "/es/comparativa/happywan-vs-happywan-prime",
+        "label": "HappyWan vs HappyWan Prime"
+      },
+      {
+        "href": "/es/comparativa/happywan-vs-wan-3",
+        "label": "HappyWan vs Wan 3"
+      },
+      {
+        "href": "/es/precios",
+        "label": "Consultar precios de los modelos"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "¿Qué modelo admite más de 15 segundos?",
+          "answer": "Elige HappyWan para clips nuevos de 2 a 45 segundos. Happy Horse 1.1 admite duraciones de 3 a 15 segundos."
+        },
+        {
+          "question": "¿Cómo comparo el precio del mismo plano?",
+          "answer": "Usa la misma duración, resolución y ajustes de audio cuando estén disponibles. El espacio de trabajo muestra el presupuesto actual para el modo y los archivos elegidos antes de generar."
+        }
+      ]
+    }
+  }
+}

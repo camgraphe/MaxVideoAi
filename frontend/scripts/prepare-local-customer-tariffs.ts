@@ -29,11 +29,11 @@ async function main() {
   }
   const { Pool } = await import('pg');
   const { loadPricingPolicyOverridesWithExecutor } = await import('@/lib/pricing-rule-store');
-  const { collectSellableManualTariffCoverage, collectEffectiveCustomerTariffBaseline } = await import('@/lib/pricing-audit/manual-tariff-coverage');
-  const { computeCustomerTariffInitializationBaseline } = await import('@/server/pricing/customer-tariff-initialization-baseline');
+  const { collectEffectiveCustomerTariffBaseline } = await import('@/lib/pricing-audit/manual-tariff-coverage');
+  const { collectInitialCustomerTariffCoverage, computeCustomerTariffInitializationBaseline } = await import('@/server/pricing/customer-tariff-initialization-baseline');
   const { prepareLocalCustomerTariffRelease, localTariffSourceStateHash, localCustomerTariffBaseline } = await import('@/server/pricing/customer-tariff-release-evidence');
   const registryHash = hash(await readFile(resolve('frontend/config/model-registry.json'), 'utf8'));
-  const coverage = collectSellableManualTariffCoverage();
+  const coverage = collectInitialCustomerTariffCoverage();
   const address = new URL(databaseUrl);
   const databaseIdentity = hash(`${address.hostname}|${address.pathname}|${address.username}`);
   const pool = new Pool({ connectionString: databaseUrl });

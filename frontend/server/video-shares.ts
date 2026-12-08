@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { query } from '@/lib/db';
 import { isStablePublicMediaUrl } from '@/lib/media';
+import { isEditorialOwnedMediaUrl } from '@/lib/media-read-access';
 
 type VideoShareSourceType = 'job_output' | 'media_asset' | 'user_asset' | 'job';
 type QueryFn = typeof query;
@@ -17,9 +18,10 @@ export type CreateVideoShareInput = {
 };
 
 const first = <T,>(rows: T[]): T | null => rows[0] ?? null;
+const isShareableMediaUrl = (url?: string | null) => isStablePublicMediaUrl(url) && !isEditorialOwnedMediaUrl(url);
 
 export function publicExampleDownloadSource(value: string): URL | null {
-  if (!isStablePublicMediaUrl(value)) return null;
+  if (!isShareableMediaUrl(value)) return null;
   try {
     const url = new URL(value);
     return url.protocol === 'https:' && url.hostname === 'media.maxvideoai.com' && !url.port && !url.username && !url.password ? url : null;
@@ -82,7 +84,7 @@ async function findOwnedVideoSource(input: CreateVideoShareInput, dbQuery: Query
 
 export async function createOrGetVideoShareLink(input: CreateVideoShareInput, dbQuery: QueryFn = query): Promise<string | null> {
   const source = await findOwnedVideoSource(input, dbQuery);
-  if (!source || !isStablePublicMediaUrl(source.url)) return null;
+  if (!source || !isShareableMediaUrl(source.url)) return null;
   const token = randomBytes(24).toString('base64url');
   const row = first(await dbQuery<{ token: string }>(
     `INSERT INTO video_share_links (token, user_id, source_type, source_id)
@@ -138,8 +140,8 @@ export async function getSharedVideo(token: string, dbQuery: QueryFn = query): P
   ));
   if (!link) return null;
   const source = await readCurrentVideoSource(link, dbQuery);
-  if (!source || !isStablePublicMediaUrl(source.url)) return null;
-  return { url: source.url, thumbUrl: isStablePublicMediaUrl(source.thumb_url) ? source.thumb_url : null };
+  if (!source || !isShareableMediaUrl(source.url)) return null;
+  return { url: source.url, thumbUrl: isShareableMediaUrl(source.thumb_url) ? source.thumb_url : null };
 }
 
 export async function revokeVideoShareLink(token: string, userId: string, dbQuery: QueryFn = query): Promise<boolean> {

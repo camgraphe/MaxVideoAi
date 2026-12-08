@@ -352,7 +352,9 @@ test('responsive cinematic hero displays retain their exact sources and immutabl
       assert.equal(meta.width, file.width);
       assert.equal(meta.height, file.height);
     }
-    assert.ok(asset.mobile.every(file => Math.abs(file.width / file.height - asset.crop.width / asset.crop.height) < 0.002));
+    for (const file of asset.mobile) {
+      assert.equal(file.height, Math.round(file.width * asset.crop.height / asset.crop.width), file.url);
+    }
   }
 });
 
@@ -401,7 +403,7 @@ test('cinematic pilots own a separate composition while the legacy model rendere
   const source = (name: string) => readFileSync(root + name, 'utf8');
   const layout = source('MarketingModelPageLayout.tsx');
   const renderer = source('ModelCinematicPage.tsx');
-  assert.match(layout, /if \(cinematic && templateData\) return <ModelCinematicPage/);
+  assert.match(layout, /if \(cinematic && templateData\) \{[\s\S]*?return <ModelCinematicPage/);
   assert.match(layout, /<ModelCurrentDetails/);
   assert.doesNotMatch(source('ModelExamplesSection.tsx'), /[Cc]inematic/);
   assert.doesNotMatch(renderer, /ModelPageContentSections|ModelCurrentDetails|ModelDecisionHeroSection|container-page|model-editorial/);

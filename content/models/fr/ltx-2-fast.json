@@ -109,7 +109,7 @@
   "tips": {
     "title": "Conseils & limites",
     "items": [
-      "Pour 12–20 s, restez en 1080p/25 fps (contrainte Fal).",
+      "Pour 12 à 20 s, choisissez 1080p à 25 fps.",
       "Utilisez 50 fps pour un mouvement plus net sur 6–10 s.",
       "Gardez une action claire ; utilisez seeds/prompts négatifs pour affiner.",
       "Audio activé par défaut — désactivez‑le pour des tests muets moins chers."
@@ -137,7 +137,7 @@
   "faqs": [
     {
       "q": "Quelle durée pour LTX 2 Fast ?",
-      "a": "6–20 secondes. Les durées au‑delà de 10 s doivent être en 1080p et 25 fps selon les contraintes Fal."
+      "a": "6 à 20 secondes. Au-delà de 10 secondes, les clips sont générés en 1080p à 25 fps."
     },
     {
       "q": "LTX 2 Fast inclut‑il l’audio ?",
@@ -151,7 +151,7 @@
   "custom": {
     "whyTitle": "Pourquoi LTX 2 Fast dans MaxVideoAI",
     "heroDesc1": "Créez des clips de 6–20 secondes avec audio natif, 1080p–4K et 25/50 fps dans une seule carte. LTX 2 Fast est le tier “instant” de la famille LTX‑2 : parfait pour des coupes sociales rapides, des tests, des storyboards et des mood pieces quand vous voulez du 4K sans attendre.",
-    "heroDesc2": "Au‑delà de 10 secondes, nous verrouillons automatiquement en 1080p/25 fps pour respecter le routage Fal et garder des délais fiables.",
+    "heroDesc2": "Pour les clips de plus de 10 secondes, MaxVideoAI règle automatiquement la sortie sur 1080p à 25 fps.",
     "heroSupportLine": "À utiliser pour les hooks, le pacing et l’exploration d’ambiance, puis régénérer les gagnants en premium.",
     "heroHighlights": [
       "Conçu pour l’itération rapide||Faites beaucoup de variantes sans sur‑optimiser le premier rendu.",
@@ -160,7 +160,7 @@
       "Upgrade simple||Gardez la même structure de prompt et relancez les gagnants en LTX 2.5 Pro."
     ],
     "specTitle": "Specs réelles — LTX 2 Fast dans MaxVideoAI",
-    "specNote": "Les specs reflètent le routage Fal en production.",
+    "specNote": "Les caractéristiques reflètent les options actuellement proposées sur MaxVideoAI.",
     "specSections": [
       {
         "title": "Tests de vitesse",

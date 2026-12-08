@@ -1,4 +1,5 @@
 import { isFluxLtxSourceOperation, validateFluxLtxSource } from '@/lib/flux-ltx-operations';
+import { HAPPYWAN_MAX_DURATION_SEC, isHappyWanEngineId, isHappyWanSourceDuration } from '@/lib/happywan';
 import { isH3SourceOperation, validateH3Source, type H3SourceFacts } from '@/lib/h3-source-operations';
 import { validateKlingEditSource } from '@/lib/video-operation';
 import { isLumaSourceVideoMode, validateLumaSourceVideoTiming, lumaModifyTariffDurationSec, LUMA_MODIFY_SOURCE_MAX_SEC, LUMA_REFRAME_SOURCE_MAX_SEC } from '@/lib/luma-source-video';
@@ -49,6 +50,15 @@ type SourceVideoContextResult =
     };
 
 export function resolveGenerateSourceVideoContext(params: SourceVideoContextParams): SourceVideoContextResult {
+  if (isHappyWanEngineId(params.engineId) && params.mode === 'v2v') {
+    const seconds = params.trustedSourceVideo?.url === params.sourceInputVideoUrl ? params.trustedSourceVideo?.durationSec : undefined;
+    if (!isHappyWanSourceDuration(seconds)) {
+      return { ok: false, status: 422,
+        body: { ok: false, error: 'SOURCE_VIDEO_DURATION_UNSUPPORTED', message: 'HappyWan editing requires a verified 2–45-second source video.' },
+        metric: { errorCode: 'SOURCE_VIDEO_DURATION_UNSUPPORTED', meta: { sourceDurationSec: seconds ?? null, maxDurationSec: HAPPYWAN_MAX_DURATION_SEC, mode: params.mode } } };
+    }
+    return { ok: true, durationSec: seconds, durationLabel: `${seconds}s`, hasVideoInput: true };
+  }
   if(params.engineId==='kling-v4'&&params.mode==='v2v') {
     const source=params.trustedSourceVideo?.url===params.sourceInputVideoUrl?params.trustedSourceVideo?.durationSec:undefined;
     if(typeof source!=='number'||!Number.isFinite(source)||source<3||source>30.05)return {ok:false,status:422,

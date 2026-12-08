@@ -14,6 +14,11 @@ const labels = {
   fr: { illustration: 'Illustration', capture: 'Capture', sources: 'Sources', draft: 'Brouillon privé', prompt: 'Exemple de prompt · anglais' },
   es: { illustration: 'Ilustración', capture: 'Captura', sources: 'Fuentes', draft: 'Borrador privado · LATAM', prompt: 'Ejemplo de prompt · inglés' },
 };
+function renderCitation(id: string, sources: EditorialReaderContent['sources']) {
+  const index = sources.findIndex(source => source.id === id);
+  if (index < 0) return null;
+  return <sup key={id}> <a href={`#source-${id}`} aria-label={sources[index].title}>[{index + 1}]</a></sup>;
+}
 function renderBlock(block: EditorialBlock, draft: EditorialReaderContent, locale: Locale, mediaUrl: MediaUrl, renderImage:RenderImage, heroId:string|undefined) {
   if (block.type === 'diagram' || block.type === 'video') return <EditorialVisual key={block.id} block={block} sources={draft.sources} locale={locale} />;
   if (block.type === 'text') return <section key={block.id} id={block.id}>
@@ -22,7 +27,7 @@ function renderBlock(block: EditorialBlock, draft: EditorialReaderContent, local
         const content = s.bold ? <strong>{s.text}</strong> : s.text;
         return s.href ? <a key={j} href={s.href.startsWith('/') ? `https://maxvideoai.com${s.href}` : s.href} rel="noopener noreferrer">{content}</a> : <React.Fragment key={j}>{content}</React.Fragment>;
       }) : p.text}
-      {p.sourceIds.map(id => <sup key={id}> <a href={`#source-${id}`} aria-label={draft.sources.find(s => s.id === id)?.title}>[{draft.sources.findIndex(s => s.id === id) + 1}]</a></sup>)}
+      {p.sourceIds.map(id => renderCitation(id, draft.sources))}
     </p>)}
   </section>;
   if (block.type === 'media') {
@@ -47,7 +52,7 @@ function renderBlock(block: EditorialBlock, draft: EditorialReaderContent, local
     <h2>{block.heading}</h2><ol className="ed-steps">{block.steps.map((step,i) => <li key={i}><span className="ed-number">{String(i+1).padStart(2,'0')}</span><div><h3>{step.title}</h3><p>{step.body}</p></div></li>)}</ol>{block.note && <p>{block.note}</p>}
   </section>;
   if (block.type === 'prompt') return <section key={block.id} id={block.id}>
-    <h2>{block.heading}</h2><div className="ed-prompt"><details><summary>{labels[locale].prompt}</summary><pre>{block.template}</pre></details></div><p className="ed-prompt-note">{block.note}{(block.sourceIds ?? []).map(id => <sup key={id}> <a href={`#source-${id}`} aria-label={draft.sources.find(s => s.id === id)?.title}>[{draft.sources.findIndex(s => s.id === id) + 1}]</a></sup>)}</p>
+    <h2>{block.heading}</h2><div className="ed-prompt"><details><summary>{labels[locale].prompt}</summary><pre>{block.template}</pre></details></div><p className="ed-prompt-note">{block.note}{block.sourceIds?.map(id => renderCitation(id, draft.sources))}</p>
   </section>;
   return <section key={block.id} id={block.id}><h2>{block.heading}</h2>{block.paragraphs.map((p,i) => <p key={i}>{p}</p>)}{block.cta && <a href={block.cta.href}>{block.cta.label} →</a>}</section>;
 }
@@ -60,6 +65,6 @@ export function EditorialReader({content,locale,mediaUrl,eyebrow,byline,renderIm
   return <article lang={locale === 'es' ? 'es-419' : locale === 'fr' ? 'fr-FR' : 'en'} className="ed-article">
     <header><span className="ed-eyebrow">{eyebrow}</span><h1>{variant.title}</h1><p className="ed-deck">{variant.description}</p>{byline}</header>
     {variant.blocks.map(block=>renderBlock(block,content,locale,mediaUrl,image,heroId))}
-    <details className="ed-sources"><summary>{labels[locale].sources} · {content.sources.length}</summary><ol>{content.sources.map((source,i)=><li key={source.id} id={`source-${source.id}`}><a href={source.url} rel="noopener noreferrer">[{i+1}] {source.title}</a><p>{source.publisher} · {source.retrievedAt}</p></li>)}</ol></details>
+    {content.sources.length > 0 && <details className="ed-sources"><summary>{labels[locale].sources} · {content.sources.length}</summary><ol>{content.sources.map((source,i)=><li key={source.id} id={`source-${source.id}`}><a href={source.url} rel="noopener noreferrer">[{i+1}] {source.title}</a><p>{source.publisher} · {source.retrievedAt}</p></li>)}</ol></details>}
   </article>;
 }

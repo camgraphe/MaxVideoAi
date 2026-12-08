@@ -26,6 +26,14 @@ test('copy is self-contained and never leaks the preview origin or visit paramet
   assert.doesNotMatch(output, /Same prompt, two renders/);
 });
 
+test('copy labels a scoped launch grade separately from the benchmark notes', () => {
+  const output = buildComparisonExport({ ...input, locale: 'fr', leftName: 'HappyWan', rightName: 'Seedance 2.5',
+    rightUpdated: '2026-08-08', editorialReviews: [{ modelName: 'HappyWan', score: 9.3, date: '2026-12-07' }] });
+  assert.match(output, /Note éditoriale de lancement\nHappyWan · 9,3\/10 · 7 déc\. 2026/);
+  assert.match(output, /Critères et sources des notes/);
+  assert.match(output, /Seedance 2\.5: 2026-08-08/);
+});
+
 test('copy binds the first same-prompt example to a public anchor and the two original sources', () => {
   const output = buildComparisonExport({
     ...input,

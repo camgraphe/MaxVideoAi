@@ -8,10 +8,13 @@ import type { ModelKeyframeDemoViewModel } from '../_lib/model-page-keyframe-dem
 import type { CinematicPresentation } from '../_lib/model-page-cinematic-data';
 
 /** Playback replaces the still inside its approved mask, without changing geometry. */
-export function ModelCinematicFilm({ video, poster, title, ui, mask = 'create', keyframes }: {
+export function ModelCinematicFilm({ video, poster, title, ui, mask = 'create', keyframes, playLabel, unoptimizedPoster, hasAudio = true }: {
   video: string; poster: string; title: string; ui: CinematicPresentation['ui'];
   keyframes?: Pick<ModelKeyframeDemoViewModel, 'timeline' | 'copy' | 'recipe'>;
   mask?: 'create' | 'frame' | 'gallery';
+  playLabel?: string;
+  unoptimizedPoster?: boolean;
+  hasAudio?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const controls = usePublicVideoControls(video, 'watch', 'auto', container);
@@ -30,7 +33,8 @@ export function ModelCinematicFilm({ video, poster, title, ui, mask = 'create', 
       node.load();
     }
   }
-  const label = controls.isPlaying ? ui.pause : controls.terminalError ? ui.retry : ui.play;
+  const startLabel = controls.isMuted ? ui.play : playLabel ?? ui.play;
+  const label = controls.isPlaying ? ui.pause : controls.terminalError ? ui.retry : startLabel;
   return <><div className="cinema-inline-film" ref={container}>
     <div className={`cinema-editorial-media cinema-editorial-media--${mask}`}>
       <video ref={controls.videoRef} src={video} preload="none" playsInline aria-label={title}
@@ -41,14 +45,17 @@ export function ModelCinematicFilm({ video, poster, title, ui, mask = 'create', 
             pendingSeek.current = null;
           }
         }} onSeeked={() => { if (keyframes) setHasFrame(true); }} onPlaying={event => { controls.events.onPlaying(event); setHasFrame(true); }} />
-      {!hasFrame || controls.terminalError ? <Image src={poster} alt={title} fill loading="lazy" sizes={mask === 'gallery' ? '(min-width: 768px) 356px, 320px' : '(min-width: 1600px) 800px, (min-width: 768px) 52vw, 90vw'} /> : null}
+      {!hasFrame || controls.terminalError ? <Image src={poster} alt={title} fill loading="lazy" unoptimized={unoptimizedPoster}
+        sizes={mask === 'gallery' ? '(min-width: 768px) 356px, 320px' : '(min-width: 1600px) 800px, (min-width: 768px) 52vw, 90vw'} /> : null}
     </div>
     <div className="cinema-inline-controls">
-      {hasFrame ? <button type="button" className="cinema-media-control" onClick={controls.toggleMuted} aria-label={controls.isMuted ? ui.unmute : ui.mute} title={controls.isMuted ? ui.unmute : ui.mute}>
+      {hasFrame && hasAudio ? <button type="button" className="cinema-media-control" onClick={controls.toggleMuted} aria-label={controls.isMuted ? ui.unmute : ui.mute} title={controls.isMuted ? ui.unmute : ui.mute}>
         {controls.isMuted ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
       </button> : null}
-      <button type="button" className="cinema-media-control" onClick={controls.togglePlayback} aria-label={`${label} — ${title}`} title={label}>
+      <button type="button" className={playLabel ? 'cinema-media-control cinema-media-control--labelled' : 'cinema-media-control'}
+        onClick={controls.togglePlayback} aria-label={`${label} — ${title}`} title={label}>
         {controls.isLoading ? <LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> : controls.isPlaying ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+        {playLabel ? <span>{label}</span> : null}
       </button>
     </div>
   </div>

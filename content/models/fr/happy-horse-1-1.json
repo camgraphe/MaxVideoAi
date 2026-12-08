@@ -7,7 +7,7 @@
     "image": "/assets/models/models-hero-horses-reference.webp"
   },
   "overview": "Happy Horse 1.1 est le modèle vidéo Alibaba actuel sur MaxVideoAI pour les consignes texte, les images de départ et jusqu’à neuf images de référence avec audio synchronisé et synchronisation labiale.",
-  "pricingNotes": "Happy Horse 1.1 utilise les tarifs Fal actuels pour les générations à partir de texte, d’image et de références. L’édition d’une vidéo source reste disponible sur l’ancienne route Happy Horse 1.0.",
+  "pricingNotes": "MaxVideoAI affiche le devis de chaque génération Happy Horse 1.1 à partir d’un texte, d’une image ou de références. La modification d’une vidéo source utilise Happy Horse 1.0.",
   "hero": {
     "title": "Happy Horse 1.1 - génération vidéo Alibaba avec audio natif",
     "intro": "Générez depuis un texte, animez une image ou guidez une scène avec jusqu’à neuf références depuis la carte Happy Horse 1.1 actuelle.",
@@ -245,6 +245,14 @@
       }
     ],
     "decisionCards": [
+      {
+        "title": "Comparer avec HappyWan",
+        "body": "HappyWan propose des clips plus longs, des références mixtes, la retouche et le prolongement. Comparez les modes et les tarifs de votre plan.",
+        "cta": {
+          "label": "Comparer avec HappyWan",
+          "href": "/fr/comparatif/happy-horse-1-1-vs-happywan"
+        }
+      },
       {
         "title": "Happy Horse 1.1 ou Seedance ?",
         "body": "Choisissez Happy Horse 1.1 pour les générations Alibaba avec audio natif depuis texte, image ou références. Choisissez Seedance 2.0 pour des références multimodales et une continuité de production Seedance actuelle.",

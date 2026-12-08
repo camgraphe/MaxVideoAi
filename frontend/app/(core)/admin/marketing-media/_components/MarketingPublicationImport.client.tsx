@@ -101,7 +101,7 @@ export function MarketingPublicationImport({
 
   return (
     <form className="mt-3 grid gap-3" onSubmit={event => void submit(event)}>
-      <p className="text-sm text-text-secondary">Choose an exported public publication. To retry an incomplete import, use the same manifest.</p>
+      <p className="text-sm text-text-secondary">Choose an exported publication or the verified HappyWan launch manifest. Use the same manifest to retry an import.</p>
       <label className="grid gap-1 text-sm font-medium">
         Publication manifest
         <input ref={fileInput} type="file" accept=".json,application/json" disabled={disabled || importing}

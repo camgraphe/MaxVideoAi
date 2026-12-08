@@ -3,7 +3,7 @@ import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import { buildCinematicCapabilities, type CinematicCapabilities } from './model-page-capabilities';
 import workspacePreviews from '@/config/model-cinematic-workspace-previews.json';
 import draftIllustration from '@/config/model-draft-workflow-illustration.json';
-import type { AppLocale } from '@/i18n/locales';
+import { locales, type AppLocale } from '@/i18n/locales';
 import type { ModelEditorialImage } from './model-page-editorial-images';
 import type { ModelExamplesContent } from './model-page-examples-content';
 import type { ModelCinematicContent, ModelCinematicExamplesContent } from './model-page-cinematic-content';
@@ -12,10 +12,16 @@ import { getImageEditorialPreset, imageEditorialPresetHref } from '@/lib/image/e
 import { KLING_IMAGE_V4_ID } from '@/lib/image/kling-image-v4';
 import type { PublicModelQuoteInput } from '@/lib/pricing-public-model-contract';
 import { cinematicProofVideo } from './model-page-proof-video';
-import { getCinematicVideoMedia, cinematicVideoMetadata, type CinematicVideoMedia } from './model-page-cinematic-media';
+import { getCinematicVideoMedia, cinematicVideoMetadata, type CinematicShotStill, type CinematicVideoMedia } from './model-page-cinematic-media';
+import { getFalEngineBySlug } from '@/config/falEngines';
+import { getGalleryVideoPreset } from '@/lib/video/gallery-presets';
 import { cinematicWorkflowHref } from './model-page-workflow-proofs';
+import { getCinematicPreviewFilm } from './model-page-cinematic-preview-film';
+import { canShowCinematicEditorialReview } from './model-page-cinematic-editorial-review';
+import { isHappyWanEngineId } from '@/lib/happywan';
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
+const promptLanguageSchema = z.enum(locales).optional();
 const file = z.object({ url: z.string(), sha256: hash, width: z.number().positive(), height: z.number().positive() });
 const frameSchema = z.object({
   id: z.string(), sourceEngineId: z.string().min(1), kind: z.literal('start-frame'),
@@ -38,7 +44,10 @@ const creationUi = {
 };
 export type CinematicAsset = Pick<ModelEditorialImage, 'id' | 'title' | 'prompt' | 'original' | 'display' | 'metadataLabel' | 'source' | 'alphaVerified' | 'illustrative'> & {
   engineId?: string;
+  promptLanguage?: AppLocale;
   watchHref?: string;
+  originalVideoHref?: string;
+  editorialReview?: true;
   video?: NonNullable<ReturnType<typeof cinematicProofVideo>>;
   videoCreation?: { href: string; refineHref: string };
   creation?: { href: string; refineHref: string; quoteInput: PublicModelQuoteInput; locale: AppLocale; isStartFrame: boolean };
@@ -49,6 +58,15 @@ export type CinematicPresentation = {
   examples: ModelCinematicExamplesContent;
   assets: CinematicAsset[];
   hero?: CinematicAsset;
+  previewFilm?: ReturnType<typeof getCinematicPreviewFilm>;
+  createFilm?: {
+    id: string; title: string; eyebrow: string; body: string; video: string; poster: string; metadata: string; audio: boolean;
+    preview?: boolean; soundLabel?: string; prompt?: string; creation?: { href: string; refineHref: string };
+  };
+  createBreakdown?: {
+    copy: NonNullable<ModelCinematicExamplesContent['createBreakdown']>;
+    frames: readonly CinematicShotStill[];
+  };
   imageBriefs?: {
     title: string;
     intro: string;
@@ -62,6 +80,17 @@ export type CinematicPresentation = {
   ui: typeof ui.en & typeof creationUi.en;
 };
 
+const softCaptureOriginalSha256 = '91d544b7c7481b105dba3eb7f5945d71d4409784cb2ea5e15a9add89c6cf3aac';
+
+function assertShotBreakdown(
+  copy: NonNullable<ModelCinematicExamplesContent['createBreakdown']>,
+  frames: readonly CinematicShotStill[] | undefined,
+) {
+  if (copy.shots.length !== frames?.length || copy.shots.some((shot, index) => shot.id !== frames[index]?.id)) {
+    throw new Error('Cinematic shot breakdown must match its reviewed source stills');
+  }
+}
+
 /** Stills retain their image-model attribution; they never enter the video gallery/schema. */
 export function buildCinematicPresentation(content: ModelCinematicContent | null, examples: ModelExamplesContent,
   editorialImages: ModelEditorialImage[], locale: AppLocale, registeredMedia?: CinematicVideoMedia): CinematicPresentation | null {
@@ -70,10 +99,19 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   if (content.modelSlug === KLING_IMAGE_V4_ID && editorialImages.some(image => image.illustrative || image.engineId !== KLING_IMAGE_V4_ID)) {
     throw new Error('Kling Image examples must come from Kling Image 4.0');
   }
-  let assets: CinematicAsset[] = editorialImages;
-  const media = content.variant === 'video' ? registeredMedia ?? getCinematicVideoMedia(content.modelSlug) : undefined;
-  if (content.variant === 'video') {
-    if (!media || media.modelSlug !== content.modelSlug) throw new Error('No reviewed media registered for this model');
+  const isVideo = content.variant === 'video';
+  // A text hero is intentional. Named proof panels and media keep their exact-model requirements.
+  const hasTextHero = isVideo && content.heroAssetId === null && !content.workflows && Boolean(examples.cinematic.gallery);
+  let assets: CinematicAsset[] = isVideo ? [] : editorialImages;
+  const media = isVideo ? registeredMedia ?? getCinematicVideoMedia(content.modelSlug) : undefined;
+  const isHappyWan = isHappyWanEngineId(content.modelSlug);
+  const editorialReview = isHappyWan ? media?.editorialReview : undefined;
+  const activeReview = editorialReview && canShowCinematicEditorialReview(editorialReview) ? editorialReview : undefined;
+  const editorialAssetIds = new Set(editorialReview?.assets.map(asset => asset.id));
+  if ((isVideo && !media && !hasTextHero) || (media && media.modelSlug !== content.modelSlug)) {
+    throw new Error('No reviewed media registered for this model');
+  }
+  if (media) {
     assets = z.array(frameSchema).parse(media.frames).map(frame => {
       if (!frame.display.url.startsWith(`/assets/model-examples/${content.modelSlug}/`)) throw new Error('Start-frame media belongs to another model');
       const title = examples.cinematic?.assetTitles?.find(item => item.id === frame.id)?.title;
@@ -85,9 +123,26 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
       if (proof.modelSlug !== content.modelSlug || !proof.display.url.startsWith(`/assets/model-examples/${content.modelSlug}/`)) throw new Error('Public proof belongs to another model');
       const title = examples.cinematic.assetTitles?.find(item => item.id === proof.id)?.title;
       if (!title) throw new Error('Missing localized public proof title');
-      const params = new URLSearchParams({ engine: content.modelSlug, from: proof.jobId, lang: locale });
+      const params = new URLSearchParams({ engine: content.modelSlug });
+      if (proof.jobId) {
+        params.set('from', proof.jobId);
+      } else {
+        const recipe = getGalleryVideoPreset(content.modelSlug, proof.id);
+        const providerModelId = getFalEngineBySlug(content.modelSlug)?.modes.find(mode => mode.mode === 't2v')?.falModelId;
+        const sourceHash = proof.clip.sha256;
+        if (!providerModelId || proof.providerModelId !== providerModelId || recipe?.prompt !== proof.prompt ||
+          !sourceHash || !hash.safeParse(sourceHash).success || !proof.clip.src.startsWith('https://media.maxvideoai.com/') ||
+          !proof.clip.src.endsWith(`/${sourceHash}.mp4`)) {
+          throw new Error('Direct video proof needs its exact provider model, original and workspace recipe');
+        }
+        params.set('mode', 't2v');
+        params.set('videoPrompt', recipe.id);
+      }
+      params.set('lang', locale);
       const href = `/app?${params}`;
-      assets.push({ ...proof, title, engineId: content.modelSlug, metadataLabel: '', watchHref: buildVideoWatchPath(proof.jobId),
+      assets.push({ ...proof, title, engineId: content.modelSlug, metadataLabel: '', watchHref: proof.jobId ? buildVideoWatchPath(proof.jobId) : undefined,
+        originalVideoHref: proof.jobId ? undefined : proof.clip.src,
+        promptLanguage: promptLanguageSchema.parse(proof.promptLanguage),
         videoCreation: { href, refineHref: `${href}&assistant=milo&refine=example` } });
     }
     if (media.promptingFrame) {
@@ -120,12 +175,29 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   });
   const hero = assets.find(asset => asset.id === content.heroAssetId);
   const { imageBriefs: briefCopy, panels: authoredPanels } = examples.cinematic;
+  if (media && activeReview) {
+    for (const asset of activeReview.assets) {
+      if (assets.some(item => item.id === asset.id)) throw new Error('Editorial review asset conflicts with an existing proof');
+      const title = examples.cinematic.assetTitles?.find(item => item.id === asset.id)?.title;
+      if (!title) continue;
+      const metadataLabel = asset.video
+        ? cinematicVideoMetadata(media, asset.video, { en: 'Sound', fr: 'Son', es: 'Sonido' }[locale])
+        : authoredPanels.find(panel => panel.assetIds.includes(asset.id))?.note ?? '';
+      assets.push({
+        id: asset.id, title, prompt: asset.prompt ?? '', original: asset.display, display: asset.display,
+        video: asset.video, metadataLabel, engineId: content.modelSlug, editorialReview: true,
+      });
+    }
+  }
   const hasHeroBrief = content.variant === 'image' && briefCopy &&
     (content.heroAssetId === null || briefCopy.items.some(item => item.recipeId === content.heroAssetId));
-  if (!hero && !hasHeroBrief) {
+  if (!hero && !hasHeroBrief && !hasTextHero) {
     throw new Error('Missing reviewed cinematic hero');
   }
-  const panels = authoredPanels.filter(panel => !panel.showWhenReady || panel.assetIds.every(id => assets.some(asset => asset.id === id)));
+  const panels = authoredPanels.filter(panel => {
+    const optional = panel.showWhenReady || panel.assetIds.some(id => editorialAssetIds.has(id));
+    return !optional || panel.assetIds.every(id => assets.some(asset => asset.id === id));
+  });
   const renderedRecipes = new Set(panels.flatMap(panel =>
     panel.recipe ? [panel.recipe.id, ...panel.assetIds] : panel.assetIds));
   if (hero) renderedRecipes.add(hero.id);
@@ -155,14 +227,11 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
       throw new Error('Cinematic overview benefits must link to distinct visible proof panels');
     }
   }
-  const createBreakdown = content.workflows?.items.find(item => item.id === 'create')?.shotBreakdown;
-  if (createBreakdown && (
-    createBreakdown.shots.length !== media?.createStills?.length ||
-    createBreakdown.shots.some((shot, index) => shot.id !== media?.createStills?.[index]?.id)
-  )) throw new Error('Cinematic shot breakdown must match its reviewed source stills');
+  const workflowBreakdown = content.workflows?.items.find(item => item.id === 'create')?.shotBreakdown;
+  if (workflowBreakdown) assertShotBreakdown(workflowBreakdown, media?.createStills);
   const highlightTargets = new Set(['proof-create', 'specs', 'prompting',
     ...(content.specialty ? ['model-workflow'] : []), ...(content.capabilities ? ['capabilities'] : []),
-    ...(createBreakdown ? ['shot-breakdown'] : []),
+    ...(workflowBreakdown ? ['shot-breakdown'] : []),
   ]);
   if (content.highlights?.some(item => !highlightTargets.has(item.target))) throw new Error('Highlight needs a visible section');
   const focuses = content.workflows?.items.flatMap(item => item.focus ? [item.focus] : []) ?? [];
@@ -177,9 +246,20 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
     const workflow = content.workflows?.items.find(item => item.id === panel.id);
     return workflow && workflow.id !== 'create' && media?.boards.some(board => board.id === workflow.id) ? [] : panel.assetIds;
   });
-  const galleryAssetId = examples.cinematic.gallery?.previewAssetId;
-  if (galleryAssetId && !assets.some(asset => asset.id === galleryAssetId)) throw new Error('Gallery preview needs a reviewed asset');
-  const visualIds = [...(hero ? [hero.id] : []), ...panelVisualIds, ...focuses.map(focus => focus.assetId), ...(galleryAssetId ? [galleryAssetId] : [])];
+  const authoredGallery = examples.cinematic.gallery;
+  const galleryAsset = assets.find(asset => asset.id === authoredGallery?.previewAssetId && (!isHappyWan || asset.editorialReview));
+  if (!isHappyWan && authoredGallery?.previewAssetId && !galleryAsset) throw new Error('Gallery preview needs a reviewed asset');
+  const gallery = authoredGallery?.previewAssetId && !galleryAsset
+    ? { ...authoredGallery, previewAssetId: undefined, previewLabel: undefined }
+    : authoredGallery;
+  const createCopy = examples.cinematic.createFilm;
+  const createAsset = assets.find(asset => asset.id === createCopy?.assetId);
+  if (createCopy && (content.workflows || examples.cinematic.previewFilm?.placement === 'create'
+    || !createAsset?.video || !createAsset.videoCreation || createAsset.engineId !== content.modelSlug)) {
+    throw new Error('Create needs one reviewed film from the same model');
+  }
+  const visualIds = [...(hero ? [hero.id] : []), ...(createAsset ? [createAsset.id] : []), ...panelVisualIds,
+    ...focuses.map(focus => focus.assetId), ...(galleryAsset ? [galleryAsset.id] : [])];
   if (new Set(visualIds).size !== visualIds.length) throw new Error('A cinematic visual has one placement; only the edit comparator may reuse its sources');
   for (const panel of panels) {
     const selected = panel.assetIds.map(id => assets.find(asset => asset.id === id));
@@ -214,5 +294,32 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
     if (new Set(angleIds).size !== 3 || !draftVisual.angles.every(angle => angleIds.includes(angle.id)) || !angleIds.includes(draftVisual.selectedAngleId)) throw new Error('Draft illustration needs matching localized camera angles');
   }
   if (content.specialty && !draftVisual && !workspacePreview) throw new Error('Missing exact-locale workspace preview');
-  return { locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale), workspacePreview, draftVisual, examples: { ...examples.cinematic, panels }, assets, hero, imageBriefs, media, ui: { ...ui[locale], ...creationUi[locale] }, assistantHref: assistantEntry.pathname + assistantEntry.search };
+  const previewFilm = getCinematicPreviewFilm(content.modelSlug, examples.cinematic.previewFilm);
+  const createSettings = createCopy && getGalleryVideoPreset(content.modelSlug, createCopy.assetId);
+  const createMetadata = createSettings ? [
+    media?.modelLabel, `${createSettings.durationSec} s`, createSettings.resolution, createSettings.aspectRatio, createCopy?.dialogueLabel,
+  ].filter(Boolean).join(' · ') : createAsset?.metadataLabel ?? '';
+  const createFilm = previewFilm?.placement === 'create' ? { ...previewFilm, audio: true, preview: true }
+    : createCopy && createAsset?.video ? { ...createCopy, id: createAsset.id, title: createAsset.title,
+      video: createAsset.video.src, poster: createAsset.video.poster, audio: createAsset.video.audio,
+      metadata: createMetadata, prompt: createAsset.prompt, creation: createAsset.videoCreation } : undefined;
+  const breakdownCopy = examples.cinematic.createBreakdown;
+  const reviewedCreate = activeReview?.create;
+  let createBreakdown: CinematicPresentation['createBreakdown'];
+  if (createFilm && breakdownCopy && reviewedCreate) {
+    const originalSha256 = previewFilm?.placement === 'create' && createFilm.id === 'soft-capture'
+      ? softCaptureOriginalSha256 : media?.publicProofs?.find(proof => proof.id === createFilm.id)?.clip.sha256;
+    if (reviewedCreate.filmId !== createFilm.id || reviewedCreate.sourceSha256 !== originalSha256) {
+      throw new Error('The reviewed Create stills must use the exact film original');
+    }
+    assertShotBreakdown(breakdownCopy, reviewedCreate.frames);
+    createBreakdown = { copy: breakdownCopy, frames: reviewedCreate.frames };
+  }
+  const presentedMedia = media?.editorialReview ? { ...media, editorialReview: undefined } : media;
+  return {
+    locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale), workspacePreview, draftVisual,
+    examples: { ...examples.cinematic, panels, gallery, createBreakdown: createBreakdown?.copy }, assets, hero, previewFilm, createFilm,
+    createBreakdown, imageBriefs, media: presentedMedia, ui: { ...ui[locale], ...creationUi[locale] },
+    assistantHref: assistantEntry.pathname + assistantEntry.search,
+  };
 }

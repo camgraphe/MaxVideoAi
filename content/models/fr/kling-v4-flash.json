@@ -172,10 +172,7 @@
       "title": "Explorer les idées de prompts — Kling 4.0 Flash",
       "intro": "Un siège antique en quatre plans, créé en une seule génération. Retrouvez le prompt exact et la séquence obtenue.",
       "tip": "Décrivez ce qu’il faut conserver et modifier. Donnez un rôle précis à chaque référence.",
-      "guide": {
-        "label": "Lire la documentation du fournisseur",
-        "href": "https://fal.ai/models/kling/v4/flash/reference-to-video"
-      },
+      "guide": null,
       "referencesTitle": "Références visuelles originales"
     },
     "tabs": [

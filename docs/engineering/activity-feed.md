@@ -83,6 +83,13 @@ present. Completed generation, webhook, polling, repair, and admin paths remain
 responsible for durable output projection. Do not reintroduce synchronous repair
 writes in the list request.
 
+For owner-only video storage, enrich the response from the same ready output
+rows with the library’s exact read access. Activity and Create use that lease
+for the poster, preview and full playback. A returned last frame uses its own
+image output reference. Reuse, downloads and status updates retain the exact
+original identity. Authenticated original and download links renew from the
+stored output, and client draft storage persists no signed URLs.
+
 For legacy videos, `preview_frame` remains the pure in-memory `thumbUrl` fallback
 when `thumb_url` is empty and no output projection exists. This preserves the
 existing poster for Save to Library without a list-time write, remote fetch, or

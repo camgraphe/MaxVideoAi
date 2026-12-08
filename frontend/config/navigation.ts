@@ -110,22 +110,22 @@ const docLink = (slug: string): LocalizedLinkHref => ({
   params: { slug },
 });
 
-// D85 editorial promotion. Publication and canonical identity remain registry-owned.
+// Editorial promotion. Publication and canonical identity remain registry-owned.
 const MODEL_MENU_CANDIDATES: readonly LabeledSlug[] = [
+  { slug: 'happywan', label: 'HappyWan Standard', badge: 'new' },
   { slug: 'seedance-2-5-flash', label: 'Seedance 2.5 Flash', badge: 'new' },
   { slug: 'kling-v4-flash', label: 'Kling 4.0 Flash', badge: 'new' },
-  { slug: 'kling-v4', label: 'Kling 4.0', badge: 'new' },
-  { slug: 'flux-3-max', label: 'FLUX 3 Max', badge: 'new' },
-  { slug: 'minimax-h3', label: 'MiniMax H3', badge: 'new' },
-  { slug: 'minimax-h3-max', label: 'MiniMax H3 Max', badge: 'new' },
-  { slug: 'seedance-2-5', label: 'Seedance 2.5', badge: 'new' },
+  { slug: 'kling-v4', label: 'Kling 4.0' },
+  { slug: 'flux-3-max', label: 'FLUX 3 Max' },
+  { slug: 'minimax-h3', label: 'MiniMax H3' },
+  { slug: 'minimax-h3-max', label: 'MiniMax H3 Max' },
+  { slug: 'seedance-2-5', label: 'Seedance 2.5' },
   { slug: 'kling-3-pro', label: 'Kling 3 Pro' },
-  { slug: 'kling-3-turbo-pro', label: 'Kling 3 Turbo Pro' },
   { slug: 'veo-3-1', label: 'Veo 3.1' },
   { slug: 'ltx-2-5-pro', label: 'LTX 2.5 Pro' },
   { slug: 'ltx-2-5-fast', label: 'LTX 2.5 Fast' },
-  { slug: 'wan-3', label: 'Wan 3', badge: 'new' },
-  { slug: 'wan-3-prime', label: 'Wan 3 Prime', badge: 'new' },
+  { slug: 'wan-3', label: 'Wan 3' },
+  { slug: 'wan-3-prime', label: 'Wan 3 Prime' },
   { slug: 'happy-horse-1-1', label: 'Happy Horse 1.1' },
 ];
 
@@ -166,20 +166,20 @@ const EXAMPLES_MENU: LabeledSlug[] = orderExamplesHubFamilyIds(AVAILABLE_EXAMPLE
     brandId: family.brandId,
   }));
 
-const PRIORITY_EXAMPLE_FAMILIES = ['ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo', 'happy-horse'];
+const PRIORITY_EXAMPLE_FAMILIES = ['happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo'];
 const PRIORITY_EXAMPLES = PRIORITY_EXAMPLE_FAMILIES.flatMap(id => EXAMPLES_MENU.filter(item => item.slug === id));
 const OTHER_EXAMPLES = EXAMPLES_MENU.filter(item => !PRIORITY_EXAMPLE_FAMILIES.includes(item.slug));
 const FOOTER_EXAMPLES_MENU: LabeledSlug[] = [...PRIORITY_EXAMPLES, ...OTHER_EXAMPLES];
 
 const COMPARE_MENU: LabeledSlug[] = [
+  { slug: 'happywan-vs-seedance-2-5', label: 'HappyWan vs Seedance 2.5' },
+  { slug: 'happywan-vs-wan-3', label: 'HappyWan vs Wan 3' },
   { slug: 'seedance-2-5-vs-seedance-2-5-flash', label: 'Seedance 2.5 vs Flash' },
   { slug: 'kling-v4-vs-kling-v4-flash', label: 'Kling 4.0 vs Kling 4.0 Flash' },
   { slug: 'kling-v4-vs-seedance-2-5', label: 'Kling 4.0 vs Seedance 2.5' },
-  { slug: 'kling-v4-vs-wan-3-prime', label: 'Kling 4.0 vs Wan 3 Prime' },
   { slug: 'kling-o3-pro-vs-kling-v4', label: 'Kling 4.0 vs Kling 3.0 Omni Pro' },
   { slug: 'minimax-h3-vs-seedance-2-5', label: 'MiniMax H3 vs Seedance 2.5' },
   { slug: 'minimax-h3-vs-minimax-h3-max', label: 'MiniMax H3 vs H3 Max' },
-  { slug: 'kling-3-pro-vs-seedance-2-5', label: 'Kling 3 Pro vs Seedance 2.5' },
   { slug: 'seedance-2-5-vs-wan-3', label: 'Seedance 2.5 vs Wan 3' },
   { slug: 'ltx-2-5-fast-vs-ltx-2-5-pro', label: 'LTX 2.5 Fast vs Pro' },
   { slug: 'wan-3-vs-wan-3-prime', label: 'Wan 3 vs Wan 3 Prime' },
@@ -336,6 +336,7 @@ export const MARKETING_NAV_DROPDOWNS: Partial<Record<string, MarketingNavDropdow
     sections: [MARKETING_MODELS_USE_CASE_SECTION, {
       key: 'moreModels', titleKey: 'nav.dropdown.moreModels', titleFallback: 'More creative possibilities',
       items: [
+        {slug:'kling-3-turbo-pro',label:'Kling 3 Turbo Pro'},
         {slug:'gpt-image-2-6-flare',label:'GPT Image 2.6 Flare',icon:'image' as const},
         {slug:'gpt-image-2-6-sunburst',label:'GPT Image 2.6 Sunburst',icon:'image' as const},
         {slug:'gpt-image-2-5-flare',label:'GPT Image 2.5 Flare',icon:'image' as const},
@@ -344,7 +345,8 @@ export const MARKETING_NAV_DROPDOWNS: Partial<Record<string, MarketingNavDropdow
       ].flatMap(({slug,label,icon}) => {
         const model = listRuntimeModels().find(item => item.slug === slug && item.publication.model.published && item.publication.model.indexable && item.lifecycle !== 'retired' && item.lifecycle !== 'deep_legacy');
         if (!model) return [];
-        return [{key:slug,label,href:modelLink(slug),icon}];
+        const brandId = !icon && model.family ? getModelFamilyDefinition(model.family)?.brandId : undefined;
+        return [{key:slug,label,href:modelLink(slug),icon,brandId}];
       }),
     }],
     allHref: { pathname: '/models' },
@@ -356,7 +358,19 @@ export const MARKETING_NAV_DROPDOWNS: Partial<Record<string, MarketingNavDropdow
     allLinkInItems: true,
     heading: 'Watch before you choose.',
     intro: 'Real videos, prompts and model details.',
-    sections: [{ key: 'moreExamples', titleKey: 'nav.dropdown.moreExamples', titleFallback: 'More to explore', items: OTHER_EXAMPLES.map(item => ({key:item.slug,label:item.label,href:exampleLink(item.slug),brandId:['sora', 'flux'].includes(item.slug) ? undefined : item.brandId,...(['sora', 'flux'].includes(item.slug) ? {icon:'cinema' as const} : {})})) }],
+    sections: [{
+      key: 'moreExamples',
+      titleKey: 'nav.dropdown.moreExamples',
+      titleFallback: 'More to explore',
+      // Luma remains in the hub's family rail.
+      items: OTHER_EXAMPLES.filter(item => item.slug !== 'luma').map(item => ({
+        key: item.slug,
+        label: item.label,
+        href: exampleLink(item.slug),
+        brandId: ['sora', 'flux'].includes(item.slug) ? undefined : item.brandId,
+        ...(['sora', 'flux'].includes(item.slug) ? { icon: 'cinema' as const } : {}),
+      })),
+    }],
     desktopColumns: 2,
     allHref: { pathname: '/examples' },
     allLabelKey: 'nav.dropdown.allExamples',

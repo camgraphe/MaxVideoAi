@@ -5,7 +5,7 @@
     "title": "FLUX 3 Video Draft Generator for 720p Iteration",
     "description": "Create 720p FLUX 3 Draft trials with text, images or timed keyframes, retain native Extend, and enhance eligible owned paired Drafts with a separate quote."
   },
-  "overview": "FLUX 3 Video Draft creates 720p text, image, first-and-last-frame and timed-keyframe trials and retains native Draft Extend. Enhance is a separate 1080p operation for an eligible owned native Draft with a qualified paired cache. A successful Draft does not guarantee an available cache. Black Forest Labs owns FLUX; MaxVideoAI distributes this model through Fal.",
+  "overview": "FLUX 3 Video Draft creates 720p text, image, first-and-last-frame and timed-keyframe trials and retains native Draft Extend. Enhance is a separate 1080p operation for an eligible owned native Draft with a qualified paired cache. A successful Draft does not guarantee an available cache. Black Forest Labs develops FLUX.",
   "decision": {
     "modelSlug": "flux-3-draft",
     "hero": {

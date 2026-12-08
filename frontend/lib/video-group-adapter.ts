@@ -132,6 +132,7 @@ function toVideoItem(member: GroupMemberSummary): VideoItem {
     id: member.id,
     url: videoUrl ?? imageUrl ?? thumb ?? '',
     previewUrl,
+    mediaReadAccess: member.mediaReadAccess,
     playbackVideoUrl: member.playbackVideoUrl ?? undefined,
     lastFrameUrl: member.lastFrameUrl ?? undefined,
     audioUrl,

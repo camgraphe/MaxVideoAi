@@ -15,6 +15,8 @@ import { isLumaRay2EngineId, isLumaRay2GenerateMode } from '@/lib/luma-ray2';
 import { calculateLumaRay2Price } from '@/lib/luma-ray2-pricing';
 import { buildPricingDefinition } from '@/lib/pricing-definition';
 import { isWan3EngineId, withWan3InputVideoPricing } from '@/lib/wan3-pricing';
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { computeHappyWanPricingFacts } from '@/lib/happywan-pricing';
 import { computeSeedance2TokenQuote, isSeedance2TokenPricing } from '@/lib/seedance-2-pricing';
 import { normalizeSeedancePricingContext } from '@/lib/seedance-option-pricing';
 import { NANO21_ENGINE_ID } from '@/lib/nano-banana-2-1';
@@ -132,7 +134,7 @@ function buildStandardDefinitionFacts(
     ...definition,
     currency,
   };
-  let definitionFacts = computePricingDefinitionFacts(factualDefinition, {
+  const definitionInput = {
     durationSec,
     resolution,
     ...(context.mode ? { mode: context.mode } : {}),
@@ -143,7 +145,11 @@ function buildStandardDefinitionFacts(
       ? { referenceImageCount: context.referenceImageCount }
       : {}),
     ...(context.addons ? { addons: context.addons } : {}),
-  });
+  };
+  let definitionFacts = isHappyWanEngineId(engine.id)
+    ? computeHappyWanPricingFacts(factualDefinition, { ...definitionInput, inputVideoDurationSec: context.inputVideoDurationSec,
+      hasVideoInput: context.hasVideoInput, durationOption: context.durationOption })
+    : computePricingDefinitionFacts(factualDefinition, definitionInput);
   if (isWan3EngineId(engine.id)) {
     definitionFacts = withWan3InputVideoPricing(definitionFacts, context);
   }

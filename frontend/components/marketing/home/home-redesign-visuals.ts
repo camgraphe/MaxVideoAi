@@ -61,19 +61,22 @@ export const REFERENCE_WORKFLOW_VISUALS = [
   '/assets/marketing/reference-workflow-final-video.webp',
 ] as const;
 
-export const HERO_VIDEO_ORDER = ['flux-3-max', 'seedance-2-5', 'wan-3', 'kling-3-pro', 'minimax-h3'] as const;
+export const HERO_VIDEO_ORDER = ['happywan', 'seedance-2-5', 'wan-3', 'kling-v4', 'minimax-h3'] as const;
 export const HOME_HERO_IMAGE_URL = '/assets/home/home-hero-reference.webp';
 
 export const HERO_VIDEO_MODE_LABELS: Record<string, string> = {
+  happywan: 'reference-to-video',
   'flux-3-max': 'text-to-video',
   'minimax-h3': 'text-to-video',
   'seedance-2-5': 'text-to-video',
   'wan-3': 'text-to-video',
+  'kling-v4': 'text-to-video',
   'kling-3-pro': 'image-to-video',
   'ltx-2-5-pro': 'image-to-video',
 };
 
 export const HERO_VIDEO_CHIPS: Record<string, string[]> = {
+  happywan: ['Action', 'Native audio'],
   'flux-3-max': ['Fantasy', 'Native audio'],
   'minimax-h3': ['Action', 'Native audio'],
   'seedance-2-5': ['Action', 'Cinematic'],
@@ -118,6 +121,12 @@ export const HERO_ENGINE_MEDIA: Record<
     imageAlt?: string;
   }
 > = {
+  happywan: {
+    posterSrc: '/hero/showcase-happywan-one-hand-free-34s.webp',
+    videoSrc: 'https://media.maxvideoai.com/editorial/public/model-examples/happywan/abe5d42f2599545d2b638f1732c5aeac599398a9b36b68bdd287db9fa4111d13.mp4',
+    resolution: '16:9',
+    duration: '0:34',
+  },
   'flux-3-max': {
     posterSrc: '/hero/showcase-flux-3-max-uncrowned-18s.webp',
     videoSrc: 'https://media.maxvideoai.com/user-assets/by-content/c780259ed79d025b4ac74ccc513f18bf/4f6d6a092189ae292be5d06216af34edbbc9bd6ee553182a8f7c96f2b3a495eb.mp4',
@@ -144,6 +153,12 @@ export const HERO_ENGINE_MEDIA: Record<
       'https://media.maxvideoai.com/renders/301cc489-d689-477f-94c4-0b051deda0bc/c63e754c-4e7b-4fbb-82e8-7fc876fda7bb.mp4',
     resolution: '16:9',
     duration: '0:22',
+  },
+  'kling-v4': {
+    posterSrc: '/hero/showcase-kling-v4-meter-running-18s.webp',
+    videoSrc: 'https://media.maxvideoai.com/editorial/public/model-examples/kling-v4/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037.mp4',
+    resolution: '16:9',
+    duration: '0:18',
   },
   'kling-3-pro': {
     ...KLING_3_PRO_HERO_RENDER,

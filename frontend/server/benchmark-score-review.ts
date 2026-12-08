@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { getBenchmarkScoreReviewCopy, type BenchmarkScoreReview } from '@/lib/benchmark-score-review';
+import { getPublicEvidenceUrl } from '@/lib/seo/public-evidence-url';
 import type { AppLocale } from '@/i18n/locales';
 
 export type BenchmarkScoreReviewMetadata = {
@@ -8,15 +9,6 @@ export type BenchmarkScoreReviewMetadata = {
   evidenceFile?: string;
   reviewSourceUrl?: string;
 };
-
-function safeSource(value: string | undefined): string | null {
-  if (!value) return null;
-  try {
-    return new URL(value).protocol === 'https:' ? value : null;
-  } catch {
-    return null;
-  }
-}
 
 export async function loadBenchmarkScoreReview(metadata: BenchmarkScoreReviewMetadata): Promise<BenchmarkScoreReview | null> {
   if (metadata.reviewStatus !== 'editorial-estimated') return null;
@@ -36,5 +28,6 @@ export async function loadBenchmarkScoreReview(metadata: BenchmarkScoreReviewMet
     locale,
     typeof publicCopy[locale] === 'string' && publicCopy[locale].trim() ? publicCopy[locale] : getBenchmarkScoreReviewCopy(locale).fallback,
   ])) as Record<AppLocale, string>;
-  return { status: 'editorial-estimated', disclosure, sourceUrl: safeSource(metadata.reviewSourceUrl) };
+  const sourceUrl = getPublicEvidenceUrl(metadata.reviewSourceUrl);
+  return { status: 'editorial-estimated', disclosure, sourceUrl: sourceUrl && new URL(sourceUrl).protocol === 'https:' ? sourceUrl : null };
 }

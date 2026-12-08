@@ -1,3 +1,20 @@
+## 7 December 2026 — HappyWan catalog and reference capacity
+
+HappyWan and HappyWan Prime use the existing authenticated catalog and
+generation tools. The input bound rises from 66 to 70 on preparation and
+price comparison to carry 50 images, 10 video inputs and 10 audio references
+in one request. The model's own limits still apply. The curated policy
+fingerprint is `38762162662608ae2f01b88550746a24bb01cad3f5cb2a4fb18177e4be59ac58`.
+The 70 scenario decisions are unchanged. The largest global instruction
+across the offline gate matrix remains 1,991 UTF-8 bytes.
+
+The installed package reads live model details from the MaxVideoAI MCP server.
+The 0.3.9 source also documents ordered batches of up to eight file imports per
+call, end-only frame input where supported, and the guide types allowed by each
+mode. Publish those packaged instructions through the immutable plugin workflow.
+After server delivery, verify discovery and a quote in a fresh authenticated
+host session. Each host's discovery and approval behavior needs its own evidence.
+
 ## 6 December 2026 — Recover image-to-video preparation
 
 The MCP adapters accept the published zero slot on supported fixed frame roles.

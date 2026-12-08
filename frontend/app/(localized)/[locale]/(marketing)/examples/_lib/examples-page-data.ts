@@ -283,7 +283,7 @@ function buildClientVideo({
 
   return {
     id: video.id,
-    href: `/video/${encodeURIComponent(video.id)}`,
+    href: video.previewReviewHref ?? `/video/${encodeURIComponent(video.id)}`,
     engineLabel: (video.engineLabel || engineMeta?.label) ?? 'Engine',
     engineIconId: engineMeta?.id ?? canonicalEngineId ?? video.engineId ?? 'engine',
     engineBrandId: engineMeta?.brandId,
@@ -299,7 +299,7 @@ function buildClientVideo({
     ...buildExamplePosterProjection(video.thumbUrl, getPlaceholderPoster(video.aspectRatio)),
     videoUrl: video.videoUrl ?? null,
     previewVideoUrl: video.previewVideoUrl ?? null,
-    recreateHref: canRecreatePublicExample(video.engineId) ? `/app?from=${encodeURIComponent(video.id)}` : null,
+    recreateHref: !video.previewReviewHref && canRecreatePublicExample(video.engineId) ? `/app?from=${encodeURIComponent(video.id)}` : null,
     modelHref,
     sourceIndex: index,
   };

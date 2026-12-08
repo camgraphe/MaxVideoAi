@@ -112,6 +112,7 @@ export type CompareSpecValues = {
   maxDuration: string;
   generationDurations?: Array<{ mode: string; seconds: number[] }>;
   extensionDuration?: string;
+  extensionCombinedLimit?: number;
   aspectRatios: string;
   fpsOptions: string;
   outputFormats: string;

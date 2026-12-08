@@ -1,3 +1,4 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
 import type {
   WorkspaceGenerationPresetId,
   WorkspaceShotSettings,
@@ -122,6 +123,7 @@ const CONVERSATION_AUDIO_TUPLES = new Set([
 ]);
 
 export function isStudioConversationVideoModeCertified(modelId: string, mode: string): boolean {
+  if (isHappyWanEngineId(modelId)) return ['t2v', 'i2v', 'ref2v', 'v2v', 'extend'].includes(mode);
   switch (mode) {
     case 't2v': case 'i2v': case 'i2v_standard': case 'fl2v':
       return CONVERSATION_VIDEO_MODELS.has(modelId);

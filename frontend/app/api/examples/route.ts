@@ -2,6 +2,7 @@ import { isLocalPublicExamplesEnabled } from '@/server/local-public-examples';
 import { NextRequest, NextResponse } from 'next/server';
 import { isDatabaseConfigured } from '@/lib/db';
 import { listExampleFamilyPage, listExamplesPage, type ExampleSort, type GalleryVideo } from '@/server/videos';
+import { readHappyWanReviewFamilyPage } from '@/server/happywan-gallery-review';
 import { resolveExampleCanonicalSlug } from '@/lib/examples-links';
 import { listFalEngines } from '@/config/falEngines';
 import { normalizeEngineId } from '@/lib/engine-alias';
@@ -131,7 +132,7 @@ function toExampleCard(video: GalleryVideo, locale: AppLocale, currentPrice?: Cu
   const modelHref = modelSlug ? buildModelHref(locale, modelSlug) : null;
   return {
     id: video.id,
-    href: `/video/${encodeURIComponent(video.id)}`,
+    href: video.previewReviewHref ?? `/video/${encodeURIComponent(video.id)}`,
     engineLabel: (video.engineLabel || engineMeta?.label) ?? 'Engine',
     engineIconId: engineMeta?.id ?? canonicalEngineId ?? video.engineId ?? 'engine',
     engineBrandId: engineMeta?.brandId,
@@ -167,9 +168,10 @@ export async function GET(req: NextRequest) {
     const localeParam = (url.searchParams.get('locale') ?? 'en') as AppLocale;
     const locale: AppLocale = localeParam === 'fr' || localeParam === 'es' ? localeParam : 'en';
 
-    const page = canonicalEngineFilter
+    const review = await readHappyWanReviewFamilyPage(canonicalEngineFilter, sort, limit, offset);
+    const page = review ?? (canonicalEngineFilter
       ? await listExampleFamilyPage(engineFilter, { sort, limit, offset })
-      : await listExamplesPage({ sort, limit, offset, engineGroup: engineFilter || undefined });
+      : await listExamplesPage({ sort, limit, offset, engineGroup: engineFilter || undefined }));
     const items = page.items;
     const prices = await quoteCurrentExamplePrices(items);
     const cards = items.map((video) => toExampleCard(video, locale, prices.get(video.id)));
@@ -181,7 +183,7 @@ export async function GET(req: NextRequest) {
       offset: page.offset,
       hasMore: page.hasMore,
     });
-    response.headers.set('Cache-Control', isLocalPublicExamplesEnabled() ? 'no-store' : CACHE_CONTROL_HEADER);
+    response.headers.set('Cache-Control', review ? 'private, no-store' : isLocalPublicExamplesEnabled() ? 'no-store' : CACHE_CONTROL_HEADER);
     return response;
   } catch (error) {
     console.error('[api/examples] failed', error);

@@ -267,10 +267,10 @@ test('video closing sections link to model-specific alternatives, published comp
         compareBase + 'minimax-h3-vs-seedance-2-5-flash?order=seedance-2-5-flash',
       ]);
     } else {
-      assert.deepEqual(links.map(link => link.slug), ['seedance-2-5-flash', 'wan-3', 'minimax-h3-max']);
+      assert.deepEqual(links.map(link => link.slug), ['happywan', 'seedance-2-5-flash', 'minimax-h3-max']);
       assert.deepEqual(links.map(link => link.compareHref), [
+        compareBase + 'happywan-vs-seedance-2-5',
         compareBase + 'seedance-2-5-vs-seedance-2-5-flash',
-        compareBase + 'seedance-2-5-vs-wan-3',
         compareBase + 'minimax-h3-max-vs-seedance-2-5?order=seedance-2-5',
       ]);
     }

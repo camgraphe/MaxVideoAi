@@ -109,7 +109,7 @@
   "tips": {
     "title": "Tips & limits",
     "items": [
-      "For 12–20s, stay at 1080p/25 fps (Fal constraint).",
+      "For 12–20s, use 1080p at 25 fps.",
       "Use 50 fps for crisper motion on 6–10s runs.",
       "Keep one clear action; use seeds/negative prompts to refine.",
       "Audio is on by default—toggle off for cheaper silent drafts."
@@ -137,7 +137,7 @@
   "faqs": [
     {
       "q": "How long can LTX 2 Fast run?",
-      "a": "6–20 seconds. Durations above 10 seconds must run at 1080p and 25 fps per Fal constraints."
+      "a": "6–20 seconds. Clips longer than 10 seconds use 1080p at 25 fps."
     },
     {
       "q": "Does LTX 2 Fast include audio?",
@@ -151,7 +151,7 @@
   "custom": {
     "whyTitle": "Why LTX 2 Fast inside MaxVideoAI",
     "heroDesc1": "Create 6–20 second clips with native audio, 1080p–4K and 25/50 fps in one card. LTX 2 Fast is the “instant” tier of the LTX 2 family: perfect for rapid social cuts, drafts, storyboards and mood pieces when you want 4K quality without waiting.",
-    "heroDesc2": "Above 10 seconds we automatically keep runs at 1080p/25 fps to match the Fal routing and keep turnarounds reliable.",
+    "heroDesc2": "For clips longer than 10 seconds, MaxVideoAI sets the output to 1080p at 25 fps.",
     "heroSupportLine": "Use it for hooks, pacing, and mood exploration, then regenerate winners in the premium tier.",
     "heroHighlights": [
       "Built for iteration speed||Make lots of variations fast without overthinking the first pass.",
@@ -160,7 +160,7 @@
       "Easy upgrade path||Keep the same prompt structure and rerun the keepers in LTX 2.5 Pro for polish."
     ],
     "specTitle": "Real Specs – LTX 2 Fast in MaxVideoAI",
-    "specNote": "Specs reflect the live routing via Fal today.",
+    "specNote": "Specifications reflect the options currently available on MaxVideoAI.",
     "specSections": [
       {
         "title": "Speed tests",

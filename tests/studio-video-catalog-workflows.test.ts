@@ -18,7 +18,7 @@ import {toolAssetRefSchema,type ToolAssetRef} from '../frontend/src/lib/toolbox/
 import {isWorkspaceModelCertifiedForBlock} from '../frontend/app/(core)/(workspace)/app/studio/_shared/_lib/models/workspace-model-certification';
 import {resolveStudioMedia} from '../frontend/src/server/studio/media-resolver';
 import {projectAgentModelModeDetails} from '../frontend/src/server/agent-api/model-details';
-import {workflowCatalog,workflowAction,workflowInput,workflowActor,workflowReference,workflowResolved,workflowLumaSource,workflowLumaSourceRow,workflowDraftSource} from './helpers/studio-video-workflow-fixtures';
+import {workflowCatalog,workflowAction,workflowInput,workflowActor,workflowReference,workflowResolved,workflowLumaSource,workflowLumaSourceRow,workflowDraftSource,workflowHappyWanMedia} from './helpers/studio-video-workflow-fixtures';
 
 const actor={authMethod:'studio-session' as const,userId:'workflow-owner',projectId:'workflow-project',clientId:null};
 const entries=listFalEngines();
@@ -42,7 +42,7 @@ test('Studio video discovery retains every executable public transport-neutral t
   const canonical=(await videoCatalog()).filter(e=>e.surface==='video');
   const studio=await createStudioVideoGenerationService(actor,{enabled:true,prepareDependencies:{listPublicEngines:async()=>canonical}}).catalog();
   assert.deepEqual(studio.map(e=>[e.engine.id,e.publicModes]),canonical.map(e=>[e.engine.id,e.publicModes]));
-  assert.equal(studio.reduce((count,entry)=>count+entry.publicModes.length,0),154,'Conversation qualification preserves every published tuple after Pika retirement and Flash addition.');
+  assert.equal(studio.reduce((count,entry)=>count+entry.publicModes.length,0),164,'Conversation qualification includes both HappyWan variants.');
   assert.equal(studio.some(entry=>entry.engine.id==='pika-text-to-video'),false,'Archived Pika cannot regain conversation execution.');
   assert.deepEqual(studio.find(e=>e.engine.id==='kling-v4-flash')!.publicModes,['t2v','i2v','ref2v']);
   assert.deepEqual(studio.find(e=>e.engine.id==='kling-v4')!.publicModes,['t2v','i2v','ref2v','v2v']);
@@ -95,6 +95,7 @@ test('every certified video tuple preserves its authored request and provider me
   for(const candidate of catalog)for(const mode of candidate.publicModes)await t.test(candidate.engine.id+' '+mode,async()=>{
     const action=workflowAction(candidate,mode);
     const request=await studioMediaRequest(workflowActor,action,workflowInput,factories,true,{prepareFluxDraftSource:async()=>workflowDraftSource,resolveFluxDraftSource:async()=>workflowDraftSource,
+      happyWanMedia:workflowHappyWanMedia,
       inspectFluxLtxSource:async()=>({...workflowReference('video','source'),sourceSha256:'a'.repeat(64)}) as never,
       inspectH3Source:async()=>({...workflowReference('video','source'),sourceSha256:'a'.repeat(64),fps:24}) as never,
       lumaSourceExecutor:{query:async(sql,params)=>{

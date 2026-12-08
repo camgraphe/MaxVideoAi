@@ -61,7 +61,7 @@ test('Seedance 2.5 specifications expose the factual public model card contract'
 
   assert.equal(spec.keySpecs.maxDuration, '4-30s');
   assert.equal(spec.keySpecs.maxResolution, '480p / 720p / 1080p / 4K');
-  assert.deepEqual(spec.keySpecs.outputFormats, ['MP4', '1080p / 4K: HEVC 10-bit']);
+  assert.deepEqual(spec.keySpecs.outputFormats, ['MP4', 'MOV', 'MP4 1080p / 4K: HEVC 10-bit']);
   assert.deepEqual(spec.keySpecs.aspectRatios, [
     '21:9',
     '16:9',
@@ -86,6 +86,7 @@ test('Seedance 2.5 specifications expose the factual public model card contract'
   assert.deepEqual(spec.sources, [
     'https://docs.byteplus.com/en/docs/ModelArk/seedance-2-5',
     'https://docs.byteplus.com/en/docs/ModelArk/create-video-generation-task-api',
+    'https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5',
   ]);
   assert.equal(spec.provenance?.basis, 'maxvideoai-release-candidate-contract');
   assert.match(spec.provenance?.note ?? '', /Normal LAS Edit remains 480p\/720p/);

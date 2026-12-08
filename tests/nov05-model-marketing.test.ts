@@ -43,10 +43,22 @@ for (const id of ['kling-v4-flash','gpt-image-2-6-flare','gpt-image-2-6-sunburst
     const examples=parseModelExamplesContent(content.examples,id,locale);
     assert.equal(decision.hero.primaryCta.href,template.hero.primaryCtaHref);
     assert.equal(examples.showWhenEmpty,false);assert.equal(examples.fallbackItems,null);
-    assert.ok(prompts.section.guide?.href.startsWith('https://'));
     assert.doesNotMatch(JSON.stringify(content),/media\.maxvideoai\.com|job_external_|\.mp4|\$\d/);
-    if(id.startsWith('gpt'))assert.equal(prompts.imageExamples?.items.length,2);
-    else {assert.equal(prompts.tabs.length,3);assert.ok(prompts.tabs.every(tab=>tab.matchPublicExample===true));}
+    if(id.startsWith('gpt')){
+      assert.ok(prompts.section.guide?.href.startsWith('https://'));
+      assert.equal(prompts.imageExamples?.items.length,2);
+    }else{
+      assert.equal(prompts.section.guide,null);
+      assert.ok(prompts.section.intro?.trim());
+      assert.ok(prompts.section.tip?.trim());
+      assert.equal(prompts.tabs.length,3);
+      assert.ok(prompts.tabs.every(tab=>tab.matchPublicExample===true));
+      const scene=prompts.tabs.find(tab=>tab.id==='scene');
+      assert.ok(scene);
+      assert.ok(prompts.demo);
+      assert.equal(prompts.demo.title,scene.title);
+      assert.equal(prompts.demo.prompt,scene.copy);
+    }
   }
 });
 

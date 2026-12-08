@@ -81,6 +81,55 @@ test('web history identifies historical output refusals without changing payment
   assert.equal(mapRecentGenerationRecordToWeb(recentRecord()).message, 'Provider queued');
 });
 
+test('HappyWan browser job readers retain replay settings and customer data while hiding old transport diagnostics', () => {
+  const guide = 'https://media.maxvideoai.com/approved-guide.mp4';
+  const original = 'https://media.maxvideoai.com/approved-source.mp4';
+  const inputs = [
+    { kind: 'video', slotId: 'video_url', url: original, assetId: 'source' },
+    { kind: 'video', slotId: 'reference_video_urls', url: guide, assetId: 'guide' },
+  ];
+  const settings = {
+    schemaVersion: 1, surface: 'video', inputMode: 'extend',
+    core: { durationSec: 5, resolution: '720p', audio: true },
+    refs: { inputs },
+    advanced: { extraInputValues: { reference_video_urls: [guide], transportHint: 'fal.ai' } },
+  };
+  for (const engineId of ['happywan', 'happywan-prime']) {
+    const record = recentRecord({
+      engine_id: engineId, status: 'running', message: 'Fal queued the upstream task.', provider: 'fal',
+      pricing_snapshot: { totalCents: 180, currency: 'USD', meta: { provider_cost_source: 'fal_happywan_catalog_test' } } as RecentGenerationRecord['pricing_snapshot'],
+      settings_snapshot: { ...settings, falQueueReceipt: { provider: 'fal', statusUrl: 'https://queue.fal.run/mock' } },
+    });
+    const observation = {
+      stage: 'processing', providerPercent: { value: 31, source: 'provider', provider: 'fal' },
+      checkedAt: 10_000, degraded: false,
+    } as const;
+    const listed = mapRecentGenerationRecordToWeb(record);
+    const detailed = mapGenerationStatusRecordToWeb(record as GenerationStatusRecord, { observation });
+    assert.equal(listed.jobId, record.job_id);
+    assert.equal(listed.paymentStatus, 'paid_wallet');
+    assert.deepEqual(listed.pricingSnapshot, { totalCents: 180, currency: 'USD' });
+    assert.deepEqual(detailed.pricing, listed.pricingSnapshot);
+    assert.deepEqual(detailed.observation, { ...observation, providerPercent: { value: 31, source: 'provider' } });
+    assert.deepEqual(listed.settingsSnapshot, {
+      ...settings,
+      advanced: { extraInputValues: { reference_video_urls: [guide] } },
+    });
+    assert.deepEqual(detailed.settingsSnapshot, listed.settingsSnapshot);
+    const replay = detailed.settingsSnapshot as typeof settings;
+    assert.deepEqual(snapshotReferenceInputs(replay.refs, getFalEngineById(engineId)!.engine, 'extend'), inputs);
+
+    const failedRecord = { ...record, status: 'failed', message: 'Fal task returned diagnostics for an upstream account.' };
+    for (const projected of [
+      listed, detailed, mapRecentGenerationRecordToWeb(failedRecord),
+      mapGenerationStatusRecordToWeb(failedRecord as GenerationStatusRecord),
+    ]) {
+      assert.doesNotMatch(JSON.stringify(projected), /\bfal(?:[._-]|\b)|falQueueReceipt|acct_private|provider-private/i);
+      assert.ok(projected.message);
+    }
+  }
+});
+
 test('recent agent reads are user-scoped, filtered, and capped to fifty items', async () => {
   const calls: Array<{ sql: string; params?: ReadonlyArray<unknown> }> = [];
   const result = await listRecentGenerations({

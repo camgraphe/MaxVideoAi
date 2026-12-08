@@ -1,3 +1,4 @@
+import type { JobMediaReadAccess } from '@/lib/media-read-access';
 import type { ImageDisplay } from '@/lib/image-display';
 import type { GenerationObservation } from '@/lib/generation-observation';
 import type { Job } from '@/types/jobs';
@@ -6,6 +7,7 @@ export type GroupSource = 'active' | 'history';
 export type GroupMemberSource = 'render' | 'job';
 
 export interface GroupMemberSummary {
+  mediaReadAccess?: JobMediaReadAccess;
   id: string;
   jobId?: string;
   localKey?: string;

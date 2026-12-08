@@ -273,6 +273,42 @@ test('catalog applies the requested result limit after capability filtering', as
   assert.deepEqual(models.map((model) => model.id), ['video-1', 'video-2', 'video-3']);
 });
 
+test('catalog places executable HappyWan variants before Wan 3 and preserves exact lookup', async () => {
+  const source = realRegistryDeps('test-fal-key');
+  const engines = await source.listEngines();
+  const ids = ['kling-3-pro', 'wan-3', 'kling-3-standard', 'happywan-prime', 'happywan', 'wan-3-prime'];
+  const catalog = {
+    ...source,
+    listEngines: async () => ids.map((id) => engines.find((entry) => entry.id === id)!),
+  };
+  const models = await listAgentModels({ mode: 't2v', limit: 5 }, catalog);
+  assert.deepEqual(models.map((model) => model.id),
+    ['kling-3-pro', 'happywan', 'happywan-prime', 'wan-3', 'kling-3-standard']);
+  assert.deepEqual((await listAgentModels({ id: 'wan-3', mode: 't2v' }, catalog)).map((model) => model.id), ['wan-3']);
+});
+
+test('both HappyWan variants match 45 seconds in every mode, including source-timed Modify', async () => {
+  const expected = new Set(['happywan', 'happywan-prime']);
+  const catalog = realRegistryDeps('test-fal-key');
+  for (const mode of ['t2v', 'i2v', 'ref2v', 'v2v', 'extend'] as const) {
+    const matching = (await listAgentModels({ mode, maxDurationSec: 45 }, catalog))
+      .filter((model) => expected.has(model.id));
+    assert.deepEqual(new Set(matching.map((model) => model.id)), expected, mode);
+    assert.ok(matching.every((model) => model.maxDurationSec === 45));
+    assert.ok(!(await listAgentModels({ mode, maxDurationSec: 46 }, catalog)).some((model) => expected.has(model.id)));
+  }
+});
+
+test('HappyWan discovery reflects image guide fields in each mode', async () => {
+  const ids = ['happywan', 'happywan-prime'];
+  const catalog = realRegistryDeps('test-fal-key');
+  for (const mode of ['t2v', 'i2v', 'ref2v', 'v2v', 'extend'] as const) {
+    const matches = await listAgentModels({ mode, referenceImages: true }, catalog);
+    const matchingIds = matches.filter(({ id }) => ids.includes(id)).map(({ id }) => id);
+    assert.deepEqual(matchingIds, mode === 't2v' ? [] : ids, mode);
+  }
+});
+
 test('catalog mirrors real execution gates for newly registered video models', { concurrency: false }, async () => {
   const extendedEnv = ENV as typeof ENV & { SEEDANCE_2_5_LAS_ENABLED?: string };
   const original = {

@@ -1,0 +1,124 @@
+{
+  "models": {
+    "happywan": {
+      "assets": [
+        {
+          "id": "happywan-prompt-guide",
+          "display": {
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34.webp",
+            "sha256": "204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34",
+            "width": 768,
+            "height": 432
+          },
+          "sourceSha256": "ef193aecadc40a029830e4014dd729f3a9965ece89d0f763bf66fa8d598a79df",
+          "video": {
+            "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/cf485488420d0790505204b74cf2a674061e6f532fe07f761244dfca586b7049.mp4",
+            "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34.webp",
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 22.058,
+            "audio": true
+          },
+          "prompt": "TITLE: LAST COIN\n\nCreate a 22-second, 16:9 live-action short set in a nearly empty roadside diner outside Tucumcari, New Mexico, just after sunset in 1989. This is the last evening before the owner shuts it down. Tell the story through a choice we can see. Let the performances and the sound decide how the film cuts. \n\nMara, an adult woman in her thirties with close-cropped dark curls and a faded blue denim jacket, arrives with a half-packed cardboard box. Ed, the older man behind the counter, looks exhausted. He has already taken off his apron. He slides the diner keys toward her and says, quietly, “I turned the sign off.” The thin scrape of the keys carries in the quiet room. Mara puts the box down. A scuffed quarter glints in her palm. She crosses to the old jukebox and puts it in. Give her the briefest pause before she presses the button. A needle catches, then an original, unrecognizable few bars of soft pedal steel and upright bass begin.\n\nEd asks, “One last song?” Mara catches his eye and replies, “First one.” She picks up the keys. Finish outside and see their small silhouettes in the window as an unlettered red neon ring comes back on, warming the otherwise blue frontage. The red in the glass should make the last image feel like a decision, not a decorative light effect.\n\nWarm tungsten where the diner is lit, real desert-blue dusk through the windows, worn ruby vinyl and tobacco-colored chrome, 35mm spherical film. Human-scale camerawork, held reactions, two recognizable faces throughout. English dialogue with natural American voices and clean lip sync, original instrumentals only, practical sounds under the scene. The opening, decision, and payoff should read with sound off as well. No subtitles, readable branding, or graphic title."
+        },
+        {
+          "id": "happywan-wrong-roar",
+          "display": {
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/b54f695832b25ab1e9a183cce419d858446d6ad35ec40daf71f093e794996f27.webp",
+            "sha256": "b54f695832b25ab1e9a183cce419d858446d6ad35ec40daf71f093e794996f27",
+            "width": 768,
+            "height": 432
+          },
+          "sourceSha256": "e74b7f309b75204e4c8daaf5eb1d3ec24df527fe10b600f839b5e2ad6391789c",
+          "video": {
+            "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/892c6b8adb24bad76e8763be187a97d2e7a38cc0de5f9193affd1167e9af5f8f.mp4",
+            "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/b54f695832b25ab1e9a183cce419d858446d6ad35ec40daf71f093e794996f27.webp",
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 27.05,
+            "audio": true
+          },
+          "prompt": "TITLE: THE WRONG ROAR\n\nCreate a complete 27-second animated family short, 16:9. An original premium 3D feature-animation world, with expressive acting, clean silhouettes and the texture of hand-painted sculpted sets. Tell a simple character story through slapstick, then leave room for a tender reaction. Decide the cuts from the action, not a numbered shot schedule.\n\nNibs is a tiny, round terracotta gargoyle with soft round cheeks, enormous amber eyes, stubby horns, and two wings a little too big for his body. His first job is to guard the corner of an Art Deco rooftop above a modern American city. The sunrise is apricot and violet. A single fledgling pigeon is on the broad ledge. Nibs takes his job very seriously. He plants his feet and tries his biggest, fiercest roar. A tiny hiccup comes out. His wings pop open; one wing catches the loose end of a drying scarf. The scarf flips over his head. He tries to pull it off with dignity, steps on his own tail, and lands sitting with his feet in the air. Let the little bird tilt its head and study him.\n\nA strong gust sends the fledgling skittering toward the edge. For once Nibs stops worrying how he looks. He belly-slides across the ledge, stretches one oversized wing flat, and catches the bird like a soft scoop. Make the save and the contact unmistakable. The baby pigeon peeks out, then nestles in. Nibs tries to put his guard face back on. It melts into a smile. After a little pause he whispers, “I meant to do that.” His second hiccup makes them both blink.\n\nDistinct original characters and consistent proportions. Moves feel springy and specific rather than random. Begin with a big city scale and get close for the fumbles and the rescue. Material detail in terracotta, worn rooftop tiles and the little bird's fluffy feathers. Use funny cloth and wing sounds, soft feet, the sudden hush just before the catch, and a gentle original musical ending. One short line in natural American English. No subtitles, logos, credits, franchise characters or title on screen."
+        }
+      ],
+      "create": {
+        "filmId": "soft-capture",
+        "sourceSha256": "91d544b7c7481b105dba3eb7f5945d71d4409784cb2ea5e15a9add89c6cf3aac",
+        "frames": [
+          {
+            "id": "soft-01",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/3f4aea759cdacd03096cac0ea263a1e53044c716a8ca02c76f28365c922e2d16.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "3f4aea759cdacd03096cac0ea263a1e53044c716a8ca02c76f28365c922e2d16",
+            "frameIndex": 30
+          },
+          {
+            "id": "soft-02",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/3dbb3e8233044b885de3348327c558ba1b8ebe20378c03ac16b28eccde4cb34b.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "3dbb3e8233044b885de3348327c558ba1b8ebe20378c03ac16b28eccde4cb34b",
+            "frameIndex": 215
+          },
+          {
+            "id": "soft-03",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/477b7dd9735e04ed08d4d206a20363b0c8617f1d20da8e893137ede024efc6c2.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "477b7dd9735e04ed08d4d206a20363b0c8617f1d20da8e893137ede024efc6c2",
+            "frameIndex": 392
+          },
+          {
+            "id": "soft-04",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/03f5bcf136bf9688ed6745768495304fa4563bee41b6d5ca5974843bb26e6fca.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "03f5bcf136bf9688ed6745768495304fa4563bee41b6d5ca5974843bb26e6fca",
+            "frameIndex": 740
+          },
+          {
+            "id": "soft-05",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/8a4fe4fd1900a2175ed7ecfad22c73256a368ff3895d1f18ac05edf76fb0b2b7.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "8a4fe4fd1900a2175ed7ecfad22c73256a368ff3895d1f18ac05edf76fb0b2b7",
+            "frameIndex": 875
+          },
+          {
+            "id": "soft-06",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/2a5e62cf5e05280fc02b5c3433fda34d9b9e71972609cb0079b7fcf0f8541245.webp",
+            "width": 480,
+            "height": 270,
+            "sha256": "2a5e62cf5e05280fc02b5c3433fda34d9b9e71972609cb0079b7fcf0f8541245",
+            "frameIndex": 1012
+          }
+        ]
+      }
+    },
+    "happywan-prime": {
+      "assets": [
+        {
+          "id": "happywan-prime-prompt-guide",
+          "display": {
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f.webp",
+            "sha256": "3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f",
+            "width": 768,
+            "height": 432
+          },
+          "sourceSha256": "2881ce7c74b7348c431c9fd39dce29cc72775355dac1afb946f5760bcb8a75fa",
+          "video": {
+            "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/be433da756eb5ed18817b73db185f7fc9f9e0ec0281d396c736c5a714201ce45.mp4",
+            "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f.webp",
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 28.053,
+            "audio": true
+          },
+          "prompt": "TITLE: RUNAWAY SUN\n\nMake an original 28-second live-action urban action short in 16:9. Present-day San Francisco, bright late-afternoon sun, a steep city street during a handmade art parade. Give an absurd practical object the physical weight and presence of a blockbuster set piece. Let the characters’ reactions and the changing distance do the cutting. The audience should always know what the runaway object is headed toward.\n\nAn eight-metre gold sun sculpture with hammered copper rays is on its side on a low wheeled parade rig. A big, grinning hand-painted face on the hub remains visible as it rolls. A moment after we see an adult drummer step out with one earphone in, the sun gets loose and starts down the street. Its metal rays shiver; its shadow sweeps through the shop fronts. Street-level camera beside Lena, an adult parade fabricator in electric-blue workwear, as she sees the drummer in the sun's path. Establish both people and the downhill direction clearly.\n\nLena runs alongside the accelerating sun, cuts across its long shadow and pulls the drummer behind the tall stone corner of a building. The whole gilded face flashes almost at arm's length past the camera and rolls straight through a wall of oversized tissue-paper parade flowers. A warm explosion of petals briefly fills the sky; the rig comes to rest beyond the flower wall. Keep the two adults unharmed. Give them a beat to breathe. The drummer peeks around the stone corner and says, “Is that ours?” Lena watches a petal land on her sleeve. “It was.”\n\nModern, bold physical action with daylight clarity. Sun-faded pastel San Francisco facades, hard blue shadows, yellow metal and saturated hand-dyed paper. Use at least one wide view that shows the slope and the real scale, then get close to faces, hands and shaking metal. Real human performances, American English dialogue with natural lip sync. Let rattling wheels become a rhythm, then a short hush at the rescue, then a papery roar. Use original music sparingly. No text overlays, logos, subtitles, cape or franchise imagery."
+        }
+      ]
+    }
+  },
+  "previewSizes": {}
+}

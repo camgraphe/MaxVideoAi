@@ -1,6 +1,7 @@
 import {z} from 'zod';
 import {promptWorkflowSchema,promptWorkflows} from './session';
 import {toolAssetRefSchema} from '@/lib/toolbox/contract';
+import {MAX_GENERATION_REFERENCES} from '@/lib/generation-reference-limits';
 import {studioAssistantModelSchema,type StudioAssistanceStatus,type AssistanceNextAction} from '@/lib/studio/assistance-contract';
 import {PROMPT_ASSISTANCE_TEXT_MAX_CHARS} from './limits';
 import {promptReferenceLocationSchema,promptAnalysisRequestSchema} from './analysis-request';
@@ -14,7 +15,7 @@ export const promptAssistanceDraftSchema = z.object({
   target:z.enum(['prompt','script','lyrics']), text:z.string().max(PROMPT_ASSISTANCE_TEXT_MAX_CHARS),
   settings:z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]*$/).max(80),setting).refine(value=>Object.keys(value).length<=60),
   readOnlyText:z.object({negativePrompt:z.string().max(5000).optional(),lyrics:z.string().max(3500).optional()}).strict().optional(),
-  references:z.array(promptReferenceLocationSchema.extend({label:z.string().max(40),ref:toolAssetRefSchema.nullable()})).max(60),
+  references:z.array(promptReferenceLocationSchema.extend({label:z.string().max(40),ref:toolAssetRefSchema.nullable()})).max(MAX_GENERATION_REFERENCES),
 }).strict().refine(value=>!value.workflow||(promptWorkflows[value.surface] as readonly string[]).includes(value.workflow),'Workflow does not belong to this generator.');
 // Navigation hints describe visible controls only. Media admission still uses draft.references.
 const pickerRole = z.enum(['image', 'startImage', 'endImage', 'guideImage', 'mask', 'video', 'sourceVideo', 'audio']);

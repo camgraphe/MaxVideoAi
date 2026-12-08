@@ -1,9 +1,9 @@
 import Image from 'next/image';
-import type { ModelCinematicContent } from '../_lib/model-page-cinematic-content';
+import type { ModelCinematicExamplesContent } from '../_lib/model-page-cinematic-content';
+import { isCinematicPreviewMediaUrl } from '../_lib/model-page-cinematic-editorial-review';
 import type { CinematicShotStill } from '../_lib/model-page-cinematic-media';
 
-type Workflow = NonNullable<ModelCinematicContent['workflows']>['items'][number];
-type Breakdown = NonNullable<Workflow['shotBreakdown']>;
+type Breakdown = NonNullable<ModelCinematicExamplesContent['createBreakdown']>;
 
 export function ModelCinematicShotBreakdown({ copy, frames }: {
   copy: Breakdown;
@@ -16,7 +16,7 @@ export function ModelCinematicShotBreakdown({ copy, frames }: {
       const frame = frames[index];
       return <li key={shot.id}><figure>
         <Image src={frame.url} width={frame.width} height={frame.height} alt="" aria-hidden="true"
-          sizes="(min-width: 1200px) 18vw, 176px" loading="lazy" />
+          sizes="(min-width: 1200px) 18vw, 176px" loading="lazy" unoptimized={isCinematicPreviewMediaUrl(frame.url)} />
         <figcaption><strong>{shot.title}</strong><span>{shot.detail}</span></figcaption>
       </figure></li>;
     })}</ol>

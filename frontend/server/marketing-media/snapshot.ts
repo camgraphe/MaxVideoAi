@@ -11,6 +11,8 @@ import { sanitizePublicVideoPricingSnapshot } from './public-pricing';
 type RecordValue = Record<string, unknown>;
 export const MARKETING_PUBLICATION_IMPORT_SCHEMA = 'maxvideoai-marketing-publication/v1';
 export const BYTEPLUS_MARKETING_SCHEMA = 'maxvideoai-byteplus-marketing/v1';
+export const HAPPYWAN_EXAMPLE_IMPORT_SCHEMA = 'maxvideoai-happywan-example/v1';
+export const HAPPYWAN_REVIEWED_EXAMPLE_EVIDENCE_SHA256 = '044c909faf6b0cecf6c1e876c53aa894fde678933c6a50ab106c588c1440d249';
 export type MarketingSource = { job: RecordValue; output?: RecordValue | null; poster_url?: string | null };
 export type MarketingCopyPlan = {
   videoId: string;

@@ -4,7 +4,9 @@ import type { ExternalReferenceProof } from './external-fal-import/reference-cop
 import { upsertJobOutputs } from './media-library/job-outputs';
 import { EXTERNAL_FAL_IMPORT_ORIGIN } from './app-job-origin';
 import { klingV4ImportSettings, isKlingExternalFalImport } from './external-fal-import/kling-v4';
+import { happyWanImportSettings, isHappyWanExternalFalImport } from './external-fal-import/happywan';
 import { externalFalImportPlan, importDigest, parseExternalFalImport, type ExternalFalImport } from './external-fal-import/contract';
+import { ownedMediaStorageKeyForUrl } from './storage-read';
 
 export type ImportAsset = { preview_url?: string | null; id: string; public_id: string; user_id: string; kind: string; url: string; thumb_url: string | null;
   mime_type: string | null; width: number | null; height: number | null; size_bytes: number | string | null;
@@ -16,6 +18,13 @@ export type ImportEvidence = { referenceProofs?: ExternalReferenceProof[]; provi
 type VerifiedImport = { input: ExternalFalImport; actorUserId: string; assets: ImportAsset[]; evidence: ImportEvidence;
   plan: ReturnType<typeof externalFalImportPlan>; planSha256: string; migrationReady: boolean };
 const verifiedPlans = new WeakSet<VerifiedImport>();
+const engineLabels: Record<ExternalFalImport['engineId'], string> = {
+  'flux-3-max': 'FLUX 3 Max',
+  'kling-v4': 'Kling 4.0',
+  'kling-v4-flash': 'Kling 4.0 Flash',
+  happywan: 'HappyWan',
+  'happywan-prime': 'HappyWan Prime',
+};
 function stableAssetFacts(assets: ImportAsset[]) {
   return assets.map(({ source_job_id: _job, source_output_id: _output, ...facts }) => facts);
 }
@@ -58,11 +67,15 @@ async function loadAssets(input: ExternalFalImport, executor: QueryExecutor, loc
     source_job_id,source_output_id,status,deleted_at FROM media_assets WHERE public_id=ANY($1::text[]) ${lock ? 'FOR UPDATE' : ''}`, [ids]);
   const ordered = ids.map(id => rows.find(row => row.public_id === id));
   if (ordered.some(row => !row || row.user_id !== input.ownerUserId || row.status !== 'ready' || row.deleted_at)) throw new Error('IMPORT_ASSET_OWNER_OR_READINESS_MISMATCH');
-  if (ordered[0]!.kind !== 'video' || input.references.some(ref => ordered.find(row => row?.public_id === ref.assetId)!.kind !== (isKlingExternalFalImport(input) && 'kind' in ref ? ref.kind : 'image'))) throw new Error('IMPORT_ASSET_KIND_MISMATCH');
+  if (ordered[0]!.kind !== 'video' || input.references.some(ref => ordered.find(row => row?.public_id === ref.assetId)!.kind !== ('kind' in ref ? ref.kind : 'image'))) throw new Error('IMPORT_ASSET_KIND_MISMATCH');
   for (const row of ordered) {
     for (const value of [row!.url, ...(row!.thumb_url ? [row!.thumb_url] : []), ...(isKlingExternalFalImport(input) && row!.preview_url ? [row!.preview_url] : [])]) {
       const url = new URL(value);
-      if (url.protocol !== 'https:' || url.hostname !== 'media.maxvideoai.com' || url.search || url.hash || url.username || url.password) throw new Error('IMPORT_DURABLE_MEDIA_REQUIRED');
+      const configuredOwnedStorage = isHappyWanExternalFalImport(input) && url.protocol === 'https:'
+        && ownedMediaStorageKeyForUrl({ url: value, userId: input.ownerUserId });
+      if ((!configuredOwnedStorage && url.origin !== 'https://media.maxvideoai.com') || url.search || url.hash || url.username || url.password) {
+        throw new Error('IMPORT_DURABLE_MEDIA_REQUIRED');
+      }
     }
   }
   if (!ordered[0]!.thumb_url) throw new Error('IMPORT_POSTER_REQUIRED');
@@ -123,6 +136,9 @@ function settingsForImport(verified: VerifiedImport) {
     ...(isKlingExternalFalImport(input) ? { media: input.media, display: evidence.display } : {}), billing: 'external-no-maxvideoai-charge' };
   if (isKlingExternalFalImport(input)) return { schemaVersion: 1, surface: 'video', engineId: input.engineId, inputMode: input.mode,
     origin: EXTERNAL_FAL_IMPORT_ORIGIN, ...klingV4ImportSettings(input, assets), externalImport };
+  if (isHappyWanExternalFalImport(input)) return { schemaVersion: 1, surface: 'video', engineId: input.engineId,
+    engineLabel: engineLabels[input.engineId], inputMode: input.mode, origin: EXTERNAL_FAL_IMPORT_ORIGIN,
+    ...happyWanImportSettings(input, assets, evidence.referenceProofs ?? []), externalImport };
   const provider = input.providerInput;
   const refs = input.references.map(ref => assets.find(asset => asset.public_id === ref.assetId)!);
   return { schemaVersion: 1, surface: 'video', engineId: input.engineId, inputMode: input.mode, prompt: provider.prompt,
@@ -164,12 +180,16 @@ export async function applyExternalFalImport(verified: VerifiedImport, options: 
   }
   const snapshot = settingsForImport(verified);
   const video = verified.evidence.video;
+  // HappyWan Edit inherits source timing. Only the legacy display column needs an integer.
+  const jobDurationSec = isHappyWanExternalFalImport(input) && input.mode === 'v2v'
+    ? Math.round(video.mediaFacts.durationSec)
+    : snapshot.core.durationSec;
   await executor.query(`INSERT INTO app_jobs(job_id,user_id,surface,engine_id,engine_label,duration_sec,prompt,thumb_url,video_url,preview_video_url,
     aspect_ratio,has_audio,provider,provider_job_id,status,progress,settings_snapshot,visibility,indexable,provisional,
     payment_status,final_price_cents,pricing_snapshot,cost_breakdown_usd,currency)
     VALUES ($1,$2,'video',$3,$12,$4,$5,$6,$7,$13,$8,$9,'fal',$10,'completed',100,$11::jsonb,'private',false,false,
-      'external_not_billed',NULL,NULL,NULL,NULL)`, [plan.jobId,input.ownerUserId,input.engineId,snapshot.core.durationSec,
-    input.providerInput.prompt ?? '',assets[0].thumb_url,assets[0].url,snapshot.core.aspectRatio,video.hasAudio,input.providerRequestId,JSON.stringify(snapshot),input.engineId === 'kling-v4-flash' ? 'Kling 4.0 Flash' : input.engineId === 'kling-v4' ? 'Kling 4.0' : 'FLUX 3 Max',isKlingExternalFalImport(input) ? input.media.preview.url : null]);
+      'external_not_billed',NULL,NULL,NULL,NULL)`, [plan.jobId,input.ownerUserId,input.engineId,jobDurationSec,
+    input.providerInput.prompt ?? '',assets[0].thumb_url,assets[0].url,snapshot.core.aspectRatio,video.hasAudio,input.providerRequestId,JSON.stringify(snapshot),engineLabels[input.engineId],isKlingExternalFalImport(input) ? input.media.preview.url : null]);
   await upsertJobOutputs([{ id: outputId, jobId: plan.jobId, userId: input.ownerUserId, kind: 'video', url: assets[0].url,
     storageUrl: assets[0].url, thumbUrl: assets[0].thumb_url, previewUrl: isKlingExternalFalImport(input) ? input.media.preview.url : null, mimeType: 'video/mp4',
     width: video.width, height: video.height, durationSec: video.mediaFacts.durationSec, position: 0, status: 'ready',

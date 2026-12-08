@@ -1,6 +1,7 @@
 import { GetObjectCommand, HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createHash } from 'node:crypto';
+import { EDITORIAL_OWNED_MEDIA_PREFIX } from '@/lib/media-read-access';
 import { isStorageKeyWithinUserPrefix } from './storage-keys';
 
 const S3_BUCKET = (process.env.S3_BUCKET || '').trim();
@@ -135,10 +136,14 @@ const OWNED_MEDIA_STORAGE_PREFIXES = [
   'renders',
   'files',
 ] as const;
+export { EDITORIAL_OWNED_MEDIA_PREFIX };
 
 export function isOwnedMediaStorageKey(params: { key: string; userId: string }): boolean {
   if (!params.key || !params.userId) return false;
   const contentOwner = createHash('sha256').update(params.userId).digest('hex').slice(0, 32);
+  if (isStorageKeyWithinUserPrefix({
+    key: params.key, prefix: EDITORIAL_OWNED_MEDIA_PREFIX, userId: contentOwner,
+  })) return true;
   return OWNED_MEDIA_STORAGE_PREFIXES.some((prefix) =>
     isStorageKeyWithinUserPrefix({ key: params.key, prefix, userId: params.userId })
     || isStorageKeyWithinUserPrefix({ key: params.key, prefix: `${prefix}/by-content`, userId: contentOwner }),

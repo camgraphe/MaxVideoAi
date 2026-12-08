@@ -1,8 +1,9 @@
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { getWorkspaceKlingV4ActiveAssets, getWorkspaceKlingV4MediaError } from './workspace-kling-v4-media';
 import type { KlingElementState } from '@/components/KlingElementsBuilder';
 import { filterVideoOperationValues } from '@/lib/video-operation';
-import type { EngineCaps, Mode, PreflightRequest } from '@/types/engines';
+import type { EngineCaps, Mode, PreflightClientRequest } from '@/types/engines';
 import type { FormState } from './workspace-form-state';
 import type { ReferenceAsset } from './workspace-assets';
 import { buildKlingElementsPayload, buildWorkspacePreflightInputs, omitUnusedMiddleFrameTime } from './workspace-generation-inputs';
@@ -24,7 +25,7 @@ export type WorkspacePreflightRequestOptions = {
 export function buildWorkspacePreflightRequest({
   form, selectedEngine, submissionMode, effectiveDurationSec, supportsAudioToggle,
   voiceControlEnabled, inputAssets, klingElements = [], memberTier,
-}: WorkspacePreflightRequestOptions): PreflightRequest {
+}: WorkspacePreflightRequestOptions): PreflightClientRequest {
   const isKlingV4 = isKlingV4FalQueueEngineId(selectedEngine.id);
   const elements = isKlingV4 ? buildKlingElementsPayload({
     selectedEngineId: selectedEngine.id, submissionMode, supportsKlingV3Controls: false, klingElements,
@@ -70,18 +71,14 @@ export function buildWorkspacePreflightRequest({
     ? Number(durationSeconds[1])
     : form.durationOption;
 
-  return {
-    engine: form.engineId,
+  const shared: Omit<PreflightClientRequest, 'engine' | 'mode' | 'durationSec' | 'durationOption'> = {
     ...(form.operation ? { operation: form.operation } : {}),
-    mode: submissionMode,
     ...((form.operation === 'flux-draft-enhance' || (form.engineId === 'luma-ray-3-2' && submissionMode === 'extend')) && form.extraInputValues.source_job_id ? {sourceJobId:String(form.extraInputValues.source_job_id),...(form.extraInputValues.source_output_id ? {sourceOutputId:String(form.extraInputValues.source_output_id)} : {})} : {}),
-    durationSec: effectiveDurationSec,
-    ...(durationOption !== undefined && durationOption !== null ? { durationOption } : {}),
     ...(shouldSendResolution
-      ? { resolution: form.resolution as PreflightRequest['resolution'] }
+      ? { resolution: form.resolution as PreflightClientRequest['resolution'] }
       : {}),
     ...(shouldSendAspectRatio
-      ? { aspectRatio: form.aspectRatio as PreflightRequest['aspectRatio'] }
+      ? { aspectRatio: form.aspectRatio as PreflightClientRequest['aspectRatio'] }
       : {}),
     ...(shouldSendFps ? { fps: form.fps } : {}),
     ...(!isKlingV4 ? { seedLocked: Boolean(form.seedLocked), loop: form.loop } : {}),
@@ -91,5 +88,15 @@ export function buildWorkspacePreflightRequest({
     ...(Object.keys(extraInputValues).length ? { extraInputValues } : {}),
     ...(elements?.ok && elements.klingElementsPayload ? { elements: elements.klingElementsPayload } : {}),
     user: { memberTier },
+  };
+  if (isHappyWanEngineId(form.engineId) && submissionMode === 'v2v') {
+    return { ...shared, engine: form.engineId, mode: 'v2v' };
+  }
+  return {
+    ...shared,
+    engine: form.engineId,
+    mode: submissionMode,
+    durationSec: effectiveDurationSec,
+    ...(durationOption !== undefined && durationOption !== null ? { durationOption } : {}),
   };
 }

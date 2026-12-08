@@ -6,6 +6,7 @@ import path from 'node:path';
 
 import { query } from '@/lib/db';
 import { PRIVATE_DERIVATIVE_WRITE, readVideoDerivativeSource } from './video-derivative-source';
+import { privateVideoDerivativeWriteOptions } from './owned-private-video-output';
 import { normalizeMediaUrl } from '@/lib/media';
 import { ensureExecutableFfmpegPath } from '@/server/ffmpeg-runtime';
 import { isStorageConfigured, uploadFileBuffer } from '@/server/storage';
@@ -150,6 +151,7 @@ export async function ensureJobPreviewVideo(options: EnsureJobPreviewVideoOption
       prefix: 'renders/previews',
       fileName: `${options.jobId}-preview.mp4`,
       ...(source.privateRead || options.privateOutput ? PRIVATE_DERIVATIVE_WRITE : { cacheControl: PREVIEW_CACHE_CONTROL }),
+      ...privateVideoDerivativeWriteOptions(options.videoUrl, options.userId),
     });
     return normalizeMediaUrl(upload.url) ?? upload.url;
   } catch {

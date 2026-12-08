@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
 import { isTransactionQueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
 import { loadPricingPolicyOverridesWithExecutor } from '@/lib/pricing-rule-store';
-import { collectSellableManualTariffCoverage, collectEffectiveCustomerTariffBaseline } from '@/lib/pricing-audit/manual-tariff-coverage';
+import { collectEffectiveCustomerTariffBaseline } from '@/lib/pricing-audit/manual-tariff-coverage';
 import { insertPricingChangeEvent } from '@/server/pricing-admin/event-store';
 import { customerTariffsEnabledByCode, validateCustomerTariffCell } from './customer-tariff-store';
 import { assertLocalCustomerTariffReleaseReady, customerTariffScenarioHash, localTariffSourceStateHash,
   prepareLocalCustomerTariffRelease, localCustomerTariffBaseline, type LocalCustomerTariffRelease, type LocalTariffReleaseBindings } from './customer-tariff-release-evidence';
-import { computeCustomerTariffInitializationBaseline } from './customer-tariff-initialization-baseline';
+import { collectInitialCustomerTariffCoverage, computeCustomerTariffInitializationBaseline } from './customer-tariff-initialization-baseline';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 
@@ -25,7 +25,7 @@ export async function activateLocalCustomerTariffs(executor: TransactionQueryExe
   }
   if (!input.fingerprint || input.fingerprint !== input.release.report.fingerprint) throw new Error('Local cutover confirmation is stale.');
   assertLocalCustomerTariffReleaseReady(input.release, input.currentBindings);
-  const coverage = collectSellableManualTariffCoverage();
+  const coverage = collectInitialCustomerTariffCoverage();
   if (input.release.report.scenarioHash !== customerTariffScenarioHash(coverage.scenarios)
     || input.release.report.checkedScenarios !== coverage.scenarios.length) throw new Error('Complete current model coverage changed.');
   const [state] = await executor.query<{ revision: string; active: boolean }>(

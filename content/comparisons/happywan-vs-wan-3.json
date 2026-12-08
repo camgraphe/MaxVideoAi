@@ -1,0 +1,204 @@
+{
+  "slug": "happywan-vs-wan-3",
+  "en": {
+    "meta": {
+      "title": "HappyWan vs Wan 3 | Duration, references and pricing",
+      "description": "Compare HappyWan and Wan 3 for video length, mixed references, first and last frames, editing and extension. Check pricing for each setup."
+    },
+    "heroIntro": "HappyWan supports new clips up to 45 seconds. Wan 3 supports new clips up to 30 seconds. Both have frame-guided generation, mixed references, editing and extension.",
+    "decisionSummary": "Choose HappyWan if your brief requires more than 30 seconds in one generation or a bigger reference set. Choose Wan 3 for a shorter setup that already works with its controls.",
+    "decisionLinks": [
+      {
+        "href": "/ai-video-engines/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      },
+      {
+        "href": "/models/wan-3",
+        "label": "Wan 3"
+      }
+    ],
+    "quickVerdict": {
+      "title": "Start from the duration and inputs",
+      "body": "Choose HappyWan if your brief requires more than 30 seconds in one generation or a bigger reference set. Choose Wan 3 for a shorter setup that already works with its controls."
+    },
+    "topCards": [
+      {
+        "title": "Video and audio references",
+        "body": "HappyWan accepts up to 50 images, 10 video clips and 10 audio clips in Reference. Wan 3 accepts up to 10 images, 5 video clips and 5 audio clips. Each has its own input timing limits."
+      },
+      {
+        "title": "Frame-guided direction",
+        "body": "Both let you shape the opening and closing frames. Choose a mode according to whether your media must appear at the ends or guide the new scene throughout."
+      }
+    ],
+    "primaryLinksTitle": "Model pages and examples",
+    "primaryLinks": [
+      {
+        "href": "/examples/happywan",
+        "label": "HappyWan gallery"
+      },
+      {
+        "href": "/examples/wan",
+        "label": "Wan gallery"
+      },
+      {
+        "href": "/ai-video-engines/happywan-vs-happywan-prime",
+        "label": "HappyWan vs HappyWan Prime"
+      },
+      {
+        "href": "/ai-video-engines/happy-horse-1-1-vs-happywan",
+        "label": "Happy Horse 1.1 vs HappyWan"
+      },
+      {
+        "href": "/pricing",
+        "label": "Review model prices"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "Can I use the same Wan 3 setup in HappyWan?",
+          "answer": "Check the input types and timing before transferring a setup. Wan 3 allows an eligible document or public webpage as context in its reference workflow. The HappyWan workspace exposes image, video and audio references."
+        },
+        {
+          "question": "How do I compare prices for the same shot?",
+          "answer": "Use both models at the same duration, resolution and audio setting if available. The workspace shows the current quote for the exact mode and inputs before generating."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "meta": {
+      "title": "HappyWan vs Wan 3 | Durée, références et tarifs",
+      "description": "Comparez HappyWan et Wan 3 sur la durée, les références mixtes, les images de début et de fin, la retouche, le prolongement et les tarifs."
+    },
+    "heroIntro": "HappyWan crée des clips jusqu’à 45 secondes. Wan 3 monte à 30 secondes. Tous deux acceptent des images de début et de fin, des références mixtes, la retouche et le prolongement.",
+    "decisionSummary": "Choisissez HappyWan si le brief demande plus de 30 secondes par génération ou davantage de références. Choisissez Wan 3 si vos réglages pour un clip plus court vous conviennent déjà.",
+    "decisionLinks": [
+      {
+        "href": "/fr/comparatif/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      },
+      {
+        "href": "/fr/modeles/wan-3",
+        "label": "Wan 3"
+      }
+    ],
+    "quickVerdict": {
+      "title": "Partir de la durée et des sources",
+      "body": "Choisissez HappyWan si le brief demande plus de 30 secondes par génération ou davantage de références. Choisissez Wan 3 si vos réglages pour un clip plus court vous conviennent déjà."
+    },
+    "topCards": [
+      {
+        "title": "Références vidéo et audio",
+        "body": "HappyWan accepte jusqu’à 50 images, 10 vidéos et 10 audios en mode Références. Wan 3 accepte jusqu’à 10 images, 5 vidéos et 5 audios. Chaque modèle fixe ses limites de durée pour les sources."
+      },
+      {
+        "title": "Images de début et de fin",
+        "body": "Les deux modèles permettent de cadrer le début et la fin. Choisissez le mode selon que vos images doivent apparaître à ces extrémités ou guider toute la scène."
+      }
+    ],
+    "primaryLinksTitle": "Fiches modèles et exemples",
+    "primaryLinks": [
+      {
+        "href": "/fr/galerie/happywan",
+        "label": "Galerie HappyWan"
+      },
+      {
+        "href": "/fr/galerie/wan",
+        "label": "Galerie Wan"
+      },
+      {
+        "href": "/fr/comparatif/happywan-vs-happywan-prime",
+        "label": "HappyWan vs HappyWan Prime"
+      },
+      {
+        "href": "/fr/comparatif/happy-horse-1-1-vs-happywan",
+        "label": "Happy Horse 1.1 vs HappyWan"
+      },
+      {
+        "href": "/fr/tarifs",
+        "label": "Consulter les tarifs des modèles"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "Puis-je reprendre une configuration Wan 3 dans HappyWan ?",
+          "answer": "Vérifiez les formats et limites de durée des sources avant de transférer vos réglages. Wan 3 peut s’appuyer sur un document admissible ou une page publique. HappyWan propose des références image, vidéo et audio dans le studio."
+        },
+        {
+          "question": "Comment comparer le prix du même plan ?",
+          "answer": "Choisissez la même durée, la même résolution et les mêmes réglages audio quand ils sont disponibles. Le studio affiche le devis exact pour le mode et les sources sélectionnés avant de générer."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "HappyWan vs Wan 3 | Duración, referencias y precios",
+      "description": "Compara HappyWan y Wan 3 por duración, referencias mixtas, control de fotogramas, edición, extensión y precios."
+    },
+    "heroIntro": "HappyWan crea clips de hasta 45 segundos. Wan 3 llega a 30 segundos. Ambos permiten guiar el inicio y el final con imágenes, usar referencias mixtas, editar y extender.",
+    "decisionSummary": "Elige HappyWan si el guion necesita más de 30 segundos en una sola generación o más referencias. Elige Wan 3 si ya tienes un flujo de clips cortos que funciona con sus opciones.",
+    "decisionLinks": [
+      {
+        "href": "/es/comparativa/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      },
+      {
+        "href": "/es/modelos/wan-3",
+        "label": "Wan 3"
+      }
+    ],
+    "quickVerdict": {
+      "title": "Empezar por la duración y las referencias",
+      "body": "Elige HappyWan si el guion necesita más de 30 segundos en una sola generación o más referencias. Elige Wan 3 si ya tienes un flujo de clips cortos que funciona con sus opciones."
+    },
+    "topCards": [
+      {
+        "title": "Referencias de vídeo y audio",
+        "body": "HappyWan acepta hasta 50 imágenes, 10 vídeos y 10 audios en Referencias. Wan 3 acepta hasta 10 imágenes, 5 vídeos y 5 audios. Cada modelo fija sus límites de duración de entrada."
+      },
+      {
+        "title": "Fotogramas inicial y final",
+        "body": "Ambos modelos permiten guiar el inicio y el cierre. Elige el modo según si tus imágenes deben aparecer en esos puntos o guiar toda la escena."
+      }
+    ],
+    "primaryLinksTitle": "Páginas de modelo y ejemplos",
+    "primaryLinks": [
+      {
+        "href": "/es/galeria/happywan",
+        "label": "Galería de HappyWan"
+      },
+      {
+        "href": "/es/galeria/wan",
+        "label": "Galería de Wan"
+      },
+      {
+        "href": "/es/comparativa/happywan-vs-happywan-prime",
+        "label": "HappyWan vs HappyWan Prime"
+      },
+      {
+        "href": "/es/comparativa/happy-horse-1-1-vs-happywan",
+        "label": "Happy Horse 1.1 vs HappyWan"
+      },
+      {
+        "href": "/es/precios",
+        "label": "Consultar precios de los modelos"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "¿Puedo reutilizar los ajustes de Wan 3 en HappyWan?",
+          "answer": "Comprueba los tipos de archivo y su duración antes de trasladar los ajustes. Wan 3 admite un documento apto o una página pública como contexto. HappyWan ofrece referencias de imagen, vídeo y audio."
+        },
+        {
+          "question": "¿Cómo comparo el precio del mismo plano?",
+          "answer": "Usa la misma duración, resolución y ajustes de audio cuando estén disponibles. El espacio de trabajo muestra el presupuesto actual para el modo y los archivos elegidos antes de generar."
+        }
+      ]
+    }
+  }
+}

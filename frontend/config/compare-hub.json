@@ -1,9 +1,12 @@
 {
   "popularComparisons": [
+    { "left": "happywan", "right": "seedance-2-5", "tags": ["long", "reference", "4k"] },
     { "left": "flux-3-max", "right": "flux-3", "tags": ["flux", "audio", "controls"] },
     { "left": "minimax-h3", "right": "seedance-2-5", "tags": ["audio", "4k", "value"] },
     { "left": "seedance-2-5", "right": "wan-3", "tags": ["multishot", "audio", "trending"] },
     { "left": "minimax-h3-max", "right": "seedance-2-5", "tags": ["quality", "speed", "value"] },
+    { "left": "happywan", "right": "happywan-prime", "tags": ["controls", "speed", "audio"] },
+    { "left": "happywan", "right": "wan-3", "tags": ["reference", "long", "audio"] },
     { "left": "happy-horse-1-1", "right": "seedance-2-0", "tags": ["audio", "unified", "quality"] },
     { "left": "happy-horse-1-1", "right": "kling-3-pro", "tags": ["lipsync", "reference", "quality"] },
     { "left": "happy-horse-1-1", "right": "veo-3-1", "tags": ["audio", "cinematic", "quality"] },
@@ -77,6 +80,7 @@
     {
       "id": "cinematic",
       "pairs": [
+        { "left": "happywan", "right": "seedance-2-5" },
         { "left": "minimax-h3", "right": "seedance-2-5" },
         { "left": "seedance-2-5", "right": "wan-3" },
         { "left": "minimax-h3-max", "right": "seedance-2-5" },

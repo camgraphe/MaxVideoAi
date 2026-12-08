@@ -6,7 +6,7 @@ import { useAccessibleModal } from '@/components/ui/useAccessibleModal';
 import type { ExampleWatchDetail } from '@/lib/example-watch-detail';
 import { ExampleReaderContent } from './ExampleReaderContent';
 import { readerCopy } from './example-reader-copy';
-import type { ReaderNavigation } from './DiscoveryVideoPlayer.client';
+import { type ReaderNavigation } from './DiscoveryVideoPlayer.client';
 import styles, { ExampleReaderStyles } from './example-reader-styles';
 
 type Props = {
@@ -24,15 +24,17 @@ export default function ExampleReader({ id, locale, onClose, navigation, navigat
   const [retry, setRetry] = useState(0);
   const current = result?.id === id ? result : null;
   useEffect(() => {
-    const controller = new AbortController();
     setResult(null);
-    void fetch(`/api/examples/${encodeURIComponent(id)}`, { signal: controller.signal, cache: 'no-store' })
+    dialogRef.current?.scrollTo?.(0, 0);
+    const controller = new AbortController();
+    void fetch(`/api/examples/${encodeURIComponent(id)}`, {
+      signal: controller.signal, cache: 'no-store', headers: { 'x-example-locale': locale },
+    })
       .then(async response => { if (!response.ok) throw new Error('Unavailable'); return response.json() as Promise<{ detail: ExampleWatchDetail }>; })
       .then(({ detail }) => { if (!controller.signal.aborted && detail?.id === id) setResult({ id, detail, error: false }); })
       .catch(() => { if (!controller.signal.aborted) setResult({ id, detail: null, error: true }); });
-    dialogRef.current?.scrollTo?.(0, 0);
     return () => controller.abort();
-  }, [id, retry, dialogRef]);
+  }, [id, locale, retry, dialogRef]);
   useEffect(() => {
     const dialog = dialogRef.current;
     // Navigation/retry can remove the focused control while fetching the next detail.

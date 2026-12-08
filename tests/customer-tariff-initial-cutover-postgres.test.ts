@@ -7,7 +7,7 @@ import { withHistoricalCustomerTariffCatalogue } from './helpers/historical-cust
 import { withDbTransaction } from '../frontend/src/lib/db';
 import { ENV } from '../frontend/src/lib/env';
 import { loadPricingPolicyOverridesWithExecutor } from '../frontend/src/lib/pricing-rule-store';
-import { collectSellableManualTariffCoverage, collectEffectiveCustomerTariffBaseline } from '../frontend/lib/pricing-audit/manual-tariff-coverage';
+import { collectEffectiveCustomerTariffBaseline } from '../frontend/lib/pricing-audit/manual-tariff-coverage';
 import { continuousInputTariffSelector } from '../frontend/src/lib/pricing-manual-scenario';
 import { auditReviewedCustomerTariffSeed } from '../frontend/server/pricing/customer-tariff-reviewed-seed';
 import { prepareSeedanceWorkflowTariffSeed } from '../frontend/server/pricing/seedance-workflow-tariffs';
@@ -17,7 +17,7 @@ import { collectCustomerTariffCutoverCheckpoints, cutoverDigest, type CustomerTa
 import { captureCustomerTariffCutoverBindings, activateInitialCustomerTariffGrid,
   rollbackInitialCustomerTariffGrid, withPricingCutoverTransaction } from '../frontend/server/pricing/customer-tariff-cutover';
 import { pricingCutoverTarget } from '../frontend/server/pricing/cutover-target';
-import { computeCustomerTariffInitializationBaseline } from '../frontend/server/pricing/customer-tariff-initialization-baseline';
+import { collectInitialCustomerTariffCoverage, computeCustomerTariffInitializationBaseline } from '../frontend/server/pricing/customer-tariff-initialization-baseline';
 import { customerTariffCellId } from '../frontend/server/pricing/customer-tariff-seed';
 
 const actor = '11111111-1111-4111-8111-111111111111';
@@ -25,7 +25,7 @@ const key = (value: object) => JSON.stringify(Object.entries(value).sort(([a], [
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 
 test('initial cutover is atomic, validates the actual reader, and rollback preserves all financial history', async t => withHistoricalCustomerTariffCatalogue(async () => {
-  // Replay the historical catalogue; Kling V4 and Nano21 have separate native tariffs.
+  // Replay the historical catalogue; Kling V4, Nano21 and HappyWan have separate native tariffs.
   // This synthetic rehearsal checks atomicity, not elapsed CI time. Mock only
   // Date so slow hosts do not expire its fixture; real database timers still run.
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
@@ -58,7 +58,7 @@ test('initial cutover is atomic, validates the actual reader, and rollback prese
     const policy = await transaction(loadPricingPolicyOverridesWithExecutor);
     assert.equal(policy.status, 'loaded');
     if (policy.status !== 'loaded') throw new Error('Fixture policy unavailable');
-    const coverage = collectSellableManualTariffCoverage();
+    const coverage = collectInitialCustomerTariffCoverage();
     // Keep historical coverage and each reviewed expansion explicit.
     const maxCells = coverage.scenarios.filter(row => row.modelId === 'flux-3-max').length;
     assert.equal(maxCells, 128, 'four modes × sixteen integer durations × two resolutions');

@@ -6,6 +6,7 @@ import { isLumaAgentsImageEngineId } from '@/lib/luma-agents';
 import { isMinimaxH3EngineId } from '@/lib/minimax-h3';
 import { isMinimaxH3MaxEngineId } from '@/lib/minimax-h3-max';
 import { isWan3EngineId } from '@/lib/wan3-pricing';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { seedreamPricingInputCount } from '@/lib/image/seedream';
 import { isSeedance2TokenPricing, resolveSeedance2UnitPriceUsdPer1kTokens } from '@/lib/seedance-2-pricing';
 
@@ -22,7 +23,7 @@ export function projectManualTariffMedia(context: PricingContext, details: Engin
     media.billingInputType = meta.has_video_input === true ? 'video_input' : 'no_video_input';
     if (meta.has_video_input === true) media.inputVideoDurationSec = Number(meta.input_video_duration_sec);
   }
-  if (isWan3EngineId(id) || id === 'gemini-omni-flash') {
+  if (isWan3EngineId(id) || isHappyWanEngineId(id) || id === 'gemini-omni-flash') {
     const seconds = Number(meta.input_video_duration_sec);
     if (seconds > 0) media.inputVideoDurationSec = seconds;
   }

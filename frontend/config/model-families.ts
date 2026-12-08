@@ -194,6 +194,20 @@ const MODEL_FAMILY_SOURCES = [
     },
   },
   {
+    id: 'happywan',
+    label: 'HappyWan',
+    navLabel: 'HappyWan',
+    brandId: 'alibaba',
+    defaultModelId: 'happywan',
+    modelOrderIds: ['happywan', 'happywan-prime'],
+    routeAliases: ['happywan-prime'],
+    prefixes: ['happywan', 'alibaba/happy-wan'],
+    examplesPage: {
+      stage: 'public_noindex',
+      showInNav: true,
+    },
+  },
+  {
     id: 'ltx',
     label: 'LTX',
     navLabel: 'LTX 2.5 Pro',

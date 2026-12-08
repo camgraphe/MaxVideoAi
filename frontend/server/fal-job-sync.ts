@@ -9,6 +9,7 @@ import {
 } from '@/server/provider-output-policy';
 import { ensureJobThumbnail } from '@/server/thumbnails';
 import { ensureFastStartVideo } from '@/server/video-faststart';
+import { isOwnedPrivateVideoOutput, requiresPrivateHappyWanOutput } from '@/server/owned-private-video-output';
 
 type FetchOptions = {
   jobId: string;
@@ -98,10 +99,13 @@ export async function fetchFalJobMedia(options: FetchOptions): Promise<FetchResu
   let videoMediaFacts: GeneratedVideoFacts | undefined;
   let videoUrl = extractVideoUrl(normalized);
   let thumbUrl = extractThumbUrl(normalized);
+  const ownedPrivateOutput = requiresPrivateHappyWanOutput(engineId, options.privateOutput);
+  if (ownedPrivateOutput && !isOwnedPrivateVideoOutput(thumbUrl, options.userId)) thumbUrl = null;
 
   if (videoUrl) {
     videoUrl = normalizeMediaUrl(videoUrl) ?? videoUrl;
-    const strictCopyRequired = shouldFailVideoJobOnProviderCopyMiss({
+    const alreadyPrivate = ownedPrivateOutput && isOwnedPrivateVideoOutput(videoUrl, options.userId);
+    const strictCopyRequired = (!alreadyPrivate && ownedPrivateOutput) || shouldFailVideoJobOnProviderCopyMiss({
       provider: 'fal',
       sourceUrl: videoUrl,
       copiedUrl: null,
@@ -110,13 +114,14 @@ export async function fetchFalJobMedia(options: FetchOptions): Promise<FetchResu
     if (strictCopyRequired && !isProviderVideoCopyRetryDue(getProviderVideoCopyState(options.settingsSnapshot))) {
       return { normalizedResult: normalized, videoUrl: null, thumbUrl: null, copyFailed: true, copyDeferred: true };
     }
-    const fastStartVideo = await ensureFastStartVideo({
+    const fastStartVideo = alreadyPrivate ? videoUrl : await ensureFastStartVideo({
       jobId: options.jobId,
       userId: options.userId ?? undefined,
+      ownedPrivateOutput,
       videoUrl,
       onVideoMediaFacts: (facts) => { videoMediaFacts = facts; },
     });
-    if (fastStartVideo) {
+    if (fastStartVideo && (!ownedPrivateOutput || isOwnedPrivateVideoOutput(fastStartVideo, options.userId))) {
       videoUrl = fastStartVideo;
       normalized.data = normalized.data ?? {};
       (normalized.data as Record<string, unknown>).video_url = fastStartVideo;
@@ -142,7 +147,9 @@ export async function fetchFalJobMedia(options: FetchOptions): Promise<FetchResu
       userId: options.userId ?? undefined,
       videoUrl,
       aspectRatio: options.aspectRatio ?? undefined,
-      existingThumbUrl: options.existingThumbUrl ?? undefined,
+      existingThumbUrl: !ownedPrivateOutput || isOwnedPrivateVideoOutput(options.existingThumbUrl, options.userId)
+        ? options.existingThumbUrl
+        : undefined,
     });
     if (generatedThumb) {
       thumbUrl = normalizeMediaUrl(generatedThumb) ?? generatedThumb;

@@ -52,15 +52,15 @@
     {"engineId": "pika-text-to-video", "level": "on_request", "rationale": "Use when the client explicitly asks for Pika and the exact executable settings fit."}
   ],
   "workspaceSelection": {
-    "reviewedAt": "2026-11-29",
-    "source": "Modify highlights Wan 3, Wan 3 Prime and Kling Omni Pro (2026-11-29). Create quality order: Seedance 2.5, Kling 4, Wan 3 Prime (2026-10-27). Mini leads compatible Create budget options (2026-10-25).",
+    "reviewedAt": "2026-12-08",
+    "source": "HappyWan leads compatible Create and Modify recommendations. HappyWan Prime joins the Modify quality choices. Wan 3 remains an alternative. Mini leads compatible Create budget options.",
     "create": [
       {
         "group": "quality",
         "ids": [
+          "happywan",
           "seedance-2-5",
-          "kling-v4",
-          "wan-3-prime"
+          "kling-v4"
         ]
       },
       {
@@ -82,12 +82,14 @@
       {
         "group": "balanced",
         "ids": [
+          "happywan",
           "wan-3"
         ]
       },
       {
         "group": "quality",
         "ids": [
+          "happywan-prime",
           "wan-3-prime",
           "kling-o3-pro"
         ]

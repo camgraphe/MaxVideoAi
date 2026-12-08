@@ -11,6 +11,27 @@ export type MultiPromptEntry = {
 
 export type GenerationElement = MaxVideoProviderElement;
 
+export function normalizeGeneratedAudioFlag(body: Record<string, unknown>): boolean | undefined {
+  if (typeof body.audio === 'boolean') return body.audio;
+  if (typeof body.generate_audio === 'boolean') return body.generate_audio;
+  return undefined;
+}
+
+export function normalizeAdvancedGenerationControls(body: Record<string, unknown>) {
+  const rawShotType = typeof body.shotType === 'string' ? body.shotType.trim().toLowerCase() : '';
+  const shotType: 'intelligent' | 'customize' | null =
+    rawShotType === 'intelligent' || rawShotType === 'customize' ? rawShotType : null;
+  const voiceIds = normalizeStringArray(body.voiceIds);
+  return {
+    shotType,
+    seed: normalizeSeed(body.seed),
+    cameraFixed: typeof body.cameraFixed === 'boolean' ? body.cameraFixed : null,
+    safetyChecker: typeof body.safetyChecker === 'boolean' ? body.safetyChecker : null,
+    voiceIds,
+    voiceControl: Boolean(body.voiceControl) || voiceIds.length > 0,
+  };
+}
+
 export function normalizeGenerationControls(body: Record<string, unknown>, engineId: string) {
   try {
     const multiPrompt = normalizeMultiPrompt(body.multiPrompt, engineId);

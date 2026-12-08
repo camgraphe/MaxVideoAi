@@ -1,4 +1,5 @@
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { withoutRetiredOutputControls } from '@/lib/generation-output-policy';
 import { isFluxLtxSourceOperation } from '@/lib/flux-ltx-operations';
 import { isH3SourceOperation } from '@/lib/h3-source-operations';
@@ -137,7 +138,8 @@ export function buildWorkspaceGeneratePayload(
     prompt: (options.selectedEngineId === 'kling-v4' && options.multiPromptPayload?.length) || options.form.operation && !schemaSupportsField(options.inputSchema, 'prompt', requestMode) ? '' : options.trimmedPrompt,
     mode: options.submissionMode,
     ...(options.form.operation ? { operation: options.form.operation } : {}),
-    ...((options.form.operation === 'kling-edit' || isH3SourceOperation(options.form.operation) || isFluxLtxSourceOperation(options.form.operation)) ? {} : { durationSec: resolvedDurationSeconds }),
+    ...((options.form.operation === 'kling-edit' || isH3SourceOperation(options.form.operation) || isFluxLtxSourceOperation(options.form.operation)
+      || (isHappyWanEngineId(options.selectedEngineId) && requestMode === 'v2v')) ? {} : { durationSec: resolvedDurationSeconds }),
     ...((options.form.operation === 'flux-draft-enhance' || (options.form.engineId === 'luma-ray-3-2' && requestMode === 'extend')) && options.form.extraInputValues.source_job_id ? {sourceJobId:String(options.form.extraInputValues.source_job_id),...(options.form.extraInputValues.source_output_id ? {sourceOutputId:String(options.form.extraInputValues.source_output_id)} : {})} : {}),
     membershipTier: 'Member',
     payment: { mode: options.paymentMode },

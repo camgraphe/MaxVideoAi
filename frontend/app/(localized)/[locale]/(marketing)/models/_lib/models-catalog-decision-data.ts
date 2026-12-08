@@ -26,10 +26,12 @@ const TOP_PICK_IDS = [
   'wan-3-prime',
   'grok-imagine-video-1-5',
   'flux-3-max',
+  'happywan',
   'kling-v4',
   'seedance-2-5',
 ] as const;
 const RECOMMENDED_IDS = [
+  'happywan',
   'kling-v4',
   'wan-3',
   'wan-3-prime',
@@ -43,7 +45,6 @@ const RECOMMENDED_IDS = [
   'seedance-2-0',
   'kling-3-pro',
   'veo-3-1',
-  'happy-horse-1-1',
   'ltx-2-3-fast',
   'luma-ray-3-2',
 ] as const;
@@ -155,6 +156,7 @@ function buildBadges(locale: AppLocale): ModelsCatalogDecisionBadge[] {
 function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; detail: string }> {
   return textByLocale(locale, {
     en: {
+      'happywan': { reason: 'Longer scenes', detail: 'Up to 45 seconds in one generation' },
       'kling-v4': { reason: 'Multi-shot and reference controls', detail: '3–30 second generation, 720p or 1080p, plus a separate video editing mode' },
       'flux-3-max': { reason: 'New: FLUX 3 Max', detail: '5–20 second videos with audio and frame control' },
       'ltx-2-5-pro': { reason: 'Create with LTX', detail: 'Production-focused LTX 2.5 generation' },
@@ -168,6 +170,7 @@ function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; d
       'happy-horse-1-1': { reason: 'Best Alibaba audio route', detail: 'Text, image, and references with native audio' },
     },
     fr: {
+      'happywan': { reason: 'Scènes plus longues', detail: 'Jusqu’à 45 secondes en une génération' },
       'kling-v4': { reason: 'Découpage et références', detail: 'Génération de 3 à 30 s, en 720p ou 1080p, et mode de modification vidéo distinct' },
       'flux-3-max': { reason: 'Nouveau : FLUX 3 Max', detail: 'Vidéos de 5 à 20 s avec audio et images de début/fin' },
       'ltx-2-5-pro': { reason: 'Pour les projets vidéo LTX', detail: 'Génération LTX 2.5 orientée production' },
@@ -181,6 +184,7 @@ function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; d
       'happy-horse-1-1': { reason: 'Audio natif avec Alibaba', detail: 'Texte, image et références avec audio natif' },
     },
     es: {
+      'happywan': { reason: 'Escenas más largas', detail: 'Hasta 45 segundos en una sola generación' },
       'kling-v4': { reason: 'Planos y referencias', detail: 'Generación de 3 a 30 s, en 720p o 1080p, y un modo independiente de edición de vídeo' },
       'flux-3-max': { reason: 'Nuevo: FLUX 3 Max', detail: 'Videos de 5 a 20 s con audio y control de fotogramas' },
       'ltx-2-5-pro': { reason: 'Video con LTX', detail: 'Generación LTX 2.5 orientada a producción' },

@@ -1,3 +1,6 @@
+import { isEditorialOwnedMediaUrl } from '@/lib/media-read-access';
+import { applyOutputsToJobPayload, listJobOutputsByJobIds } from '@/server/media-library/job-outputs';
+import { projectOwnedJobVideoReadAccess } from '@/server/media-library/job-video-read-access';
 import { isUserAdmin } from '@/server/admin';
 import { NextRequest, NextResponse } from 'next/server';
 import { isDatabaseConfigured } from '@/lib/db';
@@ -6,9 +9,24 @@ import { getVideoById, getPersonalVideoById, updateVideoIndexableForUser } from 
 import { getRouteAuthContext } from '@/lib/supabase-ssr';
 import { canReadVideo } from './_lib/video-read-access';
 import { loadPublicKeyframeRecipeForVideo } from '@/server/model-keyframe-demo';
+import { isHappyWanGalleryReviewId, isHappyWanGalleryReviewTextRemix } from '@/lib/happywan-gallery-review-paths';
 
 function privateJson(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
+}
+
+async function readReviewSource(request: NextRequest, videoId: string) {
+  const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
+  const missing = () => NextResponse.json({ ok: false, error: 'Not found' }, { status: 404, headers });
+  if (!isHappyWanGalleryReviewTextRemix(new URL(request.url).searchParams)) return missing();
+  try {
+    if (!(await getRouteAuthContext(request)).userId) return missing();
+    const { readHappyWanReviewWorkspaceSource } = await import('@/server/happywan-gallery-review-watch');
+    const video = await readHappyWanReviewWorkspaceSource(videoId, request);
+    return video ? NextResponse.json({ ok: true, video }, { headers }) : missing();
+  } catch {
+    return NextResponse.json({ ok: false, error: 'Video unavailable' }, { status: 503, headers });
+  }
 }
 
 type RouteParams = {
@@ -27,10 +45,11 @@ export async function GET(_req: NextRequest, props: RouteParams) {
   if (!videoId) {
     return privateJson({ ok: false, error: 'Missing video id' }, 400);
   }
+  if (isHappyWanGalleryReviewId(videoId)) return readReviewSource(_req, videoId);
 
   try {
     let video = await getVideoById(videoId);
-    const viewerId = video?.visibility === 'public' ? null : (await getRouteAuthContext(_req)).userId;
+    const viewerId = video?.visibility === 'public' && !isEditorialOwnedMediaUrl(video.videoUrl) ? null : (await getRouteAuthContext(_req)).userId;
     const adminCopy = Boolean(video?.recreationSnapshot && viewerId && await isUserAdmin(viewerId));
     if (!video || (video.recreationSnapshot && video.visibility === 'private' && !adminCopy)) {
       // Retiring a site publication must not remove its owner's personal reuse link,
@@ -40,6 +59,16 @@ export async function GET(_req: NextRequest, props: RouteParams) {
     }
     if (!video || (!adminCopy && !canReadVideo(video, viewerId))) {
       return privateJson({ ok: false, error: 'Not found' }, 404);
+    }
+    if (isEditorialOwnedMediaUrl(video.videoUrl)) {
+      if (!viewerId || viewerId !== video.userId) return privateJson({ ok: false, error: 'Not found' }, 404);
+      const outputMap = await listJobOutputsByJobIds([video.id], { userId: viewerId, ensureSchema: false });
+      const outputs = outputMap.get(video.id);
+      const { jobId, ...projected } = applyOutputsToJobPayload({
+        ...video, jobId: video.id, playbackVideoUrl: undefined as string | undefined, lastFrameUrl: undefined as string | undefined,
+      }, outputs);
+      const mediaReadAccess = await projectOwnedJobVideoReadAccess(viewerId, { ...projected, jobId }, outputs);
+      return privateJson({ ok: true, video: { ...projected, mediaReadAccess } });
     }
     const keyframeRecipe = !video.recreationSnapshot && video.visibility === 'public'
       ? await loadPublicKeyframeRecipeForVideo(video.id, video.engineId) : null;

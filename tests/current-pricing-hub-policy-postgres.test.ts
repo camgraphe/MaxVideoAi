@@ -47,11 +47,15 @@ const klingLaunchInputs: PublicModelQuoteInput[] = [
   { modelId: 'kling-image-v4', mode: 't2i', durationSec: 1, resolution: '2K', quantity: 1 },
   { modelId: 'kling-image-v4', mode: 't2i', durationSec: 1, resolution: '8K', quantity: 1 },
 ];
-// Each new Kling scenario adds one attempt and one transaction.
-const modelQuoteAttempts = 153 + klingLaunchInputs.length;
+const happyWanPresetInputs: PublicModelQuoteInput[] = ['happywan', 'happywan-prime'].flatMap(modelId =>
+  ([[10, '720p', false], [5, '720p', false], [8, '1080p', false], [10, '1080p', false], [10, '1080p', true]] as const)
+    .map(([durationSec, resolution, audio]) => ({ modelId, mode: 't2v', durationSec, resolution, audio })),
+);
+// Every new Kling and HappyWan preset adds one attempt and its own tariff transaction.
+const modelQuoteAttempts = 153 + klingLaunchInputs.length + happyWanPresetInputs.length;
 // The two existing H3 base presets now reach their zero-extra-reference tariff.
 const h3BaseResolutions = ['768P', '4K'];
-const tariffTransactions = 147 + klingLaunchInputs.length + h3BaseResolutions.length;
+const tariffTransactions = 147 + klingLaunchInputs.length + h3BaseResolutions.length + happyWanPresetInputs.length;
 const actor = '11111111-1111-4111-8111-111111111111';
 const miniAmount = (data: Awaited<ReturnType<typeof buildCurrentPricingHubData>>) =>
   data.video.rows.find(row => row.id === miniInput.modelId)!.quotes['5s-720p'].amountCents;
@@ -108,11 +112,13 @@ test('default Pricing shares one successful policy read while preserving every i
       const nativeInputs: PublicModelQuoteInput[] = [];
       const launchInputs: PublicModelQuoteInput[] = [];
       const klingInputs: PublicModelQuoteInput[] = [];
+      const happyWanInputs: PublicModelQuoteInput[] = [];
       const h3Inputs: PublicModelQuoteInput[] = [];
       const baseline = await buildCurrentPricingHubData(locale, async input => {
         attempts++;
         if (input.modelId === 'minimax-h3') h3Inputs.push(input);
         if (input.modelId === 'flux-3-max') maxInputs.push(input);
+        if (input.modelId === 'happywan' || input.modelId === 'happywan-prime') happyWanInputs.push(input);
         if (input.modelId === 'nano-banana-2-1') nativeInputs.push(input);
         if (input.modelId === 'kling-image-v4' || (input.modelId === 'kling-v4' && input.resolution === '4k')) {
           klingInputs.push(input);
@@ -125,6 +131,10 @@ test('default Pricing shares one successful policy read while preserving every i
       assert.deepEqual(maxInputs, flux3MaxInputs);
       assert.deepEqual(nativeInputs, nano21Inputs);
       assert.deepEqual(klingInputs, klingLaunchInputs);
+      assert.deepEqual(happyWanInputs, happyWanPresetInputs);
+      assert.deepEqual(happyWanInputs.map(input => resolvePublicModelScenario(input)?.selector), happyWanPresetInputs.map(input => ({
+        engineId: input.modelId, mode: 't2v', resolution: input.resolution, durationSec: String(input.durationSec),
+      })));
       assert.deepEqual(h3Inputs.map(input => resolvePublicModelScenario(input)?.selector), h3BaseResolutions.map(resolution => ({
         engineId: 'minimax-h3', mode: 't2v', durationSec: '10', resolution, referenceImageCount: '0',
       })));

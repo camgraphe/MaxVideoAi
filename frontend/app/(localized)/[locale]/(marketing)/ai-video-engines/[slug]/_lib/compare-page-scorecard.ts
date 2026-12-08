@@ -1,3 +1,5 @@
+import type { AppLocale } from '@/i18n/locales';
+import type { ComparisonLaunchReview } from './compare-score-copy';
 import type { ComparePageCopy } from './compare-page-copy';
 import type { EngineScore } from './compare-page-types';
 
@@ -14,6 +16,8 @@ export type CompareMetric = {
   rightValue: number | null;
   leftEstimated?: boolean;
   rightEstimated?: boolean;
+  leftEvidence?: string;
+  rightEvidence?: string;
 };
 
 // Price/value belongs to the broader methodology, not this scorecard.
@@ -27,12 +31,18 @@ export function buildComparisonMetrics({
   rightScore,
   pairHasNativeAudio,
   speedScores,
+  activeLocale = 'en',
+  leftLaunchReview,
+  rightLaunchReview,
 }: {
   compareCopy: ComparePageCopy;
   leftScore: EngineScore | null;
   rightScore: EngineScore | null;
   pairHasNativeAudio: boolean;
   speedScores: PairScores;
+  activeLocale?: AppLocale;
+  leftLaunchReview?: ComparisonLaunchReview;
+  rightLaunchReview?: ComparisonLaunchReview;
 }): CompareMetric[] {
   return [
     {
@@ -113,7 +123,20 @@ export function buildComparisonMetrics({
       leftValue: leftScore?.speedStability ?? speedScores.leftScore,
       rightValue: rightScore?.speedStability ?? speedScores.rightScore,
     },
-  ].map((metric) => ({ ...metric, leftEstimated: leftScore?.reviewStatus === 'editorial-estimated', rightEstimated: rightScore?.reviewStatus === 'editorial-estimated' }));
+  ].map((metric) => {
+    const id = metric.id as keyof ComparisonLaunchReview['criteria'];
+    const leftAssessment = leftLaunchReview?.criteria[id];
+    const rightAssessment = rightLaunchReview?.criteria[id];
+    return {
+      ...metric,
+      leftValue: leftAssessment ? leftAssessment.score : metric.leftValue,
+      rightValue: rightAssessment ? rightAssessment.score : metric.rightValue,
+      leftEstimated: !leftAssessment && leftScore?.reviewStatus === 'editorial-estimated',
+      rightEstimated: !rightAssessment && rightScore?.reviewStatus === 'editorial-estimated',
+      ...(leftAssessment && { leftEvidence: leftAssessment.notes[activeLocale] }),
+      ...(rightAssessment && { rightEvidence: rightAssessment.notes[activeLocale] }),
+    };
+  });
 }
 
 export function deriveCompareStrengths(comparisonMetrics: CompareMetric[], side: 'left' | 'right') {

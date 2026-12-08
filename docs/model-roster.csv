@@ -1,6 +1,8 @@
 engineId,marketingName,brandId,modelSlug,family,lifecycle,successorId,successorSlug,versionLabel,availability,logoPolicy,modelPageIndexable,modelPageInSitemap
 happy-horse-1-0,Happy Horse 1.0,alibaba,happy-horse-1-0,happy-horse,legacy,,,1.0,available,logoAllowed,true,true
 happy-horse-1-1,Happy Horse 1.1,alibaba,happy-horse-1-1,happy-horse,current,,,1.1,available,logoAllowed,true,true
+happywan,HappyWan,alibaba,happywan,happywan,current,,,1,available,logoAllowed,true,true
+happywan-prime,HappyWan Prime,alibaba,happywan-prime,happywan,current,,,1,available,logoAllowed,true,true
 flux-3,FLUX 3,black-forest-labs,flux-3,flux,current,,,3,available,textOnly,true,true
 flux-3-draft,FLUX 3 Draft,black-forest-labs,flux-3-draft,flux,current,,,3 Draft,available,textOnly,true,true
 flux-3-max,FLUX 3 Max,black-forest-labs,flux-3-max,flux,current,,,3 Max,available,textOnly,true,true

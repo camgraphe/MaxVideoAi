@@ -83,7 +83,7 @@
     },
     {
       "label": "Frame rate",
-      "body": "24 fps (per Fal defaults)"
+      "body": "24 fps by default"
     },
     {
       "label": "Inputs",
@@ -159,7 +159,7 @@
       "Flexible for post||Keep audio on for drafts, or mute and finish sound in your editor."
     ],
     "specTitle": "Real Specs – Kling 2.6 Pro in MaxVideoAI",
-    "specNote": "Specs reflect the live Fal routing today.",
+    "specNote": "Specifications reflect the options currently available on MaxVideoAI.",
     "specSections": [
       {
         "title": "Audio-ready cinematics",

@@ -5,6 +5,10 @@ export type ComparePageOverride = {
     titleBranding?: 'auto' | 'none';
   };
   heroIntro?: string;
+  capabilityScoreboard?: {
+    title: string;
+    scoreNote: string;
+  };
   decisionSummary?: string;
   decisionLinks?: Array<{ href: string; label: string }>;
   pricingCreditLink?: {

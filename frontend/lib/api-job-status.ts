@@ -5,9 +5,11 @@ import type { PricingSnapshot } from '@maxvideoai/pricing';
 import { authFetch } from '@/lib/authFetch';
 import { normalizeJobMessage, normalizeJobProgress, normalizeJobStatus } from '@/lib/job-status';
 import { getVideoFailureCodeFromSettingsSnapshot } from '@/lib/video-failure-codes';
+import { jobMediaReadAccessFields } from '@/lib/library-media-access';
+import type { JobMediaReadAccess } from '@/lib/media-read-access';
 import type { Job } from '@/types/jobs';
 
-export type JobStatusResult = {
+export type JobStatusResult = JobMediaReadAccess & {
   createdAt?: string;
   ok: true;
   jobId: string;
@@ -138,6 +140,7 @@ async function fetchJobStatus(jobId: string, isCurrent: () => boolean): Promise<
   const observation = normalizeGenerationObservation(payload.observation) ?? { stage: generationStage(payload.status) };
   if (normalizedStatus === 'pending' && observation.stage === 'completed') observation.stage = 'finalizing';
   const result: JobStatusResult = {
+    ...jobMediaReadAccessFields(payload),
     createdAt: payload.createdAt,
     observation: { ...observation, ...(observation.degraded ? {} : { checkedAt: observation.checkedAt ?? checkedAt }) },
     ok: true,

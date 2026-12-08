@@ -64,7 +64,11 @@ export function ModelCinematicDraftWorkflow({ copy, href, visual }: {
       })}</ol>
       <div className="cinema-draft-bottom">
         <div className="cinema-draft-action"><a href={href} className="cinema-button" data-analytics-event="cta_click" data-analytics-cta-name="open_workspace" data-analytics-cta-location="model_specialty" data-analytics-target-family="workspace">{copy.action}<CinematicArrow disc /></a><p>{labels.quoteNote}</p></div>
-        <details className="cinema-draft-details"><summary>{labels.detailsLabel}<CinematicPlus /></summary><p>{copy.note}</p><a className="cinema-source-link" href={copy.source.href} target="_blank" rel="noopener noreferrer">{copy.source.label}<CinematicArrow direction="external" /></a></details>
+        <details className="cinema-draft-details">
+          <summary>{labels.detailsLabel}<CinematicPlus /></summary>
+          <p>{copy.note}</p>
+          {copy.source ? <a className="cinema-source-link" href={copy.source.href} target="_blank" rel="noopener noreferrer">{copy.source.label}<CinematicArrow direction="external" /></a> : null}
+        </details>
       </div>
     </div>
   </section>;

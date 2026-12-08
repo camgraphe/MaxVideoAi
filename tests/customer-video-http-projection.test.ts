@@ -62,6 +62,40 @@ test('recovery and idempotency preserve the public job identity and redact store
   assert.doesNotMatch(JSON.stringify(result), /private-reference|providerJobId|0\.192/);
 });
 
+test('HappyWan preserves submission and recovery facts without exposing its execution transport or acquisition pricing', () => {
+  for (const id of ['happywan', 'happywan-prime']) {
+    const pricing = { ...internalPricing, meta: { ...internalPricing.meta, provider_cost_source: 'fal_happywan_catalog_test' } };
+    const accepted = customerGenerationResponse({
+      ok: true, jobId: row.job_id, status: 'running', progress: 5, deferred: true, paymentStatus: 'paid_wallet',
+      message: 'Fal is checking job test-fal-id', provider: 'fal', providerJobId: 'test-fal-id', pricing,
+    }, id);
+    assert.equal(accepted.jobId, row.job_id);
+    assert.equal(accepted.status, 'running');
+    assert.equal(accepted.progress, 5);
+    assert.equal(accepted.deferred, true);
+    assert.equal(accepted.paymentStatus, 'paid_wallet');
+    assert.match(String(accepted.message), /do not submit/i);
+    assert.deepEqual(accepted.pricing, customerPricing);
+
+    const stored = buildPersistedVideoJobResponse({ ...row, engine_id: id, provider: 'fal', pricing_snapshot: pricing }, 'local-key');
+    const recovered = customerGenerationResponse(stored, 'legacy-engine', undefined, id);
+    assert.equal(recovered.jobId, row.job_id);
+    assert.equal(recovered.localKey, 'local-key');
+    assert.equal(recovered.videoUrl, '/own-video');
+    assert.deepEqual(recovered.pricing, customerPricing);
+
+    const failed = customerGenerationResponse({
+      ok: false, error: 'FAL_UNPROCESSABLE_ENTITY', message: 'Fal failed with test-fal-id.',
+      detail: 'https://queue.fal.run/mock', paymentStatus: 'refunded_wallet',
+    }, id, 'submission');
+    assert.equal(failed.error, 'GENERATION_UNAVAILABLE');
+    assert.equal(failed.paymentStatus, 'refunded_wallet');
+    const wallet = { ok: false, error: 'INSUFFICIENT_WALLET_FUNDS', message: 'Add funds to continue.', requiredCents: 500, balanceCents: 0 };
+    assert.deepEqual(customerGenerationResponse(wallet, id), wallet);
+    assert.doesNotMatch(JSON.stringify({ accepted, recovered, failed }), /\bfal(?:[._-]|\b)|private-reference|providerJobId|vendorShare/i);
+  }
+});
+
 test('unknown submission diagnostics never echo transport IDs or dollar amounts, while known validation remains actionable', () => {
   const details = { ok: false, error: 'X7723', message: 'private-reference was charged $0.192', detail: 'private-reference' };
   assert.deepEqual(customerGenerationResponse(details, 'minimax-h3', 'submission'),
@@ -113,6 +147,16 @@ test('preflight HTTP preserves visible quote, revision and workflow while omitti
   assert.equal(failure.status, 400);
   assert.equal(failure.body.error.code, 'PRICING_ERROR');
   assert.doesNotMatch(JSON.stringify(failure), /private-reference|0\.032/);
+  for (const id of ['happywan', 'happywan-prime']) {
+    const priced = await preflight(id, {
+      ...fixture, caps: { ...fixture.caps, id, label: id, provider: 'fal' },
+      pricing: { ...internalPricing, meta: { ...internalPricing.meta, provider_cost_source: 'fal_happywan_catalog_test' } },
+    });
+    assert.equal(priced.status, 200);
+    assert.deepEqual(priced.body.pricing, customerPricing);
+    assert.equal(priced.body.caps.id, id);
+    assert.doesNotMatch(JSON.stringify(priced.body), /\bfal(?:[._-]|\b)|vendorShare|platform_fee|private-reference/i);
+  }
   const legacy = { ...fixture, caps: { ...fixture.caps, id: 'seedance-2-0' } };
   assert.deepEqual((await preflight('seedance-2-0', legacy)).body, legacy);
 });

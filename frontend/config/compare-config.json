@@ -18,7 +18,201 @@
     "ltx-2-3-pro-vs-veo-3-1",
     "ltx-2-vs-sora-2"
   ],
+  "comparisonLaunchReviews": [
+    {
+      "modelSlug": "happywan",
+      "score": 9.3,
+      "date": "2026-12-07",
+      "criteriaReviewedAt": "2026-12-08",
+      "comparisonSlugs": [
+        "happywan-vs-seedance-2-5",
+        "happywan-vs-wan-3",
+        "happywan-vs-happywan-prime",
+        "happy-horse-1-1-vs-happywan",
+        "happywan-vs-seedance-2-5-flash"
+      ],
+      "criteria": {
+        "prompt_adherence": {
+          "score": 8.5,
+          "notes": {
+            "en": "Soft Capture follows the docking decision. The No Fixed Address edit also changes the texture of the requested siding.",
+            "fr": "Soft Capture suit le choix d’amarrer le cargo. Dans No Fixed Address, la retouche change aussi la texture du bardage.",
+            "es": "Soft Capture respeta la decisión de acoplar la nave. La edición de No Fixed Address cambia también la textura del revestimiento."
+          }
+        },
+        "visual_quality": {
+          "score": 9.0,
+          "notes": {
+            "en": "Soft Capture keeps the cabin and the exterior docking legible in 720p. The Wrong Roar has a coherent animated look.",
+            "fr": "Dans Soft Capture, la cabine et l’amarrage extérieur restent lisibles en 720p. The Wrong Roar garde un style animé cohérent.",
+            "es": "En Soft Capture, la cabina y el acoplamiento exterior se distinguen en 720p. The Wrong Roar mantiene un estilo de animación coherente."
+          }
+        },
+        "motion_realism": {
+          "score": 8.5,
+          "notes": {
+            "en": "The moving house and letter handoff in No Fixed Address hold together. Tower Seven changes camera angle early in the extension.",
+            "fr": "La maison en mouvement et la remise de la lettre restent lisibles dans No Fixed Address. Tower Seven change vite d’angle dans la suite.",
+            "es": "La casa en movimiento y la entrega de la carta se leen bien en No Fixed Address. Tower Seven cambia pronto de ángulo en la continuación."
+          }
+        },
+        "temporal_consistency": {
+          "score": 8.5,
+          "notes": {
+            "en": "Soft Capture keeps the two crew members recognizable across angles. No Fixed Address keeps the two faces and costumes recognizable through the edit.",
+            "fr": "Les deux membres d’équipage de Soft Capture restent reconnaissables d’un angle à l’autre. Dans No Fixed Address, les visages et les costumes persistent après la retouche.",
+            "es": "Los dos tripulantes de Soft Capture siguen siendo reconocibles en distintos ángulos. No Fixed Address conserva los rostros y la ropa tras la edición."
+          }
+        },
+        "human_fidelity": {
+          "score": 8.5,
+          "notes": {
+            "en": "The handoff in No Fixed Address and the close reactions in Last Coin make the gestures and expressions readable.",
+            "fr": "La remise de la lettre dans No Fixed Address et les réactions en gros plan dans Last Coin rendent les gestes et les expressions lisibles.",
+            "es": "La entrega de la carta en No Fixed Address y las reacciones en primer plano de Last Coin dejan claros los gestos y las expresiones."
+          }
+        },
+        "text_ui_legibility": {
+          "score": 8.0,
+          "notes": {
+            "en": "One Good Note reproduces HOLD, CLEARED, ITEM 06 and TOLL PAID in one 720p trial. HOLD returns after the display has changed.",
+            "fr": "Dans un essai 720p de One Good Note, HOLD, CLEARED, ITEM 06 et TOLL PAID sont lisibles. HOLD réapparaît après le changement d’affichage.",
+            "es": "En un ensayo en 720p de One Good Note se leen HOLD, CLEARED, ITEM 06 y TOLL PAID. HOLD reaparece después de que cambia el indicador."
+          }
+        },
+        "audio_lip_sync": {
+          "score": 8.5,
+          "notes": {
+            "en": "The dialogue and turn-taking in the close shots of Soft Capture are clear. This is a viewing assessment without phoneme timing.",
+            "fr": "Les répliques et les prises de parole de Soft Capture restent claires en gros plan. L’appréciation repose sur le visionnage, sans mesure par phonème.",
+            "es": "El diálogo y los turnos de palabra de Soft Capture se entienden en primer plano. La valoración se basa en el visionado, sin medir los fonemas."
+          }
+        },
+        "multi_shot_sequencing": {
+          "score": 9.0,
+          "notes": {
+            "en": "Soft Capture establishes the cargo, then connects the crew’s decision to the payoff through the window across 45 seconds.",
+            "fr": "En 45 s, Soft Capture installe le cargo, suit la décision de l’équipage et en montre l’issue à travers le hublot.",
+            "es": "En 45 s, Soft Capture presenta la nave, sigue la decisión de la tripulación y muestra el desenlace por la escotilla."
+          }
+        },
+        "controllability": {
+          "score": 8.5,
+          "notes": {
+            "en": "After Hours follows the supplied opening frame. The No Fixed Address edit keeps the framing and handoff, with a change in siding texture.",
+            "fr": "After Hours reprend l’image de départ. La retouche de No Fixed Address conserve le cadre et la remise de la lettre, avec un changement de texture.",
+            "es": "After Hours parte del primer fotograma adjunto. La edición de No Fixed Address conserva el encuadre y la entrega de la carta, con un cambio de textura."
+          }
+        },
+        "speed_stability": {
+          "score": null,
+          "notes": {
+            "en": "The launch trials recorded generation times of 239.9 s (Reference), 221.5 s (Edit) and 217.6 s (Extend) in 480p, with one run per mode and identical inputs for both variants. One Good Note (12 s in 720p) took 410.2 s from submission to delivery in MaxVideoAI. Reliability remains unmeasured.",
+            "fr": "Les essais de lancement ont relevé 239,9 s (Références), 221,5 s (Modifier) et 217,6 s (Prolonger) pour la génération en 480p, avec un essai par mode et les mêmes entrées pour les deux variantes. Pour One Good Note (12 s en 720p), MaxVideoAI a livré la vidéo 410,2 s après l’envoi. La fiabilité reste à mesurer.",
+            "es": "Las pruebas de lanzamiento registraron 239,9 s (Referencias), 221,5 s (Modificar) y 217,6 s (Extender) para la generación en 480p, con una ejecución por modo y las mismas entradas para ambas variantes. MaxVideoAI entregó One Good Note (12 s en 720p) 410,2 s después del envío. Falta medir la fiabilidad."
+          }
+        }
+      }
+    },
+    {
+      "modelSlug": "happywan-prime",
+      "score": 9.1,
+      "date": "2026-12-08",
+      "criteriaReviewedAt": "2026-12-08",
+      "comparisonSlugs": [
+        "happywan-vs-happywan-prime",
+        "happywan-prime-vs-seedance-2-5",
+        "happywan-prime-vs-seedance-2-5-flash"
+      ],
+      "criteria": {
+        "prompt_adherence": {
+          "score": 8.5,
+          "notes": {
+            "en": "Open Late follows the requested night practice. Half the Frame adds the coral paper and disc and slightly rolls the edge of the backdrop.",
+            "fr": "Open Late suit l’entraînement de nuit demandé. Half the Frame ajoute le papier corail et son disque, avec un léger rouleau au bord du fond.",
+            "es": "Open Late sigue el entrenamiento nocturno pedido. Half the Frame incorpora el papel coral y el disco, con un leve rollo en el borde del fondo."
+          }
+        },
+        "visual_quality": {
+          "score": 9.0,
+          "notes": {
+            "en": "The pulse of the floor shows the tile relief and costume clearly. The archive cart briefly doubles in Under the Applause.",
+            "fr": "Le battement du sol rend bien le relief des dalles et le costume. Le chariot se dédouble par moments dans Under the Applause.",
+            "es": "El pulso del suelo muestra el relieve de las baldosas y el vestuario. El carro se duplica por momentos en Under the Applause."
+          }
+        },
+        "motion_realism": {
+          "score": 8.5,
+          "notes": {
+            "en": "The dancer’s steps and the camera passes in The pulse of the floor are coherent. Some wheels in Under the Applause appear to float.",
+            "fr": "Les pas et les mouvements de caméra restent cohérents dans Le battement du sol. Certaines roues semblent flotter dans Under the Applause.",
+            "es": "Los pasos y la cámara de El pulso del suelo se mantienen coherentes. Algunas ruedas parecen flotar en Under the Applause."
+          }
+        },
+        "temporal_consistency": {
+          "score": 8.5,
+          "notes": {
+            "en": "Strictly Live retains the director’s look between the control room and the set. Half the Frame preserves recognizable actors during the edit.",
+            "fr": "Strictly Live conserve l’apparence de la réalisatrice entre la régie et le plateau. Dans Half the Frame, les acteurs restent reconnaissables après la retouche.",
+            "es": "Strictly Live mantiene el aspecto de la directora entre la sala de control y el plató. En Half the Frame, los actores siguen siendo reconocibles tras la edición."
+          }
+        },
+        "human_fidelity": {
+          "score": 8.5,
+          "notes": {
+            "en": "The two actors and their reactions remain readable in the tight final shots of Half the Frame.",
+            "fr": "Le plan serré de Half the Frame conserve les visages et les réactions des deux acteurs.",
+            "es": "El plano final de Half the Frame conserva los rostros y las reacciones de ambos actores."
+          }
+        },
+        "text_ui_legibility": {
+          "score": 7.0,
+          "notes": {
+            "en": "The large GAS and EATS signs in Exit 17 are readable in a moving shot. The smaller menu lettering is blurred. This review covers the signs visible in the clip.",
+            "fr": "Dans Exit 17, les grandes enseignes GAS et EATS restent lisibles pendant le déplacement de caméra. Les petits caractères du menu se brouillent. L’évaluation porte sur les enseignes visibles dans le film.",
+            "es": "En Exit 17 se leen los letreros grandes GAS y EATS con la cámara en movimiento. Las letras pequeñas del menú aparecen borrosas. La valoración se limita a los letreros visibles en el vídeo."
+          }
+        },
+        "audio_lip_sync": {
+          "score": 8.5,
+          "notes": {
+            "en": "The talk-show dialogue in Strictly Live is clear. The Half the Frame edit retains the timing of the final exchange without a phoneme-level review.",
+            "fr": "Les répliques de Strictly Live restent intelligibles. Half the Frame garde le rythme du dernier échange après retouche, sans mesure par phonème.",
+            "es": "El diálogo de Strictly Live se entiende. Half the Frame conserva el ritmo del intercambio final tras la edición, sin medir los fonemas."
+          }
+        },
+        "multi_shot_sequencing": {
+          "score": 8.5,
+          "notes": {
+            "en": "Strictly Live connects the control room, different sets and the interview. Under the Applause changes angle early in the extension.",
+            "fr": "Strictly Live relie la régie, plusieurs décors et l’entretien. Under the Applause change vite d’angle dans la suite.",
+            "es": "Strictly Live enlaza la sala de control, varios decorados y la entrevista. Under the Applause cambia pronto de ángulo en la continuación."
+          }
+        },
+        "controllability": {
+          "score": 8.5,
+          "notes": {
+            "en": "Open Late follows the supplied opening frame. The coral backdrop edit keeps the bench and performances, with a small change at the paper edge.",
+            "fr": "Open Late reprend l’image de départ. La retouche corail garde le banc et le jeu, avec une légère modification du bord du papier.",
+            "es": "Open Late parte del primer fotograma adjunto. La edición coral conserva el banco y la actuación, con un pequeño cambio en el borde del papel."
+          }
+        },
+        "speed_stability": {
+          "score": null,
+          "notes": {
+            "en": "The launch trials recorded generation times of 127.9 s (Reference), 82.7 s (Edit) and 166.8 s (Extend). Each 480p mode used matching inputs for Standard and Prime, with one run per variant. Reliability remains unmeasured.",
+            "fr": "Les essais de lancement ont relevé 127,9 s (Références), 82,7 s (Modifier) et 166,8 s (Prolonger) pour la génération. Dans chaque mode à 480p, les deux variantes avaient les mêmes entrées, avec un essai chacune. La fiabilité reste à mesurer.",
+            "es": "Las pruebas de lanzamiento registraron 127,9 s (Referencias), 82,7 s (Modificar) y 166,8 s (Extender) para la generación. En cada modo a 480p se usaron las mismas entradas para ambas variantes, con una ejecución por variante. Falta medir la fiabilidad."
+          }
+        }
+      }
+    }
+  ],
   "scoreboardOnlyComparisons": [
+    "happywan-vs-seedance-2-5",
+    "happywan-vs-happywan-prime",
+    "happywan-vs-wan-3",
+    "happy-horse-1-1-vs-happywan",
     "kling-v4-vs-kling-v4-flash",
     "flux-3-vs-flux-3-max",
     "dreamina-seedance-2-0-mini-vs-ltx-2-3-fast",
@@ -149,6 +343,27 @@
     }
   ],
   "relatedComparisons": {
+    "happywan-vs-seedance-2-5": [
+      "happywan-vs-happywan-prime",
+      "happywan-vs-wan-3",
+      "seedance-2-5-vs-wan-3"
+    ],
+    "happywan-vs-happywan-prime": [
+      "happywan-vs-seedance-2-5",
+      "happywan-vs-wan-3",
+      "wan-3-vs-wan-3-prime"
+    ],
+    "happywan-vs-wan-3": [
+      "happywan-vs-seedance-2-5",
+      "happywan-vs-happywan-prime",
+      "wan-3-vs-wan-3-prime"
+    ],
+    "happy-horse-1-1-vs-happywan": [
+      "happywan-vs-seedance-2-5",
+      "happywan-vs-happywan-prime",
+      "happywan-vs-wan-3",
+      "happy-horse-1-1-vs-veo-3-1-fast"
+    ],
     "minimax-h3-vs-seedance-2-5": [
       "seedance-2-5-vs-seedance-2-5-flash",
       "minimax-h3-max-vs-seedance-2-5",
@@ -363,6 +578,7 @@
       "happy-horse-1-1-vs-veo-3-1"
     ],
     "happy-horse-1-1-vs-veo-3-1-fast": [
+      "happy-horse-1-1-vs-happywan",
       "happy-horse-1-1-vs-veo-3-1",
       "dreamina-seedance-2-0-mini-vs-happy-horse-1-1",
       "seedance-2-0-fast-vs-veo-3-1-fast"
@@ -401,6 +617,7 @@
       "veo-3-1-vs-wan-2-6"
     ],
     "wan-3-vs-wan-3-prime": [
+      "happywan-vs-wan-3",
       "seedance-2-5-vs-wan-3",
       "wan-2-6-vs-wan-3",
       "minimax-h3-vs-seedance-2-5"

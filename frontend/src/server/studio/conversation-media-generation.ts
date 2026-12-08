@@ -1,4 +1,6 @@
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { verifyHappyWanReferenceFacts, type HappyWanMediaInspection } from '@/server/agent-api/happywan-reference-facts';
 import { isFluxLtxSourceOperation } from '@/lib/flux-ltx-operations';
 import { qualifyFluxLtxSourceReference } from '@/server/agent-api/flux-ltx-source-reference';
 import type { inspectOwnedFluxLtxSource } from '@/server/video-excerpts/flux-ltx-source';
@@ -69,6 +71,7 @@ export type StudioMotionSourceDependencies = {
   reviewedReferences?:readonly ResolvedReference[];
   inspectH3Source?: typeof inspectOwnedH3Source;
   inspectFluxLtxSource?: typeof inspectOwnedFluxLtxSource;
+  happyWanMedia?: HappyWanMediaInspection;
   hashH3Image?: typeof hashH3PromotionImage;
 };
 
@@ -93,7 +96,8 @@ export function studioPricingSourceSelection(actor:StudioGenerationActor,selecti
         const facts=mediaReference(media,{assetId:ids[index],role:reference.role,...(reference.slot===undefined?{}:{slot:reference.slot})});
         references.push(await qualifyMeasuredSource(facts,request.operation,actor.userId,dependencies));
       }
-      return references;
+      return isHappyWanEngineId(request.engineId)
+        ? verifyHappyWanReferenceFacts(actor.userId, references, dependencies.happyWanMedia) : references;
     },
   };
 }
@@ -170,15 +174,19 @@ function videoDefaults(candidate: AgentPublicGenerationEngine, mode: CanonicalGe
   const details = projectAgentModelModeDetails(candidate, mode);
   const caps = candidate.modeCaps[mode]!;
   const engineMode = toEngineGenerationMode(candidate.engine.id, mode);
-  const resolutionField = [...(candidate.engine.inputSchema?.required ?? []), ...(candidate.engine.inputSchema?.optional ?? [])]
-    .find(field => field.id === 'resolution' && (!field.modes?.length || field.modes.includes(engineMode)));
+  const activeFields = [...(candidate.engine.inputSchema?.required ?? []), ...(candidate.engine.inputSchema?.optional ?? [])]
+    .filter(field => !field.modes?.length || field.modes.includes(engineMode));
+  const resolutionField = activeFields.find(field => field.id === 'resolution');
+  const defaultAspectRatio = activeFields.find(field => field.id === 'aspect_ratio')?.default;
   const resolution = typeof resolutionField?.default === 'string' && details.resolutions.includes(resolutionField.default)
     ? resolutionField.default : details.resolutions[0];
   return {
     ...Object.fromEntries(details.settings.filter(setting => setting.default !== null).map(setting => [setting.key, setting.default])),
     ...(!(candidate.engine.id === 'kling-v4' && mode === 'v2v') && details.durationPolicy === 'requested' ? { durationSec: legacy ? 5 : normalizeVideoDurationOption(caps.duration?.default) ?? details.duration?.options?.[0] ?? details.duration?.range?.min } : {}),
     resolution: legacy ? '480p' : resolution,
-    ...(aspectRatio != null && details.aspectRatios.length ? {aspectRatio} : {}),
+    ...(aspectRatio != null && details.aspectRatios.length ? {aspectRatio}
+      : isHappyWanEngineId(candidate.engine.id) && typeof defaultAspectRatio === 'string'
+        && details.aspectRatios.includes(defaultAspectRatio) ? {aspectRatio: defaultAspectRatio} : {}),
     ...(details.audio === 'optional' ? {audio: legacy ? false : true} : {}),
   };
 }
@@ -297,7 +305,7 @@ export async function validateStudioMediaRequest(actor: StudioGenerationActor, a
     const preflight=build(preflightIds,true);
     // Check every source before the first library write; an unattached later
     // selection must not cause an earlier ready output to be promoted.
-    const resolvedReferences:ResolvedReference[]=[];
+    let resolvedReferences:ResolvedReference[]=[];
     let extensionSource:StudioResolvedMedia|undefined;
     const nativeBaselines=new Map<number,ResolvedReference>();
     const nativeImageHashes=new Map<number,string>();
@@ -332,7 +340,9 @@ export async function validateStudioMediaRequest(actor: StudioGenerationActor, a
           nativeImageHashes.set(index,await (dependencies.hashH3Image??hashH3PromotionImage)(resolvedReferences[index].storageUrl,actor.userId));
       }
     }
-    if(operation !== 'kling-edit' && !isMeasuredSourceOperation(operation)&&!Object.hasOwn(settings,'durationSec')&&videoDurationPolicy(candidate.engine,mode,candidate.modeCaps[mode])!=='requested'){
+    const happyWan = isHappyWanEngineId(candidate.engine.id);
+    if (happyWan) resolvedReferences = await verifyHappyWanReferenceFacts(actor.userId, resolvedReferences, dependencies.happyWanMedia);
+    if(!happyWan && operation !== 'kling-edit' && !isMeasuredSourceOperation(operation)&&!Object.hasOwn(settings,'durationSec')&&videoDurationPolicy(candidate.engine,mode,candidate.modeCaps[mode])!=='requested'){
       const duration=resolvedReferences.find(reference=>reference.role==='source')?.durationSec;
       if(typeof duration==='number')derivedSettings={durationSec:Math.max(1,Math.ceil(duration))};
     }

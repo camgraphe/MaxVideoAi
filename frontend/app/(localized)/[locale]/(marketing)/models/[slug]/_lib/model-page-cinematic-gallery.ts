@@ -2,9 +2,23 @@ import { findGalleryVideoPreset } from '@/lib/video/gallery-presets';
 import type { ModelExamplesGalleryItem } from './model-page-examples-view-model';
 import { cinematicVideoPromptLinks } from './model-page-workflow-proofs';
 import type { AppLocale } from '@/i18n/locales';
+import type { CinematicPresentation } from './model-page-cinematic-data';
+
+export type CinematicGalleryItem = Pick<ModelExamplesGalleryItem,
+  'id' | 'href' | 'posterUrl' | 'alt' | 'title' | 'aspectRatio' | 'prompt' | 'videoUrl'
+> & {
+  metadata: string;
+  creation?: { href: string; refineHref: string };
+  hasAudio?: boolean;
+};
+
+export function selectCinematicExampleItems(presentation: CinematicPresentation, items: ModelExamplesGalleryItem[], excludedJobId?: string) {
+  return items.filter(item => item.id !== excludedJobId
+    && !presentation.media?.publicProofs?.some(proof => proof.jobId === item.id || proof.exampleVideoId === item.id));
+}
 
 /** Curation still owns membership; this only enriches the already selected cards. */
-export function buildCinematicGalleryItems(items: ModelExamplesGalleryItem[], modelSlug: string, locale?: AppLocale) {
+export function buildCinematicGalleryItems(items: ModelExamplesGalleryItem[], modelSlug: string, locale?: AppLocale): CinematicGalleryItem[] {
   return items.map(item => {
     const preset = item.prompt ? findGalleryVideoPreset(modelSlug, item.prompt) : null;
     let creation: { href: string; refineHref: string } | undefined;

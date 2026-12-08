@@ -92,6 +92,7 @@
       "viewAll": "Ver todo",
       "models": {
         "items": {
+          "happywan": "HappyWan Standard",
           "minimax-h3": "MiniMax H3",
           "seedance-2-5": "Seedance 2.5",
           "ltx-2-5-pro": "LTX 2.5 Pro",
@@ -136,6 +137,7 @@
       "examples": {
         "items": {
           "all-examples": "Todos los ejemplos",
+          "happywan": "HappyWan",
           "sora": "Sora",
           "sora-2": "Sora 2",
           "sora-2-pro": "Sora 2 Pro",
@@ -169,6 +171,8 @@
       },
       "compare": {
         "items": {
+          "happywan-vs-seedance-2-5": "HappyWan vs Seedance 2.5",
+          "happywan-vs-wan-3": "HappyWan vs Wan 3",
           "ltx-2-3-pro-vs-ltx-2-5-pro": "LTX 2.3 Pro vs LTX 2.5 Pro",
           "wan-2-6-vs-wan-3": "Wan 2.6 vs Wan 3",
           "flux-3-vs-grok-imagine-video-1-5": "FLUX 3 vs Grok Imagine Video 1.5",
@@ -491,6 +495,7 @@
           "seedance": "Ejemplos de Seedance",
           "hailuo": "Ejemplos de MiniMax",
           "pika": "Ejemplos de Pika",
+          "happywan": "Ejemplos de HappyWan",
           "happy-horse": "Ejemplos de Happy Horse",
           "luma": "Ejemplos de Luma Ray",
           "grok": "Ejemplos de Grok Imagine Video",
@@ -590,16 +595,16 @@
           "engineLabel": "2. Compara modelos recomendados",
           "engineRecommendations": [
             {
-              "engineId": "flux-3-max",
-              "name": "FLUX 3 Max",
-              "provider": "Black Forest Labs",
-              "bestFor": "Fantasía cinematográfica",
-              "imageAlt": "Una reina con armadura cruza un salón del trono en The Uncrowned, un video de 18 segundos de FLUX 3 Max.",
+              "engineId": "happywan",
+              "name": "HappyWan",
+              "provider": "Alibaba",
+              "bestFor": "Acción de superhéroes",
+              "imageAlt": "Dos superhéroes se enfrentan en una plaza de Dallas en One Hand Free, un corto de 34 segundos de HappyWan.",
               "fallbackPrice": "Precio en directo",
               "tags": [
-                "Fantasía",
+                "Acción",
                 "Audio nativo",
-                "Cinemático"
+                "Cine"
               ],
               "selected": true,
               "scores": []
@@ -659,30 +664,16 @@
               ]
             },
             {
-              "engineId": "kling-3-pro",
-              "imageAlt": "Vista previa de un video de 12 segundos generado a partir de una imagen con Kling 3 Pro.",
-              "name": "Kling 3 Pro",
-              "provider": "Kuaishou",
-              "bestFor": "Movimiento de cámara",
+              "engineId": "kling-v4",
+              "imageAlt": "Nina corre hacia un taxi amarillo mientras se acercan unos faros detrás de ella en Meter Running, un corto de 18 segundos hecho con Kling 4.0.",
+              "name": "Kling 4.0",
+              "provider": "Kling by Kuaishou",
+              "bestFor": "Acción y diálogos",
               "fallbackPrice": "Precio actualizado",
-              "scores": [
-                {
-                  "label": "Movimiento",
-                  "value": 94
-                },
-                {
-                  "label": "Realismo",
-                  "value": 86
-                },
-                {
-                  "label": "Velocidad",
-                  "value": 74
-                }
-              ],
+              "scores": [],
               "tags": [
-                "Cámara",
-                "Audio",
-                "Multi-plano"
+                "Acción",
+                "Audio nativo"
               ]
             },
             {
@@ -870,20 +861,20 @@
             "examplesSlug": "veo"
           },
           {
-            "id": "fallback-happy-horse",
-            "title": "Happy Horse 1.1",
-            "engine": "Happy Horse 1.1",
-            "engineId": "happy-horse-1-1",
-            "modelSlug": "happy-horse-1-1",
-            "mode": "Texto/imagen/referencia a video",
-            "duration": "10 s",
+            "id": "fallback-happywan",
+            "title": "HappyWan",
+            "engine": "HappyWan",
+            "engineId": "happywan",
+            "modelSlug": "happywan",
+            "mode": "Texto a video",
+            "duration": "7 s",
             "price": "Precio actualizado",
-            "useCase": "Flujos con audio nativo",
+            "useCase": "Acción cinematográfica",
             "cta": "Ejemplos y prompts",
             "modelCta": "Especificaciones y precios",
-            "imageSrc": "https://media.maxvideoai.com/rendersthumbs/301cc489-d689-477f-94c4-0b051deda0bc/1212fdd0-0299-4e07-8546-c8fc0925432d.webp",
-            "imageAlt": "Ejemplo de video IA Happy Horse 1.1 para flujos con audio nativo y referencias.",
-            "examplesSlug": "happy-horse"
+            "imageSrc": "/assets/model-examples/happywan/09d6f07340e8c374cbac8340997d9ebb894632c6de3de754f571351622dc3a5f.webp",
+            "imageAlt": "Dos pasajeros se tienden la mano en una escalera inclinada en una escena de HappyWan.",
+            "examplesSlug": "happywan"
           },
           {
             "id": "fallback-ltx",

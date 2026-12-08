@@ -390,7 +390,7 @@ test('Public marketing media fetchers stay visibility-safe for pinned and prompt
   ]);
 });
 
-test('Seedance 2.5 and Seedance 2.0 lead the app menu while P1 models enter marketing navigation', () => {
+test('Seedance still leads the app menu while HappyWan leads marketing discovery', () => {
   const appEngineIds = getBaseEnginesByCategory('video').map((engine) => engine.id);
   assert.equal(appEngineIds[0], 'seedance-2-5');
   assert.equal(appEngineIds[1], 'seedance-2-5-flash');
@@ -400,16 +400,20 @@ test('Seedance 2.5 and Seedance 2.0 lead the app menu while P1 models enter mark
   assert.ok(!appEngineIds.includes('sora-2'));
   assert.ok(!appEngineIds.includes('sora-2-pro'));
 
-  assert.deepEqual(
-    MARKETING_NAV_MODELS.map((item) => item.key),
-    ['seedance-2-5-flash', 'kling-v4-flash', 'kling-v4', 'flux-3-max', 'minimax-h3', 'minimax-h3-max', 'seedance-2-5', 'kling-3-pro', 'kling-3-turbo-pro', 'veo-3-1', 'ltx-2-5-pro', 'ltx-2-5-fast', 'wan-3', 'wan-3-prime']
-  );
+  assert.equal(MARKETING_NAV_MODELS[0]?.key, 'happywan');
   assert.deepEqual(
     MARKETING_NAV_COMPARE.map((item) => item.key),
-    ['seedance-2-5-vs-seedance-2-5-flash', 'kling-v4-vs-kling-v4-flash', 'kling-v4-vs-seedance-2-5', 'kling-v4-vs-wan-3-prime', 'minimax-h3-vs-seedance-2-5', 'minimax-h3-vs-minimax-h3-max', 'kling-3-pro-vs-seedance-2-5', 'seedance-2-5-vs-wan-3', 'ltx-2-5-fast-vs-ltx-2-5-pro', 'wan-3-vs-wan-3-prime', 'gemini-omni-flash-vs-veo-3-1', 'seedance-2-0-vs-seedance-2-0-fast']
+    [
+      'happywan-vs-seedance-2-5', 'happywan-vs-wan-3',
+      'seedance-2-5-vs-seedance-2-5-flash', 'kling-v4-vs-kling-v4-flash', 'kling-v4-vs-seedance-2-5',
+      'minimax-h3-vs-seedance-2-5', 'minimax-h3-vs-minimax-h3-max', 'seedance-2-5-vs-wan-3',
+      'ltx-2-5-fast-vs-ltx-2-5-pro', 'wan-3-vs-wan-3-prime', 'gemini-omni-flash-vs-veo-3-1',
+      'seedance-2-0-vs-seedance-2-0-fast',
+    ]
   );
   assert.equal(MARKETING_NAV_COMPARE.length, 12);
   const expectedExampleFamilies = [
+    'happywan',
     'veo',
     'seedance',
     'ltx',
@@ -421,7 +425,7 @@ test('Seedance 2.5 and Seedance 2.0 lead the app menu while P1 models enter mark
     'flux',
     'hailuo',
   ];
-  assert.deepEqual(MARKETING_NAV_EXAMPLES.map((item) => item.key), ['ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo', 'happy-horse']);
+  assert.deepEqual(MARKETING_NAV_EXAMPLES.map((item) => item.key), ['happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo']);
   assert.deepEqual(MARKETING_FOOTER_EXAMPLES.map((item) => item.key).sort(), expectedExampleFamilies.slice().sort());
   assert.equal(getExampleNavFamilyIds().includes('pika'), false);
   assert.equal(getExampleFamilyIds().includes('pika'), true, 'historical family routes remain published');
@@ -441,12 +445,17 @@ test('Seedance 1.5 Pro stays historical while Seedance 2.0 keeps the primary ali
   assert.equal(getHubEngines().some((engine) => engine.modelSlug === 'seedance-1-5-pro'), false);
 });
 
-test('Header model menu keeps H3 and the current P1 representatives in the bounded set', () => {
-  assert.deepEqual(MARKETING_NAV_MODELS.map((item) => item.key), ['seedance-2-5-flash', 'kling-v4-flash', 'kling-v4', 'flux-3-max', 'minimax-h3', 'minimax-h3-max', 'seedance-2-5', 'kling-3-pro', 'kling-3-turbo-pro', 'veo-3-1', 'ltx-2-5-pro', 'ltx-2-5-fast', 'wan-3', 'wan-3-prime']);
+test('the header keeps recent launches and current representatives in the bounded model menu', () => {
+  assert.deepEqual(MARKETING_NAV_MODELS.map((item) => item.key), [
+    'happywan', 'seedance-2-5-flash', 'kling-v4-flash', 'kling-v4', 'flux-3-max', 'minimax-h3',
+    'minimax-h3-max', 'seedance-2-5', 'kling-3-pro', 'veo-3-1', 'ltx-2-5-pro', 'ltx-2-5-fast',
+    'wan-3', 'wan-3-prime',
+  ]);
 });
 
-test('Examples hub family order follows the current business priority without reordering global families', () => {
+test('the Examples hub puts HappyWan first and keeps the remaining family order', () => {
   assert.deepEqual(orderExamplesHubFamilyIds(getExampleFamilyIds()), [
+    'happywan',
     'veo',
     'seedance',
     'ltx',
@@ -514,6 +523,7 @@ test('Engine select keeps its app-specific family priority stable', () => {
     'kling',
     'hailuo',
     'veo',
+    'happywan',
     'wan',
     'happy-horse',
     'ltx',
@@ -531,6 +541,7 @@ test('Engine select keeps its app-specific family priority stable', () => {
     'veo',
     'happy-horse',
     'wan',
+    'happywan',
     'kling',
     'luma',
     'pika',

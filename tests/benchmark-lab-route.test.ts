@@ -274,7 +274,11 @@ test('page builder preserves Seedance 2.5 model guide as the public source for i
 
   assert.equal(dreamina?.sourceUrl, 'https://maxvideoai.com/models/dreamina-seedance-2-0-mini');
   const modelGuide = 'https://docs.byteplus.com/en/docs/ModelArk/seedance-2-5';
-  assert.deepEqual(seedanceSource?.sources, [modelGuide, 'https://docs.byteplus.com/en/docs/ModelArk/create-video-generation-task-api']);
+  assert.deepEqual(seedanceSource?.sources, [
+    modelGuide,
+    'https://docs.byteplus.com/en/docs/ModelArk/create-video-generation-task-api',
+    'https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5',
+  ]);
   assert.equal(seedanceSource?.provenance?.basis, 'maxvideoai-release-candidate-contract');
   assert.equal(seedance?.sourceKind, 'external');
   assert.equal(seedance?.sourceUrl, modelGuide);
@@ -284,6 +288,7 @@ test('page builder preserves Seedance 2.5 model guide as the public source for i
     /dreamina-seedance-2-5-260628|console\.byteplus\.com/i
   );
   assert.ok(pageData.specs.every((row) => row.sourceUrl == null || /^https?:\/\//.test(row.sourceUrl)));
+  assert.doesNotMatch(JSON.stringify(pageData.specs), /\/\/(?:[^/]+\.)?fal\.(?:ai|media|run)\//i);
 
   const localizedLabels = {
     en: ['MaxVideoAI production route contract', 'Generic API mechanics'],

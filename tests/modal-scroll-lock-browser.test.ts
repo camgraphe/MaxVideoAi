@@ -134,6 +134,7 @@ for (const name of ['chromium', 'webkit'] as const) {
           const picker = await geometry(page);
           evidence.push({ name, width, variant, picker });
           assertStable(before, picker);
+          await page.getByRole('tab', { name: 'All models', exact: true }).click();
           await page.getByRole('button', { name: 'Choose Wan 3 Prime', exact: true }).click();
           await page.getByRole('dialog').waitFor({ state: 'detached' });
           assert.equal(await page.getByLabel('Selected model', { exact: true }).textContent(), 'wan-3-prime');

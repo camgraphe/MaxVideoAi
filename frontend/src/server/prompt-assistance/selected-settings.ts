@@ -2,6 +2,7 @@ import type {EngineCaps,Mode} from '@/types/engines';
 import type {AgentModelModeDetails} from '@/server/agent-api/types';
 import {assistanceSettings} from '@/lib/prompt-assistance/settings';
 import {videoInheritsSourceFraming} from '@/lib/video-workflow-capabilities';
+import {isHappyWanEngineId} from '@/lib/happywan';
 
 type ReferenceFacts={role:string;kind:string;durationSec:number|null;width:number|null;height:number|null};
 /** Describe selected controls for writing, not a generation validation or price quote. */
@@ -22,6 +23,8 @@ export function selectedPromptSettings(values:object,engine:EngineCaps|undefined
   if(videoInheritsSourceFraming(engine,mode)) {
     const source=references.find(ref=>ref.role==='source'&&ref.kind==='video');
     settings.aspectRatio='source';settings.sourceWidth=source?.width??null;settings.sourceHeight=source?.height??null;
+  } else if (isHappyWanEngineId(engine.id) && !capabilities.aspectRatios.length) {
+    delete settings.aspectRatio;
   }
   const keepAudio=[...engine.inputSchema?.required??[],...engine.inputSchema?.optional??[]]
     .find(field=>field.id==='keep_audio'&&(!field.modes?.length||field.modes.includes(mode)));

@@ -16,7 +16,7 @@ function setup(id = 'wan-3-prime'): WorkspaceModelSetup {
 }
 test('approved recommendations preserve order and never invent absent models', () => {
   const groups = getPickerRecommendations(engines, 't2v');
-  assert.deepEqual(groups.map(group => group.ids), [['seedance-2-5', 'kling-v4', 'wan-3-prime'], ['wan-3', 'flux-3-max'], ['seedance-2-0-mini', 'minimax-h3']]);
+  assert.deepEqual(groups.map(group => group.ids), [['happywan', 'seedance-2-5', 'kling-v4'], ['wan-3', 'flux-3-max'], ['seedance-2-0-mini', 'minimax-h3']]);
   assert.deepEqual(getPickerRecommendations([engine('wan-3')], 't2v').flatMap(group => group.ids), ['wan-3']);
   assert.deepEqual(getPickerRecommendations(engines, 't2i'), []);
   assert.ok(!getPickerRecommendations([{ ...engine('wan-3'), availability: 'paused' }], 't2v').length);
@@ -25,18 +25,32 @@ test('Kling 4 promotion preserves mode admission and the contextual Modify short
   const kling = engine('kling-v4');
   const quality = (catalogue: typeof engines, mode: 't2v' | 'i2v' | 'fl2v' | 'v2v') =>
     getPickerRecommendations(catalogue, mode).find(group => group.group === 'quality')?.ids ?? [];
-  assert.deepEqual(quality(engines, 'i2v'), ['seedance-2-5', 'kling-v4', 'wan-3-prime']);
-  assert.deepEqual(quality(engines.filter(item => item.id !== kling.id), 't2v'), ['seedance-2-5', 'wan-3-prime']);
+  assert.deepEqual(quality(engines, 'i2v'), ['happywan', 'seedance-2-5', 'kling-v4']);
+  assert.deepEqual(quality(engines.filter(item => item.id !== kling.id), 't2v'), ['happywan', 'seedance-2-5']);
   for (const excluded of [
     { ...kling, availability: 'paused' as const },
     { ...kling, modes: kling.modes.filter(value => value !== 't2v') },
     { ...kling, modeAvailability: { t2v: { available: false } } },
-  ]) assert.deepEqual(quality(engines.map(item => item.id === kling.id ? excluded : item), 't2v'), ['seedance-2-5', 'wan-3-prime']);
+  ]) assert.deepEqual(quality(engines.map(item => item.id === kling.id ? excluded : item), 't2v'), ['happywan', 'seedance-2-5']);
   assert.ok(!quality(engines, 'fl2v').includes(kling.id), 'promotion cannot invent a first/last contract');
   assert.deepEqual(getPickerRecommendations(engines, 'v2v'), [
-    { group: 'balanced', ids: ['wan-3'] },
-    { group: 'quality', ids: ['wan-3-prime', 'kling-o3-pro'] },
+    { group: 'balanced', ids: ['happywan', 'wan-3'] },
+    { group: 'quality', ids: ['happywan-prime', 'wan-3-prime', 'kling-o3-pro'] },
   ]);
+});
+test('HappyWan leads compatible choices while preserving Wan 3 and the runtime admission', () => {
+  const happyWan = engine('happywan');
+  for (const mode of ['t2v', 'i2v', 'ref2v', 'v2v'] as const) {
+    const choices = getPickerRecommendations(engines, mode).flatMap(group => group.ids);
+    assert.equal(choices[0], happyWan.id, mode);
+    assert.ok(choices.includes('wan-3'), mode);
+
+    const catalogue = engines.map(item => item.id === happyWan.id ? {
+      ...item, modeAvailability: { [mode]: { available: false } },
+    } : item);
+    const available = getPickerRecommendations(catalogue, mode).flatMap(group => group.ids);
+    assert.ok(!available.includes(happyWan.id), mode);
+  }
 });
 test('Create budgets lead with Mini only when that model and mode are admitted', () => {
   const mini = engine('seedance-2-0-mini');

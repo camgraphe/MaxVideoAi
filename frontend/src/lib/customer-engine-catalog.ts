@@ -1,9 +1,14 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { isPurchaseRoutingEngine } from './video-purchase-decision';
 import type { EngineCaps } from '@/types/engines';
 
+export function usesCustomerVideoProjection(engineId: unknown): boolean {
+  return isPurchaseRoutingEngine(engineId) || isHappyWanEngineId(engineId);
+}
+
 /** Workspace controls use model capabilities. The customer price comes from the quote. */
 export function customerEngineCatalogEntry(engine: EngineCaps): EngineCaps {
-  if (!isPurchaseRoutingEngine(engine.id)) return engine;
+  if (!usesCustomerVideoProjection(engine.id)) return engine;
   return {
     id: engine.id,
     label: engine.label,

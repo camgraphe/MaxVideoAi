@@ -18,6 +18,7 @@ export const HOMEPAGE_EXAMPLE_FAMILIES = [
   'veo',
   'hailuo',
   'happy-horse',
+  'happywan',
   'wan',
   'grok',
   'flux',

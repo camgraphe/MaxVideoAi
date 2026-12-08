@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { isHappyWanEngineId } from '../frontend/lib/happywan';
+import { collectInitialCustomerTariffCoverage } from '../frontend/server/pricing/customer-tariff-initialization-baseline';
 import { buildCustomerTariffSeed } from '../frontend/server/pricing/customer-tariff-seed.ts';
 import { collectSellableManualTariffCoverage } from '../frontend/lib/pricing-audit/manual-tariff-coverage.ts';
 
@@ -9,6 +11,15 @@ const scenarios = coverage.scenarios.slice(0, 3);
 const baseline = { at: '2026-09-29T12:00:00.000Z', registryHash: 'reviewed-registry', databaseIdentity: 'reviewed-database',
   gaps: [], rows: scenarios.map((scenario, index) => ({ scenarioId: scenario.id, customerCents: 95 + index,
     currency: 'USD', policySource: 'database', ruleId: 'default' })) };
+
+test('historical seed coverage preserves every other scenario while both HappyWan variants remain sellable', () => {
+  const native = coverage.scenarios.filter(({ modelId }) => isHappyWanEngineId(modelId));
+  assert.deepEqual(new Set(native.map(({ modelId }) => modelId)), new Set(['happywan', 'happywan-prime']));
+  const initial = collectInitialCustomerTariffCoverage();
+  assert.deepEqual(initial.scenarios.map(({ id }) => id),
+    coverage.scenarios.filter(({ modelId }) => !isHappyWanEngineId(modelId)).map(({ id }) => id));
+  assert.deepEqual(initial.gaps, coverage.gaps.filter(({ modelId }) => !isHappyWanEngineId(modelId)));
+});
 
 test('initial explicit tariffs copy the recorded customer cents without recalculating a margin', () => {
   const gaps = [{ modelId: 'fixture-model', reason: 'unresolved trusted input duration' }];

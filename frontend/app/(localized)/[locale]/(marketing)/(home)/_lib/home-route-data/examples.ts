@@ -177,7 +177,7 @@ export async function loadHomepageExamples(
   const promotionTargets = buildHomepageP0PromotionTargets({ models, readiness });
   const promotionFamilies = new Set<string>(promotionTargets.map(({ family }) => family));
   const familyIds = HOMEPAGE_EXAMPLE_FAMILIES.filter(
-    (family) => !['wan', 'grok', 'flux'].includes(family) || promotionFamilies.has(family),
+    (family) => !['wan', 'grok', 'flux', 'happy-horse'].includes(family) || promotionFamilies.has(family),
   );
   const curationScope = createCurationReadScope();
   const [latestVideos, playlistVideos, familyPools, modelPools] = await Promise.all([

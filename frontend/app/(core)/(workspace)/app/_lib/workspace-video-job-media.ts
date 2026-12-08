@@ -1,3 +1,5 @@
+import { jobMediaReadAccessFields, mergeJobMediaReadAccess } from '@/lib/library-media-access';
+import type { JobMediaReadAccess } from '@/lib/media-read-access';
 import type { SelectedVideoPreview } from '@/lib/video-preview-group';
 import type { SharedVideoPreview } from '@/lib/video-preview-group';
 import type { VideoGroup } from '@/types/video-groups';
@@ -12,7 +14,7 @@ type VideoSettingsRecord = {
   core?: unknown;
 };
 
-export type VideoJobPayload = {
+export type VideoJobPayload = JobMediaReadAccess & {
   ok?: boolean;
   error?: string;
   settingsSnapshot?: unknown;
@@ -31,6 +33,7 @@ export type VideoJobPayload = {
 };
 
 export type VideoJobMediaPatch = {
+  mediaReadAccess?: JobMediaReadAccess;
   videoUrl: string | null;
   previewVideoUrl: string | null;
   playbackVideoUrl?: string;
@@ -62,6 +65,7 @@ export function buildVideoJobMediaPatch(payload: VideoJobPayload): VideoJobMedia
   if (!videoUrl && !thumbUrl) return null;
   return {
     videoUrl,
+    mediaReadAccess: jobMediaReadAccessFields(payload),
     ...mergeVideoArtifactUrls({}, payload),
     previewVideoUrl,
     thumbUrl,
@@ -80,6 +84,7 @@ export function applyVideoJobMediaPatchToSelectedPreview(
   return {
     ...current,
     videoUrl: patch.videoUrl ?? current.videoUrl,
+    mediaReadAccess: mergeJobMediaReadAccess(current, patch),
     previewVideoUrl: patch.previewVideoUrl ?? current.previewVideoUrl,
     ...mergeVideoArtifactUrls(current, patch),
     thumbUrl: patch.thumbUrl ?? current.thumbUrl,
@@ -102,6 +107,7 @@ export function applyVideoJobMediaPatchToCompositeOverride(
     return {
       ...item,
       url: patch.videoUrl ?? item.url,
+      mediaReadAccess: mergeJobMediaReadAccess({ ...item, videoUrl: item.url }, patch),
       previewUrl: patch.previewVideoUrl ?? item.previewUrl,
       ...mergeVideoArtifactUrls({ ...item, videoUrl: item.url }, patch),
       thumb: patch.thumbUrl ?? item.thumb,
@@ -125,6 +131,7 @@ export function buildRequestedJobPreview(requestedJobId: string, payload: VideoJ
   return {
     sharedVideo: {
       id: requestedJobId,
+      mediaReadAccess: patch.mediaReadAccess,
       engineId,
       engineLabel,
       durationSec,
@@ -139,6 +146,7 @@ export function buildRequestedJobPreview(requestedJobId: string, payload: VideoJ
     },
     selectedPreview: {
       id: requestedJobId,
+      mediaReadAccess: patch.mediaReadAccess,
       videoUrl: patch.videoUrl ?? undefined,
       previewVideoUrl: patch.previewVideoUrl ?? undefined,
       ...mergeVideoArtifactUrls({}, patch),

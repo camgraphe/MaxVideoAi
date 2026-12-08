@@ -506,8 +506,10 @@ export function buildPaidVideoRequestBody(
     const sources = references.filter((reference) =>
       reference.kind === 'video' && reference.role === 'source');
     const images = references.filter((reference) => reference.kind === 'image' && reference.role === 'reference');
+    const videos = references.filter((reference) => reference.kind === 'video' && reference.role === 'reference');
     const audio = references.filter((reference) => reference.kind === 'audio' && reference.role === 'reference');
-    if (sources.length < 1 || sources.length > 3 || sources.length + images.length + audio.length !== references.length) {
+    if (!sources.length || sources.length > 3
+      || sources.length + images.length + videos.length + audio.length !== references.length) {
       invalidModeReferences();
     }
     const urls = sources.map(({ url }) => url);
@@ -526,13 +528,15 @@ export function buildPaidVideoRequestBody(
       body.referenceVideos = urls;
     }
     const imageFieldId = activeReferenceFieldId(execution, 'image', VIDEO_MEDIA_FIELD_CANDIDATES.referenceImage);
+    const videoFieldId = activeReferenceFieldId(execution, 'video', ['reference_video_urls']);
     const audioFieldId = activeReferenceFieldId(execution, 'audio', VIDEO_MEDIA_FIELD_CANDIDATES.referenceAudio);
-    if ((images.length && !imageFieldId) || (audio.length && !audioFieldId)) invalidModeReferences();
+    if ((images.length && !imageFieldId) || (videos.length && !videoFieldId) || (audio.length && !audioFieldId)) invalidModeReferences();
     if (images.length) body.referenceImages = images.map(({ url }) => url);
     if (audio.length) body.referenceAudio = audio.map(({ url }) => url);
     body.inputs = [
       ...sources.map((reference) => input(reference, fieldId)),
       ...(imageFieldId ? images.map((reference) => input(reference, imageFieldId)) : []),
+      ...(videoFieldId ? videos.map((reference) => input(reference, videoFieldId)) : []),
       ...(audioFieldId ? audio.map((reference) => input(reference, audioFieldId)) : []),
     ];
     return body;

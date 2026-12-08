@@ -47,5 +47,5 @@ test('watch, comparisons and card previews keep shared lifecycle and original UR
   assert.match(card, /preload="none"/);
   assert.doesNotMatch(card, /poster=\{/);
   assert.doesNotMatch(watchContent, /public-video-renditions|usePublicVideoControls/);
-  assert.match(watchContent, /contentUrl: videoUrl/);
+  assert.match(watchContent, /contentUrl: toAbsoluteUrl\(page\.video\.videoUrl\) \?\? page\.video\.videoUrl \?\? page\.signals\.canonicalUrl/, 'VideoObject uses the original URL');
 });

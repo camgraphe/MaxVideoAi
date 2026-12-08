@@ -125,9 +125,16 @@ export function usePublicVideoControls(src: string, surface: PublicVideoPlayback
     const node = videoRef.current;
     if (!node) return;
     if (intentRef.current && !terminalRef.current) { stop(); return; }
+    // Scrolling can reveal the Play control before the intersection observer reports it.
+    if (!inViewRef.current) {
+      const box = (visibilityTargetRef?.current ?? node).getBoundingClientRect();
+      inViewRef.current = box.width > 0 && box.height > 0 && box.right > 0 && box.bottom > 0 &&
+        box.left < window.innerWidth && box.top < window.innerHeight;
+    }
+    if (!visible()) return;
     if (!activeRef.current || terminalRef.current) prepare(qualityRef.current);
     intentRef.current = true;
-    setContext({ intended: true, visible: visible() });
+    setContext({ intended: true, visible: true });
     restartMeasurement('user');
     play();
   };

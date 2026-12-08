@@ -21,6 +21,7 @@ export type LibraryBrowseAsset = MediaLibraryAsset & {
     role?: string;
     isSaved?: boolean;
     savedAssetId?: string | null;
+    externalFalJobId?: string;
     storyboard?: unknown;
     klingFirstFrame?: unknown;
 };

@@ -1,4 +1,5 @@
 import { isStaleGenerationUpdate, normalizeGenerationObservation } from '@/lib/generation-observation';
+import { mediaDisplayUrl } from '@/lib/media-read-access';
 import type { VideoGroup, VideoItem } from '@/types/video-groups';
 
 const COMPOSITE_PREVIEW_SLOT_COUNT: Record<VideoGroup['layout'], number> = {
@@ -20,9 +21,9 @@ export function getCompositePreviewPosterSrc(group: VideoGroup | null): string |
   if (!group) return null;
   const desired = COMPOSITE_PREVIEW_SLOT_COUNT[group.layout] ?? Math.min(group.items.length, 4);
   const visibleItems = group.items.slice(0, desired);
-  const activeVideoItem = visibleItems.find((item) => item.thumb && isCompositePreviewVideoItem(item));
-  const fallbackItem = visibleItems.find((item) => item.thumb);
-  return activeVideoItem?.thumb ?? fallbackItem?.thumb ?? null;
+  const activePoster = visibleItems.find((item) => mediaDisplayUrl(item.thumb) && isCompositePreviewVideoItem(item))?.thumb;
+  const fallbackPoster = visibleItems.find((item) => mediaDisplayUrl(item.thumb))?.thumb;
+  return activePoster ?? fallbackPoster ?? null;
 }
 
 /** Selection owns identity/layout; current job state owns availability and progress. */

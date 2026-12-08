@@ -7,6 +7,7 @@ import { VISITOR_WORKSPACE_ENABLED } from '@/lib/visitor-access';
 import { listVisitorImageLikeJobs, listVisitorStarterJobs } from '@/server/visitor-workspace';
 import { isImageLikeSurface, normalizeJobSurface } from '@/lib/job-surface';
 import { applyOutputsToJobPayload, listJobOutputsByJobIds } from '@/server/media-library';
+import { projectOwnedJobVideoReadAccess } from '@/server/media-library/job-video-read-access';
 import {
   formatRecentGenerationCursor,
   mapRecentGenerationRecordToWeb,
@@ -173,7 +174,12 @@ export async function GET(req: NextRequest) {
         timing.measure('outputs', async () => {
           try {
             const outputMap = await listJobOutputsByJobIds(jobIds, { ensureSchema: false });
-            return mapped.map((job) => applyOutputsToJobPayload(job, outputMap.get(job.jobId)));
+            return Promise.all(mapped.map(async (job) => {
+              const outputs = outputMap.get(job.jobId);
+              const enrichedJob = applyOutputsToJobPayload(job, outputs);
+              const access = await projectOwnedJobVideoReadAccess(userId, enrichedJob, outputs);
+              return { ...enrichedJob, ...access };
+            }));
           } catch (error) {
             console.warn('[api/jobs] media output enrichment failed', error);
             return mapped;

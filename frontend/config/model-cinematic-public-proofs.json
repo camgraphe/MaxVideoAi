@@ -297,5 +297,167 @@
     },
     "sourcePoster": "https://media.maxvideoai.com/marketing-media/74a2c6b5-5484-4885-9ab6-fbbf922504db/00a65f0d00c44b9ce6a016a17135cf2f992183be9f435cee97f194eb123885ef.webp",
     "reviewedPublicAt": "2026-11-20"
+  },
+  {
+    "id": "happywan-create",
+    "modelSlug": "happywan",
+    "placement": "examples-only",
+    "kind": "video-poster",
+    "original": {
+      "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan/a4da789af723ae9ec722d80f4acbb28b142c40ba8dd4828a17e0044cf0857284.jpg",
+      "sha256": "a4da789af723ae9ec722d80f4acbb28b142c40ba8dd4828a17e0044cf0857284",
+      "width": 1470,
+      "height": 630
+    },
+    "display": {
+      "url": "/assets/model-examples/happywan/b37c7ae6b21ebad11dafdc5948c215ac9cf5d4c49b45dc9e846741be40722749.webp",
+      "sha256": "b37c7ae6b21ebad11dafdc5948c215ac9cf5d4c49b45dc9e846741be40722749",
+      "width": 1470,
+      "height": 630
+    },
+    "clip": {
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan/85b64122ccb109c166d2db3afea62591a805e5399005133193c1c6fc9a9593f8.mp4",
+      "poster": "/assets/model-examples/happywan/b37c7ae6b21ebad11dafdc5948c215ac9cf5d4c49b45dc9e846741be40722749.webp",
+      "width": 1470,
+      "height": 630,
+      "durationSeconds": 18.041667,
+      "audio": true,
+      "sha256": "85b64122ccb109c166d2db3afea62591a805e5399005133193c1c6fc9a9593f8",
+      "displayFormat": "1470 × 630 · 21:9"
+    },
+    "sourcePoster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan/a4da789af723ae9ec722d80f4acbb28b142c40ba8dd4828a17e0044cf0857284.jpg",
+    "posterTimeSeconds": 13.45,
+    "prompt": "18-second original live-action science-fiction sequence, three clean continuity cuts, widescreen. An underground rail interchange built from emerald enamel, cream limestone and riveted brass. The station is carved into a mile-deep quarry. One adult night courier in a brick-red work coat, dark hair, black canvas satchel. Keep this actor, clothes and satchel identical at every cut. A train is about to leave and the courier must catch it.\n\n0–5 seconds: Begin in full motion. A waist-high dolly runs parallel to the courier along the platform; amber practical lights strobe behind her, looming rails and stairs make the speed tangible. At the end of the tracking shot the camera closes to a clear three-quarter view of her unobstructed face. She calls exactly once, in clearly synchronized natural French, « Garde la porte ! » The line is dry and audible over her footsteps, no other voice.\n\n5–12 seconds: Cut to a 24 mm wide moving shot across the quarry. A deep gong releases the giant counterweights. Three entire railway platforms, their staircases and the occupied last train turn upright together like a heavy analog mechanism. Through the widening gap we see hundreds of cold, tiny lights drop away beneath the platforms. The red coat is still visible running along the now tilted stair landing. Keep the train, stairs and camera perspective physically coherent.\n\n12–18 seconds: Cut on the courier's leap to a low rear angle. She crosses the narrow gap and catches a polished brass handrail at the open train door. The train moves upward on the now-vertical rails. The camera pulls back into a huge view of the turntable locking into the cliff as warm train windows streak vertically past the dark rock. End on motion, on the gong's low echo. Crisp practical texture, restrained lens halation, no captions or logos, no music under the line. Original mechanical percussion, wheels, wind and footfall after it. No voiceover.",
+    "promptLanguage": "en",
+    "providerModelId": "alibaba/happy-wan/text-to-video",
+    "reviewedPublicAt": "2026-12-07"
+  },
+  {
+    "id": "happywan-prime-create",
+    "modelSlug": "happywan-prime",
+    "kind": "video-poster",
+    "original": {
+      "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/22abe6a728476fedd3dbb8db80193aad7e1314544b8a1ac2b18871c2ac1e8df7.jpg",
+      "sha256": "22abe6a728476fedd3dbb8db80193aad7e1314544b8a1ac2b18871c2ac1e8df7",
+      "width": 1280,
+      "height": 720
+    },
+    "display": {
+      "url": "/assets/model-examples/happywan-prime/9cdbffe4356510ce9239050549fb3bced73721827ceed5897229994197a182c1.webp",
+      "sha256": "9cdbffe4356510ce9239050549fb3bced73721827ceed5897229994197a182c1",
+      "width": 1280,
+      "height": 720
+    },
+    "clip": {
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/8c59befd057986c6cf779af143684a81199bd4ded911e4075ec6c070dccffb44.mp4",
+      "poster": "/assets/model-examples/happywan-prime/9cdbffe4356510ce9239050549fb3bced73721827ceed5897229994197a182c1.webp",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 18.041667,
+      "audio": true,
+      "sha256": "8c59befd057986c6cf779af143684a81199bd4ded911e4075ec6c070dccffb44"
+    },
+    "sourcePoster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/22abe6a728476fedd3dbb8db80193aad7e1314544b8a1ac2b18871c2ac1e8df7.jpg",
+    "posterTimeSeconds": 12.5,
+    "prompt": "18-second original photorealistic dance film, three purposeful cuts, tactile and exuberant. A vast circular amphitheater made of small ivory ceramic tiles is set into a deep wine-red open quarry at daybreak. One adult woman dancer in a saturated ultramarine jacket and matte black trousers, no crowd. The only surreal rule is that her footfalls physically articulate the floor. Keep the dancer, jacket and geometry consistent.\n\n0–5 seconds: Start inches above the ceramic floor, tracking laterally just ahead of the dancer's feet as she sprints into a heel-toe step and spins through frame; cut from the boot hitting a dark seam to a wide side orbit. Hear the hard ceramics and shoe rhythm in precise sync. Low sunlight and long warm shadows, hot ultramarine against stark ivory and dark red rock.\n\n5–12 seconds: Keep circling her at waist height while she breaks into footwork and a rapid turn. The next downbeat sends a giant circular wave through the floor, from her feet to the edge of the arena. Individual real porcelain tiles hinge upright like piano keys, one band after the other, catching golden light on their edges. Dust falls from the grout. The choreography reads in full body through the controlled camera move. Tiles move outwards, not towards the dancer.\n\n12–18 seconds: Cut to a rising, spinning overhead crane shot as a second wave forms a towering ivory spiral around the central blue figure. The quarry rim and deep crimson rock appear as the camera rises with the last drum strike. She takes one decisive running step into the light between two moving bands. End on the monumental moving spiral. Sound is original layered hand percussion, ceramic clacks, footwork and quarry air. No speaking, vocal music, text, brands, lens dirt or levitating confetti.",
+    "promptLanguage": "en",
+    "providerModelId": "alibaba/happy-wan/prime/text-to-video",
+    "reviewedPublicAt": "2026-12-07"
+  },
+  {
+    "id": "happywan-atlantic-stairs",
+    "modelSlug": "happywan",
+    "exampleVideoId": "mfal_89ad89b739f3a4d484a38ccd3d689732c7a1c7d03d56a87b6cca84a8db65b140",
+    "kind": "video-poster",
+    "original": {
+      "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan/08795c6378a86534df5a69c7d7fe6f972dbdbcb2b6be547d56edc6efe59328e2.jpg",
+      "sha256": "08795c6378a86534df5a69c7d7fe6f972dbdbcb2b6be547d56edc6efe59328e2",
+      "width": 1280,
+      "height": 720
+    },
+    "display": {
+      "url": "/assets/model-examples/happywan/09d6f07340e8c374cbac8340997d9ebb894632c6de3de754f571351622dc3a5f.webp",
+      "sha256": "09d6f07340e8c374cbac8340997d9ebb894632c6de3de754f571351622dc3a5f",
+      "width": 1280,
+      "height": 720
+    },
+    "clip": {
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan/1275a4106c8bb79fe0a6dc76ebb3018a4ae0b6b3486ad12eb2dd12c53e095504.mp4",
+      "poster": "/assets/model-examples/happywan/09d6f07340e8c374cbac8340997d9ebb894632c6de3de754f571351622dc3a5f.webp",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 7.041667,
+      "audio": true,
+      "sha256": "1275a4106c8bb79fe0a6dc76ebb3018a4ae0b6b3486ad12eb2dd12c53e095504"
+    },
+    "sourcePoster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan/08795c6378a86534df5a69c7d7fe6f972dbdbcb2b6be547d56edc6efe59328e2.jpg",
+    "posterTimeSeconds": 6.4,
+    "prompt": "A seven-second excerpt from a fictional 1936 American Atlantic-liner disaster film set off Massachusetts at night. Invent the ship and two adult American passengers. No famous faces, trademark, captions, signature costumes or recognizable shot from another film. Open in a wide 24mm shot inside an immense art-deco ballroom instantly listing steeply under red emergency lamps. Brass instruments slide across the empty mezzanine, an intact chandelier swings toward the floor and two formally dressed passengers scramble up the sideways carpeted stair, the woman in a patterned wine-colored gown leading. At second 3, hard-cut into a low close travelling shot as she arrests her slide by grabbing the rail and reaches with her free hand. The man is just below her. Her mouth stays clear as she says in urgently dry natural American English, 'Give me your hand.' He catches her wrist; camera tilts with both of them to hold the dizzy scale and their little flash of relief. Real steam and steel, boots, one crack of a beam, thin ballroom music already failing, clear single native line, practical film photography, not a water effects study. End on their hands locking.",
+    "promptLanguage": "en",
+    "providerModelId": "alibaba/happy-wan/text-to-video",
+    "reviewedPublicAt": "2026-12-07"
+  },
+  {
+    "id": "happywan-prime-exit-17",
+    "modelSlug": "happywan-prime",
+    "exampleVideoId": "mfal_c8d4122ea964b8479b847daa6b757a0e5ee35c0d12517d1fab9a1a72c7c86706",
+    "kind": "video-poster",
+    "original": {
+      "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/8fac59cdb3d3a7c7175a17d7cbdc5c3648ed18408a789d54f816b48e72af0adb.jpg",
+      "sha256": "8fac59cdb3d3a7c7175a17d7cbdc5c3648ed18408a789d54f816b48e72af0adb",
+      "width": 1280,
+      "height": 720
+    },
+    "display": {
+      "url": "/assets/model-examples/happywan-prime/d9b62883551c7ebfa7751d75c0ac137a8a809466c9337eeece01fc49b1dfcc73.webp",
+      "sha256": "d9b62883551c7ebfa7751d75c0ac137a8a809466c9337eeece01fc49b1dfcc73",
+      "width": 1280,
+      "height": 720
+    },
+    "clip": {
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/5841c725a55ef70bd40de03acb82beacb16a08bd5b01bff71035b5cca58f51f7.mp4",
+      "poster": "/assets/model-examples/happywan-prime/d9b62883551c7ebfa7751d75c0ac137a8a809466c9337eeece01fc49b1dfcc73.webp",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 7.041667,
+      "audio": true,
+      "sha256": "5841c725a55ef70bd40de03acb82beacb16a08bd5b01bff71035b5cca58f51f7"
+    },
+    "sourcePoster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-prime/8fac59cdb3d3a7c7175a17d7cbdc5c3648ed18408a789d54f816b48e72af0adb.jpg",
+    "posterTimeSeconds": 4.55,
+    "prompt": "Seven seconds from an original live-action American roadside science-fiction feature, rural Nevada at peach sunrise. A young adult American woman mechanic in a pale denim jacket and dark curly hair is the only person, originally cast. A sun-faded burgundy 1989 tow truck rests across a cracked road at a shuttered desert gas station. One low dolly passes her as the truck's headlights blink. In a physically logical heavy mechanism, the front bumper drops to form stabilizer legs, the fenders pivot back exposing four real pistons, the cab lifts three meters and becomes the jointed shoulders of a huge upright rescue crane, with the original tow chain still visibly attached. Heavy mechanical parts move with weight and dust. At second 5, hard cut to the mechanic's clear three-quarter face in the same light. She looks upward, perfectly steady, and in quick dry natural U.S. English says, 'Tell me it has brakes.' End on a single brake squeal while the machine freezes over her. Practical steel reflections, anamorphic light, no brands, names, emblems, weapons or generated captions, no robot face, no singing or score over the line.",
+    "promptLanguage": "en",
+    "providerModelId": "alibaba/happy-wan/prime/text-to-video",
+    "reviewedPublicAt": "2026-12-07"
+  },
+  {
+    "id": "soft-capture",
+    "modelSlug": "happywan",
+    "kind": "video",
+    "original": {
+      "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan/88815b15d431c3526aeb663485075f1169135a2cbc09d7600c702b9352c5cd13.webp",
+      "sha256": "88815b15d431c3526aeb663485075f1169135a2cbc09d7600c702b9352c5cd13",
+      "width": 640,
+      "height": 360
+    },
+    "display": {
+      "url": "/assets/model-examples/happywan/88815b15d431c3526aeb663485075f1169135a2cbc09d7600c702b9352c5cd13.webp",
+      "sha256": "88815b15d431c3526aeb663485075f1169135a2cbc09d7600c702b9352c5cd13",
+      "width": 640,
+      "height": 360
+    },
+    "clip": {
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan/91d544b7c7481b105dba3eb7f5945d71d4409784cb2ea5e15a9add89c6cf3aac.mp4",
+      "poster": "/assets/model-examples/happywan/88815b15d431c3526aeb663485075f1169135a2cbc09d7600c702b9352c5cd13.webp",
+      "sha256": "91d544b7c7481b105dba3eb7f5945d71d4409784cb2ea5e15a9add89c6cf3aac",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 45.041667,
+      "audio": true
+    },
+    "sourcePoster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan/88815b15d431c3526aeb663485075f1169135a2cbc09d7600c702b9352c5cd13.webp",
+    "prompt": "Make an original 45-second live-action short called Soft Capture. It is an American orbital thriller about a falsified manifest and a choice that has a visible cost. The entire story plays in and around one compact docking bay of a damaged low-orbit research station. Two adults with original faces and consistent clothing drive it. Lena, the docking chief, is an American woman in her forties, slate-gray coveralls, clipped voice, a small nick in one eyebrow. Cal is a younger American dock worker in an ochre utility vest, quicker speech and hands that are hard to keep still. They know each other and work well together until she learns what he did.\n\nAn orange freight pod with chipped paint is slowly tumbling toward the station and can no longer steer. Establish the simple geography in the image. There is one openable docking collar, and it is occupied by a small white evacuation launch visibly attached to the station. Orange incoming pod, white attached launch. Behind the bay glass, blue Earth is enormous and silent. The station itself is still habitable, but the drifting pod will go past it if nobody catches it. Lena has been told the pod has no crew. She looks at it and says, “Uncrewed freight. Let it pass.”\n\nA gloved hand suddenly strikes the orange pod's illuminated window from the inside. Outside there is no sound. From inside the bay Cal says, “Look at the window. Their thrusters are dead.” Lena looks straight at him. “You marked it empty.” Cal admits it in one breath: “They cut six seats. I put my whole shift on as cargo.” Lena says, “And you didn't tell me.” Cal asks, “Would you have cleared them?” Let the admission briefly change how they stand together. The orange pod keeps moving while they talk.\n\nLena makes her decision. “Release our launch.” Cal looks at the white craft: “That's our only ride home.” Lena reaches for the docking controls and says, “Then pull with me.” They work together. We see the empty white evacuation launch detach and drift away before the orange pod arrives. The turning orange pod swings into the freed collar. Its capture jolts the bay with a heavy thud transmitted through the metal. Practical-feeling movement, believable inertia and scale. Interior tactile machinery contrasts with the silent exterior.\n\nAfter capture, let the warning noise die. Behind the pressure glass are exhausted human shapes and the same gloved hand, now held flat. Cal quietly asks, “How many?” Lena counts and says, “All six. Put down their names.” End on a human recognition through the glass and the terrible empty space where their white ride used to be. A whole story ends here, with six people saved and the cost visible.\n\nThe cut is yours. Build tension with what Lena can learn, the closing distance and the relationship between the two actors. Use energetic changes of scale, reaction close-ups, exterior orientation, the small gestures on controls, reflections and silence wherever they serve the film. Keep the two speaking actors unique and the ships' orientations coherent across cuts. Give the dialogue time to breathe without letting the pod stop moving. All dialogue is distinct, dry, American English with natural lip movement, no overlapping speeches, no narrator. Interior sound includes breathed words, switches, an alarm and transmitted impact. No score under the dialogue, no text overlays, logos or subtitles. Original live-action 35mm-feeling widescreen 16:9, cold blue Earth, scratched metal and incandescent practical light.",
+    "promptLanguage": "en",
+    "providerModelId": "alibaba/happy-wan/text-to-video"
   }
 ]

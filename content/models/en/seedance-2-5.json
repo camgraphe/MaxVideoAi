@@ -143,6 +143,10 @@
         {
           "label": "Seedance 2.5 vs Flash",
           "href": "/ai-video-engines/seedance-2-5-vs-seedance-2-5-flash"
+        },
+        {
+          "label": "Seedance 2.5 vs Wan 3",
+          "href": "/ai-video-engines/seedance-2-5-vs-wan-3"
         }
       ]
     },
@@ -788,12 +792,12 @@
       "title": "Which model fits your shot?",
       "models": [
         {
-          "slug": "seedance-2-5-flash",
-          "reason": "Work in 480p or 720p when you want to try another take before committing to a final."
+          "slug": "happywan",
+          "reason": "Give one scene up to 45 seconds in a single generation, with up to 50 image references."
         },
         {
-          "slug": "wan-3",
-          "reason": "Plan a 2–30-second shot with mixed references, then edit or extend the clip."
+          "slug": "seedance-2-5-flash",
+          "reason": "Work in 480p or 720p when you want to try another take before committing to a final."
         },
         {
           "slug": "minimax-h3-max",

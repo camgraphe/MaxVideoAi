@@ -1,4 +1,5 @@
 import type { AppLocale } from '@/i18n/locales';
+import { getPublicEvidenceUrl } from '@/lib/seo/public-evidence-url';
 import { fetchPublicBenchmarkLatency } from '@/server/benchmark-lab-metrics';
 import { createScopedCurrentPublicSnapshot } from '@/server/pricing/quote-public';
 import { withPublicPageTiming, withoutPublicPageTiming, type MeasurePublicPagePhase } from '@/server/public-page-timing';
@@ -70,7 +71,11 @@ export async function buildCompareRouteData({
 
   return {
     priceSnapshotAt,
-    specSources: [left, right].map(entry => ({ name: entry.marketingName, urls: keySpecs.get(entry.modelSlug)?.sources ?? keySpecs.get(entry.engineId)?.sources ?? [] })),
+    specSources: [left, right].map(entry => ({
+      name: entry.marketingName,
+      urls: (keySpecs.get(entry.modelSlug)?.sources ?? keySpecs.get(entry.engineId)?.sources ?? [])
+        .filter(source => !URL.canParse(source) || getPublicEvidenceUrl(source)),
+    })).filter(source => source.urls.length > 0),
     criteriaCount,
     hasPrelaunchEngine: leftIsPrelaunch || rightIsPrelaunch,
     left,

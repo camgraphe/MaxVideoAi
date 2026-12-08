@@ -1,6 +1,7 @@
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
 import { isKlingImageV4EngineId, klingImageV4ReferenceFailure } from '@/lib/image/kling-image-v4';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { resolveMediaFieldMinDuration } from '@/lib/media-field-constraints';
 import { isWan3EngineId } from '@/lib/wan3-pricing';
 import { getWanReferenceValidationMessage } from '@/lib/wan-image-failure-messages';
@@ -142,6 +143,7 @@ export type ReferenceConstraintFailure =
   | 'duration_unverified'
   | 'duration_unsupported'
   | 'combined_duration_exceeded'
+  | 'video_frame_rate_unsupported'
   | 'size_exceeded'
   | 'format_unsupported'
   | 'image_aspect_ratio_unsupported'
@@ -248,6 +250,7 @@ function validateVideoModeCaps(
 ): void {
   if ((request.operation === 'kling-edit' || isH3SourceOperation(request.operation) || isFluxLtxSourceOperation(request.operation)) && (request.settings.durationSec !== undefined || request.settings.durationOption !== undefined)) fail('durationSec');
   const duration = request.settings.durationSec;
+  if (isHappyWanEngineId(request.engineId) && request.mode === 'v2v' && duration !== undefined) fail('durationSec');
   if (request.settings.durationOption !== undefined && (request.settings.durationOption !== 'auto'
     || !seedanceAutomaticDurationBounds(candidate.engine.id) || !caps.duration || !('options' in caps.duration)
     || !caps.duration.options.includes('auto'))) fail('durationOption');
@@ -688,7 +691,7 @@ function fieldIdsForRole(
   }
   if (request.mode === 'extend') {
     if (role === 'source') return ['extension_source_videos', 'video_urls', 'video_url'];
-    return role === 'reference' ? ['reference_image_urls', 'image_urls', 'reference_audio_urls', 'audio_urls'] : [];
+    return role === 'reference' ? ['reference_image_urls', 'image_urls', 'reference_video_urls', 'reference_audio_urls', 'audio_urls'] : [];
   }
   if (request.mode === 'a2v') {
     if (role === 'source') return ['audio_url'];
@@ -846,6 +849,14 @@ function validateTrustedReferenceDuration(
   const resolved = resolvedReference(reference, options);
   if (!resolved) fail('references', 'reference_invalid');
   const durationSec = resolved.durationSec;
+  if (field.type === 'video' && isHappyWanEngineId(request.engineId)) {
+    const fps = resolved.fps;
+    const minFps = constraints?.minimumReferenceVideoFps;
+    const maxFps = constraints?.maximumReferenceVideoFps;
+    if (typeof fps !== 'number' || !Number.isFinite(fps)
+      || (typeof minFps === 'number' && fps < minFps)
+      || (typeof maxFps === 'number' && fps > maxFps)) fail('references', 'reference_invalid', 'video_frame_rate_unsupported');
+  }
   const requestedOutputDurationSec = request.settings.durationSec;
   if (field.id === 'video_url' && validateLumaSourceVideoTiming({ engineId: candidate.engine.id, mode: request.mode,
     sourceDurationSec: durationSec, durationSec: Number(requestedOutputDurationSec) })) {
@@ -904,11 +915,13 @@ function validateCombinedReferenceDurations(
       ) fail('references', 'reference_invalid', 'duration_unverified');
       durations.set(resolved.storageUrl, resolved.durationSec);
     }
-    // V4 billing/limits count every submitted occurrence; never deduplicate repeated video inputs.
-    const total = isKlingV4FalQueueEngineId(request.engineId)
+    const countOccurrences = isKlingV4FalQueueEngineId(request.engineId) || isHappyWanEngineId(request.engineId);
+    const total = countOccurrences
       ? options.resolvedReferences.filter(reference=>reference.mediaKind===kind).reduce((sum,reference)=>sum+(reference.durationSec ?? 0),0)
       : [...durations.values()].reduce((sum, durationSec) => sum + durationSec, 0);
-    if (total > limit) fail('references', 'reference_invalid', 'combined_duration_exceeded');
+    if (total > limit + (isHappyWanEngineId(request.engineId) ? 1e-8 : 0)) {
+      fail('references', 'reference_invalid', 'combined_duration_exceeded');
+    }
   }
 }
 

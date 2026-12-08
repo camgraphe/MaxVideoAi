@@ -300,6 +300,7 @@ function toTitleCase(value: string): string {
 function getFallbackFamilyId(engine: EngineCaps, meta: FalEngineEntry | undefined): string {
   const raw =
     meta?.family ??
+    getRuntimeModelById(engine.id)?.family ??
     meta?.brandId ??
     engine.brandId ??
     engine.providerMeta?.provider ??

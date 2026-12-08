@@ -1,0 +1,423 @@
+{
+  "assets": {
+    "source-first-frame": {
+      "kind": "image",
+      "src": "/api/preview-media/happywan/modes/0be07e20fc4d5aa9ce03f57e09ca45cd69ff3057dc3370203c5eb52b4211017e.webp",
+      "originalSha256": "00be9d08664ffaf8657ce13399af26b8fa2aa87626317be725448b4e676e8f81",
+      "width": 854,
+      "height": 480
+    },
+    "source-last-frame": {
+      "kind": "image",
+      "src": "/api/preview-media/happywan/modes/cd11d0a96fe4c58b3c61629688c6bf713c98a8024d318df0453edb4f64bfe20c.webp",
+      "originalSha256": "8e3b0bfe94ca12f360519ed3962ebca41166d8b127268180136f8b3e305599a8",
+      "width": 854,
+      "height": 480
+    },
+    "source-audio": {
+      "kind": "audio",
+      "src": "/api/preview-media/happywan/modes/dd4fc49c87451a46ae273a6624337f4defa7942cf737dd68e272f0c48aa04f6b.m4a",
+      "originalSha256": "979625c088fbb13bbaef060b047627b51df0c2cebbe8b36496bd77ab400b5bf2",
+      "durationSeconds": 2
+    },
+    "source-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/89604be1ed1303d3d2815c57468de82521b0f246d8e375c02623be9423b28cc8.mp4",
+      "poster": "/api/preview-media/happywan/modes/1ba58062b73e54dba8e95a146fdebade6f6058c51cffaaec115cb17a2123f547.webp",
+      "originalSha256": "6b5842fc6208b6be1e5347e3dcac69f07fb21909600de739f663c2d61f899a4e",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 2,
+      "audio": true
+    },
+    "happywan-image-to-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/dd040a0523e6c92ab566f426e20d6a14099eabfc50134e5ef14982e26763797f.mp4",
+      "poster": "/api/preview-media/happywan/modes/15dc1895b648bb6ce43a69f3ee175e31f6a8e8344650f3ed66e96bde693f0b04.webp",
+      "originalSha256": "8a7ac8f6185d6e24c4a621388b0a5a52f65207f20505be07100ef6673b9bb949",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 3.041667,
+      "audio": true
+    },
+    "happywan-reference-to-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/84b3b1ea069d09a7bf25627bdb7fcd3a2e23b5611adf4a61242e4f176aa80e8c.mp4",
+      "poster": "/api/preview-media/happywan/modes/efbb0bc93b80667007cc4fa95783628a37ed8991a6649eb43b6b1e34a8f029f2.webp",
+      "originalSha256": "871a047fc234aeb9120af1dbd6d6bff48dd434a10a0a2db41f34821a77de4137",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 3.041667,
+      "audio": true
+    },
+    "happywan-edit-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/b322f5434c0ab38629bf26239719e0c0cb2f821ba57d9c94b9c747aee419cc9b.mp4",
+      "poster": "/api/preview-media/happywan/modes/c7540852728ddceca20000b160c6efe537df2afe5fae77d1d2559c52d1cef11f.webp",
+      "originalSha256": "cabfdfee7caf74d2c05c323d736eb63e000345793e25d38bad10ad09066616da",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 1.875,
+      "audio": true
+    },
+    "happywan-extend-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/0d6f9867e3efd3438721767c5738499b7ca7dae2849a59c23cc345f8edaf660e.mp4",
+      "poster": "/api/preview-media/happywan/modes/345c1aa3e170ab2eea3c3dc5e5b3e123719b6337c547bb38f193f80e55d43673.webp",
+      "originalSha256": "40769dab2f39a0a267c93a40abc031c43a92dfdedd2ca867b9769cdbd74a9f96",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 3.041667,
+      "audio": true
+    },
+    "happywan-prime-image-to-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/2d698a18a02aef8f87e87bfdc6f772ad5cc7b6b46d175032ef6dfa84ac9f1f1a.mp4",
+      "poster": "/api/preview-media/happywan/modes/e8ba9b43a028b76c03cf06e002b25baf978bb92d344451727415f719fbb0c1f0.webp",
+      "originalSha256": "d9e8ade20157fb9d245f83b6d12c77aadda9ca5fdabef14bf91c2b48f2421392",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 3.041667,
+      "audio": false
+    },
+    "happywan-prime-reference-to-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/1628fc01333a5be1baf865b0a566b81acd23309d44c86a4583d6c6cb6fc0807e.mp4",
+      "poster": "/api/preview-media/happywan/modes/66fb355e5efab1458c216314664f154ed20a6112b32856b784c5cf6fa19920b3.webp",
+      "originalSha256": "1d413a0b7b71ee9d6b6f5a2ddc8919248002044580c6242da6badca0008d3789",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 3.041667,
+      "audio": true
+    },
+    "happywan-prime-edit-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/5d0625bdba5c1b80e282b0837dd5510b5dec7fab8efb8b3a81abf8d7bc346b4a.mp4",
+      "poster": "/api/preview-media/happywan/modes/78f8e2a9d397658c5aa00c7e3fccbbc422491f3f8c5a8f019bc80c7a21fc1622.webp",
+      "originalSha256": "f9a0b2b93f04abc391c02c082cedec753dd9c26c702e210a8297a68e75d037e6",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 1.875,
+      "audio": true
+    },
+    "happywan-prime-extend-video": {
+      "kind": "video",
+      "src": "/api/preview-media/happywan/modes/b81c8fc5d833bcc53fee8443dabaa1c26562363351259290dffbe6a53543685e.mp4",
+      "poster": "/api/preview-media/happywan/modes/ac0487b9cf4ceb1247a4303ae930f1eb804c3e267f4056e9c4c689aa6b5230dc.webp",
+      "originalSha256": "ecfc2e253e33d7b218c8172e57b5714da1a7c1f5ec122a6e43ab19532f7b67a6",
+      "width": 854,
+      "height": 480,
+      "durationSeconds": 3.041667,
+      "audio": true
+    },
+    "happywan-prime-references-source-1": {
+      "kind": "image",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/f24464600b09ed73576bc6a326f1c85e60674087071ef876d2af175dd47c5ee7.webp",
+      "width": 768,
+      "height": 432,
+      "originalSha256": "d21e74ebe79150c1855c43e08d79337b36c36f46c40ebfccd75f8095c7d859e3"
+    },
+    "happywan-prime-references-reviewed": {
+      "kind": "video",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/fd17a2b2516d617c1e966691df70f20f54f404fa7c22c8eb23183b949e9148a5.mp4",
+      "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/3b0d45d8bf6c3dc51a95bac721842c89cfe8c34b085ede88b5b7ed05792057ec.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 31.061,
+      "originalSha256": "fe734d794dacd3032814b311338f9a45255c2a4912f7b99e2465e79a24380927"
+    },
+    "happywan-create-source-1": {
+      "kind": "image",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/eddbb8735bdf1c5a7c0e88d38af1eada2080ca42ec7ad4584f5e29c21c388b52.webp",
+      "width": 768,
+      "height": 432,
+      "originalSha256": "75ee9484e877a462909927ea38ab7bd9ee20dc1d34487084e5d836d4ccba6a6e"
+    },
+    "happywan-create-reviewed": {
+      "kind": "video",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/48b8632ba330decac32d66b6b0adaedc886f7e48f8874865cb704ac2d596d624.mp4",
+      "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/94b8cd9402dba6ca301c5af3a613c44a95593231f4ffe3ece9b73bd6e0987f7a.webp",
+      "width": 1278,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 14.058,
+      "originalSha256": "9db958853dba2991161a789942f8ed0a6def1d1f24b569d559dcca9d8ab6634e"
+    },
+    "happywan-prime-create-source-1": {
+      "kind": "image",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/a28666b07c0cb26ae7c34081beb3cd3b6fcb6550582bf7acb9a44e2396c34d12.webp",
+      "width": 768,
+      "height": 432,
+      "originalSha256": "cc65dbc22b19cbb3678133390bf8a53d3fbf9155ab361cccbddae001b894524b"
+    },
+    "happywan-prime-create-reviewed": {
+      "kind": "video",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/4ca7b63f6465337fc6b003e25db15db03d6c7b1162766192ef8a5f03b47d6b71.mp4",
+      "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/8a654fb1015073727964bd99899866f48b639c4ee991c079a95ea0ff19db13ad.webp",
+      "width": 1278,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 26.048,
+      "originalSha256": "fd0448ea846df8b35afe2e978733ac918379e09dd8e471a601a39df0301b64e2"
+    },
+    "happywan-extend-source-1": {
+      "kind": "video",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/84bbaee1516319e6cce06bd5ebda79122a244bc0817e7da4d62cd5a1e97faafa.mp4",
+      "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/de1b57a8479f15c625f34e8ae0302ddab2ac190b108487b6c132f23754755a0d.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 14.058,
+      "originalSha256": "5bb9d13d4e0c1af8dc868d9b5090021ffc81a5aea1be8ef050c17c70b3299229",
+      "filmstrip": [
+        {
+          "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/de79edd5feca31a4c6f0cec41fd5a9c96d60590c0d8028fa3d4c4bc662c13f01.webp",
+          "width": 384,
+          "height": 216
+        },
+        {
+          "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/08521dc1d37bcb56d4cce6952b3ddba13c65f0fb11e5dfcdb857fd94f2043b23.webp",
+          "width": 384,
+          "height": 216
+        },
+        {
+          "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/d228a344d19dbaebdd411ba3b72633d5ca52a4af618e759b33442eec9b171e66.webp",
+          "width": 384,
+          "height": 216
+        }
+      ]
+    },
+    "happywan-extend-reviewed": {
+      "kind": "video",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/b2a14525002d13987c42a216217a5668eda7239a12d175e74a06a2723c305708.mp4",
+      "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/65aebea7be68c2545ec2e9370b70144f314ebca988804c590f0323a2c3c33657.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 18.048,
+      "originalSha256": "ae236b550c643541530c2e159d295f1e290d63e4023857b8cb632fc1aec79797",
+      "filmstrip": [
+        {
+          "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/f8dbc7d18b452ae38ce7b6d8e4d4f183c8a8c62aea3a2106d0450ad984034da5.webp",
+          "width": 768,
+          "height": 432
+        },
+        {
+          "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/b44774b0e997b43977861902b3c6a47588d9e761a8020ec3048b3eeb2287aef8.webp",
+          "width": 768,
+          "height": 432
+        },
+        {
+          "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/5e05a0f2bdd9256c3ff105ee0f71128a8b83407cdc85ca09bf2f81355ac5679a.webp",
+          "width": 768,
+          "height": 432
+        }
+      ]
+    },
+    "happywan-references-source-1": {
+      "kind": "image",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/a7409b12fc24e63e0dfdba3bb59fd4e16de9067e39fd61909bcb5e67eebd5d74.webp",
+      "width": 768,
+      "height": 432,
+      "originalSha256": "36632ee6fe40ba6d5d31ae86a3bb59353375bb6469e6bdb8c732e17c217546d2"
+    },
+    "happywan-references-reviewed": {
+      "kind": "video",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/01d1a5ab457261263c23bcc758297f29883e13c2aa97768a935e00212501c51f.mp4",
+      "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/f32450df16889cd368c83dd1df9e21bc4986def8edaa581d943ac08a0708f085.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 34.048,
+      "originalSha256": "82d0271230dec68afdf11a08c87524f7cf10b8d3dcda520686c4792d640c30d9"
+    },
+    "happywan-prime-extend-source-1": {
+      "kind": "video",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/1a9cf1f3f89239cb20e45d438bf3a9f12c8efad9ea94beba3c630a99e756ac84.mp4",
+      "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/cd09f8dd22ab3ff1839c3154e7c52a4451817db58ad018abc8855ec17ade3e5a.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 18.048,
+      "originalSha256": "eece3000ef862be8a54193fc2ab27b50a39eb9d9f97a99d4d0e1ea93ada5b8a7",
+      "filmstrip": [
+        {
+          "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/f49e9296cbcd7336322fa7da138b3e3aeafb00c178c973e669c40cf011fd8b4d.webp",
+          "width": 768,
+          "height": 432
+        },
+        {
+          "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/d9e38b48c0099ad642fbd462749b2e8f83f68ccc09b0ca5a1e22aaec3b408d68.webp",
+          "width": 768,
+          "height": 432
+        },
+        {
+          "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/eff5551e002458956dff37c65ca0affc5a5a248e1fc3133390e4bc0662788c47.webp",
+          "width": 768,
+          "height": 432
+        }
+      ]
+    },
+    "happywan-prime-extend-reviewed": {
+      "kind": "video",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/00a568ba52b4be31130cca1cffd68b2210419948c997e8502a7d57d3bfe2905f.mp4",
+      "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/a5dd12919c0452d56601bcff1a67798604b93e19ce697f215c326f568f0f73bb.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 18.048,
+      "originalSha256": "7b459f43a813009bb9f5ccba89b9f08ab44688fd88fad2591cdaec0866a8e5b6",
+      "filmstrip": [
+        {
+          "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/922a43039a092241235cb4d485d415a9d82360a1b51f2d5cc95392f5b289af8e.webp",
+          "width": 768,
+          "height": 432
+        },
+        {
+          "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/e90270c542374aff37dab621c76047a9a5c16775f411d058858998bc34e0a1f9.webp",
+          "width": 768,
+          "height": 432
+        },
+        {
+          "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/5c7e75b58d5804c6a29b561c30c02e70731ea230b47d8bbab33e821bfdbef4a0.webp",
+          "width": 768,
+          "height": 432
+        }
+      ]
+    },
+    "happywan-prime-modify-source-1": {
+      "kind": "video",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/63502dc23573bac9ba8c34c3db45fb7914ea3639928b99b1b679800af918fc7e.mp4",
+      "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/94e265e320d373a8e5a98822c3d5560ab727c3beb4959b6c8d08fd0d7421e957.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 26.048,
+      "originalSha256": "6c128d822dab1ef7fe602a049123ca005acb79e8817e5f16aa336f6f6ebd1ad8"
+    },
+    "happywan-prime-modify-reviewed": {
+      "kind": "video",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/ae298ffb6d3713c13219dbe675951feba7f3f5eb54bb1b2a8c9f690319f91e9b.mp4",
+      "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/0a6c82d48136c8e56e533d48b43cbb7a38e7b34a30ca2f994b5b7982bf5bf2c6.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 26.048,
+      "originalSha256": "93ce5a034fa7c7d4dbfc31458012b9f509b8b69a0484de202c15aa53b3cb9038"
+    },
+    "happywan-modify-source-1": {
+      "kind": "video",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/8663b1f90a20ca7d073ae990402867dee0c8914b1a8b79b989512caa2827bc0b.mp4",
+      "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/02406a8a16e1d28c35d9bf2884e6aa18e671726654102379a840b9f2a58d7154.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 25.045,
+      "originalSha256": "a9c48a0d3e179981ffd02b7004a5724e3cd71a4ca5102ec414d0068f182e591c"
+    },
+    "happywan-modify-reviewed": {
+      "kind": "video",
+      "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/845804ecffb444053d25a002a701fa5191a0ae554d9e0d0ab8dc49fdf768ca55.mp4",
+      "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/8612e648e644290fbda302a3e50683eb2d8d9724f0e91b05c0d6bde92dcee050.webp",
+      "width": 1280,
+      "height": 720,
+      "audio": true,
+      "durationSeconds": 25.045,
+      "originalSha256": "1e8592407fa270b2fa3420b845544cf294a578f5ba837ed55dda9701ce5c50b7"
+    }
+  },
+  "models": {
+    "happywan": {
+      "create": {
+        "sources": [
+          "happywan-create-source-1"
+        ],
+        "result": "happywan-create-reviewed",
+        "prompt": "TITLE: AFTER HOURS\n\nMake a 14-second, 16:9 live-action sequence. Use the submitted image as the exact FIRST frame. Keep the red canvas jacket, dark curls, cross-body silver bag, bicycle, cold blue outside light and the dirty amber glow of the room. Continue the movement that is already underway in the image. This is contemporary Chicago. The old print machinery is still used every night.\n\nThe bike courier has one job: get the last plate to the press operator before the giant web of paper starts to run. The camera moves backward at her speed as the front wheel parts the soft plastic doorway strips. Let them settle behind her in successive clear layers. The spools and machinery move past in parallax. She coasts a few yards along the narrow aisle, squeezes the brake and puts one boot down on the chalky concrete. Keep her body weight and the two wheels convincingly grounded throughout. A woman press operator stands at the end of the aisle with her finger poised on a green control. The courier can see the paper beginning to take tension. She pulls a rigid orange envelope from the bag in one readable motion and puts it into the operator's open hand. No throw or broken continuity. The press stays still. Give both women a beat to breathe.\n\nThe operator, American, dry but genuinely relieved, says, “You cut that close.” Without taking her hand off the handlebars, the courier glances up at the clock, then back at the operator. “I caught the green lights.” They almost smile. The operator looks down at the orange envelope as the overhead amber practical quietly flickers.\n\nUse a continuous, human-height moving shot from the plastic strips to the handoff if it keeps the scene clear. Medium-wide at first, very close to the bicycle and the dark machines going by, then let the focus rest on faces at the exchange. Cinematic blue and amber, tangible old industrial textures, current everyday performance, no staged beauty posing. Let the sound tell us the distance: rubber tire, stiff plastic, the press motor rising then dying, the orange envelope landing in her hand, quiet American English. No score over the exchange. No titles, subtitles, logos, legible clock text or new decorative characters.",
+        "reviewed": true
+      },
+      "references": {
+        "sources": [
+          "happywan-references-source-1"
+        ],
+        "result": "happywan-references-reviewed",
+        "prompt": "TITLE: ONE HAND FREE\n\nMake a complete 34-second 16:9 live-action comedy in present-day Dallas. It starts as big, bright American superhero action and ends as a joke about the impossible job of getting a toddler to stand still. Use the submitted reference image for Cal's, Dot's and Quinn's faces and outfits, the architecture, and Dot's one small orange foam ball. The still is an identity reference. Start elsewhere, in motion. Choose camera cuts based on movement and timing.\n\nCal Rowan is a dad in his late thirties. Brown curls, faint freckles, slightly crooked nose, teal blue protective costume with bone-colored forearm plates and one yellow seam. He shapes pale-cyan transparent shields with an open palm. Dot, his two-year-old daughter, wears a lilac windbreaker, indigo play trousers and little yellow boots. She is curious, giggling, determined to play and usually only half comprehensible. Quinn is an adult woman with olive skin, cropped dark hair, burgundy and dusk-gray field gear and the clear protective visor from the still. She sends one stylized red-violet pressure wave at a time. This is a clash between the two adults. Dot is in a separate sunlit indoor lobby, beside a fixed bench and a closed floor-to-ceiling window. That space remains quiet, intact and safe throughout. There are exactly three characters.\n\nSTART WITH THE TWO ADULTS\nOpen wide outdoors as Quinn deliberately throws a bright red-violet arc toward Cal across the spacious pedestrian plaza. He steps out to meet it head-on, turning it up and away with a single pale-cyan shield. Keep the two effects readable, bright on real surfaces, spatially contained on the plaza and well away from the building. In an early reverse, we see the face of the other half of Cal's attention: Dot pressing both palms and her nose to the lobby window, laughing at his funny stance. She puts one boot over a yellow tile line inside. Cal stoops beside the closed lobby window for just a second, close enough to talk to her through the glass. “Dot. Both boots on the yellow line, please.” Cut inside for her reply, exactly as if she won an argument. “Goo ga-ga!” He says back, “That sounds like a counteroffer.” Make these three little lines audible in their proper acoustic places.\n\nGive the adults two fast clear exchanges in exterior space. Quinn follows up. Cal steps with one foot and rotates his shield to turn a second red-violet ripple away over the paving. Quinn asks him, “Are you going to use both hands?” He still makes the little open calming gesture at his daughter through the window. “You try getting those boots back on.” Show him solve both tasks with different hands for one half-second. Cut quietly inside. Dot giggles and copies his open-palm gesture exactly. Her ball is still beside her.\n\nA TINY DISTRACTION\nDot scoops up her little orange foam ball and makes a playful underhand bounce against the inside of the pane. Show the real soft ball bounce straight back beside her boots entirely indoors; it never exits the lobby. Outdoor Quinn glances past Cal. An angled second pane frames one large round orange reflection that zips across Quinn's clear visor and makes her blink and look aside for one instinctive beat. Connect the soft tap and the reflected color in one easy-to-understand visual beat. There is no physical contact with Quinn. In that opening, the handheld motion steadies as Cal places a broad pale-cyan barrier across Quinn's open path. It meets her adult field, the two pulses cancel cleanly, and her hands go down. The contest is over. Keep the result clear without injuries, spectacle at the window, or destruction of their surroundings.\n\nWhen both adults are perfectly steady again, Cal finally brings his face back to the lobby window. Dot holds up her soft ball, pleased with herself. “Again?” Cal looks toward Quinn, then back toward Dot, and says, completely spent, “She wants best of three.” End on their two very different adult reactions before a gentle return to Dot's giggle. No fresh attack or unresolved motion.\n\nPresent-day Dallas architecture, warm pale concrete, crisp sun, civic blue glass. Large-format studio action with grounded footsteps, separate motivated eye lines, real skin texture and tactile costume design. Natural American English, exact clearly articulated dialogue with matching visible mouths. Give the sound strong contrast between exterior action and the quiet indoor ball bounce. No existing superhero costumes, slogans, titles, subtitles, blood, weapons, debris, branded logos or text. The adults do all physical action at a clear distance from the building and Dot's entire performance is a safe small child's play scene inside the calm lobby.",
+        "reviewed": true
+      },
+      "modify": {
+        "sources": [
+          "happywan-modify-source-1"
+        ],
+        "result": "happywan-modify-reviewed",
+        "prompt": "TITLE: NO FIXED ADDRESS — TERRACOTTA SIDING EDIT\n\nEdit the submitted 25-second source clip. Change only the blue painted horizontal clapboard siding of the small house being moved on the black flatbed to a rich warm terracotta red, the color of matte fired roof tile in daylight. Apply that change to the same material on each visible side, including the clapboard triangles below the gables. Keep the existing grain, overlapping boards, weathering, small nail shadows, highlights and all precisely moving boundaries. It should look as if these exact boards had been painted red before the shoot.\n\nThe relevant house is absent from the opening view of the empty lot. Leave those opening views alone. On the first wide reveal, the transported house is already terracotta. Its horizontal boards stay uniformly terracotta as it travels, as Malik approaches, through the handoff, behind Ruth at the window, and in the final wide departure. Preserve the white door and window frames, sills, porch posts, railings and all trim. Keep the dark roof, gray window glass and reflections, and the exposed platform and tires exactly as photographed. Leave actual cast shadows and sun direction intact. The surrounding houses, lawns, autumn trees, sky and traffic retain the source colors. Keep Malik’s navy clothes, Ruth’s plum sweater, both faces and the yellow envelope completely unchanged. Use the original hand and body occlusions when Malik passes in front of the siding.\n\nPreserve the entire cut, camera path, image framing, truck motion, gestures and the exact moment the letter changes hands. Reuse the original sound bed, score, footfalls and all English dialogue as closely as possible in the same timing, without replacement voices, relipsync or new music. Keep the same duration and ordering as the source, with no added shots, titles, captions or graphic effects. The only visible change is the paint on the clapboard of the house on the flatbed.",
+        "reviewed": true
+      },
+      "extend": {
+        "sources": [
+          "happywan-extend-source-1"
+        ],
+        "result": "happywan-extend-reviewed",
+        "prompt": "TITLE: TOWER SEVEN — THE PICKUP\n\nExtend Video 1 with a new 18-second live-action segment in the same 16:9 composition and 720p. Start from the exact final movement in Video 1. Its last view sits low behind a white utility pickup with two glowing red rear lamps, half swallowed by fast copper dust. Continue the vanishing road, the position and speed of that truck, the dust that is already moving past it and the same engine sound. Keep the existing source ending intact. Output the continuation only.\n\nThe tracking camera moves alongside as the pickup reaches the bottom of the same pale solar tower that appeared in the source. It slows hard enough to move the driver's weight in the seat. The solar mirrors are largely obscured now. Through the dust we see the bottom of a metal stairway at the tower. June is the same adult woman in the same cobalt work jacket with its reflective white band and short dark hair. She is physically focused. She hears the same adult man over the radio, closer and breathless: “I can't see where the stairs end.” June answers, “Listen for me.” Two deliberate short horn notes punch through the wind. After the second note, hold long enough to make it clear that someone has heard it.\n\nThe lone worker who was visible on the maintenance platform now appears at ground level through the dusty gap on the passenger side, in a pale dirty work jacket and eye protection. He follows the sound. June leans across to push the door open from inside. Let their hands actually meet as she pulls him onto the seat. The door thumps shut and the cab goes startlingly quiet for half a beat. He asks, “I thought you'd left.” She checks that his legs are clear and answers, “I was trying to.” Only now let a slight smile break through. The truck begins to move again as the dust briefly thins ahead. End on the two exhausted people in the cab with the white sun just becoming visible through the windshield. Feeling: rescue achieved, the storm still present.\n\nMatch the originating storm color, American English voices, actor identity, actual white pickup and solar site. Keep the action urgent and physical, with no sudden changes of vehicle or geography. Engines, pebbles on metal, two sharp horn notes, muffled sound as the door closes. Dialogue clean against that soundscape. Give the rescue one broad angle for geography and let human reactions determine the other cuts. No subtitles, video overlays, logos, or new conspicuous text.",
+        "reviewed": true
+      }
+    },
+    "happywan-prime": {
+      "create": {
+        "sources": [
+          "happywan-prime-create-source-1"
+        ],
+        "result": "happywan-prime-create-reviewed",
+        "prompt": "TITLE: OPEN LATE\n\nMake a 26-second live-action 16:9 sports short. Use the submitted image as the exact first frame. Keep the silver-haired groundskeeper, his dark work coat, scarf, gate and night field. This is contemporary western Pennsylvania. Sam is a white American groundskeeper in his late sixties. Rosa is a Mexican-American woman in her mid-twenties, an adult kicker who has finally earned a semi-pro tryout. She is in scuffed, plain navy practice gear. The story is the moment a man who is supposed to lock the gate makes himself her first real spectator. Let movement and reaction decide where to cut.\n\nStart directly from the image. Sam reaches to swing the service gate shut. The lamps across the field wake up. A practice football cuts very close across the foreground, spins sharply and rattles the loose chain-link a few feet away. Show exactly where it came from and where it hits. Sam ducks an instant too late and straightens as if nothing happened. Rosa runs up. He picks up the ball and says, completely dry, “Good thing nobody was standing there.” She is out of breath. “I finally got a tryout. Tomorrow. They give me one ball.” He looks at the shaking fence. “So did I.” Hold her nervous laugh very briefly. Then she asks him, “Where was it going before that?”\n\nSam can hear his work radio telling him to clear the field. He looks at Rosa, then points at the near upright. “You were watching me. The post's over there.” Let him give up the gate and walk onto the field at the same time as she turns. He rolls her the ball across the painted line. She collects it, takes a short run-up and strikes it cleanly. Follow the unambiguous arc of the ball and the fact that it passes inside the lit uprights. Keep the kick and her body mechanics convincingly grounded. For just a second there is no music or dialogue. Sam blows one small, surprised breath through his nose and Rosa hears it.\n\nAt the gate again, the radio squawks. Sam tells her, “Field closes at ten.” She asks, “What time is it?” He closes his hand over his wristwatch without looking at it. “Nine fifty-nine.” She takes off for another attempt. End with him holding the gate open and watching, the red scarf visible low in frame. Let the joke have warmth and do not underline it with a reaction shot longer than it needs.\n\nCool clear night, hard-clean floodlights, ordinary modern practice clothes, winter breath if visible and the honest texture of wet-looking painted steel without a rain effect. Real adult faces, no beauty posing. Give the sound clear beats: spin, the rattling fence, the small work radio, a true foot-to-ball impact, then space for their exact English lines. Both use American accents. Keep the words unhurried and the runs energetic. Original restrained score only if it can stay out of the action. No subtitles, logos, legible scoreboard, crowd, on-screen clock graphic or title.",
+        "reviewed": true
+      },
+      "references": {
+        "sources": [
+          "happywan-prime-references-source-1"
+        ],
+        "result": "happywan-prime-references-reviewed",
+        "prompt": "TITLE: STRICTLY LIVE\n\nCreate a complete 31-second live-action comedy in 16:9. The setting is a small present-day Philadelphia television station that refuses to throw away good hardware. Use the submitted reference image to maintain the director's face, cropped hair, tortoiseshell glasses and green silk shirt, and to establish the look of her control room. The reference is for identity and production design. The film can open on the broadcast. Tone: dry British understatement delivered as if the whole apparatus were working perfectly, with fast physical action happening just outside the picture.\n\nTHE PEOPLE\nThe director is a warm, formidable American in her forties. She is both the first person to notice a problem and the only one who finds it funny. She walks quickly when everyone expects her to shout. The guest is an adult British etiquette expert in a precise dark suit with a badly concealed competitive streak. He treats staying on air as an elegant sport. Give them one real conspiratorial look after the mess. A camera operator may appear in glimpses. No other identifiable performers.\n\nTHE BROADCAST\nWe are already on air. The guest faces a little set camera beside a ridiculously small lacquered table. He tells America, with complete sincerity, “Composure is the art of making no sudden movements.” His teaspoon touches the china. Cut to the director as she hears a faint mechanical knock under the floor, then the familiar motor sound at entirely the wrong moment. On her monitor, the interview wall starts moving. She murmurs into the headset, “Then he's going to have a difficult minute.”\n\nTHE TURN\nThe rotating stage is starting too early. Expose the mechanism with one clear wide angle. The walls are painted plywood and everything obeys ordinary gravity. The guest rises, taking his cup, and walks with the camera as the set turns out of view. A very wide weather set with a three-dimensional cardboard cloud appears. He explains to the lens, “A change of scenery may occur. One should never mention it.” The camera operator has to hurry past a row of false doors and briefly ducks a low plywood lintel. Keep the movement motivated, lateral, and legible. The guest passes through a tiny scarlet cooking set, steps around a rolling trolley and gently hands the wrong teaspoon back to its empty place. Between the two sets the director is already on the floor, silently redirecting the camera with a brisk two-finger gesture. Let us register that she is solving the mess rather than simply watching it.\n\nTHE RECOVERY\nThe director slides a folding chair into the path of the guest at the last usable doorway. As she does, he tells the lens, “If offered a second chair, take the one that's moving least.” He sits with extraordinary dignity. The image is suddenly perfectly composed. The scenery still rattles beyond the door as if none of that were his business. He notices the tally light and asks, much more quietly, “Live, are we?” From beside the camera she answers, “Painfully.” Both nearly smile. End on the one tiny teaspoon clink after the motors finally stop. Give the last look and clink room to land.\n\nHOW IT LOOKS\nContemporary performers inside a decidedly hand-built room. Green enamel, old burgundy velvet, copper screws, pine edges under the paint, painted weatherclouds, the hot scarlet kitchen bleeding into the green control room. The director's green blouse stays the same in both rooms. Mechanical details and human reactions deserve close views. Wide perspectives make the architecture amusing, without distorting faces or switching screen direction arbitrarily. Near the end we finally get a still, dead-straight frame. Actors look at each other before making a joke, never toward the real viewer except when the guest is addressing his fictional broadcast camera.\n\nHOW IT SOUNDS\nThe exact dialogue is in English. The guest has a natural restrained British accent and the director a natural American voice. Favor audible, unhurried consonants, no talking over the joke. Mouth movements should match the spoken line. Layer individual motor knocks, casters, a lav mic rustle, teakettle metal and china, but dip them under dialogue. No laugh track. An original low, dry pizzicato pulse can begin after the first motor knock, then stop entirely before “Live, are we?” No subtitles, logos, readable branding, credits or text on the screens.",
+        "reviewed": true
+      },
+      "modify": {
+        "sources": [
+          "happywan-prime-modify-source-1"
+        ],
+        "result": "happywan-prime-modify-reviewed",
+        "prompt": "TITLE: HALF THE FRAME — CORAL STUDIO BACKDROP EDIT\n\nEdit the submitted 26-second source film. Replace only the cobalt-blue seamless studio backdrop directly behind the birch bench with a matte coral scenic paper. The backdrop has one large, flat pale-apricot sun disk printed slightly left of center. The disk is roughly the height of the seated adults and lives on the upright part of the same continuous backdrop behind them. Its position and scale stay fixed in the real room. Retain the original slope where the cobalt paper sweeps down toward the floor. Carry the solid coral color down the sweep while the top half of the paper keeps its subtle real texture and original soft shadow. The graphic is a practical printed design, with neither an opening in the wall nor a glowing object.\n\nIn every angle, use the same anchored paper and printed disk. At the wide tripod view, the design is readable behind the near-empty bench. When Maya crosses from the tripod and takes the space Leo left, preserve their original occlusions, hands and silhouettes. In the tight last two-shot, accept the crop of the disk that the real camera angle supplies. Do not recenter the image, animate the disk or change the light to make the background fit. Preserve the gray concrete floor outside the paper, the white window, the camera and tripod, the birch bench, the practical room and both actors' costumes and skin tones as they are in the source.\n\nKeep every original movement, expressions and duration. Preserve the camera path, edit, gestures and final photograph. The timer, shutter, room tone and the English conversation stay at the same moments, particularly “Does Sunday work?” and “Only if I don’t have to invoice you.” Keep the recorded voices as close as possible, with no rewritten lines, additional sound or titles. The comedy is still in the space on the bench and their smiles. The sole visual edit is the new printed backdrop.",
+        "reviewed": true
+      },
+      "extend": {
+        "sources": [
+          "happywan-prime-extend-source-1"
+        ],
+        "result": "happywan-prime-extend-reviewed",
+        "prompt": "TITLE: UNDER THE APPLAUSE — KEEP THE ROOM\n\nGenerate exactly the next 18 seconds after the final frame of the submitted 18-second source. This is the second half of a contemporary American dramatic short. Start with the movement that is actually in the last frame: a side view, rolling left to right, Denise in a blue work jacket at a turquoise handle, Luis in muted olive just behind her, a clear reel case on top of the dark deck. The luminous white opening is still ahead on the right. Match the first image closely and carry the lateral direction, body rhythm and sound of shoes and cart across the edit. The cart has not yet passed into that opening. Continue its push for a moment, then let Denise start a smooth controlled right turn into the passage. The people and the cart have ordinary weight and stay on the floor. Keep the opening, pale salt layers, wardrobe, case and device consistent. The camera can follow their shoulders into the white light rather than looking down at the wheels.\n\nA modern compact listening bay is just inside the passage. Denise stops the cart against a low console. Luis keeps his hand on the top deck for a beat, listening, then asks in his quiet natural American voice, “Want me to clean up the crowd?” He taps playback. Hear the same slightly narrow radio sound from the first film: real crowd applause and the same adult woman's voice under it saying “Wait. Somebody’s still out there.” Preserve the foreground silence that gives the little word “Wait” its shape. Denise realizes whose voice she is hearing. She stops looking at the deck and says, quite matter-of-factly, “That’s my mother.” Luis turns toward her. “You sure?” “I know that ‘wait’.” Her small unsteady smile lasts less than a second. Let the recording and their faces tell us why it matters.\n\nLuis moves one hand toward the console. Denise places the clear reel case on the illuminated counter exactly as it is and tells him, “Leave the room in.” He takes his hand away. The applause and the voice remain audible together for one last beat, in the modern cold-white listening bay where they can both hear it. End in a stable frame on Denise and Luis standing side by side, looking at that reel case rather than looking out at the camera. Spare original room tone. Let everybody finish speaking in natural American English, with visible lips on the foreground lines and a different, thinner sound for the recorded voice. Keep the strong scale of the salt architecture and modern white light. No time jump, extra people, added score, subtitle, title, caption, legible screen text or end credits.",
+        "reviewed": true
+      }
+    }
+  },
+  "previewSizes": {
+    "0be07e20fc4d5aa9ce03f57e09ca45cd69ff3057dc3370203c5eb52b4211017e.webp": 42586,
+    "0d6f9867e3efd3438721767c5738499b7ca7dae2849a59c23cc345f8edaf660e.mp4": 292705,
+    "15dc1895b648bb6ce43a69f3ee175e31f6a8e8344650f3ed66e96bde693f0b04.webp": 31248,
+    "1628fc01333a5be1baf865b0a566b81acd23309d44c86a4583d6c6cb6fc0807e.mp4": 341286,
+    "1ba58062b73e54dba8e95a146fdebade6f6058c51cffaaec115cb17a2123f547.webp": 31434,
+    "2d698a18a02aef8f87e87bfdc6f772ad5cc7b6b46d175032ef6dfa84ac9f1f1a.mp4": 263822,
+    "345c1aa3e170ab2eea3c3dc5e5b3e123719b6337c547bb38f193f80e55d43673.webp": 25798,
+    "5d0625bdba5c1b80e282b0837dd5510b5dec7fab8efb8b3a81abf8d7bc346b4a.mp4": 281103,
+    "66fb355e5efab1458c216314664f154ed20a6112b32856b784c5cf6fa19920b3.webp": 24118,
+    "78f8e2a9d397658c5aa00c7e3fccbbc422491f3f8c5a8f019bc80c7a21fc1622.webp": 40766,
+    "84b3b1ea069d09a7bf25627bdb7fcd3a2e23b5611adf4a61242e4f176aa80e8c.mp4": 330419,
+    "89604be1ed1303d3d2815c57468de82521b0f246d8e375c02623be9423b28cc8.mp4": 215102,
+    "ac0487b9cf4ceb1247a4303ae930f1eb804c3e267f4056e9c4c689aa6b5230dc.webp": 30050,
+    "b322f5434c0ab38629bf26239719e0c0cb2f821ba57d9c94b9c747aee419cc9b.mp4": 283227,
+    "b81c8fc5d833bcc53fee8443dabaa1c26562363351259290dffbe6a53543685e.mp4": 286950,
+    "c7540852728ddceca20000b160c6efe537df2afe5fae77d1d2559c52d1cef11f.webp": 41436,
+    "cd11d0a96fe4c58b3c61629688c6bf713c98a8024d318df0453edb4f64bfe20c.webp": 39976,
+    "dd040a0523e6c92ab566f426e20d6a14099eabfc50134e5ef14982e26763797f.mp4": 294273,
+    "dd4fc49c87451a46ae273a6624337f4defa7942cf737dd68e272f0c48aa04f6b.m4a": 25951,
+    "e8ba9b43a028b76c03cf06e002b25baf978bb92d344451727415f719fbb0c1f0.webp": 32138,
+    "efbb0bc93b80667007cc4fa95783628a37ed8991a6649eb43b6b1e34a8f029f2.webp": 19864
+  }
+}

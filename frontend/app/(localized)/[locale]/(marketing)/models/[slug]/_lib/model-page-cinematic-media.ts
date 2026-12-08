@@ -6,19 +6,28 @@ import boards from '@/config/model-cinematic-workflow-boards.json';
 import publicProofs from '@/config/model-cinematic-public-proofs.json';
 import klingShotStills from '@/config/model-kling-v4-shot-stills.json';
 import klingWorkflowVisuals from '@/config/model-kling-v4-workflow-visuals.json';
+import { getCinematicEditorialModelReview, type CinematicEditorialModelReview } from './model-page-cinematic-editorial-review';
 
 export type CinematicClip = Pick<typeof createMedia.create, 'src' | 'poster' | 'width' | 'height' | 'durationSeconds' | 'audio'> & { displayFormat?: string };
-export type CinematicShotStill = (typeof klingShotStills.frames)[number];
+export type CinematicShotStill = Pick<(typeof klingShotStills.frames)[number], 'id' | 'url' | 'width' | 'height' | 'sha256'>;
 export type CinematicMotionProof = {
   character: Pick<typeof createMedia.character, 'display' | 'width' | 'height'>;
   source: CinematicClip; result: CinematicClip;
+};
+type PublicProofRecord = (typeof publicProofs)[number];
+export type CinematicPublicVideoProof = Omit<PublicProofRecord, 'clip' | 'jobId' | 'exampleVideoId'> & {
+  jobId?: string;
+  exampleVideoId?: string;
+  providerModelId?: string;
+  promptLanguage?: string;
+  clip: CinematicClip & { sha256?: string };
 };
 export type CinematicVideoMedia = {
   modelSlug: string; modelLabel: string; frameSourceLabel: string;
   openingRecipe?: Pick<typeof flashHero, 'id' | 'mode' | 'prompt' | 'original'>;
   frames: readonly unknown[];
   heroAutoplay?: boolean;
-  publicProofs?: readonly (typeof publicProofs)[number][];
+  publicProofs?: readonly CinematicPublicVideoProof[];
   create: CinematicClip;
   createStills?: readonly CinematicShotStill[];
   promptingFrame?: {
@@ -30,6 +39,7 @@ export type CinematicVideoMedia = {
   focuses: Record<string, CinematicMotionProof>;
   boards: readonly Pick<typeof boards[number], 'id' | 'display'>[];
   examples: Record<string, CinematicClip>;
+  editorialReview?: CinematicEditorialModelReview;
 };
 
 /** Reviewed media registration, separate from model identity/publication policy.
@@ -40,9 +50,11 @@ const videoMedia: Record<string, CinematicVideoMedia> = {
     { modelSlug: 'seedance-2-5', modelLabel: 'Seedance 2.5' },
     { modelSlug: 'flux-3-max', modelLabel: 'FLUX 3 Max' },
     { modelSlug: 'kling-v4', modelLabel: 'Kling 4.0', heroAutoplay: false },
-  ].map(model => {
-    const proofs = publicProofs.filter(proof => proof.modelSlug === model.modelSlug);
-    const create = proofs.find(proof => proof.id.endsWith('-create'));
+    { modelSlug: 'happywan', modelLabel: 'HappyWan', heroAutoplay: false, createProofId: 'happywan-atlantic-stairs' },
+    { modelSlug: 'happywan-prime', modelLabel: 'HappyWan Prime', heroAutoplay: false, createProofId: 'happywan-prime-exit-17' },
+  ].map(({ createProofId, ...model }) => {
+    const proofs = publicProofs.filter(proof => proof.modelSlug === model.modelSlug && proof.placement !== 'examples-only');
+    const create = proofs.find(proof => createProofId ? proof.id === createProofId : proof.id.endsWith('-create'));
     if (!create) throw new Error(`Missing reviewed Create proof: ${model.modelSlug}`);
     const createStills = create.id === klingShotStills.sourceProofId && create.clip.src === klingShotStills.sourceUrl
       ? klingShotStills.frames : undefined;
@@ -64,7 +76,9 @@ const videoMedia: Record<string, CinematicVideoMedia> = {
 };
 
 export function getCinematicVideoMedia(modelSlug: string): CinematicVideoMedia | undefined {
-  return videoMedia[modelSlug];
+  const media = videoMedia[modelSlug];
+  const editorialReview = getCinematicEditorialModelReview(modelSlug);
+  return media && editorialReview ? { ...media, editorialReview } : media;
 }
 
 export function cinematicVideoMetadata(media: CinematicVideoMedia, clip: CinematicClip, soundLabel: string) {

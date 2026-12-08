@@ -8,6 +8,7 @@ import { build } from 'esbuild';
 type QuoteContext = { engines: unknown[]; quote: () => Promise<{ totalCents: number; currency: string }> };
 type Fixture = {
   loadPage: () => Promise<unknown>;
+  loadReview?: () => Promise<unknown>;
   loadQuotes: () => Promise<QuoteContext>;
   renderable: boolean;
   redirect: string | null;
@@ -28,12 +29,15 @@ async function loadRealRoute() {
   const mocks: Record<string, string> = {
     react: 'export const cache = fn => fn;',
     'react/jsx-runtime': 'export const jsx = (type, props) => ({type, props}); export const jsxs = jsx;',
+    'next/headers': 'export async function cookies(){return {get(key){return key==="mvid_locale" ? {value:"fr"} : undefined;}};}',
     'next/navigation': 'export function notFound(){throw Error("NOT_FOUND")} export function permanentRedirect(path){throw Error("REDIRECT:"+path)}',
+    '@/server/happywan-gallery-review-watch': `export async function readHappyWanReviewWatch(id, request, locale){const f=${fixture};f.events.push('review:'+locale);return f.loadReview?.() ?? null;}`,
     '@/server/video-seo': `export async function getVideoWatchPageDataById(id,options){if(options?.includeRelated!==false)throw Error('WATCH_BLOCKED_BY_RECOMMENDATIONS');const f=${fixture};f.events.push('watch');return f.loadPage();}`,
     '@/server/example-watch-detail-loader': `export async function prepareExampleWatchDetailContext(){const f=${fixture};f.events.push('quotes');return f.loadQuotes();}`,
     '@/lib/video-seo-canonical': `export const buildExpectedVideoCanonicalUrl=()=>"https://example.test/video/job";export const getVideoCanonicalRedirectPath=()=>${fixture}.redirect;`,
     './_components/VideoUnavailableState': 'export const VideoUnavailableState="unavailable";',
     './_components/VideoWatchContent': 'export const VideoWatchContent="watch-content";',
+    './_lib/video-watch-metadata': 'export const buildVideoWatchMetadata = () => ({ publicMetadata: true });',
     './_lib/video-watch-page-utils': `export const FALLBACK_THUMB="";export const TITLE_SUFFIX="";export const buildMetaTitle=x=>x;export const isRenderable=()=>${fixture}.renderable;export const parseAspectRatio=()=>null;export const toAbsoluteUrl=x=>x;`,
   };
   const output = await build({
@@ -46,15 +50,16 @@ async function loadRealRoute() {
       builder.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: mocks[args.path], loader: 'js' }));
     } }],
   });
-  const module = { exports: {} as { default: (props: { params: Promise<{ id: string }> }) => Promise<unknown> } };
+  type Props = { params: Promise<{ id: string }> };
+  const module = { exports: {} as { default: (props: Props) => Promise<unknown>; generateMetadata: (props: Props) => Promise<Record<string, unknown>> } };
   new Function('module', 'exports', 'require', output.outputFiles[0].text)(
     module, module.exports, createRequire(resolve('frontend/package.json')),
   );
-  return module.exports.default;
+  return module.exports;
 }
 
 test('watch route guards do not depend on speculative quote preparation', async t => {
-  const route = await loadRealRoute();
+  const { default: route, generateMetadata } = await loadRealRoute();
   const globals = globalThis as typeof globalThis & { __videoPageQuoteRouteFixture?: Fixture };
   t.after(() => { delete globals.__videoPageQuoteRouteFixture; });
   const page = { video: { id: 'job' }, signals: { parentPath: '/examples', canonicalSlug: 'approved-slug' }, isEligible: true };
@@ -69,6 +74,22 @@ test('watch route guards do not depend on speculative quote preparation', async 
     );
     return { completion, outcome: () => outcome };
   }
+
+  await t.test('the scoped preview uses the localized watch content with private metadata', async () => {
+    const id = 'hwr_' + 'a'.repeat(32);
+    const props = { params: Promise.resolve({ id }) };
+    const review = { id, title: 'Preview title', privatePreview: true };
+    const fixture: Fixture = { loadPage: async () => null, loadQuotes: async () => { throw Error('Preview owns its quote preparation'); },
+      loadReview: async () => review, renderable: true, redirect: null, events: [] };
+    globals.__videoPageQuoteRouteFixture = fixture;
+    assert.deepEqual(await route(props), { type: 'watch-content', props: { review } });
+    const metadata = await generateMetadata(props);
+    assert.deepEqual(metadata, { title: { absolute: review.title }, robots: { index: false, follow: false }, alternates: null, openGraph: null, twitter: null });
+    assert.deepEqual(fixture.events, ['review:fr', 'review:fr']);
+    fixture.loadReview = async () => null;
+    await assert.rejects(() => route(props), /NOT_FOUND/);
+    assert.deepEqual((await generateMetadata(props)).title, { absolute: 'HappyWan Preview' });
+  });
 
   for (const priceState of ['rejected', 'pending'] as const) {
     for (const scenario of ['missing', 'private', 'canonical redirect', 'unavailable'] as const) {

@@ -12,6 +12,7 @@ import {
   formatEngineName,
 } from '../_lib/compare-page-helpers';
 import type { EngineCatalogEntry } from '../_lib/compare-page-types';
+import { formatLaunchReviewScore, formatScoreDate, SCORE_TEXT, type ComparisonLaunchReview } from '../_lib/compare-score-copy';
 
 type EngineHeroCardProps = {
   activeLocale: AppLocale;
@@ -19,6 +20,7 @@ type EngineHeroCardProps = {
   comparisonMetrics: CompareMetric[];
   engineScoresBySlug: Record<string, number>;
   engineScoreReviewsBySlug?: Record<string, 'editorial-estimated'>;
+  launchEditorialReviews?: ComparisonLaunchReview[];
   entry: EngineCatalogEntry;
   other: EngineCatalogEntry;
   options: SelectOption[];
@@ -31,13 +33,20 @@ function EngineHeroCard({
   comparisonMetrics,
   engineScoresBySlug,
   engineScoreReviewsBySlug,
+  launchEditorialReviews,
   entry,
   other,
   options,
   overall,
   side,
 }: EngineHeroCardProps) {
-  const estimated = engineScoreReviewsBySlug?.[entry.modelSlug] === 'editorial-estimated';
+  const review = launchEditorialReviews?.find(item => item.modelSlug === entry.modelSlug);
+  const estimated = !review && engineScoreReviewsBySlug?.[entry.modelSlug] === 'editorial-estimated';
+  const score = review?.score ?? overall;
+  const formattedScore = score === null
+    ? '—'
+    : launchEditorialReviews?.length ? formatLaunchReviewScore(score, activeLocale) : score.toFixed(1);
+  const text = SCORE_TEXT[activeLocale];
   const value = (metric: CompareMetric) => side === 'left' ? metric.leftValue : metric.rightValue;
   const strengths = comparisonMetrics.filter(metric => typeof value(metric) === 'number')
     .sort((a, b) => (value(b) ?? 0) - (value(a) ?? 0)).slice(0, 2)
@@ -59,11 +68,15 @@ function EngineHeroCard({
             />
           </div>
           <div className="compare-model-score">
-            <span>{estimated && overall != null ? '≈' : ''}{overall != null ? overall.toFixed(1) : '—'}</span><small>/10</small><em>{estimated ? getBenchmarkScoreReviewCopy(activeLocale).label : activeLocale === 'fr' ? 'Note éditoriale' : activeLocale === 'es' ? 'Nota editorial' : 'Editorial score'}</em>
+            <span>{estimated && score !== null ? '≈' : ''}{formattedScore}</span><small>/10</small>
+            <em>
+              {review ? text.launchReviewLabel : estimated ? getBenchmarkScoreReviewCopy(activeLocale).label : activeLocale === 'fr' ? 'Note éditoriale' : activeLocale === 'es' ? 'Nota editorial' : 'Editorial score'}
+              {review ? <> <time className="block" dateTime={review.date}>{formatScoreDate(review.date, activeLocale, text.missingDate)}</time></> : null}
+            </em>
           </div>
         </div>
         {estimated ? <Link href={{ pathname: '/benchmarks', hash: `review-${entry.modelSlug}` }} className="text-xs text-brand underline underline-offset-2">{getBenchmarkScoreReviewCopy(activeLocale).method}</Link> : null}
-        {strengths ? (
+        {strengths && !review ? (
           <p className="compare-model-strengths">
             <span className="font-semibold text-text-primary">
               {activeLocale === 'fr' ? 'Mieux noté sur' : activeLocale === 'es' ? 'Mejor valorado en' : 'Higher-rated areas'}:
@@ -82,6 +95,7 @@ type CompareEngineHeroCardsProps = {
   comparisonMetrics: CompareMetric[];
   engineScoresBySlug: Record<string, number>;
   engineScoreReviewsBySlug?: Record<string, 'editorial-estimated'>;
+  launchEditorialReviews?: ComparisonLaunchReview[];
   left: EngineCatalogEntry;
   leftOverall: number | null;
   resolvedLeftOptions: SelectOption[];
@@ -96,6 +110,7 @@ export function CompareEngineHeroCards({
   comparisonMetrics,
   engineScoresBySlug,
   engineScoreReviewsBySlug,
+  launchEditorialReviews,
   left,
   leftOverall,
   resolvedLeftOptions,
@@ -112,6 +127,7 @@ export function CompareEngineHeroCards({
           comparisonMetrics={comparisonMetrics}
           engineScoresBySlug={engineScoresBySlug}
           engineScoreReviewsBySlug={engineScoreReviewsBySlug}
+          launchEditorialReviews={launchEditorialReviews}
           entry={left}
           options={resolvedLeftOptions}
           other={right}
@@ -124,6 +140,7 @@ export function CompareEngineHeroCards({
           comparisonMetrics={comparisonMetrics}
           engineScoresBySlug={engineScoresBySlug}
           engineScoreReviewsBySlug={engineScoreReviewsBySlug}
+          launchEditorialReviews={launchEditorialReviews}
           entry={right}
           options={resolvedRightOptions}
           other={left}

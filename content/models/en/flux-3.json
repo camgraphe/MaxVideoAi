@@ -5,7 +5,7 @@
     "title": "FLUX 3 Video Generator: Frames, Images and Extension",
     "description": "Create FLUX 3 videos from text, images or 1–10 timed keyframes, extend a source clip, or use FAST Edit with a compatible short MP4."
   },
-  "overview": "FLUX 3 Video supports text, opening-image, first-and-last-frame, timed-keyframe and native Extend workflows. FAST Edit is a separate 720p source-video operation; it is not the FLUX 3 Max quality tier. Black Forest Labs owns FLUX; MaxVideoAI distributes these endpoints through Fal.",
+  "overview": "FLUX 3 Video supports text, opening-image, first-and-last-frame, timed-keyframe and native Extend workflows. FAST Edit is a separate 720p source-video operation; it is not the FLUX 3 Max quality tier. Black Forest Labs develops FLUX.",
   "decision": {
     "modelSlug": "flux-3",
     "hero": {
@@ -100,7 +100,7 @@
       },
       {
         "title": "Looking for FLUX 3 Max?",
-        "body": "FLUX 3 Max is the new fal post-trained variant, with text-to-video, image animation, first-and-last frames and optional generated audio. This page describes standard FLUX 3, which also offers video extension.",
+        "body": "FLUX 3 Max is a post-trained variant of FLUX 3 Video, with text-to-video, image animation, first-and-last frames and optional generated audio. This page describes standard FLUX 3, which also offers video extension.",
         "cta": {
           "label": "New: discover FLUX 3 Max",
           "href": "/models/flux-3-max"

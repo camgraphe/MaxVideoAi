@@ -143,6 +143,10 @@
         {
           "label": "Seedance 2.5 vs Flash",
           "href": "/es/comparativa/seedance-2-5-vs-seedance-2-5-flash"
+        },
+        {
+          "label": "Seedance 2.5 vs Wan 3",
+          "href": "/es/comparativa/seedance-2-5-vs-wan-3"
         }
       ]
     },
@@ -788,12 +792,12 @@
       "title": "¿Qué modelo encaja con tu plano?",
       "models": [
         {
-          "slug": "seedance-2-5-flash",
-          "reason": "Trabaja en 480p o 720p para probar otra toma antes de elegir la versión final."
+          "slug": "happywan",
+          "reason": "Da hasta 45 segundos a una escena en una sola generación, con hasta 50 imágenes de referencia."
         },
         {
-          "slug": "wan-3",
-          "reason": "Prepara un plano de 2 a 30 segundos con referencias mixtas y después edita o prolonga el vídeo."
+          "slug": "seedance-2-5-flash",
+          "reason": "Trabaja en 480p o 720p para probar otra toma antes de elegir la versión final."
         },
         {
           "slug": "minimax-h3-max",

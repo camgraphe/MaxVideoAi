@@ -1,4 +1,5 @@
 import imageOptimizer from '@/config/image-optimizer.json';
+import { isHappyWanGalleryReviewPoster } from './happywan-gallery-review-paths';
 
 export type OptimizedPosterOptions = {
   width?: number;
@@ -39,6 +40,7 @@ export function buildOptimizedPosterUrl(
 }
 
 export function buildExamplePosterProjection(src: string | null | undefined, fallback: string) {
+  if (src && isHappyWanGalleryReviewPoster(src)) return { heroPosterUrl: src, optimizedPosterUrl: src, rawPosterUrl: src };
   return {
     heroPosterUrl: buildOptimizedPosterUrl(src, HERO_POSTER_OPTIONS),
     optimizedPosterUrl: buildOptimizedPosterUrl(src, GALLERY_POSTER_OPTIONS),

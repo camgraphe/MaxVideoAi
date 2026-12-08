@@ -172,12 +172,16 @@ test('open-resolution comparison shares its catalog and membership snapshot and 
 
 test('each validated model keeps its own cheapest setup while model choice follows creative or explicit budget intent', async () => {
   const requested = ['seedance-2-5', 'wan-3-prime', 'wan-3', 'minimax-h3', 'minimax-h3-max'];
-  const deps = dependencies();
+  const deps = dependencies({
+    listPublicEngines: async () => [...ids, 'happywan'].map(candidate),
+    priceGeneration: verifiedPrice((request) => request.engineId === 'happywan' ? 192 : prices[request.engineId]),
+  });
   const recommend = (candidateModelIds?: string[], maxPriceCents?: number) =>
     compareGenerationPrices({...input, modelOrder: 'recommended', candidateModelIds, maxPriceCents}, actor, deps);
   const shortlist = await recommend(requested);
   assert.deepEqual(shortlist.options.map(option => option.modelId), requested.slice(0, 3));
-  assert.deepEqual((await recommend()).options.map(option => option.modelId), requested.slice(0, 3), 'current Create recommendations');
+  assert.deepEqual((await recommend()).options.map(option => option.modelId),
+    ['happywan', 'seedance-2-5', 'wan-3'], 'current Create recommendations');
   assert.deepEqual((await recommend(requested, 156)).options.map(option => option.modelId), ['wan-3','minimax-h3','minimax-h3-max']);
   const cheapest = await compareGenerationPrices({...input, modelOrder: 'lowest_price', candidateModelIds: requested}, actor, deps);
   assert.deepEqual(cheapest.options.map(option => option.modelId), ['wan-3', 'wan-3-prime']);
@@ -828,6 +832,42 @@ test('Studio recommends compatible edit models for the actual clip and keeps an 
   const explicit=await compare('Wan 3, sortie en 5 secondes et en 16:9',{durationSec:5,aspectRatio:'16:9'},['wan-3']);
   assert.equal(explicit.options[0].settings.durationSec,5);assert.equal(explicit.options[0].settings.aspectRatio,'16:9');
   await assert.rejects(compare('Exact output required',{durationSec:4.132},['wan-3']),{code:'PARAMETER_INVALID'});
+});
+
+test('Studio compares both HappyWan variants first for a compatible edit with exact inherited timing', async () => {
+  const { studioEditComparisonPolicy } = await import('../frontend/src/server/studio/conversation-video-edit-preference');
+  const durationSec = 4.132;
+  const source = {
+    assetId: 'ma_' + 'a'.repeat(32), mediaKind: 'video' as const, role: 'source' as const,
+    width: 1080, height: 1920, durationSec, fps: 24,
+    storageUrl: 'https://cdn.maxvideoai.com/source.mp4', mimeType: 'video/mp4', sizeBytes: 100_000,
+  };
+  const references = [{ kind: 'asset' as const, role: 'source' as const, assetId: source.assetId }];
+  const amounts: Record<string, number> = { 'wan-3': 72, 'happywan-prime': 142, happywan: 133 };
+  const result = await compareGenerationPrices({
+    surface: 'video', mode: 'v2v', prompt: 'Shift the light on the same actor.',
+    settings: { resolution: '720p' }, references,
+    studioEdit: studioEditComparisonPolicy('Which model would you recommend?'),
+  }, actor, dependencies({
+    listPublicEngines: async () => Object.keys(amounts).map(candidate),
+    resolveGenerationReferences: async () => [source],
+    priceGeneration: async (request, tier) => {
+      const priceCents = amounts[request.engineId];
+      const isInherited = request.engineId === 'happywan' || request.engineId === 'happywan-prime';
+      return { priceCents, currency: 'USD', membershipTier: tier, pricingSnapshot: {
+        totalCents: priceCents, currency: 'USD', membershipTier: tier,
+        ...(isInherited ? { meta: { output_duration_sec: durationSec } } : {}),
+      } };
+    },
+  }));
+  assert.deepEqual(result.options.map((option) => option.modelId), ['happywan', 'happywan-prime', 'wan-3']);
+  for (const option of result.options.slice(0, 2)) {
+    assert.equal(option.settings.durationSec, undefined);
+    assert.equal(option.settings.aspectRatio, undefined);
+    assert.equal(option.outputDurationSec, durationSec);
+    assert.deepEqual(option.references, references);
+  }
+  assert.equal(result.options[2].settings.aspectRatio, '9:16');
 });
 
 test('empty original settings have the same meaning as an omitted baseline through the directory MCP tool', async () => {

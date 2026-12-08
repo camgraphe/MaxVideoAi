@@ -1,3 +1,4 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { isNewSeedreamEngineId, quoteNewSeedreamListCost } from '@/lib/image/seedream-pricing';
 import type { EngineAvailability, EngineCaps, EngineInputField, Mode } from '@/types/engines';
 import type { PricingKernel } from '@maxvideoai/pricing';
@@ -155,8 +156,8 @@ function quoteCanonicalUnitRate(params: {
   unit: 'image' | 'sec';
   pricingRules?: PricingRuleLite[];
 }) {
-  // Flash controls remain selectable; its amount is supplied by the current quote API.
-  if (params.engineId === 'seedance-2-5-flash') return null;
+  // These models get their prices from the current quote API.
+  if (params.engineId === 'seedance-2-5-flash' || isHappyWanEngineId(params.engineId)) return null;
   if (params.engineId === NANO21_ENGINE_ID || isNewSeedreamEngineId(params.engineId)) {
     // These option hints do not replace the estimator's effective API quote.
     // Never derive Nano's fixed customer amount from a partial supplier cost.

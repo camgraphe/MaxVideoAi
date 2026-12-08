@@ -56,7 +56,8 @@ test('comparison reader walks its fixed list under the original comparison URL',
     originals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
   }
-  const videos = [{ id: 'left', href: '/video/first' }, { id: 'right', href: '/video/second' }];
+  const review = 'hwr_' + '1'.repeat(32);
+  const videos = [{ id: 'left', href: '/video/first' }, { id: review, href: `/video/${review}` }, { id: 'right', href: '/video/second' }];
   let reader!: ReturnType<typeof useGalleryReader>;
   function Fixture() {
     reader = useGalleryReader(videos, { keepPageUrl: true });
@@ -73,6 +74,9 @@ test('comparison reader walks its fixed list under the original comparison URL',
     assert.deepEqual(requests, [], 'a fixed list never fetches catalog pages');
 
     await act(async () => reader.open(videos[0]));
+    await act(async () => reader.step(1));
+    assert.equal(reader.selected, review);
+    assert.equal(dom.window.location.pathname + dom.window.location.hash, comparison);
     await act(async () => reader.step(1));
     assert.equal(reader.selected, 'right');
     assert.equal(dom.window.location.pathname + dom.window.location.hash, comparison);

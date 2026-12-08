@@ -8,6 +8,8 @@ import {
 import type { ResolvedReference } from '@/server/agent-api/reference-types';
 import type { MaxVideoProviderElement } from '@/lib/video-provider-elements';
 import { validateKlingV4OwnedMedia } from './kling-v4-owned-media';
+import { getHappyWanMediaSlots, isHappyWanEngineId, isHappyWanMode } from '@/lib/happywan';
+import { validReferenceMediaUrl } from '@/server/asset-url-policy';
 
 export type NormalizedGenerationAttachmentValidationParams = Omit<
   Parameters<typeof deriveGenerationAttachmentReferences>[0],
@@ -39,8 +41,32 @@ export async function validateNormalizedGenerationAttachments(
   params: NormalizedGenerationAttachmentValidationParams,
 ): Promise<NormalizedGenerationAttachmentValidationResult> {
   const { attachments, userId, mediaConstraintDeps, trustedResolvedReferences, elements, ...referenceParams } = params;
+  const isHappyWan = isHappyWanEngineId(params.engineId);
+  if (isHappyWan && isHappyWanMode(params.mode)) {
+    const media = getHappyWanMediaSlots(params.mode, attachments);
+    const rejected = (field: string, message: string): MediaConstraintFailure => ({ ok: false, status: 422,
+      body: { ok: false, error: 'MEDIA_METADATA_UNVERIFIED', field, message },
+      metric: { errorCode: 'MEDIA_METADATA_UNVERIFIED', meta: { field } } });
+    if ('message' in media) return rejected(media.field, media.message);
+    if (attachments.some(input => !input.assetId?.trim() || !validReferenceMediaUrl(input.url))) {
+      return rejected('inputs', 'Select owned originals from your MaxVideoAI library.');
+    }
+    const mirrors = [
+      ['start_image_url', [params.soraImageUrl, params.imageUrl, params.image_url]],
+      ['end_image_url', [params.endImageUrl]],
+      ['reference_image_urls', [params.referenceImages, params.reference_images].flatMap(value => Array.isArray(value) ? value : [])],
+      ['reference_audio_urls', [params.rawAudioUrl]],
+    ] as const;
+    if (mirrors.some(([field, values]) => values.some(value => typeof value === 'string' && value.trim()
+      && !media.slots.get(field)?.includes(value.trim())))) {
+      return rejected('references', 'Each media input must match an owned original in its selected field.');
+    }
+    if (elements?.length) return rejected('elements', 'HappyWan uses individually assigned media references.');
+  }
   const references = deriveGenerationAttachmentReferences({
     ...referenceParams,
+    ...(isHappyWan ? { soraImageUrl: undefined, imageUrl: undefined, image_url: undefined, endImageUrl: undefined,
+      referenceImages: undefined, reference_images: undefined, rawAudioUrl: undefined } : {}),
     attachments,
   });
   if (['kling-v4', 'kling-v4-flash'].includes(params.engineId)) {

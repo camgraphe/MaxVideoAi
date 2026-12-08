@@ -108,6 +108,6 @@ test('watch quote reads overlap video data without entering metadata or the publ
   assert.ok(pageSource.indexOf('const quotePreparation = prepareExampleWatchDetailContext()') < pageSource.indexOf('const page = await getWatchPageData(params.id);', pageSource.indexOf('export default async function VideoPage')));
   assert.ok(pageSource.indexOf('const quoteResult = await quotePreparation') > pageSource.indexOf('if (!isRenderable(page))', pageSource.indexOf('export default async function VideoPage')), 'price preparation cannot delay or replace route guards');
   assert.match(pageSource, /<VideoWatchContent page=\{page\} quoteContext=\{quoteResult\.value\}/);
-  assert.match(contentSource, /buildExampleWatchDetail\(video, signals, quoteContext\)/);
+  assert.match(contentSource, /buildExampleWatchDetail\(page\.video, page\.signals, quoteContext\)/);
   assert.doesNotMatch(contentSource, /<ExampleReaderContent[^>]*quoteContext/, 'functions and configuration remain on the server');
 });

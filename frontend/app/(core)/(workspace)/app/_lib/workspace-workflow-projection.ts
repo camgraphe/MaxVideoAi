@@ -1,4 +1,5 @@
 import {videoDurationPolicy} from '@/lib/video-workflow-capabilities';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import type { MultiPromptScene } from '@/components/Composer';
 import { buildMultiPromptSummary, MULTI_PROMPT_MIN_SEC, MULTI_PROMPT_MAX_SEC } from './workspace-input-helpers';
 import { getWorkspaceMultiPromptState } from './workspace-multi-prompt-state';
@@ -96,7 +97,8 @@ export function resolveWorkspaceWorkflow({ engine: selectedEngine, capabilityEng
       const entries = inputAssets[fieldId] ?? [];
       for (const asset of entries) {
         if (asset?.kind === 'video' && typeof asset.durationSec === 'number' && Number.isFinite(asset.durationSec)) {
-          return selectedEngine?.activeVideoOperation ? asset.durationSec : Math.ceil(asset.durationSec);
+          return selectedEngine?.activeVideoOperation || isHappyWanEngineId(selectedEngine?.id)
+            ? asset.durationSec : Math.ceil(asset.durationSec);
         }
       }
     }

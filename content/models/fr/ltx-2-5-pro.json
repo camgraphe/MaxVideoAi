@@ -5,7 +5,7 @@
     "title": "Générateur vidéo IA LTX 2.5 Pro pour la production",
     "description": "Choisissez LTX 2.5 Pro pour les passes texte, image et audio orientées production, avec contraintes, méthode de prompt et devis canoniques."
   },
-  "overview": "LTX 2.5 Pro est la route actuelle orientée production dans la famille LTX. Elle convient aux briefs déjà structurés qui nécessitent une évaluation soignée en texte vers vidéo, image vers vidéo ou audio vers vidéo. Lightricks possède LTX et Fal distribue cette intégration MaxVideoAI au lancement.",
+  "overview": "LTX 2.5 Pro est la route actuelle orientée production dans la famille LTX. Elle convient aux briefs déjà structurés qui nécessitent une évaluation soignée en texte vers vidéo, image vers vidéo ou audio vers vidéo. LTX est développé par Lightricks.",
   "decision": {
     "modelSlug": "ltx-2-5-pro",
     "hero": {

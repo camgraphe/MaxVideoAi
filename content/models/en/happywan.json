@@ -1,0 +1,677 @@
+{
+  "marketingName": "HappyWan",
+  "versionLabel": "Standard",
+  "overview": "Create a 2–45 second video at 480p, 720p or 1080p with optional generated audio. Start from text, guide the shot with frames or mixed references, edit a source clip, or generate its continuation.",
+  "seo": {
+    "title": "HappyWan | AI Video Generator & Editing | MaxVideoAI",
+    "description": "Create 2–45 second videos with Alibaba’s HappyWan. Use text, frames or mixed references, edit and extend clips, and review pricing before generating."
+  },
+  "pricingNotes": "Resolution, output duration and billable source-video duration can affect the price. Check your quote before generating.",
+  "technicalOverviewTitle": "Specifications",
+  "technicalOverview": [
+    {
+      "label": "New clip",
+      "body": "2–45 seconds"
+    },
+    {
+      "label": "Resolution",
+      "body": "480p · 720p · 1080p"
+    },
+    {
+      "label": "Reference limits",
+      "body": "50 images · 10 videos · 10 audio clips"
+    },
+    {
+      "label": "Audio",
+      "body": "Generated audio, optional"
+    },
+    {
+      "label": "Output settings",
+      "body": "Choose 480p, 720p or 1080p and turn generated audio on or off. Create supports multiple aspect ratios. Modify and Extend follow the source framing."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How long can a HappyWan video be?",
+      "answer": "In Create, both HappyWan variants support 2–45 second clips at 480p, 720p or 1080p. Modify follows the source duration and Extend generates a separate continuation."
+    },
+    {
+      "question": "What is the difference between HappyWan and HappyWan Prime?",
+      "answer": "Alibaba describes Prime as the faster variant. Both support the same workflows and output options. Each has its own rate. Open the workspace to compare quotes for the same settings."
+    },
+    {
+      "question": "How many references can I use?",
+      "answer": "Reference-to-video accepts up to 50 images, 10 videos and 10 audio clips. Each video or audio clip must last 2–45 seconds. Videos together and audio clips together each have a separate 45-second limit. Video references use 24–60 fps. Audio references use WAV or MP3. In Modify and Extend, the source counts as one of the ten video inputs."
+    },
+    {
+      "question": "Can I specify the first and last frames?",
+      "answer": "Use the frame controls in Image to video to guide the opening and closing of the new clip. Choose Reference when you want media to guide the scene more broadly."
+    },
+    {
+      "question": "How do I keep working from an existing video?",
+      "answer": "Use Modify for a targeted edit to a source. Use Extend to generate a continuation and add the resulting segment to your edit."
+    }
+  ],
+  "decision": {
+    "modelSlug": "happywan",
+    "hero": {
+      "eyebrow": "Alibaba · AI video generator",
+      "title": "HappyWan",
+      "subtitle": "Give a scene up to 45 seconds to unfold.",
+      "subtitleHighlights": [
+        "Give a scene up to 45 seconds to unfold."
+      ],
+      "paragraph": "Create a 2–45 second video at 480p, 720p or 1080p with optional generated audio. Start from text, guide the shot with frames or mixed references, edit a source clip, or generate its continuation.",
+      "primaryCta": {
+        "label": "Create with HappyWan",
+        "href": "/app?engine=happywan"
+      },
+      "secondaryCta": {
+        "label": "Open the HappyWan gallery",
+        "href": "/examples/happywan"
+      },
+      "quickLinks": [
+        {
+          "label": "HappyWan Prime",
+          "href": "/models/happywan-prime"
+        },
+        {
+          "label": "Happy Horse 1.1",
+          "href": "/models/happy-horse-1-1"
+        },
+        {
+          "label": "Prompt Lab",
+          "href": "#prompting"
+        }
+      ]
+    },
+    "media": {
+      "caption": "HappyWan examples",
+      "description": "Each published clip is credited to the variant that generated it.",
+      "renderLabel": "Example clip",
+      "badges": [
+        "1080p"
+      ],
+      "altContext": "HappyWan · Example clip"
+    },
+    "features": [
+      {
+        "title": "2–45 seconds",
+        "body": "Choose a duration from 2 to 45 seconds.",
+        "tone": "duration"
+      },
+      {
+        "title": "480p · 720p · 1080p",
+        "body": "Choose 480p, 720p or 1080p and turn generated audio on or off. Create supports multiple aspect ratios. Modify and Extend follow the source framing.",
+        "tone": "quality"
+      },
+      {
+        "title": "50 images · 10 videos · 10 audio clips",
+        "body": "Up to 50 images, 10 videos and 10 audio clips. Video and audio references each have their own 45-second combined limit.",
+        "tone": "reference"
+      },
+      {
+        "title": "Continue from the last beat",
+        "body": "Extend returns a new segment you can join to the source in your edit. The source counts toward the limit of 10 video inputs and the 45-second limit for all input video.",
+        "tone": "continuity"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "HappyWan vs HappyWan Prime",
+        "body": "Alibaba’s faster HappyWan variant with the same controls and a separate rate.",
+        "cta": {
+          "label": "HappyWan vs HappyWan Prime",
+          "href": "/ai-video-engines/happywan-vs-happywan-prime"
+        }
+      },
+      {
+        "title": "HappyWan vs Wan 3",
+        "body": "Text, frame and mixed-reference workflows for clips up to 30 seconds.",
+        "cta": {
+          "label": "HappyWan vs Wan 3",
+          "href": "/ai-video-engines/happywan-vs-wan-3"
+        }
+      },
+      {
+        "title": "Happy Horse 1.1 vs HappyWan",
+        "body": "A separate model for 3–15 second clips with generated audio and image references.",
+        "cta": {
+          "label": "Happy Horse 1.1 vs HappyWan",
+          "href": "/ai-video-engines/happy-horse-1-1-vs-happywan"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Create",
+        "body": "Describe the action and camera. Provide an opening frame, a closing frame, or both to set the composition at those points. Choose a duration from 2 to 45 seconds."
+      },
+      {
+        "title": "Reference",
+        "body": "Give each reference a job. Use images for the subject or set, video for motion and audio for rhythm or sound direction. Up to 50 images, 10 videos and 10 audio clips. Video and audio references each have their own 45-second combined limit."
+      },
+      {
+        "title": "Modify",
+        "body": "Select a source clip. Identify the change and specify what to preserve, such as the subject or camera movement. The edit follows the source duration and framing. The source counts toward the limit of 10 video inputs and the 45-second limit for all input video."
+      },
+      {
+        "title": "Extend",
+        "body": "Select a source clip, describe what happens next and choose the length of the continuation. Extend returns a new segment you can join to the source in your edit. The source counts toward the limit of 10 video inputs and the 45-second limit for all input video."
+      }
+    ],
+    "pricingCopy": {
+      "title": "Plan the price of your shot",
+      "subtitle": "Compare example text-to-video settings and see the current quote for the setup you select.",
+      "footnote": "Resolution, output duration and billable source-video duration can affect the price. Check your quote before generating.",
+      "ctaLabel": "View current pricing",
+      "ctaHref": "/pricing#happywan-pricing"
+    },
+    "meta": {
+      "title": "HappyWan | AI Video Generator & Editing | MaxVideoAI",
+      "description": "Create 2–45 second videos with Alibaba’s HappyWan. Use text, frames or mixed references, edit and extend clips, and review pricing before generating."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "happywan",
+    "variant": "video",
+    "heroAssetId": "happywan-atlantic-stairs",
+    "titleLines": [
+      "HappyWan"
+    ],
+    "subtitle": "Give a scene up to 45 seconds to unfold.",
+    "primaryLabel": "Create with HappyWan",
+    "watchWithSoundLabel": "Watch the film with sound",
+    "byline": "Alibaba · AI video generator",
+    "overviewLabel": "Overview",
+    "detailsLabel": "Specifications",
+    "promptingLabel": "Prompt Lab",
+    "intro": "Create a 2–45 second video at 480p, 720p or 1080p with optional generated audio. Start from text, guide the shot with frames or mixed references, edit a source clip, or generate its continuation.",
+    "caption": "HappyWan examples",
+    "proofLabel": "Example clip",
+    "examplesLabel": "Video workflows",
+    "pricingLabel": "Pricing",
+    "capabilities": {
+      "title": "How do you want to start?",
+      "intro": "Create a new shot, change part of an existing clip, or continue the action after it ends.",
+      "diagramLabel": "Workflow",
+      "items": [
+        {
+          "id": "create",
+          "label": "Create",
+          "title": "Start with text or a frame",
+          "body": "Describe the action and camera. Provide an opening frame, a closing frame, or both to set the composition at those points.",
+          "stages": [
+            "Prompt or frames",
+            "Direction",
+            "New clip"
+          ],
+          "uses": [
+            "Establish a scene from text.",
+            "Animate an opening image.",
+            "Guide the start and end with two frames."
+          ],
+          "note": "Choose a duration from 2 to 45 seconds.",
+          "actions": [
+            {
+              "label": "Text to video",
+              "mode": "t2v"
+            },
+            {
+              "label": "Image to video",
+              "mode": "i2v"
+            }
+          ],
+          "demonstration": {
+            "caption": "A bike courier rides through the print shop’s strip curtain and hands an orange envelope to the press operator in one continuous shot.",
+            "sourceLabels": [
+              "Print shop opening image"
+            ],
+            "resultLabel": "After Hours",
+            "textExampleLabel": "Watch One Step Lower, created from text"
+          }
+        },
+        {
+          "id": "references",
+          "label": "Reference",
+          "title": "Build a shot from mixed media",
+          "body": "Give each reference a job. Use images for the subject or set, video for motion and audio for rhythm or sound direction.",
+          "stages": [
+            "Image, video or audio",
+            "Assign a role",
+            "Reference-guided clip"
+          ],
+          "uses": [
+            "Guide the subject’s appearance.",
+            "Reference a camera move.",
+            "Set the rhythm with sound."
+          ],
+          "note": "Up to 50 images, 10 videos and 10 audio clips. Video and audio references each have their own 45-second combined limit.",
+          "actions": [
+            {
+              "label": "Reference to video",
+              "mode": "ref2v"
+            }
+          ],
+          "demonstration": {
+            "caption": "Cal faces Quinn in a Dallas plaza while keeping an eye on Dot behind glass. A reflection from her orange ball turns the duel.",
+            "sourceLabels": [
+              "Cal, Dot and Quinn in the plaza"
+            ],
+            "resultLabel": "One Hand Free"
+          }
+        },
+        {
+          "id": "modify",
+          "label": "Modify",
+          "title": "Revise what is already in the frame",
+          "body": "Select a source clip. Identify the change and specify what to preserve, such as the subject or camera movement.",
+          "stages": [
+            "Source clip",
+            "Targeted edit",
+            "Edited clip"
+          ],
+          "uses": [
+            "Change a wardrobe color.",
+            "Replace a background element.",
+            "Adjust the look of a shot."
+          ],
+          "note": "Edit uses the source duration and framing to set up the request. The source counts toward the limit of 10 video inputs and the 45-second limit for all input video.",
+          "actions": [
+            {
+              "label": "Open Modify",
+              "mode": "v2v"
+            }
+          ],
+          "demonstration": {
+            "caption": "The blue siding becomes terracotta shingles. Malik still hands Ruth the envelope through the window.",
+            "sourceLabels": [
+              "Blue siding"
+            ],
+            "resultLabel": "No Fixed Address"
+          }
+        },
+        {
+          "id": "extend",
+          "label": "Extend",
+          "title": "Continue from the last beat",
+          "body": "Select a source clip, describe what happens next and choose the length of the continuation.",
+          "stages": [
+            "Source clip",
+            "Next action",
+            "New segment"
+          ],
+          "uses": [
+            "Finish a camera move.",
+            "Hold the final reaction.",
+            "Give an action time to resolve."
+          ],
+          "note": "Extend returns a new segment you can join to the source in your edit. The source counts toward the limit of 10 video inputs and the 45-second limit for all input video.",
+          "actions": [
+            {
+              "label": "Open Extend",
+              "mode": "extend"
+            }
+          ],
+          "demonstration": {
+            "caption": "The continuation picks up behind the truck in the dust. June reaches the tower and helps a worker into the cab.",
+            "sourceLabels": [
+              "Source · 14 s"
+            ],
+            "resultLabel": "Tower Seven · 18 s",
+            "continuation": {
+              "previewLabel": "Preview extension",
+              "resetLabel": "Reset timeline"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "title": "Output settings",
+        "body": "Choose 480p, 720p or 1080p and turn generated audio on or off. Create supports multiple aspect ratios. Modify and Extend follow the source framing."
+      }
+    },
+    "alternatives": {
+      "title": "Compare video models",
+      "models": [
+        {
+          "slug": "seedance-2-5",
+          "reason": "Clips up to 30 seconds, 4K output or a native Draft workflow."
+        },
+        {
+          "slug": "happywan-prime",
+          "reason": "Alibaba’s faster HappyWan variant with the same controls and a separate rate."
+        },
+        {
+          "slug": "wan-3",
+          "reason": "Text, frame and mixed-reference workflows for clips up to 30 seconds."
+        }
+      ]
+    },
+    "promptAssistant": {
+      "title": "Develop the shot with Milo",
+      "body": "Describe your first and final beats. Milo helps prepare a prompt you can review in the video workspace.",
+      "action": "Open Milo in Create"
+    },
+    "facts": [
+      {
+        "label": "New clip",
+        "value": "2–45 seconds"
+      },
+      {
+        "label": "Resolution",
+        "value": "480p · 720p · 1080p"
+      },
+      {
+        "label": "Reference limits",
+        "value": "50 images · 10 videos · 10 audio clips"
+      },
+      {
+        "label": "Audio",
+        "value": "Generated audio, optional"
+      }
+    ]
+  },
+  "prompting": {
+    "modelSlug": "happywan",
+    "section": {
+      "title": "Write the action in beats",
+      "intro": "Start with a visible action, then describe how the camera follows it. Add a precise closing moment and decide what the scene should sound like.",
+      "tip": "Run a short pass to check the setup before asking for a longer take.",
+      "guide": {
+        "label": "Alibaba model documentation",
+        "href": "https://www.alibabacloud.com/help/en/model-studio/video-generate-edit-model/"
+      },
+      "referencesTitle": "Direct each input",
+      "showPromptLibrary": true
+    },
+    "recipe": {
+      "label": "Directing Last Coin",
+      "excerpt": "A roadside diner is closing. Mara takes a quarter to the jukebox and a last song becomes a decision about what happens next.",
+      "note": "Give each change a visible action. The box is set down, the song begins and the neon ring comes back on.",
+      "factors": [
+        {
+          "icon": "subject",
+          "title": "Set the scene",
+          "body": "Put the keys and the half-packed box between the two people so the decision is visible."
+        },
+        {
+          "icon": "motion",
+          "title": "Order the action",
+          "body": "Give Mara a pause before she presses the jukebox button and give Ed a reaction before the final exchange."
+        },
+        {
+          "icon": "framing",
+          "title": "Move the camera",
+          "body": "Move from the counter to the jukebox, then show the room again from outside when the neon returns."
+        },
+        {
+          "icon": "sound",
+          "title": "Build the sound",
+          "body": "Let the sound of the keys and the needle lead into the two short lines."
+        }
+      ]
+    },
+    "tabs": [],
+    "videoTabs": [
+      {
+        "id": "create-text",
+        "label": "Text to video",
+        "title": "The Wrong Roar",
+        "description": "A baby gargoyle tries to roar. When a fledgling slips, his oversized wings come in handy.",
+        "language": "en",
+        "proof": {
+          "kind": "asset",
+          "id": "happywan-wrong-roar"
+        }
+      },
+      {
+        "id": "create-image",
+        "label": "Image to video",
+        "title": "After Hours",
+        "description": "A courier rides through a Chicago print shop to deliver the last plate before the press starts.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "create"
+        }
+      },
+      {
+        "id": "references",
+        "label": "References",
+        "title": "One Hand Free",
+        "description": "Cal fends off Quinn while Dot plays behind the glass. The reflection of a ball changes the fight.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "references"
+        }
+      },
+      {
+        "id": "modify",
+        "label": "Modify",
+        "title": "No Fixed Address",
+        "description": "The house’s blue siding turns terracotta while Malik hands over the letter.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "modify"
+        }
+      },
+      {
+        "id": "extend",
+        "label": "Extend",
+        "title": "Tower Seven",
+        "description": "June drives into the dust and uses the pickup’s horn to guide her colleague.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "extend"
+        }
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "create-text",
+        "body": "Text only · 27 s · 720p · 16:9 · Sound on."
+      },
+      {
+        "tabId": "create-image",
+        "body": "The supplied image sets the courier, the bicycle and the light at the entrance. The clip runs 14 seconds."
+      },
+      {
+        "tabId": "references",
+        "body": "The reference fixes Cal, Dot and Quinn before the 34-second scene begins."
+      },
+      {
+        "tabId": "modify",
+        "body": "The 25-second original is the input. The prompt asks to keep the trim, camera and dialogue."
+      },
+      {
+        "tabId": "extend",
+        "body": "The 18-second extension resumes from the two red taillights at the end of the source."
+      }
+    ],
+    "globalPrinciples": [
+      "Describe visible changes in the order they happen.",
+      "Give each source a clear role and use media you have permission to process.",
+      "Review timing, continuity and sound across the entire result."
+    ],
+    "engineWhy": [
+      "Create a 2–45 second video at 480p, 720p or 1080p with optional generated audio. Start from text, guide the shot with frames or mixed references, edit a source clip, or generate its continuation."
+    ],
+    "demo": {
+      "title": "Create a scene",
+      "promptLabel": "Example brief",
+      "prompt": "A ferry terminal at blue hour. Track beside a bicycle courier as she rides past puddles toward a lit ticket booth. She brakes at the window, hands a small kraft parcel to the attendant, and waits while the gate slides shut. Hold on her hands releasing the parcel. Use tire hiss on wet pavement, a single ferry bell and the gate motor.",
+      "notes": [
+        "A written starting point for Create. Choose settings and add any reference media in the workspace."
+      ],
+      "summary": {
+        "subject": "Give the cyclist, parcel and ferry booth distinct roles.",
+        "action": "Show the approach, the handoff and the closing gate in that order.",
+        "camera": "Track beside the bicycle, then hold at the booth.",
+        "style": "A cyclist delivers a parcel to a night ferry. The camera follows her approach and holds on the handoff before the gate closes.",
+        "output": "720p · 16:9"
+      },
+      "presentationOverrides": {
+        "modeLabel": "Text to video",
+        "outputLabel": "Example brief",
+        "duration": "12 s",
+        "aspectRatio": "16:9",
+        "audioChipMode": "supported",
+        "audioChipLabel": "Generated audio, optional",
+        "altContext": "Example brief"
+      }
+    },
+    "imageExamples": null
+  },
+  "examples": {
+    "modelSlug": "happywan",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "HappyWan examples",
+      "intro": "The shared gallery shows published HappyWan and HappyWan Prime clips with their original model label. Open a video to see its prompt, settings and current price estimate.",
+      "defaultCtaLabel": "Open the HappyWan gallery",
+      "recreateLabel": "Recreate in the workspace"
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "All examples"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "create",
+        "icon": "sparkles",
+        "title": "Create",
+        "body": "Describe the action and camera. Provide an opening frame, a closing frame, or both to set the composition at those points."
+      },
+      {
+        "id": "references",
+        "icon": "image",
+        "title": "Reference",
+        "body": "Give each reference a job. Use images for the subject or set, video for motion and audio for rhythm or sound direction."
+      },
+      {
+        "id": "modify",
+        "icon": "pen",
+        "title": "Modify",
+        "body": "Select a source clip. Identify the change and specify what to preserve, such as the subject or camera movement."
+      },
+      {
+        "id": "extend",
+        "icon": "maximize",
+        "title": "Extend",
+        "body": "Select a source clip, describe what happens next and choose the length of the continuation."
+      },
+      {
+        "id": "audio",
+        "icon": "audio",
+        "title": "Audio",
+        "body": "Generated audio, optional"
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "title": "HappyWan examples",
+      "provenance": "Each published clip is credited to the variant that generated it.",
+      "panels": [
+        {
+          "id": "wrong-roar",
+          "placement": "details",
+          "layout": "feature",
+          "showWhenReady": true,
+          "eyebrow": "Animated short",
+          "title": "The Wrong Roar",
+          "body": "Nibs wants to look like a fearless rooftop guard. When a fledgling slides toward the edge, he forgets to look tough.",
+          "note": "Spoken line in English.",
+          "assetIds": [
+            "happywan-wrong-roar"
+          ]
+        },
+        {
+          "id": "prompt-guide",
+          "placement": "prompting",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Prompt guide",
+          "title": "A decision you can see",
+          "body": "A roadside diner is closing. Mara takes a quarter to the jukebox and a last song becomes a decision about what happens next.",
+          "note": "Give each change a visible action. The box is set down, the song begins and the neon ring comes back on.",
+          "assetIds": [
+            "happywan-prompt-guide"
+          ]
+        }
+      ],
+      "gallery": {
+        "navLabel": "Examples",
+        "title": "HappyWan family examples",
+        "intro": "The shared gallery shows published HappyWan and HappyWan Prime clips with their original model label. Open a video to see its prompt, settings and current price estimate.",
+        "linkLabel": "Open the HappyWan gallery"
+      },
+      "assetTitles": [
+        {
+          "id": "happywan-wrong-roar",
+          "title": "The Wrong Roar"
+        },
+        {
+          "id": "happywan-atlantic-stairs",
+          "title": "One Step Lower"
+        },
+        {
+          "id": "happywan-prompt-guide",
+          "title": "Last Coin"
+        },
+        {
+          "id": "soft-capture",
+          "title": "Soft Capture"
+        }
+      ],
+      "createBreakdown": {
+        "title": "Six moments from Soft Capture",
+        "caption": "Frames from the original 720p film generated with HappyWan.",
+        "shots": [
+          {
+            "id": "soft-01",
+            "title": "Approach",
+            "detail": "An orange module drifts past the station."
+          },
+          {
+            "id": "soft-02",
+            "title": "At the window",
+            "detail": "A hand rises behind the glass."
+          },
+          {
+            "id": "soft-03",
+            "title": "Reported empty",
+            "detail": "The operator confronts her crewmate about the cargo manifest."
+          },
+          {
+            "id": "soft-04",
+            "title": "Taking control",
+            "detail": "The two crewmates work the control together."
+          },
+          {
+            "id": "soft-05",
+            "title": "Docking",
+            "detail": "The module reaches the docking ring."
+          },
+          {
+            "id": "soft-06",
+            "title": "“All six.”",
+            "detail": "The crew confirms the headcount from the flight deck."
+          }
+        ]
+      },
+      "createFilm": {
+        "assetId": "soft-capture",
+        "eyebrow": "Create",
+        "body": "Six people are aboard a drifting freighter. To bring it in, the docking chief must release the crew’s only way home.",
+        "soundLabel": "Watch the film with sound",
+        "dialogueLabel": "English dialogue"
+      }
+    }
+  }
+}

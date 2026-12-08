@@ -15,6 +15,7 @@ import { recordFinalGenerateQueueLog } from '@/app/api/generate/_lib/final-job-p
 import { persistFinalChargeReceipt } from '@/app/api/generate/_lib/final-receipts';
 import { buildFinalGenerateResponse } from '@/app/api/generate/_lib/final-response';
 import type { GenerateBillingPreflight } from '@/app/api/generate/_lib/billing-preflight';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import type { FalInputSummary } from '@/app/api/generate/_lib/fal-request';
 import type { GenerateRequestOptions } from '@/app/api/generate/_lib/request-options';
 import type { GenerateRouteContext } from '@/app/api/generate/_lib/route-context';
@@ -177,7 +178,8 @@ export async function executePreparedVideoGeneration(params: ExecutePreparedVide
           userId,
           engineId: engine.id,
           engineLabel: engine.label,
-          durationSec: effectiveDurationSec,
+          // The legacy job column is integral. Pricing and settings snapshots retain the measured timing.
+          durationSec: isHappyWanEngineId(engine.id) && mode === 'v2v' ? Math.round(effectiveDurationSec) : effectiveDurationSec,
           prompt,
           thumbUrl: placeholderThumb,
           aspectRatio,

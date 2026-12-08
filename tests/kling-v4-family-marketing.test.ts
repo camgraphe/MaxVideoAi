@@ -109,7 +109,9 @@ test('all family onward links preserve authored order, including reversed pairs,
     seedance: ['seedance-2-5-vs-seedance-2-5-flash', 'kling-v4-vs-seedance-2-5', 'seedance-2-5-vs-minimax-h3', 'seedance-2-5-vs-kling-3-pro', 'seedance-2-0-vs-seedance-2-0-fast', 'seedance-2-5-vs-veo-3-1'],
     veo: ['seedance-2-5-flash-vs-veo-3-1-fast', 'gemini-omni-flash-vs-veo-3-1', 'veo-3-1-vs-seedance-2-5', 'veo-3-1-vs-minimax-h3', 'veo-3-1-vs-veo-3-1-fast'],
     hailuo: ['minimax-h3-vs-seedance-2-5-flash', 'minimax-h3-vs-minimax-h3-max', 'minimax-h3-vs-veo-3-1', 'minimax-h3-max-vs-seedance-2-5', 'minimax-hailuo-02-text-vs-veo-3-1-fast'],
-    wan: ['kling-v4-vs-wan-3-prime', 'wan-3-vs-wan-3-prime', 'wan-3-prime-vs-seedance-2-5', 'wan-3-vs-kling-3-pro'],
+    happywan: ['happywan-vs-seedance-2-5', 'happywan-vs-happywan-prime', 'happywan-vs-wan-3'],
+    'happy-horse': ['happy-horse-1-1-vs-veo-3-1-fast', 'happy-horse-1-1-vs-kling-o3-pro'],
+    wan: ['kling-v4-vs-wan-3-prime', 'wan-3-vs-wan-3-prime', 'happywan-vs-wan-3', 'wan-3-prime-vs-seedance-2-5', 'wan-3-vs-kling-3-pro'],
   };
   const published = new Set(getPublishedComparisonSlugs());
   for (const locale of locales) for (const [family, candidates] of Object.entries(historicalCandidates)) {

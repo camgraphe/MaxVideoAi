@@ -5,7 +5,7 @@
     "title": "LTX 2.5 Fast AI Video Generator for Rapid Iteration",
     "description": "Use LTX 2.5 Fast for current text, image and source-audio iteration, with practical duration and resolution limits, prompt advice and live canonical quotes."
   },
-  "overview": "LTX 2.5 Fast is the current speed-oriented route for visual exploration, motion tests and draft iteration in the LTX family. Lightricks owns LTX; MaxVideoAI distributes this launch integration through Fal. The route supports text-to-video, image-to-video and a distinct audio-to-video workflow driven by a source audio asset.",
+  "overview": "LTX 2.5 Fast is the current speed-oriented route for visual exploration, motion tests and draft iteration in the LTX family. LTX is developed by Lightricks. The route supports text-to-video, image-to-video and a distinct audio-to-video workflow driven by a source audio asset.",
   "decision": {
     "modelSlug": "ltx-2-5-fast",
     "hero": {

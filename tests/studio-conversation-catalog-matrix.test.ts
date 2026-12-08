@@ -25,7 +25,7 @@ const sourceDeps:AgentModelCatalogDeps={
 };
 const currentCertified=[
   'gpt-image-2-6-flare','gpt-image-2-6-sunburst','kling-v4-flash','kling-image-v4',
-  'gemini-omni-flash','gpt-image-2-5-flare','gpt-image-2-5-sunburst','happy-horse-1-1',
+  'gemini-omni-flash','gpt-image-2-5-flare','gpt-image-2-5-sunburst','happy-horse-1-1','happywan','happywan-prime',
   'kling-3-4k','kling-3-pro','kling-3-standard','kling-o3-4k','kling-o3-pro','kling-o3-standard','kling-v4',
   'luma-ray-3-2','luma-uni-1','luma-uni-1-max','minimax-h3','minimax-hailuo-02-text',
   'nano-banana-2','nano-banana-2-1','nano-banana-lite','nano-banana-pro',
@@ -158,7 +158,8 @@ test('action-specific recommendations preserve exact compatible choices and excl
   assert.ok(imageSuggestions.recommendations.every(item=>item.model.lifecycle==='current'));
   const open=await recommendAgentModels({surface:'video',mode:'t2v',aspectRatio:'16:9'},deps);
   assert.ok(open.recommendations.length>0&&open.recommendations.length<=3);
-  assert.equal(open.recommendations[0].editorialGuidance?.level,'reference');
+  assert.equal(open.recommendations[0].model.id, 'happywan');
+  assert.ok(open.recommendations[0].reasons.includes('MaxVideoAI default for compatible open video requests.'));
   assert.notEqual(open.recommendations[0].model.id,'pika-text-to-video');
   const pika=await recommendAgentModels({id:'pika-text-to-video',surface:'video',mode:'i2v'},deps);
   assert.deepEqual(pika.recommendations,[],'Archived Pika must not become a current recommendation or a substituted model.');

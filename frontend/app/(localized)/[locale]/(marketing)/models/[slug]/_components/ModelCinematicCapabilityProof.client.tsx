@@ -1,15 +1,16 @@
 'use client';
 
 import Image from 'next/image';
-import { useId, useState, type PointerEvent } from 'react';
+import { useId, useState, type PointerEvent, type ReactNode } from 'react';
 import { ArrowLeftRight, ArrowRight, RotateCcw } from 'lucide-react';
 import type { CinematicCapabilities } from '../_lib/model-page-capabilities';
 
 type Proof = NonNullable<CinematicCapabilities['items'][number]['proof']>;
-type Picture = { url: string; width: number; height: number };
+type Picture = { url: string; width: number; height: number; unoptimized?: boolean };
+type ClipPicture = Picture & { filmstrip?: readonly Picture[] };
 
 function Still({ image, alt, reference = false }: { image: Picture; alt: string; reference?: boolean }) {
-  return <Image src={image.url} width={image.width} height={image.height} alt={alt} loading="lazy"
+  return <Image src={image.url} width={image.width} height={image.height} unoptimized={image.unoptimized} alt={alt} loading="lazy"
     sizes={reference ? '(min-width: 768px) 180px, 42vw' : '(min-width: 1600px) 800px, (min-width: 768px) 54vw, 90vw'} />;
 }
 
@@ -42,9 +43,35 @@ export function ModelCinematicCapabilityReveal({ before, after, labels, compare 
     </div>;
 }
 
-export function ModelCinematicCapabilityProof({ proof, compare }: { proof: Proof; compare: string }) {
+export function ModelCinematicCapabilityExtension({ source, result, labels, previewLabel, resetLabel, renderPreview }: {
+  source: ClipPicture; result: ClipPicture; labels: readonly [string, string]; previewLabel: string; resetLabel: string;
+  renderPreview?: (extended: boolean) => ReactNode;
+}) {
   const id = useId();
   const [extended, setExtended] = useState(true);
+  const sourceFrames = source.filmstrip ?? [source, source, source];
+  const resultFrames = result.filmstrip ?? [result, result, result];
+  return <div className="cinema-capability-extension" data-extended={extended}>
+    <div className="cinema-capability-extension-preview">
+      {renderPreview ? renderPreview(extended) : <Still image={extended ? result : source} alt={extended ? labels[1] : labels[0]} />}
+    </div>
+    <div className="cinema-capability-filmstrip" aria-label={`${labels[0]} — ${labels[1]}`}>
+      <div className="cinema-capability-filmstrip-source">
+        <span>{labels[0]}</span>
+        <div>{sourceFrames.map((frame, index) => <Still key={index} image={frame} alt="" reference />)}</div>
+      </div>
+      <div id={`${id}-continuation`} className="cinema-capability-filmstrip-added" aria-hidden={!extended}>
+        <span>{labels[1]}</span>
+        <div>{resultFrames.map((frame, index) => <Still key={index} image={frame} alt="" reference />)}</div>
+      </div>
+      <button type="button" onClick={() => setExtended(value => !value)} aria-expanded={extended} aria-controls={`${id}-continuation`} aria-label={extended ? resetLabel : previewLabel} title={extended ? resetLabel : previewLabel}>
+        {extended ? <RotateCcw size={17} aria-hidden="true" /> : <ArrowRight size={19} aria-hidden="true" />}
+      </button>
+    </div>
+  </div>;
+}
+
+export function ModelCinematicCapabilityProof({ proof, compare }: { proof: Proof; compare: string }) {
   const { images, labels } = proof;
   return <figure className={`cinema-capability-proof cinema-capability-proof--${proof.kind}`} data-media-kind="illustration">
     {proof.kind === 'create' ? <div className="cinema-capability-reference-scene">
@@ -53,16 +80,8 @@ export function ModelCinematicCapabilityProof({ proof, compare }: { proof: Proof
       </figure>)}</div>
       <div className="cinema-capability-result"><Still image={images.create} alt={proof.caption} /></div>
     </div> : proof.kind === 'modify' ? <ModelCinematicCapabilityReveal compare={compare} labels={labels}
-      before={images.modifySource} after={images.modifyResult} /> : <div className="cinema-capability-extension" data-extended={extended}>
-      <div className="cinema-capability-extension-preview"><Still image={extended ? images.extendResult : images.extendSource} alt={extended ? labels[1] : labels[0]} /></div>
-      <div className="cinema-capability-filmstrip" aria-label={`${labels[0]} — ${labels[1]}`}>
-        <div className="cinema-capability-filmstrip-source"><span>{labels[0]}</span><div>{[0, 1, 2].map(index => <Still key={index} image={images.extendSource} alt="" reference />)}</div></div>
-        <div id={`${id}-continuation`} className="cinema-capability-filmstrip-added" aria-hidden={!extended}><span>{labels[1]}</span><div>{[0, 1, 2].map(index => <Still key={index} image={images.extendResult} alt="" reference />)}</div></div>
-        <button type="button" onClick={() => setExtended(value => !value)} aria-expanded={extended} aria-controls={`${id}-continuation`} aria-label={extended ? proof.resetLabel : proof.previewLabel} title={extended ? proof.resetLabel : proof.previewLabel}>
-          {extended ? <RotateCcw size={17} aria-hidden="true" /> : <ArrowRight size={19} aria-hidden="true" />}
-        </button>
-      </div>
-    </div>}
+      before={images.modifySource} after={images.modifyResult} /> : <ModelCinematicCapabilityExtension
+      source={images.extendSource} result={images.extendResult} labels={labels} previewLabel={proof.previewLabel} resetLabel={proof.resetLabel} />}
     <figcaption>{proof.caption}</figcaption>
   </figure>;
 }

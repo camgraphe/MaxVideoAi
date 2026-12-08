@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { authFetch } from '@/lib/authFetch';
-import type { MarketingMediaItem } from '@/lib/marketing-media';
+import { REVIEWED_HAPPYWAN_EXAMPLE, type MarketingMediaItem } from '@/lib/marketing-media';
+import type { PlaylistSummary } from '@/components/admin/playlists/playlist-types';
 import { MarketingPublicationImport } from './MarketingPublicationImport.client';
 
 function videoIdFromInput(input:string){
@@ -48,6 +49,26 @@ export function MarketingMediaLibrary({initialVideoId=''}:{initialVideoId?:strin
   }catch(e){setError(e instanceof Error?e.message:'Update failed.');}
   finally{setBusy(null);}
  }
+ async function addHappyWanExample() {
+  if (busy) return;
+  setBusy('happywan-placement');
+  setError(null);
+  setNotice(null);
+  try {
+   const { playlists }: { playlists: PlaylistSummary[] } = await request('/api/admin/playlists');
+   const collection = playlists.find(playlist => playlist.slug === REVIEWED_HAPPYWAN_EXAMPLE.collectionSlug && playlist.isPublic);
+   if (!collection) throw new Error('Create a public HappyWan Examples collection in Galleries first.');
+   const result = await request(`/api/admin/playlists/${encodeURIComponent(collection.id)}/items`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ videoId: REVIEWED_HAPPYWAN_EXAMPLE.videoId, placement: REVIEWED_HAPPYWAN_EXAMPLE.placement }),
+   });
+   await load(offset);
+   setNotice(result.added ? 'Added to HappyWan Examples.' : 'Already in HappyWan Examples.');
+  } catch (error) {
+   setError(error instanceof Error ? error.message : 'Unable to add this video to HappyWan Examples.');
+  } finally { setBusy(null); }
+ }
  return <>
   <form className="grid gap-3 rounded-xl border border-border bg-surface p-4" onSubmit={event=>{event.preventDefault();void copy(videoIdFromInput(videoId));}}>
    <label className="grid gap-1 text-sm font-medium">Video ID or link
@@ -83,8 +104,12 @@ export function MarketingMediaLibrary({initialVideoId=''}:{initialVideoId?:strin
     <div className="flex flex-wrap items-center gap-2">
      {item.state==='ready'?<><a className="rounded-input border border-border px-3 py-2 text-sm font-semibold" href={`/app?from=${encodeURIComponent(item.videoId)}`}>Reuse settings</a>
       <Button size="sm" variant="outline" disabled={Boolean(busy)} onClick={()=>void change(item,'visibility')}>{item.visibility==='public'?'Make private':'Publish on site'}</Button></>:null}
+     {item.videoId===REVIEWED_HAPPYWAN_EXAMPLE.videoId&&item.sourceKind==='fal'&&item.state==='ready'&&item.visibility==='public'&&item.indexable
+      ? <Button size="sm" variant="outline" disabled={Boolean(busy)} onClick={()=>void addHappyWanExample()}>
+        {busy==='happywan-placement'?'Adding…':'Add to HappyWan Examples'}
+       </Button> : null}
      {item.state==='failed'||(item.state==='copying'&&!item.copyActive)?item.sourceKind==='byteplus'?
-      <span className="text-sm text-text-secondary">Retry with the original BytePlus import manifest.</span>:item.sourceKind==='import'?
+      <span className="text-sm text-text-secondary">Retry with the original BytePlus import manifest.</span>:item.sourceKind==='import'||item.sourceKind==='fal'?
       <Button size="sm" variant="outline" disabled={Boolean(busy)} onClick={()=>{
        const disclosure=importDisclosure.current;
        if(disclosure){disclosure.open=true;disclosure.querySelector<HTMLInputElement>('input[type="file"]')?.focus();}

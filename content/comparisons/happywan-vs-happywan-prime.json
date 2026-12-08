@@ -1,0 +1,192 @@
+{
+  "slug": "happywan-vs-happywan-prime",
+  "en": {
+    "meta": {
+      "title": "HappyWan vs HappyWan Prime | Workflows, speed and pricing",
+      "description": "Compare HappyWan and HappyWan Prime for the same 2–45 second video brief. Review shared modes, Prime’s faster inference and each variant’s current price."
+    },
+    "heroIntro": "Both Alibaba variants support the same Create, Modify and Extend workflows. Alibaba describes Prime as the faster option.",
+    "decisionSummary": "Start with HappyWan, the standard variant. If iteration speed matters, compare the Prime quote at the same settings.",
+    "decisionLinks": [
+      {
+        "href": "/ai-video-engines/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      },
+      {
+        "href": "/models/happywan-prime",
+        "label": "HappyWan Prime"
+      }
+    ],
+    "quickVerdict": {
+      "title": "Choose a variant for the same brief",
+      "body": "Start with HappyWan, the standard variant. If iteration speed matters, compare the Prime quote at the same settings."
+    },
+    "topCards": [
+      {
+        "title": "Same creative controls",
+        "body": "Use text, first and last frames, or mixed references. Both variants support 480p, 720p and 1080p with optional generated audio."
+      },
+      {
+        "title": "Different rates",
+        "body": "Compare quotes for the same mode, duration, resolution and source-video input. The estimate changes with your setup."
+      }
+    ],
+    "primaryLinksTitle": "Model pages and examples",
+    "primaryLinks": [
+      {
+        "href": "/examples/happywan",
+        "label": "HappyWan gallery"
+      },
+      {
+        "href": "/ai-video-engines/happywan-vs-wan-3",
+        "label": "HappyWan vs Wan 3"
+      },
+      {
+        "href": "/ai-video-engines/happy-horse-1-1-vs-happywan",
+        "label": "Happy Horse 1.1 vs HappyWan"
+      },
+      {
+        "href": "/pricing",
+        "label": "Review model prices"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "Does Prime support different inputs or outputs?",
+          "answer": "Alibaba lists the same modes, resolutions and up-to-45-second output range for both variants. Prime is the faster option according to Alibaba."
+        },
+        {
+          "question": "How do I compare prices for the same shot?",
+          "answer": "Use both models at the same duration, resolution and audio setting if available. The workspace shows the current quote for the exact mode and inputs before generating."
+        }
+      ]
+    }
+  },
+  "fr": {
+    "meta": {
+      "title": "HappyWan vs HappyWan Prime | Modes, rapidité et tarifs",
+      "description": "Comparez HappyWan et HappyWan Prime sur le même brief vidéo de 2 à 45 secondes. Retrouvez les modes communs, le positionnement de Prime et les tarifs."
+    },
+    "heroIntro": "Les deux variantes Alibaba proposent les mêmes modes Créer, Modifier et Prolonger. Alibaba présente Prime comme la variante plus rapide.",
+    "decisionSummary": "Commencez par HappyWan, la variante standard. Si la rapidité des essais compte, comparez le devis de Prime avec les mêmes réglages.",
+    "decisionLinks": [
+      {
+        "href": "/fr/comparatif/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      },
+      {
+        "href": "/fr/modeles/happywan-prime",
+        "label": "HappyWan Prime"
+      }
+    ],
+    "quickVerdict": {
+      "title": "Choisir une variante pour un même brief",
+      "body": "Commencez par HappyWan, la variante standard. Si la rapidité des essais compte, comparez le devis de Prime avec les mêmes réglages."
+    },
+    "topCards": [
+      {
+        "title": "Mêmes commandes créatives",
+        "body": "Utilisez du texte, des images de début et de fin ou des références mixtes. Les deux variantes proposent 480p, 720p et 1080p, avec audio généré au choix."
+      },
+      {
+        "title": "Tarifs distincts",
+        "body": "Comparez les devis à mode, durée, résolution et références vidéo identiques. L’estimation évolue avec vos réglages."
+      }
+    ],
+    "primaryLinksTitle": "Fiches modèles et exemples",
+    "primaryLinks": [
+      {
+        "href": "/fr/galerie/happywan",
+        "label": "Galerie HappyWan"
+      },
+      {
+        "href": "/fr/comparatif/happywan-vs-wan-3",
+        "label": "HappyWan vs Wan 3"
+      },
+      {
+        "href": "/fr/comparatif/happy-horse-1-1-vs-happywan",
+        "label": "Happy Horse 1.1 vs HappyWan"
+      },
+      {
+        "href": "/fr/tarifs",
+        "label": "Consulter les tarifs des modèles"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "Prime accepte-t-il d’autres sources ou options ?",
+          "answer": "Alibaba indique les mêmes modes, les mêmes résolutions et une durée maximale de 45 secondes pour les deux variantes. Prime est la variante plus rapide selon Alibaba."
+        },
+        {
+          "question": "Comment comparer le prix du même plan ?",
+          "answer": "Choisissez la même durée, la même résolution et les mêmes réglages audio quand ils sont disponibles. Le studio affiche le devis exact pour le mode et les sources sélectionnés avant de générer."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "HappyWan vs HappyWan Prime | Flujos, velocidad y precios",
+      "description": "Compara HappyWan y HappyWan Prime con el mismo guion de 2 a 45 segundos. Consulta los modos que comparten y el precio actual de cada variante."
+    },
+    "heroIntro": "Las dos variantes de Alibaba ofrecen los mismos modos Crear, Modificar y Extender. Alibaba presenta Prime como la variante más rápida.",
+    "decisionSummary": "Empieza con HappyWan, la variante estándar. Si te importa la velocidad de cada prueba, compara el presupuesto de Prime con los mismos ajustes.",
+    "decisionLinks": [
+      {
+        "href": "/es/comparativa/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      },
+      {
+        "href": "/es/modelos/happywan-prime",
+        "label": "HappyWan Prime"
+      }
+    ],
+    "quickVerdict": {
+      "title": "Elegir una variante para el mismo guion",
+      "body": "Empieza con HappyWan, la variante estándar. Si te importa la velocidad de cada prueba, compara el presupuesto de Prime con los mismos ajustes."
+    },
+    "topCards": [
+      {
+        "title": "Los mismos controles creativos",
+        "body": "Usa texto, fotogramas inicial y final o referencias mixtas. Ambas variantes ofrecen 480p, 720p y 1080p con audio generado opcional."
+      },
+      {
+        "title": "Tarifas distintas",
+        "body": "Compara los presupuestos con el mismo modo, duración, resolución y referencias de vídeo. El importe depende de tus ajustes."
+      }
+    ],
+    "primaryLinksTitle": "Páginas de modelo y ejemplos",
+    "primaryLinks": [
+      {
+        "href": "/es/galeria/happywan",
+        "label": "Galería de HappyWan"
+      },
+      {
+        "href": "/es/comparativa/happywan-vs-wan-3",
+        "label": "HappyWan vs Wan 3"
+      },
+      {
+        "href": "/es/comparativa/happy-horse-1-1-vs-happywan",
+        "label": "Happy Horse 1.1 vs HappyWan"
+      },
+      {
+        "href": "/es/precios",
+        "label": "Consultar precios de los modelos"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "¿Prime admite otros archivos o ajustes?",
+          "answer": "Alibaba indica los mismos modos, resoluciones y un máximo de 45 segundos para ambas variantes. Presenta Prime como la opción más rápida."
+        },
+        {
+          "question": "¿Cómo comparo el precio del mismo plano?",
+          "answer": "Usa la misma duración, resolución y ajustes de audio cuando estén disponibles. El espacio de trabajo muestra el presupuesto actual para el modo y los archivos elegidos antes de generar."
+        }
+      ]
+    }
+  }
+}

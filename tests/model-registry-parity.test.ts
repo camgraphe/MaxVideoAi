@@ -58,8 +58,10 @@ test('runtime model projection matches every baseline identity and surface', () 
     ['ltx-2-3-fast', 'ltx-2-5-fast'],
     ['wan-2-6', 'wan-3'],
   ]);
-  const reciprocalP1PairByOwner = new Map([
+  const reciprocalLaterPairByOwner = new Map([
     ['gemini-omni-flash', 'kling-3-turbo-pro'],
+    ['wan-3', 'happywan'],
+    ['seedance-2-5', 'happywan'],
   ]);
   for (const expected of baseline.models) {
     const actual = runtimeById.get(expected.id);
@@ -120,23 +122,23 @@ test('runtime model projection matches every baseline identity and surface', () 
         (slug) => slug !== reciprocalP0Pair,
       );
     }
-    const reciprocalP1Pair = reciprocalP1PairByOwner.get(expected.id);
-    if (reciprocalP1Pair) {
+    const reciprocalLaterPair = reciprocalLaterPairByOwner.get(expected.id);
+    if (reciprocalLaterPair) {
       assert.equal(
-        actualPublication.compare.suggestOpponents.filter((slug) => slug === reciprocalP1Pair).length,
+        actualPublication.compare.suggestOpponents.filter((slug) => slug === reciprocalLaterPair).length,
         1,
         expected.id,
       );
       assert.equal(
-        actualPublication.compare.publishedPairs.filter((slug) => slug === reciprocalP1Pair).length,
+        actualPublication.compare.publishedPairs.filter((slug) => slug === reciprocalLaterPair).length,
         1,
         expected.id,
       );
       actualPublication.compare.suggestOpponents = actualPublication.compare.suggestOpponents.filter(
-        (slug) => slug !== reciprocalP1Pair,
+        (slug) => slug !== reciprocalLaterPair,
       );
       actualPublication.compare.publishedPairs = actualPublication.compare.publishedPairs.filter(
-        (slug) => slug !== reciprocalP1Pair,
+        (slug) => slug !== reciprocalLaterPair,
       );
     }
     if (expected.id === 'gemini-omni-flash') {

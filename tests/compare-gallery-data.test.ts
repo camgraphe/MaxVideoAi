@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { selectCompareGalleryVideos } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-gallery-data';
 import type { GalleryVideo } from '../frontend/server/videos';
+import { HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX, HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX } from '../frontend/lib/happywan-gallery-review-paths';
 
 const sample = (id: string, overrides: Partial<GalleryVideo> = {}): GalleryVideo => ({
   id, engineId: 'minimax-h3', engineLabel: 'MiniMax H3', visibility: 'public',
@@ -41,6 +42,23 @@ test('an upgraded comparison retains the original version of its example videos'
   assert.equal(item.engineLabel, 'Gemini Omni Flash 1.1');
 });
 
+test('a protected comparison result carries the existing poster and original for the shared reader', () => {
+  const id = 'hwr_' + '1'.repeat(32);
+  const media = HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX + id;
+  const [item] = selectCompareGalleryVideos([sample(id, {
+    engineId: 'happywan', engineLabel: 'HappyWan', durationSec: 34, visibility: 'private', indexable: false,
+    promptExcerpt: 'One Hand Free', previewReviewHref: HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX + id,
+    thumbUrl: media + '/poster', videoUrl: media + '/original', previewVideoUrl: media + '/loop',
+    outputWidth: 1280, outputHeight: 720,
+  })], 'happywan', 'happywan');
+  assert.equal(item.href, HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX + id);
+  assert.equal(item.preview, media + '/loop');
+  assert.equal(item.video, media + '/original');
+  assert.equal(item.poster, media + '/poster');
+  assert.equal('review' in item, false, 'detail is loaded by the shared reader from the exact selected ID');
+  assert.doesNotMatch(JSON.stringify(item), /never-expose|private-field/);
+});
+
 test('comparison gallery does not substitute another model when no examples exist', () => {
   assert.deepEqual(selectCompareGalleryVideos([sample('a')], 'wan-3', 'wan-3'), []);
 });
@@ -61,6 +79,7 @@ test('comparison media remains optional, prelaunch-gated and reader-owned', () =
   const reader = readFileSync(root + '_components/CompareGalleryReader.client.tsx', 'utf8');
   assert.match(reader, /dynamic\(\(\) => import\('@\/components\/examples\/ExampleReader\.client'\)/);
   assert.match(reader, /useGalleryReader\(videos, \{ keepPageUrl: true \}\)/);
+  assert.doesNotMatch(reader, /review=\{selected\.review\}/);
   const content=readFileSync(root+'_components/CompareDetailContent.tsx','utf8');
   assert.ok(content.indexOf('<CompareEngineHeroCards') < content.indexOf('<CompareModelGalleries'));
   assert.ok(content.indexOf('<CompareModelGalleries') < content.indexOf('<CompareScorecardSection'));

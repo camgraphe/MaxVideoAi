@@ -1,7 +1,9 @@
 'use client';
 
 import { normalizeGenerationObservation } from '@/lib/generation-observation';
-import { isPlaceholderMediaUrl } from '@/lib/media';
+import { useLibraryDisplayAccess } from '@/hooks/useLibraryMediaAccess';
+import { mediaDisplayUrl } from '@/lib/media-read-access';
+import { isPlaceholderMediaUrl, isSignedMediaUrl } from '@/lib/media';
 import { useState } from 'react';
 
 import { AppDemoVideo } from '@/components/media/AppDemoVideo.client';
@@ -53,6 +55,8 @@ export function CompositePreviewDockTile({
   tileCount,
   unavailableLabel = 'Preview unavailable',
 }: CompositePreviewDockTileProps) {
+  const { access, refresh, retired } = useLibraryDisplayAccess(item.mediaReadAccess ?? {});
+  const thumb = retired ? undefined : mediaDisplayUrl(item.thumb, access.thumbnailAccessUrl);
   const [failedThumbUrl, setFailedThumbUrl] = useState<string | null>(null);
   const [failedVideoUrl, setFailedVideoUrl] = useState<string | null>(null);
   const video = isVideo(item);
@@ -61,12 +65,14 @@ export function CompositePreviewDockTile({
   const shouldPlayVideo = isPlaying && itemKey === activeVideoKey;
   const curated = item.meta?.curated === true;
   const showReadyThumb = Boolean(
-    item.thumb && (curated || (!isPlaceholderMediaUrl(item.thumb) && failedThumbUrl !== item.thumb))
+    thumb && (curated || (!isPlaceholderMediaUrl(thumb) && failedThumbUrl !== thumb))
   );
   // A selected personal result still needs a first frame when no poster exists.
   // Curated demos retain their intent-only reader, and other gallery cards stay idle.
   const shouldLoadVideo = shouldPlayVideo || (!curated && !showReadyThumb);
-  const inlinePreviewUrl = shouldLoadVideo ? getInlinePreviewUrl(item) : undefined;
+  const inlinePreviewUrl = shouldLoadVideo && !retired
+    ? mediaDisplayUrl(getInlinePreviewUrl(item), access.playbackAccessUrl ?? access.accessUrl)
+    : undefined;
   const hasVideoError = Boolean(inlinePreviewUrl && failedVideoUrl === inlinePreviewUrl);
   const itemMessage = typeof item.meta?.message === 'string' ? (item.meta.message as string) : undefined;
   const hasAudio = resolvePreviewItemHasAudio(item);
@@ -81,9 +87,11 @@ export function CompositePreviewDockTile({
       <div className="absolute inset-0">
         {itemStatus === 'completed' && video ? (
           <>
-            {showReadyThumb ? (
+            {showReadyThumb && thumb ? (
               <Image
-                src={item.thumb as string}
+                src={thumb}
+                unoptimized={isSignedMediaUrl(thumb)}
+                referrerPolicy="no-referrer"
                 alt=""
                 fill
                 priority={itemKey === activeVideoKey}
@@ -94,14 +102,14 @@ export function CompositePreviewDockTile({
                   mediaFitClass,
                   shouldPlayVideo && isVideoReady && !hasVideoError ? 'opacity-0' : 'opacity-100'
                 )}
-                onError={() => setFailedThumbUrl(item.thumb as string)}
+                onError={() => { void refresh().then(recovered => { if (!recovered) setFailedThumbUrl(thumb); }); }}
               />
             ) : null}
-            {shouldPlayVideo && item.meta?.curated === true ? (
-              <AppDemoVideo src={inlinePreviewUrl!} muted={isMuted} loop={isLooping}
+            {shouldPlayVideo && inlinePreviewUrl && item.meta?.curated === true ? (
+              <AppDemoVideo src={inlinePreviewUrl} muted={isMuted} loop={isLooping}
                 className={clsx('relative z-0 h-full w-full', mediaFitClass)} register={registerVideo(itemKey)}
                 onLoadedData={video => onVideoLoadedData(itemKey, video)} onCanPlay={video => onVideoCanPlay(itemKey, video)} />
-            ) : shouldLoadVideo ? (
+            ) : inlinePreviewUrl ? (
               <video
                 ref={registerVideo(itemKey)}
                 data-preview-video="active"
@@ -120,7 +128,7 @@ export function CompositePreviewDockTile({
                   setFailedVideoUrl(null);
                   onVideoCanPlay(itemKey, event.currentTarget);
                 }}
-                onError={() => setFailedVideoUrl(inlinePreviewUrl ?? null)}
+                onError={() => { void refresh().then(recovered => { if (!recovered) setFailedVideoUrl(inlinePreviewUrl); }); }}
               />
             ) : null}
             {hasVideoError ? (
@@ -129,9 +137,11 @@ export function CompositePreviewDockTile({
               </div>
             ) : null}
           </>
-        ) : item.thumb ? (
+        ) : thumb ? (
           <Image
-            src={item.thumb}
+            src={thumb}
+            unoptimized={isSignedMediaUrl(thumb)}
+            referrerPolicy="no-referrer"
             alt=""
             fill
             priority={itemKey === activeVideoKey}
@@ -139,6 +149,7 @@ export function CompositePreviewDockTile({
             sizes="(max-width: 1024px) 100vw, calc(100vw - 420px)"
             className={clsx('pointer-events-none', mediaFitClass)}
             onLoadingComplete={() => markReady(itemKey)}
+            onError={() => { void refresh(); }}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-surface-2 via-surface to-surface-2 text-[11px] uppercase tracking-micro text-text-muted">

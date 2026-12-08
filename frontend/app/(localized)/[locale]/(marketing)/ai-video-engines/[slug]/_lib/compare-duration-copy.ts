@@ -9,13 +9,26 @@ export function compareDurationLabels(locale: AppLocale) {
   }[locale];
 }
 
+export function formatCompareDurations(seconds: number[]): string {
+  const consecutive = seconds.length > 3 && seconds.every((n, i) => i === 0 || n === seconds[i - 1] + 1);
+  return consecutive ? `${seconds[0]}–${seconds.at(-1)} s` : `${seconds.join(' / ')} s`;
+}
+
+export function compareExtensionLimit(seconds: number | undefined, locale: AppLocale): string | null {
+  if (!seconds) return null;
+  return {
+    en: `Source and extension together: up to ${seconds} s`,
+    fr: `Source et prolongement réunis : jusqu’à ${seconds} s`,
+    es: `Origen y extensión en total: hasta ${seconds} s`,
+  }[locale];
+}
+
 export function compareDurationDetails(specs: CompareSpecValues, locale: AppLocale): string[] {
   const copy = compareDurationLabels(locale);
   // Group equal duration choices without merging their distinct modes.
   const groups = new Map<string, string[]>();
   for (const { mode, seconds } of specs.generationDurations ?? []) {
-    const consecutive = seconds.length > 3 && seconds.every((n, i) => i === 0 || n === seconds[i - 1] + 1);
-    const value = consecutive ? `${seconds[0]}–${seconds.at(-1)} s` : `${seconds.join(' / ')} s`;
+    const value = formatCompareDurations(seconds);
     const names = groups.get(value) ?? [];
     names.push(copy.modes[mode as keyof typeof copy.modes] ?? mode);
     groups.set(value, names);

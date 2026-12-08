@@ -1,7 +1,7 @@
 import { listModelEditorialImages } from '../_lib/model-page-editorial-images';
 import { buildHeroMetaLines } from '../_lib/model-page-hero-specs';
+import { resolveModelHeroCtas } from '../_lib/model-page-hero-ctas';
 import { Suspense } from 'react';
-import type { LocalizedLinkHref } from '@/i18n/navigation';
 import { localePathnames, localeRegions, type AppLocale } from '@/i18n/locales';
 import type { FalEngineEntry } from '@/config/falEngines';
 import type { EngineLocalizedContent } from '@/lib/models/i18n';
@@ -13,6 +13,7 @@ import { ModelDecisionHeroSection } from './ModelDecisionHeroSection';
 import { ModelCinematicPage } from './ModelCinematicPage';
 import { parseModelCinematicContent } from '../_lib/model-page-cinematic-content';
 import { buildCinematicPresentation } from '../_lib/model-page-cinematic-data';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { ModelCurrentDetails } from './ModelCurrentDetails';
 import { ModelDetailsAnchorRestore } from './ModelDetailsAnchorRestore.client';
 import {
@@ -32,10 +33,7 @@ import { resolveFocusVsConfig } from '../_lib/model-page-static';
 import {
   buildCanonicalComparePath,
   COMPARE_BASE_PATH_MAP,
-  getDefaultSecondaryModelHref,
   MODELS_BASE_PATH_MAP,
-  resolveExamplesHrefFromRaw,
-  resolveNonLocalizedHref,
   SITE,
   toAbsoluteUrl,
 } from '../_lib/model-page-links';
@@ -50,7 +48,6 @@ import {
   normalizeBestUseCaseItems,
   normalizeHeroSubtitle,
   normalizeHeroTitle,
-  normalizeSecondaryCta,
   normalizeSpecNote,
   normalizeSpecTitle,
   resolveAudioPricingLabels,
@@ -192,10 +189,8 @@ export async function MarketingModelPageLayout({
   const galleryEngineSlug = engineSlug;
   const examplesLinkHref = getExamplesHref(galleryEngineSlug) ?? { pathname: '/examples' };
   const pricingLinkHref = { pathname: '/pricing' };
-  const primaryCta = copy.primaryCta ?? localizedContent.hero?.ctaPrimary?.label ?? 'Start generating';
-  const primaryCtaHref = copy.primaryCtaHref ?? localizedContent.hero?.ctaPrimary?.href ?? '/app?engine=seedance-2-0';
-  const secondaryCta = normalizeSecondaryCta(copy.secondaryCta);
-  const secondaryCtaHref = copy.secondaryCtaHref ?? getDefaultSecondaryModelHref(engine.modelSlug);
+  const { resolvedPrimaryCta, normalizedPrimaryCtaHref, secondaryCta, localizedSecondaryCtaHref, heroQuickLinks } =
+    resolveModelHeroCtas({ modelSlug: engine.modelSlug, hero: localizedContent.hero, copy, localizeModelsPath });
   const audioBadgeLabel =
     engine.modelSlug === 'minimax-hailuo-02-text'
       ? locale === 'fr'
@@ -204,46 +199,6 @@ export async function MarketingModelPageLayout({
           ? 'Sin audio'
           : 'Silent'
       : resolveAudioPricingLabels(locale).on;
-  const resolvedPrimaryCta = primaryCta;
-  const normalizeCtaHref = (href?: string | null): LocalizedLinkHref | null => {
-    if (!href) return null;
-    const examplesHref = resolveExamplesHrefFromRaw(href);
-    if (examplesHref) return examplesHref;
-    const nonLocalizedHref = resolveNonLocalizedHref(href);
-    if (nonLocalizedHref) return nonLocalizedHref;
-    if (href.startsWith('/models')) {
-      return localizeModelsPath(href.replace(/^\/models\/?/, ''));
-    }
-    return href;
-  };
-  const normalizedPrimaryCtaHref = normalizeCtaHref(primaryCtaHref) ?? primaryCtaHref;
-  const localizedSecondaryCtaHref = normalizeCtaHref(secondaryCtaHref);
-  const heroQuickLinkModels = new Set([
-    'seedance-1-5-pro',
-    'seedance-2-0',
-    'seedance-2-0-fast',
-    'seedance-2-5',
-    'kling-3-pro',
-    'kling-3-standard',
-    'kling-2-6-pro',
-    'kling-2-5-turbo',
-    'veo-3-1',
-    'veo-3-1-fast',
-    'veo-3-1-lite',
-    'ltx-2-3-pro',
-    'ltx-2-3-fast',
-    'ltx-2',
-    'ltx-2-fast',
-  ]);
-  const heroQuickLinks = heroQuickLinkModels.has(engine.modelSlug)
-    ? (localizedContent.hero?.secondaryLinks ?? [])
-        .slice(1)
-        .flatMap((link) => {
-          const label = typeof link?.label === 'string' ? link.label : null;
-          const href = typeof link?.href === 'string' ? normalizeCtaHref(link.href) : null;
-          return label && href ? [{ label, href }] : [];
-        })
-    : [];
   const heroHighlights = copy.heroHighlights;
   const bestUseCaseItems = copy.bestUseCaseItems.length
     ? copy.bestUseCaseItems
@@ -372,6 +327,7 @@ export async function MarketingModelPageLayout({
   const defaultDemoPromptSource = resolveDefaultModelPromptingDemoPromptSource(demoMedia);
   const promptingViewModel = buildModelPromptingViewModel({
     content: promptingContent,
+    cinematic,
     locale,
     engineId: engine.id,
     modelSlug: engine.modelSlug,
@@ -418,10 +374,17 @@ export async function MarketingModelPageLayout({
   const legacyPricingCallout = !templateData && pricingCallout ? pricingCallout : null;
   const legacyMicroCta = !templateData && isImageEngine ? copy.microCta : null;
 
-  if (cinematic && templateData) return <ModelCinematicPage presentation={cinematic} decision={templateData} keyframeDemo={keyframeDemo}
-    examples={examplesViewModel} hasRenderedVideos={galleryVideos.some(video => Boolean(video.videoUrl))} prompting={promptingViewModel}
-    details={{ pricing, commercial, schema, decision: templateData, locale, specTitle, specNote, specSections: specSectionsToShow,
-      safetyRules, safetyInterpretation, boundaries, troubleshootingItems, faqList, faqTitle, copy }} />;
+  if (cinematic && templateData) {
+    const hasRenderedVideos = galleryVideos.some(video => Boolean(video.videoUrl));
+    const modelSlug = engine.modelSlug;
+    const familyExamples = cinematic.examples.gallery && isHappyWanEngineId(modelSlug)
+      ? import('../_lib/model-page-cinematic-family-examples').then(module => module.loadCinematicFamilyExamples(modelSlug, locale))
+      : undefined;
+    return <ModelCinematicPage presentation={cinematic} decision={templateData} keyframeDemo={keyframeDemo}
+      examples={examplesViewModel} hasRenderedVideos={hasRenderedVideos} familyExamples={familyExamples} prompting={promptingViewModel}
+      details={{ pricing, commercial, schema, decision: templateData, locale, specTitle, specNote, specSections: specSectionsToShow,
+        safetyRules, safetyInterpretation, boundaries, troubleshootingItems, faqList, faqTitle, copy }} />;
+  }
   const details = (
     <ModelCurrentDetails pricing={pricing} commercial={commercial} schema={schema} pricingData={templateData?.pricing ?? null} locale={locale}
       contentProps={{

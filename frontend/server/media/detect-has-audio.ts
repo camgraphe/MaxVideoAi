@@ -13,6 +13,8 @@ type DetectOptions = {
   signal?: AbortSignal;
   /** Keep measured cadence and reject missing cadence for strict provider contracts. */
   requireExactFrameRate?: boolean;
+  /** Media-only demuxers for probing an owned, presigned HTTPS object. */
+  restrictedFormatNames?: readonly string[];
 };
 
 type DetectBufferOptions = DetectOptions & {
@@ -137,6 +139,12 @@ export type VideoMetadata = VideoDimensions & {
   fps: number;
 };
 
+function restrictedRemoteProbeArgs(formats: readonly string[] | undefined): string[] {
+  return formats?.length
+    ? ['-protocol_whitelist', 'https,tls,tcp,crypto', '-format_whitelist', formats.join(',')]
+    : [];
+}
+
 export async function detectMediaDuration(
   mediaUrl: string,
   options: DetectOptions = {},
@@ -151,20 +159,31 @@ export async function detectMediaDuration(
   }
 
   const timeoutMs = options.timeoutMs ?? 12_000;
-  const args = ['-v', 'error'];
+  const restrictedArgs = restrictedRemoteProbeArgs(options.restrictedFormatNames);
+  const args = ['-v', 'error', ...restrictedArgs];
   if (streamSelector) {
     args.push('-select_streams', streamSelector === 'a' ? 'a:0' : 'v:0');
   }
-  args.push('-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', mediaUrl);
+  args.push('-show_entries', restrictedArgs.length ? 'stream=codec_type,duration:format=duration' : 'format=duration',
+    '-of', restrictedArgs.length ? 'json' : 'default=noprint_wrappers=1:nokey=1', mediaUrl);
 
   try {
     const { stdout } = await execFileAsync(ffprobe.path, args, { timeout: timeoutMs, maxBuffer: 1024 * 1024 });
-    const parsed = Number.parseFloat(stdout.trim());
+    let parsed = Number.parseFloat(stdout.trim());
+    if (restrictedArgs.length) {
+      const metadata = JSON.parse(stdout) as ProbeMetadata;
+      const streamType = streamSelector === 'a' ? 'audio' : 'video';
+      const stream = metadata.streams?.find(value => value.codec_type === streamType);
+      if (!stream) return null;
+      const streamSeconds = Number(stream.duration);
+      parsed = Number.isFinite(streamSeconds) && streamSeconds > 0 ? streamSeconds : Number(metadata.format?.duration);
+    }
     if (!Number.isFinite(parsed) || parsed <= 0) {
       return null;
     }
     return parsed;
   } catch (error) {
+    if (restrictedArgs.length) return null; // ffprobe diagnostics can contain the temporary read URL.
     const reason =
       error instanceof Error && typeof error.message === 'string' ? error.message : 'unknown error running ffprobe';
     console.warn('[media-duration] ffprobe failed', { mediaUrl, reason });
@@ -258,7 +277,7 @@ export async function detectMediaBufferDuration(
  * Run ffprobe against the provided video URL and detect if at least one audio stream exists.
  * Returns true/false when the probe succeeds, or null when probing fails (network issues, unsupported format, etc).
  */
-export async function detectHasAudioStream(videoUrl: string, options: DetectOptions = {}): Promise<boolean | null> {
+export async function detectHasAudioStream(videoUrl: string, options: DetectOptions & { userId?: string | null } = {}): Promise<boolean | null> {
   if (!ffprobe.path) {
     console.warn('[audio-detector] ffprobe binary not available.');
     return null;
@@ -268,6 +287,14 @@ export async function detectHasAudioStream(videoUrl: string, options: DetectOpti
   }
 
   const timeoutMs = options.timeoutMs ?? 12_000;
+  if ('userId' in options) {
+    const { probeVideoDerivativeSource } = await import('../video-derivative-source');
+    return probeVideoDerivativeSource(videoUrl, options.userId ?? null, url => probeAudioStream(url, timeoutMs)).catch(() => null);
+  }
+  return probeAudioStream(videoUrl, timeoutMs);
+}
+
+async function probeAudioStream(videoUrl: string, timeoutMs: number): Promise<boolean | null> {
   const args = [
     '-v',
     'error',
@@ -288,10 +315,8 @@ export async function detectHasAudioStream(videoUrl: string, options: DetectOpti
     }
     // ffprobe prints "audio" for each detected audio stream.
     return normalized.split(/\s+/).includes('audio');
-  } catch (error) {
-    const reason =
-      error instanceof Error && typeof error.message === 'string' ? error.message : 'unknown error running ffprobe';
-    console.warn('[audio-detector] ffprobe failed', { videoUrl, reason });
+  } catch {
+    // ffprobe errors may contain the private GET grant. Propagate only the missing measurement.
     return null;
   }
 }
@@ -314,8 +339,8 @@ export async function detectVideoDimensions(
 
   const timeoutMs = options.timeoutMs ?? 12_000;
   if ('userId' in options) {
-    const { probeVideoDerivativeDimensions } = await import('../video-derivative-source');
-    return probeVideoDerivativeDimensions(videoUrl, options.userId ?? null, url => probeVideoDimensions(url, timeoutMs)).catch(() => null);
+    const { probeVideoDerivativeSource } = await import('../video-derivative-source');
+    return probeVideoDerivativeSource(videoUrl, options.userId ?? null, url => probeVideoDimensions(url, timeoutMs)).catch(() => null);
   }
   return probeVideoDimensions(videoUrl, timeoutMs);
 }
@@ -381,13 +406,15 @@ export async function detectVideoMetadata(
   }
 
   const timeoutMs = options.timeoutMs ?? 12_000;
+  const restrictedArgs = restrictedRemoteProbeArgs(options.restrictedFormatNames);
   const args = [
     '-v',
     'error',
+    ...restrictedArgs,
     '-select_streams',
-    'v:0',
+    restrictedArgs.length ? 'V:0' : 'v:0',
     '-show_entries',
-    'stream=width,height,r_frame_rate,duration:format=duration',
+    'stream=width,height,r_frame_rate,avg_frame_rate,duration:format=duration',
     '-of',
     'json',
     videoUrl,
@@ -396,7 +423,7 @@ export async function detectVideoMetadata(
   try {
     const { stdout } = await execFileAsync(ffprobe.path, args, { timeout: timeoutMs, maxBuffer: 1024 * 1024 });
     const parsed = JSON.parse(stdout) as {
-      streams?: Array<{ width?: number; height?: number; r_frame_rate?: string; duration?: string }>;
+      streams?: Array<{ width?: number; height?: number; r_frame_rate?: string; avg_frame_rate?: string; duration?: string }>;
       format?: { duration?: string };
     };
     const stream = parsed.streams?.[0];
@@ -404,7 +431,8 @@ export async function detectVideoMetadata(
     const height = Number(stream?.height);
     const streamDuration = Number(stream?.duration);
     const durationSec = Number.isFinite(streamDuration) && streamDuration > 0 ? streamDuration : Number(parsed.format?.duration);
-    const measuredFps = parseFrameRate(stream?.r_frame_rate ?? '');
+    const measuredFps = (restrictedArgs.length ? parseFrameRate(stream?.avg_frame_rate ?? '') : null)
+      ?? parseFrameRate(stream?.r_frame_rate ?? '');
     if (options.requireExactFrameRate && measuredFps === null) return null;
     const fps = measuredFps ?? 30;
     if (
@@ -424,6 +452,7 @@ export async function detectVideoMetadata(
       fps: options.requireExactFrameRate ? fps : Math.max(1, Math.round(fps)),
     };
   } catch (error) {
+    if (restrictedArgs.length) return null; // ffprobe diagnostics can contain the temporary read URL.
     const reason =
       error instanceof Error && typeof error.message === 'string' ? error.message : 'unknown error running ffprobe';
     console.warn('[video-metadata] ffprobe metadata failed', { videoUrl, reason });

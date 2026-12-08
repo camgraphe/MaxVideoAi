@@ -282,6 +282,13 @@ const trendingScoreboardOnlyComparisons = [
   'minimax-h3-max-vs-seedance-2-5',
 ];
 
+const happywanScoreboardOnlyComparisons = [
+  'happywan-vs-seedance-2-5',
+  'happywan-vs-happywan-prime',
+  'happywan-vs-wan-3',
+  'happy-horse-1-1-vs-happywan',
+];
+
 const canonicalMiniCompareOverrideSlugs = [
   'dreamina-seedance-2-0-mini-vs-seedance-2-0',
   'dreamina-seedance-2-0-mini-vs-seedance-2-0-fast',
@@ -412,6 +419,7 @@ test('Veo 3.1 Lite vs Fast comparison owns tier CTR metadata without a site-name
 
 test('Seedance family comparisons use video showdowns while Mini and Gemini pages stay scoreboard-only', () => {
   assert.deepEqual(compareConfig.scoreboardOnlyComparisons, [
+    ...happywanScoreboardOnlyComparisons,
     'kling-v4-vs-kling-v4-flash',
     'flux-3-vs-flux-3-max',
     ...miniScoreboardOnlyComparisons,
@@ -444,6 +452,9 @@ test('Seedance family comparisons use video showdowns while Mini and Gemini page
   });
   trendingScoreboardOnlyComparisons.forEach((slug) => {
     assert.equal(compareConfig.showdowns?.[slug], undefined, `${slug} must stay scoreboard-only`);
+  });
+  happywanScoreboardOnlyComparisons.forEach((slug) => {
+    assert.equal(compareConfig.showdowns?.[slug], undefined, `${slug} has independent model examples`);
   });
 
   const bestQualityBucket = compareHubConfig.useCaseBuckets?.find((bucket) => bucket.id === 'best-quality');

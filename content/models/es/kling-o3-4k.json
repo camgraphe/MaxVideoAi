@@ -54,7 +54,7 @@
     },
     {
       "label": "Video fuente Reference / Edit",
-      "body": "Modify ofrece Reference y Edit mediante fal. Reference utiliza una fuente de 3–15 segundos y una duración de salida de 3–15 segundos elegida por separado. Edit utiliza una fuente de 3–15 segundos, con cada lado entre 720 y 3840 píxeles, y conserva su duración y encuadre. Máximo de cuatro imágenes de guía y elementos en total. Sin Extend ni ruta 4K directa."
+      "body": "Modify ofrece Reference y Edit. Reference utiliza una fuente de 3–15 segundos y una duración de salida de 3–15 segundos elegida por separado. Edit utiliza una fuente de 3–15 segundos, con cada lado entre 720 y 3840 píxeles, y conserva su duración y encuadre. Máximo de cuatro imágenes de guía y elementos en total. Sin Extend ni ruta 4K directa."
     },
     {
       "label": "Resolución",
@@ -81,7 +81,7 @@
     },
     {
       "q": "¿Kling 3.0 Omni 4K soporta video-to-video?",
-      "a": "Modify ofrece Reference y Edit mediante fal. Reference utiliza una fuente de 3–15 segundos y una duración de salida de 3–15 segundos elegida por separado. Edit utiliza una fuente de 3–15 segundos, con cada lado entre 720 y 3840 píxeles, y conserva su duración y encuadre. Máximo de cuatro imágenes de guía y elementos en total. Sin Extend ni ruta 4K directa."
+      "a": "Modify ofrece Reference y Edit. Reference utiliza una fuente de 3–15 segundos y una duración de salida de 3–15 segundos elegida por separado. Edit utiliza una fuente de 3–15 segundos, con cada lado entre 720 y 3840 píxeles, y conserva su duración y encuadre. Máximo de cuatro imágenes de guía y elementos en total. Sin Extend ni ruta 4K directa."
     }
   ],
   "decision": {

@@ -1,4 +1,5 @@
 import { isFluxLtxSourceOperation } from '@/lib/flux-ltx-operations';
+import { isHappyWanEngineId, isHappyWanSourceDuration } from '@/lib/happywan';
 import { isH3SourceOperation } from '@/lib/h3-source-operations';
 import { isGptImage26EngineId, normalizeGptImage26Settings } from '@/lib/image/gptImage26';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
@@ -317,6 +318,11 @@ export async function computeConfiguredPreflight(
     seedanceEditSource,
     seedanceSourceAspectRatio,
   } = options.trustedMediaPricingFacts ?? {};
+  const happyWanEdit = isHappyWanEngineId(engine.id) && request.mode === 'v2v';
+  if (happyWanEdit && !isHappyWanSourceDuration(inheritedDurationSec)) {
+    return { ok: false, messages: ['A verified source duration is required for HappyWan editing.'],
+      error: { code: 'PRICING_MEDIA_FACTS_UNVERIFIED', message: 'A verified source duration is required for HappyWan editing.' } };
+  }
   const pricingAddons = {
     ...(addons ?? {}),
     ...videoPricingExtras(pricingEngine.id, request.mode, rawExtraInputValues),
@@ -337,7 +343,7 @@ export async function computeConfiguredPreflight(
       operation: request.operation,
       engine: pricingEngine,
       durationSec: gpt26?.numImages ?? seedanceEditSource?.billedDurationSec
-        ?? (engine.id === 'kling-v4' && request.mode === 'v2v' ? inheritedDurationSec : undefined)
+        ?? (happyWanEdit || (engine.id === 'kling-v4' && request.mode === 'v2v') ? inheritedDurationSec : undefined)
         ?? durationSec,
       resolution: gpt26?.resolution ?? effectiveResolution,
       ...(gpt26 ? { quality: gpt26.quality, complexity: gpt26.complexity, customImageSize: gpt26.customImageSize } : {}),

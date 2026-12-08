@@ -34,6 +34,7 @@ test('jobs GET attaches bounded accepted origins and keeps history available whe
     '@/server/visitor-workspace': `export const listVisitorImageLikeJobs=${noWork};export const listVisitorStarterJobs=${noWork};`,
     '@/server/media-library': `export const listJobOutputsByJobIds=async()=>new Map();
       export const applyOutputsToJobPayload=job=>job;`,
+    '@/server/media-library/job-video-read-access': 'export const projectOwnedJobVideoReadAccess=async()=>({});',
     '@/server/generations/recent-generations': `export {mapRecentGenerationRecordToWeb} from ${JSON.stringify(resolve('frontend/src/server/generations/recent-generation-web-mapper.ts'))};
       export const readRecentGenerationRecordsForWeb=async()=>globalThis.__activityOrigins.rows;
       export const readOwnedGenerationRecordsByIds=${noWork};export const formatRecentGenerationCursor=row=>row.job_id;`,

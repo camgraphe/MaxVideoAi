@@ -1639,3 +1639,31 @@ unchanged. `kling-v4-pricing-discovery-projections-2026-10-29.json` adds exactly
 **unavailable offline** rows (three estimator tiers, seven Pricing presets), with
 no monetary values. The read-only public audit now covers 610 rows; live current
 quotes and configured availability remain covered by the pricing-policy tests.
+
+
+### HappyWan launch tariffs
+
+HappyWan and HappyWan Prime use the same release prices across Web preflight,
+Studio, Milo, MCP and the public quote route. The versioned launch cells use
+bounded output-second rates and, for Reference, Edit and Extend, a separate
+input-second rate. Counts come from verified owned media, including every
+submitted video slot and the primary source in Edit and Extend. Edit bills the
+exact source length as output, including fractions. Extend bills the selected
+length of the new segment. The input-video total and output duration have
+independent 45-second limits. Image and audio references do not add charges.
+
+Fal catalog rates at 480p/720p/1080p are USD 0.05/0.10/0.20 per second for
+both Standard quantities. Prime output is USD 0.068/0.14/0.28 and Prime input
+is USD 0.0408/0.084/0.168. The initial customer cells apply a multiplier of 1.6
+to these list rates for both variants and round the total up to the cent. This
+is a 60% markup and a 37.5% gross margin before rounding, fees and operating
+costs. Fal's temporary promotion affects supplier settlement. The current
+quote locks the authored customer cell and its revision. If the active tariff
+is unavailable, the generation preflight fails before provider submission or
+wallet reservation.
+
+Pricing Admin supports distinct output and input quantities and guards changes
+against both supplier rate components. Public pricing simulates settings only.
+Executable quotes measure owned inputs before selecting the continuous cell.
+See `tests/happywan-pricing-contract.test.ts` for the minimum and maximum
+scenarios, fractional Edit and the inactive-tariff path.

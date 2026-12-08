@@ -217,9 +217,19 @@ export function buildExamplesNextStepLinks({
       ['minimax-h3-max-vs-seedance-2-5', 'MiniMax H3 Max vs Seedance 2.5'],
       ['minimax-hailuo-02-text-vs-veo-3-1-fast', 'Hailuo 02 vs Veo 3.1 Fast'],
     ],
+    happywan: [
+      ['happywan-vs-seedance-2-5', 'HappyWan vs Seedance 2.5'],
+      ['happywan-vs-happywan-prime', 'HappyWan vs HappyWan Prime'],
+      ['happywan-vs-wan-3', 'HappyWan vs Wan 3'],
+    ],
+    'happy-horse': [
+      ['happy-horse-1-1-vs-veo-3-1-fast', 'Happy Horse 1.1 vs Veo 3.1 Fast'],
+      ['happy-horse-1-1-vs-kling-o3-pro', 'Happy Horse 1.1 vs Kling 3.0 Omni Pro'],
+    ],
     wan: [
       ['kling-v4-vs-wan-3-prime', 'Kling 4.0 vs Wan 3 Prime'],
       ['wan-3-vs-wan-3-prime', 'Wan 3 vs Wan 3 Prime'],
+      ['happywan-vs-wan-3', 'HappyWan vs Wan 3'],
       ['wan-3-prime-vs-seedance-2-5', 'Wan 3 Prime vs Seedance 2.5'],
       ['wan-3-vs-kling-3-pro', 'Wan 3 vs Kling 3 Pro'],
     ],
@@ -239,7 +249,7 @@ export function buildExamplesNextStepLinks({
 }
 
 export function getExamplesMainVideoCopy(locale: AppLocale, familySlug?: string) {
-  const showRecreationHint = familySlug === 'veo' || familySlug === 'hailuo';
+  const showRecreationHint = familySlug === 'veo' || familySlug === 'hailuo' || familySlug === 'happywan';
   if (locale === 'fr') {
     return {
       recreationHint: showRecreationHint

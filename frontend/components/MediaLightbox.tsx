@@ -6,6 +6,7 @@ import { MediaDialog } from '@/components/library/MediaDialog.client';
 import { MediaDestinationActions } from '@/components/library/MediaDestinationActions.client';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+import { mediaReadAccessFields } from '@/lib/library-media-access';
 import { copyTextToClipboard } from '@/lib/clipboard';
 import { suggestDownloadFilename, triggerAppDownload } from '@/lib/download';
 import { MediaLightboxEntryCard } from '@/components/media-lightbox/MediaLightboxEntryCard';
@@ -36,9 +37,9 @@ export function MediaLightbox({
   templateLabel,
 }: MediaLightboxProps) {
   const { t, locale } = useI18n();
-  const entries = useMemo(() => sourceEntries.flatMap(entry => entry.lastFrameUrl ? [entry, {
+  const entries = useMemo(() => sourceEntries.flatMap<MediaLightboxEntry>(entry => entry.lastFrameUrl ? [entry, {
     id: `${entry.id}-last-frame`, label: 'Last frame', outputRole: 'last_frame' as const, jobId: entry.jobId,
-    imageUrl: entry.lastFrameUrl, mediaType: 'image' as const, status: 'completed' as const,
+    imageUrl: entry.lastFrameUrl, mediaReadAccess: entry.mediaReadAccess?.lastFrameReadAccess, mediaType: 'image' as const, status: 'completed' as const,
     engineId: entry.engineId, engineLabel: entry.engineLabel, createdAt: entry.createdAt,
   }] : [entry]), [sourceEntries]);
   const [selectedId, setSelectedId] = useState(entries[0]?.id);
@@ -221,8 +222,13 @@ export function MediaLightbox({
   const url = entry?.videoUrl || entry?.audioUrl || entry?.imageUrl;
   if (entry && url && entry.status !== 'pending' && entry.status !== 'failed') {
     const kind = entry.videoUrl ? 'video' : entry.audioUrl ? 'audio' : 'image';
+    const access = entry.mediaReadAccess;
+    const reference = access?.readAccessRef?.type === 'job-output' ? access.readAccessRef : undefined;
     const asset = { id: entry.id, jobId: entry.jobId, url, kind, playbackVideoUrl: entry.playbackVideoUrl,
-      thumbUrl: entry.thumbUrl, durationSec: entry.durationSec, source: entry.jobId ? 'gallery' : undefined } as const;
+      thumbUrl: entry.thumbUrl, durationSec: entry.durationSec, source: entry.jobId ? 'gallery' : undefined,
+      ...(access ? mediaReadAccessFields(access) : {}),
+      ...(reference ? { ref: reference, sourceOutputId: reference.outputId } : {}),
+    } as const;
     const libraryState = libraryStates[entry.id];
     return <MediaActionPanel asset={asset} locale={locale} title={heading} onClose={onClose} navigation={navigation} details={<>
       {entry.prompt || prompt ? <p>{entry.prompt || prompt}</p> : null}

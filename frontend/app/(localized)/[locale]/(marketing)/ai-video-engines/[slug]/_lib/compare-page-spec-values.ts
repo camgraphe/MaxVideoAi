@@ -2,6 +2,7 @@ import { resolveOperationVideoSupport } from '@/lib/marketing/video-operation-sp
 import { getFalEngineById } from '@/config/falEngines';
 import { localizeCapabilityDetail } from '@/lib/marketing/spec-capability-copy';
 import type { AppLocale } from '@/i18n/locales';
+import { formatCompareDurations } from './compare-duration-copy';
 import type { CompareSpecValues, EngineCatalogEntry } from './compare-page-types';
 
 export function formatMaxResolution(entry: EngineCatalogEntry) {
@@ -97,20 +98,25 @@ export function buildSpecValues(
   entry: EngineCatalogEntry,
   specs: Record<string, unknown> | undefined
 ): CompareSpecValues {
-  const modes = getFalEngineById(entry.engineId)?.modes ?? [];
-  const durations = modes.flatMap(({ mode, ui }) => {
-    if (!ui.duration || !('options' in ui.duration)) return [];
-    const seconds = ui.duration.options.map(value => Number.parseFloat(String(value))).filter(value => Number.isFinite(value) && value > 0);
+  const runtime = getFalEngineById(entry.engineId);
+  const maxDuration = runtime?.engine.maxDurationSec ?? entry.engine?.maxDurationSec ?? 0;
+  const durations = (runtime?.modes ?? []).flatMap(({ mode, ui }) => {
+    const duration = ui.duration;
+    if (!duration) return [];
+    const seconds = 'options' in duration
+      ? duration.options.map(value => Number.parseFloat(String(value))).filter(value => Number.isFinite(value) && value > 0)
+      : Array.from({ length: maxDuration - duration.min + 1 }, (_, index) => duration.min + index);
     return seconds.length ? [{ mode, seconds }] : [];
   });
   const generationDurations = durations.filter(({ mode }) => ['t2v', 'i2v', 'fl2v', 'ref2v', 'r2v', 'a2v'].includes(mode));
   const extension = durations.find(({ mode }) => mode === 'extend');
   return {
     generationDurations,
-    extensionDuration: extension ? `${extension.seconds.join(' / ')} s` : resolveModeSupported(entry, 'extend') === 'Not supported' ? 'Not supported' : undefined,
+    extensionDuration: extension ? formatCompareDurations(extension.seconds) : resolveModeSupported(entry, 'extend') === 'Not supported' ? 'Not supported' : undefined,
+    extensionCombinedLimit: runtime?.engine.inputSchema?.constraints?.maxSourcePlusOutputDurationSec,
     textToVideo: resolveKeySpecValue(specs, 'textToVideo', resolveModeSupported(entry, 't2v')),
     imageToVideo: resolveKeySpecValue(specs, 'imageToVideo', resolveModeSupported(entry, 'i2v')),
-    videoToVideo: resolveOperationVideoSupport(getFalEngineById(entry.engineId)?.engine) ?? resolveKeySpecValue(specs, 'videoToVideo', resolveVideoToVideoSupport(entry)),
+    videoToVideo: resolveOperationVideoSupport(runtime?.engine) ?? resolveKeySpecValue(specs, 'videoToVideo', resolveVideoToVideoSupport(entry)),
     firstLastFrame: resolveKeySpecValue(specs, 'firstLastFrame', resolveFirstLastSupport(entry)),
     referenceImageStyle: resolveKeySpecValue(specs, 'referenceImageStyle', resolveReferenceImageSupport(entry)),
     referenceVideo: resolveKeySpecValue(specs, 'referenceVideo', resolveReferenceVideoSupport(entry)),

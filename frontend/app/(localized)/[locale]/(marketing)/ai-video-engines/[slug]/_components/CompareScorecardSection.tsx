@@ -1,4 +1,4 @@
-import { SCORE_TEXT } from '../_lib/compare-score-copy';
+import { formatScoreDate, SCORE_TEXT, type ComparisonLaunchReview } from '../_lib/compare-score-copy';
 import { getCompareEditorialCopy, getCompareDetailActions } from '../_lib/compare-editorial-copy';
 import { ChevronDown } from 'lucide-react';
 import { BenchmarkMethodologyLink } from '@/components/marketing/BenchmarkMethodologyLink';
@@ -17,14 +17,6 @@ import { CompareGenerateCard } from './CompareGenerateCard';
 import { CompareScoreGrid, orderCompareMetrics } from './CompareScoreGrid';
 import { CompareScoreActions } from './CompareScoreActions.client';
 
-
-function formatScoreDate(value: string | null, locale: AppLocale, missing: string) {
-  if (!value) return missing;
-  const date = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return value;
-  const language = { en: 'en-US', fr: 'fr-FR', es: 'es-ES' }[locale];
-  return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
-}
 
 type CompareScorecardSectionProps = {
   activeLocale: AppLocale;
@@ -47,6 +39,7 @@ type CompareScorecardSectionProps = {
   rightScoreUpdated: string | null;
   scorecardCriteriaLabel: string;
   scorecardProvisionalNote: string | null;
+  launchEditorialReviews?: ComparisonLaunchReview[];
 };
 
 export function CompareScorecardSection({
@@ -63,10 +56,12 @@ export function CompareScorecardSection({
   rightCanGenerate,
   rightScoreUpdated,
   scorecardProvisionalNote,
+  launchEditorialReviews = [],
 }: CompareScorecardSectionProps) {
   const copy = getCompareEditorialCopy(activeLocale);
   const actions = getCompareDetailActions(activeLocale);
   const text = SCORE_TEXT[activeLocale];
+  const withLaunchEditorialReview = launchEditorialReviews.length > 0;
   const orderedMetrics = orderCompareMetrics(comparisonMetrics);
   const mainMetrics = orderedMetrics.slice(0, 6);
   const remainingMetrics = orderedMetrics.slice(6);
@@ -113,7 +108,7 @@ export function CompareScorecardSection({
 
         <div className="compare-score-footer">
           <div>
-            <p>{text.formula}</p>
+            <p>{withLaunchEditorialReview ? text.benchmarkFormula : text.formula}</p>
             <p>{text.pricing}</p>
           </div>
           <CompareScoreActions locale={activeLocale} markdown={comparisonMarkdown} canonicalUrl={canonicalUrl} />

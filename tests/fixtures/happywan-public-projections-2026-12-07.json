@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "generatedFrom": "happywan-publication-with-required-active-tariffs",
+  "rows": [
+    {
+      "id": "estimator:happywan:member:default",
+      "surface": "estimator",
+      "engineId": "happywan",
+      "status": "unavailable"
+    },
+    {
+      "id": "estimator:happywan:plus:default",
+      "surface": "estimator",
+      "engineId": "happywan",
+      "status": "unavailable"
+    },
+    {
+      "id": "estimator:happywan:pro:default",
+      "surface": "estimator",
+      "engineId": "happywan",
+      "status": "unavailable"
+    },
+    {
+      "id": "json-ld:happywan:offer",
+      "surface": "json-ld",
+      "engineId": "happywan",
+      "status": "unavailable"
+    },
+    {
+      "id": "model-page:happywan:default",
+      "surface": "model-page",
+      "engineId": "happywan",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan:10s-1080p",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan:10s-1080p-audio",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan:10s-720p",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan:4k-route",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan:5s-720p",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan:8s-1080p",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan:entry-route",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan",
+      "status": "unavailable"
+    },
+    {
+      "id": "estimator:happywan-prime:member:default",
+      "surface": "estimator",
+      "engineId": "happywan-prime",
+      "status": "unavailable"
+    },
+    {
+      "id": "estimator:happywan-prime:plus:default",
+      "surface": "estimator",
+      "engineId": "happywan-prime",
+      "status": "unavailable"
+    },
+    {
+      "id": "estimator:happywan-prime:pro:default",
+      "surface": "estimator",
+      "engineId": "happywan-prime",
+      "status": "unavailable"
+    },
+    {
+      "id": "json-ld:happywan-prime:offer",
+      "surface": "json-ld",
+      "engineId": "happywan-prime",
+      "status": "unavailable"
+    },
+    {
+      "id": "model-page:happywan-prime:default",
+      "surface": "model-page",
+      "engineId": "happywan-prime",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan-prime:10s-1080p",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan-prime",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan-prime:10s-1080p-audio",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan-prime",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan-prime:10s-720p",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan-prime",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan-prime:4k-route",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan-prime",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan-prime:5s-720p",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan-prime",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan-prime:8s-1080p",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan-prime",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:happywan-prime:entry-route",
+      "surface": "pricing-hub-video",
+      "engineId": "happywan-prime",
+      "status": "unavailable"
+    }
+  ]
+}

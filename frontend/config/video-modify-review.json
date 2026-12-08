@@ -1,9 +1,11 @@
 {
-  "reviewedAt": "2026-11-29",
+  "reviewedAt": "2026-12-08",
   "basis": "owner_observation",
   "mode": "v2v",
   "scope": "Editorial order for editing an existing clip. Check the source and requested settings for compatibility, and honor a named model or an explicit budget.",
   "order": [
+    "happywan",
+    "happywan-prime",
     "wan-3",
     "wan-3-prime",
     "kling-o3-pro",
@@ -11,5 +13,5 @@
     "luma-ray-3-2",
     "gemini-omni-flash"
   ],
-  "effectiveAt": "2026-11-29T21:05:00Z"
+  "effectiveAt": "2026-12-08T03:33:32Z"
 }

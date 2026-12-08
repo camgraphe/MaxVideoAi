@@ -1,8 +1,16 @@
 import { resolveExampleResolution } from './workspace-example-resolution';
 import { parseExampleRecreationSettings } from '@/lib/example-recreation';
+import { isHappyWanGalleryReviewId, isHappyWanGalleryReviewTextRemix } from '@/lib/happywan-gallery-review-paths';
 import type { SharedVideoPreview } from '@/lib/video-preview-group';
 import type { EngineCaps } from '@/types/engines';
 import { coerceFormState, getModeCaps } from './workspace-engine-helpers';
+
+export function getWorkspaceExampleSourceHref(videoId: string, searchString: string) {
+  const href = `/api/videos/${encodeURIComponent(videoId)}`;
+  if (!isHappyWanGalleryReviewId(videoId)) return href;
+  const params = new URLSearchParams(searchString);
+  return isHappyWanGalleryReviewTextRemix(params) && parseExampleRecreationSettings(params) ? `${href}?remix=1&mode=t2v` : href;
+}
 
 /** An explicit comparison must survive source hydration without adapting its advertised settings. */
 export function buildExampleRecreationSnapshot(

@@ -7,6 +7,7 @@ import test from 'node:test';
 import { chromium, expect, type Page } from '@playwright/test';
 import { build } from 'esbuild';
 import tailwindConfig from '../frontend/tailwind.config';
+import { REVIEWED_HAPPYWAN_EXAMPLE } from '../frontend/lib/marketing-media';
 
 test(
   'marketing admin handles original copies and private publication imports',
@@ -134,6 +135,7 @@ test(
         await page.screenshot({ path: `output/marketing-media/admin-${width}.png`, fullPage: true });
       }
       await exercisePublicationImport(page, `http://127.0.0.1:${address.port}`);
+      await exerciseReviewedHappyWanPlacement(page, `http://127.0.0.1:${address.port}`);
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();
@@ -257,4 +259,47 @@ async function exercisePublicationImport(page: Page, url: string) {
   await expect(disclosure.getByRole('status')).toContainText('already public');
   await expect(failedRow.getByRole('button', { name: 'Make private' })).toBeVisible();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+}
+
+
+async function exerciseReviewedHappyWanPlacement(page: Page, url: string) {
+  const film = { videoId: REVIEWED_HAPPYWAN_EXAMPLE.videoId, sourceKind: 'fal', state: 'ready', visibility: 'public', indexable: true,
+    prompt: 'The reviewed train', engineLabel: 'HappyWan', sizeBytes: 1234, createdAt: '2026-12-07', placements: [] };
+  const collections = [
+    { id: 'model-detail', slug: 'examples-happywan', isPublic: true },
+    { id: 'draft', slug: 'family-happywan', isPublic: false },
+  ];
+  let filmEligible = false;
+  let collectionAvailable = false;
+  let placements = 0;
+  await page.unrouteAll({ behavior: 'wait' });
+  await page.route('**/api/admin/**', async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path === '/api/admin/marketing-media') return route.fulfill({ json: { ok: true, nextOffset: null,
+      items: [{ ...film, indexable: filmEligible }, { ...film, videoId: 'another-fal-film' }] } });
+    if (path === '/api/admin/playlists') return route.fulfill({ json: { ok: true, playlists: collectionAvailable
+      ? [...collections, { id: 'family-gallery', slug: 'family-happywan', isPublic: true }] : collections } });
+    assert.equal(path, '/api/admin/playlists/family-gallery/items');
+    assert.equal(request.method(), 'POST');
+    assert.deepEqual(request.postDataJSON(), { videoId: REVIEWED_HAPPYWAN_EXAMPLE.videoId, placement: REVIEWED_HAPPYWAN_EXAMPLE.placement });
+    return route.fulfill({ json: { ok: true, added: ++placements === 1 } });
+  });
+
+  await page.goto(url);
+  const action = page.getByRole('button', { name: 'Add to HappyWan Examples', exact: true });
+  await expect(page.getByText('another-fal-film', { exact: false })).toBeVisible();
+  await expect(action).toHaveCount(0);
+  filmEligible = true;
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await expect(action).toHaveCount(1);
+  await action.click();
+  await expect(page.getByRole('alert')).toHaveText('Create a public HappyWan Examples collection in Galleries first.');
+  assert.equal(placements, 0);
+  collectionAvailable = true;
+  await action.click();
+  await expect(page.getByRole('status')).toHaveText('Added to HappyWan Examples.');
+  await action.click();
+  await expect(page.getByRole('status')).toHaveText('Already in HappyWan Examples.');
+  assert.equal(placements, 2);
 }

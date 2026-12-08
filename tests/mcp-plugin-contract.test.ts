@@ -99,7 +99,7 @@ function findCachedPyYamlPath(): string | null {
 }
 
 test('website installation pins the observed public release independently of the source candidate', () => {
-  const publishedVersion = read('docs/distribution.md').match(/Official MCP Registry — active at `([^`]+)`/)?.[1];
+  const publishedVersion = read('docs/distribution.md').match(/## Published release[^\n]*\n\nPlugin \*\*([0-9.]+)\*\* is published/)?.[1];
   assert.ok(publishedVersion);
   assert.equal(MAXVIDEOAI_PUBLIC_PLUGIN_VERSION, publishedVersion);
   assert.equal(MAXVIDEOAI_PUBLIC_PLUGIN_SOURCE_TAG, `v${publishedVersion}`);
@@ -382,6 +382,18 @@ test('planning and execution skills preserve distinct decisions and paid-action 
   assert.match(generate, /promptingSources.*official provider/is);
   assert.match(generate, /promptingSources.*(?:empty|none).*?(?:web search|browse)/is);
   assert.match(generate, /provider.*(?:guide|source).*not.*(?:availability|price|pricing)/is);
+});
+
+test('generation guidance preserves ordered import batches and follows live frame and guide roles', () => {
+  const guide = read('skills/generate/references/reference-inputs.md');
+  for (const document of [read('skills/generate/SKILL.md'), guide]) {
+    assert.match(document, /ordered batches of\s+up to eight files/i);
+    assert.match(document, /selected mode'?s\s+(?:live\s+)?(?:reference\s+)?limits/i);
+    assert.match(document, /retry only\s+(?:the\s+)?failed files/i);
+    assert.doesNotMatch(document, /import_reference_files\x60 once/i);
+  }
+  assert.match(guide, /\x60i2v\x60[^\n]*[\s\S]{0,180}a first frame,\s+a last frame,\s+or both/i);
+  assert.match(guide, /\x60v2v\x60[^\n]*[\s\S]{0,180}additional videos/i);
 });
 
 test('the package explains the customer-facing account and library journey', () => {

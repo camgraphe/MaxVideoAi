@@ -41,7 +41,7 @@ test('public score table qualifies estimated total and all criteria and exposes 
     const disclosure = document.querySelector('#review-flux-3-max');
     assert.ok(disclosure);
     assert.ok(disclosure.textContent?.includes(evidence.publicCopy[locale]));
-    assert.equal(disclosure.querySelector('a[href="https://fal.ai/flux-3-max"]')?.textContent, getBenchmarkScoreReviewCopy(locale).source);
+    assert.equal(disclosure.querySelector('a[href="https://fal.ai/flux-3-max"]'), null);
     assert.equal(disclosure.querySelector('a[href="#methodology"]')?.textContent, getBenchmarkScoreReviewCopy(locale).method);
     document.defaultView?.close();
   }
@@ -75,7 +75,7 @@ test('comparison metrics and export retain the estimated side in both display or
       document.defaultView?.close();
       const markdown = buildComparisonExport({ locale, path: '/ai-video-engines/flux-3-vs-flux-3-max', leftName: 'Left', rightName: 'Right', metrics, specRows: [], leftUpdated: null, rightUpdated: null, leftPricing: { headline: '—', subline: null, prices: [], quoteUnavailable: true }, rightPricing: { headline: '—', subline: null, prices: [], quoteUnavailable: true }, priceSnapshotAt: '2026-10-20', labels: { pending: '—', supported: 'Yes', notSupported: 'No', na: '—' }, sources: [], scoreReviews: [{ name: 'FLUX 3 Max', review: max.review }] });
       assert.ok(markdown.includes(evidence.publicCopy[locale]));
-      assert.ok(markdown.includes('https://fal.ai/flux-3-max'));
+      assert.doesNotMatch(markdown, /\bfal(?:\.ai)?\b/i);
       assert.equal((markdown.match(/≈/g) ?? []).length, 10);
     }
   }

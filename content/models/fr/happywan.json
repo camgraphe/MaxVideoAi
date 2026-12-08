@@ -1,0 +1,677 @@
+{
+  "marketingName": "HappyWan",
+  "versionLabel": "Standard",
+  "overview": "Créez une vidéo de 2 à 45 secondes en 480p, 720p ou 1080p, avec ou sans audio généré. Partez d’un texte, d’images de début et de fin ou de références mixtes. Vous pouvez aussi modifier ou prolonger une vidéo.",
+  "seo": {
+    "title": "HappyWan | Générateur et éditeur vidéo IA | MaxVideoAI",
+    "description": "Créez des vidéos de 2 à 45 secondes avec HappyWan d’Alibaba. Utilisez du texte, des images ou des références, puis modifiez ou prolongez vos clips."
+  },
+  "pricingNotes": "La résolution, la durée de sortie et la durée facturable des vidéos sources peuvent modifier le tarif. Vérifiez le devis avant de générer.",
+  "technicalOverviewTitle": "Caractéristiques",
+  "technicalOverview": [
+    {
+      "label": "Nouveau clip",
+      "body": "2 à 45 secondes"
+    },
+    {
+      "label": "Résolution",
+      "body": "480p · 720p · 1080p"
+    },
+    {
+      "label": "Limites de référence",
+      "body": "50 images · 10 vidéos · 10 audios"
+    },
+    {
+      "label": "Audio",
+      "body": "Audio généré au choix"
+    },
+    {
+      "label": "Réglages de sortie",
+      "body": "Choisissez 480p, 720p ou 1080p et activez ou désactivez l’audio généré. Le mode Créer propose plusieurs formats. Modifier et Prolonger reprennent le cadrage de la source."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Quelle est la durée maximale d’une vidéo HappyWan ?",
+      "answer": "Dans Créer, les deux variantes produisent des clips de 2 à 45 secondes en 480p, 720p ou 1080p. Modifier suit la durée de la source. Prolonger génère un segment séparé."
+    },
+    {
+      "question": "Quelle est la différence entre HappyWan et HappyWan Prime ?",
+      "answer": "Alibaba présente Prime comme la variante plus rapide. Les deux proposent les mêmes modes et options de sortie, avec des tarifs distincts. Comparez les devis à réglages identiques dans le studio."
+    },
+    {
+      "question": "Combien de références puis-je utiliser ?",
+      "answer": "Le mode Références accepte jusqu’à 50 images, 10 vidéos et 10 audios. Chaque vidéo ou audio doit durer entre 2 et 45 secondes. Les vidéos d’un côté et les audios de l’autre ont chacun une limite cumulée de 45 secondes. Les références vidéo utilisent 24 à 60 i/s. Les références audio utilisent le format WAV ou MP3. Dans Modifier et Prolonger, la source compte parmi les dix vidéos."
+    },
+    {
+      "question": "Puis-je définir les images de début et de fin ?",
+      "answer": "Utilisez les contrôles du mode Image vers vidéo pour guider le début et la fin du clip. Choisissez Références si les médias doivent orienter la scène dans son ensemble."
+    },
+    {
+      "question": "Comment retravailler une vidéo existante ?",
+      "answer": "Utilisez Modifier pour une retouche ciblée. Utilisez Prolonger pour générer la suite et ajouter le segment obtenu à votre montage."
+    }
+  ],
+  "decision": {
+    "modelSlug": "happywan",
+    "hero": {
+      "eyebrow": "Alibaba · Générateur vidéo IA",
+      "title": "HappyWan",
+      "subtitle": "Donnez jusqu’à 45 secondes à votre scène.",
+      "subtitleHighlights": [
+        "Donnez jusqu’à 45 secondes à votre scène."
+      ],
+      "paragraph": "Créez une vidéo de 2 à 45 secondes en 480p, 720p ou 1080p, avec ou sans audio généré. Partez d’un texte, d’images de début et de fin ou de références mixtes. Vous pouvez aussi modifier ou prolonger une vidéo.",
+      "primaryCta": {
+        "label": "Créer avec HappyWan",
+        "href": "/app?engine=happywan"
+      },
+      "secondaryCta": {
+        "label": "Ouvrir la galerie HappyWan",
+        "href": "/fr/galerie/happywan"
+      },
+      "quickLinks": [
+        {
+          "label": "HappyWan Prime",
+          "href": "/fr/modeles/happywan-prime"
+        },
+        {
+          "label": "Happy Horse 1.1",
+          "href": "/fr/modeles/happy-horse-1-1"
+        },
+        {
+          "label": "Atelier de prompts",
+          "href": "#prompting"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Exemples HappyWan",
+      "description": "Chaque clip publié est attribué à la variante qui l’a généré.",
+      "renderLabel": "Clip d’exemple",
+      "badges": [
+        "1080p"
+      ],
+      "altContext": "HappyWan · Clip d’exemple"
+    },
+    "features": [
+      {
+        "title": "2 à 45 secondes",
+        "body": "Choisissez une durée de 2 à 45 secondes.",
+        "tone": "duration"
+      },
+      {
+        "title": "480p · 720p · 1080p",
+        "body": "Choisissez 480p, 720p ou 1080p et activez ou désactivez l’audio généré. Le mode Créer propose plusieurs formats. Modifier et Prolonger reprennent le cadrage de la source.",
+        "tone": "quality"
+      },
+      {
+        "title": "50 images · 10 vidéos · 10 audios",
+        "body": "Jusqu’à 50 images, 10 vidéos et 10 audios. Les vidéos et les audios de référence ont chacun leur propre limite cumulée de 45 secondes.",
+        "tone": "reference"
+      },
+      {
+        "title": "Poursuivre la scène après le dernier plan",
+        "body": "Vous obtenez un segment à raccorder au clip source dans votre montage. La source compte dans la limite de 10 vidéos et de 45 secondes de vidéo en entrée.",
+        "tone": "continuity"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "HappyWan vs HappyWan Prime",
+        "body": "La variante plus rapide selon Alibaba, avec les mêmes commandes et son propre tarif.",
+        "cta": {
+          "label": "HappyWan vs HappyWan Prime",
+          "href": "/fr/comparatif/happywan-vs-happywan-prime"
+        }
+      },
+      {
+        "title": "HappyWan vs Wan 3",
+        "body": "Création à partir de texte, d’images ou de références mixtes pour des clips de 30 secondes maximum.",
+        "cta": {
+          "label": "HappyWan vs Wan 3",
+          "href": "/fr/comparatif/happywan-vs-wan-3"
+        }
+      },
+      {
+        "title": "Happy Horse 1.1 vs HappyWan",
+        "body": "Un modèle distinct pour des clips de 3 à 15 secondes avec audio généré et références visuelles.",
+        "cta": {
+          "label": "Happy Horse 1.1 vs HappyWan",
+          "href": "/fr/comparatif/happy-horse-1-1-vs-happywan"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Créer",
+        "body": "Décrivez l’action et le mouvement de caméra. Utilisez une image de départ, une image de fin ou les deux pour définir le cadrage à ces moments. Choisissez une durée de 2 à 45 secondes."
+      },
+      {
+        "title": "Références",
+        "body": "Donnez un rôle à chaque référence. Utilisez une image pour le sujet ou le décor, une vidéo pour le mouvement et un fichier audio pour le rythme ou l’ambiance. Jusqu’à 50 images, 10 vidéos et 10 audios. Les vidéos et les audios de référence ont chacun leur propre limite cumulée de 45 secondes."
+      },
+      {
+        "title": "Modifier",
+        "body": "Sélectionnez un clip source. Indiquez la modification et les éléments à préserver, comme le sujet ou le mouvement de caméra. Le clip modifié reprend la durée et le cadrage de la source. La source compte dans la limite de 10 vidéos et de 45 secondes de vidéo en entrée."
+      },
+      {
+        "title": "Prolonger",
+        "body": "Sélectionnez le clip source, décrivez la suite de l’action et choisissez la durée du prolongement. Vous obtenez un segment à raccorder au clip source dans votre montage. La source compte dans la limite de 10 vidéos et de 45 secondes de vidéo en entrée."
+      }
+    ],
+    "pricingCopy": {
+      "title": "Estimez le prix du plan",
+      "subtitle": "Comparez plusieurs réglages en texte vers vidéo et consultez le devis actuel de la configuration retenue.",
+      "footnote": "La résolution, la durée de sortie et la durée facturable des vidéos sources peuvent modifier le tarif. Vérifiez le devis avant de générer.",
+      "ctaLabel": "Consulter les tarifs",
+      "ctaHref": "/fr/tarifs#happywan-pricing"
+    },
+    "meta": {
+      "title": "HappyWan | Générateur et éditeur vidéo IA | MaxVideoAI",
+      "description": "Créez des vidéos de 2 à 45 secondes avec HappyWan d’Alibaba. Utilisez du texte, des images ou des références, puis modifiez ou prolongez vos clips."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "happywan",
+    "variant": "video",
+    "heroAssetId": "happywan-atlantic-stairs",
+    "titleLines": [
+      "HappyWan"
+    ],
+    "subtitle": "Donnez jusqu’à 45 secondes à votre scène.",
+    "primaryLabel": "Créer avec HappyWan",
+    "watchWithSoundLabel": "Voir le film avec le son",
+    "byline": "Alibaba · Générateur vidéo IA",
+    "overviewLabel": "Vue d’ensemble",
+    "detailsLabel": "Caractéristiques",
+    "promptingLabel": "Atelier de prompts",
+    "intro": "Créez une vidéo de 2 à 45 secondes en 480p, 720p ou 1080p, avec ou sans audio généré. Partez d’un texte, d’images de début et de fin ou de références mixtes. Vous pouvez aussi modifier ou prolonger une vidéo.",
+    "caption": "Exemples HappyWan",
+    "proofLabel": "Clip d’exemple",
+    "examplesLabel": "Modes vidéo",
+    "pricingLabel": "Tarifs",
+    "capabilities": {
+      "title": "De quoi partez-vous ?",
+      "intro": "Créez un nouveau plan, modifiez un élément d’un clip existant ou poursuivez l’action après la dernière image.",
+      "diagramLabel": "Étapes",
+      "items": [
+        {
+          "id": "create",
+          "label": "Créer",
+          "title": "Partir d’un texte ou d’une image",
+          "body": "Décrivez l’action et le mouvement de caméra. Utilisez une image de départ, une image de fin ou les deux pour définir le cadrage à ces moments.",
+          "stages": [
+            "Prompt ou images",
+            "Direction",
+            "Nouveau clip"
+          ],
+          "uses": [
+            "Créer un décor à partir d’un texte.",
+            "Animer une image de départ.",
+            "Guider le début et la fin avec deux images."
+          ],
+          "note": "Choisissez une durée de 2 à 45 secondes.",
+          "actions": [
+            {
+              "label": "Texte vers vidéo",
+              "mode": "t2v"
+            },
+            {
+              "label": "Image vers vidéo",
+              "mode": "i2v"
+            }
+          ],
+          "demonstration": {
+            "caption": "En un plan continu, une coursière traverse à vélo les lanières de l’imprimerie et remet une enveloppe orange à l’opératrice.",
+            "sourceLabels": [
+              "Image de départ à l’imprimerie"
+            ],
+            "resultLabel": "After Hours",
+            "textExampleLabel": "Voir « Encore une marche », créé à partir d’un texte"
+          }
+        },
+        {
+          "id": "references",
+          "label": "Références",
+          "title": "Construire un plan à partir de plusieurs médias",
+          "body": "Donnez un rôle à chaque référence. Utilisez une image pour le sujet ou le décor, une vidéo pour le mouvement et un fichier audio pour le rythme ou l’ambiance.",
+          "stages": [
+            "Images, vidéos ou sons",
+            "Rôles des références",
+            "Clip guidé"
+          ],
+          "uses": [
+            "Guider l’apparence du sujet.",
+            "Reprendre un mouvement de caméra.",
+            "Donner un rythme avec le son."
+          ],
+          "note": "Jusqu’à 50 images, 10 vidéos et 10 audios. Les vidéos et les audios de référence ont chacun leur propre limite cumulée de 45 secondes.",
+          "actions": [
+            {
+              "label": "Références vers vidéo",
+              "mode": "ref2v"
+            }
+          ],
+          "demonstration": {
+            "caption": "Cal affronte Quinn sur une place de Dallas, l’œil sur sa fille Dot derrière la vitre. Le reflet d’une balle orange suffit à faire basculer le duel.",
+            "sourceLabels": [
+              "Cal, Dot et Quinn sur la place"
+            ],
+            "resultLabel": "One Hand Free"
+          }
+        },
+        {
+          "id": "modify",
+          "label": "Modifier",
+          "title": "Retoucher un élément du plan",
+          "body": "Sélectionnez un clip source. Indiquez la modification et les éléments à préserver, comme le sujet ou le mouvement de caméra.",
+          "stages": [
+            "Clip source",
+            "Retouche ciblée",
+            "Clip modifié"
+          ],
+          "uses": [
+            "Changer la couleur d’un vêtement.",
+            "Remplacer un objet à l’arrière-plan.",
+            "Modifier l’ambiance du plan."
+          ],
+          "note": "Modifier utilise le cadrage et la durée de la source pour régler la génération. La source compte dans la limite de 10 vidéos et de 45 secondes de vidéo en entrée.",
+          "actions": [
+            {
+              "label": "Ouvrir Modifier",
+              "mode": "v2v"
+            }
+          ],
+          "demonstration": {
+            "caption": "Le bardage bleu devient rouge terre cuite et prend un aspect de bardeaux. Malik remet toujours l’enveloppe à Ruth par la fenêtre.",
+            "sourceLabels": [
+              "Façade bleue"
+            ],
+            "resultLabel": "No Fixed Address"
+          }
+        },
+        {
+          "id": "extend",
+          "label": "Prolonger",
+          "title": "Poursuivre la scène après le dernier plan",
+          "body": "Sélectionnez le clip source, décrivez la suite de l’action et choisissez la durée du prolongement.",
+          "stages": [
+            "Clip source",
+            "Suite de l’action",
+            "Nouveau segment"
+          ],
+          "uses": [
+            "Terminer un mouvement de caméra.",
+            "Maintenir une réaction à l’écran.",
+            "Laisser l’action se conclure."
+          ],
+          "note": "Vous obtenez un segment à raccorder au clip source dans votre montage. La source compte dans la limite de 10 vidéos et de 45 secondes de vidéo en entrée.",
+          "actions": [
+            {
+              "label": "Ouvrir Prolonger",
+              "mode": "extend"
+            }
+          ],
+          "demonstration": {
+            "caption": "La suite reprend la vue arrière du pick-up dans la poussière. June atteint la tour et aide un travailleur à monter.",
+            "sourceLabels": [
+              "Source · 14 s"
+            ],
+            "resultLabel": "Tower Seven · 18 s",
+            "continuation": {
+              "previewLabel": "Prévisualiser la suite",
+              "resetLabel": "Réinitialiser la timeline"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "title": "Réglages de sortie",
+        "body": "Choisissez 480p, 720p ou 1080p et activez ou désactivez l’audio généré. Le mode Créer propose plusieurs formats. Modifier et Prolonger reprennent le cadrage de la source."
+      }
+    },
+    "alternatives": {
+      "title": "Comparer les modèles vidéo",
+      "models": [
+        {
+          "slug": "seedance-2-5",
+          "reason": "Plans jusqu’à 30 s, sortie 4K ou mode Draft natif."
+        },
+        {
+          "slug": "happywan-prime",
+          "reason": "La variante plus rapide selon Alibaba, avec les mêmes commandes et son propre tarif."
+        },
+        {
+          "slug": "wan-3",
+          "reason": "Création à partir de texte, d’images ou de références mixtes pour des clips de 30 secondes maximum."
+        }
+      ]
+    },
+    "promptAssistant": {
+      "title": "Préparez le plan avec Milo",
+      "body": "Décrivez le premier et le dernier temps du plan. Milo vous aide à rédiger un prompt à relire dans le studio vidéo.",
+      "action": "Ouvrir Milo dans Créer"
+    },
+    "facts": [
+      {
+        "label": "Nouveau clip",
+        "value": "2 à 45 secondes"
+      },
+      {
+        "label": "Résolution",
+        "value": "480p · 720p · 1080p"
+      },
+      {
+        "label": "Limites de référence",
+        "value": "50 images · 10 vidéos · 10 audios"
+      },
+      {
+        "label": "Audio",
+        "value": "Audio généré au choix"
+      }
+    ]
+  },
+  "prompting": {
+    "modelSlug": "happywan",
+    "section": {
+      "title": "Écrivez les temps forts de la scène",
+      "intro": "Décrivez une action, puis la manière dont la caméra la suit. Précisez l’image de fin et les sons que vous voulez entendre.",
+      "tip": "Faites un essai court pour vérifier la mise en place avant de demander une prise plus longue.",
+      "guide": {
+        "label": "Documentation des modèles Alibaba",
+        "href": "https://www.alibabacloud.com/help/en/model-studio/video-generate-edit-model/"
+      },
+      "referencesTitle": "Donner une fonction à chaque source",
+      "showPromptLibrary": true
+    },
+    "recipe": {
+      "label": "Diriger Last Coin",
+      "excerpt": "Un diner de bord de route ferme. Mara glisse une pièce dans le jukebox et la dernière chanson devient une décision pour la suite.",
+      "note": "Associez un geste visible à chaque temps fort. Le carton se pose, la chanson démarre et le cercle de néon se rallume.",
+      "factors": [
+        {
+          "icon": "subject",
+          "title": "Installez la scène",
+          "body": "Placez les clés et le carton à moitié rempli entre les deux personnages. Leur décision devient visible."
+        },
+        {
+          "icon": "motion",
+          "title": "Ordonnez les gestes",
+          "body": "Laissez à Mara une pause avant le bouton et à Ed une réaction avant la dernière réplique."
+        },
+        {
+          "icon": "framing",
+          "title": "Placez la caméra",
+          "body": "Déplacez le regard du comptoir au jukebox, puis montrez la salle depuis la rue au retour du néon."
+        },
+        {
+          "icon": "sound",
+          "title": "Précisez le son",
+          "body": "Faites entendre les clés et le départ du disque avant les deux dernières répliques."
+        }
+      ]
+    },
+    "tabs": [],
+    "videoTabs": [
+      {
+        "id": "create-text",
+        "label": "Texte vers vidéo",
+        "title": "The Wrong Roar",
+        "description": "Un bébé gargouille tente de rugir. Quand un oisillon glisse, ses ailes trop grandes lui servent enfin.",
+        "language": "en",
+        "proof": {
+          "kind": "asset",
+          "id": "happywan-wrong-roar"
+        }
+      },
+      {
+        "id": "create-image",
+        "label": "Image vers vidéo",
+        "title": "After Hours",
+        "description": "Une coursière traverse une imprimerie de Chicago à vélo pour livrer la dernière plaque avant le démarrage de la presse.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "create"
+        }
+      },
+      {
+        "id": "references",
+        "label": "Références",
+        "title": "One Hand Free",
+        "description": "Cal pare les attaques de Quinn pendant que Dot joue derrière la vitre. Le reflet d’une balle fait basculer le duel.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "references"
+        }
+      },
+      {
+        "id": "modify",
+        "label": "Modifier",
+        "title": "No Fixed Address",
+        "description": "Le bardage bleu de la maison devient terre cuite pendant la remise de la lettre.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "modify"
+        }
+      },
+      {
+        "id": "extend",
+        "label": "Prolonger",
+        "title": "Tower Seven",
+        "description": "June s’enfonce dans la poussière et guide son collègue au son du klaxon.",
+        "language": "en",
+        "proof": {
+          "kind": "capability",
+          "id": "extend"
+        }
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "create-text",
+        "body": "Texte seul · 27 s · 720p · 16:9 · Son activé."
+      },
+      {
+        "tabId": "create-image",
+        "body": "L’image fournie fixe la coursière, le vélo et la lumière de l’entrée. Le plan dure 14 secondes."
+      },
+      {
+        "tabId": "references",
+        "body": "L’image de référence fixe Cal, Dot et Quinn avant la scène de 34 secondes."
+      },
+      {
+        "tabId": "modify",
+        "body": "Le plan original de 25 secondes sert d’entrée. Le prompt demande de conserver les bordures, le cadrage et le dialogue."
+      },
+      {
+        "tabId": "extend",
+        "body": "La suite de 18 secondes reprend les deux feux rouges qui terminent le plan source."
+      }
+    ],
+    "globalPrinciples": [
+      "Décrivez les changements visibles dans l’ordre où ils se produisent.",
+      "Donnez un rôle à chaque référence et utilisez des médias que vous avez le droit de traiter.",
+      "Vérifiez le rythme, les raccords et le son sur toute la vidéo."
+    ],
+    "engineWhy": [
+      "Créez une vidéo de 2 à 45 secondes en 480p, 720p ou 1080p, avec ou sans audio généré. Partez d’un texte, d’images de début et de fin ou de références mixtes. Vous pouvez aussi modifier ou prolonger une vidéo."
+    ],
+    "demo": {
+      "title": "Créer une scène",
+      "promptLabel": "Exemple de brief",
+      "prompt": "Embarcadère à l’heure bleue. La caméra suit de profil une coursière à vélo qui longe les flaques en direction d’un guichet éclairé. Elle freine, tend un petit colis kraft à l’agent et attend que la grille coulisse. Maintenir le cadrage sur ses mains lorsqu’elle lâche le colis. On entend le frottement des pneus, une cloche de ferry et le ronronnement de la grille.",
+      "notes": [
+        "Un point de départ écrit pour le mode Créer. Choisissez les réglages et ajoutez vos références dans le studio."
+      ],
+      "summary": {
+        "subject": "Donnez un rôle à la coursière, au colis et à la guérite.",
+        "action": "Montrez l’arrivée, la remise du colis et la fermeture de la grille dans cet ordre.",
+        "camera": "Suivez le vélo de profil puis immobilisez la caméra au guichet.",
+        "style": "Une coursière à vélo livre un colis au ferry de nuit. La caméra suit son arrivée puis s’immobilise sur la remise du colis, juste avant que la grille se ferme.",
+        "output": "720p · 16:9"
+      },
+      "presentationOverrides": {
+        "modeLabel": "Texte vers vidéo",
+        "outputLabel": "Exemple de brief",
+        "duration": "12 s",
+        "aspectRatio": "16:9",
+        "audioChipMode": "supported",
+        "audioChipLabel": "Audio généré au choix",
+        "altContext": "Exemple de brief"
+      }
+    },
+    "imageExamples": null
+  },
+  "examples": {
+    "modelSlug": "happywan",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Exemples HappyWan",
+      "intro": "La galerie réunit les clips publiés de HappyWan et HappyWan Prime et indique le modèle utilisé pour chacun. Ouvrez une vidéo pour retrouver son prompt, ses réglages et son tarif actuel estimé.",
+      "defaultCtaLabel": "Ouvrir la galerie HappyWan",
+      "recreateLabel": "Recréer dans le studio"
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "Tous les exemples"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "create",
+        "icon": "sparkles",
+        "title": "Créer",
+        "body": "Décrivez l’action et le mouvement de caméra. Utilisez une image de départ, une image de fin ou les deux pour définir le cadrage à ces moments."
+      },
+      {
+        "id": "references",
+        "icon": "image",
+        "title": "Références",
+        "body": "Donnez un rôle à chaque référence. Utilisez une image pour le sujet ou le décor, une vidéo pour le mouvement et un fichier audio pour le rythme ou l’ambiance."
+      },
+      {
+        "id": "modify",
+        "icon": "pen",
+        "title": "Modifier",
+        "body": "Sélectionnez un clip source. Indiquez la modification et les éléments à préserver, comme le sujet ou le mouvement de caméra."
+      },
+      {
+        "id": "extend",
+        "icon": "maximize",
+        "title": "Prolonger",
+        "body": "Sélectionnez le clip source, décrivez la suite de l’action et choisissez la durée du prolongement."
+      },
+      {
+        "id": "audio",
+        "icon": "audio",
+        "title": "Audio",
+        "body": "Audio généré au choix"
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "title": "Exemples HappyWan",
+      "provenance": "Chaque clip publié est attribué à la variante qui l’a généré.",
+      "panels": [
+        {
+          "id": "wrong-roar",
+          "placement": "details",
+          "layout": "feature",
+          "showWhenReady": true,
+          "eyebrow": "Court d’animation",
+          "title": "The Wrong Roar",
+          "body": "Nibs voudrait faire peur comme un vrai gardien. Quand un pigeonneau glisse vers le bord du toit, il oublie de jouer les durs.",
+          "note": "Réplique en anglais.",
+          "assetIds": [
+            "happywan-wrong-roar"
+          ]
+        },
+        {
+          "id": "prompt-guide",
+          "placement": "prompting",
+          "layout": "shots",
+          "showWhenReady": true,
+          "eyebrow": "Guide de prompts",
+          "title": "Une décision qui se voit",
+          "body": "Un diner de bord de route ferme. Mara glisse une pièce dans le jukebox et la dernière chanson devient une décision pour la suite.",
+          "note": "Associez un geste visible à chaque temps fort. Le carton se pose, la chanson démarre et le cercle de néon se rallume.",
+          "assetIds": [
+            "happywan-prompt-guide"
+          ]
+        }
+      ],
+      "gallery": {
+        "navLabel": "Exemples",
+        "title": "Exemples de la famille HappyWan",
+        "intro": "La galerie réunit les clips publiés de HappyWan et HappyWan Prime et indique le modèle utilisé pour chacun. Ouvrez une vidéo pour retrouver son prompt, ses réglages et son tarif actuel estimé.",
+        "linkLabel": "Ouvrir la galerie HappyWan"
+      },
+      "assetTitles": [
+        {
+          "id": "happywan-wrong-roar",
+          "title": "The Wrong Roar"
+        },
+        {
+          "id": "happywan-atlantic-stairs",
+          "title": "Encore une marche"
+        },
+        {
+          "id": "happywan-prompt-guide",
+          "title": "Last Coin"
+        },
+        {
+          "id": "soft-capture",
+          "title": "Soft Capture"
+        }
+      ],
+      "createBreakdown": {
+        "title": "Soft Capture en six images",
+        "caption": "Photogrammes du film original généré en 720p avec HappyWan.",
+        "shots": [
+          {
+            "id": "soft-01",
+            "title": "L’approche",
+            "detail": "Le module orange dérive devant la station."
+          },
+          {
+            "id": "soft-02",
+            "title": "Derrière le hublot",
+            "detail": "Une main se lève derrière la vitre."
+          },
+          {
+            "id": "soft-03",
+            "title": "Déclaré vide",
+            "detail": "L’opératrice demande des comptes à son collègue."
+          },
+          {
+            "id": "soft-04",
+            "title": "La commande",
+            "detail": "Les deux coéquipiers actionnent la commande ensemble."
+          },
+          {
+            "id": "soft-05",
+            "title": "L’amarrage",
+            "detail": "Le module rejoint l’anneau d’amarrage."
+          },
+          {
+            "id": "soft-06",
+            "title": "« All six. »",
+            "detail": "L’équipage confirme le décompte depuis le poste de pilotage."
+          }
+        ]
+      },
+      "createFilm": {
+        "assetId": "soft-capture",
+        "eyebrow": "Créer",
+        "body": "Six personnes dérivent à bord d’un cargo. Pour libérer le sas et les sauver, la cheffe d’amarrage doit larguer la seule capsule de secours.",
+        "soundLabel": "Voir le film avec le son",
+        "dialogueLabel": "Dialogues en anglais"
+      }
+    }
+  }
+}

@@ -1,4 +1,6 @@
 import { projectCanonicalQuoteToSnapshot, quoteCanonicalPricing } from '@maxvideoai/pricing';
+import { isHappyWanEngineId } from '@/lib/happywan';
+import { collectSellableManualTariffCoverage } from '@/lib/pricing-audit/manual-tariff-coverage';
 import type { PricingContext } from '@/lib/pricing-context';
 import type { PricingPolicyOverrideLoadResult } from '@/lib/pricing-rule-store';
 import { buildBillingPricingFacts } from '@/lib/pricing-billing-facts';
@@ -7,6 +9,15 @@ import { isSeedance25LasInputPricing } from '@/server/byteplus-las-tariff';
 import { computeCanonicalBillingSnapshot } from './quote-billing';
 import { resolveServerBillingPolicy } from './resolve-pricing-policy';
 import { newVideoTariffFamily } from '@/lib/pricing-audit/video-operation-tariff-inventory';
+
+/** HappyWan entered the catalogue with its own versioned tariff and has no historical baseline. */
+export function collectInitialCustomerTariffCoverage() {
+  const { scenarios, gaps } = collectSellableManualTariffCoverage();
+  return {
+    scenarios: scenarios.filter(({ modelId }) => !isHappyWanEngineId(modelId)),
+    gaps: gaps.filter(({ modelId }) => !isHappyWanEngineId(modelId)),
+  };
+}
 
 /** Maintenance-only historical reconstruction or explicitly labeled new-offer
  * proposal. Neither branch authorizes a live quote without an active tariff. */

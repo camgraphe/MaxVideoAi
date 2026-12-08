@@ -1,3 +1,4 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { processGenerationAttachments } from './attachments';
 import {
   validateNormalizedGenerationAttachments,
@@ -38,7 +39,8 @@ export async function processAndValidateGenerationAttachments(
   params: GenerationAttachmentProcessingParams
 ): Promise<GenerationAttachmentProcessingResult> {
   const { rawInputs, userId, mediaConstraintDeps, trustedResolvedReferences, ...referenceParams } = params;
-  const attachmentProcessing = await processGenerationAttachments({ rawInputs, userId });
+  const attachmentProcessing = await processGenerationAttachments({ rawInputs, userId,
+    persistedOnly: isHappyWanEngineId(params.engineId) });
   if (!attachmentProcessing.ok) {
     return { ...attachmentProcessing, metric: undefined };
   }

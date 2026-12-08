@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
+import { isHappyWanEngineId } from '@/lib/happywan';
 import type { PublicModelQuoteInput } from '@/lib/pricing-public-model-contract';
 import { quotePublicModelScenario } from '@/server/pricing/quote-public-model-scenario';
 import { ltx25AudioTariffBounds } from '@/lib/ltx25-audio-tariff';
@@ -17,7 +18,8 @@ const OPTIONAL_NUMBER = ['quantity', 'referenceImageCount', 'inputVideoDurationS
 function parseInput(payload: unknown): PublicModelQuoteInput | null {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
   const body = payload as Record<string, unknown>;
-  const fractionalMedia = body.operation === 'kling-edit' || typeof body.modelId === 'string' && typeof body.mode === 'string'
+  const fractionalMedia = body.operation === 'kling-edit' || (isHappyWanEngineId(body.modelId) && body.mode === 'v2v')
+    || typeof body.modelId === 'string' && typeof body.mode === 'string'
     && (ltx25AudioTariffBounds(body.modelId, body.mode) || (supportsOmniTariffMedia(body.modelId, body.mode) && body.mode !== 'extend'));
   const openQuantity = typeof body.modelId === 'string' && typeof body.mode === 'string'
     ? openTariffQuantityKey(body.modelId, body.mode) : null;

@@ -53,6 +53,7 @@ const faqSchema = z.object({
 const comparePageOverrideSchema: z.ZodType<ComparePageOverride> = z.object({
   meta: metaSchema.optional(),
   heroIntro: nonEmptyString.optional(),
+  capabilityScoreboard: z.object({ title: nonEmptyString, scoreNote: nonEmptyString }).strict().optional(),
   decisionSummary: nonEmptyString.max(240).optional(),
   decisionLinks: z.array(primaryLinkSchema).max(2).optional(),
   pricingCreditLink: primaryLinkSchema.extend({

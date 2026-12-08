@@ -1,3 +1,4 @@
+import { jobMediaReadAccessFields } from './library-media-access';
 import { normalizeMediaUrl, resolvePreferredMediaUrl } from './media';
 import { normalizeJobMessage, normalizeJobProgress, normalizeJobStatus } from './job-status';
 import type { Job } from '../types/jobs';
@@ -65,6 +66,7 @@ function buildMember(job: Job): GroupMemberSummary {
 
   return {
     id: job.jobId,
+    mediaReadAccess: jobMediaReadAccessFields(job),
     jobId: job.jobId,
     batchId: job.batchId ?? job.groupId ?? null,
     localKey: job.localKey ?? undefined,

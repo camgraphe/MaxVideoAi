@@ -6,13 +6,14 @@ import { resolveModalTabTarget } from '@/components/ui/useAccessibleModal';
 import type { CinematicAsset, CinematicPresentation } from '../_lib/model-page-cinematic-data';
 import { ModelDecisionCopyButton } from './ModelDecisionCopyButton.client';
 import { CinematicArrow, CinematicPlus } from './ModelCinematicMarks';
+import type { AppLocale } from '@/i18n/locales';
 
 /** A video direction is distinct from the prompt that generated its concept image. */
-export function ModelCinematicVideoPrompt({ title, prompt, note, imageDetailsLabel, ui, asset, triggerLabel, details, creation, compactTrigger = false }: {
+export function ModelCinematicVideoPrompt({ title, prompt, note, imageDetailsLabel, ui, asset, triggerLabel, details, creation, compactTrigger = false, promptLanguage = 'en' }: {
   title: string; prompt: string; note: string; imageDetailsLabel: string;
   ui: CinematicPresentation['ui']; asset?: CinematicAsset;
   triggerLabel?: string; details?: ReactNode; creation?: { href: string; refineHref: string };
-  compactTrigger?: boolean;
+  compactTrigger?: boolean; promptLanguage?: AppLocale;
 }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -44,7 +45,7 @@ export function ModelCinematicVideoPrompt({ title, prompt, note, imageDetailsLab
       <div className="cinema-prompt-dialog-shell">
         <header className="cinema-prompt-dialog-header"><p>{ui.videoPrompt}</p><button type="button" aria-label={ui.close} onClick={() => dialog.current?.close()}><X size={20} strokeWidth={1.75} aria-hidden="true" /></button></header>
         <div className="cinema-prompt-dialog-body">
-          <h2 id={`${id}-title`}>{title}</h2><p className="cinema-video-prompt-note">{note}</p>{details}<p lang="en" className="cinema-prompt-text">{prompt}</p>
+          <h2 id={`${id}-title`}>{title}</h2><p className="cinema-video-prompt-note">{note}</p>{details}<p lang={promptLanguage} className="cinema-prompt-text">{prompt}</p>
           {asset ? <details className="cinema-disclosure cinema-video-source"><summary>{imageDetailsLabel}<CinematicPlus /></summary><div>
             <p>{asset.metadataLabel}</p><p className="cinema-prompt-language">{ui.sourcePrompt}</p><p lang="en">{asset.prompt}</p>
             <a href={asset.original.url} target="_blank" rel="noopener noreferrer">{ui.original}<CinematicArrow direction="external" /></a>

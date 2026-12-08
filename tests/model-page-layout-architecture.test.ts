@@ -7,6 +7,7 @@ const root = process.cwd();
 const modelPagePath = join(root, 'frontend/app/(localized)/[locale]/(marketing)/models/[slug]/page.tsx');
 const layoutPath = join(root, 'frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/MarketingModelPageLayout.tsx');
 const specsSectionPath = join(root, 'frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelSpecsSection.tsx');
+const heroCtasPath = join(root, 'frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-hero-ctas.ts');
 const prepLinksPath = join(root, 'frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prep-links.ts');
 const schemaPayloadsPath = join(root, 'frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-schema-payloads.ts');
 const schemaBuilderPath = join(root, 'frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-schema.ts');
@@ -47,8 +48,8 @@ test('scored video model pages link their specs to the benchmark methodology', (
   assert.match(specsSectionSource, /BenchmarkMethodologyLink/);
 });
 
-test('model page layout delegates prep link copy and schema payload composition', () => {
-  for (const path of [layoutPath, prepLinksPath, schemaPayloadsPath, schemaBuilderPath, prepLinksSectionPath, pricingCalloutsPath, pricingCalloutSectionPath]) {
+test('model page layout delegates hero and prep links and schema payload composition', () => {
+  for (const path of [layoutPath, heroCtasPath, prepLinksPath, schemaPayloadsPath, schemaBuilderPath, prepLinksSectionPath, pricingCalloutsPath, pricingCalloutSectionPath]) {
     assert.ok(existsSync(path), `${path} should exist`);
   }
 
@@ -60,6 +61,9 @@ test('model page layout delegates prep link copy and schema payload composition'
   const pricingCalloutsSource = readSource(pricingCalloutsPath);
   const pricingCalloutSectionSource = readSource(pricingCalloutSectionPath);
 
+  assert.match(layoutSource, /resolveModelHeroCtas/, 'layout should delegate hero CTA destinations');
+  assert.doesNotMatch(layoutSource, /heroQuickLinkModels|normalizeCtaHref/, 'layout should delegate hero CTA rules');
+  assert.match(readSource(heroCtasPath), /export function resolveModelHeroCtas/, 'hero CTA helper should own the resolution contract');
   assert.match(layoutSource, /buildModelPrepLinksSection/, 'layout should delegate prep link copy selection');
   assert.match(layoutSource, /buildModelPricingCallout/, 'layout should delegate pricing callout copy selection');
   assert.match(layoutSource, /ModelCurrentDetails/, 'layout should stream native schema through the existing payload owner');

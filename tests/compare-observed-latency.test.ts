@@ -28,7 +28,7 @@ test('comparison uses qualified benchmark medians with dated P90 context and nev
   const latency = rows.find((row) => row.label === 'Observed median (30 days)');
   assert.ok(latency);
   assert.equal(latency.left, '338s');
-  assert.equal(latency.right, 'Data pending');
+  assert.equal(latency.right, 'Insufficient production sample');
   assert.match(latency.subline ?? '', /P90: 462s/);
   assert.match(latency.subline ?? '', /Sep 4, 2026/);
   assert.equal(JSON.stringify(rows).includes('618s'), false);
