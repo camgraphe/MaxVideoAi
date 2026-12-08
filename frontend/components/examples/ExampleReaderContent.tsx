@@ -87,7 +87,10 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
           <div className={styles.modelIdentity}>
             <div data-theme="dark" aria-hidden="true"><EngineIcon engine={{ id: originalModel?.engineId ?? detail.modelHref?.split('/').pop() ?? '', label: detail.engineLabel, brandId: originalModel?.brandId }} size={42}/></div>
             <div><p className={styles.model}>{detail.engineLabel}</p>
-              {detail.modelHref && <a className={styles.modelLink} href={localizeMarketingPathname(detail.modelHref, normalizeAppLocale(locale))}>{copy.model}<ArrowUpRight size={14}/></a>}
+              <div className="flex flex-wrap gap-x-2">
+                {detail.modelHref && <a className={styles.modelLink} href={localizeMarketingPathname(detail.modelHref, normalizeAppLocale(locale))}>{copy.model}<ArrowUpRight size={14}/></a>}
+                {headingLevel === 'h2' && <a className={styles.modelLink} href={detail.watchHref}>{copy.watch}<ArrowUpRight size={14}/></a>}
+              </div>
             </div>
           </div>
           {!detail.privatePreview && <div className={styles.creationActions}>

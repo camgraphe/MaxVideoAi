@@ -37,6 +37,7 @@ test('reader shows current original-model prices without historical charges and 
     await act(async () => root.render(React.createElement(ExampleReaderContent, { detail, copy: readerCopy('en'), locale: 'en', headingLevel: 'h1' })));
     const doc = dom.window.document;
     assert.equal(doc.querySelector('h1')?.textContent, detail.title, 'the complete watch H1 survives presentation changes');
+    assert.ok(![...doc.links].some(link => link.textContent === readerCopy('en').watch));
     assert.ok(doc.body.textContent?.includes('Current model estimate'));
     assert.ok(!doc.body.textContent?.includes('$1.39'), 'historical paid price cannot be shown on the public reader');
     assert.ok(doc.querySelector('.video-reader-recorded')?.textContent?.includes('$1.46'));
@@ -86,6 +87,15 @@ test('reader shows current original-model prices without historical charges and 
     await act(async () => root.render(React.createElement(ExampleReaderContent, { detail: { ...matching, scenario: null }, copy: readerCopy('en'), locale: 'en', headingLevel: 'h1' })));
     assert.equal(doc.querySelector('.video-reader-comparisonNote')?.textContent, readerCopy('en').proposedNote);
     assert.ok([...doc.querySelectorAll('article')].every(quote => quote.textContent?.includes('Suggested video settings')), 'unknown originals must not claim matching settings');
+
+    const privateDetail = { ...detail, privatePreview: true, watchHref: '/video/hwr_' + '1'.repeat(32),
+      recreateHref: null, quotes: [], scenario: null } satisfies ExampleWatchDetail;
+    await act(async () => root.render(React.createElement(ExampleReaderContent, { detail: privateDetail, copy: readerCopy('fr'), locale: 'fr' })));
+    const watchLink = [...doc.links].find(link => link.textContent === readerCopy('fr').watch);
+    assert.equal(watchLink?.getAttribute('href'), privateDetail.watchHref);
+    assert.equal(doc.querySelector('#example-reader-prompt')?.textContent, privateDetail.prompt);
+    assert.equal(doc.querySelector('.video-reader-comparison'), null);
+    assert.equal(doc.querySelector('a[href^="/app/studio?"]'), null);
   } finally {
     await act(async () => root.unmount());
     dom.window.close();

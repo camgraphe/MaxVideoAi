@@ -713,6 +713,8 @@ The HappyWan review uses the same gallery reader and standalone `/video/<id>`
 page. Only its exact `hwr_` identifiers, deployment host, preview environment
 and review playlist membership authorize this reader. The standard detail DTO
 carries the same-origin poster and original through the preview media proxy.
+Only the selected video's detail reader loads its recorded prompt, mode and
+resolution. The gallery and media stream do not project those values.
 The private detail excludes export, recreation and price actions as well as
 public metadata, schema and play analytics. The legacy review route redirects
 only after the same access check.

@@ -19,6 +19,9 @@ const requireFrontend = createRequire(resolve('frontend/package.json'));
 const React = requireFrontend('react');
 const { renderToStaticMarkup } = requireFrontend('react-dom/server');
 const { NextIntlClientProvider } = requireFrontend('next-intl');
+const { ImageConfigContext } = requireFrontend('next/dist/shared/lib/image-config-context.shared-runtime');
+const { imageConfigDefault } = requireFrontend('next/dist/shared/lib/image-config');
+const imageConfig = { ...imageConfigDefault, ...requireFrontend('./next.config.js').images };
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 
 const modelSlug = 'happywan-prime';
@@ -60,7 +63,8 @@ function withPreview<T>(environment: string, key: string, run: () => T): T {
 function build(review = editorialReview) {
   const copy = JSON.parse(readFileSync(`content/models/en/${modelSlug}.json`, 'utf8'));
   const cinematic = copy.examples.cinematic;
-  cinematic.createFilm = { assetId: filmId, eyebrow: 'Create', body: 'A dance film.' };
+  cinematic.createFilm = { assetId: filmId, eyebrow: 'Create', body: 'A dance film.',
+    soundLabel: 'Watch the film with sound' };
   cinematic.createBreakdown = { title: 'The cuts', caption: 'Frames from this film.',
     shots: frames.map(item => ({ id: item.id, title: item.id, detail: 'A change in the scene.' })) };
   cinematic.gallery = { ...cinematic.gallery, previewAssetId: 'review-gallery', previewLabel: 'The family gallery' };
@@ -83,11 +87,12 @@ function render(presentation: CinematicPresentation) {
     section: { title: 'Prompt guide', intro: 'Plan the scene.' }, ui: { global: 'Notes' },
     referenceWorkflows: [], globalPrinciples: [], tabs: { items: [], notesById: {} },
   } as unknown as ModelPromptingViewModel;
-  const markup = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale: 'en', messages: {}, timeZone: 'UTC' },
-    React.createElement(React.Fragment, null,
-      React.createElement(ModelCinematicCreateSection, { presentation, workspaceHref: '/app?engine=' + modelSlug }),
-      React.createElement(ModelCinematicExamples, { presentation, viewModel: gallery, hasRenderedVideos: false }),
-      React.createElement(ModelCinematicPrompting, { presentation, viewModel: guide }))));
+  const markup = renderToStaticMarkup(React.createElement(ImageConfigContext.Provider, { value: imageConfig },
+    React.createElement(NextIntlClientProvider, { locale: 'en', messages: {}, timeZone: 'UTC' },
+      React.createElement(React.Fragment, null,
+        React.createElement(ModelCinematicCreateSection, { presentation, workspaceHref: '/app?engine=' + modelSlug }),
+        React.createElement(ModelCinematicExamples, { presentation, viewModel: gallery, hasRenderedVideos: false }),
+        React.createElement(ModelCinematicPrompting, { presentation, viewModel: guide })))));
   return new JSDOM(markup).window.document;
 }
 
@@ -155,4 +160,45 @@ test('only content-addressed editorial files with exact registered sizes are adm
   const badHash = structuredClone(manifest);
   badHash.models[modelSlug].create.frames[0].sha256 = '9'.repeat(64);
   assert.throws(() => parseCinematicEditorialReviewManifest(badHash), /hash must match/);
+});
+
+test('a complete public editorial review renders the same sections without a Preview key', () => {
+  const root = 'https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/';
+  const toPublic = (url: string) => url.replace(route, root);
+  const review = {
+    create: { ...editorialReview.create, frames: frames.map(item => ({ ...item, url: toPublic(item.url) })) },
+    assets: editorialReview.assets.map(asset => ({
+      ...asset,
+      display: { ...asset.display, url: toPublic(asset.display.url) },
+      video: asset.video && { ...asset.video, src: toPublic(asset.video.src), poster: toPublic(asset.video.poster) },
+    })),
+  };
+  const manifest = { models: { [modelSlug]: review }, previewSizes: {} };
+  const parsed = parseCinematicEditorialReviewManifest(manifest).models[modelSlug]!;
+  withPreview('production', '', () => {
+    const presentation = build(parsed);
+    assert.deepEqual(presentation.createBreakdown?.frames.map(item => item.url), review.create.frames.map(item => item.url));
+    assert.equal(presentation.examples.gallery?.previewAssetId, 'review-gallery');
+    assert.equal(presentation.examples.panels.find(panel => panel.placement === 'details')?.assetIds[0], 'review-details');
+    const document = render(presentation);
+    assert.equal(document.querySelector('#prompting .cinema-prompt-proof video[preload="none"]')?.getAttribute('src'), review.assets[1].video?.src);
+    assert.equal(document.querySelector('#prompting .cinema-prompt-proof dialog .cinema-prompt-text')?.textContent, exactPrompt);
+    assert.equal(document.querySelector('[src^="/api/preview-media/"]'), null);
+    assert.equal(document.querySelector('#proof-create .cinema-media-control--labelled')?.textContent, 'Watch the film with sound');
+  });
+
+  for (const invalid of [
+    review.assets[1].video!.src + '?token=unexpected',
+    review.assets[1].video!.src + '\n',
+    review.assets[1].video!.src.replace('media.maxvideoai.com', 'other.example.com'),
+    review.assets[1].video!.src.replace('/happywan-modes/', '/unrelated/'),
+  ]) {
+    const candidate = structuredClone(manifest);
+    candidate.models[modelSlug].assets[1].video!.src = invalid;
+    assert.throws(() => parseCinematicEditorialReviewManifest(candidate));
+  }
+
+  const mixed = structuredClone(manifest);
+  mixed.models[modelSlug].assets[1].video!.poster = editorialReview.assets[1].video!.poster;
+  assert.throws(() => parseCinematicEditorialReviewManifest(mixed), /mixes protected and public media/);
 });

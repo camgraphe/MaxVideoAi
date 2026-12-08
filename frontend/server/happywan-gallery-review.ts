@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { headers } from 'next/headers';
 import { query } from '@/lib/db';
+import { publicExampleGenerationMode, publicExampleRequestedResolution } from '@/lib/example-recreation';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX, HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX, isHappyWanGalleryReviewId } from '@/lib/happywan-gallery-review-paths';
 import { EXTERNAL_FAL_IMPORT_ORIGIN } from './app-job-origin';
@@ -42,11 +43,15 @@ type ReviewRow = {
   video_url: string; thumb_url: string; preview_video_url: string; size_bytes: number | string;
   width: number; height: number; duration: string; duration_sec: number; created_at: Date | string;
   has_audio: boolean; aspect_ratio: string | null; matching_public_id: string | null;
+  recorded_prompt: string | null; requested_resolution: string | null; generation_mode: string | null;
 };
 
-async function readReviewRows(slug: string, engineIds: string[], clipHash?: string) {
+async function readReviewRows(slug: string, engineIds: string[], clipHash?: string, includeRecording = false) {
   return query<ReviewRow>(`SELECT j.job_id,j.user_id,j.engine_id,j.engine_label,j.video_url,j.thumb_url,j.preview_video_url,
       j.duration_sec,j.created_at,j.has_audio,j.aspect_ratio,o.width,o.height,
+      CASE WHEN $9::boolean AND $8::text IS NOT NULL THEN j.prompt END AS recorded_prompt,
+      CASE WHEN $9::boolean AND $8::text IS NOT NULL THEN j.settings_snapshot#>>'{core,resolution}' END AS requested_resolution,
+      CASE WHEN $9::boolean AND $8::text IS NOT NULL THEN j.settings_snapshot->>'inputMode' END AS generation_mode,
       CASE WHEN j.payment_status='external_not_billed' THEN a.size_bytes::text ELSE o.metadata#>>'{mediaFacts,original,sizeBytes}' END AS size_bytes,
       CASE WHEN j.payment_status='external_not_billed' THEN a.metadata->>'label' ELSE o.metadata->>'label' END AS name,
       o.metadata#>>'{mediaFacts,durationSec}' AS duration, public_copy.video_id AS matching_public_id
@@ -86,7 +91,7 @@ async function readReviewRows(slug: string, engineIds: string[], clipHash?: stri
       AND EXISTS (SELECT 1 FROM playlists family JOIN playlist_items members ON members.playlist_id=family.id
         WHERE family.slug=$7 AND NOT family.is_public AND family.description=$2 AND family.created_by=p.created_by AND members.video_id=j.job_id)
     ORDER BY pi.order_index DESC, j.job_id`,
-  [slug, HAPPYWAN_REVIEW_PLAYLIST_MARKER, engineIds, EXTERNAL_FAL_IMPORT_ORIGIN, publicPlaylists, HAPPYWAN_EXAMPLE_IMPORT_SCHEMA, HAPPYWAN_FAMILY_REVIEW_PLAYLIST, clipHash ?? null]);
+  [slug, HAPPYWAN_REVIEW_PLAYLIST_MARKER, engineIds, EXTERNAL_FAL_IMPORT_ORIGIN, publicPlaylists, HAPPYWAN_EXAMPLE_IMPORT_SCHEMA, HAPPYWAN_FAMILY_REVIEW_PLAYLIST, clipHash ?? null, includeRecording]);
 }
 
 export type HappyWanReviewPart = 'original' | 'loop' | 'poster';
@@ -109,7 +114,9 @@ function reviewClip(row: ReviewRow): ReviewClip | null {
   const src = HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX + id;
   return {
     video: { id, userId: null, engineId: row.engine_id, engineLabel: row.engine_label, durationSec: Math.round(duration),
-      prompt: '', promptExcerpt: title, thumbUrl: `${src}/poster`, previewVideoUrl: `${src}/loop`, videoUrl: `${src}/original`,
+      prompt: row.recorded_prompt ?? '', promptExcerpt: title, thumbUrl: `${src}/poster`, previewVideoUrl: `${src}/loop`, videoUrl: `${src}/original`,
+      requestedResolution: publicExampleRequestedResolution(row.requested_resolution) ?? undefined,
+      generationMode: publicExampleGenerationMode(row.generation_mode),
       previewReviewHref: HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX + id, aspectRatio: row.aspect_ratio ?? undefined,
       outputWidth: row.width, outputHeight: row.height, createdAt: new Date(row.created_at).toISOString(),
       visibility: 'private', indexable: false, hasAudio: row.has_audio, canUpscale: false },
@@ -133,8 +140,8 @@ export function mergeHappyWanGalleryReview<T extends { id: string; previewVideoU
   })];
 }
 
-async function readReviewPlaylist(slug: string, engines: string[], clipHash?: string): Promise<ReviewClip[]> {
-  return (await readReviewRows(slug, engines, clipHash)).flatMap(row => {
+async function readReviewPlaylist(slug: string, engines: string[], clipHash?: string, includeRecording = false): Promise<ReviewClip[]> {
+  return (await readReviewRows(slug, engines, clipHash, includeRecording)).flatMap(row => {
     const clip = reviewClip(row);
     return clip ? [clip] : [];
   });
@@ -166,8 +173,8 @@ export async function applyHappyWanReviewComparison(model: string, videos: Galle
   }
 }
 
-export async function findHappyWanReviewClip(id: string) {
+export async function findHappyWanReviewClip(id: string, { includeRecording = false } = {}) {
   if (!getHappyWanGalleryReviewOrigin() || !isHappyWanGalleryReviewId(id)) return null;
-  const [clip] = await readReviewPlaylist(HAPPYWAN_FAMILY_REVIEW_PLAYLIST, ['happywan', 'happywan-prime'], id.slice(4));
+  const [clip] = await readReviewPlaylist(HAPPYWAN_FAMILY_REVIEW_PLAYLIST, ['happywan', 'happywan-prime'], id.slice(4), includeRecording);
   return clip ?? null;
 }

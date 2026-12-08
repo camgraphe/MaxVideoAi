@@ -88,7 +88,7 @@ export const cinematicExamplesSchema = z.object({
   previewFilm: z.object({ id, title: text, eyebrow: text, body: text, soundLabel: text, dialogueLabel: text,
     placement: z.literal('create').optional() }).strict().optional(),
   showModesInExamples: z.boolean().optional(),
-  createFilm: z.object({ assetId: id, eyebrow: text, body: text }).strict().optional(),
+  createFilm: z.object({ assetId: id, eyebrow: text, body: text, soundLabel: text.optional() }).strict().optional(),
   createBreakdown: shotBreakdown.optional(),
   assetTitles: z.array(z.object({ id, title: text }).strict()).optional(),
   provenance: text,

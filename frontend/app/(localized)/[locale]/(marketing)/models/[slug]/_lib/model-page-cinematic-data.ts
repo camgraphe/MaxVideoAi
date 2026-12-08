@@ -17,7 +17,7 @@ import { getFalEngineBySlug } from '@/config/falEngines';
 import { getGalleryVideoPreset } from '@/lib/video/gallery-presets';
 import { cinematicWorkflowHref } from './model-page-workflow-proofs';
 import { getCinematicPreviewFilm } from './model-page-cinematic-preview-film';
-import { getHappyWanEditorialPreviewKey } from './model-page-cinematic-editorial-review';
+import { canShowCinematicEditorialReview } from './model-page-cinematic-editorial-review';
 import { isHappyWanEngineId } from '@/lib/happywan';
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
@@ -106,7 +106,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   const media = isVideo ? registeredMedia ?? getCinematicVideoMedia(content.modelSlug) : undefined;
   const isHappyWan = isHappyWanEngineId(content.modelSlug);
   const editorialReview = isHappyWan ? media?.editorialReview : undefined;
-  const activeReview = editorialReview && getHappyWanEditorialPreviewKey() ? editorialReview : undefined;
+  const activeReview = editorialReview && canShowCinematicEditorialReview(editorialReview) ? editorialReview : undefined;
   const editorialAssetIds = new Set(editorialReview?.assets.map(asset => asset.id));
   if ((isVideo && !media && !hasTextHero) || (media && media.modelSlug !== content.modelSlug)) {
     throw new Error('No reviewed media registered for this model');
