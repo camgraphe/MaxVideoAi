@@ -2,6 +2,7 @@ import { resolveOperationVideoSupport } from '@/lib/marketing/video-operation-sp
 import { getFalEngineById } from '@/config/falEngines';
 import { localizeCapabilityDetail } from '@/lib/marketing/spec-capability-copy';
 import type { AppLocale } from '@/i18n/locales';
+import { formatCompareDurations } from './compare-duration-copy';
 import type { CompareSpecValues, EngineCatalogEntry } from './compare-page-types';
 
 export function formatMaxResolution(entry: EngineCatalogEntry) {
@@ -107,7 +108,7 @@ export function buildSpecValues(
   const extension = durations.find(({ mode }) => mode === 'extend');
   return {
     generationDurations,
-    extensionDuration: extension ? `${extension.seconds.join(' / ')} s` : resolveModeSupported(entry, 'extend') === 'Not supported' ? 'Not supported' : undefined,
+    extensionDuration: extension ? formatCompareDurations(extension.seconds) : resolveModeSupported(entry, 'extend') === 'Not supported' ? 'Not supported' : undefined,
     textToVideo: resolveKeySpecValue(specs, 'textToVideo', resolveModeSupported(entry, 't2v')),
     imageToVideo: resolveKeySpecValue(specs, 'imageToVideo', resolveModeSupported(entry, 'i2v')),
     videoToVideo: resolveOperationVideoSupport(getFalEngineById(entry.engineId)?.engine) ?? resolveKeySpecValue(specs, 'videoToVideo', resolveVideoToVideoSupport(entry)),

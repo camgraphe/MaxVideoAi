@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "last_updated": "2026-11-14",
+  "last_updated": "2026-12-08",
   "specs": [
     {
       "modelSlug": "sora-2",
@@ -929,6 +929,7 @@
     {
       "modelSlug": "seedance-2-5",
       "sources": [
+        "https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
         "https://docs.byteplus.com/en/docs/ModelArk/seedance-2-5",
         "https://docs.byteplus.com/en/docs/ModelArk/create-video-generation-task-api"
       ],
@@ -973,9 +974,12 @@
         "nativeAudioGeneration": "Optional",
         "outputFormats": [
           "MP4",
-          "1080p / 4K: HEVC 10-bit"
+          "MOV",
+          "MP4 1080p / 4K: HEVC 10-bit"
         ],
-        "lipSync": "No separate lip-sync control"
+        "lipSync": "No separate lip-sync control",
+        "cameraMotionControls": "Prompt-based only",
+        "releaseDate": "Jul 2026"
       }
     },
     {
@@ -1223,8 +1227,35 @@
       }
     },
     {
+      "modelSlug": "luma-ray-2",
+      "sources": [
+        "https://docs.lumalabs.ai/docs/video-generation",
+        "https://lumalabs.ai/changelog/introducing-ray2"
+      ],
+      "keySpecs": {
+        "fpsOptions": ["24 fps"],
+        "outputFormats": ["MP4"],
+        "lipSync": "Not supported",
+        "releaseDate": "Jan 2025"
+      }
+    },
+    {
+      "modelSlug": "luma-ray-2-flash",
+      "sources": [
+        "https://docs.lumalabs.ai/docs/video-generation",
+        "https://www.youtube.com/watch?v=yUllcDzXFC8"
+      ],
+      "keySpecs": {
+        "fpsOptions": ["24 fps"],
+        "outputFormats": ["MP4"],
+        "lipSync": "Not supported",
+        "releaseDate": "Mar 2025"
+      }
+    },
+    {
       "modelSlug": "luma-ray-3-2",
       "sources": [
+        "https://lumalabs.ai/news/introducing-ray-3-2",
         "https://maxvideoai.com/models/luma-ray-3-2",
         "https://docs.agents.lumalabs.ai/api/python/resources/generations/",
         "https://fal.ai/models/luma/agent/ray/v3.2/text-to-video",
@@ -1257,7 +1288,8 @@
         "nativeAudioGeneration": "Not supported",
         "lipSync": "Not supported",
         "cameraMotionControls": "Prompt, source-video preservation, guide frames and Modify keyframes",
-        "watermark": "No (MaxVideoAI)"
+        "watermark": "No (MaxVideoAI)",
+        "releaseDate": "Jun 2026"
       }
     },
     {
@@ -1384,6 +1416,30 @@
         ],
         "referenceImageStyle": "Supported (up to 16 images)",
         "releaseDate": "Sep 2026"
+      }
+    },
+    {
+      "modelSlug": "gpt-image-2-6-flare",
+      "sources": [
+        "https://openai.com/index/introducing-images-2-6/",
+        "https://developers.openai.com/api/docs/guides/image-prompting?model=gpt-image-2.6"
+      ],
+      "keySpecs": {
+        "aspectRatios": "1:3–3:1",
+        "outputFormats": ["PNG", "JPEG", "WebP"],
+        "releaseDate": "Nov 2026"
+      }
+    },
+    {
+      "modelSlug": "gpt-image-2-6-sunburst",
+      "sources": [
+        "https://openai.com/index/introducing-images-2-6/",
+        "https://developers.openai.com/api/docs/guides/image-prompting?model=gpt-image-2.6"
+      ],
+      "keySpecs": {
+        "aspectRatios": "1:3–3:1",
+        "outputFormats": ["PNG", "JPEG", "WebP"],
+        "releaseDate": "Nov 2026"
       }
     },
     {
@@ -1958,6 +2014,7 @@
     {
       "modelSlug": "kling-v4",
       "sources": [
+        "https://kling.ai/document-api/api/video/4-0",
         "https://fal.ai/models/kling/v4/text-to-video/api",
         "https://fal.ai/models/kling/v4/reference-to-video/api",
         "https://fal.ai/models/kling/v4/image-to-video/api",
@@ -1983,7 +2040,7 @@
           "21:9"
         ],
         "fpsOptions": [
-          "Provider-set; no FPS selector"
+          "24 fps"
         ],
         "outputFormats": [
           "MP4"
@@ -1999,6 +2056,7 @@
     {
       "modelSlug": "kling-v4-flash",
       "sources": [
+        "https://kling.ai/document-api/api/video/4-0-flash",
         "https://fal.ai/models/kling/v4/flash/text-to-video/api",
         "https://fal.ai/models/kling/v4/flash/image-to-video/api",
         "https://fal.ai/models/kling/v4/flash/reference-to-video/api"
@@ -2023,7 +2081,7 @@
           "21:9"
         ],
         "fpsOptions": [
-          "Provider-set; no FPS selector"
+          "24 fps"
         ],
         "outputFormats": [
           "MP4"
@@ -2037,8 +2095,20 @@
       }
     },
     {
+      "modelSlug": "kling-image-v4",
+      "sources": [
+        "https://kling.ai/document-api/api/usage-guide/kling-image-4-0",
+        "https://kling.ai/blog/kling-image-4-stunningly-realistic-sharp-precise"
+      ],
+      "keySpecs": {
+        "outputFormats": ["PNG"],
+        "releaseDate": "Nov 2026"
+      }
+    },
+    {
       "modelSlug": "seedream-5-5",
       "sources": [
+        "https://seed.bytedance.com/en/blog/more-realistic-images-more-stable-editing-across-100-rounds-introducing-seedream-5-5",
         "https://ai.byteplus.com/ark/region:ap-southeast-1/docs/image-generation-api",
         "https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-list"
       ],
@@ -2062,12 +2132,14 @@
           "JPEG",
           "PNG"
         ],
-        "audioOutput": "Not supported"
+        "audioOutput": "Not supported",
+        "releaseDate": "Nov 2026"
       }
     },
     {
       "modelSlug": "seedream-5-0-flash",
       "sources": [
+        "https://docs.byteplus.com/fr/docs/modelark/model-release-announcement",
         "https://ai.byteplus.com/ark/region:ap-southeast-1/docs/image-generation-api",
         "https://ai.byteplus.com/ark/region:ap-southeast-1/docs/model-list"
       ],
@@ -2091,7 +2163,8 @@
           "JPEG",
           "PNG"
         ],
-        "audioOutput": "Not supported"
+        "audioOutput": "Not supported",
+        "releaseDate": "Sep 2026"
       }
     },
     {
@@ -2135,7 +2208,54 @@
         "nativeAudioGeneration": "Optional",
         "lipSync": "No separate lip-sync control",
         "cameraMotionControls": "Prompt-based only",
-        "watermark": "No (MaxVideoAI)"
+        "watermark": "No (MaxVideoAI)",
+        "releaseDate": "Nov 2026"
+      }
+    },
+    {
+      "modelSlug": "happywan",
+      "sources": [
+        "https://help.aliyun.com/en/model-studio/video-generate-edit-model/",
+        "https://help.aliyun.com/zh/model-studio/happywan-video-generation-api-reference"
+      ],
+      "provenance": {
+        "basis": "alibaba-and-maxvideoai-output-qualification",
+        "note": "The MaxVideoAI route delivers MP4 with H.264 video at 24 fps and optional generated audio. Existing launch files confirm this output. No frame-rate, container or independent lip-sync selector is exposed."
+      },
+      "keySpecs": {
+        "firstLastFrame": "Supported (start image, end image, or both)",
+        "referenceImageStyle": "Up to 50 image references",
+        "referenceVideo": "Up to 10 clips, 45s total",
+        "fpsOptions": ["24 fps"],
+        "outputFormats": ["MP4 (H.264)"],
+        "audioOutput": "Optional generated audio",
+        "nativeAudioGeneration": "Optional",
+        "lipSync": "Prompt-directed native dialogue",
+        "cameraMotionControls": "Prompt-based only",
+        "releaseDate": "Dec 2026"
+      }
+    },
+    {
+      "modelSlug": "happywan-prime",
+      "sources": [
+        "https://help.aliyun.com/en/model-studio/video-generate-edit-model/",
+        "https://help.aliyun.com/zh/model-studio/happywan-video-generation-api-reference"
+      ],
+      "provenance": {
+        "basis": "alibaba-and-maxvideoai-output-qualification",
+        "note": "The MaxVideoAI route delivers MP4 with H.264 video at 24 fps and optional generated audio. Existing launch files confirm this output. No frame-rate, container or independent lip-sync selector is exposed."
+      },
+      "keySpecs": {
+        "firstLastFrame": "Supported (start image, end image, or both)",
+        "referenceImageStyle": "Up to 50 image references",
+        "referenceVideo": "Up to 10 clips, 45s total",
+        "fpsOptions": ["24 fps"],
+        "outputFormats": ["MP4 (H.264)"],
+        "audioOutput": "Optional generated audio",
+        "nativeAudioGeneration": "Optional",
+        "lipSync": "Prompt-directed native dialogue",
+        "cameraMotionControls": "Prompt-based only",
+        "releaseDate": "Dec 2026"
       }
     }
   ]

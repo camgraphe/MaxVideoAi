@@ -32,6 +32,12 @@ const capabilityLabels = {
   es: { referenceImages: 'Máximo de imágenes en modo Referencias', nativeDraft: 'Draft nativo y finalización' },
 };
 
+const insufficientProductionSample = {
+  en: 'Insufficient production sample',
+  fr: 'Échantillon de production insuffisant',
+  es: 'Muestra de producción insuficiente',
+};
+
 export function selectCapabilityScoreboardRows(rows: CompareSpecRow[]): CompareSpecRow[] {
   return CAPABILITY_SCOREBOARD_KEYS.flatMap(key => {
     const row = rows.find(candidate => candidate.key === key);
@@ -124,14 +130,14 @@ export function buildCompareSpecRows({
     { key: 'maxDuration', label: compareDurationLabels(activeLocale).newClip, left: leftSpecs.maxDuration, right: rightSpecs.maxDuration,
       sublines: compareDurationDetails(leftSpecs, activeLocale), rightSublines: compareDurationDetails(rightSpecs, activeLocale) },
     ...([leftSpecs.extensionDuration, rightSpecs.extensionDuration].some(value => value && value !== 'Not supported') ? [{ label: compareDurationLabels(activeLocale).extension, left: leftSpecs.extensionDuration ?? 'Data pending', right: rightSpecs.extensionDuration ?? 'Data pending' }] : []),
-    {
+    ...(leftLatency || rightLatency ? [{
       kind: 'latency' as const,
       label: specLabels.observedMedian ?? 'Observed median (30 days)',
-      left: leftLatency ? `${Math.round(leftLatency.medianDurationMs / 1000)}s` : 'Data pending',
-      right: rightLatency ? `${Math.round(rightLatency.medianDurationMs / 1000)}s` : 'Data pending',
+      left: leftLatency ? `${Math.round(leftLatency.medianDurationMs / 1000)}s` : insufficientProductionSample[activeLocale],
+      right: rightLatency ? `${Math.round(rightLatency.medianDurationMs / 1000)}s` : insufficientProductionSample[activeLocale],
       subline: latencyContext(leftLatency, activeLocale),
       rightSubline: latencyContext(rightLatency, activeLocale),
-    },
+    }] : []),
     { label: specLabels.aspectRatios ?? 'Aspect ratios', left: leftSpecs.aspectRatios, right: rightSpecs.aspectRatios },
     { label: specLabels.fpsOptions ?? 'FPS options', left: leftSpecs.fpsOptions, right: rightSpecs.fpsOptions },
     { label: specLabels.outputFormats ?? 'Output format', left: leftSpecs.outputFormats, right: rightSpecs.outputFormats },

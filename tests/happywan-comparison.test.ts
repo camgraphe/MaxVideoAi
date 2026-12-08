@@ -10,10 +10,11 @@ import { resolveComparePublicationRobots } from '../frontend/app/(localized)/[lo
 import { getComparePageOverride } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides';
 import { resolveEngines } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-routing';
 import { buildCompareSpecRows, selectCapabilityScoreboardRows } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-spec-rows';
-import { buildSpecValues } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-spec-values';
+import { buildSpecValues, isPending } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-spec-values';
 import { getComparisonLaunchReview, SCORE_TEXT } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-score-copy';
 import { computeOverall } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-score-utils';
-import { loadEngineScores } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-data-loaders';
+import { CATALOG, EXCLUDED_ENGINE_SLUGS } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-config';
+import { loadEngineKeySpecs, loadEngineScores } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-data-loaders';
 import { getHubComparisonSlugsForSitemap, getPopularComparisons, getSuggestedOpponentSlugs } from '../frontend/lib/compare-hub/data';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -82,6 +83,30 @@ test('the capability scoreboard compares configured limits and follows the selec
     ];
     assert.deepEqual(buildRows(left, right), expected);
     assert.deepEqual(buildRows(right, left), expected.map(([key, a, b]) => [key, b, a]));
+  }
+});
+
+test('comparable video models supply verified display specs and HappyWan preserves its actual output contract', async () => {
+  const displaySpecs = await loadEngineKeySpecs();
+  const entries = CATALOG.filter(entry => entry.surfaces?.modelPage?.indexable &&
+    entry.surfaces.compare?.includeInHub && !EXCLUDED_ENGINE_SLUGS.has(entry.modelSlug));
+  assert.ok(entries.some(entry => entry.modelSlug === 'happywan'));
+
+  for (const entry of entries) {
+    const authored = displaySpecs.get(entry.modelSlug) ?? displaySpecs.get(entry.engineId);
+    const specs = buildSpecValues(entry, authored?.keySpecs);
+    for (const [key, value] of Object.entries(specs)) {
+      if (typeof value !== 'string') continue;
+      assert.equal(isPending(value), false, `${entry.modelSlug} · ${key}`);
+    }
+
+    if (entry.modelSlug === 'happywan' || entry.modelSlug === 'happywan-prime') {
+      assert.equal(specs.fpsOptions, '24 fps');
+      assert.equal(specs.outputFormats, 'MP4 (H.264)');
+      assert.equal(specs.lipSync, 'Prompt-directed native dialogue');
+      assert.equal(specs.nativeAudioGeneration, 'Optional');
+      assert.equal(specs.extensionDuration, '2–45 s');
+    }
   }
 });
 
