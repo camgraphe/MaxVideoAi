@@ -101,6 +101,7 @@ export function prepareLocalGenerationRender({
     initialRender,
     selectedPreview: {
       id,
+      engineId: selectedEngine.id,
       localKey,
       batchId,
       iterationIndex,

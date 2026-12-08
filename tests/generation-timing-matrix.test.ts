@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { selectGenerationTiming, type GenerationTimingCell } from '../frontend/lib/generation-timing';
+import { selectEngineAverageTiming, selectGenerationTiming, type GenerationTimingCell } from '../frontend/lib/generation-timing';
 import { getRenderEta } from '../frontend/lib/render-eta';
 import type { EngineCaps } from '../frontend/types/engines';
 
@@ -48,4 +48,46 @@ test('a volatile engine-wide mean is rejected and cannot return through the lega
   const result = getRenderEta({ id: 'wan-3-prime', timingCells: [volatile], avgDurationMs: 1_551_997 } as EngineCaps, 15);
   assert.equal(result.source, 'heuristic');
   assert.notEqual(result.seconds, 1552);
+});
+
+function observedDuration(seconds: number, medianMs: number, count = 5) {
+  return cell({
+    ...settings, durationSec: seconds, sampleCount: count, recentSampleCount: count,
+    recentMedianDurationMs: medianMs, recentAverageDurationMs: medianMs, averageDurationMs: medianMs,
+  });
+}
+
+test('recent neighbors interpolate within the same mode and resolution and yield to incoming exact samples', () => {
+  const request = { ...settings, durationSec: 6 };
+  const lower = observedDuration(5, 80_000);
+  const upper = observedDuration(8, 140_000);
+  const otherCells = [
+    { ...observedDuration(6, 800_000), resolution: '1080p' },
+    { ...observedDuration(7, 900_000), mode: 't2v' },
+    { ...observedDuration(7, 500_000), recentSampleCount: 0, recentMedianDurationMs: null },
+    observedDuration(7, 400_000, 4),
+  ];
+  const cells = [cell(), upper, ...otherCells, lower];
+  assert.equal(selectGenerationTiming(cells, request)?.averageDurationMs, 100_000);
+  for (let count = 1; count <= 5; count++) {
+    const exact = observedDuration(6, 150_000, count);
+    assert.equal(selectGenerationTiming([...cells, exact], request)?.averageDurationMs, 100_000 + 10_000 * count);
+  }
+  assert.equal(selectGenerationTiming([cell(), upper], request)?.averageDurationMs, 140_000);
+  assert.equal(selectGenerationTiming([cell(), upper], { ...request, durationSec: 3 })?.averageDurationMs, 100_000);
+});
+
+test('recent neighboring waits can replace stale exact history', () => {
+  const old = { ...observedDuration(5, 900_000, 90), recentSampleCount: 0, recentMedianDurationMs: null,
+    priorMedianDurationMs: 900_000, recentAverageDurationMs: null };
+  assert.equal(selectGenerationTiming([old, observedDuration(6, 120_000)], settings)?.averageDurationMs, 120_000);
+  assert.equal(selectGenerationTiming([old], settings)?.averageDurationMs, 900_000);
+});
+
+test('typical waits resist a long tail, retain arithmetic picker averages, and adapt across the 30-day boundary', () => {
+  const current = cell({ recentMedianDurationMs: 60_000, recentAverageDurationMs: 200_000 });
+  assert.equal(selectGenerationTiming([current], {})?.averageDurationMs, 60_000);
+  assert.equal(selectEngineAverageTiming([current])?.averageDurationMs, 200_000);
+  const mixed = { ...current, sampleCount: 102, recentSampleCount: 2, priorMedianDurationMs: 30_000 };
+  assert.equal(selectGenerationTiming([mixed], {})?.averageDurationMs, (5 * 30_000 + 2 * 60_000) / 7);
 });

@@ -174,6 +174,7 @@ export function CompositePreviewDockTile({
           className="absolute inset-0"
           state={itemStatus === 'error' ? 'error' : 'pending'}
           message={itemMessage}
+          engineId={item.engineId}
           observation={normalizeGenerationObservation(item.meta?.observation)}
           startedAt={typeof item.meta?.startedAt === 'number' ? item.meta.startedAt : undefined}
           etaSeconds={typeof item.meta?.etaSeconds === 'number' ? item.meta.etaSeconds : undefined}

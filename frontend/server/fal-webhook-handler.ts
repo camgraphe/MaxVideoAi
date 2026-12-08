@@ -8,6 +8,7 @@ import { syncProviderAttemptTerminalStatus } from '@/server/video-providers/prov
 import { withWalletFailureSettlement } from './fal-webhook-refunds';
 import { createProvisionalJobFromWebhook } from './fal-webhook-provisional';
 import type { AppJobRow } from './fal-webhook-types';
+import { findFalWebhookJob, type FalWebhookJobBinding } from './fal-webhook-job-lookup';
 import { normalizeMediaUrl } from '@/lib/media';
 import { resolveFalModelId } from '@/lib/fal-catalog';
 import { getFalClient } from '@/lib/fal-client';
@@ -48,7 +49,11 @@ import {
   normalizeStatus,
   type FalWebhookPayload,
 } from './fal-webhook-mapping';
-export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFacts?: GeneratedVideoFacts): Promise<void> {
+export async function updateJobFromFalWebhook(
+  rawPayload: unknown,
+  copiedVideoFacts?: GeneratedVideoFacts,
+  expectedJob?: FalWebhookJobBinding
+): Promise<void> {
   const payload = (rawPayload ?? {}) as FalWebhookPayload;
   const requestId = payload.request_id ?? payload.requestId;
   if (!requestId) {
@@ -56,56 +61,8 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   }
 
   const identifiers = extractIdentifiersFromPayload(payload);
-  let jobRows = await query<AppJobRow>(
-    `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
-     FROM app_jobs
-     WHERE provider_job_id = $1
-     LIMIT 1`,
-    [requestId]
-  );
-
-  if (!jobRows.length && identifiers.jobId) {
-    jobRows = await query<AppJobRow>(
-      `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
-       FROM app_jobs
-       WHERE job_id = $1
-       LIMIT 1`,
-      [identifiers.jobId]
-    );
-  }
-
-  if (!jobRows.length && identifiers.localKey) {
-    jobRows = await query<AppJobRow>(
-      `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
-       FROM app_jobs
-       WHERE local_key = $1
-       ORDER BY updated_at DESC
-       LIMIT 1`,
-      [identifiers.localKey]
-    );
-  }
-
-  if (!jobRows.length) {
-    const logRows = await query<{ job_id: string }>(
-      `SELECT job_id
-       FROM fal_queue_log
-       WHERE provider_job_id = $1
-       ORDER BY created_at DESC
-       LIMIT 1`,
-      [requestId]
-    );
-    if (logRows.length) {
-      jobRows = await query<AppJobRow>(
-        `SELECT job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url, to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls, thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility, has_audio, render_ids, hero_render_id, created_at, settings_snapshot
-         FROM app_jobs
-         WHERE job_id = $1
-         LIMIT 1`,
-        [logRows[0].job_id]
-      );
-    }
-  }
-
-  let job: AppJobRow | null = jobRows.at(0) ?? null;
+  let job: AppJobRow | null = await findFalWebhookJob(requestId, identifiers, expectedJob);
+  if (expectedJob && !job) return;
 
   if (!job) {
     job = await createProvisionalJobFromWebhook({ requestId, payload, identifiers });
@@ -509,6 +466,8 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     });
   }
 
+  if (expectedJob && !shouldAutoRefundFailure) return;
+
   const persistUpdate = (executor: QueryExecutor) => executor.query<{ job_id: string }>(
     `UPDATE app_jobs
      SET status = $2,
@@ -570,8 +529,10 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     ? await withWalletFailureSettlement(job.job_id, {
         engineLabel: engineLabelForUpdate ?? job.engine_label ?? job.engine_id,
         providerJobId: requestId, failureMessage: normalizedMessage, failureOrigin,
+        expectedFalRequest: expectedJob ? { requestId, engineId: expectedJob.engineId } : undefined,
       }, persistUpdate)
     : await persistUpdate({ query });
+  if (expectedJob && !applied.length) return;
   await syncProviderAttemptTerminalStatus({ publicJobId: job.job_id, provider: 'fal', providerJobId: requestId });
   if (!applied.length) return;
 
