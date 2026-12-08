@@ -27,6 +27,7 @@ export type PayAsYouGoShowcaseVideo = {
   useCase: string;
   posterUrl?: string;
   videoUrl?: string;
+  hoverPreviewVideoUrl?: string;
   href: string;
 };
 
@@ -151,6 +152,7 @@ export function buildPayAsYouGoShowcaseVideo(
     useCase: authoredCopy?.useCase ?? formatVideoUseCase(video, copy),
     posterUrl: video.thumbUrl,
     videoUrl: video.previewVideoUrl ?? video.videoUrl,
+    ...(video.hoverPreviewVideoUrl ? { hoverPreviewVideoUrl: video.hoverPreviewVideoUrl } : {}),
     href: `/video/${encodeURIComponent(video.id)}?from=${encodeURIComponent('/pay-as-you-go-ai-video-generator')}`,
   };
 }

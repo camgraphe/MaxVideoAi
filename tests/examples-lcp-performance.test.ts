@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -6,6 +7,9 @@ import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
 import { ExamplesHeroVideo } from '../frontend/components/examples/ExamplesHeroVideo.client';
+import previews from '../frontend/config/gallery-hover-previews.json';
+import { GALLERY_HOVER_PROFILE } from '../frontend/lib/gallery-hover-preview';
+import { resolveGalleryHoverPreview } from '../frontend/server/gallery-hover-preview-source';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 
@@ -94,4 +98,17 @@ test('examples head leaves image selection to the route hero', () => {
 
   assert.match(headSource, /rel="preconnect" href="https:\/\/media\.maxvideoai\.com"/);
   assert.doesNotMatch(headSource, /listExamplesPage|buildOptimizedPosterUrl|rel="preload"|fetchPriority/);
+});
+
+test('the first registered wide clips are immutable, bounded and bound to the exact public original', () => {
+  assert.ok(Object.keys(previews).length > 0);
+  for (const [original, clip] of Object.entries(previews)) {
+    assert.match(original, /^https:\/\/media\.maxvideoai\.com\//);
+    const bytes = readFileSync(join(root, 'frontend/public', clip));
+    const hash = createHash('sha256').update(bytes).digest('hex');
+    assert.equal(clip, `/media/gallery-hover/${hash}.mp4`);
+    assert.ok(bytes.length > 0 && bytes.length <= GALLERY_HOVER_PROFILE.maxBytes);
+    assert.equal(resolveGalleryHoverPreview(original, null), clip);
+    assert.equal(resolveGalleryHoverPreview(original + '?different=source', null), undefined);
+  }
 });

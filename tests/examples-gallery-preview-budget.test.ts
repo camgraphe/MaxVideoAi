@@ -8,7 +8,7 @@ import { useGalleryPreviewBudget } from '../frontend/components/examples/useGall
 
 type PreviewBudget = ReturnType<typeof useGalleryPreviewBudget>;
 
-async function previewFixture(desktop: boolean) {
+async function previewFixture(desktop: boolean, hoverOnly?: ReadonlySet<string>) {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost', pretendToBeVisual: true });
   dom.window.matchMedia = ((query: string) => ({
     matches: query === '(min-width: 768px)' && desktop,
@@ -19,13 +19,13 @@ async function previewFixture(desktop: boolean) {
   for (const [key, value] of Object.entries(replacements)) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
   let budget: PreviewBudget;
   function Probe() {
-    budget = useGalleryPreviewBudget(['lead', 'portrait', 'side']);
+    budget = useGalleryPreviewBudget(['lead', 'portrait', 'side'], false, hoverOnly);
     return null;
   }
   const root = createRoot(dom.window.document.getElementById('root')!);
   await act(async () => root.render(React.createElement(Probe)));
   await act(async () => {
-    for (const id of ['lead', 'portrait', 'side']) budget.onVisibility(id, true);
+    for (const id of ['lead', 'portrait', 'side', 'hover-only']) budget.onVisibility(id, true);
   });
   return {
     dom, get: () => budget,
@@ -67,5 +67,17 @@ test('mobile animate control starts one preview; desktop starts one and expands 
     assert.equal(desktop.get().paused, false);
     await act(async () => desktop.get().setIntent('side'));
     assert.deepEqual([...desktop.get().active], ['side', 'lead', 'portrait']);
+  } finally { await desktop.cleanup(); }
+});
+
+test('a card with only a prepared hover clip participates in the existing desktop budget on intent', async () => {
+  const desktop = await previewFixture(true, new Set(['hover-only']));
+  try {
+    assert.deepEqual([...desktop.get().active], ['lead']);
+    await act(async () => desktop.get().setIntent('hover-only'));
+    assert.equal(desktop.get().wideIntent, 'hover-only');
+    assert.deepEqual([...desktop.get().active], ['hover-only', 'lead', 'portrait']);
+    await act(async () => desktop.get().setIntent(null));
+    assert.deepEqual([...desktop.get().active], ['lead', 'portrait', 'side']);
   } finally { await desktop.cleanup(); }
 });

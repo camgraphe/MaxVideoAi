@@ -13,7 +13,7 @@ function Film({ video, copy, size }: { video: PayAsYouGoShowcaseVideo; copy: Pro
   return (
     <Link href={video.href} prefetch={false} className="group block min-w-0 rounded-sm text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
       <div className={`relative isolate overflow-hidden rounded-[6px] bg-surface-2 ${lead ? 'aspect-[16/10] md:aspect-[4/3]' : size === 'side' ? 'aspect-[2.2] md:aspect-[2.45]' : 'aspect-video'}`}>
-        <PayAsYouGoPreview src={video.videoUrl} poster={video.posterUrl} sizes={sizes}
+        <PayAsYouGoPreview src={video.videoUrl} hoverSrc={video.hoverPreviewVideoUrl} poster={video.posterUrl} sizes={sizes}
           label={`${video.title}, ${copy.mediaPhrase} ${video.engineLabel}, ${video.durationLabel}`} placeholder={copy.preview} />
         <span aria-hidden className={`pointer-events-none absolute bottom-3 left-3 grid place-items-center rounded-full bg-black/70 text-white ring-1 ring-white/60 motion-safe:transition-transform motion-safe:group-hover:scale-105 ${lead ? 'h-12 w-12' : 'h-8 w-8'}`}>
           <Play className={lead ? 'h-5 w-5 fill-current' : 'h-3 w-3 fill-current'} />

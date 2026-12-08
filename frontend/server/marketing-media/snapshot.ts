@@ -207,7 +207,13 @@ export function prepareMarketingSnapshot(
   };
 }
 
-export function completeMarketingSnapshot(plan: MarketingCopyPlan, copies: MarketingMediaFile[]) {
+export type CopiedMarketingMediaFile = MarketingMediaFile & { hoverPreview?: MarketingMediaFile };
+
+export function storedMarketingFiles(copies: CopiedMarketingMediaFile[]): MarketingMediaFile[] {
+  return copies.flatMap(({ hoverPreview, ...copy }) => hoverPreview ? [copy, hoverPreview] : [copy]);
+}
+
+export function completeMarketingSnapshot(plan: MarketingCopyPlan, copies: CopiedMarketingMediaFile[]) {
   const map = new Map(copies.map((copy) => [copy.sourceUrl, copy]));
   if (
     plan.media.some(
@@ -226,10 +232,17 @@ export function completeMarketingSnapshot(plan: MarketingCopyPlan, copies: Marke
       return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, rewrite(item, name)]));
     return value;
   }
+  const publication = rewrite(plan.publication) as RecordValue;
+  const original = map.get(text(plan.publication.video_url));
+  const hover = original?.hoverPreview;
+  if (hover && hover.sourceUrl === publication.video_url) {
+    publication.hover_preview = { sourceUrl: hover.sourceUrl, url: hover.url };
+  }
+  const files = storedMarketingFiles(plan.media.map((item) => map.get(item.sourceUrl)!));
   return {
-    publication: rewrite(plan.publication) as RecordValue,
+    publication,
     recreationSnapshot: rewrite(plan.recreationSnapshot) as RecordValue,
-    files: plan.media.map((item) => map.get(item.sourceUrl)!),
-    sizeBytes: plan.media.reduce((sum, item) => sum + map.get(item.sourceUrl)!.sizeBytes, 0),
+    files,
+    sizeBytes: files.reduce((sum, item) => sum + item.sizeBytes, 0),
   };
 }

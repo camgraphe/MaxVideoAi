@@ -6,6 +6,7 @@ import type { GalleryVideo } from '@/server/videos';
 export type CompareGalleryVideo = {
   id: string; href: string; engineLabel: string; poster: string; video: string; preview: string | null;
   duration: number;
+  hoverPreview?: string;
 };
 
 /** Model identity is checked even when a public playlist contains a sibling. */
@@ -28,6 +29,7 @@ export function selectCompareGalleryVideos(videos: GalleryVideo[], modelSlug: st
     return {
       id: video.id, href, engineLabel: video.engineLabel, poster, video: original, preview: video.previewVideoUrl ?? null,
       duration: video.durationSec,
+      ...(video.hoverPreviewVideoUrl ? { hoverPreview: video.hoverPreviewVideoUrl } : {}),
     };
   });
 }

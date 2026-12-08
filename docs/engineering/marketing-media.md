@@ -88,6 +88,17 @@ Canonical watch indexing needs its own editorial approval. The gallery
 uses the copied cover and the full original for manual playback. The
 recorded settings control current pricing and prompt reuse.
 
+### Wide gallery clip
+
+A new copy or import can prepare a silent wide gallery clip from the same
+verified original bytes. The step has its own time and byte limits.
+It uses a content-addressed object in the copy's `hover-v1` directory and
+checks the public bytes and Range responses before recording its URL.
+The publication stores the exact copied original alongside the clip.
+Its file inventory includes the clip for storage accounting and cleanup.
+Older, unsupported or failed preparations can use the short clip and poster.
+A repeated request for a ready publication reuses that publication.
+
 ## Public compatibility
 
 `marketingVideoReader` is used only by public/editorial read owners. It overlays ready publications over the existing `app_jobs` identity in the same SQL request. Personal activity, billing, job reads and private share tokens keep their own owners. No public page route, video ID, redirect, canonical slug, hreflang, editorial approval or sitemap publication rule changes. Output dimensions are retained independently of personal output rows.

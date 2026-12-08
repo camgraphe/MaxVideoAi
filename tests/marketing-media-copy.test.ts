@@ -106,3 +106,44 @@ test('a successful HEAD cannot publish a copy whose actual bytes or seeking are 
   corruptTail = true;
   await assert.rejects(copyMarketingMediaFile(file, context, transport), /readable|bytes/i);
 });
+
+test('only an opted-in original adds a verified wide preview and a failed preview leaves its copy intact', async () => {
+  const original = Buffer.from('original fixture');
+  const hover = Buffer.from('prepared fixture');
+  const copyId = '11111111-1111-4111-8111-111111111111';
+  const context = { copyId, ownerId: null, remainingBytes: 1000, signal: new AbortController().signal, prepareHoverPreview: true };
+  const file = { sourceUrl: 'https://media.example/original.mp4', role: 'original', kind: 'video' as const };
+  const stores: string[] = [];
+  let runs = 0;
+  let hoverVerified = true;
+  const dependencies = {
+    readUrl: async () => file.sourceUrl,
+    open: async () => ({
+      statusCode: 200,
+      headers: { 'content-type': 'video/mp4', 'content-length': String(original.length) },
+      body: (async function* () { yield original; })(),
+    }),
+    put: async ({ key }: { key: string }) => {
+      stores.push(key);
+      return { key, url: 'https://media.example/' + key };
+    },
+    verify: async (url: string) => !url.includes('/hover-v1/') || hoverVerified,
+    encodeHoverPreview: async () => { runs++; return hover; },
+  };
+
+  const copy = await copyMarketingMediaFile(file, context, dependencies);
+  assert.equal(copy.sizeBytes, original.length);
+  assert.equal(copy.hoverPreview?.sourceUrl, copy.url, 'bind the preview to the actual copied original');
+  assert.match(copy.hoverPreview?.key ?? '', new RegExp(`^marketing-media/${copyId}/hover-v1/[a-f0-9]{64}\\.mp4$`));
+  assert.equal(copy.hoverPreview?.sizeBytes, hover.length);
+  assert.equal(stores.length, 2);
+
+  const reference = await copyMarketingMediaFile({ ...file, role: 'reference' }, context, dependencies);
+  assert.equal(reference.hoverPreview, undefined);
+  assert.equal(runs, 1, 'user references never become public card previews');
+
+  hoverVerified = false;
+  const unavailable = await copyMarketingMediaFile(file, context, dependencies);
+  assert.equal(unavailable.hoverPreview, undefined);
+  assert.equal(unavailable.url, copy.url);
+});

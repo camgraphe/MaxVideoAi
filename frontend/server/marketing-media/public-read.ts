@@ -15,7 +15,7 @@ export function marketingVideoReader(
       const projection = `app_jobs AS NOT MATERIALIZED (
       SELECT legacy.*, NULL::jsonb AS marketing_recreation_snapshot,
         NULL::integer AS marketing_output_width, NULL::integer AS marketing_output_height,
-        NULL::text AS marketing_recreation_operation
+        NULL::text AS marketing_recreation_operation, NULL::jsonb AS marketing_hover_preview
       FROM public.app_jobs legacy WHERE NOT EXISTS (
         SELECT 1 FROM marketing_media m WHERE m.video_id=legacy.job_id
           AND (m.state='ready' OR (m.tombstone AND m.state IN ('deleting','deleted')))
@@ -26,7 +26,7 @@ export function marketingVideoReader(
         CASE WHEN m.source_snapshot->>'engineId'=publication.engine_id
           AND m.source_snapshot->>'inputMode'=m.publication->'settings_snapshot'->>'inputMode'
           AND m.source_snapshot->>'operation' IN (${PUBLIC_OPERATION_VALUES})
-          THEN m.source_snapshot->>'operation' END
+          THEN m.source_snapshot->>'operation' END, m.publication->'hover_preview'
       FROM marketing_media m
       CROSS JOIN LATERAL jsonb_populate_record(NULL::public.app_jobs,m.publication) publication
       WHERE m.state='ready'

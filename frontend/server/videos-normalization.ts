@@ -9,6 +9,7 @@ import type { Mode, PricingSnapshot } from '@/types/engines';
 import { findLaunchExamplePrice } from './launch-example-pricing';
 import { sanitizePublicRecreationSnapshot } from './marketing-media/public-recreation';
 import { sanitizePublicVideoPricingSnapshot } from './marketing-media/public-pricing';
+import { resolveGalleryHoverPreview } from './gallery-hover-preview-source';
 
 export type VideoRow = {
   job_id: string;
@@ -20,6 +21,7 @@ export type VideoRow = {
   thumb_url: string;
   video_url: string | null;
   preview_video_url: string | null;
+  marketing_hover_preview?: unknown;
   keyframe_urls: unknown;
   aspect_ratio: string | null;
   output_width?: number | null;
@@ -53,6 +55,7 @@ export type GalleryVideo = {
   thumbUrl?: string;
   videoUrl?: string;
   previewVideoUrl?: string;
+  hoverPreviewVideoUrl?: string;
   previewReviewHref?: string;
   keyframeUrls?: JobKeyframeUrls | null;
   aspectRatio?: string;
@@ -82,6 +85,8 @@ function formatPromptExcerpt(prompt: string, maxLength = 160): string {
 
 export function mapGalleryVideoRow(row: VideoRow): GalleryVideo {
   const requestedResolution = publicExampleRequestedResolution(row.requested_resolution);
+  const videoUrl = row.video_url ? normalizeMediaUrl(row.video_url) ?? undefined : undefined;
+  const hoverPreviewVideoUrl = row.visibility === 'public' ? resolveGalleryHoverPreview(videoUrl, row.marketing_hover_preview) : undefined;
   const generationMode = publicExampleGenerationMode(row.generation_mode);
   let operation: VideoOperation | undefined;
   if (generationMode && row.generation_operation != null) {
@@ -120,8 +125,9 @@ export function mapGalleryVideoRow(row: VideoRow): GalleryVideo {
     prompt: row.prompt,
     promptExcerpt: formatPromptExcerpt(row.prompt),
     thumbUrl: normalizeMediaUrl(row.thumb_url) ?? undefined,
-    videoUrl: row.video_url ? normalizeMediaUrl(row.video_url) ?? undefined : undefined,
+    videoUrl,
     previewVideoUrl: row.preview_video_url ? normalizeMediaUrl(row.preview_video_url) ?? undefined : undefined,
+    ...(hoverPreviewVideoUrl ? { hoverPreviewVideoUrl } : {}),
     keyframeUrls: normalizeJobKeyframeUrls(row.keyframe_urls),
     aspectRatio: row.aspect_ratio ?? undefined,
     outputWidth: typeof row.output_width === 'number' && Number.isFinite(row.output_width) ? row.output_width : null,

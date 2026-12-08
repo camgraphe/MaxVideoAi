@@ -670,6 +670,33 @@ On mobile, the gallery initially keeps incidental previews idle. A deliberate sc
 
 The opening and continuation layouts use one server-rendered page of 24 videos. Only the first poster receives high priority; side posters and narrow continuation portraits request image widths matched to their rendered columns. Later pages contain distinct entries and no repeated opening. `tests/examples-gallery-opening.test.ts` and `tests/examples-lcp-performance.test.ts` own this HTML boundary.
 
+### Wide previews on desktop
+
+The short clip remains the default gallery animation. After 140 ms of
+sustained desktop intent, a card can select a prepared wide clip once its
+poster request settles. The card's measured long edge must reach 512 CSS px.
+Only the selected card qualifies in the gallery budget. Compare and
+Pay-as-you-go cards qualify on mouse hover within their existing visibility
+rules. The responsive choice follows the card when it moves or resizes.
+Reduced motion, data saving, visibility and gallery pause continue to control
+playback. A failed wide clip returns to the available short clip or poster.
+
+`gallery-hover-preview.ts` defines the display profile. It is a silent H.264
+MP4, up to 768 px on the long edge, 24 frames per second, five seconds and
+300,000 bytes. It is a separate file from the poster, short loop and full
+video. The two initial assets are bound to their exact public source URLs
+in `config/gallery-hover-previews.json`. Their SHA-256 filenames are served
+immutably under `/media/gallery-hover/`. Future Marketing Media publications
+carry the verified clip for their exact copied original. Media processing
+happens during publication preparation. Public requests only read the
+published URL. A legacy source can use the existing short loop immediately
+and gain a wide clip through an explicit reviewed preparation.
+
+Verify poster discovery and loading before any wide request. Compare the
+initial LCP, CLS and media requests with comparable mobile and desktop runs.
+Check the time from sustained hover to the first presented frame, the
+bounded byte transfer and the fallback if the clip fails.
+
 ### One reader for gallery and direct watch URLs
 
 `ExampleReaderContent` is the shared video, prompt, commercial actions and editorial view. `VideoWatchContent` renders it with an H1 on direct `/video/[id]` or canonical-slug requests and keeps metadata, JSON-LD, breadcrumbs and related links on the server. From the gallery, `ExampleReader.client` wraps the same content in an accessible dialog. `useGalleryReader` creates one browser-history entry at the actual watch URL and replaces it for next/previous navigation. Closing or Back returns to the original gallery URL, filter, page and scroll; refreshing the video URL loads the standalone page. Modified clicks remain ordinary watch links. No second video identity or separate popup content is authored.

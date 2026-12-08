@@ -15,14 +15,16 @@ type Props = {
   video: ExampleGalleryVideo; locale: string; altText: string; detailsCtaLabel: string;
   priceSlot?: ReactNode;
   prioritizePoster: boolean; noPreviewLabel: string; audioAvailableLabel: string;
-  requested: boolean; frame?: 'lead'|'portrait'|'side';
+  requested: boolean; hoverIntent?: boolean; frame?: 'lead'|'portrait'|'side';
   onVisibility: (id:string,visible:boolean)=>void; onIntent:(id:string|null)=>void;
   onOpen?:(video:ExampleGalleryVideo)=>void;
 };
 export function ExampleGalleryCard({video,locale,altText,detailsCtaLabel,prioritizePoster,noPreviewLabel,audioAvailableLabel,
-  requested,frame,onVisibility,onIntent,onOpen,priceSlot}:Props) {
+  requested,hoverIntent=false,frame,onVisibility,onIntent,onOpen,priceSlot}:Props) {
   const cardRef=useRef<HTMLDivElement>(null);
-  const {videoRef,playbackAttempt,events,videoReady}=useExampleCardPlayback(video.previewVideoUrl??null,requested,false);
+  const {videoRef,playbackAttempt,events,videoReady}=useExampleCardPlayback(video.previewVideoUrl??null,requested,false,{
+    targetRef:cardRef, interested:hoverIntent, src:video.hoverPreviewVideoUrl,
+  });
   const isReview=isHappyWanGalleryReviewWatchPath(video.href);
   const watchLabel=locale==='fr'?'Voir la vidéo':locale==='es'?'Ver el vídeo':'Watch video';
   const watchAnchorText=isReview?`${watchLabel} · ${video.sourcePromptExcerpt ?? video.engineLabel}`:buildWatchAnchorText(locale,video);

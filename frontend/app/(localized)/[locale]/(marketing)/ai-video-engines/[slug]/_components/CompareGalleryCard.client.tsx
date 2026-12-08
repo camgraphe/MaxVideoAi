@@ -16,7 +16,11 @@ export function CompareGalleryCard({ item, name, watchLabel }: {
   const link = useRef<HTMLAnchorElement>(null);
   const [visible, setVisible] = useState(false);
   const [intent, setIntent] = useState(false);
-  const { videoRef, playbackAttempt, events, videoReady } = useExampleCardPlayback(item.preview ?? item.video, visible && intent && !reader?.isOpen, true);
+  const [hovered, setHovered] = useState(false);
+  const { videoRef, playbackAttempt, events, videoReady } = useExampleCardPlayback(
+    item.preview ?? item.video, visible && intent && !reader?.isOpen, true,
+    { targetRef: link, interested: hovered, src: item.hoverPreview },
+  );
   useEffect(() => {
     if (!link.current) return;
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: .25 });
@@ -31,7 +35,11 @@ export function CompareGalleryCard({ item, name, watchLabel }: {
       reader.open(item);
     }}
     className="compare-gallery-video" aria-haspopup={reader ? 'dialog' : undefined} aria-label={`${watchLabel} · ${name}${item.duration > 0 ? ` · ${item.duration} s` : ''}`}
-    onPointerEnter={event => { if (event.pointerType === 'mouse') setIntent(true); }} onPointerLeave={() => setIntent(false)}
+    onPointerEnter={event => {
+      if (event.pointerType !== 'mouse') return;
+      setHovered(true);
+      setIntent(true);
+    }} onPointerLeave={() => { setHovered(false); setIntent(false); }}
     onFocus={() => setIntent(true)} onBlur={() => setIntent(false)}>
     <Image src={item.poster} alt={`${watchLabel} · ${name}`} fill unoptimized={isHappyWanGalleryReviewPoster(item.poster)} sizes="(max-width: 700px) 33vw, (max-width: 1100px) 16vw, 200px" quality={52} className="object-cover" />
     {playbackAttempt ? <video key={playbackAttempt.id} ref={videoRef} src={playbackAttempt.rendition.src}

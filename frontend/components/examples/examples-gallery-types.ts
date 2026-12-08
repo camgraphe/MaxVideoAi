@@ -22,6 +22,7 @@ export type ExampleGalleryVideo = {
   rawPosterUrl?: string | null;
   videoUrl?: string | null;
   previewVideoUrl?: string | null;
+  hoverPreviewVideoUrl?: string | null;
   recreateHref?: string | null;
   modelHref?: string | null;
   sourceIndex?: number;

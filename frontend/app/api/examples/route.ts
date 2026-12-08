@@ -151,6 +151,7 @@ function toExampleCard(video: GalleryVideo, locale: AppLocale, currentPrice?: Cu
     ...buildExamplePosterProjection(video.thumbUrl, getPlaceholderPoster(video.aspectRatio ?? null)),
     videoUrl: video.videoUrl ?? null,
     previewVideoUrl: video.previewVideoUrl ?? null,
+    ...(video.hoverPreviewVideoUrl ? { hoverPreviewVideoUrl: video.hoverPreviewVideoUrl } : {}),
     modelHref,
   };
 }
