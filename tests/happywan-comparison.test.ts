@@ -41,12 +41,16 @@ test('the localized HappyWan and Seedance matchup leads comparison discovery', (
 
 test('the HappyWan family keeps its core published pairs and generic variants accessible by URL', () => {
   const published = getHubComparisonSlugsForSitemap();
-  for (const slug of ['happywan-vs-happywan-prime', 'happywan-vs-wan-3']) {
+  for (const slug of [
+    'happywan-vs-happywan-prime',
+    'happywan-vs-wan-3',
+    'happywan-vs-kling-v4',
+    'happy-horse-1-1-vs-happywan',
+  ]) {
     assert.ok(published.includes(slug));
     for (const locale of locales) assert.equal(resolveComparePublicationRobots(locale, slug), undefined, slug);
   }
   for (const slug of [
-    'happy-horse-1-1-vs-happywan',
     'happywan-prime-vs-seedance-2-5',
     'happywan-vs-seedance-2-5-flash',
     'happywan-prime-vs-seedance-2-5-flash',
