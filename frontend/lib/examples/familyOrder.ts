@@ -1,12 +1,12 @@
 import type { ModelFamilyId } from '@/config/model-families';
 
 export const EXAMPLES_HUB_FAMILY_PRIORITY: readonly ModelFamilyId[] = [
+  'happywan',
   'veo',
   'seedance',
   'ltx',
   'kling',
   'wan',
-  'happywan',
   'happy-horse',
   'sora',
 ] as const;

@@ -9,6 +9,8 @@ const HERO_PICK_IDS = [
   'wan-3-prime',
   'grok-imagine-video-1-5',
   'flux-3-max',
+  'happywan',
+  'kling-v4',
   'seedance-2-5',
   'seedance-2-0',
   'kling-3-pro',
@@ -23,7 +25,7 @@ const cards = HERO_PICK_IDS.map((id, index) => ({
   overallScore: 9 - index / 10,
 })) as unknown as ModelGalleryCard[];
 
-test('models hero stops recommendations at Seedance 2.5 while the full section keeps later models', () => {
+test('the models catalog features HappyWan while retaining a bounded set of hero picks', () => {
   const decision = buildModelsCatalogDecisionData({ activeLocale: 'en', cards });
 
   assert.deepEqual(decision.topPicks.map(({ id }) => id), [
@@ -31,12 +33,13 @@ test('models hero stops recommendations at Seedance 2.5 while the full section k
     'wan-3-prime',
     'grok-imagine-video-1-5',
     'flux-3-max',
-    'seedance-2-5',
+    'happywan',
   ]);
+  assert.deepEqual(decision.recommendedCards.slice(0, 2).map(({ id }) => id), ['happywan', 'kling-v4']);
   assert.deepEqual(
     decision.recommendedCards
       .map(({ id }) => id)
       .filter((id) => ['seedance-2-0', 'kling-3-pro', 'veo-3-1', 'happy-horse-1-1'].includes(id)),
-    ['seedance-2-0', 'kling-3-pro', 'veo-3-1', 'happy-horse-1-1'],
+    ['seedance-2-0', 'kling-3-pro', 'veo-3-1'],
   );
 });

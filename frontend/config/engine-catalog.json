@@ -13567,7 +13567,7 @@
     "family": "happywan",
     "familyExamplesPage": {
       "stage": "public_noindex",
-      "showInNav": false,
+      "showInNav": true,
       "publishedModelSlugs": [
         "happywan",
         "happywan-prime"
@@ -14530,7 +14530,7 @@
     "family": "happywan",
     "familyExamplesPage": {
       "stage": "public_noindex",
-      "showInNav": false,
+      "showInNav": true,
       "publishedModelSlugs": [
         "happywan",
         "happywan-prime"

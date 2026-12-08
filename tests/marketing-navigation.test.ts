@@ -92,27 +92,23 @@ test('marketing top navigation stays clean while Best-For links live inside drop
   assert.match(marketingDesktopNavSource, /font-semibold text-text-primary/);
 });
 
-test('public dropdowns limit launch badges to the nine promoted current models with none on comparisons', () => {
+test('model menus share the three localized launch badges', () => {
   const badgedEntries = Object.values(MARKETING_NAV_DROPDOWNS)
     .flatMap((dropdown) => dropdown?.items ?? [])
     .filter(({ badge }) => badge === 'new')
     .map(({ key }) => key);
 
   assert.deepEqual(badgedEntries, [
+    'happywan',
     'seedance-2-5-flash',
     'kling-v4-flash',
-    'kling-v4',
-    'flux-3-max',
-    'minimax-h3',
-    'minimax-h3-max',
-    'seedance-2-5',
-    'wan-3',
-    'wan-3-prime',
   ]);
+  assert.deepEqual(FOOTER_MODELS.filter(item => item.badge).map(item => item.key), badgedEntries);
 
   for (const [surface, source] of [
     ['marketing desktop', marketingDesktopNavSource],
     ['marketing mobile', marketingMobileMenuSource],
+    ['marketing footer', marketingFooterSource],
     ['workspace header desktop', headerBarSource],
     ['workspace header mobile', headerMobileMenuSource],
   ] as const) {
@@ -128,6 +124,8 @@ test('public dropdowns limit launch badges to the nine promoted current models w
   for (const [locale, label] of Object.entries(expectedLabels)) {
     const dictionary = JSON.parse(readFileSync(`frontend/messages/${locale}.json`, 'utf8'));
     assert.equal(dictionary.nav.badges.new, label);
+    assert.equal(dictionary.nav.dropdown.models.items.happywan, 'HappyWan Standard');
+    assert.equal(dictionary.nav.dropdown.examples.items.happywan, 'HappyWan');
   }
 
   assert.equal(MARKETING_NAV_DROPDOWNS.compare?.items.some(({ badge }) => badge === 'new'), false);
@@ -177,8 +175,9 @@ test('editorial navigation promotes current models and preserves comparisons wit
     ['flux-3-max', 'ltx-2-5-pro', 'wan-3-prime'],
   );
   const expectedComparisons = [
+    'happywan-vs-seedance-2-5',
+    'happywan-vs-wan-3',
     'kling-v4-vs-seedance-2-5',
-    'kling-v4-vs-wan-3-prime',
     'minimax-h3-vs-seedance-2-5',
     'ltx-2-5-fast-vs-ltx-2-5-pro',
     'gemini-omni-flash-vs-veo-3-1',
@@ -243,7 +242,9 @@ test('marketing footer keeps crawlable Best-For hub and priority child links', (
 test('examples navigation exposes discoverable families without promoting archives', () => {
   const examplesDropdown = MARKETING_NAV_DROPDOWNS.examples;
   assert.equal(examplesDropdown?.desktopColumns, 2);
-  assert.deepEqual(examplesDropdown?.items.map((item) => item.key), ['all-examples', 'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo', 'happy-horse']);
+  assert.deepEqual(examplesDropdown?.items.map(item => item.key), [
+    'all-examples', 'happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo',
+  ]);
   assert.equal(hrefPath(examplesDropdown?.items[0].href), '/examples');
   assert.equal(examplesDropdown?.allLinkInItems, true, 'the root gallery is a primary entry instead of a duplicate heading action');
   for (const locale of ['en', 'fr', 'es']) {
@@ -252,7 +253,7 @@ test('examples navigation exposes discoverable families without promoting archiv
     assert.match(copy.examples.descriptions['all-examples'], /prompt/i);
   }
   const allEntries = [...examplesDropdown!.items, ...examplesDropdown!.sections!.flatMap(section => section.items)];
-  assert.deepEqual(allEntries.map(item => item.key).sort(), ['all-examples','veo','seedance','ltx','kling','wan','happy-horse','luma','grok','flux','hailuo'].sort());
+  assert.deepEqual(examplesDropdown!.sections![0].items.map(item => item.key), ['happy-horse', 'grok', 'flux']);
   assert.equal(new Set(allEntries.map(item => item.key)).size, allEntries.length);
   assert.equal(allEntries.some(item => item.key === 'pika'), false);
   assert.ok(getMarketingExampleRouteSlugs().includes('pika'), 'the historical /examples/pika URL remains published');
@@ -271,23 +272,16 @@ test('marketing footer projects the current bounded model menu instead of a seco
   assert.doesNotMatch(marketingFooterSource, /slug: 'wan-2-6'/);
 });
 
-test('marketing footer promotes Kling 4 while preserving all eight previous model links', () => {
-  const preservedModelKeys = [
-    'flux-3-max',
-    'minimax-h3', 'seedance-2-5', 'kling-3-pro', 'veo-3-1',
-    'ltx-2-5-pro', 'wan-3', 'wan-3-prime',
-  ];
-  assert.deepEqual(FOOTER_MODELS.map(item => item.key), ['seedance-2-5-flash', 'kling-v4', ...preservedModelKeys]);
-  assert.deepEqual(FOOTER_MODELS[1].href, {
-    pathname: '/models/[slug]', params: { slug: 'kling-v4' },
+test('marketing footer opens with HappyWan and keeps its model and example capacities', () => {
+  assert.deepEqual(FOOTER_MODELS.map(item => item.key), [
+    'happywan', 'seedance-2-5-flash', 'kling-v4-flash', 'kling-v4', 'flux-3-max',
+    'minimax-h3', 'seedance-2-5', 'veo-3-1', 'ltx-2-5-pro', 'wan-3',
+  ]);
+  assert.deepEqual(FOOTER_MODELS[0].href, {
+    pathname: '/models/[slug]', params: { slug: 'happywan' },
   });
-  assert.deepEqual(
-    FOOTER_MODELS.slice(2),
-    preservedModelKeys.map(key => MARKETING_NAV_MODELS.find(item => item.key === key)),
-    'Existing labels and destinations remain intact and in the same order',
-  );
   assert.deepEqual(FOOTER_EXAMPLES.map(item => item.key), [
-    'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo', 'happy-horse',
+    'happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo',
   ]);
 });
 
@@ -343,12 +337,12 @@ test('marketing brand logo images are decorative when brand text is visible', ()
 
 test('marketing footer promotes the current shared comparison selection', () => {
   assert.match(marketingFooterSource, /FOOTER_COMPARISONS\.map/);
+  assert.deepEqual(FOOTER_COMPARISONS.slice(0, 2).map(item => item.key), ['happywan-vs-seedance-2-5', 'happywan-vs-wan-3']);
   assert.ok(FOOTER_COMPARISONS.some(item => item.key === 'kling-v4-vs-seedance-2-5'));
   for (const key of ['seedance-2-0-vs-seedance-2-0-fast', 'gemini-omni-flash-vs-veo-3-1']) {
     assert.ok(FOOTER_COMPARISONS.some(item => item.key === key), 'Preserve comparisons with recorded search demand');
   }
-  assert.ok(FOOTER_COMPARISONS.length <= 6);
-  assert.equal(FOOTER_EXAMPLES[0]?.key, 'ltx');
+  assert.equal(FOOTER_COMPARISONS.length, 6);
   assert.doesNotMatch(marketingFooterSource, /seedance-1-5-pro|ltx-2-3/);
 });
 

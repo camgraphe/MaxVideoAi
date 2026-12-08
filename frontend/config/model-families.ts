@@ -204,7 +204,7 @@ const MODEL_FAMILY_SOURCES = [
     prefixes: ['happywan', 'alibaba/happy-wan'],
     examplesPage: {
       stage: 'public_noindex',
-      showInNav: false,
+      showInNav: true,
     },
   },
   {

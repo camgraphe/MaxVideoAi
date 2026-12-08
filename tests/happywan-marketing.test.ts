@@ -24,7 +24,7 @@ import { getExampleModelLanding } from '../frontend/lib/examples/modelLanding';
 import { getExamplesHref, resolveExampleCanonicalSlug } from '../frontend/lib/examples-links';
 import { getIndexableComparisonLocales } from '../frontend/lib/compare-hub/indexation';
 import { isPublishedComparisonSlug } from '../frontend/lib/compare-hub/data';
-import { getExampleFamilyCurrentModelSlugs, getExampleFamilyPrimaryModelSlug } from '../frontend/lib/model-families';
+import { getExampleFamilyCurrentModelSlugs, getExampleFamilyPageConfig, getExampleFamilyPrimaryModelSlug } from '../frontend/lib/model-families';
 import { getVideoEditorialPreset } from '../frontend/lib/video/editorial-presets';
 import { MARKETING_NAV_DROPDOWNS, MARKETING_NAV_MODELS } from '../frontend/config/navigation';
 import publicProofs from '../frontend/config/model-cinematic-public-proofs.json';
@@ -415,6 +415,9 @@ test('Prime opens its Create examples with the four modes and shows the dance fi
 });
 
 test('one HappyWan gallery owns both variants and leads with the localized Seedance comparison', () => {
+  const publication = getExampleFamilyPageConfig('happywan');
+  assert.equal(publication?.stage, 'public_noindex');
+  assert.equal(publication?.showInNav, true);
   assert.equal(resolveExampleCanonicalSlug('happywan-prime'), 'happywan');
   assert.equal(getExampleFamilyPrimaryModelSlug('happywan'), 'happywan');
   assert.deepEqual(getExampleFamilyCurrentModelSlugs('happywan'), models);
@@ -436,9 +439,13 @@ test('one HappyWan gallery owns both variants and leads with the localized Seeda
 });
 
 test('the Models menu links to the default Alibaba variant and preserves its primary inventory', () => {
-  assert.ok(MARKETING_NAV_MODELS.length <= 14);
-  const happywan = MARKETING_NAV_DROPDOWNS.models?.sections?.flatMap(section => section.items)
-    .find(item => item.key === 'happywan');
+  assert.equal(MARKETING_NAV_MODELS.length, 14);
+  const happywan = MARKETING_NAV_MODELS[0];
+  assert.equal(happywan?.key, 'happywan');
   assert.equal(happywan?.brandId, 'alibaba');
   assert.deepEqual(happywan?.href, { pathname: '/models/[slug]', params: { slug: 'happywan' } });
+  const moreModels = MARKETING_NAV_DROPDOWNS.models?.sections?.find(section => section.key === 'moreModels')?.items;
+  assert.equal(moreModels?.length, 6);
+  assert.ok(moreModels?.some(item => item.key === 'kling-3-turbo-pro'));
+  assert.ok(!moreModels?.some(item => item.key === 'happywan' || item.key === 'happywan-prime'));
 });
