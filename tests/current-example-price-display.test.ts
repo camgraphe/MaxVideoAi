@@ -68,7 +68,7 @@ test('homepage hero replaces authored prices with current reference quotes', () 
   assert.equal(items[4]?.estimateValue, '$1.41');
   assert.equal(items[4]?.priceKind, 'reference');
   assert.equal(items[4]?.quoteScenario, 'Text to video · 5s · 1080p');
-  assert.equal(items[0]?.engineId, 'flux-3-max');
+  assert.deepEqual(items.map(item => item.engineId), ['happywan', 'seedance-2-5', 'wan-3', 'kling-v4', 'minimax-h3']);
   assert.equal(items[0]?.priceKind, 'unavailable');
   assert.equal(items[0]?.estimateValue, 'Unavailable');
   assert.equal(items[1]?.priceKind, 'unavailable');

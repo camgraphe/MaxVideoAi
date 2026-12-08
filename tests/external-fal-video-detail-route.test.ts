@@ -5,6 +5,8 @@ import { resolve } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import { getFalEngineById } from '../frontend/src/config/falEngines';
+import { resolveVideoSettingsSnapshot } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-video-settings';
 
 const bucket = 'external-fal-detail-fixture';
 const origin = `https://${bucket}.s3.us-east-1.amazonaws.com`;
@@ -19,11 +21,21 @@ const source = ownedUrl(owner, 'source.png');
 const jobId = 'job_external_fal_owned_video';
 const providerEvidence = { origin: 'external_fal_import', externalImport: { videoAssetId: `ma_${'1'.repeat(32)}` } };
 
-test('owned Fal video detail signs the exact ready original and cover without rewriting settings or repairing the job', async () => {
+test('owned external video detail signs the exact media and restores its recipe from customer settings', async () => {
   Object.assign(process.env, { S3_BUCKET: bucket, S3_REGION: 'us-east-1', S3_PUBLIC_BASE_URL: origin,
     S3_ACCESS_KEY_ID: 'fixture-key', S3_SECRET_ACCESS_KEY: 'fixture-secret' });
-  const settings = { schemaVersion: 1, surface: 'video', engineId: 'happywan', inputMode: 'i2v', prompt: 'The subject walks.',
-    ...providerEvidence, refs: { inputs: [{ url: source }] } };
+  const frame = {
+    slotId: 'start_image_url', kind: 'image', url: source, assetId: `ma_${'2'.repeat(32)}`,
+    name: 'start_image_url', type: 'image/png', size: 1024, width: 1280, height: 720,
+  };
+  const recipe = {
+    schemaVersion: 1, surface: 'video', engineId: 'happywan', inputMode: 'i2v', prompt: 'The subject walks.',
+    core: { durationSec: 14, durationOption: '14', resolution: '720p', aspectRatio: '16:9', audio: true },
+    refs: { inputs: [frame], imageUrl: source, firstFrameUrl: source },
+  };
+  const settings = { ...recipe, ...providerEvidence };
+  const storedSettings = structuredClone(settings);
+  const storedEvidence = structuredClone(providerEvidence);
   const job = { job_id: jobId, user_id: owner, surface: 'video', engine_id: 'happywan', engine_label: 'HappyWan', duration_sec: 14,
     status: 'completed', provider: 'fal', visibility: 'private', video_url: video, thumb_url: poster, settings_snapshot: settings };
   const output = { jobId, userId: owner, kind: 'video', position: 0, status: 'ready', url: video, storageUrl: video, thumbUrl: poster,
@@ -81,9 +93,39 @@ test('owned Fal video detail signs the exact ready original and cover without re
       assert.equal(grant.searchParams.get('X-Amz-Expires'), '300');
       assert.ok(grant.searchParams.get('X-Amz-Signature'));
     }
-    assert.deepEqual(detail.settingsSnapshot, settings);
+    assert.equal(detail.jobId, jobId);
+    assert.deepEqual(detail.settingsSnapshot, recipe);
+    assert.equal(Object.hasOwn(detail.settingsSnapshot, 'origin'), false);
+    assert.equal(Object.hasOwn(detail.settingsSnapshot, 'externalImport'), false);
+
+    const engine = getFalEngineById('happywan')!.engine;
+    const remix = resolveVideoSettingsSnapshot(detail.settingsSnapshot, {
+      engines: [engine],
+      engineMap: new Map([[engine.id, engine]]),
+      createLocalId: prefix => `${prefix}-1`,
+      createFallbackScene: () => ({ id: 'scene-1', prompt: '', duration: 5 }),
+      createFallbackKlingElement: () => ({
+        id: 'element-1', frontal: null, references: [null, null, null], video: null,
+      }),
+    });
+    assert.equal(remix.engine.id, recipe.engineId);
+    assert.equal(remix.mode, recipe.inputMode);
+    assert.equal(remix.prompt, recipe.prompt);
+    assert.deepEqual({
+      durationSec: remix.formValues.durationSec,
+      durationOption: remix.formValues.durationOption,
+      resolution: remix.formValues.resolution,
+      aspectRatio: remix.formValues.aspectRatio,
+      audio: remix.formValues.audio,
+    }, recipe.core);
+    const [frameSource] = remix.inputAssets?.start_image_url ?? [];
+    assert.equal(frameSource?.url, source);
+    assert.equal(frameSource?.assetId, frame.assetId);
+    assert.equal(frameSource?.kind, 'image');
     assert.equal(fixture.job.video_url, video);
     assert.equal(fixture.output.storageUrl, video);
+    assert.deepEqual(fixture.job.settings_snapshot, storedSettings);
+    assert.deepEqual(fixture.output.metadata, storedEvidence);
     assert.equal(fixture.legacyRepairs, 0);
 
     fixture.viewer = null;
@@ -92,6 +134,8 @@ test('owned Fal video detail signs the exact ready original and cover without re
     assert.equal((await read()).status, 404);
     fixture.viewer = owner;
     fixture.output = { ...output, status: 'deleted' };
+    assert.equal((await read()).status, 404);
+    fixture.output = { ...output, metadata: { ...providerEvidence, externalImport: { videoAssetId: frame.assetId } } };
     assert.equal((await read()).status, 404);
     fixture.output = { ...output, url: ownedUrl(owner, 'replacement.mp4'), storageUrl: null };
     assert.equal((await read()).status, 404);

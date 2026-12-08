@@ -93,7 +93,7 @@ test('MCP preparation accepts all declared new options and ordered reference slo
 });
 
 test('the supplied Modify review is mode-specific and available equally to MCP and Studio',()=>{
-  const ids=['wan-3','wan-3-prime','kling-o3-pro','kling-o3-standard','luma-ray-3-2','gemini-omni-flash'];
+  const ids = ['happywan', 'happywan-prime', 'wan-3', 'wan-3-prime', 'kling-o3-pro', 'kling-o3-standard', 'luma-ray-3-2', 'gemini-omni-flash'];
   ids.forEach((id,index)=>{
     const entry=candidate(id),details=projectAgentModelModeDetails(entry,'v2v');
     assert.equal(details.editorialPreference?.rank,index+1,id);
@@ -103,7 +103,10 @@ test('the supplied Modify review is mode-specific and available equally to MCP a
     assert.notEqual(studio.surface,'audio');
     if(studio.surface==='audio')return;
     assert.deepEqual(studio.modes.find(m=>m.mode==='v2v')?.editorialPreference,details.editorialPreference);
-    if(entry.publicModes.includes('extend'))assert.equal(projectAgentModelModeDetails(entry,'extend').editorialPreference,undefined);
+    if (entry.publicModes.includes('extend')) {
+      assert.equal(projectAgentModelModeDetails(entry, 'extend').editorialPreference, undefined);
+      assert.equal(studio.modes.find(mode => mode.mode === 'extend')?.editorialPreference, undefined);
+    }
   });
 });
 
