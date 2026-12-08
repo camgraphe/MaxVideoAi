@@ -25,9 +25,9 @@
       "date": "2026-12-07",
       "criteriaReviewedAt": "2026-12-08",
       "summary": {
-        "en": "HappyWan earned the stronger text and sequencing grades in the launch review. Its lower price favors briefs that allow longer waits between takes.",
-        "fr": "HappyWan obtient les meilleures notes de lisibilité du texte et de découpage sur les films examinés. Son prix favorise les projets qui peuvent attendre davantage entre deux prises.",
-        "es": "HappyWan obtiene mejores notas de legibilidad y montaje en los vídeos revisados. Su precio favorece los proyectos que pueden esperar más entre tomas."
+        "en": "HappyWan and Prime share the family’s overall launch score. HappyWan earned stronger text and sequencing grades on the clips reviewed. Its lower generation price suits projects with flexible turnaround times.",
+        "fr": "HappyWan et Prime partagent la note globale de lancement de la famille. HappyWan obtient de meilleures notes en lisibilité du texte et en découpage sur les films examinés. Son tarif de génération convient aux projets aux délais souples.",
+        "es": "HappyWan y Prime comparten la nota global de lanzamiento de la familia. HappyWan obtiene mejores notas en legibilidad y montaje en los vídeos revisados. Su precio de generación favorece los proyectos con plazos flexibles."
       },
       "comparisonSlugs": [
         "happywan-vs-seedance-2-5",
@@ -121,13 +121,13 @@
     },
     {
       "modelSlug": "happywan-prime",
-      "score": 9.1,
+      "score": 9.3,
       "date": "2026-12-08",
       "criteriaReviewedAt": "2026-12-08",
       "summary": {
-        "en": "Prime delivered each of the three matched launch trials sooner. Its visual quality, motion and continuity matched Standard's editorial grades. Text and sequencing scored lower on the reviewed films.",
-        "fr": "Prime a livré chacun des trois essais appariés plus vite. Ses notes d’image, de mouvement et de cohérence égalent celles de Standard. Le texte et le découpage ont obtenu des notes inférieures sur les films examinés.",
-        "es": "Prime entregó antes los tres ensayos emparejados. Su calidad visual, movimiento y coherencia igualaron las notas de Standard. El texto y el montaje obtuvieron notas inferiores en los vídeos revisados."
+        "en": "Prime shares HappyWan’s overall launch score. It finished sooner in all three trials with matching inputs and settings. The individual criterion grades describe the clips reviewed.",
+        "fr": "Prime partage la note globale de lancement de HappyWan. Il a terminé plus vite sur les trois essais réalisés avec les mêmes entrées et les mêmes réglages. Les notes par critère décrivent les films examinés.",
+        "es": "Prime comparte la nota global de lanzamiento de HappyWan. Terminó antes las tres pruebas realizadas con las mismas entradas y ajustes. Las notas por criterio describen los vídeos revisados."
       },
       "comparisonSlugs": [
         "happywan-vs-happywan-prime",

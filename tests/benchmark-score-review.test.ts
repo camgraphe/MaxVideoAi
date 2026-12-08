@@ -65,8 +65,7 @@ test('launch reviews show both HappyWan totals, available criteria and evidence 
       const row = rows[index];
       const cells = [...row.querySelectorAll('td')];
       const [overall, ...criteria] = cells;
-      const expected = index === 0 ? 9.3 : 9.1;
-      assert.equal(overall.textContent, new Intl.NumberFormat(locale).format(expected));
+      assert.equal(overall.textContent, new Intl.NumberFormat(locale).format(9.3));
       assert.equal(criteria.length, 11);
       assert.equal(criteria.filter(cell => /^\d[.,]\d$/.test(cell.textContent ?? '')).length, 9);
       assert.doesNotMatch(row.textContent ?? '', /≈/);

@@ -164,7 +164,7 @@ test('catalogue streams the complete stable hero before prices and reveals exact
           assert.ok(launchReview?.getAttribute('href')?.endsWith('/benchmarks#review-happywan'));
           assert.ok(happyWanCard.textContent?.includes(launchGrade));
           assert.doesNotMatch(happyWanCard.textContent??'',/≈/);
-          for (const [id,score] of [['happywan',9.3],['happywan-prime',9.1]]) {
+          for (const [id,score] of [['happywan',9.3],['happywan-prime',9.3]]) {
             const card=cards.find((item:any)=>item.id===id);
             assert.equal(card?.launchReview?.score,score,`${id}: its own launch grade`);
             assert.equal(card?.overallScore,null,`${id}: never supply a benchmark sorting value from the launch grade`);

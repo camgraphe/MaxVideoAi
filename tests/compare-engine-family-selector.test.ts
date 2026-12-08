@@ -56,7 +56,7 @@ test('compare engine selectors use the family/model selector instead of a flat s
 test('the hub labels the launch scores in the selector and preserves the historical score order', async () => {
   const { launchScores, scores } = await loadHubEngineScoreData('fr');
   assert.deepEqual(launchScores['happywan'], { value: '9,3', label: 'Note éditoriale de lancement' });
-  assert.deepEqual(launchScores['happywan-prime'], { value: '9,1', label: 'Note éditoriale de lancement' });
+  assert.deepEqual(launchScores['happywan-prime'], { value: '9,3', label: 'Note éditoriale de lancement' });
   assert.equal(scores.has('happywan'), false);
   assert.equal(scores.has('happywan-prime'), false);
   assert.equal(scores.get('kling-v4'), 9.2);
@@ -76,12 +76,12 @@ test('the hub labels the launch scores in the selector and preserves the histori
       labels: getHubCopy('fr').hero.compareNow,
     }) })));
     const sides = [...doc.querySelectorAll('.compare-pair-side')];
-    assert.deepEqual(sides.map(side => side.querySelector('.compare-pair-score')?.textContent), ['9,3/10', '9,1/10']);
+    assert.deepEqual(sides.map(side => side.querySelector('.compare-pair-score')?.textContent), ['9,3/10', '9,3/10']);
     assert.ok(sides.every(side => side.textContent?.includes('Note éditoriale de lancement')));
     await act(async () => sides[0].querySelector('button')!.click());
     const rows = [...doc.querySelectorAll('[role="option"]')];
     assert.equal(rows.length, 2);
-    assert.match(rows[0].textContent ?? '', /HappyWan Prime.*9,1\/10.*Note éditoriale de lancement/);
+    assert.match(rows[0].textContent ?? '', /HappyWan Prime.*9,3\/10.*Note éditoriale de lancement/);
     assert.match(rows[1].textContent ?? '', /HappyWan.*9,3\/10.*Note éditoriale de lancement/);
   } finally {
     await act(async () => container.unmount());
