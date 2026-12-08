@@ -3845,6 +3845,348 @@
       "pendingRenditions": {},
       "omissions": [],
       "failures": []
+    },
+    {
+      "assetId": "happywan-one-hand-free-home",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan/abe5d42f2599545d2b638f1732c5aeac599398a9b36b68bdd287db9fa4111d13.mp4",
+        "sha256": "abe5d42f2599545d2b638f1732c5aeac599398a9b36b68bdd287db9fa4111d13",
+        "bytes": 23761552,
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "durationSeconds": 34.041667,
+          "containerDurationSeconds": 34.042,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 817,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 817,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 34,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "3d7cd89f8aa73d9a2719bbb463a70b1dabf78f877fd4b59fc08e4331b5be124e"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": "bt709",
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 48000,
+            "durationSeconds": 34.041,
+            "startSeconds": 0,
+            "packetPayloadSha256": "a501b20d512b025898eb13fe4c4b4ce95f2f9919c365f924434559f4f6f7c9a2"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/abe5d42f2599545d2b638f1732c5aeac599398a9b36b68bdd287db9fa4111d13/public-demo-v1/desktop/3e75a52d19a6623326bf154e577fbcf13e6f879a6b6626e9c2a7bce26bbf0259.mp4",
+          "storageKey": "marketing/video-renditions/abe5d42f2599545d2b638f1732c5aeac599398a9b36b68bdd287db9fa4111d13/public-demo-v1/desktop/3e75a52d19a6623326bf154e577fbcf13e6f879a6b6626e9c2a7bce26bbf0259.mp4",
+          "sha256": "3e75a52d19a6623326bf154e577fbcf13e6f879a6b6626e9c2a7bce26bbf0259",
+          "bytes": 12968581,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 34.041667,
+            "containerDurationSeconds": 34.042,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 817,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 817,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 34,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "3d7cd89f8aa73d9a2719bbb463a70b1dabf78f877fd4b59fc08e4331b5be124e"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": "bt709",
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 48000,
+              "durationSeconds": 34.041,
+              "startSeconds": 0,
+              "packetPayloadSha256": "a501b20d512b025898eb13fe4c4b4ce95f2f9919c365f924434559f4f6f7c9a2"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-08T03:10:19.411Z",
+            "evidence": "One Hand Free selected for the homepage. Reviewed unchanged 34-second sequence and mobile frame sample. Rec.709 source and both prepared profiles retain the exact approved AAC track."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-08T03:10:52.649Z",
+            "contentType": "video/mp4",
+            "bytes": 12968581,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 12968581
+          },
+          "activatedAt": "2026-12-08T03:10:51.564Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/abe5d42f2599545d2b638f1732c5aeac599398a9b36b68bdd287db9fa4111d13/public-demo-v1/mobile/52d2d2e16469d1aeb7b10dc36aed627e00aced310fcbd19b47e3be2627ff021e.mp4",
+          "storageKey": "marketing/video-renditions/abe5d42f2599545d2b638f1732c5aeac599398a9b36b68bdd287db9fa4111d13/public-demo-v1/mobile/52d2d2e16469d1aeb7b10dc36aed627e00aced310fcbd19b47e3be2627ff021e.mp4",
+          "sha256": "52d2d2e16469d1aeb7b10dc36aed627e00aced310fcbd19b47e3be2627ff021e",
+          "bytes": 10210935,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 34.041667,
+            "containerDurationSeconds": 34.042,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 817,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 817,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 34,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "3d7cd89f8aa73d9a2719bbb463a70b1dabf78f877fd4b59fc08e4331b5be124e"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": "bt709",
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 48000,
+              "durationSeconds": 34.041,
+              "startSeconds": 0,
+              "packetPayloadSha256": "a501b20d512b025898eb13fe4c4b4ce95f2f9919c365f924434559f4f6f7c9a2"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-08T03:10:19.411Z",
+            "evidence": "One Hand Free selected for the homepage. Reviewed unchanged 34-second sequence and mobile frame sample. Rec.709 source and both prepared profiles retain the exact approved AAC track."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-08T03:10:53.458Z",
+            "contentType": "video/mp4",
+            "bytes": 10210935,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 10210935
+          },
+          "activatedAt": "2026-12-08T03:10:51.564Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
+    },
+    {
+      "assetId": "kling-v4-meter-running-home",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/editorial/public/model-examples/kling-v4/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037.mp4",
+        "sha256": "14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037",
+        "bytes": 18791369,
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "durationSeconds": 18.041667,
+          "containerDurationSeconds": 18.089,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 433,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 433,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 18,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "2ad1596c6893d64ff8b37c90369c49999caf39fb05f5a73606231cee4c96a3cf"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": "bt709",
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 44100,
+            "durationSeconds": 18.041995,
+            "startSeconds": 0,
+            "packetPayloadSha256": "08b047de692c6fa64d8a67ca1ad1e91d019c1d76fa6cc9472fee3de03916fd3d"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037/public-demo-v1/desktop/75004a220d811900035849f72502f371b9f42340562ac0f6ba82e3019bb8c880.mp4",
+          "storageKey": "marketing/video-renditions/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037/public-demo-v1/desktop/75004a220d811900035849f72502f371b9f42340562ac0f6ba82e3019bb8c880.mp4",
+          "sha256": "75004a220d811900035849f72502f371b9f42340562ac0f6ba82e3019bb8c880",
+          "bytes": 7226539,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 18.041667,
+            "containerDurationSeconds": 18.042,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 433,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 433,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 18,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "2ad1596c6893d64ff8b37c90369c49999caf39fb05f5a73606231cee4c96a3cf"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": "bt709",
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 44100,
+              "durationSeconds": 18.041995,
+              "startSeconds": 0,
+              "packetPayloadSha256": "08b047de692c6fa64d8a67ca1ad1e91d019c1d76fa6cc9472fee3de03916fd3d"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-08T03:26:26.350Z",
+            "evidence": "Matched sprint, taxi entry and dialogue frames across the original and both encodes. All five English lines and identical AAC payload verified."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-08T03:26:45.282Z",
+            "contentType": "video/mp4",
+            "bytes": 7226539,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 7226539
+          },
+          "activatedAt": "2026-12-08T03:26:44.390Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037/public-demo-v1/mobile/4181e02bc8c056bc48b493cccf25a59da9e1e5c6ac2ce52d0671ac6bf6a3bf63.mp4",
+          "storageKey": "marketing/video-renditions/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037/public-demo-v1/mobile/4181e02bc8c056bc48b493cccf25a59da9e1e5c6ac2ce52d0671ac6bf6a3bf63.mp4",
+          "sha256": "4181e02bc8c056bc48b493cccf25a59da9e1e5c6ac2ce52d0671ac6bf6a3bf63",
+          "bytes": 5617340,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 18.041667,
+            "containerDurationSeconds": 18.042,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 433,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 433,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 18,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "2ad1596c6893d64ff8b37c90369c49999caf39fb05f5a73606231cee4c96a3cf"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": "bt709",
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 44100,
+              "durationSeconds": 18.041995,
+              "startSeconds": 0,
+              "packetPayloadSha256": "08b047de692c6fa64d8a67ca1ad1e91d019c1d76fa6cc9472fee3de03916fd3d"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-08T03:26:26.350Z",
+            "evidence": "Matched sprint, taxi entry and dialogue frames across the original and both encodes. All five English lines and identical AAC payload verified."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-08T03:26:45.984Z",
+            "contentType": "video/mp4",
+            "bytes": 5617340,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 5617340
+          },
+          "activatedAt": "2026-12-08T03:26:44.390Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
     }
   ]
 }

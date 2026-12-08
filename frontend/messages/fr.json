@@ -595,16 +595,16 @@
           "engineLabel": "2. Comparer les modèles recommandés",
           "engineRecommendations": [
             {
-              "engineId": "flux-3-max",
-              "name": "FLUX 3 Max",
-              "provider": "Black Forest Labs",
-              "bestFor": "Fantastique cinématographique",
-              "imageAlt": "Une reine en armure traverse une salle du trône dans The Uncrowned, une vidéo FLUX 3 Max de 18 secondes.",
+              "engineId": "happywan",
+              "name": "HappyWan",
+              "provider": "Alibaba",
+              "bestFor": "Action de super-héros",
+              "imageAlt": "Deux super-héros s’affrontent sur une place de Dallas dans One Hand Free, un film HappyWan de 34 secondes.",
               "fallbackPrice": "Tarif en direct",
               "tags": [
-                "Fantastique",
+                "Action",
                 "Audio natif",
-                "Cinématique"
+                "Cinéma"
               ],
               "selected": true,
               "scores": []
@@ -664,30 +664,16 @@
               ]
             },
             {
-              "engineId": "kling-3-pro",
-              "imageAlt": "Aperçu d’une image animée en vidéo de 12 secondes avec Kling 3 Pro.",
-              "name": "Kling 3 Pro",
-              "provider": "Kuaishou",
-              "bestFor": "Mouvement caméra",
+              "engineId": "kling-v4",
+              "imageAlt": "Nina court vers un taxi jaune alors que des phares se rapprochent derrière elle dans Meter Running, un court de 18 secondes réalisé avec Kling 4.0.",
+              "name": "Kling 4.0",
+              "provider": "Kling by Kuaishou",
+              "bestFor": "Action et dialogues",
               "fallbackPrice": "Prix actualisé",
-              "scores": [
-                {
-                  "label": "Motion",
-                  "value": 94
-                },
-                {
-                  "label": "Réalisme",
-                  "value": 86
-                },
-                {
-                  "label": "Vitesse",
-                  "value": 74
-                }
-              ],
+              "scores": [],
               "tags": [
-                "Caméra",
-                "Audio",
-                "Multi-plan"
+                "Action",
+                "Audio natif"
               ]
             },
             {
@@ -875,20 +861,20 @@
             "examplesSlug": "veo"
           },
           {
-            "id": "fallback-happy-horse",
-            "title": "Happy Horse 1.1",
-            "engine": "Happy Horse 1.1",
-            "engineId": "happy-horse-1-1",
-            "modelSlug": "happy-horse-1-1",
-            "mode": "Texte/image/référence vers vidéo",
-            "duration": "10 s",
+            "id": "fallback-happywan",
+            "title": "HappyWan",
+            "engine": "HappyWan",
+            "engineId": "happywan",
+            "modelSlug": "happywan",
+            "mode": "Texte vers vidéo",
+            "duration": "7 s",
             "price": "Prix actualisé",
-            "useCase": "Audio natif intégré",
+            "useCase": "Action cinématographique",
             "cta": "Exemples & prompts",
             "modelCta": "Caractéristiques et tarifs",
-            "imageSrc": "https://media.maxvideoai.com/rendersthumbs/301cc489-d689-477f-94c4-0b051deda0bc/1212fdd0-0299-4e07-8546-c8fc0925432d.webp",
-            "imageAlt": "Exemple vidéo IA Happy Horse 1.1 pour audio natif intégré avec références.",
-            "examplesSlug": "happy-horse"
+            "imageSrc": "/assets/model-examples/happywan/09d6f07340e8c374cbac8340997d9ebb894632c6de3de754f571351622dc3a5f.webp",
+            "imageAlt": "Deux passagers se tendent la main sur un escalier incliné dans une scène HappyWan.",
+            "examplesSlug": "happywan"
           },
           {
             "id": "fallback-ltx",

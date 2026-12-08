@@ -34,9 +34,9 @@ function entryForHero(input: ReturnType<typeof currentInput>, heroId: string) {
   return entry;
 }
 
-test('all five selected critical homepage videos have coherent ready coverage', () => {
+test('all selected critical homepage videos have coherent ready coverage', () => {
   const input = currentInput();
-  assert.equal(input.heroVideoOrder.length, 5);
+  assert.deepEqual(input.heroVideoOrder, ['happywan', 'seedance-2-5', 'wan-3', 'kling-v4', 'minimax-h3']);
   assert.doesNotThrow(() => checkCriticalHomeVideoCoverage(input));
 });
 

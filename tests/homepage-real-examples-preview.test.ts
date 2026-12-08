@@ -19,6 +19,7 @@ type FallbackCard = {
   modelSlug: string;
   mode: string;
   duration?: string;
+  imageSrc: string;
   price?: string;
   useCase: string;
   cta: string;
@@ -60,7 +61,7 @@ test('homepage real examples preview uses compact decision-oriented copy and CTA
       ['Seedance 2.0', 'Cinematic realism', 'Reference-to-video', '12s', 'Live price'],
       ['Kling 3 Pro', 'Camera motion', 'Image-to-video', '15s', 'Live price'],
       ['Veo 3.1', 'Premium realism', 'Image-to-video', '6s', 'Live price'],
-      ['Happy Horse 1.1', 'Audio-native workflows', 'Text/image/reference-to-video', '10s', 'Live price'],
+      ['HappyWan', 'Cinematic action', 'Text-to-video', '7s', 'Live price'],
       ['LTX 2.3 Fast', 'Fast drafts', 'Text-to-video', '10s', 'Live price'],
       ['Wan 2.6', 'Structured video workflows', 'Text/image-to-video', '5s', 'Live price'],
     ]
@@ -76,7 +77,7 @@ test('homepage real examples preview uses compact decision-oriented copy and CTA
   }
 });
 
-test('homepage examples preview pins accurate recent 16:9 media for Wan, Veo, and Happy Horse', () => {
+test('homepage examples preview pins accurate 16:9 media for Wan, Veo, and HappyWan', () => {
   const homeRouteDataSource = readFileSync(
     "frontend/app/(localized)/[locale]/(marketing)/(home)/_lib/home-route-data/constants.ts",
     'utf8'
@@ -85,15 +86,15 @@ test('homepage examples preview pins accurate recent 16:9 media for Wan, Veo, an
   assert.match(homeRouteDataSource, /HOMEPAGE_EXAMPLE_VIDEO_OVERRIDES/);
   assert.match(homeRouteDataSource, /job_c36e082d-cd1d-4a25-9f17-02246a878eb9/);
   assert.match(homeRouteDataSource, /job_110f0282-bf5e-4d58-ab34-8b117c94d4e4/);
-  assert.match(homeRouteDataSource, /1212fdd0-0299-4e07-8546-c8fc0925432d\.webp/);
+  assert.match(homeRouteDataSource, /mfal_89ad89b739f3a4d484a38ccd3d689732c7a1c7d03d56a87b6cca84a8db65b140/);
   assert.doesNotMatch(homeRouteDataSource, /8a1ff925-a483-4dfd-8c29-8ba2e003b86d-job_2c795d5a/);
 
   const wan = cards.find((card) => card.engineId === 'wan-2-6');
-  const happyHorse = cards.find((card) => card.engineId === 'happy-horse-1-1');
+  const happyWan = cards.find((card) => card.engineId === 'happywan');
 
   assert.equal(wan?.mode, 'Text/image-to-video');
-  assert.equal(happyHorse?.mode, 'Text/image/reference-to-video');
-  assert.match(happyHorse?.imageSrc ?? '', /1212fdd0-0299-4e07-8546-c8fc0925432d\.webp/);
+  assert.equal(happyWan?.mode, 'Text-to-video');
+  assert.match(happyWan?.imageSrc ?? '', /09d6f07340e8c374cbac8340997d9ebb894632c6de3de754f571351622dc3a5f\.webp/);
 });
 
 test('homepage examples preview keeps only real crawlable example routes', () => {
@@ -101,14 +102,15 @@ test('homepage examples preview keeps only real crawlable example routes', () =>
     ['Seedance 2.0', 'seedance'],
     ['Kling 3 Pro', 'kling'],
     ['Veo 3.1', 'veo'],
-    ['Happy Horse 1.1', 'happy-horse'],
+    ['HappyWan', 'happywan'],
     ['LTX 2.3 Fast', 'ltx'],
     ['Wan 2.6', 'wan'],
   ]);
 
   for (const [title, examplesSlug] of expectedExamples) {
     assert.equal(cards.find((card) => card.title === title)?.examplesSlug, examplesSlug);
-    assert.equal(isIndexedExampleFamilyId(examplesSlug), true, `Expected /examples/${examplesSlug} to be indexed`);
+    assert.equal(resolveExampleFamilyId(examplesSlug), examplesSlug);
+    assert.equal(isIndexedExampleFamilyId(examplesSlug), examplesSlug !== 'happywan');
   }
 
   assert.equal(cards.some((card) => card.title === 'Pika Text to Video' || card.engineId === 'pika-text-to-video'), false);
@@ -194,7 +196,7 @@ test('approved hero carousel alts belong to exact localized hero copy rather tha
   }
 });
 
-test('homepage opens on FLUX 3 Max and moves the exact MiniMax H3 scene into the former LTX slot', () => {
+test('homepage opens on One Hand Free and features Meter Running alongside the selected films', () => {
   (globalThis as typeof globalThis & { React: typeof React }).React = React;
   const cases = [
     ['en', enMessages],
@@ -263,18 +265,21 @@ test('homepage opens on FLUX 3 Max and moves the exact MiniMax H3 scene into the
     assert.ok(showcaseItems, `HomeHero should compose the ${locale} video showcase`);
     assert.deepEqual(
       showcaseItems.map((item) => item.engineId),
-      ['flux-3-max', 'seedance-2-5', 'wan-3', 'kling-3-pro', 'minimax-h3'],
+      ['happywan', 'seedance-2-5', 'wan-3', 'kling-v4', 'minimax-h3'],
       `HomeHero should keep the approved current-model order in ${locale}`,
     );
-    assert.equal(showcaseItems[4]?.bestFor, expectedMiniMaxDescriptions[locale]);
-    assert.deepEqual(showcaseItems[4]?.chips, expectedMiniMaxChips[locale]);
-    assert.equal(showcaseItems[4]?.imageAlt, expectedMiniMaxAlts[locale]);
-    assert.equal(showcaseItems[0]?.engineId, 'flux-3-max');
-    assert.match(showcaseItems[0]?.imageAlt ?? '', /The Uncrowned/);
-    assert.equal(showcaseItems[0]?.videoSrc?.includes('4f6d6a092189ae292be5d06216af34edbbc9bd6ee553182a8f7c96f2b3a495eb'), true);
-    assert.deepEqual(showcaseItems[0]?.examplesHref, { pathname: '/examples/[model]', params: { model: 'flux' } });
-    assert.deepEqual(showcaseItems[4]?.examplesHref, { pathname: '/examples/[model]', params: { model: 'hailuo' } });
-    assert.equal(copy.mockup.engineRecommendations.find(item => item.selected)?.engineId, 'flux-3-max');
+    const miniMax = showcaseItems.find(item => item.engineId === 'minimax-h3');
+    assert.equal(miniMax?.bestFor, expectedMiniMaxDescriptions[locale]);
+    assert.deepEqual(miniMax?.chips, expectedMiniMaxChips[locale]);
+    assert.equal(miniMax?.imageAlt, expectedMiniMaxAlts[locale]);
+    assert.equal(showcaseItems[0]?.engineId, 'happywan');
+    assert.match(showcaseItems[0]?.imageAlt ?? '', /One Hand Free/);
+    assert.equal(showcaseItems[0]?.videoSrc?.includes('abe5d42f2599545d2b638f1732c5aeac599398a9b36b68bdd287db9fa4111d13'), true);
+    assert.deepEqual(showcaseItems[0]?.examplesHref, { pathname: '/examples/[model]', params: { model: 'happywan' } });
+    assert.deepEqual(miniMax?.examplesHref, { pathname: '/examples/[model]', params: { model: 'hailuo' } });
+    assert.match(showcaseItems[3]?.imageAlt ?? '', /Meter Running/);
+    assert.deepEqual(showcaseItems[3]?.examplesHref, { pathname: '/examples/[model]', params: { model: 'kling' } });
+    assert.equal(copy.mockup.engineRecommendations.find(item => item.selected)?.engineId, 'happywan');
     if (locale === 'en') englishItems = showcaseItems;
   }
 
@@ -291,12 +296,12 @@ test('homepage opens on FLUX 3 Max and moves the exact MiniMax H3 scene into the
     })),
     [
       {
-        engineId: 'flux-3-max',
-        mediaInfo: 'Text-to-video · 18s · 16:9',
-        modelHref: { pathname: '/models/[slug]', params: { slug: 'flux-3-max' } },
-        posterSrc: '/hero/showcase-flux-3-max-uncrowned-18s.webp',
-        videoSrc: 'https://media.maxvideoai.com/user-assets/by-content/c780259ed79d025b4ac74ccc513f18bf/4f6d6a092189ae292be5d06216af34edbbc9bd6ee553182a8f7c96f2b3a495eb.mp4',
-        duration: '0:18',
+        engineId: 'happywan',
+        mediaInfo: 'Reference-to-video · 34s · 16:9',
+        modelHref: { pathname: '/models/[slug]', params: { slug: 'happywan' } },
+        posterSrc: '/hero/showcase-happywan-one-hand-free-34s.webp',
+        videoSrc: 'https://media.maxvideoai.com/editorial/public/model-examples/happywan/abe5d42f2599545d2b638f1732c5aeac599398a9b36b68bdd287db9fa4111d13.mp4',
+        duration: '0:34',
         resolution: '16:9',
       },
       {
@@ -318,12 +323,12 @@ test('homepage opens on FLUX 3 Max and moves the exact MiniMax H3 scene into the
         resolution: '16:9',
       },
       {
-        engineId: 'kling-3-pro',
-        mediaInfo: 'Image-to-video · 12s · 16:9',
-        modelHref: { pathname: '/models/[slug]', params: { slug: 'kling-3-pro' } },
-        posterSrc: 'https://media.maxvideoai.com/renders/301cc489-d689-477f-94c4-0b051deda0bc/01245e62-6bb2-4d5d-89c6-c60923a004ad.jpg',
-        videoSrc: 'https://media.maxvideoai.com/renders/301cc489-d689-477f-94c4-0b051deda0bc/7b1f1c7b-f7f0-473e-9610-82723604b690.mp4',
-        duration: '0:12',
+        engineId: 'kling-v4',
+        mediaInfo: 'Text-to-video · 18s · 16:9',
+        modelHref: { pathname: '/models/[slug]', params: { slug: 'kling-v4' } },
+        posterSrc: '/hero/showcase-kling-v4-meter-running-18s.webp',
+        videoSrc: 'https://media.maxvideoai.com/editorial/public/model-examples/kling-v4/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037.mp4',
+        duration: '0:18',
         resolution: '16:9',
       },
       {

@@ -55,5 +55,5 @@ export function HomeModelDiscovery({ locale, examples, providers, copy }: {
 }
 
 function familyLabel(engine: string) {
-  return ['Happy Horse', 'Seedance', 'Kling', 'Veo', 'LTX', 'Wan'].find(name => engine.includes(name)) ?? engine;
+  return ['HappyWan', 'Happy Horse', 'Seedance', 'Kling', 'Veo', 'LTX', 'Wan'].find(name => engine.includes(name)) ?? engine;
 }
