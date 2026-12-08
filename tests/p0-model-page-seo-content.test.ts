@@ -230,17 +230,15 @@ test('P0 pages contain useful page-specific localized copy and unique metadata',
   }
 });
 
-test('P0 copy attributes the model owner and requires Fal attribution only for Fal-distributed routes', () => {
+test('P0 copy keeps model owner attribution and omits the infrastructure provider', () => {
   for (const slug of P0_SLUGS) {
     for (const locale of LOCALES) {
       const document = readDocument(locale, slug);
       const visible = collectVisibleStrings(document).join(' ');
       const prompting = parseModelPromptingContent(document.prompting, slug, locale);
       assert.match(visible, EXPECTED_OWNER[slug], `${slug}/${locale} owner attribution`);
-      // Wan also runs directly through Alibaba Model Studio; Fal is an eligible
-      // pre-acceptance fallback, so public copy must not imply Fal-only delivery.
+      assert.doesNotMatch(visible, /\bfal(?:\.ai|\.run)?\b/i, `${slug}/${locale} infrastructure provider`);
       if (!isAlibabaDirectEngine(slug)) {
-        assert.match(visible, /\bFal\b/, `${slug}/${locale} Fal distribution attribution`);
         assert.doesNotMatch(visible, /direct(?:ly)? (?:with|through|via) (?:Alibaba|Lightricks|xAI|Black Forest Labs)/i);
       }
       assert.equal(prompting.section.guide?.href, OFFICIAL_GUIDE[slug], `${slug}/${locale} guide`);

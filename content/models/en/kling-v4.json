@@ -45,7 +45,7 @@
     },
     {
       "q": "Is the 4K output native?",
-      "a": "fal’s 4K SDR route generates at 4K rather than upscaling the two 720p examples on this page. In MaxVideoAI, check for a quote with your chosen mode and settings before generating."
+      "a": "The 4K SDR option generates at 4K. Both clips on this page were generated at 720p. Select your mode and settings in MaxVideoAI to check for a quote before generating."
     },
     {
       "q": "Does it generate audio?",

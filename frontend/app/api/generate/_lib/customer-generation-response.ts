@@ -1,5 +1,5 @@
 import { getGenerationFailureFallbackMessage, getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
-import { isPurchaseRoutingEngine } from '@/lib/video-purchase-decision';
+import { usesCustomerVideoProjection } from '@/lib/customer-engine-catalog';
 import * as videoFailureCodes from '@/lib/video-failure-codes';
 import { customerPricingSnapshot } from '@/lib/customer-pricing-snapshot';
 
@@ -28,7 +28,7 @@ export function customerGenerationResponse(
   origin?: 'submission',
   storedEngineId?: unknown,
 ): Record<string, unknown> {
-  if (!isPurchaseRoutingEngine(engineId) && !isPurchaseRoutingEngine(storedEngineId)) return body;
+  if (!usesCustomerVideoProjection(engineId) && !usesCustomerVideoProjection(storedEngineId)) return body;
   const result: Record<string, unknown> = {};
   for (const key of publicFields) if (scalar(body[key])) result[key] = body[key];
   for (const key of ['renderIds', 'renderThumbUrls', 'allowed']) {

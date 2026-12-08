@@ -45,7 +45,7 @@
     },
     {
       "q": "La 4K de Kling 4.0 est-elle native ?",
-      "a": "Le mode 4K SDR de fal génère directement en 4K. Les deux films montrés ici ont été générés en 720p. Dans MaxVideoAI, vérifiez que Create affiche un devis pour le mode et les réglages voulus."
+      "a": "Le mode 4K SDR génère directement en 4K. Les deux films de cette page ont été générés en 720p. Create vous indique si un devis est disponible pour le mode et les réglages choisis."
     },
     {
       "q": "Le modèle génère-t-il du son ?",

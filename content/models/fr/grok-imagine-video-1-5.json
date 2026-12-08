@@ -5,7 +5,7 @@
     "title": "Générateur IA Grok Imagine Video 1.5 et références",
     "description": "Découvrez la nouvelle famille Grok pour générer depuis texte ou images de référence, avec méthode de prompt, limites et devis canoniques."
   },
-  "overview": "Grok Imagine Video 1.5 ouvre une nouvelle famille sur MaxVideoAI. Il génère depuis un texte ou depuis une à sept images de référence afin de séparer identité, environnement et style. xAI possède le modèle ; Fal distribue l'endpoint utilisé pour ce lancement. MaxVideoAI ne présente pas cette route comme une intégration directe avec xAI.",
+  "overview": "Grok Imagine Video 1.5, développé par xAI, crée une vidéo à partir d’un texte ou d’une image de départ. Le mode Références accepte une à sept images pour guider l’identité, le décor ou le style.",
   "decision": {
     "modelSlug": "grok-imagine-video-1-5",
     "hero": {
@@ -17,7 +17,7 @@
         "une à sept images",
         "rôles séparés"
       ],
-      "paragraph": "Choisissez Grok Imagine Video 1.5 pour explorer la première route Grok de MaxVideoAI, notamment lorsqu'un brief gagne à répartir plusieurs fonctions entre des images distinctes. Le mode référence exige au moins une image valide et accepte jusqu'à sept sources. xAI possède Grok Imagine Video, tandis que Fal en distribue l'exécution sur cette version.",
+      "paragraph": "Choisissez Grok Imagine Video 1.5 pour explorer la première route Grok de MaxVideoAI, notamment lorsqu'un brief gagne à répartir plusieurs fonctions entre des images distinctes. Le mode référence exige au moins une image valide et accepte jusqu'à sept sources.",
       "primaryCta": {
         "label": "Générer avec Grok 1.5",
         "href": "/app?engine=grok-imagine-video-1-5"
@@ -131,7 +131,7 @@
     },
     "meta": {
       "title": "Grok Imagine Video 1.5, nouvelle famille et tarifs",
-      "description": "Évaluez Grok 1.5 pour le texte et les références multiples avec attribution xAI, distribution Fal, prompt structuré et devis canoniques."
+      "description": "Évaluez Grok Imagine Video 1.5, développé par xAI, pour créer à partir d’un texte ou de plusieurs images de référence. Découvrez des prompts structurés et les devis de MaxVideoAI."
     }
   },
   "prompting": {

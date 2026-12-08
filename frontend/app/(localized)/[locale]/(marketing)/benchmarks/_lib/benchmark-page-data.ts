@@ -4,6 +4,7 @@ import { supportsVideoGeneration } from '@/lib/models/catalog';
 import { computeBenchmarkOverall, type BenchmarkLabStaticData, type BenchmarkScore } from '@/server/benchmark-lab-data';
 import type { PublicBenchmarkLatencySnapshot } from '@/server/benchmark-lab-metrics';
 import type { BenchmarkScoreReview } from '@/lib/benchmark-score-review';
+import { getPublicEvidenceUrl } from '@/lib/seo/public-evidence-url';
 
 const METRIC_IDS = ['fidelity', 'visualQuality', 'motion', 'consistency', 'anatomy', 'textRendering', 'lipsyncQuality', 'sequencingQuality', 'controllability', 'speedStability', 'pricing'] as const;
 
@@ -52,14 +53,7 @@ function isSupported(value: unknown): boolean {
 }
 
 function sourceUrl(sources: string[] | undefined): string | null {
-  const urls = (sources ?? []).filter((source) => {
-    try {
-      const parsed = new URL(source);
-      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-    } catch {
-      return false;
-    }
-  });
+  const urls = (sources ?? []).flatMap(source => getPublicEvidenceUrl(source) ?? []);
   return urls.find((url) => !url.includes('maxvideoai.com')) ?? urls[0] ?? null;
 }
 

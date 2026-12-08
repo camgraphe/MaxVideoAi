@@ -107,9 +107,9 @@
         "speed_stability": {
           "score": null,
           "notes": {
-            "en": "Fal reported 239.9 s (Reference), 221.5 s (Edit) and 217.6 s (Extend) in 480p, with one run per mode and identical inputs for both variants. One Good Note (12 s in 720p) took 410.2 s from submission to delivery in MaxVideoAI. Reliability remains unmeasured.",
-            "fr": "Fal indique 239,9 s (Références), 221,5 s (Modifier) et 217,6 s (Prolonger) en 480p, avec un essai par mode et les mêmes entrées pour les deux variantes. Pour One Good Note (12 s en 720p), MaxVideoAI a livré la vidéo 410,2 s après l’envoi. La fiabilité reste à mesurer.",
-            "es": "Fal registró 239,9 s (Referencias), 221,5 s (Modificar) y 217,6 s (Extender) en 480p, con una ejecución por modo y las mismas entradas para ambas variantes. MaxVideoAI entregó One Good Note (12 s en 720p) 410,2 s después del envío. Falta medir la fiabilidad."
+            "en": "The launch trials recorded generation times of 239.9 s (Reference), 221.5 s (Edit) and 217.6 s (Extend) in 480p, with one run per mode and identical inputs for both variants. One Good Note (12 s in 720p) took 410.2 s from submission to delivery in MaxVideoAI. Reliability remains unmeasured.",
+            "fr": "Les essais de lancement ont relevé 239,9 s (Références), 221,5 s (Modifier) et 217,6 s (Prolonger) pour la génération en 480p, avec un essai par mode et les mêmes entrées pour les deux variantes. Pour One Good Note (12 s en 720p), MaxVideoAI a livré la vidéo 410,2 s après l’envoi. La fiabilité reste à mesurer.",
+            "es": "Las pruebas de lanzamiento registraron 239,9 s (Referencias), 221,5 s (Modificar) y 217,6 s (Extender) para la generación en 480p, con una ejecución por modo y las mismas entradas para ambas variantes. MaxVideoAI entregó One Good Note (12 s en 720p) 410,2 s después del envío. Falta medir la fiabilidad."
           }
         }
       }
@@ -200,9 +200,9 @@
         "speed_stability": {
           "score": null,
           "notes": {
-            "en": "Fal reported 127.9 s (Reference), 82.7 s (Edit) and 166.8 s (Extend). Each 480p mode used matching settings for Standard and Prime, with one run per variant. Reliability remains unmeasured.",
-            "fr": "Fal indique 127,9 s (Références), 82,7 s (Modifier) et 166,8 s (Prolonger). Dans chaque mode à 480p, les deux variantes avaient les mêmes réglages, avec une seule exécution chacune. La fiabilité reste à établir.",
-            "es": "Fal registró 127,9 s (Referencias), 82,7 s (Modificar) y 166,8 s (Extender). En cada modo a 480p se usaron los mismos ajustes para ambas variantes, con una ejecución por variante. La fiabilidad queda por evaluar."
+            "en": "The launch trials recorded generation times of 127.9 s (Reference), 82.7 s (Edit) and 166.8 s (Extend). Each 480p mode used matching inputs for Standard and Prime, with one run per variant. Reliability remains unmeasured.",
+            "fr": "Les essais de lancement ont relevé 127,9 s (Références), 82,7 s (Modifier) et 166,8 s (Prolonger) pour la génération. Dans chaque mode à 480p, les deux variantes avaient les mêmes entrées, avec un essai chacune. La fiabilité reste à mesurer.",
+            "es": "Las pruebas de lanzamiento registraron 127,9 s (Referencias), 82,7 s (Modificar) y 166,8 s (Extender) para la generación. En cada modo a 480p se usaron las mismas entradas para ambas variantes, con una ejecución por variante. Falta medir la fiabilidad."
           }
         }
       }

@@ -592,7 +592,7 @@ function normalizeSubjects(value: unknown, engineId: string, mode: CanonicalGene
     const field = `subjects[${index}]`;
     assertPlainDataObject(entry, field);
     // No voice ID is accepted until an owned, provider-scoped issuance registry exists.
-    if ('voiceId' in entry || 'voiceBinding' in entry) fail(field, 'Kling voices require verified owned fal issuance provenance; this binding is unavailable.');
+    if ('voiceId' in entry || 'voiceBinding' in entry) fail(field, 'Kling voice bindings require a voice verified for your MaxVideoAI account. Remove this binding to continue.');
     if (entry.kind === 'image') {
       assertExactFields(entry, new Set(['kind', 'frontalReferenceSlot', 'referenceSlots']), field);
       assertDenseDataArray(entry.referenceSlots, `${field}.referenceSlots`, 3);

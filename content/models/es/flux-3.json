@@ -5,7 +5,7 @@
     "title": "Generador de video con IA FLUX 3: imágenes, transición y extensión",
     "description": "Crea con FLUX 3 desde texto, imágenes o 1–10 fotogramas clave indexados, extiende un clip o usa FAST Edit con un MP4 corto compatible."
   },
-  "overview": "FLUX 3 Video ofrece texto, imagen inicial, primera y última imagen, fotogramas clave indexados y Extend nativo. FAST Edit es una operación separada sobre video de origen a 720p; no es el nivel FLUX 3 Max. Black Forest Labs es propietario de FLUX; MaxVideoAI usa estos endpoints mediante Fal.",
+  "overview": "FLUX 3 Video ofrece texto, imagen inicial, primera y última imagen, fotogramas clave indexados y Extend nativo. FAST Edit es una operación separada sobre video de origen a 720p; no es el nivel FLUX 3 Max. Black Forest Labs desarrolla FLUX.",
   "decision": {
     "modelSlug": "flux-3",
     "hero": {
@@ -100,7 +100,7 @@
       },
       {
         "title": "¿Buscas FLUX 3 Max?",
-        "body": "FLUX 3 Max es la nueva variante entrenada por fal, con vídeo desde texto, animación de imágenes, primer y último fotograma y audio generado opcional. Esta página presenta FLUX 3 estándar, que también ofrece extensión de vídeo.",
+        "body": "FLUX 3 Max es una variante posentrenada de FLUX 3 Video, con vídeo desde texto, animación de imágenes, primer y último fotograma y audio generado opcional. Esta página presenta FLUX 3 estándar, que también ofrece extensión de vídeo.",
         "cta": {
           "label": "Nuevo: descubre FLUX 3 Max",
           "href": "/es/modelos/flux-3-max"

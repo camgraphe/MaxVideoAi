@@ -74,7 +74,7 @@ export function buildComparisonExport(input: {
     ...input.specRows.map(row => `| ${escapeCell(row.label)} | ${specCell(row.left, row.sublines, row.subline)} | ${specCell(row.right, row.rightSublines, row.rightSubline)} |`),
     headings.caveat, '', `## ${headings.pricing}`, `${headings.snapshot}: ${input.priceSnapshotAt}.`,
     ...[{ name: leftName, pricing: input.leftPricing }, { name: rightName, pricing: input.rightPricing }].flatMap(({ name, pricing }) => [`### ${name}`, ...comparePriceLines(pricing, locale).map(line => `- ${line}`)]),
-    '', `## ${headings.source}`, ...input.sources.flatMap(source => [`### ${source.name}`, ...source.urls.map(url => `- ${url}`)]),
+    ...(input.sources.length > 0 ? ['', `## ${headings.source}`, ...input.sources.flatMap(source => [`### ${source.name}`, ...source.urls.map(url => `- ${url}`)])] : []),
     '', publicComparisonUrl(input.path),
   ].filter(line => line !== undefined).join('\n');
 }

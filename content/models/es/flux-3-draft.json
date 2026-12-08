@@ -5,7 +5,7 @@
     "title": "Generador de video con IA FLUX 3 Draft para pruebas rápidas",
     "description": "Crea pruebas FLUX 3 Draft a 720p desde texto o fotogramas clave, conserva Extend nativo y mejora Drafts propios emparejados elegibles con una cotización separada."
   },
-  "overview": "FLUX 3 Video Draft crea pruebas a 720p desde texto, imagen, primera/última imagen y fotogramas clave indexados y conserva Extend nativo. Enhance es una operación separada a 1080p para un Draft nativo elegible de tu cuenta con caché emparejada verificada. Un Draft completado no garantiza una caché disponible. Black Forest Labs es propietario de FLUX; MaxVideoAI usa este modelo mediante Fal.",
+  "overview": "FLUX 3 Video Draft crea pruebas a 720p desde texto, imagen, primera/última imagen y fotogramas clave indexados y conserva Extend nativo. Enhance es una operación separada a 1080p para un Draft nativo elegible de tu cuenta con caché emparejada verificada. Un Draft completado no garantiza una caché disponible. Black Forest Labs desarrolla FLUX.",
   "decision": {
     "modelSlug": "flux-3-draft",
     "hero": {

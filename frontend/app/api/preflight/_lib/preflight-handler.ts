@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isPurchaseRoutingEngine } from '@/lib/video-purchase-decision';
+import { usesCustomerVideoProjection } from '@/lib/customer-engine-catalog';
 import { customerPreflightResponse } from './customer-preflight';
 
 import { getRouteAuthContext } from '@/lib/supabase-ssr';
@@ -62,7 +62,7 @@ export function createPreflightPostHandler(dependencies: PreflightPostDependenci
       resolveUserId: async () => launchCanaryContext?.principal.userId
         ?? (await getRouteAuthContextFn(req)).userId,
     }, dependencies.mediaAwarePreflightDependencies);
-    const customerResponse = isPurchaseRoutingEngine(request.engine) || isPurchaseRoutingEngine(response.caps?.id)
+    const customerResponse = usesCustomerVideoProjection(request.engine) || usesCustomerVideoProjection(response.caps?.id)
       ? customerPreflightResponse(response) : response;
     return NextResponse.json(customerResponse, {
       status: response.ok ? 200 : response.error?.code === 'RATE_LIMITED' ? 429 : 400,

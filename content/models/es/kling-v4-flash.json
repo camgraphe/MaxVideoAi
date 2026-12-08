@@ -172,10 +172,7 @@
       "title": "Explorar ideas de prompts — Kling 4.0 Flash",
       "intro": "Un asedio en cuatro planos, creado en una sola generación. Consulta el prompt exacto y la secuencia resultante.",
       "tip": "Describe qué conservar y qué cambiar. Asigna un papel concreto a cada referencia.",
-      "guide": {
-        "label": "Leer la documentación del proveedor",
-        "href": "https://fal.ai/models/kling/v4/flash/reference-to-video"
-      },
+      "guide": null,
       "referencesTitle": "Referencias visuales originales"
     },
     "tabs": [

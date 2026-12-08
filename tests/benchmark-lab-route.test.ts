@@ -284,6 +284,7 @@ test('page builder preserves Seedance 2.5 model guide as the public source for i
     /dreamina-seedance-2-5-260628|console\.byteplus\.com/i
   );
   assert.ok(pageData.specs.every((row) => row.sourceUrl == null || /^https?:\/\//.test(row.sourceUrl)));
+  assert.doesNotMatch(JSON.stringify(pageData.specs), /\/\/(?:[^/]+\.)?fal\.(?:ai|media|run)\//i);
 
   const localizedLabels = {
     en: ['MaxVideoAI production route contract', 'Generic API mechanics'],

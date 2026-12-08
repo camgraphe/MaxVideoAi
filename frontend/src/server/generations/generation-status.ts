@@ -1,5 +1,5 @@
 import { customerPricingSnapshot } from '@/lib/customer-pricing-snapshot';
-import { isPurchaseRoutingEngine } from '@/lib/video-purchase-decision';
+import { usesCustomerVideoProjection } from '@/lib/customer-engine-catalog';
 import { projectRoutedVideoSettings, routedVideoJobMessage } from './routed-video-client-fields';
 import { readOwnedSeedanceWorkflowView } from '@/server/seedance-workflow-view';
 import { agentSeedanceWorkflowEnabled } from '@/server/agent-api/seedance-workflow';
@@ -238,7 +238,7 @@ export function mapGenerationStatusRecordToWeb(
     videoUrl: record.video_url,
     renderIds: record.render_ids,
   });
-  const routed = isPurchaseRoutingEngine(record.engine_id);
+  const routed = usesCustomerVideoProjection(record.engine_id);
   const settings = record.settings_snapshot && typeof record.settings_snapshot === 'object' ? record.settings_snapshot
     : overrides.useFallbackSettingsSnapshot !== false ? buildFallbackSettingsSnapshot(record) : undefined;
   const override = <K extends keyof GenerationStatusWebOverrides>(

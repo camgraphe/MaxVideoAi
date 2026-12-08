@@ -5,7 +5,7 @@
     "title": "Generador con IA Grok Imagine Video 1.5 y referencias",
     "description": "Descubre la nueva familia Grok para generar desde texto o imágenes de referencia, con método de prompt, límites y cotizaciones canónicas."
   },
-  "overview": "Grok Imagine Video 1.5 abre una familia nueva en MaxVideoAI. Genera desde texto o desde una hasta siete imágenes de referencia para separar identidad, entorno y estilo. xAI es propietario del modelo; Fal distribuye el endpoint usado en este lanzamiento. MaxVideoAI no presenta esta ruta como una integración directa con xAI.",
+  "overview": "Grok Imagine Video 1.5, desarrollado por xAI, genera vídeo a partir de texto o de una imagen inicial. El modo de referencias admite de una a siete imágenes para guiar la identidad, el entorno o el estilo.",
   "decision": {
     "modelSlug": "grok-imagine-video-1-5",
     "hero": {
@@ -17,7 +17,7 @@
         "una a siete imágenes",
         "funciones separadas"
       ],
-      "paragraph": "Elige Grok Imagine Video 1.5 para explorar la primera ruta Grok de MaxVideoAI, sobre todo cuando un brief puede repartir funciones entre imágenes distintas. El modo de referencias exige al menos una imagen válida y admite hasta siete fuentes. xAI posee Grok Imagine Video, mientras Fal distribuye la ejecución de esta versión.",
+      "paragraph": "Elige Grok Imagine Video 1.5 para explorar la primera ruta Grok de MaxVideoAI, sobre todo cuando un brief puede repartir funciones entre imágenes distintas. El modo de referencias exige al menos una imagen válida y admite hasta siete fuentes.",
       "primaryCta": {
         "label": "Generar con Grok 1.5",
         "href": "/app?engine=grok-imagine-video-1-5"
@@ -131,7 +131,7 @@
     },
     "meta": {
       "title": "Grok Imagine Video 1.5, nueva familia y precios",
-      "description": "Evalúa Grok 1.5 para texto y referencias múltiples con atribución a xAI, distribución por Fal, prompts estructurados y cotizaciones canónicas."
+      "description": "Evalúa Grok Imagine Video 1.5, desarrollado por xAI, para crear a partir de texto o de varias imágenes de referencia. Consulta ejemplos de prompts y precios en MaxVideoAI."
     }
   },
   "prompting": {

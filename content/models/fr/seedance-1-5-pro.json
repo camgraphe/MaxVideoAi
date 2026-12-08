@@ -162,7 +162,7 @@
       "Audio natif dans le même rendu||Générez dialogue, ambience et SFX en une passe — ou coupez l’audio pour des tests silencieux et la post"
     ],
     "specTitle": "Specs réelles — Seedance 1.5 Pro dans MaxVideoAI",
-    "specNote": "Les specs reflètent le routage Fal en production.",
+    "specNote": "Ces caractéristiques décrivent l’ancienne intégration de Seedance 1.5 Pro.",
     "specSections": [
       {
         "title": "Stabilité camera‑fixed",
@@ -351,10 +351,7 @@
       "title": "Comment écrire un bon prompt Seedance 1.5 Pro",
       "intro": "Seedance 1.5 Pro fonctionne mieux avec un sujet/action clair, une direction caméra contrôlée (souvent camera‑fixed) et des notes audio concises quand l’audio est activé.",
       "tip": null,
-      "guide": {
-        "label": "Docs Seedance 1.5 Pro",
-        "href": "https://fal.ai/models/fal-ai/bytedance/seedance/v1.5/pro/text-to-video/api"
-      },
+      "guide": null,
       "referencesTitle": "Comment prompter Seedance 1.5 Pro"
     },
     "tabs": [

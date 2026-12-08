@@ -5,7 +5,7 @@
     "title": "FLUX 3 Max | Video IA, audio y control de imágenes | MaxVideoAI",
     "description": "Crea vídeos de 5 a 20 s con FLUX 3 Max a partir de texto, imágenes o hasta 10 fotogramas clave con marcas de tiempo. Audio opcional, 720p, reescalado a 1080p y precios."
   },
-  "overview": "FLUX 3 Max es un modelo de video postentrenado por fal en colaboración con Black Forest Labs. Crea una escena desde texto, anima una imagen inicial, guía el inicio y el final o construye una secuencia con imágenes clave situadas en el tiempo. Elige de 5 a 20 segundos, audio generado opcional y salida de 720p o 1080p con reescalado.",
+  "overview": "FLUX 3 Max es una variante posentrenada de FLUX 3 Video, el modelo de vídeo de Black Forest Labs. Crea una escena desde texto, anima una imagen inicial, guía el inicio y el final o construye una secuencia con imágenes clave situadas en el tiempo. Elige de 5 a 20 segundos, audio generado opcional y salida de 720p o 1080p con reescalado.",
   "decision": {
     "modelSlug": "flux-3-max",
     "hero": {
@@ -144,10 +144,7 @@
       "title": "Cómo promptear FLUX 3 Max",
       "intro": "Escribe el cambio de la escena antes de la lista de planos. Deja que acción, reacciones y sonido marquen el ritmo. Con imágenes, describe el movimiento entre anclas visuales en lugar de rediseñarlas.",
       "tip": "Describe la progresión y los cambios de ángulo deseados. Pide un plano continuo cuando la escena lo necesite; el momento exacto de los cortes no está garantizado.",
-      "guide": {
-        "label": "Leer la guía de prompts FLUX 3 Max de fal",
-        "href": "https://fal.ai/learn/tools/flux-3-max-prompting-guide"
-      },
+      "guide": null,
       "referencesTitle": "Preparar la acción, el sonido y las imágenes de referencia"
     },
     "tabs": [
@@ -422,11 +419,11 @@
   "faqs": [
     {
       "q": "¿Qué es FLUX 3 Max?",
-      "a": "FLUX 3 Max es un modelo de video postentrenado por fal en colaboración con Black Forest Labs, basado en la familia FLUX 3 Video. En MaxVideoAI crea videos desde texto, una imagen inicial, imágenes de inicio y final o una secuencia de imágenes clave situadas en el tiempo."
+      "a": "FLUX 3 Max es una variante posentrenada de FLUX 3 Video, el modelo de vídeo de Black Forest Labs. En MaxVideoAI crea videos desde texto, una imagen inicial, imágenes de inicio y final o una secuencia de imágenes clave situadas en el tiempo."
     },
     {
       "q": "¿Puedo usar FLUX 3 Max en línea sin una clave API?",
-      "a": "Sí. Elige FLUX 3 Max en el espacio de creación web de MaxVideoAI, escribe un prompt, añade las imágenes que requiera el modo y selecciona los ajustes. Revisa la cotización y genera desde tu cuenta; no necesitas una clave API propia de fal."
+      "a": "Sí. Elige FLUX 3 Max en el espacio de creación web de MaxVideoAI, escribe un prompt, añade las imágenes que requiera el modo y selecciona los ajustes. Revisa la cotización y genera desde tu cuenta."
     },
     {
       "q": "¿FLUX 3 Max genera audio?",
@@ -442,7 +439,7 @@
     },
     {
       "q": "¿En qué se diferencia FLUX 3 Max de FLUX 3?",
-      "a": "Max es la variante de FLUX 3 Video postentrenada por fal. Esta integración de MaxVideoAI admite texto a video, imagen a video, primera y última imagen y secuencias de imágenes clave. FLUX 3 estándar también permite ampliar un video de origen; la extensión no está incluida en la integración Max."
+      "a": "Max es una variante posentrenada de FLUX 3 Video. Esta integración de MaxVideoAI admite texto a video, imagen a video, primera y última imagen y secuencias de imágenes clave. FLUX 3 estándar también permite ampliar un video de origen; la extensión no está incluida en la integración Max."
     },
     {
       "q": "¿Cuánto cuesta FLUX 3 Max?",
@@ -450,7 +447,7 @@
     },
     {
       "q": "¿Qué velocidad tiene FLUX 3 Max?",
-      "a": "En la comparación publicada por fal, generar un clip de 10 segundos en 16:9 y 720p tardó 12,45 segundos. Es una prueba del proveedor, no un tiempo de entrega medido en MaxVideoAI. La espera también depende de los ajustes, la cola y el procesamiento."
+      "a": "El proveedor registró 12,45 segundos de generación para un clip de 10 segundos en 16:9 y 720p. El tiempo total en MaxVideoAI también depende de los ajustes, la cola y el procesamiento."
     },
     {
       "q": "¿Qué muestran las evaluaciones independientes?",
@@ -458,7 +455,7 @@
     },
     {
       "q": "¿Cómo se estiman las puntuaciones de MaxVideoAI?",
-      "a": "Estimación editorial del 20 de octubre de 2026: las once notas se basan en ejemplos públicos seleccionados por fal, controles y precios documentados, con Artificial Analysis como contexto de preferencia global. No ejecutamos una batería de pruebas controladas de MaxVideoAI. La confianza varía por criterio; la sincronización labial y la fiabilidad de entrega tienen pruebas limitadas. El 8,7/10 global es una estimación editorial, no una conversión de Elo."
+      "a": "Estimación editorial del 20 de octubre de 2026. Las once notas se basan en ejemplos públicos seleccionados y en la documentación de ajustes y precios. Artificial Analysis aporta contexto sobre las preferencias generales. El 8,7/10 global procede de la revisión editorial. Las pruebas examinadas no incluyen ensayos controlados de MaxVideoAI y ofrecen pocos datos sobre sincronización labial y fiabilidad de entrega."
     },
     {
       "q": "¿Dónde encuentro prompts y ejemplos de FLUX 3 Max?",
@@ -546,10 +543,6 @@
       "briefLabel": "La edición",
       "limitsLabel": "Antes de crear",
       "inspectLabel": "Qué observar",
-      "source": {
-        "label": "Referencia del modelo",
-        "href": "https://fal.ai/learn/tools/flux-3-max-prompting-guide"
-      },
       "promptNote": "Prompt original de este ejemplo público. Reutilizar abre Create para revisarlo, sin iniciar una generación.",
       "imageDetailsLabel": "Sobre la imagen inicial"
     },
@@ -597,18 +590,10 @@
       "note": "Las posiciones usan índices: a 24 fps, 8 segundos son el fotograma 192. Añade un índice único por imagen, de 0 a duración × 24 inclusive. Los keyframes guían estados visuales; no garantizan cortes ni montaje exactos.",
       "action": "Crear con keyframes",
       "mode": "ref2v",
-      "source": {
-        "label": "Fuente: fal · keyframes temporizados",
-        "href": "https://fal.ai/models/blackforestlabs/flux-3-max/keyframes-to-video/api"
-      },
       "workspacePreview": {
         "alt": "Editor de keyframes FLUX 3 Max en Create, con tres imágenes en los fotogramas 0, 192 y 384.",
         "caption": "En Create · Tres imágenes de referencia situadas a los 0, 8 y 16 segundos."
       }
-    },
-    "benchmarkSource": {
-      "label": "Velocidad de generación medida por fal",
-      "href": "https://fal.ai/blog/introducing-flux-3-max-by-fal"
     },
     "specsReviewedAt": "2026-11-17",
     "capabilities": {

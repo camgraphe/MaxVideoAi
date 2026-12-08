@@ -151,7 +151,7 @@
       "Pensé pour la prod||Gardez le son pour les tests, ou coupez et finissez en post."
     ],
     "specTitle": "Specs réelles — LTX 2 dans MaxVideoAI",
-    "specNote": "Les specs reflètent le routage Fal en production.",
+    "specNote": "Les caractéristiques reflètent les options actuellement proposées sur MaxVideoAI.",
     "specSections": [
       {
         "title": "Polish de production",

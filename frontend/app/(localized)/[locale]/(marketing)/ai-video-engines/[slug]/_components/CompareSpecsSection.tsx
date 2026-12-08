@@ -130,12 +130,12 @@ export function CompareSpecsSection({
         </p>
       ) : null}
 
-      <div className="compare-spec-sources">
-        <p>{activeLocale === 'fr' ? 'Capacités disponibles dans MaxVideoAI. Sources fournisseur ci-dessous ; leur date de vérification n’est pas consignée ici.' : activeLocale === 'es' ? 'Capacidades disponibles en MaxVideoAI. Fuentes del proveedor abajo; su fecha de verificación no se registra aquí.' : 'Capabilities available in MaxVideoAI. Provider sources below; their verification dates are not recorded here.'}</p>
+      {sources.length > 0 && <div className="compare-spec-sources">
+        <p>{activeLocale === 'fr' ? 'Documentation des capacités disponibles dans MaxVideoAI.' : activeLocale === 'es' ? 'Documentación de las capacidades disponibles en MaxVideoAI.' : 'Documentation for the capabilities available in MaxVideoAI.'}</p>
         {sources.map(source => <p key={source.name}><strong>{source.name}: </strong>{formatSourceEntries(source.urls).map((entry, index) => <span key={`${index}-${entry.label}`}>
           {index > 0 ? ' · ' : ''}{entry.href ? <a href={entry.href} target="_blank" rel="noopener noreferrer">{entry.label}</a> : <span>{entry.label}</span>}
         </span>)}</p>)}
-      </div>
+      </div>}
       </details>
 
       {pageOverride?.primaryLinks?.length ? (

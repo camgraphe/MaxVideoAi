@@ -5,7 +5,7 @@
     "title": "LTX 2.5 Pro AI Video Generator for Production Work",
     "description": "Choose LTX 2.5 Pro for current production-focused text, image and source-audio video, with exact workflow limits, prompt guidance and canonical pricing."
   },
-  "overview": "LTX 2.5 Pro is the current default production route for the LTX family. It supports text-to-video, image-to-video and a separate source-audio-driven workflow at 720p or 1080p. Lightricks owns LTX, while MaxVideoAI distributes these endpoints through Fal for the launch.",
+  "overview": "LTX 2.5 Pro is the current default production route for the LTX family. It supports text-to-video, image-to-video and a separate source-audio-driven workflow at 720p or 1080p. LTX is developed by Lightricks.",
   "decision": {
     "modelSlug": "ltx-2-5-pro",
     "hero": {

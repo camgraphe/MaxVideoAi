@@ -43,7 +43,7 @@ test('FLUX 3 Max factual specs and the same derived editorial score reach the be
   assert.equal(spec.maxDuration, '20s');
   assert.equal(spec.maxResolution, '1080p (upscaled from 720p)');
   assert.equal(spec.sourceKind, 'route-contract');
-  assert.equal(spec.mechanicsUrl, 'https://fal.ai/models/blackforestlabs/flux-3-max/text-to-video/api');
+  assert.equal(spec.mechanicsUrl, null);
   const score = page.scores.find((row) => row.modelSlug === 'flux-3-max');
   assert.ok(score);
   assert.equal(score.overall, 8.7);

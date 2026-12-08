@@ -179,7 +179,7 @@
       "Shot type pour une couverture plus rapide||Choisissez shot_type selon l’intention : “intelligent” pour couverture auto, “customize” pour un contrôle strict"
     ],
     "specTitle": "Specs réelles — Kling 3 Pro dans MaxVideoAI",
-    "specNote": "Les specs reflètent le routage Fal en production.",
+    "specNote": "Les caractéristiques reflètent les options actuellement proposées sur MaxVideoAI.",
     "specSections": [
       {
         "title": "Contrôle multi‑plans",
@@ -368,10 +368,7 @@
       "title": "Comment prompter Kling 3 Pro pour le multi-plan",
       "intro": "Kling 3 Pro récompense un prompting de type storyboard avec multi_prompt, ancres Kling Elements réutilisables, image de fin optionnelle et cues audio natives très courtes. Pensez comme un chef de plan, pas comme un romancier.",
       "tip": null,
-      "guide": {
-        "label": "Guide de prompting Kling 3.0",
-        "href": "https://blog.fal.ai/kling-3-0-prompting-guide/"
-      },
+      "guide": null,
       "referencesTitle": "Comment Kling 3 Pro utilise les plans et références"
     },
     "tabs": [

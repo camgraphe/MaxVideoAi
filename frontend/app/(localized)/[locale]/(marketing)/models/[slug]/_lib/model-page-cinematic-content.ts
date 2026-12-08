@@ -38,7 +38,7 @@ const heroSchema = z.object({
     kind: z.enum(['draft', 'keyframes']), eyebrow: text, title: text, intro: text,
     steps: z.array(z.object({ label: text, body: text }).strict()).length(3),
     note: text, action: text, mode: z.enum(['t2v', 'ref2v']),
-    source: z.object({ label: text, href: z.string().url() }).strict(),
+    source: z.object({ label: text, href: z.string().url() }).strict().optional(),
     workspacePreview: z.object({ alt: text, caption: text }).strict(),
     draftPreview: z.object({
       draftLabel: text, draftLocation: text, draftHint: text,

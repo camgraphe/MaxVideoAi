@@ -5,7 +5,7 @@
     "title": "Générateur vidéo IA LTX 2.5 Fast pour itérer vite",
     "description": "Utilisez LTX 2.5 Fast pour itérer depuis un texte, une image ou un son source, avec limites pratiques, conseils de prompt et devis canoniques."
   },
-  "overview": "LTX 2.5 Fast est la route actuelle orientée vitesse pour l'exploration visuelle, les tests de mouvement et les brouillons de la famille LTX. Lightricks possède LTX ; MaxVideoAI distribue cette intégration de lancement via Fal. Le modèle propose des workflows distincts de texte vers vidéo, image vers vidéo et audio vers vidéo.",
+  "overview": "LTX 2.5 Fast est la route actuelle orientée vitesse pour l'exploration visuelle, les tests de mouvement et les brouillons de la famille LTX. LTX est développé par Lightricks. Le modèle propose des workflows distincts de texte vers vidéo, image vers vidéo et audio vers vidéo.",
   "decision": {
     "modelSlug": "ltx-2-5-fast",
     "hero": {
