@@ -281,15 +281,32 @@ export function AudioOptionsSection({
         ) : null}
       </div>
 
-      <details className="group mt-4 rounded-[10px] border border-hairline bg-bg">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3">
-          <span className="inline-flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <UIIcon icon={SlidersHorizontal} size={16} />
-            {copy.controls.advanced.title}
-          </span>
-          <ChevronDown className="h-4 w-4 text-text-muted transition group-open:rotate-180" aria-hidden />
-        </summary>
-        <div className="grid gap-3 border-t border-hairline p-4 md:grid-cols-2">
+      {showMusicToggle ? (
+        <section className="mt-4 rounded-[10px] border border-hairline bg-bg px-4 py-3" aria-label={copy.controls.soundtrackContents.title}>
+          <p className="text-sm font-semibold text-text-primary">{copy.controls.soundtrackContents.title}</p>
+          <ul className="mt-2 flex flex-wrap gap-2 text-xs">
+            {[
+              copy.controls.soundtrackContents.effects,
+              musicEnabled ? copy.controls.soundtrackContents.musicOn : copy.controls.soundtrackContents.musicOff,
+              showVoiceFields ? copy.controls.soundtrackContents.voiceOn : copy.controls.soundtrackContents.voiceOff,
+              copy.controls.soundtrackContents.sourceDialogueOff,
+              copy.controls.soundtrackContents.singingOff,
+            ].map((label, index) => (
+              <li
+                key={label}
+                className={index === 0
+                  ? 'rounded-full border border-hairline bg-surface px-2.5 py-1 font-semibold text-text-primary'
+                  : 'rounded-full border border-hairline bg-surface px-2.5 py-1 text-text-secondary'}
+              >
+                {label}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {showMusicToggle || showExportToggle ? (
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
           {showMusicToggle ? (
             <ToggleRow
               label={copy.controls.musicToggle.label}
@@ -306,6 +323,18 @@ export function AudioOptionsSection({
               onChange={onExportAudioFileChange}
             />
           ) : null}
+        </div>
+      ) : null}
+
+      <details className="group mt-4 rounded-[10px] border border-hairline bg-bg">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3">
+          <span className="inline-flex items-center gap-2 text-sm font-semibold text-text-primary">
+            <UIIcon icon={SlidersHorizontal} size={16} />
+            {copy.controls.advanced.title}
+          </span>
+          <ChevronDown className="h-4 w-4 text-text-muted transition group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="border-t border-hairline p-4">
           <div className="rounded-[10px] border border-hairline bg-surface px-4 py-3">
             <p className="text-sm font-semibold text-text-primary">{copy.controls.providerStack}</p>
             <p className="mt-1 text-sm text-text-secondary">{resolveProviderLabel(copy, pack)}</p>

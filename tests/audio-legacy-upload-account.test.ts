@@ -11,6 +11,18 @@ const bundle = build({
     import{useAudioSourceMediaHandlers}from'./frontend/app/(core)/(workspace)/app/audio/_hooks/useAudioSourceMediaHandlers';
     import{DEFAULT_AUDIO_WORKSPACE_COPY as copy}from'./frontend/app/(core)/(workspace)/app/audio/copy';
     import AudioWorkspace from './frontend/app/(core)/(workspace)/app/audio/AudioWorkspace';
+    import { AudioOptionsSection } from './frontend/app/(core)/(workspace)/app/audio/_components/audio-options-section';
+    function SoundtrackOptions() {
+      const [music, setMusic] = useState(false);
+      const [voice, setVoice] = useState(false);
+      return <>
+        <button onClick={() => setVoice(true)}>Include voice-over</button>
+        <AudioOptionsSection copy={copy} pack={voice ? 'cinematic_voice' : 'cinematic'}
+          showMusicToggle musicEnabled={music} onMusicEnabledChange={setMusic}
+          showVoiceFields={voice} seedAudioOutputFormatOptions={[]} seedAudioSampleRateOptions={[]}
+          seedAudioSpeedOptions={[]} seedAudioVolumeOptions={[]} seedAudioPitchOptions={[]} />
+      </>;
+    }
     window.IS_REACT_ACT_ENVIRONMENT=true;
     function Fixture({userId}){
       const[voice,setVoiceSample]=useState({url:'/saved.wav',name:'Saved voice'});
@@ -20,7 +32,7 @@ const bundle = build({
       return <><input type="file" ref={voiceInputRef} onChange={e=>void handlers.handleVoiceFileSelect(e.target.files)}/><button onClick={handlers.handleClearVoiceSample??(()=>setVoiceSample(null))}>Remove</button><output data-busy={busy}>{voice?.name}</output><aside>{notice}</aside></>;
     }
     const root=createRoot(document.getElementById('root'));
-    window.fx={act,render:owner=>root.render(<Fixture key={owner} userId={owner}/>),renderWorkspace:()=>root.render(<AudioWorkspace/>),unmount:()=>root.unmount()};
+    window.fx={act,render:owner=>root.render(<Fixture key={owner} userId={owner}/>),renderWorkspace:()=>root.render(<AudioWorkspace/>),renderOptions:()=>root.render(<SoundtrackOptions/>),unmount:()=>root.unmount()};
   ` },
   bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic', tsconfig: 'frontend/tsconfig.json',
   define: { 'process.env.NODE_ENV': '"test"' },
@@ -29,11 +41,11 @@ const bundle = build({
     const mocks = {
       'next/navigation': `export const useSearchParams=()=>new URLSearchParams();export const usePathname=()=>'/app/audio';export const useRouter=()=>({replace:url=>{window.lastNavigation=url}});`,
       '@/hooks/useRequireAuth': `export const useRequireAuth=()=>({user:{id:'A'},loading:false});`,
-      '@/lib/i18n/I18nProvider': `export const useI18n=()=>({locale:'en',t:(_key,fallback)=>fallback});`,
-      '@/components/ui/Button': `export const ButtonLink=()=>null;`,
+      '@/lib/i18n/I18nProvider': `export const useI18n=()=>({locale:'en',t:(_key,fallback)=>fallback});export const useOptionalI18n=useI18n;`,
+      '@/components/ui/Button': `import React from 'react';export const ButtonLink=()=>null;export const Button=React.forwardRef((props,ref)=><button ref={ref} {...props}/>);`,
       './AudioLatestRendersRail': `export default()=>null;`,
       './_components/audio-generated-video-picker': `export const AudioGeneratedVideoPickerModal=()=>null;`,
-      './_components/audio-workspace-composer-surface': `import React from'react';export const AudioWorkspaceComposerSurface=p=><><input type="file" ref={p.voiceInputRef} onChange={e=>void p.onVoiceFileSelect(e.target.files)}/><button onClick={()=>p.handlePackChange('voice_only')}>Voice</button><button onClick={()=>p.handlePackChange('music_only')}>Music</button><button onClick={()=>p.handleSelectLatestJob('saved-job')}>History</button><output data-busy={p.isUploadingVoice}>{p.voiceSample?.name}</output></>;`,
+      './_components/audio-workspace-composer-surface': `import React from'react';export const AudioWorkspaceComposerSurface=p=><><input type="file" ref={p.voiceInputRef} onChange={e=>void p.onVoiceFileSelect(e.target.files)}/><button onClick={()=>p.handlePackChange('voice_only')}>Voice</button><button onClick={()=>p.handlePackChange('music_only')}>Music</button><button onClick={()=>p.handleSelectLatestJob('saved-job')}>History</button><output data-busy={p.isUploadingVoice} data-pack={p.pack} data-music={p.musicEnabled} data-export-audio={p.exportAudioFile}>{p.voiceSample?.name}</output></>;`,
       './_hooks/useAudioActiveJobPolling': `export const useAudioActiveJobPolling=()=>{};`,
       './_hooks/useAudioGenerationRunner': `export const useAudioGenerationRunner=()=>({generate(){},quote:null,canSubmit:false});`,
       './_hooks/useAudioGeneratedVideos': `export const useAudioGeneratedVideos=()=>({generatedVideos:[],generatedVideosError:null,isGeneratedVideosLoading:false});`,
@@ -87,6 +99,33 @@ test('the existing soundtrack voice picker uses the owned transport and displays
     assert.ok(f.requests[0].init.signal);
     assert.equal(f.w.document.querySelector('output').textContent, 'Uploaded voice');
     assert.equal(f.w.document.querySelector('output').dataset.busy, 'false');
+  } finally { await f.close(); }
+});
+
+test('opening Soundtrack a video defaults to synchronized sound effects with a separate audio file', async () => {
+  const f = await fixture();
+  try {
+    await f.w.fx.act(async () => f.w.fx.renderWorkspace());
+    const output = f.w.document.querySelector('output');
+    assert.equal(output.dataset.pack, 'cinematic');
+    assert.equal(output.dataset.music, 'false');
+    assert.equal(output.dataset.exportAudio, 'true');
+  } finally { await f.close(); }
+});
+
+test('the soundtrack controls summarize the selected music and voice-over plus the effects exclusions', async () => {
+  const f = await fixture();
+  try {
+    await f.w.fx.act(async () => f.w.fx.renderOptions());
+    const contents = () => [...f.w.document.querySelectorAll('[aria-label="Render contents"] li')].map(item => item.textContent);
+    assert.deepEqual(contents(), [
+      'Synchronized effects', 'Music off', 'No voice-over', 'Source dialogue excluded', 'Singing excluded from effects',
+    ]);
+    await f.w.fx.act(async () => f.w.document.querySelector('input[type="checkbox"]').click());
+    await f.w.fx.act(async () => f.w.document.querySelector('button').click());
+    assert.deepEqual(contents(), [
+      'Synchronized effects', 'Music on', 'Voice-over added', 'Source dialogue excluded', 'Singing excluded from effects',
+    ]);
   } finally { await f.close(); }
 });
 

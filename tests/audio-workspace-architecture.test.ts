@@ -306,8 +306,8 @@ test('audio workspace keeps music and cinematic modes while adding Seed Audio vo
     },
     {
       id: 'cinematic',
-      label: 'Cinematic',
-      description: 'SFX + optional background music.',
+      label: 'Synchronized effects',
+      description: 'Sound effects synchronized to your video.',
     },
     {
       id: 'cinematic_voice',

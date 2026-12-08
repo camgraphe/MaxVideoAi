@@ -164,6 +164,19 @@ test('image-only Studio refuses a video upload before network work',async()=>{
   }finally{await view.close();}
 });
 
+test('Studio can reimport generated M4A audio directly from a local file', async () => {
+  const view = await mount();
+  try {
+    const uploaded = { ...asset(1, 'audio'), url: 'https://example.com/foley.m4a' };
+    view.queue({ ok: true, payload: { ok: true, asset: uploaded } });
+    await act(async () => view.state.upload([view.file('foley.m4a', 'audio/mp4')]));
+    assert.deepEqual(view.requests.map(request => request.url), ['/api/uploads/audio']);
+    assert.equal(view.state.references[0]?.assetId, uploaded.assetId);
+    assert.equal(view.state.references[0]?.kind, 'audio');
+    assert.equal(view.state.error, null);
+  } finally { await view.close(); }
+});
+
 test('Studio drop imports a MOV larger than the function body limit and retains its measured identity',async()=>{
   const upload=chunkedVideoUploadFixture();
   const view=await mount([],true,true,upload.request);

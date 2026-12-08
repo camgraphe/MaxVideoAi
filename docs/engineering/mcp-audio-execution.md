@@ -45,7 +45,80 @@ and deployment require the owner's explicit approval. No configuration was chang
 by this local implementation.
 
 Tests: `mcp-audio-site-runtime.test.ts`, existing Audio service/reservation tests,
-and the unchanged durable dispatch/worker suites for backward compatibility.
+and the durable dispatch/worker suites for backward compatibility.
+
+## Worker qualification for disconnect recovery
+
+The site confirmation waits for the full execution and HTTP response audit. A
+host can close its transport while the job continues and is saved. The worker
+mode commits the wallet debit, quote claim, job and dispatch together. The
+confirmation then returns the job ID and status while the external worker
+executes the reservation. After reconnect, use `get_generation_status` with that
+ID and follow its retry interval. If the ID was lost, use
+`list_recent_generations` with `surface: "audio"` or recover the original job by
+replaying the identical already-approved quote with the same OAuth client.
+
+The Fal Audio adapter uses one queue POST for each paid provider stage. It then
+reads status and result with the acknowledged request ID. A definitive provider
+rejection follows the exact-refund path. A lost or ambiguous acknowledgment, an
+inconclusive result read, or an expired Fal wait budget in durable mode leaves
+the paid dispatch for reconciliation. The worker never reclaims a processing
+dispatch. A crash or an unrecorded Fal acknowledgment can require operator
+lookup on the provider account. A client disconnect alone does not require
+operator intervention while the worker remains healthy.
+
+Run the local rehearsal from the reviewed checkout. The command provisions
+disposable PostgreSQL 17 and uses provider and media fixtures:
+
+```bash
+node scripts/run-postgres-tests.mjs pnpm exec tsx --tsconfig frontend/tsconfig.json --test \
+  tests/audio-generation-dispatch-postgres.test.ts tests/audio-reserved-execution-postgres.test.ts \
+  tests/mcp-audio-services-postgres.test.ts tests/mcp-audio-site-runtime.test.ts
+```
+
+The regression covers a 75-second simulated ElevenLabs SFX run and a 60-second
+connector cutoff. It sends MCP requests through the directory profile, then
+recovers the same job from a fresh connection, including its original Audio
+link. It checks a single provider call and a single wallet debit for the test
+quote. The Fal 503 case exercises the worker's real provider adapter and checks
+one POST, one charge and a dispatch awaiting reconciliation.
+
+For an authorized isolated environment with an existing application schema:
+
+1. Verify the app and consumer point to the same test database. Check the
+   installed quote scope and wallet schema, including the unique job ID and
+   charge index. Apply only the reviewed pending dispatch migration with the
+   test database's direct connection:
+
+   ```bash
+   psql --dbname "${AUDIO_TEST_DATABASE_URL:?Set the direct test database URL}" \
+     -X --set=ON_ERROR_STOP=1 --single-transaction \
+     --file=neon/migrations/100_audio_generation_dispatch.sql
+   ```
+
+   Verify `to_regclass('public.audio_generation_dispatch')` and table privileges
+   for the app and worker roles. The app needs to insert and read dispatches.
+   The worker needs to read and update them. Keep the table private.
+2. Verify a known-empty queue with `pnpm audio-generation:worker:once`. Start the
+   persistent consumer with `pnpm audio-generation:worker` from the same
+   candidate revision using Node 22, FFmpeg and ffprobe. Use the test wallet,
+   storage and provider bindings. The timeline worker image can supply the
+   runtime with an explicit Audio command. Check the consumer's supervision and
+   allow a running job to drain on shutdown.
+3. Keep the existing OAuth, paid generation and Audio publication gates. With
+   the consumer ready, select `MCP_AUDIO_EXECUTION_MODE=worker`,
+   `MCP_AUDIO_EXTENDED_ENABLED=true` and `AUDIO_GENERATION_WORKER_ENABLED=true` on
+   the MCP runtime. Prepare and approve a fixture quote in the new catalogue
+   revision. Verify prompt receipt of the ID, one queue row, a single charge at
+   the quoted amount, and an owned playable result after reconnecting.
+4. To suspend directory Audio admission, close its Audio gate while retaining
+   paid generation status and recent-job reads. For a return to the site mode,
+   keep the consumer running until previously queued work drains. Preserve the
+   dispatch table and defer stale processing or ambiguous rows to reconciliation.
+   An unused quote from the previous mode requires a fresh quote and approval.
+
+The local rehearsal qualifies the transaction and recovery contract. Hosted
+Codex Apps behavior and deployment of the consumer require separate evidence.
 
 ## Private source media
 

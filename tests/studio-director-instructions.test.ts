@@ -94,6 +94,15 @@ test('director sends creative purpose, current help and live quote rules with it
       assert.match(instructions,/reviewStatus/);
       assert.match(instructions,/Vary.*shot.*subject.*continuity/);
       assert.match(instructions,/MaxVideoAI.*quote/i);
+      const audioTool = params.tools?.find((tool) => tool.type === 'function' && tool.name === 'audio_prepare');
+      if (enabled) {
+        assert.ok(audioTool?.type === 'function');
+        assert.match(audioTool.description ?? '', /excludes source dialogue and singing/);
+        assert.match(audioTool.description ?? '', /music and scripted voice-over as separate options/);
+        assert.match(audioTool.description ?? '', /text-only exclusions in the exact prompt/);
+      } else {
+        assert.equal(audioTool, undefined);
+      }
       assert.match(instructions,/competitor|provider prices/i);
       assert.match(instructions,/Projects opens/);
       assert.doesNotMatch(instructions,/My projects/);

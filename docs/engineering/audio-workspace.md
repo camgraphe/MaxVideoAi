@@ -2,6 +2,40 @@
 
 Audio owns standalone voice, instrumental music, songs, punctual sound effects and continuous ambiences. Studio owns placement, timeline and persistence; Toolbox owns transformations. Provider routes are technical adapters, not additional public model identities. No model registry publication changes are part of this work.
 
+## SFX provider migration — 2026-12-08
+
+The existing Audio, Studio and MCP packs share the SFX provider identities in
+`src/lib/audio-generation.ts`. Text effects use ElevenLabs SFX v3 for 3–30 seconds
+with a 450-character prompt limit at quote preparation. The adapter sends the
+description directly, with prompt influence 0.7 and looping off, and preserves
+the returned MP3. Cinematic and Cinematic + Voice use Mirelo SFX 2.0 for the
+existing 3–10-second owned-video workflow. A supplied description is sent
+directly. The mood and intensity supply the description when it is empty.
+[ElevenLabs schema](https://fal.ai/models/elevenlabs/sound-effects/v3/api) ·
+[Mirelo schema](https://fal.ai/models/mirelo-ai/sfx2.0/video-to-audio/api).
+
+Cinematic requests one WAV sample with `preserve_speech: false` and
+`return_speech: false`. It reads the single track in `audio[]`. The app retains
+the existing mux and optional separate AAC/M4A export. The source remains an
+owned reference. Execution uses a temporary read grant and refreshes the read
+grant for final muxing. Lyria music and generated narration are still explicit
+separate layers. The original source track stays with the original video.
+
+New quotes use $0.002/s for ElevenLabs and $0.015/s per Mirelo sample, the
+standard Mirelo rate effective December 14. The versioned policy applies the
+existing 3× coefficient and applies the upward $0.05 increment once to the
+whole quote. At eight seconds, effects-only quotes are $0.05 and $0.40 under the
+default policy. fal's Mirelo 1.5 retirement is December 15.
+[Standard Mirelo rate](https://fal.ai/models/mirelo-ai/sfx2.0/video-to-audio) ·
+[Retirement notice](https://fal.ai/models/mirelo-ai/sfx-v1.5/video-to-audio).
+
+The quote revision and input key identify the new SFX route. Pending runs
+execute the provider recorded at reservation. Legacy runs retain the earlier
+payloads and quote keys, and historical pricing audits retain the rates of
+their scenarios. Existing completed outputs remain readable. Drain accepted
+Mirelo 1.5 jobs before retirement. If a legacy provider rejects the run, the
+existing failure and refund path applies.
+
 ## Generated audio reused as a reference — 2026-10-20
 
 `persistOriginalAudio` preserves the original MP3 bytes and measured duration. Library copies use the probed audio MIME to name their storage object: `audio/mpeg` means `.mp3`, not `.mpeg`. Display labels such as `Voice.v2` do not supply an audio file extension. The copy remains a distinct owned object with the same bytes; its exact stored URL is what reference resolution, quote preparation and paid submission retain.

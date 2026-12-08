@@ -1,3 +1,21 @@
+## 8 December 2026 — Synchronized sound effects
+
+The direct and ChatGPT directory profiles use the existing Audio tools.
+Discover the current variant through `list_audio_capabilities`. Use a video-backed
+mode with an owned `source_video` when effects need to follow the picture.
+When supported, `musicEnabled=false` prepares effects without music and
+`exportAudioFile=true` requests a separate file. Describe the excluded source dialogue and singing and
+show any selected music or generated voice-over. Present the exact quote before
+confirmation and use the existing status and library tools for recovery.
+
+Only the `prepare_audio_generation` description changes the offline policy
+fingerprint to `642e45fc725c00467663fa83f4eb3aec6cfaf52d95c7472c22553e9cf41cf943`.
+Removing the two added sentences reproduces the previous fingerprint. The 70 curated
+decisions and 39 policy checks retain their fixture contract. The metadata
+collector measured 1,544 UTF-8 bytes for instructions and 1,300 for the direct
+Audio preparation description. The maximum over its 18 descriptions is 1,969
+bytes. Local SDK discovery checks the guidance on both profiles.
+
 ## 7 December 2026 — HappyWan catalog and reference capacity
 
 HappyWan and HappyWan Prime use the existing authenticated catalog and

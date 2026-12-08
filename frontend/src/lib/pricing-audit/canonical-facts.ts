@@ -129,6 +129,7 @@ export function buildCanonicalPricingFacts(scenario: PricingAuditScenario, histo
     const facts = buildAudioVendorCostFacts({
       pack: String(scenario.input.pack) as AudioPackId,
       wholeCentEstimate: historical,
+      historicalSoundDesign: historical,
       durationSec: scenario.durationSec ?? 3,
       script: scenario.mode === 'voice_only' || scenario.mode === 'cinematic_voice' ? 'Audit voice script' : undefined,
     });

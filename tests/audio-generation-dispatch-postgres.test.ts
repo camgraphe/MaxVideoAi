@@ -5,21 +5,36 @@ import test from 'node:test';
 import { spawn, spawnSync } from 'node:child_process';
 import { setTimeout } from 'node:timers/promises';
 
+import { AUDIO_SFX_MODEL_ID } from '../frontend/src/lib/audio-generation';
 import { getDb, type QueryExecutor } from '../frontend/src/lib/db';
+import { ENV } from '../frontend/src/lib/env';
+import { MCP_OPENAI_DIRECTORY_RESOURCE_URL } from '../frontend/src/lib/mcp-host-routing';
 import { loadPricingPolicyOverridesWithExecutor } from '../frontend/src/lib/pricing-rule-store';
 import { prepareAudioRun } from '../frontend/src/server/audio/prepare-audio';
 import type { ReservedAudioRun } from '../frontend/src/server/audio/audio-run-reservation';
-import { completeAudioJob, failAudioJob } from '../frontend/src/server/audio/audio-generate-jobs';
+import { completeAudioJob, failAudioJob, updateAudioJob } from '../frontend/src/server/audio/audio-generate-jobs';
 import { refundAudioCharge } from '../frontend/src/server/audio/audio-generate-receipts';
-import { listAudioCapabilities } from '../frontend/src/server/agent-api/audio-capabilities';
+import { generateSoundDesignTrack } from '../frontend/src/server/audio/providers/sound-design';
+import { listAudioCapabilities, listMcpAudioCapabilities } from '../frontend/src/server/agent-api/audio-capabilities';
+import { createMcpAudioExecutionDependencies } from '../frontend/src/server/agent-api/audio-execution';
 import { createPrepareAudioGenerationService, createPrepareAudioGenerationForActorService } from '../frontend/src/server/agent-api/prepare-audio-generation';
-import { createConfirmAudioGenerationService, createConfirmAudioGenerationForActorService } from '../frontend/src/server/agent-api/confirm-audio-generation';
+import { createConfirmAudioGenerationService, createConfirmAudioGenerationForActorService, type AudioGenerationConfirmation } from '../frontend/src/server/agent-api/confirm-audio-generation';
+import type { AgentGenerationRecovery, AgentGenerationRecoveryPage } from '../frontend/src/server/agent-api/generation-status';
 import type { AgentPrincipal } from '../frontend/src/server/agent-api/principal';
+import { handleMcpHttpRequest } from '../frontend/src/server/mcp/http-handler';
+import { createDefaultMaxVideoAiMcpServices } from '../frontend/src/server/mcp/server';
 import { createPaidGenerationTestSchema, startDisposablePostgres } from './helpers/disposable-postgres';
 
 const capabilities = () => listAudioCapabilities({ FAL_KEY: 'fixture-provider-configuration' });
 const request = { surface: 'audio' as const, engineId: 'audio-sfx-only', mode: 'sfx_only' as const,
   prompt: 'A quiet door closes', settings: { durationSec: 8 } };
+const mcpConfig = {
+  apiHost: 'api.maxvideoai.com',
+  resourceUrl: 'https://api.maxvideoai.com/mcp',
+  protectedResourceMetadataUrl: 'https://api.maxvideoai.com/.well-known/oauth-protected-resource/mcp',
+  accountUrl: 'https://maxvideoai.com/account/connections',
+};
+const mcpCapabilities = { paidGeneration: true, referenceUploads: false, audioGeneration: true };
 
 test('Audio dispatch reserves and runs at most once against durable PostgreSQL state', { timeout: 90_000 }, async t => {
   const repository = await import('../frontend/src/server/audio/dispatch-repository').catch(() => null);
@@ -50,13 +65,13 @@ test('Audio dispatch reserves and runs at most once against durable PostgreSQL s
   };
   const prepare = createPrepareAudioGenerationService('https://maxvideoai.com', prepareDependencies);
   let identityIndex = 100;
-  const seed = async () => {
+  const seed = async (prepareQuote = prepare) => {
     const suffix = String(identityIndex++);
     const principal: AgentPrincipal = { userId: `00000000-0000-4000-8000-${suffix.padStart(12, '0')}`,
       clientId: `dispatch-client-${suffix}`, authMethod: 'oauth', emailVerified: true };
     await pg.pool.query("INSERT INTO profiles VALUES($1,'usd')", [principal.userId]);
     await pg.pool.query("INSERT INTO app_receipts(user_id,type,amount_cents,currency) VALUES($1,'topup',1000,'USD')", [principal.userId]);
-    const quote = await prepare(request, principal);
+    const quote = await prepareQuote(request, principal);
     return { principal, quote };
   };
   const confirm = (enqueueRun = repository!.enqueueAudioDispatch) => createConfirmAudioGenerationService('https://maxvideoai.com', {
@@ -111,6 +126,150 @@ test('Audio dispatch reserves and runs at most once against durable PostgreSQL s
     assert.equal(replay.jobId, item.jobId);
     assert.equal((await pg.pool.query('SELECT state FROM mcp_generation_quotes WHERE quote_id=$1', [item.quote.quoteId])).rows[0].state, 'accepted');
   });
+
+  for (const mode of ['site', 'worker'] as const) {
+    await t.test(`${mode} MCP confirmation recovers a 75-second sound effects job after a 60-second transport cutoff`, { timeout: 10_000 }, async t => {
+      const directoryEnv = {
+        NODE_ENV: 'production',
+        VERCEL_ENV: 'production',
+        VERCEL_TARGET_ENV: 'production',
+        MCP_OPENAI_DIRECTORY_ENABLED: 'true',
+        MCP_OPENAI_DIRECTORY_DEPLOYMENT_PROFILE: 'shared-production',
+      };
+      const previousEnv = Object.fromEntries(Object.keys(directoryEnv).map(key => [key, process.env[key]]));
+      Object.assign(process.env, directoryEnv);
+      t.after(() => {
+        for (const [key, value] of Object.entries(previousEnv)) {
+          if (value === undefined) delete process.env[key];
+          else process.env[key] = value;
+        }
+      });
+      // Only the simulated connector and provider use this clock. PostgreSQL uses real timers.
+      const scheduled: Array<{ at: number; fire: () => void }> = [];
+      const advanceTo = (ms: number) => {
+        while (scheduled[0] && scheduled[0].at <= ms) scheduled.shift()!.fire();
+      };
+      const env = {
+        FAL_KEY: 'fixture-provider-configuration',
+        MCP_AUDIO_EXTENDED_ENABLED: 'true',
+        MCP_AUDIO_EXECUTION_MODE: mode,
+        AUDIO_GENERATION_WORKER_ENABLED: 'true',
+      };
+      const listCapabilities = () => listMcpAudioCapabilities(env);
+      const { principal, quote } = await seed(createPrepareAudioGenerationService(mcpConfig.accountUrl, { ...prepareDependencies, listCapabilities }));
+      const providerStarted = Promise.withResolvers<string>();
+      const providerFinished = Promise.withResolvers<void>();
+      const originalUrl = 'https://cdn.maxvideoai.com/generated/fixture-sfx.mp3';
+      let submissions = 0;
+      const executeSlowRun = async ({ jobId }: ReservedAudioRun) => {
+        assert.equal(await updateAudioJob(jobId, { status: 'running', progress: 24 }), true);
+        const output = await generateSoundDesignTrack({ durationSec: 8, mood: 'epic', intensity: 'standard', prompt: request.prompt }, {
+          subscribe: async model => {
+            assert.equal(model, AUDIO_SFX_MODEL_ID);
+            submissions++;
+            scheduled.push({ at: 75_000, fire: providerFinished.resolve });
+            providerStarted.resolve(jobId);
+            await providerFinished.promise;
+            return { requestId: 'fixture-sfx-request', data: { audio: { url: originalUrl } } };
+          },
+        });
+        assert.equal(await completeAudioJob(jobId, { progress: 100, message: 'Complete', audioUrl: output.url }), true);
+      };
+      const confirmSlow = createConfirmAudioGenerationService(mcpConfig.accountUrl, {
+        paidGenerationEnabled: () => true, listCapabilities, ...createMcpAudioExecutionDependencies(env),
+        executeRun: executeSlowRun,
+      });
+      const services = {
+        ...createDefaultMaxVideoAiMcpServices(mcpConfig, undefined, mcpCapabilities),
+        confirmAudioGeneration: confirmSlow,
+      };
+      let requestId = 0;
+      const directoryUrl = new URL(MCP_OPENAI_DIRECTORY_RESOURCE_URL);
+      const rpc = async <T>(method: string, params: object): Promise<T> => {
+        const id = ++requestId;
+        const response = await handleMcpHttpRequest(new Request(directoryUrl, {
+          method: 'POST',
+          headers: { host: directoryUrl.host, accept: 'application/json, text/event-stream', 'content-type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
+        }), { config: mcpConfig, enabled: true, resolvePrincipal: async (_request, context) => {
+          assert.equal(context.distributionProfile, 'openai-directory');
+          return principal;
+        }, runtimeCapabilities: mcpCapabilities, services });
+        assert.equal(response.status, 200);
+        const data = (await response.text()).split('\n').find(line => line.startsWith('data: '));
+        assert.ok(data, 'The MCP server returned an SSE result');
+        const payload = JSON.parse(data.slice('data: '.length));
+        assert.equal(payload.id, id);
+        assert.equal(payload.error, undefined);
+        assert.ok(payload.result && !payload.result.isError, JSON.stringify(payload.result));
+        return (method === 'tools/call' ? payload.result.structuredContent : payload.result) as T;
+      };
+      const connect = (name: string) => rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name, version: '1.0.0' } });
+      const tool = <T>(name: string, args: object) => rpc<T>('tools/call', { name, arguments: args });
+      const confirmation = { quoteId: quote.quoteId, confirmed: true };
+      const status = (jobId: string) => tool<AgentGenerationRecovery>('get_generation_status', { jobId });
+      await connect('original-host');
+      const deadline = Promise.withResolvers<never>();
+      const dropped = assert.rejects(deadline.promise, /Transport closed/);
+      scheduled.push({ at: 60_000, fire: () => deadline.reject(new Error('Transport closed')) });
+      const confirmationStartedAt = performance.now();
+      const response = tool<AudioGenerationConfirmation>('confirm_audio_generation', confirmation);
+      const clientResponse = Promise.race([response, deadline.promise]);
+      const responseError = mode === 'site' ? assert.rejects(clientResponse, /Transport closed/) : null;
+      let workerRun: Promise<boolean> | undefined;
+      try {
+        if (mode === 'worker') {
+          const accepted = await Promise.race([
+            clientResponse,
+            providerStarted.promise.then(() => assert.fail('Confirmation waited for the provider')),
+          ]);
+          assert.equal(accepted.status, 'accepted');
+          assert.equal(accepted.retryAfterSeconds, 5);
+          assert.equal(submissions, 0);
+          assert.equal((await dispatch(quote.quoteId)).job_id, accepted.jobId);
+          t.diagnostic(`Worker-backed confirmation returned the job ID in ${Math.round(performance.now() - confirmationStartedAt)} ms`);
+          workerRun = run({ executeRun: executeSlowRun });
+        }
+        const jobId = await Promise.race([
+          providerStarted.promise,
+          (workerRun ?? response).then(() => assert.fail('The simulated provider was never started')),
+        ]);
+        advanceTo(60_000);
+        await dropped;
+        await responseError;
+        assert.equal((await job(jobId)).status, 'running');
+
+        await connect('reconnected-host');
+        const recent = await tool<AgentGenerationRecoveryPage>('list_recent_generations', { surface: 'audio' });
+        assert.deepEqual(recent.items.map(item => item.jobId), [jobId]);
+        const running = await status(jobId);
+        assert.equal(running.status, 'running');
+        assert.deepEqual(running.retry, { tool: 'get_generation_status', arguments: { jobId }, afterSeconds: 5 });
+        const replay = await tool<AudioGenerationConfirmation>('confirm_audio_generation', confirmation);
+        assert.equal(replay.jobId, jobId);
+        assert.equal(replay.status, 'running');
+        if (mode === 'worker') assert.equal(await run(), false, 'A second worker cannot take a processing dispatch');
+        assert.equal(submissions, 1);
+
+        advanceTo(75_000);
+        await (workerRun ?? response);
+        const completed = await status(jobId);
+        assert.equal(completed.status, 'completed');
+        assert.equal(completed.savedToLibrary, true);
+        assert.equal(completed.result?.surface === 'audio' && completed.result.audioUrl, originalUrl);
+        assert.equal(completed.retry, null);
+        assert.equal(submissions, 1);
+        const receipts = await pg.pool.query("SELECT job_id, type, amount_cents FROM app_receipts WHERE user_id=$1 AND type IN ('charge','refund')", [principal.userId]);
+        assert.deepEqual(receipts.rows, [{ job_id: jobId, type: 'charge', amount_cents: quote.price.amountCents }]);
+        assert.equal((await dispatch(quote.quoteId))?.state, mode === 'worker' ? 'completed' : undefined);
+        const { rows } = await pg.pool.query('SELECT job_id,state FROM mcp_generation_quotes WHERE quote_id=$1', [quote.quoteId]);
+        assert.deepEqual(rows, [{ job_id: jobId, state: 'accepted' }]);
+      } finally {
+        providerFinished.resolve();
+        await Promise.allSettled([response, workerRun]);
+      }
+    });
+  }
 
   await t.test('queue identity and payload are immutable and quote/job foreign keys remain enforced', async () => {
     const item = await queue();
@@ -284,5 +443,32 @@ test('Audio dispatch reserves and runs at most once against durable PostgreSQL s
     assert.equal((await job(item.jobId)).payment_status, 'paid_wallet');
     await run();
     assert.equal(providerCalls - before, 1);
+  });
+
+  await t.test('an ambiguous Fal 503 sends one POST and leaves the paid dispatch recoverable', async t => {
+    const previousKey = ENV.FAL_API_KEY;
+    ENV.FAL_API_KEY = 'offline-only';
+    t.after(() => { ENV.FAL_API_KEY = previousKey; });
+    const calls: string[] = [];
+    t.mock.method(globalThis, 'fetch', async (input: URL | string, init?: RequestInit) => {
+      const url = new URL(input);
+      assert.equal(url.href, `https://queue.fal.run/${AUDIO_SFX_MODEL_ID}`);
+      calls.push(init?.method ?? 'GET');
+      return Response.json({}, { status: calls.length === 1 ? 503 : 422 });
+    });
+    const item = await queue();
+    assert.equal(await worker!.runAudioGenerationWorkerOnce({ assertProviderConfigured: () => undefined }), true);
+    assert.deepEqual(calls, ['POST'], 'A 503 can hide an accepted submission');
+    const saved = await dispatch(item.quote.quoteId);
+    assert.equal(saved.state, 'ambiguous');
+    assert.equal(saved.failure_code, 'execution_unknown');
+    const replay = await confirm()({ quoteId: item.quote.quoteId, confirmed: true }, item.principal);
+    assert.equal(replay.jobId, item.jobId);
+    assert.equal(replay.status, 'running');
+    assert.equal(replay.needsAttention, true);
+    assert.equal(replay.retryAfterSeconds, null);
+    assert.deepEqual((await pg.pool.query('SELECT type FROM app_receipts WHERE job_id=$1', [item.jobId])).rows, [{ type: 'charge' }]);
+    assert.equal(await worker!.runAudioGenerationWorkerOnce(), false);
+    assert.deepEqual(calls, ['POST']);
   });
 });

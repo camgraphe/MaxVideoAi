@@ -24,5 +24,6 @@ export type AudioProviderAttemptFailure = {
 
 export type AudioProviderSubscribe = (
   model: string,
-  input: Record<string, unknown>
+  input: Record<string, unknown>,
+  signal?: AbortSignal,
 ) => Promise<{ data: unknown; requestId?: string | null }>;

@@ -81,6 +81,9 @@ test('actual workspace handles local intent history and retires stale asynchrono
     await choose('Sound effects');
     assert.equal(intent(),'sfx','selection and editor change without waiting for a server response');
     assert.equal(dom.window.document.querySelector('textarea')?.value,'An electric click');
+    assert.equal(dom.window.document.querySelector('textarea')?.maxLength, 450);
+    const soundtrack = dom.window.document.querySelector('a[href="/app/audio?intent=video"]');
+    assert.match(soundtrack?.textContent ?? '', /Synchronize with a video/);
     assert.equal(dom.window.location.search,'?intent=sfx&context=studio','manual choice retires job/reuse while preserving unrelated context');
     assert.ok(generateButton().disabled,'old voice quote is invalidated immediately');
     await act(async()=>linkedRestore({jobId:'linked-job',status:'completed',audioUrl:'https://fixture.example/stale.mp3',settingsSnapshot:{pack:'voice_only',script:'Wrong restoration'}}));

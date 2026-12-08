@@ -29,7 +29,7 @@ export function studioAudioWorkflowFacts(mode:AudioMode):StudioAudioWorkflowFact
   const musicDisabled=variants.some(variant=>variant.settings.musicEnabled===false);
   return {
     purpose:config.requiresVideo
-      ? `Add a generated soundtrack${config.includesVoice?' with narration':''} to an existing clip while preserving its video stream.`
+      ? 'Generate sound effects synchronized to the owned video, with source dialogue and singing excluded from the effects. Music and scripted voice-over are separate layers. Describe the selected layers before quoting.'
       : config.includesVoice?'Generate narration or dialogue as a standalone audio file.':config.description,
     output:config.audioOnly?'audio_file':'video_with_new_soundtrack',
     references:{

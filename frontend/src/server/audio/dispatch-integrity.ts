@@ -35,12 +35,15 @@ export function validateAudioDispatchExecution(input: {
   const normalized = validateAudioGenerateRequest(audioRequestToGenerationBody(quote.request, urls));
   const execution = input.execution as ReservedAudioRun;
   const prepared = execution?.prepared;
-  if (!prepared || execution.userId !== input.userId || execution.jobId !== input.jobId
-    || !equal(prepared.normalized, normalized) || !equal(prepared.packConfig, getAudioPackConfig(normalized.pack))
+  const packConfig = getAudioPackConfig(normalized.pack);
+  // Descriptions can be updated while a reservation is queued. Execution
+  // still verifies the mode, billing identity, and every behavior flag.
+  if (!prepared?.packConfig || execution.userId !== input.userId || execution.jobId !== input.jobId
+    || !equal(prepared.normalized, normalized) || !equal(prepared.packConfig, { ...packConfig, description: prepared.packConfig.description })
     || prepared.sourceJob !== null || prepared.sourceVideoUrl !== (urls.sourceVideoUrl ?? null)
     || prepared.durationSec !== evidence.durationSec || prepared.aspectRatio !== evidence.aspectRatio
     || !equal(prepared.sourceProbe, evidence.sourceProbe) || prepared.inputKey !== evidence.inputKey
-    || prepared.inputKey !== audioQuoteInputKey(input.userId, normalized, evidence.durationSec)) invalid();
+    || prepared.inputKey !== audioQuoteInputKey(input.userId, normalized, evidence.durationSec, prepared.pricingSnapshot)) invalid();
   const pricing = { ...quote.pricingSnapshot }; delete pricing.mcpAudio;
   if (!equal(prepared.pricingSnapshot, pricing) || !equal(JSON.parse(execution.pricingSnapshotJson), pricing)
     || pricing.totalCents !== quote.priceCents || pricing.currency !== quote.currency

@@ -4,6 +4,7 @@ import test from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
+import type { McpDistributionProfile } from '../frontend/src/server/mcp/distribution-profile';
 import type { AgentPrincipal } from '../frontend/src/server/agent-api/principal';
 import {
   createMaxVideoAiMcpServer,
@@ -44,12 +45,17 @@ function services(calls: string[]): MaxVideoAiMcpServices {
   };
 }
 
-async function connected(audioGeneration: boolean | undefined, paidGeneration = true) {
+async function connected(
+  audioGeneration: boolean | undefined,
+  paidGeneration = true,
+  distributionProfile: McpDistributionProfile = 'direct',
+) {
   const calls: string[] = [];
   const server = createMaxVideoAiMcpServer(principal, services(calls), {
     paidGeneration,
     referenceUploads: false,
     audioGeneration,
+    distributionProfile,
   });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
@@ -91,18 +97,30 @@ test('Audio publication withdrawal and paid-generation gates independently contr
   }
 });
 
-test('the owner-approved production defaults publish Audio with the Eleven v4 preparation schema', async (t) => {
-  const session = await connected(undefined);
-  t.after(async () => { await session.client.close(); await session.server.close(); });
-  const tools = new Map((await session.client.listTools()).tools.map(tool => [tool.name, tool]));
-  for (const name of ['list_audio_capabilities', 'prepare_audio_generation', 'confirm_audio_generation']) {
-    assert.ok(tools.has(name), `Production discovery must include ${name}`);
+test('the production defaults publish Audio guidance for both MCP profiles', async (t) => {
+  for (const profile of ['direct', 'openai-directory'] as const) {
+    await t.test(profile, async (t) => {
+      const session = await connected(undefined, true, profile);
+      t.after(async () => { await session.client.close(); await session.server.close(); });
+      const tools = new Map((await session.client.listTools()).tools.map(tool => [tool.name, tool]));
+      for (const name of ['list_audio_capabilities', 'prepare_audio_generation', 'confirm_audio_generation']) {
+        assert.ok(tools.has(name), `Production discovery must include ${name}`);
+      }
+      const guidance = tools.get('prepare_audio_generation')?.description ?? '';
+      assert.match(guidance, /video-backed mode with an owned source_video/i);
+      assert.match(guidance, /musicEnabled=false/i);
+      assert.match(guidance, /exportAudioFile=true/i);
+      assert.match(guidance, /dialogue and singing/i);
+      assert.match(guidance, /music and voice-over are separate layers/i);
+      assert.match(guidance, /explicit approval/i);
+      assert.ok(Buffer.byteLength(guidance) <= 2_000);
+      const settings = (tools.get('prepare_audio_generation')!.inputSchema.properties?.settings as {
+        properties: { voiceModel: { enum: string[] } };
+      });
+      assert.ok(settings.properties.voiceModel.enum.includes('eleven-v4'));
+      assert.deepEqual(session.calls, [], 'publishing tools cannot prepare, charge or generate');
+    });
   }
-  const settings = (tools.get('prepare_audio_generation')!.inputSchema.properties?.settings as {
-    properties: { voiceModel: { enum: string[] } };
-  });
-  assert.ok(settings.properties.voiceModel.enum.includes('eleven-v4'));
-  assert.deepEqual(session.calls, [], 'publishing tools cannot prepare, charge or generate');
 });
 
 test('Audio tools pass only schema-validated inputs and the exact OAuth principal', async (t) => {

@@ -1,11 +1,15 @@
 import { createHash } from 'node:crypto';
-import { getAudioPackConfig, type AudioGenerateRequestBody } from '@/lib/audio-generation';
+import type { PricingSnapshot } from '@maxvideoai/pricing';
+import {
+  AUDIO_SFX_MAX_PROMPT_LENGTH, AUDIO_SFX_MODEL_ID, AUDIO_VIDEO_SFX_MODEL_ID,
+  getAudioPackConfig, type AudioGenerateRequestBody,
+} from '@/lib/audio-generation';
 import { computeCanonicalAudioBillingSnapshot } from '@/server/pricing/quote-billing';
 import { createOwnedMediaReadUrl } from '@/server/owned-media-read-access';
 import { inspectSourceVideo, resolveAudioAspectRatio } from './media';
 import { loadSourceJob } from './audio-generate-jobs';
 import { AudioGenerationError, resolveAudioRenderDuration, validateAudioGenerateRequest } from './audio-generate-validation';
-import { isVideoBackedPack } from './audio-generate-snapshots';
+import { isVideoBackedPack, readQuotedSoundDesignModel } from './audio-generate-snapshots';
 import { isGoogleVertexLyria3Configured } from './providers/google-vertex-lyria';
 import type { ResolveServerPricingPolicyDependencies } from '@/server/pricing/resolve-pricing-policy';
 
@@ -15,8 +19,13 @@ export function assertAudioProviderConfigured(normalized: ReturnType<typeof vali
   if (normalized.pack !== 'music_only' && !(env.FAL_API_KEY || env.FAL_KEY)) throw new AudioGenerationError('Audio provider is currently unavailable.', { status: 503, code: 'audio_provider_unavailable' });
 }
 
-export function audioQuoteInputKey(userId: string, normalized: unknown, durationSec: number) {
-  return createHash('sha256').update(JSON.stringify({ userId, normalized, durationSec })).digest('hex');
+export function audioQuoteInputKey(userId: string, normalized: unknown, durationSec: number, pricing?: PricingSnapshot) {
+  const model = pricing ? readQuotedSoundDesignModel(pricing) : null;
+  // Include the new supplier identity even when the rounded total still matches
+  // a pre-migration quote. Legacy reservations keep their original input key.
+  const soundDesign = model === AUDIO_SFX_MODEL_ID || model === AUDIO_VIDEO_SFX_MODEL_ID
+    ? { soundDesignModel: model } : {};
+  return createHash('sha256').update(JSON.stringify({ userId, normalized, durationSec, ...soundDesign })).digest('hex');
 }
 
 export function assertExpectedAudioQuote(expected: AudioGenerateRequestBody['expectedQuote'], actual: { inputKey: string; pricing: { totalCents: number; currency: string } }, now = Date.now()) {
@@ -28,6 +37,13 @@ export function assertExpectedAudioQuote(expected: AudioGenerateRequestBody['exp
 
 export async function prepareAudioRun(body: AudioGenerateRequestBody, userId: string, dependencies: { pricingPolicy?: ResolveServerPricingPolicyDependencies; env?: NodeJS.ProcessEnv; inspectSourceVideo?: typeof inspectSourceVideo } = {}) {
   const normalized = validateAudioGenerateRequest(body);
+  // New quotes enforce the provider limit. Accepted legacy snapshots still use
+  // the shared normalization rules that were in effect when they were reserved.
+  if (normalized.pack === 'sfx_only' && normalized.prompt && normalized.prompt.length > AUDIO_SFX_MAX_PROMPT_LENGTH) {
+    throw new AudioGenerationError(`Audio prompt must be ${AUDIO_SFX_MAX_PROMPT_LENGTH} characters or fewer.`, {
+      status: 400, code: 'prompt_too_long', field: 'prompt',
+    });
+  }
   const packConfig = getAudioPackConfig(normalized.pack);
   const sourceJob =
     normalized.sourceJobId
@@ -81,6 +97,6 @@ export async function prepareAudioRun(body: AudioGenerateRequestBody, userId: st
     musicBpm: normalized.musicBpm,
     musicEnabled: normalized.musicEnabled,
   }, { pricingPolicy: dependencies.pricingPolicy });
-  const inputKey = audioQuoteInputKey(userId, normalized, durationSec);
+  const inputKey = audioQuoteInputKey(userId, normalized, durationSec, pricingSnapshot);
   return { normalized, packConfig, sourceJob, sourceVideoUrl, sourceProbe, durationSec, aspectRatio, pricingSnapshot, inputKey };
 }

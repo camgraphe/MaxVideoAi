@@ -1,0 +1,12 @@
+{
+  "effectiveDate": "2026-12-14",
+  "reason": "Mirelo SFX 2.0 standard supplier rate, one sample, existing Audio commercial policy.",
+  "rows": [
+    { "id": "pricing-hub-audio:audio-cinematic:30", "previousCents": 105, "totalCents": 150 },
+    { "id": "pricing-hub-audio:audio-cinematic:60", "previousCents": 205, "totalCents": 295 },
+    { "id": "pricing-hub-audio:audio-cinematic:120", "previousCents": 385, "totalCents": 565 },
+    { "id": "pricing-hub-audio:audio-cinematic-voice:30", "previousCents": 135, "totalCents": 180 },
+    { "id": "pricing-hub-audio:audio-cinematic-voice:60", "previousCents": 265, "totalCents": 355 },
+    { "id": "pricing-hub-audio:audio-cinematic-voice:120", "previousCents": 500, "totalCents": 680 }
+  ]
+}

@@ -1,3 +1,4 @@
+import type { PricingSnapshot } from '@maxvideoai/pricing';
 import {
   getAudioPackConfig,
   type AudioMood,
@@ -23,6 +24,14 @@ export function buildPromptSummary(input: {
     return `${base} • ${input.mood}`;
   }
   return base;
+}
+
+export function readQuotedSoundDesignModel(pricing: PricingSnapshot): string | null {
+  const components: unknown = pricing.meta?.vendorCostComponents;
+  if (!Array.isArray(components)) return null;
+  const soundDesign = components.find(component =>
+    component && typeof component.type === 'string' && component.type.startsWith('sound_design_'));
+  return typeof soundDesign?.model === 'string' ? soundDesign.model : null;
 }
 
 export function buildProviderSnapshot(base: Record<string, unknown>, providers: Record<string, unknown>) {

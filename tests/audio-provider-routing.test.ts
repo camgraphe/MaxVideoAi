@@ -34,9 +34,9 @@ test('audio provider routing keeps recent-first order for every role', () => {
   assert.deepEqual(
     getAudioProviderRoster('soundDesign').map((candidate) => candidate.model),
     [
-      'mirelo-ai/sfx-v1.5/video-to-audio',
+      'mirelo-ai/sfx2.0/video-to-audio',
       'fal-ai/thinksound/audio',
-      'fal-ai/mmaudio-v2/text-to-audio',
+      'elevenlabs/sound-effects/v3',
       'fal-ai/stable-audio-25/text-to-audio',
     ]
   );
@@ -464,7 +464,7 @@ test('audio provider routing reports the failed executed candidate', async () =>
       assert.deepEqual(
         error.failures.map((failure) => failure.model),
         [
-          'mirelo-ai/sfx-v1.5/video-to-audio',
+          'mirelo-ai/sfx2.0/video-to-audio',
         ]
       );
       return true;
