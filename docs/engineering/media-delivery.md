@@ -213,6 +213,12 @@ lookup executions and publication decodes with the marketing overlay enabled for
 one-item and 24-item page-sized reads. It also retains ordering, pagination and source-deletion
 coverage. Database execution reductions are not a measured browser LCP gain.
 
+The protected HappyWan review derives its total and pagination from the complete
+private family playlist on the isolated Preview branch. The media endpoint looks
+up its exact review ID inside that playlist. An owned native Fal output joins
+the family review after a measured original, matched poster and loop, and an
+editorial label are available. The response carries same-origin review URLs.
+
 Family metadata uses route-local `selectFamilyMetadataVideo` to read the first
 playlist item through `listExampleFamilyPage`, independently of URL sort/page.
 An empty result stops there. A nonempty result without a playable original retries

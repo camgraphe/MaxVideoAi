@@ -3,6 +3,7 @@ import test from 'node:test';
 import { getHappyWanGalleryReviewOrigin, mergeHappyWanGalleryReview } from '../frontend/server/happywan-gallery-review';
 import { streamHappyWanGalleryReviewMedia } from '../frontend/server/happywan-gallery-review-stream';
 import { quoteCurrentExamplePrice } from '../frontend/server/current-example-price';
+import { paginateGalleryVideos } from '../frontend/server/videos-examples';
 import type { GalleryVideo } from '../frontend/server/videos-normalization';
 import { shouldHandleLocale } from '../frontend/lib/middleware/routing-locale';
 import { HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX, isHappyWanGalleryReviewWatchPath } from '../frontend/lib/happywan-gallery-review-paths';
@@ -46,6 +47,20 @@ test('the public film keeps its identity and gets one loop, while private siblin
     { video: privateVideo, matchingPublicId: null },
   ]);
   assert.deepEqual(result, [{ ...publicVideo, previewVideoUrl: loop }, privateVideo]);
+});
+
+test('review membership beyond page one is preserved, including clips whose public copy is outside the feed', () => {
+  const review = Array.from({ length: 31 }, (_, i) => ({
+    video: { id: 'review-' + i } as GalleryVideo,
+    matchingPublicId: i === 30 ? 'copy-in-another-feed' : null,
+  }));
+  const items = mergeHappyWanGalleryReview([], review);
+  const first = paginateGalleryVideos(items, 24, 0);
+  const second = paginateGalleryVideos(items, 24, 24);
+  assert.equal(first.total, 31);
+  assert.equal(first.hasMore, true);
+  assert.equal(second.hasMore, false);
+  assert.deepEqual([...first.items, ...second.items].map(video => video.id), review.map(clip => clip.video.id));
 });
 
 test('review films do not receive a fallback text-to-video price', async () => {

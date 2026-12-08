@@ -44,14 +44,16 @@ type ReviewRow = {
   has_audio: boolean; aspect_ratio: string | null; matching_public_id: string | null;
 };
 
-async function readReviewRows(slug: string, engineIds: string[]) {
+async function readReviewRows(slug: string, engineIds: string[], clipHash?: string) {
   return query<ReviewRow>(`SELECT j.job_id,j.user_id,j.engine_id,j.engine_label,j.video_url,j.thumb_url,j.preview_video_url,
-      j.duration_sec,j.created_at,j.has_audio,j.aspect_ratio,a.size_bytes,o.width,o.height,a.metadata->>'label' AS name,
+      j.duration_sec,j.created_at,j.has_audio,j.aspect_ratio,o.width,o.height,
+      CASE WHEN j.payment_status='external_not_billed' THEN a.size_bytes::text ELSE o.metadata#>>'{mediaFacts,original,sizeBytes}' END AS size_bytes,
+      CASE WHEN j.payment_status='external_not_billed' THEN a.metadata->>'label' ELSE o.metadata->>'label' END AS name,
       o.metadata#>>'{mediaFacts,durationSec}' AS duration, public_copy.video_id AS matching_public_id
     FROM playlists p JOIN playlist_items pi ON pi.playlist_id=p.id
     JOIN app_jobs j ON j.job_id=pi.video_id AND j.user_id::text=p.created_by::text
     JOIN job_outputs o ON o.job_id=j.job_id AND o.user_id=j.user_id AND o.kind='video' AND o.position=0 AND o.status='ready'
-    JOIN media_assets a ON a.source_job_id=j.job_id AND a.source_output_id=o.id AND a.user_id=j.user_id
+    LEFT JOIN media_assets a ON a.source_job_id=j.job_id AND a.source_output_id=o.id AND a.user_id=j.user_id
       AND a.public_id=j.settings_snapshot#>>'{externalImport,videoAssetId}'
     LEFT JOIN LATERAL (
       SELECT m.video_id FROM marketing_media m
@@ -67,16 +69,24 @@ async function readReviewRows(slug: string, engineIds: string[]) {
     ) public_copy ON TRUE
     WHERE p.slug=$1 AND NOT p.is_public AND p.description=$2 AND j.engine_id=ANY($3::text[])
       AND j.status='completed' AND j.surface='video' AND j.visibility='private' AND j.indexable IS FALSE AND NOT j.hidden
-      AND j.provider='fal' AND j.payment_status='external_not_billed' AND j.settings_snapshot->>'origin'=$4
-      AND o.metadata->>'origin'=$4 AND o.metadata#>>'{externalImport,videoAssetId}'=a.public_id
-      AND a.kind='video' AND a.source='upload' AND a.status='ready' AND a.deleted_at IS NULL AND a.mime_type='video/mp4'
-      AND j.video_url=o.url AND j.video_url=COALESCE(o.storage_url,o.url) AND j.video_url=a.url
-      AND j.thumb_url=o.thumb_url AND j.thumb_url=a.thumb_url
-      AND j.preview_video_url=o.preview_url AND j.preview_video_url=a.preview_url
+      AND j.provider='fal' AND j.video_url=o.url AND j.video_url=COALESCE(o.storage_url,o.url)
+      AND j.thumb_url=o.thumb_url AND j.preview_video_url=o.preview_url
+      AND (
+        (j.payment_status='external_not_billed' AND j.settings_snapshot->>'origin'=$4
+          AND o.metadata->>'origin'=$4 AND o.metadata#>>'{externalImport,videoAssetId}'=a.public_id
+          AND a.kind='video' AND a.source='upload' AND a.status='ready' AND a.deleted_at IS NULL AND a.mime_type='video/mp4'
+          AND j.video_url=a.url AND j.thumb_url=a.thumb_url AND j.preview_video_url=a.preview_url)
+        OR ($1=$7 AND j.payment_status='paid_wallet' AND j.settings_snapshot->>'origin' IS NULL
+          AND o.metadata->>'origin' IS NULL AND o.mime_type='video/mp4'
+          AND o.metadata#>>'{mediaFacts,version}'='1' AND o.metadata#>>'{mediaFacts,source}'='probe'
+          AND o.metadata#>>'{mediaFacts,original,url}'=j.video_url
+          AND o.metadata#>>'{mediaFacts,original,sha256}' ~ '^[0-9a-f]{64}$')
+      )
+      AND ($8::text IS NULL OR left(encode(sha256(convert_to(j.job_id::text,'UTF8')),'hex'),32)=$8)
       AND EXISTS (SELECT 1 FROM playlists family JOIN playlist_items members ON members.playlist_id=family.id
         WHERE family.slug=$7 AND NOT family.is_public AND family.description=$2 AND family.created_by=p.created_by AND members.video_id=j.job_id)
-    ORDER BY pi.order_index DESC, j.job_id LIMIT 20`,
-  [slug, HAPPYWAN_REVIEW_PLAYLIST_MARKER, engineIds, EXTERNAL_FAL_IMPORT_ORIGIN, publicPlaylists, HAPPYWAN_EXAMPLE_IMPORT_SCHEMA, HAPPYWAN_FAMILY_REVIEW_PLAYLIST]);
+    ORDER BY pi.order_index DESC, j.job_id`,
+  [slug, HAPPYWAN_REVIEW_PLAYLIST_MARKER, engineIds, EXTERNAL_FAL_IMPORT_ORIGIN, publicPlaylists, HAPPYWAN_EXAMPLE_IMPORT_SCHEMA, HAPPYWAN_FAMILY_REVIEW_PLAYLIST, clipHash ?? null]);
 }
 
 export type HappyWanReviewPart = 'original' | 'loop' | 'poster';
@@ -117,14 +127,14 @@ export function mergeHappyWanGalleryReview<T extends { id: string; previewVideoU
     const loop = overlays.get(video.id);
     return loop ? { ...video, previewVideoUrl: loop } : video;
   }), ...review.flatMap(({ video, matchingPublicId }) => {
-    if (matchingPublicId || seen.has(video.id)) return [];
+    if (seen.has(video.id) || (matchingPublicId && seen.has(matchingPublicId))) return [];
     seen.add(video.id);
     return [video];
   })];
 }
 
-async function readReviewPlaylist(slug: string, engines: string[]): Promise<ReviewClip[]> {
-  return (await readReviewRows(slug, engines)).flatMap(row => {
+async function readReviewPlaylist(slug: string, engines: string[], clipHash?: string): Promise<ReviewClip[]> {
+  return (await readReviewRows(slug, engines, clipHash)).flatMap(row => {
     const clip = reviewClip(row);
     return clip ? [clip] : [];
   });
@@ -158,6 +168,6 @@ export async function applyHappyWanReviewComparison(model: string, videos: Galle
 
 export async function findHappyWanReviewClip(id: string) {
   if (!getHappyWanGalleryReviewOrigin() || !/^hwr_[a-f0-9]{32}$/.test(id)) return null;
-  const clips = await readReviewPlaylist(HAPPYWAN_FAMILY_REVIEW_PLAYLIST, ['happywan', 'happywan-prime']);
-  return clips.find(clip => clip.video.id === id) ?? null;
+  const [clip] = await readReviewPlaylist(HAPPYWAN_FAMILY_REVIEW_PLAYLIST, ['happywan', 'happywan-prime'], id.slice(4));
+  return clip ?? null;
 }
