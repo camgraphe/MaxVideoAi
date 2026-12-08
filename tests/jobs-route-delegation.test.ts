@@ -25,6 +25,8 @@ test('jobs routes delegate owned reads and explicit web mapping to transport-neu
 
   assert.match(detailRoute, /from '@\/server\/generations\/generation-status'/);
   assert.match(detailRoute, /readOwnedGenerationRecord/);
+  assert.match(detailRoute, /getGenerationStatusRecordSurface\(job\)/);
+  assert.doesNotMatch(detailRoute, /deriveJobSurface\(/);
   assert.match(detailRoute, /mapGenerationStatusRecordToWeb/);
   assert.doesNotMatch(detailRoute, /const JOB_DETAIL_SELECT/);
   assert.doesNotMatch(

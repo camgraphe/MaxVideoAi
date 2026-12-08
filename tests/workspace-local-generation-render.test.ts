@@ -70,6 +70,7 @@ test('prepareLocalGenerationRender builds the pending render and selected previe
   assert.equal(prepared.initialRender.heroRenderId, null);
   assert.deepEqual(prepared.selectedPreview, {
     id: prepared.id,
+    engineId: 'veo-3-1',
     localKey: prepared.localKey,
     batchId: 'batch-abc',
     iterationIndex: 0,

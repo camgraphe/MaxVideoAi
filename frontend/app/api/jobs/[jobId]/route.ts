@@ -25,7 +25,6 @@ import { getRouteAuthContext } from '@/lib/supabase-ssr';
 import { extractRenderIds, extractRenderThumbUrls, parseStoredImageRenders } from '@/lib/image-renders';
 import { VISITOR_WORKSPACE_ENABLED } from '@/lib/visitor-access';
 import { getVisitorImageLikeJob, getVisitorStarterJob } from '@/server/visitor-workspace';
-import { deriveJobSurface } from '@/lib/job-surface';
 import { updateJobFromFalWebhook } from '@/server/fal-webhook-handler';
 import { readHappyWanFalQueueTimeout } from '@/server/fal-webhook-status';
 import { applyOutputsToJobPayload, listJobOutputsByJobIds, upsertLegacyJobOutputs } from '@/server/media-library';
@@ -35,6 +34,7 @@ import { isOwnedPrivateVideoOutput, requiresPrivateHappyWanOutput } from '@/serv
 import { buildOwnedExternalFalVideoDetail, usesOwnedExternalFalVideoDetail } from '@/server/generations/external-fal-video-detail';
 import { GenerationMediaOwnershipError } from '@/server/generations/generation-media-access';
 import {
+  getGenerationStatusRecordSurface,
   mapGenerationStatusRecordToWeb,
   readOwnedGenerationRecord,
   type GenerationStatusRecord,
@@ -178,14 +178,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
   let parsedRenders = parseStoredImageRenders(job.render_ids);
   let parsedRenderIds = extractRenderIds(parsedRenders.entries);
   let parsedRenderThumbUrls = extractRenderThumbUrls(parsedRenders);
-  let surface = deriveJobSurface({
-    surface: job.surface,
-    settingsSnapshot: job.settings_snapshot,
-    jobId: job.job_id,
-    engineId: job.engine_id,
-    videoUrl: job.video_url,
-    renderIds: job.render_ids,
-  });
+  let surface = getGenerationStatusRecordSurface(job);
 
   try {
     const outputMap = await listJobOutputsByJobIds([job.job_id], { ensureSchema: false });
@@ -271,14 +264,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
               parsedRenders = parseStoredImageRenders(job.render_ids);
               parsedRenderIds = extractRenderIds(parsedRenders.entries);
               parsedRenderThumbUrls = extractRenderThumbUrls(parsedRenders);
-              surface = deriveJobSurface({
-                surface: job.surface,
-                settingsSnapshot: job.settings_snapshot,
-                jobId: job.job_id,
-                engineId: job.engine_id,
-                videoUrl: job.video_url,
-                renderIds: job.render_ids,
-              });
+              surface = getGenerationStatusRecordSurface(job);
             }
           } catch (refreshError) {
             statusCheckDegraded = true;
