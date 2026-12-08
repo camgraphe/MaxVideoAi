@@ -6,12 +6,22 @@ import type {StudioActionRequest} from '@/lib/studio/conversation-action-contrac
 import type {ImageDraft} from '@/lib/studio/image-conversation-contract';
 import type {StudioDirectorContext} from './conversation-director';
 import {AgentApiError} from '@/server/agent-api/errors';
-import {videoEditModels} from './conversation-video-edit-preference';
+import {
+  reviewedVideoEditModels,
+  studioEditComparisonPolicy,
+  videoEditModels,
+} from './conversation-video-edit-preference';
 import {studioReferenceDisplayLabel} from '@/lib/mobile-studio';
 
 type Locale='en'|'fr'|'es';
 type Creator=Extract<StudioActionRequest,{action:'creator.prepare'}>;
 type Video=Extract<StudioActionRequest,{action:'video.prepare'}>;
+
+const namedEditModel = /\b(?:happy\s*-?\s*wan|wan|luma|seedance|gemini|kling|veo|grok|flux|happyhorse|minimax)\b/i;
+
+function recentEditBrief(context: StudioDirectorContext): string {
+  return [...context.history.slice(-4).map(({ message }) => message), context.message].join(' ');
+}
 
 export function unavailableEditSource(locale:Locale): ImageDraft {
   return {image:null,reply:{
@@ -31,9 +41,10 @@ export async function recoverPortraitEdit(action:Creator,context:StudioDirectorC
   const resolution=action.settings?.find(s=>s.name==='resolution')?.value;
   const mute=action.settings?.some(s=>s.name==='audioPolicy' && s.value==='mute');
   if (typeof instruction!=='string'||(resolution!=null && typeof resolution!=='string')) return;
-  const brief=[...context.history.slice(-4).map(t=>t.message),context.message].join(' ');
+  const brief = recentEditBrief(context);
   // More specific settings and explicit engines require the regular tool correction rather than guessed parameters.
-  if (/\b(?:audio|voix|son|sound|voice|voz|sonido|fps|\d+\s*(?:s\b|sec|second|seg)|\d+\s*:\s*\d+|wan|luma|seedance|gemini|kling|veo|grok|flux|happyhorse|minimax)\b/i.test(brief)) return;
+  if (namedEditModel.test(brief) ||
+      /\b(?:audio|voix|son|sound|voice|voz|sonido|fps|\d+\s*(?:s\b|sec|second|seg)|\d+\s*:\s*\d+)\b/i.test(brief)) return;
   const receipt=context.referenceMentions?.find(ref=>ref.assetId===reference.assetId);
   const sourceLabel=receipt ? studioReferenceDisplayLabel(receipt.label,locale) : {en:'your video',fr:'ta vidéo',es:'tu vídeo'}[locale];
   for (const model of videoEditModels) {
@@ -73,7 +84,9 @@ export async function offerCompatibleEdit(action:Video,context:StudioDirectorCon
   if (!verified) return unavailableEditSource(locale);
   const mention=context.referenceMentions?.find(item=>item.assetId===ref.assetId);
   const label=mention?studioReferenceDisplayLabel(mention.label,locale):{fr:'ta vidéo',en:'your video',es:'tu vídeo'}[locale];
-  for (const model of videoEditModels) {
+  const isOpenChoice = !context.selectedModelId && !namedEditModel.test(recentEditBrief(context))
+    && studioEditComparisonPolicy(context.message).preferred.length > 0;
+  for (const model of isOpenChoice ? reviewedVideoEditModels : videoEditModels) {
     if (model.id===action.modelId) continue;
     const operation=getBaseEngineIncludingHidden(model.id)?.operationCaps?.['kling-edit']?.operation;
     const problem=await context.validateRevision({...action,modelId:model.id,operation});

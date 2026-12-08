@@ -623,17 +623,12 @@
         {
           "id": "happywan-prompt-guide",
           "title": "Last Coin"
+        },
+        {
+          "id": "soft-capture",
+          "title": "Soft Capture"
         }
       ],
-      "previewFilm": {
-        "id": "soft-capture",
-        "placement": "create",
-        "title": "Soft Capture",
-        "eyebrow": "Crear",
-        "body": "Seis personas van a bordo de un carguero a la deriva. Para atracarlo, la jefa de atraque debe soltar la única cápsula de evacuación.",
-        "soundLabel": "Ver la película con sonido",
-        "dialogueLabel": "Diálogos en inglés"
-      },
       "createBreakdown": {
         "title": "Soft Capture en seis imágenes",
         "caption": "Fotogramas de la película original generada en 720p con HappyWan.",
@@ -669,6 +664,13 @@
             "detail": "La tripulación confirma el recuento desde la cabina."
           }
         ]
+      },
+      "createFilm": {
+        "assetId": "soft-capture",
+        "eyebrow": "Crear",
+        "body": "Seis personas van a bordo de un carguero a la deriva. Para atracarlo, la jefa de atraque debe soltar la única cápsula de evacuación.",
+        "soundLabel": "Ver la película con sonido",
+        "dialogueLabel": "Diálogos en inglés"
       }
     }
   }

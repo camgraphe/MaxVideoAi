@@ -1,8 +1,9 @@
 import type {StudioCreatorPreparation} from '@/lib/studio/conversation-creator-contract';
 import type {ResolvedReference} from '@/server/agent-api/reference-types';
 import modifyReview from '@/config/video-modify-review.json';
+import { getFalEngineById } from '@/config/falEngines';
 
-/** Featured ordinary source edits, followed by compatible recovery options. */
+/** Stable fallback order for recovery and revisions of an already saved edit. */
 export const videoEditModels = [
   { id: 'wan-3', label: 'Wan 3' },
   { id: 'wan-3-prime', label: 'Wan 3 Prime' },
@@ -21,7 +22,13 @@ export function studioEditComparisonPolicy(message: string, modelOrder?: 'recomm
   return { preferred: byPrice ? [] : modifyReview.order };
 }
 
-export const studioVideoEditAdvice = `For ordinary source-video edits, including a recognizable person, recommend ${videoEditModels.slice(0,3).map(m=>m.label).join(', then ')}, only when available and compatible with the operation, source and requested settings. For an edit of the original clip with Kling Omni use kling-edit. Honor an explicit model choice or lowest-price request. Use accepted output settings independently of measured input duration and retain the frame when possible. Seedance 2.5 can reject recognizable faces in reference media, including generated images. This face restriction does not apply to text-only or product/ad shots without recognizable people.`;
+export const reviewedVideoEditModels = modifyReview.order.map((id) => ({
+  id,
+  label: getFalEngineById(id)?.engine.label ?? id,
+}));
+const featuredEditModels = reviewedVideoEditModels.slice(0, 3).map(({ label }) => label);
+
+export const studioVideoEditAdvice = `For ordinary source-video edits, including a recognizable person, recommend ${featuredEditModels.join(', then ')}, only when available and compatible with the operation, source and requested settings. For an edit of the original clip with Kling Omni use kling-edit. Honor an explicit model choice or lowest-price request. HappyWan and HappyWan Prime inherit the source duration and framing. For models with independent output controls, use the accepted settings and retain the source frame when possible. Seedance 2.5 can reject recognizable faces in reference media, including generated images. This face restriction does not apply to text-only or product/ad shots without recognizable people.`;
 
 /** For a quote-only revision there is no model call. Use only positive evidence from the saved brief. */
 export function mentionsPersonToPreserve(brief: string) {

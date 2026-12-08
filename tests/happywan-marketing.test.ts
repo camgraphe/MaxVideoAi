@@ -39,8 +39,13 @@ import heroDisplays from '../frontend/config/model-cinematic-hero-displays.json'
 
 const requireFrontend = createRequire(path.resolve('frontend/package.json'));
 const React = requireFrontend('react');
-const { renderToStaticMarkup } = requireFrontend('react-dom/server');
+const { renderToStaticMarkup: renderMarkup } = requireFrontend('react-dom/server');
 const { NextIntlClientProvider } = requireFrontend('next-intl');
+const { ImageConfigContext } = requireFrontend('next/dist/shared/lib/image-config-context.shared-runtime');
+const { imageConfigDefault } = requireFrontend('next/dist/shared/lib/image-config');
+const imageConfig = { ...imageConfigDefault, ...requireFrontend('./next.config.js').images };
+const renderToStaticMarkup = (node: unknown) =>
+  renderMarkup(React.createElement(ImageConfigContext.Provider, { value: imageConfig }, node));
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 
 const locales = ['en', 'fr', 'es'] as const;
@@ -112,7 +117,9 @@ test('cinematic Prompt Lab cards use the exact reviewed results and defer playba
         return { presentation, viewModel };
       };
       process.env.VERCEL_ENV = 'production';
-      assert.ok(build().viewModel.tabs.items.every(tab => tab.video && !tab.video.src.startsWith('/api/preview-media/')));
+      const production = build();
+      assert.equal(production.viewModel.tabs.items.length, 5);
+      assert.ok(production.viewModel.tabs.items.every(tab => tab.video?.src.startsWith('https://media.maxvideoai.com/')));
       process.env.VERCEL_ENV = 'preview';
       const { viewModel, presentation } = build();
       assert.equal(viewModel.tabs.items.length, 5, slug);
@@ -154,6 +161,7 @@ test('a cinematic video text hero and gallery link render without presenting ano
   const examples = parseModelExamplesContent({ ...copy.examples, modelSlug: 'future-video', cinematic: {
     ...copy.examples.cinematic,
     panels: [],
+    createFilm: undefined,
     gallery: { ...copy.examples.cinematic.gallery, previewAssetId: undefined, previewLabel: undefined },
   } }, 'future-video', 'en');
   const presentation = buildCinematicPresentation(textHero, examples, [], 'en')!;
@@ -170,7 +178,7 @@ test('a cinematic video text hero and gallery link render without presenting ano
   assert.throws(() => buildCinematicPresentation(textHero, examples, [], 'en', getCinematicVideoMedia('seedance-2-5-flash')), /No reviewed media/);
 });
 
-test('both HappyWan pages keep the shared cinematic tabs and mode links outside protected review', t => {
+test('both HappyWan pages use the shared cinematic tabs and distinct CDN demos in production', t => {
   const previous = process.env.VERCEL_ENV;
   t.after(() => { if (previous === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = previous; });
   process.env.VERCEL_ENV = 'production';
@@ -188,10 +196,10 @@ test('both HappyWan pages keep the shared cinematic tabs and mode links outside 
       assert.equal(document.querySelector('[role="tab"][aria-selected="true"]')?.id, 'capability-tab-create');
       const sections = [...document.querySelectorAll('#capabilities [role="tabpanel"]')];
       assert.deepEqual(sections.map(section => section.id), ['capability-create', 'capability-references', 'capability-modify', 'capability-extend']);
-      assert.equal(sections[0].querySelectorAll('.cinema-capability-references img').length, 0);
-      assert.ok(document.querySelector('.cinema-capability-guide'));
+      assert.ok(sections[0].querySelector('img[loading="lazy"]'));
+      assert.equal(document.querySelector('.cinema-capability-guide'), null);
       assert.ok(sections.slice(1).every(section => section.hasAttribute('hidden') && !section.querySelector('video,audio')));
-      assert.equal(document.querySelectorAll('video[preload="none"]').length, 0);
+      assert.equal(document.querySelectorAll('video[preload="none"]').length, 1);
       assert.equal(document.querySelector('video[autoplay]'), null);
       assert.deepEqual([...document.querySelectorAll('a[data-analytics-cta-location="model_capabilities"]')].map(node => {
         const href = new URL(node.getAttribute('href')!, 'https://maxvideoai.com');
@@ -199,12 +207,14 @@ test('both HappyWan pages keep the shared cinematic tabs and mode links outside 
         assert.equal(href.searchParams.get('lang'), locale);
         return href.searchParams.get('mode');
       }), ['t2v', 'i2v', 'ref2v', 'v2v', 'extend']);
-      assert.ok(presentation.capabilities.items.every(item => !item.demonstration));
+      const results = presentation.capabilities.items.map(item => item.demonstration?.result.src);
+      assert.ok(results.every(src => src?.startsWith('https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/')));
+      assert.equal(new Set(results).size, 4);
     }
   }
 });
 
-test('a reviewed capability only projects its protected source and result with the Preview key', t => {
+test('a reviewed capability uses its exact public source and result without a Preview key', t => {
   const environment = ['VERCEL_ENV', 'MAXVIDEOAI_HAPPYWAN_MODE_MEDIA_PREVIEW_KEY'];
   const previous = new Map(environment.map(key => [key, process.env[key]]));
   t.after(() => {
@@ -213,14 +223,13 @@ test('a reviewed capability only projects its protected source and result with t
       else process.env[key] = value;
     }
   });
-  process.env.VERCEL_ENV = 'preview';
+  process.env.VERCEL_ENV = 'production';
   delete process.env.MAXVIDEOAI_HAPPYWAN_MODE_MEDIA_PREVIEW_KEY;
-  assert.equal(getCapabilityDemoMedia('happywan-prime', 'references'), null);
-  process.env.MAXVIDEOAI_HAPPYWAN_MODE_MEDIA_PREVIEW_KEY = Buffer.alloc(32, 1).toString('base64');
   const proof = getCapabilityDemoMedia('happywan-prime', 'references');
   assert.ok(proof?.prompt.startsWith('TITLE: STRICTLY LIVE'));
   assert.equal(proof.sources.length, 1);
   assert.equal(proof.sources[0].kind, 'image');
+  assert.ok([proof.sources[0].src, proof.result.src, proof.result.poster].every(src => src.startsWith('https://media.maxvideoai.com/')));
   assert.equal(proof.result.height, 720);
   assert.equal(proof.result.audio, true);
   const french = read('fr', 'happywan-prime');
@@ -294,7 +303,7 @@ test('a reviewed cinematic short keeps the original playback and video prompt ha
   });
 });
 
-test('Soft Capture leads the shared Create section only on an enabled HappyWan preview', t => {
+test('Soft Capture leads the shared Create section with its original, stills, sound and exact prompt', t => {
   const enable = 'MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW';
   const prompt = 'MAXVIDEOAI_HAPPYWAN_SOFT_CAPTURE_PREVIEW_PROMPT';
   const env = [enable, prompt, 'VERCEL_ENV'];
@@ -306,7 +315,8 @@ test('Soft Capture leads the shared Create section only on an enabled HappyWan p
     }
   });
   process.env[prompt] = 'Unverified prompt';
-  const base = '/api/preview-media/happywan/soft-capture';
+  const proof = publicProofs.find(item => item.id === 'soft-capture');
+  assert.ok(proof);
   const soundLabels = { en: 'Watch the film with sound', fr: 'Voir le film avec le son', es: 'Ver la película con sonido' };
   function render(locale: (typeof locales)[number], slug = 'happywan') {
     const copy = read(locale, slug);
@@ -324,11 +334,6 @@ test('Soft Capture leads the shared Create section only on an enabled HappyWan p
   }
   process.env[enable] = '1';
   process.env.VERCEL_ENV = 'production';
-  assert.equal(render('fr').querySelector('#proof-soft-capture'), null);
-  process.env.VERCEL_ENV = 'preview';
-  delete process.env[enable];
-  assert.equal(render('fr').querySelector('#proof-soft-capture'), null);
-  process.env[enable] = '1';
   assert.equal(render('fr', 'happywan-prime').querySelector('#proof-soft-capture'), null);
   for (const locale of locales) {
     const document = render(locale);
@@ -336,12 +341,16 @@ test('Soft Capture leads the shared Create section only on an enabled HappyWan p
     assert.ok(document.querySelector('#examples + #rendered-examples + #prompting'));
     assert.equal(document.querySelector('#proof-create h2')?.textContent, 'Soft Capture');
     assert.ok(document.querySelector('#proof-create #capabilities [role="tablist"]'));
-    assert.equal(film?.querySelector('.cinema-editorial-media--create video[preload="none"]')?.getAttribute('src'), base + '/video');
+    assert.equal(film?.querySelector('.cinema-editorial-media--create video[preload="none"]')?.getAttribute('src'), proof.clip.src);
     assert.equal(film?.querySelector('video')?.hasAttribute('autoplay'), false);
     assert.equal(film?.querySelector('video')?.hasAttribute('muted'), false);
-    assert.equal(film?.querySelector('img[loading="lazy"]')?.getAttribute('src'), base + '/poster');
+    const poster = film?.querySelector('img[loading="lazy"]')?.getAttribute('src');
+    assert.ok(poster);
+    assert.equal(new URL(poster, 'https://maxvideoai.com').searchParams.get('url'), proof.display.url);
     assert.equal(film?.querySelector('button[aria-label="' + soundLabels[locale] + ' — Soft Capture"]')?.textContent, soundLabels[locale]);
-    assert.equal(document.querySelector('#proof-create .cinema-create-actions dialog'), null, 'Unverified text is never shown as the production prompt');
+    assert.equal(document.querySelectorAll('#proof-create #shot-breakdown img[loading="lazy"]').length, 6);
+    assert.equal(document.querySelector('#proof-create .cinema-create-actions dialog .cinema-prompt-text')?.textContent, proof.prompt);
+    assert.ok(document.querySelector('#proof-create a[href*="videoPrompt=soft-capture"]'));
   }
 });
 
@@ -473,17 +482,28 @@ test('the cinematic family rail uses the sibling playlist with attributed, playa
   const content = parseModelCinematicContent(copy.cinematic, 'happywan-prime');
   const examples = parseModelExamplesContent(copy.examples, 'happywan-prime', 'fr');
   const presentation = buildCinematicPresentation(content, examples, [], 'fr')!;
+  const sameModelPlacement: ModelExamplesGalleryItem = {
+    id: 'existing-prime-placement',
+    href: '/video/existing-prime-placement',
+    videoUrl: 'https://media.maxvideoai.com/editorial/prime-placement.mp4',
+    posterUrl: 'https://media.maxvideoai.com/editorial/prime-placement.webp',
+    title: 'Prime film already placed in a workflow',
+    alt: 'Prime film already placed in a workflow',
+    audioBadgeLabel: null, durationLabel: '26 s', aspectRatio: '16:9', category: 'video',
+    recreateHref: null, recreateLabel: null, tags: [],
+  };
   const viewModel = { section: examples.section, anchorId: 'examples', decision: {
-    items: [], examplesLinkHref: galleryPaths.fr, viewAllLabel: 'Voir les exemples',
+    items: [sameModelPlacement], examplesLinkHref: galleryPaths.fr, viewAllLabel: 'Voir les exemples',
   } } as ModelExamplesViewModel;
   const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale: 'fr', messages: {}, timeZone: 'UTC' },
-    React.createElement(ModelCinematicExamples, { presentation, viewModel, hasRenderedVideos: false, familyExamples: safeItems, galleryOnly: true })));
+    React.createElement(ModelCinematicExamples, { presentation, viewModel, hasRenderedVideos: true, familyExamples: safeItems, galleryOnly: true })));
   const doc = new JSDOM(html).window.document;
   assert.equal(doc.querySelector('#rendered-examples h2')?.textContent, 'Exemples de la famille HappyWan');
   assert.equal(doc.querySelector('.cinema-gallery-card figcaption a')?.getAttribute('href'), review.previewReviewHref);
   assert.equal(doc.querySelector('.cinema-gallery-card figcaption small')?.textContent, 'HappyWan · 27 s · 16:9');
   assert.equal(doc.querySelector('.cinema-gallery-card img')?.getAttribute('src'), review.thumbUrl);
   assert.equal(doc.querySelector('.cinema-gallery-card video')?.getAttribute('preload'), 'none');
+  assert.equal(doc.querySelector('a[href="/video/existing-prime-placement"]'), null);
   assert.equal(doc.querySelector('.cinema-gallery-bridge'), null);
 });
 

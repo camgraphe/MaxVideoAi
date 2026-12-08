@@ -21,7 +21,8 @@ test('model rows apply in one action while comparison controls, information and 
   Object.defineProperty(dom.window.HTMLElement.prototype, 'getClientRects', { value: () => [{ width: 100, height: 44 }] });
   const { createRoot } = require('../frontend/node_modules/react-dom/client') as typeof import('react-dom/client');
   const { EnginePickerDialog } = await import('../frontend/src/components/ui/engine-select/EnginePickerDialog.client');
-  const engines = listFalEngines().filter(entry => ['wan-3-prime', 'wan-3', 'kling-o3-pro', 'kling-v4', 'minimax-h3', 'seedance-2-5', 'flux-3-max'].includes(entry.id)).map(entry => entry.engine);
+  const featuredIds = ['happywan', 'happywan-prime', 'wan-3-prime', 'wan-3', 'kling-o3-pro', 'kling-v4', 'minimax-h3', 'seedance-2-5', 'flux-3-max'];
+  const engines = listFalEngines().filter(entry => featuredIds.includes(entry.id)).map(entry => entry.engine);
   let chosen: string | null = null, closed = false;
   const controlChanges: string[][] = [];
   const context: EnginePickerContext = { key: 'direct-draft', scope: 'test-direct-dialog', label: '5 s · 720p', mode: 't2v',
@@ -83,7 +84,7 @@ test('model rows apply in one action while comparison controls, information and 
     accept = true; await click('Choisir MiniMax H3');
     assert.equal(closed, true); assert.equal(chosen, null, 'a contextual transaction never falls through to an unguarded model switch');
 
-    attempts.length = 0; await open(); await click('Choisir Wan 3 Prime');
+    attempts.length = 0; await open(); await click('Tous les modèles'); await click('Choisir Wan 3 Prime');
     assert.equal(closed, true); assert.deepEqual(attempts, [], 'clicking the unchanged current model simply closes');
     context.hasChanges = true; context.scenarioKey = 'duration-10';
     context.options['wan-3-prime'].changes = [{ label: 'Durée', before: '5 s', after: '10 s' }];
@@ -92,22 +93,22 @@ test('model rows apply in one action while comparison controls, information and 
     assert.equal(dom.window.document.activeElement?.id, 'opener');
 
     context.hasChanges = false;
-    await open(); await click('Informations sur MiniMax H3'); await click('Utiliser MiniMax H3');
+    await open(); await click('Notre sélection'); await click('Informations sur MiniMax H3'); await click('Utiliser MiniMax H3');
     assert.equal(closed, true); assertNoConfirmation();
 
     await open();
     const quality = [...dom.window.document.querySelectorAll('h3')].find(node => node.textContent === 'Qualité en priorité')?.parentElement;
-    assert.deepEqual([...quality!.querySelectorAll('[data-model-id]')].map(node => node.getAttribute('data-model-id')), ['seedance-2-5', 'kling-v4', 'wan-3-prime']);
+    assert.deepEqual([...quality!.querySelectorAll('[data-model-id]')].map(node => node.getAttribute('data-model-id')), ['happywan', 'seedance-2-5', 'kling-v4']);
     const beforeBrowse = attempts.length;
     await click('Tous les modèles');
-    assert.equal(dom.window.document.querySelector('[data-model-id]')?.getAttribute('data-model-id'), 'kling-v4', 'the promoted model is visible first without waiting for registry metadata');
+    assert.equal(dom.window.document.querySelector('[data-model-id]')?.getAttribute('data-model-id'), 'happywan', 'the promoted model is visible first without waiting for registry metadata');
     assert.equal(dom.window.document.querySelectorAll('[data-model-id="kling-v4"]').length, 1);
     assert.equal(dom.window.document.querySelector('[aria-label="Choisir Wan 3 Prime"]')?.getAttribute('aria-pressed'), 'true');
     assert.equal(klingChoice()?.getAttribute('aria-pressed'), 'false');
     assert.equal(attempts.length, beforeBrowse, 'catalogue placement does not select a default');
     const entries = listFalEngines();
     await open({ order: new Map(entries.map((entry, index) => [entry.id, index])), meta: new Map(entries.map(entry => [entry.id, entry])) });
-    assert.equal(dom.window.document.querySelector('[data-model-id]')?.getAttribute('data-model-id'), 'kling-v4', 'lazy metadata preserves the promoted visible row');
+    assert.equal(dom.window.document.querySelector('[data-model-id]')?.getAttribute('data-model-id'), 'happywan', 'lazy metadata preserves the promoted visible row');
     await act(async () => klingChoice()!.click());
     assert.equal(closed, true); assert.equal(attempts.at(-1), 'kling-v4');
 
@@ -118,6 +119,17 @@ test('model rows apply in one action while comparison controls, information and 
     assert.equal(closed, false); assert.equal(attempts.length, beforeBlocked, 'promotion does not bypass the operation guard');
     await click('Fermer le choix de modèle');
     delete context.options['kling-v4'].disabledReason;
+
+    context.mode = 'v2v';
+    await open(); await click('Notre sélection');
+    assert.equal(dom.window.document.querySelector('[data-model-id]')?.getAttribute('data-model-id'), 'happywan');
+    assert.equal(dom.window.document.querySelector('[aria-label="Choisir Wan 3 Prime"]')?.getAttribute('aria-pressed'), 'true');
+    const beforeModifyChoice = attempts.length;
+    await click('Choisir HappyWan');
+    assert.equal(attempts.length, beforeModifyChoice + 1);
+    assert.equal(attempts.at(-1), 'happywan');
+    assert.equal(closed, true);
+    context.mode = 't2v';
 
     let priceAttempts = 0;
     context.options['kling-v4'].estimate = { key: 'footer-retry-kling-v4', load: async () => {
@@ -149,7 +161,7 @@ test('model rows apply in one action while comparison controls, information and 
     }
     await act(async () => root.render(React.createElement(RegistrySelection, { id: 'missing-model' })));
     assert.equal(selection.current?.selectedEngine?.id, 'seedance-2-5', 'catalogue promotion does not replace the existing fallback');
-    assert.equal(selection.current?.visibleEngines[0]?.id, 'kling-v4', 'keyboard ordering follows the displayed catalogue');
+    assert.equal(selection.current?.visibleEngines[0]?.id, 'happywan', 'keyboard ordering follows the displayed catalogue');
     await act(async () => root.render(React.createElement(RegistrySelection, { id: 'kling-o3-pro' })));
     assert.equal(selection.current?.selectedEngine?.id, 'kling-o3-pro', 'an explicit older model remains selected');
   } finally {

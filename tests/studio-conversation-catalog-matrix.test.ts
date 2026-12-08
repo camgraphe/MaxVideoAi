@@ -158,7 +158,8 @@ test('action-specific recommendations preserve exact compatible choices and excl
   assert.ok(imageSuggestions.recommendations.every(item=>item.model.lifecycle==='current'));
   const open=await recommendAgentModels({surface:'video',mode:'t2v',aspectRatio:'16:9'},deps);
   assert.ok(open.recommendations.length>0&&open.recommendations.length<=3);
-  assert.equal(open.recommendations[0].editorialGuidance?.level,'reference');
+  assert.equal(open.recommendations[0].model.id, 'happywan');
+  assert.ok(open.recommendations[0].reasons.includes('MaxVideoAI default for compatible open video requests.'));
   assert.notEqual(open.recommendations[0].model.id,'pika-text-to-video');
   const pika=await recommendAgentModels({id:'pika-text-to-video',surface:'video',mode:'i2v'},deps);
   assert.deepEqual(pika.recommendations,[],'Archived Pika must not become a current recommendation or a substituted model.');

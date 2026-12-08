@@ -3,7 +3,9 @@ import test from 'node:test';
 import {STUDIO_CONVERSATION_REPLY_MAX_CHARS} from '../frontend/src/lib/studio/conversation-reply';
 import {MILO_LEVELS} from '../frontend/src/lib/studio/assistance-contract';
 import {mentionsPersonToPreserve} from '../frontend/src/server/studio/conversation-video-edit-preference';
-import {createStudioConversationDirector} from '../frontend/src/server/studio/conversation-director';
+import {createStudioConversationDirector, type StudioDirectorContext} from '../frontend/src/server/studio/conversation-director';
+import {offerCompatibleEdit, recoverPortraitEdit} from '../frontend/src/server/studio/conversation-edit-recovery';
+import {AgentApiError} from '../frontend/src/server/agent-api/errors';
 import {buildStudioDirectorInstructions} from '../frontend/src/server/studio/conversation-director-instructions';
 import {MILO_SCOPE_INSTRUCTIONS} from '../frontend/src/server/studio/milo-scope';
 
@@ -245,12 +247,13 @@ test('Studio scopes the recognizable-person edit preference to compatible video 
     const director=createStudioConversationDirector({mediaEnabled:true,createResponse:async params=>{
       const input=JSON.stringify(params.input);
       if(refs.length) {
-        assert.match(input,/including a recognizable person, recommend Wan 3, then Wan 3 Prime, then Kling 3\.0 Omni Pro/);
+        assert.match(input,/including a recognizable person, recommend HappyWan, then HappyWan Prime, then Wan 3/);
+        assert.match(input,/HappyWan and HappyWan Prime inherit the source duration and framing/);
         assert.match(input,/only when available and compatible with the operation, source and requested settings/);
         assert.match(input,/Honor an explicit model choice/);
         assert.match(input,/does not apply to text-only or product\/ad shots without recognizable people/);
         assert.match(input,/including generated images/);
-      } else assert.doesNotMatch(input,/recommend Wan 3/);
+      } else assert.doesNotMatch(input,/recommend HappyWan/);
       return {id:'fixture',model:'gpt-6-luna',status:'completed',service_tier:null,usage:undefined,output:[],output_text:'{"reply":"Fixture reply."}'};
     }});
     await director({message,references:[...refs],history:[],project:{name:'Review',revision:1,memory:{revision:0,brief:'',decisions:[]}},
@@ -264,4 +267,56 @@ test('the quote fallback uses the recognizable-person order only with positive e
   for(const brief of ['Light the shoe on a turntable.', 'Affiche publicitaire sans visage reconnaissable.', 'Show the watch face.',
     'Product shot without a recognizable person.', 'Anuncio sin personas.'])
     assert.equal(mentionsPersonToPreserve(brief),false,brief);
+});
+
+test('Studio portrait recovery respects HappyWan named in the conversation', async () => {
+  const ref = { type: 'asset' as const, kind: 'video' as const, assetId: 'ma_' + 'a'.repeat(32) };
+  const action = {
+    action: 'creator.prepare' as const, toolId: 'product-video-editor', profileId: 'product-video-wan-v1',
+    inputs: [{ role: 'source' as const, source: ref, segment: null }],
+    settings: [{ name: 'instruction', value: 'Keep my face and change the jacket.' }],
+    reply: 'Here is the edit.', keyterms: [],
+  };
+  const context: StudioDirectorContext = {
+    message: '', history: [],
+    references: [{ assetId: ref.assetId, mediaKind: 'video', role: 'source',
+      storageUrl: 'https://cdn.maxvideoai.com/portrait.mp4', mimeType: 'video/mp4',
+      width: 1080, height: 1920, durationSec: 4.132, fps: 24 }],
+    project: { name: 'Edit', revision: 1, memory: { revision: 0, brief: '', decisions: [] } },
+    checkpoint: async (_, create) => create(),
+    validateRevision: async () => { throw Error('A named engine must keep its normal correction path.'); },
+    execute: async () => { throw Error('Recovery cannot substitute a named engine.'); },
+  };
+  for (const message of ['Use HappyWan on my video.', 'Garde mon visage avec Happy-Wan Prime.']) {
+    assert.equal(await recoverPortraitEdit(action, { ...context, message }, 'en'), undefined);
+  }
+  const rejected = {
+    action: 'video.prepare' as const, mode: 'v2v' as const, modelId: 'minimax-h3',
+    prompt: 'Change the light.', reply: 'Here is the edit.', source: null, aspectRatio: null,
+    references: [{ role: 'source' as const, ref }], settings: [{ name: 'resolution', value: '720p' }],
+  };
+  const checkOffer = async (message: string, selectedModelId?: string) => {
+    const checked: string[] = [];
+    const result = await offerCompatibleEdit(rejected, {
+      ...context, message, selectedModelId,
+      validateRevision: async (candidate) => {
+        assert.equal(candidate.action, 'video.prepare');
+        assert.deepEqual(candidate.references, rejected.references);
+        assert.deepEqual(candidate.settings, rejected.settings);
+        checked.push(candidate.modelId!);
+        return candidate.modelId === 'happywan' ? new AgentApiError('MODE_UNSUPPORTED', 'Mode unavailable.') : undefined;
+      },
+    }, 'en');
+    return { checked, result };
+  };
+  const open = await checkOffer('Which model would work for this edit?');
+  assert.deepEqual(open.checked, ['happywan', 'happywan-prime']);
+  assert.match(open.result?.reply ?? '', /HappyWan Prime.*Would you like the quote/);
+  for (const closed of [
+    await checkOffer('Which model is cheapest?'),
+    await checkOffer('Use MiniMax H3.'),
+    await checkOffer('Please start preparing.', 'minimax-h3'),
+  ]) {
+    assert.deepEqual(closed.checked, ['wan-3']);
+  }
 });

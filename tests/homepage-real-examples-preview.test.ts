@@ -375,7 +375,11 @@ test('homepage examples model CTAs keep visible text in accessible names', () =>
   assert.doesNotMatch(previewSource, /aria-label=\{example\.engine === 'Seedance 2\.0'/);
 });
 
-test('homepage supported engines strip includes the Happy Horse family', () => {
+test('homepage brands feature HappyWan ahead of Wan and retain the Happy Horse examples link', () => {
+  const heroSource = readFileSync('frontend/components/marketing/home/HomeHeroSection.tsx', 'utf8');
+  const brands = heroSource.slice(heroSource.indexOf('id="model-brands"'));
+  assert.match(brands, /\['happywan',\s*'HappyWan',\s*'\/brand\/partners\/alibaba\/alibaba-icon\.png'\],\s*\['wan-3-prime',\s*'Wan',/);
+  assert.match(brands, /href=\{\{pathname:'\/models\/\[slug\]',params:\{slug\}\}\}/);
   const providers = enMessages.home.redesign.providers.items;
   const happyHorse = providers.find((item) => item.providerKey === 'Alibaba' && item.model === 'Happy Horse');
   assert.ok(happyHorse);

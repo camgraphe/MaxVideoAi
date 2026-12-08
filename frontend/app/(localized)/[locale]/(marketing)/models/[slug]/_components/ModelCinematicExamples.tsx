@@ -20,7 +20,7 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
   const { assets, examples, imageBriefs, ui } = presentation;
   const galleryItems = hasRenderedVideos ? selectCinematicExampleItems(presentation, viewModel.decision.items, excludedJobId) : [];
   const gallery = galleryItems.length === 0 ? examples.gallery : undefined;
-  const familyGallery = gallery && familyExamples.length > 0 ? gallery : undefined;
+  const familyGallery = familyExamples.length > 0 ? examples.gallery : undefined;
   const preview = gallery && !familyGallery ? assets.find(asset => asset.id === gallery.previewAssetId) : undefined;
   const emptyGallery = gallery && !familyGallery && (preview || !gallery.previewLabel) ? gallery : undefined;
   const showGallery = Boolean(familyGallery) || (hasRenderedVideos && (galleryItems.length > 0 || !emptyGallery));

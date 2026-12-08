@@ -1,4 +1,5 @@
-import {videoWorkflowPreference,currentVideoWorkflowPreferenceRank} from '@/lib/video-workflow-review';
+import { currentVideoWorkflowPreferenceRank, videoWorkflowPreference } from '@/lib/video-workflow-review';
+import { HAPPYWAN_ENGINE_IDS, isHappyWanEngineId } from '@/lib/happywan';
 import {
   listAgentModelCandidates,
   type AgentModelCandidate,
@@ -70,6 +71,7 @@ function describeCandidate(
   priorities: ReadonlySet<AgentModelPriority>,
   preferredModelIds: ReadonlySet<string>,
   editorial: AgentModelEditorialGuidance,
+  defaultVideoChoice: boolean,
 ): Pick<AgentModelRecommendation, 'reasons' | 'tradeoffs'> {
   const { model } = candidate;
   const reasons: string[] = [`Supports ${model.surface} generation.`];
@@ -81,6 +83,7 @@ function describeCandidate(
     reasons.push(`Owner's Modify preference #${workflowPreference.rank}, reviewed ${workflowPreference.reviewedAt}.`);
     tradeoffs.push(workflowPreference.scope);
   }
+  if (defaultVideoChoice) reasons.push('MaxVideoAI default for compatible open video requests.');
   if (input.mode) reasons.push(`Supports the requested ${input.mode} mode.`);
   if (input.aspectRatio) reasons.push(`Supports the requested ${input.aspectRatio} aspect ratio.`);
   if (input.resolution) reasons.push(`Supports the requested ${input.resolution} resolution.`);
@@ -196,31 +199,38 @@ export async function recommendAgentModels(
     1,
     ...candidates.map((candidate) => candidate.model.maxDurationSec ?? 0),
   );
+  const workflowMode = hasCostIntent ? undefined : input.mode;
+  const preferDefaultVideoModels = !hasCostIntent && !input.useCase && priorities.length === 0 &&
+    input.mode !== 'v2v' && candidates.every(({ model }) => model.surface === 'video');
   const rankedCandidates = candidates
     .map((candidate) => ({
       candidate,
       editorial: getAgentModelEditorialGuidance(candidate.model.id),
       score: scoreCandidate(candidate, rankedPriorities, maximumDurationSec),
+      workflowRank: currentVideoWorkflowPreferenceRank(candidate.model.id, workflowMode),
+      defaultVideoRank: preferDefaultVideoModels && isHappyWanEngineId(candidate.model.id)
+        ? HAPPYWAN_ENGINE_IDS.indexOf(candidate.model.id)
+        : Infinity,
     }))
     .sort((a, b) =>
       Number(preferredModelIds.has(b.candidate.model.id)) - Number(preferredModelIds.has(a.candidate.model.id)) ||
       b.score - a.score ||
-      currentVideoWorkflowPreferenceRank(a.candidate.model.id,input.mode)-currentVideoWorkflowPreferenceRank(b.candidate.model.id,input.mode) ||
+      a.workflowRank - b.workflowRank ||
+      a.defaultVideoRank - b.defaultVideoRank ||
       editorialPreference(b.editorial) - editorialPreference(a.editorial) ||
       Number(Boolean(input.useCase && getAgentModelGuidance(b.candidate.model.id)?.bestFor.includes(input.useCase))) - Number(Boolean(input.useCase && getAgentModelGuidance(a.candidate.model.id)?.bestFor.includes(input.useCase))) ||
       reviewedFitDiscoveryRank(a.candidate, input) - reviewedFitDiscoveryRank(b.candidate, input) ||
       a.candidate.model.id.localeCompare(b.candidate.model.id)
     );
   // A reviewed Modify preference must not be reordered merely to vary families.
-  const hasCurrentWorkflowPreference = rankedCandidates.some(({ candidate }) =>
-    Number.isFinite(currentVideoWorkflowPreferenceRank(candidate.model.id, input.mode)));
+  const hasCurrentWorkflowPreference = rankedCandidates.some(({ workflowRank }) => Number.isFinite(workflowRank));
   const ranked = hasCurrentWorkflowPreference ? rankedCandidates.slice(0, 3) : selectDiverseShortlist(rankedCandidates, 3);
 
   return {
-    recommendations: ranked.map(({ candidate, editorial }, index) => ({
+    recommendations: ranked.map(({ candidate, editorial, defaultVideoRank }, index) => ({
       rank: index + 1,
       model: candidate.model,
-      ...describeCandidate(candidate, input, prioritySet, preferredModelIds, editorial),
+      ...describeCandidate(candidate, input, prioritySet, preferredModelIds, editorial, Number.isFinite(defaultVideoRank)),
       editorialGuidance: editorial,
       nextAction,
     })),

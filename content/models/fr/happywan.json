@@ -623,17 +623,12 @@
         {
           "id": "happywan-prompt-guide",
           "title": "Last Coin"
+        },
+        {
+          "id": "soft-capture",
+          "title": "Soft Capture"
         }
       ],
-      "previewFilm": {
-        "id": "soft-capture",
-        "placement": "create",
-        "title": "Soft Capture",
-        "eyebrow": "Créer",
-        "body": "Six personnes dérivent à bord d’un cargo. Pour libérer le sas et les sauver, la cheffe d’amarrage doit larguer la seule capsule de secours.",
-        "soundLabel": "Voir le film avec le son",
-        "dialogueLabel": "Dialogues en anglais"
-      },
       "createBreakdown": {
         "title": "Soft Capture en six images",
         "caption": "Photogrammes du film original généré en 720p avec HappyWan.",
@@ -669,6 +664,13 @@
             "detail": "L’équipage confirme le décompte depuis le poste de pilotage."
           }
         ]
+      },
+      "createFilm": {
+        "assetId": "soft-capture",
+        "eyebrow": "Créer",
+        "body": "Six personnes dérivent à bord d’un cargo. Pour libérer le sas et les sauver, la cheffe d’amarrage doit larguer la seule capsule de secours.",
+        "soundLabel": "Voir le film avec le son",
+        "dialogueLabel": "Dialogues en anglais"
       }
     }
   }

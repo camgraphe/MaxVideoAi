@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { isStudioConversationVideoModeCertified } from '../frontend/app/(core)/(workspace)/app/studio/_shared/_lib/models/workspace-model-certification';
-import { coerceFormState, buildComposerModeToggles } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-engine-helpers';
+import { coerceFormState, buildComposerModeToggles, getModeCaps } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-engine-helpers';
 import { summarizeWorkspaceInputSchema } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-input-schema';
 import { resolveWorkspaceWorkflow } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-workflow-projection';
 import { buildWorkspacePreflightRequest } from '../frontend/app/(core)/(workspace)/app/_lib/workspace-preflight-request';
@@ -138,6 +138,27 @@ test('MCP and Studio discover the same executable HappyWan modes and source poli
     assert.deepEqual(candidate.publicModes, [...modes]);
     const mcp = await getAgentModelDetails(id, catalogDeps);
     assert.deepEqual(mcp.modes.map(mode => mode.mode), [...modes]);
+    const details = studioVisualCapabilityDetails(candidate);
+    assert.equal(details.surface, 'video');
+    if (details.surface !== 'video') throw new Error('Expected Studio video capabilities.');
+    const durationOptions = Array.from({ length: 44 }, (_, index) => index + 2);
+    const resolutions = ['480p', '720p', '1080p'];
+    for (const mode of modes) {
+      const create = getModeCaps(candidate.engine, mode);
+      const publicMode = mcp.modes.find(entry => entry.mode === mode);
+      const studioMode = details.modes.find(entry => entry.mode === mode);
+      assert.ok(create && publicMode && studioMode, `${id}/${mode}`);
+      assert.deepEqual(create.resolution, resolutions);
+      assert.equal(create.audioToggle, true);
+      assert.deepEqual(create.duration, mode === 'v2v' ? undefined : { options: durationOptions, default: 5 });
+      for (const surfaceMode of [publicMode, studioMode]) {
+        assert.deepEqual(surfaceMode.resolutions, resolutions);
+        assert.equal(surfaceMode.audio, 'optional');
+        assert.equal(surfaceMode.durationPolicy, mode === 'v2v' ? 'source_video' : 'requested');
+        assert.deepEqual(surfaceMode.duration?.options, mode === 'v2v' ? undefined : durationOptions);
+        assert.deepEqual(surfaceMode.aspectRatios, create.aspectRatio ?? []);
+      }
+    }
     const edit = mcp.modes.find(mode => mode.mode === 'v2v');
     assert.equal(edit?.durationPolicy, 'source_video');
     assert.equal(edit?.duration, null);
@@ -150,9 +171,6 @@ test('MCP and Studio discover the same executable HappyWan modes and source poli
     ]);
     assert.equal(extend?.settings.some(setting => setting.key === 'aspectRatio'), false);
     assert.deepEqual(mcp.modes.find(mode => mode.mode === 't2v')?.resolutions, ['480p', '720p', '1080p']);
-    const details = studioVisualCapabilityDetails(candidate);
-    assert.equal(details.surface, 'video');
-    if (details.surface !== 'video') throw new Error('Expected Studio video capabilities.');
     assert.equal(details.maxReferences, 70);
     const studioRefs = details.modes.find(mode => mode.mode === 'ref2v')?.references;
     assert.deepEqual(studioRefs?.map(field => [field.type, field.max]), [['image', 50], ['video', 10], ['audio', 10]]);

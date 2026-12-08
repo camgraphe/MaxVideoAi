@@ -295,10 +295,14 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   }
   if (content.specialty && !draftVisual && !workspacePreview) throw new Error('Missing exact-locale workspace preview');
   const previewFilm = getCinematicPreviewFilm(content.modelSlug, examples.cinematic.previewFilm);
+  const createSettings = createCopy && getGalleryVideoPreset(content.modelSlug, createCopy.assetId);
+  const createMetadata = createSettings ? [
+    media?.modelLabel, `${createSettings.durationSec} s`, createSettings.resolution, createSettings.aspectRatio, createCopy?.dialogueLabel,
+  ].filter(Boolean).join(' · ') : createAsset?.metadataLabel ?? '';
   const createFilm = previewFilm?.placement === 'create' ? { ...previewFilm, audio: true, preview: true }
     : createCopy && createAsset?.video ? { ...createCopy, id: createAsset.id, title: createAsset.title,
       video: createAsset.video.src, poster: createAsset.video.poster, audio: createAsset.video.audio,
-      metadata: createAsset.metadataLabel, prompt: createAsset.prompt, creation: createAsset.videoCreation } : undefined;
+      metadata: createMetadata, prompt: createAsset.prompt, creation: createAsset.videoCreation } : undefined;
   const breakdownCopy = examples.cinematic.createBreakdown;
   const reviewedCreate = activeReview?.create;
   let createBreakdown: CinematicPresentation['createBreakdown'];

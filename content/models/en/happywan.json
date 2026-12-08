@@ -623,17 +623,12 @@
         {
           "id": "happywan-prompt-guide",
           "title": "Last Coin"
+        },
+        {
+          "id": "soft-capture",
+          "title": "Soft Capture"
         }
       ],
-      "previewFilm": {
-        "id": "soft-capture",
-        "placement": "create",
-        "title": "Soft Capture",
-        "eyebrow": "Create",
-        "body": "Six people are aboard a drifting freighter. To bring it in, the docking chief must release the crew’s only way home.",
-        "soundLabel": "Watch the film with sound",
-        "dialogueLabel": "English dialogue"
-      },
       "createBreakdown": {
         "title": "Six moments from Soft Capture",
         "caption": "Frames from the original 720p film generated with HappyWan.",
@@ -669,6 +664,13 @@
             "detail": "The crew confirms the headcount from the flight deck."
           }
         ]
+      },
+      "createFilm": {
+        "assetId": "soft-capture",
+        "eyebrow": "Create",
+        "body": "Six people are aboard a drifting freighter. To bring it in, the docking chief must release the crew’s only way home.",
+        "soundLabel": "Watch the film with sound",
+        "dialogueLabel": "English dialogue"
       }
     }
   }

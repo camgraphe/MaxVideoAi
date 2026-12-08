@@ -5,15 +5,15 @@
         {
           "id": "happywan-prompt-guide",
           "display": {
-            "url": "/api/preview-media/happywan/modes/204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34.webp",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34.webp",
             "sha256": "204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34",
             "width": 768,
             "height": 432
           },
           "sourceSha256": "ef193aecadc40a029830e4014dd729f3a9965ece89d0f763bf66fa8d598a79df",
           "video": {
-            "src": "/api/preview-media/happywan/modes/cf485488420d0790505204b74cf2a674061e6f532fe07f761244dfca586b7049.mp4",
-            "poster": "/api/preview-media/happywan/modes/204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34.webp",
+            "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/cf485488420d0790505204b74cf2a674061e6f532fe07f761244dfca586b7049.mp4",
+            "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34.webp",
             "width": 1280,
             "height": 720,
             "durationSeconds": 22.058,
@@ -24,15 +24,15 @@
         {
           "id": "happywan-wrong-roar",
           "display": {
-            "url": "/api/preview-media/happywan/modes/b54f695832b25ab1e9a183cce419d858446d6ad35ec40daf71f093e794996f27.webp",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/b54f695832b25ab1e9a183cce419d858446d6ad35ec40daf71f093e794996f27.webp",
             "sha256": "b54f695832b25ab1e9a183cce419d858446d6ad35ec40daf71f093e794996f27",
             "width": 768,
             "height": 432
           },
           "sourceSha256": "e74b7f309b75204e4c8daaf5eb1d3ec24df527fe10b600f839b5e2ad6391789c",
           "video": {
-            "src": "/api/preview-media/happywan/modes/892c6b8adb24bad76e8763be187a97d2e7a38cc0de5f9193affd1167e9af5f8f.mp4",
-            "poster": "/api/preview-media/happywan/modes/b54f695832b25ab1e9a183cce419d858446d6ad35ec40daf71f093e794996f27.webp",
+            "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/892c6b8adb24bad76e8763be187a97d2e7a38cc0de5f9193affd1167e9af5f8f.mp4",
+            "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/b54f695832b25ab1e9a183cce419d858446d6ad35ec40daf71f093e794996f27.webp",
             "width": 1280,
             "height": 720,
             "durationSeconds": 27.05,
@@ -47,7 +47,7 @@
         "frames": [
           {
             "id": "soft-01",
-            "url": "/api/preview-media/happywan/modes/3f4aea759cdacd03096cac0ea263a1e53044c716a8ca02c76f28365c922e2d16.webp",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/3f4aea759cdacd03096cac0ea263a1e53044c716a8ca02c76f28365c922e2d16.webp",
             "width": 480,
             "height": 270,
             "sha256": "3f4aea759cdacd03096cac0ea263a1e53044c716a8ca02c76f28365c922e2d16",
@@ -55,7 +55,7 @@
           },
           {
             "id": "soft-02",
-            "url": "/api/preview-media/happywan/modes/3dbb3e8233044b885de3348327c558ba1b8ebe20378c03ac16b28eccde4cb34b.webp",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/3dbb3e8233044b885de3348327c558ba1b8ebe20378c03ac16b28eccde4cb34b.webp",
             "width": 480,
             "height": 270,
             "sha256": "3dbb3e8233044b885de3348327c558ba1b8ebe20378c03ac16b28eccde4cb34b",
@@ -63,7 +63,7 @@
           },
           {
             "id": "soft-03",
-            "url": "/api/preview-media/happywan/modes/477b7dd9735e04ed08d4d206a20363b0c8617f1d20da8e893137ede024efc6c2.webp",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/477b7dd9735e04ed08d4d206a20363b0c8617f1d20da8e893137ede024efc6c2.webp",
             "width": 480,
             "height": 270,
             "sha256": "477b7dd9735e04ed08d4d206a20363b0c8617f1d20da8e893137ede024efc6c2",
@@ -71,7 +71,7 @@
           },
           {
             "id": "soft-04",
-            "url": "/api/preview-media/happywan/modes/03f5bcf136bf9688ed6745768495304fa4563bee41b6d5ca5974843bb26e6fca.webp",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/03f5bcf136bf9688ed6745768495304fa4563bee41b6d5ca5974843bb26e6fca.webp",
             "width": 480,
             "height": 270,
             "sha256": "03f5bcf136bf9688ed6745768495304fa4563bee41b6d5ca5974843bb26e6fca",
@@ -79,7 +79,7 @@
           },
           {
             "id": "soft-05",
-            "url": "/api/preview-media/happywan/modes/8a4fe4fd1900a2175ed7ecfad22c73256a368ff3895d1f18ac05edf76fb0b2b7.webp",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/8a4fe4fd1900a2175ed7ecfad22c73256a368ff3895d1f18ac05edf76fb0b2b7.webp",
             "width": 480,
             "height": 270,
             "sha256": "8a4fe4fd1900a2175ed7ecfad22c73256a368ff3895d1f18ac05edf76fb0b2b7",
@@ -87,7 +87,7 @@
           },
           {
             "id": "soft-06",
-            "url": "/api/preview-media/happywan/modes/2a5e62cf5e05280fc02b5c3433fda34d9b9e71972609cb0079b7fcf0f8541245.webp",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/2a5e62cf5e05280fc02b5c3433fda34d9b9e71972609cb0079b7fcf0f8541245.webp",
             "width": 480,
             "height": 270,
             "sha256": "2a5e62cf5e05280fc02b5c3433fda34d9b9e71972609cb0079b7fcf0f8541245",
@@ -101,15 +101,15 @@
         {
           "id": "happywan-prime-prompt-guide",
           "display": {
-            "url": "/api/preview-media/happywan/modes/3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f.webp",
+            "url": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f.webp",
             "sha256": "3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f",
             "width": 768,
             "height": 432
           },
           "sourceSha256": "2881ce7c74b7348c431c9fd39dce29cc72775355dac1afb946f5760bcb8a75fa",
           "video": {
-            "src": "/api/preview-media/happywan/modes/be433da756eb5ed18817b73db185f7fc9f9e0ec0281d396c736c5a714201ce45.mp4",
-            "poster": "/api/preview-media/happywan/modes/3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f.webp",
+            "src": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/be433da756eb5ed18817b73db185f7fc9f9e0ec0281d396c736c5a714201ce45.mp4",
+            "poster": "https://media.maxvideoai.com/editorial/public/model-examples/happywan-modes/3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f.webp",
             "width": 1280,
             "height": 720,
             "durationSeconds": 28.053,
@@ -120,18 +120,5 @@
       ]
     }
   },
-  "previewSizes": {
-    "3f4aea759cdacd03096cac0ea263a1e53044c716a8ca02c76f28365c922e2d16.webp": 18216,
-    "3dbb3e8233044b885de3348327c558ba1b8ebe20378c03ac16b28eccde4cb34b.webp": 10486,
-    "477b7dd9735e04ed08d4d206a20363b0c8617f1d20da8e893137ede024efc6c2.webp": 11058,
-    "03f5bcf136bf9688ed6745768495304fa4563bee41b6d5ca5974843bb26e6fca.webp": 11782,
-    "8a4fe4fd1900a2175ed7ecfad22c73256a368ff3895d1f18ac05edf76fb0b2b7.webp": 23118,
-    "2a5e62cf5e05280fc02b5c3433fda34d9b9e71972609cb0079b7fcf0f8541245.webp": 13702,
-    "3620029dd8818f060d9a64973d91eb6f9bf81501f324298518cdaeb86e13e29f.webp": 42598,
-    "be433da756eb5ed18817b73db185f7fc9f9e0ec0281d396c736c5a714201ce45.mp4": 3968987,
-    "204fbf5df7357e8962d0aae9447543cca24b9f536693af07e45c8c524857ca34.webp": 25282,
-    "cf485488420d0790505204b74cf2a674061e6f532fe07f761244dfca586b7049.mp4": 3841751,
-    "b54f695832b25ab1e9a183cce419d858446d6ad35ec40daf71f093e794996f27.webp": 38190,
-    "892c6b8adb24bad76e8763be187a97d2e7a38cc0de5f9193affd1167e9af5f8f.mp4": 3798689
-  }
+  "previewSizes": {}
 }

@@ -6,6 +6,7 @@ export const ENGINE_SELECT_FAMILY_PRIORITY: readonly ModelFamilyId[] = [
   'kling',
   'hailuo',
   'veo',
+  'happywan',
   'wan',
   'happy-horse',
   'ltx',
@@ -25,7 +26,10 @@ export function getEngineSelectFamilyRank(entry: Pick<FalEngineEntry, 'family'> 
   return ENGINE_SELECT_FAMILY_RANK.get(entry.family as ModelFamilyId) ?? Number.MAX_SAFE_INTEGER;
 }
 
+const ENGINE_SELECT_PROMOTIONS: readonly string[] = ['happywan', 'happywan-prime', 'kling-v4'];
+
 /** Reviewed catalogue placement; independent of defaults, identity and execution. */
 export function getEngineSelectPromotionRank(engineId: string): number {
-  return engineId === 'kling-v4' ? 0 : Number.MAX_SAFE_INTEGER;
+  const rank = ENGINE_SELECT_PROMOTIONS.indexOf(engineId);
+  return rank === -1 ? Number.MAX_SAFE_INTEGER : rank;
 }
