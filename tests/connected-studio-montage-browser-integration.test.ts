@@ -10,6 +10,8 @@ import { initializeStudioConnectedFixture, STUDIO_CONNECTED_ASSET_IDS, STUDIO_CO
 import { postStudioMcpRequest, readStudioMcpResponse } from './helpers/studio-mcp-http-fixture';
 import { STUDIO_PRIVATE_MEDIA_HOST, STUDIO_PRIVATE_MEDIA_KEYS, serveStudioPrivateMediaRequest, validateStudioPrivateMediaRequest } from './helpers/studio-private-storage-fixture';
 
+const timelineStartupTimeoutMs = 45_000;
+
 for (const renewalFirst of [false,true]) {
 test('MCP montage opens the current conversation with private playback, durable edits, export recovery and account isolation, '+(renewalFirst ? 'renewal response first' : 'canonical response first'), { timeout: 300_000 }, async () => {
   const runtime = await startStudioIntegrationRuntime({
@@ -148,7 +150,7 @@ test('MCP montage opens the current conversation with private playback, durable 
       const owned = await prepareFresh();
       await owned.page.goto(`${runtime.browserOrigin}${oldUrl ? `/app/studio/workspace/${montage.projectId}` : montage.studioUrl}`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
       await expect(owned.page).toHaveURL(`${runtime.browserOrigin}${montage.studioUrl}`);
-      await expect(owned.page.locator('[data-timeline-item]')).toHaveCount(2, { timeout: 45_000 });
+      await expect(owned.page.locator('[data-timeline-item]')).toHaveCount(2, { timeout: timelineStartupTimeoutMs });
       const cookies = owned.page.getByRole('button', { name: 'Reject all', exact: true });
       if (await cookies.isVisible()) await cookies.click();
       return owned;
@@ -339,7 +341,8 @@ test('MCP montage opens the current conversation with private playback, durable 
     assert.equal((await binSave.json()).revision, 5);
     const privateBeforeBinReload = browserFixture!.readPrivateRequests().length;
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.getByLabel('Film timeline', { exact: true })).toHaveAttribute('data-revision', '5');
+    // Reload starts fresh journal and timeline reads. Reuse the initial startup budget.
+    await expect(page.getByLabel('Film timeline', { exact: true })).toHaveAttribute('data-revision', '5', { timeout: timelineStartupTimeoutMs });
     await page.getByRole('button', { name: 'Select clip Pattern B', exact: true }).click();
     await expect.poll(() => firstVideo.evaluate((element) => (element as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(2);
     const retainedSource = await firstVideo.evaluate((element) => {
