@@ -1,76 +1,43 @@
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { isHappyWanGalleryReviewId } from '@/lib/happywan-gallery-review-paths';
+import { readHappyWanReviewWatch } from '@/server/happywan-gallery-review-watch';
 import { getVideoWatchPageDataById } from '@/server/video-seo';
 import { prepareExampleWatchDetailContext } from '@/server/example-watch-detail-loader';
-import { buildExpectedVideoCanonicalUrl, getVideoCanonicalRedirectPath } from '@/lib/video-seo-canonical';
+import { getVideoCanonicalRedirectPath } from '@/lib/video-seo-canonical';
 import { VideoUnavailableState } from './_components/VideoUnavailableState';
 import { VideoWatchContent } from './_components/VideoWatchContent';
-import {
-  FALLBACK_THUMB,
-  TITLE_SUFFIX,
-  buildMetaTitle,
-  isRenderable,
-  parseAspectRatio,
-  toAbsoluteUrl,
-} from './_lib/video-watch-page-utils';
+import { buildMetaTitle, isRenderable } from './_lib/video-watch-page-utils';
+import { buildVideoWatchMetadata } from './_lib/video-watch-metadata';
 
 type PageProps = { params: Promise<{ id: string }> };
 
 const getWatchPageData = cache(async (id: string) => getVideoWatchPageDataById(id, { includeRelated: false }));
+const getReviewWatchData = cache((id: string) => readHappyWanReviewWatch(id));
 
 export const revalidate = 1800;
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const params = await props.params;
-  const page = await getWatchPageData(params.id);
-  const canonical = page?.isEligible ? page.signals.canonicalUrl : buildExpectedVideoCanonicalUrl(page?.video.id ?? params.id);
-
-  if (!isRenderable(page)) {
+  if (isHappyWanGalleryReviewId(params.id)) {
+    const review = await getReviewWatchData(params.id);
     return {
-      title: { absolute: `Video unavailable${TITLE_SUFFIX}` },
-      description: 'This video is no longer available on MaxVideoAI.',
-      robots: { index: false, follow: true },
-      alternates: { canonical },
+      title: { absolute: buildMetaTitle(review?.title ?? 'HappyWan Preview') },
+      robots: { index: false, follow: false }, alternates: null, openGraph: null, twitter: null,
     };
   }
-
-  const { video, signals, isEligible } = page;
-  const metaTitle = buildMetaTitle(signals.metaTitle);
-  const description = signals.metaDescription;
-  const thumbnail = toAbsoluteUrl(video.thumbUrl) ?? FALLBACK_THUMB;
-  const videoUrl = toAbsoluteUrl(video.videoUrl) ?? canonical;
-  const aspect = parseAspectRatio(signals.aspectRatio ?? video.aspectRatio);
-  const width = aspect ? Math.round((aspect.width / aspect.height) * 720) : 1280;
-  const height = 720;
-
-  return {
-    title: { absolute: metaTitle },
-    description,
-    robots: { index: isEligible, follow: true },
-    alternates: { canonical },
-    openGraph: {
-      type: 'video.other',
-      siteName: 'MaxVideoAI',
-      url: canonical,
-      title: metaTitle,
-      description,
-      videos: [{ url: videoUrl, secureUrl: videoUrl, type: 'video/mp4', width, height }],
-      images: [{ url: thumbnail, width, height, alt: signals.title }],
-    },
-    twitter: {
-      card: 'player',
-      title: metaTitle,
-      description,
-      images: [thumbnail],
-      site: '@MaxVideoAI',
-      creator: '@MaxVideoAI',
-    },
-  };
+  const page = await getWatchPageData(params.id);
+  return buildVideoWatchMetadata(page, params.id);
 }
 
 export default async function VideoPage(props: PageProps) {
   const params = await props.params;
+  if (isHappyWanGalleryReviewId(params.id)) {
+    const review = await getReviewWatchData(params.id);
+    if (!review) notFound();
+    return <VideoWatchContent review={review} />;
+  }
   // Observe rejection now, but only wait or throw after the existing route guards.
   const quotePreparation = prepareExampleWatchDetailContext().then(
     value => ({ value }), error => ({ error }),

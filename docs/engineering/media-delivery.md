@@ -709,6 +709,14 @@ The default complete data projection remains available to existing consumers.
 `video-seo-no-unused-price`, `video-page-quote-context-route` and the real PostgreSQL
 `examples-catalog-pagination-postgres` tests protect parity and bounded hydration.
 
+The HappyWan review uses the same gallery reader and standalone `/video/<id>`
+page. Only its exact `hwr_` identifiers, deployment host, preview environment
+and review playlist membership authorize this reader. The standard detail DTO
+carries the same-origin poster and original through the preview media proxy.
+The private detail excludes export, recreation and price actions as well as
+public metadata, schema and play analytics. The legacy review route redirects
+only after the same access check.
+
 ### Video audience analytics
 
 From the public-video analytics release, Vercel **Pages** separates approved,

@@ -1,20 +1,17 @@
 'use client';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { isHappyWanGalleryReviewWatchPath } from '@/lib/happywan-gallery-review-paths';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { buildGalleryOpening } from './examples-discovery-layout';
 import type { ExampleGalleryVideo, ExampleSort } from './examples-gallery-types';
 
 type ReaderVideo = Pick<ExampleGalleryVideo, 'id' | 'href'>;
 type Window = { items: readonly ReaderVideo[]; offset: number; hasMore: boolean };
 type Pagination = { offset: number; sort: ExampleSort; engineFilter?: string | null; locale: string };
-type ReaderOptions = { pagination?: Pagination; keepPageUrl?: boolean; includeProtectedReview?: boolean };
+type ReaderOptions = { pagination?: Pagination; keepPageUrl?: boolean };
 
-export function useGalleryReader(items: readonly ReaderVideo[], { pagination, keepPageUrl = false, includeProtectedReview = false }: ReaderOptions = {}) {
-  const videos = useMemo(() => includeProtectedReview ? items : items.filter(video => !isHappyWanGalleryReviewWatchPath(video.href)),
-    [items, includeProtectedReview]);
+export function useGalleryReader(videos: readonly ReaderVideo[], { pagination, keepPageUrl = false }: ReaderOptions = {}) {
   const token = useId();
   const offset = pagination?.offset ?? 0;
-  const hasMore = Boolean(pagination) && items.length === 24;
+  const hasMore = Boolean(pagination) && videos.length === 24;
   const [selected, setSelected] = useState<string | null>(null);
   const [window, setWindow] = useState<Window>({ items: videos, offset, hasMore });
   const [busy, setBusy] = useState(false);
@@ -69,7 +66,7 @@ export function useGalleryReader(items: readonly ReaderVideo[], { pagination, ke
       if (!Array.isArray(result.cards)) throw new Error('Invalid catalog');
       if (controller.signal.aborted || selectedRef.current !== selected) return;
       const opening = buildGalleryOpening(result.cards, nextOffset === 0 && sort === 'playlist');
-      const items = [...opening.opening, ...opening.rest].filter(video => !isHappyWanGalleryReviewWatchPath(video.href));
+      const items = [...opening.opening, ...opening.rest];
       const next = direction === 1 ? items[0] : items.at(-1);
       if (next) navigate(next.id, { items, offset: nextOffset, hasMore: result.hasMore });
       else if (direction === 1) setWindow(current => ({ ...current, hasMore: false }));

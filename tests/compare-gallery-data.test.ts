@@ -53,10 +53,9 @@ test('a protected comparison result carries the existing poster and original for
   })], 'happywan', 'happywan');
   assert.equal(item.href, HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX + id);
   assert.equal(item.preview, media + '/loop');
-  assert.deepEqual(item.review, {
-    id, title: 'One Hand Free', videoUrl: media + '/original', posterUrl: media + '/poster',
-    engineLabel: 'HappyWan', durationSec: 34, hasAudio: true, aspectRatio: '1280:720',
-  });
+  assert.equal(item.video, media + '/original');
+  assert.equal(item.poster, media + '/poster');
+  assert.equal('review' in item, false, 'detail is loaded by the shared reader from the exact selected ID');
   assert.doesNotMatch(JSON.stringify(item), /never-expose|private-field/);
 });
 
@@ -79,8 +78,8 @@ test('comparison media remains optional, prelaunch-gated and reader-owned', () =
   assert.match(galleries, /<CompareGalleryReader\b/);
   const reader = readFileSync(root + '_components/CompareGalleryReader.client.tsx', 'utf8');
   assert.match(reader, /dynamic\(\(\) => import\('@\/components\/examples\/ExampleReader\.client'\)/);
-  assert.match(reader, /useGalleryReader\(videos, \{ keepPageUrl: true, includeProtectedReview: true \}\)/);
-  assert.match(reader, /review=\{selected\.review\}/);
+  assert.match(reader, /useGalleryReader\(videos, \{ keepPageUrl: true \}\)/);
+  assert.doesNotMatch(reader, /review=\{selected\.review\}/);
   const content=readFileSync(root+'_components/CompareDetailContent.tsx','utf8');
   assert.ok(content.indexOf('<CompareEngineHeroCards') < content.indexOf('<CompareModelGalleries'));
   assert.ok(content.indexOf('<CompareModelGalleries') < content.indexOf('<CompareScorecardSection'));

@@ -57,10 +57,10 @@ test('comparison reader walks its fixed list under the original comparison URL',
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
   }
   const review = 'hwr_' + '1'.repeat(32);
-  const videos = [{ id: 'left', href: '/video/first' }, { id: review, href: `/video/review/happywan/${review}` }, { id: 'right', href: '/video/second' }];
+  const videos = [{ id: 'left', href: '/video/first' }, { id: review, href: `/video/${review}` }, { id: 'right', href: '/video/second' }];
   let reader!: ReturnType<typeof useGalleryReader>;
   function Fixture() {
-    reader = useGalleryReader(videos, { keepPageUrl: true, includeProtectedReview: true });
+    reader = useGalleryReader(videos, { keepPageUrl: true });
     return null;
   }
   const root = createRoot(dom.window.document.getElementById('root')!);

@@ -19,9 +19,12 @@ test('a similarly configured deployment cannot read review media using another d
 });
 
 test('the protected watch path bypasses marketing locale rewrites', () => {
-  const path = '/video/review/happywan/hwr_' + '1'.repeat(32);
+  const id = 'hwr_' + '1'.repeat(32);
+  const path = `/video/${id}`;
   assert.equal(isHappyWanGalleryReviewWatchPath(path), true);
-  assert.equal(isHappyWanGalleryReviewWatchPath('/review/happywan/hwr_' + '1'.repeat(32)), false);
+  for (const other of ['/video/ltx-example', `/video/review/happywan/${id}`, `/video/${id}/extra`, `/video/${id}?x=1`]) {
+    assert.equal(isHappyWanGalleryReviewWatchPath(other), false);
+  }
   assert.equal(shouldHandleLocale(path), false);
   assert.equal(shouldHandleLocale('/review/another-project'), true);
 });

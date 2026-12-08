@@ -39,7 +39,7 @@ export function ExampleGalleryCard({video,locale,altText,detailsCtaLabel,priorit
     observer.observe(node);return ()=>{observer.disconnect();onVisibility(video.id,false);};
   },[video.id,onVisibility]);
   const open=(event:MouseEvent<HTMLAnchorElement>)=>{
-    if(!onOpen||isReview||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+    if(!onOpen||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
     event.preventDefault();onOpen(video);
   };
   return <div ref={cardRef} className={styles.card} data-frame={frame} style={frame?undefined:{aspectRatio:ratio}}

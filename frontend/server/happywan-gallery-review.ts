@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { headers } from 'next/headers';
 import { query } from '@/lib/db';
 import { isHappyWanEngineId } from '@/lib/happywan';
-import { HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX, HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX } from '@/lib/happywan-gallery-review-paths';
+import { HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX, HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX, isHappyWanGalleryReviewId } from '@/lib/happywan-gallery-review-paths';
 import { EXTERNAL_FAL_IMPORT_ORIGIN } from './app-job-origin';
 import { HAPPYWAN_EXAMPLE_IMPORT_SCHEMA } from './marketing-media/snapshot';
 import { ownedMediaStorageKeyForUrl } from './storage-read';
@@ -167,7 +167,7 @@ export async function applyHappyWanReviewComparison(model: string, videos: Galle
 }
 
 export async function findHappyWanReviewClip(id: string) {
-  if (!getHappyWanGalleryReviewOrigin() || !/^hwr_[a-f0-9]{32}$/.test(id)) return null;
+  if (!getHappyWanGalleryReviewOrigin() || !isHappyWanGalleryReviewId(id)) return null;
   const [clip] = await readReviewPlaylist(HAPPYWAN_FAMILY_REVIEW_PLAYLIST, ['happywan', 'happywan-prime'], id.slice(4));
   return clip ?? null;
 }

@@ -1,9 +1,13 @@
-export const HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX = '/video/review/happywan/';
+export const HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX = '/video/';
 export const HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX = '/api/preview-media/happywan/gallery/';
+
+export function isHappyWanGalleryReviewId(id: string) {
+  return /^hwr_[a-f0-9]{32}$/.test(id);
+}
 
 export function isHappyWanGalleryReviewWatchPath(path: string) {
   return path.startsWith(HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX)
-    && /^hwr_[a-f0-9]{32}$/.test(path.slice(HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX.length));
+    && isHappyWanGalleryReviewId(path.slice(HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX.length));
 }
 
 export function isHappyWanGalleryReviewPoster(path?: string | null) {

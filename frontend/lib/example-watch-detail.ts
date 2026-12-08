@@ -3,6 +3,7 @@ export type ExampleComparisonQuote = {engineId:string;brandId?:string;label:stri
 export type ExampleWatchDetail = {
   id:string;title:string;prompt:string;videoUrl:string;posterUrl:string|null;engineLabel:string;
   analyticsPath?:string|null;
+  privatePreview?:true;
   watchHref:string;modelHref:string|null;recreateHref:string|null;aspectRatio:string;durationSec:number;hasAudio:boolean;
   historicalCost:{amountCents:number;currency:string}|null;
   scenario:ExampleRecreationSettings|null;quotes:ExampleComparisonQuote[];
