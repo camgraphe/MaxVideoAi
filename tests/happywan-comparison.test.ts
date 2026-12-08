@@ -11,7 +11,7 @@ import { getComparePageOverride } from '../frontend/app/(localized)/[locale]/(ma
 import { resolveEngines } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-routing';
 import { buildCompareSpecRows, selectCapabilityScoreboardRows } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-spec-rows';
 import { buildSpecValues } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-spec-values';
-import { getComparisonLaunchReview } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-score-copy';
+import { getComparisonLaunchReview, SCORE_TEXT } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-score-copy';
 import { computeOverall } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-score-utils';
 import { loadEngineScores } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-data-loaders';
 import { getHubComparisonSlugsForSitemap, getPopularComparisons, getSuggestedOpponentSlugs } from '../frontend/lib/compare-hub/data';
@@ -121,8 +121,7 @@ test('each reviewed comparison uses the standard score cells and retains localiz
     mainPair, 'happywan-vs-wan-3', 'happywan-vs-happywan-prime', 'happy-horse-1-1-vs-happywan',
     'happywan-vs-seedance-2-5-flash', 'happywan-prime-vs-seedance-2-5', 'happywan-prime-vs-seedance-2-5-flash',
   ];
-  const gaps = { happywan: ['speed_stability'], 'happywan-prime': ['text_ui_legibility', 'speed_stability'] };
-  const speeds = { happywan: /392[.,]9/, 'happywan-prime': /127[.,]9/ };
+  const speeds = { happywan: /221[.,]5/, 'happywan-prime': /82[.,]7/ };
   for (const slug of pairs) {
     const pair = resolveEngines(slug);
     assert.ok(pair, slug);
@@ -147,17 +146,15 @@ test('each reviewed comparison uses the standard score cells and retains localiz
           if (model === 'happywan' || model === 'happywan-prime') {
             assert.ok(cells.every(cell => !cell.textContent?.includes('≈')), model);
             const evidence = side === 'left' ? 'leftEvidence' : 'rightEvidence';
-            if (model === 'happywan') {
-              const textIndex = metrics.findIndex(metric => metric.id === 'text_ui_legibility');
-              assert.equal(metrics[textIndex][side === 'left' ? 'leftValue' : 'rightValue'], 8);
-              assert.match(metrics[textIndex][evidence] ?? '', /HOLD, CLEARED, ITEM 06/);
-            }
-            for (const id of gaps[model]) {
-              const index = metrics.findIndex(metric => metric.id === id);
-              assert.equal(metrics[index][side === 'left' ? 'leftValue' : 'rightValue'], null);
-              assert.equal(cells[index].querySelector('.compare-score-number')?.textContent, '—');
-              if (id === 'speed_stability') assert.match(metrics[index][evidence] ?? '', speeds[model]);
-            }
+            const value = side === 'left' ? 'leftValue' : 'rightValue';
+            const textIndex = metrics.findIndex(metric => metric.id === 'text_ui_legibility');
+            const speedIndex = metrics.findIndex(metric => metric.id === 'speed_stability');
+            assert.equal(metrics[textIndex][value], model === 'happywan' ? 8 : 7);
+            assert.match(metrics[textIndex][evidence] ?? '', model === 'happywan' ? /HOLD, CLEARED, ITEM 06/ : /GAS .* EATS/);
+            assert.equal(metrics[speedIndex][value], null);
+            assert.match(metrics[speedIndex][evidence] ?? '', speeds[model]);
+            assert.equal(cells[speedIndex].querySelector('.compare-score-number')?.textContent, SCORE_TEXT[locale].notEvaluated);
+            assert.ok(cells.every((cell, index) => index === speedIndex || cell.querySelector('.compare-score-number small')?.textContent === '/10'), model);
           } else {
             const existing = scores.get(model);
             assert.ok(existing, model);

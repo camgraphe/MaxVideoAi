@@ -107,9 +107,9 @@
         "speed_stability": {
           "score": null,
           "notes": {
-            "en": "One Good Note, 12 s in 720p, took 392.9 s of Fal inference and 410.2 s from submission to delivery in MaxVideoAI. Reliability at these settings still needs repeat trials.",
-            "fr": "One Good Note (12 s en 720p) a pris 392,9 s d’inférence selon Fal et 410,2 s entre l’envoi et la livraison MaxVideoAI. La fiabilité à ces réglages reste à mesurer.",
-            "es": "One Good Note (12 s en 720p) tardó 392,9 s de inferencia según Fal y 410,2 s desde el envío hasta la entrega en MaxVideoAI. Falta medir la fiabilidad con estos ajustes."
+            "en": "Fal reported 239.9 s (Reference), 221.5 s (Edit) and 217.6 s (Extend) in 480p, with one run per mode and identical inputs for both variants. One Good Note (12 s in 720p) took 410.2 s from submission to delivery in MaxVideoAI. Reliability remains unmeasured.",
+            "fr": "Fal indique 239,9 s (Références), 221,5 s (Modifier) et 217,6 s (Prolonger) en 480p, avec un essai par mode et les mêmes entrées pour les deux variantes. Pour One Good Note (12 s en 720p), MaxVideoAI a livré la vidéo 410,2 s après l’envoi. La fiabilité reste à mesurer.",
+            "es": "Fal registró 239,9 s (Referencias), 221,5 s (Modificar) y 217,6 s (Extender) en 480p, con una ejecución por modo y las mismas entradas para ambas variantes. MaxVideoAI entregó One Good Note (12 s en 720p) 410,2 s después del envío. Falta medir la fiabilidad."
           }
         }
       }
@@ -166,11 +166,11 @@
           }
         },
         "text_ui_legibility": {
-          "score": null,
+          "score": 7.0,
           "notes": {
-            "en": "The studio monitors in Strictly Live and archive labels in Under the Applause were not asked to display exact text.",
-            "fr": "Les écrans de Strictly Live et les étiquettes d’Under the Applause n’avaient aucun texte exact à restituer.",
-            "es": "Los monitores de Strictly Live y las etiquetas de Under the Applause no tenían que reproducir texto exacto."
+            "en": "The large GAS and EATS signs in Exit 17 are readable in a moving shot. The smaller menu lettering is blurred. This review covers the signs visible in the clip.",
+            "fr": "Dans Exit 17, les grandes enseignes GAS et EATS restent lisibles pendant le déplacement de caméra. Les petits caractères du menu se brouillent. L’évaluation porte sur les enseignes visibles dans le film.",
+            "es": "En Exit 17 se leen los letreros grandes GAS y EATS con la cámara en movimiento. Las letras pequeñas del menú aparecen borrosas. La valoración se limita a los letreros visibles en el vídeo."
           }
         },
         "audio_lip_sync": {

@@ -1,7 +1,7 @@
 import type { AppLocale } from '@/i18n/locales';
 import { Circle, Diamond } from 'lucide-react';
 import type { CompareMetric } from '../_lib/compare-page-scorecard';
-import { formatLaunchReviewScore } from '../_lib/compare-score-copy';
+import { formatLaunchReviewScore, SCORE_TEXT } from '../_lib/compare-score-copy';
 
 const LABELS: Record<AppLocale, Record<string, string>> = {
   en: {
@@ -139,8 +139,8 @@ export function CompareScoreGrid({ metrics, locale, leftName, rightName, missing
       </tr></thead>
       <tbody>{metrics.map((metric) => <tr key={metric.id}>
         <th scope="row"><strong>{labelCompareMetric(metric, locale)}</strong><small>{describeCompareMetric(metric, locale)}</small></th>
-        <ScoreCell estimated={metric.leftEstimated} value={metric.leftValue} side="left" modelName={leftName} missingLabel={missingLabel} locale={locale} />
-        <ScoreCell estimated={metric.rightEstimated} value={metric.rightValue} side="right" modelName={rightName} missingLabel={missingLabel} locale={locale} />
+        <ScoreCell estimated={metric.leftEstimated} value={metric.leftValue} side="left" modelName={leftName} missingLabel={metric.leftEvidence ? SCORE_TEXT[locale].notEvaluated : missingLabel} locale={locale} />
+        <ScoreCell estimated={metric.rightEstimated} value={metric.rightValue} side="right" modelName={rightName} missingLabel={metric.rightEvidence ? SCORE_TEXT[locale].notEvaluated : missingLabel} locale={locale} />
       </tr>)}</tbody>
     </table>
   );
