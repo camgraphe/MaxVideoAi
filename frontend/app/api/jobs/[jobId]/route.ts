@@ -1,4 +1,5 @@
 import { resolveFalJobQueue } from '@/server/fal-job-queue';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { type GeneratedVideoFacts } from '@/lib/generated-video-media-facts';
 import { claimGenerationPoll } from '@/server/generation-poll-state';
 import { refreshDirectGeneration } from '@/server/refresh-direct-generation';
@@ -237,7 +238,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
         await pollClaim.checked();
         const confirmedTimeout = readHappyWanFalQueueTimeout(job.engine_id, job.provider_job_id, statusInfo);
         if (confirmedTimeout) {
-          await updateJobFromFalWebhook(confirmedTimeout);
+          await updateJobFromFalWebhook(confirmedTimeout, undefined, { jobId, engineId: job.engine_id });
           const latest = await readOwnedGenerationRecord({ userId, jobId });
           return latest
             ? await jobJson(mapGenerationStatusRecordToWeb(latest))
@@ -252,6 +253,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
                 | null)
             : null;
         if (providerCompleted && !queueResult) statusCheckDegraded = true;
+        if (!queueResult && isHappyWanEngineId(job.engine_id)) providerCompleted = false;
         if (queueResult && state && FAL_COMPLETED_STATES.has(state)) {
           try {
             await updateJobFromFalWebhook({

@@ -12,6 +12,7 @@ export type WalletFailureContext = {
   failureMessage?: string | null;
   failureOrigin?: string | null;
   refundDescription?: string;
+  expectedFalRequest?: { requestId: string; engineId: string };
 };
 
 export type WalletFailureSettlementDependencies = {
@@ -52,9 +53,23 @@ type WalletReceipt = {
   description: string | null;
 };
 
-async function lockWalletJob(executor: TransactionQueryExecutor, jobId: string) {
+async function lockWalletJob(
+  executor: TransactionQueryExecutor,
+  jobId: string,
+  expectedFalRequest?: WalletFailureContext['expectedFalRequest']
+) {
   // Shared with stale submission settlement and admin refunds: advisory -> job -> charge.
   await executor.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [jobId]);
+  if (expectedFalRequest) {
+    const [bound] = await executor.query<{ job_id: string }>(
+      `SELECT job_id FROM app_jobs
+       WHERE job_id = $1 AND provider = 'fal' AND provider_job_id = $2 AND engine_id = $3
+       FOR UPDATE`,
+      [jobId, expectedFalRequest.requestId, expectedFalRequest.engineId],
+    );
+    if (!bound) throw new Error('Fal job association changed before wallet settlement.');
+    return;
+  }
   await executor.query('SELECT job_id FROM app_jobs WHERE job_id = $1 FOR UPDATE', [jobId]);
 }
 
@@ -148,7 +163,7 @@ export async function withWalletFailureSettlement<T>(
   dependencies: WalletFailureSettlementDependencies = defaults,
 ): Promise<T> {
   return dependencies.withTransaction(async (executor) => {
-    await lockWalletJob(executor, jobId);
+    await lockWalletJob(executor, jobId, context.expectedFalRequest);
     const result = await persistFailure(executor);
     await reconcileLockedWalletRefund(executor, jobId, context);
     return result;
@@ -162,7 +177,7 @@ export async function maybeAutoRefundWalletCharge(
   dependencies: WalletFailureSettlementDependencies = defaults,
 ): Promise<boolean> {
   return dependencies.withTransaction(async (executor) => {
-    await lockWalletJob(executor, jobId);
+    await lockWalletJob(executor, jobId, context.expectedFalRequest);
     return reconcileLockedWalletRefund(executor, jobId, context);
   });
 }

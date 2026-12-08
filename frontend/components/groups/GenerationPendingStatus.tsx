@@ -66,7 +66,7 @@ export function GenerationPendingStatus({ engineId, observation, startedAt, etaS
           ) : null}
         </dl>
       ) : null}
-      <div className="generation-pending-notes">
+      <div className="generation-pending-notes" data-long-wait={longWait || undefined}>
         {longWait
           ? <span className="generation-pending-overdue" role="status">{LONG_WAIT_COPY[language]}</span>
           : timing.overdue ? <span className="generation-pending-overdue">{copy.overdue}</span> : null}
@@ -170,7 +170,9 @@ export function GenerationPendingStatus({ engineId, observation, startedAt, etaS
           dd { font-size: 18px; }
         }
         @container generation-overlay (max-height: 130px) {
-          .generation-pending-artwork, .generation-pending-notes { display: none; }
+          .generation-pending-artwork,
+          .generation-pending-notes:not([data-long-wait]),
+          .generation-pending-notes[data-long-wait] > :not(.generation-pending-overdue) { display: none; }
           .generation-pending-stage { font-size: 9px; letter-spacing: .03em; }
           .generation-pending-timing > div { padding-inline: 8px; }
           dd { font-size: 16px; }

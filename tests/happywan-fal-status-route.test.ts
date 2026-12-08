@@ -33,9 +33,10 @@ test('owned HappyWan status reads settle confirmed timeouts through the wallet o
     },
     status: async () => providerStatus,
     result: async () => { resultReads++; throw Object.assign(new Error('Gateway Timeout'), { status: 504 }); },
-    settle: async (payload: Record<string, unknown>) => {
+    settle: async (payload: Record<string, unknown>, expectedJob: unknown) => {
       calls.push(payload);
       if (settlementUnavailable) throw new Error('Temporary database failure');
+      assert.deepEqual(expectedJob, { jobId, engineId: 'happywan' });
       assert.equal(payload.request_id, requestId);
       assert.equal(payload.status, 'failed');
       assert.equal(payload.failure_origin, 'provider_terminal');
@@ -53,7 +54,7 @@ test('owned HappyWan status reads settle confirmed timeouts through the wallet o
     '@/lib/fal-catalog': 'export const resolveFalModelId=async()=>"alibaba/happy-wan/text-to-video";',
     '@/lib/fal-client': 'export const getFalClient=()=>({});',
     '@/server/fal-job-queue': 'export const resolveFalJobQueue=async()=>({status: fixture.status, result: fixture.result});',
-    '@/server/fal-webhook-handler': 'export const updateJobFromFalWebhook=(payload)=>fixture.settle(payload);',
+    '@/server/fal-webhook-handler': 'export const updateJobFromFalWebhook=(payload,_facts,expectedJob)=>fixture.settle(payload,expectedJob);',
     '@/server/generation-poll-state': 'export const claimGenerationPoll=async()=>({checked: async()=>{},release: fixture.release});',
     '@/server/refresh-direct-generation': 'export const refreshDirectGeneration=async()=>{};',
     '@/server/seedance-workflow-terminal-recovery': 'export const recoverTerminalSeedanceWorkflow=async()=>{};',
@@ -84,6 +85,8 @@ test('owned HappyWan status reads settle confirmed timeouts through the wallet o
   const pending = await read();
   assert.equal(pending.status, 'running');
   assert.equal(pending.paymentStatus, 'paid_wallet');
+  assert.equal(pending.observation.stage, 'processing');
+  assert.equal(pending.observation.degraded, true);
   assert.equal(calls.length, 0);
 
   providerStatus = providerTimeout;

@@ -1,5 +1,6 @@
 import { isKlingImageV4EngineId, KLING_IMAGE_V4_ENDPOINTS } from '@/lib/image/kling-image-v4';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { ApiError } from '@fal-ai/client';
 import { query } from '@/lib/db';
 import { ENV } from '@/lib/env';
@@ -43,7 +44,13 @@ export async function resolveFalJobQueue(
   if (!requiresReceipt || (!isKlingImage && evidence?.receipt_present === false
     && evidence.receipt_required === false && evidence.legacy_enqueued === true)) {
     return {
-      status: () => client.queue.status(job.legacyModel, { requestId: job.requestId }),
+      status: async () => {
+        const status = await client.queue.status(job.legacyModel, { requestId: job.requestId });
+        if (isHappyWanEngineId(job.engineId) && status?.request_id !== job.requestId) {
+          throw new Error('Fal queue status does not identify this HappyWan request.');
+        }
+        return status;
+      },
       result: () => client.queue.result(job.legacyModel, { requestId: job.requestId }),
     };
   }
