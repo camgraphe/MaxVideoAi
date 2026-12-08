@@ -121,9 +121,9 @@ test('each reviewed comparison shows ten criteria with localized evidence and ex
     mainPair, 'happywan-vs-wan-3', 'happywan-vs-happywan-prime', 'happy-horse-1-1-vs-happywan',
     'happywan-vs-seedance-2-5-flash', 'happywan-prime-vs-seedance-2-5', 'happywan-prime-vs-seedance-2-5-flash',
   ];
-  const gaps = ['text_ui_legibility', 'speed_stability'];
+  const gaps = { happywan: ['speed_stability'], 'happywan-prime': ['text_ui_legibility', 'speed_stability'] };
   const missingCopy = { en: 'Not evaluated', fr: 'Non évalué', es: 'Sin evaluar' };
-  const speeds = { happywan: /239[.,]9/, 'happywan-prime': /127[.,]9/ };
+  const speeds = { happywan: /392[.,]9/, 'happywan-prime': /127[.,]9/ };
   for (const slug of pairs) {
     const pair = resolveEngines(slug);
     assert.ok(pair, slug);
@@ -145,8 +145,13 @@ test('each reviewed comparison shows ten criteria with localized evidence and ex
         for (const [side, model, column] of [['left', left, 1], ['right', right, 2]] as const) {
           const cells = [...document.querySelectorAll('tbody tr')].map(row => row.children[column]);
           if (model === 'happywan' || model === 'happywan-prime') {
-            assert.equal(metrics.filter(metric => metric[side === 'left' ? 'leftEstimated' : 'rightEstimated']).length, 8);
-            for (const id of gaps) {
+            assert.equal(metrics.filter(metric => metric[side === 'left' ? 'leftEstimated' : 'rightEstimated']).length, 10 - gaps[model].length);
+            if (model === 'happywan') {
+              const textIndex = metrics.findIndex(metric => metric.id === 'text_ui_legibility');
+              assert.equal(metrics[textIndex][side === 'left' ? 'leftValue' : 'rightValue'], 8);
+              assert.match(cells[textIndex].textContent ?? '', /HOLD, CLEARED, ITEM 06/);
+            }
+            for (const id of gaps[model]) {
               const index = metrics.findIndex(metric => metric.id === id);
               assert.equal(metrics[index][side === 'left' ? 'leftValue' : 'rightValue'], null);
               assert.ok(cells[index].textContent?.includes(missingCopy[locale]));

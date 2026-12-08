@@ -73,11 +73,11 @@
           }
         },
         "text_ui_legibility": {
-          "score": null,
+          "score": 8.0,
           "notes": {
-            "en": "The labels and instruments in Soft Capture were set dressing. The reviewed briefs provide no test of exact on-screen text.",
-            "fr": "Les étiquettes et instruments de Soft Capture appartiennent au décor. Les briefs revus ne testent aucun texte exact à l’écran.",
-            "es": "Las etiquetas y los instrumentos de Soft Capture forman parte del decorado. Los guiones revisados no ponen a prueba un texto exacto en pantalla."
+            "en": "One Good Note reproduces HOLD, CLEARED, ITEM 06 and TOLL PAID in one 720p trial. HOLD returns after the display has changed.",
+            "fr": "Dans un essai 720p de One Good Note, HOLD, CLEARED, ITEM 06 et TOLL PAID sont lisibles. HOLD réapparaît après le changement d’affichage.",
+            "es": "En un ensayo en 720p de One Good Note se leen HOLD, CLEARED, ITEM 06 y TOLL PAID. HOLD reaparece después de que cambia el indicador."
           }
         },
         "audio_lip_sync": {
@@ -107,9 +107,9 @@
         "speed_stability": {
           "score": null,
           "notes": {
-            "en": "Fal reported 239.9 s (Reference), 221.5 s (Edit) and 217.6 s (Extend). Each 480p mode used matching settings for Standard and Prime, with one run per variant. Reliability remains unmeasured.",
-            "fr": "Fal indique 239,9 s (Références), 221,5 s (Modifier) et 217,6 s (Prolonger). Dans chaque mode à 480p, les deux variantes avaient les mêmes réglages, avec une seule exécution chacune. La fiabilité reste à établir.",
-            "es": "Fal registró 239,9 s (Referencias), 221,5 s (Modificar) y 217,6 s (Extender). En cada modo a 480p se usaron los mismos ajustes para ambas variantes, con una ejecución por variante. La fiabilidad queda por evaluar."
+            "en": "One Good Note, 12 s in 720p, took 392.9 s of Fal inference and 410.2 s from submission to delivery in MaxVideoAI. Reliability at these settings still needs repeat trials.",
+            "fr": "One Good Note (12 s en 720p) a pris 392,9 s d’inférence selon Fal et 410,2 s entre l’envoi et la livraison MaxVideoAI. La fiabilité à ces réglages reste à mesurer.",
+            "es": "One Good Note (12 s en 720p) tardó 392,9 s de inferencia según Fal y 410,2 s desde el envío hasta la entrega en MaxVideoAI. Falta medir la fiabilidad con estos ajustes."
           }
         }
       }
