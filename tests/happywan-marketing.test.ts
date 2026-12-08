@@ -391,7 +391,7 @@ test('the cinematic family rail uses the sibling playlist with attributed, playa
   const id = 'hwr_' + '4'.repeat(32);
   const review = {
     id, userId: null, engineId: 'happywan', engineLabel: 'HappyWan', durationSec: 27,
-    prompt: '', promptExcerpt: 'The Wrong Roar', aspectRatio: '16:9', hasAudio: true,
+    prompt: '', promptExcerpt: 'The Wrong Roar', aspectRatio: 'auto', outputWidth: 1278, outputHeight: 720, hasAudio: true,
     videoUrl: HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX + id + '/original',
     thumbUrl: HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX + id + '/poster',
     previewReviewHref: HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX + id, canUpscale: false,
@@ -438,7 +438,7 @@ test('both HappyWan model sheets decorate every comparison card with a real thum
     assert.ok(alternatives.every(model => model.poster));
     if (slug === 'happywan-prime') {
       const horse = alternatives.find(model => model.slug === 'happy-horse-1-1');
-      assert.equal(horse?.poster, '/assets/models/models-hero-horses-reference.webp');
+      assert.equal(horse?.poster, 'https://media.maxvideoai.com/renders/301cc489-d689-477f-94c4-0b051deda0bc/e1676ced-d175-4892-8ab8-0b915c8206c6.jpg');
     }
   }
 });

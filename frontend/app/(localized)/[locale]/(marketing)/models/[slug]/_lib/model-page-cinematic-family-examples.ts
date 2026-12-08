@@ -1,7 +1,8 @@
 import publicProofs from '@/config/model-cinematic-public-proofs.json';
 import type { AppLocale } from '@/i18n/locales';
 import { HAPPYWAN_GALLERY_REVIEW_MEDIA_PREFIX, HAPPYWAN_GALLERY_REVIEW_WATCH_PREFIX, isHappyWanGalleryReviewWatchPath } from '@/lib/happywan-gallery-review-paths';
-import { isHappyWanEngineId, type HappyWanEngineId } from '@/lib/happywan';
+import { EXAMPLE_OPENING_RATIO_TOLERANCE, getAspectRatioFromDimensions, getAspectRatioNumber, parseAspectRatio } from '@/lib/aspect';
+import { HAPPYWAN_ASPECT_RATIOS, isHappyWanEngineId, type HappyWanEngineId } from '@/lib/happywan';
 import { deriveShortPromptLabel } from '@/lib/image-alt';
 import { REVIEWED_HAPPYWAN_EXAMPLE } from '@/lib/marketing-media';
 import { isStablePublicMediaUrl, normalizeMediaUrl } from '@/lib/media';
@@ -37,6 +38,10 @@ export function buildHappyWanFamilyExampleItems(videos: GalleryVideo[], modelSlu
     const preset = reviewHref ? null : findGalleryVideoPreset(video.engineId, video.prompt);
     const title = reviewHref ? video.promptExcerpt : preset?.title ?? deriveShortPromptLabel(video.promptExcerpt, locale);
     const duration = video.durationSec > 0 ? video.durationSec + (locale === 'en' ? 's' : ' s') : null;
+    const frame = getAspectRatioFromDimensions(video.outputWidth, video.outputHeight) ?? parseAspectRatio(video.aspectRatio);
+    const aspectRatio = frame ? HAPPYWAN_ASPECT_RATIOS.find(ratio =>
+      Math.abs(frame.width / frame.height / getAspectRatioNumber(ratio, NaN) - 1) <= EXAMPLE_OPENING_RATIO_TOLERANCE
+    ) ?? `${frame.width}:${frame.height}` : null;
     return [{
       id: video.id,
       title,
@@ -45,8 +50,8 @@ export function buildHappyWanFamilyExampleItems(videos: GalleryVideo[], modelSlu
       videoUrl,
       hasAudio: video.hasAudio,
       href: reviewHref ?? buildVideoWatchPath(video.id),
-      aspectRatio: video.aspectRatio ?? null,
-      metadata: [video.engineLabel, duration, video.aspectRatio].filter(Boolean).join(' · '),
+      aspectRatio,
+      metadata: [video.engineLabel, duration, aspectRatio].filter(Boolean).join(' · '),
     }];
   }).slice(0, 3);
 }
