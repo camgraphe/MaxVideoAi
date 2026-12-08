@@ -929,15 +929,15 @@
     {
       "modelSlug": "seedance-2-5",
       "sources": [
-        "https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
         "https://docs.byteplus.com/en/docs/ModelArk/seedance-2-5",
-        "https://docs.byteplus.com/en/docs/ModelArk/create-video-generation-task-api"
+        "https://docs.byteplus.com/en/docs/ModelArk/create-video-generation-task-api",
+        "https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5"
       ],
       "provenance": {
         "basis": "maxvideoai-release-candidate-contract",
         "reviewedAt": "2026-11-17",
         "releaseDependency": "Seedance 2.5 4K runtime and tariff activation; do not deploy this editorial candidate first.",
-        "note": "ModelArk supports direct 4K and native Draft 480p to 1080p/4K across t2v, i2v, ref2v, v2v and extend. Normal LAS Edit remains 480p/720p. Both 1080p and 4K use 10-bit HEVC; no HDR or 4:4:4 claim. Existing examples retain their measured output dimensions. Generated audio has no separate lip-sync control."
+        "note": "ModelArk supports direct 4K and native Draft 480p to 1080p/4K across t2v, i2v, ref2v, v2v and extend. Normal LAS Edit remains 480p/720p. The 1080p and 4K MP4 outputs use 10-bit HEVC. Existing examples retain their measured output dimensions. Generated audio has no separate lip-sync control."
       },
       "keySpecs": {
         "textToVideo": "Supported",

@@ -84,9 +84,9 @@ test('Seedance 2.5 specifications expose the factual public model card contract'
   assert.equal(spec.keySpecs.referenceVideo, 'Up to 10 video references');
   assert.equal(spec.keySpecs.referenceAudio, 'Up to 10 audio references');
   assert.deepEqual(spec.sources, [
-    'https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5',
     'https://docs.byteplus.com/en/docs/ModelArk/seedance-2-5',
     'https://docs.byteplus.com/en/docs/ModelArk/create-video-generation-task-api',
+    'https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5',
   ]);
   assert.equal(spec.provenance?.basis, 'maxvideoai-release-candidate-contract');
   assert.match(spec.provenance?.note ?? '', /Normal LAS Edit remains 480p\/720p/);
