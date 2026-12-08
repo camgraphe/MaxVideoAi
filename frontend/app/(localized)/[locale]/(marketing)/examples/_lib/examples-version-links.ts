@@ -1,4 +1,5 @@
 import { normalizeEngineId } from '@/lib/engine-alias';
+import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import type { ExampleVersionSample } from '@/server/videos-examples';
 
 type FamilyModel = { slug: string; engineId: string; label: string };
@@ -26,7 +27,7 @@ export function buildExamplesVersionLinks(
     const recordedVersion = sample?.engineLabel?.match(/\b\d+(?:\.\d+)*\b/g)?.join('.');
     const currentVersion = model.label.match(/\b\d+(?:\.\d+)*\b/g)?.join('.');
     const historicalVersion = Boolean(recordedVersion && currentVersion && recordedVersion !== currentVersion);
-    return sample ? [{ href: `/video/${encodeURIComponent(sample.videoId)}`, engineLabel: sample.engineLabel || model.label,
+    return sample ? [{ href: buildVideoWatchPath(sample.videoId), engineLabel: sample.engineLabel || model.label,
       current: !historicalVersion && (current.has(canonical(model.slug)) || current.has(id)) }] : [];
   });
 }

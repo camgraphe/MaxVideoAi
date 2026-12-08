@@ -169,6 +169,34 @@ test('negotiated field capabilities distinguish audio-only, visual and inherited
   assert.equal(visibleMobileMode('a2v',new URLSearchParams('mediaReferences=1')),true);
 });
 
+test('HappyWan Extend exposes video guides separately from its required source', async () => {
+  const catalog = { listEngines: async () => getBaseEnginesByCategory('video'), surfaceByEngineId: () => 'video' as const };
+  const models = await readMobileModels({ surface: 'video', mediaReferences: true, modelSettings: true, videoOperations: true }, catalog);
+  const extend = (id: string) => models.find(model => model.id === id)?.modes.find(control => control.mode === 'extend');
+
+  for (const id of ['happywan', 'happywan-prime']) {
+    const control = extend(id);
+    assert.ok(control);
+    assert.equal(control.referenceRole, 'source');
+    assert.equal(control.sourceVideo?.fieldId, 'video_url');
+    assert.equal(control.sourceVideo?.inheritsDuration, false);
+    assert.deepEqual(control.durations, Array.from({ length: 44 }, (_, index) => index + 2));
+    assert.deepEqual(control.resolutions, ['480p', '720p', '1080p']);
+    assert.deepEqual(control.aspectRatios, []);
+    assert.deepEqual(control.mediaReferenceFields?.map(({ fieldId, kind, min, max, minSeconds, maxSeconds, combinedMaxSeconds }) =>
+      ({ fieldId, kind, min, max, minSeconds, maxSeconds, combinedMaxSeconds })), [
+      { fieldId: 'reference_video_urls', kind: 'video', min: 0, max: 9, minSeconds: 2, maxSeconds: 45, combinedMaxSeconds: 45 },
+      { fieldId: 'reference_audio_urls', kind: 'audio', min: 0, max: 10, minSeconds: 2, maxSeconds: 45, combinedMaxSeconds: 45 },
+    ]);
+  }
+
+  for (const [id, audioMax] of [['seedance-2-5', 10], ['seedance-2-5-flash', 5], ['seedance-2-0', 3]] as const) {
+    const control = extend(id);
+    assert.equal(control?.sourceVideo?.fieldId, 'extension_source_videos');
+    assert.deepEqual(control?.mediaReferenceFields?.map(({ fieldId, kind, max }) => [fieldId, kind, max]), [['audio_urls', 'audio', audioMax]]);
+  }
+});
+
 test('ordered native reference bindings cannot enter another quote channel', async () => {
   const actors: GenerationActor[] = [
     { authMethod: 'oauth', userId: 'member', clientId: 'mcp-client', emailVerified: true },

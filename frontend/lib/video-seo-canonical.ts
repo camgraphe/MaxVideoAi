@@ -1,5 +1,6 @@
 import { CANONICAL_PRODUCTION_ORIGIN } from '@/lib/siteOrigin';
 import { isSignedMediaUrl, isTemporaryProviderMediaUrl } from '@/lib/media';
+import { getHappyWanPublicWatchIdentity } from '@/lib/happywan-public-watch-identities';
 
 export type VideoSeoCanonicalBlocker =
   | 'missing_canonical'
@@ -103,7 +104,7 @@ export function buildDefaultVideoSeoCanonicalSlug(input: {
 }
 
 export function buildVideoWatchPath(videoId: string, canonicalSlug?: string | null): string {
-  const identifier = normalizeVideoSeoCanonicalSlug(canonicalSlug) || videoId;
+  const identifier = normalizeVideoSeoCanonicalSlug(canonicalSlug) || getHappyWanPublicWatchIdentity(videoId)?.slug || videoId;
   return `/video/${encodeURIComponent(identifier)}`;
 }
 
@@ -116,13 +117,14 @@ export function getVideoCanonicalRedirectPath(input: {
   videoId: string;
   canonicalSlug?: string | null;
   isEligible: boolean;
+  hasPublicPlayback?: boolean;
 }): string | null {
-  if (!input.isEligible) return null;
-  const canonicalSlug = normalizeVideoSeoCanonicalSlug(input.canonicalSlug);
-  if (!canonicalSlug) return null;
+  const approvedSlug = input.isEligible ? normalizeVideoSeoCanonicalSlug(input.canonicalSlug) : '';
+  const watchSlug = approvedSlug || (input.hasPublicPlayback ? getHappyWanPublicWatchIdentity(input.videoId)?.slug : null);
+  if (!watchSlug) return null;
   const requested = normalizeVideoSeoCanonicalSlug(decodeIdentifier(input.requestedIdentifier));
-  if (requested === canonicalSlug) return null;
-  return buildVideoWatchPath(input.videoId, canonicalSlug);
+  if (requested === watchSlug) return null;
+  return buildVideoWatchPath(input.videoId, watchSlug);
 }
 
 export function validateVideoSeoCanonical(input: VideoSeoCanonicalValidationInput): VideoSeoCanonicalValidationResult {

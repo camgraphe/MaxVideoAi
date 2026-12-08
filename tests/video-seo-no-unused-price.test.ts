@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import happyWanIdentities from '../frontend/config/happywan-public-watch-identities.json';
 import { resolveVideoSeoRolloutIds, type PersistedVideoSeoEditorialEntry } from '../frontend/server/video-seo-editorial';
 import type { GalleryVideo } from '../frontend/server/videos-normalization';
 import type { PublicExampleCard } from '../frontend/server/local-public-examples-data';
@@ -140,4 +141,44 @@ test('primary watch data reads only the selected video before related examples',
   assert.equal(duplicated?.isEligible, false, 'duplicate editorial names still block indexability');
   f.videos = {};
   assert.equal(await owner(video.id, { includeRelated: false }), null, 'deleted/private records remain unavailable');
+});
+
+test('a curated playback alias resolves the native public record and preserves later SEO approval', async t => {
+  const identity = happyWanIdentities.find(entry => entry.title === 'One Hand Free')!;
+  const owner = await loadRealOwner();
+  const globals = globalThis as typeof globalThis & { __watchNoUnusedPriceFixture?: Fixture };
+  t.after(() => { delete globals.__watchNoUnusedPriceFixture; });
+  const f: Fixture = { local: false,
+    videos: { [identity.id]: { ...video, id: identity.id, engineId: 'happywan', engineLabel: 'HappyWan' } },
+    editorials: {}, localCards: {}, ownerPriceCalls: 0, events: [], resolveRolloutIds: resolveVideoSeoRolloutIds,
+  };
+  globals.__watchNoUnusedPriceFixture = f;
+  const bounded = { includeRelated: false };
+  const playback = await owner(identity.slug, bounded);
+  assert.ok(playback);
+  assert.equal(playback.video.id, identity.id);
+  assert.equal(playback.signals.title, identity.title);
+  assert.equal(playback.signals.canonicalUrl, `https://maxvideoai.com/video/${identity.slug}`);
+  assert.equal(playback.isSelected, false);
+  assert.equal(playback.isEligible, false);
+  assert.deepEqual(f.events, ['editorial', 'video:' + identity.id, 'source-images']);
+  assert.deepEqual(await owner(identity.id, bounded), playback);
+  assert.deepEqual(await owner(identity.slug), playback);
+
+  const approvedSlug = 'one-hand-free-approved-edit';
+  f.editorials[identity.id] = { ...editorial, id: identity.id, canonicalSlug: approvedSlug,
+    modelSlug: 'happywan', examplesSlug: 'happywan', h1: 'One Hand Free, an approved HappyWan camera study',
+    seoTitle: 'One Hand Free, a HappyWan camera study — MaxVideoAI',
+    metaDescription: 'Explore a HappyWan camera study with a continuous camera orbit, its full prompt and the settings used for the shot.',
+    shortDescription: 'An original HappyWan film with a camera orbit through a sunlit courtyard, clean movement and natural lighting throughout the shot.',
+    videoObjectName: 'One Hand Free, an approved HappyWan camera study',
+  };
+  const approved = await owner(approvedSlug, bounded);
+  assert.ok(approved?.isEligible, approved?.signals.editorialQaErrors.join('; '));
+  assert.deepEqual(await owner(identity.slug, bounded), approved);
+  assert.deepEqual(await owner(identity.id, bounded), approved);
+  assert.equal(approved.signals.canonicalUrl, `https://maxvideoai.com/video/${approvedSlug}`);
+
+  f.videos = {};
+  assert.equal(await owner(identity.slug, bounded), null);
 });

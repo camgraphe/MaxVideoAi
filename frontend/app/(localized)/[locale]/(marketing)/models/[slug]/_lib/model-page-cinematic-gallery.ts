@@ -1,4 +1,6 @@
 import { findGalleryVideoPreset } from '@/lib/video/gallery-presets';
+import { getHappyWanPublicWatchIdentity } from '@/lib/happywan-public-watch-identities';
+import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import type { ModelExamplesGalleryItem } from './model-page-examples-view-model';
 import { cinematicVideoPromptLinks } from './model-page-workflow-proofs';
 import type { AppLocale } from '@/i18n/locales';
@@ -21,6 +23,7 @@ export function selectCinematicExampleItems(presentation: CinematicPresentation,
 export function buildCinematicGalleryItems(items: ModelExamplesGalleryItem[], modelSlug: string, locale?: AppLocale): CinematicGalleryItem[] {
   return items.map(item => {
     const preset = item.prompt ? findGalleryVideoPreset(modelSlug, item.prompt) : null;
+    const release = getHappyWanPublicWatchIdentity(item.id);
     let creation: { href: string; refineHref: string } | undefined;
     if (item.recreateHref) {
       const entry = new URL(item.recreateHref, 'https://maxvideoai.com');
@@ -36,7 +39,8 @@ export function buildCinematicGalleryItems(items: ModelExamplesGalleryItem[], mo
         creation = { href, refineHref: entry.pathname + entry.search };
       }
     }
-    return { ...item, title: preset?.title ?? item.title, creation,
+    return { ...item, title: release?.title ?? preset?.title ?? item.title, creation,
+      ...(release && item.href === `/video/${encodeURIComponent(item.id)}` ? { href: buildVideoWatchPath(item.id), alt: release.title } : {}),
       metadata: [item.durationLabel, preset?.resolution, item.aspectRatio].filter(Boolean).join(' · ') };
   });
 }

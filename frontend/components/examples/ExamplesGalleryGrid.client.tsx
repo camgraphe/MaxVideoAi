@@ -28,7 +28,7 @@ export default function ExamplesGalleryGridClient({initialExamples,priceSlots,de
   const firstVisibleId=visibleVideos[0]?.id;
   const card=(video:ExampleGalleryVideo,frame?:'lead'|'portrait'|'side')=><ExampleGalleryCard key={video.id} video={video} locale={locale}
     priceSlot={priceSlots?.[video.id]}
-    altText={getImageAlt({kind:'renderThumb',engine:video.engineLabel,label:video.prompt,locale})}
+    altText={getImageAlt({kind:'renderThumb',engine:video.engineLabel,label:video.title ?? video.prompt,locale})}
     detailsCtaLabel={detailsCtaLabel} audioAvailableLabel={audioAvailableLabel} noPreviewLabel={noPreviewLabel}
     prioritizePoster={prioritizeFirstPoster && video.id === firstVisibleId} requested={preview.active.has(video.id)} frame={frame}
     onVisibility={preview.onVisibility} onIntent={preview.setIntent} onOpen={reader.open} />;

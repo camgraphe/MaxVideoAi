@@ -35,6 +35,20 @@ test('missing source configuration still offers explicit proposals; unavailable 
 test('private or non-discoverable videos do not produce a public detail',async()=>{
  for(const hidden of [{visibility:'private' as const},{indexable:false},{videoUrl:undefined}])assert.equal(await projectExampleWatchDetail({...video,...hidden},null,async()=>({totalCents:1,currency:'USD'})),null);
 });
+test('a recorded non-text marketing copy keeps its original mode and has no prompt-only estimate', async () => {
+ const snapshot = { schemaVersion: 1, surface: 'video', engineId: 'happywan', inputMode: 'ref2v', prompt: video.prompt,
+  core: { durationSec: 22, resolution: '720p', aspectRatio: '16:9', audio: true }, refs: { inputs: [] } };
+ const detail = await projectExampleWatchDetail({
+  ...video, engineId: 'happywan', engineLabel: 'HappyWan', generationMode: 'ref2v', requestedResolution: '720p',
+  settingsSnapshot: snapshot, recreationSnapshot: snapshot,
+ }, null, async () => assert.fail('A reference-based recipe cannot use a text-only quote.'));
+ assert.ok(detail);
+ assert.equal(detail.scenario, null);
+ assert.deepEqual(detail.quotes, []);
+ assert.equal(detail.requestedResolution, '720p');
+ assert.equal(detail.recreateHref, '/app?from=public-example');
+ assert.equal(detail.context.details.find(row => row.key === 'mode')?.value, 'Reference to video');
+});
 test('reader labels near-standard measured dimensions with the familiar ratio',async()=>{
  for(const [width,height,expected] of [[1920,1088,'16:9'],[1088,1920,'9:16'],[1440,1440,'1:1']] as const){
   const detail=await projectExampleWatchDetail({...video,outputWidth:width,outputHeight:height},null,async()=>({totalCents:200,currency:'USD'}));

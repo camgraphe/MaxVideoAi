@@ -404,7 +404,10 @@ test('public_routes_keep_seo_and_media_owners', () => {
   assert.match(pageSource, /listExampleFamilyPage/);
   assert.match(pageSource, /listExamplesPage/);
   assert.match(pageViewSource, /ExamplesJsonLdScripts/);
-  assert.ok(jsonLdSource.includes('const detailPath = `/video/${encodeURIComponent(video.id)}`'));
+  assert.match(jsonLdSource, /const detailPath = buildVideoWatchPath\(video\.id\)/);
+  assert.match(pageDataSource, /href: video\.previewReviewHref \?\? buildVideoWatchPath\(video\.id\)/);
+  const examplesApi = readFileSync(join(root, 'frontend/app/api/examples/route.ts'), 'utf8');
+  assert.match(examplesApi, /href: video\.previewReviewHref \?\? buildVideoWatchPath\(video\.id\)/);
   for (const source of [pageSource, modelPageSource, pageViewSource, jsonLdSource]) {
     assert.doesNotMatch(source, /playlists\/destinations|curation-service|saveCuration|loadPlaylistDestinations/);
   }
