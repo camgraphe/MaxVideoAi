@@ -85,13 +85,13 @@ test('the capability scoreboard compares configured limits and follows the selec
   }
 });
 
-test('approved overall launch grades stay separate and scoped to the four reviewed comparisons', () => {
+test('approved overall launch grades stay separate and scoped to the seven reviewed comparisons', () => {
   const review = getComparisonLaunchReview('happywan', 'seedance-2-5');
   assert.ok(review);
   assert.equal(review.modelSlug, 'happywan');
   assert.equal(review.score, 9.3);
   assert.equal(review.date, '2026-12-07');
-  for (const opponent of ['seedance-2-5', 'wan-3', 'happywan-prime', 'happy-horse-1-1']) {
+  for (const opponent of ['seedance-2-5', 'wan-3', 'happywan-prime', 'happy-horse-1-1', 'seedance-2-5-flash']) {
     assert.equal(getComparisonLaunchReview('happywan', opponent, 'happywan'), review);
     assert.equal(getComparisonLaunchReview(opponent, 'happywan', 'happywan'), review);
   }
@@ -99,7 +99,8 @@ test('approved overall launch grades stay separate and scoped to the four review
   assert.equal(prime?.modelSlug, 'happywan-prime');
   assert.equal(prime.score, 9.1);
   assert.equal(getComparisonLaunchReview('happywan', 'happywan-prime', 'happywan-prime'), prime);
-  assert.equal(getComparisonLaunchReview('happywan-prime', 'seedance-2-5'), undefined);
+  assert.equal(getComparisonLaunchReview('happywan-prime', 'seedance-2-5'), prime);
+  assert.equal(getComparisonLaunchReview('seedance-2-5-flash', 'happywan-prime'), prime);
   assert.equal(getComparisonLaunchReview('seedance-2-5', 'wan-3'), undefined);
 });
 
@@ -116,13 +117,18 @@ test('the capabilities launch preserves historical Seedance scores and omits unr
 
 test('each reviewed comparison shows ten criteria with localized evidence and explicit gaps', async () => {
   const scores = await loadEngineScores();
-  const opponents = ['seedance-2-5', 'wan-3', 'happywan-prime', 'happy-horse-1-1'] as const;
+  const pairs = [
+    mainPair, 'happywan-vs-wan-3', 'happywan-vs-happywan-prime', 'happy-horse-1-1-vs-happywan',
+    'happywan-vs-seedance-2-5-flash', 'happywan-prime-vs-seedance-2-5', 'happywan-prime-vs-seedance-2-5-flash',
+  ];
   const gaps = ['text_ui_legibility', 'speed_stability'];
   const missingCopy = { en: 'Not evaluated', fr: 'Non évalué', es: 'Sin evaluar' };
   const speeds = { happywan: /239[.,]9/, 'happywan-prime': /127[.,]9/ };
-  for (const opponent of opponents) {
-    for (const models of [['happywan', opponent], [opponent, 'happywan']] as const) {
-      const [left, right] = models;
+  for (const slug of pairs) {
+    const pair = resolveEngines(slug);
+    assert.ok(pair, slug);
+    const { left: { modelSlug: first }, right: { modelSlug: second } } = pair;
+    for (const [left, right] of [[first, second], [second, first]]) {
       for (const locale of locales) {
         const metrics = buildComparisonMetrics({
           compareCopy: {}, activeLocale: locale, pairHasNativeAudio: true,
@@ -147,8 +153,10 @@ test('each reviewed comparison shows ten criteria with localized evidence and ex
               if (id === 'speed_stability') assert.match(cells[index].textContent ?? '', speeds[model]);
             }
           } else {
-            assert.ok(cells.every(cell => cell.textContent?.includes('/10')));
-            assert.ok(cells.every(cell => !cell.textContent?.includes('≈')));
+            const existing = scores.get(model);
+            assert.ok(existing, model);
+            assert.ok(cells.every(cell => cell.textContent?.includes('/10')), model);
+            assert.ok(cells.every(cell => Boolean(cell.textContent?.includes('≈')) === (existing.reviewStatus === 'editorial-estimated')), model);
           }
         }
         document.defaultView?.close();

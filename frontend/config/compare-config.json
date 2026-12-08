@@ -28,7 +28,8 @@
         "happywan-vs-seedance-2-5",
         "happywan-vs-wan-3",
         "happywan-vs-happywan-prime",
-        "happy-horse-1-1-vs-happywan"
+        "happy-horse-1-1-vs-happywan",
+        "happywan-vs-seedance-2-5-flash"
       ],
       "criteria": {
         "prompt_adherence": {
@@ -119,7 +120,9 @@
       "date": "2026-12-08",
       "criteriaReviewedAt": "2026-12-08",
       "comparisonSlugs": [
-        "happywan-vs-happywan-prime"
+        "happywan-vs-happywan-prime",
+        "happywan-prime-vs-seedance-2-5",
+        "happywan-prime-vs-seedance-2-5-flash"
       ],
       "criteria": {
         "prompt_adherence": {
