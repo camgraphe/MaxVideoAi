@@ -8,6 +8,7 @@ import {initialStatus} from './helpers/milo-status-fixture';
 const source=`import {useState} from 'react';import {createRoot} from 'react-dom/client';
 import {PromptAssistanceComposer} from './components/composer/PromptAssistanceComposer.client';
 function Fixture(){const [owner,setOwner]=useState('owner');globalThis.changeOwner=()=>setOwner('another');return <PromptAssistanceComposer context={{scopeKey:owner,contextKey:'video',live:{surface:'video',engineId:'seedance-2-5',mode:'t2v',settings:{durationSec:5},references:[]}}} locale="en" modelLabel="Seedance 2.5" draftText="Original prompt" onApplyText={()=>{}}><textarea aria-label="Manual prompt" defaultValue="Original prompt"/></PromptAssistanceComposer>;}createRoot(document.getElementById('root')).render(<Fixture/>);`;
+const sendFree = 'Send for free with Milo Lite';
 
 for(const event of ['focus','visibilitychange'] as const)test(`returning to the chat refreshes a support refund and releases stale funding rejection (${event})`,{timeout:90_000},async()=>{
  const fixture=await startWorkspaceReferenceFixture({source,config:{},assistanceLive:true}),browser=await chromium.launch();
@@ -23,7 +24,7 @@ for(const event of ['focus','visibilitychange'] as const)test(`returning to the 
   await page.goto(fixture.url);await page.getByRole('tab',{name:'AI assistant',exact:true}).click();
   const input=page.locator('[data-assistance-message]'),send=page.getByRole('button',{name:'Send message to Milo',exact:true});
   await input.fill('Keep this creative brief.');await send.click();
-  await expect(input).toHaveValue('Keep this creative brief.');await expect(page.getByRole('button',{name:'Send with Lite',exact:true})).toBeVisible();
+  await expect(input).toHaveValue('Keep this creative brief.');await expect(page.getByRole('button',{name:sendFree,exact:true})).toBeVisible();
   await expect(send).toBeDisabled();await expect.poll(()=>reads).toBeGreaterThan(1);
   const before=reads;
   status={...status,revision:status.revision+1,credits:{...status.credits!,included:{...status.credits!.included,remaining:180}}};
@@ -32,7 +33,7 @@ for(const event of ['focus','visibilitychange'] as const)test(`returning to the 
    else{Object.defineProperty(document,'visibilityState',{value:'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'));}
   },event);
   await expect.poll(()=>reads).toBeGreaterThan(before);await expect(send).toBeEnabled();
-  await expect(page.getByRole('button',{name:'Send with Lite',exact:true})).toHaveCount(0);assert.equal(sent.length,1,'a refund status refresh never replays a declined call');
+  await expect(page.getByRole('button',{name:sendFree,exact:true})).toHaveCount(0);assert.equal(sent.length,1,'a refund status refresh never replays a declined call');
   await send.click();await expect(page.getByText('A new explicit reply after the refund.',{exact:true})).toBeVisible();
   assert.equal(sent.length,2);assert.notEqual(sent[0].requestId,sent[1].requestId);assert.equal(sent[0].sessionId,sent[1].sessionId);
   assert.equal(sent[1].message,'Keep this creative brief.');assert.equal(sent[1].assistanceRevision,status.revision);
@@ -62,10 +63,10 @@ test('confirmed app output refund feedback is truthful and permits a fresh expli
  }finally{await browser.close();await fixture.close();}
 });
 
-test('composer keeps a declined message editable, buys nothing, and sends once only after an explicit Lite choice',{timeout:90_000},async()=>{
+test('composer offers a visible free-send button in the thread and sends the edited draft once',{timeout:90_000},async()=>{
  const fixture=await startWorkspaceReferenceFixture({source,config:{},assistanceLive:true}),browser=await chromium.launch({headless:true});
  try{
-  const page=await browser.newPage({viewport:{width:390,height:844}});let status:StudioAssistanceStatus={...initialStatus,selectedModel:'gpt-6.1-terra' as const,mode:'included_sol' as const,credits:{...initialStatus.credits!,included:{...initialStatus.credits!.included,remaining:90},purchased:{total:2000,remaining:120,reserved:0,packs:[{id:'synthetic-pack',amountCents:200,purchasedAt:'2026-10-01T00:00:00Z',total:2000,remaining:120,reserved:0}]}}};const calls:any[]=[];
+  const page=await browser.newPage({viewport:{width:320,height:640}});let status:StudioAssistanceStatus={...initialStatus,selectedModel:'gpt-6.1-terra' as const,mode:'included_sol' as const,credits:{...initialStatus.credits!,included:{...initialStatus.credits!.included,remaining:90},purchased:{total:2000,remaining:120,reserved:0,packs:[{id:'synthetic-pack',amountCents:200,purchasedAt:'2026-10-01T00:00:00Z',total:2000,remaining:120,reserved:0}]}}};const calls:any[]=[];
   await page.route('**/api/prompt-assistance',async route=>{
    if(route.request().method()==='GET')return route.fulfill({json:{ok:true,result:status}});
    const body=route.request().postDataJSON();calls.push(body);
@@ -77,15 +78,23 @@ test('composer keeps a declined message editable, buys nothing, and sends once o
   const message=page.getByRole('textbox',{name:'Message Milo',exact:true});
   await message.fill('Keep the coat.');await page.getByRole('button',{name:'Send message to Milo'}).click();
   await expect(message).toHaveValue('Keep the coat.');
-  await expect(page.getByText(/90 Milo credits available/)).toBeVisible();
-  await expect(page.getByText(/larger credit reservation.*Standard/)).toBeVisible();
-  await expect(page.getByText(/\b210 Milo credits available|\b0 Milo credits available|no credits left/i)).toHaveCount(0);
+  const conversation = page.getByRole('region', {name:'Conversation with Milo', exact:true});
+  await expect(conversation.getByRole('heading', {name:'Message not sent', exact:true})).toBeVisible();
+  await expect(conversation.getByText(/90 Milo credits.*not enough.*Standard/)).toBeVisible();
+  await expect(conversation.getByText(/\b210 Milo credits|\b0 Milo credits|no credits left/i)).toHaveCount(0);
   assert.equal(calls.length,1,'a positive but insufficient balance never changes the level or spends automatically');
-  const lite=page.getByRole('button',{name:'Send with Lite',exact:true});await expect(lite).toBeVisible();
-  await page.getByRole('button',{name:'Add credits',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button',{name:'Close assistance'}).click();assert.equal(calls.length,1);
+  const lite=conversation.getByRole('button',{name:sendFree,exact:true});
+  await expect(lite).toBeInViewport({ratio:1});
+  const liteBox=await lite.boundingBox(), messageBox=await message.boundingBox();
+  assert.ok(liteBox && messageBox && liteBox.height>=44 && liteBox.y+liteBox.height<messageBox.y,'the full-size thread action is above the editor');
+  const viewCredits=conversation.getByRole('button',{name:'View my credits',exact:true});
+  await viewCredits.click();await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button',{name:'Close assistance'}).click();
+  await expect(viewCredits).toBeFocused();
+  await expect(message).toHaveValue('Keep the coat.');assert.equal(calls.length,1);
   await message.fill('Keep the red coat.');await lite.dblclick();
-  await expect(page.getByText('I kept the red coat.',{exact:true})).toBeVisible();
+  await expect(conversation.getByText('I kept the red coat.',{exact:true})).toBeVisible();
+  await expect(conversation.getByText('Keep the red coat.',{exact:true})).toHaveCount(1);
   assert.deepEqual(calls.map(x=>x.action),['message','choose','message']);
   assert.equal(calls[2].request.message,'Keep the red coat.');assert.equal(calls[2].request.assistanceModel,'gpt-6-luna');assert.equal(calls[2].request.assistanceRevision,status.revision);
   assert.equal(calls[2].request.sessionId,calls[0].request.sessionId);
@@ -128,8 +137,11 @@ test('changing accounts during the Lite choice never sends the previous account 
   choices++;await wait;await route.fulfill({json:{ok:true,result:{...status,selectedModel:'gpt-6-luna',revision:4}}}).catch(()=>{});
  });
  await page.goto(fixture.url);await page.getByRole('tab',{name:'AI assistant',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Not enough Milo credits',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:sendFree,exact:true})).toBeDisabled();
  await page.getByRole('textbox',{name:'Message Milo',exact:true}).fill('Private owner idea');
- await page.getByRole('button',{name:'Send with Lite',exact:true}).click();await expect.poll(()=>choices).toBe(1);
+ await page.getByRole('button',{name:sendFree,exact:true}).click();await expect.poll(()=>choices).toBe(1);
+ await expect(page.getByRole('button',{name:'Switching to Milo Lite…',exact:true})).toBeDisabled();
  await page.evaluate(()=>{(globalThis as any).changeOwner();});release();
  await page.getByRole('tab',{name:'AI assistant',exact:true}).click();
  await expect(page.getByRole('textbox',{name:'Message Milo',exact:true})).toHaveValue('');assert.equal(messages,0);
@@ -146,7 +158,7 @@ test('unknown usage shows recovery even when the previously displayed balance is
  });
  await page.goto(fixture.url);await page.getByRole('tab',{name:'AI assistant',exact:true}).click();await page.getByRole('textbox',{name:'Message Milo',exact:true}).fill('A new idea');
  await page.getByRole('button',{name:'Send message to Milo'}).click();await expect(page.getByRole('button',{name:'Check reply',exact:true})).toBeVisible();
- await expect(page.getByRole('button',{name:'Send with Lite',exact:true})).toHaveCount(0);assert.equal(messages,1);
+ await expect(page.getByRole('button',{name:sendFree,exact:true})).toHaveCount(0);assert.equal(messages,1);
  }finally{await browser.close();await fixture.close();}
 });
 
@@ -171,7 +183,7 @@ test('reload then recover restores a safely rejected message for editing',{timeo
  });
  await page.goto(fixture.url);await page.getByRole('tab',{name:'AI assistant',exact:true}).click();await page.getByRole('textbox',{name:'Message Milo',exact:true}).fill('Keep the blue coat.');await page.getByRole('button',{name:'Send message to Milo'}).click();
  await expect(page.getByRole('button',{name:'Check reply',exact:true})).toBeVisible();await page.reload();await page.getByRole('tab',{name:'AI assistant',exact:true}).click();await page.getByRole('button',{name:'Check reply',exact:true}).click();
- await expect(page.getByRole('textbox',{name:'Message Milo',exact:true})).toHaveValue('Keep the blue coat.');await expect(page.getByRole('button',{name:'Send with Lite',exact:true})).toBeVisible();
+ await expect(page.getByRole('textbox',{name:'Message Milo',exact:true})).toHaveValue('Keep the blue coat.');await expect(page.getByRole('button',{name:sendFree,exact:true})).toBeVisible();
  }finally{await browser.close();await fixture.close();}
 });
 
