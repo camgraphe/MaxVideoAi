@@ -115,7 +115,7 @@ test('comparable video models supply verified display specs and HappyWan preserv
   }
 });
 
-test('approved overall launch grades follow each reviewed model across comparisons', () => {
+test('the shared HappyWan launch grade follows both variants across comparisons', () => {
   const review = getComparisonLaunchReview('happywan', 'seedance-2-5');
   assert.ok(review);
   assert.equal(review.modelSlug, 'happywan');
@@ -127,7 +127,7 @@ test('approved overall launch grades follow each reviewed model across compariso
   }
   const prime = getComparisonLaunchReview('happywan-prime', 'happywan', 'happywan-prime');
   assert.equal(prime?.modelSlug, 'happywan-prime');
-  assert.equal(prime.score, 9.1);
+  assert.equal(prime.score, review.score);
   assert.equal(getComparisonLaunchReview('happywan', 'happywan-prime', 'happywan-prime'), prime);
   assert.equal(getComparisonLaunchReview('happywan-prime', 'seedance-2-5'), prime);
   assert.equal(getComparisonLaunchReview('seedance-2-5-flash', 'happywan-prime'), prime);

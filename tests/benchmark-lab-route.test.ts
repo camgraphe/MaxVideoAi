@@ -308,12 +308,12 @@ test('page builder preserves Seedance 2.5 model guide as the public source for i
   assert.match(specsTableSource, /copy\.specs\.apiMechanics/);
 });
 
-test('HappyWan launch reviews have two scorecards with their own grades and evidence', async () => {
+test('HappyWan launch reviews share an overall score and retain evidence for each variant', async () => {
   const staticData = await loadBenchmarkLabStaticData();
   const page = buildBenchmarkPageData(staticData, { status: 'unavailable', windowDays: 30, asOf: null, rows: [] });
   assert.deepEqual(page.launchScores.map(({ modelSlug, overall }) => [modelSlug, overall]), [
     ['happywan', 9.3],
-    ['happywan-prime', 9.1],
+    ['happywan-prime', 9.3],
   ]);
   assert.equal(page.scores.find(row => row.modelSlug === 'seedance-2-5')?.overall, 9.1);
   assert.ok(page.scores.every(row => !row.launchReview));

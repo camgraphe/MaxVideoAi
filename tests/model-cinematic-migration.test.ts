@@ -301,7 +301,7 @@ test('the model-page release keeps opening and closing frame workflows while the
 });
 
 test('cinematic specifications expose the localized launch review only for its own model', async () => {
-  const models = { 'happywan': 9.3, 'happywan-prime': 9.1, 'seedance-2-5': null } as const;
+  const models = { 'happywan': 9.3, 'happywan-prime': 9.3, 'seedance-2-5': null } as const;
   const reviewLabel = { en: 'Launch editorial score', fr: 'Note éditoriale de lancement', es: 'Nota editorial de lanzamiento' };
   const modelPath = { en: '/models', fr: '/fr/modeles', es: '/es/modelos' };
   const modelSlugs = Object.keys(models) as Array<keyof typeof models>;
