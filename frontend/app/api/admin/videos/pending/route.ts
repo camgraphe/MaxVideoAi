@@ -2,7 +2,7 @@ import { marketingVideoReader } from '@/server/marketing-media/public-read';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isDatabaseConfigured, query } from '@/lib/db';
 import { requireAdmin, adminErrorToResponse } from '@/server/admin';
-import { normalizeMediaUrl } from '@/lib/media';
+import { resolveModerationMediaReadUrl } from '@/server/admin-moderation-media';
 import { getSeoWatchStates } from '@/server/video-seo';
 import { isCreatorModerationSurface, parseModerationSurface as parseSurface, type ModerationSurface } from '@/lib/admin/moderation-filters';
 import { buildModerationSurfaceFilterClause as buildSurfaceFilterClause } from '@/server/admin-moderation-filters';
@@ -167,10 +167,14 @@ export async function GET(req: NextRequest) {
       return acc;
     }, {});
 
-    const videos = slice.map((row) => {
+    const videos = await Promise.all(slice.map(async (row) => {
       const creator = creatorResults?.get(row.job_id);
-      const videoUrl = isCreatorFilter ? creator?.videoUrl : row.video_url;
-      const thumbUrl = isCreatorFilter ? creator?.thumbUrl : row.thumb_url;
+      const [videoUrl, thumbUrl] = isCreatorFilter
+        ? [creator?.videoUrl, creator?.thumbUrl]
+        : await Promise.all([
+            resolveModerationMediaReadUrl(row.video_url, row.user_id),
+            resolveModerationMediaReadUrl(row.thumb_url, row.user_id),
+          ]);
       const visibility = row.visibility === 'private' ? 'private' : 'public';
       const indexable = row.indexable ?? true;
       const publicationState = resolvePublicationState(row);
@@ -184,8 +188,8 @@ export async function GET(req: NextRequest) {
         engineLabel: row.engine_label,
         durationSec: creator?.durationSec ?? row.duration_sec,
         prompt: row.prompt,
-        thumbUrl: isCreatorFilter ? thumbUrl ?? undefined : normalizeMediaUrl(thumbUrl) ?? undefined,
-        videoUrl: isCreatorFilter ? videoUrl ?? undefined : normalizeMediaUrl(videoUrl) ?? undefined,
+        thumbUrl: thumbUrl ?? undefined,
+        videoUrl: videoUrl ?? undefined,
         originalUrl: creator?.originalUrl ?? undefined,
         canPublish: !isCreatorFilter,
         aspectRatio: row.aspect_ratio ?? undefined,
@@ -199,7 +203,7 @@ export async function GET(req: NextRequest) {
         isPublishedOnSite: publicationState === 'published',
         hasLegacyMismatch: publicationState === 'legacy-mismatch',
       };
-    });
+    }));
     const nextCursor = hasMore
       ? (() => {
           const last = slice[slice.length - 1];
@@ -213,7 +217,10 @@ export async function GET(req: NextRequest) {
         })()
       : null;
 
-    return NextResponse.json({ ok: true, videos, nextCursor, bucket, surface });
+    return NextResponse.json(
+      { ok: true, videos, nextCursor, bucket, surface },
+      { headers: { 'Cache-Control': 'private, no-store' } }
+    );
   } catch (error) {
     console.error('[admin/videos/pending] failed', error);
     return NextResponse.json({ ok: false, error: 'Server error' }, { status: 500 });

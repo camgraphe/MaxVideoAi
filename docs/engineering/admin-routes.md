@@ -155,6 +155,13 @@ Tool GIF exports stored in `video_url` render as unoptimized animated images in
 the wall, inspector and table. The inspector retains an original-file link for
 formats the browser cannot decode; originals and stored thumbnails are unchanged.
 
+Native job originals and posters in the protected editorial S3 directory use the
+same owner-checked `createOwnedMediaReadUrl` as the authenticated library. The
+existing queue and thumbnail responses present temporary, private/no-store
+grants using the job's owner after admin authorization. A signed poster bypasses
+the public image optimizer. Stored URLs, visibility and the public copy workflow
+are unchanged; legacy CDN media continues to use its original read path.
+
 `tests/admin-moderation-filters-postgres.test.ts` exercises real stored job
 shapes on disposable PostgreSQL; `tests/admin-moderation-tools-browser.test.ts`
 checks the actual header's selection, keyboard disclosure, pending state and
