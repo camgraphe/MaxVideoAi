@@ -77,3 +77,71 @@ test('real Fal poll keeps old jobs active through transient errors and only fail
     else { assert.equal(updates.length, 0); assert.ok(events.includes('poll:deferred')); }
   }
 });
+
+test('accepted HappyWan jobs settle only on a matching terminal queue timeout', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const requestId = 'happywan-fal-request';
+  const timeoutStatus = {
+    request_id: requestId,
+    status: 'COMPLETED',
+    error_type: 'request_timeout',
+    error: 'Provider detail with a private runner identifier',
+  };
+  const cases = [
+    { name: 'HappyWan', engineId: 'happywan', status: timeoutStatus, terminal: true },
+    { name: 'HappyWan Prime', engineId: 'happywan-prime', status: timeoutStatus, terminal: true },
+    { name: 'different request', engineId: 'happywan', status: { ...timeoutStatus, request_id: 'other' }, terminal: false },
+    { name: 'failed state for a different request', engineId: 'happywan', status: { status: 'FAILED', request_id: 'other' }, terminal: false },
+    { name: 'missing request identity', engineId: 'happywan', status: { ...timeoutStatus, request_id: undefined }, terminal: false },
+    { name: 'still processing', engineId: 'happywan', status: { ...timeoutStatus, status: 'IN_PROGRESS' }, terminal: false },
+    { name: 'plain result 504', engineId: 'happywan', status: { request_id: requestId, status: 'COMPLETED' }, terminal: false },
+    { name: 'plain status 504', engineId: 'happywan', status: null, terminal: false },
+  ];
+
+  for (const scenario of cases) {
+    await t.test(scenario.name, async () => {
+      const updates: Array<Record<string, unknown>> = [];
+      let resultReads = 0;
+      const gatewayError = Object.assign(new Error('Gateway Timeout'), { status: 504 });
+      const job = {
+        job_id: 'late-video', engine_id: scenario.engineId, surface: 'video', provider_job_id: requestId,
+        status: 'running', created_at: new Date(Date.now() - 75 * 60_000).toISOString(),
+        updated_at: new Date(Date.now() - 60_000).toISOString(),
+      };
+      await runFalPoll({
+        claimGenerationPoll: allowGenerationPoll,
+        query: async <T>(sql: string): Promise<T[]> => {
+          assert.doesNotMatch(sql, /SET status = 'failed'/);
+          if (sql.includes('SELECT job_id, surface, engine_id')) return [job] as T[];
+          return [];
+        },
+        getFalClient: () => ({ queue: {
+          status: async () => {
+            if (!scenario.status) throw gatewayError;
+            return scenario.status;
+          },
+          result: async () => { resultReads++; throw gatewayError; },
+        } }),
+        updateJobFromFalWebhook: async (value: unknown) => { updates.push(value as Record<string, unknown>); },
+        reconcileStaleFalProvisionals: async () => ({ failed: 0 }),
+        reconcileFinishingJobs: async () => ({ checked: 0, reconciled: 0, failures: 0 }),
+        backfillCompletedMcpJobOutputs: async () => ({ promoted: 0, failed: 0 }),
+        refreshCreatorOperations: async () => [],
+        reconcileSubtitleOperations: async () => ({}),
+      } as unknown as Parameters<typeof runFalPoll>[0]);
+
+      if (scenario.terminal) {
+        assert.equal(updates.length, 1);
+        assert.equal(updates[0].request_id, requestId);
+        assert.equal(updates[0].status, 'failed');
+        assert.equal(updates[0].auto_refund_eligible, true);
+        assert.equal(updates[0].failure_origin, 'provider_terminal');
+        assert.match(JSON.stringify(updates[0]), /processing window/);
+        assert.doesNotMatch(JSON.stringify(updates[0]), /private runner/);
+        assert.equal(resultReads, 0, 'the authenticated queue verdict already establishes the outcome');
+      } else {
+        assert.equal(updates.length, 0, 'an unconfirmed read cannot close the job or credit the wallet');
+      }
+    });
+  }
+});

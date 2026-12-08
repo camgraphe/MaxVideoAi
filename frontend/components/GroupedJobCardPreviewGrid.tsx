@@ -83,6 +83,7 @@ export function GroupedJobCardPreviewGrid({
                 className="absolute inset-0"
                 state={memberStatus === 'failed' ? 'error' : 'pending'}
                 message={member.message}
+                engineId={member.engineId}
                 observation={member.observation}
                 startedAt={Date.parse(member.createdAt)}
                 etaSeconds={member.etaSeconds}

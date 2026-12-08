@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { build } from 'esbuild';
 import { getDb } from '../frontend/src/lib/db';
 import { withWalletFailureSettlement } from '../frontend/server/fal-webhook-refunds';
+import { readHappyWanFalQueueTimeout } from '../frontend/server/fal-webhook-status';
 import { createPaidGenerationTestSchema, startDisposablePostgres } from './helpers/disposable-postgres';
 
 test('real Fal webhook rolls failure back on refund outage and settles safely on replay', { timeout: 30_000 }, async () => {
@@ -54,12 +55,18 @@ test('real Fal webhook rolls failure back on refund outage and settles safely on
       CREATE FUNCTION reject_refund() RETURNS trigger LANGUAGE plpgsql AS $$
       BEGIN IF NEW.type='refund' THEN RAISE EXCEPTION 'injected refund outage'; END IF; RETURN NEW; END $$;
       CREATE TRIGGER credit_outage BEFORE INSERT ON app_receipts FOR EACH ROW EXECUTE FUNCTION reject_refund();`);
+    let beforeSettlement: (() => Promise<void>) | undefined;
     const fixture = {
       outputs: [] as unknown[], reads: 0,
       query: async (sql: string, params: unknown[]) => (await db.pool.query(sql, params)).rows,
-      settle: withWalletFailureSettlement,
+      settle: async (...args: Parameters<typeof withWalletFailureSettlement>) => {
+        await beforeSettlement?.();
+        return withWalletFailureSettlement(...args);
+      },
     };
-    const bundleModule = { exports: {} as { updateJobFromFalWebhook(payload: unknown): Promise<void> } };
+    const bundleModule = { exports: {} as { updateJobFromFalWebhook(
+      payload: unknown, facts?: unknown, expectedJob?: { jobId: string; engineId: string }
+    ): Promise<void> } };
     runInNewContext(bundle.outputFiles[0].text, { module: bundleModule, exports: bundleModule.exports, fixture, URL,
       process: { env: {} }, console: { info() {}, warn() {}, error() {} } });
     const event = { request_id: 'request', status: 'ERROR', error: 'Unexpected status code: 422',
@@ -78,6 +85,49 @@ test('real Fal webhook rolls failure back on refund outage and settles safely on
     await bundleModule.exports.updateJobFromFalWebhook(event);
     assert.deepEqual(await state(), { status: 'completed', payment_status: 'refunded_wallet' });
     assert.equal((await refunds()).length, 1);
+
+    await db.pool.query(`INSERT INTO app_jobs (job_id,user_id,engine_id,engine_label,status,progress,provider,provider_job_id,payment_status,final_price_cents,currency,duration_sec)
+      VALUES ('unrelated-video','other-owner','happywan-prime','HappyWan Prime','running',25,'fal','late-request','paid_wallet',8000,'EUR',45),
+             ('late-video','owner','happywan-prime','HappyWan Prime','running',25,'fal','late-request','paid_wallet',9000,'EUR',45),
+             ('rebound-video','owner','happywan-prime','HappyWan Prime','running',25,'fal','old-request','paid_wallet',9000,'EUR',45)`);
+    await db.pool.query("INSERT INTO app_receipts (user_id,job_id,type,amount_cents,currency,surface) VALUES ('other-owner','unrelated-video','charge',1500,'USD','video'), ('owner','rebound-video','charge',1500,'USD','video')");
+    await db.pool.query("INSERT INTO app_receipts (user_id,job_id,type,amount_cents,currency,surface) VALUES ('owner','late-video','charge',1500,'USD','video')");
+    const timeout = readHappyWanFalQueueTimeout('happywan-prime', 'late-request', {
+      request_id: 'late-request', status: 'COMPLETED', error_type: 'request_timeout',
+    });
+    assert.ok(timeout);
+    const settleTimeout = () => bundleModule.exports.updateJobFromFalWebhook(
+      timeout, undefined, { jobId: 'late-video', engineId: 'happywan-prime' }
+    );
+    await Promise.all([settleTimeout(), settleTimeout()]);
+    assert.deepEqual((await db.pool.query(
+      "SELECT status,payment_status FROM app_jobs WHERE job_id='unrelated-video'"
+    )).rows, [{ status: 'running', payment_status: 'paid_wallet' }]);
+    const lateVideo = (await db.pool.query(
+      "SELECT status,payment_status,message FROM app_jobs WHERE job_id='late-video'"
+    )).rows[0];
+    assert.equal(lateVideo.status, 'failed');
+    assert.equal(lateVideo.payment_status, 'refunded_wallet');
+    assert.match(lateVideo.message, /processing window/);
+    const lateRefunds = await db.pool.query(
+      "SELECT amount_cents,currency FROM app_receipts WHERE job_id='late-video' AND type='refund'"
+    );
+    assert.deepEqual(lateRefunds.rows, [{ amount_cents: 1500, currency: 'USD' }]);
+
+    const previousTimeout = readHappyWanFalQueueTimeout('happywan-prime', 'old-request', {
+      request_id: 'old-request', status: 'COMPLETED', error_type: 'request_timeout',
+    });
+    beforeSettlement = async () => {
+      await db.pool.query("UPDATE app_jobs SET provider_job_id='new-request',status='failed' WHERE job_id='rebound-video'");
+    };
+    await assert.rejects(bundleModule.exports.updateJobFromFalWebhook(
+      previousTimeout, undefined, { jobId: 'rebound-video', engineId: 'happywan-prime' }
+    ), /association changed/);
+    const rebound = (await db.pool.query(
+      "SELECT provider_job_id,status,payment_status FROM app_jobs WHERE job_id='rebound-video'"
+    )).rows[0];
+    assert.deepEqual(rebound, { provider_job_id: 'new-request', status: 'failed', payment_status: 'paid_wallet' });
+    assert.equal((await db.pool.query("SELECT id FROM app_receipts WHERE job_id='rebound-video' AND type='refund'")).rowCount, 0);
     assert.equal(fixture.reads, 0, 'fixture makes no provider read or new submission');
   } finally {
     await getDb().end();

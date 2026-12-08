@@ -54,7 +54,11 @@ test('historical recovery and automatic completion feed exact means once, includ
   const learned = await fetchGenerationTimingMatrix({ databaseConfigured: true, queryFn });
   const next = selectGenerationTiming(learned['unlisted-new-model'], { mode: 'i2v', durationSec: 5, resolution: '720p' })!;
   assert.equal(next.sampleCount, 11);
-  assert.ok(Math.abs(next.averageDurationMs - 5_600_000 / 11) < 500);
+  assert.equal(next.averageDurationMs, 500_000, 'the eleventh completion updates the median');
+  const exact = learned['unlisted-new-model'].find(c => c.durationSec === 5)!;
+  assert.ok(Math.abs(exact.averageDurationMs - 5_600_000 / 11) < 500, 'the raw mean remains available');
+  assert.equal(oldCell.priorMedianDurationMs, 240_000);
+  assert.equal(oldCell.recentMedianDurationMs, null);
   await db.pool.query("UPDATE app_jobs SET status='completed',video_url='repaired.mp4',updated_at=NOW() WHERE job_id IN ('live','missing-evidence')");
   assert.deepEqual((await db.pool.query("SELECT * FROM generation_timing_samples WHERE job_id='live'")).rows[0], before);
   assert.equal((await db.pool.query("SELECT count(*)::int AS n FROM generation_timing_samples WHERE job_id='missing-evidence'")).rows[0].n, 0);

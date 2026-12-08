@@ -216,8 +216,9 @@ export function MediaLightboxEntryCard({
             {isProcessing ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface-on-media-dark-45 px-3 text-center text-on-inverse backdrop-blur-sm">
                 <GenerationPendingStatus
+                  engineId={entry.engineId}
                   observation={entry.observation}
-                  startedAt={entry.startedAt}
+                  startedAt={entry.startedAt ?? Date.parse(entry.createdAt ?? '')}
                   etaSeconds={entry.etaSeconds}
                   etaSource={entry.etaSource}
                 />

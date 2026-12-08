@@ -1,4 +1,5 @@
 import { resolveFalJobQueue } from '@/server/fal-job-queue';
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { type GeneratedVideoFacts } from '@/lib/generated-video-media-facts';
 import { claimGenerationPoll } from '@/server/generation-poll-state';
 import { refreshDirectGeneration } from '@/server/refresh-direct-generation';
@@ -24,8 +25,8 @@ import { getRouteAuthContext } from '@/lib/supabase-ssr';
 import { extractRenderIds, extractRenderThumbUrls, parseStoredImageRenders } from '@/lib/image-renders';
 import { VISITOR_WORKSPACE_ENABLED } from '@/lib/visitor-access';
 import { getVisitorImageLikeJob, getVisitorStarterJob } from '@/server/visitor-workspace';
-import { deriveJobSurface } from '@/lib/job-surface';
 import { updateJobFromFalWebhook } from '@/server/fal-webhook-handler';
+import { readHappyWanFalQueueTimeout } from '@/server/fal-webhook-status';
 import { applyOutputsToJobPayload, listJobOutputsByJobIds, upsertLegacyJobOutputs } from '@/server/media-library';
 import type { JobOutputRecord } from '@/server/media-library-records';
 import { readOrRepairJobDetailOutputs, withJobDetailReadAccess } from '../_lib/jobs-detail-media';
@@ -33,6 +34,7 @@ import { isOwnedPrivateVideoOutput, requiresPrivateHappyWanOutput } from '@/serv
 import { buildOwnedExternalFalVideoDetail, usesOwnedExternalFalVideoDetail } from '@/server/generations/external-fal-video-detail';
 import { GenerationMediaOwnershipError } from '@/server/generations/generation-media-access';
 import {
+  getGenerationStatusRecordSurface,
   mapGenerationStatusRecordToWeb,
   readOwnedGenerationRecord,
   type GenerationStatusRecord,
@@ -176,14 +178,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
   let parsedRenders = parseStoredImageRenders(job.render_ids);
   let parsedRenderIds = extractRenderIds(parsedRenders.entries);
   let parsedRenderThumbUrls = extractRenderThumbUrls(parsedRenders);
-  let surface = deriveJobSurface({
-    surface: job.surface,
-    settingsSnapshot: job.settings_snapshot,
-    jobId: job.job_id,
-    engineId: job.engine_id,
-    videoUrl: job.video_url,
-    renderIds: job.render_ids,
-  });
+  let surface = getGenerationStatusRecordSurface(job);
 
   try {
     const outputMap = await listJobOutputsByJobIds([job.job_id], { ensureSchema: false });
@@ -234,6 +229,14 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
       if (!statusInfo) statusCheckDegraded = true;
       if (statusInfo) {
         await pollClaim.checked();
+        const confirmedTimeout = readHappyWanFalQueueTimeout(job.engine_id, job.provider_job_id, statusInfo);
+        if (confirmedTimeout) {
+          await updateJobFromFalWebhook(confirmedTimeout, undefined, { jobId, engineId: job.engine_id });
+          const latest = await readOwnedGenerationRecord({ userId, jobId });
+          return latest
+            ? await jobJson(mapGenerationStatusRecordToWeb(latest))
+            : json({ ok: false, error: 'Not found' }, { status: 404 });
+        }
         const state = typeof statusInfo.status === 'string' ? statusInfo.status.toUpperCase() : undefined;
         providerCompleted = Boolean(state && FAL_COMPLETED_STATES.has(state));
         const queueResult =
@@ -243,6 +246,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
                 | null)
             : null;
         if (providerCompleted && !queueResult) statusCheckDegraded = true;
+        if (!queueResult && isHappyWanEngineId(job.engine_id)) providerCompleted = false;
         if (queueResult && state && FAL_COMPLETED_STATES.has(state)) {
           try {
             await updateJobFromFalWebhook({
@@ -260,14 +264,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
               parsedRenders = parseStoredImageRenders(job.render_ids);
               parsedRenderIds = extractRenderIds(parsedRenders.entries);
               parsedRenderThumbUrls = extractRenderThumbUrls(parsedRenders);
-              surface = deriveJobSurface({
-                surface: job.surface,
-                settingsSnapshot: job.settings_snapshot,
-                jobId: job.job_id,
-                engineId: job.engine_id,
-                videoUrl: job.video_url,
-                renderIds: job.render_ids,
-              });
+              surface = getGenerationStatusRecordSurface(job);
             }
           } catch (refreshError) {
             statusCheckDegraded = true;

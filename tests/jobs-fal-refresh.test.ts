@@ -215,3 +215,22 @@ test('receipt-store read failure preserves the accepted job and never falls back
   assert.equal(recovered[0].status,'running');
   assert.equal(f.updates.length,0); assert.equal(f.calls.length,0); assert.equal(f.reads.length,0);
 });
+
+test('manual HappyWan refresh settles a confirmed timeout and preserves an ambiguous 504', async () => {
+  const row = job({ engine_id: 'happywan-prime' });
+  const f = await fixture(row);
+  f.state.status = async () => ({ request_id: row.provider_job_id, status: 'COMPLETED' });
+  f.state.result = async () => { throw Object.assign(new Error('Gateway Timeout'), { status: 504 }); };
+  assert.equal((await f.refresh())[0].status, 'running');
+  assert.equal(f.updates.length, 0);
+
+  f.state.status = async () => ({
+    request_id: row.provider_job_id, status: 'COMPLETED', error_type: 'request_timeout', error: 'Private provider detail',
+  });
+  assert.equal((await f.refresh())[0].status, 'failed');
+  assert.equal(f.updates.length, 1);
+  assert.equal(f.updates[0].auto_refund_eligible, true);
+  assert.equal(f.updates[0].failure_origin, 'provider_terminal');
+  assert.doesNotMatch(JSON.stringify(f.updates[0]), /Private provider detail/);
+  assert.equal(f.calls.filter(call => call.method === 'result').length, 1);
+});

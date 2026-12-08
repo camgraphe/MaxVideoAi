@@ -13,7 +13,9 @@ The migration recovers all available historical successful completion logs (earl
 
 `frontend/server/generation-timing.ts` reads aggregate cells for engine, engine+mode and engine+mode+duration+resolution. Catalog aliases are resolved before aggregation and resolution casing/whitespace is normalized during capture. Provider identity is retained in the ledger for diagnosis; the first estimator pools providers within a model/mode because the client does not know the final provider before submission. Aspect ratio does not select a timing cell. No per-job information, prompts or media URLs are returned to the browser.
 
-`frontend/lib/generation-timing.ts` selects a matching cell. Five or more observations use the cell mean; fewer blend progressively with the parent mean. An unstable engine-level cell is rejected; a child cell falls back to its parent when its standard deviation divided by the square root of its sample count exceeds one quarter of its mean. This heuristic guards against unstable cohorts without deleting slow samples; it is not a formal confidence interval. All historical observations seed empty/recently sparse cases. Once a cell has five completions in the last 30 days, its recent mean replaces its historical mean. Below that threshold, historical evidence has at most five observations' weight alongside recent measurements. The threshold is a conservative initial policy, not a confidence guarantee. Long real waits are retained; no arbitrary resolution/duration multiplier is applied to observed cells. New models without observations retain the explicit heuristic fallback.
+`frontend/lib/generation-timing.ts` selects a matching cell. With five recent completions (30 days), the recent median supplies the typical wait. If a cell has at least five observations overall but fewer than five recent completions, the prior and recent medians are blended by count, with at most five observations of prior weight. Sparse cells and older payloads use the guarded mean. The guard rejects a mean whose standard error exceeds one quarter of that mean. All observations remain in the ledger.
+
+For a requested duration with fewer than five recent completions, the selector looks for observations from nearby durations of the same model, mode and resolution. A neighbor needs five completions in the last 30 days. The longer duration must be at most 1.5 times the shorter. Two bracketing durations allow linear interpolation between their median waits. A single neighbor supplies its own median. Each recent exact observation adds one fifth of the weight toward the exact recent median. Without eligible neighbors, the selector uses the engine, mode and exact cells in order, blending sparse children with the parent. A model with no measurements starts with its existing heuristic. The engine picker's labeled average uses the guarded arithmetic mean. The video workspace, MCP and Studio share the wait estimator. The pending status calls the observed estimate “Typical wait”.
 
 `/api/engines/averages` returns this matrix plus compatible engine-level averages/counts and `source=completion_event`. If the migration is not installed, it falls back to the legacy log-based means. The optional principal-scoped SWR request remains independent of catalog loading, refreshes every five minutes while active, and revalidates on a new `jobs:status` completion event. Duplicate completion events are coalesced by job, and listeners are removed on scope change/unmount. The selected submission mode and resolution now accompany duration into local render preparation. Running jobs retain their original estimate; new estimates never postpone playable output.
 
@@ -25,7 +27,7 @@ MCP and Studio video confirmations resolve the same matrix and `getRenderEta` po
 
 Apply migration 45 explicitly through the Neon migration workflow before deploying the new reader. There is no schema bootstrap or historical repair in GET requests. The migration can be replayed safely; deploy rollback can leave the collector in place without changing existing job readers. Test a production branch copy before promoting schema changes. The repository change alone does not install a migration or deploy production code.
 
-`tests/generation-timing-postgres.test.ts` uses disposable PostgreSQL to verify historical logs, provider-attempt recovery, duplicate logs, replay, delayed media, immutable capture, a new model/provider, a changed eleven-render mean, and SELECT-only aggregate reads. `tests/generation-timing-matrix.test.ts` verifies exact matching, sparse fallback, resolution normalization and recent/historical weighting. `tests/engine-averages-client.test.ts` verifies optional catalog loading, matrix delivery and completion-driven refresh without duplicate refreshes.
+`tests/generation-timing-postgres.test.ts` uses disposable PostgreSQL to verify historical logs, provider-attempt recovery, duplicate logs, replay, delayed media, immutable capture, a new model/provider, an updated eleven-render median and its separate raw mean, and SELECT-only aggregate reads. `tests/generation-timing-matrix.test.ts` verifies exact matching, sparse fallback, resolution normalization and recent/historical weighting. `tests/engine-averages-client.test.ts` verifies optional catalog loading, matrix delivery and completion-driven refresh without duplicate refreshes.
 
 Production read-only audit on 2026-09-15 identified 3,150 recoverable completion-log samples and 449 additional provider-completion samples; reliable log evidence starts on 2026-01-21. These are pre-migration coverage counts, not a claim that the migration was applied or prediction error improved. The earliest jobs date to October 2025 but lack trustworthy timing evidence.
 
@@ -57,6 +59,25 @@ evidence of an overall accuracy gain. The implementation supplies the requested
 reference cells and automatic collection; any precision claim needs subsequent
 predictions evaluated against real completions. Keep this distinction when
 communicating “learning” to customers.
+
+### December 2026 chronological replay
+
+The comparison used the 42 video models in the December 8 workspace catalog. A read-only snapshot contained 7,870 eligible ledger records across all engines, including the historical warm-up period. For each launch, the replay admitted only samples whose completion time preceded that launch, recomputed the 30-day window, and called the baseline (`277e6ec7d`) and candidate `getRenderEta` with the same model, mode, duration and resolution. Inputs used the collector's preferred provider duration when recorded. Errors below use the time from job creation to recorded delivery. The replay reconstructs predictions from the ledger and includes only completed jobs. It cannot reconstruct transient client caches or the exact availability time of provider-timing corrections.
+
+Development used September 16 through November 14, UTC (2,593 predictions). The subsequent evaluation used November 15 through December 7, UTC (1,563 predictions). Measures are in seconds unless marked otherwise.
+
+| Evaluation metric | Previous estimator | Median only | Median and neighboring durations |
+| --- | ---: | ---: | ---: |
+| Mean absolute error | 42.2 | 40.1 | 39.6 |
+| Median absolute error | 15.1 | 14.2 | 14.0 |
+| 90th percentile absolute error | 113.3 | 97.9 | 96.2 |
+| Within 60 seconds | 80.0% | 82.5% | 82.6% |
+| Mean absolute error, 450 predictions with fewer than five exact samples | 72.7 | 73.1 | 70.6 |
+| Mean absolute error, 180 predictions with zero exact samples | 78.5 | 82.7 | 79.8 |
+
+For 1,012 evaluation jobs with a persisted positive ETA, the replayed baseline matched the stored prediction to within one second on 1,011 jobs. On this paired subset, the stored ETA had a mean absolute error of 60.6 seconds and 70.0% were within one minute. The candidate yielded 56.6 seconds and 74.0%. This subset has a different mix of jobs than the full ledger.
+
+Neighboring durations changed 131 predictions compared with medians alone. Their mean absolute error was 53.6 seconds with the previous estimator, 55.3 with medians alone, and 49.5 with neighbors. Seedance 2.5 Flash contributed 39 predictions (43.5 to 40.9 seconds). Wan 3 Prime improved (77.6 to 63.6 seconds across 306 predictions) and Wan 3 regressed (54.3 to 57.7 seconds across 253). The high-volume models influence the overall result. HappyWan launched after the evaluation window.
 
 ## Active job reconciliation (September 2026 correction)
 

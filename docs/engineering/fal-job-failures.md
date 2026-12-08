@@ -79,9 +79,14 @@ and refund metadata over the job message, so a historical description repair
 must keep all three aligned and preserve the original values in an audit trail.
 
 Queue `COMPLETED` means processing ended, not necessarily successful inference.
-Polling can settle a structured 422 result as a terminal rejection. Authentication,
-missing-result, rate-limit and server read errors must not authorize refunds.
-Never resubmit a paid generation to diagnose its status.
+Polling can settle a structured 422 result as a terminal rejection. For HappyWan
+and HappyWan Prime, a successful queue status read with `COMPLETED`, the exact
+stored request ID and `error_type: request_timeout` also establishes a terminal
+failure. The cron and Web readers send the exact local job to the handler,
+and the wallet transaction locks and rechecks the Fal request and engine.
+Authentication, missing-result, rate-limit and server read errors leave the
+job eligible for a later poll. Never resubmit a paid generation to diagnose
+its status.
 
 Wallet credits and provider spending are distinct. A refunded job that later
 delivers output needs a chronology audit: distinguish a premature refund from a
@@ -161,7 +166,7 @@ not prove provider acceptance or terminal inference failure.
   before invoking local persistence hooks. Errors from those hooks must not
   authorize a refund, even when they carry a 422-like status or body.
 - After acceptance, authentication/rate-limit/status-read errors remain
-  recoverable. A terminal result rejection needs evidence from the result read
+  recoverable. A terminal model validation rejection needs evidence from the result read
   after a matching completed queue state, plus a structured 422 failure. A bare
   422, safety wording during a status read, or an unrelated queue identity is
   insufficient. The webhook and normal polling retain their terminal outcome
