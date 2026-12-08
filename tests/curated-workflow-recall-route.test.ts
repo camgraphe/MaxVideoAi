@@ -28,6 +28,7 @@ test('curated feeds retain workflow identity and guest detail reads only the sel
       export const getVideoById=async id=>{globalThis.__curatedRecall.detailReads.push(id);return globalThis.__curatedRecall.detail;};`,
     '@/server/membership/user-membership-status': `export const resolveAuthoritativeMembershipTier=${noWork};`,
     '@/server/media-library': `export const applyOutputsToJobPayload=${noWork};export const listJobOutputsByJobIds=${noWork};export const upsertLegacyJobOutputs=${noWork};`,
+    '@/server/media-library/job-video-read-access': `export const projectOwnedJobVideoReadAccess=${noWork};`,
     '@/server/generations/recent-generations': `export const readRecentGenerationRecordsForWeb=async()=>[];
       export const mapRecentGenerationRecordToWeb=${noWork};export const readOwnedGenerationRecordsByIds=${noWork};export const formatRecentGenerationCursor=${noWork};`,
     './_lib/jobs-stale-audio': `export const expireStaleAudioJob=${noWork};export const isStaleAudioJob=()=>false;`,

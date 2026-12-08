@@ -80,7 +80,7 @@ test('watch page signal modules expose the expected contracts', () => {
   const watchData = readFileSync(join(root, 'frontend/server/video-seo.ts'), 'utf8');
   const watchContent = readFileSync(join(root, 'frontend/app/(public-watch)/video/[id]/_components/VideoWatchContent.tsx'), 'utf8');
   assert.doesNotMatch(watchData, /quoteCurrentExamplePrice|CurrentExamplePrice|currentPrice/, 'watch data owns selection and SEO signals; current quotes belong to the reader context');
-  assert.match(watchContent, /buildExampleWatchDetail\(video, signals, quoteContext\)/);
+  assert.match(watchContent, /buildExampleWatchDetail\(page\.video, page\.signals, quoteContext\)/);
   assert.match(watchContent, /<ExampleReaderContent/);
   const reader = readFileSync(join(root, 'frontend/components/examples/ExampleReaderContent.tsx'), 'utf8');
   assert.match(reader, /price\(originalModel.amountCents, originalModel.currency\)/);

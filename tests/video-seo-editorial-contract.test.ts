@@ -18,6 +18,7 @@ const sitemapRouteSource = readFileSync('frontend/server/sitemaps/video.ts', 'ut
 const sitemapXmlSource = readFileSync('frontend/server/sitemaps/video-xml.ts', 'utf8');
 const contentSource = readFileSync('frontend/app/(public-watch)/video/[id]/_components/VideoWatchContent.tsx', 'utf8');
 const pageSource = readFileSync('frontend/app/(public-watch)/video/[id]/page.tsx', 'utf8');
+const metadataSource = readFileSync('frontend/app/(public-watch)/video/[id]/_lib/video-watch-metadata.ts', 'utf8');
 const editorialSource = readFileSync('frontend/config/video-seo-editorial.ts', 'utf8');
 
 const removedFromSitemap = new Set([
@@ -131,12 +132,13 @@ test('watch page rendering and sitemap depend on editorial approval', () => {
   assert.match(deriveSource, /hasInternalLinkTargets/, 'watch page eligibility should require internal link targets');
   assert.match(deriveSource, /seoStatus/, 'watch page signals should expose SEO status');
   assert.match(deriveSource, /editorialQaErrors/, 'watch page signals should expose editorial QA errors');
-  assert.match(contentSource, /name: signals\.videoObjectName/, 'VideoObject.name should use editorial copy');
-  assert.match(contentSource, /description: signals\.metaDescription/, 'VideoObject.description should align with OG metadata');
-  assert.match(contentSource, /page\.entry\?\.publishedAt \?\? video\.createdAt/, 'VideoObject.uploadDate should align with sitemap publication date');
-  assert.match(contentSource, /const canonical = signals\.canonicalUrl/, 'VideoObject URL should use the derived production watch canonical');
+  assert.match(contentSource, /name: page\.signals\.videoObjectName/, 'VideoObject.name should use editorial copy');
+  assert.match(contentSource, /description: page\.signals\.metaDescription/, 'VideoObject.description should align with OG metadata');
+  assert.match(contentSource, /page\.entry\?\.publishedAt \?\? page\.video\.createdAt/, 'VideoObject.uploadDate should align with sitemap publication date');
+  assert.match(contentSource, /url: page\.signals\.canonicalUrl/, 'VideoObject URL should use the derived production watch canonical');
+  assert.match(contentSource, /mainEntityOfPage: page\.signals\.canonicalUrl/, 'VideoObject canonical should match the page');
   assert.match(pageSource, /getVideoCanonicalRedirectPath/, 'watch page should redirect legacy job URLs to approved canonical slugs');
-  assert.match(pageSource, /page\?\.isEligible \? page\.signals\.canonicalUrl/, 'metadata canonical should use slugged canonicals for eligible pages');
+  assert.match(metadataSource, /page\?\.isEligible \? page\.signals\.canonicalUrl/, 'metadata canonical should use slugged canonicals for eligible pages');
   assert.match(sitemapXmlSource, /signals\.videoObjectName/, 'video sitemap title should align with VideoObject.name');
   assert.match(sitemapXmlSource, /signals\.metaDescription/, 'video sitemap description should align with page metadata');
   assert.match(sitemapXmlSource, /getVideoWatchSitemapEntries/, 'video sitemap loc should use the shared watch sitemap entry builder');

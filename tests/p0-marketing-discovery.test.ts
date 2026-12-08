@@ -386,7 +386,11 @@ test('published P0 identities enter public discovery with the two promoted Wan v
     P0_BOUNDED_NAV_MENU_ENTRIES,
   );
   const menuFamilies = [...navigation.MARKETING_NAV_EXAMPLES, ...navigation.MARKETING_NAV_DROPDOWNS.examples!.sections!.flatMap(section => section.items)];
-  assert.deepEqual(menuFamilies.map(({ key }) => key).sort(), navigation.MARKETING_FOOTER_EXAMPLES.map(({ key }) => key).sort());
+  assert.deepEqual(
+    menuFamilies.map(({ key }) => key).sort(),
+    navigation.MARKETING_FOOTER_EXAMPLES.map(({ key }) => key).filter((key) => key !== 'luma').sort(),
+  );
+  assert.ok(modelFamilies.getExampleFamilyIds().includes('luma'), 'Luma stays in the Examples directory');
   assert.equal(menuFamilies.some(({ key }) => key === 'grok'), true);
   assert.equal(menuFamilies.some(({ key }) => key === 'flux'), true);
   assert.deepEqual(

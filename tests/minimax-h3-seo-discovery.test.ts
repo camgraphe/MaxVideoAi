@@ -98,23 +98,24 @@ test('score order keeps H3 just below Kling O3 Pro and below Seedance 2.5', () =
   assert.equal(scoreFor('minimax-h3'), 8.5);
 });
 
-test('bounded discovery surfaces retain both H3 variants and Seedance 2.5 after the Max launch', () => {
+test('bounded discovery retains both H3 variants and Seedance 2.5 alongside HappyWan', () => {
   assert.deepEqual(
-    MARKETING_NAV_MODELS.slice(0, 7).map(({ key, badge }) => ({ key, badge })),
+    MARKETING_NAV_MODELS.slice(0, 8).map(({ key, badge }) => ({ key, badge })),
     [
+      { key: 'happywan', badge: 'new' },
       { key: 'seedance-2-5-flash', badge: 'new' },
       { key: 'kling-v4-flash', badge: 'new' },
-      { key: 'kling-v4', badge: 'new' },
-      { key: 'flux-3-max', badge: 'new' },
-      { key: 'minimax-h3', badge: 'new' },
-      { key: 'minimax-h3-max', badge: 'new' },
-      { key: 'seedance-2-5', badge: 'new' },
+      { key: 'kling-v4', badge: undefined },
+      { key: 'flux-3-max', badge: undefined },
+      { key: 'minimax-h3', badge: undefined },
+      { key: 'minimax-h3-max', badge: undefined },
+      { key: 'seedance-2-5', badge: undefined },
     ],
   );
   assert.equal(MARKETING_NAV_COMPARE.length, 12);
-  assert.equal(MARKETING_NAV_COMPARE[0]?.key, 'seedance-2-5-vs-seedance-2-5-flash');
-  assert.equal(MARKETING_NAV_COMPARE[4]?.key, 'minimax-h3-vs-seedance-2-5');
-  assert.ok(MARKETING_NAV_COMPARE.some(({ key }) => key === 'minimax-h3-vs-seedance-2-5'));
+  assert.equal(MARKETING_NAV_COMPARE[0]?.key, 'happywan-vs-seedance-2-5');
+  assert.equal(MARKETING_NAV_COMPARE[2]?.key, 'seedance-2-5-vs-seedance-2-5-flash');
+  assert.equal(MARKETING_NAV_COMPARE[5]?.key, 'minimax-h3-vs-seedance-2-5');
 
   const popular = getPopularComparisons();
   assert.equal(compareHubConfig.popularComparisons.length, 51, 'planned comparison inventory includes the HappyWan scoreboards');

@@ -10,10 +10,11 @@ test('direct watch pages and gallery use the same reader without replacing canon
  const modal=read('frontend/components/examples/ExampleReader.client.tsx');
  const shared=read('frontend/components/examples/ExampleReaderContent.tsx');
  const route=read('frontend/app/(public-watch)/video/[id]/page.tsx');
+ const metadata=read('frontend/app/(public-watch)/video/[id]/_lib/video-watch-metadata.ts');
  assert.match(watch,/ExampleReaderContent/);assert.match(modal,/ExampleReaderContent/);
  assert.match(watch,/headingLevel="h1"/);assert.match(shared,/headingLevel/);
- assert.match(watch,/contentUrl: videoUrl/);assert.match(watch,/type="application\/ld\+json"/);
- assert.match(route,/getVideoCanonicalRedirectPath/);assert.match(route,/robots: \{ index: isEligible/);
+ assert.match(watch,/contentUrl: toAbsoluteUrl\(page\.video\.videoUrl\) \?\? page\.video\.videoUrl \?\? page\.signals\.canonicalUrl/);assert.match(watch,/type="application\/ld\+json"/);
+ assert.match(route,/getVideoCanonicalRedirectPath/);assert.match(route,/buildVideoWatchMetadata\(page, params\.id\)/);assert.match(metadata,/robots: \{ index: isEligible/);
  assert.doesNotMatch(watch,/WatchVideoPlayer|VideoWatchSidebar/,'the old competing presentation is removed');
  const nav=read('frontend/components/examples/useGalleryReader.ts');
  assert.doesNotMatch(nav,/url\.hash\s*=/,'opening a video uses its existing watch URL');

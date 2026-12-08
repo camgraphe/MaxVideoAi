@@ -153,9 +153,13 @@ test('catalogue streams the complete stable hero before prices and reveals exact
           assert.equal(cards.find((card:any)=>card.id==='flux-3-draft')?.label,draftName,'The public name must not repeat its version');
           assert.equal(cards.find((card:any)=>card.id==='flux-3-draft')?.stats.maxResolution,'720p','Draft discovery must retain native creation resolution, independent of paired Enhance');
           assert.equal(cards.find((card:any)=>card.id==='minimax-h3-max')?.stats.maxDuration,'15s','Relight/Recast source limits cannot replace H3 Max creation timing');
-          const maxCard=[...final.window.document.querySelectorAll('#models-grid article')].find(card=>card.querySelector('h3')?.textContent==='FLUX 3 Max');
-          assert.ok(maxCard,'The new current model must be visible in the initial catalogue cards');
-          assert.equal(maxCard.querySelector('[data-model-novelty="new"]')?.textContent,dictionary.nav.badges.new);
+          const modelArticles=[...final.window.document.querySelectorAll('#models-grid article')];
+          const happyWanCard=modelArticles.find(article=>article.querySelector(`a[href="${catalogBase}/happywan"]`));
+          assert.ok(happyWanCard,'The HappyWan launch must be visible in the initial catalogue cards');
+          assert.equal(happyWanCard.querySelector('[data-model-novelty="new"]')?.textContent,dictionary.nav.badges.new);
+          const maxCard=modelArticles.find(article=>article.querySelector('h3')?.textContent==='FLUX 3 Max');
+          assert.ok(maxCard,'FLUX 3 Max stays visible in the current catalogue');
+          assert.equal(maxCard.querySelector('[data-model-novelty="new"]'),null);
           const reviewLabel={en:'Editorial estimate',fr:'Estimation éditoriale',es:'Estimación editorial'}[locale as 'en'|'fr'|'es'];
           assert.equal(maxCard.querySelector('[data-score-review="editorial-estimated"]')?.textContent,reviewLabel);
           assert.ok(maxCard.textContent?.includes('≈8.7'));

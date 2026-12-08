@@ -5,7 +5,8 @@ import test from 'node:test';
 
 import type { ExampleGalleryVideo } from '../frontend/components/examples/examples-gallery-types.ts';
 import { listFalEngines } from '../frontend/src/config/falEngines.ts';
-import { MARKETING_MODEL_SLUGS, MARKETING_NAV_COMPARE } from '../frontend/config/navigation.ts';
+import { MARKETING_MODEL_SLUGS, MARKETING_NAV_COMPARE, MARKETING_NAV_DROPDOWNS } from '../frontend/config/navigation.ts';
+import { getPublishedComparisonSlugs } from '../frontend/lib/compare-hub/data.ts';
 import {
   getExampleFamilyCurrentModelSlugs,
   getExampleFamilyDescriptor,
@@ -279,7 +280,9 @@ test('Kling marketing family includes ready V4 while keeping current Turbo and t
     'kling-3-4k',
   ]);
 
-  assert.ok(MARKETING_MODEL_SLUGS.includes('kling-3-turbo-pro'));
+  const moreModels = MARKETING_NAV_DROPDOWNS.models?.sections?.find((section) => section.key === 'moreModels');
+  assert.ok(moreModels?.items.some((item) => item.key === 'kling-3-turbo-pro'));
   assert.ok(MARKETING_MODEL_SLUGS.includes('kling-3-pro'));
-  assert.ok(MARKETING_NAV_COMPARE.some((item) => item.key === 'kling-3-pro-vs-seedance-2-5'));
+  assert.ok(MARKETING_NAV_COMPARE.some((item) => item.key === 'kling-v4-vs-seedance-2-5'));
+  assert.ok(getPublishedComparisonSlugs().includes('kling-3-pro-vs-seedance-2-5'));
 });

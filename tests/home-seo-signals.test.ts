@@ -46,7 +46,7 @@ const englishMessages = JSON.parse(readFileSync('frontend/messages/en.json', 'ut
 const frenchMessages = JSON.parse(readFileSync('frontend/messages/fr.json', 'utf8')) as HomeMessages;
 const spanishMessages = JSON.parse(readFileSync('frontend/messages/es.json', 'utf8')) as HomeMessages;
 
-test('homepage proof card stays on Seedance 2.0 while discovery surfaces lead with 2.5', () => {
+test('homepage keeps the Seedance 2.0 proof and Seedance 2.5 discovery links during the HappyWan launch', () => {
   const requiredTargets = {
     en: '/models/seedance-2-5',
     fr: '/fr/modeles/seedance-2-5',
@@ -68,10 +68,10 @@ test('homepage proof card stays on Seedance 2.0 while discovery surfaces lead wi
 
   const footerSource = readFileSync('frontend/components/marketing/MarketingFooter.tsx', 'utf8');
   const footerModelIds = FOOTER_MODELS.map((item) => item.key);
-  const seedance25Index = footerModelIds.indexOf('seedance-2-5');
   assert.match(footerSource, /FOOTER_MODELS\.map/);
-  assert.ok(seedance25Index >= 0, 'Footer should include Seedance 2.5');
-  assert.deepEqual(footerModelIds.slice(0, 5), ['seedance-2-5-flash', 'kling-v4', 'flux-3-max', 'minimax-h3', 'seedance-2-5']);
+  assert.deepEqual(footerModelIds.slice(0, 7), [
+    'happywan', 'seedance-2-5-flash', 'kling-v4-flash', 'kling-v4', 'flux-3-max', 'minimax-h3', 'seedance-2-5',
+  ]);
 });
 
 test('localized homepage keeps the Seedance 2.0 proof and renders a separate Seedance 2.5 discovery CTA', () => {
