@@ -27,6 +27,7 @@ export type PromptAssistancePanelProps = {
   entryWelcome?: { question: string; placeholder: string };
   feedback?: ReactNode;
   inputNotice?: ReactNode;
+  conversationNotice?: ReactNode;
   conversationContent?: ReactNode; conversationContentVisible?: boolean;
 };
 
@@ -37,7 +38,7 @@ function assistantReplyText(text: string) {
     index % 2 ? <strong key={index}>{part.slice(2, -2)}</strong> : part);
 }
 
-export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messages, proposal, message, pending, blocked, inputReadOnly, sendBlocked, showConversationControl, maxLength, settingsReview,onReview,onApplyReviewed,onMessageChange, onSend, onProposalTextChange, onApply, onCopy, references, messageRef, modelControl, conversationControl, helpControl, reasoningControl, identityStatus, entryWelcome, feedback, inputNotice, conversationContent, conversationContentVisible }: PromptAssistancePanelProps) {
+export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messages, proposal, message, pending, blocked, inputReadOnly, sendBlocked, showConversationControl, maxLength, settingsReview,onReview,onApplyReviewed,onMessageChange, onSend, onProposalTextChange, onApply, onCopy, references, messageRef, modelControl, conversationControl, helpControl, reasoningControl, identityStatus, entryWelcome, feedback, inputNotice, conversationContent, conversationContentVisible, conversationNotice }: PromptAssistancePanelProps) {
   const copy = promptAssistanceCopy(locale);
   const [expanded, setExpanded] = useState(false);
   const [reviewMode,setReviewMode]=useState(false);
@@ -67,14 +68,16 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
   const canSend = Boolean(message.trim()) && !messageTooLong && !pending && !blocked && !sendBlocked;
   const sendMessage = () => { input.current?.focus({ preventScroll: true }); onSend(); };
   const tooLong = Boolean(proposal && maxLength && proposal.text.length > maxLength);
-  const hasConversation = messages.length > 0 || pending || Boolean(proposal) || Boolean(conversationContentVisible);
+  const hasTranscript = messages.length > 0 || pending || Boolean(proposal) || Boolean(conversationContentVisible);
+  const hasConversation = hasTranscript || Boolean(conversationNotice);
   const reviewLabel = proposal?.target === 'script' ? copy.reviewScript : proposal?.target === 'lyrics' ? copy.reviewLyrics : copy.review;
   const proposalStatus = proposal?.stale ? settingsReview?copy.settingsReviewReady:copy.updateNeeded : tooLong && proposal ? `${proposal.text.length} / ${maxLength}` : copy.ready;
   const review=()=>{setExpanded(true);setReviewMode(true);onReview?.();};
   const togglePrompt=()=>{if(expanded){setExpanded(false);setReviewMode(false);}else if(settingsReview)review();else setExpanded(true);};
   return <div className={styles.panel} data-assistance-empty={!hasConversation || undefined}>
     <div className={styles.assistant}><div className={styles.assistantIdentity}>{reasoningControl ?? <><Sparkles size={15} aria-hidden /><strong>Milo</strong></>}<span className={styles.assistantModel} title={identityStatus??modelLabel} role={identityStatus?'status':undefined} data-assistance-loading={identityStatus?true:undefined}>{identityStatus??<>{copy.forModel} {composerModelLabel(modelLabel)}</>}</span></div><span className={styles.assistanceActions}>{helpControl}{hasConversation||showConversationControl ? conversationControl : null}</span></div>
-    <div className={`${styles.conversationStage}${reviewMode&&expanded?` ${styles.reviewStage}`:''}`} hidden={!hasConversation}>
+    <section aria-label={copy.history} hidden={!hasConversation}>
+    <div className={`${styles.conversationStage}${reviewMode&&expanded?` ${styles.reviewStage}`:''}`} hidden={!hasTranscript}>
       <div className={styles.transcript} data-assistance-transcript hidden={expanded} ref={transcript} tabIndex={0} aria-label={copy.history}>
         <div className={styles.messages} role="log" aria-live="polite" aria-relevant="additions">
           {messages.map(item => <div key={item.id} className={item.role === 'user' ? styles.user : styles.reply}>
@@ -108,6 +111,8 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
         </div>
       </section> : null}
     </div>
+    {conversationNotice}
+    </section>
     <div className={styles.inputSurface} data-assistance-input>
       <div className={styles.messageField} data-assistance-input-notice={inputNotice ? true : undefined}>
       <label htmlFor={messageId}>{entryWelcome?.question ?? copy.message}</label>
