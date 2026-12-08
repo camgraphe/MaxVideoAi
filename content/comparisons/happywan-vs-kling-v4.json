@@ -1,0 +1,27 @@
+{
+  "slug": "happywan-vs-kling-v4",
+  "en": {
+    "meta": {
+      "title": "HappyWan vs Kling 4.0 | Duration, 4K & Pricing",
+      "description": "Compare HappyWan’s 45-second video generation with Kling 4.0’s 30-second limit and 4K output. See examples and compare prices on MaxVideoAI."
+    },
+    "heroIntro": "HappyWan generates clips up to 45 seconds with optional audio. Kling 4.0 generates clips up to 30 seconds and offers 4K output. Compare the cost of the same shot at matching settings.",
+    "decisionSummary": "Choose HappyWan when a scene needs more than 30 seconds in one generation. Choose Kling 4.0 when the delivery calls for 4K. Compare the price of both models at the same duration, resolution and audio setting."
+  },
+  "fr": {
+    "meta": {
+      "title": "HappyWan vs Kling 4.0 | Durée, 4K et tarifs",
+      "description": "Comparez HappyWan, qui génère des vidéos jusqu’à 45 s, et Kling 4.0, qui propose la 4K et monte à 30 s. Voir les exemples et les tarifs."
+    },
+    "heroIntro": "HappyWan génère des clips jusqu’à 45 secondes avec audio en option. Kling 4.0 monte à 30 secondes et propose une sortie 4K. Comparez le prix du même plan à réglages identiques.",
+    "decisionSummary": "Choisissez HappyWan pour une scène de plus de 30 secondes en une seule génération. Choisissez Kling 4.0 pour une livraison en 4K. À durée, résolution et audio identiques, comparez le prix des deux modèles."
+  },
+  "es": {
+    "meta": {
+      "title": "HappyWan vs Kling 4.0 | Duración, 4K y precios",
+      "description": "Compara los vídeos de hasta 45 s de HappyWan con el límite de 30 s y la salida 4K de Kling 4.0. Consulta ejemplos y precios en MaxVideoAI."
+    },
+    "heroIntro": "HappyWan genera clips de hasta 45 segundos con audio opcional. Kling 4.0 llega a 30 segundos y ofrece salida en 4K. Compara el coste del mismo plano con los mismos ajustes.",
+    "decisionSummary": "Elige HappyWan para una escena de más de 30 segundos en una sola generación. Elige Kling 4.0 si necesitas entregar en 4K. Compara los precios con la misma duración, resolución y configuración de audio."
+  }
+}

@@ -43,23 +43,29 @@ test('comparison descriptions announce the criteria actually available in the sc
       assert.equal(metadata.openGraph.description, descriptions[locale]);
       assert.equal(metadata.twitter.description, descriptions[locale]);
     });
-    await t.test('HappyWan versus Seedance 2.5 has a canonical, indexable page in each supported locale', async () => {
-      const slug = 'happywan-vs-seedance-2-5';
-      const canonicalByLocale = {
-        en: `https://maxvideoai.com/ai-video-engines/${slug}`,
-        fr: `https://maxvideoai.com/fr/comparatif/${slug}`,
-        es: `https://maxvideoai.com/es/comparativa/${slug}`,
-      };
-      for (const locale of ['en', 'fr', 'es'] as const) {
-        const metadata = await buildComparePageMetadata({ params: Promise.resolve({ locale, slug }) });
-        assert.equal(metadata.alternates.canonical, canonicalByLocale[locale]);
-        assert.notEqual(metadata.robots?.index, false, locale);
-        assert.match(metadata.description, /HappyWan.*Seedance 2\.5/, locale);
-        for (const alternate of Object.values(canonicalByLocale)) {
-          assert.ok(Object.values(metadata.alternates.languages).includes(alternate), alternate);
+    await t.test('published HappyWan matchups have localized, indexable canonicals', async () => {
+      const comparisons = [
+        ['happywan-vs-seedance-2-5', /HappyWan.*Seedance 2\.5/],
+        ['happywan-vs-kling-v4', /HappyWan.*Kling 4\.0/],
+        ['happy-horse-1-1-vs-happywan', /Happy Horse 1\.1.*HappyWan/],
+      ] as const;
+      for (const [slug, description] of comparisons) {
+        const canonicalByLocale = {
+          en: `https://maxvideoai.com/ai-video-engines/${slug}`,
+          fr: `https://maxvideoai.com/fr/comparatif/${slug}`,
+          es: `https://maxvideoai.com/es/comparativa/${slug}`,
+        };
+        for (const locale of ['en', 'fr', 'es'] as const) {
+          const context = `${locale}: ${slug}`;
+          const metadata = await buildComparePageMetadata({ params: Promise.resolve({ locale, slug }) });
+          assert.equal(metadata.alternates.canonical, canonicalByLocale[locale], context);
+          assert.notEqual(metadata.robots?.index, false, context);
+          assert.match(metadata.description, description, context);
+          for (const [alternateLocale, alternate] of Object.entries(canonicalByLocale)) {
+            assert.equal(metadata.alternates.languages[alternateLocale], alternate, context);
+          }
+          assert.equal(metadata.alternates.languages['x-default'], canonicalByLocale.en, context);
         }
-        const secondary = await buildComparePageMetadata({ params: Promise.resolve({ locale, slug: 'happy-horse-1-1-vs-happywan' }) });
-        assert.deepEqual(secondary.robots, { index: false, follow: true });
       }
     });
     await t.test('authored English 11-point wording announces the displayed count', async () => {

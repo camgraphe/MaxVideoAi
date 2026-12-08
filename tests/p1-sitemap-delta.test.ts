@@ -12,17 +12,17 @@ const comparisonPaths = getHubComparisonSlugsForSitemap().map(
 const modelPaths = modelRoster.map(({ modelSlug }) => `/models/${modelSlug}`);
 const dynamicPaths = new Set([...modelPaths, ...comparisonPaths]);
 
-test('P1 and subsequent candidates add 36 English routes while retaining the historical inventory', () => {
+test('P1 and subsequent candidates add 38 English routes while retaining the historical inventory', () => {
   assert.equal(modelPaths.length - fixture.publishedModelCount, 17);
-  assert.equal(comparisonPaths.length - fixture.publishedComparisonCount, 19);
-  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 36);
+  assert.equal(comparisonPaths.length - fixture.publishedComparisonCount, 21);
+  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 38);
 
   const localizedLocCount = modelRoster.length * 3 + getHubComparisonSlugsForSitemap().reduce(
     (total, slug) => total + getIndexableComparisonLocales(slug).length,
     0,
   );
-  // HappyWan adds two model pages and three comparison pages across all locales.
-  assert.equal(localizedLocCount - fixture.localizedLocCount, 38 - 82 + 3 + 6 + 9 + 3 + 6 + 21 + 3 + 15);
+  // HappyWan adds two model pages and five comparison pages across all locales.
+  assert.equal(localizedLocCount - fixture.localizedLocCount, 38 - 82 + 3 + 6 + 15 + 3 + 6 + 21 + 3 + 15);
   const v4 = modelRoster.find(model => model.modelSlug === 'kling-v4');
   assert.ok(v4);
   assert.deepEqual(v4.surfaces.modelPage, { indexable: true, includeInSitemap: true });
@@ -52,6 +52,8 @@ test('P1 and subsequent candidates add 36 English routes while retaining the his
     '/ai-video-engines/happywan-vs-happywan-prime',
     '/ai-video-engines/happywan-vs-wan-3',
     '/ai-video-engines/happywan-vs-seedance-2-5',
+    '/ai-video-engines/happywan-vs-kling-v4',
+    '/ai-video-engines/happy-horse-1-1-vs-happywan',
   ]) assert.equal(dynamicPaths.has(path), true, path);
   for (const path of fixture.protectedEnglishPaths) assert.equal(dynamicPaths.has(path), true, path);
 });
@@ -62,7 +64,7 @@ test('aliases and excluded products add no canonical route', () => {
     '/models/gemini-omni-1-1-flash',
     '/models/gemini-omni-flash-1-0',
     '/models/minimax-h3-max-turbo',
-    '/ai-video-engines/happy-horse-1-1-vs-happywan',
+    '/ai-video-engines/happywan-prime-vs-seedance-2-5',
   ]) {
     assert.equal(dynamicPaths.has(path), false, path);
   }

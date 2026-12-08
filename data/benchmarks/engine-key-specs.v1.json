@@ -2215,8 +2215,9 @@
     {
       "modelSlug": "happywan",
       "sources": [
-        "https://help.aliyun.com/en/model-studio/video-generate-edit-model/",
-        "https://help.aliyun.com/zh/model-studio/happywan-video-generation-api-reference"
+        "https://www.alibabacloud.com/help/en/model-studio/video-generate-edit-model",
+        "https://help.aliyun.com/en/model-studio/happywan-video-generation-api-reference",
+        "https://fal.ai/learn/devs/happywan"
       ],
       "provenance": {
         "basis": "alibaba-and-maxvideoai-output-qualification",
