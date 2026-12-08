@@ -41,14 +41,18 @@ test('conversation-only song and ambience preserve canonical quote, payload, out
   }
 });
 
-test('Seed clone and cinematic sound design dispatch exact owned URLs to their existing provider routes',async()=>{
+test('Seed clone and cinematic sound design dispatch exact owned URLs to their quoted provider routes',async()=>{
   const calls:{model:string;input:Record<string,unknown>}[]=[];
-  const subscribe=async(model:string,input:Record<string,unknown>)=>{calls.push({model,input});return {data:{audio:{url:'https://fixture.example/output.mp3'}}};};
+  const subscribe=async(model:string,input:Record<string,unknown>)=>{
+    calls.push({model,input});
+    const audio={url:'https://fixture.example/output.mp3'};
+    return {data:{audio:model==='mirelo-ai/sfx2.0/video-to-audio'?[audio]:audio}};
+  };
   await generateClonedVoiceTrack({script:'Read this exact phrase.',voiceSampleUrl:'https://cdn.maxvideoai.com/owned/voice.mp3',voiceProfile:'balanced',voiceDelivery:'natural',language:'english'},{subscribe});
   assert.equal(calls[0].model,'bytedance/seed-audio-1.0');assert.deepEqual(calls[0].input.audio_urls,['https://cdn.maxvideoai.com/owned/voice.mp3']);
   assert.match(String(calls[0].input.prompt),/@Audio1.*Read this exact phrase/);assert.equal(calls[0].input.voice,undefined);
   await generateSoundDesignTrack({sourceVideoUrl:'https://cdn.maxvideoai.com/owned/source.mp4',durationSec:6,mood:'dreamy',intensity:'subtle',prompt:'Watch clicks.'},{subscribe});
-  assert.equal(calls[1].model,'mirelo-ai/sfx-v1.5/video-to-audio');assert.equal(calls[1].input.video_url,'https://cdn.maxvideoai.com/owned/source.mp4');assert.equal(calls[1].input.duration,6);
+  assert.equal(calls[1].model,'mirelo-ai/sfx2.0/video-to-audio');assert.equal(calls[1].input.video_url,'https://cdn.maxvideoai.com/owned/source.mp4');assert.equal(calls[1].input.duration,6);
   assert.equal(calls.length,2);
 });
 

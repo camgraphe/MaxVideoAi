@@ -191,22 +191,22 @@ test('audio pricing includes sound design and optional music for cinematic rende
   const withMusic = quotePublicAudioPricingSnapshot({
     pack: 'cinematic',
     mood: 'tense',
-    durationSec: 30,
+    durationSec: 10,
     musicEnabled: true,
   });
   const withoutMusic = quotePublicAudioPricingSnapshot({
     pack: 'cinematic',
     mood: 'tense',
-    durationSec: 30,
+    durationSec: 10,
     musicEnabled: false,
   });
 
-  assert.equal(withMusic.vendorShareCents, 34);
-  assert.equal(withMusic.margin.amountCents, 71);
-  assert.equal(withMusic.totalCents, 105);
-  assert.equal(withoutMusic.vendorShareCents, 30);
-  assert.equal(withoutMusic.margin.amountCents, 60);
-  assert.equal(withoutMusic.totalCents, 90);
+  assert.equal(withMusic.vendorShareCents, 19);
+  assert.equal(withMusic.margin.amountCents, 41);
+  assert.equal(withMusic.totalCents, 60);
+  assert.equal(withoutMusic.vendorShareCents, 15);
+  assert.equal(withoutMusic.margin.amountCents, 30);
+  assert.equal(withoutMusic.totalCents, 45);
 });
 
 test('audio pricing supports standalone SFX renders', () => {
@@ -216,17 +216,17 @@ test('audio pricing supports standalone SFX renders', () => {
     mood: null,
   });
 
-  assert.equal(pricing.vendorShareCents, 1);
-  assert.equal(pricing.platformFeeCents, 4);
+  assert.equal(pricing.vendorShareCents, 2);
+  assert.equal(pricing.platformFeeCents, 3);
   assert.equal(pricing.totalCents, 5);
   assert.deepEqual(pricing.meta.vendorCostComponents, [
     {
-      type: 'sound_design_mmaudio_v2_text',
-      label: 'MMAudio V2',
-      model: 'fal-ai/mmaudio-v2/text-to-audio',
+      type: 'sound_design_elevenlabs_sfx_v3',
+      label: 'ElevenLabs SFX v3',
+      model: 'elevenlabs/sound-effects/v3',
       unit: 'sec',
       units: 8,
-      amountCents: 0.8,
+      amountCents: 1.6,
     },
   ]);
 });
@@ -239,7 +239,7 @@ test('audio pricing rounds the tripled total to the next five cents', () => {
     musicEnabled: false,
   });
 
-  assert.equal(pricing.vendorShareCents, 3);
-  assert.equal(pricing.margin.amountCents, 7);
-  assert.equal(pricing.totalCents, 10);
+  assert.equal(pricing.vendorShareCents, 5);
+  assert.equal(pricing.margin.amountCents, 10);
+  assert.equal(pricing.totalCents, 15);
 });

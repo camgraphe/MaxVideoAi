@@ -1,22 +1,29 @@
+import {
+  AUDIO_SFX_MODEL_ID,
+  AUDIO_SFX_MODEL_LABEL,
+  AUDIO_VIDEO_SFX_MODEL_ID,
+  AUDIO_VIDEO_SFX_MODEL_LABEL,
+  LEGACY_AUDIO_SFX_MODEL_ID,
+  LEGACY_AUDIO_VIDEO_SFX_MODEL_ID,
+} from '@/lib/audio-generation';
 import type { AudioPipelineRole, AudioProviderCandidate } from './types';
+
+export const AUDIO_SOUND_DESIGN_PROVIDERS = {
+  video: { key: 'mirelo_sfx_2_0', label: AUDIO_VIDEO_SFX_MODEL_LABEL, model: AUDIO_VIDEO_SFX_MODEL_ID },
+  text: { key: 'elevenlabs_sfx_v3', label: AUDIO_SFX_MODEL_LABEL, model: AUDIO_SFX_MODEL_ID },
+  legacyVideo: { key: 'mirelo_sfx_v1_5', label: 'Mirelo SFX V1.5', model: LEGACY_AUDIO_VIDEO_SFX_MODEL_ID },
+  legacyText: { key: 'mmaudio_v2_text', label: 'MMAudio V2', model: LEGACY_AUDIO_SFX_MODEL_ID },
+} satisfies Record<string, AudioProviderCandidate>;
 
 export const AUDIO_PROVIDER_ROSTER: Record<AudioPipelineRole, AudioProviderCandidate[]> = {
   soundDesign: [
-    {
-      key: 'mirelo_sfx_v1_5',
-      label: 'Mirelo SFX V1.5',
-      model: 'mirelo-ai/sfx-v1.5/video-to-audio',
-    },
+    AUDIO_SOUND_DESIGN_PROVIDERS.video,
     {
       key: 'thinksound',
       label: 'ThinkSound',
       model: 'fal-ai/thinksound/audio',
     },
-    {
-      key: 'mmaudio_v2_text',
-      label: 'MMAudio V2',
-      model: 'fal-ai/mmaudio-v2/text-to-audio',
-    },
+    AUDIO_SOUND_DESIGN_PROVIDERS.text,
     {
       key: 'stable_audio_25_sfx',
       label: 'Stable Audio 2.5',

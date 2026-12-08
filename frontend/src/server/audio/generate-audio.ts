@@ -39,6 +39,7 @@ import { refundAudioCharge } from '@/server/audio/audio-generate-receipts';
 import {
   buildProviderSnapshot,
   parseProviderFailures,
+  readQuotedSoundDesignModel,
 } from '@/server/audio/audio-generate-snapshots';
 
 export {
@@ -96,7 +97,14 @@ export async function executeReservedAudioRun(params: ReservedAudioRun, options:
         progress: 24,
         message: normalized.pack === 'sfx_only' ? 'Generating sound effects…' : 'Generating cinematic sound design…',
       });
+      const model = readQuotedSoundDesignModel(pricingSnapshot);
+      if (!model) {
+        throw new AudioGenerationError('The quote has no sound effects provider.', {
+          status: 409, code: 'sound_design_quote_invalid',
+        });
+      }
       soundDesign = await generateSoundDesignTrack({
+        model,
         sourceVideoUrl: sourceVideoUrl
           ? await createOwnedMediaReadUrl({ url: sourceVideoUrl, userId: params.userId, expiresInSeconds: 900 })
           : null,

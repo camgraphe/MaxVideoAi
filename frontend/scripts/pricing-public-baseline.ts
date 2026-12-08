@@ -123,6 +123,15 @@ async function main(): Promise<void> {
   const audioChange = JSON.parse(await readFile(new URL('../../tests/fixtures/audio-pricing-change-2026-09-08.json', import.meta.url), 'utf8')) as { rows: Array<{ id: string; previousCents: number; totalCents: number }> };
   const audioChanges = new Map(audioChange.rows.map(row => [row.id, row]));
   if (audioChanges.size !== audioChange.rows.length || audioChanges.size !== 15) throw new Error('Invalid reviewed Audio pricing change matrix.');
+  const audioSfxChange = JSON.parse(await readFile(new URL('../../tests/fixtures/audio-sfx-public-pricing-change-2026-12-14.json', import.meta.url), 'utf8')) as typeof audioChange;
+  const audioSfxChanges = new Map(audioSfxChange.rows.map(row => [row.id, row]));
+  const audioSfxIds = ['audio-cinematic', 'audio-cinematic-voice'].flatMap(pack =>
+    [30, 60, 120].map(duration => `pricing-hub-audio:${pack}:${duration}`));
+  if (audioSfxChanges.size !== audioSfxChange.rows.length || audioSfxChanges.size !== audioSfxIds.length
+    || audioSfxIds.some(id => !audioSfxChanges.has(id))) {
+    throw new Error('Invalid reviewed Audio SFX pricing change matrix.');
+  }
+  const appliedAudioSfxChanges = new Set<string>();
   const productOfferFix = JSON.parse(await readFile(new URL('../../tests/fixtures/product-schema-offer-fix-2026-09-10.json', import.meta.url), 'utf8')) as {
     rows: Array<{
       id: string;
@@ -196,7 +205,13 @@ async function main(): Promise<void> {
     if (audio) {
       if (row.surface !== 'pricing-hub-audio' || row.customerTotalCents !== audio.previousCents) throw new Error(`Audio change does not match historical evidence: ${row.id}`);
       appliedChanges.add(row.id);
-      return { ...standard, id: row.id, customerTotalCents: audio.totalCents, displayedAmount: `$${(audio.totalCents / 100).toFixed(2)}`, compatibilityProfile: 'audio-tripled-rounded' };
+      const sfx = audioSfxChanges.get(row.id);
+      if (sfx) {
+        if (sfx.previousCents !== audio.totalCents) throw new Error(`Audio SFX change does not match the previous projection: ${row.id}`);
+        appliedAudioSfxChanges.add(row.id);
+      }
+      const totalCents = sfx?.totalCents ?? audio.totalCents;
+      return { ...standard, id: row.id, customerTotalCents: totalCents, displayedAmount: `$${(totalCents / 100).toFixed(2)}`, compatibilityProfile: 'audio-tripled-rounded' };
     }
     const productOffer = productOfferFixes.get(row.id);
     if (productOffer) {
@@ -220,6 +235,7 @@ async function main(): Promise<void> {
     return { ...standard, id: row.id };
   });
   if (appliedChanges.size !== audioChanges.size) throw new Error('Missing Audio pricing change scenario.');
+  if (appliedAudioSfxChanges.size !== audioSfxChanges.size) throw new Error('Missing Audio SFX pricing change scenario.');
   if (appliedProductOfferFixes.size !== productOfferFixes.size) throw new Error('Missing Product schema offer fix scenario.');
   const historicalIds = new Set(expected.map((row) => row.id));
   const launchIds = new Set(launchAdditions.rows.map((row) => row.id));

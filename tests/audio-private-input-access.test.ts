@@ -67,7 +67,7 @@ test('reserved Audio signs private video and voice inputs at execution without c
   const { buildAudioRunReservation } = await import('../frontend/src/server/audio/audio-run-reservation');
   const reservation = buildAudioRunReservation(prepared, owner);
   const originalReservation = JSON.stringify(reservation);
-  const observed = { video: [] as string[], voice: [] as string[], snapshots: [] as string[] };
+  const observed = { video: [] as string[], voice: [] as string[], models: [] as string[], snapshots: [] as string[] };
   const globals = globalThis as typeof globalThis & { __audioPrivateInputs?: typeof observed };
   globals.__audioPrivateInputs = observed;
   const folder = mkdtempSync(join(tmpdir(), 'audio-private-inputs-'));
@@ -76,7 +76,7 @@ test('reserved Audio signs private video and voice inputs at execution without c
     './prepare-audio': `export async function prepareAudioRun(){throw Error('Unexpected preparation');};export function assertExpectedAudioQuote(){};export function assertAudioProviderConfigured(){};`,
     '@/server/audio/audio-generate-jobs': `export async function updateAudioJob(){};export async function createInitialAudioJob(){throw Error('Unexpected reservation');};export async function completeAudioJob(id,input){globalThis.__audioPrivateInputs.snapshots.push(input.settingsSnapshotJson);return true;};export async function failAudioJob(){return true;};`,
     '@/server/audio/audio-generate-receipts': `export async function refundAudioCharge(){throw Error('Unexpected refund');}`,
-    '@/server/audio/providers': `const track={url:'https://provider.example/track.mp3',model:'fixture',providerKey:'fixture',providerLabel:'Fixture'};export async function generateSoundDesignTrack(input){globalThis.__audioPrivateInputs.video.push(input.sourceVideoUrl);return track;};export async function generateClonedVoiceTrack(input){globalThis.__audioPrivateInputs.voice.push(input.voiceSampleUrl);return track;};export async function generateMusicTrack(){throw Error('Unexpected music');};export async function generateStandardVoiceTrack(){throw Error('Unexpected standard voice');}`,
+    '@/server/audio/providers': `const track={url:'https://provider.example/track.mp3',model:'fixture',providerKey:'fixture',providerLabel:'Fixture'};export async function generateSoundDesignTrack(input){globalThis.__audioPrivateInputs.video.push(input.sourceVideoUrl);globalThis.__audioPrivateInputs.models.push(input.model);return {...track,model:input.model};};export async function generateClonedVoiceTrack(input){globalThis.__audioPrivateInputs.voice.push(input.voiceSampleUrl);return track;};export async function generateMusicTrack(){throw Error('Unexpected music');};export async function generateStandardVoiceTrack(){throw Error('Unexpected standard voice');}`,
     '@/server/audio/media': `export async function mixAudioIntoVideo(input){globalThis.__audioPrivateInputs.video.push(input.sourceVideoUrl);return {videoBuffer:Buffer.from('video'),audioBuffer:Buffer.from('audio')};};export async function uploadAudioRenderVideo(){return {videoUrl:'https://output.example/video.mp4',thumbUrl:null};};export async function uploadAudioRenderAudio(){return {audioUrl:'https://output.example/audio.m4a'};};export async function mixAudioTracks(){throw Error('Unexpected standalone mix');};export async function persistOriginalAudio(){throw Error('Unexpected original');};`,
     '@/server/media/detect-has-audio': `export async function detectMediaBufferDuration(){return 5;}`,
     '@/server/media-library': `export async function upsertLegacyJobOutputs(){}`,
@@ -102,4 +102,16 @@ test('reserved Audio signs private video and voice inputs at execution without c
   assert.equal(observed.snapshots.length, 1);
   assert.ok(!observed.snapshots[0]!.includes('X-Amz-'));
   assert.deepEqual(JSON.parse(observed.snapshots[0]!).refs, { sourceVideoUrl: video, voiceSampleUrl: voice });
+  const expectedModel = 'mirelo-ai/sfx2.0/video-to-audio';
+  assert.deepEqual(observed.models, [expectedModel]);
+  assert.equal(JSON.parse(observed.snapshots[0]!).providers.soundDesign.model, expectedModel);
+
+  const legacyPricing = structuredClone(prepared.pricingSnapshot);
+  const oldModel = 'mirelo-ai/sfx-v1.5/video-to-audio';
+  const components = legacyPricing.meta.vendorCostComponents as Array<{ model: string }>;
+  components[0] = { ...components[0], model: oldModel };
+  const old = buildAudioRunReservation({ ...prepared, pricingSnapshot: legacyPricing }, owner);
+  await runtime.executeReservedAudioRun(old.execution);
+  assert.deepEqual(observed.models, [expectedModel, oldModel]);
+  assert.equal(JSON.parse(observed.snapshots[1]!).providers.soundDesign.model, oldModel);
 });

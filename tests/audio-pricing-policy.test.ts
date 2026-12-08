@@ -10,8 +10,8 @@ import { buildPricingAuditScenarios } from '../frontend/src/lib/pricing-audit/sc
 
 const cases: Array<[string, AudioPricingInput, number]> = [
   ['shortest SFX', { pack: 'sfx_only', durationSec: 3 }, 5],
-  ['ten-second SFX', { pack: 'sfx_only', durationSec: 10 }, 5],
-  ['longest SFX', { pack: 'sfx_only', durationSec: 30 }, 10],
+  ['ten-second SFX', { pack: 'sfx_only', durationSec: 10 }, 10],
+  ['longest SFX', { pack: 'sfx_only', durationSec: 30 }, 20],
   ['instrumental clip', { pack: 'music_only', durationSec: 30, musicModel: 'clip' }, 15],
   ['long instrumental', { pack: 'music_only', durationSec: 120, musicModel: 'pro' }, 25],
   ['song', { pack: 'song', durationSec: 3 }, 45],
@@ -22,8 +22,9 @@ const cases: Array<[string, AudioPricingInput, number]> = [
   ['after threshold', { pack: 'voice_only', voiceModel: 'minimax', script: 'a'.repeat(501), durationSec: 20 }, 20],
   ['exact fractional Seed cost', { pack: 'voice_only', voiceModel: 'seed', script: 'Reference narration', durationSec: 21 }, 20],
   ['one minute Seed', { pack: 'voice_only', voiceModel: 'seed', durationSec: 60 }, 60],
-  ['video sound only', { pack: 'cinematic', durationSec: 10, musicEnabled: false }, 30],
-  ['combined stems round only once', { pack: 'cinematic_voice', durationSec: 10, musicEnabled: true }, 55],
+  ['video sound only, eight seconds', { pack: 'cinematic', durationSec: 8, musicEnabled: false }, 40],
+  ['video sound only, ten seconds', { pack: 'cinematic', durationSec: 10, musicEnabled: false }, 45],
+  ['combined stems round only once', { pack: 'cinematic_voice', durationSec: 10, musicEnabled: true }, 70],
 ];
 for (const [label, input, expected] of cases) test(`Audio canonical price: ${label}`, async () => {
   const browser = quotePublicAudioPricingSnapshot(input);

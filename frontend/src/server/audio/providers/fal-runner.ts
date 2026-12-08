@@ -66,6 +66,7 @@ export async function runAudioRoleWithFallback(
     candidates?: AudioProviderCandidate[];
     subscribe?: AudioProviderSubscribe;
     timeoutMs?: number;
+    readAudioUrl?: (data: unknown) => string | null;
   }
 ): Promise<AudioProviderResult> {
   const failures: AudioProviderAttemptFailure[] = [];
@@ -78,7 +79,7 @@ export async function runAudioRoleWithFallback(
   for (const candidate of candidates) {
     try {
       const result = await subscribeWithTimeout(role, candidate.model, builder(candidate), subscribe, options?.timeoutMs);
-      const audioUrl = findFileUrl(result.data, 'audio');
+      const audioUrl = options?.readAudioUrl ? options.readAudioUrl(result.data) : findFileUrl(result.data, 'audio');
       const customVoiceId = findCustomVoiceId(result.data);
       if (!audioUrl && role !== 'voiceClone') {
         throw new Error('Provider returned no audio URL.');

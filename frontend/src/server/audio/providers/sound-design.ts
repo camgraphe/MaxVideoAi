@@ -1,14 +1,22 @@
-import type { AudioIntensity, AudioMood } from '@/lib/audio-generation';
+import { AUDIO_VIDEO_SFX_SAMPLES, type AudioIntensity, type AudioMood } from '@/lib/audio-generation';
 import { runAudioRoleWithFallback } from './fal-runner';
 import { buildSoundDesignPrompt, limitProviderPrompt } from './prompts';
-import { AUDIO_PROVIDER_ROSTER } from './roster';
-import type { AudioProviderCandidate, AudioProviderResult, AudioProviderSubscribe } from './types';
+import { normalizeObject } from './response';
+import { AUDIO_SOUND_DESIGN_PROVIDERS as providers } from './roster';
+import type { AudioProviderResult, AudioProviderSubscribe } from './types';
 
-export function orderSoundDesignProviders(sourceVideoUrl?: string | null): AudioProviderCandidate[] {
-  if (sourceVideoUrl) return AUDIO_PROVIDER_ROSTER.soundDesign;
-  return AUDIO_PROVIDER_ROSTER.soundDesign.filter((candidate) =>
-    candidate.key === 'mmaudio_v2_text'
-  );
+function readAudioFileUrl(file: unknown): string | null {
+  const url = normalizeObject(file)?.url;
+  return typeof url === 'string' && /^https?:\/\//i.test(url) ? url : null;
+}
+
+function readMireloEffects(data: unknown): string | null {
+  const audio = normalizeObject(data)?.audio;
+  return Array.isArray(audio) && audio.length === AUDIO_VIDEO_SFX_SAMPLES ? readAudioFileUrl(audio[0]) : null;
+}
+
+function readElevenLabsEffects(data: unknown): string | null {
+  return readAudioFileUrl(normalizeObject(data)?.audio);
 }
 
 export async function generateSoundDesignTrack(input: {
@@ -17,41 +25,52 @@ export async function generateSoundDesignTrack(input: {
   mood: AudioMood;
   intensity: AudioIntensity;
   prompt?: string | null;
+  model?: string;
 }, options?: { subscribe?: AudioProviderSubscribe }): Promise<AudioProviderResult> {
-  return runAudioRoleWithFallback('soundDesign', (candidate) => {
-    const prompt = limitProviderPrompt(buildSoundDesignPrompt(input.mood, input.intensity, input.prompt));
-    if (candidate.key === 'mirelo_sfx_v1_5') {
-      return {
-        video_url: input.sourceVideoUrl!,
-        text_prompt: prompt,
-        duration: input.durationSec,
-        num_samples: 2,
-      };
-    }
-    if (candidate.key === 'mmaudio_v2_text') {
-      return {
-        prompt,
-        negative_prompt: 'vocals, speech, dialogue, singing, music bed, clipping, distortion',
-        duration: input.durationSec,
-        num_steps: input.intensity === 'intense' ? 30 : 25,
-        cfg_strength: input.intensity === 'subtle' ? 3.6 : input.intensity === 'intense' ? 5.2 : 4.5,
-      };
-    }
-    if (candidate.key === 'stable_audio_25_sfx') {
-      return {
-        prompt: limitProviderPrompt(`${prompt} Generate cinematic sound effects and ambience only, no speech or melody.`),
-        seconds_total: input.durationSec,
-        num_inference_steps: input.intensity === 'intense' ? 10 : 8,
-        guidance_scale: input.intensity === 'subtle' ? 0.9 : input.intensity === 'intense' ? 1.35 : 1.1,
-      };
-    }
-    return {
+  const compatible = input.sourceVideoUrl ? [providers.video, providers.legacyVideo] : [providers.text, providers.legacyText];
+  const candidate = input.model ? compatible.find(provider => provider.model === input.model) : compatible[0];
+  if (!candidate) throw new Error('The quoted sound effects model does not support this source.');
+
+  const providerOptions = { candidates: [candidate], subscribe: options?.subscribe };
+  if (candidate === providers.text) {
+    return runAudioRoleWithFallback('soundDesign', () => ({
+      text: input.prompt,
+      duration_seconds: input.durationSec,
+      prompt_influence: 0.7,
+      loop: false,
+      output_format: 'mp3_44100_128',
+    }), { ...providerOptions, readAudioUrl: readElevenLabsEffects });
+  }
+
+  if (candidate === providers.video) {
+    const prompt = input.prompt?.trim() || limitProviderPrompt(buildSoundDesignPrompt(input.mood, input.intensity));
+    return runAudioRoleWithFallback('soundDesign', () => ({
       video_url: input.sourceVideoUrl!,
-      prompt,
+      text_prompt: prompt,
+      negative_prompt: 'music, dialogue, singing',
       duration: input.durationSec,
-    };
-  }, {
-    candidates: orderSoundDesignProviders(input.sourceVideoUrl),
-    subscribe: options?.subscribe,
-  });
+      num_samples: AUDIO_VIDEO_SFX_SAMPLES,
+      preserve_speech: false,
+      return_speech: false,
+      upload_audio_format: 'wav',
+    }), { ...providerOptions, readAudioUrl: readMireloEffects });
+  }
+
+  const prompt = limitProviderPrompt(buildSoundDesignPrompt(input.mood, input.intensity, input.prompt));
+  if (candidate === providers.legacyVideo) {
+    return runAudioRoleWithFallback('soundDesign', () => ({
+      video_url: input.sourceVideoUrl!,
+      text_prompt: prompt,
+      duration: input.durationSec,
+      num_samples: 2,
+    }), providerOptions);
+  }
+
+  return runAudioRoleWithFallback('soundDesign', () => ({
+    prompt,
+    negative_prompt: 'vocals, speech, dialogue, singing, music bed, clipping, distortion',
+    duration: input.durationSec,
+    num_steps: input.intensity === 'intense' ? 30 : 25,
+    cfg_strength: input.intensity === 'subtle' ? 3.6 : input.intensity === 'intense' ? 5.2 : 4.5,
+  }), providerOptions);
 }

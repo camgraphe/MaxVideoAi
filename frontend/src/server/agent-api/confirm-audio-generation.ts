@@ -170,7 +170,7 @@ async function defaultPriceCurrentRun(
     durationSec: evidence.durationSec,
     aspectRatio: evidence.aspectRatio,
     pricingSnapshot,
-    inputKey: audioQuoteInputKey(userId, normalized, evidence.durationSec),
+    inputKey: audioQuoteInputKey(userId, normalized, evidence.durationSec, pricingSnapshot),
   };
 }
 
