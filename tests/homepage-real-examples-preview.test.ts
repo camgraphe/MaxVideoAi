@@ -110,7 +110,7 @@ test('homepage examples preview keeps only real crawlable example routes', () =>
   for (const [title, examplesSlug] of expectedExamples) {
     assert.equal(cards.find((card) => card.title === title)?.examplesSlug, examplesSlug);
     assert.equal(resolveExampleFamilyId(examplesSlug), examplesSlug);
-    assert.equal(isIndexedExampleFamilyId(examplesSlug), examplesSlug !== 'happywan');
+    assert.equal(isIndexedExampleFamilyId(examplesSlug), true);
   }
 
   assert.equal(cards.some((card) => card.title === 'Pika Text to Video' || card.engineId === 'pika-text-to-video'), false);
