@@ -17,6 +17,11 @@ const LONG_WAIT_COPY = {
   fr: 'Ce rendu prend plus de temps que prévu. Vous pouvez quitter cette page et retrouver son statut dans Activité.',
   es: 'Este render está tardando más de lo previsto. Puedes salir de esta página y consultar su estado en Actividad.',
 };
+const PRIVATE_VIDEO_DELIVERY_COPY = {
+  en: 'Retrieving the video',
+  fr: 'Récupération de la vidéo',
+  es: 'Recuperando el vídeo',
+};
 function duration(seconds: number) {
   const rounded = Math.round(seconds);
   return rounded >= 60 ? `${Math.floor(rounded / 60)}m ${rounded % 60}s` : `${rounded}s`;
@@ -45,6 +50,7 @@ export function GenerationPendingStatus({ engineId, observation, startedAt, etaS
   const percentage = safe?.providerPercent?.value;
   const stage = safe?.stage ?? 'pending';
   const terminal = stage === 'completed' || stage === 'failed';
+  const retrievingVideo = isHappyWanEngineId(engineId) && stage === 'finalizing';
   const longWait = isHappyWanEngineId(engineId)
     && (stage === 'queued' || stage === 'processing' || stage === 'pending')
     && timing.elapsedSeconds !== null && timing.elapsedSeconds >= HAPPYWAN_LONG_WAIT_SECONDS;
@@ -54,7 +60,7 @@ export function GenerationPendingStatus({ engineId, observation, startedAt, etaS
       {!terminal ? <p className="generation-pending-heading">{copy.heading}</p> : null}
       <div className="generation-pending-stage">
         <span className="generation-pending-dot" aria-hidden="true" />
-        <strong aria-live="polite">{copy[stage]}{percentage != null ? ` · ${Math.round(percentage)}%` : ''}</strong>
+        <strong aria-live="polite">{retrievingVideo ? PRIVATE_VIDEO_DELIVERY_COPY[language] : copy[stage]}{!retrievingVideo && percentage != null ? ` · ${Math.round(percentage)}%` : ''}</strong>
       </div>
       {timing.elapsedSeconds !== null || timing.estimatedSeconds !== null ? (
         <dl className="generation-pending-timing" aria-live="off">
@@ -69,8 +75,8 @@ export function GenerationPendingStatus({ engineId, observation, startedAt, etaS
       <div className="generation-pending-notes" data-long-wait={longWait || undefined}>
         {longWait
           ? <span className="generation-pending-overdue" role="status">{LONG_WAIT_COPY[language]}</span>
-          : timing.overdue ? <span className="generation-pending-overdue">{copy.overdue}</span> : null}
-        {timing.degraded ? <span className="generation-pending-degraded" role="status">{copy.degraded}</span> : null}
+          : timing.overdue && !retrievingVideo ? <span className="generation-pending-overdue">{copy.overdue}</span> : null}
+        {timing.degraded && (!retrievingVideo || safe?.degraded) ? <span className="generation-pending-degraded" role="status">{copy.degraded}</span> : null}
         {timing.checkedAgoSeconds !== null ? <span className="generation-pending-checked" aria-live="off">{copy.checked} {duration(timing.checkedAgoSeconds)} {copy.ago}</span> : null}
       </div>
       <style jsx>{`

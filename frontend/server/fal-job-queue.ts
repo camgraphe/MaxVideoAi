@@ -11,7 +11,7 @@ import { createFalQueueReadFetch } from '@/lib/fal-queue-fetch';
 /** Read only server-owned enqueue evidence, never caller settings or webhook URLs. */
 export async function resolveFalJobQueue(
   job: { jobId: string; engineId: string; requestId: string; legacyModel: string },
-  dependencies: { queryFn?: typeof query; client?: ReturnType<typeof getFalClient>; fetchFn?: typeof fetch } = {},
+  dependencies: { queryFn?: typeof query; client?: ReturnType<typeof getFalClient>; fetchFn?: typeof fetch; signal?: AbortSignal } = {},
 ) {
   const client = dependencies.client ?? getFalClient();
   const queryFn = dependencies.queryFn ?? query;
@@ -43,15 +43,16 @@ export async function resolveFalJobQueue(
   // recovery callers retain their existing pending/retry behavior.
   if (!requiresReceipt || (!isKlingImage && evidence?.receipt_present === false
     && evidence.receipt_required === false && evidence.legacy_enqueued === true)) {
+    const options = { requestId: job.requestId, ...(dependencies.signal ? { abortSignal: dependencies.signal } : {}) };
     return {
       status: async () => {
-        const status = await client.queue.status(job.legacyModel, { requestId: job.requestId });
+        const status = await client.queue.status(job.legacyModel, options);
         if (isHappyWanEngineId(job.engineId) && status?.request_id !== job.requestId) {
           throw new Error('Fal queue status does not identify this HappyWan request.');
         }
         return status;
       },
-      result: () => client.queue.result(job.legacyModel, { requestId: job.requestId }),
+      result: () => client.queue.result(job.legacyModel, options),
     };
   }
   // An invalid new receipt must not silently become a legacy fallback.
@@ -64,7 +65,7 @@ export async function resolveFalJobQueue(
     const url = receipt[kind]!;
     const response = await fetchFn(url, {
       method: 'GET', redirect: 'error', headers: { Authorization: `Key ${ENV.FAL_API_KEY}` },
-      signal: AbortSignal.timeout(30_000),
+      signal: dependencies.signal ?? AbortSignal.timeout(30_000),
     });
     const body = await response.json().catch(() => null);
     if (!response.ok) throw new ApiError({status: response.status, message: 'Fal queue read failed.', body});

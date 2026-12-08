@@ -6,6 +6,7 @@ export type AppJobRow = {
   payment_status: string | null;
   pricing_snapshot: unknown;
   vendor_account_id: string | null;
+  provider_job_id: string | null;
   currency: string | null;
   final_price_cents: number | string | null;
   duration_sec: number | null;

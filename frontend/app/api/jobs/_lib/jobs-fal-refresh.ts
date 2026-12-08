@@ -6,6 +6,7 @@ import { deriveJobSurface } from '@/lib/job-surface';
 import { updateJobFromFalWebhook } from '@/server/fal-webhook-handler';
 import { readHappyWanFalQueueTimeout } from '@/server/fal-webhook-status';
 import { isHappyWanEngineId } from '@/lib/happywan';
+import { hasProviderVideoCopyCheckpoint } from '@/server/provider-output-policy';
 import { APP_JOBS_SELECT, type JobRow } from './jobs-route-types';
 
 const FAILURE_STATES = new Set(['FAILED', 'FAIL', 'ERROR', 'ERRORED', 'CANCELLED', 'CANCELED', 'NOT_FOUND', 'MISSING', 'UNKNOWN']);
@@ -26,6 +27,7 @@ function getStaleFalJobs(rows: JobRow[]): JobRow[] {
     }
     if (!row.provider_job_id) return false;
     if ((row.provider ?? 'fal') !== 'fal') return false;
+    if (row.visibility === 'private' && isHappyWanEngineId(row.engine_id) && hasProviderVideoCopyCheckpoint(row.settings_snapshot)) return false;
     const status = (row.status ?? '').toLowerCase();
     if (status === 'failed' || status === 'cancelled' || status === 'canceled' || status === 'error') return false;
     const missingVideo = !row.video_url;
