@@ -1,7 +1,7 @@
 import { getFalEngineById } from '@/config/falEngines';
 import { supportsSeedanceDraftSetup } from '@/lib/seedance-draft-setup';
 import { SEEDANCE_FINAL_RESOLUTIONS } from '@/lib/seedance-workflow-contract';
-import { compareDurationDetails, compareDurationLabels } from './compare-duration-copy';
+import { compareDurationDetails, compareDurationLabels, compareExtensionLimit } from './compare-duration-copy';
 import { formatMaxResolution } from './compare-page-spec-values';
 import type {
   ComparePricingDisplay,
@@ -129,7 +129,13 @@ export function buildCompareSpecRows({
     ] : []),
     { key: 'maxDuration', label: compareDurationLabels(activeLocale).newClip, left: leftSpecs.maxDuration, right: rightSpecs.maxDuration,
       sublines: compareDurationDetails(leftSpecs, activeLocale), rightSublines: compareDurationDetails(rightSpecs, activeLocale) },
-    ...([leftSpecs.extensionDuration, rightSpecs.extensionDuration].some(value => value && value !== 'Not supported') ? [{ label: compareDurationLabels(activeLocale).extension, left: leftSpecs.extensionDuration ?? 'Data pending', right: rightSpecs.extensionDuration ?? 'Data pending' }] : []),
+    ...([leftSpecs.extensionDuration, rightSpecs.extensionDuration].some(value => value && value !== 'Not supported') ? [{
+      label: compareDurationLabels(activeLocale).extension,
+      left: leftSpecs.extensionDuration ?? 'Data pending',
+      right: rightSpecs.extensionDuration ?? 'Data pending',
+      subline: compareExtensionLimit(leftSpecs.extensionCombinedLimit, activeLocale),
+      rightSubline: compareExtensionLimit(rightSpecs.extensionCombinedLimit, activeLocale),
+    }] : []),
     ...(leftLatency || rightLatency ? [{
       kind: 'latency' as const,
       label: specLabels.observedMedian ?? 'Observed median (30 days)',

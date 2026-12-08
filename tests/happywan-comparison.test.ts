@@ -99,6 +99,7 @@ test('comparable video models supply verified display specs and HappyWan preserv
       if (typeof value !== 'string') continue;
       assert.equal(isPending(value), false, `${entry.modelSlug} · ${key}`);
     }
+    if (entry.engine?.modes?.includes('extend')) assert.ok(specs.extensionDuration, entry.modelSlug);
 
     if (entry.modelSlug === 'happywan' || entry.modelSlug === 'happywan-prime') {
       assert.equal(specs.fpsOptions, '24 fps');
@@ -106,6 +107,10 @@ test('comparable video models supply verified display specs and HappyWan preserv
       assert.equal(specs.lipSync, 'Prompt-directed native dialogue');
       assert.equal(specs.nativeAudioGeneration, 'Optional');
       assert.equal(specs.extensionDuration, '2–45 s');
+    }
+    if (entry.modelSlug === 'wan-3' || entry.modelSlug === 'wan-3-prime') {
+      assert.equal(specs.extensionDuration, '2–30 s');
+      assert.equal(specs.extensionCombinedLimit, 30);
     }
   }
 });
