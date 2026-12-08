@@ -96,6 +96,13 @@ recorded settings control current pricing and prompt reuse.
 
 Existing admin visibility, thumbnail and removal endpoints target the marketing publication when present. An unfinished preparation returns a conflict in those moderation actions; finish or remove it in the marketing library first. Cleaning up an attempt that never became ready deletes only its copy namespace and attempt row, preserving the original's visibility and placements even during cleanup. Customer indexing preferences must not remove marketing playlist membership. A deleted, previously ready marketing identity remains a tombstone so the old public personal job cannot reappear accidentally. Its authenticated owner can still reuse their surviving personal original; guests and other accounts cannot bypass the retired publication through that fallback.
 
+When an admin clicks **Publish on site** on their own completed protected video in
+Modération, the existing visibility route prepares the site copy through
+`promoteMarketingVideo` and publishes it after readiness. A retry reuses a ready
+copy or resumes preparation through the same lease and validation rules. For
+another owner's video, confirm permission in Marketing media before publishing.
+The legacy direct action still applies to eligible sources on the existing CDN.
+
 Changes to the reviewed Character publications or to the Character Recast playlist's membership, slug or visibility refresh the localized home, Character Builder, Examples and two Character articles. Deleting the playlist refreshes the same pages. The marketing media revalidation owner keeps these exact paths separate from watch and sitemap invalidation.
 
 The placement indicator inventories saved playlists/curations, homepage sections, editorial watch records, public catalog eligibility and registered authored demo sources. It is conservative: a saved but temporarily hidden explicit placement still blocks deletion. Remove placements and unpublish before deleting. Placement guards reject stale writes that reference deleting/deleted publications, including editorial approvals, while allowing an editorial record to be disabled. Curation saves lock the marketing projection alongside their existing source locks.
