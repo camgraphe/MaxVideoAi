@@ -23,10 +23,11 @@ export function buildComparisonExport(input: {
   labels: { pending: string; supported: string; notSupported: string; na: string };
   sources: Array<{ name: string; urls: string[] }>; summary?: string;
   scoreReviews?: Array<{ name: string; review?: BenchmarkScoreReview | null }>;
-  editorialReview?: Pick<ComparisonLaunchReview, 'date' | 'score'> & { modelName: string; note?: string };
+  editorialReviews?: Array<Pick<ComparisonLaunchReview, 'date' | 'score'> & { modelName: string }>;
+  editorialReviewNote?: string;
   samePromptCase?: SamePromptCase;
 }): string {
-  const { locale, leftName, rightName, labels, editorialReview } = input;
+  const { locale, leftName, rightName, labels, editorialReviews = [] } = input;
   const text = SCORE_TEXT[locale];
   const headings = {
     en: { scores: 'Editorial scores (0–10)', specs: 'Capabilities in MaxVideoAI', pricing: 'Estimated prices · USD', snapshot: 'Price snapshot generated', source: 'Capability sources', caveat: 'These are configuration limits, not a guarantee of output quality. Provider verification dates are not recorded here; consult the linked model documentation.', criterion: 'Criterion' },
@@ -34,23 +35,29 @@ export function buildComparisonExport(input: {
     es: { scores: 'Notas editoriales (0–10)', specs: 'Capacidades en MaxVideoAI', pricing: 'Precios estimados · USD', snapshot: 'Instantánea de precios generada', source: 'Fuentes de capacidades', caveat: 'Son límites de configuración, no una garantía de calidad. Las fechas de verificación del proveedor no se registran aquí; consulta la documentación enlazada.', criterion: 'Criterio' },
   }[locale];
   const specCell = (value: string, lines?: string[], line?: string | null) => escapeCell([localizeSpecDetailValue(value, locale, labels), ...(lines ?? (line ? [line] : []))].join('; '));
+  const metricCell = (value: number | null, estimated?: boolean, evidence?: string) => {
+    const score = formatCompareScoreValue(value, evidence ? text.notEvaluated : labels.na, locale);
+    return escapeCell(`${estimated && value != null ? '≈' : ''}${score}${evidence ? ` — ${evidence}` : ''}`);
+  };
+  const hasLaunchReviews = editorialReviews.length > 0;
   const example = input.samePromptCase;
   const proof = samePromptText[locale];
   const note = example && samePromptExampleNote(example, locale);
   return [
     `# ${leftName} vs ${rightName}`, input.summary ?? '', publicComparisonUrl(input.path), '',
-    ...(editorialReview ? [
+    ...(hasLaunchReviews ? [
       `## ${text.launchReviewLabel}`,
-      `${editorialReview.modelName} · ${formatLaunchReviewScore(editorialReview.score, locale)}/10 · ${formatScoreDate(editorialReview.date, locale, text.missingDate)}`,
-      editorialReview.note,
+      ...editorialReviews.map(review => `${review.modelName} · ${formatLaunchReviewScore(review.score, locale)}/10 · ${formatScoreDate(review.date, locale, text.missingDate)}`),
+      input.editorialReviewNote,
       '',
     ] : []),
-    `## ${editorialReview ? text.benchmarkDetails : headings.scores}`, text.subtitle,
-    editorialReview ? text.benchmarkFormula : text.formula,
+    `## ${hasLaunchReviews ? text.benchmarkDetails : headings.scores}`, text.subtitle,
+    hasLaunchReviews ? text.benchmarkFormula : text.formula,
+    ...(hasLaunchReviews ? [text.launchCriteria] : []),
     `${text.updated}: ${leftName}: ${input.leftUpdated ?? text.missingDate}; ${rightName}: ${input.rightUpdated ?? text.missingDate}.`,
     ...(input.scoreReviews ?? []).flatMap(({ name, review }) => review ? [`${name}: ${review.disclosure[locale]}`, review.sourceUrl ?? ''] : []),
     `| ${headings.criterion} | ${leftName} | ${rightName} |`, '| --- | --- | --- |',
-    ...orderCompareMetrics(input.metrics).map(metric => `| ${escapeCell(labelCompareMetric(metric, locale))} — ${escapeCell(describeCompareMetric(metric, locale))} | ${metric.leftEstimated && metric.leftValue != null ? '≈' : ''}${formatCompareScoreValue(metric.leftValue, labels.na)} | ${metric.rightEstimated && metric.rightValue != null ? '≈' : ''}${formatCompareScoreValue(metric.rightValue, labels.na)} |`),
+    ...orderCompareMetrics(input.metrics).map(metric => `| ${escapeCell(labelCompareMetric(metric, locale))} — ${escapeCell(describeCompareMetric(metric, locale))} | ${metricCell(metric.leftValue, metric.leftEstimated, metric.leftEvidence)} | ${metricCell(metric.rightValue, metric.rightEstimated, metric.rightEvidence)} |`),
     text.pricing, `${text.source} https://maxvideoai.com/benchmarks`, '',
     ...(example ? [
       `## ${proof.heading}`, proof.intro, publicComparisonUrl(input.path, samePromptAnchor(example.promptHash)), '',

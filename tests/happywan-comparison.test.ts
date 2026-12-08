@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { JSDOM } from 'jsdom';
 
+import { CompareScoreGrid } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_components/CompareScoreGrid';
+import { buildComparisonMetrics } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-scorecard';
 import { resolveComparePublicationRobots } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-metadata';
 import { getComparePageOverride } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-overrides';
 import { resolveEngines } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-routing';
@@ -10,6 +15,8 @@ import { getComparisonLaunchReview } from '../frontend/app/(localized)/[locale]/
 import { computeOverall } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-score-utils';
 import { loadEngineScores } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-data-loaders';
 import { getHubComparisonSlugsForSitemap, getPopularComparisons, getSuggestedOpponentSlugs } from '../frontend/lib/compare-hub/data';
+
+(globalThis as typeof globalThis & { React: typeof React }).React = React;
 
 const mainPair = 'happywan-vs-seedance-2-5';
 const locales = ['en', 'fr', 'es'] as const;
@@ -78,17 +85,20 @@ test('the capability scoreboard compares configured limits and follows the selec
   }
 });
 
-test('one launch editorial grade follows HappyWan Standard only in its three reviewed comparisons', () => {
+test('approved overall launch grades stay separate and scoped to the four reviewed comparisons', () => {
   const review = getComparisonLaunchReview('happywan', 'seedance-2-5');
   assert.ok(review);
   assert.equal(review.modelSlug, 'happywan');
   assert.equal(review.score, 9.3);
   assert.equal(review.date, '2026-12-07');
-  for (const opponent of ['seedance-2-5', 'wan-3', 'happywan-prime']) {
-    assert.equal(getComparisonLaunchReview('happywan', opponent), review);
-    assert.equal(getComparisonLaunchReview(opponent, 'happywan'), review);
+  for (const opponent of ['seedance-2-5', 'wan-3', 'happywan-prime', 'happy-horse-1-1']) {
+    assert.equal(getComparisonLaunchReview('happywan', opponent, 'happywan'), review);
+    assert.equal(getComparisonLaunchReview(opponent, 'happywan', 'happywan'), review);
   }
-  assert.equal(getComparisonLaunchReview('happywan', 'happy-horse-1-1'), undefined);
+  const prime = getComparisonLaunchReview('happywan-prime', 'happywan', 'happywan-prime');
+  assert.equal(prime?.modelSlug, 'happywan-prime');
+  assert.equal(prime.score, 9.1);
+  assert.equal(getComparisonLaunchReview('happywan', 'happywan-prime', 'happywan-prime'), prime);
   assert.equal(getComparisonLaunchReview('happywan-prime', 'seedance-2-5'), undefined);
   assert.equal(getComparisonLaunchReview('seedance-2-5', 'wan-3'), undefined);
 });
@@ -100,4 +110,49 @@ test('the capabilities launch preserves historical Seedance scores and omits unr
   const seedance = scores.get('seedance-2-5');
   assert.equal(seedance?.last_updated, '2026-08-08');
   assert.equal(computeOverall(seedance), 9.1);
+  assert.equal(computeOverall(scores.get('wan-3')), 8.1);
+  assert.equal(computeOverall(scores.get('happy-horse-1-1')), 8.3);
+});
+
+test('each reviewed comparison shows ten criteria with localized evidence and explicit gaps', async () => {
+  const scores = await loadEngineScores();
+  const opponents = ['seedance-2-5', 'wan-3', 'happywan-prime', 'happy-horse-1-1'] as const;
+  const gaps = ['text_ui_legibility', 'speed_stability'];
+  const missingCopy = { en: 'Not evaluated', fr: 'Non évalué', es: 'Sin evaluar' };
+  const speeds = { happywan: /239[.,]9/, 'happywan-prime': /127[.,]9/ };
+  for (const opponent of opponents) {
+    for (const models of [['happywan', opponent], [opponent, 'happywan']] as const) {
+      const [left, right] = models;
+      for (const locale of locales) {
+        const metrics = buildComparisonMetrics({
+          compareCopy: {}, activeLocale: locale, pairHasNativeAudio: true,
+          leftScore: scores.get(left) ?? null, rightScore: scores.get(right) ?? null,
+          leftLaunchReview: getComparisonLaunchReview(left, right, left),
+          rightLaunchReview: getComparisonLaunchReview(left, right, right),
+          speedScores: { leftScore: null, rightScore: null },
+        });
+        assert.equal(metrics.length, 10);
+        const html = renderToStaticMarkup(React.createElement(CompareScoreGrid, {
+          metrics, locale, leftName: left, rightName: right, missingLabel: '—',
+        }));
+        const document = new JSDOM(html).window.document;
+        for (const [side, model, column] of [['left', left, 1], ['right', right, 2]] as const) {
+          const cells = [...document.querySelectorAll('tbody tr')].map(row => row.children[column]);
+          if (model === 'happywan' || model === 'happywan-prime') {
+            assert.equal(metrics.filter(metric => metric[side === 'left' ? 'leftEstimated' : 'rightEstimated']).length, 8);
+            for (const id of gaps) {
+              const index = metrics.findIndex(metric => metric.id === id);
+              assert.equal(metrics[index][side === 'left' ? 'leftValue' : 'rightValue'], null);
+              assert.ok(cells[index].textContent?.includes(missingCopy[locale]));
+              if (id === 'speed_stability') assert.match(cells[index].textContent ?? '', speeds[model]);
+            }
+          } else {
+            assert.ok(cells.every(cell => cell.textContent?.includes('/10')));
+            assert.ok(cells.every(cell => !cell.textContent?.includes('≈')));
+          }
+        }
+        document.defaultView?.close();
+      }
+    }
+  }
 });

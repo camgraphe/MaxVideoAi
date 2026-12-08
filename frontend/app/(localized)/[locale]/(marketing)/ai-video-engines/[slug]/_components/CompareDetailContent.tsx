@@ -11,7 +11,7 @@ import type { EngineAccent } from '../_lib/compare-page-helpers';
 import type { ComparePageOverride } from '../_lib/compare-page-overrides';
 import type { RelatedComparisonLink } from '../_lib/compare-page-related-links';
 import type { CompareMetric } from '../_lib/compare-page-scorecard';
-import { getComparisonLaunchReview } from '../_lib/compare-score-copy';
+import type { ComparisonLaunchReview } from '../_lib/compare-score-copy';
 import type { CompareSpecRow } from '../_lib/compare-page-spec-rows';
 import type { ComparePricingDisplay, EngineCatalogEntry } from '../_lib/compare-page-types';
 import { CompareDetailHero } from './CompareDetailHero';
@@ -37,6 +37,7 @@ type CompareDetailContentProps = {
   compareCopy: ComparePageCopy;
   compareHubHref: string;
   comparisonMetrics: CompareMetric[];
+  launchEditorialReviews: ComparisonLaunchReview[];
   criteriaCount: number;
   engineScoresBySlug: Record<string, number>;
   engineScoreReviewsBySlug?: Record<string, 'editorial-estimated'>;
@@ -79,6 +80,7 @@ export function CompareDetailContent({
   compareCopy,
   compareHubHref,
   comparisonMetrics,
+  launchEditorialReviews,
   criteriaCount,
   engineScoresBySlug,
   engineScoreReviewsBySlug,
@@ -113,13 +115,11 @@ export function CompareDetailContent({
   webPageJsonLd,
 }: CompareDetailContentProps) {
   const canonicalUrl = publicComparisonUrl(returnPath);
-  const launchEditorialReview = getComparisonLaunchReview(left.modelSlug, right.modelSlug);
   const comparisonMarkdown = buildComparisonExport({ locale: activeLocale, path: returnPath,
-    editorialReview: launchEditorialReview ? {
-      date: launchEditorialReview.date, score: launchEditorialReview.score,
-      modelName: formatEngineName(launchEditorialReview.modelSlug === left.modelSlug ? left : right),
-      note: pageOverride?.capabilityScoreboard?.scoreNote,
-    } : undefined,
+    editorialReviews: launchEditorialReviews.map(review => ({
+      date: review.date, score: review.score, modelName: formatEngineName(review.modelSlug === left.modelSlug ? left : right),
+    })),
+    editorialReviewNote: pageOverride?.capabilityScoreboard?.scoreNote,
     scoreReviews: [{ name: formatEngineName(left), review: leftScoreReview }, { name: formatEngineName(right), review: rightScoreReview }],
     leftName: formatEngineName(left), rightName: formatEngineName(right), metrics: comparisonMetrics, specRows,
     leftUpdated: leftScoreUpdated, rightUpdated: rightScoreUpdated, leftPricing: leftPricingDisplay,
@@ -146,7 +146,7 @@ export function CompareDetailContent({
             comparisonMetrics={comparisonMetrics}
             engineScoresBySlug={engineScoresBySlug}
             engineScoreReviewsBySlug={engineScoreReviewsBySlug}
-            launchEditorialReview={launchEditorialReview}
+            launchEditorialReviews={launchEditorialReviews}
             left={left}
             leftOverall={leftOverall}
             resolvedLeftOptions={resolvedLeftOptions}
@@ -179,7 +179,7 @@ export function CompareDetailContent({
               rightScoreUpdated={rightScoreUpdated}
               scorecardCriteriaLabel={scorecardCriteriaLabel}
               scorecardProvisionalNote={scorecardProvisionalNote}
-              withLaunchEditorialReview={Boolean(launchEditorialReview)}
+              launchEditorialReviews={launchEditorialReviews}
             />
             <CompareSamePromptSection cases={samePromptCases} locale={activeLocale} />
             <ComparePricingQuickSection

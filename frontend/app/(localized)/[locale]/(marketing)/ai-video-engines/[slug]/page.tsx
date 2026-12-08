@@ -19,6 +19,7 @@ import { buildRelatedComparisonLinks } from './_lib/compare-page-related-links';
 import { loadComparePageData } from './_lib/compare-page-route-data';
 import { buildCompareBreadcrumbJsonLd, buildCompareWebPageJsonLd } from './_lib/compare-page-schema';
 import { buildComparisonMetrics } from './_lib/compare-page-scorecard';
+import { getComparisonLaunchReview } from './_lib/compare-score-copy';
 import { buildCompareSpecRows } from './_lib/compare-page-spec-rows';
 import {
   getCanonicalCompareSlug,
@@ -197,8 +198,13 @@ export default async function CompareDetailPage(
     right,
   });
 
+  const leftLaunchReview = getComparisonLaunchReview(left.modelSlug, right.modelSlug, left.modelSlug);
+  const rightLaunchReview = getComparisonLaunchReview(left.modelSlug, right.modelSlug, right.modelSlug);
   const comparisonMetrics = buildComparisonMetrics({
+    activeLocale,
     compareCopy,
+    leftLaunchReview,
+    rightLaunchReview,
     leftScore,
     rightScore,
     pairHasNativeAudio,
@@ -217,6 +223,7 @@ export default async function CompareDetailPage(
       compareCopy={compareCopy}
       compareHubHref={compareHubHref}
       comparisonMetrics={comparisonMetrics}
+      launchEditorialReviews={[leftLaunchReview, rightLaunchReview].filter(review => review !== undefined)}
       criteriaCount={criteriaCount}
       faqItems={faqItems}
       faqJsonLd={faqJsonLd}
@@ -226,7 +233,7 @@ export default async function CompareDetailPage(
       left={left}
       leftAccent={leftAccent}
       leftCanGenerate={leftCanGenerate}
-      leftScoreUpdated={leftScore?.last_updated ?? null}
+      leftScoreUpdated={leftLaunchReview?.criteriaReviewedAt ?? leftScore?.last_updated ?? null}
       leftOverall={leftOverall}
       leftPricingDisplay={leftPricingDisplay}
       pageOverride={pageOverride}
@@ -242,7 +249,7 @@ export default async function CompareDetailPage(
       right={right}
       rightAccent={rightAccent}
       rightCanGenerate={rightCanGenerate}
-      rightScoreUpdated={rightScore?.last_updated ?? null}
+      rightScoreUpdated={rightLaunchReview?.criteriaReviewedAt ?? rightScore?.last_updated ?? null}
       rightOverall={rightOverall}
       rightPricingDisplay={rightPricingDisplay}
       scorecardCriteriaLabel={scorecardCriteriaLabel}

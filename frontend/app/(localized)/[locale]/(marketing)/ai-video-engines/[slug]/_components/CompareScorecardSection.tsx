@@ -1,4 +1,4 @@
-import { formatScoreDate, SCORE_TEXT } from '../_lib/compare-score-copy';
+import { formatScoreDate, SCORE_TEXT, type ComparisonLaunchReview } from '../_lib/compare-score-copy';
 import { getCompareEditorialCopy, getCompareDetailActions } from '../_lib/compare-editorial-copy';
 import { ChevronDown } from 'lucide-react';
 import { BenchmarkMethodologyLink } from '@/components/marketing/BenchmarkMethodologyLink';
@@ -39,7 +39,7 @@ type CompareScorecardSectionProps = {
   rightScoreUpdated: string | null;
   scorecardCriteriaLabel: string;
   scorecardProvisionalNote: string | null;
-  withLaunchEditorialReview?: boolean;
+  launchEditorialReviews?: ComparisonLaunchReview[];
 };
 
 export function CompareScorecardSection({
@@ -56,11 +56,12 @@ export function CompareScorecardSection({
   rightCanGenerate,
   rightScoreUpdated,
   scorecardProvisionalNote,
-  withLaunchEditorialReview,
+  launchEditorialReviews = [],
 }: CompareScorecardSectionProps) {
   const copy = getCompareEditorialCopy(activeLocale);
   const actions = getCompareDetailActions(activeLocale);
   const text = SCORE_TEXT[activeLocale];
+  const withLaunchEditorialReview = launchEditorialReviews.length > 0;
   const orderedMetrics = orderCompareMetrics(comparisonMetrics);
   const mainMetrics = orderedMetrics.slice(0, 6);
   const remainingMetrics = orderedMetrics.slice(6);
@@ -76,6 +77,16 @@ export function CompareScorecardSection({
           <p>{text.subtitle}</p>
           <p className="compare-score-dates">{text.updated}: {leftName} {leftScoreUpdated ? <time dateTime={leftScoreUpdated}>{formatScoreDate(leftScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate} · {rightName} {rightScoreUpdated ? <time dateTime={rightScoreUpdated}>{formatScoreDate(rightScoreUpdated, activeLocale, text.missingDate)}</time> : text.missingDate}</p>
           <BenchmarkMethodologyLink locale={activeLocale} />
+          {withLaunchEditorialReview ? <aside data-score-review="launch-editorial" className="mt-3 text-sm leading-6 text-text-secondary">
+            <p>{text.launchCriteria}</p>
+            <div className="flex flex-wrap gap-x-4">
+              {launchEditorialReviews.map(review => <Link key={review.modelSlug}
+                href={{ pathname: '/models/[slug]', params: { slug: review.modelSlug }, hash: 'examples' }}
+                className="text-brand underline underline-offset-2">
+                {text.launchEvidence} · {review.modelSlug === left.modelSlug ? leftName : rightName}
+              </Link>)}
+            </div>
+          </aside> : null}
           {[{ entry: left, review: leftScoreReview }, { entry: right, review: rightScoreReview }].map(({ entry, review }) => review ? (
             <aside key={entry.modelSlug} data-score-review="editorial-estimated" className="mt-3 text-sm leading-6 text-text-secondary">
               <p className="font-semibold">{formatEngineName(entry)} · {getBenchmarkScoreReviewCopy(activeLocale).label}</p>
