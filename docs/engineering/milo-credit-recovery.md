@@ -2,7 +2,7 @@
 
 Studio and generation composers require an authenticated account to chat. Lite uses the existing free assistance policy (fair use and availability apply). Standard and Max use the existing shared monthly and purchased Milo credits; no new grant or tariff is introduced.
 
-All levels remain selectable. Selecting a level does not buy credits. When a paid request cannot reserve its bounded maximum cost, the application preserves the message and offers **Send with Lite** or **Add credits**. Opening the existing credits panel does not send the message or buy a pack. Purchases retain their separate confirmation. A positive balance can still be insufficient for the next bounded request.
+All levels remain selectable. Selecting a level does not buy credits. When a paid request cannot reserve its bounded maximum cost, the generation composer keeps the editable draft and adds a **Message not sent** card to the conversation. **Send for free with Milo Lite** is the primary action when Lite is available. **View my credits** opens the existing panel and restores focus to its opener on close. A positive balance can still be insufficient for the next bounded request. Purchases retain their separate confirmation.
 
 The free-send action first selects Lite, then submits one fresh identity with the accepted assistance model/revision. The server verifies that pair under the account lock. An intervening selection in another tab rejects the send before dispatch and restores the draft. New writing takes precedence over restored text, including after reload. Unknown/dispatched outcomes keep the existing request recovery path: they cannot be replaced by a fresh free call.
 

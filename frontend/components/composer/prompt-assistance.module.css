@@ -153,6 +153,66 @@
 .liveFeedback span { flex: 1 1 18rem; }
 .liveFeedback button { flex: none; text-decoration: underline; text-underline-offset: .2em; }
 
+.miloFundingNotice {
+  display: grid;
+  gap: 8px;
+  margin: 0 16px 12px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--border) 76%, var(--app-accent, var(--border)));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 72%, var(--app-accent-soft, var(--surface-2)));
+  color: var(--text-primary);
+}
+.miloFundingStatus {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 4px 11px;
+}
+.miloFundingIcon {
+  display: grid;
+  grid-row: 1 / span 2;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--app-accent-soft, var(--surface-2));
+  color: var(--app-accent, var(--text-primary));
+}
+.miloFundingStatus h3 { margin: 0; align-self: center; font-size: 16px; font-weight: 650; line-height: 1.3; }
+.miloFundingStatus p { margin: 0; font-size: 14px; line-height: 1.45; }
+.miloFundingActions, .miloFundingNote { margin-inline-start: 43px; }
+.miloFundingActions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.miloFundingActions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 620;
+  line-height: 1.3;
+  text-align: center;
+}
+.miloFundingActions svg { flex: 0 0 auto; }
+.miloFundingActions .miloFundingPrimary { background: var(--text-primary); color: var(--surface); }
+:global([data-theme="dark"]) .miloFundingActions .miloFundingPrimary { background: var(--app-accent, var(--text-primary)); color: var(--on-brand, var(--surface)); }
+.miloFundingActions .miloFundingPrimary:hover:not(:disabled) { filter: brightness(1.15); }
+.miloFundingActions .miloFundingSecondary { border-color: var(--border); background: transparent; color: var(--text-primary); }
+.miloFundingActions .miloFundingSecondary:hover:not(:disabled) { background: var(--surface); }
+.miloFundingNote { margin-block: 0; color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
+@media (max-width: 500px) {
+  .miloFundingNotice { margin-inline: 12px; padding: 12px; }
+  .miloFundingStatus { align-items: center; }
+  .miloFundingIcon { grid-row: 1; }
+  .miloFundingStatus p { grid-column: 1 / -1; }
+  .miloFundingActions, .miloFundingNote { margin-inline-start: 0; }
+  .miloFundingActions .miloFundingPrimary { width: 100%; }
+}
+
 .root .miloTrigger{display:inline-flex;flex-shrink:0;align-items:center;gap:7px;min-width:0;min-height:36px;padding:0 5px;border:0;border-radius:6px;background:transparent;color:var(--text-primary);font-size:12px}.miloTrigger strong{font-weight:600}.miloTrigger span{color:var(--text-muted)}.root .miloTrigger:hover{background:var(--surface-2)}.root .miloTrigger:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
 /* Reserve only the longest level label; loading stays in the existing identity row. */
 .miloLevel { display: inline-grid; white-space: nowrap; }
