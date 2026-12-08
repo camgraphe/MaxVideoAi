@@ -6,6 +6,7 @@ type WatchIdentifier = { id: string; canonicalSlug?: string | null };
 /** Run after a successful editorial write so direct readers match the uncached popup. */
 export function revalidateVideoSeoPages(current: WatchIdentifier, previous?: WatchIdentifier | null) {
   const paths = new Set([
+    `/video/${encodeURIComponent(current.id)}`,
     buildVideoWatchPath(current.id),
     buildVideoWatchPath(current.id, current.canonicalSlug),
     ...(previous ? [buildVideoWatchPath(previous.id, previous.canonicalSlug)] : []),

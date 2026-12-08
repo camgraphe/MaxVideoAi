@@ -53,18 +53,19 @@ export default async function VideoPage(props: PageProps) {
   if (!page) notFound();
 
   const backHref = page.signals.parentPath ?? page.signals.modelPath ?? '/examples';
+  if (!isRenderable(page)) {
+    return <VideoUnavailableState backHref={backHref} />;
+  }
+
   const redirectPath = getVideoCanonicalRedirectPath({
     requestedIdentifier: params.id,
     videoId: page.video.id,
     canonicalSlug: page.signals.canonicalSlug,
     isEligible: page.isEligible,
+    hasPublicPlayback: true,
   });
   if (redirectPath) {
     permanentRedirect(redirectPath);
-  }
-
-  if (!isRenderable(page)) {
-    return <VideoUnavailableState backHref={backHref} />;
   }
 
   const quoteResult = await quotePreparation;

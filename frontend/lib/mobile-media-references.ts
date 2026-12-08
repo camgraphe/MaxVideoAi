@@ -11,11 +11,11 @@ export function projectMobileMediaControls(
   const schema = engine.inputSchema;
   if (!schema) return control;
   const mode = control.mode;
-  const generic = mode === 'ref2v' || mode === 'v2v';
+  const referenceMedia = mode === 'ref2v' || mode === 'v2v' || mode === 'extend';
   const soundtrack = mode === 't2v' || mode === 'i2v' || mode === 'i2v_standard';
-  const ids: readonly string[] = mode === 'a2v' ? VIDEO_MEDIA_FIELD_CANDIDATES.sourceAudio : generic
+  const ids: readonly string[] = mode === 'a2v' ? VIDEO_MEDIA_FIELD_CANDIDATES.sourceAudio : referenceMedia
     ? [...VIDEO_MEDIA_FIELD_CANDIDATES.referenceVideo, ...VIDEO_MEDIA_FIELD_CANDIDATES.referenceAudio]
-    : mode === 'extend' ? VIDEO_MEDIA_FIELD_CANDIDATES.referenceAudio : soundtrack ? ['target_audio_url'] : [];
+    : soundtrack ? ['target_audio_url'] : [];
   const active = [...(schema.required ?? []), ...(schema.optional ?? [])]
     .filter(field => !field.modes?.length || field.modes.includes(rawMode));
   const candidates = active.filter(field => ids.includes(field.id) && field.id !== control.sourceVideo?.fieldId);

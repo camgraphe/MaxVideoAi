@@ -11,6 +11,7 @@ import { deriveWatchPageSignals } from './watch-page-signals';
 import { parseSnapshot } from './watch-page-signals/snapshot';
 import type { GalleryVideo } from './videos-normalization';
 import { buildExampleRecreationSnapshot } from '@/app/(core)/(workspace)/app/_lib/workspace-example-recreation';
+import { readPublicMarketingWatchReferences, recordedMarketingWatchRecipe } from './marketing-media/public-watch-references';
 
 /** Submitted controls describe recreation; encoded dimensions still describe the output. */
 export function recordedTextScenario(video: GalleryVideo, engines: EngineCaps[]) {
@@ -45,9 +46,17 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
     const [w, h] = value.split(':').map(Number); return Math.abs(ratio / (w / h) - 1) < 0.02;
   });
   const proposed = { durationSec: video.durationSec, resolution: resolution ?? '', aspectRatio: aspectRatio ?? '', audio: video.hasAudio, mode: 't2v' as const };
-  const recorded = !review || review.textOnly ? recordedTextScenario(video, engines) : null;
-  const scenario = review ? recorded : recorded ?? parseExampleRecreationSettings(new URLSearchParams(buildExampleRecreationHref(video.id, video.engineId, proposed).split('?')[1]));
-  const quotes = !review || scenario ? await buildExampleComparisonQuotes(video, scenario, quote, engines) : [];
+  const marketingRecipe = review ? null : recordedMarketingWatchRecipe(video);
+  const recordedNonText = Boolean(marketingRecipe && video.generationMode !== 't2v');
+  const recorded = !recordedNonText && (!review || review.textOnly) ? recordedTextScenario(video, engines) : null;
+  const scenario = review || recordedNonText ? recorded : recorded ?? parseExampleRecreationSettings(new URLSearchParams(buildExampleRecreationHref(video.id, video.engineId, proposed).split('?')[1]));
+  const [quotes, copiedReferences] = await Promise.all([
+    (!review && !recordedNonText) || scenario ? buildExampleComparisonQuotes(video, scenario, quote, engines) : [],
+    readPublicMarketingWatchReferences(video, marketingRecipe),
+  ]);
+  const copiedUrls = new Set(copiedReferences.map(reference => reference.url));
+  const editorialReferences = signals.sourceImages.flatMap(({ key, label, url, alt, thumbUrl }) =>
+    copiedUrls.has(url) ? [] : [{ key, label, url, alt, ...(thumbUrl ? { thumbUrl } : {}) }]);
   const recreateHref = review
     ? scenario ? buildExampleRecreationHref(video.id, video.engineId, scenario) : null
     : canRecreatePublicExample(video.engineId) && engines.some(engine => engine.id === (normalizeEngineId(video.engineId) ?? video.engineId)) ? signals.recreatePath : null;
@@ -59,6 +68,7 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
     prompt: review ? video.prompt : signals.promptText, videoUrl: video.videoUrl,
     posterUrl: video.thumbUrl ?? null, engineLabel: signals.engineLabel,
     ...(review ? { privatePreview: true as const, engineBrandId: review.engineBrandId, requestedResolution: video.requestedResolution } : {}),
+    ...(marketingRecipe && video.requestedResolution ? { requestedResolution: video.requestedResolution } : {}),
     analyticsPath: review ? null : projectPublicVideoAnalyticsPath(signals),
     watchHref: review?.watchHref ?? new URL(signals.canonicalUrl).pathname, modelHref: signals.modelPath,
     recreateHref,
@@ -66,7 +76,7 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
     durationSec: video.durationSec, hasAudio: video.hasAudio,
     historicalCost: typeof video.finalPriceCents === 'number' && video.currency ? { amountCents: video.finalPriceCents, currency: video.currency } : null,
     scenario, quotes,
-    references: review?.references ?? signals.sourceImages.map(({ key, label, url, alt, thumbUrl }) => ({ key, label, url, alt, ...(thumbUrl ? {thumbUrl} : {}) })),
+    references: review?.references ?? [...copiedReferences, ...editorialReferences],
     context: {
       intro: signals.intro, visualContext: signals.seoPromptContext, negativePrompt: signals.negativePrompt,
       createdAt: createdAt && Number.isFinite(createdAt.getTime()) ? createdAt.toISOString() : '',

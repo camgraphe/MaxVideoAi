@@ -3,10 +3,12 @@ import test from 'node:test';
 import {
   buildDefaultVideoSeoCanonicalSlug,
   buildExpectedVideoCanonicalUrl,
+  buildVideoWatchPath,
   getVideoCanonicalRedirectPath,
   normalizeVideoSeoCanonicalSlug,
 } from '../frontend/lib/video-seo-canonical.ts';
 import { VIDEO_SEO_EDITORIAL_ENTRIES } from '../frontend/config/video-seo-editorial.ts';
+import happyWanIdentities from '../frontend/config/happywan-public-watch-identities.json';
 import { validateVideoSeoEditorialUpdatePayload } from '../frontend/server/video-seo-editorial.ts';
 
 const videoId = 'job_55bfb245-ea0f-44e1-a3d8-7a24039b3a9e';
@@ -91,6 +93,27 @@ test('video watch routing redirects legacy job URLs only after the slugged page 
     }),
     null
   );
+});
+
+test('approved HappyWan release aliases use public playback separately from Video SEO', () => {
+  assert.equal(happyWanIdentities.length, 31);
+  assert.equal(new Set(happyWanIdentities.map(({ id }) => id)).size, 31);
+  assert.equal(new Set(happyWanIdentities.map(({ slug }) => slug)).size, 31);
+  for (const { id, slug, title } of happyWanIdentities) {
+    assert.match(slug, /^happywan-[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.doesNotMatch(`${title} ${slug}`, /\bfal\b/i);
+    assert.equal(buildVideoWatchPath(id), `/video/${slug}`);
+    const request = { requestedIdentifier: id, videoId: id, isEligible: false };
+    assert.equal(getVideoCanonicalRedirectPath(request), null);
+    assert.equal(getVideoCanonicalRedirectPath({ ...request, hasPublicPlayback: true }), `/video/${slug}`);
+    assert.equal(getVideoCanonicalRedirectPath({ ...request, hasPublicPlayback: true, requestedIdentifier: slug }), null);
+  }
+  assert.equal(buildVideoWatchPath('job_unlisted_happywan'), '/video/job_unlisted_happywan');
+  const { id, slug } = happyWanIdentities[0];
+  const approved = { videoId: id, canonicalSlug: 'existing-approved-film', hasPublicPlayback: true, isEligible: true };
+  assert.equal(buildVideoWatchPath(id, approved.canonicalSlug), '/video/existing-approved-film');
+  assert.equal(getVideoCanonicalRedirectPath({ ...approved, requestedIdentifier: slug }), '/video/existing-approved-film');
+  assert.equal(getVideoCanonicalRedirectPath({ ...approved, requestedIdentifier: approved.canonicalSlug }), null);
 });
 
 test('video SEO editorial validation protects existing canonical slugs from accidental changes', () => {

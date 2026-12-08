@@ -20,6 +20,10 @@ The public recipe retains the explicit video `operation` alongside `inputMode`; 
 
 Selected public references are adopted through the measured, account-owned import described in [workspace settings handoff](workspace-settings-handoff.md). A ready public manifest grants only its exact copied URLs and bytes; the original `sourceUrl`, a private publication or a public output’s legacy personal settings cannot grant its inputs.
 
+The shared public example reader displays recorded inputs by matching their URLs and media types against the same ready, public, discoverable copy. The page and the overlay both use this projection. Legacy job references still use the Video SEO approval path. A recorded non-text publication shows its original settings and reuse action without offering a text-to-video estimate as its recorded recipe.
+
+The HappyWan launch identities record the display titles and readable watch paths for the reviewed films. Galleries link to those paths, and an eligible public playback redirects the old watch path to the readable one. Keep the native IDs for source ownership, collection membership and recreation. The Video SEO review controls approved canonicals and sitemap eligibility.
+
 `public-pricing.ts` removes complete `lumaSource` and `fluxDraftSource` receipt bindings from new publications and public video projections, including earlier copies. Historical amounts, itemization and pricing metadata remain available; personal receipts are unchanged. Current example prices still derive their scenario from the recorded creative settings and a fresh tariff quote.
 
 Curated signed-in and guest job feeds retain this scalar mode/operation metadata without loading complete recipes for every card. Guest job detail verifies starter membership and current public visibility before reading the selected public `recreationSnapshot`; it never returns the personal `settingsSnapshot`. Signed-in personal job reads retain their existing ownership boundary. These handoffs carry creative settings, not a trusted generation price; current example prices and workspace quotes keep their existing canonical recalculation owners.
