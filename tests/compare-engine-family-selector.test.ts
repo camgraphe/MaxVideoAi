@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import { JSDOM } from 'jsdom';
+import { getHubCopy } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/_lib/ai-video-engines-copy';
+import { loadHubEngineScoreData } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/_lib/ai-video-engines-scores';
 
 const root = process.cwd();
 const familySelectPath = join(
@@ -45,4 +51,41 @@ test('compare engine selectors use the family/model selector instead of a flat s
 
   assert.match(hubWidgetSource, /CompareEngineFamilySelect/);
   assert.doesNotMatch(hubWidgetSource, /<SelectMenu\b/);
+});
+
+test('the hub labels the launch scores in the selector and preserves the historical score order', async () => {
+  const { launchScores, scores } = await loadHubEngineScoreData('fr');
+  assert.deepEqual(launchScores['happywan'], { value: '9,3', label: 'Note éditoriale de lancement' });
+  assert.deepEqual(launchScores['happywan-prime'], { value: '9,1', label: 'Note éditoriale de lancement' });
+  assert.equal(scores.has('happywan'), false);
+  assert.equal(scores.has('happywan-prime'), false);
+  assert.equal(scores.get('kling-v4'), 9.2);
+
+  const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/fr/comparatif', pretendToBeVisual: true });
+  const globals = { window: dom.window, self: dom.window, document: dom.window.document, navigator: dom.window.navigator, React, IS_REACT_ACT_ENVIRONMENT: true };
+  const previous = new Map(Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
+  const doc = dom.window.document;
+  const container = createRoot(doc.getElementById('root')!);
+  try {
+    const { CompareNowWidget } = await import('../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/CompareNowWidget.client');
+    const options = [{ value: 'happywan', label: 'HappyWan' }, { value: 'happywan-prime', label: 'HappyWan Prime' }];
+    await act(async () => container.render(React.createElement(NextIntlClientProvider, { locale: 'fr', messages: {}, children: React.createElement(CompareNowWidget, {
+      options, defaultLeft: 'happywan', defaultRight: 'happywan-prime', launchScores,
+      engineMetaBySlug: { 'happywan': { overall: 8, strengths: null }, 'happywan-prime': { overall: 9, strengths: null } },
+      labels: getHubCopy('fr').hero.compareNow,
+    }) })));
+    const sides = [...doc.querySelectorAll('.compare-pair-side')];
+    assert.deepEqual(sides.map(side => side.querySelector('.compare-pair-score')?.textContent), ['9,3/10', '9,1/10']);
+    assert.ok(sides.every(side => side.textContent?.includes('Note éditoriale de lancement')));
+    await act(async () => sides[0].querySelector('button')!.click());
+    const rows = [...doc.querySelectorAll('[role="option"]')];
+    assert.equal(rows.length, 2);
+    assert.match(rows[0].textContent ?? '', /HappyWan Prime.*9,1\/10.*Note éditoriale de lancement/);
+    assert.match(rows[1].textContent ?? '', /HappyWan.*9,3\/10.*Note éditoriale de lancement/);
+  } finally {
+    await act(async () => container.unmount());
+    dom.window.close();
+    for (const [key, saved] of previous) if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key);
+  }
 });

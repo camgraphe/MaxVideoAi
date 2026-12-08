@@ -5,6 +5,8 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
+import { ImageConfigContext } from 'next/dist/shared/lib/image-config-context.shared-runtime';
+import { imageConfigDefault } from 'next/dist/shared/lib/image-config';
 import { JSDOM } from 'jsdom';
 import { mergeEngineLocalizedContent } from '../frontend/lib/models/i18n-normalization';
 import { projectModelPageRelease } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-flux-release';
@@ -23,6 +25,8 @@ import { parseModelExamplesContent } from '../frontend/app/(localized)/[locale]/
 import { buildCinematicPresentation } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-data';
 import { parseModelDecisionContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-decision-content';
 import { ModelCinematicSpecialty } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicSpecialty';
+import { ModelCinematicDetails } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicDetails';
+import { buildModelDecisionData } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-decision-data';
 import { ModelCinematicWorkflowProofs } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicWorkflowProofs';
 import { publicCardWithKeyframeRecipeToVideo } from '../frontend/server/local-public-examples-data';
 import { buildCinematicSpecExports, buildCinematicSpecRows } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-specs';
@@ -293,5 +297,55 @@ test('the model-page release keeps opening and closing frame workflows while the
     for (const value of [projected.seo.description, projected.overview, ...projected.faqs.map(faq => faq.question + faq.answer)])
       assert.doesNotMatch(value ?? '', /keyframes?|images? clés?|imágenes clave|fotogramas? clave/i);
     assert.equal(projectModelPageRelease(raw, 'seedance-2-5', locale), raw);
+  }
+});
+
+test('cinematic specifications expose the localized launch review only for its own model', async () => {
+  const models = { 'happywan': 9.3, 'happywan-prime': 9.1, 'seedance-2-5': null } as const;
+  const reviewLabel = { en: 'Launch editorial score', fr: 'Note éditoriale de lancement', es: 'Nota editorial de lanzamiento' };
+  const modelPath = { en: '/models', fr: '/fr/modeles', es: '/es/modelos' };
+  const modelSlugs = Object.keys(models) as Array<keyof typeof models>;
+
+  for (const locale of locales) for (const slug of modelSlugs) {
+    const engine = getFalEngineBySlug(slug)!;
+    const copy = read(slug, locale);
+    const presentation = buildCinematicPresentation(parseModelCinematicContent(copy.cinematic, slug),
+      parseModelExamplesContent(copy.examples, slug, locale), [], locale)!;
+    const decision = buildModelDecisionData({ engine, locale, decisionContent: copy.decision })!;
+    const localizedModelsUrl = `https://maxvideoai.com${modelPath[locale]}`;
+    const localizedCanonical = `${localizedModelsUrl}/${slug}`;
+    const view = await ModelCinematicDetails({
+      locale, decision, presentation, copy: {},
+      pricing: Promise.resolve({
+        ...buildModelPageSpecProjection({ engine, locale, isImageEngine: false, showPriceInSpecs: false }),
+        pricingEngine: engine.engine,
+      }),
+      commercial: Promise.resolve({ pricingEngine: engine.engine, scenarios: null, publicOffer: null }),
+      schema: {
+        canonical: localizedCanonical, localizedCanonical, engine, localizedModelsUrl,
+        localizedHomeUrl: 'https://maxvideoai.com', inLanguage: locale, heroPosterAbsolute: null,
+        heroTitle: engine.marketingName, description: decision.meta.description,
+        resolvedBreadcrumb: { home: 'Home', models: 'Models' },
+      },
+      specTitle: null, specNote: null, specSections: [], safetyRules: [], safetyInterpretation: [],
+      boundaries: [], troubleshootingItems: [], faqList: [], faqTitle: null,
+    });
+    const markup = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
+      React.createElement(ImageConfigContext.Provider, {
+        value: { ...imageConfigDefault, remotePatterns: [{ protocol: 'https', hostname: 'media.maxvideoai.com', pathname: '/**' }] },
+      }, view)));
+    const document = new JSDOM(markup).window.document;
+    const review = document.querySelector('#specs a[data-score-review="launch-editorial"]');
+    const grade = models[slug];
+    if (grade === null) {
+      assert.equal(review, null);
+      continue;
+    }
+    const score = locale === 'en' ? grade.toFixed(1) : grade.toFixed(1).replace('.', ',');
+    assert.ok(review, `${locale}/${slug} needs a launch score by its specifications`);
+    assert.ok(review.textContent?.includes(reviewLabel[locale]));
+    assert.ok(review.textContent?.includes(`${score}/10`));
+    assert.equal(review.getAttribute('href'), `${locale === 'en' ? '' : `/${locale}`}/benchmarks#review-${slug}`);
+    assert.doesNotMatch(markup, /"aggregateRating"/);
   }
 });

@@ -4,6 +4,7 @@ import { supportsVideoGeneration } from '@/lib/models/catalog';
 import { computeBenchmarkOverall, type BenchmarkLabStaticData, type BenchmarkScore } from '@/server/benchmark-lab-data';
 import type { PublicBenchmarkLatencySnapshot } from '@/server/benchmark-lab-metrics';
 import type { BenchmarkScoreReview } from '@/lib/benchmark-score-review';
+import { BENCHMARK_LAUNCH_REVIEWS, type BenchmarkLaunchReview } from '@/lib/benchmark-launch-reviews';
 import { getPublicEvidenceUrl } from '@/lib/seo/public-evidence-url';
 
 const METRIC_IDS = ['fidelity', 'visualQuality', 'motion', 'consistency', 'anatomy', 'textRendering', 'lipsyncQuality', 'sequencingQuality', 'controllability', 'speedStability', 'pricing'] as const;
@@ -13,6 +14,7 @@ export type BenchmarkScoreRow = {
   modelName: string;
   overall: number | null;
   review?: BenchmarkScoreReview | null;
+  launchReview?: BenchmarkLaunchReview;
   updatedAt: string | null;
   generationUnavailable?: boolean;
   metrics: Record<(typeof METRIC_IDS)[number], number | null>;
@@ -39,6 +41,7 @@ export type PublicBenchmarkMethodology = Pick<
 
 export type BenchmarkPageData = {
   scores: BenchmarkScoreRow[];
+  launchScores: BenchmarkScoreRow[];
   specs: BenchmarkSpecRow[];
   methodology: PublicBenchmarkMethodology;
   latency: PublicBenchmarkLatencySnapshot;
@@ -91,6 +94,32 @@ export function buildBenchmarkPageData(
     return [{ modelSlug, modelName: engine.marketingName, generationUnavailable: engine.surfaces.app.enabled === false, overall: computeBenchmarkOverall(score), review: score.review ?? null, updatedAt: score.last_updated ?? null, metrics: metricMap(score) }];
   }).sort((left, right) => (right.overall ?? -1) - (left.overall ?? -1) || left.modelName.localeCompare(right.modelName));
 
+  const launchScores = BENCHMARK_LAUNCH_REVIEWS.flatMap((review): BenchmarkScoreRow[] => {
+    const engine = engineBySlug.get(review.modelSlug);
+    if (!engine) return [];
+    const criteria = review.criteria;
+    return [{
+      modelSlug: review.modelSlug,
+      modelName: engine.marketingName,
+      overall: review.score,
+      launchReview: review,
+      updatedAt: review.criteriaReviewedAt,
+      generationUnavailable: engine.surfaces.app.enabled === false,
+      metrics: metricMap({
+        fidelity: criteria.prompt_adherence.score,
+        visualQuality: criteria.visual_quality.score,
+        motion: criteria.motion_realism.score,
+        consistency: criteria.temporal_consistency.score,
+        anatomy: criteria.human_fidelity.score,
+        textRendering: criteria.text_ui_legibility.score,
+        lipsyncQuality: criteria.audio_lip_sync.score,
+        sequencingQuality: criteria.multi_shot_sequencing.score,
+        controllability: criteria.controllability.score,
+        speedStability: criteria.speed_stability.score,
+      }),
+    }];
+  });
+
   const specs = staticData.specs.flatMap((spec) => {
     const modelSlug = spec.modelSlug ?? spec.engineId;
     const engine = modelSlug ? engineBySlug.get(modelSlug) : null;
@@ -130,5 +159,5 @@ export function buildBenchmarkPageData(
     changelog: staticData.methodology.changelog,
   };
 
-  return { scores, specs, methodology, latency: publicLatencySnapshot(latency) };
+  return { scores, launchScores, specs, methodology, latency: publicLatencySnapshot(latency) };
 }

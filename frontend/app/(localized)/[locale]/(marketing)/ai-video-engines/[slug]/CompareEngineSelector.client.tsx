@@ -4,6 +4,7 @@ import { trackComparison } from './_lib/compare-analytics';
 import { useLocale } from 'next-intl';
 import type { SelectOption } from '@/components/ui/SelectMenu';
 import { getPathname, useRouter } from '@/i18n/navigation';
+import type { BenchmarkLaunchScoreDisplay } from '@/lib/benchmark-launch-reviews';
 import { CompareEngineFamilySelect } from '../_components/CompareEngineFamilySelect.client';
 
 type CompareEngineSelectorProps = {
@@ -13,9 +14,10 @@ type CompareEngineSelectorProps = {
   side: 'left' | 'right';
   engineScores?: Record<string, number | null | undefined>;
   engineScoreReviews?: Record<string, 'editorial-estimated'>;
+  engineLaunchScores?: BenchmarkLaunchScoreDisplay;
 };
 
-export function CompareEngineSelector({ options, value, otherValue, side, engineScores, engineScoreReviews }: CompareEngineSelectorProps) {
+export function CompareEngineSelector({ options, value, otherValue, side, engineScores, engineScoreReviews, engineLaunchScores }: CompareEngineSelectorProps) {
   const router = useRouter();
   const locale = useLocale();
   const searchPlaceholder =
@@ -32,6 +34,7 @@ export function CompareEngineSelector({ options, value, otherValue, side, engine
       noResultsLabel={noResultsLabel}
       engineScores={engineScores}
       engineScoreReviews={engineScoreReviews}
+      engineLaunchScores={engineLaunchScores}
       triggerActionLabel={changeLabel}
       buttonClassName="compare-engine-trigger"
       onChange={(next) => {

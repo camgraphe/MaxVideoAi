@@ -2,6 +2,7 @@ import { listFalEngines, type FalEngineEntry } from '@/config/falEngines';
 import { listRuntimeModels } from '@/config/model-runtime';
 import { buildMarketingModelMenu } from '@/config/navigation';
 import type { AppLocale } from '@/i18n/locales';
+import { formatBenchmarkLaunchScore, getBenchmarkLaunchReview, getBenchmarkLaunchReviewCopy } from '@/lib/benchmark-launch-reviews';
 import { getEnginePictogram } from '@/lib/engine-branding';
 import { getLocalizedCapabilityKeywords, getLocalizedModelUseCases } from '@/lib/ltx-localization';
 import { getEngineLocalized } from '@/lib/models/i18n';
@@ -182,6 +183,7 @@ export async function prepareModelsCatalogCards({
     ...(galleryCopy.valueSentence?.capabilityKeywords ?? {}),
   };
 
+  const launchReviewCopy = getBenchmarkLaunchReviewCopy(activeLocale);
   const heroCards: ModelsCatalogHeroCard[] = [];
   const cards = Promise.all(engines.map(async (engine): Promise<ModelGalleryCard> => {
     const meta = engineMetaCopy[engine.modelSlug] ?? engineMetaCopy[engine.id] ?? null;
@@ -196,6 +198,13 @@ export async function prepareModelsCatalogCards({
     const scoreEntry =
       scoresMap.get(engine.modelSlug) ?? scoresMap.get(engine.engine.id) ?? scoresMap.get(engine.id) ?? null;
     const overallScore = computeOverall(scoreEntry);
+    const launchAssessment = getBenchmarkLaunchReview(engine.modelSlug);
+    const launchReview = launchAssessment ? {
+      score: launchAssessment.score,
+      formattedScore: formatBenchmarkLaunchScore(launchAssessment.score, activeLocale),
+      label: launchReviewCopy.label,
+      disclosure: launchReviewCopy.method,
+    } : null;
     const strengths = deriveStrengths(scoreEntry, scoreLabels);
     const providerId = (engine.brandId ?? engine.engine.brandId ?? catalogEntry?.brandId ?? '').toString().toLowerCase();
     const providerLabel = formatProviderLabel(engine, catalogEntry);
@@ -242,7 +251,7 @@ export async function prepareModelsCatalogCards({
     const href = { pathname: '/models/[slug]', params: { slug: engine.modelSlug } };
     // Price-free metadata is complete before any card waits for its exact range.
     // Only this narrow projection may enter the initial hero.
-    heroCards.push({ id: engine.modelSlug, label: titleLabel, overallScore, scoreReview: scoreEntry?.review ?? null, href });
+    heroCards.push({ id: engine.modelSlug, label: titleLabel, overallScore, scoreReview: scoreEntry?.review ?? null, launchReview, href });
     const pricingRange = (await pricingRangeMap).get(engine.modelSlug) ?? null;
     const priceFromCents = pricingRange?.min.cents ?? null;
     const isPrelaunchWaitlist = engine.availability === 'waitlist';
@@ -312,6 +321,7 @@ export async function prepareModelsCatalogCards({
       badge: discoveryBadges.get(engine.modelSlug) ?? null,
       overallScore,
       scoreReview: scoreEntry?.review ?? null,
+      launchReview,
       priceNote: showPrelaunchPricePlaceholder ? getPrelaunchPricingNote(activeLocale) : null,
       priceNoteHref: null,
       href,

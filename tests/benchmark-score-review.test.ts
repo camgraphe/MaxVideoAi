@@ -7,6 +7,7 @@ import { JSDOM } from 'jsdom';
 import evidence from '../data/benchmarks/flux-3-max-evidence.v1.json' with { type: 'json' };
 import { loadBenchmarkScoreReview } from '../frontend/server/benchmark-score-review';
 import { loadBenchmarkLabStaticData } from '../frontend/server/benchmark-lab-data';
+import { getBenchmarkLaunchReviewCopy } from '../frontend/lib/benchmark-launch-reviews';
 import { getBenchmarkScoreReviewCopy } from '../frontend/lib/benchmark-score-review';
 import { buildBenchmarkPageData } from '../frontend/app/(localized)/[locale]/(marketing)/benchmarks/_lib/benchmark-page-data';
 import { getBenchmarkCopy } from '../frontend/app/(localized)/[locale]/(marketing)/benchmarks/_lib/benchmark-copy';
@@ -43,6 +44,39 @@ test('public score table qualifies estimated total and all criteria and exposes 
     assert.ok(disclosure.textContent?.includes(evidence.publicCopy[locale]));
     assert.equal(disclosure.querySelector('a[href="https://fal.ai/flux-3-max"]'), null);
     assert.equal(disclosure.querySelector('a[href="#methodology"]')?.textContent, getBenchmarkScoreReviewCopy(locale).method);
+    document.defaultView?.close();
+  }
+});
+
+test('launch reviews show both HappyWan totals, available criteria and evidence in the native score table', async () => {
+  const data = buildBenchmarkPageData(await loadBenchmarkLabStaticData(), { status: 'unavailable', windowDays: 30, asOf: null, rows: [] });
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const copy = getBenchmarkCopy(locale);
+    const launchCopy = getBenchmarkLaunchReviewCopy(locale);
+    const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, {
+      locale, messages: {}, timeZone: 'UTC',
+      children: React.createElement(BenchmarkScoreTable, { copy, locale, rows: data.launchScores }),
+    }));
+    const document = new JSDOM(html).window.document;
+    assert.equal(document.querySelector('[role="region"]')?.getAttribute('aria-label'), launchCopy.section);
+    const rows = [...document.querySelectorAll('tbody tr')];
+    assert.equal(rows.length, 2);
+    for (const [index, slug] of ['happywan', 'happywan-prime'].entries()) {
+      const row = rows[index];
+      const cells = [...row.querySelectorAll('td')];
+      const [overall, ...criteria] = cells;
+      const expected = index === 0 ? 9.3 : 9.1;
+      assert.equal(overall.textContent, new Intl.NumberFormat(locale).format(expected));
+      assert.equal(criteria.length, 11);
+      assert.equal(criteria.filter(cell => /^\d[.,]\d$/.test(cell.textContent ?? '')).length, 9);
+      assert.doesNotMatch(row.textContent ?? '', /≈/);
+      assert.ok(row.textContent?.includes(launchCopy.reliability));
+      const link = row.querySelector('a[href$="#decision-pricing"]');
+      assert.ok(link?.getAttribute('href')?.endsWith('/' + slug + '#decision-pricing'));
+      const evidence = document.querySelector('#review-' + slug);
+      assert.equal(evidence?.getAttribute('data-score-review'), 'launch-editorial');
+      assert.ok(evidence?.querySelector('a[href$="#scores"]'));
+    }
     document.defaultView?.close();
   }
 });

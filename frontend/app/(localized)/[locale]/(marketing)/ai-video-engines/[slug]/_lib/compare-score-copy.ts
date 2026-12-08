@@ -1,19 +1,28 @@
-import compareConfig from '@/config/compare-config.json';
 import type { AppLocale } from '@/i18n/locales';
 import { buildCanonicalCompareSlug } from '@/lib/compare-hub/pairs';
+import { BENCHMARK_LAUNCH_REVIEWS, formatBenchmarkLaunchScore, type BenchmarkLaunchReview } from '@/lib/benchmark-launch-reviews';
 
-export type ComparisonLaunchReview = typeof compareConfig.comparisonLaunchReviews[number];
+export type ComparisonLaunchReview = BenchmarkLaunchReview;
 
 export function getComparisonLaunchReview(leftSlug: string, rightSlug: string, modelSlug?: string): ComparisonLaunchReview | undefined {
   const slug = buildCanonicalCompareSlug(leftSlug, rightSlug);
-  return compareConfig.comparisonLaunchReviews.find(review =>
-    review.comparisonSlugs.includes(slug) && (review.modelSlug === leftSlug || review.modelSlug === rightSlug)
-      && (modelSlug === undefined || review.modelSlug === modelSlug)
+  const reviews = BENCHMARK_LAUNCH_REVIEWS.filter(review =>
+    (review.modelSlug === leftSlug || review.modelSlug === rightSlug)
+    && (modelSlug === undefined || review.modelSlug === modelSlug)
   );
+  return reviews.find(review => review.comparisonSlugs.includes(slug)) ?? reviews[0];
 }
 
-export function formatLaunchReviewScore(score: number, locale: AppLocale): string {
-  return new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(score);
+export const formatLaunchReviewScore = formatBenchmarkLaunchScore;
+
+const LAUNCH_CAPABILITIES = {
+  en: { title: 'Key capabilities', scoreNote: 'These limits describe the available generation options. Settings depend on the selected mode.' },
+  fr: { title: 'Capacités comparées', scoreNote: 'Ces plafonds décrivent les options de génération. Les réglages dépendent du mode choisi.' },
+  es: { title: 'Capacidades principales', scoreNote: 'Estos límites describen las opciones de generación. Los ajustes dependen del modo elegido.' },
+} as const;
+
+export function getLaunchCapabilityScoreboard(locale: AppLocale) {
+  return LAUNCH_CAPABILITIES[locale];
 }
 
 export function formatScoreDate(value: string | null, locale: AppLocale, missing: string): string {

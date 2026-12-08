@@ -13566,7 +13566,7 @@
     "brandId": "alibaba",
     "family": "happywan",
     "familyExamplesPage": {
-      "stage": "public_noindex",
+      "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
         "happywan",
@@ -14529,7 +14529,7 @@
     "brandId": "alibaba",
     "family": "happywan",
     "familyExamplesPage": {
-      "stage": "public_noindex",
+      "stage": "indexed",
       "showInNav": true,
       "publishedModelSlugs": [
         "happywan",

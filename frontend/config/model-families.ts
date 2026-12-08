@@ -203,7 +203,7 @@ const MODEL_FAMILY_SOURCES = [
     routeAliases: ['happywan-prime'],
     prefixes: ['happywan', 'alibaba/happy-wan'],
     examplesPage: {
-      stage: 'public_noindex',
+      stage: 'indexed',
       showInNav: true,
     },
   },

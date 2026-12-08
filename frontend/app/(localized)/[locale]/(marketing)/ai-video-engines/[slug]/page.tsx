@@ -19,7 +19,7 @@ import { buildRelatedComparisonLinks } from './_lib/compare-page-related-links';
 import { loadComparePageData } from './_lib/compare-page-route-data';
 import { buildCompareBreadcrumbJsonLd, buildCompareWebPageJsonLd } from './_lib/compare-page-schema';
 import { buildComparisonMetrics } from './_lib/compare-page-scorecard';
-import { getComparisonLaunchReview } from './_lib/compare-score-copy';
+import { getComparisonLaunchReview, getLaunchCapabilityScoreboard } from './_lib/compare-score-copy';
 import { buildCompareSpecRows } from './_lib/compare-page-spec-rows';
 import {
   getCanonicalCompareSlug,
@@ -82,7 +82,11 @@ export default async function CompareDetailPage(
   const compareBase = COMPARE_SLUG_MAP[activeLocale] ?? COMPARE_SLUG_MAP.en ?? 'ai-video-engines';
   const compareHubHref = `${localePrefix}/${compareBase}`.replace(/\/{2,}/g, '/');
   const canonicalSlug = canonicalInfo.canonicalSlug;
-  const pageOverride = getComparePageOverride(activeLocale, canonicalSlug);
+  const authoredOverride = getComparePageOverride(activeLocale, canonicalSlug);
+  const launchReview = getComparisonLaunchReview(resolved.left.modelSlug, resolved.right.modelSlug);
+  const pageOverride = launchReview && !authoredOverride?.capabilityScoreboard
+    ? { ...authoredOverride, capabilityScoreboard: getLaunchCapabilityScoreboard(activeLocale) }
+    : authoredOverride;
   const compareHubCanonicalUrl = buildMetadataUrls(activeLocale, undefined, { englishPath: '/ai-video-engines' }).canonical;
   const comparisonCanonicalUrl = buildMetadataUrls(activeLocale, undefined, {
     englishPath: `/ai-video-engines/${canonicalSlug}`,

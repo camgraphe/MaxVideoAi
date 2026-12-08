@@ -63,6 +63,7 @@ export type ModelsCatalogTopPick = {
   score: number | null;
   scoreReviewLabel?: string | null;
   scoreReviewDisclosure?: string | null;
+  launchReview?: ModelGalleryCard['launchReview'];
   icon: LucideIcon;
   href: LocalizedLinkHref;
 };
@@ -97,7 +98,7 @@ export type ModelsCatalogDecisionData = {
   faqItems: Array<{ question: string; answer: string }>;
 };
 
-export type ModelsCatalogHeroCard = Pick<ModelGalleryCard, 'id' | 'label' | 'overallScore' | 'scoreReview' | 'href'>;
+export type ModelsCatalogHeroCard = Pick<ModelGalleryCard, 'id' | 'label' | 'overallScore' | 'scoreReview' | 'launchReview' | 'href'>;
 
 function cardMap<Card extends ModelsCatalogHeroCard>(cards: Card[]) {
   return new Map(cards.map((card) => [card.id, card]));
@@ -429,6 +430,7 @@ export function buildModelsCatalogHeroData({ activeLocale, cards }: {
         score: card.overallScore ?? null,
         scoreReviewLabel: card.scoreReview ? getBenchmarkScoreReviewCopy(activeLocale).label : null,
         scoreReviewDisclosure: card.scoreReview?.disclosure[activeLocale] ?? null,
+        launchReview: card.launchReview,
         icon: topPickIcons[index] ?? Trophy,
         href: card.href,
       };

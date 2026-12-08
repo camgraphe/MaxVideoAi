@@ -55,7 +55,7 @@ export default async function AiVideoEnginesPage() {
   const bestForCta = getBestForCta(locale);
   const engines = getHubEngines();
   const enginesWithWaitlist = getHubEngines({ includeLimited: true, includeWaitlist: true });
-  const { scores: scoreMap, reviews: scoreReviews } = await loadHubEngineScoreData();
+  const { scores: scoreMap, reviews: scoreReviews, launchScores } = await loadHubEngineScoreData(locale);
   const enginesBySlug = new Map(engines.map((engine) => [engine.modelSlug, engine]));
   const isIndexablePair = (slug: string) => isComparisonIndexable(locale, slug);
 
@@ -145,6 +145,7 @@ export default async function AiVideoEnginesPage() {
                 defaultLeft="seedance-2-5"
                 defaultRight="kling-v4"
                 engineMetaBySlug={engineMetaBySlug}
+                launchScores={launchScores}
                 labels={copy.hero.compareNow}
                 embedded
                 className="p-0"

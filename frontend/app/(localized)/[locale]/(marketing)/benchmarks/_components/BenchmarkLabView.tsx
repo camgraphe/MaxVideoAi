@@ -1,6 +1,7 @@
 import { ArrowRight, Clock3, Database, FlaskConical, Gauge, ShieldCheck } from 'lucide-react';
 import { UIIcon } from '@/components/ui/UIIcon';
 import type { AppLocale } from '@/i18n/locales';
+import { getBenchmarkLaunchReviewCopy } from '@/lib/benchmark-launch-reviews';
 import type { ResolvedEditorialProfile } from '@/lib/editorial/profile';
 import { localeRegions } from '@/i18n/locales';
 import { Link, type LocalizedLinkHref } from '@/i18n/navigation';
@@ -81,7 +82,7 @@ export function BenchmarkLabView({ copy, data, editorialProfile, locale }: Bench
           <article className="flex min-h-[170px] flex-col rounded-[22px] border border-hairline bg-surface/75 p-5 shadow-sm sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <span className="grid h-10 w-10 place-items-center rounded-xl border border-hairline bg-bg text-brand"><UIIcon icon={Gauge} size={19} /></span>
-              <span className="text-2xl font-semibold tabular-nums tracking-[-0.04em] text-text-primary">{number.format(data.scores.length)}</span>
+              <span className="text-2xl font-semibold tabular-nums tracking-[-0.04em] text-text-primary">{number.format(data.scores.length + data.launchScores.length)}</span>
             </div>
             <h2 className="mt-7 text-base font-semibold text-text-primary">{copy.evidence[0]?.title}</h2>
             <p className="mt-2 text-sm leading-6 text-text-secondary">{copy.evidence[0]?.body}</p>
@@ -109,6 +110,12 @@ export function BenchmarkLabView({ copy, data, editorialProfile, locale }: Bench
               <p className={sectionIntroClassName}>{copy.scores.intro}</p>
             </div>
           </div>
+          {data.launchScores.length ? (
+            <div className="mb-8">
+              <h3 className="mb-3 text-lg font-semibold text-text-primary">{getBenchmarkLaunchReviewCopy(locale).section}</h3>
+              <BenchmarkScoreTable copy={copy} locale={locale} rows={data.launchScores} />
+            </div>
+          ) : null}
           <BenchmarkScoreTable copy={copy} locale={locale} rows={data.scores} />
         </section>
 
