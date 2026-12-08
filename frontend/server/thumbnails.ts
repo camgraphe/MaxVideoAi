@@ -6,6 +6,7 @@ import path from 'node:path';
 
 import { uploadImageToStorage, type UploadResult } from '@/server/storage';
 import { PRIVATE_DERIVATIVE_WRITE, readVideoDerivativeSource } from './video-derivative-source';
+import { privateVideoDerivativeWriteOptions } from './owned-private-video-output';
 import { normalizeMediaUrl } from '@/lib/media';
 import { ensureExecutableFfmpegPath } from '@/server/ffmpeg-runtime';
 
@@ -165,6 +166,7 @@ async function captureThumbnailFromVideo(params: {
       prefix: 'renders',
       fileName: `${params.jobId}.jpg`,
       ...(source.privateRead || params.privateOutput ? PRIVATE_DERIVATIVE_WRITE : {}),
+      ...privateVideoDerivativeWriteOptions(params.videoUrl, params.userId),
     });
     return upload;
   } finally {

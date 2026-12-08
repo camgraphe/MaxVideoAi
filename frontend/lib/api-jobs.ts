@@ -10,6 +10,7 @@ import {
   jobHasRenderableMedia,
   type JobStatusResult,
 } from '@/lib/api-job-status';
+import { jobMediaReadAccessFields, mediaReadAccessFields } from '@/lib/library-media-access';
 import { createJobStatusPollingOwner } from './job-status-polling';
 import type { JobSurface } from '@/types/billing';
 import type { Job, JobsPage } from '@/types/jobs';
@@ -242,8 +243,12 @@ export function useInfiniteJobs(pageSize = 12, options?: JobsFeedOptions) {
                   ? Math.max(0, Math.min(100, detail.progress))
                   : undefined;
               if (isStaleGenerationUpdate(job, detail)) return job;
+              const access = jobMediaReadAccessFields(detail) ?? (detail.videoUrl && detail.videoUrl !== job.videoUrl
+                ? { ...mediaReadAccessFields({}), lastFrameReadAccess: undefined }
+                : undefined);
               const next = {
                 ...job,
+                ...access,
                 status: detail.status ?? job.status,
                 progress:
                   typeof progressFromDetail === 'number' && Number.isFinite(progressFromDetail)

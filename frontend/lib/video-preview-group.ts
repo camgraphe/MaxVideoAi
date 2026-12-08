@@ -1,3 +1,4 @@
+import type { JobMediaReadAccess } from '@/lib/media-read-access';
 import type { GenerationObservation } from '@/lib/generation-observation';
 import type { PublicKeyframeRecipe } from '@/lib/public-keyframe-demo';
 import type { VideoOperation } from '@/lib/video-operation';
@@ -5,6 +6,7 @@ import type { Mode } from '@/types/engines';
 import type { ResultProvider, VideoGroup, VideoItem } from '@/types/video-groups';
 
 export type SharedVideoPreview = {
+  mediaReadAccess?: JobMediaReadAccess;
   recreationSnapshot?: unknown;
   keyframeRecipe?: PublicKeyframeRecipe | null;
   playbackVideoUrl?: string;
@@ -29,6 +31,7 @@ export type SharedVideoPreview = {
 };
 
 export type SelectedVideoPreview = {
+  mediaReadAccess?: JobMediaReadAccess;
   playbackVideoUrl?: string;
   lastFrameUrl?: string;
   startedAt?: number;
@@ -69,6 +72,7 @@ export function mapSharedVideoToGroup(video: SharedVideoPreview, provider: Resul
   const url = video.videoUrl ?? video.thumbUrl ?? '';
   const item: VideoItem = {
     id: video.id,
+    mediaReadAccess: video.mediaReadAccess,
     url,
     previewUrl: video.previewVideoUrl,
     playbackVideoUrl: video.playbackVideoUrl,
@@ -111,6 +115,7 @@ export function mapSelectedPreviewToGroup(
   const status = preview.status === 'failed' ? 'error' : preview.status === 'pending' ? 'loading' : 'ready';
   const item: VideoItem = {
     id: itemId,
+    mediaReadAccess: preview.mediaReadAccess,
     url,
     previewUrl: preview.previewVideoUrl,
     playbackVideoUrl: preview.playbackVideoUrl,

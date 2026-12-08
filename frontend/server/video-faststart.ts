@@ -11,6 +11,7 @@ import { normalizeMediaUrl } from '@/lib/media';
 import { ensureExecutableFfmpegPath } from '@/server/ffmpeg-runtime';
 import { isStorageConfigured, uploadFileBuffer } from '@/server/storage';
 import { copyProviderVideoOriginal } from './provider-video-original-copy';
+import { ownedPrivateVideoWriteOptions } from './owned-private-video-output';
 import { existingWanRecoveredVideo, storeWanRecoveredVideo } from './wan-recovered-video-storage';
 
 type EnsureFastStartVideoOptions = {
@@ -18,6 +19,7 @@ type EnsureFastStartVideoOptions = {
   userId?: string | null;
   videoUrl: string;
   idempotentOutput?: boolean;
+  ownedPrivateOutput?: boolean;
   onVideoMediaFacts?: (facts: GeneratedVideoFacts) => void;
 };
 
@@ -30,6 +32,7 @@ export type EnsureFastStartVideoDependencies = {
   ensureExecutableFfmpegPathFn?: typeof ensureExecutableFfmpegPath;
   runFastStartFn?: typeof runFastStart;
   uploadFileBufferFn?: typeof uploadFileBuffer;
+  copyProviderVideoOriginalFn?: typeof copyProviderVideoOriginal;
 };
 
 const requireForRuntime = createRequire(import.meta.url);
@@ -53,10 +56,6 @@ function getFfmpegPath(): string | null {
   }
   ffmpegPathResolved = true;
   return resolvedFfmpegPath;
-}
-
-function isDisabled(): boolean {
-  return process.env.DISABLE_VIDEO_FASTSTART === '1' || process.env.NEXT_PHASE === 'phase-production-build';
 }
 
 function getMaxBytes(): number {
@@ -115,8 +114,11 @@ export async function ensureFastStartVideo(
   const runFastStartFn = dependencies.runFastStartFn ?? runFastStart;
   const uploadFileBufferFn = dependencies.uploadFileBufferFn ?? uploadFileBuffer;
   const sourceUrl = normalizeMediaUrl(options.videoUrl) ?? options.videoUrl;
+  const remuxDisabled = process.env.DISABLE_VIDEO_FASTSTART === '1';
   if (!options.jobId || !/^https?:\/\//i.test(sourceUrl)) return null;
-  if (isDisabled() || !isStorageConfiguredFn() || isStorageUrlFn(sourceUrl)) return null;
+  if (options.ownedPrivateOutput && (!options.userId || options.idempotentOutput)) return null;
+  if (process.env.NEXT_PHASE === 'phase-production-build' || (remuxDisabled && !options.ownedPrivateOutput)
+    || !isStorageConfiguredFn() || isStorageUrlFn(sourceUrl)) return null;
 
   if (options.idempotentOutput) {
     // A previous copy can be durable even if the database completion or storage acknowledgement failed.
@@ -127,8 +129,8 @@ export async function ensureFastStartVideo(
       return null;
     }
   }
-  const ffmpegPath = getFfmpegPathFn();
-  if (!ffmpegPath && !options.idempotentOutput) return null;
+  const ffmpegPath = remuxDisabled ? null : getFfmpegPathFn();
+  if (!ffmpegPath && !options.idempotentOutput && !options.ownedPrivateOutput) return null;
 
   const controller = new AbortController();
   let headerTimeout: ReturnType<typeof setTimeout> | null = setTimeout(
@@ -154,14 +156,14 @@ export async function ensureFastStartVideo(
     const maxBytes = getMaxBytes();
     if (!ffmpegPath || !lengthHeader || !Number.isFinite(Number(lengthHeader)) || Number(lengthHeader) > maxBytes) {
       bodyTimeout = setTimeout(() => controller.abort(), DOWNLOAD_BODY_TIMEOUT_MS);
-      return await copyProviderVideoOriginal(response, options);
+      return await (dependencies.copyProviderVideoOriginalFn ?? copyProviderVideoOriginal)(response, options);
     }
 
     bodyTimeout = setTimeout(() => controller.abort(), DOWNLOAD_BODY_TIMEOUT_MS);
     const buffer = Buffer.from(await response.arrayBuffer());
     clearTimeout(bodyTimeout);
     bodyTimeout = null;
-    if (options.idempotentOutput && buffer.length !== Number(lengthHeader)) return null;
+    if ((options.idempotentOutput || options.ownedPrivateOutput) && buffer.length !== Number(lengthHeader)) return null;
     if (!buffer.length || buffer.length > maxBytes) {
       console.warn('[video-faststart] downloaded source too large or empty', {
         jobId: options.jobId,
@@ -189,6 +191,7 @@ export async function ensureFastStartVideo(
         prefix: 'renders',
         fileName: `${options.jobId}-faststart.mp4`,
         cacheControl: 'public, max-age=5184000, immutable',
+        ...(options.ownedPrivateOutput ? ownedPrivateVideoWriteOptions(options.userId) : {}),
       });
     const uploadedUrl = normalizeMediaUrl(upload.url) ?? upload.url;
     if (options.userId && options.onVideoMediaFacts && (!('created' in upload) || upload.created)) {

@@ -6,6 +6,7 @@ import path from 'node:path';
 
 import { query } from '@/lib/db';
 import { PRIVATE_DERIVATIVE_WRITE, readVideoDerivativeSource } from './video-derivative-source';
+import { privateVideoDerivativeWriteOptions } from './owned-private-video-output';
 import { normalizeMediaUrl } from '@/lib/media';
 import { ensureExecutableFfmpegPath } from '@/server/ffmpeg-runtime';
 import { isStorageConfigured, uploadFileBuffer } from '@/server/storage';
@@ -172,6 +173,7 @@ export async function ensureJobKeyframes(options: EnsureJobKeyframesOptions): Pr
         prefix: 'renders/keyframes',
         fileName: `${options.jobId}-${spec.fileName}`,
         ...(source.privateRead || options.privateOutput ? PRIVATE_DERIVATIVE_WRITE : { cacheControl: KEYFRAME_CACHE_CONTROL }),
+        ...privateVideoDerivativeWriteOptions(options.videoUrl, options.userId),
       });
       result[spec.key] = normalizeMediaUrl(upload.url) ?? upload.url;
     }

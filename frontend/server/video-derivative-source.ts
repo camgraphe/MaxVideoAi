@@ -16,14 +16,14 @@ function derivativeSource(url: string, userId?: string | null) {
 }
 
 /** Keep range reads available to ffprobe without ever persisting the short-lived GET URL. */
-export async function probeVideoDerivativeDimensions(
+export async function probeVideoDerivativeSource<T>(
   url: string,
   userId: string | null,
-  probe: (url: string) => Promise<{ width: number; height: number } | null>,
+  probe: (url: string) => Promise<T | null>,
 ) {
   const source = derivativeSource(url, userId);
   const measured = await probe(source.url);
-  if (measured || !source.ownedKey) return measured;
+  if (measured !== null || !source.ownedKey) return measured;
   return probe(await createSignedDownloadUrl(source.ownedKey, { expiresInSeconds: 300 }));
 }
 

@@ -1,9 +1,11 @@
+import type { JobMediaReadAccess } from '@/lib/media-read-access';
 import type { CustomerPricingSnapshot } from '@/lib/customer-pricing-snapshot';
 import { normalizeGenerationObservation, type GenerationObservation } from '@/lib/generation-observation';
 import { isPlaceholderMediaUrl } from '@/lib/media';
 import type { PreflightResponse } from '@/types/engines';
 
 export type LocalRender = {
+  mediaReadAccess?: JobMediaReadAccess;
   localKey: string;
   batchId: string;
   iterationIndex: number;

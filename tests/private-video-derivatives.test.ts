@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import test from 'node:test';
@@ -7,26 +8,30 @@ import test from 'node:test';
 test('private video derivatives use the job owner and persist only durable URLs', async t => {
   const bucket = 'video-derivatives-test';
   const originalPath = `/${bucket}/renders/owner/original.mp4`;
+  const ownerHash = createHash('sha256').update('owner').digest('hex').slice(0, 32);
+  const ownedPath = `/${bucket}/editorial/drafts/owned-media/by-content/${ownerHash}/`;
+  const ownedOriginalPath = ownedPath + 'original.mp4';
   const original = readFileSync('frontend/public/media/mcp/project-demo/watch-wan-3-prime-scroll.mp4');
   const reads: Array<{ path: string; signed: boolean }> = [];
-  const writes: Array<{ mime: string; bytes: number; cache?: string; acl?: string }> = [];
+  const writes: Array<{ path: string; mime: string; bytes: number; cache?: string; acl?: string }> = [];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url!, 'http://localhost');
     if (req.method === 'PUT') {
-      if (!req.headers.authorization || !url.pathname.startsWith(`/${bucket}/renders/`)) {
+      if (!req.headers.authorization || (!url.pathname.startsWith(`/${bucket}/renders/`) && !url.pathname.startsWith(ownedPath))) {
         res.writeHead(403).end();
         return;
       }
       let bytes = 0;
       for await (const chunk of req) bytes += chunk.length;
-      writes.push({ mime: req.headers['content-type']!, bytes,
+      writes.push({ path: url.pathname, mime: req.headers['content-type']!,
+        bytes: Number(req.headers['x-amz-decoded-content-length']) || bytes,
         cache: req.headers['cache-control'], acl: req.headers['x-amz-acl'] as string | undefined });
       res.writeHead(200, { etag: '"test"' }).end();
       return;
     }
     const signed = url.searchParams.has('X-Amz-Signature');
     reads.push({ path: url.pathname, signed });
-    if (url.pathname !== '/provider.mp4' && (url.pathname !== originalPath || !signed)) {
+    if (url.pathname !== '/provider.mp4' && (!signed || ![originalPath, ownedOriginalPath].includes(url.pathname))) {
       res.writeHead(403).end();
       return;
     }
@@ -51,9 +56,12 @@ test('private video derivatives use the job owner and persist only durable URLs'
   const { ensureJobThumbnail } = await import('../frontend/server/thumbnails');
   const { ensureJobPreviewVideo } = await import('../frontend/server/video-preview');
   const { ensureJobKeyframes } = await import('../frontend/server/video-keyframes');
+  const { ensureFastStartVideo } = await import('../frontend/server/video-faststart');
+  const { isOwnedPrivateVideoOutput } = await import('../frontend/server/owned-private-video-output');
   const { readVideoDerivativeSource } = await import('../frontend/server/video-derivative-source');
-  const { detectVideoDimensions } = await import('../frontend/server/media/detect-has-audio');
+  const { detectHasAudioStream, detectVideoDimensions } = await import('../frontend/server/media/detect-has-audio');
   const canonical = base + originalPath;
+  const ownedOriginal = base + ownedOriginalPath;
   const options = { userId: 'owner', jobId: 'job', videoUrl: canonical, durationSec: 6 };
   for (const [name, thumbSource, finalSource] of [
     ['private sources', canonical, canonical],
@@ -81,6 +89,37 @@ test('private video derivatives use the job owner and persist only durable URLs'
     assert.deepEqual(await ensureJobKeyframes({ ...options, existingKeyframeUrls: frames }), frames);
     assert.equal(reads.length, readCount);
     assert.equal(writes.length, 5);
+  });
+
+  await t.test('private HappyWan original and all display derivatives share the protected owner directory', async () => {
+    reads.length = 0;
+    writes.length = 0;
+    const source = { ...options, videoUrl: base + '/provider.mp4', ownedPrivateOutput: true };
+    const mockProvider = { isStorageUrlFn: () => false };
+    const remux = await ensureFastStartVideo(source, mockProvider);
+    const directCopy = await ensureFastStartVideo(source, { ...mockProvider, getFfmpegPathFn: () => null });
+    const output = { ...options, videoUrl: ownedOriginal, privateOutput: true };
+    assert.equal(typeof await detectHasAudioStream(ownedOriginal, { userId: 'owner' }), 'boolean');
+    const thumb = await ensureJobThumbnail(output);
+    const preview = await ensureJobPreviewVideo(output);
+    const frames = await ensureJobKeyframes(output);
+    for (const url of [remux, directCopy, thumb, preview, frames?.start, frames?.middle, frames?.end]) {
+      assert.ok(url?.startsWith(base + ownedPath));
+      assert.ok(isOwnedPrivateVideoOutput(url, 'owner'));
+      assert.ok(!isOwnedPrivateVideoOutput(url, 'other'));
+      assert.ok(!isOwnedPrivateVideoOutput(url + '?X-Amz-Signature=temporary', 'owner'));
+    }
+    assert.equal(writes.length, 7);
+    assert.equal(writes[1].bytes, original.length);
+    assert.equal(writes.filter(write => write.mime === 'image/jpeg').length, 4);
+    assert.ok(writes.every(write => write.path.startsWith(ownedPath) && !write.acl && write.cache === 'private, no-store'));
+    assert.ok(reads.some(read => read.path === ownedOriginalPath && read.signed));
+
+    writes.length = 0;
+    assert.equal(await ensureJobThumbnail({ ...output, userId: 'other' }), null);
+    assert.equal(await ensureJobPreviewVideo({ ...output, userId: 'other' }), null);
+    assert.equal(await ensureJobKeyframes({ ...output, userId: 'other' }), null);
+    assert.equal(writes.length, 0);
   });
 
   await t.test('a refused original cannot supply another owner or anonymous readers with a grant', async () => {

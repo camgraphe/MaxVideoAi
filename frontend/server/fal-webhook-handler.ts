@@ -12,6 +12,7 @@ import { normalizeMediaUrl } from '@/lib/media';
 import { resolveFalModelId } from '@/lib/fal-catalog';
 import { getFalClient } from '@/lib/fal-client';
 import { ensureJobThumbnail, isPlaceholderThumbnail } from '@/server/thumbnails';
+import { isOwnedPrivateVideoOutput, requiresPrivateHappyWanOutput } from '@/server/owned-private-video-output';
 import { ensureFastStartVideo } from '@/server/video-faststart';
 import { generateAndPersistJobKeyframes } from '@/server/video-keyframes';
 import { generateAndPersistJobPreviewVideo } from '@/server/video-preview';
@@ -155,6 +156,8 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   const upscaleToolMediaType = effectiveEngineId ? getUpscaleToolMediaType(effectiveEngineId) : null;
   const isImageEngine = inferredEngine?.category === 'image' || upscaleToolMediaType === 'image';
   const isKlingImage = isKlingImageV4EngineId(effectiveEngineId);
+  const ownedPrivateOutput = requiresPrivateHappyWanOutput(effectiveEngineId, job.visibility === 'private');
+  const protectNewOutput = ownedPrivateOutput && job.status !== 'completed';
   if (isKlingImage && ['completed', 'failed'].includes(job.status)) return;
 
   let finalPayload = payload.payload ?? payload.result ?? payload.response ?? payload.data ?? null;
@@ -213,7 +216,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
 
   if (
     nextStatus === 'completed' &&
-    (!nextVideoUrl || !nextThumbUrl) &&
+    (ownedPrivateOutput ? protectNewOutput && !nextVideoUrl : !nextVideoUrl || !nextThumbUrl) &&
     requestId &&
     effectiveEngineId &&
     effectiveEngineId !== 'fal-unknown'
@@ -280,14 +283,16 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
       return;
     }
   }
-  let resolvedThumbUrl = !isImageEngine && isPlaceholderThumbnail(nextThumbUrl) && !isPlaceholderThumbnail(job.thumb_url)
+  let resolvedThumbUrl = protectNewOutput
+    ? [nextThumbUrl, job.thumb_url].find(url => isOwnedPrivateVideoOutput(url, job.user_id)) ?? null
+    : !isImageEngine && isPlaceholderThumbnail(nextThumbUrl) && !isPlaceholderThumbnail(job.thumb_url)
     ? job.thumb_url
     : nextThumbUrl ?? job.thumb_url;
   if (!resolvedThumbUrl) {
     resolvedThumbUrl = fallbackThumbnail(job.aspect_ratio);
   }
   if (
-    rawVideoSource &&
+    !protectNewOutput && rawVideoSource &&
     typeof rawVideoSource === 'string' &&
     /^https?:\/\//i.test(rawVideoSource) &&
     isPlaceholderThumbnail(resolvedThumbUrl)
@@ -306,9 +311,18 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   }
 
   let finalVideoUrl = nextVideoUrl ?? job.video_url;
-  if (finalVideoUrl && !isImageEngine && nextStatus === 'completed') {
+  if (ownedPrivateOutput && job.status === 'completed') {
+    finalVideoUrl = job.video_url;
+    resolvedThumbUrl = job.thumb_url ?? fallbackThumbnail(job.aspect_ratio);
+  }
+  if (protectNewOutput && nextStatus !== 'completed') {
+    finalVideoUrl = null;
+  }
+  const alreadyPrivate = ownedPrivateOutput && isOwnedPrivateVideoOutput(finalVideoUrl, job.user_id);
+  if (finalVideoUrl && !isImageEngine && nextStatus === 'completed' && !alreadyPrivate
+    && (!ownedPrivateOutput || protectNewOutput)) {
     const sourceBeforeCopy = finalVideoUrl;
-    const strictCopyRequired =
+    const strictCopyRequired = protectNewOutput ||
       shouldFailVideoJobOnProviderCopyMiss({
         provider: 'fal',
         sourceUrl: sourceBeforeCopy,
@@ -318,7 +332,6 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     if (strictCopyRequired && !isProviderVideoCopyRetryDue(getProviderVideoCopyState(job.settings_snapshot))) {
       providerVideoCopyDeferred = true;
       finalVideoUrl = null;
-      nextVideoUrl = null;
       nextStatus = 'processing';
       nextProgress = 90;
       nextMessage = PROVIDER_VIDEO_COPY_RETRY_MESSAGE;
@@ -326,18 +339,16 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
       const fastStartVideo = await ensureFastStartVideo({
         jobId: job.job_id,
         userId: job.user_id ?? undefined,
+        ownedPrivateOutput: protectNewOutput,
         videoUrl: finalVideoUrl, onVideoMediaFacts: (facts) => { videoMediaFacts = facts; },
       });
-      if (fastStartVideo) {
+      if (fastStartVideo && (!protectNewOutput || isOwnedPrivateVideoOutput(fastStartVideo, job.user_id))) {
         finalVideoUrl = fastStartVideo;
-        nextVideoUrl = fastStartVideo;
       } else if (job.status === 'completed') {
         finalVideoUrl = job.video_url;
-        nextVideoUrl = job.video_url;
       } else if (strictCopyRequired) {
         providerVideoCopyFailed = true;
         finalVideoUrl = null;
-        nextVideoUrl = null;
       }
     }
   }
@@ -345,7 +356,7 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
     finalVideoUrl &&
     !isImageEngine &&
     isPlaceholderThumbnail(resolvedThumbUrl) &&
-    finalVideoUrl !== rawVideoSource
+    (protectNewOutput || finalVideoUrl !== rawVideoSource)
   ) {
     const generatedThumb = await ensureJobThumbnail({
       jobId: job.job_id,
@@ -418,7 +429,9 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
   const measuredVideo = readGeneratedVideoFacts(videoMediaFacts, finalVideoUrl ?? '');
   const measuredHasAudio = measuredVideo?.hasAudio ?? (measuredVideo?.audioDurationSec != null ? true : null);
   const detectedHasAudio = shouldClearVideo || isImageEngine ? false : measuredHasAudio ??
-    (finalVideoUrl && (!job.has_audio || finalVideoUrl !== job.video_url) ? await detectHasAudioStream(finalVideoUrl) : null);
+    (finalVideoUrl && (!job.has_audio || finalVideoUrl !== job.video_url)
+      ? await detectHasAudioStream(finalVideoUrl, { userId: job.user_id })
+      : null);
 
   let detectedAspectRatio: string | null = null;
   let detectedDimensions: { width: number; height: number } | null = null;
@@ -525,6 +538,8 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
          updated_at = NOW()
      WHERE job_id = $1
        ${isKlingImage ? "AND status NOT IN ('completed','failed') AND (provider_job_id IS NULL OR provider_job_id = $8)" : ''}
+       AND (NOT $18::boolean OR status IS DISTINCT FROM 'completed')
+       AND (NOT $19::boolean OR video_url IS NOT DISTINCT FROM $20::text)
        AND NOT (status = 'completed' AND $2 <> 'completed')
        AND NOT (status = 'failed' AND $2 IN ('pending','queued','running','processing'))
      RETURNING job_id`,
@@ -546,6 +561,9 @@ export async function updateJobFromFalWebhook(rawPayload: unknown, copiedVideoFa
       renderIdsJson,
       heroRenderId,
       providerVideoCopyStateJson,
+      protectNewOutput,
+      ownedPrivateOutput && job.status === 'completed',
+      job.video_url,
     ]
   );
   const applied = shouldAutoRefundFailure

@@ -1,3 +1,6 @@
+import { isEditorialOwnedMediaUrl } from '@/lib/media-read-access';
+import { applyOutputsToJobPayload, listJobOutputsByJobIds } from '@/server/media-library/job-outputs';
+import { projectOwnedJobVideoReadAccess } from '@/server/media-library/job-video-read-access';
 import { isUserAdmin } from '@/server/admin';
 import { NextRequest, NextResponse } from 'next/server';
 import { isDatabaseConfigured } from '@/lib/db';
@@ -30,7 +33,7 @@ export async function GET(_req: NextRequest, props: RouteParams) {
 
   try {
     let video = await getVideoById(videoId);
-    const viewerId = video?.visibility === 'public' ? null : (await getRouteAuthContext(_req)).userId;
+    const viewerId = video?.visibility === 'public' && !isEditorialOwnedMediaUrl(video.videoUrl) ? null : (await getRouteAuthContext(_req)).userId;
     const adminCopy = Boolean(video?.recreationSnapshot && viewerId && await isUserAdmin(viewerId));
     if (!video || (video.recreationSnapshot && video.visibility === 'private' && !adminCopy)) {
       // Retiring a site publication must not remove its owner's personal reuse link,
@@ -40,6 +43,16 @@ export async function GET(_req: NextRequest, props: RouteParams) {
     }
     if (!video || (!adminCopy && !canReadVideo(video, viewerId))) {
       return privateJson({ ok: false, error: 'Not found' }, 404);
+    }
+    if (isEditorialOwnedMediaUrl(video.videoUrl)) {
+      if (!viewerId || viewerId !== video.userId) return privateJson({ ok: false, error: 'Not found' }, 404);
+      const outputMap = await listJobOutputsByJobIds([video.id], { userId: viewerId, ensureSchema: false });
+      const outputs = outputMap.get(video.id);
+      const { jobId, ...projected } = applyOutputsToJobPayload({
+        ...video, jobId: video.id, playbackVideoUrl: undefined as string | undefined, lastFrameUrl: undefined as string | undefined,
+      }, outputs);
+      const mediaReadAccess = await projectOwnedJobVideoReadAccess(viewerId, { ...projected, jobId }, outputs);
+      return privateJson({ ok: true, video: { ...projected, mediaReadAccess } });
     }
     const keyframeRecipe = !video.recreationSnapshot && video.visibility === 'public'
       ? await loadPublicKeyframeRecipeForVideo(video.id, video.engineId) : null;

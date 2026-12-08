@@ -1,8 +1,10 @@
+import type { JobMediaReadAccess } from '@/lib/media-read-access';
 export type ResultProvider = 'test' | 'fal';
 
 export type VideoAspect = '16:9' | '1:1' | '9:16';
 
 export interface VideoItem {
+  mediaReadAccess?: JobMediaReadAccess;
   id: string;
   url: string;
   previewUrl?: string;

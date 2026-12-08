@@ -1,6 +1,7 @@
 'use client';
 
 import { useLibraryDisplayAccess } from '@/hooks/useLibraryMediaAccess';
+import { isEditorialOwnedMediaUrl, mediaDisplayUrl } from '@/lib/media-read-access';
 import { useState } from 'react';
 import type { LibraryImageMedia } from '@/lib/library-image';
 
@@ -12,11 +13,12 @@ export function LibraryImageThumbnail({ asset, alt = '', className, posterOnly =
   posterOnly?: boolean;
   originalOnly?: boolean;
 }) {
-  const { access, refresh, retired } = useLibraryDisplayAccess(asset, false);
+  const protectedPoster = isEditorialOwnedMediaUrl(asset.thumbUrl) && !asset.thumbnailAccessUrl;
+  const { access, refresh, retired } = useLibraryDisplayAccess(asset, protectedPoster);
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
-  const thumbnail = originalOnly ? null : access.thumbnailAccessUrl || asset.thumbUrl || null;
+  const thumbnail = originalOnly ? null : mediaDisplayUrl(asset.thumbUrl, access.thumbnailAccessUrl) || null;
   const availableThumbnail = thumbnail !== failedThumbnail ? thumbnail : null;
-  const displaySrc = posterOnly ? availableThumbnail : availableThumbnail ?? access.accessUrl ?? asset.url;
+  const displaySrc = posterOnly ? availableThumbnail : availableThumbnail ?? mediaDisplayUrl(asset.url, access.accessUrl);
   if (retired || !displaySrc) return null;
 
   return (

@@ -277,7 +277,7 @@ export async function detectMediaBufferDuration(
  * Run ffprobe against the provided video URL and detect if at least one audio stream exists.
  * Returns true/false when the probe succeeds, or null when probing fails (network issues, unsupported format, etc).
  */
-export async function detectHasAudioStream(videoUrl: string, options: DetectOptions = {}): Promise<boolean | null> {
+export async function detectHasAudioStream(videoUrl: string, options: DetectOptions & { userId?: string | null } = {}): Promise<boolean | null> {
   if (!ffprobe.path) {
     console.warn('[audio-detector] ffprobe binary not available.');
     return null;
@@ -287,6 +287,14 @@ export async function detectHasAudioStream(videoUrl: string, options: DetectOpti
   }
 
   const timeoutMs = options.timeoutMs ?? 12_000;
+  if ('userId' in options) {
+    const { probeVideoDerivativeSource } = await import('../video-derivative-source');
+    return probeVideoDerivativeSource(videoUrl, options.userId ?? null, url => probeAudioStream(url, timeoutMs)).catch(() => null);
+  }
+  return probeAudioStream(videoUrl, timeoutMs);
+}
+
+async function probeAudioStream(videoUrl: string, timeoutMs: number): Promise<boolean | null> {
   const args = [
     '-v',
     'error',
@@ -307,10 +315,8 @@ export async function detectHasAudioStream(videoUrl: string, options: DetectOpti
     }
     // ffprobe prints "audio" for each detected audio stream.
     return normalized.split(/\s+/).includes('audio');
-  } catch (error) {
-    const reason =
-      error instanceof Error && typeof error.message === 'string' ? error.message : 'unknown error running ffprobe';
-    console.warn('[audio-detector] ffprobe failed', { videoUrl, reason });
+  } catch {
+    // ffprobe errors may contain the private GET grant. Propagate only the missing measurement.
     return null;
   }
 }
@@ -333,8 +339,8 @@ export async function detectVideoDimensions(
 
   const timeoutMs = options.timeoutMs ?? 12_000;
   if ('userId' in options) {
-    const { probeVideoDerivativeDimensions } = await import('../video-derivative-source');
-    return probeVideoDerivativeDimensions(videoUrl, options.userId ?? null, url => probeVideoDimensions(url, timeoutMs)).catch(() => null);
+    const { probeVideoDerivativeSource } = await import('../video-derivative-source');
+    return probeVideoDerivativeSource(videoUrl, options.userId ?? null, url => probeVideoDimensions(url, timeoutMs)).catch(() => null);
   }
   return probeVideoDimensions(videoUrl, timeoutMs);
 }

@@ -1,10 +1,13 @@
+import { mergeJobMediaReadAccess } from '@/lib/library-media-access';
+import type { JobMediaReadAccess } from '@/lib/media-read-access';
 import { mergeVideoArtifactUrls } from '@/lib/generated-video-output-artifacts';
 import { isStaleGenerationUpdate, mergeGenerationObservation, type GenerationObservation } from '@/lib/generation-observation';
 import { isRefundedPaymentStatus } from '@/lib/gallery-retention';
 import type { SelectedVideoPreview } from '@/lib/video-preview-group';
 import { resolvePolledThumbUrl, type LocalRender } from './render-persistence';
 
-export type GenerationPollStatus = {
+export type GenerationPollStatus = JobMediaReadAccess & {
+  mediaReadAccess?: JobMediaReadAccess;
   status?: LocalRender['status'] | null;
   observation?: GenerationObservation;
   etaSource?: 'observed' | 'heuristic';
@@ -88,6 +91,7 @@ export function applyGenerationPollToRender(
     progress: projection.status.progress ?? render.progress,
     readyVideoUrl: projection.status.videoUrl ?? render.readyVideoUrl,
     videoUrl: projection.status.videoUrl ?? render.videoUrl ?? render.readyVideoUrl,
+    mediaReadAccess: mergeJobMediaReadAccess(render, projection.status),
     previewVideoUrl: projection.status.previewVideoUrl ?? render.previewVideoUrl,
     ...mergeVideoArtifactUrls(render, projection.status),
     thumbUrl: resolvePolledThumbUrl(render.thumbUrl, projection.status.thumbUrl),
@@ -117,6 +121,7 @@ export function applyGenerationPollToSelectedPreview(
     localKey: projection.localKey,
     progress: projection.status.progress ?? current.progress,
     videoUrl: projection.status.videoUrl ?? projection.targetReadyVideoUrl ?? current.videoUrl,
+    mediaReadAccess: mergeJobMediaReadAccess(current, projection.status),
     previewVideoUrl: projection.status.previewVideoUrl ?? current.previewVideoUrl,
     ...mergeVideoArtifactUrls(current, projection.status),
     thumbUrl: resolvePolledThumbUrl(current.thumbUrl, projection.status.thumbUrl),

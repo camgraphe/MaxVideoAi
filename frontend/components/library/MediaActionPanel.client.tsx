@@ -1,5 +1,6 @@
 'use client';
 import { useLibraryDisplayAccess } from '@/hooks/useLibraryMediaAccess';
+import { isEditorialOwnedMediaUrl, mediaDisplayUrl } from '@/lib/media-read-access';
 import { libraryOriginalAccessHref } from '@/lib/library-media-access';
 
 import { useState, type ReactNode, type Ref } from 'react';
@@ -36,11 +37,16 @@ export function MediaActionContent({ asset, locale, children, details }: { asset
   const labels = fr ? ['Partager', 'Copier le lien du média', 'Lien copié', 'Ouvrir l’original', 'Détails', 'Impossible de copier le lien.', 'Le lien original peut expirer.'] : es ? ['Compartir', 'Copiar enlace del medio', 'Enlace copiado', 'Abrir original', 'Detalles', 'No se pudo copiar el enlace.', 'El enlace original puede caducar.'] : ['Share', 'Copy media link', 'Link copied', 'Open original', 'Details', 'Unable to copy link.', 'The original link may expire.'];
   const name = recentMediaFilename(asset.url, asset.kind);
   const mediaAccess = useLibraryDisplayAccess(asset);
-  const originalReadUrl = mediaAccess.access.accessUrl ?? asset.url;
+  const isEditorialPrivate = isEditorialOwnedMediaUrl(asset.url);
+  const originalReadUrl = mediaDisplayUrl(asset.url, mediaAccess.access.accessUrl);
+  const filename = suggestDownloadFilename(asset.url, name);
+  const openHref = libraryOriginalAccessHref(asset, 'original') ?? originalReadUrl;
+  const downloadHref = libraryOriginalAccessHref(asset, 'download', filename) ?? (originalReadUrl && buildAppDownloadUrl(originalReadUrl, filename));
   const label = asset.name ?? meaningfulMediaLabel(asset.url, recentMediaCopy(locale)[asset.kind]);
   const share = async () => {
+    if (isEditorialPrivate) return;
     if (asset.kind === 'video') { setSharing(value => !value); return; }
-    if (typeof navigator.share !== 'function') { setSharing(value => !value); return; }
+    if (!originalReadUrl || typeof navigator.share !== 'function') { setSharing(value => !value); return; }
     try { await navigator.share({ title: label, url: originalReadUrl }); }
     catch (failure) { if (!(failure instanceof Error && failure.name === 'AbortError')) setSharing(true); }
   };
@@ -50,11 +56,11 @@ export function MediaActionContent({ asset, locale, children, details }: { asset
       <ProgressiveMediaReader asset={asset} locale={locale} label={label} />
       <p className="app-media-panel-filename">{[label, asset.width && asset.height ? `${asset.width} × ${asset.height}` : null, asset.durationSec ? `${asset.durationSec}s` : null].filter(Boolean).join(' · ')}</p>
       <div className="app-media-panel-transport">
-        <a href={libraryOriginalAccessHref(asset, 'download', suggestDownloadFilename(asset.url, name)) ?? buildAppDownloadUrl(originalReadUrl, suggestDownloadFilename(asset.url, name))}><Download size={16} aria-hidden />{copy.download}</a>
-        <button type="button" aria-expanded={sharing} onClick={() => void share()} data-analytics-event={sharing ? undefined : 'cta_click'} data-analytics-cta-name="video_share_open" data-analytics-cta-location="result_modal"><Share2 size={16} aria-hidden />{labels[0]}</button>
-        <a href={libraryOriginalAccessHref(asset, 'original') ?? originalReadUrl} target="_blank" rel="noreferrer" aria-label={labels[3]} title={labels[3]}><ExternalLink size={16} aria-hidden /></a>
+        {downloadHref ? <a href={downloadHref}><Download size={16} aria-hidden />{copy.download}</a> : null}
+        {!isEditorialPrivate ? <button type="button" aria-expanded={sharing} onClick={() => void share()} data-analytics-event={sharing ? undefined : 'cta_click'} data-analytics-cta-name="video_share_open" data-analytics-cta-location="result_modal"><Share2 size={16} aria-hidden />{labels[0]}</button> : null}
+        {openHref ? <a href={openHref} target="_blank" rel="noreferrer" aria-label={labels[3]} title={labels[3]}><ExternalLink size={16} aria-hidden /></a> : null}
       </div>
-      {sharing && asset.kind === 'video' ? <VideoSharePanel asset={asset} locale={locale} /> : sharing ? <div className="app-media-share">
+      {!isEditorialPrivate && sharing && asset.kind === 'video' ? <VideoSharePanel asset={asset} locale={locale} /> : !isEditorialPrivate && sharing && originalReadUrl ? <div className="app-media-share">
         <button type="button" onClick={async () => { const ok = await copyTextToClipboard(originalReadUrl); setCopied(ok); setError(!ok); }}>{copied ? <Check size={16} aria-hidden /> : <Link2 size={16} aria-hidden />}{copied ? labels[2] : labels[1]}</button>
         <small>{labels[6]}</small>
         {error ? <p role="alert">{labels[5]}</p> : null}

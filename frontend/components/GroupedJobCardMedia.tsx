@@ -6,7 +6,9 @@ import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GroupSummary } from '@/types/groups';
 import { AudioWaveformThumb } from '@/components/ui/AudioWaveformThumb';
-import { isPlaceholderMediaUrl } from '@/lib/media';
+import { useLibraryDisplayAccess } from '@/hooks/useLibraryMediaAccess';
+import { mediaDisplayUrl, type MediaReadAccess } from '@/lib/media-read-access';
+import { isPlaceholderMediaUrl, isSignedMediaUrl } from '@/lib/media';
 
 export const GROUPED_JOB_THUMB_SIZES = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 320px';
 
@@ -25,16 +27,17 @@ export function shouldWarmVisiblePreview(): boolean {
   return effectiveType !== 'slow-2g' && effectiveType !== '2g';
 }
 
-function ThumbImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
+function ThumbImage({ src, alt, className, onError }: { src: string; alt: string; className?: string; onError?: () => void }) {
   const baseClass = clsx('h-full w-full pointer-events-none', className);
-  if (src.startsWith('data:')) {
-    return <img src={src} alt={alt} className={baseClass} />;
+  if (src.startsWith('data:') || isSignedMediaUrl(src)) {
+    return <img src={src} alt={alt} className={baseClass} onError={onError} referrerPolicy="no-referrer" />;
   }
   return <Image src={src} alt={alt} fill className={baseClass} sizes={GROUPED_JOB_THUMB_SIZES} />;
 }
 
 export function GroupPreviewMedia({
   preview,
+  readAccess = {},
   audioUrl,
   audioLabel,
   shouldPlay,
@@ -42,17 +45,20 @@ export function GroupPreviewMedia({
   fit = 'contain',
 }: {
   preview: GroupSummary['previews'][number] | undefined;
+  readAccess?: MediaReadAccess;
   audioUrl?: string | null;
   audioLabel?: string | null;
   shouldPlay: boolean;
   shouldWarm: boolean;
   fit?: 'contain' | 'cover';
 }) {
-  const displayVideoUrl = preview?.previewVideoUrl ?? preview?.videoUrl ?? null;
-  const hasOptimizedPreview = Boolean(preview?.previewVideoUrl);
+  const { access, refresh, retired } = useLibraryDisplayAccess(readAccess);
+  const loopUrl = mediaDisplayUrl(preview?.previewVideoUrl, access.previewAccessUrl);
+  const displayVideoUrl = retired ? undefined : loopUrl ?? mediaDisplayUrl(preview?.videoUrl, access.accessUrl);
+  const hasOptimizedPreview = Boolean(loopUrl);
   const hasVideo = Boolean(displayVideoUrl);
   const hasAudioOnly = Boolean(audioUrl) && !hasVideo;
-  const thumbSrc = preview?.thumbUrl && !isPlaceholderMediaUrl(preview.thumbUrl) ? preview.thumbUrl : null;
+  const thumbSrc = retired || isPlaceholderMediaUrl(preview?.thumbUrl ?? '') ? undefined : mediaDisplayUrl(preview?.thumbUrl, access.thumbnailAccessUrl);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const videoReadyRef = useRef(false);
   const [videoReady, setVideoReady] = useState(false);
@@ -132,6 +138,7 @@ export function GroupPreviewMedia({
           <ThumbImage
             src={thumbSrc}
             alt=""
+            onError={() => { void refresh(); }}
             className={clsx(
               'absolute inset-0 transition-opacity duration-150 ease-out',
               fit === 'cover' ? 'object-cover scale-[1.06] transform-gpu' : 'object-contain',
@@ -154,6 +161,7 @@ export function GroupPreviewMedia({
           preload={shouldPlay || (shouldWarm && hasOptimizedPreview) ? 'auto' : 'none'}
           onLoadedData={handleLoadedData}
           onCanPlay={handleCanPlay}
+          onError={() => { void refresh(); }}
         />
       </div>
     );
@@ -174,6 +182,7 @@ export function GroupPreviewMedia({
         <ThumbImage
           src={thumbSrc}
           alt=""
+          onError={() => { void refresh(); }}
           className={fit === 'cover' ? 'object-cover scale-[1.06] transform-gpu' : 'object-contain'}
         />
       </div>

@@ -1,3 +1,4 @@
+import { mediaReadAccessFields } from '@/lib/library-media-access';
 import { imageDisplayFields } from '@/lib/image-display';
 import type { GroupSummary } from '@/types/groups';
 import type { AssetBrowserAsset } from './AssetLibraryBrowser';
@@ -16,8 +17,11 @@ export function galleryMediaAssets(group: GroupSummary, kind: 'image' | 'video' 
     const entry = kind === 'image' && imageIndex !== undefined ? member.job?.imageRenders?.[imageIndex] : undefined;
     const jobId = member.jobId ?? member.job?.jobId ?? group.id;
     const display = entry?.url === url ? imageDisplayFields(entry.imageDisplay, url, entry.previewUrl) : imageDisplayFields(member.imageDisplay, url, member.previewUrl);
-    const sourceOutputId = kind === 'image' ? member.sourceOutputId ?? (entry?.url === url ? entry.sourceOutputId : undefined) ?? (imageIndex !== undefined && storedImageUrl === url ? `${jobId}:image:${imageIndex}` : undefined) : undefined;
-    return [{ id: member.id, url, kind, ...display,
+    const videoAccess = kind === 'video' && member.mediaReadAccess ? mediaReadAccessFields(member.mediaReadAccess) : undefined;
+    const videoRef = videoAccess?.readAccessRef;
+    const sourceOutputId = kind === 'image' ? member.sourceOutputId ?? (entry?.url === url ? entry.sourceOutputId : undefined) ?? (imageIndex !== undefined && storedImageUrl === url ? `${jobId}:image:${imageIndex}` : undefined)
+      : videoRef?.type === 'job-output' ? videoRef.outputId : undefined;
+    return [{ id: member.id, url, kind, ...display, ...videoAccess,
       ...(sourceOutputId ? { sourceOutputId, ref: { type: 'job-output' as const, jobId, outputId: sourceOutputId, kind } } : {}), thumbUrl: member.thumbUrl, jobId: member.jobId ?? member.job?.jobId ?? group.id, source: 'gallery', durationSec: member.durationSec }];
   });
 }

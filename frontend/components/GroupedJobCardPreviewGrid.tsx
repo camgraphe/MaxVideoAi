@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import Image from 'next/image';
 import type { GroupSummary } from '@/types/groups';
 import { ProcessingOverlay } from '@/components/groups/ProcessingOverlay';
+import { mediaDisplayUrl } from '@/lib/media-read-access';
 import { isPlaceholderMediaUrl } from '@/lib/media';
 import { GROUPED_JOB_THUMB_SIZES, GroupPreviewMedia } from './GroupedJobCardMedia';
 
@@ -40,7 +41,7 @@ export function GroupedJobCardPreviewGrid({
         const member = preview ? group.members.find((entry) => entry.id === preview.id) : undefined;
         const memberStatus = member?.status ?? 'completed';
         const memberAudioUrl = member?.audioUrl ?? member?.job?.audioUrl ?? null;
-        const previewThumb = preview?.thumbUrl && !isPlaceholderMediaUrl(preview.thumbUrl) ? preview.thumbUrl : null;
+        const previewThumb = isPlaceholderMediaUrl(preview?.thumbUrl ?? '') ? undefined : mediaDisplayUrl(preview?.thumbUrl);
         const previewHasMedia = Boolean(preview?.previewVideoUrl || preview?.videoUrl || previewThumb || memberAudioUrl);
         const isCompleted =
           memberStatus === 'completed' || (previewHasMedia && memberStatus !== 'pending' && memberStatus !== 'failed');
@@ -60,6 +61,7 @@ export function GroupedJobCardPreviewGrid({
               ) : isCompleted ? (
                 <GroupPreviewMedia
                   preview={preview}
+                  readAccess={member?.mediaReadAccess}
                   audioUrl={memberAudioUrl}
                   audioLabel={preview?.previewVideoUrl || preview?.videoUrl ? null : 'Audio'}
                   shouldPlay={hovered}

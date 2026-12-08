@@ -1,3 +1,4 @@
+import type { JobMediaReadAccess } from '@/lib/media-read-access';
 import type { GenerationObservation } from '@/lib/generation-observation';
 import type { PriceFactorKind } from '@/components/PriceFactorsBar';
 import type { EngineCaps, Mode, PreflightResponse } from '@/types/engines';
@@ -7,6 +8,7 @@ export type QuadTileAction = 'continue' | 'refine' | 'branch' | 'copy' | 'open';
 export type QuadGroupAction = 'open' | 'compare' | 'hero';
 
 export interface QuadPreviewTile {
+  mediaReadAccess?: JobMediaReadAccess;
   settingsSnapshot?: unknown;
   generationMode?: Mode | null;
   operation?: VideoOperation;

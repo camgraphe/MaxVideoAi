@@ -1,4 +1,21 @@
-import type { MediaReadAccess } from './media-read-access';
+import type { JobMediaReadAccess, MediaReadAccess } from './media-read-access';
+/** Copy the response-only descriptors into presentation models without changing the source URLs. */
+export function jobMediaReadAccessFields(access?: JobMediaReadAccess): JobMediaReadAccess | undefined {
+  if (!access?.readAccessRef) return undefined;
+  return {
+    ...mediaReadAccessFields(access),
+    lastFrameReadAccess: access.lastFrameReadAccess ? mediaReadAccessFields(access.lastFrameReadAccess) : undefined,
+  };
+}
+
+type JobVideoAccessSource = { videoUrl?: string | null; mediaReadAccess?: JobMediaReadAccess };
+
+/** A lease can only accompany the original it belongs to. */
+export function mergeJobMediaReadAccess(previous: JobVideoAccessSource, next: JobVideoAccessSource & JobMediaReadAccess): JobMediaReadAccess | undefined {
+  const access = next.mediaReadAccess ?? jobMediaReadAccessFields(next);
+  return access ?? (!next.videoUrl || next.videoUrl === previous.videoUrl ? previous.mediaReadAccess : undefined);
+}
+
 /** Stable authenticated navigation preserves the user's original click/popup gesture. */
 export function libraryOriginalAccessHref(asset: MediaReadAccess, action: 'original' | 'download', filename?: string): string | null {
   if (!asset.readAccessRef || !asset.readAccessRevision) return null;

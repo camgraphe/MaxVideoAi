@@ -406,6 +406,8 @@ export function useWorkspaceVideoSettings({
             settingsSnapshot: buildVideoSettingsSnapshotFromSharedVideo(video),
             videoUrl: video.videoUrl ?? undefined,
             previewVideoUrl: video.previewVideoUrl ?? undefined,
+          playbackVideoUrl: video.playbackVideoUrl,
+          lastFrameUrl: video.lastFrameUrl,
             thumbUrl: video.thumbUrl ?? undefined,
             aspectRatio: video.aspectRatio ?? undefined,
           };
@@ -696,6 +698,7 @@ export function useWorkspaceVideoSettings({
         setSharedVideoSettings(video);
         setSelectedPreview({
           id: video.id,
+          mediaReadAccess: video.mediaReadAccess,
           videoUrl: video.videoUrl ?? undefined,
           previewVideoUrl: video.previewVideoUrl ?? undefined,
           thumbUrl: video.thumbUrl ?? undefined,

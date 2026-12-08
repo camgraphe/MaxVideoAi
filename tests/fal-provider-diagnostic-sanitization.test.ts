@@ -33,6 +33,7 @@ async function webhookBundle() {
     '@/config/falEngines': 'export const getFalEngineById = () => ({ category: "video" });',
     './fal-webhook-engine': 'export const inferEngineFromPayload = async () => ({}); export const getUpscaleToolMediaType = () => null;',
     '@/server/thumbnails': 'export const ensureJobThumbnail = async () => null; export const isPlaceholderThumbnail = () => true;',
+    '@/server/owned-private-video-output': 'export const requiresPrivateHappyWanOutput = () => false; export const isOwnedPrivateVideoOutput = () => false;',
     '@/server/video-faststart': 'export const ensureFastStartVideo = async source => { fixture.copySources.push(source.videoUrl); return fixture.copied; };',
     '@/server/video-keyframes': 'export const generateAndPersistJobKeyframes = async () => {};',
     '@/server/video-preview': 'export const generateAndPersistJobPreviewVideo = async () => {};',

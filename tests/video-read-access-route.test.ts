@@ -14,7 +14,7 @@ test('video GET preserves public sharing and limits private videos to their owne
     configured: true, userId: null as string | null, authCalls: 0, bootstrapCalls: 0,
     video: null as Record<string, unknown> | null,
     personalVideo: null as Record<string, unknown> | null, isAdmin: false,
-    seoVideo: null as Record<string, unknown> | null, seoReads: 0,
+    seoVideo: null as Record<string, unknown> | null, seoReads: 0, outputReads: 0,
     selections: [] as Array<{ modelSlug: string; jobId: string; referenceImages: string[] }>,
   };
   const globals = globalThis as typeof globalThis & { __videoReadFixture?: typeof fixture };
@@ -28,6 +28,8 @@ test('video GET preserves public sharing and limits private videos to their owne
       const mocks: Record<string, string> = {
         '@/lib/db': 'export function isDatabaseConfigured(){return globalThis.__videoReadFixture.configured;}',
         '@/lib/schema': 'export async function ensureBillingSchema(){globalThis.__videoReadFixture.bootstrapCalls++; throw new Error("Schema writes are forbidden on this read-only connection");}',
+        '@/server/media-library/job-outputs': 'export function applyOutputsToJobPayload(job){return job;} export async function listJobOutputsByJobIds(_ids,opts){globalThis.__videoReadFixture.outputReads++; if(opts.userId!==globalThis.__videoReadFixture.userId||opts.ensureSchema!==false) throw new Error("unscoped read"); return new Map();}',
+        '@/server/media-library/job-video-read-access': 'export async function projectOwnedJobVideoReadAccess(userId,job){return {readAccessOwnerId:userId,accessUrl:job.videoUrl+"?grant=fixture"};}',
         '@/server/videos': 'export async function getVideoById(){return globalThis.__videoReadFixture.video;} export async function getPersonalVideoById(){return globalThis.__videoReadFixture.personalVideo;} export async function getSeoVideoById(){globalThis.__videoReadFixture.seoReads++;return globalThis.__videoReadFixture.seoVideo;} export async function updateVideoIndexableForUser(){throw new Error("No writes in GET tests");}',
         '@/server/admin': 'export async function isUserAdmin(){return globalThis.__videoReadFixture.isAdmin;}',
         '@/config/model-keyframe-demos.json': 'export default {get demos(){return globalThis.__videoReadFixture.selections;}};',
@@ -94,6 +96,22 @@ test('video GET preserves public sharing and limits private videos to their owne
     assert.deepEqual(payload.video, fixture.video);
     assert.equal('settingsSnapshot' in payload.video, false);
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
+  });
+  await t.test('canonical owned bytes remain private even when indexed and work in the owner’s reuse link', async () => {
+    const videoUrl = 'https://media.maxvideoai.com/editorial/drafts/owned-media/by-content/0123456789abcdef0123456789abcdef/master.mp4';
+    fixture.video = { ...video, videoUrl };
+    for (const userId of [null, 'other-user']) {
+      fixture.userId = userId;
+      assert.equal((await request()).status, 404);
+    }
+    assert.equal(fixture.outputReads, 0);
+    fixture.userId = 'owner';
+    const response = await request();
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).video, {
+      ...fixture.video, mediaReadAccess: { readAccessOwnerId: 'owner', accessUrl: `${videoUrl}?grant=fixture` },
+    });
+    assert.equal(fixture.outputReads, 1);
   });
   await t.test('retired and private marketing copies preserve only their personal owner’s access', async () => {
     for (const projected of [null, { ...video, visibility: 'private', userId: null, recreationSnapshot: { schemaVersion: 1 } }]) {

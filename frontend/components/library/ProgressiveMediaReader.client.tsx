@@ -1,6 +1,7 @@
 'use client';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLibraryDisplayAccess } from '@/hooks/useLibraryMediaAccess';
+import { mediaDisplayUrl } from '@/lib/media-read-access';
 import { parseImageDisplay } from '@/lib/image-display';
 import { hasStoredLibraryThumbnail } from '@/lib/library-image';
 import type { AssetBrowserAsset } from './AssetLibraryBrowser';
@@ -29,16 +30,16 @@ export function ProgressiveMediaReader({
       ? parseImageDisplay(asset.imageDisplay, asset.url, asset.previewUrl)
       : undefined;
   const originalSource =
-    media.access.accessUrl ?? (asset.readAccessRef ? '' : asset.url);
+    mediaDisplayUrl(asset.readAccessRef ? undefined : asset.url, media.access.accessUrl) ?? '';
   const source =
     asset.kind === 'image' && display && !original
       ? (media.access.previewAccessUrl ??
-        (asset.readAccessRef ? originalSource : display.url))
+        (asset.readAccessRef ? originalSource : mediaDisplayUrl(display.url) ?? originalSource))
       : asset.kind === 'video'
         ? (media.access.playbackAccessUrl ??
           (asset.readAccessRef
             ? originalSource
-            : (asset.playbackVideoUrl ?? originalSource)))
+            : (mediaDisplayUrl(asset.playbackVideoUrl) ?? originalSource)))
         : originalSource;
   currentSource.current = media.retired ? '' : source;
   useEffect(() => {
@@ -139,7 +140,7 @@ export function ProgressiveMediaReader({
             display={original ? undefined : display}
             source={source}
             poster={
-              media.access.thumbnailAccessUrl ?? asset.thumbUrl ?? undefined
+              mediaDisplayUrl(asset.thumbUrl, media.access.thumbnailAccessUrl)
             }
             label={label}
             locale={locale}

@@ -1,3 +1,5 @@
+import { jobMediaReadAccessFields, mergeJobMediaReadAccess } from '@/lib/library-media-access';
+import type { JobMediaReadAccess } from '@/lib/media-read-access';
 import { mergeVideoArtifactUrls } from '@/lib/generated-video-output-artifacts';
 import { generationStage, isStaleGenerationUpdate, mergeGenerationObservation, type GenerationObservation } from '@/lib/generation-observation';
 import { isRefundedPaymentStatus } from '@/lib/gallery-retention';
@@ -12,7 +14,8 @@ export type RenderHeroCandidate = {
   localKey: string;
 };
 
-export type PolledJobStatus = {
+export type PolledJobStatus = JobMediaReadAccess & {
+  mediaReadAccess?: JobMediaReadAccess;
   status?: LocalRender['status'] | null;
   observation?: GenerationObservation;
   etaSource?: 'observed' | 'heuristic';
@@ -116,6 +119,7 @@ export function convertJobToLocalRender(job: Job, options: LocalRenderFromJobOpt
     message,
     status: normalizedStatus,
     videoUrl: job.videoUrl ?? undefined,
+    mediaReadAccess: jobMediaReadAccessFields(job),
     outputPreparationState: job.outputPreparationState,
     previewVideoUrl: job.previewVideoUrl ?? undefined,
     playbackVideoUrl: job.playbackVideoUrl ?? undefined,
@@ -162,6 +166,7 @@ export function applyPolledJobStatusToRender(render: LocalRender, status: Polled
     progress: status.progress ?? render.progress,
     readyVideoUrl: status.videoUrl ?? render.readyVideoUrl,
     videoUrl: status.videoUrl ?? render.videoUrl ?? render.readyVideoUrl,
+    mediaReadAccess: mergeJobMediaReadAccess(render, status),
     previewVideoUrl: status.previewVideoUrl ?? render.previewVideoUrl,
     ...mergeVideoArtifactUrls(render, status),
     thumbUrl: resolvePolledThumbUrl(render.thumbUrl, status.thumbUrl),
@@ -192,6 +197,7 @@ export function applyPolledJobStatusToSelectedPreview(
     status: status.status ?? current.status,
     progress: status.progress ?? current.progress,
     videoUrl: status.videoUrl ?? current.videoUrl,
+    mediaReadAccess: mergeJobMediaReadAccess(current, status),
     previewVideoUrl: status.previewVideoUrl ?? current.previewVideoUrl,
     ...mergeVideoArtifactUrls(current, status),
     thumbUrl: resolvePolledThumbUrl(current.thumbUrl, status.thumbUrl),

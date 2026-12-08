@@ -47,6 +47,7 @@ test('owned Fal video detail signs the exact ready original and cover without re
     '@/lib/supabase-ssr': 'export const getRouteAuthContext=async()=>({userId:globalThis.__falVideoDetail.viewer});',
     '@/lib/visitor-access': 'export const VISITOR_WORKSPACE_ENABLED=false;',
     '@/server/media-library': `${jobOutputs}export const applyOutputsToJobPayload=payload=>payload;export const upsertLegacyJobOutputs=${unexpected};`,
+    '@/server/media-library/job-video-read-access': `export const projectOwnedJobVideoReadAccess=${unexpected};`,
     '@/server/seedance-workflow-terminal-recovery': 'export const recoverTerminalSeedanceWorkflow=async()=>{};',
     '@/server/video-faststart': 'export const ensureFastStartVideo=async()=>{globalThis.__falVideoDetail.legacyRepairs++;return null;};',
     '@/server/thumbnails': `export const ensureJobThumbnail=${unexpected};export const isPlaceholderThumbnail=()=>false;`,
@@ -106,7 +107,7 @@ test('owned Fal video detail signs the exact ready original and cover without re
     const ordinary = await read();
     assert.equal(ordinary.status, 200);
     assert.equal((await ordinary.json()).videoUrl, video);
-    assert.equal(fixture.legacyRepairs, 1);
+    assert.equal(fixture.legacyRepairs, 0, 'private native jobs do not use the legacy public repair');
 
     const publicMaster = 'https://media.example/model-examples/legacy.mp4';
     fixture.job = { ...job, video_url: publicMaster };
@@ -114,6 +115,10 @@ test('owned Fal video detail signs the exact ready original and cover without re
     const legacy = await read();
     assert.equal(legacy.status, 200);
     assert.equal((await legacy.json()).videoUrl, publicMaster);
-    assert.equal(fixture.legacyRepairs, 2);
+    assert.equal(fixture.legacyRepairs, 0);
+
+    fixture.job = { ...fixture.job, visibility: 'public' };
+    assert.equal((await read()).status, 200);
+    assert.equal(fixture.legacyRepairs, 1, 'the public legacy job still uses the historical repair');
   } finally { delete globals.__falVideoDetail; }
 });

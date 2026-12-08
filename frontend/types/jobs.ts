@@ -1,3 +1,4 @@
+import type { JobMediaReadAccess } from '@/lib/media-read-access';
 import type { CustomerPricingSnapshot } from '@/lib/customer-pricing-snapshot';
 import type { ImageRenderEntry } from '@/lib/image-renders';
 import type { GenerationObservation } from '@/lib/generation-observation';
@@ -8,7 +9,7 @@ import type { BillingProductKey, JobSurface } from '@/types/billing';
 /** Account-owned accepted quote evidence projected by the jobs collection. */
 export type ActivityOrigin = { kind: 'mcp' } | { kind: 'studio'; projectId: string };
 
-export interface Job {
+export interface Job extends JobMediaReadAccess {
   jobId: string;
   surface?: JobSurface;
   billingProductKey?: BillingProductKey | null;

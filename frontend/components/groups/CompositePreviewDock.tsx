@@ -7,6 +7,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { VideoGroup } from '@/types/video-groups';
 import { Button } from '@/components/ui/Button';
 import { UIIcon } from '@/components/ui/UIIcon';
+import { libraryOriginalAccessHref } from '@/lib/library-media-access';
+import { isEditorialOwnedMediaUrl } from '@/lib/media-read-access';
 import { suggestDownloadFilename, triggerAppDownload } from '@/lib/download';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { PRIMARY_VIDEO_READY_EVENT } from '@/lib/video-warmup-events';
@@ -294,6 +296,11 @@ export function CompositePreviewDock({
     return resolvePrimaryMediaUrl(group);
   }, [group]);
 
+  const primaryAccess = group?.items.find(item => item.url === primaryMediaUrl)?.mediaReadAccess;
+  const downloadHref = primaryMediaUrl && primaryAccess
+    ? libraryOriginalAccessHref(primaryAccess, 'download', suggestDownloadFilename(primaryMediaUrl, 'preview'))
+    : null;
+
   const handleOpenModal = useCallback(() => {
     if (group && onOpenModal) {
       onOpenModal(group);
@@ -301,9 +308,12 @@ export function CompositePreviewDock({
   }, [group, onOpenModal]);
 
   const handleDownload = useCallback(() => {
-    if (!primaryMediaUrl) return;
-    triggerAppDownload(primaryMediaUrl, suggestDownloadFilename(primaryMediaUrl, 'preview'));
-  }, [primaryMediaUrl]);
+    if (downloadHref) {
+      window.location.assign(downloadHref);
+    } else if (primaryMediaUrl && !isEditorialOwnedMediaUrl(primaryMediaUrl)) {
+      triggerAppDownload(primaryMediaUrl, suggestDownloadFilename(primaryMediaUrl, 'preview'));
+    }
+  }, [downloadHref, primaryMediaUrl]);
 
   let showSkeleton = false;
   if (isLoading) {

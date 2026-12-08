@@ -4,6 +4,8 @@ import { MarketingMediaError } from '@/server/marketing-media/snapshot';
 import { NextRequest, NextResponse } from 'next/server';
 import { isDatabaseConfigured, query } from '@/lib/db';
 import { requireAdmin, adminErrorToResponse } from '@/server/admin';
+import { HAPPYWAN_ENGINE_IDS } from '@/lib/happywan';
+import { EDITORIAL_OWNED_MEDIA_PREFIX } from '@/lib/media-read-access';
 
 type RouteParams = {
   params: Promise<{
@@ -69,17 +71,28 @@ export async function POST(req: NextRequest, props: RouteParams) {
     if (marketing) await revalidateMarketingPublication(videoId);
     if (marketing) return NextResponse.json({ ok: true, video: { id: marketing.job_id, visibility: marketing.visibility, indexable: marketing.indexable } });
     values.push(videoId);
+    const idParam = values.length;
+    const publishing = nextVisibility === 'public' || nextIndexable === true;
+    let publicationGuard = '';
+    if (publishing) {
+      values.push(`/${EDITORIAL_OWNED_MEDIA_PREFIX}/`, [...HAPPYWAN_ENGINE_IDS]);
+      publicationGuard = `AND position($${idParam + 1} in COALESCE(video_url, '')) = 0
+        AND NOT (COALESCE(visibility, '') = 'private' AND COALESCE(engine_id, '') = ANY($${idParam + 2}::text[]))`;
+    }
     const rows = await query<VisibilityUpdateRow>(
       `
         UPDATE app_jobs
         SET ${updates.join(', ')}, updated_at = NOW()
-        WHERE job_id = $${values.length}
+        WHERE job_id = $${idParam} ${publicationGuard}
         RETURNING job_id, visibility, indexable
       `,
       values
     );
     const updated = rows[0];
     if (!updated) {
+      if (publishing && (await query('SELECT 1 FROM app_jobs WHERE job_id = $1', [videoId])).length) {
+        return NextResponse.json({ ok: false, error: 'Publish an approved copy through Marketing Media.' }, { status: 409 });
+      }
       return NextResponse.json({ ok: false, error: 'Video not found' }, { status: 404 });
     }
     return NextResponse.json({

@@ -458,7 +458,9 @@ test('library cards use icon actions and put source navigation on the visual', (
   assert.doesNotMatch(clientSource, />\s*\{copy\.assets\.useSettingsButton\}\s*</);
   const panelSource = fs.readFileSync(path.join(process.cwd(), 'frontend/components/library/MediaActionPanel.client.tsx'), 'utf8');
   assert.match(browserSource, /<MediaActionPanel/);
-  assert.match(panelSource, /buildAppDownloadUrl\(originalReadUrl, suggestDownloadFilename/);
+  assert.match(panelSource, /suggestDownloadFilename\(asset\.url, name\)/);
+  assert.match(panelSource, /libraryOriginalAccessHref\(asset, 'download', filename\)/);
+  assert.match(panelSource, /buildAppDownloadUrl\(originalReadUrl, filename\)/);
   assert.match(panelSource, /\{copy\.download\}/);
   assert.match(panelSource, /<MediaDialog/);
   const dialogSource = fs.readFileSync(path.join(process.cwd(), 'frontend/components/library/MediaDialog.client.tsx'), 'utf8');
@@ -538,8 +540,8 @@ test('video preview urls stay separate from final media urls across library cont
   assert.match(browserSource, /activePreviewId/);
   assert.match(browserSource, /<LibraryInlineVideo/);
   const inlineReader = fs.readFileSync('frontend/components/library/LibraryInlineMedia.client.tsx','utf8');
-  assert.match(inlineReader, /access\.previewAccessUrl \?\? asset\.previewUrl/);
-  assert.match(inlineReader, /access\.thumbnailAccessUrl \?\? asset\.thumbUrl/);
+  assert.match(inlineReader, /mediaDisplayUrl\(asset\.previewUrl, access\.previewAccessUrl\)/);
+  assert.match(inlineReader, /mediaDisplayUrl\(asset\.thumbUrl, access\.thumbnailAccessUrl\)/);
 });
 
 test('job output upserts preserve detected dimensions when legacy sync omits them', () => {
@@ -570,7 +572,7 @@ test('history cards use thumbnails and explicit card actions', () => {
     'utf8'
   );
 
-  assert.match(mediaSource, /const\s+thumbSrc\s*=\s*preview\?\.thumbUrl/);
+  assert.match(mediaSource, /mediaDisplayUrl\(preview\?\.thumbUrl, access\.thumbnailAccessUrl\)/);
   assert.match(mediaSource, /src=\{thumbSrc\}/);
   assert.match(cardSource, /openLabel\?:\s*string/);
   assert.match(cardSource, /actionMenuLabel\?:\s*string/);
