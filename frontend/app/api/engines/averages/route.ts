@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { fetchGenerationTimingMatrix } from '@/server/generation-timing';
-import { selectGenerationTiming } from '@/lib/generation-timing';
+import { selectEngineAverageTiming } from '@/lib/generation-timing';
 import { fetchEngineAverageDurations } from '@/server/generate-metrics';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     try {
       const matrix = await fetchGenerationTimingMatrix();
       const estimates = Object.entries(matrix).flatMap(([engineId, cells]) => {
-        const estimate = selectGenerationTiming(cells, {});
+        const estimate = selectEngineAverageTiming(cells);
         return estimate ? [{ engineId, ...estimate }] : [];
       });
       return NextResponse.json({

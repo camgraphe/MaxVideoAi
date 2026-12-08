@@ -16,7 +16,7 @@ function markup(props: GenerationPendingStatusProps) {
 
 test('pending reader renders observed total, elapsed, overdue and degraded evidence without synthetic percentage', () => {
   const html = markup({ startedAt: Date.now() - 180_000, etaSeconds: 100, etaSource: 'observed', observation: { stage: 'processing', checkedAt: Date.now() - 10_000, degraded: true } });
-  for (const copy of ['Traitement en cours', 'Écoulé', 'Moyenne observée', 'Le temps de création peut varier.', 'Actualisation du statut en cours', 'Dernière actualisation il y a']) assert.ok(html.includes(copy), copy);
+  for (const copy of ['Traitement en cours', 'Écoulé', 'Délai habituel', 'Le temps de création peut varier.', 'Actualisation du statut en cours', 'Dernière actualisation il y a']) assert.ok(html.includes(copy), copy);
   assert.doesNotMatch(html, /\d+%|Warming|Stitching/);
   assert.match(html, /aria-live="off"/);
   assert.match(html, /<strong aria-live="polite">Traitement en cours/);
@@ -26,5 +26,5 @@ test('provider zero is visible; absent ETA and no observation never claim a proc
   assert.match(markup({ observation: { stage: 'queued', providerPercent: { value: 0, source: 'provider', provider: 'fal' } } }), /0%/);
   const unknown = markup({});
   assert.match(unknown, /En attente de statut/);
-  assert.doesNotMatch(unknown, /Total estimé|Moyenne observée|Écoulé|%/);
+  assert.doesNotMatch(unknown, /Total estimé|Délai habituel|Écoulé|%/);
 });
