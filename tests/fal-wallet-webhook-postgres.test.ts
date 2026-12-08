@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { build } from 'esbuild';
 import { getDb } from '../frontend/src/lib/db';
 import { withWalletFailureSettlement } from '../frontend/server/fal-webhook-refunds';
+import { readHappyWanFalQueueTimeout } from '../frontend/server/fal-webhook-status';
 import { createPaidGenerationTestSchema, startDisposablePostgres } from './helpers/disposable-postgres';
 
 test('real Fal webhook rolls failure back on refund outage and settles safely on replay', { timeout: 30_000 }, async () => {
@@ -78,6 +79,27 @@ test('real Fal webhook rolls failure back on refund outage and settles safely on
     await bundleModule.exports.updateJobFromFalWebhook(event);
     assert.deepEqual(await state(), { status: 'completed', payment_status: 'refunded_wallet' });
     assert.equal((await refunds()).length, 1);
+
+    await db.pool.query("INSERT INTO app_jobs (job_id,user_id,engine_id,engine_label,status,progress,provider_job_id,payment_status,final_price_cents,currency,duration_sec) VALUES ('late-video','owner','happywan-prime','HappyWan Prime','running',25,'late-request','paid_wallet',9000,'EUR',45)");
+    await db.pool.query("INSERT INTO app_receipts (user_id,job_id,type,amount_cents,currency,surface) VALUES ('owner','late-video','charge',1500,'USD','video')");
+    const timeout = readHappyWanFalQueueTimeout('happywan-prime', 'late-request', {
+      request_id: 'late-request', status: 'COMPLETED', error_type: 'request_timeout',
+    });
+    assert.ok(timeout);
+    await Promise.all([
+      bundleModule.exports.updateJobFromFalWebhook(timeout),
+      bundleModule.exports.updateJobFromFalWebhook(timeout),
+    ]);
+    const lateVideo = (await db.pool.query(
+      "SELECT status,payment_status,message FROM app_jobs WHERE job_id='late-video'"
+    )).rows[0];
+    assert.equal(lateVideo.status, 'failed');
+    assert.equal(lateVideo.payment_status, 'refunded_wallet');
+    assert.match(lateVideo.message, /processing window/);
+    const lateRefunds = await db.pool.query(
+      "SELECT amount_cents,currency FROM app_receipts WHERE job_id='late-video' AND type='refund'"
+    );
+    assert.deepEqual(lateRefunds.rows, [{ amount_cents: 1500, currency: 'USD' }]);
     assert.equal(fixture.reads, 0, 'fixture makes no provider read or new submission');
   } finally {
     await getDb().end();

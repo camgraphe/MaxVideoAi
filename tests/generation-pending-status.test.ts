@@ -28,3 +28,21 @@ test('provider zero is visible; absent ETA and no observation never claim a proc
   assert.match(unknown, /En attente de statut/);
   assert.doesNotMatch(unknown, /Total estimé|Délai habituel|Écoulé|%/);
 });
+
+test('a long HappyWan wait tells viewers they can leave and return to Activity', (t) => {
+  const now = 1_800_000_000_000;
+  t.mock.method(Date, 'now', () => now);
+  const startedAt = now - 35 * 60_000;
+  const message = 'Ce rendu prend plus de temps que prévu.';
+  for (const engineId of ['happywan', 'happywan-prime']) {
+    const html = markup({ engineId, startedAt, etaSeconds: 240, observation: { stage: 'processing' } });
+    assert.ok(html.includes(message), engineId);
+    assert.ok(html.includes('Activité'));
+    assert.ok(!html.includes('Le temps de création peut varier.'));
+  }
+  assert.ok(!markup({ engineId: 'happywan', startedAt: startedAt + 1 }).includes(message));
+  assert.ok(!markup({ engineId: 'wan-3', startedAt }).includes(message));
+  for (const stage of ['submitting', 'finalizing', 'completed', 'failed'] as const) {
+    assert.ok(!markup({ engineId: 'happywan', startedAt, observation: { stage } }).includes(message), stage);
+  }
+});

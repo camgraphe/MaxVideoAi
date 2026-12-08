@@ -181,7 +181,7 @@ export function applyPolledJobStatusToRender(render: LocalRender, status: Polled
 
 export function applyPolledJobStatusToSelectedPreview(
   current: SelectedVideoPreview | null,
-  render: Pick<LocalRender, 'jobId' | 'localKey'>,
+  render: Pick<LocalRender, 'jobId' | 'localKey'> & Partial<Pick<LocalRender, 'engineId' | 'createdAt'>>,
   status: PolledJobStatus
 ): SelectedVideoPreview | null {
   if (!current || !render.jobId || (current.id !== render.jobId && current.localKey !== render.localKey)) {
@@ -194,6 +194,8 @@ export function applyPolledJobStatusToSelectedPreview(
     observation: mergeGenerationObservation(current.observation, status.observation),
     id: render.jobId,
     localKey: render.localKey,
+    engineId: render.engineId ?? current.engineId,
+    startedAt: current.startedAt ?? (render.createdAt ? Date.parse(render.createdAt) : undefined),
     status: status.status ?? current.status,
     progress: status.progress ?? current.progress,
     videoUrl: status.videoUrl ?? current.videoUrl,

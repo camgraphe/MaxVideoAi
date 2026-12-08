@@ -1,3 +1,6 @@
+import { generationIssues } from '@/lib/generation-issue-guidance';
+import { isHappyWanEngineId } from '@/lib/happywan';
+
 const COMPLETED_STATUSES = new Set(['COMPLETED', 'FINISHED', 'SUCCESS', 'OK']);
 const FAILED_STATUSES = new Set(['FAILED', 'ERROR', 'CANCELLED', 'CANCELED', 'ABORTED']);
 const RUNNING_STATUSES = new Set(['RUNNING', 'IN_PROGRESS', 'PROCESSING']);
@@ -38,6 +41,34 @@ export function isCompletedFalStatus(status: string | null | undefined): boolean
 export function isFailedFalStatus(status: string | null | undefined): boolean {
   if (!status) return false;
   return FAILED_STATUSES.has(status.toUpperCase());
+}
+
+/**
+ * A successful status read identifies a failed inference even though the queue calls its
+ * terminal state COMPLETED. A 504 thrown by a status or result read cannot establish this.
+ */
+export function readHappyWanFalQueueTimeout(
+  engineId: string | null | undefined,
+  requestId: string | null,
+  status: Record<string, unknown>
+) {
+  if (
+    !isHappyWanEngineId(engineId) ||
+    !requestId ||
+    status.request_id !== requestId ||
+    status.status !== 'COMPLETED' ||
+    status.error_type !== 'request_timeout'
+  ) {
+    return null;
+  }
+
+  return {
+    request_id: requestId,
+    status: 'failed',
+    response: { status: 'failed', error: generationIssues.timeout.en },
+    auto_refund_eligible: true,
+    failure_origin: 'provider_terminal',
+  } as const;
 }
 
 export function normalizeFalQueueLogStatus(status: string | null | undefined): string {

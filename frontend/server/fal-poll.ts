@@ -14,6 +14,7 @@ import { toUserFacingFailureMessage } from '@/server/user-facing-failure-message
 import { getFalPollTiming } from '@/server/fal-poll-timing';
 import { reconcileStaleFalProvisionals } from '@/server/fal-stale-provisionals';
 import { extractFalErrorMessage } from '@/server/fal-webhook-errors';
+import { readHappyWanFalQueueTimeout } from '@/server/fal-webhook-status';
 import { sanitizeProviderMediaDiagnostics } from '@/server/provider-media-diagnostics';
 
 type FalPendingJob = {
@@ -258,8 +259,9 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}) {
         (typeof statusRecord.error_message === 'string' && (statusRecord.error_message as string)) ||
         undefined;
 
-      if (state && FAILURE_STATES.has(state)) {
-        await markJobFailed(providerError ?? 'The render failed before producing a usable output.', {
+      const confirmedTimeout = readHappyWanFalQueueTimeout(engineIdForLookup, job.provider_job_id, statusInfo);
+      if (confirmedTimeout || (state && FAILURE_STATES.has(state))) {
+        await markJobFailed(confirmedTimeout?.response.error ?? providerError ?? 'The render failed before producing a usable output.', {
           autoRefundEligible: true,
           failureOrigin: 'provider_terminal',
         });
