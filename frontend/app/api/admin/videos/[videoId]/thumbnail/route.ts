@@ -9,6 +9,7 @@ import { requireAdmin, adminErrorToResponse } from '@/server/admin';
 import { logAdminAction } from '@/server/admin-audit';
 import { upsertLegacyJobOutputs } from '@/server/media-library';
 import { ensureJobThumbnail } from '@/server/thumbnails';
+import { resolveModerationMediaReadUrl } from '@/server/admin-moderation-media';
 
 type RouteParams = {
   params: Promise<{
@@ -100,6 +101,10 @@ export async function POST(req: NextRequest, props: RouteParams) {
     }
 
     const normalizedThumbUrl = normalizeMediaUrl(nextThumbUrl) ?? nextThumbUrl;
+    const displayedThumbUrl = await resolveModerationMediaReadUrl(normalizedThumbUrl, job.user_id);
+    if (!displayedThumbUrl) {
+      return NextResponse.json({ ok: false, error: 'Thumbnail read access unavailable' }, { status: 503 });
+    }
 
     await query(
       `UPDATE app_jobs
@@ -147,11 +152,10 @@ export async function POST(req: NextRequest, props: RouteParams) {
       },
     });
 
-    return NextResponse.json({
-      ok: true,
-      thumbUrl: normalizedThumbUrl,
-      seekSec,
-    });
+    return NextResponse.json(
+      { ok: true, thumbUrl: displayedThumbUrl, seekSec },
+      { headers: { 'Cache-Control': 'private, no-store' } }
+    );
   } catch (error) {
     if (error instanceof MarketingMediaError) return NextResponse.json({ ok: false, error: error.message }, { status: error.status });
     console.error('[admin/videos/:id/thumbnail] failed', error);
