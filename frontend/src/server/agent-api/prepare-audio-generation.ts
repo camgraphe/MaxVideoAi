@@ -23,6 +23,7 @@ import {
 } from './audio-quote-snapshot';
 import { resolveOwnedAudioReferenceForActor } from './audio-reference-assets';
 import { AgentApiError } from './errors';
+import { assertWalletHasCredits } from './zero-credit-balance';
 import type { AgentPrincipal } from './principal';
 import {requireAudioGenerationActor, quoteMatchesActor, type GenerationActor} from './generation-actor';
 import {
@@ -59,6 +60,7 @@ type AudioCapabilities = ReturnType<typeof listAudioCapabilities>;
 export type PrepareAudioGenerationDependencies = {
   requireReferenceRights?: typeof requireAgentReferenceRights;
   paidGenerationEnabled(): boolean;
+  requireExistingCredits?: boolean;
   getAccountRestriction(userId: string): Promise<AccountRestriction>;
   listCapabilities(): AudioCapabilities;
   resolveReference(
@@ -224,6 +226,7 @@ export async function prepareAudioGenerationForActor(
   if (wallet.currency.toUpperCase() !== currency) {
     throw new AgentApiError('PARAMETER_INVALID', 'The wallet currency does not match this Audio quote.');
   }
+  if (dependencies.requireExistingCredits) assertWalletHasCredits(wallet.balanceCents);
   const quote = await dependencies.withTransaction(async executor => {
     const spending = await dependencies.checkSpendingLimits(
       { userId: principal.userId, priceCents, currency },

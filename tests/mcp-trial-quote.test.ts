@@ -226,6 +226,21 @@ function prepareDependencies(options: {
   return { captures, deps, executor };
 }
 
+test('requiring wallet credits still permits an explicitly enabled included trial', async () => {
+  const { captures, deps } = prepareDependencies({ paidEnabled: false });
+  const prepared = await prepareGeneration(trialInput, principal, {
+    ...deps,
+    requireExistingCredits: true,
+    getWalletSummary: async () => ({
+      balanceCents: 0, currency: 'USD', pendingCents: 0, hasCompletedTopUp: false,
+    }),
+  } as never);
+
+  assert.equal(prepared.fundingMode, 'trial');
+  assert.equal(prepared.price.amountCents, 0);
+  assert.equal(captures.inserted.length, 1);
+});
+
 test('a qualifying original request prepares a zero-charge trial without reducing the wallet', async () => {
   const { captures, deps, executor } = prepareDependencies({ paidEnabled: false });
   const prepared = await prepareGeneration(trialInput, principal, deps as never);

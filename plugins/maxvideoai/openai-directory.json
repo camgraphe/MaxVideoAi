@@ -1,5 +1,5 @@
 {
-  "version": "0.3.29",
+  "version": "0.3.30",
   "interface": {
     "shortDescription": "Create and edit AI media",
     "longDescription": "Create images, videos and audio from your ideas and references. Animate a product photo, build a character, add a voiceover or sound effects, and turn your clips into a finished video with subtitles. Choose models for your project, edit in Studio and download your results. Connect your MaxVideoAI account to get started.",
@@ -17,7 +17,7 @@
       "Download your finished media"
     ],
     "defaultPrompt": [
-      "Turn this product photo into a cinematic video.",
+      "Help me plan a vertical video from an idea.",
       "Create a character for my next video.",
       "Add a voiceover and subtitles to my clips."
     ],
@@ -79,7 +79,7 @@
     }
   },
   "publication": {
-    "release_notes": "Revises the listing to describe creative image, video and audio workflows. Planning, model comparison and project-budget tools remain available. Existing-account usage and explicit approval of each exact quote are unchanged. The five positive and three negative Atelier test cases, reviewer account and approved walkthrough are unchanged. The walkthrough uses the stable unlisted player submitted on 14 November 2026. No purchase flow or subscription offer is added.",
+    "release_notes": "Starts the ChatGPT conversation with a text-only video planning request. When the connected balance is zero, the generation workflow explains the balance and keeps the brief available for planning in the chat. Each render still requires approval of its exact quote. The existing Atelier review cases and approved walkthrough remain applicable.",
     "translations": {
       "fr-FR": {
         "subtitle": "Créer et monter avec l’IA",

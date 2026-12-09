@@ -99,7 +99,7 @@ test('directory profile exposes generation and recovery without a purchase tool,
       assert.match(tool.description ?? '', /exact (?:generation )?cost/);
       assert.match(tool.description ?? '', /confirmation consumes existing account credits/);
       assert.match(tool.description ?? '', /wait for explicit (?:user )?approval.*before confirm_/);
-      assert.match(tool.description ?? '', /entitlements are insufficient.*stop; purchases are unavailable/);
+      assert.match(tool.description ?? '', /insufficient.*pause.*render.*brief.*Purchases are unavailable/i);
       assert.doesNotMatch(tool.description ?? '', /top-up|checkout/);
       assert.deepEqual(tool.annotations, { readOnlyHint: false, destructiveHint: false, openWorldHint: false });
       t.diagnostic(`${name}: ${tool.title}, ${Buffer.byteLength(tool.description ?? '')} description bytes.`);
@@ -518,4 +518,67 @@ test('every creator descriptor applies the selected distribution policy to real 
       else assert.match(String(error.message),/Add funds/,name);
     }}finally{await c.close();}
   }
+});
+
+
+test('directory audit distinguishes SDK input from output validation for native reference import', async () => {
+  await withDirectoryChannel(async () => {
+    const deps = channelDeps();
+    const audit: Array<string | null> = [];
+    // The injected storage service represents a mismatched runtime result. The SDK
+    // and the production response audit, not the test, classify that result.
+    deps.services.importReferenceFiles = async () => ({
+      assets: [{ index: 0, assetId: 'fixture-image', kind: 'image', fileName: 'ref.png',
+        mimeType: 'image/png', sizeBytes: 'untyped storage response' as unknown as number }],
+      failures: [], library: account.destinations.library,
+    });
+    const good = { file_id: 'attached-fixture', download_url: 'https://files.example/ref.png' };
+    for (const files of [[{ file_id: good.file_id }], [good]]) {
+      const response = await handleMcpHttpRequest(channelRequest('openai-mcp.maxvideoai.com', 'tools/call', {
+        name: 'import_reference_files', arguments: { files },
+      }), { ...deps, recordEvent: async event => { audit.push(event.errorCode); return true; } });
+      assert.equal(response.status, 200);
+      const { result } = await httpPayload(response);
+      assert.equal(result.isError, true);
+      assert.equal(result.structuredContent, undefined);
+    }
+    assert.deepEqual(audit, ['PARAMETER_INVALID', 'MCP_OUTPUT_INVALID']);
+  });
+});
+
+
+test('directory zero-credit preparation sends the exact balance and a planning continuation, then audits the block', async () => {
+  await withDirectoryChannel(async () => {
+    const deps = channelDeps();
+    const audit: Array<{ tool: string | null; code: string | null }> = [];
+    const blocked = async () => {
+      throw new AgentApiError('INSUFFICIENT_FUNDS', 'A private internal message.', true, {
+        type: 'continue_planning', reason: 'ZERO_CREDIT_BALANCE', balanceCents: 0,
+        url: 'https://maxvideoai.com/billing',
+      });
+    };
+    deps.services.prepareGeneration = blocked;
+    deps.services.prepareAudioGeneration = blocked;
+    const cases = [
+      { name: 'prepare_generation', arguments: { surface:'video', engineId:'seedance-2-5', mode:'t2v', prompt:'A blue cup' } },
+      { name: 'prepare_audio_generation', arguments: { surface:'audio', engineId:'audio-sfx-only', mode:'sfx_only', prompt:'Door closes', settings:{durationSec:8} } },
+    ];
+    for (const params of cases) {
+      const response = await handleMcpHttpRequest(channelRequest('openai-mcp.maxvideoai.com', 'tools/call', params), {
+        ...deps, recordEvent: async event => { audit.push({ tool:event.tool, code:event.errorCode }); return true; },
+      });
+      const { result } = await httpPayload(response);
+      assert.equal(response.status, 200);
+      assert.equal(result.isError, true);
+      assert.ok(result.structuredContent, JSON.stringify({ tool: params.name, content: result.content }));
+      const failure = payload(result).error as Record<string, unknown>;
+      assert.equal(failure.code, 'INSUFFICIENT_FUNDS');
+      assert.match(String(failure.message), /MaxVideoAI balance is 0 credits.*brief/i);
+      assert.equal(failure.retryable, false);
+      assert.deepEqual(failure.nextAction, { type:'continue_planning', reason:'ZERO_CREDIT_BALANCE', balanceCents:0 });
+      assert.doesNotMatch(JSON.stringify(failure), /https?:|billing|checkout|private internal message/i);
+      assert.equal(result.structuredContent.quoteId, undefined);
+    }
+    assert.deepEqual(audit, cases.map(({name}) => ({tool:name, code:'ZERO_CREDIT_BALANCE'})));
+  });
 });

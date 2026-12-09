@@ -1050,6 +1050,21 @@ function validateReferences(
         fail('references', 'reference_invalid', 'image_dimensions_too_small');
       }
     }
+    if (candidate.engine.id === 'kling-o3-pro' && request.mode === 'ref2v'
+      && fields.length === 1 && fields[0]!.id === 'image_urls' && options.resolvedReferences) {
+      // Only enforce a known bad ratio for the measured, owned reference images
+      // sent to this endpoint. Keep unresolved media and other modes unchanged.
+      const resolved = resolvedReference(reference, options);
+      const geometry = validateImageAspectRatio(
+        { type: 'image', imageAspectRatio: { min: 0.4, max: 2.5 } }, resolved?.width, resolved?.height,
+      );
+      if (geometry === 'unsupported') {
+        throw new ActionableReferenceCapabilityError(
+          'A Kling O3 Pro reference image is too wide or too tall. Crop or pad it to a width/height ratio between 0.4 and 2.5, then try again.',
+          'image_aspect_ratio_unsupported',
+        );
+      }
+    }
     if (fields.length === 1 && fields[0]!.imageAspectRatio) {
       if (reference.kind !== 'asset') {
         // Budget estimates may describe unverified media; executable quotes may not.

@@ -574,11 +574,11 @@ test('tool audit records only the allowlisted name and success/failure projectio
     },
     {
       eventType: 'tool_call', userId: 'user-1', oauthClientId: 'client-1',
-      tool: 'calculate_project_budget', outcome: 'failure', surface: null, engineId: null, errorCode: 'MCP_TOOL_ERROR',
+      tool: 'calculate_project_budget', outcome: 'failure', surface: null, engineId: null, errorCode: 'PARAMETER_INVALID',
     },
     {
       eventType: 'tool_call', userId: 'user-1', oauthClientId: 'client-1',
-      tool: 'compare_generation_prices', outcome: 'failure', surface: null, engineId: null, errorCode: 'MCP_TOOL_ERROR',
+      tool: 'compare_generation_prices', outcome: 'failure', surface: null, engineId: null, errorCode: 'PARAMETER_INVALID',
     },
   ]);
   assert.doesNotMatch(JSON.stringify(events), /private|prompt|token|provider/i);
@@ -858,4 +858,32 @@ test('success traces contain selected models and Luma failures report only recog
     assert.equal(failure.field, expected);
     assert.doesNotMatch(JSON.stringify([success, failure]), /private-marker|privateMarker/);
   }
+});
+
+
+test('invalid Wan generation preparation traces the audit row and the validated field without the brief', async t => {
+  const logs: string[] = [];
+  t.mock.method(console, 'info', (tag: string, data: string) => { if (tag === '[mcp:comparison]') logs.push(data); });
+  const options = deps({
+    recordEvent: async (_event, afterInsert) => { afterInsert?.('523'); return true; },
+    runtimeCapabilities: { paidGeneration: true, referenceUploads: false, audioGeneration: false },
+  });
+  options.services = {
+    ...createDefaultMaxVideoAiMcpServices(options.config, { clientIp: null, userAgent: null }, options.runtimeCapabilities!),
+    async prepareGeneration() {
+      throw new AgentApiError('PARAMETER_INVALID', 'The generation field "durationSec" is invalid or missing for the selected model.');
+    },
+  };
+  const response = await handleMcpHttpRequest(protocolRequest({
+    jsonrpc: '2.0', id: 11, method: 'tools/call',
+    params: { name: 'prepare_generation', arguments: {
+      surface: 'video', engineId: 'wan-3', mode: 't2v', prompt: 'PRIVATE-BRIEF',
+      settings: { durationSec: 7, negativePrompt: 'PRIVATE-SETTING' },
+    } },
+  }), options);
+  assert.equal((await readProtocolPayload(response)).result.structuredContent.error.code, 'PARAMETER_INVALID');
+  assert.equal(logs.length, 1);
+  assert.doesNotMatch(logs[0]!, /PRIVATE-|access-token|user-1|client-1/);
+  const { auditEventId, reason, field } = JSON.parse(logs[0]!);
+  assert.deepEqual({ auditEventId, reason, field }, { auditEventId:'523', reason:'generation_field', field:'durationSec' });
 });

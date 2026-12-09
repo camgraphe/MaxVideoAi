@@ -22,6 +22,7 @@ WITH events AS MATERIALIZED (
         ) AS next_success,
         lag(created_at) OVER (PARTITION BY user_id,tool_name,outcome,error_code ORDER BY created_at,id) AS previous_same
  FROM events WHERE event_type='tool_call' AND ${meaningful} AND user_id IS NOT NULL
+   AND error_code IS DISTINCT FROM 'ZERO_CREDIT_BALANCE'
 ), last_error AS (
  SELECT DISTINCT ON (user_id) user_id,created_at,
         coalesce(next_success <= created_at + interval '30 minutes',false) AS recovered
@@ -33,6 +34,22 @@ WITH events AS MATERIALIZED (
         (SELECT count(DISTINCT user_id) FROM tool_stream WHERE outcome='failure'
            AND previous_same >= created_at - interval '30 minutes') AS repeated
  FROM last_error
+), first_zero_balance AS (
+ SELECT DISTINCT ON (user_id) user_id,id,created_at
+ FROM events WHERE event_type='tool_call' AND outcome='failure'
+   AND error_code='ZERO_CREDIT_BALANCE' AND user_id IS NOT NULL
+ ORDER BY user_id,created_at,id
+), zero_balance_followup AS (
+ SELECT b.user_id,b.created_at,min(e.created_at) AS resumed_at
+ FROM first_zero_balance b LEFT JOIN events e ON e.user_id=b.user_id
+   AND (e.created_at,e.id) > (b.created_at,b.id) AND e.created_at <= b.created_at + interval '30 minutes'
+   AND e.event_type='tool_call' AND e.outcome='success' AND ${meaningful}
+ GROUP BY b.user_id,b.created_at
+), zero_balance AS (
+ SELECT count(*) AS affected, count(resumed_at) AS resumed,
+   count(*) FILTER(WHERE resumed_at IS NULL AND created_at + interval '30 minutes' <= $3::timestamptz) AS unobserved,
+   count(*) FILTER(WHERE resumed_at IS NULL AND created_at + interval '30 minutes' > $3::timestamptz) AS observing
+ FROM zero_balance_followup
 )
 SELECT jsonb_build_object(
  'initialized', count(DISTINCT user_id) FILTER (WHERE event_type='connection_initialized' AND outcome='success'),
@@ -43,6 +60,7 @@ SELECT jsonb_build_object(
                                           AND created_at >= $3::timestamptz - interval '15 minutes'),
  'technical', count(*) FILTER (WHERE event_type='tool_call' AND NOT (${meaningful})),
  'friction',(SELECT to_jsonb(friction) FROM friction),
+ 'zeroBalance',(SELECT to_jsonb(zero_balance) FROM zero_balance),
  'tools', (SELECT coalesce(jsonb_agg(to_jsonb(tools) ORDER BY calls DESC,name), '[]') FROM tools),
  'errors', (SELECT coalesce(jsonb_agg(to_jsonb(errors) ORDER BY calls DESC,tool,code), '[]') FROM errors)
 ) AS result FROM events`;
@@ -51,15 +69,18 @@ export const COHORT_SQL = `
 WITH members AS MATERIALIZED (
  SELECT key, since, session_seen FROM jsonb_to_recordset($4::jsonb) m(key text,since timestamptz,session_seen boolean)
 ), events AS MATERIALIZED (
- SELECT m.key, e.created_at, e.event_type, e.tool_name
+ SELECT m.key, e.created_at, e.event_type, e.tool_name, e.outcome
  FROM mcp_audit_events e JOIN members m ON m.key = encode(sha256(convert_to(e.user_id,'UTF8')),'hex')
  WHERE e.oauth_client_id=$1 AND e.created_at >= $2 AND e.created_at < $3
-   AND e.created_at >= m.since AND e.outcome='success'
-), init AS (
- SELECT key,min(created_at) AS first_init FROM events WHERE event_type='connection_initialized' GROUP BY key
+   AND e.created_at >= m.since
+   AND (e.event_type='tool_call' OR (e.outcome='success' AND e.event_type IN ('connection_initialized','tool_discovery')))
+), connections AS (
+ SELECT key, min(created_at) AS first_connection,
+   min(created_at) FILTER(WHERE event_type='connection_initialized') AS first_init
+ FROM events GROUP BY key
 ), useful AS (
- SELECT e.key,e.created_at,e.tool_name FROM events e JOIN init i USING(key)
- WHERE e.event_type='tool_call' AND ${meaningful} AND e.created_at >= i.first_init
+ SELECT key,created_at,tool_name FROM events
+ WHERE event_type='tool_call' AND outcome='success' AND ${meaningful}
 ), categories AS (
  SELECT key, min(created_at) AS first_at, CASE
    WHEN tool_name IN ('list_models','get_model_details','recommend_models') THEN 'Modèles'
@@ -76,22 +97,22 @@ WITH members AS MATERIALIZED (
 ), paths AS (
  SELECT key,string_agg(category,' → ' ORDER BY first_at,category) AS path FROM categories GROUP BY key
 ), journeys AS (
- SELECT coalesce(p.path,CASE WHEN i.key IS NULL THEN 'Autorisation seule' ELSE 'Connexion seule' END) AS path,
-        count(*) AS accounts FROM members m LEFT JOIN paths p USING(key) LEFT JOIN init i USING(key) GROUP BY 1
+ SELECT coalesce(p.path,CASE WHEN c.key IS NULL THEN 'Autorisation seule' ELSE 'Connexion seule' END) AS path,
+        count(*) AS accounts FROM members m LEFT JOIN paths p USING(key) LEFT JOIN connections c USING(key) GROUP BY 1
 ), accounts AS (
- SELECT m.key, m.since, m.session_seen, i.first_init,
+ SELECT m.key, m.since, m.session_seen, c.first_connection, c.first_init,
         min(e.created_at) AS first_use,
         bool_or(e.created_at >= m.since + interval '7 days' AND e.created_at < m.since + interval '14 days') AS used_week
- FROM members m LEFT JOIN init i USING(key)
+ FROM members m LEFT JOIN connections c USING(key)
  LEFT JOIN useful e ON e.key=m.key
- GROUP BY m.key,m.since,m.session_seen,i.first_init
+ GROUP BY m.key,m.since,m.session_seen,c.first_connection,c.first_init
 ), quotes AS (
  SELECT a.key, count(*) AS quotes, count(DISTINCT j.job_id) AS jobs,
         count(DISTINCT j.job_id) FILTER (WHERE j.status='completed') AS ready
  FROM mcp_generation_quotes q JOIN accounts a ON a.key=encode(sha256(convert_to(q.user_id,'UTF8')),'hex')
  LEFT JOIN app_jobs j ON j.job_id=q.job_id AND j.user_id=q.user_id AND j.created_at < $3
  WHERE q.oauth_client_id=$1 AND q.auth_origin='oauth' AND q.created_at >= $2 AND q.created_at < $3
-   AND q.created_at >= a.first_init AND a.first_use IS NOT NULL
+   AND q.created_at >= a.since AND a.first_use IS NOT NULL
  GROUP BY a.key
 ), steps AS (
  SELECT a.*, q.quotes, q.jobs, q.ready FROM accounts a LEFT JOIN quotes q USING(key)
@@ -102,7 +123,8 @@ WITH members AS MATERIALIZED (
 )
 SELECT jsonb_build_object(
  'sessionWithoutInit',count(*) FILTER(WHERE session_seen AND first_init IS NULL),
- 'initialized',count(first_init),'active',count(first_use),'quoted',count(*) FILTER(WHERE quotes>0),
+ 'sessionWithoutConnection',count(*) FILTER(WHERE session_seen AND first_connection IS NULL),
+ 'initialized',count(first_init),'connected',count(first_connection),'active',count(first_use),'quoted',count(*) FILTER(WHERE quotes>0),
  'submitted',count(*) FILTER(WHERE jobs>0),'ready',count(*) FILTER(WHERE ready>0),
  'medianSeconds',round((percentile_cont(0.5) WITHIN GROUP(ORDER BY extract(epoch FROM first_use-since)))::numeric),
  'eligibleWeek',count(*) FILTER(WHERE since + interval '14 days' <= $3::timestamptz AND first_use < since + interval '7 days'),

@@ -17,6 +17,7 @@ import {
 import { getWalletSummary, type WalletSummary } from '@/server/wallet-summary';
 
 import { AgentApiError } from './errors';
+import { assertWalletHasCredits } from './zero-credit-balance';
 import { assertReferenceBindingChannel, readGenerationPricing } from './generation-pricing-read';
 export {buildGenerationPricingSnapshot} from './generation-pricing-read';
 import {
@@ -113,6 +114,7 @@ export type PrepareGenerationDependencies = {
   prepareFluxDraftSource?: typeof prepareOwnedFluxDraftSource;
   resolveFluxLineage?: typeof import('./generation-flux-lineage').resolveCanonicalFluxLineage;
   paidGenerationEnabled(): boolean;
+  requireExistingCredits?: boolean;
   getAccountRestriction(userId: string): Promise<AccountRestriction>;
   listPublicEngines(): Promise<AgentPublicGenerationEngine[]>;
   resolveMembershipPricing(userId: string): Promise<MembershipPricingContext>;
@@ -402,6 +404,7 @@ export async function prepareGenerationForActor(
 
   const wallet = await dependencies.getWalletSummary(principal.userId);
   const balanceBefore = requireWallet(wallet, pricing.currency);
+  if (dependencies.requireExistingCredits && fundingMode === 'wallet') assertWalletHasCredits(balanceBefore);
 
   const quote = await dependencies.withTransaction(async (executor) => {
     if (fundingMode === 'wallet') {

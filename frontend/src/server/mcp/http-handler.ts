@@ -7,6 +7,7 @@ import { getMcpRequestHost } from '@/lib/mcp-host-routing';
 import { FEATURES } from '@/content/feature-flags';
 import type { AgentAccountStatusWalletDeps } from '@/server/agent-api/account-status';
 import { AgentApiError, AGENT_API_ERROR_CODES } from '@/server/agent-api/errors';
+import { ZERO_CREDIT_BALANCE_REASON } from '@/server/agent-api/zero-credit-balance';
 import { getFalEngineById } from '@/config/falEngines';
 import { recordMcpEvent, type McpAuditEvent } from '@/server/agent-api/audit-events';
 import {
@@ -210,14 +211,36 @@ function toolErrorCode(tool: string, payload: Record<string, unknown>): string |
   if (toolOutcome(payload) !== 'failure') return null;
   const protocolError = payload.error as { code?: unknown } | undefined;
   if (protocolError?.code === -32602 || protocolError?.code === -32600) return 'PARAMETER_INVALID';
-  const result = payload.result as { structuredContent?: { error?: { code?: unknown; nextAction?: { reason?: unknown } | null } } } | undefined;
+  const result = payload.result as {
+    content?: unknown;
+    structuredContent?: { error?: { code?: unknown; nextAction?: { reason?: unknown } | null } };
+  } | undefined;
   const error = result?.structuredContent?.error;
   const code = error?.code;
   if (tool === 'prepare_generation' && code === 'CONFIRMATION_REQUIRED'
     && error?.nextAction?.reason === 'REFERENCE_RIGHTS_REQUIRED') {
     return 'REFERENCE_RIGHTS_REQUIRED';
   }
-  return typeof code === 'string' && PUBLIC_ERROR_CODES.has(code) ? code : 'MCP_TOOL_ERROR';
+  if ((tool === 'prepare_generation' || tool === 'prepare_audio_generation') && code === 'INSUFFICIENT_FUNDS'
+    && error?.nextAction?.reason === ZERO_CREDIT_BALANCE_REASON) {
+    return ZERO_CREDIT_BALANCE_REASON;
+  }
+  if (typeof code === 'string' && PUBLIC_ERROR_CODES.has(code)) return code;
+  // The SDK wraps input and output validation in a text-only isError result;
+  // the audit keeps just the classification, never the validation details.
+  if (!result?.structuredContent && Array.isArray(result?.content) && result.content.length === 1) {
+    const block = result.content[0];
+    const message = block?.type === 'text' && typeof block.text === 'string' ? block.text : '';
+    if (message.startsWith(`MCP error -32602: Input validation error: Invalid arguments for tool ${tool}:`)) {
+      return 'PARAMETER_INVALID';
+    }
+    const outputPrefix = 'MCP error -32602: Output validation error: ';
+    if (message.startsWith(`${outputPrefix}Invalid structured content for tool ${tool}:`)
+      || message === `${outputPrefix}Tool ${tool} has an output schema but no structured content was provided`) {
+      return 'MCP_OUTPUT_INVALID';
+    }
+  }
+  return 'MCP_TOOL_ERROR';
 }
 
 function toolAuditDimensions(body: unknown): Pick<McpAuditEvent, 'surface' | 'engineId'> {
@@ -265,7 +288,8 @@ async function recordProtocolActivity(
     const errorCode = toolErrorCode(tool, payload);
     const dimensions = toolAuditDimensions(body);
     const traceComparison = tool === 'compare_generation_prices'
-      || (tool === 'prepare_generation' && dimensions.engineId === 'luma-ray-3-2' && errorCode !== null);
+      || (tool === 'prepare_generation' && errorCode !== null
+        && (errorCode === 'PARAMETER_INVALID' || dimensions.engineId === 'luma-ray-3-2'));
     await recorder({
       eventType: 'tool_call',
       userId: principal.userId,
@@ -402,6 +426,7 @@ export async function handleMcpHttpRequest(
       resolveTrialRiskRequestContext(request.headers),
       {
         ...capabilities,
+        distributionProfile,
         paidGeneration: serverOptions.paidGeneration ?? capabilities.paidGeneration,
         referenceUploads: serverOptions.referenceUploads ?? capabilities.referenceUploads,
         audioGeneration: serverOptions.audioGeneration ?? capabilities.audioGeneration,

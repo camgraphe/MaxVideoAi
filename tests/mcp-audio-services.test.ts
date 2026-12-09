@@ -28,7 +28,7 @@ const request = {
 test('prepare_audio_generation returns an exact owned quote without charging or executing', async () => {
   let debitCalls = 0;
   let providerCalls = 0;
-  const result = await prepareAudioGeneration(request, principal, {
+  const dependencies = {
     paidGenerationEnabled: () => true,
     getAccountRestriction: async () => null,
     listCapabilities: () => ({
@@ -89,7 +89,8 @@ test('prepare_audio_generation returns an exact owned quote without charging or 
     executeRun: async () => { providerCalls += 1; },
     accountUrl: 'https://maxvideoai.com',
     requireReferenceRights: async () => {},
-  } as never);
+  } satisfies Parameters<typeof prepareAudioGeneration>[2] & Record<string, unknown>;
+  const result = await prepareAudioGeneration(request, principal, dependencies);
 
   assert.equal(result.quoteId, '00000000-0000-4000-8000-000000000071');
   assert.deepEqual(result.price, { amountCents: 45, currency: 'USD', formattedAmount: '$0.45' });
@@ -98,6 +99,22 @@ test('prepare_audio_generation returns an exact owned quote without charging or 
   assert.equal(result.confirmationRequired, true);
   assert.equal(debitCalls, 0);
   assert.equal(providerCalls, 0);
+
+  await assert.rejects(
+    prepareAudioGeneration(request, principal, {
+      ...dependencies,
+      requireExistingCredits: true,
+      getWalletSummary: async () => ({ balanceCents: 0, currency: 'USD', pendingCents: 0, hasCompletedTopUp: false }),
+      withTransaction: async () => { assert.fail('an empty wallet must stop before creating an Audio quote'); },
+    }),
+    (error: unknown) => {
+      const failure = error as { code?: string; nextAction?: { reason?: string; balanceCents?: number } };
+      assert.equal(failure.code, 'INSUFFICIENT_FUNDS');
+      assert.equal(failure.nextAction?.reason, 'ZERO_CREDIT_BALANCE');
+      assert.equal(failure.nextAction?.balanceCents, 0);
+      return true;
+    },
+  );
 });
 
 test('prepare_audio_generation requires an OAuth client-bound principal', async () => {

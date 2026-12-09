@@ -236,11 +236,12 @@ export type MaxVideoAiMcpServerOptions = {
 export function createDefaultMaxVideoAiMcpServices(
   config: McpConfig,
   trialRiskContext: TrialRiskRequestContext,
-  capabilities: McpRuntimeCapabilities & { creatorTools?: boolean },
+  capabilities: McpRuntimeCapabilities & { creatorTools?: boolean; distributionProfile?: McpDistributionProfile },
   accountStatusDeps?: AgentAccountStatusWalletDeps,
   topupHandoffDeps?: Partial<Omit<McpTopupHandoffDependencies, 'billingBaseUrl'>>,
   runtimeEnv: NodeJS.ProcessEnv = process.env,
 ): MaxVideoAiMcpServices {
+  const requireExistingCredits = capabilities.distributionProfile === 'openai-directory';
   const generationEnvironmentFor = (principal: AgentPrincipal) =>
     resolveMcpStagingCanaryGenerationEnvironment(principal, config.accountUrl, runtimeEnv);
   const catalogDepsFor = (principal: AgentPrincipal) =>
@@ -288,6 +289,7 @@ export function createDefaultMaxVideoAiMcpServices(
       trialRiskContext,
       {
         paidGenerationEnabled: () => capabilities.paidGeneration,
+        requireExistingCredits,
         listPublicEngines: () => listPublicAgentGenerationEngines(
           catalogDepsFor(principal),
           prelaunchAccessFor(principal),
@@ -343,7 +345,11 @@ export function createDefaultMaxVideoAiMcpServices(
     listAudioCapabilities: async () => listMcpAudioCapabilities(runtimeEnv),
     prepareAudioGeneration: (input, principal) => createPrepareAudioGenerationService(
       config.accountUrl,
-      { paidGenerationEnabled: () => capabilities.paidGeneration, listCapabilities: () => listMcpAudioCapabilities(runtimeEnv) },
+      {
+        paidGenerationEnabled: () => capabilities.paidGeneration,
+        requireExistingCredits,
+        listCapabilities: () => listMcpAudioCapabilities(runtimeEnv),
+      },
     )(input, principal),
     confirmAudioGeneration: (input, principal) => createConfirmAudioGenerationService(
       config.accountUrl,
