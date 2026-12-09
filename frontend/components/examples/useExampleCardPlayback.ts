@@ -11,17 +11,19 @@ export function useExampleCardPlayback(src: string | null, requested: boolean, e
   const [allowed, setAllowed] = useState(false);
   const [readyAttempt, setReadyAttempt] = useState<number | null>(null);
   const [failedHover, setFailedHover] = useState<string | null>(null);
+  const [lockedSource, setLockedSource] = useState<string | null>(null);
   const { attempt, terminalError, begin, fail, setContext, measureNode, measurePlaying,
     measureWaiting, measurePause, restartMeasurement } = usePublicVideoPlayback('examples-card');
-  const available = Boolean(src || hover?.src);
-  const hoverSrc = requested && allowed && hover?.interested && hover.src !== failedHover ? hover.src ?? null : null;
+  const wideSrc = hover?.src ?? null;
+  const available = Boolean(src || wideSrc);
+  const shouldPlay = requested && allowed;
+  // A continuous preview keeps its source and video element while the pointer moves.
+  const selectedSource = lockedSource === src || lockedSource === wideSrc ? lockedSource : null;
+  const hoverSrc = shouldPlay && !selectedSource && hover?.interested && wideSrc !== failedHover ? wideSrc : null;
   const phase = useWideHoverPreview(hover?.targetRef, hoverSrc);
-  const hasShortAttempt = !terminalError && attempt?.rendition.originalSrc === src;
-  // Keep the already mounted short clip during the dwell. An idle card waits
-  // for its selected clip, so a single hover does not start two downloads.
-  const source = phase === 'wide' ? hoverSrc : phase === 'pending' && !hasShortAttempt ? null : src;
-  const playbackAttempt = requested && allowed && !terminalError && attempt?.rendition.originalSrc === source ? attempt : null;
-  const usingWidePreview = phase === 'wide' && hoverSrc !== null;
+  const source = selectedSource ?? (phase === 'wide' ? hoverSrc : phase === 'pending' ? null : src);
+  const playbackAttempt = shouldPlay && !terminalError && attempt?.rendition.originalSrc === source ? attempt : null;
+  const usingWidePreview = source !== null && source === wideSrc && source !== src;
 
   useEffect(() => {
     if (!requested || !available) { setAllowed(false); return; }
@@ -41,8 +43,13 @@ export function useExampleCardPlayback(src: string | null, requested: boolean, e
   }, [available, requested]);
 
   useEffect(() => {
-    if (requested && allowed && source) begin(source, 'automatic');
-  }, [allowed, begin, requested, source]);
+    if (!shouldPlay) {
+      setLockedSource(null);
+    } else if (source && !selectedSource) {
+      setLockedSource(source);
+      begin(source, 'automatic');
+    }
+  }, [begin, selectedSource, shouldPlay, source]);
 
   useEffect(() => {
     const node = videoRef.current;
@@ -59,7 +66,10 @@ export function useExampleCardPlayback(src: string | null, requested: boolean, e
     const rejected = () => {
       if (!active) return;
       setReadyAttempt(null);
-      if (usingWidePreview) setFailedHover(playbackAttempt.rendition.originalSrc);
+      if (usingWidePreview) {
+        setFailedHover(playbackAttempt.rendition.originalSrc);
+        setLockedSource(null);
+      }
       setContext({ intended: false });
       measurePause();
     };
@@ -92,7 +102,10 @@ export function useExampleCardPlayback(src: string | null, requested: boolean, e
     onError: (event: React.SyntheticEvent<HTMLVideoElement>) => {
       if (videoRef.current !== event.currentTarget || !playbackAttempt) return;
       setReadyAttempt(null);
-      if (usingWidePreview) setFailedHover(playbackAttempt.rendition.originalSrc);
+      if (usingWidePreview) {
+        setFailedHover(playbackAttempt.rendition.originalSrc);
+        setLockedSource(null);
+      }
       fail(playbackAttempt.id, event.currentTarget.error?.code);
     },
   };
