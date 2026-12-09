@@ -5,6 +5,32 @@ import { computeMarketingPricePoints } from '../frontend/src/lib/pricing-marketi
 import { CATALOG_BY_SLUG, PRICING_ENGINES } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-config.ts';
 import { formatSpeedChip } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-engine-formatting.ts';
 import { resolvePricingDisplay } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-pricing.ts';
+import { formatCompareReferencePrice } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-pricing-copy.ts';
+import type { ComparePricingDisplay } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-types.ts';
+
+test('the comparison intro uses the 720p customer quote for both models at the same settings', () => {
+  const display = (modelId: string, totalPrice: string): ComparePricingDisplay => ({
+    headline: '480p: $0.01/s',
+    subline: null,
+    prices: [0.01],
+    scenario: { modelId, mode: 't2v', durationSec: 5, resolution: '480p', aspectRatio: '16:9', audio: true, amountCents: 5 },
+    priceRows: [
+      { resolution: '480p', unitPrice: '$0.01/s', totalPrice: '$0.05' },
+      { resolution: '720p', unitPrice: '$0.20/s', totalPrice },
+    ],
+  });
+  const happywan = { name: 'HappyWan', pricing: display('happywan', '$0.90') };
+  const seedance = { name: 'Seedance 2.5', pricing: display('seedance-2-5', '$2.42') };
+
+  assert.match(formatCompareReferencePrice(happywan, seedance) ?? '', /On MaxVideoAI.*5-second 720p.*\$0\.90 with HappyWan and \$2\.42 with Seedance 2\.5/);
+  assert.match(formatCompareReferencePrice(seedance, happywan) ?? '', /\$2\.42 with Seedance 2\.5 and \$0\.90 with HappyWan/);
+  assert.equal(formatCompareReferencePrice(happywan, { ...seedance, pricing: { ...seedance.pricing, priceRows: [] } }), null);
+  assert.equal(formatCompareReferencePrice(happywan, {
+    ...seedance,
+    pricing: { ...seedance.pricing, scenario: { ...seedance.pricing.scenario!, audio: false } },
+  }), null);
+  assert.equal(formatCompareReferencePrice(happywan, { ...seedance, pricing: { ...seedance.pricing, quoteUnavailable: true } }), null);
+});
 
 test('Seedance 2.0 comparison pricing exposes exact quotes without an arbitrary price score', async () => {
   const standard = CATALOG_BY_SLUG.get('seedance-2-0');
