@@ -118,6 +118,18 @@ test('Insights shares rolling 24-hour bounds and Madrid calendar days across its
     assert.deepEqual(unavailable.timeseries.topupsDaily, rolling.timeseries.topupsDaily);
 
     await db.pool.query(`
+      INSERT INTO app_receipts (user_id, type, amount_cents, created_at, metadata)
+      VALUES ('customer', 'topup', 5000, '2026-03-29T13:00:00Z', '{"reason":"manual_admin_topup"}')
+    `);
+    const [externalOnly, allTopups] = await Promise.all([
+      fetchAdminMetricsComparison('24h', { now, registrations, excludeManualAdminTopups: true }),
+      fetchAdminMetricsComparison('24h', { now, registrations }),
+    ]);
+    assert.deepEqual(externalOnly.current.topupsDaily, [{ date: rolling.range.to, count: 5, amountCents: 3000 }]);
+    assert.deepEqual(allTopups.current.topupsDaily, [{ date: rolling.range.to, count: 6, amountCents: 8000 }]);
+    assert.deepEqual(allTopups.current.stripePayments, externalOnly.current.stripePayments);
+
+    await db.pool.query(`
       INSERT INTO app_receipts (user_id, type, amount_cents, created_at) VALUES
         ('expired', 'topup', 100, '2026-01-02T00:00:00Z'),
         ('already-active', 'topup', 100, '2026-01-02T00:00:00Z'),
