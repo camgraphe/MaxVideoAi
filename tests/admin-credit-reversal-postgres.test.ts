@@ -66,6 +66,9 @@ test('admin render spending excludes payment-credit reversals while wallet balan
     assert.equal(board.get('Gross render charges')?.current, '$12');
     assert.equal(board.get('Net render spend')?.current, '$10.50');
     assert.equal(board.get('Wallet balance delta')?.current, '+$84.50');
+    const mixedMetrics = await fetchAdminMetrics('24h', { now });
+    assert.equal(mixedMetrics.monthly.chargesMonthly.reduce((sum, row) => sum + row.amountCents, 0), 1200);
+    assert.equal(mixedMetrics.totals.allTimeRenderChargesUsd, 12);
   } finally {
     await getDb().end().catch(() => undefined);
     await db.cleanup();

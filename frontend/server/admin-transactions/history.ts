@@ -5,7 +5,7 @@ import { adminReportingWindow } from '@/lib/admin/reporting-window';
 import { ADMIN_EXCLUDED_USER_IDS } from '@/lib/admin/exclusions';
 import { manualAdminCreditExclusionClause } from '@/server/admin-metrics/admin-topup-filter';
 import { walletFundedReceiptSql } from '@/lib/wallet-funding';
-import { ADMIN_USD_RECEIPT_SQL } from '@/server/wallet-receipt-classification';
+import { adminUsdReceiptSql } from '@/server/wallet-receipt-classification';
 import {
   TransactionHistoryInputError,
   parseTransactionHistoryParams,
@@ -67,7 +67,7 @@ export async function fetchTransactionHistory(
   const excludeAdmin = filters.report?.excludeAdmin === true;
   if (excludeAdmin) where.push(`(r.user_id IS NULL OR r.user_id::text <> ALL(${bind(ADMIN_EXCLUDED_USER_IDS)}::text[]))`);
   if (filters.report?.walletOnly) {
-    where.push(`r.type IN ('topup', 'charge', 'refund') AND ${ADMIN_USD_RECEIPT_SQL} AND ${walletFundedReceiptSql('r')}`);
+    where.push(`r.type IN ('topup', 'charge', 'refund') AND ${adminUsdReceiptSql('r')} AND ${walletFundedReceiptSql('r')}`);
   }
   if (filters.type === 'attention')
     where.push(

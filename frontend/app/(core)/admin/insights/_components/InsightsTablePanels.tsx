@@ -96,7 +96,7 @@ export function StripePaymentsPanel({ comparison, excludeAdmin }: { comparison: 
           View top-up receipts
         </Link>
       </div>
-      <p className="mb-3 mt-1 text-xs text-text-secondary">Gross payments recorded on wallet top-ups, before refunds and fees.</p>
+      <p className="mb-3 mt-1 text-xs text-text-secondary">Gross payments for USD wallet top-ups, before refunds and fees.</p>
       {comparison.walletAvailable ? (
         <>
           <AdminStatTable

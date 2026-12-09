@@ -1,5 +1,5 @@
 import { applicationJobSql } from '@/server/app-job-origin';
-import { ADMIN_USD_RECEIPT_SQL, CREDIT_REVERSAL_SQL, RENDER_CHARGE_SQL } from '@/server/wallet-receipt-classification';
+import { adminUsdReceiptSql, CREDIT_REVERSAL_SQL, RENDER_CHARGE_SQL } from '@/server/wallet-receipt-classification';
 import { STRIPE_TOPUP_PAYMENT_JOIN } from '@/server/admin-transactions/payment-evidence';
 import { isDatabaseConfigured, query } from '@/lib/db';
 import { ensureBillingSchema } from '@/lib/schema';
@@ -160,7 +160,7 @@ async function readComparisonRows(
         JOIN app_receipts r ON r.created_at >= w.starts_at AND r.created_at < w.ends_at
         ${STRIPE_TOPUP_PAYMENT_JOIN}
         WHERE type IN ('topup', 'charge', 'refund') ${excludeManualTopupsClause}
-          AND ${ADMIN_USD_RECEIPT_SQL}
+          AND ${adminUsdReceiptSql('r')}
           AND (user_id IS NULL OR user_id <> ALL($3::text[]))
       )
       SELECT period, bucket, payment_currency,

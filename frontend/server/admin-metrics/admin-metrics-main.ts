@@ -1,5 +1,5 @@
 import { applicationJobSql } from '@/server/app-job-origin';
-import { RENDER_CHARGE_SQL } from '@/server/wallet-receipt-classification';
+import { adminUsdReceiptSql, RENDER_CHARGE_SQL } from '@/server/wallet-receipt-classification';
 import { isDatabaseConfigured } from '@/lib/db';
 import { ensureBillingSchema } from '@/lib/schema';
 import { ADMIN_TIME_ZONE, adminMonthlyReportingWindow } from '@/lib/admin/reporting-window';
@@ -86,6 +86,7 @@ async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[
   const monthBucket = `date_trunc('month', created_at, '${ADMIN_TIME_ZONE}')`;
   const monthlyWindow = adminMonthlyReportingWindow(range.to);
   const monthlyParams = [monthlyWindow.from, monthlyWindow.to, excludedUserIds];
+  const usdReceipt = adminUsdReceiptSql();
   await ensureBillingSchema();
   const [
     activeDailyRows,
@@ -126,6 +127,7 @@ async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[
           COALESCE(SUM(amount_cents), 0)::bigint AS amount_cents
         FROM app_receipts
         WHERE type = 'topup' ${excludeManualTopupsClause}
+          AND ${usdReceipt}
           AND ${METRICS_WINDOW_SQL}
           AND (user_id IS NULL OR user_id <> ALL($3::text[]))
         GROUP BY bucket
@@ -143,6 +145,7 @@ async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[
           COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
         FROM app_receipts
         WHERE type IN ('charge', 'refund')
+          AND ${usdReceipt}
           AND ${METRICS_WINDOW_SQL}
           AND (user_id IS NULL OR user_id <> ALL($3::text[]))
         GROUP BY bucket
@@ -158,6 +161,7 @@ async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[
           COALESCE(SUM(amount_cents), 0)::bigint AS amount_cents
         FROM app_receipts
         WHERE type = 'topup' ${excludeManualTopupsClause}
+          AND ${usdReceipt}
           AND ${METRICS_WINDOW_SQL}
           AND (user_id IS NULL OR user_id <> ALL($3::text[]))
         GROUP BY bucket
@@ -175,6 +179,7 @@ async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[
           COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
         FROM app_receipts
         WHERE type IN ('charge', 'refund')
+          AND ${usdReceipt}
           AND ${METRICS_WINDOW_SQL}
           AND (user_id IS NULL OR user_id <> ALL($3::text[]))
         GROUP BY bucket
@@ -207,6 +212,7 @@ async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[
         SELECT COALESCE(SUM(amount_cents), 0)::bigint AS total
         FROM app_receipts
         WHERE type = 'topup' ${excludeManualTopupsClause}
+          AND ${usdReceipt}
           ${excludeUserIdClause('user_id', { allowNulls: true })}
       `,
       exclusionParams
@@ -218,6 +224,7 @@ async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[
           COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
         FROM app_receipts
         WHERE type IN ('charge', 'refund')
+          AND ${usdReceipt}
           ${excludeUserIdClause('user_id', { allowNulls: true })}
       `,
       exclusionParams

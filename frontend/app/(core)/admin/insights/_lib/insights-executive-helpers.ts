@@ -122,7 +122,7 @@ export function buildPrioritySignals(
     {
       label: '30-day activation gap',
       value: formatNumber(activationGap),
-      helper: 'Wallet customers who started no successful generation within 30 days of their first top-up, among accounts whose window has closed.',
+      helper: 'Wallet customers without a successful generation started by day 30 after their first top-up.',
       href: '/admin/users',
       tone: activationGap === 0 ? 'success' : 'warning',
     },
