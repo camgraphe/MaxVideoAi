@@ -55,6 +55,7 @@ const comparePageOverrideSchema: z.ZodType<ComparePageOverride> = z.object({
   heroIntro: nonEmptyString.optional(),
   capabilityScoreboard: z.object({ title: nonEmptyString, scoreNote: nonEmptyString }).strict().optional(),
   decisionSummary: nonEmptyString.max(240).optional(),
+  showReferencePrice: z.boolean().optional(),
   decisionLinks: z.array(primaryLinkSchema).max(2).optional(),
   pricingCreditLink: primaryLinkSchema.extend({
     href: z.literal('/pay-as-you-go-ai-video-generator'),
