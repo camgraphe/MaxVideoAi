@@ -89,23 +89,55 @@ const responsiveCard = (requested: boolean, interested: boolean) =>
   React.createElement(ResponsiveCard, { requested, interested });
 const hoverTime = () => React.act(async () => { await new Promise(resolve => setTimeout(resolve, 180)); });
 
-test('only sustained desktop intent upgrades a wide card, and resizing that same card restores the short preview', async () => {
+test('entering, leaving and returning to a playing card preserves its video and time', async () => {
   const fixture = await mountPublicMedia(responsiveCard(true, false),
     { width: 1440, finePointer: true, cardSize: { width: 656, height: 369 } });
   try {
     assert.equal(fixture.source(), SMALL_PREVIEW);
+    await fixture.emit('playing');
+    const beforeHover = fixture.video();
+    beforeHover.currentTime = 1.75;
+
+    for (const interested of [true, false, true]) {
+      await fixture.render(responsiveCard(true, interested));
+      await hoverTime();
+      assert.equal(fixture.source(), SMALL_PREVIEW, 'hover must keep the source already playing');
+      assert.equal(fixture.video(), beforeHover);
+      assert.equal(fixture.video().currentTime, 1.75);
+      assert.match(fixture.container.textContent!, /Playing/);
+    }
+
+    assert.deepEqual(fixture.plays, [SMALL_PREVIEW]);
+  } finally { await fixture.cleanup(); }
+});
+
+test('sustained desktop intent picks the wide clip at playback start and keeps it while the card remains active', async () => {
+  const fixture = await mountPublicMedia(responsiveCard(false, false),
+    { width: 1440, finePointer: true, cardSize: { width: 656, height: 369 } });
+  try {
     await fixture.render(responsiveCard(true, true));
-    await fixture.render(responsiveCard(true, false));
+    await fixture.render(responsiveCard(false, false));
     await hoverTime();
-    assert.deepEqual(fixture.plays, [SMALL_PREVIEW], 'passing the pointer across the card must not download its wide clip');
+    assert.deepEqual(fixture.plays, [], 'passing across an idle card must not download its wide clip');
 
     await fixture.render(responsiveCard(true, true));
     await hoverTime();
-    assert.equal(fixture.source(), WIDE_PREVIEW);
+    assert.deepEqual(fixture.plays, [WIDE_PREVIEW]);
     await fixture.emit('playing');
+    const wideVideo = fixture.video();
+    await fixture.render(responsiveCard(true, false));
     await fixture.resizeCard(300, 169);
-    assert.equal(fixture.source(), SMALL_PREVIEW);
-    assert.match(fixture.container.textContent!, /Poster/);
+    await fixture.render(responsiveCard(true, true));
+    await hoverTime();
+    assert.equal(fixture.source(), WIDE_PREVIEW);
+    assert.equal(fixture.video(), wideVideo);
+    assert.match(fixture.container.textContent!, /Playing/);
+    assert.deepEqual(fixture.plays, [WIDE_PREVIEW]);
+
+    await fixture.render(responsiveCard(false, false));
+    assert.equal(fixture.video(), null);
+    await fixture.render(responsiveCard(true, true));
+    assert.equal(fixture.source(), SMALL_PREVIEW, 'the next playback should use the current size');
   } finally { await fixture.cleanup(); }
 });
 

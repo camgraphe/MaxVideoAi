@@ -680,9 +680,11 @@ poster request settles. The card's measured long edge must reach 320 device
 pixels, using up to 2× pixel density. Medium cards and high-density displays
 can benefit. Only the selected card qualifies in the gallery budget. Compare and
 Pay-as-you-go cards qualify on mouse hover within their existing visibility
-rules. The responsive choice follows the card when it moves or resizes.
-Reduced motion, data saving, visibility and gallery pause continue to control
-playback. A failed wide clip returns to the available short clip or poster.
+rules. The browser chooses the source when a preview starts and keeps the
+same video element while that preview remains active. Pointer movement and
+resizing apply to the next start. Reduced motion, data saving, visibility and
+gallery pause continue to control playback. A failed wide clip returns to the
+available short clip or poster.
 
 `gallery-hover-preview.ts` defines the display profile. It is a silent H.264
 MP4, up to 768 px on the long edge, 24 frames per second, five seconds and
