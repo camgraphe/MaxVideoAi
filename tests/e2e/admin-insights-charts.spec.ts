@@ -26,7 +26,7 @@ test('insights charts keep period, granularity and display choices usable', asyn
   expect(new URL(page.url()).searchParams.get('asOf')).toBe(reportCutoff);
   await expect(page.getByText(/\d{2}:\d{2} – .*\d{2}:\d{2} · Europe\/Madrid/)).toBeVisible();
   await expect(page.getByRole('img', { name: /Signups over the last 24 hours/ })).toBeVisible();
-  await expect(page.getByText('The point marks the end of the 24-hour window.', { exact: false })).toBeVisible();
+  await expect(page.getByText('The chart labels each 24-hour window by its end time.', { exact: false })).toBeVisible();
 
   await page.getByRole('button', { name: 'Custom days' }).click();
   await page.getByLabel('Last number of days').fill('45');

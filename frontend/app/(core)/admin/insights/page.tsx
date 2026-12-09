@@ -84,6 +84,12 @@ export default async function AdminInsightsPage(props: PageProps) {
   const granularity: ChartGranularity = range.days >= 14 ? resolveGranularity(searchParams?.grain) : 'daily';
   const humanRange = describeRange(range.label, range.days);
   const focusMetric = buildFocusMetricData(focus, comparison, humanRange);
+  const chartNotes = [
+    focusMetric.unavailable ? null : focusMetric.description,
+    granularity === 'weekly' && range.days % 7 ? `The first bucket covers ${range.days % 7} days.` : null,
+    rolling24Hours ? 'The chart labels each 24-hour window by its end time.' : null,
+    !rolling24Hours && !focusMetric.unavailable ? 'The latest bucket includes today in progress and appears as an open point.' : null,
+  ].filter(Boolean).join(' ');
   const revenueBoardRows = buildRevenueBoardRows(comparison);
   const details = comparison.walletAvailable && comparison.current.activeAccountsTotal !== null ? metrics : null;
   const prioritySignals = buildPrioritySignals(details, comparison, humanRange, excludeAdmin);
@@ -153,11 +159,7 @@ export default async function AdminInsightsPage(props: PageProps) {
             />}
           />
         </div>
-        {focusMetric.unavailable ? null : <p className="mt-1 text-xs text-text-muted">
-          {focusMetric.description}
-          {granularity === 'weekly' && range.days % 7 ? ` The first bucket covers ${range.days % 7} days.` : ''}
-          {rolling24Hours ? ' The point marks the end of the 24-hour window.' : ' The latest bucket includes today in progress and appears as an open point.'}
-        </p>}
+        {chartNotes ? <p className="mt-1 text-xs text-text-muted">{chartNotes}</p> : null}
         {focus === 'signups' && !focusMetric.unavailable ? (
           <Link href={buildAdminUsersHref(range, excludeAdmin)} prefetch={false} className="mt-2 inline-flex text-xs font-medium text-brand hover:underline">
             View accounts in period
