@@ -67,6 +67,7 @@ const metrics = {
 } as unknown as AdminMetrics;
 
 const comparison = {
+  registrationsAvailable: true,
   range,
   current: {
     signupsDaily: [{ date: currentDate, value: 1 }],

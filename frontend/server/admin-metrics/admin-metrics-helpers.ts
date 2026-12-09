@@ -1,5 +1,6 @@
 import { query } from '@/lib/db';
 import { ADMIN_TIME_ZONE, adminCalendarDayStart, adminReportingWindow } from '@/lib/admin/reporting-window';
+import type { AdminAuthAccount } from '@/server/admin-registrations';
 import type {
   AdminMetrics,
   AmountSeriesPoint,
@@ -14,6 +15,7 @@ export type AdminMetricsOptions = {
   excludeManualAdminTopups?: boolean;
   customDays?: number;
   now?: Date;
+  registrations?: Promise<readonly AdminAuthAccount[] | null>;
 };
 
 export type CountRow = {
@@ -94,6 +96,7 @@ export type FailedEngineRow = {
 };
 
 const RANGE_DAYS: Record<Exclude<MetricsRangeLabel, 'custom'>, number> = {
+  today: 1,
   '24h': 1,
   '7d': 7,
   '30d': 30,
@@ -143,6 +146,7 @@ export function normalizeMetricsRange(candidate?: string | null): MetricsRangeLa
     return DEFAULT_METRIC_RANGE;
   }
   const normalized = candidate.trim().toLowerCase();
+  if (normalized === 'today') return 'today';
   if (normalized === 'custom') {
     return 'custom';
   }
@@ -289,7 +293,7 @@ export function buildEmptyMetrics(range: MetricsRange): AdminMetrics {
   const buckets = buildMetricsBuckets(range);
   return {
     totals: {
-      totalAccounts: 0,
+      totalAccounts: null,
       payingAccounts: 0,
       activeAccounts30d: 0,
       allTimeTopUpsUsd: 0,
@@ -299,7 +303,7 @@ export function buildEmptyMetrics(range: MetricsRange): AdminMetrics {
     },
     range,
     timeseries: {
-      signupsDaily: fillDailySeries([], buckets),
+      signupsDaily: [],
       activeAccountsDaily: fillDailySeries([], buckets),
       topupsDaily: fillAmountSeries([], buckets),
       chargesDaily: fillAmountSeries([], buckets),
@@ -313,7 +317,8 @@ export function buildEmptyMetrics(range: MetricsRange): AdminMetrics {
     },
     engines: [],
     funnels: {
-      signupToTopUpConversion: 0,
+      signupCohort: null,
+      signupToTopUpConversion: null,
       totalTopupUsers: 0,
       topUpToRenderConversion30d: 0,
       convertedWithin30dUsers: 0,

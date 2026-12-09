@@ -339,11 +339,22 @@ health reporting remains available from its existing API and operational views.
 
 Overview authorizes before `fetchAdminOverview`. Reporting windows use Europe/Madrid,
 with calendar Today (including DST) separate from rolling 24 hours. Auth and wallet
-sources have independent five-second deadlines. Auth scanning is bounded to 100 pages
-of 1000 accounts and stops after a late response; partial scans are unavailable, never
-presented as full counts. This is a read path, without schema creation. Wallet top-ups in the full view
+sources have independent five-second deadlines. Overview, Users and Insights share
+the Auth registration reader and use account creation time for totals and series.
+Auth scanning is bounded to 100 pages of 1000 accounts and stops after a late response.
+An incomplete scan makes registrations unavailable. Wallet top-ups in the full view
 include manual credits and must not be labelled cash revenue. Transactions search and filters apply to the full ledger before pagination; deep
 receipt links resolve independently and preserve PostgreSQL bigint IDs as strings.
+
+Registration links carry the exact half-open time window and internal account filter.
+Overview links to the same Insights cutoff; a daily or grouped signup point links to
+the matching Users directory. Users calculates totals before search and status filters,
+and shows the exact filtered result count before pagination. Auth confirmation and
+Neon profile synchronization describe the current state of those accounts. A failed
+Neon lookup preserves Auth totals and makes profile filters unavailable. Users uses
+Madrid calendar days for 7- and 30-day presets. Signup-to-top-up conversion follows
+the selected registration cohort through its first eligible wallet load within 30 days
+and labels a cohort that still has time to convert.
 
 Playlist order is an explicit draft. Movement is available by drag or keyboard buttons;
 Cancel restores the last confirmed snapshot. Loading another destination commits its ID

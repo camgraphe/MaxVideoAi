@@ -14,6 +14,8 @@ export function ComparisonChart({
   valueKind = 'count',
   tabs,
   lastPointIsPartial,
+  unavailable = false,
+  excludeInternal = true,
 }: {
   currentPoints: ChartPoint[];
   previousPoints: ChartPoint[];
@@ -24,6 +26,8 @@ export function ComparisonChart({
   valueKind?: 'count' | 'currency';
   tabs: ReactNode;
   lastPointIsPartial: boolean;
+  unavailable?: boolean;
+  excludeInternal?: boolean;
 }) {
   const current = aggregateChartPoints(currentPoints, granularity);
   const previous = aggregateChartPoints(previousPoints, granularity);
@@ -41,6 +45,8 @@ export function ComparisonChart({
       ticks={ticks}
       tabs={tabs}
       lastPointIsPartial={lastPointIsPartial}
+      unavailable={unavailable}
+      excludeInternal={excludeInternal}
     />
   );
 }

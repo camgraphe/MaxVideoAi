@@ -1,13 +1,12 @@
 import { applicationJobSql } from '@/server/app-job-origin';
 import { query } from '@/lib/db';
-import { getSupabaseAdmin } from '@/server/supabase-admin';
+import { readAdminRegistrations, readRegistrationProfiles, selectAdminRegistrations, summarizeAdminRegistrations } from '@/server/admin-registrations';
 import { adminReportingWindow } from '@/lib/admin/reporting-window';
 import { ADMIN_EXCLUDED_USER_IDS } from '@/lib/admin/exclusions';
 import { manualAdminCreditExclusionClause } from '@/server/admin-metrics/admin-topup-filter';
 import { unresolvedFailedCondition } from '@/server/admin-metrics/admin-metrics-helpers';
 
-import { readOverviewSources, scanRegistrations } from './admin-overview-read';
-export type { OverviewUser } from './admin-overview-read';
+import { readOverviewSources } from './admin-overview-read';
 export type OverviewReceipt = {
   id: number;
   userId: string | null;
@@ -21,21 +20,18 @@ export type AdminOverview = Awaited<ReturnType<typeof fetchAdminOverview>>;
 export async function fetchAdminOverview(period?: string, excludeInternal = true) {
   const window = adminReportingWindow(period);
   const excludedUserIds = excludeInternal ? ADMIN_EXCLUDED_USER_IDS : [];
-  const { users, finance } = await readOverviewSources({
-    users: (signal) => loadRegistrations(window.from, window.to, signal, excludedUserIds),
+  const { users: registrations, finance } = await readOverviewSources({
+    users: readAdminRegistrations,
     finance: async () => (process.env.DATABASE_URL ? loadFinance(window.from, window.to, excludedUserIds, excludeInternal) : null),
   });
+  const accounts = registrations && selectAdminRegistrations(registrations, window, excludedUserIds);
+  const users = accounts && {
+    ...summarizeAdminRegistrations(accounts, await readRegistrationProfiles(accounts)),
+    recent: accounts.slice(0, 12).map((account) => ({
+      id: account.id, email: account.email ?? null, createdAt: account.created_at,
+    })),
+  };
   return { window, users, finance, excludeInternal, loadedAt: new Date().toISOString() };
-}
-
-async function loadRegistrations(from: string, to: string, signal: AbortSignal, excludedUserIds: string[]) {
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  const admin = getSupabaseAdmin();
-  return scanRegistrations(from, to, signal, async (page) => {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
-    if (error) throw error;
-    return data.users;
-  }, new Set(excludedUserIds));
 }
 
 async function loadFinance(from: string, to: string, excludedUserIds: string[], excludeInternal: boolean) {

@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { fetchAdminMetrics, fetchAdminMetricsComparison } from '@/server/admin-metrics';
 import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
@@ -6,6 +7,8 @@ import { AdminSection } from '@/components/admin-system/shell/AdminSection';
 import { requireAdmin } from '@/server/admin';
 import { ADMIN_EXCLUDED_USER_IDS, resolveExcludeAdminParam } from '@/lib/admin/exclusions';
 import { ADMIN_TIME_ZONE, formatAdminReportingTime } from '@/lib/admin/reporting-window';
+import { buildAdminUsersHref, parseAdminReportingInstant } from '@/lib/admin/registration-reporting';
+import { readAdminRegistrations } from '@/server/admin-registrations';
 import type { ChartGranularity, PageProps } from './_lib/insights-types';
 import {
   buildBehaviorStats,
@@ -17,6 +20,7 @@ import {
   buildRevenueBoardRows,
 } from './_lib/insights-helpers';
 import {
+  buildInsightsHref,
   describeRange,
   resolveComparison,
   resolveCustomDays,
@@ -53,11 +57,15 @@ export default async function AdminInsightsPage(props: PageProps) {
   const focus = resolveFocusParam(searchParams?.focus);
   const customDays = resolveCustomDays(searchParams?.days);
   const compare = resolveComparison(searchParams?.compare);
+  const now = new Date();
+  const requestedCutoff = parseAdminReportingInstant(searchParams?.asOf);
+  const cutoff = requestedCutoff && requestedCutoff <= now ? requestedCutoff : undefined;
   const queryOptions = {
     excludeUserIds: excludeAdmin ? ADMIN_EXCLUDED_USER_IDS : [],
     excludeManualAdminTopups: excludeAdmin,
     customDays,
-    now: new Date(),
+    now: cutoff ?? now,
+    registrations: readAdminRegistrations(),
   };
 
   const [metrics, comparison] = await Promise.all([
@@ -66,6 +74,7 @@ export default async function AdminInsightsPage(props: PageProps) {
   ]);
 
   const rolling24Hours = metrics.range.label === '24h';
+  const today = metrics.range.label === 'today';
   const granularity: ChartGranularity = metrics.range.days >= 14 ? resolveGranularity(searchParams?.grain) : 'daily';
   const humanRange = describeRange(metrics.range.label, metrics.range.days);
   const focusMetric = buildFocusMetricData(focus, metrics, comparison, humanRange);
@@ -97,10 +106,20 @@ export default async function AdminInsightsPage(props: PageProps) {
         focus={focus}
         grain={granularity}
         compare={compare}
+        asOf={cutoff?.toISOString()}
       />
 
       <p className="text-xs text-text-secondary">
         {formatAdminReportingTime(metrics.range.from)} – {formatAdminReportingTime(metrics.range.to)} · {ADMIN_TIME_ZONE}
+        {cutoff ? (
+          <Link
+            href={buildInsightsHref({ range: metrics.range.label, days: metrics.range.days, excludeAdmin, focus, grain: granularity, compare })}
+            prefetch={false}
+            className="ml-3 text-brand hover:underline"
+          >
+            Refresh period
+          </Link>
+        ) : null}
       </p>
 
       <section aria-labelledby="insights-trend-heading" className="min-w-0">
@@ -108,7 +127,7 @@ export default async function AdminInsightsPage(props: PageProps) {
         <InsightsTrendSummary metric={focusMetric} humanRange={humanRange} showComparison={compare} rolling24Hours={rolling24Hours} />
         <div className="mt-4 min-w-0">
           <ComparisonChart
-            ariaLabel={`${focusMetric.label} over the last ${humanRange}`}
+            ariaLabel={today ? `${focus === 'signups' ? 'Signups' : focusMetric.label} today` : `${focusMetric.label} over the last ${humanRange}`}
             theme={focusMetric.theme}
             valueKind={focusMetric.valueKind}
             granularity={granularity}
@@ -116,6 +135,8 @@ export default async function AdminInsightsPage(props: PageProps) {
             currentPoints={focusMetric.currentPoints}
             previousPoints={focusMetric.previousPoints}
             lastPointIsPartial={!rolling24Hours}
+            unavailable={focusMetric.unavailable}
+            excludeInternal={excludeAdmin}
             tabs={<MetricFocusTabs
               current={focus}
               range={metrics.range.label}
@@ -123,14 +144,20 @@ export default async function AdminInsightsPage(props: PageProps) {
               excludeAdmin={excludeAdmin}
               grain={granularity}
               compare={compare}
+              asOf={cutoff?.toISOString()}
             />}
           />
         </div>
         <p className="mt-1 text-xs text-text-muted">
-          {focusMetric.description}
+          {focusMetric.unavailable ? 'Registration data is temporarily unavailable.' : focusMetric.description}
           {granularity === 'weekly' ? ` Seven-day totals align to the latest day.${metrics.range.days % 7 ? ` The first bucket covers ${metrics.range.days % 7} days.` : ''}` : ''}
           {rolling24Hours ? ' The point marks the end of the 24-hour window.' : ' The latest bucket includes today in progress and appears as an open point.'}
         </p>
+        {focus === 'signups' && !focusMetric.unavailable ? (
+          <Link href={buildAdminUsersHref(metrics.range, excludeAdmin)} prefetch={false} className="mt-2 inline-flex text-xs font-medium text-brand hover:underline">
+            View accounts in period
+          </Link>
+        ) : null}
       </section>
 
       <AdminSection

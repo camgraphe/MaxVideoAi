@@ -36,8 +36,8 @@ test('admin users controller owns URL and SWR orchestration', () => {
   assert.match(hookSource, /export function useAdminUsersController/, 'controller hook should be exported');
   assert.match(hookSource, /useSearchParams/, 'controller should own search params');
   assert.match(hookSource, /useSWR<UsersResponse>/, 'controller should fetch users');
-  assert.match(hookSource, /useSWR<UserStatsResponse>/, 'controller should fetch user stats');
-  assert.match(hookSource, /router\.replace/, 'controller should own URL replacement');
+  assert.doesNotMatch(hookSource, /\/api\/admin\/stats\/users/, 'selected totals and rows should share their directory response');
+  assert.match(hookSource, /window\.history\.replaceState/, 'directory controls replace the URL without a server navigation');
   assert.match(hookSource, /window\.setTimeout/, 'controller should own search debounce');
 });
 
@@ -53,7 +53,7 @@ test('admin users view owns dashboard sections and table surfaces', () => {
 });
 
 test('admin users data helper exposes typed utilities', () => {
-  for (const typeName of ['AdminUser', 'UsersResponse', 'UserStatsResponse']) {
+  for (const typeName of ['AdminUser', 'UsersResponse']) {
     assert.match(dataSource, new RegExp(`export type ${typeName}`), `${typeName} should be exported`);
   }
 

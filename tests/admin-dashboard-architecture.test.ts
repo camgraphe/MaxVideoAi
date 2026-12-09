@@ -15,7 +15,10 @@ test('overview route authorizes and delegates read-only reporting', () => {
 test('overview uses bounded reads and represents unavailable measurements honestly', () => {
   assert.match(loader, /adminReportingWindow/);
   assert.match(boundedReads, /catch\(\(\) => null\)/);
-  assert.match(boundedReads, /page <= 100/);
+  const registrations = readFileSync('frontend/server/admin-registrations.ts', 'utf8');
+  assert.match(loader, /users: readAdminRegistrations/);
+  assert.match(registrations, /const MAX_PAGES = 100/);
+  assert.match(registrations, /page <= MAX_PAGES/);
   assert.doesNotMatch(loader, /ensure.*Schema|INSERT INTO|UPDATE |DELETE FROM/);
   assert.match(view, /Unavailable/);
   assert.match(view, /import \{ formatAdminReportingTime as time \} from '@\/lib\/admin\/reporting-window'/);

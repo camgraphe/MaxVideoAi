@@ -12,10 +12,7 @@ import {
 } from '@/server/admin-metrics/admin-metrics-helpers';
 
 export function buildFunnelMetrics(params: {
-  totalAccounts: number;
-  payingAccounts: number;
   funnelRows: FunnelRow[];
-  signupTopupDurationRows: DurationRow[];
   topupRenderDurationRows: DurationRow[];
 }): FunnelMetrics {
   const funnelRow = params.funnelRows[0];
@@ -23,12 +20,12 @@ export function buildFunnelMetrics(params: {
   const convertedWithin30d = coerceNumber(funnelRow?.converted_within_30d ?? 0);
 
   return {
-    signupToTopUpConversion: params.totalAccounts ? params.payingAccounts / params.totalAccounts : 0,
+    signupCohort: null,
+    signupToTopUpConversion: null,
     totalTopupUsers,
     topUpToRenderConversion30d: totalTopupUsers ? convertedWithin30d / totalTopupUsers : 0,
     convertedWithin30dUsers: convertedWithin30d,
-    avgTimeSignupToFirstTopUpDays:
-      params.signupTopupDurationRows[0]?.avg_days != null ? Number(params.signupTopupDurationRows[0].avg_days) : null,
+    avgTimeSignupToFirstTopUpDays: null,
     avgTimeTopUpToFirstRenderDays:
       params.topupRenderDurationRows[0]?.avg_days != null ? Number(params.topupRenderDurationRows[0].avg_days) : null,
   };

@@ -2,9 +2,11 @@ import { applicationJobSql } from '@/server/app-job-origin';
 import { RENDER_CHARGE_SQL } from '@/server/wallet-receipt-classification';
 import { isDatabaseConfigured } from '@/lib/db';
 import { ensureBillingSchema } from '@/lib/schema';
-import { ADMIN_TIME_ZONE } from '@/lib/admin/reporting-window';
+import { ADMIN_TIME_ZONE, adminMonthlyReportingWindow } from '@/lib/admin/reporting-window';
+import { readAdminRegistrations, selectAdminRegistrations } from '@/server/admin-registrations';
 import { manualAdminCreditExclusionClause } from '@/server/admin-metrics/admin-topup-filter';
-import type { AdminMetrics } from '@/lib/admin/types';
+import type { AdminMetrics, MetricsRange } from '@/lib/admin/types';
+import { buildMonthlySignupSeries, buildSignupSeries, readSignupConversion } from './admin-registration-series';
 import { loadEngineUsageRows } from '@/server/admin-metrics/admin-metrics-engine-usage';
 import {
   buildBehaviorMetrics,
@@ -48,9 +50,29 @@ export async function fetchAdminMetrics(
 ): Promise<AdminMetrics> {
   const range = resolveRange(rangeParam, options?.customDays, options?.now);
   const excludedUserIds = (options?.excludeUserIds ?? []).map((userId) => userId.trim()).filter(Boolean);
+  const excludeManualTopups = options?.excludeManualAdminTopups === true;
+  const [registrations, metrics] = await Promise.all([
+    options?.registrations ?? readAdminRegistrations(),
+    readDatabaseMetrics(range, excludedUserIds, excludeManualTopups),
+  ]);
+  const accounts = registrations && selectAdminRegistrations(registrations, { from: null, to: range.to }, excludedUserIds);
+  const cohort = accounts && selectAdminRegistrations(accounts, range, []);
+  const conversion = cohort && isDatabaseConfigured()
+    ? await readSignupConversion(cohort, range.to, excludeManualTopups)
+    : null;
+  return {
+    ...metrics,
+    totals: { ...metrics.totals, totalAccounts: accounts?.length ?? null },
+    timeseries: { ...metrics.timeseries, signupsDaily: buildSignupSeries(cohort, range) },
+    monthly: { ...metrics.monthly, signupsMonthly: buildMonthlySignupSeries(accounts, range.to) },
+    funnels: { ...metrics.funnels, ...conversion },
+  };
+}
+
+async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[], excludeManualTopups: boolean): Promise<AdminMetrics> {
   const hasExcludedUsers = excludedUserIds.length > 0;
   const exclusionParams = hasExcludedUsers ? [excludedUserIds] : undefined;
-  const excludeManualTopupsClause = manualAdminCreditExclusionClause(options?.excludeManualAdminTopups === true);
+  const excludeManualTopupsClause = manualAdminCreditExclusionClause(excludeManualTopups);
   const excludeUserIdClause = (column: string, options?: { allowNulls?: boolean }) => {
     if (!hasExcludedUsers) return '';
     return options?.allowNulls
@@ -63,23 +85,21 @@ export async function fetchAdminMetrics(
 
   const seriesWindow = metricsSeriesWindow(range, excludedUserIds);
   const monthBucket = `date_trunc('month', created_at, '${ADMIN_TIME_ZONE}')`;
+  const monthlyWindow = adminMonthlyReportingWindow(range.to);
+  const monthlyParams = [monthlyWindow.from, monthlyWindow.to, excludedUserIds];
   await ensureBillingSchema();
   const [
-    signupDailyRows,
     activeDailyRows,
     topupDailyRows,
     receiptFlowDailyRows,
-    signupMonthlyRows,
     topupMonthlyRows,
     receiptFlowMonthlyRows,
-    totalUsersRow,
     payingAccountsRow,
     activeAccountsRow,
     topupSummaryRow,
     receiptFlowSummaryRow,
     engineRows,
     funnelRows,
-    signupTopupDurationRow,
     topupRenderDurationRow,
     behaviorStatsRow,
     returningRow,
@@ -87,18 +107,6 @@ export async function fetchAdminMetrics(
     healthRow,
     failedByEngineRows,
   ] = await Promise.all([
-    safeQuery<CountRow>(
-      `
-        SELECT ${seriesWindow.bucket} AS bucket, COUNT(*)::bigint AS count
-        FROM profiles
-        WHERE synced_from_supabase
-          AND id::text <> ALL($3::text[])
-          AND ${METRICS_WINDOW_SQL}
-        GROUP BY bucket
-        ORDER BY bucket ASC
-      `,
-      seriesWindow.params
-    ),
     safeQuery<CountRow>(
       `
         SELECT ${seriesWindow.bucket} AS bucket, COUNT(DISTINCT user_id)::bigint AS count
@@ -144,18 +152,6 @@ export async function fetchAdminMetrics(
       `,
       seriesWindow.params
     ),
-    safeQuery<CountRow>(
-      `
-        SELECT ${monthBucket} AS bucket, COUNT(*)::bigint AS count
-        FROM profiles
-        WHERE synced_from_supabase
-          ${excludeUserIdClause('id::text')}
-          AND created_at >= NOW() - INTERVAL '12 months'
-        GROUP BY bucket
-        ORDER BY bucket ASC
-      `,
-      exclusionParams
-    ),
     safeQuery<AmountRow>(
       `
         SELECT
@@ -164,12 +160,12 @@ export async function fetchAdminMetrics(
           COALESCE(SUM(amount_cents), 0)::bigint AS amount_cents
         FROM app_receipts
         WHERE type = 'topup' ${excludeManualTopupsClause}
-          AND created_at >= NOW() - INTERVAL '12 months'
-          ${excludeUserIdClause('user_id', { allowNulls: true })}
+          AND ${METRICS_WINDOW_SQL}
+          AND (user_id IS NULL OR user_id <> ALL($3::text[]))
         GROUP BY bucket
         ORDER BY bucket ASC
       `,
-      exclusionParams
+      monthlyParams
     ),
     safeQuery<ReceiptFlowRow>(
       `
@@ -181,22 +177,12 @@ export async function fetchAdminMetrics(
           COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
         FROM app_receipts
         WHERE type IN ('charge', 'refund')
-          AND created_at >= NOW() - INTERVAL '12 months'
-          ${excludeUserIdClause('user_id', { allowNulls: true })}
+          AND ${METRICS_WINDOW_SQL}
+          AND (user_id IS NULL OR user_id <> ALL($3::text[]))
         GROUP BY bucket
         ORDER BY bucket ASC
       `,
-      exclusionParams
-    ),
-    safeQuery<SummaryRow>(
-      `
-        SELECT COUNT(*)::bigint AS total
-        FROM profiles
-        WHERE synced_from_supabase
-          ${excludeUserIdClause('id::text')}
-        LIMIT 1
-      `,
-      exclusionParams
+      monthlyParams
     ),
     safeQuery<SummaryRow>(
       `
@@ -264,26 +250,6 @@ export async function fetchAdminMetrics(
           )::bigint AS converted_within_30d
         FROM first_topups ft
         LEFT JOIN first_renders fr ON fr.user_id = ft.user_id
-      `,
-      exclusionParams
-    ),
-    safeQuery<DurationRow>(
-      `
-        WITH first_topups AS (
-          SELECT user_id, MIN(created_at) AS first_topup_at
-          FROM app_receipts
-          WHERE type = 'topup' ${excludeManualTopupsClause}
-            ${excludeUserIdClause('user_id', { allowNulls: true })}
-          GROUP BY user_id
-        )
-        SELECT
-          AVG(EXTRACT(EPOCH FROM (ft.first_topup_at - p.created_at)) / 86400)::numeric AS avg_days
-        FROM first_topups ft
-        JOIN profiles p ON p.id::text = ft.user_id
-        WHERE p.synced_from_supabase
-          ${excludeUserIdClause('p.id::text')}
-          AND p.created_at IS NOT NULL
-          AND ft.first_topup_at >= p.created_at
       `,
       exclusionParams
     ),
@@ -448,7 +414,6 @@ export async function fetchAdminMetrics(
   const dailyFlow = mapReceiptFlowRows(receiptFlowDailyRows);
   const monthlyFlow = mapReceiptFlowRows(receiptFlowMonthlyRows);
 
-  const totalAccounts = coerceNumber(totalUsersRow[0]?.total ?? 0);
   const payingAccounts = coerceNumber(payingAccountsRow[0]?.total ?? 0);
   const activeAccounts30d = coerceNumber(activeAccountsRow[0]?.total ?? 0);
   const allTimeTopUpsUsd = coerceNumber(topupSummaryRow[0]?.total ?? 0) / 100;
@@ -458,10 +423,7 @@ export async function fetchAdminMetrics(
 
   const engines = mapEngineUsage(engineRows);
   const funnels = buildFunnelMetrics({
-    totalAccounts,
-    payingAccounts,
     funnelRows,
-    signupTopupDurationRows: signupTopupDurationRow,
     topupRenderDurationRows: topupRenderDurationRow,
   });
   const behavior = buildBehaviorMetrics(behaviorStatsRow, returningRow, whalesRows);
@@ -469,7 +431,7 @@ export async function fetchAdminMetrics(
 
   return {
     totals: {
-      totalAccounts,
+      totalAccounts: null,
       payingAccounts,
       activeAccounts30d,
       allTimeTopUpsUsd,
@@ -479,14 +441,14 @@ export async function fetchAdminMetrics(
     },
     range,
     timeseries: {
-      signupsDaily: fillDailySeries(mapCountRows(signupDailyRows), buckets),
+      signupsDaily: [],
       activeAccountsDaily: fillDailySeries(mapCountRows(activeDailyRows), buckets),
       topupsDaily: fillAmountSeries(mapAmountRows(topupDailyRows), buckets),
       chargesDaily: fillAmountSeries(dailyFlow.charges, buckets),
       refundsDaily: fillAmountSeries(dailyFlow.refunds, buckets),
     },
     monthly: {
-      signupsMonthly: mapCountRows(signupMonthlyRows),
+      signupsMonthly: [],
       topupsMonthly: mapAmountRows(topupMonthlyRows),
       chargesMonthly: monthlyFlow.charges,
       refundsMonthly: monthlyFlow.refunds,

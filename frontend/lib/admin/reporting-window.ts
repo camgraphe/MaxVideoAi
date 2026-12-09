@@ -32,6 +32,19 @@ function localParts(date: Date) {
 export function adminCalendarDayStart(date: Date, dayOffset = 0): Date {
   const local = localParts(date);
   const midnight = Date.UTC(Number(local.year), Number(local.month) - 1, Number(local.day) + dayOffset);
+  return resolveMadridMidnight(midnight);
+}
+
+export function adminCalendarMonthStart(date: Date, monthOffset = 0): Date {
+  const local = localParts(date);
+  return resolveMadridMidnight(Date.UTC(Number(local.year), Number(local.month) - 1 + monthOffset, 1));
+}
+
+export function adminMonthlyReportingWindow(to: string) {
+  return { from: adminCalendarMonthStart(new Date(to), -11).toISOString(), to };
+}
+
+function resolveMadridMidnight(midnight: number): Date {
   let candidate = midnight;
   for (let i = 0; i < 3; i++) {
     const view = localParts(new Date(candidate));

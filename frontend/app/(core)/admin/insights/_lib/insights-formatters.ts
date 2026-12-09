@@ -97,8 +97,8 @@ export function formatAverageTicket(totals: { amountUsd: number; count: number }
   return formatCurrency(totals.amountUsd / totals.count, { precise: true });
 }
 
-export function formatNumber(value: number) {
-  return numberFormatter.format(value);
+export function formatNumber(value: number | null) {
+  return value === null ? 'Unavailable' : numberFormatter.format(value);
 }
 
 export function formatCompactNumber(value: number) {
@@ -119,7 +119,8 @@ export function formatAxisCurrency(value: number) {
   return `$${value.toFixed(1)}`;
 }
 
-export function formatPercent(value: number) {
+export function formatPercent(value: number | null) {
+  if (value === null) return 'Unavailable';
   if (!Number.isFinite(value)) {
     return '0%';
   }

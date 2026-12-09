@@ -59,3 +59,20 @@ test('chart choices survive metric and period navigation', () => {
   assert.equal(params.get('focus'), 'charges');
   assert.equal(params.get('excludeAdmin'), '1');
 });
+test('a grouped signup point opens every day in its bucket and preserves the report cutoff', () => {
+  const grouped = aggregateChartPoints([
+    {
+      date: '2026-03-28T23:00:00.000Z', label: 'Mar 29', value: 17,
+      registrationWindow: { from: '2026-03-28T23:00:00.000Z', to: '2026-03-29T22:00:00.000Z' },
+    },
+    {
+      date: '2026-03-29T22:00:00.000Z', label: 'Mar 30', value: 7,
+      registrationWindow: { from: '2026-03-29T22:00:00.000Z', to: '2026-03-30T09:00:00.000Z' },
+    },
+  ], 'weekly');
+  assert.deepEqual(grouped[0].registrationWindow, {
+    from: '2026-03-28T23:00:00.000Z',
+    to: '2026-03-30T09:00:00.000Z',
+  });
+  assert.equal(grouped[0].value, 24);
+});

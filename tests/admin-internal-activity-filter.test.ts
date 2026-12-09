@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ADMIN_EXCLUDED_USER_IDS, resolveExcludeAdminParam } from '../frontend/lib/admin/exclusions.ts';
 import { manualAdminCreditExclusionClause } from '../frontend/server/admin-metrics/admin-topup-filter.ts';
-import { scanRegistrations } from '../frontend/server/admin-overview-read.ts';
+import { selectAdminRegistrations } from '../frontend/server/admin-registrations.ts';
 
 const main = readFileSync('frontend/server/admin-metrics/admin-metrics-main.ts', 'utf8');
 const comparison = readFileSync('frontend/server/admin-metrics/admin-metrics-comparison.ts', 'utf8');
@@ -46,13 +46,10 @@ test('registration scan excludes the internal account without changing paginatio
     { id: ADMIN_EXCLUDED_USER_IDS[0], email: 'internal@example.test', created_at: '2026-09-25T10:00:00.000Z' },
     { id: 'customer-1', email: 'customer@example.test', created_at: '2026-09-25T11:00:00.000Z' },
   ];
-  const listUsers = async () => users;
   const from = '2026-09-25T00:00:00.000Z';
   const to = '2026-09-26T00:00:00.000Z';
-  const signal = new AbortController().signal;
-  const filtered = await scanRegistrations(from, to, signal, listUsers, new Set(ADMIN_EXCLUDED_USER_IDS));
-  const full = await scanRegistrations(from, to, signal, listUsers);
-  assert.equal(filtered.count, 1);
-  assert.deepEqual(filtered.recent.map((user) => user.id), ['customer-1']);
-  assert.equal(full.count, 2);
+  const filtered = selectAdminRegistrations(users, { from, to }, ADMIN_EXCLUDED_USER_IDS);
+  const full = selectAdminRegistrations(users, { from, to }, []);
+  assert.deepEqual(filtered.map((user) => user.id), ['customer-1']);
+  assert.equal(full.length, 2);
 });

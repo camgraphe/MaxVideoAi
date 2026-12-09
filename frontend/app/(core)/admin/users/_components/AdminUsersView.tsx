@@ -9,6 +9,8 @@ import { AdminNotice } from '@/components/admin-system/feedback/AdminNotice';
 import { AdminDataTable } from '@/components/admin-system/surfaces/AdminDataTable';
 import { Button } from '@/components/ui/Button';
 import { UIIcon } from '@/components/ui/UIIcon';
+import { ADMIN_TIME_ZONE, formatAdminReportingTime } from '@/lib/admin/reporting-window';
+import { REGISTRATION_STATUS_OPTIONS, resolveRegistrationStatus, type AdminRegistrationPeriod } from '@/lib/admin/registration-reporting';
 import type { AdminUsersController } from '../_hooks/useAdminUsersController';
 import {
   formatDateTime,
@@ -40,19 +42,36 @@ export function AdminUsersView({ controller }: { controller: AdminUsersControlle
       />
 
       <section aria-label="Registration summary" className="border-b border-border pb-4">
+        <RegistrationFilters controller={controller} />
         {controller.statsUnavailable ? (
           <p className="text-sm text-text-secondary">Registration totals are unavailable.</p>
-        ) : controller.stats ? (
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {controller.volumeItems.map((item) => (
-              <div key={item.label}>
-                <dt className="text-xs text-text-secondary">{item.label}</dt>
-                <dd className="mt-1 text-2xl font-semibold tabular-nums">{item.value}</dd>
+        ) : controller.registration ? (
+          <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {controller.volumeItems.map(({ label, value, period }) => (
+              <div key={label}>
+                <dt className="text-xs text-text-secondary">{label}</dt>
+                <dd className="mt-1 text-2xl font-semibold tabular-nums">
+                  {period ? (
+                    <button
+                      type="button"
+                      className="rounded text-brand hover:underline"
+                      aria-label={`View ${value} accounts for ${label}`}
+                      onClick={() => controller.setRegistrationPeriod(period)}
+                    >
+                      {value}
+                    </button>
+                  ) : value}
+                </dd>
               </div>
             ))}
           </dl>
         ) : <UsersMetricSkeleton />}
-        <p className="mt-3 text-xs text-text-muted">Registrations · Today starts at midnight in Europe/Madrid.</p>
+        {controller.registration ? (
+          <p className="mt-3 text-xs text-text-muted">
+            {controller.registration.window.from ? `${formatAdminReportingTime(controller.registration.window.from)} – ` : 'Through '}
+            {formatAdminReportingTime(controller.registration.window.to)} · {ADMIN_TIME_ZONE}
+          </p>
+        ) : null}
       </section>
       <section aria-label="Member directory" className="space-y-4">
           <DirectoryToolbar
@@ -71,7 +90,8 @@ export function AdminUsersView({ controller }: { controller: AdminUsersControlle
           ) : controller.unauthorized ||
             controller.serviceRoleMissing ||
             controller.error ||
-            controller.fetchError ? null : controller.rows.length ? (
+            controller.fetchError ||
+            controller.registration?.profileFilterUnavailable ? null : controller.rows.length ? (
             <>
               <UsersTable rows={controller.rows} />
               <DirectoryPagination
@@ -113,7 +133,41 @@ function DirectoryNotice({ controller }: { controller: AdminUsersController }) {
     return <AdminNotice tone="error">{controller.fetchError}</AdminNotice>;
   }
 
+  if (controller.registration?.profileFilterUnavailable) {
+    return <AdminNotice tone="warning">Profile data is unavailable for this filter.</AdminNotice>;
+  }
+
   return null;
+}
+
+function RegistrationFilters({ controller }: { controller: AdminUsersController }) {
+  const period = controller.period;
+  const selectClass = 'mt-1 h-9 rounded-md border border-border bg-surface px-2 text-sm text-text-primary';
+  return (
+    <div className="mb-3 flex flex-wrap items-end gap-3">
+      <label className="grid text-xs text-text-secondary">
+        Registration period
+        <select className={selectClass} value={period} onChange={(event) => controller.setRegistrationPeriod(event.target.value as AdminRegistrationPeriod)}>
+          {period === 'custom' ? <option value="custom">Selected report period</option> : null}
+          <option value="all">All accounts</option>
+          <option value="today">Today</option>
+          <option value="24h">Last 24 hours</option>
+          <option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option>
+        </select>
+      </label>
+      <label className="grid text-xs text-text-secondary">
+        Registration status
+        <select className={selectClass} value={controller.status} onChange={(event) => controller.setStatus(resolveRegistrationStatus(event.target.value))}>
+          {REGISTRATION_STATUS_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
+      <label className="flex h-9 items-center gap-2 text-xs text-text-secondary">
+        <input type="checkbox" checked={controller.excludedInternal} onChange={(event) => controller.setExcludeInternal(event.target.checked)} />
+        Exclude internal activity
+      </label>
+    </div>
+  );
 }
 
 function DirectoryToolbar({
@@ -161,12 +215,14 @@ function UsersTableSkeleton() {
 
 function UsersTable({ rows }: { rows: AdminUser[] }) {
   return (
-    <AdminDataTable tone="muted" tableClassName="w-full min-w-[720px]">
+    <AdminDataTable tone="muted" tableClassName="w-full min-w-[900px]">
       <thead className="bg-surface">
         <tr className="text-xs text-text-secondary">
           <th className="px-4 py-3 font-semibold">Member</th>
           <th className="px-4 py-3 font-semibold">Access</th>
           <th className="px-4 py-3 font-semibold">Created</th>
+          <th className="px-4 py-3 font-semibold">Confirmation</th>
+          <th className="px-4 py-3 font-semibold">Profile</th>
           <th className="px-4 py-3 font-semibold">Last sign-in</th>
           <th className="px-4 py-3 text-right font-semibold">Open</th>
         </tr>
@@ -194,6 +250,8 @@ function UsersTable({ rows }: { rows: AdminUser[] }) {
                 </InlineBadge></div>
               </td>
               <td className="px-4 py-3 text-text-secondary">{formatDateTime(user.createdAt)}</td>
+              <td className="px-4 py-3 text-text-secondary">{user.confirmedAt ? formatDateTime(user.confirmedAt) : 'Awaiting confirmation'}</td>
+              <td className="px-4 py-3 text-text-secondary">{PROFILE_STATE_LABEL[user.profileState]}</td>
               <td className="px-4 py-3 text-text-secondary">{formatDateTime(user.lastSignInAt)}</td>
               <td className="px-4 py-3 text-right">
                 <Link
@@ -210,6 +268,13 @@ function UsersTable({ rows }: { rows: AdminUser[] }) {
     </AdminDataTable>
   );
 }
+
+const PROFILE_STATE_LABEL: Record<AdminUser['profileState'], string> = {
+  synced: 'Synced',
+  unsynced: 'Not synced',
+  missing: 'Missing',
+  unavailable: 'Unavailable',
+};
 
 function DirectoryPagination({
   page,

@@ -42,6 +42,7 @@ export function buildInsightsHref({
   days,
   grain = 'daily',
   compare = true,
+  asOf,
 }: {
   range: MetricsRangeLabel;
   excludeAdmin: boolean;
@@ -49,6 +50,7 @@ export function buildInsightsHref({
   days?: number;
   grain?: ChartGranularity;
   compare?: boolean;
+  asOf?: string;
 }) {
   const params = new URLSearchParams();
   params.set('range', range);
@@ -57,11 +59,14 @@ export function buildInsightsHref({
   if (range === 'custom') params.set('days', String(days ?? 30));
   if (grain !== 'daily') params.set('grain', grain);
   if (!compare) params.set('compare', '0');
+  if (asOf) params.set('asOf', asOf);
   return `/admin/insights?${params.toString()}`;
 }
 
 export function describeRange(label: MetricsRangeLabel, days?: number) {
   switch (label) {
+    case 'today':
+      return 'today';
     case '24h':
       return '24 hours';
     case '7d':
