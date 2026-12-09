@@ -1,5 +1,6 @@
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { NANO21_ENGINE_ID, normalizeNano21Settings, assertNano21UnsupportedFields, assertNano21Scenario } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID, normalizeNanoBanana3Settings } from '@/lib/image/nano-banana-3';
 import { isGptImage26EngineId, normalizeGptImage26Settings } from '@/lib/image/gptImage26';
 import { assertOpenAIImageAvailable } from './openai-image-execution';
 import { randomUUID } from 'crypto';
@@ -181,7 +182,10 @@ export async function executeImageGeneration({
     );
   }
 
-  const thinkingLevelSetting = resolveImageEnumSetting(getImageFieldValues(engine, 'thinking_level', mode), nano21?.thinkingLevel.toLowerCase() ?? body.thinkingLevel);
+  const requestedThinking = engine.id === NANO_BANANA_3_ENGINE_ID
+    ? normalizeNanoBanana3Settings(body).thinkingLevel
+    : nano21?.thinkingLevel.toLowerCase() ?? body.thinkingLevel;
+  const thinkingLevelSetting = resolveImageEnumSetting(getImageFieldValues(engine, 'thinking_level', mode), requestedThinking);
   const thinkingLevel = nano21?.thinkingLevel.toLowerCase() ?? thinkingLevelSetting.value;
   if (thinkingLevelSetting.invalid) {
     fail(

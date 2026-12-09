@@ -7,6 +7,9 @@ import ts from '../frontend/node_modules/typescript/lib/typescript.js';
 import * as imageRenders from '../frontend/lib/image-renders.ts';
 import * as failureMessages from '../frontend/lib/generation-failure-messages.ts';
 import * as nano21 from '../frontend/src/lib/nano-banana-2-1.ts';
+import * as nano3 from '../frontend/src/lib/image/nano-banana-3.ts';
+import * as nano3Pricing from '../frontend/src/lib/image/nano-banana-3-pricing.ts';
+import * as nano3Reference from '../frontend/src/server/images/nano-banana-3-reference.ts';
 import { GoogleVertexImageClient } from '../frontend/src/server/images/google-vertex-image-client.ts';
 import * as vertexError from '../frontend/src/server/images/google-vertex-image-error.ts';
 import * as vertexPayload from '../frontend/src/server/images/google-vertex-image-payload.ts';
@@ -38,6 +41,7 @@ for (const { engineId, modelId, thinkingLevel, wireLevel } of [
   { engineId: 'nano-banana-2', modelId: 'gemini-3.1-flash-image', thinkingLevel: 'minimal', wireLevel: 'MINIMAL' },
   { engineId: 'nano-banana-2', modelId: 'gemini-3.1-flash-image', thinkingLevel: 'high', wireLevel: 'HIGH' },
   { engineId: 'nano-banana-2', modelId: 'gemini-3.1-flash-image', thinkingLevel: null, wireLevel: null },
+  { engineId: 'nano-banana-3', modelId: 'gemini-nano-banana-3', thinkingLevel: 'medium', wireLevel: 'MEDIUM' },
   ...['minimal', 'high'].flatMap((thinkingLevel) => [
     { engineId: 'nano-banana-pro', modelId: 'gemini-3-pro-image', thinkingLevel, wireLevel: null },
     { engineId: 'nano-banana-lite', modelId: 'gemini-3.1-flash-lite-image', thinkingLevel, wireLevel: null },
@@ -77,6 +81,8 @@ for (const { engineId, modelId, thinkingLevel, wireLevel } of [
     const { executeGoogleVertexImageGeneration } = loadModule<{ executeGoogleVertexImageGeneration: Executor }>(
       'frontend/src/server/images/google-vertex-image-execution.ts', {
         '@/lib/nano-banana-2-1': nano21,
+        '@/lib/image/nano-banana-3': nano3,
+        '@/lib/image/nano-banana-3-pricing': nano3Pricing,
         '@/lib/generation-failure-messages': failureMessages,
         '@/server/fal-webhook-refunds': { maybeAutoRefundWalletCharge: async () => assert.fail('Unexpected wallet settlement') },
         '@/lib/media': { normalizeMediaUrl: (url: string) => url },
@@ -94,6 +100,7 @@ for (const { engineId, modelId, thinkingLevel, wireLevel } of [
         './image-generation-failure': { persistFailedImageGeneration: async () => assert.fail('Unexpected failed generation') },
         './image-provider-failure-policy': { markImageProviderOutcomeAmbiguous: async () => assert.fail('Unexpected ambiguous generation') },
         './image-generation-error': executionError,
+        './nano-banana-3-reference': nano3Reference,
       },
     );
     const numImages = engineId === 'nano-banana-2' && thinkingLevel === 'minimal' ? 2 : 1;
@@ -105,6 +112,7 @@ for (const { engineId, modelId, thinkingLevel, wireLevel } of [
       engineEntry: { id: engineId, marketingName: engineId },
       indexable: false, jobId: 'synthetic-image-job', jobSurface: 'image', limitGenerations: false,
       maskUrl: null, mode: 't2i', normalizedSeed: null, numImages, outputFormat: 'png',
+      ...(engineId === 'nano-banana-3' ? { background: 'transparent' } : {}),
       pendingReceipt: {} as Parameters<Executor>[0]['pendingReceipt'], priceOnlyReceipts: true,
       pricing: { totalCents: 1, currency: 'USD' } as Parameters<Executor>[0]['pricing'],
       pricingSnapshotJson: '{}', quality: null, refundDescription: 'Synthetic refund',
@@ -115,11 +123,18 @@ for (const { engineId, modelId, thinkingLevel, wireLevel } of [
     if(rich){assert.equal(preparations,numImages);for(const image of result.images) assert.deepEqual(JSON.parse(JSON.stringify(image.imageDisplay)),imageDisplay);const stored=JSON.parse(String(queries[0].params?.[12]));assert.deepEqual(stored[0].imageDisplay,imageDisplay);}
     assert.equal(result.engineId, engineId);
     assert.equal(requests.length, numImages);
+    const isNanoBanana3 = engineId === 'nano-banana-3';
+    const origin = isNanoBanana3 ? 'https://aiplatform.googleapis.com' : 'https://vertex.invalid';
     for (const request of requests) {
-      assert.equal(request.url, `https://vertex.invalid/v1/projects/synthetic-project/locations/global/publishers/google/models/${modelId}:generateContent`);
+      assert.equal(request.url, `${origin}/v1/projects/synthetic-project/locations/global/publishers/google/models/${modelId}:generateContent`);
       assert.deepEqual(request.body.generationConfig, {
-        responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio: '1:1', imageSize: resolution },
-        ...(wireLevel ? { thinkingConfig: { thinkingLevel: wireLevel } } : {}),
+        responseModalities: ['TEXT', 'IMAGE'],
+        ...(isNanoBanana3 ? { candidateCount: 1, maxOutputTokens: 65536 } : {}),
+        imageConfig: {
+          aspectRatio: '1:1', imageSize: resolution,
+          ...(isNanoBanana3 ? { background: 'TRANSPARENT', imageOutputOptions: { mimeType: 'image/png' } } : {}),
+        },
+        ...(wireLevel ? { thinkingConfig: { thinkingLevel: wireLevel, ...(isNanoBanana3 ? { includeThoughts: false } : {}) } } : {}),
       });
     }
     assert.equal(queries.length, 2);

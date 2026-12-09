@@ -1,0 +1,549 @@
+{
+  "marketingName": "Nano Banana 3",
+  "versionLabel": "3",
+  "seo": {
+    "title": "Nano Banana 3 – Generación, edición y precios",
+    "description": "Crea o edita con Gemini Nano Banana 3 en MaxVideoAI. Consulta los precios en 1K, 2K y 4K, usa hasta 14 referencias y exporta un PNG transparente."
+  },
+  "overview": "Convierte un brief de campaña en una foto, adapta un cartel o aísla un objeto en un PNG transparente.",
+  "hero": {
+    "title": "Nano Banana 3",
+    "intro": "Convierte un brief de campaña en una foto, adapta un cartel o aísla un objeto en un PNG transparente.",
+    "badge": "1K · 2K · 4K",
+    "ctaPrimary": {
+      "label": "Crear con Nano Banana 3",
+      "href": "/app/image?engine=nano-banana-3"
+    }
+  },
+  "tips": {
+    "title": "Define el encargo con precisión",
+    "items": [
+      "Añade las imágenes en el orden en que quieres usarlas e indica cuál guía el sujeto, el escenario o la composición.",
+      "Selecciona otro formato y escribe entre comillas el texto que quieres incluir. Revísalo al tamaño de publicación.",
+      "Elige fondo transparente, nombra el sujeto que quieres aislar y revisa sus bordes antes de integrarlo en la composición."
+    ]
+  },
+  "pricingNotes": [
+    "Elige 1K, 2K o 4K. El espacio de imágenes muestra el precio vigente antes de generar."
+  ],
+  "faqs": [
+    {
+      "q": "¿Qué es Gemini Nano Banana 3?",
+      "a": "Nano Banana 3 es el modelo de generación y edición de imágenes de Google lanzado el 8 de diciembre de 2026. Su ID de Vertex AI es gemini-nano-banana-3. MaxVideoAI lo usa en su espacio de imágenes para crear o editar una imagen por solicitud."
+    },
+    {
+      "q": "¿Cuánto cuesta Nano Banana 3 en MaxVideoAI?",
+      "a": "La sección de precios muestra el importe por imagen en 1K, 2K y 4K. El espacio de imágenes confirma el precio para tus ajustes antes de generar."
+    },
+    {
+      "q": "¿Cómo hago un PNG transparente con Nano Banana 3?",
+      "a": "Elige Transparente en el ajuste de fondo y describe el sujeto que quieres aislar. El PNG descargado incluye un canal alfa para colocarlo sobre otro fondo."
+    },
+    {
+      "q": "¿Cuántas referencias y formatos puedo usar?",
+      "a": "La edición admite hasta 14 imágenes de referencia. Hay 14 relaciones de aspecto, incluidas 1:1, 4:5, 9:16 y 16:9, y tres niveles de razonamiento."
+    },
+    {
+      "q": "¿Nano Banana 3 admite 8K, capas y SVG?",
+      "a": "La API de Google admite 8K, capas ráster y SVG por capas. El espacio de imágenes de MaxVideoAI ofrece un JPEG o un PNG transparente en 1K, 2K o 4K."
+    },
+    {
+      "q": "¿Qué cambia respecto a Nano Banana 2.1?",
+      "a": "Ambos modelos generan o editan una imagen en hasta 4K en MaxVideoAI. Nano Banana 3 añade el PNG transparente. La API de Google añade, entre otras funciones, 8K, descomposición en capas y exportación SVG por capas."
+    }
+  ],
+  "decision": {
+    "modelSlug": "nano-banana-3",
+    "hero": {
+      "eyebrow": "MODELO DE IMAGEN DE GOOGLE",
+      "title": "Nano Banana 3",
+      "subtitle": "Crea y edita imágenes en hasta 4K",
+      "subtitleHighlights": [
+        "4K"
+      ],
+      "paragraph": "Convierte un brief de campaña en una foto, adapta un cartel o aísla un objeto en un PNG transparente.",
+      "primaryCta": {
+        "label": "Crear con Nano Banana 3",
+        "href": "/app/image?engine=nano-banana-3"
+      },
+      "secondaryCta": {
+        "label": "Precios",
+        "href": "/es/precios"
+      },
+      "quickLinks": [
+        {
+          "label": "Especificaciones",
+          "href": "#specs"
+        }
+      ]
+    },
+    "media": {
+      "caption": "El gesto a distancia · Nano Banana 3 · 2K · 16:9",
+      "description": "El gesto a distancia se generó a partir de un prompt con Nano Banana 3 en Vertex AI el 9 de diciembre de 2026. El JPEG original mide 2720 × 1530 píxeles.",
+      "renderLabel": "Recrear este plano",
+      "badges": [
+        "2K · 16:9",
+        "Google Vertex AI"
+      ],
+      "altContext": "Una ingeniera junta dos dedos con un guante háptico mientras una mano robótica gigante sujeta una hoja tras un cristal"
+    },
+    "features": [
+      {
+        "title": "Diseña un plano de cine",
+        "body": "Describe la acción, la posición de la cámara y la luz en un solo prompt. Elige 16:9 para un plano panorámico o 9:16 para uno vertical.",
+        "tone": "quality"
+      },
+      {
+        "title": "Edita con referencias",
+        "body": "Añade las imágenes en el orden en que quieres usarlas e indica cuál guía el sujeto, el escenario o la composición.",
+        "tone": "reference"
+      },
+      {
+        "title": "Adapta una campaña",
+        "body": "Selecciona otro formato y escribe entre comillas el texto que quieres incluir. Revísalo al tamaño de publicación.",
+        "tone": "continuity"
+      },
+      {
+        "title": "Crea un PNG transparente",
+        "body": "Elige fondo transparente, nombra el sujeto que quieres aislar y revisa sus bordes antes de integrarlo en la composición.",
+        "tone": "quality"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Descubrir Nano Banana 2.1",
+        "body": "Consulta los formatos y ejemplos del modelo anterior. Nano Banana 3 incorpora la exportación PNG transparente en MaxVideoAI.",
+        "cta": {
+          "label": "Descubrir Nano Banana 2.1",
+          "href": "/es/modelos/nano-banana-2-1"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Diseña un plano de cine",
+        "body": "Describe la acción, la posición de la cámara y la luz en un solo prompt. Elige 16:9 para un plano panorámico o 9:16 para uno vertical."
+      },
+      {
+        "title": "Edita con referencias",
+        "body": "Añade las imágenes en el orden en que quieres usarlas e indica cuál guía el sujeto, el escenario o la composición."
+      },
+      {
+        "title": "Adapta una campaña",
+        "body": "Selecciona otro formato y escribe entre comillas el texto que quieres incluir. Revísalo al tamaño de publicación."
+      },
+      {
+        "title": "Crea un PNG transparente",
+        "body": "Elige fondo transparente, nombra el sujeto que quieres aislar y revisa sus bordes antes de integrarlo en la composición."
+      }
+    ],
+    "pricingCopy": {
+      "title": "Precio por imagen",
+      "subtitle": "El precio depende de la resolución elegida.",
+      "footnote": "Create muestra el precio de MaxVideoAI antes de generar.",
+      "ctaLabel": "Precios",
+      "ctaHref": "/es/precios",
+      "maxDurationNote": "4K",
+      "providerSource": {
+        "label": "Precios de la API de Google Cloud",
+        "href": "https://cloud.google.com/model-garden/pricing#nano-banana"
+      }
+    },
+    "meta": {
+      "title": "Nano Banana 3 – Generación, edición y precios",
+      "description": "Crea o edita con Gemini Nano Banana 3 en MaxVideoAI. Consulta los precios en 1K, 2K y 4K, usa hasta 14 referencias y exporta un PNG transparente."
+    }
+  },
+  "examples": {
+    "modelSlug": "nano-banana-3",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Imágenes para proyectos reales",
+      "intro": "Retratos, fotografía para cartas de restaurante, carteles y campañas de producto. Explora los resultados y abre sus prompts en Create.",
+      "defaultCtaLabel": null,
+      "recreateLabel": "Crear con Nano Banana 3"
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "Todo"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "cinema",
+        "title": "Diseña un plano de cine",
+        "body": "Describe la acción, la posición de la cámara y la luz en un solo prompt. Elige 16:9 para un plano panorámico o 9:16 para uno vertical.",
+        "icon": "image"
+      },
+      {
+        "id": "references",
+        "title": "Edita con referencias",
+        "body": "Añade las imágenes en el orden en que quieres usarlas e indica cuál guía el sujeto, el escenario o la composición.",
+        "icon": "pen"
+      },
+      {
+        "id": "campaign",
+        "title": "Adapta una campaña",
+        "body": "Selecciona otro formato y escribe entre comillas el texto que quieres incluir. Revísalo al tamaño de publicación.",
+        "icon": "type"
+      },
+      {
+        "id": "cutout",
+        "title": "Crea un PNG transparente",
+        "body": "Elige fondo transparente, nombra el sujeto que quieres aislar y revisa sus bordes antes de integrarlo en la composición.",
+        "icon": "sparkles"
+      },
+      {
+        "id": "formats",
+        "title": "Formato y resolución",
+        "body": "Elige entre 14 relaciones de aspecto y genera en 1K, 2K o 4K.",
+        "icon": "image"
+      }
+    ],
+    "fallbackItems": null,
+    "editorialImages": [
+      {
+        "id": "le-geste-a-distance",
+        "title": "Una ingeniera junta dos dedos con un guante háptico mientras una mano robótica gigante sujeta una hoja tras un cristal"
+      },
+      {
+        "id": "velarium",
+        "title": "Una escultura suspendida de película azul cobalto y naranja plegada alrededor de una abertura"
+      },
+      {
+        "id": "night-signal",
+        "title": "Cartel tipográfico Night Signal en negro y bermellón"
+      },
+      {
+        "id": "signal-nocturne",
+        "title": "Edición francesa Signal nocturne del cartel"
+      },
+      {
+        "id": "senal-nocturna",
+        "title": "Edición española Señal nocturna del cartel"
+      },
+      {
+        "id": "portrait-de-presse",
+        "title": "Primer plano de un ceramista canoso en su taller verde menta"
+      },
+      {
+        "id": "menu-betterave",
+        "title": "Raviolis de remolacha sobre un plato de acero y una mesa amarilla"
+      },
+      {
+        "id": "couverture-lune",
+        "title": "Luna de papel turquesa sobre dos niños con chubasquero amarillo en una barca"
+      },
+      {
+        "id": "danse-verticale",
+        "title": "Fotografía en blanco y negro de un bailarín que salta en una lavandería"
+      },
+      {
+        "id": "ligne-de-crete",
+        "title": "Dos corredoras con chaquetas azul y naranja en una cantera de caliza al sol"
+      },
+      {
+        "id": "pli-packshot",
+        "title": "Lámpara de escritorio granate con base triangular plegada y botón marfil"
+      },
+      {
+        "id": "pli-decor",
+        "title": "Mesa vacía de pino ante azulejos verde salvia en un taller de encuadernación"
+      },
+      {
+        "id": "pli-en-situation",
+        "title": "Lámpara granate encendida sobre la mesa de pino ante los azulejos verdes"
+      }
+    ],
+    "cinematic": {
+      "title": "Imágenes para proyectos reales",
+      "intro": "Retratos, fotografía para cartas de restaurante, carteles y campañas de producto. Explora los resultados y abre sus prompts en Create.",
+      "provenance": "Estas imágenes se generaron con Nano Banana 3 en Vertex AI el 9 de diciembre de 2026. Cada plantilla abre el prompt y los ajustes usados en Create.",
+      "source": {
+        "label": "Ficha del modelo en Google Cloud",
+        "href": "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3?hl=es-419"
+      },
+      "panels": [
+        {
+          "id": "png",
+          "layout": "cutout",
+          "eyebrow": "PNG transparente",
+          "title": "Velarium",
+          "body": "Coloca el PNG nativo en 4K sobre fondos distintos. Fíjate en los hilos de sujeción y en los espacios entre los pliegues.",
+          "note": "4096 × 4096 · Canal alfa comprobado",
+          "assetIds": [
+            "velarium"
+          ],
+          "recipe": {
+            "id": "velarium",
+            "label": "Usar este prompt"
+          },
+          "downloadLabel": "Descargar el PNG 4K original",
+          "source": {
+            "label": "Guía de transparencia de Google Cloud",
+            "href": "https://docs.cloud.google.com/gemini/platform/models/capabilities/transparent-images"
+          }
+        },
+        {
+          "id": "affiche",
+          "layout": "edit",
+          "eyebrow": "Edición de texto",
+          "title": "Señal nocturna",
+          "body": "Compara el cartel original con su edición en español. El prompt pide cambiar el título y conservar la onda y la textura de la impresión.",
+          "note": "2K · 4:5 · Cartel original como referencia",
+          "assetIds": [
+            "night-signal",
+            "senal-nocturna"
+          ],
+          "recipe": {
+            "id": "senal-nocturna",
+            "label": "Usar este prompt"
+          }
+        },
+        {
+          "id": "composition",
+          "layout": "references",
+          "eyebrow": "Producto en contexto",
+          "title": "La lámpara Pli en un taller",
+          "body": "Crea una imagen de lanzamiento con una foto del producto y otra del lugar. La lámpara conserva su base de metal plegado y el botón marfil sobre la mesa de encuadernación.",
+          "note": "2K · 16:9 · Dos referencias en Create",
+          "assetIds": [
+            "pli-packshot",
+            "pli-decor",
+            "pli-en-situation"
+          ],
+          "recipe": {
+            "id": "pli-en-situation",
+            "label": "Usar este prompt"
+          },
+          "references": {
+            "title": "Las dos imágenes de partida",
+            "captions": [
+              "Producto · Foto de catálogo de la lámpara Pli",
+              "Lugar · Mesa de encuadernación"
+            ]
+          }
+        },
+        {
+          "id": "texte",
+          "layout": "feature",
+          "eyebrow": "Generación desde texto",
+          "title": "Línea de cresta",
+          "body": "Un brief de campaña de trail se convierte en una foto de dos corredoras en plena zancada. El prompt fija sus chaquetas, el ángulo de cámara y la luz intensa del mediodía.",
+          "note": "2K · 3:2 · Un prompt de texto",
+          "assetIds": [
+            "ligne-de-crete"
+          ],
+          "recipe": {
+            "id": "ligne-de-crete",
+            "label": "Usar este prompt"
+          }
+        }
+      ],
+      "imageGallery": {
+        "title": "Cuatro proyectos para probar",
+        "intro": "Cada miniatura abre en Create el prompt y los ajustes de su imagen.",
+        "items": [
+          {
+            "recipeId": "portrait-de-presse",
+            "title": "Retrato editorial"
+          },
+          {
+            "recipeId": "menu-betterave",
+            "title": "Fotografía para carta"
+          },
+          {
+            "recipeId": "couverture-lune",
+            "title": "Portada infantil"
+          },
+          {
+            "recipeId": "danse-verticale",
+            "title": "Campaña de danza"
+          }
+        ]
+      }
+    }
+  },
+  "cinematic": {
+    "modelSlug": "nano-banana-3",
+    "variant": "image",
+    "heroAssetId": "le-geste-a-distance",
+    "mobileCopyFirst": true,
+    "titleLines": [
+      "Nano Banana 3"
+    ],
+    "subtitle": "Crea y edita imágenes en hasta 4K",
+    "primaryLabel": "Crear con Nano Banana 3",
+    "byline": "Google Gemini en MaxVideoAI",
+    "overviewLabel": "Resumen",
+    "detailsLabel": "Especificaciones",
+    "promptingLabel": "Guía de prompts",
+    "intro": "Convierte un brief de campaña en una foto, adapta un cartel o aísla un objeto en un PNG transparente.",
+    "caption": "El gesto a distancia · Nano Banana 3 · 2K · 16:9",
+    "proofLabel": "Vertex AI · 2K · 16:9",
+    "examplesLabel": "Ver las imágenes",
+    "pricingLabel": "Precios",
+    "promptAssistant": {
+      "title": "Milo, el asistente de prompts",
+      "body": "Describe el plano, el encuadre y los detalles que deben conservarse al editar una referencia.",
+      "action": "Ayúdame a redactar un prompt para un plano de cine de anticipación."
+    },
+    "facts": [
+      {
+        "label": "Resolución",
+        "value": "1K · 2K · 4K"
+      },
+      {
+        "label": "Referencias",
+        "value": "Hasta 14 imágenes"
+      },
+      {
+        "label": "Salida",
+        "value": "JPEG o PNG transparente"
+      },
+      {
+        "label": "Formatos",
+        "value": "14 relaciones de aspecto"
+      }
+    ],
+    "benchmarkSource": {
+      "label": "Ficha del modelo en Google Cloud",
+      "href": "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3?hl=es-419"
+    },
+    "providerCapabilities": {
+      "title": "Otras funciones de la API de Google",
+      "intro": "Google documenta estas funciones para Gemini Nano Banana 3 en Vertex AI. El espacio de imágenes de MaxVideoAI genera y edita un JPEG o PNG por solicitud en hasta 4K.",
+      "items": [
+        {
+          "title": "8K, dimensiones personalizadas y ampliación",
+          "body": "Google ofrece 8K, tamaños en píxeles y relaciones de aspecto personalizadas, conservación del formato de origen en algunas ediciones y ampliación directa."
+        },
+        {
+          "title": "Máscaras, capas y SVG",
+          "body": "Una máscara suave o binaria permite editar una zona en hasta 2K. Google también ofrece capas ráster y SVG por capas con texto editable."
+        },
+        {
+          "title": "Vídeo, PDF y búsquedas",
+          "body": "Puedes usar vídeo o PDF como entrada, incorporar resultados de la búsqueda web o de imágenes y recibir texto junto a las imágenes."
+        },
+        {
+          "title": "Edición en varios pasos y prueba virtual",
+          "body": "La API Interactions conserva el contexto entre turnos. Google también documenta instrucciones del sistema, prueba virtual de ropa y credenciales de contenido C2PA."
+        }
+      ],
+      "source": {
+        "label": "Guía para desarrolladores de Google Cloud",
+        "href": "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-nano-banana-3?hl=es-419"
+      }
+    },
+    "specsReviewedAt": "2026-12-09"
+  },
+  "prompting": {
+    "modelSlug": "nano-banana-3",
+    "section": {
+      "title": "Guía de prompts",
+      "intro": null,
+      "tip": null,
+      "guide": {
+        "label": "Guía para desarrolladores de Google Cloud",
+        "href": "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-nano-banana-3?hl=es-419"
+      },
+      "referencesTitle": null
+    },
+    "tabs": [],
+    "tabNotes": [],
+    "globalPrinciples": [
+      "Describe la acción, la posición de la cámara y la luz en un solo prompt. Elige 16:9 para un plano panorámico o 9:16 para uno vertical.",
+      "Añade las imágenes en el orden en que quieres usarlas e indica cuál guía el sujeto, el escenario o la composición.",
+      "Selecciona otro formato y escribe entre comillas el texto que quieres incluir. Revísalo al tamaño de publicación.",
+      "Elige fondo transparente, nombra el sujeto que quieres aislar y revisa sus bordes antes de integrarlo en la composición."
+    ],
+    "engineWhy": [],
+    "demo": null,
+    "imageExamples": {
+      "title": "El gesto a distancia",
+      "intro": "Abre el prompt original y sus ajustes en el espacio de imágenes.",
+      "workspaceLabel": "Crear con Nano Banana 3",
+      "items": [
+        {
+          "id": "le-geste-a-distance",
+          "title": "El gesto a distancia",
+          "badge": "2K · 16:9",
+          "kind": "image",
+          "prompt": "Generate one photographic frame from an original near-future feature film, a quiet high-tech engineering breakthrough. Frame it as a 16:9 widescreen shot from the human side of a real robotics test cell, at eye height with a slightly wide cinema lens. Visually connect exactly two gestures, a human thumb and index finger and the much larger thumb and index finger of a robotic hand.\n\nOn the left-middle in clear side profile, a woman robotics engineer in her thirties with dark short hair wears a charcoal work jacket. She is very still, concentrating on the paper in the test chamber. At shoulder height her one right hand wears a realistic matte black haptic control glove with small tension cables. Its thumb and index finger have almost met in a delicate pinch. Her face and glove catch a clean, restrained cyan edge light. Leave the far left quiet and dark for a site headline.\n\nOn the right and just beyond the tall clear safety glass, an industrial robotic hand about two meters long, connected to a substantial robotic wrist and test rig entering frame from the right, exactly mirrors the same pinch. The opposing thumb and index pads alone gently hold the very top corner of one pristine, blank, white A4 sheet of paper that hangs freely down in portrait orientation. It stays visibly flat and undamaged. Make the blank sheet, the exact contact point and the physical gap to the other fingers unambiguous. The hand has plausible articulated joints, aged ivory ceramic shells, dark titanium tendons and a few small warm amber lights. Show a substantial difference in scale between the engineer and the machine.\n\nThe cell is a practical and credible production design, a nighttime calibration station in a working lab, with cool steely blue, aged off-white and charcoal. One warm desk practical in the deep background. A single quiet reflection at an edge of the glass reveals the boundary without duplicating the engineer or the robot. Quietly suspenseful like the first successful test after midnight. Camera composition: engineer and glove around the left-center, robotic fingers and clearly readable white sheet in the right-center, fine microtexture and restrained optical bloom. Real set lighting, natural shadows, believable mechanical construction, fine cinema grain. No writing, logos, holograms, warning labels, frame borders or letterboxing."
+        },
+        {
+          "id": "velarium",
+          "title": "Velarium",
+          "badge": "4K · 1:1",
+          "kind": "image",
+          "prompt": "Make one original gallery sculpture called Velarium, isolated as a native transparent PNG with a genuine alpha channel. At the center is a large asymmetric three-dimensional knot made of folded ultrathin transparent dichroic film, cobalt ultramarine and warm persimmon. Build it like a kinetic architectural canopy captured in mid-rotation, with a large open aperture, several beautifully legible folds, a few hairline graphite rigging wires and one point of electric orange. Use ultraviolet cyan specular edges and slightly irregular pleated foil. Art-directed CGI meets experimental fashion: emphatic graphic silhouette, a very crisp diagonal sweep, visible negative spaces through the sculpture, translucent zones mixed with opaque folded edges, sharp fiber details. The object occupies around 76 percent of the square frame, safely inside all borders. Do not add a scene, floor, casting shadow, plinth, background color, lettering, image border or fake transparency grid. Keep the environment wholly clear in the alpha channel, including the open spaces between the folds. Preserve believable fine partially transparent edge detail and the translucent outer film. Return this one image."
+        },
+        {
+          "id": "night-signal",
+          "title": "Night Signal",
+          "badge": "2K · 4:5",
+          "kind": "typography",
+          "prompt": "Design one original 4:5 art-poster for an experimental late-night sound installation. Flat print-ready design as the entire frame, printed in three inks: bone white, almost black aubergine and fluorescent vermilion red. A hand-cut black waveform made of overlapping torn oscillograph and old rail-switch shapes slices diagonally across the center. Thin concentric red waves interrupt its corners as if announcing a signal in a disused concrete station. Use an extreme editorial type scale, real screen-print grain, sharply drawn inks, subtle misregistration, confident negative space and a poster-designer’s optical alignment. Put exactly two lines of crisp, bold, black, condensed sans-serif text in the top left clear space. First line exactly NIGHT, second line exactly SIGNAL. The text is meant to be instantly readable; print each word only once. Build the wave graphic from scratch. Fun and slightly unsettling. Use a single hard red stripe close to the right margin, a clean bone-white paper edge. No paper mockup, frame, gradient, logos, other text or badges. Output one finished poster."
+        },
+        {
+          "id": "signal-nocturne",
+          "title": "Signal nocturne",
+          "badge": "2K · 4:5",
+          "kind": "edit",
+          "prompt": "Make a French edition of this exact poster. Change only the two-line title in the top-left print area from NIGHT / SIGNAL to exactly SIGNAL / NOCTURNE, with SIGNAL on line one and NOCTURNE on line two. Refit the title width carefully with the same condensed bold black typography, visual weight, leading and left edge, so both words are clearly readable. Keep the exact torn black waveform, red ink interruptions, stripe on the right, bone paper, print texture, margin, artwork position, crop and color. The change is editorial localization, with no added tagline or logos and nothing under the headline. Output one 4:5 flat poster."
+        },
+        {
+          "id": "senal-nocturna",
+          "title": "Señal nocturna",
+          "badge": "2K · 4:5",
+          "kind": "edit",
+          "prompt": "Make a Spanish edition of this exact poster. Change only the two-line title in the top-left print area from NIGHT / SIGNAL to exactly SEÑAL / NOCTURNA, with SEÑAL on line one and NOCTURNA on line two. Make the tilde over Ñ clear and correct. Refit the title width with the same condensed bold black typography, visual weight, leading and left edge. Keep the exact torn black waveform, red ink interruptions, stripe on the right, bone paper, print texture, margin, artwork position, crop and color. Do not introduce any additional copy or logos. Output one 4:5 flat poster."
+        },
+        {
+          "id": "portrait-de-presse",
+          "title": "Retrato editorial",
+          "badge": "2K · 4:5",
+          "kind": "image",
+          "prompt": "Create one authentic 4:5 editorial portrait for a magazine feature on a ceramic tile maker in Marseille. Close waist-up portrait of a fictional 58-year-old North African man with a naturally lined face, gray curls and indigo work shirt, seated in his tiny mint-green studio. He is looking directly at the photographer, one hand resting naturally on the corner of a handmade burnt-orange checkerboard tile, the other at ease out of frame. Face centered vertically and unobstructed; keep head and shoulders in the middle half so a landscape crop remains legible. Broad cool daylight from a tall left window, subtle analog 35 mm grain, honey-colored shelf softly blurred, realistic chalk-dusted hands and beautiful fine skin. Use saturated blocks of mint, ink-blue and terracotta, restrained composition, honest expression, direct and quietly charismatic. Real magazine documentary portrait with candid texture and a strong graphic idea. No lettering or visible brands. One photograph, edge to edge."
+        },
+        {
+          "id": "menu-betterave",
+          "title": "Fotografía para carta",
+          "badge": "2K · 1:1",
+          "kind": "image",
+          "prompt": "Create one square photograph for a contemporary neighborhood restaurant menu. Exact overhead view of a single brushed-steel wide rim plate, centered on butter-yellow enamel. The dish is three sculptural red beetroot ravioli arranged like a soft red boomerang, glossy pale pink butter sauce, one small dill twig, and a few grains of black pepper. Give the pasta believable handmade folds and translucency at the edges. A woven sky-blue cloth enters from the bottom right and one curved hard shadow falls from the plate in late-morning window sun. Distinct yellows, blues and deep raspberry red. The food should look genuinely edible, bold magazine photography and tactile lighting, radically simple geometric styling. Keep the whole plate in frame within the central 70 percent; no fork, glasses, hands, labels, text or frame. One clean photograph."
+        },
+        {
+          "id": "couverture-lune",
+          "title": "Portada infantil",
+          "badge": "2K · 4:5",
+          "kind": "image",
+          "prompt": "Create the full-bleed illustration for an original picture book cover, 4:5 upright, no letters because the design team will add a title. Hand-cut layered paper and dry gouache; top third quiet midnight purple for the title. In the center, two very small children in mustard paper raincoats on a paper boat fold an enormous turquoise crescent moon from a sheet of crinkled mint paper, pulling the two ends of a red thread. Make the visually simple large crescent legible at thumbnail size, with a bright scarlet stitch and uneven cut edges. A thin arc of the water and its painted reflections only at the base. Off-register screenprint texture, tactile shadows from genuine assembled paper, warm imperfect and surprising, limited ink palette of plum, mint, mustard and tomato. Not 3D CGI, no known characters, no text, no marks, no letterforms. One finished image."
+        },
+        {
+          "id": "danse-verticale",
+          "title": "Campaña de danza",
+          "badge": "2K · 9:16",
+          "kind": "image",
+          "prompt": "One vertical 9:16 social campaign photograph for a local contemporary dance company. Spontaneous jump of a fictional 30-year-old Black dancer with braided hair, athletic expressive body, white ribbed tank and loose black trousers, caught airborne at the center in a modest tiled laundromat. One sculptural bent knee and arms clearly separated, pressed white and black contrast, the laundromat circular door creates a strong second graphic shape, single cream checker tile floor, flash and daylight, believable skin texture, motion frozen at 1/1000s. Show the real dancer from head to shoe; the face and upper-body action are readable in a cropped medium frame as well. Frame with intentionally quiet white space above for future social text. Black-and-white silver gelatin fashion photography with crisp midtones and an irreverent editorial mood. No frames, letterboxes, text, brands or collage."
+        },
+        {
+          "id": "ligne-de-crete",
+          "title": "Línea de cresta",
+          "badge": "2K · 3:2",
+          "kind": "image",
+          "prompt": "Generate a single wide 3:2 photograph for a fictional trail running label. Bright midday in a dry limestone quarry below a Mediterranean ridgeline. Front runner, a fictional 33-year-old woman with dark windblown curls, in a cobalt-blue shell and black shorts. The next runner, a fictional 35-year-old olive-skinned woman with very short hair in an orange shell and off-white shorts, crosses four metres farther back. Catch the lead woman in a believable uphill running stride, face concentrated and visible, trail shoes planted convincingly on the broken pale chalk stones. On the left a carved bright bone-white ridge makes giant diagonal planes. Pumping arms, lifted dust, harsh high sun creates long graphic cobalt shadows, slightly low mounted 28 mm camera, genuine natural skin, editorial outdoor campaign with the energy of reportage. Photorealistic high-end still, clear breathable composition. No logos, words, false blur, extra people or frames."
+        },
+        {
+          "id": "pli-en-situation",
+          "title": "La lámpara Pli en un taller",
+          "badge": "2K · 16:9",
+          "kind": "references",
+          "prompt": "Create a single 16:9 product-campaign photograph from exactly these two references, with a believable perspective and grounded shadow. Reference 1 is the product: preserve the oxblood red portable lamp with its exact wedge-shaped base, upright slim post, flat half-disc shade, small ivory switch and opal downlight. Reference 2 is the real location: preserve the bookbinder studio with sage square wall tiles, honey pine worktop, frosted window at right and paper and ruler at the far left. Place the lamp in the clean central foreground on that table, uncropped at a believable 24 centimetres high and occupying about 38 percent of the photograph height. Arrange the room naturally around it with the original location still recognizable. Turn the lamp on with a soft ivory pool of light on one unprinted sheet beneath it, leaving the late afternoon window light and warm shadows softly visible. Real elegant photograph for a designer’s product launch, intimate physical textures, muted pale sage against oxblood and honey brown. Preserve product proportions and perspective. No text, logo, people, split-screen, graphic overlay, extra products or redesign."
+        }
+      ]
+    }
+  }
+}

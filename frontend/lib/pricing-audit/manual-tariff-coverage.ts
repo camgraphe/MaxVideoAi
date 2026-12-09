@@ -6,6 +6,7 @@ import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { gptImage26TariffContexts } from './gpt-image-26-tariff-contexts';
 import { NANO21_ENGINE_ID, NANO21_DEFAULT_MAX_OUTPUT_TOKENS } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID, NANO_BANANA_3_RESOLUTIONS } from '@/lib/image/nano-banana-3';
 import { getFalEngineById } from '@/config/falEngines';
 import { listRuntimeModels } from '@/config/model-runtime';
 import type { PricingContext } from '@/lib/pricing-context';
@@ -169,6 +170,13 @@ export function collectSellableManualTariffCoverage(scope: { modelId?: string; m
       if (entry.id === NANO21_ENGINE_ID) {
         for (const context of nano21ManualTariffContexts(entry.engine, mode)) {
           scenarios.push(buildManualTariffCoverageScenario(context, `${entry.id}:${mode}:${context.resolution}`));
+        }
+        continue;
+      }
+      if (entry.id === NANO_BANANA_3_ENGINE_ID && (mode === 't2i' || mode === 'i2i')) {
+        for (const resolution of NANO_BANANA_3_RESOLUTIONS) {
+          const context = { engine: entry.engine, mode, durationSec: 1, resolution, referenceImageCount: mode === 'i2i' ? 1 : 0 };
+          scenarios.push(buildManualTariffCoverageScenario(context, `${entry.id}:${mode}:${resolution}`));
         }
         continue;
       }

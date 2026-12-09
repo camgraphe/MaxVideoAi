@@ -337,6 +337,7 @@ export const MARKETING_NAV_DROPDOWNS: Partial<Record<string, MarketingNavDropdow
       key: 'moreModels', titleKey: 'nav.dropdown.moreModels', titleFallback: 'More creative possibilities',
       items: [
         {slug:'kling-3-turbo-pro',label:'Kling 3 Turbo Pro'},
+        {slug:'nano-banana-3',label:'Nano Banana 3',icon:'image' as const},
         {slug:'gpt-image-2-6-flare',label:'GPT Image 2.6 Flare',icon:'image' as const},
         {slug:'gpt-image-2-6-sunburst',label:'GPT Image 2.6 Sunburst',icon:'image' as const},
         {slug:'gpt-image-2-5-flare',label:'GPT Image 2.5 Flare',icon:'image' as const},

@@ -73,6 +73,14 @@
         ],
         "aspect": 1.7777777777777777,
         "position": 0.5
+      },
+      "le-geste-a-distance": {
+        "widths": [
+          640,
+          1280
+        ],
+        "aspect": 1.7777777777777777,
+        "position": 0.5
       }
     }
   },
@@ -368,6 +376,55 @@
           "width": 1280,
           "height": 720,
           "bytes": 20388
+        }
+      ]
+    },
+    {
+      "id": "le-geste-a-distance",
+      "originalSha256": "e554ef041d3e9c30b8513dc2c8ee19dba1281ef097c4c90e3c98345e58aca44c",
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 2720,
+        "height": 1530
+      },
+      "desktop": [
+        {
+          "url": "/assets/model-examples/cinematic-heroes/77ac563ebb1981b9937c979c3449e3175005be69b794f1dad17a0299df1b4976.avif",
+          "sha256": "77ac563ebb1981b9937c979c3449e3175005be69b794f1dad17a0299df1b4976",
+          "width": 960,
+          "height": 540,
+          "bytes": 15896
+        },
+        {
+          "url": "/assets/model-examples/cinematic-heroes/4e2016ed473e0747ad1931f5ef3d760ada31ef0b581a1cdefd0c46707a440cbe.avif",
+          "sha256": "4e2016ed473e0747ad1931f5ef3d760ada31ef0b581a1cdefd0c46707a440cbe",
+          "width": 1600,
+          "height": 900,
+          "bytes": 30812
+        },
+        {
+          "url": "/assets/model-examples/cinematic-heroes/ce22440e02d7321c4fb5ff08d18946919323f280816fbf2da4dfe030bd62e83b.avif",
+          "sha256": "ce22440e02d7321c4fb5ff08d18946919323f280816fbf2da4dfe030bd62e83b",
+          "width": 2560,
+          "height": 1440,
+          "bytes": 56632
+        }
+      ],
+      "mobile": [
+        {
+          "url": "/assets/model-examples/cinematic-heroes/69e91ad5770ee49c57228be2d98f9696048a240eb353ffb667de018a6620c9fb.avif",
+          "sha256": "69e91ad5770ee49c57228be2d98f9696048a240eb353ffb667de018a6620c9fb",
+          "width": 640,
+          "height": 360,
+          "bytes": 9113
+        },
+        {
+          "url": "/assets/model-examples/cinematic-heroes/cca098f3088d728e88679829d7ebaa7ad2601165cfe6ce3e364ca59567ba8e7e.avif",
+          "sha256": "cca098f3088d728e88679829d7ebaa7ad2601165cfe6ce3e364ca59567ba8e7e",
+          "width": 1280,
+          "height": 720,
+          "bytes": 23118
         }
       ]
     },

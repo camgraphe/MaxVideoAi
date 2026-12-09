@@ -11,6 +11,7 @@ import {
 import { buildPricingAuditScenarios } from './scenarios';
 import type { FrozenPricingOutput } from './types';
 import { NANO21_ENGINE_ID } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
 
 export type CanonicalPricingAuditOutput = FrozenPricingOutput & {
   engineId: string;
@@ -34,6 +35,7 @@ export function collectCanonicalPricingOutputs(
   // supplier-cost/percentage-margin baseline that never existed.
   const scenarios = buildPricingAuditScenarios({ scope: 'historical' }).filter(
     (scenario) => scenario.engineId !== 'seedance-2-5-flash' && !isNewSeedreamEngineId(scenario.engineId) && scenario.engineId !== NANO21_ENGINE_ID && !isKlingV4FalQueueEngineId(scenario.engineId) && !isGptImage26EngineId(scenario.engineId)
+      && scenario.engineId !== NANO_BANANA_3_ENGINE_ID
       && !isKlingImageV4EngineId(scenario.engineId) && !isHappyWanEngineId(scenario.engineId)
   );
   const baselineById = new Map(baselineRows.map((row) => [row.scenarioId, row]));

@@ -5,7 +5,7 @@
     "title": "Nano Banana Lite - Fast 1K Google Image Generation | MaxVideoAI",
     "description": "Generate fast 1K still images and local edits with Nano Banana Lite in MaxVideoAI, routed directly through Google's Gemini image API."
   },
-  "overview": "Nano Banana Lite is the fast, efficient 1K member of the Google Nano Banana image family. Use it for high-volume still drafts, social concepts, local image edits, and quick visual exploration before moving selected ideas to Nano Banana 2 or Nano Banana Pro.",
+  "overview": "Nano Banana Lite is the fast, efficient 1K member of the Google Nano Banana image family. Use it for high-volume still drafts, social concepts, local image edits, and quick visual exploration. Move approved ideas to Nano Banana 3 when you need 2K or 4K output.",
   "pricingNotes": "Nano Banana Lite is priced per 1K image. MaxVideoAI shows the exact live quote before generation.",
   "hero": {
     "title": "Nano Banana Lite - fast 1K image generation",
@@ -157,14 +157,14 @@
       "subtitleHighlights": [
         "Explore the image before the video"
       ],
-      "paragraph": "Nano Banana Lite generates and edits 1K AI images. Try a visual idea, create variations or adjust part of an image. Move to Nano Banana 2 or Pro when you need 2K or 4K output.",
+      "paragraph": "Nano Banana Lite generates and edits 1K AI images. Try a visual idea, create variations or adjust part of an image. Move to Nano Banana 3 for higher-resolution images and edits up to 4K.",
       "primaryCta": {
         "label": "Launch Nano Banana Lite",
         "href": "/app/image?engine=nano-banana-lite"
       },
       "secondaryCta": {
-        "label": "Open Nano Banana 2",
-        "href": "/models/nano-banana-2"
+        "label": "Explore Nano Banana 3",
+        "href": "/models/nano-banana-3"
       },
       "quickLinks": [
         {
@@ -199,7 +199,7 @@
     "features": [
       {
         "title": "Capabilities",
-        "body": "Nano Banana Lite is the fast, efficient 1K member of the Google Nano Banana image family. Use it for high-volume still drafts, social concepts, local image edits, and quick visual exploration before moving selected ideas to Nano Banana 2 or Nano Banana Pro.",
+        "body": "Nano Banana Lite is the fast, efficient 1K member of the Google Nano Banana image family. Use it for high-volume still drafts, social concepts, local image edits, and quick visual exploration. Move approved ideas to Nano Banana 3 when you need 2K or 4K output.",
         "tone": "quality"
       },
       {
@@ -220,8 +220,16 @@
     ],
     "decisionCards": [
       {
-        "title": "Open Nano Banana 2",
-        "body": "Nano Banana Lite is the fast, efficient 1K member of the Google Nano Banana image family. Use it for high-volume still drafts, social concepts, local image edits, and quick visual exploration before moving selected ideas to Nano Banana 2 or Nano Banana Pro.",
+        "title": "Continue in Nano Banana 3",
+        "body": "Take an approved draft into Nano Banana 3 for 2K or 4K output or a transparent PNG.",
+        "cta": {
+          "label": "Explore Nano Banana 3",
+          "href": "/models/nano-banana-3"
+        }
+      },
+      {
+        "title": "Keep an existing Nano Banana 2 workflow",
+        "body": "Use Nano Banana 2 for an existing workflow that needs 0.5K output or optional Google Search grounding.",
         "cta": {
           "label": "Open Nano Banana 2",
           "href": "/models/nano-banana-2"
@@ -251,7 +259,7 @@
       },
       {
         "title": "Image-to-image",
-        "body": "Nano Banana Lite is the fast, efficient 1K member of the Google Nano Banana image family. Use it for high-volume still drafts, social concepts, local image edits, and quick visual exploration before moving selected ideas to Nano Banana 2 or Nano Banana Pro."
+        "body": "Nano Banana Lite is the fast, efficient 1K member of the Google Nano Banana image family. Use it for high-volume still drafts, social concepts, local image edits, and quick visual exploration. Move approved ideas to Nano Banana 3 when you need 2K or 4K output."
       },
       {
         "title": "Output setup",

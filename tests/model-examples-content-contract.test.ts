@@ -158,13 +158,13 @@ test('generic Examples UI copy is complete and model-neutral', () => {
   }
 });
 
-test('all 66 normal-template model documents expose strict Examples content in every locale', () => {
+test('all 67 normal-template model documents expose strict Examples content in every locale', () => {
   const expected = listModelPageTemplateSlugs().map((slug) => `${slug}.json`).sort();
   const completeInventory = [
     ...expected,
     ...listPrelaunchModelPageTemplateSlugs().map((slug) => `${slug}.json`),
   ].sort();
-  assert.equal(expected.length, 66);
+  assert.equal(expected.length, 67);
   for (const slug of ['happywan', 'happywan-prime']) assert.ok(expected.includes(`${slug}.json`));
   for (const locale of LOCALES) {
     assert.deepEqual(files(locale), completeInventory);
@@ -176,7 +176,7 @@ test('all 66 normal-template model documents expose strict Examples content in e
   }
 });
 
-test('all 198 normal-template model documents own an explicit empty-state visibility boolean', () => {
+test('all 201 normal-template model documents own an explicit empty-state visibility boolean', () => {
   const counts = { true: 0, false: 0 };
   for (const locale of LOCALES) {
     const localeCounts = { true: 0, false: 0 };
@@ -186,11 +186,11 @@ test('all 198 normal-template model documents own an explicit empty-state visibi
       counts[key] += 1;
       localeCounts[key] += 1;
     }
-    assert.deepEqual(localeCounts, { true: 34, false: 32 }, locale);
+    assert.deepEqual(localeCounts, { true: 34, false: 33 }, locale);
   }
-  assert.deepEqual(counts, { true: 102, false: 96 });
+  assert.deepEqual(counts, { true: 102, false: 99 });
 
-  for (const slug of ['happywan', 'happywan-prime', 'kling-image-v4', 'nano-banana-lite', 'seedream-5-0-pro', 'seedream-5-0-flash', 'seedream-5-5']) {
+  for (const slug of ['happywan', 'happywan-prime', 'kling-image-v4', 'nano-banana-3', 'nano-banana-lite', 'seedream-5-0-pro', 'seedream-5-0-flash', 'seedream-5-5']) {
     for (const locale of LOCALES) {
       assert.equal(
         parseModelExamplesContent(readDocument(locale, slug).examples, slug, locale).showWhenEmpty,

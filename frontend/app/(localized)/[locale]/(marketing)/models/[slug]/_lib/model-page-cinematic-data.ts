@@ -42,7 +42,7 @@ const creationUi = {
   fr: { reuse: 'Utiliser ce prompt', refine: 'Affiner avec Milo', price: 'Prix de génération', priceLoading: 'Tarif en cours…', priceUnavailable: 'Prix dans Create', priceUnit: '/ image', priceNote: 'Hors taxes', framePrice: 'Prix de l’image de départ' },
   es: { reuse: 'Usar este prompt', refine: 'Refinar con Milo', price: 'Precio de generación', priceLoading: 'Consultando precio…', priceUnavailable: 'Precio en Create', priceUnit: '/ imagen', priceNote: 'Sin impuestos', framePrice: 'Precio del fotograma inicial' },
 };
-export type CinematicAsset = Pick<ModelEditorialImage, 'id' | 'title' | 'prompt' | 'original' | 'display' | 'metadataLabel' | 'source' | 'alphaVerified' | 'illustrative'> & {
+export type CinematicAsset = Pick<ModelEditorialImage, 'id' | 'title' | 'prompt' | 'original' | 'display' | 'metadataLabel' | 'source' | 'references' | 'alphaVerified' | 'illustrative'> & {
   engineId?: string;
   promptLanguage?: AppLocale;
   watchHref?: string;
@@ -66,6 +66,11 @@ export type CinematicPresentation = {
   createBreakdown?: {
     copy: NonNullable<ModelCinematicExamplesContent['createBreakdown']>;
     frames: readonly CinematicShotStill[];
+  };
+  imageGallery?: {
+    title: string;
+    intro: string;
+    items: Array<{ title: string; image: CinematicAsset; href: string }>;
   };
   imageBriefs?: {
     title: string;
@@ -174,7 +179,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
       locale, isStartFrame: content.variant === 'video' } };
   });
   const hero = assets.find(asset => asset.id === content.heroAssetId);
-  const { imageBriefs: briefCopy, panels: authoredPanels } = examples.cinematic;
+  const { imageBriefs: briefCopy, imageGallery: imageGalleryCopy, panels: authoredPanels } = examples.cinematic;
   if (media && activeReview) {
     for (const asset of activeReview.assets) {
       if (assets.some(item => item.id === asset.id)) throw new Error('Editorial review asset conflicts with an existing proof');
@@ -210,6 +215,18 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
       const count = quantity && quantity > 1 ? `${quantity} ${locale === 'es' ? 'imágenes' : 'images'}` : undefined;
       return { ...item, prompt: preset.snapshot.prompt, settings: [resolution, aspectRatio, count].filter(Boolean).join(' · '),
         href: imageEditorialPresetHref(content.modelSlug, item.recipeId, locale) };
+    }),
+  };
+  const imageGallery = imageGalleryCopy && {
+    ...imageGalleryCopy,
+    items: imageGalleryCopy.items.map(item => {
+      const image = assets.find(asset => asset.id === item.recipeId);
+      const preset = getImageEditorialPreset(content.modelSlug, item.recipeId);
+      if (!image || image.video || image.illustrative || image.engineId !== content.modelSlug
+        || !preset || preset.snapshot.prompt !== image.prompt) {
+        throw new Error('An image recipe tile needs its own reviewed artwork and exact preset');
+      }
+      return { title: item.title, image, href: imageEditorialPresetHref(content.modelSlug, item.recipeId, locale) };
     }),
   };
   const panelIds = authoredPanels.map(panel => panel.id);
@@ -259,7 +276,8 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
     throw new Error('Create needs one reviewed film from the same model');
   }
   const visualIds = [...(hero ? [hero.id] : []), ...(createAsset ? [createAsset.id] : []), ...panelVisualIds,
-    ...focuses.map(focus => focus.assetId), ...(galleryAsset ? [galleryAsset.id] : [])];
+    ...focuses.map(focus => focus.assetId), ...(galleryAsset ? [galleryAsset.id] : []),
+    ...(imageGallery?.items.map(item => item.image.id) ?? [])];
   if (new Set(visualIds).size !== visualIds.length) throw new Error('A cinematic visual has one placement; only the edit comparator may reuse its sources');
   for (const panel of panels) {
     const selected = panel.assetIds.map(id => assets.find(asset => asset.id === id));
@@ -268,6 +286,17 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
       if (selected.length < 2 || selected.length > 3 || selected.slice(1).some((asset, index) =>
         asset?.source?.original.sha256 !== selected[index]?.original.sha256
       )) throw new Error('Cinematic edit needs the exact successive references');
+    }
+    if (panel.layout === 'references') {
+      const result = selected.at(-1);
+      const sources = selected.slice(0, -1);
+      const references = result?.references ?? [];
+      if (content.variant !== 'image' || !result || panel.recipe?.id !== result.id
+        || panel.references?.captions.length !== sources.length || references.length !== sources.length
+        || sources.some((source, index) => source?.id !== references[index].id
+          || source.original.sha256 !== references[index].originalSha256)) {
+        throw new Error('Composition proof needs the exact ordered reference originals and their roles');
+      }
     }
     if (panel.layout === 'cutout' && (selected.length !== 1 || !selected[0]?.alphaVerified)) throw new Error('Cinematic cutout needs verified alpha');
     if (panel.layout === 'series' && (
@@ -319,7 +348,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   return {
     locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale), workspacePreview, draftVisual,
     examples: { ...examples.cinematic, panels, gallery, createBreakdown: createBreakdown?.copy }, assets, hero, previewFilm, createFilm,
-    createBreakdown, imageBriefs, media: presentedMedia, ui: { ...ui[locale], ...creationUi[locale] },
+    createBreakdown, imageBriefs, imageGallery, media: presentedMedia, ui: { ...ui[locale], ...creationUi[locale] },
     assistantHref: assistantEntry.pathname + assistantEntry.search,
   };
 }

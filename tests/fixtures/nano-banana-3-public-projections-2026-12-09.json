@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "generatedFrom": "nano-banana-3-public-projection-without-current-tariffs",
+  "rows": [
+    {
+      "id": "estimator:nano-banana-3:member:default",
+      "surface": "estimator",
+      "engineId": "nano-banana-3",
+      "status": "unavailable"
+    },
+    {
+      "id": "estimator:nano-banana-3:plus:default",
+      "surface": "estimator",
+      "engineId": "nano-banana-3",
+      "status": "unavailable"
+    },
+    {
+      "id": "estimator:nano-banana-3:pro:default",
+      "surface": "estimator",
+      "engineId": "nano-banana-3",
+      "status": "unavailable"
+    },
+    {
+      "id": "image-estimate:nano-banana-3:default",
+      "surface": "image-estimate",
+      "engineId": "nano-banana-3",
+      "status": "unavailable"
+    },
+    {
+      "id": "json-ld:nano-banana-3:offer",
+      "surface": "json-ld",
+      "engineId": "nano-banana-3",
+      "status": "unavailable"
+    },
+    {
+      "id": "model-page:nano-banana-3:default",
+      "surface": "model-page",
+      "engineId": "nano-banana-3",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-image:nano-banana-3:high",
+      "surface": "pricing-hub-image",
+      "engineId": "nano-banana-3",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-image:nano-banana-3:quantity-4",
+      "surface": "pricing-hub-image",
+      "engineId": "nano-banana-3",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-image:nano-banana-3:standard",
+      "surface": "pricing-hub-image",
+      "engineId": "nano-banana-3",
+      "status": "unavailable"
+    }
+  ]
+}

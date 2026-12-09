@@ -1,6 +1,7 @@
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import {canonicalKlingV4PricingFacts} from './generation-kling-v4-pricing-facts';
 import { NANO21_ENGINE_ID, NANO21_DEFAULT_MAX_OUTPUT_TOKENS } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { canonicalOperationSourceDuration } from './generation-operation-facts';
 import { assertCanonicalLumaSourceTiming } from './generation-luma-source';
@@ -448,6 +449,10 @@ export async function priceCanonicalGeneration(
     enableWebSearch: request.settings.enableWebSearch === true,
     ...(request.engineId === NANO21_ENGINE_ID ? { thinkingLevel: optionalString(settings, 'thinkingLevel') as ImageGenerationRequest['thinkingLevel'],
       maxOutputTokens: Number(settings.maxOutputTokens ?? NANO21_DEFAULT_MAX_OUTPUT_TOKENS), systemInstruction: optionalString(settings, 'systemInstruction'), enableImageSearch: settings.enableImageSearch === true } : {}),
+    ...(request.engineId === NANO_BANANA_3_ENGINE_ID ? {
+      background: settings.background as ImageGenerationRequest['background'],
+      thinkingLevel: settings.thinkingLevel as ImageGenerationRequest['thinkingLevel'],
+    } : {}),
     membershipTier,
   });
   return validatePricingResult(result.pricing, membershipTier);
@@ -536,7 +541,7 @@ export async function priceCanonicalGenerationWithBilling(
       ? request.mode === 'i2i'
         ? Math.max(0, imageReferences.length - 1)
         : imageReferences.length
-      : engine.id === NANO21_ENGINE_ID || (isGptImage25EngineId(engine.id) || isGptImage26EngineId(engine.id)) && request.mode === 'i2i'
+      : [NANO21_ENGINE_ID, NANO_BANANA_3_ENGINE_ID].includes(engine.id) || (isGptImage25EngineId(engine.id) || isGptImage26EngineId(engine.id)) && request.mode === 'i2i'
         ? imageReferences.length
         : undefined;
     snapshot = await computeBillingSnapshot({

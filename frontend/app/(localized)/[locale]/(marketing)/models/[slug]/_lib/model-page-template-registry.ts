@@ -36,6 +36,7 @@ import { minimaxHailuo02TemplateConfig } from './model-page-templates/minimax-ha
 import { minimaxH3TemplateConfig } from './model-page-templates/minimax-h3';
 import { minimaxH3MaxTemplateConfig } from './model-page-templates/minimax-h3-max';
 import { nanoBanana21TemplateConfig } from './model-page-templates/nano-banana-2-1';
+import { nanoBanana3TemplateConfig } from './model-page-templates/nano-banana-3';
 import { nanoBanana2TemplateConfig } from './model-page-templates/nano-banana-2';
 import { nanoBananaLiteTemplateConfig } from './model-page-templates/nano-banana-lite';
 import { nanoBananaProTemplateConfig } from './model-page-templates/nano-banana-pro';
@@ -107,6 +108,7 @@ const MODEL_PAGE_TEMPLATE_REGISTRY: Record<string, ModelPageTemplateConfig> = {
   [nanoBananaLiteTemplateConfig.slug]: nanoBananaLiteTemplateConfig,
   [nanoBanana2TemplateConfig.slug]: nanoBanana2TemplateConfig,
   [nanoBanana21TemplateConfig.slug]: nanoBanana21TemplateConfig,
+  [nanoBanana3TemplateConfig.slug]: nanoBanana3TemplateConfig,
   [nanoBananaProTemplateConfig.slug]: nanoBananaProTemplateConfig,
   [pikaTextToVideoTemplateConfig.slug]: pikaTextToVideoTemplateConfig,
   [flux3TemplateConfig.slug]: flux3TemplateConfig,

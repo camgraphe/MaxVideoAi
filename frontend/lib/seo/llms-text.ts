@@ -52,6 +52,7 @@ const FEATURED_MODEL_IDS = [
   'seedance-2-0',
   'seedance-2-0-fast',
   'seedance-2-0-mini',
+  'nano-banana-3',
   'gpt-image-2-6-flare',
   'gpt-image-2-6-sunburst',
 ] as const;

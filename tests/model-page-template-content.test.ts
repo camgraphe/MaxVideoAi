@@ -475,6 +475,24 @@ test('Nano Banana 2 uses display pricing and still-image scenario labels', () =>
   }
 });
 
+test('Nano Banana pages link to the current image model without changing older generation actions', () => {
+  const bases = { en: '/models', fr: '/fr/modeles', es: '/es/modelos' } as const;
+  for (const locale of LOCALES) {
+    const currentHref = `${bases[locale]}/nano-banana-3`;
+    for (const slug of ['nano-banana-2', 'nano-banana-2-1'] as const) {
+      const decision = buildModelDecisionDataFromContent({ engine: getEngine(slug), locale });
+      assert.ok(decision);
+      assert.equal(decision.hero.primaryCta.href, `/app/image?engine=${slug}`);
+      assert.ok(decision.hero.quickLinks.some(link => link.href === currentHref));
+    }
+    const lite = buildModelDecisionDataFromContent({ engine: getEngine('nano-banana-lite'), locale });
+    assert.ok(lite);
+    assert.equal(lite.hero.secondaryCta.href, currentHref);
+    assert.equal(lite.decisionCards[0].cta.href, currentHref);
+    assert.ok(lite.decisionCards.some(card => card.cta.href === `${bases[locale]}/nano-banana-2`));
+  }
+});
+
 test('GPT Image 2 stays image-first with text, edit, mask, and display-pricing copy', () => {
   const gptImage = buildModelDecisionDataFromContent({ engine: getEngine('gpt-image-2'), locale: 'en' });
   assert.ok(gptImage);

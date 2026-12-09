@@ -12,17 +12,17 @@ const comparisonPaths = getHubComparisonSlugsForSitemap().map(
 const modelPaths = modelRoster.map(({ modelSlug }) => `/models/${modelSlug}`);
 const dynamicPaths = new Set([...modelPaths, ...comparisonPaths]);
 
-test('P1 and subsequent candidates add 38 English routes while retaining the historical inventory', () => {
-  assert.equal(modelPaths.length - fixture.publishedModelCount, 17);
+test('P1 and subsequent candidates add 39 English routes while retaining the historical inventory', () => {
+  assert.equal(modelPaths.length - fixture.publishedModelCount, 18);
   assert.equal(comparisonPaths.length - fixture.publishedComparisonCount, 21);
-  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 38);
+  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 39);
 
   const localizedLocCount = modelRoster.length * 3 + getHubComparisonSlugsForSitemap().reduce(
     (total, slug) => total + getIndexableComparisonLocales(slug).length,
     0,
   );
-  // HappyWan adds two model pages and five comparison pages across all locales.
-  assert.equal(localizedLocCount - fixture.localizedLocCount, 38 - 82 + 3 + 6 + 15 + 3 + 6 + 21 + 3 + 15);
+  // Nano Banana 3 adds one model page per locale.
+  assert.equal(localizedLocCount - fixture.localizedLocCount, 38 - 82 + 3 + 6 + 15 + 3 + 6 + 21 + 3 + 15 + 3);
   const v4 = modelRoster.find(model => model.modelSlug === 'kling-v4');
   assert.ok(v4);
   assert.deepEqual(v4.surfaces.modelPage, { indexable: true, includeInSitemap: true });
@@ -45,6 +45,7 @@ test('P1 and subsequent candidates add 38 English routes while retaining the his
     '/models/gpt-image-2-6-sunburst',
     '/models/happywan',
     '/models/happywan-prime',
+    '/models/nano-banana-3',
     '/ai-video-engines/kling-v4-vs-kling-v4-flash',
     '/ai-video-engines/flux-3-vs-flux-3-max',
     '/ai-video-engines/seedance-2-5-vs-wan-3',

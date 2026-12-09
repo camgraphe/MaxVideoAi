@@ -47,6 +47,10 @@
         {
           "label": "View pricing",
           "href": "/pricing"
+        },
+        {
+          "label": "Explore Nano Banana 3",
+          "href": "/models/nano-banana-3"
         }
       ]
     },

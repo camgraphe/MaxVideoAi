@@ -2,6 +2,9 @@ import {
   assertKlingImageV4OutputCount, assertKlingImageV4ReferenceCount, isKlingImageV4EngineId,
 } from '@/lib/image/kling-image-v4';
 import { NANO21_ENGINE_ID, normalizeNano21Settings, assertNano21Scenario, assertNano21UnsupportedFields } from '@/lib/nano-banana-2-1';
+import {
+  NANO_BANANA_3_ENGINE_ID, assertNanoBanana3Scenario, assertNanoBanana3UnsupportedFields, normalizeNanoBanana3Settings,
+} from '@/lib/image/nano-banana-3';
 import { isGptImage26EngineId, normalizeGptImage26Settings } from '@/lib/image/gptImage26';
 import { listFalEngines } from '@/config/falEngines';
 import type { PricingSnapshot } from '@/types/engines';
@@ -31,7 +34,7 @@ import type { PublicPricingMembershipTier } from '@/lib/pricing-public-quote';
 
 export type ImageEstimateInput = Pick<
   ImageGenerationRequest,
-  'engineId' | 'mode' | 'numImages' | 'resolution' | 'quality' | 'complexity' | 'aspectRatio' | 'thinkingLevel' | 'maxOutputTokens' | 'systemInstruction' | 'enableImageSearch'
+  'engineId' | 'mode' | 'numImages' | 'resolution' | 'quality' | 'complexity' | 'aspectRatio' | 'background' | 'outputFormat' | 'thinkingLevel' | 'maxOutputTokens' | 'systemInstruction' | 'enableImageSearch'
 > & {
   referenceImageCount?: number;
   referenceImageSizes?: Array<{ width: number; height: number }>;
@@ -125,7 +128,8 @@ async function estimateImageGenerationInternal(
   const engine = engineEntry.engine;
   const isKlingImage = isKlingImageV4EngineId(engine.id);
   const isGpt26 = isGptImage26EngineId(engine.id);
-  if ((isKlingImage || isGpt26) && !engineEntry.surfaces.app.enabled) throw new ImageEstimateError('engine_unavailable', 404);
+  const isNanoBanana3 = engine.id === NANO_BANANA_3_ENGINE_ID;
+  if ((isKlingImage || isGpt26 || isNanoBanana3) && !engineEntry.surfaces.app.enabled) throw new ImageEstimateError('engine_unavailable', 404);
   const numImages = clampRequestedImageCount(engine, mode, requestedImages);
   if (!engineEntry.modes.some((entry) => entry.mode === mode)) {
     throw new ImageEstimateError('mode_unsupported', 400);
@@ -187,6 +191,15 @@ async function estimateImageGenerationInternal(
   if (engine.id === NANO21_ENGINE_ID) assertNano21UnsupportedFields(input as unknown as Record<string, unknown>);
   const nano21 = engine.id === NANO21_ENGINE_ID ? normalizeNano21Settings(input) : null;
   if (nano21) assertNano21Scenario({ ...nano21, mode, referenceImageCount, outputCount: input.numImages, aspectRatio: input.aspectRatio });
+  if (isNanoBanana3) {
+    try {
+      assertNanoBanana3UnsupportedFields(input);
+      normalizeNanoBanana3Settings(input);
+      assertNanoBanana3Scenario({ ...input, mode, referenceImageCount: input.referenceImageCount ?? referenceImageCount, outputCount: input.numImages });
+    } catch (error) {
+      throw new ImageEstimateError('invalid_parameter', 400, { detail: { message: (error as Error).message } });
+    }
+  }
   const pricing = await computeCanonicalPublicSnapshot({
     ...(nano21 ? { ...nano21, referenceImageCount } : {}),
     engine,
@@ -197,7 +210,7 @@ async function estimateImageGenerationInternal(
     customImageSize,
     quality: typeof input.quality === 'string' ? input.quality : undefined,
     ...(gpt26 ? { complexity: gpt26.complexity } : {}),
-    referenceImageCount: nano21 ? referenceImageCount : pricedReferenceImageCount,
+    referenceImageCount: nano21 || isNanoBanana3 ? referenceImageCount : pricedReferenceImageCount,
     ...(isSeedreamEngineId(engine.id) || isKlingImage ? { inputImageCount: mode === 'i2i' ? referenceImageCount : 0 } : {}),
     membershipTier: input.membershipTier,
     currency: engine.pricing?.currency ?? 'USD',

@@ -1,5 +1,6 @@
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
 import { isKlingImageV4EngineId, klingImageV4ReferenceFailure } from '@/lib/image/kling-image-v4';
+import { NANO_BANANA_3_ENGINE_ID, NANO_BANANA_3_MAX_REFERENCE_BYTES } from '@/lib/image/nano-banana-3';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { resolveMediaFieldMinDuration } from '@/lib/media-field-constraints';
@@ -46,6 +47,7 @@ import type {
 } from './generation-types';
 import type { AgentPublicGenerationEngine } from './model-catalog';
 import type { ResolvedReference } from './reference-types';
+import { isNanoBanana3OwnedReferenceMimeType } from './reference-media-policy';
 import { toEngineGenerationMode } from './generation-mode-aliases';
 import {
   getVideoSchemaControlConstraintViolation,
@@ -981,6 +983,16 @@ function validateReferences(
   if (options.resolvedReferences) {
     const resolvedKeys = new Set<string>();
     for (const resolved of options.resolvedReferences) {
+      if (request.engineId === NANO_BANANA_3_ENGINE_ID) {
+        if (resolved.mediaKind !== 'image' || !isNanoBanana3OwnedReferenceMimeType(resolved.mimeType)) {
+          fail('references', 'reference_invalid', 'format_unsupported');
+        }
+        const { sizeBytes } = resolved;
+        if (typeof sizeBytes !== 'number' || !Number.isSafeInteger(sizeBytes) || sizeBytes <= 0) {
+          fail('references', 'reference_invalid', 'metadata_unverified');
+        }
+        if (sizeBytes > NANO_BANANA_3_MAX_REFERENCE_BYTES) fail('references', 'reference_invalid', 'size_exceeded');
+      }
       if (isKlingImageV4EngineId(request.engineId)) {
         const failure = klingImageV4ReferenceFailure(resolved);
         if (resolved.mediaKind !== 'image' || failure) fail('references', 'reference_invalid', failure ?? 'format_unsupported');

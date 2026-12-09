@@ -324,6 +324,9 @@ test('canonical projection returns one explicit outcome for every selected scena
       'billing:nano-banana-2-1:t2i:1:1k:member',
       'billing:nano-banana-2-1:t2i:1:1k:plus',
       'billing:nano-banana-2-1:t2i:1:1k:pro',
+      'billing:nano-banana-3:t2i:1:1k:member',
+      'billing:nano-banana-3:t2i:1:1k:plus',
+      'billing:nano-banana-3:t2i:1:1k:pro',
       ...['member', 'plus', 'pro'].map(tier => `billing:seedance-2-5-flash:t2v:4:480p:${tier}`),
       ...['seedream-5-0-flash', 'seedream-5-5'].flatMap(modelId => ['member', 'plus', 'pro'].map(tier =>
         `billing:${modelId}:t2i:1:2K:${tier}`)),
@@ -334,6 +337,7 @@ test('canonical projection returns one explicit outcome for every selected scena
       'estimator:kling-image-v4:1:2K',
       'estimator:kling-v4-flash:5:720p',
       'estimator:nano-banana-2-1:1:1k',
+      'estimator:nano-banana-3:1:1k',
       'estimator:seedance-2-5-flash:4:480p',
       'estimator:seedream-5-0-flash:1:2K',
       'estimator:seedream-5-5:1:2K',

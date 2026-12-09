@@ -18,9 +18,22 @@ test('approved recommendations preserve order and never invent absent models', (
   const groups = getPickerRecommendations(engines, 't2v');
   assert.deepEqual(groups.map(group => group.ids), [['happywan', 'seedance-2-5', 'kling-v4'], ['wan-3', 'flux-3-max'], ['seedance-2-0-mini', 'minimax-h3']]);
   assert.deepEqual(getPickerRecommendations([engine('wan-3')], 't2v').flatMap(group => group.ids), ['wan-3']);
-  assert.deepEqual(getPickerRecommendations(engines, 't2i'), []);
   assert.ok(!getPickerRecommendations([{ ...engine('wan-3'), availability: 'paused' }], 't2v').length);
 });
+test('Nano Banana 3 leads compatible image picks and declines unsupported modes', () => {
+  const nano3 = engine('nano-banana-3');
+  for (const mode of ['t2i', 'i2i'] as const) {
+    assert.deepEqual(getPickerRecommendations(engines, mode), [
+      { group: 'quality', ids: [nano3.id] },
+      { group: 'balanced', ids: ['seedream'] },
+    ]);
+    const unavailable = engines.map(item => item.id === nano3.id
+      ? { ...item, modeAvailability: { [mode]: { available: false } } }
+      : item);
+    assert.deepEqual(getPickerRecommendations(unavailable, mode), [{ group: 'balanced', ids: ['seedream'] }]);
+  }
+});
+
 test('Kling 4 promotion preserves mode admission and the contextual Modify shortlist', () => {
   const kling = engine('kling-v4');
   const quality = (catalogue: typeof engines, mode: 't2v' | 'i2v' | 'fl2v' | 'v2v') =>

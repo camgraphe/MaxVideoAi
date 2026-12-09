@@ -17,6 +17,8 @@ test('image specification additions follow the actual composer fields and omit a
   assert.equal(next.find(row => row.id === 'imageReferenceCount')?.value, 'Jusqu’à 3');
   assert.equal(next.some(row => row.id === 'imageBackground'), false);
   assert.deepEqual(buildCinematicSpecRows([], { ...engine, inputSchema: undefined }, 'en', true), []);
+  const nanoBanana = getFalEngineById('nano-banana-3')!.engine;
+  assert.equal(buildCinematicSpecRows([], nanoBanana, 'fr', true).find(row => row.id === 'imageThinking')?.value, 'Minimal · Moyen · Élevé');
 });
 
 test('exports preserve full specification values and localized canonical attribution', () => {

@@ -1,3 +1,21 @@
+## 9 December 2026 — Nano Banana 3 source candidate
+
+The existing MCP tools and plugin workflow use live model facts. The Nano
+Banana 3 details now describe the file format derived from the background and
+identify the required ordered private edit references. These details are
+returned values, not changes to tool schemas, descriptions, instruction byte
+budgets, or the packaged plugin. The existing per-import bound of eight
+remains separate from the model's fourteen-image reference limit.
+
+SDK discovery and quote fixtures exercise the direct and ChatGPT-directory
+profiles with the same model admission and active versioned tariff inputs.
+No live quote, wallet, or provider call is involved in this check. Read-only
+checks of the connected directory tool on 9 December returned no public Nano
+Banana 3 model and `ENGINE_UNAVAILABLE` for its exact details. Both production
+MCP hosts replied with their own OAuth resource challenge; this does not prove
+model activation. See [model-mode coverage](mcp-mode-coverage.md#nano-banana-3-raster-offer--9-december-2026)
+for the independent deployment gate and the reference contract.
+
 ## 8 December 2026 — Synchronized sound effects
 
 The direct and ChatGPT directory profiles use the existing Audio tools.
