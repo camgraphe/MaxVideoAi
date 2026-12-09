@@ -4,6 +4,7 @@ import {
   NANO_BANANA_3_ASPECT_RATIOS,
   NANO_BANANA_3_BACKGROUNDS,
   NANO_BANANA_3_ENGINE_ID,
+  NANO_BANANA_3_MAX_REFERENCES,
   NANO_BANANA_3_MODEL_ID,
   NANO_BANANA_3_RESOLUTIONS,
   NANO_BANANA_3_THINKING_LEVELS,
@@ -29,8 +30,8 @@ const image = z.object({
     background: z.enum(NANO_BANANA_3_BACKGROUNDS),
     numImages: z.literal(1),
   }).strict(),
-  sourceImageId: z.string().optional(),
-  sourceOriginalSha256: hash.optional(),
+  references: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), originalSha256: hash }).strict())
+    .max(NANO_BANANA_3_MAX_REFERENCES).default([]),
   alphaVerified: z.literal(true).optional(),
   original: file,
   display: file.extend({ sourceSha256: hash }).strict(),
@@ -60,13 +61,11 @@ for (const record of images) {
       Boolean(record.alphaVerified) !== transparent) {
     throw new Error(`Invalid Nano Banana 3 original or display image: ${record.id}.`);
   }
-  if (record.settings.mode === 'i2i') {
-    const source = images.find(candidate => candidate.id === record.sourceImageId);
-    if (!source || source.settings.mode !== 't2i' || source.original.sha256 !== record.sourceOriginalSha256) {
-      throw new Error(`Missing exact Nano Banana 3 edit source: ${record.id}.`);
-    }
-  } else if (record.sourceImageId || record.sourceOriginalSha256) {
-    throw new Error(`Unexpected Nano Banana 3 generation source: ${record.id}.`);
+  if ((record.settings.mode === 'i2i') !== Boolean(record.references.length) ||
+    new Set(record.references.map(source => source.id)).size !== record.references.length ||
+    record.references.some(reference => !images.some(source => source.id === reference.id &&
+      source.settings.mode === 't2i' && source.original.sha256 === reference.originalSha256))) {
+    throw new Error(`Invalid Nano Banana 3 editorial references: ${record.id}.`);
   }
 }
 

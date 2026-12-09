@@ -13,14 +13,16 @@ export function ModelCinematicCompare({ assets, ui, note }: { assets: CinematicA
   const before = assets[Math.max(0, step - 1)];
   const after = assets[step];
   const comparisonAspectRatio = isPair ? before.display.width / before.display.height : undefined;
-  return <div className="cinema-comparison">
+  const portrait = comparisonAspectRatio !== undefined && comparisonAspectRatio < 1;
+  const sizes = portrait ? '(min-width: 768px) 640px, 91vw' : '(min-width: 1600px) 1432px, 91vw';
+  return <div className={portrait ? 'cinema-comparison cinema-comparison--portrait' : 'cinema-comparison'}>
     {assets.length > 2 ? <div className="cinema-segmented" role="group" aria-label={ui.compare}>
       {assets.map((asset, index) => <button key={asset.id} type="button" aria-pressed={step === index} onClick={() => { setStep(index); setReveal(50); }}><Image src={asset.display.url} width={160} height={90} alt="" aria-hidden="true" sizes="160px" loading="lazy" /><span>{String(index + 1).padStart(2, '0')} / {asset.title}</span></button>)}
     </div> : null}
     <div className="cinema-compare-images" style={{ aspectRatio: comparisonAspectRatio }}>
-      <Image src={before.display.url} width={before.display.width} height={before.display.height} alt={before.title} sizes="(min-width: 1600px) 1432px, 91vw" loading="lazy" />
+      <Image src={before.display.url} width={before.display.width} height={before.display.height} alt={before.title} sizes={sizes} loading="lazy" />
       {step > 0 ? <div className="cinema-compare-after" style={{ clipPath: `inset(0 0 0 ${reveal}%)` }}>
-        <Image src={after.display.url} width={after.display.width} height={after.display.height} alt={after.title} sizes="(min-width: 1600px) 1432px, 91vw" loading="lazy" />
+        <Image src={after.display.url} width={after.display.width} height={after.display.height} alt={after.title} sizes={sizes} loading="lazy" />
       </div> : null}
       {step > 0 ? <>
         <span className="cinema-compare-tag cinema-compare-tag--before">{ui.before}</span><span className="cinema-compare-tag cinema-compare-tag--after">{ui.after}</span>

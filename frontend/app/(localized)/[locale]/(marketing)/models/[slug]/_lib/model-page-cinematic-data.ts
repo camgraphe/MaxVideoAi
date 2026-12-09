@@ -200,7 +200,7 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   });
   const renderedRecipes = new Set(panels.flatMap(panel =>
     panel.recipe ? [panel.recipe.id, ...panel.assetIds] : panel.assetIds));
-  if (hero) renderedRecipes.add(hero.id);
+  if (hero && !briefCopy?.includeHeroRecipe) renderedRecipes.add(hero.id);
   const imageBriefs = briefCopy && {
     ...briefCopy,
     items: briefCopy.items.filter(item => !renderedRecipes.has(item.recipeId)).map(item => {

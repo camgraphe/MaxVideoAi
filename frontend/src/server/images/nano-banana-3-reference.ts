@@ -4,7 +4,7 @@ import { CANONICAL_PRODUCTION_ORIGIN, SITE_ORIGIN } from '@/lib/siteOrigin';
 import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
 
 const examples = listNanoBanana3EditorialImages(NANO_BANANA_3_ENGINE_ID);
-const sourceIds = new Set(examples.flatMap(example => example.sourceImageId ? [example.sourceImageId] : []));
+const sourceIds = new Set(examples.flatMap(example => example.references.map(reference => reference.id)));
 const originals = examples.filter(example => sourceIds.has(example.id)).map(example => example.original);
 
 /** Only original files explicitly used by a reviewed recipe can bypass owned uploads. */

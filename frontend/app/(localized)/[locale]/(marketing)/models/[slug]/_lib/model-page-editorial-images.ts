@@ -104,7 +104,7 @@ export function listModelEditorialImages(engineId:string,locale:AppLocale,titles
  if (nanoBanana3.length) return nanoBanana3.map(image => {
   const title = titles?.find(item => item.id === image.id)?.title;
   if (!title) throw new Error('Missing localized Nano Banana 3 editorial image title');
-  const source = nanoBanana3.find(candidate => candidate.id === image.sourceImageId);
+  const source = image.references.length === 1 ? nanoBanana3.find(candidate => candidate.id === image.references[0].id) : undefined;
   const { mode, resolution, aspectRatio, background } = image.settings;
   return {
    ...image, engineId, title,

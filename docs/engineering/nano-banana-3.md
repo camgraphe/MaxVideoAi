@@ -20,6 +20,7 @@ synthetic product imagery and saved their outputs locally.
 | Create a wide cover from the packshot | 1K JPEG | 1344 × 756 |
 | Isolate the product at 4K | RGBA PNG | 4096 × 4096 |
 | Generate a square at 8K | 22.8 MB JPEG | 8192 × 8192 |
+| Generate The Remote Gesture from text | 2K JPEG | 2720 × 1530 |
 
 The first MaxVideoAI offer prepares one raster per request in 1K, 2K or 4K,
 with JPEG for an opaque background and PNG for a transparent background. Edits
@@ -38,6 +39,10 @@ effective invoice cost unknown. The canonical reader requires an active exact
 cell for the new model and retains current administrator overrides.
 [Google pricing](https://cloud.google.com/model-garden/pricing#nano-banana)
 
+The 2K cinematic proof returned 458 input tokens, 1,680 output image tokens
+and 3,472 thinking tokens. Its list cost was $0.077127 and its gross margin
+against the $0.09 tariff was about 14.3% before payment and infrastructure costs.
+
 One reserved job sends one Vertex POST. Transport ambiguity or a persistence
 failure after receiving a result retains the same paid job for recovery.
 Definite failures use the existing settlement flow. A release must verify the
@@ -47,11 +52,18 @@ publication and credentials checks.
 
 ## Marketing assets
 
-The EN, FR and ES model pages use the existing cinematic template. Four
-recipes load the exact prompt, settings and reviewed source into Image. The
-manifest pins the originals and the smaller WebP display copies by SHA-256.
-The comparator shows the actual source for the amber recolor. The cutout
-preserves the provider PNG and its verified alpha in both asset roles.
-Uploaded edit references use the ordinary owned-media checks. The demo
-packshot is admitted only at its exact first-party path, with its content hash
-checked before submission.
+The EN, FR and ES model pages place the opening copy and actions before the
+cinematic still on mobile. The gallery previews the 4K native alpha PNG, a
+localized poster edit, a two-reference composition and a textile generated
+from text. The PNG proof switches backgrounds and links to the original RGBA
+file. Recipes load their exact prompt, settings and ordered source originals.
+The manifest pins master files and smaller WebP display copies by SHA-256.
+The mobile AVIF preserves both subjects in the wide opening frame.
+
+Six gallery outputs passed the authenticated Create route with real Vertex
+requests, test billing and local storage. Both library sources were saved
+through the application and matched their original hashes. The 4K result had
+transparent, semitransparent and opaque pixels. The Camgraph account could
+quote in the protected Git Preview. The paid attempt stopped at the Vertex
+configuration check, before a supplier request or wallet debit. Live Camgraph
+generation remains a release verification step.

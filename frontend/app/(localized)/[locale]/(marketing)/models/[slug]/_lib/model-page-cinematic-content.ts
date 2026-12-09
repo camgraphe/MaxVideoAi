@@ -13,6 +13,7 @@ const heroSchema = z.object({
   modelSlug: id,
   variant: z.enum(['image', 'video']),
   heroAssetId: id.nullable(),
+  mobileCopyFirst: z.literal(true).optional(),
   titleLines: z.array(text).min(1).max(2),
   subtitle: text,
   primaryLabel: text,
@@ -28,6 +29,12 @@ const heroSchema = z.object({
   pricingLabel: text,
   highlights: z.array(z.object({ target: id, title: text, body: text }).strict()).length(3).optional(),
   capabilities: cinematicCapabilitiesSchema.optional(),
+  providerCapabilities: z.object({
+    title: text,
+    intro: text,
+    items: z.array(z.object({ title: text, body: text }).strict()).min(1).max(5),
+    source: z.object({ label: text, href: z.string().url() }).strict(),
+  }).strict().optional(),
   benchmarkSource: z.object({ label: text, href: z.string().url() }).strict().optional(),
   alternatives: z.object({
     title: text,
@@ -81,6 +88,7 @@ const heroSchema = z.object({
 export const cinematicExamplesSchema = z.object({
   title: text.optional(),
   intro: text.optional(),
+  imageGallery: z.object({ title: text, intro: text }).strict().optional(),
   gallery: z.object({
     navLabel: text, title: text, intro: text, linkLabel: text,
     previewAssetId: id.optional(), previewLabel: text.optional(),
@@ -96,6 +104,7 @@ export const cinematicExamplesSchema = z.object({
   imageBriefs: z.object({
     title: text,
     intro: text,
+    includeHeroRecipe: z.literal(true).optional(),
     items: z.array(z.object({ recipeId: id, use: text, title: text, body: text }).strict()).min(1).max(6),
   }).strict().optional(),
   panels: z.array(z.object({
@@ -109,6 +118,7 @@ export const cinematicExamplesSchema = z.object({
     note: text,
     assetIds: z.array(id).min(1).max(6),
     recipe: z.object({ id, label: text }).strict().optional(),
+    downloadLabel: text.optional(),
   }).strict()).max(6),
   shotPlans: z.array(z.object({ assetId: id, motion: text, sound: text, prompt: text.optional(), proofNote: text.optional() }).strict()).optional(),
 }).strict().refine(copy => copy.panels.length > 0 || copy.imageBriefs || copy.gallery, 'A cinematic examples section needs proofs, briefs, or a family gallery');

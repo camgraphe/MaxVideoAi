@@ -90,28 +90,43 @@ test('uses the global Vertex endpoint and does not retry an uncertain accepted P
   ]);
 });
 
-test('editorial templates reopen the exact provider prompt and source in all three locales', async () => {
+test('cinematic proofs and templates retain the exact prompts and ordered source originals', async () => {
   for (const locale of ['en', 'fr', 'es'] as const) {
     const content = JSON.parse(await readFile(`content/models/${locale}/${engineId}.json`, 'utf8'));
     parseModelDecisionContent(content.decision, engineId, locale);
     const examples = parseModelExamplesContent(content.examples, engineId, locale);
     const cinematic = buildCinematicPresentation(parseModelCinematicContent(content.cinematic, engineId),
       examples, listModelEditorialImages(engineId, locale, examples.editorialImages), locale);
-    assert.ok(cinematic?.hero);
-    const ids = cinematic.examples.panels.map(panel => panel.recipe?.id);
-    assert.deepEqual(ids, ['nacre-campaign', 'nacre-colorway', 'nacre-social-fr', 'nacre-clear-cutout']);
+    assert.equal(cinematic?.hero?.id, 'le-geste-a-distance');
+    assert.equal(cinematic?.content.mobileCopyFirst, true);
+    assert.equal(cinematic?.imageBriefs?.items[0]?.href, `/app/image?engine=${engineId}&example=le-geste-a-distance&lang=${locale}`);
+    assert.equal(cinematic?.imageBriefs?.items[0]?.prompt, cinematic?.hero?.prompt);
+    assert.ok(cinematic?.examples.imageGallery);
+    assert.deepEqual(cinematic?.examples.panels.map(panel => panel.id), ['png', 'affiche', 'composition', 'texture']);
+    assert.equal(cinematic?.examples.panels[0]?.layout, 'cutout');
+    assert.ok(cinematic?.examples.panels[0]?.downloadLabel);
+    assert.equal(cinematic?.content.providerCapabilities?.items.length, 4);
+    assert.equal(content.faqs.length, 6);
   }
   const images = listNanoBanana3EditorialImages(engineId);
-  const source = images.find(image => image.id === 'nacre-campaign')!;
-  const preset = getImageEditorialPreset(engineId, 'nacre-clear-cutout');
+  const hero = images.find(image => image.id === 'le-geste-a-distance')!;
+  const preset = getImageEditorialPreset(engineId, hero.id);
   assert.ok(preset);
-  assert.equal(preset.snapshot.prompt, images.find(image => image.id === 'nacre-clear-cutout')!.prompt);
-  assert.equal(preset.snapshot.core.background, 'transparent');
-  assert.deepEqual(preset.snapshot.refs.imageUrls, [`https://maxvideoai.com${source.original.url}`]);
-  assert.deepEqual(getNanoBanana3EditorialReference(preset.snapshot.refs.imageUrls[0]!), source.original);
-  assert.equal(getNanoBanana3EditorialReference(`https://untrusted.invalid${source.original.url}`), undefined);
-  assert.equal(getNanoBanana3EditorialReference(`${preset.snapshot.refs.imageUrls[0]}?variant=other`), undefined);
-  assert.equal(matchesNanoBanana3EditorialReference(Buffer.from('different source'), source.original), false);
+  assert.equal(preset.snapshot.prompt, hero.prompt);
+  assert.deepEqual(preset.snapshot.core, hero.settings);
+  assert.deepEqual(preset.snapshot.refs.imageUrls, []);
+  assert.equal(getNanoBanana3EditorialReference(`https://maxvideoai.com${hero.original.url}`), undefined);
+  assert.equal(matchesNanoBanana3EditorialReference(Buffer.from('different source'), hero.original), false);
+  const composition = getImageEditorialPreset(engineId, 'chambre-des-frequences');
+  assert.ok(composition);
+  assert.equal(composition.quoteInput.referenceImageCount, 2);
+  const sources = ['atlas-des-ombres', 'night-signal'].map(id => images.find(image => image.id === id)!.original);
+  assert.deepEqual(composition.snapshot.refs.imageUrls, sources.map(source => `https://maxvideoai.com${source.url}`));
+  for (const source of sources) {
+    assert.deepEqual(getNanoBanana3EditorialReference(`https://maxvideoai.com${source.url}`), source);
+    assert.equal(getNanoBanana3EditorialReference(`https://untrusted.invalid${source.url}`), undefined);
+    assert.equal(getNanoBanana3EditorialReference(`https://maxvideoai.com${source.url}?variant=other`), undefined);
+  }
   for (const image of images) {
     assert.equal(createHash('sha256').update(image.prompt).digest('hex'), image.provenance.promptSha256);
     for (const file of [image.original, image.display]) {

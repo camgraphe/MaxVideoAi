@@ -1,110 +1,108 @@
 [
   {
-    "id": "nacre-cover",
+    "id": "le-geste-a-distance",
     "role": "hero",
-    "prompt": "Create one wide campaign cover photograph for the same fictional NACRE 03 perfume. Keep the distinctive cylindrical translucent cobalt bottle, matte ivory cap and crisp cream lettering from the supplied image. Place it in the rightmost third, large in frame but fully visible. Perch it on a sculptural piece of ivory limestone, dramatically lit by a narrow bar of sunlight. Use a deep midnight cobalt studio backdrop with subtle reflected blue caustics emerging only near the bottle, then a soft gradient to a dark clean field across the left half, reserved for white website typography that will be added later. Luxury perfume photography, precise realistic glass, striking chiaroscuro, restrained composition. Do not typeset any words outside the bottle. Full-bleed horizontal 16:9, one image.",
-    "settings": {
-      "mode": "i2i",
-      "resolution": "1k",
-      "aspectRatio": "16:9",
-      "thinkingLevel": "minimal",
-      "background": "opaque",
-      "numImages": 1
-    },
-    "sourceImageId": "nacre-campaign",
-    "sourceOriginalSha256": "2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f",
-    "original": {
-      "url": "/assets/model-examples/nano-banana-3/b76b18efc474087159c50fb5c30807d0187195a6cc2fac5534ef7e4a168267b4.jpg",
-      "sha256": "b76b18efc474087159c50fb5c30807d0187195a6cc2fac5534ef7e4a168267b4",
-      "width": 1344,
-      "height": 756
-    },
-    "display": {
-      "url": "/assets/model-examples/nano-banana-3/f176315fcebf321fdb481575c13f3046758edc0bd76a10696c4618439b837ccb.webp",
-      "sha256": "f176315fcebf321fdb481575c13f3046758edc0bd76a10696c4618439b837ccb",
-      "width": 1344,
-      "height": 756,
-      "sourceSha256": "b76b18efc474087159c50fb5c30807d0187195a6cc2fac5534ef7e4a168267b4"
-    },
-    "provenance": {
-      "providerModelId": "gemini-nano-banana-3",
-      "generatedOn": "2026-12-09",
-      "promptSha256": "8f40f67cbd59916dec84255317ed60c101f0157089383b73cca014c77277b340",
-      "responseId": "7CwZa4e6A8HNhcIPiezXiA4",
-      "imageOutputTokens": 1120
-    }
-  },
-  {
-    "id": "nacre-campaign",
-    "role": "example",
-    "prompt": "Create a polished editorial ecommerce hero photograph for a fictional fragrance brand. Main object: one sculptural cobalt-blue translucent glass spray bottle, broad cylindrical base and a matte ivory cap, bearing the short exact label \"NACRE 03\" in cream uppercase. Center it on a chalk limestone plinth, crisp hard sunlight from the right, a sharp diagonal shadow cast across a warm cream seamless set, with a cobalt reflection below the bottle. A precise, minimalist fashion campaign photographed on medium format, tactile glass and stone, deliberate negative space, no other writing, no additional products.",
+    "prompt": "Generate one photographic frame from an original near-future feature film, a quiet high-tech engineering breakthrough. Frame it as a 16:9 widescreen shot from the human side of a real robotics test cell, at eye height with a slightly wide cinema lens. Visually connect exactly two gestures, a human thumb and index finger and the much larger thumb and index finger of a robotic hand.\n\nOn the left-middle in clear side profile, a woman robotics engineer in her thirties with dark short hair wears a charcoal work jacket. She is very still, concentrating on the paper in the test chamber. At shoulder height her one right hand wears a realistic matte black haptic control glove with small tension cables. Its thumb and index finger have almost met in a delicate pinch. Her face and glove catch a clean, restrained cyan edge light. Leave the far left quiet and dark for a site headline.\n\nOn the right and just beyond the tall clear safety glass, an industrial robotic hand about two meters long, connected to a substantial robotic wrist and test rig entering frame from the right, exactly mirrors the same pinch. The opposing thumb and index pads alone gently hold the very top corner of one pristine, blank, white A4 sheet of paper that hangs freely down in portrait orientation. It stays visibly flat and undamaged. Make the blank sheet, the exact contact point and the physical gap to the other fingers unambiguous. The hand has plausible articulated joints, aged ivory ceramic shells, dark titanium tendons and a few small warm amber lights. Show a substantial difference in scale between the engineer and the machine.\n\nThe cell is a practical and credible production design, a nighttime calibration station in a working lab, with cool steely blue, aged off-white and charcoal. One warm desk practical in the deep background. A single quiet reflection at an edge of the glass reveals the boundary without duplicating the engineer or the robot. Quietly suspenseful like the first successful test after midnight. Camera composition: engineer and glove around the left-center, robotic fingers and clearly readable white sheet in the right-center, fine microtexture and restrained optical bloom. Real set lighting, natural shadows, believable mechanical construction, fine cinema grain. No writing, logos, holograms, warning labels, frame borders or letterboxing.",
     "settings": {
       "mode": "t2i",
-      "resolution": "1k",
-      "aspectRatio": "3:2",
-      "thinkingLevel": "minimal",
+      "resolution": "2k",
+      "aspectRatio": "16:9",
+      "thinkingLevel": "medium",
       "background": "opaque",
       "numImages": 1
     },
     "original": {
-      "url": "/assets/model-examples/nano-banana-3/2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f.jpg",
-      "sha256": "2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f",
-      "width": 1248,
-      "height": 832
+      "url": "/assets/model-examples/nano-banana-3/e554ef041d3e9c30b8513dc2c8ee19dba1281ef097c4c90e3c98345e58aca44c.jpg",
+      "sha256": "e554ef041d3e9c30b8513dc2c8ee19dba1281ef097c4c90e3c98345e58aca44c",
+      "width": 2720,
+      "height": 1530
     },
     "display": {
-      "url": "/assets/model-examples/nano-banana-3/4d018f28981f1af6a041623a0b3888524b5e9bf5ce05971910abba1e1552460b.webp",
-      "sha256": "4d018f28981f1af6a041623a0b3888524b5e9bf5ce05971910abba1e1552460b",
-      "width": 1248,
-      "height": 832,
-      "sourceSha256": "2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f"
+      "url": "/assets/model-examples/nano-banana-3/1e9071086a346a24039fca8712aabdd286e8c5b681f038c6ecd66b174d527bbb.webp",
+      "sha256": "1e9071086a346a24039fca8712aabdd286e8c5b681f038c6ecd66b174d527bbb",
+      "width": 1600,
+      "height": 900,
+      "sourceSha256": "e554ef041d3e9c30b8513dc2c8ee19dba1281ef097c4c90e3c98345e58aca44c"
     },
     "provenance": {
       "providerModelId": "gemini-nano-banana-3",
       "generatedOn": "2026-12-09",
-      "promptSha256": "140b37e206099cb59fb4c41b955aaf034e4a0cc795cc7d8216a12c538e711ff9",
-      "imageOutputTokens": 1120
+      "promptSha256": "f6d3e17951ae2ff4a7481a3a42a146233781e29340ea31577ea6c59d3dfe6822",
+      "responseId": "ijsZa5jBJYWjz_IPu5XvyAg",
+      "imageOutputTokens": 1680
     }
   },
   {
-    "id": "nacre-colorway",
+    "id": "velarium",
     "role": "example",
-    "prompt": "Make one precise product colorway edit. Change only the blue glass of the NACRE 03 bottle to a warm translucent amber (#AE5D29), including the matching color spill on the stone caused by the glass. Retain the exact ivory cap, cream bottle text, camera angle, composition, limestone plinth and direct daylight of the source. Keep all existing lettering legible and do not add type. Return one finished photograph.",
+    "prompt": "Make one original gallery sculpture called Velarium, isolated as a native transparent PNG with a genuine alpha channel. At the center is a large asymmetric three-dimensional knot made of folded ultrathin transparent dichroic film, cobalt ultramarine and warm persimmon. Build it like a kinetic architectural canopy captured in mid-rotation, with a large open aperture, several beautifully legible folds, a few hairline graphite rigging wires and one point of electric orange. Use ultraviolet cyan specular edges and slightly irregular pleated foil. Art-directed CGI meets experimental fashion: emphatic graphic silhouette, a very crisp diagonal sweep, visible negative spaces through the sculpture, translucent zones mixed with opaque folded edges, sharp fiber details. The object occupies around 76 percent of the square frame, safely inside all borders. Do not add a scene, floor, casting shadow, plinth, background color, lettering, image border or fake transparency grid. Keep the environment wholly clear in the alpha channel, including the open spaces between the folds. Preserve believable fine partially transparent edge detail and the translucent outer film. Return this one image.",
     "settings": {
-      "mode": "i2i",
-      "resolution": "1k",
-      "aspectRatio": "3:2",
+      "mode": "t2i",
+      "resolution": "4k",
+      "aspectRatio": "1:1",
       "thinkingLevel": "minimal",
-      "background": "opaque",
+      "background": "transparent",
       "numImages": 1
     },
-    "sourceImageId": "nacre-campaign",
-    "sourceOriginalSha256": "2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f",
+    "alphaVerified": true,
     "original": {
-      "url": "/assets/model-examples/nano-banana-3/3cdb2e1ee5faabfa037a530f04a8ce7e750613d2c3feeb6755dc0130be22a83c.jpg",
-      "sha256": "3cdb2e1ee5faabfa037a530f04a8ce7e750613d2c3feeb6755dc0130be22a83c",
-      "width": 1248,
-      "height": 832
+      "url": "/assets/model-examples/nano-banana-3/bd4c69fb9b8515a4c087aca6061939edffb2f1a2f7d85f18e6f469b276fcba35.png",
+      "sha256": "bd4c69fb9b8515a4c087aca6061939edffb2f1a2f7d85f18e6f469b276fcba35",
+      "width": 4096,
+      "height": 4096
     },
     "display": {
-      "url": "/assets/model-examples/nano-banana-3/c89dd333690c1833c12575cd460d894963fea8faa399a96e8abbbd11c71cad64.webp",
-      "sha256": "c89dd333690c1833c12575cd460d894963fea8faa399a96e8abbbd11c71cad64",
-      "width": 1248,
-      "height": 832,
-      "sourceSha256": "3cdb2e1ee5faabfa037a530f04a8ce7e750613d2c3feeb6755dc0130be22a83c"
+      "url": "/assets/model-examples/nano-banana-3/f2f51b1b420558d2f3b464e406802214600d3477305c1ed239caa1d0bba8417e.webp",
+      "sha256": "f2f51b1b420558d2f3b464e406802214600d3477305c1ed239caa1d0bba8417e",
+      "width": 1600,
+      "height": 1600,
+      "sourceSha256": "bd4c69fb9b8515a4c087aca6061939edffb2f1a2f7d85f18e6f469b276fcba35"
     },
     "provenance": {
       "providerModelId": "gemini-nano-banana-3",
       "generatedOn": "2026-12-09",
-      "promptSha256": "aa6d4389ce97858ecf73ed094a97ee48b297a9d9be2b885a989d4841d9f5de69",
-      "responseId": "8igZa8zIEOKYusEPypf1gQ4",
-      "imageOutputTokens": 1120
+      "promptSha256": "ec65d79d38c79f625850a0c79ac42cb1ee01de8057e587725a2ecad521d06382",
+      "responseId": "HUQZa4fTG92YusEP5uGJ0AY",
+      "imageOutputTokens": 3780
     }
   },
   {
-    "id": "nacre-social-fr",
+    "id": "night-signal",
     "role": "example",
-    "prompt": "Adapt the reference photograph into one finished portrait launch ad for the same fragrance. Preserve the exact NACRE 03 bottle, matte ivory cap, cream lettering, and cobalt glass. Place the bottle on limestone in the lower half, lit by late afternoon sunlight with a precise shadow. Keep the upper third bright and quiet. There place large, sharp, perfectly legible editorial typography with this exact French headline: \"LE BLEU PREND FORME\". Below it, on a separate line in a small sans serif, write only \"EAU DE PARFUM\". Cream, deep blue and warm stone palette. No extra copy, borders, badge or logo.",
+    "prompt": "Design one original 4:5 art-poster for an experimental late-night sound installation. Flat print-ready design as the entire frame, printed in three inks: bone white, almost black aubergine and fluorescent vermilion red. A hand-cut black waveform made of overlapping torn oscillograph and old rail-switch shapes slices diagonally across the center. Thin concentric red waves interrupt its corners as if announcing a signal in a disused concrete station. Use an extreme editorial type scale, real screen-print grain, sharply drawn inks, subtle misregistration, confident negative space and a poster-designer’s optical alignment. Put exactly two lines of crisp, bold, black, condensed sans-serif text in the top left clear space. First line exactly NIGHT, second line exactly SIGNAL. The text is meant to be instantly readable; print each word only once. Build the wave graphic from scratch. Fun and slightly unsettling. Use a single hard red stripe close to the right margin, a clean bone-white paper edge. No paper mockup, frame, gradient, logos, other text or badges. Output one finished poster.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "2k",
+      "aspectRatio": "4:5",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/37367abca2ed1535083c5d553e6925c4f00d281679c0bc0f207b25c53837b6bf.jpg",
+      "sha256": "37367abca2ed1535083c5d553e6925c4f00d281679c0bc0f207b25c53837b6bf",
+      "width": 1817,
+      "height": 2272
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/e7224a2febae9fa05a9811558dd09018fd5ea02f89df8b1b49561d6c96399499.webp",
+      "sha256": "e7224a2febae9fa05a9811558dd09018fd5ea02f89df8b1b49561d6c96399499",
+      "width": 1600,
+      "height": 2001,
+      "sourceSha256": "37367abca2ed1535083c5d553e6925c4f00d281679c0bc0f207b25c53837b6bf"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "754c1fc052c2763c2dd66af95d9d6ba6901ca1b028d47da88cdf422e13d7d320",
+      "responseId": "S0QZa5jgHt2YusEP5uGJ0AY",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "signal-nocturne",
+    "role": "example",
+    "prompt": "Make a French edition of this exact poster. Change only the two-line title in the top-left print area from NIGHT / SIGNAL to exactly SIGNAL / NOCTURNE, with SIGNAL on line one and NOCTURNE on line two. Refit the title width carefully with the same condensed bold black typography, visual weight, leading and left edge, so both words are clearly readable. Keep the exact torn black waveform, red ink interruptions, stripe on the right, bone paper, print texture, margin, artwork position, crop and color. The change is editorial localization, with no added tagline or logos and nothing under the headline. Output one 4:5 flat poster.",
     "settings": {
       "mode": "i2i",
       "resolution": "2k",
@@ -113,63 +111,146 @@
       "background": "opaque",
       "numImages": 1
     },
-    "sourceImageId": "nacre-campaign",
-    "sourceOriginalSha256": "2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f",
+    "references": [
+      {
+        "id": "night-signal",
+        "originalSha256": "37367abca2ed1535083c5d553e6925c4f00d281679c0bc0f207b25c53837b6bf"
+      }
+    ],
     "original": {
-      "url": "/assets/model-examples/nano-banana-3/2afc2cd89daf0da09835b2b4fe8e43847ec1655e1f0be1a1350ee337a0ba388b.jpg",
-      "sha256": "2afc2cd89daf0da09835b2b4fe8e43847ec1655e1f0be1a1350ee337a0ba388b",
+      "url": "/assets/model-examples/nano-banana-3/a7efa4b3e949a79ee97009f81dbfa07aec2f0faa0f99edc0fc882e216af1719a.jpg",
+      "sha256": "a7efa4b3e949a79ee97009f81dbfa07aec2f0faa0f99edc0fc882e216af1719a",
       "width": 1817,
       "height": 2272
     },
     "display": {
-      "url": "/assets/model-examples/nano-banana-3/26e3c404f8058cf21e62a1b4a21057b69b8635c247e4658e098aef6c70c47ea2.webp",
-      "sha256": "26e3c404f8058cf21e62a1b4a21057b69b8635c247e4658e098aef6c70c47ea2",
-      "width": 1248,
-      "height": 1561,
-      "sourceSha256": "2afc2cd89daf0da09835b2b4fe8e43847ec1655e1f0be1a1350ee337a0ba388b"
+      "url": "/assets/model-examples/nano-banana-3/3d105de82173448a78ffe78b538a1711ede1d74f5ee5b5fe4a7d3a29c995bba5.webp",
+      "sha256": "3d105de82173448a78ffe78b538a1711ede1d74f5ee5b5fe4a7d3a29c995bba5",
+      "width": 1600,
+      "height": 2001,
+      "sourceSha256": "a7efa4b3e949a79ee97009f81dbfa07aec2f0faa0f99edc0fc882e216af1719a"
     },
     "provenance": {
       "providerModelId": "gemini-nano-banana-3",
       "generatedOn": "2026-12-09",
-      "promptSha256": "5af8533a092aa39b041e1a5312e67d43d9e11fe6dcccfab5a2e0f2f4feb7a7ae",
-      "responseId": "8igZa8ukEOOgusEPyJOdgAU",
+      "promptSha256": "f6555702eafd20a9570ac38630b879fcabc23c74aa526f0fbe8f444656990b39",
+      "responseId": "WEYZa9fTMfm628oPnMfpmQU",
       "imageOutputTokens": 1680
     }
   },
   {
-    "id": "nacre-clear-cutout",
+    "id": "senal-nocturna",
     "role": "example",
-    "prompt": "Extract the NACRE 03 cobalt-blue perfume bottle with its ivory cap as a single centered e-commerce cutout. Preserve the bottle silhouette, proportions, glass tint, surface highlights and cream lettering exactly. Edge detail should stay sharp and the tinted glass should keep its translucent quality. Remove the stone pedestal, the cast shadow and all parts of the scene outside the bottle. Keep the entire object within the frame, with even margin on every side. Return one isolated product image.",
+    "prompt": "Make a Spanish edition of this exact poster. Change only the two-line title in the top-left print area from NIGHT / SIGNAL to exactly SEÑAL / NOCTURNA, with SEÑAL on line one and NOCTURNA on line two. Make the tilde over Ñ clear and correct. Refit the title width with the same condensed bold black typography, visual weight, leading and left edge. Keep the exact torn black waveform, red ink interruptions, stripe on the right, bone paper, print texture, margin, artwork position, crop and color. Do not introduce any additional copy or logos. Output one 4:5 flat poster.",
     "settings": {
       "mode": "i2i",
-      "resolution": "1k",
-      "aspectRatio": "1:1",
+      "resolution": "2k",
+      "aspectRatio": "4:5",
       "thinkingLevel": "minimal",
-      "background": "transparent",
+      "background": "opaque",
       "numImages": 1
     },
-    "sourceImageId": "nacre-campaign",
-    "sourceOriginalSha256": "2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f",
-    "alphaVerified": true,
+    "references": [
+      {
+        "id": "night-signal",
+        "originalSha256": "37367abca2ed1535083c5d553e6925c4f00d281679c0bc0f207b25c53837b6bf"
+      }
+    ],
     "original": {
-      "url": "/assets/model-examples/nano-banana-3/b1eb82209d13988146aee33f8d265d66db786905e5863d6c14fcbb325a3c1978.png",
-      "sha256": "b1eb82209d13988146aee33f8d265d66db786905e5863d6c14fcbb325a3c1978",
-      "width": 1024,
-      "height": 1024
+      "url": "/assets/model-examples/nano-banana-3/702ebbb95e07b594c633890b2b15e8e98014e5c31293313b1ade510d56f0c1aa.jpg",
+      "sha256": "702ebbb95e07b594c633890b2b15e8e98014e5c31293313b1ade510d56f0c1aa",
+      "width": 1817,
+      "height": 2272
     },
     "display": {
-      "url": "/assets/model-examples/nano-banana-3/c5db51781018bc41a62a2f857f027df9510b4d95b416efe0e60058f1792f4bf2.webp",
-      "sha256": "c5db51781018bc41a62a2f857f027df9510b4d95b416efe0e60058f1792f4bf2",
-      "width": 1024,
-      "height": 1024,
-      "sourceSha256": "b1eb82209d13988146aee33f8d265d66db786905e5863d6c14fcbb325a3c1978"
+      "url": "/assets/model-examples/nano-banana-3/0f22a538373f2bd9c1c46fb311dd8c23991880a29009e4cf6269328d68d5e059.webp",
+      "sha256": "0f22a538373f2bd9c1c46fb311dd8c23991880a29009e4cf6269328d68d5e059",
+      "width": 1600,
+      "height": 2001,
+      "sourceSha256": "702ebbb95e07b594c633890b2b15e8e98014e5c31293313b1ade510d56f0c1aa"
     },
     "provenance": {
       "providerModelId": "gemini-nano-banana-3",
       "generatedOn": "2026-12-09",
-      "promptSha256": "1e207559f04e4544e63332b32541c703f2c4f7506577e7c7f13352f37a6dec8a",
-      "responseId": "8igZa7HnFqe4usEPucGCsAs",
-      "imageOutputTokens": 1120
+      "promptSha256": "ef5dd2bb3bccad5c0dc7343af34aa41f4ad6d21e17b267af478b5974cfe390bb",
+      "responseId": "WEYZa8u9MMj328oPsLfYGA",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "atlas-des-ombres",
+    "role": "example",
+    "prompt": "An original contemporary art photograph from an invented exhibition titled Atlas of Shadows, with no text in the image. Overhead, close, landscape 3:2 composition. Someone has hand-embroidered the plan of a dense imaginative city in thin liquid-silver metallic thread across a field of raw plum-black velvet. A deliberate tear in that fabric divides the silver grid, bridged in exact perspective by a small vivid neon chartreuse ribbon that curls at each end. The thread runs through knitted street grids, narrow loops and tiny hand knots, not literal rendered buildings. The square-city intersections and delicate imperfect handwork should be immediately legible. Gallery-quality conceptual photograph, strong negative space and radical economy of forms, one directional macro light so the silver shimmers and the velvet absorbs, plum silver and acidic green color world. No hands, studio set, products, writing, gradients, logos or borders. From the first glance this should look like a real handmade textile object, not an infographic or a satellite image.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "2k",
+      "aspectRatio": "3:2",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/af764aa0ca7a88715508fae676676e7d154876f985f19929363a1338aafee9f4.jpg",
+      "sha256": "af764aa0ca7a88715508fae676676e7d154876f985f19929363a1338aafee9f4",
+      "width": 2496,
+      "height": 1664
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/4ff31f7fbb6094bd9449778d4b2c1d6c90560cb3ee17e7ca0794efc35ae60ab0.webp",
+      "sha256": "4ff31f7fbb6094bd9449778d4b2c1d6c90560cb3ee17e7ca0794efc35ae60ab0",
+      "width": 1600,
+      "height": 1067,
+      "sourceSha256": "af764aa0ca7a88715508fae676676e7d154876f985f19929363a1338aafee9f4"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "7e72dc973105014c857bec7a75a837552efd8de428af8fd11704a18814d8a6f7",
+      "responseId": "S0QZa7KaIIbXstMPiKGJ2AU",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "chambre-des-frequences",
+    "role": "example",
+    "prompt": "Make one original installation photograph combining two references with distinct roles. The FIRST reference is the artwork: retain the identifiable silver embroidered street map on plum-black velvet, the tear, and the single acid-green ribbon bridging the tear. Suspend this exact giant embroidered textile vertically as an unframed freestanding wall in an empty brutalist subterranean theater. The SECOND reference gives the lighting shapes: use its broad vermilion red arcs and sharp blocky interruptions as giant pools of red light cast onto the cement floor and a distant off-white wall; no poster or lettering. Frame the whole monumental dark textile obliquely from low on the left in widescreen 16:9, with pronounced rich silver thread glints and a glowing well of negative space. The bright green ribbon and crimson projected geometries should be readable across the room. Distinct simple overlapping light, velvety texture, smoked shadows and one exact theatrical view with a very strong asymmetrical composition. Keep the two sources visually recognizable in their roles. No human, museum label, logos, words or borders. One finished image.",
+    "settings": {
+      "mode": "i2i",
+      "resolution": "2k",
+      "aspectRatio": "16:9",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "references": [
+      {
+        "id": "atlas-des-ombres",
+        "originalSha256": "af764aa0ca7a88715508fae676676e7d154876f985f19929363a1338aafee9f4"
+      },
+      {
+        "id": "night-signal",
+        "originalSha256": "37367abca2ed1535083c5d553e6925c4f00d281679c0bc0f207b25c53837b6bf"
+      }
+    ],
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/d259eccdf37f4fb253d2976f2cfb8d071da0d68682275a147971f426a5bb54bb.jpg",
+      "sha256": "d259eccdf37f4fb253d2976f2cfb8d071da0d68682275a147971f426a5bb54bb",
+      "width": 2720,
+      "height": 1530
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/cb1816f646a9b2e835d68ab8e53f07b9357acdb7bd66daa244916a3f4afc3f20.webp",
+      "sha256": "cb1816f646a9b2e835d68ab8e53f07b9357acdb7bd66daa244916a3f4afc3f20",
+      "width": 1600,
+      "height": 900,
+      "sourceSha256": "d259eccdf37f4fb253d2976f2cfb8d071da0d68682275a147971f426a5bb54bb"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "842f9b042952f5faa3bdaf40e27b205c6a5f0ca2236fcaedfec893323bb8d915",
+      "responseId": "WUYZa9fPAsj328oPsLfYGA",
+      "imageOutputTokens": 1680
     }
   }
 ]

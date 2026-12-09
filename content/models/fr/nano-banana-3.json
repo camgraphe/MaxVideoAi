@@ -2,13 +2,13 @@
   "marketingName": "Nano Banana 3",
   "versionLabel": "3",
   "seo": {
-    "title": "Nano Banana 3 pour créer et retoucher des images",
-    "description": "Essayez Nano Banana 3 sur MaxVideoAI. Créez un packshot, changez la couleur du produit, localisez une publicité ou exportez un PNG transparent."
+    "title": "Nano Banana 3 – Génération d’images, retouche et prix",
+    "description": "Créez ou retouchez avec Gemini Nano Banana 3 sur MaxVideoAI. Consultez les prix en 1K, 2K et 4K, utilisez 14 références et exportez un PNG transparent."
   },
-  "overview": "Créez un packshot, adaptez-le aux réseaux sociaux, changez la couleur du flacon ou détourez le produit pour l’intégrer à vos compositions.",
+  "overview": "Créez un PNG transparent à poser sur vos visuels, retouchez le titre d’une affiche ou composez une scène à partir de références.",
   "hero": {
     "title": "Nano Banana 3",
-    "intro": "Un produit, quatre visuels de campagne.",
+    "intro": "Créez un PNG transparent à poser sur vos visuels, retouchez le titre d’une affiche ou composez une scène à partir de références.",
     "badge": "1K · 2K · 4K",
     "ctaPrimary": {
       "label": "Créer avec Nano Banana 3",
@@ -18,74 +18,101 @@
   "tips": {
     "title": "Préciser le brief",
     "items": [
-      "Nommez l’objet et la partie précise à modifier. Indiquez la composition, le texte et la lumière à conserver.",
-      "Pour un détourage, choisissez le fond transparent. Pour une publicité, mettez le titre entre guillemets et précisez son emplacement."
+      "Ajoutez vos images dans l’ordre où vous les utilisez. Indiquez laquelle guide le sujet, le décor ou la composition.",
+      "Changez le format et mettez le titre à intégrer entre guillemets. Relisez le texte à sa taille de publication.",
+      "Choisissez le fond transparent, nommez le sujet à isoler et vérifiez les contours avant de l’intégrer à votre composition."
     ]
   },
   "pricingNotes": [
-    "Choisissez 1K, 2K ou 4K. L’espace image affiche le tarif en vigueur avant la génération."
+    "Choisissez 1K, 2K ou 4K. L’espace Image affiche le prix en vigueur avant la génération."
+  ],
+  "faqs": [
+    {
+      "q": "Qu’est-ce que Gemini Nano Banana 3 ?",
+      "a": "Nano Banana 3 est le modèle de création et de retouche d’images de Google sorti le 8 décembre 2026. Son identifiant dans Vertex AI est gemini-nano-banana-3. MaxVideoAI l’utilise dans l’espace Image pour créer ou retoucher une image par demande."
+    },
+    {
+      "q": "Quel est le prix de Nano Banana 3 sur MaxVideoAI ?",
+      "a": "La fiche affiche le prix par image en 1K, 2K et 4K. L’espace Image confirme le devis correspondant à vos réglages avant la génération."
+    },
+    {
+      "q": "Comment créer un PNG transparent avec Nano Banana 3 ?",
+      "a": "Choisissez Transparent dans le réglage de fond, puis décrivez le sujet à isoler. Le PNG téléchargé contient un canal alpha pour placer le sujet sur un autre fond."
+    },
+    {
+      "q": "Combien d’images de référence et de formats sont disponibles ?",
+      "a": "La retouche accepte jusqu’à 14 références. L’espace Image propose 14 formats, dont le carré 1:1, le portrait 4:5, le vertical 9:16 et le large 16:9, ainsi que trois niveaux de raisonnement."
+    },
+    {
+      "q": "Nano Banana 3 prend-il en charge la 8K, les calques et le SVG ?",
+      "a": "L’API de Google propose la 8K, les calques raster et le SVG à calques. L’espace Image de MaxVideoAI propose un JPEG ou un PNG transparent en 1K, 2K ou 4K."
+    },
+    {
+      "q": "Qu’est-ce qui change par rapport à Nano Banana 2.1 ?",
+      "a": "Les deux modèles créent ou retouchent une image jusqu’en 4K sur MaxVideoAI. Nano Banana 3 ajoute le PNG transparent. L’API Google ajoute notamment la 8K, la séparation en calques et l’export SVG à calques."
+    }
   ],
   "decision": {
     "modelSlug": "nano-banana-3",
     "hero": {
       "eyebrow": "MODÈLE IMAGE DE GOOGLE",
       "title": "Nano Banana 3",
-      "subtitle": "Un produit, quatre visuels de campagne.",
+      "subtitle": "Créez et retouchez des images jusqu’en 4K",
       "subtitleHighlights": [
-        "quatre visuels de campagne"
+        "4K"
       ],
-      "paragraph": "Créez un packshot, adaptez-le aux réseaux sociaux, changez la couleur du flacon ou détourez le produit pour l’intégrer à vos compositions.",
+      "paragraph": "Créez un PNG transparent à poser sur vos visuels, retouchez le titre d’une affiche ou composez une scène à partir de références.",
       "primaryCta": {
         "label": "Créer avec Nano Banana 3",
         "href": "/app/image?engine=nano-banana-3"
       },
       "secondaryCta": {
-        "label": "Voir les tarifs",
+        "label": "Tarifs",
         "href": "/fr/tarifs"
       },
       "quickLinks": [
         {
-          "label": "Voir les caractéristiques",
+          "label": "Caractéristiques",
           "href": "#specs"
         }
       ]
     },
     "media": {
-      "caption": "NACRE 03 sur fond bleu nuit",
-      "description": "Exemples générés avec Nano Banana 3 via Google Vertex AI le 9 décembre 2026. NACRE 03 est un produit fictif.",
-      "renderLabel": "Voir l’image",
+      "caption": "Le geste à distance · Nano Banana 3 · 2K · 16:9",
+      "description": "Le geste à distance a été généré à partir d’un prompt avec Nano Banana 3 sur Vertex AI le 9 décembre 2026. Le JPEG original mesure 2 720 × 1 530 pixels.",
+      "renderLabel": "Recréer ce plan",
       "badges": [
-        "1K · 16:9",
+        "2K · 16:9",
         "Google Vertex AI"
       ],
-      "altContext": "NACRE 03 sur fond bleu nuit"
+      "altContext": "Une ingénieure pince deux doigts dans son gant haptique pendant qu’une main robotique géante saisit une feuille derrière une vitre"
     },
     "features": [
       {
-        "title": "Packshot",
-        "body": "Décrivez le produit et indiquez le texte de l’étiquette, la matière, la lumière et la place à réserver à l’accroche.",
+        "title": "Concevoir un plan de cinéma",
+        "body": "Décrivez l’action, la position de la caméra et la lumière dans un même prompt. Choisissez le 16:9 pour une image large ou le 9:16 pour un cadre vertical.",
         "tone": "quality"
       },
       {
-        "title": "Variante couleur",
-        "body": "Joignez le packshot pour passer le flacon du bleu cobalt à l’ambre. Le brief préserve l’étiquette, le bouchon, le cadrage et le décor en pierre.",
+        "title": "Retoucher avec des références",
+        "body": "Ajoutez vos images dans l’ordre où vous les utilisez. Indiquez laquelle guide le sujet, le décor ou la composition.",
         "tone": "reference"
       },
       {
-        "title": "Publicité sociale",
-        "body": "Recadrez le produit en 4:5 pour une publicité de fil d’actualité. Placez le titre français dans le tiers supérieur, au-dessus du flacon.",
+        "title": "Adapter une campagne",
+        "body": "Changez le format et mettez le titre à intégrer entre guillemets. Relisez le texte à sa taille de publication.",
         "tone": "continuity"
       },
       {
-        "title": "PNG transparent",
-        "body": "Isolez le flacon pour le réutiliser dans un catalogue, une bannière ou une grille produit. Inspectez les contours et la transparence avant de l’intégrer.",
+        "title": "Créer un PNG transparent",
+        "body": "Choisissez le fond transparent, nommez le sujet à isoler et vérifiez les contours avant de l’intégrer à votre composition.",
         "tone": "quality"
       }
     ],
     "decisionCards": [
       {
         "title": "Découvrir Nano Banana 2.1",
-        "body": "Retrouvez la version précédente et ses exemples de portraits, de décors et d’illustrations.",
+        "body": "Retrouvez les formats et exemples de la version précédente. Nano Banana 3 ajoute l’export PNG transparent sur MaxVideoAI.",
         "cta": {
           "label": "Découvrir Nano Banana 2.1",
           "href": "/fr/modeles/nano-banana-2-1"
@@ -94,41 +121,41 @@
     ],
     "referenceWorkflows": [
       {
-        "title": "Créer le visuel principal",
-        "body": "Décrivez le produit et indiquez le texte de l’étiquette, la matière, la lumière et la place à réserver à l’accroche."
+        "title": "Concevoir un plan de cinéma",
+        "body": "Décrivez l’action, la position de la caméra et la lumière dans un même prompt. Choisissez le 16:9 pour une image large ou le 9:16 pour un cadre vertical."
       },
       {
-        "title": "Tester un autre coloris",
-        "body": "Joignez le packshot pour passer le flacon du bleu cobalt à l’ambre. Le brief préserve l’étiquette, le bouchon, le cadrage et le décor en pierre."
+        "title": "Retoucher avec des références",
+        "body": "Ajoutez vos images dans l’ordre où vous les utilisez. Indiquez laquelle guide le sujet, le décor ou la composition."
       },
       {
-        "title": "Adapter le packshot en publicité localisée",
-        "body": "Recadrez le produit en 4:5 pour une publicité de fil d’actualité. Placez le titre français dans le tiers supérieur, au-dessus du flacon."
+        "title": "Adapter une campagne",
+        "body": "Changez le format et mettez le titre à intégrer entre guillemets. Relisez le texte à sa taille de publication."
       },
       {
-        "title": "Détourer le produit pour la mise en page",
-        "body": "Isolez le flacon pour le réutiliser dans un catalogue, une bannière ou une grille produit. Inspectez les contours et la transparence avant de l’intégrer."
+        "title": "Créer un PNG transparent",
+        "body": "Choisissez le fond transparent, nommez le sujet à isoler et vérifiez les contours avant de l’intégrer à votre composition."
       }
     ],
     "pricingCopy": {
-      "title": "Tarif par image",
-      "subtitle": "Choisissez 1K, 2K ou 4K. L’espace image affiche le tarif en vigueur avant la génération.",
-      "footnote": "Choisissez 1K, 2K ou 4K. L’espace image affiche le tarif en vigueur avant la génération.",
-      "ctaLabel": "Voir les tarifs",
+      "title": "Prix par image",
+      "subtitle": "Le prix dépend de la définition choisie.",
+      "footnote": "Choisissez 1K, 2K ou 4K. L’espace Image affiche le prix en vigueur avant la génération.",
+      "ctaLabel": "Tarifs",
       "ctaHref": "/fr/tarifs",
       "maxDurationNote": "4K"
     },
     "meta": {
-      "title": "Nano Banana 3 pour créer et retoucher des images",
-      "description": "Essayez Nano Banana 3 sur MaxVideoAI. Créez un packshot, changez la couleur du produit, localisez une publicité ou exportez un PNG transparent."
+      "title": "Nano Banana 3 – Génération d’images, retouche et prix",
+      "description": "Créez ou retouchez avec Gemini Nano Banana 3 sur MaxVideoAI. Consultez les prix en 1K, 2K et 4K, utilisez 14 références et exportez un PNG transparent."
     }
   },
   "examples": {
     "modelSlug": "nano-banana-3",
     "showWhenEmpty": false,
     "section": {
-      "title": "Quatre templates pour une campagne",
-      "intro": "Les trois retouches partent du même packshot généré. Ouvrez un template pour charger son prompt, ses réglages et sa référence originale dans l’espace image.",
+      "title": "Quatre façons de travailler l’image",
+      "intro": "Explorez les fichiers originaux, les retouches avant-après et les prompts utilisés dans Create.",
       "defaultCtaLabel": null,
       "recreateLabel": "Créer avec Nano Banana 3"
     },
@@ -140,192 +167,183 @@
     ],
     "proofItems": [
       {
-        "id": "product",
-        "title": "Packshot",
-        "body": "Décrivez le produit et indiquez le texte de l’étiquette, la matière, la lumière et la place à réserver à l’accroche.",
+        "id": "cinema",
+        "title": "Concevoir un plan de cinéma",
+        "body": "Décrivez l’action, la position de la caméra et la lumière dans un même prompt. Choisissez le 16:9 pour une image large ou le 9:16 pour un cadre vertical.",
         "icon": "image"
       },
       {
-        "id": "colorway",
-        "title": "Variante couleur",
-        "body": "Joignez le packshot pour passer le flacon du bleu cobalt à l’ambre. Le brief préserve l’étiquette, le bouchon, le cadrage et le décor en pierre.",
+        "id": "references",
+        "title": "Retoucher avec des références",
+        "body": "Ajoutez vos images dans l’ordre où vous les utilisez. Indiquez laquelle guide le sujet, le décor ou la composition.",
         "icon": "pen"
       },
       {
-        "id": "social",
-        "title": "Publicité sociale",
-        "body": "Recadrez le produit en 4:5 pour une publicité de fil d’actualité. Placez le titre français dans le tiers supérieur, au-dessus du flacon.",
+        "id": "campaign",
+        "title": "Adapter une campagne",
+        "body": "Changez le format et mettez le titre à intégrer entre guillemets. Relisez le texte à sa taille de publication.",
         "icon": "type"
       },
       {
         "id": "cutout",
-        "title": "PNG transparent",
-        "body": "Isolez le flacon pour le réutiliser dans un catalogue, une bannière ou une grille produit. Inspectez les contours et la transparence avant de l’intégrer.",
+        "title": "Créer un PNG transparent",
+        "body": "Choisissez le fond transparent, nommez le sujet à isoler et vérifiez les contours avant de l’intégrer à votre composition.",
         "icon": "sparkles"
       },
       {
-        "id": "references",
-        "title": "Références",
-        "body": "Jusqu’à 14 images",
-        "icon": "users"
+        "id": "formats",
+        "title": "Format et définition",
+        "body": "Choisissez parmi 14 formats et générez en 1K, 2K ou 4K.",
+        "icon": "image"
       }
     ],
     "fallbackItems": null,
     "editorialImages": [
       {
-        "id": "nacre-cover",
-        "title": "NACRE 03 sur fond bleu nuit"
+        "id": "le-geste-a-distance",
+        "title": "Une ingénieure pince deux doigts dans son gant haptique pendant qu’une main robotique géante saisit une feuille derrière une vitre"
       },
       {
-        "id": "nacre-campaign",
-        "title": "NACRE 03 en bleu cobalt"
+        "id": "velarium",
+        "title": "Une sculpture suspendue de film cobalt et orange plié autour d’une ouverture centrale"
       },
       {
-        "id": "nacre-colorway",
-        "title": "NACRE 03 en ambre"
+        "id": "night-signal",
+        "title": "Affiche typographique Night Signal en noir et vermillon"
       },
       {
-        "id": "nacre-social-fr",
-        "title": "Publicité française NACRE 03"
+        "id": "signal-nocturne",
+        "title": "Édition française Signal nocturne de l’affiche"
       },
       {
-        "id": "nacre-clear-cutout",
-        "title": "NACRE 03 détouré"
+        "id": "senal-nocturna",
+        "title": "Édition espagnole Señal nocturna de l’affiche"
+      },
+      {
+        "id": "atlas-des-ombres",
+        "title": "Une carte urbaine brodée d’argent sur velours prune et traversée par un ruban vert"
+      },
+      {
+        "id": "chambre-des-frequences",
+        "title": "La carte brodée suspendue dans une salle de béton traversée d’arcs rouges"
       }
     ],
     "cinematic": {
-      "title": "Quatre templates pour une campagne",
-      "intro": "Les trois retouches partent du même packshot généré. Ouvrez un template pour charger son prompt, ses réglages et sa référence originale dans l’espace image.",
-      "provenance": "Exemples générés avec Nano Banana 3 via Google Vertex AI le 9 décembre 2026. NACRE 03 est un produit fictif.",
+      "title": "Quatre façons de travailler l’image",
+      "intro": "Explorez les fichiers originaux, les retouches avant-après et les prompts utilisés dans Create.",
+      "provenance": "Ces visuels ont été générés avec Nano Banana 3 sur Vertex AI le 9 décembre 2026. Chaque template recharge le prompt et les réglages utilisés dans Create.",
       "source": {
-        "label": "Modèle de Google",
-        "href": "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3"
+        "label": "Fiche du modèle Google Cloud",
+        "href": "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3?hl=fr"
+      },
+      "imageBriefs": {
+        "title": "Recréer le plan d’ouverture",
+        "intro": "Ouvrez le prompt d’origine et ses réglages dans l’espace Image.",
+        "includeHeroRecipe": true,
+        "items": [
+          {
+            "recipeId": "le-geste-a-distance",
+            "use": "Génération depuis le texte",
+            "title": "Le geste à distance",
+            "body": "Cadrez les deux gestes dans le même plan pour que le gant haptique, les doigts du robot et la feuille racontent la scène."
+          }
+        ]
       },
       "panels": [
         {
-          "id": "product",
-          "layout": "feature",
-          "eyebrow": "Packshot",
-          "title": "Créer le visuel principal",
-          "body": "Décrivez le produit et indiquez le texte de l’étiquette, la matière, la lumière et la place à réserver à l’accroche.",
-          "note": "Génération depuis le texte · 1K · 3:2",
-          "assetIds": [
-            "nacre-campaign"
-          ],
-          "recipe": {
-            "id": "nacre-campaign",
-            "label": "Utiliser le template packshot"
-          }
-        },
-        {
-          "id": "colorway",
-          "layout": "edit",
-          "eyebrow": "Variante couleur",
-          "title": "Tester un autre coloris",
-          "body": "Joignez le packshot pour passer le flacon du bleu cobalt à l’ambre. Le brief préserve l’étiquette, le bouchon, le cadrage et le décor en pierre.",
-          "note": "Retouche · 1K · 3:2 · Même photo source",
-          "assetIds": [
-            "nacre-campaign",
-            "nacre-colorway"
-          ],
-          "recipe": {
-            "id": "nacre-colorway",
-            "label": "Utiliser le template couleur"
-          }
-        },
-        {
-          "id": "social",
-          "layout": "feature",
-          "eyebrow": "Publicité sociale",
-          "title": "Adapter le packshot en publicité localisée",
-          "body": "Recadrez le produit en 4:5 pour une publicité de fil d’actualité. Placez le titre français dans le tiers supérieur, au-dessus du flacon.",
-          "note": "Retouche · 2K · 4:5 · « LE BLEU PREND FORME »",
-          "assetIds": [
-            "nacre-social-fr"
-          ],
-          "recipe": {
-            "id": "nacre-social-fr",
-            "label": "Utiliser le template publicité"
-          }
-        },
-        {
-          "id": "cutout",
+          "id": "png",
           "layout": "cutout",
           "eyebrow": "PNG transparent",
-          "title": "Détourer le produit pour la mise en page",
-          "body": "Isolez le flacon pour le réutiliser dans un catalogue, une bannière ou une grille produit. Inspectez les contours et la transparence avant de l’intégrer.",
-          "note": "Retouche · 1K · PNG avec canal alpha vérifié",
+          "title": "Velarium",
+          "body": "Posez le PNG natif 4K sur différents fonds. Observez les fils de suspension et les ouvertures entre les plis.",
+          "note": "4096 × 4096 · Canal alpha vérifié",
           "assetIds": [
-            "nacre-clear-cutout"
+            "velarium"
           ],
           "recipe": {
-            "id": "nacre-clear-cutout",
-            "label": "Utiliser le template détourage"
+            "id": "velarium",
+            "label": "Utiliser ce prompt"
+          },
+          "downloadLabel": "Télécharger le PNG 4K original"
+        },
+        {
+          "id": "affiche",
+          "layout": "edit",
+          "eyebrow": "Retouche de texte",
+          "title": "Signal nocturne",
+          "body": "Comparez l’affiche d’origine et son édition française. Le prompt demande de remplacer le titre tout en conservant le tracé et le grain de la sérigraphie.",
+          "note": "2K · 4:5 · Affiche d’origine en référence",
+          "assetIds": [
+            "night-signal",
+            "signal-nocturne"
+          ],
+          "recipe": {
+            "id": "signal-nocturne",
+            "label": "Utiliser ce prompt"
+          }
+        },
+        {
+          "id": "composition",
+          "layout": "feature",
+          "eyebrow": "Deux références",
+          "title": "La chambre des fréquences",
+          "body": "La carte brodée fournit le sujet. L’affiche fournit les arcs rouges, qui deviennent des projections lumineuses au sol.",
+          "note": "2K · 16:9 · Deux références originales",
+          "assetIds": [
+            "chambre-des-frequences"
+          ],
+          "recipe": {
+            "id": "chambre-des-frequences",
+            "label": "Utiliser ce prompt"
+          }
+        },
+        {
+          "id": "texture",
+          "layout": "feature",
+          "eyebrow": "Création depuis le texte",
+          "title": "Atlas des ombres",
+          "body": "Une carte urbaine brodée de fil argenté traverse un velours déchiré. Un ruban vert relie les deux bords. Toute la composition vient d’un seul prompt.",
+          "note": "2K · 3:2",
+          "assetIds": [
+            "atlas-des-ombres"
+          ],
+          "recipe": {
+            "id": "atlas-des-ombres",
+            "label": "Utiliser ce prompt"
           }
         }
-      ]
+      ],
+      "imageGallery": {
+        "title": "Quatre façons de travailler l’image",
+        "intro": "Explorez les fichiers originaux, les retouches avant-après et les prompts utilisés dans Create."
+      }
     }
   },
   "cinematic": {
     "modelSlug": "nano-banana-3",
     "variant": "image",
-    "heroAssetId": "nacre-cover",
+    "heroAssetId": "le-geste-a-distance",
+    "mobileCopyFirst": true,
     "titleLines": [
       "Nano Banana 3"
     ],
-    "subtitle": "Un produit, quatre visuels de campagne.",
+    "subtitle": "Créez et retouchez des images jusqu’en 4K",
     "primaryLabel": "Créer avec Nano Banana 3",
-    "byline": "MaxVideoAI",
+    "byline": "Google Gemini sur MaxVideoAI",
     "overviewLabel": "Vue d’ensemble",
     "detailsLabel": "Caractéristiques",
     "promptingLabel": "Guide de prompts",
-    "intro": "Créez un packshot, adaptez-le aux réseaux sociaux, changez la couleur du flacon ou détourez le produit pour l’intégrer à vos compositions.",
-    "caption": "NACRE 03 sur fond bleu nuit · Nano Banana 3 · 1K",
-    "proofLabel": "Généré sur Vertex AI",
-    "examplesLabel": "Découvrir les templates",
+    "intro": "Créez un PNG transparent à poser sur vos visuels, retouchez le titre d’une affiche ou composez une scène à partir de références.",
+    "caption": "Le geste à distance · Nano Banana 3 · 2K · 16:9",
+    "proofLabel": "Vertex AI · 2K · 16:9",
+    "examplesLabel": "Voir les visuels",
     "pricingLabel": "Tarifs",
     "promptAssistant": {
       "title": "Milo, l’assistant de prompt",
-      "body": "Décrivez votre produit, précisez les détails à conserver et relisez le prompt dans l’espace image avant de générer.",
-      "action": "Aide-moi à écrire un prompt pour une campagne produit."
-    },
-    "overview": {
-      "titleLines": [
-        "Créez votre campagne.",
-        "Gardez le produit reconnaissable."
-      ],
-      "source": {
-        "label": "Modèle de Google",
-        "href": "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3"
-      },
-      "benefits": [
-        {
-          "panelId": "product",
-          "title": "Créer le visuel principal",
-          "body": "Décrivez le produit et indiquez le texte de l’étiquette, la matière, la lumière et la place à réserver à l’accroche."
-        },
-        {
-          "panelId": "colorway",
-          "title": "Tester un autre coloris",
-          "body": "Joignez le packshot pour passer le flacon du bleu cobalt à l’ambre. Le brief préserve l’étiquette, le bouchon, le cadrage et le décor en pierre."
-        },
-        {
-          "panelId": "social",
-          "title": "Adapter le packshot en publicité localisée",
-          "body": "Recadrez le produit en 4:5 pour une publicité de fil d’actualité. Placez le titre français dans le tiers supérieur, au-dessus du flacon."
-        },
-        {
-          "panelId": "cutout",
-          "title": "Détourer le produit pour la mise en page",
-          "body": "Isolez le flacon pour le réutiliser dans un catalogue, une bannière ou une grille produit. Inspectez les contours et la transparence avant de l’intégrer."
-        }
-      ]
+      "body": "Décrivez le plan, son cadrage et les détails à conserver si vous partez d’une référence.",
+      "action": "Aide-moi à écrire un prompt pour un plan de film d’anticipation."
     },
     "facts": [
-      {
-        "label": "Usages",
-        "value": "Création et retouche"
-      },
       {
         "label": "Résolution",
         "value": "1K · 2K · 4K"
@@ -337,56 +355,119 @@
       {
         "label": "Sortie",
         "value": "JPEG ou PNG transparent"
+      },
+      {
+        "label": "Formats",
+        "value": "14 rapports d’image"
       }
     ],
+    "benchmarkSource": {
+      "label": "Fiche du modèle Google Cloud",
+      "href": "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3?hl=fr"
+    },
+    "providerCapabilities": {
+      "title": "Les autres fonctions de l’API Google",
+      "intro": "Google documente ces fonctions dans l’API Gemini Nano Banana 3 sur Vertex AI. L’espace Image de MaxVideoAI crée et retouche une image JPEG ou PNG à la fois, jusqu’en 4K.",
+      "items": [
+        {
+          "title": "8K, tailles personnalisées et agrandissement",
+          "body": "L’API permet de produire jusqu’en 8K, de préciser les dimensions en pixels dans les limites prévues et de lancer un agrandissement dédié."
+        },
+        {
+          "title": "Masques, calques et SVG",
+          "body": "Elle permet une retouche locale par masque souple ou binaire jusqu’en 2K, la séparation en calques raster et l’export SVG à calques avec texte modifiable."
+        },
+        {
+          "title": "Vidéo, PDF et recherche",
+          "body": "Les vidéos et PDF peuvent servir d’entrées. L’API peut aussi s’appuyer sur la recherche Web et la recherche d’images de Google."
+        },
+        {
+          "title": "Retouches successives et essayage virtuel",
+          "body": "L’API prend en charge les retouches en plusieurs tours, les instructions système et les scénarios d’essayage virtuel."
+        }
+      ],
+      "source": {
+        "label": "Guide de développement Google Cloud",
+        "href": "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-nano-banana-3?hl=fr"
+      }
+    },
     "specsReviewedAt": "2026-12-09"
   },
   "prompting": {
     "modelSlug": "nano-banana-3",
     "section": {
-      "title": "Prompts de la campagne NACRE 03",
+      "title": "Guide de prompts",
       "intro": null,
       "tip": null,
-      "guide": null,
+      "guide": {
+        "label": "Guide de développement Google Cloud",
+        "href": "https://docs.cloud.google.com/gemini/platform/models/guides/gemini-nano-banana-3?hl=fr"
+      },
       "referencesTitle": null
     },
     "tabs": [],
     "tabNotes": [],
-    "globalPrinciples": [],
+    "globalPrinciples": [
+      "Décrivez l’action, la position de la caméra et la lumière dans un même prompt. Choisissez le 16:9 pour une image large ou le 9:16 pour un cadre vertical.",
+      "Ajoutez vos images dans l’ordre où vous les utilisez. Indiquez laquelle guide le sujet, le décor ou la composition.",
+      "Changez le format et mettez le titre à intégrer entre guillemets. Relisez le texte à sa taille de publication.",
+      "Choisissez le fond transparent, nommez le sujet à isoler et vérifiez les contours avant de l’intégrer à votre composition."
+    ],
     "engineWhy": [],
     "demo": null,
     "imageExamples": {
-      "title": "Prompts de la campagne NACRE 03",
-      "intro": "Reprenez les prompts d’origine et adaptez le produit, le cadrage ou le titre à votre campagne.",
-      "workspaceLabel": "Ouvrir l’espace image",
+      "title": "Le geste à distance",
+      "intro": "Ouvrez le prompt d’origine et ses réglages dans l’espace Image.",
+      "workspaceLabel": "Créer avec Nano Banana 3",
       "items": [
         {
-          "id": "nacre-campaign",
-          "title": "NACRE 03 en bleu cobalt",
-          "badge": "1K · 3:2",
+          "id": "le-geste-a-distance",
+          "title": "Le geste à distance",
+          "badge": "2K · 16:9",
           "kind": "image",
-          "prompt": "Create a polished editorial ecommerce hero photograph for a fictional fragrance brand. Main object: one sculptural cobalt-blue translucent glass spray bottle, broad cylindrical base and a matte ivory cap, bearing the short exact label \"NACRE 03\" in cream uppercase. Center it on a chalk limestone plinth, crisp hard sunlight from the right, a sharp diagonal shadow cast across a warm cream seamless set, with a cobalt reflection below the bottle. A precise, minimalist fashion campaign photographed on medium format, tactile glass and stone, deliberate negative space, no other writing, no additional products."
+          "prompt": "Generate one photographic frame from an original near-future feature film, a quiet high-tech engineering breakthrough. Frame it as a 16:9 widescreen shot from the human side of a real robotics test cell, at eye height with a slightly wide cinema lens. Visually connect exactly two gestures, a human thumb and index finger and the much larger thumb and index finger of a robotic hand.\n\nOn the left-middle in clear side profile, a woman robotics engineer in her thirties with dark short hair wears a charcoal work jacket. She is very still, concentrating on the paper in the test chamber. At shoulder height her one right hand wears a realistic matte black haptic control glove with small tension cables. Its thumb and index finger have almost met in a delicate pinch. Her face and glove catch a clean, restrained cyan edge light. Leave the far left quiet and dark for a site headline.\n\nOn the right and just beyond the tall clear safety glass, an industrial robotic hand about two meters long, connected to a substantial robotic wrist and test rig entering frame from the right, exactly mirrors the same pinch. The opposing thumb and index pads alone gently hold the very top corner of one pristine, blank, white A4 sheet of paper that hangs freely down in portrait orientation. It stays visibly flat and undamaged. Make the blank sheet, the exact contact point and the physical gap to the other fingers unambiguous. The hand has plausible articulated joints, aged ivory ceramic shells, dark titanium tendons and a few small warm amber lights. Show a substantial difference in scale between the engineer and the machine.\n\nThe cell is a practical and credible production design, a nighttime calibration station in a working lab, with cool steely blue, aged off-white and charcoal. One warm desk practical in the deep background. A single quiet reflection at an edge of the glass reveals the boundary without duplicating the engineer or the robot. Quietly suspenseful like the first successful test after midnight. Camera composition: engineer and glove around the left-center, robotic fingers and clearly readable white sheet in the right-center, fine microtexture and restrained optical bloom. Real set lighting, natural shadows, believable mechanical construction, fine cinema grain. No writing, logos, holograms, warning labels, frame borders or letterboxing."
         },
         {
-          "id": "nacre-colorway",
-          "title": "NACRE 03 en ambre",
-          "badge": "1K · 3:2",
+          "id": "velarium",
+          "title": "Velarium",
+          "badge": "4K · 1:1",
           "kind": "image",
-          "prompt": "Make one precise product colorway edit. Change only the blue glass of the NACRE 03 bottle to a warm translucent amber (#AE5D29), including the matching color spill on the stone caused by the glass. Retain the exact ivory cap, cream bottle text, camera angle, composition, limestone plinth and direct daylight of the source. Keep all existing lettering legible and do not add type. Return one finished photograph."
+          "prompt": "Make one original gallery sculpture called Velarium, isolated as a native transparent PNG with a genuine alpha channel. At the center is a large asymmetric three-dimensional knot made of folded ultrathin transparent dichroic film, cobalt ultramarine and warm persimmon. Build it like a kinetic architectural canopy captured in mid-rotation, with a large open aperture, several beautifully legible folds, a few hairline graphite rigging wires and one point of electric orange. Use ultraviolet cyan specular edges and slightly irregular pleated foil. Art-directed CGI meets experimental fashion: emphatic graphic silhouette, a very crisp diagonal sweep, visible negative spaces through the sculpture, translucent zones mixed with opaque folded edges, sharp fiber details. The object occupies around 76 percent of the square frame, safely inside all borders. Do not add a scene, floor, casting shadow, plinth, background color, lettering, image border or fake transparency grid. Keep the environment wholly clear in the alpha channel, including the open spaces between the folds. Preserve believable fine partially transparent edge detail and the translucent outer film. Return this one image."
         },
         {
-          "id": "nacre-social-fr",
-          "title": "Publicité française NACRE 03",
+          "id": "night-signal",
+          "title": "Night Signal",
           "badge": "2K · 4:5",
-          "kind": "image",
-          "prompt": "Adapt the reference photograph into one finished portrait launch ad for the same fragrance. Preserve the exact NACRE 03 bottle, matte ivory cap, cream lettering, and cobalt glass. Place the bottle on limestone in the lower half, lit by late afternoon sunlight with a precise shadow. Keep the upper third bright and quiet. There place large, sharp, perfectly legible editorial typography with this exact French headline: \"LE BLEU PREND FORME\". Below it, on a separate line in a small sans serif, write only \"EAU DE PARFUM\". Cream, deep blue and warm stone palette. No extra copy, borders, badge or logo."
+          "kind": "typography",
+          "prompt": "Design one original 4:5 art-poster for an experimental late-night sound installation. Flat print-ready design as the entire frame, printed in three inks: bone white, almost black aubergine and fluorescent vermilion red. A hand-cut black waveform made of overlapping torn oscillograph and old rail-switch shapes slices diagonally across the center. Thin concentric red waves interrupt its corners as if announcing a signal in a disused concrete station. Use an extreme editorial type scale, real screen-print grain, sharply drawn inks, subtle misregistration, confident negative space and a poster-designer’s optical alignment. Put exactly two lines of crisp, bold, black, condensed sans-serif text in the top left clear space. First line exactly NIGHT, second line exactly SIGNAL. The text is meant to be instantly readable; print each word only once. Build the wave graphic from scratch. Fun and slightly unsettling. Use a single hard red stripe close to the right margin, a clean bone-white paper edge. No paper mockup, frame, gradient, logos, other text or badges. Output one finished poster."
         },
         {
-          "id": "nacre-clear-cutout",
-          "title": "NACRE 03 détouré",
-          "badge": "1K · 1:1",
+          "id": "signal-nocturne",
+          "title": "Signal nocturne",
+          "badge": "2K · 4:5",
+          "kind": "edit",
+          "prompt": "Make a French edition of this exact poster. Change only the two-line title in the top-left print area from NIGHT / SIGNAL to exactly SIGNAL / NOCTURNE, with SIGNAL on line one and NOCTURNE on line two. Refit the title width carefully with the same condensed bold black typography, visual weight, leading and left edge, so both words are clearly readable. Keep the exact torn black waveform, red ink interruptions, stripe on the right, bone paper, print texture, margin, artwork position, crop and color. The change is editorial localization, with no added tagline or logos and nothing under the headline. Output one 4:5 flat poster."
+        },
+        {
+          "id": "senal-nocturna",
+          "title": "Señal nocturna",
+          "badge": "2K · 4:5",
+          "kind": "edit",
+          "prompt": "Make a Spanish edition of this exact poster. Change only the two-line title in the top-left print area from NIGHT / SIGNAL to exactly SEÑAL / NOCTURNA, with SEÑAL on line one and NOCTURNA on line two. Make the tilde over Ñ clear and correct. Refit the title width with the same condensed bold black typography, visual weight, leading and left edge. Keep the exact torn black waveform, red ink interruptions, stripe on the right, bone paper, print texture, margin, artwork position, crop and color. Do not introduce any additional copy or logos. Output one 4:5 flat poster."
+        },
+        {
+          "id": "atlas-des-ombres",
+          "title": "Atlas des ombres",
+          "badge": "2K · 3:2",
           "kind": "image",
-          "prompt": "Extract the NACRE 03 cobalt-blue perfume bottle with its ivory cap as a single centered e-commerce cutout. Preserve the bottle silhouette, proportions, glass tint, surface highlights and cream lettering exactly. Edge detail should stay sharp and the tinted glass should keep its translucent quality. Remove the stone pedestal, the cast shadow and all parts of the scene outside the bottle. Keep the entire object within the frame, with even margin on every side. Return one isolated product image."
+          "prompt": "An original contemporary art photograph from an invented exhibition titled Atlas of Shadows, with no text in the image. Overhead, close, landscape 3:2 composition. Someone has hand-embroidered the plan of a dense imaginative city in thin liquid-silver metallic thread across a field of raw plum-black velvet. A deliberate tear in that fabric divides the silver grid, bridged in exact perspective by a small vivid neon chartreuse ribbon that curls at each end. The thread runs through knitted street grids, narrow loops and tiny hand knots, not literal rendered buildings. The square-city intersections and delicate imperfect handwork should be immediately legible. Gallery-quality conceptual photograph, strong negative space and radical economy of forms, one directional macro light so the silver shimmers and the velvet absorbs, plum silver and acidic green color world. No hands, studio set, products, writing, gradients, logos or borders. From the first glance this should look like a real handmade textile object, not an infographic or a satellite image."
+        },
+        {
+          "id": "chambre-des-frequences",
+          "title": "La chambre des fréquences",
+          "badge": "2K · 16:9",
+          "kind": "references",
+          "prompt": "Make one original installation photograph combining two references with distinct roles. The FIRST reference is the artwork: retain the identifiable silver embroidered street map on plum-black velvet, the tear, and the single acid-green ribbon bridging the tear. Suspend this exact giant embroidered textile vertically as an unframed freestanding wall in an empty brutalist subterranean theater. The SECOND reference gives the lighting shapes: use its broad vermilion red arcs and sharp blocky interruptions as giant pools of red light cast onto the cement floor and a distant off-white wall; no poster or lettering. Frame the whole monumental dark textile obliquely from low on the left in widescreen 16:9, with pronounced rich silver thread glints and a glowing well of negative space. The bright green ribbon and crimson projected geometries should be readable across the room. Distinct simple overlapping light, velvety texture, smoked shadows and one exact theatrical view with a very strong asymmetrical composition. Keep the two sources visually recognizable in their roles. No human, museum label, logos, words or borders. One finished image."
         }
       ]
     }

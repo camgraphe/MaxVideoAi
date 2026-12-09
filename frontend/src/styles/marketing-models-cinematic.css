@@ -96,6 +96,7 @@
 .marketing-site .model-cinematic-page .cinema-segmented button{min-height:44px;border-bottom:1px solid transparent;padding:8px 0;font-size:12px;color:var(--cinema-muted);text-align:left}
 .marketing-site .model-cinematic-page .cinema-segmented button[aria-pressed=true]{color:var(--cinema-ink);border-color:currentColor}
 .marketing-site .model-cinematic-page .cinema-compare-images{position:relative;aspect-ratio:16/9;overflow:hidden;background:#101820}
+.marketing-site .model-cinematic-page .cinema-comparison--portrait{width:min(100%,640px);margin-inline:auto}
 .marketing-site .model-cinematic-page .cinema-compare-images img{width:100%;height:100%;object-fit:contain}
 .marketing-site .model-cinematic-page .cinema-compare-after{position:absolute;inset:0}
 .marketing-site .model-cinematic-page .cinema-compare-divider{position:absolute;top:0;bottom:0;width:1px;background:#e9eff5;pointer-events:none}
@@ -1154,12 +1155,27 @@ html:has(.model-cinematic-page)::-webkit-scrollbar-thumb{background:#707b8880;bo
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "art" "copy" "proof";
   }
+  .marketing-site .model-cinematic-page .cinema-hero--image.cinema-hero--framed.cinema-hero--copy-first {
+    grid-template-areas: "copy" "art" "proof";
+  }
   .marketing-site .model-cinematic-page .cinema-hero--framed .cinema-hero-evidence {
     justify-content: flex-start;
   }
 }
 .marketing-site .model-cinematic-page .cinema-image-briefs {
   padding-block: clamp(32px, 5vw, 64px);
+}
+.marketing-site .model-cinematic-page .cinema-image-proof-gallery {padding-block:clamp(34px,5vw,68px)}
+.marketing-site .model-cinematic-page .cinema-image-proof-gallery ul {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin:24px 0 0;padding:0;list-style:none}
+.marketing-site .model-cinematic-page .cinema-image-proof-gallery a {display:block;border:1px solid var(--cinema-line);color:inherit;text-decoration:none}
+.marketing-site .model-cinematic-page .cinema-image-proof-gallery a:hover span {text-decoration:underline;text-underline-offset:4px}
+.marketing-site .model-cinematic-page .cinema-image-proof-gallery a>span {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;font-weight:600}
+.marketing-site .model-cinematic-page .cinema-image-proof-thumb {aspect-ratio:4/3;overflow:hidden;background:#171c28}
+.marketing-site .model-cinematic-page .cinema-image-proof-thumb img {display:block;width:100%;height:100%;object-fit:cover}
+.marketing-site .model-cinematic-page .cinema-image-proof-thumb--alpha img {object-fit:contain}
+.marketing-site .model-cinematic-page .cinema-image-proof-thumb--portrait img {object-position:center top}
+@media (max-width:767px) {
+ .marketing-site .model-cinematic-page .cinema-image-proof-gallery ul {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .marketing-site .model-cinematic-page .cinema-image-brief-grid {
   display: grid;

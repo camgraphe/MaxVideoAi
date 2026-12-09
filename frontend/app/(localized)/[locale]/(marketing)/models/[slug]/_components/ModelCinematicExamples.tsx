@@ -43,6 +43,21 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
     </div> : null}
     {!galleryOnly && presentation.previewFilm && presentation.previewFilm.placement !== 'create'
       ? <ModelCinematicPreviewFilm film={presentation.previewFilm} ui={ui} /> : null}
+    {examples.imageGallery && proofPanels.length ? <nav className="cinema-wrap cinema-image-proof-gallery" aria-labelledby="cinema-image-proof-title">
+      <header className="cinema-section-heading"><h2 id="cinema-image-proof-title">{examples.imageGallery.title}</h2><p>{examples.imageGallery.intro}</p></header>
+      <ul>{proofPanels.map(panel => {
+        const preview = assets.find(asset => asset.id === panel.assetIds.at(-1))!;
+        const thumbLayout = panel.layout === 'cutout' ? ' cinema-image-proof-thumb--alpha'
+          : preview.display.height > preview.display.width ? ' cinema-image-proof-thumb--portrait' : '';
+        return <li key={panel.id}><a href={`#proof-${panel.id}`}>
+          <div className={`cinema-image-proof-thumb${thumbLayout}`}>
+            <Image src={preview.display.url} width={preview.display.width} height={preview.display.height} alt=""
+              loading="lazy" sizes="(min-width: 1200px) 300px, (min-width: 768px) 25vw, 45vw" />
+          </div>
+          <span>{panel.eyebrow}<CinematicArrow direction="down" /></span>
+        </a></li>;
+      })}</ul>
+    </nav> : null}
     {proofPanels.map((panel, index) => {
       const selected = panel.assetIds.map(id => assets.find(asset => asset.id === id)!);
       const portrait = panel.layout === 'feature' && selected.length === 1 && !selected[0].editorialReview && selected[0].display.height > selected[0].display.width;
@@ -58,6 +73,7 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
               plan={examples.shotPlans?.find(plan => plan.assetId === asset.id)} />)}</div>}
         </div>
         {portrait ? <div className="cinema-portrait-inspection"><ModelCinematicDetailCrop asset={selected[0]} ui={ui} /><p className="cinema-panel-note">{panel.note}</p></div> : panel.layout !== 'edit' ? <p className="cinema-panel-note">{panel.note}</p> : null}
+        {panel.layout === 'cutout' && panel.downloadLabel ? <a href={selected[0].original.url} download className="cinema-source-link cinema-series-action">{panel.downloadLabel}<CinematicArrow direction="down" /></a> : null}
         {panel.recipe ? <Link href={imageEditorialPresetHref(presentation.content.modelSlug, panel.recipe.id, presentation.locale)}
           prefetch={false} className="cinema-button cinema-series-action" data-analytics-event="cta_click"
           data-analytics-cta-name="open_workspace" data-analytics-cta-location="model_examples"
