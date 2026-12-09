@@ -16,8 +16,8 @@ export function HealthPanel({
   flaggedRows: AdminMetrics['health']['failedByEngine30d'];
   metrics: AdminMetrics;
 }) {
+  if (!metrics.health.available) return <EmptyStateCard>Generation reliability data unavailable</EmptyStateCard>;
   const topEngine = metrics.engines[0];
-  const activationGap = Math.max(0, metrics.funnels.totalTopupUsers - metrics.funnels.convertedWithin30dUsers);
   const riskSignals: PrioritySignal[] = [
     {
       label: 'Open failure backlog',
@@ -27,15 +27,6 @@ export function HealthPanel({
         : 'No unresolved failure recorded in the selected period.',
       href: '/admin/jobs',
       tone: failedRenders ? 'warning' : 'success',
-    },
-    {
-      label: 'Activation leak',
-      value: formatNumber(activationGap),
-      helper: activationGap
-        ? 'Wallet users who still have not reached a first completed render within 30 days.'
-        : 'All wallet users in this window reached a first render within 30 days.',
-      href: '/admin/users',
-      tone: activationGap ? 'warning' : 'success',
     },
     {
       label: 'Engine concentration',
@@ -55,7 +46,7 @@ export function HealthPanel({
         <SummaryCell label="Failure rate" value={formatPercent(failureRate)} helper="Failed / completed" tone={failureRate ? 'warning' : 'success'} />
         <SummaryCell
           label="Engines impacted"
-          value={formatNumber(flaggedRows.length)}
+          value={failedRenders && !flaggedRows.length ? 'Unavailable' : formatNumber(flaggedRows.length)}
           helper="At least one unresolved failure"
           tone={flaggedRows.length ? 'warning' : 'success'}
         />
@@ -103,7 +94,7 @@ export function HealthPanel({
           </div>
         </div>
       ) : (
-        <EmptyStateCard>No unresolved failures recorded in the selected period.</EmptyStateCard>
+        <EmptyStateCard>{failedRenders ? 'Engine breakdown unavailable' : 'No unresolved failures recorded in the selected period.'}</EmptyStateCard>
       )}
     </div>
   );

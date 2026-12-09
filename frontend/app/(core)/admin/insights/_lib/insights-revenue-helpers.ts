@@ -24,18 +24,8 @@ export function buildRevenueBoardRows(comparison: AdminMetricsComparison): Reven
   const signupsCurrent = sumTimeSeries(comparison.current.signupsDaily);
   const signupsPrevious = sumTimeSeries(comparison.previous.signupsDaily);
   const { walletAvailable } = comparison;
-  const currentFlow = summarizeWalletFlow({
-    topups: comparison.current.topupsDaily,
-    grossCharges: comparison.current.chargesDaily,
-    refunds: comparison.current.refundsDaily,
-    creditReversals: comparison.current.creditReversalsDaily,
-  });
-  const previousFlow = summarizeWalletFlow({
-    topups: comparison.previous.topupsDaily,
-    grossCharges: comparison.previous.chargesDaily,
-    refunds: comparison.previous.refundsDaily,
-    creditReversals: comparison.previous.creditReversalsDaily,
-  });
+  const currentFlow = summarizeWalletFlow(comparison.current);
+  const previousFlow = summarizeWalletFlow(comparison.previous);
 
   const rows: Array<{
     label: string;
@@ -101,7 +91,7 @@ export function buildRevenueBoardRows(comparison: AdminMetricsComparison): Reven
       current: walletAvailable ? currentFlow.walletBalanceDeltaUsd : null,
       previous: walletAvailable ? previousFlow.walletBalanceDeltaUsd : null,
       formatValue: formatSignedCurrency,
-      helper: 'Top-ups plus refunds minus generation charges and payment-credit reversals',
+      helper: 'Wallet credits and wallet-funded refunds, minus wallet debits',
       dollarChange: true,
     },
     {
@@ -149,18 +139,8 @@ export function buildPulseCards(metrics: AdminMetrics, comparison: AdminMetricsC
   const activePrevious = sumTimeSeries(comparison.previous.activeAccountsDaily);
   const topupsCurrent = sumAmountSeries(comparison.current.topupsDaily);
   const topupsPrevious = sumAmountSeries(comparison.previous.topupsDaily);
-  const currentFlow = summarizeWalletFlow({
-    topups: comparison.current.topupsDaily,
-    grossCharges: comparison.current.chargesDaily,
-    refunds: comparison.current.refundsDaily,
-    creditReversals: comparison.current.creditReversalsDaily,
-  });
-  const previousFlow = summarizeWalletFlow({
-    topups: comparison.previous.topupsDaily,
-    grossCharges: comparison.previous.chargesDaily,
-    refunds: comparison.previous.refundsDaily,
-    creditReversals: comparison.previous.creditReversalsDaily,
-  });
+  const currentFlow = summarizeWalletFlow(comparison.current);
+  const previousFlow = summarizeWalletFlow(comparison.previous);
 
   const signupsPeak = findPeakTimeSeriesPoint(comparison.current.signupsDaily);
   const activePeak = findPeakTimeSeriesPoint(comparison.current.activeAccountsDaily);

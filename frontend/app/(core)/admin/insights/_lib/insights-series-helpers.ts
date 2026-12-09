@@ -247,20 +247,16 @@ export function sumAmountSeries(points: AmountSeriesPoint[]) {
 }
 
 export function summarizeWalletFlow({
-  topups,
-  grossCharges,
-  refunds,
-  creditReversals = [],
-}: {
-  topups: AmountSeriesPoint[];
-  grossCharges: AmountSeriesPoint[];
-  refunds: AmountSeriesPoint[];
-  creditReversals?: AmountSeriesPoint[];
-}) {
-  const topupTotals = sumAmountSeries(topups);
-  const grossChargeTotals = sumAmountSeries(grossCharges);
-  const refundTotals = sumAmountSeries(refunds);
-  const creditReversalTotals = sumAmountSeries(creditReversals);
+  topupsDaily,
+  chargesDaily,
+  refundsDaily,
+  creditReversalsDaily,
+  walletFunding,
+}: AdminMetricsComparison['current']) {
+  const topupTotals = sumAmountSeries(topupsDaily);
+  const grossChargeTotals = sumAmountSeries(chargesDaily);
+  const refundTotals = sumAmountSeries(refundsDaily);
+  const creditReversalTotals = sumAmountSeries(creditReversalsDaily);
   const netSpendCents = grossChargeTotals.amountCents - refundTotals.amountCents;
 
   return {
@@ -269,7 +265,9 @@ export function summarizeWalletFlow({
     refunds: refundTotals,
     creditReversals: creditReversalTotals,
     netSpendUsd: netSpendCents / 100,
-    walletBalanceDeltaUsd: (topupTotals.amountCents - netSpendCents - creditReversalTotals.amountCents) / 100,
+    walletBalanceDeltaUsd: walletFunding
+      ? (topupTotals.amountCents + walletFunding.refundCents - walletFunding.chargeCents - walletFunding.creditReversalCents) / 100
+      : null,
   };
 }
 

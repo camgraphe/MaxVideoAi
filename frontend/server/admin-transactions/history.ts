@@ -4,6 +4,8 @@ import { MILO_PACK_JOB_PREFIX, MILO_PACK_PRODUCT_KEY } from '@/lib/admin/transac
 import { adminReportingWindow } from '@/lib/admin/reporting-window';
 import { ADMIN_EXCLUDED_USER_IDS } from '@/lib/admin/exclusions';
 import { manualAdminCreditExclusionClause } from '@/server/admin-metrics/admin-topup-filter';
+import { walletFundedReceiptSql } from '@/lib/wallet-funding';
+import { ADMIN_USD_RECEIPT_SQL } from '@/server/wallet-receipt-classification';
 import {
   TransactionHistoryInputError,
   parseTransactionHistoryParams,
@@ -64,6 +66,9 @@ export async function fetchTransactionHistory(
   if (from) where.push(`r.created_at>=${bind(from)}::timestamptz`);
   const excludeAdmin = filters.report?.excludeAdmin === true;
   if (excludeAdmin) where.push(`(r.user_id IS NULL OR r.user_id::text <> ALL(${bind(ADMIN_EXCLUDED_USER_IDS)}::text[]))`);
+  if (filters.report?.walletOnly) {
+    where.push(`r.type IN ('topup', 'charge', 'refund') AND ${ADMIN_USD_RECEIPT_SQL} AND ${walletFundedReceiptSql('r')}`);
+  }
   if (filters.type === 'attention')
     where.push(
       `((r.job_id IS NOT NULL AND COALESCE(to_jsonb(r) ->> 'billing_product_key', '') <> '${MILO_PACK_PRODUCT_KEY}' AND r.job_id NOT LIKE '${MILO_PACK_JOB_PREFIX}%' AND j.status IS NULL AND j.payment_status IS NULL AND j.engine_label IS NULL AND j.video_url IS NULL) OR (r.type='charge' AND r.amount_cents<=0))`,

@@ -1,8 +1,10 @@
 import { applicationJobSql } from '@/server/app-job-origin';
-import { CREDIT_REVERSAL_SQL, RENDER_CHARGE_SQL } from '@/server/wallet-receipt-classification';
+import { ADMIN_USD_RECEIPT_SQL, CREDIT_REVERSAL_SQL, RENDER_CHARGE_SQL } from '@/server/wallet-receipt-classification';
+import { STRIPE_TOPUP_PAYMENT_JOIN } from '@/server/admin-transactions/payment-evidence';
 import { isDatabaseConfigured, query } from '@/lib/db';
 import { ensureBillingSchema } from '@/lib/schema';
 import { ADMIN_TIME_ZONE } from '@/lib/admin/reporting-window';
+import { WALLET_FUNDED_RECEIPT_SQL } from '@/lib/wallet-funding';
 import { manualAdminCreditExclusionClause } from '@/server/admin-metrics/admin-topup-filter';
 import { readAdminRegistrations, selectAdminRegistrations } from '@/server/admin-registrations';
 import type { AdminMetricsComparison, MetricsRange } from '@/lib/admin/types';
@@ -39,6 +41,9 @@ type ReceiptRow = Omit<ReceiptFlowRow, 'bucket'> & {
   topup_cents: string;
   credit_reversal_count: string;
   credit_reversal_cents: string;
+  wallet_charge_cents: string;
+  wallet_refund_cents: string;
+  wallet_credit_reversal_cents: string;
 };
 
 const REPORTING_WINDOWS = `
@@ -91,6 +96,11 @@ export async function fetchAdminMetricsComparison(
         amount_cents: row.credit_reversal_cents,
       }))), buckets) : [],
       refundsDaily: wallet ? fillAmountSeries(refunds, buckets) : [],
+      walletFunding: wallet ? receiptDays.reduce((totals, row) => ({
+        chargeCents: totals.chargeCents + coerceNumber(row.wallet_charge_cents),
+        refundCents: totals.refundCents + coerceNumber(row.wallet_refund_cents),
+        creditReversalCents: totals.creditReversalCents + coerceNumber(row.wallet_credit_reversal_cents),
+      }), { chargeCents: 0, refundCents: 0, creditReversalCents: 0 }) : null,
       stripePayments: wallet?.flatMap((row) => row.bucket === null && row.payment_currency ? [{
         currency: row.payment_currency,
         count: coerceNumber(row.payment_count),
@@ -141,26 +151,21 @@ async function readComparisonRows(
     `, [...params, range.days]),
     readMetricRows<ReceiptRow>('wallet', `
       ${REPORTING_WINDOWS}, scoped_receipts AS (
-        SELECT w.period, ${bucket} AS bucket, type, amount_cents, metadata,
-          type = 'topup' AND (stripe_payment_intent_id IS NOT NULL OR stripe_charge_id IS NOT NULL)
-            AND COALESCE(metadata ->> 'stripe_livemode', '') <> 'false' AS stripe_topup
+        SELECT w.period, ${bucket} AS bucket, r.type, r.amount_cents, r.metadata,
+          ${WALLET_FUNDED_RECEIPT_SQL} AS wallet_funded,
+          stripe_payment.recorded AS stripe_topup,
+          stripe_payment.amount_cents AS paid_cents,
+          stripe_payment.currency AS payment_currency
         FROM reporting_windows w
         JOIN app_receipts r ON r.created_at >= w.starts_at AND r.created_at < w.ends_at
+        ${STRIPE_TOPUP_PAYMENT_JOIN}
         WHERE type IN ('topup', 'charge', 'refund') ${excludeManualTopupsClause}
+          AND ${ADMIN_USD_RECEIPT_SQL}
           AND (user_id IS NULL OR user_id <> ALL($3::text[]))
-      ), payment_details AS (
-        SELECT *,
-          CASE WHEN stripe_topup
-            AND metadata ->> 'settlement_currency' ~ '^[A-Za-z]{3}$'
-            AND metadata ->> 'settlement_amount_cents' ~ '^[1-9][0-9]{0,13}$'
-            THEN UPPER(metadata ->> 'settlement_currency')
-          END AS payment_currency
-        FROM scoped_receipts
       )
       SELECT period, bucket, payment_currency,
         COUNT(*) FILTER (WHERE payment_currency IS NOT NULL)::bigint AS payment_count,
-        COALESCE(SUM(CASE WHEN payment_currency IS NOT NULL
-          THEN (metadata ->> 'settlement_amount_cents')::bigint END), 0)::bigint AS payment_cents,
+        COALESCE(SUM(paid_cents), 0)::bigint AS payment_cents,
         COUNT(*) FILTER (WHERE stripe_topup AND payment_currency IS NULL)::bigint AS missing_payment_count,
         COUNT(*) FILTER (WHERE type = 'topup')::bigint AS topup_count,
         COALESCE(SUM(amount_cents) FILTER (WHERE type = 'topup'), 0)::bigint AS topup_cents,
@@ -169,8 +174,11 @@ async function readComparisonRows(
         COUNT(*) FILTER (WHERE type = 'charge' AND ${CREDIT_REVERSAL_SQL})::bigint AS credit_reversal_count,
         COALESCE(SUM(amount_cents) FILTER (WHERE type = 'charge' AND ${CREDIT_REVERSAL_SQL}), 0)::bigint AS credit_reversal_cents,
         COUNT(*) FILTER (WHERE type = 'refund')::bigint AS refund_count,
-        COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents
-      FROM payment_details
+        COALESCE(SUM(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refund_cents,
+        COALESCE(SUM(amount_cents) FILTER (WHERE wallet_funded AND ${RENDER_CHARGE_SQL}), 0)::bigint AS wallet_charge_cents,
+        COALESCE(SUM(amount_cents) FILTER (WHERE wallet_funded AND type = 'refund'), 0)::bigint AS wallet_refund_cents,
+        COALESCE(SUM(amount_cents) FILTER (WHERE wallet_funded AND type = 'charge' AND ${CREDIT_REVERSAL_SQL}), 0)::bigint AS wallet_credit_reversal_cents
+      FROM scoped_receipts
       GROUP BY GROUPING SETS ((period, bucket), (period, payment_currency))
     `, params),
   ]);

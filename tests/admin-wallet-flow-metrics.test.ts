@@ -61,6 +61,7 @@ const metrics = {
     whalesTop10: [],
   },
   health: {
+    available: true,
     failedRenders30d: 0,
     failedRendersRate30d: 0,
     failedByEngine30d: [],
@@ -78,6 +79,8 @@ const comparison = {
     topupsDaily: [{ date: currentDate, count: 1, amountCents: 10_000 }],
     chargesDaily: [{ date: currentDate, count: 2, amountCents: 15_000 }],
     refundsDaily: [{ date: currentDate, count: 1, amountCents: 10_000 }],
+    creditReversalsDaily: [],
+    walletFunding: { chargeCents: 15_000, refundCents: 10_000, creditReversalCents: 0 },
   },
   previous: {
     signupsDaily: [{ date: previousDate, value: 1 }],
@@ -86,6 +89,8 @@ const comparison = {
     topupsDaily: [{ date: previousDate, count: 1, amountCents: 8_000 }],
     chargesDaily: [{ date: previousDate, count: 2, amountCents: 10_000 }],
     refundsDaily: [{ date: previousDate, count: 1, amountCents: 4_000 }],
+    creditReversalsDaily: [],
+    walletFunding: { chargeCents: 10_000, refundCents: 4_000, creditReversalCents: 0 },
   },
 } as unknown as AdminMetricsComparison;
 
@@ -120,8 +125,16 @@ test('admin insights distinguish gross charges, refunds, net spend, and wallet b
 test('payment-credit reversals reduce wallet deltas without changing render spend in either window', () => {
   const withReversals = {
     ...comparison,
-    current: { ...comparison.current, creditReversalsDaily: [{ date: currentDate, count: 1, amountCents: 500 }] },
-    previous: { ...comparison.previous, creditReversalsDaily: [{ date: previousDate, count: 1, amountCents: 200 }] },
+    current: {
+      ...comparison.current,
+      creditReversalsDaily: [{ date: currentDate, count: 1, amountCents: 500 }],
+      walletFunding: { chargeCents: 15_000, refundCents: 10_000, creditReversalCents: 500 },
+    },
+    previous: {
+      ...comparison.previous,
+      creditReversalsDaily: [{ date: previousDate, count: 1, amountCents: 200 }],
+      walletFunding: { chargeCents: 10_000, refundCents: 4_000, creditReversalCents: 200 },
+    },
   };
   const executive = new Map(buildExecutiveMetrics(metrics, withReversals, '24 hours').map(item => [item.label, item]));
   assert.equal(executive.get('Net render spend')?.value, '$50');
@@ -134,8 +147,16 @@ test('payment-credit reversals reduce wallet deltas without changing render spen
 test('wallet balance comparisons show cents and a dollar change across zero', () => {
   const withFractionalCharges = {
     ...comparison,
-    current: { ...comparison.current, chargesDaily: [{ date: currentDate, count: 1, amountCents: 15_129 }] },
-    previous: { ...comparison.previous, chargesDaily: [{ date: previousDate, count: 1, amountCents: 12_198 }] },
+    current: {
+      ...comparison.current,
+      chargesDaily: [{ date: currentDate, count: 1, amountCents: 15_129 }],
+      walletFunding: { chargeCents: 15_129, refundCents: 10_000, creditReversalCents: 0 },
+    },
+    previous: {
+      ...comparison.previous,
+      chargesDaily: [{ date: previousDate, count: 1, amountCents: 12_198 }],
+      walletFunding: { chargeCents: 12_198, refundCents: 4_000, creditReversalCents: 0 },
+    },
   };
   const board = new Map(buildRevenueBoardRows(withFractionalCharges).map(row => [row.label, row]));
   assert.equal(board.get('Gross render charges')?.current, '$151.29');

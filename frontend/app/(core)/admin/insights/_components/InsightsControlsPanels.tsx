@@ -36,7 +36,7 @@ export function InsightsControls({ current, days, excludeAdmin, focus, grain, co
       focus,
       grain: range === 'today' || range === '24h' || range === '7d' ? 'daily' : overrides.grain ?? grain,
       compare: overrides.compare ?? compare,
-      asOf: range === current ? asOf : undefined,
+      asOf,
     });
   };
 
@@ -62,6 +62,7 @@ export function InsightsControls({ current, days, excludeAdmin, focus, grain, co
             <input type="hidden" name="range" value="custom" />
             <input type="hidden" name="excludeAdmin" value={excludeAdmin ? '1' : '0'} />
             <input type="hidden" name="focus" value={focus} />
+            {asOf ? <input type="hidden" name="asOf" value={asOf} /> : null}
             {grain !== 'daily' ? <input type="hidden" name="grain" value={grain} /> : null}
             {!compare ? <input type="hidden" name="compare" value="0" /> : null}
             <label htmlFor="insights-custom-days" className="block text-sm font-medium text-text-primary">Last number of days</label>

@@ -68,6 +68,7 @@ export type BehaviorMetrics = {
 };
 
 export type HealthMetrics = {
+  available: boolean;
   failedRenders30d: number;
   failedRendersRate30d: number;
   failedByEngine30d: FailedEngineStat[];
@@ -112,6 +113,7 @@ type AdminMetricsPeriod = {
   chargesDaily: AmountSeriesPoint[];
   creditReversalsDaily: AmountSeriesPoint[];
   refundsDaily: AmountSeriesPoint[];
+  walletFunding: { chargeCents: number; refundCents: number; creditReversalCents: number } | null;
   stripePayments: { currency: string; count: number; amountCents: number }[];
   stripePaymentsMissingAmount: number;
 };

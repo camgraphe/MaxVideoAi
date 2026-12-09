@@ -82,7 +82,8 @@ export function formatCurrency(amount: number, options?: { precise?: boolean }) 
   return currencyFormatter.format(amount);
 }
 
-export function formatSignedCurrency(amount: number) {
+export function formatSignedCurrency(amount: number | null) {
+  if (amount === null) return 'Unavailable';
   if (!Number.isFinite(amount)) {
     return '$0';
   }

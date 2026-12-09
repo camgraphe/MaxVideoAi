@@ -29,6 +29,7 @@ test('7-day totals preserve counts and alignment including a partial final bucke
   assert.deepEqual(groups.map((point) => point.date), [points[1].date, points[8].date, points[15].date]);
   assert.deepEqual(groups.map((point) => point.bucketDays), [2, 7, 7]);
   assert.equal(groups.reduce((sum, point) => sum + point.value, 0), points.reduce((sum, point) => sum + point.value, 0));
+  assert.deepEqual(aggregateChartPoints(points, 'weekly', [1, 3, 2]).map(point => point.value), [1, 3, 2]);
   assert.equal(aggregateChartPoints(points, 'daily'), points);
   assert.deepEqual(chartLabelIndices(30), [0, 7, 15, 22, 29]);
   assert.deepEqual(chartLabelIndices(30, 3), [0, 15, 29]);

@@ -14,12 +14,16 @@ test('insights charts keep period, granularity and display choices usable', asyn
   await expect(page.getByRole('img', { name: /Signups per day/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Stripe payments by currency' })).toBeVisible();
   await expect(page.getByText('Wallet balance change', { exact: true })).toBeVisible();
+  const receiptsLink = page.getByRole('link', { name: 'View top-up receipts' });
+  const reportCutoff = new URL((await receiptsLink.getAttribute('href'))!, page.url()).searchParams.get('to');
+  expect(reportCutoff).toBeTruthy();
 
   await mkdir(evidenceDir, { recursive: true });
   await page.screenshot({ path: `${evidenceDir}/admin-insights-desktop.png` });
 
   await page.getByRole('link', { name: 'Last 24 hours', exact: true }).click();
   await expect(page).toHaveURL(/range=24h/);
+  expect(new URL(page.url()).searchParams.get('asOf')).toBe(reportCutoff);
   await expect(page.getByText(/\d{2}:\d{2} – .*\d{2}:\d{2} · Europe\/Madrid/)).toBeVisible();
   await expect(page.getByRole('img', { name: /Signups over the last 24 hours/ })).toBeVisible();
   await expect(page.getByText('The point marks the end of the 24-hour window.', { exact: false })).toBeVisible();
@@ -28,6 +32,7 @@ test('insights charts keep period, granularity and display choices usable', asyn
   await page.getByLabel('Last number of days').fill('45');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page).toHaveURL(/range=custom.*days=45/);
+  expect(new URL(page.url()).searchParams.get('asOf')).toBe(reportCutoff);
   await expect(page.getByText('Across 45 days', { exact: true })).toBeVisible();
   await page.waitForLoadState('networkidle');
 
@@ -58,12 +63,13 @@ test('insights charts keep period, granularity and display choices usable', asyn
   await page.screenshot({ path: `${evidenceDir}/admin-insights-mobile.png`, fullPage: true });
   const width = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
   expect(width.content).toBeLessThanOrEqual(width.viewport);
-  await page.getByRole('link', { name: 'View top-up receipts' }).click();
+  await receiptsLink.click();
   await expect(page.getByRole('heading', { name: 'Transactions', exact: true })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Transaction period' })).toHaveValue('report');
   await expect(page.getByRole('button', { name: 'Top-ups', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const transactionFilters = new URL(page.url()).searchParams;
   expect(transactionFilters.get('to')).toBe(chartCutoff);
   expect(transactionFilters.get('excludeAdmin')).toBe('1');
+  expect(transactionFilters.get('funding')).toBe('wallet');
   assertNoClientErrors(errors);
 });

@@ -26,14 +26,17 @@ test('Insights shares rolling 24-hour bounds and Madrid calendar days across its
         ('customer', 'topup', 700, '2026-03-29T21:59:59.999Z'),
         ('customer', 'topup', 800, '2026-03-29T22:00:00Z'),
         ('customer', 'topup', 900, '2026-03-29T22:30:00Z');
-      UPDATE app_receipts SET stripe_payment_intent_id = 'pi_legacy_eur',
-        metadata = '{"settlement_currency":"EUR","settlement_amount_cents":660}'
+      UPDATE app_receipts SET stripe_checkout_session_id = 'cs_live_legacy_eur',
+        original_currency = 'EUR', original_amount_cents = 660,
+        metadata = '{"settlement_amount_cents":999}'
         WHERE amount_cents = 600;
       UPDATE app_receipts SET stripe_payment_intent_id = 'pi_live_usd',
         metadata = '{"stripe_livemode":true,"settlement_currency":"USD","settlement_amount_cents":765}'
         WHERE amount_cents = 700;
       UPDATE app_receipts SET stripe_payment_intent_id = 'pi_unknown_settlement'
         WHERE amount_cents = 800;
+      UPDATE app_receipts SET metadata = '{"sessionId":"cs_test_historical","settlement_currency":"EUR","settlement_amount_cents":500}'
+        WHERE amount_cents = 500;
       INSERT INTO profiles (id, created_at, synced_from_supabase)
         SELECT 'user-' || id, created_at, true FROM app_receipts;
       INSERT INTO app_jobs (job_id, user_id, engine_id, engine_label, duration_sec, prompt, thumb_url, status, created_at)
@@ -105,6 +108,7 @@ test('Insights shares rolling 24-hour bounds and Madrid calendar days across its
       { currency: 'USD', count: 1, amountCents: 765 },
     ]);
     assert.equal(calendarComparison.current.stripePaymentsMissingAmount, 1);
+    assert.deepEqual(rollingComparison.current.stripePayments, calendarComparison.current.stripePayments);
     assert.equal(calendar.health.failedRenders30d, 0);
 
     const unavailable = await fetchAdminMetrics('24h', { now, registrations: Promise.resolve(null) });
@@ -125,6 +129,10 @@ test('Insights shares rolling 24-hour bounds and Madrid calendar days across its
     const activation = await fetchAdminMetrics('24h', { now, registrations });
     assert.equal(activation.funnels.missedActivationWithin30dUsers, 1);
     assert.equal(activation.funnels.totalTopupUsers, 4, 'the report cohort ends at its cutoff');
+
+    await db.pool.query('ALTER TABLE app_jobs RENAME COLUMN payment_status TO unavailable_payment_status');
+    const healthUnavailable = await fetchAdminMetrics('24h', { now, registrations });
+    assert.equal(healthUnavailable.health.available, false);
 
     await db.pool.query('ALTER TABLE app_jobs RENAME TO unavailable_jobs');
     const jobsUnavailable = await fetchAdminMetricsComparison('24h', { now, registrations });

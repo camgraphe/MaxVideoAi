@@ -331,6 +331,7 @@ export function buildEmptyMetrics(range: MetricsRange): AdminMetrics {
       whalesTop10: [],
     },
     health: {
+      available: false,
       failedRenders30d: 0,
       failedRendersRate30d: 0,
       failedByEngine30d: [],

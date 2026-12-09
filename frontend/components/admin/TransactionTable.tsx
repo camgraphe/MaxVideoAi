@@ -242,6 +242,12 @@ export function AdminTransactionTable({
                 <dt className="text-xs text-text-secondary">Entry</dt>
                 <dd>{TYPE_LABEL[selected.type]}</dd>
               </div>
+              {selected.stripePayment ? (
+                <div>
+                  <dt className="text-xs text-text-secondary">Stripe payment</dt>
+                  <dd>{formatCurrency(selected.stripePayment.amountCents, selected.stripePayment.currency)}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt className="text-xs text-text-secondary">Recorded · Europe/Madrid</dt>
                 <dd>{formatDate(selected.createdAt)}</dd>
@@ -390,6 +396,11 @@ function TransactionAmount({ row }: { row: AdminTransactionRecord }) {
         <span>{formatCurrency(row.amountCents, row.currency)}</span>
         <TransactionSourceBadge row={row} />
       </div>
+      {row.stripePayment ? (
+        <p className="mt-0.5 whitespace-normal text-xs font-normal text-text-secondary">
+          Stripe {formatCurrency(row.stripePayment.amountCents, row.stripePayment.currency)}
+        </p>
+      ) : null}
       {model || duration ? (
         <div className="mt-0.5 flex max-w-[180px] items-center gap-1 text-xs font-normal text-text-secondary">
           {model ? (

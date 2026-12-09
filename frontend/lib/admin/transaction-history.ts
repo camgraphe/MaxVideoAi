@@ -5,7 +5,7 @@ import { resolveExcludeAdminParam } from './exclusions';
 export class TransactionHistoryInputError extends Error {}
 export type TransactionFilter = 'all' | 'attention' | AdminTransactionRecord['type'];
 export type TransactionPeriod = 'today' | '24h' | 'all' | 'report';
-type TransactionReportWindow = { from: string; to: string; excludeAdmin: boolean };
+type TransactionReportWindow = { from: string; to: string; excludeAdmin: boolean; walletOnly?: boolean };
 export type TransactionHistoryQuery = {
   query: string;
   type: TransactionFilter;
@@ -39,6 +39,7 @@ export function parseTransactionHistoryParams(params: URLSearchParams): Transact
       from: from.toISOString(),
       to: to.toISOString(),
       excludeAdmin: resolveExcludeAdminParam(params.get('excludeAdmin') ?? undefined),
+      ...(params.get('funding') === 'wallet' ? { walletOnly: true } : {}),
     };
   }
   return {
@@ -62,11 +63,12 @@ export function transactionHistoryParams(query: TransactionHistoryQuery) {
     params.set('from', query.report.from);
     params.set('to', query.report.to);
     params.set('excludeAdmin', query.report.excludeAdmin ? '1' : '0');
+    if (query.report.walletOnly) params.set('funding', 'wallet');
   }
   return params;
 }
 
-export function buildAdminTransactionReportHref(
+export function buildAdminWalletReportHref(
   window: { from: string; to: string },
   excludeAdmin: boolean,
   type: TransactionFilter = 'all',
@@ -76,7 +78,7 @@ export function buildAdminTransactionReportHref(
     type,
     limit: 50,
     period: 'report',
-    report: { from: window.from, to: window.to, excludeAdmin },
+    report: { from: window.from, to: window.to, excludeAdmin, walletOnly: true },
   });
   return `/admin/transactions?${params}`;
 }

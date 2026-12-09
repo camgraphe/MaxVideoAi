@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { formatAdminReportingTime } from '@/lib/admin/reporting-window';
 import type { AdminMetrics, AdminMetricsComparison } from '@/lib/admin/types';
-import { buildAdminTransactionReportHref } from '@/lib/admin/transaction-history';
+import { buildAdminWalletReportHref } from '@/lib/admin/transaction-history';
 import { type AdminStatColumn, AdminStatTable } from '@/components/admin-system/surfaces/AdminStatTable';
 import type { FunnelStep, LedgerRow, RevenueBoardRow, SmallStat } from '../_lib/insights-types';
 import {
@@ -89,7 +89,7 @@ export function StripePaymentsPanel({ comparison, excludeAdmin }: { comparison: 
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h3 id="insights-stripe-payments" className="text-sm font-semibold text-text-primary">Stripe payments by currency</h3>
         <Link
-          href={buildAdminTransactionReportHref(comparison.range, excludeAdmin, 'topup')}
+          href={buildAdminWalletReportHref(comparison.range, excludeAdmin, 'topup')}
           prefetch={false}
           className="text-xs font-medium text-brand hover:underline"
         >

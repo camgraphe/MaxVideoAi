@@ -69,6 +69,7 @@ export function buildHealthMetrics(healthRows: HealthRow[], failedByEngineRows: 
   const totalFailuresConsidered = coerceNumber(healthRows[0]?.total_count ?? 0);
 
   return {
+    available: healthRows.length > 0,
     failedRenders30d: failedCount,
     failedRendersRate30d: totalFailuresConsidered ? failedCount / totalFailuresConsidered : 0,
     failedByEngine30d: mapFailedEngineRows(failedByEngineRows),

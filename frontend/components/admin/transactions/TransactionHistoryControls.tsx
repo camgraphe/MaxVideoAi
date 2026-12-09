@@ -87,7 +87,7 @@ export function TransactionHistoryControls({ filters: current, nextCursor, pendi
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-text-secondary">
         <p>
           {current.report
-            ? `${formatAdminReportingTime(current.report.from)} – ${formatAdminReportingTime(current.report.to)} · ${ADMIN_TIME_ZONE} · Internal activity ${current.report.excludeAdmin ? 'excluded' : 'included'}.`
+            ? `${formatAdminReportingTime(current.report.from)} – ${formatAdminReportingTime(current.report.to)} · ${ADMIN_TIME_ZONE}${current.report.walletOnly ? ' · USD wallet' : ''} · Internal activity ${current.report.excludeAdmin ? 'excluded' : 'included'}.`
             : `Filters search the full ledger · ${ADMIN_TIME_ZONE}.`}{' '}
           <Link className="text-brand" href="/admin/users">
             Find an account by email
