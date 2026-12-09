@@ -169,8 +169,19 @@ test.describe('admin smoke', () => {
     await page.getByRole('button', { name: 'Apply', exact: true }).click();
     await expect(page).toHaveURL(/\/admin\?range=today&excludeAdmin=0$/);
 
+    const accountsHref = await page.getByRole('link', { name: 'View accounts in period' }).getAttribute('href');
+    const accountsUrl = new URL(accountsHref ?? '', page.url());
+    const cutoff = accountsUrl.searchParams.get('to');
+    expect(cutoff).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(accountsUrl.searchParams.get('excludeAdmin')).toBe('0');
+
     await page.getByLabel('Overview views').getByRole('link', { name: 'Insights' }).click();
-    await expect(page).toHaveURL(/\/admin\/insights\?excludeAdmin=0$/);
+    await expect(page).toHaveURL((url) =>
+      url.pathname === '/admin/insights' &&
+      url.searchParams.get('range') === 'today' &&
+      url.searchParams.get('asOf') === cutoff &&
+      url.searchParams.get('excludeAdmin') === '0'
+    );
     await expect(page.getByRole('link', { name: 'Include internal activity' })).toBeVisible();
   });
 
