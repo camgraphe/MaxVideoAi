@@ -1577,6 +1577,23 @@
       }
     },
     {
+      "modelSlug": "nano-banana-3",
+      "sources": [
+        "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3"
+      ],
+      "keySpecs": {
+        "textToImage": "Supported",
+        "imageToImage": "Supported",
+        "imageReferences": "Up to 14 ordered references for edit workflows",
+        "maxResolution": "4K",
+        "outputFormats": [
+          "JPEG",
+          "Transparent PNG"
+        ],
+        "releaseDate": "Dec 2026"
+      }
+    },
+    {
       "modelSlug": "nano-banana-pro",
       "sources": [
         "https://blog.google/innovation-and-ai/products/google-ai-updates-november-2025/"

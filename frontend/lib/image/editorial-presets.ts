@@ -1,11 +1,13 @@
 import klingImageRecipes from '../../config/model-kling-image-4-recipes.json';
 import startFrames from '../../config/model-cinematic-start-frames.json';
 import { listSeedreamEditorialImages } from '../seedream-editorial-images';
+import { listNanoBanana3EditorialImages } from '../nano-banana-3-editorial-images';
 import type { PublicModelQuoteInput } from '../pricing-public-model-contract';
 
 /** Public examples are selected by ID, never by caller-supplied prompts or reference URLs. */
 export function getImageEditorialPreset(engineId: string, exampleId: string, origin = 'https://maxvideoai.com') {
-  const images = listSeedreamEditorialImages(engineId);
+  const nanoBanana3Images = listNanoBanana3EditorialImages(engineId);
+  const images = nanoBanana3Images.length ? nanoBanana3Images : listSeedreamEditorialImages(engineId);
   const image = images.find(item => item.id === exampleId);
   if (image) {
     const source = images.find(item => item.id === image.sourceImageId);

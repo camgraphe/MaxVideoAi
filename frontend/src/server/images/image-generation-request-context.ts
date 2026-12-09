@@ -1,5 +1,8 @@
 import { assertKlingImageV4OutputCount, isKlingImageV4EngineId, KLING_IMAGE_V4_PROMPT_MAX_CHARS } from '@/lib/image/kling-image-v4';
 import { NANO21_ENGINE_ID, assertNano21UnsupportedFields } from '@/lib/nano-banana-2-1';
+import {
+  NANO_BANANA_3_ENGINE_ID, assertNanoBanana3Scenario, assertNanoBanana3UnsupportedFields, normalizeNanoBanana3Settings,
+} from '@/lib/image/nano-banana-3';
 import { isGptImage26EngineId, normalizeGptImage26Settings } from '@/lib/image/gptImage26';
 import { listFalEngines, type FalEngineEntry } from '@/config/falEngines';
 import type {
@@ -50,6 +53,19 @@ export function resolveImageGenerationRequestContext(
     if (!engineEntry.surfaces.app.enabled) fail(mode,'engine_unavailable','Image engine unavailable.',503);
     try { assertNano21UnsupportedFields(body as unknown as Record<string, unknown>); }
     catch (error) { fail(mode, 'invalid_parameter', error instanceof Error ? error.message : 'Unsupported image setting.', 400); }
+  }
+  if (engineEntry.id === NANO_BANANA_3_ENGINE_ID) {
+    if (!engineEntry.surfaces.app.enabled) fail(mode, 'engine_unavailable', 'Image engine unavailable.', 503);
+    try {
+      assertNanoBanana3UnsupportedFields(body);
+      normalizeNanoBanana3Settings(body);
+      assertNanoBanana3Scenario({
+        mode, prompt: body.prompt, outputCount: body.numImages, aspectRatio: body.aspectRatio,
+        referenceImageCount: (body.imageUrls?.length ?? 0) + (body.characterReferences?.length ?? 0),
+      });
+    } catch (error) {
+      fail(mode, 'invalid_parameter', error instanceof Error ? error.message : 'Unsupported Nano Banana 3 scenario.', 400);
+    }
   }
   const modeConfig = engineEntry.modes.find((entry) => entry.mode === mode);
   if (!modeConfig?.falModelId) {

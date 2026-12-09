@@ -1,6 +1,7 @@
 import { isHappyWanEngineId, HAPPYWAN_REFERENCE_LIMITS } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
+import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
 import { videoOperationTariffContexts } from '@/lib/pricing-audit/video-operation-tariff-inventory';
 import { operationContinuousTariffBounds } from './video-operation-continuous-tariff';
@@ -196,6 +197,20 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
     } catch { return null; }
   }
   if (isGptImage26EngineId(model.id)) return resolveGpt26PublicScenario(input);
+  if (model.id === NANO_BANANA_3_ENGINE_ID) {
+    const engine = getFalEngineById(model.id)?.engine;
+    const { mode, resolution } = input;
+    if (!engine || (mode !== 't2i' && mode !== 'i2i') || input.durationSec !== 1 ||
+        input.audio || input.voiceControl || input.hdr || input.exrExport || input.hasVideoInput ||
+        [input.quality, input.customImageSize, input.durationOption, input.inputVideoDurationSec,
+          input.inputAudioDurationSec, input.inheritedDurationSec, input.referenceTokenBudget].some(value => value !== undefined)) return null;
+    try {
+      return buildManualTariffCoverageScenario({
+        engine, mode, durationSec: 1, resolution, aspectRatio: input.aspectRatio,
+        referenceImageCount: input.referenceImageCount ?? (mode === 'i2i' ? 1 : 0),
+      }, `${model.id}:${mode}:${resolution}`);
+    } catch { return null; }
+  }
   // The H3 starting frame is part of i2v. Only ref2v bills additional references.
   const h3BaseMode = model.id === 'minimax-h3' && (input.mode === 't2v' || input.mode === 'i2v');
   if (h3BaseMode && (input.hasVideoInput || input.inputVideoDurationSec !== undefined)) return null;

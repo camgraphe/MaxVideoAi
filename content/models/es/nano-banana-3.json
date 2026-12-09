@@ -1,0 +1,394 @@
+{
+  "marketingName": "Nano Banana 3",
+  "versionLabel": "3",
+  "seo": {
+    "title": "Nano Banana 3 para generar y editar imágenes",
+    "description": "Prueba Nano Banana 3 en MaxVideoAI. Crea una foto de producto, cambia el color del envase, localiza un anuncio o exporta un PNG transparente."
+  },
+  "overview": "Crea la foto principal, adáptala a redes, cambia el color del envase o recorta el producto para incorporarlo a tus diseños.",
+  "hero": {
+    "title": "Nano Banana 3",
+    "intro": "Un producto, cuatro piezas de campaña.",
+    "badge": "1K · 2K · 4K",
+    "ctaPrimary": {
+      "label": "Crear con Nano Banana 3",
+      "href": "/app/image?engine=nano-banana-3"
+    }
+  },
+  "tips": {
+    "title": "Concreta el encargo",
+    "items": [
+      "Identifica el objeto y la parte exacta que quieres cambiar. Describe la composición, el texto y la luz que deben conservarse.",
+      "Para un recorte, elige el fondo transparente. Para un anuncio, escribe el titular entre comillas e indica dónde debe aparecer."
+    ]
+  },
+  "pricingNotes": [
+    "Elige 1K, 2K o 4K. El espacio de imágenes muestra el precio vigente antes de generar."
+  ],
+  "decision": {
+    "modelSlug": "nano-banana-3",
+    "hero": {
+      "eyebrow": "MODELO DE IMAGEN DE GOOGLE",
+      "title": "Nano Banana 3",
+      "subtitle": "Un producto, cuatro piezas de campaña.",
+      "subtitleHighlights": [
+        "cuatro piezas de campaña"
+      ],
+      "paragraph": "Crea la foto principal, adáptala a redes, cambia el color del envase o recorta el producto para incorporarlo a tus diseños.",
+      "primaryCta": {
+        "label": "Crear con Nano Banana 3",
+        "href": "/app/image?engine=nano-banana-3"
+      },
+      "secondaryCta": {
+        "label": "Ver precios",
+        "href": "/es/precios"
+      },
+      "quickLinks": [
+        {
+          "label": "Ver las especificaciones",
+          "href": "#specs"
+        }
+      ]
+    },
+    "media": {
+      "caption": "NACRE 03 sobre fondo azul noche",
+      "description": "Ejemplos generados con Nano Banana 3 mediante Google Vertex AI el 9 de diciembre de 2026. NACRE 03 es un producto ficticio.",
+      "renderLabel": "Ver imagen",
+      "badges": [
+        "1K · 16:9",
+        "Google Vertex AI"
+      ],
+      "altContext": "NACRE 03 sobre fondo azul noche"
+    },
+    "features": [
+      {
+        "title": "Foto de producto",
+        "body": "Describe el producto e indica el texto de la etiqueta, el material, la luz y cuánto espacio dejas para el titular.",
+        "tone": "quality"
+      },
+      {
+        "title": "Variante de color",
+        "body": "Adjunta la foto principal y cambia el frasco de azul cobalto a ámbar. El encargo conserva la etiqueta, el tapón, el encuadre y la base de piedra.",
+        "tone": "reference"
+      },
+      {
+        "title": "Anuncio social",
+        "body": "Encuadra el producto en formato 4:5 para una publicación patrocinada. Coloca el titular francés en el tercio superior, por encima del frasco.",
+        "tone": "continuity"
+      },
+      {
+        "title": "PNG transparente",
+        "body": "Recorta el frasco para reutilizarlo en un catálogo, banner o cuadrícula de productos. Revisa los bordes y la transparencia antes de colocarlo.",
+        "tone": "quality"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Explorar Nano Banana 2.1",
+        "body": "Descubre la versión anterior y sus ejemplos de retrato, escenarios e ilustraciones.",
+        "cta": {
+          "label": "Explorar Nano Banana 2.1",
+          "href": "/es/modelos/nano-banana-2-1"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Empieza por la imagen principal",
+        "body": "Describe el producto e indica el texto de la etiqueta, el material, la luz y cuánto espacio dejas para el titular."
+      },
+      {
+        "title": "Prueba otro color del envase",
+        "body": "Adjunta la foto principal y cambia el frasco de azul cobalto a ámbar. El encargo conserva la etiqueta, el tapón, el encuadre y la base de piedra."
+      },
+      {
+        "title": "Adapta la foto a un anuncio localizado",
+        "body": "Encuadra el producto en formato 4:5 para una publicación patrocinada. Coloca el titular francés en el tercio superior, por encima del frasco."
+      },
+      {
+        "title": "Aísla el producto para maquetarlo",
+        "body": "Recorta el frasco para reutilizarlo en un catálogo, banner o cuadrícula de productos. Revisa los bordes y la transparencia antes de colocarlo."
+      }
+    ],
+    "pricingCopy": {
+      "title": "Precio por imagen",
+      "subtitle": "Elige 1K, 2K o 4K. El espacio de imágenes muestra el precio vigente antes de generar.",
+      "footnote": "Elige 1K, 2K o 4K. El espacio de imágenes muestra el precio vigente antes de generar.",
+      "ctaLabel": "Ver precios",
+      "ctaHref": "/es/precios",
+      "maxDurationNote": "4K"
+    },
+    "meta": {
+      "title": "Nano Banana 3 para generar y editar imágenes",
+      "description": "Prueba Nano Banana 3 en MaxVideoAI. Crea una foto de producto, cambia el color del envase, localiza un anuncio o exporta un PNG transparente."
+    }
+  },
+  "examples": {
+    "modelSlug": "nano-banana-3",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Cuatro plantillas para una campaña",
+      "intro": "Las tres ediciones parten de la misma foto generada. Abre una plantilla para cargar su prompt, ajustes y referencia original en el espacio de imágenes.",
+      "defaultCtaLabel": null,
+      "recreateLabel": "Crear con Nano Banana 3"
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "Todos"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "product",
+        "title": "Foto de producto",
+        "body": "Describe el producto e indica el texto de la etiqueta, el material, la luz y cuánto espacio dejas para el titular.",
+        "icon": "image"
+      },
+      {
+        "id": "colorway",
+        "title": "Variante de color",
+        "body": "Adjunta la foto principal y cambia el frasco de azul cobalto a ámbar. El encargo conserva la etiqueta, el tapón, el encuadre y la base de piedra.",
+        "icon": "pen"
+      },
+      {
+        "id": "social",
+        "title": "Anuncio social",
+        "body": "Encuadra el producto en formato 4:5 para una publicación patrocinada. Coloca el titular francés en el tercio superior, por encima del frasco.",
+        "icon": "type"
+      },
+      {
+        "id": "cutout",
+        "title": "PNG transparente",
+        "body": "Recorta el frasco para reutilizarlo en un catálogo, banner o cuadrícula de productos. Revisa los bordes y la transparencia antes de colocarlo.",
+        "icon": "sparkles"
+      },
+      {
+        "id": "references",
+        "title": "Referencias",
+        "body": "Hasta 14 imágenes",
+        "icon": "users"
+      }
+    ],
+    "fallbackItems": null,
+    "editorialImages": [
+      {
+        "id": "nacre-cover",
+        "title": "NACRE 03 sobre fondo azul noche"
+      },
+      {
+        "id": "nacre-campaign",
+        "title": "NACRE 03 en azul cobalto"
+      },
+      {
+        "id": "nacre-colorway",
+        "title": "NACRE 03 en ámbar"
+      },
+      {
+        "id": "nacre-social-fr",
+        "title": "Anuncio en francés de NACRE 03"
+      },
+      {
+        "id": "nacre-clear-cutout",
+        "title": "Recorte transparente de NACRE 03"
+      }
+    ],
+    "cinematic": {
+      "title": "Cuatro plantillas para una campaña",
+      "intro": "Las tres ediciones parten de la misma foto generada. Abre una plantilla para cargar su prompt, ajustes y referencia original en el espacio de imágenes.",
+      "provenance": "Ejemplos generados con Nano Banana 3 mediante Google Vertex AI el 9 de diciembre de 2026. NACRE 03 es un producto ficticio.",
+      "source": {
+        "label": "Modelo de Google",
+        "href": "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3"
+      },
+      "panels": [
+        {
+          "id": "product",
+          "layout": "feature",
+          "eyebrow": "Foto de producto",
+          "title": "Empieza por la imagen principal",
+          "body": "Describe el producto e indica el texto de la etiqueta, el material, la luz y cuánto espacio dejas para el titular.",
+          "note": "Generación desde texto · 1K · 3:2",
+          "assetIds": [
+            "nacre-campaign"
+          ],
+          "recipe": {
+            "id": "nacre-campaign",
+            "label": "Usar la plantilla de producto"
+          }
+        },
+        {
+          "id": "colorway",
+          "layout": "edit",
+          "eyebrow": "Variante de color",
+          "title": "Prueba otro color del envase",
+          "body": "Adjunta la foto principal y cambia el frasco de azul cobalto a ámbar. El encargo conserva la etiqueta, el tapón, el encuadre y la base de piedra.",
+          "note": "Edición · 1K · 3:2 · Misma foto de origen",
+          "assetIds": [
+            "nacre-campaign",
+            "nacre-colorway"
+          ],
+          "recipe": {
+            "id": "nacre-colorway",
+            "label": "Usar la plantilla de color"
+          }
+        },
+        {
+          "id": "social",
+          "layout": "feature",
+          "eyebrow": "Anuncio social",
+          "title": "Adapta la foto a un anuncio localizado",
+          "body": "Encuadra el producto en formato 4:5 para una publicación patrocinada. Coloca el titular francés en el tercio superior, por encima del frasco.",
+          "note": "Edición · 2K · 4:5 · «LE BLEU PREND FORME»",
+          "assetIds": [
+            "nacre-social-fr"
+          ],
+          "recipe": {
+            "id": "nacre-social-fr",
+            "label": "Usar la plantilla de anuncio"
+          }
+        },
+        {
+          "id": "cutout",
+          "layout": "cutout",
+          "eyebrow": "PNG transparente",
+          "title": "Aísla el producto para maquetarlo",
+          "body": "Recorta el frasco para reutilizarlo en un catálogo, banner o cuadrícula de productos. Revisa los bordes y la transparencia antes de colocarlo.",
+          "note": "Edición · 1K · PNG con canal alfa verificado",
+          "assetIds": [
+            "nacre-clear-cutout"
+          ],
+          "recipe": {
+            "id": "nacre-clear-cutout",
+            "label": "Usar la plantilla de recorte"
+          }
+        }
+      ]
+    }
+  },
+  "cinematic": {
+    "modelSlug": "nano-banana-3",
+    "variant": "image",
+    "heroAssetId": "nacre-cover",
+    "titleLines": [
+      "Nano Banana 3"
+    ],
+    "subtitle": "Un producto, cuatro piezas de campaña.",
+    "primaryLabel": "Crear con Nano Banana 3",
+    "byline": "MaxVideoAI",
+    "overviewLabel": "Descripción general",
+    "detailsLabel": "Detalles",
+    "promptingLabel": "Guía de prompts",
+    "intro": "Crea la foto principal, adáptala a redes, cambia el color del envase o recorta el producto para incorporarlo a tus diseños.",
+    "caption": "NACRE 03 sobre fondo azul noche · Nano Banana 3 · 1K",
+    "proofLabel": "Generado en Vertex AI",
+    "examplesLabel": "Explorar las plantillas",
+    "pricingLabel": "Precios",
+    "promptAssistant": {
+      "title": "Milo, asistente de prompts",
+      "body": "Describe el producto, indica qué detalles quieres conservar y revisa el prompt en el espacio de imágenes antes de generar.",
+      "action": "Ayúdame a escribir un prompt para una campaña de producto."
+    },
+    "overview": {
+      "titleLines": [
+        "Crea tu campaña.",
+        "Mantén reconocible el producto."
+      ],
+      "source": {
+        "label": "Modelo de Google",
+        "href": "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3"
+      },
+      "benefits": [
+        {
+          "panelId": "product",
+          "title": "Empieza por la imagen principal",
+          "body": "Describe el producto e indica el texto de la etiqueta, el material, la luz y cuánto espacio dejas para el titular."
+        },
+        {
+          "panelId": "colorway",
+          "title": "Prueba otro color del envase",
+          "body": "Adjunta la foto principal y cambia el frasco de azul cobalto a ámbar. El encargo conserva la etiqueta, el tapón, el encuadre y la base de piedra."
+        },
+        {
+          "panelId": "social",
+          "title": "Adapta la foto a un anuncio localizado",
+          "body": "Encuadra el producto en formato 4:5 para una publicación patrocinada. Coloca el titular francés en el tercio superior, por encima del frasco."
+        },
+        {
+          "panelId": "cutout",
+          "title": "Aísla el producto para maquetarlo",
+          "body": "Recorta el frasco para reutilizarlo en un catálogo, banner o cuadrícula de productos. Revisa los bordes y la transparencia antes de colocarlo."
+        }
+      ]
+    },
+    "facts": [
+      {
+        "label": "Flujos",
+        "value": "Creación y edición"
+      },
+      {
+        "label": "Resolución",
+        "value": "1K · 2K · 4K"
+      },
+      {
+        "label": "Referencias",
+        "value": "Hasta 14 imágenes"
+      },
+      {
+        "label": "Salida",
+        "value": "JPEG o PNG transparente"
+      }
+    ],
+    "specsReviewedAt": "2026-12-09"
+  },
+  "prompting": {
+    "modelSlug": "nano-banana-3",
+    "section": {
+      "title": "Prompts de la campaña NACRE 03",
+      "intro": null,
+      "tip": null,
+      "guide": null,
+      "referencesTitle": null
+    },
+    "tabs": [],
+    "tabNotes": [],
+    "globalPrinciples": [],
+    "engineWhy": [],
+    "demo": null,
+    "imageExamples": {
+      "title": "Prompts de la campaña NACRE 03",
+      "intro": "Reutiliza los prompts originales y adapta el producto, el encuadre o el titular a tu campaña.",
+      "workspaceLabel": "Abrir el espacio de imágenes",
+      "items": [
+        {
+          "id": "nacre-campaign",
+          "title": "NACRE 03 en azul cobalto",
+          "badge": "1K · 3:2",
+          "kind": "image",
+          "prompt": "Create a polished editorial ecommerce hero photograph for a fictional fragrance brand. Main object: one sculptural cobalt-blue translucent glass spray bottle, broad cylindrical base and a matte ivory cap, bearing the short exact label \"NACRE 03\" in cream uppercase. Center it on a chalk limestone plinth, crisp hard sunlight from the right, a sharp diagonal shadow cast across a warm cream seamless set, with a cobalt reflection below the bottle. A precise, minimalist fashion campaign photographed on medium format, tactile glass and stone, deliberate negative space, no other writing, no additional products."
+        },
+        {
+          "id": "nacre-colorway",
+          "title": "NACRE 03 en ámbar",
+          "badge": "1K · 3:2",
+          "kind": "image",
+          "prompt": "Make one precise product colorway edit. Change only the blue glass of the NACRE 03 bottle to a warm translucent amber (#AE5D29), including the matching color spill on the stone caused by the glass. Retain the exact ivory cap, cream bottle text, camera angle, composition, limestone plinth and direct daylight of the source. Keep all existing lettering legible and do not add type. Return one finished photograph."
+        },
+        {
+          "id": "nacre-social-fr",
+          "title": "Anuncio en francés de NACRE 03",
+          "badge": "2K · 4:5",
+          "kind": "image",
+          "prompt": "Adapt the reference photograph into one finished portrait launch ad for the same fragrance. Preserve the exact NACRE 03 bottle, matte ivory cap, cream lettering, and cobalt glass. Place the bottle on limestone in the lower half, lit by late afternoon sunlight with a precise shadow. Keep the upper third bright and quiet. There place large, sharp, perfectly legible editorial typography with this exact French headline: \"LE BLEU PREND FORME\". Below it, on a separate line in a small sans serif, write only \"EAU DE PARFUM\". Cream, deep blue and warm stone palette. No extra copy, borders, badge or logo."
+        },
+        {
+          "id": "nacre-clear-cutout",
+          "title": "Recorte transparente de NACRE 03",
+          "badge": "1K · 1:1",
+          "kind": "image",
+          "prompt": "Extract the NACRE 03 cobalt-blue perfume bottle with its ivory cap as a single centered e-commerce cutout. Preserve the bottle silhouette, proportions, glass tint, surface highlights and cream lettering exactly. Edge detail should stay sharp and the tinted glass should keep its translucent quality. Remove the stone pedestal, the cast shadow and all parts of the scene outside the bottle. Keep the entire object within the frame, with even margin on every side. Return one isolated product image."
+        }
+      ]
+    }
+  }
+}

@@ -4,6 +4,7 @@ import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { klingImageV4ManualTariffScenario, klingImageV4QuantityTariffSelector } from '@/lib/image/kling-image-v4-pricing';
 import { isNewSeedreamEngineId, seedreamNewModelPricingUsage } from '@/lib/image/seedream-pricing';
 import { NANO21_ENGINE_ID, normalizeNano21Settings, assertNano21Scenario } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID, assertNanoBanana3Scenario, normalizeNanoBanana3Settings } from '@/lib/image/nano-banana-3';
 import { isFluxLtxSourceOperation, fluxLtxDurationBounds } from '../../lib/flux-ltx-operations';
 import { isH3SourceOperation } from '../../lib/h3-source-operations';
 import { videoOperationTariffIdentity } from '@/lib/video-operation';
@@ -125,6 +126,14 @@ export function buildManualTariffScenario(context: PricingContext, facts: Pricin
     // stay in the request hash/snapshot; they are not extra priced dimensions.
     return { selector: { engineId: NANO21_ENGINE_ID, mode: context.mode!, resolution: settings.imageSize, durationSec: '1' },
       quantities: { output_units: 1, reference_images: context.referenceImageCount ?? 0 } };
+  }
+  if (facts.engineId === NANO_BANANA_3_ENGINE_ID) {
+    const { resolution } = normalizeNanoBanana3Settings(context);
+    assertNanoBanana3Scenario({ ...context, outputCount: context.durationSec });
+    return {
+      selector: { engineId: facts.engineId, mode: context.mode!, resolution: resolution.toUpperCase(), durationSec: '1' },
+      quantities: { output_units: 1, reference_images: context.referenceImageCount ?? 0 },
+    };
   }
   // GPT billing already maps arbitrary sizes/orientations to six factual tiers.
   // Keep the requested pixels in the quote context, never as separately authored prices.

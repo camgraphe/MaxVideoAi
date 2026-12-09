@@ -21,6 +21,8 @@ import { computeSeedance2TokenQuote, isSeedance2TokenPricing } from '@/lib/seeda
 import { normalizeSeedancePricingContext } from '@/lib/seedance-option-pricing';
 import { NANO21_ENGINE_ID } from '@/lib/nano-banana-2-1';
 import { calculateNano21ListImageComponents } from '@/lib/nano-banana-2-1-pricing';
+import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
+import { calculateNanoBanana3ListImageComponents } from '@/lib/image/nano-banana-3-pricing';
 import {
   isGptImage25EngineId,
   calculateGptImage25ProviderPrice,
@@ -185,6 +187,11 @@ export function buildPublicPricingFacts(context: PublicPricingFactsContext): Pub
   }
   if (engine.id === NANO21_ENGINE_ID) {
     const { partialListUsd, meta } = calculateNano21ListImageComponents({ ...context, mode }, currency);
+    return resultFromExactFacts({ engineId: engine.id, currency, exactCents: partialListUsd * 100,
+      presentedBaseCents: partialListUsd * 100, quantity: 1, unit: 'image', rate: partialListUsd, meta });
+  }
+  if (engine.id === NANO_BANANA_3_ENGINE_ID) {
+    const { partialListUsd, meta } = calculateNanoBanana3ListImageComponents({ ...context, mode }, currency);
     return resultFromExactFacts({ engineId: engine.id, currency, exactCents: partialListUsd * 100,
       presentedBaseCents: partialListUsd * 100, quantity: 1, unit: 'image', rate: partialListUsd, meta });
   }

@@ -17,6 +17,7 @@ import type { PricingAuditScenario, PricingAuditSurface } from '@/lib/pricing-au
 import { getVersionedPricingPolicy, resolveLiveAudioPricingProfile } from '@/lib/pricing-policy-defaults';
 import { LIVE_MEMBERSHIP_DISCOUNTS, LIVE_MEMBERSHIP_POLICY } from '@/lib/membership-policy';
 import { NANO21_ENGINE_ID } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
 
 import { PricingAdminError } from './errors';
 import { buildLiveProductPolicyScenarios, buildLiveProductPolicyFacts } from './product-policy-scenarios';
@@ -24,7 +25,7 @@ import { isRecastPolicySelector, validateRecastPolicyRule } from './recast-polic
 
 export function hasDedicatedCustomerTariff(engineId: string): boolean {
   return isHappyWanEngineId(engineId) || engineId === 'seedance-2-5-flash'
-    || isNewSeedreamEngineId(engineId) || engineId === NANO21_ENGINE_ID
+    || isNewSeedreamEngineId(engineId) || [NANO21_ENGINE_ID, NANO_BANANA_3_ENGINE_ID].includes(engineId)
     || isKlingV4FalQueueEngineId(engineId) || isGptImage26EngineId(engineId)
     || isKlingImageV4EngineId(engineId);
 }

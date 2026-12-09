@@ -73,6 +73,14 @@
         ],
         "aspect": 1.7777777777777777,
         "position": 0.5
+      },
+      "nacre-cover": {
+        "widths": [
+          420,
+          680
+        ],
+        "aspect": 0.75,
+        "position": 0.94
       }
     }
   },
@@ -417,6 +425,55 @@
           "width": 1280,
           "height": 720,
           "bytes": 11244
+        }
+      ]
+    },
+    {
+      "id": "nacre-cover",
+      "originalSha256": "b76b18efc474087159c50fb5c30807d0187195a6cc2fac5534ef7e4a168267b4",
+      "crop": {
+        "left": 730,
+        "top": 0,
+        "width": 567,
+        "height": 756
+      },
+      "desktop": [
+        {
+          "url": "/assets/model-examples/cinematic-heroes/52f1ee7183f4b5729e3571b099410a918b5e954916aaebb57e94d6b3e4e08951.avif",
+          "sha256": "52f1ee7183f4b5729e3571b099410a918b5e954916aaebb57e94d6b3e4e08951",
+          "width": 960,
+          "height": 540,
+          "bytes": 8079
+        },
+        {
+          "url": "/assets/model-examples/cinematic-heroes/a69489ccd1e19b6cc22b356bd24d413eca5b3546565c3149935ee78b0d03dae7.avif",
+          "sha256": "a69489ccd1e19b6cc22b356bd24d413eca5b3546565c3149935ee78b0d03dae7",
+          "width": 1344,
+          "height": 756,
+          "bytes": 13804
+        },
+        {
+          "url": "/assets/model-examples/cinematic-heroes/a69489ccd1e19b6cc22b356bd24d413eca5b3546565c3149935ee78b0d03dae7.avif",
+          "sha256": "a69489ccd1e19b6cc22b356bd24d413eca5b3546565c3149935ee78b0d03dae7",
+          "width": 1344,
+          "height": 756,
+          "bytes": 13804
+        }
+      ],
+      "mobile": [
+        {
+          "url": "/assets/model-examples/cinematic-heroes/899c428605ff1c6a426bef4fc6788c4b7e7c976733f4065982dd2d42f1f9217b.avif",
+          "sha256": "899c428605ff1c6a426bef4fc6788c4b7e7c976733f4065982dd2d42f1f9217b",
+          "width": 420,
+          "height": 560,
+          "bytes": 7208
+        },
+        {
+          "url": "/assets/model-examples/cinematic-heroes/7d617e5df6295c3a5371f74149e02ede52fdf3322762ffdb684fb0fee045437b.avif",
+          "sha256": "7d617e5df6295c3a5371f74149e02ede52fdf3322762ffdb684fb0fee045437b",
+          "width": 567,
+          "height": 756,
+          "bytes": 11096
         }
       ]
     },

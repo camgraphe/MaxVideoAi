@@ -1,0 +1,175 @@
+[
+  {
+    "id": "nacre-cover",
+    "role": "hero",
+    "prompt": "Create one wide campaign cover photograph for the same fictional NACRE 03 perfume. Keep the distinctive cylindrical translucent cobalt bottle, matte ivory cap and crisp cream lettering from the supplied image. Place it in the rightmost third, large in frame but fully visible. Perch it on a sculptural piece of ivory limestone, dramatically lit by a narrow bar of sunlight. Use a deep midnight cobalt studio backdrop with subtle reflected blue caustics emerging only near the bottle, then a soft gradient to a dark clean field across the left half, reserved for white website typography that will be added later. Luxury perfume photography, precise realistic glass, striking chiaroscuro, restrained composition. Do not typeset any words outside the bottle. Full-bleed horizontal 16:9, one image.",
+    "settings": {
+      "mode": "i2i",
+      "resolution": "1k",
+      "aspectRatio": "16:9",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "sourceImageId": "nacre-campaign",
+    "sourceOriginalSha256": "2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f",
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/b76b18efc474087159c50fb5c30807d0187195a6cc2fac5534ef7e4a168267b4.jpg",
+      "sha256": "b76b18efc474087159c50fb5c30807d0187195a6cc2fac5534ef7e4a168267b4",
+      "width": 1344,
+      "height": 756
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/f176315fcebf321fdb481575c13f3046758edc0bd76a10696c4618439b837ccb.webp",
+      "sha256": "f176315fcebf321fdb481575c13f3046758edc0bd76a10696c4618439b837ccb",
+      "width": 1344,
+      "height": 756,
+      "sourceSha256": "b76b18efc474087159c50fb5c30807d0187195a6cc2fac5534ef7e4a168267b4"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "8f40f67cbd59916dec84255317ed60c101f0157089383b73cca014c77277b340",
+      "responseId": "7CwZa4e6A8HNhcIPiezXiA4",
+      "imageOutputTokens": 1120
+    }
+  },
+  {
+    "id": "nacre-campaign",
+    "role": "example",
+    "prompt": "Create a polished editorial ecommerce hero photograph for a fictional fragrance brand. Main object: one sculptural cobalt-blue translucent glass spray bottle, broad cylindrical base and a matte ivory cap, bearing the short exact label \"NACRE 03\" in cream uppercase. Center it on a chalk limestone plinth, crisp hard sunlight from the right, a sharp diagonal shadow cast across a warm cream seamless set, with a cobalt reflection below the bottle. A precise, minimalist fashion campaign photographed on medium format, tactile glass and stone, deliberate negative space, no other writing, no additional products.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "1k",
+      "aspectRatio": "3:2",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f.jpg",
+      "sha256": "2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f",
+      "width": 1248,
+      "height": 832
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/4d018f28981f1af6a041623a0b3888524b5e9bf5ce05971910abba1e1552460b.webp",
+      "sha256": "4d018f28981f1af6a041623a0b3888524b5e9bf5ce05971910abba1e1552460b",
+      "width": 1248,
+      "height": 832,
+      "sourceSha256": "2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "140b37e206099cb59fb4c41b955aaf034e4a0cc795cc7d8216a12c538e711ff9",
+      "imageOutputTokens": 1120
+    }
+  },
+  {
+    "id": "nacre-colorway",
+    "role": "example",
+    "prompt": "Make one precise product colorway edit. Change only the blue glass of the NACRE 03 bottle to a warm translucent amber (#AE5D29), including the matching color spill on the stone caused by the glass. Retain the exact ivory cap, cream bottle text, camera angle, composition, limestone plinth and direct daylight of the source. Keep all existing lettering legible and do not add type. Return one finished photograph.",
+    "settings": {
+      "mode": "i2i",
+      "resolution": "1k",
+      "aspectRatio": "3:2",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "sourceImageId": "nacre-campaign",
+    "sourceOriginalSha256": "2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f",
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/3cdb2e1ee5faabfa037a530f04a8ce7e750613d2c3feeb6755dc0130be22a83c.jpg",
+      "sha256": "3cdb2e1ee5faabfa037a530f04a8ce7e750613d2c3feeb6755dc0130be22a83c",
+      "width": 1248,
+      "height": 832
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/c89dd333690c1833c12575cd460d894963fea8faa399a96e8abbbd11c71cad64.webp",
+      "sha256": "c89dd333690c1833c12575cd460d894963fea8faa399a96e8abbbd11c71cad64",
+      "width": 1248,
+      "height": 832,
+      "sourceSha256": "3cdb2e1ee5faabfa037a530f04a8ce7e750613d2c3feeb6755dc0130be22a83c"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "aa6d4389ce97858ecf73ed094a97ee48b297a9d9be2b885a989d4841d9f5de69",
+      "responseId": "8igZa8zIEOKYusEPypf1gQ4",
+      "imageOutputTokens": 1120
+    }
+  },
+  {
+    "id": "nacre-social-fr",
+    "role": "example",
+    "prompt": "Adapt the reference photograph into one finished portrait launch ad for the same fragrance. Preserve the exact NACRE 03 bottle, matte ivory cap, cream lettering, and cobalt glass. Place the bottle on limestone in the lower half, lit by late afternoon sunlight with a precise shadow. Keep the upper third bright and quiet. There place large, sharp, perfectly legible editorial typography with this exact French headline: \"LE BLEU PREND FORME\". Below it, on a separate line in a small sans serif, write only \"EAU DE PARFUM\". Cream, deep blue and warm stone palette. No extra copy, borders, badge or logo.",
+    "settings": {
+      "mode": "i2i",
+      "resolution": "2k",
+      "aspectRatio": "4:5",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "sourceImageId": "nacre-campaign",
+    "sourceOriginalSha256": "2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f",
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/2afc2cd89daf0da09835b2b4fe8e43847ec1655e1f0be1a1350ee337a0ba388b.jpg",
+      "sha256": "2afc2cd89daf0da09835b2b4fe8e43847ec1655e1f0be1a1350ee337a0ba388b",
+      "width": 1817,
+      "height": 2272
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/26e3c404f8058cf21e62a1b4a21057b69b8635c247e4658e098aef6c70c47ea2.webp",
+      "sha256": "26e3c404f8058cf21e62a1b4a21057b69b8635c247e4658e098aef6c70c47ea2",
+      "width": 1248,
+      "height": 1561,
+      "sourceSha256": "2afc2cd89daf0da09835b2b4fe8e43847ec1655e1f0be1a1350ee337a0ba388b"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "5af8533a092aa39b041e1a5312e67d43d9e11fe6dcccfab5a2e0f2f4feb7a7ae",
+      "responseId": "8igZa8ukEOOgusEPyJOdgAU",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "nacre-clear-cutout",
+    "role": "example",
+    "prompt": "Extract the NACRE 03 cobalt-blue perfume bottle with its ivory cap as a single centered e-commerce cutout. Preserve the bottle silhouette, proportions, glass tint, surface highlights and cream lettering exactly. Edge detail should stay sharp and the tinted glass should keep its translucent quality. Remove the stone pedestal, the cast shadow and all parts of the scene outside the bottle. Keep the entire object within the frame, with even margin on every side. Return one isolated product image.",
+    "settings": {
+      "mode": "i2i",
+      "resolution": "1k",
+      "aspectRatio": "1:1",
+      "thinkingLevel": "minimal",
+      "background": "transparent",
+      "numImages": 1
+    },
+    "sourceImageId": "nacre-campaign",
+    "sourceOriginalSha256": "2781566af0a834fffff4a19583d02d2d1b53d98790e97ee4319b60ed200cf81f",
+    "alphaVerified": true,
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/b1eb82209d13988146aee33f8d265d66db786905e5863d6c14fcbb325a3c1978.png",
+      "sha256": "b1eb82209d13988146aee33f8d265d66db786905e5863d6c14fcbb325a3c1978",
+      "width": 1024,
+      "height": 1024
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/c5db51781018bc41a62a2f857f027df9510b4d95b416efe0e60058f1792f4bf2.webp",
+      "sha256": "c5db51781018bc41a62a2f857f027df9510b4d95b416efe0e60058f1792f4bf2",
+      "width": 1024,
+      "height": 1024,
+      "sourceSha256": "b1eb82209d13988146aee33f8d265d66db786905e5863d6c14fcbb325a3c1978"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "1e207559f04e4544e63332b32541c703f2c4f7506577e7c7f13352f37a6dec8a",
+      "responseId": "8igZa7HnFqe4usEPucGCsAs",
+      "imageOutputTokens": 1120
+    }
+  }
+]

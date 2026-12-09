@@ -1,0 +1,394 @@
+{
+  "marketingName": "Nano Banana 3",
+  "versionLabel": "3",
+  "seo": {
+    "title": "Nano Banana 3 AI image generation and editing",
+    "description": "Try Nano Banana 3 on MaxVideoAI. Create a product shot, recolor an object, put localized text on a social ad, or export a transparent PNG."
+  },
+  "overview": "Build a product shot, adapt it for social, recolor the packaging, or turn the product into a transparent asset you can place anywhere.",
+  "hero": {
+    "title": "Nano Banana 3",
+    "intro": "One product, four campaign assets.",
+    "badge": "1K · 2K · 4K",
+    "ctaPrimary": {
+      "label": "Create with Nano Banana 3",
+      "href": "/app/image?engine=nano-banana-3"
+    }
+  },
+  "tips": {
+    "title": "Brief the model clearly",
+    "items": [
+      "Name the object and the exact part to change. Describe the composition, lettering and lighting that should stay consistent.",
+      "For a cutout, choose a transparent background. For an ad, put the headline in quotation marks and specify where it belongs."
+    ]
+  },
+  "pricingNotes": [
+    "Choose 1K, 2K or 4K. The workspace shows the current price before you generate."
+  ],
+  "decision": {
+    "modelSlug": "nano-banana-3",
+    "hero": {
+      "eyebrow": "GOOGLE IMAGE MODEL",
+      "title": "Nano Banana 3",
+      "subtitle": "One product, four campaign assets.",
+      "subtitleHighlights": [
+        "four campaign assets"
+      ],
+      "paragraph": "Build a product shot, adapt it for social, recolor the packaging, or turn the product into a transparent asset you can place anywhere.",
+      "primaryCta": {
+        "label": "Create with Nano Banana 3",
+        "href": "/app/image?engine=nano-banana-3"
+      },
+      "secondaryCta": {
+        "label": "See pricing",
+        "href": "/pricing"
+      },
+      "quickLinks": [
+        {
+          "label": "See specs",
+          "href": "#specs"
+        }
+      ]
+    },
+    "media": {
+      "caption": "NACRE 03 against midnight blue",
+      "description": "Examples generated on Google Vertex AI with Nano Banana 3 on December 9, 2026. NACRE 03 is a fictional product.",
+      "renderLabel": "View image",
+      "badges": [
+        "1K · 16:9",
+        "Google Vertex AI"
+      ],
+      "altContext": "NACRE 03 against midnight blue"
+    },
+    "features": [
+      {
+        "title": "Product hero",
+        "body": "Create a campaign image from a product description. Specify the label, material, lighting and how much room to leave for copy.",
+        "tone": "quality"
+      },
+      {
+        "title": "Color variant",
+        "body": "Attach the hero image and change the bottle from cobalt to amber. The brief keeps the label, cap, camera angle and limestone setup in place.",
+        "tone": "reference"
+      },
+      {
+        "title": "Social ad",
+        "body": "Reframe the product for a 4:5 feed ad and place the exact French headline in the upper third, clear of the bottle.",
+        "tone": "continuity"
+      },
+      {
+        "title": "Transparent PNG",
+        "body": "Take the bottle out of the campaign scene and reuse it in a catalog, banner or product grid. Inspect the edges and transparent background before placing it.",
+        "tone": "quality"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Browse Nano Banana 2.1",
+        "body": "Explore the previous version and its portrait, setting and illustration examples.",
+        "cta": {
+          "label": "Browse Nano Banana 2.1",
+          "href": "/models/nano-banana-2-1"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Start with the product shot",
+        "body": "Create a campaign image from a product description. Specify the label, material, lighting and how much room to leave for copy."
+      },
+      {
+        "title": "Try a new colorway",
+        "body": "Attach the hero image and change the bottle from cobalt to amber. The brief keeps the label, cap, camera angle and limestone setup in place."
+      },
+      {
+        "title": "Turn the packshot into a localized ad",
+        "body": "Reframe the product for a 4:5 feed ad and place the exact French headline in the upper third, clear of the bottle."
+      },
+      {
+        "title": "Isolate the product for layout",
+        "body": "Take the bottle out of the campaign scene and reuse it in a catalog, banner or product grid. Inspect the edges and transparent background before placing it."
+      }
+    ],
+    "pricingCopy": {
+      "title": "Price per image",
+      "subtitle": "Choose 1K, 2K or 4K. The workspace shows the current price before you generate.",
+      "footnote": "Choose 1K, 2K or 4K. The workspace shows the current price before you generate.",
+      "ctaLabel": "See pricing",
+      "ctaHref": "/pricing",
+      "maxDurationNote": "4K"
+    },
+    "meta": {
+      "title": "Nano Banana 3 AI image generation and editing",
+      "description": "Try Nano Banana 3 on MaxVideoAI. Create a product shot, recolor an object, put localized text on a social ad, or export a transparent PNG."
+    }
+  },
+  "examples": {
+    "modelSlug": "nano-banana-3",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Four templates for one campaign",
+      "intro": "One generated packshot is the source for all three edits. Open a template to load its prompt, settings and original reference into the image workspace.",
+      "defaultCtaLabel": null,
+      "recreateLabel": "Create with Nano Banana 3"
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "All"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "product",
+        "title": "Product hero",
+        "body": "Create a campaign image from a product description. Specify the label, material, lighting and how much room to leave for copy.",
+        "icon": "image"
+      },
+      {
+        "id": "colorway",
+        "title": "Color variant",
+        "body": "Attach the hero image and change the bottle from cobalt to amber. The brief keeps the label, cap, camera angle and limestone setup in place.",
+        "icon": "pen"
+      },
+      {
+        "id": "social",
+        "title": "Social ad",
+        "body": "Reframe the product for a 4:5 feed ad and place the exact French headline in the upper third, clear of the bottle.",
+        "icon": "type"
+      },
+      {
+        "id": "cutout",
+        "title": "Transparent PNG",
+        "body": "Take the bottle out of the campaign scene and reuse it in a catalog, banner or product grid. Inspect the edges and transparent background before placing it.",
+        "icon": "sparkles"
+      },
+      {
+        "id": "references",
+        "title": "References",
+        "body": "Up to 14 images",
+        "icon": "users"
+      }
+    ],
+    "fallbackItems": null,
+    "editorialImages": [
+      {
+        "id": "nacre-cover",
+        "title": "NACRE 03 against midnight blue"
+      },
+      {
+        "id": "nacre-campaign",
+        "title": "NACRE 03 in cobalt"
+      },
+      {
+        "id": "nacre-colorway",
+        "title": "NACRE 03 in amber"
+      },
+      {
+        "id": "nacre-social-fr",
+        "title": "NACRE 03 French launch ad"
+      },
+      {
+        "id": "nacre-clear-cutout",
+        "title": "NACRE 03 transparent cutout"
+      }
+    ],
+    "cinematic": {
+      "title": "Four templates for one campaign",
+      "intro": "One generated packshot is the source for all three edits. Open a template to load its prompt, settings and original reference into the image workspace.",
+      "provenance": "Examples generated on Google Vertex AI with Nano Banana 3 on December 9, 2026. NACRE 03 is a fictional product.",
+      "source": {
+        "label": "Model by Google",
+        "href": "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3"
+      },
+      "panels": [
+        {
+          "id": "product",
+          "layout": "feature",
+          "eyebrow": "Product hero",
+          "title": "Start with the product shot",
+          "body": "Create a campaign image from a product description. Specify the label, material, lighting and how much room to leave for copy.",
+          "note": "Text to image · 1K · 3:2",
+          "assetIds": [
+            "nacre-campaign"
+          ],
+          "recipe": {
+            "id": "nacre-campaign",
+            "label": "Use the product template"
+          }
+        },
+        {
+          "id": "colorway",
+          "layout": "edit",
+          "eyebrow": "Color variant",
+          "title": "Try a new colorway",
+          "body": "Attach the hero image and change the bottle from cobalt to amber. The brief keeps the label, cap, camera angle and limestone setup in place.",
+          "note": "Image edit · 1K · 3:2 · Same source photograph",
+          "assetIds": [
+            "nacre-campaign",
+            "nacre-colorway"
+          ],
+          "recipe": {
+            "id": "nacre-colorway",
+            "label": "Use the recolor template"
+          }
+        },
+        {
+          "id": "social",
+          "layout": "feature",
+          "eyebrow": "Social ad",
+          "title": "Turn the packshot into a localized ad",
+          "body": "Reframe the product for a 4:5 feed ad and place the exact French headline in the upper third, clear of the bottle.",
+          "note": "Image edit · 2K · 4:5 · “LE BLEU PREND FORME”",
+          "assetIds": [
+            "nacre-social-fr"
+          ],
+          "recipe": {
+            "id": "nacre-social-fr",
+            "label": "Use the social ad template"
+          }
+        },
+        {
+          "id": "cutout",
+          "layout": "cutout",
+          "eyebrow": "Transparent PNG",
+          "title": "Isolate the product for layout",
+          "body": "Take the bottle out of the campaign scene and reuse it in a catalog, banner or product grid. Inspect the edges and transparent background before placing it.",
+          "note": "Image edit · 1K · PNG with a verified alpha channel",
+          "assetIds": [
+            "nacre-clear-cutout"
+          ],
+          "recipe": {
+            "id": "nacre-clear-cutout",
+            "label": "Use the cutout template"
+          }
+        }
+      ]
+    }
+  },
+  "cinematic": {
+    "modelSlug": "nano-banana-3",
+    "variant": "image",
+    "heroAssetId": "nacre-cover",
+    "titleLines": [
+      "Nano Banana 3"
+    ],
+    "subtitle": "One product, four campaign assets.",
+    "primaryLabel": "Create with Nano Banana 3",
+    "byline": "MaxVideoAI",
+    "overviewLabel": "Overview",
+    "detailsLabel": "Details",
+    "promptingLabel": "Prompt guide",
+    "intro": "Build a product shot, adapt it for social, recolor the packaging, or turn the product into a transparent asset you can place anywhere.",
+    "caption": "NACRE 03 against midnight blue · Nano Banana 3 · 1K",
+    "proofLabel": "Generated on Vertex AI",
+    "examplesLabel": "Explore the templates",
+    "pricingLabel": "Pricing",
+    "promptAssistant": {
+      "title": "Milo, the prompt assistant",
+      "body": "Describe your product, identify which details to keep, and review the prompt in the image workspace before generating.",
+      "action": "Help me write a product campaign prompt."
+    },
+    "overview": {
+      "titleLines": [
+        "Build the campaign.",
+        "Keep the product recognizable."
+      ],
+      "source": {
+        "label": "Model by Google",
+        "href": "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3"
+      },
+      "benefits": [
+        {
+          "panelId": "product",
+          "title": "Start with the product shot",
+          "body": "Create a campaign image from a product description. Specify the label, material, lighting and how much room to leave for copy."
+        },
+        {
+          "panelId": "colorway",
+          "title": "Try a new colorway",
+          "body": "Attach the hero image and change the bottle from cobalt to amber. The brief keeps the label, cap, camera angle and limestone setup in place."
+        },
+        {
+          "panelId": "social",
+          "title": "Turn the packshot into a localized ad",
+          "body": "Reframe the product for a 4:5 feed ad and place the exact French headline in the upper third, clear of the bottle."
+        },
+        {
+          "panelId": "cutout",
+          "title": "Isolate the product for layout",
+          "body": "Take the bottle out of the campaign scene and reuse it in a catalog, banner or product grid. Inspect the edges and transparent background before placing it."
+        }
+      ]
+    },
+    "facts": [
+      {
+        "label": "Workflows",
+        "value": "Create and edit"
+      },
+      {
+        "label": "Output size",
+        "value": "1K · 2K · 4K"
+      },
+      {
+        "label": "References",
+        "value": "Up to 14 images"
+      },
+      {
+        "label": "Output",
+        "value": "JPEG or transparent PNG"
+      }
+    ],
+    "specsReviewedAt": "2026-12-09"
+  },
+  "prompting": {
+    "modelSlug": "nano-banana-3",
+    "section": {
+      "title": "Prompts used for the NACRE 03 campaign",
+      "intro": null,
+      "tip": null,
+      "guide": null,
+      "referencesTitle": null
+    },
+    "tabs": [],
+    "tabNotes": [],
+    "globalPrinciples": [],
+    "engineWhy": [],
+    "demo": null,
+    "imageExamples": {
+      "title": "Prompts used for the NACRE 03 campaign",
+      "intro": "Reuse the original prompts and adjust the product, layout or headline for your own campaign.",
+      "workspaceLabel": "Open the image workspace",
+      "items": [
+        {
+          "id": "nacre-campaign",
+          "title": "NACRE 03 in cobalt",
+          "badge": "1K · 3:2",
+          "kind": "image",
+          "prompt": "Create a polished editorial ecommerce hero photograph for a fictional fragrance brand. Main object: one sculptural cobalt-blue translucent glass spray bottle, broad cylindrical base and a matte ivory cap, bearing the short exact label \"NACRE 03\" in cream uppercase. Center it on a chalk limestone plinth, crisp hard sunlight from the right, a sharp diagonal shadow cast across a warm cream seamless set, with a cobalt reflection below the bottle. A precise, minimalist fashion campaign photographed on medium format, tactile glass and stone, deliberate negative space, no other writing, no additional products."
+        },
+        {
+          "id": "nacre-colorway",
+          "title": "NACRE 03 in amber",
+          "badge": "1K · 3:2",
+          "kind": "image",
+          "prompt": "Make one precise product colorway edit. Change only the blue glass of the NACRE 03 bottle to a warm translucent amber (#AE5D29), including the matching color spill on the stone caused by the glass. Retain the exact ivory cap, cream bottle text, camera angle, composition, limestone plinth and direct daylight of the source. Keep all existing lettering legible and do not add type. Return one finished photograph."
+        },
+        {
+          "id": "nacre-social-fr",
+          "title": "NACRE 03 French launch ad",
+          "badge": "2K · 4:5",
+          "kind": "image",
+          "prompt": "Adapt the reference photograph into one finished portrait launch ad for the same fragrance. Preserve the exact NACRE 03 bottle, matte ivory cap, cream lettering, and cobalt glass. Place the bottle on limestone in the lower half, lit by late afternoon sunlight with a precise shadow. Keep the upper third bright and quiet. There place large, sharp, perfectly legible editorial typography with this exact French headline: \"LE BLEU PREND FORME\". Below it, on a separate line in a small sans serif, write only \"EAU DE PARFUM\". Cream, deep blue and warm stone palette. No extra copy, borders, badge or logo."
+        },
+        {
+          "id": "nacre-clear-cutout",
+          "title": "NACRE 03 transparent cutout",
+          "badge": "1K · 1:1",
+          "kind": "image",
+          "prompt": "Extract the NACRE 03 cobalt-blue perfume bottle with its ivory cap as a single centered e-commerce cutout. Preserve the bottle silhouette, proportions, glass tint, surface highlights and cream lettering exactly. Edge detail should stay sharp and the tinted glass should keep its translucent quality. Remove the stone pedestal, the cast shadow and all parts of the scene outside the bottle. Keep the entire object within the frame, with even margin on every side. Return one isolated product image."
+        }
+      ]
+    }
+  }
+}

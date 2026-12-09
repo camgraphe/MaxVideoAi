@@ -4,6 +4,9 @@ import { HAPPYWAN_PROMPT_MAX_CHARS, isHappyWanEngineId } from '@/lib/happywan';
 import { isGptImage26EngineId, normalizeGptImage26Settings } from '@/lib/image/gptImage26';
 import { KLING_V4_PROMPT_MAX_CHARS } from '@/config/fal-engines/kling-v4';
 import { NANO21_ENGINE_ID, normalizeNano21Settings, assertNano21Scenario, assertNano21UnsupportedFields } from '@/lib/nano-banana-2-1';
+import {
+  NANO_BANANA_3_ENGINE_ID, assertNanoBanana3Scenario, assertNanoBanana3UnsupportedFields, normalizeNanoBanana3Settings,
+} from '@/lib/image/nano-banana-3';
 import { withoutRetiredOutputControls } from '@/lib/generation-output-policy';
 import { isH3SourceOperation } from '@/lib/h3-source-operations';
 import { klingOwnedElementsSchema, validateOwnedKlingElements } from '@/lib/kling-owned-elements';
@@ -518,7 +521,7 @@ export function orderedGenerationReferenceRole(
   explicitReferenceOrder = false,
 ): CanonicalGenerationReference['role'] | null {
   if (isHappyWanEngineId(engineId) && (mode === 'ref2v' || mode === 'extend')) return 'reference';
-  return ([NANO21_ENGINE_ID, KLING_IMAGE_V4_ID, 'seedream-5-5', 'seedream-5-0-flash'].includes(engineId) || explicitReferenceOrder) && mode === 'i2i' ? 'reference' : mode === 'extend'
+  return ([NANO21_ENGINE_ID, NANO_BANANA_3_ENGINE_ID, KLING_IMAGE_V4_ID, 'seedream-5-5', 'seedream-5-0-flash'].includes(engineId) || explicitReferenceOrder) && mode === 'i2i' ? 'reference' : mode === 'extend'
     ? 'source'
     : mode === 'r2v' || mode === 'v2v' || ((['flux-3-max','flux-3','flux-3-draft','kling-v4','kling-v4-flash','wan-3-prime'].includes(engineId) || explicitReferenceOrder) && mode === 'ref2v') || (engineId === 'luma-ray-3-2' && mode === 't2v')
       ? 'reference'
@@ -745,6 +748,22 @@ function normalizeGenerationInput(input: unknown,comparison = false): CanonicalG
         maxOutputTokens: native.maxOutputTokens, aspectRatio: result.settings.aspectRatio ?? '1:1',
         enableWebSearch: native.enableWebSearch, enableImageSearch: native.enableImageSearch };
     } catch { fail('settings', 'Unsupported Nano Banana 2.1 scenario.'); }
+  }
+  if (result.engineId === NANO_BANANA_3_ENGINE_ID) {
+    try {
+      assertNanoBanana3UnsupportedFields(result.settings);
+      if (result.settings.outputFormat !== undefined) throw new Error('Output format follows the selected background.');
+      const { resolution, background, thinkingLevel } = normalizeNanoBanana3Settings(result.settings);
+      const aspectRatio = String(result.settings.aspectRatio ?? '1:1');
+      assertNanoBanana3Scenario({
+        prompt: result.prompt, mode: result.mode, outputCount: result.outputCount,
+        referenceImageCount: result.references.length, aspectRatio,
+      });
+      if (result.references.some(reference => reference.kind !== 'asset' || reference.role !== 'reference')) {
+        throw new Error('Owned ordered image references are required.');
+      }
+      result.settings = { ...result.settings, resolution, background, thinkingLevel, aspectRatio };
+    } catch (error) { fail('settings', error instanceof Error ? error.message : 'Unsupported Nano Banana 3 scenario.'); }
   }
   try { validateOwnedKlingElements(result); } catch { fail('elements', 'Invalid owned Kling Element composition.'); }
   return result;

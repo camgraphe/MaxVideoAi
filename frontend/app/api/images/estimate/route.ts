@@ -19,6 +19,8 @@ type ImageEstimateBody = {
   referenceImageSizes?: Array<Partial<GptImage2ImageSize> | null>;
   quality?: string;
   complexity?: ImageGenerationRequest['complexity'];
+  background?: ImageGenerationRequest['background'];
+  outputFormat?: ImageGenerationRequest['outputFormat'];
   enableWebSearch?: boolean;
   thinkingLevel?: ImageGenerationRequest['thinkingLevel'];
   maxOutputTokens?: number;
@@ -68,6 +70,8 @@ export async function POST(req: NextRequest) {
       referenceImageSizes: referenceImageSizes as GptImage2ImageSize[],
       quality: body?.quality as ImageGenerationRequest['quality'],
       complexity: body?.complexity,
+      background: body?.background,
+      outputFormat: body?.outputFormat,
       enableWebSearch: body?.enableWebSearch,
       thinkingLevel: body?.thinkingLevel, maxOutputTokens: body?.maxOutputTokens, systemInstruction: body?.systemInstruction, enableImageSearch: body?.enableImageSearch,
       aspectRatio: body?.aspectRatio,

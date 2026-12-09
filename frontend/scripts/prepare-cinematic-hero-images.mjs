@@ -15,6 +15,7 @@ const originals = [
   ...(await readJson(path.join(root, 'config/model-cinematic-start-frames.json'))),
   ...(await readJson(path.join(root, 'config/model-cinematic-public-proofs.json'))).filter(asset => asset.placement !== 'examples-only'),
   ...(await readJson(path.join(root, 'config/model-kling-image-v4-editorial-images.json'))),
+  ...(await readJson(path.join(root, 'config/nano-banana-3-editorial-images.json'))),
 ];
 // This reviewed editorial profile is independent of the shared Next image optimizer.
 const profile = {
@@ -28,6 +29,7 @@ const profile = {
     'kling-image-4-pixel-makeup': { widths: [480, 780], aspect: 4 / 3, position: 0.5 },
     'happywan-atlantic-stairs': { widths: [640, 1280], aspect: 16 / 9, position: 0.5 },
     'happywan-prime-exit-17': { widths: [640, 1280], aspect: 16 / 9, position: 0.5 },
+    'nacre-cover': { widths: [420, 680], aspect: 3 / 4, position: 0.94 },
   },
 };
 const requestedSources = Object.fromEntries(process.argv.filter(arg => arg.startsWith('--source=')).map(arg => {
