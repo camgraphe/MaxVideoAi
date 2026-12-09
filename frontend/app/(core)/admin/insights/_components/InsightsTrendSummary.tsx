@@ -16,15 +16,17 @@ export function InsightsTrendSummary({
   const current = metric.currentPoints.reduce((sum, point) => sum + point.value, 0);
   const format = metric.valueKind === 'currency' ? formatCurrency : formatNumber;
   const currentLabel = metric.key === 'signups' ? 'Signups' : metric.label;
-  const items: SmallStat[] = [{ label: currentLabel, value: format(current), helper: `Across ${humanRange}` }];
-  if (showComparison) {
+  const items: SmallStat[] = [
+    { label: currentLabel, value: metric.unavailable ? 'Unavailable' : format(current), helper: humanRange === 'today' ? 'Today' : `Across ${humanRange}` },
+  ];
+  if (!metric.unavailable && showComparison) {
     const previous = metric.previousPoints.reduce((sum, point) => sum + point.value, 0);
     const delta = compareValues(current, previous);
     items.push(
       { label: 'Previous period', value: format(previous), helper: `Previous ${humanRange}` },
       { label: 'Change', value: formatDeltaLabel(delta), helper: 'Compared with previous period', tone: resolveDeltaTone(delta) },
     );
-  } else if (!rolling24Hours) {
+  } else if (!metric.unavailable && !rolling24Hours && humanRange !== 'today') {
     const average = metric.currentPoints.length ? current / metric.currentPoints.length : 0;
     const activeDays = metric.currentPoints.filter((point) => point.value > 0).length;
     items.push(

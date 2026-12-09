@@ -118,7 +118,7 @@ export function buildKpiCards(metrics: AdminMetrics, health: AdminHealthSnapshot
     {
       label: 'New users',
       value: formatNumber(newUsers),
-      helper: `${formatNumber(metrics.totals.totalAccounts)} total accounts`,
+      helper: metrics.totals.totalAccounts === null ? 'Account total unavailable' : `${formatNumber(metrics.totals.totalAccounts)} total accounts`,
       tone: 'blue',
       href: '/admin/users',
       icon: Users,

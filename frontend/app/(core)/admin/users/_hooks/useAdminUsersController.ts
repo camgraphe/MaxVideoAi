@@ -1,8 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useState, useTransition } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
+import { resolveExcludeAdminParam } from '@/lib/admin/exclusions';
+import { resolveRegistrationPeriod, resolveRegistrationStatus, type AdminRegistrationPeriod, type RegistrationStatusFilter } from '@/lib/admin/registration-reporting';
 import {
   buildDirectorySummary,
   buildUserVolumeItems,
@@ -10,13 +12,11 @@ import {
   normalizePositiveNumber,
   type AdminUser,
   type UsersResponse,
-  type UserStatsResponse,
 } from '../_lib/admin-users-data';
 
 export type AdminUsersController = ReturnType<typeof useAdminUsersController>;
 
 export function useAdminUsersController() {
-  const router = useRouter();
   const pathname = usePathname() ?? '/admin/users';
   const searchParams = useSearchParams();
   const [isRouting, startTransition] = useTransition();
@@ -29,8 +29,9 @@ export function useAdminUsersController() {
   }, [urlQuery]);
 
   const replaceParams = useCallback(
-    (nextSearch: string, nextPage: number) => {
-      const params = new URLSearchParams(searchParams?.toString() ?? '');
+    (nextSearch: string, nextPage: number, edit?: (params: URLSearchParams) => void) => {
+      const currentQueryString = window.location.search.slice(1);
+      const params = new URLSearchParams(currentQueryString);
       const trimmedSearch = nextSearch.trim();
 
       if (trimmedSearch) {
@@ -44,19 +45,19 @@ export function useAdminUsersController() {
       } else {
         params.delete('page');
       }
+      edit?.(params);
 
       const nextQueryString = params.toString();
       const nextHref = nextQueryString ? `${pathname}?${nextQueryString}` : pathname;
-      const currentQueryString = searchParams?.toString() ?? '';
       const currentHref = currentQueryString ? `${pathname}?${currentQueryString}` : pathname;
 
       if (nextHref === currentHref) return;
 
       startTransition(() => {
-        router.replace(nextHref);
+        window.history.replaceState(null, '', nextHref);
       });
     },
-    [pathname, router, searchParams, startTransition]
+    [pathname, startTransition]
   );
 
   useEffect(() => {
@@ -68,38 +69,45 @@ export function useAdminUsersController() {
     return () => window.clearTimeout(timer);
   }, [query, replaceParams, urlQuery]);
 
-  const requestParams = useMemo(() => {
-    const params = new URLSearchParams();
-    params.set('page', String(currentPage));
-    params.set('perPage', '25');
-    if (urlQuery) {
-      params.set('search', urlQuery);
-    }
-    return params.toString();
-  }, [currentPage, urlQuery]);
-
+  const requestParams = new URLSearchParams(searchParams?.toString() ?? '');
+  requestParams.set('page', String(currentPage));
+  requestParams.set('perPage', '25');
   const usersUrl = `/api/admin/users?${requestParams}`;
   const { data, error, isLoading, mutate } = useSWR<UsersResponse>(usersUrl, fetchJson);
-  const { data: statsData, mutate: mutateStats } = useSWR<UserStatsResponse>('/api/admin/stats/users', fetchJson);
 
   const unauthorized = error?.message?.includes('Unauthorized') || error?.message?.includes('Forbidden');
   const serviceRoleMissing = data?.ok === false && data.error === 'SERVICE_ROLE_NOT_CONFIGURED';
   const fetchError = data?.ok === false && !serviceRoleMissing ? data.error ?? data.message ?? 'Failed to load users.' : null;
-  const statsUnavailable = statsData?.ok === false && statsData.error === 'SERVICE_ROLE_NOT_CONFIGURED';
-  const stats = statsData && statsData.ok ? statsData.stats : null;
+  const registration = data?.ok ? data.registration : undefined;
+  const statsUnavailable = Boolean(error || data?.ok === false);
   const rows: AdminUser[] = data?.ok ? data.users ?? [] : [];
   const pagination = data?.ok ? data.pagination : undefined;
-  const directorySummary = buildDirectorySummary({
-    query: urlQuery,
-    pagination,
-    rows,
-  });
-  const volumeItems = buildUserVolumeItems(stats);
+  const directorySummary = buildDirectorySummary(pagination);
+  const volumeItems = buildUserVolumeItems(registration);
+  const excludedInternal = resolveExcludeAdminParam(searchParams?.get('excludeAdmin') ?? undefined);
+  const status = resolveRegistrationStatus(searchParams?.get('status') ?? null);
+  const period = searchParams?.has('from') || searchParams?.has('to')
+    ? 'custom'
+    : resolveRegistrationPeriod(searchParams?.get('range') ?? null);
 
   const handleRefresh = () => {
     void mutate();
-    void mutateStats();
   };
+
+  const setRegistrationPeriod = (period: AdminRegistrationPeriod) => {
+    if (period === 'custom') return;
+    replaceParams(query, 1, (params) => {
+      params.delete('from');
+      params.delete('to');
+      if (period === 'all') params.delete('range');
+      else params.set('range', period);
+    });
+  };
+  const setStatus = (next: RegistrationStatusFilter) => replaceParams(query, 1, (params) => {
+    if (next === 'all') params.delete('status');
+    else params.set('status', next);
+  });
+  const setExcludeInternal = (exclude: boolean) => replaceParams(query, 1, (params) => params.set('excludeAdmin', exclude ? '1' : '0'));
 
   const clearSearch = () => {
     setQuery('');
@@ -129,8 +137,14 @@ export function useAdminUsersController() {
     rows,
     serviceRoleMissing,
     setQuery,
-    stats,
+    registration,
     statsUnavailable,
+    excludedInternal,
+    status,
+    period,
+    setExcludeInternal,
+    setRegistrationPeriod,
+    setStatus,
     unauthorized,
     urlQuery,
     volumeItems,

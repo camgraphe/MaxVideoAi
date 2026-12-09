@@ -1,39 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ADMIN_EXCLUDED_USER_IDS, resolveExcludeAdminParam } from '@/lib/admin/exclusions';
+import { resolveAdminRegistrationWindow, resolveRegistrationStatus } from '@/lib/admin/registration-reporting';
 import { isUserAdmin, requireAdmin } from '@/server/admin';
-import { getSupabaseAdmin } from '@/server/supabase-admin';
+import {
+  filterRegistrationDirectory,
+  readAdminRegistrations,
+  readRegistrationProfiles,
+  registrationProfileState,
+  selectAdminRegistrations,
+  summarizeAdminRegistrations,
+  summarizeRegistrationVolume,
+} from '@/server/admin-registrations';
 
 export const runtime = 'nodejs';
-
-type AuthUserRow = {
-  id: string;
-  email?: string | null;
-  created_at?: string | null;
-  last_sign_in_at?: string | null;
-  app_metadata?: Record<string, unknown> | null;
-  user_metadata?: Record<string, unknown> | null;
-  factors?: Array<unknown> | null;
-};
-
-async function mapUsers(users: AuthUserRow[]) {
-  const adminFlags = await Promise.all(users.map((user) => isUserAdmin(user.id)));
-  return users.map((user, index) => ({
-    id: user.id,
-    email: user.email ?? null,
-    createdAt: user.created_at ?? null,
-    lastSignInAt: user.last_sign_in_at ?? null,
-    appMetadata: user.app_metadata ?? null,
-    userMetadata: user.user_metadata ?? null,
-    factors: user.factors?.length ?? 0,
-    isAdmin: adminFlags[index] ?? false,
-  }));
-}
-
-function matchesSearch(user: AuthUserRow, search: string) {
-  if (!search) return true;
-  const email = (user.email ?? '').toLowerCase();
-  const id = (user.id ?? '').toLowerCase();
-  return email.includes(search) || id.includes(search);
-}
 
 export async function GET(req: NextRequest) {
   try {
@@ -44,82 +23,68 @@ export async function GET(req: NextRequest) {
   }
 
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: 'SERVICE_ROLE_NOT_CONFIGURED',
-        message: 'Supabase service role key is not set. Add SUPABASE_SERVICE_ROLE_KEY to enable admin user listing.',
-      },
-      { status: 200 }
-    );
-  }
-
-  const url = new URL(req.url);
-  const search = (url.searchParams.get('search') ?? '').toLowerCase();
-  const page = Math.max(1, Number(url.searchParams.get('page') ?? '1'));
-  const perPage = Math.min(200, Math.max(1, Number(url.searchParams.get('perPage') ?? '25')));
-
-  const admin = getSupabaseAdmin();
-
-  if (!search) {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage });
-    if (error) {
-      return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
-    }
-
-    const rows = (data?.users ?? []) as AuthUserRow[];
-    const payload = await mapUsers(rows);
-    const hasMore = rows.length === perPage;
-
     return NextResponse.json({
-      ok: true,
-      users: payload,
-      pagination: {
-        page,
-        perPage,
-        returned: payload.length,
-        nextPage: hasMore ? page + 1 : null,
-        totalMatches: null,
-      },
+      ok: false,
+      error: 'SERVICE_ROLE_NOT_CONFIGURED',
+      message: 'Supabase service role key is required to list accounts.',
     });
   }
 
-  const matchingUsers: AuthUserRow[] = [];
-  let scanPage = 1;
-  const scanPerPage = 1000;
-
-  for (;;) {
-    const { data, error } = await admin.auth.admin.listUsers({ page: scanPage, perPage: scanPerPage });
-    if (error) {
-      return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
-    }
-
-    const rows = (data?.users ?? []) as AuthUserRow[];
-    if (!rows.length) break;
-
-    for (const user of rows) {
-      if (matchesSearch(user, search)) {
-        matchingUsers.push(user);
-      }
-    }
-
-    if (rows.length < scanPerPage) break;
-    scanPage += 1;
+  const params = req.nextUrl.searchParams;
+  const window = resolveAdminRegistrationWindow(params);
+  if (!window) {
+    return NextResponse.json({ ok: false, message: 'Invalid registration period.' }, { status: 400 });
   }
 
+  const search = (params.get('search') ?? '').trim().toLowerCase();
+  const status = resolveRegistrationStatus(params.get('status'));
+  const excludeInternal = resolveExcludeAdminParam(params.get('excludeAdmin') ?? undefined);
+  const page = positiveInteger(params.get('page'), 1);
+  const perPage = Math.min(200, positiveInteger(params.get('perPage'), 25));
+
+  const registrations = await readAdminRegistrations();
+  if (!registrations) {
+    return NextResponse.json({ ok: false, message: 'Registration data is temporarily unavailable.' }, { status: 503 });
+  }
+
+  const accounts = selectAdminRegistrations(registrations, window, excludeInternal ? ADMIN_EXCLUDED_USER_IDS : []);
+  const profiles = await readRegistrationProfiles(accounts);
+  const profileFilterUnavailable = profiles === null && (status === 'profile-synced' || status === 'confirmed-without-profile');
+  const matches = profileFilterUnavailable ? [] : filterRegistrationDirectory(accounts, profiles, status, search);
   const offset = (page - 1) * perPage;
-  const slicedUsers = matchingUsers.slice(offset, offset + perPage);
-  const payload = await mapUsers(slicedUsers);
+  const users = await Promise.all(matches.slice(offset, offset + perPage).map(async (user) => ({
+    id: user.id,
+    email: user.email ?? null,
+    createdAt: user.created_at,
+    confirmedAt: user.confirmed_at ?? null,
+    profileState: registrationProfileState(user.id, profiles),
+    lastSignInAt: user.last_sign_in_at ?? null,
+    appMetadata: user.app_metadata ?? null,
+    userMetadata: user.user_metadata ?? null,
+    factors: user.factors?.length ?? 0,
+    isAdmin: await isUserAdmin(user.id),
+  })));
 
   return NextResponse.json({
     ok: true,
-    users: payload,
+    users,
+    registration: {
+      window,
+      summary: summarizeAdminRegistrations(accounts, profiles),
+      volume: window.period === 'all' ? summarizeRegistrationVolume(accounts, window.to) : null,
+      profileFilterUnavailable,
+    },
     pagination: {
       page,
       perPage,
-      returned: payload.length,
-      nextPage: offset + perPage < matchingUsers.length ? page + 1 : null,
-      totalMatches: matchingUsers.length,
+      returned: users.length,
+      nextPage: offset + perPage < matches.length ? page + 1 : null,
+      totalMatches: profileFilterUnavailable ? null : matches.length,
     },
-  });
+  }, { headers: { 'Cache-Control': 'private, no-store' } });
+}
+
+function positiveInteger(value: string | null, fallback: number) {
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number > 0 ? number : fallback;
 }

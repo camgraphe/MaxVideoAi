@@ -1,7 +1,10 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
+import { buildAdminUsersHref } from '@/lib/admin/registration-reporting';
 import type { ChartPoint, ChartTheme } from '../_lib/insights-types';
 import { chartLabelIndices } from '../_lib/insights-chart-model';
 import { formatAxisCurrency, formatCompactNumber, formatCurrency, formatNumber } from '../_lib/insights-formatters';
@@ -20,6 +23,8 @@ type InsightsLineChartProps = {
   ticks: number[];
   tabs: ReactNode;
   lastPointIsPartial: boolean;
+  unavailable: boolean;
+  excludeInternal: boolean;
 };
 
 export function InsightsLineChart({
@@ -32,7 +37,10 @@ export function InsightsLineChart({
   ticks,
   tabs,
   lastPointIsPartial,
+  unavailable,
+  excludeInternal,
 }: InsightsLineChartProps) {
+  const router = useRouter();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [showPoints, setShowPoints] = useState(currentPoints.length <= 30);
   const [showTable, setShowTable] = useState(false);
@@ -60,6 +68,9 @@ export function InsightsLineChart({
   const activeY = current ? yAt(current.value) : 0;
   const hasActivity = currentPoints.some((point) => point.value > 0) ||
     (showComparison && previousPoints.some((point) => point.value > 0));
+  const hasRegistrationLinks = Boolean(currentPoints[0]?.registrationWindow);
+  const registrationHref = (point: ChartPoint | undefined | null) =>
+    point?.registrationWindow ? buildAdminUsersHref(point.registrationWindow, excludeInternal) : undefined;
 
   useEffect(() => {
     const element = chartRef.current;
@@ -71,17 +82,39 @@ export function InsightsLineChart({
     return () => observer.disconnect();
   }, []);
 
+  function indexAt(viewX: number) {
+    const index = currentPoints.length === 1 ? 0 : Math.round(((viewX - PLOT.left) / plotWidth) * (currentPoints.length - 1));
+    return Math.max(0, Math.min(currentPoints.length - 1, index));
+  }
+
   function movePointer(event: PointerEvent<SVGSVGElement>) {
     if (!currentPoints.length) return;
     const rect = event.currentTarget.getBoundingClientRect();
+    setActiveIndex(indexAt(((event.clientX - rect.left) / rect.width) * canvasWidth));
+  }
+
+  function openPoint(event: MouseEvent<SVGSVGElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
     const viewX = ((event.clientX - rect.left) / rect.width) * canvasWidth;
-    const index = currentPoints.length === 1 ? 0 : Math.round(((viewX - PLOT.left) / plotWidth) * (currentPoints.length - 1));
-    setActiveIndex(Math.max(0, Math.min(currentPoints.length - 1, index)));
+    const viewY = ((event.clientY - rect.top) / rect.height) * HEIGHT;
+    if (viewX < PLOT.left || viewX > canvasWidth - PLOT.right || viewY < PLOT.top || viewY > HEIGHT - PLOT.bottom) return;
+    const index = indexAt(viewX);
+    const currentPoint = currentPoints[index];
+    const previousPoint = showComparison ? previousPoints[index] : undefined;
+    const hitPrevious = previousPoint && Math.abs(yAt(previousPoint.value) - viewY) < Math.abs(yAt(currentPoint.value) - viewY);
+    const href = registrationHref(hitPrevious ? previousPoint : currentPoint);
+    if (href) router.push(href);
   }
 
   function moveKeyboard(event: KeyboardEvent<SVGSVGElement>) {
     if (!currentPoints.length) return;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    if (event.key === 'Enter' && hasRegistrationLinks) {
+      const href = registrationHref(current ?? currentPoints.at(-1));
+      if (href) {
+        event.preventDefault();
+        router.push(href);
+      }
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       const start = activeIndex ?? (event.key === 'ArrowLeft' ? currentPoints.length : -1);
       setActiveIndex(Math.max(0, Math.min(currentPoints.length - 1, start + (event.key === 'ArrowLeft' ? -1 : 1))));
@@ -125,12 +158,15 @@ export function InsightsLineChart({
         </div>
       </div>
 
-      <p id={helpId} className="sr-only">Move over the chart to inspect values, or focus it and use the left and right arrow keys.</p>
+      <p id={helpId} className="sr-only">
+        Move over the chart to inspect values, or focus it and use the left and right arrow keys.
+        {hasRegistrationLinks ? ' Press Enter to open the focused current point or click a point to view its accounts.' : null}
+      </p>
       <div className="pt-3 pb-1">
         <div ref={chartRef} className="relative min-w-0">
           <svg
             viewBox={`0 0 ${canvasWidth} ${HEIGHT}`}
-            className="block h-[320px] w-full cursor-crosshair"
+            className={`block h-[320px] w-full ${hasRegistrationLinks ? 'cursor-pointer' : 'cursor-crosshair'}`}
             role="img"
             aria-label={ariaLabel}
             aria-describedby={helpId}
@@ -138,6 +174,7 @@ export function InsightsLineChart({
             onPointerMove={movePointer}
             onPointerLeave={() => setActiveIndex(null)}
             onKeyDown={moveKeyboard}
+            onClick={hasRegistrationLinks ? openPoint : undefined}
           >
             {ticks.map((tick) => {
               const y = yAt(tick);
@@ -167,7 +204,9 @@ export function InsightsLineChart({
                 {showComparison && previous ? <circle cx={activeX} cy={yAt(previous.value)} r="5" fill={theme.line} stroke="white" strokeWidth="2" /> : null}
               </g>
             ) : null}
-            {!hasActivity ? <text x={canvasWidth / 2} y={HEIGHT / 2} textAnchor="middle" fontSize="14" fill="var(--text-muted)">No activity in this period</text> : null}
+            {!hasActivity ? <text x={canvasWidth / 2} y={HEIGHT / 2} textAnchor="middle" fontSize="14" fill="var(--text-muted)">
+              {unavailable ? 'Registration data unavailable' : 'No activity in this period'}
+            </text> : null}
           </svg>
           {current ? (
             <div
@@ -184,13 +223,34 @@ export function InsightsLineChart({
         </div>
       </div>
 
-      {showTable ? (
+      {showTable && !unavailable ? (
         <div className="mt-4 max-h-72 overflow-auto border-y border-hairline">
           <table className="w-full min-w-[420px] text-left text-xs">
             <caption className="sr-only">{ariaLabel} data</caption>
             <thead className="sticky top-0 bg-surface text-text-muted"><tr><th className="px-3 py-2">Period</th><th className="px-3 py-2 text-right">Current</th>{showComparison ? <th className="px-3 py-2 text-right">Previous</th> : null}</tr></thead>
             <tbody className="divide-y divide-hairline">
-              {currentPoints.map((point, index) => <tr key={`${point.date}-${index}`}><th className="px-3 py-2 font-medium text-text-primary">{point.label}{point.bucketDays && point.bucketDays < 7 ? ` · ${point.bucketDays} days` : ''}{lastPointIsPartial && index === currentPoints.length - 1 ? ' · in progress' : ''}</th><td className="px-3 py-2 text-right tabular-nums">{formatValue(point.value)}</td>{showComparison ? <td className="px-3 py-2 text-right tabular-nums">{formatValue(previousPoints[index]?.value ?? 0)}</td> : null}</tr>)}
+              {currentPoints.map((point, index) => {
+                const previousPoint = previousPoints[index];
+                const currentHref = registrationHref(point);
+                const previousHref = registrationHref(previousPoint);
+                return (
+                  <tr key={`${point.date}-${index}`}>
+                    <th className="px-3 py-2 font-medium text-text-primary">
+                      {point.label}
+                      {point.bucketDays && point.bucketDays < 7 ? ` · ${point.bucketDays} days` : ''}
+                      {lastPointIsPartial && index === currentPoints.length - 1 ? ' · in progress' : ''}
+                    </th>
+                    <td className="px-3 py-2 text-right tabular-nums">
+                      {currentHref ? <Link href={currentHref} prefetch={false} aria-label={`View ${point.value} accounts for ${point.label}`} className="text-brand hover:underline">{formatValue(point.value)}</Link> : formatValue(point.value)}
+                    </td>
+                    {showComparison ? (
+                      <td className="px-3 py-2 text-right tabular-nums">
+                        {previousHref ? <Link href={previousHref} prefetch={false} aria-label={`View ${previousPoint.value} accounts for ${previousPoint.label}`} className="text-brand hover:underline">{formatValue(previousPoint.value)}</Link> : formatValue(previousPoint?.value ?? 0)}
+                      </td>
+                    ) : null}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

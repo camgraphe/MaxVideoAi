@@ -12,11 +12,15 @@ export function aggregateChartPoints(points: ChartPoint[], granularity: ChartGra
     const first = group[0];
     const last = group[group.length - 1];
     if (!first || !last) continue;
+    const registrationWindow = first.registrationWindow && last.registrationWindow
+      ? { from: first.registrationWindow.from, to: last.registrationWindow.to }
+      : undefined;
     buckets.push({
       date: last.date,
       label: first.label === last.label ? first.label : `${first.label}–${last.label}`,
       value: group.reduce((sum, point) => sum + point.value, 0),
       bucketDays: group.length,
+      ...(registrationWindow ? { registrationWindow } : {}),
     });
   }
   return buckets;

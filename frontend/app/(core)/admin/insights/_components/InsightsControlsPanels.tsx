@@ -14,16 +14,18 @@ type ControlState = {
   focus: FocusMetric;
   grain: ChartGranularity;
   compare: boolean;
+  asOf?: string;
 };
 
 const PRESETS: Array<{ value: MetricsRangeLabel; label: string }> = [
+  { value: 'today', label: 'Today' },
   { value: '24h', label: 'Last 24 hours' },
   { value: '7d', label: '7 days' },
   { value: '30d', label: '30 days' },
   { value: '90d', label: '90 days' },
 ];
 
-export function InsightsControls({ current, days, excludeAdmin, focus, grain, compare }: ControlState) {
+export function InsightsControls({ current, days, excludeAdmin, focus, grain, compare, asOf }: ControlState) {
   const [openMenu, setOpenMenu] = useState<'custom' | 'granularity' | null>(null);
   const href = (overrides: Partial<{ range: MetricsRangeLabel; grain: ChartGranularity; compare: boolean; excludeAdmin: boolean }>) => {
     const range = overrides.range ?? current;
@@ -32,8 +34,9 @@ export function InsightsControls({ current, days, excludeAdmin, focus, grain, co
       days,
       excludeAdmin: overrides.excludeAdmin ?? excludeAdmin,
       focus,
-      grain: range === '24h' || range === '7d' ? 'daily' : overrides.grain ?? grain,
+      grain: range === 'today' || range === '24h' || range === '7d' ? 'daily' : overrides.grain ?? grain,
       compare: overrides.compare ?? compare,
+      asOf: range === current ? asOf : undefined,
     });
   };
 
@@ -73,7 +76,7 @@ export function InsightsControls({ current, days, excludeAdmin, focus, grain, co
 
       <div className="hidden h-6 border-l border-hairline lg:block" aria-hidden />
 
-      {current !== '24h' ? <div className="relative">
+    {current !== '24h' && current !== 'today' ? <div className="relative">
         <button type="button" aria-expanded={openMenu === 'granularity'} aria-controls="insights-granularity-options" onClick={() => setOpenMenu(openMenu === 'granularity' ? null : 'granularity')} className="rounded-md border border-border px-3 py-1.5 text-sm font-medium text-text-secondary hover:text-text-primary">
           <span className="inline-flex items-center gap-2">{grain === 'daily' ? 'Daily' : '7-day totals'} <ChevronDown size={14} aria-hidden /></span>
         </button>
@@ -115,6 +118,7 @@ export function MetricFocusTabs({
   excludeAdmin,
   grain,
   compare,
+  asOf,
 }: {
   current: FocusMetric;
   range: MetricsRangeLabel;
@@ -122,13 +126,14 @@ export function MetricFocusTabs({
   excludeAdmin: boolean;
   grain: ChartGranularity;
   compare: boolean;
+  asOf?: string;
 }) {
   return (
     <nav aria-label="Chart metric" className="flex flex-wrap gap-x-6 gap-y-1">
       {FOCUS_OPTIONS.map((option) => (
         <Link
           key={option.key}
-          href={buildInsightsHref({ range, days, excludeAdmin, focus: option.key, grain, compare })}
+          href={buildInsightsHref({ range, days, excludeAdmin, focus: option.key, grain, compare, asOf })}
           aria-current={current === option.key ? 'page' : undefined}
           className={`border-b-2 px-1 py-3 text-sm font-medium transition ${current === option.key ? 'border-brand text-brand' : 'border-transparent text-text-secondary hover:text-text-primary'}`}
         >

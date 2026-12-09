@@ -9,6 +9,7 @@ export type PageProps = {
     compare?: string | string[];
     excludeAdmin?: string | string[];
     focus?: string | string[];
+    asOf?: string;
   }>;
 };
 
@@ -17,6 +18,7 @@ export type ChartPoint = {
   label: string;
   value: number;
   bucketDays?: number;
+  registrationWindow?: { from: string; to: string };
 };
 
 export type SmallStat = {
@@ -75,7 +77,7 @@ export type FunnelStep = {
 
 export type LedgerRow = {
   date: string;
-  signups: number;
+  signups: number | null;
   active: number;
   topupsUsd: number;
   grossChargesUsd: number;
@@ -92,4 +94,5 @@ export type FocusMetricData = {
   previousPoints: ChartPoint[];
   stats: SmallStat[];
   valueKind: 'count' | 'currency';
+  unavailable?: boolean;
 };

@@ -12,7 +12,7 @@ export type AmountSeriesPoint = {
 export type MonthlyPoint = TimeSeriesPoint;
 export type MonthlyAmountPoint = AmountSeriesPoint;
 
-export type MetricsRangeLabel = '24h' | '7d' | '30d' | '90d' | 'custom';
+export type MetricsRangeLabel = 'today' | '24h' | '7d' | '30d' | '90d' | 'custom';
 
 export type MetricsRange = {
   label: MetricsRangeLabel;
@@ -50,7 +50,8 @@ export type FailedEngineStat = {
 };
 
 export type FunnelMetrics = {
-  signupToTopUpConversion: number;
+  signupCohort: { registrations: number; topups: number; days: number; inProgress: boolean } | null;
+  signupToTopUpConversion: number | null;
   totalTopupUsers: number;
   topUpToRenderConversion30d: number;
   convertedWithin30dUsers: number;
@@ -73,7 +74,7 @@ export type HealthMetrics = {
 
 export type AdminMetrics = {
   totals: {
-    totalAccounts: number;
+    totalAccounts: number | null;
     payingAccounts: number;
     activeAccounts30d: number;
     allTimeTopUpsUsd: number;
@@ -103,6 +104,7 @@ export type AdminMetrics = {
 
 export type AdminMetricsComparison = {
   range: MetricsRange;
+  registrationsAvailable: boolean;
   current: {
     signupsDaily: TimeSeriesPoint[];
     activeAccountsDaily: TimeSeriesPoint[];

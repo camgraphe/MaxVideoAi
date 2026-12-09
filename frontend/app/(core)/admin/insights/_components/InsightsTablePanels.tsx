@@ -288,7 +288,7 @@ export function MonthlyRollupTable({
 }: {
   rows: Array<{
     month: string;
-    signups: number;
+    signups: number | null;
     topupsUsd: number;
     grossChargesUsd: number;
     refundsUsd: number;

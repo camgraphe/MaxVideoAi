@@ -3,21 +3,24 @@ import type { FunnelStep, SmallStat } from './insights-types';
 import { formatAverage, formatDays, formatNumber, formatPercent } from './insights-formatters';
 
 export function buildBehaviorStats(metrics: AdminMetrics): SmallStat[] {
+  const { signupCohort } = metrics.funnels;
   return [
     {
       label: 'Signup → Top-up',
-      value: formatPercent(metrics.funnels.signupToTopUpConversion),
-      helper: `${formatNumber(metrics.funnels.totalTopupUsers)} users reached their first wallet load`,
+      value: signupCohort?.registrations === 0 ? '—' : formatPercent(metrics.funnels.signupToTopUpConversion),
+      helper: signupCohort
+        ? `${formatNumber(signupCohort.topups)} of ${formatNumber(signupCohort.registrations)} signups loaded their wallet within ${signupCohort.days} days${signupCohort.inProgress ? ' · cohort in progress' : ''}`
+        : 'Signup cohort or wallet data unavailable',
     },
     {
       label: 'Top-up → First render',
       value: formatPercent(metrics.funnels.topUpToRenderConversion30d),
-      helper: `${formatNumber(metrics.funnels.convertedWithin30dUsers)} users converted within 30 days`,
+      helper: `${formatNumber(metrics.funnels.convertedWithin30dUsers)} users converted within 30 days · all-time top-up cohort`,
     },
     {
       label: 'Avg days to first top-up',
       value: formatDays(metrics.funnels.avgTimeSignupToFirstTopUpDays),
-      helper: 'From signup to first wallet load',
+      helper: 'From signup to first wallet load for this period’s signup cohort',
     },
     {
       label: 'Avg days to first render',
@@ -39,35 +42,26 @@ export function buildBehaviorStats(metrics: AdminMetrics): SmallStat[] {
 }
 
 export function buildFunnelSteps(metrics: AdminMetrics): FunnelStep[] {
-  const rawSteps = [
+  const { signupCohort } = metrics.funnels;
+  if (!signupCohort) return [];
+  const hasRegistrations = signupCohort.registrations > 0;
+  const conversionRate = metrics.funnels.signupToTopUpConversion;
+  return [
     {
       label: 'Signed up',
-      value: metrics.totals.totalAccounts,
-      helper: 'All synced accounts in the workspace',
+      value: signupCohort.registrations,
+      helper: 'Accounts registered in this period',
       accent: '#2563EB',
+      shareOfStart: hasRegistrations ? 1 : 0,
+      conversionFromPrevious: null,
     },
     {
       label: 'Loaded wallet',
-      value: metrics.funnels.totalTopupUsers,
-      helper: 'At least one wallet top-up recorded',
+      value: signupCohort.topups,
+      helper: `First wallet top-up within ${signupCohort.days} days${signupCohort.inProgress ? ' · cohort in progress' : ''}`,
       accent: '#CA8A04',
-    },
-    {
-      label: 'First render within 30d',
-      value: metrics.funnels.convertedWithin30dUsers,
-      helper: 'Reached first completed render within 30 days of first top-up',
-      accent: '#EA580C',
+      shareOfStart: conversionRate ?? 0,
+      conversionFromPrevious: conversionRate,
     },
   ];
-
-  const startValue = rawSteps[0]?.value ?? 0;
-
-  return rawSteps.map((step, index) => {
-    const previousValue = index > 0 ? rawSteps[index - 1].value : 0;
-    return {
-      ...step,
-      shareOfStart: startValue ? step.value / startValue : 0,
-      conversionFromPrevious: index === 0 ? null : previousValue ? step.value / previousValue : 0,
-    };
-  });
 }

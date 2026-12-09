@@ -3,7 +3,9 @@ import { CREDIT_REVERSAL_SQL, RENDER_CHARGE_SQL } from '@/server/wallet-receipt-
 import { isDatabaseConfigured } from '@/lib/db';
 import { ensureBillingSchema } from '@/lib/schema';
 import { manualAdminCreditExclusionClause } from '@/server/admin-metrics/admin-topup-filter';
-import type { AdminMetricsComparison } from '@/lib/admin/types';
+import { readAdminRegistrations, selectAdminRegistrations } from '@/server/admin-registrations';
+import type { AdminMetricsComparison, MetricsRange } from '@/lib/admin/types';
+import { buildSignupSeries } from './admin-registration-series';
 import {
   buildMetricsBuckets,
   buildPreviousRange,
@@ -35,14 +37,18 @@ export async function fetchAdminMetricsComparison(
   const currentRange = resolveRange(rangeParam, options?.customDays, options?.now);
   const previousRange = buildPreviousRange(currentRange);
   const excludedUserIds = (options?.excludeUserIds ?? []).map((userId) => userId.trim()).filter(Boolean);
-  const [signupRows, activeRows, topupRows, receiptRows] = isDatabaseConfigured()
-    ? await readComparisonRows(
+  const databaseRows = isDatabaseConfigured()
+    ? readComparisonRows(
       metricsSeriesWindow(currentRange, excludedUserIds, previousRange),
       options?.excludeManualAdminTopups === true
     )
-    : [[], [], [], []];
+    : null;
+  const [registrations, rows] = await Promise.all([
+    options?.registrations ?? readAdminRegistrations(),
+    databaseRows,
+  ]);
+  const [activeRows, topupRows, receiptRows] = rows ?? [[], [], []];
 
-  const signups = mapCountRows(signupRows);
   const active = mapCountRows(activeRows);
   const topups = mapAmountRows(topupRows);
   const { charges, refunds } = mapReceiptFlowRows(receiptRows);
@@ -51,18 +57,23 @@ export async function fetchAdminMetricsComparison(
     count: row.credit_reversal_count,
     amount_cents: row.credit_reversal_cents,
   })));
-  const buildSeries = (buckets: string[]): DailyComparisonSeries => ({
-    signupsDaily: fillDailySeries(signups, buckets),
-    activeAccountsDaily: fillDailySeries(active, buckets),
-    topupsDaily: fillAmountSeries(topups, buckets),
-    chargesDaily: fillAmountSeries(charges, buckets),
-    creditReversalsDaily: fillAmountSeries(creditReversals, buckets),
-    refundsDaily: fillAmountSeries(refunds, buckets),
-  });
+  const buildSeries = (range: MetricsRange): DailyComparisonSeries => {
+    const buckets = buildMetricsBuckets(range);
+    const accounts = registrations && selectAdminRegistrations(registrations, range, excludedUserIds);
+    return {
+      signupsDaily: buildSignupSeries(accounts, range),
+      activeAccountsDaily: fillDailySeries(active, buckets),
+      topupsDaily: fillAmountSeries(topups, buckets),
+      chargesDaily: fillAmountSeries(charges, buckets),
+      creditReversalsDaily: fillAmountSeries(creditReversals, buckets),
+      refundsDaily: fillAmountSeries(refunds, buckets),
+    };
+  };
   return {
     range: currentRange,
-    current: buildSeries(buildMetricsBuckets(currentRange)),
-    previous: buildSeries(buildMetricsBuckets(previousRange)),
+    registrationsAvailable: registrations !== null,
+    current: buildSeries(currentRange),
+    previous: buildSeries(previousRange),
   };
 }
 
@@ -74,18 +85,6 @@ async function readComparisonRows(
   const excludeManualTopupsClause = manualAdminCreditExclusionClause(excludeManualTopups);
 
   return Promise.all([
-    safeQuery<CountRow>(
-      `
-        SELECT ${bucket} AS bucket, COUNT(*)::bigint AS count
-        FROM profiles
-        WHERE synced_from_supabase
-          AND id::text <> ALL($3::text[])
-          AND ${METRICS_WINDOW_SQL}
-        GROUP BY bucket
-        ORDER BY bucket ASC
-      `,
-      params
-    ),
     safeQuery<CountRow>(
       `
         SELECT ${bucket} AS bucket, COUNT(DISTINCT user_id)::bigint AS count

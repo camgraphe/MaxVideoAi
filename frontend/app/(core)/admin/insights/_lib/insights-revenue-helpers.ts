@@ -41,16 +41,16 @@ export function buildRevenueBoardRows(comparison: AdminMetricsComparison): Reven
 
   const rows: Array<{
     label: string;
-    current: number;
-    previous: number;
+    current: number | null;
+    previous: number | null;
     formatValue: (value: number) => string;
     helper: string;
     positiveIsGood?: boolean;
   }> = [
     {
       label: 'New accounts',
-      current: signupsCurrent,
-      previous: signupsPrevious,
+      current: comparison.registrationsAvailable ? signupsCurrent : null,
+      previous: comparison.registrationsAvailable ? signupsPrevious : null,
       formatValue: formatNumber,
       helper: 'Total signups recorded in the current and previous window',
     },
@@ -114,6 +114,9 @@ export function buildRevenueBoardRows(comparison: AdminMetricsComparison): Reven
   ];
 
   return rows.map((row) => {
+    if (row.current === null || row.previous === null) {
+      return { label: row.label, current: 'Unavailable', previous: 'Unavailable', delta: '—', helper: 'Registration data unavailable' };
+    }
     const delta = compareValues(row.current, row.previous);
     return {
       label: row.label,
@@ -237,7 +240,7 @@ export function buildRecentLedgerRows(metrics: AdminMetrics): LedgerRow[] {
     const refundsUsd = refundsMap.get(date) ?? 0;
     return {
       date,
-      signups: signupsMap.get(date) ?? 0,
+      signups: metrics.totals.totalAccounts === null ? null : signupsMap.get(date) ?? 0,
       active: activeMap.get(date) ?? 0,
       topupsUsd: topupsMap.get(date) ?? 0,
       grossChargesUsd,
@@ -252,7 +255,7 @@ export function buildMonthlyRows(metrics: AdminMetrics) {
     string,
     {
       month: string;
-      signups: number;
+      signups: number | null;
       topupsUsd: number;
       grossChargesUsd: number;
       refundsUsd: number;
@@ -262,7 +265,7 @@ export function buildMonthlyRows(metrics: AdminMetrics) {
 
   const emptyRow = (month: string) => ({
     month,
-    signups: 0,
+    signups: metrics.totals.totalAccounts === null ? null : 0,
     topupsUsd: 0,
     grossChargesUsd: 0,
     refundsUsd: 0,

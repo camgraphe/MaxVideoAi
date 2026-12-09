@@ -1,4 +1,4 @@
-import { formatAdminReportingTime } from '@/lib/admin/reporting-window';
+import { adminCalendarDayStart, adminReportingWindow, formatAdminReportingTime } from '@/lib/admin/reporting-window';
 import type { AdminMetrics, AdminMetricsComparison, AmountSeriesPoint, TimeSeriesPoint } from '@/lib/admin/types';
 import type { ChartTheme, DeltaSnapshot, FocusMetric, FocusMetricData, SmallStat } from './insights-types';
 import {
@@ -107,21 +107,26 @@ export function buildFocusMetricData(
     };
   }
 
+  const signupPoint = (point: TimeSeriesPoint, cutoff: string) => {
+    const nextDay = rolling24Hours ? cutoff : adminCalendarDayStart(new Date(point.date), 1).toISOString();
+    return {
+      date: point.date,
+      label: formatPointLabel(point.date),
+      value: point.value,
+      registrationWindow: {
+        from: rolling24Hours ? adminReportingWindow('24h', new Date(cutoff)).from : point.date,
+        to: nextDay < cutoff ? nextDay : cutoff,
+      },
+    };
+  };
   return {
     key: 'signups',
     label: rolling24Hours ? 'Signups' : 'Signups per day',
-    description: 'Signups recorded in synchronized account profiles.',
+    description: 'Accounts created in Supabase Auth. Click a point to view its accounts.',
     theme: CHART_THEMES.signups,
-    currentPoints: comparison.current.signupsDaily.map((point) => ({
-      date: point.date,
-      label: formatPointLabel(point.date),
-      value: point.value,
-    })),
-    previousPoints: comparison.previous.signupsDaily.map((point) => ({
-      date: point.date,
-      label: formatPointLabel(point.date),
-      value: point.value,
-    })),
+    unavailable: !comparison.registrationsAvailable,
+    currentPoints: comparison.current.signupsDaily.map((point) => signupPoint(point, comparison.range.to)),
+    previousPoints: comparison.previous.signupsDaily.map((point) => signupPoint(point, comparison.range.from)),
     valueKind: 'count',
     stats: buildCountSeriesStats(comparison.current.signupsDaily, comparison.previous.signupsDaily, humanRange),
   };
