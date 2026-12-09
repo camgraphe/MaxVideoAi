@@ -30,10 +30,9 @@ review.
 
 ## Billing and recovery
 
-The candidate applies the Nano Banana 2.1 pricing method. The proposed USD
-customer amounts are $0.07, $0.11 and $0.23 for 1K, 2K and 4K respectively.
-They use twice the Standard/global output-image list component, rounded up to
-one cent. Reference inputs, text and reasoning are metered separately by
+The proposed USD customer amounts are $0.06, $0.09 and $0.19 for 1K, 2K and 4K
+respectively. They use 1.6 times the Standard/global output-image list component,
+rounded up to one cent. Reference inputs, text and reasoning are metered separately by
 Google. Provider LIST estimates record the known components and leave the
 effective invoice cost unknown. The canonical reader requires an active exact
 cell for the new model and retains current administrator overrides.

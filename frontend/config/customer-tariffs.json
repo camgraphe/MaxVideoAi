@@ -16,7 +16,7 @@
       },
       "price": {
         "kind": "fixed",
-        "customerCents": 7
+        "customerCents": 6
       }
     },
     {
@@ -33,7 +33,7 @@
       },
       "price": {
         "kind": "fixed",
-        "customerCents": 11
+        "customerCents": 9
       }
     },
     {
@@ -50,7 +50,7 @@
       },
       "price": {
         "kind": "fixed",
-        "customerCents": 23
+        "customerCents": 19
       }
     },
     {
@@ -67,7 +67,7 @@
       },
       "price": {
         "kind": "fixed",
-        "customerCents": 7
+        "customerCents": 6
       }
     },
     {
@@ -84,7 +84,7 @@
       },
       "price": {
         "kind": "fixed",
-        "customerCents": 11
+        "customerCents": 9
       }
     },
     {
@@ -101,7 +101,7 @@
       },
       "price": {
         "kind": "fixed",
-        "customerCents": 23
+        "customerCents": 19
       }
     },
     {

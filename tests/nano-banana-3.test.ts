@@ -137,9 +137,9 @@ test('uses dedicated exact size prices with no billing fallback', async () => {
   const loadCustomerTariffState = async () => ({
     status: 'loaded' as const, active: true, revision: 1, versionedCells, databaseCells: [],
   });
-  for (const [resolution, price] of [['1k', 7], ['2k', 11], ['4k', 23]] as const) {
+  for (const [resolution, price] of [['1k', 6], ['2k', 9], ['4k', 19]] as const) {
     for (const mode of ['t2i', 'i2i'] as const) {
-      const request = { modelId: engineId, durationSec: 1, mode, resolution, referenceImageCount: mode === 'i2i' ? 1 : 0 };
+      const request = { modelId: engineId, durationSec: 1, mode, resolution, referenceImageCount: mode === 'i2i' ? 14 : 0 };
       const scenario = resolvePublicModelScenario(request);
       assert.ok(scenario);
       const quote = await computeCanonicalBillingSnapshot({ ...scenario.context, engine }, { pricingPolicy, loadCustomerTariffState });
