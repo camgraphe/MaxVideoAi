@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { fetchAdminMetrics, fetchAdminMetricsComparison } from '@/server/admin-metrics';
 import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
 import { AdminSection } from '@/components/admin-system/shell/AdminSection';
+import { AdminNotice } from '@/components/admin-system/feedback/AdminNotice';
 import { requireAdmin } from '@/server/admin';
 import { ADMIN_EXCLUDED_USER_IDS, resolveExcludeAdminParam } from '@/lib/admin/exclusions';
 import { ADMIN_TIME_ZONE, formatAdminReportingTime } from '@/lib/admin/reporting-window';
@@ -38,6 +39,7 @@ import {
   MonthlyRollupTable,
   PrioritySignalPanel,
   RevenueBoardTable,
+  StripePaymentsPanel,
   TopSpendersTable,
 } from './_components/InsightsPanels';
 import { ComparisonChart } from './_components/InsightsChartSurfaces';
@@ -69,23 +71,30 @@ export default async function AdminInsightsPage(props: PageProps) {
   };
 
   const [metrics, comparison] = await Promise.all([
-    fetchAdminMetrics(searchParams?.range, queryOptions),
+    fetchAdminMetrics(searchParams?.range, queryOptions).catch((error) => {
+      console.warn('[admin/insights] additional metrics unavailable', error);
+      return null;
+    }),
     fetchAdminMetricsComparison(searchParams?.range, queryOptions),
   ]);
 
-  const rolling24Hours = metrics.range.label === '24h';
-  const today = metrics.range.label === 'today';
-  const granularity: ChartGranularity = metrics.range.days >= 14 ? resolveGranularity(searchParams?.grain) : 'daily';
-  const humanRange = describeRange(metrics.range.label, metrics.range.days);
-  const focusMetric = buildFocusMetricData(focus, metrics, comparison, humanRange);
+  const { range, previousRange } = comparison;
+  const rolling24Hours = range.label === '24h';
+  const today = range.label === 'today';
+  const granularity: ChartGranularity = range.days >= 14 ? resolveGranularity(searchParams?.grain) : 'daily';
+  const humanRange = describeRange(range.label, range.days);
+  const focusMetric = buildFocusMetricData(focus, comparison, humanRange);
+  const chartNotes = [
+    focusMetric.unavailable ? null : focusMetric.description,
+    granularity === 'weekly' && range.days % 7 ? `The first bucket covers ${range.days % 7} days.` : null,
+    rolling24Hours ? 'The chart labels each 24-hour window by its end time.' : null,
+    !rolling24Hours && !focusMetric.unavailable ? 'The latest bucket includes today in progress and appears as an open point.' : null,
+  ].filter(Boolean).join(' ');
   const revenueBoardRows = buildRevenueBoardRows(comparison);
-  const prioritySignals = buildPrioritySignals(metrics, comparison, humanRange);
-  const behaviorStats = buildBehaviorStats(metrics);
-  const funnelSteps = buildFunnelSteps(metrics);
-  const dailyLedgerRows = buildRecentLedgerRows(metrics);
-  const monthlyRows = buildMonthlyRows(metrics);
-  const featuredEngines = metrics.engines.slice(0, 10);
-  const flaggedHealthRows = metrics.health.failedByEngine30d
+  const details = comparison.walletAvailable && comparison.current.activeAccountsTotal !== null ? metrics : null;
+  const prioritySignals = buildPrioritySignals(details, comparison, humanRange, excludeAdmin);
+  const dailyLedgerRows = buildRecentLedgerRows(comparison.current);
+  const flaggedHealthRows = (details?.health.failedByEngine30d ?? [])
     .filter((row) => row.failedCount30d > 0 || row.failureRate30d > 0)
     .sort((a, b) => b.failedCount30d - a.failedCount30d || b.failureRate30d - a.failureRate30d);
 
@@ -100,27 +109,28 @@ export default async function AdminInsightsPage(props: PageProps) {
       />
 
       <InsightsControls
-        current={metrics.range.label}
-        days={metrics.range.days}
+        current={range.label}
+        days={range.days}
         excludeAdmin={excludeAdmin}
         focus={focus}
         grain={granularity}
         compare={compare}
-        asOf={cutoff?.toISOString()}
+        asOf={range.to}
       />
 
-      <p className="text-xs text-text-secondary">
-        {formatAdminReportingTime(metrics.range.from)} – {formatAdminReportingTime(metrics.range.to)} · {ADMIN_TIME_ZONE}
-        {cutoff ? (
+      <div className="space-y-1 text-xs text-text-secondary">
+        <p>
+          {formatAdminReportingTime(range.from)} – {formatAdminReportingTime(range.to)} · {ADMIN_TIME_ZONE}
           <Link
-            href={buildInsightsHref({ range: metrics.range.label, days: metrics.range.days, excludeAdmin, focus, grain: granularity, compare })}
+            href={buildInsightsHref({ range: range.label, days: range.days, excludeAdmin, focus, grain: granularity, compare })}
             prefetch={false}
             className="ml-3 text-brand hover:underline"
           >
             Refresh period
           </Link>
-        ) : null}
-      </p>
+        </p>
+        <p>Previous period · {formatAdminReportingTime(previousRange.from)} – {formatAdminReportingTime(previousRange.to)}</p>
+      </div>
 
       <section aria-labelledby="insights-trend-heading" className="min-w-0">
         <h2 id="insights-trend-heading" className="sr-only">Activity over time</h2>
@@ -136,38 +146,37 @@ export default async function AdminInsightsPage(props: PageProps) {
             previousPoints={focusMetric.previousPoints}
             lastPointIsPartial={!rolling24Hours}
             unavailable={focusMetric.unavailable}
+            weeklyValues={focusMetric.weeklyValues}
             excludeInternal={excludeAdmin}
             tabs={<MetricFocusTabs
               current={focus}
-              range={metrics.range.label}
-              days={metrics.range.days}
+              range={range.label}
+              days={range.days}
               excludeAdmin={excludeAdmin}
               grain={granularity}
               compare={compare}
-              asOf={cutoff?.toISOString()}
+              asOf={range.to}
             />}
           />
         </div>
-        <p className="mt-1 text-xs text-text-muted">
-          {focusMetric.unavailable ? 'Registration data is temporarily unavailable.' : focusMetric.description}
-          {granularity === 'weekly' ? ` Seven-day totals align to the latest day.${metrics.range.days % 7 ? ` The first bucket covers ${metrics.range.days % 7} days.` : ''}` : ''}
-          {rolling24Hours ? ' The point marks the end of the 24-hour window.' : ' The latest bucket includes today in progress and appears as an open point.'}
-        </p>
+        {chartNotes ? <p className="mt-1 text-xs text-text-muted">{chartNotes}</p> : null}
         {focus === 'signups' && !focusMetric.unavailable ? (
-          <Link href={buildAdminUsersHref(metrics.range, excludeAdmin)} prefetch={false} className="mt-2 inline-flex text-xs font-medium text-brand hover:underline">
+          <Link href={buildAdminUsersHref(range, excludeAdmin)} prefetch={false} className="mt-2 inline-flex text-xs font-medium text-brand hover:underline">
             View accounts in period
           </Link>
         ) : null}
       </section>
 
       <AdminSection
-        title="Revenue & activation"
-        description="Key commercial measures and operational signals for the selected period."
+        title="Activity & wallet"
         contentClassName="pt-0"
       >
         <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(270px,0.85fr)]">
-          <RevenueBoardTable rows={revenueBoardRows.slice(0, 4)} compact />
-          <PrioritySignalPanel signals={prioritySignals} humanRange={humanRange} />
+          <div className="min-w-0 space-y-4">
+            <RevenueBoardTable rows={revenueBoardRows.slice(0, 4)} compact />
+            <StripePaymentsPanel comparison={comparison} excludeAdmin={excludeAdmin} />
+          </div>
+          <PrioritySignalPanel signals={prioritySignals} />
         </div>
       </AdminSection>
 
@@ -178,30 +187,34 @@ export default async function AdminInsightsPage(props: PageProps) {
       </div>
 
       <details className="group border-t border-hairline pt-4">
-        <summary className="cursor-pointer text-base font-semibold text-text-primary">More revenue and activation detail</summary>
+        <summary className="cursor-pointer text-base font-semibold text-text-primary">Wallet & activation details</summary>
         <p className="mt-1 text-sm text-text-secondary">Refunds, spend, conversion and top paying accounts.</p>
         <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_380px]">
           <div className="space-y-5">
             <RevenueBoardTable rows={revenueBoardRows.slice(4)} />
-            <FunnelRows steps={funnelSteps} />
-            <BehaviorGrid stats={behaviorStats} />
+            {details ? (
+              <>
+                <FunnelRows steps={buildFunnelSteps(details)} />
+                <BehaviorGrid stats={buildBehaviorStats(details)} />
+              </>
+            ) : <AdminNotice tone="warning">Activation data unavailable</AdminNotice>}
           </div>
-          <TopSpendersTable whales={metrics.behavior.whalesTop10} />
+          {details ? <TopSpendersTable whales={details.behavior.whalesTop10} /> : null}
         </div>
       </details>
 
       <details className="group border-t border-hairline pt-4">
         <summary className="cursor-pointer text-base font-semibold text-text-primary">Engine demand and reliability</summary>
         <p className="mt-1 text-sm text-text-secondary">Model demand covers the last 30 days. Reliability follows the selected period.</p>
-        <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_360px]">
-          <EngineMixTable engines={featuredEngines} />
+        {details ? <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_360px]">
+          <EngineMixTable engines={details.engines.slice(0, 10)} />
           <HealthPanel
-            failedRenders={metrics.health.failedRenders30d}
-            failureRate={metrics.health.failedRendersRate30d}
+            failedRenders={details.health.failedRenders30d}
+            failureRate={details.health.failedRendersRate30d}
             flaggedRows={flaggedHealthRows}
-            metrics={metrics}
+            metrics={details}
           />
-        </div>
+        </div> : <AdminNotice tone="warning">Engine data unavailable</AdminNotice>}
       </details>
 
       <details className="group border-t border-hairline pt-4">
@@ -209,7 +222,9 @@ export default async function AdminInsightsPage(props: PageProps) {
         <p className="mt-1 text-sm text-text-secondary">Recent activity and six-month totals.</p>
         <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_360px]">
           <DailyLedgerTable rows={dailyLedgerRows} rolling24Hours={rolling24Hours} />
-          <MonthlyRollupTable rows={monthlyRows} />
+          {comparison.walletAvailable && metrics
+            ? <MonthlyRollupTable rows={buildMonthlyRows(metrics)} />
+            : <AdminNotice tone="warning">Monthly wallet data unavailable</AdminNotice>}
         </div>
       </details>
     </div>

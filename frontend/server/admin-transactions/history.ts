@@ -2,6 +2,10 @@ import { createHash } from 'node:crypto';
 import { query } from '@/lib/db';
 import { MILO_PACK_JOB_PREFIX, MILO_PACK_PRODUCT_KEY } from '@/lib/admin/transaction-review';
 import { adminReportingWindow } from '@/lib/admin/reporting-window';
+import { ADMIN_EXCLUDED_USER_IDS } from '@/lib/admin/exclusions';
+import { manualAdminCreditExclusionClause } from '@/server/admin-metrics/admin-topup-filter';
+import { walletFundedReceiptSql } from '@/lib/wallet-funding';
+import { adminUsdReceiptSql } from '@/server/wallet-receipt-classification';
 import {
   TransactionHistoryInputError,
   parseTransactionHistoryParams,
@@ -21,8 +25,9 @@ const validDate = (value: unknown): value is string =>
   /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3,6}Z$/.test(value) &&
   Number.isFinite(Date.parse(value));
 function historyScope(input: TransactionHistoryQuery) {
+  const scope = [input.period, input.type, input.query];
   return createHash('sha256')
-    .update(JSON.stringify([input.period, input.type, input.query]))
+    .update(JSON.stringify(input.report ? [...scope, input.report] : scope))
     .digest('hex');
 }
 function decodeCursor(value: string, scope: string): Cursor {
@@ -50,15 +55,20 @@ export async function fetchTransactionHistory(
   const scope = historyScope(filters);
   const cursor = filters.cursor ? decodeCursor(filters.cursor, scope) : null;
   const window = adminReportingWindow(filters.period, now);
-  const from = cursor ? cursor.from : filters.period === 'all' ? null : window.from;
-  const to = cursor?.to ?? window.to;
+  const from = filters.report?.from ?? (cursor ? cursor.from : filters.period === 'all' ? null : window.from);
+  const to = filters.report?.to ?? cursor?.to ?? window.to;
   const values: unknown[] = [];
   const bind = (value: unknown) => {
     values.push(value);
     return `$${values.length}`;
   };
-  const where = [`r.created_at<=${bind(to)}::timestamptz`];
+  const where = [`r.created_at${filters.report ? '<' : '<='}${bind(to)}::timestamptz`];
   if (from) where.push(`r.created_at>=${bind(from)}::timestamptz`);
+  const excludeAdmin = filters.report?.excludeAdmin === true;
+  if (excludeAdmin) where.push(`(r.user_id IS NULL OR r.user_id::text <> ALL(${bind(ADMIN_EXCLUDED_USER_IDS)}::text[]))`);
+  if (filters.report?.walletOnly) {
+    where.push(`r.type IN ('topup', 'charge', 'refund') AND ${adminUsdReceiptSql('r')} AND ${walletFundedReceiptSql('r')}`);
+  }
   if (filters.type === 'attention')
     where.push(
       `((r.job_id IS NOT NULL AND COALESCE(to_jsonb(r) ->> 'billing_product_key', '') <> '${MILO_PACK_PRODUCT_KEY}' AND r.job_id NOT LIKE '${MILO_PACK_JOB_PREFIX}%' AND j.status IS NULL AND j.payment_status IS NULL AND j.engine_label IS NULL AND j.video_url IS NULL) OR (r.type='charge' AND r.amount_cents<=0))`,
@@ -74,7 +84,8 @@ export async function fetchTransactionHistory(
   const transactionSelect = await transactionSelectForCurrentSchema();
   const rows = await query<RawTransactionRow & { cursor_at: string }>(
     `${transactionSelect.replace('r.id AS receipt_id,', `r.id AS receipt_id, to_char(r.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_at,`)}
-  WHERE ${where.join(' AND ')} ORDER BY r.created_at DESC,r.id DESC LIMIT ${bind(filters.limit + 1)}`,
+  WHERE ${where.join(' AND ')} ${manualAdminCreditExclusionClause(excludeAdmin, 'r.')}
+  ORDER BY r.created_at DESC,r.id DESC LIMIT ${bind(filters.limit + 1)}`,
     values,
   );
   const page = rows.slice(0, filters.limit);

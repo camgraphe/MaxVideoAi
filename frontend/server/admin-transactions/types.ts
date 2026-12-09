@@ -16,6 +16,8 @@ export type RawTransactionRow = {
   type: string;
   amount_cents: number | string | null;
   currency: string | null;
+  stripe_payment_cents?: number | string | null;
+  stripe_payment_currency?: string | null;
   description: string | null;
   refund_reason_code: string | null;
   refund_note: string | null;
@@ -49,6 +51,7 @@ export type AdminTransactionRecord = {
   type: 'topup' | 'charge' | 'refund' | 'discount' | 'tax';
   amountCents: number;
   currency: string;
+  stripePayment?: { amountCents: number; currency: string };
   description: string | null;
   refundReason: string | null;
   billingProductKey: string | null;

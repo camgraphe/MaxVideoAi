@@ -1,6 +1,7 @@
 import { receiptPurchaseProjection, receiptRouteJoin } from './video-purchase';
 import { query } from '@/lib/db';
 import { buildMcpClientEvidenceSql } from '@/server/admin-mcp-outcomes-queries';
+import { STRIPE_TOPUP_PAYMENT_JOIN } from './payment-evidence';
 
 export async function transactionSelectForCurrentSchema(receiptDetail = false) {
   const [schema] = await query<{
@@ -44,6 +45,8 @@ export async function transactionSelectForCurrentSchema(receiptDetail = false) {
        r.type,
        r.amount_cents,
        r.currency,
+       stripe_payment.amount_cents AS stripe_payment_cents,
+       stripe_payment.currency AS stripe_payment_currency,
        r.description,
        CASE WHEN r.type = 'refund' THEN r.metadata ->> 'reason' END AS refund_reason_code,
        CASE WHEN r.type = 'refund' THEN r.metadata ->> 'note' END AS refund_note,
@@ -83,6 +86,7 @@ export async function transactionSelectForCurrentSchema(receiptDetail = false) {
          LIMIT 1
        ) AS latest_charge_id
      FROM app_receipts r
+     ${STRIPE_TOPUP_PAYMENT_JOIN}
      LEFT JOIN app_jobs j ON j.job_id = r.job_id
      ${receiptDetail && schema?.has_jobs && schema.has_attempts ? receiptRouteJoin : ''}
      ${schema?.available ? `LEFT JOIN LATERAL (

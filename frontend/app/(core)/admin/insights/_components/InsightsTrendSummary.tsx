@@ -13,21 +13,22 @@ export function InsightsTrendSummary({
   showComparison: boolean;
   rolling24Hours: boolean;
 }) {
-  const current = metric.currentPoints.reduce((sum, point) => sum + point.value, 0);
+  const current = metric.currentTotal;
+  const previous = metric.previousTotal;
   const format = metric.valueKind === 'currency' ? formatCurrency : formatNumber;
   const currentLabel = metric.key === 'signups' ? 'Signups' : metric.label;
   const items: SmallStat[] = [
-    { label: currentLabel, value: metric.unavailable ? 'Unavailable' : format(current), helper: humanRange === 'today' ? 'Today' : `Across ${humanRange}` },
+    { label: currentLabel, value: current === null ? 'Unavailable' : format(current), helper: humanRange === 'today' ? 'Today' : `Across ${humanRange}` },
   ];
-  if (!metric.unavailable && showComparison) {
-    const previous = metric.previousPoints.reduce((sum, point) => sum + point.value, 0);
+  if (current !== null && previous !== null && showComparison) {
     const delta = compareValues(current, previous);
     items.push(
-      { label: 'Previous period', value: format(previous), helper: `Previous ${humanRange}` },
+      { label: 'Previous period', value: format(previous), helper: humanRange === 'today' ? 'Yesterday to the same elapsed time' : `Previous ${humanRange}` },
       { label: 'Change', value: formatDeltaLabel(delta), helper: 'Compared with previous period', tone: resolveDeltaTone(delta) },
     );
-  } else if (!metric.unavailable && !rolling24Hours && humanRange !== 'today') {
-    const average = metric.currentPoints.length ? current / metric.currentPoints.length : 0;
+  } else if (current !== null && !rolling24Hours && humanRange !== 'today') {
+    const dailyTotal = metric.currentPoints.reduce((sum, point) => sum + point.value, 0);
+    const average = metric.currentPoints.length ? dailyTotal / metric.currentPoints.length : 0;
     const activeDays = metric.currentPoints.filter((point) => point.value > 0).length;
     items.push(
       { label: 'Daily average', value: metric.valueKind === 'currency' ? formatCurrency(average) : average.toFixed(1), helper: 'Within the selected window' },

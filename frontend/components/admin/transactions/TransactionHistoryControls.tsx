@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
+import { ADMIN_TIME_ZONE, formatAdminReportingTime } from '@/lib/admin/reporting-window';
 import {
   transactionHistoryParams,
   type TransactionHistoryQuery,
@@ -67,9 +68,10 @@ export function TransactionHistoryControls({ filters: current, nextCursor, pendi
             aria-label="Transaction period"
             disabled={pending}
             value={current.period}
-            onChange={(event) => navigate({ period: event.target.value as TransactionHistoryQuery['period'] })}
+            onChange={(event) => navigate({ period: event.target.value as TransactionHistoryQuery['period'], report: undefined })}
             className="h-9 rounded-md border border-border px-3 text-sm"
           >
+            {current.report ? <option value="report">Insights period</option> : null}
             <option value="today">Today</option>
             <option value="24h">Last 24 hours</option>
             <option value="all">All time</option>
@@ -84,7 +86,9 @@ export function TransactionHistoryControls({ filters: current, nextCursor, pendi
       </form>
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-text-secondary">
         <p>
-          Filters search the full ledger · Europe/Madrid.{' '}
+          {current.report
+            ? `${formatAdminReportingTime(current.report.from)} – ${formatAdminReportingTime(current.report.to)} · ${ADMIN_TIME_ZONE}${current.report.walletOnly ? ' · USD wallet' : ''} · Internal activity ${current.report.excludeAdmin ? 'excluded' : 'included'}.`
+            : `Filters search the full ledger · ${ADMIN_TIME_ZONE}.`}{' '}
           <Link className="text-brand" href="/admin/users">
             Find an account by email
           </Link>

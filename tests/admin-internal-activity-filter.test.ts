@@ -26,12 +26,11 @@ test('manual admin credits are excluded from every Insights top-up aggregate', (
     "AND (type <> 'topup' OR COALESCE(metadata ->> 'reason', '') <> 'manual_admin_topup')"
   );
   assert.equal(manualAdminCreditExclusionClause(false), '');
-  for (const source of [main, comparison]) {
-    const topupPredicates = source.match(/WHERE type = 'topup'/g) ?? [];
-    const filteredPredicates = source.match(/WHERE type = 'topup' \$\{excludeManualTopupsClause\}/g) ?? [];
-    assert.ok(topupPredicates.length > 0);
-    assert.equal(filteredPredicates.length, topupPredicates.length);
-  }
+  const topupPredicates = main.match(/WHERE type = 'topup'/g) ?? [];
+  const filteredPredicates = main.match(/WHERE type = 'topup' \$\{excludeManualTopupsClause\}/g) ?? [];
+  assert.ok(topupPredicates.length > 0);
+  assert.equal(filteredPredicates.length, topupPredicates.length);
+  assert.match(comparison, /WHERE type IN \('topup', 'charge', 'refund'\) \$\{excludeManualTopupsClause\}/);
 });
 
 test('overview filters totals, recent activity and job failures with the same scope', () => {

@@ -6,3 +6,8 @@ export const CREDIT_REVERSAL_SQL = `COALESCE(metadata ->> 'reason', '') IN (
 )`;
 
 export const RENDER_CHARGE_SQL = `type = 'charge' AND NOT (${CREDIT_REVERSAL_SQL})`;
+
+export function adminUsdReceiptSql(alias?: 'r'): string {
+  const currency = alias ? `${alias}.currency` : 'currency';
+  return `(${currency} IS NULL OR UPPER(${currency}) = 'USD')`;
+}

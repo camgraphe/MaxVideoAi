@@ -44,27 +44,31 @@ test('admin render spending excludes payment-credit reversals while wallet balan
     const comparison = await fetchAdminMetricsComparison('24h', { now });
     assert.equal(comparison.current.chargesDaily.reduce((sum, row) => sum + row.amountCents, 0), 300);
     assert.equal(comparison.current.creditReversalsDaily.reduce((sum, row) => sum + row.amountCents, 0), 1300);
-    assert.equal(summarizeWalletFlow({
-      topups: comparison.current.topupsDaily,
-      grossCharges: comparison.current.chargesDaily,
-      refunds: comparison.current.refundsDaily,
-      creditReversals: comparison.current.creditReversalsDaily,
-    }).walletBalanceDeltaUsd, 84.5);
+    assert.equal(summarizeWalletFlow(comparison.current).walletBalanceDeltaUsd, 84.5);
     assert.equal((await db.pool.query('SELECT count(*) FROM app_receipts')).rows[0].count, '7');
     await db.pool.query(`INSERT INTO app_receipts (user_id, type, amount_cents, currency, metadata, created_at)
       VALUES ('customer-1', 'topup', 1000, 'USD', NULL, $1),
              ('customer-1', 'charge', 400, 'USD', '{"reason":"fraud_credit_reversal"}', $1)`, [previousReceiptTime]);
     const windows = await fetchAdminMetricsComparison('24h', { now });
     assert.equal(windows.previous.creditReversalsDaily.reduce((sum, row) => sum + row.amountCents, 0), 400);
-    assert.equal(summarizeWalletFlow({
-      topups: windows.previous.topupsDaily,
-      grossCharges: windows.previous.chargesDaily,
-      refunds: windows.previous.refundsDaily,
-      creditReversals: windows.previous.creditReversalsDaily,
-    }).walletBalanceDeltaUsd, 6);
+    assert.equal(summarizeWalletFlow(windows.previous).walletBalanceDeltaUsd, 6);
     const excluded = await fetchAdminMetricsComparison('24h', { now, excludeUserIds: ['customer-1'] });
     assert.equal(excluded.current.creditReversalsDaily.reduce((sum, row) => sum + row.amountCents, 0), 0);
     assert.equal(excluded.previous.creditReversalsDaily.reduce((sum, row) => sum + row.amountCents, 0), 0);
+
+    await db.pool.query(`INSERT INTO app_receipts (user_id, type, amount_cents, currency, stripe_payment_intent_id, metadata, created_at)
+      VALUES ('customer-1', 'charge', 900, 'USD', 'pi_direct_card', NULL, $1),
+             ('customer-1', 'refund', 100, 'USD', NULL, '{"original_stripe_payment_intent_id":"pi_direct_card"}', $1),
+             ('customer-1', 'charge', 700, 'EUR', NULL, '{}', $1)`, [currentReceiptTime]);
+    const mixed = await fetchAdminMetricsComparison('24h', { now });
+    const { buildRevenueBoardRows } = await import('../frontend/app/(core)/admin/insights/_lib/insights-revenue-helpers');
+    const board = new Map(buildRevenueBoardRows(mixed).map(row => [row.label, row]));
+    assert.equal(board.get('Gross render charges')?.current, '$12');
+    assert.equal(board.get('Net render spend')?.current, '$10.50');
+    assert.equal(board.get('Wallet balance delta')?.current, '+$84.50');
+    const mixedMetrics = await fetchAdminMetrics('24h', { now });
+    assert.equal(mixedMetrics.monthly.chargesMonthly.reduce((sum, row) => sum + row.amountCents, 0), 1200);
+    assert.equal(mixedMetrics.totals.allTimeRenderChargesUsd, 12);
   } finally {
     await getDb().end().catch(() => undefined);
     await db.cleanup();

@@ -1,6 +1,7 @@
 import { Activity, AlertTriangle, BadgeDollarSign, ChartLine, RotateCcw, TrendingUp, Users, Wallet } from 'lucide-react';
 import type { AdminMetricItem } from '@/components/admin-system/surfaces/AdminMetricGrid';
 import type { AdminMetrics, AdminMetricsComparison } from '@/lib/admin/types';
+import { buildAdminWalletReportHref } from '@/lib/admin/transaction-history';
 import type { FocusMetric, PrioritySignal } from './insights-types';
 import {
   formatCurrency,
@@ -22,24 +23,16 @@ export function buildExecutiveMetrics(
   const signupsCurrent = sumTimeSeries(comparison.current.signupsDaily);
   const signupsPrevious = sumTimeSeries(comparison.previous.signupsDaily);
   const signupsDelta = compareValues(signupsCurrent, signupsPrevious);
-  const currentFlow = summarizeWalletFlow({
-    topups: comparison.current.topupsDaily,
-    grossCharges: comparison.current.chargesDaily,
-    refunds: comparison.current.refundsDaily,
-    creditReversals: comparison.current.creditReversalsDaily,
-  });
-  const previousFlow = summarizeWalletFlow({
-    topups: comparison.previous.topupsDaily,
-    grossCharges: comparison.previous.chargesDaily,
-    refunds: comparison.previous.refundsDaily,
-    creditReversals: comparison.previous.creditReversalsDaily,
-  });
+  const currentFlow = summarizeWalletFlow(comparison.current);
+  const previousFlow = summarizeWalletFlow(comparison.previous);
   const topupsDelta = compareValues(currentFlow.topups.amountUsd, previousFlow.topups.amountUsd);
   const chargesDelta = compareValues(currentFlow.grossCharges.amountUsd, previousFlow.grossCharges.amountUsd);
   const refundsDelta = compareValues(currentFlow.refunds.amountUsd, previousFlow.refunds.amountUsd);
   const netSpendDelta = compareValues(currentFlow.netSpendUsd, previousFlow.netSpendUsd);
-  const balanceDelta = compareValues(currentFlow.walletBalanceDeltaUsd, previousFlow.walletBalanceDeltaUsd);
-  const activationGap = Math.max(0, metrics.funnels.totalTopupUsers - metrics.funnels.convertedWithin30dUsers);
+  const balanceDelta = currentFlow.walletBalanceDeltaUsd === null || previousFlow.walletBalanceDeltaUsd === null
+    ? null
+    : compareValues(currentFlow.walletBalanceDeltaUsd, previousFlow.walletBalanceDeltaUsd);
+  const activationGap = metrics.funnels.missedActivationWithin30dUsers;
 
   return [
     {
@@ -80,22 +73,20 @@ export function buildExecutiveMetrics(
     {
       label: 'Wallet balance delta',
       value: formatSignedCurrency(currentFlow.walletBalanceDeltaUsd),
-      helper: `Top-ups − net spend − credit reversals · previous ${formatSignedCurrency(previousFlow.walletBalanceDeltaUsd)}`,
-      tone: resolveDeltaTone(balanceDelta),
+      helper: `Wallet credits and wallet-funded debits · previous ${formatSignedCurrency(previousFlow.walletBalanceDeltaUsd)}`,
+      tone: balanceDelta ? resolveDeltaTone(balanceDelta) : 'default',
       icon: TrendingUp,
     },
     {
-      label: 'Activation gap',
+      label: '30-day activation gap',
       value: formatNumber(activationGap),
-      helper: activationGap
-        ? 'Wallet users still missing a first render within 30 days'
-        : 'No activation gap on the current wallet cohort',
-      tone: activationGap ? 'warning' : 'success',
+      helper: 'Wallet customers without a successful generation started by day 30',
+      tone: activationGap === 0 ? 'success' : 'warning',
       icon: Activity,
     },
     {
       label: 'Failure rate',
-      value: formatPercent(metrics.health.failedRendersRate30d),
+      value: metrics.health.available ? formatPercent(metrics.health.failedRendersRate30d) : 'Unavailable',
       helper: `${formatNumber(metrics.health.failedRenders30d)} unresolved failures`,
       tone: metrics.health.failedRenders30d ? 'warning' : 'success',
       icon: AlertTriangle,
@@ -104,48 +95,48 @@ export function buildExecutiveMetrics(
 }
 
 export function buildPrioritySignals(
-  metrics: AdminMetrics,
+  metrics: AdminMetrics | null,
   comparison: AdminMetricsComparison,
-  humanRange: string
+  humanRange: string,
+  excludeAdmin: boolean,
 ): PrioritySignal[] {
-  const walletFlow = summarizeWalletFlow({
-    topups: comparison.current.topupsDaily,
-    grossCharges: comparison.current.chargesDaily,
-    refunds: comparison.current.refundsDaily,
-    creditReversals: comparison.current.creditReversalsDaily,
-  });
-  const activationGap = Math.max(0, metrics.funnels.totalTopupUsers - metrics.funnels.convertedWithin30dUsers);
+  const walletFlow = summarizeWalletFlow(comparison.current);
+  const funding = comparison.current.walletFunding;
+  const walletSignal: PrioritySignal = {
+    label: 'Wallet balance change',
+    value: formatSignedCurrency(walletFlow.walletBalanceDeltaUsd),
+    helper: funding
+      ? `${formatCurrency(walletFlow.topups.amountUsd)} in credits + ${formatCurrency(funding.refundCents / 100)} in wallet refunds − ${formatCurrency(funding.chargeCents / 100)} in wallet charges${funding.creditReversalCents ? ` − ${formatCurrency(funding.creditReversalCents / 100)} in payment-credit reversals` : ''} across ${humanRange}.`
+      : 'Wallet activity could not be loaded.',
+    href: buildAdminWalletReportHref(comparison.range, excludeAdmin),
+    tone: walletFlow.walletBalanceDeltaUsd !== null && walletFlow.walletBalanceDeltaUsd >= 0 ? 'success' : 'warning',
+  };
+  if (!metrics) return [walletSignal];
+
+  const activationGap = metrics.funnels.missedActivationWithin30dUsers;
   const flaggedEngines = metrics.health.failedByEngine30d.filter((row) => row.failedCount30d > 0);
   const topEngine = metrics.engines[0];
 
   return [
+    walletSignal,
     {
-      label: 'Revenue balance',
-      value: formatSignedCurrency(walletFlow.walletBalanceDeltaUsd),
-      helper: `${formatCurrency(walletFlow.topups.amountUsd)} top-ups + ${formatCurrency(walletFlow.refunds.amountUsd)} refunds − ${formatCurrency(walletFlow.grossCharges.amountUsd)} gross charges${walletFlow.creditReversals.amountUsd > 0 ? ` − ${formatCurrency(walletFlow.creditReversals.amountUsd)} credit reversals` : ''} across ${humanRange}.`,
-      href: '/admin/transactions',
-      tone: walletFlow.walletBalanceDeltaUsd >= 0 ? 'success' : 'warning',
-    },
-    {
-      label: 'Activation leak',
+      label: '30-day activation gap',
       value: formatNumber(activationGap),
-      helper: activationGap
-        ? 'Users loaded wallet but still have not completed a first render within 30 days.'
-        : 'Current wallet cohort has no unresolved activation leak.',
+      helper: 'Wallet customers without a successful generation started by day 30 after their first top-up.',
       href: '/admin/users',
-      tone: activationGap ? 'warning' : 'success',
+      tone: activationGap === 0 ? 'success' : 'warning',
     },
     {
       label: 'Open failures',
-      value: metrics.health.failedRenders30d ? formatNumber(metrics.health.failedRenders30d) : 'Clear',
-      helper: flaggedEngines.length
+      value: metrics.health.available ? (metrics.health.failedRenders30d ? formatNumber(metrics.health.failedRenders30d) : 'Clear') : 'Unavailable',
+      helper: !metrics.health.available ? 'Failure data could not be loaded.' : flaggedEngines.length
         ? `${formatNumber(flaggedEngines.length)} engine${flaggedEngines.length > 1 ? 's' : ''} still impacted by unresolved failures.`
-        : 'No unresolved failures in the selected period.',
+        : metrics.health.failedRenders30d ? 'Engine breakdown unavailable.' : 'No unresolved failures in the selected period.',
       href: '/admin/jobs',
-      tone: metrics.health.failedRenders30d ? 'warning' : 'success',
+      tone: !metrics.health.available || metrics.health.failedRenders30d ? 'warning' : 'success',
     },
     {
-      label: 'Revenue concentration',
+      label: 'Render spend concentration',
       value: topEngine ? formatPercent(topEngine.shareOfTotalRevenue30d) : '—',
       helper: topEngine
         ? `${topEngine.engineLabel} is the current lead engine by 30-day charge volume.`
@@ -181,12 +172,7 @@ export function buildQuickInsights(metrics: AdminMetrics, comparison: AdminMetri
   const insights: string[] = [];
   const humanRange = describeRange(metrics.range.label);
   const signupsDelta = compareValues(sumTimeSeries(comparison.current.signupsDaily), sumTimeSeries(comparison.previous.signupsDaily));
-  const walletFlow = summarizeWalletFlow({
-    topups: comparison.current.topupsDaily,
-    grossCharges: comparison.current.chargesDaily,
-    refunds: comparison.current.refundsDaily,
-    creditReversals: comparison.current.creditReversalsDaily,
-  });
+  const walletFlow = summarizeWalletFlow(comparison.current);
   const topEngine = metrics.engines[0];
   const flaggedEngines = metrics.health.failedByEngine30d.filter((row) => row.failedCount30d > 0);
   const reversalNote = walletFlow.creditReversals.amountUsd > 0

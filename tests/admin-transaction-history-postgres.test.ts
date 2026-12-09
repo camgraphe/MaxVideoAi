@@ -234,6 +234,51 @@ test('history filters before pagination, retains precision and resolves receipts
     assert.equal((await fetchTransactionReceipt('123'))?.videoPurchase, null, 'receipt scope must match the generation owner');
     assert.equal((await fetchTransactionReceipt('141'))?.videoPurchase, null, 'Milo packs do not project a supplier');
 
+    await db.pool.query(`
+      INSERT INTO app_receipts(id,user_id,type,amount_cents,currency,created_at,metadata) VALUES
+        (150,$1,'topup',100,'USD','2026-09-22T11:00:00Z','{}'),
+        (151,$1,'topup',200,'USD','2026-09-22T11:10:00Z','{}'),
+        (152,$1,'topup',300,'USD','2026-09-22T11:20:00Z','{"reason":"manual_admin_topup"}'),
+        (153,'301cc489-d689-477f-94c4-0b051deda0bc','topup',400,'USD','2026-09-22T11:25:00Z','{}'),
+        (154,$1,'topup',500,'USD','2026-09-22T11:30:00Z','{}');
+    `, [owner]);
+    const report = parseTransactionHistoryParams(new URLSearchParams({
+      type: 'topup',
+      period: 'report',
+      from: '2026-09-22T11:00:00.000Z',
+      to: '2026-09-22T11:30:00.000Z',
+      excludeAdmin: '1',
+      limit: '1',
+    }));
+    const reportFirst = await fetchTransactionHistory(report, now);
+    assert.deepEqual(reportFirst.transactions.map(row => String(row.receiptId)), ['151']);
+    assert.ok(reportFirst.nextCursor);
+    const reportSecond = await fetchTransactionHistory({ ...report, cursor: reportFirst.nextCursor }, now);
+    assert.deepEqual(reportSecond.transactions.map(row => String(row.receiptId)), ['150']);
+    assert.equal(reportSecond.nextCursor, null);
+    await assert.rejects(fetchTransactionHistory({
+      ...report,
+      cursor: reportFirst.nextCursor,
+      report: { ...report.report!, excludeAdmin: false },
+    }, now), /cursor/i);
+
+    await db.pool.query(`ALTER TABLE app_receipts ADD COLUMN original_amount_cents integer, ADD COLUMN original_currency text,
+      ADD COLUMN stripe_payment_intent_id text;
+      UPDATE app_receipts SET metadata='{"session_id":"cs_live_legacy_checkout"}',
+        original_amount_cents=114, original_currency='EUR' WHERE id=150;
+      INSERT INTO app_receipts(id,user_id,type,amount_cents,currency,created_at,stripe_payment_intent_id)
+        VALUES (156,'11111111-1111-4111-8111-111111111111','charge',950,'USD','2026-09-22T11:19:00Z','pi_direct');
+      INSERT INTO app_receipts(id,user_id,type,amount_cents,currency,created_at)
+        VALUES (155,'11111111-1111-4111-8111-111111111111','charge',500,'USD','2026-09-22T11:15:00Z'),
+               (157,'11111111-1111-4111-8111-111111111111','charge',250,'EUR','2026-09-22T11:16:00Z');`);
+    const walletReport = parseTransactionHistoryParams(new URLSearchParams({
+      type: 'all', period: 'report', funding: 'wallet',
+      from: '2026-09-22T11:00:00.000Z', to: '2026-09-22T11:30:00.000Z', excludeAdmin: '1',
+    }));
+    const walletRows = (await fetchTransactionHistory(walletReport, now)).transactions;
+    assert.deepEqual(walletRows.map(row => String(row.receiptId)), ['155', '151', '150']);
+    assert.deepEqual(walletRows[2]?.stripePayment, { amountCents: 114, currency: 'EUR' });
+
   } finally {
     await getDb().end();
     await db.cleanup();

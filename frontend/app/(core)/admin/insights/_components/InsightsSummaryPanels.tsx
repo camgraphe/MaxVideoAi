@@ -2,18 +2,11 @@ import Link from 'next/link';
 import type { PrioritySignal, PulseCard, SmallStat } from '../_lib/insights-types';
 import { toneBadgeClass, toneValueClass } from '../_lib/insights-formatters';
 
-export function PrioritySignalPanel({
-  signals,
-  humanRange,
-}: {
-  signals: PrioritySignal[];
-  humanRange: string;
-}) {
+export function PrioritySignalPanel({ signals }: { signals: PrioritySignal[] }) {
   return (
     <div className="px-5 py-5">
       <div className="mb-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">What needs attention</p>
-        <p className="mt-1 text-sm text-text-secondary">Cash flow for {humanRange}; other signals use fixed 30-day windows.</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">Activity signals</p>
       </div>
       <div className="divide-y divide-hairline border-t border-hairline">
           {signals.map((signal) => (

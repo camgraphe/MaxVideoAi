@@ -53,6 +53,9 @@ export function mapAdminTransactionRow(
     type,
     amountCents: coerceNumber(row.amount_cents),
     currency: normalizeCurrency(row.currency),
+    ...(row.stripe_payment_cents != null && row.stripe_payment_currency
+      ? { stripePayment: { amountCents: coerceNumber(row.stripe_payment_cents), currency: row.stripe_payment_currency } }
+      : {}),
     description: row.description,
     refundReason: type === 'refund' ? refundReason(row.refund_reason_code, row.refund_note) : null,
     billingProductKey: row.billing_product_key ?? null,

@@ -50,6 +50,7 @@ const metrics = {
     totalTopupUsers: 1,
     topUpToRenderConversion30d: 1,
     convertedWithin30dUsers: 1,
+    missedActivationWithin30dUsers: 0,
     avgTimeSignupToFirstTopUpDays: 0,
     avgTimeTopUpToFirstRenderDays: 0,
   },
@@ -60,6 +61,7 @@ const metrics = {
     whalesTop10: [],
   },
   health: {
+    available: true,
     failedRenders30d: 0,
     failedRendersRate30d: 0,
     failedByEngine30d: [],
@@ -68,20 +70,27 @@ const metrics = {
 
 const comparison = {
   registrationsAvailable: true,
+  walletAvailable: true,
   range,
   current: {
     signupsDaily: [{ date: currentDate, value: 1 }],
+    activeAccountsTotal: 1,
     activeAccountsDaily: [{ date: currentDate, value: 1 }],
     topupsDaily: [{ date: currentDate, count: 1, amountCents: 10_000 }],
     chargesDaily: [{ date: currentDate, count: 2, amountCents: 15_000 }],
     refundsDaily: [{ date: currentDate, count: 1, amountCents: 10_000 }],
+    creditReversalsDaily: [],
+    walletFunding: { chargeCents: 15_000, refundCents: 10_000, creditReversalCents: 0 },
   },
   previous: {
     signupsDaily: [{ date: previousDate, value: 1 }],
+    activeAccountsTotal: 1,
     activeAccountsDaily: [{ date: previousDate, value: 1 }],
     topupsDaily: [{ date: previousDate, count: 1, amountCents: 8_000 }],
     chargesDaily: [{ date: previousDate, count: 2, amountCents: 10_000 }],
     refundsDaily: [{ date: previousDate, count: 1, amountCents: 4_000 }],
+    creditReversalsDaily: [],
+    walletFunding: { chargeCents: 10_000, refundCents: 4_000, creditReversalCents: 0 },
   },
 } as unknown as AdminMetricsComparison;
 
@@ -116,8 +125,16 @@ test('admin insights distinguish gross charges, refunds, net spend, and wallet b
 test('payment-credit reversals reduce wallet deltas without changing render spend in either window', () => {
   const withReversals = {
     ...comparison,
-    current: { ...comparison.current, creditReversalsDaily: [{ date: currentDate, count: 1, amountCents: 500 }] },
-    previous: { ...comparison.previous, creditReversalsDaily: [{ date: previousDate, count: 1, amountCents: 200 }] },
+    current: {
+      ...comparison.current,
+      creditReversalsDaily: [{ date: currentDate, count: 1, amountCents: 500 }],
+      walletFunding: { chargeCents: 15_000, refundCents: 10_000, creditReversalCents: 500 },
+    },
+    previous: {
+      ...comparison.previous,
+      creditReversalsDaily: [{ date: previousDate, count: 1, amountCents: 200 }],
+      walletFunding: { chargeCents: 10_000, refundCents: 4_000, creditReversalCents: 200 },
+    },
   };
   const executive = new Map(buildExecutiveMetrics(metrics, withReversals, '24 hours').map(item => [item.label, item]));
   assert.equal(executive.get('Net render spend')?.value, '$50');
@@ -125,6 +142,27 @@ test('payment-credit reversals reduce wallet deltas without changing render spen
   const board = new Map(buildRevenueBoardRows(withReversals).map(row => [row.label, row]));
   assert.equal(board.get('Wallet balance delta')?.current, '+$45');
   assert.equal(board.get('Wallet balance delta')?.previous, '+$18');
+});
+
+test('wallet balance comparisons show cents and a dollar change across zero', () => {
+  const withFractionalCharges = {
+    ...comparison,
+    current: {
+      ...comparison.current,
+      chargesDaily: [{ date: currentDate, count: 1, amountCents: 15_129 }],
+      walletFunding: { chargeCents: 15_129, refundCents: 10_000, creditReversalCents: 0 },
+    },
+    previous: {
+      ...comparison.previous,
+      chargesDaily: [{ date: previousDate, count: 1, amountCents: 12_198 }],
+      walletFunding: { chargeCents: 12_198, refundCents: 4_000, creditReversalCents: 0 },
+    },
+  };
+  const board = new Map(buildRevenueBoardRows(withFractionalCharges).map(row => [row.label, row]));
+  assert.equal(board.get('Gross render charges')?.current, '$151.29');
+  assert.equal(board.get('Wallet balance delta')?.current, '+$48.71');
+  assert.equal(board.get('Wallet balance delta')?.previous, '-$1.98');
+  assert.equal(board.get('Wallet balance delta')?.delta, '+$50.69');
 });
 
 test('admin user detail exposes gross charges, refunds, and net spend as separate metrics', () => {
@@ -152,7 +190,7 @@ test('admin user detail exposes gross charges, refunds, and net spend as separat
 });
 
 test('daily and monthly ledger rows expose refunds and net render spend', () => {
-  assert.deepEqual(buildRecentLedgerRows(metrics), [
+  assert.deepEqual(buildRecentLedgerRows(comparison.current), [
     {
       date: currentDate,
       signups: 1,

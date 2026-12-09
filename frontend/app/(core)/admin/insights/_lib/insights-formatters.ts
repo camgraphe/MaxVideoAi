@@ -76,13 +76,14 @@ export function resolveDeltaTone(delta: DeltaSnapshot, positiveIsGood = true): S
 }
 
 export function formatCurrency(amount: number, options?: { precise?: boolean }) {
-  if (options?.precise) {
+  if (options?.precise ?? !Number.isInteger(amount)) {
     return preciseCurrencyFormatter.format(amount);
   }
   return currencyFormatter.format(amount);
 }
 
-export function formatSignedCurrency(amount: number) {
+export function formatSignedCurrency(amount: number | null) {
+  if (amount === null) return 'Unavailable';
   if (!Number.isFinite(amount)) {
     return '$0';
   }
