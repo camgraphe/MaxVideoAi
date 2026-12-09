@@ -7,8 +7,11 @@ export type PickerGroup = { group: 'quality' | 'balanced' | 'budget'; ids: strin
 
 /** Editorial projection only: identities and admission continue to belong to the registry. */
 export function getPickerRecommendations(engines: EngineCaps[], mode: Mode): PickerGroup[] {
-  const selection = mode === 't2v' || mode === 'i2v' || mode === 'ref2v' || mode === 'fl2v'
-    ? policy.workspaceSelection.create : mode === 'v2v' ? policy.workspaceSelection.modify : [];
+  const { create, modify, image } = policy.workspaceSelection;
+  const selection = mode === 't2i' || mode === 'i2i' ? image
+    : mode === 'v2v' ? modify
+    : mode === 't2v' || mode === 'i2v' || mode === 'ref2v' || mode === 'fl2v' ? create
+    : [];
   const eligible = new Set(engines.filter(engine => {
     const runtime = getRuntimeModelById(engine.id);
     return engine.availability !== 'paused' && engine.modes.includes(mode) && isEngineModeRuntimeAvailable(engine, mode)

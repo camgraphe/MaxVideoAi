@@ -5,7 +5,7 @@
     "title": "Nano Banana Lite - generación rápida de imágenes 1K | MaxVideoAI",
     "description": "Genera imágenes 1K rápidas y ediciones locales con Nano Banana Lite en MaxVideoAI mediante el proveedor directo de Google."
   },
-  "overview": "Nano Banana Lite es el modelo Google Nano Banana más rápido para imágenes 1K. Úsalo para borradores visuales, conceptos sociales, ediciones locales y exploración rápida antes de pasar a Nano Banana 2 o Pro.",
+  "overview": "Nano Banana Lite es el modelo Google Nano Banana más rápido para imágenes 1K. Úsalo para borradores visuales, conceptos sociales, ediciones locales y exploración rápida. Pasa a Nano Banana 3 para producir los visuales elegidos en 2K o 4K.",
   "pricingNotes": "Nano Banana Lite se cobra por imagen 1K. MaxVideoAI muestra la cotización exacta antes de generar.",
   "hero": {
     "title": "Nano Banana Lite - generación rápida de imágenes 1K",
@@ -63,14 +63,14 @@
       "subtitleHighlights": [
         "Encuentra tu imagen antes de animarla"
       ],
-      "paragraph": "Nano Banana Lite genera y edita imágenes con IA en 1K. Prueba una idea visual, crea variaciones o modifica parte de una imagen. Pasa a Nano Banana 2 o Pro si necesitas una salida en 2K o 4K.",
+      "paragraph": "Nano Banana Lite genera y edita imágenes con IA en 1K. Prueba una idea visual, crea variaciones o modifica parte de una imagen. Pasa a Nano Banana 3 para crear o retocar imágenes de hasta 4K.",
       "primaryCta": {
         "label": "Abrir Nano Banana Lite",
         "href": "/app/image?engine=nano-banana-lite"
       },
       "secondaryCta": {
-        "label": "Abrir Nano Banana 2",
-        "href": "/es/modelos/nano-banana-2"
+        "label": "Descubrir Nano Banana 3",
+        "href": "/es/modelos/nano-banana-3"
       },
       "quickLinks": [
         {
@@ -105,7 +105,7 @@
     "features": [
       {
         "title": "Capacidades",
-        "body": "Nano Banana Lite es el modelo Google Nano Banana más rápido para imágenes 1K. Úsalo para borradores visuales, conceptos sociales, ediciones locales y exploración rápida antes de pasar a Nano Banana 2 o Pro.",
+        "body": "Nano Banana Lite es el modelo Google Nano Banana más rápido para imágenes 1K. Úsalo para borradores visuales, conceptos sociales, ediciones locales y exploración rápida. Pasa a Nano Banana 3 para producir los visuales elegidos en 2K o 4K.",
         "tone": "quality"
       },
       {
@@ -126,8 +126,16 @@
     ],
     "decisionCards": [
       {
-        "title": "Abrir Nano Banana 2",
-        "body": "Nano Banana Lite es el modelo Google Nano Banana más rápido para imágenes 1K. Úsalo para borradores visuales, conceptos sociales, ediciones locales y exploración rápida antes de pasar a Nano Banana 2 o Pro.",
+        "title": "Continuar con Nano Banana 3",
+        "body": "Lleva un borrador aprobado a Nano Banana 3 para obtener una imagen en 2K, en 4K o un PNG transparente.",
+        "cta": {
+          "label": "Descubrir Nano Banana 3",
+          "href": "/es/modelos/nano-banana-3"
+        }
+      },
+      {
+        "title": "Versión anterior de Nano Banana",
+        "body": "Usa Nano Banana 2 si un flujo existente requiere salida de 0,5K o búsqueda opcional de Google.",
         "cta": {
           "label": "Abrir Nano Banana 2",
           "href": "/es/modelos/nano-banana-2"
@@ -157,7 +165,7 @@
       },
       {
         "title": "Image-to-image",
-        "body": "Nano Banana Lite es el modelo Google Nano Banana más rápido para imágenes 1K. Úsalo para borradores visuales, conceptos sociales, ediciones locales y exploración rápida antes de pasar a Nano Banana 2 o Pro."
+        "body": "Nano Banana Lite es el modelo Google Nano Banana más rápido para imágenes 1K. Úsalo para borradores visuales, conceptos sociales, ediciones locales y exploración rápida. Pasa a Nano Banana 3 para producir los visuales elegidos en 2K o 4K."
       },
       {
         "title": "Ajustes de salida",

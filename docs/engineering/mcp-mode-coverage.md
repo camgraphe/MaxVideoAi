@@ -64,6 +64,41 @@ them executable:
   without reusing the image-only `i2i` name;
 - `t2i` and `i2i`: text and reference-image generation.
 
+### Nano Banana 3 raster offer — 9 December 2026
+
+The direct and ChatGPT-directory profiles share the executable `nano-banana-3`
+catalog entry. `get_model_details` reports `t2i` and `i2i`, 1K/2K/4K, fourteen
+presets, one output, and `minimal`, `medium` (default) or `high` thinking.
+Use `background=opaque` for JPEG or `background=transparent` to request a PNG
+with native alpha. Do not pass an independent `outputFormat`. The app fixes the
+output to one raster; provider-only sizes, masks, direct upsampling, SVG,
+layer decomposition, search grounding, and stateful sessions are not available
+through this offer. See the [Google model guide](https://docs.cloud.google.com/gemini/platform/models/guides/gemini-nano-banana-3)
+for the separate provider features.
+
+An edit requires one to fourteen ordered, account-owned JPEG, PNG or WebP
+images. Preparation and confirmation validate the same verified MIME and
+7,000,000-byte per-file limit used by the direct Vertex reference path.
+Native host import and the in-chat picker each allow up to eight files per
+batch; preserve returned asset IDs and original positions across two batches
+for an edit using all fourteen images. Upload eligibility and eligibility for
+this model are separate. Do not promise HEIC/HEIF import from the Vertex format
+list: the connected private-library MIME policy is narrower. If a format is
+unavailable, use a JPEG, PNG or WebP copy.
+
+Use `compare_generation_prices` for a current image price comparison and
+`prepare_generation` for an exact expiring quote. `calculate_project_budget` is
+for video. The active customer tariff remains the pricing owner. Confirmation
+requires explicit approval and allows one attempt; it does not follow from a
+quote, a retained asset or an ambiguous previous response.
+
+The app registry does not bypass the two Google image MCP flags, per-engine
+`GOOGLE_VERTEX_IMAGE_MCP_ENGINE_ALLOWLIST`, service account, project, or
+configured private input bucket. Add the exact `nano-banana-3` ID to the
+existing environment's allowlist on release without removing other admitted
+IDs. Verify both authenticated MCP profiles after the regular Git deployment;
+no credentials or environment values should be copied to an unrelated preview.
+
 Seedance 2.5 uses the existing ModelArk account and key for all five modes when
 `SEEDANCE_2_5_EDIT_TRANSPORT=modelark` and the reviewed Edit flag is enabled.
 ModelArk Edit includes 1080p. Environments explicitly retaining LAS preserve

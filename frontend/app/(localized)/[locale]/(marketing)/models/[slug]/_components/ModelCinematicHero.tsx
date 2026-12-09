@@ -21,7 +21,7 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
   const soundHref = isVideo && hero?.video?.audio ? hero.originalVideoHref : undefined;
   const variants = presentation.createFilm || presentation.examples.showModesInExamples
     ? buildCinematicFamilyLinks(content.modelSlug, presentation.locale) : [];
-  const framed = !isVideo && Boolean(presentation.imageBriefs && display);
+  const framed = !isVideo && Boolean(display && (content.mobileCopyFirst || presentation.imageBriefs));
   const copyFirst = framed && content.mobileCopyFirst === true;
   const overview = content.overview;
   // The landscape Flash poster covers a tall mobile opening; choose its prepared 1280 px copy.

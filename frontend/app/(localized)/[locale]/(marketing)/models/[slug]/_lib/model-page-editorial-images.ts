@@ -15,6 +15,7 @@ export type ModelEditorialImage={
  id:string;engineId:string;title:string;prompt:string;original:EditorialFile;display:EditorialFile;
  metadataLabel:string;workspaceHref:string;videoModelSlug?:string;
  alphaVerified?:boolean;
+ references?: readonly { id: string; originalSha256: string }[];
  illustrative?:boolean;
  source?:{label:string;original:EditorialFile};
 };

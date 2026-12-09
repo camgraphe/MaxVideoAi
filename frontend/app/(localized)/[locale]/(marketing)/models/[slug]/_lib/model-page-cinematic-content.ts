@@ -88,7 +88,11 @@ const heroSchema = z.object({
 export const cinematicExamplesSchema = z.object({
   title: text.optional(),
   intro: text.optional(),
-  imageGallery: z.object({ title: text, intro: text }).strict().optional(),
+  imageGallery: z.object({
+    title: text,
+    intro: text,
+    items: z.array(z.object({ recipeId: id, title: text }).strict()).min(1).max(6),
+  }).strict().optional(),
   gallery: z.object({
     navLabel: text, title: text, intro: text, linkLabel: text,
     previewAssetId: id.optional(), previewLabel: text.optional(),
@@ -104,13 +108,12 @@ export const cinematicExamplesSchema = z.object({
   imageBriefs: z.object({
     title: text,
     intro: text,
-    includeHeroRecipe: z.literal(true).optional(),
     items: z.array(z.object({ recipeId: id, use: text, title: text, body: text }).strict()).min(1).max(6),
   }).strict().optional(),
   panels: z.array(z.object({
     id,
     placement: z.enum(['examples', 'prompting', 'details']).optional(),
-    layout: z.enum(['edit', 'feature', 'cutout', 'grid', 'shots', 'series', 'poster']),
+    layout: z.enum(['edit', 'feature', 'cutout', 'grid', 'shots', 'series', 'poster', 'references']),
     showWhenReady: z.literal(true).optional(),
     eyebrow: text,
     title: text,
@@ -119,9 +122,10 @@ export const cinematicExamplesSchema = z.object({
     assetIds: z.array(id).min(1).max(6),
     recipe: z.object({ id, label: text }).strict().optional(),
     downloadLabel: text.optional(),
+    references: z.object({ title: text, captions: z.array(text).min(2).max(5) }).strict().optional(),
   }).strict()).max(6),
   shotPlans: z.array(z.object({ assetId: id, motion: text, sound: text, prompt: text.optional(), proofNote: text.optional() }).strict()).optional(),
-}).strict().refine(copy => copy.panels.length > 0 || copy.imageBriefs || copy.gallery, 'A cinematic examples section needs proofs, briefs, or a family gallery');
+}).strict().refine(copy => copy.panels.length > 0 || copy.imageBriefs || copy.imageGallery || copy.gallery, 'A cinematic examples section needs proofs, briefs, or a family gallery');
 
 export type ModelCinematicContent = z.infer<typeof heroSchema>;
 export type ModelCinematicExamplesContent = z.infer<typeof cinematicExamplesSchema>;

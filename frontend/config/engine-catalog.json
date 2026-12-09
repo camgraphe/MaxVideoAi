@@ -25807,9 +25807,9 @@
     "versionLabel": "2",
     "availability": "available",
     "logoPolicy": "logoAllowed",
-    "lifecycle": "current",
-    "successorId": null,
-    "successorSlug": null,
+    "lifecycle": "legacy",
+    "successorId": "nano-banana-3",
+    "successorSlug": "nano-banana-3",
     "surfaces": {
       "modelPage": {
         "indexable": true,
@@ -26177,7 +26177,7 @@
       },
       "app": {
         "enabled": true,
-        "launchBadge": "new"
+        "discoveryRank": 6
       },
       "pricing": {
         "includeInEstimator": true
@@ -26471,6 +26471,7 @@
       },
       "app": {
         "enabled": true,
+        "discoveryRank": 5,
         "launchBadge": "new"
       },
       "pricing": {
@@ -26554,7 +26555,8 @@
             ],
             "minCount": 1,
             "maxCount": 14,
-            "source": "either"
+            "source": "either",
+            "description": "Keep the images in the intended order. Each image may be up to 7 MB."
           },
           {
             "id": "resolution",
@@ -26608,7 +26610,8 @@
               "opaque",
               "transparent"
             ],
-            "default": "opaque"
+            "default": "opaque",
+            "description": "Opaque returns a JPEG. Transparent requests a PNG with native alpha."
           }
         ],
         "constraints": {
@@ -26620,7 +26623,10 @@
             "heic",
             "heif"
           ],
-          "maxImageSizeMB": 7
+          "maxImageSizeMB": 7,
+          "ownedAssetModes": [
+            "i2i"
+          ]
         }
       },
       "updatedAt": "2026-12-09T00:00:00Z",

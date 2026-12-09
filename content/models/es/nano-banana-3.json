@@ -5,10 +5,10 @@
     "title": "Nano Banana 3 – Generación, edición y precios",
     "description": "Crea o edita con Gemini Nano Banana 3 en MaxVideoAI. Consulta los precios en 1K, 2K y 4K, usa hasta 14 referencias y exporta un PNG transparente."
   },
-  "overview": "Crea un PNG transparente para tu composición, retoca el título de un cartel o construye una escena con referencias visuales.",
+  "overview": "Convierte un brief de campaña en una foto, adapta un cartel o aísla un objeto en un PNG transparente.",
   "hero": {
     "title": "Nano Banana 3",
-    "intro": "Crea un PNG transparente para tu composición, retoca el título de un cartel o construye una escena con referencias visuales.",
+    "intro": "Convierte un brief de campaña en una foto, adapta un cartel o aísla un objeto en un PNG transparente.",
     "badge": "1K · 2K · 4K",
     "ctaPrimary": {
       "label": "Crear con Nano Banana 3",
@@ -61,7 +61,7 @@
       "subtitleHighlights": [
         "4K"
       ],
-      "paragraph": "Crea un PNG transparente para tu composición, retoca el título de un cartel o construye una escena con referencias visuales.",
+      "paragraph": "Convierte un brief de campaña en una foto, adapta un cartel o aísla un objeto en un PNG transparente.",
       "primaryCta": {
         "label": "Crear con Nano Banana 3",
         "href": "/app/image?engine=nano-banana-3"
@@ -154,8 +154,8 @@
     "modelSlug": "nano-banana-3",
     "showWhenEmpty": false,
     "section": {
-      "title": "Cuatro formas de trabajar una imagen",
-      "intro": "Explora los archivos originales, las ediciones antes y después y los prompts usados en Create.",
+      "title": "Imágenes para proyectos reales",
+      "intro": "Retratos, fotografía para cartas de restaurante, carteles y campañas de producto. Explora los resultados y abre sus prompts en Create.",
       "defaultCtaLabel": null,
       "recreateLabel": "Crear con Nano Banana 3"
     },
@@ -220,34 +220,45 @@
         "title": "Edición española Señal nocturna del cartel"
       },
       {
-        "id": "atlas-des-ombres",
-        "title": "Un plano urbano bordado en plata sobre terciopelo ciruela que atraviesa una cinta verde"
+        "id": "portrait-de-presse",
+        "title": "Primer plano de un ceramista canoso en su taller verde menta"
       },
       {
-        "id": "chambre-des-frequences",
-        "title": "El mapa bordado suspendido en una sala de hormigón con arcos rojos proyectados en el suelo"
+        "id": "menu-betterave",
+        "title": "Raviolis de remolacha sobre un plato de acero y una mesa amarilla"
+      },
+      {
+        "id": "couverture-lune",
+        "title": "Luna de papel turquesa sobre dos niños con chubasquero amarillo en una barca"
+      },
+      {
+        "id": "danse-verticale",
+        "title": "Fotografía en blanco y negro de un bailarín que salta en una lavandería"
+      },
+      {
+        "id": "ligne-de-crete",
+        "title": "Dos corredoras con chaquetas azul y naranja en una cantera de caliza al sol"
+      },
+      {
+        "id": "pli-packshot",
+        "title": "Lámpara de escritorio granate con base triangular plegada y botón marfil"
+      },
+      {
+        "id": "pli-decor",
+        "title": "Mesa vacía de pino ante azulejos verde salvia en un taller de encuadernación"
+      },
+      {
+        "id": "pli-en-situation",
+        "title": "Lámpara granate encendida sobre la mesa de pino ante los azulejos verdes"
       }
     ],
     "cinematic": {
-      "title": "Cuatro formas de trabajar una imagen",
-      "intro": "Explora los archivos originales, las ediciones antes y después y los prompts usados en Create.",
+      "title": "Imágenes para proyectos reales",
+      "intro": "Retratos, fotografía para cartas de restaurante, carteles y campañas de producto. Explora los resultados y abre sus prompts en Create.",
       "provenance": "Estas imágenes se generaron con Nano Banana 3 en Vertex AI el 9 de diciembre de 2026. Cada plantilla abre el prompt y los ajustes usados en Create.",
       "source": {
         "label": "Ficha del modelo en Google Cloud",
         "href": "https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3?hl=es-419"
-      },
-      "imageBriefs": {
-        "title": "Recrear el plano inicial",
-        "intro": "Abre el prompt original y sus ajustes en el espacio de imágenes.",
-        "includeHeroRecipe": true,
-        "items": [
-          {
-            "recipeId": "le-geste-a-distance",
-            "use": "Generación a partir de texto",
-            "title": "El gesto a distancia",
-            "body": "Encuadra los dos gestos en un mismo plano para que el guante háptico, los dedos del robot y la hoja cuenten la escena."
-          }
-        ]
       },
       "panels": [
         {
@@ -284,38 +295,65 @@
         },
         {
           "id": "composition",
-          "layout": "feature",
-          "eyebrow": "Dos referencias",
-          "title": "La cámara de frecuencias",
-          "body": "El mapa bordado aporta el motivo. El cartel aporta los arcos rojos, que se convierten en proyecciones de luz en el suelo.",
-          "note": "2K · 16:9 · Dos referencias originales",
+          "layout": "references",
+          "eyebrow": "Producto en contexto",
+          "title": "La lámpara Pli en un taller",
+          "body": "Crea una imagen de lanzamiento con una foto del producto y otra del lugar. La lámpara conserva su base de metal plegado y el botón marfil sobre la mesa de encuadernación.",
+          "note": "2K · 16:9 · Dos referencias en Create",
           "assetIds": [
-            "chambre-des-frequences"
+            "pli-packshot",
+            "pli-decor",
+            "pli-en-situation"
           ],
           "recipe": {
-            "id": "chambre-des-frequences",
+            "id": "pli-en-situation",
             "label": "Usar este prompt"
+          },
+          "references": {
+            "title": "Las dos imágenes de partida",
+            "captions": [
+              "Producto · Foto de catálogo de la lámpara Pli",
+              "Lugar · Mesa de encuadernación"
+            ]
           }
         },
         {
-          "id": "texture",
+          "id": "texte",
           "layout": "feature",
           "eyebrow": "Generación desde texto",
-          "title": "Atlas de las sombras",
-          "body": "Un plano urbano bordado en hilo plateado atraviesa terciopelo rasgado. Una cinta verde une los dos bordes. Toda la composición parte de un único prompt.",
-          "note": "2K · 3:2",
+          "title": "Línea de cresta",
+          "body": "Un brief de campaña de trail se convierte en una foto de dos corredoras en plena zancada. El prompt fija sus chaquetas, el ángulo de cámara y la luz intensa del mediodía.",
+          "note": "2K · 3:2 · Un prompt de texto",
           "assetIds": [
-            "atlas-des-ombres"
+            "ligne-de-crete"
           ],
           "recipe": {
-            "id": "atlas-des-ombres",
+            "id": "ligne-de-crete",
             "label": "Usar este prompt"
           }
         }
       ],
       "imageGallery": {
-        "title": "Cuatro formas de trabajar una imagen",
-        "intro": "Explora los archivos originales, las ediciones antes y después y los prompts usados en Create."
+        "title": "Cuatro proyectos para probar",
+        "intro": "Cada miniatura abre en Create el prompt y los ajustes de su imagen.",
+        "items": [
+          {
+            "recipeId": "portrait-de-presse",
+            "title": "Retrato editorial"
+          },
+          {
+            "recipeId": "menu-betterave",
+            "title": "Fotografía para carta"
+          },
+          {
+            "recipeId": "couverture-lune",
+            "title": "Portada infantil"
+          },
+          {
+            "recipeId": "danse-verticale",
+            "title": "Campaña de danza"
+          }
+        ]
       }
     }
   },
@@ -333,7 +371,7 @@
     "overviewLabel": "Resumen",
     "detailsLabel": "Especificaciones",
     "promptingLabel": "Guía de prompts",
-    "intro": "Crea un PNG transparente para tu composición, retoca el título de un cartel o construye una escena con referencias visuales.",
+    "intro": "Convierte un brief de campaña en una foto, adapta un cartel o aísla un objeto en un PNG transparente.",
     "caption": "El gesto a distancia · Nano Banana 3 · 2K · 16:9",
     "proofLabel": "Vertex AI · 2K · 16:9",
     "examplesLabel": "Ver las imágenes",
@@ -371,19 +409,19 @@
       "items": [
         {
           "title": "8K, dimensiones personalizadas y ampliación",
-          "body": "La API permite generar en hasta 8K, definir dimensiones en píxeles dentro de sus límites y ejecutar una tarea de ampliación específica."
+          "body": "Google ofrece 8K, tamaños en píxeles y relaciones de aspecto personalizadas, conservación del formato de origen en algunas ediciones y ampliación directa."
         },
         {
           "title": "Máscaras, capas y SVG",
-          "body": "Permite retocar zonas con una máscara suave o binaria en hasta 2K, separar una imagen en capas ráster y exportar SVG por capas con texto editable."
+          "body": "Una máscara suave o binaria permite editar una zona en hasta 2K. Google también ofrece capas ráster y SVG por capas con texto editable."
         },
         {
           "title": "Vídeo, PDF y búsquedas",
-          "body": "Admite vídeos y PDF de entrada. La API puede usar la búsqueda web y la búsqueda de imágenes de Google como fuentes."
+          "body": "Puedes usar vídeo o PDF como entrada, incorporar resultados de la búsqueda web o de imágenes y recibir texto junto a las imágenes."
         },
         {
           "title": "Edición en varios pasos y prueba virtual",
-          "body": "La API admite ediciones en varios turnos, instrucciones del sistema y flujos de prueba virtual de ropa."
+          "body": "La API Interactions conserva el contexto entre turnos. Google también documenta instrucciones del sistema, prueba virtual de ropa y credenciales de contenido C2PA."
         }
       ],
       "source": {
@@ -456,18 +494,46 @@
           "prompt": "Make a Spanish edition of this exact poster. Change only the two-line title in the top-left print area from NIGHT / SIGNAL to exactly SEÑAL / NOCTURNA, with SEÑAL on line one and NOCTURNA on line two. Make the tilde over Ñ clear and correct. Refit the title width with the same condensed bold black typography, visual weight, leading and left edge. Keep the exact torn black waveform, red ink interruptions, stripe on the right, bone paper, print texture, margin, artwork position, crop and color. Do not introduce any additional copy or logos. Output one 4:5 flat poster."
         },
         {
-          "id": "atlas-des-ombres",
-          "title": "Atlas de las sombras",
-          "badge": "2K · 3:2",
+          "id": "portrait-de-presse",
+          "title": "Retrato editorial",
+          "badge": "2K · 4:5",
           "kind": "image",
-          "prompt": "An original contemporary art photograph from an invented exhibition titled Atlas of Shadows, with no text in the image. Overhead, close, landscape 3:2 composition. Someone has hand-embroidered the plan of a dense imaginative city in thin liquid-silver metallic thread across a field of raw plum-black velvet. A deliberate tear in that fabric divides the silver grid, bridged in exact perspective by a small vivid neon chartreuse ribbon that curls at each end. The thread runs through knitted street grids, narrow loops and tiny hand knots, not literal rendered buildings. The square-city intersections and delicate imperfect handwork should be immediately legible. Gallery-quality conceptual photograph, strong negative space and radical economy of forms, one directional macro light so the silver shimmers and the velvet absorbs, plum silver and acidic green color world. No hands, studio set, products, writing, gradients, logos or borders. From the first glance this should look like a real handmade textile object, not an infographic or a satellite image."
+          "prompt": "Create one authentic 4:5 editorial portrait for a magazine feature on a ceramic tile maker in Marseille. Close waist-up portrait of a fictional 58-year-old North African man with a naturally lined face, gray curls and indigo work shirt, seated in his tiny mint-green studio. He is looking directly at the photographer, one hand resting naturally on the corner of a handmade burnt-orange checkerboard tile, the other at ease out of frame. Face centered vertically and unobstructed; keep head and shoulders in the middle half so a landscape crop remains legible. Broad cool daylight from a tall left window, subtle analog 35 mm grain, honey-colored shelf softly blurred, realistic chalk-dusted hands and beautiful fine skin. Use saturated blocks of mint, ink-blue and terracotta, restrained composition, honest expression, direct and quietly charismatic. Real magazine documentary portrait with candid texture and a strong graphic idea. No lettering or visible brands. One photograph, edge to edge."
         },
         {
-          "id": "chambre-des-frequences",
-          "title": "La cámara de frecuencias",
+          "id": "menu-betterave",
+          "title": "Fotografía para carta",
+          "badge": "2K · 1:1",
+          "kind": "image",
+          "prompt": "Create one square photograph for a contemporary neighborhood restaurant menu. Exact overhead view of a single brushed-steel wide rim plate, centered on butter-yellow enamel. The dish is three sculptural red beetroot ravioli arranged like a soft red boomerang, glossy pale pink butter sauce, one small dill twig, and a few grains of black pepper. Give the pasta believable handmade folds and translucency at the edges. A woven sky-blue cloth enters from the bottom right and one curved hard shadow falls from the plate in late-morning window sun. Distinct yellows, blues and deep raspberry red. The food should look genuinely edible, bold magazine photography and tactile lighting, radically simple geometric styling. Keep the whole plate in frame within the central 70 percent; no fork, glasses, hands, labels, text or frame. One clean photograph."
+        },
+        {
+          "id": "couverture-lune",
+          "title": "Portada infantil",
+          "badge": "2K · 4:5",
+          "kind": "image",
+          "prompt": "Create the full-bleed illustration for an original picture book cover, 4:5 upright, no letters because the design team will add a title. Hand-cut layered paper and dry gouache; top third quiet midnight purple for the title. In the center, two very small children in mustard paper raincoats on a paper boat fold an enormous turquoise crescent moon from a sheet of crinkled mint paper, pulling the two ends of a red thread. Make the visually simple large crescent legible at thumbnail size, with a bright scarlet stitch and uneven cut edges. A thin arc of the water and its painted reflections only at the base. Off-register screenprint texture, tactile shadows from genuine assembled paper, warm imperfect and surprising, limited ink palette of plum, mint, mustard and tomato. Not 3D CGI, no known characters, no text, no marks, no letterforms. One finished image."
+        },
+        {
+          "id": "danse-verticale",
+          "title": "Campaña de danza",
+          "badge": "2K · 9:16",
+          "kind": "image",
+          "prompt": "One vertical 9:16 social campaign photograph for a local contemporary dance company. Spontaneous jump of a fictional 30-year-old Black dancer with braided hair, athletic expressive body, white ribbed tank and loose black trousers, caught airborne at the center in a modest tiled laundromat. One sculptural bent knee and arms clearly separated, pressed white and black contrast, the laundromat circular door creates a strong second graphic shape, single cream checker tile floor, flash and daylight, believable skin texture, motion frozen at 1/1000s. Show the real dancer from head to shoe; the face and upper-body action are readable in a cropped medium frame as well. Frame with intentionally quiet white space above for future social text. Black-and-white silver gelatin fashion photography with crisp midtones and an irreverent editorial mood. No frames, letterboxes, text, brands or collage."
+        },
+        {
+          "id": "ligne-de-crete",
+          "title": "Línea de cresta",
+          "badge": "2K · 3:2",
+          "kind": "image",
+          "prompt": "Generate a single wide 3:2 photograph for a fictional trail running label. Bright midday in a dry limestone quarry below a Mediterranean ridgeline. Front runner, a fictional 33-year-old woman with dark windblown curls, in a cobalt-blue shell and black shorts. The next runner, a fictional 35-year-old olive-skinned woman with very short hair in an orange shell and off-white shorts, crosses four metres farther back. Catch the lead woman in a believable uphill running stride, face concentrated and visible, trail shoes planted convincingly on the broken pale chalk stones. On the left a carved bright bone-white ridge makes giant diagonal planes. Pumping arms, lifted dust, harsh high sun creates long graphic cobalt shadows, slightly low mounted 28 mm camera, genuine natural skin, editorial outdoor campaign with the energy of reportage. Photorealistic high-end still, clear breathable composition. No logos, words, false blur, extra people or frames."
+        },
+        {
+          "id": "pli-en-situation",
+          "title": "La lámpara Pli en un taller",
           "badge": "2K · 16:9",
           "kind": "references",
-          "prompt": "Make one original installation photograph combining two references with distinct roles. The FIRST reference is the artwork: retain the identifiable silver embroidered street map on plum-black velvet, the tear, and the single acid-green ribbon bridging the tear. Suspend this exact giant embroidered textile vertically as an unframed freestanding wall in an empty brutalist subterranean theater. The SECOND reference gives the lighting shapes: use its broad vermilion red arcs and sharp blocky interruptions as giant pools of red light cast onto the cement floor and a distant off-white wall; no poster or lettering. Frame the whole monumental dark textile obliquely from low on the left in widescreen 16:9, with pronounced rich silver thread glints and a glowing well of negative space. The bright green ribbon and crimson projected geometries should be readable across the room. Distinct simple overlapping light, velvety texture, smoked shadows and one exact theatrical view with a very strong asymmetrical composition. Keep the two sources visually recognizable in their roles. No human, museum label, logos, words or borders. One finished image."
+          "prompt": "Create a single 16:9 product-campaign photograph from exactly these two references, with a believable perspective and grounded shadow. Reference 1 is the product: preserve the oxblood red portable lamp with its exact wedge-shaped base, upright slim post, flat half-disc shade, small ivory switch and opal downlight. Reference 2 is the real location: preserve the bookbinder studio with sage square wall tiles, honey pine worktop, frosted window at right and paper and ruler at the far left. Place the lamp in the clean central foreground on that table, uncropped at a believable 24 centimetres high and occupying about 38 percent of the photograph height. Arrange the room naturally around it with the original location still recognizable. Turn the lamp on with a soft ivory pool of light on one unprinted sheet beneath it, leaving the late afternoon window light and warm shadows softly visible. Real elegant photograph for a designer’s product launch, intimate physical textures, muted pale sage against oxblood and honey brown. Preserve product proportions and perspective. No text, logo, people, split-screen, graphic overlay, extra products or redesign."
         }
       ]
     }

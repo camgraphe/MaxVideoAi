@@ -1,5 +1,6 @@
 import { VIDEO_IMAGE_ROLE_GUIDE } from '@/lib/video-image-intent';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
+import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { resolveMediaFieldMinDuration } from '@/lib/media-field-constraints';
 import { isWan3EngineId } from '@/lib/wan3-pricing';
@@ -50,6 +51,7 @@ import { getRuntimeModelById, type RuntimeModelEntry } from '@/config/model-runt
 import type { AgentModelAccessContext } from './model-catalog';
 import { normalizeVideoDurationOption } from '@/server/video-generation/execution-constraints';
 import { resolveEngineMediaFieldConstraint } from '@/lib/media-field-constraints';
+import { isNanoBanana3OwnedReferenceMimeType } from './reference-media-policy';
 
 export type AgentModelDetailsDeps = AgentModelCatalogDeps & {
   seedanceWorkflowAvailability?(): { mcp: boolean; web: boolean };
@@ -159,6 +161,13 @@ function projectReferences(
     const assetRequiredWhen = conditionalOwnedReferenceAsset(roles, mode, engine.id);
     const durationSec = projectReferenceDuration(engine, field, mode);
     const mediaConstraint = resolveEngineMediaFieldConstraint({ engine, field });
+    const nano3OwnedImage = engine.id === NANO_BANANA_3_ENGINE_ID && field.type === 'image';
+    const acceptedMimeTypes = nano3OwnedImage
+      ? mediaConstraint.acceptedMimeTypes.filter(isNanoBanana3OwnedReferenceMimeType)
+      : mediaConstraint.acceptedMimeTypes;
+    const acceptedFileExtensions = nano3OwnedImage
+      ? mediaConstraint.acceptedFileExtensions.filter(ext => isNanoBanana3OwnedReferenceMimeType(`image/${ext}`))
+      : mediaConstraint.acceptedFileExtensions;
     const minImageSidePx = field.type === 'image' ? engine.inputSchema?.constraints?.minImageSidePx : undefined;
     return [Object.freeze({
       type: field.type,
@@ -171,10 +180,8 @@ function projectReferences(
       ...(assetRequiredWhen ? { assetRequiredWhen } : {}),
       ...(durationSec ? { durationSec } : {}),
       ...(mediaConstraint.maxSizeMB ? { maxSizeMB: mediaConstraint.maxSizeMB } : {}),
-      ...(mediaConstraint.acceptedMimeTypes.length
-        ? { acceptedMimeTypes: Object.freeze([...mediaConstraint.acceptedMimeTypes]) } : {}),
-      ...(mediaConstraint.acceptedFileExtensions.length
-        ? { acceptedFileExtensions: Object.freeze([...mediaConstraint.acceptedFileExtensions]) } : {}),
+      ...(acceptedMimeTypes.length ? { acceptedMimeTypes: Object.freeze([...acceptedMimeTypes]) } : {}),
+      ...(acceptedFileExtensions.length ? { acceptedFileExtensions: Object.freeze([...acceptedFileExtensions]) } : {}),
       required: field.requiredInModes
         ? field.requiredInModes.includes(toEngineGenerationMode(engine.id, mode))
         : required,

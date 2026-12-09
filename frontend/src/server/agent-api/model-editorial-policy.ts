@@ -15,17 +15,33 @@ const provenanceSchema = z.object({
     context.addIssue({code: z.ZodIssueCode.custom,message: 'Vendor evidence must identify a reviewed primary source and version'});
   }
 });
-const policySchema=z.object({
-  schemaVersion: z.literal(1),version: text.refine(value=>/^\d{4}-\d{2}-\d{2}\.\d+$/.test(value)),basis: z.literal('product_editorial_preference'),
-  reviewedAt: reviewDate,reviewAfterDays: z.number().int().min(1).max(365),
+const reviewSchema = z.object({
+  version: text.refine(value => /^\d{4}-\d{2}-\d{2}\.\d+$/.test(value)),
+  reviewedAt: reviewDate,
   provenance: z.array(provenanceSchema).min(1).max(4),
-  entries: z.array(z.object({engineId: text,level: z.enum(['reference','alternative','on_request']),rationale: text}).strict()).min(1),
-  workspaceSelection: z.object({
-    reviewedAt: reviewDate, source: text,
-    create: z.array(z.object({ group: z.enum(['quality', 'balanced', 'budget']), ids: z.array(text).max(6) }).strict()).max(3),
-    modify: z.array(z.object({ group: z.enum(['quality', 'balanced', 'budget']), ids: z.array(text).max(6) }).strict()).max(3),
-  }).strict().optional(),
 }).strict();
+const workspaceGroups = z.array(z.object({
+  group: z.enum(['quality', 'balanced', 'budget']),
+  ids: z.array(text).max(6),
+}).strict()).max(3);
+const policySchema = reviewSchema.extend({
+  schemaVersion: z.literal(1),
+  basis: z.literal('product_editorial_preference'),
+  reviewAfterDays: z.number().int().min(1).max(365),
+  entries: z.array(z.object({
+    engineId: text,
+    level: z.enum(['reference', 'alternative', 'on_request']),
+    rationale: text,
+    review: reviewSchema.optional(),
+  }).strict()).min(1),
+  workspaceSelection: z.object({
+    reviewedAt: reviewDate,
+    source: text,
+    create: workspaceGroups,
+    modify: workspaceGroups,
+    image: workspaceGroups.optional(),
+  }).strict().optional(),
+});
 
 type EditorialPolicy=z.infer<typeof policySchema>;
 export type AgentModelEditorialGuidance=Readonly<{
@@ -53,7 +69,11 @@ export function parseAgentModelEditorialPolicy(value: unknown,knownEngineIds: Re
     if (!knownEngineIds.has(entry.engineId) || ids.has(entry.engineId)) throw new Error('[agent-model-editorial-policy] Unknown or duplicate exact engine ID');
     ids.add(entry.engineId);
   }
-  for (const [groups, limit] of [[parsed.workspaceSelection?.create, 7], [parsed.workspaceSelection?.modify, 6]] as const) {
+  for (const [groups, limit] of [
+    [parsed.workspaceSelection?.create, 7],
+    [parsed.workspaceSelection?.modify, 6],
+    [parsed.workspaceSelection?.image, 6],
+  ] as const) {
     const selected = new Set<string>();
     for (const group of groups ?? []) for (const id of group.ids) {
       if (!knownEngineIds.has(id) || selected.has(id)) throw new Error('[agent-model-editorial-policy] Unknown or duplicate workspace model');
@@ -61,9 +81,22 @@ export function parseAgentModelEditorialPolicy(value: unknown,knownEngineIds: Re
     }
     if (selected.size > limit) throw new Error(`[agent-model-editorial-policy] At most ${limit} workspace recommendations`);
   }
-  if (!parsed.provenance.some(source=>source.kind==='product_decision')) throw new Error('[agent-model-editorial-policy] A product decision is required; vendor policy is not independent validation');
-  if (parsed.provenance.some(source=>source.reviewedAt>parsed.reviewedAt)) throw new Error('[agent-model-editorial-policy] Source review cannot follow policy review');
-  return Object.freeze({...parsed,entries: Object.freeze(parsed.entries.map(entry=>Object.freeze(entry))),provenance: Object.freeze(parsed.provenance.map(source=>Object.freeze(source)))});
+  const reviews = [parsed, ...parsed.entries.flatMap(entry => entry.review ? [entry.review] : [])];
+  for (const review of reviews) {
+    if (!review.provenance.some(source => source.kind === 'product_decision')) {
+      throw new Error('[agent-model-editorial-policy] A product decision is required; vendor policy is not independent validation');
+    }
+    if (review.provenance.some(source => source.reviewedAt > review.reviewedAt)) {
+      throw new Error('[agent-model-editorial-policy] Source review cannot follow policy review');
+    }
+    review.provenance.forEach(source => Object.freeze(source));
+    Object.freeze(review.provenance);
+    Object.freeze(review);
+  }
+  return Object.freeze({
+    ...parsed,
+    entries: Object.freeze(parsed.entries.map(entry => Object.freeze(entry))),
+  });
 }
 
 const policy=parseAgentModelEditorialPolicy(document,new Set(getModelRegistryEntries().map(entry=>entry.id)));
@@ -71,12 +104,13 @@ const entries=new Map(policy.entries.map(entry=>[entry.engineId,entry]));
 
 export function getAgentModelEditorialGuidance(engineId: string,asOf=new Date()): AgentModelEditorialGuidance {
   const entry=entries.get(engineId);
-  const age=Math.floor((asOf.getTime()-new Date(`${policy.reviewedAt}T00:00:00Z`).getTime())/86_400_000);
+  const review = entry?.review ?? policy;
+  const age=Math.floor((asOf.getTime()-new Date(`${review.reviewedAt}T00:00:00Z`).getTime())/86_400_000);
   const reviewStatus=!entry ? 'unreviewed' : !Number.isFinite(age) || age<0 ? 'not_yet_reviewed' : age>=policy.reviewAfterDays ? 'review_due' : 'current';
-  return Object.freeze({policyVersion: policy.version,basis: policy.basis,level: entry?.level ?? 'alternative',
+  return Object.freeze({policyVersion: review.version,basis: policy.basis,level: entry?.level ?? 'alternative',
     rationale: entry?.rationale ?? 'No editorial review for this exact version. Inspect executable capabilities; do not infer quality from its family or release date.',
-    reviewedAt: entry ? policy.reviewedAt : null,reviewAgeDays: entry && Number.isFinite(age) && age>=0 ? age : null,
-    reviewAfterDays: policy.reviewAfterDays,reviewStatus,provenance: entry ? policy.provenance : Object.freeze([])});
+    reviewedAt: entry ? review.reviewedAt : null,reviewAgeDays: entry && Number.isFinite(age) && age>=0 ? age : null,
+    reviewAfterDays: policy.reviewAfterDays,reviewStatus,provenance: entry ? review.provenance : Object.freeze([])});
 }
 
 export function getAgentModelEditorialSummary(engineId: string): AgentModelEditorialSummary {

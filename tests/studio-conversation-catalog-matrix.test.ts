@@ -28,12 +28,12 @@ const currentCertified=[
   'gemini-omni-flash','gpt-image-2-5-flare','gpt-image-2-5-sunburst','happy-horse-1-1','happywan','happywan-prime',
   'kling-3-4k','kling-3-pro','kling-3-standard','kling-o3-4k','kling-o3-pro','kling-o3-standard','kling-v4',
   'luma-ray-3-2','luma-uni-1','luma-uni-1-max','minimax-h3','minimax-hailuo-02-text',
-  'nano-banana-2','nano-banana-2-1','nano-banana-lite','nano-banana-pro',
+  'nano-banana-3','nano-banana-2-1','nano-banana-lite','nano-banana-pro',
   'seedance-2-0','seedance-2-0-fast','seedance-2-0-mini','seedance-2-5','seedance-2-5-flash','seedream','seedream-5-0-pro','seedream-5-0-flash','seedream-5-5',
   'veo-3-1','veo-3-1-fast','veo-3-1-lite','wan-3','wan-3-prime',
   'kling-3-turbo-pro','kling-3-turbo-standard','minimax-h3-max','ltx-2-5-fast','ltx-2-5-pro','grok-imagine-video-1-5','flux-3','flux-3-draft','flux-3-max',
 ];
-const executableLegacy=['gpt-image-2','happy-horse-1-0','kling-2-5-turbo','kling-2-6-pro','ltx-2-3','ltx-2-3-fast','lumaRay2','lumaRay2_flash','nano-banana','wan-2-6'];
+const executableLegacy=['gpt-image-2','happy-horse-1-0','kling-2-5-turbo','kling-2-6-pro','ltx-2-3','ltx-2-3-fast','lumaRay2','lumaRay2_flash','nano-banana','nano-banana-2','wan-2-6'];
 const archive=['pika-text-to-video','seedance-1-5-pro','sora-2','sora-2-pro','ltx-2','ltx-2-fast','wan-2-5'];
 async function services(deps=sourceDeps) {
   const catalog=await listPublicAgentGenerationEngines(deps);
@@ -147,14 +147,41 @@ test('original image and text/first-frame video creation preserve request and qu
   }
 });
 
+test('Studio preserves Nano Banana 3 transparent mode and the model reference limit', async () => {
+  const { catalog } = await services();
+  const candidate = catalog.find(({ engine }) => engine.id === 'nano-banana-3');
+  assert.ok(candidate);
+  const details = studioVisualCapabilityDetails(candidate);
+  assert.equal(details.surface, 'image');
+  if (details.surface !== 'image') throw new Error('Expected image model details');
+  assert.equal(details.maxReferences, 14);
+  assert.equal(details.modes.find(mode => mode.mode === 'i2i')?.references[0]?.max, 14);
+
+  const references = Array.from({ length: 15 }, (_, index) => {
+    const assetId = `ma_${index.toString(16).padStart(32, '0')}`;
+    return { ref: { type: 'asset' as const, assetId, kind: 'image' as const }, role: 'reference' as const };
+  });
+  const image = {
+    prompt: input.message, aspectRatio: '1:1', modelId: 'nano-banana-3', mode: 'i2i' as const,
+    settings: [{ name: 'background', value: 'transparent' }, { name: 'resolution', value: '4k' }],
+  };
+  const attached = { ...input, references: references.map(({ ref }) => ref.assetId) };
+  const request = imageRequestFromDraft({ reply: 'Review the edit.', image: { ...image, references: references.slice(0, 14) } }, attached, catalog);
+  assert.equal(request.references.length, 14);
+  assert.equal(request.settings.background, 'transparent');
+  assert.equal(request.settings.outputFormat, undefined);
+  assert.equal(request.settings.resolution, '4k');
+  assert.throws(() => imageRequestFromDraft({ reply: 'Review the edit.', image: { ...image, references } }, attached, catalog), /Choose at most 14 references/);
+});
+
 test('action-specific recommendations preserve exact compatible choices and exclude archived Pika',async context=>{
-  context.mock.timers.enable({apis:['Date'],now:new Date('2026-10-04T12:00:00Z')});
+  context.mock.timers.enable({apis:['Date'],now:new Date('2026-12-09T12:00:00Z')});
   const {catalog,image,video}=await services();
   const deps:AgentModelCatalogDeps={
     ...sourceDeps,listEngines:async()=>catalog.map(entry=>({...entry.engine,modes:entry.publicModes as typeof entry.engine.modes,modeCaps:entry.modeCaps})),
   };
   const imageSuggestions=await recommendAgentModels({surface:'image',mode:'t2i'},deps);
-  assert.ok(imageSuggestions.recommendations.length);
+  assert.equal(imageSuggestions.recommendations[0]?.model.id, 'nano-banana-3');
   assert.ok(imageSuggestions.recommendations.every(item=>item.model.lifecycle==='current'));
   const open=await recommendAgentModels({surface:'video',mode:'t2v',aspectRatio:'16:9'},deps);
   assert.ok(open.recommendations.length>0&&open.recommendations.length<=3);

@@ -1,3 +1,4 @@
+import { NANO_BANANA_3_REFERENCE_MIME_TYPES } from '@/lib/image/nano-banana-3';
 import type { CanonicalReferenceMediaKind } from './generation-types';
 
 const MAX_REFERENCE_MEDIA_DURATION_SEC = 86_400;
@@ -73,6 +74,12 @@ export function normalizeSupportedReferenceRasterMime(
   const mimeType = normalizeMimeValue(value);
   if (!mimeType) return null;
   return REFERENCE_RASTER_MIME_ALIASES.get(mimeType) ?? null;
+}
+
+/** Connected workflows expose only formats that are both usable owned assets and native to this model. */
+export function isNanoBanana3OwnedReferenceMimeType(value: unknown): boolean {
+  const mimeType = normalizeSupportedReferenceRasterMime(value);
+  return NANO_BANANA_3_REFERENCE_MIME_TYPES.some(type => type === mimeType);
 }
 
 export function resolveSupportedReferenceMedia(

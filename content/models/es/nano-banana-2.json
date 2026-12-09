@@ -213,6 +213,10 @@
         {
           "label": "Ejemplos de prompts",
           "href": "#prompting"
+        },
+        {
+          "label": "Descubrir Nano Banana 3",
+          "href": "/es/modelos/nano-banana-3"
         }
       ]
     },

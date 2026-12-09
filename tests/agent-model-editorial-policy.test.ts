@@ -41,6 +41,21 @@ test('editorial review is exact-version, dated and honest about vendor evidence'
   assert.equal(policy.getAgentModelEditorialGuidance('wan-3',new Date('2026-10-02T00:00:00Z')).reviewStatus,'not_yet_reviewed');
 });
 
+test('Nano Banana 3 has its own reviewed product preference and expiry', async () => {
+  const policy = await loadPolicy();
+  assert.ok(policy);
+  const launch = new Date('2026-12-09T12:00:00Z');
+  const nano3 = policy.getAgentModelEditorialGuidance('nano-banana-3', launch);
+  assert.equal(nano3.level, 'reference');
+  assert.equal(nano3.policyVersion, '2026-12-09.1');
+  assert.equal(nano3.reviewStatus, 'current');
+  assert.deepEqual(nano3.provenance.map(source => source.kind), ['product_decision']);
+  assert.ok(Object.isFrozen(nano3.provenance));
+  assert.equal(policy.getAgentModelEditorialGuidance('nano-banana-3', asOf).reviewStatus, 'not_yet_reviewed');
+  assert.equal(policy.getAgentModelEditorialGuidance('wan-3', launch).reviewedAt, '2026-10-03');
+  assert.equal(policy.getAgentModelEditorialGuidance('nano-banana-2-1', launch).reviewStatus, 'unreviewed');
+});
+
 test('explicit editorial requests cannot override any non-current lifecycle', () => {
   assert.equal(isAgentModelRecommendationEligible('wan-3', 'current'), true);
   assert.equal(isAgentModelRecommendationEligible('pika-text-to-video', 'current'), false);

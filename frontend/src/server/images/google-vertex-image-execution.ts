@@ -1,6 +1,8 @@
 import { GOOGLE_IMAGE_MODERATION_MESSAGES, localizeGoogleImageModerationMessage } from '@/lib/generation-failure-messages';
 import { NANO21_ENGINE_ID, NANO21_MODEL_ID } from '@/lib/nano-banana-2-1';
-import { NANO_BANANA_3_ENGINE_ID, NANO_BANANA_3_MODEL_ID } from '@/lib/image/nano-banana-3';
+import {
+  NANO_BANANA_3_ENGINE_ID, NANO_BANANA_3_MAX_REFERENCE_BYTES, NANO_BANANA_3_MODEL_ID, NANO_BANANA_3_REFERENCE_MIME_TYPES,
+} from '@/lib/image/nano-banana-3';
 import { NANO_BANANA_3_RATES_CHECKED_AT } from '@/lib/image/nano-banana-3-pricing';
 import { normalizeMediaUrl } from '@/lib/media';
 import type { BillingProductKey, JobSurface } from '@/types/billing';
@@ -89,7 +91,8 @@ async function fetchReferenceImage(url: string, client: GoogleVertexImageClient,
     if (engineId === NANO21_ENGINE_ID && invalidReference) {
       throw new GoogleVertexImageError('Nano Banana 2.1 reference format or size is unsupported.', { code: 'NANO21_REFERENCE_INVALID', status: 400 });
     }
-    if (engineId === NANO_BANANA_3_ENGINE_ID && invalidReference) {
+    if (engineId === NANO_BANANA_3_ENGINE_ID && (data.length > NANO_BANANA_3_MAX_REFERENCE_BYTES
+      || !NANO_BANANA_3_REFERENCE_MIME_TYPES.some(type => type === mimeType))) {
       throw new GoogleVertexImageError('Nano Banana 3 reference format or size is unsupported.', { code: 'GOOGLE_GEMINI_REFERENCE_INVALID', status: 400 });
     }
     if (data.length <= MAX_INLINE_REFERENCE_BYTES) return { data: data.toString('base64'), mimeType };

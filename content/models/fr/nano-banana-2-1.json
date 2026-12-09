@@ -47,6 +47,10 @@
         {
           "label": "Voir les tarifs",
           "href": "/fr/tarifs"
+        },
+        {
+          "label": "Découvrir Nano Banana 3",
+          "href": "/fr/modeles/nano-banana-3"
         }
       ]
     },

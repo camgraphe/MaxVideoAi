@@ -50,20 +50,36 @@ current DB-backed quotes and an authorized MaxVideoAI generation and edit
 through final media delivery. The website and MCP each have their own
 publication and credentials checks.
 
+## Platform capability coverage
+
+The MaxVideoAI launch path offers one image per request, text generation and
+edits with one to fourteen ordered references. It exposes 1K, 2K and 4K, all
+fourteen documented aspect ratios, Minimal/Medium/High thinking, opaque JPEG
+and native transparent PNG. The tested reference upload types are JPEG, PNG
+and WebP, with a 7 MB limit per Nano Banana 3 input image. HEIC/HEIF decoding is
+runtime-dependent. Product pages distinguish this contract from Google’s
+8K, custom dimensions and aspect ratios, source-sized edits, upscaling, masks,
+raster layers and layered SVG. Video/PDF inputs, Google Search grounding,
+mixed text/image responses and Interactions API sessions also need their own
+application integration. [Google developer guide](https://docs.cloud.google.com/gemini/platform/models/guides/gemini-nano-banana-3)
+
 ## Marketing assets
 
 The EN, FR and ES model pages place the opening copy and actions before the
-cinematic still on mobile. The gallery previews the 4K native alpha PNG, a
-localized poster edit, a two-reference composition and a textile generated
-from text. The PNG proof switches backgrounds and links to the original RGBA
-file. Recipes load their exact prompt, settings and ordered source originals.
-The manifest pins master files and smaller WebP display copies by SHA-256.
-The mobile AVIF preserves both subjects in the wide opening frame.
+cinematic still on mobile. Four standalone Create recipes use different images:
+an editorial portrait, a restaurant menu photograph, a children’s cover and a
+vertical dance campaign. The proof panels show a native 4K alpha PNG, a
+localized poster edit, a product campaign composed from two exact originals
+and a trail-running photograph generated from text. The PNG proof switches
+backgrounds and links to the original RGBA file. Recipes load their exact
+prompt, settings and ordered source originals. The manifest pins master files
+and smaller WebP display copies by SHA-256. The mobile AVIF preserves both
+subjects in the wide opening frame.
 
-Six gallery outputs passed the authenticated Create route with real Vertex
-requests, test billing and local storage. Both library sources were saved
-through the application and matched their original hashes. The 4K result had
-transparent, semitransparent and opaque pixels. The Camgraph account could
-quote in the protected Git Preview. The paid attempt stopped at the Vertex
-configuration check, before a supplier request or wallet debit. Live Camgraph
-generation remains a release verification step.
+Fourteen editorial outputs passed the authenticated Create route with real
+Vertex requests, test billing and local storage. Both sets of composition
+inputs were saved through the application and matched their original hashes.
+The 4K result had transparent, semitransparent and opaque pixels. The Camgraph
+account could quote in the protected Git Preview. The paid attempt stopped
+at the Vertex configuration check, before a supplier request or wallet debit.
+Live Camgraph generation remains a release verification step.

@@ -278,6 +278,22 @@
     "reviewedAt": "2026-09-01"
   },
   {
+    "engineId": "nano-banana-3",
+    "strengths": [
+      "Create images and make prompt-guided edits up to 4K.",
+      "Native transparent PNG output for isolated products and other assets."
+    ],
+    "bestFor": ["reference_guided", "source_edit", "conversational_refine", "high_resolution"],
+    "considerations": [
+      "Use the published mode and input limits for the current MaxVideoAI surface.",
+      "For localized campaign assets, quote the exact replacement copy and name the layout elements to preserve."
+    ],
+    "evidenceUrls": [
+      "https://maxvideoai.com/models/nano-banana-3"
+    ],
+    "reviewedAt": "2026-12-09"
+  },
+  {
     "engineId": "gpt-image-2-6-flare",
     "strengths": [
       "Raster image creation and prompt-guided editing with owned image references."

@@ -1165,17 +1165,85 @@ html:has(.model-cinematic-page)::-webkit-scrollbar-thumb{background:#707b8880;bo
 .marketing-site .model-cinematic-page .cinema-image-briefs {
   padding-block: clamp(32px, 5vw, 64px);
 }
-.marketing-site .model-cinematic-page .cinema-image-proof-gallery {padding-block:clamp(34px,5vw,68px)}
-.marketing-site .model-cinematic-page .cinema-image-proof-gallery ul {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin:24px 0 0;padding:0;list-style:none}
-.marketing-site .model-cinematic-page .cinema-image-proof-gallery a {display:block;border:1px solid var(--cinema-line);color:inherit;text-decoration:none}
-.marketing-site .model-cinematic-page .cinema-image-proof-gallery a:hover span {text-decoration:underline;text-underline-offset:4px}
-.marketing-site .model-cinematic-page .cinema-image-proof-gallery a>span {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;font-weight:600}
-.marketing-site .model-cinematic-page .cinema-image-proof-thumb {aspect-ratio:4/3;overflow:hidden;background:#171c28}
-.marketing-site .model-cinematic-page .cinema-image-proof-thumb img {display:block;width:100%;height:100%;object-fit:cover}
-.marketing-site .model-cinematic-page .cinema-image-proof-thumb--alpha img {object-fit:contain}
-.marketing-site .model-cinematic-page .cinema-image-proof-thumb--portrait img {object-position:center top}
-@media (max-width:767px) {
- .marketing-site .model-cinematic-page .cinema-image-proof-gallery ul {grid-template-columns:repeat(2,minmax(0,1fr))}
+.marketing-site .model-cinematic-page .cinema-image-recipe-gallery {
+  padding-block: clamp(32px, 5vw, 64px);
+}
+.marketing-site .model-cinematic-page .cinema-image-recipe-gallery ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.marketing-site .model-cinematic-page .cinema-image-recipe-gallery a {
+  display: block;
+  height: 100%;
+  border: 1px solid var(--cinema-line);
+  color: inherit;
+  text-decoration: none;
+}
+.marketing-site .model-cinematic-page .cinema-image-recipe-gallery a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.marketing-site .model-cinematic-page .cinema-image-recipe-gallery a > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  font-weight: 600;
+}
+.marketing-site .model-cinematic-page .cinema-image-recipe-thumb {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--cinema-surface);
+}
+.marketing-site .model-cinematic-page .cinema-image-recipe-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.marketing-site .model-cinematic-page .cinema-image-recipe-thumb[data-tall] img {
+  object-position: center 38%;
+}
+.marketing-site .model-cinematic-page .cinema-reference-proof {
+  margin-top: clamp(20px, 3vw, 32px);
+}
+.marketing-site .model-cinematic-page .cinema-reference-proof h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+.marketing-site .model-cinematic-page .cinema-reference-proof ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 240px));
+  gap: clamp(12px, 2vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.marketing-site .model-cinematic-page .cinema-reference-proof figure {
+  margin: 0;
+}
+.marketing-site .model-cinematic-page .cinema-reference-proof img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--cinema-surface);
+}
+.marketing-site .model-cinematic-page .cinema-reference-proof figcaption {
+  margin-top: 8px;
+  color: var(--cinema-muted);
+  font-size: 14px;
+}
+@media (max-width: 767px) {
+  .marketing-site .model-cinematic-page .cinema-image-recipe-gallery ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .marketing-site .model-cinematic-page .cinema-image-brief-grid {
   display: grid;

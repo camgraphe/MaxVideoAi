@@ -1906,8 +1906,8 @@
         }
       },
       "replacement": null,
-      "lifecycle": "current",
-      "successorId": null
+      "lifecycle": "legacy",
+      "successorId": "nano-banana-3"
     },
     {
       "id": "nano-banana-lite",
@@ -3595,7 +3595,7 @@
         },
         "app": {
           "published": true,
-          "launchBadge": "new"
+          "discoveryRank": 6
         },
         "pricing": {
           "published": true
@@ -3636,6 +3636,7 @@
         },
         "app": {
           "published": true,
+          "discoveryRank": 5,
           "launchBadge": "new"
         },
         "pricing": {

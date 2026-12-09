@@ -99,10 +99,34 @@ test('cinematic proofs and templates retain the exact prompts and ordered source
       examples, listModelEditorialImages(engineId, locale, examples.editorialImages), locale);
     assert.equal(cinematic?.hero?.id, 'le-geste-a-distance');
     assert.equal(cinematic?.content.mobileCopyFirst, true);
-    assert.equal(cinematic?.imageBriefs?.items[0]?.href, `/app/image?engine=${engineId}&example=le-geste-a-distance&lang=${locale}`);
-    assert.equal(cinematic?.imageBriefs?.items[0]?.prompt, cinematic?.hero?.prompt);
-    assert.ok(cinematic?.examples.imageGallery);
-    assert.deepEqual(cinematic?.examples.panels.map(panel => panel.id), ['png', 'affiche', 'composition', 'texture']);
+    assert.equal(cinematic?.imageBriefs, undefined);
+    assert.ok(cinematic);
+    const galleryItems = cinematic.imageGallery?.items ?? [];
+    assert.deepEqual(galleryItems.map(item => item.image.id),
+      ['portrait-de-presse', 'menu-betterave', 'couverture-lune', 'danse-verticale']);
+    for (const item of galleryItems) {
+      assert.equal(item.href, `/app/image?engine=${engineId}&example=${item.image.id}&lang=${locale}`);
+    }
+    const panels = cinematic.examples.panels;
+    assert.deepEqual(panels.map(panel => panel.id), ['png', 'affiche', 'composition', 'texte']);
+    assert.equal(panels[2].layout, 'references');
+    assert.deepEqual(panels[2].assetIds, ['pli-packshot', 'pli-decor', 'pli-en-situation']);
+    assert.deepEqual(panels[3].assetIds, ['ligne-de-crete']);
+    const visualIds = [cinematic.hero!.id, ...galleryItems.map(item => item.image.id),
+      ...panels.flatMap(panel => panel.assetIds)];
+    const originalHashes = visualIds.map(id => cinematic.assets.find(asset => asset.id === id)!.original.sha256);
+    assert.equal(new Set(originalHashes).size, originalHashes.length);
+    assert.ok(!cinematic.assets.some(asset => asset.id === 'atlas-des-ombres'));
+
+    const repeatedGallery = structuredClone(content.examples);
+    repeatedGallery.cinematic.imageGallery.items[0].recipeId = 'ligne-de-crete';
+    const build = (rawExamples: unknown) => buildCinematicPresentation(parseModelCinematicContent(content.cinematic, engineId),
+      parseModelExamplesContent(rawExamples, engineId, locale), cinematic.assets, locale);
+    assert.throws(() => build(repeatedGallery), /one placement/);
+    const swappedReferences = structuredClone(content.examples);
+    const [product, decor, final] = swappedReferences.cinematic.panels[2].assetIds;
+    swappedReferences.cinematic.panels[2].assetIds = [decor, product, final];
+    assert.throws(() => build(swappedReferences), /ordered reference/);
     assert.equal(cinematic?.examples.panels[0]?.layout, 'cutout');
     assert.ok(cinematic?.examples.panels[0]?.downloadLabel);
     assert.equal(cinematic?.content.providerCapabilities?.items.length, 4);
@@ -117,10 +141,10 @@ test('cinematic proofs and templates retain the exact prompts and ordered source
   assert.deepEqual(preset.snapshot.refs.imageUrls, []);
   assert.equal(getNanoBanana3EditorialReference(`https://maxvideoai.com${hero.original.url}`), undefined);
   assert.equal(matchesNanoBanana3EditorialReference(Buffer.from('different source'), hero.original), false);
-  const composition = getImageEditorialPreset(engineId, 'chambre-des-frequences');
+  const composition = getImageEditorialPreset(engineId, 'pli-en-situation');
   assert.ok(composition);
   assert.equal(composition.quoteInput.referenceImageCount, 2);
-  const sources = ['atlas-des-ombres', 'night-signal'].map(id => images.find(image => image.id === id)!.original);
+  const sources = ['pli-packshot', 'pli-decor'].map(id => images.find(image => image.id === id)!.original);
   assert.deepEqual(composition.snapshot.refs.imageUrls, sources.map(source => `https://maxvideoai.com${source.url}`));
   for (const source of sources) {
     assert.deepEqual(getNanoBanana3EditorialReference(`https://maxvideoai.com${source.url}`), source);

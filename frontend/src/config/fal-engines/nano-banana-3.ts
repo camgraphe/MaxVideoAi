@@ -4,6 +4,7 @@ import {
   NANO_BANANA_3_ASPECT_RATIOS,
   NANO_BANANA_3_BACKGROUNDS,
   NANO_BANANA_3_ENGINE_ID,
+  NANO_BANANA_3_MAX_REFERENCE_BYTES,
   NANO_BANANA_3_MAX_REFERENCES,
   NANO_BANANA_3_MODEL_ID,
   NANO_BANANA_3_RESOLUTIONS,
@@ -14,6 +15,7 @@ import type { RawFalEngineEntry } from './types';
 const aspectRatios = [...NANO_BANANA_3_ASPECT_RATIOS];
 const resolutions = [...NANO_BANANA_3_RESOLUTIONS];
 const formats = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'];
+const maxReferenceMB = NANO_BANANA_3_MAX_REFERENCE_BYTES / 1_000_000;
 const hero = listNanoBanana3EditorialImages(NANO_BANANA_3_ENGINE_ID).find(asset => asset.role === 'hero')!;
 
 const engine: EngineCaps = {
@@ -36,7 +38,7 @@ const engine: EngineCaps = {
   motionControls: false,
   keyframes: false,
   params: {},
-  inputLimits: { imageMaxMB: 7 },
+  inputLimits: { imageMaxMB: maxReferenceMB },
   inputSchema: {
     required: [{ id: 'prompt', type: 'text', label: 'Prompt' }],
     optional: [
@@ -44,13 +46,17 @@ const engine: EngineCaps = {
       {
         id: 'image_urls', type: 'image', label: 'Reference images', modes: ['i2i'], requiredInModes: ['i2i'],
         minCount: 1, maxCount: NANO_BANANA_3_MAX_REFERENCES, source: 'either',
+        description: `Keep the images in the intended order. Each image may be up to ${maxReferenceMB} MB.`,
       },
       { id: 'resolution', type: 'enum', label: 'Resolution', values: resolutions, default: '1k' },
       { id: 'aspect_ratio', type: 'enum', label: 'Aspect ratio', values: aspectRatios, default: '1:1' },
       { id: 'thinking_level', type: 'enum', label: 'Thinking level', values: [...NANO_BANANA_3_THINKING_LEVELS], default: 'medium' },
-      { id: 'background', type: 'enum', label: 'Background', values: [...NANO_BANANA_3_BACKGROUNDS], default: 'opaque' },
+      {
+        id: 'background', type: 'enum', label: 'Background', values: [...NANO_BANANA_3_BACKGROUNDS], default: 'opaque',
+        description: 'Opaque returns a JPEG. Transparent requests a PNG with native alpha.',
+      },
     ],
-    constraints: { supportedFormats: formats, maxImageSizeMB: 7 },
+    constraints: { supportedFormats: formats, maxImageSizeMB: maxReferenceMB, ownedAssetModes: ['i2i'] },
   },
   updatedAt: '2026-12-09T00:00:00Z',
   ttlSec: 600,
@@ -74,7 +80,7 @@ export const NANO_BANANA_3_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [{
     falModelId: NANO_BANANA_3_MODEL_ID,
     ui: {
       modes: [mode], resolution: resolutions, aspectRatio: aspectRatios,
-      ...(mode === 'i2i' ? { acceptsImageFormats: formats, maxUploadMB: 7 } : {}),
+      ...(mode === 'i2i' ? { acceptsImageFormats: formats, maxUploadMB: maxReferenceMB } : {}),
     },
   })),
   media: {

@@ -7,6 +7,8 @@ export const NANO_BANANA_3_ASPECT_RATIOS = [
   '1:1', '3:2', '2:3', '4:3', '3:4', '4:5', '5:4', '16:9', '9:16', '21:9', '4:1', '1:4', '8:1', '1:8',
 ] as const satisfies readonly AspectRatio[];
 export const NANO_BANANA_3_MAX_REFERENCES = 14;
+export const NANO_BANANA_3_MAX_REFERENCE_BYTES = 7_000_000;
+export const NANO_BANANA_3_REFERENCE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'] as const;
 export const NANO_BANANA_3_MAX_OUTPUT_TOKENS = 65_536;
 export const NANO_BANANA_3_THINKING_LEVELS = ['minimal', 'medium', 'high'] as const;
 export const NANO_BANANA_3_BACKGROUNDS = ['opaque', 'transparent'] as const;

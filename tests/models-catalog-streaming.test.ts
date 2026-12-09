@@ -106,8 +106,14 @@ test('catalogue streams the complete stable hero before prices and reveals exact
         const catalogBase={en:'/models',fr:'/fr/modeles',es:'/es/modelos'}[locale as 'en'|'fr'|'es'];
         const targets=new Set([...initial.window.document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')));
         for (const suffix of ['/video','/image']) assert.ok(targets.has(catalogBase+suffix), `Missing hub ${catalogBase}${suffix}`);
-        if(scope!=='video')for(const slug of ['nano-banana-2','gpt-image-2-5-sunburst']) {
-          assert.ok(targets.has(`${catalogBase}/${slug}`), `Missing initial image model ${slug}`);
+        if (scope !== 'video') {
+          const directorySlugs = [...discovery.querySelectorAll('a[href]')].map(link => link.getAttribute('href')?.split('/').at(-1));
+          for (const slug of ['nano-banana-3', 'nano-banana-2-1', 'nano-banana-2', 'gpt-image-2-5-sunburst']) {
+            assert.ok(targets.has(`${catalogBase}/${slug}`), `Missing initial image model ${slug}`);
+            assert.ok(directorySlugs.includes(slug), `Missing directory model ${slug}`);
+          }
+          assert.ok(directorySlugs.indexOf('nano-banana-3') < directorySlugs.indexOf('nano-banana-2-1'));
+          assert.ok(directorySlugs.indexOf('nano-banana-3') < directorySlugs.indexOf('nano-banana-2'));
         }
         assert.equal(discovery.querySelectorAll('img,video').length,0,'Discovery must not load another media gallery');
         assert.ok(!targets.has(`${catalogBase}/seedance-1-5-pro`), 'Closed generation is not promoted as a current catalogue choice');

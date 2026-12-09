@@ -152,6 +152,7 @@ const IMAGE_MODELS = [
   'nano-banana-pro',
   'nano-banana-2',
   'nano-banana-2-1',
+  'nano-banana-3',
   'gpt-image-2',
   'gpt-image-2-5-flare',
   'gpt-image-2-5-sunburst',

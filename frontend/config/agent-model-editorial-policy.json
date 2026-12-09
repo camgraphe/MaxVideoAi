@@ -49,11 +49,29 @@
     {"engineId": "grok-imagine-video-1-5", "level": "alternative", "rationale": "Consider for compatible image-reference and character-led briefs."},
     {"engineId": "flux-3", "level": "alternative", "rationale": "Consider when supported first/last frames or source-video continuation matter."},
     {"engineId": "flux-3-draft", "level": "alternative", "rationale": "Consider for compatible iteration, first/last-frame direction or continuation."},
-    {"engineId": "pika-text-to-video", "level": "on_request", "rationale": "Use when the client explicitly asks for Pika and the exact executable settings fit."}
+    {"engineId": "pika-text-to-video", "level": "on_request", "rationale": "Use when the client explicitly asks for Pika and the exact executable settings fit."},
+    {
+      "engineId": "nano-banana-3",
+      "level": "reference",
+      "rationale": "Start with Nano Banana 3 for compatible Google image creation or editing. Confirm the exact model's settings and quote, and honor a request for an earlier version.",
+      "review": {
+        "version": "2026-12-09.1",
+        "reviewedAt": "2026-12-09",
+        "provenance": [
+          {
+            "kind": "product_decision",
+            "source": "MaxVideoAI Nano Banana 3 launch review",
+            "sourceVersion": null,
+            "reviewedAt": "2026-12-09",
+            "summary": "Nano Banana 3 is the first Google image-model recommendation for compatible new briefs. Earlier versions remain available for established workflows."
+          }
+        ]
+      }
+    }
   ],
   "workspaceSelection": {
-    "reviewedAt": "2026-12-08",
-    "source": "HappyWan leads compatible Create and Modify recommendations. HappyWan Prime joins the Modify quality choices. Wan 3 remains an alternative. Mini leads compatible Create budget options.",
+    "reviewedAt": "2026-12-09",
+    "source": "HappyWan leads compatible Create and Modify recommendations. HappyWan Prime joins the Modify quality choices. Wan 3 remains an alternative. Mini leads compatible Create budget options. Nano Banana 3 leads compatible image creation and edits.",
     "create": [
       {
         "group": "quality",
@@ -93,6 +111,16 @@
           "wan-3-prime",
           "kling-o3-pro"
         ]
+      }
+    ],
+    "image": [
+      {
+        "group": "quality",
+        "ids": ["nano-banana-3"]
+      },
+      {
+        "group": "balanced",
+        "ids": ["seedream"]
       }
     ]
   }

@@ -62,6 +62,14 @@ const readiness: ModelLaunchReadinessEntry[] = [
   { waveId: 'p1', modelId: 'minimax-h3-max', familyId: 'hailuo', acceptedAssetCount: 2, familyPlaylistSlug: 'family-hailuo', modelPlaylistSlug: 'examples-minimax-h3-max' },
 ];
 
+test('LLM discovery links to the current Nano Banana model', () => {
+  const projection = buildLlmsModelDiscoveryProjection();
+  const nano3 = projection.currentModels.find(model => model.id === 'nano-banana-3');
+  assert.equal(nano3?.href, 'https://maxvideoai.com/models/nano-banana-3');
+  assert.equal(projection.currentModels.some(model => model.id === 'nano-banana-2'), false);
+  assert.match(buildLlmsText(mcpPublication, projection), /\[Nano Banana 3\]\(https:\/\/maxvideoai\.com\/models\/nano-banana-3\)/);
+});
+
 test('P1 LLM discovery exposes current names, canonical URLs, families, and scoreboards', () => {
   const models = publishedP1Models();
   const projection = buildLlmsModelDiscoveryProjection({
