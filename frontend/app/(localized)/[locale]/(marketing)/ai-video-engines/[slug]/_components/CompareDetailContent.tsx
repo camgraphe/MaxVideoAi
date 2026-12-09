@@ -138,6 +138,7 @@ export function CompareDetailContent({
             left={left}
             pageOverride={pageOverride}
             prelaunchNotice={prelaunchNotice}
+            pricing={{ left: leftPricingDisplay, right: rightPricingDisplay }}
             right={right}
           />
           <CompareEngineHeroCards

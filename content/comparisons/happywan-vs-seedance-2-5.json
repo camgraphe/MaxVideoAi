@@ -2,11 +2,12 @@
   "slug": "happywan-vs-seedance-2-5",
   "en": {
     "meta": {
-      "title": "HappyWan vs Seedance 2.5 — Duration, References and Draft",
-      "description": "Compare HappyWan and Seedance 2.5 for long scenes, image references, 4K, native Draft and MaxVideoAI pricing.",
+      "title": "HappyWan vs Seedance 2.5: 45s vs 30s, 4K & Pricing",
+      "description": "HappyWan makes clips up to 45 seconds. Seedance 2.5 supports 4K. Watch examples and compare what a 5-second 720p clip costs on MaxVideoAI.",
       "titleBranding": "none"
     },
-    "decisionSummary": "Choose HappyWan for a scene up to 45 s in one generation or a brief that needs more image references. Choose Seedance 2.5 for a 4K deliverable or a native Draft workflow.",
+    "decisionSummary": "HappyWan generates up to 45 seconds in one clip. Seedance 2.5 generates up to 30 seconds and supports 4K.",
+    "showReferencePrice": true,
     "decisionLinks": [
       { "href": "/ai-video-engines/happywan-vs-happywan-prime", "label": "HappyWan vs HappyWan Prime" },
       { "href": "/ai-video-engines/happywan-vs-wan-3", "label": "HappyWan vs Wan 3" }
@@ -47,6 +48,7 @@
       "titleBranding": "none"
     },
     "decisionSummary": "Choisissez HappyWan pour une scène jusqu’à 45 s en une génération ou davantage d’images de référence. Seedance 2.5 convient à une livraison en 4K ou à un travail en Draft natif.",
+    "showReferencePrice": false,
     "decisionLinks": [
       { "href": "/fr/comparatif/happywan-vs-happywan-prime", "label": "HappyWan vs HappyWan Prime" },
       { "href": "/fr/comparatif/happywan-vs-wan-3", "label": "HappyWan vs Wan 3" }
@@ -87,6 +89,7 @@
       "titleBranding": "none"
     },
     "decisionSummary": "Elige HappyWan para una escena de hasta 45 s en una sola generación o para usar más imágenes de referencia. Elige Seedance 2.5 para una entrega en 4K o para trabajar con Draft nativo.",
+    "showReferencePrice": false,
     "decisionLinks": [
       { "href": "/es/comparativa/happywan-vs-happywan-prime", "label": "HappyWan vs HappyWan Prime" },
       { "href": "/es/comparativa/happywan-vs-wan-3", "label": "HappyWan vs Wan 3" }

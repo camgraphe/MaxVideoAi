@@ -5,7 +5,8 @@ import { Link } from '@/i18n/navigation';
 import type { ComparePageCopy } from '../_lib/compare-page-copy';
 import { formatEngineName, formatTemplate } from '../_lib/compare-page-helpers';
 import type { ComparePageOverride } from '../_lib/compare-page-overrides';
-import type { EngineCatalogEntry } from '../_lib/compare-page-types';
+import type { ComparePricingDisplay, EngineCatalogEntry } from '../_lib/compare-page-types';
+import { formatCompareReferencePrice } from '../_lib/compare-pricing-copy';
 
 type CompareDetailHeroProps = {
   activeLocale: AppLocale;
@@ -15,6 +16,7 @@ type CompareDetailHeroProps = {
   left: EngineCatalogEntry;
   pageOverride?: ComparePageOverride | null;
   prelaunchNotice: { title: string; body: string } | null;
+  pricing: { left: ComparePricingDisplay; right: ComparePricingDisplay };
   right: EngineCatalogEntry;
 };
 
@@ -26,9 +28,15 @@ export function CompareDetailHero({
   left,
   pageOverride,
   prelaunchNotice,
+  pricing,
   right,
 }: CompareDetailHeroProps) {
   const copy = getCompareEditorialCopy(activeLocale);
+  const leftName = formatEngineName(left);
+  const rightName = formatEngineName(right);
+  const referencePrice = activeLocale === 'en' && pageOverride?.showReferencePrice
+    ? formatCompareReferencePrice({ name: leftName, pricing: pricing.left }, { name: rightName, pricing: pricing.right })
+    : null;
   return (
     <>
       <div className="text-sm text-text-muted">
@@ -42,9 +50,12 @@ export function CompareDetailHero({
           {compareCopy.hero?.kicker ?? 'Compare engines'}
         </p>
         <h1 className="mt-3 text-[34px] font-semibold leading-[1.08] tracking-normal text-text-primary sm:text-[46px]">
-          <span>{formatEngineName(left)}</span><span className="compare-title-vs"> vs </span><span>{formatEngineName(right)}</span>
+          <span>{leftName}</span><span className="compare-title-vs"> vs </span><span>{rightName}</span>
         </h1>
-        <p className="compare-opening-intro">{pageOverride?.decisionSummary ?? copy.intro}</p>
+        <p className="compare-opening-intro">
+          {pageOverride?.decisionSummary ?? copy.intro}
+          {referencePrice ? <> {referencePrice}</> : null}
+        </p>
         {pageOverride?.decisionLinks?.length ? (
           <nav aria-label={activeLocale === 'fr' ? 'Comparatifs associés' : activeLocale === 'es' ? 'Comparativas relacionadas' : 'Related comparisons'} className="compare-decision-links">
             {pageOverride.decisionLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
@@ -52,7 +63,7 @@ export function CompareDetailHero({
         ) : null}
         <details className="compare-context">
           <summary>{copy.context}<span aria-hidden="true"> +</span></summary>
-          <p>{formatTemplate(heroIntroTemplate, { left: formatEngineName(left), right: formatEngineName(right) })}</p>
+          <p>{formatTemplate(heroIntroTemplate, { left: leftName, right: rightName })}</p>
           {pageOverride?.quickVerdict ? <div><h2>{pageOverride.quickVerdict.title}</h2><p>{pageOverride.quickVerdict.body}</p></div> : null}
       {pageOverride?.topCards?.length ? (
         <section className="mt-6 rounded-[24px] border border-hairline bg-surface-2/70 p-4 shadow-sm sm:p-5">
