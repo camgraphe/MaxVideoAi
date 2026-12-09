@@ -14,6 +14,7 @@ import { normalizeMediaUrl } from '@/lib/media';
 import {
   buildNextProviderVideoCopyState,
   getProviderVideoCopyState,
+  hasProviderVideoCopyCheckpoint,
   isProviderVideoCopyRetryDue,
   PROVIDER_VIDEO_COPY_RETRY_MESSAGE,
   shouldFailVideoJobOnProviderCopyMiss,
@@ -207,8 +208,10 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
 
   let providerCompleted = false;
   let providerPercent: GenerationObservation['providerPercent'];
-  // Optionally poll FAL once if pending and we have provider job id
+  const deliveryQueued = requiresPrivateHappyWanOutput(job.engine_id, job.visibility === 'private')
+    && hasProviderVideoCopyCheckpoint(job.settings_snapshot);
   const canPollFal = (
+    !deliveryQueued &&
     surface !== 'audio' &&
     surface !== 'tool' &&
     shouldUseFalApis() &&
@@ -391,8 +394,9 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
                       ELSE settings_snapshot
                     END
               WHERE job_id = $6 AND (status IS NULL OR status NOT IN ('completed', 'failed'))
+                AND (NOT $9::boolean OR jsonb_typeof(settings_snapshot->'providerVideoCopy') IS DISTINCT FROM 'object')
               RETURNING job_id`,
-            [status, progress, videoUrl ?? null, thumbUrl ?? null, thumbUrl ?? null, jobId, message, providerVideoCopyStateJson]
+            [status, progress, videoUrl ?? null, thumbUrl ?? null, thumbUrl ?? null, jobId, message, providerVideoCopyStateJson, privateOutput]
           );
           if (!updated.length) {
             // A webhook may have completed the job while this status request was in flight.
@@ -464,7 +468,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
       });
     }
     if (responseVideoUrl && isPlaceholderThumbnail(normalizedThumbUrl)
-      && (!privateOutput || isOwnedPrivateVideoOutput(responseVideoUrl, userId))) {
+      && (!privateOutput || (!deliveryQueued && isOwnedPrivateVideoOutput(responseVideoUrl, userId)))) {
       const generatedThumb = await ensureJobThumbnail({
         jobId,
         privateOutput: job.visibility === 'private',
@@ -515,7 +519,8 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
   const checkedAt = checks[0]?.checked_at ? new Date(checks[0].checked_at).getTime() : undefined;
   return jobJson(
     mapGenerationStatusRecordToWeb(job, {
-      observation: { stage: generationStage(job.status, providerCompleted || getProviderVideoCopyState(job.settings_snapshot).attempts > 0), providerPercent, checkedAt, degraded: statusCheckDegraded || (!checkedAt && job.status !== 'completed' && job.status !== 'failed') },
+      observation: { stage: generationStage(job.status, providerCompleted || deliveryQueued || getProviderVideoCopyState(job.settings_snapshot).attempts > 0),
+        providerPercent, checkedAt, degraded: statusCheckDegraded || (!deliveryQueued && !checkedAt && job.status !== 'completed' && job.status !== 'failed') },
       videoUrl: responseVideoUrl,
       previewVideoUrl: normalizedPreviewVideoUrl,
       audioUrl: normalizedAudioUrl,

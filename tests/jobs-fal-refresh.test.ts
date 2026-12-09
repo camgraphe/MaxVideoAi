@@ -234,3 +234,13 @@ test('manual HappyWan refresh settles a confirmed timeout and preserves an ambig
   assert.doesNotMatch(JSON.stringify(f.updates[0]), /Private provider detail/);
   assert.equal(f.calls.filter(call => call.method === 'result').length, 1);
 });
+
+test('manual refresh leaves a private HappyWan delivery with the scheduled worker', async () => {
+  const row = job({ engine_id: 'happywan', status: 'processing',
+    settings_snapshot: { providerVideoCopy: { queuedAt: '2026-12-08T23:00:00.000Z' } } });
+  const f = await fixture(row);
+  const refreshed = await f.refresh();
+  assert.equal(refreshed[0], row);
+  assert.equal(f.calls.length, 0);
+  assert.equal(f.updates.length, 0);
+});

@@ -12,7 +12,8 @@ test('Fal settlement failure preserves terminal races and keeps active jobs retr
   t.mock.method(console, 'warn', () => {});
   await db.pool.query(`CREATE TABLE app_jobs (
     job_id text PRIMARY KEY, surface text, engine_id text, provider text, provider_job_id text,
-    status text, progress integer, message text, video_url text, updated_at timestamptz, created_at timestamptz
+    status text, progress integer, message text, video_url text, updated_at timestamptz, created_at timestamptz,
+    visibility text, settings_snapshot jsonb
   );
   CREATE TABLE fal_queue_log (
     job_id text, provider text, provider_job_id text, engine_id text, status text, payload jsonb,

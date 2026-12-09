@@ -11,16 +11,20 @@ export type GeneratedVideoFacts = {
   containerDurationSec: number | null;
 };
 export type VideoProbeResult = {
-  streams?: Array<{ codec_type?: string; duration?: string; disposition?: { attached_pic?: number } }>;
+  streams?: Array<{ codec_type?: string; duration?: string; width?: number; height?: number; nb_read_packets?: string; disposition?: { attached_pic?: number } }>;
   format?: { duration?: string };
 };
+export function firstVideoStream(probe: VideoProbeResult) {
+  return probe.streams?.find((stream) => stream.codec_type === 'video' && stream.disposition?.attached_pic !== 1);
+}
+
 function positive(value: unknown): number | null {
   const number = typeof value === 'string' && value.trim() ? Number(value) : value;
   return typeof number === 'number' && Number.isFinite(number) && number > 0 ? number : null;
 }
 export function factsFromProbe(probe: VideoProbeResult, original: GeneratedVideoFacts['original']): GeneratedVideoFacts | null {
   const streams = probe.streams ?? [];
-  const video = streams.find((stream) => stream.codec_type === 'video' && stream.disposition?.attached_pic !== 1);
+  const video = firstVideoStream(probe);
   if (!video) return null;
   const audio = streams.find((stream) => stream.codec_type === 'audio');
   const videoDurationSec = positive(video.duration);

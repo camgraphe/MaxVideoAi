@@ -29,6 +29,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
+export function hasProviderVideoCopyCheckpoint(snapshot: unknown): boolean {
+  return isRecord(snapshot) && isRecord(snapshot.providerVideoCopy);
+}
+
 export function requireFalProviderVideoCopy(): boolean {
   const configured = process.env.REQUIRE_PROVIDER_VIDEO_COPY_FOR_FAL;
   if (!configured?.trim()) return true;

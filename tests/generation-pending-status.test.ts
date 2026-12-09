@@ -46,3 +46,12 @@ test('a long HappyWan wait tells viewers they can leave and return to Activity',
     assert.ok(!markup({ engineId: 'happywan', startedAt, observation: { stage } }).includes(message), stage);
   }
 });
+
+test('HappyWan distinguishes retrieving the file from extending the render wait', () => {
+  const waiting = { startedAt: Date.now() - 3_600_000, etaSeconds: 240,
+    observation: { stage: 'finalizing', checkedAt: Date.now() - 90_000 } as const };
+  const html = markup({ ...waiting, engineId: 'happywan' });
+  assert.match(html, /Récupération de la vidéo/);
+  assert.doesNotMatch(html, /Le temps de création peut varier|Actualisation du statut/);
+  assert.doesNotMatch(markup({ ...waiting, engineId: 'wan-3' }), /Récupération de la vidéo/);
+});
