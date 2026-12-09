@@ -16,6 +16,8 @@ import { resolveImageGenerationRequestContext } from '../frontend/src/server/ima
 import { getImageEditorialPreset } from '../frontend/lib/image/editorial-presets';
 import { listNanoBanana3EditorialImages } from '../frontend/lib/nano-banana-3-editorial-images';
 import { getNanoBanana3EditorialReference, matchesNanoBanana3EditorialReference } from '../frontend/src/server/images/nano-banana-3-reference';
+import { buildModelDecisionData } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-decision-data';
+import { modelSocialImage } from '../frontend/lib/seo/social-preview-images';
 import { parseModelDecisionContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-decision-content';
 import { parseModelExamplesContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-content';
 import { parseModelCinematicContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-content';
@@ -94,6 +96,9 @@ test('cinematic proofs and templates retain the exact prompts and ordered source
   for (const locale of ['en', 'fr', 'es'] as const) {
     const content = JSON.parse(await readFile(`content/models/${locale}/${engineId}.json`, 'utf8'));
     parseModelDecisionContent(content.decision, engineId, locale);
+    const decision = buildModelDecisionData({ engine: getFalEngineById(engineId)!, locale, decisionContent: content.decision });
+    assert.equal(decision?.pricing.providerSource?.href, 'https://cloud.google.com/model-garden/pricing#nano-banana');
+    assert.equal(modelSocialImage(engineId, locale), '/og/2026-11-27/models/nano-banana-3.jpg');
     const examples = parseModelExamplesContent(content.examples, engineId, locale);
     const cinematic = buildCinematicPresentation(parseModelCinematicContent(content.cinematic, engineId),
       examples, listModelEditorialImages(engineId, locale, examples.editorialImages), locale);
@@ -129,6 +134,8 @@ test('cinematic proofs and templates retain the exact prompts and ordered source
     assert.throws(() => build(swappedReferences), /ordered reference/);
     assert.equal(cinematic?.examples.panels[0]?.layout, 'cutout');
     assert.ok(cinematic?.examples.panels[0]?.downloadLabel);
+    assert.equal(cinematic.examples.panels[0]?.source?.href,
+      'https://docs.cloud.google.com/gemini/platform/models/capabilities/transparent-images');
     assert.equal(cinematic?.content.providerCapabilities?.items.length, 4);
     assert.equal(content.faqs.length, 6);
   }

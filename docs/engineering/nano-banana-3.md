@@ -24,8 +24,8 @@ synthetic product imagery and saved their outputs locally.
 
 The first MaxVideoAI offer prepares one raster per request in 1K, 2K or 4K,
 with JPEG for an opaque background and PNG for a transparent background. Edits
-accept up to 14 ordered references and three thinking levels. The 8K native
-result qualifies provider access. Shipping 8K, layered output, SVG, masks,
+accept up to 14 ordered references and three thinking levels. The 8K output qualifies
+provider access. Shipping 8K, layered output, SVG, masks,
 custom sizes and persistent sessions requires their own delivery and pricing
 review.
 

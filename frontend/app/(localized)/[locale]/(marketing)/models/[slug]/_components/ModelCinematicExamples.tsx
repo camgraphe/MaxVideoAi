@@ -75,6 +75,9 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
               plan={examples.shotPlans?.find(plan => plan.assetId === asset.id)} />)}</div>}
         </div>
         {portrait ? <div className="cinema-portrait-inspection"><ModelCinematicDetailCrop asset={selected[0]} ui={ui} /><p className="cinema-panel-note">{panel.note}</p></div> : panel.layout !== 'edit' ? <p className="cinema-panel-note">{panel.note}</p> : null}
+        {panel.source ? <p><a href={panel.source.href} className="cinema-source-link" target="_blank" rel="noopener noreferrer">
+          {panel.source.label}<CinematicArrow direction="external" />
+        </a></p> : null}
         {panel.layout === 'cutout' && panel.downloadLabel ? <a href={selected[0].original.url} download className="cinema-source-link cinema-series-action">{panel.downloadLabel}<CinematicArrow direction="down" /></a> : null}
         {panel.recipe ? <Link href={imageEditorialPresetHref(presentation.content.modelSlug, panel.recipe.id, presentation.locale)}
           prefetch={false} className="cinema-button cinema-series-action" data-analytics-event="cta_click"

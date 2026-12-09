@@ -140,10 +140,14 @@
     "pricingCopy": {
       "title": "Prix par image",
       "subtitle": "Le prix dépend de la définition choisie.",
-      "footnote": "Choisissez 1K, 2K ou 4K. L’espace Image affiche le prix en vigueur avant la génération.",
+      "footnote": "Create affiche le devis MaxVideoAI avant la génération.",
       "ctaLabel": "Tarifs",
       "ctaHref": "/fr/tarifs",
-      "maxDurationNote": "4K"
+      "maxDurationNote": "4K",
+      "providerSource": {
+        "label": "Tarifs de l’API Google Cloud",
+        "href": "https://cloud.google.com/model-garden/pricing#nano-banana"
+      }
     },
     "meta": {
       "title": "Nano Banana 3 – Génération d’images, retouche et prix",
@@ -275,7 +279,11 @@
             "id": "velarium",
             "label": "Utiliser ce prompt"
           },
-          "downloadLabel": "Télécharger le PNG 4K original"
+          "downloadLabel": "Télécharger le PNG 4K original",
+          "source": {
+            "label": "Guide Google Cloud sur la transparence",
+            "href": "https://docs.cloud.google.com/gemini/platform/models/capabilities/transparent-images"
+          }
         },
         {
           "id": "affiche",

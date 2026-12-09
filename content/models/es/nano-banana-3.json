@@ -140,10 +140,14 @@
     "pricingCopy": {
       "title": "Precio por imagen",
       "subtitle": "El precio depende de la resolución elegida.",
-      "footnote": "Elige 1K, 2K o 4K. El espacio de imágenes muestra el precio vigente antes de generar.",
+      "footnote": "Create muestra el precio de MaxVideoAI antes de generar.",
       "ctaLabel": "Precios",
       "ctaHref": "/es/precios",
-      "maxDurationNote": "4K"
+      "maxDurationNote": "4K",
+      "providerSource": {
+        "label": "Precios de la API de Google Cloud",
+        "href": "https://cloud.google.com/model-garden/pricing#nano-banana"
+      }
     },
     "meta": {
       "title": "Nano Banana 3 – Generación, edición y precios",
@@ -275,7 +279,11 @@
             "id": "velarium",
             "label": "Usar este prompt"
           },
-          "downloadLabel": "Descargar el PNG 4K original"
+          "downloadLabel": "Descargar el PNG 4K original",
+          "source": {
+            "label": "Guía de transparencia de Google Cloud",
+            "href": "https://docs.cloud.google.com/gemini/platform/models/capabilities/transparent-images"
+          }
         },
         {
           "id": "affiche",

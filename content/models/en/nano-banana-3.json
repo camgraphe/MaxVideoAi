@@ -3,7 +3,7 @@
   "versionLabel": "3",
   "seo": {
     "title": "Nano Banana 3 Image Generator, Editing & Pricing",
-    "description": "Create or edit with Google’s Gemini Nano Banana 3 on MaxVideoAI. Compare 1K, 2K and 4K prices, add up to 14 references and export a transparent PNG."
+    "description": "Try Gemini Nano Banana 3 on MaxVideoAI. See prices per image in 1K, 2K and 4K, edit with up to 14 references and download transparent PNGs."
   },
   "overview": "Turn a campaign brief into a photograph, localize a poster or isolate a subject as a transparent PNG.",
   "hero": {
@@ -29,15 +29,15 @@
   "faqs": [
     {
       "q": "What is Gemini Nano Banana 3?",
-      "a": "Nano Banana 3 is Google’s image generation and editing model, released December 8, 2026. The Vertex AI model ID is gemini-nano-banana-3. MaxVideoAI Image uses this model to generate or edit one image per request."
+      "a": "Nano Banana 3 is Google’s Gemini image generation and editing model, released December 8, 2026. Open the Image workspace in MaxVideoAI Create and select Nano Banana 3. Its Vertex AI model ID is gemini-nano-banana-3."
     },
     {
       "q": "How much does Nano Banana 3 cost on MaxVideoAI?",
-      "a": "The pricing section lists the current 1K, 2K and 4K prices per image. The Image workspace shows the quote for your chosen settings before you generate."
+      "a": "MaxVideoAI lists a price per image in USD for 1K, 2K and 4K. Create quotes your selected resolution and settings before you generate or edit an image."
     },
     {
       "q": "How do I make a transparent PNG with Nano Banana 3?",
-      "a": "Choose Transparent in the background setting and describe the subject you want to isolate. The downloaded PNG has an alpha channel and can be placed over another background."
+      "a": "In Create, choose Transparent under Background and describe the subject to isolate. Download the PNG. The 4,096 × 4,096 Velarium example on this page has a verified alpha channel with both fully and partly transparent pixels."
     },
     {
       "q": "How many reference images and formats can I use?",
@@ -48,7 +48,7 @@
       "a": "Google’s API supports 8K, native raster layers and layered SVG. The MaxVideoAI Image workspace offers a single JPEG or transparent PNG at 1K, 2K or 4K."
     },
     {
-      "q": "What is new compared with Nano Banana 2.1?",
+      "q": "How does Nano Banana 3 compare with Nano Banana 2.1?",
       "a": "Both models can generate or edit an image up to 4K in MaxVideoAI. Nano Banana 3 adds transparent PNG output. Google’s API also introduces workflows such as 8K, layer decomposition and layered SVG export."
     }
   ],
@@ -139,15 +139,19 @@
     ],
     "pricingCopy": {
       "title": "Price per image",
-      "subtitle": "Price varies by output resolution.",
-      "footnote": "Choose 1K, 2K or 4K. Image displays the current price before you generate.",
+      "subtitle": "MaxVideoAI charges per image in USD. The price depends on the output resolution.",
+      "footnote": "MaxVideoAI quotes the price in Create before you generate.",
       "ctaLabel": "Pricing",
       "ctaHref": "/pricing",
-      "maxDurationNote": "4K"
+      "maxDurationNote": "4K",
+      "providerSource": {
+        "label": "Google Cloud API pricing",
+        "href": "https://cloud.google.com/model-garden/pricing#nano-banana"
+      }
     },
     "meta": {
       "title": "Nano Banana 3 Image Generator, Editing & Pricing",
-      "description": "Create or edit with Google’s Gemini Nano Banana 3 on MaxVideoAI. Compare 1K, 2K and 4K prices, add up to 14 references and export a transparent PNG."
+      "description": "Try Gemini Nano Banana 3 on MaxVideoAI. See prices per image in 1K, 2K and 4K, edit with up to 14 references and download transparent PNGs."
     }
   },
   "examples": {
@@ -266,7 +270,7 @@
           "layout": "cutout",
           "eyebrow": "Transparent PNG",
           "title": "Velarium",
-          "body": "Place a native 4K PNG on different backgrounds. Check the fine rigging wires and the spaces between the folds.",
+          "body": "Switch backgrounds to inspect the fine suspension wires, the gaps between the folds and the translucent film in the downloadable PNG.",
           "note": "4096 × 4096 · Verified alpha channel",
           "assetIds": [
             "velarium"
@@ -275,7 +279,11 @@
             "id": "velarium",
             "label": "Use this prompt"
           },
-          "downloadLabel": "Download the original 4K PNG"
+          "downloadLabel": "Download the original 4K PNG",
+          "source": {
+            "label": "Google Cloud transparency guide",
+            "href": "https://docs.cloud.google.com/gemini/platform/models/capabilities/transparent-images"
+          }
         },
         {
           "id": "affiche",

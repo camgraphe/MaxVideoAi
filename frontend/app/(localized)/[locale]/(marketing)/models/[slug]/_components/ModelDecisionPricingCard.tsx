@@ -103,7 +103,11 @@ export function ModelDecisionPricingCard({ pricing, offer = null, locale = 'en' 
         </div>
 
         <ModelPublicOfferLine offer={offer} locale={locale} />
-        <p className="text-center text-xs leading-5 text-[#52627a] dark:text-white/50">{pricing.footnote}</p>
+        <p className="text-center text-xs leading-5 text-[#52627a] dark:text-white/50">
+          {pricing.footnote}
+          {pricing.providerSource ? <a href={pricing.providerSource.href} className="ml-2 underline underline-offset-4"
+            target="_blank" rel="noopener noreferrer">{pricing.providerSource.label}</a> : null}
+        </p>
       </div>
     </section>
   );

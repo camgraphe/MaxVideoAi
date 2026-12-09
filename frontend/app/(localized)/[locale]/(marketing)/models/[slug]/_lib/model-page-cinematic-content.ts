@@ -122,6 +122,7 @@ export const cinematicExamplesSchema = z.object({
     assetIds: z.array(id).min(1).max(6),
     recipe: z.object({ id, label: text }).strict().optional(),
     downloadLabel: text.optional(),
+    source: z.object({ label: text, href: z.string().url().startsWith('https://') }).strict().optional(),
     references: z.object({ title: text, captions: z.array(text).min(2).max(5) }).strict().optional(),
   }).strict()).max(6),
   shotPlans: z.array(z.object({ assetId: id, motion: text, sound: text, prompt: text.optional(), proofNote: text.optional() }).strict()).optional(),

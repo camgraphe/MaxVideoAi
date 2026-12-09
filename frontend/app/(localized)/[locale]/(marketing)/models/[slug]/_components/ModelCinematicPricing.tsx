@@ -24,6 +24,9 @@ export function ModelCinematicPricing({ pricing, scenarios, create, locale, offe
     </details>)}
     <div className="cinema-price-actions"><Link href={create.href} prefetch={false} className="cinema-button" data-analytics-event="cta_click" data-analytics-cta-name="open_workspace" data-analytics-cta-location="model_pricing" data-analytics-target-family="workspace">{create.label}<CinematicArrow disc /></Link>
       {pricing.cta.href !== create.href ? <Link href={pricing.cta.href} prefetch={false} className="cinema-source-link" data-analytics-event="cta_click" data-analytics-cta-name="view_pricing" data-analytics-cta-location="model_pricing" data-analytics-target-family="pricing">{pricing.cta.label} ↗</Link> : null}
+      {pricing.providerSource ? <a href={pricing.providerSource.href} className="cinema-source-link" target="_blank" rel="noopener noreferrer">
+        {pricing.providerSource.label}<CinematicArrow direction="external" />
+      </a> : null}
     </div><p className="cinema-panel-note">{pricing.footnote}</p>
   </section>;
 }
