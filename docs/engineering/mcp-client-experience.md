@@ -34,6 +34,45 @@ collector measured 1,544 UTF-8 bytes for instructions and 1,300 for the direct
 Audio preparation description. The maximum over its 18 descriptions is 1,969
 bytes. Local SDK discovery checks the guidance on both profiles.
 
+
+## 9 December 2026 — First conversation and a zero balance
+
+The OpenAI directory checks its existing wallet read before saving a paid
+video, image or audio generation quote. At zero credits, the server sends
+`INSUFFICIENT_FUNDS` with the numeric balance and a planning continuation for the
+same conversation. The directory adapter emits only the curated copy and a
+link-free action. Active included trials keep their own preparation path.
+The transport records the coarse `ZERO_CREDIT_BALANCE` signal for the admin
+follow-up report. No prompt or balance history is added to the journal.
+
+The 0.3.30 candidate package puts a text-only video planning prompt first.
+Its generation skill explains the zero-credit continuation and the exact-quote
+approval boundary. Public listing metadata follows the OpenAI package review
+workflow. Test server delivery and the installed package independently.
+
+Local SDK discovery measured 1,923 UTF-8 bytes for instructions and 27 tools
+in the directory fixture. The image/video and audio preparation descriptions
+measured 1,744 and 1,598 bytes respectively. The largest description measured
+1,981 bytes. The SDK test also verified the structured zero-credit result
+and its audit code for both preparation tools.
+
+## 9 December 2026 — Plugin audit and Kling reference validation
+
+The transport audit classifies the pinned SDK's text-only input and output
+schema errors as `PARAMETER_INVALID` and `MCP_OUTPUT_INVALID` respectively.
+This does not change the client response or store the raw error. Failed
+preparations with invalid parameters also use the existing allowlisted
+comparison diagnostic; no brief, file handle, or identifier is recorded there
+except the audit row ID. Prior generic errors cannot be relabeled in hindsight.
+
+Kling O3 Pro Reference rejects a known out-of-range owned style image before
+pricing or preparing a quote. A production 1440 × 540 reference was above the
+provider's 2.5 width-to-height limit. The check is limited to this model, mode
+and image field, using measured metadata and inclusive 0.4–2.5 boundaries;
+unverified media, other modes and provider routing are unchanged. The local
+prepare and directory transport regressions exercise the two boundaries without
+submitting a generation.
+
 ## 7 December 2026 — HappyWan catalog and reference capacity
 
 HappyWan and HappyWan Prime use the existing authenticated catalog and

@@ -28,9 +28,10 @@ export function OpenAiPluginView({ report }: { report: PluginReport }) {
   const activeRate = consent && cohort ? percent(cohort.active, consent.grants) : '—';
   const jobs = production?.surfaces.reduce((sum, item) => sum + item.ready, 0);
   const stages: [string, number][] = cohort && consent ? [
-    ['Autorisation accordée',consent.grants], ['Connexion établie',cohort.initialized], ['Premier outil utile',cohort.active],
+    ['Autorisation accordée',consent.grants], ['Connexion MCP observée',cohort.connected], ['Premier outil utile',cohort.active],
     ['Devis créé',cohort.quoted], ['Génération lancée',cohort.submitted], ['Au moins un média prêt',cohort.ready],
   ] : [];
+  const zeroBalance = activity?.zeroBalance;
   const median = cohort?.medianSeconds;
   const delay = median == null ? '—' : median < 60 ? `${number(median)} s` : median < 3600 ?
     `${number(Math.round(median / 60))} min` : `${number(Math.round(median / 3600))} h`;
@@ -75,11 +76,20 @@ export function OpenAiPluginView({ report }: { report: PluginReport }) {
           </table></div></details></> : missing}
       </Panel>
       <Panel title="Points à examiner">
-        <div className={s.issue}><strong>{consent && cohort ? number(consent.grants-cohort.initialized) : '—'}</strong><div><b>Autorisations sans connexion observée</b><small>{consent && cohort ? `${cohort.sessionWithoutInit} avec session OAuth retrouvée · ${consent.grants-cohort.initialized-cohort.sessionWithoutInit} sans session retrouvée.` : 'Session OAuth et initialisation du serveur.'}</small></div></div>
+        <div className={s.issue}><strong>{consent && cohort ? number(consent.grants-cohort.connected) : '—'}</strong><div><b>Autorisations sans activité MCP observée</b><small>{consent && cohort ? `${cohort.sessionWithoutConnection} avec session OAuth retrouvée · ${consent.grants-cohort.connected-cohort.sessionWithoutConnection} sans session retrouvée.` : 'Une session OAuth seule ne prouve pas un appel au plugin.'}</small></div></div>
         <div className={s.issue}><strong>{number(production?.expired)}</strong><div><b>Devis expirés sans génération</b><small>{number(production?.pending)} devis encore confirmables.</small></div></div>
-        <div className={s.issue}><strong>{number(activity?.failures)}</strong><div><b>Appels en erreur</b><small>{activity ? `${number(activity.calls - activity.failures)} appels réussis sur ${number(activity.calls)}.` : 'Journal indisponible.'}</small></div></div>
+        <div className={s.issue}>
+          <strong>{number(zeroBalance?.affected)}</strong>
+          <div>
+            <b>Comptes avec solde à zéro signalé</b>
+            <small>{zeroBalance
+              ? `${number(zeroBalance.resumed)} avec un outil utile réussi sous 30 min · ${number(zeroBalance.unobserved)} sans reprise observée · ${number(zeroBalance.observing)} en observation.`
+              : 'Journal indisponible.'}</small>
+          </div>
+        </div>
+        <div className={s.issue}><strong>{number(activity?.failures)}</strong><div><b>Appels bloqués ou en erreur</b><small>{activity ? `${number(activity.calls - activity.failures)} appels réussis sur ${number(activity.calls)}.` : 'Journal indisponible.'}</small></div></div>
         {activity && activity.errors.length > 0 && <details className={s.details} open><summary>Causes signalées</summary><div className={s.scroll}><table><thead><tr><th>Outil / erreur</th><th>Appels</th><th>Comptes</th></tr></thead>
-          <tbody>{activity.errors.map(e => <tr key={e.tool+':'+e.code}><td>{names[e.tool] ?? e.tool}<small>{e.code}</small></td><td>{e.calls}</td><td>{e.accounts}</td></tr>)}</tbody></table></div></details>}
+          <tbody>{activity.errors.map(e => <tr key={e.tool+':'+e.code}><td>{names[e.tool] ?? e.tool}<small>{e.code === 'ZERO_CREDIT_BALANCE' ? 'Solde à zéro avant devis' : e.code}</small></td><td>{e.calls}</td><td>{e.accounts}</td></tr>)}</tbody></table></div></details>}
       </Panel>
     </div>
     <Panel title="Parcours observés" note="Premier passage dans chaque usage, dans l’ordre. Chaque compte de la cohorte figure une fois.">
@@ -97,7 +107,7 @@ export function OpenAiPluginView({ report }: { report: PluginReport }) {
       {production && production.surfaces.length > 0 && <table><thead><tr><th>Média</th><th>Lancés</th><th>Prêts</th><th>Échecs</th><th>En cours</th></tr></thead>
         <tbody>{production.surfaces.map(row=><tr key={row.surface}><td>{row.surface}</td><td>{row.submitted}</td><td>{row.ready}</td><td>{row.failed}</td><td>{row.pending}</td></tr>)}</tbody></table>}
       <p>Ce rapport suit la fiche officielle à partir de sa publication. Le <Link href="/admin/transactions">registre des transactions</Link> couvre aussi les connexions ChatGPT personnalisées. {excludeInternal ? 'Les comptes internes configurés sont exclus.' : 'Les comptes internes configurés sont inclus.'} Les autorisations reflètent les consentements conservés par Auth.</p>
-      <p>Le parcours suit les mêmes comptes après leur consentement. Une action utile est un appel d’outil réussi hors interrogation de statut. Les médias proviennent des jobs rattachés aux devis OAuth. Le retour couvre les jours 7 à 13 révolus parmi les comptes activés en première semaine et observables pendant 14 jours.</p>
+      <p>Le parcours suit les mêmes comptes après leur consentement. Une connexion MCP est observée à la première initialisation, découverte des outils ou réception d’un appel authentifié. Une action utile est un appel d’outil réussi hors interrogation de statut. Les médias proviennent des jobs rattachés aux devis OAuth. Le retour couvre les jours 7 à 13 révolus parmi les comptes activés en première semaine et observables pendant 14 jours.</p>
     </details>
   </div>;
 }

@@ -855,6 +855,29 @@ test('insufficient funds still persist a quote and expose a non-negative project
   assert.equal(captures.inserted.length, 1);
 });
 
+test('directory preparation reports zero credits before saving a video or image quote', async () => {
+  const getWalletSummary = async () => ({ balanceCents: 0, currency: 'USD', pendingCents: 0, hasCompletedTopUp: false });
+  for (const input of [videoInput, imageInput]) {
+    const { deps, captures } = baseDependencies({ requireExistingCredits: true, getWalletSummary });
+    await assert.rejects(prepareGeneration(input, principal, deps), (error: unknown) => {
+      assert.ok(error instanceof AgentApiError);
+      assert.equal(error.code, 'INSUFFICIENT_FUNDS');
+      assert.match(error.message, /0 credits/);
+      assert.deepEqual(error.nextAction, { type: 'continue_planning', reason: 'ZERO_CREDIT_BALANCE', balanceCents: 0 });
+      return true;
+    });
+    assert.equal(captures.inserted.length, 0);
+    assert.equal(captures.spendingExecutors.length, 0);
+  }
+
+  const direct = baseDependencies({ getWalletSummary });
+  assert.equal((await prepareGeneration(videoInput, principal, direct.deps)).topupRequired, true);
+  assert.equal(direct.captures.inserted.length, 1);
+
+  const funded = baseDependencies({ requireExistingCredits: true });
+  assert.equal((await prepareGeneration(videoInput, principal, funded.deps)).quoteId, quoteId);
+});
+
 test('wallet currency mismatch fails before spending and quote persistence', async () => {
   const { deps, captures } = baseDependencies({
     getWalletSummary: async () => ({
@@ -1785,4 +1808,45 @@ test('archived Pika cannot prepare a quote before pricing or persistence', async
   await expectAgentError(prepareGeneration({ ...videoInput, engineId: 'pika-text-to-video' }, principal, deps), 'ENGINE_UNAVAILABLE');
   assert.equal(captures.events.includes('pricing'), false);
   assert.equal(captures.inserted.length, 0);
+});
+
+
+test('Kling O3 Pro Reference rejects a measured 1440×540 style image before pricing or creating a quote', async () => {
+  const references = ['first', 'panorama', 'third', 'fourth'].map(assetId => ({
+    kind: 'asset' as const, role: 'reference' as const, assetId,
+  }));
+  const input: PrepareGenerationInput = {
+    ...videoInput,
+    engineId: 'kling-o3-pro',
+    mode: 'ref2v',
+    settings: { durationSec: 15, resolution: '1080p', aspectRatio: '16:9', audio: false },
+    references,
+  };
+  const makeDependencies = (width: number | null, height: number | null) => baseDependencies({
+    listPublicEngines: async () => [registryCapability('kling-o3-pro')],
+    resolveGenerationReferences: async request => request.references.flatMap(reference => {
+      if (reference.kind !== 'asset') return [];
+      return [{
+        assetId: reference.assetId, role: reference.role, slot: reference.slot, mediaKind: 'image',
+        storageUrl: `https://assets.example.com/${reference.assetId}.png`, durationSec: null,
+        width: reference.assetId === 'panorama' ? width : 1920,
+        height: reference.assetId === 'panorama' ? height : 1080,
+        mimeType: 'image/png', sizeBytes: 1200,
+      }];
+    }),
+  });
+  const bad = makeDependencies(1440, 540);
+  await assert.rejects(prepareGeneration(input, principal, bad.deps), (error: unknown) => {
+    assert.ok(error instanceof AgentApiError);
+    assert.equal(error.code, 'REFERENCE_INVALID');
+    assert.match(error.message, /crop or pad.*0\.4.*2\.5/i);
+    return true;
+  });
+  assert.equal(bad.captures.priced.length, 0);
+  assert.equal(bad.captures.inserted.length, 0);
+  for (const [width, height] of [[1350, 540], [540, 1350], [null, null]] as const) {
+    const { deps, captures } = makeDependencies(width, height);
+    assert.equal((await prepareGeneration(input, principal, deps)).quoteId, quoteId);
+    assert.equal(captures.inserted.length, 1);
+  }
 });

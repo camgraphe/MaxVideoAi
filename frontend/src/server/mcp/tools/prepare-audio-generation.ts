@@ -106,7 +106,7 @@ export function registerPrepareAudioGenerationTool(
         'Supply settings.mood when the selected mode marks mood.required; choose an allowed value matching the request or ask if unclear.',
         'For existing media, use an exact assetId returned by list_media (match sourceJobId when a generation is named). Never invent a job-output outputId such as original or 0; use only returned IDs.',
         profile === 'openai-directory'
-          ? 'Present the audio setup, exact cost, currency, expiry and available account balance. Explain that confirmation consumes existing account credits; wait for explicit approval of that exact quote before confirm_audio_generation. If existing account entitlements are insufficient, explain the limitation and stop; purchases are unavailable in this integration.'
+          ? 'Present the audio setup, exact cost, currency, expiry and available account balance. Explain that confirmation consumes existing account credits; wait for explicit approval of that exact quote before confirm_audio_generation. If existing credits are insufficient, pause the render. State any reported balance, keep the brief and offer to continue planning here. Purchases are unavailable in this integration.'
           : 'Display exact cents, currency, expiry, balance and top-up state; wait for explicit approval of that exact quote before confirm_audio_generation.',
         'Treat expiresAt as UTC; definitive expiry comes from QUOTE_EXPIRED.',
         'Missing required assets block an exact quote.',

@@ -9,7 +9,7 @@ function Signal({ label, value, tone }: { label: string; value: number | undefin
 function nextCheck(report: PluginReport) {
   const { consent, cohort, activity, production } = report;
   if (production?.surfaces.some(row => row.failed > 0)) return 'Ouvrir les générations en échec et vérifier si un nouveau média a ensuite été livré.';
-  if (consent && cohort && consent.grants > cohort.initialized)
+  if (consent && cohort && consent.grants > cohort.connected)
     return 'Tester le retour dans ChatGPT après l’autorisation, puis demander une recommandation de modèle.';
   if (activity?.friction.unobserved) return 'Rejouer le parcours de l’outil en erreur et vérifier que le message permet de reprendre.';
   if (production?.expired) return 'Vérifier comment le devis indique son prix, sa durée de validité et l’action de confirmation.';

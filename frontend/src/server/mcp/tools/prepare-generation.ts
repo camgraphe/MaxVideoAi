@@ -218,7 +218,7 @@ export function registerPrepareGenerationTool(
         'Use only supported settings and ordered reference roles; never infer constraints from a sibling mode.',
         'Treat expiresAt as UTC; declare definitive expiry only on QUOTE_EXPIRED, not a local-date comparison.',
         profile === 'openai-directory'
-          ? 'If existing account entitlements are insufficient, explain the limitation and stop; purchases are unavailable in this integration.'
+          ? 'If existing credits are insufficient, pause the render. State any reported balance, keep the brief and offer to continue planning here. Purchases are unavailable in this integration.'
           : 'If credits are insufficient, use create_topup_link for this quote.',
         'Funding, discussion and ambiguous assent do not approve generation.',
         'Never substitute a named model or use a quote as a generation result.',

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { startDisposablePostgres } from './helpers/disposable-postgres';
 import { ACTIVITY_SQL, COHORT_SQL, PRODUCTION_SQL } from '../frontend/server/openai-plugin-analytics/queries';
 import directory from '../plugins/maxvideoai/openai-directory.json';
@@ -127,4 +128,78 @@ test('published plugin cohort joins post-consent actions and owned jobs, isolate
   const customerProduction=(await pool.query(PRODUCTION_SQL,filterParams)).rows[0].result;
   assert.equal(customerProduction.readyAccounts,1);
   assert.deepEqual(customerProduction.surfaces,[{surface:'audio',ready:1,failed:0,pending:0,submitted:1}]);
+});
+
+
+test('a post-consent authenticated call proves connection without initialize and preserves its quote', async t => {
+  const db = await startDisposablePostgres('mcp-observed');
+  t.after(() => db.cleanup());
+  const { pool } = db;
+  const client = directory.oauthClient.clientId;
+  const since = '2026-12-08T10:00Z';
+  const members = ['creator', 'failed', 'discovery', 'session-only'].map(id => ({
+    key: createHash('sha256').update(id).digest('hex'),
+    since,
+    session_seen: id === 'creator' || id === 'session-only',
+  }));
+  await pool.query(`
+    CREATE TABLE mcp_audit_events(event_type text,user_id text,oauth_client_id text,created_at timestamptz,outcome text,tool_name text);
+    CREATE TABLE mcp_generation_quotes(quote_id text,user_id text,oauth_client_id text,created_at timestamptz,auth_origin text,job_id text);
+    CREATE TABLE app_jobs(job_id text,user_id text,created_at timestamptz,status text);
+  `);
+  await pool.query(`
+    INSERT INTO mcp_audit_events VALUES
+      ('tool_call','creator',$1,'2026-12-08T10:15:00Z','success','prepare_generation'),
+      ('tool_call','failed',$1,'2026-12-08T10:08:00Z','failure','import_reference_files'),
+      ('tool_discovery','discovery',$1,'2026-12-08T10:02:00Z','success',NULL),
+      ('tool_call','discovery',$1,'2026-12-08T10:04:00Z','success','get_account_status'),
+      ('tool_call','session-only',$1,'2026-12-08T09:59:59Z','success','get_model_details'),
+      ('tool_call','session-only','another-client','2026-12-08T10:06:00Z','success','get_model_details')
+  `, [client]);
+  await pool.query(`INSERT INTO mcp_generation_quotes VALUES
+    ('prepared','creator',$1,'2026-12-08T10:14:59Z','oauth',NULL)`, [client]);
+  const { rows: [{ result }] } = await pool.query(COHORT_SQL, [
+    client, '2026-12-08T09:00Z', '2026-12-09T09:00Z', JSON.stringify(members), '2 hours',
+  ]);
+  assert.equal(result.active, 1, 'a successful useful call must count even without an initialize event');
+  assert.equal(result.connected, 3);
+  assert.equal(result.initialized, 0);
+  assert.equal(result.sessionWithoutConnection, 1);
+  assert.equal(result.quoted, 1, 'a quote can be written just before its own tool success is logged');
+  assert.equal(result.timeline[0].active, 1);
+  assert.deepEqual(result.journeys, [
+    { path: 'Connexion seule', accounts: 2 },
+    { path: 'Autorisation seule', accounts: 1 },
+    { path: 'Génération', accounts: 1 },
+  ]);
+});
+
+
+test('zero-credit continuation follows the first signal per account and excludes status reads and internal traffic', async t => {
+  const db = await startDisposablePostgres('mcp-zero');
+  t.after(() => db.cleanup());
+  const { pool } = db;
+  await pool.query(`
+    CREATE TABLE mcp_audit_events(id bigserial, event_type text, user_id text, oauth_client_id text,
+      created_at timestamptz, outcome text, tool_name text, error_code text);
+    INSERT INTO mcp_audit_events(event_type,user_id,oauth_client_id,created_at,outcome,tool_name,error_code)
+    SELECT 'tool_call', customer, client, at::timestamptz, outcome, tool, error
+    FROM (VALUES
+      ('continued','directory','2026-12-09T08:01Z','failure','prepare_generation','ZERO_CREDIT_BALANCE'),
+      ('continued','directory','2026-12-09T08:20Z','success','recommend_models',NULL),
+      ('continued','directory','2026-12-09T09:30Z','failure','prepare_generation','ZERO_CREDIT_BALANCE'),
+      ('inactive','directory','2026-12-09T08:01Z','failure','prepare_audio_generation','ZERO_CREDIT_BALANCE'),
+      ('inactive','directory','2026-12-09T08:20Z','success','get_account_status',NULL),
+      ('inactive','directory','2026-12-09T08:20Z','success','get_generation_status',NULL),
+      ('inactive','elsewhere','2026-12-09T08:20Z','success','recommend_models',NULL),
+      ('inactive','directory','2026-12-09T08:32Z','success','recommend_models',NULL),
+      ('observing','directory','2026-12-09T09:59Z','failure','prepare_generation','ZERO_CREDIT_BALANCE'),
+      ('existing-failure','directory','2026-12-09T08:10Z','failure','confirm_generation','INSUFFICIENT_FUNDS'),
+      ('internal','directory','2026-12-09T08:01Z','failure','prepare_generation','ZERO_CREDIT_BALANCE'),
+      ('other','elsewhere','2026-12-09T08:01Z','failure','prepare_generation','ZERO_CREDIT_BALANCE')
+    ) v(customer,client,at,outcome,tool,error)
+  `);
+  const {rows:[{result}]} = await pool.query(ACTIVITY_SQL, ['directory','2026-12-09T08:00Z','2026-12-09T10:00Z',['internal']]);
+  assert.deepEqual(result.zeroBalance, { affected:3, resumed:1, unobserved:1, observing:1 });
+  assert.equal(result.friction.affected, 1);
 });
