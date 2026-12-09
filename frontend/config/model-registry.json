@@ -1906,8 +1906,8 @@
         }
       },
       "replacement": null,
-      "lifecycle": "current",
-      "successorId": null
+      "lifecycle": "legacy",
+      "successorId": "nano-banana-3"
     },
     {
       "id": "nano-banana-lite",
@@ -3595,6 +3595,48 @@
         },
         "app": {
           "published": true,
+          "discoveryRank": 6
+        },
+        "pricing": {
+          "published": true
+        },
+        "sitemap": {
+          "published": true
+        }
+      },
+      "replacement": null,
+      "lifecycle": "current",
+      "successorId": null
+    },
+    {
+      "id": "nano-banana-3",
+      "slug": "nano-banana-3",
+      "label": "Nano Banana 3",
+      "family": "nano-banana",
+      "category": "image",
+      "aliases": {
+        "internal": [],
+        "publicSlugs": []
+      },
+      "publication": {
+        "model": {
+          "published": true,
+          "indexable": true
+        },
+        "examples": {
+          "published": false,
+          "includeInFamilyCopy": false,
+          "current": false
+        },
+        "compare": {
+          "published": false,
+          "indexed": false,
+          "suggestedOpponentIds": [],
+          "publishedPairIds": []
+        },
+        "app": {
+          "published": true,
+          "discoveryRank": 5,
           "launchBadge": "new"
         },
         "pricing": {

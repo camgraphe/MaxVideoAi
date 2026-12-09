@@ -3,6 +3,108 @@
   "active": true,
   "cells": [
     {
+      "id": "nano3-fixed-t2i-1k-20261209",
+      "source": "versioned",
+      "version": 1,
+      "currency": "USD",
+      "effectiveFrom": "2026-12-09T00:00:00.000Z",
+      "selector": {
+        "engineId": "nano-banana-3",
+        "mode": "t2i",
+        "resolution": "1K",
+        "durationSec": "1"
+      },
+      "price": {
+        "kind": "fixed",
+        "customerCents": 6
+      }
+    },
+    {
+      "id": "nano3-fixed-t2i-2k-20261209",
+      "source": "versioned",
+      "version": 1,
+      "currency": "USD",
+      "effectiveFrom": "2026-12-09T00:00:00.000Z",
+      "selector": {
+        "engineId": "nano-banana-3",
+        "mode": "t2i",
+        "resolution": "2K",
+        "durationSec": "1"
+      },
+      "price": {
+        "kind": "fixed",
+        "customerCents": 9
+      }
+    },
+    {
+      "id": "nano3-fixed-t2i-4k-20261209",
+      "source": "versioned",
+      "version": 1,
+      "currency": "USD",
+      "effectiveFrom": "2026-12-09T00:00:00.000Z",
+      "selector": {
+        "engineId": "nano-banana-3",
+        "mode": "t2i",
+        "resolution": "4K",
+        "durationSec": "1"
+      },
+      "price": {
+        "kind": "fixed",
+        "customerCents": 19
+      }
+    },
+    {
+      "id": "nano3-fixed-i2i-1k-20261209",
+      "source": "versioned",
+      "version": 1,
+      "currency": "USD",
+      "effectiveFrom": "2026-12-09T00:00:00.000Z",
+      "selector": {
+        "engineId": "nano-banana-3",
+        "mode": "i2i",
+        "resolution": "1K",
+        "durationSec": "1"
+      },
+      "price": {
+        "kind": "fixed",
+        "customerCents": 6
+      }
+    },
+    {
+      "id": "nano3-fixed-i2i-2k-20261209",
+      "source": "versioned",
+      "version": 1,
+      "currency": "USD",
+      "effectiveFrom": "2026-12-09T00:00:00.000Z",
+      "selector": {
+        "engineId": "nano-banana-3",
+        "mode": "i2i",
+        "resolution": "2K",
+        "durationSec": "1"
+      },
+      "price": {
+        "kind": "fixed",
+        "customerCents": 9
+      }
+    },
+    {
+      "id": "nano3-fixed-i2i-4k-20261209",
+      "source": "versioned",
+      "version": 1,
+      "currency": "USD",
+      "effectiveFrom": "2026-12-09T00:00:00.000Z",
+      "selector": {
+        "engineId": "nano-banana-3",
+        "mode": "i2i",
+        "resolution": "4K",
+        "durationSec": "1"
+      },
+      "price": {
+        "kind": "fixed",
+        "customerCents": 19
+      }
+    },
+    {
       "id": "nano21-fixed-t2i-1k-20261027",
       "source": "versioned",
       "version": 1,

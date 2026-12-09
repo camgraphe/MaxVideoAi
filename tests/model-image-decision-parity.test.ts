@@ -25,8 +25,8 @@ function readDocument(locale: (typeof LOCALES)[number], slug: string) {
   };
 }
 
-test('all seventeen image models own localized decision content', () => {
-  assert.equal(IMAGE_SLUGS.length, 17);
+test('all eighteen image models own localized decision content', () => {
+  assert.equal(IMAGE_SLUGS.length, 18);
 
   for (const slug of IMAGE_SLUGS) {
     const engine = listFalEngines().find((candidate) => candidate.modelSlug === slug);

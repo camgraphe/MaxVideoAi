@@ -1,4 +1,10 @@
 import { NANO21_MODEL_ID, NANO21_ASPECT_RATIOS, normalizeNano21Settings, type Nano21ThinkingLevel } from '@/lib/nano-banana-2-1';
+import {
+  NANO_BANANA_3_MODEL_ID,
+  NANO_BANANA_3_MAX_OUTPUT_TOKENS,
+  assertNanoBanana3Scenario,
+  normalizeNanoBanana3Settings,
+} from '@/lib/image/nano-banana-3';
 
 export type GoogleVertexReferenceImage =
   | { data: string; mimeType: string; fileUri?: never }
@@ -16,8 +22,13 @@ export type GoogleVertexImagePayload = {
     responseModalities: ['TEXT', 'IMAGE'];
     candidateCount?: 1;
     maxOutputTokens?: number;
-    thinkingConfig?: { thinkingLevel: Nano21ThinkingLevel };
-    imageConfig?: { aspectRatio?: string; imageSize?: string };
+    thinkingConfig?: { thinkingLevel: Nano21ThinkingLevel; includeThoughts?: false };
+    imageConfig?: {
+      aspectRatio?: string;
+      imageSize?: string;
+      background?: 'TRANSPARENT' | 'OPAQUE';
+      imageOutputOptions?: { mimeType: 'image/png' | 'image/jpeg' };
+    };
   };
   systemInstruction?: { parts: Array<{ text: string }> };
   tools?: Array<{ googleSearch: { searchTypes?: { webSearch?: Record<string, never>; imageSearch?: Record<string, never> } } }>;
@@ -50,6 +61,8 @@ export function buildGoogleVertexImagePayload(params: {
   referenceImages?: GoogleVertexReferenceImage[];
   aspectRatio?: string | null;
   imageSize?: string | null;
+  background?: string | null;
+  outputFormat?: string | null;
   enableWebSearch?: boolean;
 }): GoogleVertexImagePayload {
   const nano21 = params.modelId === NANO21_MODEL_ID ? normalizeNano21Settings(params) : null;
@@ -63,6 +76,29 @@ export function buildGoogleVertexImagePayload(params: {
   for (const image of params.referenceImages ?? []) {
     if (image.fileUri) parts.push({ fileData: { mimeType: image.mimeType, fileUri: image.fileUri } });
     else parts.push({ inlineData: { mimeType: image.mimeType, data: image.data ?? '' } });
+  }
+  if (params.modelId === NANO_BANANA_3_MODEL_ID) {
+    const referenceImageCount = params.referenceImages?.length ?? 0;
+    assertNanoBanana3Scenario({ ...params, prompt, referenceImageCount, mode: referenceImageCount ? 'i2i' : 't2i' });
+    const settings = normalizeNanoBanana3Settings({ ...params, resolution: params.imageSize });
+    return {
+      contents: [{ role: 'user', parts }],
+      generationConfig: {
+        responseModalities: ['TEXT', 'IMAGE'],
+        candidateCount: 1,
+        maxOutputTokens: NANO_BANANA_3_MAX_OUTPUT_TOKENS,
+        thinkingConfig: {
+          thinkingLevel: settings.thinkingLevel.toUpperCase() as Nano21ThinkingLevel,
+          includeThoughts: false,
+        },
+        imageConfig: {
+          aspectRatio: params.aspectRatio ?? '1:1',
+          imageSize: settings.resolution.toUpperCase(),
+          background: settings.background === 'transparent' ? 'TRANSPARENT' : 'OPAQUE',
+          imageOutputOptions: { mimeType: `image/${settings.outputFormat}` },
+        },
+      },
+    };
   }
   const aspectRatio = nano21 ? params.aspectRatio ?? '1:1' : params.aspectRatio && params.aspectRatio !== 'auto' ? params.aspectRatio : undefined;
   const imageSize = nano21?.imageSize ?? normalizeImageSize(params.imageSize);

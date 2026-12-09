@@ -229,7 +229,7 @@ test('Luma requests routed directly to Fal require Fal before a quote can be pre
 test('Google image models keep explicit per-model Vertex admission instead of Fal readiness', () => {
   // This is the complete currently supported Vertex image family, including the
   // new version. Publishing an engine alone must not bypass its MCP allowlist.
-  const ids = ['nano-banana', 'nano-banana-lite', 'nano-banana-pro', 'nano-banana-2', 'nano-banana-2-1'];
+  const ids = ['nano-banana', 'nano-banana-lite', 'nano-banana-pro', 'nano-banana-2', 'nano-banana-2-1', 'nano-banana-3'];
   const googleFlags = {
     GOOGLE_VERTEX_IMAGE_MCP_ENABLED: 'true',
     GOOGLE_VERTEX_IMAGE_MCP_PUBLIC_ROUTING_ENABLED: 'true',

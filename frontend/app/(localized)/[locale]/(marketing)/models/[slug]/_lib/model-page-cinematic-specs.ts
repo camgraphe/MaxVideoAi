@@ -1,10 +1,15 @@
 import type { AppLocale } from '@/i18n/locales';
 import type { EngineCaps } from '@/types/engines';
-import { getImageInputField } from '@/lib/image/inputSchema';
+import { getImageFieldValues, getImageInputField } from '@/lib/image/inputSchema';
 import { localizeSpecStatus } from './model-page-spec-status';
 import type { KeySpecRow } from './model-page-specs-types';
 
 export type CinematicSpecRow = { id: string; label: string; value: string };
+const thinkingLevelsByLocale: Record<AppLocale, { label: string; values: Record<string, string> }> = {
+  en: { label: 'Thinking level', values: { minimal: 'Minimal', medium: 'Medium', high: 'High' } },
+  fr: { label: 'Niveau de raisonnement', values: { minimal: 'Minimal', medium: 'Moyen', high: 'Élevé' } },
+  es: { label: 'Nivel de razonamiento', values: { minimal: 'Mínimo', medium: 'Medio', high: 'Alto' } },
+};
 export const cinematicSpecCopy = {
   en: { reviewed: 'Settings checked', feature: 'Setting', value: 'In MaxVideoAI', title: 'Specifications', context: 'Settings available in Create. The table describes MaxVideoAI’s implementation of this model.', copy: 'Copy table', copied: 'Copied', failed: 'Copy unavailable. Download the CSV instead.', csv: 'Download CSV', source: 'Source', references: 'Reference images', count: 'Images per request', background: 'Background', upTo: 'Up to', transparent: 'Transparent (PNG)', auto: 'Auto', opaque: 'Opaque', related: 'Explore other models' },
   fr: { reviewed: 'Réglages vérifiés', feature: 'Réglage', value: 'Dans MaxVideoAI', title: 'Caractéristiques', context: 'Réglages disponibles dans Create. Ce tableau décrit l’intégration de ce modèle dans MaxVideoAI.', copy: 'Copier le tableau', copied: 'Copié', failed: 'Copie indisponible. Téléchargez le CSV.', csv: 'Télécharger le CSV', source: 'Source', references: 'Images de référence', count: 'Images par requête', background: 'Arrière-plan', upTo: 'Jusqu’à', transparent: 'Transparent (PNG)', auto: 'Auto', opaque: 'Opaque', related: 'Explorer d’autres modèles' },
@@ -24,6 +29,10 @@ export function buildCinematicSpecRows(rows: KeySpecRow[], engine: EngineCaps, l
   if (typeof count?.min === 'number' && typeof count.max === 'number') result.push({ id: 'imageOutputCount', label: copy.count, value: count.min === count.max ? String(count.max) : `${count.min}–${count.max}` });
   if (background?.values?.length) result.push({ id: 'imageBackground', label: copy.background,
     value: background.values.map(value => ({ auto: copy.auto, opaque: copy.opaque, transparent: copy.transparent }[value] ?? value)).join(' · ') });
+  const thinkingLevels = getImageFieldValues(engine, 'thinking_level', 't2i');
+  const thinkingCopy = thinkingLevelsByLocale[locale];
+  if (thinkingLevels.length) result.push({ id: 'imageThinking', label: thinkingCopy.label,
+    value: thinkingLevels.map(level => thinkingCopy.values[level] ?? level).join(' · ') });
   return result;
 }
 

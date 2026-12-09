@@ -1,4 +1,5 @@
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
+import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
 import type { AppLocale } from '@/i18n/locales';
 import type { PublicModelQuoteInput } from '@/lib/pricing-public-model-contract';
 import { localePathnames } from '@/i18n/locales';
@@ -826,7 +827,7 @@ export function buildVideoHighlights(rows: VideoPricingRow[], locale: AppLocale)
 
 function quoteImageScenarioCents(engine: EngineCaps, preset: ImagePriceScenario) {
   // New native tariffs are read through the current canonical server owner.
-  if (isNewSeedreamEngineId(engine.id)) return null;
+  if (isNewSeedreamEngineId(engine.id) || engine.id === NANO_BANANA_3_ENGINE_ID) return null;
   try {
     const mode = preset.mode ?? 't2i';
     const quantity = Math.max(1, Math.floor(preset.quantity ?? 1));

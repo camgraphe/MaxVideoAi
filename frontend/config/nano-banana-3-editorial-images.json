@@ -1,0 +1,454 @@
+[
+  {
+    "id": "le-geste-a-distance",
+    "role": "hero",
+    "prompt": "Generate one photographic frame from an original near-future feature film, a quiet high-tech engineering breakthrough. Frame it as a 16:9 widescreen shot from the human side of a real robotics test cell, at eye height with a slightly wide cinema lens. Visually connect exactly two gestures, a human thumb and index finger and the much larger thumb and index finger of a robotic hand.\n\nOn the left-middle in clear side profile, a woman robotics engineer in her thirties with dark short hair wears a charcoal work jacket. She is very still, concentrating on the paper in the test chamber. At shoulder height her one right hand wears a realistic matte black haptic control glove with small tension cables. Its thumb and index finger have almost met in a delicate pinch. Her face and glove catch a clean, restrained cyan edge light. Leave the far left quiet and dark for a site headline.\n\nOn the right and just beyond the tall clear safety glass, an industrial robotic hand about two meters long, connected to a substantial robotic wrist and test rig entering frame from the right, exactly mirrors the same pinch. The opposing thumb and index pads alone gently hold the very top corner of one pristine, blank, white A4 sheet of paper that hangs freely down in portrait orientation. It stays visibly flat and undamaged. Make the blank sheet, the exact contact point and the physical gap to the other fingers unambiguous. The hand has plausible articulated joints, aged ivory ceramic shells, dark titanium tendons and a few small warm amber lights. Show a substantial difference in scale between the engineer and the machine.\n\nThe cell is a practical and credible production design, a nighttime calibration station in a working lab, with cool steely blue, aged off-white and charcoal. One warm desk practical in the deep background. A single quiet reflection at an edge of the glass reveals the boundary without duplicating the engineer or the robot. Quietly suspenseful like the first successful test after midnight. Camera composition: engineer and glove around the left-center, robotic fingers and clearly readable white sheet in the right-center, fine microtexture and restrained optical bloom. Real set lighting, natural shadows, believable mechanical construction, fine cinema grain. No writing, logos, holograms, warning labels, frame borders or letterboxing.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "2k",
+      "aspectRatio": "16:9",
+      "thinkingLevel": "medium",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/e554ef041d3e9c30b8513dc2c8ee19dba1281ef097c4c90e3c98345e58aca44c.jpg",
+      "sha256": "e554ef041d3e9c30b8513dc2c8ee19dba1281ef097c4c90e3c98345e58aca44c",
+      "width": 2720,
+      "height": 1530
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/1e9071086a346a24039fca8712aabdd286e8c5b681f038c6ecd66b174d527bbb.webp",
+      "sha256": "1e9071086a346a24039fca8712aabdd286e8c5b681f038c6ecd66b174d527bbb",
+      "width": 1600,
+      "height": 900,
+      "sourceSha256": "e554ef041d3e9c30b8513dc2c8ee19dba1281ef097c4c90e3c98345e58aca44c"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "f6d3e17951ae2ff4a7481a3a42a146233781e29340ea31577ea6c59d3dfe6822",
+      "responseId": "ijsZa5jBJYWjz_IPu5XvyAg",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "velarium",
+    "role": "example",
+    "prompt": "Make one original gallery sculpture called Velarium, isolated as a native transparent PNG with a genuine alpha channel. At the center is a large asymmetric three-dimensional knot made of folded ultrathin transparent dichroic film, cobalt ultramarine and warm persimmon. Build it like a kinetic architectural canopy captured in mid-rotation, with a large open aperture, several beautifully legible folds, a few hairline graphite rigging wires and one point of electric orange. Use ultraviolet cyan specular edges and slightly irregular pleated foil. Art-directed CGI meets experimental fashion: emphatic graphic silhouette, a very crisp diagonal sweep, visible negative spaces through the sculpture, translucent zones mixed with opaque folded edges, sharp fiber details. The object occupies around 76 percent of the square frame, safely inside all borders. Do not add a scene, floor, casting shadow, plinth, background color, lettering, image border or fake transparency grid. Keep the environment wholly clear in the alpha channel, including the open spaces between the folds. Preserve believable fine partially transparent edge detail and the translucent outer film. Return this one image.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "4k",
+      "aspectRatio": "1:1",
+      "thinkingLevel": "minimal",
+      "background": "transparent",
+      "numImages": 1
+    },
+    "alphaVerified": true,
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/bd4c69fb9b8515a4c087aca6061939edffb2f1a2f7d85f18e6f469b276fcba35.png",
+      "sha256": "bd4c69fb9b8515a4c087aca6061939edffb2f1a2f7d85f18e6f469b276fcba35",
+      "width": 4096,
+      "height": 4096
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/f2f51b1b420558d2f3b464e406802214600d3477305c1ed239caa1d0bba8417e.webp",
+      "sha256": "f2f51b1b420558d2f3b464e406802214600d3477305c1ed239caa1d0bba8417e",
+      "width": 1600,
+      "height": 1600,
+      "sourceSha256": "bd4c69fb9b8515a4c087aca6061939edffb2f1a2f7d85f18e6f469b276fcba35"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "ec65d79d38c79f625850a0c79ac42cb1ee01de8057e587725a2ecad521d06382",
+      "responseId": "HUQZa4fTG92YusEP5uGJ0AY",
+      "imageOutputTokens": 3780
+    }
+  },
+  {
+    "id": "night-signal",
+    "role": "example",
+    "prompt": "Design one original 4:5 art-poster for an experimental late-night sound installation. Flat print-ready design as the entire frame, printed in three inks: bone white, almost black aubergine and fluorescent vermilion red. A hand-cut black waveform made of overlapping torn oscillograph and old rail-switch shapes slices diagonally across the center. Thin concentric red waves interrupt its corners as if announcing a signal in a disused concrete station. Use an extreme editorial type scale, real screen-print grain, sharply drawn inks, subtle misregistration, confident negative space and a poster-designer’s optical alignment. Put exactly two lines of crisp, bold, black, condensed sans-serif text in the top left clear space. First line exactly NIGHT, second line exactly SIGNAL. The text is meant to be instantly readable; print each word only once. Build the wave graphic from scratch. Fun and slightly unsettling. Use a single hard red stripe close to the right margin, a clean bone-white paper edge. No paper mockup, frame, gradient, logos, other text or badges. Output one finished poster.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "2k",
+      "aspectRatio": "4:5",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/37367abca2ed1535083c5d553e6925c4f00d281679c0bc0f207b25c53837b6bf.jpg",
+      "sha256": "37367abca2ed1535083c5d553e6925c4f00d281679c0bc0f207b25c53837b6bf",
+      "width": 1817,
+      "height": 2272
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/e7224a2febae9fa05a9811558dd09018fd5ea02f89df8b1b49561d6c96399499.webp",
+      "sha256": "e7224a2febae9fa05a9811558dd09018fd5ea02f89df8b1b49561d6c96399499",
+      "width": 1600,
+      "height": 2001,
+      "sourceSha256": "37367abca2ed1535083c5d553e6925c4f00d281679c0bc0f207b25c53837b6bf"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "754c1fc052c2763c2dd66af95d9d6ba6901ca1b028d47da88cdf422e13d7d320",
+      "responseId": "S0QZa5jgHt2YusEP5uGJ0AY",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "signal-nocturne",
+    "role": "example",
+    "prompt": "Make a French edition of this exact poster. Change only the two-line title in the top-left print area from NIGHT / SIGNAL to exactly SIGNAL / NOCTURNE, with SIGNAL on line one and NOCTURNE on line two. Refit the title width carefully with the same condensed bold black typography, visual weight, leading and left edge, so both words are clearly readable. Keep the exact torn black waveform, red ink interruptions, stripe on the right, bone paper, print texture, margin, artwork position, crop and color. The change is editorial localization, with no added tagline or logos and nothing under the headline. Output one 4:5 flat poster.",
+    "settings": {
+      "mode": "i2i",
+      "resolution": "2k",
+      "aspectRatio": "4:5",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "references": [
+      {
+        "id": "night-signal",
+        "originalSha256": "37367abca2ed1535083c5d553e6925c4f00d281679c0bc0f207b25c53837b6bf"
+      }
+    ],
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/a7efa4b3e949a79ee97009f81dbfa07aec2f0faa0f99edc0fc882e216af1719a.jpg",
+      "sha256": "a7efa4b3e949a79ee97009f81dbfa07aec2f0faa0f99edc0fc882e216af1719a",
+      "width": 1817,
+      "height": 2272
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/3d105de82173448a78ffe78b538a1711ede1d74f5ee5b5fe4a7d3a29c995bba5.webp",
+      "sha256": "3d105de82173448a78ffe78b538a1711ede1d74f5ee5b5fe4a7d3a29c995bba5",
+      "width": 1600,
+      "height": 2001,
+      "sourceSha256": "a7efa4b3e949a79ee97009f81dbfa07aec2f0faa0f99edc0fc882e216af1719a"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "f6555702eafd20a9570ac38630b879fcabc23c74aa526f0fbe8f444656990b39",
+      "responseId": "WEYZa9fTMfm628oPnMfpmQU",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "senal-nocturna",
+    "role": "example",
+    "prompt": "Make a Spanish edition of this exact poster. Change only the two-line title in the top-left print area from NIGHT / SIGNAL to exactly SEÑAL / NOCTURNA, with SEÑAL on line one and NOCTURNA on line two. Make the tilde over Ñ clear and correct. Refit the title width with the same condensed bold black typography, visual weight, leading and left edge. Keep the exact torn black waveform, red ink interruptions, stripe on the right, bone paper, print texture, margin, artwork position, crop and color. Do not introduce any additional copy or logos. Output one 4:5 flat poster.",
+    "settings": {
+      "mode": "i2i",
+      "resolution": "2k",
+      "aspectRatio": "4:5",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "references": [
+      {
+        "id": "night-signal",
+        "originalSha256": "37367abca2ed1535083c5d553e6925c4f00d281679c0bc0f207b25c53837b6bf"
+      }
+    ],
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/702ebbb95e07b594c633890b2b15e8e98014e5c31293313b1ade510d56f0c1aa.jpg",
+      "sha256": "702ebbb95e07b594c633890b2b15e8e98014e5c31293313b1ade510d56f0c1aa",
+      "width": 1817,
+      "height": 2272
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/0f22a538373f2bd9c1c46fb311dd8c23991880a29009e4cf6269328d68d5e059.webp",
+      "sha256": "0f22a538373f2bd9c1c46fb311dd8c23991880a29009e4cf6269328d68d5e059",
+      "width": 1600,
+      "height": 2001,
+      "sourceSha256": "702ebbb95e07b594c633890b2b15e8e98014e5c31293313b1ade510d56f0c1aa"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "ef5dd2bb3bccad5c0dc7343af34aa41f4ad6d21e17b267af478b5974cfe390bb",
+      "responseId": "WEYZa8u9MMj328oPsLfYGA",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "portrait-de-presse",
+    "role": "example",
+    "prompt": "Create one authentic 4:5 editorial portrait for a magazine feature on a ceramic tile maker in Marseille. Close waist-up portrait of a fictional 58-year-old North African man with a naturally lined face, gray curls and indigo work shirt, seated in his tiny mint-green studio. He is looking directly at the photographer, one hand resting naturally on the corner of a handmade burnt-orange checkerboard tile, the other at ease out of frame. Face centered vertically and unobstructed; keep head and shoulders in the middle half so a landscape crop remains legible. Broad cool daylight from a tall left window, subtle analog 35 mm grain, honey-colored shelf softly blurred, realistic chalk-dusted hands and beautiful fine skin. Use saturated blocks of mint, ink-blue and terracotta, restrained composition, honest expression, direct and quietly charismatic. Real magazine documentary portrait with candid texture and a strong graphic idea. No lettering or visible brands. One photograph, edge to edge.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "2k",
+      "aspectRatio": "4:5",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/9d11e9b462934ff46715e8689492e3d62c9d6f303cfcdb05b9415bd033943137.jpg",
+      "sha256": "9d11e9b462934ff46715e8689492e3d62c9d6f303cfcdb05b9415bd033943137",
+      "width": 1817,
+      "height": 2272
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/49dd7bee01191e81c801fd82ad9f1b2e91bef1aa1c6526a56c3141bb187b6a2d.webp",
+      "sha256": "49dd7bee01191e81c801fd82ad9f1b2e91bef1aa1c6526a56c3141bb187b6a2d",
+      "width": 1600,
+      "height": 2001,
+      "sourceSha256": "9d11e9b462934ff46715e8689492e3d62c9d6f303cfcdb05b9415bd033943137"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "3f10aed37d1de2071ccb8e0c41f81a424f2bff840c3f8d0a89b046f7ef5ae4e6",
+      "responseId": "4UkZa_-3L5H_2fMPlr_T0QM",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "menu-betterave",
+    "role": "example",
+    "prompt": "Create one square photograph for a contemporary neighborhood restaurant menu. Exact overhead view of a single brushed-steel wide rim plate, centered on butter-yellow enamel. The dish is three sculptural red beetroot ravioli arranged like a soft red boomerang, glossy pale pink butter sauce, one small dill twig, and a few grains of black pepper. Give the pasta believable handmade folds and translucency at the edges. A woven sky-blue cloth enters from the bottom right and one curved hard shadow falls from the plate in late-morning window sun. Distinct yellows, blues and deep raspberry red. The food should look genuinely edible, bold magazine photography and tactile lighting, radically simple geometric styling. Keep the whole plate in frame within the central 70 percent; no fork, glasses, hands, labels, text or frame. One clean photograph.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "2k",
+      "aspectRatio": "1:1",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/5a00558766ff0e158b899a2fa163e864aab11e28000ae45139ecc5f11d8e6994.jpg",
+      "sha256": "5a00558766ff0e158b899a2fa163e864aab11e28000ae45139ecc5f11d8e6994",
+      "width": 2048,
+      "height": 2048
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/c41673875cbd3346fa4d70876770943e7ae17e5efa36439cbd3b1c47d15acc0d.webp",
+      "sha256": "c41673875cbd3346fa4d70876770943e7ae17e5efa36439cbd3b1c47d15acc0d",
+      "width": 1600,
+      "height": 1600,
+      "sourceSha256": "5a00558766ff0e158b899a2fa163e864aab11e28000ae45139ecc5f11d8e6994"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "d60b5b3061397749536e05f28262445bdab60aa8f2038f15e03c6414151f74f5",
+      "responseId": "4UkZa7fNL_LcvNkPt9aMiQ8",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "couverture-lune",
+    "role": "example",
+    "prompt": "Create the full-bleed illustration for an original picture book cover, 4:5 upright, no letters because the design team will add a title. Hand-cut layered paper and dry gouache; top third quiet midnight purple for the title. In the center, two very small children in mustard paper raincoats on a paper boat fold an enormous turquoise crescent moon from a sheet of crinkled mint paper, pulling the two ends of a red thread. Make the visually simple large crescent legible at thumbnail size, with a bright scarlet stitch and uneven cut edges. A thin arc of the water and its painted reflections only at the base. Off-register screenprint texture, tactile shadows from genuine assembled paper, warm imperfect and surprising, limited ink palette of plum, mint, mustard and tomato. Not 3D CGI, no known characters, no text, no marks, no letterforms. One finished image.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "2k",
+      "aspectRatio": "4:5",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/ff9230289bc731b91c5083ef115ededa56587b1aa5453863fb62853a80cc5608.jpg",
+      "sha256": "ff9230289bc731b91c5083ef115ededa56587b1aa5453863fb62853a80cc5608",
+      "width": 1817,
+      "height": 2272
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/024b13968c6f9837b1d4653f6039ec2d3d6bff90449f194922faa5d3845d4d59.webp",
+      "sha256": "024b13968c6f9837b1d4653f6039ec2d3d6bff90449f194922faa5d3845d4d59",
+      "width": 1600,
+      "height": 2001,
+      "sourceSha256": "ff9230289bc731b91c5083ef115ededa56587b1aa5453863fb62853a80cc5608"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "2a2ac0fcac43da0e027ffebcafeec3bbc96ad37c16430d38368705627d59d53a",
+      "responseId": "4UkZa-K3L4bkvNkP5fbLsAk",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "danse-verticale",
+    "role": "example",
+    "prompt": "One vertical 9:16 social campaign photograph for a local contemporary dance company. Spontaneous jump of a fictional 30-year-old Black dancer with braided hair, athletic expressive body, white ribbed tank and loose black trousers, caught airborne at the center in a modest tiled laundromat. One sculptural bent knee and arms clearly separated, pressed white and black contrast, the laundromat circular door creates a strong second graphic shape, single cream checker tile floor, flash and daylight, believable skin texture, motion frozen at 1/1000s. Show the real dancer from head to shoe; the face and upper-body action are readable in a cropped medium frame as well. Frame with intentionally quiet white space above for future social text. Black-and-white silver gelatin fashion photography with crisp midtones and an irreverent editorial mood. No frames, letterboxes, text, brands or collage.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "2k",
+      "aspectRatio": "9:16",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/9f4d549d39cb3438885786180cc0cc0d4dd439d4c033d46e0b718146cb360e7d.jpg",
+      "sha256": "9f4d549d39cb3438885786180cc0cc0d4dd439d4c033d46e0b718146cb360e7d",
+      "width": 1530,
+      "height": 2720
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/e2ed33e2726502b5b37880a06fd9efd7868c3148afe91accf35b5d1cf3742f02.webp",
+      "sha256": "e2ed33e2726502b5b37880a06fd9efd7868c3148afe91accf35b5d1cf3742f02",
+      "width": 1530,
+      "height": 2720,
+      "sourceSha256": "9f4d549d39cb3438885786180cc0cc0d4dd439d4c033d46e0b718146cb360e7d"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "97a9d150758c38aa598c772ce268897e73aeffc5ad7beb1203a250e056ae07f0",
+      "responseId": "CUoZa5mcAYGhxN8PhtmkgAc",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "ligne-de-crete",
+    "role": "example",
+    "prompt": "Generate a single wide 3:2 photograph for a fictional trail running label. Bright midday in a dry limestone quarry below a Mediterranean ridgeline. Front runner, a fictional 33-year-old woman with dark windblown curls, in a cobalt-blue shell and black shorts. The next runner, a fictional 35-year-old olive-skinned woman with very short hair in an orange shell and off-white shorts, crosses four metres farther back. Catch the lead woman in a believable uphill running stride, face concentrated and visible, trail shoes planted convincingly on the broken pale chalk stones. On the left a carved bright bone-white ridge makes giant diagonal planes. Pumping arms, lifted dust, harsh high sun creates long graphic cobalt shadows, slightly low mounted 28 mm camera, genuine natural skin, editorial outdoor campaign with the energy of reportage. Photorealistic high-end still, clear breathable composition. No logos, words, false blur, extra people or frames.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "2k",
+      "aspectRatio": "3:2",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/403d823b92dd18da32851df9bd2e6509c37ea7b7958af80fdfb25bb12fc02e4a.jpg",
+      "sha256": "403d823b92dd18da32851df9bd2e6509c37ea7b7958af80fdfb25bb12fc02e4a",
+      "width": 2496,
+      "height": 1664
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/6b4b2dda62561faffa61b8f3e508b64ad307d597afe470f6c5b1f7fc358804bd.webp",
+      "sha256": "6b4b2dda62561faffa61b8f3e508b64ad307d597afe470f6c5b1f7fc358804bd",
+      "width": 1600,
+      "height": 1067,
+      "sourceSha256": "403d823b92dd18da32851df9bd2e6509c37ea7b7958af80fdfb25bb12fc02e4a"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "f69a8b0c94d2b9228192addd5e9658c3c4a333c35c0584ac1a928efd03819399",
+      "responseId": "CUoZa_5K3MDE3w-k1ufpBg",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "pli-packshot",
+    "role": "example",
+    "prompt": "Photograph a small original portable task lamp as one complete catalog image, 4:3 horizontal. On a seamless warm pale gray tabletop, show from the front-left at the level of the lamp. The lamp has a very distinctive strict silhouette: a matte oxblood red folded metal base like a shallow triangular wedge, one slim oxblood red vertical post on the back corner, and a short flat downturned cap shaped like a half-disc in the same oxblood red, with a single soft opal circular light underneath. The cap visibly extends forward over the empty tabletop; total size around a 24 cm tall desk lamp, clear clean design. Put one small round ivory switch on the front plane of the wedge. Directional studio sidelight, grounded contact shadow, premium grain and realistic fine enamel. Center entire object fully visible with enough neutral margin. No words, branding, people, packaging, extra items or cables.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "2k",
+      "aspectRatio": "4:3",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/b8f097da0ebae310cb55bb32c3c797cecf5a3c3da83fb4dc42e1c5d3ca1a30fd.jpg",
+      "sha256": "b8f097da0ebae310cb55bb32c3c797cecf5a3c3da83fb4dc42e1c5d3ca1a30fd",
+      "width": 2336,
+      "height": 1752
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/fd10fa9ec5a283320b531167fd883d7f55138e27309d3b7d75f70bf67d8610e1.webp",
+      "sha256": "fd10fa9ec5a283320b531167fd883d7f55138e27309d3b7d75f70bf67d8610e1",
+      "width": 1600,
+      "height": 1200,
+      "sourceSha256": "b8f097da0ebae310cb55bb32c3c797cecf5a3c3da83fb4dc42e1c5d3ca1a30fd"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "c75e0f0566bec8a2de101956c0742f07714a3e7dad25e15d90d5580c920b4eed",
+      "responseId": "CUoZa_9I-brbyg-cx-mZBQ",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "pli-decor",
+    "role": "example",
+    "prompt": "One wide 16:9 architectural location scout photograph for a small independent magazine. Camera level with a worn pine worktable in a quiet, lived-in bookbinder’s studio, pale sage green square wall tile, golden worn pine, frosted window on right, one stack of three cream card sheets and a simple tarnished brass ruler at the far left edge. Keep most of the table clear for a small desktop product to be placed later, especially center and right. Slanting late-afternoon shadow across the front of the wooden table, honest seams, paint scuffs and real wood patina, natural warm sunlight mixed with cool mint-green tile bounce. Art-directed slice of a room, graphic geometry with quiet details. No lamp, people, text, lettering, branding or borders. One finished, realistic interior photograph.",
+    "settings": {
+      "mode": "t2i",
+      "resolution": "2k",
+      "aspectRatio": "16:9",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/e547b12c0e376a1d94905a9551975ca6664a7d91dda647780a775b21b21b000f.jpg",
+      "sha256": "e547b12c0e376a1d94905a9551975ca6664a7d91dda647780a775b21b21b000f",
+      "width": 2720,
+      "height": 1530
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/b5d52bd119be3bac9e95a3cff838deb74d6d1ee0310a4b7ab2be24600192b589.webp",
+      "sha256": "b5d52bd119be3bac9e95a3cff838deb74d6d1ee0310a4b7ab2be24600192b589",
+      "width": 1600,
+      "height": 900,
+      "sourceSha256": "e547b12c0e376a1d94905a9551975ca6664a7d91dda647780a775b21b21b000f"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "604c933231637be7e74c9e14e54e3154240871dfd94fd6066982cc1d453ca906",
+      "responseId": "SkoZa826G6ChxN8P-f3fsAY",
+      "imageOutputTokens": 1680
+    }
+  },
+  {
+    "id": "pli-en-situation",
+    "role": "example",
+    "prompt": "Create a single 16:9 product-campaign photograph from exactly these two references, with a believable perspective and grounded shadow. Reference 1 is the product: preserve the oxblood red portable lamp with its exact wedge-shaped base, upright slim post, flat half-disc shade, small ivory switch and opal downlight. Reference 2 is the real location: preserve the bookbinder studio with sage square wall tiles, honey pine worktop, frosted window at right and paper and ruler at the far left. Place the lamp in the clean central foreground on that table, uncropped at a believable 24 centimetres high and occupying about 38 percent of the photograph height. Arrange the room naturally around it with the original location still recognizable. Turn the lamp on with a soft ivory pool of light on one unprinted sheet beneath it, leaving the late afternoon window light and warm shadows softly visible. Real elegant photograph for a designer’s product launch, intimate physical textures, muted pale sage against oxblood and honey brown. Preserve product proportions and perspective. No text, logo, people, split-screen, graphic overlay, extra products or redesign.",
+    "settings": {
+      "mode": "i2i",
+      "resolution": "2k",
+      "aspectRatio": "16:9",
+      "thinkingLevel": "minimal",
+      "background": "opaque",
+      "numImages": 1
+    },
+    "references": [
+      {
+        "id": "pli-packshot",
+        "originalSha256": "b8f097da0ebae310cb55bb32c3c797cecf5a3c3da83fb4dc42e1c5d3ca1a30fd"
+      },
+      {
+        "id": "pli-decor",
+        "originalSha256": "e547b12c0e376a1d94905a9551975ca6664a7d91dda647780a775b21b21b000f"
+      }
+    ],
+    "original": {
+      "url": "/assets/model-examples/nano-banana-3/563ff6ae465782975caba0055e651491c8481149c592183949e655837e4f564d.jpg",
+      "sha256": "563ff6ae465782975caba0055e651491c8481149c592183949e655837e4f564d",
+      "width": 2720,
+      "height": 1530
+    },
+    "display": {
+      "url": "/assets/model-examples/nano-banana-3/de2b967d62432a7064769a9775a856ece3a822d9ba0d92ad0b7d32f3b652ce6e.webp",
+      "sha256": "de2b967d62432a7064769a9775a856ece3a822d9ba0d92ad0b7d32f3b652ce6e",
+      "width": 1600,
+      "height": 900,
+      "sourceSha256": "563ff6ae465782975caba0055e651491c8481149c592183949e655837e4f564d"
+    },
+    "provenance": {
+      "providerModelId": "gemini-nano-banana-3",
+      "generatedOn": "2026-12-09",
+      "promptSha256": "d92c74ae90cd9641065b64c26e4167a9216059362069d302e5b08ad2f987e1e4",
+      "responseId": "AUsZa-ljkLrE3w-QsuSYDg",
+      "imageOutputTokens": 1680
+    }
+  }
+]

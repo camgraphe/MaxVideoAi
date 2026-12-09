@@ -47,6 +47,10 @@
         {
           "label": "Ver precios",
           "href": "/es/precios"
+        },
+        {
+          "label": "Descubrir Nano Banana 3",
+          "href": "/es/modelos/nano-banana-3"
         }
       ]
     },

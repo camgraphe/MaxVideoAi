@@ -12,7 +12,7 @@ export function ModelCinematicOverview({ presentation }: { presentation: Cinemat
     <ModelCinematicProofPrompt asset={hero} ui={ui} triggerLabel={ui.heroPrompt} renderLabel={renderLabel} />
   </div>;
   return <div className="cinema-hero-evidence" title={ui.heroPrompt}>
-    {presentation.imageBriefs ? <p className="cinema-hero-native-caption">{hero.metadataLabel}</p> : null}
+    {presentation.imageBriefs || content.mobileCopyFirst ? <p className="cinema-hero-native-caption">{hero.metadataLabel}</p> : null}
     <ModelCinematicPrompt asset={hero} ui={ui} label={ui.heroPrompt}>
       <p>{examples.provenance}</p>
       {content.overview ? <a className="cinema-overview-source" href={content.overview.source.href} target="_blank" rel="noopener noreferrer">{content.overview.source.label}<CinematicArrow direction="external" /></a> : null}

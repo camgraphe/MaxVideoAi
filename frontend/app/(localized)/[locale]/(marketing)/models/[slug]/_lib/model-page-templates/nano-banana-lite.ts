@@ -7,7 +7,7 @@ export const nanoBananaLiteTemplateConfig: ModelPageTemplateConfig = {
     eyebrow: 'GOOGLE FAST IMAGE MODEL',
     subtitleHighlightTerms: ['fast 1K image generation', 'local edits', 'high-volume drafts'],
     primaryCtaHref: '/app/image?engine=nano-banana-lite',
-    secondaryCtaHref: '/models/nano-banana-2',
+    secondaryCtaHref: '/models/nano-banana-3',
     quickLinks: [
       { labelKey: 'openImageWorkspace', href: '/app/image?engine=nano-banana-lite', icon: 'image' },
       { labelKey: 'viewPricing', href: '/pricing#nano-banana-lite-pricing', icon: 'pricing' },

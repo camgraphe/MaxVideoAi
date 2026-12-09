@@ -9,7 +9,7 @@ import { filterProviderComparisonRows } from '../frontend/app/(core)/admin/prici
 test('admin comparison includes published models and the closed launch tariff candidates once', () => {
   const expected = listRuntimeModels().filter((model) => model.publication.app.published);
   const rows = buildAllModelComparisonScenarios();
-  assert.equal(expected.length, 59);
+  assert.equal(expected.length, 60);
   assert.equal(rows.filter(({ entry }) => entry.id === 'seedance-2-5-flash').length, 1);
   for (const id of ['happywan', 'happywan-prime']) {
     const entries = rows.filter(({ entry }) => entry.id === id);
@@ -26,6 +26,7 @@ test('admin comparison includes published models and the closed launch tariff ca
   assert.deepEqual(new Set(rows.map(({ entry }) => entry.id)), new Set([...expected.map((model) => model.id), ...closedLaunchIds]));
   assert.equal(rows.filter(({entry})=>entry.id==='kling-v4').length,1);
   assert.equal(rows.filter(({entry})=>entry.id==='nano-banana-2-1').length,1);
+  assert.equal(rows.filter(({ entry }) => entry.id === 'nano-banana-3').length, 1);
   for (const modelId of ['seedream-5-5', 'seedream-5-0-flash']) {
     assert.equal(rows.filter(({ entry }) => entry.id === modelId).length, 1);
     const outcomes = quoteCanonicalAdminScenarios({ databaseRules: [],

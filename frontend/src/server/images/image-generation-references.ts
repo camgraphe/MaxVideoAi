@@ -1,5 +1,6 @@
 import { assertKlingImageV4ReferenceCount, isKlingImageV4EngineId, KLING_IMAGE_V4_PROMPT_MAX_CHARS } from '@/lib/image/kling-image-v4';
 import { NANO21_ENGINE_ID } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID, assertNanoBanana3Scenario } from '@/lib/image/nano-banana-3';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { getKlingStoryboardFirstFrameParentJobId, isStoryboardBillingSource, STORYBOARD_EDIT_SOURCE, STORYBOARD_IMAGE_ENGINE_ID, STORYBOARD_SOURCE } from '@/lib/storyboard-pricing';
 import { prepareOpenAIImageReferenceContext, type OpenAIStoryboardReferenceScope } from './openai-image-references';
@@ -30,6 +31,7 @@ import type { ImageEngineEntry } from './image-generation-request-context';
 import { normalizeImageGenerationMetadata } from './image-generation-normalization';
 import { qualifyKlingImageV4References } from './kling-image-v4-references';
 import { resolveStoryboardTemplateReferenceUrls } from './storyboard-template-reference';
+import { getNanoBanana3EditorialReference } from './nano-banana-3-reference';
 
 export type ImageGenerationReferenceContext = {
   characterReferences: CharacterReferenceSelection[];
@@ -127,15 +129,23 @@ export async function prepareImageGenerationReferences({
     }
   }
 
-  if (engine.id === NANO21_ENGINE_ID && combinedImageUrls.length) {
-    if (combinedImageUrls.some(url => !ownedMediaStorageKeyForUrl({ url, userId }))) {
+  const isNanoBanana3 = engine.id === NANO_BANANA_3_ENGINE_ID;
+  if (isNanoBanana3) {
+    try { assertNanoBanana3Scenario({ mode, referenceImageCount: combinedImageUrls.length, prompt: effectivePrompt }); }
+    catch (error) { fail(mode, 'invalid_parameter', (error as Error).message, 400); }
+  }
+  if ((engine.id === NANO21_ENGINE_ID || isNanoBanana3) && combinedImageUrls.length) {
+    const uploads = isNanoBanana3
+      ? combinedImageUrls.filter(url => !getNanoBanana3EditorialReference(url))
+      : combinedImageUrls;
+    if (uploads.some(url => !ownedMediaStorageKeyForUrl({ url, userId }))) {
       fail(mode, 'reference_not_owned', 'Import references into your own library before generation.', 400);
     }
-    const owned = await query<{ url: string }>(
+    const owned = uploads.length ? await query<{ url: string }>(
       `SELECT url FROM user_assets WHERE user_id = $1 AND url = ANY($2::text[])
        UNION SELECT url FROM media_assets WHERE user_id = $1 AND url = ANY($2::text[]) AND kind = 'image' AND status = 'ready' AND deleted_at IS NULL`,
-      [userId, combinedImageUrls]);
-    if (combinedImageUrls.some(url => !owned.some(row => row.url === url))) {
+      [userId, uploads]) : [];
+    if (uploads.some(url => !owned.some(row => row.url === url))) {
       fail(mode, 'reference_not_owned', 'Reference media is unavailable for this account.', 400);
     }
   }

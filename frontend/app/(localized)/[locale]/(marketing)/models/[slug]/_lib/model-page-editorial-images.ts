@@ -3,9 +3,10 @@ import { z } from 'zod';
 import type {AppLocale} from '@/i18n/locales';
 import klingEditorialRecords from '@/config/model-kling-image-v4-editorial-images.json';
 import {listNano21EditorialImages} from '@/lib/nano21-editorial-images';
+import { listNanoBanana3EditorialImages } from '@/lib/nano-banana-3-editorial-images';
 import {listGpt26EditorialImages,gpt26EditorialSources,type Gpt26EditorialImage} from '@/lib/gpt26-editorial-images';
 import {listSeedreamEditorialImages} from '@/lib/seedream-editorial-images';
-import { getImageEditorialPreset } from '@/lib/image/editorial-presets';
+import { getImageEditorialPreset, imageEditorialPresetHref } from '@/lib/image/editorial-presets';
 import { KLING_IMAGE_V4_ID } from '@/lib/image/kling-image-v4';
 import type {ModelExamplesContent} from './model-page-examples-content';
 
@@ -14,6 +15,7 @@ export type ModelEditorialImage={
  id:string;engineId:string;title:string;prompt:string;original:EditorialFile;display:EditorialFile;
  metadataLabel:string;workspaceHref:string;videoModelSlug?:string;
  alphaVerified?:boolean;
+ references?: readonly { id: string; originalSha256: string }[];
  illustrative?:boolean;
  source?:{label:string;original:EditorialFile};
 };
@@ -99,6 +101,19 @@ export function toGpt26EditorialImages(images:readonly Gpt26EditorialImage[],loc
 
 export function listModelEditorialImages(engineId:string,locale:AppLocale,titles?:ModelExamplesContent['editorialImages']):ModelEditorialImage[]{
  if(engineId===KLING_IMAGE_V4_ID)return listKlingEditorialImages(locale,titles);
+ const nanoBanana3 = listNanoBanana3EditorialImages(engineId);
+ if (nanoBanana3.length) return nanoBanana3.map(image => {
+  const title = titles?.find(item => item.id === image.id)?.title;
+  if (!title) throw new Error('Missing localized Nano Banana 3 editorial image title');
+  const source = image.references.length === 1 ? nanoBanana3.find(candidate => candidate.id === image.references[0].id) : undefined;
+  const { mode, resolution, aspectRatio, background } = image.settings;
+  return {
+   ...image, engineId, title,
+   workspaceHref: imageEditorialPresetHref(engineId, image.id, locale),
+   metadataLabel: `Nano Banana 3 · ${mode === 'i2i' ? copy[locale].edited : copy[locale].created} · ${resolution.toUpperCase()} · ${aspectRatio} · ${background === 'transparent' ? 'PNG' : 'JPEG'}`,
+   ...(source ? { source: { label: copy[locale].source, original: source.original } } : {}),
+  };
+ });
  const seedream=listSeedreamEditorialImages(engineId);
  if(seedream.length)return seedream.map(image=>{
   const title=titles?.find(item=>item.id===image.id)?.title;

@@ -2,6 +2,7 @@ import type { ImageGenerationMode, ImageGenerationRequest, ImageGenerationRespon
 import type { EngineCaps } from '@/types/engines';
 import { canonicalizeImageFieldValue, getImageFieldValues } from '@/lib/image/inputSchema';
 import { seedreamOutputSettingsError } from '@/lib/image/seedream';
+import { NANO_BANANA_3_ENGINE_ID, normalizeNanoBanana3Settings } from '@/lib/image/nano-banana-3';
 import { failImageGenerationExecution } from './image-generation-error';
 
 export function normalizeOptionalBoolean(value: unknown): boolean | null {
@@ -33,6 +34,10 @@ export function resolveImageGenerationOutputSettings({ engine, mode, body, extra
     if (result.invalid) failImageGenerationExecution(mode, code, message, 400, { allowed: result.allowed }, extras);
     return result.value;
   };
+  if (engine.id === NANO_BANANA_3_ENGINE_ID) {
+    const { background, outputFormat } = normalizeNanoBanana3Settings(body);
+    return { background, outputFormat, quality: null, style: null };
+  }
   const outputFormat = readEnum('output_format', body.outputFormat, 'output_format_invalid',
     'Selected output format is not available for this engine.');
   const quality = readEnum('quality', body.quality, 'quality_invalid',

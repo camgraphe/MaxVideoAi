@@ -10,6 +10,7 @@ import { buildCinematicGalleryItems, selectCinematicExampleItems, type Cinematic
 import { ModelCinematicDetailCrop } from './ModelCinematicZoom.client';
 import { imageEditorialPresetHref } from '@/lib/image/editorial-presets';
 import { ModelDecisionCopyButton } from './ModelDecisionCopyButton.client';
+import { ModelCinematicReferenceProof } from './ModelCinematicReferenceProof';
 import { ModelCinematicPreviewFilm } from './ModelCinematicPreviewFilm';
 import { isCinematicPreviewMediaUrl } from '../_lib/model-page-cinematic-editorial-review';
 
@@ -17,7 +18,7 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
   presentation: CinematicPresentation; viewModel: ModelExamplesViewModel; hasRenderedVideos: boolean; galleryOnly?: boolean; excludedJobId?: string;
   familyExamples?: CinematicGalleryItem[]; sectionId?: 'examples' | 'rendered-examples';
 }) {
-  const { assets, examples, imageBriefs, ui } = presentation;
+  const { assets, examples, imageBriefs, imageGallery, ui } = presentation;
   const galleryItems = hasRenderedVideos ? selectCinematicExampleItems(presentation, viewModel.decision.items, excludedJobId) : [];
   const gallery = galleryItems.length === 0 ? examples.gallery : undefined;
   const familyGallery = familyExamples.length > 0 ? examples.gallery : undefined;
@@ -43,6 +44,21 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
     </div> : null}
     {!galleryOnly && presentation.previewFilm && presentation.previewFilm.placement !== 'create'
       ? <ModelCinematicPreviewFilm film={presentation.previewFilm} ui={ui} /> : null}
+    {!galleryOnly && imageGallery ? <section className="cinema-wrap cinema-image-recipe-gallery" aria-labelledby="cinema-image-recipe-title">
+      <header className="cinema-section-heading">
+        <h2 id="cinema-image-recipe-title">{imageGallery.title}</h2><p>{imageGallery.intro}</p>
+      </header>
+      <ul>{imageGallery.items.map(({ title, image, href }) => <li key={image.id}>
+        <Link href={href} prefetch={false} aria-label={`${title} — ${ui.reuse}`} data-analytics-event="cta_click"
+          data-analytics-cta-name="reuse_example" data-analytics-cta-location="model_examples" data-analytics-target-family="workspace">
+          <div className="cinema-image-recipe-thumb" data-tall={image.display.height > image.display.width * 1.5 || undefined}>
+            <Image src={image.display.url} width={image.display.width} height={image.display.height} alt={image.title}
+              loading="lazy" sizes="(min-width: 1200px) 310px, (min-width: 768px) 25vw, 45vw" />
+          </div>
+          <span>{title}<CinematicArrow /></span>
+        </Link>
+      </li>)}</ul>
+    </section> : null}
     {proofPanels.map((panel, index) => {
       const selected = panel.assetIds.map(id => assets.find(asset => asset.id === id)!);
       const portrait = panel.layout === 'feature' && selected.length === 1 && !selected[0].editorialReview && selected[0].display.height > selected[0].display.width;
@@ -53,11 +69,16 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
         <div className="cinema-panel-media">
           {panel.layout === 'edit' ? <ModelCinematicCompare assets={selected} ui={ui} note={panel.note} />
             : panel.layout === 'cutout' ? <><ModelCinematicCutout asset={selected[0]} ui={ui} /><ModelCinematicPrompt asset={selected[0]} ui={ui} /></>
+            : panel.layout === 'references' && panel.references ? <ModelCinematicReferenceProof assets={selected} labels={panel.references} ui={ui} />
             : <div className={mediaClass}>{selected.map(asset => <ModelCinematicAsset key={asset.id} asset={asset} ui={ui} compact={selected.length > 1 || portrait || panel.layout === 'poster'} inspect={portrait}
               sizes={series ? '(min-width: 1440px) 420px, (min-width: 900px) 31vw, 90vw' : undefined}
               plan={examples.shotPlans?.find(plan => plan.assetId === asset.id)} />)}</div>}
         </div>
         {portrait ? <div className="cinema-portrait-inspection"><ModelCinematicDetailCrop asset={selected[0]} ui={ui} /><p className="cinema-panel-note">{panel.note}</p></div> : panel.layout !== 'edit' ? <p className="cinema-panel-note">{panel.note}</p> : null}
+        {panel.source ? <p><a href={panel.source.href} className="cinema-source-link" target="_blank" rel="noopener noreferrer">
+          {panel.source.label}<CinematicArrow direction="external" />
+        </a></p> : null}
+        {panel.layout === 'cutout' && panel.downloadLabel ? <a href={selected[0].original.url} download className="cinema-source-link cinema-series-action">{panel.downloadLabel}<CinematicArrow direction="down" /></a> : null}
         {panel.recipe ? <Link href={imageEditorialPresetHref(presentation.content.modelSlug, panel.recipe.id, presentation.locale)}
           prefetch={false} className="cinema-button cinema-series-action" data-analytics-event="cta_click"
           data-analytics-cta-name="open_workspace" data-analytics-cta-location="model_examples"

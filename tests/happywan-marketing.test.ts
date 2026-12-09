@@ -584,8 +584,12 @@ test('the Models menu links to the default Alibaba variant and preserves its pri
   assert.equal(happywan?.brandId, 'alibaba');
   assert.deepEqual(happywan?.href, { pathname: '/models/[slug]', params: { slug: 'happywan' } });
   const moreModels = MARKETING_NAV_DROPDOWNS.models?.sections?.find(section => section.key === 'moreModels')?.items;
-  assert.equal(moreModels?.length, 6);
+  assert.equal(moreModels?.length, 7);
   assert.ok(moreModels?.some(item => item.key === 'kling-3-turbo-pro'));
+  assert.deepEqual(moreModels?.find(item => item.key === 'nano-banana-3')?.href, {
+    pathname: '/models/[slug]',
+    params: { slug: 'nano-banana-3' },
+  });
   assert.ok(!moreModels?.some(item => item.key === 'happywan' || item.key === 'happywan-prime'));
 });
 

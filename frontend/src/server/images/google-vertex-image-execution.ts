@@ -1,5 +1,9 @@
 import { GOOGLE_IMAGE_MODERATION_MESSAGES, localizeGoogleImageModerationMessage } from '@/lib/generation-failure-messages';
 import { NANO21_ENGINE_ID, NANO21_MODEL_ID } from '@/lib/nano-banana-2-1';
+import {
+  NANO_BANANA_3_ENGINE_ID, NANO_BANANA_3_MAX_REFERENCE_BYTES, NANO_BANANA_3_MODEL_ID, NANO_BANANA_3_REFERENCE_MIME_TYPES,
+} from '@/lib/image/nano-banana-3';
+import { NANO_BANANA_3_RATES_CHECKED_AT } from '@/lib/image/nano-banana-3-pricing';
 import { normalizeMediaUrl } from '@/lib/media';
 import type { BillingProductKey, JobSurface } from '@/types/billing';
 import type { EngineCaps, PricingSnapshot } from '@/types/engines';
@@ -26,6 +30,7 @@ import { persistCompletedImageGeneration } from './image-generation-completion';
 import { persistFailedImageGeneration } from './image-generation-failure';
 import type { PendingReceipt } from './image-generation-receipts';
 import { ImageGenerationExecutionError } from './image-generation-error';
+import { getNanoBanana3EditorialReference, matchesNanoBanana3EditorialReference } from './nano-banana-3-reference';
 
 const SIGNED_REFERENCE_URL_TTL_SECONDS = 60 * 60;
 const REFERENCE_FETCH_TIMEOUT_MS = 30_000;
@@ -55,12 +60,13 @@ async function signReferenceUrl(url: string): Promise<string> {
   }
 }
 
-async function fetchReferenceImage(url: string, client: GoogleVertexImageClient, nano21 = false): Promise<GoogleVertexReferenceImage> {
-  const signedUrl = await signReferenceUrl(url);
+async function fetchReferenceImage(url: string, client: GoogleVertexImageClient, engineId: string): Promise<GoogleVertexReferenceImage> {
+  const editorial = engineId === NANO_BANANA_3_ENGINE_ID ? getNanoBanana3EditorialReference(url) : undefined;
+  const signedUrl = editorial ? url : await signReferenceUrl(url);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REFERENCE_FETCH_TIMEOUT_MS);
   try {
-    const response = await fetch(signedUrl, { signal: controller.signal });
+    const response = await fetch(signedUrl, { signal: controller.signal, ...(editorial ? { redirect: 'error' } : {}) });
     if (!response.ok) {
       throw new GoogleVertexImageError(`Google Vertex reference image fetch failed (${response.status}).`, {
         code: 'GOOGLE_GEMINI_REFERENCE_FETCH_FAILED',
@@ -75,8 +81,19 @@ async function fetchReferenceImage(url: string, client: GoogleVertexImageClient,
       });
     }
     const mimeType = response.headers.get('content-type')?.split(';')[0]?.trim() || 'image/png';
-    if (nano21 && (data.length > 7_000_000 || !['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif'].includes(mimeType))) {
+    if (editorial && !matchesNanoBanana3EditorialReference(data, editorial)) {
+      throw new GoogleVertexImageError('The selected example source does not match the reviewed original.', {
+        code: 'GOOGLE_GEMINI_REFERENCE_INVALID', status: 400,
+      });
+    }
+    const invalidReference = data.length > 7_000_000 ||
+      !['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif'].includes(mimeType);
+    if (engineId === NANO21_ENGINE_ID && invalidReference) {
       throw new GoogleVertexImageError('Nano Banana 2.1 reference format or size is unsupported.', { code: 'NANO21_REFERENCE_INVALID', status: 400 });
+    }
+    if (engineId === NANO_BANANA_3_ENGINE_ID && (data.length > NANO_BANANA_3_MAX_REFERENCE_BYTES
+      || !NANO_BANANA_3_REFERENCE_MIME_TYPES.some(type => type === mimeType))) {
+      throw new GoogleVertexImageError('Nano Banana 3 reference format or size is unsupported.', { code: 'GOOGLE_GEMINI_REFERENCE_INVALID', status: 400 });
     }
     if (data.length <= MAX_INLINE_REFERENCE_BYTES) return { data: data.toString('base64'), mimeType };
     if (process.env.NODE_ENV === 'development' && process.env.GOOGLE_VERTEX_IMAGE_INLINE_ONLY === '1') {
@@ -158,6 +175,7 @@ export async function executeGoogleVertexImageGeneration(params: {
   normalizedSeed: number | null;
   numImages: number;
   outputFormat: string | null;
+  background?: string | null;
   pendingReceipt: PendingReceipt;
   priceOnlyReceipts: boolean;
   pricing: PricingSnapshot;
@@ -175,9 +193,14 @@ export async function executeGoogleVertexImageGeneration(params: {
   visibility: 'public' | 'private';
 }): Promise<ImageGenerationResponse> {
   const modelId = params.engine.providerMeta?.modelSlug ?? params.engine.id;
+  const isNanoBanana3 = modelId === NANO_BANANA_3_MODEL_ID;
+  const singlePost = isNanoBanana3 || modelId === NANO21_MODEL_ID;
   let providerJobId: string | null = null;
   let lastProviderResponse: unknown = null;
   let receivedImage = false;
+  const readProviderUsage = () => singlePost ? {
+    providerUsage: parseGoogleVertexImageUsage(lastProviderResponse, isNanoBanana3 ? NANO_BANANA_3_RATES_CHECKED_AT : undefined),
+  } : {};
 
   try {
     assertGoogleVertexImageAvailable(params.engine);
@@ -185,22 +208,24 @@ export async function executeGoogleVertexImageGeneration(params: {
 
     const referenceImages =
       params.mode === 'i2i'
-        ? await Promise.all(params.combinedImageUrls.map((url) => fetchReferenceImage(url, client, params.engine.id === NANO21_ENGINE_ID)))
+        ? await Promise.all(params.combinedImageUrls.map(url => fetchReferenceImage(url, client, params.engine.id)))
         : [];
-    const requestedImages = Math.max(1, Math.round(params.numImages));
+    const requestedImages = isNanoBanana3 ? 1 : Math.max(1, Math.round(params.numImages));
     const inlineImages = [];
     for (let index = 0; index < requestedImages; index += 1) {
-      const providerResponse = await client.generateContent(modelId, buildGoogleVertexImagePayload({
+      const payload = buildGoogleVertexImagePayload({
         modelId,
         prompt: params.effectivePrompt,
         maxOutputTokens: params.maxOutputTokens, systemInstruction: params.systemInstruction, enableImageSearch: params.enableImageSearch,
         referenceImages,
         aspectRatio: params.resolvedAspectRatio,
         imageSize: params.resolution,
-        // Preserve Nano2 thinking and the distinct three-level Nano21 contract.
-        thinkingLevel: modelId === NANO21_MODEL_ID || modelId === 'gemini-3.1-flash-image' ? params.thinkingLevel : null,
+        thinkingLevel: singlePost || modelId === 'gemini-3.1-flash-image' ? params.thinkingLevel : null,
+        background: params.background,
+        outputFormat: params.outputFormat,
         enableWebSearch: params.enableWebSearch,
-      }));
+      });
+      const providerResponse = await client.generateContent(modelId, payload);
       lastProviderResponse = providerResponse;
       const responseSummary = summarizeGoogleVertexImageResponse(providerResponse);
       providerJobId = providerJobId ?? responseSummary.responseId;
@@ -217,7 +242,7 @@ export async function executeGoogleVertexImageGeneration(params: {
           }
         );
       }
-      const images = extractGoogleVertexImages(providerResponse);
+      const images = extractGoogleVertexImages(providerResponse, payload.generationConfig.imageConfig?.imageOutputOptions?.mimeType);
       receivedImage ||= images.length > 0;
       inlineImages.push(...images);
     }
@@ -267,7 +292,7 @@ export async function executeGoogleVertexImageGeneration(params: {
       pricingSnapshotJson: params.pricingSnapshotJson,
       providerJobId,
       providerMode: GOOGLE_VERTEX_IMAGE_PROVIDER_MODE,
-      ...(modelId === NANO21_MODEL_ID ? { providerUsage: parseGoogleVertexImageUsage(lastProviderResponse) } : {}),
+      ...readProviderUsage(),
       quality: params.quality,
       resolvedAspectRatio: params.resolvedAspectRatio,
       resolution: params.resolution,
@@ -296,7 +321,7 @@ export async function executeGoogleVertexImageGeneration(params: {
     } satisfies ImageGenerationResponse;
   } catch (error) {
     console.error('[images] Google Vertex image generation failed', error);
-    if (params.engine.id === NANO21_ENGINE_ID && (receivedImage
+    if ((isNanoBanana3 || params.engine.id === NANO21_ENGINE_ID) && (receivedImage
       || (error instanceof GoogleVertexImageError && error.submissionState === 'uncertain'))) {
       if (error instanceof GoogleVertexImageError) providerJobId ??= error.responseId;
       const message = 'The image request outcome is uncertain. Keep this job ID for support; do not resubmit.';
@@ -335,7 +360,7 @@ export async function executeGoogleVertexImageGeneration(params: {
       pricing: params.pricing,
       providerJobId,
       providerMode: GOOGLE_VERTEX_IMAGE_PROVIDER_MODE,
-      ...(modelId === NANO21_MODEL_ID ? { providerUsage: parseGoogleVertexImageUsage(lastProviderResponse) } : {}),
+      ...readProviderUsage(),
       quality: params.quality,
       referenceImageUrls: params.combinedImageUrls,
       refundOnFailure: !moderationRefusal,

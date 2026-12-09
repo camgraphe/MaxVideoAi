@@ -1,5 +1,6 @@
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { NANO21_ENGINE_ID, normalizeNano21Settings, assertNano21Scenario } from '@/lib/nano-banana-2-1';
+import { NANO_BANANA_3_ENGINE_ID, assertNanoBanana3Scenario } from '@/lib/image/nano-banana-3';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { LIVE_MEMBERSHIP_POLICY } from '@/lib/membership-policy';
 import { computeBillingProductSnapshot } from '@/lib/billing-products';
@@ -45,11 +46,12 @@ export async function resolveImageGenerationPricingSnapshot(params: {
   customerTariffRevision?: string | null;
 }): Promise<{ pricing: PricingSnapshot; membershipTier: string | undefined }> {
   const membershipTier = params.trustedQuotedBilling?.membershipTier ?? LIVE_MEMBERSHIP_POLICY.tier;
+  const isNanoBanana3 = params.engine.id === NANO_BANANA_3_ENGINE_ID;
   const referenceImageCount = isLumaAgentsImageEngineId(params.engine.id)
     ? params.mode === 'i2i'
       ? Math.max(0, params.combinedImageCount - 1)
       : params.combinedImageCount
-    : params.engine.id === NANO21_ENGINE_ID || (isGptImage25EngineId(params.engine.id) || isGptImage26EngineId(params.engine.id)) && params.mode === 'i2i'
+    : isNanoBanana3 || params.engine.id === NANO21_ENGINE_ID || (isGptImage25EngineId(params.engine.id) || isGptImage26EngineId(params.engine.id)) && params.mode === 'i2i'
       ? params.combinedImageCount
       : undefined;
   const nano21 = params.engine.id === NANO21_ENGINE_ID ? normalizeNano21Settings(params) : null;
@@ -57,6 +59,12 @@ export async function resolveImageGenerationPricingSnapshot(params: {
     throw new Error('Kling Image 4.0 requires its own exact customer tariff.');
   }
   if (nano21 && params.billingProductKey) throw new Error('Nano Banana 2.1 requires its own exact customer tariff.');
+  if (isNanoBanana3) {
+    if (params.billingProductKey) throw new Error('Nano Banana 3 requires its own exact customer tariff.');
+    assertNanoBanana3Scenario({
+      mode: params.mode, referenceImageCount, outputCount: params.numImages, aspectRatio: params.resolvedAspectRatio,
+    });
+  }
   if (isGptImage26EngineId(params.engine.id) && params.billingProductKey) throw new Error('GPT Image 2.6 requires its own exact customer tariff.');
   if (nano21) assertNano21Scenario({ ...nano21, mode: params.mode, referenceImageCount: params.combinedImageCount, outputCount: params.numImages, aspectRatio: params.resolvedAspectRatio });
   let pricing = params.trustedQuotedBilling

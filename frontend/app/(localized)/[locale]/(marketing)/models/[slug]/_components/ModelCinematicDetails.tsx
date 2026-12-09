@@ -62,6 +62,7 @@ export async function ModelCinematicDetails({ pricing, commercial, schema, decis
   const discovery = cinematicDiscoveryCopy[locale];
   const preservedLinks = presentation.content.specialty || presentation.content.capabilities ? decision.hero.quickLinks.filter(link => !link.href.startsWith('#') && !link.href.includes('/pricing') && !link.href.includes('/tarifs') && !link.href.includes('/precios')) : [];
   const alternatives = presentation.content.alternatives;
+  const providerCapabilities = presentation.content.providerCapabilities;
   const benchmarkLink = preservedLinks.find(link => link.href.includes('/benchmarks#review-'));
   const currentScenarios = scenarios ?? decision.pricing.scenarios;
   const unitRates = alternatives ? current.keySpecRows.filter(row => row.key === 'pricePerSecond'
@@ -92,7 +93,16 @@ export async function ModelCinematicDetails({ pricing, commercial, schema, decis
       </div></details> : null}
       <p className="cinema-spec-source">{specCopy.context} {presentation.content.specsReviewedAt ? <>{specCopy.reviewed}: <time dateTime={presentation.content.specsReviewedAt}>{presentation.content.specsReviewedAt}</time>. </> : null}<a href={source}>{specCopy.source}: MaxVideoAI</a>{alternatives ? <> · <Link href={benchmarkLink?.href ?? "/benchmarks"} prefetch={false}>{benchmarkLink?.label ?? l.benchmark}</Link></> : null}
         {presentation.content.benchmarkSource ? <> · <a href={presentation.content.benchmarkSource.href}>{presentation.content.benchmarkSource.label}</a></> : null}</p>
-    </div></div></div></section>
+    </div></div>
+    {providerCapabilities ? <section id="provider-capabilities" className="mt-10 border-t border-current/15 pt-5" aria-labelledby="provider-capabilities-title">
+      <h3 id="provider-capabilities-title" className="text-xl font-semibold">{providerCapabilities.title}</h3>
+      <p className="mt-2">{providerCapabilities.intro}</p>
+      <dl className="my-5 grid gap-4 sm:grid-cols-2">{providerCapabilities.items.map(item => <div key={item.title}>
+        <dt className="font-semibold">{item.title}</dt><dd className="mt-1">{item.body}</dd>
+      </div>)}</dl>
+      <a href={providerCapabilities.source.href} className="cinema-source-link" target="_blank" rel="noopener noreferrer">{providerCapabilities.source.label}<CinematicArrow direction="external" /></a>
+    </section> : null}
+    </div></section>
     <div className={alternatives ? "cinema-next-band cinema-next-band--choices" : "cinema-next-band"}><div className="cinema-wrap cinema-spec-next">
       <ModelCinematicPricing pricing={decision.pricing} scenarios={alternatives ? currentScenarios.filter(item => item.id !== 'max-duration') : currentScenarios} create={decision.hero.primaryCta} locale={locale} offer={offer} unitRates={unitRates} />
       {alternatives ? <ModelCinematicAlternatives content={alternatives} slug={presentation.content.modelSlug}

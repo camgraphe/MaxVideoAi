@@ -52,6 +52,7 @@ import { NANO_BANANA_LITE_FAL_ENGINE_REGISTRY } from './nano-banana-lite';
 import { NANO_BANANA_PRO_FAL_ENGINE_REGISTRY } from './nano-banana-pro';
 import { NANO_BANANA_2_FAL_ENGINE_REGISTRY } from './nano-banana-2';
 import { NANO_BANANA_2_1_FAL_ENGINE_REGISTRY } from './nano-banana-2-1';
+import { NANO_BANANA_3_FAL_ENGINE_REGISTRY } from './nano-banana-3';
 import { GPT_IMAGE_2_FAL_ENGINE_REGISTRY } from './gpt-image-2';
 import { GPT_IMAGE_2_5_FAL_ENGINE_REGISTRY } from './gpt-image-2-5';
 import { KLING_IMAGE_V4_FAL_ENGINE_REGISTRY } from './kling-image-v4';
@@ -104,6 +105,7 @@ export const RAW_FAL_ENGINE_REGISTRY: RawFalEngineEntry[] = [
   ...NANO_BANANA_PRO_FAL_ENGINE_REGISTRY,
   ...NANO_BANANA_2_FAL_ENGINE_REGISTRY,
   ...NANO_BANANA_2_1_FAL_ENGINE_REGISTRY,
+  ...NANO_BANANA_3_FAL_ENGINE_REGISTRY,
   ...GPT_IMAGE_2_FAL_ENGINE_REGISTRY,
   ...GPT_IMAGE_2_5_FAL_ENGINE_REGISTRY,
   ...GPT_IMAGE_2_6_ENGINE_REGISTRY,

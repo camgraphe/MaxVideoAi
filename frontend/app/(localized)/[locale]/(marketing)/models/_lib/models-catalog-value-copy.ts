@@ -39,6 +39,7 @@ export const USE_CASE_MAP: Record<string, string> = {
 
 export const MODEL_CARD_DESCRIPTION_OVERRIDES: Partial<Record<AppLocale, Record<string, string>>> = {
   en: {
+    'nano-banana-3': 'Create images up to 4K, edit with visual references, or export transparent PNG assets.',
     'seedream-5-5':
       'Create and refine images with up to 10 references, 1K–2K output and native transparent PNGs.',
     'seedream-5-0-flash':
@@ -47,6 +48,7 @@ export const MODEL_CARD_DESCRIPTION_OVERRIDES: Partial<Record<AppLocale, Record<
       'Multi-shot scenes from text, images or references, plus source-video editing. Generate 3–30 seconds at 720p or 1080p with native audio.',
   },
   fr: {
+    'nano-banana-3': 'Créez des images jusqu’en 4K, retouchez-les à partir de références ou exportez des PNG transparents.',
     'seedream-5-5':
       'Créez et retouchez des images avec 10 références maximum, en 1K, 1.5K ou 2K, avec des PNG transparents natifs.',
     'seedream-5-0-flash':
@@ -107,6 +109,7 @@ export const MODEL_CARD_DESCRIPTION_OVERRIDES: Partial<Record<AppLocale, Record<
       'Idéal pour créer des références propres avant Seedance, des packshots produit et des visuels publicitaires contrôlés.',
   },
   es: {
+    'nano-banana-3': 'Crea imágenes hasta 4K, edítalas con referencias visuales o exporta recursos en PNG transparente.',
     'seedream-5-5':
       'Crea y retoca imágenes con hasta 10 referencias, salida en 1K, 1.5K o 2K y PNG transparentes nativos.',
     'seedream-5-0-flash':

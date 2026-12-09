@@ -32,6 +32,7 @@ import {
 const baseline = JSON.parse(readFileSync('tests/fixtures/model-registry-baseline.json', 'utf8'));
 const APPROVED_SUCCESSORS = {
   'gpt-image-2': 'gpt-image-2-5-flare',
+  'nano-banana-2': 'nano-banana-3',
   'ltx-2-3': 'ltx-2-5-pro',
   'ltx-2-3-fast': 'ltx-2-5-fast',
   'ltx-2': 'ltx-2-5-pro',
@@ -70,7 +71,8 @@ test('runtime model projection matches every baseline identity and surface', () 
     assert.equal(actual.family, expected.family);
     assert.equal(actual.category, expected.category);
     const archived = ['sora-2', 'sora-2-pro', 'seedance-1-5-pro', 'pika-text-to-video'].includes(expected.id);
-    assert.equal(actual.lifecycle, archived ? 'deep_legacy' : expected.id === 'gpt-image-2' ? 'legacy' : expected.lifecycle);
+    const demoted = ['gpt-image-2', 'nano-banana-2'].includes(expected.id);
+    assert.equal(actual.lifecycle, archived ? 'deep_legacy' : demoted ? 'legacy' : expected.lifecycle);
     assert.equal(
       actual.successorId,
       APPROVED_SUCCESSORS[expected.id as keyof typeof APPROVED_SUCCESSORS] ?? expected.successorId,
@@ -240,6 +242,7 @@ test('canonical lifecycle classifies every approved non-current model and author
     lumaRay2: 'legacy',
     lumaRay2_flash: 'legacy',
     'nano-banana': 'legacy',
+    'nano-banana-2': 'legacy',
     'pika-text-to-video': 'deep_legacy',
     'seedance-1-5-pro': 'deep_legacy',
     'sora-2': 'deep_legacy',

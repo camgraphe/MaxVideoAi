@@ -1,20 +1,26 @@
 import klingImageRecipes from '../../config/model-kling-image-4-recipes.json';
 import startFrames from '../../config/model-cinematic-start-frames.json';
 import { listSeedreamEditorialImages } from '../seedream-editorial-images';
+import { listNanoBanana3EditorialImages } from '../nano-banana-3-editorial-images';
 import type { PublicModelQuoteInput } from '../pricing-public-model-contract';
 
 /** Public examples are selected by ID, never by caller-supplied prompts or reference URLs. */
 export function getImageEditorialPreset(engineId: string, exampleId: string, origin = 'https://maxvideoai.com') {
-  const images = listSeedreamEditorialImages(engineId);
+  const nanoBanana3Images = listNanoBanana3EditorialImages(engineId);
+  const images = nanoBanana3Images.length ? nanoBanana3Images : listSeedreamEditorialImages(engineId);
   const image = images.find(item => item.id === exampleId);
   if (image) {
-    const source = images.find(item => item.id === image.sourceImageId);
+    const sourceIds = 'references' in image ? image.references.map(source => source.id) : image.sourceImageId ? [image.sourceImageId] : [];
+    const references = sourceIds.flatMap(id => {
+      const source = images.find(item => item.id === id);
+      return source ? [new URL(source.original.url, origin).href] : [];
+    });
     const quoteInput: PublicModelQuoteInput = { modelId: engineId, mode: image.settings.mode, durationSec: 1,
-      resolution: image.settings.resolution, aspectRatio: image.settings.aspectRatio, referenceImageCount: source ? 1 : 0 };
+      resolution: image.settings.resolution, aspectRatio: image.settings.aspectRatio, referenceImageCount: references.length };
     return {
       quoteInput,
       snapshot: { schemaVersion: 1, surface: 'image', engineId, inputMode: image.settings.mode, prompt: image.prompt,
-        core: { ...image.settings }, refs: { imageUrls: source ? [new URL(source.original.url, origin).href] : [] } },
+        core: { ...image.settings }, refs: { imageUrls: references } },
     };
   }
   if (engineId === klingImageRecipes.modelSlug) {

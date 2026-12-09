@@ -161,6 +161,24 @@ test('editorial reference preference never outweighs requested capabilities or a
   assert.equal(specific.recommendations[0]?.model.id,'minimax-h3');
 });
 
+test('Nano Banana 3 leads compatible image recommendations and Nano Banana 2 stays executable by ID', async context => {
+  context.mock.timers.setTime(new Date('2026-12-09T12:00:00Z').getTime());
+  const catalogDeps = realRegistryDeps();
+  for (const mode of ['t2i', 'i2i'] as const) {
+    const { recommendations } = await recommendAgentModels({ surface: 'image', mode }, catalogDeps);
+    assert.equal(recommendations[0]?.model.id, 'nano-banana-3');
+    assert.ok(!recommendations.some(({ model }) => model.id === 'nano-banana-2'));
+  }
+  const eligible = await listPublicAgentGenerationEngines(catalogDeps);
+  assert.ok(eligible.some(({ engine }) => engine.id === 'nano-banana-2'));
+
+  const [older] = await listAgentModels({ id: 'nano-banana-2' }, catalogDeps);
+  assert.equal(older.lifecycle, 'legacy');
+  assert.equal(older.generationEnabled, true);
+  assert.deepEqual(older.successor, { id: 'nano-banana-3', slug: 'nano-banana-3' });
+  assert.equal(older.recommendedByDefault, false);
+});
+
 test('an overdue editorial review stops boosting a reference while on-request models remain explicit', async context => {
   context.mock.timers.setTime(new Date('2027-01-02T00:00:00Z').getTime());
   const result=await recommendAgentModels({},deps([candidate('wan-3'),candidate('alpha'),candidate('pika-text-to-video')]));

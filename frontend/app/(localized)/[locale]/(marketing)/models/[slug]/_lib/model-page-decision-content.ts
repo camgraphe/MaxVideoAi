@@ -39,6 +39,7 @@ const decisionSchema = z.object({
     footnote: nonEmptyString,
     ctaLabel: nonEmptyString,
     ctaHref: nonEmptyString,
+    providerSource: linkSchema.extend({ href: z.string().url().startsWith('https://') }).optional(),
     maxDurationNote: nonEmptyString.optional(),
   }).strict(),
   meta: z.object({ title: nonEmptyString, description: nonEmptyString }).strict(),

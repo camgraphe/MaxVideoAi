@@ -347,9 +347,9 @@
     "brandId": "google",
     "modelSlug": "nano-banana-2",
     "family": "nano-banana",
-    "lifecycle": "current",
-    "successorId": null,
-    "successorSlug": null,
+    "lifecycle": "legacy",
+    "successorId": "nano-banana-3",
+    "successorSlug": "nano-banana-3",
     "versionLabel": "2",
     "availability": "available",
     "logoPolicy": "logoAllowed",
@@ -370,6 +370,25 @@
     "successorId": null,
     "successorSlug": null,
     "versionLabel": "2.1",
+    "availability": "available",
+    "logoPolicy": "logoAllowed",
+    "surfaces": {
+      "modelPage": {
+        "indexable": true,
+        "includeInSitemap": true
+      }
+    }
+  },
+  {
+    "engineId": "nano-banana-3",
+    "marketingName": "Nano Banana 3",
+    "brandId": "google",
+    "modelSlug": "nano-banana-3",
+    "family": "nano-banana",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "versionLabel": "3",
     "availability": "available",
     "logoPolicy": "logoAllowed",
     "surfaces": {

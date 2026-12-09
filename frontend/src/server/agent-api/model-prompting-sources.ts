@@ -33,6 +33,7 @@ const ENTRY_FIELDS = new Set([
 const OFFICIAL_HOSTS = new Set([
   'ai.google.dev',
   'cloud.google.com',
+  'docs.cloud.google.com',
   'developers.openai.com',
   'docs.byteplus.com',
   'docs.ltx.io',

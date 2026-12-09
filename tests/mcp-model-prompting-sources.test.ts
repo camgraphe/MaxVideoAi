@@ -34,6 +34,7 @@ test('official prompting sources are reviewed, model-scoped, immutable, and free
   const addedReviewDates: Record<string, string> = {
     'byteplus-seedream-5-5-prompting': '2026-11-13',
     'byteplus-seedream-5-0-flash-prompting': '2026-11-13',
+    'google-nano-banana-3-prompting': '2026-12-09',
   };
 
   assert.ok(records.length >= 9);
@@ -58,6 +59,11 @@ test('official prompting sources are reviewed, model-scoped, immutable, and free
   assert.ok(records.some((record) => record.modelIds.includes('gpt-image-2-5-flare')));
   assert.ok(records.some((record) => record.modelIds.includes('gpt-image-2-5-sunburst')));
   assert.ok(records.some((record) => record.modelIds.includes('minimax-h3')));
+  const nanoBanana3 = records.find((record) => record.id === 'google-nano-banana-3-prompting');
+  assert.ok(nanoBanana3);
+  assert.deepEqual(nanoBanana3.modelIds, ['nano-banana-3']);
+  assert.deepEqual(nanoBanana3.modes, ['t2i', 'i2i']);
+  assert.equal(new URL(nanoBanana3.url).hostname, 'docs.cloud.google.com');
   assert.ok(records.some((record) => record.modelIds.includes('seedance-2-0')));
   assert.ok(records.some((record) => record.modelIds.includes('seedance-2-5')));
   assert.ok(records.some((record) => record.modelIds.includes('veo-3-1')));

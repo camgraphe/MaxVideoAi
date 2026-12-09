@@ -27,6 +27,15 @@
     "reviewedAt": "2026-08-28"
   },
   {
+    "id": "google-nano-banana-3-prompting",
+    "provider": "Google",
+    "title": "Gemini image generation best practices",
+    "url": "https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices",
+    "modelIds": ["nano-banana-3"],
+    "modes": ["t2i", "i2i"],
+    "reviewedAt": "2026-12-09"
+  },
+  {
     "id": "openai-gpt-image-prompting",
     "provider": "OpenAI",
     "title": "GPT Image prompting guide",
