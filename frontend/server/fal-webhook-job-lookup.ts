@@ -4,7 +4,7 @@ import type { AppJobRow } from './fal-webhook-types';
 
 export type FalWebhookJobBinding = { jobId: string; engineId: string };
 
-const JOB_FIELDS = `job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot,
+const JOB_FIELDS = `job_id, user_id, engine_id, engine_label, payment_status, pricing_snapshot, provider_job_id,
   vendor_account_id, currency, final_price_cents, duration_sec, status, progress, video_url,
   to_jsonb(app_jobs)->>'preview_video_url' AS preview_video_url, to_jsonb(app_jobs)->'keyframe_urls' AS keyframe_urls,
   thumb_url, aspect_ratio, preview_frame, message, to_jsonb(app_jobs)->>'visibility' AS visibility,

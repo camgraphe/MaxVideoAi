@@ -5,25 +5,43 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import ffprobe from 'ffprobe-static';
-import { factsFromProbe, readGeneratedVideoFacts, type GeneratedVideoFacts, type VideoProbeResult } from '@/lib/generated-video-media-facts';
+import { factsFromProbe, firstVideoStream, readGeneratedVideoFacts, type GeneratedVideoFacts, type VideoProbeResult } from '@/lib/generated-video-media-facts';
+import type { VideoDimensions } from './detect-has-audio';
+
+export type GeneratedVideoFactsCallback = (facts: GeneratedVideoFacts, dimensions?: VideoDimensions) => void;
 
 const execute = promisify(execFile);
 const MAX_BUFFER_BYTES = 80 * 1024 * 1024;
-export async function probeGeneratedVideoFile(filePath: string): Promise<VideoProbeResult | null> {
+export const GENERATED_VIDEO_PROBE_TIMEOUT_MS = 12_000;
+
+export async function probeGeneratedVideoFile(filePath: string, format?: 'mp4'): Promise<VideoProbeResult | null> {
   try {
     // Local generated temporary files only. Prevent ffprobe from following network references.
-    const { stdout } = await execute(ffprobe.path, ['-v', 'error', '-protocol_whitelist', 'file,pipe',
-      '-show_entries', 'stream=codec_type,duration:stream_disposition=attached_pic:format=duration',
-      '-of', 'json', filePath], { timeout: 12_000, maxBuffer: 1024 * 1024 });
+    const privateMp4 = format === 'mp4';
+    const streamFields = 'codec_type,duration,width,height' + (privateMp4 ? ',nb_read_packets' : '');
+    const { stdout, stderr } = await execute(ffprobe.path, ['-v', 'error', '-protocol_whitelist', 'file,pipe',
+      ...(privateMp4 ? ['-format_whitelist', 'mov', '-count_packets'] : []),
+      '-show_entries', `stream=${streamFields}:stream_disposition=attached_pic:format=duration`,
+      '-of', 'json', filePath], { timeout: GENERATED_VIDEO_PROBE_TIMEOUT_MS, maxBuffer: 1024 * 1024,
+        ...(format === 'mp4' ? { killSignal: 'SIGKILL' as const } : {}) });
+    // FFprobe may exit successfully and count some packets after reporting a corrupt or truncated input.
+    if (privateMp4 && stderr.trim()) return null;
     return JSON.parse(stdout) as VideoProbeResult;
   } catch { return null; }
 }
 export function publishVideoFacts(probe: VideoProbeResult | null, original: GeneratedVideoFacts['original'],
-  callback?: (facts: GeneratedVideoFacts) => void): void {
+  callback?: GeneratedVideoFactsCallback): void {
   try {
     if (!probe || !callback) return;
     const facts = factsFromProbe(probe, original);
-    if (facts) callback(facts);
+    if (!facts) return;
+    const { width, height } = firstVideoStream(probe) ?? {};
+    if (typeof width === 'number' && Number.isSafeInteger(width) && width > 0
+      && typeof height === 'number' && Number.isSafeInteger(height) && height > 0) {
+      callback(facts, { width, height });
+    } else {
+      callback(facts);
+    }
   } catch { /* Optional measurements cannot invalidate a successful copy. */ }
 }
 export async function measureGeneratedVideoBuffer(buffer: Buffer, url: string,

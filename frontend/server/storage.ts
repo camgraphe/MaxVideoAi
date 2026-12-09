@@ -702,6 +702,7 @@ export async function uploadFilePath(params: {
   prefix?: string;
   cacheControl?: string;
   acl?: string | null;
+  signal?: AbortSignal;
 }, conditionalCreate?: { key: string; metadata: Record<string, string> }): Promise<{ key: string; url: string }> {
   if (!Number.isSafeInteger(params.sizeBytes) || params.sizeBytes <= 0) {
     throw new StorageUploadError('Cannot upload an empty or invalid file.', {
@@ -736,7 +737,7 @@ export async function uploadFilePath(params: {
   }
 
   try {
-    await client.send(command);
+    await client.send(command, { abortSignal: params.signal });
   } catch (error) {
     if (conditionalCreate) throw createFileBufferUploadError({ key, conditionalCreate: true }, error);
     throw new StorageUploadError('Failed to upload file to storage.', {

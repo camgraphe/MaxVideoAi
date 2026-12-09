@@ -145,3 +145,55 @@ test('accepted HappyWan jobs settle only on a matching terminal queue timeout', 
     });
   }
 });
+
+test('ordinary Fal polling hands off HappyWan and the dedicated worker holds a longer delivery lease', async () => {
+  const requestId = 'ready-happywan-request';
+  const claims: Array<{ jobId: string; leaseDurationMs?: number }> = [];
+  const deliveries: Array<{ requestId: string; workerJobId: string | null }> = [];
+  const candidateQueries: string[] = [];
+  let ordinaryReconciliations = 0;
+  const job = {
+    job_id: 'ready-happywan', engine_id: 'happywan', surface: 'video', provider_job_id: requestId,
+    status: 'processing', created_at: new Date(Date.now() - 70 * 60_000).toISOString(),
+    updated_at: new Date(Date.now() - 60_000).toISOString(),
+  };
+  const deps = {
+    claimGenerationPoll: async (jobId: string, _query: unknown, options?: { leaseDurationMs?: number }) => {
+      claims.push({ jobId, leaseDurationMs: options?.leaseDurationMs });
+      return { checked: async () => {}, release: async () => {} };
+    },
+    query: async <T>(sql: string): Promise<T[]> => {
+      if (sql.includes('SELECT job_id, surface, engine_id')) {
+        candidateQueries.push(sql);
+        return [job] as T[];
+      }
+      return [];
+    },
+    getFalClient: () => ({ queue: {
+      status: async () => ({ status: 'COMPLETED', request_id: requestId }),
+      result: async () => ({ data: { video: { url: 'https://example.test/ready.mp4' } } }),
+    } }),
+    updateJobFromFalWebhook: async (
+      body: { request_id: string }, _facts: unknown, _expected: unknown,
+      options?: { privateDeliveryJob?: { jobId: string; engineId: string } }
+    ) => { deliveries.push({ requestId: body.request_id, workerJobId: options?.privateDeliveryJob?.jobId ?? null }); },
+    reconcileStaleFalProvisionals: async () => { ordinaryReconciliations++; return { failed: 0 }; },
+    reconcileFinishingJobs: async () => ({ checked: 0, reconciled: 0, failures: 0 }),
+    backfillCompletedMcpJobOutputs: async () => ({ promoted: 0, failed: 0 }),
+    refreshCreatorOperations: async () => [],
+    reconcileSubtitleOperations: async () => ({}),
+  } as unknown as Parameters<typeof runFalPoll>[0];
+
+  await runFalPoll(deps);
+  assert.deepEqual(claims, [{ jobId: job.job_id, leaseDurationMs: undefined }]);
+  assert.deepEqual(deliveries, [{ requestId, workerJobId: null }]);
+  assert.equal(ordinaryReconciliations, 1);
+
+  await runFalPoll(deps, { privateDeliveryOnly: true });
+
+  assert.deepEqual(claims[1], { jobId: job.job_id, leaseDurationMs: 360_000 });
+  assert.deepEqual(deliveries[1], { requestId, workerJobId: job.job_id });
+  assert.equal(ordinaryReconciliations, 1, 'a long download must have its own invocation');
+  assert.match(candidateQueries[0], /AND NOT[\s\S]*providerVideoCopy/);
+  assert.match(candidateQueries[1], /nextRetryAt[\s\S]*lease_until[\s\S]*LIMIT 1\b/);
+});

@@ -9,6 +9,7 @@ import { withWalletFailureSettlement } from './fal-webhook-refunds';
 import { createProvisionalJobFromWebhook } from './fal-webhook-provisional';
 import type { AppJobRow } from './fal-webhook-types';
 import { findFalWebhookJob, type FalWebhookJobBinding } from './fal-webhook-job-lookup';
+import { persistPrivateFalVideoThumbnail, queuePrivateFalDelivery } from './private-fal-video-delivery';
 import { normalizeMediaUrl } from '@/lib/media';
 import { resolveFalModelId } from '@/lib/fal-catalog';
 import { getFalClient } from '@/lib/fal-client';
@@ -21,6 +22,7 @@ import {
   buildNextProviderVideoCopyState,
   buildSafeProviderMediaLog,
   getProviderVideoCopyState,
+  hasProviderVideoCopyCheckpoint,
   isProviderVideoCopyRetryDue,
   PROVIDER_VIDEO_COPY_FAILURE_MESSAGE,
   PROVIDER_VIDEO_COPY_RETRY_MESSAGE,
@@ -52,7 +54,8 @@ import {
 export async function updateJobFromFalWebhook(
   rawPayload: unknown,
   copiedVideoFacts?: GeneratedVideoFacts,
-  expectedJob?: FalWebhookJobBinding
+  expectedJob?: FalWebhookJobBinding,
+  options: { privateDeliveryJob?: FalWebhookJobBinding } = {}
 ): Promise<void> {
   const payload = (rawPayload ?? {}) as FalWebhookPayload;
   const requestId = payload.request_id ?? payload.requestId;
@@ -61,8 +64,9 @@ export async function updateJobFromFalWebhook(
   }
 
   const identifiers = extractIdentifiersFromPayload(payload);
-  let job: AppJobRow | null = await findFalWebhookJob(requestId, identifiers, expectedJob);
-  if (expectedJob && !job) return;
+  const boundJob = expectedJob ?? options.privateDeliveryJob;
+  let job: AppJobRow | null = await findFalWebhookJob(requestId, identifiers, boundJob);
+  if (boundJob && !job) return;
 
   if (!job) {
     job = await createProvisionalJobFromWebhook({ requestId, payload, identifiers });
@@ -115,9 +119,15 @@ export async function updateJobFromFalWebhook(
   const isKlingImage = isKlingImageV4EngineId(effectiveEngineId);
   const ownedPrivateOutput = requiresPrivateHappyWanOutput(effectiveEngineId, job.visibility === 'private');
   const protectNewOutput = ownedPrivateOutput && job.status !== 'completed';
+  const scheduledPrivateDelivery = Boolean(options.privateDeliveryJob) && protectNewOutput;
+  if (options.privateDeliveryJob && !scheduledPrivateDelivery) return;
+  if (ownedPrivateOutput && job.provider_job_id && job.provider_job_id !== requestId) return;
   if (isKlingImage && ['completed', 'failed'].includes(job.status)) return;
 
   let finalPayload = payload.payload ?? payload.result ?? payload.response ?? payload.data ?? null;
+  if (scheduledPrivateDelivery && finalPayload && typeof finalPayload === 'object' && 'data' in finalPayload) {
+    finalPayload = finalPayload.data ?? finalPayload;
+  }
   let resultFailureContext: unknown = null;
   const statusInfo = normalizeStatus(payload.status, job.status, job.progress);
   let nextStatus = statusInfo.status;
@@ -125,7 +135,17 @@ export async function updateJobFromFalWebhook(
 
   const media = extractMediaUrls(finalPayload);
 
-  if ((!finalPayload || nextStatus === 'completed') && effectiveEngineId && effectiveEngineId !== 'fal-unknown') {
+  const providerInProgress = ['pending', 'queued', 'running', 'processing', 'in_progress'].includes(nextStatus);
+  if (protectNewOutput && effectiveEngineId && job.status !== 'failed') {
+    if (providerInProgress && hasProviderVideoCopyCheckpoint(job.settings_snapshot)) return;
+    if (nextStatus === 'completed' && !scheduledPrivateDelivery
+      && !isOwnedPrivateVideoOutput(media.videoUrl, job.user_id)) {
+      await queuePrivateFalDelivery({ jobId: job.job_id, engineId: effectiveEngineId, requestId });
+      return;
+    }
+  }
+
+  if (!scheduledPrivateDelivery && (!finalPayload || nextStatus === 'completed') && effectiveEngineId && effectiveEngineId !== 'fal-unknown') {
     try {
       const falModel = (await resolveFalModelId(effectiveEngineId)) ?? effectiveEngineId;
       const falClient = getFalClient();
@@ -167,12 +187,15 @@ export async function updateJobFromFalWebhook(
   const heroImageUrl = imageOutput?.hero ?? null;
   if (heroImageUrl) nextThumbUrl = imageOutput?.thumb ?? nextThumbUrl ?? heroImageUrl;
   const hasImageMedia = imageUrls.length > 0;
-  let videoMediaFacts = copiedVideoFacts, providerVideoCopyFailed = false;
+  const providerVideoMissing = scheduledPrivateDelivery && nextStatus === 'completed' && !nextVideoUrl
+    && !isOwnedPrivateVideoOutput(job.video_url, job.user_id);
+  let videoMediaFacts = copiedVideoFacts, providerVideoCopyFailed = providerVideoMissing;
+  let localDimensions: { width: number; height: number } | undefined;
   let providerVideoCopyDeferred = false;
   let providerVideoCopyStateJson: string | null = null;
 
   if (
-    nextStatus === 'completed' &&
+    nextStatus === 'completed' && !scheduledPrivateDelivery &&
     (ownedPrivateOutput ? protectNewOutput && !nextVideoUrl : !nextVideoUrl || !nextThumbUrl) &&
     requestId &&
     effectiveEngineId &&
@@ -297,7 +320,10 @@ export async function updateJobFromFalWebhook(
         jobId: job.job_id,
         userId: job.user_id ?? undefined,
         ownedPrivateOutput: protectNewOutput,
-        videoUrl: finalVideoUrl, onVideoMediaFacts: (facts) => { videoMediaFacts = facts; },
+        videoUrl: finalVideoUrl, onVideoMediaFacts: (facts, dimensions) => {
+          videoMediaFacts = facts;
+          localDimensions = dimensions;
+        },
       });
       if (fastStartVideo && (!protectNewOutput || isOwnedPrivateVideoOutput(fastStartVideo, job.user_id))) {
         finalVideoUrl = fastStartVideo;
@@ -310,7 +336,7 @@ export async function updateJobFromFalWebhook(
     }
   }
   if (
-    finalVideoUrl &&
+    finalVideoUrl && !scheduledPrivateDelivery &&
     !isImageEngine &&
     isPlaceholderThumbnail(resolvedThumbUrl) &&
     (protectNewOutput || finalVideoUrl !== rawVideoSource)
@@ -345,10 +371,11 @@ export async function updateJobFromFalWebhook(
   if (providerVideoCopyFailed && job.status !== 'completed') {
     const nextCopyState = buildNextProviderVideoCopyState(job.settings_snapshot, {
       providerStatus: typeof payload.status === 'string' ? payload.status : nextStatus,
-      reason: 'provider_video_copy_failed',
+      reason: providerVideoMissing ? 'provider_video_missing' : 'provider_video_copy_failed',
     });
     providerVideoCopyStateJson = JSON.stringify(nextCopyState);
-    if (shouldRetryProviderVideoCopy({ state: nextCopyState, createdAt: String(job.created_at) })) {
+    const retryWindowStart = protectNewOutput ? nextCopyState.firstFailedAt ?? job.created_at : job.created_at;
+    if (shouldRetryProviderVideoCopy({ state: nextCopyState, createdAt: String(retryWindowStart) })) {
       providerVideoCopyDeferred = true;
       providerVideoCopyFailed = false;
       nextStatus = 'processing';
@@ -385,15 +412,15 @@ export async function updateJobFromFalWebhook(
   // The stored original can require a read grant. Prefer its local copy probe when available.
   const measuredVideo = readGeneratedVideoFacts(videoMediaFacts, finalVideoUrl ?? '');
   const measuredHasAudio = measuredVideo?.hasAudio ?? (measuredVideo?.audioDurationSec != null ? true : null);
+  const needsRemoteAudioProbe = !scheduledPrivateDelivery && (!job.has_audio || finalVideoUrl !== job.video_url);
   const detectedHasAudio = shouldClearVideo || isImageEngine ? false : measuredHasAudio ??
-    (finalVideoUrl && (!job.has_audio || finalVideoUrl !== job.video_url)
-      ? await detectHasAudioStream(finalVideoUrl, { userId: job.user_id })
-      : null);
+    (needsRemoteAudioProbe && finalVideoUrl ? await detectHasAudioStream(finalVideoUrl, { userId: job.user_id }) : null);
 
   let detectedAspectRatio: string | null = null;
   let detectedDimensions: { width: number; height: number } | null = null;
   if (!shouldClearVideo && finalVideoUrl) {
-    const dimensions = await detectVideoDimensions(finalVideoUrl, { userId: job.user_id }).catch(() => null);
+    const dimensions = localDimensions ?? (scheduledPrivateDelivery
+      ? null : await detectVideoDimensions(finalVideoUrl, { userId: job.user_id }).catch(() => null));
     if (dimensions) {
       detectedDimensions = dimensions;
       detectedAspectRatio = formatAspectRatioLabel(dimensions.width, dimensions.height);
@@ -499,6 +526,11 @@ export async function updateJobFromFalWebhook(
        ${isKlingImage ? "AND status NOT IN ('completed','failed') AND (provider_job_id IS NULL OR provider_job_id = $8)" : ''}
        AND (NOT $18::boolean OR status IS DISTINCT FROM 'completed')
        AND (NOT $19::boolean OR video_url IS NOT DISTINCT FROM $20::text)
+       AND (NOT $19::boolean OR (
+         provider_job_id IS NOT DISTINCT FROM $21::text AND COALESCE(provider, 'fal') = 'fal'
+         AND visibility = 'private' AND user_id::text IS NOT DISTINCT FROM $22::text
+       ))
+       AND (NOT $23::boolean OR jsonb_typeof(settings_snapshot->'providerVideoCopy') IS DISTINCT FROM 'object')
        AND NOT (status = 'completed' AND $2 <> 'completed')
        AND NOT (status = 'failed' AND $2 IN ('pending','queued','running','processing'))
      RETURNING job_id`,
@@ -521,8 +553,11 @@ export async function updateJobFromFalWebhook(
       heroRenderId,
       providerVideoCopyStateJson,
       protectNewOutput,
-      ownedPrivateOutput && job.status === 'completed',
+      ownedPrivateOutput,
       job.video_url,
+      job.provider_job_id,
+      job.user_id,
+      ownedPrivateOutput && providerInProgress,
     ]
   );
   const applied = shouldAutoRefundFailure
@@ -532,7 +567,7 @@ export async function updateJobFromFalWebhook(
         expectedFalRequest: expectedJob ? { requestId, engineId: expectedJob.engineId } : undefined,
       }, persistUpdate)
     : await persistUpdate({ query });
-  if (expectedJob && !applied.length) return;
+  if ((boundJob || ownedPrivateOutput) && !applied.length) return;
   await syncProviderAttemptTerminalStatus({ publicJobId: job.job_id, provider: 'fal', providerJobId: requestId });
   if (!applied.length) return;
 
@@ -557,6 +592,9 @@ export async function updateJobFromFalWebhook(
 
   if (nextStatus === 'completed' && finalVideoUrl && !isImageEngine) {
     await Promise.allSettled([
+      ...(scheduledPrivateDelivery && isPlaceholderThumbnail(finalThumbUrl)
+        ? [persistPrivateFalVideoThumbnail({ jobId: job.job_id, videoUrl: finalVideoUrl, userId: job.user_id,
+          aspectRatio: job.aspect_ratio, thumbUrl: finalThumbUrl })] : []),
       generateAndPersistJobPreviewVideo({
         jobId: job.job_id,
         privateOutput: job.visibility === 'private',
