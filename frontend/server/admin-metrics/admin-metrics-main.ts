@@ -33,7 +33,6 @@ import {
   type AmountRow,
   type BehaviorRow,
   type CountRow,
-  type DurationRow,
   type FailedEngineRow,
   type FunnelRow,
   type HealthRow,
@@ -100,7 +99,6 @@ async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[
     receiptFlowSummaryRow,
     engineRows,
     funnelRows,
-    topupRenderDurationRow,
     behaviorStatsRow,
     returningRow,
     whalesRows,
@@ -231,51 +229,32 @@ async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[
           SELECT user_id, MIN(created_at) AS first_topup_at
           FROM app_receipts
           WHERE type = 'topup' ${excludeManualTopupsClause}
-            ${excludeUserIdClause('user_id', { allowNulls: true })}
+            AND created_at < $1::timestamptz AND user_id IS NOT NULL AND user_id <> ALL($2::text[])
           GROUP BY user_id
         ),
         first_renders AS (
-          SELECT user_id, MIN(created_at) AS first_render_at
-          FROM app_jobs
-          WHERE ${applicationJobSql('app_jobs')} AND status = 'completed'
-            ${excludeUserIdClause('user_id', { allowNulls: true })}
-          GROUP BY user_id
+          SELECT j.user_id, MIN(j.created_at) AS first_render_at
+          FROM app_jobs j JOIN first_topups ft ON ft.user_id = j.user_id
+          WHERE ${applicationJobSql('j')} AND j.status = 'completed' AND j.created_at < $1::timestamptz
+          GROUP BY j.user_id
         )
         SELECT
           COUNT(*)::bigint AS total_topup_users,
           COUNT(*) FILTER (
             WHERE fr.first_render_at IS NOT NULL
               AND fr.first_render_at >= ft.first_topup_at
-              AND fr.first_render_at <= ft.first_topup_at + INTERVAL '30 days'
-          )::bigint AS converted_within_30d
+              AND fr.first_render_at <= ft.first_topup_at + INTERVAL '720 hours'
+          )::bigint AS converted_within_30d,
+          COUNT(*) FILTER (
+            WHERE ft.first_topup_at + INTERVAL '720 hours' < $1::timestamptz
+              AND (fr.first_render_at IS NULL OR fr.first_render_at > ft.first_topup_at + INTERVAL '720 hours')
+          )::bigint AS missed_activation_within_30d,
+          AVG(EXTRACT(EPOCH FROM (fr.first_render_at - ft.first_topup_at)) / 86400)
+            FILTER (WHERE fr.first_render_at >= ft.first_topup_at) AS avg_days
         FROM first_topups ft
         LEFT JOIN first_renders fr ON fr.user_id = ft.user_id
       `,
-      exclusionParams
-    ),
-    safeQuery<DurationRow>(
-      `
-        WITH first_topups AS (
-          SELECT user_id, MIN(created_at) AS first_topup_at
-          FROM app_receipts
-          WHERE type = 'topup' ${excludeManualTopupsClause}
-            ${excludeUserIdClause('user_id', { allowNulls: true })}
-          GROUP BY user_id
-        ),
-        first_renders AS (
-          SELECT user_id, MIN(created_at) AS first_render_at
-          FROM app_jobs
-          WHERE ${applicationJobSql('app_jobs')} AND status = 'completed'
-            ${excludeUserIdClause('user_id', { allowNulls: true })}
-          GROUP BY user_id
-        )
-        SELECT
-          AVG(EXTRACT(EPOCH FROM (fr.first_render_at - ft.first_topup_at)) / 86400)::numeric AS avg_days
-        FROM first_topups ft
-        JOIN first_renders fr ON fr.user_id = ft.user_id
-        WHERE fr.first_render_at >= ft.first_topup_at
-      `,
-      exclusionParams
+      [range.to, excludedUserIds]
     ),
     safeQuery<BehaviorRow>(
       `
@@ -422,10 +401,7 @@ async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[
   const allTimeNetRenderSpendUsd = allTimeRenderChargesUsd - allTimeRefundsUsd;
 
   const engines = mapEngineUsage(engineRows);
-  const funnels = buildFunnelMetrics({
-    funnelRows,
-    topupRenderDurationRows: topupRenderDurationRow,
-  });
+  const funnels = buildFunnelMetrics(funnelRows);
   const behavior = buildBehaviorMetrics(behaviorStatsRow, returningRow, whalesRows);
   const health = buildHealthMetrics(healthRow, failedByEngineRows);
 

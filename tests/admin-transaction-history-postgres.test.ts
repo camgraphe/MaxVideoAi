@@ -234,6 +234,34 @@ test('history filters before pagination, retains precision and resolves receipts
     assert.equal((await fetchTransactionReceipt('123'))?.videoPurchase, null, 'receipt scope must match the generation owner');
     assert.equal((await fetchTransactionReceipt('141'))?.videoPurchase, null, 'Milo packs do not project a supplier');
 
+    await db.pool.query(`
+      INSERT INTO app_receipts(id,user_id,type,amount_cents,currency,created_at,metadata) VALUES
+        (150,$1,'topup',100,'USD','2026-09-22T11:00:00Z','{}'),
+        (151,$1,'topup',200,'USD','2026-09-22T11:10:00Z','{}'),
+        (152,$1,'topup',300,'USD','2026-09-22T11:20:00Z','{"reason":"manual_admin_topup"}'),
+        (153,'301cc489-d689-477f-94c4-0b051deda0bc','topup',400,'USD','2026-09-22T11:25:00Z','{}'),
+        (154,$1,'topup',500,'USD','2026-09-22T11:30:00Z','{}');
+    `, [owner]);
+    const report = parseTransactionHistoryParams(new URLSearchParams({
+      type: 'topup',
+      period: 'report',
+      from: '2026-09-22T11:00:00.000Z',
+      to: '2026-09-22T11:30:00.000Z',
+      excludeAdmin: '1',
+      limit: '1',
+    }));
+    const reportFirst = await fetchTransactionHistory(report, now);
+    assert.deepEqual(reportFirst.transactions.map(row => String(row.receiptId)), ['151']);
+    assert.ok(reportFirst.nextCursor);
+    const reportSecond = await fetchTransactionHistory({ ...report, cursor: reportFirst.nextCursor }, now);
+    assert.deepEqual(reportSecond.transactions.map(row => String(row.receiptId)), ['150']);
+    assert.equal(reportSecond.nextCursor, null);
+    await assert.rejects(fetchTransactionHistory({
+      ...report,
+      cursor: reportFirst.nextCursor,
+      report: { ...report.report!, excludeAdmin: false },
+    }, now), /cursor/i);
+
   } finally {
     await getDb().end();
     await db.cleanup();

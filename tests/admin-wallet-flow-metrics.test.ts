@@ -50,6 +50,7 @@ const metrics = {
     totalTopupUsers: 1,
     topUpToRenderConversion30d: 1,
     convertedWithin30dUsers: 1,
+    missedActivationWithin30dUsers: 0,
     avgTimeSignupToFirstTopUpDays: 0,
     avgTimeTopUpToFirstRenderDays: 0,
   },
@@ -68,9 +69,11 @@ const metrics = {
 
 const comparison = {
   registrationsAvailable: true,
+  walletAvailable: true,
   range,
   current: {
     signupsDaily: [{ date: currentDate, value: 1 }],
+    activeAccountsTotal: 1,
     activeAccountsDaily: [{ date: currentDate, value: 1 }],
     topupsDaily: [{ date: currentDate, count: 1, amountCents: 10_000 }],
     chargesDaily: [{ date: currentDate, count: 2, amountCents: 15_000 }],
@@ -78,6 +81,7 @@ const comparison = {
   },
   previous: {
     signupsDaily: [{ date: previousDate, value: 1 }],
+    activeAccountsTotal: 1,
     activeAccountsDaily: [{ date: previousDate, value: 1 }],
     topupsDaily: [{ date: previousDate, count: 1, amountCents: 8_000 }],
     chargesDaily: [{ date: previousDate, count: 2, amountCents: 10_000 }],
@@ -127,6 +131,19 @@ test('payment-credit reversals reduce wallet deltas without changing render spen
   assert.equal(board.get('Wallet balance delta')?.previous, '+$18');
 });
 
+test('wallet balance comparisons show cents and a dollar change across zero', () => {
+  const withFractionalCharges = {
+    ...comparison,
+    current: { ...comparison.current, chargesDaily: [{ date: currentDate, count: 1, amountCents: 15_129 }] },
+    previous: { ...comparison.previous, chargesDaily: [{ date: previousDate, count: 1, amountCents: 12_198 }] },
+  };
+  const board = new Map(buildRevenueBoardRows(withFractionalCharges).map(row => [row.label, row]));
+  assert.equal(board.get('Gross render charges')?.current, '$151.29');
+  assert.equal(board.get('Wallet balance delta')?.current, '+$48.71');
+  assert.equal(board.get('Wallet balance delta')?.previous, '-$1.98');
+  assert.equal(board.get('Wallet balance delta')?.delta, '+$50.69');
+});
+
 test('admin user detail exposes gross charges, refunds, and net spend as separate metrics', () => {
   const items = buildMemberPulseItems({
     userId: 'user-1',
@@ -152,7 +169,7 @@ test('admin user detail exposes gross charges, refunds, and net spend as separat
 });
 
 test('daily and monthly ledger rows expose refunds and net render spend', () => {
-  assert.deepEqual(buildRecentLedgerRows(metrics), [
+  assert.deepEqual(buildRecentLedgerRows(comparison.current), [
     {
       date: currentDate,
       signups: 1,

@@ -78,11 +78,11 @@ export type FunnelStep = {
 export type LedgerRow = {
   date: string;
   signups: number | null;
-  active: number;
-  topupsUsd: number;
-  grossChargesUsd: number;
-  refundsUsd: number;
-  netSpendUsd: number;
+  active: number | null;
+  topupsUsd: number | null;
+  grossChargesUsd: number | null;
+  refundsUsd: number | null;
+  netSpendUsd: number | null;
 };
 
 export type FocusMetricData = {
@@ -92,7 +92,10 @@ export type FocusMetricData = {
   theme: ChartTheme;
   currentPoints: ChartPoint[];
   previousPoints: ChartPoint[];
+  currentTotal: number | null;
+  previousTotal: number | null;
+  weeklyValues?: { current: number[]; previous: number[] };
   stats: SmallStat[];
   valueKind: 'count' | 'currency';
-  unavailable?: boolean;
+  unavailable?: string;
 };

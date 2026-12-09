@@ -23,7 +23,7 @@ type InsightsLineChartProps = {
   ticks: number[];
   tabs: ReactNode;
   lastPointIsPartial: boolean;
-  unavailable: boolean;
+  unavailable?: string;
   excludeInternal: boolean;
 };
 
@@ -57,7 +57,7 @@ export function InsightsLineChart({
     `${index === 0 ? 'M' : 'L'} ${xAt(index).toFixed(2)} ${yAt(point.value).toFixed(2)}`,
   ).join(' ');
   const formatValue = (value: number) => valueKind === 'currency'
-    ? formatCurrency(value, { precise: value < 100 })
+    ? formatCurrency(value)
     : formatNumber(value);
   const formatAxis = valueKind === 'currency' ? formatAxisCurrency : formatCompactNumber;
   const current = activeIndex == null ? null : currentPoints[activeIndex];
@@ -205,7 +205,7 @@ export function InsightsLineChart({
               </g>
             ) : null}
             {!hasActivity ? <text x={canvasWidth / 2} y={HEIGHT / 2} textAnchor="middle" fontSize="14" fill="var(--text-muted)">
-              {unavailable ? 'Registration data unavailable' : 'No activity in this period'}
+              {unavailable ?? 'No activity in this period'}
             </text> : null}
           </svg>
           {current ? (

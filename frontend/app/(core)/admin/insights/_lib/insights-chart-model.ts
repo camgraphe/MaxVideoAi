@@ -1,6 +1,6 @@
 import type { ChartGranularity, ChartPoint } from './insights-types';
 
-export function aggregateChartPoints(points: ChartPoint[], granularity: ChartGranularity): ChartPoint[] {
+export function aggregateChartPoints(points: ChartPoint[], granularity: ChartGranularity, bucketValues?: number[]): ChartPoint[] {
   if (granularity === 'daily') return points;
 
   const buckets: ChartPoint[] = [];
@@ -12,13 +12,14 @@ export function aggregateChartPoints(points: ChartPoint[], granularity: ChartGra
     const first = group[0];
     const last = group[group.length - 1];
     if (!first || !last) continue;
-    const registrationWindow = first.registrationWindow && last.registrationWindow
-      ? { from: first.registrationWindow.from, to: last.registrationWindow.to }
+    const lastRegistrationWindow = group.flatMap((point) => point.registrationWindow ?? []).at(-1);
+    const registrationWindow = first.registrationWindow && lastRegistrationWindow
+      ? { from: first.registrationWindow.from, to: lastRegistrationWindow.to }
       : undefined;
     buckets.push({
       date: last.date,
       label: first.label === last.label ? first.label : `${first.label}–${last.label}`,
-      value: group.reduce((sum, point) => sum + point.value, 0),
+      value: bucketValues?.[buckets.length] ?? group.reduce((sum, point) => sum + point.value, 0),
       bucketDays: group.length,
       ...(registrationWindow ? { registrationWindow } : {}),
     });

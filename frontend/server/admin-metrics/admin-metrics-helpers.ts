@@ -55,9 +55,7 @@ export type EngineAggRow = {
 export type FunnelRow = {
   total_topup_users: number | string | null;
   converted_within_30d: number | string | null;
-};
-
-export type DurationRow = {
+  missed_activation_within_30d: number | string;
   avg_days: number | string | null;
 };
 
@@ -180,28 +178,28 @@ export function buildRange(days: number, label: MetricsRangeLabel, now = new Dat
 }
 
 export function buildPreviousRange(range: MetricsRange): MetricsRange {
-  const end = new Date(range.from);
-  if (range.label === '24h') return buildRange(range.days, range.label, end);
+  const currentStart = new Date(range.from);
+  if (range.label === '24h') return buildRange(range.days, range.label, currentStart);
+
+  const currentEnd = new Date(range.to);
+  const elapsedOnLastDay = currentEnd.getTime() - adminCalendarDayStart(currentEnd).getTime();
+  const previousLastDay = adminCalendarDayStart(currentStart, -1);
   return {
     ...range,
-    from: adminCalendarDayStart(end, -range.days).toISOString(),
-    to: range.from,
+    from: adminCalendarDayStart(currentStart, -range.days).toISOString(),
+    to: new Date(Math.min(previousLastDay.getTime() + elapsedOnLastDay, currentStart.getTime())).toISOString(),
   };
 }
 
 export const METRICS_WINDOW_SQL = 'created_at >= $1::timestamptz AND created_at < $2::timestamptz';
 
-export function metricsSeriesWindow(range: MetricsRange, excludedUserIds: string[], previous?: MetricsRange) {
-  const params = [previous?.from ?? range.from, range.to, excludedUserIds];
+export function metricsSeriesWindow(range: MetricsRange, excludedUserIds: string[]) {
+  const params = [range.from, range.to, excludedUserIds];
   if (range.label !== '24h') {
     return { params, bucket: `date_trunc('day', created_at, '${ADMIN_TIME_ZONE}')` };
   }
   // Use the window end as its bucket key so accounts are counted once across midnight.
-  if (!previous) return { params, bucket: '$2::timestamptz' };
-  return {
-    params: [...params, previous.to],
-    bucket: 'CASE WHEN created_at < $4::timestamptz THEN $4::timestamptz ELSE $2::timestamptz END',
-  };
+  return { params, bucket: '$2::timestamptz' };
 }
 
 export function buildMetricsBuckets(range: MetricsRange): string[] {
@@ -322,6 +320,7 @@ export function buildEmptyMetrics(range: MetricsRange): AdminMetrics {
       totalTopupUsers: 0,
       topUpToRenderConversion30d: 0,
       convertedWithin30dUsers: 0,
+      missedActivationWithin30dUsers: null,
       avgTimeSignupToFirstTopUpDays: null,
       avgTimeTopUpToFirstRenderDays: null,
     },

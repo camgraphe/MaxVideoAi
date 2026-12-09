@@ -1,5 +1,5 @@
 import { adminCalendarDayStart, adminReportingWindow, formatAdminReportingTime } from '@/lib/admin/reporting-window';
-import type { AdminMetrics, AdminMetricsComparison, AmountSeriesPoint, TimeSeriesPoint } from '@/lib/admin/types';
+import type { AdminMetricsComparison, AmountSeriesPoint, TimeSeriesPoint } from '@/lib/admin/types';
 import type { ChartTheme, DeltaSnapshot, FocusMetric, FocusMetricData, SmallStat } from './insights-types';
 import {
   formatAverage,
@@ -32,19 +32,17 @@ export const CHART_THEMES: Record<FocusMetric, ChartTheme> = {
 
 export function buildFocusMetricData(
   focus: FocusMetric,
-  metrics: AdminMetrics,
   comparison: AdminMetricsComparison,
   humanRange: string
 ): FocusMetricData {
-  const rolling24Hours = metrics.range.label === '24h';
+  const rolling24Hours = comparison.range.label === '24h';
   const formatPointLabel = rolling24Hours ? formatAdminReportingTime : formatDay;
   if (focus === 'active') {
     return {
       key: 'active',
-      label: rolling24Hours ? 'Active accounts' : 'Active account-days',
-      description: rolling24Hours
-        ? 'Unique accounts with a completed generation in each window.'
-        : 'Sum of daily active accounts. An account active on several days is counted on each day.',
+      label: 'Active accounts',
+      description: 'Accounts that started a generation in the window and completed it. Each chart bucket counts its own unique accounts.',
+      unavailable: comparison.current.activeAccountsTotal === null ? 'Generation activity unavailable' : undefined,
       theme: CHART_THEMES.active,
       currentPoints: comparison.current.activeAccountsDaily.map((point) => ({
         date: point.date,
@@ -56,10 +54,16 @@ export function buildFocusMetricData(
         label: formatPointLabel(point.date),
         value: point.value,
       })),
+      currentTotal: comparison.current.activeAccountsTotal,
+      previousTotal: comparison.previous.activeAccountsTotal,
+      weeklyValues: {
+        current: comparison.current.activeAccountsByWeek,
+        previous: comparison.previous.activeAccountsByWeek,
+      },
       valueKind: 'count',
       stats: buildCountSeriesStats(comparison.current.activeAccountsDaily, comparison.previous.activeAccountsDaily, humanRange, {
-        totalLabel: 'Current total',
-        totalHelper: 'Summed daily active-account counts',
+        totalLabel: 'Daily counts added together',
+        totalHelper: 'Accounts can appear on multiple days',
         peakEmptyLabel: 'No activity',
       }),
     };
@@ -69,7 +73,8 @@ export function buildFocusMetricData(
     return {
       key: 'topups',
       label: 'Wallet top-ups',
-      description: 'Wallet loads recorded in the selected period.',
+      description: 'Credits added to wallets in USD.',
+      unavailable: comparison.walletAvailable ? undefined : 'Wallet data unavailable',
       theme: CHART_THEMES.topups,
       currentPoints: comparison.current.topupsDaily.map((point) => ({
         date: point.date,
@@ -81,6 +86,8 @@ export function buildFocusMetricData(
         label: formatPointLabel(point.date),
         value: point.amountCents / 100,
       })),
+      currentTotal: comparison.walletAvailable ? sumAmountSeries(comparison.current.topupsDaily).amountUsd : null,
+      previousTotal: comparison.walletAvailable ? sumAmountSeries(comparison.previous.topupsDaily).amountUsd : null,
       valueKind: 'currency',
       stats: buildAmountSeriesStats(comparison.current.topupsDaily, comparison.previous.topupsDaily, humanRange, 'loads'),
     };
@@ -91,6 +98,7 @@ export function buildFocusMetricData(
       key: 'charges',
       label: 'Gross render charges',
       description: 'Generation charges before refunds. Refunds and net spend appear in the wallet table.',
+      unavailable: comparison.walletAvailable ? undefined : 'Wallet data unavailable',
       theme: CHART_THEMES.charges,
       currentPoints: comparison.current.chargesDaily.map((point) => ({
         date: point.date,
@@ -102,6 +110,8 @@ export function buildFocusMetricData(
         label: formatPointLabel(point.date),
         value: point.amountCents / 100,
       })),
+      currentTotal: comparison.walletAvailable ? sumAmountSeries(comparison.current.chargesDaily).amountUsd : null,
+      previousTotal: comparison.walletAvailable ? sumAmountSeries(comparison.previous.chargesDaily).amountUsd : null,
       valueKind: 'currency',
       stats: buildAmountSeriesStats(comparison.current.chargesDaily, comparison.previous.chargesDaily, humanRange, 'gross debits'),
     };
@@ -109,14 +119,13 @@ export function buildFocusMetricData(
 
   const signupPoint = (point: TimeSeriesPoint, cutoff: string) => {
     const nextDay = rolling24Hours ? cutoff : adminCalendarDayStart(new Date(point.date), 1).toISOString();
+    const from = rolling24Hours ? adminReportingWindow('24h', new Date(cutoff)).from : point.date;
+    const to = nextDay < cutoff ? nextDay : cutoff;
     return {
       date: point.date,
       label: formatPointLabel(point.date),
       value: point.value,
-      registrationWindow: {
-        from: rolling24Hours ? adminReportingWindow('24h', new Date(cutoff)).from : point.date,
-        to: nextDay < cutoff ? nextDay : cutoff,
-      },
+      registrationWindow: from < to ? { from, to } : undefined,
     };
   };
   return {
@@ -124,9 +133,11 @@ export function buildFocusMetricData(
     label: rolling24Hours ? 'Signups' : 'Signups per day',
     description: 'Accounts created in Supabase Auth. Click a point to view its accounts.',
     theme: CHART_THEMES.signups,
-    unavailable: !comparison.registrationsAvailable,
+    unavailable: comparison.registrationsAvailable ? undefined : 'Registration data unavailable',
     currentPoints: comparison.current.signupsDaily.map((point) => signupPoint(point, comparison.range.to)),
-    previousPoints: comparison.previous.signupsDaily.map((point) => signupPoint(point, comparison.range.from)),
+    previousPoints: comparison.previous.signupsDaily.map((point) => signupPoint(point, comparison.previousRange.to)),
+    currentTotal: comparison.registrationsAvailable ? sumTimeSeries(comparison.current.signupsDaily) : null,
+    previousTotal: comparison.registrationsAvailable ? sumTimeSeries(comparison.previous.signupsDaily) : null,
     valueKind: 'count',
     stats: buildCountSeriesStats(comparison.current.signupsDaily, comparison.previous.signupsDaily, humanRange),
   };
@@ -224,14 +235,15 @@ export function sumTimeSeries(points: TimeSeriesPoint[]): number {
   return points.reduce((sum, point) => sum + point.value, 0);
 }
 
-export function sumAmountSeries(points: AmountSeriesPoint[]): { amountUsd: number; count: number } {
-  return points.reduce(
+export function sumAmountSeries(points: AmountSeriesPoint[]) {
+  const totals = points.reduce(
     (accumulator, point) => ({
-      amountUsd: accumulator.amountUsd + point.amountCents / 100,
+      amountCents: accumulator.amountCents + point.amountCents,
       count: accumulator.count + point.count,
     }),
-    { amountUsd: 0, count: 0 }
+    { amountCents: 0, count: 0 }
   );
+  return { ...totals, amountUsd: totals.amountCents / 100 };
 }
 
 export function summarizeWalletFlow({
@@ -249,15 +261,15 @@ export function summarizeWalletFlow({
   const grossChargeTotals = sumAmountSeries(grossCharges);
   const refundTotals = sumAmountSeries(refunds);
   const creditReversalTotals = sumAmountSeries(creditReversals);
-  const netSpendUsd = grossChargeTotals.amountUsd - refundTotals.amountUsd;
+  const netSpendCents = grossChargeTotals.amountCents - refundTotals.amountCents;
 
   return {
     topups: topupTotals,
     grossCharges: grossChargeTotals,
     refunds: refundTotals,
     creditReversals: creditReversalTotals,
-    netSpendUsd,
-    walletBalanceDeltaUsd: topupTotals.amountUsd - netSpendUsd - creditReversalTotals.amountUsd,
+    netSpendUsd: netSpendCents / 100,
+    walletBalanceDeltaUsd: (topupTotals.amountCents - netSpendCents - creditReversalTotals.amountCents) / 100,
   };
 }
 

@@ -1,6 +1,7 @@
 import { Activity, AlertTriangle, BadgeDollarSign, ChartLine, RotateCcw, TrendingUp, Users, Wallet } from 'lucide-react';
 import type { AdminMetricItem } from '@/components/admin-system/surfaces/AdminMetricGrid';
 import type { AdminMetrics, AdminMetricsComparison } from '@/lib/admin/types';
+import { buildAdminTransactionReportHref } from '@/lib/admin/transaction-history';
 import type { FocusMetric, PrioritySignal } from './insights-types';
 import {
   formatCurrency,
@@ -39,7 +40,7 @@ export function buildExecutiveMetrics(
   const refundsDelta = compareValues(currentFlow.refunds.amountUsd, previousFlow.refunds.amountUsd);
   const netSpendDelta = compareValues(currentFlow.netSpendUsd, previousFlow.netSpendUsd);
   const balanceDelta = compareValues(currentFlow.walletBalanceDeltaUsd, previousFlow.walletBalanceDeltaUsd);
-  const activationGap = Math.max(0, metrics.funnels.totalTopupUsers - metrics.funnels.convertedWithin30dUsers);
+  const activationGap = metrics.funnels.missedActivationWithin30dUsers;
 
   return [
     {
@@ -85,12 +86,10 @@ export function buildExecutiveMetrics(
       icon: TrendingUp,
     },
     {
-      label: 'Activation gap',
+      label: '30-day activation gap',
       value: formatNumber(activationGap),
-      helper: activationGap
-        ? 'Wallet users still missing a first render within 30 days'
-        : 'No activation gap on the current wallet cohort',
-      tone: activationGap ? 'warning' : 'success',
+      helper: 'Wallet customers without a first completed generation by day 30',
+      tone: activationGap === 0 ? 'success' : 'warning',
       icon: Activity,
     },
     {
@@ -104,9 +103,10 @@ export function buildExecutiveMetrics(
 }
 
 export function buildPrioritySignals(
-  metrics: AdminMetrics,
+  metrics: AdminMetrics | null,
   comparison: AdminMetricsComparison,
-  humanRange: string
+  humanRange: string,
+  excludeAdmin: boolean,
 ): PrioritySignal[] {
   const walletFlow = summarizeWalletFlow({
     topups: comparison.current.topupsDaily,
@@ -114,26 +114,29 @@ export function buildPrioritySignals(
     refunds: comparison.current.refundsDaily,
     creditReversals: comparison.current.creditReversalsDaily,
   });
-  const activationGap = Math.max(0, metrics.funnels.totalTopupUsers - metrics.funnels.convertedWithin30dUsers);
+  const walletSignal: PrioritySignal = {
+    label: 'Wallet balance change',
+    value: comparison.walletAvailable ? formatSignedCurrency(walletFlow.walletBalanceDeltaUsd) : 'Unavailable',
+    helper: comparison.walletAvailable
+      ? `${formatCurrency(walletFlow.topups.amountUsd)} in credits + ${formatCurrency(walletFlow.refunds.amountUsd)} in refunds − ${formatCurrency(walletFlow.grossCharges.amountUsd)} in generation charges${walletFlow.creditReversals.amountUsd > 0 ? ` − ${formatCurrency(walletFlow.creditReversals.amountUsd)} in payment-credit reversals` : ''} across ${humanRange}.`
+      : 'Wallet activity could not be loaded.',
+    href: buildAdminTransactionReportHref(comparison.range, excludeAdmin),
+    tone: comparison.walletAvailable && walletFlow.walletBalanceDeltaUsd >= 0 ? 'success' : 'warning',
+  };
+  if (!metrics) return [walletSignal];
+
+  const activationGap = metrics.funnels.missedActivationWithin30dUsers;
   const flaggedEngines = metrics.health.failedByEngine30d.filter((row) => row.failedCount30d > 0);
   const topEngine = metrics.engines[0];
 
   return [
+    walletSignal,
     {
-      label: 'Revenue balance',
-      value: formatSignedCurrency(walletFlow.walletBalanceDeltaUsd),
-      helper: `${formatCurrency(walletFlow.topups.amountUsd)} top-ups + ${formatCurrency(walletFlow.refunds.amountUsd)} refunds − ${formatCurrency(walletFlow.grossCharges.amountUsd)} gross charges${walletFlow.creditReversals.amountUsd > 0 ? ` − ${formatCurrency(walletFlow.creditReversals.amountUsd)} credit reversals` : ''} across ${humanRange}.`,
-      href: '/admin/transactions',
-      tone: walletFlow.walletBalanceDeltaUsd >= 0 ? 'success' : 'warning',
-    },
-    {
-      label: 'Activation leak',
+      label: '30-day activation gap',
       value: formatNumber(activationGap),
-      helper: activationGap
-        ? 'Users loaded wallet but still have not completed a first render within 30 days.'
-        : 'Current wallet cohort has no unresolved activation leak.',
+      helper: 'Wallet customers without a first completed generation by day 30, among accounts that have had the full 30 days.',
       href: '/admin/users',
-      tone: activationGap ? 'warning' : 'success',
+      tone: activationGap === 0 ? 'success' : 'warning',
     },
     {
       label: 'Open failures',
@@ -145,7 +148,7 @@ export function buildPrioritySignals(
       tone: metrics.health.failedRenders30d ? 'warning' : 'success',
     },
     {
-      label: 'Revenue concentration',
+      label: 'Render spend concentration',
       value: topEngine ? formatPercent(topEngine.shareOfTotalRevenue30d) : '—',
       helper: topEngine
         ? `${topEngine.engineLabel} is the current lead engine by 30-day charge volume.`

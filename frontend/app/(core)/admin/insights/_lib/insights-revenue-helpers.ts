@@ -21,11 +21,9 @@ import {
 } from './insights-series-helpers';
 
 export function buildRevenueBoardRows(comparison: AdminMetricsComparison): RevenueBoardRow[] {
-  const rolling24Hours = comparison.range.label === '24h';
   const signupsCurrent = sumTimeSeries(comparison.current.signupsDaily);
   const signupsPrevious = sumTimeSeries(comparison.previous.signupsDaily);
-  const activeCurrent = sumTimeSeries(comparison.current.activeAccountsDaily);
-  const activePrevious = sumTimeSeries(comparison.previous.activeAccountsDaily);
+  const { walletAvailable } = comparison;
   const currentFlow = summarizeWalletFlow({
     topups: comparison.current.topupsDaily,
     grossCharges: comparison.current.chargesDaily,
@@ -46,83 +44,98 @@ export function buildRevenueBoardRows(comparison: AdminMetricsComparison): Reven
     formatValue: (value: number) => string;
     helper: string;
     positiveIsGood?: boolean;
+    dollarChange?: boolean;
   }> = [
     {
       label: 'New accounts',
       current: comparison.registrationsAvailable ? signupsCurrent : null,
       previous: comparison.registrationsAvailable ? signupsPrevious : null,
       formatValue: formatNumber,
-      helper: 'Total signups recorded in the current and previous window',
+      helper: 'Accounts created in Supabase Auth',
     },
     {
-      label: rolling24Hours ? 'Active accounts' : 'Active account-days',
-      current: activeCurrent,
-      previous: activePrevious,
+      label: 'Active accounts',
+      current: comparison.current.activeAccountsTotal,
+      previous: comparison.previous.activeAccountsTotal,
       formatValue: formatNumber,
-      helper: rolling24Hours ? 'Unique accounts with a completed generation' : 'Sum of daily active-account counts',
+      helper: 'Unique accounts with a completed generation in each period',
     },
     {
       label: 'Wallet top-ups',
-      current: currentFlow.topups.amountUsd,
-      previous: previousFlow.topups.amountUsd,
-      formatValue: (value) => formatCurrency(value),
-      helper: `${formatNumber(currentFlow.topups.count)} current loads vs ${formatNumber(previousFlow.topups.count)} previous`,
+      current: walletAvailable ? currentFlow.topups.amountUsd : null,
+      previous: walletAvailable ? previousFlow.topups.amountUsd : null,
+      formatValue: formatCurrency,
+      helper: walletAvailable
+        ? `${formatNumber(currentFlow.topups.count)} loads now vs ${formatNumber(previousFlow.topups.count)} before · credits in USD`
+        : 'Credits added to wallets in USD',
     },
     {
       label: 'Gross render charges',
-      current: currentFlow.grossCharges.amountUsd,
-      previous: previousFlow.grossCharges.amountUsd,
-      formatValue: (value) => formatCurrency(value),
-      helper: `${formatNumber(currentFlow.grossCharges.count)} current debits vs ${formatNumber(previousFlow.grossCharges.count)} previous`,
+      current: walletAvailable ? currentFlow.grossCharges.amountUsd : null,
+      previous: walletAvailable ? previousFlow.grossCharges.amountUsd : null,
+      formatValue: formatCurrency,
+      helper: walletAvailable
+        ? `${formatNumber(currentFlow.grossCharges.count)} current debits vs ${formatNumber(previousFlow.grossCharges.count)} previous`
+        : 'Generation charges before refunds',
     },
     {
       label: 'Refunds',
-      current: currentFlow.refunds.amountUsd,
-      previous: previousFlow.refunds.amountUsd,
-      formatValue: (value) => formatCurrency(value),
-      helper: `${formatNumber(currentFlow.refunds.count)} current credits vs ${formatNumber(previousFlow.refunds.count)} previous`,
+      current: walletAvailable ? currentFlow.refunds.amountUsd : null,
+      previous: walletAvailable ? previousFlow.refunds.amountUsd : null,
+      formatValue: formatCurrency,
+      helper: walletAvailable
+        ? `${formatNumber(currentFlow.refunds.count)} current credits vs ${formatNumber(previousFlow.refunds.count)} previous`
+        : 'Generation refunds credited to wallets',
       positiveIsGood: false,
     },
     {
       label: 'Net render spend',
-      current: currentFlow.netSpendUsd,
-      previous: previousFlow.netSpendUsd,
-      formatValue: (value) => formatCurrency(value),
+      current: walletAvailable ? currentFlow.netSpendUsd : null,
+      previous: walletAvailable ? previousFlow.netSpendUsd : null,
+      formatValue: formatCurrency,
       helper: 'Gross render charges minus refunds within each comparison window',
+      dollarChange: true,
     },
     {
       label: 'Wallet balance delta',
-      current: currentFlow.walletBalanceDeltaUsd,
-      previous: previousFlow.walletBalanceDeltaUsd,
-      formatValue: (value) => formatSignedCurrency(value),
+      current: walletAvailable ? currentFlow.walletBalanceDeltaUsd : null,
+      previous: walletAvailable ? previousFlow.walletBalanceDeltaUsd : null,
+      formatValue: formatSignedCurrency,
       helper: 'Top-ups plus refunds minus generation charges and payment-credit reversals',
+      dollarChange: true,
     },
     {
       label: 'Avg wallet ticket',
-      current: currentFlow.topups.count ? currentFlow.topups.amountUsd / currentFlow.topups.count : 0,
-      previous: previousFlow.topups.count ? previousFlow.topups.amountUsd / previousFlow.topups.count : 0,
-      formatValue: (value) => (value ? formatCurrency(value, { precise: true }) : '—'),
+      current: walletAvailable ? currentFlow.topups.amountUsd / (currentFlow.topups.count || 1) : null,
+      previous: walletAvailable ? previousFlow.topups.amountUsd / (previousFlow.topups.count || 1) : null,
+      formatValue: (value) => value ? formatCurrency(value, { precise: true }) : '—',
       helper: 'Average amount per wallet load',
     },
     {
       label: 'Avg charge ticket',
-      current: currentFlow.grossCharges.count ? currentFlow.grossCharges.amountUsd / currentFlow.grossCharges.count : 0,
-      previous: previousFlow.grossCharges.count ? previousFlow.grossCharges.amountUsd / previousFlow.grossCharges.count : 0,
-      formatValue: (value) => (value ? formatCurrency(value, { precise: true }) : '—'),
+      current: walletAvailable ? currentFlow.grossCharges.amountUsd / (currentFlow.grossCharges.count || 1) : null,
+      previous: walletAvailable ? previousFlow.grossCharges.amountUsd / (previousFlow.grossCharges.count || 1) : null,
+      formatValue: (value) => value ? formatCurrency(value, { precise: true }) : '—',
       helper: 'Average amount per render charge event',
     },
   ];
 
   return rows.map((row) => {
     if (row.current === null || row.previous === null) {
-      return { label: row.label, current: 'Unavailable', previous: 'Unavailable', delta: '—', helper: 'Registration data unavailable' };
+      return {
+        label: row.label,
+        current: row.current === null ? 'Unavailable' : row.formatValue(row.current),
+        previous: row.previous === null ? 'Unavailable' : row.formatValue(row.previous),
+        delta: '—',
+        helper: row.helper,
+      };
     }
     const delta = compareValues(row.current, row.previous);
     return {
       label: row.label,
       current: row.formatValue(row.current),
       previous: row.formatValue(row.previous),
-      delta: formatDeltaLabel(delta),
+      delta: row.dollarChange ? formatSignedCurrency(Math.round(delta.absoluteChange * 100) / 100) : formatDeltaLabel(delta),
       helper: row.helper,
       tone: resolveDeltaTone(delta, row.positiveIsGood),
     };
@@ -219,12 +232,12 @@ export function createPulseCard({
   };
 }
 
-export function buildRecentLedgerRows(metrics: AdminMetrics): LedgerRow[] {
-  const signupsMap = new Map(metrics.timeseries.signupsDaily.map((point) => [point.date, point.value]));
-  const activeMap = new Map(metrics.timeseries.activeAccountsDaily.map((point) => [point.date, point.value]));
-  const topupsMap = new Map(metrics.timeseries.topupsDaily.map((point) => [point.date, point.amountCents / 100]));
-  const chargesMap = new Map(metrics.timeseries.chargesDaily.map((point) => [point.date, point.amountCents / 100]));
-  const refundsMap = new Map(metrics.timeseries.refundsDaily.map((point) => [point.date, point.amountCents / 100]));
+export function buildRecentLedgerRows(series: AdminMetrics['timeseries']): LedgerRow[] {
+  const signupsMap = new Map(series.signupsDaily.map((point) => [point.date, point.value]));
+  const activeMap = new Map(series.activeAccountsDaily.map((point) => [point.date, point.value]));
+  const topupsMap = new Map(series.topupsDaily.map((point) => [point.date, point.amountCents]));
+  const chargesMap = new Map(series.chargesDaily.map((point) => [point.date, point.amountCents]));
+  const refundsMap = new Map(series.refundsDaily.map((point) => [point.date, point.amountCents]));
 
   const dates = Array.from(
     new Set([
@@ -236,16 +249,17 @@ export function buildRecentLedgerRows(metrics: AdminMetrics): LedgerRow[] {
     .reverse();
 
   return dates.map((date) => {
-    const grossChargesUsd = chargesMap.get(date) ?? 0;
-    const refundsUsd = refundsMap.get(date) ?? 0;
+    const topupCents = topupsMap.get(date);
+    const chargeCents = chargesMap.get(date);
+    const refundCents = refundsMap.get(date);
     return {
       date,
-      signups: metrics.totals.totalAccounts === null ? null : signupsMap.get(date) ?? 0,
-      active: activeMap.get(date) ?? 0,
-      topupsUsd: topupsMap.get(date) ?? 0,
-      grossChargesUsd,
-      refundsUsd,
-      netSpendUsd: grossChargesUsd - refundsUsd,
+      signups: signupsMap.get(date) ?? null,
+      active: activeMap.get(date) ?? null,
+      topupsUsd: topupCents === undefined ? null : topupCents / 100,
+      grossChargesUsd: chargeCents === undefined ? null : chargeCents / 100,
+      refundsUsd: refundCents === undefined ? null : refundCents / 100,
+      netSpendUsd: chargeCents === undefined || refundCents === undefined ? null : (chargeCents - refundCents) / 100,
     };
   });
 }

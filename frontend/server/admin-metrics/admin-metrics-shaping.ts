@@ -3,7 +3,6 @@ import {
   coerceNumber,
   toISO,
   type BehaviorRow,
-  type DurationRow,
   type FailedEngineRow,
   type FunnelRow,
   type HealthRow,
@@ -11,11 +10,8 @@ import {
   type WhaleRow,
 } from '@/server/admin-metrics/admin-metrics-helpers';
 
-export function buildFunnelMetrics(params: {
-  funnelRows: FunnelRow[];
-  topupRenderDurationRows: DurationRow[];
-}): FunnelMetrics {
-  const funnelRow = params.funnelRows[0];
+export function buildFunnelMetrics(funnelRows: FunnelRow[]): FunnelMetrics {
+  const funnelRow = funnelRows[0];
   const totalTopupUsers = coerceNumber(funnelRow?.total_topup_users ?? 0);
   const convertedWithin30d = coerceNumber(funnelRow?.converted_within_30d ?? 0);
 
@@ -25,9 +21,9 @@ export function buildFunnelMetrics(params: {
     totalTopupUsers,
     topUpToRenderConversion30d: totalTopupUsers ? convertedWithin30d / totalTopupUsers : 0,
     convertedWithin30dUsers: convertedWithin30d,
+    missedActivationWithin30dUsers: funnelRow ? coerceNumber(funnelRow.missed_activation_within_30d) : null,
     avgTimeSignupToFirstTopUpDays: null,
-    avgTimeTopUpToFirstRenderDays:
-      params.topupRenderDurationRows[0]?.avg_days != null ? Number(params.topupRenderDurationRows[0].avg_days) : null,
+    avgTimeTopUpToFirstRenderDays: funnelRow?.avg_days == null ? null : Number(funnelRow.avg_days),
   };
 }
 

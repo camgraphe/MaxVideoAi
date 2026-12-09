@@ -36,7 +36,7 @@ test('7-day totals preserve counts and alignment including a partial final bucke
 
 test('Insights labels Madrid calendar buckets across the end of summer time', () => {
   const range = resolveRange('custom', 2, new Date('2026-10-25T23:30:00Z'));
-  const ledger = buildRecentLedgerRows(buildEmptyMetrics(range));
+  const ledger = buildRecentLedgerRows(buildEmptyMetrics(range).timeseries);
   assert.deepEqual(ledger.map((row) => row.date), [
     '2026-10-25T23:00:00.000Z',
     '2026-10-24T22:00:00.000Z',

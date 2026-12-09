@@ -14,7 +14,8 @@ export function ComparisonChart({
   valueKind = 'count',
   tabs,
   lastPointIsPartial,
-  unavailable = false,
+  unavailable,
+  weeklyValues,
   excludeInternal = true,
 }: {
   currentPoints: ChartPoint[];
@@ -26,11 +27,12 @@ export function ComparisonChart({
   valueKind?: 'count' | 'currency';
   tabs: ReactNode;
   lastPointIsPartial: boolean;
-  unavailable?: boolean;
+  unavailable?: string;
+  weeklyValues?: { current: number[]; previous: number[] };
   excludeInternal?: boolean;
 }) {
-  const current = aggregateChartPoints(currentPoints, granularity);
-  const previous = aggregateChartPoints(previousPoints, granularity);
+  const current = aggregateChartPoints(currentPoints, granularity, weeklyValues?.current);
+  const previous = aggregateChartPoints(previousPoints, granularity, weeklyValues?.previous);
   const values = [...current.map((point) => point.value), ...(showComparison ? previous.map((point) => point.value) : [])];
   const ticks = buildChartTicks(Math.max(0, ...values));
 

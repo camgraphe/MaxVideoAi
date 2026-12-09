@@ -76,7 +76,7 @@ export function resolveDeltaTone(delta: DeltaSnapshot, positiveIsGood = true): S
 }
 
 export function formatCurrency(amount: number, options?: { precise?: boolean }) {
-  if (options?.precise) {
+  if (options?.precise ?? !Number.isInteger(amount)) {
     return preciseCurrencyFormatter.format(amount);
   }
   return currencyFormatter.format(amount);

@@ -55,6 +55,7 @@ export type FunnelMetrics = {
   totalTopupUsers: number;
   topUpToRenderConversion30d: number;
   convertedWithin30dUsers: number;
+  missedActivationWithin30dUsers: number | null;
   avgTimeSignupToFirstTopUpDays: number | null;
   avgTimeTopUpToFirstRenderDays: number | null;
 };
@@ -102,25 +103,26 @@ export type AdminMetrics = {
   health: HealthMetrics;
 };
 
+type AdminMetricsPeriod = {
+  signupsDaily: TimeSeriesPoint[];
+  activeAccountsTotal: number | null;
+  activeAccountsDaily: TimeSeriesPoint[];
+  activeAccountsByWeek: number[];
+  topupsDaily: AmountSeriesPoint[];
+  chargesDaily: AmountSeriesPoint[];
+  creditReversalsDaily: AmountSeriesPoint[];
+  refundsDaily: AmountSeriesPoint[];
+  stripePayments: { currency: string; count: number; amountCents: number }[];
+  stripePaymentsMissingAmount: number;
+};
+
 export type AdminMetricsComparison = {
   range: MetricsRange;
+  previousRange: MetricsRange;
   registrationsAvailable: boolean;
-  current: {
-    signupsDaily: TimeSeriesPoint[];
-    activeAccountsDaily: TimeSeriesPoint[];
-    topupsDaily: AmountSeriesPoint[];
-    chargesDaily: AmountSeriesPoint[];
-    creditReversalsDaily: AmountSeriesPoint[];
-    refundsDaily: AmountSeriesPoint[];
-  };
-  previous: {
-    signupsDaily: TimeSeriesPoint[];
-    activeAccountsDaily: TimeSeriesPoint[];
-    topupsDaily: AmountSeriesPoint[];
-    chargesDaily: AmountSeriesPoint[];
-    creditReversalsDaily: AmountSeriesPoint[];
-    refundsDaily: AmountSeriesPoint[];
-  };
+  walletAvailable: boolean;
+  current: AdminMetricsPeriod;
+  previous: AdminMetricsPeriod;
 };
 
 export type EngineHealthStat = {
