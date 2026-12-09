@@ -32,6 +32,12 @@ Its generation skill explains the zero-credit continuation and the exact-quote
 approval boundary. Public listing metadata follows the OpenAI package review
 workflow. Test server delivery and the installed package independently.
 
+Local SDK discovery measured 1,923 UTF-8 bytes for instructions and 27 tools
+in the directory fixture. The image/video and audio preparation descriptions
+measured 1,744 and 1,598 bytes respectively. The largest description measured
+1,981 bytes. The SDK test also verified the structured zero-credit result
+and its audit code for both preparation tools.
+
 ## 9 December 2026 — Plugin audit and Kling reference validation
 
 The transport audit classifies the pinned SDK's text-only input and output
