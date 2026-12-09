@@ -61,10 +61,13 @@ test('public read overlay preserves page IDs, eligibility, settings and dimensio
         { slotId: 'reference_image_urls', kind: 'image', url: copiedUrl },
       ] },
     };
+    const originalUrl = `https://media.example/marketing-media/${copyId}/${'a'.repeat(64)}.mp4`;
+    const hoverUrl = `https://media.example/marketing-media/${copyId}/hover-v1/${'b'.repeat(64)}.mp4`;
     const publication = {
       ...original.job,
       user_id: null,
-      video_url: 'https://media.example/marketing-media/original.mp4',
+      video_url: originalUrl,
+      hover_preview: { sourceUrl: originalUrl, url: hoverUrl },
       thumb_url: 'https://media.example/marketing-media/poster.jpg',
       settings_snapshot: snapshot,
       marketing_output_width: 1080,
@@ -78,7 +81,10 @@ test('public read overlay preserves page IDs, eligibility, settings and dimensio
     const reader = marketingVideoReader(executor, true);
     const rows = await reader.query<VideoRow>(`${BASE_SELECT} WHERE ${PUBLIC_VIDEO_SOURCE_ELIGIBILITY}`);
     assert.equal(rows.length, 1, 'one publication, no duplicate in a gallery');
-    assert.equal(rows[0].video_url, 'https://media.example/marketing-media/original.mp4');
+    assert.equal(rows[0].video_url, originalUrl);
+    assert.equal(mapGalleryVideoRow(rows[0]).hoverPreviewVideoUrl, hoverUrl);
+    assert.equal(mapGalleryVideoRow({ ...rows[0], video_url: originalUrl.replace(/a\.mp4$/, 'c.mp4') }).hoverPreviewVideoUrl, undefined);
+    assert.equal(mapGalleryVideoRow({ ...rows[0], visibility: 'private' }).hoverPreviewVideoUrl, undefined);
     assert.equal(rows[0].generation_mode, 'v2v', 'public copies retain their recorded mode without the full recipe');
     assert.equal(rows[0].recreation_snapshot, undefined, 'gallery reads must not transport the complete reuse recipe');
     const previousFlag = process.env.MARKETING_MEDIA_ENABLED;
@@ -86,6 +92,7 @@ test('public read overlay preserves page IDs, eligibility, settings and dimensio
     try {
       const playlist = await readLegacyPlaylistVideos({ slug: 'marketing-fixture' }, executor);
       assert.equal(playlist[0].id, 'stable-page');
+      assert.equal(playlist[0].hoverPreviewVideoUrl, hoverUrl);
       assert.equal(playlist[0].recreationSnapshot, undefined, 'direct playlist cards also omit the full recipe');
       await executor.query(`
         INSERT INTO app_jobs(job_id,user_id,engine_id,engine_label,prompt,video_url,thumb_url,status,surface,visibility,indexable,duration_sec,created_at)

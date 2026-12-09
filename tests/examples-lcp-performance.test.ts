@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -6,6 +7,8 @@ import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
 import { ExamplesHeroVideo } from '../frontend/components/examples/ExamplesHeroVideo.client';
+import previews from '../frontend/config/gallery-hover-catalog.generated.json';
+import { isCatalogGalleryHoverUrl, projectPublishedGalleryHoverCatalog, publicGalleryHoverObjectKey, resolveGalleryHoverPreview } from '../frontend/server/gallery-hover-preview-source';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 
@@ -94,4 +97,41 @@ test('examples head leaves image selection to the route hero', () => {
 
   assert.match(headSource, /rel="preconnect" href="https:\/\/media\.maxvideoai\.com"/);
   assert.doesNotMatch(headSource, /listExamplesPage|buildOptimizedPosterUrl|rel="preload"|fetchPriority/);
+});
+
+test('the published catalog clips are immutable and bound to the exact public original', () => {
+  const sources = Object.entries(previews);
+  assert.ok(sources.length > 0);
+  for (const [original, clip] of sources) {
+    assert.equal(isCatalogGalleryHoverUrl(original, clip), true);
+    assert.equal(resolveGalleryHoverPreview(original, null), clip);
+    assert.equal(resolveGalleryHoverPreview(original + '?different=source', null), undefined);
+  }
+});
+
+test('bulk gallery previews use immutable paths scoped to their exact public source or marketing copy', () => {
+  const digest = 'b'.repeat(64);
+  const original = 'https://media.maxvideoai.com/renders/a/b.mp4';
+  const originalDigest = createHash('sha256').update(original).digest('hex');
+  assert.equal(publicGalleryHoverObjectKey(original, digest), `marketing/gallery-hover/hover-v1/${originalDigest}/${digest}.mp4`);
+  const copy = 'abcdef00-1234-4556-8789-0123456789ab';
+  const copied = `https://media.maxvideoai.com/marketing-media/${copy}/${'a'.repeat(64)}.mp4`;
+  assert.equal(publicGalleryHoverObjectKey(copied, digest), `marketing-media/${copy}/hover-v1/${digest}.mp4`);
+  assert.equal(publicGalleryHoverObjectKey(original + '?signed=1', digest), undefined);
+  assert.equal(publicGalleryHoverObjectKey(original.replace('media.maxvideoai.com', 'other.example'), digest), undefined);
+  assert.equal(publicGalleryHoverObjectKey(original.replace('/renders/', '/renders/previews/'), digest), undefined);
+  assert.equal(publicGalleryHoverObjectKey(original, 'unverified-hash'), undefined);
+});
+
+test('a later batch preserves existing public clips and drops retired or mismatched references', () => {
+  const existing = 'https://media.maxvideoai.com/renders/a/existing.mp4';
+  const retired = 'https://media.maxvideoai.com/renders/a/retired.mp4';
+  const incoming = 'https://media.maxvideoai.com/renders/a/incoming.mp4';
+  const bad = 'https://media.maxvideoai.com/renders/a/wrong.mp4';
+  const url = (source: string) => 'https://media.maxvideoai.com/' + publicGalleryHoverObjectKey(source, 'f'.repeat(64));
+  assert.deepEqual(projectPublishedGalleryHoverCatalog(
+    new Set([existing, incoming, bad]),
+    { [existing]: url(existing), [retired]: url(retired) },
+    [[incoming, url(incoming)], [bad, url(incoming)]],
+  ), { [existing]: url(existing), [incoming]: url(incoming) });
 });

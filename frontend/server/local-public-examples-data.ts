@@ -2,6 +2,7 @@ import { parsePublicKeyframeRecipe, buildPublicKeyframeSettingsSnapshot } from '
 import { normalizeEngineId } from '@/lib/engine-alias';
 import { isDiscoverableExampleEngine } from '@/lib/examples/discovery';
 import type { GalleryVideo } from './videos-normalization';
+import { resolveGalleryHoverPreview } from './gallery-hover-preview-source';
 import { buildExampleVersionSamples, paginateGalleryVideos, sortVideosByPreference, type ExampleSort } from './videos-examples';
 
 export type PublicExampleCard = {
@@ -28,6 +29,7 @@ export function publicCardToVideo(card: PublicExampleCard): GalleryVideo {
     id: card.id, userId: null, engineId: card.engineIconId, engineLabel: card.engineLabel,
     prompt: card.promptFull ?? card.prompt, promptExcerpt: card.prompt,
     thumbUrl: card.rawPosterUrl, videoUrl: card.videoUrl, previewVideoUrl: card.previewVideoUrl,
+    hoverPreviewVideoUrl: resolveGalleryHoverPreview(card.videoUrl, null),
     aspectRatio: card.aspectRatio, outputWidth: card.outputWidth, outputHeight: card.outputHeight, durationSec: card.durationSec, hasAudio: card.hasAudio,
     // The public cards do not expose creation dates, owner IDs or input settings.
     createdAt: '', visibility: 'public', indexable: true, canUpscale: false,

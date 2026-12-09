@@ -302,6 +302,7 @@ function buildClientVideo({
     ...buildExamplePosterProjection(video.thumbUrl, getPlaceholderPoster(video.aspectRatio)),
     videoUrl: video.videoUrl ?? null,
     previewVideoUrl: video.previewVideoUrl ?? null,
+    ...(video.hoverPreviewVideoUrl ? { hoverPreviewVideoUrl: video.hoverPreviewVideoUrl } : {}),
     recreateHref: !video.previewReviewHref && canRecreatePublicExample(video.engineId) ? `/app?from=${encodeURIComponent(video.id)}` : null,
     modelHref,
     sourceIndex: index,

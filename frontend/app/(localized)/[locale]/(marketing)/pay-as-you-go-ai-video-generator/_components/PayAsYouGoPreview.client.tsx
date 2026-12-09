@@ -7,10 +7,11 @@ import { isOptimizablePublicMediaUrl } from '@/lib/media-helpers';
 
 /** Incidental desktop previews; mobile visitors open the existing watch link. */
 export function PayAsYouGoPreview({
-  src, poster, label, placeholder, sizes = '(max-width: 639px) 210px, 230px',
+  src, hoverSrc, poster, label, placeholder, sizes = '(max-width: 639px) 210px, 230px',
 }: {
   sizes?: string;
   src?: string;
+  hoverSrc?: string;
   poster?: string;
   label: string;
   placeholder: string;
@@ -18,8 +19,12 @@ export function PayAsYouGoPreview({
   const frameRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [interested, setInterested] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [desktop, setDesktop] = useState(false);
-  const { videoRef, playbackAttempt, events, videoReady } = useExampleCardPlayback(src ?? null, visible && desktop && interested, true);
+  const { videoRef, playbackAttempt, events, videoReady } = useExampleCardPlayback(
+    src ?? null, visible && desktop && interested, true,
+    { targetRef: frameRef, interested: hovered, src: hoverSrc },
+  );
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -32,18 +37,25 @@ export function PayAsYouGoPreview({
       setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.25);
     }, { threshold: [0, 0.25] });
     observer.observe(frame);
-    const target = frame.closest('a') ?? frame;
+    const target: HTMLElement = frame.closest('a') ?? frame;
     const enter = () => setInterested(true);
-    const pointerLeave = () => setInterested(target.matches(':focus-visible'));
+    const pointerEnter = (event: PointerEvent) => {
+      setHovered(event.pointerType === 'mouse');
+      enter();
+    };
+    const pointerLeave = () => {
+      setHovered(false);
+      setInterested(target.matches(':focus-visible'));
+    };
     const blur = () => setInterested(target.matches(':hover'));
-    target.addEventListener('pointerenter', enter);
+    target.addEventListener('pointerenter', pointerEnter);
     target.addEventListener('pointerleave', pointerLeave);
     target.addEventListener('focusin', enter);
     target.addEventListener('focusout', blur);
     return () => {
       observer.disconnect();
       media.removeEventListener('change', sync);
-      target.removeEventListener('pointerenter', enter);
+      target.removeEventListener('pointerenter', pointerEnter);
       target.removeEventListener('pointerleave', pointerLeave);
       target.removeEventListener('focusin', enter);
       target.removeEventListener('focusout', blur);

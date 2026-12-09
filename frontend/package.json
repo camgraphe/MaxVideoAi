@@ -22,6 +22,7 @@
     "previews:backfill": "tsx --tsconfig tsconfig.scripts.json scripts/backfill-video-previews.ts",
     "media:public-renditions": "tsx --tsconfig tsconfig.scripts.json scripts/public-video-renditions.ts",
     "media:public-renditions:check": "tsx --tsconfig tsconfig.scripts.json scripts/check-public-video-coverage.ts",
+    "media:gallery-hover": "tsx --tsconfig tsconfig.scripts.json scripts/gallery-hover-catalog.ts",
     "media:home-posters:prepare": "tsx --tsconfig tsconfig.scripts.json scripts/prepare-home-posters.ts --write",
     "media:home-posters:check": "tsx --tsconfig tsconfig.scripts.json scripts/prepare-home-posters.ts",
     "keyframes:backfill": "tsx --tsconfig tsconfig.scripts.json scripts/backfill-video-keyframes.ts",

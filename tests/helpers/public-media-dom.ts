@@ -5,7 +5,14 @@ import { JSDOM } from 'jsdom';
 
 // JSDOM has no media decoder, layout observer or browser playback permission model.
 // Keep React and the production readers real; emulate only those browser boundaries.
-export async function mountPublicMedia(element: React.ReactElement, options: { width?: number; saveData?: boolean; reducedMotion?: boolean } = {}) {
+export async function mountPublicMedia(element: React.ReactElement, options: {
+  width?: number;
+  saveData?: boolean;
+  reducedMotion?: boolean;
+  finePointer?: boolean;
+  pixelRatio?: number;
+  cardSize?: { width: number; height: number };
+} = {}) {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost', pretendToBeVisual: true });
   const observers: Observer[] = [];
   class Observer {
@@ -18,10 +25,25 @@ export async function mountPublicMedia(element: React.ReactElement, options: { w
       this.callback([...this.targets].map((target) => ({ target, isIntersecting: visible }) as IntersectionObserverEntry), this as unknown as IntersectionObserver);
     }
   }
+  const resizeObservers = new Set<{ notify: () => void }>();
+  class ResizeObserver {
+    constructor(private callback: ResizeObserverCallback) {}
+    observe() { resizeObservers.add(this); }
+    disconnect() { resizeObservers.delete(this); }
+    notify() { this.callback([], this as unknown as globalThis.ResizeObserver); }
+  }
+  let cardSize = options.cardSize;
+  if (cardSize) {
+    dom.window.Element.prototype.getBoundingClientRect = () => ({
+      ...cardSize!, x: 0, y: 0, top: 0, left: 0, right: cardSize!.width, bottom: cardSize!.height, toJSON: () => ({}),
+    });
+  }
+  Object.defineProperty(dom.window, 'ResizeObserver', { value: ResizeObserver });
   const width = options.width ?? 390;
   Object.defineProperty(dom.window, 'innerWidth', { value: width });
+  Object.defineProperty(dom.window, 'devicePixelRatio', { value: options.pixelRatio ?? 1 });
   Object.defineProperty(dom.window, 'matchMedia', { value: (query: string) => ({
-    matches: query.includes('max-width: 767') ? width < 768 : query.includes('prefers-reduced-motion') ? Boolean(options.reducedMotion) : false,
+    matches: query.includes('max-width: 767') ? width < 768 : query.includes('prefers-reduced-motion') ? Boolean(options.reducedMotion) : query.includes('pointer: fine') && Boolean(options.finePointer),
     addEventListener() {}, removeEventListener() {},
   }) });
   Object.defineProperty(dom.window.navigator, 'connection', { value: { saveData: options.saveData ?? false } });
@@ -85,6 +107,10 @@ export async function mountPublicMedia(element: React.ReactElement, options: { w
       const select = container.querySelector<HTMLSelectElement>('select');
       if (!select) throw new Error('Missing quality choice');
       await act(async () => { select.value = value; select.dispatchEvent(new dom.window.Event('change', { bubbles: true })); });
+    },
+    async resizeCard(width: number, height: number) {
+      cardSize = { width, height };
+      await act(async () => { for (const observer of resizeObservers) observer.notify(); });
     },
     async visible(visible: boolean) { await act(async () => { for (const observer of observers) observer.emit(visible); }); },
     async documentVisible(visible: boolean) {

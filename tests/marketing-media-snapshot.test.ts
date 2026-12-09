@@ -238,3 +238,25 @@ test('managed S3 aliases cannot detach an authored demo from its prepared playba
     }
   }
 });
+
+test('a prepared hover clip stays bound to its copied original and is included in storage accounting', () => {
+  const plan = prepareMarketingSnapshot(sourceFixture());
+  const copies = plan.media.map((file, index) => {
+    const key = 'marketing-media/copy/' + index;
+    const url = 'https://media.example/' + key;
+    const wideKey = 'marketing-media/copy/hover-v1/' + 'b'.repeat(64) + '.mp4';
+    const hoverPreview = { sourceUrl: url, url: 'https://media.example/' + wideKey, key: wideKey,
+      sizeBytes: 240, mime: 'video/mp4', sha256: 'b'.repeat(64) };
+    return {
+      sourceUrl: file.sourceUrl, url, key, sizeBytes: 100, mime: file.kind + '/fixture', sha256: 'a'.repeat(64),
+      ...(file.role === 'original' ? { hoverPreview } : {}),
+    };
+  });
+  const result = completeMarketingSnapshot(plan, copies);
+  const original = copies.find(file => file.hoverPreview)!;
+  assert.equal(result.publication.video_url, original.url);
+  assert.deepEqual(result.publication.hover_preview, { sourceUrl: original.url, url: original.hoverPreview.url });
+  assert.equal(result.files.length, copies.length + 1);
+  assert.deepEqual(result.files.find(file => file.key === original.hoverPreview.key), original.hoverPreview);
+  assert.equal(result.sizeBytes, copies.length * 100 + 240);
+});

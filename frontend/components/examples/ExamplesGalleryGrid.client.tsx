@@ -24,13 +24,14 @@ export default function ExamplesGalleryGridClient({initialExamples,priceSlots,de
   const visibleVideos=useMemo(()=>[...opening,...rest],[opening,rest]);
   const ids=useMemo(()=>visibleVideos.filter(video=>video.previewVideoUrl).map(video=>video.id),[visibleVideos]);
   const reader=useGalleryReader(visibleVideos,{pagination:{offset:Math.max(0,initialOffset-videos.length),sort,engineFilter,locale}});
-  const preview=useGalleryPreviewBudget(ids,Boolean(reader.selected));
+  const hoverOnlyIds=useMemo(()=>new Set(visibleVideos.filter(video=>!video.previewVideoUrl&&video.hoverPreviewVideoUrl).map(video=>video.id)),[visibleVideos]);
+  const preview=useGalleryPreviewBudget(ids,Boolean(reader.selected),hoverOnlyIds);
   const firstVisibleId=visibleVideos[0]?.id;
   const card=(video:ExampleGalleryVideo,frame?:'lead'|'portrait'|'side')=><ExampleGalleryCard key={video.id} video={video} locale={locale}
     priceSlot={priceSlots?.[video.id]}
     altText={getImageAlt({kind:'renderThumb',engine:video.engineLabel,label:video.title ?? video.prompt,locale})}
     detailsCtaLabel={detailsCtaLabel} audioAvailableLabel={audioAvailableLabel} noPreviewLabel={noPreviewLabel}
-    prioritizePoster={prioritizeFirstPoster && video.id === firstVisibleId} requested={preview.active.has(video.id)} frame={frame}
+    prioritizePoster={prioritizeFirstPoster && video.id === firstVisibleId} requested={preview.active.has(video.id)} hoverIntent={preview.wideIntent === video.id} frame={frame}
     onVisibility={preview.onVisibility} onIntent={preview.setIntent} onOpen={reader.open} />;
   const pauseLabel=locale==='fr'?'Pause des aperçus':locale==='es'?'Pausar vistas previas':'Pause previews';
   const resumeLabel=locale==='fr'?'Animer les aperçus':locale==='es'?'Animar vistas previas':'Animate previews';

@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { query, withDbTransaction, type QueryExecutor } from '@/lib/db';
 import {
   completeMarketingSnapshot,
+  storedMarketingFiles,
+  type CopiedMarketingMediaFile,
   BYTEPLUS_MARKETING_SCHEMA,
   HAPPYWAN_EXAMPLE_IMPORT_SCHEMA,
   MARKETING_PUBLICATION_IMPORT_SCHEMA,
@@ -12,7 +14,6 @@ import {
 } from './snapshot';
 import { marketingItem, readMarketingRow, readMarketingSource, type MarketingRow } from './store';
 import { copyMarketingMediaFile } from './storage';
-import type { MarketingMediaFile } from '@/lib/marketing-media';
 
 type PromotionDependencies = {
   db: QueryExecutor;
@@ -76,19 +77,23 @@ export async function promoteMarketingVideo(
   });
   if (claim.ready) return marketingItem(claim.ready);
   const { plan, attemptId, copyId } = claim;
-  const files: MarketingMediaFile[] = [];
+  const files: CopiedMarketingMediaFile[] = [];
   let remainingBytes = 512 * 1024 ** 2;
   const signal = AbortSignal.timeout(180_000);
+  const hoverPreviewDeadline = Date.now() + 155_000;
   try {
     for (const file of plan.media) {
-      const copied = await dependencies.copyFile(file, { copyId, ownerId: plan.ownerId, remainingBytes, signal });
+      const copied = await dependencies.copyFile(file, {
+        copyId, ownerId: plan.ownerId, remainingBytes, signal, prepareHoverPreview: true, hoverPreviewDeadline,
+      });
       files.push(copied);
       remainingBytes -= copied.sizeBytes;
       if (remainingBytes < 0) throw new MarketingMediaError('This publication exceeds the total copy size limit.');
+      const stored = storedMarketingFiles(files);
       const progress = await dependencies.db.query(
         `UPDATE marketing_media SET files=$3,size_bytes=$4,updated_at=now()
     WHERE video_id=$1 AND attempt_id=$2 AND state='copying' AND lease_until>now() RETURNING video_id`,
-        [input.videoId, attemptId, JSON.stringify(files), 512 * 1024 ** 2 - remainingBytes],
+        [input.videoId, attemptId, JSON.stringify(stored), stored.reduce((bytes, file) => bytes + file.sizeBytes, 0)],
       );
       if (!progress.length) throw new MarketingMediaError('This copy attempt is no longer current.', 409);
     }
@@ -115,7 +120,7 @@ export async function promoteMarketingVideo(
           attemptId,
           JSON.stringify(completed.publication),
           JSON.stringify(completed.recreationSnapshot),
-          JSON.stringify(files),
+          JSON.stringify(completed.files),
           completed.sizeBytes,
         ],
       );

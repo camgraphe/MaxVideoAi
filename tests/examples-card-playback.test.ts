@@ -67,3 +67,96 @@ test('Save-Data and reduced motion prevent incidental gallery playback', async (
     finally { await f.cleanup(); }
   }
 });
+
+const SMALL_PREVIEW = 'https://media.maxvideoai.com/previews/short.mp4';
+const WIDE_PREVIEW = 'https://media.maxvideoai.com/marketing-media/copy/hover-v1/long.mp4';
+
+function ResponsiveCard({ requested, interested, poster }: { requested: boolean; interested: boolean; poster?: boolean }) {
+  const targetRef = React.useRef<HTMLDivElement>(null);
+  const { videoRef, playbackAttempt, events, videoReady } = useExampleCardPlayback(
+    SMALL_PREVIEW, requested, false, { targetRef, interested, src: WIDE_PREVIEW },
+  );
+  return React.createElement('div', { ref: targetRef },
+    poster ? React.createElement('img', { src: '/pending.jpg', alt: '' }) : null,
+    React.createElement('span', {}, videoReady ? 'Playing' : 'Poster'),
+    playbackAttempt ? React.createElement('video', {
+      key: playbackAttempt.id, ref: videoRef, src: playbackAttempt.rendition.src, preload: 'none', ...events,
+    }) : null,
+  );
+}
+
+const responsiveCard = (requested: boolean, interested: boolean) =>
+  React.createElement(ResponsiveCard, { requested, interested });
+const hoverTime = () => React.act(async () => { await new Promise(resolve => setTimeout(resolve, 180)); });
+
+test('only sustained desktop intent upgrades a wide card, and resizing that same card restores the short preview', async () => {
+  const fixture = await mountPublicMedia(responsiveCard(true, false),
+    { width: 1440, finePointer: true, cardSize: { width: 656, height: 369 } });
+  try {
+    assert.equal(fixture.source(), SMALL_PREVIEW);
+    await fixture.render(responsiveCard(true, true));
+    await fixture.render(responsiveCard(true, false));
+    await hoverTime();
+    assert.deepEqual(fixture.plays, [SMALL_PREVIEW], 'passing the pointer across the card must not download its wide clip');
+
+    await fixture.render(responsiveCard(true, true));
+    await hoverTime();
+    assert.equal(fixture.source(), WIDE_PREVIEW);
+    await fixture.emit('playing');
+    await fixture.resizeCard(300, 169);
+    assert.equal(fixture.source(), SMALL_PREVIEW);
+    assert.match(fixture.container.textContent!, /Poster/);
+  } finally { await fixture.cleanup(); }
+});
+
+test('a failed wide clip returns to the small clip once; touch and Save-Data never request the wide clip', async () => {
+  const cardSize = { width: 656, height: 369 };
+  const failed = await mountPublicMedia(responsiveCard(true, true), { width: 1440, finePointer: true, cardSize });
+  try {
+    await hoverTime();
+    assert.deepEqual(failed.plays, [WIDE_PREVIEW], 'intent on an idle wide card must not start a second request');
+    await failed.fail();
+    assert.equal(failed.source(), SMALL_PREVIEW);
+    await hoverTime();
+    assert.deepEqual(failed.plays, [WIDE_PREVIEW, SMALL_PREVIEW]);
+  } finally { await failed.cleanup(); }
+
+  for (const options of [{ finePointer: false }, { finePointer: true, saveData: true }]) {
+    const fixture = await mountPublicMedia(responsiveCard(true, true), { width: 1440, cardSize, ...options });
+    try {
+      await hoverTime();
+      assert.equal(fixture.plays.includes(WIDE_PREVIEW), false);
+      if (options.saveData) assert.deepEqual(fixture.plays, []);
+    } finally { await fixture.cleanup(); }
+  }
+});
+
+test('the wider preview waits for the poster to settle even when already hovered', async () => {
+  const fixture = await mountPublicMedia(React.createElement(ResponsiveCard, { requested: true, interested: true, poster: true }),
+    { width: 1440, finePointer: true, cardSize: { width: 656, height: 369 } });
+  try {
+    await hoverTime();
+    assert.deepEqual(fixture.plays, []);
+    const image = fixture.container.querySelector('img')!;
+    await React.act(async () => {
+      Object.defineProperty(image, 'complete', { value: true });
+      image.dispatchEvent(new fixture.dom.window.Event('load'));
+    });
+    await hoverTime();
+    assert.deepEqual(fixture.plays, [WIDE_PREVIEW]);
+  } finally { await fixture.cleanup(); }
+});
+
+test('mid-size desktop and Retina cards can use the prepared clip while small standard-density cards stay light', async () => {
+  for (const [width, height, density, expected] of [
+    [365, 205, 1, WIDE_PREVIEW], [165, 93, 2, WIDE_PREVIEW], [210, 118, 1, SMALL_PREVIEW],
+  ] as const) {
+    const fixture = await mountPublicMedia(responsiveCard(true, true), {
+      width: 1440, finePointer: true, cardSize: { width, height }, pixelRatio: density,
+    });
+    try {
+      await hoverTime();
+      assert.equal(fixture.source(), expected);
+    } finally { await fixture.cleanup(); }
+  }
+});

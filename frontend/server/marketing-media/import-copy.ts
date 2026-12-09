@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { withDbTransaction, type QueryExecutor } from '@/lib/db';
 import type { MarketingMediaFile, MarketingMediaItem } from '@/lib/marketing-media';
 import { MAX_MARKETING_PUBLICATION_BYTES } from './import-publication-manifest';
-import type { MarketingCopyPlan, MarketingSource } from './snapshot';
-import { completeMarketingSnapshot, MarketingMediaError, record } from './snapshot';
+import type { CopiedMarketingMediaFile, MarketingCopyPlan, MarketingSource } from './snapshot';
+import { completeMarketingSnapshot, MarketingMediaError, record, storedMarketingFiles } from './snapshot';
 import { marketingItem, readMarketingRow, type MarketingRow } from './store';
 import { copyMarketingMediaFile } from './storage';
 
@@ -95,7 +95,7 @@ export async function importPreparedMarketingCopy(
   if (claim.ready) return marketingItem(claim.ready);
 
   const { attemptId, copyId } = claim;
-  const copied: MarketingMediaFile[] = [];
+  const copied: CopiedMarketingMediaFile[] = [];
   let sizeBytes = 0;
   const attemptIdentity = "video_id=$1 AND attempt_id=$2 AND source_fingerprint=$3 AND state='copying'";
   const currentAttempt = `${attemptIdentity} AND lease_until>clock_timestamp() AND clock_timestamp()<$4::timestamptz`;
@@ -118,6 +118,7 @@ export async function importPreparedMarketingCopy(
       checkDeadline();
       const result = await dependencies.copyFile(media, {
         copyId, ownerId: plan.ownerId, remainingBytes: MAX_MARKETING_PUBLICATION_BYTES - sizeBytes, signal, expected,
+        prepareHoverPreview: true, hoverPreviewDeadline: deadline - 25_000,
       });
       checkDeadline();
       if (
@@ -126,10 +127,11 @@ export async function importPreparedMarketingCopy(
       ) throw new MarketingMediaError('A copied file does not match the public manifest.', 409);
       copied.push(result);
       sizeBytes += result.sizeBytes;
+      const stored = storedMarketingFiles(copied);
       const progress = await writeAttempt(
         `UPDATE marketing_media SET files=$5,size_bytes=$6,updated_at=now()
          WHERE ${currentAttempt} RETURNING video_id`,
-        [JSON.stringify(copied), sizeBytes],
+        [JSON.stringify(stored), stored.reduce((bytes, file) => bytes + file.sizeBytes, 0)],
       );
       if (!progress.length) {
         checkDeadline();

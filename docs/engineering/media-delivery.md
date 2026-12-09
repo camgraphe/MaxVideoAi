@@ -672,6 +672,61 @@ On mobile, the gallery initially keeps incidental previews idle. A deliberate sc
 
 The opening and continuation layouts use one server-rendered page of 24 videos. Only the first poster receives high priority; side posters and narrow continuation portraits request image widths matched to their rendered columns. Later pages contain distinct entries and no repeated opening. `tests/examples-gallery-opening.test.ts` and `tests/examples-lcp-performance.test.ts` own this HTML boundary.
 
+### Wide previews on desktop
+
+The short clip remains the default gallery animation. After 140 ms of
+sustained desktop intent, a card can select a prepared wide clip once its
+poster request settles. The card's measured long edge must reach 320 device
+pixels, using up to 2× pixel density. Medium cards and high-density displays
+can benefit. Only the selected card qualifies in the gallery budget. Compare and
+Pay-as-you-go cards qualify on mouse hover within their existing visibility
+rules. The responsive choice follows the card when it moves or resizes.
+Reduced motion, data saving, visibility and gallery pause continue to control
+playback. A failed wide clip returns to the available short clip or poster.
+
+`gallery-hover-preview.ts` defines the display profile. It is a silent H.264
+MP4, up to 768 px on the long edge, 24 frames per second, five seconds and
+300,000 bytes. Busy clips can use a smaller or lower-cadence rendition to
+fit the same budget. It is a separate file from the poster, short loop and full
+video. The generated index binds each prepared clip to its exact public
+source URL on the media CDN. New Marketing Media publications carry the
+verified clip for their exact copied original. Media processing happens
+during publication preparation. Public requests only read the published
+URL. A legacy source can use the existing short loop immediately and gain
+a wide clip through an explicit reviewed preparation.
+
+For the existing catalog, `media:gallery-hover` captures the public hub and
+every public family across playlist and date ordering. It also checks the
+listed legacy comparison watches through the anonymous video API, using only
+public, indexable results. It deduplicates exact original URLs across routes
+and locales. Preparation stays local and records
+each result in a resumable work directory. Before publishing, review sample
+clips and keep a fresh public inventory. The publisher uses immutable keys
+in the approved public storage and qualifies the MP4 and its Range responses.
+Marketing originals use the same copy namespace as their automatic
+renditions. The generated index merges new verified entries with existing
+public entries and drops withdrawn sources from the projection.
+
+```sh
+pnpm --dir frontend media:gallery-hover inventory --work-dir=/absolute/review-dir
+pnpm --dir frontend media:gallery-hover prepare --work-dir=/absolute/review-dir --limit=50
+pnpm --dir frontend media:gallery-hover publish --work-dir=/absolute/review-dir --limit=50
+pnpm --dir frontend media:gallery-hover project --work-dir=/absolute/review-dir
+pnpm --dir frontend media:gallery-hover check
+```
+
+The publishing command needs the approved MaxVideoAI public storage
+credentials in its process. Publish and project are separate, explicit
+steps. A rerun reuses completed records. Use `--retry-omitted` when revisiting
+omitted sources after a profile or source change. Commit only the generated
+projection and any accompanying code. Work directories contain the review
+inventory, checks and temporary files.
+
+Verify poster discovery and loading before any wide request. Compare the
+initial LCP, CLS and media requests with comparable mobile and desktop runs.
+Check the time from sustained hover to the first presented frame, the
+bounded byte transfer and the fallback if the clip fails.
+
 ### One reader for gallery and direct watch URLs
 
 `ExampleReaderContent` is the shared video, prompt, commercial actions and editorial view. `VideoWatchContent` renders it with an H1 on direct `/video/[id]` or canonical-slug requests and keeps metadata, JSON-LD, breadcrumbs and related links on the server. From the gallery, `ExampleReader.client` wraps the same content in an accessible dialog. `useGalleryReader` creates one browser-history entry at the actual watch URL and replaces it for next/previous navigation. Closing or Back returns to the original gallery URL, filter, page and scroll; refreshing the video URL loads the standalone page. Modified clicks remain ordinary watch links. No second video identity or separate popup content is authored.
