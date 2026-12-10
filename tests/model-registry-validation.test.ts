@@ -217,7 +217,7 @@ test('retired lifecycle and replacement retirement remain one canonical contract
 
 test('canonical registry validates the committed document', () => {
   const document = validateModelRegistryDocument(valid);
-  assert.equal(document.models.length, 68);
+  assert.equal(document.models.length, 69);
   for (const [id, variantLabel] of [['happywan', 'Standard'], ['happywan-prime', 'Prime']]) {
     const model = document.models.find((candidate) => candidate.id === id);
     assert.ok(model);

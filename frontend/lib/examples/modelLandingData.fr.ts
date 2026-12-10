@@ -114,6 +114,28 @@ export const FR_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
       },
     ],
   },
+  magi: {
+    "heroTitle": "Famille MAGI et exemples vidéo",
+    "metaTitle": "Famille MAGI et exemples vidéo",
+    "metaDescription": "Découvrez les réglages de MAGI-2 pour guider le mouvement, le cadrage et le son.",
+    "heroLink": {
+      "label": "Voir la fiche MAGI-2",
+      "href": "/fr/modeles/magi-2"
+    },
+    "subtitle": "Préparez des vidéos de 4 à 30 secondes en 1080p avec MAGI-2 de Sand AI. Dirigez l’action et le son à partir d’un prompt, d’images ou de références mixtes.",
+    "intro": "Découvrez les réglages de MAGI-2 pour guider le mouvement, le cadrage et le son.",
+    "promptPatterns": "Donnez un rôle à chaque référence. Réservez les images de départ et de fin aux modes qui contrôlent les cadres.",
+    "strengthsLimits": "Choisissez une durée entière de 4 à 30 secondes. Le modèle livre en 1080p et propose six formats d’image. Les durées des références vidéo et audio se comptent séparément.",
+    "pricingNotes": "Vérifiez le total dans Create avant de confirmer le rendu.",
+    "coverAlt": "Un funiculaire en papier approche d’une gare à flanc de falaise dans un décor miniature",
+    "coverCaption": "Illustration éditoriale créée avec ImageGen.",
+    "faq": [
+      {
+        "question": "Quel modèle MAGI est présenté ici ?",
+        "answer": "Cette page présente MAGI-2, le modèle de Sand AI qui génère des scènes de 30 secondes maximum avec son natif."
+      }
+    ]
+  },
   happywan: {
     metaTitle: 'Exemples vidéo HappyWan et HappyWan Prime',
     metaDescription: 'Découvrez les exemples de HappyWan et HappyWan Prime. Ouvrez un clip pour connaître son modèle, son prompt, ses réglages et son tarif actuel estimé.',

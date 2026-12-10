@@ -14,6 +14,7 @@ export type ModelFamilyDefinition = {
   label: string;
   navLabel: string;
   brandId?: string;
+  cover?: { src: string; width: number; height: number };
   defaultModelSlug?: string;
   routeAliases?: string[];
   aliases?: string[];
@@ -192,6 +193,17 @@ const MODEL_FAMILY_SOURCES = [
       stage: 'indexed',
       showInNav: true,
     },
+  },
+  {
+    id: 'magi',
+    label: 'MAGI',
+    navLabel: 'MAGI',
+    brandId: 'sand-ai',
+    defaultModelId: 'magi-2',
+    routeAliases: ['magi-2'],
+    prefixes: ['magi', 'sand-ai/magi'],
+    cover: { src: '/assets/models/magi-family-paper-funicular.webp', width: 1280, height: 721 },
+    examplesPage: { stage: 'public_noindex', showInNav: false },
   },
   {
     id: 'happywan',

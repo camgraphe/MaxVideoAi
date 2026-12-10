@@ -9,7 +9,7 @@ import { filterProviderComparisonRows } from '../frontend/app/(core)/admin/prici
 test('admin comparison includes published models and the closed launch tariff candidates once', () => {
   const expected = listRuntimeModels().filter((model) => model.publication.app.published);
   const rows = buildAllModelComparisonScenarios();
-  assert.equal(expected.length, 60);
+  assert.equal(expected.length, 61);
   assert.equal(rows.filter(({ entry }) => entry.id === 'seedance-2-5-flash').length, 1);
   for (const id of ['happywan', 'happywan-prime']) {
     const entries = rows.filter(({ entry }) => entry.id === id);
@@ -40,10 +40,14 @@ test('admin comparison includes published models and the closed launch tariff ca
 
   assert.ok(rows.some(({ entry }) => entry.id === 'lumaRay2'));
   assert.ok(rows.some(({ entry }) => entry.id === 'lumaRay2_flash'));
-  assert.equal(new Set(expected.map((model) => model.family)).size, 15);
+  assert.equal(new Set(expected.map((model) => model.family)).size, 16);
   assert.ok(rows.every(({ scenario }) => scenario.durationSec && scenario.resolution && scenario.mode));
   const quotes = quoteCanonicalAdminScenarios({ databaseRules: [], scenarios: rows.filter(({entry})=>entry.id!=='kling-v4').map(({ scenario }) => scenario) });
   assert.equal(quotes.filter((quote) => quote.status === 'quoted').length, 48);
+  const magi = rows.find(({ entry }) => entry.id === 'magi-2');
+  assert.equal(magi?.entry.family, 'magi');
+  const [magiQuote] = quoteCanonicalAdminScenarios({ databaseRules: [], scenarios: [magi!.scenario] });
+  assert.equal(magiQuote.status, 'unsupported');
   const [v4] = quoteCanonicalAdminScenarios({databaseRules:[],scenarios:[rows.find(({entry})=>entry.id==='kling-v4')!.scenario]});
   assert.equal(v4.status,'unsupported','V4 cannot acquire an old percentage-policy price');
   if(v4.status==='unsupported') {

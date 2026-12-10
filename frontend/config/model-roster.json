@@ -1178,6 +1178,25 @@
     }
   },
   {
+    "engineId": "magi-2",
+    "marketingName": "MAGI-2",
+    "brandId": "sand-ai",
+    "modelSlug": "magi-2",
+    "family": "magi",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "versionLabel": "1",
+    "availability": "available",
+    "logoPolicy": "textOnly",
+    "surfaces": {
+      "modelPage": {
+        "indexable": false,
+        "includeInSitemap": false
+      }
+    }
+  },
+  {
     "engineId": "wan-2-5",
     "marketingName": "Wan 2.5 Text & Image to Video",
     "brandId": "wan",

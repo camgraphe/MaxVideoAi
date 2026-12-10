@@ -1,0 +1,433 @@
+{
+  "marketingName": "MAGI-2",
+  "versionLabel": "2",
+  "seo": {
+    "title": "MAGI-2 · Générateur vidéo IA 1080p avec son natif",
+    "description": "Préparez des vidéos de 4 à 30 secondes en 1080p avec MAGI-2 de Sand AI. Dirigez l’action et le son à partir d’un prompt, d’images ou de références mixtes.",
+    "image": "/assets/models/magi-2-harbor-bell.webp"
+  },
+  "overview": "Préparez des vidéos de 4 à 30 secondes en 1080p avec MAGI-2 de Sand AI. Dirigez l’action et le son à partir d’un prompt, d’images ou de références mixtes.",
+  "decision": {
+    "modelSlug": "magi-2",
+    "hero": {
+      "eyebrow": "Vidéo IA · Sand AI",
+      "title": "MAGI-2",
+      "subtitle": "Laissez à la scène le temps de basculer.",
+      "subtitleHighlights": [
+        "Laissez à la scène le temps de basculer."
+      ],
+      "paragraph": "Préparez des vidéos de 4 à 30 secondes en 1080p avec MAGI-2 de Sand AI. Dirigez l’action et le son à partir d’un prompt, d’images ou de références mixtes.",
+      "primaryCta": {
+        "label": "Ouvrir MAGI-2 dans Create",
+        "href": "/app?engine=magi-2"
+      },
+      "secondaryCta": {
+        "label": "Explorer la famille MAGI",
+        "href": "/fr/galerie/magi"
+      },
+      "quickLinks": [
+        {
+          "label": "Atelier de prompts",
+          "href": "#prompting"
+        },
+        {
+          "label": "Explorer la famille MAGI",
+          "href": "/fr/galerie/magi"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Illustration éditoriale créée avec ImageGen.",
+      "description": "Dans un chantier naval sous la pluie, une ingénieure retient le battant d’une cloche en laiton",
+      "renderLabel": "Voir l’illustration",
+      "badges": [
+        "4 à 30 secondes",
+        "1080p",
+        "Audio natif"
+      ],
+      "altContext": "Dans un chantier naval sous la pluie, une ingénieure retient le battant d’une cloche en laiton"
+    },
+    "features": [
+      {
+        "title": "Donnez une progression au plan",
+        "body": "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p.",
+        "tone": "duration"
+      },
+      {
+        "title": "Faites entendre la raison de couper",
+        "body": "Indiquez à quel moment la cloche, une réplique ou l’ambiance doit prendre le relais. Vous pouvez couper la génération du son.",
+        "tone": "audio"
+      },
+      {
+        "title": "Donnez un rôle à chaque référence",
+        "body": "En mode références, combinez jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos et les fichiers audio ont chacun un total de 30 secondes.",
+        "tone": "reference"
+      },
+      {
+        "title": "Fixez le cadre au départ et à l’arrivée",
+        "body": "Partez d’une image ou ajoutez une image de fin. Utilisez le mode références pour combiner plusieurs médias.",
+        "tone": "continuity"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "À choisir pour",
+        "body": "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p.",
+        "cta": {
+          "label": "Ouvrir MAGI-2 dans Create",
+          "href": "/app?engine=magi-2"
+        }
+      },
+      {
+        "title": "Galerie MAGI",
+        "body": "Explorez la famille MAGI et ouvrez la fiche du modèle pour retrouver les modes, les limites et les réglages.",
+        "cta": {
+          "label": "Explorer la famille MAGI",
+          "href": "/fr/galerie/magi"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Donnez une progression au plan",
+        "body": "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p."
+      },
+      {
+        "title": "Fixez le cadre au départ et à l’arrivée",
+        "body": "Partez d’une image ou ajoutez une image de fin. Utilisez le mode références pour combiner plusieurs médias."
+      },
+      {
+        "title": "Donnez un rôle à chaque référence",
+        "body": "En mode références, combinez jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos et les fichiers audio ont chacun un total de 30 secondes."
+      },
+      {
+        "title": "Guidez une retouche à partir d’une vidéo",
+        "body": "Ajoutez le clip et décrivez précisément ce qui doit bouger ou changer. Nommez les éléments qui doivent se retrouver dans le nouveau plan."
+      }
+    ],
+    "pricingCopy": {
+      "title": "Tarifs MAGI-2",
+      "subtitle": "Le devis MaxVideoAI dépend de la durée et des réglages choisis.",
+      "footnote": "Vérifiez le total dans Create avant de confirmer le rendu.",
+      "ctaLabel": "Ouvrir MAGI-2 dans Create",
+      "ctaHref": "/app?engine=magi-2"
+    },
+    "meta": {
+      "title": "MAGI-2 · Générateur vidéo IA 1080p avec son natif",
+      "description": "Préparez des vidéos de 4 à 30 secondes en 1080p avec MAGI-2 de Sand AI. Dirigez l’action et le son à partir d’un prompt, d’images ou de références mixtes."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "magi-2",
+    "variant": "video",
+    "heroAssetId": null,
+    "titleLines": [
+      "MAGI-2"
+    ],
+    "subtitle": "Laissez à la scène le temps de basculer.",
+    "primaryLabel": "Ouvrir MAGI-2 dans Create",
+    "byline": "Vidéo IA · Sand AI",
+    "overviewLabel": "Vue d’ensemble",
+    "detailsLabel": "Caractéristiques",
+    "promptingLabel": "Atelier de prompts",
+    "intro": "Préparez des vidéos de 4 à 30 secondes en 1080p avec MAGI-2 de Sand AI. Dirigez l’action et le son à partir d’un prompt, d’images ou de références mixtes.",
+    "caption": "Illustration éditoriale créée avec ImageGen.",
+    "proofLabel": "Mise en scène",
+    "examplesLabel": "Choisir un mode",
+    "pricingLabel": "Tarifs",
+    "capabilities": {
+      "title": "Choisissez ce qui guide la scène",
+      "intro": "Partez de l’entrée que vous pouvez préciser le mieux. Chaque mode vous donne des contrôles adaptés à vos images ou à vos références.",
+      "diagramLabel": "Entrée, mise en scène, résultat",
+      "items": [
+        {
+          "id": "create",
+          "label": "Texte",
+          "title": "Donnez une progression au plan",
+          "body": "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p.",
+          "stages": [
+            "Brief",
+            "Action dans le temps",
+            "Clip"
+          ],
+          "uses": [
+            "Plan d’ouverture",
+            "Réplique",
+            "Coupe sonore"
+          ],
+          "note": "Partez de l’entrée que vous pouvez préciser le mieux. Chaque mode vous donne des contrôles adaptés à vos images ou à vos références.",
+          "actions": [
+            {
+              "mode": "t2v",
+              "label": "Ouvrir MAGI-2 dans Create"
+            }
+          ]
+        },
+        {
+          "id": "frames",
+          "label": "Images de départ et de fin",
+          "title": "Fixez le cadre au départ et à l’arrivée",
+          "body": "Partez d’une image ou ajoutez une image de fin. Utilisez le mode références pour combiner plusieurs médias.",
+          "stages": [
+            "Images de départ et de fin",
+            "Mouvement",
+            "Plan guidé"
+          ],
+          "uses": [
+            "Animer une image",
+            "Préparer une révélation",
+            "Raccorder les cadres"
+          ],
+          "note": "Partez de l’entrée que vous pouvez préciser le mieux. Chaque mode vous donne des contrôles adaptés à vos images ou à vos références.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Ouvrir MAGI-2 dans Create"
+            },
+            {
+              "mode": "fl2v",
+              "label": "Fixez le cadre au départ et à l’arrivée"
+            }
+          ]
+        },
+        {
+          "id": "references",
+          "label": "Références",
+          "title": "Donnez un rôle à chaque référence",
+          "body": "En mode références, combinez jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos et les fichiers audio ont chacun un total de 30 secondes.",
+          "stages": [
+            "Médias de référence",
+            "Rôle de chaque média",
+            "Nouveau clip"
+          ],
+          "uses": [
+            "Personnage",
+            "Mouvement de caméra",
+            "Signal sonore"
+          ],
+          "note": "Choisissez une durée entière de 4 à 30 secondes. Le modèle livre en 1080p et propose six formats d’image. Les durées des références vidéo et audio se comptent séparément.",
+          "actions": [
+            {
+              "mode": "ref2v",
+              "label": "Ouvrir MAGI-2 dans Create"
+            }
+          ]
+        },
+        {
+          "id": "modify",
+          "label": "Retouche vidéo",
+          "title": "Guidez une retouche à partir d’une vidéo",
+          "body": "Ajoutez le clip et décrivez précisément ce qui doit bouger ou changer. Nommez les éléments qui doivent se retrouver dans le nouveau plan.",
+          "stages": [
+            "Vidéo source",
+            "Retouche ciblée",
+            "Nouveau clip"
+          ],
+          "uses": [
+            "Relumière",
+            "Variation de lieu",
+            "Changement de tenue"
+          ],
+          "note": "Partez de l’entrée que vous pouvez préciser le mieux. Chaque mode vous donne des contrôles adaptés à vos images ou à vos références.",
+          "actions": [
+            {
+              "mode": "v2v",
+              "label": "Ouvrir MAGI-2 dans Create"
+            }
+          ]
+        }
+      ],
+      "controls": {
+        "title": "Réglages de sortie",
+        "body": "Choisissez une durée entière de 4 à 30 secondes. Le modèle livre en 1080p et propose six formats d’image. Les durées des références vidéo et audio se comptent séparément."
+      }
+    },
+    "alternatives": {
+      "title": "Comparer un autre parcours",
+      "models": [
+        {
+          "slug": "seedance-2-5",
+          "reason": "Explorez le prolongement d’une vidéo source et le mode brouillon avec Seedance 2.5."
+        }
+      ]
+    },
+    "providerCapabilities": {
+      "title": "Caractéristiques",
+      "intro": "Choisissez une durée entière de 4 à 30 secondes. Le modèle livre en 1080p et propose six formats d’image. Les durées des références vidéo et audio se comptent séparément.",
+      "items": [
+        {
+          "title": "Donnez une progression au plan",
+          "body": "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p."
+        },
+        {
+          "title": "Faites entendre la raison de couper",
+          "body": "Indiquez à quel moment la cloche, une réplique ou l’ambiance doit prendre le relais. Vous pouvez couper la génération du son."
+        },
+        {
+          "title": "Donnez un rôle à chaque référence",
+          "body": "En mode références, combinez jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos et les fichiers audio ont chacun un total de 30 secondes."
+        },
+        {
+          "title": "Fixez le cadre au départ et à l’arrivée",
+          "body": "Partez d’une image ou ajoutez une image de fin. Utilisez le mode références pour combiner plusieurs médias."
+        }
+      ],
+      "source": {
+        "label": "Documentation de Sand AI",
+        "href": "https://platform.sand.ai/docs/ark-generations/"
+      }
+    },
+    "specsReviewedAt": "2026-12-10",
+    "promptAssistant": {
+      "title": "Préparer le plan suivant avec Milo",
+      "body": "Transformez une image de départ ou un signal sonore en découpage court avant d’ouvrir Create.",
+      "action": "Ouvrir Milo"
+    },
+    "facts": [
+      {
+        "label": "Durée",
+        "value": "4 à 30 secondes"
+      },
+      {
+        "label": "Livraison",
+        "value": "1080p"
+      },
+      {
+        "label": "Son",
+        "value": "Audio natif"
+      },
+      {
+        "label": "Références",
+        "value": "Image, vidéo, audio"
+      }
+    ]
+  },
+  "prompting": {
+    "modelSlug": "magi-2",
+    "section": {
+      "title": "Atelier de prompts",
+      "intro": "Installez le signal avant de raconter ce qu’il déclenche. Donnez le même repère temporel au son et à la coupe suivante.",
+      "tip": "Si le timing compte, donnez à chaque moment une action visible ou une rupture sonore.",
+      "guide": null,
+      "referencesTitle": "Préparer le signal et la réaction"
+    },
+    "tabs": [
+      {
+        "id": "scene-direction",
+        "label": "Mise en scène",
+        "title": "Préparer le signal et la réaction",
+        "description": "Installez le signal avant de raconter ce qu’il déclenche. Donnez le même repère temporel au son et à la coupe suivante.",
+        "copy": "A 24-second cinematic harbor scene at blue hour. 0–5s: a shipyard engineer in a brick-red coat holds the clapper of a brass warning bell. Rain ticks on the steel gantry and two gulls face into the wind. 5–10s: cut close as her boot sets against the grating and she swings once. The single low strike carries across the cut. 10–18s: track beside the far gate as it rises and warm work lights spill onto the pier. A dockhand under the gate turns toward the bell with a small nod. 18–24s: return to the engineer, holding the bell still as the last resonance dies into rain. Keep the same coat, bell and work-light direction across cuts. No music, text, logo or voice-over.",
+        "language": "en"
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "scene-direction",
+        "body": "Si le timing compte, donnez à chaque moment une action visible ou une rupture sonore."
+      }
+    ],
+    "globalPrinciples": [
+      "Indiquez à quel moment la cloche, une réplique ou l’ambiance doit prendre le relais. Vous pouvez couper la génération du son.",
+      "En mode références, combinez jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos et les fichiers audio ont chacun un total de 30 secondes.",
+      "Partez d’une image ou ajoutez une image de fin. Utilisez le mode références pour combiner plusieurs médias."
+    ],
+    "engineWhy": [
+      "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p."
+    ],
+    "demo": {
+      "title": "Le signal du port",
+      "promptLabel": "Prompt de réalisation",
+      "notes": [
+        "Si le timing compte, donnez à chaque moment une action visible ou une rupture sonore."
+      ],
+      "summary": {
+        "subject": "Ingénieure du port",
+        "action": "Un coup de cloche déclenche l’ouverture",
+        "camera": "Gros plan, travelling et retour",
+        "style": "Chantier naval sous la pluie au crépuscule",
+        "output": "24 s · 1080p · 16:9"
+      },
+      "presentationOverrides": {
+        "modeLabel": "Texte vers vidéo",
+        "outputLabel": "24 s · 1080p · 16:9",
+        "duration": "24 s",
+        "aspectRatio": "16:9",
+        "audioChipMode": "supported",
+        "audioChipLabel": null,
+        "altContext": "Dans un chantier naval sous la pluie, une ingénieure retient le battant d’une cloche en laiton"
+      },
+      "prompt": "A 24-second cinematic harbor scene at blue hour. 0–5s: a shipyard engineer in a brick-red coat holds the clapper of a brass warning bell. Rain ticks on the steel gantry and two gulls face into the wind. 5–10s: cut close as her boot sets against the grating and she swings once. The single low strike carries across the cut. 10–18s: track beside the far gate as it rises and warm work lights spill onto the pier. A dockhand under the gate turns toward the bell with a small nod. 18–24s: return to the engineer, holding the bell still as the last resonance dies into rain. Keep the same coat, bell and work-light direction across cuts. No music, text, logo or voice-over."
+    },
+    "imageExamples": null
+  },
+  "examples": {
+    "modelSlug": "magi-2",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Galerie MAGI",
+      "intro": "La galerie de la famille réunit les films MAGI-2 au fur et à mesure de leur publication.",
+      "defaultCtaLabel": "Explorer la famille MAGI",
+      "recreateLabel": null
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "Tous"
+      },
+      {
+        "id": "cinematic",
+        "label": "Cinéma"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "story",
+        "icon": "sparkles",
+        "title": "Récit",
+        "body": "Regardez ce que le signal change dans la scène."
+      },
+      {
+        "id": "motion",
+        "icon": "zap",
+        "title": "Mouvement",
+        "body": "Vérifiez le contact et le mouvement de caméra."
+      },
+      {
+        "id": "continuity",
+        "icon": "users",
+        "title": "Continuité",
+        "body": "Vérifiez les visages, les costumes et les accessoires."
+      },
+      {
+        "id": "sound",
+        "icon": "audio",
+        "title": "Son",
+        "body": "Écoutez le signal et le temps qu’il met à s’éteindre."
+      },
+      {
+        "id": "delivery",
+        "icon": "maximize",
+        "title": "Livraison",
+        "body": "Vérifiez la durée et le cadrage du clip."
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "assetTitles": [
+        {
+          "id": "magi-2-harbor-bell",
+          "title": "Dans un chantier naval sous la pluie, une ingénieure retient le battant d’une cloche en laiton"
+        }
+      ],
+      "gallery": {
+        "navLabel": "Galerie MAGI",
+        "title": "Galerie MAGI",
+        "intro": "Explorez la famille MAGI et ouvrez la fiche du modèle pour retrouver les modes, les limites et les réglages.",
+        "linkLabel": "Explorer la famille MAGI"
+      },
+      "provenance": "Illustration éditoriale créée avec ImageGen.",
+      "panels": []
+    }
+  }
+}

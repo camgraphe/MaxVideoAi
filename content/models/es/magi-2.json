@@ -1,0 +1,433 @@
+{
+  "marketingName": "MAGI-2",
+  "versionLabel": "2",
+  "seo": {
+    "title": "MAGI-2 · Generador de vídeo IA 1080p con sonido nativo",
+    "description": "Prepara vídeos de 4 a 30 segundos en 1080p con MAGI-2 de Sand AI. Dirige la acción y el sonido con un prompt, fotogramas o referencias multimedia.",
+    "image": "/assets/models/magi-2-harbor-bell.webp"
+  },
+  "overview": "Prepara vídeos de 4 a 30 segundos en 1080p con MAGI-2 de Sand AI. Dirige la acción y el sonido con un prompt, fotogramas o referencias multimedia.",
+  "decision": {
+    "modelSlug": "magi-2",
+    "hero": {
+      "eyebrow": "Vídeo IA · Sand AI",
+      "title": "MAGI-2",
+      "subtitle": "Dale tiempo a la escena para cambiar.",
+      "subtitleHighlights": [
+        "Dale tiempo a la escena para cambiar."
+      ],
+      "paragraph": "Prepara vídeos de 4 a 30 segundos en 1080p con MAGI-2 de Sand AI. Dirige la acción y el sonido con un prompt, fotogramas o referencias multimedia.",
+      "primaryCta": {
+        "label": "Abrir MAGI-2 en Create",
+        "href": "/app?engine=magi-2"
+      },
+      "secondaryCta": {
+        "label": "Explorar la familia MAGI",
+        "href": "/es/galeria/magi"
+      },
+      "quickLinks": [
+        {
+          "label": "Laboratorio de prompts",
+          "href": "#prompting"
+        },
+        {
+          "label": "Explorar la familia MAGI",
+          "href": "/es/galeria/magi"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Ilustración editorial creada con ImageGen.",
+      "description": "Una ingeniera del puerto sujeta el badajo de una campana de latón bajo la lluvia",
+      "renderLabel": "Ver ilustración",
+      "badges": [
+        "4 a 30 segundos",
+        "1080p",
+        "Audio nativo"
+      ],
+      "altContext": "Una ingeniera del puerto sujeta el badajo de una campana de latón bajo la lluvia"
+    },
+    "features": [
+      {
+        "title": "Dale un recorrido al plano",
+        "body": "Plantea un comienzo, un giro y su consecuencia. Elige entre 4 y 30 segundos en 1080p.",
+        "tone": "duration"
+      },
+      {
+        "title": "Dale al sonido una razón para cortar",
+        "body": "Indica cuándo debe entrar la campana, el diálogo o el ambiente. Puedes desactivar el audio generado.",
+        "tone": "audio"
+      },
+      {
+        "title": "Asigna un papel a cada referencia",
+        "body": "Combina hasta 10 imágenes, 5 vídeos y 5 archivos de audio. Los vídeos y los audios tienen sendos límites totales de 30 segundos.",
+        "tone": "reference"
+      },
+      {
+        "title": "Fija el encuadre inicial y final",
+        "body": "Empieza con un fotograma o añade otro para guiar el final. Usa el modo de referencias para combinar medios.",
+        "tone": "continuity"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Ideal para",
+        "body": "Plantea un comienzo, un giro y su consecuencia. Elige entre 4 y 30 segundos en 1080p.",
+        "cta": {
+          "label": "Abrir MAGI-2 en Create",
+          "href": "/app?engine=magi-2"
+        }
+      },
+      {
+        "title": "Galería MAGI",
+        "body": "Explora la familia MAGI y abre la ficha del modelo para consultar los modos, los límites y los ajustes.",
+        "cta": {
+          "label": "Explorar la familia MAGI",
+          "href": "/es/galeria/magi"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Dale un recorrido al plano",
+        "body": "Plantea un comienzo, un giro y su consecuencia. Elige entre 4 y 30 segundos en 1080p."
+      },
+      {
+        "title": "Fija el encuadre inicial y final",
+        "body": "Empieza con un fotograma o añade otro para guiar el final. Usa el modo de referencias para combinar medios."
+      },
+      {
+        "title": "Asigna un papel a cada referencia",
+        "body": "Combina hasta 10 imágenes, 5 vídeos y 5 archivos de audio. Los vídeos y los audios tienen sendos límites totales de 30 segundos."
+      },
+      {
+        "title": "Guía la edición desde un vídeo",
+        "body": "Añade el clip e indica con precisión qué debe cambiar. Describe los elementos que tienen que conservarse en el nuevo plano."
+      }
+    ],
+    "pricingCopy": {
+      "title": "Precios de MAGI-2",
+      "subtitle": "La cotización de MaxVideoAI depende de la duración y los ajustes elegidos.",
+      "footnote": "Revisa el importe en Create antes de confirmar la generación.",
+      "ctaLabel": "Abrir MAGI-2 en Create",
+      "ctaHref": "/app?engine=magi-2"
+    },
+    "meta": {
+      "title": "MAGI-2 · Generador de vídeo IA 1080p con sonido nativo",
+      "description": "Prepara vídeos de 4 a 30 segundos en 1080p con MAGI-2 de Sand AI. Dirige la acción y el sonido con un prompt, fotogramas o referencias multimedia."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "magi-2",
+    "variant": "video",
+    "heroAssetId": null,
+    "titleLines": [
+      "MAGI-2"
+    ],
+    "subtitle": "Dale tiempo a la escena para cambiar.",
+    "primaryLabel": "Abrir MAGI-2 en Create",
+    "byline": "Vídeo IA · Sand AI",
+    "overviewLabel": "Visión general",
+    "detailsLabel": "Especificaciones",
+    "promptingLabel": "Laboratorio de prompts",
+    "intro": "Prepara vídeos de 4 a 30 segundos en 1080p con MAGI-2 de Sand AI. Dirige la acción y el sonido con un prompt, fotogramas o referencias multimedia.",
+    "caption": "Ilustración editorial creada con ImageGen.",
+    "proofLabel": "Dirección de escena",
+    "examplesLabel": "Explorar los modos",
+    "pricingLabel": "Precios",
+    "capabilities": {
+      "title": "Elige qué guía la escena",
+      "intro": "Empieza por la entrada que mejor puedes definir. Usa el modo adecuado para fotogramas o referencias multimedia.",
+      "diagramLabel": "Entrada, dirección, resultado",
+      "items": [
+        {
+          "id": "create",
+          "label": "Texto",
+          "title": "Dale un recorrido al plano",
+          "body": "Plantea un comienzo, un giro y su consecuencia. Elige entre 4 y 30 segundos en 1080p.",
+          "stages": [
+            "Idea",
+            "Acción en el tiempo",
+            "Clip"
+          ],
+          "uses": [
+            "Plano inicial",
+            "Diálogo",
+            "Corte sonoro"
+          ],
+          "note": "Empieza por la entrada que mejor puedes definir. Usa el modo adecuado para fotogramas o referencias multimedia.",
+          "actions": [
+            {
+              "mode": "t2v",
+              "label": "Abrir MAGI-2 en Create"
+            }
+          ]
+        },
+        {
+          "id": "frames",
+          "label": "Fotogramas",
+          "title": "Fija el encuadre inicial y final",
+          "body": "Empieza con un fotograma o añade otro para guiar el final. Usa el modo de referencias para combinar medios.",
+          "stages": [
+            "Fotogramas de entrada y salida",
+            "Movimiento",
+            "Plano guiado"
+          ],
+          "uses": [
+            "Animar una imagen",
+            "Preparar una revelación",
+            "Enlazar encuadres"
+          ],
+          "note": "Empieza por la entrada que mejor puedes definir. Usa el modo adecuado para fotogramas o referencias multimedia.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Abrir MAGI-2 en Create"
+            },
+            {
+              "mode": "fl2v",
+              "label": "Fija el encuadre inicial y final"
+            }
+          ]
+        },
+        {
+          "id": "references",
+          "label": "Referencias",
+          "title": "Asigna un papel a cada referencia",
+          "body": "Combina hasta 10 imágenes, 5 vídeos y 5 archivos de audio. Los vídeos y los audios tienen sendos límites totales de 30 segundos.",
+          "stages": [
+            "Archivos de referencia",
+            "Papel de cada medio",
+            "Clip nuevo"
+          ],
+          "uses": [
+            "Personaje",
+            "Movimiento de cámara",
+            "Señal sonora"
+          ],
+          "note": "Elige una duración de entre 4 y 30 segundos enteros. La salida es 1080p con seis relaciones de aspecto. Las referencias de vídeo y audio se miden por separado.",
+          "actions": [
+            {
+              "mode": "ref2v",
+              "label": "Abrir MAGI-2 en Create"
+            }
+          ]
+        },
+        {
+          "id": "modify",
+          "label": "Edición de vídeo",
+          "title": "Guía la edición desde un vídeo",
+          "body": "Añade el clip e indica con precisión qué debe cambiar. Describe los elementos que tienen que conservarse en el nuevo plano.",
+          "stages": [
+            "Vídeo de origen",
+            "Cambio preciso",
+            "Clip nuevo"
+          ],
+          "uses": [
+            "Cambiar la luz",
+            "Variar el lugar",
+            "Cambiar el vestuario"
+          ],
+          "note": "Empieza por la entrada que mejor puedes definir. Usa el modo adecuado para fotogramas o referencias multimedia.",
+          "actions": [
+            {
+              "mode": "v2v",
+              "label": "Abrir MAGI-2 en Create"
+            }
+          ]
+        }
+      ],
+      "controls": {
+        "title": "Ajustes de salida",
+        "body": "Elige una duración de entre 4 y 30 segundos enteros. La salida es 1080p con seis relaciones de aspecto. Las referencias de vídeo y audio se miden por separado."
+      }
+    },
+    "alternatives": {
+      "title": "Comparar otro flujo",
+      "models": [
+        {
+          "slug": "seedance-2-5",
+          "reason": "Explora la extensión de clips y el modo borrador de Seedance 2.5."
+        }
+      ]
+    },
+    "providerCapabilities": {
+      "title": "Especificaciones",
+      "intro": "Elige una duración de entre 4 y 30 segundos enteros. La salida es 1080p con seis relaciones de aspecto. Las referencias de vídeo y audio se miden por separado.",
+      "items": [
+        {
+          "title": "Dale un recorrido al plano",
+          "body": "Plantea un comienzo, un giro y su consecuencia. Elige entre 4 y 30 segundos en 1080p."
+        },
+        {
+          "title": "Dale al sonido una razón para cortar",
+          "body": "Indica cuándo debe entrar la campana, el diálogo o el ambiente. Puedes desactivar el audio generado."
+        },
+        {
+          "title": "Asigna un papel a cada referencia",
+          "body": "Combina hasta 10 imágenes, 5 vídeos y 5 archivos de audio. Los vídeos y los audios tienen sendos límites totales de 30 segundos."
+        },
+        {
+          "title": "Fija el encuadre inicial y final",
+          "body": "Empieza con un fotograma o añade otro para guiar el final. Usa el modo de referencias para combinar medios."
+        }
+      ],
+      "source": {
+        "label": "Documentación de Sand AI",
+        "href": "https://platform.sand.ai/docs/ark-generations/"
+      }
+    },
+    "specsReviewedAt": "2026-12-10",
+    "promptAssistant": {
+      "title": "Prepara el siguiente plano con Milo",
+      "body": "Convierte tu fotograma inicial o una señal de sonido en un breve plan de rodaje antes de abrir Create.",
+      "action": "Abrir Milo"
+    },
+    "facts": [
+      {
+        "label": "Duración",
+        "value": "4 a 30 segundos"
+      },
+      {
+        "label": "Entrega",
+        "value": "1080p"
+      },
+      {
+        "label": "Sonido",
+        "value": "Audio nativo"
+      },
+      {
+        "label": "Referencias",
+        "value": "Imagen, vídeo, audio"
+      }
+    ]
+  },
+  "prompting": {
+    "modelSlug": "magi-2",
+    "section": {
+      "title": "Laboratorio de prompts",
+      "intro": "Presenta la señal antes de explicar qué desencadena. Usa la misma referencia temporal para el sonido y para el siguiente corte.",
+      "tip": "Si el ritmo importa, asigna una acción visible o un cambio sonoro a cada tramo.",
+      "guide": null,
+      "referencesTitle": "Planear la señal y la reacción"
+    },
+    "tabs": [
+      {
+        "id": "scene-direction",
+        "label": "Dirección de escena",
+        "title": "Planear la señal y la reacción",
+        "description": "Presenta la señal antes de explicar qué desencadena. Usa la misma referencia temporal para el sonido y para el siguiente corte.",
+        "copy": "A 24-second cinematic harbor scene at blue hour. 0–5s: a shipyard engineer in a brick-red coat holds the clapper of a brass warning bell. Rain ticks on the steel gantry and two gulls face into the wind. 5–10s: cut close as her boot sets against the grating and she swings once. The single low strike carries across the cut. 10–18s: track beside the far gate as it rises and warm work lights spill onto the pier. A dockhand under the gate turns toward the bell with a small nod. 18–24s: return to the engineer, holding the bell still as the last resonance dies into rain. Keep the same coat, bell and work-light direction across cuts. No music, text, logo or voice-over.",
+        "language": "en"
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "scene-direction",
+        "body": "Si el ritmo importa, asigna una acción visible o un cambio sonoro a cada tramo."
+      }
+    ],
+    "globalPrinciples": [
+      "Indica cuándo debe entrar la campana, el diálogo o el ambiente. Puedes desactivar el audio generado.",
+      "Combina hasta 10 imágenes, 5 vídeos y 5 archivos de audio. Los vídeos y los audios tienen sendos límites totales de 30 segundos.",
+      "Empieza con un fotograma o añade otro para guiar el final. Usa el modo de referencias para combinar medios."
+    ],
+    "engineWhy": [
+      "Plantea un comienzo, un giro y su consecuencia. Elige entre 4 y 30 segundos en 1080p."
+    ],
+    "demo": {
+      "title": "La señal del puerto",
+      "promptLabel": "Prompt de dirección",
+      "notes": [
+        "Si el ritmo importa, asigna una acción visible o un cambio sonoro a cada tramo."
+      ],
+      "summary": {
+        "subject": "Ingeniera del puerto",
+        "action": "Una campanada abre la compuerta",
+        "camera": "Primer plano, travelling y vuelta",
+        "style": "Astillero lluvioso al anochecer",
+        "output": "24 s · 1080p · 16:9"
+      },
+      "presentationOverrides": {
+        "modeLabel": "Texto a vídeo",
+        "outputLabel": "24 s · 1080p · 16:9",
+        "duration": "24 s",
+        "aspectRatio": "16:9",
+        "audioChipMode": "supported",
+        "audioChipLabel": null,
+        "altContext": "Una ingeniera del puerto sujeta el badajo de una campana de latón bajo la lluvia"
+      },
+      "prompt": "A 24-second cinematic harbor scene at blue hour. 0–5s: a shipyard engineer in a brick-red coat holds the clapper of a brass warning bell. Rain ticks on the steel gantry and two gulls face into the wind. 5–10s: cut close as her boot sets against the grating and she swings once. The single low strike carries across the cut. 10–18s: track beside the far gate as it rises and warm work lights spill onto the pier. A dockhand under the gate turns toward the bell with a small nod. 18–24s: return to the engineer, holding the bell still as the last resonance dies into rain. Keep the same coat, bell and work-light direction across cuts. No music, text, logo or voice-over."
+    },
+    "imageExamples": null
+  },
+  "examples": {
+    "modelSlug": "magi-2",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Galería MAGI",
+      "intro": "La galería de la familia recoge los vídeos revisados de MAGI-2 a medida que se publican.",
+      "defaultCtaLabel": "Explorar la familia MAGI",
+      "recreateLabel": null
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "Todos"
+      },
+      {
+        "id": "cinematic",
+        "label": "Cine"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "story",
+        "icon": "sparkles",
+        "title": "Historia",
+        "body": "Comprueba qué cambia tras la señal."
+      },
+      {
+        "id": "motion",
+        "icon": "zap",
+        "title": "Movimiento",
+        "body": "Revisa el contacto y el movimiento de cámara."
+      },
+      {
+        "id": "continuity",
+        "icon": "users",
+        "title": "Continuidad",
+        "body": "Comprueba los rostros, el vestuario y el atrezo."
+      },
+      {
+        "id": "sound",
+        "icon": "audio",
+        "title": "Sonido",
+        "body": "Escucha la señal y cómo se apaga."
+      },
+      {
+        "id": "delivery",
+        "icon": "maximize",
+        "title": "Entrega",
+        "body": "Comprueba la duración y el encuadre final."
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "assetTitles": [
+        {
+          "id": "magi-2-harbor-bell",
+          "title": "Una ingeniera del puerto sujeta el badajo de una campana de latón bajo la lluvia"
+        }
+      ],
+      "gallery": {
+        "navLabel": "Galería MAGI",
+        "title": "Galería MAGI",
+        "intro": "Explora la familia MAGI y abre la ficha del modelo para consultar los modos, los límites y los ajustes.",
+        "linkLabel": "Explorar la familia MAGI"
+      },
+      "provenance": "Ilustración editorial creada con ImageGen.",
+      "panels": []
+    }
+  }
+}

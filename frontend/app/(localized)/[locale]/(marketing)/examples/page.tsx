@@ -362,6 +362,7 @@ export default async function ExamplesPage(props: ExamplesPageProps) {
       modelLandingSections={modelLandingSections}
       modelLandingGuideTitle={modelLanding?.guideTitle}
       modelLandingLabel={modelLanding?.label}
+      familyCover={modelLanding?.cover}
       modelLandingSummary={modelLanding?.summary}
       modelLinks={modelLinks}
       modelPagesLabel={modelPagesLabel}

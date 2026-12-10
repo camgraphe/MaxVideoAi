@@ -17,6 +17,7 @@ import {
 import {
   applyConfiguredEngineRuntimeOptions,
   projectConfiguredEngine,
+  projectSandAiAvailability,
 } from '@/server/engine-configuration-projection';
 import type { EngineCaps } from '@/types/engines';
 import { getPrivateRuntimeEngineById } from '@/server/video-generation/private-engine-registry';
@@ -40,7 +41,7 @@ async function projectReadOnlyEngines(
   dependencies: ReadOnlyEngineCatalogDependencies,
   seededEngines: EngineCaps[] = getBaseEngines(),
 ): Promise<EngineCaps[]> {
-  if (!dependencies.databaseConfigured()) return baseEngines.map(cloneEngine);
+  if (!dependencies.databaseConfigured()) return baseEngines.map((engine) => projectSandAiAvailability(cloneEngine(engine)));
   const [settings, overrides] = await Promise.all([
     dependencies.fetchSettings(),
     dependencies.fetchOverrides(),

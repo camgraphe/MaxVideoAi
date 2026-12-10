@@ -1,3 +1,4 @@
+import { MAGI_2_ID } from '@/lib/magi-2';
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
 import { getHappyWanInputVideoDurationSec, isHappyWanEngineId, isHappyWanSourceDuration } from '@/lib/happywan';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
@@ -185,6 +186,9 @@ export async function resolveAdmittedMediaAwarePreflight(
     : undefined;
   let engine = publicEngine ?? privateEngine;
   if (!engine) return computeConfiguredPreflightFn(request, { bootstrap: false });
+  if (engine.id === MAGI_2_ID && engine.availability === 'paused') {
+    return mediaPricingFailure('ENGINE_UNAVAILABLE', 'MAGI-2 is temporarily unavailable.');
+  }
   try {
     request.operation = normalizeVideoOperation(engine.id, request.mode, request.operation);
     engine = resolveVideoOperationEngine(engine, request.mode, request.operation);

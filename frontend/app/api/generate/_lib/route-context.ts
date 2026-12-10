@@ -1,3 +1,4 @@
+import { isStorageConfigured } from '@/server/storage';
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
 import { isArchivedGenerationModel } from '@/lib/model-generation-policy';
@@ -99,6 +100,9 @@ function resolveGenerateProviderPlan(params: {
   const falOnly = { kind: 'fal_only', primaryProvider: 'fal', fallbackEnabled: false } as const;
   let providerRoutingPlan = params.isBytePlusV1a ? falOnly
     : resolveVideoProviderRoutingPlan({ engineId, mode, operation: body.operation, isAdmin, env });
+  if (providerRoutingPlan.kind === 'sand_ai_primary' && !isStorageConfigured()) {
+    return { ok: false, status: 503, body: { ok: false, error: 'Engine unavailable' } };
+  }
   if (shouldRouteKlingDirectSourceElementsToFal({
     providerRoutingPlan,
     elementCount: Array.isArray(body.elements) ? body.elements.length : 0,
@@ -180,6 +184,7 @@ export function resolveTrustedPaidGenerateRouteContext(params: {
     providerRoutingPlan.kind === 'google_vertex_unavailable'
     || providerRoutingPlan.kind === 'luma_agents_unavailable'
     || providerRoutingPlan.kind === 'alibaba_model_studio_unavailable'
+    || providerRoutingPlan.kind === 'sand_ai_unavailable'
   ) {
     return { ok: false, status: 503, body: { ok: false,
       error: providerRoutingPlan.kind === 'luma_agents_unavailable' ? 'LUMA_MODE_UNAVAILABLE' : 'Engine unavailable',
@@ -431,6 +436,7 @@ export async function resolveGenerateRouteContext(params: {
     providerRoutingPlan.kind === 'google_vertex_unavailable'
     || providerRoutingPlan.kind === 'luma_agents_unavailable'
     || providerRoutingPlan.kind === 'alibaba_model_studio_unavailable'
+    || providerRoutingPlan.kind === 'sand_ai_unavailable'
   ) {
     return { ok: false, status: 503, body: { ok: false,
       error: providerRoutingPlan.kind === 'luma_agents_unavailable' ? 'LUMA_MODE_UNAVAILABLE' : 'Engine unavailable',

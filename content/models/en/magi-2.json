@@ -1,0 +1,433 @@
+{
+  "marketingName": "MAGI-2",
+  "versionLabel": "2",
+  "seo": {
+    "title": "MAGI-2 AI Video Generator · 1080p and Native Sound",
+    "description": "Plan 4–30-second 1080p videos with MAGI-2 by Sand AI. Direct the action and synchronized audio with a prompt, key frames or mixed media references.",
+    "image": "/assets/models/magi-2-harbor-bell.webp"
+  },
+  "overview": "Plan 4–30-second 1080p videos with MAGI-2 by Sand AI. Direct the action and synchronized audio with a prompt, key frames or mixed media references.",
+  "decision": {
+    "modelSlug": "magi-2",
+    "hero": {
+      "eyebrow": "AI video · Sand AI",
+      "title": "MAGI-2",
+      "subtitle": "Give the scene time to change.",
+      "subtitleHighlights": [
+        "Give the scene time to change."
+      ],
+      "paragraph": "Plan 4–30-second 1080p videos with MAGI-2 by Sand AI. Direct the action and synchronized audio with a prompt, key frames or mixed media references.",
+      "primaryCta": {
+        "label": "Open MAGI-2 in Create",
+        "href": "/app?engine=magi-2"
+      },
+      "secondaryCta": {
+        "label": "Explore the MAGI family",
+        "href": "/examples/magi"
+      },
+      "quickLinks": [
+        {
+          "label": "Prompt Lab",
+          "href": "#prompting"
+        },
+        {
+          "label": "Explore the MAGI family",
+          "href": "/examples/magi"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Editorial illustration created with ImageGen.",
+      "description": "A harbor engineer steadies the striker of a brass bell in a rain-soaked shipyard",
+      "renderLabel": "View illustration",
+      "badges": [
+        "4–30 seconds",
+        "1080p",
+        "Native audio"
+      ],
+      "altContext": "A harbor engineer steadies the striker of a brass bell in a rain-soaked shipyard"
+    },
+    "features": [
+      {
+        "title": "Run the sequence",
+        "body": "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p.",
+        "tone": "duration"
+      },
+      {
+        "title": "Let the sound carry a cut",
+        "body": "Write the timing of the bell, dialogue or ambient sound alongside the shot. Use the audio toggle for a silent delivery.",
+        "tone": "audio"
+      },
+      {
+        "title": "Assign a job to each reference",
+        "body": "Use up to 10 images, 5 videos and 5 audio clips in reference mode. Video and standalone audio each have a separate 30-second budget.",
+        "tone": "reference"
+      },
+      {
+        "title": "Lock the opening and closing compositions",
+        "body": "Start from one frame or supply a second to guide the ending. Use the separate references mode for mixed media.",
+        "tone": "continuity"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Best fit",
+        "body": "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p.",
+        "cta": {
+          "label": "Open MAGI-2 in Create",
+          "href": "/app?engine=magi-2"
+        }
+      },
+      {
+        "title": "MAGI gallery",
+        "body": "Browse the MAGI family and open the model page for its modes, limits and settings.",
+        "cta": {
+          "label": "Explore the MAGI family",
+          "href": "/examples/magi"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Run the sequence",
+        "body": "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p."
+      },
+      {
+        "title": "Lock the opening and closing compositions",
+        "body": "Start from one frame or supply a second to guide the ending. Use the separate references mode for mixed media."
+      },
+      {
+        "title": "Assign a job to each reference",
+        "body": "Use up to 10 images, 5 videos and 5 audio clips in reference mode. Video and standalone audio each have a separate 30-second budget."
+      },
+      {
+        "title": "Guide an edit from source footage",
+        "body": "Supply the clip and describe the change precisely. Name the parts of the scene you want to carry through to the new shot."
+      }
+    ],
+    "pricingCopy": {
+      "title": "MAGI-2 pricing",
+      "subtitle": "The current MaxVideoAI quote uses your selected duration and settings.",
+      "footnote": "Review the total in Create before you confirm the render.",
+      "ctaLabel": "Open MAGI-2 in Create",
+      "ctaHref": "/app?engine=magi-2"
+    },
+    "meta": {
+      "title": "MAGI-2 AI Video Generator · 1080p and Native Sound",
+      "description": "Plan 4–30-second 1080p videos with MAGI-2 by Sand AI. Direct the action and synchronized audio with a prompt, key frames or mixed media references."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "magi-2",
+    "variant": "video",
+    "heroAssetId": null,
+    "titleLines": [
+      "MAGI-2"
+    ],
+    "subtitle": "Give the scene time to change.",
+    "primaryLabel": "Open MAGI-2 in Create",
+    "byline": "AI video · Sand AI",
+    "overviewLabel": "Overview",
+    "detailsLabel": "Specifications",
+    "promptingLabel": "Prompt Lab",
+    "intro": "Plan 4–30-second 1080p videos with MAGI-2 by Sand AI. Direct the action and synchronized audio with a prompt, key frames or mixed media references.",
+    "caption": "Editorial illustration created with ImageGen.",
+    "proofLabel": "Scene direction",
+    "examplesLabel": "Explore the modes",
+    "pricingLabel": "Pricing",
+    "capabilities": {
+      "title": "Choose what leads the shot",
+      "intro": "Start with the input you can describe most precisely. Keep frame-controlled shots and reference sets in their dedicated modes.",
+      "diagramLabel": "Input, direction, output",
+      "items": [
+        {
+          "id": "create",
+          "label": "Text",
+          "title": "Run the sequence",
+          "body": "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p.",
+          "stages": [
+            "Brief",
+            "Timed action",
+            "Clip"
+          ],
+          "uses": [
+            "Establishing shot",
+            "Dialogue beat",
+            "Sound-led cut"
+          ],
+          "note": "Start with the input you can describe most precisely. Keep frame-controlled shots and reference sets in their dedicated modes.",
+          "actions": [
+            {
+              "mode": "t2v",
+              "label": "Open MAGI-2 in Create"
+            }
+          ]
+        },
+        {
+          "id": "frames",
+          "label": "Image frames",
+          "title": "Lock the opening and closing compositions",
+          "body": "Start from one frame or supply a second to guide the ending. Use the separate references mode for mixed media.",
+          "stages": [
+            "Source frames",
+            "Movement between frames",
+            "Guided shot"
+          ],
+          "uses": [
+            "Animate a still",
+            "Reveal the ending",
+            "Match framing"
+          ],
+          "note": "Start with the input you can describe most precisely. Keep frame-controlled shots and reference sets in their dedicated modes.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Open MAGI-2 in Create"
+            },
+            {
+              "mode": "fl2v",
+              "label": "Lock the opening and closing compositions"
+            }
+          ]
+        },
+        {
+          "id": "references",
+          "label": "References",
+          "title": "Assign a job to each reference",
+          "body": "Use up to 10 images, 5 videos and 5 audio clips in reference mode. Video and standalone audio each have a separate 30-second budget.",
+          "stages": [
+            "Reference files",
+            "Roles for each input",
+            "New clip"
+          ],
+          "uses": [
+            "Character",
+            "Camera movement",
+            "Sound cue"
+          ],
+          "note": "Choose a whole number of seconds from 4 to 30. Output is 1080p in six aspect ratios. Keep the two input duration budgets separate.",
+          "actions": [
+            {
+              "mode": "ref2v",
+              "label": "Open MAGI-2 in Create"
+            }
+          ]
+        },
+        {
+          "id": "modify",
+          "label": "Video edit",
+          "title": "Guide an edit from source footage",
+          "body": "Supply the clip and describe the change precisely. Name the parts of the scene you want to carry through to the new shot.",
+          "stages": [
+            "Source video",
+            "Targeted change",
+            "New clip"
+          ],
+          "uses": [
+            "Lighting revision",
+            "Location variation",
+            "Wardrobe change"
+          ],
+          "note": "Start with the input you can describe most precisely. Keep frame-controlled shots and reference sets in their dedicated modes.",
+          "actions": [
+            {
+              "mode": "v2v",
+              "label": "Open MAGI-2 in Create"
+            }
+          ]
+        }
+      ],
+      "controls": {
+        "title": "Output controls",
+        "body": "Choose a whole number of seconds from 4 to 30. Output is 1080p in six aspect ratios. Keep the two input duration budgets separate."
+      }
+    },
+    "alternatives": {
+      "title": "Compare another workflow",
+      "models": [
+        {
+          "slug": "seedance-2-5",
+          "reason": "Explore source-video continuation and draft workflows in Seedance 2.5."
+        }
+      ]
+    },
+    "providerCapabilities": {
+      "title": "Specifications",
+      "intro": "Choose a whole number of seconds from 4 to 30. Output is 1080p in six aspect ratios. Keep the two input duration budgets separate.",
+      "items": [
+        {
+          "title": "Run the sequence",
+          "body": "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p."
+        },
+        {
+          "title": "Let the sound carry a cut",
+          "body": "Write the timing of the bell, dialogue or ambient sound alongside the shot. Use the audio toggle for a silent delivery."
+        },
+        {
+          "title": "Assign a job to each reference",
+          "body": "Use up to 10 images, 5 videos and 5 audio clips in reference mode. Video and standalone audio each have a separate 30-second budget."
+        },
+        {
+          "title": "Lock the opening and closing compositions",
+          "body": "Start from one frame or supply a second to guide the ending. Use the separate references mode for mixed media."
+        }
+      ],
+      "source": {
+        "label": "Sand AI documentation",
+        "href": "https://platform.sand.ai/docs/ark-generations/"
+      }
+    },
+    "specsReviewedAt": "2026-12-10",
+    "promptAssistant": {
+      "title": "Work out the next beat with Milo",
+      "body": "Turn your opening image or sound cue into a short shot plan before you open Create.",
+      "action": "Open Milo"
+    },
+    "facts": [
+      {
+        "label": "Action",
+        "value": "4–30 seconds"
+      },
+      {
+        "label": "Delivery",
+        "value": "1080p"
+      },
+      {
+        "label": "Sound",
+        "value": "Native audio"
+      },
+      {
+        "label": "References",
+        "value": "Image, video, audio"
+      }
+    ]
+  },
+  "prompting": {
+    "modelSlug": "magi-2",
+    "section": {
+      "title": "Prompt Lab",
+      "intro": "Set up the signal before explaining what it changes. Give the sound and the next cut the same time cue.",
+      "tip": "When timing matters, anchor one visible action or sound break per beat.",
+      "guide": null,
+      "referencesTitle": "Plan the cue and reaction"
+    },
+    "tabs": [
+      {
+        "id": "scene-direction",
+        "label": "Scene direction",
+        "title": "Plan the cue and reaction",
+        "description": "Set up the signal before explaining what it changes. Give the sound and the next cut the same time cue.",
+        "copy": "A 24-second cinematic harbor scene at blue hour. 0–5s: a shipyard engineer in a brick-red coat holds the clapper of a brass warning bell. Rain ticks on the steel gantry and two gulls face into the wind. 5–10s: cut close as her boot sets against the grating and she swings once. The single low strike carries across the cut. 10–18s: track beside the far gate as it rises and warm work lights spill onto the pier. A dockhand under the gate turns toward the bell with a small nod. 18–24s: return to the engineer, holding the bell still as the last resonance dies into rain. Keep the same coat, bell and work-light direction across cuts. No music, text, logo or voice-over.",
+        "language": "en"
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "scene-direction",
+        "body": "When timing matters, anchor one visible action or sound break per beat."
+      }
+    ],
+    "globalPrinciples": [
+      "Write the timing of the bell, dialogue or ambient sound alongside the shot. Use the audio toggle for a silent delivery.",
+      "Use up to 10 images, 5 videos and 5 audio clips in reference mode. Video and standalone audio each have a separate 30-second budget.",
+      "Start from one frame or supply a second to guide the ending. Use the separate references mode for mixed media."
+    ],
+    "engineWhy": [
+      "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p."
+    ],
+    "demo": {
+      "title": "The harbor signal",
+      "promptLabel": "Production prompt",
+      "notes": [
+        "When timing matters, anchor one visible action or sound break per beat."
+      ],
+      "summary": {
+        "subject": "Harbor engineer",
+        "action": "A bell strike opens the gate",
+        "camera": "Close-up, track and return",
+        "style": "Rain-soaked shipyard at dusk",
+        "output": "24 s · 1080p · 16:9"
+      },
+      "presentationOverrides": {
+        "modeLabel": "Text to video",
+        "outputLabel": "24 s · 1080p · 16:9",
+        "duration": "24 s",
+        "aspectRatio": "16:9",
+        "audioChipMode": "supported",
+        "audioChipLabel": null,
+        "altContext": "A harbor engineer steadies the striker of a brass bell in a rain-soaked shipyard"
+      },
+      "prompt": "A 24-second cinematic harbor scene at blue hour. 0–5s: a shipyard engineer in a brick-red coat holds the clapper of a brass warning bell. Rain ticks on the steel gantry and two gulls face into the wind. 5–10s: cut close as her boot sets against the grating and she swings once. The single low strike carries across the cut. 10–18s: track beside the far gate as it rises and warm work lights spill onto the pier. A dockhand under the gate turns toward the bell with a small nod. 18–24s: return to the engineer, holding the bell still as the last resonance dies into rain. Keep the same coat, bell and work-light direction across cuts. No music, text, logo or voice-over."
+    },
+    "imageExamples": null
+  },
+  "examples": {
+    "modelSlug": "magi-2",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "MAGI gallery",
+      "intro": "Reviewed MAGI-2 films will appear in the family gallery as they are published.",
+      "defaultCtaLabel": "Explore the MAGI family",
+      "recreateLabel": null
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "All"
+      },
+      {
+        "id": "cinematic",
+        "label": "Cinematic"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "story",
+        "icon": "sparkles",
+        "title": "Story",
+        "body": "Watch whether the cue changes the scene."
+      },
+      {
+        "id": "motion",
+        "icon": "zap",
+        "title": "Movement",
+        "body": "Check contact and camera motion."
+      },
+      {
+        "id": "continuity",
+        "icon": "users",
+        "title": "Continuity",
+        "body": "Review faces, wardrobe and matching props."
+      },
+      {
+        "id": "sound",
+        "icon": "audio",
+        "title": "Sound",
+        "body": "Listen for the cue and its decay."
+      },
+      {
+        "id": "delivery",
+        "icon": "maximize",
+        "title": "Delivery",
+        "body": "Verify the final duration and framing."
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "assetTitles": [
+        {
+          "id": "magi-2-harbor-bell",
+          "title": "A harbor engineer steadies the striker of a brass bell in a rain-soaked shipyard"
+        }
+      ],
+      "gallery": {
+        "navLabel": "MAGI gallery",
+        "title": "MAGI gallery",
+        "intro": "Browse the MAGI family and open the model page for its modes, limits and settings.",
+        "linkLabel": "Explore the MAGI family"
+      },
+      "provenance": "Editorial illustration created with ImageGen.",
+      "panels": []
+    }
+  }
+}

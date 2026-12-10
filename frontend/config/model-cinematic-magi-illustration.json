@@ -1,0 +1,16 @@
+{
+  "id": "magi-2-harbor-bell",
+  "modelSlug": "magi-2",
+  "generator": "ImageGen",
+  "prompt": "Use case: ads-marketing. Create a striking 16:9 horizontal cinematic editorial still for the hero of the MaxVideoAI MAGI-2 video model page. It will introduce a model that generates long scenes with sound, as an explicitly attributed illustration. At blue hour at the entrance of a tidal shipyard, a weathered woman harbor engineer in a brick-red waxed cotton coat steadies the short striker of an enormous suspended brass warning bell. Capture the precise suspended instant before first contact, face in three-quarter profile on the right, a hand gripping the visible handle, weight on the forward boot. A wet steel gantry recedes to an industrial gate and distant narrow lines of warm work lights. Two gulls on the gantry have just turned toward her. Physical scale, restraint and an imminent sound make the frame memorable. Natural grain, blue ink shadows, tarnished metal, drizzle visible in backlight, only modest rain sheen, matte 35mm cinematography with warm practical light on face and bell. The left 45 percent is a naturally darker open part of the shipyard with very low contrast for a white HTML title and description. Keep the woman and core rim of the bell inside the central 55 percent as much as possible so a portrait crop remains meaningful. Real anatomy, physically plausible ropes and rigging, restrained color. Full bleed landscape, no readable lettering, no typography, logos, border, watermarks or UI. Output one image.",
+  "original": {
+    "url": "/assets/models/magi-2-harbor-bell.webp",
+    "sha256": "5ece637769c9ef1f0ba97273bf40da0dd7e417d7668e7779465bf577e0235d6d",
+    "width": 1600,
+    "height": 901
+  },
+  "familyCover": {
+    "prompt": "Use case: ads-marketing. Create one 16:9 landscape editorial cover for a collection of AI video models called MAGI. A tactile large-scale stop-motion film set, seen from track level at late afternoon: a tiny ivory funicular car descends on a handmade coastal cliff of layered torn paper, toward a station gate that a miniature signal keeper is opening with a little amber lantern. Their dark plum felt coat and the funicular's nose appear close enough to make the approaching meeting legible. The distant slate-blue sea is made of gently folded paper and the sun catches flecks of sand in the glue. Warm apricot sky, ochre, ivory, faded indigo. Visible practical miniature craftsmanship with controlled shallow depth, like a film production still photographed with a macro lens, a credible physical gate and cables. Compose the track as a sweeping diagonal leading into the center, with the station and car both inside the central crop. Give the left shoulder breathing room and avoid dense edge detail. No text, letters, logos, labels, border, watermarks or UI. Distinct from live-action photography. Output a single complete illustration.",
+    "url": "/assets/models/magi-family-paper-funicular.webp"
+  }
+}

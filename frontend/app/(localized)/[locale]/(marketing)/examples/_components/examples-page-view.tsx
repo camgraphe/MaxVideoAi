@@ -11,6 +11,7 @@ import type { ExampleSort, listExamplesPage } from '@/server/videos';
 import type { ExamplesModelLink } from '../_lib/examples-page-data';
 import type { ExamplesNextStepLink } from '../_lib/examples-page-copy';
 import type { EngineFilterOption } from '../_lib/examples-route-utils';
+import type { ExampleModelLanding } from '@/lib/examples/modelLandingTypes';
 import { ExamplesEngineFilterNav } from './examples-engine-filter-nav';
 import { ExamplesJsonLdScripts } from './examples-jsonld-scripts';
 import {
@@ -58,6 +59,7 @@ type ExamplesPageViewProps = {
   heroSubtitle: string;
   heroTitle: string;
   heroLink?: ExampleHeroLink;
+  familyCover?: ExampleModelLanding['cover'];
   initialDesktopBatch: number;
   initialExamples: ExampleGalleryVideo[];
   priceSlots?: Record<string, ReactNode>;
@@ -150,6 +152,7 @@ export function ExamplesPageView({
   modelLandingSections,
   modelLandingGuideTitle,
   modelLandingLabel,
+  familyCover,
   modelLandingSummary,
   modelLinks,
   modelPagesLabel,
@@ -246,7 +249,7 @@ export function ExamplesPageView({
             ) : null}
 
             {isModelLanding && heroBody && modelLandingLabel ? (
-              <ExamplesFamilyIntro body={heroBody} label={modelLandingLabel} locale={locale} title={modelLandingGuideTitle} />
+              <ExamplesFamilyIntro body={heroBody} label={modelLandingLabel} locale={locale} title={modelLandingGuideTitle} cover={currentPage === 1 ? familyCover : undefined} />
             ) : null}
 
             {isModelLanding && currentPage === 1 && sort === 'playlist' ? (

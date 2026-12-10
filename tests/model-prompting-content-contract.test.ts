@@ -73,13 +73,13 @@ function valueAtPath(value: unknown, objectPath: string): unknown {
   }, value);
 }
 
-test('all 67 normal-template model documents expose strict prompting content in every locale', () => {
+test('all 68 normal-template model documents expose strict prompting content in every locale', () => {
   const expectedFiles = listModelPageTemplateSlugs().map((slug) => `${slug}.json`).sort();
   const completeInventory = [
     ...expectedFiles,
     ...listPrelaunchModelPageTemplateSlugs().map((slug) => `${slug}.json`),
   ].sort();
-  assert.equal(expectedFiles.length, 67);
+  assert.equal(expectedFiles.length, 68);
   for (const slug of ['happywan', 'happywan-prime']) assert.ok(expectedFiles.includes(`${slug}.json`));
   for (const locale of LOCALES) {
     assert.deepEqual(files(locale), completeInventory, `${locale} model inventory`);

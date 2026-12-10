@@ -11,6 +11,7 @@ const readJson = async file => JSON.parse(await readFile(file, 'utf8'));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const originals = [
   await readJson(path.join(root, 'config/model-cinematic-flash-hero.json')),
+  await readJson(path.join(root, 'config/model-cinematic-magi-illustration.json')),
   ...(await readJson(path.join(root, 'config/seedream-editorial-images.json'))),
   ...(await readJson(path.join(root, 'config/model-cinematic-start-frames.json'))),
   ...(await readJson(path.join(root, 'config/model-cinematic-public-proofs.json'))).filter(asset => asset.placement !== 'examples-only'),
@@ -21,6 +22,7 @@ const originals = [
 const profile = {
   version: 2, format: 'avif', quality: 40, effort: 6, desktopWidths: [960, 1600, 2560],
   mobile: {
+    'magi-2-harbor-bell': { widths: [480, 720], aspect: .8, position: .94 },
     '55-above-the-clouds': { widths: [480, 720], aspect: .5, position: .45 },
     'midnight-run': { widths: [640, 1280], aspect: 16 / 9, position: 1 },
     'sd25-hero': { widths: [640, 1280], aspect: 16 / 9, position: 0.5 },

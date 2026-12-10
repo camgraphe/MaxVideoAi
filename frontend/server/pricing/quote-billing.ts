@@ -1,3 +1,4 @@
+import { MAGI_2_ID } from '@/lib/magi-2';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
@@ -124,7 +125,8 @@ export async function computeCanonicalBillingSnapshot(
   const requiresGpt26Tariff = isGptImage26EngineId(context.engine.id);
   const requiresNewSeedreamTariff = isNewSeedreamEngineId(context.engine.id);
   const requiresHappyWanTariff = isHappyWanEngineId(context.engine.id);
-  if (requiresHappyWanTariff || requiresKlingImageV4Tariff || requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresNanoBanana3Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode()) {
+  const requiresMagiTariff = context.engine.id === MAGI_2_ID;
+  if (requiresMagiTariff || requiresHappyWanTariff || requiresKlingImageV4Tariff || requiresSeedance4kTariff || requiresSeedanceFlashTariff || requiresNewSeedreamTariff || requiresGpt26Tariff || requiresKlingV4Tariff || requiresNano21Tariff || requiresNanoBanana3Tariff || requiresOperationTariff || requiresEditTariff || context.workflowStep || dependencies.loadCustomerTariffState || dependencies.loadCustomerTariffQuoteState || customerTariffsEnabledByCode()) {
     const selector = buildManualTariffScenario(context, billingFacts.facts).selector;
     const tariffState = await (dependencies.loadCustomerTariffState
       ? dependencies.loadCustomerTariffState()
@@ -162,6 +164,7 @@ export async function computeCanonicalBillingSnapshot(
       });
     }
   }
+  if (requiresMagiTariff) throw new CustomerTariffUnavailableError('An active MAGI-2 customer tariff is required.');
   if (requiresHappyWanTariff) throw new CustomerTariffUnavailableError('An active HappyWan customer tariff is required.');
   if (requiresKlingImageV4Tariff) throw new CustomerTariffUnavailableError('An active reviewed Kling Image 4.0 customer tariff is required.');
   if (requiresNewSeedreamTariff) throw new CustomerTariffUnavailableError('An active reviewed Seedream customer tariff is required.');

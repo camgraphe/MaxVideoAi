@@ -8,6 +8,7 @@ import { JSDOM } from 'jsdom';
 import seedreamRecords from '../frontend/config/seedream-editorial-images.json';
 import createMedia from '../frontend/config/model-cinematic-create-media.json';
 import flashHero from '../frontend/config/model-cinematic-flash-hero.json';
+import magiIllustration from '../frontend/config/model-cinematic-magi-illustration.json';
 import finalMedia from '../frontend/config/model-cinematic-final-media.json';
 import startFrames from '../frontend/config/model-cinematic-start-frames.json';
 import publicProofs from '../frontend/config/model-cinematic-public-proofs.json';
@@ -340,7 +341,7 @@ test('originals and displays retain measured geometry, immutable hashes and real
 });
 
 test('responsive cinematic hero displays retain their exact sources and immutable geometry', async () => {
-  const originals = [flashHero, ...parseSeedreamEditorialImages(seedreamRecords), ...startFrames,
+  const originals = [flashHero, magiIllustration, ...parseSeedreamEditorialImages(seedreamRecords), ...startFrames,
     ...publicProofs, ...klingEditorialImages, ...nanoBanana3EditorialImages];
   for (const asset of heroDisplays.assets) {
     assert.equal(asset.originalSha256, originals.find(original => original.id === asset.id)?.original.sha256);

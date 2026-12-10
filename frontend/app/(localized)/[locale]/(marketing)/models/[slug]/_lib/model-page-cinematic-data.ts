@@ -3,6 +3,7 @@ import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import { buildCinematicCapabilities, type CinematicCapabilities } from './model-page-capabilities';
 import workspacePreviews from '@/config/model-cinematic-workspace-previews.json';
 import draftIllustration from '@/config/model-draft-workflow-illustration.json';
+import magiIllustration from '@/config/model-cinematic-magi-illustration.json';
 import { locales, type AppLocale } from '@/i18n/locales';
 import type { ModelEditorialImage } from './model-page-editorial-images';
 import type { ModelExamplesContent } from './model-page-examples-content';
@@ -178,7 +179,15 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
     return { ...asset, creation: { href, refineHref: `${href}&assistant=milo&refine=example`, quoteInput: preset.quoteInput,
       locale, isStartFrame: content.variant === 'video' } };
   });
-  const hero = assets.find(asset => asset.id === content.heroAssetId);
+  const illustrationTitle = hasTextHero && content.modelSlug === magiIllustration.modelSlug
+    ? examples.cinematic.assetTitles?.find(item => item.id === magiIllustration.id)?.title
+    : undefined;
+  const illustration: CinematicAsset | undefined = illustrationTitle ? {
+    id: magiIllustration.id, title: illustrationTitle, prompt: magiIllustration.prompt,
+    original: magiIllustration.original, display: magiIllustration.original, metadataLabel: content.caption,
+    illustrative: true, promptLanguage: 'en',
+  } : undefined;
+  const hero = assets.find(asset => asset.id === content.heroAssetId) ?? illustration;
   const { imageBriefs: briefCopy, imageGallery: imageGalleryCopy, panels: authoredPanels } = examples.cinematic;
   if (media && activeReview) {
     for (const asset of activeReview.assets) {

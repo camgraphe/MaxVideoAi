@@ -7,6 +7,7 @@ import { fetchEngineAverageDurations } from '@/server/generate-metrics';
 import { loadAppEngineScoreMap, loadAppEngineScoreReviewMap } from '@/server/engine-scores';
 import { customerEngineCatalogEntry } from '@/lib/customer-engine-catalog';
 import { getBaseEnginesByCategory } from '@/lib/engines';
+import { projectSandAiAvailability } from '@/server/engine-configuration-projection';
 import { resolveLaunchCanaryRequestContext } from '@/server/model-launch-canary-request';
 import { createAgentGenerationExecutabilityEnvironment, resolveAgentGenerationModeExecutability } from '@/server/agent-runtime/model-executability';
 import { projectSeedance25ModeAvailability } from '@/server/engine-mode-availability';
@@ -114,7 +115,7 @@ export function createEnginesGetHandler(
       );
     } catch (error) {
       console.error('[api/engines] failed to load configured engines, falling back to base registry', error);
-      const payload = getBaseEnginesByCategory(category).map((engine) => ({
+      const payload = getBaseEnginesByCategory(category).map(projectSandAiAvailability).map((engine) => ({
         ...customerEngineCatalogEntry(projectSeedance25ModeAvailability(isMinimaxH3MaxEngineId(engine.id)
           ? workspaceModeProjection(engine, engine.modes.filter(isMinimaxH3MaxRuntimeModeAvailable) as Mode[])
           : isKling3TurboEngineId(engine.id)

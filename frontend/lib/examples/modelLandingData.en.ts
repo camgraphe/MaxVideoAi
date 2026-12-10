@@ -115,6 +115,28 @@ export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
       },
     ],
   },
+  magi: {
+    "heroTitle": "MAGI video models and examples",
+    "metaTitle": "MAGI video models and examples",
+    "metaDescription": "Explore MAGI-2 and its settings for motion, framing and sound.",
+    "heroLink": {
+      "label": "View MAGI-2 specifications",
+      "href": "/models/magi-2"
+    },
+    "subtitle": "Plan 4–30-second 1080p videos with MAGI-2 by Sand AI. Direct the action and synchronized audio with a prompt, key frames or mixed media references.",
+    "intro": "Explore MAGI-2 and its settings for motion, framing and sound.",
+    "promptPatterns": "Give each reference a role. Keep first and last frame requests separate from mixed media.",
+    "strengthsLimits": "Choose a whole number of seconds from 4 to 30. Output is 1080p in six aspect ratios. Keep the two input duration budgets separate.",
+    "pricingNotes": "Review the total in Create before you confirm the render.",
+    "coverAlt": "Paper funicular approaching a cliffside station in a handmade set",
+    "coverCaption": "Editorial illustration created with ImageGen.",
+    "faq": [
+      {
+        "question": "Which MAGI model is covered here?",
+        "answer": "The family currently presents MAGI-2, the Sand AI model for a scene of up to 30 seconds with native sound."
+      }
+    ]
+  },
   happywan: {
     metaTitle: 'HappyWan & HappyWan Prime Video Examples',
     metaDescription: 'Explore HappyWan and HappyWan Prime video examples. Open a clip for the exact model, prompt, settings and current price estimate.',
