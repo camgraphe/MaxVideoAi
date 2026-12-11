@@ -5,8 +5,17 @@ import fluxVisuals from '@/config/model-flux-workflow-visuals.json';
 import klingVisuals from '@/config/model-kling-v4-workflow-visuals.json';
 import illustrations from '@/config/model-capability-illustrations.json';
 import { getCapabilityDemoMedia } from './model-page-capability-demo-media';
+import { getCinematicIllustration } from './model-page-cinematic-illustrations';
 
 const text = z.string().trim().min(1);
+const illustrationCopy = z.object({
+  layout: z.enum(['stills', 'references', 'reveal']),
+  frames: z.array(z.object({ id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), alt: text }).strict()).min(1).max(3),
+  credit: text,
+}).strict()
+  .refine(value => value.layout !== 'reveal' || value.frames.length === 2, 'An image comparison needs two frames')
+  .refine(value => value.layout !== 'references' || value.frames.length === 3, 'A reference scene needs two inputs and an intended frame')
+  .refine(value => new Set(value.frames.map(frame => frame.id)).size === value.frames.length, 'Each frame needs its own illustration');
 const visualCopy = z.object({
   labels: z.array(text).min(1).max(10),
   caption: text,
@@ -14,9 +23,11 @@ const visualCopy = z.object({
   promptNote: text.optional(),
   filmLinkLabel: text.optional(),
   storyboard: z.object({ title: text, frameLabel: text, workflowLink: text, promptNote: text }).strict().optional(),
-}).strict();
+  illustration: illustrationCopy.optional(),
+}).strict().refine(value => !value.illustration || value.illustration.frames.length === value.labels.length,
+  'Each illustration needs a localized label');
 type Still = { url: string; width: number; height: number };
-type CapabilityVisual = z.infer<typeof visualCopy> & {
+export type CapabilityVisual = z.infer<typeof visualCopy> & {
   images: string[];
   video?: string;
   poster?: string;
@@ -42,12 +53,13 @@ export const cinematicCapabilitiesSchema = z.object({
       caption: text, sourceLabels: z.array(text).min(1).max(3), resultLabel: text, textExampleLabel: text.optional(),
       continuation: z.object({ previewLabel: text, resetLabel: text }).strict().optional(),
     }).strict().optional(),
-  }).strict()).min(3).max(4),
+  }).strict()).min(3).max(5),
   controls: z.object({ title: text, body: text }).strict(),
   handoff: z.object({ title: text, body: text, actions: z.array(action).length(2) }).strict().optional(),
 }).strict()
   .refine(copy => new Set(copy.items.map(item => item.id)).size === copy.items.length, 'Unique workflow sections')
-  .refine(copy => copy.items.every(item => Boolean(item.demonstration) === Boolean(copy.items[0].demonstration)), 'Every demonstrated mode needs reviewed media')
+  .refine(copy => !copy.items.some(item => item.demonstration) || copy.items.every(item => item.demonstration || item.visual?.illustration),
+    'Every demonstrated mode needs reviewed media or an illustration')
   .refine(copy => copy.items.every(item => !item.demonstration || (item.id === 'extend') === Boolean(item.demonstration.continuation)),
     'Only the continuation demonstration has filmstrip controls');
 
@@ -71,6 +83,16 @@ export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabil
     const mode = item.proof?.kind === 'create' ? 'ref2v' : item.proof?.kind === 'modify' ? 'v2v' : 'extend';
     const href = item.proof ? destination({ label: item.label, mode }).href + `&videoPrompt=capability-${item.id}` : undefined;
     let visual: CapabilityVisual | undefined;
+    if (item.visual?.illustration) {
+      const { frames, layout } = item.visual.illustration;
+      const stills = frames.map(({ id }) => getCinematicIllustration(model, id));
+      const [before, after] = stills;
+      if (layout === 'reveal' && (before.width !== after.width || before.height !== after.height)) {
+        throw new Error(`Comparison images must share a frame size: ${model}/${item.id}`);
+      }
+      visual = { ...item.visual, images: stills.map(still => still.url),
+        stillSize: { width: before.width, height: before.height }, reveal: layout === 'reveal' ? { before, after } : undefined };
+    }
     if (item.visual && model === fluxVisuals.modelSlug) {
       const source = item.id === 'text' || item.id === 'image' || item.id === 'endpoints' || item.id === 'keyframes'
         ? fluxVisuals[item.id] : undefined;

@@ -136,15 +136,15 @@
     "examplesLabel": "Choisir un mode",
     "pricingLabel": "Tarifs",
     "capabilities": {
-      "title": "Choisissez ce qui guide la scène",
-      "intro": "Partez de l’entrée que vous pouvez préciser le mieux. Chaque mode vous donne des contrôles adaptés à vos images ou à vos références.",
-      "diagramLabel": "Entrée, mise en scène, résultat",
+      "title": "Cinq façons de guider un plan",
+      "intro": "Choisissez ce que vous voulez fournir au départ et ce que le modèle doit construire ou modifier.",
+      "diagramLabel": "Conseils pour ce mode",
       "items": [
         {
           "id": "create",
           "label": "Texte",
-          "title": "Donnez une progression au plan",
-          "body": "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p.",
+          "title": "Écrivez le moment décisif",
+          "body": "Une projectionniste hésite à arrêter la dernière séance. Décrivez le geste, le cadre et le son du projecteur pour donner une progression au plan.",
           "stages": [
             "Brief",
             "Action dans le temps",
@@ -155,19 +155,79 @@
             "Réplique",
             "Coupe sonore"
           ],
-          "note": "Partez de l’entrée que vous pouvez préciser le mieux. Chaque mode vous donne des contrôles adaptés à vos images ou à vos références.",
+          "note": "Le texte suffit pour préparer la scène. Indiquez comment le geste évolue.",
           "actions": [
             {
               "mode": "t2v",
-              "label": "Ouvrir MAGI-2 dans Create"
+              "label": "Créer depuis un texte"
             }
-          ]
+          ],
+          "visual": {
+            "labels": [
+              "Cadrage envisagé"
+            ],
+            "caption": "La pellicule tendue entre ses mains donne au plan son moment de suspension.",
+            "illustration": {
+              "layout": "stills",
+              "frames": [
+                {
+                  "id": "magi-text-projection",
+                  "alt": "Une projectionniste tient une boucle de pellicule au-dessus des rangées de fauteuils vides."
+                }
+              ],
+              "credit": "Maquette ImageGen"
+            }
+          }
+        },
+        {
+          "id": "image",
+          "label": "Image de départ",
+          "title": "Animez un détail du premier cadre",
+          "body": "Donnez le premier cadre en entrée. Demandez ensuite que le vent soulève l’écharpe et que la femme la suive du regard.",
+          "stages": [
+            "Image initiale",
+            "Geste et mouvement",
+            "Clip"
+          ],
+          "uses": [
+            "Garder le cadrage",
+            "Animer le tissu",
+            "Diriger le regard"
+          ],
+          "note": "L’image fournie sert de premier cadre. Le prompt décrit ce qui se passe ensuite.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Animer une image"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Image de départ",
+              "Mouvement envisagé"
+            ],
+            "caption": "Le cadrage reste fixe. Le tissu et le regard relient les deux instants.",
+            "illustration": {
+              "layout": "stills",
+              "frames": [
+                {
+                  "id": "magi-image-scarf-source",
+                  "alt": "Une femme en veste rouge tient une écharpe jaune sur ses genoux dans une laverie turquoise."
+                },
+                {
+                  "id": "magi-image-scarf-intent",
+                  "alt": "La femme tourne la tête vers l’extrémité de l’écharpe jaune soulevée par le vent."
+                }
+              ],
+              "credit": "Maquette ImageGen"
+            }
+          }
         },
         {
           "id": "frames",
-          "label": "Images de départ et de fin",
-          "title": "Fixez le cadre au départ et à l’arrivée",
-          "body": "Partez d’une image ou ajoutez une image de fin. Utilisez le mode références pour combiner plusieurs médias.",
+          "label": "Départ et fin",
+          "title": "Fixez les deux extrémités du plan",
+          "body": "La porte jaune est fermée au départ. Le dernier cadre dévoile une serre dans le même axe. Décrivez le geste qui relie ces deux images.",
           "stages": [
             "Images de départ et de fin",
             "Mouvement",
@@ -178,23 +238,40 @@
             "Préparer une révélation",
             "Raccorder les cadres"
           ],
-          "note": "Partez de l’entrée que vous pouvez préciser le mieux. Chaque mode vous donne des contrôles adaptés à vos images ou à vos références.",
+          "note": "Fournissez les deux images et décrivez la transition entre elles.",
           "actions": [
             {
-              "mode": "i2v",
-              "label": "Ouvrir MAGI-2 dans Create"
-            },
-            {
               "mode": "fl2v",
-              "label": "Fixez le cadre au départ et à l’arrivée"
+              "label": "Utiliser deux images"
             }
-          ]
+          ],
+          "visual": {
+            "labels": [
+              "Image de départ",
+              "Image de fin"
+            ],
+            "caption": "La jardinière fait coulisser la porte. La serre apparaît dans le même cadre.",
+            "illustration": {
+              "layout": "stills",
+              "frames": [
+                {
+                  "id": "magi-frames-greenhouse-start",
+                  "alt": "Une jardinière saisit la poignée d’une porte coulissante jaune fermée."
+                },
+                {
+                  "id": "magi-frames-greenhouse-end",
+                  "alt": "La porte ouverte dévoile des fougères et des dahlias derrière la jardinière."
+                }
+              ],
+              "credit": "Maquette ImageGen"
+            }
+          }
         },
         {
           "id": "references",
           "label": "Références",
           "title": "Donnez un rôle à chaque référence",
-          "body": "En mode références, combinez jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos et les fichiers audio ont chacun un total de 30 secondes.",
+          "body": "Le portrait guide l’identité et le costume. La piscine vide guide le décor. Le prompt place la tromboniste dans le bassin et décrit sa réaction au premier écho.",
           "stages": [
             "Médias de référence",
             "Rôle de chaque média",
@@ -205,19 +282,45 @@
             "Mouvement de caméra",
             "Signal sonore"
           ],
-          "note": "Choisissez une durée entière de 4 à 30 secondes. Le modèle livre en 1080p et propose six formats d’image. Les durées des références vidéo et audio se comptent séparément.",
+          "note": "Jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les références vidéo et audio ont chacune un total de 30 secondes.",
           "actions": [
             {
               "mode": "ref2v",
-              "label": "Ouvrir MAGI-2 dans Create"
+              "label": "Créer avec des références"
             }
-          ]
+          ],
+          "visual": {
+            "labels": [
+              "Personnage",
+              "Décor",
+              "Plan envisagé"
+            ],
+            "caption": "Deux images guident ce plan imaginé, chacune avec un rôle précis.",
+            "illustration": {
+              "layout": "references",
+              "frames": [
+                {
+                  "id": "magi-reference-trombonist",
+                  "alt": "Portrait de la tromboniste en manteau ocre avec son instrument."
+                },
+                {
+                  "id": "magi-reference-pool",
+                  "alt": "Un bassin vide aux carreaux verts, éclairé par les grandes fenêtres latérales."
+                },
+                {
+                  "id": "magi-reference-scene",
+                  "alt": "La tromboniste se tient dans le bassin vide et écoute la résonance."
+                }
+              ],
+              "credit": "Maquette ImageGen"
+            }
+          }
         },
         {
           "id": "modify",
           "label": "Retouche vidéo",
-          "title": "Guidez une retouche à partir d’une vidéo",
-          "body": "Ajoutez le clip et décrivez précisément ce qui doit bouger ou changer. Nommez les éléments qui doivent se retrouver dans le nouveau plan.",
+          "title": "Changez la couleur du vélo",
+          "body": "Partez d’un clip. Demandez un cadre de vélo rouge et indiquez que la fleuriste, le bouquet et le cadrage doivent rester les mêmes.",
           "stages": [
             "Vidéo source",
             "Retouche ciblée",
@@ -228,13 +331,34 @@
             "Variation de lieu",
             "Changement de tenue"
           ],
-          "note": "Partez de l’entrée que vous pouvez préciser le mieux. Chaque mode vous donne des contrôles adaptés à vos images ou à vos références.",
+          "note": "Décrivez le changement et les éléments qui doivent rester cohérents pendant tout le clip.",
           "actions": [
             {
               "mode": "v2v",
-              "label": "Ouvrir MAGI-2 dans Create"
+              "label": "Retoucher une vidéo"
             }
-          ]
+          ],
+          "visual": {
+            "labels": [
+              "Avant",
+              "Retouche envisagée"
+            ],
+            "caption": "Le cadre du vélo passe du vert au rouge. Faites glisser le curseur pour comparer.",
+            "illustration": {
+              "layout": "reveal",
+              "frames": [
+                {
+                  "id": "magi-edit-bicycle-before",
+                  "alt": "Une fleuriste attend derrière un vélo vert chargé de fleurs sous des arcades."
+                },
+                {
+                  "id": "magi-edit-bicycle-after",
+                  "alt": "Le même vélo chargé de fleurs a un cadre rouge vermillon."
+                }
+              ],
+              "credit": "Maquette ImageGen"
+            }
+          }
         }
       ],
       "controls": {
@@ -306,29 +430,29 @@
     "modelSlug": "magi-2",
     "section": {
       "title": "Atelier de prompts",
-      "intro": "Installez le signal avant de raconter ce qu’il déclenche. Donnez le même repère temporel au son et à la coupe suivante.",
-      "tip": "Si le timing compte, donnez à chaque moment une action visible ou une rupture sonore.",
+      "intro": "Écrivez le plan en quatre temps. Pour chacun, donnez un geste à voir ou un son à entendre.",
+      "tip": "Le bruit du balai pose la scène. Le clic du loquet annonce la remise du pain.",
       "guide": null,
-      "referencesTitle": "Préparer le signal et la réaction"
+      "referencesTitle": "Décomposer le plan"
     },
     "tabs": [
       {
         "id": "scene-direction",
         "label": "Mise en scène",
-        "title": "Préparer le signal et la réaction",
-        "description": "Installez le signal avant de raconter ce qu’il déclenche. Donnez le même repère temporel au son et à la coupe suivante.",
-        "copy": "A 24-second cinematic harbor scene at blue hour. 0–5s: a shipyard engineer in a brick-red coat holds the clapper of a brass warning bell. Rain ticks on the steel gantry and two gulls face into the wind. 5–10s: cut close as her boot sets against the grating and she swings once. The single low strike carries across the cut. 10–18s: track beside the far gate as it rises and warm work lights spill onto the pier. A dockhand under the gate turns toward the bell with a small nod. 18–24s: return to the engineer, holding the bell still as the last resonance dies into rain. Keep the same coat, bell and work-light direction across cuts. No music, text, logo or voice-over.",
+        "title": "Le dernier pain",
+        "description": "Une balayeuse interrompt sa tournée devant le dernier guichet éclairé. Le boulanger lui tend le dernier pain.",
+        "copy": "Make a 24-second live-action 16:9 winter scene at the side window of a neighborhood bakery, as the street wakes before dawn. The original baker has short graying hair, a white apron and flour on one bent knuckle. The street sweeper has a close cropped hairstyle, one gold stud, an indigo work coat and a broom with worn bristles. Preserve the loaf, hands, wardrobe and direction of light across the cuts.\n\n0–5s. Start outside at curb height. The broom brushes the wet slate twice. She stops at the warm slit of light in the bakery window and turns her head. Light traffic is distant and the shop is nearly silent.\n\n5–12s. Cut to the baker wrapping the last round loaf in plain kraft paper. He nudges open the side window with his forearm. The latch clicks just before we see her leaning in. Keep his elbow and the paper clear in frame.\n\n12–19s. Hold a low eye-level two-shot across the sill. The baker passes the loaf and waits until her hand takes the weight before letting go. He says softly in natural English, “Still warm.” She meets his eyes for a beat, her other hand still on the broom.\n\n19–24s. Follow her two steps as she tucks the loaf under her arm and returns to the street. End on the sound of one sweep as the baker lowers the lamp. Cool violet pavement, old deep green tile and one amber practical. Keep the delivery understated. Use natural paper, bristles, a latch and one clear line of dialogue. No music, subtitles or visible shop lettering.",
         "language": "en"
       }
     ],
     "tabNotes": [
       {
         "tabId": "scene-direction",
-        "body": "Si le timing compte, donnez à chaque moment une action visible ou une rupture sonore."
+        "body": "Le bruit du balai pose la scène. Le clic du loquet annonce la remise du pain."
       }
     ],
     "globalPrinciples": [
-      "Indiquez à quel moment la cloche, une réplique ou l’ambiance doit prendre le relais. Vous pouvez couper la génération du son.",
+      "Le bruit du balai pose la scène. Le clic du loquet annonce la remise du pain.",
       "En mode références, combinez jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos et les fichiers audio ont chacun un total de 30 secondes.",
       "Partez d’une image ou ajoutez une image de fin. Utilisez le mode références pour combiner plusieurs médias."
     ],
@@ -336,16 +460,16 @@
       "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p."
     ],
     "demo": {
-      "title": "Le signal du port",
-      "promptLabel": "Prompt de réalisation",
+      "title": "Le dernier pain",
+      "promptLabel": "Lire le prompt de réalisation",
       "notes": [
-        "Si le timing compte, donnez à chaque moment une action visible ou une rupture sonore."
+        "Le bruit du balai pose la scène. Le clic du loquet annonce la remise du pain."
       ],
       "summary": {
-        "subject": "Ingénieure du port",
-        "action": "Un coup de cloche déclenche l’ouverture",
-        "camera": "Gros plan, travelling et retour",
-        "style": "Chantier naval sous la pluie au crépuscule",
+        "subject": "Un boulanger et une balayeuse",
+        "action": "Un pain chaud passe par le guichet",
+        "camera": "Le trottoir, les mains, puis le départ",
+        "style": "Une boulangerie de quartier avant l’aube",
         "output": "24 s · 1080p · 16:9"
       },
       "presentationOverrides": {
@@ -355,11 +479,38 @@
         "aspectRatio": "16:9",
         "audioChipMode": "supported",
         "audioChipLabel": null,
-        "altContext": "Dans un chantier naval sous la pluie, une ingénieure retient le battant d’une cloche en laiton"
+        "altContext": "Avant l’aube, un boulanger passe un pain chaud à une balayeuse par un guichet éclairé."
       },
-      "prompt": "A 24-second cinematic harbor scene at blue hour. 0–5s: a shipyard engineer in a brick-red coat holds the clapper of a brass warning bell. Rain ticks on the steel gantry and two gulls face into the wind. 5–10s: cut close as her boot sets against the grating and she swings once. The single low strike carries across the cut. 10–18s: track beside the far gate as it rises and warm work lights spill onto the pier. A dockhand under the gate turns toward the bell with a small nod. 18–24s: return to the engineer, holding the bell still as the last resonance dies into rain. Keep the same coat, bell and work-light direction across cuts. No music, text, logo or voice-over."
+      "prompt": "Make a 24-second live-action 16:9 winter scene at the side window of a neighborhood bakery, as the street wakes before dawn. The original baker has short graying hair, a white apron and flour on one bent knuckle. The street sweeper has a close cropped hairstyle, one gold stud, an indigo work coat and a broom with worn bristles. Preserve the loaf, hands, wardrobe and direction of light across the cuts.\n\n0–5s. Start outside at curb height. The broom brushes the wet slate twice. She stops at the warm slit of light in the bakery window and turns her head. Light traffic is distant and the shop is nearly silent.\n\n5–12s. Cut to the baker wrapping the last round loaf in plain kraft paper. He nudges open the side window with his forearm. The latch clicks just before we see her leaning in. Keep his elbow and the paper clear in frame.\n\n12–19s. Hold a low eye-level two-shot across the sill. The baker passes the loaf and waits until her hand takes the weight before letting go. He says softly in natural English, “Still warm.” She meets his eyes for a beat, her other hand still on the broom.\n\n19–24s. Follow her two steps as she tucks the loaf under her arm and returns to the street. End on the sound of one sweep as the baker lowers the lamp. Cool violet pavement, old deep green tile and one amber practical. Keep the delivery understated. Use natural paper, bristles, a latch and one clear line of dialogue. No music, subtitles or visible shop lettering.",
+      "illustration": {
+        "id": "magi-workshop-bakery",
+        "alt": "Avant l’aube, un boulanger passe un pain chaud à une balayeuse par un guichet éclairé.",
+        "credit": "Maquette ImageGen"
+      }
     },
-    "imageExamples": null
+    "imageExamples": null,
+    "recipe": {
+      "label": "Décomposer le plan",
+      "excerpt": "Une balayeuse interrompt sa tournée devant le dernier guichet éclairé. Le boulanger lui tend le dernier pain.",
+      "note": "Le bruit du balai pose la scène. Le clic du loquet annonce la remise du pain.",
+      "factors": [
+        {
+          "icon": "framing",
+          "title": "Situer la scène",
+          "body": "Placez la caméra au ras du trottoir. Le guichet chaud attire le regard dans la rue froide."
+        },
+        {
+          "icon": "motion",
+          "title": "Filmer le passage de main",
+          "body": "Tenez le plan jusqu’à ce que la balayeuse ait pris le poids du pain."
+        },
+        {
+          "icon": "sound",
+          "title": "Laisser respirer le son",
+          "body": "Faites entendre le balai, le loquet, puis la réplique « Still warm. »"
+        }
+      ]
+    }
   },
   "examples": {
     "modelSlug": "magi-2",

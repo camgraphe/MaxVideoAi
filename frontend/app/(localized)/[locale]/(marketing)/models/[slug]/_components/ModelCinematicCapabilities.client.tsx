@@ -1,18 +1,16 @@
 'use client';
 
-import Image from 'next/image';
-import { ModelCinematicFilm } from './ModelCinematicFilm.client';
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Film, Image as ImageIcon, Layers, SlidersHorizontal, Type } from 'lucide-react';
 import type { CinematicCapabilities } from '../_lib/model-page-capabilities';
 import { CinematicArrow, CinematicPlus } from './ModelCinematicMarks';
 import type { CinematicPresentation } from '../_lib/model-page-cinematic-data';
-import { ModelCinematicCapabilityProof, ModelCinematicCapabilityReveal } from './ModelCinematicCapabilityProof.client';
-import { ModelCinematicKeyframeBoard } from './ModelCinematicKeyframeBoard.client';
+import { ModelCinematicCapabilityProof } from './ModelCinematicCapabilityProof.client';
 import { ModelCinematicVideoPrompt } from './ModelCinematicVideoPrompt.client';
 import { ModelCinematicCapabilityDemo } from './ModelCinematicCapabilityDemo';
+import { ModelCinematicCapabilityVisual } from './ModelCinematicCapabilityVisual';
 
-const icons = { create: Film, references: Layers, modify: SlidersHorizontal, extend: Film, text: Type, image: ImageIcon, endpoints: ImageIcon, keyframes: Layers };
+const icons = { create: Film, references: Layers, modify: SlidersHorizontal, extend: Film, text: Type, image: ImageIcon, frames: ImageIcon, endpoints: ImageIcon, keyframes: Layers };
 
 /** All useful copy is server-rendered; tabs only select which workflow is visible. */
 export function ModelCinematicCapabilities({ copy, ui, standalone = false }: { copy: CinematicCapabilities; ui?: CinematicPresentation['ui']; standalone?: boolean }) {
@@ -43,7 +41,7 @@ export function ModelCinematicCapabilities({ copy, ui, standalone = false }: { c
   }
   return <section id="capabilities" className="cinema-capabilities" aria-labelledby="cinema-capabilities-title">
     <header><Heading id="cinema-capabilities-title">{copy.title}</Heading><p>{copy.intro}</p></header>
-    <div role="tablist" aria-label={copy.title} className="cinema-capability-tabs">{copy.items.map((item, index) => {
+    <div role="tablist" aria-label={copy.title} className="cinema-capability-tabs" data-count={copy.items.length}>{copy.items.map((item, index) => {
       const Icon = icons[item.id as keyof typeof icons] ?? Film;
       return <button key={item.id} id={`capability-tab-${item.id}`} ref={node => { tabs.current[index] = node; }} type="button" role="tab" aria-selected={selected === item.id}
         aria-controls={`capability-${item.id}`} tabIndex={selected === item.id ? 0 : -1} onClick={() => selectTab(item.id)} onKeyDown={event => navigate(event, index)}><Icon size={19} aria-hidden="true" />{item.label}</button>;
@@ -64,30 +62,9 @@ export function ModelCinematicCapabilities({ copy, ui, standalone = false }: { c
         </> : null}
       </div>
       {item.demonstration ? selected === item.id && ui ? <ModelCinematicCapabilityDemo mode={item.id} demo={item.demonstration} ui={ui} locale={copy.locale} /> : null
-        : item.proof ? <ModelCinematicCapabilityProof proof={item.proof} compare={ui?.compare ?? item.proof.labels.join(' / ')} /> : item.visual ? <figure className={`cinema-mode-visual cinema-mode-visual--${item.id}`}>
-        {item.visual.reveal ? <ModelCinematicCapabilityReveal {...item.visual.reveal}
-          labels={[item.visual.labels[0], item.visual.labels[1]]} compare={ui?.compare ?? item.label} />
-          : item.visual.storyboard && item.visual.seconds ? <ModelCinematicKeyframeBoard {...item.visual.storyboard} images={item.visual.images}
-          seconds={item.visual.seconds} labels={item.visual.labels} /> : item.visual.resultLabel && item.visual.video && item.visual.poster && ui ? <div className="cinema-mode-comparison">
-          <div className="cinema-mode-inputs">{item.visual.images.map((url, index) => <figure key={url}>
-            <Image src={url} width={480} height={270} loading="lazy" sizes="(min-width: 768px) 130px, 25vw" alt={item.visual!.labels[index]} />
-            <figcaption>{item.visual!.labels[index]}</figcaption>
-          </figure>)}</div>
-          <figure className="cinema-mode-output" style={{ '--film-aspect': `${item.visual.width} / ${item.visual.height}` } as CSSProperties}>
-            <ModelCinematicFilm video={item.visual.video} poster={item.visual.poster} title={item.visual.resultLabel} ui={ui} mask="frame" />
-            <figcaption>{item.visual.resultLabel}</figcaption>
-          </figure>
-        </div> : item.visual.video && ui ? <ModelCinematicFilm video={item.visual.video} poster={item.visual.images[0]} title={item.visual.labels[0]} ui={ui} mask="frame" />
-          : <div className="cinema-mode-stills">{item.visual.images.map((url, index) => <figure key={url}>
-            <Image src={url} alt={item.visual!.labels[index]}
-              width={item.visual!.stillSize?.width ?? 840} height={item.visual!.stillSize?.height ?? 462}
-              loading="lazy" sizes={item.visual!.images.length > 1 ? '(min-width: 800px) 22vw, 42vw' : '(min-width: 800px) 44vw, 88vw'} />
-            <figcaption>{item.visual!.labels[index]}</figcaption>
-          </figure>)}</div>}
-        <figcaption>{item.visual.caption} {item.visual.storyboard ? <a className="cinema-source-link" href="#model-workflow">{item.visual.storyboard.workflowLink}<CinematicArrow direction="down" /></a> : null}
-          {item.visual.filmLinkLabel ? <a className="cinema-source-link" href="#proof-create">{item.visual.filmLinkLabel}<CinematicArrow /></a> : null}
-        </figcaption>
-      </figure> : <div className="cinema-capability-guide"><p className="cinema-eyebrow">{copy.diagramLabel}</p>
+        : item.proof ? <ModelCinematicCapabilityProof proof={item.proof} compare={ui?.compare ?? item.proof.labels.join(' / ')} />
+        : item.visual ? <ModelCinematicCapabilityVisual id={item.id} label={item.label} visual={item.visual} ui={ui} />
+        : <div className="cinema-capability-guide"><p className="cinema-eyebrow">{copy.diagramLabel}</p>
         <ol className={`cinema-capability-stages cinema-capability-stages--${item.id}`}>{item.stages.map((stage, index) => <li key={stage}><span>{stage}</span>{index < 2 ? <CinematicArrow /> : null}</li>)}</ol>
         <ul className="cinema-capability-uses">{item.uses.map(use => <li key={use}>{use}</li>)}</ul><p className="cinema-capability-limit">{item.note}</p>
       </div>}

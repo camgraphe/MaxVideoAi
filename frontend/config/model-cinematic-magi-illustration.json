@@ -12,5 +12,97 @@
   "familyCover": {
     "prompt": "Use case: ads-marketing. Create one 16:9 landscape editorial cover for a collection of AI video models called MAGI. A tactile large-scale stop-motion film set, seen from track level at late afternoon: a tiny ivory funicular car descends on a handmade coastal cliff of layered torn paper, toward a station gate that a miniature signal keeper is opening with a little amber lantern. Their dark plum felt coat and the funicular's nose appear close enough to make the approaching meeting legible. The distant slate-blue sea is made of gently folded paper and the sun catches flecks of sand in the glue. Warm apricot sky, ochre, ivory, faded indigo. Visible practical miniature craftsmanship with controlled shallow depth, like a film production still photographed with a macro lens, a credible physical gate and cables. Compose the track as a sweeping diagonal leading into the center, with the station and car both inside the central crop. Give the left shoulder breathing room and avoid dense edge detail. No text, letters, logos, labels, border, watermarks or UI. Distinct from live-action photography. Output a single complete illustration.",
     "url": "/assets/models/magi-family-paper-funicular.webp"
+  },
+  "scenes": {
+    "magi-text-projection": {
+      "url": "/assets/models/magi-2/magi-text-projection.webp",
+      "sha256": "14e5bbfda0ff11a2ec72e1a23acc1f0cc39c0a661bd391c9b4932ba4e9ebc7cc",
+      "width": 1440,
+      "height": 810,
+      "prompt": "Use case: ads-marketing. Asset type: one concept still for the text-to-video workflow. Scene: a small closed repertory cinema. A veteran Black woman projectionist, cropped salt-gray hair, fine lines, faded charcoal work apron over a cream shirt, leans through a projection booth door with an old loose loop of russet film leader held in her hands. She has just paused the reel and looks down at the empty sloping rows of desaturated green velvet as if deciding whether to show the ending. From halfway up the empty auditorium, a three-quarter view puts her face and hands just above center, an angled shaft of soft amber light and visible dust across the seats below, station clock absent, richly dark plum doorframe and warm 35mm stock, deep but legible shadows. Restrained grain, documentary tactility, a feeling of one person left in a huge room. Only one projector beam, no futuristic equipment. Deliver one original full-bleed horizontal 16:9 image for an illustrated video workflow on MaxVideoAI. The scene must read clearly in a small mobile card: strong main silhouette, decisive gesture and some breathing room at the sides. Keep the essential action in the middle 75% for responsive cropping. Grounded film photography, physically plausible anatomy, single coherent shot. No typography, letters, numbers, border, logos, watermarks, collage or UI. Do not copy any recognisable shot, franchise or real person."
+    },
+    "magi-image-scarf-source": {
+      "url": "/assets/models/magi-2/magi-image-scarf-source.webp",
+      "sha256": "18b755a1e29c892f0e1803473a46ef704961075ceed542d12f83f6af7641fdac",
+      "width": 1440,
+      "height": 810,
+      "prompt": "Use case: photorealistic-natural. Asset type: the exact starting frame for an image-to-video storyboard. A young adult woman of mixed heritage with deep brown skin and a thick braid threaded close to the scalp sits in three-quarter profile on a brushed metal bench in a pale turquoise tiled self-service laundromat, wearing a poppy-red structured rain jacket over navy jeans, one vivid golden-yellow scarf lying pooled across her lap. She has a calm observant face and both hands resting easily on the scarf. Behind her: a symmetrical row of round brushed steel machines softly out of focus, no signage, one long bench, hazy midmorning sun from the right. Camera at seated eye level on a fixed 40mm lens, medium-wide shot showing silhouette, seated posture and the yellow scarf clearly. The next beat would lift one free corner of the scarf in a breeze. Produce this quiet source moment, fabric resting, still gaze angled left. Saturated but plausible fashion editorial in cool aquamarine and warm yellow. Deliver one original full-bleed horizontal 16:9 image for an illustrated video workflow on MaxVideoAI. The scene must read clearly in a small mobile card: strong main silhouette, decisive gesture and some breathing room at the sides. Keep the essential action in the middle 75% for responsive cropping. Grounded film photography, physically plausible anatomy, single coherent shot. No typography, letters, numbers, border, logos, watermarks, collage or UI. Do not copy any recognisable shot, franchise or real person."
+    },
+    "magi-frames-greenhouse-start": {
+      "url": "/assets/models/magi-2/magi-frames-greenhouse-start.webp",
+      "sha256": "7d3a90df1ff744cbb609643eca021b23dc0d67db3fdde3f88235886f1b79ab6f",
+      "width": 1440,
+      "height": 810,
+      "prompt": "Use case: ads-marketing. Asset type: the starting keyframe for a same-camera first/last video storyboard. One locked-off 35mm wide shot from within a quiet service courtyard of a concrete botanical conservatory. A broad, closed, opaque mustard-yellow sliding industrial door occupies center-left. At the right edge of that yellow door, an adult East Asian keeper with a blunt short black bob, sage canvas overalls and aubergine work shirt grips a worn black metal handle with both hands, one boot planted behind as she leans about to slide the door toward screen left. Her body should be seen full-length at medium distance, the touch of both hands on the handle clear. The doorway sits in one rectangular gray concrete portal. Dark dull concrete floor with shallow grooves in the foreground, a memorable magenta clay planter far right with sparse foliage, cloudy daylight. There's a narrow seam of warm orange light at the foot of the closed door. Quiet graphic composition with deep yellow, cool concrete and sage, no other doors, clock, glass or foliage behind the closed opaque sheet. Keep this camera height, lens, wall geometry and fixed planter useful for the next keyframe. Deliver one original full-bleed horizontal 16:9 image for an illustrated video workflow on MaxVideoAI. The scene must read clearly in a small mobile card: strong main silhouette, decisive gesture and some breathing room at the sides. Keep the essential action in the middle 75% for responsive cropping. Grounded film photography, physically plausible anatomy, single coherent shot. No typography, letters, numbers, border, logos, watermarks, collage or UI. Do not copy any recognisable shot, franchise or real person."
+    },
+    "magi-reference-trombonist": {
+      "url": "/assets/models/magi-2/magi-reference-trombonist.webp",
+      "sha256": "0df78e1fa8988425cb69acccd066b8a712577fba631dd865d14e469235156734",
+      "width": 1440,
+      "height": 810,
+      "prompt": "Use case: photorealistic-natural. Asset type: an identity and wardrobe reference for a music short. Rehearsal photo of an original middle-aged woman trombonist with sienna skin, short salt-and-pepper curls in a close crop, thoughtful deep-set eyes, broad cheeks and physical presence, wearing a mustard corduroy coat over a warm cream ribbed shirt, with a silvery brass trombone in her hands. She sits on a stool looking just off camera and is caught between rehearsals, free hand adjusted to slide brace naturally. Loose portrait in landscape that includes head, chests, hands and the distinctive U of the slide, window-key light, warm gray background and felt curtain, medium gray/ochre palette, subtle film grain. This is a credible casting portrait with a single recognizable garment and a readable instrument as references. No swimming pool, blue tiles, or band. Deliver one original full-bleed horizontal 16:9 image for an illustrated video workflow on MaxVideoAI. The scene must read clearly in a small mobile card: strong main silhouette, decisive gesture and some breathing room at the sides. Keep the essential action in the middle 75% for responsive cropping. Grounded film photography, physically plausible anatomy, single coherent shot. No typography, letters, numbers, border, logos, watermarks, collage or UI. Do not copy any recognisable shot, franchise or real person."
+    },
+    "magi-reference-pool": {
+      "url": "/assets/models/magi-2/magi-reference-pool.webp",
+      "sha256": "500d07563413849a7b57ae4007037f199936bcdec799de58c403794ec77bdd97",
+      "width": 1440,
+      "height": 810,
+      "prompt": "Use case: photorealistic-natural. Asset type: location reference plate, used later in a music short. Empty monumental 1930s municipal indoor swimming pool, completely dry for maintenance, subtle sea-glass and ivory glazed tiles, thin navy lane lines drawn on the dusty basin floor converging to a plain wall, overhead repeating pale concrete arches, three tall frosted daylight windows at far left that throw diagonal soft beams, one stainless pool ladder. Camera wide from the basin floor shallow side, low eye height, axial perspective, half-white ceramic walls, gentle subdued hazy teal light filling the space. Enough open floor near the camera to place a performer later. Simple, strongly graphic depth; no signs, plumbing leaks, water, other people, text, letters or numbers. Deliver one original full-bleed horizontal 16:9 image for an illustrated video workflow on MaxVideoAI. The scene must read clearly in a small mobile card: strong main silhouette, decisive gesture and some breathing room at the sides. Keep the essential action in the middle 75% for responsive cropping. Grounded film photography, physically plausible anatomy, single coherent shot. No typography, letters, numbers, border, logos, watermarks, collage or UI. Do not copy any recognisable shot, franchise or real person."
+    },
+    "magi-edit-bicycle-before": {
+      "url": "/assets/models/magi-2/magi-edit-bicycle-before.webp",
+      "sha256": "0ad21b764ff8b8f9c3ad28351edb8f2ad4cfc38b0ef5aae71a498c96620338c0",
+      "width": 1440,
+      "height": 810,
+      "prompt": "Use case: ads-marketing. Asset type: the before frame for a precise before/after image edit. Locked camera in a softly sunlit covered red-brick market arcade, shoulder height, 45mm, slightly oblique view. Original adult flower seller in faded denim jacket, dark hair loosely tied, wiping their hands and paused behind a bicycle with green painted steel downtube, green top tube and one simple unpainted light timber front cargo crate. The frame color is visually distinct: dark bottle-green powder-coated metal, a clean silhouette across the central middle of the image. In the box are cream dahlias, delicate pink cosmos and two brown paper rolls. Straight near wheel with black tires, basket and flowers on the right, central silhouette, sunshine splashes on brick and cobbles softly, market arches recede on the left. Do not put a green tint on the flowers or scene, and keep non-frame bicycle parts black or polished steel. A warmly observed still for a film in which the vendor is about to wheel the bike through the arch. Do not add a second bicycle or needless market clutter. Deliver one original full-bleed horizontal 16:9 image for an illustrated video workflow on MaxVideoAI. The scene must read clearly in a small mobile card: strong main silhouette, decisive gesture and some breathing room at the sides. Keep the essential action in the middle 75% for responsive cropping. Grounded film photography, physically plausible anatomy, single coherent shot. No typography, letters, numbers, border, logos, watermarks, collage or UI. Do not copy any recognisable shot, franchise or real person."
+    },
+    "magi-workshop-bakery": {
+      "url": "/assets/models/magi-2/magi-workshop-bakery.webp",
+      "sha256": "b89c1d330c16931d04adc5d0552d73298ef877d47400fead7030391459bf9c65",
+      "width": 1440,
+      "height": 810,
+      "prompt": "Use case: ads-marketing. Asset type: the lead still for a video prompting workshop, separate from the other workflow boards. A neighborhood bakery closing just before dawn in winter. In a low eye-level 40mm side view from the pavement, the baker, a stocky 50-year-old man in a white apron, one bent knuckle dusted with flour, passes the last round crusty loaf in folded kraft paper through a narrow open side window to a woman street sweeper in a muted indigo work coat, a distinctive gold ear stud under a close cropped hairstyle. She paused with her broom at her side and reaches up with her other hand, eyes meeting his for one beat. The handover is the aesthetic center. Amber light softly wraps their hands, cold violet twilight on old green shop tiles and slate curb, lightly worn everyday materials, deep peripheral darkness. The practical light just over the loaf gives the film a calm, specific human feeling. No bread shelf labels, signs, glass reflections, flour cloud, or visible text. Deliver one original full-bleed horizontal 16:9 image for an illustrated video workflow on MaxVideoAI. The scene must read clearly in a small mobile card: strong main silhouette, decisive gesture and some breathing room at the sides. Keep the essential action in the middle 75% for responsive cropping. Grounded film photography, physically plausible anatomy, single coherent shot. No typography, letters, numbers, border, logos, watermarks, collage or UI. Do not copy any recognisable shot, franchise or real person."
+    },
+    "magi-image-scarf-intent": {
+      "url": "/assets/models/magi-2/magi-image-scarf-intent.webp",
+      "sha256": "83375cd8695c6f48464945cdfcb8742b3d0c815f04703e2aaf4f4e466453f1ed",
+      "width": 1440,
+      "height": 810,
+      "prompt": "Use case: identity-preserve. Using the supplied 16:9 laundromat still as the exact first frame of an imagined shot, make one single 16:9 frame about three seconds later. Camera, original woman's identity and skin tone, exact braid and earring, red rain jacket and dark jeans, metal bench, teal tiles and steel machines stay fixed and recognizable. She stays seated at the same place. Her head has turned slightly from the left toward the scarf across her lap, eyes following it with a surprised half smile. She is still holding the near portion of the one same yellow wool scarf on her lap. A breeze entering from the right lifts only the long free end of that scarf elegantly toward the upper-right empty space. Diffuse window light shines through the textured fringe, opaque fabric with natural folds. Keep the primary gesture, hands and the free end sharp. An active but quietly pleasurable beat. Nothing else has moved, no other clothes, no extra fabric, no text, brands, edges, captions or collage. Pixel-stable camera, 40mm perspective and crop, authentic tactile feature film still.",
+      "references": [
+        "magi-image-scarf-source"
+      ]
+    },
+    "magi-frames-greenhouse-end": {
+      "url": "/assets/models/magi-2/magi-frames-greenhouse-end.webp",
+      "sha256": "8fb3e5563f877e32e9d5af19aeaa22f21dc36d54928136fa4d1942140e4361d5",
+      "width": 1440,
+      "height": 810,
+      "prompt": "Use case: precise-object-edit. Make the exact final 16:9 frame after the supplied still of the gardener standing to the right of a mustard-yellow sliding door. Use the existing camera and horizon exactly. Preserve the portal edges, concrete texture and floor grooves, far-right magenta clay planter, cloudy daylight and overall framing. The heavy yellow slab has slid as far as it can to screen left along its existing track, leaving only a narrow vertical yellow sliver on the left. The rectangle formerly filled by the slab reveals a luminous secret greenhouse beyond the threshold, dense giant fern fronds and rows of small magenta dahlias with a simple path receding through the plants, soft warm daylight inside. Real physical doorway, no composited border or glass reflections. Same woman, same short bob, aubergine shirt and sage dungarees, at right where she was, hands now lowered and stance relaxed, looking into the greenhouse with a slight relieved smile. Nothing else changes. Crop and lens match source to permit a stable first/last frame sequence. No text, graphics, captions, logos, extra people or collage.",
+      "references": [
+        "magi-frames-greenhouse-start"
+      ]
+    },
+    "magi-reference-scene": {
+      "url": "/assets/models/magi-2/magi-reference-scene.webp",
+      "sha256": "e3759fee15462d39f2cf22ae68bd7b28351cff06cebe6b415c856b31369f2bf5",
+      "width": 1440,
+      "height": 810,
+      "prompt": "Use case: compositing. One horizontal 16:9 widescreen still for the imagined video shot based on the two supplied references. Image 1 sets the woman's unique identity, middle-aged face, salt-and-pepper curls, ochre corduroy coat, cream ribbed shirt and silver trombone, not her seated pose or location. Image 2 sets the empty dry pool, teal and ivory tiles, arches and frosted daylight from the left. Bring the same woman and her single instrument into the shallow part of that deserted tiled bath: standing slightly left of center, medium-wide knee-up three-quarter view as she lowers the trombone after the first held note and listens to the room answer. Her shoulders settle and her eyes drift toward the far arches, as if she had discovered the acoustics by chance. Instrument stays recognizable, one hand holds it faithfully at the brace, the slide lowered in the same direction with no disjointed tubing. Lines of the empty basin lead away into the architecture on the right, no other people and no water. Clinical cool green room, warm ochre coat and saturated small skin tones, beautiful air and believable 35mm cinema. Do not copy the reference portrait's background. One composed moment, no inset, montage, text, watermarks or signage.",
+      "references": [
+        "magi-reference-trombonist",
+        "magi-reference-pool"
+      ]
+    },
+    "magi-edit-bicycle-after": {
+      "url": "/assets/models/magi-2/magi-edit-bicycle-after.webp",
+      "sha256": "eede7ff2de8e8b3451668479f754b08faa0f91a61c498db0a1a1559ae82777db",
+      "width": 1440,
+      "height": 810,
+      "prompt": "Use case: precise-object-edit. Input image is the frame to edit. Change ONLY the dark bottle-green painted tubing of the bicycle to strong warm vermilion red powdercoat, including the painted front fork and painted green stays. Preserve the shape and precise position of each tube, thin highlights, metal finish and realistic reflected light. This is a match frame for a mask-style before/after slider, so retain every other pixel and the EXACT same camera, 16:9 composition, woman and face, hands and towel, bicycle wheels spokes fenders seat handlebar crate, the arrangement and colors of flowers, composition of brick arches and dappled sun. Do not change the angle, crop, background, geometry, styling, saturation of other objects, time of day, facial expression or pose. No new elements, bike brand, text or frame border. Output one full frame.",
+      "references": [
+        "magi-edit-bicycle-before"
+      ]
+    }
   }
 }

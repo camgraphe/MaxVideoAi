@@ -136,15 +136,15 @@
     "examplesLabel": "Explorar los modos",
     "pricingLabel": "Precios",
     "capabilities": {
-      "title": "Elige qué guía la escena",
-      "intro": "Empieza por la entrada que mejor puedes definir. Usa el modo adecuado para fotogramas o referencias multimedia.",
-      "diagramLabel": "Entrada, dirección, resultado",
+      "title": "Cinco formas de dirigir un plano",
+      "intro": "Elige qué aportar al inicio y qué quieres que el modelo construya o cambie.",
+      "diagramLabel": "Consejos para este modo",
       "items": [
         {
           "id": "create",
           "label": "Texto",
-          "title": "Dale un recorrido al plano",
-          "body": "Plantea un comienzo, un giro y su consecuencia. Elige entre 4 y 30 segundos en 1080p.",
+          "title": "Escribe el momento decisivo",
+          "body": "Una proyeccionista duda antes de terminar la última sesión. Describe el gesto, el encuadre y el sonido del proyector para que el plano avance.",
           "stages": [
             "Idea",
             "Acción en el tiempo",
@@ -155,19 +155,79 @@
             "Diálogo",
             "Corte sonoro"
           ],
-          "note": "Empieza por la entrada que mejor puedes definir. Usa el modo adecuado para fotogramas o referencias multimedia.",
+          "note": "Basta un texto para plantear la escena. Describe cómo evoluciona el gesto.",
           "actions": [
             {
               "mode": "t2v",
-              "label": "Abrir MAGI-2 en Create"
+              "label": "Crear desde texto"
             }
-          ]
+          ],
+          "visual": {
+            "labels": [
+              "Encuadre previsto"
+            ],
+            "caption": "La película suspendida entre sus manos marca la pausa del plano.",
+            "illustration": {
+              "layout": "stills",
+              "frames": [
+                {
+                  "id": "magi-text-projection",
+                  "alt": "Una proyeccionista sostiene un bucle de película sobre unas filas de butacas vacías."
+                }
+              ],
+              "credit": "Boceto de ImageGen"
+            }
+          }
+        },
+        {
+          "id": "image",
+          "label": "Imagen inicial",
+          "title": "Anima un detalle del primer fotograma",
+          "body": "Aporta la imagen inicial. Después pide que el aire levante la bufanda y que la mujer siga el movimiento con la mirada.",
+          "stages": [
+            "Imagen inicial",
+            "Gesto y movimiento",
+            "Clip"
+          ],
+          "uses": [
+            "Mantener el encuadre",
+            "Animar el tejido",
+            "Dirigir la mirada"
+          ],
+          "note": "La imagen fija el primer fotograma. El prompt describe lo que sucede después.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Animar una imagen"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Imagen inicial",
+              "Movimiento previsto"
+            ],
+            "caption": "La cámara queda fija. El tejido y la mirada marcan el movimiento.",
+            "illustration": {
+              "layout": "stills",
+              "frames": [
+                {
+                  "id": "magi-image-scarf-source",
+                  "alt": "Una mujer con chaqueta roja sostiene una bufanda amarilla sobre el regazo en una lavandería turquesa."
+                },
+                {
+                  "id": "magi-image-scarf-intent",
+                  "alt": "La mujer mira el extremo de la bufanda amarilla levantado por el viento."
+                }
+              ],
+              "credit": "Boceto de ImageGen"
+            }
+          }
         },
         {
           "id": "frames",
-          "label": "Fotogramas",
-          "title": "Fija el encuadre inicial y final",
-          "body": "Empieza con un fotograma o añade otro para guiar el final. Usa el modo de referencias para combinar medios.",
+          "label": "Inicio y final",
+          "title": "Fija los dos extremos del plano",
+          "body": "La puerta amarilla está cerrada al principio. La última imagen revela un invernadero desde el mismo eje. Describe el gesto que une los dos momentos.",
           "stages": [
             "Fotogramas de entrada y salida",
             "Movimiento",
@@ -178,23 +238,40 @@
             "Preparar una revelación",
             "Enlazar encuadres"
           ],
-          "note": "Empieza por la entrada que mejor puedes definir. Usa el modo adecuado para fotogramas o referencias multimedia.",
+          "note": "Aporta las dos imágenes y describe la transición entre ellas.",
           "actions": [
             {
-              "mode": "i2v",
-              "label": "Abrir MAGI-2 en Create"
-            },
-            {
               "mode": "fl2v",
-              "label": "Fija el encuadre inicial y final"
+              "label": "Usar dos imágenes"
             }
-          ]
+          ],
+          "visual": {
+            "labels": [
+              "Imagen inicial",
+              "Imagen final"
+            ],
+            "caption": "La jardinera abre la puerta corredera y deja ver el invernadero con la cámara fija.",
+            "illustration": {
+              "layout": "stills",
+              "frames": [
+                {
+                  "id": "magi-frames-greenhouse-start",
+                  "alt": "Una jardinera agarra el tirador de una puerta corredera amarilla cerrada."
+                },
+                {
+                  "id": "magi-frames-greenhouse-end",
+                  "alt": "La puerta abierta deja ver helechos y dalias detrás de la jardinera."
+                }
+              ],
+              "credit": "Boceto de ImageGen"
+            }
+          }
         },
         {
           "id": "references",
           "label": "Referencias",
           "title": "Asigna un papel a cada referencia",
-          "body": "Combina hasta 10 imágenes, 5 vídeos y 5 archivos de audio. Los vídeos y los audios tienen sendos límites totales de 30 segundos.",
+          "body": "El retrato guía la identidad y el vestuario. La piscina vacía guía el decorado. El prompt sitúa a la trombonista en la piscina y describe su reacción al primer eco.",
           "stages": [
             "Archivos de referencia",
             "Papel de cada medio",
@@ -205,19 +282,45 @@
             "Movimiento de cámara",
             "Señal sonora"
           ],
-          "note": "Elige una duración de entre 4 y 30 segundos enteros. La salida es 1080p con seis relaciones de aspecto. Las referencias de vídeo y audio se miden por separado.",
+          "note": "Hasta 10 imágenes, 5 vídeos y 5 archivos de audio. Los vídeos y los audios de referencia admiten 30 segundos en total cada uno.",
           "actions": [
             {
               "mode": "ref2v",
-              "label": "Abrir MAGI-2 en Create"
+              "label": "Crear con referencias"
             }
-          ]
+          ],
+          "visual": {
+            "labels": [
+              "Personaje",
+              "Decorado",
+              "Plano previsto"
+            ],
+            "caption": "Dos imágenes guían el plano imaginado, una para la intérprete y otra para el lugar.",
+            "illustration": {
+              "layout": "references",
+              "frames": [
+                {
+                  "id": "magi-reference-trombonist",
+                  "alt": "Retrato de una mujer con abrigo ocre y su trombón."
+                },
+                {
+                  "id": "magi-reference-pool",
+                  "alt": "Una piscina vacía de azulejos verdes iluminada por ventanales laterales."
+                },
+                {
+                  "id": "magi-reference-scene",
+                  "alt": "La trombonista escucha el eco de pie en la piscina vacía."
+                }
+              ],
+              "credit": "Boceto de ImageGen"
+            }
+          }
         },
         {
           "id": "modify",
-          "label": "Edición de vídeo",
-          "title": "Guía la edición desde un vídeo",
-          "body": "Añade el clip e indica con precisión qué debe cambiar. Describe los elementos que tienen que conservarse en el nuevo plano.",
+          "label": "Retoque de vídeo",
+          "title": "Cambia el color de la bicicleta",
+          "body": "Parte de un clip. Pide un cuadro de bicicleta rojo y especifica que se conserven la florista, el ramo y el encuadre.",
           "stages": [
             "Vídeo de origen",
             "Cambio preciso",
@@ -228,13 +331,34 @@
             "Variar el lugar",
             "Cambiar el vestuario"
           ],
-          "note": "Empieza por la entrada que mejor puedes definir. Usa el modo adecuado para fotogramas o referencias multimedia.",
+          "note": "Describe el cambio y qué detalles deben conservarse durante todo el clip.",
           "actions": [
             {
               "mode": "v2v",
-              "label": "Abrir MAGI-2 en Create"
+              "label": "Retocar un vídeo"
             }
-          ]
+          ],
+          "visual": {
+            "labels": [
+              "Antes",
+              "Retoque previsto"
+            ],
+            "caption": "El cuadro de la bicicleta pasa de verde a rojo. Mueve el deslizador para comparar.",
+            "illustration": {
+              "layout": "reveal",
+              "frames": [
+                {
+                  "id": "magi-edit-bicycle-before",
+                  "alt": "Una florista está detrás de una bicicleta verde con flores bajo unos arcos de ladrillo."
+                },
+                {
+                  "id": "magi-edit-bicycle-after",
+                  "alt": "La misma bicicleta con flores tiene ahora el cuadro rojo bermellón."
+                }
+              ],
+              "credit": "Boceto de ImageGen"
+            }
+          }
         }
       ],
       "controls": {
@@ -306,29 +430,29 @@
     "modelSlug": "magi-2",
     "section": {
       "title": "Laboratorio de prompts",
-      "intro": "Presenta la señal antes de explicar qué desencadena. Usa la misma referencia temporal para el sonido y para el siguiente corte.",
-      "tip": "Si el ritmo importa, asigna una acción visible o un cambio sonoro a cada tramo.",
+      "intro": "Escribe el plano en cuatro momentos. Da a cada uno un gesto visible o un sonido que se pueda seguir.",
+      "tip": "La escoba presenta la escena. El clic del pestillo anuncia la entrega.",
       "guide": null,
-      "referencesTitle": "Planear la señal y la reacción"
+      "referencesTitle": "Dividir el plano en momentos"
     },
     "tabs": [
       {
         "id": "scene-direction",
         "label": "Dirección de escena",
-        "title": "Planear la señal y la reacción",
-        "description": "Presenta la señal antes de explicar qué desencadena. Usa la misma referencia temporal para el sonido y para el siguiente corte.",
-        "copy": "A 24-second cinematic harbor scene at blue hour. 0–5s: a shipyard engineer in a brick-red coat holds the clapper of a brass warning bell. Rain ticks on the steel gantry and two gulls face into the wind. 5–10s: cut close as her boot sets against the grating and she swings once. The single low strike carries across the cut. 10–18s: track beside the far gate as it rises and warm work lights spill onto the pier. A dockhand under the gate turns toward the bell with a small nod. 18–24s: return to the engineer, holding the bell still as the last resonance dies into rain. Keep the same coat, bell and work-light direction across cuts. No music, text, logo or voice-over.",
+        "title": "El último pan",
+        "description": "Una barrendera interrumpe su recorrido ante la última ventanilla encendida. El panadero le da la última hogaza.",
+        "copy": "Make a 24-second live-action 16:9 winter scene at the side window of a neighborhood bakery, as the street wakes before dawn. The original baker has short graying hair, a white apron and flour on one bent knuckle. The street sweeper has a close cropped hairstyle, one gold stud, an indigo work coat and a broom with worn bristles. Preserve the loaf, hands, wardrobe and direction of light across the cuts.\n\n0–5s. Start outside at curb height. The broom brushes the wet slate twice. She stops at the warm slit of light in the bakery window and turns her head. Light traffic is distant and the shop is nearly silent.\n\n5–12s. Cut to the baker wrapping the last round loaf in plain kraft paper. He nudges open the side window with his forearm. The latch clicks just before we see her leaning in. Keep his elbow and the paper clear in frame.\n\n12–19s. Hold a low eye-level two-shot across the sill. The baker passes the loaf and waits until her hand takes the weight before letting go. He says softly in natural English, “Still warm.” She meets his eyes for a beat, her other hand still on the broom.\n\n19–24s. Follow her two steps as she tucks the loaf under her arm and returns to the street. End on the sound of one sweep as the baker lowers the lamp. Cool violet pavement, old deep green tile and one amber practical. Keep the delivery understated. Use natural paper, bristles, a latch and one clear line of dialogue. No music, subtitles or visible shop lettering.",
         "language": "en"
       }
     ],
     "tabNotes": [
       {
         "tabId": "scene-direction",
-        "body": "Si el ritmo importa, asigna una acción visible o un cambio sonoro a cada tramo."
+        "body": "La escoba presenta la escena. El clic del pestillo anuncia la entrega."
       }
     ],
     "globalPrinciples": [
-      "Indica cuándo debe entrar la campana, el diálogo o el ambiente. Puedes desactivar el audio generado.",
+      "La escoba presenta la escena. El clic del pestillo anuncia la entrega.",
       "Combina hasta 10 imágenes, 5 vídeos y 5 archivos de audio. Los vídeos y los audios tienen sendos límites totales de 30 segundos.",
       "Empieza con un fotograma o añade otro para guiar el final. Usa el modo de referencias para combinar medios."
     ],
@@ -336,16 +460,16 @@
       "Plantea un comienzo, un giro y su consecuencia. Elige entre 4 y 30 segundos en 1080p."
     ],
     "demo": {
-      "title": "La señal del puerto",
-      "promptLabel": "Prompt de dirección",
+      "title": "El último pan",
+      "promptLabel": "Leer el prompt de la escena",
       "notes": [
-        "Si el ritmo importa, asigna una acción visible o un cambio sonoro a cada tramo."
+        "La escoba presenta la escena. El clic del pestillo anuncia la entrega."
       ],
       "summary": {
-        "subject": "Ingeniera del puerto",
-        "action": "Una campanada abre la compuerta",
-        "camera": "Primer plano, travelling y vuelta",
-        "style": "Astillero lluvioso al anochecer",
+        "subject": "Un panadero y una barrendera",
+        "action": "Una hogaza caliente cambia de manos",
+        "camera": "La acera, las manos y la despedida",
+        "style": "Una panadería de barrio antes del amanecer",
         "output": "24 s · 1080p · 16:9"
       },
       "presentationOverrides": {
@@ -355,11 +479,38 @@
         "aspectRatio": "16:9",
         "audioChipMode": "supported",
         "audioChipLabel": null,
-        "altContext": "Una ingeniera del puerto sujeta el badajo de una campana de latón bajo la lluvia"
+        "altContext": "Antes del amanecer, un panadero entrega una hogaza a una barrendera por una ventanilla iluminada."
       },
-      "prompt": "A 24-second cinematic harbor scene at blue hour. 0–5s: a shipyard engineer in a brick-red coat holds the clapper of a brass warning bell. Rain ticks on the steel gantry and two gulls face into the wind. 5–10s: cut close as her boot sets against the grating and she swings once. The single low strike carries across the cut. 10–18s: track beside the far gate as it rises and warm work lights spill onto the pier. A dockhand under the gate turns toward the bell with a small nod. 18–24s: return to the engineer, holding the bell still as the last resonance dies into rain. Keep the same coat, bell and work-light direction across cuts. No music, text, logo or voice-over."
+      "prompt": "Make a 24-second live-action 16:9 winter scene at the side window of a neighborhood bakery, as the street wakes before dawn. The original baker has short graying hair, a white apron and flour on one bent knuckle. The street sweeper has a close cropped hairstyle, one gold stud, an indigo work coat and a broom with worn bristles. Preserve the loaf, hands, wardrobe and direction of light across the cuts.\n\n0–5s. Start outside at curb height. The broom brushes the wet slate twice. She stops at the warm slit of light in the bakery window and turns her head. Light traffic is distant and the shop is nearly silent.\n\n5–12s. Cut to the baker wrapping the last round loaf in plain kraft paper. He nudges open the side window with his forearm. The latch clicks just before we see her leaning in. Keep his elbow and the paper clear in frame.\n\n12–19s. Hold a low eye-level two-shot across the sill. The baker passes the loaf and waits until her hand takes the weight before letting go. He says softly in natural English, “Still warm.” She meets his eyes for a beat, her other hand still on the broom.\n\n19–24s. Follow her two steps as she tucks the loaf under her arm and returns to the street. End on the sound of one sweep as the baker lowers the lamp. Cool violet pavement, old deep green tile and one amber practical. Keep the delivery understated. Use natural paper, bristles, a latch and one clear line of dialogue. No music, subtitles or visible shop lettering.",
+      "illustration": {
+        "id": "magi-workshop-bakery",
+        "alt": "Antes del amanecer, un panadero entrega una hogaza a una barrendera por una ventanilla iluminada.",
+        "credit": "Boceto de ImageGen"
+      }
     },
-    "imageExamples": null
+    "imageExamples": null,
+    "recipe": {
+      "label": "Dividir el plano en momentos",
+      "excerpt": "Una barrendera interrumpe su recorrido ante la última ventanilla encendida. El panadero le da la última hogaza.",
+      "note": "La escoba presenta la escena. El clic del pestillo anuncia la entrega.",
+      "factors": [
+        {
+          "icon": "framing",
+          "title": "Sitúa la cámara",
+          "body": "Deja la cámara cerca del bordillo. La ventanilla cálida atrae la mirada en la calle fría."
+        },
+        {
+          "icon": "motion",
+          "title": "Mantén la entrega en cuadro",
+          "body": "Quédate con los dos personajes hasta que la barrendera reciba el peso del pan."
+        },
+        {
+          "icon": "sound",
+          "title": "Deja espacio para el sonido",
+          "body": "Deja oír la escoba, el pestillo y la frase « Still warm. »"
+        }
+      ]
+    }
   },
   "examples": {
     "modelSlug": "magi-2",

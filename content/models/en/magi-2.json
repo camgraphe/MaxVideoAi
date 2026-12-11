@@ -136,15 +136,15 @@
     "examplesLabel": "Explore the modes",
     "pricingLabel": "Pricing",
     "capabilities": {
-      "title": "Choose what leads the shot",
-      "intro": "Start with the input you can describe most precisely. Keep frame-controlled shots and reference sets in their dedicated modes.",
-      "diagramLabel": "Input, direction, output",
+      "title": "Five ways to direct a shot",
+      "intro": "Choose what you supply at the start and what you want the model to build or change.",
+      "diagramLabel": "Tips for this mode",
       "items": [
         {
           "id": "create",
           "label": "Text",
-          "title": "Run the sequence",
-          "body": "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p.",
+          "title": "Write the decisive moment",
+          "body": "A projectionist pauses before ending the last screening. Describe what she does, where the camera sits and what the projector sounds like.",
           "stages": [
             "Brief",
             "Timed action",
@@ -155,19 +155,79 @@
             "Dialogue beat",
             "Sound-led cut"
           ],
-          "note": "Start with the input you can describe most precisely. Keep frame-controlled shots and reference sets in their dedicated modes.",
+          "note": "A written prompt is enough to set up the scene. Describe how the gesture develops.",
           "actions": [
             {
               "mode": "t2v",
-              "label": "Open MAGI-2 in Create"
+              "label": "Create from text"
             }
-          ]
+          ],
+          "visual": {
+            "labels": [
+              "Intended framing"
+            ],
+            "caption": "The loop of film hanging between her hands gives the scene a moment of suspension.",
+            "illustration": {
+              "layout": "stills",
+              "frames": [
+                {
+                  "id": "magi-text-projection",
+                  "alt": "A projectionist holds a loop of film above rows of empty seats."
+                }
+              ],
+              "credit": "ImageGen concept still"
+            }
+          }
+        },
+        {
+          "id": "image",
+          "label": "First frame",
+          "title": "Animate a detail in the first frame",
+          "body": "Supply the starting image. Then ask for a breeze to lift the scarf and the woman to follow it with her eyes.",
+          "stages": [
+            "First image",
+            "Gesture and movement",
+            "Clip"
+          ],
+          "uses": [
+            "Hold the framing",
+            "Animate the fabric",
+            "Direct the gaze"
+          ],
+          "note": "The supplied image sets the first frame. The prompt describes what happens next.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Animate a first frame"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "First frame",
+              "Intended movement"
+            ],
+            "caption": "The camera stays fixed. The fabric and her gaze carry the movement.",
+            "illustration": {
+              "layout": "stills",
+              "frames": [
+                {
+                  "id": "magi-image-scarf-source",
+                  "alt": "A woman in a red jacket holds a yellow scarf in her lap inside a turquoise laundromat."
+                },
+                {
+                  "id": "magi-image-scarf-intent",
+                  "alt": "The woman turns toward the free end of her yellow scarf as it lifts in the breeze."
+                }
+              ],
+              "credit": "ImageGen concept still"
+            }
+          }
         },
         {
           "id": "frames",
-          "label": "Image frames",
-          "title": "Lock the opening and closing compositions",
-          "body": "Start from one frame or supply a second to guide the ending. Use the separate references mode for mixed media.",
+          "label": "First and last frames",
+          "title": "Set both ends of a shot",
+          "body": "The yellow door is shut in the first frame. The last frame reveals a greenhouse from the same camera position. Describe the gesture that connects the two.",
           "stages": [
             "Source frames",
             "Movement between frames",
@@ -178,23 +238,40 @@
             "Reveal the ending",
             "Match framing"
           ],
-          "note": "Start with the input you can describe most precisely. Keep frame-controlled shots and reference sets in their dedicated modes.",
+          "note": "Supply both images and describe the transition between them.",
           "actions": [
             {
-              "mode": "i2v",
-              "label": "Open MAGI-2 in Create"
-            },
-            {
               "mode": "fl2v",
-              "label": "Lock the opening and closing compositions"
+              "label": "Use two frames"
             }
-          ]
+          ],
+          "visual": {
+            "labels": [
+              "First frame",
+              "Last frame"
+            ],
+            "caption": "The gardener slides the door open to reveal the greenhouse in a fixed shot.",
+            "illustration": {
+              "layout": "stills",
+              "frames": [
+                {
+                  "id": "magi-frames-greenhouse-start",
+                  "alt": "A gardener grips the handle of a closed yellow sliding door."
+                },
+                {
+                  "id": "magi-frames-greenhouse-end",
+                  "alt": "The open yellow door reveals ferns and dahlias behind the gardener."
+                }
+              ],
+              "credit": "ImageGen concept still"
+            }
+          }
         },
         {
           "id": "references",
           "label": "References",
-          "title": "Assign a job to each reference",
-          "body": "Use up to 10 images, 5 videos and 5 audio clips in reference mode. Video and standalone audio each have a separate 30-second budget.",
+          "title": "Give each reference a job",
+          "body": "Use the portrait for identity and wardrobe and the empty pool for the location. The prompt places the trombonist in the pool and describes her response to the first echo.",
           "stages": [
             "Reference files",
             "Roles for each input",
@@ -205,19 +282,45 @@
             "Camera movement",
             "Sound cue"
           ],
-          "note": "Choose a whole number of seconds from 4 to 30. Output is 1080p in six aspect ratios. Keep the two input duration budgets separate.",
+          "note": "Up to 10 images, 5 videos and 5 audio files. Video and audio references each have a separate 30-second total.",
           "actions": [
             {
               "mode": "ref2v",
-              "label": "Open MAGI-2 in Create"
+              "label": "Create with references"
             }
-          ]
+          ],
+          "visual": {
+            "labels": [
+              "Character",
+              "Setting",
+              "Intended shot"
+            ],
+            "caption": "Two images guide the imagined shot, one for the performer and one for the setting.",
+            "illustration": {
+              "layout": "references",
+              "frames": [
+                {
+                  "id": "magi-reference-trombonist",
+                  "alt": "Portrait of a woman in an ochre coat holding her trombone."
+                },
+                {
+                  "id": "magi-reference-pool",
+                  "alt": "An empty green-tiled swimming pool lit by tall side windows."
+                },
+                {
+                  "id": "magi-reference-scene",
+                  "alt": "The trombonist stands in the empty pool listening to the echo."
+                }
+              ],
+              "credit": "ImageGen concept still"
+            }
+          }
         },
         {
           "id": "modify",
           "label": "Video edit",
-          "title": "Guide an edit from source footage",
-          "body": "Supply the clip and describe the change precisely. Name the parts of the scene you want to carry through to the new shot.",
+          "title": "Change the color of the bike",
+          "body": "Start with a source clip. Ask for a red bicycle frame and specify that the florist, the flowers and the camera framing should stay the same.",
           "stages": [
             "Source video",
             "Targeted change",
@@ -228,13 +331,34 @@
             "Location variation",
             "Wardrobe change"
           ],
-          "note": "Start with the input you can describe most precisely. Keep frame-controlled shots and reference sets in their dedicated modes.",
+          "note": "Describe the change and which details should stay consistent throughout the clip.",
           "actions": [
             {
               "mode": "v2v",
-              "label": "Open MAGI-2 in Create"
+              "label": "Edit a video"
             }
-          ]
+          ],
+          "visual": {
+            "labels": [
+              "Before",
+              "Intended edit"
+            ],
+            "caption": "The bicycle frame changes from green to red. Drag the slider to compare.",
+            "illustration": {
+              "layout": "reveal",
+              "frames": [
+                {
+                  "id": "magi-edit-bicycle-before",
+                  "alt": "A florist stands behind a green bike carrying flowers under brick arches."
+                },
+                {
+                  "id": "magi-edit-bicycle-after",
+                  "alt": "The same flower bicycle now has a vermilion red frame."
+                }
+              ],
+              "credit": "ImageGen concept still"
+            }
+          }
         }
       ],
       "controls": {
@@ -306,29 +430,29 @@
     "modelSlug": "magi-2",
     "section": {
       "title": "Prompt Lab",
-      "intro": "Set up the signal before explaining what it changes. Give the sound and the next cut the same time cue.",
-      "tip": "When timing matters, anchor one visible action or sound break per beat.",
+      "intro": "Write the shot in four beats. Give each beat a visible action or a sound the viewer can follow.",
+      "tip": "The broom sets the scene. The latch click cues the handover.",
       "guide": null,
-      "referencesTitle": "Plan the cue and reaction"
+      "referencesTitle": "Break the shot into beats"
     },
     "tabs": [
       {
         "id": "scene-direction",
         "label": "Scene direction",
-        "title": "Plan the cue and reaction",
-        "description": "Set up the signal before explaining what it changes. Give the sound and the next cut the same time cue.",
-        "copy": "A 24-second cinematic harbor scene at blue hour. 0–5s: a shipyard engineer in a brick-red coat holds the clapper of a brass warning bell. Rain ticks on the steel gantry and two gulls face into the wind. 5–10s: cut close as her boot sets against the grating and she swings once. The single low strike carries across the cut. 10–18s: track beside the far gate as it rises and warm work lights spill onto the pier. A dockhand under the gate turns toward the bell with a small nod. 18–24s: return to the engineer, holding the bell still as the last resonance dies into rain. Keep the same coat, bell and work-light direction across cuts. No music, text, logo or voice-over.",
+        "title": "The last loaf",
+        "description": "A street sweeper pauses at the last lit window on her route. The baker gives her the last loaf.",
+        "copy": "Make a 24-second live-action 16:9 winter scene at the side window of a neighborhood bakery, as the street wakes before dawn. The original baker has short graying hair, a white apron and flour on one bent knuckle. The street sweeper has a close cropped hairstyle, one gold stud, an indigo work coat and a broom with worn bristles. Preserve the loaf, hands, wardrobe and direction of light across the cuts.\n\n0–5s. Start outside at curb height. The broom brushes the wet slate twice. She stops at the warm slit of light in the bakery window and turns her head. Light traffic is distant and the shop is nearly silent.\n\n5–12s. Cut to the baker wrapping the last round loaf in plain kraft paper. He nudges open the side window with his forearm. The latch clicks just before we see her leaning in. Keep his elbow and the paper clear in frame.\n\n12–19s. Hold a low eye-level two-shot across the sill. The baker passes the loaf and waits until her hand takes the weight before letting go. He says softly in natural English, “Still warm.” She meets his eyes for a beat, her other hand still on the broom.\n\n19–24s. Follow her two steps as she tucks the loaf under her arm and returns to the street. End on the sound of one sweep as the baker lowers the lamp. Cool violet pavement, old deep green tile and one amber practical. Keep the delivery understated. Use natural paper, bristles, a latch and one clear line of dialogue. No music, subtitles or visible shop lettering.",
         "language": "en"
       }
     ],
     "tabNotes": [
       {
         "tabId": "scene-direction",
-        "body": "When timing matters, anchor one visible action or sound break per beat."
+        "body": "The broom sets the scene. The latch click cues the handover."
       }
     ],
     "globalPrinciples": [
-      "Write the timing of the bell, dialogue or ambient sound alongside the shot. Use the audio toggle for a silent delivery.",
+      "The broom sets the scene. The latch click cues the handover.",
       "Use up to 10 images, 5 videos and 5 audio clips in reference mode. Video and standalone audio each have a separate 30-second budget.",
       "Start from one frame or supply a second to guide the ending. Use the separate references mode for mixed media."
     ],
@@ -336,16 +460,16 @@
       "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p."
     ],
     "demo": {
-      "title": "The harbor signal",
-      "promptLabel": "Production prompt",
+      "title": "The last loaf",
+      "promptLabel": "Read the scene prompt",
       "notes": [
-        "When timing matters, anchor one visible action or sound break per beat."
+        "The broom sets the scene. The latch click cues the handover."
       ],
       "summary": {
-        "subject": "Harbor engineer",
-        "action": "A bell strike opens the gate",
-        "camera": "Close-up, track and return",
-        "style": "Rain-soaked shipyard at dusk",
+        "subject": "A baker and a street sweeper",
+        "action": "A warm loaf changes hands",
+        "camera": "The curb, the hands, then the departure",
+        "style": "A neighborhood bakery before dawn",
         "output": "24 s · 1080p · 16:9"
       },
       "presentationOverrides": {
@@ -355,11 +479,38 @@
         "aspectRatio": "16:9",
         "audioChipMode": "supported",
         "audioChipLabel": null,
-        "altContext": "A harbor engineer steadies the striker of a brass bell in a rain-soaked shipyard"
+        "altContext": "Before dawn, a baker hands a warm loaf to a street sweeper through a lit window."
       },
-      "prompt": "A 24-second cinematic harbor scene at blue hour. 0–5s: a shipyard engineer in a brick-red coat holds the clapper of a brass warning bell. Rain ticks on the steel gantry and two gulls face into the wind. 5–10s: cut close as her boot sets against the grating and she swings once. The single low strike carries across the cut. 10–18s: track beside the far gate as it rises and warm work lights spill onto the pier. A dockhand under the gate turns toward the bell with a small nod. 18–24s: return to the engineer, holding the bell still as the last resonance dies into rain. Keep the same coat, bell and work-light direction across cuts. No music, text, logo or voice-over."
+      "prompt": "Make a 24-second live-action 16:9 winter scene at the side window of a neighborhood bakery, as the street wakes before dawn. The original baker has short graying hair, a white apron and flour on one bent knuckle. The street sweeper has a close cropped hairstyle, one gold stud, an indigo work coat and a broom with worn bristles. Preserve the loaf, hands, wardrobe and direction of light across the cuts.\n\n0–5s. Start outside at curb height. The broom brushes the wet slate twice. She stops at the warm slit of light in the bakery window and turns her head. Light traffic is distant and the shop is nearly silent.\n\n5–12s. Cut to the baker wrapping the last round loaf in plain kraft paper. He nudges open the side window with his forearm. The latch clicks just before we see her leaning in. Keep his elbow and the paper clear in frame.\n\n12–19s. Hold a low eye-level two-shot across the sill. The baker passes the loaf and waits until her hand takes the weight before letting go. He says softly in natural English, “Still warm.” She meets his eyes for a beat, her other hand still on the broom.\n\n19–24s. Follow her two steps as she tucks the loaf under her arm and returns to the street. End on the sound of one sweep as the baker lowers the lamp. Cool violet pavement, old deep green tile and one amber practical. Keep the delivery understated. Use natural paper, bristles, a latch and one clear line of dialogue. No music, subtitles or visible shop lettering.",
+      "illustration": {
+        "id": "magi-workshop-bakery",
+        "alt": "Before dawn, a baker hands a warm loaf to a street sweeper through a lit window.",
+        "credit": "ImageGen concept still"
+      }
     },
-    "imageExamples": null
+    "imageExamples": null,
+    "recipe": {
+      "label": "Break the shot into beats",
+      "excerpt": "A street sweeper pauses at the last lit window on her route. The baker gives her the last loaf.",
+      "note": "The broom sets the scene. The latch click cues the handover.",
+      "factors": [
+        {
+          "icon": "framing",
+          "title": "Place the camera",
+          "body": "Keep it near the curb. The warm window pulls the eye into the cold street."
+        },
+        {
+          "icon": "motion",
+          "title": "Hold the handover",
+          "body": "Stay on the two people until the sweeper has taken the weight of the loaf."
+        },
+        {
+          "icon": "sound",
+          "title": "Let the sounds land",
+          "body": "Leave room for the broom, the latch and the line “Still warm.”"
+        }
+      ]
+    }
   },
   "examples": {
     "modelSlug": "magi-2",

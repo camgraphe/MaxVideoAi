@@ -27,6 +27,11 @@ const demoSchema = z.object({
   title: nonEmptyString,
   promptLabel: nonEmptyString,
   prompt: nonEmptyString,
+  illustration: z.object({
+    id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    alt: nonEmptyString,
+    credit: nonEmptyString,
+  }).strict().optional(),
   notes: z.array(nonEmptyString),
   summary: z.object({
     subject: nonEmptyString,

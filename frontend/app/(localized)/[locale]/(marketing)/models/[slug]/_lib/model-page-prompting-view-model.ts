@@ -6,6 +6,7 @@ import type { FeaturedMedia } from './model-page-media';
 import type { CinematicPresentation } from './model-page-cinematic-data';
 import type { ModelPromptingContent } from './model-page-prompting-content';
 import type { ModelPromptingDemoPromptSource } from './model-page-prompting-prompt-source';
+import { getCinematicIllustration } from './model-page-cinematic-illustrations';
 import {
   getModelPromptingUiCopy,
   type ModelPromptingUiCopy,
@@ -57,6 +58,7 @@ export type ModelPromptingViewModel = {
     posterSrc: string | null;
     videoSrc: string | null;
     fullHref: string | null;
+    illustration?: ReturnType<typeof getCinematicIllustration> & { alt: string; credit: string };
   } | null;
   imageExamples: (NonNullable<ModelPromptingContent['imageExamples']> & {
     workspaceHref: string | null;
@@ -169,6 +171,10 @@ function buildDemoViewModel(
     posterSrc: input.demoMedia?.posterUrl ?? null,
     videoSrc: input.demoMedia?.videoUrl ?? input.demoMedia?.previewVideoUrl ?? null,
     fullHref: input.demoMedia?.href ?? null,
+    illustration: demo.illustration && !usesReviewedMedia
+      ? { ...getCinematicIllustration(input.modelSlug, demo.illustration.id), alt: demo.illustration.alt,
+        credit: demo.illustration.credit }
+      : undefined,
   };
 }
 

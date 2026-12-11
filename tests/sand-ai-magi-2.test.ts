@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { MAGI_2_ID, MAGI_2_MODES } from '../frontend/lib/magi-2';
 import { getExampleModelLanding } from '../frontend/lib/examples/modelLanding';
 import { buildSandAiPayload, getSandAiAdapter, SandAiError } from '../frontend/src/server/video-providers/sand-ai';
@@ -10,6 +11,9 @@ import { parseModelDecisionContent } from '../frontend/app/(localized)/[locale]/
 import { parseModelExamplesContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-content';
 import { parseModelCinematicContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-content';
 import { parseModelPromptingContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prompting-content';
+import { buildCinematicCapabilities } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-capabilities';
+import { getCinematicIllustration } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-illustrations';
+import magiIllustration from '../frontend/config/model-cinematic-magi-illustration.json';
 
 const base: ProviderSubmitInput = {
   publicJobId: 'offline-job', engineId: MAGI_2_ID, mode: 't2v', prompt: 'A rain-soaked shipyard at dusk.',
@@ -89,16 +93,33 @@ test('polling preserves accepted identity and treats a successful task with no l
 
 test('MAGI has exact-locale template copy, complete capability actions and distinct illustrated assets', () => {
   const locales = ['en', 'fr', 'es'] as const;
+  const illustrationDigests = new Set([magiIllustration.original.sha256,
+    createHash('sha256').update(readFileSync('frontend/public'+magiIllustration.familyCover.url)).digest('hex')]);
+  for (const [id, scene] of Object.entries(magiIllustration.scenes)) {
+    assert.equal(scene.url, `/assets/models/magi-2/${id}.webp`);
+    const bytes = readFileSync('frontend/public'+scene.url);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), scene.sha256);
+    assert.ok(!illustrationDigests.has(scene.sha256), id);
+    illustrationDigests.add(scene.sha256);
+  }
   for (const locale of locales) {
     const content = JSON.parse(readFileSync(`content/models/${locale}/magi-2.json`, 'utf8'));
     const decision = parseModelDecisionContent(content.decision, MAGI_2_ID, locale);
     const examples = parseModelExamplesContent(content.examples, MAGI_2_ID, locale);
     const cinematic = parseModelCinematicContent(content.cinematic, MAGI_2_ID);
-    parseModelPromptingContent(content.prompting, MAGI_2_ID, locale);
-    assert.deepEqual(new Set(cinematic?.capabilities?.items.flatMap(item => item.actions.map(action => action.mode))), new Set(MAGI_2_MODES));
+    const prompting = parseModelPromptingContent(content.prompting, MAGI_2_ID, locale);
+    const capabilities = buildCinematicCapabilities(cinematic?.capabilities, MAGI_2_ID, locale)!;
+    assert.deepEqual(capabilities.items.map(item => item.actions[0].mode), [...MAGI_2_MODES]);
+    assert.deepEqual(capabilities.items.map(item => item.visual?.images.length), [1, 2, 2, 3, 2]);
+    assert.ok(capabilities.items.every(item => item.visual?.illustration?.credit && !item.visual.video && !item.demonstration));
+    assert.deepEqual(capabilities.items.find(item => item.id === 'frames')?.visual?.images,
+      [magiIllustration.scenes['magi-frames-greenhouse-start'].url, magiIllustration.scenes['magi-frames-greenhouse-end'].url]);
+    assert.ok(capabilities.items.find(item => item.id === 'modify')?.visual?.reveal);
+    const workshop = getCinematicIllustration(MAGI_2_ID, prompting.demo!.illustration!.id);
     const family = getExampleModelLanding(locale, 'magi');
     assert.ok(family?.cover?.alt);
-    assert.notEqual(family.cover.src, content.seo.image);
+    const urls = [family.cover.src, content.seo.image, workshop.url, ...capabilities.items.flatMap(item => item.visual!.images)];
+    assert.equal(new Set(urls).size, urls.length);
     assert.equal(decision.hero.secondaryCta.href.split('/').at(-1), 'magi');
     assert.equal(examples.fallbackItems, null);
   }
