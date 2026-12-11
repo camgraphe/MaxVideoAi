@@ -27,6 +27,8 @@ export type EffectiveCustomerTariffState =
 const magiPreviewTariffs: ManualTariffCell[] = [
   { id: 'magi-2-preview-smoke', mode: 't2v', durationSec: MAGI_2_MIN_DURATION },
   { id: 'magi-2-preview-hero', mode: 't2v', durationSec: 8 },
+  { id: 'magi-2-preview-chase', mode: 't2v', durationSec: 12 },
+  { id: 'magi-2-preview-chase-edit', mode: 'v2v', durationSec: 12 },
   { id: 'magi-2-preview-santa-cruz', mode: 't2v', durationSec: 21 },
   { id: 'magi-2-preview-cinema', mode: 'i2v', durationSec: 12 },
   { id: 'magi-2-preview-frames', mode: 'fl2v', durationSec: 6 },
