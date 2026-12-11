@@ -30,7 +30,7 @@ const audio = 'https://test.example/bell.wav';
 const leadingId = '9007199254740991';
 const secondId = '9007199254740992';
 
-test('MAGI-2 quotes the four- and eight-second previews at cost with the branch flag enabled', async (t) => {
+test('MAGI-2 quotes the selected text and starting-image trials at cost on protected Preview', async (t) => {
   const keys = ['NODE_ENV', 'VERCEL_ENV', 'SAND_AI_PREVIEW_SMOKE_TARIFF'];
   const originalValues = keys.map((key) => process.env[key]);
   t.after(() => {
@@ -53,9 +53,9 @@ test('MAGI-2 quotes the four- and eight-second previews at cost with the branch 
     },
   };
   const engine = getFalEngineById(MAGI_2_ID)!.engine;
-  for (const [durationSec, cents] of [[4, 32], [8, 64]]) {
+  for (const [mode, durationSec, cents] of [['t2v', 4, 32], ['t2v', 8, 64], ['i2v', 12, 96]] as const) {
     const quote = await computeCanonicalBillingSnapshot({
-      engine, mode: 't2v', resolution: MAGI_2_RESOLUTION, aspectRatio: '16:9', durationSec, hasVideoInput: false,
+      engine, mode, resolution: MAGI_2_RESOLUTION, aspectRatio: '16:9', durationSec, hasVideoInput: false,
     }, {
       pricingPolicy: { loadOverrides: async () => ({ status: 'loaded', rules: [] }) },
       loadCustomerTariffQuoteState: (selector) => loadCustomerTariffQuoteState(selector, executor),
@@ -73,12 +73,15 @@ test('MAGI-2 quotes the four- and eight-second previews at cost with the branch 
   };
   await assertNoTariff({ ...selector, durationSec: '5' });
   await assertNoTariff({ ...selector, mode: 'i2v' });
+  await assertNoTariff({ ...selector, durationSec: '12' });
+  const cinema = { ...selector, mode: 'i2v', durationSec: '12' };
   process.env.VERCEL_ENV = 'production';
   await assertNoTariff(selector);
   await assertNoTariff({ ...selector, durationSec: '8' });
+  await assertNoTariff(cinema);
   process.env.VERCEL_ENV = 'preview';
   delete process.env.SAND_AI_PREVIEW_SMOKE_TARIFF;
-  await assertNoTariff(selector);
+  await assertNoTariff(cinema);
 });
 
 test('Sand AI accepts whole output seconds and keeps first and last frames separate from references', () => {

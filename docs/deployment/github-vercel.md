@@ -112,7 +112,10 @@ return 404 when that runtime gate is absent. Preserve quote/confirmation boundar
 registry gate. Production builds require the known production project, GitHub
 repository, main branch and a full commit SHA in Vercel's system environment.
 This rejects copied local uploads that lack Git provenance. Local and preview
-builds remain available. Only the exact separate MCP staging project
+builds remain available. Preview builds using the MAGI-2 qualification tariff
+require the Create/Milo flags above and a configured assistant policy. Inspect
+the assistant status on the new deployment to verify the approved policy.
+Only the exact separate MCP staging project
 `prj_OsS8N2tQBAvjxnPO2rGDWbLJeReJ` uses the existing staging policy and
 `scripts/deploy-mcp-staging-vercel.sh`; a project name or arbitrary staging flag
 cannot exempt the public production project.
