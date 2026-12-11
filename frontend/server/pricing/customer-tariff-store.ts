@@ -28,6 +28,7 @@ const magiPreviewTariffs: ManualTariffCell[] = [
   { id: 'magi-2-preview-smoke', mode: 't2v', durationSec: MAGI_2_MIN_DURATION },
   { id: 'magi-2-preview-hero', mode: 't2v', durationSec: 8 },
   { id: 'magi-2-preview-cinema', mode: 'i2v', durationSec: 12 },
+  { id: 'magi-2-preview-references', mode: 'ref2v', durationSec: 30 },
 ].map(({ id, mode, durationSec }) => ({
   id,
   source: 'versioned',

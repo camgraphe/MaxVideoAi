@@ -30,7 +30,7 @@ const audio = 'https://test.example/bell.wav';
 const leadingId = '9007199254740991';
 const secondId = '9007199254740992';
 
-test('MAGI-2 quotes the selected text and starting-image trials at cost on protected Preview', async (t) => {
+test('MAGI-2 quotes the selected text, starting-image and reference trials at cost on protected Preview', async (t) => {
   const keys = ['NODE_ENV', 'VERCEL_ENV', 'SAND_AI_PREVIEW_SMOKE_TARIFF'];
   const originalValues = keys.map((key) => process.env[key]);
   t.after(() => {
@@ -53,7 +53,7 @@ test('MAGI-2 quotes the selected text and starting-image trials at cost on prote
     },
   };
   const engine = getFalEngineById(MAGI_2_ID)!.engine;
-  for (const [mode, durationSec, cents] of [['t2v', 4, 32], ['t2v', 8, 64], ['i2v', 12, 96]] as const) {
+  for (const [mode, durationSec, cents] of [['t2v', 4, 32], ['t2v', 8, 64], ['i2v', 12, 96], ['ref2v', 30, 240]] as const) {
     const quote = await computeCanonicalBillingSnapshot({
       engine, mode, resolution: MAGI_2_RESOLUTION, aspectRatio: '16:9', durationSec, hasVideoInput: false,
     }, {
@@ -74,14 +74,18 @@ test('MAGI-2 quotes the selected text and starting-image trials at cost on prote
   await assertNoTariff({ ...selector, durationSec: '5' });
   await assertNoTariff({ ...selector, mode: 'i2v' });
   await assertNoTariff({ ...selector, durationSec: '12' });
+  await assertNoTariff({ ...selector, mode: 'ref2v', durationSec: '29' });
   const cinema = { ...selector, mode: 'i2v', durationSec: '12' };
+  const references = { ...selector, mode: 'ref2v', durationSec: '30' };
   process.env.VERCEL_ENV = 'production';
   await assertNoTariff(selector);
   await assertNoTariff({ ...selector, durationSec: '8' });
   await assertNoTariff(cinema);
+  await assertNoTariff(references);
   process.env.VERCEL_ENV = 'preview';
   delete process.env.SAND_AI_PREVIEW_SMOKE_TARIFF;
   await assertNoTariff(cinema);
+  await assertNoTariff(references);
 });
 
 test('Sand AI accepts whole output seconds and keeps first and last frames separate from references', () => {
