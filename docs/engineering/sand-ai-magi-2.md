@@ -12,6 +12,8 @@ MAGI-2 uses the Sand AI-hosted Ark-compatible real-time endpoint. The connector 
 
 The draft includes the localized model and family routes in review. The registry gives the model a noindex route with pricing and sitemap publication off. The family gallery uses the public-noindex stage while reviewed MAGI-2 clips are prepared. Configure and verify the customer tariff, the organization's funded balance, and a measured Sand AI run before activating the commercial surfaces in the model registry.
 
+For the first protected Preview smoke test, scope `SAND_AI_ENABLED`, `SAND_API_KEY` and `SAND_AI_PREVIEW_SMOKE_TARIFF=1` to the integration branch. The smoke tariff covers one scenario, text to video at 1080p for four seconds. It uses the normal account wallet and library. The test tariff exists only in Vercel Preview quote reads and writes no tariff rows to the shared database.
+
 The provider's create request can charge twice when retried after a lost response. One local attempt claims submission, and known task IDs use the existing direct acceptance owner. A lost response with no ID stays eligible for manual review. A terminal failure settles the wallet once. Successful jobs fetch a fresh upstream link as needed and write an owner-scoped original before completion and library projection.
 
 ## Marketing assets

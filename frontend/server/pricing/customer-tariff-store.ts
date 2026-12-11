@@ -3,6 +3,7 @@ import { isValidManualTariffPrice, type ManualTariffCell, type ManualTariffSelec
 import versionedDocument from '@/config/customer-tariffs.json';
 import klingLaunchTariffs from '@/config/kling-v4-customer-tariffs.json';
 import { happyWanCustomerTariffs } from '@/config/happywan-customer-tariffs';
+import { MAGI_2_ID, MAGI_2_MIN_DURATION, MAGI_2_RESOLUTION, MAGI_2_SUPPLIER_CENTS_PER_SECOND } from '@/lib/magi-2';
 import { continuousInputTariffSelector } from '@/lib/pricing-manual-scenario';
 import { createQueryExecutor, getDb, isTransactionQueryExecutor, type QueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
 
@@ -20,6 +21,18 @@ type RawCell = {
 export type EffectiveCustomerTariffState =
   | { status: 'loaded'; revision: number; active: boolean; versionedCells: ManualTariffCell[]; databaseCells: ManualTariffCell[] }
   | { status: 'unavailable' };
+
+// The protected Preview can exercise the real wallet and library without
+// installing a customer tariff in the shared database.
+const magiPreviewSmokeTariff: ManualTariffCell = {
+  id: 'magi-2-preview-smoke',
+  source: 'versioned',
+  version: 1,
+  currency: 'USD',
+  effectiveFrom: '2026-12-11T00:00:00.000Z',
+  selector: { engineId: MAGI_2_ID, mode: 't2v', resolution: MAGI_2_RESOLUTION, durationSec: String(MAGI_2_MIN_DURATION) },
+  price: { kind: 'fixed', customerCents: MAGI_2_MIN_DURATION * MAGI_2_SUPPLIER_CENTS_PER_SECOND },
+};
 
 export function customerTariffsEnabledByCode(): boolean {
   // The authored release switch selects production readers, including Vercel previews.
@@ -189,12 +202,14 @@ function projectSelectedState(state: RawState, selectors: ManualTariffSelector[]
   versions: RawCell[], rows: RawCell[]): EffectiveCustomerTariffState {
   const keys = selectors?.map(selectorKey);
   if (versionedDocument.schemaVersion !== 1 || !Array.isArray(versionedDocument.cells)) return { status: 'unavailable' };
+  const magiPreviewSmoke = process.env.VERCEL_ENV === 'preview' && process.env.SAND_AI_PREVIEW_SMOKE_TARIFF === '1';
   return {
     status: 'loaded', revision: integer(state.revision), active: state.active && customerTariffsEnabledByCode(),
     versionedCells: [
       ...versionedDocument.cells as ManualTariffCell[],
       ...klingLaunchTariffs as unknown as ManualTariffCell[],
       ...happyWanCustomerTariffs,
+      ...(magiPreviewSmoke ? [magiPreviewSmokeTariff] : []),
     ]
       .filter((cell) => !selectors || keys?.includes(selectorKey(cell.selector))),
     databaseCells: [...versions, ...rows].map(mapCell),

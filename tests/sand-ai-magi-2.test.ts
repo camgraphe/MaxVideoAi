@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { MAGI_2_ID, MAGI_2_MODES } from '../frontend/lib/magi-2';
+import { MAGI_2_ID, MAGI_2_MODES, MAGI_2_RESOLUTION } from '../frontend/lib/magi-2';
+import { getFalEngineById } from '../frontend/src/config/falEngines';
+import { loadCustomerTariffQuoteState } from '../frontend/server/pricing/customer-tariff-store';
+import { computeCanonicalBillingSnapshot } from '../frontend/server/pricing/quote-billing';
+import type { QueryExecutor } from '../frontend/src/lib/db';
 import { getExampleModelLanding } from '../frontend/lib/examples/modelLanding';
 import { buildSandAiPayload, getSandAiAdapter, SandAiError } from '../frontend/src/server/video-providers/sand-ai';
 import { resolveVideoProviderRoutingPlan } from '../frontend/src/server/video-providers/router';
@@ -25,6 +29,54 @@ const video = 'https://test.example/source.mp4';
 const audio = 'https://test.example/bell.wav';
 const leadingId = '9007199254740991';
 const secondId = '9007199254740992';
+
+test('MAGI-2 quotes the four-second preview at cost with the branch flag enabled', async (t) => {
+  const keys = ['NODE_ENV', 'VERCEL_ENV', 'SAND_AI_PREVIEW_SMOKE_TARIFF'];
+  const originalValues = keys.map((key) => process.env[key]);
+  t.after(() => {
+    keys.forEach((key, index) => {
+      const value = originalValues[index];
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    });
+  });
+
+  process.env.NODE_ENV = 'production';
+  process.env.VERCEL_ENV = 'preview';
+  process.env.SAND_AI_PREVIEW_SMOKE_TARIFF = '1';
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-11T12:00:00Z') });
+
+  const executor: QueryExecutor = {
+    async query<T>(sql: string): Promise<T[]> {
+      assert.match(sql, /^SELECT /);
+      return sql.includes('FROM app_customer_tariff_state') ? [{ revision: 1, active: true } as T] : [];
+    },
+  };
+  const engine = getFalEngineById(MAGI_2_ID)!.engine;
+  const quote = await computeCanonicalBillingSnapshot({
+    engine, mode: 't2v', resolution: MAGI_2_RESOLUTION, aspectRatio: '16:9', durationSec: 4, hasVideoInput: false,
+  }, {
+    pricingPolicy: { loadOverrides: async () => ({ status: 'loaded', rules: [] }) },
+    loadCustomerTariffQuoteState: (selector) => loadCustomerTariffQuoteState(selector, executor),
+  });
+  assert.equal(quote.totalCents, 32);
+  assert.equal(quote.vendorShareCents, 32);
+
+  const selector = { engineId: MAGI_2_ID, mode: 't2v', resolution: MAGI_2_RESOLUTION, durationSec: '4' };
+  const assertNoTariff = async (selected: typeof selector) => {
+    const state = await loadCustomerTariffQuoteState(selected, executor);
+    assert.ok(state.status === 'loaded' && state.active);
+    assert.deepEqual(state.versionedCells, []);
+    assert.deepEqual(state.databaseCells, []);
+  };
+  await assertNoTariff({ ...selector, durationSec: '5' });
+  await assertNoTariff({ ...selector, mode: 'i2v' });
+  process.env.VERCEL_ENV = 'production';
+  await assertNoTariff(selector);
+  process.env.VERCEL_ENV = 'preview';
+  delete process.env.SAND_AI_PREVIEW_SMOKE_TARIFF;
+  await assertNoTariff(selector);
+});
 
 test('Sand AI accepts whole output seconds and keeps first and last frames separate from references', () => {
   const request = buildSandAiPayload({ ...base, mode: 'fl2v', imageUrl: image, endImageUrl: end, seed: 4294967295, prompt: '' });
