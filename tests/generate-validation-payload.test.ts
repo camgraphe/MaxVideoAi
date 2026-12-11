@@ -4,8 +4,9 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { buildGenerateValidationPayload } from '../frontend/app/api/generate/_lib/validation-payload';
-import type { ReferenceProvenanceIssue } from '../frontend/app/api/generate/_lib/attachment-references';
+import { deriveGenerationAttachmentReferences, type ReferenceProvenanceIssue } from '../frontend/app/api/generate/_lib/attachment-references';
 import type { ReferenceBudgetMediaItem } from '../frontend/lib/reference-budget';
+import { MAGI_2_ENGINE_REGISTRY } from '../frontend/src/config/fal-engines/magi-2';
 import { MINIMAX_H3_MAX_ENGINE } from '../frontend/src/config/fal-engines/minimax-h3-max';
 import type { EngineInputSchema } from '../frontend/types/engines';
 
@@ -344,6 +345,38 @@ test('validation payload helper rejects missing Luma image-to-video image', () =
   });
   assert.equal(result.status, 400);
   assert.deepEqual(result.body, { ok: false, error: 'Image URL is required for Luma Ray 2 image-to-video' });
+});
+
+test('MAGI-2 validates the first and last frame attachments submitted by Create', () => {
+  const { id: engineId, inputSchema } = MAGI_2_ENGINE_REGISTRY[0].engine;
+  const startUrl = 'https://cdn.maxvideoai.com/start.webp';
+  const endUrl = 'https://cdn.maxvideoai.com/end.webp';
+  const mode = 'fl2v';
+  const references = deriveGenerationAttachmentReferences({
+    engineId,
+    mode,
+    inputSchema,
+    attachments: [
+      { kind: 'image', slotId: 'start_image_url', url: startUrl, name: 'start.webp', type: 'image/webp', size: 1024 },
+      { kind: 'image', slotId: 'end_image_url', url: endUrl, name: 'end.webp', type: 'image/webp', size: 1024 },
+    ],
+  });
+  const result = buildGenerateValidationPayload({
+    ...baseParams,
+    ...references,
+    engineId,
+    mode,
+    inputSchema,
+    validationDuration: 6,
+  });
+
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.payload.start_image_url, startUrl);
+  assert.equal(result.payload.end_image_url, endUrl);
+  assert.deepEqual(references.referenceValuesByField, {
+    start_image_url: [startUrl],
+    end_image_url: [endUrl],
+  });
 });
 
 test('validation payload helper rejects missing first and last frames', () => {
