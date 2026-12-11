@@ -30,7 +30,7 @@ const audio = 'https://test.example/bell.wav';
 const leadingId = '9007199254740991';
 const secondId = '9007199254740992';
 
-test('MAGI-2 quotes the four-second preview at cost with the branch flag enabled', async (t) => {
+test('MAGI-2 quotes the four- and eight-second previews at cost with the branch flag enabled', async (t) => {
   const keys = ['NODE_ENV', 'VERCEL_ENV', 'SAND_AI_PREVIEW_SMOKE_TARIFF'];
   const originalValues = keys.map((key) => process.env[key]);
   t.after(() => {
@@ -53,14 +53,16 @@ test('MAGI-2 quotes the four-second preview at cost with the branch flag enabled
     },
   };
   const engine = getFalEngineById(MAGI_2_ID)!.engine;
-  const quote = await computeCanonicalBillingSnapshot({
-    engine, mode: 't2v', resolution: MAGI_2_RESOLUTION, aspectRatio: '16:9', durationSec: 4, hasVideoInput: false,
-  }, {
-    pricingPolicy: { loadOverrides: async () => ({ status: 'loaded', rules: [] }) },
-    loadCustomerTariffQuoteState: (selector) => loadCustomerTariffQuoteState(selector, executor),
-  });
-  assert.equal(quote.totalCents, 32);
-  assert.equal(quote.vendorShareCents, 32);
+  for (const [durationSec, cents] of [[4, 32], [8, 64]]) {
+    const quote = await computeCanonicalBillingSnapshot({
+      engine, mode: 't2v', resolution: MAGI_2_RESOLUTION, aspectRatio: '16:9', durationSec, hasVideoInput: false,
+    }, {
+      pricingPolicy: { loadOverrides: async () => ({ status: 'loaded', rules: [] }) },
+      loadCustomerTariffQuoteState: (selector) => loadCustomerTariffQuoteState(selector, executor),
+    });
+    assert.equal(quote.totalCents, cents);
+    assert.equal(quote.vendorShareCents, cents);
+  }
 
   const selector = { engineId: MAGI_2_ID, mode: 't2v', resolution: MAGI_2_RESOLUTION, durationSec: '4' };
   const assertNoTariff = async (selected: typeof selector) => {
@@ -73,6 +75,7 @@ test('MAGI-2 quotes the four-second preview at cost with the branch flag enabled
   await assertNoTariff({ ...selector, mode: 'i2v' });
   process.env.VERCEL_ENV = 'production';
   await assertNoTariff(selector);
+  await assertNoTariff({ ...selector, durationSec: '8' });
   process.env.VERCEL_ENV = 'preview';
   delete process.env.SAND_AI_PREVIEW_SMOKE_TARIFF;
   await assertNoTariff(selector);

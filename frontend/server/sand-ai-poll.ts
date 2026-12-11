@@ -14,6 +14,7 @@ import {
 import { copyProviderVideoOriginal } from './provider-video-original-copy';
 import { headerValue, openPublicHttpsResponse } from './public-media-transport';
 import { ensureJobThumbnail } from './thumbnails';
+import { generateAndPersistJobKeyframes } from './video-keyframes';
 import { generateAndPersistJobPreviewVideo } from './video-preview';
 import { findProviderAttemptForJob, markProviderAttemptFailed, markProviderAttemptFinished } from '@/server/video-providers/provider-attempts';
 import { getSandAiAdapter, SAND_AI_PROVIDER } from '@/server/video-providers/sand-ai';
@@ -35,6 +36,7 @@ type PendingJob = {
   aspect_ratio: string | null;
   has_audio: boolean | null;
   thumb_url: string | null;
+  keyframe_urls: unknown;
   settings_snapshot: Record<string, unknown> | null;
   created_at: string;
 };
@@ -111,6 +113,10 @@ async function complete(job: PendingJob, output: NonNullable<ReturnType<typeof f
   await Promise.allSettled([
     promoteCompletedMcpJobOutputs(outputs),
     generateAndPersistJobPreviewVideo({ jobId: job.job_id, userId: job.user_id, videoUrl }),
+    generateAndPersistJobKeyframes({
+      jobId: job.job_id, userId: job.user_id, videoUrl, durationSec: facts?.durationSec ?? job.duration_sec,
+      existingKeyframeUrls: job.keyframe_urls,
+    }),
   ]);
   return true;
 }
@@ -152,7 +158,7 @@ export async function runSandAiPoll({ jobId }: { jobId?: string } = {}) {
   if (!process.env.SAND_API_KEY?.trim()) return { ok: true, checked: 0, updates: 0, enabled: false };
   const jobs = await query<PendingJob>(`
     SELECT j.job_id,j.user_id,j.engine_label,COALESCE(j.provider_job_id,a.provider_job_id) AS provider_job_id,
-      j.duration_sec,j.aspect_ratio,j.has_audio,j.thumb_url,j.settings_snapshot,j.created_at
+      j.duration_sec,j.aspect_ratio,j.has_audio,j.thumb_url,j.keyframe_urls,j.settings_snapshot,j.created_at
     FROM app_jobs j LEFT JOIN provider_attempts a ON a.job_id=j.id AND a.attempt_index=1 AND a.provider=$1
     WHERE j.provider=$1 AND j.engine_id=$2 AND j.status=ANY($3::text[])
       AND COALESCE(j.provider_job_id,a.provider_job_id) IS NOT NULL AND ($4::text IS NULL OR j.job_id=$4)

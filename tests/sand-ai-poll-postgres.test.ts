@@ -17,6 +17,7 @@ test('MAGI-2 settles a copied original in the owner library and records the prov
     S3_PUBLIC_BASE_URL: storageOrigin,
     DISABLE_THUMBNAIL_CAPTURE: '1',
     DISABLE_VIDEO_PREVIEWS: '1',
+    DISABLE_VIDEO_KEYFRAMES: '1',
   };
   t.after(async () => {
     try { await getDb().end(); }
@@ -31,6 +32,7 @@ test('MAGI-2 settles a copied original in the owner library and records the prov
   const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Unexpected network request'); });
 
   await createPaidGenerationTestSchema(db.pool);
+  await db.pool.query('ALTER TABLE app_jobs ADD COLUMN keyframe_urls JSONB');
   await ensureMediaLibrarySchema();
   for (const migration of ['21_provider_attempts.sql', '47_generation_poll_state.sql']) {
     await db.pool.query(readFileSync(`neon/migrations/${migration}`, 'utf8'));

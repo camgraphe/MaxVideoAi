@@ -1,12 +1,12 @@
 import { canReadMarketingFile } from '@/server/marketing-media/access';
-import { createSignedDownloadUrl, extractStorageKeyFromUrl, ownedMediaStorageKeyForUrl } from './storage-read';
+import { createSignedDownloadUrl, extractMediaReadKey, ownedMediaStorageKeyForUrl } from './storage-read';
 
 /** Transient server read access; callers persist the original URL, never this grant. */
 export async function createOwnedMediaReadUrl(
   input: { url: string; userId?: string | null; allowLegacyAnonymousPublicRead?: boolean; expiresInSeconds?: number; method?: 'GET' | 'HEAD'; downloadFilename?: string },
   dependencies: { sign?: typeof createSignedDownloadUrl } = {},
 ): Promise<string> {
-  const storageKey = extractStorageKeyFromUrl(input.url);
+  const storageKey = extractMediaReadKey(input.url);
   if (!storageKey) return input.url;
   if (input.allowLegacyAnonymousPublicRead) {
     const parsed = new URL(input.url);

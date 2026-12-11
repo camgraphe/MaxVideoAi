@@ -24,15 +24,18 @@ export type EffectiveCustomerTariffState =
 
 // The protected Preview can exercise the real wallet and library without
 // installing a customer tariff in the shared database.
-const magiPreviewSmokeTariff: ManualTariffCell = {
-  id: 'magi-2-preview-smoke',
+const magiPreviewTariffs: ManualTariffCell[] = [
+  { id: 'magi-2-preview-smoke', durationSec: MAGI_2_MIN_DURATION },
+  { id: 'magi-2-preview-hero', durationSec: 8 },
+].map(({ id, durationSec }) => ({
+  id,
   source: 'versioned',
   version: 1,
   currency: 'USD',
   effectiveFrom: '2026-12-11T00:00:00.000Z',
-  selector: { engineId: MAGI_2_ID, mode: 't2v', resolution: MAGI_2_RESOLUTION, durationSec: String(MAGI_2_MIN_DURATION) },
-  price: { kind: 'fixed', customerCents: MAGI_2_MIN_DURATION * MAGI_2_SUPPLIER_CENTS_PER_SECOND },
-};
+  selector: { engineId: MAGI_2_ID, mode: 't2v', resolution: MAGI_2_RESOLUTION, durationSec: String(durationSec) },
+  price: { kind: 'fixed', customerCents: durationSec * MAGI_2_SUPPLIER_CENTS_PER_SECOND },
+}));
 
 export function customerTariffsEnabledByCode(): boolean {
   // The authored release switch selects production readers, including Vercel previews.
@@ -209,7 +212,7 @@ function projectSelectedState(state: RawState, selectors: ManualTariffSelector[]
       ...versionedDocument.cells as ManualTariffCell[],
       ...klingLaunchTariffs as unknown as ManualTariffCell[],
       ...happyWanCustomerTariffs,
-      ...(magiPreviewSmoke ? [magiPreviewSmokeTariff] : []),
+      ...(magiPreviewSmoke ? magiPreviewTariffs : []),
     ]
       .filter((cell) => !selectors || keys?.includes(selectorKey(cell.selector))),
     databaseCells: [...versions, ...rows].map(mapCell),
