@@ -92,7 +92,7 @@ async function complete(job: PendingJob, output: NonNullable<ReturnType<typeof f
   const cost = job.duration_sec * MAGI_2_SUPPLIER_CENTS_PER_SECOND / 100;
   const outputs = await withDbTransaction(async (executor) => {
     const rows = await executor.query(`UPDATE app_jobs SET status='completed',progress=100,message=NULL,provisional=FALSE,
-      video_url=$2,thumb_url=$3,preview_frame=$3,has_audio=$4,cost_breakdown=$5::jsonb,updated_at=NOW()
+      video_url=$2,thumb_url=$3,preview_frame=$3,has_audio=$4,cost_breakdown_usd=$5::jsonb,updated_at=NOW()
       WHERE job_id=$1 AND provider=$6 AND provider_job_id=$7 AND status=ANY($8::text[]) RETURNING job_id`,
     [job.job_id, videoUrl, thumb, facts?.hasAudio ?? job.has_audio, JSON.stringify({ provider: SAND_AI_PROVIDER, provider_model: MAGI_2_ID,
       provider_cost_usd: cost, vendor_cost_usd: cost, provider_cost_source: 'sand_ai_public_standard', duration_sec: job.duration_sec }),
