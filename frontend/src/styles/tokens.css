@@ -80,6 +80,8 @@
   --engine-wan-ink: #1F2633;
   --engine-luma-bg: #FFF2DC;
   --engine-luma-ink: #1F2633;
+  --engine-sand-ai-bg: #F7E8D5;
+  --engine-sand-ai-ink: #4B3022;
   --engine-runway-bg: #E9EEF5;
   --engine-runway-ink: #1F2633;
   --engine-lightricks-bg: #F2E9FF;
@@ -286,6 +288,8 @@
   --engine-wan-ink: #E0FBF7;
   --engine-luma-bg: #3F2F1F;
   --engine-luma-ink: #FFE9C7;
+  --engine-sand-ai-bg: #4A3529;
+  --engine-sand-ai-ink: #FBE8D3;
   --engine-runway-bg: #27313D;
   --engine-runway-ink: #E7EDF5;
   --engine-lightricks-bg: #36284D;

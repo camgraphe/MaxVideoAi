@@ -86,7 +86,9 @@ export async function generateMetadata(
   const paginationSeo = getExamplesPaginationSeo(searchParams ?? {});
   const usesFirstGalleryPage = canonical === normalized && searchParams?.page === undefined && paginationSeo.index;
   const heroVideo = await selectFamilyMetadataVideo(canonical, usesFirstGalleryPage ? readFirstFamilyGalleryPage : undefined);
-  const ogImage = toAbsoluteUrl(heroVideo?.thumbUrl ?? modelLanding?.cover?.src) ?? `${SITE}${BRAND_SOCIAL_IMAGE}`;
+  const ogImage = toAbsoluteUrl(heroVideo?.thumbUrl)
+    ?? toAbsoluteUrl(modelLanding?.cover?.src)
+    ?? `${SITE}${BRAND_SOCIAL_IMAGE}`;
   const familyPageConfig = getExampleFamilyPageConfig(canonical);
   const noindex = !paginationSeo.index || familyPageConfig?.stage === 'public_noindex';
 

@@ -3,6 +3,7 @@ import test from 'node:test';
 import {AjvJsonSchemaValidator} from '@modelcontextprotocol/sdk/validation/ajv';
 import type {JsonSchemaType} from '@modelcontextprotocol/sdk/validation';
 import {listFalEngines} from '../frontend/src/config/falEngines';
+import {MAGI_2_ID,MAGI_2_MODES} from '../frontend/lib/magi-2';
 import {listPublicAgentGenerationEngines} from '../frontend/src/server/agent-api/model-catalog';
 import {createStudioVideoGenerationService} from '../frontend/src/server/studio/image-generation-service';
 import {studioMediaRequest,validateStudioMediaRequest,type StudioMediaFactories} from '../frontend/src/server/studio/conversation-media-generation';
@@ -42,7 +43,8 @@ test('Studio video discovery retains every executable public transport-neutral t
   const canonical=(await videoCatalog()).filter(e=>e.surface==='video');
   const studio=await createStudioVideoGenerationService(actor,{enabled:true,prepareDependencies:{listPublicEngines:async()=>canonical}}).catalog();
   assert.deepEqual(studio.map(e=>[e.engine.id,e.publicModes]),canonical.map(e=>[e.engine.id,e.publicModes]));
-  assert.equal(studio.reduce((count,entry)=>count+entry.publicModes.length,0),164,'Conversation qualification includes both HappyWan variants.');
+  assert.equal(studio.reduce((count,entry)=>count+entry.publicModes.length,0),164+MAGI_2_MODES.length);
+  assert.deepEqual(studio.find(e=>e.engine.id===MAGI_2_ID)!.publicModes,[...MAGI_2_MODES]);
   assert.equal(studio.some(entry=>entry.engine.id==='pika-text-to-video'),false,'Archived Pika cannot regain conversation execution.');
   assert.deepEqual(studio.find(e=>e.engine.id==='kling-v4-flash')!.publicModes,['t2v','i2v','ref2v']);
   assert.deepEqual(studio.find(e=>e.engine.id==='kling-v4')!.publicModes,['t2v','i2v','ref2v','v2v']);

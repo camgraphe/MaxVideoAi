@@ -464,6 +464,7 @@ test('the Examples hub puts HappyWan first and keeps the remaining family order'
     'happy-horse',
     'sora',
     'luma',
+    'magi',
     'grok',
     'flux',
     'pika',

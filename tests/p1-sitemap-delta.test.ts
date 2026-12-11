@@ -9,7 +9,9 @@ import { getIndexableComparisonLocales } from '../frontend/lib/compare-hub/index
 const comparisonPaths = getHubComparisonSlugsForSitemap().map(
   (slug) => `/ai-video-engines/${slug}`,
 );
-const modelPaths = modelRoster.map(({ modelSlug }) => `/models/${modelSlug}`);
+const modelPaths = modelRoster
+  .filter(({ surfaces }) => surfaces.modelPage.indexable && surfaces.modelPage.includeInSitemap)
+  .map(({ modelSlug }) => `/models/${modelSlug}`);
 const dynamicPaths = new Set([...modelPaths, ...comparisonPaths]);
 
 test('P1 and subsequent candidates add 39 English routes while retaining the historical inventory', () => {
@@ -17,7 +19,7 @@ test('P1 and subsequent candidates add 39 English routes while retaining the his
   assert.equal(comparisonPaths.length - fixture.publishedComparisonCount, 21);
   assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 39);
 
-  const localizedLocCount = modelRoster.length * 3 + getHubComparisonSlugsForSitemap().reduce(
+  const localizedLocCount = modelPaths.length * 3 + getHubComparisonSlugsForSitemap().reduce(
     (total, slug) => total + getIndexableComparisonLocales(slug).length,
     0,
   );
@@ -59,8 +61,11 @@ test('P1 and subsequent candidates add 39 English routes while retaining the his
   for (const path of fixture.protectedEnglishPaths) assert.equal(dynamicPaths.has(path), true, path);
 });
 
-test('aliases and excluded products add no canonical route', () => {
+test('aliases, previews and excluded products add no sitemap route', () => {
+  const magi = modelRoster.find(model => model.modelSlug === 'magi-2');
+  assert.deepEqual(magi?.surfaces.modelPage, { indexable: false, includeInSitemap: false });
   for (const path of [
+    '/models/magi-2',
     '/models/gemini-omni-flash-1-1',
     '/models/gemini-omni-1-1-flash',
     '/models/gemini-omni-flash-1-0',

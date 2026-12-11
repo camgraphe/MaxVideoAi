@@ -1,6 +1,6 @@
 import { cloneEngine } from '@/lib/engines';
 import { MAGI_2_ID } from '@/lib/magi-2';
-import { isStorageConfigured } from '@/server/storage';
+import { isStorageConfigured } from '@/server/storage-read';
 import { resolveVideoProviderRoutingPlan } from '@/server/video-providers/router';
 import { projectVideoProviderFieldValue } from '@/lib/video-input-schema';
 import type {

@@ -9,6 +9,11 @@ const S3_REGION = (process.env.S3_REGION || '').trim();
 const S3_ACCESS_KEY_ID = (process.env.S3_ACCESS_KEY_ID || '').trim();
 const S3_SECRET_ACCESS_KEY = (process.env.S3_SECRET_ACCESS_KEY || '').trim();
 const S3_PUBLIC_BASE_URL = (process.env.S3_PUBLIC_BASE_URL || '').trim();
+
+export function isStorageConfigured(): boolean {
+  return Boolean(S3_BUCKET && S3_REGION && S3_ACCESS_KEY_ID && S3_SECRET_ACCESS_KEY);
+}
+
 let s3Client: S3Client | null = null;
 function getS3Client(): S3Client {
   if (!s3Client) {
