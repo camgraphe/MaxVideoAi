@@ -1,0 +1,81 @@
+.marketing-site[data-pages="v3"] .contact-layout {
+  --contact-accent: #233b30;
+  max-width: 1200px;
+  padding-block: clamp(32px, 5vw, 70px);
+  overflow-wrap: anywhere;
+}
+.marketing-site[data-pages="v3"] .contact-layout > div {
+  display: grid;
+  grid-template-areas: "title" "form" "topics" "faq" "status";
+  grid-template-columns: minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+.marketing-site[data-pages="v3"] .contact-layout > div > * { min-width: 0; margin: 0; }
+.marketing-site[data-pages="v3"] .contact-layout header { grid-area: title; }
+.marketing-site[data-pages="v3"] .contact-layout h1 {
+  font-size: clamp(2.35rem, 5vw, 4.65rem);
+  letter-spacing: -.055em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.marketing-site[data-pages="v3"] .contact-layout header p { font-size: 1.07rem; max-width: 47ch; margin-top: 17px; }
+.marketing-site[data-pages="v3"] .contact-layout section {
+  border-radius: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+.marketing-site[data-pages="v3"] .contact-layout section h2 {
+  font-size: clamp(1.34rem, 2.2vw, 1.75rem);
+  line-height: 1.17;
+  letter-spacing: -.038em;
+  font-weight: 580;
+  color: var(--text-primary);
+}
+.marketing-site[data-pages="v3"] .contact-layout .contact-topics { grid-area: topics; }
+.marketing-site[data-pages="v3"] .contact-layout .contact-topics > div { grid-template-columns: 1fr; gap: 18px; }
+.marketing-site[data-pages="v3"] .contact-topics > div > div { padding-left: 32px; position: relative; }
+.marketing-site[data-pages="v3"] .contact-topics svg { position: absolute; top: 3px; left: 0; color: #536942; }
+.marketing-site[data-pages="v3"] .contact-topics h3 {
+  font-size: 1rem; text-transform: none; letter-spacing: -.018em; color: var(--text-primary);
+}
+.marketing-site[data-pages="v3"] .contact-topics p { margin-top: 4px; max-width: 60ch; line-height: 1.53; }
+.marketing-site[data-pages="v3"] .contact-layout .contact-compose { grid-area: form; }
+.marketing-site[data-pages="v3"] .contact-compose :is(input, textarea, select) {
+  font-size: 1rem; background: #fffefa; color: #222822; border-radius: 7px; border: 1px solid #c9c8bf; width: 100%; min-width: 0;
+}
+.marketing-site[data-pages="v3"] .contact-compose :is(input, select) { min-height: 46px; }
+.marketing-site[data-pages="v3"] .contact-compose :is(input, textarea, select):focus-visible {
+  outline: 2px solid #536942; outline-offset: 2px;
+}
+.marketing-site[data-pages="v3"] .contact-compose button[type=submit] {
+  background: var(--contact-accent); min-height: 46px; box-shadow: none; color: #fffefa;
+}
+.marketing-site[data-pages="v3"] .contact-compose button[type=submit]:hover { background: #384f3e; }
+.marketing-site[data-pages="v3"] .contact-compose button[type=submit]:focus-visible { outline-color: var(--contact-accent); }
+.marketing-site[data-pages="v3"] .contact-compose .border-dashed { border: 0; background: none; padding: 0; margin-top: 16px; }
+.marketing-site[data-pages="v3"] .contact-layout .contact-faq { grid-area: faq; }
+.marketing-site[data-pages="v3"] .contact-layout .contact-status { grid-area: status; }
+.marketing-site[data-pages="v3"] .contact-layout :is(.contact-faq,.contact-status) {
+  border-top: 1px solid var(--hairline);
+  padding-top: 26px;
+}
+.marketing-site[data-pages="v3"] .contact-layout dl > div + div { margin-top: 21px; }
+.marketing-site[data-pages="v3"] .contact-layout dd { margin-top: 5px; line-height: 1.55; }
+@media (min-width: 880px) {
+  .marketing-site[data-pages="v3"] .contact-layout > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+    grid-template-areas: "title form" "topics form" "faq status";
+    grid-template-rows: auto 1fr auto;
+    gap: 34px clamp(40px, 7vw, 95px);
+  }
+  .marketing-site[data-pages="v3"] .contact-layout .contact-compose {
+    padding: clamp(24px, 2.8vw, 38px);
+    border-radius: 12px;
+    background: #fffefa;
+    border: 1px solid var(--hairline);
+  }
+  .marketing-site[data-pages="v3"] .contact-layout :is(.contact-faq,.contact-status) { margin-top: 28px; }
+}

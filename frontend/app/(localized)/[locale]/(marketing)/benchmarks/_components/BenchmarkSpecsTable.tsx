@@ -36,7 +36,7 @@ export function BenchmarkSpecsTable({ copy, locale, rows }: BenchmarkSpecsTableP
                 <th
                   key={label}
                   scope="col"
-                  className={`${index === 0 ? 'sticky left-0 z-10 w-[210px] border-r border-hairline bg-surface-2' : ''} px-5 py-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted`}
+                  className={`${index === 0 ? 'sticky left-0 z-10 w-[210px] border-r border-hairline bg-surface-2' : ''} px-5 py-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-secondary`}
                 >
                   {label}
                 </th>

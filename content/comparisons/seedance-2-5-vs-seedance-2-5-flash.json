@@ -6,27 +6,27 @@
       "description": "Compare Seedance 2.5 and Flash: 4K and native Draft versus 480p/720p, reference limits and current generation prices on MaxVideoAI.",
       "titleBranding": "none"
     },
-    "heroIntro": "Standard or Flash: choose the controls and delivery size. Seedance 2.5 offers up to 4K and native 480p Draft → 1080p/4K finalization. Flash offers 480p/720p with its own reference limits. Both support scenes up to 30 seconds; compare the same inputs and a current quote.",
+    "heroIntro": "Seedance 2.5 supports up to 4K. Turn on Draft to review a take at 480p and finish it at 1080p or 4K. Flash outputs 480p or 720p and has different reference limits. Both support up to 30 seconds. Compare prices with the same inputs.",
     "quickVerdict": {
       "title": "Choose by the job",
-      "body": "Choose Seedance 2.5 for 1080p/4K delivery or native Draft finalization. Both higher-resolution outputs use 10-bit HEVC. Choose Flash for 480p/720p work. Standard Modify remains limited to 480p/720p; native Draft finalization still offers 1080p/4K. A Flash clip is not a native Draft."
+      "body": "Choose Seedance 2.5 for 1080p or 4K video in 10-bit HEVC. Flash can deliver a new clip at 480p or 720p. On the standard model, Modify also outputs 480p or 720p. To finish a draft at 1080p or 4K, you need to start in Draft mode on the standard model. A Flash clip does not qualify."
     },
     "topCards": [
       {
         "title": "Standard or Flash: choose the controls and delivery size",
-        "body": "Standard or Flash: choose the controls and delivery size. Seedance 2.5 offers up to 4K and native 480p Draft → 1080p/4K finalization. Flash offers 480p/720p with its own reference limits. Both support scenes up to 30 seconds; compare the same inputs and a current quote."
+        "body": "If you need Seedance 2.5 to deliver a 4K clip, decide how you’ll review it before generating. Draft lets you keep the take you approved at 480p and finish it at 1080p or 4K. Flash produces separate 480p or 720p clips. Both models support up to 30 seconds."
       },
       {
         "title": "Flash controls",
-        "body": "Create 4–30 second scenes at 480p or 720p. Flash accepts up to 10 image, 5 video and 5 audio references, including audio-only references and MP4 or MOV output. It does not include 1080p, 4K or the standard model’s native Draft-to-final workflow."
+        "body": "Flash generates 4–30 second clips at 480p or 720p. Use up to 10 images, 5 videos and 5 audio files as references, or supply audio alone. Choose MP4 or MOV for the output. Flash does not support 1080p, 4K or the standard model’s Draft mode."
       },
       {
         "title": "Compare the current quote",
-        "body": "Use the same duration, resolution, audio choice and inputs. A source video changes the billable duration; a text-only estimate cannot price a reference-video or editing task. The current MaxVideoAI quote is shown before confirmation."
+        "body": "Match the duration, resolution, audio setting and source files. A source video changes the billable duration. For an edit or a video reference, add the clip before checking the price shown by MaxVideoAI."
       },
       {
         "title": "Judge complete clips",
-        "body": "Use the same brief, framing and intended output. Watch the opening, subject continuity, movement, sound and ending. Flash scores are provisional editorial estimates; the methodology explains the limited evidence. Actual delivery times remain separate."
+        "body": "Use the same scene and framing. Watch each take from start to finish, checking whether the subject stays consistent as the camera moves. Listen for changes in sound. The methodology explains the limits of the provisional Flash scores. Generation times are measured separately."
       }
     ],
     "primaryLinksTitle": "Models, use cases and pricing",
@@ -54,11 +54,11 @@
     ],
     "faq": {
       "title": "Questions about this comparison",
-      "subtitle": "Workflow facts and current quotes, with performance evidence kept separate.",
+      "subtitle": "How to compare output settings, prices and generation times.",
       "items": [
         {
           "question": "What is the main difference?",
-          "answer": "Choose Seedance 2.5 for 1080p/4K delivery or native Draft finalization. Both higher-resolution outputs use 10-bit HEVC. Choose Flash for 480p/720p work. Standard Modify remains limited to 480p/720p; native Draft finalization still offers 1080p/4K. A Flash clip is not a native Draft."
+          "answer": "Seedance 2.5 can finish a native Draft at 1080p or 4K in 10-bit HEVC. A Flash clip at 480p or 720p cannot be finished this way. The same applies to a standard Modify output at 480p or 720p. Select Draft before generating if you want to finish that take at 1080p or 4K."
         },
         {
           "question": "Does Seedance 2.5 Flash offer 4K?",
@@ -66,15 +66,15 @@
         },
         {
           "question": "How should I compare the price?",
-          "answer": "Use the same duration, resolution, audio choice and inputs. A source video changes the billable duration; a text-only estimate cannot price a reference-video or editing task. The current MaxVideoAI quote is shown before confirmation."
+          "answer": "Check the price for the exact task before confirming. A text-only estimate leaves out the source video, which affects the billable duration for edits and video references. Use the same files, clip length, resolution and audio settings for both quotes."
         },
         {
           "question": "Which model is faster or better?",
-          "answer": "The names Flash and Fast are not benchmark results. We do not transfer quality ratings or latency measurements between models. Compare complete clips at the same settings; measured latency needs enough real completed jobs."
+          "answer": "The Flash and Fast names alone cannot tell you which model will finish first. Compare complete clips made with the same settings. We assess quality and measure wait times separately for each model, and report timings only when enough real generations have finished."
         },
         {
           "question": "How should I read the Flash scores?",
-          "answer": "The scorecard includes provisional editorial estimates for Flash, based on its own documentation and early external reports. These are not controlled MaxVideoAI results or inherited Seedance 2.5 scores. Measured delivery time needs enough completed generations."
+          "answer": "Flash scores are provisional editorial estimates based on its documentation and early external reports. They do not come from controlled MaxVideoAI tests or from Seedance 2.5 scores. We need enough completed generations to report actual wait times."
         }
       ]
     }
@@ -85,27 +85,27 @@
       "description": "Comparez Seedance 2.5 et Flash : 4K et Draft natif face au 480p/720p, limites de références et tarifs actuels sur MaxVideoAI.",
       "titleBranding": "none"
     },
-    "heroIntro": "Standard ou Flash : choisissez les outils et le format de livraison. Seedance 2.5 propose jusqu’à la 4K et un Draft natif 480p → final 1080p/4K. Flash propose le 480p/720p avec ses propres limites de références. Les deux couvrent jusqu’à 30 secondes ; comparez les mêmes entrées et un devis actuel.",
+    "heroIntro": "Seedance 2.5 propose des vidéos jusqu’en 4K. Activez Draft pour valider une prise en 480p, puis la finaliser en 1080p ou en 4K. Flash propose le 480p et le 720p avec ses propres limites de références. Les deux modèles vont jusqu’à 30 secondes. Comparez les prix avec les mêmes fichiers.",
     "quickVerdict": {
       "title": "Choisir selon le travail",
-      "body": "Choisissez Seedance 2.5 pour livrer en 1080p/4K ou finaliser un Draft natif. Les deux résolutions supérieures utilisent le HEVC 10 bits. Flash convient au 480p/720p. Modify standard reste en 480p/720p ; la finalisation Draft native propose le 1080p/4K. Un clip Flash n’est pas un Draft natif."
+      "body": "Choisissez Seedance 2.5 pour obtenir une vidéo en 1080p ou en 4K, encodée en HEVC 10 bits. Flash propose le 480p et le 720p. Sur le modèle standard, le mode Modifier se limite aussi au 480p et au 720p. Pour finaliser une prise en 1080p ou en 4K, activez Draft dès le départ sur le modèle standard. Un clip Flash ne permet pas cette opération."
     },
     "topCards": [
       {
         "title": "Standard ou Flash : choisir les outils et le format de livraison",
-        "body": "Standard ou Flash : choisissez les outils et le format de livraison. Seedance 2.5 propose jusqu’à la 4K et un Draft natif 480p → final 1080p/4K. Flash propose le 480p/720p avec ses propres limites de références. Les deux couvrent jusqu’à 30 secondes ; comparez les mêmes entrées et un devis actuel."
+        "body": "Avec Seedance 2.5, vous pouvez contrôler le résultat avant de lancer un rendu en 4K. Activez Draft pour valider la prise en 480p et la finaliser en 1080p ou en 4K. Flash crée des clips distincts en 480p ou en 720p. Les deux modèles acceptent jusqu’à 30 secondes."
       },
       {
         "title": "Les outils de Flash",
-        "body": "Créez des scènes de 4 à 30 secondes en 480p ou 720p. Flash accepte jusqu’à 10 images, 5 vidéos et 5 références audio ; les références audio seules sont acceptées. Il ne propose ni 1080p, ni 4K, ni parcours natif Draft vers rendu final du modèle standard."
+        "body": "Flash génère des clips de 4 à 30 secondes en 480p ou en 720p. Utilisez jusqu’à 10 images, 5 vidéos et 5 fichiers audio comme références. Vous pouvez aussi fournir uniquement du son. Flash ne propose ni le 1080p, ni la 4K, ni le mode Draft de la version standard."
       },
       {
         "title": "Comparer le devis actuel",
-        "body": "Gardez la même durée, résolution, option audio et les mêmes entrées. Une vidéo source modifie la durée facturée : une estimation texte seul ne chiffre pas une génération avec vidéo de référence ou une modification. Le devis MaxVideoAI actuel s’affiche avant confirmation."
+        "body": "Gardez la même durée, la même résolution, le même réglage audio et les mêmes fichiers. Une vidéo source modifie la durée facturée. Si vous modifiez un clip ou l’utilisez comme référence, ajoutez-le avant de comparer les prix affichés par MaxVideoAI."
       },
       {
         "title": "Évaluer les clips entiers",
-        "body": "Gardez le même brief, cadrage et objectif de sortie. Regardez le début, la continuité du sujet, le mouvement, le son et la fin. Les notes Flash sont des estimations éditoriales provisoires ; la méthode précise les limites des preuves. Les délais réels restent distincts."
+        "body": "Gardez la même scène et le même cadrage. Regardez chaque prise en entier. Le personnage reste-t-il reconnaissable quand la caméra bouge ? Le son suit-il l’action ? La méthode explique les limites des notes éditoriales provisoires de Flash. Les délais de génération sont mesurés séparément."
       }
     ],
     "primaryLinksTitle": "Modèles, usages et tarifs",
@@ -124,7 +124,7 @@
       },
       {
         "href": "/fr/comparatif/best-for/fast-drafts",
-        "label": "Modèles pour itérer"
+        "label": "Modèles pour tester des variantes"
       },
       {
         "href": "/fr/tarifs",
@@ -133,11 +133,11 @@
     ],
     "faq": {
       "title": "Questions sur ce comparatif",
-      "subtitle": "Les outils et devis actuels, avec les preuves de performance distinguées.",
+      "subtitle": "Comment comparer les réglages, les prix et les délais de génération.",
       "items": [
         {
           "question": "Quelle est la différence principale ?",
-          "answer": "Choisissez Seedance 2.5 pour livrer en 1080p/4K ou finaliser un Draft natif. Les deux résolutions supérieures utilisent le HEVC 10 bits. Flash convient au 480p/720p. Modify standard reste en 480p/720p ; la finalisation Draft native propose le 1080p/4K. Un clip Flash n’est pas un Draft natif."
+          "answer": "Seedance 2.5 permet de finaliser un Draft natif en 1080p ou en 4K, en HEVC 10 bits. Les clips Flash en 480p ou en 720p ne donnent pas accès à cette option. Il en va de même pour les vidéos en 480p ou en 720p du mode Modifier standard. Pour finaliser la même prise en 1080p ou en 4K, activez Draft avant de générer la vidéo."
         },
         {
           "question": "Seedance 2.5 Flash propose-t-il la 4K ?",
@@ -145,15 +145,15 @@
         },
         {
           "question": "Comment comparer les prix ?",
-          "answer": "Gardez la même durée, résolution, option audio et les mêmes entrées. Une vidéo source modifie la durée facturée : une estimation texte seul ne chiffre pas une génération avec vidéo de référence ou une modification. Le devis MaxVideoAI actuel s’affiche avant confirmation."
+          "answer": "Avant de confirmer, vérifiez le prix avec les fichiers que vous comptez utiliser. Pour une modification ou une vidéo de référence, la durée facturée dépend aussi du clip fourni. Une estimation à partir du texte seul ne suffit donc pas. Comparez les deux tarifs à durée, résolution et son identiques."
         },
         {
           "question": "Quel modèle est le plus rapide ou le meilleur ?",
-          "answer": "Les noms Flash et Fast ne sont pas des résultats de benchmark. Nous ne transférons pas les notes de qualité ni les mesures de délai entre modèles. Comparez des clips entiers avec les mêmes réglages ; mesurer le délai demande suffisamment de générations réelles terminées."
+          "answer": "Les noms Flash et Fast ne permettent pas de prédire lequel terminera en premier. Comparez des vidéos entières créées avec les mêmes réglages. Nous évaluons chaque modèle séparément et ne publions ses délais que si nous disposons d’assez de générations terminées."
         },
         {
           "question": "Comment lire les notes de Flash ?",
-          "answer": "Le tableau inclut des estimations éditoriales provisoires pour Flash, fondées sur sa documentation et de premiers retours externes. Ce ne sont ni des résultats contrôlés MaxVideoAI ni les notes de Seedance 2.5. Les délais mesurés demandent assez de générations terminées."
+          "answer": "Les notes de Flash sont des estimations éditoriales provisoires fondées sur sa documentation et les premiers retours externes. Elles ne proviennent ni d’essais contrôlés de MaxVideoAI ni des notes de Seedance 2.5. Il faut suffisamment de générations terminées pour mesurer les délais."
         }
       ]
     }
@@ -164,27 +164,27 @@
       "description": "Compara Seedance 2.5 y Flash: 4K y Draft nativo frente a 480p/720p, límites de referencias y precios actuales en MaxVideoAI.",
       "titleBranding": "none"
     },
-    "heroIntro": "Estándar o Flash: elige controles y tamaño de entrega. Seedance 2.5 ofrece hasta 4K y Draft nativo 480p → final 1080p/4K. Flash ofrece 480p/720p con sus propios límites de referencias. Ambos admiten hasta 30 segundos; compara las mismas entradas y un presupuesto actual.",
+    "heroIntro": "Seedance 2.5 genera videos de hasta 4K. Activa Draft para revisar una toma en 480p y terminarla en 1080p o 4K. Flash genera videos en 480p o 720p y tiene otros límites de referencias. Ambos admiten hasta 30 segundos. Compara los precios con los mismos archivos.",
     "quickVerdict": {
       "title": "Elegir según el trabajo",
-      "body": "Elige Seedance 2.5 para entregar en 1080p/4K o finalizar un Draft nativo. Ambas resoluciones superiores usan HEVC de 10 bits. Flash encaja en 480p/720p. Modify estándar sigue en 480p/720p; la finalización Draft nativa ofrece 1080p/4K. Un clip Flash no es un Draft nativo."
+      "body": "Elige Seedance 2.5 para generar videos en 1080p o 4K con codificación HEVC de 10 bits. Flash ofrece 480p y 720p. El modo Modificar de la versión estándar también se limita a 480p y 720p. Para terminar una toma en 1080p o 4K, activa Draft desde el inicio en el modelo estándar. Un video de Flash no permite ese paso."
     },
     "topCards": [
       {
         "title": "Estándar o Flash: elegir controles y tamaño de entrega",
-        "body": "Estándar o Flash: elige controles y tamaño de entrega. Seedance 2.5 ofrece hasta 4K y Draft nativo 480p → final 1080p/4K. Flash ofrece 480p/720p con sus propios límites de referencias. Ambos admiten hasta 30 segundos; compara las mismas entradas y un presupuesto actual."
+        "body": "Si necesitas que Seedance 2.5 genere un video en 4K, decide primero si quieres revisar un borrador. Con Draft puedes conservar la toma que elegiste en 480p y terminarla en 1080p o 4K. Flash genera videos independientes en 480p o 720p. Ambos modelos admiten hasta 30 segundos."
       },
       {
         "title": "Controles de Flash",
-        "body": "Crea escenas de 4 a 30 segundos a 480p o 720p. Flash acepta hasta 10 imágenes, 5 vídeos y 5 referencias de audio; se admiten referencias solo de audio. No incluye 1080p, 4K ni el flujo nativo de Draft a resultado final del modelo estándar."
+        "body": "Flash genera videos de 4 a 30 segundos en 480p o 720p. Usa hasta 10 imágenes, 5 videos y 5 archivos de audio como referencias. También puedes usar solo audio. Flash no ofrece 1080p, 4K ni el modo Draft de la versión estándar."
       },
       {
         "title": "Comparar el presupuesto actual",
-        "body": "Usa la misma duración, resolución, opción de audio y entradas. Un vídeo fuente cambia la duración facturable: una estimación solo de texto no calcula una generación con vídeo de referencia o una edición. El presupuesto actual de MaxVideoAI aparece antes de confirmar."
+        "body": "Usa la misma duración, resolución y configuración de audio, con los mismos archivos. Un video de origen cambia la duración que se cobra. Si vas a editar un video o usarlo como referencia, agrégalo antes de comparar los precios que muestra MaxVideoAI."
       },
       {
         "title": "Evaluar los clips completos",
-        "body": "Mantén el mismo brief, encuadre y objetivo. Revisa el inicio, la continuidad del sujeto, el movimiento, el sonido y el final. Las notas de Flash son estimaciones editoriales provisionales; la metodología explica sus límites. Los tiempos reales se tratan por separado."
+        "body": "Usa la misma escena y el mismo encuadre. Reproduce cada toma completa. ¿El personaje conserva sus rasgos cuando se mueve la cámara? ¿El sonido coincide con la acción? La metodología explica los límites de las puntuaciones editoriales provisionales de Flash. Los tiempos se miden por separado."
       }
     ],
     "primaryLinksTitle": "Modelos, usos y precios",
@@ -199,11 +199,11 @@
       },
       {
         "href": "/es/galeria/seedance",
-        "label": "Ejemplos de vídeo Seedance"
+        "label": "Ejemplos de videos creados con Seedance"
       },
       {
         "href": "/es/comparativa/best-for/fast-drafts",
-        "label": "Modelos para iterar"
+        "label": "Modelos para probar variantes"
       },
       {
         "href": "/es/precios",
@@ -212,27 +212,27 @@
     ],
     "faq": {
       "title": "Preguntas sobre esta comparativa",
-      "subtitle": "Controles y presupuestos actuales, con las pruebas de rendimiento diferenciadas.",
+      "subtitle": "Cómo comparar los ajustes, los precios y los tiempos de generación.",
       "items": [
         {
           "question": "¿Cuál es la diferencia principal?",
-          "answer": "Elige Seedance 2.5 para entregar en 1080p/4K o finalizar un Draft nativo. Ambas resoluciones superiores usan HEVC de 10 bits. Flash encaja en 480p/720p. Modify estándar sigue en 480p/720p; la finalización Draft nativa ofrece 1080p/4K. Un clip Flash no es un Draft nativo."
+          "answer": "Seedance 2.5 permite terminar un Draft nativo en 1080p o 4K con codificación HEVC de 10 bits. Esta opción no está disponible para videos de Flash en 480p o 720p ni para videos en 480p o 720p creados con el modo Modificar estándar. Si quieres terminar la misma toma en 1080p o 4K, activa Draft antes de generar el video."
         },
         {
           "question": "¿Seedance 2.5 Flash ofrece 4K?",
-          "answer": "No. Flash produce 480p o 720p. Elige un modelo y modo que ofrezcan explícitamente la resolución requerida; ampliar la imagen es una operación separada."
+          "answer": "No. Flash genera videos en 480p o 720p. Elige un modelo y un modo que admitan la resolución que necesitas. Aumentar la resolución después de generar el video requiere un paso adicional."
         },
         {
           "question": "¿Cómo comparar precios?",
-          "answer": "Usa la misma duración, resolución, opción de audio y entradas. Un vídeo fuente cambia la duración facturable: una estimación solo de texto no calcula una generación con vídeo de referencia o una edición. El presupuesto actual de MaxVideoAI aparece antes de confirmar."
+          "answer": "Antes de confirmar, consulta el precio con los archivos que vas a usar. Para editar un video o usarlo como referencia, la duración que se cobra también depende del video de origen. Una estimación basada solo en texto no incluye ese tiempo. Compara ambos precios con la misma duración, resolución y configuración de audio."
         },
         {
           "question": "¿Qué modelo es más rápido o mejor?",
-          "answer": "Los nombres Flash y Fast no son resultados de pruebas. No transferimos puntuaciones de calidad ni medidas de latencia entre modelos. Compara clips completos con los mismos ajustes; medir la latencia requiere suficientes generaciones reales terminadas."
+          "answer": "Los nombres Flash y Fast no indican qué modelo terminará primero. Compara videos completos con los mismos ajustes. Evaluamos la calidad y medimos los tiempos de cada modelo por separado. Solo publicamos los tiempos cuando hay suficientes generaciones completadas."
         },
         {
           "question": "¿Cómo interpretar las notas de Flash?",
-          "answer": "La tabla incluye estimaciones editoriales provisionales de Flash, basadas en su documentación y primeros informes externos. No son resultados controlados de MaxVideoAI ni notas heredadas de Seedance 2.5. Medir los tiempos exige suficientes generaciones completadas."
+          "answer": "Las puntuaciones de Flash son estimaciones editoriales provisionales basadas en su documentación y en los primeros informes externos. No provienen de pruebas controladas de MaxVideoAI ni de las puntuaciones de Seedance 2.5. Para medir los tiempos se necesitan suficientes generaciones completadas."
         }
       ]
     }

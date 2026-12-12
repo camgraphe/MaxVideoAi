@@ -1,3 +1,5 @@
+import { EngineIcon } from '@/components/ui/EngineIcon';
+import styles from './examples-editorial.module.css';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { ExamplesModelRail } from './examples-model-rail.client';
@@ -27,8 +29,9 @@ export function ExamplesEngineFilterNav({
     return null;
   }
 
+  const illustrated = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3';
   return (
-    <div className="sticky top-16 z-[35] -mt-px border-b border-hairline bg-surface">
+    <div className={clsx("sticky top-16 z-[35] -mt-px border-b border-hairline bg-surface", illustrated && styles.filterBar)}>
       <div className="container-page max-w-[1800px]">
         <nav
           aria-label={browseByModelLabel}
@@ -73,8 +76,13 @@ export function ExamplesEngineFilterNav({
                         ? 'bg-surface text-text-primary shadow-sm ring-1 ring-black/5'
                         : 'text-text-secondary hover:bg-surface hover:text-text-primary'
                     )}
-                    style={isActive ? getEngineAccentOutlineStyle(engine.brandId) : undefined}
+                    style={isActive && !illustrated ? getEngineAccentOutlineStyle(engine.brandId) : undefined}
                   >
+                    {illustrated && engine.brandId ? (
+                      <span aria-hidden="true">
+                        <EngineIcon engine={engine} size={22} framed={false} imageAlt="" />
+                      </span>
+                    ) : null}
                     {engine.label}
                   </Link>
                 );

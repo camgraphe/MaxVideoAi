@@ -111,9 +111,9 @@ const es: DetailDictionary = {
   tools: {
     'video-focus-fix': { action: 'Corregir el enfoque', title: 'Recupera detalle en tu plano', intro: 'Elige un fragmento corto y compara la nitidez de las dos versiones durante la reproducción.', steps: ['Elige un plano', 'Ajusta la intensidad', 'Compara y guarda'], artAlt: 'Una mujer en un andén, desenfocada a la izquierda y nítida a la derecha, en una ilustración dividida.' },
     subtitles: {
-      action: 'Subtitular mi vídeo',
+      action: 'Subtitular mi video',
       title: 'Tus palabras. Tu estilo.',
-      intro: 'Corrige un nombre. Dale espacio a una frase. Elige subtítulos que formen parte de tu vídeo.',
+      intro: 'Corrige un nombre. Dale espacio a una frase. Elige subtítulos que formen parte de tu video.',
       steps: ['Empieza por la voz', 'Afina cada frase', 'Elige el formato'],
       artAlt: 'Imagen de presentación: una mujer con abrigo rojo habla junto a un observatorio frente al mar al atardecer.',
     },
@@ -132,9 +132,9 @@ const es: DetailDictionary = {
       artAlt: 'Imagen de presentación: una zapatilla azul y cromada en un cañón rojo con formas metálicas fluidas.',
     },
     'product-video-editor': {
-      action: 'Editar mi vídeo de producto',
+      action: 'Editar mi video de producto',
       title: 'Otro universo para tu plano.',
-      intro: 'Explora un cambio de escenario, luz o estilo. Compara todo el fragmento editado con tu vídeo original.',
+      intro: 'Explora un cambio de escenario, luz o estilo. Compara todo el fragmento editado con tu video original.',
       steps: ['Selecciona el fragmento', 'Define la dirección', 'Mira las dos versiones'],
       artAlt: 'Imagen de presentación: una zapatilla azul y cromada rodeada de luz dorada y columnas reflectantes.',
     },
@@ -146,7 +146,7 @@ const es: DetailDictionary = {
       artAlt: 'Imagen de presentación: una persona baila con tela verde lima en un espacio arquitectónico rojo y escultural.',
     },
   },
-  photoMode: 'Empieza con un retrato fijo. Añade una grabación de voz para crear un vídeo en el que hable.',
+  photoMode: 'Empieza con un retrato fijo. Añade una grabación de voz para crear un video en el que hable.',
   videoMode: 'Empieza con un rostro grabado. Adapta los labios a una nueva voz usando dos fragmentos de igual duración.',
   mineral: 'Escenario mineral', light: 'Estudio de luz',
   comparisonNote: 'Dos direcciones artísticas para explorar. Imágenes fijas de presentación, no un antes y después creado por la herramienta.',

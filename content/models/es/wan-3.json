@@ -5,7 +5,7 @@
     "title": "Wan 3: video IA, referencias, edición y extensión",
     "description": "Crea con Wan 3 desde texto, fotogramas o referencias en 480p–1080p. Edita o extiende un video con referencias opcionales de imagen y audio."
   },
-  "overview": "Wan 3 es un modelo de Alibaba/Tongyi para texto a video, animación de imágenes, referencias combinadas, edición y extensión de video. Elige de 2 a 30 segundos y 480p, 720p o 1080p, y revisa el precio antes de generar.",
+  "overview": "Con Wan 3 de Alibaba/Tongyi puedes crear videos de 2 a 30 segundos en 480p, 720p o 1080p. Describe una escena, anima una foto o combina imágenes, videos y audio. También puedes editar una toma o generar su continuación.",
   "decision": {
     "modelSlug": "wan-3",
     "hero": {
@@ -15,7 +15,7 @@
       "subtitleHighlights": [
         "Tus ideas, tus referencias, tus ajustes"
       ],
-      "paragraph": "Wan 3 es un modelo de Alibaba/Tongyi para texto a video, animación de imágenes, referencias combinadas, edición y extensión de video. Elige de 2 a 30 segundos y 480p, 720p o 1080p, y revisa el precio antes de generar.",
+      "paragraph": "Con Wan 3 de Alibaba/Tongyi puedes crear videos de 2 a 30 segundos en 480p, 720p o 1080p. Describe una escena, anima una foto o combina imágenes, videos y audio. También puedes editar una toma o generar su continuación.",
       "primaryCta": {
         "label": "Generar con Wan 3",
         "href": "/app?engine=wan-3"
@@ -48,58 +48,58 @@
       ]
     },
     "media": {
-      "caption": "Galería de pruebas de Wan 3",
-      "description": "Los ejemplos Wan 3 aprobados aparecerán después de la revisión de lanzamiento",
-      "renderLabel": "Revisar el render aceptado",
+      "caption": "Wan 3 en acción",
+      "description": "Mira la escena con diálogo de The Hat Stays o explora los videos de la galería de Wan.",
+      "renderLabel": "Ver el video",
       "badges": [
         "Cinco modos",
         "Hasta 1080p",
         "Audio nativo"
       ],
-      "altContext": "ejemplo de video Wan 3 revisado con el modo de generación elegido"
+      "altContext": "Video creado con Wan 3"
     },
     "features": [
       {
-        "title": "Dirección textual para una escena planificada",
-        "body": "Describe en orden el sujeto, el entorno, la acción principal, el recorrido de cámara y el plano final. La complejidad del prompt debe corresponder a la duración elegida, entre dos y treinta segundos.",
+        "title": "Convierte una idea en una toma",
+        "body": "Para una toma breve de un producto, describe una acción y un movimiento de cámara. Una mano enciende una lámpara y la cámara recorre la pared hasta detenerse en la pantalla iluminada.",
         "tone": "duration"
       },
       {
-        "title": "Control de imágenes inicial y final",
-        "body": "Usa una imagen inicial obligatoria y una imagen final opcional. Mantén estos fotogramas separados de las referencias combinadas y describe el movimiento entre ambos puntos.",
+        "title": "Anima la transición entre dos imágenes",
+        "body": "Empieza con una foto. Si quieres terminar la toma con un encuadre específico, agrega una imagen final y describe el movimiento del sujeto o de la cámara. Para combinar fotos, videos y audio, elige el modo Referencias.",
         "tone": "reference"
       },
       {
-        "title": "Flujo de referencias mixtas",
-        "body": "Guía la escena con hasta 10 imágenes, 5 videos y 5 audios. Los videos y el audio tienen cada uno un límite total de 15 segundos. Todos los videos proporcionados más el video generado no deben superar 30 segundos en total. Un documento compatible o una página pública pueden aportar contexto; elige uno de esos dos tipos de URL.",
+        "title": "Combina imágenes, video y sonido",
+        "body": "Agrega hasta 10 imágenes, 5 videos y 5 archivos de audio. Los videos pueden sumar hasta 15 segundos y el audio, otros 15. Los videos de referencia y el video generado pueden sumar hasta 30 segundos. Para dar contexto, agrega un solo enlace a un documento compatible o a una página pública.",
         "tone": "continuity"
       },
       {
-        "title": "Resolución según la entrega",
-        "body": "Usa 480p para explorar, 720p para revisar y 1080p cuando la composición aprobada necesite mayor definición. La cotización mostrada procede del cálculo canónico.",
+        "title": "Elige la resolución para cada prueba",
+        "body": "Prueba el movimiento de cámara en 480p, revisa el encuadre en 720p o elige 1080p para ver los detalles. Puedes consultar el precio de cada opción antes de generar el video.",
         "tone": "quality"
       }
     ],
     "decisionCards": [
       {
-        "title": "Ideal para una ruta Wan versátil",
-        "body": "Elige Wan 3 para guiones visuales, movimiento de producto y escenas de personajes que alternen entre texto, imagen y referencias durante la iteración.",
+        "title": "¿Cuándo conviene usar Wan 3?",
+        "body": "Empieza con un prompt para probar la escena. Cuando tengas claro el encuadre, usa una foto del sujeto como primer fotograma y describe cómo se mueve.",
         "cta": {
           "label": "Iniciar un proyecto Wan 3",
           "href": "/app?engine=wan-3"
         }
       },
       {
-        "title": "Menos adecuado como opción premium automática",
-        "body": "Prime no es necesario para cada brief. Compara ambos modelos cuando la producción, la revisión o el nivel de servicio justifiquen esa decisión.",
+        "title": "¿Wan 3 o Wan 3 Prime?",
+        "body": "Ambos modelos generan videos de 2 a 30 segundos en resoluciones de hasta 1080p. Usa el mismo prompt, las mismas referencias y los mismos ajustes para comparar precios y ver si el sujeto conserva sus rasgos al moverse.",
         "cta": {
-          "label": "Revisar Wan 3 Prime",
+          "label": "Ver Wan 3 Prime",
           "href": "/es/modelos/wan-3-prime"
         }
       },
       {
-        "title": "Planificar referencias antes del prompt",
-        "body": "Da una función precisa a cada fuente. Un conjunto pequeño y jerarquizado es más fácil de diagnosticar que una colección sin intención común.",
+        "title": "Define la función de cada referencia",
+        "body": "Usa un retrato para el rostro, un clip para la forma de caminar y un sonido para indicar cuándo gira el personaje. Cambia una referencia a la vez para ver cómo afecta la toma.",
         "cta": {
           "label": "Abrir el laboratorio",
           "href": "#prompting"
@@ -121,15 +121,15 @@
       },
       {
         "title": "Imagen a video",
-        "body": "Usa una imagen inicial obligatoria y una imagen final opcional. Mantén estos fotogramas separados de las referencias combinadas y describe el movimiento entre ambos puntos."
+        "body": "Empieza con una foto. Si quieres terminar la toma con un encuadre específico, agrega una imagen final y describe el movimiento del sujeto o de la cámara. Para combinar fotos, videos y audio, elige el modo Referencias."
       },
       {
         "title": "Referencias a video",
-        "body": "Guía la escena con hasta 10 imágenes, 5 videos y 5 audios. Los videos y el audio tienen cada uno un límite total de 15 segundos. Todos los videos proporcionados más el video generado no deben superar 30 segundos en total. Un documento compatible o una página pública pueden aportar contexto; elige uno de esos dos tipos de URL."
+        "body": "Agrega hasta 10 imágenes, 5 videos y 5 archivos de audio. Los videos pueden sumar hasta 15 segundos y el audio, otros 15. Los videos de referencia y el video generado pueden sumar hasta 30 segundos. Para dar contexto, agrega un solo enlace a un documento compatible o a una página pública."
       },
       {
         "title": "Editar o extender un video",
-        "body": "Parte de un video fuente de hasta 15 segundos y añade referencias opcionales de imagen o audio. La duración del video fuente y la generada no deben superar 30 segundos en total."
+        "body": "Sube un video de hasta 15 segundos. También puedes agregar imágenes o audio. Si el video original dura 10 segundos, quedan hasta 20 para el nuevo video, dentro del límite total de 30 segundos."
       },
       {
         "title": "Seguridad y derechos",
@@ -152,8 +152,8 @@
     "modelSlug": "wan-3",
     "section": {
       "title": "Laboratorio de prompts — Wan 3",
-      "intro": "Redacta un brief de producción legible para la duración elegida y asigna una función única a cada referencia.",
-      "tip": "Coloca el sujeto y la acción obligatorios antes de los adjetivos de estilo o la atmósfera opcional.",
+      "intro": "Define la función de cada referencia y deja tiempo para la acción principal.",
+      "tip": "Describe primero la acción y cómo la sigue la cámara. Después detalla la luz y el sonido.",
       "guide": {
         "label": "Leer la guía de Wan 3 de Alibaba Model Studio",
         "href": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/wan3-video-generation-guide"
@@ -194,7 +194,7 @@
       },
       {
         "tabId": "references",
-        "body": "Guía la escena con hasta 10 imágenes, 5 videos y 5 audios. Los videos y el audio tienen cada uno un límite total de 15 segundos. Todos los videos proporcionados más el video generado no deben superar 30 segundos en total. Un documento compatible o una página pública pueden aportar contexto; elige uno de esos dos tipos de URL."
+        "body": "Agrega hasta 10 imágenes, 5 videos y 5 archivos de audio. Los videos pueden sumar hasta 15 segundos y el audio, otros 15. Los videos de referencia y el video generado pueden sumar hasta 30 segundos. Para dar contexto, agrega un solo enlace a un documento compatible o a una página pública."
       }
     ],
     "globalPrinciples": [
@@ -204,9 +204,9 @@
       "Incluye consentimiento, derechos de imagen y propiedad de las fuentes en el brief."
     ],
     "engineWhy": [
-      "Wan 3 reúne los inicios por texto, imagen y referencias en una ruta actual.",
-      "Las duraciones ampliadas permiten una progresión sencilla en vez de acumular momentos comprimidos.",
-      "Las categorías separadas ayudan a diagnosticar la influencia de cada fuente."
+      "Con Wan 3, empieza con un prompt, una imagen inicial o varias referencias.",
+      "Deja que la toma continúe para mostrar la reacción después de la acción principal.",
+      "Cambia una referencia a la vez para ver qué cambia en pantalla."
     ],
     "demo": {
       "title": "Relato de producto controlado con Wan 3",
@@ -221,11 +221,11 @@
         "action": "El regulador transforma la luz de la sala",
         "camera": "Travelling lateral lento que termina en la pantalla",
         "style": "Película de producto contemporánea y tranquila al amanecer",
-        "output": "Escena horizontal controlada con estado de audio tomado del render"
+        "output": "Una toma horizontal que termina con la lámpara encendida"
       },
       "presentationOverrides": {
         "modeLabel": "Texto a video",
-        "outputLabel": "Ajustes de salida canónicos",
+        "outputLabel": "Ajustes del video",
         "duration": null,
         "aspectRatio": null,
         "audioChipMode": "media",
@@ -240,7 +240,7 @@
     "showWhenEmpty": false,
     "section": {
       "title": "Ejemplos revisados de Wan 3",
-      "intro": "Esta galería permanece oculta hasta que dos videos Wan 3 duraderos sean aprobados y asociados con la lista del modelo.",
+      "intro": "Observa cómo la cámara sigue la acción y compara el último fotograma con lo que pide el prompt.",
       "defaultCtaLabel": "Ver la galería de la familia Wan",
       "recreateLabel": null
     },

@@ -2,9 +2,9 @@ import { getEvergreenExampleFamilyCopy } from './family-overview';
 import type { CanonicalExampleModelSlug, LocalizedModelDescriptor } from '@/lib/examples/modelLandingTypes';
 
 export const EN_SEEDANCE_FLASH_ADDITION = {
-  summary: 'Seedance 2.5 Flash adds a distinct 4–30 second workflow at 480p or 720p. Standard 2.5 keeps its 1080p and native Draft-to-final options; earlier Seedance examples retain their actual model and settings.',
+  summary: 'Seedance 2.5 Flash makes 4–30 second clips at 480p or 720p. For 1080p or native Draft-to-final, use standard 2.5.',
   promptPatterns: 'For Flash, give each image, video or audio reference a clear role. Describe the action in order, then the camera and sound. Keep the source clip separate when editing or extending a video.',
-  strengthsLimits: 'Flash accepts up to 10 images, 5 videos and 5 audio references, including audio-only references. MP4 and MOV outputs are available. It does not provide 1080p, 4K or native Draft-to-final. Compare the complete result and the current quote, not the variant name.',
+  strengthsLimits: 'Flash accepts up to 10 images, 5 videos and 5 audio references, including audio alone. It can export MP4 or MOV. For 1080p or native Draft-to-final, choose standard 2.5. For 4K, use 2.0. Compare the full clips and their current quotes.',
   faq: [{ question: 'How should I compare Seedance 2.5 Flash and standard examples?', answer: 'Keep each clip’s model, prompt and settings together. Flash outputs 480p or 720p for 4–30 second scenes; standard 2.5 also offers 1080p and native Draft-to-final. Reference limits differ. Use the standard-versus-Flash comparison and check a new quote before recreating a scene.' }],
 } satisfies Pick<LocalizedModelDescriptor, 'summary' | 'promptPatterns' | 'strengthsLimits' | 'faq'>;
 
@@ -25,25 +25,27 @@ export const EN_KLING_V4_FLASH_ADDITION = {
 
 export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedModelDescriptor>> = {
   sora: {
-    "metaTitle": "Historical Sora examples | MaxVideoAI",
-    "metaDescription": "These videos were generated with Sora. New Sora generations are closed. Explore Seedance 2.5, MiniMax H3 and Wan 3 for your next video.",
-    "heroTitle": "Historical Sora examples",
-    "subtitle": "These videos were generated with Sora. New Sora generations are closed. Explore Seedance 2.5, MiniMax H3 and Wan 3 for your next video.",
-    "intro": "Sora generation is closed. The announced API shutdown date was September 24, 2026. Choose Seedance 2.5, MiniMax H3 or Wan 3 for a new video. Existing videos remain in your library.",
-    "promptPatterns": "These videos were generated with Sora. New Sora generations are closed. Explore Seedance 2.5, MiniMax H3 and Wan 3 for your next video.",
-    "strengthsLimits": "These videos were generated with Sora. New Sora generations are closed. Explore Seedance 2.5, MiniMax H3 and Wan 3 for your next video.",
-    "pricingNotes": "Archived models have no current generation price. Choose an available model and review a new quote before generating.",
-    "faq": [
-        {
-            "question": "Can I still generate with Sora?",
-            "answer": "Sora generation is closed. The announced API shutdown date was September 24, 2026. Choose Seedance 2.5, MiniMax H3 or Wan 3 for a new video. Existing videos remain in your library."
-        },
-        {
-            "question": "Sora archives and alternatives",
-            "answer": "Archived models have no current generation price. Choose an available model and review a new quote before generating."
-        }
-    ]
-},
+    metaTitle: "Historical Sora examples | MaxVideoAI",
+    metaDescription: "These videos were generated with Sora. New Sora generations are closed. Explore Seedance 2.5, MiniMax H3 and Wan 3 for your next video.",
+    heroTitle: "Historical Sora examples",
+    subtitle: "Sora 2 and Sora 2 Pro are archived. You can still watch the videos and read public prompts, but you can no longer generate new videos with Sora.",
+    guideTitle: "Explore the Sora archive",
+    intro: "Open a video to see which version of Sora made it. Compare the original prompt and settings, when available, with the movement you see on screen.",
+    sectionTitles: ["How to read a Sora prompt", "Alternatives to Sora 2", "Pricing a new version"],
+    promptPatterns: "Watch a Sora clip twice, first for the action and then for the camera move. In a prompt like “A cyclist turns left as the camera tracks alongside her,” the turn describes the rider’s path and the tracking shot describes how the camera follows her.",
+    strengthsLimits: "Consider Seedance 2.5 for a longer scene with several references, MiniMax H3 for a scene with native audio, or Wan 3 to edit or extend an existing clip. Check which modes each model supports.",
+    pricingNotes: "Sora 2 and Sora 2 Pro have no current generation price. Choose an available model, match the duration and resolution of the original where possible, then check the new quote before generating.",
+    faq: [
+      {
+        question: "Can I still generate with Sora?",
+        answer: "No. OpenAI announced September 24, 2026 as the API shutdown date. Your existing MaxVideoAI videos stay in your library, where you can watch and download available clips.",
+      },
+      {
+        question: "Sora archives and alternatives",
+        answer: "To adapt a Sora prompt for Seedance 2.5, MiniMax H3 or Wan 3, keep the action and framing you like. Adjust the camera instructions to the new model. The same words can produce a different shot.",
+      },
+    ],
+  },
   veo: {
     metaTitle: 'Veo 3.1 Examples, Prompts, Settings & Image-to-Video | MaxVideoAI',
     metaDescription:
@@ -96,7 +98,7 @@ export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
   },
   wan: {
     ...getEvergreenExampleFamilyCopy('en', 'Wan'),
-    sectionTitles: ['How to prompt a Wan video', 'What to check in Wan 3 and Prime results', 'Current price estimate and current Wan quote'],
+    sectionTitles: ['How to prompt a Wan video', 'What to check in Wan 3 and Prime results', 'How much would your Wan video cost?'],
     promptPatterns: "Describe one subject, one main action and a camera movement. If the shot has several stages, put them in order and keep the sequence short enough to follow. Change one instruction at a time when testing.",
     strengthsLimits: "Watch the whole clip for changes in the subject, unexpected cuts and motion that does not follow the prompt. Inputs, duration and output options vary across Wan models, so check the selected version and mode.",
     pricingNotes: "The example shows a current price estimate on its detail page. Your model, duration and other settings determine a new quote in the workspace. Review that quote before generating; start with a short test to assess the result.",
@@ -127,7 +129,7 @@ export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
     "intro": "In Santa Cruz, listen for the pause between the two lines. In La serre, watch the yellow door come to a stop. Both prompts make room for a final gesture.",
     "promptPatterns": "To adapt La serre, lock the camera and describe a single movement. The gardener slides the door to the left, lets go and stands on the right. Hold the closing frame for the final second.",
     "strengthsLimits": "The Last Second uses one image for the watch and another for the driver. Check the dial and wardrobe at each cut. To control the closing composition, supply the first and last frames.",
-    "pricingNotes": "Each film shows an estimate for a new render at the displayed duration. MAGI-2 outputs 4 to 30 seconds in 1080p. Sound is optional and costs the same either way. Check the quote in the app before generating.",
+    "pricingNotes": "When available, the estimate covers a new render of the same duration. MAGI-2 outputs 4 to 30 seconds in 1080p. Sound is optional and costs the same either way. Check the quote in the app before generating.",
     "coverAlt": "Paper funicular approaching a cliffside station in a handmade set",
     "faq": [
       {
@@ -171,7 +173,7 @@ export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
     intro: 'Compare Happy Horse 1.1 and 1.0 examples by watching the complete clip, not just its thumbnail. Each video keeps its original model label. Open one to inspect the prompt, duration and settings used for that result, then check the current quote before making your own.',
     promptPatterns: 'Describe the subject, one visible action and the camera direction. If you start from an image, say what should move while keeping the source composition recognizable. Test a short shot before extending the idea.',
     strengthsLimits: 'Look for stable subjects, readable movement and coherent framing through the final moment. Examples show individual outcomes; they do not establish identical controls or guaranteed results across Happy Horse 1.1 and 1.0. Confirm the selected model and mode before reusing a setup.',
-    pricingNotes: 'The video detail records what that example cost when it was made. A new render gets a current quote based on the selected model and settings. Compare costs only after checking the duration and output choices.',
+    pricingNotes: 'Open a Happy Horse video to see its settings and any current price estimate. To compare versions, choose the same duration and output settings in the app and check both quotes.',
     faq: [
       { question: 'Are all these videos made with Happy Horse 1.1?', answer: 'No. The gallery also includes Happy Horse 1.0 results. Read the model label on each video before comparing prompts or settings.' },
       { question: 'Can I start from a Happy Horse example?', answer: 'Open the video for its prompt and recorded settings, then adapt them in the workspace. Add your own source image if the chosen mode needs one, and review the new quote before generating.' },
@@ -185,7 +187,7 @@ export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
       'Kling 3.0 Omni Pro and Standard are the current routes for reference images, storyboard inputs, and source-video V2V. Kling 3 Pro and Standard remain the start-frame image-to-video routes, while Kling 3.0 Omni 4K is the native 4K reference-guided delivery route.',
     promptPatterns: "Decide whether an uploaded image should guide the video as a reference or appear as its first frame. Use @Image1 and @Video1 to identify sources in supported Omni modes. For Kling 3 image-to-video, describe the motion that should develop from the opening image.",
     strengthsLimits: "Kling 3.0 Omni uses references to guide identity, style, storyboard structure or video edits. A reference is not necessarily the opening frame. Kling 3 image-to-video starts from the uploaded image. Check the chosen model and mode before reusing sources. Kling Omni Standard, Pro and 4K distinguish Reference, which guides a new clip with requested duration, from Edit, which inherits source timing and framing. They do not support Extend. These Omni source operations do not transfer to Kling 3 or older Kling versions; Kling 2.5 Turbo and 2.6 Pro support an optional end image in image-to-video.",
-    pricingNotes: "Compare the same duration, aspect ratio, audio and resolution across the supported modes. The detail page records the example cost; the workspace shows the current quote for your chosen model and settings. Review it before generating.",
+    pricingNotes: "To compare Kling prices, keep the duration, aspect ratio, audio and resolution the same where possible. Open a video to see its settings and any current price estimate. Check the quote for your own settings in the app before generating.",
     faq: [
       {
         question: 'How long can Kling AI videos be?',
@@ -214,12 +216,12 @@ export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
   },
   seedance: {
     ...getEvergreenExampleFamilyCopy('en', 'Seedance'),
-    summary: "Seedance 2.5 supports 4–30 second videos up to 1080p, generated audio, references, editing and extension. Seedance 2.0 remains available for 4K; Fast offers ordinary iteration renders and Mini focuses on value-oriented batches. Earlier 1.5 Pro videos remain labeled, although new 1.5 generations are closed.",
+    summary: "Seedance 2.5 supports 4–30 second videos up to 1080p, generated audio, references, editing and extension. Seedance 2.0 remains available for 4K. Use Fast to test variations and Mini to make batches on a budget. Earlier 1.5 Pro videos remain labeled, although new 1.5 generations are closed.",
     promptPatterns:
       'For Seedance 2.5, define one core action, camera direction and reference role before adding scene detail. Keep the same prompt structure when comparing 2.5 with Seedance 2.0, Fast or Mini.',
     strengthsLimits:
-      'Use Seedance 2.5 when longer duration, generated audio, mixed references, editing or extension matter. Its public MaxVideoAI route supports landscape, square and vertical output at 480p, 720p or 1080p; keep Seedance 2.0 when 4K delivery is required.',
-    pricingNotes: "Duration, audio and source media can influence the price. The example detail shows its current price estimate; the generator shows the current quote for your selected settings before you launch.",
+      'Use Seedance 2.5 when longer duration, generated audio, mixed references, editing or extension matter. Choose landscape, square or vertical video at 480p, 720p or 1080p.',
+    pricingNotes: "Duration, audio and source files can affect the price. Check the current estimate on the video when available, then review the quote for your own settings in the app.",
     faq: [
       {
         question: 'Are all Seedance examples on this page generated with Seedance 2.5?',
@@ -240,45 +242,43 @@ export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
   },
   ltx: {
     ...getEvergreenExampleFamilyCopy('en', 'LTX'),
-    sectionTitles: ['Prompt patterns across LTX models', 'Strengths and limits by model', 'What would your version cost?'],
-    summary:
-      "LTX 2.5 Pro and Fast lead this page. Older LTX 2.3 and LTX 2 examples keep their original model labels so you can compare generations without confusing their capabilities.",
-    promptPatterns: "Describe the subject, action, camera movement and visual style. For image-to-video, explain how the scene should move from the opening image. Keep the same starting point and change one instruction at a time.",
-    strengthsLimits: "Compare the whole clip across Pro and Fast: does the motion follow the prompt, and does the subject remain consistent? Use the same source image for image-to-video tests. A successful example is a starting point, not a guarantee of identical results. Standard LTX 2.3 Reframe accepts source timing up to 60 seconds at 720p or 1080p without a prompt. This source operation does not transfer to LTX 2.3 Fast or LTX 2.5 Fast/Pro.",
-    pricingNotes: "The price shown is a current estimate for a new generation, not the original spend. Open the example for its recorded settings; confirm your own settings and quote in the app.",
+    sectionTitles: ['LTX 2.3 and 2.5 prompts', 'Compare Pro and Fast', 'What would your version cost?'],
+    summary: "LTX 2.5 Pro and Fast can build a scene around a recorded voice. In audio-to-video mode, use a recording of 2–10 seconds with Pro or 2–20 seconds with Fast. The recording guides the timing. This mode does not clone the speaker’s voice. Earlier LTX 2.3 and LTX 2 examples keep their original settings.",
+    promptPatterns: "Name the subject, action, camera move and visual style. Try “A potter lifts a blue bowl into the morning light. The camera slowly moves closer.” To test the camera move, keep the same action and try a fixed shot.",
+    strengthsLimits: "Use the same starting image and watch both clips to the end. Does the subject stay consistent as the camera moves? To change the framing of an existing video, standard LTX 2.3 Reframe keeps the original duration up to 60 seconds at 720p or 1080p without a prompt. Reframe is unavailable on LTX 2.3 Fast, LTX 2.5 Fast and LTX 2.5 Pro.",
+    pricingNotes: "Any price shown on an example is a current estimate for a new video. With LTX 2.5, text-to-video and image-to-video pricing depends on output duration and resolution. Audio-to-video pricing follows the length of the source recording. Check the quote before generating.",
     faq: [
       {
         question: "Where can I find LTX 2.3 prompt examples?",
-        answer: "Look for videos labelled LTX 2.3 Pro or LTX 2.3 Fast in this family gallery and use Next to browse older examples. Open a video for its original prompt and recorded settings, then consult the linked LTX 2.3 model page for that version’s supported modes. LTX 2.5 examples are labelled separately; a current price estimate is not the historical cost of the original render.",
+        answer: "Look for LTX 2.3 Pro or LTX 2.3 Fast in this gallery. Open a video to see the original prompt and settings, then check the linked model page for supported modes. Use Next to browse earlier examples, including LTX 2. Check the version label to distinguish them from LTX 2.5 clips.",
       },
       {
-        question: 'How should I structure an LTX 2.3 prompt?',
-        answer: 'Start from a labelled LTX 2.3 example and inspect its original prompt. Identify the subject, main action, camera direction and visual style. For an image-to-video example, separate what the opening image already supplies from the movement described in the prompt. Keep the recorded duration, framing and model version alongside the text when comparing results; LTX 2.5 examples are a separate baseline.',
+        question: "How should I structure an LTX 2.3 prompt?",
+        answer: "Start with the subject and a single action. Add the camera direction and the visual style. For image-to-video, describe what changes after the first frame. Keep the LTX 2.3 version, duration and framing the same when you compare prompts.",
       },
       {
-        question: 'What are the best LTX 2.5 prompt examples to start from?',
-        answer:
-          'The best starting point is a simple structure: subject, action, camera direction, and style goal. The strongest examples keep that structure stable while changing only one variable at a time.',
+        question: "What are the best LTX 2.5 prompt examples to start from?",
+        answer: "Choose an LTX 2.5 clip with a single action that is easy to follow. Read the prompt and replay the shot. Which words describe the movement of the subject? Which tell the camera where to go?",
       },
       {
-        question: 'How should I structure an LTX 2.5 prompt?',
-        answer:
-          'Start with one clear subject, one main action, one camera instruction, and one visual style cue. LTX 2.5 prompts usually work better when the motion goal is explicit and the scene description stays tight.',
+        question: "How should I structure an LTX 2.5 prompt?",
+        answer: "Describe the shot in the order it unfolds. Try “Close-up of a blue bowl on a potter’s wheel in soft daylight. The wheel slows to a stop. The camera stays still.” Change one instruction at a time to see its effect.",
       },
       {
-        question: 'What settings matter most for LTX 2.5 outputs?',
-        answer:
-          'The main settings to watch are duration, aspect ratio, source image choice for image-to-video, and how much motion complexity you ask for in a single prompt. Keeping those stable makes prompt testing much easier.',
+        question: "What settings matter most for LTX 2.5 outputs?",
+        answer: "For text or image prompts, compare duration, aspect ratio, resolution and frame rate. Keep the model and first image the same when testing a camera move. In audio-to-video mode, start by checking the length of the recording.",
       },
       {
-        question: 'How should I prompt LTX 2.5 for image-to-video?',
-        answer:
-          'Start from a strong source image, then add one motion instruction, one camera movement, and one output goal. LTX 2.5 image-to-video works best when the prompt extends the source image instead of replacing it with a completely different scene.',
+        question: "How should I prompt LTX 2.5 for image-to-video?",
+        answer: "Let the first image establish the subject and setting. Describe what moves, what stays still and where the camera ends up. For a photo of a bowl, try “The bowl turns slowly. The camera moves closer until the glaze fills the frame.”",
       },
       {
-        question: 'Which LTX model should I use: LTX 2.5 Pro or LTX 2.5 Fast?',
-        answer:
-          'Compare LTX 2.5 Pro and Fast with the same prompt and settings. Use the examples to judge the output you need and the current pricing page to compare costs. Check each model page for supported modes and limits; older LTX examples describe the version shown on their label.',
+        question: "Which LTX model should I use: LTX 2.5 Pro or LTX 2.5 Fast?",
+        answer: "For a 12-second voice recording, choose Fast. Pro accepts up to 10 seconds of source audio. For a shorter clip that fits both models, compare the same prompt and inputs, watch the full movement and check each quote.",
+      },
+      {
+        question: "Can I use a voice reference in LTX 2.5 audio-to-video?",
+        answer: "Use a recording as the source audio. Choose 2–10 seconds with Pro or 2–20 seconds with Fast. A prompt is required unless you add a first image. Try “She looks up as the narrator pauses.” This mode does not clone a voice to read a new script.",
       },
     ],
   },
@@ -313,7 +313,7 @@ export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
     summary: "Each MiniMax or Hailuo example keeps the name of the model that generated it. Compare motion, scene continuity and any audio across the full clip. Use the H3 and H3 Max model pages to check the inputs and settings available for your project.",
     promptPatterns: "Start with the subject, one clear action and camera direction. Add scene or sound instructions when relevant to the selected model. For reference-based work, give each permitted source a clear role and check that the model supports that input.",
     strengthsLimits: "Judge the full result: subject identity, motion, framing and any generated audio. H3 Max, H3 and older Hailuo models have different modes and output choices. An example shows one result; it does not establish perfect consistency or identical controls across the family. H3 Max Recast and Relight are specialized source operations, separate from mixed-reference creation. Recast accepts 5–30-second sources, with each shot at most 15 seconds; Relight needs prepared 24 fps timing and alone offers 2K. New H3 Max Extend, Insert and Reframe remain pending. These operations do not transfer to H3 or older Hailuo models.",
-    pricingNotes: "Compare H3 and H3 Max with the same brief and intended output. The detail page records the example cost; the workspace provides the current quote for your next render. Validate a short shot, then expand the versions that meet your visual criteria.",
+    pricingNotes: "Compare H3 and H3 Max using the same prompt and output settings. Open each video to check its settings and any current price estimate. Start with a short shot and check the new quote before making a longer version.",
     faq: [
       {
         question: "Why are MiniMax H3 and H3 Max in the Hailuo gallery?",

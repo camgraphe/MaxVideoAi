@@ -82,7 +82,7 @@
   "faqs": [
     {
       "q": "What inputs does MiniMax H3 accept?",
-      "a": "Use a text prompt, a start image with an optional end image, or a reference set containing images, videos and audio. Audio references must accompany at least one image or video reference."
+      "a": "Use a text prompt, a start image with an optional end image, or a reference set containing images, videos and audio. In reference mode, you can use audio alone, without an image or video."
     },
     {
       "q": "What duration and resolution can I choose?",

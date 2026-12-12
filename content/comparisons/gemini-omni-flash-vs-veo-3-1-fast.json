@@ -1,8 +1,8 @@
 {
   "slug": "gemini-omni-flash-vs-veo-3-1-fast",
   "en": {
-    "decisionSummary": "Testing several ideas? This page compares Omni Flash 1.2 with Veo 3.1 Fast, the lower-cost Veo tier versus standard. Both offer 4K; Omni adds source-video editing and larger reference sets.",
-    "heroIntro": "Use this comparison to weigh Omni’s editing tools against repeated Veo Fast generations. Fast supports text, images, up to 3 references and first/last frames. It is a separate Veo tier, not a speed switch on standard Veo 3.1. Use the links above if you meant standard Veo or Lite.",
+    "decisionSummary": "Omni Flash 1.2 can edit an existing video and accepts more reference images. Veo 3.1 Fast costs less than standard Veo for testing several ideas. Both offer 4K.",
+    "heroIntro": "Use Omni to change an existing clip. To test new shots, Fast accepts text, an image, up to 3 reference images or a first and last frame. Fast is a separate model in the Veo 3.1 family. Follow the links to compare the standard and Lite versions.",
     "decisionLinks": [
       {
         "href": "/ai-video-engines/gemini-omni-flash-vs-veo-3-1",
@@ -36,7 +36,7 @@
       "items": [
         {
           "question": "What happened to Omni Flash 1.1 and its scores?",
-          "answer": "Omni Flash 1.2 replaces 1.1 for new renders on MaxVideoAI. Earlier 1.1 examples, prompts and editorial assessments remain historical evidence. The September 3, 2026 assessment is not a benchmark of 1.2; we have not assigned it to the new version."
+          "answer": "Omni Flash 1.2 replaces 1.1 for new videos on MaxVideoAI. The original examples, prompts and editorial scores still document the results of 1.1. The September 3, 2026 review does not apply to 1.2."
         }
       ]
     },
@@ -47,8 +47,8 @@
     }
   },
   "fr": {
-    "decisionSummary": "Vous testez plusieurs idées ? Cette page compare Omni Flash 1.2 à Veo 3.1 Fast, moins cher que Veo standard. Les deux proposent la 4K ; Omni ajoute l’édition vidéo et davantage de références.",
-    "heroIntro": "Ce comparatif aide à choisir entre les outils d’édition d’Omni et plusieurs générations avec Veo Fast. Fast accepte texte, images, jusqu’à 3 références et des images de début et de fin. C’est une version distincte de Veo, pas un réglage de vitesse de Veo 3.1 standard. Les liens ci-dessus mènent aux comparatifs standard et Lite.",
+    "decisionSummary": "Omni Flash 1.2 permet de modifier une vidéo et accepte davantage d’images de référence. Veo 3.1 Fast coûte moins cher que Veo standard pour tester plusieurs idées. Les deux proposent la 4K.",
+    "heroIntro": "Avec Omni, vous pouvez retoucher un clip existant. Pour tester de nouveaux plans, Fast accepte un texte, une image, jusqu’à 3 images de référence ou des images de début et de fin. Fast est un modèle distinct de la famille Veo 3.1. Les liens permettent aussi de comparer les versions standard et Lite.",
     "decisionLinks": [
       {
         "href": "/fr/comparatif/gemini-omni-flash-vs-veo-3-1",
@@ -61,7 +61,7 @@
     ],
     "quickVerdict": {
       "title": "Tester des variantes ou modifier un clip ?",
-      "body": "Fast permet d’essayer des prompts et des cadrages à un tarif affiché inférieur à Veo standard. Omni sert aussi à modifier une vidéo existante ou à fournir jusqu’à 10 images de référence. Aucun de ces noms ne garantit un délai de rendu. Comparez leurs devis à mode, durée, résolution et audio identiques."
+      "body": "Fast permet de tester plusieurs prompts et cadrages à un tarif inférieur à celui de Veo standard. Avec Omni, vous pouvez modifier un clip ou fournir jusqu’à 10 images de référence. Aucun des deux noms ne garantit un délai de rendu. Comparez les prix pour le même mode, la même durée et les mêmes réglages de résolution et de son."
     },
     "pricingCreditLink": {
       "href": "/pay-as-you-go-ai-video-generator",
@@ -82,7 +82,7 @@
       "items": [
         {
           "question": "Que deviennent Omni Flash 1.1 et ses notes ?",
-          "answer": "Omni Flash 1.2 remplace 1.1 pour les nouveaux rendus sur MaxVideoAI. Les exemples, prompts et évaluations éditoriales de 1.1 restent des éléments historiques. L’évaluation du 3 septembre 2026 ne mesure pas 1.2 ; nous ne l’attribuons pas à la nouvelle version."
+          "answer": "Omni Flash 1.2 remplace la version 1.1 pour les nouvelles vidéos sur MaxVideoAI. Les anciens exemples, prompts et notes documentent les résultats de la version 1.1. L’évaluation du 3 septembre 2026 ne s’applique pas à la version 1.2."
         }
       ]
     },
@@ -93,8 +93,8 @@
     }
   },
   "es": {
-    "decisionSummary": "¿Estás probando varias ideas? Esta página compara Omni Flash 1.2 con Veo 3.1 Fast, más económico que Veo estándar. Ambos ofrecen 4K; Omni añade edición de video y más imágenes de referencia.",
-    "heroIntro": "Este comparativo ayuda a elegir entre las herramientas de edición de Omni y varias generaciones con Veo Fast. Fast admite texto, imágenes, hasta 3 referencias y fotogramas inicial y final. Es una versión distinta de Veo, no un ajuste de velocidad de Veo 3.1 estándar. Los enlaces anteriores llevan a las comparativas con estándar y Lite.",
+    "decisionSummary": "Omni Flash 1.2 permite editar un video y acepta más imágenes de referencia. Veo 3.1 Fast cuesta menos que Veo estándar para probar varias ideas. Ambos ofrecen 4K.",
+    "heroIntro": "Usa Omni para editar un video existente. Para probar nuevas tomas, Fast acepta texto, una imagen, hasta 3 imágenes de referencia o los fotogramas inicial y final. Fast es un modelo independiente de la familia Veo 3.1. También puedes consultar las comparaciones con las versiones estándar y Lite.",
     "decisionLinks": [
       {
         "href": "/es/comparativa/gemini-omni-flash-vs-veo-3-1",
@@ -107,7 +107,7 @@
     ],
     "quickVerdict": {
       "title": "¿Probar variantes o editar un clip?",
-      "body": "Fast permite probar prompts y encuadres a un precio publicado inferior al de Veo estándar. Omni también permite editar un video existente o aportar hasta 10 imágenes de referencia. Ninguno de estos nombres garantiza un tiempo de generación. Compara presupuestos con el mismo modo, duración, resolución y audio."
+      "body": "Con Fast puedes probar distintos prompts y encuadres por un precio menor que con Veo estándar. Con Omni puedes editar un video o usar hasta 10 imágenes de referencia. Ni Fast ni Flash garantizan un tiempo de generación. Compara precios con el mismo modo, duración, resolución y configuración de audio."
     },
     "pricingCreditLink": {
       "href": "/pay-as-you-go-ai-video-generator",
@@ -127,14 +127,14 @@
     "faq": {
       "items": [
         {
-          "question": "¿Qué ocurre con Omni Flash 1.1 y sus notas?",
-          "answer": "Omni Flash 1.2 sustituye a 1.1 para los nuevos resultados en MaxVideoAI. Los ejemplos, prompts y valoraciones editoriales de 1.1 siguen siendo evidencia histórica. La evaluación del 3 de septiembre de 2026 no mide 1.2 y no se atribuye a la nueva versión."
+          "question": "¿Qué pasó con Omni Flash 1.1 y sus puntuaciones?",
+          "answer": "Omni Flash 1.2 reemplaza a la versión 1.1 para los nuevos videos en MaxVideoAI. Los ejemplos, prompts y puntuaciones editoriales anteriores corresponden a la versión 1.1. La evaluación del 3 de septiembre de 2026 no se aplica a la versión 1.2."
         }
       ]
     },
     "meta": {
       "title": "Gemini Omni Flash 1.2 vs Veo 3.1 Fast: edición y precio",
-      "description": "Compara Gemini Omni Flash 1.2 y Veo 3.1 Fast: edición de vídeo, imágenes de referencia, audio nativo y precios actuales. Elige según tu proyecto y ajustes.",
+      "description": "Compara Gemini Omni Flash 1.2 y Veo 3.1 Fast: edición de video, imágenes de referencia, audio nativo y precios actuales. Elige según tu proyecto y ajustes.",
       "titleBranding": "none"
     }
   }

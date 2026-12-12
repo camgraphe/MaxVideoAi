@@ -9,7 +9,7 @@ import { Link } from '@/i18n/navigation';
 import { LanguageToggle } from '@/components/marketing/LanguageToggle';
 import { Button } from '@/components/ui/Button';
 import { UIIcon } from '@/components/ui/UIIcon';
-import { MarketingNavEntryContent } from '@/components/marketing/MarketingNavEntryContent';
+import { integrationLabel, MarketingNavEntryContent } from '@/components/marketing/MarketingNavEntryContent';
 import type { MarketingHeaderNavigation } from '@/config/public-marketing-navigation';
 import { buildLoginHref } from '@/lib/auth-entry-href';
 import { useI18n } from '@/lib/i18n/I18nProvider';
@@ -32,11 +32,8 @@ type MarketingMobileMenuProps = {
 };
 
 export function MarketingMobileMenu({
-  cta,
-  dropdowns,
-  generateLabel,
-  isAuthenticated,
-  links,
+  cta, dropdowns, generateLabel,
+  isAuthenticated, links,
   login,
   menuId,
   menuRef,
@@ -108,7 +105,7 @@ export function MarketingMobileMenu({
           {links.map((item) => {
             const dropdown = dropdowns[item.key];
             const Icon = MENU_ICONS[item.key] ?? Plug;
-            const label = t(`nav.linkLabels.${item.key}`, item.key);
+            const label = dropdown?.triggerLabel ?? t(`nav.linkLabels.${item.key}`, item.key);
             if (!dropdown) {
               return (
                 <Link prefetch={false}
@@ -120,7 +117,7 @@ export function MarketingMobileMenu({
                     pathname === item.href ? 'bg-surface-2 text-text-primary' : 'bg-transparent'
                   )}
                 >
-                  <span className="marketing-menu-icon" aria-hidden="true">{decorateMenu ? <UIIcon icon={Icon} size={18} /> : null}</span><span>{label}{item.key === 'connect' ? <span className="marketing-mcp-tag">MCP</span> : null}</span>
+                  <span className="marketing-menu-icon" aria-hidden="true">{decorateMenu ? <UIIcon icon={Icon} size={18} /> : null}</span><span>{label}{item.key === 'connect' ? <span className="marketing-mcp-tag">{dropdowns[item.key]?.triggerLabel ? t('nav.badges.new', 'New') : 'MCP'}</span> : null}</span>
                 </Link>
               );
             }
@@ -140,13 +137,14 @@ export function MarketingMobileMenu({
                   className="marketing-menu-row w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-controls={panelId}
                 >
-                  <span className="marketing-menu-icon" aria-hidden="true">{decorateMenu ? <UIIcon icon={Icon} size={18} /> : null}</span><span className="flex-1">{label}{item.key === 'connect' ? <span className="marketing-mcp-tag">MCP</span> : null}</span>
+                  <span className="marketing-menu-icon" aria-hidden="true">{decorateMenu ? <UIIcon icon={Icon} size={18} /> : null}</span><span className="flex-1">{label}{item.key === 'connect' ? <span className="marketing-mcp-tag">{dropdowns[item.key]?.triggerLabel ? t('nav.badges.new', 'New') : 'MCP'}</span> : null}</span>
                   <span className="marketing-menu-chevron" aria-hidden="true" />
                 </summary>
                   <div id={panelId} className="marketing-menu-subnav flex flex-col gap-1 text-sm text-text-secondary">
                     {!dropdown.mobileAllLinkAfterItems ? allLink : null}
                     {isOpen ? dropdown.items.map((entry) => {
-                      const entryLabel = t<string>(`nav.dropdown.${item.key}.items.${entry.key}`, entry.label) ?? entry.label;
+                      const translated = t<string>(`nav.dropdown.${item.key}.items.${entry.key}`, entry.label) ?? entry.label;
+                      const entryLabel = dropdown.triggerLabel && entry.key === 'chatgpt' ? integrationLabel(translated, locale) : translated;
                       const badgeLabel = entry.badge ? t<string>(`nav.badges.${entry.badge}`, entry.badge) : undefined;
                       return (
                         <Link prefetch={false}

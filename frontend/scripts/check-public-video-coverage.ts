@@ -2,6 +2,7 @@ import manifestConfig from '../config/public-video-renditions.manifest.json';
 import projectionConfig from '../config/public-video-renditions.generated.json';
 import sourceConfig from '../config/public-video-sources.json';
 import {
+  CINEMA_OPENING,
   HERO_ENGINE_MEDIA,
   HERO_VIDEO_ORDER,
 } from '../components/marketing/home/home-redesign-visuals';
@@ -18,12 +19,13 @@ const sources: PublicVideoSource[] = sourceConfig.sources.map((source) => ({
   role: 'public-demo',
 }));
 
+const heroVideoOrder = [...HERO_VIDEO_ORDER, CINEMA_OPENING.id];
 checkCriticalHomeVideoCoverage({
-  heroVideoOrder: HERO_VIDEO_ORDER,
-  heroEngineMedia: HERO_ENGINE_MEDIA,
+  heroVideoOrder,
+  heroEngineMedia: { ...HERO_ENGINE_MEDIA, [CINEMA_OPENING.id]: CINEMA_OPENING },
   sources,
   manifest: manifestConfig as PublishedManifest,
   projection: projectionConfig as PublicVideoRenditionProjection,
 });
 
-console.log(`[public-video-coverage] check passed heroes=${HERO_VIDEO_ORDER.length}`);
+console.log(`[public-video-coverage] check passed heroes=${heroVideoOrder.length}`);

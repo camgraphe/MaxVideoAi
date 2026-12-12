@@ -1,0 +1,38 @@
+.bf-directory { padding-block: clamp(2.2rem, 5vw, 4.5rem); color: var(--text-primary) }
+.bf-directory > header { display: grid; grid-template-columns: 1.55fr 1fr; gap: 7%; align-items: end; margin-bottom: clamp(1.7rem, 4vw, 3.5rem) }
+.bf-directory > header h1 { font-size: clamp(2.15rem, 4.8vw, 4.3rem); line-height: 1.04; letter-spacing: -.05em; font-weight: 600; text-wrap: balance }
+.bf-directory > header p { font-size: 1.05rem; line-height: 1.58; max-width: 46ch; margin-bottom: .65rem; color: var(--text-secondary) }
+.bf-directory header a { display: inline-flex; gap: .55rem; min-height: 40px; align-items: center; font-weight: 600; font-size: .92rem; border-bottom: 1px solid }
+.bf-chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(14px, 2vw, 28px) }
+.bf-chapter { display: block; min-width: 0 }
+.bf-illustration { position: relative; aspect-ratio: 2.1; overflow: hidden; border-radius: .6rem; background: var(--surface-2); margin-bottom: 1rem }
+.bf-illustration img { object-fit: cover }
+.bf-chapter h2, .bf-directory section h2 { font-size: clamp(1.1rem, 1.65vw, 1.42rem); font-weight: 600; line-height: 1.2; letter-spacing: -.03em }
+.bf-chapter h2, .bf-directory section header { display: flex; align-items: center; justify-content: space-between; gap: .5rem }
+.bf-chapter svg { flex: none; color: var(--text-secondary) }
+.bf-chapter p { color: var(--text-secondary); font-size: .84rem; margin-top: .44rem }
+.bf-directory section { border-top: 1px solid var(--hairline); margin-top: 3rem; padding-top: 2rem }
+.bf-directory section header { flex-wrap: wrap }
+.bf-model-list { display: flex; flex-wrap: wrap; gap: .65rem 2rem; margin-top: 1rem }
+.bf-model-list a { display: inline-flex; align-items: center; gap: .55rem; font-size: .9rem; font-weight: 500; min-height: 42px }
+.bf-model-list a:hover, .bf-chapter:is(:hover, :focus-visible) h2 { text-decoration: underline; text-underline-offset: .17em }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bf-illustration img { transition: transform .48s ease }
+  .bf-chapter:hover img { transform: scale(1.045) }
+}
+@media (max-width: 979px) {
+  .bf-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 759px) {
+  .bf-directory > header { grid-template-columns: 1fr; gap: 1rem }
+}
+@media (max-width: 639px) {
+  .bf-chapters { grid-template-columns: 1fr; gap: 0 }
+  .bf-chapter { display: grid; grid-template-columns: 28% minmax(0,1fr); align-items: center; gap: 1rem; border-top: 1px solid var(--hairline); padding-block: 1rem }
+  .bf-illustration { margin: 0; aspect-ratio: 1.35; border-radius: .42rem }
+  .bf-chapter h2 { font-size: 1.05rem }
+  .bf-chapter p { font-size: .785rem; margin-top: .35rem; text-wrap: pretty }
+  .bf-model-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: .6rem }
+  .bf-model-list a { font-size: .825rem }
+  .bf-directory section { margin-top: 1rem; padding-top: 1rem }
+}

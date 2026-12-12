@@ -5,7 +5,7 @@
     "title": "Wan 3 Prime: video IA, referencias, edición y extensión",
     "description": "Crea con Wan 3 Prime desde texto, fotogramas o referencias en 480p–1080p. Edita o extiende un video con referencias opcionales de imagen y audio."
   },
-  "overview": "Wan 3 Prime es un modelo de Alibaba/Tongyi para texto a video, animación de imágenes, referencias combinadas, edición y extensión de video. Elige de 2 a 30 segundos y 480p, 720p o 1080p, y revisa el precio antes de generar.",
+  "overview": "Wan 3 Prime de Alibaba/Tongyi genera videos de 2 a 30 segundos en 480p, 720p o 1080p. Define el primer y el último fotograma, combina referencias o describe la escena en un prompt. También puedes editar o extender un video.",
   "decision": {
     "modelSlug": "wan-3-prime",
     "hero": {
@@ -15,7 +15,7 @@
       "subtitleHighlights": [
         "Dale espacio a tu escena"
       ],
-      "paragraph": "Wan 3 Prime es un modelo de Alibaba/Tongyi para texto a video, animación de imágenes, referencias combinadas, edición y extensión de video. Elige de 2 a 30 segundos y 480p, 720p o 1080p, y revisa el precio antes de generar.",
+      "paragraph": "Wan 3 Prime de Alibaba/Tongyi genera videos de 2 a 30 segundos en 480p, 720p o 1080p. Define el primer y el último fotograma, combina referencias o describe la escena en un prompt. También puedes editar o extender un video.",
       "primaryCta": {
         "label": "Generar con Wan 3 Prime",
         "href": "/app?engine=wan-3-prime"
@@ -56,46 +56,46 @@
     },
     "features": [
       {
-        "title": "Posicionamiento premium deliberado",
-        "body": "Prime es una opción actual separada para equipos que desean probar la ruta Wan premium frente al modelo estándar. Esta página no afirma que gane todos los briefs.",
+        "title": "¿Wan 3 Prime o Wan 3?",
+        "body": "Los dos modelos ofrecen las mismas duraciones y resoluciones. Prueba la misma toma de seis segundos con cada uno. Compara el precio, la textura del material y cómo se mueve el producto en la mano.",
         "tone": "quality"
       },
       {
-        "title": "Inicio mediante prompt o imagen",
-        "body": "Usa una imagen inicial obligatoria y una imagen final opcional. Mantén estos fotogramas separados de las referencias combinadas y describe el movimiento entre ambos puntos.",
+        "title": "Anima la transición entre dos imágenes",
+        "body": "Empieza con una foto del maletín abierto. Si quieres controlar el encuadre final, agrega una foto del maletín cerrado. Describe el movimiento que conecta ambas imágenes.",
         "tone": "reference"
       },
       {
-        "title": "Referencias mixtas estructuradas",
-        "body": "Guía la escena con hasta 10 imágenes, 5 videos y 5 audios. Los videos y el audio tienen cada uno un límite total de 15 segundos. Todos los videos proporcionados más el video generado no deben superar 30 segundos en total. Un documento compatible o una página pública pueden aportar contexto; elige uno de esos dos tipos de URL.",
+        "title": "Combina imágenes, video y sonido",
+        "body": "Agrega hasta 10 imágenes, 5 videos y 5 archivos de audio. Los videos pueden sumar hasta 15 segundos y el audio, otros 15. Los videos de referencia y el video generado pueden sumar hasta 30 segundos. Para dar contexto, agrega un solo enlace a un documento compatible o a una página pública.",
         "tone": "continuity"
       },
       {
-        "title": "Duración adaptada a la entrega",
-        "body": "Selecciona entre dos y treinta segundos y ajusta la complejidad narrativa. El escenario de seis segundos permite comparar precios de manera coherente.",
+        "title": "Reserva tiempo para el final de la toma",
+        "body": "En una toma de producto de seis segundos, empieza con el broche a la vista. Una mano lo cierra y la cámara se detiene el tiempo suficiente para apreciar las costuras.",
         "tone": "duration"
       }
     ],
     "decisionCards": [
       {
-        "title": "Ideal para briefs premium evaluados",
-        "body": "Usa Prime cuando el equipo tenga una razón concreta para probar la ruta premium en una campaña, un producto o una escena controlada.",
+        "title": "Revisa los detalles en movimiento",
+        "body": "Usa una foto nítida del producto y pide un movimiento lento de cámara. Observa los bordes, las costuras y los reflejos a medida que cambia el ángulo.",
         "cta": {
           "label": "Comenzar con Prime",
           "href": "/app?engine=wan-3-prime"
         }
       },
       {
-        "title": "Menos adecuado como elección predeterminada",
-        "body": "Para exploración habitual o sin requisito premium declarado, revisa el Wan 3 estándar antes de comprometer el proyecto con Prime.",
+        "title": "Compara con Wan 3",
+        "body": "Usa el mismo prompt, las mismas referencias, la misma duración y la misma resolución en ambos modelos. Revisa el precio antes de generar cada toma.",
         "cta": {
           "label": "Ver Wan 3 estándar",
           "href": "/es/modelos/wan-3"
         }
       },
       {
-        "title": "Redactar según criterios de revisión",
-        "body": "Indica los anclajes de identidad, la acción, el movimiento de cámara y el plano final que deberán revisar los evaluadores.",
+        "title": "Indica qué debe quedar en cuadro",
+        "body": "Identifica el detalle que más te importa e indica dónde debe aparecer al inicio y al final del movimiento de cámara.",
         "cta": {
           "label": "Abrir el laboratorio",
           "href": "#prompting"
@@ -104,24 +104,24 @@
     ],
     "referenceWorkflows": [
       {
-        "title": "Brief de texto premium",
-        "body": "Redacta un plano compacto con acción visible, cámara controlada y composición final estable."
+        "title": "Describe la toma",
+        "body": "Muestra el maletín en una toma abierta. Cuando suene el clic del broche, la cámara gira alrededor del asa y se detiene."
       },
       {
-        "title": "Animación premium de imagen",
-        "body": "Usa una imagen inicial obligatoria y una imagen final opcional. Mantén estos fotogramas separados de las referencias combinadas y describe el movimiento entre ambos puntos."
+        "title": "Anima una foto",
+        "body": "Elige la foto inicial. También puedes agregar una imagen final para guiar el encuadre. Para combinar fotos, videos y audio, cambia al modo Referencias."
       },
       {
         "title": "Referencias a video",
-        "body": "Guía la escena con hasta 10 imágenes, 5 videos y 5 audios. Los videos y el audio tienen cada uno un límite total de 15 segundos. Todos los videos proporcionados más el video generado no deben superar 30 segundos en total. Un documento compatible o una página pública pueden aportar contexto; elige uno de esos dos tipos de URL."
+        "body": "Usa una foto para mostrar la forma del maletín, un video para el movimiento de la mano y un audio para el clic del broche. Explica en el prompt qué debe aportar cada archivo."
       },
       {
         "title": "Editar o extender un video",
-        "body": "Parte de un video fuente de hasta 15 segundos y añade referencias opcionales de imagen o audio. La duración del video fuente y la generada no deben superar 30 segundos en total."
+        "body": "Sube un video de hasta 15 segundos. Puedes agregar imágenes o audio. Si el video original dura 10 segundos, puedes generar hasta 20 segundos más. La suma de los dos videos tiene un límite de 30 segundos."
       },
       {
-        "title": "Entrega responsable",
-        "body": "Verifica derechos, consentimiento, anatomía, geometría, texto y ausencia de marcas antes de aprobar."
+        "title": "Revisa el resultado",
+        "body": "Fíjate si el broche se mantiene en su lugar y los dedos conservan su forma. Antes de compartir el video, revisa los derechos de uso de cada referencia y pide autorización a las personas que aparecen."
       }
     ],
     "pricingCopy": {
@@ -140,13 +140,13 @@
     "modelSlug": "wan-3-prime",
     "section": {
       "title": "Laboratorio de prompts — Wan 3 Prime",
-      "intro": "Convierte la decisión premium en un brief medible con continuidad y criterios de revisión explícitos.",
-      "tip": "Describe una actuación principal y un movimiento de cámara antes de añadir una atmósfera secundaria.",
+      "intro": "Elige un detalle visible para guiar la toma. Describe cómo se mueve y qué debe verse al final.",
+      "tip": "Indica cuándo debe moverse la cámara. Prueba con «Cuando suene el clic del broche, acerca la cámara a las costuras».",
       "guide": {
         "label": "Leer la guía de Wan 3 de Alibaba Model Studio",
         "href": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/wan3-video-generation-guide"
       },
-      "referencesTitle": "Construir un brief Prime que pueda evaluarse"
+      "referencesTitle": "Prepara una toma con Wan 3 Prime"
     },
     "tabs": [
       {
@@ -174,15 +174,15 @@
     "tabNotes": [
       {
         "tabId": "intent",
-        "body": "Una prueba Prime debe responder una pregunta de producción en lugar de repetir un borrador sin criterio."
+        "body": "Elige un detalle que puedas seguir durante toda la toma, como un broche de latón o la costura de un maletín."
       },
       {
         "tabId": "direction",
-        "body": "Relaciona el movimiento de cámara con la acción para que el plano forme una sola actuación diseñada."
+        "body": "Inicia el movimiento de cámara cuando la mano suelte el broche. Termina con una vista de tres cuartos y el asa enfocada."
       },
       {
         "tabId": "control",
-        "body": "Guía la escena con hasta 10 imágenes, 5 videos y 5 audios. Los videos y el audio tienen cada uno un límite total de 15 segundos. Todos los videos proporcionados más el video generado no deben superar 30 segundos en total. Un documento compatible o una página pública pueden aportar contexto; elige uno de esos dos tipos de URL."
+        "body": "Para comparar Prime con Wan 3, usa las mismas fotos, el mismo prompt y los mismos ajustes de duración, resolución y audio. Revisa las costuras en el último fotograma de cada video."
       }
     ],
     "globalPrinciples": [
@@ -192,9 +192,9 @@
       "Comprueba consentimiento, derechos de fuentes y seguridad de marca antes de publicar."
     ],
     "engineWhy": [
-      "Prime hace explícita la elección premium en vez de ocultarla bajo una etiqueta Wan genérica.",
-      "Los modos de texto, imagen y referencias permiten un plan de evaluación común.",
-      "El rango de control compartido facilita una comparación coherente con Wan 3 estándar."
+      "Con Wan 3 Prime puedes usar una foto para definir el encuadre inicial.",
+      "Usa un video de referencia para mostrar cómo debe moverse el producto.",
+      "Repite la prueba con Wan 3 usando la misma duración, resolución y referencias."
     ],
     "demo": {
       "title": "Estudio de materiales con Wan 3 Prime",
@@ -209,11 +209,11 @@
         "action": "Una artesana cierra el broche de latón",
         "camera": "Semicírculo lento hasta una vista estable de tres cuartos",
         "style": "Documental artesanal premium y cálido",
-        "output": "Ruta Prime con estado de audio determinado por el render"
+        "output": "Una vista en tres cuartos del maletín de cuero cerrado"
       },
       "presentationOverrides": {
         "modeLabel": "Texto a video",
-        "outputLabel": "Ajustes de salida canónicos",
+        "outputLabel": "Ajustes del video",
         "duration": null,
         "aspectRatio": null,
         "audioChipMode": "media",

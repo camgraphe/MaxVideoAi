@@ -347,7 +347,7 @@ export function PricingVideoMatrixSection({ locale, video }: { locale: AppLocale
       <div>
         <div className="grid auto-rows-fr items-stretch gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {video.highlights.map((highlight, index) => {
-            if (highlight.featured) return null;
+            if (highlight.featured || (process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3' && highlight.unquotedScenario)) return null;
             const style = highlightStyles[index] ?? highlightStyles[0];
             const Icon = style.icon;
             const body = (

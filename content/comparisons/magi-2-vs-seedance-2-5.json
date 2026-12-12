@@ -129,7 +129,7 @@
   "es": {
     "meta": {
       "title": "MAGI-2 vs Seedance 2.5 – precio en 1080p, sonido y 4K",
-      "description": "Compara MAGI-2 y Seedance 2.5 en un vídeo de 5 s en 1080p con sonido. Consulta ejemplos, límites de referencias y opciones para entregar en 4K.",
+      "description": "Compara MAGI-2 y Seedance 2.5 en un video de 5 s en 1080p con sonido. Consulta ejemplos, límites de referencias y opciones para entregar en 4K.",
       "titleBranding": "none"
     },
     "decisionSummary": "Para entregar una escena con diálogo en 1080p, empieza por MAGI-2. Seedance 2.5 permite validar el montaje en Draft y finalizarlo en 4K.",
@@ -183,8 +183,8 @@
           "answer": "Mantén la misma frase, duración y distancia de cámara. Escucha la pausa y comprueba cuándo cambia la mirada del personaje."
         },
         {
-          "question": "¿El precio de ejemplo incluye un vídeo de origen?",
-          "answer": "El cálculo usa texto con sonido en 16:9. Para editar, adjunta el vídeo de origen en la app y consulta el presupuesto correspondiente."
+          "question": "¿El precio de ejemplo incluye un video de origen?",
+          "answer": "El cálculo usa texto con sonido en 16:9. Para editar, adjunta el video de origen en la app y consulta el presupuesto correspondiente."
         }
       ]
     }

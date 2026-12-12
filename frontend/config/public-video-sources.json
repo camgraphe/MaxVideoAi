@@ -141,6 +141,11 @@
       "assetId": "magi-2-vesper-edit",
       "url": "https://media.maxvideoai.com/editorial/public/model-examples/magi-2/44996979bd190a0546af8b9333586ffdede3507ff81e661538220a4165e5f742.mp4",
       "sha256": "44996979bd190a0546af8b9333586ffdede3507ff81e661538220a4165e5f742"
+    },
+    {
+      "assetId": "magi-2-the-leap",
+      "url": "https://media.maxvideoai.com/marketing-media/00233182-80e7-404e-bdc9-e6db3702f999/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe.mp4",
+      "sha256": "529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe"
     }
   ]
 }

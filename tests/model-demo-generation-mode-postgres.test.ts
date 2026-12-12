@@ -37,7 +37,7 @@ test('real gallery SQL preserves only the recorded mode through the card, media 
       assert.equal(media.durationSec, video.durationSec);
       assert.equal(media.hasAudio, true);
       assert.equal(JSON.stringify(card).includes('privateReference'), false);
-      for (const [locale, label] of [['en', 'Reference-to-video'], ['fr', 'Vidéo guidée par références'], ['es', 'Vídeo guiado por referencias']] as const) {
+      for (const [locale, label] of [['en', 'Reference-to-video'], ['fr', 'Vidéo guidée par références'], ['es', 'Video guiado por referencias']] as const) {
         const file = `content/models/${locale}/kling-v4.json`;
         const content = parseModelPromptingContent(JSON.parse(readFileSync(file, 'utf8')).prompting, 'kling-v4', locale, file);
         const vm = buildModelPromptingViewModel({ content, locale, engineId: 'kling-v4', modelSlug: 'kling-v4',

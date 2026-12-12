@@ -842,10 +842,14 @@ The pricing landing page promotes three exact, eligible matrix highlights into
 `PricingQuickStart`: 5s 720p, 10s 1080p and 10s 1080p with audio. The existing
 `buildVideoHighlights` owner supplies each formatted price, engine and row anchor.
 The hero never recalculates prices or loads a browser estimator. Featured highlights
-are removed from the supporting strip to avoid duplicate choices; unavailable exact
-quotes stay in the matrix's existing fallback presentation. Labels and the indicative
-USD/live-quote explanation are authored in the three locale message files.
-`tests/pricing-quick-start.test.ts` locks matrix parity and the server boundary.
+are removed from the supporting strip to avoid duplicate choices. When
+`MAXVIDEOAI_PUBLIC_PAGES=v3`, an unavailable scenario keeps its reserved place
+after streaming. It shows the preset duration, resolution, audio setting and a
+localized in-app quote notice. It has no price, model, link or analytics event.
+The legacy view keeps unavailable scenarios in the supporting strip. Neither
+view changes how the matrix handles missing quotes. The locale messages explain
+the USD prices and the in-app check. `tests/pricing-quick-start.test.ts` and
+`tests/marketing-visual-refresh.test.ts` cover parity and partial availability.
 `buildCurrentPricingHubData` groups identical authored video/image quote inputs
 within each hub construction before its eight-worker queue starts. One current
 canonical result updates every matching matrix cell, retaining each cell's note,

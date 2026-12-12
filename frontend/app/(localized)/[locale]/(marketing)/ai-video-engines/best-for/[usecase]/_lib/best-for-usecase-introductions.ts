@@ -1,18 +1,69 @@
 import type { AppLocale } from '@/i18n/locales';
-import { text } from './best-for-editorial-copy';
+import { text, type LocalizedText } from './best-for-editorial-copy';
 
-const introductions = {
-  "image-to-video": text("You have the image. Now decide what should move — and what must stay exactly where it is.", "Vous avez l’image. Reste à décider ce qui doit bouger — et ce qui doit rester en place.", "Ya tienes la imagen. Decide qué debe moverse y qué debe quedarse en su sitio."),
-  "cinematic-realism": text("A look, a movement, a believable moment. Choose the model around the scene you want to direct.", "Un regard, un mouvement, un instant crédible. Choisissez le modèle autour de la scène que vous voulez réaliser.", "Una mirada, un movimiento, un momento creíble. Elige el modelo según la escena que quieres dirigir."),
-  "character-reference": text("The same person, from one shot to the next. Start with the details you cannot afford to lose.", "La même personne, d’un plan à l’autre. Commencez par les détails que vous ne voulez pas perdre.", "La misma persona, de un plano a otro. Empieza por los detalles que no quieres perder."),
-  "reference-to-video": text("A face, a place, a gesture, a sound. Give each reference one clear job.", "Un visage, un lieu, un geste, un son. Donnez un rôle clair à chaque référence.", "Una cara, un lugar, un gesto, un sonido. Dale una función clara a cada referencia."),
-  "multi-shot-video": text("Make the next shot feel like it belongs. Plan the cuts, then choose how to generate the sequence.", "Faites du plan suivant une évidence. Pensez les raccords, puis choisissez comment générer la séquence.", "Haz que el siguiente plano encaje. Planifica los cortes y elige cómo generar la secuencia."),
-  "4k-video": text("A bigger frame is useful when the scene holds up. Compare the 4K options after checking motion and detail.", "Une grande image est utile si la scène tient la route. Comparez les options 4K après avoir vérifié le mouvement et les détails.", "Una imagen más grande sirve si la escena funciona. Compara las opciones 4K tras revisar el movimiento y los detalles."),
-  "ads": text("Make someone stop scrolling. Start with a clear hook, a person or an action worth watching.", "Donnez envie de s’arrêter. Commencez par une accroche, une personne ou une action qu’on veut regarder.", "Haz que alguien deje de deslizar. Empieza con un gancho, una persona o una acción que merezca verse."),
-  "ugc-ads": text("A believable voice and a moment that feels lived. Build the scene around the performance.", "Une voix crédible et un moment qui semble vécu. Construisez la scène autour de l’interprétation.", "Una voz creíble y un momento que parezca vivido. Construye la escena alrededor de la interpretación."),
-  "product-videos": text("Put the product in a story. Keep its shape recognizable while something interesting happens.", "Donnez une histoire au produit. Gardez sa forme reconnaissable pendant qu’il se passe quelque chose.", "Dale una historia al producto. Conserva su forma reconocible mientras sucede algo interesante."),
-  "lipsync-dialogue": text("The line only works if you believe the person saying it. Listen first, then check the mouth, expression and timing.", "La réplique fonctionne si l’on croit à la personne qui la dit. Écoutez, puis vérifiez la bouche, l’expression et le rythme.", "La frase funciona si crees a quien la dice. Escucha y revisa la boca, la expresión y el ritmo."),
-  "fast-drafts": text("Try the idea before polishing it. One short scene should answer one creative question.", "Testez l’idée avant de la peaufiner. Une scène courte doit répondre à une question créative.", "Prueba la idea antes de pulirla. Una escena corta debe responder a una pregunta creativa."),
-  "stylized-anime": text("Choose a visual language, then make it move. Protect the silhouette, palette and rhythm across the scene.", "Choisissez un langage visuel, puis animez-le. Préservez la silhouette, la palette et le rythme de la scène.", "Elige un lenguaje visual y ponlo en movimiento. Conserva la silueta, la paleta y el ritmo de la escena."),
+const introductions: Record<string, LocalizedText> = {
+  'image-to-video': text(
+    'Use Wan 3 to guide the motion between two stills. Try MAGI-2 to time a reveal with sound.',
+    'Avec Wan 3, guidez le mouvement entre deux images. Essayez MAGI-2 pour faire apparaître un objet au moment où un bruit retentit.',
+    'Usa Wan 3 para guiar el movimiento entre dos fotos. Prueba MAGI-2 para sincronizar la aparición de un objeto con un sonido.',
+  ),
+  'cinematic-realism': text(
+    'Use Seedance 2.5 to check continuity in a Draft, Kling 4.0 to time each cut or HappyWan for a take of up to 45 seconds.',
+    'Essayez Seedance 2.5 pour vérifier les raccords sur un brouillon, Kling 4.0 pour régler la durée de chaque plan ou HappyWan pour filmer jusqu’à 45 secondes.',
+    'Prueba Seedance 2.5 para revisar la continuidad en un borrador, Kling 4.0 para definir los cortes o HappyWan para una toma de hasta 45 segundos.',
+  ),
+  'character-reference': text(
+    'Start with a portrait in Seedance 2.5. If you already have the footage, MAGI-2 can change the character across cuts.',
+    'Partez d’un portrait dans Seedance 2.5. Vous avez déjà le film ? MAGI-2 peut changer le personnage sur plusieurs plans.',
+    'Empieza con un retrato en Seedance 2.5. Si ya tienes el video, MAGI-2 puede cambiar al personaje en varias tomas.',
+  ),
+  'reference-to-video': text(
+    'Try Seedance 2.5 with a photo for the subject, a clip for the movement and audio for the rhythm.',
+    'Essayez Seedance 2.5 avec une photo pour le sujet, une vidéo pour le mouvement et un son pour le rythme.',
+    'Prueba Seedance 2.5 con una foto para el sujeto, un clip para el movimiento y audio para el ritmo.',
+  ),
+  'multi-shot-video': text(
+    'Kling 4.0 lets you time each shot. HappyWan gives you up to 45 seconds for the whole sequence.',
+    'Kling 4.0 permet de choisir la durée de chaque plan. Avec HappyWan, la séquence peut durer jusqu’à 45 secondes.',
+    'Kling 4.0 permite definir la duración de cada toma. Con HappyWan puedes crear una secuencia de hasta 45 segundos.',
+  ),
+  '4k-video': text(
+    'Direct timed shots in 4K SDR with Kling 4.0, or pick a 480p Draft in Seedance 2.5 and finish that take in 4K.',
+    'Réglez la durée des plans en 4K SDR avec Kling 4.0, ou validez un brouillon en 480p dans Seedance 2.5 avant de le finaliser en 4K.',
+    'Define la duración de cada toma en 4K SDR con Kling 4.0 o elige un borrador de Seedance 2.5 a 480p y finalízalo en 4K.',
+  ),
+  'ads': text(
+    'Try MAGI-2 with two photos, one of the person and one of the product. Then watch the first two seconds on mute.',
+    'Avec MAGI-2, associez un portrait à une photo du produit. Testez ensuite les deux premières secondes sans le son.',
+    'Prueba MAGI-2 con dos fotos, una de la persona y otra del producto. Mira los primeros dos segundos sin sonido.',
+  ),
+  'ugc-ads': text(
+    'For a short line to camera, try MiniMax H3. For a longer hands-on demonstration, try HappyWan.',
+    'Pour une réplique face caméra, essayez MiniMax H3. Pour montrer le produit en action plus longtemps, passez à HappyWan.',
+    'Prueba MiniMax H3 para una frase frente a cámara y HappyWan para una demostración más larga.',
+  ),
+  'product-videos': text(
+    'Try MAGI-2 to put a product in someone’s hands. Use Wan 3 when the closing shot has to match a photo.',
+    'Essayez MAGI-2 pour mettre un produit en situation. Choisissez Wan 3 pour finir le plan sur une photo précise.',
+    'Prueba MAGI-2 para mostrar un producto en uso. Elige Wan 3 si la toma debe terminar con una foto específica.',
+  ),
+  'lipsync-dialogue': text(
+    'Try MiniMax H3 for a single line. Use Kling 4.0 to cut between two speakers and direct the pauses.',
+    'Essayez MiniMax H3 pour une réplique. Avec Kling 4.0, découpez le dialogue entre deux personnages et placez les silences.',
+    'Prueba MiniMax H3 para una frase. Con Kling 4.0 puedes alternar entre dos personas y marcar las pausas.',
+  ),
+  'fast-drafts': text(
+    'Use Seedance 2.5 Flash for quick variations or Wan 3 for a two-second motion test. Check both quotes before you generate.',
+    'Essayez Seedance 2.5 Flash pour explorer des variantes ou Wan 3 pour tester un mouvement en deux secondes. Vérifiez le prix avant de générer.',
+    'Prueba variantes con Seedance 2.5 Flash o ensaya un movimiento de dos segundos en Wan 3. Revisa el precio antes de generar.',
+  ),
+  'stylized-anime': text(
+    'Give Seedance 2.5 your own artwork. Watch the line and color as the character turns, then compare the same move in Kling 4.0.',
+    'Animez votre dessin dans Seedance 2.5. Observez le trait et les couleurs pendant une rotation, puis comparez avec Kling 4.0.',
+    'Anima tu ilustración en Seedance 2.5. Observa el trazo y el color al girar el personaje y compara el movimiento con Kling 4.0.',
+  ),
 };
-export function getUsecaseIntroduction(slug: string, locale: AppLocale) { return introductions[slug as keyof typeof introductions]?.[locale]; }
+
+export function getUsecaseIntroduction(slug: string, locale: AppLocale) {
+  return introductions[slug]?.[locale];
+}

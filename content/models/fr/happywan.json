@@ -1,7 +1,7 @@
 {
   "marketingName": "HappyWan",
   "versionLabel": "Standard",
-  "overview": "Créez une vidéo de 2 à 45 secondes en 480p, 720p ou 1080p, avec ou sans audio généré. Partez d’un texte, d’images de début et de fin ou de références mixtes. Vous pouvez aussi modifier ou prolonger une vidéo.",
+  "overview": "HappyWan crée des vidéos de 2 à 45 secondes en 480p, 720p ou 1080p, avec ou sans son. Décrivez la scène, choisissez les images de début et de fin ou combinez plusieurs références. Vous pouvez aussi retoucher une vidéo ou en créer la suite.",
   "seo": {
     "title": "HappyWan | Générateur et éditeur vidéo IA | MaxVideoAI",
     "description": "Créez des vidéos de 2 à 45 secondes avec HappyWan d’Alibaba. Utilisez du texte, des images ou des références, puis modifiez ou prolongez vos clips."
@@ -33,7 +33,7 @@
   "faqs": [
     {
       "question": "Quelle est la durée maximale d’une vidéo HappyWan ?",
-      "answer": "Dans Créer, les deux variantes produisent des clips de 2 à 45 secondes en 480p, 720p ou 1080p. Modifier suit la durée de la source. Prolonger génère un segment séparé."
+      "answer": "HappyWan et HappyWan Prime génèrent des vidéos de 2 à 45 secondes en 480p, 720p ou 1080p. En mode Modifier, la vidéo d’origine détermine la durée. En mode Prolonger, vous obtenez un segment distinct à raccorder au plan d’origine."
     },
     {
       "question": "Quelle est la différence entre HappyWan et HappyWan Prime ?",
@@ -41,7 +41,7 @@
     },
     {
       "question": "Combien de références puis-je utiliser ?",
-      "answer": "Le mode Références accepte jusqu’à 50 images, 10 vidéos et 10 audios. Chaque vidéo ou audio doit durer entre 2 et 45 secondes. Les vidéos d’un côté et les audios de l’autre ont chacun une limite cumulée de 45 secondes. Les références vidéo utilisent 24 à 60 i/s. Les références audio utilisent le format WAV ou MP3. Dans Modifier et Prolonger, la source compte parmi les dix vidéos."
+      "answer": "En mode Références, HappyWan accepte jusqu’à 50 images, 10 vidéos et 10 fichiers audio. Chaque extrait vidéo ou audio doit durer entre 2 et 45 secondes. Vous disposez de 45 secondes au total pour les vidéos et de 45 secondes pour le son. Utilisez des vidéos de 24 à 60 images par seconde et du son au format WAV ou MP3. Pour modifier ou prolonger un plan, comptez la vidéo d’origine parmi les 10 vidéos."
     },
     {
       "question": "Puis-je définir les images de début et de fin ?",
@@ -49,7 +49,7 @@
     },
     {
       "question": "Comment retravailler une vidéo existante ?",
-      "answer": "Utilisez Modifier pour une retouche ciblée. Utilisez Prolonger pour générer la suite et ajouter le segment obtenu à votre montage."
+      "answer": "Choisissez Modifier pour changer un détail du plan, par exemple une veste ou l’éclairage. Choisissez Prolonger pour montrer ce qui se passe après la dernière image. Raccordez la suite au plan d’origine et vérifiez la continuité du mouvement et du son."
     }
   ],
   "decision": {
@@ -61,7 +61,7 @@
       "subtitleHighlights": [
         "Donnez jusqu’à 45 secondes à votre scène."
       ],
-      "paragraph": "Créez une vidéo de 2 à 45 secondes en 480p, 720p ou 1080p, avec ou sans audio généré. Partez d’un texte, d’images de début et de fin ou de références mixtes. Vous pouvez aussi modifier ou prolonger une vidéo.",
+      "paragraph": "HappyWan crée des vidéos de 2 à 45 secondes en 480p, 720p ou 1080p, avec ou sans son. Décrivez la scène, choisissez les images de début et de fin ou combinez plusieurs références. Vous pouvez aussi retoucher une vidéo ou en créer la suite.",
       "primaryCta": {
         "label": "Créer avec HappyWan",
         "href": "/app?engine=happywan"
@@ -186,7 +186,7 @@
     "overviewLabel": "Vue d’ensemble",
     "detailsLabel": "Caractéristiques",
     "promptingLabel": "Atelier de prompts",
-    "intro": "Créez une vidéo de 2 à 45 secondes en 480p, 720p ou 1080p, avec ou sans audio généré. Partez d’un texte, d’images de début et de fin ou de références mixtes. Vous pouvez aussi modifier ou prolonger une vidéo.",
+    "intro": "HappyWan crée des vidéos de 2 à 45 secondes en 480p, 720p ou 1080p, avec ou sans son. Décrivez la scène, choisissez les images de début et de fin ou combinez plusieurs références. Vous pouvez aussi retoucher une vidéo ou en créer la suite.",
     "caption": "Exemples HappyWan",
     "proofLabel": "Clip d’exemple",
     "examplesLabel": "Modes vidéo",
@@ -340,11 +340,11 @@
         },
         {
           "slug": "happywan-prime",
-          "reason": "La variante plus rapide selon Alibaba, avec les mêmes commandes et son propre tarif."
+          "reason": "Alibaba présente Prime comme la variante la plus rapide. Comparez les tarifs à réglages identiques."
         },
         {
           "slug": "wan-3",
-          "reason": "Création à partir de texte, d’images ou de références mixtes pour des clips de 30 secondes maximum."
+          "reason": "Pour une scène de 30 secondes maximum, essayez Wan 3 avec jusqu’à 10 images, 5 vidéos et 5 fichiers audio."
         }
       ]
     },

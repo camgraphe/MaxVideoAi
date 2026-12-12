@@ -2,10 +2,9 @@ import type { BestForCtaCopy, HubCopy } from './ai-video-engines-copy-types';
 
 export const FR_HUB_COPY: HubCopy = {
     hero: {
-      eyebrow: 'Comparer les modèles',
+      eyebrow: 'Notes des modèles vidéo',
       title: 'Comparatifs de modèles vidéo IA',
-      intro:
-        'Choisissez deux modèles. Comparez leurs possibilités, la qualité des scènes et les coûts pour trouver celui qui convient à votre prochaine vidéo.',
+      intro: 'Choisissez deux modèles. Regardez leurs vidéos, vérifiez les fichiers acceptés et comparez les prix pour le plan que vous avez en tête.',
       compareNow: {
         left: 'Modèle A',
         right: 'Modèle B',
@@ -25,18 +24,18 @@ export const FR_HUB_COPY: HubCopy = {
     },
     sections: {
       popularTitle: 'Comparatifs populaires',
-      popularIntro: 'Une sélection équilibrée des duels les plus demandés entre familles de modèles.',
+      popularIntro: 'Observez la fluidité du mouvement, les détails et la fidélité au prompt.',
       useCasesTitle: 'Comparer par cas d’usage',
       useCasesIntro: 'Choisissez un objectif, puis ouvrez un comparatif recommandé.',
       enginesTitle: 'Choisir un modèle à comparer',
-      enginesIntro: 'Repérez les différences utiles à votre projet. Chaque fiche modèle vous permet ensuite d’aller plus loin.',
-      enginesToggle: 'Afficher le catalogue modèles ({count})',
-      enginesToggleHintClosed: 'Cliquer pour déplier',
-      enginesToggleHintOpen: 'Cliquer pour replier',
+      enginesIntro: 'Vérifiez les fichiers acceptés et les réglages disponibles selon le modèle.',
+      enginesToggle: 'Voir le catalogue des modèles ({count})',
+      enginesToggleHintClosed: 'Ouvrir la liste',
+      enginesToggleHintOpen: 'Fermer la liste',
       allComparisonsTitle: 'Tous les comparatifs',
       allComparisonsIntro:
         'Parcourez la sélection ou recherchez directement les modèles qui vous intéressent.',
-      faqTitle: 'FAQ comparatif des modèles vidéo IA',
+      faqTitle: 'Questions fréquentes sur le choix d’un modèle vidéo IA',
       complianceLabel: 'Voir les notes de conformité',
       quickStartLabel: 'Accès rapide',
       prelaunchSpotlightLabel: 'Focus pré-lancement',
@@ -50,22 +49,22 @@ export const FR_HUB_COPY: HubCopy = {
       long: 'Longue durée',
       ads: 'Publicité',
       product: 'Produit',
-      value: 'Meilleur coût',
+      value: 'Rapport qualité-prix',
       general: 'Généraliste',
       i2v: 'Image-vers-vidéo',
-      social: 'Social',
+      social: 'Réseaux sociaux',
       fast: 'Rapide',
       storyboards: 'Storyboards',
     },
     useCaseLabels: {
       cinematic: 'Cinéma',
       ads: 'Publicité',
-      social: 'Social',
+      social: 'Réseaux sociaux',
       product: 'Produit',
       storyboards: 'Storyboards',
       audio: 'Audio',
       'no-audio': 'Sans audio',
-      'best-value': 'Meilleur coût',
+      'best-value': 'Rapport qualité-prix',
       'best-quality': 'Meilleure qualité',
       'text-to-video': 'Texte-vers-vidéo',
       'image-to-video': 'Image-vers-vidéo',
@@ -75,7 +74,7 @@ export const FR_HUB_COPY: HubCopy = {
     catalogLabels: {
       sortAll: 'Tous',
       toggles: {
-        includeWaitlistEarlyAccess: 'Inclure liste d’attente / accès anticipé',
+        includeWaitlistEarlyAccess: 'Inclure les modèles sur liste d’attente ou en accès anticipé',
       },
       filters: {
         mode: 'Mode',
@@ -116,7 +115,7 @@ export const FR_HUB_COPY: HubCopy = {
         statusEarly: 'Accès anticipé',
       },
       ctas: {
-        model: 'Page modèle',
+        model: 'Fiche du modèle',
         compare: 'Comparer avec',
       },
       empty: 'Aucun modèle ne correspond à ces filtres.',
@@ -128,30 +127,30 @@ export const FR_HUB_COPY: HubCopy = {
     },
     faq: [
       {
-        question: 'Comment comparer deux modèles rapidement ?',
-        answer:
-          'Utilisez le module Comparer en haut de page, choisissez Modèle A et Modèle B, puis cliquez sur Comparer pour afficher le comparatif détaillé. Utilisez le même prompt (ou un prompt texte simple) sur les deux modèles IA pour comparer la régularité du mouvement et la fidélité au prompt avant de générer.',
+        question: 'Comment comparer deux générateurs de vidéo IA ?',
+        answer: 'Sélectionnez un modèle de chaque côté et ouvrez le comparatif. Vérifiez les fichiers acceptés, la durée et les tarifs. Regardez une vidéo de chaque modèle pour juger le mouvement et les détails.',
       },
       {
-        question: 'Pourquoi les points forts changent selon les comparatifs ?',
-        answer:
-          'Chaque modèle fait des compromis différents sur vitesse, fidélité au prompt, réalisme du mouvement, durée et audio. Ces compromis expliquent pourquoi comparer le modèle vidéo IA avant de générer des vidéos fait gagner du temps et du budget.',
+        question: 'Les exemples ont-ils été réalisés avec le même prompt ?',
+        answer: 'Chaque galerie présente des vidéos du modèle concerné. Les prompts peuvent varier. Pour tester une même scène, reprenez le même prompt, la même référence et les mêmes réglages dans les deux modèles.',
       },
       {
-        question: 'Peut-on comparer des modèles texte-vers-vidéo et image-vers-vidéo ?',
-        answer:
-          'Oui. L’espace inclut des duels mixtes pour comparer des modèles orientés prompt texte, image, ou hybrides. Vous pouvez aussi inclure les modèles vidéo-vers-vidéo quand ils sont disponibles.',
+        question: 'Peut-on comparer les modèles texte vers vidéo, image vers vidéo et vidéo vers vidéo ?',
+        answer: 'Oui. Commencez par vérifier les formats acceptés. Un modèle capable d’animer une photo n’accepte pas forcément un clip. Pour modifier une séquence existante, cherchez un modèle vidéo vers vidéo.',
       },
       {
-        question: 'Comment trancher entre deux modèles proches ?',
-        answer:
-          'Commencez par les puces de cas d’usage, puis validez avec un test côte à côte. En cas d’égalité, lancez le même prompt texte simple (ou la même image de référence) et priorisez la fidélité au prompt, la régularité du mouvement et la vitesse de livraison selon votre format.',
+        question: 'Seedance 2.5 ou Kling 4.0 pour une scène en plusieurs plans ?',
+        answer: 'Avec Kling 4.0, vous fixez la durée et le prompt de chaque plan. Avec Seedance 2.5, vous pouvez tester l’enchaînement des plans sur un brouillon en 480p, puis finaliser la prise retenue en 1080p ou en 4K. Les deux modèles génèrent des séquences de 30 secondes maximum.',
+      },
+      {
+        question: 'Comment départager deux modèles aussi bien notés ?',
+        answer: 'Repérez le détail essentiel du plan. Pour un dialogue, observez les lèvres et écoutez la voix. Pour un produit, suivez le logo et les contours pendant les mouvements de caméra. Comparez ensuite le prix à durée et résolution identiques.',
       },
     ],
   };
 
 export const FR_BEST_FOR_CTA: BestForCtaCopy = {
-    title: 'Besoin d’une recommandation plutôt que d’un duel ?',
-    body: 'Ouvrez les guides Best-for pour choisir par cas d’usage : cinéma, références, ads, UGC, 4K et séquences multi-shot.',
-    label: 'Voir les guides Best-for',
+    title: 'Quel modèle pour votre plan ?',
+    body: 'Partez d’une photo, d’un produit à filmer ou d’une séquence de plusieurs plans. Chaque guide propose un prompt à essayer.',
+    label: 'Voir les guides par usage',
   };

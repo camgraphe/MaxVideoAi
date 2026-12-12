@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense } from 'react';
+import { CinemaFooter } from './CinemaFooter';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { getPathname, Link, type LocalizedLinkHref } from '@/i18n/navigation';
@@ -142,6 +143,16 @@ function FooterContent({ navigation }: { navigation: MarketingFooterNavigation }
   const sectionTitleClass = 'text-xs font-semibold uppercase tracking-micro text-text-primary';
   const linkClass =
     'text-sm text-text-secondary transition hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg';
+
+  if (navigation.guides) {
+    return <CinemaFooter
+      models={engineLinks} comparisons={comparisonLinks} examples={exampleLinks}
+      uses={[...useCaseLinks, ...navigation.guides.map(item => ({
+        ...item, label: labelFor(`nav.dropdown.models.sections.useCaseGuides.items.${item.key}`, item.label),
+      }))]} product={productLinks} company={companyLinks} assistants={assistants}
+      legal={localizedPolicyLinks} preferences={manageCookiesLabel} onPreferences={openCookiePreferences}
+    />;
+  }
 
   return (
     <footer className="marketing-editorial-footer border-t border-hairline bg-surface">

@@ -16,7 +16,7 @@
       "subtitleHighlights": [
         "Du premier geste à la dernière réplique."
       ],
-      "paragraph": "Écrivez les plans et les sons d’une scène de 4 à 30 secondes. MAGI-2 génère la vidéo en 1080p à partir de votre texte, de vos images ou d’un clip à retoucher.",
+      "paragraph": "MAGI-2 crée des vidéos de 4 à 30 secondes en 1080p, avec ou sans son natif. Décrivez l’action et les sons de la scène, ajoutez des images de référence ou retouchez une vidéo existante.",
       "primaryCta": {
         "label": "Créer avec MAGI-2",
         "href": "/app?engine=magi-2"
@@ -72,7 +72,7 @@
     "decisionCards": [
       {
         "title": "À choisir pour",
-        "body": "Écrivez les plans et les sons d’une scène de 4 à 30 secondes. MAGI-2 génère la vidéo en 1080p à partir de votre texte, de vos images ou d’un clip à retoucher.",
+        "body": "MAGI-2 crée des vidéos de 4 à 30 secondes en 1080p, avec ou sans son natif. Décrivez l’action et les sons de la scène, ajoutez des images de référence ou retouchez une vidéo existante.",
         "cta": {
           "label": "Créer avec MAGI-2",
           "href": "/app?engine=magi-2"
@@ -130,7 +130,7 @@
     "overviewLabel": "Vue d’ensemble",
     "detailsLabel": "Caractéristiques",
     "promptingLabel": "Atelier de prompts",
-    "intro": "Écrivez les plans et les sons d’une scène de 4 à 30 secondes. MAGI-2 génère la vidéo en 1080p à partir de votre texte, de vos images ou d’un clip à retoucher.",
+    "intro": "MAGI-2 crée des vidéos de 4 à 30 secondes en 1080p, avec ou sans son natif. Décrivez l’action et les sons de la scène, ajoutez des images de référence ou retouchez une vidéo existante.",
     "caption": "La cloche du port · Étude de décor",
     "proofLabel": "Mise en scène",
     "examplesLabel": "Choisir un mode",
@@ -389,11 +389,11 @@
       "models": [
         {
           "slug": "happywan",
-          "reason": "Pour un plan de 31 à 45 secondes ou un premier essai en 480p."
+          "reason": "Choisissez HappyWan pour dépasser 30 secondes, jusqu’à 45 secondes par plan, ou pour faire un premier essai en 480p."
         },
         {
           "slug": "seedance-2-5",
-          "reason": "Pour tester le découpage en Draft 480p avant de finaliser en 1080p ou en 4K."
+          "reason": "Avec Seedance 2.5, vérifiez l’enchaînement des plans sur un brouillon en 480p, puis finalisez la prise retenue en 1080p ou en 4K."
         }
       ]
     },
@@ -641,7 +641,7 @@
   "faqs": [
     {
       "question": "Combien de plans peut-on demander à MAGI-2 en 30 secondes ?",
-      "answer": "Dans Créer, vous réglez la durée de 4 à 30 secondes, par seconde entière. Le découpage se fait dans le prompt. Pour cinq plans, réservez le temps long aux gestes et aux réactions, puis glissez les inserts entre eux. Vérifiez les coupes sur le rendu."
+      "answer": "Vous choisissez une durée de 4 à 30 secondes, à la seconde près. Le nombre de plans et les coupes se décrivent dans le prompt. Pour 30 secondes, essayez cinq plans de 6, 3, 8, 3 et 10 secondes. Réservez les inserts aux plans courts et les réactions aux plus longs. Vérifiez ensuite où tombent les coupes."
     },
     {
       "question": "Une seule image suffit-elle pour animer une scène ?",
@@ -649,7 +649,7 @@
     },
     {
       "question": "Comment combiner des photos, une vidéo et du son ?",
-      "answer": "Choisissez Références. Vous pouvez associer jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos partagent 30 secondes et les sons disposent de 30 secondes séparées. Deux vidéos de 18 et 12 secondes laissent donc tout le temps audio disponible."
+      "answer": "En mode Références, MAGI-2 accepte jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Vous disposez de 30 secondes au total pour les vidéos et de 30 secondes pour le son. Deux clips de 18 et 12 secondes laissent donc encore 30 secondes pour l’audio."
     },
     {
       "question": "Quand choisir Retouche vidéo plutôt que Références ?",

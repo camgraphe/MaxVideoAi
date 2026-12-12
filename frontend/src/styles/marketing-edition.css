@@ -1,0 +1,155 @@
+/* Public navigation and directory have independent release switches. */
+.marketing-site[data-menu="v3"] > header .marketing-nav-trigger {
+  letter-spacing: -.025em;
+  font-weight: 510;
+}
+.marketing-site[data-menu="v3"] .marketing-mcp-tag {
+  font-size: 9px;
+  color: #355347;
+  background: #e2edde;
+  border: none;
+  padding: 3px 5px;
+  letter-spacing: .01em;
+  vertical-align: middle;
+}
+.marketing-site[data-menu="v3"] .marketing-mega-menu {
+  border-radius: 0 0 18px 18px;
+  box-shadow: 0 16px 42px -10px #171d2233;
+  color: #212527;
+}
+.marketing-site[data-menu="v3"] .marketing-mega-heading {
+  background: #f5f3ee;
+  padding: 20px 28px;
+}
+.marketing-site[data-menu="v3"] .marketing-mega-heading p { font-size: 23px; letter-spacing: -.052em }
+.marketing-site[data-menu="v3"] .marketing-mega-aside { background: #f8f7f3; padding-block: 20px }
+.marketing-site[data-menu="v3"] > header .marketing-mega-link { min-height: 45px; padding-block: 7px }
+.marketing-site[data-menu="v3"] > header .marketing-mega-link:is(:hover, :focus-visible) { background: #eeeee7 }
+.marketing-site[data-menu="v3"] .marketing-mega-menu .marketing-entry-content { letter-spacing: -.022em }
+.marketing-site[data-menu="v3"] .marketing-mega-links .marketing-entry-content { font-size: 14px; font-weight: 530 }
+.marketing-site[data-menu="v3"] #marketing-connect-dropdown .marketing-mega-link:first-child {
+  background: #eff2e9; border-radius: 9px;
+}
+.marketing-site[data-menu="v3"] > header [data-analytics-cta-name=marketing_nav_start_app] {
+  border-radius: 999px;
+  padding: 9px 18px;
+  min-height: 40px;
+  background: #24352e;
+  color: #fff;
+  box-shadow: none;
+}
+.marketing-site[data-menu="v3"]:has(.mv-hero)>header:not([data-home-scrolled]) :is([data-analytics-cta-name=marketing_nav_login], button[aria-haspopup="menu"]) {
+  color: inherit;
+}
+@media(min-width:1200px) {
+  .marketing-site[data-menu="v3"] > header .marketing-nav-trigger:has(.marketing-mcp-tag)::before {
+    content: "";
+    background: currentColor;
+    mask: url(/brand/partners/openai/openai-mark-light.svg) no-repeat center / contain;
+    width: 17px;
+    height: 17px;
+  }
+}
+@media(min-width:1024px) and (max-width:1160px) {
+  .marketing-site[data-menu="v3"] .marketing-desktop-nav { gap: 12px }
+  .marketing-site[data-menu="v3"] > header > div > div { gap: 12px }
+  .marketing-site[data-menu="v3"] > header .marketing-nav-trigger { gap: 4px; font-size: 12.5px }
+}
+@media(max-width:639px) {
+  .marketing-site[data-menu="v3"] > header > div > div { gap: 8px }
+  .marketing-site[data-menu="v3"] > header [data-analytics-cta-name=marketing_nav_start_app] { padding-inline: 12px }
+  .marketing-site[data-menu="v3"] > header a:has(img[src*="logo-mark"]) span {
+    position:static; width:auto; height:auto; clip:auto; clip-path:none; margin:0; font-size:14px;
+  }
+}
+@media(max-width:398px) {
+  .marketing-site[data-menu="v3"] > header [data-analytics-cta-name=marketing_nav_login] { display:none }
+}
+.marketing-site .mv-directory {
+  color: #222727;
+  background: #f2f0eb;
+  border-top: 1px solid #d6d3ca;
+  padding-block: 32px 18px;
+}
+.mv-directory-top, .mv-directory-end, .mv-directory-shortcuts { display:flex; align-items:center; gap: 18px }
+.mv-directory-top, .mv-directory-shortcuts { justify-content:space-between }
+.mv-directory-top a { display:inline-flex; align-items:center; gap: 8px; font-size:20px; letter-spacing:-.06em; font-weight:680 }
+.mv-directory-top a:last-child { padding:11px 16px; border-radius:24px; background:#25372f; color:white; font-size:14px; font-weight:540; letter-spacing:-.025em }
+.mv-directory-top a:last-child:hover { background:#394e44 }
+.mv-directory-shortcuts { display:none }
+.mv-directory-groups {
+  display:grid;
+  grid-template-columns: 1.17fr 1.38fr 1fr .95fr 1.18fr 1fr .9fr;
+  gap: 24px clamp(14px, 1.5vw, 26px);
+  margin: 24px 0 14px;
+  padding: 24px 0 32px;
+  border-block: 1px solid #d5d2ca;
+}
+.mv-directory-groups summary {
+  list-style:none; display:flex; align-items:center; justify-content:space-between;
+  min-height: 32px; font-size: 13.5px; font-weight: 640; letter-spacing: -.026em;
+  cursor:pointer;
+}
+.mv-directory-groups summary::-webkit-details-marker { display:none }
+.mv-directory-groups summary svg { color:#60635c; width:12px; opacity:.72; flex-shrink:0 }
+.mv-directory-groups details[open] summary svg { transform:rotate(180deg) }
+.mv-directory-groups nav { display:grid; gap:5px; margin-top:12px }
+.mv-directory-groups a, .mv-directory-end { font-size:13px; letter-spacing:-.012em; color:#515550; line-height:1.42 }
+.marketing-site .mv-directory-groups a { width:fit-content; padding-block:3px; text-wrap:pretty; color:#464e49; line-height:1.32 }
+.mv-directory .marketing-new-badge { font-size:9px; vertical-align:1px }
+.mv-directory-end { flex-wrap:wrap; gap:4px 20px }
+.mv-directory-end > span { margin-right:auto }
+.mv-directory-end > button, .mv-directory-end > a { display:inline-flex; align-items:center; gap:6px; min-height:42px }
+.mv-directory :is(nav a,.mv-directory-end > button,.mv-directory-end a):hover { text-decoration: underline; text-underline-offset: 4px; color:#1e3228 }
+.mv-directory :is(summary,button,a):focus-visible { outline:2px solid #6b6549; outline-offset:3px }
+@media(max-width:1139px) {
+  .mv-directory-groups { grid-template-columns: 1fr 1.3fr 1fr 1fr; gap:28px 22px }
+}
+@media(max-width:700px) {
+  .marketing-site .mv-directory { padding-block:24px 12px }
+  .mv-directory-top a { font-size:17px }
+  .mv-directory-top a img { width:24px; height:24px }
+  .mv-directory-top a:last-child { font-size:12px; padding:10px 12px; gap:4px }
+  .mv-directory-shortcuts { display:flex; margin-top:12px; font-size:13px; font-weight:550; gap:6px; flex-wrap:wrap }
+  .mv-directory-shortcuts a { padding-block:14px }
+  .mv-directory-groups { display:block; margin: 6px 0 12px; padding:0 }
+  .mv-directory-groups details + details { border-top:1px solid #d5d2ca }
+  .mv-directory-groups summary { min-height:48px; font-size:15px }
+  .mv-directory-groups summary svg { width:17px }
+  .mv-directory-groups nav { grid-template-columns:repeat(2,minmax(0,1fr)); margin:0; gap:0 12px; padding-bottom:12px }
+  .marketing-site .mv-directory-groups nav a { min-height:44px; padding-block:9px; display:block; font-size:14px }
+  .mv-directory-end { font-size:12px; gap:0 16px }
+  .mv-directory-end > span { flex-basis:100% }
+  .mv-directory-end > button:last-child { margin-left:auto }
+}
+
+.marketing-site .mv-directory details[open] { background: transparent }
+.marketing-site .mv-directory-groups details { align-self: start }
+.marketing-site .mv-directory-end button[aria-haspopup] { min-height: 40px }
+.marketing-site[data-menu="v3"]:has(.mv-hero)>header:not([data-home-scrolled]) button[aria-haspopup="menu"] { color: #fbfbf7 }
+.marketing-site[data-menu="v3"] .marketing-menu-overlay [data-analytics-cta-name*="start_app"] { background:#25372f; border-radius:999px }
+@media(min-width:1024px) {
+  .marketing-site[data-menu="v3"] #marketing-models-dropdown .marketing-mega-links { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px 2px }
+  .marketing-site[data-menu="v3"] #marketing-models-dropdown .marketing-mega-link { padding-inline: 8px; min-height: 52px }
+  .marketing-site[data-menu="v3"] #marketing-models-dropdown .marketing-entry-content { font-size: 13px }
+  .marketing-site[data-menu="v3"] #marketing-models-dropdown .marketing-entry-content > span { flex-shrink: 0 }
+  .marketing-site[data-menu="v3"] #marketing-models-dropdown .marketing-entry-content > span:not(:first-child) { flex-shrink: 1 }
+  .marketing-site[data-menu="v3"] #marketing-connect-dropdown { width:min(820px,calc(100vw - 48px)) }
+  .marketing-site[data-menu="v3"] .marketing-mega-link :is(.marketing-entry-logo,.marketing-entry-picto) { flex-shrink: 0 }
+}
+@media(min-width:1161px) and (max-width:1280px) {
+  .marketing-site[data-menu="v3"] .marketing-desktop-nav { gap:16px }
+  .marketing-site[data-menu="v3"] > header > div > div { gap:16px }
+}
+@media(min-width:1024px) and (max-width:1080px) {
+  .marketing-site[data-menu="v3"] > header > div { padding-inline: 20px }
+  .marketing-site[data-menu="v3"] .marketing-desktop-nav { gap: 10px }
+  .marketing-site[data-menu="v3"] > header [data-analytics-cta-name=marketing_nav_start_app] { padding-inline: 12px }
+}
+@media(max-width:345px) {
+  .marketing-site[data-menu="v3"] > header > div { padding-inline:12px }
+  .marketing-site[data-menu="v3"] > header [data-analytics-cta-name=marketing_nav_start_app] { padding-inline:9px; font-size:11px }
+  .mv-directory-top { gap: 8px }
+  .mv-directory-top a:last-child { padding-inline: 9px }
+  .mv-directory-top a:first-child { font-size: 15px }
+}

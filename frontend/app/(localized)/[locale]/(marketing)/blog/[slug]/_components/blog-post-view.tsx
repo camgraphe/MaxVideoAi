@@ -22,6 +22,12 @@ import { BlogProjectBudget } from './blog-project-budget';
 import { BlogPlatformGuide } from './blog-platform-guide';
 import acquisitionStyles from './blog-acquisition-shell.module.css';
 
+const budgetCoverAlt = {
+  en: 'Three camera angles on the same red car along the coast.',
+  fr: 'Trois angles de vue sur la même voiture rouge au bord de la mer.',
+  es: 'Tres ángulos del mismo auto rojo en una carretera costera.',
+};
+
 type BlogPostViewProps = {
   articleCopy: BlogArticleCopy;
   articleSchema: unknown;
@@ -53,6 +59,7 @@ export function BlogPostView({
 }: BlogPostViewProps) {
   const characterArticle = isCharacterStudioArticle(getCanonicalBlogSlug(post));
   const canonicalSlug = getCanonicalBlogSlug(post);
+  const budgetCover = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3' && canonicalSlug === 'ai-video-project-cost' && post.image;
   const acquisitionArticle = ['compare-ai-video-platforms', 'ai-video-project-cost'].includes(canonicalSlug);
   return (
     <div className={post.editorial ? 'editorial-blog-page section' : `container-page section ${acquisitionArticle ? acquisitionStyles.shell : 'max-w-5xl'}${characterArticle ? ' !pt-6 sm:!pt-10' : ''}`}>
@@ -90,7 +97,7 @@ export function BlogPostView({
                   ))}
                 </div>
               </div>
-              <div className={characterArticle ? 'grid items-center gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(260px,1fr)]' : ''}>
+              <div className={budgetCover ? acquisitionStyles.lead : characterArticle ? 'grid items-center gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(260px,1fr)]' : ''}>
               <div className="max-w-3xl stack-gap-sm">
                 <h1 className="text-3xl font-semibold tracking-tight text-text-primary sm:text-5xl">{post.title}</h1>
                 <p className="text-base leading-relaxed text-text-secondary sm:text-lg">{post.lead ?? post.description}</p>
@@ -103,6 +110,17 @@ export function BlogPostView({
                   publishedLabel={publishedLabel}
                 />
               </div>
+              {budgetCover ? (
+                <Image
+                  src={budgetCover}
+                  width={1440}
+                  height={810}
+                  alt={budgetCoverAlt[locale]}
+                  sizes="(min-width: 1336px) 530px, (min-width: 960px) 40vw, 92vw"
+                  fetchPriority="high"
+                  priority
+                />
+              ) : null}
               {characterArticle ? <BlogCharacterStudioPortraits locale={locale} /> : null}
               </div>
             </div>

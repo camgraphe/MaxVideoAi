@@ -125,6 +125,11 @@
       "assetId": "kling-v4-meter-running-home",
       "desktop": "https://media.maxvideoai.com/marketing/video-renditions/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037/public-demo-v1/desktop/75004a220d811900035849f72502f371b9f42340562ac0f6ba82e3019bb8c880.mp4",
       "mobile": "https://media.maxvideoai.com/marketing/video-renditions/14376d1dc25458e30331e102079434120cd794aa02c1f50ddb4cdf2a10371037/public-demo-v1/mobile/4181e02bc8c056bc48b493cccf25a59da9e1e5c6ac2ce52d0671ac6bf6a3bf63.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/00233182-80e7-404e-bdc9-e6db3702f999/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe.mp4": {
+      "assetId": "magi-2-the-leap",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe/public-demo-v1/desktop/4127830beb4df0a834df0eb9f21a90c5c6db7da78a4bbbcfe6cc4fb96c5e3227.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe/public-demo-v1/mobile/256988d432affb67ec72e1d8b819db1c447f0c878ac6ab61d153c443e9d36659.mp4"
     }
   }
 }

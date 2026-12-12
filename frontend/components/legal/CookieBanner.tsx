@@ -3,11 +3,12 @@
 import '@/styles/cookie-consent.css';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import clsx from 'clsx';
+import { Cookie } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { createDefaultConsent, mergeConsent, parseConsent, type ConsentCategory, type ConsentRecord } from '@/lib/consent';
 import { Button } from '@/components/ui/Button';
 import { CookiePreferencesPanel } from '@/components/legal/CookiePreferencesPanel';
-import { COOKIE_BANNER_COPY, resolveCookieBannerLocale } from '@/components/legal/cookie-banner-copy';
+import { COOKIE_BANNER_COPY, HOME_COOKIE_BANNER_COPY, resolveCookieBannerLocale } from '@/components/legal/cookie-banner-copy';
 import { FALLBACK_COOKIE_POLICY_VERSION, loadCookiePolicyVersion } from './cookie-policy-version.client';
 import {
   applyStoredConsentEffects,
@@ -20,11 +21,13 @@ import {
   type FetchState,
 } from '@/components/legal/cookie-banner-client';
 
-export function CookieBanner() {
+export function CookieBanner({ cinemaHome = false }: { cinemaHome?: boolean } = {}) {
   const pathname = usePathname();
   const isLoginRoute = pathname === '/login';
   const isAdminRoute = pathname?.startsWith('/admin');
-  const copy = COOKIE_BANNER_COPY[resolveCookieBannerLocale(pathname)];
+  const locale = resolveCookieBannerLocale(pathname);
+  const home = cinemaHome && /^\/(?:(?:en|fr|es)\/?)?$/.test(pathname ?? '') ? HOME_COOKIE_BANNER_COPY[locale] : null;
+  const copy = home ?? COOKIE_BANNER_COPY[locale];
   const [state, setState] = useState<BannerState>({ ready: false });
   const [showPreferences, setShowPreferences] = useState(false);
   const [fetchState, setFetchState] = useState<FetchState>('idle');
@@ -157,9 +160,8 @@ export function CookieBanner() {
       closePreferences();
       return;
     }
-    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
-      lastTriggerRef.current = document.activeElement;
-    }
+    // Safari doesn't focus a button on pointer activation. Restore the actual trigger on Escape.
+    lastTriggerRef.current = manageChoicesButtonRef.current;
     setShowPreferences(true);
   };
 
@@ -193,8 +195,11 @@ export function CookieBanner() {
     <>
       {isLoginRoute ? <div aria-hidden="true" className="h-[4.5rem] min-[1200px]:hidden" /> : null}
       <div
+        role="region"
+        aria-label={copy.title}
         className={clsx(
           'cookie-consent-overlay pointer-events-auto fixed z-[1100] flex justify-center',
+          home && 'cookie-consent-home',
           isLoginRoute
             ? 'bottom-1 left-0 right-0 px-3 min-[1200px]:bottom-4 min-[1200px]:left-auto min-[1200px]:right-4 min-[1200px]:w-[22rem] min-[1200px]:px-0'
             : 'bottom-1 left-0 right-0 px-3 sm:bottom-4 sm:left-auto sm:right-4 sm:w-[30rem] sm:px-0'
@@ -206,13 +211,9 @@ export function CookieBanner() {
             isLoginRoute ? 'max-w-3xl min-[1200px]:max-w-none min-[1200px]:p-4' : 'max-w-3xl'
           )}
         >
-          <div
-            className={clsx(
-              'flex flex-col gap-3',
-              isLoginRoute ? 'min-[1200px]:flex-col' : 'items-stretch'
-            )}
-          >
-            <div className="flex-1 space-y-0 sm:space-y-1.5">
+          <div className={clsx('flex flex-col gap-3', isLoginRoute ? 'min-[1200px]:flex-col' : 'items-stretch')}>
+            <div className="cookie-consent-info flex-1 space-y-0 sm:space-y-1.5">
+              {home && <Cookie aria-hidden="true" size={23} strokeWidth={1.6} className="cookie-consent-icon hidden" />}
               <h2
                 className={clsx(
                   'hidden text-sm font-semibold text-text-primary',
@@ -228,8 +229,11 @@ export function CookieBanner() {
                 )}
               >
                 {copy.body}
+                {home && (
+                  <a className="ms-1" href={home.href} aria-label={`${home.details} · ${copy.title}`}>{home.details}</a>
+                )}
               </p>
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <div className="cookie-consent-actions flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <Button
                   type="button"
                   size="sm"
@@ -262,7 +266,7 @@ export function CookieBanner() {
                   {showPreferences ? copy.actions.hideChoices : copy.actions.manageChoices}
                 </Button>
               </div>
-              {error ? <p className="text-xs text-[var(--warning)]">{error}</p> : null}
+              {error ? <p role="alert" className="text-xs text-[var(--warning)]">{error}</p> : null}
             </div>
             {showPreferences ? preferencesPanel : null}
           </div>

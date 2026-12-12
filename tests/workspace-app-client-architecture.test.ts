@@ -27,6 +27,11 @@ test('workspace app client delegates bootstrap data and copy orchestration', () 
   assert.match(entry, /<WorkspaceBootSurface initialPreviewGroup=\{props\.initialPreviewGroup\}/);
   assert.match(entry, /<AppClient[^>]*app=\{app\}/);
   assert.doesNotMatch(entry, /import AppClient from/);
+  const chrome = readFileSync('frontend/app/(core)/(workspace)/app/_components/WorkspaceChrome.tsx', 'utf8');
+  assert.match(entry, /<WorkspaceFrame>\s*\{loadEditor \?[\s\S]*<Suspense[\s\S]*: boot\}\s*<\/WorkspaceFrame>/);
+  assert.equal((chrome.match(/<HeaderBar\b/g) ?? []).length, 1);
+  assert.match(chrome, /function WorkspaceFrame\b[\s\S]*<HeaderBar \/>\s*\{children\}/);
+  assert.doesNotMatch(chrome.slice(chrome.indexOf('export function WorkspaceChrome(')), /<HeaderBar\b/);
   assert.doesNotMatch(appSource, /useWorkspaceAppBootstrap\(\)/);
   assert.doesNotMatch(appSource, /useEngines/);
   assert.doesNotMatch(appSource, /useInfiniteJobs/);

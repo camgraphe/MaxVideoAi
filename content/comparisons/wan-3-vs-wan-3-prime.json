@@ -14,7 +14,7 @@
   },
   "es": {
     "meta": { "title": "WAN 3 vs WAN 3 Prime: notas, velocidad y precio", "description": "Compara WAN 3 y WAN 3 Prime en calidad, velocidad, precio y usos.", "titleBranding": "none" },
-    "quickVerdict": { "title": "Veredicto rápido", "body": "Elige WAN 3 para obtener el mejor valor. Elige Prime si su generación más rápida y acabado superior justifican el coste extra." },
+    "quickVerdict": { "title": "Veredicto rápido", "body": "Elige WAN 3 si buscas una buena relación entre calidad y precio. Prime puede valer el costo adicional si reduce el tiempo de generación y mejora los detalles de tu toma." },
     "primaryLinksTitle": "Explorar los modelos",
     "primaryLinks": [{ "href": "/models/wan-3", "label": "WAN 3" }, { "href": "/models/wan-3-prime", "label": "WAN 3 Prime" }]
   }

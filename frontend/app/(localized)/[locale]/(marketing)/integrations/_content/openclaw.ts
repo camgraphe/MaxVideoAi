@@ -127,10 +127,10 @@ function spanish(): IntegrationText {
   const copy = english();
   return {
     ...copy,
-    metaTitle: 'MaxVideoAI para OpenClaw | Producción de vídeo IA',
-    metaDescription: 'Conecta OpenClaw con MaxVideoAI mediante MCP directo o ClawHub para planificar, presupuestar, aprobar y recuperar producción de vídeo IA.',
-    eyebrow: 'INTEGRACIÓN DE VÍDEO IA OPENCLAW',
-    heroTitle: 'Produce vídeo IA desde OpenClaw con MaxVideoAI',
+    metaTitle: 'MaxVideoAI para OpenClaw | Creación de videos con IA',
+    metaDescription: 'Conecta OpenClaw con MaxVideoAI por MCP o desde ClawHub. Elige un modelo de video, revisa el precio y confirma cada generación desde tu cuenta.',
+    eyebrow: 'INTEGRACIÓN CON OPENCLAW',
+    heroTitle: 'Crea videos con IA en OpenClaw con MaxVideoAI',
     heroIntro: 'Conecta directamente el servidor MCP remoto o instala MaxVideoAI 1.0.0 desde ClawHub. La ruta probada cubre OAuth, planificación, generación aprobada, recuperación, revocación y reconexión; la importación de referencias privadas y el renderizado por canal siguen sin verificar.',
     unavailable: 'OpenClaw está disponible mediante MCP directo y el paquete listado en ClawHub, con aprobación explícita antes del gasto. Las referencias privadas, los adjuntos y el renderizado dentro de canales quedan fuera del alcance verificado.',
     setupLabel: 'Conectar OpenClaw',

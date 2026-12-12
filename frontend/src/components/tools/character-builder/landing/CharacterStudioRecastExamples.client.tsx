@@ -32,14 +32,14 @@ const copy = {
   },
   es: {
     title: 'Personajes en movimiento.',
-    body: 'Descubre a Dixie y Vesper en dos vídeos generados con Recast.',
+    body: 'Descubre a Dixie y Vesper en dos videos generados con Recast.',
     dixie: 'Dixie · baile',
     vesper: 'Vesper · comedia de personaje',
     dixieBody: 'Un look rosa y blanco, llevado a una secuencia de baile.',
     vesperBody: 'Un diseñador de moda insecto en una escena con un coche deportivo.',
     cta: 'Abrir Recast',
     note: 'Empieza con tu personaje y tu referencia de movimiento. Cada generación crea un resultado nuevo.',
-    still: 'Fotograma del vídeo generado',
+    still: 'Fotograma del video generado',
   },
 } as const;
 

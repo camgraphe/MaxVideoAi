@@ -89,3 +89,24 @@ test('the hub labels the launch scores in the selector and preserves the histori
     for (const [key, saved] of previous) if (saved) Object.defineProperty(globalThis, key, saved); else Reflect.deleteProperty(globalThis, key);
   }
 });
+
+test('model search prefers an exact family over a partial hit in another model without removing useful alternatives', async () => {
+  const { searchFamilies } = await import('../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/_components/CompareEngineFamilySelect.client');
+  const group = (id: string, label: string) => ({
+    id, label, rank: 0, options: [{ value: id, label, meta: null, disabled: false }],
+  });
+  const groups = [
+    group('grok-imagine-video', 'Grok Imagine'),
+    group('magi-2', 'MAGI-2'),
+    group('happywan', 'HappyWan'),
+    group('wan-3', 'Wan 3'),
+    group('seedance-2-5', 'Seedance 2.5'),
+  ];
+  const filtered = (input: string) => searchFamilies(groups, input).map(entry => entry.id);
+  assert.deepEqual(filtered('magi'), ['magi-2', 'grok-imagine-video']);
+  assert.deepEqual(filtered('MAGI 2'), ['magi-2']);
+  assert.deepEqual(filtered('seedance2.5'), ['seedance-2-5']);
+  assert.deepEqual(filtered('wan'), ['wan-3', 'happywan']);
+  assert.deepEqual(filtered('no-such-engine'), []);
+  assert.equal(searchFamilies(groups, ''), groups);
+});

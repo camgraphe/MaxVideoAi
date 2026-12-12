@@ -109,6 +109,35 @@ export const COOKIE_BANNER_COPY: Record<CookieBannerLocale, CookieBannerCopy> = 
   },
 };
 
+function homeNotice(locale: CookieBannerLocale, body: string, manageChoices: string, hideChoices: string, details: string) {
+  const copy = COOKIE_BANNER_COPY[locale];
+  return {
+    ...copy,
+    body,
+    actions: { ...copy.actions, manageChoices, hideChoices },
+    details,
+    href: (locale === 'en' ? '' : '/' + locale) + '/legal/cookies-list',
+  };
+}
+
+export const HOME_COOKIE_BANNER_COPY = {
+  en: homeNotice(
+    'en',
+    'Essential cookies keep this site running. Analytics and ad measurement are optional.',
+    'Settings', 'Close', 'Details'
+  ),
+  fr: homeNotice(
+    'fr',
+    'Seuls les cookies essentiels sont actifs. La mesure d’audience et le suivi publicitaire sont facultatifs.',
+    'Réglages', 'Fermer', 'Détails'
+  ),
+  es: homeNotice(
+    'es',
+    'Usamos cookies esenciales. Tú decides si medimos las visitas y el impacto de los anuncios.',
+    'Ajustes', 'Cerrar', 'Detalles'
+  ),
+};
+
 export function resolveCookieBannerLocale(pathname: string | null): CookieBannerLocale {
   if (typeof document !== 'undefined') {
     const cookies = document.cookie ? document.cookie.split(';') : [];

@@ -30,6 +30,7 @@ export type MarketingNavSection = {
 };
 
 export type MarketingNavDropdown = {
+  triggerLabel?: string;
   items: MarketingNavItem[];
   sections?: MarketingNavSection[];
   desktopColumns?: 1 | 2;

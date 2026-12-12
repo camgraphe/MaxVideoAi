@@ -225,8 +225,8 @@
           "motion-transfer": "Motion Transfer",
           "video-focus-fix": "Video Blur Correction"
         },
-        "heading": "Shape the next part of your story.",
-        "intro": "Create your references, change an angle and finish the details.",
+        "heading": "Video and image tools",
+        "intro": "Work with an image, a clip or your own character.",
         "sections": {
           "resources": {
             "items": {
@@ -1653,13 +1653,13 @@
   "pricing": {
     "hero": {
       "eyebrow": "MaxVideoAI Pricing",
-      "title": "See the price. Then make the shot.",
-      "subtitle": "Compare video, image, audio and tool costs before you create.",
-      "supportingLine": "Pay as you go. Confirm the exact price in the app before generating. Failed generations are refunded.",
+      "title": "How much does an AI video cost?",
+      "subtitle": "Compare video prices by model, duration, resolution and audio. You can also check the cost of images, audio and editing tools.",
+      "supportingLine": "Pay as you go. Review the exact price in the app before you generate.",
       "quickStartTitle": "Three starting points for your next video",
-      "quickStartNote": "Lowest available current-generation price for each shown preset, in USD per video. These are different settings, not a quality ranking. Open the row for details and confirm the quote before generating.",
+      "quickStartNote": "Prices show the lowest available quote in USD for each setup. Check your model and settings in the app before generating.",
       "primaryCta": "Check a price in the app",
-      "secondaryCta": "Compare prices below",
+      "secondaryCta": "Compare video prices",
       "badges": [
         "No subscription",
         "Explore the app before signing up",
@@ -1893,75 +1893,100 @@
   },
   "workflows": {
     "meta": {
-      "title": "AI Video Workflow: Generate Variants With Live Pricing | MaxVideoAI",
-      "description": "Generate AI videos in one workspace: choose an engine, set duration/resolution/aspect, preview price, generate up to 4 variants, copy prompts, and download."
+      "title": "AI video workflow from prompt to final clip",
+      "description": "Choose an AI video model for your prompt, image or clip. Compare prices, test variations and download the take you want."
     },
     "hero": {
-      "title": "Workflows",
-      "subtitle": "Your repeatable AI video workflow: pick an engine, set the shot, preview price, and generate variants you can reuse.",
-      "primaryCta": "Generate now",
+      "title": "How to make an AI video",
+      "subtitle": "Start with a prompt, an image or a clip. Choose a model that supports your files, review the price and generate your first take.",
+      "primaryCta": "Create a video",
       "secondaryCta": "Browse examples",
-      "tertiaryCta": "Compare models"
+      "tertiaryCta": "Browse models"
     },
     "how": {
-      "title": "How it works (live)",
+      "title": "From prompt to first take",
       "steps": [
         {
-          "title": "Choose engine & mode",
-          "description": "Text-to-video, image-to-video, plus references when supported."
+          "title": "Choose how to start",
+          "description": "Describe a new scene, animate a photo or edit existing footage. The available models depend on your starting material."
         },
         {
-          "title": "Set shot settings",
-          "description": "Duration, aspect, resolution, iterations, and audio when available."
+          "title": "Direct the shot",
+          "description": "Write one action and a camera move. Add a reference if a face, product or location needs to stay recognizable."
         },
         {
-          "title": "Write prompt + add references",
-          "description": "Add a prompt and optional reference assets."
+          "title": "Check the price",
+          "description": "Set the duration, aspect ratio and resolution. Check the audio options and total price before confirming."
         },
         {
-          "title": "Generate + review variants",
-          "description": "Preview a grid, copy prompts, and download per clip."
+          "title": "Review the take",
+          "description": "Watch the whole clip. Keep the take or change one detail and compare another version."
         }
       ]
     },
     "capabilities": {
-      "title": "What you can do today",
+      "title": "What to try next",
       "items": [
         {
-          "title": "Live price-before-you-generate",
-          "description": "The price chip updates as settings change."
+          "title": "Compare models",
+          "description": "Keep the same brief and check the price with matching settings."
         },
         {
-          "title": "Generate 1-4 variants per run",
-          "description": "Iterations create multiple takes in one go."
+          "title": "Try a variation",
+          "description": "Change the camera move without changing the subject."
         },
         {
-          "title": "Copy prompt from any result",
-          "description": "Reuse prompts directly from past takes."
+          "title": "Reuse a prompt",
+          "description": "Start from a previous take and adjust a single instruction."
         },
         {
-          "title": "Continue / Refine",
-          "description": "Prefill settings from a chosen take and iterate."
+          "title": "Edit or extend",
+          "description": "Use a compatible model to change a detail or continue the action."
         },
         {
-          "title": "Per-clip downloads",
-          "description": "Download each clip individually."
+          "title": "Download a take",
+          "description": "Save the clip you want to use in your edit."
         },
         {
-          "title": "History you can revisit",
-          "description": "Find runs in /jobs and the public gallery."
+          "title": "Find your files",
+          "description": "Open Media for your files or Activity for previous runs."
         }
       ]
     },
     "examples": {
-      "title": "Examples (real prompts you can reuse)",
-      "subtitle": "Open an example -> reuse the prompt -> run it in /app.",
+      "title": "Find a prompt by model",
+      "subtitle": "Choose a model family and open a film to see how the scene was made.",
       "viewLabel": "View",
       "items": [
         {
-          "label": "Sora 2",
-          "slug": "sora-2",
-          "brandId": "openai"
+          "label": "MAGI-2",
+          "slug": "magi-2",
+          "brandId": "magi"
+        },
+        {
+          "label": "Seedance 2.5",
+          "slug": "seedance-2-5",
+          "brandId": "bytedance"
+        },
+        {
+          "label": "HappyWan",
+          "slug": "happywan",
+          "brandId": "alibaba"
+        },
+        {
+          "label": "Wan 3",
+          "slug": "wan-3",
+          "brandId": "wan"
+        },
+        {
+          "label": "Kling 4.0",
+          "slug": "kling-v4",
+          "brandId": "kling"
+        },
+        {
+          "label": "MiniMax H3",
+          "slug": "minimax-h3",
+          "brandId": "minimax"
         },
         {
           "label": "Veo 3.1",
@@ -1969,65 +1994,55 @@
           "brandId": "google-veo"
         },
         {
-          "label": "Kling 2.6 Pro",
-          "slug": "kling-2-6-pro",
-          "brandId": "kling"
+          "label": "FLUX 3",
+          "slug": "flux-3",
+          "brandId": "black-forest-labs"
         },
         {
-          "label": "Pika Text-to-Video",
+          "label": "Sora",
+          "slug": "sora-2",
+          "brandId": "openai"
+        },
+        {
+          "label": "Pika",
           "slug": "pika-text-to-video",
           "brandId": "pika"
         },
         {
-          "label": "Wan 2.6",
-          "slug": "wan-2-6",
-          "brandId": "wan"
-        },
-        {
-          "label": "LTX 2",
+          "label": "LTX",
           "slug": "ltx-2",
           "brandId": "lightricks"
-        },
-        {
-          "label": "LTX 2 Fast",
-          "slug": "ltx-2-fast",
-          "brandId": "lightricks"
-        },
-        {
-          "label": "MiniMax Hailuo 02",
-          "slug": "minimax-hailuo-02-text",
-          "brandId": "minimax"
         }
       ]
     },
     "faq": {
-      "title": "FAQ (live)",
+      "title": "AI video workflow questions",
       "items": [
         {
-          "question": "How does \"price before you generate\" work?",
-          "answer": "The price chip updates as you change engine, duration, and resolution. You are charged only on success."
+          "question": "When do I see the price?",
+          "answer": "Review the quote after choosing the model, duration and resolution. A change to the settings can change the total."
         },
         {
-          "question": "What do iterations mean?",
-          "answer": "Iterations generate 1-4 variants in a single run using the same settings."
+          "question": "Can I make several takes?",
+          "answer": "Where the model allows it, choose how many variations to generate and check the total before confirming."
         },
         {
-          "question": "Why do duration/resolution/aspect options differ by engine?",
-          "answer": "Each engine exposes its own caps, so the UI only shows what that engine supports."
+          "question": "Why do the settings change?",
+          "answer": "A model can accept different durations, formats and files when you create a new scene or edit an existing clip."
         },
         {
-          "question": "When is audio available?",
-          "answer": "Audio appears only on engines that support it, with a toggle when available."
+          "question": "Will the video have sound?",
+          "answer": "Some models generate sound by default, some let you turn it on and others generate silent footage. Check the audio setting for your model."
         },
         {
-          "question": "Where do I find past runs?",
-          "answer": "Open /jobs for your history and /examples for curated prompts you can reuse."
+          "question": "Where are my earlier videos?",
+          "answer": "Sign in and open Media to find your files. Activity shows your previous generations. The public examples gallery is separate."
         }
       ]
     },
     "cta": {
-      "title": "Start generating in seconds",
-      "subtitle": "Pick an engine, set your shot, preview price, generate variants.",
+      "title": "Try your first shot",
+      "subtitle": "Start from scratch or adapt a prompt from a public example.",
       "primaryCta": "Generate now",
       "secondaryCta": "Browse examples"
     }
@@ -2469,7 +2484,7 @@
   "aiVideoEngines": {
     "meta": {
       "title": "Compare AI Video Engines: 11-Criteria Scorecards",
-      "description": "Compare Kling, Seedance, Veo, LTX and other AI video engines by pricing, audio, duration, resolution and 11-criteria side-by-side scorecards."
+      "description": "Compare Seedance 2.5, MAGI-2, HappyWan, Wan 3 and Kling 4.0 with real videos, pricing, audio support, resolution and scorecards across 11 criteria."
     },
     "hero": {
       "title": "Run AI Video Generators in Europe — Sora 2, Veo 3, Pika & More",
@@ -2552,8 +2567,8 @@
     "engineFilterLabel": "Engines",
     "engineFilterAllLabel": "All",
     "hero": {
-      "title": "A world of stories to create.",
-      "subtitle": "Explore real AI videos: characters, cinematic scenes, animation and visual experiments.",
+      "title": "AI video examples and prompts.",
+      "subtitle": "Pick a film to see the prompt, model and settings behind it. Use them as a starting point for your own video.",
       "body": "Open an example to see its prompt, settings and current model price. Then use it as a starting point for your own creation."
     },
     "items": [
@@ -2884,41 +2899,41 @@
   },
   "blog": {
     "hero": {
-      "title": "Ideas, experiments and ways to create.",
-      "subtitle": "Practical guides to AI video, images, references and choosing the right model.",
+      "title": "AI video guides and model tests.",
+      "subtitle": "See how a shot was made, compare model results and try the same technique with your own footage.",
       "eyebrow": "The MaxVideoAI journal",
       "ctaLabel": "Explore the latest guide →"
     },
     "featured": {
       "eyebrow": "Featured story",
-      "title": "Start with the post that matters now"
+      "title": "In focus"
     },
     "recent": {
       "eyebrow": "Recent posts",
-      "title": "More workflow notes, engine updates, and practical guides"
+      "title": "Behind the shots"
     },
     "article": {
       "backLink": "← Back to blog",
       "relatedTitle": "Related reading",
-      "relatedBody": "More workflow notes and engine breakdowns curated for you.",
+      "relatedBody": "More guides on preparing references, directing a shot and editing footage.",
       "relatedCta": "Read article"
     },
     "empty": "Blog posts coming soon.",
     "cta": "Read more",
     "intro": {
-      "lead": "The journal tracks how teams build reusable references, choose the right tool, and move from approved stills into stronger image and video outputs. We write from real usage inside MaxVideoAI: character references, camera-angle tests, model decisions, and production patterns that hold up under deadlines.",
+      "lead": "See how to choose references, compare models and budget for multiple takes.",
       "cards": [
         {
-          "title": "Reference-first workflows",
-          "body": "How to build reusable character references, start frames, and still assets before moving into edits or video."
+          "title": "Character references",
+          "body": "Save a face and reuse it across shots."
         },
         {
-          "title": "Tool guides",
-          "body": "Practical breakdowns for Character Studio, Angle, and the workflows that turn one approved image into more usable outputs."
+          "title": "Image and video tools",
+          "body": "Change the angle, sync lips or sharpen a shot."
         },
         {
-          "title": "Model notes",
-          "body": "When to use Nano Banana, Veo, Kling, Sora, and the rest of the model hub once the reference or frame is ready."
+          "title": "Compare video models",
+          "body": "Check prices, motion and reference support."
         }
       ]
     },
@@ -2926,19 +2941,19 @@
       "title": "Blog FAQ",
       "items": [
         {
-          "question": "How often do new posts ship?",
-          "answer": "We publish every week (and sometimes twice a week) as engines shift. Subscribe in the workspace to get a digest when new coverage lands."
+          "question": "How can I try a shot from a guide?",
+          "answer": "Start with the model and settings in the article. Use your own footage and change one detail at a time to see how it affects the shot."
         },
         {
-          "question": "Can I suggest a topic or request coverage?",
-          "answer": "Yes—send topics to admin@maxvideoai.com and include reference renders if you can. We prioritize stories that help production teams stay current."
+          "question": "How do I suggest a topic?",
+          "answer": "Email admin@maxvideoai.com with the shot you want to make and the part you find difficult."
         },
         {
-          "question": "Where can I find release notes?",
-          "answer": "Feature-level updates live in the product changelog, and API updates post inside the developer docs. The blog covers higher-level workflows."
+          "question": "How much will it cost to try?",
+          "answer": "Prices depend on the model, duration and settings. Check the quote in the app before you generate, and allow for extra takes."
         }
       ],
-      "footnote": "Need more detail? Email admin@maxvideoai.com with your request and we’ll route it to the right producer."
+      "footnote": ""
     }
   },
   "videoPage": {
@@ -3030,23 +3045,23 @@
   },
   "contact": {
     "hero": {
-      "title": "Contact the team.",
-      "subtitle": "Contact MaxVideoAI for product support, partnerships, or press enquiries."
+      "title": "Contact MaxVideoAI",
+      "subtitle": "Get help with a generation or a payment, propose a partnership or send a press request."
     },
     "intro": {
-      "body": "Tell us what you need help with. For a generation issue, include the job ID; for partnerships or press, include your project, publication, and deadline.",
+      "body": "What to include in your message",
       "cards": {
         "productHelp": {
           "title": "Product help",
-          "body": "For issues with renders, billing, or engine routing, include the job ID and we’ll review the trace directly in the workspace."
+          "body": "Tell us what went wrong and what you expected. If it’s about a generation, include the job ID. Leave out passwords and card details."
         },
         "partnerships": {
           "title": "Partnerships",
-          "body": "Agencies and studios can discuss custom support requirements or future collaboration through this form or by emailing {email}."
+          "body": "Describe your project, timeline and the support you need. You can also reach the team at {email}."
         },
         "press": {
           "title": "Press",
-          "body": "Journalists can request interview slots, product demos, or commentary on frontier models. Please include your publication and deadline."
+          "body": "For an interview, product demo or comment, tell us your publication, topic and deadline."
         }
       }
     },
@@ -3092,7 +3107,7 @@
         },
         {
           "question": "Where can I check service status?",
-          "answer": "Visit the {email} for service notices published by the MaxVideoAI team. For a delayed generation, contact support with the job ID."
+          "answer": "Visit the {link} for service notices published by the MaxVideoAI team. For a delayed generation, contact support with the job ID."
         }
       ]
     },
@@ -7233,8 +7248,8 @@
   "toolMarketing": {
     "hub": {
       "meta": {
-        "title": "AI Pre-Production Tools for Image & Video Workflows",
-        "description": "Build reusable character references and stronger first frames before you generate. Explore MaxVideoAI tools for consistent character creation and AI camera angle control.",
+        "title": "AI Video and Image Tools for Pre-Production and Editing",
+        "description": "Change camera angles, remove video backgrounds and keep characters consistent. Explore AI tools for storyboards, product shots, subtitles and lip sync.",
         "keywords": [
           "ai pre production tools",
           "image to video workflow tools",
@@ -7245,8 +7260,8 @@
       },
       "hero": {
         "badge": "MaxVideoAI Tools",
-        "title": "Shape the next part of your story.",
-        "body": "Build a character, change the camera angle, refine an image or finish a video. Choose what your scene needs.",
+        "title": "AI tools for video and images.",
+        "body": "Start with an image or a clip. Change the camera angle, remove a video background or bring the same character into a new scene.",
         "primaryCta": "Consistent Character AI",
         "secondaryCta": "Change Camera Angle with AI"
       },
@@ -8395,7 +8410,7 @@
     "backgroundRemoval": {
       "meta": {
         "title": "Video Background Remover | Green Screen & AI Rotoscoping",
-        "description": "Remove video backgrounds in MaxVideoAI. Create green-screen-style cutouts, AI rotoscoping assets, alpha mattes, transparent WebM, or solid-color clips.",
+        "description": "Remove a video background with AI in MaxVideoAI. Cut out a moving subject, export a transparent WebM or a green-screen clip, and check the price first.",
         "keywords": [
           "video background remover",
           "remove video background",
@@ -8421,7 +8436,7 @@
       "hero": {
         "badge": "Green screen, alpha, and AI rotoscoping",
         "title": "Remove the background from your video.",
-        "body": "Keep your subject and choose a transparent, green or solid background. Preview the price, process your clip and take the result into your edit.",
+        "body": "Upload a clip of up to 60 seconds. Keep the subject in motion and export a transparent WebM or a video with a green or solid background. Check the price before processing.",
         "primaryCta": "Open Video Background Remover",
         "secondaryCta": "View all tools",
         "assurances": [
@@ -8550,8 +8565,8 @@
           "a": "Yes. Use WebM VP9 when the destination supports transparent WebM. For editors that do not preserve WebM alpha, use a green-screen or solid-color MP4/MOV plate."
         },
         {
-          "q": "Can this replace green screen or rotoscoping work?",
-          "a": "It can replace many simple green-screen, chroma key, and AI rotoscoping prep tasks by isolating the subject and exporting a transparent or solid-color plate."
+          "q": "Can I remove a video background without a green screen?",
+          "a": "Yes. Upload your clip and MaxVideoAI separates the subject from the background frame by frame. Choose transparent WebM for an overlay, or a solid color if you plan to use chroma key in your editor. Check hair and fast movements in the result."
         },
         {
           "q": "Can the tool preserve audio?",
@@ -8562,11 +8577,11 @@
           "a": "MaxVideoAI reads the clip duration and shows a wallet estimate before the run starts. Failed runs are refunded automatically."
         },
         {
-          "q": "What is the studio duration limit?",
-          "a": "This release is scoped to short clips up to 60 seconds so processing, preview, and billing stay predictable."
+          "q": "How long can my video be?",
+          "a": "MaxVideoAI’s video background remover accepts clips up to 60 seconds. For a longer video, trim it to the shot you want to cut out."
         },
         {
-          "q": "Can I reuse saved outputs?",
+          "q": "Can I reuse a video after removing the background?",
           "a": "Yes. Save finished videos to the media library and select them later from the Background removal tab."
         },
         {
@@ -8609,9 +8624,9 @@
       "sheet": "Character sheet",
       "portrait": "Portrait",
       "views": "Front, profile, three-quarter and back. Full body and close-ups.",
-      "workshops": "Build your next scene.",
-      "finishing": "Give your video the finishing touch.",
-      "start": "Create your starting point.",
+      "workshops": "Characters, camera angles and storyboards.",
+      "finishing": "Sharpen, upscale or clean up a clip.",
+      "start": "Create an image or a soundtrack.",
       "startBody": "No source image yet? Generate one in MaxVideoAI. You can also create voices, music and sound in the Audio workspace.",
       "image": "Create an image",
       "audio": "Create audio",

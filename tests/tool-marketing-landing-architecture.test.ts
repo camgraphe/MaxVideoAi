@@ -434,7 +434,7 @@ test('Angle lead sections consume semantic theme colors instead of light palette
     ['--angle-proof-output-border', '#c3a579', 'rgb(201 163 106 / 60%)'],
     ['--angle-proof-output-shadow', '0 30px 80px rgba(41,39,36,0.08)', '0 30px 80px rgb(0 0 0 / 36%), inset 0 1px 0 rgb(255 255 255 / 4%)'],
     ['--angle-proof-media-placeholder', '#e8e0d4', '#2b2723'],
-    ['--angle-workflow-number', '#777169', '#909baa'],
+    ['--angle-workflow-number', '#6a645d', '#909baa'],
     ['--angle-workflow-soft-accent', '#ede0ce', '#20345f'],
   ] as const) {
     assert.ok(pageBlock.includes(`${token}: ${lightValue};`), `${token} should preserve its exact warm light value`);

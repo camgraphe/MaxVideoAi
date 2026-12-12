@@ -12,4 +12,6 @@ export const marketingFooterNavigation = {
 };
 
 export type MarketingHeaderNavigation = typeof marketingHeaderNavigation;
-export type MarketingFooterNavigation = typeof marketingFooterNavigation;
+export type MarketingFooterNavigation = typeof marketingFooterNavigation & {
+  guides?: typeof MARKETING_NAV_ASSISTANTS;
+};

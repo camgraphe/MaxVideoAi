@@ -2,27 +2,27 @@
   "marketingName": "MAGI-2",
   "versionLabel": "2",
   "seo": {
-    "title": "MAGI-2 · Vídeo IA 1080p con audio nativo",
-    "description": "Genera vídeos de 4 a 30 s en 1080p con audio nativo en MAGI-2. Compara los modos, los fotogramas inicial y final y los prompts de edición.",
+    "title": "MAGI-2 · Video IA 1080p con audio nativo",
+    "description": "Genera videos de 4 a 30 s en 1080p con audio nativo en MAGI-2. Compara los modos, los fotogramas inicial y final y los prompts de edición.",
     "image": "/assets/models/magi-2-harbor-bell.webp"
   },
-  "overview": "Genera vídeos de 4 a 30 s en 1080p con audio nativo en MAGI-2. Compara los modos, los fotogramas inicial y final y los prompts de edición.",
+  "overview": "Genera videos de 4 a 30 s en 1080p con audio nativo en MAGI-2. Compara los modos, los fotogramas inicial y final y los prompts de edición.",
   "decision": {
     "modelSlug": "magi-2",
     "hero": {
-      "eyebrow": "Vídeo IA · Sonido nativo",
+      "eyebrow": "Video IA · Sonido nativo",
       "title": "MAGI-2",
       "subtitle": "Del primer gesto a la última frase.",
       "subtitleHighlights": [
         "Del primer gesto a la última frase."
       ],
-      "paragraph": "Dirige los planos y el sonido de una escena de 4 a 30 segundos. MAGI-2 genera vídeo en 1080p a partir de tu guion, tus imágenes o un clip que quieras editar.",
+      "paragraph": "MAGI-2 crea videos de 4 a 30 segundos en 1080p con sonido nativo opcional. Describe la acción y lo que se escucha en la escena, agrega imágenes de referencia o edita una toma que ya tengas.",
       "primaryCta": {
         "label": "Crear con MAGI-2",
         "href": "/app?engine=magi-2"
       },
       "secondaryCta": {
-        "label": "Ver vídeos y prompts",
+        "label": "Ver videos y prompts",
         "href": "/es/galeria/magi"
       },
       "quickLinks": [
@@ -72,7 +72,7 @@
     "decisionCards": [
       {
         "title": "Ideal para",
-        "body": "Dirige los planos y el sonido de una escena de 4 a 30 segundos. MAGI-2 genera vídeo en 1080p a partir de tu guion, tus imágenes o un clip que quieras editar.",
+        "body": "MAGI-2 crea videos de 4 a 30 segundos en 1080p con sonido nativo opcional. Describe la acción y lo que se escucha en la escena, agrega imágenes de referencia o edita una toma que ya tengas.",
         "cta": {
           "label": "Crear con MAGI-2",
           "href": "/app?engine=magi-2"
@@ -82,7 +82,7 @@
         "title": "Galería MAGI",
         "body": "Compara la persecución original con el montaje de Vesper y consulta los dos fotogramas que guían la escena del invernadero.",
         "cta": {
-          "label": "Ver vídeos y prompts",
+          "label": "Ver videos y prompts",
           "href": "/es/galeria/magi"
         }
       }
@@ -107,14 +107,14 @@
     ],
     "pricingCopy": {
       "title": "Precios de MAGI-2",
-      "subtitle": "El precio depende de la duración del vídeo generado. El sonido y las referencias están incluidos.",
-      "footnote": "El importe de cada vídeo se redondea al céntimo superior. Revisa el presupuesto en Crear antes de confirmar.",
+      "subtitle": "El precio depende de la duración del video generado. El sonido y las referencias están incluidos.",
+      "footnote": "El importe de cada video se redondea al céntimo superior. Revisa el presupuesto en Crear antes de confirmar.",
       "ctaLabel": "Crear con MAGI-2",
       "ctaHref": "/app?engine=magi-2"
     },
     "meta": {
-      "title": "MAGI-2 · Vídeo IA 1080p con audio nativo",
-      "description": "Genera vídeos de 4 a 30 s en 1080p con audio nativo en MAGI-2. Compara los modos, los fotogramas inicial y final y los prompts de edición."
+      "title": "MAGI-2 · Video IA 1080p con audio nativo",
+      "description": "Genera videos de 4 a 30 s en 1080p con audio nativo en MAGI-2. Compara los modos, los fotogramas inicial y final y los prompts de edición."
     }
   },
   "cinematic": {
@@ -126,11 +126,11 @@
     ],
     "subtitle": "Del primer gesto a la última frase.",
     "primaryLabel": "Crear con MAGI-2",
-    "byline": "Vídeo IA · Sonido nativo",
+    "byline": "Video IA · Sonido nativo",
     "overviewLabel": "Visión general",
     "detailsLabel": "Especificaciones",
     "promptingLabel": "Laboratorio de prompts",
-    "intro": "Dirige los planos y el sonido de una escena de 4 a 30 segundos. MAGI-2 genera vídeo en 1080p a partir de tu guion, tus imágenes o un clip que quieras editar.",
+    "intro": "MAGI-2 crea videos de 4 a 30 segundos en 1080p con sonido nativo opcional. Describe la acción y lo que se escucha en la escena, agrega imágenes de referencia o edita una toma que ya tengas.",
     "caption": "La campana del puerto · Estudio del decorado",
     "proofLabel": "Dirección de escena",
     "examplesLabel": "Explorar los modos",
@@ -265,7 +265,7 @@
             "Movimiento de cámara",
             "Señal sonora"
           ],
-          "note": "Hasta 10 imágenes, 5 vídeos y 5 archivos de audio. Los vídeos y los audios de referencia admiten 30 segundos en total cada uno.",
+          "note": "Hasta 10 imágenes, 5 videos y 5 archivos de audio. Los videos y los audios de referencia admiten 30 segundos en total cada uno.",
           "actions": [
             {
               "mode": "ref2v",
@@ -319,11 +319,11 @@
         },
         {
           "id": "modify",
-          "label": "Retoque de vídeo",
+          "label": "Retoque de video",
           "title": "Cambia el color de la bicicleta",
           "body": "Parte de un clip. Pide un cuadro de bicicleta rojo y especifica que se conserven la florista, el ramo y el encuadre.",
           "stages": [
-            "Vídeo de origen",
+            "Video de origen",
             "Cambio preciso",
             "Clip nuevo"
           ],
@@ -336,18 +336,18 @@
           "actions": [
             {
               "mode": "v2v",
-              "label": "Retocar un vídeo"
+              "label": "Retocar un video"
             }
           ],
           "demonstration": {
             "caption": "Desliza el control para comparar. El plano del mercado de flores se retocó en posproducción.",
             "sourceLabels": [
-              "Vídeo original"
+              "Video original"
             ],
             "resultLabel": "Con Vesper",
             "copy": {
               "title": "Cambia de conductor en plena persecución",
-              "body": "Vesper se pone al volante del descapotable en Niza. El vídeo original marca el ritmo de la persecución. El retrato de Vesper aporta la cabeza de mantis religiosa y la chaqueta de color frambuesa.",
+              "body": "Vesper se pone al volante del descapotable en Niza. El video original marca el ritmo de la persecución. El retrato de Vesper aporta la cabeza de mantis religiosa y la chaqueta de color frambuesa.",
               "note": "Sigue la flor amarilla desde el mercado hasta la solapa. Revisa la cara en cada corte, sobre todo cuando la tapan las flores.",
               "uses": [
                 "Personaje",
@@ -381,7 +381,7 @@
       ],
       "controls": {
         "title": "Antes de generar",
-        "body": "Fija la duración en Crear y haz que la última indicación del prompt coincida con ella. Para un vídeo vertical, elige 9:16 antes de componer los fotogramas."
+        "body": "Fija la duración en Crear y haz que la última indicación del prompt coincida con ella. Para un video vertical, elige 9:16 antes de componer los fotogramas."
       }
     },
     "alternatives": {
@@ -389,21 +389,21 @@
       "models": [
         {
           "slug": "happywan",
-          "reason": "Para un plano de 31 a 45 segundos o una primera prueba en 480p."
+          "reason": "Elige HappyWan para una toma de más de 30 segundos, hasta un máximo de 45, o para hacer una primera prueba en 480p."
         },
         {
           "slug": "seedance-2-5",
-          "reason": "Para probar el montaje en Draft a 480p antes de finalizar en 1080p o 4K."
+          "reason": "Con Seedance 2.5 puedes revisar la secuencia en un borrador de 480p y finalizar la toma que elijas en 1080p o 4K."
         }
       ]
     },
     "providerCapabilities": {
       "title": "Ajustes que conviene revisar antes de generar",
-      "intro": "MAGI-2 genera la imagen y el sonido a la vez. Los nueve vídeos de la galería tienen una pista de audio AAC.",
+      "intro": "MAGI-2 genera la imagen y el sonido a la vez. Los nueve videos de la galería tienen una pista de audio AAC.",
       "items": [
         {
           "title": "Fotogramas y archivo",
-          "body": "Los nueve vídeos son archivos MP4 en 1080p con vídeo H.264 a 25 fotogramas por segundo. La frecuencia es fija."
+          "body": "Los nueve videos son archivos MP4 en 1080p con video H.264 a 25 fotogramas por segundo. La frecuencia es fija."
         },
         {
           "title": "Cómo usar las imágenes",
@@ -444,7 +444,7 @@
       },
       {
         "label": "Referencias",
-        "value": "Imagen, vídeo, audio"
+        "value": "Imagen, video, audio"
       }
     ],
     "watchWithSoundLabel": "Ver con sonido"
@@ -457,7 +457,7 @@
       "tip": "Mantén a cada personaje en el mismo lado del encuadre entre cortes.",
       "guide": {
         "href": "https://www.seeddance.io/blog/magi-2-review",
-        "label": "Seeddance.io · Guion técnico y prompt de un vídeo de 30 segundos"
+        "label": "Seeddance.io · Guion técnico y prompt de un video de 30 segundos"
       },
       "referencesTitle": "Dividir el plano en momentos"
     },
@@ -498,7 +498,7 @@
         "output": "24 s · 1080p · 16:9"
       },
       "presentationOverrides": {
-        "modeLabel": "Texto a vídeo",
+        "modeLabel": "Texto a video",
         "outputLabel": "24 s · 1080p · 16:9",
         "duration": "24 s",
         "aspectRatio": "16:9",
@@ -541,8 +541,8 @@
       "metadataLabel": "MAGI-2 · 12 s · 1080p · Audio nativo",
       "prompt": "A joyful 12-second live-action dance film in one white courtyard at an Andalusian summer arts festival, 16:9. In brilliant sunshine an adult flamenco dancer in a full scarlet dress shares the stage with an enormous handmade parade puppet shaped like a bull. The puppet is a playful work of paper theatre, with visible folds of black paper, gold paper tassels, painted eyes and hinged wooden legs. The dancer has gold hoops, dark hair in a bun and black heels. Keep the dancer on the left and the puppet on the right, both readable against the limewashed wall.\n\n0 to 3.5 seconds. A low wide shot reveals the entire pair. The puppet nods to the dancer, gold tassels swaying. She spins once. Her red skirt opens like a fan and sends hundreds of red paper petals swirling across the white paving.\n\n3.5 to 5.5 seconds. A quick insert on her heel. Two sharp taps on the paving. Cut straight to her face as she looks over to her partner with one eyebrow raised. A beat of silence.\n\n5.5 to 9 seconds. Low three-quarter view on the puppet, its hinged front leg clearly visible. It carefully repeats her rhythm with one wooden hoof. Knock, knock. Black paper streamers spring up in two beautiful curling arcs, like fresh brushstrokes on the white wall.\n\n9 to 12 seconds. Return to the opening wide shot. As she gets ready to dance again, the puppet sneaks in one extra little tap. She laughs and dips into a theatrical bow. The paper head bows back. Hold the pair surrounded by falling red petals.\n\nUse the natural acoustic of the courtyard. Fabric, paper rustling, bright heel clicks, a brief hush, hollow wooden knocks and her laugh. Let their sounds make the music. No dialogue, score or titles.",
       "recipe": {
-        "label": "Qué escuchar en este vídeo",
-        "excerpt": "El prompt pide dos golpes de tacón sin música. En el vídeo se oyen tres golpes y unas notas de guitarra.",
+        "label": "Qué escuchar en este video",
+        "excerpt": "El prompt pide dos golpes de tacón sin música. En el video se oyen tres golpes y unas notas de guitarra.",
         "note": "Si los golpes deben encajar en un compás exacto, conserva los gestos y ajusta el sonido en el montaje.",
         "factors": [
           {
@@ -575,7 +575,7 @@
     "section": {
       "title": "Galería MAGI",
       "intro": "En «Coffee?», la mirada sube con el botones. En «Le dernier départ», los pájaros la llevan de derecha a izquierda. Dos gags, dos formas de encuadrar el movimiento.",
-      "defaultCtaLabel": "Ver vídeos y prompts",
+      "defaultCtaLabel": "Ver videos y prompts",
       "recreateLabel": null
     },
     "filters": [
@@ -631,8 +631,8 @@
       "gallery": {
         "navLabel": "Familia MAGI",
         "title": "Galería de MAGI",
-        "intro": "Sigue la despedida de Santa Cruz plano a plano y compara las dos versiones de la persecución en el mercado de flores. Abre cada vídeo para ver el prompt y los ajustes.",
-        "linkLabel": "Ver vídeos y prompts"
+        "intro": "Sigue la despedida de Santa Cruz plano a plano y compara las dos versiones de la persecución en el mercado de flores. Abre cada video para ver el prompt y los ajustes.",
+        "linkLabel": "Ver videos y prompts"
       },
       "provenance": "La campana del puerto · Estudio del decorado",
       "panels": []
@@ -641,19 +641,19 @@
   "faqs": [
     {
       "question": "¿Cuántos planos puedo pedir a MAGI-2 en 30 segundos?",
-      "answer": "En Crear puedes fijar la duración entre 4 y 30 segundos enteros. Describe los cortes en el prompt. Si quieres cinco planos, reserva más tiempo para los gestos y las reacciones e intercala planos detalle. Comprueba los cortes en el resultado."
+      "answer": "Elige la duración en segundos enteros, de 4 a 30. En el prompt, indica cuántas tomas quieres y dónde van los cortes. Para una escena de 30 segundos, prueba cinco tomas de 6, 3, 8, 3 y 10 segundos. Usa las más cortas para los detalles y las largas para las reacciones. Revisa en qué momento ocurre cada corte."
     },
     {
       "question": "¿Basta una imagen para animar la escena?",
       "answer": "Sí. Parte de una imagen y describe el movimiento del sujeto y de la cámara. Añade un fotograma final si quieres llegar a una composición concreta, como una puerta abierta a un invernadero."
     },
     {
-      "question": "¿Puedo combinar fotos, vídeo y sonido?",
-      "answer": "Elige Referencias para combinar hasta 10 imágenes, 5 vídeos y 5 archivos de audio. Los vídeos comparten un máximo de 30 segundos y el audio dispone de otros 30. Dos vídeos de 18 y 12 segundos dejan intacto el tiempo de audio."
+      "question": "¿Puedo combinar fotos, video y sonido?",
+      "answer": "En el modo Referencias, MAGI-2 admite hasta 10 imágenes, 5 videos y 5 archivos de audio. Los videos pueden sumar hasta 30 segundos y el audio, otros 30. Si usas dos clips de 18 y 12 segundos, todavía puedes agregar 30 segundos de audio."
     },
     {
-      "question": "¿Cuándo conviene editar un vídeo en vez de usar referencias?",
-      "answer": "Elige Edición de vídeo para modificar una toma existente. El clip original cuenta entre los cinco vídeos permitidos. Elige Referencias para crear una escena nueva que combine, por ejemplo, el reloj de una foto y el rostro de otra."
+      "question": "¿Cuándo conviene editar un video en vez de usar referencias?",
+      "answer": "Elige Edición de video para modificar una toma existente. El clip original cuenta entre los cinco videos permitidos. Elige Referencias para crear una escena nueva que combine, por ejemplo, el reloj de una foto y el rostro de otra."
     },
     {
       "question": "¿Puedo conservar solo los sonidos de la escena?",
@@ -661,7 +661,7 @@
     },
     {
       "question": "¿El sonido o las referencias cambian el precio de MAGI-2?",
-      "answer": "A igual duración de salida, los cuatro modos cuestan lo mismo. Una edición de 12 segundos cuesta lo mismo que una escena de 12 segundos generada a partir de texto, con o sin sonido. Revisa en Crear el total para el número de vídeos elegido."
+      "answer": "A igual duración de salida, los cuatro modos cuestan lo mismo. Una edición de 12 segundos cuesta lo mismo que una escena de 12 segundos generada a partir de texto, con o sin sonido. Revisa en Crear el total para el número de videos elegido."
     }
   ],
   "technicalOverviewTitle": "Subir archivos en Crear",
@@ -671,8 +671,8 @@
       "body": "JPG, JPEG, PNG, WebP, BMP, GIF, TIFF, HEIC o HEIF. Hasta 28 MB por imagen."
     },
     {
-      "label": "Vídeos",
-      "body": "Hasta 5 vídeos MP4 o MOV de 2 a 30 s y 190 MB cada uno, con un máximo total de 30 s. En edición, el vídeo original cuenta para estos límites."
+      "label": "Videos",
+      "body": "Hasta 5 videos MP4 o MOV de 2 a 30 s y 190 MB cada uno, con un máximo total de 30 s. En edición, el video original cuenta para estos límites."
     },
     {
       "label": "Audio",

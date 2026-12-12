@@ -26,7 +26,7 @@ export function ExampleGalleryCard({video,locale,altText,detailsCtaLabel,priorit
     targetRef:cardRef, interested:hoverIntent, src:video.hoverPreviewVideoUrl,
   });
   const isReview=isHappyWanGalleryReviewWatchPath(video.href);
-  const watchLabel=locale==='fr'?'Voir la vidéo':locale==='es'?'Ver el vídeo':'Watch video';
+  const watchLabel=locale==='fr'?'Voir la vidéo':locale==='es'?'Ver el video':'Watch video';
   const watchAnchorText=isReview?`${watchLabel} · ${video.sourcePromptExcerpt ?? video.engineLabel}`:buildWatchAnchorText(locale,video);
   const ratio=galleryVideoRatio(video);
   // The desktop vw branch makes Next include small srcset widths; CSS caps portrait cards at ratio × 340px.

@@ -13,7 +13,7 @@ const requests = {
   ],
   es: [
     { label: 'Tengo una foto', prompt: 'Anima mi foto con un movimiento de cámara suave.' },
-    { label: 'Tengo un clip en mi ordenador', prompt: 'Tengo un clip en mi ordenador. Quiero añadirle subtítulos para que se pueda ver sin sonido.' },
+    { label: 'Tengo un video en mi computadora', prompt: 'Tengo un video en mi computadora. Quiero agregarle subtítulos para que se entienda sin sonido.' },
   ],
 } satisfies Record<AppLocale, { label: string; prompt: string }[]>;
 

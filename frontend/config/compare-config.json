@@ -27,7 +27,7 @@
       "summary": {
         "en": "HappyWan and Prime share the family’s overall launch score. HappyWan earned stronger text and sequencing grades on the clips reviewed. Its lower generation price suits projects with flexible turnaround times.",
         "fr": "HappyWan et Prime partagent la note globale de lancement de la famille. HappyWan obtient de meilleures notes en lisibilité du texte et en découpage sur les films examinés. Son tarif de génération convient aux projets aux délais souples.",
-        "es": "HappyWan y Prime comparten la nota global de lanzamiento de la familia. HappyWan obtiene mejores notas en legibilidad y montaje en los vídeos revisados. Su precio de generación favorece los proyectos con plazos flexibles."
+        "es": "HappyWan y Prime comparten la nota global de lanzamiento de la familia. HappyWan obtiene mejores notas en legibilidad y montaje en los videos revisados. Su precio de generación favorece los proyectos con plazos flexibles."
       },
       "comparisonSlugs": [
         "happywan-vs-seedance-2-5",
@@ -127,7 +127,7 @@
       "summary": {
         "en": "Prime shares HappyWan’s overall launch score. It finished sooner in all three trials with matching inputs and settings. The individual criterion grades describe the clips reviewed.",
         "fr": "Prime partage la note globale de lancement de HappyWan. Il a terminé plus vite sur les trois essais réalisés avec les mêmes entrées et les mêmes réglages. Les notes par critère décrivent les films examinés.",
-        "es": "Prime comparte la nota global de lanzamiento de HappyWan. Terminó antes las tres pruebas realizadas con las mismas entradas y ajustes. Las notas por criterio describen los vídeos revisados."
+        "es": "Prime comparte la nota global de lanzamiento de HappyWan. Terminó antes las tres pruebas realizadas con las mismas entradas y ajustes. Las notas por criterio describen los videos revisados."
       },
       "comparisonSlugs": [
         "happywan-vs-happywan-prime",
@@ -180,7 +180,7 @@
           "notes": {
             "en": "The large GAS and EATS signs in Exit 17 are readable in a moving shot. The smaller menu lettering is blurred. This review covers the signs visible in the clip.",
             "fr": "Dans Exit 17, les grandes enseignes GAS et EATS restent lisibles pendant le déplacement de caméra. Les petits caractères du menu se brouillent. L’évaluation porte sur les enseignes visibles dans le film.",
-            "es": "En Exit 17 se leen los letreros grandes GAS y EATS con la cámara en movimiento. Las letras pequeñas del menú aparecen borrosas. La valoración se limita a los letreros visibles en el vídeo."
+            "es": "En Exit 17 se leen los letreros grandes GAS y EATS con la cámara en movimiento. Las letras pequeñas del menú aparecen borrosas. La valoración se limita a los letreros visibles en el video."
           }
         },
         "audio_lip_sync": {
@@ -262,96 +262,96 @@
       "title": "Best image-to-video AI generator",
       "description": "Best AI video models for turning a still image, style frame, or product shot into controlled motion.",
       "tier": 1,
-      "topPicks": ["seedance-2-5", "kling-o3-pro", "minimax-h3", "flux-3", "luma-ray-3-2", "seedance-2-5-flash"],
-      "relatedComparisons": ["minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
+      "topPicks": ["wan-3", "magi-2", "seedance-2-5", "happywan", "luma-ray-3-2", "seedance-2-5-flash"],
+      "relatedComparisons": ["happywan-vs-wan-3", "magi-2-vs-seedance-2-5", "minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
     },
     {
       "slug": "cinematic-realism",
       "title": "Best cinematic AI video generator",
       "description": "Best AI video models for cinematic motion, lighting, camera language, and high-end visual polish.",
       "tier": 1,
-      "topPicks": ["seedance-2-5", "wan-3-prime", "veo-3-1", "minimax-h3", "luma-ray-3-2"],
-      "relatedComparisons": ["seedance-2-5-vs-veo-3-1", "minimax-h3-vs-seedance-2-5", "minimax-h3-vs-veo-3-1", "luma-ray-3-2-vs-veo-3-1", "kling-3-pro-vs-seedance-2-5"]
+      "topPicks": ["seedance-2-5", "kling-v4", "happywan", "minimax-h3", "veo-3-1", "luma-ray-3-2"],
+      "relatedComparisons": ["kling-v4-vs-seedance-2-5", "happywan-vs-kling-v4", "seedance-2-5-vs-veo-3-1", "minimax-h3-vs-seedance-2-5", "minimax-h3-vs-veo-3-1", "luma-ray-3-2-vs-veo-3-1", "kling-3-pro-vs-seedance-2-5"]
     },
     {
       "slug": "character-reference",
       "title": "Best AI video generator for character reference",
       "description": "Best AI video models when a character, wardrobe, prop, or product identity needs to stay stable across shots.",
       "tier": 1,
-      "topPicks": ["seedance-2-5", "kling-o3-pro", "minimax-h3", "wan-3-prime", "grok-imagine-video-1-5", "seedance-2-5-flash"],
-      "relatedComparisons": ["minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "wan-3-vs-wan-3-prime", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
+      "topPicks": ["seedance-2-5", "kling-v4", "magi-2", "happywan", "minimax-h3", "seedance-2-5-flash"],
+      "relatedComparisons": ["kling-v4-vs-seedance-2-5", "happywan-vs-magi-2", "minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "wan-3-vs-wan-3-prime", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
     },
     {
       "slug": "reference-to-video",
       "title": "Best reference-to-video AI generator",
       "description": "Best AI video models for guiding output with reference images, video clips, audio, or approved visual material.",
       "tier": 1,
-      "topPicks": ["seedance-2-5", "minimax-h3", "kling-o3-pro", "wan-3-prime", "gemini-omni-flash", "seedance-2-5-flash"],
-      "relatedComparisons": ["minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "wan-3-vs-wan-3-prime", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
+      "topPicks": ["seedance-2-5", "magi-2", "wan-3", "kling-v4", "minimax-h3", "seedance-2-5-flash"],
+      "relatedComparisons": ["magi-2-vs-seedance-2-5", "kling-v4-vs-seedance-2-5", "minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "wan-3-vs-wan-3-prime", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
     },
     {
       "slug": "multi-shot-video",
       "title": "Best AI video generator for multi-shot videos",
       "description": "Best AI video models for creating a complete mini-sequence, trailer beat, or edited-style clip from one structured prompt.",
       "tier": 1,
-      "topPicks": ["seedance-2-5", "kling-o3-pro", "wan-3-prime", "minimax-h3", "wan-3", "seedance-2-5-flash"],
-      "relatedComparisons": ["minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "wan-3-vs-wan-3-prime", "seedance-2-5-vs-wan-3", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
+      "topPicks": ["kling-v4", "happywan", "seedance-2-5", "magi-2", "minimax-h3", "seedance-2-5-flash"],
+      "relatedComparisons": ["happywan-vs-kling-v4", "kling-v4-vs-seedance-2-5", "minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "wan-3-vs-wan-3-prime", "seedance-2-5-vs-wan-3", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
     },
     {
       "slug": "4k-video",
       "title": "Best 4K AI video generator",
       "description": "Best AI video models when the deciding factor is 4K output, high-resolution finishing, and final delivery.",
       "tier": 1,
-      "topPicks": ["kling-o3-4k", "minimax-h3", "veo-3-1", "gemini-omni-flash", "seedance-2-0"],
-      "relatedComparisons": ["kling-o3-4k-vs-veo-3-1", "minimax-h3-vs-veo-3-1", "gemini-omni-flash-vs-veo-3-1", "seedance-2-0-vs-veo-3-1", "gemini-omni-flash-vs-seedance-2-0"]
+      "topPicks": ["kling-v4", "seedance-2-5", "minimax-h3", "veo-3-1", "kling-o3-4k", "seedance-2-0"],
+      "relatedComparisons": ["kling-v4-vs-seedance-2-5", "seedance-2-5-vs-veo-3-1", "kling-o3-4k-vs-veo-3-1", "minimax-h3-vs-veo-3-1", "gemini-omni-flash-vs-veo-3-1", "seedance-2-0-vs-veo-3-1", "gemini-omni-flash-vs-seedance-2-0"]
     },
     {
       "slug": "ads",
       "title": "Best AI video generator for ads",
       "description": "Best AI video models for product ads, ecommerce creative, paid social variants, and polished campaign assets.",
       "tier": 1,
-      "topPicks": ["seedance-2-5", "kling-o3-pro", "minimax-h3", "wan-3-prime", "gemini-omni-flash", "seedance-2-5-flash"],
-      "relatedComparisons": ["minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
+      "topPicks": ["magi-2", "seedance-2-5", "kling-v4", "happywan", "wan-3-prime", "seedance-2-5-flash"],
+      "relatedComparisons": ["magi-2-vs-seedance-2-5", "happywan-vs-kling-v4", "minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
     },
     {
       "slug": "ugc-ads",
       "title": "Best AI video generator for UGC videos",
       "description": "Best AI video models for creator-style clips, selfie ads, social proof, short dialogue, and TikTok-style testing.",
       "tier": 2,
-      "topPicks": ["minimax-h3", "seedance-2-5", "happy-horse-1-1", "grok-imagine-video-1-5", "veo-3-1", "seedance-2-5-flash"],
-      "relatedComparisons": ["minimax-h3-vs-seedance-2-5", "minimax-h3-vs-veo-3-1", "seedance-2-5-vs-veo-3-1", "happy-horse-1-1-vs-veo-3-1", "happy-horse-1-1-vs-kling-o3-pro", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
+      "topPicks": ["minimax-h3", "happywan", "magi-2", "seedance-2-5", "happy-horse-1-1", "seedance-2-5-flash"],
+      "relatedComparisons": ["happywan-vs-magi-2", "happywan-vs-seedance-2-5", "minimax-h3-vs-seedance-2-5", "minimax-h3-vs-veo-3-1", "seedance-2-5-vs-veo-3-1", "happy-horse-1-1-vs-veo-3-1", "happy-horse-1-1-vs-kling-o3-pro", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
     },
     {
       "slug": "product-videos",
       "title": "Best AI video generator for product videos",
       "description": "Best AI video models for product reveals, ecommerce visuals, packshots, demos, and clean product storytelling.",
       "tier": 2,
-      "topPicks": ["seedance-2-5", "kling-o3-pro", "wan-3-prime", "flux-3", "ltx-2-5-pro", "seedance-2-5-flash"],
-      "relatedComparisons": ["ltx-2-5-fast-vs-ltx-2-5-pro", "wan-3-vs-wan-3-prime", "minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
+      "topPicks": ["magi-2", "wan-3", "seedance-2-5", "kling-v4", "flux-3", "seedance-2-5-flash"],
+      "relatedComparisons": ["magi-2-vs-seedance-2-5", "kling-v4-vs-seedance-2-5", "ltx-2-5-fast-vs-ltx-2-5-pro", "wan-3-vs-wan-3-prime", "minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3", "seedance-2-5-vs-seedance-2-5-flash", "minimax-h3-vs-seedance-2-5-flash"]
     },
     {
       "slug": "lipsync-dialogue",
       "title": "Best AI video generator for lip sync and dialogue",
       "description": "Best AI video models for speaking characters, short dialogue, native audio, voice control, and social narration.",
       "tier": 2,
-      "topPicks": ["minimax-h3", "veo-3-1", "seedance-2-5", "happy-horse-1-1", "ltx-2-5-pro"],
-      "relatedComparisons": ["minimax-h3-vs-veo-3-1", "minimax-h3-vs-seedance-2-5", "seedance-2-5-vs-veo-3-1", "happy-horse-1-1-vs-veo-3-1", "kling-o3-pro-vs-minimax-h3"]
+      "topPicks": ["minimax-h3", "kling-v4", "magi-2", "seedance-2-5", "happy-horse-1-1", "ltx-2-5-pro"],
+      "relatedComparisons": ["kling-v4-vs-seedance-2-5", "magi-2-vs-seedance-2-5", "minimax-h3-vs-veo-3-1", "minimax-h3-vs-seedance-2-5", "seedance-2-5-vs-veo-3-1", "happy-horse-1-1-vs-veo-3-1", "kling-o3-pro-vs-minimax-h3"]
     },
     {
       "slug": "fast-drafts",
       "title": "Best AI video generator for fast drafts",
       "description": "Best AI video models for cheap iteration, rough concepts, timing tests, and fast creative exploration.",
       "tier": 2,
-      "topPicks": ["ltx-2-5-fast", "seedance-2-0-fast", "flux-3-draft", "veo-3-1-lite", "kling-3-turbo-standard", "seedance-2-5-flash"],
-      "relatedComparisons": ["seedance-2-0-fast-vs-veo-3-1-lite", "ltx-2-5-fast-vs-ltx-2-5-pro", "happy-horse-1-1-vs-seedance-2-0-fast", "ltx-2-5-fast-vs-seedance-2-5-flash", "seedance-2-0-fast-vs-seedance-2-5-flash"]
+      "topPicks": ["seedance-2-5-flash", "wan-3", "happywan", "seedance-2-5", "flux-3-draft", "veo-3-1-lite"],
+      "relatedComparisons": ["seedance-2-5-vs-seedance-2-5-flash", "happywan-vs-wan-3", "seedance-2-0-fast-vs-veo-3-1-lite", "ltx-2-5-fast-vs-ltx-2-5-pro", "happy-horse-1-1-vs-seedance-2-0-fast", "ltx-2-5-fast-vs-seedance-2-5-flash", "seedance-2-0-fast-vs-seedance-2-5-flash"]
     },
     {
       "slug": "stylized-anime",
       "title": "Best AI video generator for anime and stylized video",
       "description": "Best AI video models for anime-style motion, illustration, stylized loops, and non-photoreal creative tests.",
       "tier": 3,
-      "topPicks": ["seedance-2-5", "kling-o3-pro", "wan-3-prime", "luma-ray-3-2", "flux-3"],
-      "relatedComparisons": ["minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3"]
+      "topPicks": ["seedance-2-5", "kling-v4", "magi-2", "happywan", "luma-ray-3-2", "flux-3"],
+      "relatedComparisons": ["kling-v4-vs-seedance-2-5", "happywan-vs-magi-2", "minimax-h3-vs-seedance-2-5", "kling-o3-pro-vs-minimax-h3"]
     }
   ],
   "relatedComparisons": {

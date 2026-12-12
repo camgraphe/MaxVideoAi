@@ -25,14 +25,14 @@ export function formatCompareReferencePrice(
   const rightPrice = getReferencePrice(right.pricing, resolution);
   if (leftPrice === null || rightPrice === null) return null;
   if (locale === 'fr') return `Pour 5 s de vidéo à partir de texte en ${resolution} (16:9, son activé), le devis est de ${leftPrice} avec ${left.name} et de ${rightPrice} avec ${right.name}.`;
-  if (locale === 'es') return `Un vídeo de 5 s a partir de texto en ${resolution} (16:9, con sonido) cuesta aproximadamente ${leftPrice} con ${left.name} y ${rightPrice} con ${right.name}.`;
+  if (locale === 'es') return `Un video de 5 s a partir de texto en ${resolution} (16:9, con sonido) cuesta aproximadamente ${leftPrice} con ${left.name} y ${rightPrice} con ${right.name}.`;
   return `On MaxVideoAI, a 5-second ${resolution} text-to-video clip (16:9, audio on) is estimated at ${leftPrice} with ${left.name} and ${rightPrice} with ${right.name}.`;
 }
 
 export function compareScenarioChips(display: ComparePricingDisplay, locale: AppLocale): string[] {
   const scenario = display.scenario;
   if (!scenario) return [];
-  const mode = locale === 'fr' ? 'Texte vers vidéo' : locale === 'es' ? 'Texto a vídeo' : 'Text to video';
+  const mode = locale === 'fr' ? 'Texte vers vidéo' : locale === 'es' ? 'Texto a video' : 'Text to video';
   const audio = scenario.audio
     ? locale === 'fr' ? 'audio activé' : locale === 'es' ? 'audio activado' : 'audio on'
     : locale === 'fr' ? 'sans audio' : locale === 'es' ? 'sin audio' : 'audio off';
@@ -41,7 +41,7 @@ export function compareScenarioChips(display: ComparePricingDisplay, locale: App
 
 export function comparePriceLines(display: ComparePricingDisplay, locale: AppLocale): string[] {
   if (display.quoteUnavailable) return [locale === 'fr' ? 'Devis actuel indisponible ; vérifiez les réglages avant de générer.' : locale === 'es' ? 'Precio actual no disponible; comprueba los ajustes antes de generar.' : 'Current quote unavailable; check settings before generating.'];
-  const unit = locale === 'fr' ? 'par vidéo' : locale === 'es' ? 'por vídeo' : 'per video';
+  const unit = locale === 'fr' ? 'par vidéo' : locale === 'es' ? 'por video' : 'per video';
   return display.priceRows?.length
     ? [compareScenarioChips(display, locale).join(' · '), ...display.priceRows.map(row => `${row.resolution}: ${row.totalPrice} ${unit} (${row.unitPrice})`)]
     : Array.from(new Set([display.headline, ...(display.secondaryLines ?? (display.subline ? [display.subline] : []))].filter(Boolean)));

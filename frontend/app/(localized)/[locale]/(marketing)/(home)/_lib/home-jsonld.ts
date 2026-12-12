@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import type { AppLocale } from '@/i18n/locales';
 import type { FaqItem, ProviderItem } from '@/components/marketing/home/HomeRedesignSections';
 import type { RedesignContent } from './home-route-data';
@@ -12,22 +13,26 @@ const SOFTWARE_FEATURES: Record<AppLocale, string[]> = {
     'Automatic credit refunds on technically failed generation jobs',
   ],
   fr: [
-    'Espace de génération vidéo IA multi-modèles au paiement à l’usage',
+    'Création de vidéos IA avec plusieurs modèles et paiement à l’usage',
     'Comparaison des modèles vidéo IA avant de générer',
     'Prix exact affiché avant de générer',
     'Génération à partir de texte, d’images, de vidéos et de références',
-    'Crédits automatiquement recrédités en cas d’échec technique de génération',
+    'Remboursement automatique des crédits en cas d’échec technique',
   ],
   es: [
-    'Espacio de generación de vídeo con IA con varios modelos y pago por uso',
-    'Comparación de modelos de vídeo con IA antes de generar',
+    'Varios modelos de video con IA y pago por uso',
+    'Comparación de modelos de video con IA antes de generar',
     'Precio exacto antes de generar',
-    'Generación a partir de texto, imágenes, vídeos y referencias',
-    'Devolución automática de créditos en caso de fallo técnico de generación',
+    'Creación de videos a partir de texto, imágenes, clips y referencias',
+    'Devolución automática de créditos si la generación falla por un problema técnico',
   ],
 };
 
-export function buildSoftwareSchema(content: RedesignContent, locale: AppLocale = 'en') {
+export function buildSoftwareSchema(
+  content: RedesignContent,
+  locale: AppLocale = 'en',
+  description = content.hero.subtitle,
+) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
@@ -36,7 +41,7 @@ export function buildSoftwareSchema(content: RedesignContent, locale: AppLocale 
     operatingSystem: 'Web',
     url: `https://maxvideoai.com${locale === 'en' ? '' : `/${locale}`}`,
     inLanguage: locale,
-    description: content.hero.subtitle,
+    description,
     provider: buildSiteOrganizationReference(),
     featureList: SOFTWARE_FEATURES[locale],
   };
@@ -69,7 +74,27 @@ export function buildItemListSchema(content: RedesignContent, providers: Provide
     itemListElement: providers.map((item, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      name: `${item.provider} ${item.model}`,
+      name: item.model.toLowerCase().startsWith(item.provider.toLowerCase())
+        ? item.model
+        : `${item.provider} ${item.model}`,
+    })),
+  };
+}
+
+export function buildModelListSchema(orbit: {
+  label: string;
+  items: ReadonlyArray<{ name: string; publicHref: string | null }>;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: orbit.label,
+    itemListOrder: 'https://schema.org/ItemListUnordered',
+    itemListElement: orbit.items.map(({ name, publicHref }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      ...(publicHref ? { url: SITE_ORIGIN + publicHref } : {}),
     })),
   };
 }

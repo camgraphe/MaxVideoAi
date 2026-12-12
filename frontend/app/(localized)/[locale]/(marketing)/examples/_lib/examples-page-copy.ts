@@ -76,23 +76,23 @@ export function getExamplesGalleryUiCopy(locale: AppLocale, pagination: Paginati
 
 export function getExamplesLongDescription(locale: AppLocale) {
   if (locale === 'fr') {
-    return 'Parcourez des exemples vidéo IA par famille de modèles. Ouvrez un exemple pour consulter son prompt, ses réglages, sa durée et le tarif actuel du modèle, puis recréez-le dans votre studio.';
+    return 'Ouvrez une vidéo pour retrouver son prompt, sa durée et ses réglages. Si le tarif actuel du modèle est disponible, vous verrez aussi une estimation pour votre propre version.';
   }
   if (locale === 'es') {
-    return 'Explora ejemplos de video IA por modelo. Abre un ejemplo para consultar su prompt, ajustes, duración y precio actual del modelo, y después recréalo en tu espacio de trabajo.';
+    return 'Abre un video para ver el prompt, la duración y los ajustes que se usaron. Si el precio actual del modelo está disponible, también verás cuánto podría costar tu versión.';
   }
-  return 'Browse AI video examples by model. Open any example to inspect its prompt, settings, duration, and current model price, then recreate it in your workspace.';
+  return 'Open an AI video example to see its prompt, duration and settings. When a current model price is available, you’ll also see an estimate for your own version.';
 }
 
 export function getKlingExamplesSectionTitles(locale: AppLocale, isKlingLanding: boolean) {
   if (!isKlingLanding) return null;
   if (locale === 'fr') {
-    return ['Prompts Kling AI à réutiliser', 'Schémas image-vers-vidéo', 'Réglages et choix du modèle'];
+    return ['Prompts Kling AI à réutiliser', 'Animer une image de départ', 'Réglages et choix du modèle'];
   }
   if (locale === 'es') {
-    return ['Prompts de Kling AI para reutilizar', 'Patrones de imagen a video', 'Ajustes y elección del modelo'];
+    return ['Prompts de Kling AI para reutilizar', 'Cómo animar una imagen', 'Ajustes y elección del modelo'];
   }
-  return ['Kling AI prompts to reuse', 'Image-to-video prompt patterns', 'Settings and model fit'];
+  return ['Kling AI prompts to reuse', 'How to animate a still image', 'Choosing a model and settings'];
 }
 
 export function getExamplesModelPageLabels({
@@ -108,10 +108,10 @@ export function getExamplesModelPageLabels({
 }) {
   const modelPagesLabel =
     locale === 'fr'
-      ? 'Pages modèles concernées'
+      ? 'Fiches des modèles'
       : locale === 'es'
-        ? 'Páginas de modelo relacionadas'
-        : 'Related model pages';
+        ? 'Detalles de los modelos'
+        : 'Model details';
   const currentModelPagesLabel =
     isKlingLanding
       ? locale === 'fr'
@@ -132,13 +132,13 @@ export function getExamplesModelPageLabels({
             ? 'Elige tu modelo Seedance'
             : 'Choose your Seedance model'
         : locale === 'fr'
-          ? 'Pages modèles actuelles'
+          ? 'Modèles actuels'
           : locale === 'es'
-            ? 'Páginas de modelo actuales'
-            : 'Current model pages';
+            ? 'Modelos actuales'
+            : 'Current models';
   const supportedOlderVersionLabel = locale === 'fr' ? 'Versions historiques' : locale === 'es' ? 'Versiones anteriores' : 'Earlier versions';
   const pricingLinkLabel =
-    locale === 'fr' ? 'Comparer les tarifs' : locale === 'es' ? 'Comparar precios' : 'Compare pricing';
+    locale === 'fr' ? 'Comparer les tarifs' : locale === 'es' ? 'Comparar precios' : 'Compare prices';
 
   return {
     currentModelPagesLabel,
@@ -168,11 +168,12 @@ export function buildExamplesNextStepLinks({
   pricingPath: string;
 }): ExamplesNextStepLink[] {
   const compareLabel = locale === 'fr' ? 'Comparer' : locale === 'es' ? 'Comparar' : 'Compare';
+  const conjunction = locale === 'fr' ? ' et ' : locale === 'es' ? ' con ' : ' and ';
   const comparisonLink = (slug: string, label: string): ExamplesNextStepLink => {
     const separator = slug.indexOf('-vs-');
     return {
       href: buildCompareHref(appLocale, slug),
-      label: `${compareLabel} ${label}`,
+      label: `${compareLabel} ${label.replace(' vs ', conjunction)}`,
       comparison: separator > 0 ? [slug.slice(0, separator), slug.slice(separator + 4)] : undefined,
     };
   };
@@ -198,16 +199,16 @@ export function buildExamplesNextStepLinks({
     seedance: [
       ['seedance-2-5-vs-seedance-2-5-flash', 'Seedance 2.5 vs Flash'],
       ['kling-v4-vs-seedance-2-5', 'Kling 4.0 vs Seedance 2.5'],
-      ['seedance-2-5-vs-minimax-h3', 'Seedance 2.5 vs MiniMax H3'],
-      ['seedance-2-5-vs-kling-3-pro', 'Seedance 2.5 vs Kling 3 Pro'],
+      ['minimax-h3-vs-seedance-2-5', 'MiniMax H3 vs Seedance 2.5'],
+      ['kling-3-pro-vs-seedance-2-5', 'Kling 3 Pro vs Seedance 2.5'],
       ['seedance-2-0-vs-seedance-2-0-fast', 'Seedance 2.0 vs Fast'],
       ['seedance-2-5-vs-veo-3-1', 'Seedance 2.5 vs Veo 3.1'],
     ],
     veo: [
       ['seedance-2-5-flash-vs-veo-3-1-fast', 'Seedance 2.5 Flash vs Veo 3.1 Fast'],
       ['gemini-omni-flash-vs-veo-3-1', 'Gemini Omni Flash 1.2 vs Veo 3.1'],
-      ['veo-3-1-vs-seedance-2-5', 'Veo 3.1 vs Seedance 2.5'],
-      ['veo-3-1-vs-minimax-h3', 'Veo 3.1 vs MiniMax H3'],
+      ['seedance-2-5-vs-veo-3-1', 'Seedance 2.5 vs Veo 3.1'],
+      ['minimax-h3-vs-veo-3-1', 'MiniMax H3 vs Veo 3.1'],
       ['veo-3-1-vs-veo-3-1-fast', 'Veo 3.1 vs Fast'],
     ],
     hailuo: [

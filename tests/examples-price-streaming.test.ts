@@ -107,7 +107,7 @@ test('examples posters and SEO stream before held canonical prices without repla
     const cases = [
       { locale: 'en', expected: 'Current price $1.41', portrait: 'Current price $2.37', reference: 'From $1.41 · Text to video · 5s · 1080p' },
       { locale: 'fr', expected: 'Prix actuel 1,41 $US', portrait: 'Prix actuel 2,37 $US', reference: 'Dès 1,41 $US · Texte vers vidéo · 5 s · 1080p' },
-      { locale: 'es', expected: 'Precio actual USD 1.41', portrait: 'Precio actual USD 2.37', reference: 'Desde USD 1.41 · Texto a vídeo · 5 s · 1080p' },
+      { locale: 'es', expected: 'Precio actual USD 1.41', portrait: 'Precio actual USD 2.37', reference: 'Desde USD 1.41 · Texto a video · 5 s · 1080p' },
       { locale: 'en', family: 'kling', page: 2, expected: 'Current price $1.41', portrait: 'Current price $2.37', reference: 'From $1.41 · Text to video · 5s · 1080p' },
       { locale: 'fr', unavailable: true },
       { locale: 'en', batchFailure: true },
@@ -155,7 +155,7 @@ test('examples posters and SEO stream before held canonical prices without repla
             assert.equal(cards[0].getAttribute('href'), '/video/stream-24');
             assert.match(doc.querySelector('a[rel="prev"]')?.getAttribute('href') ?? '', /examples\/kling/);
           }
-          if (state.empty) assert.match(doc.body.textContent ?? '', /No hay vídeos disponibles/);
+          if (state.empty) assert.match(doc.body.textContent ?? '', /Aún no hay videos en esta galería/);
         } finally { dom.window.close(); }
         fixture.release();
         let tail = '';

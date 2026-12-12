@@ -1,0 +1,3 @@
+/* Styles used only on the model detail routes, including their English wrappers. */
+@config "../../tailwind.config.ts";
+@tailwind utilities;

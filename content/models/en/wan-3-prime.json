@@ -5,7 +5,7 @@
     "title": "Wan 3 Prime: AI Video, References, Editing & Extension",
     "description": "Create Wan 3 Prime videos from text, frames or references at 480p–1080p. Edit or extend a source video with optional image and audio references."
   },
-  "overview": "Wan 3 Prime is an Alibaba/Tongyi model for text-to-video, image animation, mixed references, video editing and extension. Choose 2–30 seconds and 480p, 720p or 1080p, then review the price before generation.",
+  "overview": "Wan 3 Prime from Alibaba/Tongyi generates 2–30 seconds of video at 480p, 720p or 1080p. Set the first and last frames, combine references or describe the scene in a prompt. You can also edit or extend a clip.",
   "decision": {
     "modelSlug": "wan-3-prime",
     "hero": {
@@ -15,7 +15,7 @@
       "subtitleHighlights": [
         "Give your scene more room to unfold"
       ],
-      "paragraph": "Wan 3 Prime is an Alibaba/Tongyi model for text-to-video, image animation, mixed references, video editing and extension. Choose 2–30 seconds and 480p, 720p or 1080p, then review the price before generation.",
+      "paragraph": "Wan 3 Prime from Alibaba/Tongyi generates 2–30 seconds of video at 480p, 720p or 1080p. Set the first and last frames, combine references or describe the scene in a prompt. You can also edit or extend a clip.",
       "primaryCta": {
         "label": "Generate with Wan 3 Prime",
         "href": "/app?engine=wan-3-prime"
@@ -56,46 +56,46 @@
     },
     "features": [
       {
-        "title": "Deliberate premium positioning",
-        "body": "Prime is a separate current choice for teams that want the premium Wan route and can assess it against standard Wan 3. The page avoids claiming that it wins every brief or replaces the need for fit analysis.",
+        "title": "Wan 3 Prime or Wan 3?",
+        "body": "Both models offer the same durations and resolutions. Try the same six-second product shot with each. Compare the price, the texture of the material and how the product moves in the hand.",
         "tone": "quality"
       },
       {
-        "title": "Prompt and frame starts",
-        "body": "Use a required start image and an optional end image. Keep these frames separate from mixed-reference inputs; describe the motion between the visual anchors.",
+        "title": "Animate between two images",
+        "body": "Use a photo of the open case as your first frame. For a precise ending, add a second photo of the case closed. Describe what happens between the two frames.",
         "tone": "reference"
       },
       {
-        "title": "Structured mixed references",
-        "body": "Guide the scene with up to 10 images, 5 video clips and 5 audio clips. Video and audio each have a 15-second combined limit. All input videos plus the generated video must total no more than 30 seconds. An eligible document or public webpage can provide context; choose one of those two URL types.",
+        "title": "Combine images, video and sound",
+        "body": "Use up to 10 images, 5 videos and 5 audio clips. The videos can total 15 seconds and the audio clips another 15. Input and generated video together can last up to 30 seconds. For context, add one link to a supported document or a public webpage.",
         "tone": "continuity"
       },
       {
-        "title": "Delivery-aware duration",
-        "body": "Select a duration between two and thirty seconds and match narrative complexity to that length. A six-second review scenario is useful for price comparison, while longer scenes need a simpler sequence of readable beats.",
+        "title": "Leave time for the final shot",
+        "body": "For a six-second product shot, start with the clasp in view. Let a hand close it, then hold the final frame long enough to check the stitching.",
         "tone": "duration"
       }
     ],
     "decisionCards": [
       {
-        "title": "Best fit: reviewed premium briefs",
-        "body": "Use Prime when a production team has a clear reason to test the premium Wan route for a campaign shot, controlled product film or reference-led scene.",
+        "title": "Test the details in motion",
+        "body": "Use a clear product photo and ask for a slow camera move. Check the edges, seams and reflections as the angle changes.",
         "cta": {
           "label": "Start with Prime",
           "href": "/app?engine=wan-3-prime"
         }
       },
       {
-        "title": "Not ideal: defaulting without comparison",
-        "body": "For routine exploration or when the premium route is not a stated requirement, inspect standard Wan 3 before committing the project to Prime.",
+        "title": "Compare with Wan 3",
+        "body": "Keep the prompt, references, duration and resolution the same in both models. Check the price before you generate each take.",
         "cta": {
           "label": "See standard Wan 3",
           "href": "/models/wan-3"
         }
       },
       {
-        "title": "Prompt around evaluation criteria",
-        "body": "State the identity anchors, key action, camera move and final beat that reviewers will inspect. This makes a Prime result easier to accept or reject consistently.",
+        "title": "Describe what needs to stay in frame",
+        "body": "Name the detail that matters, then describe its position at the start and end of the camera move.",
         "cta": {
           "label": "Open Prompt Lab",
           "href": "#prompting"
@@ -104,24 +104,24 @@
     ],
     "referenceWorkflows": [
       {
-        "title": "Premium text brief",
-        "body": "Write a compact shot plan with a visible action, controlled camera and stable final composition."
+        "title": "Describe the shot",
+        "body": "Start with a wide shot of the case. As the clasp clicks shut, let the camera arc around the handle and come to rest."
       },
       {
-        "title": "Premium image animation",
-        "body": "Use a required start image and an optional end image. Keep these frames separate from mixed-reference inputs; describe the motion between the visual anchors."
+        "title": "Animate a photo",
+        "body": "Choose your first frame. You can also add a last frame to guide the final composition. To combine photos, clips and sound, switch to References."
       },
       {
         "title": "Reference-to-video",
-        "body": "Guide the scene with up to 10 images, 5 video clips and 5 audio clips. Video and audio each have a 15-second combined limit. All input videos plus the generated video must total no more than 30 seconds. An eligible document or public webpage can provide context; choose one of those two URL types."
+        "body": "Use photos for the shape of the case, a clip to show the hand movement and audio for the click of the clasp. Describe the role of each file in the prompt."
       },
       {
         "title": "Edit or extend a video",
-        "body": "Start with one source video of up to 15 seconds and optionally add image or audio references. Source and generated duration together must stay within 30 seconds."
+        "body": "Upload a source clip of up to 15 seconds. You can add images or sound. A 10-second clip leaves up to 20 seconds for the output because the input and output share a 30-second limit."
       },
       {
-        "title": "Responsible delivery",
-        "body": "Verify rights, consent, anatomy, geometry, text and watermark absence before a result enters campaign review."
+        "title": "Review the result",
+        "body": "Check that the clasp stays in the same place and the fingers keep their shape. Before sharing, check the rights to each reference and get consent from the people shown."
       }
     ],
     "pricingCopy": {
@@ -140,13 +140,13 @@
     "modelSlug": "wan-3-prime",
     "section": {
       "title": "Prompt Lab — Wan 3 Prime",
-      "intro": "Turn the premium-route decision into a measurable scene brief with explicit continuity and review criteria.",
-      "tip": "Describe one key performance and one camera move before adding secondary atmosphere.",
+      "intro": "Plan a shot around one visible detail. Describe how it moves and what the viewer should see at the end.",
+      "tip": "Give the camera a cue. Try “As the clasp clicks shut, move in on the stitching.”",
       "guide": {
         "label": "Read Alibaba Model Studio's Wan 3 guide",
         "href": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/wan3-video-generation-guide"
       },
-      "referencesTitle": "Build a Prime brief that can be evaluated"
+      "referencesTitle": "Plan a shot with Wan 3 Prime"
     },
     "tabs": [
       {
@@ -174,15 +174,15 @@
     "tabNotes": [
       {
         "tabId": "intent",
-        "body": "A Prime test should answer a production question rather than repeat a standard draft without a criterion."
+        "body": "Pick one detail to track throughout the shot, such as a brass clasp or the stitching on a case."
       },
       {
         "tabId": "direction",
-        "body": "Tie camera movement to the subject action so the shot reads as one designed performance."
+        "body": "Start the camera move when the hand leaves the clasp. End on a three-quarter view with the handle in focus."
       },
       {
         "tabId": "control",
-        "body": "Guide the scene with up to 10 images, 5 video clips and 5 audio clips. Video and audio each have a 15-second combined limit. All input videos plus the generated video must total no more than 30 seconds. An eligible document or public webpage can provide context; choose one of those two URL types."
+        "body": "For a fair comparison with Wan 3, keep the same reference photos, prompt, duration, resolution and audio settings. Check the stitching in the last frame of each clip."
       }
     ],
     "globalPrinciples": [
@@ -192,9 +192,9 @@
       "Review likeness consent, source rights and brand safety before publication."
     ],
     "engineWhy": [
-      "Prime offers a first-class premium sibling rather than hiding a tier choice inside one generic Wan label.",
-      "Text, image and mixed-reference modes let one evaluation plan cover several starting materials.",
-      "The shared Wan control range makes standard-versus-Prime decisions comparable when scenarios match."
+      "With Wan 3 Prime, use a photo to set the opening composition.",
+      "Use a video reference to show how the product should move.",
+      "Repeat the test in Wan 3 with the same duration, resolution and references."
     ],
     "demo": {
       "title": "Wan 3 Prime material study",
@@ -209,11 +209,11 @@
         "action": "Craftsperson closes a brass clasp",
         "camera": "Slow semicircular move to a steady three-quarter view",
         "style": "Warm premium craft documentary",
-        "output": "Prime route with render-derived audio status"
+        "output": "A three-quarter view of the closed leather case"
       },
       "presentationOverrides": {
         "modeLabel": "Text-to-video",
-        "outputLabel": "Canonical output settings",
+        "outputLabel": "Video settings",
         "duration": null,
         "aspectRatio": null,
         "audioChipMode": "media",

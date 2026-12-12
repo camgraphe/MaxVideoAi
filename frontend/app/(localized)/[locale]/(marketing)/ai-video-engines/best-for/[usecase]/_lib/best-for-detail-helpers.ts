@@ -11,6 +11,7 @@ export {
 export {
   getExamplesSlug,
   resolveExamplePreviewPicks,
+  resolveGuideScenes,
 } from './best-for-detail-previews';
 export {
   buildBestForHeroDescription,

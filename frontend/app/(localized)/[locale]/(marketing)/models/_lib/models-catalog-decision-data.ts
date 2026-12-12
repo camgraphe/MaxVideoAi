@@ -21,6 +21,8 @@ import { buildCanonicalCompareSlug, getSuggestedOpponentSlugs, isPublishedCompar
 import { resolveExampleFamilyId } from '@/lib/model-families';
 import { getBenchmarkScoreReviewCopy } from '@/lib/benchmark-score-review';
 
+import { catalogFaq, catalogSelection, featuredMatches, featuredModels, isCatalogRefresh } from './catalog-selection';
+
 const TOP_PICK_IDS = [
   'magi-2',
   'ltx-2-5-pro',
@@ -161,7 +163,7 @@ function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; d
     en: {
       'magi-2': { reason: 'Scenes with dialogue', detail: 'Up to 30 seconds in 1080p with sound' },
       'happywan': { reason: 'Longer scenes', detail: 'Up to 45 seconds in one generation' },
-      'kling-v4': { reason: 'Multi-shot and reference controls', detail: '3–30 second generation, 720p or 1080p, plus a separate video editing mode' },
+      'kling-v4': { reason: 'Multi-shot and reference controls', detail: 'Create 3–30 second sequences (720p, 1080p, 4K SDR) or edit an existing clip' },
       'flux-3-max': { reason: 'New: FLUX 3 Max', detail: '5–20 second videos with audio and frame control' },
       'ltx-2-5-pro': { reason: 'Create with LTX', detail: 'Production-focused LTX 2.5 generation' },
       'wan-3-prime': { reason: 'Create with Wan', detail: 'Premium Wan 3 generation' },
@@ -176,7 +178,7 @@ function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; d
     fr: {
       'magi-2': { reason: 'Scènes dialoguées', detail: 'Jusqu’à 30 secondes en 1080p avec son' },
       'happywan': { reason: 'Scènes plus longues', detail: 'Jusqu’à 45 secondes en une génération' },
-      'kling-v4': { reason: 'Découpage et références', detail: 'Génération de 3 à 30 s, en 720p ou 1080p, et mode de modification vidéo distinct' },
+      'kling-v4': { reason: 'Découpage et références', detail: 'Créez des séquences de 3 à 30 s (720p, 1080p, 4K SDR) ou retouchez une vidéo' },
       'flux-3-max': { reason: 'Nouveau : FLUX 3 Max', detail: 'Vidéos de 5 à 20 s avec audio et images de début/fin' },
       'ltx-2-5-pro': { reason: 'Pour les projets vidéo LTX', detail: 'Génération LTX 2.5 orientée production' },
       'wan-3-prime': { reason: 'Pour la vidéo avec Wan', detail: 'Génération premium Wan 3' },
@@ -191,7 +193,7 @@ function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; d
     es: {
       'magi-2': { reason: 'Escenas con diálogo', detail: 'Hasta 30 segundos en 1080p con sonido' },
       'happywan': { reason: 'Escenas más largas', detail: 'Hasta 45 segundos en una sola generación' },
-      'kling-v4': { reason: 'Planos y referencias', detail: 'Generación de 3 a 30 s, en 720p o 1080p, y un modo independiente de edición de vídeo' },
+      'kling-v4': { reason: 'Planos y referencias', detail: 'Crea secuencias de 3 a 30 s (720p, 1080p, 4K SDR) o edita un video' },
       'flux-3-max': { reason: 'Nuevo: FLUX 3 Max', detail: 'Videos de 5 a 20 s con audio y control de fotogramas' },
       'ltx-2-5-pro': { reason: 'Video con LTX', detail: 'Generación LTX 2.5 orientada a producción' },
       'wan-3-prime': { reason: 'Video con Wan', detail: 'Generación premium Wan 3' },
@@ -207,7 +209,7 @@ function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; d
 }
 
 function buildUseCases(locale: AppLocale): ModelsCatalogUseCase[] {
-  const copy = textByLocale(locale, {
+  const copy = isCatalogRefresh() ? catalogSelection(locale).cases : textByLocale(locale, {
     en: [
       ['cinematic-video', 'Cinematic video', 'Film-like motion and scenes', 'Seedance 2.5'],
       ['native-audio', 'Native audio & lip sync', 'Dialogue and ambience', 'Seedance 2.0'],
@@ -247,7 +249,7 @@ function buildUseCases(locale: AppLocale): ModelsCatalogUseCase[] {
     { pathname: '/ai-video-engines/best-for/[usecase]', params: { usecase: 'ads' } },
     { pathname: '/ai-video-engines/best-for/[usecase]', params: { usecase: 'multi-shot-video' } },
     '#models-grid',
-    { pathname: '/ai-video-engines/best-for/[usecase]', params: { usecase: 'fast-drafts' } },
+    isCatalogRefresh() ? '/pricing' : { pathname: '/ai-video-engines/best-for/[usecase]', params: { usecase: 'fast-drafts' } },
   ];
   const icons = [Film, Mic2, Bolt, ImageIcon, Camera, SlidersHorizontal, Clock3, Gauge];
   return copy.map(([id, title, subtitle, best], index) => ({
@@ -392,6 +394,7 @@ export function buildModelsCatalogDecisionData({
 }): ModelsCatalogDecisionData {
   const byId = cardMap(cards);
   const comparisonCandidates = [
+    ...(isCatalogRefresh() ? featuredMatches : []),
     ['Kling 4.0 vs Kling 3.0 Omni Pro', 'kling-v4', 'kling-o3-pro'],
     ['FLUX 3 Max vs FLUX 3', 'flux-3-max', 'flux-3'],
     ['Seedance 2.0 vs Kling 3 Pro', 'seedance-2-0', 'kling-3-pro'],
@@ -404,14 +407,14 @@ export function buildModelsCatalogDecisionData({
 
   return {
     ...buildModelsCatalogHeroData({ activeLocale, cards }),
-    recommendedCards: pickCards(cards, RECOMMENDED_IDS),
+    recommendedCards: pickCards(cards, isCatalogRefresh() ? Array.from(new Set([...featuredModels, ...RECOMMENDED_IDS])) : RECOMMENDED_IDS),
     popularComparisons: comparisonCandidates.flatMap(([label, left, right, authoredSlug]) => (
       byId.has(left) && byId.has(right) && isPublishedComparisonSlug(authoredSlug ?? buildCanonicalCompareSlug(left, right))
         ? [{ label, href: buildModelCompareHref(left, right) }]
         : []
     )),
     pricingLimits: buildPricingLimits(activeLocale),
-    faqItems: buildDecisionFaqItems(activeLocale),
+    faqItems: isCatalogRefresh() ? catalogFaq(activeLocale) : buildDecisionFaqItems(activeLocale),
   };
 }
 
@@ -421,11 +424,12 @@ export function buildModelsCatalogHeroData({ activeLocale, cards }: {
   cards: ModelsCatalogHeroCard[];
 }): Pick<ModelsCatalogDecisionData, 'badges' | 'topPicks' | 'useCases'> {
   const byId = cardMap(cards);
-  const topPickCopy = buildTopPickCopy(activeLocale);
+  const topPickCopy: ReturnType<typeof buildTopPickCopy> = { ...buildTopPickCopy(activeLocale), ...(isCatalogRefresh() ? catalogSelection(activeLocale).picks : {}) };
+  const shortlist = isCatalogRefresh() ? Array.from(new Set([...featuredModels, ...TOP_PICK_IDS])) : TOP_PICK_IDS;
   const topPickIcons = [Sparkles, Trophy, Camera, Film, Sparkles, Mic2, SlidersHorizontal, Bolt, Gauge] as const;
   return {
     badges: buildBadges(activeLocale),
-    topPicks: TOP_PICK_IDS.filter(id => byId.has(id)).slice(0, 5).map((id, index): ModelsCatalogTopPick => {
+    topPicks: shortlist.filter(id => byId.has(id)).slice(0, 5).map((id, index): ModelsCatalogTopPick => {
       const card = byId.get(id)!;
       return {
         id,

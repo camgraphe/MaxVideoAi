@@ -81,7 +81,7 @@ function HeroSection({ content }: { content: BackgroundRemovalLandingContent }) 
   const assuranceIcons = [FileVideo, CheckCircle2, Layers3];
 
   return (
-    <section className="border-b border-white/10 bg-slate-950 text-white">
+    <section className="tool-cutout-intro border-b border-white/10 bg-slate-950 text-white">
       <div className="container-page grid min-h-[690px] max-w-[1240px] gap-10 py-14 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.08fr)] lg:items-center lg:py-16">
         <div>
           <h1 className="max-w-2xl text-[42px] font-semibold leading-[0.98] tracking-normal text-white sm:text-6xl lg:text-[70px] lg:leading-[0.96]">
@@ -100,7 +100,7 @@ function HeroSection({ content }: { content: BackgroundRemovalLandingContent }) 
           <div className="mt-7 lg:hidden">
             <HeroVisual compact content={content} />
           </div>
-          <div className="mt-9 grid max-w-xl gap-2 sm:grid-cols-3">
+          <div className="tool-cutout-trust mt-9 grid max-w-xl gap-2 sm:grid-cols-3">
             {content.hero.assurances.map((item, index) => {
               const Icon = assuranceIcons[index] ?? CheckCircle2;
               return (
@@ -168,13 +168,13 @@ function ModelGuideSection({ content }: { content: BackgroundRemovalLandingConte
   const rowIcons = [Scissors, FileVideo, Download];
 
   return (
-    <section className="border-y border-hairline bg-slate-950 py-14 text-white sm:py-16">
+    <section className="tool-cutout-guide border-y border-hairline bg-slate-950 py-14 text-white sm:py-16">
       <div className="container-page grid max-w-[1240px] gap-10 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1fr)] lg:items-start">
         <SectionIntro eyebrow={content.modelGuide.eyebrow} title={content.modelGuide.title} body={content.modelGuide.body} inverted />
         <div className="grid gap-3">
           {content.modelGuide.rows.map((row) => (
             <div key={row.model} className="rounded-[8px] border border-white/12 bg-white/[0.045] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.22)]">
-              <div className="flex flex-col gap-5 sm:flex-row">
+              <div className="tool-output-row flex flex-col gap-5 sm:flex-row">
                 <div className="min-w-[180px]">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#dab17b]">{content.modelGuide.columns.model}</p>
                   <h3 className="mt-2 text-lg font-semibold text-white">{row.model}</h3>

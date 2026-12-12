@@ -3,10 +3,10 @@
   "versionLabel": "2.5",
   "seo": {
     "title": "Générateur vidéo IA Seedance 2.5 : 30 s, 1080p, 4K et audio",
-    "description": "Créez des vidéos Seedance 2.5 jusqu’en 4K avec texte, images ou références. Testez un Draft 480p, finalisez en 1080p ou 4K, puis utilisez Modify, Extend et le son.",
+    "description": "Avec Seedance 2.5, créez une vidéo de 4 à 30 secondes à partir de texte, d’images ou de sons. Testez un brouillon en 480p et finalisez en 1080p ou en 4K.",
     "image": "/models/seedance-2-5-launch.jpg"
   },
-  "overview": "Créez des vidéos de 4 à 30 secondes à 24 FPS, du 480p à la 4K. Partez de texte ou d’images, guidez le résultat avec des références multimodales, ou utilisez Modify et Extend. Les sorties 1080p et 4K sont en HEVC 10 bits ; les résolutions proposées dépendent du parcours.",
+  "overview": "Créez des vidéos de 4 à 30 secondes à 24 FPS, du 480p à la 4K. Partez de texte ou d’images, guidez le résultat avec des références multimodales, ou utilisez Modifier et Prolonger. Les sorties 1080p et 4K sont en HEVC 10 bits ; les résolutions proposées dépendent du parcours.",
   "hero": {
     "title": "Seedance 2.5 — créez des vidéos IA plus longues avec un contrôle multimodal",
     "intro": "Transformez un prompt, des images ou des références en vidéo cohérente de 4 à 30 secondes, jusqu’en 4K, avec son généré optionnel.",
@@ -82,31 +82,31 @@
   "faqs": [
     {
       "q": "Que puis-je créer avec Seedance 2.5 ?",
-      "a": "Seedance 2.5 crée des vidéos de 4 à 30 secondes à partir de texte, d’images ou de références combinées, avec un son généré en option. Importez un clip dans Modify pour retoucher un plan ou dans Extend pour poursuivre l’action."
+      "a": "Seedance 2.5 crée des vidéos de 4 à 30 secondes à partir de texte, d’images ou de références combinées, avec un son généré en option. Importez un clip dans Modifier pour retoucher un plan ou dans Prolonger pour poursuivre l’action."
     },
     {
       "q": "Quelle est la durée des scènes présentées ?",
-      "a": "La comédie pop de la section Create dure 30 secondes ; Hard Bounce dans le guide de prompt dure 24 secondes. Seedance 2.5 prend en charge des clips de 4 à 30 secondes et chaque exemple conserve sa résolution de sortie réelle."
+      "a": "La comédie pop de la section Créer dure 30 secondes ; Hard Bounce dans le guide de prompt dure 24 secondes. Seedance 2.5 prend en charge des clips de 4 à 30 secondes et chaque exemple conserve sa résolution de sortie réelle."
     },
     {
       "q": "Comment écrire le prompt d’une scène plus longue ?",
-      "a": "Définissez d’abord le concept, associez les actions et la caméra à des temps précis, puis indiquez les contraintes de continuité et de sécurité à préserver."
+      "a": "Découpez la scène en quelques actions. Sur 12 secondes, prévoyez par exemple quatre secondes pour approcher d’une porte, trois pour l’ouvrir et cinq pour la réaction du personnage. Indiquez quand la caméra bouge et ce qui doit rester dans le cadre."
     },
     {
       "q": "Où utiliser Seedance 2.5 et consulter son tarif ?",
-      "a": "Seedance 2.5 est accessible aux utilisateurs de MaxVideoAI dans Create. Choisissez la durée, la résolution et les références pour obtenir le prix affiché avant chaque rendu. Le Draft natif en 480p et sa finalisation sont facturés séparément."
+      "a": "Seedance 2.5 est accessible aux utilisateurs de MaxVideoAI dans Créer. Choisissez la durée, la résolution et les références pour obtenir le prix affiché avant chaque rendu. Le Draft natif en 480p et sa finalisation sont facturés séparément."
     },
     {
       "q": "Comment fonctionne le Draft natif de Seedance 2.5 ?",
-      "a": "Générez un Draft natif en 480p pour vérifier mouvement et composition. Gardez la prise, puis choisissez un final 1080p ou 4K depuis ce Draft terminé. Draft et final sont deux générations avec leurs propres devis. Le final conserve le prompt, la durée, le cadrage, le son et les références du Draft. Ce parcours couvre texte, images, références, Modify et Extend ; un rendu 480p ordinaire n’est pas un Draft natif."
+      "a": "Activez le mode Draft avant de générer. Seul un brouillon créé dans ce mode en 480p peut être finalisé en 1080p ou en 4K. La version finale reprend le prompt, la durée, le cadrage, les réglages audio et les références. Le mode Draft s’utilise avec un texte, des images ou des références, et pour modifier ou prolonger une vidéo. Le brouillon et la version finale sont facturés séparément."
     },
     {
       "q": "Seedance 2.5 peut-il générer une vidéo en 4K ?",
-      "a": "Oui. Générez directement en 4K à partir de texte, d’images ou de références, ou finalisez un Draft natif en 4K. En 16:9, la 4K correspond à 3840 × 2160 ; les autres formats ont leurs propres dimensions. Les sorties 1080p et 4K sont en HEVC 10 bits. La résolution de retouche dépend du parcours : Modify standard propose le 480p/720p, tandis qu’un Draft natif Modify peut être finalisé en 1080p ou en 4K."
+      "a": "Oui. Seedance 2.5 génère directement en 4K à partir de texte, d’images ou de références. Vous pouvez aussi finaliser un brouillon en 4K. En 16:9, la vidéo mesure 3840 × 2160 pixels. La retouche classique est limitée au 480p/720p. Activez le mode Draft dès la retouche pour pouvoir la finaliser en 1080p ou en 4K."
     },
     {
       "q": "Quand choisir Seedance 2.5 plutôt que Flash ?",
-      "a": "Choisissez Seedance 2.5 pour une livraison 1080p ou 4K, le parcours Draft natif vers final et un plus grand nombre de références. Flash convient au 480p/720p avec ses propres limites de références ; il ne propose pas la finalisation de Draft natif. Comparez le devis actuel avec les entrées et les réglages de votre projet."
+      "a": "Choisissez Seedance 2.5 pour générer en 1080p ou en 4K, finaliser un brouillon en 480p ou utiliser davantage de références. Seedance 2.5 Flash génère en 480p ou en 720p et accepte jusqu’à 10 images, 5 vidéos et 5 extraits audio. Une vidéo Flash ne peut pas être finalisée en mode Draft."
     }
   ],
   "decision": {
@@ -229,14 +229,14 @@
     ],
     "pricingCopy": {
       "title": "Tarifs de Seedance 2.5",
-      "subtitle": "Réglez la durée, la résolution et les références de votre plan. Create affiche le total avant la génération.",
+      "subtitle": "Réglez la durée, la résolution et les références de votre plan. Créer affiche le total avant la génération.",
       "footnote": "Vous hésitez entre plusieurs prises ? Testez-les en Draft 480p, puis finalisez celle que vous retenez. La finalisation a son propre tarif.",
       "ctaLabel": "Voir les tarifs Seedance 2.5",
       "ctaHref": "/fr/tarifs#seedance-2-5-pricing"
     },
     "meta": {
       "title": "Générateur vidéo IA Seedance 2.5 : 30 s, 1080p, 4K et audio",
-      "description": "Créez des vidéos Seedance 2.5 jusqu’en 4K avec texte, images ou références. Testez un Draft 480p, finalisez en 1080p ou 4K, puis utilisez Modify, Extend et le son."
+      "description": "Avec Seedance 2.5, créez une vidéo de 4 à 30 secondes à partir de texte, d’images ou de sons. Testez un brouillon en 480p et finalisez en 1080p ou en 4K."
     }
   },
   "prompting": {
@@ -325,7 +325,7 @@
     "recipe": {
       "label": "L’idée derrière cette scène",
       "excerpt": "Un cercle orange relie un ballon, une roue, un disque et un œil. Hard Bounce utilise les répétitions de formes et de mouvements dans un clip musical de 24 secondes. Le prompt associe les impacts au son et construit une pause finale.",
-      "note": "Prompt original de cet exemple public. La réutilisation ouvre Create pour vérification, sans lancer de génération.",
+      "note": "Ce prompt a servi à créer la vidéo. Vous pouvez le rouvrir dans l’éditeur pour le modifier avant de lancer une génération.",
       "factors": [
         {
           "icon": "subject",
@@ -454,7 +454,7 @@
           "eyebrow": "Guide de prompts",
           "title": "Seedance 2.5",
           "body": "Partez de l’idée qui relie la séquence. Pour un récit, ce peut être un personnage ou un objectif ; pour un clip musical, une forme, un mouvement ou un son. Décrivez ce qui relie les plans, puis donnez aux moments importants leur propre durée.",
-          "note": "Prompt original de cet exemple public. La réutilisation ouvre Create pour vérification, sans lancer de génération.",
+          "note": "Ce prompt a servi à créer la vidéo. Vous pouvez le rouvrir dans l’éditeur pour le modifier avant de lancer une génération.",
           "assetIds": [
             "sd25-prompt"
           ]
@@ -466,7 +466,7 @@
           "eyebrow": "Détails",
           "title": "Seedance 2.5",
           "body": "Créez des vidéos de 4 à 30 secondes jusqu’en 4K à partir de texte, d’images ou de références multimodales, avec son optionnel. Explorez la scène en Draft 480p, puis choisissez un final 1080p ou 4K.",
-          "note": "Prompt original de cet exemple public. La réutilisation ouvre Create pour vérification, sans lancer de génération.",
+          "note": "Ce prompt a servi à créer la vidéo. Vous pouvez le rouvrir dans l’éditeur pour le modifier avant de lancer une génération.",
           "assetIds": [
             "sd25-detail"
           ]
@@ -478,20 +478,20 @@
           "motion": "Comparez le cercle orange récurrent, le sens du mouvement et les transitions entre les plans.",
           "sound": "Les impacts et le rythme électronique guident le montage. Comparez le son généré à la direction originale.",
           "prompt": "Create a 24-second ultra-stylized experimental underground music film.\n\nTITLE / CONCEPT:\nHARD BOUNCE\n\nOne fluorescent orange ball drives the entire edit.\n\nEvery impact, bounce, spin or circular motion creates the next shot.\n\nThe film becomes progressively faster, stranger and more visually aggressive.\n\nThe ORANGE CIRCLE is the recurring graphic motif:\nbasketball,\nwheel,\nvinyl record,\nspeaker,\nwashing-machine window,\nhuman eye,\ntunnel light,\nmoon,\nthen basketball again.\n\nEvery transition must be visually motivated by:\nSHAPE,\nMOTION,\nDIRECTION,\nor IMPACT.\n\nThis is NOT a story.\nThis is visual rhythm.\n\nDark, raw, underground, tactile, energetic.\nPhotorealistic but highly art-directed.\n\nNo text.\nNo logos.\nNo subtitles.\n\n--------------------------------\nSHOT 1 — 0:00–0:02\n--------------------------------\n\nTOTAL BLACK.\n\nA fluorescent orange basketball drops from above into a single hard spotlight.\n\nConcrete floor.\n\nBOOM.\n\nOne massive dry impact.\n\nOn the first bounce, camera drops violently with the ball.\n\nSecond bounce:\n\nBOOM.\n\nHARD CUT EXACTLY ON IMPACT.\n\n--------------------------------\nSHOT 2 — 0:02–0:04\n--------------------------------\n\nNighttime underground basketball court.\n\nWet black asphalt.\nChain-link fencing.\nSodium-vapor lights.\nSteam in the distance.\n\nEXTREME LOW FISHEYE CAMERA only centimeters above the floor.\n\nA player in black sneakers dribbles the orange ball directly toward camera.\n\nBOOM.\nBOOM.\nBOOM.\n\nEach bounce becomes part of the beat.\n\nOn the final bounce, the ball completely fills frame.\n\nMATCH CUT.\n\n--------------------------------\nSHOT 3 — 0:04–0:05.7\n--------------------------------\n\nThe orange circle becomes the glowing hub of a motorcycle wheel.\n\nCamera mounted inches beside the spinning wheel.\n\nThe motorcycle races through a wet concrete tunnel.\n\nReflections streak across the road.\n\nExtreme speed.\nStrong parallax.\nRealistic vibration.\n\nThe wheel spins faster.\n\nMATCH CUT ON ROTATION.\n\n--------------------------------\nSHOT 4 — 0:05.7–0:07.3\n--------------------------------\n\nA BLACK VINYL RECORD spins at exactly the same speed.\n\nOrange center label.\n\nExtreme macro.\n\nNeedle violently drops.\n\nCRACK.\n\nBass enters.\n\nRapid macro details:\ngrooves,\ndust,\nneedle vibration,\nchrome reflections.\n\nCamera dives INTO the spinning grooves.\n\n--------------------------------\nSHOT 5 — 0:07.3–0:09\n--------------------------------\n\nThe vinyl grooves become curved concrete lines inside a brutalist skate bowl.\n\nA skateboarder drops in at extreme speed.\n\nWide fisheye lens.\n\nCamera races backward directly in front of the skateboard.\n\nWheels scream across concrete.\n\nSkater launches over camera.\n\nThe underside of the board wipes the entire frame.\n\nWHIP TRANSITION.\n\n--------------------------------\nSHOT 6 — 0:09–0:10.7\n--------------------------------\n\nUnderground rave.\n\nAlmost total darkness.\n\nHard white strobe.\n\nBodies appear only for fractions of a second.\n\nSweat.\nChrome jewelry.\nBlack clothing.\nCondensation.\nHands in the air.\n\nIn the center:\n\na giant circular orange speaker cone pulses.\n\nEvery bass hit physically moves the cone.\n\nPUSH IN violently on the speaker.\n\nBOOM.\n\nBOOM.\n\nBOOM.\n\nOn the third hit—\n\ncamera passes through it.\n\n--------------------------------\nSHOT 7 — 0:10.7–0:12.3\n--------------------------------\n\nInside a fluorescent laundromat at 2AM.\n\nPerfect symmetrical composition.\n\nRows of washing machines.\n\nAll machine windows are black...\n\nexcept ONE glowing orange circular door.\n\nCamera crash-zooms toward it.\n\nInside, orange fabric spins violently.\n\nSPINNING MOTION MATCH CUT.\n\n--------------------------------\nSHOT 8 — 0:12.3–0:14\n--------------------------------\n\nEXTREME MACRO HUMAN EYE.\n\nThe orange washing-machine circle becomes a vivid amber iris.\n\nNatural skin.\nTiny eyelashes.\nWet eye reflections.\n\nThe pupil rapidly contracts.\n\nReflected inside the pupil:\n\na subway train approaches.\n\nCamera pushes directly through the pupil.\n\n--------------------------------\nSHOT 9 — 0:14–0:16\n--------------------------------\n\nSUBWAY PLATFORM.\n\nTrain blasts past camera at enormous speed.\n\nHandheld.\nHarsh fluorescent light.\nWind hits clothing and newspapers.\n\nVery fast cuts:\n\ntrain wheel —\nshoe hitting platform —\ndoor slamming —\nhand grabbing metal rail —\norange emergency light —\neyes —\nmoving tunnel lights.\n\nEach shot lasts only fractions of a second.\n\nCLACK.\nCLACK.\nCLACK.\nCLACK.\n\nThe rhythm accelerates.\n\n--------------------------------\nSHOT 10 — 0:16–0:18\n--------------------------------\n\nCAMERA IS NOW ATTACHED TO THE FRONT OF THE TRAIN.\n\nWe rocket through a black subway tunnel.\n\nCircular tunnel lights flash directly toward camera.\n\nEach light appears for one frame:\n\nWHITE.\nBLACK.\nORANGE.\nBLACK.\nWHITE.\nBLACK.\n\nSpeed increases impossibly.\n\nThen the final tunnel light becomes enormous.\n\nMATCH CUT.\n\n--------------------------------\nSHOT 11 — 0:18–0:20\n--------------------------------\n\nThe circle is now the FULL MOON.\n\nHuge orange moon above brutalist apartment towers.\n\nCamera drops vertically from the moon toward the city at extreme speed.\n\nDown past rooftops,\nbalconies,\nneon,\nfire escapes,\nstreetlights.\n\nFPV dive.\n\nAt street level—\n\nsomeone throws the orange basketball upward directly toward camera.\n\n--------------------------------\nSHOT 12 — 0:20–0:22\n--------------------------------\n\nBALL FLIES PAST CAMERA.\n\nULTRA-FAST RHYTHMIC MONTAGE.\n\n0.2–0.4 second fragments:\n\nbasketball bounce\n\nmotorcycle wheel\n\nvinyl needle\n\nskateboard landing\n\nspeaker pumping\n\nwashing machine spinning\n\neye blinking\n\nsubway wheel\n\ntunnel light\n\nmoon\n\nball\n\nEvery circular image perfectly aligned in the center of frame.\n\nFaster.\n\nFaster.\n\nFaster.\n\nThe soundtrack becomes a brutal synchronized audiovisual crescendo.\n\n--------------------------------\nSHOT 13 — 0:22–0:24\n--------------------------------\n\nSuddenly:\n\nSILENCE.\n\nBack to the exact dark concrete room from the opening.\n\nThe fluorescent orange ball drops into frame.\n\nBut this time—\n\na hand catches it ONE CENTIMETER before it hits the ground.\n\nNo impact.\n\nAbsolute silence.\n\nHold.\n\nThe fingers slowly release the ball.\n\nIt begins falling again.\n\nCUT TO BLACK\n\none frame BEFORE impact.\n\nBOOM.\n\nEND.\n\n--------------------------------\n\nAUDIO DESIGN:\n\nBuild an original underground electronic track entirely around PHYSICAL IMPACT.\n\nThe basketball bounce is the kick drum.\n\nMotorcycle vibration becomes bass texture.\n\nVinyl crackle becomes high-frequency percussion.\n\nSkateboard wheels become rhythmic noise.\n\nSpeaker cone becomes sub-bass.\n\nSubway wheels become industrial percussion.\n\nTrain-door impacts become snares.\n\nTunnel lights introduce sharp electronic pulses.\n\nThe track must progressively accelerate from minimal rhythm into an aggressive experimental club beat.\n\nEvery important edit must land precisely on sound.\n\nUse aggressive stereo movement during fast camera passages.\n\nAt 22 seconds:\nREMOVE EVERYTHING.\n\nAbsolute silence.\n\nFinal BOOM occurs only after picture cuts to black.\n\n--------------------------------\n\nCAMERA LANGUAGE:\n\nextreme fisheye\nmacro cinematography\ncamera mounted to moving objects\nFPV flight\ncrash zooms\nwhip pans\nsnap zooms\nrapid tracking\nextreme low angles\nDutch camera rolls\nhard handheld\nspeed ramps\none-frame inserts\nperfect graphic match cuts\n\nAvoid generic slow floating AI camera movement.\n\nCamera movement should feel physical, dangerous and intentional.\n\n--------------------------------\n\nVISUAL LANGUAGE:\n\nunderground editorial cinema\nbrutalist architecture\nlate-night city culture\nwet concrete\nblack asphalt\nsteel\nchrome\nsweat\nsteam\nfluorescent practical lights\nhard flash photography\n16mm texture mixed with sharp modern digital cinematography\ndeep blacks\ncontrolled highlights\nstrong grain\ndirty lens moments\nrealistic motion blur\n\nPALETTE:\nalmost monochrome world,\nblack,\nconcrete gray,\ncold white,\ndirty metallic tones.\n\nFLUORESCENT ORANGE is the only strong recurring color.\n\nKeep orange visually dominant only in the circular motif.\n\n--------------------------------\n\nEDITING RULE:\n\nThe audience should constantly anticipate the next impact.\n\nBOUNCE = CUT.\nROTATION = MATCH CUT.\nCIRCLE = NEW WORLD.\nIMPACT = MUSIC.\n\nDo not create random beautiful shots.\n\nEvery shot must visually or rhythmically connect to the previous one.\n\nThe video should feel edited by an exceptional human music-video editor:\nfast,\nprecise,\ndirty,\ncool,\ngraphic,\nunpredictable.\n\nAvoid generic cyberpunk.\nAvoid glossy sci-fi.\nAvoid random morphing.\nAvoid fantasy imagery.\nAvoid excessive slow motion.\n\nMake it PHYSICAL.\nMake it LOUD.\nMake it UNDERGROUND.",
-          "proofNote": "Prompt original de cet exemple public. La réutilisation ouvre Create pour vérification, sans lancer de génération."
+          "proofNote": "Ce prompt a servi à créer la vidéo. Vous pouvez le rouvrir dans l’éditeur pour le modifier avant de lancer une génération."
         },
         {
           "assetId": "sd25-detail",
           "motion": "Observez le train, la lumière et le sens du mouvement sur les 24 secondes.",
           "sound": "Voir le prompt exact et le rendu.",
           "prompt": "SEEDANCE | TEXT TO VIDEO | SINGLE CONTINUOUS TAKE | 15s | HORIZONTAL 16:9 SCENE AND LOCATION A hidden volcanic spring canyon deep in a Pacific Northwest pine forest on a bright summer day. A narrow deep gorge with high walls of dark gray basalt columns, tan and rust streaks, bright green moss and ferns. At the bottom is a crystal-clear natural spring pool: turquoise shallow edges, deep sapphire center, honeycomb volcanic rock, mossy boulders and two pale submerged logs. Two white waterfalls, one at the far back and one spilling from the right cliff. Tall pine trees line the rim under a clear blue sky. The same canyon layout throughout. THE JUMPER First-person view only. Tanned bare feet, lightly hairy shins and loose navy-blue swim shorts with a mustard-yellow hibiscus pattern. Bare hands and forearms naturally enter frame. No face, shoes or gloves. CAMERA AND REALISM Forehead-mounted action-camera POV with a natural ultra-wide lens. Breathing micro-jitter, head bob, fast exposure shifts between sky and shade, water droplets after immersion, wind buffeting during the fall. Authentic action-camera footage. The drop is about 35 meters. Continuous real-time motion, gravity and water behaviour; keep the same limbs and shorts. 0-2s | THE EDGE AND TAKEOFF Look steeply down at the turquoise pool from the basalt ledge: feet at the bottom of frame and a pink-and-white inflatable tube already floating far below. One sharp breath and a quick \"Let's go!\" Two quick steps and a decisive push off the edge. The pool and the two waterfalls remain in view as the cliff edge falls away. 2-5s | THE FALL Fast uninterrupted descent. Arms briefly spread at frame edges, then tuck in; legs straighten for a feet-first pencil dive. Basalt and moss rush upward past the lens, right-side waterfall spray catches the sun, wind builds and the camera shakes naturally. The pool and pink tube grow quickly without changing position. One breathless \"Wooo!\" No pause or slow motion. 5-6s | IMPACT The water fills frame. Feet-first entry: one hard splash, then white bubbles swallow the lens. Audio immediately becomes muffled underwater. 6-10s | UNDERWATER AND ASCENT The bubbles clear into transparent blue water, sun shafts, the same pale logs and basalt bottom. One strong arm pull enters frame, then upward kicks towards the bright surface; bubbles stream past. Keep the ascent fast and purposeful. 10-12s | SURFACE BREAK Burst through the surface. Droplets slide down the lens, wind and waterfall sound return clearly, one hand grabs the pink-and-white tube beside the camera. 12-15s | REWARD Bob on the turquoise water holding the tube. Tilt up to show the towering basalt cliff, the tiny takeoff ledge, pines and right-side waterfall. A real breath, then natural spoken English: \"That was insane!\" Finish on the cliff view with the water gently bobbing. AUDIO AND CONTINUITY Wind, breathing, waterfall roar, one clear impact splash, bubbles underwater, water movement on resurfacing and the three brief English reactions. One continuous upbeat chill electronic instrumental beneath the real sounds: build through the fall, muffled underwater, then restore clarity with a small beat drop on surfacing. No narration or sung lyrics. One continuous first-person shot, no third-person cut, hovering, extra slow motion, morphing cliffs, changing water colour, extra limbs, titles, subtitles, borders or watermarks.",
-          "proofNote": "Prompt original de cet exemple public. La réutilisation ouvre Create pour vérification, sans lancer de génération."
+          "proofNote": "Ce prompt a servi à créer la vidéo. Vous pouvez le rouvrir dans l’éditeur pour le modifier avant de lancer une génération."
         }
       ]
     }
   },
   "cinematic": {
-    "intro": "Créez des vidéos de 4 à 30 secondes jusqu’en 4K à partir de texte, d’images ou de références multimodales, avec son optionnel. Explorez la scène en Draft 480p, puis choisissez un final 1080p ou 4K.",
+    "intro": "Seedance 2.5 crée des vidéos de 4 à 30 secondes avec ou sans son. Partez d’un texte, d’une image ou de plusieurs références. Générez directement en 4K ou testez un brouillon en 480p avant de finaliser la prise retenue en 1080p ou en 4K.",
     "caption": "Rendu réel Seedance 2.5",
     "proofLabel": "De la première image au film",
     "examplesLabel": "Explorer les scènes",
@@ -525,8 +525,8 @@
     "workflows": {
       "eyebrow": "CRÉER · PROLONGER · MODIFIER",
       "title": "Seedance 2.5",
-      "intro": "Créez des vidéos de 4 à 30 secondes jusqu’en 4K à partir de texte, d’images ou de références multimodales, avec son optionnel. Explorez la scène en Draft 480p, puis choisissez un final 1080p ou 4K.",
-      "note": "Draft et final sont deux générations avec leurs propres devis. Le final conserve le prompt, la durée, le cadrage, le son et les références du Draft. Ce parcours couvre texte, images, références, Modify et Extend ; un rendu 480p ordinaire n’est pas un Draft natif.",
+      "intro": "Seedance 2.5 crée des vidéos de 4 à 30 secondes avec ou sans son. Partez d’un texte, d’une image ou de plusieurs références. Générez directement en 4K ou testez un brouillon en 480p avant de finaliser la prise retenue en 1080p ou en 4K.",
+      "note": "Activez le mode Draft avant de générer. Seul un brouillon créé dans ce mode en 480p peut être finalisé en 1080p ou en 4K. La version finale reprend le prompt, la durée, le cadrage, les réglages audio et les références. Le mode Draft s’utilise avec un texte, des images ou des références, et pour modifier ou prolonger une vidéo. Le brouillon et la version finale sont facturés séparément.",
       "action": "Ouvrir l’espace vidéo",
       "items": [
         {
@@ -560,7 +560,7 @@
           "compactFacts": "4–30 s · 480p / 720p / 1080p / 4K",
           "promptLabel": "Prompt et réglages",
           "proofLabel": "Créé avec Seedance 2.5",
-          "proofNote": "Prompt original de cet exemple public. La réutilisation ouvre Create pour vérification, sans lancer de génération."
+          "proofNote": "Ce prompt a servi à créer la vidéo. Vous pouvez le rouvrir dans l’éditeur pour le modifier avant de lancer une génération."
         }
       ],
       "conceptLabel": "Images conceptuelles · démonstrations vidéo à venir",
@@ -571,13 +571,13 @@
         "label": "Référence du modèle",
         "href": "https://docs.byteplus.com/en/docs/ModelArk/seedance-2-5"
       },
-      "promptNote": "Prompt original de cet exemple public. La réutilisation ouvre Create pour vérification, sans lancer de génération.",
+      "promptNote": "Ce prompt a servi à créer la vidéo. Vous pouvez le rouvrir dans l’éditeur pour le modifier avant de lancer une génération.",
       "imageDetailsLabel": "À propos de l’image de départ"
     },
     "promptAssistant": {
       "title": "Milo — assistant IA pour vos prompts",
       "action": "Aide-moi à transformer mon idée en scène cinématographique.",
-      "body": "Décrivez votre idée dans le chat intégré à l’éditeur de prompt de Create. Milo vous aide à rédiger un prompt que vous pouvez relire et appliquer. Consultez le prix avant de générer."
+      "body": "Décrivez votre idée dans le chat intégré à l’éditeur de prompt de Créer. Milo vous aide à rédiger un prompt que vous pouvez relire et appliquer. Consultez le prix avant de générer."
     },
     "highlights": [
       {
@@ -588,23 +588,23 @@
       {
         "target": "model-workflow",
         "title": "Explorer en Draft",
-        "body": "Aperçu 480p → final 1080p ou 4K."
+        "body": "Du brouillon en 480p à la version finale en 1080p ou en 4K."
       },
       {
         "target": "capabilities",
-        "title": "Create. Modify. Extend.",
-        "body": "Choisissez votre point de départ : créer, modifier un plan ou prolonger le récit."
+        "title": "Créer, modifier ou prolonger",
+        "body": "Partez d’un texte ou d’images, retouchez une vidéo existante ou créez la suite d’un plan."
       }
     ],
     "specialty": {
       "kind": "draft",
       "eyebrow": "NATIVE DRAFT → FINAL",
       "title": "Gardez votre budget pour la bonne prise.",
-      "intro": "Testez vos idées en Draft natif 480p avant de payer un final 1080p ou 4K. Affinez la direction, puis finalisez uniquement les prises que vous retenez.",
+      "intro": "Testez plusieurs cadrages en mode Draft, en 480p. Ouvrez ensuite la prise choisie dans votre bibliothèque pour la finaliser en 1080p ou en 4K.",
       "steps": [
         {
           "label": "Créez votre Draft",
-          "body": "Dans Create, sélectionnez Seedance 2.5 et activez le Draft natif."
+          "body": "Dans l’onglet Créer, sélectionnez Seedance 2.5 et activez le mode Draft."
         },
         {
           "label": "Gardez la bonne prise",
@@ -612,11 +612,11 @@
         },
         {
           "label": "Choisissez 1080p ou 4K",
-          "body": "Consultez le devis distinct et confirmez le final. Le Draft reste dans votre bibliothèque."
+          "body": "Vérifiez le prix et confirmez la génération de la version finale. Votre brouillon reste dans la bibliothèque."
         }
       ],
-      "note": "Draft et final sont deux générations avec leurs propres devis. Le final conserve le prompt, la durée, le cadrage, le son et les références du Draft. Ce parcours couvre texte, images, références, Modify et Extend ; un rendu 480p ordinaire n’est pas un Draft natif. Le Draft permet d’éviter de finaliser chaque essai. Le coût total dépend du nombre de Drafts et de finals générés et de leurs devis actuels.",
-      "action": "Ouvrir Create · choisir Draft",
+      "note": "Activez le mode Draft avant de générer. Seul un brouillon créé dans ce mode en 480p peut être finalisé en 1080p ou en 4K. La version finale reprend le prompt, la durée, le cadrage, les réglages audio et les références. Le mode Draft s’utilise avec un texte, des images ou des références, et pour modifier ou prolonger une vidéo. Le brouillon et la version finale sont facturés séparément. Le coût total dépend du nombre d’essais et de versions finales et du prix affiché à chaque étape.",
+      "action": "Créer un brouillon",
       "mode": "t2v",
       "source": {
         "label": "Source : BytePlus · parcours Draft",
@@ -628,17 +628,17 @@
       },
       "draftPreview": {
         "draftLabel": "Draft 480p",
-        "draftLocation": "Create · Draft natif",
+        "draftLocation": "Créer · Draft natif",
         "draftHint": "Explorez les cadrages. Choisissez la prise à finaliser.",
-        "finalLabel": "Final",
+        "finalLabel": "Version finale",
         "finalLocation": "Bibliothèque · Votre prise retenue",
         "finalHint": "La haute résolution pour les prises retenues.",
         "resolutionLabel": "Explorer les résolutions finales",
         "continuity": "Explorez en Draft. Finalisez vos meilleures prises.",
-        "illustration": "Illustration du parcours · images créées avec ImageGen, pas des rendus Draft/final Seedance.",
+        "illustration": "Illustration réalisée avec ImageGen. Les images montrent les étapes du mode Draft sans reproduire les résultats de Seedance.",
         "imageAlt": "Une enveloppe change de mains sur la terrasse ensoleillée d’un hôtel méditerranéen.",
         "detailsLabel": "Que conserve le final ?",
-        "quoteNote": "Draft et final ont des prix distincts. Consultez chaque devis avant de générer.",
+        "quoteNote": "Vérifiez le prix à chaque étape. Le brouillon et la version finale sont facturés séparément.",
         "selectionLabel": "Choisir un angle de caméra pour explorer le parcours",
         "selectedLabel": "Prise retenue",
         "angles": [
@@ -663,12 +663,12 @@
     "specsReviewedAt": "2026-11-17",
     "capabilities": {
       "title": "Un modèle. Trois façons de construire un film.",
-      "intro": "Choisissez votre point de départ : créer, modifier un plan ou prolonger le récit.",
+      "intro": "Partez d’un texte ou d’images, retouchez une vidéo existante ou créez la suite d’un plan.",
       "diagramLabel": "Le parcours en un regard",
       "items": [
         {
           "id": "create",
-          "label": "Create",
+          "label": "Créer",
           "title": "Partez d’une idée. Ou de vos références.",
           "body": "Décrivez une scène, animez une image de départ ou guidez le résultat avec des images, vidéos et sons de référence. Attribuez un rôle à chaque référence : personnage, mouvement, caméra, décor ou son.",
           "stages": [
@@ -699,7 +699,7 @@
           "proof": {
             "kind": "create",
             "caption": "Exemple illustré : un personnage et un décor réunis dans une scène.",
-            "note": "Illustration du workflow réalisée avec Sunburst ; la démonstration vidéo Seedance 2.5 reste à rendre. Utilisez cette direction avec vos propres références. Aucun média de référence n’est importé automatiquement.",
+            "note": "Ces illustrations créées avec Sunburst montrent comment préparer le plan. Pour essayer le prompt dans Seedance 2.5, ajoutez vos propres références. Les fichiers de l’exemple ne sont pas repris automatiquement.",
             "prompt": "Use Image 1 for the fictional adult character and Image 2 for the location. Create a cinematic medium shot of the character walking through the sunlit stone arcade, carrying a paper parcel. Preserve the character’s face, short dark hair and beige coat from Image 1; use the architecture and daylight of Image 2. Track gently beside the character as they look toward the open square, then slow as they stop. Keep the walk readable, with natural fabric movement and consistent screen direction. Sound: footsteps on stone, light city ambience and a soft breeze. No dialogue, music, captions or logos.",
             "labels": [
               "Référence personnage",
@@ -712,7 +712,7 @@
         },
         {
           "id": "modify",
-          "label": "Modify",
+          "label": "Modifier",
           "title": "Gardez le plan. Changez ce qui compte.",
           "body": "Importez un clip et décrivez la retouche. Changez un personnage ou sa tenue, remplacez le décor, modifiez la lumière et l’atmosphère, ajoutez ou retirez des éléments. Précisez aussi ce qui doit rester cohérent.",
           "stages": [
@@ -725,17 +725,17 @@
             "Décor et atmosphère : transformez le lieu, la lumière, la météo ou le traitement visuel.",
             "Son et références : guidez les changements audio et illustrez la retouche avec des images, vidéos ou sons."
           ],
-          "note": "Vérifiez les visages, les mains, le mouvement et la continuité après une retouche. Modify standard propose le 480p/720p ; un Draft natif Modify peut être finalisé en 1080p ou en 4K.",
+          "note": "Après une retouche, vérifiez les visages, les mains et la continuité du mouvement. Le mode Modifier propose le 480p/720p. Activez Draft dès le départ pour pouvoir finaliser la retouche en 1080p ou en 4K.",
           "actions": [
             {
-              "label": "Ouvrir Modify",
+              "label": "Modifier une vidéo",
               "mode": "v2v"
             }
           ],
           "proof": {
             "kind": "modify",
             "caption": "Retouche de tenue illustrée · glissez pour comparer tout le cadre.",
-            "note": "Illustration du workflow réalisée avec Sunburst ; la démonstration vidéo Seedance 2.5 reste à rendre. Utilisez cette direction avec vos propres références. Aucun média de référence n’est importé automatiquement.",
+            "note": "Ces illustrations créées avec Sunburst montrent comment préparer le plan. Pour essayer le prompt dans Seedance 2.5, ajoutez vos propres références. Les fichiers de l’exemple ne sont pas repris automatiquement.",
             "prompt": "Edit the supplied source video. Change only the ivory coat to deep petrol blue, retaining its cut, fabric texture and movement. Preserve the fictional adult character’s face, hair, black outfit, walking action, camera framing and timing, stone columns, daylight and background. Let the new coat follow the original movement and shadows. Keep the source sound and do not add dialogue, titles or new scene elements. Review face, hands and coat edges throughout the result.",
             "labels": [
               "Source",
@@ -748,7 +748,7 @@
         },
         {
           "id": "extend",
-          "label": "Extend",
+          "label": "Prolonger",
           "title": "Donnez une suite à la scène.",
           "body": "Poursuivez après un clip, créez une amorce avant lui ou décrivez une transition entre plusieurs plans. Expliquez l’action au raccord, ainsi que la caméra et le son à prolonger.",
           "stages": [
@@ -764,14 +764,14 @@
           "note": "Jusqu’à 10 clips sources, pour 30 secondes cumulées. Demandez un nouveau segment de 4 à 30 secondes jusqu’en 4K au format de la source, ou explorez un Draft avant son final 1080p/4K. Vérifiez et assemblez la continuation avec vos images.",
           "actions": [
             {
-              "label": "Ouvrir Extend",
+              "label": "Prolonger une vidéo",
               "mode": "extend"
             }
           ],
           "proof": {
             "kind": "extend",
             "caption": "Suite illustrée · assemblez le nouveau segment avec votre source.",
-            "note": "Illustration du workflow réalisée avec Sunburst ; la démonstration vidéo Seedance 2.5 reste à rendre. Utilisez cette direction avec vos propres références. Aucun média de référence n’est importé automatiquement.",
+            "note": "Ces illustrations créées avec Sunburst montrent comment préparer le plan. Pour essayer le prompt dans Seedance 2.5, ajoutez vos propres références. Les fichiers de l’exemple ne sont pas repris automatiquement.",
             "prompt": "Continue after the supplied clip of a skateboarder at a sunlit coastal skatepark. Carry the existing movement into a smooth roll down the transition and toward the open flat. Keep the same character, loose grey shirt, beige trousers, board, daylight, coastal setting and camera direction. Let the camera follow the rider, opening slightly as the action settles. Sound: continuous wheel rumble, a soft concrete scrape and distant sea ambience. No dialogue or music. The first moment of the new segment should connect to the end of the source; do not restart the action.",
             "labels": [
               "Clip original",
@@ -785,7 +785,7 @@
       ],
       "controls": {
         "title": "Précisez la réalisation",
-        "body": "Ajoutez dialogues, ambiance et bruitages, ou désactivez le son généré. Ancrez les détails avec des références image et audio. Choisissez la durée, le format et la résolution dans Create, puis vérifiez le devis avant chaque génération."
+        "body": "Décrivez les dialogues, l’ambiance et les bruitages ou désactivez le son. Réglez la durée, le format et la résolution, puis vérifiez le prix avant chaque génération."
       }
     },
     "alternatives": {
@@ -793,7 +793,7 @@
       "models": [
         {
           "slug": "happywan",
-          "reason": "Donnez jusqu’à 45 secondes à une scène en une génération, avec jusqu’à 50 images de référence."
+          "reason": "Pour une scène de 45 secondes maximum avec jusqu’à 50 images de référence."
         },
         {
           "slug": "seedance-2-5-flash",

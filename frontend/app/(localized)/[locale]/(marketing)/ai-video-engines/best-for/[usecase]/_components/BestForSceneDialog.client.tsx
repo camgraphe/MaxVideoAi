@@ -14,7 +14,7 @@ export default function BestForSceneDialog({ scene, name, locale, href, onClose 
 }) {
   const id = useId();
   const { dialogRef, onDialogKeyDown } = useAccessibleModal({ onClose });
-  const close = { en: 'Close video', fr: 'Fermer la vidéo', es: 'Cerrar el vídeo' }[locale];
+  const close = { en: 'Close video', fr: 'Fermer la vidéo', es: 'Cerrar el video' }[locale];
   return createPortal(<div className="bf-video-backdrop" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={dialogRef} className="bf-video-dialog" role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} onKeyDown={onDialogKeyDown}>
       <header><div><h2 id={id}>{scene.title}</h2><p>{name}</p></div>

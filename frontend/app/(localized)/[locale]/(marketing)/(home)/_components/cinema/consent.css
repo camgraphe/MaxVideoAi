@@ -1,0 +1,111 @@
+/* Home only. The policy, choices, saved preferences and menu overlay still belong to CookieBanner. */
+.cookie-consent-overlay.cookie-consent-home {
+  --consent-edge: 100dvh;
+  /* Mirrors .mv-home .mv-hero in cinema.css. */
+  --consent-hero: clamp(610px, 55.8vw, 860px);
+  --consent-gap: max(12px, env(safe-area-inset-bottom));
+  inset: auto 0 var(--consent-gap);
+  width: min(854px, 100% - 32px);
+  margin-inline: auto;
+  padding: 0;
+  color: #fffdfa;
+}
+
+.cookie-consent-home[role="region"] > .cookie-consent-surface {
+  max-width: none;
+  max-height: calc(100dvh - var(--consent-gap) - 16px);
+  padding: 10px 12px;
+  background: linear-gradient(115deg, #122537f2, #0c1928fa);
+  border: 1px solid #cfe4ff3d;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px #020f2033, 0 1px 5px #020c172b;
+  backdrop-filter: blur(12px);
+}
+.cookie-consent-home .cookie-consent-info {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) max-content;
+  gap: 0 12px;
+  align-items: center;
+}
+.cookie-consent-home .cookie-consent-info h2 { display: none }
+.cookie-consent-home .cookie-consent-icon { display: block; color: #c3dffe }
+.cookie-consent-home .cookie-consent-info > p {
+  display: block; margin: 0; color: #e0e8ee;
+  font-size: 12.5px; line-height: 1.4; letter-spacing: -.006em; text-wrap: pretty;
+}
+.cookie-consent-home .cookie-consent-info > p[role="alert"] { grid-column: 1 / -1; margin-top: 8px; color: #ffd2be }
+.cookie-consent-home .cookie-consent-info .cookie-consent-actions {
+  display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin: 0;
+}
+.cookie-consent-home .cookie-consent-actions button,
+.cookie-consent-home .cookie-consent-preferences > button {
+  min-height: 42px; padding: 7px 12px; border: 1px solid #ffffff47; border-radius: 9px;
+  color: #0c1a28; background: #d7dfe7; box-shadow: none;
+  font-weight: 630; font-size: 12.5px; line-height: 1.2; letter-spacing: -.012em;
+}
+.cookie-consent-home .cookie-consent-actions .cookie-consent-accept,
+.cookie-consent-home .cookie-consent-preferences > button { background: #a7d9ff }
+.cookie-consent-home .cookie-consent-actions button:is(:hover, :focus-visible),
+.cookie-consent-home .cookie-consent-preferences > button:is(:hover, :focus-visible) { background: #fff }
+.cookie-consent-home .cookie-consent-actions .cookie-consent-manage {
+  color: #e4edf6; border-color: transparent; background: transparent;
+  padding-inline: 8px; font-weight: 530; text-underline-offset: 3px;
+}
+.cookie-consent-home .cookie-consent-actions .cookie-consent-manage:is(:hover, :focus-visible) { background: #ffffff19; color: white }
+.cookie-consent-home .cookie-consent-info a {
+  color: #fff; font-weight: 560; text-decoration: underline; text-underline-offset: 2px;
+}
+.cookie-consent-home :is(a, button):focus-visible { outline: 2px solid #a7d9ff; outline-offset: 2px; box-shadow: none }
+
+/* A single scrolling surface also works when the window is short or the text enlarged. */
+.cookie-consent-home[role="region"] .cookie-consent-preferences {
+  max-height: none; overflow: visible; padding: 13px 3px 3px;
+  background: transparent; border: 0; border-top: 1px solid #ffffff38; border-radius: 0;
+}
+.cookie-consent-home .cookie-consent-preferences :is(p, div) { color: #f9fbfe }
+.cookie-consent-home .cookie-consent-preferences div > span > span { color: #cdd9e5 }
+.cookie-consent-home button[role="switch"] > span { background: #384b5e; border-color: #9badbf }
+.cookie-consent-home button[role="switch"] > span > span { background: #eef4fa }
+.cookie-consent-home button[role="switch"][aria-checked="true"] > span { background: #a7d9ff; border-color: transparent }
+.cookie-consent-home button[role="switch"][aria-checked="true"] > span > span { background: #0d1b2b }
+
+/* On short screens use the gap above the reel while the header is over the film.
+   Keep the preferences and short landscape views against a safe viewport edge. */
+@media (min-width: 768px) and (max-width: 1199px) and (min-height: 530px) and (max-height: 722px) {
+  .cookie-consent-home[role="region"] > .cookie-consent-surface { padding-block: 6px }
+  .cookie-consent-overlay.cookie-consent-home { --consent-edge: calc(var(--consent-hero) - 100px) }
+}
+@media (min-width: 1200px) and (min-aspect-ratio: 3/2) and (max-height: 940px) {
+  .cookie-consent-overlay.cookie-consent-home {
+    --consent-edge: calc(var(--consent-hero) - 116px);
+    left: max(2.7vw, (100vw - 1256px)/2);
+    right: auto; width: min(830px, 67vw); margin: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  body:has(.marketing-site > header:not([data-home-scrolled])) .cookie-consent-home:not(:has(.cookie-consent-preferences)) {
+    transform: translateY(min(0px, var(--consent-edge) - 100dvh + var(--consent-gap)));
+  }
+}
+@media (max-width: 767px), (max-height: 529px), (min-aspect-ratio: 21/10) and (max-height: 748px) {
+  .cookie-consent-overlay.cookie-consent-home { width: min(460px, 100% - 18px); --consent-gap: max(7px, env(safe-area-inset-bottom)) }
+  .cookie-consent-home[role="region"] > .cookie-consent-surface { padding: 7px 9px }
+  .cookie-consent-home .cookie-consent-info { grid-template-columns: 20px minmax(0, 1fr); gap: 6px 9px }
+  .cookie-consent-home .cookie-consent-icon { width: 20px; height: 20px; align-self: center }
+  .cookie-consent-home .cookie-consent-info > p { font-size: 12px; line-height: 1.32 }
+  .cookie-consent-home .cookie-consent-info .cookie-consent-actions { grid-column: 1 / -1 }
+  .cookie-consent-home .cookie-consent-actions button { padding: 6px 4px; font-size: 12px; min-height: 44px }
+  .cookie-consent-home .cookie-consent-actions .cookie-consent-manage { padding-inline: 6px }
+}
+@media (max-width: 420px) {
+  .cookie-consent-home .cookie-consent-info { grid-template-columns: minmax(0, 1fr) }
+  .cookie-consent-home .cookie-consent-icon { display: none }
+}
+@media (min-width: 768px) and (max-height: 529px), (min-width: 768px) and (min-aspect-ratio: 21/10) and (max-height: 748px) {
+  .cookie-consent-overlay.cookie-consent-home {
+    --consent-edge: 100dvh;
+    inset: auto max(12px, env(safe-area-inset-right)) var(--consent-gap) auto;
+    width: min(440px, 43vw);
+  }
+}

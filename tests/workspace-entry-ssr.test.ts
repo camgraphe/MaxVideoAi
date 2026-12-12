@@ -10,6 +10,9 @@ import { renderToPipeableStream } from 'react-dom/server';
 test('direct video entry sends one selected preview before the editor loads', async () => {
   const frontend = resolve('frontend');
   const stubs = new Map([
+    ['@/components/HeaderBar', 'export function HeaderBar() { return <header data-workspace-header="true" />; }'],
+    ['@/components/AppSidebar', 'export function AppSidebar() { return null; }'],
+    ['@/components/app/AppCreationContent', 'export const AppCreationContent = ({ children }) => children;'],
     ['./_hooks/useWorkspaceAppBootstrap', 'export const useWorkspaceAppBootstrap = () => ({});'],
     ['./_components/WorkspaceBootSurface', `
       let pending = true;
@@ -48,6 +51,7 @@ test('direct video entry sends one selected preview before the editor loads', as
       onError: reject,
     });
   });
+  assert.equal((html.match(/<header data-workspace-header="true"/g) ?? []).length, 1);
   assert.match(html, /<img[^>]+src="\/personal-poster\.jpg"/);
   assert.equal((html.match(/<img\b/g) ?? []).length, 1);
   assert.doesNotMatch(html, /Editor mounted|<template id="B:/, 'the editor must not replace the server-rendered preview');

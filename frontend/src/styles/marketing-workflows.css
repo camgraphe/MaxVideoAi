@@ -1,0 +1,50 @@
+/* The workflow guide has a single reading order from the first quote to the gallery. */
+.marketing-site .workflow-sections { display: grid; gap: clamp(2.6rem, 5vw, 4.5rem) }
+.marketing-site .workflow-intro h1 { font-size: clamp(2.3rem, 5vw, 4.25rem); letter-spacing: -.05em; line-height: 1.05; text-wrap: balance }
+.marketing-site .workflow-intro > p { font-size: clamp(1.02rem, 1.42vw, 1.22rem); line-height: 1.6; max-width: 62ch; color: var(--text-secondary) }
+.marketing-site .workflow-pick { display: inline-flex; gap: .5rem; align-items: center; padding-block: .6rem; font-size: .95rem; font-weight: 600; text-decoration: underline; text-underline-offset: .26rem }
+.marketing-site .workflow-chapter { border-top: 1px solid var(--hairline); padding-block-start: 1.8rem; scroll-margin-top: 6rem }
+.marketing-site .workflow-chapter h2 { font-size: clamp(1.5rem, 2.45vw, 2.12rem); margin-bottom: 1.2rem; line-height: 1.13; letter-spacing: -.036em }
+.marketing-site .workflow-step { padding: .5rem 1rem .5rem 0 }
+.marketing-site .workflow-step > div { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--hairline); padding-bottom: 1rem; color: #355444; font-variant-numeric: tabular-nums }
+.marketing-site .workflow-step h3 { margin-top: 1rem; font-size: 1.12rem; font-weight: 600; letter-spacing: -.022em }
+.marketing-site .workflow-step p, .marketing-site .workflow-chapter details p { margin-top: .5rem; font-size: .96rem; line-height: 1.58; color: var(--text-secondary); max-width: 72ch }
+.marketing-site .workflow-chapter#what-you-can-do .grid > div { background: transparent; padding: 1rem 1rem 0 0; border: 0; box-shadow: none }
+.marketing-site .workflow-chapter#what-you-can-do h3 { font-size: 1.06rem }
+.marketing-site .workflow-chapter#examples a { border-radius: .55rem; min-height: 58px; box-shadow: none }
+.marketing-site .workflow-chapter details { padding: 0 0 .7rem; border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: transparent }
+.marketing-site .workflow-chapter summary { display: flex; gap: 1rem; justify-content: space-between; align-items: center; min-height: 44px; font-size: 1rem }
+.marketing-site .workflow-chapter summary svg { flex: none }
+.marketing-site .workflow-chapter details[open] svg { transform: rotate(180deg) }
+.marketing-site .workflow-chapter details p { padding-bottom: .65rem }
+@media (max-width: 639px) {
+  .marketing-site .workflow-step { position: relative; padding: 0 0 0 2.2rem }
+  .marketing-site .workflow-step > div { position: absolute; inset: .18rem auto auto 0; border: 0 }
+  .marketing-site .workflow-step > div span { display: none }
+  .marketing-site .workflow-step h3 { margin: 0 }
+  .marketing-site .workflow-step p { margin-top: .25rem }
+}
+
+.marketing-site[data-pages="v3"] .workflow-opening { display:grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap:clamp(28px,5vw,85px); align-items:center; }
+.marketing-site .workflow-opening .workflow-intro h1 { max-width:15ch; font-size:clamp(42px,4.7vw,72px); letter-spacing:-.06em; line-height:1.02; font-weight:580; }
+.marketing-site .workflow-opening .workflow-intro > p { max-width:47ch; }
+.marketing-site .workflow-opening .workflow-intro a[href="/app"] { background:#23352b; color:#fff; box-shadow:none; }
+.photo-workflow { min-width:0; margin:0; }
+.photo-wipe { aspect-ratio:16/9; overflow:hidden; position:relative; border-radius:9px; background:#0b141f; color:white; }
+.photo-wipe:focus-within { outline:3px solid #426e98; outline-offset:3px; }
+.photo-wipe img { object-fit:cover; }
+.photo-wipe img:nth-of-type(2) { clip-path:inset(0 calc(100% - var(--cut)) 0 0); }
+.photo-wipe :is(span,i) { position:absolute; }
+.photo-wipe span { top:13px; padding:5px 9px; border-radius:5px; background:#0c1421b5; font-size:12px; font-weight:560; }
+.photo-wipe span:first-of-type { left:12px; }
+.photo-wipe span:last-of-type { right:12px; }
+.photo-wipe i { inset:0 auto 0 var(--cut); width:2px; background:#fff; box-shadow:0 0 3px #0006; }
+.photo-wipe i svg { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:36px; height:36px; padding:6px; border-radius:50%; background:#fff; color:#203128; }
+.photo-wipe input { opacity:0; position:absolute; inset:0; margin:0; width:100%; height:100%; cursor:ew-resize; touch-action:pan-y; }
+.photo-workflow figcaption { display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:baseline; margin-top:11px; color:#53554f; font-size:14px; }
+.photo-workflow figcaption a { display:inline-flex; align-items:center; gap:4px; color:#212a23; font-weight:560; text-decoration:underline; text-underline-offset:4px; }
+@media (max-width:879px) {
+  .marketing-site[data-pages="v3"] .workflow-opening { grid-template-columns:minmax(0,1fr); gap:18px; }
+  .marketing-site .workflow-opening .workflow-intro h1 { font-size:clamp(39px,8.5vw,58px); }
+  .photo-workflow figcaption { font-size:13px; }
+}

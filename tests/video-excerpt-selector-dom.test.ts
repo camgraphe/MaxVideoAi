@@ -531,3 +531,39 @@ for (const [locale, actual, removed, minimum, apply] of [
     assert.equal([...f.w.document.querySelectorAll('button')].find((b: any) => b.textContent === apply).disabled, true);
   } finally { await f.dispose(); }
 });
+
+test('rapid range edits wait for seeked and Play replaces a queued end with the start', async () => {
+  const f = await mount(6);
+  try {
+    const video = f.w.document.querySelector('video');
+    const writes: number[] = [];
+    let time = 0, seeking = false;
+    Object.defineProperties(video, {
+      readyState: { get: () => 1 },
+      seeking: { get: () => seeking },
+      currentTime: {
+        get: () => time,
+        set(value: number) { writes.push(value); time = value; seeking = true; },
+      },
+    });
+    const dispatch = (name: string) => f.w.fx.act(async () => {
+      video.dispatchEvent(new f.w.Event(name, { bubbles: true }));
+    });
+    await f.input('Start (seconds)', '1.5');
+    await f.input('End (seconds)', '5.5');
+    assert.deepEqual(writes, [1.5], 'the first seek must finish before another starts');
+    await dispatch('play');
+    seeking = false;
+    await dispatch('seeked');
+    assert.deepEqual(writes, [1.5], 'the end must not be replayed after Play returns to the start');
+
+    await f.input('End (seconds)', '5');
+    await f.input('Start (seconds)', '2');
+    await f.input('Start (seconds)', '2.5');
+    assert.deepEqual(writes, [1.5, 5]);
+    seeking = false;
+    await dispatch('seeked');
+    assert.deepEqual(writes, [1.5, 5, 2.5], 'the last pending edit wins');
+    assert.equal(f.w.applied.length, 0);
+  } finally { await f.dispose(); }
+});

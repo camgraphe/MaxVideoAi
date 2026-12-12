@@ -1,5 +1,7 @@
 import localFont from 'next/font/local';
 import { AppExperienceRoot } from '@/components/AppExperienceRoot';
+import 'yet-another-react-lightbox/styles.css';
+import '@/styles/workspace-utilities.css';
 import '@/styles/app-experience.css';
 import '@/styles/app-shell.css';
 import '@/components/library/compact-library.css';

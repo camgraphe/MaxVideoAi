@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, Plus } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronDown, Plus } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
 import { getReleasedCreatorToolIds, isCreatorToolPublic, type CreatorToolId } from '@/lib/toolbox/creator-availability';
@@ -9,27 +9,44 @@ import { buildToolBreadcrumbJsonLd, serializeJsonLd } from '../landing/tool-mark
 import { CreatorWorkflowDemo } from './CreatorWorkflowDemo.client';
 import { getVideoBlurChoicesCopy, VideoBlurChoices } from './VideoBlurChoices';
 import { VideoFocusIllustration } from './VideoFocusIllustration';
+import { ToolGuideBar } from '../landing/ToolGuideBar';
 import { CreatorArtwork } from './CreatorArtwork';
 import { CreatorToolMark } from './CreatorIllustrations';
+import { getCreatorGuideCopy } from './creator-guide-intros';
 import { getCreatorMarketingCopy, getCreatorMarketingLabels } from './creator-copy';
 import { getCreatorDetailCopy } from './creator-detail-copy';
 
 /** Pure view; route admission and preview fixtures remain outside presentation. */
-export function CreatorLandingView({ id, locale, publicReleased = isCreatorToolPublic(id) }: { id: CreatorToolId; locale: AppLocale; publicReleased?: boolean }) {
-  const content = getCreatorMarketingCopy(locale, id), labels = getCreatorMarketingLabels(locale);
+export function CreatorLandingView({ id, locale, publicReleased = isCreatorToolPublic(id), illustrated = false }: {
+  id: CreatorToolId;
+  locale: AppLocale;
+  publicReleased?: boolean;
+  illustrated?: boolean;
+}) {
+  const guide = publicReleased && illustrated;
+  const content = getCreatorGuideCopy(locale, id, guide), labels = getCreatorMarketingLabels(locale);
   const detail = getCreatorDetailCopy(locale), toolDetail = detail.tools[id];
   const canonicalUrl = `https://maxvideoai.com${localizePathFromEnglish(locale, `/tools/${id}`)}`;
   const related = getReleasedCreatorToolIds().filter(tool => tool !== id);
   const hasIllustratedHero = id === 'subtitles' || id === 'lip-sync';
   const focus = id === 'video-focus-fix';
   const videoHero = id === 'product-video-editor';
+  const showDemoFirst = guide && (id === 'motion-transfer' || id === 'product-photo-editor');
+  const summary = (
+    <div className="creator-flow-summary">
+      {[[labels.inputs, content.input], [labels.settings, content.adjustment], [labels.result, content.output]].map(([title, body]) => (
+        <div key={title}><h2>{title}</h2><p>{body}</p></div>
+      ))}
+    </div>
+  );
   const appHref = `/app/tools/${id}`;
   const cta = (location: string) => <a className="creator-primary" href={appHref} data-analytics-event="tool_cta_click" data-analytics-tool-name={id.replace(/-/g, '_')} data-analytics-tool-surface="public" data-analytics-cta-location={location}>{toolDetail.action}<ArrowRight aria-hidden="true" size={20}/></a>;
   const motionCta = () => <Link className="creator-primary creator-primary--motion" href="/app/tools/fix-blur" prefetch={false}>{getVideoBlurChoicesCopy(locale).motionAction}<ArrowRight aria-hidden="true" size={20} /></Link>;
-  return <div className="creator-tools-page" data-creator-tool={id}>
+  return <div className="creator-tools-page" data-creator-tool={id} data-guide={guide ? 'v3' : undefined}>
+    {guide && <ToolGuideBar locale={locale} active={id} current={content.name} all={labels.tools} />}
     <section className={`creator-hero${hasIllustratedHero ? '' : ' creator-hero--editorial'}`}>
       <div className="creator-hero-copy">
-        <nav className="creator-breadcrumb" aria-label={labels.tools}><a href={localizePathFromEnglish(locale, '/tools')}>{labels.tools}</a><span aria-hidden="true">/</span><span>{content.name}</span></nav>
+        {!guide && <nav className="creator-breadcrumb" aria-label={labels.tools}><a href={localizePathFromEnglish(locale, '/tools')}>{labels.tools}</a><span aria-hidden="true">/</span><span>{content.name}</span></nav>}
         <h1>{content.title}</h1>
         <p className="creator-intro">{content.intro}</p>
         <div className={focus ? 'creator-actions video-blur-actions' : 'creator-actions'}>{cta('creator_tool_hero')}{focus ? motionCta() : <a className="creator-text-link" href="#workflow">{labels.how}<ArrowDown aria-hidden="true" size={17}/></a>}</div>
@@ -40,14 +57,26 @@ export function CreatorLandingView({ id, locale, publicReleased = isCreatorToolP
     </section>
 
     {focus ? <VideoBlurChoices locale={locale} /> : null}
-    <div className="creator-flow-summary">{[[labels.inputs, content.input], [labels.settings, content.adjustment], [labels.result, content.output]].map(([title, body]) => <div key={title}><h2>{title}</h2><p>{body}</p></div>)}</div>
+    {showDemoFirst ? (
+      <details className="creator-brief">
+        <summary>
+          {locale === 'fr' ? 'Fichiers, réglages et résultat' : locale === 'es' ? 'Archivos, ajustes y resultado' : 'Files, settings and output'}
+          <ChevronDown size={16} aria-hidden />
+        </summary>
+        {summary}
+      </details>
+    ) : summary}
 
     <section id="workflow" className="creator-workflow">
       {id === 'product-photo-editor' ? <div className="creator-demo-container"><CreatorWorkflowDemo id={id} labels={labels} locale={locale}/></div> : null}
       <div className="creator-workflow-copy"><h2>{toolDetail.title}</h2><p className="creator-section-intro">{toolDetail.intro}</p>
         <ol>{content.steps.map((step, index) => <li key={step}><span aria-hidden="true">0{index + 1}</span><div><h3>{toolDetail.steps[index]}</h3><p>{step}</p></div></li>)}</ol>
       </div>
-      {!focus && !videoHero && id !== 'product-photo-editor' ? <div className="creator-demo-container"><CreatorWorkflowDemo id={id} labels={labels} locale={locale}/></div> : null}
+      {!focus && !videoHero && id !== 'product-photo-editor' ? (
+        <div className="creator-demo-container">
+          <CreatorWorkflowDemo id={id} labels={labels} locale={locale} pairedMotionInputs={guide && id === 'motion-transfer'} />
+        </div>
+      ) : null}
     </section>
 
     <section className="creator-continuation"><div><h2>{detail.continuationTitle}</h2><p>{id === 'subtitles' ? detail.captionContinuation : detail.continuationBody}</p></div><ol aria-label={detail.continuationTitle}><li>{detail.media}</li><li><ArrowRight aria-hidden="true"/>{detail.studio}</li><li><ArrowRight aria-hidden="true"/>{detail.export}</li></ol></section>

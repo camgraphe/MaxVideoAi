@@ -33,6 +33,7 @@ const LEGACY_UNAVAILABLE = new Set(['paused']);
 export type HubEngine = {
   modelSlug: string;
   marketingName: string;
+  brandId?: string;
   provider: string;
   family?: string;
   availability: string;
@@ -228,6 +229,7 @@ export function getHubEngines(options: HubEngineFilterOptions = {}): HubEngine[]
       return {
         modelSlug: entry.modelSlug,
         marketingName: entry.marketingName,
+        brandId: entry.brandId ?? undefined,
         provider: entry.provider,
         family: entry.family,
         availability: String(entry.availability ?? 'unknown'),

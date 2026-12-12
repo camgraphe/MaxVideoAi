@@ -47,7 +47,7 @@
       "description": "Comparez HappyWan et Seedance 2.5 pour les scènes longues, les images de référence, la 4K, le Draft natif et les tarifs MaxVideoAI.",
       "titleBranding": "none"
     },
-    "decisionSummary": "Choisissez HappyWan pour une scène jusqu’à 45 s en une génération ou davantage d’images de référence. Seedance 2.5 convient à une livraison en 4K ou à un travail en Draft natif.",
+    "decisionSummary": "Choisissez HappyWan pour créer une scène de 45 s au maximum en une seule fois ou utiliser davantage d’images de référence. Seedance 2.5 convient si vous avez besoin de la 4K ou du mode Draft natif.",
     "showReferencePrice": false,
     "decisionLinks": [
       { "href": "/fr/comparatif/happywan-vs-happywan-prime", "label": "HappyWan vs HappyWan Prime" },
@@ -57,10 +57,10 @@
       "title": "Capacités sur MaxVideoAI",
       "scoreNote": "La note de lancement HappyWan tient compte de la durée des scènes, de la souplesse des références et du découpage observé dans le court métrage. Elle intègre aussi le devis inférieur pour 5 s en 720p avec le son activé. Seedance 2.5 conserve sa note du référentiel du 8 août 2026."
     },
-    "heroIntro": "Les deux modèles génèrent du son et acceptent des références en image, en vidéo et en audio. Le choix dépend de la durée, de la façon de guider la scène et du format de livraison.",
+    "heroIntro": "Les deux modèles génèrent du son et acceptent des images, des vidéos et des fichiers audio comme références. Pour choisir, tenez compte de la durée du plan, des références à fournir et du format final.",
     "quickVerdict": {
       "title": "Avantage HappyWan pour les scènes longues",
-      "body": "HappyWan génère jusqu’à 45 secondes d’un seul rendu et accepte jusqu’à 50 images en mode Références. Seedance 2.5 va jusqu’à 30 secondes et 30 images de référence. Son Draft natif en 480p peut être finalisé en 1080p ou en 4K."
+      "body": "HappyWan génère jusqu’à 45 secondes en une seule prise et accepte jusqu’à 50 images en mode Références. Seedance 2.5 propose jusqu’à 30 secondes et 30 images de référence. Son mode Draft permet de valider la prise en 480p avant de la finaliser en 1080p ou en 4K."
     },
     "primaryLinksTitle": "Fiches modèles et exemples",
     "primaryLinks": [
@@ -73,11 +73,11 @@
       "items": [
         {
           "question": "Quel modèle peut générer une scène de 45 secondes ?",
-          "answer": "HappyWan peut générer jusqu’à 45 secondes d’un seul rendu. Seedance 2.5 permet de générer jusqu’à 30 secondes à la fois, puis d’assembler plusieurs clips pour une scène plus longue."
+          "answer": "HappyWan peut générer un clip de 45 secondes en une seule fois. Avec Seedance 2.5, chaque clip dure au maximum 30 secondes. Pour une scène plus longue, assemblez plusieurs clips au montage."
         },
         {
           "question": "Comment comparer les prix pour une même scène ?",
-          "answer": "Sélectionnez la même durée, la même résolution, le même réglage audio et les mêmes entrées quand ils sont disponibles. Le studio affiche le devis exact avant la génération. Le Draft natif et son rendu final ont chacun leur devis."
+          "answer": "Choisissez les mêmes réglages de durée, de résolution et de son, puis ajoutez les mêmes fichiers si les deux modèles les acceptent. Vérifiez le prix avant de lancer chaque génération. Le Draft natif et son rendu final sont facturés séparément."
         }
       ]
     }
@@ -88,7 +88,7 @@
       "description": "Compara HappyWan y Seedance 2.5 para escenas largas, imágenes de referencia, 4K, Draft nativo y precios en MaxVideoAI.",
       "titleBranding": "none"
     },
-    "decisionSummary": "Elige HappyWan para una escena de hasta 45 s en una sola generación o para usar más imágenes de referencia. Elige Seedance 2.5 para una entrega en 4K o para trabajar con Draft nativo.",
+    "decisionSummary": "Elige HappyWan si quieres generar una escena de hasta 45 s de una sola vez o usar más imágenes de referencia. Elige Seedance 2.5 para crear el video final en 4K o usar el modo Draft nativo.",
     "showReferencePrice": false,
     "decisionLinks": [
       { "href": "/es/comparativa/happywan-vs-happywan-prime", "label": "HappyWan vs HappyWan Prime" },
@@ -98,10 +98,10 @@
       "title": "Capacidades en MaxVideoAI",
       "scoreNote": "La nota de lanzamiento de HappyWan valora la duración de las escenas, la flexibilidad de las referencias y el montaje observado en el cortometraje. También tiene en cuenta el presupuesto más bajo para 5 s en 720p con audio activado. Seedance 2.5 conserva su nota del baremo del 8 de agosto de 2026."
     },
-    "heroIntro": "Ambos modelos generan audio y admiten imágenes, vídeo y audio de referencia. La elección depende de la duración, de cómo quieras dirigir la escena y del formato de entrega.",
+    "heroIntro": "Ambos modelos generan audio y aceptan imágenes, videos y grabaciones de audio como referencias. Para elegir, considera cuánto debe durar la toma, cómo quieres dirigirla y qué formato necesitas al final.",
     "quickVerdict": {
       "title": "HappyWan para escenas más largas",
-      "body": "HappyWan genera hasta 45 segundos de una sola vez y admite hasta 50 imágenes en el modo Referencias. Seedance 2.5 llega a 30 segundos y 30 imágenes de referencia. Su Draft nativo se genera en 480p y puede finalizarse en 1080p o 4K."
+      "body": "HappyWan genera hasta 45 segundos de una sola vez y acepta hasta 50 imágenes en el modo de referencias. Seedance 2.5 admite hasta 30 segundos y 30 imágenes de referencia. Con Draft puedes revisar la toma en 480p antes de terminarla en 1080p o 4K."
     },
     "primaryLinksTitle": "Modelos y ejemplos",
     "primaryLinks": [
@@ -118,7 +118,7 @@
         },
         {
           "question": "¿Cómo comparo los precios de una misma escena?",
-          "answer": "Usa la misma duración, resolución, configuración de audio y archivos de entrada en ambos modelos cuando estén disponibles. El espacio de trabajo muestra el presupuesto de esa configuración antes de generar. El Draft nativo y la versión final tienen presupuestos separados."
+          "answer": "Elige la misma duración, resolución y configuración de audio. Usa los mismos archivos si ambos modelos los aceptan. Revisa el precio antes de generar cada video. El Draft nativo y el video final se cobran por separado."
         }
       ]
     }

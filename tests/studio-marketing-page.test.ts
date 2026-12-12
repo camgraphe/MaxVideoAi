@@ -57,7 +57,7 @@ test('Studio copy describes available creation, editing and individual downloads
   const expectations = {
     en: { access: /Sign in or create.*account/, cta: 'Open Studio', capture: 'Studio with example media.', downloads: /Download each image, video or audio creation/, timeline: /timeline.*adjust the cut/ },
     fr: { access: /Connectez-vous ou créez.*compte/, cta: 'Ouvrir Studio', capture: 'Studio avec des médias d’exemple.', downloads: /Téléchargez chaque image, vidéo ou création audio/, timeline: /timeline.*ajustez le montage/ },
-    es: { access: /Inicia sesión o crea.*cuenta/, cta: 'Abrir Studio', capture: 'Studio con medios de ejemplo.', downloads: /Descarga cada imagen, vídeo o creación de audio/, timeline: /línea de tiempo.*ajusta el montaje/ },
+    es: { access: /Inicia sesión o crea.*cuenta/, cta: 'Abrir Studio', capture: 'Studio con medios de ejemplo.', downloads: /Descarga cada imagen, video o creación de audio/, timeline: /línea de tiempo.*ajusta el montaje/ },
   };
   for (const locale of ['en', 'fr', 'es'] as const) {
     const copy = getStudioMarketingCopy(locale);
@@ -83,7 +83,7 @@ test('public Studio assistance copy follows activated credits with bounded Lite 
   const expectations = {
     en: { credits: /monthly included credits.*first.*purchased credits/, purchase: /confirm each pack purchase.*MaxVideoAI balance.*cumulative/, account: /account.*new projects do not reset/, refill: /no automatic refill/i, luna: /choose Milo Lite.*no extra assistance fee.*without a monthly quota.*request limits.*service availability/, quote: /Media generation is charged separately.*current exact quote.*explicitly confirm/ },
     fr: { credits: /crédits mensuels inclus.*avant.*crédits achetés/, purchase: /confirmez chaque achat de pack.*solde MaxVideoAI.*cumulables/, account: /compte.*nouveaux projets ne les réinitialisent/, refill: /aucune recharge automatique/i, luna: /choisir Milo Lite.*sans frais d’assistance supplémentaires.*sans quota mensuel.*limites de requête.*disponibilité du service/, quote: /génération de médias est facturée séparément.*devis exact actuel.*confirmez explicitement/ },
-    es: { credits: /créditos mensuales incluidos.*antes.*créditos comprados/, purchase: /confirmas cada compra de pack.*saldo MaxVideoAI.*acumulables/i, account: /cuenta.*proyectos nuevos no los restablecen/, refill: /ninguna recarga automática/i, luna: /elegir Milo Lite.*sin coste adicional de asistencia.*sin cuota mensual.*límites de solicitud.*disponibilidad del servicio/, quote: /generación de medios se cobra por separado.*presupuesto exacto actual.*confirma expresamente/ },
+    es: { credits: /créditos mensuales incluidos.*antes.*créditos comprados/, purchase: /confirmas cada compra de pack.*saldo MaxVideoAI.*acumulables/i, account: /cuenta.*proyectos nuevos no los restablecen/, refill: /ninguna recarga automática/i, luna: /elegir Milo Lite.*sin costo adicional de asistencia.*sin cuota mensual.*límites de solicitud.*disponibilidad del servicio/, quote: /generación de medios se cobra por separado.*presupuesto exacto actual.*confirma expresamente/ },
   };
   for (const locale of ['en', 'fr', 'es'] as const) {
     const copy = getStudioMarketingCopy(locale);

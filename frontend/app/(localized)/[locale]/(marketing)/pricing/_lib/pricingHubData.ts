@@ -191,6 +191,8 @@ export type VideoPricingHighlight = {
   value: string;
   href?: string;
   featured?: { engineName: string; price: string; intent: string };
+  /** Static description only. No engine, amount or row can be inferred from it. */
+  unquotedScenario?: { intent: string; settings: string; status: string };
 };
 
 export type VideoPricingMatrixData = {
@@ -784,9 +786,19 @@ export function buildVideoHighlights(rows: VideoPricingRow[], locale: AppLocale)
     '4k-route'
   );
   const currentGenCount = eligibleRows.length;
+  const unquoted = (id: VideoPricePresetId, intent: string) => {
+    const preset = VIDEO_PRICE_PRESETS.find(item => item.id === id);
+    if (!preset?.durationSec) return undefined;
+    return {
+      intent,
+      settings: `${preset.durationSec} s · ${preset.resolution}${preset.audio ? ' + audio' : ''}`,
+      status: copy.video.highlights.checkInApp,
+    };
+  };
   return [
     {
       label: copy.video.highlights.bestDraft,
+      unquotedScenario: bestDraft ? undefined : unquoted('5s-720p', copy.video.highlights.draftIntent),
       featured: bestDraft?.quote.display ? { engineName: bestDraft.row.engineName, price: bestDraft.quote.display, intent: copy.video.highlights.draftIntent } : undefined,
       value: bestDraft ? `${bestDraft.row.engineName} · ${bestDraft.quote.display}` : copy.liveQuote,
       href: bestDraft ? `#${bestDraft.row.anchorId}` : undefined,
@@ -798,12 +810,14 @@ export function buildVideoHighlights(rows: VideoPricingRow[], locale: AppLocale)
     },
     {
       label: copy.video.highlights.cheapest10s,
+      unquotedScenario: cheapest10s ? undefined : unquoted('10s-1080p', copy.video.highlights.detailIntent),
       featured: cheapest10s?.quote.display ? { engineName: cheapest10s.row.engineName, price: cheapest10s.quote.display, intent: copy.video.highlights.detailIntent } : undefined,
       value: cheapest10s ? `${cheapest10s.row.engineName} · ${cheapest10s.quote.display}` : copy.liveQuote,
       href: cheapest10s ? `#${cheapest10s.row.anchorId}` : undefined,
     },
     {
       label: copy.video.highlights.cheapestAudio,
+      unquotedScenario: cheapestAudio ? undefined : unquoted('10s-1080p-audio', copy.video.highlights.soundIntent),
       featured: cheapestAudio?.quote.display ? { engineName: cheapestAudio.row.engineName, price: cheapestAudio.quote.display, intent: copy.video.highlights.soundIntent } : undefined,
       value: cheapestAudio ? `${cheapestAudio.row.engineName} · ${cheapestAudio.quote.display}` : copy.liveQuote,
       href: cheapestAudio ? `#${cheapestAudio.row.anchorId}` : undefined,

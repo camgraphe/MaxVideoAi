@@ -33,6 +33,7 @@ import { ModelsCatalogHero } from './_components/ModelsCatalogHero';
 import { ModelsCatalogJsonLdScripts } from './_components/ModelsCatalogJsonLdScripts';
 import { ModelsCatalogPopularComparisons } from './_components/ModelsCatalogPopularComparisons';
 import { ModelsCatalogPricingLimitsSection } from './_components/ModelsCatalogPricingLimitsSection';
+import { catalogSelection, isCatalogRefresh } from './_lib/catalog-selection';
 import { ModelsCatalogRecommendedSection } from './_components/ModelsCatalogRecommendedSection';
 import { ModelsCatalogUseCaseStrip } from './_components/ModelsCatalogUseCaseStrip';
 
@@ -117,6 +118,7 @@ export default async function ModelsCatalogPage({ scope = 'all' }: { scope?: Mod
   const galleryCopy = (content.gallery ?? {}) as unknown as ModelsCatalogGalleryCopy;
   const listingCopy = (content.listing ?? {}) as ModelsListingCopy;
   const decisionCopy = listingCopy.decision ?? {};
+  const latest = isCatalogRefresh() ? catalogSelection(activeLocale) : null;
   const heroTitle =
     scope === 'all'
       ? decisionCopy.heroTitle ?? listingCopy.hero?.title ?? content.hero?.title ?? scopeDefaults.heroTitle
@@ -134,7 +136,7 @@ export default async function ModelsCatalogPage({ scope = 'all' }: { scope?: Mod
   });
   const heroData = buildModelsCatalogHeroData({ activeLocale, cards: heroCards });
 
-  const heroTitleParts = splitModelsHeroTitle(heroTitle);
+  const heroTitleParts = splitModelsHeroTitle(latest?.headlines[scope] ?? heroTitle);
   const heroAccentParts = splitHeroAccentTitle(heroTitleParts.accent);
   const galleryVisibleFilters: Array<'sort' | 'mode' | 'format' | 'duration' | 'price' | 'age'> =
     scope === 'all'
@@ -235,13 +237,15 @@ export default async function ModelsCatalogPage({ scope = 'all' }: { scope?: Mod
     <div className="bg-bg text-text-primary">
       <ModelsCatalogAnchorRestore />
       <ModelsCatalogHero
+        cards={heroCards}
+        imageOnly={scope === 'image'}
         badges={heroData.badges}
         eyebrow={decisionCopy.eyebrow ?? scopeDefaults.breadcrumbCurrent ?? 'AI model directory'}
         heroAccentParts={heroAccentParts}
-        heroSubhead={heroSubhead}
+        heroSubhead={latest?.intros[scope] ?? heroSubhead}
         heroTitleParts={heroTitleParts}
         primaryCtaLabel={decisionCopy.primaryCta ?? 'Browse models'}
-        secondaryCtaLabel={decisionCopy.secondaryCta ?? 'Compare engines'}
+        secondaryCtaLabel={scope === 'image' && latest ? scopeDefaults.ctaPrimaryLabel : decisionCopy.secondaryCta ?? 'Compare engines'}
         topPicks={heroData.topPicks}
         topPicksTitle={decisionCopy.topPicksTitle ?? 'Recommended starting points'}
         topPicksViewAllLabel={decisionCopy.topPicksViewAll ?? 'View all recommendations'}
@@ -249,7 +253,7 @@ export default async function ModelsCatalogPage({ scope = 'all' }: { scope?: Mod
       <ModelsCatalogScopeNav locale={activeLocale} scope={scope} />
       {scope === 'all' ? (
         <ModelsCatalogUseCaseStrip
-          bestLabel={decisionCopy.bestLabel ?? 'Best'}
+          bestLabel={latest?.tryLabel ?? decisionCopy.bestLabel ?? 'Best'}
           title={decisionCopy.useCasesTitle ?? scopeDefaults.chooseOutcomeTitle}
           viewAllLabel={decisionCopy.useCasesViewAll ?? scopeDefaults.ctaPrimaryLabel}
           items={heroData.useCases}

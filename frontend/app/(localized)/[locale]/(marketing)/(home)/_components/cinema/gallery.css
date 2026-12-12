@@ -1,0 +1,111 @@
+.mv-section-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: clamp(24px,3vw,42px) }
+.mv-section-bar .mv-heading { font-size: clamp(36px,3.8vw,60px) }
+.mv-section-bar .mv-actions { gap: 12px 24px }
+.mv-switch { display: inline-flex; background: #e6e3dc; padding: 3px; border-radius: 9px; gap: 1px; align-items: stretch }
+.mv-switch button { font-size: 13px; font-weight: 580; min-height: 34px; padding: 5px 13px; border-radius: 6px; color: #464941; letter-spacing: -.02em }
+.mv-switch button[aria-pressed=true] { background: #fffdfa; box-shadow: 0 1px 5px #34251122; color: #151a16 }
+.mv-switch button:hover { color: #7d461e }
+.mv-showcase { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2.05fr); gap: clamp(28px,4vw,64px) }
+.mv-tasks button { width: 100%; padding: 13px 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 28% minmax(0,1fr) 18px; align-items: center; gap: clamp(8px,1.3vw,20px); text-align: left; letter-spacing: -.03em }
+.mv-tasks button:last-child { border-bottom: 1px solid var(--rule) }
+.mv-tasks button :is(img,svg:first-child) { width: 100%; height: auto; aspect-ratio: 1.53; object-fit: cover; background: #e6ddcd; color: #9c806d; border-radius: 5px }
+.mv-tasks :is(strong,small) { display: block }
+.mv-tasks strong { font-weight: 630; font-size: clamp(16px,1.58vw,22px); line-height: 1.1; letter-spacing: -.045em }
+.mv-tasks small { font-size: 13px; color: #515651; font-weight: 490; letter-spacing: -.01em; margin-top: 6px }
+.mv-tasks b { display: none }
+.mv-tasks button svg:last-child { opacity: .48 }
+.mv-tasks button[aria-pressed=true] { border-color: var(--bronze); color: var(--bronze) }
+.mv-tasks button[aria-pressed=true] svg:last-child { opacity: 1; transform: translateX(2px) }
+.mv-tasks button:is(:hover,[aria-pressed=true]) img { box-shadow: 0 0 0 2px var(--paper),0 0 0 3px var(--bronze) }
+.mv-story { min-width: 0; animation: mv-enter .32s ease }
+.mv-story-still, .mv-features img { width: 100%; aspect-ratio: 16/9; display: block; position: relative; border-radius: 6px; object-fit: cover; overflow: hidden }
+.mv-story-still img { width: 100%; height: 100%; object-fit: cover }
+.mv-story-still svg { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: white; border-radius: 100%; padding: 16px; width: 54px; height: 54px }
+.mv-story-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 15px 0 10px; flex-wrap: wrap }
+.mv-story-line small, .mv-features small { display: block; color: #595a55; font-size: 12px; font-weight: 570; margin-bottom: 4px }
+.mv-story-line h3 a { display: inline-flex; gap: 6px; font-weight: 640; letter-spacing: -.055em; font-size: clamp(25px,2.6vw,42px); line-height: 1.13 }
+.mv-story p { margin: 0 0 16px; line-height: 1.55; color: #454942; font-size: 16px; text-wrap: pretty }
+.mv-story a.mv-under:first-of-type, .mv-story a:hover:not(.mv-action) { color: var(--bronze) }
+.mv-story audio { height: 38px; max-width: 100% }
+.mv-scene .mv-inputs {
+  position: absolute; top: clamp(9px,1.35vw,18px); left: clamp(9px,1.35vw,18px);
+  display: flex; align-items: center; gap: 5px; max-width: calc(100% - 32px);
+  background: #10191ee8; color: white; border-radius: 9px; box-shadow: 0 2px 12px #080f1326;
+  transition: opacity .16s, visibility .16s;
+}
+.mv-scene[data-playing] .mv-inputs { visibility: hidden; opacity: 0; pointer-events: none }
+.mv-inputs button,.mv-character button,.mv-input-switch button {
+  display: inline-flex; gap: 9px; align-items: center; padding: 6px 12px 6px 6px; min-height: 44px;
+  font-size: 13px; font-weight: 580; line-height: 1.25; border-radius: 8px; white-space: nowrap;
+}
+.mv-inputs button:nth-child(2) { padding-left: 0 }
+.mv-inputs button svg { flex: none; margin-left: -6px; color: #fffc }
+.mv-inputs img,.mv-input-switch img,.mv-character img {
+  flex: none; width: 43px; height: 38px; border-radius: 5px; object-fit: cover; background: #c8c0b9;
+  transition: transform .24s cubic-bezier(.15,.85,.23,1);
+}
+#start-image .mv-inputs img,#start-image .mv-input-switch img { width: 56px; height: 34px }
+#start-references .mv-inputs button:nth-child(2) img { object-position: center 22% }
+.mv-character button { color: var(--bronze); padding-inline: 0 2px }
+.mv-character img { width: 31px; height: 36px; object-position: 50% 32% }
+.mv-inputs :is(button:focus-visible,button:hover) img,.mv-character button:is(:hover,:focus-visible) img { transform: scale(1.09) }
+.mv-story .mv-scene a.mv-prompt { gap: 12px; width: min(390px,78%); padding: 11px 14px; color: white; text-decoration: none }
+.mv-prompt svg { flex: none }
+.mv-prompt span { display: block; min-width: 0; font-size: 13px; line-height: 1.38 }
+.mv-prompt .mv-prompt-rest { display: inline }
+.mv-prompt span [lang] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #f0f0ec }
+.mv-prompt b { font-size: 12px; font-weight: 660 }
+.mv-story .mv-scene a.mv-prompt:is(:hover,:focus-visible) { background: #0e171c }
+.mv-input-viewer { position: fixed; inset: 0; margin: auto; width: min(96vw,1000px); max-height: 96dvh; padding: 0; background: #11191c; color: white; border: 0; border-radius: 13px; overscroll-behavior: contain }
+.mv-input-viewer::backdrop { background: #0d1116cf }
+.mv-input-viewer > div { padding: 8px 16px 16px }
+.mv-input-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 610; font-size: clamp(17px,2.1vw,22px); letter-spacing: -.042em; margin-bottom: 6px }
+.mv-input-heading button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50% }
+.mv-input-heading button:hover { background: #ffffff19 }
+.mv-input-viewer figure { position: relative; display: grid; place-items: center; border-radius: 6px; overflow: hidden; background: #070b0d }
+.mv-input-viewer figure img { width: 100%; height: min(58vw,58dvh,548px); object-fit: contain }
+#start-references .mv-input-viewer figure img,#start-video .mv-input-viewer figure img { height: min(92vw,64dvh,620px) }
+.mv-input-viewer figcaption { position: absolute; left: 10px; bottom: 10px; border-radius: 5px; padding: 4px 9px; color: white; background: #10191edb; font-size: 13px; font-weight: 570 }
+.mv-input-switch { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 13px; gap: 12px }
+.mv-input-switch button { background: #263237; border: 1px solid transparent }
+.mv-input-switch button[aria-pressed=true] { border-color: #faf4e5; color: #192323; background: #faf4e5 }
+.mv-features { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr)); gap: 24px }
+.mv-features:has(>a:nth-child(6)) { grid-template-columns: repeat(3,minmax(0,1fr)) }
+.mv-features a { font-weight: 570; padding-bottom: 16px; border-bottom: 1px solid var(--rule) }
+.mv-features a:hover { color: var(--bronze) }
+.mv-features strong { font-size: clamp(18px,1.8vw,27px); letter-spacing: -.038em }
+.mv-features img { margin-bottom: 12px }
+.mv-families { display: flex; gap: 10px 24px; flex-wrap: wrap; align-items: center; margin-top: 20px }
+@media (max-width: 970px) {
+  .mv-showcase { display: block }
+  .mv-tasks { display: flex; gap: 8px; margin-bottom: 16px }
+  .mv-tasks button { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; gap: 7px; font-size: clamp(11px,3vw,14px); border: none; padding: 4px 0; min-width: 0 }
+  .mv-tasks button:last-child { border: none }
+  .mv-tasks button b { display: block; letter-spacing: -.02em; line-height: 1.25; text-align: center; font-weight: 600 }
+  .mv-tasks button :is(span,svg:last-child) { display: none }
+  .mv-tasks button :is(img,svg:first-child) { width: 100%; aspect-ratio: 1.45 }
+}
+@media (max-width: 650px) {
+  .mv-scene .mv-inputs { top: 8px; left: 8px; max-width: calc(100% - 16px); gap: 2px }
+  .mv-inputs button,.mv-input-switch button { gap: 6px; padding: 5px 8px 5px 5px; font-size: 11.5px }
+  .mv-inputs img,.mv-input-switch img { width: 32px; height: 32px }
+  #start-image .mv-inputs img,#start-image .mv-input-switch img { width: 38px; height: 29px }
+  .mv-input-viewer > div { padding: 4px 10px 12px }
+  .mv-story .mv-scene a.mv-prompt { gap: 8px; width: min(92%,340px); padding: 7px 10px }
+  .mv-prompt span,.mv-prompt b { font-size: 11.5px; line-height: 1.32 }
+  .mv-prompt span [lang] { display: inline }
+  .mv-prompt span [lang]::after { content: "…" }
+  .mv-prompt .mv-prompt-rest { display: none }
+  .mv-prompt b { margin-right: .55em }
+  .mv-prompt > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+  .mv-character button { font-size: 12px }
+  .mv-home .mv-panel { padding-block: 36px }
+  .mv-section-bar { gap: 16px; margin-bottom: 18px }
+  .mv-section-bar .mv-actions { width: 100%; justify-content: space-between; gap: 8px }
+  .mv-section-bar .mv-actions .mv-inline { font-size: 12px; gap: 3px }
+  .mv-switch button { padding: 6px 9px; font-size: 12px }
+  .mv-story p { font-size: 15px }
+  .mv-story .mv-actions { gap: 8px 14px }
+  .mv-features:has(>a:nth-child(6)),.mv-features { grid-template-columns: 1fr 1fr; gap: 16px }
+}
+@media (max-width: 370px) { .mv-tasks button b { font-size: 10px } }

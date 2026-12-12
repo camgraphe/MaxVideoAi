@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readerCopy } from '../frontend/components/examples/example-reader-copy.ts';
 import { formatCurrentExamplePrice } from '../frontend/lib/current-example-price-display.ts';
 import { toGalleryCard } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-media.ts';
 import { buildExamplesGalleryData } from '../frontend/app/(localized)/[locale]/(marketing)/examples/_lib/examples-page-data.ts';
@@ -22,8 +23,15 @@ test('localized current example labels distinguish exact, reference and unavaila
   assert.equal(formatCurrentExamplePrice(exact, 'en'), 'Current price $1.41');
   assert.equal(formatCurrentExamplePrice(reference, 'en'), 'From $1.41 · Text to video · 5s · 1080p');
   assert.match(formatCurrentExamplePrice(reference, 'fr') ?? '', /^Dès 1,41.* · Texte vers vidéo · 5 s · 1080p$/);
-  assert.match(formatCurrentExamplePrice(reference, 'es') ?? '', /^Desde USD\s*1\.41 · Texto a vídeo · 5 s · 1080p$/);
+  assert.match(formatCurrentExamplePrice(reference, 'es') ?? '', /^Desde USD\s*1\.41 · Texto a video · 5 s · 1080p$/);
   assert.equal(formatCurrentExamplePrice({ kind: 'unavailable', modelId: null }, 'en'), null);
+});
+
+test('the Spanish reader and reference prices use the same Latin American spelling', () => {
+  const copy = readerCopy('es');
+  assert.equal(copy.priceBasis, 'Texto a video · Sin referencias');
+  assert.equal(copy.originalSettings, 'Ajustes del video original');
+  assert.doesNotMatch(Object.values(copy).join(' '), /vídeo/i);
 });
 
 test('model example card uses the current quote and never the paid historical amount', () => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { PayAsYouGoModelRow } from '../_lib/payg-page-data';
 
@@ -8,6 +8,7 @@ type Option = Pick<PayAsYouGoModelRow, 'id' | 'engineName' | 'priceCells'>;
 type Props = { options: Option[]; label: string; modelLabel: string; settingsLabel: string; amountLabel: string; wallet: string; prices: string };
 
 export function PayAsYouGoQuoteReceipt({ options, label, modelLabel, settingsLabel, amountLabel, wallet, prices }: Props) {
+  const labelId = useId();
   const first = options.find(row => row.priceCells.some(cell => cell.renderReady)) ?? options[0];
   const [model, setModel] = useState(first?.id);
   const [preset, setPreset] = useState(first?.priceCells.find(cell => cell.renderReady)?.presetId);
@@ -16,13 +17,13 @@ export function PayAsYouGoQuoteReceipt({ options, label, modelLabel, settingsLab
   if (!row || !cell) return null;
   const selectClass = 'block min-h-11 w-full appearance-none rounded-sm border-b border-[#b9ac99] bg-transparent py-1.5 pr-6 text-[#302a22] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#835021]';
   return (
-    <aside data-payg-receipt className="rounded-lg bg-[#e7e1d4] px-5 py-7 sm:px-8 sm:py-10">
+    <div role="group" aria-labelledby={labelId} data-payg-receipt className="rounded-lg bg-[#e7e1d4] px-5 py-7 sm:px-8 sm:py-10">
       <div className="mx-auto max-w-[360px] bg-[#fffdf6] p-5 text-[#302a22] shadow-[0_8px_22px_#4732171c] sm:p-7">
         <div className="flex items-center justify-between gap-2 border-b border-dashed border-[#b6ad9d] pb-4">
           <span className="font-semibold tracking-tight">MaxVideoAI</span>
           <span aria-hidden className="h-4 w-12 bg-[repeating-linear-gradient(90deg,#564d40_0_1px,transparent_1px_3px,#564d40_3px_5px,transparent_5px_7px)]" />
         </div>
-        <p className="my-4 font-mono text-xs uppercase leading-5 tracking-wider">{label}</p>
+        <p id={labelId} className="my-4 font-mono text-xs uppercase leading-5 tracking-wider">{label}</p>
         <label className="block text-xs">
           {modelLabel}
           <span className="relative block">
@@ -49,6 +50,6 @@ export function PayAsYouGoQuoteReceipt({ options, label, modelLabel, settingsLab
         <p className="mt-4 border-t border-dashed border-[#b6ad9d] pt-3 text-xs leading-5">{wallet}</p>
         <a href="#compare-price-per-model" className="inline-flex min-h-11 items-center text-xs font-semibold text-[#714521] underline underline-offset-4">{prices}</a>
       </div>
-    </aside>
+    </div>
   );
 }

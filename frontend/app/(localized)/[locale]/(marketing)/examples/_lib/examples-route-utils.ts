@@ -4,7 +4,7 @@ import { localePathnames, type AppLocale } from '@/i18n/locales';
 import { buildSlugMap } from '@/lib/i18nSlugs';
 import { SITE_BASE_URL } from '@/lib/metadataUrls';
 import { normalizeEngineId } from '@/lib/engine-alias';
-import { orderExamplesHubFamilyIds } from '@/lib/examples/familyOrder';
+import { CINEMA_EXAMPLE_FAMILIES, orderExamplesHubFamilyIds } from '@/lib/examples/familyOrder';
 import {
   getExampleFamilyDescriptor,
   getExampleFamilyCurrentModelSlugs,
@@ -87,7 +87,10 @@ const POSTER_PLACEHOLDERS: Record<string, string> = {
   '16:9': '/assets/frames/thumb-16x9.svg',
   '1:1': '/assets/frames/thumb-1x1.svg',
 };
-export const PREFERRED_ENGINE_ORDER = orderExamplesHubFamilyIds(getExampleFamilyIds());
+const defaultFamilyOrder = orderExamplesHubFamilyIds(getExampleFamilyIds());
+export const PREFERRED_ENGINE_ORDER = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3'
+  ? orderExamplesHubFamilyIds(defaultFamilyOrder, CINEMA_EXAMPLE_FAMILIES)
+  : defaultFamilyOrder;
 export const normalizeFilterId = (value: string) => value.trim().toLowerCase();
 
 export function getEngineAccentOutlineStyle(brandId?: string) {

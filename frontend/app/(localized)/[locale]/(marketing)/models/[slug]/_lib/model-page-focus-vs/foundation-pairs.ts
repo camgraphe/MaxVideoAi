@@ -127,24 +127,24 @@ export const FOUNDATION_FOCUS_VS_PAIRS: FocusVsPair[] = [
         title: 'Use Wan 2.5 when you want:',
         items: [
           'Native audio in the same render',
-          'Simple short beats at lower cost',
-          'Quick ideation with sound-led timing',
+          'Simple, short shots at a lower cost',
+          'Testing how the action follows a sound cue',
         ],
       },
       fr: {
         title: 'Utilisez Wan 2.5 quand vous voulez :',
         items: [
           'Audio natif dans le même rendu',
-          'Beats courts simples à moindre coût',
-          'Idéation rapide avec timing guidé par le son',
+          'Des plans courts et simples à moindre coût',
+          'Des essais pour caler le mouvement sur le son',
         ],
       },
       es: {
         title: 'Usa Wan 2.5 cuando quieras:',
         items: [
           'Audio nativo en el mismo render',
-          'Beats cortos simples a menor coste',
-          'Ideación rápida con timing guiado por el audio',
+          'Tomas cortas y sencillas a menor costo',
+          'Pruebas de ritmo a partir del sonido',
         ],
       },
     },

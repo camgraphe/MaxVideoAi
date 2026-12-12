@@ -59,7 +59,7 @@ test('examples name their real options without pretending to be the lowest price
   for (const [locale, expected] of [
     ['en', 'Generation example: 5 s · 768P · Text to video · Audio included'],
     ['fr', 'Exemple de génération: 5 s · 768P · Texte vers vidéo · Audio inclus'],
-    ['es', 'Ejemplo de generación: 5 s · 768P · Texto a vídeo · Audio incluido'],
+    ['es', 'Ejemplo de generación: 5 s · 768P · Texto a video · Audio incluido'],
   ] as const) assert.equal(formatModelPublicOffer(offer, locale).name, expected);
   const luma = engines.find((entry) => entry.id === 'luma-ray-3-2')!;
   const lumaOffer = resolveModelPublicOffer(luma, luma.engine)!;

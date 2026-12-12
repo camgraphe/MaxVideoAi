@@ -46,7 +46,7 @@ export function ModelCinematicPrompting({ viewModel: vm, presentation }: { viewM
   return <section id="prompting" className="cinema-prompting cinema-section"><div className="cinema-wrap">
     <header className="cinema-section-heading"><div><p className="cinema-eyebrow">{content.promptingLabel}</p><h2>{vm.section.title}</h2></div><p>{vm.section.intro}</p></header>
     <div className={asset || illustration ? 'cinema-prompt-lab' : undefined}>
-      {asset && (prompt || asset.editorialReview) ? <div className="cinema-prompt-proof"><ModelCinematicAsset asset={asset} ui={ui} plan={plan} compact details={videoDetails} />
+      {asset && (prompt || asset.editorialReview) ? <div className="cinema-prompt-proof"><ModelCinematicAsset heading="h3" asset={asset} ui={ui} plan={plan} compact details={videoDetails} />
         {prompt && !plan && !filmFrame && !asset.editorialReview ? <div className="cinema-prompt-reuse">
           {asset.creation ? <NextLink href={asset.creation.href} prefetch={false} className="cinema-button" data-analytics-event="cta_click" data-analytics-cta-name="reuse_example" data-analytics-cta-location="model_prompt_guide" data-analytics-target-family="workspace">{ui.reuse}<CinematicArrow /></NextLink> : null}
           <ModelDecisionCopyButton copyText={prompt} label={ui.copy} copiedLabel={ui.copied} analyticsLocation="model_prompt_guide" />
@@ -60,7 +60,7 @@ export function ModelCinematicPrompting({ viewModel: vm, presentation }: { viewM
             <Image src={illustration.url} width={illustration.width} height={illustration.height} alt={illustration.alt}
               loading="lazy" sizes="(min-width: 900px) 48vw, 90vw" />
           </div>
-          <figcaption><h4>{draft.title}</h4><p>{illustration.credit}</p></figcaption>
+          <figcaption><h3>{draft.title}</h3><p>{illustration.credit}</p></figcaption>
         </figure>
         <ModelCinematicVideoPrompt title={draft.title} triggerLabel={draft.promptLabel} prompt={draft.prompt}
           note={draft.notes.join(' ')} imageDetailsLabel={ui.sourcePrompt}

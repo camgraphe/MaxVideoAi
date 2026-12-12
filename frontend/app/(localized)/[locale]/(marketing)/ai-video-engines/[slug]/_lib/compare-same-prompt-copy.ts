@@ -19,7 +19,7 @@ const exampleNotes = [
       },
       es: {
         title: 'Una comedia sobre el tiempo en 15 segundos',
-        observation: 'A los 4,2 s, llueve en ambos vídeos. Seedance 2.0 muestra la reacción en un encuadre cercano. Fast mantiene un plano general en el que se ve el porche.',
+        observation: 'A los 4,2 s, llueve en ambos videos. Seedance 2.0 muestra la reacción en un encuadre cercano. Fast mantiene un plano general en el que se ve el porche.',
       },
     },
   },
@@ -39,7 +39,7 @@ const exampleNotes = [
       },
       es: {
         title: 'Un selfie hablando a cámara en 9:16',
-        observation: 'Los dos vídeos empiezan con un encuadre de selfie. Veo Fast sitúa a su presentadora junto a una ventana. Veo Lite muestra una estantería detrás de su presentador.',
+        observation: 'Los dos videos empiezan con un encuadre de selfie. Veo Fast sitúa a su presentadora junto a una ventana. Veo Lite muestra una estantería detrás de su presentador.',
       },
     },
   },
@@ -78,11 +78,11 @@ export const samePromptText = {
   },
   es: {
     heading: 'Mismo prompt, dos resultados',
-    intro: 'Los dos resultados comparten el mismo prompt registrado. Los ajustes conocidos se indican debajo de cada vídeo.',
+    intro: 'Los dos resultados comparten el mismo prompt registrado. Los ajustes conocidos se indican debajo de cada video.',
     prompt: 'Prompt original',
     render: 'Resultado',
     link: 'Enlace a este ejemplo',
-    source: 'Vídeo y detalles de la fuente',
+    source: 'Video y detalles de la fuente',
     generated: 'Generado el',
     requested: 'solicitado',
     audio: 'Con audio',

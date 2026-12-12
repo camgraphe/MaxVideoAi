@@ -172,10 +172,11 @@ export function ExamplesPageView({
   totalPages,
   usesCurrentAndSupportedBlocks,
 }: ExamplesPageViewProps) {
+  const illustrated = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3';
   const hubSubtitle = locale === 'fr'
     ? 'Explorez les vidéos. Retrouvez leur prompt. Créez la vôtre.'
     : locale === 'es'
-      ? 'Explora los vídeos. Copia el prompt. Crea tu versión.'
+      ? 'Explora los videos. Copia el prompt. Crea tu versión.'
       : 'Explore the videos. Find the prompt. Create your own.';
 
   return (
@@ -195,10 +196,10 @@ export function ExamplesPageView({
           engineFilterOptions.length ? 'pb-[var(--section-padding-y)] pt-4 sm:pt-6' : 'section'
         )}
       >
-        <div className="space-y-6 sm:space-y-8">
+        <div className={clsx("space-y-6 sm:space-y-8", illustrated && styles.collection)}>
           <ExamplesIntroHero
             heroLead={heroLead}
-            heroSubtitle={isModelLanding ? heroSubtitle : hubSubtitle}
+            heroSubtitle={isModelLanding || illustrated ? heroSubtitle : hubSubtitle}
             heroTitle={heroTitle}
             heroLink={isModelLanding ? heroLink : undefined}
           />
@@ -245,37 +246,47 @@ export function ExamplesPageView({
               </div>
             ) : null}
 
-            {isModelLanding && heroBody && modelLandingLabel ? (
-              <ExamplesFamilyIntro body={heroBody} label={modelLandingLabel} locale={locale} title={modelLandingGuideTitle} />
-            ) : null}
+            {isModelLanding ? (
+              <div className={styles.guide}>
+                <div className={styles.guideText}>
+                  {heroBody && modelLandingLabel ? (
+                    <ExamplesFamilyIntro body={heroBody} label={modelLandingLabel} locale={locale} title={modelLandingGuideTitle} />
+                  ) : null}
 
-            {isModelLanding && currentPage === 1 && sort === 'playlist' ? (
-              <ExamplesPromptStarters locale={locale} starters={promptStarters} />
-            ) : null}
-
-            <ExamplesModelLinksSection
-              currentModelPagesLabel={currentModelPagesLabel}
-              galleryExamples={initialExamples}
-              isModelLanding={isModelLanding}
-              locale={locale}
-              modelLinks={modelLinks}
-              modelPagesLabel={modelPagesLabel}
-              pricingLinkLabel={pricingLinkLabel}
-              pricingPath={pricingPath}
-              primaryModelLinks={primaryModelLinks}
-              selectedEngine={selectedEngine}
-              supportedOlderModelLinks={supportedOlderModelLinks}
-              supportedOlderVersionLabel={supportedOlderVersionLabel}
-              usesCurrentAndSupportedBlocks={usesCurrentAndSupportedBlocks}
-            />
-
-            {!isModelLanding || modelLandingSummary ? (
-              <ExamplesSummarySection longDescription={longDescription} modelLandingSummary={modelLandingSummary} />
+                  {currentPage === 1 && sort === 'playlist' ? (
+                    <ExamplesPromptStarters locale={locale} starters={promptStarters} />
+                  ) : null}
+                  {modelLandingSummary ? (
+                    <ExamplesSummarySection longDescription={longDescription} modelLandingSummary={modelLandingSummary} />
+                  ) : null}
+                </div>
+                <ExamplesModelLinksSection
+                  currentModelPagesLabel={currentModelPagesLabel}
+                  galleryExamples={initialExamples}
+                  isModelLanding={isModelLanding}
+                  locale={locale}
+                  modelLinks={modelLinks}
+                  modelPagesLabel={modelPagesLabel}
+                  pricingLinkLabel={pricingLinkLabel}
+                  pricingPath={pricingPath}
+                  primaryModelLinks={primaryModelLinks}
+                  selectedEngine={selectedEngine}
+                  supportedOlderModelLinks={supportedOlderModelLinks}
+                  supportedOlderVersionLabel={supportedOlderVersionLabel}
+                  usesCurrentAndSupportedBlocks={usesCurrentAndSupportedBlocks}
+                />
+              </div>
+            ) : !illustrated ? (
+              <ExamplesSummarySection longDescription={longDescription} />
             ) : null}
 
             <ExamplesModelLandingCardsSection sections={modelLandingSections} />
 
-            <ExamplesNextStepsSection locale={locale} nextStepLinks={nextStepLinks} />
+            <ExamplesNextStepsSection
+              locale={locale}
+              nextStepLinks={nextStepLinks}
+              intro={isModelLanding ? undefined : longDescription}
+            />
 
             <ExamplesFaqSection faqBlock={faqBlock} />
           </div>

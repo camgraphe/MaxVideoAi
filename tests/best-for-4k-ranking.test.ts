@@ -28,9 +28,9 @@ function createPick(slug: string): RankedPick {
   };
 }
 
-test('4K selection leads with the reference-capable Omni variant and keeps distinct workflows', () => {
+test('4K selection leads with timed Kling 4.0 shots and native Seedance 2.5 Draft finishing and keeps distinct workflows', () => {
   assert.ok(fourKEntry);
-  assert.deepEqual(fourKEntry.topPicks, ['kling-o3-4k', 'minimax-h3', 'veo-3-1', 'gemini-omni-flash', 'seedance-2-0']);
+  assert.deepEqual(fourKEntry.topPicks, ["kling-v4", "seedance-2-5", "minimax-h3", "veo-3-1", "kling-o3-4k", "seedance-2-0"]);
   assert.ok(getPublishedRelatedComparisons(fourKEntry, 'en').includes('minimax-h3-vs-veo-3-1'));
   for (const [locale, filePath] of Object.entries(localeContentPaths)) {
     const source = readFileSync(filePath, 'utf8');

@@ -153,10 +153,10 @@ function spanish(): IntegrationText {
   const copy = english();
   return {
     ...copy,
-    metaTitle: 'Automatiza vídeo IA con n8n y MaxVideoAI',
-    metaDescription: 'Ejecuta flujos seguros de vídeo IA con MaxVideoAI y MCP Client determinista en despliegues n8n self-hosted probados.',
-    eyebrow: 'AUTOMATIZACIÓN DE VÍDEO IA N8N',
-    heroTitle: 'Diseña flujos repetibles de vídeo IA en n8n con MaxVideoAI',
+    metaTitle: 'Automatiza la creación de videos con IA en n8n | MaxVideoAI',
+    metaDescription: 'Conecta MaxVideoAI a tu propia instancia de n8n con MCP Client. Prepara una solicitud de video, revisa el precio y pide aprobación antes de generar.',
+    eyebrow: 'AUTOMATIZACIÓN CON N8N',
+    heroTitle: 'Crea videos con IA en n8n y MaxVideoAI',
     heroIntro: 'La ruta compatible usa nodos MCP Client deterministas en n8n self-hosted 2.38.7. Conecta tu cuenta MaxVideoAI con una credencial OAuth configurada en n8n.',
     unavailable: 'La ruta MCP Client determinista self-hosted está disponible con aprobación explícita antes de confirmar. n8n Cloud y la invocación de agentes mediante MCP Client Tool quedan fuera del alcance compatible.',
     setupLabel: 'Conectar n8n self-hosted',

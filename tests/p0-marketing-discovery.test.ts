@@ -449,50 +449,61 @@ test('published current discovery contains all seven P0 cards before legacy and 
   }
 });
 
-test('published P0 cards enter curated picks without creating unauthored comparison links', () => {
-  const cards = P0_IDS.map((id) => ({
-    id,
-    label: id,
-    href: { pathname: '/models/[slug]', params: { slug: id } },
-    overallScore: null,
-  })) as unknown as ModelGalleryCard[];
-  const decision = buildModelsCatalogDecisionData({ activeLocale: 'en', cards });
+for (const edition of ['classic', 'v3'] as const) {
+  test(`published P0 cards enter ${edition} curated picks without creating unauthored comparison links`, () => {
+    const prior = process.env.MAXVIDEOAI_PUBLIC_PAGES;
+    try {
+      process.env.MAXVIDEOAI_PUBLIC_PAGES = edition;
+      // Of the P0 fixture models, only Wan 3 is in the new five-model selection.
+      const featured = edition === 'v3' ? ['wan-3'] : [];
+      const cards = P0_IDS.map((id) => ({
+        id,
+        label: id,
+        href: { pathname: '/models/[slug]', params: { slug: id } },
+        overallScore: null,
+      })) as unknown as ModelGalleryCard[];
+      const decision = buildModelsCatalogDecisionData({ activeLocale: 'en', cards });
 
-  assert.deepEqual(
-    decision.topPicks.map(({ id }) => id),
-    ['ltx-2-5-pro', 'wan-3-prime', 'grok-imagine-video-1-5'],
-  );
-  assert.deepEqual(
-    decision.recommendedCards.map(({ id }) => id),
-    P0_IDS,
-  );
-  assert.deepEqual(decision.popularComparisons, []);
+      assert.deepEqual(
+        decision.topPicks.map(({ id }) => id),
+        [...featured, 'ltx-2-5-pro', 'wan-3-prime', 'grok-imagine-video-1-5'],
+      );
+      assert.deepEqual(
+        decision.recommendedCards.map(({ id }) => id),
+        P0_IDS,
+      );
+      assert.deepEqual(decision.popularComparisons, []);
 
-  const withMax = buildModelsCatalogDecisionData({
-    activeLocale: 'en',
-    cards: [...cards, {
-      id: 'flux-3-max',
-      label: 'FLUX 3 Max',
-      href: { pathname: '/models/[slug]', params: { slug: 'flux-3-max' } },
-      overallScore: null,
-    } as ModelGalleryCard],
+      const withMax = buildModelsCatalogDecisionData({
+        activeLocale: 'en',
+        cards: [...cards, {
+          id: 'flux-3-max',
+          label: 'FLUX 3 Max',
+          href: { pathname: '/models/[slug]', params: { slug: 'flux-3-max' } },
+          overallScore: null,
+        } as ModelGalleryCard],
+      });
+      assert.deepEqual(withMax.topPicks.map(({ id }) => id), [
+        ...featured, 'ltx-2-5-pro', 'wan-3-prime', 'flux-3-max', 'grok-imagine-video-1-5',
+      ]);
+      assert.deepEqual(withMax.recommendedCards.map(({ id }) => id), [
+        'wan-3', 'wan-3-prime', 'ltx-2-5-fast', 'ltx-2-5-pro',
+        'grok-imagine-video-1-5', 'flux-3-max', 'flux-3', 'flux-3-draft',
+      ]);
+      assert.deepEqual(withMax.popularComparisons, [{
+        label: 'FLUX 3 Max vs FLUX 3',
+        href: {
+          pathname: '/ai-video-engines/[slug]',
+          params: { slug: 'flux-3-vs-flux-3-max' },
+          query: { order: 'flux-3-max' },
+        },
+      }]);
+    } finally {
+      if (prior === undefined) delete process.env.MAXVIDEOAI_PUBLIC_PAGES;
+      else process.env.MAXVIDEOAI_PUBLIC_PAGES = prior;
+    }
   });
-  assert.deepEqual(withMax.topPicks.map(({ id }) => id), [
-    'ltx-2-5-pro', 'wan-3-prime', 'flux-3-max', 'grok-imagine-video-1-5',
-  ]);
-  assert.deepEqual(withMax.recommendedCards.map(({ id }) => id), [
-    'wan-3', 'wan-3-prime', 'ltx-2-5-fast', 'ltx-2-5-pro',
-    'grok-imagine-video-1-5', 'flux-3-max', 'flux-3', 'flux-3-draft',
-  ]);
-  assert.deepEqual(withMax.popularComparisons, [{
-    label: 'FLUX 3 Max vs FLUX 3',
-    href: {
-      pathname: '/ai-video-engines/[slug]',
-      params: { slug: 'flux-3-vs-flux-3-max' },
-      query: { order: 'flux-3-max' },
-    },
-  }]);
-});
+}
 
 test('family routing requires both publication and named accepted durable asset evidence', () => {
   const buildFamilies = (
@@ -722,7 +733,7 @@ test('Grok and FLUX have complete genuine EN FR ES family descriptors ready behi
   const markers = {
     en: [/text-to-video/i, /reference/i, /opening image/i, /extend/i],
     fr: [/texte-vers-vidéo/i, /référence/i, /image d’ouverture/i, /prolong/i],
-    es: [/texto a vídeo/i, /referencia/i, /imagen inicial/i, /ampli/i],
+    es: [/texto a video/i, /referencia/i, /imagen inicial/i, /ampli/i],
   } as const;
 
   const copyByFamily: Record<'grok' | 'flux', string[]> = { grok: [], flux: [] };

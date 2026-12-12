@@ -53,10 +53,10 @@ const es: Copy = {
   download: 'Descargar', addStudio: 'Usar en Studio', price: 'Precio', details: 'Detalles', newResult: 'Empezar otra creación',
   duration: 'Duración', seconds: 'segundos', segment: 'Elegir un fragmento', start: 'Inicio (segundos)', end: 'Fin (segundos)',
   segmentHint: 'Solo se usará este fragmento. Tu original se conserva intacto.',
-  photo: 'Foto', video: 'Vídeo', audio: 'Audio', voice: 'Crear una voz', language: 'Idioma', auto: 'Automático',
+  photo: 'Foto', video: 'Video', audio: 'Audio', voice: 'Crear una voz', language: 'Idioma', auto: 'Automático',
   transcript: 'Subtítulos', text: 'Texto', clean: 'Sencillo', activeWord: 'Palabra resaltada', contrast: 'Alto contraste', style: 'Estilo',
-  save: 'Guardar cambios', saved: 'Guardado', exportSrt: 'Descargar SRT', exportVtt: 'Descargar VTT', burn: 'Preparar exportación MP4', exportIncluded: 'Exportación MP4 incluida', exportStart: 'Crear el MP4', exportIncludedHint: 'Incluida con tu transcripción. Sin coste adicional.',
-  titles: { subtitles: 'Subtítulos', 'lip-sync': 'Lip Sync', 'product-photo-editor': 'Editor de fotos de producto', 'product-video-editor': 'Editor de vídeos de producto', 'motion-transfer': 'Motion Transfer', 'video-focus-fix': 'Corregir el enfoque' },
-  sourceLabels: { source: 'Tu archivo', audio: 'Grabación de voz', style: 'Imagen de ambiente (opcional)', motion: 'Vídeo del movimiento', mask: 'Máscara de detalles que conservar (opcional)' },
+  save: 'Guardar cambios', saved: 'Guardado', exportSrt: 'Descargar SRT', exportVtt: 'Descargar VTT', burn: 'Preparar exportación MP4', exportIncluded: 'Exportación MP4 incluida', exportStart: 'Crear el MP4', exportIncludedHint: 'Incluida con tu transcripción. Sin costo adicional.',
+  titles: { subtitles: 'Subtítulos', 'lip-sync': 'Lip Sync', 'product-photo-editor': 'Editor de fotos de producto', 'product-video-editor': 'Editor de videos de producto', 'motion-transfer': 'Motion Transfer', 'video-focus-fix': 'Corregir el enfoque' },
+  sourceLabels: { source: 'Tu archivo', audio: 'Grabación de voz', style: 'Imagen de ambiente (opcional)', motion: 'Video del movimiento', mask: 'Máscara de detalles que conservar (opcional)' },
 };
 export const creatorCopy = (locale: string): Copy => locale === 'fr' ? fr : locale === 'es' ? es : en;

@@ -6,7 +6,7 @@ import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { localizeMarketingNavHref, localizeMarketingPathname } from '@/lib/i18n/marketing-locale-switch';
-import { MarketingNavEntryContent } from '@/components/marketing/MarketingNavEntryContent';
+import { integrationLabel, MarketingNavEntryContent } from '@/components/marketing/MarketingNavEntryContent';
 import type { MarketingHeaderNavigation } from '@/config/public-marketing-navigation';
 
 type MarketingTranslate = <T = unknown>(key: string, fallback?: T) => T | undefined;
@@ -30,8 +30,8 @@ export function MarketingDesktopSectionLinks({ links, dropdowns, pathname, local
       {links.map(item => (
         <a key={item.key} href={localizeMarketingPathname(item.href, locale)} className="marketing-nav-trigger"
           aria-current={pathname === item.href ? 'page' : undefined}>
-          {t<string>(`nav.linkLabels.${item.key}`, item.key)}
-          {item.key === 'connect' ? <span className="marketing-mcp-tag">MCP</span> : null}
+          {dropdowns[item.key]?.triggerLabel ?? t<string>(`nav.linkLabels.${item.key}`, item.key)}
+          {item.key === 'connect' ? <span className="marketing-mcp-tag">{dropdowns[item.key]?.triggerLabel ? t('nav.badges.new', 'New') : 'MCP'}</span> : null}
           {dropdowns[item.key] ? <span aria-hidden="true" className="inline-block size-3" /> : null}
         </a>
       ))}
@@ -58,7 +58,7 @@ export const MarketingDesktopNav = memo(function MarketingDesktopNav({ desktopDr
   return <nav ref={navRef} aria-label={t('nav.primaryNavigation', 'Main navigation')} className="marketing-desktop-nav hidden lg:flex">
     {links.map(item => {
       const dropdown = dropdowns[item.key];
-      const label = t<string>(`nav.linkLabels.${item.key}`, item.key) ?? item.key;
+      const label = dropdown?.triggerLabel ?? t<string>(`nav.linkLabels.${item.key}`, item.key) ?? item.key;
       const active = pathname === item.href || pathname?.startsWith(`${item.href}/`) || dropdown?.items.some(entry => typeof entry.href === 'string' && (pathname === entry.href || pathname?.startsWith(`${entry.href}/`)));
       if (!dropdown) return <Link key={item.key} href={item.href} prefetch={false} className="marketing-nav-trigger" aria-current={active ? 'page' : undefined}>{label}</Link>;
       const isOpen = desktopDropdownOpen === item.key;
@@ -77,7 +77,7 @@ export const MarketingDesktopNav = memo(function MarketingDesktopNav({ desktopDr
         <button type="button" className={clsx('marketing-nav-trigger', active && 'is-active')} aria-expanded={isOpen} aria-controls={panelId}
           onClick={event => event.detail === 0 && isOpen ? onCloseDesktopDropdown(0) : onOpenDesktopDropdown(item.key)}
           onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); onOpenDesktopDropdown(item.key); } }}>
-          {label}{item.key === 'connect' ? <span className="marketing-mcp-tag">MCP</span> : null}<ChevronDown size={12} aria-hidden="true" />
+          {label}{item.key === 'connect' ? <span className="marketing-mcp-tag">{dropdowns[item.key]?.triggerLabel ? t('nav.badges.new', 'New') : 'MCP'}</span> : null}<ChevronDown size={12} aria-hidden="true" />
         </button>
         <div id={panelId} className="marketing-mega-menu" hidden={!isOpen}>
           <header className="marketing-mega-heading"><div><p>{t(`nav.dropdown.${item.key}.heading`, dropdown.heading)}</p><span>{t(`nav.dropdown.${item.key}.intro`, dropdown.intro)}</span></div>
@@ -86,7 +86,8 @@ export const MarketingDesktopNav = memo(function MarketingDesktopNav({ desktopDr
           <div className={clsx('marketing-mega-content', dropdown.sections?.length && 'has-aside')}>
             <div className={clsx('marketing-mega-links', twoColumns && 'two-columns')}>
               {dropdown.items.map(entry => {
-                const entryLabel = t<string>(`nav.dropdown.${item.key}.items.${entry.key}`, entry.label) ?? entry.label;
+                const translated = t<string>(`nav.dropdown.${item.key}.items.${entry.key}`, entry.label) ?? entry.label;
+                const entryLabel = dropdown.triggerLabel && entry.key === 'chatgpt' ? integrationLabel(translated, locale) : translated;
                 const badgeLabel = entry.badge ? t<string>(`nav.badges.${entry.badge}`, entry.badge) : undefined;
                 const description = entry.description ? t<string>(`nav.dropdown.${item.key}.descriptions.${entry.key}`, entry.description) : undefined;
                 return <Link key={entry.key} href={entry.href} prefetch={false} onClick={() => onCloseDesktopDropdown(0)} className={clsx('marketing-mega-link', entry.emphasized && 'marketing-menu-featured')}>

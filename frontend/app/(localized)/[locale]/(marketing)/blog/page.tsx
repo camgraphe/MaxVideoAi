@@ -10,30 +10,31 @@ import { buildSlugMap } from '@/lib/i18nSlugs';
 import { buildMetadataUrls } from '@/lib/metadataUrls';
 import { buildSeoMetadata } from '@/lib/seo/metadata';
 import { ObfuscatedEmailLink } from '@/components/marketing/ObfuscatedEmailLink';
+import { JournalTopics } from './_components/JournalTopics';
 
 const BLOG_SLUG_MAP = buildSlugMap('blog');
 const BLOG_META = {
   en: {
     title: 'AI Video Workflows & Model Guides | MaxVideoAI',
     description:
-      'Reference-first workflows, tool guides, model notes, and production learnings from teams building images and video with MaxVideoAI.',
+      'Learn to make AI videos from images, keep characters consistent and edit footage. Compare models and see how to budget for several takes.',
   },
   fr: {
-    title: 'Guides vidéo IA, modèles et workflows | MaxVideoAI',
+    title: 'Guides et tests de modèles de vidéo IA | MaxVideoAI',
     description:
-      'Workflows orientés référence, guides d’outils, notes sur les modèles et retours de production d’équipes qui créent images et vidéos avec MaxVideoAI.',
+      'Apprenez à animer une image, à garder le même personnage et à retoucher une vidéo par IA. Comparez les modèles et calculez le coût de plusieurs prises.',
   },
   es: {
-    title: 'Guías de video IA, modelos y workflows | MaxVideoAI',
+    title: 'Guías de video con IA y pruebas de modelos | MaxVideoAI',
     description:
-      'Workflows basados en referencias, guías de herramientas, notas sobre modelos y aprendizajes de producción de equipos que crean imágenes y video con MaxVideoAI.',
+      'Aprende a animar una imagen, mantener el mismo personaje y editar videos con IA. Compara modelos y calcula el costo de varias tomas.',
   },
 } satisfies Record<AppLocale, { title: string; description: string }>;
 
 export const revalidate = 600;
 
 function getCanonicalBlogSlug(post: Pick<ContentEntry, 'slug' | 'canonicalSlug' | 'lang'>) {
-  return post.canonicalSlug ?? (post.lang === 'en' ? post.slug : post.slug);
+  return post.canonicalSlug ?? post.slug;
 }
 
 async function getBlogPosts(locale: AppLocale) {
@@ -144,7 +145,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: AppLoc
     description: metaCopy.description,
     hreflangGroup: 'blog',
     slugMap: BLOG_SLUG_MAP,
-    imageAlt: 'Blog overview.',
+    imageAlt: metaCopy.title,
   });
 }
 
@@ -154,6 +155,8 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: A
   const posts = await getBlogPosts(locale);
   const { dictionary } = await resolveDictionary({ locale });
   const content = dictionary.blog;
+  const illustrated = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3';
+  const FeaturedHeading = illustrated ? 'h2' : 'h3';
   const faq = content.faq ?? DEFAULT_BLOG_FAQ;
   const metadataUrls = buildMetadataUrls(locale, BLOG_SLUG_MAP, { englishPath: '/blog' });
   const baseReadMore = content.cta ?? 'Read more';
@@ -164,16 +167,20 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: A
   };
   const formatReadMoreLabel = (title: string) => `${baseReadMore} — ${title}`;
 
+  const englishBlog = buildMetadataUrls('en', BLOG_SLUG_MAP, { englishPath: '/blog' }).canonical;
   const articleListSchema = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    itemListElement: posts.map((post, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      url: `${metadataUrls.canonical}/${post.slug}`,
-      name: post.title,
-      description: post.description,
-    })),
+    itemListElement: posts.map((post, index) => {
+      const link = getBlogLinkProps(locale, post);
+      return {
+        '@type': 'ListItem',
+        position: index + 1,
+        url: `${link.locale === 'en' ? englishBlog : metadataUrls.canonical}/${link.href.params.slug}`,
+        name: post.title,
+        description: post.description,
+      };
+    }),
   };
 
   if (posts.length === 0) {
@@ -216,7 +223,7 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: A
           </div>
         </header>
 
-        {(content.intro?.cards?.length ?? 0) > 0 ? (
+        {!illustrated && (content.intro?.cards?.length ?? 0) > 0 ? (
           <section className="container-page max-w-6xl">
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {(content.intro?.cards ?? []).map((card) => (
@@ -232,22 +239,21 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: A
           </section>
         ) : null}
 
-        <section className="container-page max-w-6xl stack-gap">
-          <div className="flex flex-wrap items-end justify-between gap-3">
+        <section className="container-page max-w-6xl stack-gap journal-feature">
+          {!illustrated ? (
             <div>
               <p className="text-xs font-semibold uppercase tracking-micro text-brand">{featuredCopy.eyebrow}</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">
                 {featuredCopy.title}
               </h2>
             </div>
-          </div>
-
+          ) : null}
           <article className="group overflow-hidden rounded-[8px] border border-hairline bg-white shadow-[0_18px_54px_rgba(33,49,78,0.06)] transition hover:-translate-y-1 hover:shadow-float dark:bg-white/[0.055]">
             <div className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-stretch">
               <div className="relative min-h-[280px] overflow-hidden bg-bg sm:min-h-[360px]">
                 <Image
                   src={normalizeImageSrc(featured.image)}
-                  alt={featured.title}
+                  alt={illustrated ? '' : featured.title}
                   fill
                   priority
                   fetchPriority="high"
@@ -260,38 +266,41 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: A
                 <div className="stack-gap">
                   <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-micro">
                     <span className="rounded-pill bg-surface-2 px-3 py-1 font-semibold text-brand">
+                      {illustrated ? `${featuredCopy.eyebrow} · ` : null}
                       {new Date(featured.date).toLocaleDateString(localeDateMap[locale], {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',
                       })}
                     </span>
-                    {featured.keywords?.slice(0, 2).map((keyword) => (
+                    {!illustrated && featured.keywords?.slice(0, 2).map((keyword) => (
                       <span key={keyword} className="rounded-pill bg-bg px-3 py-1 font-semibold text-text-muted">
                         {keyword}
                       </span>
                     ))}
                   </div>
                   <div className="stack-gap-sm">
-                    <h3 className="text-2xl font-semibold text-text-primary sm:text-3xl">
+                    <FeaturedHeading className="text-2xl font-semibold text-text-primary sm:text-3xl">
                       <Link {...featuredLinkProps} className="transition hover:text-brandHover">
                         {featured.title}
                       </Link>
-                    </h3>
-                    <p className="text-base leading-relaxed text-text-secondary sm:text-lg">{featured.description}</p>
+                    </FeaturedHeading>
+                    <p className="text-base leading-relaxed text-text-secondary sm:text-lg">{illustrated && featured.lead ? featured.lead : featured.description}</p>
                   </div>
                 </div>
                 <Link
                   {...featuredLinkProps}
                   className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-link transition hover:text-link-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                 >
-                  {formatReadMoreLabel(featured.title)}
+                  {illustrated ? <>{baseReadMore}<span className="sr-only"> {featured.title}</span></> : formatReadMoreLabel(featured.title)}
                   <span aria-hidden>→</span>
                 </Link>
               </div>
             </div>
           </article>
         </section>
+
+        {illustrated && content.intro?.cards?.length ? <JournalTopics cards={content.intro.cards} /> : null}
 
         {rest.length > 0 ? (
           <section id="articles" className="container-page max-w-6xl scroll-mt-28 stack-gap">
@@ -315,7 +324,7 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: A
                     <div className="relative aspect-[16/10] overflow-hidden bg-bg">
                       <Image
                         src={normalizeImageSrc(post.image)}
-                        alt={post.title ?? 'MaxVideoAI blog cover'}
+                        alt={illustrated ? '' : post.title ?? 'MaxVideoAI blog cover'}
                         fill
                         loading="lazy"
                         decoding="async"
@@ -357,7 +366,7 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: A
           </section>
         ) : null}
 
-        <section className="container-page max-w-6xl">
+        <section className="container-page max-w-6xl journal-faq">
         <div className="rounded-[8px] border border-hairline bg-white p-8 shadow-[0_18px_54px_rgba(33,49,78,0.06)] dark:bg-white/[0.055] sm:p-10">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-micro text-brand">FAQ</p>

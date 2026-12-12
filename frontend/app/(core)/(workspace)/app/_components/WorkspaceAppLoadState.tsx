@@ -47,7 +47,7 @@ export function getWorkspaceAppLoadState({
 
   if (enginesError && engineCount === 0) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-bg text-state-warning">
+      <main className="flex flex-1 items-center justify-center bg-bg text-state-warning">
         {loadEnginesError}: {enginesError.message}
       </main>
     );
@@ -64,7 +64,7 @@ export function getWorkspaceAppLoadState({
     }
 
     return (
-      <main className="flex min-h-screen items-center justify-center bg-bg text-text-secondary">
+      <main className="flex flex-1 items-center justify-center bg-bg text-text-secondary">
         {noEnginesError}
       </main>
     );

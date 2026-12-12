@@ -16,7 +16,7 @@ export function BestForSceneCard({ slug, name, scene, locale, priority = false, 
   slug: string; name: string; scene: NonNullable<ExamplePreviewPick['example']>; locale: AppLocale; priority?: boolean; wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const href = buildVideoWatchPath(scene.id);
+  const href = scene.watchPath ?? buildVideoWatchPath(scene.id);
   return <article className="bf-scene">
     <a href={href} className="bf-scene-cover" aria-label={C.play[locale] + ': ' + scene.title}
       onClick={event => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); setOpen(true); } }}>
@@ -27,7 +27,7 @@ export function BestForSceneCard({ slug, name, scene, locale, priority = false, 
     </a>
     <div className="bf-scene-body">
       <Link href={{ pathname: '/models/[slug]', params: { slug } }} className="bf-model-credit">{name}<ArrowUpRight size={13} aria-hidden /></Link>
-      <h3>{scene.title}</h3>
+      <h3><a href={href}>{scene.title}</a></h3>
       <p>{scene.watchFor}</p>
       <a href={href} className="bf-text-link">{C.prompt[locale]}<ArrowUpRight size={15} aria-hidden /></a>
     </div>

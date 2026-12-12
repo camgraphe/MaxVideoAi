@@ -109,10 +109,10 @@ export function buildModelsOutcomeTiles({
         title: activeLocale === 'fr' ? 'Limites de références' : activeLocale === 'es' ? 'Límites de referencias' : 'Reference limits',
         description:
           activeLocale === 'fr'
-            ? 'Vérifiez combien d’images de référence chaque modèle accepte en edit.'
+            ? 'Vérifiez combien d’images de référence chaque modèle accepte pour une retouche.'
             : activeLocale === 'es'
-              ? 'Comprueba cuántas imágenes de referencia acepta cada modelo en edit.'
-              : 'Check how many reference images each model accepts for edit runs.',
+              ? 'Revisa cuántas imágenes de referencia admite cada modelo al editar una imagen.'
+              : 'Check how many reference images each model accepts for an edit.',
         engines: ['seedream', 'gpt-image-2-5-flare', 'nano-banana-2'],
         icon: Timer,
       },
@@ -120,10 +120,10 @@ export function buildModelsOutcomeTiles({
         title: activeLocale === 'fr' ? 'Prix par image' : activeLocale === 'es' ? 'Precio por imagen' : 'Per-image pricing',
         description:
           activeLocale === 'fr'
-            ? 'Comparez tests, finals et coûts annexes comme le grounding web.'
+            ? 'Comparez le prix des essais, des images finales et des options comme la recherche sur le Web.'
             : activeLocale === 'es'
-              ? 'Compara drafts, finales y costes extra como grounding web.'
-              : 'Compare draft, final, and add-on costs such as web grounding.',
+              ? 'Compara el costo de los borradores, las imágenes finales y las opciones como la búsqueda en la web.'
+              : 'Compare the cost of drafts, final images and options such as web search.',
         engines: ['seedream', 'gpt-image-2-5-flare', 'nano-banana-2'],
         icon: Wand2,
       },

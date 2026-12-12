@@ -25,7 +25,7 @@ export function VideoWatchShare({ watchUrl, locale = 'en' }: { watchUrl: string;
     share: 'Partager', link: 'Copier le lien', copied: 'Lien copié', url: 'Lien de la vidéo', on: 'Partager sur', email: 'Partager par e-mail',
     error: 'Impossible de copier automatiquement. Sélectionnez et copiez le lien ci-dessous.',
   } : locale.startsWith('es') ? {
-    share: 'Compartir', link: 'Copiar enlace', copied: 'Enlace copiado', url: 'Enlace del vídeo', on: 'Compartir en', email: 'Compartir por e-mail',
+    share: 'Compartir', link: 'Copiar enlace', copied: 'Enlace copiado', url: 'Enlace del video', on: 'Compartir en', email: 'Compartir por e-mail',
     error: 'No se pudo copiar automáticamente. Selecciona y copia el enlace de abajo.',
   } : {
     share: 'Share', link: 'Copy link', copied: 'Link copied', url: 'Video link', on: 'Share on', email: 'Share by e-mail',

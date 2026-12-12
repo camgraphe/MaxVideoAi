@@ -35,7 +35,7 @@ const COPY = {
   es: {
     label: 'Nota editorial de lanzamiento',
     section: 'Evaluaciones editoriales de lanzamiento',
-    method: 'La nota global se asigna durante la revisión de lanzamiento. Las notas por criterio se basan en los vídeos examinados.',
+    method: 'La nota global se asigna durante la revisión de lanzamiento. Las notas por criterio se basan en los videos examinados.',
     evidence: 'Criterios y fuentes',
     timing: 'Tiempos de las pruebas',
     reliability: 'Fiabilidad por medir',

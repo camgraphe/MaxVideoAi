@@ -17,9 +17,9 @@ const fr: typeof en = {
   strength: 'Intensité de la correction', normal: 'Normale', strong: 'Forte',
 };
 const es: typeof en = {
-  source: 'Plano que quieres corregir', shortClip: 'Elige un vídeo de al menos 1 segundo.', longClip: 'Elige un fragmento de entre 1 y 30 segundos.',
+  source: 'Plano que quieres corregir', shortClip: 'Elige un video de al menos 1 segundo.', longClip: 'Elige un fragmento de entre 1 y 30 segundos.',
   photoSource: 'Foto que quieres corregir', divider: 'Mover la separación del antes y el después',
-  clip: 'Fragmento seleccionado', editClip: 'Editar fragmento', whole: 'Usar el vídeo completo',
+  clip: 'Fragmento seleccionado', editClip: 'Editar fragmento', whole: 'Usar el video completo',
   excerptHint: 'El precio se calculará para el fragmento seleccionado.',
   unavailable: 'La corrección de enfoque no está disponible temporalmente.',
   before: 'Antes · Original', after: 'Después · Corregido', compare: 'Antes / después',

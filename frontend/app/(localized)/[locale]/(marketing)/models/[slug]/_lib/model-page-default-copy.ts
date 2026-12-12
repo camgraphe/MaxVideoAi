@@ -1,28 +1,28 @@
 import type { AppLocale } from '@/i18n/locales';
 
 export const DEFAULT_VIDEO_TROUBLESHOOTING = [
-  'Feels random / inconsistent → simplify to: subject + action + camera + lighting. Re-run 2–3 takes.',
-  'Motion looks weird → reduce movement: one camera move, slower action, fewer props.',
-  'Subject drifts off-brand → specify the palette and lighting; use a reference image when the selected mode supports it.',
-  'Text looks wrong → avoid readable signage, tiny UI, micro labels. Keep text off-screen.',
-  'Dialogue drifts → keep lines short and punchy; avoid long monologues.',
+  'If results vary too much, describe one subject, one action, the camera position and the light. Change one detail at a time.',
+  'If the motion looks unnatural, slow down the action and ask for a single camera move. Remove unnecessary props.',
+  'If the colors change between shots, specify the palette and lighting. Add a reference image if the model accepts one.',
+  'If letters are distorted, leave room in the frame and add the exact wording during editing.',
+  'If the dialogue falls out of sync, shorten the line and leave a pause before the next speaker.',
 ];
 
 export const DEFAULT_VIDEO_TROUBLESHOOTING_BY_LOCALE: Record<AppLocale, string[]> = {
   en: DEFAULT_VIDEO_TROUBLESHOOTING,
   fr: [
-    'Résultat aléatoire / incohérent → simplifiez : sujet + action + caméra + lumière. Relancez 2–3 variantes.',
-    'Mouvement étrange → réduisez le mouvement : un seul move caméra, action plus lente, moins d’accessoires.',
-    'Le sujet dérive de la marque → précisez la palette et la lumière ; utilisez une image de référence si le mode choisi le permet.',
-    'Texte incorrect → évitez la signalétique lisible, les micro‑labels, les petits UI. Gardez le texte hors champ.',
-    'Dialogue instable → gardez les répliques courtes et percutantes; évitez les longs monologues.',
+    'Si les résultats varient trop, décrivez un sujet, une action, la position de la caméra et la lumière. Changez un seul détail à la fois.',
+    'Si le mouvement manque de naturel, ralentissez l’action et demandez un seul mouvement de caméra. Retirez les accessoires inutiles.',
+    'Si les couleurs changent d’un plan à l’autre, précisez la palette et l’éclairage. Ajoutez une image de référence si le modèle le permet.',
+    'Si les lettres sont déformées, gardez de la place dans le cadre et ajoutez le texte au montage.',
+    'Si le dialogue se décale, raccourcissez la réplique et prévoyez une pause avant la réponse.',
   ],
   es: [
-    'Se siente aleatorio / inconsistente → simplifica: sujeto + acción + cámara + iluminación. Repite 2–3 tomas.',
-    'El movimiento se ve raro → reduce el movimiento: un solo movimiento de cámara, acción más lenta, menos props.',
-    'El sujeto se sale de la marca → especifica la paleta y la iluminación; usa una imagen de referencia si el modo elegido lo permite.',
-    'El texto sale mal → evita señalética legible, UI pequeño, micro‑labels. Mantén el texto fuera de plano.',
-    'El diálogo deriva → mantén líneas cortas y directas; evita monólogos largos.',
+    'Si los resultados varían demasiado, describe un sujeto, una acción, la posición de la cámara y la luz. Cambia un solo detalle a la vez.',
+    'Si el movimiento se ve poco natural, reduce la velocidad de la acción y pide un solo movimiento de cámara. Quita los objetos innecesarios.',
+    'Si los colores cambian entre tomas, especifica la paleta y la iluminación. Agrega una imagen de referencia si el modelo lo permite.',
+    'Si las letras se deforman, deja espacio en el encuadre y agrega el texto al editar el video.',
+    'Si el diálogo pierde sincronía, acorta la frase y deja una pausa antes de la respuesta.',
   ],
 };
 

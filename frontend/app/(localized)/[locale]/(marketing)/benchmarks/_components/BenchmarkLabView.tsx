@@ -11,6 +11,7 @@ import { BenchmarkLatencySection } from './BenchmarkLatencySection';
 import { BenchmarkMethodologySection } from './BenchmarkMethodologySection';
 import { BenchmarkScoreTable } from './BenchmarkScoreTable';
 import { BenchmarkSpecsTable } from './BenchmarkSpecsTable';
+import { BenchmarkOpening } from './BenchmarkOpening';
 import { BenchmarkEditorialOwnership } from './BenchmarkEditorialOwnership';
 
 type BenchmarkLabViewProps = {
@@ -33,7 +34,10 @@ export function BenchmarkLabView({ copy, data, editorialProfile, locale }: Bench
   ];
 
   return (
-    <div className="overflow-x-clip bg-bg text-text-primary">
+    <div className="benchmark-lab overflow-x-clip bg-bg text-text-primary">
+      {process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3' ? (
+        <BenchmarkOpening copy={copy} locale={locale} data={data} editorialProfile={editorialProfile} />
+      ) : (
       <header className="relative isolate overflow-hidden border-b border-hairline px-4 py-16 sm:px-8 sm:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_0%,color-mix(in_srgb,var(--accent)_14%,transparent),transparent_55%)]" />
         <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 -z-10 h-px w-[min(720px,80vw)] -translate-x-1/2 bg-gradient-to-r from-transparent via-brand/45 to-transparent" />
@@ -54,7 +58,7 @@ export function BenchmarkLabView({ copy, data, editorialProfile, locale }: Bench
             profile={editorialProfile}
           />
         </div>
-      </header>
+      </header>)}
 
       <div className="sticky top-[var(--header-height)] z-20 border-b border-hairline bg-bg/90 backdrop-blur">
         <nav aria-label={copy.hero.eyebrow} className="container-page max-w-[1240px] overflow-x-auto overscroll-x-contain">
@@ -78,7 +82,7 @@ export function BenchmarkLabView({ copy, data, editorialProfile, locale }: Bench
       </div>
 
       <div className="container-page max-w-[1240px] space-y-16 py-10 sm:space-y-24 sm:py-16">
-        <section aria-label={copy.hero.proof} className="grid gap-3 md:grid-cols-3">
+        <section aria-label={copy.hero.proof} className="lab-evidence grid gap-3 md:grid-cols-3">
           <article className="flex min-h-[170px] flex-col rounded-[22px] border border-hairline bg-surface/75 p-5 shadow-sm sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <span className="grid h-10 w-10 place-items-center rounded-xl border border-hairline bg-bg text-brand"><UIIcon icon={Gauge} size={19} /></span>

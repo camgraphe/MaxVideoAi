@@ -5,7 +5,7 @@
       "href": "/pay-as-you-go-ai-video-generator",
       "label": "How credits work"
     },
-    "decisionSummary": "This compares Omni Flash 1.2 with standard Veo 3.1. Both offer 4K and native audio; choose Omni when you need to edit a source clip or work with more image references.",
+    "decisionSummary": "Omni Flash 1.2 and standard Veo 3.1 both offer 4K and native audio. Choose Omni to edit an existing clip or use more reference images. Choose Veo to extend a Veo clip.",
     "meta": {
       "title": "Gemini Omni Flash 1.2 vs Veo 3.1: Editing, Audio & Specs",
       "description": "Compare Gemini Omni Flash 1.2 and Veo 3.1 for 4K video, editing, references, audio, controls and price.",
@@ -13,7 +13,7 @@
     },
     "quickVerdict": {
       "title": "Choose by the next step in your project",
-      "body": "Omni supports source-video editing and up to 10 reference images. Veo 3.1 supports up to 3 reference images and first/last frames. Extending a Veo clip is different from editing its existing content. Compare the same duration, resolution and audio setting in the price table; 4K alone does not establish a quality winner."
+      "body": "Choose Omni for source-video editing or to combine up to 10 reference images. Veo 3.1 accepts up to 3 reference images and also lets you set the first and last frames. Extending a Veo clip adds footage after the original action. Compare prices at the same duration, resolution and audio setting, then watch the results. A 4K label alone tells you little about motion or detail."
     },
     "primaryLinksTitle": "Explore the models",
     "primaryLinks": [
@@ -41,7 +41,7 @@
       "items": [
         {
           "question": "What happened to Omni Flash 1.1 and its scores?",
-          "answer": "Omni Flash 1.2 replaces 1.1 for new renders on MaxVideoAI. Earlier 1.1 examples, prompts and editorial assessments remain historical evidence. The September 3, 2026 assessment is not a benchmark of 1.2; we have not assigned it to the new version."
+          "answer": "Omni Flash 1.2 replaces 1.1 for new videos on MaxVideoAI. The original examples, prompts and editorial scores still document the results of 1.1. The September 3, 2026 review does not apply to 1.2."
         }
       ]
     }
@@ -51,7 +51,7 @@
       "href": "/pay-as-you-go-ai-video-generator",
       "label": "Comment fonctionnent les crédits"
     },
-    "decisionSummary": "Ce comparatif oppose Omni Flash 1.2 à Veo 3.1 standard. Les deux proposent la 4K et un audio natif ; choisissez Omni pour modifier une vidéo source ou utiliser davantage d’images de référence.",
+    "decisionSummary": "Omni Flash 1.2 et Veo 3.1 standard proposent tous deux la 4K et le son natif. Privilégiez Omni pour modifier une vidéo ou utiliser davantage d’images de référence, et Veo pour prolonger un clip Veo.",
     "meta": {
       "title": "Gemini Omni Flash 1.2 vs Veo 3.1 : édition, audio et specs",
       "description": "Comparez Gemini Omni Flash 1.2 et Veo 3.1 sur la 4K, édition, références, audio, contrôles et prix.",
@@ -59,7 +59,7 @@
     },
     "quickVerdict": {
       "title": "Choisir selon la suite de votre projet",
-      "body": "Omni permet de modifier une vidéo source et accepte jusqu’à 10 images de référence. Veo 3.1 accepte jusqu’à 3 références et des images de début et de fin. Prolonger un clip Veo ne revient pas à modifier son contenu existant. Comparez les prix à durée, résolution et audio identiques ; la 4K seule ne désigne pas un gagnant en qualité."
+      "body": "Omni permet de retoucher une vidéo et accepte jusqu’à 10 images de référence. Veo 3.1 accepte jusqu’à 3 images de référence et permet aussi de définir les images de début et de fin. Prolonger un clip Veo ajoute une suite à l’action filmée. Comparez les prix à durée, résolution et son identiques. Pour juger la qualité, regardez le mouvement et les détails, même en 4K."
     },
     "primaryLinksTitle": "Explorer les modèles",
     "primaryLinks": [
@@ -87,7 +87,7 @@
       "items": [
         {
           "question": "Que deviennent Omni Flash 1.1 et ses notes ?",
-          "answer": "Omni Flash 1.2 remplace 1.1 pour les nouveaux rendus sur MaxVideoAI. Les exemples, prompts et évaluations éditoriales de 1.1 restent des éléments historiques. L’évaluation du 3 septembre 2026 ne mesure pas 1.2 ; nous ne l’attribuons pas à la nouvelle version."
+          "answer": "Omni Flash 1.2 remplace la version 1.1 pour les nouvelles vidéos sur MaxVideoAI. Les anciens exemples, prompts et notes documentent les résultats de la version 1.1. L’évaluation du 3 septembre 2026 ne s’applique pas à la version 1.2."
         }
       ]
     }
@@ -97,15 +97,15 @@
       "href": "/pay-as-you-go-ai-video-generator",
       "label": "Cómo funcionan los créditos"
     },
-    "decisionSummary": "Este comparativo enfrenta Omni Flash 1.2 con Veo 3.1 estándar. Ambos ofrecen 4K y audio nativo; elige Omni para editar un video de origen o trabajar con más imágenes de referencia.",
+    "decisionSummary": "Omni Flash 1.2 y Veo 3.1 estándar ofrecen 4K y audio nativo. Elige Omni para editar un video o usar más imágenes de referencia. Elige Veo para extender un video creado con Veo.",
     "meta": {
       "title": "Gemini Omni Flash 1.2 vs Veo 3.1: edición, audio y specs",
-      "description": "Compara Gemini Omni Flash 1.2 y Veo 3.1 en vídeo 4K, edición, referencias, audio, controles y precio.",
+      "description": "Compara Gemini Omni Flash 1.2 y Veo 3.1 en video 4K, edición, referencias, audio, controles y precio.",
       "titleBranding": "none"
     },
     "quickVerdict": {
       "title": "Elige según el siguiente paso de tu proyecto",
-      "body": "Omni permite editar un video de origen y admite hasta 10 imágenes de referencia. Veo 3.1 admite hasta 3 referencias y fotogramas inicial y final. Ampliar un clip Veo no equivale a editar su contenido existente. Compara precios con la misma duración, resolución y audio; el 4K por sí solo no determina qué modelo tiene mejor calidad."
+      "body": "Omni permite editar un video y acepta hasta 10 imágenes de referencia. Veo 3.1 admite hasta 3 imágenes de referencia y también permite definir los fotogramas inicial y final. Al extender un video de Veo, agregas una continuación a la escena original. Compara los precios con la misma duración, resolución y configuración de audio. Para evaluar la calidad, revisa el movimiento y los detalles incluso en 4K."
     },
     "primaryLinksTitle": "Explorar los modelos",
     "primaryLinks": [
@@ -118,7 +118,7 @@
         "label": "Veo 3.1"
       }
     ],
-    "heroIntro": "¿Ya tienes un clip que quieres cambiar o varias imágenes de referencia? Empieza con Omni Flash 1.2. Veo 3.1 también crea planos a partir de texto, imágenes o referencias y puede ampliar un clip Veo. Esta página compara Veo estándar; Fast y Lite tienen sus propios comparativos.",
+    "heroIntro": "Si ya tienes un video y quieres cambiar algo dentro de la escena, prueba Omni Flash 1.2. Veo 3.1 puede crear una toma a partir de texto, imágenes o referencias y extender un video creado con Veo. Aquí se compara la versión estándar de Veo. Fast y Lite tienen sus propias comparaciones.",
     "decisionLinks": [
       {
         "href": "/es/comparativa/gemini-omni-flash-vs-veo-3-1-fast",
@@ -132,8 +132,8 @@
     "faq": {
       "items": [
         {
-          "question": "¿Qué ocurre con Omni Flash 1.1 y sus notas?",
-          "answer": "Omni Flash 1.2 sustituye a 1.1 para los nuevos resultados en MaxVideoAI. Los ejemplos, prompts y valoraciones editoriales de 1.1 siguen siendo evidencia histórica. La evaluación del 3 de septiembre de 2026 no mide 1.2 y no se atribuye a la nueva versión."
+          "question": "¿Qué pasó con Omni Flash 1.1 y sus puntuaciones?",
+          "answer": "Omni Flash 1.2 reemplaza a la versión 1.1 para los nuevos videos en MaxVideoAI. Los ejemplos, prompts y puntuaciones editoriales anteriores corresponden a la versión 1.1. La evaluación del 3 de septiembre de 2026 no se aplica a la versión 1.2."
         }
       ]
     }

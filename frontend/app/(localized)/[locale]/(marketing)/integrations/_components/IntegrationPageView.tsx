@@ -10,6 +10,7 @@ import { getMcpClientActionConfig } from '@/lib/mcp-integration-registry';
 import type { McpCompatibilityClientEvidence } from '../../mcp/_lib/mcp-compatibility';
 import type { McpHostProof } from '../../mcp/_lib/mcp-host-proof';
 import type { IntegrationPageCopy } from '../_lib/integration-copy';
+import '@/components/marketing/mcp/chatgpt-plugin.css';
 import { IntegrationHeroSection } from './IntegrationHeroSection';
 import { IntegrationSetupSection } from './IntegrationSetupSection';
 import { IntegrationTroubleshootingSection } from './IntegrationTroubleshootingSection';
@@ -41,7 +42,7 @@ export function IntegrationPageView({
   const hasQuickSetup = Boolean(directoryHref || directHost);
   const setup = <IntegrationSetupSection compatibility={compatibility} copy={copy} locale={locale} advanced={hasQuickSetup} />;
   return (
-    <div className="mcp-redesign mcp-guide">
+    <div className="mcp-redesign mcp-guide" data-host={host}>
       <IntegrationHeroSection copy={copy} publication={publication} locale={locale} host={host} />
       {directoryClient && directoryHref ? <IntegrationDirectorySetup client={directoryClient} href={directoryHref} locale={locale} showPaidGeneration={showCreation} /> : null}
       {directHost && <IntegrationConnectorSetup host={directHost} locale={locale} commands={copy.setup.hostGuides[0].commands} />}

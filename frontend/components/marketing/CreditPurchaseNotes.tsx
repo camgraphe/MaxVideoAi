@@ -11,7 +11,7 @@ type CreditPurchaseNotesCopy = {
 export function CreditPurchaseNotes({ copy }: { copy: CreditPurchaseNotesCopy }) {
   const linkClass = 'inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline';
   return (
-    <aside className="mt-6 rounded-[8px] border border-hairline bg-bg p-5">
+    <div role="note" className="mt-6 rounded-[8px] border border-hairline bg-bg p-5">
       <h3 className="text-lg font-semibold text-text-primary">{copy.title}</h3>
       <dl className="mt-4 grid gap-5 md:grid-cols-3">
         {copy.items.map((item) => (
@@ -27,6 +27,6 @@ export function CreditPurchaseNotes({ copy }: { copy: CreditPurchaseNotesCopy })
         <Link href="/contact" className={linkClass}>{copy.links.support}</Link>
         <Link href="/studio" className={linkClass}>{copy.links.studio}</Link>
       </div>
-    </aside>
+    </div>
   );
 }

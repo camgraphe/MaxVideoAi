@@ -15,7 +15,7 @@ export function ModelCinematicWorkflowProofs({ presentation, workspaceHref }: { 
   const workflows = content.workflows;
   if (!workflows) return null;
   if (!media) throw new Error('Video workflows need reviewed model media');
-  return <section id="examples" className="cinema-workflow-proofs" aria-label={examples.title}>
+  return <section id="examples" className="cinema-workflow-proofs" aria-label={workflows.eyebrow}>
     {workflows.items.map(item => {
       const panel = examples.panels.find(panel => panel.id === item.id)!;
       const asset = assets.find(asset => asset.id === panel.assetIds[0])!;

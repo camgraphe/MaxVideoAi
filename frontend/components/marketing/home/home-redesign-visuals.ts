@@ -62,6 +62,15 @@ export const REFERENCE_WORKFLOW_VISUALS = [
 ] as const;
 
 export const HERO_VIDEO_ORDER = ['happywan', 'seedance-2-5', 'wan-3', 'kling-v4', 'minimax-h3'] as const;
+// Kept separate so the legacy reel and its first-paint image remain unchanged.
+export const CINEMA_OPENING = {
+  id: 'magi-2',
+  title: 'The Leap',
+  duration: 10,
+  watch: '/video/magi-2-the-leap',
+  videoSrc: 'https://media.maxvideoai.com/marketing-media/00233182-80e7-404e-bdc9-e6db3702f999/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe.mp4',
+} as const;
+
 export const HOME_HERO_IMAGE_URL = '/assets/home/home-hero-reference.webp';
 
 export const HERO_VIDEO_MODE_LABELS: Record<string, string> = {

@@ -1,0 +1,163 @@
+.mv-home {
+  --ink: #1d2220;
+  --paper: #fffdfa;
+  --sand: #f3f1ed;
+  --rule: #d7d2ca;
+  --bronze: #81512b;
+  --gutter: clamp(16px, 2.7vw, 36px);
+  --column: min(100% - var(--gutter) * 2, 1256px);
+  --edge: max(var(--gutter), (100% - 1256px) / 2);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.mv-home :is(h1,h2,h3,p,figure,dl) { margin: 0 }
+.mv-home :is(button,a,summary) { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+.mv-home :is(button,summary) { cursor: pointer }
+.mv-home :focus-visible { outline: 3px solid #649ad9; outline-offset: 3px }
+.mv-home :is(a,button) { transition: background-color .18s, color .18s, box-shadow .18s }
+.mv-home :is(section,[id]) { scroll-margin-top: 74px }
+.mv-home .mv-panel { padding: clamp(48px,5.3vw,80px) var(--edge) }
+.mv-home .mv-paper { background-color: var(--paper) }
+.mv-home .mv-sand { background-color: var(--sand) }
+.mv-home .mv-kicker { font-weight: 720; font-size: 11.5px; letter-spacing: .145em; line-height: 1.4; text-transform: uppercase; color: var(--bronze) }
+.mv-home .mv-heading { font-size: clamp(36px,4.2vw,64px); line-height: 1.04; letter-spacing: -.066em; font-weight: 610; text-wrap: balance }
+.mv-home .mv-kicker + .mv-heading { margin-top: 14px }
+.mv-home .mv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px }
+.mv-home .mv-action, .mv-home .mv-inline { display: inline-flex; gap: 10px; align-items: center; justify-content: center; min-height: 44px; font-size: 14px; font-weight: 680; letter-spacing: -.025em; line-height: 1.3; text-decoration: none }
+.mv-home .mv-action { padding: 11px 16px; border-radius: 8px; background: var(--ink); color: var(--paper); text-align: center }
+.mv-home .mv-action:hover { background: #39483e }
+.mv-home .mv-light { background: var(--paper); color: var(--ink) }
+.mv-home .mv-light:hover { background: #e7e6dc }
+.mv-home .mv-ghost { background: #07132125; border: 1px solid #fff8; color: var(--paper) }
+.mv-home .mv-ghost:hover { background: #ffffff20 }
+.mv-home .mv-under { text-decoration: underline; text-decoration-color: #9c9587; text-underline-offset: .32em; font-size: 14px; font-weight: 600 }
+.mv-home :is(.mv-under,.mv-inline):hover { color: var(--bronze); text-decoration-color: currentColor }
+.mv-home .mv-hero {
+  isolation: isolate; position: relative; overflow: clip; display: flex; flex-direction: column;
+  min-height: clamp(610px,55.8vw,860px); padding-top: 64px; margin-top: -65px;
+  background: linear-gradient(128deg,#070e17,#121b27 48%,#080e16); color: #fffdf8;
+}
+.mv-hero .mv-intro { width: var(--column); margin: auto; padding-block: 55px }
+.mv-hero .mv-kicker { color: inherit; letter-spacing: .13em; max-width: 46% }
+.mv-hero h1 { font-weight: 650; letter-spacing: -.082em; line-height: .985; font-size: clamp(58px,6.65vw,100px); margin-block: 18px 22px }
+.mv-hero h1 span { display: block }
+:lang(fr) .mv-hero h1, :lang(es) .mv-hero h1 { font-size: clamp(48px,5.25vw,80px); letter-spacing: -.071em }
+.mv-hero h1 + p { font-size: clamp(17px,1.52vw,22px); max-width: min(44%,26em); line-height: 1.5; letter-spacing: -.025em; font-weight: 475; color: #eff2f5 }
+.mv-hero .mv-actions { margin-top: 24px; gap: 12px }
+.mv-hero .mv-action { min-height: 50px; padding-inline: 20px }
+.mv-film, .mv-film :is(picture,img,canvas,video), .mv-film::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none }
+.mv-film { z-index: -1 }
+.mv-film::after { content: ''; background: linear-gradient(90deg,rgba(5,13,22,.86),rgba(4,12,22,.6) 32%,transparent 66%),linear-gradient(180deg,#040c16b0,transparent 21% 60%,#060f19e8 100%) }
+.mv-film[data-hold] :is(picture,img) { visibility: hidden }
+/* Give an approaching subject room beside the headline. Poster, video and the
+   outgoing frame use the same uncropped 16:9 area. Phones show the whole shot. */
+@media (min-width: 768px) {
+  .mv-film[data-framing="offset"] {
+    --frame-left: max(23%, 50% - 448px);
+    --frame-width: min(78vw, 1280px);
+    --frame-top: calc(50% - var(--frame-width) * .28125);
+    --night: #06101e;
+    background: var(--night);
+  }
+  .mv-film[data-framing="offset"] :is(img,canvas,video) {
+    inset: var(--frame-top) auto auto var(--frame-left);
+    width: var(--frame-width);
+    height: calc(var(--frame-width) * .5625);
+  }
+  .mv-film[data-framing="offset"]::after {
+    background:
+      linear-gradient(90deg, var(--night) var(--frame-left), #06101eaa calc(var(--frame-left) + 10%), transparent 58%,
+        transparent calc(var(--frame-left) + var(--frame-width) * .94), var(--night) calc(var(--frame-left) + var(--frame-width))),
+      linear-gradient(180deg, var(--night) var(--frame-top), transparent calc(var(--frame-top) + 13%),
+        transparent 60%, var(--night) calc(100% - var(--frame-top)));
+  }
+}
+.mv-shelf { display: grid; width: var(--column); margin: 0 auto; grid-template-columns: auto auto minmax(0,1fr); align-items: center; column-gap: 22px; border-top: 1px solid #ffffff50; padding: 11px 0 22px; line-height: 1.25; font-weight: 580 }
+.mv-film-actions { grid-column: 1/3; display: flex; align-items: center; gap: 24px; font-size: 12.5px }
+.mv-film-actions button, .mv-reel button, .mv-film-actions a, .mv-more { display: inline-flex; align-items: center; gap: 7px; color: inherit; min-height: 34px }
+.mv-film-actions svg { border-radius: 50%; padding: 6px; border: 1px solid #fff9; flex: none }
+.mv-film-actions button:first-child { min-width: 7em }
+.mv-shelf a:hover, .mv-film-actions button:hover { color: #ffdeb5 }
+.mv-reel { display: flex; gap: clamp(12px,1.55vw,24px) }
+.mv-reel button { position: relative; gap: 9px; font-size: clamp(15px,1.49vw,21px); letter-spacing: -.04em; font-weight: 650; opacity: .9; min-height: 38px }
+.mv-reel button:is(:hover,[aria-pressed=true]) { color: #fff6ea; opacity: 1 }
+.mv-reel img { width: 1.08em; height: 1.08em; object-fit: contain }
+.mv-reel button:last-child img { border-radius: 4px; outline: 1px solid #fff4 }
+.mv-progress,.mv-reel button[aria-pressed=true]::after { position: absolute; bottom: 0; inset-inline: 0; height: 1px; content: ''; background: #ffdfb8; transform-origin: left center; transition: transform .24s linear }
+.mv-reel button[aria-pressed=true]::after { opacity: .24 }
+.mv-more { justify-self: start; font-size: 13px; white-space: nowrap }
+.mv-estimate { grid-area: 1/3/3/4 }
+.mv-quote { --amount-size: clamp(32px,3.35vw,48px); display: grid; justify-content: flex-end; align-items: baseline; gap: 4px 10px; font-size: 14px; letter-spacing: -.02em }
+.mv-quote > span:nth-child(2) { white-space: nowrap }
+.mv-quote strong { font-size: var(--amount-size); line-height: 1.1; letter-spacing: -.075em; margin-left: 4px; font-variant-numeric: tabular-nums }
+.mv-quote span:nth-child(3) { text-align: end; font-size: 13px; color: #edf0f1; font-weight: 500 }
+.mv-quote b { font-weight: 620 }
+.mv-quote b::after { content: ' · ' }
+/* Reserve the price column while the server streams its estimate. French and
+   Spanish also display the currency code. Never use a fake price for sizing. */
+@media (min-width: 1080px) {
+  .mv-quote { grid-template-columns: minmax(0, 1fr) auto; text-align: end }
+  .mv-quote > span:first-child { align-self: center; text-wrap: balance }
+  .mv-quote > span:nth-child(2) { min-width: calc(3em + 2.8 * var(--amount-size)) }
+  .mv-quote:lang(fr) > span:nth-child(2) { min-width: calc(3.9em + 4.65 * var(--amount-size)) }
+  .mv-quote:lang(es) > span:nth-child(2) { min-width: calc(2.75em + 4.55 * var(--amount-size)) }
+  .mv-quote > span:nth-child(3) { grid-column: 1 / -1 }
+  .mv-quote[data-unavailable] strong { font-size: 1.4em; line-height: calc(1.1 * var(--amount-size)); letter-spacing: -.03em }
+}
+.marketing-site:has(.mv-hero)>header { transition: color .22s, background-color .22s, border-color .22s }
+.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) { background: transparent; border-color: transparent; color: #fffdf9; backdrop-filter: none }
+.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) :is(.marketing-nav-trigger, a[href^="/login"], .marketing-menu-invoker, a:has(img[alt*="MaxVideo"]), a:has(img[src*="logo-mark"]), [aria-haspopup="listbox"]) { color: inherit; background: transparent }
+.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) [data-analytics-cta-name=marketing_nav_start_app] { background: #fffdf8; color: #171d20 }
+@media (min-width: 768px) and (max-width: 1079px) {
+  .mv-shelf { column-gap: 12px }
+  .mv-quote { display: grid; gap: 3px; justify-items: end; font-size: 12px }
+  .mv-quote strong { font-size: 28px }
+  .mv-reel button { font-size: 14px; gap: 5px }
+  .mv-hero .mv-action { padding-inline: 13px }
+  .mv-hero .mv-intro { padding-block: 40px }
+  .mv-film :is(img,canvas,video) { object-position: 63% center }
+}
+/* Keep the model names on their own row on compact tablets. A late quote
+   must fit beside them even with the wider fallback font and a currency code. */
+@media (min-width: 768px) and (max-width: 899px) {
+  .mv-shelf { grid-template-columns: minmax(0,1fr) auto 28vw }
+  .mv-film-actions { grid-column: 1; gap: 8px }
+  .mv-more { grid-area: 1/2; justify-self: end }
+  .mv-reel { grid-area: 2/1/3/3; justify-content: space-between }
+}
+@media (max-width: 767px) {
+  .mv-home { --gutter: 16px }
+  .mv-home .mv-hero { min-height: 0 }
+  .mv-hero .mv-kicker { max-width: 100%; font-size: clamp(9px,2.4vw,11px) }
+  .mv-hero .mv-intro { padding-block: 24px 16px }
+  .mv-hero h1 { font-size: clamp(40px,12.3vw,64px); margin-block: 12px 14px }
+  :lang(fr) .mv-hero h1, :lang(es) .mv-hero h1 { font-size: clamp(32px,10.3vw,58px) }
+  .mv-hero h1 + p { max-width: 33em; font-size: 15px; line-height: 1.48 }
+  .mv-hero .mv-action { min-height: 44px; padding: 9px clamp(8px,4vw,16px); font-size: clamp(12px,3.5vw,14px); gap: 6px }
+  .mv-hero .mv-actions { gap: 8px; margin-top: 18px }
+  .mv-film { position: relative; inset: auto; aspect-ratio: 16/9; height: auto }
+  .mv-film::after { display: none }
+  .mv-shelf { padding: 7px 0 16px; border: 0; grid-template-columns: 1fr auto; column-gap: 5px }
+  .mv-film-actions { grid-column: 1; gap: 9px }
+  .mv-film-actions, .mv-more { font-size: clamp(10px,2.86vw,13px) }
+  .mv-film-actions svg { width: 22px; height: 22px; padding: 5px }
+  .mv-film-actions button, .mv-film-actions a, .mv-more { gap: 4px; min-height: 40px }
+  .mv-film-actions button:first-child { min-width: auto }
+  .mv-more { grid-area: 1/2; justify-self: end }
+  .mv-reel { grid-column: 1/-1; justify-content: space-between; gap: 3px }
+  .mv-reel button { font-size: clamp(10.3px,3vw,16px); gap: clamp(3px,1vw,8px); min-height: 40px }
+  .mv-estimate { grid-area: 3/1/4/-1; margin-top: 8px; padding-top: 12px; border-top: 1px solid #ffffff3d }
+  .mv-quote { display: grid; grid-template-columns: 1fr auto; gap: 3px; font-size: 12px; text-align: right }
+  .mv-quote strong { font-size: 26px }
+  .mv-quote span:nth-child(3) { grid-area: 1/1/3/2; align-self: center; text-align: left; font-size: 12px; line-height: 1.6 }
+  .mv-quote b { display: block; font-size: 14px }
+  .mv-quote b::after { content: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv-home *, .mv-home *::before, .mv-home *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+}
+.marketing-site .mv-hero h1 { font-weight: 655; letter-spacing: -.082em; line-height: .985; text-wrap: initial }
+.marketing-site .mv-home .mv-heading { font-weight: 610; line-height: 1.04; letter-spacing: -.066em }
+.marketing-site .mv-home .mv-heading, .marketing-site .mv-home h3 { color: inherit }

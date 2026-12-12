@@ -26,8 +26,41 @@
 .bf-create-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;margin-top:1.8rem}.bf-create-path{display:block;border-right:1px solid var(--hairline);padding-right:1.5rem}.bf-create-path:last-child{border:0}
 .bf-create-path h3{display:flex;justify-content:space-between;gap:.5rem;align-items:start;font-weight:600;font-size:1.05rem;line-height:1.3;margin:.8rem 0 .6rem}.bf-create-path h3 svg{flex-shrink:0}
 .bf-create-path p,.bf-fineprint{font-size:.8rem;line-height:1.65;color:var(--text-secondary)}.bf-create-path:hover h3{text-decoration:underline;text-underline-offset:3px}.bf-fineprint{margin-top:1.7rem;font-size:.7rem}
-.bf-reading{max-width:900px;width:100%;margin:auto}.bf-reading>h2{margin-bottom:1.2rem}.bf-reading details{border-bottom:1px solid var(--hairline);padding:1rem 0}.bf-reading summary{cursor:pointer;min-height:32px;font-weight:500;font-size:1rem}.bf-reading summary h3{display:inline;font-weight:500}
-.bf-reading .public-prose{padding:.8rem 0;font-size:.9rem;line-height:1.75}.bf-next{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.bf-reading { max-width: 900px; width: 100%; margin: auto; }
+.bf-reading > h2 { margin-bottom: 1.2rem; }
+.bf-reading details {
+  border-block-end: 1px solid var(--hairline);
+  padding-inline: clamp(14px, 2vw, 26px);
+}
+.bf-reading #full-analysis details[open] {
+  background: var(--surface);
+  padding-block-end: 1.1rem;
+}
+.bf-reading summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+  min-height: 56px;
+  list-style: none;
+  cursor: pointer;
+}
+.bf-reading summary::-webkit-details-marker { display: none; }
+.bf-reading summary h3 { font-weight: 550; font-size: 1rem; line-height: 1.45; }
+.bf-reading summary::after {
+  content: '';
+  flex: 0 0 9px;
+  height: 9px;
+  margin-inline-end: 3px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.bf-reading details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.bf-reading .bf-shot > button { min-height: 42px; letter-spacing: 0; text-transform: none; font-size: .88rem; }
+.bf-reading .public-prose { padding: .2rem 0 .75rem; font-size: .96rem; line-height: 1.65; }
+.bf-next{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
 .bf-video-backdrop{position:fixed;inset:0;background:#000b;z-index:100;display:grid;place-items:center;padding:1rem}
 .bf-video-dialog{width:min(960px,100%);max-height:calc(100dvh - 2rem);overflow:auto;border-radius:1rem;background:var(--surface);color:var(--text-primary)}
 .bf-video-dialog header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem;gap:1rem}.bf-video-dialog h2{font-size:1.15rem;font-weight:600}.bf-video-dialog header p{font-size:.75rem;color:var(--text-secondary);margin-top:.2rem}
@@ -47,3 +80,86 @@
 .bf-scene-grid:has(> :only-child) { grid-template-columns: minmax(0, 760px); }
 .bf-scene-grid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 767px) { .bf-scene-grid:has(> :nth-child(2):last-child) { grid-template-columns: minmax(0, 1fr); } }
+
+.bf-more-films { display:flex; flex-wrap:wrap; gap:.3rem 1.4rem; align-items:baseline; margin-top:1rem; font-size:.84rem; color:var(--text-secondary) }
+.bf-more-films span { font-weight:600 }
+.bf-more-films a { padding-block:.45rem; text-decoration: underline; text-underline-offset:.25rem; text-decoration-color:var(--hairline) }
+.bf-more-films a:is(:hover, :focus-visible), .bf-scene h3 a:hover { text-decoration: underline; text-decoration-color:currentColor }
+.bf-editorial .bf-choice { border:none; border-radius:0; border-top: 1px solid var(--hairline); padding:1.35rem 0; background:transparent }
+.bf-editorial .bf-choice-grid { column-gap:clamp(1.25rem,3vw,3rem) }
+.bf-editorial .bf-choice-limit summary { font-size:.72rem; letter-spacing:.08em }
+.bf-editorial .bf-choice p { font-size:.94rem; line-height:1.52 }
+.bf-editorial .bf-choice .bf-fit { font-size:1.04rem; letter-spacing:-.02em }
+.bf-editorial .bf-choice-heading h3 { font-size:1.2rem }
+.bf-editorial .bf-scene { border:0; border-radius:.7rem; }
+.bf-editorial .bf-hero-heading { align-items:start }
+.bf-editorial #compare-shortlist, .bf-editorial #selection-method { scroll-margin-top:6rem }
+@media (max-width:767px) {
+  .bf-editorial .bf-choice-grid { gap:0 }
+  .bf-more-films { flex-direction:column; gap:0 }
+  .bf-more-films a { padding-block:.62rem }
+}
+
+.bf-reading .bf-shot blockquote {
+  border-inline-start: 2px solid currentColor;
+  padding-inline-start: clamp(14px, 2vw, 26px);
+  margin: 1.15rem 0;
+  color: var(--text-primary);
+  font-size: clamp(17px, 1.6vw, 21px);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.45;
+}
+
+.bf-reading .bf-shot blockquote p {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+/* Follow-on links keep the gallery artwork and pair order used above. */
+[data-pages="v3"] .bf-next {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: clamp(2rem, 5vw, 5.5rem);
+  border-top: 1px solid var(--hairline);
+  padding-block-start: clamp(1.75rem, 4vw, 3rem);
+}
+.bf-index { min-width: 0; }
+.bf-index h2.bf-index-title {
+  font-size: clamp(1.4rem, 2.45vw, 1.95rem);
+  letter-spacing: -.045em;
+  font-weight: 550;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.bf-index-list { margin-top: 1.05rem; }
+.bf-index-link {
+  display: flex;
+  align-items: center;
+  gap: clamp(.65rem, 1.4vw, 1rem);
+  min-height: 3.5rem;
+  padding-block: .58rem;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-primary);
+  font-size: .94rem;
+  font-weight: 550;
+  line-height: 1.36;
+  overflow-wrap: anywhere;
+}
+.bf-index-link > img {
+  flex: none;
+  width: 5rem;
+  height: 3rem;
+  object-fit: cover;
+  border-radius: .36rem;
+}
+.bf-index-link > svg { margin-inline-start: auto; color: var(--brand); }
+.bf-index-marks { flex: none; display: inline-flex; align-items: center; padding-inline: .12rem; }
+.bf-index-marks > :nth-child(2) { margin-inline-start: -.27rem; box-shadow: 0 0 0 2px var(--bg); }
+.bf-index-link:is(:hover, :focus-visible) > span:last-of-type { text-decoration: underline; text-underline-offset: .23em; }
+@media (prefers-reduced-motion: no-preference) {
+  .bf-index-link > img, .bf-index-link > svg { transition: transform .22s ease-out; }
+  .bf-index-link:is(:hover, :focus-visible) > img { transform: scale(1.05); }
+  .bf-index-link:is(:hover, :focus-visible) > svg { transform: translateX(3px); }
+}

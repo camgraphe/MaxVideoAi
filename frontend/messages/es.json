@@ -208,7 +208,7 @@
           "platforms": {
             "title": "Comparar plataformas",
             "items": {
-              "platform-guide": "Guía de plataformas de vídeo con IA",
+              "platform-guide": "Guía de plataformas de video con IA",
               "higgsfield-alternative": "MaxVideoAI e Higgsfield",
               "openart-alternative": "MaxVideoAI y OpenArt"
             }
@@ -236,15 +236,15 @@
           "audio": "Crear audio",
           "background-removal": "Quitar el fondo de un video",
           "studio": "Studio",
-          "subtitles": "Subtítulos de vídeo",
+          "subtitles": "Subtítulos de video",
           "lip-sync": "Lip Sync",
           "product-photo-editor": "Editor de fotos de producto",
-          "product-video-editor": "Editor de vídeos de producto",
+          "product-video-editor": "Editor de videos de producto",
           "motion-transfer": "Motion Transfer",
-          "video-focus-fix": "Corrección de desenfoque de vídeo"
+          "video-focus-fix": "Corrección de desenfoque de video"
         },
-        "heading": "Prepara tu próxima escena.",
-        "intro": "Crea tus referencias, cambia el ángulo y cuida los detalles.",
+        "heading": "Herramientas de video e imagen",
+        "intro": "Empieza con una imagen, un clip o tu personaje.",
         "sections": {
           "resources": {
             "items": {
@@ -328,7 +328,7 @@
   "aiVideoEngines": {
     "meta": {
       "title": "Comparar motores de video IA: tablas de 11 criterios",
-      "description": "Compara Kling, Seedance, Veo, LTX y otros motores de video IA por precio, audio, duración, resolución y tablas lado a lado de 11 criterios."
+      "description": "Compara Seedance 2.5, MAGI-2, HappyWan, Wan 3 y Kling 4.0 con videos de ejemplo, precios, audio, resolución y calificaciones en 11 criterios."
     },
     "hero": {
       "title": "Ejecuta generadores de video IA en Europa — Sora 2, Veo 3, Pika y más",
@@ -338,7 +338,7 @@
     "sections": [
       {
         "title": "Archivo de Sora y alternativas",
-        "body": "La generación con Sora está cerrada. La fecha anunciada de cierre de la API era el 24 de septiembre de 2026. Elige Seedance 2.5, MiniMax H3 o Wan 3 para un nuevo vídeo. Tus vídeos existentes permanecen en tu biblioteca."
+        "body": "La generación con Sora está cerrada. La fecha anunciada de cierre de la API era el 24 de septiembre de 2026. Elige Seedance 2.5, MiniMax H3 o Wan 3 para un nuevo video. Tus videos existentes permanecen en tu biblioteca."
       },
       {
         "title": "Veo 3: texto a video cinemático",
@@ -394,7 +394,7 @@
       },
       {
         "question": "¿Se puede seguir generando con Sora?",
-        "answer": "La generación con Sora está cerrada. La fecha anunciada de cierre de la API era el 24 de septiembre de 2026. Elige Seedance 2.5, MiniMax H3 o Wan 3 para un nuevo vídeo. Tus vídeos existentes permanecen en tu biblioteca."
+        "answer": "La generación con Sora está cerrada. La fecha anunciada de cierre de la API era el 24 de septiembre de 2026. Elige Seedance 2.5, MiniMax H3 o Wan 3 para un nuevo video. Tus videos existentes permanecen en tu biblioteca."
       },
       {
         "question": "¿Puedo seguir los cambios de los modelos sin revisar toda la documentación?",
@@ -1609,7 +1609,7 @@
       "items": [
         {
           "q": "¿Se puede seguir generando con Sora?",
-          "a": "La generación con Sora está cerrada. La fecha anunciada de cierre de la API era el 24 de septiembre de 2026. Elige Seedance 2.5, MiniMax H3 o Wan 3 para un nuevo vídeo. Tus vídeos existentes permanecen en tu biblioteca."
+          "a": "La generación con Sora está cerrada. La fecha anunciada de cierre de la API era el 24 de septiembre de 2026. Elige Seedance 2.5, MiniMax H3 o Wan 3 para un nuevo video. Tus videos existentes permanecen en tu biblioteca."
         },
         {
           "q": "¿Puedo activar audio?",
@@ -1751,13 +1751,13 @@
   "pricing": {
     "hero": {
       "eyebrow": "Precios de MaxVideoAI",
-      "title": "Primero el precio. Después, tu creación.",
-      "subtitle": "Compara los costos de video, imagen, audio y herramientas antes de crear.",
-      "supportingLine": "Paga por uso. Revisa el precio exacto en la app antes de generar. Las generaciones fallidas se reembolsan.",
+      "title": "¿Cuánto cuesta un video con IA?",
+      "subtitle": "Compara precios por modelo, duración, resolución y audio. También puedes consultar cuánto cuestan las imágenes, el audio y las herramientas de edición.",
+      "supportingLine": "Paga por uso. Revisa el precio exacto en la app antes de generar.",
       "quickStartTitle": "Tres puntos de partida para tu próximo video",
-      "quickStartNote": "Precio disponible más bajo entre los modelos actuales elegibles para cada ajuste mostrado, en USD por vídeo. Son ajustes distintos, no una clasificación de calidad. Abre la fila para ver los detalles y confirma el presupuesto antes de generar.",
+      "quickStartNote": "Cada precio es la cotización más baja disponible en USD para esa configuración. Verifica el precio en la app antes de generar.",
       "primaryCta": "Consultar un precio en la app",
-      "secondaryCta": "Comparar precios abajo",
+      "secondaryCta": "Comparar precios de video",
       "badges": [
         "Sin suscripción",
         "Explora la app antes de registrarte",
@@ -1991,75 +1991,100 @@
   },
   "workflows": {
     "meta": {
-      "title": "Flujo de trabajo de video IA: genera variantes con precio en vivo | MaxVideoAI",
-      "description": "Genera videos IA en un solo espacio: elige un motor, ajusta la duración, la resolución y el formato, previsualiza el precio, genera hasta 4 variantes, copia prompts y descarga."
+      "title": "Cómo crear un video con IA paso a paso",
+      "description": "Elige un modelo de video con IA para tu prompt, foto o clip. Compara precios, prueba variantes y descarga tu toma favorita."
     },
     "hero": {
-      "title": "Flujos de trabajo",
-      "subtitle": "Tu flujo de trabajo de video IA repetible: elige un motor, ajusta el plano, previsualiza el precio y genera variantes reutilizables.",
-      "primaryCta": "Generar ahora",
+      "title": "Cómo hacer un video con IA",
+      "subtitle": "Empieza con una idea, una imagen o un clip. Elige un modelo compatible, revisa el precio y genera tu primera toma.",
+      "primaryCta": "Crea un video",
       "secondaryCta": "Ver ejemplos",
-      "tertiaryCta": "Comparar modelos"
+      "tertiaryCta": "Ver modelos"
     },
     "how": {
-      "title": "Cómo funciona (en vivo)",
+      "title": "Del prompt a la primera toma",
       "steps": [
         {
-          "title": "Elegir modelo y modo",
-          "description": "Texto a video, imagen a video y referencias cuando se admiten."
+          "title": "Elige cómo empezar",
+          "description": "Describe una escena, anima una foto o edita un video. Los modelos disponibles dependen del material que uses."
         },
         {
-          "title": "Configurar el plano",
-          "description": "Duración, formato, resolución, iteraciones y audio cuando está disponible."
+          "title": "Dirige la toma",
+          "description": "Indica una acción y un movimiento de cámara. Agrega una referencia para conservar los rasgos de una persona, un producto o un lugar."
         },
         {
-          "title": "Escribir el prompt + agregar referencias",
-          "description": "Agrega un prompt y assets de referencia opcionales."
+          "title": "Revisa el precio",
+          "description": "Ajusta la duración, el formato y la resolución. Revisa las opciones de audio y el precio total antes de confirmar."
         },
         {
-          "title": "Generar y revisar variantes",
-          "description": "Vista en grilla, copia prompts y descarga por clip."
+          "title": "Revisa el resultado",
+          "description": "Mira el clip completo. Guarda la toma o cambia un detalle para comparar dos versiones."
         }
       ]
     },
     "capabilities": {
-      "title": "Lo que puedes hacer hoy",
+      "title": "Qué hacer con tu primera toma",
       "items": [
         {
-          "title": "Precio antes de generar en vivo",
-          "description": "El chip de precio se actualiza al cambiar la configuración."
+          "title": "Compara modelos",
+          "description": "Usa el mismo prompt y compara precios con ajustes equivalentes."
         },
         {
-          "title": "Genera 1-4 variantes por ejecución",
-          "description": "Las iteraciones crean varias tomas en una sola ejecución."
+          "title": "Prueba una variante",
+          "description": "Cambia el movimiento de cámara y conserva el sujeto."
         },
         {
-          "title": "Copia el prompt de cualquier resultado",
-          "description": "Reutiliza prompts directamente de tomas anteriores."
+          "title": "Reutiliza un prompt",
+          "description": "Parte de una toma anterior y cambia una sola indicación."
         },
         {
-          "title": "Continuar / Refinar",
-          "description": "Precarga ajustes de una toma elegida y sigue iterando."
+          "title": "Edita o extiende",
+          "description": "Usa un modelo compatible para cambiar un detalle o continuar la acción."
         },
         {
-          "title": "Descargas por clip",
-          "description": "Descarga cada clip de forma individual."
+          "title": "Descarga una toma",
+          "description": "Guarda el clip que quieras usar en la edición."
         },
         {
-          "title": "Historial que puedes revisar",
-          "description": "Encuentra tus ejecuciones en /jobs y la galería pública."
+          "title": "Encuentra tus archivos",
+          "description": "Abre la biblioteca multimedia para ver tus archivos o Actividad para revisar tus generaciones."
         }
       ]
     },
     "examples": {
-      "title": "Ejemplos (prompts reales que puedes reutilizar)",
-      "subtitle": "Abre un ejemplo -> reutiliza el prompt -> ejecútalo en /app.",
+      "title": "Busca un prompt por modelo",
+      "subtitle": "Elige una familia de modelos y abre un video para ver cómo se creó la escena.",
       "viewLabel": "Ver",
       "items": [
         {
-          "label": "Sora 2",
-          "slug": "sora-2",
-          "brandId": "openai"
+          "label": "MAGI-2",
+          "slug": "magi-2",
+          "brandId": "magi"
+        },
+        {
+          "label": "Seedance 2.5",
+          "slug": "seedance-2-5",
+          "brandId": "bytedance"
+        },
+        {
+          "label": "HappyWan",
+          "slug": "happywan",
+          "brandId": "alibaba"
+        },
+        {
+          "label": "Wan 3",
+          "slug": "wan-3",
+          "brandId": "wan"
+        },
+        {
+          "label": "Kling 4.0",
+          "slug": "kling-v4",
+          "brandId": "kling"
+        },
+        {
+          "label": "MiniMax H3",
+          "slug": "minimax-h3",
+          "brandId": "minimax"
         },
         {
           "label": "Veo 3.1",
@@ -2067,65 +2092,55 @@
           "brandId": "google-veo"
         },
         {
-          "label": "Kling 2.6 Pro",
-          "slug": "kling-2-6-pro",
-          "brandId": "kling"
+          "label": "FLUX 3",
+          "slug": "flux-3",
+          "brandId": "black-forest-labs"
         },
         {
-          "label": "Pika Text-to-Video",
+          "label": "Sora",
+          "slug": "sora-2",
+          "brandId": "openai"
+        },
+        {
+          "label": "Pika",
           "slug": "pika-text-to-video",
           "brandId": "pika"
         },
         {
-          "label": "Wan 2.6",
-          "slug": "wan-2-6",
-          "brandId": "wan"
-        },
-        {
-          "label": "LTX 2",
+          "label": "LTX",
           "slug": "ltx-2",
           "brandId": "lightricks"
-        },
-        {
-          "label": "LTX 2 Fast",
-          "slug": "ltx-2-fast",
-          "brandId": "lightricks"
-        },
-        {
-          "label": "MiniMax Hailuo 02",
-          "slug": "minimax-hailuo-02-text",
-          "brandId": "minimax"
         }
       ]
     },
     "faq": {
-      "title": "FAQ (en vivo)",
+      "title": "Preguntas sobre la creación de videos con IA",
       "items": [
         {
-          "question": "¿Cómo funciona \"precio antes de generar\"?",
-          "answer": "El chip de precio se actualiza cuando cambias motor, duración y resolución. Solo se cobra si el render se completa."
+          "question": "¿Cuándo puedo ver el precio?",
+          "answer": "El precio aparece al elegir el modelo, la duración y la resolución. Si cambias los ajustes, revisa el nuevo total."
         },
         {
-          "question": "¿Qué significan las iteraciones?",
-          "answer": "Las iteraciones generan 1-4 variantes en una sola ejecución con los mismos ajustes."
+          "question": "¿Puedo generar varias tomas?",
+          "answer": "Cuando el modelo lo permita, elige la cantidad de variantes y revisa el total antes de confirmar."
         },
         {
-          "question": "¿Por qué las opciones de duración/resolución/formato varían según el motor?",
-          "answer": "Cada motor expone sus propios límites, por eso la interfaz solo muestra lo que admite."
+          "question": "¿Por qué cambian los ajustes?",
+          "answer": "El mismo modelo puede admitir diferentes duraciones, formatos y archivos según crees una escena o edites un video."
         },
         {
-          "question": "¿Cuándo hay audio disponible?",
-          "answer": "El audio aparece solo en motores que lo soportan, con un interruptor cuando está disponible."
+          "question": "¿El video tendrá sonido?",
+          "answer": "Algunos modelos generan sonido por defecto, otros permiten activarlo y otros generan video sin sonido. Revisa las opciones de audio del modelo."
         },
         {
-          "question": "¿Dónde encuentro ejecuciones pasadas?",
-          "answer": "Abre /jobs para tu historial y /examples para prompts reutilizables."
+          "question": "¿Dónde encuentro mis videos anteriores?",
+          "answer": "Inicia sesión y abre la biblioteca multimedia para ver tus archivos. En Actividad puedes consultar tus generaciones. La galería de ejemplos públicos está aparte."
         }
       ]
     },
     "cta": {
-      "title": "Empieza a generar en segundos",
-      "subtitle": "Elige un motor, configura el plano, previsualiza el precio, genera variantes.",
+      "title": "Crea tu primera toma",
+      "subtitle": "Empieza desde cero o adapta el prompt de un ejemplo público.",
       "primaryCta": "Generar ahora",
       "secondaryCta": "Ver ejemplos"
     }
@@ -2145,7 +2160,7 @@
         {
           "emoji": "🎬",
           "title": "Archivo de Sora y alternativas",
-          "body": "La generación con Sora está cerrada. La fecha anunciada de cierre de la API era el 24 de septiembre de 2026. Elige Seedance 2.5, MiniMax H3 o Wan 3 para un nuevo vídeo. Tus vídeos existentes permanecen en tu biblioteca."
+          "body": "La generación con Sora está cerrada. La fecha anunciada de cierre de la API era el 24 de septiembre de 2026. Elige Seedance 2.5, MiniMax H3 o Wan 3 para un nuevo video. Tus videos existentes permanecen en tu biblioteca."
         },
         {
           "emoji": "🎯",
@@ -2570,8 +2585,8 @@
     "engineFilterLabel": "Modelos",
     "engineFilterAllLabel": "Todos",
     "hero": {
-      "title": "Un mundo de historias por crear.",
-      "subtitle": "Explora videos reales creados con IA: personajes, escenas de cine, animación y experimentos visuales.",
+      "title": "Ejemplos de videos con IA y prompts.",
+      "subtitle": "Abre un video para ver el prompt, el modelo y los ajustes que se usaron. Úsalos como punto de partida para crear tu propio video.",
       "body": "Abre un ejemplo para ver el prompt, los ajustes y el costo registrado al generarlo. Úsalo como punto de partida para tu propio proyecto."
     },
     "items": [
@@ -2846,7 +2861,7 @@
       "heading": "Biblioteca",
       "liveLabel": "En vivo",
       "comingSoonLabel": "Próximamente",
-      "summaryLive": "Abre Medios en tu cuenta conectada para encontrar las imágenes, vídeos y sonidos de tus creaciones y tus archivos importados guardados. Tu biblioteca personal es distinta de la galería pública Ejemplos.",
+      "summaryLive": "Abre Medios en tu cuenta conectada para encontrar las imágenes, videos y sonidos de tus creaciones y tus archivos importados guardados. Tu biblioteca personal es distinta de la galería pública Ejemplos.",
       "summarySoon": "Documentación próximamente.",
       "steps": [
         "Encuentra un resultado: usa los filtros por tipo de medio o la búsqueda; cambia al historial de creaciones para comprobar el estado de un trabajo.",
@@ -2902,41 +2917,41 @@
   },
   "blog": {
     "hero": {
-      "title": "Ideas y formas de crear.",
-      "subtitle": "Guías prácticas de video con IA, imágenes, referencias y selección de modelos.",
+      "title": "Guías de video con IA y pruebas de modelos.",
+      "subtitle": "Descubre cómo se hizo una toma, compara resultados y prueba la técnica con tu propio material.",
       "eyebrow": "El blog de MaxVideoAI",
       "ctaLabel": "Explorar la guía más reciente →"
     },
     "featured": {
       "eyebrow": "Destacado",
-      "title": "Una guía para empezar"
+      "title": "Artículo destacado"
     },
     "recent": {
       "eyebrow": "Artículos recientes",
-      "title": "Ideas para tu próximo proyecto"
+      "title": "Detrás de cada toma"
     },
     "article": {
       "backLink": "← Volver al blog",
       "relatedTitle": "Lecturas relacionadas",
-      "relatedBody": "Más guías y comparativas para seguir creando.",
+      "relatedBody": "Más guías para preparar referencias, dirigir una toma y editar tus videos.",
       "relatedCta": "Leer artículo"
     },
     "empty": "Publicaciones del blog próximamente.",
     "cta": "Leer más",
     "intro": {
-      "lead": "Una idea, una imagen o un personaje: cada proyecto empieza de una forma distinta. Aquí encontrarás métodos para crear tus referencias, elegir un modelo y dar movimiento a tus imágenes en MaxVideoAI.",
+      "lead": "Aprende a elegir referencias, comparar modelos y calcular el costo de varias tomas.",
       "cards": [
         {
-          "title": "Crea tus referencias",
-          "body": "Prepara un personaje, un escenario o una imagen inicial que puedas reutilizar en tus próximas creaciones."
+          "title": "Referencias de personajes",
+          "body": "Mantén el mismo rostro en varias tomas."
         },
         {
-          "title": "Conoce las herramientas",
-          "body": "Descubre cómo Character Studio y Angle te ayudan a crear un personaje o a explorar distintos puntos de vista."
+          "title": "Herramientas de imagen y video",
+          "body": "Cambia el ángulo, sincroniza los labios o mejora la nitidez."
         },
         {
-          "title": "Elige un modelo",
-          "body": "Compara los modelos según el resultado que buscas, las referencias que tienes y tu presupuesto."
+          "title": "Compara modelos de video",
+          "body": "Revisa precios, movimiento y referencias compatibles."
         }
       ]
     },
@@ -2944,19 +2959,19 @@
       "title": "FAQ del blog",
       "items": [
         {
-          "question": "¿Con qué frecuencia publican nuevos artículos?",
-          "answer": "Publicamos cada semana (a veces dos) conforme cambian los motores. Suscríbete desde la app para recibir un resumen cuando haya novedades."
+          "question": "¿Cómo puedo recrear una toma de la guía?",
+          "answer": "Usa el modelo y los ajustes del artículo con tu propio material. Cambia un solo detalle a la vez para ver su efecto en la toma."
         },
         {
-          "question": "¿Puedo sugerir un tema o pedir cobertura?",
-          "answer": "Sí; envía tus ideas a admin@maxvideoai.com e incluye renders de referencia si puedes. Priorizamos historias que ayuden a los equipos de producción."
+          "question": "¿Cómo propongo un tema?",
+          "answer": "Escribe a admin@maxvideoai.com y cuéntanos qué toma quieres crear y qué te resulta difícil."
         },
         {
-          "question": "¿Dónde encuentro las notas de versión?",
-          "answer": "Las novedades del producto viven en el changelog y las actualizaciones de API en la documentación para desarrolladores. El blog cubre guías y aprendizajes de campo."
+          "question": "¿Cuánto cuesta hacer una prueba?",
+          "answer": "El costo depende del modelo, la duración y los ajustes. Revisa el precio en la app antes de generar y reserva parte del presupuesto para otras tomas."
         }
       ],
-      "footnote": "¿Necesitas más detalles? Escribe a admin@maxvideoai.com y lo derivaremos al productor adecuado."
+      "footnote": ""
     }
   },
   "videoPage": {
@@ -3042,29 +3057,29 @@
       "Creemos que los equipos profesionales merecen claridad antes de iniciar el render. Eso significa transparencia de precios, enrutamiento fiable y contexto compartido entre creativos, productores y stakeholders.",
       "Elige entre FLUX 3 Max, MiniMax H3, Kling 4.0, Seedance 2.5, Veo, LTX, Wan y modelos de imagen en un espacio. Milo ayuda a convertir una idea en un prompt; Studio ayuda a preparar un proyecto. Revisa las entradas, ejemplos y cotizaciones de cada modelo. Las marcas de terceros describen compatibilidad.",
       "El producto está diseñado para equipos que necesitan precisión sin ruido. Interfaz discreta, ajustes predefinidos premium, controles precisos y etiquetas de precio antes de generar que mantienen a finanzas en el bucle.",
-      "Mantenemos el flujo de trabajo práctico: comparar modelos, preparar recursos, generar sólo cuando el coste y los ajustes están claros, y revisar los resultados desde un único workspace sin repartir el contexto entre paneles de proveedores."
+      "Compara modelos, prepara tus archivos, revisa el costo y los ajustes antes de generar y comprueba los resultados desde un único workspace sin repartir el contexto entre paneles de proveedores."
     ],
     "note": "Las marcas registradas y signos de servicio son propiedad de sus respectivos propietarios. MaxVideo AI se mantiene independiente para que puedas mantenerte al día sin cambiar de plataforma."
   },
   "contact": {
     "hero": {
-      "title": "Habla con el equipo.",
-      "subtitle": "Contacta con MaxVideoAI para soporte del producto, colaboraciones o consultas de prensa."
+      "title": "Contacta a MaxVideoAI",
+      "subtitle": "Escríbenos si necesitas ayuda con una generación o un pago, quieres proponer una colaboración o tienes una consulta de prensa."
     },
     "intro": {
-      "body": "Describe tu consulta. Para un problema de generación, incluye el identificador del trabajo; para colaboraciones o prensa, indica tu proyecto, publicación y fecha límite.",
+      "body": "Qué información incluir",
       "cards": {
         "productHelp": {
           "title": "Ayuda de producto",
-          "body": "Si tienes un problema con renders, facturación o enrutamiento de motores, incluye el ID del trabajo y revisaremos la traza directamente en el workspace."
+          "body": "Cuéntanos qué pasó y qué esperabas. Si se trata de una generación, incluye el ID de la tarea. No envíes contraseñas ni datos de tu tarjeta."
         },
         "partnerships": {
           "title": "Alianzas",
-          "body": "Las agencias y estudios pueden hablar sobre necesidades de soporte personalizado o una futura colaboración mediante este formulario o escribiendo a {email}."
+          "body": "Describe tu proyecto, los plazos y el apoyo que necesitas. También puedes escribirnos a {email}."
         },
         "press": {
           "title": "Prensa",
-          "body": "Los periodistas pueden pedir entrevistas, demos del producto o comentarios sobre modelos de frontera. Incluye tu publicación y la fecha límite."
+          "body": "Para una entrevista, una demostración o un comentario, indica el medio, el tema y la fecha límite."
         }
       }
     },
@@ -3110,7 +3125,7 @@
         },
         {
           "question": "¿Dónde reviso el estado del servicio?",
-          "answer": "Consulta la {email} para ver los avisos de servicio publicados por el equipo de MaxVideoAI. Si una generación se retrasa, contacta con soporte e incluye el identificador del trabajo."
+          "answer": "Consulta la {link} para ver los avisos de servicio publicados por el equipo de MaxVideoAI. Si una generación se retrasa, contacta con soporte e incluye el identificador del trabajo."
         }
       ]
     },
@@ -3287,12 +3302,12 @@
       "signIn": "Iniciar sesión",
       "logoAria": "Ir a la página de marketing",
       "quickNav": {
-        "video": "Vídeo",
+        "video": "Video",
         "image": "Imagen",
         "library": "Medios",
         "menu": "Menú"
       },
-      "createVideo": "Crear un vídeo",
+      "createVideo": "Crear un video",
       "mobileClose": "Cerrar menú",
       "mobileToggle": "Abrir menú",
       "controlLabels": {
@@ -3349,7 +3364,7 @@
         "account": "Cuenta"
       },
       "shortLabels": {
-        "generate": "Vídeo",
+        "generate": "Video",
         "generate-image": "Imagen",
         "generate-audio": "Audio",
         "tools": "Herramientas creativas",
@@ -3724,7 +3739,7 @@
         "source": "Origen",
         "sources": {
           "all": "Todos los orígenes",
-          "video": "Vídeo",
+          "video": "Video",
           "image": "Imagen",
           "audio": "Audio",
           "storyboard": "Storyboard",
@@ -3745,7 +3760,7 @@
         "filteredEmpty": "No hay generaciones coincidentes en la actividad cargada.",
         "refresh": "Actualizar",
         "mediaLibrary": "Biblioteca",
-        "cost": "Coste de generación",
+        "cost": "Costo de generación",
         "openIn": "Abrir {tool}",
         "destinations": {
           "create": "Create",
@@ -4004,7 +4019,7 @@
         "statusSoon": "Próximamente"
       },
       "estimator": {
-        "title": "Calculadora de costes",
+        "title": "Calculadora de costos",
         "summary": "Selecciona Motor · Duración · Resolución → Este render: {value} (estimación)",
         "estimateLoading": "…",
         "estimateMissing": "—",
@@ -4095,7 +4110,7 @@
       "toasts": {
         "success": "Verificando tu recarga…",
         "cancelled": "Checkout cerrado. No se aplicó ningún cargo.",
-        "returnToWorkspace": "Volver al espacio de vídeo"
+        "returnToWorkspace": "Volver al espacio de video"
       },
       "errors": {
         "loadReceipts": "No pudimos cargar tu historial de pagos. Actualiza la página o contacta con soporte.",
@@ -4164,7 +4179,7 @@
         "outputFormatHint": "Elige el tipo de archivo de las imágenes finales.",
         "outputCompressionLabel": "Compresión de salida",
         "outputCompressionHint": "Solo JPEG/WebP, de 0 a 100. Deja vacío para 100. Cambia el archivo, no el precio de generación.",
-        "gpt26AutoQuoteHint": "El tamaño Auto se cotiza al tamaño máximo; la calidad Auto al nivel Max. Este precio fijo puede superar el coste del resultado generado.",
+        "gpt26AutoQuoteHint": "El tamaño Auto se cotiza al tamaño máximo; la calidad Auto al nivel Max. Este precio fijo puede superar el costo del resultado generado.",
         "qualityLabel": "Calidad",
         "backgroundLabel": "Fondo",
         "qualityHint": "Controla la fidelidad del modelo y el costo cuando está disponible.",
@@ -4364,10 +4379,10 @@
       },
       "sources": {
         "video": {
-          "all": "Todos los vídeos",
-          "upload": "Vídeos importados",
+          "all": "Todos los videos",
+          "upload": "Videos importados",
           "generated": "Resultados guardados",
-          "upscale": "Vídeos ampliados"
+          "upscale": "Videos ampliados"
         },
         "audio": {
           "all": "Todos los audios",
@@ -4476,7 +4491,7 @@
       "disabledBody": "Vuelve a intentarlo más tarde.",
       "eyebrow": "Workspace",
       "title": "Herramientas",
-      "subtitle": "Prepara referencias. Mejora tus imágenes y vídeos.",
+      "subtitle": "Prepara referencias. Mejora tus imágenes y videos.",
       "characterEyebrow": "Consistencia de personaje",
       "characterTitle": "Creador de personajes",
       "characterBody": "Crea un personaje coherente desde ocho vistas.",
@@ -4491,13 +4506,13 @@
       "angleBadge": "Imagen",
       "open": "Abrir",
       "backgroundRemovalEyebrow": "Limpieza de video",
-      "backgroundRemovalTitle": "Eliminar fondo de vídeo",
-      "backgroundRemovalBody": "Aísla un sujeto del fondo de su vídeo.",
-      "backgroundRemovalBadge": "Vídeo",
+      "backgroundRemovalTitle": "Eliminar fondo de video",
+      "backgroundRemovalBody": "Separa al sujeto del fondo de tu video.",
+      "backgroundRemovalBadge": "Video",
       "upscaleEyebrow": "Mejora de resolución",
       "upscaleTitle": "Upscale",
-      "upscaleBody": "Aumenta la resolución de imágenes y vídeos.",
-      "upscaleBadge": "Imagen + vídeo"
+      "upscaleBody": "Aumenta la resolución de imágenes y videos.",
+      "upscaleBadge": "Imagen + video"
     },
     "storyboard": {
       "disabledTitle": "Las herramientas están desactivadas",
@@ -4627,7 +4642,7 @@
         },
         "cinematic": {
           "label": "Efectos sincronizados",
-          "description": "Efectos sonoros sincronizados con tu vídeo."
+          "description": "Efectos sonoros sincronizados con tu video."
         },
         "cinematic_voice": {
           "label": "Cinemático + voz",
@@ -4794,7 +4809,7 @@
         },
         "musicToggle": {
           "label": "Música",
-          "description": "Añade música de fondo al vídeo."
+          "description": "Añade música de fondo al video."
         },
         "exportToggle": {
           "label": "Exportar archivo de audio",
@@ -5421,7 +5436,7 @@
         "group": "Grupo",
         "created": "Creación",
         "duration": "Duración",
-        "cost": "Coste",
+        "cost": "Costo",
         "batch": "Lote"
       }
     },
@@ -5434,7 +5449,7 @@
         "createTitle": "Nuevo proyecto",
         "createSubtitle": "Empezar un proyecto en blanco",
         "starterTitle": "Studio Editor",
-        "starterSubtitle": "Crea flujos de vídeo en un lienzo infinito.",
+        "starterSubtitle": "Crea flujos de video en un lienzo infinito.",
         "starterDisclaimer": "Las plantillas solo preparan el lienzo. Nada se genera hasta que ejecutes un bloque.",
         "startTemplateAria": "Empezar {name}",
         "canvasPreviewLabel": "Lienzo",
@@ -5476,11 +5491,11 @@
         "montage": {
           "open": "Crear montaje desde los medios",
           "title": "Nuevo montaje multimedia",
-          "subtitle": "Elige vídeos medidos, repítelos o reordénalos y define los recortes en fotogramas.",
+          "subtitle": "Elige videos medidos, repítelos o reordénalos y define los recortes en fotogramas.",
           "projectTitle": "Título del proyecto",
-          "library": "Vídeos aptos de Medios",
-          "loading": "Cargando vídeos…",
-          "empty": "No hay ningún vídeo disponible.",
+          "library": "Videos aptos de Medios",
+          "loading": "Cargando videos…",
+          "empty": "No hay ningún video disponible.",
           "add": "Añadir clip",
           "ineligible": "Se requiere el original medido",
           "orderedClips": "Clips en orden",
@@ -5505,8 +5520,8 @@
           "errorTrim": "Cada recorte debe permanecer dentro de su fuente medida.",
           "errorDuration": "El montaje no puede superar los 180 segundos.",
           "errorRequest": "No se pudo crear el montaje. Inténtalo de nuevo.",
-          "errorLibrary": "No se pudieron cargar los vídeos de Medios.",
-          "retryLibrary": "Reintentar los vídeos de Medios"
+          "errorLibrary": "No se pudieron cargar los videos de Medios.",
+          "retryLibrary": "Reintentar los videos de Medios"
         }
       },
       "topbar": {
@@ -6066,7 +6081,7 @@
           },
           "storyboard-to-video": {
             "name": "Flujo storyboard",
-            "description": "Prepara los planos de vídeo a partir de tu storyboard.",
+            "description": "Prepara los planos de video a partir de tu storyboard.",
             "flow": "Paneles -> plan de plano -> secuencia",
             "badge": "Pro"
           },
@@ -6367,7 +6382,7 @@
           "videoGenerationSubtitle": "Bloque de generacion de video compatible con modelos.",
           "modifyVideoTitle": "Modificar video",
           "modifyVideoSubtitle": "Flujo de edicion video-a-video.",
-          "extendVideoTitle": "Extender vídeo",
+          "extendVideoTitle": "Extender video",
           "extendVideoSubtitle": "Flujo de continuación a partir de clips fuente.",
           "storyboard": "Storyboard",
           "storyboardDescription": "Genera paneles storyboard, notas de timing y referencias de continuidad.",
@@ -7251,8 +7266,8 @@
   "toolMarketing": {
     "hub": {
       "meta": {
-        "title": "Herramientas de preproducción con IA para imagen y video",
-        "description": "Crea referencias de personaje reutilizables y mejores fotogramas iniciales antes de generar. Descubre las herramientas de MaxVideoAI para mantener personajes consistentes y ajustar el ángulo de cámara.",
+        "title": "Herramientas de IA para editar videos y fotos",
+        "description": "Cambia el ángulo de cámara, elimina el fondo de un video y conserva el mismo personaje en distintas tomas. Crea un storyboard o agrega subtítulos.",
         "keywords": [
           "herramientas IA de preproducción",
           "image-to-video",
@@ -7263,8 +7278,8 @@
       },
       "hero": {
         "badge": "Herramientas MaxVideoAI",
-        "title": "Dale forma a lo que sigue en tu proyecto.",
-        "body": "Crea un personaje, cambia el ángulo, amplía una imagen o mejora un video. Elige lo que necesita tu escena.",
+        "title": "Herramientas de IA para video e imágenes.",
+        "body": "Empieza con una foto o un video. Cambia el ángulo de cámara, elimina el fondo o usa el mismo personaje en otra escena.",
         "primaryCta": "Personajes IA consistentes",
         "secondaryCta": "Cambiar ángulo de cámara"
       },
@@ -8001,14 +8016,14 @@
         ],
         "imageAlt": "Dixie Trouble, retrato de personaje reutilizable generado en Character Studio.",
         "schemaName": "Character Studio",
-        "schemaDescription": "Crea un personaje a partir de una foto o una idea. Guarda su identidad, genera nuevos looks y llévalo al vídeo con MaxVideoAI Recast.",
+        "schemaDescription": "Crea un personaje a partir de una foto o una idea. Guarda sus rasgos, prueba otros estilos y dale movimiento en un video con MaxVideoAI Recast.",
         "schemaFeatures": [
           "Personajes guardados",
           "Nuevos looks",
-          "Vídeo Recast"
+          "Video Recast"
         ],
         "howToTitle": "Explorar el proceso",
-        "howToDescription": "Crea un personaje a partir de una foto o una idea. Guarda su identidad, genera nuevos looks y llévalo al vídeo con MaxVideoAI Recast."
+        "howToDescription": "Crea un personaje a partir de una foto o una idea. Guarda sus rasgos, prueba otros estilos y dale movimiento en un video con MaxVideoAI Recast."
       },
       "breadcrumb": {
         "home": "Inicio",
@@ -8019,12 +8034,12 @@
         "badge": "Character Studio",
         "secondaryBadge": "Ancla de retrato + hoja de personaje de 8 paneles",
         "title": "Personajes IA consistentes. Listos para la siguiente escena.",
-        "body": "Crea un personaje a partir de una foto o una idea. Guarda su identidad, genera nuevos looks y llévalo al vídeo con MaxVideoAI Recast.",
+        "body": "Crea un personaje a partir de una foto o una idea. Guarda sus rasgos, prueba otros estilos y dale movimiento en un video con MaxVideoAI Recast.",
         "primaryCta": "Crear mi personaje",
         "proofs": [
           "Personajes guardados",
           "Nuevos looks",
-          "Vídeo Recast"
+          "Video Recast"
         ],
         "showcase": {
           "topLabel": "Interfaz Character Studio",
@@ -8092,7 +8107,7 @@
           {
             "stepLabel": "Reutilizar en",
             "title": "Crear un look o un Recast",
-            "body": "Reutiliza la identidad con otra ropa o selecciónala en Recast con tus fragmentos de vídeo y audio.",
+            "body": "Prueba otro vestuario o usa el personaje en Recast con tus clips de video y audio.",
             "pills": [
               "Prompts de imagen",
               "Preparación de video"
@@ -8264,15 +8279,15 @@
         "items": [
           {
             "question": "¿Qué es Character Studio?",
-            "answer": "Character Studio, antes Character Builder, crea referencias de personajes IA reutilizables: retratos y fichas de ocho vistas. Puedes guardar personajes, generar nuevos looks y utilizarlos en MaxVideoAI Recast. Es distinto de Studio, el espacio de edición de vídeo."
+            "answer": "Character Studio, antes Character Builder, crea referencias de personajes IA reutilizables: retratos y fichas de ocho vistas. Puedes guardar personajes, generar nuevos looks y utilizarlos en MaxVideoAI Recast. Es distinto de Studio, el espacio de edición de video."
           },
           {
             "question": "¿Qué es un personaje IA consistente?",
-            "answer": "Es construir una referencia estable para que el mismo rostro, el mismo vestuario y la misma silueta se mantengan consistentes después."
+            "answer": "Un personaje consistente conserva sus rasgos de una escena a otra. Usa el mismo retrato o ficha como referencia y especifica qué quieres mantener, como el peinado o el vestuario."
           },
           {
             "question": "¿Puedo crear una hoja de personaje a partir de una imagen?",
-            "answer": "Sí. Puedes partir de una imagen y generar una hoja de 8 paneles con cuatro vistas de cuerpo completo y cuatro close-ups consistentes."
+            "answer": "Sí. Con una sola imagen puedes crear una ficha de ocho vistas del personaje, cuatro de cuerpo completo y cuatro primeros planos."
           },
           {
             "question": "¿Puedo usar una referencia de rostro y otra de vestuario?",
@@ -8292,15 +8307,15 @@
           },
           {
             "question": "¿Cómo funciona MaxVideoAI Recast?",
-            "answer": "Elige una imagen de personaje o un look guardado, añade un vídeo de referencia y selecciona el fragmento. También puedes aportar una imagen de producto, un diálogo o un fragmento de audio. Revisa la duración, la resolución y el presupuesto exacto antes de generar el vídeo."
+            "answer": "Elige una imagen de personaje o un look guardado, añade un video de referencia y selecciona el fragmento. También puedes aportar una imagen de producto, un diálogo o un fragmento de audio. Revisa la duración, la resolución y el presupuesto exacto antes de generar el video."
           },
           {
-            "question": "¿Todas las imágenes y los vídeos serán idénticos?",
+            "question": "¿Todas las imágenes y los videos serán idénticos?",
             "answer": "No. Las referencias guían la identidad y la apariencia, pero la generación IA puede cambiar caras, ropa, movimientos o productos. Revisa cada resultado, especialmente los ángulos de una ficha y los detalles del producto."
           },
           {
             "question": "¿Cuánto cuesta Character Studio?",
-            "answer": "La aplicación muestra el presupuesto actual antes de generar. Las imágenes y Recast se cobran por separado. La resolución de imagen, la duración del vídeo, los fragmentos de entrada y la resolución de vídeo pueden influir en el importe; cualquier cambio requiere un presupuesto actualizado."
+            "answer": "La aplicación muestra el presupuesto actual antes de generar. Las imágenes y Recast se cobran por separado. La resolución de imagen, la duración del video, los fragmentos de entrada y la resolución de video pueden influir en el importe; cualquier cambio requiere un presupuesto actualizado."
           }
         ]
       },
@@ -8377,14 +8392,14 @@
         "sheetAlt": "Ficha de referencia de un personaje IA con vistas frontal, lateral, de tres cuartos y trasera, y primeros planos.",
         "recastEyebrow": "MaxVideoAI Recast",
         "recastTitle": "Tu personaje. El movimiento que tú eliges.",
-        "recastBody": "Elige un personaje guardado o sube una imagen. Añade un vídeo y selecciona el fragmento que servirá de referencia de movimiento. Las imágenes de producto, el diálogo y las referencias de audio pueden guiar la escena.",
+        "recastBody": "Elige un personaje guardado o sube una imagen. Añade un video y selecciona el fragmento que servirá de referencia de movimiento. Las imágenes de producto, el diálogo y las referencias de audio pueden guiar la escena.",
         "recastSteps": [
           "Elegir un personaje o look guardado",
-          "Seleccionar los fragmentos de vídeo y audio",
+          "Seleccionar los fragmentos de video y audio",
           "Ajustar duración, formato y 720p o 1080p",
           "Revisar el precio exacto y generar"
         ],
-        "recastNote": "Recast genera un vídeo nuevo. El movimiento, la identidad y los detalles del producto pueden variar: revisa el resultado antes de utilizarlo en una campaña.",
+        "recastNote": "Recast genera un video nuevo. El movimiento, la identidad y los detalles del producto pueden variar: revisa el resultado antes de utilizarlo en una campaña.",
         "filmLabels": [
           "Dixie · baile",
           "Vesper · comedia de personaje"
@@ -8394,10 +8409,10 @@
           "Una diseñadora insecto en una escena con un coche deportivo."
         ],
         "frameLabel": "Fotograma de un Recast real",
-        "videoLabel": "Ver un vídeo generado",
+        "videoLabel": "Ver un video generado",
         "recastCta": "Abrir Character Studio",
         "priceTitle": "Elige el resultado. Consulta el precio. Luego genera.",
-        "priceBody": "Retratos, nuevos looks y fichas de personaje son generaciones de imagen. Recast es una generación de vídeo independiente: la duración y la resolución elegidas influyen en su presupuesto. Consulta siempre el precio actual en la aplicación.",
+        "priceBody": "Retratos, nuevos looks y fichas de personaje son generaciones de imagen. Recast es una generación de video independiente: la duración y la resolución elegidas influyen en su presupuesto. Consulta siempre el precio actual en la aplicación.",
         "priceLink": "Cómo funciona el pago por uso",
         "faqTitle": "Antes de crear tu personaje IA",
         "finalTitle": "Conoce a tu próximo personaje recurrente.",
@@ -8413,7 +8428,7 @@
     "backgroundRemoval": {
       "meta": {
         "title": "Eliminar fondos de video | Pantalla verde y rotoscopia IA",
-        "description": "Elimina fondos de video en MaxVideoAI. Crea recortes tipo pantalla verde, assets de rotoscopia IA, mates alfa, WebM transparente o clips con color sólido.",
+        "description": "Quita el fondo de un video con IA en MaxVideoAI. Recorta al sujeto en movimiento y exporta un archivo WebM transparente o un clip con fondo verde.",
         "keywords": [
           "eliminar fondos de video",
           "quitar fondo de video",
@@ -8439,7 +8454,7 @@
       "hero": {
         "badge": "Pantalla verde, alpha y rotoscopia IA",
         "title": "Elimina el fondo de tus videos.",
-        "body": "Conserva el sujeto y elige un fondo transparente, verde o de color. Revisa el precio, procesa el clip y lleva el resultado a tu edición.",
+        "body": "Sube un clip de hasta 60 segundos. Recorta al sujeto en movimiento y exporta un WebM transparente o un video con fondo verde o de un solo color. Revisa el precio antes de procesarlo.",
         "primaryCta": "Abrir herramienta de video",
         "secondaryCta": "Ver herramientas",
         "assurances": [
@@ -8568,8 +8583,8 @@
           "a": "Sí. Usa WebM VP9 cuando el destino acepte WebM transparente. Para editores que no conserven alpha WebM, usa una placa MP4/MOV con pantalla verde o color sólido."
         },
         {
-          "q": "¿La herramienta puede reemplazar pantalla verde o rotoscopia?",
-          "a": "Puede reemplazar muchas tareas simples de pantalla verde, chroma key y preparación de rotoscopia IA al aislar el sujeto y exportar una placa transparente o con color."
+          "q": "¿Cómo quito el fondo de un video sin pantalla verde?",
+          "a": "Sube tu clip a MaxVideoAI. La herramienta separa al sujeto del fondo en cada fotograma. Elige un WebM transparente para superponerlo a otra escena o un fondo de un solo color para usar la clave de color en tu editor. Revisa los bordes del cabello y los movimientos rápidos."
         },
         {
           "q": "¿Puede conservar el audio?",
@@ -8580,11 +8595,11 @@
           "a": "MaxVideoAI lee la duración y muestra una estimación de wallet antes de iniciar. Los runs fallidos se reembolsan automáticamente."
         },
         {
-          "q": "¿Cuál es el límite de duración?",
-          "a": "Esta versión se enfoca en clips de hasta 60 segundos para mantener proceso, preview y facturación predecibles."
+          "q": "¿Cuánto puede durar el video?",
+          "a": "La herramienta de MaxVideoAI para quitar fondos admite videos de hasta 60 segundos. Si tu video dura más, recorta primero la toma que quieres editar."
         },
         {
-          "q": "¿Puedo reutilizar salidas guardadas?",
+          "q": "¿Puedo reutilizar el video después de quitarle el fondo?",
           "a": "Sí. Guarda videos terminados en la biblioteca y selecciónalos más tarde."
         },
         {
@@ -8627,9 +8642,9 @@
       "sheet": "Hoja de personaje",
       "portrait": "Retrato",
       "views": "Frente, perfil, tres cuartos y espalda. Cuerpo completo y primeros planos.",
-      "workshops": "Prepara tu próxima escena.",
-      "finishing": "Dale el toque final a tu video.",
-      "start": "Crea tu punto de partida.",
+      "workshops": "Personajes, ángulos de cámara y storyboards.",
+      "finishing": "Mejora la nitidez, aumenta la resolución o quita el fondo.",
+      "start": "Crea una imagen o una pista de audio.",
       "startBody": "¿Todavía no tienes una imagen? Créala en MaxVideoAI. En el espacio Audio también puedes generar voces, música y sonidos.",
       "image": "Crear una imagen",
       "audio": "Crear audio",

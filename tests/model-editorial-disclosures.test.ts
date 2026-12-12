@@ -36,6 +36,21 @@ test('compact safety disclosure preserves supplied model rules and interpretatio
   assert.doesNotMatch(html, /FAQPage/);
 });
 
+test('FLUX 3 Max frame and sound settings keep their meaning in the localized specs', () => {
+  const cases = [
+    ['Supported (optional ending image in image-to-video)', /image de fin facultative/, /imagen final opcional/],
+    ['Optional (enabled by default)', /activé par défaut/, /activado de forma predeterminada/],
+    ['Prompted dialogue; no dedicated lip-sync control', /sans réglage distinct de synchronisation labiale/, /sin ajuste independiente de sincronización labial/],
+    ['Prompt-based; no dedicated camera-motion control', /caméra.*prompt.*sans réglage/, /cámara.*prompt.*sin ajuste/],
+    ['Provider watermark policy not specified in endpoint documentation', /ne précise pas.*filigrane/, /no indica.*marca de agua/],
+  ] as const;
+  for (const [value, fr, es] of cases) {
+    assert.equal(localizeSpecStatus(value, 'en'), value);
+    assert.match(localizeSpecStatus(value, 'fr'), fr);
+    assert.match(localizeSpecStatus(value, 'es'), es);
+  }
+});
+
 test('localized capability labels retain numerical limits and unknown values', () => {
   const input = 'Up to 3 video references; 2-15s each and 15s combined';
   assert.equal(localizeSpecStatus(input, 'fr'), 'Jusqu’à 3 vidéos de référence ; 2–15 s chacune, 15 s au total');

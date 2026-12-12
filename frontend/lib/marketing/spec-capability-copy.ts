@@ -3,7 +3,7 @@ import type { AppLocale } from '@/i18n/locales';
 // Exact capability phrases only: unknown values keep their original meaning.
 const CAPABILITY_COPY: Record<string, { fr: string; es: string }> = {
   'up to 10 image references': { fr: 'Jusqu’à 10 images de référence', es: 'Hasta 10 imágenes de referencia' },
-  'up to 5 video references': { fr: 'Jusqu’à 5 vidéos de référence', es: 'Hasta 5 vídeos de referencia' },
+  'up to 5 video references': { fr: 'Jusqu’à 5 vidéos de référence', es: 'Hasta 5 videos de referencia' },
   'up to 5 audio references; visual input required': { fr: 'Jusqu’à 5 références audio ; entrée visuelle nécessaire', es: 'Hasta 5 referencias de audio; se requiere una entrada visual' },
   "up to 10 images total, including the opening image": { fr: "Jusqu’à 10 images au total, image de départ comprise", es: "Hasta 10 imágenes en total, incluida la imagen inicial" },
   "up to 5 reference videos; 30s combined with video elements": { fr: "Jusqu’à 5 vidéos de référence ; 30 s au total avec les éléments vidéo", es: "Hasta 5 videos de referencia; 30 s en total con los elementos de video" },
@@ -13,6 +13,11 @@ const CAPABILITY_COPY: Record<string, { fr: string; es: string }> = {
   "video editing": { fr: "modification vidéo", es: "edición de video" },
   "optional generated audio": { fr: "Audio généré facultatif", es: "Audio generado opcional" },
   "optional": { fr: "Facultatif", es: "Opcional" },
+  'optional ending image in image-to-video': { fr: 'image de fin facultative pour animer une image', es: 'imagen final opcional al animar una imagen' },
+  'optional (enabled by default)': { fr: 'Facultatif (activé par défaut)', es: 'Opcional (activado de forma predeterminada)' },
+  'prompted dialogue; no dedicated lip-sync control': { fr: 'Dialogue indiqué dans le prompt, sans réglage distinct de synchronisation labiale', es: 'Diálogo indicado en el prompt, sin ajuste independiente de sincronización labial' },
+  'prompt-based; no dedicated camera-motion control': { fr: 'Mouvements de caméra décrits dans le prompt, sans réglage distinct', es: 'Movimientos de cámara descritos en el prompt, sin ajuste independiente' },
+  'provider watermark policy not specified in endpoint documentation': { fr: 'La documentation du fournisseur ne précise pas si un filigrane est ajouté', es: 'La documentación del proveedor no indica si se agrega una marca de agua' },
   'no separate lip-sync control': { fr: 'Aucun réglage distinct de synchronisation labiale', es: 'Sin ajuste independiente de sincronización labial' },
   'recast / relight; specialized source tools': { fr: 'Recast / Relight ; outils spécialisés sur vidéo source', es: 'Recast / Relight; herramientas especializadas sobre video de origen' },
   'fast edit; source timing and framing': { fr: 'FAST Edit ; durée et cadrage de la source', es: 'FAST Edit; duración y encuadre del origen' },
@@ -55,7 +60,7 @@ const CAPABILITY_COPY: Record<string, { fr: string; es: string }> = {
   'video editing and extension': { fr: 'modification et extension vidéo', es: 'edición y extensión de video' },
   'prompt-based camera and multi-shot control': { fr: 'Caméra et séquence de plans guidées par le prompt', es: 'Cámara y secuencia de tomas guiadas por el prompt' },
   'prompt-based camera and cuts; no structured shot fields': { fr: 'Caméra et coupes guidées par le prompt', es: 'Cámara y cortes guiados por el prompt' },
-  'up to 5 reference videos; 20s combined with video subjects': { fr: 'Jusqu’à 5 vidéos de référence, 20 s au total avec les sujets vidéo', es: 'Hasta 5 vídeos de referencia, 20 s en total con los sujetos de vídeo' },
+  'up to 5 reference videos; 20s combined with video subjects': { fr: 'Jusqu’à 5 vidéos de référence, 20 s au total avec les sujets vidéo', es: 'Hasta 5 videos de referencia, 20 s en total con los sujetos de video' },
   'prompt-based camera control': { fr: 'Caméra guidée par le prompt', es: 'Cámara guiada por el prompt' },
 };
 

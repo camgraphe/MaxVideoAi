@@ -1,0 +1,66 @@
+.marketing-site[data-pages="v3"] .blog-editorial {
+  --ink: #20362b;
+  --gutter: clamp(24px, 4vw, 58px);
+
+  .container-page { max-width: 1336px; }
+  > .stack-gap-lg { gap: var(--gutter); }
+  .journal-opening { background: transparent; border: 0; }
+  .journal-opening .container-page { padding-block: var(--gutter) 0; }
+  .journal-opening h1 { margin-top: 16px; max-width: 18ch; font-size: clamp(2.6rem, 5.2vw, 4.65rem); text-wrap: balance; }
+  .journal-opening h1 + p { margin-top: 16px; }
+  .journal-opening-copy > a {
+    display: inline-flex; gap: 18px; justify-self: start;
+    background: transparent; color: var(--ink); margin-top: 16px;
+    box-shadow: none; padding: 0 0 5px;
+    border-radius: 0; border-bottom: 1px solid;
+  }
+  .journal-opening-copy > a span { transform: rotate(90deg); }
+  .journal-feature article, #articles article {
+    position: relative; border: 0; border-radius: 0;
+    background: transparent; box-shadow: none; transform: none;
+  }
+  .journal-feature article > div { align-items: center; gap: var(--gutter); }
+  .journal-feature article > div > :first-child { aspect-ratio: 16/9; min-height: 0; border-radius: 8px; }
+  .journal-feature img + div { display: none; }
+  .journal-feature article > div > :last-child, #articles article > div:last-child { padding: 0; }
+  .journal-feature .rounded-pill, #articles .rounded-pill { padding: 0; background: transparent; }
+  .journal-feature h2 { font-size: clamp(1.7rem, 3.2vw, 2.85rem); line-height: 1.07; letter-spacing: -.05em; text-wrap: balance; }
+  .journal-feature article a:last-child:not(h2 a) {
+    background: var(--ink); color: white; align-self: flex-start;
+    padding: 13px 20px; border-radius: 8px; gap: 18px;
+  }
+  article:focus-within { outline: 2px solid currentColor; outline-offset: 6px; }
+  article :is(h2,h3) a::after { content: ""; position: absolute; inset: 0; }
+  article div > a { position: relative; }
+  .journal-topics {
+    display: grid; align-items: start; gap: 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .journal-topics li { border-top: 1px solid var(--hairline); padding-top: 22px; }
+  .journal-topics a { display: grid; grid-template-columns: 19% 1fr auto; gap: 14px; align-items: start; }
+  .journal-topics a > span:first-child { border-radius: 9px; overflow: hidden; }
+  .journal-topics img { width: 100%; aspect-ratio: 1; object-fit: cover; height: auto; }
+  .journal-topics strong { font-size: 1rem; line-height: 1.2; letter-spacing: -.025em; }
+  .journal-topics p { font-size: .88rem; line-height: 1.45; color: var(--text-secondary); margin-top: 5px; }
+  .journal-topics a:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: 4px; }
+  #articles { padding-top: 18px; }
+  #articles .grid { row-gap: 42px; column-gap: 24px; }
+  #articles article > div:first-child { border-radius: 7px; aspect-ratio: 16/9; margin-bottom: 18px; }
+  #articles h3 { font-size: 1.35rem; letter-spacing: -.035em; line-height: 1.2; }
+  #articles article p { line-height: 1.6; }
+  .journal-faq > div, .journal-faq dl div {
+    border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 24px 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .journal-faq dl { gap: 26px; }
+  @media (max-width: 1023px) {
+    .journal-feature article > div { gap: 20px; }
+    .journal-topics { grid-template-columns: 1fr; gap: 15px; }
+    .journal-topics li { padding-top: 15px; }
+    .journal-topics a { grid-template-columns: 60px 1fr auto; gap: 13px; align-items: center; }
+    .journal-faq dl { gap: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    article img { transform: none; transition: none; }
+  }
+}

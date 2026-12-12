@@ -75,6 +75,7 @@ type PricingHubCopy = {
       legacyDescription: string;
     };
     highlights: {
+      checkInApp: string;
       draftIntent: string;
       detailIntent: string;
       soundIntent: string;
@@ -258,6 +259,7 @@ const en: PricingHubCopy = {
       legacyDescription: 'Older or budget routes that may still be useful for low-cost tests.',
     },
     highlights: {
+      checkInApp: 'In-app quote',
       draftIntent: 'Try a short idea',
       detailIntent: 'Give the scene more room',
       soundIntent: 'Create a scene with sound',
@@ -479,6 +481,7 @@ const fr: PricingHubCopy = {
       legacyDescription: 'Routes plus anciennes ou budget, encore utiles pour des tests à faible coût.',
     },
     highlights: {
+      checkInApp: 'Devis dans l’app',
       draftIntent: 'Tester une idée courte',
       detailIntent: 'Développer une scène',
       soundIntent: 'Créer une scène avec du son',
@@ -700,6 +703,7 @@ const es: PricingHubCopy = {
       legacyDescription: 'Rutas antiguas o budget que aún pueden servir para pruebas de bajo coste.',
     },
     highlights: {
+      checkInApp: 'Precio en la app',
       draftIntent: 'Probar una idea corta',
       detailIntent: 'Dar más espacio a la escena',
       soundIntent: 'Crear una escena con sonido',
