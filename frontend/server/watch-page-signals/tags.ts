@@ -1,5 +1,5 @@
 import type { GalleryVideo } from '@/server/videos';
-import { CAMERA_PATTERNS, STYLE_PATTERNS } from './constants';
+import { CAMERA_PATTERNS, MODE_CAPABILITIES, STYLE_PATTERNS } from './constants';
 import type { ParsedSnapshot, WatchPageIntent } from './types';
 
 export function extractStyleTags(prompt: string, explicitTags: readonly string[] = []): string[] {
@@ -22,12 +22,8 @@ export function buildCapabilityTags(
   explicitTags: readonly string[] = []
 ): string[] {
   const tags = new Set(explicitTags.map((tag) => tag.trim().toLowerCase()).filter(Boolean));
-  const mode = snapshot.inputMode ?? 't2v';
-  if (mode === 'i2v') tags.add('image-to-video');
-  if (mode === 'fl2v') tags.add('first-last-frame');
-  if (mode === 't2v') tags.add('text-to-video');
-  if (mode === 'r2v' || mode === 'ref2v') tags.add('reference-to-video');
-  if (mode === 'a2v') tags.add('audio-to-video');
+  const workflow = MODE_CAPABILITIES.get(snapshot.inputMode ?? 't2v');
+  if (workflow) tags.add(workflow);
   if (snapshot.core.audio || video.hasAudio) tags.add('audio-enabled');
   if (snapshot.advanced.multiPromptCount > 1) tags.add('multi-shot');
   if (snapshot.refs.firstFrameUrl && snapshot.refs.lastFrameUrl) tags.add('first-last-frame');

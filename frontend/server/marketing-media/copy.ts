@@ -14,6 +14,7 @@ import {
 } from './snapshot';
 import { marketingItem, readMarketingRow, readMarketingSource, type MarketingRow } from './store';
 import { copyMarketingMediaFile } from './storage';
+import { readReferenceAssets } from './canonical-recipe';
 
 type PromotionDependencies = {
   db: QueryExecutor;
@@ -31,6 +32,16 @@ export async function promoteMarketingVideo(
 ) {
   if (!input.actorId || !input.videoId.trim() || input.videoId.length > 256)
     throw new MarketingMediaError('Invalid video selection.');
+  async function authorizedSource(db: QueryExecutor) {
+    const source = await readMarketingSource(input.videoId, db);
+    if (!source) return null;
+    if (source.job.user_id !== input.actorId && !input.permissionConfirmed)
+      throw new MarketingMediaError('Confirm permission to publish this video and its references.', 403);
+    const raw = record(source.job.settings_snapshot);
+    if (raw.surface === 'video' && raw.schemaVersion === 1 && raw.mode && Array.isArray(raw.references) && raw.references.length)
+      source.referenceAssets = await readReferenceAssets(source.job.user_id, raw.references, db);
+    return source;
+  }
   const claim = await dependencies.transaction(async (db) => {
     await db.query(`SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, ['marketing-media:' + input.videoId]);
     const previous = await readMarketingRow(input.videoId, db, true);
@@ -48,11 +59,9 @@ export async function promoteMarketingVideo(
       (previous?.state === 'copying' && previous.lease_until && new Date(previous.lease_until).getTime() > Date.now())
     )
       throw new MarketingMediaError('A copy is already in progress.', 409);
-    const source = await readMarketingSource(input.videoId, db);
+    const source = await authorizedSource(db);
     if (!source) throw new MarketingMediaError('The original video is unavailable.', 404);
     const plan = prepareMarketingSnapshot(source);
-    if (plan.ownerId !== input.actorId && !input.permissionConfirmed)
-      throw new MarketingMediaError('Confirm permission to publish this video and its references.', 403);
     const attemptId = randomUUID();
     const copyId = previous?.copy_id ?? randomUUID();
     await db.query(
@@ -103,7 +112,7 @@ export async function promoteMarketingVideo(
       await db.query("SET LOCAL lock_timeout='2s'");
       await db.query('LOCK TABLE app_jobs,job_outputs,media_assets IN SHARE MODE NOWAIT');
       const row = await readMarketingRow(input.videoId, db, true);
-      const source = await readMarketingSource(input.videoId, db);
+      const source = await authorizedSource(db);
       if (
         !row ||
         row.state !== 'copying' ||

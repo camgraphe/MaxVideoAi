@@ -228,6 +228,48 @@ test('marketing promotion survives source deletion and rejects incomplete, stale
       release();
       assert.equal((await first).state, 'ready');
     });
+    await t.test('canonical references need permission and the exact live owner asset through activation', async () => {
+      await query(`ALTER TABLE app_jobs ADD COLUMN duration_sec integer;
+        ALTER TABLE media_assets ADD COLUMN public_id text, ADD COLUMN kind text, ADD COLUMN mime_type text;`);
+      const assetId = 'ma_' + 'b'.repeat(32);
+      const sourceUrl = 'https://media.maxvideoai.com/private/reference.png';
+      const request = {
+        schemaVersion: 1, surface: 'video', engineId: 'seedance-2-5', mode: 'ref2v', prompt: 'Exact prompt',
+        settings: { durationSec: 15, resolution: '480p', aspectRatio: '16:9', audio: true }, outputCount: 1,
+        references: [{ kind: 'asset', role: 'reference', assetId }],
+      };
+      const input = { videoId: 'canonical-ref', actorId: 'admin', permissionConfirmed: true };
+      await insert(input.videoId);
+      await query('UPDATE app_jobs SET engine_id=$2,duration_sec=15,settings_snapshot=$3 WHERE job_id=$1',
+        [input.videoId, request.engineId, JSON.stringify(request)]);
+      await query(`INSERT INTO media_assets(id,user_id,url,status,public_id,kind,mime_type)
+        VALUES('media','wrong-owner',$1,'ready',$2,'image','image/png')`, [sourceUrl, assetId]);
+      const before = copies;
+      await assert.rejects(promoteMarketingVideo({ ...input, permissionConfirmed: false }, deps), /permission/i);
+      await assert.rejects(promoteMarketingVideo(input, deps), /reference/i);
+      assert.equal(copies, before);
+      assert.equal(await readMarketingRow(input.videoId, { query }), null);
+      await query("UPDATE media_assets SET user_id='owner' WHERE id='media'");
+      await assert.rejects(promoteMarketingVideo(input, {
+        ...deps, copyFile: async (file, context) => {
+          if (file.sourceUrl === sourceUrl) await query("UPDATE media_assets SET deleted_at=now() WHERE id='media'");
+          return copyFile(file, context);
+        },
+      }), /source changed|reference/i);
+      assert.equal((await readMarketingRow(input.videoId, { query }))?.state, 'failed');
+      await query("UPDATE media_assets SET deleted_at=NULL WHERE id='media'");
+      const result = await promoteMarketingVideo(input, deps);
+      assert.equal(result.state, 'ready');
+      const stored = await readMarketingRow(input.videoId, { query });
+      assert.deepEqual(stored?.source_snapshot, request);
+      assert.equal(stored?.recreation_snapshot.inputMode, 'ref2v');
+      const refs = stored?.recreation_snapshot.refs as { inputs: { url: string; slotId: string }[] };
+      assert.equal(refs.inputs[0].slotId, 'image_urls');
+      assert.match(refs.inputs[0].url, /marketing-media/);
+      assert.doesNotMatch(JSON.stringify([result, stored?.publication]), /ma_bbbb|private\/reference|assetId/);
+      assert.deepEqual((await query<{ settings_snapshot: unknown }>('SELECT settings_snapshot FROM app_jobs WHERE job_id=$1',
+        [input.videoId]))[0].settings_snapshot, request);
+    });
   } finally {
     await db.cleanup();
   }

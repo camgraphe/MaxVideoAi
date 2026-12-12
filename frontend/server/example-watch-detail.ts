@@ -48,7 +48,7 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
   });
   const proposed = { durationSec: video.durationSec, resolution: resolution ?? '', aspectRatio: aspectRatio ?? '', audio: video.hasAudio, mode: 't2v' as const };
   const marketingRecipe = review ? null : recordedMarketingWatchRecipe(video);
-  const recordedNonText = Boolean(marketingRecipe && video.generationMode !== 't2v');
+  const recordedNonText = Boolean(video.hasUnsharedReferences || (marketingRecipe && video.generationMode !== 't2v'));
   const recorded = !recordedNonText && (!review || review.textOnly) ? recordedTextScenario(video, engines) : null;
   const scenario = review || recordedNonText ? recorded : recorded ?? parseExampleRecreationSettings(new URLSearchParams(buildExampleRecreationHref(video.id, video.engineId, proposed).split('?')[1]));
   const inputContext = recordedNonText ? magiReviewPricingContext(video, engines.find(engine => engine.id === video.engineId)) : null;
@@ -81,6 +81,7 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
     scenario, quotes,
     ...(inputPrice && Number.isSafeInteger(inputPrice.totalCents) && inputPrice.totalCents >= 0 && inputPrice.currency?.trim()
       ? { inputPrice: { amountCents: inputPrice.totalCents, currency: inputPrice.currency } } : {}),
+    ...(!review && scenario && signals.mode && signals.mode !== 't2v' ? { textOnlyProposal: true as const } : {}),
     references: review?.references ?? [...copiedReferences, ...editorialReferences],
     context: {
       intro: signals.intro, visualContext: signals.seoPromptContext, negativePrompt: signals.negativePrompt,

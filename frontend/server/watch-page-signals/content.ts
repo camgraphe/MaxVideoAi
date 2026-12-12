@@ -1,6 +1,6 @@
 import type { GalleryVideo } from '@/server/videos';
 import { isStablePublicMediaUrl } from '@/lib/media';
-import { CAMERA_PATTERNS, DESCRIPTOR_PATTERNS } from './constants';
+import { CAMERA_PATTERNS, DESCRIPTOR_PATTERNS, MODE_CAPABILITIES } from './constants';
 import { formatModeLabel, truncateText } from './formatting';
 import type { ParsedSnapshot, WatchPageIntent, WatchPageSourceImage } from './types';
 
@@ -109,12 +109,8 @@ export function buildWhatThisShows(
   styleTags: string[],
   descriptor: string | null
 ): string[] {
-  const items: string[] = [];
-  items.push(
-    humanizeCapability(
-      snapshot.inputMode === 'i2v' ? 'image-to-video' : snapshot.inputMode === 'r2v' ? 'reference-to-video' : 'text-to-video'
-    )
-  );
+  const workflow = MODE_CAPABILITIES.get(snapshot.inputMode ?? '');
+  const items = [workflow ? humanizeCapability(workflow) : formatModeLabel(snapshot.inputMode)];
   if (snapshot.core.durationSec) {
     const aspect = snapshot.core.aspectRatio ? ` in ${snapshot.core.aspectRatio}` : '';
     items.push(`${snapshot.core.durationSec}-second render${aspect}`);
