@@ -56,7 +56,7 @@ test('published V4 adds exactly one menu card while retaining the current launch
   const previous = buildMarketingModelMenu(models);
   models.find(model => model.id === 'kling-v4')!.publication.model.indexable = true;
   const menu = buildMarketingModelMenu(models);
-  assert.deepEqual(menu.slice(0, 3).map(({ slug }) => slug), ['happywan', 'seedance-2-5-flash', 'kling-v4']);
+  assert.deepEqual(menu.slice(0, 4).map(({ slug }) => slug), ['magi-2', 'happywan', 'seedance-2-5-flash', 'kling-v4']);
   assert.equal(menu.filter(item => item.slug === 'kling-v4').length, 1);
   assert.equal(menu.find(item => item.slug === 'kling-v4')?.badge, undefined);
   assert.equal(menu.find(item => item.slug === 'kling-v4')?.brandId, 'kling');
@@ -88,7 +88,7 @@ test('catalogue promotion stays bounded and localized without inventing a review
     id, label: id, overallScore: null,
     href: { pathname: '/models/[slug]', params: { slug: id } },
   }));
-  const existing = ['ltx-2-5-pro', 'wan-3-prime', 'grok-imagine-video-1-5', 'flux-3-max', 'seedance-2-5'];
+  const existing = ['ltx-2-5-pro', 'wan-3-prime', 'flux-3-max', 'grok-imagine-video-1-5', 'seedance-2-5'];
   assert.deepEqual(buildModelsCatalogHeroData({activeLocale: 'en', cards: makeCards(existing)}).topPicks.map(item => item.id), existing);
   const reasons = new Set<string>();
   for (const activeLocale of ['en', 'fr', 'es'] as const) {

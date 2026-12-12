@@ -44,7 +44,7 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
       <p className="cinema-byline">{content.byline}</p>
       <h1 id="cinema-model-title">{content.titleLines.map((line, index) => <span key={line}>
         {index === 0 && presentation.heroBrandMark
-          ? <Image className="cinema-title-mark" src={presentation.heroBrandMark} alt="" width={64} height={64} unoptimized />
+          ? <Image className="cinema-title-mark" src={presentation.heroBrandMark} alt="" aria-hidden="true" width={64} height={64} unoptimized />
           : null}{index ? ' ' : ''}{line}</span>)}</h1>
       <p className="cinema-hero-subtitle">{overview ? overview.titleLines.join(' ') : content.subtitle}</p>
       <p className="cinema-hero-intro">{content.intro}</p>

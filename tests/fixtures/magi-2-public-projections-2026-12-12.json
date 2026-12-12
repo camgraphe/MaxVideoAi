@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "generatedFrom": "magi-2-publication-with-required-active-tariffs",
+  "rows": [
+    {
+      "id": "estimator:magi-2:member:default",
+      "surface": "estimator",
+      "engineId": "magi-2",
+      "status": "unavailable"
+    },
+    {
+      "id": "estimator:magi-2:plus:default",
+      "surface": "estimator",
+      "engineId": "magi-2",
+      "status": "unavailable"
+    },
+    {
+      "id": "estimator:magi-2:pro:default",
+      "surface": "estimator",
+      "engineId": "magi-2",
+      "status": "unavailable"
+    },
+    {
+      "id": "json-ld:magi-2:offer",
+      "surface": "json-ld",
+      "engineId": "magi-2",
+      "status": "unavailable"
+    },
+    {
+      "id": "model-page:magi-2:default",
+      "surface": "model-page",
+      "engineId": "magi-2",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:magi-2:10s-1080p",
+      "surface": "pricing-hub-video",
+      "engineId": "magi-2",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:magi-2:10s-1080p-audio",
+      "surface": "pricing-hub-video",
+      "engineId": "magi-2",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:magi-2:10s-720p",
+      "surface": "pricing-hub-video",
+      "engineId": "magi-2",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:magi-2:4k-route",
+      "surface": "pricing-hub-video",
+      "engineId": "magi-2",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:magi-2:5s-720p",
+      "surface": "pricing-hub-video",
+      "engineId": "magi-2",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:magi-2:8s-1080p",
+      "surface": "pricing-hub-video",
+      "engineId": "magi-2",
+      "status": "unavailable"
+    },
+    {
+      "id": "pricing-hub-video:magi-2:entry-route",
+      "surface": "pricing-hub-video",
+      "engineId": "magi-2",
+      "status": "unavailable"
+    }
+  ]
+}

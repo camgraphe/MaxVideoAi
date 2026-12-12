@@ -3,6 +3,8 @@ import test from 'node:test';
 
 import { listFalEngines } from '../frontend/src/config/falEngines';
 import { ENV } from '../frontend/src/lib/env';
+import { MAGI_2_ID, MAGI_2_MODES } from '../frontend/lib/magi-2';
+import { getAgentModelDetails } from '../frontend/src/server/agent-api/model-details';
 import {
   listAgentModels,
   listPublicAgentGenerationEngines,
@@ -271,6 +273,34 @@ test('catalog applies the requested result limit after capability filtering', as
   const models = await listAgentModels({ surface: 'video', limit: 3 }, deps(engines, surfaces));
 
   assert.deepEqual(models.map((model) => model.id), ['video-1', 'video-2', 'video-3']);
+});
+
+test('MAGI-2 discovery requires storage and advertises the same five modes to MCP clients', async () => {
+  const entry = listFalEngines().find(candidate => candidate.id === MAGI_2_ID)!;
+  const providerEnv = {
+    SAND_AI_ENABLED: '1', SAND_API_KEY: 'test',
+    S3_BUCKET: 'test', S3_REGION: 'test', S3_ACCESS_KEY_ID: 'test', S3_SECRET_ACCESS_KEY: 'test',
+  };
+  const catalogFor = (overrides: Record<string, string> = {}): AgentModelCatalogDeps => {
+    const environment = { bytePlusEnabled: false, bytePlusApiKey: undefined, providerEnv: { ...providerEnv, ...overrides } };
+    return {
+      ...deps([entry.engine], { [MAGI_2_ID]: 'video' }),
+      isEngineExecutable: candidate => resolveAgentGenerationEngineExecutability(candidate, environment).executable,
+      isModeExecutable: (candidate, mode) => resolveAgentGenerationModeExecutability(candidate, mode, environment).executable,
+    };
+  };
+  for (const key of Object.keys(providerEnv)) {
+    assert.deepEqual(await listPublicAgentGenerationEngines(catalogFor({ [key]: '' })), [], key);
+  }
+  const catalog = catalogFor();
+  const details = await getAgentModelDetails(MAGI_2_ID, catalog);
+  assert.equal(details.generationEnabled, true);
+  assert.deepEqual(details.modes.map(item => item.mode), [...MAGI_2_MODES]);
+  assert.ok(details.modes.every(item => item.audio === 'optional'));
+  assert.ok(details.modes.every(item => item.references.every(reference => reference.assetRequired)));
+  assert.deepEqual(details.modes.find(item => item.mode === 'fl2v')?.references.map(r => r.roles), [['first_frame'], ['last_frame']]);
+  assert.deepEqual(details.modes.find(item => item.mode === 'ref2v')?.references.map(r => r.type), ['image', 'video', 'audio']);
+  assert.doesNotMatch(JSON.stringify(details), /sand[. _-]?ai|providerMeta|vendorShare|marginPercent/i);
 });
 
 test('catalog places executable HappyWan variants before Wan 3 and preserves exact lookup', async () => {

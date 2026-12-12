@@ -39,7 +39,6 @@ const P0_MENU_REPRESENTATIVES = [
 ] as const;
 const P0_BOUNDED_NAV_MENU_ENTRIES = [
   'ltx-2-5-pro',
-  'ltx-2-5-fast',
   'wan-3',
   'wan-3-prime',
 ] as const;
@@ -479,7 +478,7 @@ test('published P0 cards enter curated picks without creating unauthored compari
     } as ModelGalleryCard],
   });
   assert.deepEqual(withMax.topPicks.map(({ id }) => id), [
-    'ltx-2-5-pro', 'wan-3-prime', 'grok-imagine-video-1-5', 'flux-3-max',
+    'ltx-2-5-pro', 'wan-3-prime', 'flux-3-max', 'grok-imagine-video-1-5',
   ]);
   assert.deepEqual(withMax.recommendedCards.map(({ id }) => id), [
     'wan-3', 'wan-3-prime', 'ltx-2-5-fast', 'ltx-2-5-pro',

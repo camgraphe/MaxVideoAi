@@ -100,11 +100,12 @@ test('score order keeps H3 just below Kling O3 Pro and below Seedance 2.5', () =
 
 test('bounded discovery retains both H3 variants and Seedance 2.5 alongside HappyWan', () => {
   assert.deepEqual(
-    MARKETING_NAV_MODELS.slice(0, 8).map(({ key, badge }) => ({ key, badge })),
+    MARKETING_NAV_MODELS.slice(0, 9).map(({ key, badge }) => ({ key, badge })),
     [
+      { key: 'magi-2', badge: 'new' },
       { key: 'happywan', badge: 'new' },
       { key: 'seedance-2-5-flash', badge: 'new' },
-      { key: 'kling-v4-flash', badge: 'new' },
+      { key: 'kling-v4-flash', badge: undefined },
       { key: 'kling-v4', badge: undefined },
       { key: 'flux-3-max', badge: undefined },
       { key: 'minimax-h3', badge: undefined },
@@ -118,9 +119,9 @@ test('bounded discovery retains both H3 variants and Seedance 2.5 alongside Happ
   assert.equal(MARKETING_NAV_COMPARE[5]?.key, 'minimax-h3-vs-seedance-2-5');
 
   const popular = getPopularComparisons();
-  assert.equal(compareHubConfig.popularComparisons.length, 51, 'planned comparison inventory includes the HappyWan scoreboards');
-  assert.deepEqual(popular.slice(0, 3).map(({ slug }) => slug), [
-    'happywan-vs-seedance-2-5', 'flux-3-vs-flux-3-max', 'minimax-h3-vs-seedance-2-5',
+  assert.equal(compareHubConfig.popularComparisons.length, 53, 'planned comparison inventory includes the HappyWan and MAGI-2 scoreboards');
+  assert.deepEqual(popular.slice(0, 5).map(({ slug }) => slug), [
+    'happywan-vs-seedance-2-5', 'magi-2-vs-seedance-2-5', 'happywan-vs-magi-2', 'flux-3-vs-flux-3-max', 'minimax-h3-vs-seedance-2-5',
   ]);
 
   const buckets = new Map(getUseCaseBuckets().map((bucket) => [bucket.id, bucket.pairs]));

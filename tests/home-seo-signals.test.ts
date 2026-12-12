@@ -70,7 +70,7 @@ test('homepage keeps the Seedance 2.0 proof and Seedance 2.5 discovery links dur
   const footerModelIds = FOOTER_MODELS.map((item) => item.key);
   assert.match(footerSource, /FOOTER_MODELS\.map/);
   assert.deepEqual(footerModelIds.slice(0, 7), [
-    'happywan', 'seedance-2-5-flash', 'kling-v4-flash', 'kling-v4', 'flux-3-max', 'minimax-h3', 'seedance-2-5',
+    'magi-2', 'happywan', 'seedance-2-5-flash', 'kling-v4', 'flux-3-max', 'minimax-h3', 'seedance-2-5',
   ]);
 });
 

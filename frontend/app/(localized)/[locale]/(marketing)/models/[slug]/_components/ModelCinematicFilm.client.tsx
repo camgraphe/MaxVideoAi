@@ -80,7 +80,7 @@ export function ModelCinematicFilm({ video, poster, title, ui, mask = 'create', 
         return <li key={chapter.seconds}>
           <button type="button" aria-label={label} title={label} aria-current={active ? 'step' : undefined}
             onClick={() => playChapter(chapter.seconds)}>
-            <Image src={chapter.imageUrl} alt="" width={360} height={202} unoptimized={unoptimizedPoster} loading="lazy" />
+            <Image src={chapter.imageUrl} alt="" aria-hidden="true" width={360} height={202} unoptimized={unoptimizedPoster} loading="lazy" />
             <span><Play aria-hidden="true" size={11} />{chapter.timeLabel}</span>
           </button>
         </li>;

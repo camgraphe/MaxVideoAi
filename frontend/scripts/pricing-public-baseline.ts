@@ -88,15 +88,23 @@ async function main(): Promise<void> {
   const happyWanLaunch = JSON.parse(await readFile(
     new URL('../../tests/fixtures/happywan-public-projections-2026-12-07.json', import.meta.url), 'utf8',
   )) as { rows: typeof rows };
-  const happyWanPublicIds = ['happywan', 'happywan-prime'].flatMap(engineId => [
+  const videoLaunchPublicIds = (engineId: string) => [
     ...['member', 'plus', 'pro'].map(tier => `estimator:${engineId}:${tier}:default`),
     `json-ld:${engineId}:offer`, `model-page:${engineId}:default`,
     ...['10s-1080p', '10s-1080p-audio', '10s-720p', '4k-route', '5s-720p', '8s-1080p', 'entry-route']
       .map(preset => `pricing-hub-video:${engineId}:${preset}`),
-  ]);
+  ];
+  const happyWanPublicIds = ['happywan', 'happywan-prime'].flatMap(videoLaunchPublicIds);
   if (!isDeepStrictEqual(happyWanLaunch.rows, happyWanPublicIds.map(id => ({
     id, surface: id.split(':')[0], engineId: id.split(':')[1], status: 'unavailable',
   })))) throw new Error('HappyWan public prices require an active customer tariff.');
+  const magiLaunch = JSON.parse(await readFile(
+    new URL('../../tests/fixtures/magi-2-public-projections-2026-12-12.json', import.meta.url), 'utf8',
+  )) as { rows: typeof rows };
+  const magiPublicIds = videoLaunchPublicIds('magi-2');
+  if (!isDeepStrictEqual(magiLaunch.rows, magiPublicIds.map(id => ({
+    id, surface: id.split(':')[0], engineId: 'magi-2', status: 'unavailable',
+  })))) throw new Error('MAGI-2 public prices require an active customer tariff.');
   const nanoBanana3Launch = JSON.parse(await readFile(
     new URL('../../tests/fixtures/nano-banana-3-public-projections-2026-12-09.json', import.meta.url), 'utf8',
   )) as { rows: typeof rows };
@@ -267,7 +275,7 @@ async function main(): Promise<void> {
   }
   // Approved archive sunsets: remove purchasable surfaces and invalidate Product offers.
   // Keep the pre-archive fixtures intact as historical pricing evidence.
-  const expectedWithLaunch = [...expected, ...launchAdditions.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows, ...seedreamLaunch.rows, ...seedanceFlash.rows, ...happyWanLaunch.rows, ...nanoBanana3Launch.rows, ...novemberImageAdmission.rows, ...novemberMarketing.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...klingImageLaunch.rows].map((row) => {
+  const expectedWithLaunch = [...expected, ...launchAdditions.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows, ...seedreamLaunch.rows, ...seedanceFlash.rows, ...happyWanLaunch.rows, ...magiLaunch.rows, ...nanoBanana3Launch.rows, ...novemberImageAdmission.rows, ...novemberMarketing.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...klingImageLaunch.rows].map((row) => {
     const repair = customerOfferRepairs.get(row.id);
     if (!repair) return row;
     if (row.surface !== 'json-ld' || row.status !== 'exact' || row.customerTotalCents !== repair.previousCents) {

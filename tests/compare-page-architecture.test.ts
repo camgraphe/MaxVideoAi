@@ -419,6 +419,8 @@ test('Veo 3.1 Lite vs Fast comparison owns tier CTR metadata without a site-name
 
 test('Seedance family comparisons use video showdowns while Mini and Gemini pages stay scoreboard-only', () => {
   assert.deepEqual(compareConfig.scoreboardOnlyComparisons, [
+    'magi-2-vs-seedance-2-5',
+    'happywan-vs-magi-2',
     ...happywanScoreboardOnlyComparisons,
     'kling-v4-vs-kling-v4-flash',
     'flux-3-vs-flux-3-max',
