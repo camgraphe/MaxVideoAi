@@ -53,12 +53,15 @@ async function mountAppearance(locale = 'en') {
   };
 }
 
-test('app and classic Studio share the OS default and each manual choice in the same tab', async () => {
+test('app and classic Studio share the light default and each manual choice in the same tab', async () => {
   const fixture = await mountAppearance();
   try {
     assert.equal(fixture.app.resolvedTheme, 'light');
     assert.equal(fixture.studio.resolvedTheme, 'light');
     await fixture.setDark(true);
+    assert.equal(fixture.app.resolvedTheme, 'light');
+    assert.equal(fixture.studio.resolvedTheme, 'light');
+    await React.act(async () => fixture.app.setPreference('system'));
     assert.equal(fixture.app.resolvedTheme, 'dark');
     assert.equal(fixture.studio.resolvedTheme, 'dark');
     await React.act(async () => fixture.app.setPreference('light'));
@@ -107,7 +110,7 @@ test('labeled appearance choices set an explicit palette and preserve it after r
     const choices = () => [...fixture.dom.window.document.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')];
     assert.deepEqual(choices().map(button => button.textContent), ['Light', 'Dark']);
     assert.deepEqual(choices().map(button => button.getAttribute('aria-pressed')), ['true', 'false']);
-    assert.equal(fixture.dom.window.localStorage.getItem('mv-app-theme'), null, 'rendering keeps the system default');
+    assert.equal(fixture.dom.window.localStorage.getItem('mv-app-theme'), null, 'rendering does not persist the implicit light default');
     await React.act(async () => choices()[1].click());
     assert.equal(fixture.studio.resolvedTheme, 'dark');
     assert.equal(fixture.dom.window.localStorage.getItem('mv-app-theme'), 'dark');

@@ -8,7 +8,7 @@ export const THEME_CHANGE_EVENT = 'mv-app-theme-change';
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
 
-const DEFAULT_THEME_PREFERENCE: ThemePreference = 'system';
+const DEFAULT_THEME_PREFERENCE = 'light';
 const LEGACY_STUDIO_THEME_KEY = 'maxvideoai.studio.theme.v1';
 const LEGACY_STUDIO_OVERRIDE_KEY = 'maxvideoai.studio.theme.userOverride.v1';
 
@@ -58,8 +58,7 @@ function prefersDark(browserWindow: Window) {
 }
 
 export function readThemeSnapshot(browserWindow: Window): ThemeSnapshot {
-  const stored = readStoredPreference(browserWindow);
-  const preference: ThemePreference = stored === 'system' ? 'system' : isExplicitTheme(stored) ? stored : DEFAULT_THEME_PREFERENCE;
+  const preference = readStoredPreference(browserWindow) ?? DEFAULT_THEME_PREFERENCE;
   const resolvedTheme = preference === 'system'
     ? prefersDark(browserWindow) ? 'dark' : 'light'
     : preference;
@@ -117,7 +116,7 @@ export function subscribeToThemePreference(browserWindow: Window, notify: (snaps
   };
 }
 
-const SERVER_SNAPSHOT: ThemeSnapshot = { preference: 'system', resolvedTheme: 'light' };
+const SERVER_SNAPSHOT: ThemeSnapshot = { preference: DEFAULT_THEME_PREFERENCE, resolvedTheme: DEFAULT_THEME_PREFERENCE };
 
 export function useThemePreference() {
   const [snapshot, setSnapshot] = useState<ThemeSnapshot>(SERVER_SNAPSHOT);
