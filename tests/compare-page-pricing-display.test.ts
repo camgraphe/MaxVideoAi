@@ -32,6 +32,26 @@ test('the comparison intro uses the 720p customer quote for both models at the s
   assert.equal(formatCompareReferencePrice(happywan, { ...seedance, pricing: { ...seedance.pricing, quoteUnavailable: true } }), null);
 });
 
+test('MAGI comparisons require two live 1080p rows and never mix in a 720p price', () => {
+  const display = (modelId: string, totalPrice: string): ComparePricingDisplay => ({
+    headline: '5s', subline: null, prices: [],
+    scenario: { modelId, mode: 't2v', durationSec: 5, resolution: '1080p', aspectRatio: '16:9', audio: true, amountCents: 64 },
+    priceRows: [
+      { resolution: '720p', unitPrice: '$0.05/s', totalPrice: '$0.25' },
+      { resolution: '1080p', unitPrice: '$0.128/s', totalPrice },
+    ],
+  });
+  const magi = { name: 'MAGI-2', pricing: display('magi-2', '$0.64') };
+  const other = { name: 'HappyWan', pricing: display('happywan', '$1.60') };
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    assert.match(formatCompareReferencePrice(other, magi, locale) ?? '', /1080p.*\$1\.60.*\$0\.64/);
+    assert.match(formatCompareReferencePrice(magi, other, locale) ?? '', /1080p.*\$0\.64.*\$1\.60/);
+  }
+  assert.equal(formatCompareReferencePrice(magi, {
+    ...other, pricing: { ...other.pricing, priceRows: other.pricing.priceRows?.slice(0, 1) },
+  }), null);
+});
+
 test('Seedance 2.0 comparison pricing exposes exact quotes without an arbitrary price score', async () => {
   const standard = CATALOG_BY_SLUG.get('seedance-2-0');
   const fast = CATALOG_BY_SLUG.get('seedance-2-0-fast');

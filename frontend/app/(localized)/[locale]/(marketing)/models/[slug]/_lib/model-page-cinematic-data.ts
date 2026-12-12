@@ -7,6 +7,7 @@ import draftIllustration from '@/config/model-draft-workflow-illustration.json';
 import magiIllustration from '@/config/model-cinematic-magi-illustration.json';
 import { getExampleModelLanding, type ExampleModelLanding } from '@/lib/examples/modelLanding';
 import { getMagi2Films } from './model-page-magi-2-films';
+import { getPartnerByBrandId } from '@/lib/brand-partners';
 import { locales, type AppLocale } from '@/i18n/locales';
 import type { ModelEditorialImage } from './model-page-editorial-images';
 import type { ModelExamplesContent } from './model-page-examples-content';
@@ -64,6 +65,8 @@ export type CinematicPresentation = {
   assets: CinematicAsset[];
   hero?: CinematicAsset;
   heroDisplay?: { desktop: string; mobile: string };
+  heroBrandMark?: string;
+  inlineFilmIds?: string[];
   promptFilm?: Omit<CinematicAsset, 'title' | 'metadataLabel'>;
   galleryCover?: ExampleModelLanding['cover'];
   previewFilm?: ReturnType<typeof getCinematicPreviewFilm>;
@@ -368,6 +371,8 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
     examples: { ...examples.cinematic, panels, gallery, createBreakdown: createBreakdown?.copy }, assets, hero, previewFilm, createFilm,
     galleryCover: illustration && gallery ? getExampleModelLanding(locale, 'magi')?.cover : undefined,
     heroDisplay: reviewedFilms?.heroDisplay, promptFilm: reviewedFilms?.promptFilm,
+    heroBrandMark: illustration ? getPartnerByBrandId('magi')?.compactMark?.dark.src : undefined,
+    inlineFilmIds: reviewedFilms?.inlineFilmIds,
     createBreakdown, imageBriefs, imageGallery, media: presentedMedia, ui: { ...ui[locale], ...creationUi[locale] },
     assistantHref: assistantEntry.pathname + assistantEntry.search,
   };

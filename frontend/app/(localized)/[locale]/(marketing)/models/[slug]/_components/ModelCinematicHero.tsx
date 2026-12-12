@@ -42,7 +42,10 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
     {isVideo && hero?.video ? <ModelCinematicHeroMotion key={hero.video.src} src={hero.video.src} title={hero.title} ui={presentation.ui} autoplay={presentation.media?.heroAutoplay} /> : null}
     <div id="overview" className="cinema-wrap cinema-hero-content">
       <p className="cinema-byline">{content.byline}</p>
-      <h1 id="cinema-model-title">{content.titleLines.map((line, index) => <span key={line}>{index ? ' ' : ''}{line}</span>)}</h1>
+      <h1 id="cinema-model-title">{content.titleLines.map((line, index) => <span key={line}>
+        {index === 0 && presentation.heroBrandMark
+          ? <Image className="cinema-title-mark" src={presentation.heroBrandMark} alt="" width={64} height={64} unoptimized />
+          : null}{index ? ' ' : ''}{line}</span>)}</h1>
       <p className="cinema-hero-subtitle">{overview ? overview.titleLines.join(' ') : content.subtitle}</p>
       <p className="cinema-hero-intro">{content.intro}</p>
       <div className="cinema-hero-bottom">

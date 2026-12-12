@@ -22,6 +22,7 @@
 .marketing-site .model-cinematic-page .cinema-byline{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}
 .marketing-site .model-cinematic-page .cinema-hero h1{font-size:clamp(66px,8.8vw,140px);line-height:.96;letter-spacing:-.075em;font-weight:550;max-width:none}
 .marketing-site .model-cinematic-page .cinema-hero h1 span{display:block}
+.marketing-site .model-cinematic-page .cinema-title-mark{display:inline-block;width:.78em;height:.78em;vertical-align:-.025em;margin-inline-end:.19em}
 .marketing-site .model-cinematic-page .cinema-hero-subtitle{font-size:clamp(21px,2.1vw,30px);line-height:1.3;margin-top:22px;letter-spacing:-.025em}
 .marketing-site .model-cinematic-page .cinema-hero-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:50px;margin-top:30px}
 .marketing-site .model-cinematic-page .cinema-actions{display:flex;flex-wrap:wrap;align-items:center;gap:28px}

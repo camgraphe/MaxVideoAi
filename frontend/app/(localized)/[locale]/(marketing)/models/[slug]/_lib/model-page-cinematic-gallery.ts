@@ -16,6 +16,7 @@ export type CinematicGalleryItem = Pick<ModelExamplesGalleryItem,
 
 export function selectCinematicExampleItems(presentation: CinematicPresentation, items: ModelExamplesGalleryItem[], excludedJobId?: string) {
   return items.filter(item => item.id !== excludedJobId
+    && !presentation.inlineFilmIds?.includes(item.id)
     && !presentation.media?.publicProofs?.some(proof => proof.jobId === item.id || proof.exampleVideoId === item.id));
 }
 
