@@ -2,7 +2,7 @@
 .cookie-consent-overlay.cookie-consent-home {
   --consent-edge: 100dvh;
   /* Mirrors .mv-home .mv-hero in cinema.css. */
-  --consent-hero: clamp(610px, 55.8vw, 860px);
+  --consent-hero: clamp(610px, 55.8vw, 760px);
   --consent-gap: max(12px, env(safe-area-inset-bottom));
   inset: auto 0 var(--consent-gap);
   width: min(854px, 100% - 32px);
@@ -78,7 +78,7 @@
 @media (min-width: 1200px) and (min-aspect-ratio: 3/2) and (max-height: 940px) {
   .cookie-consent-overlay.cookie-consent-home {
     --consent-edge: calc(var(--consent-hero) - 116px);
-    left: max(2.7vw, (100vw - 1256px)/2);
+    left: max(32px, (100% - 1440px)/2);
     right: auto; width: min(830px, 67vw); margin: 0;
   }
 }

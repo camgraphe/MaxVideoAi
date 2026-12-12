@@ -12,7 +12,7 @@
 .mv-cut {
   --start: calc(var(--slant) / 2);
   --end: var(--start);
-  min-width: 0; min-height: clamp(328px,34vw,575px); overflow: hidden; position: relative;
+  min-width: 0; min-height: clamp(328px,34vw,510px); overflow: hidden; position: relative;
   margin-inline: calc(-1 * var(--start)) calc(-1 * var(--end));
   clip-path: polygon(calc(var(--start) * 2) 0%,100% 0%,calc(100% - var(--end) * 2) 100%,0 100%);
   background: #11181a; isolation: isolate;
@@ -26,7 +26,7 @@
 .mv-cut h3 button { color: inherit; text-align: left; width: 100%; padding: 28px calc(26px + var(--end) * .3) 18px calc(27px + var(--start) * 2); position: relative; display: grid; grid-template-columns: auto 36px; gap: 8px; align-items: center }
 .mv-cut:not([data-open=true]) h3 button { position: absolute; inset: 0; align-content: start; z-index: 1 }
 .mv-cut h3 button:focus-visible { outline: none; background: #4a73954d }
-.mv-cut h3 span { letter-spacing: -.067em; font-weight: 650; font-size: clamp(30px,3.55vw,60px); line-height: 1.05 }
+.mv-cut h3 span { letter-spacing: -.067em; font-weight: 650; font-size: clamp(30px,3.55vw,54px); line-height: 1.05 }
 .mv-cut h3 small { font-size: clamp(12px,1.14vw,17px); letter-spacing: -.022em; font-weight: 580; grid-row: 2; grid-column: 1/-1 }
 .mv-cut h3 svg { padding: 7px; border-radius: 100%; border: 1px solid #fffa; transition: background .2s, transform .38s; stroke-width: 1.4 }
 .mv-cut button:is(:hover,:focus-visible) svg { background: #fff2 }
