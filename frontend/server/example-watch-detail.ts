@@ -47,7 +47,7 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
   });
   const proposed = { durationSec: video.durationSec, resolution: resolution ?? '', aspectRatio: aspectRatio ?? '', audio: video.hasAudio, mode: 't2v' as const };
   const marketingRecipe = review ? null : recordedMarketingWatchRecipe(video);
-  const recordedNonText = Boolean(marketingRecipe && video.generationMode !== 't2v');
+  const recordedNonText = Boolean(video.hasUnsharedReferences || (marketingRecipe && video.generationMode !== 't2v'));
   const recorded = !recordedNonText && (!review || review.textOnly) ? recordedTextScenario(video, engines) : null;
   const scenario = review || recordedNonText ? recorded : recorded ?? parseExampleRecreationSettings(new URLSearchParams(buildExampleRecreationHref(video.id, video.engineId, proposed).split('?')[1]));
   const [quotes, copiedReferences] = await Promise.all([
@@ -76,6 +76,7 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
     durationSec: video.durationSec, hasAudio: video.hasAudio,
     historicalCost: typeof video.finalPriceCents === 'number' && video.currency ? { amountCents: video.finalPriceCents, currency: video.currency } : null,
     scenario, quotes,
+    ...(!review && scenario && signals.mode && signals.mode !== 't2v' ? { textOnlyProposal: true as const } : {}),
     references: review?.references ?? [...copiedReferences, ...editorialReferences],
     context: {
       intro: signals.intro, visualContext: signals.seoPromptContext, negativePrompt: signals.negativePrompt,

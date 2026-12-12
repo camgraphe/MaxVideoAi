@@ -80,6 +80,17 @@ test('reader shows current original-model prices without historical charges and 
     const matching = { ...detail, quotes: detail.quotes.map(quote => ({ ...quote, settings, changed: [] })) };
     await act(async () => root.render(React.createElement(ExampleReaderContent, { detail: matching, copy: readerCopy('en'), locale: 'en', headingLevel: 'h1' })));
     assert.equal(doc.querySelector('.video-reader-comparisonNote'), null, 'identical proposals do not display an irrelevant adaptations explanation');
+    assert.ok(doc.body.textContent?.includes(readerCopy('en').identical));
+    for (const locale of ['en', 'fr', 'es'] as const) {
+      const copy = readerCopy(locale);
+      const proposal = { ...matching, textOnlyProposal: true } satisfies ExampleWatchDetail;
+      await act(async () => root.render(React.createElement(ExampleReaderContent, { detail: proposal, copy, locale, headingLevel: 'h1' })));
+      assert.equal(doc.querySelector('.video-reader-comparisonNote')?.textContent, copy.proposedNote);
+      assert.ok(doc.querySelector('.video-reader-recorded')?.textContent?.includes(copy.proposed));
+      assert.ok([...doc.querySelectorAll('article')].every(quote => quote.textContent?.includes(copy.proposed)));
+      assert.ok(!doc.body.textContent?.includes(copy.identical), 'a text-only proposal omits the original inputs');
+      assert.ok(doc.querySelector('a[href="/app?recreate=first"]'));
+    }
     const adapted = { ...matching, quotes: matching.quotes.map(quote => quote.original ? { ...quote, settings: { ...settings, durationSec: 10, resolution: '720p' }, changed: ['durationSec', 'resolution'] as const } : quote) } as ExampleWatchDetail;
     await act(async () => root.render(React.createElement(ExampleReaderContent, { detail: adapted, copy: readerCopy('en'), locale: 'en', headingLevel: 'h1' })));
     assert.ok(doc.querySelector('.video-reader-recorded')?.textContent?.includes('10 s · 720p · 16:9'), 'headline identifies the priced proposal rather than the original render settings');

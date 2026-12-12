@@ -9,6 +9,8 @@ export type ExampleWatchDetail = {
   requestedResolution?:string;
   historicalCost:{amountCents:number;currency:string}|null;
   scenario:ExampleRecreationSettings|null;quotes:ExampleComparisonQuote[];
+  /** A text-only comparison can match output settings while omitting the original inputs. */
+  textOnlyProposal?:true;
   references:Array<{key:string;label:string;url:string;alt:string;thumbUrl?:string;kind?:'image'|'video'|'audio'}>;
   context: {
     intro:string; visualContext:string|null; negativePrompt:string|null; createdAt:string;

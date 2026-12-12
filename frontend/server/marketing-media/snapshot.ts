@@ -1,5 +1,6 @@
 import authoredSources from '@/config/public-video-sources.json';
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { customerPricingSnapshot } from '@/lib/customer-pricing-snapshot';
 import { isPurchaseRoutingEngine } from '@/lib/video-purchase-decision';
 import { projectRoutedVideoSettings } from '@/server/generations/routed-video-client-fields';
@@ -7,13 +8,16 @@ import type { MarketingMediaFile } from '@/lib/marketing-media';
 import { normalizeMediaUrl } from '@/lib/media';
 import { sanitizePublicRecreationSnapshot } from './public-recreation';
 import { sanitizePublicVideoPricingSnapshot } from './public-pricing';
+import { canonicalRecipe, type ReferenceAsset } from './canonical-recipe';
 
 type RecordValue = Record<string, unknown>;
 export const MARKETING_PUBLICATION_IMPORT_SCHEMA = 'maxvideoai-marketing-publication/v1';
 export const BYTEPLUS_MARKETING_SCHEMA = 'maxvideoai-byteplus-marketing/v1';
 export const HAPPYWAN_EXAMPLE_IMPORT_SCHEMA = 'maxvideoai-happywan-example/v1';
 export const HAPPYWAN_REVIEWED_EXAMPLE_EVIDENCE_SHA256 = '044c909faf6b0cecf6c1e876c53aa894fde678933c6a50ab106c588c1440d249';
-export type MarketingSource = { job: RecordValue; output?: RecordValue | null; poster_url?: string | null };
+export type MarketingSource = {
+  job: RecordValue; output?: RecordValue | null; poster_url?: string | null; referenceAssets?: ReferenceAsset[];
+};
 export type MarketingCopyPlan = {
   videoId: string;
   ownerId: string | null;
@@ -65,7 +69,14 @@ export function prepareMarketingSnapshot(
     );
   if (job.status !== 'completed' || (job.surface && job.surface !== 'video'))
     throw new MarketingMediaError('Only completed videos can be copied.');
-  const saved = record(job.settings_snapshot);
+  const original = record(job.settings_snapshot);
+  const canonical = 'mode' in original && 'settings' in original && 'references' in original;
+  if (canonical && Array.isArray(original.references) && original.references.some(ref => record(ref).kind === 'https'))
+    throw new MarketingMediaError('Direct reference URLs cannot establish ownership. This copy requires verified library inputs.');
+  const saved = canonical ? canonicalRecipe(job, original, source.referenceAssets ?? []) : original;
+  if (!saved) throw new MarketingMediaError(
+    'The recorded settings or references cannot be copied completely. Check the original inputs and their availability.',
+  );
   if (
     saved.schemaVersion !== 1 ||
     saved.surface !== 'video' ||
@@ -116,6 +127,8 @@ export function prepareMarketingSnapshot(
   rejectCredentials(portableSettings);
   const recreationSnapshot = routed ? projectRoutedVideoSettings(String(job.engine_id), portableSettings) : portableSettings;
   if (!recreationSnapshot) throw new MarketingMediaError('Generation settings unavailable for publication.');
+  if (canonical && !isDeepStrictEqual(recreationSnapshot, saved))
+    throw new MarketingMediaError('The complete recorded settings cannot be restored for this model.');
   const publication: RecordValue = Object.fromEntries(
     [
       'job_id',
@@ -164,7 +177,7 @@ export function prepareMarketingSnapshot(
     if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.hash)
       throw new MarketingMediaError('A media reference is not a portable HTTPS source.');
     const existing = media.get(value);
-    if (options?.requireConsistentMediaKinds && existing && existing.kind !== kind)
+    if ((canonical || options?.requireConsistentMediaKinds) && existing && existing.kind !== kind)
       throw new MarketingMediaError('A source file has conflicting media roles.');
     if (!existing) media.set(value, { sourceUrl: value, role, kind });
     if (media.size > 64) throw new MarketingMediaError('This video has too many media references to copy together.');
@@ -202,7 +215,7 @@ export function prepareMarketingSnapshot(
     fingerprint: marketingSourceFingerprint(source),
     publication,
     recreationSnapshot,
-    sourceSnapshot: structuredClone(saved),
+    sourceSnapshot: structuredClone(original),
     media: [...media.values()],
   };
 }
