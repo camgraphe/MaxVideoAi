@@ -1,3 +1,8 @@
+export const MODE_CAPABILITIES = new Map([
+  ['t2v', 'text-to-video'], ['i2v', 'image-to-video'], ['fl2v', 'first-last-frame'],
+  ['r2v', 'reference-to-video'], ['ref2v', 'reference-to-video'], ['a2v', 'audio-to-video'],
+]);
+
 export const MODE_LABELS: Record<string, string> = {
   t2v: 'Text to video',
   i2v: 'Image to video',
@@ -5,6 +10,8 @@ export const MODE_LABELS: Record<string, string> = {
   fl2v: 'First/last frame to video',
   ref2v: 'Reference to video',
   a2v: 'Audio to video',
+  v2v: 'Video to video',
+  reframe: 'Video reframe',
   extend: 'Video extend',
   retake: 'Video retake',
 };

@@ -10,6 +10,7 @@ import { findLaunchExamplePrice } from './launch-example-pricing';
 import { sanitizePublicRecreationSnapshot } from './marketing-media/public-recreation';
 import { sanitizePublicVideoPricingSnapshot } from './marketing-media/public-pricing';
 import { resolveGalleryHoverPreview } from './gallery-hover-preview-source';
+import { recordedVideoSettings } from './recorded-video-settings';
 
 export type VideoRow = {
   job_id: string;
@@ -63,6 +64,8 @@ export type GalleryVideo = {
   outputHeight?: number | null;
   requestedResolution?: string;
   generationMode?: Mode | null;
+  /** Alternate recordings can describe a reference workflow without granting its source media. */
+  hasUnsharedReferences?: true;
   operation?: VideoOperation;
   createdAt: string;
   visibility: 'public' | 'private';
@@ -84,10 +87,12 @@ function formatPromptExcerpt(prompt: string, maxLength = 160): string {
 }
 
 export function mapGalleryVideoRow(row: VideoRow): GalleryVideo {
-  const requestedResolution = publicExampleRequestedResolution(row.requested_resolution);
+  const recorded = row.visibility === 'public'
+    ? recordedVideoSettings(row.settings_snapshot, row.engine_id, row.prompt) : undefined;
+  const requestedResolution = publicExampleRequestedResolution(row.requested_resolution ?? recorded?.core?.resolution);
   const videoUrl = row.video_url ? normalizeMediaUrl(row.video_url) ?? undefined : undefined;
   const hoverPreviewVideoUrl = row.visibility === 'public' ? resolveGalleryHoverPreview(videoUrl, row.marketing_hover_preview) : undefined;
-  const generationMode = publicExampleGenerationMode(row.generation_mode);
+  const generationMode = publicExampleGenerationMode(row.generation_mode ?? recorded?.inputMode);
   let operation: VideoOperation | undefined;
   if (generationMode && row.generation_operation != null) {
     try {
@@ -99,7 +104,7 @@ export function mapGalleryVideoRow(row: VideoRow): GalleryVideo {
   const routed = isPurchaseRoutingEngine(row.engine_id);
   const creativeSettings = (raw: unknown) => routed ? projectRoutedVideoSettings(row.engine_id, raw) : raw;
   const recipe = sanitizePublicRecreationSnapshot(creativeSettings(row.recreation_snapshot));
-  const settings = creativeSettings(row.settings_snapshot);
+  const settings = creativeSettings(recorded === undefined ? row.settings_snapshot : recorded);
   const personal = row.visibility === 'private' && row.recreation_snapshot == null;
   const recreationSnapshot = operation && recipe && typeof recipe === 'object' && !Array.isArray(recipe)
     && !Object.hasOwn(recipe, 'operation')
@@ -134,6 +139,7 @@ export function mapGalleryVideoRow(row: VideoRow): GalleryVideo {
     outputHeight: typeof row.output_height === 'number' && Number.isFinite(row.output_height) ? row.output_height : null,
     ...(requestedResolution ? { requestedResolution } : {}),
     ...(generationMode ? { generationMode } : {}),
+    ...(recorded && recorded.inputMode !== 't2v' ? { hasUnsharedReferences: true } : {}),
     ...(operation ? { operation } : {}),
     createdAt: row.created_at,
     visibility: (row.visibility ?? 'public') === 'private' ? 'private' : 'public',
