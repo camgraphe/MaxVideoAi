@@ -107,14 +107,19 @@ test('launch records convey a verified image mode only, without becoming a reusa
   assert.equal(mapGalleryVideoRow(row(snapshot)).generationMode, undefined);
 });
 
-test('existing workspace examples retain their offered comparisons', async () => {
-  const saved = { schemaVersion: 1, surface: 'video', inputMode: 'i2v', prompt, engineId: kling.engineId,
-    core: kling.settings, refs: { imageUrl: 'https://media.example/reference.jpg' } };
-  const video = mapGalleryVideoRow({ ...row(saved), generation_mode: 'i2v', output_width: 1280, output_height: 720 });
-  const detail = await projectExampleWatchDetail(video, null, async () => ({ totalCents: 20, currency: 'USD' }), getBaseEngines());
-  assert.ok(detail?.quotes.length);
-  assert.deepEqual(detail.references, []);
-});
+for (const inputMode of ['i2v', 'ref2v', 't2v'] as const) {
+  test('workspace ' + inputMode + ' preserves comparisons and distinguishes text-only proposals', async () => {
+    const saved = { schemaVersion: 1, surface: 'video', inputMode, prompt, engineId: kling.engineId,
+      core: kling.settings, refs: inputMode === 't2v' ? {} : { imageUrl: 'https://media.example/reference.jpg' } };
+    const video = mapGalleryVideoRow({ ...row(saved), generation_mode: inputMode, output_width: 1280, output_height: 720 });
+    const detail = await projectExampleWatchDetail(video, null, async () => ({ totalCents: 20, currency: 'USD' }), getBaseEngines());
+    assert.ok(detail?.quotes.length);
+    assert.equal(detail.scenario?.resolution, '720p');
+    assert.equal(detail.textOnlyProposal, inputMode === 't2v' ? undefined : true);
+    assert.ok(detail.quotes.every(quote => quote.amountCents === 20 && !quote.href.includes('reference.jpg')));
+    assert.deepEqual(detail.references, []);
+  });
+}
 
 test('unsupported and inconsistent requests cannot become partial public recipes', () => {
   for (const patch of [

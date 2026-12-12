@@ -76,6 +76,7 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
     durationSec: video.durationSec, hasAudio: video.hasAudio,
     historicalCost: typeof video.finalPriceCents === 'number' && video.currency ? { amountCents: video.finalPriceCents, currency: video.currency } : null,
     scenario, quotes,
+    ...(!review && scenario && signals.mode && signals.mode !== 't2v' ? { textOnlyProposal: true as const } : {}),
     references: review?.references ?? [...copiedReferences, ...editorialReferences],
     context: {
       intro: signals.intro, visualContext: signals.seoPromptContext, negativePrompt: signals.negativePrompt,

@@ -59,7 +59,8 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
   const portrait = width / height < 1;
   const originalModel = detail.quotes.find(quote => quote.original);
   const resolution = detail.requestedResolution ?? detail.scenario?.resolution;
-  const comparisonNote = !detail.scenario ? copy.proposedNote : detail.quotes.some(quote => quote.changed.length > 0) ? copy.compareNote : null;
+  const isProposal = !detail.scenario || detail.textOnlyProposal;
+  const comparisonNote = isProposal ? copy.proposedNote : detail.quotes.some(quote => quote.changed.length > 0) ? copy.compareNote : null;
   const referenceHeading = detail.references.some(reference => reference.kind === 'video' || reference.kind === 'audio') ? copy.mediaSources : copy.sources;
 
   return <>
@@ -79,7 +80,7 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
             {originalModel && <p className={styles.recorded}>
               <span>{copy.currentPrice} · {copy.priceBasis}</span><strong>{price(originalModel.amountCents, originalModel.currency)}</strong>
               <span>{originalModel.settings.durationSec} s · {originalModel.settings.resolution} · {originalModel.settings.aspectRatio} · {originalModel.settings.audio ? copy.audio : copy.silent}</span>
-              {(!detail.scenario || originalModel.changed.length > 0) && <span>{!detail.scenario ? copy.proposed : copy.adjusted}</span>}
+              {(isProposal || originalModel.changed.length > 0) && <span>{isProposal ? copy.proposed : copy.adjusted}</span>}
             </p>}
           </div>
         </header>
@@ -140,7 +141,7 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
               ['durationSec', `${quote.settings.durationSec} s`], ['resolution', quote.settings.resolution],
               ['aspectRatio', quote.settings.aspectRatio], ['audio', quote.settings.audio ? copy.audio : copy.silent],
             ] as const).map(([key, label]) => <span key={key} data-adjusted={quote.changed.includes(key) || undefined}>{label}</span>)}</p>
-            <p className={styles.settingsStatus} data-adjusted={quote.changed.length > 0 || undefined}>{!detail.scenario ? copy.proposed : quote.changed.length ? copy.adjusted : copy.identical}</p>
+            <p className={styles.settingsStatus} data-adjusted={quote.changed.length > 0 || undefined}>{isProposal ? copy.proposed : quote.changed.length ? copy.adjusted : copy.identical}</p>
           </div>
           <div className={styles.quotePrice}><strong className={styles.price}>{price(quote.amountCents, quote.currency)}</strong><span>{copy.estimate}</span></div>
           <a className={styles.quoteCta} href={quote.href} aria-label={`${copy.use} · ${quote.label}`} data-analytics-event={detail.privatePreview ? undefined : 'cta_click'} data-analytics-cta-name="compare_example_model" data-analytics-cta-location="example_reader"><span className={styles.ctaFull}>{copy.use}</span><span className={styles.ctaCompact}>{copy.useShort}</span><ArrowUpRight size={15}/></a>
