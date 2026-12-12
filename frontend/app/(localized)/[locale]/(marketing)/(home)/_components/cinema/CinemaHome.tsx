@@ -37,7 +37,7 @@ export function CinemaHome({ locale, preview, prices, content, originalHero, cre
   const sections = (
     <div className="mv-home">
       {!originalHero && <CinemaHero locale={locale} preview={preview} prices={prices} />}
-      <div className="mv-chapters">
+      <div className="mv-cuts-band">
         {demos ? <Triptych locale={locale} /> : <PublicScenes locale={locale} />}
       </div>
       {preview ? gallery : <Suspense fallback={gallery}><PublicGallery locale={locale} demos={demos} /></Suspense>}

@@ -58,8 +58,8 @@
    outgoing frame use the same uncropped 16:9 area. Phones show the whole shot. */
 @media (min-width: 768px) {
   /* Give every film and the three chapters the same outer edges. */
-  .mv-home .mv-hero, .mv-home .mv-chapters { background: var(--wings) }
-  .mv-film, .mv-chapters > .mv-cuts { max-width: var(--stage-width); margin-inline: auto }
+  .mv-home .mv-hero, .mv-home .mv-cuts-band { background: var(--wings) }
+  .mv-film, .mv-cuts-band > .mv-cuts { max-width: var(--stage-width); margin-inline: auto }
   .mv-film[data-framing="offset"] {
     --frame-left: 23%;
     --frame-width: min(78vw, var(--stage-width) * .78);
