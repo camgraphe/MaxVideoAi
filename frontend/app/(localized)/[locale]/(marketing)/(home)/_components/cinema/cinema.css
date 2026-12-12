@@ -4,9 +4,10 @@
   --sand: #f3f1ed;
   --rule: #d7d2ca;
   --bronze: #81512b;
-  --gutter: clamp(16px, 2.7vw, 36px);
-  --column: min(100% - var(--gutter) * 2, 1256px);
-  --edge: max(var(--gutter), (100% - 1256px) / 2);
+  --gutter: var(--home-gutter, clamp(16px, 2.7vw, 32px));
+  --content-width: var(--home-width, 1440px);
+  --column: min(100% - var(--gutter) * 2, var(--content-width));
+  --edge: max(var(--gutter), (100% - var(--content-width)) / 2);
   background: var(--paper);
   color: var(--ink);
   font-size: 16px;
@@ -36,27 +37,27 @@
 .mv-home :is(.mv-under,.mv-inline):hover { color: var(--bronze); text-decoration-color: currentColor }
 .mv-home .mv-hero {
   isolation: isolate; position: relative; overflow: clip; display: flex; flex-direction: column;
-  min-height: clamp(610px,55.8vw,860px); padding-top: 64px; margin-top: -65px;
+  min-height: clamp(610px,55.8vw,760px); padding-top: 64px; margin-top: -65px;
   background: linear-gradient(128deg,#070e17,#121b27 48%,#080e16); color: #fffdf8;
 }
 .mv-hero .mv-intro { width: var(--column); margin: auto; padding-block: 55px }
 .mv-hero .mv-kicker { color: inherit; letter-spacing: .13em; max-width: 46% }
-.mv-hero h1 { font-weight: 650; letter-spacing: -.082em; line-height: .985; font-size: clamp(58px,6.65vw,100px); margin-block: 18px 22px }
+.mv-hero h1 { font-weight: 650; letter-spacing: -.082em; line-height: .985; font-size: clamp(58px,6.65vw,86px); margin-block: 18px 22px }
 .mv-hero h1 span { display: block }
-:lang(fr) .mv-hero h1, :lang(es) .mv-hero h1 { font-size: clamp(48px,5.25vw,80px); letter-spacing: -.071em }
-.mv-hero h1 + p { font-size: clamp(17px,1.52vw,22px); max-width: min(44%,26em); line-height: 1.5; letter-spacing: -.025em; font-weight: 475; color: #eff2f5 }
+:lang(fr) .mv-hero h1, :lang(es) .mv-hero h1 { font-size: clamp(48px,5.25vw,72px); letter-spacing: -.071em }
+.mv-hero h1 + p { font-size: clamp(17px,1.52vw,20px); max-width: min(44%,26em); line-height: 1.5; letter-spacing: -.025em; font-weight: 475; color: #eff2f5 }
 .mv-hero .mv-actions { margin-top: 24px; gap: 12px }
 .mv-hero .mv-action { min-height: 50px; padding-inline: 20px }
 .mv-film, .mv-film :is(picture,img,canvas,video), .mv-film::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none }
-.mv-film { z-index: -1 }
-.mv-film::after { content: ''; background: linear-gradient(90deg,rgba(5,13,22,.86),rgba(4,12,22,.6) 32%,transparent 66%),linear-gradient(180deg,#040c16b0,transparent 21% 60%,#060f19e8 100%) }
+.mv-film { z-index: -1; overflow: clip }
+.mv-film::after { content: ''; background: linear-gradient(90deg,rgba(5,13,22,.86),rgba(4,12,22,.6) 32%,transparent 66%),linear-gradient(180deg,#040c16dc,#040c16b8 65px,transparent 27% 60%,#060f19e8 100%) }
 .mv-film[data-hold] :is(picture,img) { visibility: hidden }
 /* Give an approaching subject room beside the headline. Poster, video and the
    outgoing frame use the same uncropped 16:9 area. Phones show the whole shot. */
 @media (min-width: 768px) {
   .mv-film[data-framing="offset"] {
-    --frame-left: max(23%, 50% - 448px);
-    --frame-width: min(78vw, 1280px);
+    --frame-left: 23%;
+    --frame-width: 78vw;
     --frame-top: calc(50% - var(--frame-width) * .28125);
     --night: #06101e;
     background: var(--night);
@@ -68,8 +69,8 @@
   }
   .mv-film[data-framing="offset"]::after {
     background:
-      linear-gradient(90deg, var(--night) var(--frame-left), #06101eaa calc(var(--frame-left) + 10%), transparent 58%,
-        transparent calc(var(--frame-left) + var(--frame-width) * .94), var(--night) calc(var(--frame-left) + var(--frame-width))),
+      linear-gradient(180deg, #06101edb, #06101eb8 65px, transparent 26%),
+      linear-gradient(90deg, var(--night) var(--frame-left), #06101eaa calc(var(--frame-left) + 10%), transparent 58%),
       linear-gradient(180deg, var(--night) var(--frame-top), transparent calc(var(--frame-top) + 13%),
         transparent 60%, var(--night) calc(100% - var(--frame-top)));
   }
@@ -106,10 +107,57 @@
   .mv-quote > span:nth-child(3) { grid-column: 1 / -1 }
   .mv-quote[data-unavailable] strong { font-size: 1.4em; line-height: calc(1.1 * var(--amount-size)); letter-spacing: -.03em }
 }
+.marketing-site:has(.mv-hero)>header .marketing-menu-invoker svg { flex: none }
 .marketing-site:has(.mv-hero)>header { transition: color .22s, background-color .22s, border-color .22s }
 .marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) { background: transparent; border-color: transparent; color: #fffdf9; backdrop-filter: none }
-.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) :is(.marketing-nav-trigger, a[href^="/login"], .marketing-menu-invoker, a:has(img[alt*="MaxVideo"]), a:has(img[src*="logo-mark"]), [aria-haspopup="listbox"]) { color: inherit; background: transparent }
-.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) [data-analytics-cta-name=marketing_nav_start_app] { background: #fffdf8; color: #171d20 }
+.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) :is(.marketing-nav-trigger, a[href^="/login"], .marketing-menu-invoker, a:has(img[alt*="MaxVideo"]), a:has(img[src*="logo-mark"]), [aria-haspopup="listbox"]) { color: #fffdf8; background: transparent }
+.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) :is([data-analytics-cta-name=marketing_nav_start_app], .marketing-nav-generate) {
+  background: #fffdf8;
+  color: #171d20;
+  border-color: transparent;
+  box-shadow: none;
+}
+.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) button[aria-haspopup="menu"] {
+  color: #fffdf8;
+  background: #0c1a2de6;
+  border-color: #ffffff80;
+  box-shadow: none;
+}
+.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) button[aria-haspopup="menu"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: #293d52;
+}
+@media (min-width: 1024px) {
+  /* Only the content has an inset. The reel and chapters fill the viewport. */
+  .marketing-site:has(.mv-hero), .cookie-consent-home {
+    --home-width: 1920px;
+    --home-gutter: clamp(16px, 2.7vw, 32px);
+    --home-inset: max(var(--home-gutter), (100% - var(--home-width)) / 2);
+  }
+  .marketing-site:has(.mv-hero) > header > div,
+  .marketing-site:has(.mv-hero) .mv-directory > .container-page {
+    max-width: none;
+    padding-inline: var(--home-inset);
+  }
+  .marketing-site .mv-home .mv-hero h1 { letter-spacing: -.067em }
+}
+/* Match the compact navigation in marketing-edition.css. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .marketing-site[data-menu="v3"]:has(.mv-hero) { --home-gutter: 24px }
+}
+@media (min-width: 1024px) and (max-width: 1080px) {
+  .marketing-site[data-menu="v3"]:has(.mv-hero) { --home-gutter: 20px }
+}
+@media (min-width: 1505px) {
+  .marketing-site:has(.mv-hero), .cookie-consent-home { --home-gutter: clamp(32px, 14vw - 179px, 5.5vw) }
+  .marketing-site:has(.mv-hero) > header .marketing-mega-menu {
+    left: calc(var(--home-inset) + 124px);
+    transform: none;
+  }
+  .mv-film[data-framing="offset"] {
+    --frame-width: min(77vw, max(1400px, 66vw));
+    --frame-left: calc(100% - var(--frame-width));
+  }
+}
 @media (min-width: 768px) and (max-width: 1079px) {
   .mv-shelf { column-gap: 12px }
   .mv-quote { display: grid; gap: 3px; justify-items: end; font-size: 12px }
