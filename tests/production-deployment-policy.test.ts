@@ -31,6 +31,26 @@ test('local, preview and dedicated MCP staging retain their separate build paths
   assert.match(checkProductionGit({ VERCEL_ENV: 'production', VERCEL_PROJECT_ID: STAGING_PROJECT_ID }), /staging release policy/);
 });
 
+test('MAGI-2 smoke previews require the current Create and Milo flags at build time', () => {
+  const preview = { VERCEL_ENV: 'preview', SAND_AI_PREVIEW_SMOKE_TARIFF: '1' };
+  const createFlags = {
+    NEXT_PUBLIC_PROMPT_ASSISTANCE_LIVE: '1',
+    NEXT_PUBLIC_PROMPT_ASSISTANCE_PERCEPTION: '1',
+    PROMPT_ASSISTANCE_ENABLED: 'true',
+    PROMPT_ASSISTANCE_PERCEPTION_ENABLED: 'true',
+    STUDIO_ASSISTANCE_ENABLED: 'true',
+    STUDIO_ASSISTANCE_APPROVED_POLICY: 'studio-credits-2026-10-05-v2',
+  };
+  assert.throws(() => checkProductionGit(preview), /MAGI-2 Preview build refused/);
+  assert.match(checkProductionGit({ ...preview, ...createFlags }), /Create\/Milo build settings OK/);
+  for (const key of Object.keys(createFlags)) {
+    assert.throws(() => checkProductionGit({ ...preview, ...createFlags, [key]: '' }), new RegExp(key));
+  }
+  assert.throws(() => checkProductionGit({
+    ...preview, ...createFlags, NEXT_PUBLIC_PROMPT_ASSISTANCE_LIVE: '0',
+  }), /NEXT_PUBLIC_PROMPT_ASSISTANCE_LIVE/);
+});
+
 test('an uploaded production copy fails the executable prebuild gate with a nonzero exit', () => {
   const result = spawnSync(process.execPath, ['scripts/check-production-git.mjs'], {
     encoding: 'utf8', env: { VERCEL_ENV: 'production', VERCEL_PROJECT_ID: PRODUCTION_PROJECT_ID },

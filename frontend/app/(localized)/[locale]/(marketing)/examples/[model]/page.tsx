@@ -86,7 +86,9 @@ export async function generateMetadata(
   const paginationSeo = getExamplesPaginationSeo(searchParams ?? {});
   const usesFirstGalleryPage = canonical === normalized && searchParams?.page === undefined && paginationSeo.index;
   const heroVideo = await selectFamilyMetadataVideo(canonical, usesFirstGalleryPage ? readFirstFamilyGalleryPage : undefined);
-  const ogImage = toAbsoluteUrl(heroVideo?.thumbUrl) ?? `${SITE}${BRAND_SOCIAL_IMAGE}`;
+  const ogImage = toAbsoluteUrl(heroVideo?.thumbUrl)
+    ?? toAbsoluteUrl(modelLanding?.cover?.src)
+    ?? `${SITE}${BRAND_SOCIAL_IMAGE}`;
   const familyPageConfig = getExampleFamilyPageConfig(canonical);
   const noindex = !paginationSeo.index || familyPageConfig?.stage === 'public_noindex';
 
@@ -96,7 +98,7 @@ export async function generateMetadata(
     description,
     englishPath: `/examples/${canonical}`,
     image: ogImage,
-    imageAlt: 'MaxVideo AI — Examples gallery preview',
+    imageAlt: !heroVideo && modelLanding?.cover ? modelLanding.cover.alt : 'MaxVideo AI — Examples gallery preview',
     titleBranding: params.locale === 'en' && UNBRANDED_EXAMPLE_MODEL_TITLE_SLUGS.has(canonical) ? 'none' : 'auto',
     robots: {
       index: !noindex,

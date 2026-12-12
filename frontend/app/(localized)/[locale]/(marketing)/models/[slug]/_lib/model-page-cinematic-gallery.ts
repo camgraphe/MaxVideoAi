@@ -1,5 +1,5 @@
 import { findGalleryVideoPreset } from '@/lib/video/gallery-presets';
-import { getHappyWanPublicWatchIdentity } from '@/lib/happywan-public-watch-identities';
+import { getPublicWatchIdentity } from '@/lib/public-watch-identities';
 import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import type { ModelExamplesGalleryItem } from './model-page-examples-view-model';
 import { cinematicVideoPromptLinks } from './model-page-workflow-proofs';
@@ -16,6 +16,7 @@ export type CinematicGalleryItem = Pick<ModelExamplesGalleryItem,
 
 export function selectCinematicExampleItems(presentation: CinematicPresentation, items: ModelExamplesGalleryItem[], excludedJobId?: string) {
   return items.filter(item => item.id !== excludedJobId
+    && !presentation.inlineFilmIds?.includes(item.id)
     && !presentation.media?.publicProofs?.some(proof => proof.jobId === item.id || proof.exampleVideoId === item.id));
 }
 
@@ -23,7 +24,11 @@ export function selectCinematicExampleItems(presentation: CinematicPresentation,
 export function buildCinematicGalleryItems(items: ModelExamplesGalleryItem[], modelSlug: string, locale?: AppLocale): CinematicGalleryItem[] {
   return items.map(item => {
     const preset = item.prompt ? findGalleryVideoPreset(modelSlug, item.prompt) : null;
-    const release = getHappyWanPublicWatchIdentity(item.id);
+    const release = getPublicWatchIdentity(item.id);
+    const rawPath = `/video/${encodeURIComponent(item.id)}`;
+    const watchLink = release && item.href.split(/[?#]/, 1)[0] === rawPath
+      ? { href: buildVideoWatchPath(item.id) + item.href.slice(rawPath.length), alt: release.title }
+      : {};
     let creation: { href: string; refineHref: string } | undefined;
     if (item.recreateHref) {
       const entry = new URL(item.recreateHref, 'https://maxvideoai.com');
@@ -40,7 +45,7 @@ export function buildCinematicGalleryItems(items: ModelExamplesGalleryItem[], mo
       }
     }
     return { ...item, title: release?.title ?? preset?.title ?? item.title, creation,
-      ...(release && item.href === `/video/${encodeURIComponent(item.id)}` ? { href: buildVideoWatchPath(item.id), alt: release.title } : {}),
+      ...watchLink,
       metadata: [item.durationLabel, preset?.resolution, item.aspectRatio].filter(Boolean).join(' · ') };
   });
 }

@@ -29,7 +29,8 @@ export type VideoProviderKey =
   | 'byteplus_modelark'
   | 'google_vertex_veo_direct'
   | 'google_vertex_omni_direct'
-  | 'luma_agents_direct';
+  | 'luma_agents_direct'
+  | 'sand_ai_direct';
 
 export type ProviderSubmitInput = {
   publicJobId: string;

@@ -65,7 +65,10 @@ import { wan26TemplateConfig } from './model-page-templates/wan-2-6';
 import { wan3TemplateConfig } from './model-page-templates/wan-3';
 import { wan3PrimeTemplateConfig } from './model-page-templates/wan-3-prime';
 
+import { magi2TemplateConfig } from './model-page-templates/magi-2';
+
 const MODEL_PAGE_TEMPLATE_REGISTRY: Record<string, ModelPageTemplateConfig> = {
+  [magi2TemplateConfig.slug]: magi2TemplateConfig,
   [klingV4FlashTemplateConfig.slug]: klingV4FlashTemplateConfig,
   [gptImage26FlareTemplateConfig.slug]: gptImage26FlareTemplateConfig,
   [gptImage26SunburstTemplateConfig.slug]: gptImage26SunburstTemplateConfig,

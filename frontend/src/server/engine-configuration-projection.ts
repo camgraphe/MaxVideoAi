@@ -1,4 +1,7 @@
 import { cloneEngine } from '@/lib/engines';
+import { MAGI_2_ID } from '@/lib/magi-2';
+import { isStorageConfigured } from '@/server/storage-read';
+import { resolveVideoProviderRoutingPlan } from '@/server/video-providers/router';
 import { projectVideoProviderFieldValue } from '@/lib/video-input-schema';
 import type {
   EngineCaps,
@@ -154,6 +157,15 @@ export function projectConfiguredEngine(
   return { engine, disabled };
 }
 
+export function projectSandAiAvailability(engine: EngineCaps): EngineCaps {
+  if (engine.id === MAGI_2_ID
+    && (resolveVideoProviderRoutingPlan({ engineId: engine.id, mode: 't2v', isAdmin: false }).kind !== 'sand_ai_primary'
+      || !isStorageConfigured())) {
+    return { ...engine, availability: 'paused' };
+  }
+  return engine;
+}
+
 export function applyConfiguredEngineRuntimeOptions(engine: EngineCaps): EngineCaps {
-  return applyGoogleVertexVeoRuntimeOptions(applyBytePlusSeedanceRuntimeOptions(engine));
+  return projectSandAiAvailability(applyGoogleVertexVeoRuntimeOptions(applyBytePlusSeedanceRuntimeOptions(engine)));
 }

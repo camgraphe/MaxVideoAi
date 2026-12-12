@@ -23,6 +23,7 @@ function scenarioInput(entry: FalEngineEntry, preset: ModelPagePricingPreset): P
   if (typeof preset.seconds === 'number' && typeof preset.resolution === 'string') {
     return { modelId: entry.id, mode: preset.mode ?? 't2v', durationSec: preset.seconds,
       resolution: preset.resolution,
+      ...('aspectRatio' in preset && preset.aspectRatio ? { aspectRatio: preset.aspectRatio } : {}),
       ...(preset.audio !== undefined ? { audio: preset.audio } : {}),
       ...(preset.referenceImageCount ? { referenceImageCount: preset.referenceImageCount } : {}) };
   }

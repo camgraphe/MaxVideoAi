@@ -253,15 +253,7 @@ export const DEFAULT_SCORE_LABEL_MAP = SCORE_LABELS.reduce((acc, entry) => {
   return acc;
 }, {} as Record<keyof EngineScore, string>);
 
-export function computeOverall(score?: EngineScore | null) {
-  if (!score) return null;
-  const values = [score.fidelity, score.motion, score.consistency].filter(
-    (value): value is number => typeof value === 'number'
-  );
-  if (!values.length) return null;
-  const avg = values.reduce((sum, value) => sum + value, 0) / values.length;
-  return Math.round(avg * 10) / 10;
-}
+export { resolvePublishedOverall as computeOverall } from '@/lib/benchmark-overall';
 
 export function deriveStrengths(score?: EngineScore | null, labels: Array<{ key: keyof EngineScore; label: string }> = SCORE_LABELS) {
   if (!score) return [];

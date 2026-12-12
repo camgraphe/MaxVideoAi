@@ -85,6 +85,11 @@ test('public pricing baseline exhaustively covers eligible catalog and public su
   const happyWanLaunch = JSON.parse(
     readFileSync('tests/fixtures/happywan-public-projections-2026-12-07.json', 'utf8'),
   ) as PublicProjectionFixture;
+  const magiLaunch = JSON.parse(
+    readFileSync('tests/fixtures/magi-2-public-projections-2026-12-12.json', 'utf8'),
+  ) as PublicProjectionFixture;
+  assert.equal(magiLaunch.rows.length, 12);
+  assert.ok(magiLaunch.rows.every(row => row.engineId === 'magi-2' && row.status === 'unavailable' && row.customerTotalCents === undefined));
   const nanoBanana3Launch = JSON.parse(
     readFileSync('tests/fixtures/nano-banana-3-public-projections-2026-12-09.json', 'utf8'),
   ) as PublicProjectionFixture;
@@ -123,7 +128,7 @@ test('public pricing baseline exhaustively covers eligible catalog and public su
   }
   assert.equal(novemberMarketing.rows.length, 28);
   assert.ok(novemberMarketing.rows.every(row => row.status === 'unavailable' && row.customerTotalCents === undefined));
-  const rows = [...fixture.rows, ...launch.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows, ...seedreamLaunch.rows, ...seedanceFlash.rows, ...happyWanLaunch.rows, ...nanoBanana3Launch.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...novemberImages.rows, ...novemberMarketing.rows, ...klingImageLaunch.rows];
+  const rows = [...fixture.rows, ...launch.rows, ...fluxMaxLaunch.rows, ...nano21Launch.rows, ...seedreamLaunch.rows, ...seedanceFlash.rows, ...happyWanLaunch.rows, ...magiLaunch.rows, ...nanoBanana3Launch.rows, ...klingPublicDiscovery.rows, ...klingPricingDiscovery.rows, ...novemberImages.rows, ...novemberMarketing.rows, ...klingImageLaunch.rows];
   const ids = rows.map((row) => row.id);
   assert.equal(new Set(ids).size, ids.length, 'public projection scenario ids must be unique');
 
@@ -233,7 +238,7 @@ test('public pricing baseline ignores machine-specific pricing environment overr
     },
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.match(result.stdout, /current \(701 rows\)/);
+  assert.match(result.stdout, /current \(713 rows\)/);
 });
 
 test('Character Studio static rows retire only four fixed prices and require a current native quote', async () => {

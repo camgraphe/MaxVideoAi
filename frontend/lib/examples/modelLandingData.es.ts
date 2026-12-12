@@ -114,6 +114,40 @@ export const ES_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
       },
     ],
   },
+  magi: {
+    "heroTitle": "Ejemplos de vídeo y prompts de MAGI-2",
+    "metaTitle": "Ejemplos de vídeo y prompts de MAGI-2",
+    "metaDescription": "Mira vídeos de MAGI-2 con sus prompts y ajustes. Compara una persecución antes y después de la edición y consulta las imágenes de referencia.",
+    "heroLink": {
+      "label": "Ver la ficha de MAGI-2",
+      "href": "/es/modelos/magi-2"
+    },
+    "subtitle": "Una despedida junto al mar, una carrera contrarreloj en el desierto y una mantis religiosa al volante. Abre un vídeo para consultar su prompt y sus ajustes.",
+    "intro": "En Santa Cruz, escucha la pausa entre las dos frases. En La serre, sigue la puerta amarilla hasta que se detenga. Ambos prompts dejan tiempo para un último gesto.",
+    "promptPatterns": "Para adaptar La serre, fija la cámara y describe un único movimiento. La jardinera desliza la puerta hacia la izquierda, la suelta y se queda a la derecha. Mantén el encuadre final durante el último segundo.",
+    "strengthsLimits": "The Last Second utiliza una imagen para el reloj y otra para la conductora. Fíjate en la esfera y el vestuario en cada corte. Para fijar el encuadre final, aporta el primer y el último fotograma.",
+    "pricingNotes": "Cada ficha estima el precio de un nuevo vídeo de la misma duración. MAGI-2 genera de 4 a 30 segundos en 1080p. El sonido es opcional y no cambia el precio. Revisa el presupuesto en la app antes de generar.",
+    "coverAlt": "Un funicular de papel se acerca a una estación en un acantilado en miniatura",
+    "faq": [
+      {
+        "question": "¿Qué vídeo parte solo de texto?",
+        "answer": "Santa Cruz dedica 21 segundos a la llegada de Riley, el regalo de Ray y su último abrazo. El prompt indica dónde quedan la bolsa, el teléfono y el estuche en cada corte."
+      },
+      {
+        "question": "¿Cómo comparo las dos versiones de La boutonnière?",
+        "answer": "Mira primero el original con el conductor humano. En el montaje de Vesper, una mantis religiosa ocupa su lugar. El plano del mercado de flores se corrigió en posproducción."
+      },
+      {
+        "question": "¿Puedo reutilizar los ajustes de un vídeo?",
+        "answer": "Abre el vídeo, consulta las fuentes y usa el prompt en la app. Comprueba los archivos adjuntos y la duración antes de solicitar el presupuesto. Cada generación puede variar."
+      }
+    ],
+    "sectionTitles": [
+      "Marcar el ritmo del plano",
+      "Elegir las referencias",
+      "Calcular el precio del vídeo"
+    ]
+  },
   happywan: {
     metaTitle: 'Ejemplos de vídeo de HappyWan y HappyWan Prime',
     metaDescription: 'Explora los ejemplos de HappyWan y HappyWan Prime. Abre un vídeo para consultar el modelo, su prompt, ajustes y precio estimado actual.',

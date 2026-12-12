@@ -390,7 +390,7 @@ test('Public marketing media fetchers stay visibility-safe for pinned and prompt
   ]);
 });
 
-test('Seedance still leads the app menu while HappyWan leads marketing discovery', () => {
+test('Seedance still leads the app menu while MAGI-2 leads marketing discovery', () => {
   const appEngineIds = getBaseEnginesByCategory('video').map((engine) => engine.id);
   assert.equal(appEngineIds[0], 'seedance-2-5');
   assert.equal(appEngineIds[1], 'seedance-2-5-flash');
@@ -400,7 +400,7 @@ test('Seedance still leads the app menu while HappyWan leads marketing discovery
   assert.ok(!appEngineIds.includes('sora-2'));
   assert.ok(!appEngineIds.includes('sora-2-pro'));
 
-  assert.equal(MARKETING_NAV_MODELS[0]?.key, 'happywan');
+  assert.equal(MARKETING_NAV_MODELS[0]?.key, 'magi-2');
   assert.deepEqual(
     MARKETING_NAV_COMPARE.map((item) => item.key),
     [
@@ -413,6 +413,7 @@ test('Seedance still leads the app menu while HappyWan leads marketing discovery
   );
   assert.equal(MARKETING_NAV_COMPARE.length, 12);
   const expectedExampleFamilies = [
+    'magi',
     'happywan',
     'veo',
     'seedance',
@@ -425,7 +426,7 @@ test('Seedance still leads the app menu while HappyWan leads marketing discovery
     'flux',
     'hailuo',
   ];
-  assert.deepEqual(MARKETING_NAV_EXAMPLES.map((item) => item.key), ['happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo']);
+  assert.deepEqual(MARKETING_NAV_EXAMPLES.map((item) => item.key), ['magi', 'happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo']);
   assert.deepEqual(MARKETING_FOOTER_EXAMPLES.map((item) => item.key).sort(), expectedExampleFamilies.slice().sort());
   assert.equal(getExampleNavFamilyIds().includes('pika'), false);
   assert.equal(getExampleFamilyIds().includes('pika'), true, 'historical family routes remain published');
@@ -447,14 +448,15 @@ test('Seedance 1.5 Pro stays historical while Seedance 2.0 keeps the primary ali
 
 test('the header keeps recent launches and current representatives in the bounded model menu', () => {
   assert.deepEqual(MARKETING_NAV_MODELS.map((item) => item.key), [
-    'happywan', 'seedance-2-5-flash', 'kling-v4-flash', 'kling-v4', 'flux-3-max', 'minimax-h3',
-    'minimax-h3-max', 'seedance-2-5', 'kling-3-pro', 'veo-3-1', 'ltx-2-5-pro', 'ltx-2-5-fast',
+    'magi-2', 'happywan', 'seedance-2-5-flash', 'kling-v4-flash', 'kling-v4', 'flux-3-max', 'minimax-h3',
+    'minimax-h3-max', 'seedance-2-5', 'kling-3-pro', 'veo-3-1', 'ltx-2-5-pro',
     'wan-3', 'wan-3-prime',
   ]);
 });
 
-test('the Examples hub puts HappyWan first and keeps the remaining family order', () => {
+test('the Examples hub puts MAGI first and keeps the remaining family order', () => {
   assert.deepEqual(orderExamplesHubFamilyIds(getExampleFamilyIds()), [
+    'magi',
     'happywan',
     'veo',
     'seedance',

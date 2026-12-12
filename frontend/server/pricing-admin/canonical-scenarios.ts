@@ -1,3 +1,4 @@
+import { MAGI_2_ID } from '@/lib/magi-2';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
@@ -24,7 +25,7 @@ import { buildLiveProductPolicyScenarios, buildLiveProductPolicyFacts } from './
 import { isRecastPolicySelector, validateRecastPolicyRule } from './recast-policy';
 
 export function hasDedicatedCustomerTariff(engineId: string): boolean {
-  return isHappyWanEngineId(engineId) || engineId === 'seedance-2-5-flash'
+  return engineId === MAGI_2_ID || isHappyWanEngineId(engineId) || engineId === 'seedance-2-5-flash'
     || isNewSeedreamEngineId(engineId) || [NANO21_ENGINE_ID, NANO_BANANA_3_ENGINE_ID].includes(engineId)
     || isKlingV4FalQueueEngineId(engineId) || isGptImage26EngineId(engineId)
     || isKlingImageV4EngineId(engineId);
@@ -224,9 +225,11 @@ function quoteCanonicalScenarios(
           reason: 'product_policy_not_authoritative', warning: 'Recast requires an exact scoped supplier-cost pricing rule; its current price is unavailable.',
           policyProvenance: { source: policy.source, matchedBy: policy.matchedBy, sourceRuleId: policy.sourceRuleId, compatibilityProfile: profileId } };
       }
-      if (isHappyWanEngineId(scenario.engineId)) {
+      if (scenario.engineId === MAGI_2_ID || isHappyWanEngineId(scenario.engineId)) {
         return { status: 'unsupported', scenarioId: scenario.id, engineId: scenario.engineId, surface: scenario.surface,
-          reason: 'product_policy_not_authoritative', warning: 'HappyWan uses active customer rates per output and input second.',
+          reason: 'product_policy_not_authoritative',
+          warning: scenario.engineId === MAGI_2_ID ? 'MAGI-2 requires an active customer tariff for the selected settings.'
+            : 'HappyWan uses active customer rates per output and input second.',
           policyProvenance: { source: policy.source, matchedBy: policy.matchedBy, sourceRuleId: policy.sourceRuleId, compatibilityProfile: profileId } };
       }
       if (hasDedicatedCustomerTariff(scenario.engineId)) {

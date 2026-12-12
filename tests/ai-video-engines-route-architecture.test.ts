@@ -66,7 +66,8 @@ test('ai video engines route-local modules expose copy and score contracts', () 
   assert.match(copySource, /export function getHubCopy/);
   assert.match(copySource, /export function getBestForCta/);
   assert.match(scoresSource, /type EngineScoreRow/);
-  assert.match(scoresSource, /function computeOverallFromScore/);
+  assert.match(scoresSource, /import \{ resolvePublishedOverall, type OverallInputs \} from '@\/lib\/benchmark-overall'/);
+  assert.match(scoresSource, /resolvePublishedOverall\(/);
   assert.match(scoresSource, /export async function loadHubEngineScoreMap/);
 });
 

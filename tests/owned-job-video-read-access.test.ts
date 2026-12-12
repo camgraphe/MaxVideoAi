@@ -65,6 +65,27 @@ test('missing, deleted, foreign and wrong-job rows cannot acquire private grants
   assert.deepEqual(await projectOwnedJobVideoReadAccess(owner, { ...job, videoUrl: `${origin}/public/video.mp4` }, [output, frame]), {});
 });
 
+test('files created through the same bucket’s global Preview endpoint retain owner read grants', async () => {
+  const { projectOwnedJobVideoReadAccess } = await accessModule();
+  const previewOrigin = 'https://owned-job-fixture.s3.amazonaws.com';
+  const previewUrl = (url: string) => url.replace(origin, previewOrigin);
+  const previewOutput = {
+    ...output, url: previewUrl(original), storageUrl: previewUrl(original),
+    thumbUrl: previewUrl(poster), previewUrl: previewUrl(loop), metadata: {},
+  };
+  const job = { jobId, videoUrl: previewOutput.url };
+  const access = await projectOwnedJobVideoReadAccess(owner, job, [previewOutput]);
+  assertGrant(access.accessUrl, original);
+  assertGrant(access.thumbnailAccessUrl, poster);
+  assertGrant(access.previewAccessUrl, loop);
+  assert.deepEqual(await projectOwnedJobVideoReadAccess('another-user', job, [previewOutput]), {});
+
+  const foreignUrl = previewOutput.url.replace(previewOrigin, 'https://another-bucket.s3.amazonaws.com');
+  assert.deepEqual(await projectOwnedJobVideoReadAccess(owner, { ...job, videoUrl: foreignUrl }, [
+    { ...previewOutput, url: foreignUrl, storageUrl: foreignUrl },
+  ]), {});
+});
+
 test('a protected canonical path never qualifies for a public video share or download', async () => {
   const { createOrGetVideoShareLink, getSharedVideo, publicExampleDownloadSource } = await import('../frontend/server/video-shares');
   const lookup = (async (statement: string) => {

@@ -372,5 +372,23 @@
       "https://maxvideoai.com/ai-video-engines/seedance-2-5-vs-seedance-2-5-flash"
     ],
     "reviewedAt": "2026-11-15"
+  },
+  {
+    "engineId": "magi-2",
+    "strengths": [
+      "Multi-shot scenes of 4 to 30 whole seconds at 1080p and 25 fps with optional native sound.",
+      "Direct cuts and dialogue in the prompt, anchor the first and last frames, or guide an edit with mixed references."
+    ],
+    "bestFor": ["cinematic_story", "multi_shot", "reference_guided", "source_edit", "native_audio"],
+    "considerations": [
+      "Use an opening frame alone or with an end frame. Use a separate reference workflow for up to 10 images, 5 videos and 5 audio clips.",
+      "Video and audio each have a separate 30-second total. A source edit consumes one video slot and its duration counts toward the video limit.",
+      "Check identity after each cut, especially in fast edits. Scores are editorial estimates from preview outputs and external tests. Use the current quote for pricing."
+    ],
+    "evidenceUrls": [
+      "https://maxvideoai.com/models/magi-2",
+      "https://maxvideoai.com/benchmarks#review-magi-2"
+    ],
+    "reviewedAt": "2026-12-12"
   }
 ]

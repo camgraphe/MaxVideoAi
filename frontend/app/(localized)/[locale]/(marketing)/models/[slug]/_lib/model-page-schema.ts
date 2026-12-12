@@ -77,6 +77,7 @@ const MERCHANT_POLICY_COUNTRIES = [
 ] as const;
 
 export function resolveProviderInfo(engine: FalEngineEntry) {
+  if (engine.brandId === 'magi') return { name: 'MAGI', url: undefined, brandOnly: true };
   const fallback = PARTNER_BRAND_MAP.get(engine.brandId);
   const override = PROVIDER_INFO_MAP[engine.brandId];
   return {
@@ -438,7 +439,7 @@ export function buildProductSchema({
       name: provider.name,
       url: provider.url,
     },
-    manufacturer: {
+    manufacturer: provider.brandOnly ? undefined : {
       '@type': 'Organization',
       name: provider.name,
       url: provider.url,

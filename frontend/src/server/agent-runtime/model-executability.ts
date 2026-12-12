@@ -235,8 +235,13 @@ function resolveAgentGenerationModeOperationExecutability(
         isAdmin: false,
         env: providerEnv,
       });
-      if (routingPlan.kind === 'google_vertex_unavailable' || routingPlan.kind === 'luma_agents_unavailable') {
+      if (routingPlan.kind === 'google_vertex_unavailable' || routingPlan.kind === 'luma_agents_unavailable'
+        || routingPlan.kind === 'sand_ai_unavailable') {
         return { executable: false, reason: 'provider_disabled' };
+      }
+      if (routingPlan.kind === 'sand_ai_primary') {
+        return credentialDecision(configured(providerEnv.SAND_API_KEY)
+          && ['S3_BUCKET', 'S3_REGION', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'].every(key => configured(providerEnv[key])));
       }
       if (routingPlan.kind === 'fal_only') {
         return credentialDecision(configured(environment.falApiKey));

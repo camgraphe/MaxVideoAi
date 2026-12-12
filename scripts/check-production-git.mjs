@@ -10,6 +10,21 @@ export function checkProductionGit(env) {
     || env.VERCEL_GIT_COMMIT_REF === OPENAI_REVIEW.gitBranch) {
     return checkOpenaiReviewEnvironment(env);
   }
+  if (env.VERCEL_ENV === 'preview' && env.SAND_AI_PREVIEW_SMOKE_TARIFF === '1') {
+    const createFlags = {
+      NEXT_PUBLIC_PROMPT_ASSISTANCE_LIVE: '1',
+      NEXT_PUBLIC_PROMPT_ASSISTANCE_PERCEPTION: '1',
+      PROMPT_ASSISTANCE_ENABLED: 'true',
+      PROMPT_ASSISTANCE_PERCEPTION_ENABLED: 'true',
+      STUDIO_ASSISTANCE_ENABLED: 'true',
+    };
+    const invalid = Object.keys(createFlags).filter((key) => env[key] !== createFlags[key]);
+    if (!env.STUDIO_ASSISTANCE_APPROVED_POLICY?.trim()) invalid.push('STUDIO_ASSISTANCE_APPROVED_POLICY');
+    if (invalid.length) {
+      throw new Error(`MAGI-2 Preview build refused: missing or unexpected Create/Milo settings (${invalid.join(', ')}). See docs/deployment/github-vercel.md.`);
+    }
+    return 'MAGI-2 Preview Create/Milo build settings OK.';
+  }
   if (env.VERCEL_ENV !== 'production') return 'Local/preview build: production Git gate not applicable.';
   // This separate, non-public project has its own immutable-HEAD deployment script.
   if (env.VERCEL_PROJECT_ID === STAGING_PROJECT_ID) return 'Dedicated MCP staging project: staging release policy applies.';

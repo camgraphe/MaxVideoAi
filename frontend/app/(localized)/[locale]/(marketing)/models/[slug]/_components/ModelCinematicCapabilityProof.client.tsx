@@ -17,10 +17,11 @@ function Still({ image, alt, reference = false }: { image: Picture; alt: string;
 /** Authored illustrations stay distinct from rendered model outputs and video schema.
  * Both comparison layers retain the same geometry; only the result's reveal is clipped.
  */
-export function ModelCinematicCapabilityReveal({ before, after, labels, compare }: {
+export function ModelCinematicCapabilityReveal({ before, after, labels, alts = labels, compare }: {
   before: Picture;
   after: Picture;
   labels: readonly [string, string];
+  alts?: readonly [string, string];
   compare: string;
 }) {
   const id = useId();
@@ -30,8 +31,8 @@ export function ModelCinematicCapabilityReveal({ before, after, labels, compare 
     setReveal(Math.round(Math.max(0, Math.min(100, (event.clientX - rect.left) / rect.width * 100))));
   }
   return <div className="cinema-capability-reveal">
-      <div className="cinema-capability-reveal-layer"><Still image={before} alt={labels[0]} /></div>
-      <div className="cinema-capability-reveal-layer" style={{ clipPath: `inset(0 0 0 ${reveal}%)` }}><Still image={after} alt={labels[1]} /></div>
+      <div className="cinema-capability-reveal-layer"><Still image={before} alt={alts[0]} /></div>
+      <div className="cinema-capability-reveal-layer" style={{ clipPath: `inset(0 0 0 ${reveal}%)` }}><Still image={after} alt={alts[1]} /></div>
       <span className="cinema-compare-tag cinema-compare-tag--before">{labels[0]}</span><span className="cinema-compare-tag cinema-compare-tag--after">{labels[1]}</span>
       <span className="cinema-compare-divider" style={{ left: `${reveal}%` }} aria-hidden="true"><span><ArrowLeftRight size={20} strokeWidth={1.5} /></span></span>
       <label className="sr-only" htmlFor={id}>{compare}</label>

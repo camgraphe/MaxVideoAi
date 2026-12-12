@@ -22,6 +22,7 @@ export const PROVIDER_LABELS = {
   luma_agents_direct: 'Luma Agents',
   google_vertex_veo_direct: 'Google Vertex · Veo',
   google_vertex_omni_direct: 'Google Vertex · Omni',
+  sand_ai_direct: 'Sand AI',
 } satisfies Record<VideoProviderKey, string> & Record<string, string>;
 
 /** Adding a display name enables comparison. Live adapters have a separate key type. */

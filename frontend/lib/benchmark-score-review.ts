@@ -2,6 +2,7 @@ import type { AppLocale } from '@/i18n/locales';
 
 export type BenchmarkScoreReview = {
   status: 'editorial-estimated';
+  assigned?: boolean;
   disclosure: Record<AppLocale, string>;
   sourceUrl: string | null;
 };

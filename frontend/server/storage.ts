@@ -2,7 +2,7 @@ export { isAllowedAssetHost } from './asset-url-policy';
 import { StorageUploadError, buildObjectKey, isStorageKeyWithinUserPrefix, getObjectKeySizeBytes, MAX_SAFE_OBJECT_KEY_BYTES } from './storage-keys';
 export { StorageUploadError, buildObjectKey, isStorageKeyWithinUserPrefix } from './storage-keys';
 import { extractObjectKeyFromUrl } from './storage-read';
-export { extractObjectKeyFromUrl, extractStorageKeyFromUrl, createSignedDownloadUrl, isOwnedMediaStorageKey, ownedMediaStorageKeyForUrl } from './storage-read';
+export { extractObjectKeyFromUrl, extractStorageKeyFromUrl, createSignedDownloadUrl, isOwnedMediaStorageKey, ownedMediaStorageKeyForUrl, isStorageConfigured } from './storage-read';
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -434,10 +434,6 @@ export async function recordUserAsset(params: {
     ]
   );
   return assetId;
-}
-
-export function isStorageConfigured(): boolean {
-  return Boolean(S3_BUCKET && S3_REGION && S3_ACCESS_KEY_ID && S3_SECRET_ACCESS_KEY);
 }
 
 /** Optional server-authored preparation identity keeps derivatives disjoint from original byte keys. */

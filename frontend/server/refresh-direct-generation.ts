@@ -6,6 +6,7 @@ const refreshers = {
   kling_direct: async (jobId: string) => (await import('./kling-direct-poll')).runKlingDirectPoll({ jobId }),
   google_vertex_veo_direct: async (jobId: string) => (await import('./google-vertex-veo-poll')).runGoogleVertexVeoPoll({ jobId }),
   google_vertex_omni_direct: async (jobId: string) => (await import('./google-vertex-omni-poll')).runGoogleVertexOmniPoll({ jobId }),
+  sand_ai_direct: async (jobId: string) => (await import('./sand-ai-poll')).runSandAiPoll({ jobId }),
   luma_agents_direct: async (jobId: string) => (await import('./luma-agents-poll')).runLumaAgentsPoll({ jobId }),
 } satisfies Record<Exclude<VideoProviderKey, 'fal' | WanDirectProvider>, (jobId: string) => Promise<unknown>>;
 

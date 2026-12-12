@@ -3,9 +3,10 @@ import type { ExampleGalleryVideo } from '@/components/examples/ExamplesGalleryG
 import type { Mode } from '@/types/engines';
 
 import type { FeaturedMedia } from './model-page-media';
-import type { CinematicPresentation } from './model-page-cinematic-data';
+import type { CinematicAsset, CinematicPresentation } from './model-page-cinematic-data';
 import type { ModelPromptingContent } from './model-page-prompting-content';
 import type { ModelPromptingDemoPromptSource } from './model-page-prompting-prompt-source';
+import { getCinematicIllustration } from './model-page-cinematic-illustrations';
 import {
   getModelPromptingUiCopy,
   type ModelPromptingUiCopy,
@@ -20,6 +21,7 @@ export type ModelPromptingViewModel = {
   id: string;
   section: ModelPromptingContent['section'];
   recipe?: ModelPromptingContent['recipe'];
+  promptFilm?: CinematicAsset;
   tabs: {
     items: PromptingTab[];
     notesById: Record<string, string>;
@@ -57,6 +59,7 @@ export type ModelPromptingViewModel = {
     posterSrc: string | null;
     videoSrc: string | null;
     fullHref: string | null;
+    illustration?: ReturnType<typeof getCinematicIllustration> & { alt: string; credit: string };
   } | null;
   imageExamples: (NonNullable<ModelPromptingContent['imageExamples']> & {
     workspaceHref: string | null;
@@ -169,6 +172,10 @@ function buildDemoViewModel(
     posterSrc: input.demoMedia?.posterUrl ?? null,
     videoSrc: input.demoMedia?.videoUrl ?? input.demoMedia?.previewVideoUrl ?? null,
     fullHref: input.demoMedia?.href ?? null,
+    illustration: demo.illustration && !usesReviewedMedia
+      ? { ...getCinematicIllustration(input.modelSlug, demo.illustration.id), alt: demo.illustration.alt,
+        credit: demo.illustration.credit }
+      : undefined,
   };
 }
 
@@ -199,11 +206,23 @@ export function buildModelPromptingViewModel(
   const usePromptHref = input.appGenerationEnabled
     ? `${workspaceBase}?engine=${encodeURIComponent(input.engineId)}`
     : null;
+  // Keep the illustrated recipe intact when the matching film isn't available.
+  const film = input.cinematic?.promptFilm;
+  const review = input.content.reviewedFilm;
+  const promptFilm = film?.video && review && input.isVideoEngine
+    && film.engineId === input.modelSlug && input.content.modelSlug === input.modelSlug
+    && input.cinematic?.content.modelSlug === input.modelSlug && film.prompt === review.prompt
+    ? {
+        ...film, title: review.title, metadataLabel: review.metadataLabel,
+        chapters: film.chapters?.map((chapter, i) => ({ ...chapter, caption: review.recipe.factors[i]?.title })),
+      }
+    : undefined;
 
   return {
     id: input.imageAnchorId,
     section: input.content.section,
-    recipe: input.content.recipe,
+    recipe: promptFilm ? review?.recipe : input.content.recipe,
+    promptFilm,
     tabs: {
       items: [...input.content.tabs.map(tab => {
         if (!tab.matchPublicExample) return tab;

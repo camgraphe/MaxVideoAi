@@ -48,6 +48,11 @@ const decisionSchema = z.object({
 export type ModelDecisionContent = z.infer<typeof decisionSchema>;
 
 const SHARED_HREFS = [/^#(?:prompting|specs)$/, /^\/app(?:\/image)?\?engine=[A-Za-z0-9_-]+$/];
+const CHARACTER_STUDIO: Record<AppLocale, string> = {
+  en: '/tools/character-builder',
+  fr: '/fr/outils/character-builder',
+  es: '/es/herramientas/character-builder',
+};
 const LOCALIZED_HREFS: Record<AppLocale, readonly RegExp[]> = {
   en: [/^\/benchmarks(?:#review-[a-z0-9-]+)?$/, /^\/mcp#(?:creative-examples|main-character|the-hat-stays|daylight-afterparty)$/, /^\/(?:(?:models|examples)(?:\/[^\s?#]+)?|ai-video-engines\/[^\s?#]+(?:\?order=[a-z0-9-]+)?|pricing(?:#[^\s]+)?)$/],
   fr: [/^\/fr\/benchmarks(?:#review-[a-z0-9-]+)?$/, /^\/fr\/mcp#(?:creative-examples|main-character|the-hat-stays|daylight-afterparty)$/, /^\/fr\/(?:(?:modeles|galerie)(?:\/[^\s?#]+)?|comparatif\/[^\s?#]+(?:\?order=[a-z0-9-]+)?|tarifs(?:#[^\s]+)?)$/],
@@ -80,6 +85,7 @@ export function parseModelDecisionContent(
     throw new Error(`[model-decision-content] Model identity mismatch in ${source}: expected ${expectedSlug}, received ${result.data.modelSlug}`);
   }
   for (const [field, href] of links(result.data)) {
+    if (field.startsWith('hero.quickLinks.') && href === CHARACTER_STUDIO[locale]) continue;
     if (![...SHARED_HREFS, ...LOCALIZED_HREFS[locale]].some((pattern) => pattern.test(href))) {
       throw new Error(`[model-decision-content] Invalid ${locale} href in ${source} at ${field}: ${JSON.stringify(href)}`);
     }

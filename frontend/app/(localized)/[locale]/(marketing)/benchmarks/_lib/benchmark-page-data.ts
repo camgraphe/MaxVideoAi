@@ -1,7 +1,7 @@
 import { listFalEngines } from '@/config/falEngines';
 import { listRuntimeModels, type RuntimeModelEntry } from '@/config/model-runtime';
 import { supportsVideoGeneration } from '@/lib/models/catalog';
-import { computeBenchmarkOverall, type BenchmarkLabStaticData, type BenchmarkScore } from '@/server/benchmark-lab-data';
+import { resolvePublishedOverall, type BenchmarkLabStaticData, type BenchmarkScore } from '@/server/benchmark-lab-data';
 import type { PublicBenchmarkLatencySnapshot } from '@/server/benchmark-lab-metrics';
 import type { BenchmarkScoreReview } from '@/lib/benchmark-score-review';
 import { BENCHMARK_LAUNCH_REVIEWS, type BenchmarkLaunchReview } from '@/lib/benchmark-launch-reviews';
@@ -91,7 +91,7 @@ export function buildBenchmarkPageData(
     const modelSlug = score.modelSlug ?? score.engineId;
     const engine = modelSlug ? engineBySlug.get(modelSlug) : null;
     if (!modelSlug || !engine) return [];
-    return [{ modelSlug, modelName: engine.marketingName, generationUnavailable: engine.surfaces.app.enabled === false, overall: computeBenchmarkOverall(score), review: score.review ?? null, updatedAt: score.last_updated ?? null, metrics: metricMap(score) }];
+    return [{ modelSlug, modelName: engine.marketingName, generationUnavailable: engine.surfaces.app.enabled === false, overall: resolvePublishedOverall(score), review: score.review ?? null, updatedAt: score.last_updated ?? null, metrics: metricMap(score) }];
   }).sort((left, right) => (right.overall ?? -1) - (left.overall ?? -1) || left.modelName.localeCompare(right.modelName));
 
   const launchScores = BENCHMARK_LAUNCH_REVIEWS.flatMap((review): BenchmarkScoreRow[] => {

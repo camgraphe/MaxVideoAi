@@ -9,6 +9,11 @@ const S3_REGION = (process.env.S3_REGION || '').trim();
 const S3_ACCESS_KEY_ID = (process.env.S3_ACCESS_KEY_ID || '').trim();
 const S3_SECRET_ACCESS_KEY = (process.env.S3_SECRET_ACCESS_KEY || '').trim();
 const S3_PUBLIC_BASE_URL = (process.env.S3_PUBLIC_BASE_URL || '').trim();
+
+export function isStorageConfigured(): boolean {
+  return Boolean(S3_BUCKET && S3_REGION && S3_ACCESS_KEY_ID && S3_SECRET_ACCESS_KEY);
+}
+
 let s3Client: S3Client | null = null;
 function getS3Client(): S3Client {
   if (!s3Client) {
@@ -75,13 +80,15 @@ export function regionalMediaStorageOrigin(): string | null {
   return `https://${S3_BUCKET}.s3.${S3_REGION}.amazonaws.com`;
 }
 
-/** Read-only recognition of URLs after a canonical asset has been presigned. */
+/** Recognize both S3 endpoints of the configured bucket for owned reads across environments. */
 export function extractMediaReadKey(url: string): string | null {
   const canonical = extractStorageKeyFromUrl(url);
   if (canonical) return canonical;
   try {
     const parsed = new URL(url);
-    if (parsed.origin !== regionalMediaStorageOrigin() || parsed.username || parsed.password || parsed.hash) return null;
+    const globalOrigin = S3_BUCKET ? `https://${S3_BUCKET}.s3.amazonaws.com` : null;
+    if (parsed.origin !== regionalMediaStorageOrigin() && parsed.origin !== globalOrigin) return null;
+    if (parsed.username || parsed.password || parsed.hash) return null;
     return parsed.pathname.slice(1) || null;
   } catch {
     return null;

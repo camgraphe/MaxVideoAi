@@ -365,7 +365,6 @@ export function deriveGenerationAttachmentReferences(params: AttachmentReference
     params.mode === 'i2v' || params.mode === 'i2i' || params.mode === 'v2v' || params.mode === 'reframe'
       ? requestedPrimaryImageUrl
       : undefined;
-  const resolvedFirstFrameUrl = params.mode === 'fl2v' ? firstFrameUrl ?? requestedPrimaryImageUrl : firstFrameUrl;
   const startImageUrl =
     selectedKlingO3StartAttachmentIndex >= 0
       ? params.attachments[
@@ -374,6 +373,9 @@ export function deriveGenerationAttachmentReferences(params: AttachmentReference
       : params.attachments.find(
           (attachment) => attachment.slotId === 'start_image_url'
         )?.url?.trim();
+  const resolvedFirstFrameUrl = params.mode === 'fl2v'
+    ? firstFrameUrl ?? startImageUrl ?? requestedPrimaryImageUrl
+    : firstFrameUrl;
   const sourceInputVideoUrl = sourceOrderedEdit || isHappyWan
     ? params.attachments.find(attachment => attachment.kind === 'video' && attachment.slotId?.trim() === 'video_url')?.url?.trim()
     : videoUrls[0];
@@ -411,7 +413,7 @@ export function deriveGenerationAttachmentReferences(params: AttachmentReference
   if (resolvedFirstFrameUrl) {
     const firstFrameSlotIds =
       params.mode === 'fl2v'
-        ? (['first_frame_url', ...primaryImageSlotIds] as const)
+        ? (['first_frame_url', 'start_image_url', ...primaryImageSlotIds] as const)
         : (['first_frame_url'] as const);
     appendScalarProjectionOnlyValue(
       resolveDirectMediaFieldId(

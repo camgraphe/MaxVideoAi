@@ -8,6 +8,7 @@ export type ExampleWatchDetail = {
   watchHref:string;modelHref:string|null;recreateHref:string|null;aspectRatio:string;durationSec:number;hasAudio:boolean;
   requestedResolution?:string;
   historicalCost:{amountCents:number;currency:string}|null;
+  inputPrice?:{amountCents:number;currency:string};
   scenario:ExampleRecreationSettings|null;quotes:ExampleComparisonQuote[];
   /** A text-only comparison can match output settings while omitting the original inputs. */
   textOnlyProposal?:true;

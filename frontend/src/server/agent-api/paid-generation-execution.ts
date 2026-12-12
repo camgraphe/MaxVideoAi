@@ -1,4 +1,5 @@
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { MAGI_2_ID } from '@/lib/magi-2';
 import type { PreparedSeedanceWorkflow } from '@/server/seedance-workflow-request';
 import { getPlatformFeeCents } from '@maxvideoai/pricing';
 
@@ -17,6 +18,7 @@ import type { TrustedQuotedBilling } from '@/server/generations/initial-job-rese
 import { paidProviderSubmissionDependencies } from '@/server/generations/paid-provider-execution';
 import { resolveTrustedPaidGenerateRouteContext } from '@/app/api/generate/_lib/route-context';
 import type { VideoProviderRoutingEnv } from '@/server/video-providers/router';
+import { SAND_AI_PROVIDER } from '@/server/video-providers/sand-ai';
 
 import {
   reserveIncludedTrialGenerationInitialJob as reserveIncludedTrialGenerationWithPricing,
@@ -209,7 +211,9 @@ function videoInitialParams(
   const vendorAccountId = vendorAccount(pricing);
   const pricingJson = JSON.stringify(pricing);
   let provider = quote.request.seedanceWorkflow ? 'byteplus_modelark' : candidate.engine.provider;
-  if (isSeedance25EngineId(quote.request.engineId) && quote.request.mode === 'v2v' && !quote.request.seedanceWorkflow) {
+  if (quote.request.engineId === MAGI_2_ID) {
+    provider = SAND_AI_PROVIDER;
+  } else if (isSeedance25EngineId(quote.request.engineId) && quote.request.mode === 'v2v' && !quote.request.seedanceWorkflow) {
     const context = resolveTrustedPaidGenerateRouteContext({
       body: { ...quote.request.settings, payment: { mode: 'wallet' } },
       engine: candidate.engine, jobId: quote.quoteId, mode: 'v2v',

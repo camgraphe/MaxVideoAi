@@ -969,6 +969,25 @@
     }
   },
   {
+    "engineId": "magi-2",
+    "marketingName": "MAGI-2",
+    "brandId": "magi",
+    "modelSlug": "magi-2",
+    "family": "magi",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "versionLabel": "1",
+    "availability": "available",
+    "logoPolicy": "logoAllowed",
+    "surfaces": {
+      "modelPage": {
+        "indexable": true,
+        "includeInSitemap": true
+      }
+    }
+  },
+  {
     "engineId": "minimax-h3",
     "marketingName": "MiniMax H3",
     "brandId": "minimax",

@@ -5,21 +5,31 @@ import { useRef, useState } from 'react';
 import { LoaderCircle, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { usePublicVideoControls } from '@/components/media/usePublicVideoControls';
 import type { ModelKeyframeDemoViewModel } from '../_lib/model-page-keyframe-demo';
-import type { CinematicPresentation } from '../_lib/model-page-cinematic-data';
+import type { CinematicAsset, CinematicPresentation } from '../_lib/model-page-cinematic-data';
 
 /** Playback replaces the still inside its approved mask, without changing geometry. */
-export function ModelCinematicFilm({ video, poster, title, ui, mask = 'create', keyframes, playLabel, unoptimizedPoster, hasAudio = true }: {
+export function ModelCinematicFilm({ video, poster, title, ui, mask = 'create', keyframes, chapters, playLabel, unoptimizedPoster, posterSizes, hasAudio = true }: {
   video: string; poster: string; title: string; ui: CinematicPresentation['ui'];
   keyframes?: Pick<ModelKeyframeDemoViewModel, 'timeline' | 'copy' | 'recipe'>;
+  chapters?: CinematicAsset['chapters'];
   mask?: 'create' | 'frame' | 'gallery';
   playLabel?: string;
   unoptimizedPoster?: boolean;
+  posterSizes?: string;
   hasAudio?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const controls = usePublicVideoControls(video, 'watch', 'auto', container);
   const [hasFrame, setHasFrame] = useState(false);
   const pendingSeek = useRef<number | null>(null);
+  const pendingChapter = useRef<number | null>(null);
+  function playChapter(seconds: number) {
+    const node = controls.videoRef.current;
+    if (!node) return;
+    if (node.readyState < 1) pendingChapter.current = seconds;
+    else node.currentTime = seconds;
+    if (!controls.isPlaying) controls.togglePlayback();
+  }
   function selectFrame(seconds: number) {
     const node = controls.videoRef.current;
     if (!node) return;
@@ -40,13 +50,17 @@ export function ModelCinematicFilm({ video, poster, title, ui, mask = 'create', 
       <video ref={controls.videoRef} src={video} preload="none" playsInline aria-label={title}
         {...controls.events} onLoadedMetadata={event => {
           controls.events.onLoadedMetadata(event);
+          if (pendingChapter.current !== null) {
+            event.currentTarget.currentTime = pendingChapter.current;
+            pendingChapter.current = null;
+          }
           if (pendingSeek.current !== null) {
             selectFrame(pendingSeek.current);
             pendingSeek.current = null;
           }
         }} onSeeked={() => { if (keyframes) setHasFrame(true); }} onPlaying={event => { controls.events.onPlaying(event); setHasFrame(true); }} />
       {!hasFrame || controls.terminalError ? <Image src={poster} alt={title} fill loading="lazy" unoptimized={unoptimizedPoster}
-        sizes={mask === 'gallery' ? '(min-width: 768px) 356px, 320px' : '(min-width: 1600px) 800px, (min-width: 768px) 52vw, 90vw'} /> : null}
+        sizes={posterSizes ?? (mask === 'gallery' ? '(min-width: 768px) 356px, 320px' : '(min-width: 1600px) 800px, (min-width: 768px) 52vw, 90vw')} /> : null}
     </div>
     <div className="cinema-inline-controls">
       {hasFrame && hasAudio ? <button type="button" className="cinema-media-control" onClick={controls.toggleMuted} aria-label={controls.isMuted ? ui.unmute : ui.mute} title={controls.isMuted ? ui.unmute : ui.mute}>
@@ -59,6 +73,20 @@ export function ModelCinematicFilm({ video, poster, title, ui, mask = 'create', 
       </button>
     </div>
   </div>
+    {chapters?.length ? <ol className="cinema-film-chapters" aria-label={title}>
+      {chapters.map((chapter, index) => {
+        const label = `${ui.play} — ${chapter.caption ?? chapter.timeLabel}`;
+        const active = hasFrame && controls.currentTime >= chapter.seconds
+          && (!chapters[index + 1] || controls.currentTime < chapters[index + 1].seconds);
+        return <li key={chapter.seconds}>
+          <button type="button" aria-label={label} title={label} aria-current={active ? 'step' : undefined}
+            onClick={() => playChapter(chapter.seconds)}>
+            <Image src={chapter.imageUrl} alt="" aria-hidden="true" width={360} height={202} unoptimized={unoptimizedPoster} loading="lazy" />
+            <span><Play aria-hidden="true" size={11} />{chapter.timeLabel}</span>
+          </button>
+        </li>;
+      })}
+    </ol> : null}
     {keyframes ? <div className="cinema-film-anchors">
       <div className="cinema-film-anchors-heading"><strong>{keyframes.copy.imagesLabel}</strong><span>{keyframes.copy.timelineLabel} · 24 fps</span></div>
       <div className="cinema-film-ruler" aria-hidden="true">

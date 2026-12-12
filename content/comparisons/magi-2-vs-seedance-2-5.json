@@ -1,0 +1,192 @@
+{
+  "slug": "magi-2-vs-seedance-2-5",
+  "fr": {
+    "meta": {
+      "title": "MAGI-2 vs Seedance 2.5 – prix en 1080p, son et 4K",
+      "description": "Comparez MAGI-2 et Seedance 2.5 sur une vidéo de 5 s en 1080p avec son. Consultez les exemples, les limites des références et les options de finition 4K.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Pour livrer une scène dialoguée en 1080p, commencez par MAGI-2. Seedance 2.5 permet de valider le découpage en Draft puis de finaliser en 4K.",
+    "showReferencePrice": true,
+    "decisionLinks": [
+      {
+        "href": "/fr/comparatif/happywan-vs-magi-2",
+        "label": "HappyWan vs MAGI-2"
+      },
+      {
+        "href": "/fr/comparatif/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      }
+    ],
+    "capabilityScoreboard": {
+      "title": "Capacités sur MaxVideoAI",
+      "scoreNote": "La note éditoriale de MAGI-2 tient compte du rythme des dialogues et de la continuité des personnages. Comparez les résultats de Santa Cruz et du film de montre avant de choisir pour votre scène."
+    },
+    "heroIntro": "Les deux modèles peuvent produire 30 secondes avec son. Pour un film produit, le nombre de vues de référence et la résolution de livraison orientent le choix.",
+    "quickVerdict": {
+      "title": "Une montre et un visage en deux références",
+      "body": "Dans The Last Second, une photo fixe le design de la montre et une autre le visage de la conductrice. MAGI-2 accepte jusqu’à 10 images. Seedance 2.5 en accepte jusqu’à 30 pour couvrir plus de produits, de tenues ou de décors."
+    },
+    "primaryLinksTitle": "Fiches modèles et exemples",
+    "primaryLinks": [
+      {
+        "href": "/fr/modeles/magi-2",
+        "label": "MAGI-2"
+      },
+      {
+        "href": "/fr/modeles/seedance-2-5",
+        "label": "Seedance 2.5"
+      },
+      {
+        "href": "/fr/galerie/magi",
+        "label": "Galerie MAGI-2"
+      },
+      {
+        "href": "/fr/galerie/seedance",
+        "label": "Galerie Seedance 2.5"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "Quel modèle peut livrer en 4K ?",
+          "answer": "Seedance 2.5 propose la sortie 4K et un Draft natif en 480p. MAGI-2 livre en 1080p."
+        },
+        {
+          "question": "Comment comparer les dialogues ?",
+          "answer": "Gardez la même réplique, la même durée et la même distance caméra. Écoutez la pause puis vérifiez que le regard du personnage change au bon moment."
+        },
+        {
+          "question": "Le tarif affiché inclut-il une vidéo source ?",
+          "answer": "Le calcul porte sur un prompt texte avec son, au format 16:9. Pour retoucher une vidéo, ajoutez le fichier dans l’app et vérifiez le devis correspondant."
+        }
+      ]
+    }
+  },
+  "en": {
+    "meta": {
+      "title": "MAGI-2 vs Seedance 2.5 – 1080p cost, sound and 4K",
+      "description": "Compare MAGI-2 and Seedance 2.5 on a five-second 1080p clip with sound. Check real examples, reference limits and options for 4K delivery.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Start with MAGI-2 for a dialogue scene delivered in 1080p. Seedance 2.5 lets you approve a cut in Draft and finish in 4K.",
+    "showReferencePrice": true,
+    "decisionLinks": [
+      {
+        "href": "/ai-video-engines/happywan-vs-magi-2",
+        "label": "HappyWan vs MAGI-2"
+      },
+      {
+        "href": "/ai-video-engines/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      }
+    ],
+    "capabilityScoreboard": {
+      "title": "Capabilities on MaxVideoAI",
+      "scoreNote": "The editorial rating for MAGI-2 considers dialogue timing and character continuity. Check Santa Cruz and the watch film for the details that matter to your scene."
+    },
+    "heroIntro": "Both models can generate 30 seconds with sound. For a product film, check how many reference views you need and the resolution of the final delivery.",
+    "quickVerdict": {
+      "title": "Two references for a watch and a face",
+      "body": "In The Last Second, one image defines the watch and a second establishes the driver’s face. MAGI-2 accepts up to 10 images. Seedance 2.5 accepts up to 30 for a larger set of products, outfits or locations."
+    },
+    "primaryLinksTitle": "Model pages and examples",
+    "primaryLinks": [
+      {
+        "href": "/models/magi-2",
+        "label": "MAGI-2"
+      },
+      {
+        "href": "/models/seedance-2-5",
+        "label": "Seedance 2.5"
+      },
+      {
+        "href": "/examples/magi",
+        "label": "MAGI-2 examples"
+      },
+      {
+        "href": "/examples/seedance",
+        "label": "Seedance 2.5 examples"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "Which model can deliver 4K?",
+          "answer": "Seedance 2.5 offers 4K output and a native 480p Draft. MAGI-2 delivers 1080p."
+        },
+        {
+          "question": "How can I compare dialogue timing?",
+          "answer": "Keep the line, duration and camera distance the same. Listen for the pause, then check when the actor’s gaze shifts."
+        },
+        {
+          "question": "Does the example price include a source video?",
+          "answer": "The example uses a text prompt with sound in 16:9. To price an edit, attach the source video in the app and check its quote."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "MAGI-2 vs Seedance 2.5 – precio en 1080p, sonido y 4K",
+      "description": "Compara MAGI-2 y Seedance 2.5 en un vídeo de 5 s en 1080p con sonido. Consulta ejemplos, límites de referencias y opciones para entregar en 4K.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "Para entregar una escena con diálogo en 1080p, empieza por MAGI-2. Seedance 2.5 permite validar el montaje en Draft y finalizarlo en 4K.",
+    "showReferencePrice": true,
+    "decisionLinks": [
+      {
+        "href": "/es/comparativa/happywan-vs-magi-2",
+        "label": "HappyWan vs MAGI-2"
+      },
+      {
+        "href": "/es/comparativa/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      }
+    ],
+    "capabilityScoreboard": {
+      "title": "Funciones en MaxVideoAI",
+      "scoreNote": "La nota editorial de MAGI-2 tiene en cuenta el ritmo del diálogo y la continuidad de los personajes. Compara Santa Cruz y el anuncio del reloj antes de elegir."
+    },
+    "heroIntro": "Ambos modelos pueden generar 30 segundos con sonido. Para un anuncio de producto, cuenta las vistas de referencia y comprueba la resolución de entrega.",
+    "quickVerdict": {
+      "title": "Dos referencias para un reloj y un rostro",
+      "body": "En The Last Second, una imagen define el reloj y otra el rostro de la conductora. MAGI-2 admite hasta 10 imágenes. Seedance 2.5 acepta hasta 30 para incluir más productos, prendas o escenarios."
+    },
+    "primaryLinksTitle": "Modelos y ejemplos",
+    "primaryLinks": [
+      {
+        "href": "/es/modelos/magi-2",
+        "label": "MAGI-2"
+      },
+      {
+        "href": "/es/modelos/seedance-2-5",
+        "label": "Seedance 2.5"
+      },
+      {
+        "href": "/es/galeria/magi",
+        "label": "Galería de MAGI-2"
+      },
+      {
+        "href": "/es/galeria/seedance",
+        "label": "Galería de Seedance 2.5"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "¿Qué modelo permite entregar en 4K?",
+          "answer": "Seedance 2.5 ofrece salida en 4K y un Draft nativo en 480p. MAGI-2 entrega en 1080p."
+        },
+        {
+          "question": "¿Cómo comparo el ritmo del diálogo?",
+          "answer": "Mantén la misma frase, duración y distancia de cámara. Escucha la pausa y comprueba cuándo cambia la mirada del personaje."
+        },
+        {
+          "question": "¿El precio de ejemplo incluye un vídeo de origen?",
+          "answer": "El cálculo usa texto con sonido en 16:9. Para editar, adjunta el vídeo de origen en la app y consulta el presupuesto correspondiente."
+        }
+      ]
+    }
+  }
+}

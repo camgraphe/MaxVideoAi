@@ -205,6 +205,7 @@ test('models catalog helper module exposes the route contract', () => {
     assert.match(copySource, new RegExp(`export function ${exportName}`), `${exportName} should be exported from copy module`);
   }
 
+  assert.match(utilsSource, /export \{ resolvePublishedOverall as computeOverall \} from '@\/lib\/benchmark-overall'/);
   for (const exportName of [
     'loadEngineKeySpecs',
     'loadEngineScores',
@@ -213,7 +214,6 @@ test('models catalog helper module exposes the route contract', () => {
     'extractMaxResolution',
     'extractMaxDuration',
     'getMinPricePerSecond',
-    'computeOverall',
     'deriveStrengths',
     'buildValueSentence',
     'getEngineTypeKey',

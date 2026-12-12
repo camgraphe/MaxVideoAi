@@ -1,5 +1,6 @@
 import { projectCanonicalQuoteToSnapshot, quoteCanonicalPricing } from '@maxvideoai/pricing';
 import { isHappyWanEngineId } from '@/lib/happywan';
+import { MAGI_2_ID } from '@/lib/magi-2';
 import { collectSellableManualTariffCoverage } from '@/lib/pricing-audit/manual-tariff-coverage';
 import type { PricingContext } from '@/lib/pricing-context';
 import type { PricingPolicyOverrideLoadResult } from '@/lib/pricing-rule-store';
@@ -10,12 +11,14 @@ import { computeCanonicalBillingSnapshot } from './quote-billing';
 import { resolveServerBillingPolicy } from './resolve-pricing-policy';
 import { newVideoTariffFamily } from '@/lib/pricing-audit/video-operation-tariff-inventory';
 
-/** HappyWan entered the catalogue with its own versioned tariff and has no historical baseline. */
+/** HappyWan and MAGI-2 have separate launch tariffs and no historical baseline. */
 export function collectInitialCustomerTariffCoverage() {
   const { scenarios, gaps } = collectSellableManualTariffCoverage();
+  const hasHistoricalBaseline = ({ modelId }: { modelId: string }) =>
+    !isHappyWanEngineId(modelId) && modelId !== MAGI_2_ID;
   return {
-    scenarios: scenarios.filter(({ modelId }) => !isHappyWanEngineId(modelId)),
-    gaps: gaps.filter(({ modelId }) => !isHappyWanEngineId(modelId)),
+    scenarios: scenarios.filter(hasHistoricalBaseline),
+    gaps: gaps.filter(hasHistoricalBaseline),
   };
 }
 

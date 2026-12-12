@@ -8,7 +8,7 @@ export function ModelCinematicOverview({ presentation }: { presentation: Cinemat
   const { content, hero, ui, examples } = presentation;
   if (!hero) return null;
   const renderLabel = getModelExamplesUiCopy(presentation.locale).renderLabel;
-  if (hero.videoCreation) return <div className="cinema-hero-evidence" title={ui.heroPrompt}>
+  if (hero.videoCreation || (hero.editorialReview && hero.video)) return <div className="cinema-hero-evidence" title={ui.heroPrompt}>
     <ModelCinematicProofPrompt asset={hero} ui={ui} triggerLabel={ui.heroPrompt} renderLabel={renderLabel} />
   </div>;
   return <div className="cinema-hero-evidence" title={ui.heroPrompt}>

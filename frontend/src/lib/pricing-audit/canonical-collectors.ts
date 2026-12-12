@@ -2,6 +2,7 @@ import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { isGptImage26EngineId } from '@/lib/image/gptImage26';
 import { isHappyWanEngineId } from '@/lib/happywan';
+import { MAGI_2_ID } from '@/lib/magi-2';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import {
   quoteHistoricalCanonicalAuditScenarios,
@@ -35,7 +36,7 @@ export function collectCanonicalPricingOutputs(
   // supplier-cost/percentage-margin baseline that never existed.
   const scenarios = buildPricingAuditScenarios({ scope: 'historical' }).filter(
     (scenario) => scenario.engineId !== 'seedance-2-5-flash' && !isNewSeedreamEngineId(scenario.engineId) && scenario.engineId !== NANO21_ENGINE_ID && !isKlingV4FalQueueEngineId(scenario.engineId) && !isGptImage26EngineId(scenario.engineId)
-      && scenario.engineId !== NANO_BANANA_3_ENGINE_ID
+      && scenario.engineId !== NANO_BANANA_3_ENGINE_ID && scenario.engineId !== MAGI_2_ID
       && !isKlingImageV4EngineId(scenario.engineId) && !isHappyWanEngineId(scenario.engineId)
   );
   const baselineById = new Map(baselineRows.map((row) => [row.scenarioId, row]));

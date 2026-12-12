@@ -100,14 +100,7 @@ async function readFirstJson<T>(filename: string): Promise<T> {
   throw lastError instanceof Error ? lastError : new Error(`Unable to read ${filename}`);
 }
 
-export function computeBenchmarkOverall(score: BenchmarkScore): number | null {
-  const values = [score.fidelity, score.motion, score.consistency].filter(
-    (value): value is number => typeof value === 'number'
-  );
-  if (!values.length) return null;
-  const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-  return Math.round(average * 10) / 10;
-}
+export { computeBenchmarkOverall, resolvePublishedOverall } from '@/lib/benchmark-overall';
 
 export function loadBenchmarkLabStaticData(): Promise<BenchmarkLabStaticData> {
   if (!staticDataPromise) {

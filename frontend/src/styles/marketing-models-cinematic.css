@@ -22,6 +22,7 @@
 .marketing-site .model-cinematic-page .cinema-byline{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}
 .marketing-site .model-cinematic-page .cinema-hero h1{font-size:clamp(66px,8.8vw,140px);line-height:.96;letter-spacing:-.075em;font-weight:550;max-width:none}
 .marketing-site .model-cinematic-page .cinema-hero h1 span{display:block}
+.marketing-site .model-cinematic-page .cinema-title-mark{display:inline-block;width:.78em;height:.78em;vertical-align:-.025em;margin-inline-end:.19em}
 .marketing-site .model-cinematic-page .cinema-hero-subtitle{font-size:clamp(21px,2.1vw,30px);line-height:1.3;margin-top:22px;letter-spacing:-.025em}
 .marketing-site .model-cinematic-page .cinema-hero-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:50px;margin-top:30px}
 .marketing-site .model-cinematic-page .cinema-actions{display:flex;flex-wrap:wrap;align-items:center;gap:28px}
@@ -307,6 +308,11 @@ html:has(.model-cinematic-page)::-webkit-scrollbar-thumb{background:#707b8880;bo
 /* A visual proof accompanies each creative or decision section. Utility content stays compact. */
 .marketing-site .model-cinematic-page .cinema-prompt-lab{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(32px,5vw,76px);align-items:start}
 .marketing-site .model-cinematic-page .cinema-prompt-proof>.cinema-asset>figcaption{display:block}
+.marketing-site .model-cinematic-page .cinema-film-chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,.6vw,10px);list-style:none;padding:0;margin:10px 0 0}
+.marketing-site .model-cinematic-page .cinema-film-chapters button{position:relative;display:block;width:100%;padding:0;border:0;background:var(--cinema-ink);cursor:pointer;overflow:hidden;border-radius:4px}
+.marketing-site .model-cinematic-page .cinema-film-chapters img{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover}
+.marketing-site .model-cinematic-page .cinema-film-chapters span{position:absolute;inset:auto auto 4px 4px;display:flex;align-items:center;gap:3px;padding:2px 5px;color:white;background:rgb(0 0 0/.72);border-radius:3px;font-size:11px;line-height:1.35;font-variant-numeric:tabular-nums}
+.marketing-site .model-cinematic-page .cinema-film-chapters button:is(:hover,:focus-visible,[aria-current]){outline:2px solid var(--cinema-ink);outline-offset:2px}
 .marketing-site .model-cinematic-page .cinema-prompt-proof>.cinema-asset>figcaption p{text-align:left;max-width:none;margin-top:7px}
 .marketing-site .model-cinematic-page .cinema-prompt-proof>button{margin-top:20px;background:var(--cinema-ink);color:var(--cinema-surface);border-color:var(--cinema-ink)}
 .marketing-site .model-cinematic-page .cinema-prompt-method .cinema-workflow{display:block;margin-bottom:26px}
@@ -591,6 +597,13 @@ html:has(.model-cinematic-page)::-webkit-scrollbar-thumb{background:#707b8880;bo
 .marketing-site .model-cinematic-page .cinema-spec-table td{color:var(--cinema-muted)}
 .marketing-site .model-cinematic-page .cinema-spec-source{font-size:11px;line-height:1.6;color:var(--cinema-muted);margin-top:14px}
 .marketing-site .model-cinematic-page .cinema-spec-source a{display:inline-block;text-decoration:underline;text-underline-offset:3px;margin-left:4px}
+.marketing-site .model-cinematic-page .cinema-scorecard h3{display:flex;align-items:baseline;gap:18px;font-size:clamp(28px,3vw,42px)}
+.marketing-site .model-cinematic-page .cinema-scorecard h3 span{font-size:.77em;letter-spacing:-.03em;color:var(--cinema-muted)}
+.marketing-site .model-cinematic-page .cinema-scorecard :is(h3,p)+p,.marketing-site .model-cinematic-page #provider-capabilities h3+p{margin-top:14px}
+.marketing-site .model-cinematic-page .cinema-scorecard p+p{font-size:13px;color:var(--cinema-muted)}
+.marketing-site .model-cinematic-page .cinema-scorecard ul{list-style:none;padding:20px 0 0;margin-top:24px;border-top:1px solid var(--cinema-line);font-size:13px;color:var(--cinema-muted)}
+.marketing-site .model-cinematic-page .cinema-scorecard li a{color:var(--cinema-ink);text-decoration:underline;text-underline-offset:3px}
+.marketing-site .model-cinematic-page #provider-capabilities dl{margin-block:20px}
 .marketing-site .model-cinematic-page .cinema-next-band{--cinema-ink:#edf2f7;--cinema-muted:#bdcbd5;--cinema-line:#ffffff26;background:#17232f;color:var(--cinema-ink);padding-block:44px}
 .marketing-site .model-cinematic-page--video .cinema-next-band{--cinema-ink:var(--text-primary);--cinema-muted:var(--text-secondary);--cinema-line:var(--hairline);background:var(--bg)}
 .marketing-site .model-cinematic-page .cinema-spec-next{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start}
@@ -1009,6 +1022,25 @@ html:has(.model-cinematic-page)::-webkit-scrollbar-thumb{background:#707b8880;bo
  .marketing-site .model-cinematic-page .cinema-gallery-heading{align-items:flex-start;gap:14px;flex-direction:column;margin-bottom:18px}
  .marketing-site .model-cinematic-page .cinema-gallery-actions{width:100%;justify-content:space-between}
  .marketing-site .model-cinematic-page .cinema-gallery-rail{--gallery-height:180px;gap:14px;margin-right:calc(-1 * var(--cinema-gutter,24px));padding-right:24px}
+}
+
+/* Portrait and landscape shorts share a baseline without cropping either film. */
+.marketing-site .model-cinematic-page .cinema-gallery--pair{display:grid;grid-template-columns:1fr 1.9fr;gap:clamp(20px,3vw,54px);align-items:center}
+.marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-heading{align-items:flex-start;flex-direction:column;gap:16px;margin:0}
+.marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-heading p{max-width:60ch;font-size:15px;line-height:1.65;color:var(--cinema-muted);margin:0}
+.marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-actions{font-size:14px}
+.marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-rail{display:grid;grid-template-columns:81fr 256fr;align-items:start;gap:clamp(12px,1.35vw,24px);min-width:0;overflow:visible;margin:0;padding:0}
+.marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-image{height:auto;aspect-ratio:var(--frame-ratio)}
+@media(max-width:1023px){
+ .marketing-site .model-cinematic-page .cinema-gallery--pair{grid-template-columns:minmax(0,1fr)}
+ .marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-heading{gap:10px}
+ .marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-heading p{font-size:14px}
+}
+@media(max-width:540px){
+ .marketing-site .model-cinematic-page .cinema-gallery--pair{grid-template-columns:minmax(0,1fr) max(116px,36%);gap:20px 14px}
+ .marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-rail{display:contents}
+ .marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-card:last-child{grid-column:1/-1}
+ .marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-heading p{font-size:13px;line-height:1.55}
 }
 
 /* Background motion shares the still's mask; text and controls stay above it. */

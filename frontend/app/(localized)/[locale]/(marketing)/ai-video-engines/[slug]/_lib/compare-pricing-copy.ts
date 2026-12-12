@@ -1,7 +1,7 @@
 import type { AppLocale } from '@/i18n/locales';
 import type { ComparePricingDisplay } from './compare-page-types';
 
-function getReferencePrice(display: ComparePricingDisplay): string | null {
+function getReferencePrice(display: ComparePricingDisplay, resolution: string): string | null {
   const { scenario } = display;
   if (
     display.quoteUnavailable ||
@@ -12,17 +12,21 @@ function getReferencePrice(display: ComparePricingDisplay): string | null {
   ) {
     return null;
   }
-  return display.priceRows?.find((row) => row.resolution === '720p')?.totalPrice ?? null;
+  return display.priceRows?.find((row) => row.resolution === resolution)?.totalPrice ?? null;
 }
 
 export function formatCompareReferencePrice(
   left: { name: string; pricing: ComparePricingDisplay },
-  right: { name: string; pricing: ComparePricingDisplay }
+  right: { name: string; pricing: ComparePricingDisplay },
+  locale: AppLocale = 'en'
 ): string | null {
-  const leftPrice = getReferencePrice(left.pricing);
-  const rightPrice = getReferencePrice(right.pricing);
+  const resolution = [left, right].some(item => item.pricing.scenario?.modelId === 'magi-2') ? '1080p' : '720p';
+  const leftPrice = getReferencePrice(left.pricing, resolution);
+  const rightPrice = getReferencePrice(right.pricing, resolution);
   if (leftPrice === null || rightPrice === null) return null;
-  return `On MaxVideoAI, a 5-second 720p text-to-video clip (16:9, audio on) is estimated at ${leftPrice} with ${left.name} and ${rightPrice} with ${right.name}.`;
+  if (locale === 'fr') return `Pour 5 s de vidéo à partir de texte en ${resolution} (16:9, son activé), le devis est de ${leftPrice} avec ${left.name} et de ${rightPrice} avec ${right.name}.`;
+  if (locale === 'es') return `Un vídeo de 5 s a partir de texto en ${resolution} (16:9, con sonido) cuesta aproximadamente ${leftPrice} con ${left.name} y ${rightPrice} con ${right.name}.`;
+  return `On MaxVideoAI, a 5-second ${resolution} text-to-video clip (16:9, audio on) is estimated at ${leftPrice} with ${left.name} and ${rightPrice} with ${right.name}.`;
 }
 
 export function compareScenarioChips(display: ComparePricingDisplay, locale: AppLocale): string[] {

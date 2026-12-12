@@ -1,9 +1,10 @@
+import { MAGI_2_ID } from '@/lib/magi-2';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { isPurchaseRoutingEngine } from './video-purchase-decision';
 import type { EngineCaps } from '@/types/engines';
 
 export function usesCustomerVideoProjection(engineId: unknown): boolean {
-  return isPurchaseRoutingEngine(engineId) || isHappyWanEngineId(engineId);
+  return engineId === MAGI_2_ID || isPurchaseRoutingEngine(engineId) || isHappyWanEngineId(engineId);
 }
 
 /** Workspace controls use model capabilities. The customer price comes from the quote. */

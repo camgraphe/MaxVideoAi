@@ -3,6 +3,7 @@ import { resolveActiveVideoInputField } from '@/lib/video-input-schema';
 import { isKling3TurboEngineId } from '@/lib/kling-3-turbo';
 import { isMinimaxH3MaxEngineId } from '@/lib/minimax-h3-max';
 import { isFlux3MaxEngineId } from '@/lib/flux-3-max';
+import { MAGI_2_ID } from '@/lib/magi-2';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import type { EngineCaps, Mode } from '@/types/engines';
 import { isPrivateRuntimeEngineId } from './private-engine-registry';
@@ -27,6 +28,7 @@ export function resolveRuntimeResolutionPolicy(
   const usesSchemaDefaults = isPrivateRuntimeEngineId(engine.id)
     || isFlux3MaxEngineId(engine.id)
     || isHappyWanEngineId(engine.id)
+    || engine.id === MAGI_2_ID
     || isKling3TurboEngineId(engine.id)
     || isMinimaxH3MaxEngineId(engine.id);
   const schemaField = resolveActiveVideoInputField({

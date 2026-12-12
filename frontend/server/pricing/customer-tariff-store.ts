@@ -3,6 +3,7 @@ import { isValidManualTariffPrice, type ManualTariffCell, type ManualTariffSelec
 import versionedDocument from '@/config/customer-tariffs.json';
 import klingLaunchTariffs from '@/config/kling-v4-customer-tariffs.json';
 import { happyWanCustomerTariffs } from '@/config/happywan-customer-tariffs';
+import { magi2CustomerTariffs } from '@/config/magi-2-customer-tariffs';
 import { continuousInputTariffSelector } from '@/lib/pricing-manual-scenario';
 import { createQueryExecutor, getDb, isTransactionQueryExecutor, type QueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
 
@@ -195,6 +196,7 @@ function projectSelectedState(state: RawState, selectors: ManualTariffSelector[]
       ...versionedDocument.cells as ManualTariffCell[],
       ...klingLaunchTariffs as unknown as ManualTariffCell[],
       ...happyWanCustomerTariffs,
+      ...magi2CustomerTariffs,
     ]
       .filter((cell) => !selectors || keys?.includes(selectorKey(cell.selector))),
     databaseCells: [...versions, ...rows].map(mapCell),

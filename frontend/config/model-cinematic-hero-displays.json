@@ -10,6 +10,14 @@
       2560
     ],
     "mobile": {
+      "magi-2-harbor-bell": {
+        "widths": [
+          480,
+          720
+        ],
+        "aspect": 0.8,
+        "position": 0.94
+      },
       "55-above-the-clouds": {
         "widths": [
           480,
@@ -425,6 +433,55 @@
           "width": 1280,
           "height": 720,
           "bytes": 23118
+        }
+      ]
+    },
+    {
+      "id": "magi-2-harbor-bell",
+      "originalSha256": "5ece637769c9ef1f0ba97273bf40da0dd7e417d7668e7779465bf577e0235d6d",
+      "crop": {
+        "left": 826,
+        "top": 0,
+        "width": 721,
+        "height": 901
+      },
+      "desktop": [
+        {
+          "url": "/assets/model-examples/cinematic-heroes/5b40ae895d10689c1af27d4a0af7dc3cc8a17ecb1999aff6b11ad6ad3f428cfa.avif",
+          "sha256": "5b40ae895d10689c1af27d4a0af7dc3cc8a17ecb1999aff6b11ad6ad3f428cfa",
+          "width": 960,
+          "height": 541,
+          "bytes": 18998
+        },
+        {
+          "url": "/assets/model-examples/cinematic-heroes/786d9aaf5091a031aa4a732548e6fad5a86460f45dad412c620584e7950f6e75.avif",
+          "sha256": "786d9aaf5091a031aa4a732548e6fad5a86460f45dad412c620584e7950f6e75",
+          "width": 1600,
+          "height": 901,
+          "bytes": 42263
+        },
+        {
+          "url": "/assets/model-examples/cinematic-heroes/786d9aaf5091a031aa4a732548e6fad5a86460f45dad412c620584e7950f6e75.avif",
+          "sha256": "786d9aaf5091a031aa4a732548e6fad5a86460f45dad412c620584e7950f6e75",
+          "width": 1600,
+          "height": 901,
+          "bytes": 42263
+        }
+      ],
+      "mobile": [
+        {
+          "url": "/assets/model-examples/cinematic-heroes/b3a58cb4819ed91eeabc731807690cfc030ccf5b7c7dcf7feee8d3f4c426b05b.avif",
+          "sha256": "b3a58cb4819ed91eeabc731807690cfc030ccf5b7c7dcf7feee8d3f4c426b05b",
+          "width": 480,
+          "height": 600,
+          "bytes": 14617
+        },
+        {
+          "url": "/assets/model-examples/cinematic-heroes/7fef5fdeac0ec333d8d93d6531d7341b45a2788e938a3ca0095c9aabdc6d8b3c.avif",
+          "sha256": "7fef5fdeac0ec333d8d93d6531d7341b45a2788e938a3ca0095c9aabdc6d8b3c",
+          "width": 720,
+          "height": 900,
+          "bytes": 26175
         }
       ]
     },

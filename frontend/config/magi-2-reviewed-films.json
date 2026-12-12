@@ -1,0 +1,108 @@
+{
+  "atelier": {
+    "id": "job_cb28daf0-23b6-4002-86a5-62b28ad77747",
+    "sha256": "7cceff521bf2588973a7b5e6c82fd56d1174ee1f788aae4192d6516db8d48cdc",
+    "duration": 12.24,
+    "posterSha256": "3042ea89014b2d2e49a493370bc4be3a24cc8d283081bd492b4a2ab548b43d2e",
+    "copyId": "e8a8dc69-62aa-46c8-91d1-a58fde2cd8a6"
+  },
+  "cinema": {
+    "id": "job_aed28f30-ef8e-4dd7-b768-63aaed47720d",
+    "sha256": "999f3fce0b6ad031f6e9b1b137ec239538eccf445d9dca09a0a6d9a6e6cc2aa6",
+    "duration": 12.24,
+    "posterSha256": "6192d55aa2c5554776986596316a5728ce913fc9125c6b28d8a572bc4f05e642",
+    "copyId": "2ac97e07-726d-4c58-9765-d29689d5ec8d"
+  },
+  "driver": {
+    "id": "job_8b9117df-251d-4e48-8a98-e86641f42cdc",
+    "sha256": "3f0f35226b4e095c90385002beb0b4df5363a83c9b55b13250fcbd02d07ff810",
+    "duration": 12.24,
+    "copyId": "a81a6066-5bfd-4c14-b832-6dee39241dab"
+  },
+  "santa-cruz": {
+    "id": "job_91303b2b-b9ab-428f-b761-692a5008346c",
+    "sha256": "258b20b3a5839f3287c63e64744ea45f85c68f690278c59b75456d719beb30c0",
+    "duration": 21.2,
+    "copyId": "e05e6875-059d-4bbb-b493-50d146f4b309"
+  },
+  "greenhouse": {
+    "id": "job_60f1f526-45fc-4bbd-8488-8a8dadc46662",
+    "sha256": "045478465177f8a705c9995bc18e4637101c4cb27c0fe1a3cc8b5b12c57f53e0",
+    "duration": 6.16,
+    "inputs": [
+      {
+        "sha256": "1be1bb8e4890516884a4991f378775aac45dcdf2847727b70ad18e0b6ee8b00a",
+        "width": 1440,
+        "height": 810,
+        "ext": "webp"
+      },
+      {
+        "sha256": "01c9cfce38269d397e471b180eb5a045ac4df67a28ce85eacce8f75aa22e9a70",
+        "width": 1440,
+        "height": 810,
+        "ext": "webp"
+      }
+    ],
+    "copyId": "a2f9f086-5948-42ce-8d6f-759eb1a30873"
+  },
+  "watch": {
+    "id": "job_e6445948-f5ae-4434-8383-e0f4a0edc60d",
+    "sha256": "03a1e9e67305d2829030b4558dc953851b915286d111a1e27eedc4d73200eb28",
+    "duration": 30.16,
+    "inputs": [
+      {
+        "sha256": "2e9cbcaf20b2ab6a1e77507cb4f204044e7c1907571c6a3014b891fe91ca9ddc",
+        "width": 1312,
+        "height": 1199,
+        "ext": "png"
+      },
+      {
+        "sha256": "bba9506c2120a2caa317b937995e747161e02564b408b58a1148036c4dd1d695",
+        "width": 1024,
+        "height": 1536,
+        "ext": "png"
+      }
+    ],
+    "copyId": "31d94bea-c4d8-4ca8-84bb-5f45abf4a8cd"
+  },
+  "vesper": {
+    "id": "job_d4437aee-2a26-40b4-8c70-82d0a4fc3bab",
+    "sha256": "e5092945cf5d9c3d4f9b95decd9884912f84bb0fbc98a3b56686da1844f3955f",
+    "duration": 12.24,
+    "inputs": [
+      {
+        "sha256": "3f0f35226b4e095c90385002beb0b4df5363a83c9b55b13250fcbd02d07ff810",
+        "width": 1920,
+        "height": 1080,
+        "ext": "mp4"
+      },
+      {
+        "sha256": "4526574910fb4938cd9af68b4b4a3866d71513870b89687ae5f233417ba6bd7d",
+        "width": 900,
+        "height": 1117,
+        "ext": "webp"
+      }
+    ],
+    "copyId": "39782a5f-42cf-4f8c-9e52-bcdb447ebb9c"
+  },
+  "coffee": {
+    "id": "job_245aef02-44fa-4134-9a2d-0bb9cbf98cde",
+    "sha256": "d021f93382454f21ad784405e8fb1102a6eba30aff67662299f8f2582bc89582",
+    "duration": 10,
+    "copyId": "a5af77e3-b67a-44fd-8f95-5a5eeb1c5884"
+  },
+  "departure": {
+    "id": "job_d5343133-15b2-4de8-9c4c-e3fb8f8eaa7a",
+    "sha256": "819124d3426a00afafe8e1f1b088d6dcb6334bfedd1f5053270f40a156f49278",
+    "duration": 8.08,
+    "inputs": [
+      {
+        "sha256": "e680c4adea85cf0e8211207b38f3033ed1eb045410746e32ab1a67e3f73f9be9",
+        "width": 1280,
+        "height": 721,
+        "ext": "webp"
+      }
+    ],
+    "copyId": "fedf0198-9afe-4db7-a1d9-297398412e78"
+  }
+}

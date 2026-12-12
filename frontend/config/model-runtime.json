@@ -328,6 +328,55 @@
       "successorSlug": null
     },
     {
+      "id": "magi-2",
+      "slug": "magi-2",
+      "label": "MAGI-2",
+      "family": "magi",
+      "category": "video",
+      "aliases": {
+        "internal": [],
+        "publicSlugs": []
+      },
+      "publication": {
+        "model": {
+          "published": true,
+          "indexable": true
+        },
+        "examples": {
+          "published": true,
+          "includeInFamilyCopy": true,
+          "current": true,
+          "familyRank": 0
+        },
+        "compare": {
+          "published": true,
+          "indexed": true,
+          "suggestedOpponentIds": [
+            "seedance-2-5",
+            "happywan"
+          ],
+          "publishedPairIds": [
+            "seedance-2-5",
+            "happywan"
+          ]
+        },
+        "app": {
+          "published": true,
+          "discoveryRank": -1,
+          "launchBadge": "new"
+        },
+        "pricing": {
+          "published": true
+        },
+        "sitemap": {
+          "published": true
+        }
+      },
+      "lifecycle": "current",
+      "successorId": null,
+      "successorSlug": null
+    },
+    {
       "id": "happywan",
       "label": "HappyWan",
       "slug": "happywan",
@@ -353,6 +402,7 @@
           "indexed": true,
           "suggestedOpponentIds": [
             "seedance-2-5",
+            "magi-2",
             "happywan-prime",
             "wan-3",
             "kling-v4",
@@ -360,6 +410,7 @@
           ],
           "publishedPairIds": [
             "seedance-2-5",
+            "magi-2",
             "happywan-prime",
             "wan-3",
             "kling-v4",
@@ -2421,6 +2472,7 @@
           "indexed": true,
           "suggestedOpponentIds": [
             "happywan",
+            "magi-2",
             "wan-3",
             "minimax-h3-max",
             "seedance-2-0",
@@ -2431,6 +2483,7 @@
           ],
           "publishedPairIds": [
             "happywan",
+            "magi-2",
             "seedance-2-0",
             "kling-3-pro",
             "minimax-h3",

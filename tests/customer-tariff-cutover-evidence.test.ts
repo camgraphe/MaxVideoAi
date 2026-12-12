@@ -3,12 +3,15 @@ import test from 'node:test';
 import { collectCustomerTariffCutoverCheckpoints, cutoverDigest, assertCustomerTariffCutoverRelease,
   projectInitialCustomerTariffCutoverCells,type CustomerTariffCutoverRelease } from '../frontend/server/pricing/customer-tariff-cutover-evidence';
 import { collectSellableManualTariffCoverage } from '../frontend/lib/pricing-audit/manual-tariff-coverage';
+import { collectInitialCustomerTariffCoverage } from '../frontend/server/pricing/customer-tariff-initialization-baseline';
 import { ENV } from '../frontend/src/lib/env';
 import { withArchivedPikaPricingCatalogue } from './helpers/historical-customer-tariff-catalogue';
 
 test('cutover derives all ordinary, workflow and real input duration checkpoints with unique identities', async () => withArchivedPikaPricingCatalogue(() => {
   const cases = collectCustomerTariffCutoverCheckpoints();
-  assert.ok(cases.every(row => !['kling-image-v4', 'happywan', 'happywan-prime'].includes(row.scenario.modelId)));
+  assert.ok(cases.every(row => !['kling-image-v4', 'happywan', 'happywan-prime', 'magi-2'].includes(row.scenario.modelId)));
+  assert.equal(collectInitialCustomerTariffCoverage().scenarios.some(row => row.modelId === 'magi-2'), false);
+  assert.equal(collectSellableManualTariffCoverage({ modelId: 'magi-2' }).scenarios.length, 135);
   const fourK = cases.filter(row => row.scenario.modelId === 'seedance-2-5' && row.scenario.context.resolution === '4k');
   assert.equal(fourK.filter(row => row.kind === 'ordinary').length, 810);
   assert.equal(fourK.filter(row => row.kind === 'local_workflow').length, 162);

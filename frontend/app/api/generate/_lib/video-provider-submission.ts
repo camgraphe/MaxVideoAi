@@ -7,6 +7,7 @@ import { submitGoogleVertexOmniGenerateTask } from './google-vertex-omni-submiss
 import { submitGoogleVertexVeoGenerateTask } from './google-vertex-veo-submission';
 import { submitKlingDirectGenerateTask } from './kling-direct-submission';
 import { submitLumaAgentsGenerateTask } from './luma-agents-submission';
+import { submitSandAiGenerateTask } from './sand-ai-submission';
 import type { FalInputSummary } from './fal-request';
 import type { PaymentMode, PendingReceipt } from './initial-video-job';
 import { createProviderJobTracker } from './provider-job-tracker';
@@ -67,6 +68,9 @@ export type GenerateProviderSubmissionParams = {
 };
 
 export async function submitGenerateProviderTask(params: GenerateProviderSubmissionParams): Promise<GenerateProviderSubmissionResult> {
+  if (params.providerRoutingPlan.kind === 'sand_ai_primary') {
+    return submitSandAiGenerateTask(params);
+  }
   if (params.providerRoutingPlan.kind === 'alibaba_model_studio_primary') {
     const alibabaSubmission = await submitAlibabaModelStudioGenerateTask({
       jobId: params.jobId,

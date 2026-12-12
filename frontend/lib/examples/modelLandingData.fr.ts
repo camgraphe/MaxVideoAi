@@ -114,6 +114,40 @@ export const FR_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
       },
     ],
   },
+  magi: {
+    "heroTitle": "Exemples vidéo MAGI-2 et prompts",
+    "metaTitle": "Exemples vidéo MAGI-2 et prompts",
+    "metaDescription": "Regardez les vidéos MAGI-2 avec leur prompt et leurs réglages. Comparez une poursuite avant et après retouche et découvrez les images de référence.",
+    "heroLink": {
+      "label": "Voir la fiche MAGI-2",
+      "href": "/fr/modeles/magi-2"
+    },
+    "subtitle": "Un adieu sur la plage, une course contre la montre dans le désert et une mante religieuse au volant. Ouvrez un film pour lire le prompt et retrouver les réglages du plan.",
+    "intro": "Dans Santa Cruz, écoutez le silence entre les deux répliques. Dans La serre, suivez la porte jaune jusqu’à son arrêt. Les deux prompts donnent une durée précise au dernier geste.",
+    "promptPatterns": "Pour reprendre La serre, fixez la caméra et décrivez un seul mouvement. La jardinière fait coulisser la porte vers la gauche, la lâche et reste à droite du cadre. Réservez la dernière seconde au cadrage final.",
+    "strengthsLimits": "The Last Second utilise une image pour la montre et une autre pour la conductrice. Suivez le cadran et le costume à chaque coupe. Pour fixer la composition de fin, fournissez les images de départ et de fin.",
+    "pricingNotes": "La fiche du film estime le coût d’un nouveau rendu à la durée indiquée. MAGI-2 produit de 4 à 30 secondes en 1080p. Le son est facultatif et son activation ne change pas le tarif. Vérifiez le devis dans l’app avant de lancer le rendu.",
+    "coverAlt": "Un funiculaire en papier approche d’une gare à flanc de falaise dans un décor miniature",
+    "faq": [
+      {
+        "question": "Quel exemple reprend un prompt seul ?",
+        "answer": "Santa Cruz décrit en 21 secondes l’arrivée de Riley, le cadeau de Ray et leur dernière étreinte. Le prompt précise les raccords du sac, du téléphone et de l’étui."
+      },
+      {
+        "question": "Comment comparer les deux versions de La boutonnière ?",
+        "answer": "Regardez d’abord la version originale avec le conducteur humain. Dans la version Vesper, une mante religieuse prend sa place. Le plan du marché aux fleurs a été corrigé en postproduction."
+      },
+      {
+        "question": "Puis-je réutiliser les réglages d’un film ?",
+        "answer": "Ouvrez le film, consultez ses sources et reprenez le prompt dans l’app. Vérifiez les médias joints et la durée avant de demander le devis. Le résultat varie à chaque génération."
+      }
+    ],
+    "sectionTitles": [
+      "Régler le rythme d’un plan",
+      "Choisir les bonnes références",
+      "Estimer le prix du rendu"
+    ]
+  },
   happywan: {
     metaTitle: 'Exemples vidéo HappyWan et HappyWan Prime',
     metaDescription: 'Découvrez les exemples de HappyWan et HappyWan Prime. Ouvrez un clip pour connaître son modèle, son prompt, ses réglages et son tarif actuel estimé.',

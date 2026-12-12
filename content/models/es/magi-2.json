@@ -1,0 +1,693 @@
+{
+  "marketingName": "MAGI-2",
+  "versionLabel": "2",
+  "seo": {
+    "title": "MAGI-2 · Vídeo IA 1080p con audio nativo",
+    "description": "Genera vídeos de 4 a 30 s en 1080p con audio nativo en MAGI-2. Compara los modos, los fotogramas inicial y final y los prompts de edición.",
+    "image": "/assets/models/magi-2-harbor-bell.webp"
+  },
+  "overview": "Genera vídeos de 4 a 30 s en 1080p con audio nativo en MAGI-2. Compara los modos, los fotogramas inicial y final y los prompts de edición.",
+  "decision": {
+    "modelSlug": "magi-2",
+    "hero": {
+      "eyebrow": "Vídeo IA · Sonido nativo",
+      "title": "MAGI-2",
+      "subtitle": "Del primer gesto a la última frase.",
+      "subtitleHighlights": [
+        "Del primer gesto a la última frase."
+      ],
+      "paragraph": "Dirige los planos y el sonido de una escena de 4 a 30 segundos. MAGI-2 genera vídeo en 1080p a partir de tu guion, tus imágenes o un clip que quieras editar.",
+      "primaryCta": {
+        "label": "Crear con MAGI-2",
+        "href": "/app?engine=magi-2"
+      },
+      "secondaryCta": {
+        "label": "Ver vídeos y prompts",
+        "href": "/es/galeria/magi"
+      },
+      "quickLinks": [
+        {
+          "label": "Laboratorio de prompts",
+          "href": "#prompting"
+        },
+        {
+          "label": "Crear un retrato en Character Studio",
+          "href": "/es/herramientas/character-builder"
+        }
+      ]
+    },
+    "media": {
+      "caption": "La campana del puerto · Estudio del decorado",
+      "description": "Una ingeniera del puerto sujeta el badajo de una campana de latón bajo la lluvia",
+      "renderLabel": "Ver decorado",
+      "badges": [
+        "4 a 30 segundos",
+        "1080p",
+        "Audio nativo"
+      ],
+      "altContext": "Una ingeniera del puerto sujeta el badajo de una campana de latón bajo la lluvia"
+    },
+    "features": [
+      {
+        "title": "Dirige una secuencia",
+        "body": "Sitúa a los personajes en un plano general. Acerca la cámara cuando un gesto cambie el rumbo de la escena.",
+        "tone": "duration"
+      },
+      {
+        "title": "Anticipa el corte con sonido",
+        "body": "Introduce un sonido justo antes del corte y muestra después su origen.",
+        "tone": "audio"
+      },
+      {
+        "title": "Vincula un objeto a un personaje",
+        "body": "Nombra las referencias en el orden de carga y detalla qué debe aportar cada una.",
+        "tone": "reference"
+      },
+      {
+        "title": "Enlaza dos imágenes",
+        "body": "Usa dos fotogramas del mismo formato. Describe el movimiento que los une y lo que debe permanecer fijo.",
+        "tone": "continuity"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Ideal para",
+        "body": "Dirige los planos y el sonido de una escena de 4 a 30 segundos. MAGI-2 genera vídeo en 1080p a partir de tu guion, tus imágenes o un clip que quieras editar.",
+        "cta": {
+          "label": "Crear con MAGI-2",
+          "href": "/app?engine=magi-2"
+        }
+      },
+      {
+        "title": "Galería MAGI",
+        "body": "Compara la persecución original con el montaje de Vesper y consulta los dos fotogramas que guían la escena del invernadero.",
+        "cta": {
+          "label": "Ver vídeos y prompts",
+          "href": "/es/galeria/magi"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Texto · Da tiempo a la reacción",
+        "body": "En una despedida de 21 s, reserva un plano breve para el regalo y varios segundos para el abrazo."
+      },
+      {
+        "title": "Fotogramas · Describe el recorrido",
+        "body": "Si se ve la misma puerta en las dos imágenes, indica qué mano la desliza y qué aparece detrás."
+      },
+      {
+        "title": "Referencias · Asigna cada papel",
+        "body": "En un plano de producto, separa la referencia del objeto de la del personaje y su ropa."
+      },
+      {
+        "title": "Edición · Anticipa las oclusiones",
+        "body": "Describe qué ropa lleva el personaje al reaparecer tras un obstáculo. Revisa el plano antes y después de ese momento."
+      }
+    ],
+    "pricingCopy": {
+      "title": "Precios de MAGI-2",
+      "subtitle": "El precio depende de la duración del vídeo generado. El sonido y las referencias están incluidos.",
+      "footnote": "El importe de cada vídeo se redondea al céntimo superior. Revisa el presupuesto en Crear antes de confirmar.",
+      "ctaLabel": "Crear con MAGI-2",
+      "ctaHref": "/app?engine=magi-2"
+    },
+    "meta": {
+      "title": "MAGI-2 · Vídeo IA 1080p con audio nativo",
+      "description": "Genera vídeos de 4 a 30 s en 1080p con audio nativo en MAGI-2. Compara los modos, los fotogramas inicial y final y los prompts de edición."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "magi-2",
+    "variant": "video",
+    "heroAssetId": null,
+    "titleLines": [
+      "MAGI-2"
+    ],
+    "subtitle": "Del primer gesto a la última frase.",
+    "primaryLabel": "Crear con MAGI-2",
+    "byline": "Vídeo IA · Sonido nativo",
+    "overviewLabel": "Visión general",
+    "detailsLabel": "Especificaciones",
+    "promptingLabel": "Laboratorio de prompts",
+    "intro": "Dirige los planos y el sonido de una escena de 4 a 30 segundos. MAGI-2 genera vídeo en 1080p a partir de tu guion, tus imágenes o un clip que quieras editar.",
+    "caption": "La campana del puerto · Estudio del decorado",
+    "proofLabel": "Dirección de escena",
+    "examplesLabel": "Explorar los modos",
+    "pricingLabel": "Precios",
+    "capabilities": {
+      "title": "Cuatro formas de dirigir una escena",
+      "intro": "Parte del material que ya tienes. Abre el prompt de cada ejemplo para ver cómo dirigir la interpretación, la cámara y el sonido.",
+      "diagramLabel": "Consejos para este modo",
+      "items": [
+        {
+          "id": "create",
+          "label": "Texto",
+          "title": "Escribe el momento decisivo",
+          "body": "Una proyeccionista duda antes de terminar la última sesión. Describe el gesto, el encuadre y el sonido del proyector para que el plano avance.",
+          "stages": [
+            "Idea",
+            "Acción en el tiempo",
+            "Clip"
+          ],
+          "uses": [
+            "Plano inicial",
+            "Diálogo",
+            "Corte sonoro"
+          ],
+          "note": "Basta un texto para plantear la escena. Describe cómo evoluciona el gesto.",
+          "actions": [
+            {
+              "mode": "t2v",
+              "label": "Crear desde texto"
+            }
+          ],
+          "demonstration": {
+            "caption": "Las dos frases se oyen entre los sonidos del paseo marítimo.",
+            "sourceLabels": [],
+            "resultLabel": "Santa Cruz",
+            "copy": {
+              "title": "Una despedida en cinco planos",
+              "body": "Riley se reúne con los tres hombres que la criaron en el paseo marítimo de Santa Cruz. El prompt marca los cortes, el intercambio del estuche y la duración del abrazo.",
+              "note": "Dedica un plano detalle breve al estuche y reserva el plano más largo para el abrazo. Elige 21 s.",
+              "uses": [
+                "Planificación de planos",
+                "Diálogo",
+                "Sonido ambiente"
+              ]
+            }
+          },
+          "visual": {
+            "labels": [
+              "Encuadre previsto"
+            ],
+            "caption": "La película suspendida entre sus manos marca la pausa del plano.",
+            "illustration": {
+              "layout": "stills",
+              "frames": [
+                {
+                  "id": "magi-text-projection",
+                  "alt": "Una proyeccionista sostiene un bucle de película sobre unas filas de butacas vacías."
+                }
+              ],
+              "credit": "Estudio del plano"
+            }
+          }
+        },
+        {
+          "id": "frames",
+          "label": "Inicio y final",
+          "title": "Anima una imagen o une dos fotogramas",
+          "body": "Parte de una imagen y describe la acción. Añade una imagen final para fijar el último fotograma, como el momento en que la puerta deja ver el invernadero.",
+          "stages": [
+            "Una o dos imágenes",
+            "Movimiento",
+            "Plano guiado"
+          ],
+          "uses": [
+            "Animar una imagen",
+            "Preparar una revelación",
+            "Enlazar encuadres"
+          ],
+          "note": "Para recrear esta apertura en 6 s, deja la cámara fija e indica hacia dónde se desliza la puerta.",
+          "actions": [
+            {
+              "mode": "fl2v",
+              "label": "Usar dos imágenes"
+            },
+            {
+              "mode": "i2v",
+              "label": "Animar una imagen"
+            }
+          ],
+          "demonstration": {
+            "caption": "La puerta se desliza hacia la izquierda. El plano final recupera la composición de la última imagen.",
+            "sourceLabels": [
+              "Imagen inicial",
+              "Imagen final"
+            ],
+            "resultLabel": "La puerta del invernadero"
+          },
+          "visual": {
+            "labels": [
+              "Imagen inicial",
+              "Imagen final"
+            ],
+            "caption": "La jardinera abre la puerta corredera y deja ver el invernadero con la cámara fija.",
+            "illustration": {
+              "layout": "stills",
+              "frames": [
+                {
+                  "id": "magi-frames-greenhouse-start",
+                  "alt": "Una jardinera agarra el tirador de una puerta corredera amarilla cerrada."
+                },
+                {
+                  "id": "magi-frames-greenhouse-end",
+                  "alt": "La puerta abierta deja ver helechos y dalias detrás de la jardinera."
+                }
+              ],
+              "credit": "Estudio del plano"
+            }
+          }
+        },
+        {
+          "id": "references",
+          "label": "Referencias",
+          "title": "Asigna un papel a cada referencia",
+          "body": "El retrato guía la identidad y el vestuario. La piscina vacía guía el decorado. El prompt sitúa a la trombonista en la piscina y describe su reacción al primer eco.",
+          "stages": [
+            "Archivos de referencia",
+            "Papel de cada medio",
+            "Clip nuevo"
+          ],
+          "uses": [
+            "Personaje",
+            "Movimiento de cámara",
+            "Señal sonora"
+          ],
+          "note": "Hasta 10 imágenes, 5 vídeos y 5 archivos de audio. Los vídeos y los audios de referencia admiten 30 segundos en total cada uno.",
+          "actions": [
+            {
+              "mode": "ref2v",
+              "label": "Crear con referencias"
+            }
+          ],
+          "demonstration": {
+            "caption": "El encuentro en la carretera da paso a una persecución por el desierto.",
+            "sourceLabels": [
+              "Referencia del reloj",
+              "Retrato de la conductora"
+            ],
+            "resultLabel": "El encuentro en el Mojave",
+            "copy": {
+              "title": "Asigna una función a cada referencia",
+              "body": "Una foto sirve de referencia para el reloj. Un retrato guía el rostro y el vestuario de la conductora. El prompt describe la entrega de un estuche en una carretera del Mojave.",
+              "uses": [
+                "Objeto",
+                "Personaje",
+                "Continuidad"
+              ],
+              "note": "Sube primero el reloj y después el retrato. En el prompt, @Image1 es el reloj y @Image2 es la conductora."
+            }
+          },
+          "visual": {
+            "labels": [
+              "Personaje",
+              "Decorado",
+              "Plano previsto"
+            ],
+            "caption": "Dos imágenes guían el plano imaginado, una para la intérprete y otra para el lugar.",
+            "illustration": {
+              "layout": "references",
+              "frames": [
+                {
+                  "id": "magi-reference-trombonist",
+                  "alt": "Retrato de una mujer con abrigo ocre y su trombón."
+                },
+                {
+                  "id": "magi-reference-pool",
+                  "alt": "Una piscina vacía de azulejos verdes iluminada por ventanales laterales."
+                },
+                {
+                  "id": "magi-reference-scene",
+                  "alt": "La trombonista escucha el eco de pie en la piscina vacía."
+                }
+              ],
+              "credit": "Estudio del plano"
+            }
+          }
+        },
+        {
+          "id": "modify",
+          "label": "Retoque de vídeo",
+          "title": "Cambia el color de la bicicleta",
+          "body": "Parte de un clip. Pide un cuadro de bicicleta rojo y especifica que se conserven la florista, el ramo y el encuadre.",
+          "stages": [
+            "Vídeo de origen",
+            "Cambio preciso",
+            "Clip nuevo"
+          ],
+          "uses": [
+            "Cambiar la luz",
+            "Variar el lugar",
+            "Cambiar el vestuario"
+          ],
+          "note": "Describe el cambio y qué detalles deben conservarse durante todo el clip.",
+          "actions": [
+            {
+              "mode": "v2v",
+              "label": "Retocar un vídeo"
+            }
+          ],
+          "demonstration": {
+            "caption": "Desliza el control para comparar. El plano del mercado de flores se retocó en posproducción.",
+            "sourceLabels": [
+              "Vídeo original"
+            ],
+            "resultLabel": "Con Vesper",
+            "copy": {
+              "title": "Cambia de conductor en plena persecución",
+              "body": "Vesper se pone al volante del descapotable en Niza. El vídeo original marca el ritmo de la persecución. El retrato de Vesper aporta la cabeza de mantis religiosa y la chaqueta de color frambuesa.",
+              "note": "Sigue la flor amarilla desde el mercado hasta la solapa. Revisa la cara en cada corte, sobre todo cuando la tapan las flores.",
+              "uses": [
+                "Personaje",
+                "Vestuario",
+                "Continuidad de los gestos"
+              ]
+            }
+          },
+          "visual": {
+            "labels": [
+              "Antes",
+              "Retoque previsto"
+            ],
+            "caption": "El cuadro de la bicicleta pasa de verde a rojo. Mueve el deslizador para comparar.",
+            "illustration": {
+              "layout": "reveal",
+              "frames": [
+                {
+                  "id": "magi-edit-bicycle-before",
+                  "alt": "Una florista está detrás de una bicicleta verde con flores bajo unos arcos de ladrillo."
+                },
+                {
+                  "id": "magi-edit-bicycle-after",
+                  "alt": "La misma bicicleta con flores tiene ahora el cuadro rojo bermellón."
+                }
+              ],
+              "credit": "Estudio del plano"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "title": "Antes de generar",
+        "body": "Fija la duración en Crear y haz que la última indicación del prompt coincida con ella. Para un vídeo vertical, elige 9:16 antes de componer los fotogramas."
+      }
+    },
+    "alternatives": {
+      "title": "¿Qué modelo encaja con tu próximo plano?",
+      "models": [
+        {
+          "slug": "happywan",
+          "reason": "Para un plano de 31 a 45 segundos o una primera prueba en 480p."
+        },
+        {
+          "slug": "seedance-2-5",
+          "reason": "Para probar el montaje en Draft a 480p antes de finalizar en 1080p o 4K."
+        }
+      ]
+    },
+    "providerCapabilities": {
+      "title": "Ajustes que conviene revisar antes de generar",
+      "intro": "MAGI-2 genera la imagen y el sonido a la vez. Los nueve vídeos de la galería tienen una pista de audio AAC.",
+      "items": [
+        {
+          "title": "Fotogramas y archivo",
+          "body": "Los nueve vídeos son archivos MP4 en 1080p con vídeo H.264 a 25 fotogramas por segundo. La frecuencia es fija."
+        },
+        {
+          "title": "Cómo usar las imágenes",
+          "body": "Usa una imagen inicial sola o con una imagen final. Para combinar referencias de personaje, sonido o movimiento, elige Referencias y describe el inicio en el prompt."
+        },
+        {
+          "title": "Longitud del prompt",
+          "body": "Crear acepta hasta 15 000 caracteres, incluidos los diálogos y las marcas de tiempo. Indica cuándo cortar y qué sonido enlaza con el plano siguiente."
+        },
+        {
+          "title": "Qué revisar en el movimiento y el sonido",
+          "body": "En los movimientos rápidos, comprueba las trayectorias y la continuidad. En ambientes ruidosos, escucha primero las voces y luego los efectos."
+        }
+      ],
+      "source": {
+        "label": "CinemaDrop · Análisis del movimiento rápido y del sonido",
+        "href": "https://www.cinemadrop.com/blog/magi-2-review"
+      }
+    },
+    "specsReviewedAt": "2026-12-12",
+    "promptAssistant": {
+      "title": "Prepara el siguiente plano con Milo",
+      "body": "Pide a Milo que acorte los planos detalle y deje más tiempo para la reacción final. Indica la duración total que quieres mantener.",
+      "action": "Abrir Milo"
+    },
+    "facts": [
+      {
+        "label": "Duración",
+        "value": "4 a 30 segundos"
+      },
+      {
+        "label": "Entrega",
+        "value": "1080p"
+      },
+      {
+        "label": "Sonido",
+        "value": "Audio nativo"
+      },
+      {
+        "label": "Referencias",
+        "value": "Imagen, vídeo, audio"
+      }
+    ],
+    "watchWithSoundLabel": "Ver con sonido"
+  },
+  "prompting": {
+    "modelSlug": "magi-2",
+    "section": {
+      "title": "Un gesto y una respuesta",
+      "intro": "Deja que un personaje marque el ritmo y el otro responda. Recupera el plano general para el remate.",
+      "tip": "Mantén a cada personaje en el mismo lado del encuadre entre cortes.",
+      "guide": {
+        "href": "https://www.seeddance.io/blog/magi-2-review",
+        "label": "Seeddance.io · Guion técnico y prompt de un vídeo de 30 segundos"
+      },
+      "referencesTitle": "Dividir el plano en momentos"
+    },
+    "tabs": [
+      {
+        "id": "scene-direction",
+        "label": "Desglose",
+        "title": "Escribe un diálogo sin palabras",
+        "description": "Sustituye los detalles entre corchetes y elige una duración de 12 segundos.",
+        "copy": "A twelve-second scene in [location]. Keep [performer A] on the left and [performer B] on the right. Keep the same light and camera axis throughout.\n\n0–3.5s. Start wide. [A] makes [a clear gesture with a distinctive sound].\n3.5–5.5s. Cut briefly to [the source of the sound], then to [A] waiting.\n5.5–9s. Show [B] answering with [a variation on that gesture]. Let us hear the difference.\n9–12s. Return to the opening composition. [B] adds one unexpected beat. Hold long enough for [A's reaction].\n\nNo dialogue. Let the sound of [material A] and [material B] carry the exchange.",
+        "language": "en"
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "scene-direction",
+        "body": "Elige dos materiales que suenen distintos, como metal y madera."
+      }
+    ],
+    "globalPrinciples": [
+      "En diálogos, asigna cada frase a un personaje e indica quién escucha en silencio.",
+      "Para probar una variante, cambia un solo elemento del prompt y conserva el encuadre."
+    ],
+    "engineWhy": [
+      "El sonido puede enlazar un plano con el siguiente."
+    ],
+    "demo": {
+      "title": "El último pan",
+      "promptLabel": "Leer el prompt de la escena",
+      "notes": [
+        "La escoba presenta la escena. El clic del pestillo anuncia la entrega."
+      ],
+      "summary": {
+        "subject": "Un panadero y una barrendera",
+        "action": "Una hogaza caliente cambia de manos",
+        "camera": "La acera, las manos y la despedida",
+        "style": "Una panadería de barrio antes del amanecer",
+        "output": "24 s · 1080p · 16:9"
+      },
+      "presentationOverrides": {
+        "modeLabel": "Texto a vídeo",
+        "outputLabel": "24 s · 1080p · 16:9",
+        "duration": "24 s",
+        "aspectRatio": "16:9",
+        "audioChipMode": "supported",
+        "audioChipLabel": null,
+        "altContext": "Antes del amanecer, un panadero entrega una hogaza a una barrendera por una ventanilla iluminada."
+      },
+      "prompt": "Make a 24-second live-action 16:9 winter scene at the side window of a neighborhood bakery, as the street wakes before dawn. The original baker has short graying hair, a white apron and flour on one bent knuckle. The street sweeper has a close cropped hairstyle, one gold stud, an indigo work coat and a broom with worn bristles. Preserve the loaf, hands, wardrobe and direction of light across the cuts.\n\n0–5s. Start outside at curb height. The broom brushes the wet slate twice. She stops at the warm slit of light in the bakery window and turns her head. Light traffic is distant and the shop is nearly silent.\n\n5–12s. Cut to the baker wrapping the last round loaf in plain kraft paper. He nudges open the side window with his forearm. The latch clicks just before we see her leaning in. Keep his elbow and the paper clear in frame.\n\n12–19s. Hold a low eye-level two-shot across the sill. The baker passes the loaf and waits until her hand takes the weight before letting go. He says softly in natural English, “Still warm.” She meets his eyes for a beat, her other hand still on the broom.\n\n19–24s. Follow her two steps as she tucks the loaf under her arm and returns to the street. End on the sound of one sweep as the baker lowers the lamp. Cool violet pavement, old deep green tile and one amber practical. Keep the delivery understated. Use natural paper, bristles, a latch and one clear line of dialogue. No music, subtitles or visible shop lettering.",
+      "illustration": {
+        "id": "magi-workshop-bakery",
+        "alt": "Antes del amanecer, un panadero entrega una hogaza a una barrendera por una ventanilla iluminada.",
+        "credit": "Estudio del plano"
+      }
+    },
+    "imageExamples": null,
+    "recipe": {
+      "label": "Dividir el plano en momentos",
+      "excerpt": "Una barrendera interrumpe su recorrido ante la última ventanilla encendida. El panadero le da la última hogaza.",
+      "note": "La escoba presenta la escena. El clic del pestillo anuncia la entrega.",
+      "factors": [
+        {
+          "icon": "framing",
+          "title": "Sitúa la cámara",
+          "body": "Deja la cámara cerca del bordillo. La ventanilla cálida atrae la mirada en la calle fría."
+        },
+        {
+          "icon": "motion",
+          "title": "Mantén la entrega en cuadro",
+          "body": "Quédate con los dos personajes hasta que la barrendera reciba el peso del pan."
+        },
+        {
+          "icon": "sound",
+          "title": "Deja espacio para el sonido",
+          "body": "Deja oír la escoba, el pestillo y la frase « Still warm. »"
+        }
+      ]
+    },
+    "reviewedFilm": {
+      "title": "Te toca",
+      "metadataLabel": "MAGI-2 · 12 s · 1080p · Audio nativo",
+      "prompt": "A joyful 12-second live-action dance film in one white courtyard at an Andalusian summer arts festival, 16:9. In brilliant sunshine an adult flamenco dancer in a full scarlet dress shares the stage with an enormous handmade parade puppet shaped like a bull. The puppet is a playful work of paper theatre, with visible folds of black paper, gold paper tassels, painted eyes and hinged wooden legs. The dancer has gold hoops, dark hair in a bun and black heels. Keep the dancer on the left and the puppet on the right, both readable against the limewashed wall.\n\n0 to 3.5 seconds. A low wide shot reveals the entire pair. The puppet nods to the dancer, gold tassels swaying. She spins once. Her red skirt opens like a fan and sends hundreds of red paper petals swirling across the white paving.\n\n3.5 to 5.5 seconds. A quick insert on her heel. Two sharp taps on the paving. Cut straight to her face as she looks over to her partner with one eyebrow raised. A beat of silence.\n\n5.5 to 9 seconds. Low three-quarter view on the puppet, its hinged front leg clearly visible. It carefully repeats her rhythm with one wooden hoof. Knock, knock. Black paper streamers spring up in two beautiful curling arcs, like fresh brushstrokes on the white wall.\n\n9 to 12 seconds. Return to the opening wide shot. As she gets ready to dance again, the puppet sneaks in one extra little tap. She laughs and dips into a theatrical bow. The paper head bows back. Hold the pair surrounded by falling red petals.\n\nUse the natural acoustic of the courtyard. Fabric, paper rustling, bright heel clicks, a brief hush, hollow wooden knocks and her laugh. Let their sounds make the music. No dialogue, score or titles.",
+      "recipe": {
+        "label": "Qué escuchar en este vídeo",
+        "excerpt": "El prompt pide dos golpes de tacón sin música. En el vídeo se oyen tres golpes y unas notas de guitarra.",
+        "note": "Si los golpes deben encajar en un compás exacto, conserva los gestos y ajusta el sonido en el montaje.",
+        "factors": [
+          {
+            "icon": "framing",
+            "title": "0 a 3,2 s · Presenta al dúo",
+            "body": "La bailaora gira a la izquierda. La pared blanca hace destacar la falda roja y el toro de papel negro en el mismo plano general."
+          },
+          {
+            "icon": "sound",
+            "title": "3,2 a 5,7 s · Crea la pausa",
+            "body": "Dos planos breves. El tacón marca el ritmo y una ceja levantada invita al toro a responder."
+          },
+          {
+            "icon": "motion",
+            "title": "5,7 a 8,7 s · Dale la réplica",
+            "body": "Mantén la cabeza y la pezuña en el mismo encuadre. Así se ve cómo duda la marioneta antes de marcar el paso."
+          },
+          {
+            "icon": "subject",
+            "title": "Desde 8,7 s · Mantén el plano",
+            "body": "Vuelve al plano general antes del último golpe. Deja tiempo para la risa y el saludo de los dos."
+          }
+        ]
+      }
+    }
+  },
+  "examples": {
+    "modelSlug": "magi-2",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Galería MAGI",
+      "intro": "En «Coffee?», la mirada sube con el botones. En «Le dernier départ», los pájaros la llevan de derecha a izquierda. Dos gags, dos formas de encuadrar el movimiento.",
+      "defaultCtaLabel": "Ver vídeos y prompts",
+      "recreateLabel": null
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "Todos"
+      },
+      {
+        "id": "cinematic",
+        "label": "Cine"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "story",
+        "icon": "sparkles",
+        "title": "Historia",
+        "body": "Comprueba qué cambia tras la señal."
+      },
+      {
+        "id": "motion",
+        "icon": "zap",
+        "title": "Movimiento",
+        "body": "Revisa el contacto y el movimiento de cámara."
+      },
+      {
+        "id": "continuity",
+        "icon": "users",
+        "title": "Continuidad",
+        "body": "Comprueba los rostros, el vestuario y el atrezo."
+      },
+      {
+        "id": "sound",
+        "icon": "audio",
+        "title": "Sonido",
+        "body": "Escucha la señal y cómo se apaga."
+      },
+      {
+        "id": "delivery",
+        "icon": "maximize",
+        "title": "Entrega",
+        "body": "Comprueba la duración y el encuadre final."
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "assetTitles": [
+        {
+          "id": "magi-2-harbor-bell",
+          "title": "Una ingeniera del puerto sujeta el badajo de una campana de latón bajo la lluvia"
+        }
+      ],
+      "gallery": {
+        "navLabel": "Familia MAGI",
+        "title": "Galería de MAGI",
+        "intro": "Sigue la despedida de Santa Cruz plano a plano y compara las dos versiones de la persecución en el mercado de flores. Abre cada vídeo para ver el prompt y los ajustes.",
+        "linkLabel": "Ver vídeos y prompts"
+      },
+      "provenance": "La campana del puerto · Estudio del decorado",
+      "panels": []
+    }
+  },
+  "faqs": [
+    {
+      "question": "¿Cuántos planos puedo pedir a MAGI-2 en 30 segundos?",
+      "answer": "En Crear puedes fijar la duración entre 4 y 30 segundos enteros. Describe los cortes en el prompt. Si quieres cinco planos, reserva más tiempo para los gestos y las reacciones e intercala planos detalle. Comprueba los cortes en el resultado."
+    },
+    {
+      "question": "¿Basta una imagen para animar la escena?",
+      "answer": "Sí. Parte de una imagen y describe el movimiento del sujeto y de la cámara. Añade un fotograma final si quieres llegar a una composición concreta, como una puerta abierta a un invernadero."
+    },
+    {
+      "question": "¿Puedo combinar fotos, vídeo y sonido?",
+      "answer": "Elige Referencias para combinar hasta 10 imágenes, 5 vídeos y 5 archivos de audio. Los vídeos comparten un máximo de 30 segundos y el audio dispone de otros 30. Dos vídeos de 18 y 12 segundos dejan intacto el tiempo de audio."
+    },
+    {
+      "question": "¿Cuándo conviene editar un vídeo en vez de usar referencias?",
+      "answer": "Elige Edición de vídeo para modificar una toma existente. El clip original cuenta entre los cinco vídeos permitidos. Elige Referencias para crear una escena nueva que combine, por ejemplo, el reloj de una foto y el rostro de otra."
+    },
+    {
+      "question": "¿Puedo conservar solo los sonidos de la escena?",
+      "answer": "Describe los sonidos y los silencios que los separan. Aun así, el modelo puede añadir música. Si necesitas una banda sonora precisa, desactiva la generación de audio y añade tu propia pista en el montaje."
+    },
+    {
+      "question": "¿El sonido o las referencias cambian el precio de MAGI-2?",
+      "answer": "A igual duración de salida, los cuatro modos cuestan lo mismo. Una edición de 12 segundos cuesta lo mismo que una escena de 12 segundos generada a partir de texto, con o sin sonido. Revisa en Crear el total para el número de vídeos elegido."
+    }
+  ],
+  "technicalOverviewTitle": "Subir archivos en Crear",
+  "technicalOverview": [
+    {
+      "label": "Imágenes",
+      "body": "JPG, JPEG, PNG, WebP, BMP, GIF, TIFF, HEIC o HEIF. Hasta 28 MB por imagen."
+    },
+    {
+      "label": "Vídeos",
+      "body": "Hasta 5 vídeos MP4 o MOV de 2 a 30 s y 190 MB cada uno, con un máximo total de 30 s. En edición, el vídeo original cuenta para estos límites."
+    },
+    {
+      "label": "Audio",
+      "body": "Hasta 5 archivos WAV o MP3 de 2 a 30 s y 14 MB cada uno, con un máximo total de 30 s."
+    }
+  ],
+  "custom": {
+    "faqTitle": "Preguntas sobre MAGI-2",
+    "boundaries": [
+      "Los fotogramas inicial y final guían la composición. Para combinar medios, elige Referencias.",
+      "Elige la duración en segundos enteros en Crear. Comprueba que la última marca del prompt cabe en ese tiempo."
+    ],
+    "troubleshootingItems": [
+      "Si la cara cambia tras un corte, quita los retratos contradictorios y conserva una sola referencia para el personaje.",
+      "Si se pierde un cambio en un plano, aísla ese fragmento y describe qué debe seguir visible cuando el sujeto vuelva a aparecer."
+    ]
+  }
+}

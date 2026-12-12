@@ -27,6 +27,11 @@ const demoSchema = z.object({
   title: nonEmptyString,
   promptLabel: nonEmptyString,
   prompt: nonEmptyString,
+  illustration: z.object({
+    id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    alt: nonEmptyString,
+    credit: nonEmptyString,
+  }).strict().optional(),
   notes: z.array(nonEmptyString),
   summary: z.object({
     subject: nonEmptyString,
@@ -52,6 +57,16 @@ const imageExampleSchema = z.object({
   kind: z.enum(['image', 'references', 'edit', 'typography', 'layout', 'quality']),
   prompt: nonEmptyString,
 }).strict();
+const recipeSchema = z.object({
+  label: nonEmptyString,
+  excerpt: nonEmptyString,
+  note: nonEmptyString,
+  factors: z.array(z.object({
+    icon: z.enum(['subject', 'framing', 'light', 'text', 'motion', 'sound']),
+    title: nonEmptyString,
+    body: nonEmptyString,
+  }).strict()).min(3).max(4),
+}).strict();
 const promptingSchema = z.object({
   modelSlug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   section: z.object({
@@ -64,15 +79,12 @@ const promptingSchema = z.object({
   }).strict(),
   tabs: z.array(tabSchema),
   videoTabs: z.array(videoTabSchema).optional(),
-  recipe: z.object({
-    label: nonEmptyString,
-    excerpt: nonEmptyString,
-    note: nonEmptyString,
-    factors: z.array(z.object({
-      icon: z.enum(['subject', 'framing', 'light', 'text', 'motion', 'sound']),
-      title: nonEmptyString,
-      body: nonEmptyString,
-    }).strict()).min(3).max(4),
+  recipe: recipeSchema.optional(),
+  reviewedFilm: z.object({
+    title: nonEmptyString,
+    prompt: nonEmptyString,
+    metadataLabel: nonEmptyString,
+    recipe: recipeSchema,
   }).strict().optional(),
   tabNotes: z.array(z.object({ tabId: nonEmptyString, body: nonEmptyString }).strict()),
   globalPrinciples: z.array(nonEmptyString),

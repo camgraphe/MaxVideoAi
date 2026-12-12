@@ -112,9 +112,10 @@ const docLink = (slug: string): LocalizedLinkHref => ({
 
 // Editorial promotion. Publication and canonical identity remain registry-owned.
 const MODEL_MENU_CANDIDATES: readonly LabeledSlug[] = [
+  { slug: 'magi-2', label: 'MAGI-2', badge: 'new' },
   { slug: 'happywan', label: 'HappyWan Standard', badge: 'new' },
   { slug: 'seedance-2-5-flash', label: 'Seedance 2.5 Flash', badge: 'new' },
-  { slug: 'kling-v4-flash', label: 'Kling 4.0 Flash', badge: 'new' },
+  { slug: 'kling-v4-flash', label: 'Kling 4.0 Flash' },
   { slug: 'kling-v4', label: 'Kling 4.0' },
   { slug: 'flux-3-max', label: 'FLUX 3 Max' },
   { slug: 'minimax-h3', label: 'MiniMax H3' },
@@ -123,7 +124,6 @@ const MODEL_MENU_CANDIDATES: readonly LabeledSlug[] = [
   { slug: 'kling-3-pro', label: 'Kling 3 Pro' },
   { slug: 'veo-3-1', label: 'Veo 3.1' },
   { slug: 'ltx-2-5-pro', label: 'LTX 2.5 Pro' },
-  { slug: 'ltx-2-5-fast', label: 'LTX 2.5 Fast' },
   { slug: 'wan-3', label: 'Wan 3' },
   { slug: 'wan-3-prime', label: 'Wan 3 Prime' },
   { slug: 'happy-horse-1-1', label: 'Happy Horse 1.1' },
@@ -166,7 +166,7 @@ const EXAMPLES_MENU: LabeledSlug[] = orderExamplesHubFamilyIds(AVAILABLE_EXAMPLE
     brandId: family.brandId,
   }));
 
-const PRIORITY_EXAMPLE_FAMILIES = ['happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo'];
+const PRIORITY_EXAMPLE_FAMILIES = ['magi', 'happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo'];
 const PRIORITY_EXAMPLES = PRIORITY_EXAMPLE_FAMILIES.flatMap(id => EXAMPLES_MENU.filter(item => item.slug === id));
 const OTHER_EXAMPLES = EXAMPLES_MENU.filter(item => !PRIORITY_EXAMPLE_FAMILIES.includes(item.slug));
 const FOOTER_EXAMPLES_MENU: LabeledSlug[] = [...PRIORITY_EXAMPLES, ...OTHER_EXAMPLES];

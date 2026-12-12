@@ -1,6 +1,7 @@
 import { cinematicVideoPromptLinks, cinematicRecipeLinks } from '../_lib/model-page-workflow-proofs';
 import { Link } from '@/i18n/navigation';
 import NextLink from 'next/link';
+import Image from 'next/image';
 import type { ModelPromptingViewModel } from '../_lib/model-page-prompting-view-model';
 import type { CinematicPresentation } from '../_lib/model-page-cinematic-data';
 import { isCinematicPreviewMediaUrl } from '../_lib/model-page-cinematic-editorial-review';
@@ -15,7 +16,9 @@ import { CinematicArrow, CinematicPlus } from './ModelCinematicMarks';
 export function ModelCinematicPrompting({ viewModel: vm, presentation }: { viewModel: ModelPromptingViewModel; presentation: CinematicPresentation }) {
   const { content, assets, examples, ui, assistantHref } = presentation;
   const panel = examples.panels.find(item => item.placement === 'prompting');
-  const asset = assets.find(item => item.id === panel?.assetIds[0]);
+  const asset = vm.promptFilm ?? assets.find(item => item.id === panel?.assetIds[0]);
+  const draft = !asset && vm.demo?.illustration ? vm.demo : null;
+  const illustration = draft?.illustration;
   const plan = examples.shotPlans?.find(item => item.assetId === asset?.id);
   const prompt = plan ? plan.prompt ?? vm.demo?.prompt ?? `${ui.animateFrame} ${plan.motion}\n${ui.sound}: ${plan.sound}` : asset?.prompt;
   const filmFrame = asset?.videoCreation && !asset.video;
@@ -42,7 +45,7 @@ export function ModelCinematicPrompting({ viewModel: vm, presentation }: { viewM
   </div> : null;
   return <section id="prompting" className="cinema-prompting cinema-section"><div className="cinema-wrap">
     <header className="cinema-section-heading"><div><p className="cinema-eyebrow">{content.promptingLabel}</p><h2>{vm.section.title}</h2></div><p>{vm.section.intro}</p></header>
-    <div className={asset ? 'cinema-prompt-lab' : undefined}>
+    <div className={asset || illustration ? 'cinema-prompt-lab' : undefined}>
       {asset && (prompt || asset.editorialReview) ? <div className="cinema-prompt-proof"><ModelCinematicAsset asset={asset} ui={ui} plan={plan} compact details={videoDetails} />
         {prompt && !plan && !filmFrame && !asset.editorialReview ? <div className="cinema-prompt-reuse">
           {asset.creation ? <NextLink href={asset.creation.href} prefetch={false} className="cinema-button" data-analytics-event="cta_click" data-analytics-cta-name="reuse_example" data-analytics-cta-location="model_prompt_guide" data-analytics-target-family="workspace">{ui.reuse}<CinematicArrow /></NextLink> : null}
@@ -50,6 +53,18 @@ export function ModelCinematicPrompting({ viewModel: vm, presentation }: { viewM
           {asset.creation ? <NextLink href={asset.creation.refineHref} prefetch={false} className="cinema-source-link" data-analytics-event="cta_click" data-analytics-cta-name="milo_try" data-analytics-cta-location="model_prompt_guide" data-analytics-target-family="workspace">{ui.refine}<CinematicArrow direction="external" /></NextLink> : null}
         </div> : null}
         {plan && vm.recipe ? <p className="cinema-prompt-scene">{vm.recipe.excerpt}</p> : null}
+      </div> : null}
+      {draft && illustration ? <div className="cinema-prompt-proof">
+        <figure className="cinema-asset cinema-asset--compact" data-media-kind="illustration">
+          <div className="cinema-asset-image">
+            <Image src={illustration.url} width={illustration.width} height={illustration.height} alt={illustration.alt}
+              loading="lazy" sizes="(min-width: 900px) 48vw, 90vw" />
+          </div>
+          <figcaption><h4>{draft.title}</h4><p>{illustration.credit}</p></figcaption>
+        </figure>
+        <ModelCinematicVideoPrompt title={draft.title} triggerLabel={draft.promptLabel} prompt={draft.prompt}
+          note={draft.notes.join(' ')} imageDetailsLabel={ui.sourcePrompt}
+          ui={{ ...ui, videoPrompt: ui.promptTemplate, copyVideo: vm.ui.copyTemplate }} />
       </div> : null}
       <div className="cinema-prompt-method">
         {vm.recipe ? <ModelCinematicPromptRecipe recipe={vm.recipe} excerpt={!plan} /> : <div className="cinema-workflow">{vm.referenceWorkflows.map((item, index) => <article key={item.title}><span className="cinema-step">{String(index + 1).padStart(2, '0')}</span><h3>{item.title}</h3><p>{item.body}</p></article>)}</div>}

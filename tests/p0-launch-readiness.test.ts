@@ -118,7 +118,7 @@ test('the complete P0 graph publishes atomically across public discovery surface
 
   assert.deepEqual(
     MARKETING_NAV_MODELS.filter(({ key }) => P0.includes(key as (typeof P0)[number])).map(({ key }) => key),
-    ['ltx-2-5-pro', 'ltx-2-5-fast', 'wan-3', 'wan-3-prime'],
+    ['ltx-2-5-pro', 'wan-3', 'wan-3-prime'],
   );
   for (const familyId of ['wan', 'ltx', 'grok', 'flux']) {
     const family = MODEL_FAMILIES.find(({ id }) => id === familyId);

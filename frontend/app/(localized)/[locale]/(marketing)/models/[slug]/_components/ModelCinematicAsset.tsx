@@ -32,7 +32,8 @@ export function ModelCinematicAsset({ asset, ui, plan, compact = false, inspect 
     : <ModelCinematicPrompt asset={asset} ui={ui} />;
   return <figure className={`cinema-asset${compact ? ' cinema-asset--compact' : ''}`}>
     {asset.video ? <ModelCinematicFilm video={asset.video.src} poster={asset.video.poster} title={asset.title} ui={ui} mask="frame"
-      unoptimizedPoster={isCinematicPreviewMediaUrl(asset.video.poster)} hasAudio={asset.editorialReview ? asset.video.audio : undefined} />
+      chapters={asset.chapters} unoptimizedPoster={isCinematicPreviewMediaUrl(asset.video.poster) || asset.video.poster.startsWith('/.local/')}
+      hasAudio={asset.editorialReview ? asset.video.audio : undefined} />
       : inspect && !protectedImage ? <ModelCinematicZoom asset={asset} ui={ui} /> : <a className="cinema-asset-image" href={asset.original.url} target="_blank" rel="noopener noreferrer" aria-label={`${ui.original} — ${asset.title}`}>
       <Image src={asset.display.url} width={asset.display.width} height={asset.display.height} alt={asset.title}
         sizes={sizes ?? (compact ? '(min-width: 768px) 42vw, 90vw' : '(min-width: 1440px) 1280px, 90vw')} loading="lazy" unoptimized={protectedImage} />

@@ -1,8 +1,12 @@
+import type { ExampleGalleryVideo } from '@/components/examples/examples-gallery-types';
 import { z } from 'zod';
 import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import { buildCinematicCapabilities, type CinematicCapabilities } from './model-page-capabilities';
 import workspacePreviews from '@/config/model-cinematic-workspace-previews.json';
 import draftIllustration from '@/config/model-draft-workflow-illustration.json';
+import magiIllustration from '@/config/model-cinematic-magi-illustration.json';
+import { getMagi2Films } from './model-page-magi-2-films';
+import { getPartnerByBrandId } from '@/lib/brand-partners';
 import { locales, type AppLocale } from '@/i18n/locales';
 import type { ModelEditorialImage } from './model-page-editorial-images';
 import type { ModelExamplesContent } from './model-page-examples-content';
@@ -47,6 +51,7 @@ export type CinematicAsset = Pick<ModelEditorialImage, 'id' | 'title' | 'prompt'
   promptLanguage?: AppLocale;
   watchHref?: string;
   originalVideoHref?: string;
+  chapters?: Array<{ seconds: number; imageUrl: string; timeLabel: string; caption?: string }>;
   editorialReview?: true;
   video?: NonNullable<ReturnType<typeof cinematicProofVideo>>;
   videoCreation?: { href: string; refineHref: string };
@@ -58,6 +63,11 @@ export type CinematicPresentation = {
   examples: ModelCinematicExamplesContent;
   assets: CinematicAsset[];
   hero?: CinematicAsset;
+  heroDisplay?: { desktop: string; mobile: string };
+  heroBrandMark?: string;
+  inlineFilmIds?: string[];
+  galleryPair?: string[];
+  promptFilm?: Omit<CinematicAsset, 'title' | 'metadataLabel'>;
   previewFilm?: ReturnType<typeof getCinematicPreviewFilm>;
   createFilm?: {
     id: string; title: string; eyebrow: string; body: string; video: string; poster: string; metadata: string; audio: boolean;
@@ -98,7 +108,8 @@ function assertShotBreakdown(
 
 /** Stills retain their image-model attribution; they never enter the video gallery/schema. */
 export function buildCinematicPresentation(content: ModelCinematicContent | null, examples: ModelExamplesContent,
-  editorialImages: ModelEditorialImage[], locale: AppLocale, registeredMedia?: CinematicVideoMedia): CinematicPresentation | null {
+  editorialImages: ModelEditorialImage[], locale: AppLocale, registeredMedia?: CinematicVideoMedia,
+  publicGallery: readonly ExampleGalleryVideo[] = []): CinematicPresentation | null {
   if (!content) return null;
   if (!examples.cinematic) throw new Error('Missing exact-locale cinematic examples');
   if (content.modelSlug === KLING_IMAGE_V4_ID && editorialImages.some(image => image.illustrative || image.engineId !== KLING_IMAGE_V4_ID)) {
@@ -178,7 +189,16 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
     return { ...asset, creation: { href, refineHref: `${href}&assistant=milo&refine=example`, quoteInput: preset.quoteInput,
       locale, isStartFrame: content.variant === 'video' } };
   });
-  const hero = assets.find(asset => asset.id === content.heroAssetId);
+  const illustrationTitle = hasTextHero && content.modelSlug === magiIllustration.modelSlug
+    ? examples.cinematic.assetTitles?.find(item => item.id === magiIllustration.id)?.title
+    : undefined;
+  const illustration: CinematicAsset | undefined = illustrationTitle ? {
+    id: magiIllustration.id, title: illustrationTitle, prompt: magiIllustration.prompt,
+    original: magiIllustration.original, display: magiIllustration.original, metadataLabel: content.caption,
+    illustrative: true, promptLanguage: 'en',
+  } : undefined;
+  const reviewedFilms = illustration ? getMagi2Films(locale, publicGallery) : undefined;
+  const hero = assets.find(asset => asset.id === content.heroAssetId) ?? reviewedFilms?.hero ?? illustration;
   const { imageBriefs: briefCopy, imageGallery: imageGalleryCopy, panels: authoredPanels } = examples.cinematic;
   if (media && activeReview) {
     for (const asset of activeReview.assets) {
@@ -346,8 +366,12 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   }
   const presentedMedia = media?.editorialReview ? { ...media, editorialReview: undefined } : media;
   return {
-    locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale), workspacePreview, draftVisual,
+    locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale, publicGallery), workspacePreview, draftVisual,
     examples: { ...examples.cinematic, panels, gallery, createBreakdown: createBreakdown?.copy }, assets, hero, previewFilm, createFilm,
+    heroDisplay: reviewedFilms?.heroDisplay, promptFilm: reviewedFilms?.promptFilm,
+    heroBrandMark: illustration ? getPartnerByBrandId('magi')?.compactMark?.dark.src : undefined,
+    inlineFilmIds: reviewedFilms?.inlineFilmIds,
+    galleryPair: reviewedFilms?.galleryPair,
     createBreakdown, imageBriefs, imageGallery, media: presentedMedia, ui: { ...ui[locale], ...creationUi[locale] },
     assistantHref: assistantEntry.pathname + assistantEntry.search,
   };

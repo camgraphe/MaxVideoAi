@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "last_updated": "2026-11-14",
+  "last_updated": "2026-12-12",
   "method": "manual-v1-internet-calibrated-with-platform-pricing",
   "scores": [
     {
@@ -729,6 +729,39 @@
         "fidelity": "medium",
         "visualQuality": "medium",
         "motion": "low",
+        "consistency": "medium",
+        "anatomy": "medium",
+        "textRendering": "low",
+        "lipsyncQuality": "low",
+        "sequencingQuality": "medium",
+        "controllability": "medium",
+        "speedStability": "low",
+        "pricing": "medium"
+      }
+    },
+    {
+      "modelSlug": "magi-2",
+      "editorialOverall": 9,
+      "fidelity": 8.1,
+      "visualQuality": 8.8,
+      "motion": 8.6,
+      "consistency": 8.2,
+      "anatomy": 8.3,
+      "textRendering": 6,
+      "lipsyncQuality": 7.9,
+      "sequencingQuality": 8.9,
+      "controllability": 8.1,
+      "speedStability": 7,
+      "pricing": 9.4,
+      "last_updated": "2026-12-12",
+      "reviewStatus": "editorial-estimated",
+      "evidenceFile": "magi-2-evidence.v1.json",
+      "reviewNote": "MaxVideoAI editorial launch grade considering scene quality and launch value. The three-criterion mean is recorded separately. Eleven estimates draw on eight original preview films and attributed external tests. Value uses the verified launch quotes for output duration.",
+      "reviewSourceUrl": "https://maxvideoai.com/models/magi-2#scorecard",
+      "reviewConfidence": {
+        "fidelity": "medium",
+        "visualQuality": "medium",
+        "motion": "medium",
         "consistency": "medium",
         "anatomy": "medium",
         "textRendering": "low",

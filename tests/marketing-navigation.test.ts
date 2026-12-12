@@ -99,9 +99,9 @@ test('model menus share the three localized launch badges', () => {
     .map(({ key }) => key);
 
   assert.deepEqual(badgedEntries, [
+    'magi-2',
     'happywan',
     'seedance-2-5-flash',
-    'kling-v4-flash',
   ]);
   assert.deepEqual(FOOTER_MODELS.filter(item => item.badge).map(item => item.key), badgedEntries);
 
@@ -124,6 +124,8 @@ test('model menus share the three localized launch badges', () => {
   for (const [locale, label] of Object.entries(expectedLabels)) {
     const dictionary = JSON.parse(readFileSync(`frontend/messages/${locale}.json`, 'utf8'));
     assert.equal(dictionary.nav.badges.new, label);
+    assert.equal(dictionary.nav.dropdown.models.items['magi-2'], 'MAGI-2');
+    assert.equal(dictionary.nav.dropdown.examples.items.magi, 'MAGI');
     assert.equal(dictionary.nav.dropdown.models.items.happywan, 'HappyWan Standard');
     assert.equal(dictionary.nav.dropdown.examples.items.happywan, 'HappyWan');
   }
@@ -243,7 +245,7 @@ test('examples navigation exposes discoverable families without promoting archiv
   const examplesDropdown = MARKETING_NAV_DROPDOWNS.examples;
   assert.equal(examplesDropdown?.desktopColumns, 2);
   assert.deepEqual(examplesDropdown?.items.map(item => item.key), [
-    'all-examples', 'happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo',
+    'all-examples', 'magi', 'happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo',
   ]);
   assert.equal(hrefPath(examplesDropdown?.items[0].href), '/examples');
   assert.equal(examplesDropdown?.allLinkInItems, true, 'the root gallery is a primary entry instead of a duplicate heading action');
@@ -253,7 +255,7 @@ test('examples navigation exposes discoverable families without promoting archiv
     assert.match(copy.examples.descriptions['all-examples'], /prompt/i);
   }
   const allEntries = [...examplesDropdown!.items, ...examplesDropdown!.sections!.flatMap(section => section.items)];
-  assert.deepEqual(examplesDropdown!.sections![0].items.map(item => item.key), ['happy-horse', 'grok', 'flux']);
+  assert.deepEqual(examplesDropdown!.sections![0].items.map(item => item.key), ['happy-horse', 'grok', 'flux', 'hailuo']);
   assert.equal(new Set(allEntries.map(item => item.key)).size, allEntries.length);
   assert.equal(allEntries.some(item => item.key === 'pika'), false);
   assert.ok(getMarketingExampleRouteSlugs().includes('pika'), 'the historical /examples/pika URL remains published');
@@ -272,16 +274,16 @@ test('marketing footer projects the current bounded model menu instead of a seco
   assert.doesNotMatch(marketingFooterSource, /slug: 'wan-2-6'/);
 });
 
-test('marketing footer opens with HappyWan and keeps its model and example capacities', () => {
+test('marketing footer opens with MAGI-2 and keeps its model and example capacities', () => {
   assert.deepEqual(FOOTER_MODELS.map(item => item.key), [
-    'happywan', 'seedance-2-5-flash', 'kling-v4-flash', 'kling-v4', 'flux-3-max',
+    'magi-2', 'happywan', 'seedance-2-5-flash', 'kling-v4', 'flux-3-max',
     'minimax-h3', 'seedance-2-5', 'veo-3-1', 'ltx-2-5-pro', 'wan-3',
   ]);
   assert.deepEqual(FOOTER_MODELS[0].href, {
-    pathname: '/models/[slug]', params: { slug: 'happywan' },
+    pathname: '/models/[slug]', params: { slug: 'magi-2' },
   });
   assert.deepEqual(FOOTER_EXAMPLES.map(item => item.key), [
-    'happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo', 'hailuo',
+    'magi', 'happywan', 'ltx', 'kling', 'seedance', 'wan', 'veo',
   ]);
 });
 

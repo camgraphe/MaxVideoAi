@@ -154,6 +154,9 @@ export function getExampleModelLanding(locale: AppLocale, slug: string): Example
   return {
     slug: normalized,
     label,
+    cover: family.cover && localized.coverAlt
+      ? { ...family.cover, alt: localized.coverAlt }
+      : undefined,
     metaTitle,
     metaDescription:
       localized.metaDescription ??
