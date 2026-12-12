@@ -134,3 +134,41 @@ test('recorded comparisons defer every MP4 until Play and download the exact gen
     }
   } finally { await browser.close(); await fixture.close(); }
 });
+
+test('the mobile Motion Transfer guide pairs the inputs before its full-width result without preloading either clip', async () => {
+  const fixture = await createCreatorMarketingFixture();
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const [locale, width] of [['fr', 320], ['en', 390], ['es', 430]] as const) {
+      const page = await browser.newPage({ viewport: { width, height: 844 }, deviceScaleFactor: 2 });
+      const clips: string[] = [];
+      page.on('request', request => { if (request.url().endsWith('.mp4')) clips.push(request.url()); });
+      try {
+        await page.goto(`${fixture.url}/${locale}/motion-transfer?released=1&guide=v3`);
+        await page.waitForFunction(() => (window as any).creatorReady);
+        const pair = page.locator('.creator-motion-sources[data-paired]');
+        const image = pair.locator('img');
+        await image.evaluate(async (node: HTMLImageElement) => { await node.decode(); await document.fonts.ready; });
+        const source = await image.boundingBox();
+        const reference = await pair.locator('video').first().boundingBox();
+        const result = await pair.locator('video').last().boundingBox();
+        assert.ok(source && reference && result);
+        assert.ok(Math.abs(source.y - reference.y) < 2, 'wrap long translated labels above matching frames');
+        assert.ok(source.x + source.width <= reference.x);
+        assert.ok(result.y > reference.y + reference.height && result.width > reference.width * 1.9);
+        assert.match(await image.evaluate((img: HTMLImageElement) => img.currentSrc), /motion-character-480-/);
+        assert.equal(await page.locator('img[fetchpriority="high"]').count(), 1);
+        assert.equal(await pair.locator('video[preload="none"]').count(), 2);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
+        assert.equal(await pair.locator('.creator-result-transport').first().evaluate(node => node.scrollWidth > node.clientWidth), false);
+        assert.deepEqual(await page.evaluate(() => (window as any).creatorErrors), []);
+        assert.deepEqual(clips, []);
+      } finally {
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+    await fixture.close();
+  }
+});

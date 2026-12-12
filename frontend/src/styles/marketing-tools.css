@@ -1,3 +1,27 @@
+/* Tools are shown as working surfaces, not ambient stock images. */
+.marketing-site .tools-editorial-hero{min-height:0;background:#171717;color:#f4f2ee;--text-primary:#f4f2ee;--text-secondary:#cec9c1;--hairline:#51483c;--brand:#d4ac79;--brand-gradient:linear-gradient(115deg,#d4ac79,#b1814a);--on-brand:#181512}
+.marketing-site .tools-opening-grid{display:grid;gap:44px;padding-block:64px;align-items:center}
+.marketing-site .tools-opening-copy h1{font-size:clamp(42px,4.8vw,68px);margin-left:0;max-width:15ch}
+.marketing-site .tools-opening-copy>p{margin-left:0;max-width:40ch}
+.marketing-site .tools-opening-copy>div:first-child{padding:0;border:0;background:transparent;box-shadow:none;font-size:10px;letter-spacing:.15em;color:#d4ac79}
+.marketing-site .tools-opening-copy>div:last-child{justify-content:flex-start}
+.marketing-site .tools-opening-copy>div:last-child>a:last-child{background:transparent;color:#eee}
+.marketing-site .tools-opening-visual{position:relative;transform:rotate(-3deg);border:6px solid #48443e;border-radius:12px;overflow:hidden;box-shadow:0 24px 60px #0007}
+.marketing-site .tools-opening-visual img{width:100%;height:auto}
+.marketing-site .tools-opening-visual>span{display:block;padding:12px 18px;background:#292521;color:#e4d5bf;font-size:12px}
+.marketing-site .tool-editorial-row{padding-block:40px;counter-increment:tool-row}
+.marketing-site .tool-editorial-list{counter-reset:tool-row}
+.marketing-site .tool-editorial-row>div:last-child:before{content:'0' counter(tool-row);font-size:13px;color:var(--brand);letter-spacing:.1em}
+.marketing-site .tool-editorial-row>div:last-child>span:first-of-type{display:none}
+.marketing-site .tool-illustration-label{position:absolute;bottom:16px;left:16px;background:#111d;color:#fff;padding:8px 12px;font-size:12px}
+@media(min-width:900px){
+ .marketing-site .tools-opening-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}
+}
+@media(max-width:700px){
+ .marketing-site .tools-opening-grid{padding-block:38px;gap:38px}
+ .marketing-site .tools-opening-visual{transform:rotate(-1.5deg);margin:0 5px}
+}
+
 /* Creative tools: shared journey, warm paper, useful proof and current product captures. */
 .marketing-site .tool-kicker{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--brand);font-weight:500}
 .marketing-site .tool-actions{display:flex;align-items:center;flex-wrap:wrap;gap:20px;margin-top:28px}
@@ -20,7 +44,7 @@
 .marketing-site .tools-hub-workshops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 .marketing-site .tools-hub-card{display:block;height:100%}
 .marketing-site .tools-hub-card>div{position:relative;aspect-ratio:3/2;border-radius:6px;overflow:hidden;background:#b9aa97;margin-bottom:18px}
-.marketing-site .tools-hub-card small,.marketing-site .tools-hub-quick-card small{font-size:10px;letter-spacing:.06em;color:var(--text-muted)}
+.marketing-site .tools-hub-card small,.marketing-site .tools-hub-quick-card small{font-size:11px;letter-spacing:.04em;color:var(--text-secondary)}
 .marketing-site .tools-hub-card h3{font-size:25px;display:flex;align-items:center;justify-content:space-between;margin:8px 0}
 .marketing-site .tools-hub-card p{font-size:14px;line-height:1.7;color:var(--text-secondary);min-height:48px}
 .marketing-site .tools-hub-card>span{display:inline-flex;align-items:center;gap:16px;min-height:44px;font-size:13px;border-bottom:1px solid var(--hairline);margin-top:8px}
@@ -50,7 +74,7 @@
 .marketing-site .tool-workspace-section figure>a{display:block;position:relative;background:#edece5;border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:0 15px 40px #211b1210}
 .marketing-site .tool-workspace-image{display:block;width:100%;height:auto}
 .marketing-site .tool-workspace-section figure>a>span{position:absolute;bottom:14px;right:14px;display:flex;align-items:center;gap:8px;padding:10px 14px;background:#242320;color:#fffefa;font-size:12px;border-radius:5px}
-.marketing-site .tool-workspace-section figcaption{color:var(--text-muted);font-size:11px;padding-top:12px}
+.marketing-site .tool-workspace-section figcaption{color:var(--text-secondary);font-size:12px;padding-top:12px}
 .marketing-site .character-builder-hero{background:var(--bg);background-image:none}
 .marketing-site .character-builder-hero>.container-page{padding-block:38px 48px}
 .marketing-site .character-builder-hero h1{font-size:clamp(36px,4.4vw,60px);max-width:17ch;line-height:1.05}
@@ -146,4 +170,106 @@
  .marketing-site .tool-angle-page [class*="heroBody"]{margin-top:18px;line-height:1.7}
  .marketing-site .tool-angle-page [class*="heroSupport"]{margin-top:18px;font-size:12px;line-height:1.6}
  .marketing-site .tool-angle-page section:first-of-type .grid{gap:24px}
+}
+
+.marketing-site[data-pages="v3"] {
+  .tool-detail-page .tool-guide-bar { margin-bottom: 0; }
+  .tool-cutout-intro, .tool-upscale-page > section:first-of-type {
+    background: var(--bg); color: var(--text-primary); border-color: var(--hairline);
+  }
+  .tool-cutout-intro > .container-page { max-width: 1336px; }
+  .tool-cutout-intro h1, .tool-cutout-trust .text-white { color: var(--text-primary); }
+  .tool-cutout-intro h1 + p, .tool-cutout-trust p { color: var(--text-secondary); }
+  .tool-cutout-intro a[href="/app/tools/background-removal"] {
+    background: #23392d !important; color: white !important;
+  }
+  .tool-cutout-intro a[href="/app/tools/background-removal"]:hover { background: #13251b !important; }
+  .tool-cutout-intro h1 { letter-spacing: -.05em; text-wrap: balance; }
+  .tool-cutout-trust { gap: 16px; }
+  .tool-cutout-trust > div { background: none; padding: 14px 0 0; border: 0; border-top: 1px solid var(--hairline); border-radius: 0; }
+  .tool-cutout-trust svg { color: #854e25; flex-shrink: 0; }
+  .tool-cutout-intro .bg-slate-900 { box-shadow: 0 14px 34px -18px #241e1850; }
+  .tool-cutout-intro .bg-slate-900 + div { box-shadow: none; background: transparent; padding: 0; margin: 14px 0 0; border: 0; }
+  .tool-cutout-intro .bg-slate-900 + div > div { background: transparent; }
+  .tool-detail-page > section:first-of-type h1 { font-weight: 565; letter-spacing: -.053em; }
+}
+
+.marketing-site[data-pages="v3"] .tool-cutout-guide {
+  background: #eae8df; color: var(--text-primary);
+  .container-page { grid-template-columns: minmax(0, 1fr); gap: 27px; }
+  .container-page > div:first-child { max-width: 76ch; }
+  .container-page > div > :has(> .tool-output-row) {
+    border: 0; border-top: 1px solid var(--hairline); box-shadow: none; background: transparent;
+    border-radius: 0; padding: 21px 0;
+  }
+  .text-white { color: var(--text-primary); }
+  .tool-output-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .tool-output-row > div {
+    border: 0; min-width: 0; gap: 9px; padding: 0; overflow-wrap: anywhere;
+  }
+  .tool-output-row svg, p.text-xs, p:first-child { color: #724721; }
+  .tool-output-row p.text-xs { letter-spacing: .095em; }
+  .text-slate-300 { color: #41443f; }
+  @media (max-width: 880px) {
+    .tool-output-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tool-output-row > div:first-child { grid-column: 1/-1; }
+  }
+  @media (max-width: 620px) {
+    .tool-output-row { grid-template-columns: minmax(0, 1fr); }
+    .tool-output-row p { line-height: 1.48; margin-top: 3px; }
+  }
+}
+
+/* Keep each example and its destination together on the public tools hub. */
+.marketing-site[data-pages="v3"] .tools-hub-redesign .tool-primary-action {
+  background:#24382e; color:#fffef9; border-radius:8px;
+}
+.marketing-site[data-pages="v3"] .tools-hub-redesign .tool-primary-action:hover { background:#344f3e; }
+.marketing-site[data-pages="v3"] .tools-hub-hero > .container-page { gap:clamp(30px,5vw,68px); }
+.marketing-site[data-pages="v3"] .tools-collection-top {
+  display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:14px;
+}
+.marketing-site[data-pages="v3"] .tools-collection-top .tool-guide-picker { background:#e4e6dc; }
+.marketing-site[data-pages="v3"] .tools-collection-top .tool-guide-picker:hover { background:#d9ddcf; }
+.tools-proof { min-width:0; }
+.tools-proof-picker { display:flex; gap:clamp(14px,2.4vw,36px); border-bottom:1px solid var(--hairline); margin-bottom:18px; }
+.tools-proof-picker button {
+  position:relative; font-size:clamp(.85rem,1.3vw,1rem); color:var(--text-secondary);
+  min-height:46px; padding-block:8px 11px; font-weight:550; letter-spacing:-.02em; text-align:left;
+}
+.tools-proof-picker button[aria-pressed="true"], .tools-proof-picker button:hover { color:#1e3224; }
+.tools-proof-picker button::after {
+  content:""; position:absolute; inset:auto 0 -1px; border-bottom:2px solid currentColor; transform:scaleX(0);
+}
+.tools-proof-picker button[aria-pressed="true"]::after { transform:none; }
+.tools-proof-frames {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; border-radius:10px;
+  overflow:hidden; background:var(--bg);
+}
+.tools-proof-frames > div { overflow:hidden; position:relative; aspect-ratio:1.30; background:var(--surface-2); }
+.tools-proof-frames img { object-fit:cover; }
+.tools-proof-frames span {
+  position:absolute; left:clamp(9px,1.35vw,18px); bottom:clamp(9px,1.35vw,18px);
+  padding:4px 9px; color:#fff; background:#0f1514c9; border-radius:4px; font-size:.75rem; font-weight:530;
+}
+.tools-proof figcaption a {
+  display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:5px;
+  font-size:.94rem; font-weight:580; letter-spacing:-.015em; color:#26392d;
+}
+.tools-proof figcaption a:hover { text-decoration:underline; text-underline-offset:4px; }
+@media (prefers-reduced-motion:no-preference) {
+  .tools-proof-picker button::after { transition:transform .22s; }
+  .tools-proof:focus-within .tools-proof-frames img { animation:tool-print .28s ease-out; }
+  @keyframes tool-print { from { transform:scale(1.025); } to { transform:none; } }
+}
+@media (max-width:1000px) {
+  .tools-proof-picker { gap:14px; justify-content:space-between; }
+  .tools-proof-picker button { line-height:1.2; text-wrap:balance; }
+}
+@media (max-width:700px) {
+  .tools-proof-picker { margin-bottom:12px; }
+  .tools-proof-picker button { font-size:.82rem; }
+  .tools-proof-frames > div { aspect-ratio:1.2; }
+  .tools-proof figcaption a { font-size:.88rem; }
+  .marketing-site[data-pages="v3"] .tools-hub-hero > .container-page { padding-bottom:16px; }
 }

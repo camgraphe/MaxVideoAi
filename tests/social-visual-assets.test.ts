@@ -6,7 +6,7 @@ import test from 'node:test';
 
 import cards from '../frontend/config/social-preview-images.json';
 import { locales } from '../frontend/i18n/locales';
-import { BRAND_SOCIAL_IMAGE, modelSocialImage, pageSocialImage, socialPreviewPages } from '../frontend/lib/seo/social-preview-images';
+import { BRAND_SOCIAL_IMAGE, homeSocialPreview, modelSocialImage, pageSocialImage, socialPreviewPages } from '../frontend/lib/seo/social-preview-images';
 import { readImageDimensions, validateImageDecode } from '../scripts/register-github-asset.mjs';
 
 const root = process.cwd();
@@ -36,6 +36,21 @@ test('every reviewed page, model and archive card decodes at the declared social
   for (const image of paths) {
     const bytes = readFileSync(path.join(publicRoot, image));
     assert.deepEqual(readImageDimensions(bytes), { width: 1200, height: 630, format: 'jpeg' }, image);
+    await validateImageDecode(bytes);
+  }
+});
+
+test('the cinema hero has a localized share image and retains the original when disabled', async () => {
+  for (const locale of locales) {
+    const title = 'Localized homepage';
+    const original = homeSocialPreview(locale, false, title);
+    assert.deepEqual(original, { image: pageSocialImage('home', locale), imageAlt: title });
+    const cinema = homeSocialPreview(locale, true, title);
+    assert.notEqual(cinema.image, original.image);
+    assert.equal(cinema.image, `${cards.cinemaHomeDirectory}/${locale}/home.jpg`);
+    assert.match(cinema.imageAlt, { en: /robot fish/, fr: /poisson robot/, es: /pez robot/ }[locale]);
+    const bytes = readFileSync(path.join(publicRoot, cinema.image));
+    assert.deepEqual(readImageDimensions(bytes), { width: 1200, height: 630, format: 'jpeg' });
     await validateImageDecode(bytes);
   }
 });

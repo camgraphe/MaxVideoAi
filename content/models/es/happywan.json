@@ -1,12 +1,12 @@
 {
   "marketingName": "HappyWan",
   "versionLabel": "Estándar",
-  "overview": "Crea un vídeo de 2 a 45 segundos en 480p, 720p o 1080p, con audio generado opcional. Parte de texto, usa fotogramas o referencias mixtas, edita un clip o genera su continuación.",
+  "overview": "HappyWan crea videos de 2 a 45 segundos en 480p, 720p o 1080p, con o sin sonido. Describe la escena, elige el primer y el último fotograma o combina varias referencias. También puedes editar una toma o generar su continuación.",
   "seo": {
-    "title": "HappyWan | Generador y editor de vídeo IA | MaxVideoAI",
-    "description": "Crea vídeos de 2 a 45 segundos con HappyWan de Alibaba. Usa texto, fotogramas o referencias mixtas, edita y extiende clips y consulta los precios."
+    "title": "HappyWan | Generador y editor de video IA | MaxVideoAI",
+    "description": "Crea videos de 2 a 45 segundos con HappyWan de Alibaba. Usa texto, fotogramas o referencias mixtas, edita y extiende clips y consulta los precios."
   },
-  "pricingNotes": "La resolución, la duración de salida y la duración facturable de los vídeos de origen pueden afectar al coste. Revisa el presupuesto antes de generar.",
+  "pricingNotes": "La resolución, la duración de salida y la duración facturable de los videos de origen pueden afectar al costo. Revisa el presupuesto antes de generar.",
   "technicalOverviewTitle": "Características",
   "technicalOverview": [
     {
@@ -19,7 +19,7 @@
     },
     {
       "label": "Límites de referencias",
-      "body": "50 imágenes · 10 vídeos · 10 audios"
+      "body": "50 imágenes · 10 videos · 10 audios"
     },
     {
       "label": "Audio",
@@ -32,8 +32,8 @@
   ],
   "faqs": [
     {
-      "question": "¿Cuánto puede durar un vídeo de HappyWan?",
-      "answer": "En Crear, ambas variantes admiten clips de 2 a 45 segundos en 480p, 720p o 1080p. Modificar sigue la duración del clip original y Extender genera un segmento aparte."
+      "question": "¿Cuánto puede durar un video de HappyWan?",
+      "answer": "HappyWan y HappyWan Prime generan videos de 2 a 45 segundos en 480p, 720p o 1080p. Al editar, el video original determina la duración. Al extenderlo, obtienes un segmento separado que puedes unir al original."
     },
     {
       "question": "¿Qué diferencia hay entre HappyWan y HappyWan Prime?",
@@ -41,27 +41,27 @@
     },
     {
       "question": "¿Cuántas referencias puedo usar?",
-      "answer": "Referencias a vídeo admite hasta 50 imágenes, 10 vídeos y 10 audios. Cada vídeo o audio debe durar entre 2 y 45 segundos. Los vídeos y los audios tienen cada uno un límite acumulado de 45 segundos. Las referencias de vídeo usan de 24 a 60 fps. Las referencias de audio usan WAV o MP3. En Modificar y Extender, el original cuenta entre los diez vídeos."
+      "answer": "En el modo Referencias, HappyWan admite hasta 50 imágenes, 10 videos y 10 archivos de audio. Cada clip de video o audio debe durar entre 2 y 45 segundos. Los videos pueden sumar hasta 45 segundos y el audio, otros 45. Usa videos de 24 a 60 fotogramas por segundo y audio en WAV o MP3. Al editar o extender una toma, el original cuenta entre los 10 videos."
     },
     {
       "question": "¿Puedo elegir los fotogramas inicial y final?",
-      "answer": "Usa los controles de Imagen a vídeo para guiar el inicio y el cierre del nuevo clip. Elige Referencias si buscas que los medios guíen toda la escena."
+      "answer": "Usa los controles de Imagen a video para guiar el inicio y el cierre del nuevo clip. Elige Referencias si buscas que los medios guíen toda la escena."
     },
     {
-      "question": "¿Cómo puedo seguir trabajando a partir de un vídeo?",
-      "answer": "Usa Modificar para una edición concreta. Usa Extender para generar la continuación y añadir el segmento al montaje."
+      "question": "¿Cómo puedo seguir trabajando a partir de un video?",
+      "answer": "Elige Modificar para cambiar un detalle de la toma, como una chaqueta o la luz. Elige Extender para mostrar qué pasa después del último fotograma. Une el nuevo segmento al original y revisa la continuidad del movimiento y del sonido."
     }
   ],
   "decision": {
     "modelSlug": "happywan",
     "hero": {
-      "eyebrow": "Alibaba · Generador de vídeo con IA",
+      "eyebrow": "Alibaba · Generador de video con IA",
       "title": "HappyWan",
       "subtitle": "Dale a tu escena hasta 45 segundos.",
       "subtitleHighlights": [
         "Dale a tu escena hasta 45 segundos."
       ],
-      "paragraph": "Crea un vídeo de 2 a 45 segundos en 480p, 720p o 1080p, con audio generado opcional. Parte de texto, usa fotogramas o referencias mixtas, edita un clip o genera su continuación.",
+      "paragraph": "HappyWan crea videos de 2 a 45 segundos en 480p, 720p o 1080p, con o sin sonido. Describe la escena, elige el primer y el último fotograma o combina varias referencias. También puedes editar una toma o generar su continuación.",
       "primaryCta": {
         "label": "Crear con HappyWan",
         "href": "/app?engine=happywan"
@@ -106,13 +106,13 @@
         "tone": "quality"
       },
       {
-        "title": "50 imágenes · 10 vídeos · 10 audios",
-        "body": "Hasta 50 imágenes, 10 vídeos y 10 audios. Las referencias de vídeo y las de audio tienen cada una su propio límite acumulado de 45 segundos.",
+        "title": "50 imágenes · 10 videos · 10 audios",
+        "body": "Hasta 50 imágenes, 10 videos y 10 audios. Las referencias de video y las de audio tienen cada una su propio límite acumulado de 45 segundos.",
         "tone": "reference"
       },
       {
         "title": "Continúa después del último momento",
-        "body": "Extender crea un segmento que puedes unir al origen en el montaje. El clip de origen cuenta para el límite de diez vídeos y de 45 segundos de vídeo de entrada.",
+        "body": "Extender crea un segmento que puedes unir al origen en el montaje. El clip de origen cuenta para el límite de diez videos y de 45 segundos de video de entrada.",
         "tone": "continuity"
       }
     ],
@@ -149,27 +149,27 @@
       },
       {
         "title": "Referencias",
-        "body": "Da una función a cada referencia. Usa imágenes para el sujeto o el escenario, vídeo para el movimiento y audio para el ritmo o el ambiente. Hasta 50 imágenes, 10 vídeos y 10 audios. Las referencias de vídeo y las de audio tienen cada una su propio límite acumulado de 45 segundos."
+        "body": "Da una función a cada referencia. Usa imágenes para el sujeto o el escenario, video para el movimiento y audio para el ritmo o el ambiente. Hasta 50 imágenes, 10 videos y 10 audios. Las referencias de video y las de audio tienen cada una su propio límite acumulado de 45 segundos."
       },
       {
         "title": "Modificar",
-        "body": "Selecciona el clip original. Indica el cambio y los elementos que quieres conservar, como el sujeto o el movimiento de cámara. La edición sigue la duración y el encuadre del original. El clip de origen cuenta para el límite de diez vídeos y de 45 segundos de vídeo de entrada."
+        "body": "Selecciona el clip original. Indica el cambio y los elementos que quieres conservar, como el sujeto o el movimiento de cámara. La edición sigue la duración y el encuadre del original. El clip de origen cuenta para el límite de diez videos y de 45 segundos de video de entrada."
       },
       {
         "title": "Extender",
-        "body": "Selecciona el clip de origen, describe qué pasa después y elige cuánto durará la continuación. Extender crea un segmento que puedes unir al origen en el montaje. El clip de origen cuenta para el límite de diez vídeos y de 45 segundos de vídeo de entrada."
+        "body": "Selecciona el clip de origen, describe qué pasa después y elige cuánto durará la continuación. Extender crea un segmento que puedes unir al origen en el montaje. El clip de origen cuenta para el límite de diez videos y de 45 segundos de video de entrada."
       }
     ],
     "pricingCopy": {
       "title": "Calcula el precio del plano",
-      "subtitle": "Compara varios ajustes de texto a vídeo y consulta el presupuesto actual de la configuración que elijas.",
-      "footnote": "La resolución, la duración de salida y la duración facturable de los vídeos de origen pueden afectar al coste. Revisa el presupuesto antes de generar.",
+      "subtitle": "Compara varios ajustes de texto a video y consulta el presupuesto actual de la configuración que elijas.",
+      "footnote": "La resolución, la duración de salida y la duración facturable de los videos de origen pueden afectar al costo. Revisa el presupuesto antes de generar.",
       "ctaLabel": "Consultar precios",
       "ctaHref": "/es/precios#happywan-pricing"
     },
     "meta": {
-      "title": "HappyWan | Generador y editor de vídeo IA | MaxVideoAI",
-      "description": "Crea vídeos de 2 a 45 segundos con HappyWan de Alibaba. Usa texto, fotogramas o referencias mixtas, edita y extiende clips y consulta los precios."
+      "title": "HappyWan | Generador y editor de video IA | MaxVideoAI",
+      "description": "Crea videos de 2 a 45 segundos con HappyWan de Alibaba. Usa texto, fotogramas o referencias mixtas, edita y extiende clips y consulta los precios."
     }
   },
   "cinematic": {
@@ -182,14 +182,14 @@
     "subtitle": "Dale a tu escena hasta 45 segundos.",
     "primaryLabel": "Crear con HappyWan",
     "watchWithSoundLabel": "Ver la película con sonido",
-    "byline": "Alibaba · Generador de vídeo con IA",
+    "byline": "Alibaba · Generador de video con IA",
     "overviewLabel": "Resumen",
     "detailsLabel": "Características",
     "promptingLabel": "Taller de prompts",
-    "intro": "Crea un vídeo de 2 a 45 segundos en 480p, 720p o 1080p, con audio generado opcional. Parte de texto, usa fotogramas o referencias mixtas, edita un clip o genera su continuación.",
+    "intro": "HappyWan crea videos de 2 a 45 segundos en 480p, 720p o 1080p, con o sin sonido. Describe la escena, elige el primer y el último fotograma o combina varias referencias. También puedes editar una toma o generar su continuación.",
     "caption": "Ejemplos de HappyWan",
     "proofLabel": "Clip de ejemplo",
-    "examplesLabel": "Flujos de vídeo",
+    "examplesLabel": "Flujos de video",
     "pricingLabel": "Precios",
     "capabilities": {
       "title": "¿Con qué quieres empezar?",
@@ -214,11 +214,11 @@
           "note": "Elige una duración de entre 2 y 45 segundos.",
           "actions": [
             {
-              "label": "Texto a vídeo",
+              "label": "Texto a video",
               "mode": "t2v"
             },
             {
-              "label": "Imagen a vídeo",
+              "label": "Imagen a video",
               "mode": "i2v"
             }
           ],
@@ -235,9 +235,9 @@
           "id": "references",
           "label": "Referencias",
           "title": "Construye un plano con referencias mixtas",
-          "body": "Da una función a cada referencia. Usa imágenes para el sujeto o el escenario, vídeo para el movimiento y audio para el ritmo o el ambiente.",
+          "body": "Da una función a cada referencia. Usa imágenes para el sujeto o el escenario, video para el movimiento y audio para el ritmo o el ambiente.",
           "stages": [
-            "Imágenes, vídeos o sonido",
+            "Imágenes, videos o sonido",
             "Función de cada referencia",
             "Clip guiado"
           ],
@@ -246,10 +246,10 @@
             "Toma como referencia un movimiento de cámara.",
             "Marca el ritmo con sonido."
           ],
-          "note": "Hasta 50 imágenes, 10 vídeos y 10 audios. Las referencias de vídeo y las de audio tienen cada una su propio límite acumulado de 45 segundos.",
+          "note": "Hasta 50 imágenes, 10 videos y 10 audios. Las referencias de video y las de audio tienen cada una su propio límite acumulado de 45 segundos.",
           "actions": [
             {
-              "label": "Referencias a vídeo",
+              "label": "Referencias a video",
               "mode": "ref2v"
             }
           ],
@@ -276,7 +276,7 @@
             "Sustituye un objeto de fondo.",
             "Ajusta el aspecto del plano."
           ],
-          "note": "Editar utiliza el encuadre y la duración del original para configurar la generación. El clip de origen cuenta para el límite de diez vídeos y de 45 segundos de vídeo de entrada.",
+          "note": "Editar utiliza el encuadre y la duración del original para configurar la generación. El clip de origen cuenta para el límite de diez videos y de 45 segundos de video de entrada.",
           "actions": [
             {
               "label": "Abrir Modificar",
@@ -306,7 +306,7 @@
             "Mantén la reacción final en pantalla.",
             "Deja que la acción se resuelva."
           ],
-          "note": "Extender crea un segmento que puedes unir al origen en el montaje. El clip de origen cuenta para el límite de diez vídeos y de 45 segundos de vídeo de entrada.",
+          "note": "Extender crea un segmento que puedes unir al origen en el montaje. El clip de origen cuenta para el límite de diez videos y de 45 segundos de video de entrada.",
           "actions": [
             {
               "label": "Abrir Extender",
@@ -332,7 +332,7 @@
       }
     },
     "alternatives": {
-      "title": "Comparar modelos de vídeo",
+      "title": "Comparar modelos de video",
       "models": [
         {
           "slug": "seedance-2-5",
@@ -340,11 +340,11 @@
         },
         {
           "slug": "happywan-prime",
-          "reason": "La variante más rápida según Alibaba, con los mismos controles y su propia tarifa."
+          "reason": "Según Alibaba, Prime es la variante más rápida. Compara los precios con los mismos ajustes."
         },
         {
           "slug": "wan-3",
-          "reason": "Creación a partir de texto, fotogramas o referencias mixtas para clips de hasta 30 segundos."
+          "reason": "Para una escena de hasta 30 segundos, prueba Wan 3 con un máximo de 10 imágenes, 5 videos y 5 archivos de audio."
         }
       ]
     },
@@ -364,7 +364,7 @@
       },
       {
         "label": "Límites de referencias",
-        "value": "50 imágenes · 10 vídeos · 10 audios"
+        "value": "50 imágenes · 10 videos · 10 audios"
       },
       {
         "label": "Audio",
@@ -416,7 +416,7 @@
     "videoTabs": [
       {
         "id": "create-text",
-        "label": "Texto a vídeo",
+        "label": "Texto a video",
         "title": "The Wrong Roar",
         "description": "Una gárgola bebé intenta rugir. Cuando un pajarillo resbala, por fin le sirven sus alas enormes.",
         "language": "en",
@@ -427,7 +427,7 @@
       },
       {
         "id": "create-image",
-        "label": "Imagen a vídeo",
+        "label": "Imagen a video",
         "title": "After Hours",
         "description": "Una mensajera cruza en bicicleta una imprenta de Chicago para entregar la última plancha antes de que arranque la prensa.",
         "language": "en",
@@ -498,7 +498,7 @@
       "Revisa el ritmo, los cambios de plano y el sonido de todo el resultado."
     ],
     "engineWhy": [
-      "Crea un vídeo de 2 a 45 segundos en 480p, 720p o 1080p, con audio generado opcional. Parte de texto, usa fotogramas o referencias mixtas, edita un clip o genera su continuación."
+      "Crea un video de 2 a 45 segundos en 480p, 720p o 1080p, con audio generado opcional. Parte de texto, usa fotogramas o referencias mixtas, edita un clip o genera su continuación."
     ],
     "demo": {
       "title": "Crear una escena",
@@ -515,7 +515,7 @@
         "output": "720p · 16:9"
       },
       "presentationOverrides": {
-        "modeLabel": "Texto a vídeo",
+        "modeLabel": "Texto a video",
         "outputLabel": "Ejemplo de guion",
         "duration": "12 s",
         "aspectRatio": "16:9",
@@ -531,7 +531,7 @@
     "showWhenEmpty": false,
     "section": {
       "title": "Ejemplos de HappyWan",
-      "intro": "La galería reúne los clips publicados de HappyWan y HappyWan Prime e identifica el modelo de cada uno. Abre un vídeo para consultar su prompt, ajustes y precio estimado actual.",
+      "intro": "La galería reúne los clips publicados de HappyWan y HappyWan Prime e identifica el modelo de cada uno. Abre un video para consultar su prompt, ajustes y precio estimado actual.",
       "defaultCtaLabel": "Abrir la galería de HappyWan",
       "recreateLabel": "Recrear en el espacio de trabajo"
     },
@@ -552,7 +552,7 @@
         "id": "references",
         "icon": "image",
         "title": "Referencias",
-        "body": "Da una función a cada referencia. Usa imágenes para el sujeto o el escenario, vídeo para el movimiento y audio para el ritmo o el ambiente."
+        "body": "Da una función a cada referencia. Usa imágenes para el sujeto o el escenario, video para el movimiento y audio para el ritmo o el ambiente."
       },
       {
         "id": "modify",
@@ -608,7 +608,7 @@
       "gallery": {
         "navLabel": "Ejemplos",
         "title": "Ejemplos de la familia HappyWan",
-        "intro": "La galería reúne los clips publicados de HappyWan y HappyWan Prime e identifica el modelo de cada uno. Abre un vídeo para consultar su prompt, ajustes y precio estimado actual.",
+        "intro": "La galería reúne los clips publicados de HappyWan y HappyWan Prime e identifica el modelo de cada uno. Abre un video para consultar su prompt, ajustes y precio estimado actual.",
         "linkLabel": "Abrir la galería de HappyWan"
       },
       "assetTitles": [

@@ -30,7 +30,7 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
     ? examples.gallery : undefined;
   const showGallery = Boolean(familyGallery) || (hasRenderedVideos && (galleryItems.length > 0 || !emptyGallery));
   const proofPanels = galleryOnly ? [] : examples.panels.filter(panel => !panel.placement || panel.placement === 'examples');
-  return <section id={sectionId ?? (galleryOnly ? 'rendered-examples' : 'examples')} className="cinema-examples" aria-label={examples.title ?? viewModel.section.title}>
+  return <section id={sectionId ?? (galleryOnly ? 'rendered-examples' : 'examples')} className="cinema-examples" aria-label={showGallery ? undefined : examples.title ?? viewModel.section.title}>
     {viewModel.anchorId !== 'examples' && viewModel.anchorId !== 'rendered-examples' ? <span id={viewModel.anchorId} /> : null}
     {emptyGallery ? <div className={`cinema-gallery-bridge${preview ? '' : ' cinema-gallery-bridge--text'}`}><div className="cinema-wrap cinema-gallery-bridge-inner">
       {preview ? <figure><Image src={preview.display.url} width={preview.display.width} height={preview.display.height} alt={preview.title}

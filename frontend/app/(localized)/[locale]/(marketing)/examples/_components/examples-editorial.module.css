@@ -97,3 +97,165 @@
 .promptStarters a{min-height:44px}
 .promptVersionGroup{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
 .promptVersionGroup>span{color:var(--text-muted);font-size:12px;line-height:1.5}
+
+.filterBar nav { gap: 7px 22px; }
+.filterBar a { gap: 6px; border-radius: 7px; padding-inline: 10px 12px; }
+.filterBar a[aria-current="page"] { color: #17241d; box-shadow: inset 0 0 0 1px #25412d66; background: #e3ebe2; }
+.filterBar a:hover { background: #e3ebe2; }
+.collection .hero { padding-block: 9px 0; }
+.collection .heroCopy { max-width: none; display: grid; align-items: end; gap: 12px 5%; }
+.collection .hero h1 { font-weight: 525; text-wrap: balance; }
+.collection .hero p { margin: 0; max-width: 46ch; text-wrap: pretty; }
+.collection .hero + * { margin-top: 15px; }
+@media (min-width: 850px) {
+  .collection .heroCopy { grid-template-columns: minmax(0, 1fr) minmax(0, .74fr); }
+  .collection .hero p { padding-bottom: 4px; justify-self: end; }
+}
+@media (max-width: 700px) {
+  .filterBar nav > span { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+  .filterBar a { padding-inline: 8px; gap: 4px; }
+  .filterBar nav { padding-block: 5px; }
+  .collection .hero h1 { font-size: clamp(32px, 8.5vw, 44px); }
+  .collection .hero p { line-height: 1.45; }
+}
+
+/* The family guide follows the complete gallery and pagination. */
+.guide, .guideText { display: contents; }
+.collection .editorial {
+  margin-inline: auto;
+  max-width: 1330px;
+  gap: clamp(30px, 3.8vw, 52px);
+  padding-block: 4px 20px;
+}
+.collection .editorial > :global(#character-studio):empty { display: none; }
+.collection .guide {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 30px 6%;
+  padding-top: clamp(22px, 3.2vw, 40px);
+  border-top: 1px solid var(--hairline);
+}
+.collection .guideText { display: grid; gap: 20px; }
+.collection .guideText:only-child { grid-column: 1 / -1; }
+.collection .familyIntro { display: block; padding: 0; border: 0; }
+.collection .familyIntro h2, .collection .faq h2, .collection .modelSection h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(26px, 3vw, 39px);
+  font-weight: 525;
+  letter-spacing: -.045em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.collection .familyIntro p, .collection .summary p {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.collection .guide .eyebrow, .collection .faq .eyebrow { display: none; }
+.collection .guide .olderModels > .eyebrow {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+.collection .modelSection h2 { font-size: clamp(22px, 2.2vw, 29px); }
+.collection .modelSection .sectionHeading { align-items: center; gap: 8px 18px; flex-wrap: wrap; margin-bottom: 16px; }
+.collection .pricingAction, .collection .textAction {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 4px;
+  transition: text-decoration-color .2s ease;
+}
+.collection .pricingAction { gap: 5px; border-radius: 0; white-space: normal; }
+.collection .pricingAction:hover, .collection .textAction:hover { text-decoration-color: currentColor; transform: none; }
+.collection .promptStarters { padding: 15px 0 0; border: 0; border-top: 1px solid var(--hairline); gap: 6px; }
+.collection .promptStarters > p { font-size: 17px; font-weight: 560; letter-spacing: -.025em; color: var(--text-primary); }
+.collection .promptVersionGroup { gap: 0 16px; align-items: baseline; }
+.collection .promptVersionGroup > span { font-size: 13px; color: var(--text-secondary); }
+.collection .promptStarters ul { gap: 0 18px; }
+.collection .promptStarters .textAction { gap: 6px; }
+.collection .promptStarters .textAction svg { color: #355b46; }
+.collection .olderModels, .collection .pricingCallout { margin-top: 14px; padding-top: 10px; gap: 4px 16px; flex-wrap: wrap; }
+.collection .pricingCallout > span { flex: 1 1 260px; }
+.collection .summary { border: 0; padding: 0; }
+.collection .summary p { margin: 0; font-size: 14px; }
+.collection .guidanceGrid { gap: 26px 4%; }
+.collection .guidanceItem {
+  padding: 20px 0 0;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.collection .guidanceItem::before { display: none; }
+.collection .guidanceTop { color: #233e32; }
+.collection .guidanceIndex { font-size: 13px; letter-spacing: .06em; font-weight: 520; color: var(--text-secondary); }
+.collection .guidanceItem h2 {
+  margin: 16px 0 10px;
+  font-size: clamp(20px, 1.9vw, 25px);
+  font-weight: 540;
+  letter-spacing: -.035em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.collection .guidanceItem p { font-size: 14px; line-height: 1.6; text-wrap: pretty; }
+.collection .faq {
+  display: grid;
+  grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr);
+  gap: 16px 5%;
+  padding-top: clamp(22px, 3vw, 40px);
+}
+.collection .faqList { border: 0; }
+.collection .faq .sectionHeading { margin: 0; }
+.collection .faq .faqItem { border-color: var(--hairline); }
+.collection .faq .faqItem summary { padding: 13px 0; min-height: 56px; font-weight: 540; cursor: pointer; }
+.collection .faq .faqItem summary > span { color: var(--text-primary); }
+.collection .faqItem:first-child summary { padding-top: 0; min-height: 42px; }
+.collection .faq summary:focus-visible, .collection .guide a:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+.pagination {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 6px;
+  border-top: 1px solid var(--hairline);
+  padding-top: 8px;
+  font-size: 14px;
+}
+.pagination div:last-child { text-align: right; }
+.pagination div > :is(a, span) { min-height: 44px; align-items: center; padding: 0; border: 0; border-radius: 0; }
+.pagination > span { font-size: 13px; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--text-secondary); }
+.pagination a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 899px) {
+  .collection .guide { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .collection .guideText { gap: 16px; }
+  .collection .guidanceGrid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .collection .guidanceItem p { max-width: 76ch; }
+  .collection .faq { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .collection .guidanceItem h2 { margin: 10px 0 7px; }
+  .collection .guidanceTop svg { width: 84px; height: auto; }
+}
+@media (max-width: 649px) {
+  .collection .familyIntro p { font-size: 14px; }
+  .collection .modelSection .sectionHeading { gap: 0 12px; margin-bottom: 10px; }
+  .collection .pricingAction { min-height: 38px; }
+  .collection .promptVersionGroup > span { width: 100%; }
+  .collection .promptStarters a { min-height: 42px; }
+  .pagination { font-size: 13px; }
+  .pagination > span { font-size: 12px; }
+}

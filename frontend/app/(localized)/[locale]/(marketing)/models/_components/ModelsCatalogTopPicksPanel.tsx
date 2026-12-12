@@ -18,7 +18,7 @@ const TOP_PICK_ICON_CLASSES = [
 
 export function ModelsCatalogTopPicksPanel({ title, viewAllLabel, items }: ModelsCatalogTopPicksPanelProps) {
   return (
-    <aside className="catalog-top-picks min-w-0 rounded-[8px] border border-hairline bg-surface/94 p-4 shadow-[0_20px_62px_rgba(15,23,42,0.10)] backdrop-blur dark:bg-white/[0.06] sm:p-5">
+    <section className="catalog-top-picks min-w-0 rounded-[8px] border border-hairline bg-surface/94 p-4 shadow-[0_20px_62px_rgba(15,23,42,0.10)] backdrop-blur dark:bg-white/[0.06] sm:p-5">
       <h2 className="text-sm font-semibold text-text-primary">{title}</h2>
       <div className="mt-4 space-y-1.5">
         {items.map((item, index) => (
@@ -59,6 +59,6 @@ export function ModelsCatalogTopPicksPanel({ title, viewAllLabel, items }: Model
         {viewAllLabel}
         <ArrowRight className="h-3.5 w-3.5" aria-hidden />
       </a>
-    </aside>
+    </section>
   );
 }

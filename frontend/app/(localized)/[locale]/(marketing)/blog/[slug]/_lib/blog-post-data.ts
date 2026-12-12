@@ -62,8 +62,8 @@ const BLOG_NEXT_STEPS: Partial<Record<string, Record<AppLocale, ArticleNextStep>
     },
     es: {
       eyebrow: 'Siguiente paso',
-      title: 'Dale un personaje reconocible a tu próximo vídeo',
-      body: 'Crea y guarda su identidad en Character Studio, explora otro look y elige su movimiento en Recast.',
+      title: 'Usa el mismo personaje en tu próximo video',
+      body: 'Guarda el personaje en Character Studio, prueba otro estilo y usa Recast para darle el movimiento de tu video.',
       links: [
         { href: '/app/tools/character-builder', label: 'Crear mi personaje' },
         { href: '/blog/generador-de-fichas-de-personaje-con-ia', label: 'Leer la guía de fichas de personaje' },
@@ -98,14 +98,14 @@ const BLOG_NEXT_STEPS: Partial<Record<string, Record<AppLocale, ArticleNextStep>
     es: {
       eyebrow: 'Siguiente paso',
       title: 'Crea un personaje que puedas reutilizar',
-      body: 'El retrato, la ficha y los nuevos looks quedan vinculados a tu personaje guardado. Lleva la imagen aprobada a Recast para crear un vídeo.',
+      body: 'El retrato, la ficha y las variaciones se guardan con tu personaje. Elige la imagen que prefieras y úsala en Recast para crear un video.',
       links: [
         { href: '/app/tools/character-builder', label: 'Crear mi personaje' },
         {
           href: '/blog/como-crear-personajes-de-ia-coherentes-en-imagenes-y-video',
           label: 'Leer la guía general de consistencia',
         },
-        { href: '/app/tools/character-builder?mode=recast', label: 'Crear un vídeo Recast' },
+        { href: '/app/tools/character-builder?mode=recast', label: 'Crear un video con Recast' },
       ],
     },
   },

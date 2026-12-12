@@ -1,0 +1,65 @@
+.mv-section-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: clamp(24px,3vw,42px) }
+.mv-section-bar .mv-heading { font-size: clamp(36px,3.8vw,60px) }
+.mv-section-bar .mv-actions { gap: 12px 24px }
+.mv-switch { display: inline-flex; background: #e6e3dc; padding: 3px; border-radius: 9px; gap: 1px; align-items: stretch }
+.mv-switch button { font-size: 13px; font-weight: 580; min-height: 34px; padding: 5px 13px; border-radius: 6px; color: #464941; letter-spacing: -.02em }
+.mv-switch button[aria-pressed=true] { background: #fffdfa; box-shadow: 0 1px 5px #34251122; color: #151a16 }
+.mv-switch button:hover { color: #7d461e }
+.mv-showcase { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2.05fr); gap: clamp(28px,4vw,64px) }
+.mv-tasks button { width: 100%; padding: 13px 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 28% minmax(0,1fr) 18px; align-items: center; gap: clamp(8px,1.3vw,20px); text-align: left; letter-spacing: -.03em }
+.mv-tasks button:last-child { border-bottom: 1px solid var(--rule) }
+.mv-tasks button :is(img,svg:first-child) { width: 100%; height: auto; aspect-ratio: 1.53; object-fit: cover; background: #e6ddcd; color: #9c806d; border-radius: 5px }
+.mv-tasks :is(strong,small) { display: block }
+.mv-tasks strong { font-weight: 630; font-size: clamp(16px,1.58vw,22px); line-height: 1.1; letter-spacing: -.045em }
+.mv-tasks small { font-size: 13px; color: #515651; font-weight: 490; letter-spacing: -.01em; margin-top: 6px }
+.mv-tasks b { display: none }
+.mv-tasks button svg:last-child { opacity: .48 }
+.mv-tasks button[aria-pressed=true] { border-color: var(--bronze); color: var(--bronze) }
+.mv-tasks button[aria-pressed=true] svg:last-child { opacity: 1; transform: translateX(2px) }
+.mv-tasks button:is(:hover,[aria-pressed=true]) img { box-shadow: 0 0 0 2px var(--paper),0 0 0 3px var(--bronze) }
+.mv-story { min-width: 0; animation: mv-enter .32s ease }
+.mv-story-still, .mv-features img { width: 100%; aspect-ratio: 16/9; display: block; position: relative; border-radius: 6px; object-fit: cover; overflow: hidden }
+.mv-story-still img { width: 100%; height: 100%; object-fit: cover }
+.mv-story-still svg { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: white; border-radius: 100%; padding: 16px; width: 54px; height: 54px }
+.mv-story-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 15px 0 10px; flex-wrap: wrap }
+.mv-story-line small, .mv-features small { display: block; color: #595a55; font-size: 12px; font-weight: 570; margin-bottom: 4px }
+.mv-story-line h3 a { display: inline-flex; gap: 6px; font-weight: 640; letter-spacing: -.055em; font-size: clamp(25px,2.6vw,42px); line-height: 1.13 }
+.mv-story p { margin: 0 0 16px; line-height: 1.55; color: #454942; font-size: 16px; text-wrap: pretty }
+.mv-story :is(button.mv-inline,a.mv-under:first-of-type), .mv-story a:hover:not(.mv-action) { color: var(--bronze) }
+.mv-story audio { height: 38px; max-width: 100% }
+.mv-images { position: fixed; margin: auto; width: min(94vw,940px); padding: 22px; background: var(--paper); color: var(--ink); border-radius: 14px }
+.mv-images::backdrop { background: #0e1316c9 }
+.mv-images > div { display: flex; align-items: center; gap: 12px; justify-content: space-between }
+.mv-images h3 { font-size: 22px; font-weight: 600 }
+.mv-images button { width: 44px; height: 44px; display: grid; place-items: center }
+.mv-images img { flex: 1; min-width: 0; max-height: 70dvh; object-fit: contain; border-radius: 7px }
+.mv-features { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr)); gap: 24px }
+.mv-features:has(>a:nth-child(6)) { grid-template-columns: repeat(3,minmax(0,1fr)) }
+.mv-features a { font-weight: 570; padding-bottom: 16px; border-bottom: 1px solid var(--rule) }
+.mv-features a:hover { color: var(--bronze) }
+.mv-features strong { font-size: clamp(18px,1.8vw,27px); letter-spacing: -.038em }
+.mv-features img { margin-bottom: 12px }
+.mv-families { display: flex; gap: 10px 24px; flex-wrap: wrap; align-items: center; margin-top: 20px }
+@media (max-width: 970px) {
+  .mv-showcase { display: block }
+  .mv-tasks { display: flex; gap: 8px; margin-bottom: 16px }
+  .mv-tasks button { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; gap: 7px; font-size: clamp(11px,3vw,14px); border: none; padding: 4px 0; min-width: 0 }
+  .mv-tasks button:last-child { border: none }
+  .mv-tasks button b { display: block; letter-spacing: -.02em; line-height: 1.25; text-align: center; font-weight: 600 }
+  .mv-tasks button :is(span,svg:last-child) { display: none }
+  .mv-tasks button :is(img,svg:first-child) { width: 100%; aspect-ratio: 1.45 }
+}
+@media (max-width: 650px) {
+  .mv-home .mv-panel { padding-block: 36px }
+  .mv-section-bar { gap: 16px; margin-bottom: 18px }
+  .mv-section-bar .mv-actions { width: 100%; justify-content: space-between; gap: 8px }
+  .mv-section-bar .mv-actions .mv-inline { font-size: 12px; gap: 3px }
+  .mv-switch button { padding: 6px 9px; font-size: 12px }
+  .mv-story-line .mv-inline { font-size: 12px; gap: 5px }
+  .mv-story p { font-size: 15px }
+  .mv-story .mv-actions { gap: 8px 14px }
+  .mv-features:has(>a:nth-child(6)),.mv-features { grid-template-columns: 1fr 1fr; gap: 16px }
+  .mv-images > div:last-child { flex-direction: column }
+  .mv-images img { max-height: 32dvh; width: 100% }
+}
+@media (max-width: 370px) { .mv-tasks button b { font-size: 10px } }

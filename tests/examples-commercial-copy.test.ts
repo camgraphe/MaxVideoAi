@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { buildWatchAnchorText } from '../frontend/components/examples/examples-gallery-helpers';
+import { buildExamplesJsonLd } from '../frontend/app/(localized)/[locale]/(marketing)/examples/_lib/examples-page-jsonld';
+import { getExampleModelLanding } from '../frontend/lib/examples/modelLanding';
 import { getHubExamplesFaq } from '../frontend/lib/examples/modelLandingFaq';
 import {
   getExamplesGalleryUiCopy,
@@ -113,4 +115,33 @@ test('localized family guidance describes current estimates instead of stored re
   assert.match(modelLandingSources, /current price estimate/i);
   assert.match(modelLandingSources, /tarif actuel estimé/i);
   assert.match(modelLandingSources, /precio actual estimado/i);
+});
+
+test('gallery FAQ and FAQPage explain current estimates even when no price is available', () => {
+  const cases = [
+    ['en', '/examples', /when available/i, /current estimate/i],
+    ['fr', '/fr/galerie', /lorsqu’il est disponible/i, /au tarif actuel/i],
+    ['es', '/es/galeria', /si aparece un precio/i, /estimación actual/i],
+  ] as const;
+  for (const [locale, galleryBasePath, conditional, estimate] of cases) {
+    const faqBlock = getHubExamplesFaq(locale);
+    const answer = faqBlock.items[2].answer;
+    assert.match(answer, conditional);
+    assert.match(answer, estimate);
+    assert.doesNotMatch(answer, /recorded render cost|coût enregistré|costo registrado/i);
+    const { faqJsonLd } = buildExamplesJsonLd({
+      canonicalUrl: 'https://maxvideoai.com' + galleryBasePath,
+      faqBlock,
+      galleryBasePath,
+      galleryVideos: [],
+      locale,
+      localePrefix: locale === 'en' ? '' : '/' + locale,
+    });
+    assert.deepEqual(faqJsonLd?.mainEntity.map(item => item.acceptedAnswer.text), faqBlock.items.map(item => item.answer));
+  }
+  for (const family of ['kling', 'hailuo', 'happy-horse'] as const) {
+    const notes = getExampleModelLanding('en', family)!.sections[2].body;
+    assert.match(notes, /current price estimate/i);
+    assert.doesNotMatch(notes, /records the example cost|records what that example cost/i);
+  }
 });

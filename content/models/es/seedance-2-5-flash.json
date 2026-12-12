@@ -2,13 +2,13 @@
   "marketingName": "Seedance 2.5 Flash",
   "versionLabel": "2.5 Flash",
   "seo": {
-    "title": "Seedance 2.5 Flash: generación y edición de vídeo IA | MaxVideoAI",
-    "description": "Crea vídeos de 4 a 30 s con Seedance 2.5 Flash: 480p/720p, audio, referencias, edición y extensión. Prepara el prompt con Milo y consulta el precio."
+    "title": "Seedance 2.5 Flash: generación y edición de video IA | MaxVideoAI",
+    "description": "Crea videos de 4 a 30 segundos en 480p o 720p con Seedance 2.5 Flash. Edita o extiende una toma y prepara tu prompt con Milo."
   },
-  "overview": "Crea vídeos de 4 a 30 segundos a partir de texto, un primer fotograma o referencias, en 480p o 720p con audio generado opcional. Compón con Create, edita con Modify o continúa un plano con Extend.",
+  "overview": "Seedance 2.5 Flash crea videos de 4 a 30 segundos en 480p o 720p, con o sin sonido. Empieza con un texto, una imagen inicial o varias referencias. También puedes editar una toma o agregar una escena antes o después del video original.",
   "hero": {
     "title": "Seedance 2.5 Flash — prepara tus próximas escenas",
-    "intro": "Crea vídeos de 4 a 30 segundos a partir de texto, un primer fotograma o referencias, en 480p o 720p con audio generado opcional. Compón con Create, edita con Modify o continúa un plano con Extend.",
+    "intro": "Seedance 2.5 Flash crea videos de 4 a 30 segundos en 480p o 720p, con o sin sonido. Empieza con un texto, una imagen inicial o varias referencias. También puedes editar una toma o agregar una escena antes o después del video original.",
     "badge": "480p / 720p · 4–30 s",
     "ctaPrimary": {
       "label": "Crear con Flash",
@@ -58,11 +58,11 @@
     },
     {
       "label": "Referencias",
-      "body": "Hasta 10 imágenes, 5 vídeos y 5 pistas de audio; se admiten referencias solo de audio"
+      "body": "Hasta 10 imágenes, 5 videos y 5 pistas de audio; se admiten referencias solo de audio"
     },
     {
       "label": "Flujos",
-      "body": "Crear desde texto, imagen o referencias; editar o extender un vídeo fuente"
+      "body": "Crear desde texto, imagen o referencias; editar o extender un video fuente"
     }
   ],
   "tips": [
@@ -73,39 +73,39 @@
   "faqs": [
     {
       "q": "¿Qué es Seedance 2.5 Flash?",
-      "a": "Seedance 2.5 Flash es un modelo de generación de vídeo IA de ByteDance que utiliza texto, imágenes y referencias multimodales. Esta integración de MaxVideoAI ofrece salidas de 480p o 720p, generación de 4 a 30 segundos y audio opcional, con acciones separadas de Create, Modify y Extend."
+      "a": "Seedance 2.5 Flash es un modelo de video de ByteDance. Genera tomas de 4 a 30 segundos en 480p o 720p, con o sin sonido, a partir de texto, imágenes o referencias. También puedes editar o extender un video."
     },
     {
-      "q": "¿Cómo creo un vídeo con Seedance 2.5 Flash?",
-      "a": "Abre Create con Flash y describe la escena, la acción, la cámara y el sonido. Añade un primer fotograma, un fotograma final opcional o referencias compatibles con el modo elegido. Selecciona los ajustes, consulta el precio y genera. Usa Modify o Extend para trabajar a partir de un vídeo existente."
+      "q": "¿Cómo creo un video con Seedance 2.5 Flash?",
+      "a": "En la pestaña Crear, elige Seedance 2.5 Flash y describe la acción, la cámara y el sonido. Según el modo, agrega una imagen inicial, una imagen final o referencias. Revisa los ajustes y el precio antes de generar. Si ya tienes un video, elige Modificar o Extender."
     },
     {
-      "q": "¿Qué referencias de imagen, vídeo y audio puedo usar?",
-      "a": "Flash admite hasta 10 imágenes, 5 vídeos y 5 clips de audio, según el modo. Las imágenes orientan el sujeto o el entorno, los vídeos el movimiento y el encuadre, y el audio el sonido. Los vídeos de referencia comparten un límite total de 30 segundos. Se admiten referencias solo de audio. Las salidas están disponibles en MP4 o MOV."
+      "q": "¿Qué referencias de imagen, video y audio puedo usar?",
+      "a": "En el modo Referencias, Seedance 2.5 Flash admite hasta 10 imágenes, 5 videos y 5 archivos de audio. Los videos pueden sumar hasta 30 segundos y el audio, otros 30. Puedes usar un archivo de audio como única referencia. Elige MP4 o MOV para el video final."
     },
     {
       "q": "¿Seedance 2.5 Flash puede generar sonido?",
       "a": "Sí. Activa el audio generado y describe diálogos, ambiente o efectos junto con la acción. Las referencias de audio orientan la solicitud; son distintas de activar la salida de audio. Comprueba la sincronización y la claridad del resultado."
     },
     {
-      "q": "¿Qué diferencia hay entre Modify y Extend?",
-      "a": "Modify solicita un cambio dentro de un vídeo de origen y sigue su relación de aspecto y duración aproximada. Extend solicita una continuación antes o después del plano original. Selecciona el fragmento y describe el cambio o la continuación; revisa el movimiento, la identidad y el sonido del resultado."
+      "q": "¿Cómo edito o extiendo un video?",
+      "a": "Usa Modificar para cambiar un detalle, como el color de un abrigo. El video conserva su formato y su duración es similar a la del original. Usa Extender para generar un segmento antes o después de la toma. Revisa la continuidad del movimiento y del sonido al unir los clips."
     },
     {
       "q": "¿En qué se diferencia Flash de Seedance 2.5 estándar?",
-      "a": "En MaxVideoAI, Flash ofrece 480p o 720p. Seedance 2.5 estándar también ofrece 1080p y 4K y un flujo nativo de Draft a final, con otros límites de referencias. Una generación Flash normal no es un Draft finalizable. Compara los ajustes y presupuestos actuales para tu proyecto."
+      "a": "Flash genera videos de 4 a 30 segundos en 480p o 720p. Para finalizar una toma en 1080p o 4K, empieza con el modo Draft de Seedance 2.5. Los videos creados con Flash no tienen esa opción."
     },
     {
       "q": "¿Cuánto cuesta Seedance 2.5 Flash?",
-      "a": "El precio depende de la duración, la resolución, el audio y las fuentes seleccionadas. Los vídeos de referencia pueden influir en la duración facturable. Revisa el presupuesto exacto en Create antes de cada generación o edición; la página de precios permite una comparación más amplia."
+      "a": "El precio depende de la duración, la resolución, el audio y las fuentes seleccionadas. Los videos de referencia pueden influir en la duración facturable. Revisa el presupuesto exacto en Crear antes de cada generación o edición; la página de precios permite una comparación más amplia."
     },
     {
-      "q": "¿Milo puede ayudarme a escribir el prompt de vídeo?",
-      "a": "Sí. Milo es el asistente IA del editor de prompts de Create. Explica la escena con tus palabras, comenta la acción, la cámara o el sonido, y después revisa y aplica el prompt sugerido. Tú eliges los ajustes y confirmas el precio mostrado."
+      "q": "¿Milo puede ayudarme a escribir el prompt de video?",
+      "a": "Sí. Milo es el asistente IA del editor de prompts de Crear. Explica la escena con tus palabras, comenta la acción, la cámara o el sonido, y después revisa y aplica el prompt sugerido. Tú eliges los ajustes y confirmas el precio mostrado."
     },
     {
-      "q": "¿Qué ejemplos son vídeos reales de Seedance 2.5 Flash?",
-      "a": "La batería, el ballet original/resultado, el vestuario original/editado, el diálogo y la escena orbital se generaron con Seedance 2.5 Flash. La referencia del abrigo rojo se creó con Seedream 5.5. Extend sigue siendo una línea de tiempo ilustrada; la cabecera y la vista previa de galería son imágenes. Cada demostración real incluye su prompt original. La aceptación de referencias y la calidad pueden variar."
+      "q": "¿Qué ejemplos son videos reales de Seedance 2.5 Flash?",
+      "a": "Seedance 2.5 Flash generó la escena de la baterista, el ballet, el cambio de vestuario, la conversación en el restaurante y la escena en órbita. La imagen de referencia del abrigo rojo se creó con Seedream 5.5. Una ilustración muestra cómo extender un video. La portada y la vista previa de la galería son imágenes fijas."
     }
   ],
   "decision": {
@@ -117,7 +117,7 @@
       "subtitleHighlights": [
         "Dirige la acción."
       ],
-      "paragraph": "Parte de texto, una imagen inicial o un brief de referencias. Dirige la acción y la cámara, elige duración y sonido y utiliza el presupuesto actual para planificar la siguiente variante.",
+      "paragraph": "Describe la acción y el movimiento de cámara. Agrega una imagen inicial o una referencia, elige la duración y decide si quieres generar sonido. Revisa el precio antes de cada prueba.",
       "primaryCta": {
         "label": "Crear con Flash",
         "href": "/app?engine=seedance-2-5-flash"
@@ -163,12 +163,12 @@
       },
       {
         "title": "Referencias multimodales",
-        "body": "Guía al sujeto y el movimiento con referencias de imagen, vídeo y audio.",
+        "body": "Guía al sujeto y el movimiento con referencias de imagen, video y audio.",
         "tone": "reference"
       },
       {
         "title": "Crear, editar y extender",
-        "body": "Crea una escena, edita una fuente o continúa un clip con un flujo de extensión separado.",
+        "body": "Crea una escena, edita una toma o agrega un segmento antes o después del video original.",
         "tone": "continuity"
       }
     ],
@@ -193,7 +193,7 @@
     "referenceWorkflows": [
       {
         "title": "Dar intención al momento",
-        "body": "Dos personas en una cafetería de noche. Una tiene algo que decir. Define sus posiciones, miradas y el ambiente."
+        "body": "Dos personas están sentadas en un restaurante de noche. Una tiene algo que decir. Indica dónde se sienta cada una y hacia dónde mira."
       },
       {
         "title": "Dirigir un movimiento claro",
@@ -206,14 +206,14 @@
     ],
     "pricingCopy": {
       "title": "Tus ajustes. Tu precio.",
-      "subtitle": "Elige la duración, resolución, sonido y referencias en Create. Verás el precio exacto antes de generar.",
-      "footnote": "Los vídeos de origen pueden modificar la duración facturable. Consulta el presupuesto para tus entradas.",
+      "subtitle": "Elige la duración, resolución, sonido y referencias en Crear. Verás el precio exacto antes de generar.",
+      "footnote": "Los videos de origen pueden modificar la duración facturable. Consulta el presupuesto para tus entradas.",
       "ctaLabel": "Ver todos los precios",
       "ctaHref": "/es/precios#seedance-2-5-flash-pricing"
     },
     "meta": {
-      "title": "Seedance 2.5 Flash: generación y edición de vídeo IA | MaxVideoAI",
-      "description": "Crea vídeos de 4 a 30 s con Seedance 2.5 Flash: 480p/720p, audio, referencias, edición y extensión. Prepara el prompt con Milo y consulta el precio."
+      "title": "Seedance 2.5 Flash: generación y edición de video IA | MaxVideoAI",
+      "description": "Crea videos de 4 a 30 segundos en 480p o 720p con Seedance 2.5 Flash. Edita o extiende una toma y prepara tu prompt con Milo."
     }
   },
   "prompting": {
@@ -232,7 +232,7 @@
     "tabNotes": [],
     "globalPrinciples": [
       "Empieza con la situación y el cambio que quieres mostrar.",
-      "Usa tiempos consecutivos cuando ayuden; da tiempo a la interpretación en lugar de dividir el vídeo por igual.",
+      "Indica la duración de cada toma si el ritmo es importante. Deja tiempo para que los personajes reaccionen.",
       "Mantén rostros, vestuario, dirección en pantalla y objetos recurrentes.",
       "Identifica a cada hablante, escribe sus palabras exactas y separa diálogo, efectos y ambiente.",
       "Identifica las referencias por su orden de subida y explica su función."
@@ -240,16 +240,16 @@
     "engineWhy": [],
     "demo": {
       "title": "El último tren — una conversación en seis planos",
-      "promptLabel": "Prompt original del vídeo",
+      "promptLabel": "Prompt original del video",
       "prompt": "Create an eighteen-second live-action dramatic scene in a late-night diner. Two original fictional adults reconnect over coffee while rain falls outside. The scene moves from a gently teasing question to an unexpectedly honest admission, then a small invitation to stay. Edit on changes in attention and emotion, using the unequal shot lengths below. The quick insert is a punctuation mark; let the answer and final exchange breathe.\n\nCAST AND CONTINUITY: Nora, a woman in her early thirties with dark shoulder-length hair loosely tucked behind one ear, wears a charcoal wool coat over a cream shirt. She sits on screen left, facing right. Elias, a man in his late thirties with short dark curls and light stubble, wears a dark brown jacket over a muted burgundy sweater. He sits on screen right, facing left. Two off-white coffee mugs sit on the small wooden table. Keep the same faces, clothing, seats, mugs and rain-streaked window across every cut. Stay on one side of the conversation axis with matching eyelines. Warm pendant light shapes their faces against the cool blue window; readable faces, restrained amber-blue colour, natural skin and subtle film grain.\n\nSOUND THROUGHOUT: Natural English dialogue with two distinct voices. Nora has a clear, low, lightly amused voice; Elias has a warm, slightly rough voice and an unhurried delivery. Only the named speaker talks; the listener listens with relaxed lips. Precise natural lip synchronization, small breaths and real pauses. Quiet rain on glass and a low ventilation sound continue underneath every cut. Dialogue is close and intelligible. No background music, score, narration or subtitles.\n\n0-2 seconds — Establishing two-shot, eye level, 35mm feel. Nora is already looking at Elias as he settles into the booth. He slides his mug a little closer. A small ceramic scrape connects into the next shot. The camera makes a restrained lateral drift; the diner feels intimate and lived in. No speech yet.\n\n2-6 seconds — Cut to Nora's medium close-up over Elias's soft foreground shoulder, 50mm feel. The camera is settled. She studies him with a half-smile and asks in natural English, \"Did you really miss the last train?\" Her curiosity is warmer than her words. Let her finish the question before cutting. Elias remains silent.\n\n6-7 seconds — A brief table insert. Elias's thumb stops moving against the mug handle. He is deciding whether to answer honestly. Hear a soft breath over the unchanged rain. The mug stays on the table. No speech.\n\n7-12 seconds — Cut to Elias's matching medium close-up over Nora's shoulder, 65mm feel. A very slow push-in accompanies the admission. He meets her eyes and says, \"I took the long way. I wanted to see you.\" A small pause separates the two sentences. His expression opens rather than becoming theatrical; hold the end of the look. Nora does not speak over him.\n\n12-14 seconds — Cut closer on Nora's silent reaction. The teasing smile fades into a brief, touched surprise, then returns more softly. Keep this shot still. Her eyes stay on Elias. Only the continuous diner ambience and a quiet breath.\n\n14-18 seconds — Return to the original two-shot with the same screen positions and slightly tighter framing. Nora leans a little toward him and says, \"Then stay a little longer.\" Elias answers with a relieved smile, without speaking. Hold their shared look for the final moment; the rain continues. End inside the scene, without a fade or title.\n\nUse motivated straight cuts at the described narrative beats, never a rapid montage. Keep room tone continuous, voices distinct and the physical scene coherent. No music, extra dialogue, subtitles or on-screen text.",
       "notes": [
-        "Generación real de texto a vídeo de 18 segundos con sonido nativo. Este es el prompt completo enviado; los tiempos orientan, sin garantizar cortes exactos al fotograma. Reutilízalo en Create o prepara una variante con Milo."
+        "Seedance 2.5 Flash generó esta escena de 18 segundos con sonido a partir del texto de abajo. Los tiempos orientan la secuencia y los cortes pueden variar. Reutiliza el prompt o prepara una variante con Milo."
       ],
       "summary": {
         "subject": "Presenta a las personas, el lugar y lo que cambia entre ellas.",
         "action": "Describe el giro, los gestos y las reacciones en el orden de la historia.",
-        "camera": "Elige encuadres y cortes para cada momento. El ritmo sigue la historia, no divisiones iguales.",
-        "style": "Warm diner light, cool rain outside",
+        "camera": "Elige el encuadre de cada toma. Deja tiempo para las reacciones que hacen avanzar la historia.",
+        "style": "Luz cálida en el restaurante y tonos fríos bajo la lluvia",
         "output": "18s · 720p · 16:9"
       },
       "presentationOverrides": {
@@ -266,7 +266,7 @@
     "recipe": {
       "label": "La idea detrás del plano",
       "excerpt": "Ella pregunta por un tren perdido. Una mano se detiene sobre una taza. Su respuesta cambia el ambiente. Las duraciones desiguales siguen la pregunta, la confesión y la invitación a quedarse.",
-      "note": "El prompt completo en inglés está debajo del vídeo, con acciones para reutilizar, copiar y refinar con Milo.",
+      "note": "El prompt completo en inglés está debajo del video, con acciones para reutilizar, copiar y refinar con Milo.",
       "factors": [
         {
           "icon": "subject",
@@ -281,7 +281,7 @@
         {
           "icon": "framing",
           "title": "La cámara",
-          "body": "Elige encuadres y cortes para cada momento. El ritmo sigue la historia, no divisiones iguales."
+          "body": "Elige el encuadre de cada toma. Deja tiempo para las reacciones que hacen avanzar la historia."
         },
         {
           "icon": "sound",
@@ -296,7 +296,7 @@
     "showWhenEmpty": false,
     "section": {
       "title": "Ejemplos de Seedance 2.5 Flash",
-      "intro": "Examina vídeos Flash con sus prompts y ajustes originales. La galería Seedance conserva el modelo exacto utilizado en cada clip.",
+      "intro": "Examina videos Flash con sus prompts y ajustes originales. La galería Seedance conserva el modelo exacto utilizado en cada clip.",
       "defaultCtaLabel": "Ver la galería Seedance",
       "recreateLabel": null
     },
@@ -372,15 +372,15 @@
           "title": "Antes del descenso — acción en vertical"
         }
       ],
-      "provenance": "El travelling costero, la batería, la transferencia de movimiento, el cambio de vestuario, el diálogo en el diner y la escena orbital se generaron con Seedance 2.5 Flash. El personaje de abrigo rojo procede de Seedream 5.5. La línea de tiempo de Extend ilustra la continuación de un clip.",
+      "provenance": "Seedance 2.5 Flash generó la toma de la costa, la escena de la baterista, el ballet, el cambio de vestuario, el diálogo en el restaurante y la escena en órbita. El retrato del abrigo rojo se creó con Seedream 5.5. Una ilustración muestra cómo extender una toma.",
       "panels": [
         {
           "id": "create",
           "layout": "feature",
-          "eyebrow": "Create · texto, imágenes y referencias",
+          "eyebrow": "Crear · Texto, imágenes y referencias",
           "title": "Una idea. Después, movimiento.",
-          "body": "Convierte un prompt en un plano nuevo, anima un primer fotograma o guía la escena con referencias. Usa imágenes para el sujeto y el entorno, vídeo para el movimiento y audio para el sonido que quieres seguir.",
-          "note": "Se admiten referencias solo de audio. Los vídeos de referencia comparten un máximo de 30 segundos.",
+          "body": "Describe una toma, anima una foto o combina referencias. Prueba con un retrato para el personaje, un clip para el movimiento de cámara y una pista de audio para marcar el ritmo.",
+          "note": "Puedes usar un archivo de audio como única referencia. Los videos de referencia pueden sumar hasta 30 segundos.",
           "assetIds": [
             "after-the-beat"
           ]
@@ -388,10 +388,10 @@
         {
           "id": "modify",
           "layout": "feature",
-          "eyebrow": "Modify · edición de vídeo",
+          "eyebrow": "Modificar · edición de video",
           "title": "El mismo plano. Otra intención.",
           "body": "Sustituye un personaje, cambia una acción, añade o elimina objetos, o modifica el vestuario, el entorno, la luz y el sonido. Describe el cambio y lo que quieres conservar.",
-          "note": "Modify sigue la duración del clip elegido. Selecciona el fragmento antes de solicitar la edición.",
+          "note": "Modificar sigue la duración del clip elegido. Selecciona el fragmento antes de solicitar la edición.",
           "assetIds": [
             "make-an-entrance"
           ]
@@ -399,9 +399,9 @@
         {
           "id": "extend",
           "layout": "feature",
-          "eyebrow": "Extend · continuación de vídeo",
+          "eyebrow": "Extender · continuación de video",
           "title": "El momento puede continuar.",
-          "body": "Continúa un vídeo existente describiendo lo que sucede después. Deja que termine una acción, mantén una reacción o añade una introducción antes del plano original.",
+          "body": "Continúa un video existente describiendo lo que sucede después. Deja que termine una acción, mantén una reacción o añade una introducción antes del plano original.",
           "note": "Describe la continuación en el prompt. Revisa la unión, la cámara y el sonido antes de montar la secuencia.",
           "assetIds": [
             "before-the-drop"
@@ -443,14 +443,14 @@
           "motion": "Ella pregunta por un tren perdido. Una mano se detiene sobre una taza. Su respuesta cambia el ambiente. Las duraciones desiguales siguen la pregunta, la confesión y la invitación a quedarse.",
           "sound": "Asigna las frases a cada persona, deja pausas y mantén el ambiente entre cortes.",
           "prompt": "Create an eighteen-second live-action dramatic scene in a late-night diner. Two original fictional adults reconnect over coffee while rain falls outside. The scene moves from a gently teasing question to an unexpectedly honest admission, then a small invitation to stay. Edit on changes in attention and emotion, using the unequal shot lengths below. The quick insert is a punctuation mark; let the answer and final exchange breathe.\n\nCAST AND CONTINUITY: Nora, a woman in her early thirties with dark shoulder-length hair loosely tucked behind one ear, wears a charcoal wool coat over a cream shirt. She sits on screen left, facing right. Elias, a man in his late thirties with short dark curls and light stubble, wears a dark brown jacket over a muted burgundy sweater. He sits on screen right, facing left. Two off-white coffee mugs sit on the small wooden table. Keep the same faces, clothing, seats, mugs and rain-streaked window across every cut. Stay on one side of the conversation axis with matching eyelines. Warm pendant light shapes their faces against the cool blue window; readable faces, restrained amber-blue colour, natural skin and subtle film grain.\n\nSOUND THROUGHOUT: Natural English dialogue with two distinct voices. Nora has a clear, low, lightly amused voice; Elias has a warm, slightly rough voice and an unhurried delivery. Only the named speaker talks; the listener listens with relaxed lips. Precise natural lip synchronization, small breaths and real pauses. Quiet rain on glass and a low ventilation sound continue underneath every cut. Dialogue is close and intelligible. No background music, score, narration or subtitles.\n\n0-2 seconds — Establishing two-shot, eye level, 35mm feel. Nora is already looking at Elias as he settles into the booth. He slides his mug a little closer. A small ceramic scrape connects into the next shot. The camera makes a restrained lateral drift; the diner feels intimate and lived in. No speech yet.\n\n2-6 seconds — Cut to Nora's medium close-up over Elias's soft foreground shoulder, 50mm feel. The camera is settled. She studies him with a half-smile and asks in natural English, \"Did you really miss the last train?\" Her curiosity is warmer than her words. Let her finish the question before cutting. Elias remains silent.\n\n6-7 seconds — A brief table insert. Elias's thumb stops moving against the mug handle. He is deciding whether to answer honestly. Hear a soft breath over the unchanged rain. The mug stays on the table. No speech.\n\n7-12 seconds — Cut to Elias's matching medium close-up over Nora's shoulder, 65mm feel. A very slow push-in accompanies the admission. He meets her eyes and says, \"I took the long way. I wanted to see you.\" A small pause separates the two sentences. His expression opens rather than becoming theatrical; hold the end of the look. Nora does not speak over him.\n\n12-14 seconds — Cut closer on Nora's silent reaction. The teasing smile fades into a brief, touched surprise, then returns more softly. Keep this shot still. Her eyes stay on Elias. Only the continuous diner ambience and a quiet breath.\n\n14-18 seconds — Return to the original two-shot with the same screen positions and slightly tighter framing. Nora leans a little toward him and says, \"Then stay a little longer.\" Elias answers with a relieved smile, without speaking. Hold their shared look for the final moment; the rain continues. End inside the scene, without a fade or title.\n\nUse motivated straight cuts at the described narrative beats, never a rapid montage. Keep room tone continuous, voices distinct and the physical scene coherent. No music, extra dialogue, subtitles or on-screen text.",
-          "proofNote": "Generación real de texto a vídeo de 18 segundos con sonido nativo. Este es el prompt completo enviado; los tiempos orientan, sin garantizar cortes exactos al fotograma. Reutilízalo en Create o prepara una variante con Milo."
+          "proofNote": "Seedance 2.5 Flash generó esta escena de 18 segundos con sonido a partir del texto de abajo. Los tiempos orientan la secuencia y los cortes pueden variar. Reutiliza el prompt o prepara una variante con Milo."
         },
         {
           "assetId": "where-gravity-ends",
           "motion": "Un explorador entra en una galería orbital; un travelling lateral revela un enorme planeta con anillos.",
           "sound": "Ventilación, pasos medidos y una leve resonancia mecánica. Sin diálogo ni música.",
           "prompt": "An eight-second continuous cinematic science-fiction shot: an original fictional adult male surveyor steps into the observation gallery of an immense orbital station as dawn rises over a pale turquoise ringed planet. Photorealistic feature-film production design, luminous and expansive rather than dark.\n\nThe man is in his early forties, with close-cropped black hair, dark skin and a short neat beard. His face is clearly visible. He wears a worn off-white technical flight suit with slate-blue fabric panels and subtle copper hardware, no helmet, carrying a compact field case at his side. Begin in a medium three-quarter profile as he walks past a tall rib of the station's architecture. The camera tracks beside him and slowly arcs outward into a wider view. He stops at the observation rail and lifts his gaze. As the camera clears the foreground rib, the vast curved planet and its thin sunlit rings appear beyond the panoramic window, with one tiny maintenance craft crossing slowly in the distance to establish scale. Finish on the man in the left third, his face caught by soft golden reflected light, and the planet filling the luminous right side.\n\nThe gallery has pale ceramic panels, brushed metal ribs, a polished dark floor and a large physically plausible viewing window. Dust motes catch the sunrise, a faint reflection of his silhouette moves across the glass, and the immense planet remains stable. Beautiful cool whites, muted teal and warm dawn light; tactile clothing, natural skin, believable human motion, restrained lens bloom and deep cinematic perspective. One unbroken, smooth camera move at natural speed. Sound: quiet ventilation, two measured boot steps and a soft mechanical resonance as the view opens. No dialogue, music, subtitles, holographic UI or logos.",
-          "proofNote": "Generación real de texto a vídeo: 8 segundos, 720p, 16:9 y sonido nativo. Sin imagen de referencia. Reutiliza este prompt exacto en Create o adáptalo con Milo."
+          "proofNote": "Generación real de texto a video: 8 segundos, 720p, 16:9 y sonido nativo. Sin imagen de referencia. Reutiliza este prompt exacto en Crear o adáptalo con Milo."
         },
         {
           "assetId": "make-an-entrance",
@@ -466,7 +466,7 @@
       "gallery": {
         "navLabel": "Galería",
         "title": "Más escenas. Más posibilidades.",
-        "intro": "Explora vídeos reales de Seedance con sus prompts y ajustes. Cada ejemplo indica la versión utilizada. Los vídeos de Flash se añadirán a esta página tras su revisión.",
+        "intro": "Explora videos reales de Seedance con sus prompts y ajustes. Cada ejemplo indica la versión utilizada. Los videos de Flash se añadirán a esta página tras su revisión.",
         "linkLabel": "Explorar la galería Seedance",
         "previewLabel": "Imagen de concepto · Sunburst",
         "previewAssetId": "before-the-drop"
@@ -474,8 +474,8 @@
     }
   },
   "cinematic": {
-    "intro": "Crea vídeos de 4 a 30 segundos a partir de texto, un primer fotograma o referencias, en 480p o 720p con audio generado opcional. Compón con Create, edita con Modify o continúa un plano con Extend.",
-    "caption": "Seedance 2.5 Flash · Texto a vídeo · 720p",
+    "intro": "Seedance 2.5 Flash crea videos de 4 a 30 segundos en 480p o 720p, con o sin sonido. Empieza con un texto, una imagen inicial o varias referencias. También puedes editar una toma o agregar una escena antes o después del video original.",
+    "caption": "Seedance 2.5 Flash · Texto a video · 720p",
     "proofLabel": "Del primer fotograma al cine",
     "examplesLabel": "Explorar las escenas",
     "pricingLabel": "Precio y comparativa",
@@ -493,7 +493,7 @@
       },
       {
         "label": "Referencias",
-        "value": "10 imágenes · 5 vídeos · 5 audios"
+        "value": "10 imágenes · 5 videos · 5 audios"
       },
       {
         "label": "Dirección",
@@ -505,16 +505,16 @@
     ],
     "subtitle": "Crea. Modifica. Continúa la historia.",
     "primaryLabel": "Crear con Flash",
-    "byline": "Generador de vídeo IA · En MaxVideoAI",
+    "byline": "Generador de video IA · En MaxVideoAI",
     "overviewLabel": "Presentación",
     "detailsLabel": "Detalles",
     "promptingLabel": "Guía de prompts",
     "workflows": {
       "eyebrow": "CREAR · EXTENDER · MODIFICAR",
       "title": "Una escena. Más formas de continuar.",
-      "intro": "Crea un plano, continúa un vídeo o modifica una escena existente. Elige el flujo antes de preparar las referencias.",
-      "note": "Crear inicia un plano nuevo. Extender y Modificar utilizan los vídeos de origen que elijas en el espacio de trabajo. Revisa el precio exacto antes de generar.",
-      "action": "Abrir el espacio de vídeo",
+      "intro": "Crea un plano, continúa un video o modifica una escena existente. Elige el flujo antes de preparar las referencias.",
+      "note": "Crear inicia un plano nuevo. Extender y Modificar utilizan los videos de origen que elijas en el espacio de trabajo. Revisa el precio exacto antes de generar.",
+      "action": "Abrir el espacio de video",
       "items": [
         {
           "id": "create",
@@ -527,7 +527,7 @@
             "Añadir referencias",
             "Elegir ajustes y revisar el precio"
           ],
-          "action": "Crear un vídeo",
+          "action": "Crear un video",
           "prompt": "Animate the supplied first frame as one continuous six-second cinematic shot. On the rooftop at dusk, the drummer brings her raised stick down into a short, deliberate two-beat fill on the visible drums, followed by one clear cymbal strike. She then lifts her gaze and lets the cymbal ring. Keep the action readable at natural speed, with distinct stick contact and rebound. Preserve her face, hair, clothing, drum kit and rooftop layout. Keep the original camera angle with only a very slow, subtle push toward her; keep both hands in frame. A breeze moves a few locks of hair. Native audio: close, dry drum hits aligned with the visible strikes, a bright cymbal attack with a natural decay, and quiet distant city ambience. No dialogue, background music, cuts, slow motion, lettering or logos.",
           "inspect": "Un breve ritmo, un golpe de platillo y una mirada sostenida. Observa el gesto y escucha el sonido generado.",
           "limits": [
@@ -541,14 +541,14 @@
             },
             {
               "label": "Referencias",
-              "value": "Hasta 10 imágenes · 5 vídeos · 5 audios"
+              "value": "Hasta 10 imágenes · 5 videos · 5 audios"
             }
           ],
           "focus": {
-            "eyebrow": "ENFOQUE CREATE · MOTION CONTROL",
+            "eyebrow": "Crear · Reproduce un movimiento",
             "title": "Toma el movimiento. Hazlo tuyo.",
-            "body": "Dale al movimiento otro personaje y otro escenario. Aquí, un ballet en el estudio guía a una mujer con abrigo rojo en la misma secuencia en una calle soleada. Su imagen de referencia se creó con Seedream 5.5.",
-            "referenceLabel": "Vídeo 1 · Ballet en el estudio",
+            "body": "La bailarina del estudio marca los pasos. En la nueva escena, una mujer con abrigo rojo repite la coreografía en una calle soleada. Su retrato se creó con Seedream 5.5.",
+            "referenceLabel": "Video 1 · Ballet en el estudio",
             "referenceSteps": [
               "Port de bras",
               "Arabesque",
@@ -561,12 +561,12 @@
             "prompt": "Use Video 1 as the reference for the ballet choreography and its exact timing. Use Image 1 for the woman's identity, short dark hair, gold earrings and outfit: vermilion trench coat, cream blouse, wide-leg cream trousers and cream boots. In one continuous eight-second shot, this woman performs the same flowing port de bras, leg extension into arabesque, lowering of the leg and controlled turn as the dancer in Video 1. Preserve the order, tempo, weight shifts and arm paths of the actual reference performance. Her red coat and cream clothing follow the movement naturally; do not copy the reference dancer's leotard or skirt. Place her in a sunlit Parisian side street with pale stone facades, a cafe awning and a few distant pedestrians. Keep a clear area of paving around her, with no traffic passing in front. Warm afternoon side light, natural shadows and a cinematic fashion-film look. Use a stationary full-length camera with enough lateral space to keep both hands, the entire extended leg and both feet inside the frame even at the widest arabesque. Frame slightly wider than Video 1 at maximum extension, while keeping the woman the clear main subject. Transfer the movement and timing, not the rehearsal studio, ballet costume or tight edge framing. No colonnade or seaside setting. Natural body proportions, stable supporting foot and believable contact between boots and paving. Native audio: light boot contact following her steps and quiet distant street ambience, no speech or music. No cuts, slow motion, text or logos.",
             "resultLabel": "Resultado · Ballet en la calle",
             "promptLabel": "Prompt y ajustes",
-            "promptNote": "Seedance 2.5 Flash · 8 s · 720p. El origen y el resultado se reproducen juntos, sin sonido, a su velocidad original. Añade tus propias referencias de imagen y vídeo al reutilizar este prompt."
+            "promptNote": "Seedance 2.5 Flash · 8 s · 720p. El origen y el resultado se reproducen juntos, sin sonido, a su velocidad original. Añade tus propias referencias de imagen y video al reutilizar este prompt."
           },
           "compactFacts": "4–30 segundos · 480p / 720p · Audio opcional",
           "promptLabel": "Prompt y ajustes",
           "proofLabel": "Creado con Seedance 2.5 Flash · 6 s · 720p · Sonido",
-          "proofNote": "Este es el prompt exacto utilizado para el vídeo. Reutilízalo en Create o refínalo con Milo. Añade el primer fotograma original y revisa los ajustes y el precio antes de generar."
+          "proofNote": "Este es el prompt exacto utilizado para el video. Reutilízalo en Crear o refínalo con Milo. Añade el primer fotograma original y revisa los ajustes y el precio antes de generar."
         },
         {
           "id": "modify",
@@ -575,11 +575,11 @@
           "input": "Abrigo marfil · original",
           "output": "Abrigo azul · edición",
           "steps": [
-            "Elegir el vídeo de origen",
+            "Elegir el video de origen",
             "Describir el cambio concreto",
             "Añadir referencias útiles y revisar el precio"
           ],
-          "action": "Abrir Modify",
+          "action": "Modificar un video",
           "prompt": "Edit Video 1. Change only the woman's ivory wool coat to a rich, deep petrol-blue wool coat throughout the entire clip. Preserve the original coat design, cut, length, lapels, fastenings and wool texture; recolour the fabric while retaining its original folds, shading and moving hem. Keep her face, hair, body, charcoal shirt, trousers, shoes and gestures unchanged. Preserve her exact walking rhythm, foot contacts, glance, camera path, framing, stone colonnade, courtyard, daylight and shadows. Keep the original footsteps, cloth rustle and courtyard ambience. This is a targeted wardrobe colour edit of Video 1, with the same continuous shot and temporal progression. No added speech, music, captions or logos.",
           "inspect": "Arrastra para comparar el cambio de vestuario en movimiento. Ambos originales se reproducen juntos, sin sonido.",
           "limits": [
@@ -596,8 +596,8 @@
               "value": "Conserva la proporción de origen"
             }
           ],
-          "proofLabel": "Seedance 2.5 Flash · 720p · Original + edición de vídeo",
-          "proofNote": "Edición real de vídeo. Original: 6,04 s; resultado: 5,71 s. Se reproducen sin cambios a velocidad nativa hasta el final del más corto. Revisa también el rostro, los botones y el tejido. Añade tu vídeo original en Modify: el prompt solo no adjunta este ejemplo.",
+          "proofLabel": "Seedance 2.5 Flash · 720p · Original + edición de video",
+          "proofNote": "El original dura 6,04 s y la versión editada, 5,71 s. Los dos videos se reproducen a su velocidad original hasta que termina el más corto. Compara los colores del abrigo y revisa el rostro, los botones y la tela. Para reutilizar el prompt, agrega tu propio video en Modificar.",
           "promptSummary": "Cambia el abrigo marfil a azul petróleo. Conserva la escena y el movimiento."
         },
         {
@@ -607,11 +607,11 @@
           "input": "Final del clip de origen",
           "output": "El siguiente momento",
           "steps": [
-            "Elegir el vídeo de origen",
+            "Elegir el video de origen",
             "Describir la continuación",
             "Revisar los ajustes y el precio"
           ],
-          "action": "Abrir Extend",
+          "action": "Extender un video",
           "prompt": "Extend the supplied source clip forward. The skateboarder rolls down into the bowl and rides smoothly out into the sunlight. Continue the direction of travel and follow with a low camera. Preserve the skater, board, coastal setting and afternoon light. Continue the wheel sound and sea breeze.",
           "inspect": "Observa la unión: movimiento, cuerpo, cámara, luz y sonido deben conectar de forma natural.",
           "limits": [
@@ -634,10 +634,10 @@
             "continuation": "Extender",
             "note": "Flujo ilustrado · original + nuevo segmento. Une los clips en tu montaje."
           },
-          "proofNote": "Un flujo ilustrado de extensión. Añade tu vídeo, describe la continuación y revisa el presupuesto. Comprueba el segmento generado antes de unirlo al original."
+          "proofNote": "Esta ilustración muestra cómo extender una toma. Sube tu video, describe lo que sigue y revisa el precio. Mira el nuevo segmento antes de unirlo al original."
         }
       ],
-      "conceptLabel": "Imágenes conceptuales · demostraciones de vídeo próximamente",
+      "conceptLabel": "Imágenes conceptuales · demostraciones de video próximamente",
       "briefLabel": "La edición",
       "limitsLabel": "Antes de crear",
       "inspectLabel": "Qué observar",
@@ -645,7 +645,7 @@
         "label": "Documentación del modelo",
         "href": "https://docs.byteplus.com/en/docs/modelark/seedance-2-5"
       },
-      "promptNote": "Usa este prompt en Create. Añade tus referencias o vídeo original y revisa los ajustes y el precio actual. Reutilizar el prompt no adjunta automáticamente los medios del ejemplo.",
+      "promptNote": "Usa este prompt en Crear. Añade tus referencias o video original y revisa los ajustes y el precio actual. Reutilizar el prompt no adjunta automáticamente los medios del ejemplo.",
       "imageDetailsLabel": "Sobre la imagen inicial"
     },
     "alternatives": {
@@ -668,7 +668,7 @@
     "promptAssistant": {
       "title": "Milo — asistente de IA para prompts",
       "action": "Ayúdame a convertir mi idea en una escena cinematográfica.",
-      "body": "Describe tu idea en el chat del editor de prompts de Create. Milo te ayuda a redactar un prompt que puedes revisar y aplicar. Consulta el precio antes de generar."
+      "body": "Describe tu idea en el chat del editor de prompts de Crear. Milo te ayuda a redactar un prompt que puedes revisar y aplicar. Consulta el precio antes de generar."
     }
   }
 }

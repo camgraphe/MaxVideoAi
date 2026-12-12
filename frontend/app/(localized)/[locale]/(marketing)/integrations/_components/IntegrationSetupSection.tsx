@@ -112,13 +112,13 @@ export function IntegrationSetupSection({ compatibility, copy, locale, advanced 
               );
             })}
           </div>
-          <aside className="mcp-authorization">
+          <section className="mcp-authorization">
             <ShieldCheck size={29} strokeWidth={1.4} />
             <p className="mcp-eyebrow">{editorial.account}</p>
             <h3>{copy.setup.oauthTitle}</h3><p>{copy.setup.oauthBody}</p>
             <ol>{copy.setup.oauthSteps.map((step, index) => <li key={step}><span>0{index + 1}</span>{step}</li>)}</ol>
             <div className="mcp-account-path"><span>{copy.clientLabel}</span><span>→</span><strong>maxvideoai.com</strong></div>
-          </aside>
+          </section>
         </div>
       </div>
     </section>

@@ -4187,6 +4187,177 @@
       "pendingRenditions": {},
       "omissions": [],
       "failures": []
+    },
+    {
+      "assetId": "magi-2-the-leap",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/marketing-media/00233182-80e7-404e-bdc9-e6db3702f999/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe.mp4",
+        "sha256": "529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe",
+        "bytes": 7886361,
+        "probe": {
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 10,
+          "containerDurationSeconds": 10,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 250,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 250,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 9.96,
+            "minDeltaSeconds": 0.03999999999999915,
+            "maxDeltaSeconds": 0.040000000000000924,
+            "timestampsSha256": "fb4e758d47c7465ef04e0e3ce7af2cf425951075841c719078995af474d5f09a"
+          },
+          "frameRate": {
+            "numerator": 25,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": null,
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 44100,
+            "durationSeconds": 10,
+            "startSeconds": 0,
+            "packetPayloadSha256": "0bcdd96d5cbdcc7a31384ebf18830a93449faef3958d6c251f7712900ecece32"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe/public-demo-v1/desktop/4127830beb4df0a834df0eb9f21a90c5c6db7da78a4bbbcfe6cc4fb96c5e3227.mp4",
+          "storageKey": "marketing/video-renditions/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe/public-demo-v1/desktop/4127830beb4df0a834df0eb9f21a90c5c6db7da78a4bbbcfe6cc4fb96c5e3227.mp4",
+          "sha256": "4127830beb4df0a834df0eb9f21a90c5c6db7da78a4bbbcfe6cc4fb96c5e3227",
+          "bytes": 5367351,
+          "probe": {
+            "width": 1920,
+            "height": 1080,
+            "durationSeconds": 10,
+            "containerDurationSeconds": 10,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 250,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 250,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 9.96,
+              "minDeltaSeconds": 0.03999999999999915,
+              "maxDeltaSeconds": 0.040000000000000924,
+              "timestampsSha256": "fb4e758d47c7465ef04e0e3ce7af2cf425951075841c719078995af474d5f09a"
+            },
+            "frameRate": {
+              "numerator": 25,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 44100,
+              "durationSeconds": 10,
+              "startSeconds": 0,
+              "packetPayloadSha256": "0bcdd96d5cbdcc7a31384ebf18830a93449faef3958d6c251f7712900ecece32"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-12T13:34:35.112Z",
+            "evidence": "Camgraph The Leap V3, 2026-12-12. Desktop 4127830b and mobile 256988d4 reviewed at start, lamp, leap, impact and hold. Both 250 frames and the original AAC packet stream. Approved by rights holder for display."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-12T13:35:49.240Z",
+            "contentType": "video/mp4",
+            "bytes": 5367351,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 5367351
+          },
+          "activatedAt": "2026-12-12T13:35:48.917Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe/public-demo-v1/mobile/256988d432affb67ec72e1d8b819db1c447f0c878ac6ab61d153c443e9d36659.mp4",
+          "storageKey": "marketing/video-renditions/529a4a8ee5e03fd6234fa499c0f3796a70963a978698321620565bcb6f8b4ebe/public-demo-v1/mobile/256988d432affb67ec72e1d8b819db1c447f0c878ac6ab61d153c443e9d36659.mp4",
+          "sha256": "256988d432affb67ec72e1d8b819db1c447f0c878ac6ab61d153c443e9d36659",
+          "bytes": 1911127,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 10,
+            "containerDurationSeconds": 10,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 250,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 250,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 9.96,
+              "minDeltaSeconds": 0.03999999999999915,
+              "maxDeltaSeconds": 0.040000000000000924,
+              "timestampsSha256": "fb4e758d47c7465ef04e0e3ce7af2cf425951075841c719078995af474d5f09a"
+            },
+            "frameRate": {
+              "numerator": 25,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 44100,
+              "durationSeconds": 10,
+              "startSeconds": 0,
+              "packetPayloadSha256": "0bcdd96d5cbdcc7a31384ebf18830a93449faef3958d6c251f7712900ecece32"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-12T13:34:35.112Z",
+            "evidence": "Camgraph The Leap V3, 2026-12-12. Desktop 4127830b and mobile 256988d4 reviewed at start, lamp, leap, impact and hold. Both 250 frames and the original AAC packet stream. Approved by rights holder for display."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-12T13:35:49.373Z",
+            "contentType": "video/mp4",
+            "bytes": 1911127,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 1911127
+          },
+          "activatedAt": "2026-12-12T13:35:48.917Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
     }
   ]
 }

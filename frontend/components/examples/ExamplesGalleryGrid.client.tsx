@@ -35,7 +35,7 @@ export default function ExamplesGalleryGridClient({initialExamples,priceSlots,de
     onVisibility={preview.onVisibility} onIntent={preview.setIntent} onOpen={reader.open} />;
   const pauseLabel=locale==='fr'?'Pause des aperçus':locale==='es'?'Pausar vistas previas':'Pause previews';
   const resumeLabel=locale==='fr'?'Animer les aperçus':locale==='es'?'Animar vistas previas':'Animate previews';
-  const guideLabel=locale==='fr'?'Ouvrez une vidéo pour voir comment elle a été créée.':locale==='es'?'Abre un vídeo para ver cómo se creó.':'Open any video to see how it was made.';
+  const guideLabel=locale==='fr'?'Ouvrez une vidéo pour voir comment elle a été créée.':locale==='es'?'Abre un video para ver cómo se creó.':'Open any video to see how it was made.';
   const guidePills=locale==='fr'?['Prompt','Réglages','Prix actuel']:locale==='es'?['Prompt','Ajustes','Precio actual']:['Prompt','Settings','Current price'];
   const createLabel=locale==='fr'?'Créer dans l’app':locale==='es'?'Crear en la app':'Create in the app';
   return <div>

@@ -258,7 +258,7 @@ test('Seedance 2.5 localized marketing content converts in EN, FR, and ES withou
     const requiredWorkflowTerms = {
       en: [/text/i, /start image/i, /end image/i, /multimodal references/i, /edit.*video/i, /extend/i, /optional generated audio/i],
       fr: [/texte/i, /image de départ/i, /image de fin/i, /références multimodales/i, /mont.*vidéo/i, /prolong/i, /audio généré optionnel/i],
-      es: [/texto/i, /imagen inicial/i, /imagen final/i, /referencias multimodales/i, /edit.*vídeo/i, /exten/i, /audio generado opcional/i],
+      es: [/texto/i, /imagen inicial/i, /imagen final/i, /referencias multimodales/i, /edit.*video/i, /exten/i, /audio generado opcional/i],
     } as const;
     for (const term of requiredWorkflowTerms[locale]) {
       assert.match(workflowCopy, term);

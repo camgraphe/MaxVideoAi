@@ -4,7 +4,7 @@ import type { CurrentExamplePrice } from '@/server/current-example-price';
 const LABELS = {
   en: { current: 'Current price', from: 'From', mode: 'Text to video' },
   fr: { current: 'Prix actuel', from: 'Dès', mode: 'Texte vers vidéo' },
-  es: { current: 'Precio actual', from: 'Desde', mode: 'Texto a vídeo' },
+  es: { current: 'Precio actual', from: 'Desde', mode: 'Texto a video' },
 } as const;
 
 export function formatCurrentExampleAmount(price: CurrentExamplePrice, locale: AppLocale): string | null {

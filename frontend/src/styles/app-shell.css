@@ -7,6 +7,8 @@
 }
 .app-experience .app-connected-header button, .app-experience .app-connected-header a { min-height: 44px; }
 .app-experience .app-site-trigger { display: inline-flex; align-items: center; gap: 10px; min-width: 44px; padding: 0 4px; text-align: left; flex: none; border-radius: 4px; }
+.app-experience .app-site-trigger:disabled { cursor: progress; }
+.app-experience .app-site-trigger:disabled :is(small, .app-glyph) { opacity: .6; }
 .app-experience .app-site-trigger strong { font-size: 14px; font-weight: 600; }
 .app-experience .app-site-trigger small { display: block; font-size: 10px; color: var(--app-muted); }
 .app-experience .app-site-trigger > .app-glyph { width: 12px; height: 12px; color: var(--app-muted); margin-left: 4px; }
@@ -200,4 +202,70 @@
   .app-experience .app-creation-topbar .app-navigation-activities { padding-inline: 12px; }
   .app-experience .app-creation-content:has(> .app-creation-topbar) .app-recent-mobile-open { padding: 0 8px; border: 0; border-radius: 4px; background: transparent; color: var(--app-muted); font-size: 12px; }
   .app-experience .app-creation-content:has(> .app-creation-topbar) .app-recent-mobile-open .app-glyph { width: 16px; height: 16px; }
+}
+
+/* Keep preferences fixed and the destinations scrollable, including in Studio. */
+.app-experience .app-site-dialog[data-directory="v3"] {
+  width: min(660px, calc(100vw - 28px));
+  border-radius: 18px;
+}
+.app-experience [data-directory="v3"] .app-site-dialog-heading { padding-block: 9px }
+.app-experience [data-directory="v3"] .app-site-dialog-heading h2 { font-weight: 650; letter-spacing: -.05em }
+.app-experience [data-directory="v3"] .app-site-preferences { padding-block: 11px; gap: 5px 12px }
+.app-experience [data-directory="v3"] .app-site-preferences h3 { position: absolute; clip-path: inset(50%); width:1px; height:1px; overflow:hidden }
+.app-experience .app-directory-switch { display:flex; flex:none; padding: 0 22px; border-bottom: 1px solid var(--app-line); gap: 24px }
+.app-experience .app-directory-switch button {
+  font-weight: 520; font-size: 14px; letter-spacing: -.02em; padding-inline: 2px;
+  color: var(--app-muted); border-bottom: 2px solid transparent;
+}
+.app-experience .app-directory-switch button[aria-pressed=true] { border-color: var(--app-accent); color: var(--app-ink) }
+.app-experience [data-directory="v3"] .app-site-dialog-body { height: min(535px, 62dvh); padding-block: 18px 24px }
+.app-experience [data-directory="v3"] .app-site-dialog-body h3 { color: var(--app-ink); font-size: 14px; letter-spacing: -.02em }
+.app-experience [data-directory="v3"] .app-complete-menu a { min-width: 0; line-height: 1.32; border-radius: 6px; border-bottom: none; padding: 9px 10px; font-size: 14px }
+.app-experience [data-directory="v3"] .app-complete-menu .app-glyph { flex-shrink: 0 }
+.app-experience [data-directory="v3"] .app-complete-menu a:is([aria-current=page],:hover,:focus-visible) {
+  background: var(--app-accent-soft); color: var(--app-ink);
+}
+.app-experience [data-directory="v3"] .app-directory-create {
+  grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-bottom: 21px;
+}
+.app-experience [data-directory="v3"] .app-directory-create a {
+  flex-direction: column; align-items: flex-start; justify-content: space-between;
+  padding: 14px; border: 1px solid var(--app-line); border-radius: 12px;
+  font-weight: 550; font-size: 15px; letter-spacing: -.028em;
+}
+.app-experience [data-directory="v3"] .app-directory-create .app-glyph { width: 23px; height: 23px }
+.app-experience [data-directory="v3"] .app-directory-create a[aria-current=page] { border-color: var(--app-accent) }
+.app-experience [data-directory="v3"] .app-assistant-options { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px }
+.app-experience [data-directory="v3"] .app-assistant-options a { padding: 9px; gap: 7px; border-radius: 9px }
+.app-experience [data-directory="v3"] .app-assistant-options strong { font-size: 13px }
+.app-experience [data-directory="v3"] .app-assistant-options a > svg { margin-left:auto; color:var(--app-muted) }
+@media(max-width: 640px) {
+  .app-experience .app-site-dialog[data-directory="v3"] { width:calc(100vw - 16px); max-height: calc(100dvh - 16px) }
+  .app-experience .app-directory-switch { justify-content: space-between; padding-inline: 18px; gap: 8px }
+  .app-experience [data-directory="v3"] .app-directory-create { gap: 6px }
+  .app-experience [data-directory="v3"] .app-directory-create a { padding: 11px; font-size:14px }
+  .app-experience [data-directory="v3"] .app-assistant-options { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media(max-height:500px) {
+  .app-experience .app-site-dialog[data-directory="v3"] .app-site-preferences { display:flex; flex-wrap:wrap; justify-content:space-between; padding-block:5px }
+  .app-experience [data-directory="v3"] .app-site-dialog-heading { padding-block: 1px }
+}
+
+.app-experience [data-directory="v3"] .app-complete-menu .app-tool-mark {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #353a36;
+  box-shadow: 0 1px 3px #0e162a22;
+}
+.app-experience [data-directory="v3"] .app-complete-menu a:has(.app-tool-mark) {
+  min-height: 44px;
+  padding-block: 6px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .app-experience .app-tool-mark { transition: transform .18s ease; }
+  .app-experience a:is(:hover,:focus-visible) .app-tool-mark { transform: scale(1.09); }
 }

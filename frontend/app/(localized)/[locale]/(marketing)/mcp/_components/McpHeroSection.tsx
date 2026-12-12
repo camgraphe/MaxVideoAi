@@ -22,7 +22,9 @@ export function McpHeroSection({ locale, publication, copy }: {
   const screenshot = '/media/mcp/hub-redesign/maya-chatgpt.webp';
   const image = {
     src: screenshot, alt: labels.alt, width: 2048, height: 1050,
-    sizes: '(min-width: 1280px) 600px, (min-width: 700px) 46vw, 94vw',
+    sizes: process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3'
+      ? '(min-width: 1280px) 1080px, (min-width: 700px) 82vw, 172vw'
+      : '(min-width: 1280px) 600px, (min-width: 700px) 46vw, 94vw',
   };
   const { srcSet, sizes } = getImageProps(image).props;
 

@@ -47,7 +47,7 @@ export const directSetupSteps: Record<AppLocale, Record<DirectHost, [string, str
     claude: [
       ['Añade un conector personalizado', 'Abre Personalizar → Conectores en Claude y crea un conector llamado MaxVideoAI. En un equipo puede ser necesaria la ayuda de un administrador.'],
       ['Introduce la dirección del servidor', 'Pega la dirección MCP que aparece abajo e inicia sesión con la cuenta de MaxVideoAI que contiene tus medios.'],
-      ['Actívalo en la conversación', 'Selecciona el conector en tu conversación. Pregunta a Claude qué modelos de vídeo admiten tu imagen de referencia.'],
+      ['Actívalo en la conversación', 'Selecciona el conector en tu conversación. Pregunta a Claude qué modelos de video admiten tu imagen de referencia.'],
     ],
     openclaw: [
       ['Añade el skill de MaxVideoAI', 'Abre la ficha de MaxVideoAI en ClawHub y sigue las instrucciones de instalación para tu agente.'],

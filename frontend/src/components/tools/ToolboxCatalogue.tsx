@@ -30,6 +30,11 @@ export function ToolboxCatalogue({ locale, mediaKind, onSelect }: { locale: stri
   return <div className={styles.catalogue}>
     <header className={styles.heading}>
       <h1>{copy.workspace}</h1>
+      <div className={styles.filters} role="group" aria-label={copy.filtersLabel}>
+        {(['all', 'image', 'video', 'audio'] as const).map(kind => (
+          <button type="button" key={kind} aria-pressed={filter === kind} onClick={() => setFilter(kind)}>{copy[kind]}</button>
+        ))}
+      </div>
     </header>
     {workshops.length > 0 ? <section className={styles.workshopSection} aria-labelledby={`${id}-workshops`}>
       <div className={styles.sectionBar}><h2 id={`${id}-workshops`}>{copy.workshops}</h2></div>
@@ -43,25 +48,28 @@ export function ToolboxCatalogue({ locale, mediaKind, onSelect }: { locale: stri
         </Link></li>;
       })}</ul>
     </section> : null}
-    <div className={styles.sectionBar}>
-      <div><h2>{copy.quick}</h2><p aria-live="polite">{visibleCount} {visibleCount === 1 ? copy.resultCountSingular : copy.results}</p></div>
-      <div className={styles.filters} aria-label={copy.filtersLabel}>
-      {(['all', 'image', 'video', 'audio'] as const).map(kind => <button type="button" key={kind} aria-pressed={filter === kind} onClick={() => setFilter(kind)}>{copy[kind]}</button>)}
+    {quick.length ? <section>
+      <div className={styles.sectionBar}>
+        <h2>{copy.quick}</h2>
+        <p aria-live="polite">{visibleCount} {visibleCount === 1 ? copy.resultCountSingular : copy.results}</p>
       </div>
-    </div>
-    {quick.length ? <ul className={styles.quickGrid}>{quick.map(tool => {
-      const text = copy.tools[tool.visual];
-      const artwork = isQuickToolArtId(tool.visual) ? QUICK_TOOL_ART[tool.visual] : null;
-      const content = <>
-        <div className={styles.quickArt}>{artwork ? <Image src={artwork} alt="" fill sizes="(max-width: 700px) 92vw, (max-width: 1050px) 44vw, 22vw" loading="lazy" /> : null}</div>
-        <div className={styles.quickCaption}>
-          <span className={styles.kind}>{text.tag}</span>
-          <h3>{text.title}</h3>
-          <p>{text.body}</p>
-        </div>
-      </>;
-      return <li key={tool.visual}>{onSelect ? <button type="button" className={styles.quickTool} onClick={() => onSelect(tool.id, tool.mediaKind)}>{content}</button> : <Link prefetch={false} className={styles.quickTool} href={tool.href} aria-label={`${text.title} — ${copy.open}`}>{content}</Link>}</li>;
-    })}</ul> : <div className={styles.empty}><span aria-hidden="true" className={styles.sound}>▂ ▅ ▃ ▇ ▄ ▆ ▂</span><h3>{copy.noAudio}</h3><p>{copy.audioHint}</p><Link href="/app/audio" prefetch={false}>{copy.audioOpen}</Link></div>}
+      <ul className={styles.quickGrid}>{quick.map(tool => {
+        const text = copy.tools[tool.visual];
+        const artwork = isQuickToolArtId(tool.visual) ? QUICK_TOOL_ART[tool.visual] : null;
+        const content = <>
+          <div className={styles.quickArt}>{artwork ? <Image src={artwork} alt="" fill sizes="(max-width: 700px) 46vw, (max-width: 1050px) 44vw, 22vw" loading="lazy" /> : null}</div>
+          <div className={styles.quickCaption}>
+            <span className={styles.kind}>{text.tag}</span>
+            <h3>{text.title}</h3>
+            <p>{text.body}</p>
+          </div>
+        </>;
+        return <li key={tool.visual}>{onSelect ? <button type="button" className={styles.quickTool} onClick={() => onSelect(tool.id, tool.mediaKind)}>{content}</button> : <Link prefetch={false} className={styles.quickTool} href={tool.href} aria-label={`${text.title} — ${copy.open}`}>{content}</Link>}</li>;
+  })}</ul>
+    </section> : null}
     {getReleasedCreatorToolIds().length > 0 ? <CreatorCatalogueSection locale={locale} filter={filter} onSelect={onSelect} /> : null}
+    {filter === 'audio' && <div className={styles.audioLink}>
+      <p>{copy.audioHint}</p><Link href="/app/audio" prefetch={false}>{copy.audioOpen}</Link>
+    </div>}
   </div>;
 }

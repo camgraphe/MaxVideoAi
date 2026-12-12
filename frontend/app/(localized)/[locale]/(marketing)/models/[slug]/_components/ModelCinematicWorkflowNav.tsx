@@ -9,7 +9,7 @@ export function ModelCinematicWorkflowNav({ workflows }: { workflows: NonNullabl
   return <ul className="cinema-workflow-nav" style={{ '--cinema-workflow-count': workflows.items.length } as CSSProperties}>{workflows.items.map(item => {
     const Icon = icons[item.id];
     return <li key={item.id}><a href={`#proof-${item.id}`}>
-      <div><Icon size={24} strokeWidth={1.5} aria-hidden="true" /><h3>{item.title}</h3><CinematicArrow direction="down" /></div>
+      <div><Icon size={24} strokeWidth={1.5} aria-hidden="true" /><strong>{item.title}</strong><CinematicArrow direction="down" /></div>
       <p>{item.body}</p>
     </a></li>;
   })}</ul>;

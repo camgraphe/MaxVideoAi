@@ -5,6 +5,10 @@ const NAV_ICONS = { cinema: Clapperboard, image: ImageIcon, speed: Zap, ads: Meg
 import { EngineIcon } from '@/components/ui/EngineIcon';
 import type { MarketingNavItem } from '@/config/navigation';
 
+export function integrationLabel(label: string, locale: string) {
+  return locale === 'fr' ? `Plugin ${label}` : locale === 'es' ? `Plugin de ${label}` : `${label} plugin`;
+}
+
 export function MarketingNavEntryContent({
   entry,
   label,

@@ -12,7 +12,7 @@ export function upscaleWorkspaceLabels(locale: string) {
     previewSource: 'Original', previewResult: 'Resultado', previewCompare: 'Comparar', previewZoom: 'Zoom', previewZoomFit: 'Ajustar',
     save: 'Guardar', saved: 'Guardado en Medios.', saveFailed: 'No se pudo guardar el archivo.', download: 'Descargar', recentTitle: 'Recientes',
     library: 'Medios', libraryChoose: 'Elegir en Medios', libraryTitle: 'Elegir en Medios', libraryBody: '', librarySearch: 'Buscar…', librarySourcesTitle: 'Medios',
-    libraryEmpty: 'Sin archivos.', libraryEmptyImages: 'Sin imágenes.', libraryEmptyVideos: 'Sin vídeos.', libraryEmptySearch: 'Sin resultados.', libraryError: 'No se pudo cargar Medios.', libraryRefresh: 'Actualizar', libraryLoadMore: 'Mostrar más', libraryUse: 'Elegir', libraryCount: '{count} archivos',
+    libraryEmpty: 'Sin archivos.', libraryEmptyImages: 'Sin imágenes.', libraryEmptyVideos: 'Sin videos.', libraryEmptySearch: 'Sin resultados.', libraryError: 'No se pudo cargar Medios.', libraryRefresh: 'Actualizar', libraryLoadMore: 'Mostrar más', libraryUse: 'Elegir', libraryCount: '{count} archivos',
     libraryTabs: { all: 'Todos', upload: 'Importados', generated: 'Creaciones', character: 'Personajes', angle: 'Ángulos', upscale: 'Ampliaciones' },
     uploadFailed: 'Error al importar.', priceUnavailable: 'Precio no disponible', priceLoading: 'Calculando precio…',
   };

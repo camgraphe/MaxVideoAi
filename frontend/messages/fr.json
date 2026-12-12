@@ -243,8 +243,8 @@
           "motion-transfer": "Motion Transfer",
           "video-focus-fix": "Correction du flou vidéo"
         },
-        "heading": "Préparez votre prochaine scène.",
-        "intro": "Créez vos références, changez un angle et soignez les détails.",
+        "heading": "Outils vidéo et image",
+        "intro": "Partez d’une image, d’une vidéo ou de votre personnage.",
         "sections": {
           "resources": {
             "items": {
@@ -328,7 +328,7 @@
   "aiVideoEngines": {
     "meta": {
       "title": "Comparer les moteurs vidéo IA : grilles 11 critères",
-      "description": "Comparez Kling, Seedance, Veo, LTX et d’autres moteurs vidéo IA par prix, audio, durée, résolution et grilles côte à côte sur 11 critères."
+      "description": "Comparez Seedance 2.5, MAGI-2, HappyWan, Wan 3 et Kling 4.0 avec des vidéos, les tarifs, la résolution, le son et des notes sur 11 critères."
     },
     "hero": {
       "title": "Déployer des générateurs vidéo IA en Europe — Sora 2, Veo 3, Pika & autres",
@@ -1752,13 +1752,13 @@
   "pricing": {
     "hero": {
       "eyebrow": "Tarifs MaxVideoAI",
-      "title": "Le prix d’abord. La création ensuite.",
-      "subtitle": "Comparez le coût des vidéos, des images, de l’audio et des outils avant de créer.",
-      "supportingLine": "Payez à l’usage. Vérifiez le prix exact dans l’app avant de générer. Les générations échouées sont remboursées.",
+      "title": "Combien coûte une vidéo IA ?",
+      "subtitle": "Comparez les tarifs selon le modèle, la durée, la résolution et le son. Retrouvez aussi les prix des images, de l’audio et des outils de montage.",
+      "supportingLine": "Payez à l’usage. Le prix exact s’affiche dans l’app avant chaque génération.",
       "quickStartTitle": "Trois repères pour votre prochaine vidéo",
-      "quickStartNote": "Prix disponible le plus bas parmi les modèles actuels admissibles, pour chaque réglage indiqué, en USD par vidéo. Les réglages diffèrent : ce n’est pas un classement de qualité. Ouvrez la ligne pour les détails et confirmez le devis avant de générer.",
+      "quickStartNote": "Les prix affichés correspondent au devis le plus bas obtenu en dollars US pour chaque réglage. Vérifiez le montant dans l’app avant de générer.",
       "primaryCta": "Vérifier un prix dans l’app",
-      "secondaryCta": "Comparer les prix ci-dessous",
+      "secondaryCta": "Comparer les tarifs vidéo",
       "badges": [
         "Sans abonnement",
         "Découvrez l’app avant de vous inscrire",
@@ -1992,75 +1992,100 @@
   },
   "workflows": {
     "meta": {
-      "title": "Workflow vidéo IA : générer des variantes avec prix en direct | MaxVideoAI",
-      "description": "Générez des vidéos IA dans un seul espace : choisissez un modèle, réglez la durée, la résolution et le format, prévisualisez le prix, générez jusqu'à 4 variantes, copiez les prompts et téléchargez."
+      "title": "Créer une vidéo IA du prompt au montage",
+      "description": "Choisissez un modèle vidéo IA pour votre prompt, photo ou vidéo. Comparez les prix, testez des variantes et téléchargez la prise retenue."
     },
     "hero": {
-      "title": "Flux de travail",
-      "subtitle": "Votre workflow vidéo IA reproductible : choisissez un modèle, réglez le plan, prévisualisez le prix et générez des variantes réutilisables.",
-      "primaryCta": "Générer maintenant",
+      "title": "Comment créer une vidéo avec l’IA",
+      "subtitle": "Partez d’une idée, d’une image ou d’une vidéo. Choisissez un modèle compatible, vérifiez le prix et générez une première prise.",
+      "primaryCta": "Créer une vidéo",
       "secondaryCta": "Voir des exemples",
-      "tertiaryCta": "Comparer les modèles"
+      "tertiaryCta": "Voir les modèles"
     },
     "how": {
-      "title": "Comment ça marche (en direct)",
+      "title": "Du prompt à la première prise",
       "steps": [
         {
-          "title": "Choisir modèle et mode",
-          "description": "Texte vers vidéo, image vers vidéo, plus références quand prises en charge."
+          "title": "Choisir le point de départ",
+          "description": "Décrivez une scène, animez une photo ou modifiez une vidéo. Le choix du modèle dépend de vos fichiers."
         },
         {
-          "title": "Régler les paramètres du plan",
-          "description": "Durée, format, résolution, itérations et audio quand disponible."
+          "title": "Diriger le plan",
+          "description": "Décrivez une action et un mouvement de caméra. Ajoutez une référence pour qu’un visage, un produit ou un décor reste reconnaissable."
         },
         {
-          "title": "Écrire le prompt + ajouter des références",
-          "description": "Ajoutez un prompt et des assets de référence optionnels."
+          "title": "Vérifier le prix",
+          "description": "Réglez la durée, le format et la résolution. Vérifiez le son et le prix total avant de confirmer."
         },
         {
-          "title": "Générer + revoir les variantes",
-          "description": "Aperçu en grille, copier les prompts et télécharger par clip."
+          "title": "Examiner le résultat",
+          "description": "Regardez le plan en entier. Gardez cette prise ou modifiez un détail pour comparer deux versions."
         }
       ]
     },
     "capabilities": {
-      "title": "Ce que vous pouvez faire aujourd'hui",
+      "title": "Que faire de cette prise ?",
       "items": [
         {
-          "title": "Prix avant génération en direct",
-          "description": "Le badge de prix se met à jour quand les réglages changent."
+          "title": "Comparer les modèles",
+          "description": "Gardez le même prompt et comparez les prix à réglages équivalents."
         },
         {
-          "title": "Générer 1-4 variantes par exécution",
-          "description": "Les itérations créent plusieurs prises en une seule exécution."
+          "title": "Tester une variante",
+          "description": "Changez le mouvement de caméra en gardant le même sujet."
         },
         {
-          "title": "Copier le prompt depuis un résultat",
-          "description": "Réutilisez les prompts directement depuis les prises précédentes."
+          "title": "Réutiliser un prompt",
+          "description": "Reprenez une prise et modifiez une seule consigne."
         },
         {
-          "title": "Continuer / Affiner",
-          "description": "Pré-remplit les réglages depuis une prise choisie et permet d'itérer."
+          "title": "Modifier ou prolonger",
+          "description": "Avec un modèle compatible, remplacez un élément ou continuez l’action."
         },
         {
-          "title": "Téléchargements par clip",
-          "description": "Téléchargez chaque clip individuellement."
+          "title": "Télécharger une prise",
+          "description": "Enregistrez le plan qui servira au montage."
         },
         {
-          "title": "Historique à revisiter",
-          "description": "Retrouvez vos exécutions dans /jobs et la galerie publique."
+          "title": "Retrouver ses fichiers",
+          "description": "Retrouvez vos fichiers dans Médias et vos générations dans Activité."
         }
       ]
     },
     "examples": {
-      "title": "Exemples (prompts réels réutilisables)",
-      "subtitle": "Ouvrez un exemple -> réutilisez le prompt -> lancez-le dans /app.",
+      "title": "Trouver un prompt par modèle",
+      "subtitle": "Choisissez une famille de modèles et ouvrez un film pour voir comment la scène a été réalisée.",
       "viewLabel": "Voir",
       "items": [
         {
-          "label": "Sora 2",
-          "slug": "sora-2",
-          "brandId": "openai"
+          "label": "MAGI-2",
+          "slug": "magi-2",
+          "brandId": "magi"
+        },
+        {
+          "label": "Seedance 2.5",
+          "slug": "seedance-2-5",
+          "brandId": "bytedance"
+        },
+        {
+          "label": "HappyWan",
+          "slug": "happywan",
+          "brandId": "alibaba"
+        },
+        {
+          "label": "Wan 3",
+          "slug": "wan-3",
+          "brandId": "wan"
+        },
+        {
+          "label": "Kling 4.0",
+          "slug": "kling-v4",
+          "brandId": "kling"
+        },
+        {
+          "label": "MiniMax H3",
+          "slug": "minimax-h3",
+          "brandId": "minimax"
         },
         {
           "label": "Veo 3.1",
@@ -2068,65 +2093,55 @@
           "brandId": "google-veo"
         },
         {
-          "label": "Kling 2.6 Pro",
-          "slug": "kling-2-6-pro",
-          "brandId": "kling"
+          "label": "FLUX 3",
+          "slug": "flux-3",
+          "brandId": "black-forest-labs"
         },
         {
-          "label": "Pika Text-to-Video",
+          "label": "Sora",
+          "slug": "sora-2",
+          "brandId": "openai"
+        },
+        {
+          "label": "Pika",
           "slug": "pika-text-to-video",
           "brandId": "pika"
         },
         {
-          "label": "Wan 2.6",
-          "slug": "wan-2-6",
-          "brandId": "wan"
-        },
-        {
-          "label": "LTX 2",
+          "label": "LTX",
           "slug": "ltx-2",
           "brandId": "lightricks"
-        },
-        {
-          "label": "LTX 2 Fast",
-          "slug": "ltx-2-fast",
-          "brandId": "lightricks"
-        },
-        {
-          "label": "MiniMax Hailuo 02",
-          "slug": "minimax-hailuo-02-text",
-          "brandId": "minimax"
         }
       ]
     },
     "faq": {
-      "title": "FAQ (en direct)",
+      "title": "Questions sur la création vidéo IA",
       "items": [
         {
-          "question": "Comment fonctionne \"prix avant génération\" ?",
-          "answer": "Le badge de prix se met à jour quand vous changez de modèle, durée et résolution. Vous n'êtes facturé qu'en cas de succès."
+          "question": "Quand le prix s’affiche-t-il ?",
+          "answer": "Le prix s’affiche une fois le modèle, la durée et la résolution choisis. Si vous modifiez les réglages, vérifiez le nouveau montant."
         },
         {
-          "question": "Que signifient les itérations ?",
-          "answer": "Les itérations génèrent 1-4 variantes en une seule exécution avec les mêmes réglages."
+          "question": "Puis-je créer plusieurs prises ?",
+          "answer": "Si le modèle le permet, choisissez le nombre de variantes et vérifiez le prix total avant de confirmer."
         },
         {
-          "question": "Pourquoi les options de durée/résolution/format varient selon le modèle ?",
-          "answer": "Chaque modèle expose ses propres limites, donc l'interface n'affiche que ce qu'il supporte."
+          "question": "Pourquoi les réglages changent-ils ?",
+          "answer": "Un modèle peut proposer des durées, formats et fichiers différents selon que vous créez une scène ou modifiez une vidéo."
         },
         {
-          "question": "Quand l'audio est-il disponible ?",
-          "answer": "L'audio apparaît seulement sur les modèles qui le supportent, avec un interrupteur quand disponible."
+          "question": "La vidéo aura-t-elle du son ?",
+          "answer": "Certains modèles génèrent du son par défaut, d’autres le proposent en option ou produisent une vidéo muette. Vérifiez le réglage audio du modèle."
         },
         {
-          "question": "Où trouver mes exécutions passées ?",
-          "answer": "Ouvrez /jobs pour votre historique et /examples pour des prompts réutilisables."
+          "question": "Où retrouver mes vidéos ?",
+          "answer": "Connectez-vous et ouvrez Médias pour retrouver vos fichiers. Activité réunit vos générations précédentes. La galerie d’exemples publics est distincte."
         }
       ]
     },
     "cta": {
-      "title": "Commencer à générer en quelques secondes",
-      "subtitle": "Choisissez un modèle, réglez votre plan, prévisualisez le prix, générez des variantes.",
+      "title": "À vous de créer un plan",
+      "subtitle": "Partez d’une idée ou adaptez le prompt d’un exemple public.",
       "primaryCta": "Générer maintenant",
       "secondaryCta": "Voir des exemples"
     }
@@ -2578,8 +2593,8 @@
       "engineAZ": "Modèle A→Z"
     },
     "hero": {
-      "title": "Des histoires, des styles, des idées.",
-      "subtitle": "Découvrez de vraies vidéos IA : personnages, scènes de cinéma, animation et expériences visuelles.",
+      "title": "Exemples de vidéos IA et prompts.",
+      "subtitle": "Ouvrez un film pour retrouver le prompt, le modèle et les réglages utilisés. Reprenez-les pour créer votre propre vidéo.",
       "body": "Ouvrez un exemple pour retrouver les instructions, les réglages et le tarif actuel du modèle. Inspirez-vous-en pour votre propre projet."
     },
     "items": [
@@ -2910,41 +2925,41 @@
   },
   "blog": {
     "hero": {
-      "title": "Des idées et des méthodes pour créer.",
-      "subtitle": "Guides pratiques pour la vidéo IA, les images, les références et le choix des modèles.",
+      "title": "Guides vidéo IA et essais de modèles.",
+      "subtitle": "Découvrez comment un plan a été réalisé, comparez les rendus et testez la technique avec vos images.",
       "eyebrow": "Le journal MaxVideoAI",
       "ctaLabel": "Découvrir le dernier guide →"
     },
     "featured": {
       "eyebrow": "À la une",
-      "title": "Le guide à découvrir"
+      "title": "À la une"
     },
     "recent": {
       "eyebrow": "Articles récents",
-      "title": "Pour votre prochaine création"
+      "title": "Dans les coulisses des plans"
     },
     "article": {
       "backLink": "← Retour au blog",
       "relatedTitle": "À lire aussi",
-      "relatedBody": "D’autres guides et comparatifs pour aller plus loin.",
+      "relatedBody": "D’autres guides pour préparer vos références, tourner un plan et le retoucher.",
       "relatedCta": "Lire l’article"
     },
     "empty": "Articles de blog à venir.",
     "cta": "En savoir plus",
     "intro": {
-      "lead": "Une idée, une image ou un personnage : chaque projet a son point de départ. Retrouvez nos méthodes pour créer vos références, choisir un modèle et donner du mouvement à vos images dans MaxVideoAI.",
+      "lead": "Apprenez à choisir vos références, à comparer les modèles et à prévoir le coût de plusieurs prises.",
       "cards": [
         {
-          "title": "Créer ses références",
-          "body": "Préparez un personnage, un décor ou une image de départ que vous pourrez réutiliser dans vos prochaines créations."
+          "title": "Références de personnage",
+          "body": "Retrouvez le même visage d’un plan à l’autre."
         },
         {
-          "title": "Prendre les outils en main",
-          "body": "Découvrez comment Character Studio et Angle vous aident à construire un personnage ou à explorer plusieurs points de vue."
+          "title": "Outils image et vidéo",
+          "body": "Changez l’angle, synchronisez les lèvres ou affinez les détails."
         },
         {
-          "title": "Choisir un modèle",
-          "body": "Comparez les modèles selon le rendu recherché, les références disponibles et votre budget."
+          "title": "Comparatif des modèles vidéo",
+          "body": "Comparez le prix, les mouvements et les références acceptées."
         }
       ]
     },
@@ -2952,19 +2967,19 @@
       "title": "FAQ du blog",
       "items": [
         {
-          "question": "À quelle fréquence publiez-vous de nouveaux articles ?",
-          "answer": "Nous publions chaque semaine (parfois deux fois) lorsque les modèles évoluent. Abonnez-vous dans l’app pour recevoir un digest quand un nouvel article sort."
+          "question": "Comment refaire un plan du guide ?",
+          "answer": "Reprenez le modèle et les réglages de l’article avec vos propres images. Modifiez un seul détail à la fois pour voir son effet sur le plan."
         },
         {
-          "question": "Puis-je proposer un sujet ou demander une couverture ?",
-          "answer": "Oui — envoyez vos sujets à admin@maxvideoai.com avec, si possible, des rendus de référence. Nous priorisons les sujets utiles aux équipes de production."
+          "question": "Comment proposer un sujet ?",
+          "answer": "Écrivez à admin@maxvideoai.com en décrivant le plan que vous voulez réaliser et ce qui vous pose problème."
         },
         {
-          "question": "Où trouver les notes de version ?",
-          "answer": "Les évolutions produit vivent dans le changelog et les mises à jour API dans la doc développeur. Le blog se concentre sur les workflows et retours du terrain."
+          "question": "Quel budget prévoir pour un essai ?",
+          "answer": "Le prix dépend du modèle, de la durée et des réglages. Vérifiez le montant affiché dans l’application avant de lancer la génération et prévoyez de quoi faire plusieurs prises."
         }
       ],
-      "footnote": "Besoin de plus de détails ? Écrivez à admin@maxvideoai.com et nous transmettrons à l’équipe concernée."
+      "footnote": ""
     }
   },
   "videoPage": {
@@ -3056,23 +3071,23 @@
   },
   "contact": {
     "hero": {
-      "title": "Contactez l'équipe.",
-      "subtitle": "Contactez MaxVideoAI pour le support produit, les partenariats ou les demandes presse."
+      "title": "Contacter MaxVideoAI",
+      "subtitle": "Une question sur une génération ou un paiement, un projet de partenariat ou une demande de presse ? Écrivez-nous."
     },
     "intro": {
-      "body": "Décrivez votre demande. Pour un problème de génération, ajoutez l’identifiant du job ; pour un partenariat ou la presse, précisez votre projet, publication et échéance.",
+      "body": "Les précisions utiles",
       "cards": {
         "productHelp": {
           "title": "Aide produit",
-          "body": "Pour un problème de rendu, de facturation ou de routage modèle, joignez l’ID du job et nous relirons directement la trace dans le studio."
+          "body": "Décrivez le problème et le résultat attendu. Pour une génération, indiquez son identifiant. Gardez vos mots de passe et coordonnées bancaires confidentiels."
         },
         "partnerships": {
           "title": "Partenariats",
-          "body": "Les agences et studios peuvent discuter de besoins de support sur mesure ou d’une future collaboration via ce formulaire ou en écrivant à {email}."
+          "body": "Présentez votre projet, votre calendrier et vos besoins. Vous pouvez aussi nous écrire à {email}."
         },
         "press": {
           "title": "Presse",
-          "body": "Les journalistes peuvent demander une interview, une démo produit ou un commentaire sur les modèles de pointe. Merci d’indiquer votre média et votre échéance."
+          "body": "Pour une interview, une démonstration ou un commentaire, précisez votre média, le sujet et votre date de publication."
         }
       }
     },
@@ -3118,7 +3133,7 @@
         },
         {
           "question": "Où vérifier l’état du service ?",
-          "answer": "Consultez la {email} pour les avis de service publiés par l’équipe MaxVideoAI. Si une génération est retardée, contactez le support avec l’identifiant du job."
+          "answer": "Consultez la {link} pour les avis de service publiés par l’équipe MaxVideoAI. Si une génération est retardée, contactez le support avec l’identifiant du job."
         }
       ]
     },
@@ -7259,8 +7274,8 @@
   "toolMarketing": {
     "hub": {
       "meta": {
-        "title": "Outils IA de préproduction pour l'image et la vidéo",
-        "description": "Créez des références personnage réutilisables et de meilleurs premiers plans avant de générer. Découvrez les outils MaxVideoAI pour garder un personnage cohérent et ajuster l'angle de caméra.",
+        "title": "Outils IA pour la vidéo, la retouche photo et le montage",
+        "description": "Changez l’angle de caméra, détourez une vidéo et gardez le même personnage au fil des plans. Préparez un storyboard ou ajoutez des sous-titres.",
         "keywords": [
           "outils IA de préproduction",
           "image-to-video",
@@ -7271,8 +7286,8 @@
       },
       "hero": {
         "badge": "Outils MaxVideoAI",
-        "title": "Donnez forme à la suite de votre projet.",
-        "body": "Créez un personnage, changez l’angle de vue, agrandissez une image ou finalisez une vidéo. Choisissez ce dont votre scène a besoin.",
+        "title": "Outils IA pour la vidéo et l’image.",
+        "body": "Partez d’une image ou d’une vidéo. Changez l’angle de caméra, supprimez un arrière-plan ou retrouvez le même personnage dans une autre scène.",
         "primaryCta": "Personnages IA cohérents",
         "secondaryCta": "Changer l'angle de caméra"
       },
@@ -8421,7 +8436,7 @@
     "backgroundRemoval": {
       "meta": {
         "title": "Supprimer l’arrière-plan vidéo | Fond vert et rotoscopie IA",
-        "description": "Supprimez l’arrière-plan vidéo dans MaxVideoAI. Créez des détourages type fond vert, des assets de rotoscopie IA, des caches alpha, du WebM transparent ou des clips en couleur unie.",
+        "description": "Supprimez l’arrière-plan d’une vidéo avec l’IA de MaxVideoAI. Détourez un sujet en mouvement et exportez un WebM transparent ou un clip sur fond vert.",
         "keywords": [
           "supprimer arrière-plan vidéo",
           "fond vert IA",
@@ -8447,7 +8462,7 @@
       "hero": {
         "badge": "Fond vert, alpha et rotoscopie IA",
         "title": "Supprimez l’arrière-plan de vos vidéos.",
-        "body": "Gardez votre sujet et choisissez un fond transparent, vert ou uni. Vérifiez le prix, lancez le traitement et récupérez la vidéo pour votre montage.",
+        "body": "Importez une vidéo de 60 secondes maximum. Détourez le sujet en mouvement et exportez un fichier WebM transparent ou une vidéo sur fond vert ou uni. Le prix s’affiche avant le traitement.",
         "primaryCta": "Ouvrir l’outil vidéo",
         "secondaryCta": "Voir tous les outils",
         "assurances": [
@@ -8576,8 +8591,8 @@
           "a": "Oui. Choisissez WebM VP9 pour un export transparent avec cache alpha. Si votre logiciel ne conserve pas la transparence WebM, utilisez MP4 ou MOV avec un fond vert ou uni."
         },
         {
-          "q": "L’outil peut-il remplacer un fond vert ou une rotoscopie ?",
-          "a": "Il peut remplacer de nombreuses tâches simples de fond vert, chroma key et préparation de rotoscopie IA en isolant le sujet puis en exportant un plan transparent ou coloré."
+          "q": "Comment enlever le fond d’une vidéo filmée sans fond vert ?",
+          "a": "Importez le clip dans MaxVideoAI. L’outil détoure le sujet image par image. Choisissez un WebM transparent pour le superposer à une autre scène, ou un fond uni pour une incrustation dans votre logiciel de montage. Vérifiez le contour des cheveux et les mouvements rapides."
         },
         {
           "q": "L’audio peut-il être conservé ?",
@@ -8588,11 +8603,11 @@
           "a": "MaxVideoAI lit la durée du clip et affiche le prix estimé avant le lancement. En cas d’échec du traitement, vos crédits sont recrédités automatiquement."
         },
         {
-          "q": "Quelle est la limite de durée ?",
-          "a": "Cette version cible les clips courts jusqu’à 60 secondes pour garder traitement, aperçu et facturation prévisibles."
+          "q": "Quelle durée de vidéo puis-je traiter ?",
+          "a": "L’outil de détourage vidéo de MaxVideoAI accepte les clips de 60 secondes maximum. Pour une vidéo plus longue, isolez d’abord le plan à détourer."
         },
         {
-          "q": "Puis-je réutiliser les sorties ?",
+          "q": "Puis-je réutiliser une vidéo détourée ?",
           "a": "Oui. Enregistrez les vidéos terminées dans la médiathèque et reprenez-les plus tard."
         },
         {
@@ -8635,9 +8650,9 @@
       "sheet": "Planche personnage",
       "portrait": "Portrait",
       "views": "Face, profil, trois quarts et dos. Vues en pied et gros plans.",
-      "workshops": "Préparez votre prochaine scène.",
-      "finishing": "Soignez les derniers détails de votre vidéo.",
-      "start": "Créez votre point de départ.",
+      "workshops": "Personnages, angles de vue et storyboards.",
+      "finishing": "Netteté, résolution et détourage vidéo.",
+      "start": "Créez une image ou une bande-son.",
       "startBody": "Vous n’avez pas encore d’image ? Créez-la dans MaxVideoAI. L’espace Audio permet aussi de générer des voix, de la musique et des sons.",
       "image": "Créer une image",
       "audio": "Créer de l’audio",

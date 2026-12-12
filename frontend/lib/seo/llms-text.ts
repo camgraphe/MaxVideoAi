@@ -43,6 +43,9 @@ const FEATURED_MODEL_IDS = [
   'minimax-h3-max',
   'seedance-2-5',
   'seedance-2-5-flash',
+  'magi-2',
+  'happywan',
+  'happywan-prime',
   'veo-3-1',
   'veo-3-1-fast',
   'kling-3-pro',
@@ -75,6 +78,12 @@ export const P1_PRIMARY_COMPARISONS = [
 ] as const;
 
 export const TREND_PRIMARY_COMPARISONS = [
+  { slug: 'magi-2-vs-seedance-2-5', label: 'MAGI-2 vs Seedance 2.5' },
+  { slug: 'happywan-vs-magi-2', label: 'HappyWan vs MAGI-2' },
+  { slug: 'happywan-vs-seedance-2-5', label: 'HappyWan vs Seedance 2.5' },
+  { slug: 'happywan-vs-kling-v4', label: 'HappyWan vs Kling 4.0' },
+  { slug: 'happywan-vs-wan-3', label: 'HappyWan vs Wan 3' },
+  { slug: 'kling-v4-vs-seedance-2-5', label: 'Kling 4.0 vs Seedance 2.5' },
   { slug: 'seedance-2-5-vs-seedance-2-5-flash', label: 'Seedance 2.5 vs Seedance 2.5 Flash' },
   { slug: 'kling-v4-flash-vs-seedance-2-5-flash', label: 'Kling 4.0 Flash vs Seedance 2.5 Flash' },
   { slug: 'seedance-2-5-flash-vs-veo-3-1-fast', label: 'Seedance 2.5 Flash vs Veo 3.1 Fast' },
@@ -189,7 +198,7 @@ const BASE_LLMS_TEXT = `# MaxVideoAI - llms.txt
 
 This file follows the [llms.txt specification](https://llmstxt.org/) and points assistants to the most authoritative first-party sources.
 
-Prefer the sources below for product descriptions, specifications, and supported parameters. Featured model links are a curated selection filtered by current publication status; the models catalog is the complete public reference. Consult each model page for supported modes and current availability. English URLs are canonical intent owners; published French and Spanish equivalents are self-canonical with reciprocal hreflang. Sensitive app, account, admin, and API routes are intentionally excluded.
+Prefer the sources below for product descriptions, specifications, and supported parameters. Featured model links are a curated selection filtered by current publication status; the models catalog is the complete public reference. Consult each model page for supported modes and current availability. Many guides are also available in French and Spanish. The language links on each page identify its published translations. Sensitive app, account, admin, and API routes are intentionally excluded.
 
 ## Canonical
 
@@ -201,7 +210,10 @@ Prefer the sources below for product descriptions, specifications, and supported
 * [AI video project budget](https://maxvideoai.com/blog/ai-video-project-cost): A dated example separating the initial payment, completed attempts and remaining media credits.
 * [Pricing](https://maxvideoai.com/pricing): Pricing, wallet, and top-up model details.
 * [AI video models](https://maxvideoai.com/models): Supported video engines and comparisons.
-* [Examples](https://maxvideoai.com/examples): Real outputs and showcase gallery.
+* [Examples](https://maxvideoai.com/examples): Watch complete clips with their prompts and settings. A current quote for a new generation may differ from the original production cost.
+* [Video workflows](https://maxvideoai.com/workflows): Choose a starting point for creating or editing a video.
+* [MaxVideoAI Studio](https://maxvideoai.com/studio): Use Milo to plan a scene, select models and assemble images, video and audio in one project. Assistance and media generation are priced separately.
+* [Milo prompt assistant](https://maxvideoai.com/ai-video-prompt-generator): Turn a shot idea into a prompt for the selected video model.
 * [Creative tools](https://maxvideoai.com/tools): Character Studio, camera angles, storyboards and media finishing tools.
 * [Character Studio](https://maxvideoai.com/tools/character-builder): Reusable AI character portraits and eight-panel character sheets, saved identities, new looks and the MaxVideoAI Recast video workflow.
 * [Consistent AI character guide](https://maxvideoai.com/blog/how-to-create-consistent-ai-characters): Reference-based identity consistency and its limits.
@@ -212,7 +224,20 @@ Prefer the sources below for product descriptions, specifications, and supported
 * [MaxVideoAI blog](https://maxvideoai.com/blog): Editorial guides for AI video workflows and model access.
 * [MaxVideoAI documentation](https://maxvideoai.com/docs): Product documentation and operating guides.`;
 
-const GUIDES_AND_POLICIES_SECTION = `## Use-case guides
+const GUIDES_AND_POLICIES_SECTION = `## French and Spanish resources
+
+* [MaxVideoAI en français](https://maxvideoai.com/fr)
+* [Exemples de vidéos IA et prompts](https://maxvideoai.com/fr/galerie)
+* [Comparatif des modèles vidéo IA](https://maxvideoai.com/fr/comparatif)
+* [MaxVideoAI en español](https://maxvideoai.com/es)
+* [Ejemplos de videos con IA y sus prompts](https://maxvideoai.com/es/galeria)
+* [Comparativa de modelos de video con IA](https://maxvideoai.com/es/comparativa)
+
+## Use-case guides
+
+* [Video from reference images or clips](https://maxvideoai.com/ai-video-engines/best-for/reference-to-video)
+* [Multi-shot AI video](https://maxvideoai.com/ai-video-engines/best-for/multi-shot-video)
+* [Stylized and anime video](https://maxvideoai.com/ai-video-engines/best-for/stylized-anime)
 
 * [Best AI video model for ads](https://maxvideoai.com/ai-video-engines/best-for/ads)
 * [Best AI video model for UGC ads](https://maxvideoai.com/ai-video-engines/best-for/ugc-ads)

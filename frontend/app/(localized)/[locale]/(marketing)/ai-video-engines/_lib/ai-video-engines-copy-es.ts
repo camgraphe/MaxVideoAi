@@ -2,10 +2,9 @@ import type { BestForCtaCopy, HubCopy } from './ai-video-engines-copy-types';
 
 export const ES_HUB_COPY: HubCopy = {
     hero: {
-      eyebrow: 'Comparar modelos',
+      eyebrow: 'Evaluación de modelos de video',
       title: 'Comparar modelos de video con IA',
-      intro:
-        'Elige dos modelos. Compara sus capacidades, la calidad de las escenas y los costos para encontrar el que necesita tu próximo video.',
+      intro: 'Elige dos modelos. Mira sus videos, revisa qué archivos aceptan y compara precios para la toma que imaginas.',
       compareNow: {
         left: 'Modelo A',
         right: 'Modelo B',
@@ -13,7 +12,7 @@ export const ES_HUB_COPY: HubCopy = {
         searchPlaceholder: 'Buscar modelo...',
         noResults: 'Sin resultados',
         strengthsLabel: 'Fortalezas',
-        strengthsFallback: 'Uso general de video',
+        strengthsFallback: 'Creación de videos',
         modeLabels: {
           extend: 'Extender',
           retake: 'Rehacer una toma',
@@ -25,18 +24,18 @@ export const ES_HUB_COPY: HubCopy = {
     },
     sections: {
       popularTitle: 'Comparativas populares',
-      popularIntro: 'Selección de comparativas solicitadas entre las principales familias de modelos.',
+      popularIntro: 'Fíjate en el movimiento, los detalles y qué tanto se ajusta cada modelo al prompt.',
       useCasesTitle: 'Comparar por objetivo',
       useCasesIntro: 'Elige un objetivo y abre una comparativa recomendada.',
       enginesTitle: 'Elegir modelos para comparar',
-      enginesIntro: 'Solo especificaciones útiles para comparar. El detalle completo queda en cada página de modelo.',
+      enginesIntro: 'Revisa qué archivos acepta cada modelo y cómo puedes configurar el video.',
       enginesToggle: 'Mostrar catálogo de modelos ({count})',
       enginesToggleHintClosed: 'Abrir lista',
       enginesToggleHintOpen: 'Ocultar lista',
       allComparisonsTitle: 'Todas las comparativas',
       allComparisonsIntro:
-        'Primero verás comparativas destacadas, luego podrás buscar en el catálogo completo. ¿Necesitas información de cumplimiento? Revisa nuestras notas.',
-      faqTitle: 'FAQ de comparativas de modelos de video con IA',
+        'Explora las comparativas destacadas o busca un modelo por nombre.',
+      faqTitle: 'Preguntas frecuentes sobre cómo elegir un modelo de video con IA',
       complianceLabel: 'Ver notas de cumplimiento',
       quickStartLabel: 'Acceso rápido',
       prelaunchSpotlightLabel: 'Enfoque de prelanzamiento',
@@ -50,7 +49,7 @@ export const ES_HUB_COPY: HubCopy = {
       long: 'Larga duración',
       ads: 'Anuncios',
       product: 'Producto',
-      value: 'Mejor precio',
+      value: 'Relación calidad-precio',
       general: 'General',
       i2v: 'Imagen a video',
       social: 'Redes sociales',
@@ -65,7 +64,7 @@ export const ES_HUB_COPY: HubCopy = {
       storyboards: 'Guiones visuales',
       audio: 'Audio',
       'no-audio': 'Sin audio',
-      'best-value': 'Mejor precio',
+      'best-value': 'Relación calidad-precio',
       'best-quality': 'Mejor calidad',
       'text-to-video': 'Texto a video',
       'image-to-video': 'Imagen a video',
@@ -75,7 +74,7 @@ export const ES_HUB_COPY: HubCopy = {
     catalogLabels: {
       sortAll: 'Todos',
       toggles: {
-        includeWaitlistEarlyAccess: 'Incluir lista de espera y acceso anticipado',
+        includeWaitlistEarlyAccess: 'Incluir modelos con lista de espera o acceso anticipado',
       },
       filters: {
         mode: 'Modo',
@@ -99,7 +98,7 @@ export const ES_HUB_COPY: HubCopy = {
         resolution720: '720p+',
         resolution1080: '1080p+',
         resolution4k: '4K',
-        statusLive: 'Live',
+        statusLive: 'Disponible',
         statusEarly: 'Acceso anticipado',
       },
       specs: {
@@ -112,7 +111,7 @@ export const ES_HUB_COPY: HubCopy = {
         no: 'No',
         unknown: 'Sin dato',
         secondsSuffix: 's',
-        statusLive: 'Live',
+        statusLive: 'Disponible',
         statusEarly: 'Acceso anticipado',
       },
       ctas: {
@@ -128,30 +127,30 @@ export const ES_HUB_COPY: HubCopy = {
     },
     faq: [
       {
-        question: '¿Cómo comparo dos modelos rápidamente?',
-        answer:
-          'Usa el comparador de la parte superior, elige Modelo A y Modelo B, y haz clic en Comparar para ver la comparación detallada. Usa el mismo prompt (o un prompt de texto simple) en ambos modelos de IA para comparar consistencia de movimiento y fidelidad al prompt antes de generar.',
+        question: '¿Cómo comparo dos generadores de video con IA?',
+        answer: 'Elige un modelo de cada lado y abre la comparativa. Revisa los archivos compatibles, la duración y los precios. Mira un video de cada modelo para evaluar el movimiento y los detalles.',
       },
       {
-        question: '¿Por qué cambian las fortalezas entre comparativas?',
-        answer:
-          'Cada modelo equilibra distinto velocidad, fidelidad al prompt, realismo de movimiento, duración y audio. Estas compensaciones explican por qué comparar el modelo de video con IA antes de generar videos ahorra tiempo y precio.',
+        question: '¿Los videos de ejemplo usan el mismo prompt?',
+        answer: 'Las galerías muestran videos creados con cada modelo. Los prompts pueden ser distintos. Para comparar la misma escena, usa el mismo prompt, la misma referencia y los mismos ajustes en ambos modelos.',
       },
       {
-        question: '¿Se pueden comparar modelos de texto a video e imagen a video?',
-        answer:
-          'Sí. El espacio incluye comparativas mixtas para comparar modelos orientados a texto, imagen o ambos. Sí - también puedes incluir modelos de video a video cuando estén disponibles.',
+        question: '¿Puedo comparar modelos de texto a video, imagen a video y video a video?',
+        answer: 'Sí. Revisa primero qué archivos acepta cada modelo. Un modelo que anima una foto puede no admitir un clip. Si quieres editar una grabación, busca la opción de video a video.',
       },
       {
-        question: '¿Cómo elegir entre dos modelos muy parecidos?',
-        answer:
-          'Empieza con los filtros de objetivo y valida con una prueba lado a lado. Si hay empate, usa el mismo prompt de texto simple (o la misma imagen de referencia) y prioriza fidelidad al prompt, consistencia de movimiento y velocidad de entrega para tu formato final.',
+        question: '¿Conviene usar Seedance 2.5 o Kling 4.0 para una escena con varias tomas?',
+        answer: 'Elige Kling 4.0 para definir el prompt y la duración de cada toma. Con Seedance 2.5 puedes revisar la secuencia en un borrador de 480p y finalizar la versión que prefieras en 1080p o 4K. Ambos modelos generan secuencias de hasta 30 segundos.',
+      },
+      {
+        question: '¿Cómo elijo entre dos modelos con calificaciones similares?',
+        answer: 'Identifica qué debe mantenerse estable en la toma. Para un diálogo, fíjate en los labios y escucha la voz. Para un producto, observa el logotipo y los bordes cuando la cámara se mueve. Compara los precios con la misma duración y resolución.',
       },
     ],
   };
 
 export const ES_BEST_FOR_CTA: BestForCtaCopy = {
-    title: '¿Prefieres una recomendación en lugar de comparar?',
-    body: 'Abre las guías Mejor para y elige según tu objetivo: cine, referencias, anuncios, UGC, 4K y secuencias multi-planos.',
-    label: 'Ver guías Mejor para',
+    title: 'Encuentra un modelo para tu toma',
+    body: 'Empieza con una foto, un producto o una secuencia de varias tomas. Cada guía incluye un prompt para probar.',
+    label: 'Ver guías por uso',
   };

@@ -1,28 +1,34 @@
 ---
-title: Mejor generador de video IA para lip sync y diálogo
-description: Compara modelos actuales para personajes que hablan, audio nativo, sincronización labial, voces y escenas con diálogo.
+title: Videos con IA, diálogos y sincronización labial
+description: Compara MiniMax H3, Kling 4.0 y MAGI-2 para videos con diálogo. Prueba una frase, revisa la sincronización labial y planea el cambio de toma.
 date: 2026-09-16
+updatedAt: 2026-12-12
 slug: lipsync-dialogue
 ---
 
-## Tu escena es lo primero
-La frase funciona si crees a quien la dice. Escucha y revisa la boca, la expresión y el ritmo.
+## Prueba una pausa en el diálogo
+Empieza con un primer plano de una sola persona. Si el modelo permite activar o desactivar el audio, actívalo.
+
+> Primer plano en una panadería. La panadera levanta la mirada y dice «Bueno…». Hace una pausa, sonríe y agrega «Mejor dos». Cámara fija con la boca a la vista.
+
+Fíjate en los labios de la panadera al decir «Bueno» y «Mejor». Deben juntarse al pronunciar la B y la M. Durante la pausa, debe sonreír sin seguir hablando.
 
 ## La selección en detalle
-1. **[MiniMax H3](/es/modelos/minimax-h3)** — Genera sonido con una escena de 5 a 15 segundos o guíala con referencias de audio. Usa una frase clara y revisa voz, palabras y boca juntas.
-2. **[Google Veo 3.1](/es/modelos/veo-3-1)** — Explora flujos de texto, imagen y referencias, con control del primer y último fotograma y opciones 4K.
-3. **[Seedance 2.5](/es/modelos/seedance-2-5)** — Construye una escena de hasta 30 segundos desde texto, una imagen o referencias visuales y sonoras.
-4. **[Happy Horse 1.1](/es/modelos/happy-horse-1-1)** — Crea desde texto, imagen o referencias con audio generado junto al vídeo, hasta 1080p.
-5. **[LTX 2.5 Pro](/es/modelos/ltx-2-5-pro)** — Usa texto o imagen, o elige audio a vídeo con un archivo propio para guiar una escena 1080p.
+1. **[MiniMax H3](/es/modelos/minimax-h3)** — Para un video de 5 a 15 segundos con resolución de hasta 4K, puedes usar una grabación de voz como única referencia. Compara el ritmo y la pronunciación con el original.
+2. **[Kling 4.0](/es/modelos/kling-v4)** — Para un diálogo de 3 a 30 segundos, dedica una toma a cada personaje. Define su duración y escribe la frase en el prompt de esa toma. Kling genera las voces sin que tengas que activar el audio.
+3. **[MAGI-2](/es/modelos/magi-2)** — En una escena de 4 a 30 segundos a 1080p, identifica a cada personaje con su imagen de referencia. Describe la reacción de quien escucha y los sonidos que se oyen durante la pausa.
+4. **[Seedance 2.5](/es/modelos/seedance-2-5)** — Para una escena de 4 a 30 segundos, activa Draft antes de generar el video. Revisa la sincronización labial a 480p. El video final a 1080p o 4K se cobra por separado.
+5. **[Happy Horse 1.1](/es/modelos/happy-horse-1-1)** — Empieza con un retrato y una frase corta. Happy Horse genera la voz junto con el video en resoluciones de hasta 1080p. Escucha si falta alguna palabra y observa los labios al final de la frase.
+6. **[LTX 2.5 Pro](/es/modelos/ltx-2-5-pro)** — Si ya grabaste el diálogo, genera el video a 1080p a partir de tu archivo de audio. El precio depende de la duración de la grabación. Recorta los silencios innecesarios antes de subirla.
 
 ## Preguntas antes de crear
 ### ¿Cuál es el mejor modelo para lip sync?
-Parte de H3 para una escena corta con diálogo generado o de Veo 3.1 si prima el control de fotogramas. Seedance 2.5 permite intercambios más largos; HappyHorse 1.1 ofrece otra opción con sonido. Elige LTX 2.5 Pro si ya tienes el audio. Revisa palabras y movimiento de boca.
+Prueba MiniMax H3 para un primer plano con voz generada o una referencia de audio. Elige Kling 4.0 para alternar entre dos personas. Reproduce el video a velocidad normal y comprueba que solo mueva los labios quien está hablando.
 
 ### ¿Qué longitud debe tener una frase?
-Usa una o dos frases cortas por plano para mantener timing y expresiones creíbles.
+Empieza con una o dos frases cortas por toma. Léelas en voz alta con sus pausas. Si no queda tiempo para que el personaje reaccione, pasa la última parte a la siguiente toma.
 
-## Comparar dos modelos
+## Otras comparaciones de modelos
 - [MiniMax H3 vs Google Veo 3.1](/es/comparativa/minimax-h3-vs-veo-3-1)
 - [MiniMax H3 vs Seedance 2.5](/es/comparativa/minimax-h3-vs-seedance-2-5)
 - [Seedance 2.5 vs Google Veo 3.1](/es/comparativa/seedance-2-5-vs-veo-3-1)

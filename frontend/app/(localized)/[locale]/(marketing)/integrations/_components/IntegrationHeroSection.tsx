@@ -9,6 +9,7 @@ import { MCP_N8N_PUBLIC_TEMPLATE_URL } from '@/lib/mcp-n8n-template';
 import type { McpPublicationState } from '@/lib/mcp-publication';
 import type { IntegrationPageCopy } from '../_lib/integration-copy';
 import { guideLabels, guideMedia, guideMediaPath, guideText, type GuideHost } from '../_content/guide-presentation';
+import { ChatGptGuideOpening } from './ChatGptGuideOpening';
 import { IntegrationGuideAccount } from './IntegrationGuideAccount';
 
 const hostDestinations = {
@@ -27,6 +28,9 @@ export function IntegrationHeroSection({ copy, publication, locale, host }: {
   const directory = getMcpClientActionConfig('chatgpt');
   const directoryHost = host === 'chatgpt' || host === 'codex';
   const listing = live && directoryHost && directory.deepLinkEnabled ? directory.deepLink : null;
+  if (process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3' && host === 'chatgpt' && listing && publication.showPaidGenerationClaim) {
+    return <ChatGptGuideOpening copy={copy} locale={locale} listing={listing} />;
+  }
   const showGuide = !live || directoryHost || (host !== 'claude' && getMcpIntegration(host).store.status !== 'listed');
   const destination = showGuide || directoryHost ? '#setup' : hostDestinations[host];
 

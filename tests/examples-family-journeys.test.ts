@@ -27,3 +27,25 @@ for (const locale of ['en', 'fr', 'es'] as const) {
     assert.equal(getExamplesMainVideoCopy(locale, 'kling').recreationHint, undefined, 'other families are outside this copy change');
   });
 }
+
+for (const locale of ['en', 'fr', 'es'] as const) {
+  test(`${locale} Seedance and Veo recommendations use canonical order for links, labels and logos`, () => {
+    for (const family of ['seedance', 'veo']) {
+      const links = buildExamplesNextStepLinks({
+        appLocale: locale, locale, pricingPath: '/pricing', familySlug: family,
+        isKlingLanding: false, isLtxLanding: false,
+        isSeedanceLanding: family === 'seedance', isVeoLanding: family === 'veo',
+      });
+      const expected = family === 'veo'
+        ? [['seedance-2-5-vs-veo-3-1', 'Seedance 2.5', 'Veo 3.1'], ['minimax-h3-vs-veo-3-1', 'MiniMax H3', 'Veo 3.1']]
+        : [['minimax-h3-vs-seedance-2-5', 'MiniMax H3', 'Seedance 2.5'], ['kling-3-pro-vs-seedance-2-5', 'Kling 3 Pro', 'Seedance 2.5']];
+      for (const [slug, left, right] of expected) {
+        const link = links.find(item => item.href.endsWith('/' + slug));
+        assert.ok(link, slug);
+        assert.equal(getCanonicalCompareSlug(slug)?.canonicalSlug, slug);
+        assert.deepEqual(link.comparison, slug.split('-vs-'));
+        assert.ok(link.label.includes(left) && link.label.indexOf(left) < link.label.indexOf(right), link.label);
+      }
+    }
+  });
+}

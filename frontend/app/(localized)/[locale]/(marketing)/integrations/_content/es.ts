@@ -26,7 +26,7 @@ function buildSpanishGuides(client: McpClientId): IntegrationHostGuide[] {
         installInstruction: getIntegrationInstallInstruction('es', 'claudeWeb'),
         steps: [
           { title: 'Abrir los ajustes', body: "Con un plan individual de Claude (Free, Pro o Max), abre Customize → Connectors → Your connectors → Add → Add custom connector. En Team o Enterprise, un propietario usa primero Organization settings → Connectors → Add → Custom → Web." },
-          { title: 'Añadir MaxVideoAI', body: "Introduce MaxVideoAI y la URL de producción indicada, después Continue. Revisa OAuth y el registro automático del cliente, conserva Connect now y pulsa Add. Elige Connect y revisa el consentimiento de MaxVideoAI." },
+          { title: 'Añadir MaxVideoAI', body: "Introduce MaxVideoAI y la URL de producción indicada, después Continue. Revisa OAuth y el registro automático del cliente, deja activada la opción Connect now y selecciona Add. Elige Connect y revisa el consentimiento de MaxVideoAI." },
           { title: 'Aprobar la conexión', body: 'Inicia sesión o crea tu cuenta MaxVideoAI y revisa el acceso. Los miembros de Team o Enterprise eligen Connect en el conector añadido por su propietario. Vuelve a Claude y activa MaxVideoAI en + → Connectors dentro del chat.' },
         ],
         commands: [],

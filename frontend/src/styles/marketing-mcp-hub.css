@@ -113,3 +113,45 @@
   .mcp-hub .hub-how ol { grid-template-columns: 1fr; gap: 14px; }
   .mcp-hub .hub-claude-evidence details > div,.mcp-hub .hub-wallet-panel { grid-template-columns: 1fr; }
 }
+
+/* Focus on the completed result within the conversation. The link still
+   opens the entire original host capture, with the same load policy. */
+.marketing-site[data-pages="v3"] .mcp-hub {
+  .hub-arrival h1 { font-weight: 560; letter-spacing: -.06em; line-height: 1.02; }
+  .hub-arrival h1 span { color: inherit; }
+  .hub-arrival .hub-lead { line-height: 1.45; }
+  .hub-arrival .hub-account { font-size: .925rem; color: var(--text-secondary); }
+  .hub-arrival .hub-account a, .hub-link, .hub-screenshot figcaption a, .hub-directory-title a {
+    color: #23392d; text-underline-offset: 4px; text-decoration: underline; text-decoration-thickness: 1px;
+  }
+  .hub-actions .mcp-button { background: #22372c; color: #fff; padding: 14px 18px; border-radius: 8px; }
+  .hub-screenshot { padding: 0; border: 0; box-shadow: none; background: transparent; }
+  .hub-screenshot-label { font-size: .95rem; }
+  .hub-screenshot > a {
+    aspect-ratio: 1.59; border: 1px solid var(--hairline); box-shadow: 0 10px 24px -16px #2c201d35;
+  }
+  .hub-screenshot > a img { transform: scale(1.82); transform-origin: 51% top; }
+  .hub-directory { padding-block: 4px 12px; }
+  .hub-directory-grid {
+    border: 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+    border-radius: 0; background: transparent; gap: 6px; padding-block: 10px;
+  }
+  .hub-tile { background: transparent; border-radius: 8px; }
+  .hub-tile-logo { width: 42px; height: 42px; flex-shrink: 0; background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; }
+  .hub-tile:hover, .hub-tile:focus-visible { background: var(--surface); }
+  .hub-tile:hover .hub-tile-logo, .hub-tile:focus-visible .hub-tile-logo { border-color: transparent; }
+  @media (min-width: 1041px) {
+    .hub-tile { padding: 10px 8px; }
+  }
+  @media (max-width: 700px) {
+    .hub-directory-grid { gap: 4px 8px; }
+    .hub-tile { padding: 10px 0; }
+    .hub-tile-logo { width: 32px; height: 32px; border-radius: 9px; }
+    .hub-tile-type strong { font-size: .94rem; }
+    .hub-tile-type small { overflow-wrap: anywhere; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hub-tile-logo img, .hub-tile-logo svg { transition: transform .24s cubic-bezier(.15,.75,.2,1.3); }
+    .hub-tile:is(:hover,:focus-visible) .hub-tile-logo :is(img,svg) { transform: scale(1.28); }
+  }
+}

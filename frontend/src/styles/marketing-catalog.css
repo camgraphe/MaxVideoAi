@@ -1,0 +1,106 @@
+.marketing-site .catalog-editorial-hero{background:var(--surface-2)}
+.marketing-site .catalog-editorial-hero > .container-page{padding-block:72px}
+.marketing-site .catalog-editorial-hero h1{font-size:clamp(38px,4.6vw,68px);max-width:18ch}
+.marketing-site .catalog-top-picks{--surface:#22201e;--bg:#141414;--text-primary:#f4f2ee;--text-secondary:#d0ccc5;--text-muted:#bcb5a9;--hairline:#413b33;background:var(--bg);color:var(--text-primary);border:0;padding:28px;border-radius:8px;box-shadow:none;backdrop-filter:none}
+.marketing-site .catalog-top-picks h2{font-size:20px}
+.marketing-site .catalog-top-picks > div > a{border:0;border-bottom:1px solid var(--hairline);border-radius:0;background:transparent;padding:14px 0;gap:12px}
+.marketing-site .catalog-top-picks > div > a > span:first-child{background:transparent;color:var(--text-secondary);width:24px}
+.marketing-site .catalog-top-picks > div > a > span:last-child{border:0;border-radius:0;background:transparent}
+.marketing-site .catalog-top-picks > div > a:hover{background:var(--surface)}
+@media(max-width:700px){
+ .marketing-site .catalog-editorial-hero > .container-page{padding-block:36px}
+}
+
+/* Catalogue: imagery, recommendations, then a filterable working library. */
+.marketing-site .catalog-editorial-hero{background:var(--bg)}
+.marketing-site .catalog-opening{display:grid;gap:38px;align-items:center}
+.marketing-site .catalog-opening h1{font-size:clamp(42px,5.4vw,78px);line-height:1.02;max-width:14ch}
+.marketing-site .catalog-opening header>p:last-of-type{max-width:40ch;font-size:16px;font-weight:400}
+.marketing-site .catalog-opening>div:first-child>div:last-child>span{background:transparent;border:0;padding:0;margin-right:14px;box-shadow:none;font-weight:400;font-size:11px}
+.marketing-site .catalog-creative-stack{display:grid;grid-template-columns:1fr .8fr;gap:14px;align-items:center;padding-block:24px}
+.marketing-site .catalog-creative-stack>div{position:relative;aspect-ratio:4/3;overflow:hidden;background:#161616;border-radius:4px}
+.marketing-site .catalog-creative-stack>div:first-child{grid-column:1/3;aspect-ratio:2/1;margin-right:60px}
+.marketing-site .catalog-creative-stack>div:nth-child(2){margin-top:-45px;margin-left:45px;box-shadow:0 0 0 8px var(--bg);z-index:1;aspect-ratio:1}
+.marketing-site .catalog-creative-stack>div:nth-child(3){margin-top:-10px}
+.marketing-site .catalog-creative-stack img{object-fit:cover}
+.marketing-site .catalog-creative-stack span{position:absolute;bottom:0;left:0;right:0;font-size:10px;padding:20px 12px 10px;color:#fff;background:linear-gradient(transparent,#0009)}
+.marketing-site .catalog-editorial-hero .catalog-top-picks{margin-top:44px;padding:24px 0;border-block:1px solid var(--hairline);border-radius:0;background:transparent;color:var(--text-primary);--bg:transparent;--surface:transparent;--text-primary:inherit;--text-secondary:#595650;--text-muted:#67625c;--hairline:#8884}
+.marketing-site .catalog-top-picks>div:last-child{display:grid;gap:24px}
+.marketing-site .catalog-top-picks>div:last-child>a{border:0;align-items:start}
+.marketing-site .catalog-use-cases .container-page>div:last-child{display:flex;overflow:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+.marketing-site .catalog-use-cases .container-page>div:last-child>a{min-width:140px;align-items:flex-start;text-align:left;border:0;border-left:1px solid var(--hairline);border-radius:0;background:transparent;box-shadow:none;scroll-snap-align:start}
+.marketing-site .catalog-use-icon{display:flex;align-items:center;color:var(--brand);height:28px}
+.marketing-site .catalog-library{padding-block:48px}
+.marketing-site .catalog-library h2:not(.sr-only){font-size:32px;font-weight:450}
+.marketing-site .catalog-library-controls{border-top:1px solid var(--hairline);padding-top:24px}
+@media(min-width:900px){
+ .marketing-site .catalog-opening{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}
+ .marketing-site .catalog-top-picks>div:last-child{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .marketing-site .catalog-creative-stack{padding-block:0;max-width:480px}
+ .marketing-site .catalog-creative-stack>div:first-child{margin-right:20px}
+ .marketing-site .catalog-editorial-hero .catalog-top-picks{margin-top:20px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .marketing-site .catalog-creative-stack>div{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+ .marketing-site .catalog-creative-stack:hover>div:nth-child(2){transform:translateY(-8px) rotate(-2deg)}
+ .marketing-site .catalog-creative-stack:hover>div:nth-child(3){transform:translateY(5px) rotate(2deg)}
+}
+.marketing-site .catalog-top-picks>div{display:grid;gap:24px}
+.marketing-site .catalog-top-picks>div>a{border:0;align-items:start;margin:0}
+.marketing-site .catalog-top-picks>div>a>span:first-child{background:transparent;color:var(--brand);border:0}
+@media(min-width:900px){.marketing-site .catalog-top-picks>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.marketing-site[data-pages="v3"] .catalog-opening:not(:has(.catalog-scenes)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.marketing-site[data-pages="v3"] .catalog-scenes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, .7vw, 11px);
+  align-self: center;
+}
+
+.marketing-site[data-pages="v3"] .catalog-scenes > a {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #232e2e;
+  color: #fffefa;
+}
+
+.marketing-site[data-pages="v3"] .catalog-scenes > a:first-child {
+  grid-column: 1/-1;
+  aspect-ratio: 2.45;
+}
+
+.marketing-site[data-pages="v3"] .catalog-scenes img {
+  object-fit: cover;
+}
+
+.marketing-site[data-pages="v3"] .catalog-scenes span {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(24px, 3.5vw, 54px) clamp(10px, 1.2vw, 18px) clamp(8px, 1vw, 14px);
+  color: inherit;
+  background: linear-gradient(transparent, rgba(6, 12, 14, .82));
+  font-size: clamp(.8125rem, 1.16vw, 1rem);
+  font-weight: 600;
+}
+
+.marketing-site[data-pages="v3"] .catalog-scenes > a:focus-visible {
+  outline-color: #224336;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .marketing-site[data-pages="v3"] .catalog-scenes img { transition: transform .42s ease; }
+  .marketing-site[data-pages="v3"] .catalog-scenes a:is(:hover, :focus-visible) img { transform: scale(1.045); }
+}

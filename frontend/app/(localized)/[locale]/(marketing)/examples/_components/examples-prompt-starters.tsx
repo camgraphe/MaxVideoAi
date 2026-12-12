@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Play } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
 import type { ExamplesVersionLink } from '../_lib/examples-version-links';
 import styles from './examples-editorial.module.css';
@@ -8,6 +8,7 @@ type Props = { locale: AppLocale; starters: ExamplesVersionLink[] };
 
 export function ExamplesPromptStarters({ locale, starters }: Props) {
   if (!starters.length) return null;
+  const illustrated = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3';
   const title = locale === 'fr' ? 'Vidéos et prompts par version' : locale === 'es' ? 'Videos y prompts por versión' : 'Videos and prompts by version';
   const action = locale === 'fr' ? 'Voir la vidéo et son prompt complet' : locale === 'es' ? 'Ver el video y su prompt completo' : 'View video and full prompt';
   return (
@@ -28,7 +29,9 @@ export function ExamplesPromptStarters({ locale, starters }: Props) {
                   <Link href={starter.href} prefetch={false} className={styles.textAction}
                     aria-label={`${action} · ${starter.engineLabel}`}
                     data-analytics-event="cta_click" data-analytics-cta-name="view_example_details" data-analytics-cta-location="examples_gallery">
-                    {starter.engineLabel}<ArrowUpRight size={14} aria-hidden="true" />
+                    {illustrated ? <Play size={12} fill="currentColor" aria-hidden="true" /> : null}
+                    {starter.engineLabel}
+                    {!illustrated ? <ArrowUpRight size={14} aria-hidden="true" /> : null}
                   </Link>
                 </li>
               ))}

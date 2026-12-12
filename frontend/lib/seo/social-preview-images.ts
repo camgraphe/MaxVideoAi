@@ -12,6 +12,20 @@ export function pageSocialImage(page: typeof socialPreviewPages[number], locale:
   return `${config.directory}/${locale}/${page}.jpg`;
 }
 
+const cinemaHomeAlt: Record<AppLocale, string> = {
+  en: 'MaxVideoAI. AI video, pay as you go. An orange robot fish chases a light across the water.',
+  fr: 'MaxVideoAI. La vidéo IA sans abonnement. Un poisson robot orange poursuit une lumière sur l’eau.',
+  es: 'MaxVideoAI. Video con IA sin suscripción. Un pez robot de color naranja persigue una luz sobre el agua.',
+};
+
+export function homeSocialPreview(locale: AppLocale, cinema: boolean, title: string) {
+  if (!cinema) return { image: pageSocialImage('home', locale), imageAlt: title };
+  return {
+    image: `${config.cinemaHomeDirectory}/${locale}/home.jpg`,
+    imageAlt: cinemaHomeAlt[locale],
+  };
+}
+
 const modelCards = new Set(config.modelCards);
 const archiveCards = new Set(config.archiveCards);
 

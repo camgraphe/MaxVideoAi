@@ -5,14 +5,14 @@
     "title": "Kling 4.0 AI Video Generator — Up to 4K | MaxVideoAI",
     "description": "Direct or edit 3–30-second videos with Kling 4.0. Explore reference-guided shots, native sound and 4K SDR settings."
   },
-  "overview": "Direct a scene from a prompt, an opening image or a set of references. Kling 4.0 creates 3–30-second clips with sound and can edit footage you bring. Check your 4K SDR quote in Create.",
+  "overview": "Kling 4.0 creates 3–30 second videos with native sound at up to 4K SDR. Set a prompt and duration for each shot, guide a scene with images or video, or edit footage you already have.",
   "pricingNotes": [
     "Kling 4.0 supports 720p, 1080p and native 4K SDR. Create shows whether a quote is available for your exact mode, duration, resolution and inputs.",
     "Review the final quote in Create and confirm when ready."
   ],
   "hero": {
     "title": "Kling 4.0 — direct the scene, references and sound",
-    "intro": "Direct a scene from a prompt, an opening image or a set of references. Kling 4.0 creates 3–30-second clips with sound and can edit footage you bring. Check your 4K SDR quote in Create.",
+    "intro": "Kling 4.0 creates 3–30 second videos with native sound at up to 4K SDR. Set a prompt and duration for each shot, guide a scene with images or video, or edit footage you already have.",
     "badge": "3–30 s · 720p / 1080p / 4K SDR",
     "ctaPrimary": {
       "label": "Generate with Kling 4.0",
@@ -33,11 +33,11 @@
   "faqs": [
     {
       "q": "What is Kling 4.0?",
-      "a": "Kling 4.0 is Kuaishou’s video model with documented text, image, reference and editing workflows. This page presents its provider contract and preparation guidance."
+      "a": "Kling 4.0 is a video model from Kuaishou. It can turn text or a photo into a scene, combine visual references and edit an existing clip. When creating a new sequence, you can give each shot its own prompt and duration."
     },
     {
-      "q": "Can I generate with Kling 4.0 on MaxVideoAI now?",
-      "a": "Yes. App, Studio and MCP offer Kling 4.0 for text, image, references and video editing, subject to compatible inputs and a current quote. The functional checks do not certify the artistic quality of a new render."
+      "q": "Where can I use Kling 4.0 on MaxVideoAI?",
+      "a": "Select Kling 4.0 in Create or Studio, or use a connected assistant through MCP. Choose your inputs, duration and resolution, then check the price for those settings before generating."
     },
     {
       "q": "What duration and resolution can I select?",
@@ -45,31 +45,31 @@
     },
     {
       "q": "Is the 4K output native?",
-      "a": "The 4K SDR option generates at 4K. Both clips on this page were generated at 720p. Select your mode and settings in MaxVideoAI to check for a quote before generating."
+      "a": "Yes. Kling 4.0 can generate native 4K SDR video. The two featured films on this page were generated at 720p. Select 4K SDR to check the price for your own shot."
     },
     {
       "q": "Does it generate audio?",
-      "a": "The provider announces native stereo audio, dialogue, singing and lip synchronization. The documented endpoints have no audio toggle or audio-file input. These are provider claims, not measured MaxVideoAI audio results."
+      "a": "Yes. Write the dialogue and describe the sounds in the prompt. Kling 4.0 has no separate audio switch or audio file input. Kuaishou lists stereo sound, singing and lip sync among its features. Check the words and timing in your result."
     },
     {
       "q": "Are first and last frames supported?",
-      "a": "Image-to-video requires an opening image and accepts an optional ending image. Reference generation accepts an optional opening image but does not document an ending-image parameter. Neither mode exposes a timed keyframe array."
+      "a": "Use image-to-video to set both frames. The first image is required and the last is optional. References mode lets you add an opening image but has no closing frame setting."
     },
     {
       "q": "How do timed shots work?",
-      "a": "The generation modes accept a list of shot prompts. Each shot prompt is limited to 512 characters, and its duration is an integer from 1 to 30 seconds. Shot durations must sum to the requested 3–30-second clip. No explicit maximum shot count is published in the inspected schema."
+      "a": "Give each shot a prompt of up to 512 characters and a duration of 1–30 whole seconds. The durations must add up to the requested 3–30 seconds. For a 12-second scene, try four seconds for a wide shot, three for a close-up and five for the reaction."
     },
     {
       "q": "What can I use as a reference?",
-      "a": "Reference generation accepts up to 10 images, including an optional opening image, up to 5 video references and up to 7 elements. The provider announces a 15-asset overall budget. Reference videos and video elements share 30 seconds; each video must be 3–30 seconds. Element constraints must also be respected."
+      "a": "Kling 4.0 accepts up to 10 images including the opening frame, 5 reference videos and 7 elements. Kuaishou specifies a combined limit of 15 assets. Reference videos and video elements can total 30 seconds. Each video must last 3–30 seconds."
     },
     {
       "q": "Can I reuse a voice?",
-      "a": "The reference-generation element schema includes a voice ID, with a maximum of three voice-bearing elements. Voice creation and operational use remain separate qualification steps. Ordinary text and image generation do not expose a voice list."
+      "a": "For text-to-video and image-to-video, describe the voice in the prompt. There is no voice picker in those modes. Kling supports a voice ID on up to three reference elements, but an ID alone does not grant access to a voice."
     },
     {
       "q": "How does video editing differ?",
-      "a": "Editing requires a source video and a prompt and accepts optional reference images and image elements. It does not expose multi-shot, voice elements or an aspect-ratio control. Its input and output duration both affect provider billing."
+      "a": "Upload a clip and describe the change in one prompt. You can add images to guide the edit. The original framing is preserved, and the shot planner and voice elements are unavailable. Check the quoted price for your source and output duration."
     },
     {
       "q": "How does Kling 4.0 differ from Kling Image 4.0?",
@@ -130,7 +130,7 @@
     "hero": {
       "eyebrow": "KLING 4.0",
       "title": "Kling 4.0 — direct the scene, references and sound",
-      "subtitle": "Direct a scene from a prompt, an opening image or a set of references. Kling 4.0 creates 3–30-second clips with sound and can edit footage you bring. Check your 4K SDR quote in Create.",
+      "subtitle": "Kling 4.0 creates 3–30 second videos with native sound at up to 4K SDR. Set a prompt and duration for each shot, guide a scene with images or video, or edit footage you already have.",
       "subtitleHighlights": [
         "4K SDR"
       ],
@@ -261,7 +261,7 @@
         "id": "scene",
         "label": "Scene direction",
         "title": "Black-and-White Concert — filmed scene",
-        "description": "An original singer holds one continuous performance across six motivated shots. Two references anchor the performer and the stage.",
+        "description": "Follow the singer through six shots. One reference guides her appearance and the other sets the stage.",
         "copy": "Create a 24-second black-and-white live concert sequence, one continuous musical performance across six motivated shots. Use @Image1 for the original singer's identity, black knitted beanie, dark sleeveless top and suspended vintage microphone. Use @Image2 for the outdoor night stage, band placement, lights and audience geography. These are references, not imposed first frames. Keep the singer and her clothing identical across shots. Do not copy a real performer's face or voice.\n\nThe singer is a woman around thirty-five with long slightly unruly dark hair, a strong expressive brow and a direct, unpolished stage presence. She stands at centre stage, very close to a silver vintage microphone suspended at mouth height. A curly-haired adult trumpeter stands behind her to camera right; an adult keyboard player is behind her to camera left. A standing audience faces the stage beyond the footlights. This is an actual outdoor concert at night, not a bar, rehearsal, closing-time scene or narrative interlude.\n\nPhotography: tactile monochrome, luminous skin against deep blacks, soft blooming stage bulbs, restrained anamorphic character and shallow depth of field in close views. A physically present handheld camera follows small shifts of breath and weight, without random whip pans. Preserve readable eyes and lips; natural facial asymmetry and skin. The final wide reveals a real stage, trees against the night sky and listeners in the foreground.\n\nMusic is the dramatic centre. Generate a new original English-language live soul performance with an intimate, slightly grainy female voice, unforced chest-to-head transitions, audible breaths and clear words. A slow, lightly swung pulse around 80 BPM, warm electric-piano chords, restrained bass and brushed percussion support her; the trumpet answers only after her sung phrase. The band and voice share a single uninterrupted tempo, harmony and acoustic space across every cut. No borrowed melody, recognisable existing song, artist voice imitation, spoken narration or crowd speech. This is a proposed original musical interpretation, not an instruction to reproduce an external recording.\n\n0–6s: tight three-quarter frontal view of her face and microphone. She takes one audible breath, leans toward the microphone and sings the original line, \"Let the morning find us here.\" Let the phrase build from conversational intimacy to a held final word. Small jaw and brow movements follow the vocal; the camera drifts only a few centimetres.\n\n6–12s: cut to her left profile, chest-up with the same microphone position. On the same groove she sings the original line, \"With the city in our hands.\" Her free hand opens once at waist height as the voice gains strength, then rests. Do not turn this into choreographed gestures on every syllable. Show her finishing the final consonant before leaving her face.\n\n12–15s: cut to the trumpeter in side backlight. He lifts one trumpet to his mouth and plays a short answering phrase; the visible embouchure and fingers match the trumpet sound. The singer is not singing during this response.\n\n15–18s: cut to close hands on the same electric piano, pressing and releasing a small resolving chord figure. The electric-piano notes already present in the mix become momentarily more exposed; the music does not restart.\n\n18–21s: return to a frontal close-up of the singer. She sustains an open vowel as a short melodic resolution, eases back from the microphone and lets a small involuntary smile appear when the note ends. Keep vocal effort, release and breathing visible. Do not add another lyric or spoken line.\n\n21–24s: cut to a steady wide view from behind the audience. Reveal the complete illuminated stage in the night landscape; the same musicians remain in their positions. Let the last chord and vocal reverberation decay into modest applause and night air. Hold the ending rather than cutting mid-phrase.\n\nSound must be audible and integrated: foreground singing, supporting live instruments, natural short stage reverberation and audience response only at the end. No music replacement between shots, no silent singer, no prerecorded source audio assumed, no additional paid audio-generation step implied. The described timings and tempo guide a coherent performance; musical coherence matters more than mechanical timestamp precision.\n\nProduction language: English. All sung lyrics and any incidental permitted language must be English. No subtitles, titles, watermarks, logos, banners or readable stage signage. Preserve an actual concert and the full musical phrase; no story outside the performance.",
         "matchPublicExample": true
       },
@@ -277,7 +277,7 @@
         "id": "reference",
         "label": "References",
         "title": "The Next One — the tram",
-        "description": "A returned glove opens two imagined glimpses of a shared future, then the choice returns to the tram platform. Two character references preserve identity.",
+        "description": "A woman returns a glove on a tram platform. Two glimpses of an imagined future interrupt the gesture. A portrait of each character helps connect the scenes.",
         "copy": "Create a 28-second romantic live-action scene in five shots: a brief encounter at a tram doorway, two imagined fragments of a shared future, then a return to the same unfinished gesture and a real choice. Use @Image1 only for Leon's identity, worn coat and blue pencil; use @Image2 only for Adele's identity, orange hair clip and dented insulated bag. They are character references, not first frames or locations. Both original adult characters keep the same face and age through all three settings. No narrator, dialogue, written titles or explanatory montage graphics.\n\nLeon is 37, a furniture restorer with untidy brown hair, thoughtful eyes, a worn charcoal coat and a blue carpenter's pencil behind his right ear. He rehearses sentences before daring to speak. Adele is 41, a nurse leaving a night shift, tired lively eyes, chestnut hair held with one orange clip, a practical olive coat and a dented small insulated lunch bag on her left shoulder. She has a quick smile despite her fatigue. At a quiet tram stop in cool early-morning light, Leon has just boarded; Adele remains on the platform. The tram is stationary, its doors fully open, floor level close to the platform. She holds one grey wool glove he has dropped. Keep the threshold, their hand positions and the single glove consistent on returning to the present. Avoid readable route labels or advertisements.\n\n0–6s: a medium two-shot from the platform at a three-quarter angle shows the open door and both bodies. Leon stands just inside, facing outward; Adele stands a safe step back on the platform. She extends the glove in her right hand toward him. He notices it, then meets her eyes and pauses. She is simply returning a glove, not inviting an imagined future. End close enough to read his hesitant expression, the glove still held between them.\n\n6–11s: a clean hard cut into his imagined future. In a tiny warm morning kitchen, the same two people, now in simple sweaters, stand close at a cramped counter. One piece of burnt toast is between them. Adele passes it to Leon; he accepts it, inspects the blackened edge and they laugh together. Show one clear transfer, with the toast ending in his hand. Their ease suggests intimacy without any explanatory wedding or age-change montage.\n\n11–17s: hard cut to a second imagined fragment. In a modest apartment being renovated, with covered furniture, plaster patches and one warm work lamp, they wear the same simple sweaters. A full-body two-shot holds their hands and feet in view. Adele places one foot lightly on top of Leon's planted foot to demonstrate a slow dance step. He looks down, understands, and shifts gently with her. The weight change is small and affectionate, not a spin or acrobatic move. Hold their shared smile. Keep the orange clip and the blue pencil as quiet identity anchors.\n\n17–22s: a sharp tram warning chime interrupts. Hard cut back to the exact cool platform composition and almost unchanged extended glove from the first shot. The imagined warmth ends instantly. Leon is still just inside the open doorway; Adele still stands outside. He takes the glove from her right hand. He hesitates for one beat, then deliberately steps completely out onto the platform, both feet clearing the threshold while the doors remain fully open. Show the entire step and its completion in one unobstructed view. The doors only begin to close after he is safely beside her. No squeezing through moving doors or dangerous last-second leap.\n\n22–28s: medium two-shot on the platform, the tram doors now closed behind them. The tram pulls away slowly, opening the space around the two strangers. Leon lifts his free hand toward the blue pencil behind his right ear with a small embarrassed half-smile, as if it could explain his distraction; the pencil stays there. Adele looks at him and smiles back. They remain side by side with the recovered glove in his hand. Hold the awkward, hopeful first real moment; do not show a kiss or assert that the imagined relationship comes true.\n\nPhotography: natural faces, tactile cloth and practical environments; restrained 35mm-like grain. Cool diffuse dawn on the platform contrasts with warm ordinary domestic light in the two imagined fragments. Clean cuts carry the time shifts, never dissolves, magic particles, mirrors or transformations. Keep the screen direction and body positions of the platform encounter stable.\n\nSound: gentle tram machinery and distant city air in the present; toast scraping and a spontaneous shared laugh in the kitchen; soft feet on the renovation floor during the dance. A sparse original instrumental piano motif may connect the two imagined fragments, stopping decisively at the tram chime. Final tram departure and human breathing remain audible. No speech, singing, voice-over or recognisable existing music.\n\nProduction language: English for any incidental language that is permitted; this scene contains no dialogue or readable text. Do not add French announcements, subtitles, captions, titles, logos or labels. Preserve the difference between an imagined future and a first real encounter.",
         "matchPublicExample": true
       },
@@ -297,7 +297,7 @@
       },
       {
         "tabId": "image",
-        "body": "Adapt this starter recipe to your own source material; no matching film is linked here."
+        "body": "This is a prompt template. Describe what should move and where the camera should stop."
       },
       {
         "tabId": "reference",
@@ -305,7 +305,7 @@
       },
       {
         "tabId": "edit",
-        "body": "Adapt this starter recipe to your own source material; no matching film is linked here."
+        "body": "This is a prompt template. Name the details to preserve, such as a pose, a shadow or a reflection."
       }
     ],
     "globalPrinciples": [
@@ -469,7 +469,7 @@
     ],
     "subtitle": "Direct the scene, from the first shot to the sound.",
     "byline": "AI video generator on MaxVideoAI",
-    "intro": "Direct a scene from a prompt, an opening image or a set of references. Kling 4.0 creates 3–30-second clips with sound and can edit footage you bring. Check your 4K SDR quote in Create.",
+    "intro": "Kling 4.0 creates 3–30 second videos with native sound at up to 4K SDR. Set a prompt and duration for each shot, guide a scene with images or video, or edit footage you already have.",
     "primaryLabel": "Generate with Kling 4.0",
     "caption": "Reviewed Kling 4.0 reference-to-video examples from MaxVideoAI. Both originals are 720p with native sound.",
     "proofLabel": "CREATE WITH REFERENCES",
@@ -512,7 +512,7 @@
     "specsReviewedAt": "2026-11-20",
     "capabilities": {
       "title": "Pick the input that leads the scene.",
-      "intro": "Use the Create or Modify action that matches what you already have.",
+      "intro": "Start with a description, a photo, several references or the clip you want to edit.",
       "diagramLabel": "Uses and settings",
       "items": [
         {
@@ -646,15 +646,15 @@
       "models": [
         {
           "slug": "kling-v4-flash",
-          "reason": "Explore the Flash model for a 720p iteration."
+          "reason": "Try the scene at 720p with Flash to compare two versions of the same shot."
         },
         {
           "slug": "seedance-2-5",
-          "reason": "Start with a 480p Draft and choose a final resolution after review."
+          "reason": "Review a 480p Draft, then finish the chosen take in 1080p or 4K."
         },
         {
           "slug": "wan-3-prime",
-          "reason": "Explore mixed references and a separate Extend action."
+          "reason": "Use Wan 3 Prime to extend an existing clip with optional image and audio references."
         }
       ]
     },
@@ -666,7 +666,7 @@
     "workflows": {
       "eyebrow": "CREATE WITH REFERENCES",
       "title": "Kling 4.0",
-      "intro": "Direct a scene from a prompt, an opening image or a set of references. Kling 4.0 creates 3–30-second clips with sound and can edit footage you bring. Check your 4K SDR quote in Create.",
+      "intro": "Kling 4.0 creates 3–30 second videos with native sound at up to 4K SDR. Set a prompt and duration for each shot, guide a scene with images or video, or edit footage you already have.",
       "note": "Review the final quote in Create and confirm when ready.",
       "action": "Generate with Kling 4.0",
       "conceptLabel": "Source and output",
@@ -710,7 +710,7 @@
           ],
           "createMode": "ref2v",
           "shotBreakdown": {
-            "title": "Follow the cut, from platform to platform.",
+            "title": "Five shots, from the platform and back.",
             "caption": "Five stills from the same 28-second Kling 4.0 film. See how two imagined moments lead back to the unfinished gesture at the tram door.",
             "shots": [
               {

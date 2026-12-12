@@ -92,14 +92,14 @@ export function CompareScorecardSection({
             </details>
           ) : null}
           {[{ entry: left, review: leftScoreReview }, { entry: right, review: rightScoreReview }].map(({ entry, review }) => review ? (
-            <aside key={entry.modelSlug} data-score-review="editorial-estimated" className="mt-3 text-sm leading-6 text-text-secondary">
+            <div role="note" key={entry.modelSlug} data-score-review="editorial-estimated" className="mt-3 text-sm leading-6 text-text-secondary">
               <p className="font-semibold">{formatEngineName(entry)} · {getBenchmarkScoreReviewCopy(activeLocale).label}</p>
               <p>{review.disclosure[activeLocale]}</p>
               <div className="flex flex-wrap gap-x-4">
                 {review.sourceUrl ? <a href={review.sourceUrl} target="_blank" rel="noreferrer noopener" className="text-brand underline underline-offset-2">{getBenchmarkScoreReviewCopy(activeLocale).source}</a> : null}
                 <Link href={{ pathname: '/benchmarks', hash: `review-${entry.modelSlug}` }} className="text-brand underline underline-offset-2">{getBenchmarkScoreReviewCopy(activeLocale).method}</Link>
               </div>
-            </aside>
+            </div>
           ) : null)}
           {scorecardProvisionalNote ? (
             <p className="mt-2 text-xs font-semibold text-text-muted">{scorecardProvisionalNote}</p>

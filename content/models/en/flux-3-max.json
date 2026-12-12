@@ -128,8 +128,8 @@
     ],
     "pricingCopy": {
       "title": "FLUX 3 Max pricing",
-      "subtitle": "Choose the length of your shot and review the price for 720p or upscaled 1080p in Create.",
-      "footnote": "The quote covers the full clip. Changing its length or settings updates the total before you generate.",
+      "subtitle": "Set the clip length, then compare the price at 720p with the price for upscaled 1080p.",
+      "footnote": "Create shows the total for the full clip before you generate. Change the length or resolution to see the new price.",
       "ctaLabel": "View FLUX 3 Max pricing",
       "ctaHref": "/pricing#flux-3-max-pricing"
     },
@@ -443,7 +443,7 @@
     },
     {
       "q": "How much does FLUX 3 Max cost?",
-      "a": "The price depends on the duration, resolution and selected settings. This page shows current scenario prices from MaxVideoAI. Your generation quote confirms the amount before you spend credits."
+      "a": "The price depends on clip length and resolution. Adding an opening or ending image has no extra cost at the same settings. Check the total for the full clip in Create before you generate."
     },
     {
       "q": "How fast is FLUX 3 Max?",
@@ -598,14 +598,14 @@
     "specsReviewedAt": "2026-11-17",
     "capabilities": {
       "title": "Four starting points. Your direction.",
-      "intro": "Choose how much of the shot you want to define before it moves.",
+      "intro": "Use a prompt for a new scene, an image for the opening shot or a pair of images to guide a transition.",
       "diagramLabel": "Workflow at a glance",
       "items": [
         {
           "id": "text",
           "label": "Text to video",
           "title": "Write the scene into existence.",
-          "body": "Describe the setting, action and camera, then the dialogue, atmosphere or sound effects. Text-to-video is useful when you want to explore a new visual idea without preparing an image.",
+          "body": "Describe the setting, action and camera movement. For dialogue, name the speaker and write the exact line in quotes. Leave audio on to generate the voice.",
           "stages": [
             "Your prompt",
             "Action + camera + sound",
@@ -616,7 +616,7 @@
             "Stage an interaction and assign dialogue to each speaker.",
             "Direct a cinematic reveal, performance or product story."
           ],
-          "note": "5–20 whole seconds. Give each action time to read; a longer prompt is not a guarantee of more accurate choreography.",
+          "note": "Choose a length of 5–20 seconds in whole seconds. Leave time for a reaction after the last word.",
           "actions": [
             {
               "label": "Create from text",
@@ -634,7 +634,7 @@
           "id": "image",
           "label": "Opening image",
           "title": "Give a still a life beyond the frame.",
-          "body": "Supply one opening image, then describe what moves and how the camera responds. Anchor the subject, composition and setting while directing the action that follows.",
+          "body": "Start with a photo that has the framing you want. In the paper boat example, the prompt asks the camera to follow the woman’s hands down to the water as she lets go of the boat.",
           "stages": [
             "Opening image",
             "Motion direction",
@@ -664,8 +664,8 @@
         {
           "id": "endpoints",
           "label": "First + last frame",
-          "title": "Set the destination as well as the departure.",
-          "body": "Provide a starting image and an ending image, then describe how the action connects them. Use this when the final pose, reveal or composition matters.",
+          "title": "Choose how the shot starts and ends.",
+          "body": "Choose two different images and describe what connects them. In the cable car example, the guide looks up. Her glance cues the cut from inside the cabin to a wide view above the clouds.",
           "stages": [
             "First frame",
             "The transition",
@@ -676,7 +676,7 @@
             "Guide a change of pose or a reveal with a defined ending.",
             "Connect two visual states with a clear, plausible action."
           ],
-          "note": "Both endpoint images are required in this mode. They guide a new clip; this does not extend or edit an existing video.",
+          "note": "Both images are required. Check that the final framing matches the ending image.",
           "actions": [
             {
               "label": "Connect two frames",
@@ -739,7 +739,7 @@
       },
       "handoff": {
         "title": "Already have a clip to change or continue?",
-        "body": "FLUX 3 Max creates new clips; this integration does not offer Modify or Extend. Continue a video with FLUX 3, or rework it with Seedance 2.5 in the same MaxVideoAI workspace.",
+        "body": "FLUX 3 Max creates new clips. To continue an existing video, choose FLUX 3. To edit the footage, choose Seedance 2.5.",
         "actions": [
           {
             "label": "Extend with FLUX 3",
@@ -759,11 +759,11 @@
       "models": [
         {
           "slug": "flux-3",
-          "reason": "Continue a clip you already have. Extend picks up the action from your source video."
+          "reason": "Continue the action from the end of an existing clip."
         },
         {
           "slug": "seedance-2-5",
-          "reason": "Keep a performance, change the shot. Modify lets you direct an edit from an existing video."
+          "reason": "Edit an existing shot. Describe what should change and which parts of the performance to keep."
         },
         {
           "slug": "minimax-h3-max",

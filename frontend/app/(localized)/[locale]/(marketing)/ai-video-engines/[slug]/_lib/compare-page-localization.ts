@@ -28,7 +28,7 @@ const LOCALIZED_BEST_FOR: Partial<Record<AppLocale, Record<string, string>>> = {
   es: {
     'Native-audio multimodal character video': 'Personajes coherentes y audio nativo',
     'Ads and B-roll': 'Anuncios y tomas de apoyo (B-roll)',
-    'Budget Veo drafts': 'Borradores Veo de bajo coste',
+    'Budget Veo drafts': 'Borradores Veo de bajo costo',
     'Cinematic dialogue': 'Diálogo cinematográfico',
     'Cinematic motion with camera lock': 'Movimiento cinematográfico con cámara bloqueada',
     'Cinematic shots': 'Planos cinematográficos',
@@ -41,7 +41,7 @@ const LOCALIZED_BEST_FOR: Partial<Record<AppLocale, Record<string, string>>> = {
     'General purpose video': 'Video de uso general',
     'Grounded stills and wide-format image edits': 'Imágenes fijas realistas y ediciones panorámicas',
     'Multi-shot cinematic control': 'Control cinematográfico multi-shot',
-    'Multi-shot testing at lower cost': 'Pruebas multi-shot con menor coste',
+    'Multi-shot testing at lower cost': 'Pruebas multi-shot con menor costo',
     'Premium cinematic generation with modify and reframe': 'Generación cinematográfica premium con modify y reframe',
     'Premium product stories': 'Historias de producto premium',
     'Prompts or image loops': 'Prompts o bucles desde imágenes',

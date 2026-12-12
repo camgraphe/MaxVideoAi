@@ -35,7 +35,7 @@ test('comparison descriptions announce the criteria actually available in the sc
     const descriptions = {
       en: 'Compare Gemini Omni Flash 1.2 and Veo 3.1 Fast for video editing, image references, native audio and current prices. Choose by workflow and output settings.',
       fr: 'Comparez Gemini Omni Flash 1.2 et Veo 3.1 Fast : édition vidéo, images de référence, audio natif et prix actuels. Choisissez selon votre projet et vos réglages.',
-      es: 'Compara Gemini Omni Flash 1.2 y Veo 3.1 Fast: edición de vídeo, imágenes de referencia, audio nativo y precios actuales. Elige según tu proyecto y ajustes.',
+      es: 'Compara Gemini Omni Flash 1.2 y Veo 3.1 Fast: edición de video, imágenes de referencia, audio nativo y precios actuales. Elige según tu proyecto y ajustes.',
     };
     for (const locale of ['en', 'fr', 'es'] as const) await t.test(locale + ' localized description, Open Graph and Twitter', async () => {
       const metadata = await buildComparePageMetadata({ params: Promise.resolve({ locale, slug: 'gemini-omni-flash-vs-veo-3-1-fast' }) });

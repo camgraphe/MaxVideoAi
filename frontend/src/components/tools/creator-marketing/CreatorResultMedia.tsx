@@ -14,5 +14,5 @@ export function CreatorResultImage({ media, alt, priority = false, sizes = '(max
 }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={media.variants[1]?.src ?? media.variants[0].src} srcSet={media.variants.map(variant => `${variant.src} ${variant.width}w`).join(', ')} sizes={sizes}
-    width={media.width} height={media.height} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" {...priority ? { fetchpriority: 'high' } : {}} />;
+    width={media.width} height={media.height} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : undefined} />;
 }

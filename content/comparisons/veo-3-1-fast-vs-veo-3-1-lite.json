@@ -10,7 +10,7 @@
       "description": "Compare Veo 3.1 Lite and Fast by pricing, output quality, audio control, workflow flexibility and when each tier is worth using.",
       "titleBranding": "none"
     },
-    "heroIntro": "This page compares Veo 3.1 Fast with Veo 3.1 Lite. Lite keeps the budget down for text prompts, a starting image or first/last-frame tests. Fast adds 4K and a separate multi-reference mode. Neither tier requires you to move every approved clip to standard Veo.",
+    "heroIntro": "Veo 3.1 Fast and Veo 3.1 Lite can both start from text, an image or a pair of first and last frames. Lite costs less for those tests. Fast adds 4K and a separate mode for multiple reference images. If you like the result, you can keep it without generating a new take with standard Veo.",
     "faq": {
       "title": "FAQ",
       "subtitle": "Choose the Veo version that fits your shot and budget.",
@@ -29,7 +29,7 @@
         },
         {
           "question": "Can I rely on Lite to extend an existing clip?",
-          "answer": "Check this before planning around it. MaxVideoAI currently lists an Extend mode for Lite, but Google’s Gemini API documentation says Lite does not support extension. These access routes are not interchangeable. Confirm availability for your chosen settings before relying on Lite for this step."
+          "answer": "Check whether Extend is available for your settings before planning a longer scene. MaxVideoAI lists Extend for Lite, while Google’s Gemini API documentation says Lite does not support extension. The available controls depend on where you use Lite."
         },
         {
           "question": "Must I remake a successful Fast or Lite clip with standard Veo?",
@@ -59,30 +59,30 @@
       "description": "Comparez Veo 3.1 Lite et Fast selon le prix, la qualité de sortie, le contrôle audio, la souplesse du flux de travail et les cas où chaque version vaut le choix.",
       "titleBranding": "none"
     },
-    "heroIntro": "Cette page compare Veo 3.1 Fast à Veo 3.1 Lite. Lite réduit le budget des essais à partir d’un texte, d’une image ou d’images de début et de fin. Fast ajoute la 4K et un mode à plusieurs références. Un clip réussi avec l’un ou l’autre n’a pas à être systématiquement refait avec Veo standard.",
+    "heroIntro": "Veo 3.1 Fast et Veo 3.1 Lite permettent de partir d’un texte, d’une image ou des images de début et de fin. Lite coûte moins cher pour ces essais. Fast ajoute la 4K et un mode dédié aux références multiples. Si le résultat vous convient, gardez la prise sans la refaire avec Veo standard.",
     "faq": {
       "title": "Questions fréquentes",
       "subtitle": "Choisir la version de Veo adaptée au plan et au budget.",
       "items": [
         {
           "question": "À quoi renonce-t-on avec Veo 3.1 Lite ?",
-          "answer": "Lite s’arrête au 1080p et ne propose pas de mode dédié à plusieurs images de référence. Il accepte une image de départ ou des images de début et de fin, ce qui est différent d’un ensemble de références du sujet. Fast et Veo standard proposent la 4K et jusqu’à 3 références."
+          "answer": "Lite va jusqu’au 1080p. Vous pouvez définir la première image du plan ou ses images de début et de fin. Pour guider l’apparence du sujet avec plusieurs images de référence, choisissez Fast ou Veo standard. Ces deux versions proposent la 4K et acceptent jusqu’à 3 images de référence."
         },
         {
           "question": "Lite génère-t-il aussi du son ?",
-          "answer": "Oui. Lite, Fast et Veo standard peuvent générer un audio natif dans MaxVideoAI. Vous pouvez l’activer ou le désactiver ; gardez ce réglage identique pour comparer les prix. La présence d’audio ne garantit pas des dialogues exacts à chaque prise."
+          "answer": "Oui. Lite, Fast et Veo standard génèrent du son sur MaxVideoAI. Gardez le son activé ou désactivé sur les trois modèles pour comparer les tarifs. Pour un dialogue, vérifiez que les personnages prononcent bien chaque mot."
         },
         {
           "question": "Comment comparer le coût de ces versions de Veo ?",
-          "answer": "Comparez le même mode, la même durée, la même résolution et le même réglage audio dans le tableau de prix actuel. Aux réglages communs en 720p/1080p, Lite affiche un tarif inférieur à Fast et à Veo standard ; Fast coûte moins que Veo standard à réglages identiques. Vérifiez le total du clip avant de générer."
+          "answer": "Dans la grille de tarifs, sélectionnez les mêmes réglages de durée, de résolution et de son pour un même mode. En 720p ou en 1080p, Lite coûte moins cher que Fast, et Fast coûte moins cher que Veo standard. Vérifiez le total du clip avant de lancer la génération."
         },
         {
           "question": "Peut-on compter sur Lite pour prolonger une vidéo ?",
-          "answer": "Vérifiez ce point avant d’en faire une étape de votre projet. MaxVideoAI liste actuellement un mode Extend pour Lite, mais la documentation de l’API Gemini de Google indique que Lite ne prend pas en charge l’extension. Ces accès ne sont pas interchangeables. Confirmez la disponibilité avec vos réglages avant de compter sur Lite pour cette étape."
+          "answer": "Vérifiez que vous pouvez prolonger le clip avec les réglages choisis. MaxVideoAI affiche le mode Prolonger pour Lite, mais la documentation de l’API Gemini de Google indique que Lite ne propose pas cette fonction. Les options disponibles dépendent du service utilisé."
         },
         {
           "question": "Faut-il refaire un clip Fast ou Lite réussi avec Veo standard ?",
-          "answer": "Non. Si le clip répond au brief, à la résolution et au son attendus, vous pouvez le conserver. Relancer avec Veo standard produit une nouvelle prise ; ce n’est pas une amélioration automatique du même clip."
+          "answer": "Non. Si le plan vous convient et que la résolution et le son répondent à vos besoins, conservez-le. Veo standard créera une nouvelle prise, sans garantie d’améliorer la précédente."
         }
       ]
     },
@@ -108,30 +108,30 @@
       "description": "Compara Veo 3.1 Lite y Fast por precio, calidad de salida, control de audio, flexibilidad del flujo y cuándo conviene elegir cada versión.",
       "titleBranding": "none"
     },
-    "heroIntro": "Esta página compara Veo 3.1 Fast con Veo 3.1 Lite. Lite reduce el presupuesto de pruebas con texto, una imagen o fotogramas inicial y final. Fast añade 4K y un modo con varias referencias. Un clip que funciona con cualquiera de los dos no tiene que rehacerse siempre con Veo estándar.",
+    "heroIntro": "Veo 3.1 Fast y Veo 3.1 Lite permiten crear un video a partir de texto, una imagen o los fotogramas inicial y final. Lite cuesta menos para esas pruebas. Fast agrega la opción de generar en 4K y un modo para usar varias imágenes de referencia. Si te gusta la toma, puedes conservarla sin volver a generarla con Veo estándar.",
     "faq": {
       "title": "Preguntas frecuentes",
-      "subtitle": "Elige la versión de Veo que encaje en tu plano y presupuesto.",
+      "subtitle": "Elige la versión de Veo que mejor se adapte a tu escena y a tu presupuesto.",
       "items": [
         {
           "question": "¿A qué renuncio con Veo 3.1 Lite?",
-          "answer": "Lite llega hasta 1080p y no ofrece un modo específico con varias imágenes de referencia. Admite una imagen inicial o fotogramas inicial y final, algo distinto de un conjunto de referencias del sujeto. Fast y Veo estándar ofrecen 4K y hasta 3 referencias."
+          "answer": "Lite llega hasta 1080p. Puedes definir el primer fotograma o elegir los fotogramas inicial y final. Si quieres usar varias imágenes de referencia para guiar el aspecto del personaje, elige Fast o Veo estándar. Ambos ofrecen 4K y aceptan hasta 3 imágenes de referencia."
         },
         {
           "question": "¿Lite también genera sonido?",
-          "answer": "Sí. Lite, Fast y Veo estándar pueden generar audio nativo en MaxVideoAI. Puedes activarlo o desactivarlo; mantén el mismo ajuste al comparar precios. Tener audio no garantiza diálogos exactos en cada toma."
+          "answer": "Sí. Lite, Fast y Veo estándar pueden generar audio nativo en MaxVideoAI. Para comparar precios, mantén el audio activado o desactivado en todos los modelos. Si hay diálogo, revisa que los personajes digan las palabras que escribiste."
         },
         {
           "question": "¿Cómo comparo el costo de estas versiones de Veo?",
-          "answer": "Compara el mismo modo, duración, resolución y audio en la tabla de precios actual. Con ajustes comunes de 720p/1080p, Lite tiene un precio publicado inferior al de Fast y Veo estándar; Fast cuesta menos que Veo estándar con los mismos ajustes. Revisa el total del clip antes de generar."
+          "answer": "En la tabla de precios, elige el mismo modo, duración, resolución y configuración de audio. Con ajustes equivalentes en 720p o 1080p, Lite cuesta menos que Fast y Fast cuesta menos que Veo estándar. Revisa el precio total del video antes de generarlo."
         },
         {
-          "question": "¿Puedo contar con Lite para ampliar un video?",
-          "answer": "Revísalo antes de planificar esa parte del proyecto. MaxVideoAI muestra actualmente un modo Extend para Lite, pero la documentación de la API Gemini de Google indica que Lite no admite ampliación. Estas vías de acceso no son intercambiables. Confirma la disponibilidad con tus ajustes antes de depender de Lite para este paso."
+          "question": "¿Puedo extender un video con Veo Lite?",
+          "answer": "Verifica que puedas extender el video con los ajustes que elegiste. MaxVideoAI muestra el modo Extender para Lite, pero la documentación de la API de Gemini de Google indica que Lite no admite esta función. Las opciones disponibles dependen del servicio que uses."
         },
         {
-          "question": "¿Tengo que rehacer un clip Fast o Lite logrado con Veo estándar?",
-          "answer": "No. Si el clip cumple el brief y los requisitos de resolución y sonido, puedes conservarlo. Generar de nuevo con Veo estándar produce otra toma; no mejora automáticamente el mismo clip."
+          "question": "¿Tengo que volver a generar con Veo estándar un video que hice con Fast o Lite?",
+          "answer": "No. Si la toma cumple con lo que necesitas en imagen, resolución y sonido, puedes conservarla. Veo estándar generará una toma nueva, sin garantía de mejorar la anterior."
         }
       ]
     },

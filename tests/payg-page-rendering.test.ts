@@ -329,7 +329,13 @@ for (const locale of locales) {
       assert.notEqual(workspaceLink, film?.getAttribute('href'), 'The product screenshot opens its own featured scene');
       const chapterLinks = [...doc.querySelectorAll<HTMLAnchorElement>('nav[aria-label] a')];
       assert.ok(chapterLinks.length >= 4 && chapterLinks.every(a => doc.getElementById(a.hash.slice(1))));
-      assert.equal(doc.querySelector('[data-payg-receipt] select')?.querySelectorAll('option').length, data.pricing.rows.length);
+      const receipt = doc.querySelector('[data-payg-receipt]');
+      assert.ok(receipt);
+      assert.equal(receipt.getAttribute('role'), 'group');
+      const receiptLabel = receipt.getAttribute('aria-labelledby');
+      assert.ok(receiptLabel);
+      assert.equal(doc.getElementById(receiptLabel)?.textContent, data.hero.quote.consoleLabel);
+      assert.equal(receipt.querySelector('select')?.querySelectorAll('option').length, data.pricing.rows.length);
       assert.ok(doc.querySelector('#payg-questions details summary'));
       assert.equal(doc.querySelector('a[href="#payg-films"]'), null, 'No chapter points to a missing gallery');
     } finally {

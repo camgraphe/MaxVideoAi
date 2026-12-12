@@ -82,7 +82,7 @@
   "faqs": [
     {
       "q": "¿Qué entradas acepta MiniMax H3?",
-      "a": "Usa un prompt de texto, una imagen inicial con una imagen final opcional o un conjunto de referencias de imagen, video y audio. Las referencias de audio deben ir acompañadas de al menos una imagen o un video."
+      "a": "Usa un prompt de texto, una imagen inicial con una imagen final opcional o un conjunto de referencias de imagen, video y audio. En el modo de referencias puedes usar solo audio, sin imágenes ni videos."
     },
     {
       "q": "¿Qué duración y resolución puedo elegir?",

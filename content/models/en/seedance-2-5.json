@@ -3,7 +3,7 @@
   "versionLabel": "2.5",
   "seo": {
     "title": "Seedance 2.5 AI Video Generator: 30s, 1080p, 4K & Audio",
-    "description": "Create Seedance 2.5 videos up to 4K with text, images or references. Explore a 480p Draft, finish in 1080p or 4K, and use Modify, Extend and generated audio.",
+    "description": "Create 4–30 second videos with Seedance 2.5 from text, images, video or audio references. Review a 480p Draft and finish your chosen take in 1080p or 4K.",
     "image": "/models/seedance-2-5-launch.jpg"
   },
   "overview": "Create 4–30-second videos at 24 FPS, from 480p to 4K. Start with text or images, direct the result with multimodal references, or use Modify and Extend. 1080p and 4K outputs use 10-bit HEVC; available resolutions depend on the workflow.",
@@ -90,7 +90,7 @@
     },
     {
       "q": "How should I prompt a longer scene?",
-      "a": "Define the concept first, assign actions and camera direction to timed beats, then state the continuity and safety constraints that must remain stable."
+      "a": "Divide the scene into a few timed actions. For a 12-second shot, allow four seconds for a character to approach a door, three to open it and five to react. Say when the camera moves and what stays in frame."
     },
     {
       "q": "Where can I use Seedance 2.5 and check the price?",
@@ -98,7 +98,7 @@
     },
     {
       "q": "How does native Draft work in Seedance 2.5?",
-      "a": "Generate a native 480p Draft to review movement and composition. Keep the take, then choose a 1080p or 4K final from that completed Draft. Draft and final are separately quoted generations. The final keeps the Draft’s prompt, duration, framing, sound and references. This workflow covers text, images, references, Modify and Extend; a normal 480p render is not a native Draft."
+      "a": "Turn on Draft before generating. You can finish a completed 480p Draft in 1080p or 4K. A standard 480p clip does not have that option. The final render keeps the prompt, duration, framing, audio settings and references. You can use Draft for text, images, references, edits and extensions. The Draft and the final render are billed separately."
     },
     {
       "q": "Does Seedance 2.5 generate 4K video?",
@@ -106,7 +106,7 @@
     },
     {
       "q": "When should I choose Seedance 2.5 instead of Flash?",
-      "a": "Choose Seedance 2.5 for 1080p or 4K delivery, native Draft-to-final and its larger reference allowance. Flash suits 480p/720p work with its own reference limits; it does not offer native Draft finalization. Compare the current quote with the inputs and settings your project needs."
+      "a": "Choose Seedance 2.5 for 1080p or 4K output, a 480p Draft you can finish later, or a larger set of references. Seedance 2.5 Flash generates 480p or 720p clips and accepts up to 10 images, 5 videos and 5 audio clips. A Flash clip cannot be finalized as a Draft."
     }
   ],
   "decision": {
@@ -236,7 +236,7 @@
     },
     "meta": {
       "title": "Seedance 2.5 AI Video Generator: 30s, 1080p, 4K & Audio",
-      "description": "Create Seedance 2.5 videos up to 4K with text, images or references. Explore a 480p Draft, finish in 1080p or 4K, and use Modify, Extend and generated audio."
+      "description": "Create 4–30 second videos with Seedance 2.5 from text, images, video or audio references. Review a 480p Draft and finish your chosen take in 1080p or 4K."
     }
   },
   "prompting": {
@@ -491,7 +491,7 @@
     }
   },
   "cinematic": {
-    "intro": "Create 4–30-second videos up to 4K from text, images or multimodal references, with optional generated audio. Explore a scene in 480p Draft, then choose a 1080p or 4K final.",
+    "intro": "Seedance 2.5 creates 4–30 seconds of video with optional sound. Start with a prompt, an image or a mix of references. Generate directly in 4K or review a 480p Draft before finishing the take you like in 1080p or 4K.",
     "caption": "Real Seedance 2.5 render",
     "proofLabel": "From first frame to film",
     "examplesLabel": "Explore the shots",
@@ -525,8 +525,8 @@
     "workflows": {
       "eyebrow": "CREATE · EXTEND · MODIFY",
       "title": "Seedance 2.5",
-      "intro": "Create 4–30-second videos up to 4K from text, images or multimodal references, with optional generated audio. Explore a scene in 480p Draft, then choose a 1080p or 4K final.",
-      "note": "Draft and final are separately quoted generations. The final keeps the Draft’s prompt, duration, framing, sound and references. This workflow covers text, images, references, Modify and Extend; a normal 480p render is not a native Draft.",
+      "intro": "Seedance 2.5 creates 4–30 seconds of video with optional sound. Start with a prompt, an image or a mix of references. Generate directly in 4K or review a 480p Draft before finishing the take you like in 1080p or 4K.",
+      "note": "Turn on Draft before generating. You can finish a completed 480p Draft in 1080p or 4K. A standard 480p clip does not have that option. The final render keeps the prompt, duration, framing, audio settings and references. You can use Draft for text, images, references, edits and extensions. The Draft and the final render are billed separately.",
       "action": "Open video workspace",
       "items": [
         {
@@ -600,7 +600,7 @@
       "kind": "draft",
       "eyebrow": "NATIVE DRAFT → FINAL",
       "title": "Save your budget for the right take.",
-      "intro": "Try your ideas in native 480p Draft before paying for a 1080p or 4K final. Refine the direction first, then finalize only the takes you keep.",
+      "intro": "Try several camera angles in Draft mode at 480p. Once you choose a take, open it in your library to finish in 1080p or 4K.",
       "steps": [
         {
           "label": "Create your Draft",
@@ -612,10 +612,10 @@
         },
         {
           "label": "Choose 1080p or 4K",
-          "body": "Review the separate quote and confirm your final. The Draft stays in your library."
+          "body": "Check the price and confirm the final render. Your Draft stays in your library."
         }
       ],
-      "note": "Draft and final are separately quoted generations. The final keeps the Draft’s prompt, duration, framing, sound and references. This workflow covers text, images, references, Modify and Extend; a normal 480p render is not a native Draft. Use Draft to avoid finalizing every trial. Total spend depends on how many Drafts and finals you generate and their current quotes.",
+      "note": "Turn on Draft before generating. You can finish a completed 480p Draft in 1080p or 4K. A standard 480p clip does not have that option. The final render keeps the prompt, duration, framing, audio settings and references. You can use Draft for text, images, references, edits and extensions. The Draft and the final render are billed separately. The total depends on how many takes you draft and finish and the price shown for each.",
       "action": "Open Create · choose Draft",
       "mode": "t2v",
       "source": {
@@ -638,7 +638,7 @@
         "illustration": "Workflow illustration · images made with ImageGen, not Seedance Draft/final outputs.",
         "imageAlt": "An envelope changes hands on a sunlit Mediterranean hotel terrace.",
         "detailsLabel": "What carries over to the final?",
-        "quoteNote": "Draft and final are priced separately. Review each quote before generating.",
+        "quoteNote": "Check the price at each step. The Draft and the final render are billed separately.",
         "selectionLabel": "Choose a camera angle to explore the workflow",
         "selectedLabel": "Selected take",
         "angles": [
@@ -699,7 +699,7 @@
           "proof": {
             "kind": "create",
             "caption": "Illustrated example: a character + a setting, brought into one scene.",
-            "note": "Workflow illustration made with Sunburst; a Seedance 2.5 video demonstration is still to be rendered. Use this direction with your own references. No reference assets are imported automatically.",
+            "note": "These illustrations were made with Sunburst to show how to set up a shot. To try the prompt in Seedance 2.5, add your own references. The example files are not included.",
             "prompt": "Use Image 1 for the fictional adult character and Image 2 for the location. Create a cinematic medium shot of the character walking through the sunlit stone arcade, carrying a paper parcel. Preserve the character’s face, short dark hair and beige coat from Image 1; use the architecture and daylight of Image 2. Track gently beside the character as they look toward the open square, then slow as they stop. Keep the walk readable, with natural fabric movement and consistent screen direction. Sound: footsteps on stone, light city ambience and a soft breeze. No dialogue, music, captions or logos.",
             "labels": [
               "Character reference",
@@ -735,7 +735,7 @@
           "proof": {
             "kind": "modify",
             "caption": "Illustrated wardrobe edit · drag to compare the full frame.",
-            "note": "Workflow illustration made with Sunburst; a Seedance 2.5 video demonstration is still to be rendered. Use this direction with your own references. No reference assets are imported automatically.",
+            "note": "These illustrations were made with Sunburst to show how to set up a shot. To try the prompt in Seedance 2.5, add your own references. The example files are not included.",
             "prompt": "Edit the supplied source video. Change only the ivory coat to deep petrol blue, retaining its cut, fabric texture and movement. Preserve the fictional adult character’s face, hair, black outfit, walking action, camera framing and timing, stone columns, daylight and background. Let the new coat follow the original movement and shadows. Keep the source sound and do not add dialogue, titles or new scene elements. Review face, hands and coat edges throughout the result.",
             "labels": [
               "Source",
@@ -771,7 +771,7 @@
           "proof": {
             "kind": "extend",
             "caption": "Illustrated continuation · assemble the new segment with your source.",
-            "note": "Workflow illustration made with Sunburst; a Seedance 2.5 video demonstration is still to be rendered. Use this direction with your own references. No reference assets are imported automatically.",
+            "note": "These illustrations were made with Sunburst to show how to set up a shot. To try the prompt in Seedance 2.5, add your own references. The example files are not included.",
             "prompt": "Continue after the supplied clip of a skateboarder at a sunlit coastal skatepark. Carry the existing movement into a smooth roll down the transition and toward the open flat. Keep the same character, loose grey shirt, beige trousers, board, daylight, coastal setting and camera direction. Let the camera follow the rider, opening slightly as the action settles. Sound: continuous wheel rumble, a soft concrete scrape and distant sea ambience. No dialogue or music. The first moment of the new segment should connect to the end of the source; do not restart the action.",
             "labels": [
               "Original clip",

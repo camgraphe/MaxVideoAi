@@ -193,6 +193,8 @@ export function CookieBanner() {
     <>
       {isLoginRoute ? <div aria-hidden="true" className="h-[4.5rem] min-[1200px]:hidden" /> : null}
       <div
+        role="region"
+        aria-label={copy.title}
         className={clsx(
           'cookie-consent-overlay pointer-events-auto fixed z-[1100] flex justify-center',
           isLoginRoute

@@ -26,7 +26,7 @@ import {
   getUsecaseChips,
   getUsecaseCriteria,
   resolveAvailableLocales,
-  resolveExamplePreviewPicks,
+  resolveGuideScenes,
   resolveRelatedBestForGuides,
   resolveTopPicks,
   serializeJsonLd,
@@ -101,7 +101,7 @@ export default async function BestForDetailPage(props: { params: Promise<Params>
       locale,
     })
   );
-  const examplePicks = await resolveExamplePreviewPicks(rankedPicks, locale, entry.slug);
+  const { featured: examplePicks, more: relatedFilms } = await resolveGuideScenes(rankedPicks, locale, entry.slug);
   const heroTitle = getBestForDisplayTitle(locale, entry, content?.title);
   const heroDescription = getUsecaseIntroduction(entry.slug, locale) ?? buildBestForHeroDescription(locale, entry, content?.description);
   const chips = getUsecaseChips(locale, entry.slug, criteria);
@@ -125,6 +125,7 @@ export default async function BestForDetailPage(props: { params: Promise<Params>
         criteria={criteria}
         entry={entry}
         examplePicks={examplePicks}
+        relatedFilms={relatedFilms}
         heroDescription={heroDescription}
         heroTitle={heroTitle}
         locale={locale}

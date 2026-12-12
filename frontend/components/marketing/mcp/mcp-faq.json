@@ -55,7 +55,7 @@
       "action": "Consultar la plantilla en n8n."
     },
     "creation": {
-      "question": "¿Puedo añadir sonido o subtítulos a un vídeo?",
+      "question": "¿Puedo añadir sonido o subtítulos a un video?",
       "answer": "Sí. Con el plugin de MaxVideoAI puedes crear una voz en off o efectos de sonido, editar imágenes y pedir a Studio que subtitule un clip de tu biblioteca. En otros clientes MCP, las acciones disponibles dependen de las herramientas que ofrezca la conexión."
     }
   }

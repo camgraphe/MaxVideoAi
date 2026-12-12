@@ -1,0 +1,26 @@
+{
+  "create": {
+    "cover": "https://media.maxvideoai.com/marketing/home-cinema/8b29b3cd394da56608fe31b9f9e1ac4410e69e82f3df26fa0fa319f6dfd14ec5.webp",
+    "poster": "https://media.maxvideoai.com/marketing/home-cinema/e9d9cead8fa7b51ced93e6e453af1c8e01f55930033ef4e7a4e93cee3542402c.webp",
+    "clip": "https://media.maxvideoai.com/marketing/home-cinema/f2480a3a50bfc72fd1c5d5ddaf54185e67bcb5c3d93ebd0948e09c42b8f78f07.mp4"
+  },
+  "edit": {
+    "cover": "https://media.maxvideoai.com/marketing/home-cinema/33c2fc4322c2367d58da1ace5d8b2631386c23cc6046cd3ee12b4b5d79c4efea.webp",
+    "poster": "https://media.maxvideoai.com/marketing/home-cinema/11c6cf322a01c67c515145f5c6a44d062510374a3ffa0afaa849bd78070ab485.webp",
+    "clip": "https://media.maxvideoai.com/marketing/home-cinema/4c30b5aa410a3be6261d0aac9f2efe056dd3ec051a7d8c3d24e6e54d91f3868d.mp4"
+  },
+  "extend": {
+    "cover": "https://media.maxvideoai.com/marketing/home-cinema/3e75b69abc5fa92924ef8ec9c0c3ef8965eb80ae609a80cef5aefadef9163be3.webp",
+    "poster": "https://media.maxvideoai.com/marketing/home-cinema/604862e195e096283c6e5b7e32ae58d4870a6d701976102d31b14ae190e3a872.webp",
+    "clip": "https://media.maxvideoai.com/marketing/home-cinema/18352d2dbcbd9ebf8c4b89880e0181d9f0c8490bc97c22aff22b060fbea90b9d.mp4",
+    "joinFrame": 86,
+    "fps": 24,
+    "addedSeconds": 7
+  },
+  "studio": {
+    "reference": "https://media.maxvideoai.com/marketing/home-cinema/2e5f89290c1584722dfbf8b95a72740ad5a5b4a5940c69226fa2945e65b9d662.webp",
+    "clip": "https://media.maxvideoai.com/marketing/home-cinema/f91e05a89b787c65b19ff9571da819399ba1bca62ec803263ce562e0ae51ed2c.mp4",
+    "seconds": 14
+  },
+  "dialogue": "https://media.maxvideoai.com/marketing/home-cinema/7e64373983e80c377fdab26b228e77a68d800671a34017a20cba4b57e43a0d72.m4a"
+}

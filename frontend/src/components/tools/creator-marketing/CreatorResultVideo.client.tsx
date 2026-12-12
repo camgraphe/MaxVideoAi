@@ -23,7 +23,7 @@ export function CreatorResultVideo({ media, label, locale, priority = false }: {
     video?.webkitEnterFullscreen?.();
   };
   return <div className="creator-result-video">
-    {priority ? <link rel="preload" as="image" href={media.poster} {...{ fetchpriority: 'high' }} /> : null}
+    {priority ? <link rel="preload" as="image" href={media.poster} fetchPriority="high" /> : null}
     <h3>{label}</h3>
     <div className="creator-result-player" ref={player}>
       <video ref={playback.videoRef} src={media.original} poster={media.poster} width={media.width} height={media.height}

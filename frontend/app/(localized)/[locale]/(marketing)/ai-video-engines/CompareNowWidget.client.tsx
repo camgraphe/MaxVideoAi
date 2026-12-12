@@ -15,7 +15,7 @@ type CompareNowWidgetProps = {
   options: SelectOption[];
   defaultLeft: string;
   defaultRight: string;
-  engineMetaBySlug: Record<string, { overall: number | null; strengths: string | null; modes?: string[]; reviewStatus?: 'editorial-estimated' | null }>;
+  engineMetaBySlug: Record<string, { cover?: string; overall: number | null; strengths: string | null; modes?: string[]; reviewStatus?: 'editorial-estimated' | null }>;
   launchScores: BenchmarkLaunchScoreDisplay;
   labels: {
     left: string;
@@ -29,6 +29,7 @@ type CompareNowWidgetProps = {
   };
   className?: string;
   embedded?: boolean;
+  illustrated?: boolean;
 };
 
 function resolveRawLabel(option: SelectOption): string {
@@ -53,6 +54,7 @@ export function CompareNowWidget({
   labels,
   className,
   embedded = false,
+  illustrated = false,
 }: CompareNowWidgetProps) {
   const locale = useLocale() as AppLocale;
   const reviewCopy = getBenchmarkScoreReviewCopy(locale);
@@ -90,12 +92,15 @@ export function CompareNowWidget({
   return <div className={clsx('compare-pair-picker', !embedded && 'compare-pair-standalone', className)}>
     <div className="compare-pair-sides">{sides.map((side, index) => {
       const launch = launchScores[side.value];
-      const score = launch?.value ?? side.meta.overall?.toFixed(1);
+      const score = launch?.value ?? side.meta.overall?.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
       return (
         <div className="compare-pair-side" key={side.key}>
-          <div className="compare-pair-side-label"><span>{side.side}</span><span aria-hidden>{String(index + 1).padStart(2, '0')}</span></div>
-          <h3>{side.label}</h3>
+          {illustrated ? <h2 className="sr-only">{side.side} · {side.label}</h2> : <>
+            <div className="compare-pair-side-label"><span>{side.side}</span><span aria-hidden>{String(index + 1).padStart(2, '0')}</span></div>
+            <h3>{side.label}</h3>
+          </>}
           <CompareEngineFamilySelect options={options} value={side.value} disabledValue={side.other}
+            artwork={illustrated ? { src: side.meta.cover, side: side.side } : undefined}
             searchPlaceholder={labels.searchPlaceholder} noResultsLabel={labels.noResults}
             engineScores={engineScores} engineScoreReviews={engineScoreReviews} engineLaunchScores={launchScores}
             onChange={(next) => { if (next && next !== side.other) side.set(next); }}

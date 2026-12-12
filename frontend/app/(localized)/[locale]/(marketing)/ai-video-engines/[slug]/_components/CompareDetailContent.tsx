@@ -114,6 +114,9 @@ export function CompareDetailContent({
   specRows,
   webPageJsonLd,
 }: CompareDetailContentProps) {
+  const pair = { activeLocale, compareCopy, left, right };
+  const showFilmsFirst = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3'
+    && galleries.left.length > 0 && galleries.right.length > 0;
   const canonicalUrl = publicComparisonUrl(returnPath);
   const comparisonMarkdown = buildComparisonExport({ locale: activeLocale, path: returnPath,
     editorialReviews: launchEditorialReviews.map(review => ({
@@ -131,33 +134,28 @@ export function CompareDetailContent({
       <div className="container-page max-w-[1280px] section">
         <div className="space-y-4 sm:space-y-5">
           <CompareDetailHero
-            activeLocale={activeLocale}
-            compareCopy={compareCopy}
+            {...pair}
             compareHubHref={compareHubHref}
             heroIntroTemplate={heroIntroTemplate}
-            left={left}
             pageOverride={pageOverride}
             prelaunchNotice={prelaunchNotice}
             pricing={{ left: leftPricingDisplay, right: rightPricingDisplay }}
-            right={right}
           />
           <CompareEngineHeroCards
-            activeLocale={activeLocale}
-            compareCopy={compareCopy}
+            {...pair}
             comparisonMetrics={comparisonMetrics}
             engineScoresBySlug={engineScoresBySlug}
             engineScoreReviewsBySlug={engineScoreReviewsBySlug}
             launchEditorialReviews={launchEditorialReviews}
-            left={left}
             leftOverall={leftOverall}
             resolvedLeftOptions={resolvedLeftOptions}
             resolvedRightOptions={resolvedRightOptions}
-            right={right}
             rightOverall={rightOverall}
           />
+          {showFilmsFirst && <CompareModelGalleries locale={activeLocale} left={left} right={right} galleries={galleries} />}
           <CompareCapabilityScoreboard activeLocale={activeLocale} compareCopy={compareCopy} labels={labels}
             left={left} right={right} pageOverride={pageOverride} specRows={specRows} />
-          <CompareModelGalleries locale={activeLocale} left={left} right={right} galleries={galleries} />
+          {!showFilmsFirst && <CompareModelGalleries locale={activeLocale} left={left} right={right} galleries={galleries} />}
           <section className="mx-auto max-w-[940px]">
             <CompareScorecardSection
               leftScoreReview={leftScoreReview}
@@ -193,27 +191,21 @@ export function CompareDetailContent({
               rightPricingDisplay={rightPricingDisplay}
             />
             <CompareSpecsSection
+              {...pair}
               sources={specSources}
-              activeLocale={activeLocale}
-              compareCopy={compareCopy}
               labels={labels}
-              left={left}
               pageOverride={pageOverride}
               pairHasNativeAudio={pairHasNativeAudio}
-              right={right}
               specRows={specRows}
             />
           </section>
           <CompareRelatedSection compareCopy={compareCopy} locale={activeLocale} relatedLinks={relatedLinks} />
           <CompareFaqSection
-            activeLocale={activeLocale}
+            {...pair}
             breadcrumbJsonLd={breadcrumbJsonLd}
-            compareCopy={compareCopy}
             faqItems={faqItems}
             faqJsonLd={faqJsonLd}
-            left={left}
             pageOverride={pageOverride}
-            right={right}
             webPageJsonLd={webPageJsonLd}
           />
 

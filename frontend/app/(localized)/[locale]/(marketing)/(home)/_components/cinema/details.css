@@ -1,0 +1,88 @@
+/* Only defer layout where scroll anchoring keeps the FAQ under the pointer
+   after a jump. Leave the comparison menus free to overlap the next section. */
+@supports (overflow-anchor: auto) {
+  @media screen {
+    .mv-home :is(.mv-studio, .mv-plugin, .mv-toolkit, .mv-motion, .mv-faq),
+    .marketing-site:has(.mv-home) .mv-directory {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 480px;
+    }
+    .marketing-site:has(.mv-home) .mv-directory { contain-intrinsic-block-size: auto 640px }
+  }
+  @media screen and (max-width: 860px) {
+    .mv-home :is(.mv-studio, .mv-plugin, .mv-motion, .mv-faq) { contain-intrinsic-block-size: auto 790px }
+    .mv-home .mv-toolkit { contain-intrinsic-block-size: auto 590px }
+  }
+}
+
+.mv-home .mv-tools { display: grid; grid-template-columns: repeat(8,1fr); list-style: none; padding: 0; gap: 26px 15px; margin: 0 }
+.mv-tools li { min-width: 0 }
+.mv-tools li > :is(a,.mv-guide-launch) { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 13px; font-weight: 580; line-height: 1.28; letter-spacing: -.025em; text-wrap: balance }
+.mv-tools li > a img, .mv-guide-launch > span { object-fit: cover; width: clamp(58px,6.35vw,82px); height: auto; aspect-ratio: 1; border-radius: 24%; box-shadow: 0 3px 9px #0e162a1f; transition: transform .24s cubic-bezier(.16,.76,.35,1.35),box-shadow .3s }
+.mv-tools li > a:is(:hover,:focus-visible) img, .mv-guide-launch:is(:hover,:focus-visible) > span { transform: translateY(-4px) scale(1.09); box-shadow: 0 7px 17px #0e162a29 }
+
+.mv-home .mv-motion { display: grid; grid-template-columns: minmax(0, .87fr) minmax(390px,1.4fr) minmax(0, .87fr); overflow: clip; align-items: stretch }
+.mv-motion figure { min-height: 405px; height: clamp(430px,35vw,600px); position: relative; overflow: hidden; align-self: stretch }
+.mv-motion figure :is(img,video) { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; object-position: center; transition: transform .64s cubic-bezier(.26,.64,.27,1) }
+.mv-motion figure:first-child :is(img,video) { transform: translateX(-8%) }
+.mv-motion figure:last-child :is(img,video) { transform: translateX(8%) }
+.mv-motion[data-playing=true] figure :is(img,video) { transform: translateX(0) }
+.mv-motion figcaption { position: absolute; inset: auto 0 0; padding: 45px 11% 18px; transition: margin .64s cubic-bezier(.26,.64,.27,1); font-size: 12px; font-weight: 590; color: white; text-align: center; background: linear-gradient(transparent,#060d18b3) }
+@media (min-width:761px) {
+  .mv-motion[data-playing=false] figure:first-child figcaption { margin-right: 8% }
+  .mv-motion[data-playing=false] figure:last-child figcaption { margin-left: 8% }
+}
+.mv-motion > div { align-self: center; text-align: center; padding: 36px 6%; margin-inline: auto; max-width: 590px }
+.mv-motion .mv-heading { font-size: clamp(34px,3.55vw,52px) }
+.mv-motion h2 + p { font-size: 16px; max-width: 44ch; color: #474d49; margin: 18px auto 22px; text-wrap: pretty; line-height: 1.62 }
+.mv-motion p a { color: var(--ink); text-decoration: underline; text-underline-offset: .21em; text-decoration-color: #968373 }
+.mv-motion .mv-actions { margin-top: 22px; justify-content: center }
+.mv-motion small { display: block; font-size: 12px; color: #595b57; margin-top: 18px }
+.mv-home .mv-faq { display: grid; gap: 30px; grid-template-columns: minmax(0,.82fr) repeat(2,minmax(0,1.14fr)); align-items: start; padding-bottom: 32px }
+.mv-faq .mv-heading { font-size: clamp(34px,3.25vw,48px); margin-bottom: 12px }
+.mv-faq details { border-top: 1px solid var(--rule) }
+.mv-faq details:last-child { border-bottom: 1px solid var(--rule) }
+.mv-faq summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 72px; padding-block: 15px; font-weight: 610; font-size: 15px; letter-spacing: -.017em; line-height: 1.42 }
+.mv-faq summary::-webkit-details-marker { display: none }
+.mv-faq summary svg { flex: none; transition: transform .26s }
+.mv-faq details[open] summary svg { transform: rotate(180deg) }
+.mv-faq details[open] summary,.mv-faq summary:hover { color: var(--bronze) }
+.mv-faq details[open] > div { animation: mv-enter .22s ease; padding-bottom: 22px }
+.mv-faq details p { font-size: 15px; line-height: 1.68; color: #4a4b47; text-wrap: pretty }
+.mv-faq details .mv-under { display: block; margin-top: 12px; color: var(--bronze); font-size: 13px }
+.mv-credit { font-size: 12px; color: #585e59; grid-column: 1/-1; justify-self: end; padding-block: 10px }
+@media (max-width: 1040px) {
+  .mv-home .mv-tools { grid-template-columns: repeat(4,1fr) }
+  .mv-home .mv-faq { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px }
+  .mv-faq > div:first-child { grid-column: 1/-1 }
+}
+@media (max-width: 760px) {
+  .mv-home .mv-motion { grid-template-columns: 1fr 1fr; gap: 2px }
+  .mv-motion > div { grid-row: 1; grid-column: 1/-1 }
+  .mv-motion figure { height: auto; min-height: auto; aspect-ratio: 3/4 }
+  .mv-motion figure:is(:first-child,:last-child) :is(img,video) { transform: none }
+  .mv-motion figcaption { padding: 30px 6px 12px; font-size: 11px }
+  .mv-home .mv-faq { grid-template-columns: minmax(0,1fr); gap: 0 }
+  .mv-faq summary { min-height: 60px }
+  .mv-faq > div:nth-child(2) details:last-child { border-bottom: 0 }
+  .mv-faq .mv-credit { margin-top: 14px }
+  .mv-faq > div:first-child { margin-bottom: 14px }
+}
+@media (max-width: 540px) {
+  .mv-home .mv-tools { grid-template-columns: repeat(4,1fr); gap: 20px 6px }
+  .mv-tools li > a img, .mv-guide-launch > span { width: clamp(52px,15vw,72px) }
+  .mv-tools li > :is(a,.mv-guide-launch) { font-size: 11.5px }
+
+}
+
+.mv-guide-launch { width:100%; color:var(--ink) }
+.mv-guide-launch > span {
+  position:relative; display:grid; place-items:center; color:#fff8e6; overflow:hidden;
+  background:linear-gradient(125deg,#56725d,#263e35 60%,#13241d);
+  border:1px solid #253e35; box-shadow:inset 0 1px #ffffff42,0 3px 9px #0e162a1f;
+}
+.mv-guide-launch > span::before { content:""; position:absolute; inset:0 auto 0 11%; width:4%; background:linear-gradient(90deg,#030d0855,#ffd69633) }
+.mv-guide-launch > span::after { content:""; position:absolute; top:0; right:22%; width:10%; height:24%; background:#efbf79; clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%) }
+.mv-guide-launch svg { width:51%; height:51%; transform:translate(6%,7%) }
+.mv-motion .mv-motion-primary { gap:6px 21px }
+.mv-motion .mv-motion-primary + .mv-actions { margin-top:12px; font-size:14px }

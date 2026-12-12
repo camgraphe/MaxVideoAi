@@ -286,7 +286,7 @@
   "publicCopy": {
     "fr": "Sur huit films et cinq modes, le respect du prompt, le mouvement et la cohérence donnent une moyenne de 8,3/10. La note de lancement tient aussi compte du prix par vidéo. Lors de nos essais, les deux scènes de 12 s générées à partir de texte ont pris environ 2 min 34 s chacune. La retouche de même durée a pris 7 min 03 s. La note de lisibilité vient de l’essai de Clipia.",
     "en": "Across eight films and five modes, prompt adherence, motion and consistency average 8.3/10. Our launch grade also considers the price per video. In testing, each of our two 12-second text-to-video scenes took about 2 min 34 s to arrive. The 12-second edit took 7 min 03 s. Text legibility draws on Clipia’s test.",
-    "es": "En ocho vídeos y cinco modos, la fidelidad al prompt, el movimiento y la coherencia promedian 8,3/10. La nota de lanzamiento también tiene en cuenta el precio por vídeo. En las pruebas, las dos escenas de texto a vídeo de 12 s tardaron unos 2 min 34 s cada una. La edición de 12 s tardó 7 min 03 s. La legibilidad se basa en la prueba de Clipia."
+    "es": "En ocho videos y cinco modos, la fidelidad al prompt, el movimiento y la coherencia promedian 8,3/10. La nota de lanzamiento también tiene en cuenta el precio por video. En las pruebas, las dos escenas de texto a video de 12 s tardaron unos 2 min 34 s cada una. La edición de 12 s tardó 7 min 03 s. La legibilidad se basa en la prueba de Clipia."
   },
   "limitations": [
     "The sample is editorial and uneven across modes. It does not use a fixed comparison prompt pack.",

@@ -26,6 +26,13 @@ The September 2026 GSC review retains Omni/Veo and established Seedance/Veo
 comparisons that already attract search/AI impressions. New models do not justify
 dropping useful older comparison pages from discovery.
 
+The cinema review adds the public workflow, Studio and Milo entry points, guides
+for specific uses, and the French and Spanish home, gallery and comparison hubs.
+Keep these links aligned with their localized canonical addresses. An entry in
+`llms.txt` describes a public resource. It changes neither crawler permissions
+nor sitemap eligibility. Test that prior destinations remain present and check
+the responses and canonical addresses of new links before release.
+
 Model and locale sitemaps use a one-hour shared-cache lifetime plus at most one
 day of stale-while-revalidate, aligned with llms.txt. They are build-time outputs,
 so catalog changes still require deployment. Inspect live index/child `lastmod`

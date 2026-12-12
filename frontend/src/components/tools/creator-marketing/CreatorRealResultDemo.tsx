@@ -9,7 +9,9 @@ import media from './creator-results.json';
 type ResultTool = 'product-photo-editor' | 'product-video-editor' | 'motion-transfer';
 
 /** Three actual input/output stories, each shown once in its own composition. */
-export function CreatorRealResultDemo({ id, locale }: { id: ResultTool; locale: AppLocale }) {
+export function CreatorRealResultDemo({ id, locale, pairedMotionInputs = false }: {
+  id: ResultTool; locale: AppLocale; pairedMotionInputs?: boolean;
+}) {
   const copy = creatorResultCopy(locale);
   if (id === 'product-photo-editor') return <div className="creator-photo-result">
     <header className="creator-result-heading"><h2>{copy.photo.title}</h2><p>{copy.photo.intro}</p></header>
@@ -30,8 +32,16 @@ export function CreatorRealResultDemo({ id, locale }: { id: ResultTool; locale: 
   </div>;
   return <div className="creator-motion-result">
     <header className="creator-result-heading"><h3>{copy.motion.title}</h3><p>{copy.motion.intro}</p></header>
-    <div className="creator-motion-sources">
-      <figure className="creator-motion-character"><figcaption>{copy.motion.character}</figcaption><CreatorResultImage media={media.motion.character} alt={copy.motion.character} priority sizes="(max-width: 760px) 75vw, 22vw" /></figure>
+    <div className="creator-motion-sources" data-paired={pairedMotionInputs || undefined}>
+      <figure className="creator-motion-character">
+        <figcaption>{copy.motion.character}</figcaption>
+        <CreatorResultImage
+          media={media.motion.character}
+          alt={copy.motion.character}
+          priority
+          sizes={pairedMotionInputs ? '(max-width: 760px) calc(50vw - 28px), 22vw' : '(max-width: 760px) 75vw, 22vw'}
+        />
+      </figure>
       <CreatorResultVideo media={media.motion.reference} label={copy.motion.performance} locale={locale} />
       <div className="creator-motion-generated"><CreatorResultVideo media={media.motion.result} label={copy.motion.result} locale={locale} /></div>
     </div>

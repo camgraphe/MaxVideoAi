@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -70,6 +71,11 @@ test('native contact submits return a GET with the visible result in EN/FR/ES; J
    const html=await renderPage(fixture.module,locale,Object.fromEntries(location.searchParams));
    assert.ok(html.includes(failure?'--error-bg':'--success-bg'), `${locale} must render its result`);
    assert.ok(!html.includes(failure?'--success-bg':'--error-bg'));
+   const view = JSDOM.fragment(html);
+   const answers = [...view.querySelectorAll('dd')];
+   assert.deepEqual(answers.map(answer => answer.querySelectorAll('a').length), [0, 0, 1]);
+   assert.equal(view.querySelector('.contact-faq dd a')?.getAttribute('href'), view.querySelector('.contact-status a')?.getAttribute('href'));
+   assert.ok(view.querySelector(failure ? '[role="alert"]' : '[role="status"]'));
    const metadata=await fixture.module.generateMetadata({params:Promise.resolve({locale})});
    assert.ok(!String(metadata.alternates.canonical).includes('?'));
    const json=await fixture.module.POST(new NextRequest(origin+'/api/contact',{method:'POST',headers:{accept:'application/json'},body}));

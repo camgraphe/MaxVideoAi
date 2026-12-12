@@ -7,8 +7,8 @@ authorId: "maxvideoai"
 image: "/og/brand-2026-09-25.png"
 keywords:
   - "plugin MaxVideoAI"
-  - "plugin de vídeo con IA para ChatGPT"
-  - "conector de vídeo para Claude"
+  - "plugin de video con IA para ChatGPT"
+  - "conector de video para Claude"
   - "MCP MaxVideoAI"
   - "MCP Codex"
 slug: "mcp"
@@ -88,30 +88,30 @@ La calidad no es una caja «económico/equilibrado/premium». En proyectos con v
 
 Especifica duración, resolución, formato y audio cuando el modelo los admita; compara precios solo con los mismos ajustes.
 
-Ejemplo de precio: un clip Veo 3.1 de texto a vídeo, 8 segundos, 720p, 9:16, `audio: false`. Prepara solo el precio, sin confirmar la generación.
+Ejemplo de precio: un clip Veo 3.1 de texto a video, 8 segundos, 720p, 9:16, `audio: false`. Prepara solo el precio, sin confirmar la generación.
 
 ## Herramientas
 
 | Herramienta | Función | ¿Escribe o gasta? |
 | --- | --- | --- |
 | `get_account_status` | Leer conexión, saldo, prueba, límites y destinos seguros de cuenta. | No. |
-| `list_models` | Encontrar modelos de imagen y vídeo ejecutables por modo y necesidad. | No. |
+| `list_models` | Encontrar modelos de imagen y video ejecutables por modo y necesidad. | No. |
 | `get_model_details` | Leer ajustes, funciones de referencias, límites, evidencia y datos de precio de un modelo. | No. |
 | `recommend_models` | Relacionar el brief con una lista corta de modelos y explicar diferencias. | No. |
 | `calculate_project_budget` | Comparar de una a cuatro propuestas completas con precios actuales. | No. Una estimación no es una cotización. |
-| `list_media` | Listar imágenes, vídeos o audios privados listos de la cuenta. | No. |
+| `list_media` | Listar imágenes, videos o audios privados listos de la cuenta. | No. |
 | `create_reference_upload_link` | Crear un paso privado y temporal de MaxVideoAI para subir un archivo. | Crea un paso, nunca un trabajo del proveedor. |
 | `import_reference_files` | Importar hasta ocho adjuntos o resultados generados autorizados por el usuario en la biblioteca privada. | Guarda medios privados; nunca inicia una generación. |
 | `prepare_generation` | Validar modelo, ajustes, referencias, propiedad y saldo; devolver un precio exacto temporal. | Sin cobro ni generación. |
 | `confirm_generation` | Aprobar una cotización exacta y enviar su trabajo de manera idempotente. | Sí, solo tras aprobación explícita. |
 | `get_generation_status` | Leer progreso, resultado, fallo y reembolso de un trabajo. | No. |
 | `list_recent_generations` | Recuperar trabajos recientes sin crear duplicados. | No. |
-| `present_generation` | Mostrar una imagen terminada o un vídeo reproducible dentro de clientes compatibles. | No. El enlace y la biblioteca son la alternativa. |
+| `present_generation` | Mostrar una imagen terminada o un video reproducible dentro de clientes compatibles. | No. El enlace y la biblioteca son la alternativa. |
 | `create_topup_link` | Abrir una recarga segura de créditos MaxVideoAI por el importe necesario. | Disponible en conexiones MCP personalizadas compatibles. Con el plugin del directorio, recarga en el sitio de MaxVideoAI. |
 
 Los flags de publicación de producción deciden qué herramientas con escritura se exponen. La respuesta `tools/list` del cliente es la fuente autorizada.
 
-## [Referencias de imagen, vídeo y audio](#reference)
+## [Referencias de imagen, video y audio](#reference)
 
 El asistente puede imaginar, crear o elegir referencias. MaxVideoAI acepta y guarda los medios sin quitar libertad creativa a ChatGPT, Claude o Codex.
 
@@ -121,7 +121,7 @@ Si el host no expone archivos, llama a `create_reference_upload_link` con `image
 
 Llama siempre a `get_model_details` para el modo elegido. Devuelve tipos, funciones, orden, cantidades, formatos, tamaños y duraciones aceptadas. Nunca copies reglas de otro modelo. Las URL privadas y los `assetId` estables permanecen dentro de la cuenta.
 
-Seedance 2.5 funciona mediante su ruta ModelArk para texto a vídeo, imagen a vídeo, referencias a vídeo y extensión. El vídeo a vídeo directo que depende de BytePlus LAS no se expone mientras no exista acceso a LAS; esa limitación no desactiva los modos Seedance 2.5 compatibles.
+Seedance 2.5 funciona mediante su ruta ModelArk para texto a video, imagen a video, referencias a video y extensión. El video a video directo que depende de BytePlus LAS no se expone mientras no exista acceso a LAS; esa limitación no desactiva los modos Seedance 2.5 compatibles.
 
 ## [Presupuesto, precio exacto y aprobación](#approve)
 
@@ -140,9 +140,9 @@ El plugin, los consejos y los presupuestos no requieren una suscripción adicion
 
 ## [Trabajos, biblioteca, fallos y reintentos](#recover)
 
-Un trabajo aceptado todavía no está terminado. Usa `get_generation_status` para uno conocido o `list_recent_generations` para recuperarlo. Cuando termine, `present_generation` puede integrar la imagen o el vídeo reproducible en un cliente compatible con MCP Apps. En los demás clientes, el enlace del resultado y la biblioteca MaxVideoAI siguen siendo la alternativa universal. No vuelvas a enviar una generación pagada por un simple timeout.
+Un trabajo aceptado todavía no está terminado. Usa `get_generation_status` para uno conocido o `list_recent_generations` para recuperarlo. Cuando termine, `present_generation` puede integrar la imagen o el video reproducible en un cliente compatible con MCP Apps. En los demás clientes, el enlace del resultado y la biblioteca MaxVideoAI siguen siendo la alternativa universal. No vuelvas a enviar una generación pagada por un simple timeout.
 
-Las imágenes y vídeos correctos se guardan en la misma biblioteca privada MaxVideoAI del sitio. Usa únicamente el destino de resultado, workspace o biblioteca devuelto por MaxVideoAI.
+Las imágenes y videos correctos se guardan en la misma biblioteca privada MaxVideoAI del sitio. Usa únicamente el destino de resultado, workspace o biblioteca devuelto por MaxVideoAI.
 
 Ante un fallo técnico definitivo, explica el estado de fallo y reembolso. No reintentes automáticamente. Un nuevo intento creativo es de pago y exige una cotización y aprobación nuevas.
 

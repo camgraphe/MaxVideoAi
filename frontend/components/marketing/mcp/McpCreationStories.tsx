@@ -27,5 +27,5 @@ export function McpCreationStories({ locale }: { locale: AppLocale }) {
 
 export function McpCreationHostBridge({ locale }: { locale: AppLocale }) {
   const copy = getCreationStoriesCopy(locale);
-  return <aside data-creation-host-scope className="mcp-section"><div className="container-page"><p>{copy.bridge}</p><a className="mcp-text-link" href={`${locale === 'en' ? '' : `/${locale}`}/mcp#creative-examples`}>{copy.bridgeLink} →</a></div></aside>;
+  return <div data-creation-host-scope className="mcp-section"><div className="container-page"><p>{copy.bridge}</p><a className="mcp-text-link" href={`${locale === 'en' ? '' : `/${locale}`}/mcp#creative-examples`}>{copy.bridgeLink} →</a></div></div>;
 }

@@ -3,12 +3,12 @@
   "versionLabel": "2.5 Flash",
   "seo": {
     "title": "Seedance 2.5 Flash AI Video Generator & Editing | MaxVideoAI",
-    "description": "Create 4–30 second videos with Seedance 2.5 Flash. Explore 480p/720p, audio, references, video editing and extension. Get prompt help from Milo and review your price."
+    "description": "Generate or edit 4–30 second videos in 480p or 720p with Seedance 2.5 Flash. Use an image, video or audio reference and refine your prompt with Milo."
   },
-  "overview": "Create 4–30 second videos from text, a first frame or references, in 480p or 720p with optional generated audio. Shape the action in Create, change an existing clip with Modify, or continue it with Extend.",
+  "overview": "Seedance 2.5 Flash makes 4–30 second clips at 480p or 720p, with optional sound. Start with a prompt, an opening image or references. You can also edit a clip or add a new scene before or after it.",
   "hero": {
     "title": "Seedance 2.5 Flash — cinematic ideas, ready to explore",
-    "intro": "Create 4–30 second videos from text, a first frame or references, in 480p or 720p with optional generated audio. Shape the action in Create, change an existing clip with Modify, or continue it with Extend.",
+    "intro": "Seedance 2.5 Flash makes 4–30 second clips at 480p or 720p, with optional sound. Start with a prompt, an opening image or references. You can also edit a clip or add a new scene before or after it.",
     "badge": "480p / 720p · 4–30 s",
     "ctaPrimary": {
       "label": "Create with Flash",
@@ -81,7 +81,7 @@
     },
     {
       "q": "What image, video and audio references can I use?",
-      "a": "Flash accepts up to 10 images, 5 videos and 5 audio clips, subject to the selected mode. Images can guide the subject or setting; videos can guide movement and framing; audio can guide the sound. Reference videos share a 30-second total limit. Audio-only references are supported. Outputs are available as MP4 or MOV."
+      "a": "In References mode, Seedance 2.5 Flash accepts up to 10 images, 5 videos and 5 audio clips. The videos can total 30 seconds and the audio clips another 30. You can use an audio file as your only reference. Choose MP4 or MOV for the result."
     },
     {
       "q": "Can Seedance 2.5 Flash generate sound?",
@@ -89,11 +89,11 @@
     },
     {
       "q": "What is the difference between Modify and Extend?",
-      "a": "Modify asks for a change inside a source video and follows its aspect ratio and approximate duration. Extend asks for a continuation before or after a source clip. Choose the source excerpt and describe the change or continuation explicitly; check movement, identity and sound in the result."
+      "a": "Use Modify to change part of a clip, such as the color of a coat. The result keeps the aspect ratio and roughly matches the original length. Use Extend to generate a new segment before or after the clip. Check how the action and sound line up at the cut."
     },
     {
       "q": "How is Flash different from standard Seedance 2.5?",
-      "a": "In MaxVideoAI, Flash offers 480p or 720p. Standard Seedance 2.5 also offers 1080p and 4K and a native Draft-to-final workflow with different reference limits. A normal Flash generation is not a finalizable Draft. Compare the settings and current quotes for the version you need."
+      "a": "Use Flash for 4–30 second videos at 480p or 720p. To finish a 480p Draft in 1080p or 4K, start in Draft mode with Seedance 2.5. Flash clips cannot be finalized through that mode."
     },
     {
       "q": "How much does Seedance 2.5 Flash cost?",
@@ -105,7 +105,7 @@
     },
     {
       "q": "Which examples are real Seedance 2.5 Flash videos?",
-      "a": "The drummer, ballet source/result, wardrobe source/edit, diner dialogue and orbital scene were generated with Seedance 2.5 Flash. The red-coat character reference was made with Seedream 5.5. Extend remains an illustrated timeline; the hero and gallery preview are still images. Each real demonstration includes its submitted prompt. Reference acceptance and output quality can vary."
+      "a": "Seedance 2.5 Flash generated the drummer, the ballet sequence, the wardrobe edit, the diner conversation and the orbital scene. The red coat reference image came from Seedream 5.5. The extension example is an illustrated timeline, and the opening and gallery previews are still images."
     }
   ],
   "decision": {
@@ -117,7 +117,7 @@
       "subtitleHighlights": [
         "Direct the action."
       ],
-      "paragraph": "Start with text, an opening image or a reference brief. Shape the action and camera, choose the duration and sound, then use the current quote to plan your next variation.",
+      "paragraph": "Describe the action and the camera move. Add a first frame or a reference, then set the duration and choose whether to generate sound. Check the price before each variation.",
       "primaryCta": {
         "label": "Create with Flash",
         "href": "/app?engine=seedance-2-5-flash"
@@ -213,7 +213,7 @@
     },
     "meta": {
       "title": "Seedance 2.5 Flash AI Video Generator & Editing | MaxVideoAI",
-      "description": "Create 4–30 second videos with Seedance 2.5 Flash. Explore 480p/720p, audio, references, video editing and extension. Get prompt help from Milo and review your price."
+      "description": "Generate or edit 4–30 second videos in 480p or 720p with Seedance 2.5 Flash. Use an image, video or audio reference and refine your prompt with Milo."
     }
   },
   "prompting": {
@@ -379,8 +379,8 @@
           "layout": "feature",
           "eyebrow": "Create · text, images & references",
           "title": "Start with a spark. Give it motion.",
-          "body": "Turn a prompt into a new shot, animate a first frame or guide the scene with references. Use images for the subject and setting, video for movement, and audio for the sound you want to follow.",
-          "note": "Audio-only references are supported. Reference videos share a 30-second total budget.",
+          "body": "Describe a new shot, animate a photo or combine references. Try a portrait for the character, a clip for the camera move and an audio cue for the timing.",
+          "note": "You can use an audio file as your only reference. Reference videos can total up to 30 seconds.",
           "assetIds": [
             "after-the-beat"
           ]
@@ -474,7 +474,7 @@
     }
   },
   "cinematic": {
-    "intro": "Create 4–30 second videos from text, a first frame or references, in 480p or 720p with optional generated audio. Shape the action in Create, change an existing clip with Modify, or continue it with Extend.",
+    "intro": "Seedance 2.5 Flash makes 4–30 second clips at 480p or 720p, with optional sound. Start with a prompt, an opening image or references. You can also edit a clip or add a new scene before or after it.",
     "caption": "Seedance 2.5 Flash · Text to video · 720p",
     "proofLabel": "From first frame to film",
     "examplesLabel": "Explore the shots",
@@ -547,7 +547,7 @@
           "focus": {
             "eyebrow": "CREATE FOCUS · MOTION CONTROL",
             "title": "Borrow the move. Make it yours.",
-            "body": "Give the movement a new character and a new setting. Here, a ballet filmed in a studio guides a woman in a red coat through the same sequence in a sunlit street. Her reference image was created with Seedream 5.5.",
+            "body": "The dancer in the studio sets the steps. In the new scene, a woman in a red coat dances the same sequence on a sunny street. Her portrait was created with Seedream 5.5.",
             "referenceLabel": "Video 1 · Ballet in the studio",
             "referenceSteps": [
               "Port de bras",
@@ -597,7 +597,7 @@
             }
           ],
           "proofLabel": "Seedance 2.5 Flash · 720p · Original + video edit",
-          "proofNote": "Actual video-to-video edit. Source: 6.04s; result: 5.71s. The comparison plays both unchanged originals at native speed and stops at the shorter end. Inspect the face, buttons and fabric as well as the colour. Use your own source video in Modify; the prompt alone does not attach this example.",
+          "proofNote": "The original lasts 6.04 seconds and the edit lasts 5.71 seconds. Both play at their original speed until the shorter clip ends. Check the face, buttons and fabric as the coat changes color. To reuse the prompt, add your own video in Modify.",
           "promptSummary": "Change the ivory coat to deep petrol blue. Keep the same scene and movement."
         },
         {
@@ -634,7 +634,7 @@
             "continuation": "Extend",
             "note": "Illustrated workflow · source + new segment. Assemble the clips in your edit."
           },
-          "proofNote": "An illustrated extension workflow. Add your source video, describe the continuation and review its quote. Inspect the generated segment before assembling it with your original clip."
+          "proofNote": "This illustration shows how an extension works. Add your clip, describe what happens next and check the price. Watch the new segment before joining it to your original."
         }
       ],
       "conceptLabel": "Concept frames · video demonstrations to come",

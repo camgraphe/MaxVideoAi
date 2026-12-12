@@ -16,7 +16,7 @@
       "subtitleHighlights": [
         "From the first gesture to the final line."
       ],
-      "paragraph": "Direct the shots and sounds of a 4–30 second scene. MAGI-2 generates 1080p video from your script, reference images or a clip you want to edit.",
+      "paragraph": "MAGI-2 creates 4–30 seconds of 1080p video with optional native sound. Describe the action and what the audience should hear, add reference images or edit a clip you already have.",
       "primaryCta": {
         "label": "Create with MAGI-2",
         "href": "/app?engine=magi-2"
@@ -72,7 +72,7 @@
     "decisionCards": [
       {
         "title": "Best fit",
-        "body": "Direct the shots and sounds of a 4–30 second scene. MAGI-2 generates 1080p video from your script, reference images or a clip you want to edit.",
+        "body": "MAGI-2 creates 4–30 seconds of 1080p video with optional native sound. Describe the action and what the audience should hear, add reference images or edit a clip you already have.",
         "cta": {
           "label": "Create with MAGI-2",
           "href": "/app?engine=magi-2"
@@ -130,7 +130,7 @@
     "overviewLabel": "Overview",
     "detailsLabel": "Specifications",
     "promptingLabel": "Prompt Lab",
-    "intro": "Direct the shots and sounds of a 4–30 second scene. MAGI-2 generates 1080p video from your script, reference images or a clip you want to edit.",
+    "intro": "MAGI-2 creates 4–30 seconds of 1080p video with optional native sound. Describe the action and what the audience should hear, add reference images or edit a clip you already have.",
     "caption": "The harbour bell · Set study",
     "proofLabel": "Scene direction",
     "examplesLabel": "Explore the modes",
@@ -389,11 +389,11 @@
       "models": [
         {
           "slug": "happywan",
-          "reason": "For a 31–45 second shot or a first pass at 480p."
+          "reason": "Choose HappyWan if your shot runs longer than 30 seconds, up to 45 seconds, or you want to test it at 480p."
         },
         {
           "slug": "seedance-2-5",
-          "reason": "To test the cut in a 480p Draft before finishing in 1080p or 4K."
+          "reason": "Use Seedance 2.5 to review the sequence as a 480p Draft and finish the selected take in 1080p or 4K."
         }
       ]
     },
@@ -641,7 +641,7 @@
   "faqs": [
     {
       "question": "How many shots can I ask MAGI-2 for in 30 seconds?",
-      "answer": "In Create, set a duration of 4 to 30 whole seconds. Describe the cuts in the prompt. For five shots, give actions and reactions more time and fit the inserts between them. Check the actual cuts in the render."
+      "answer": "You set the duration in whole seconds from 4 to 30. Describe the shots and cuts in the prompt. For a 30-second scene, try five shots of 6, 3, 8, 3 and 10 seconds. Use the short shots for details and the longer ones for reactions. Check where the cuts actually fall."
     },
     {
       "question": "Can I animate a single image?",
@@ -649,7 +649,7 @@
     },
     {
       "question": "Can I mix photos, video and sound?",
-      "answer": "Choose References to combine up to 10 images, 5 videos and 5 audio files. Videos share a 30-second allowance and audio files have a separate 30 seconds. Two videos lasting 18 and 12 seconds still leave the full audio allowance."
+      "answer": "In References mode, MAGI-2 accepts up to 10 images, 5 videos and 5 audio files. Videos can total 30 seconds and audio another 30. For example, two videos lasting 18 and 12 seconds still leave 30 seconds for audio."
     },
     {
       "question": "When should I use Video Edit instead of References?",

@@ -2,18 +2,17 @@ import type { BestForCtaCopy, HubCopy } from './ai-video-engines-copy-types';
 
 export const EN_HUB_COPY: HubCopy = {
     hero: {
-      eyebrow: 'Compare engines',
+      eyebrow: 'Video model scorecards',
       title: 'Compare AI video engines',
-      intro:
-        'Pick any two engines and open a side-by-side comparison in one click. Use this hub to scan popular matchups, filter by key limits, and validate pricing before you generate. It covers text-to-video, image-to-video, and video-to-video engines, then routes you to the right fit for your shot.',
+      intro: 'Choose two models. Watch their clips, check which inputs they accept and compare prices for the shot you have in mind.',
       compareNow: {
         left: 'Engine A',
         right: 'Engine B',
         compare: 'Compare engines',
-        searchPlaceholder: 'Search engine...',
+        searchPlaceholder: 'Search for a model…',
         noResults: 'No results',
         strengthsLabel: 'Strengths',
-        strengthsFallback: 'General purpose video',
+        strengthsFallback: 'General-purpose video',
         modeLabels: {
           extend: 'Extend',
           retake: 'Retake',
@@ -25,22 +24,22 @@ export const EN_HUB_COPY: HubCopy = {
     },
     sections: {
       popularTitle: 'Popular comparisons',
-      popularIntro: 'A balanced shortlist of frequently requested matchups across the main engine families.',
+      popularIntro: 'Pick the pair you want to test, then look at motion, detail and how closely each model follows the prompt.',
       useCasesTitle: 'Compare by use case',
-      useCasesIntro: 'Pick a goal and open one of the recommended matchups.',
+      useCasesIntro: 'Choose what you want to make to see which models to compare.',
       enginesTitle: 'Pick an engine to compare',
-      enginesIntro: 'Compare-focused specs only. Full model guidance stays on each model page.',
+      enginesIntro: 'See what each model accepts and which output settings you can choose.',
       enginesToggle: 'Show engine catalog ({count})',
       enginesToggleHintClosed: 'Click to expand',
       enginesToggleHintOpen: 'Click to collapse',
       allComparisonsTitle: 'All comparisons',
       allComparisonsIntro:
-        'Browse strategic matchups first, then search the full canonical catalog. Need policy details? Read our compliance notes.',
+        'Browse the featured comparisons or search by model name.',
       faqTitle: 'AI video engine comparison FAQ',
       complianceLabel: 'Read compliance details',
       quickStartLabel: 'Quick start',
       prelaunchSpotlightLabel: 'Pre-launch spotlight',
-      useCasesFallback: 'Interactive chips refine recommendations instantly. All links remain crawlable and available in plain HTML.',
+      useCasesFallback: 'Choose a use case to find comparisons for your project.',
     },
     tagLabels: {
       audio: 'Audio',
@@ -116,7 +115,7 @@ export const EN_HUB_COPY: HubCopy = {
       },
       ctas: {
         model: 'Model page',
-        compare: 'Compare vs',
+        compare: 'Compare with',
       },
       empty: 'No engines match these filters.',
     },
@@ -127,30 +126,30 @@ export const EN_HUB_COPY: HubCopy = {
     },
     faq: [
       {
-        question: 'How do I compare two AI video engines quickly?',
-        answer:
-          'Use the Compare Now widget at the top of the page, choose Engine A and Engine B, then click Compare to open the canonical matchup page. Use the same prompt (or simple text prompt) across both AI models to compare motion consistency and prompt fidelity before you generate.',
+        question: 'How do I compare two AI video generators?',
+        answer: 'Select a model on each side and open the comparison. Check the supported inputs, clip length and prices. Watch an example from each model to see how it handles motion and detail.',
       },
       {
-        question: 'Why do some comparisons show different strengths?',
-        answer:
-          'Each model trades off speed, prompt fidelity, motion realism, duration, and audio support differently. The best choice depends on the specific shot and deadline. These tradeoffs are why comparing the AI video model before you generate videos saves time and cost.',
+        question: 'Do the example videos use the same prompt?',
+        answer: 'Each gallery shows work made with that model. The clips can use different prompts, so use them to explore the look. For a closer test, use the same prompt, reference and output settings in both models.',
       },
       {
-        question: 'Can I compare text-to-video and image-to-video engines together?',
-        answer:
-          'Yes. The hub includes mixed-mode matchups so you can compare engines that prioritize text prompts, image inputs, or both. Yes - you can also include video-to-video engines when available.',
+        question: 'Can I compare text-to-video, image-to-video and video-to-video models?',
+        answer: 'Yes. Check the input modes first. A model that animates a photo may not accept an existing clip. If you want to edit footage, look for video-to-video support.',
       },
       {
-        question: 'How should I choose between two close engines?',
-        answer:
-          'Start with the use case chips, then validate with a direct side-by-side test. For tie-breaks, run the same simple text prompt (or reference image) and prioritize prompt fidelity, motion consistency, and turnaround speed for your delivery format.',
+        question: 'Should I use Seedance 2.5 or Kling 4.0 for a scene with several shots?',
+        answer: 'Choose Kling 4.0 to give each shot its own prompt and duration. Choose Seedance 2.5 to review the sequence as a 480p Draft, then finish the take you like in 1080p or 4K. Both models can generate up to 30 seconds.',
+      },
+      {
+        question: 'What if two models have similar scores?',
+        answer: 'Decide what needs to stay consistent in your shot. For dialogue, watch the mouth and listen to the voice. For a product, check the logo and edges during camera moves. Compare the price for the same duration and resolution.',
       },
     ],
   };
 
 export const EN_BEST_FOR_CTA: BestForCtaCopy = {
-    title: 'Need a recommendation instead of a matchup?',
-    body: 'Open the Best-for guides for use-case rankings across cinematics, references, ads, UGC, 4K, and multi-shot sequences.',
-    label: 'Browse Best-for guides',
+    title: 'Find a model for your shot',
+    body: 'Start with a reference photo, a product shot or a sequence of scenes. Each guide includes a prompt you can try.',
+    label: 'Browse guides by use case',
   };

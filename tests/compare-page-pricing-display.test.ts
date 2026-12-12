@@ -5,7 +5,7 @@ import { computeMarketingPricePoints } from '../frontend/src/lib/pricing-marketi
 import { CATALOG_BY_SLUG, PRICING_ENGINES } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-config.ts';
 import { formatSpeedChip } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-engine-formatting.ts';
 import { resolvePricingDisplay } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-pricing.ts';
-import { formatCompareReferencePrice } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-pricing-copy.ts';
+import { comparePriceLines, formatCompareReferencePrice } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-pricing-copy.ts';
 import type { ComparePricingDisplay } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/[slug]/_lib/compare-page-types.ts';
 
 test('the comparison intro uses the 720p customer quote for both models at the same settings', () => {
@@ -22,6 +22,10 @@ test('the comparison intro uses the 720p customer quote for both models at the s
   const happywan = { name: 'HappyWan', pricing: display('happywan', '$0.90') };
   const seedance = { name: 'Seedance 2.5', pricing: display('seedance-2-5', '$2.42') };
 
+  assert.match(formatCompareReferencePrice(happywan, seedance, 'es') ?? '', /^Un video de 5 s .*720p.*\$0\.90.*\$2\.42/);
+  const spanish = comparePriceLines(happywan.pricing, 'es');
+  assert.equal(spanish[0], 'Texto a video · 5 s · 16:9 · audio activado');
+  assert.equal(spanish[2], '720p: $0.90 por video ($0.20/s)');
   assert.match(formatCompareReferencePrice(happywan, seedance) ?? '', /On MaxVideoAI.*5-second 720p.*\$0\.90 with HappyWan and \$2\.42 with Seedance 2\.5/);
   assert.match(formatCompareReferencePrice(seedance, happywan) ?? '', /\$2\.42 with Seedance 2\.5 and \$0\.90 with HappyWan/);
   assert.equal(formatCompareReferencePrice(happywan, { ...seedance, pricing: { ...seedance.pricing, priceRows: [] } }), null);

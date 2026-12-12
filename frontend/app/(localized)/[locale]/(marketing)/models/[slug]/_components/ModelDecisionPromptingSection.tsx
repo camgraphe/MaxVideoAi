@@ -53,7 +53,7 @@ export function ModelDecisionPromptingSection({
             </div>
           ) : null}
           {viewModel.section.guide ? (
-            <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
+            <p className="mt-3 text-xs leading-5 text-slate-600 dark:text-slate-300">
               <span>{ui.source}</span>
               <a
                 href={viewModel.section.guide.href}

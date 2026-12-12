@@ -77,7 +77,7 @@ test('ai video engines hub exposes SERP-focused metadata without a brand suffix'
   assert.equal(title, 'Compare AI Video Engines: 11-Criteria Scorecards');
   assert.equal(
     description,
-    'Compare Kling, Seedance, Veo, LTX and other AI video engines by pricing, audio, duration, resolution and 11-criteria side-by-side scorecards.'
+    'Compare Seedance 2.5, MAGI-2, HappyWan, Wan 3 and Kling 4.0 with real videos, pricing, audio support, resolution and scorecards across 11 criteria.'
   );
   assert.ok(title.length <= 60, `title should stay within 60 chars, got ${title.length}`);
   assert.ok(description.length <= 160, `description should stay within 160 chars, got ${description.length}`);

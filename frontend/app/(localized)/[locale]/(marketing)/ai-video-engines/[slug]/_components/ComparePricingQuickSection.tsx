@@ -37,7 +37,7 @@ export function ComparePricingQuickSection({
   const leftLines = getPricingLines(leftPricingDisplay);
   const rightLines = getPricingLines(rightPricingDisplay);
   const scenarioChips = (display: ComparePricingDisplay) => compareScenarioChips(display, activeLocale);
-  const perVideo = activeLocale === 'fr' ? 'par vidéo' : activeLocale === 'es' ? 'por vídeo' : 'per video';
+  const perVideo = activeLocale === 'fr' ? 'par vidéo' : activeLocale === 'es' ? 'por video' : 'per video';
 
   return (
     <section id="pricing" className="compare-price-panel">

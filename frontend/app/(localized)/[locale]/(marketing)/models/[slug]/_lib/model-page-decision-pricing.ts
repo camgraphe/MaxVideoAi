@@ -198,7 +198,7 @@ const SCENARIO_COPY: Record<
     commonProductionCheck: 'Uso habitual',
     deliveryRender: 'Render de entrega',
     entryDraft: 'Borrador inicial',
-    textToVideoSample: 'Texto a vídeo',
+    textToVideoSample: 'Texto a video',
     entryText: '5 s · 768P · desde texto',
     imageProduction: '10 s · 2K · desde una imagen',
     referenceFinal: '15 s · 4K · con referencias',

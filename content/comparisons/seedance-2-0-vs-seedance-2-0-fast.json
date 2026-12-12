@@ -14,10 +14,10 @@
       "description": "Compare Seedance 2.0 and Fast with independent video examples, pricing, speed, quality tradeoffs and when to use each model.",
       "titleBranding": "none"
     },
-    "heroIntro": "Choose Seedance 2.0 for polished 1080p or 4K output, and Fast for lower-cost 480p or 720p drafts. Compare the outputs and settings below; actual waiting time depends on the route, settings and provider queue.",
+    "heroIntro": "Choose Seedance 2.0 for finished shots in 1080p or 4K. Use Fast to test prompts at a lower cost in 480p or 720p. Actual wait times depend on the generation mode, settings and provider queue.",
     "quickVerdict": {
       "title": "Quick verdict",
-      "body": "The main tradeoff is output quality and resolution versus the cost of testing. Seedance 2.0 supports polished 1080p or 4K shots with native audio and references. Fast offers lower-cost 480p or 720p drafts for prompt and timing checks. The Fast name does not guarantee a shorter wait for every job; use the dated production measurements below as context, not as a controlled speed comparison."
+      "body": "Seedance 2.0 lets you combine native audio and references in a finished shot at 1080p or 4K. Fast costs less for 480p or 720p drafts, so you can test different prompts and check when an action starts or ends. Fast can still take longer on some runs. The timings below cover real generations with different settings."
     },
     "primaryLinksTitle": "Recommended next steps",
     "primaryLinks": [
@@ -36,31 +36,31 @@
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Short answers to help you choose the right current Seedance workflow.",
+      "subtitle": "When to test a shot with Fast and when to use the standard model.",
       "items": [
         {
-          "question": "Which Seedance AI video model should I use for draft work?",
+          "question": "Which Seedance model should I use for a first draft?",
           "answer": "Use Fast for lower-cost 480p or 720p draft passes and prompt tests. Choose standard Seedance 2.0 for 1080p or 4K delivery and more polished output. Check the current price and supported settings before generating."
         },
         {
           "question": "How is Seedance 2.0 different from Seedance 2.0 Fast?",
-          "answer": "Seedance 2.0 is the stronger current choice for polished multi-shot work, native audio, and more demanding reference-driven outputs, while Seedance 2.0 Fast is better for cheaper tests, timing checks, and early iteration."
+          "answer": "Choose Seedance 2.0 for a sequence with native audio when characters need to match your reference images across shots. Use Seedance 2.0 Fast to test how the action and dialogue fit together at a lower cost."
         },
         {
           "question": "Seedance 2.0 Fast vs normal: what is the difference?",
-          "answer": "\"Normal\" usually means the standard Seedance 2.0 route. Use Fast for lower-cost 480p/720p draft passes and timing checks; use standard Seedance 2.0 when the shot needs stronger polish, 1080p or 4K delivery, and final-quality consistency."
+          "answer": "“Normal” usually means standard Seedance 2.0. Fast is the lower-cost option for checking timing at 480p or 720p. Choose standard Seedance 2.0 for a finished shot in 1080p or 4K, especially when fine details need to stay consistent across frames."
         },
         {
-          "question": "Do Seedance 2.0 and Fast support video edit and extend?",
-          "answer": "Yes. On MaxVideoAI, Seedance 2.0 and Seedance 2.0 Fast support video edit and extend workflows, plus text-to-video, image-to-video, and reference-to-video."
+          "question": "Do Seedance 2.0 and Fast support video editing and Extend?",
+          "answer": "Yes. On MaxVideoAI, both Seedance 2.0 and Seedance 2.0 Fast can edit an existing clip or extend the action. Both also create new clips from text, an image or a set of references."
         },
         {
-          "question": "Is Seedance 2.0 better for polished Seedance video output?",
-          "answer": "Yes. Seedance 2.0 is the better fit when the goal is polished Seedance video output, while Fast is the better fit when the goal is to test ideas and compare workflows quickly."
+          "question": "When should I choose Seedance 2.0 for the final shot?",
+          "answer": "Choose Seedance 2.0 when the details need to hold up across shots. If you’re still deciding on a camera move or the timing of a reaction, try a few variations with Fast first."
         },
         {
           "question": "Is Seedance 2.0 Fast always faster?",
-          "answer": "No. Generation time depends on duration, resolution, references and provider queues. The observed median and P90 below use eligible production traffic over 30 days; they do not compare identical settings. Missing data means the public sample requirements are not met or the measurement is unavailable."
+          "answer": "No. Clip length, resolution, references and the provider queue all affect wait times. The median and P90 reflect qualifying generations over 30 days, with settings that vary across jobs. A missing value means the sample is too small or the measurement is unavailable."
         }
       ]
     }
@@ -79,53 +79,53 @@
       "description": "Comparez Seedance 2.0 et Fast avec des exemples vidéo indépendants, les prix, la vitesse, les écarts de qualité et les usages de chaque modèle.",
       "titleBranding": "none"
     },
-    "heroIntro": "Choisissez Seedance 2.0 pour une sortie soignée en 1080p ou 4K, et Fast pour des brouillons 480p ou 720p moins coûteux. Comparez les résultats et les réglages ci-dessous ; le temps d’attente dépend de la route, des paramètres et de la file du fournisseur.",
+    "heroIntro": "Choisissez Seedance 2.0 pour un rendu final en 1080p ou en 4K. Avec Fast, testez vos prompts à moindre coût en 480p ou en 720p. Le délai dépend du mode choisi, des réglages et de la file d’attente du fournisseur.",
     "quickVerdict": {
       "title": "Verdict rapide",
-      "body": "Le choix porte surtout sur la qualité et la résolution du résultat face au coût des essais. Seedance 2.0 permet des plans soignés en 1080p ou 4K, avec audio natif et références. Fast propose des brouillons 480p ou 720p moins coûteux pour tester les prompts et le rythme. Le nom Fast ne garantit pas une attente plus courte à chaque génération ; les mesures datées ci-dessous donnent un contexte de production, pas un test de vitesse à conditions identiques."
+      "body": "Avec Seedance 2.0, préparez un plan en 1080p ou en 4K avec du son natif et des références. Fast coûte moins cher pour les essais en 480p ou en 720p. Profitez-en pour varier les prompts et vérifier le rythme des gestes. Fast ne réduit pas toujours le délai. Les temps affichés proviennent de générations réelles avec des réglages différents."
     },
-    "primaryLinksTitle": "Parcours recommande",
+    "primaryLinksTitle": "Parcours recommandé",
     "primaryLinks": [
       {
         "href": "/models/seedance-2-0",
-        "label": "Ouvrir la page modele Seedance 2.0"
+        "label": "Voir la fiche de Seedance 2.0"
       },
       {
         "href": "/examples/seedance",
-        "label": "Voir les exemples video IA Seedance"
+        "label": "Voir des exemples de vidéos créées avec Seedance"
       },
       {
         "href": "/models/seedance-2-0-fast",
-        "label": "Ouvrir la page modele Seedance 2.0 Fast"
+        "label": "Voir la fiche de Seedance 2.0 Fast"
       }
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Reponses courtes pour choisir le bon workflow Seedance actuel.",
+      "subtitle": "Quand utiliser Fast pour un essai et quand choisir la version standard.",
       "items": [
         {
-          "question": "Quel modele video IA Seedance faut-il utiliser pour le travail de draft ?",
-          "answer": "Utilisez Fast pour des brouillons 480p ou 720p moins coûteux et des essais de prompts. Choisissez Seedance 2.0 standard pour le 1080p ou la 4K et une finition plus soignée. Vérifiez le prix actuel et les réglages pris en charge avant de générer."
+          "question": "Quel modèle Seedance choisir pour un premier essai vidéo ?",
+          "answer": "Utilisez Fast pour tester plusieurs prompts à moindre coût en 480p ou en 720p. Passez à Seedance 2.0 standard si vous visez un rendu final en 1080p ou en 4K. Vérifiez le tarif et les réglages disponibles avant de générer la vidéo."
         },
         {
-          "question": "Quelle difference entre Seedance 2.0 et Seedance 2.0 Fast ?",
-          "answer": "Seedance 2.0 est le choix actuel le plus solide pour un rendu multi-shot soigne, l audio natif et des sorties a references plus exigeantes, tandis que Seedance 2.0 Fast convient mieux aux tests moins couteux, aux checks de timing et a l iteration initiale."
+          "question": "Quelle différence entre Seedance 2.0 et Seedance 2.0 Fast ?",
+          "answer": "Privilégiez Seedance 2.0 pour une séquence de plusieurs plans avec du son natif, surtout si les personnages doivent rester fidèles aux images de référence. Utilisez Seedance 2.0 Fast pour tester à moindre coût le rythme des gestes et des répliques."
         },
         {
-          "question": "Seedance 2.0 Fast vs normal : quelle difference ?",
-          "answer": "\"Normal\" designe generalement la route Seedance 2.0 standard. Utilisez Fast pour des drafts 480p/720p moins couteux et des checks de timing; utilisez Seedance 2.0 standard quand le plan a besoin de plus de finition, de 1080p ou de 4K, et d une coherence finale plus solide."
+          "question": "Seedance 2.0 Fast vs normal, quelle différence ?",
+          "answer": "« Normal » désigne généralement la version standard de Seedance 2.0. Fast permet de tester le rythme à moindre coût en 480p ou en 720p. Privilégiez Seedance 2.0 standard pour un rendu final en 1080p ou en 4K, surtout si les détails doivent rester cohérents d’une image à l’autre."
         },
         {
-          "question": "Seedance 2.0 et Fast supportent-ils video edit et extend ?",
-          "answer": "Oui. Sur MaxVideoAI, Seedance 2.0 et Seedance 2.0 Fast supportent les workflows video edit et extend, en plus du text-to-video, image-to-video et reference-to-video."
+          "question": "Peut-on modifier ou prolonger une vidéo avec Seedance 2.0 et Fast ?",
+          "answer": "Oui. Sur MaxVideoAI, Seedance 2.0 et Seedance 2.0 Fast permettent de modifier un clip existant ou de prolonger l’action. Vous pouvez aussi créer une vidéo à partir d’un texte, d’une image ou de plusieurs références."
         },
         {
-          "question": "Seedance 2.0 est-il meilleur pour une sortie video Seedance soignee ?",
-          "answer": "Oui. Seedance 2.0 convient mieux quand l objectif est une sortie video Seedance soignee, tandis que Fast convient mieux quand l objectif est de tester des idees et de comparer rapidement des workflows."
+          "question": "Quand choisir Seedance 2.0 pour le rendu final ?",
+          "answer": "Choisissez Seedance 2.0 si le plan final demande une finition soignée. Si vous hésitez encore sur un mouvement de caméra ou le moment d’une réaction, comparez d’abord plusieurs essais avec Fast."
         },
         {
           "question": "Seedance 2.0 Fast est-il toujours plus rapide ?",
-          "answer": "Non. Le délai dépend de la durée, de la résolution, des références et des files du fournisseur. La médiane et le P90 ci-dessous reposent sur un échantillon de production admissible sur 30 jours, sans imposer les mêmes réglages. Une donnée absente indique un échantillon insuffisant ou une mesure indisponible."
+          "answer": "Non. La durée du clip, la résolution, les références et la file d’attente du fournisseur influent sur le délai. La médiane et le P90 sont calculés sur 30 jours à partir de vidéos générées avec des réglages variés. Si une valeur manque, l’échantillon est trop petit ou la mesure est indisponible."
         }
       ]
     }
@@ -144,53 +144,53 @@
       "description": "Compara Seedance 2.0 y Fast con videos lado a lado, precios, velocidad, diferencias de calidad y los mejores usos de cada modelo.",
       "titleBranding": "none"
     },
-    "heroIntro": "Elige Seedance 2.0 para resultados pulidos en 1080p o 4K, y Fast para borradores más económicos en 480p o 720p. Compara los resultados y ajustes; la espera real depende de la ruta, los parámetros y la cola del proveedor.",
+    "heroIntro": "Elige Seedance 2.0 si necesitas el video final en 1080p o 4K. Usa Fast para probar prompts a menor costo en 480p o 720p. El tiempo de espera depende del modo, los ajustes y la cantidad de solicitudes pendientes.",
     "quickVerdict": {
       "title": "Veredicto rápido",
-      "body": "La principal diferencia es la calidad y resolución del resultado frente al coste de las pruebas. Seedance 2.0 permite tomas pulidas en 1080p o 4K con audio nativo y referencias. Fast ofrece borradores más económicos en 480p o 720p para probar prompts y ritmo. El nombre Fast no garantiza una espera menor en cada generación; las mediciones fechadas aportan contexto de producción, no una prueba de velocidad con ajustes idénticos."
+      "body": "Seedance 2.0 permite crear tomas en 1080p o 4K con audio nativo y referencias. Fast cuesta menos para probar prompts en 480p o 720p y revisar el ritmo de la acción. No siempre termina antes. Los tiempos que ves aquí corresponden a videos generados con distintos ajustes."
     },
     "primaryLinksTitle": "Siguientes pasos recomendados",
     "primaryLinks": [
       {
         "href": "/models/seedance-2-0",
-        "label": "Abrir la pagina del modelo Seedance 2.0"
+        "label": "Ver la ficha de Seedance 2.0"
       },
       {
         "href": "/examples/seedance",
-        "label": "Ver ejemplos de video IA de Seedance"
+        "label": "Ver ejemplos de videos creados con Seedance"
       },
       {
         "href": "/models/seedance-2-0-fast",
-        "label": "Abrir la pagina del modelo Seedance 2.0 Fast"
+        "label": "Ver la ficha de Seedance 2.0 Fast"
       }
     ],
     "faq": {
       "title": "FAQ",
-      "subtitle": "Respuestas cortas para elegir el workflow actual de Seedance adecuado.",
+      "subtitle": "Cuándo probar una toma con Fast y cuándo elegir la versión estándar.",
       "items": [
         {
-          "question": "Que modelo de video IA de Seedance deberia usar para trabajo de borrador?",
-          "answer": "Usa Fast para borradores más económicos en 480p o 720p y pruebas de prompts. Elige Seedance 2.0 estándar para 1080p o 4K y resultados más pulidos. Comprueba el precio actual y los ajustes admitidos antes de generar."
+          "question": "¿Qué modelo de Seedance conviene para un primer borrador de video?",
+          "answer": "Usa Fast para probar varios prompts a menor costo en 480p o 720p. Elige Seedance 2.0 estándar para el video final en 1080p o 4K. Revisa el precio y los ajustes disponibles antes de generar el video."
         },
         {
-          "question": "En que se diferencia Seedance 2.0 de Seedance 2.0 Fast?",
-          "answer": "Seedance 2.0 es la opcion actual mas fuerte para trabajo multi-shot pulido, audio nativo y salidas mas exigentes guiadas por referencias, mientras que Seedance 2.0 Fast encaja mejor en borradores mas baratos, checks de timing e iteracion temprana."
+          "question": "¿En qué se diferencia Seedance 2.0 de Seedance 2.0 Fast?",
+          "answer": "Elige Seedance 2.0 para una secuencia de varias tomas con audio nativo, sobre todo si los personajes deben conservar el aspecto de las imágenes de referencia. Con Seedance 2.0 Fast puedes probar el ritmo de los movimientos y los diálogos a menor costo."
         },
         {
-          "question": "Seedance 2.0 Fast vs normal: cual es la diferencia?",
-          "answer": "\"Normal\" suele referirse a la ruta Seedance 2.0 estandar. Usa Fast para borradores 480p/720p de menor coste y checks de timing; usa Seedance 2.0 estandar cuando el plano necesite mas acabado, 1080p o 4K, y consistencia final mas solida."
+          "question": "¿Qué cambia en Seedance 2.0 Fast vs normal?",
+          "answer": "“Normal” suele referirse a la versión estándar de Seedance 2.0. Fast permite probar el ritmo de la escena a menor costo en 480p o 720p. Elige Seedance 2.0 estándar para el video final en 1080p o 4K, sobre todo si necesitas mantener los detalles de un fotograma a otro."
         },
         {
-          "question": "Seedance 2.0 y Fast soportan video edit y extend?",
-          "answer": "Si. En MaxVideoAI, Seedance 2.0 y Seedance 2.0 Fast soportan workflows de video edit y extend, ademas de text-to-video, image-to-video y reference-to-video."
+          "question": "¿Se puede editar o extender un video con Seedance 2.0 y Fast?",
+          "answer": "Sí. En MaxVideoAI, tanto Seedance 2.0 como Seedance 2.0 Fast permiten editar un video o extender la acción. También puedes crear un video a partir de texto, una imagen o varias referencias."
         },
         {
-          "question": "Es mejor Seedance 2.0 para una salida de video de Seedance mas pulida?",
-          "answer": "Si. Seedance 2.0 encaja mejor cuando el objetivo es una salida de video de Seedance mas pulida, mientras que Fast encaja mejor cuando el objetivo es probar ideas y comparar workflows rapidamente."
+          "question": "¿Cuándo conviene elegir Seedance 2.0 para el video final?",
+          "answer": "Elige Seedance 2.0 si necesitas cuidar los detalles de la toma final. Si todavía estás eligiendo el movimiento de cámara o el momento de una reacción, compara primero varias tomas con Fast."
         },
         {
           "question": "¿Seedance 2.0 Fast siempre es más rápido?",
-          "answer": "No. La espera depende de la duración, la resolución, las referencias y las colas del proveedor. La mediana y el P90 usan tráfico de producción admisible de los últimos 30 días, sin exigir ajustes idénticos. La ausencia de datos indica una muestra insuficiente o una medición no disponible."
+          "answer": "No. La duración del video, la resolución, las referencias y la carga del proveedor influyen en la espera. La mediana y el P90 se calculan a partir de videos generados en los últimos 30 días con distintos ajustes. Si falta un dato, la muestra es insuficiente o la medición no está disponible."
         }
       ]
     }

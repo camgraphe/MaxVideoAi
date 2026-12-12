@@ -33,72 +33,68 @@ function buildGenericLocalizedModelData(
   label: string,
   variantsSentence: string
 ): LocalizedModelDescriptor {
-  if (locale === 'fr') {
-    return {
-      subtitle: `Exemples ${label} sur toute la famille, avec prompts réutilisables, réglages et repères de prix.`,
-      intro: `Utilisez cette page pour relire des exemples ${label} avant de lancer de nouveaux rendus. ${variantsSentence} Comparez mouvement, cadrage et durée, puis ouvrez un exemple pour voir son tarif actuel estimé, puis ouvrez les pages modèles liées pour les specs et limites propres à chaque mode.`,
-      promptPatterns: `Les exemples ${label} sont plus fiables quand le prompt sépare sujet, mouvement caméra, environnement et durée. Commencez par un clip court, puis itérez sur le cadrage et le mouvement.`,
-      strengthsLimits: `Cette galerie sert à comparer comment la famille ${label} gère le mouvement, la composition et la cohérence. Les capacités changent encore selon le modèle et le mode, donc validez le flux exact sur la page modèle avant de passer en production.`,
-      pricingNotes: `Le tarif actuel estimé affiché sur la fiche d’un exemple varie selon le modèle, la durée, la résolution et le mode. Gardez le même brief pour comparer correctement coût et qualité dans la famille ${label}.`,
-      faq: [
-        {
-          question: `Quand utiliser la page d’exemples ${label} ?`,
-          answer: `Quand vous voulez comparer rapidement plusieurs variantes ${label} avant de choisir la meilleure page modèle pour produire.`,
-        },
-        {
-          question: `Est-ce que tous les modèles ${label} se comportent pareil ?`,
-          answer: `Non. La famille partage une logique commune, mais les durées, modes, résolutions et coûts restent spécifiques à chaque modèle.`,
-        },
-        {
-          question: `Comment choisir le bon modèle ${label} ?`,
-          answer: `Commencez par les exemples pour voir le rendu, puis ouvrez les pages modèles liées pour confirmer les specs, limites et prix.`,
-        },
-      ],
-    };
-  }
-
-  if (locale === 'es') {
-    return {
-      subtitle: `Ejemplos de ${label} en toda la familia, con prompts reutilizables, ajustes y referencias de precio.`,
-      intro: `Usa esta página para revisar ejemplos de ${label} antes de lanzar nuevos renders. ${variantsSentence} Compara movimiento, encuadre y duración, y abre un ejemplo para ver su precio actual estimado, y luego abre las páginas de modelo relacionadas para ver límites y especificaciones por modo.`,
-      promptPatterns: `Los ejemplos de ${label} funcionan mejor cuando el prompt separa sujeto, movimiento de cámara, entorno y duración. Empieza con clips cortos y luego ajusta encuadre y movimiento.`,
-      strengthsLimits: `La galería te ayuda a comparar cómo la familia ${label} maneja movimiento, composición y consistencia. Las capacidades siguen variando por modelo y modo, así que valida el flujo exacto en la página del modelo antes de escalar producción.`,
-      pricingNotes: `El precio actual estimado de la ficha de un ejemplo cambia según modelo, duración, resolución y modo. Mantén el mismo brief para comparar bien coste y calidad dentro de la familia ${label}.`,
-      faq: [
-        {
-          question: `¿Cuándo usar la página de ejemplos de ${label}?`,
-          answer: `Úsala cuando quieras comparar rápidamente varias variantes de ${label} antes de elegir la mejor página de modelo para producir.`,
-        },
-        {
-          question: `¿Todos los modelos de ${label} se comportan igual?`,
-          answer: `No. La familia comparte una lógica común, pero duración, modos, resolución y coste siguen dependiendo de cada modelo.`,
-        },
-        {
-          question: `¿Cómo elijo el modelo correcto de ${label}?`,
-          answer: `Empieza por los ejemplos para ver el resultado y luego abre las páginas de modelo relacionadas para validar límites, especificaciones y precio.`,
-        },
-      ],
-    };
-  }
-
-  return {
-    subtitle: `${label} examples across the full family, with reusable prompts, settings, and pricing signals.`,
-    intro: `Use this page to review ${label} examples before launching new renders. ${variantsSentence} Compare motion, framing, and duration, then open an example to see its current price estimate. Use the related model pages for mode-specific specs and limits.`,
-    promptPatterns: `${label} examples usually work best when prompts separate subject, camera movement, environment, and timing. Start with short clips, then iterate on framing and motion once the baseline looks right.`,
-    strengthsLimits: `This gallery helps you compare how the ${label} family handles motion, composition, and consistency. Capabilities still vary by model and mode, so confirm the exact workflow on the related model pages before scaling production.`,
-    pricingNotes: `Current price estimates vary by model, duration, resolution, and mode. Open example detail pages to compare cost and quality across the ${label} family with a stable brief.`,
+  if (locale === 'fr') return {
+    subtitle: `Exemples de vidéos ${label}, prompts, réglages et estimations de prix.`,
+    intro: `${variantsSentence} Comparez le mouvement de caméra, la durée du plan et les détails qui restent nets. Ouvrez la fiche d’une vidéo ${label} pour retrouver le prompt, les réglages et le tarif actuel estimé, lorsqu’ils sont disponibles.`,
+    promptPatterns: `Pour reprendre une scène ${label}, commencez par décrire une action et un mouvement de caméra. Gardez le même sujet et testez ensuite le même plan avec la caméra fixe.`,
+    strengthsLimits: 'Regardez le début et la fin du plan. Le sujet garde-t-il sa forme ? Le mouvement correspond-il au prompt ? La fiche du modèle précise les fichiers acceptés, les résolutions et les durées possibles.',
+    pricingNotes: `Le tarif actuel estimé dépend du modèle ${label}, du mode, de la durée et de la résolution. Comparez le même plan à réglages identiques, puis vérifiez le prix dans l’application avant de lancer la génération.`,
     faq: [
       {
-        question: `When should I use the ${label} examples page?`,
-        answer: `Use it when you want to compare multiple ${label} variants quickly before choosing the best model page for production.`,
+        question: `Où trouver un exemple de prompt pour ${label} ?`,
+        answer: 'Ouvrez une vidéo proche du plan recherché. Si le créateur a partagé son prompt, reprenez-le en changeant uniquement le sujet ou le mouvement de caméra.',
       },
       {
-        question: `Do all ${label} models behave the same way?`,
-        answer: `No. They share a family baseline, but duration, modes, resolution, and cost still vary by model.`,
+        question: `Les modèles ${label} acceptent-ils tous les mêmes fichiers ?`,
+        answer: 'Les entrées varient selon la version et le mode. Vérifiez si le modèle accepte du texte, une image de départ ou une vidéo de référence avant de préparer vos fichiers.',
       },
       {
-        question: `How do I choose the right ${label} model?`,
-        answer: `Start with examples to judge output quality, then open the related model pages to confirm specs, limits, and pricing.`,
+        question: `Comment choisir un modèle ${label} ?`,
+        answer: 'Choisissez des exemples qui partent du même type de contenu que le vôtre. Vérifiez les durées et les résolutions sur la fiche du modèle, puis comparez les prix pour ces réglages.',
+      },
+    ],
+  };
+
+  if (locale === 'es') return {
+    subtitle: `Ejemplos de videos de ${label} con prompts, ajustes y precios estimados.`,
+    intro: `${variantsSentence} Compara el movimiento de la cámara, la duración de la toma y los detalles que se mantienen en foco. Abre un video de ${label} para ver el prompt, los ajustes y el precio actual estimado cuando estén disponibles.`,
+    promptPatterns: `Para adaptar un prompt de ${label}, empieza con una acción y un movimiento de cámara. Mantén al mismo sujeto y repite la toma con la cámara fija.`,
+    strengthsLimits: 'Compara el inicio y el final de la toma. ¿El sujeto conserva su forma? ¿Se mueve como indica el prompt? Consulta la ficha del modelo para ver los archivos compatibles, las resoluciones y las duraciones.',
+    pricingNotes: `El precio actual estimado depende del modelo de ${label}, el modo, la duración y la resolución. Compara la misma toma con los mismos ajustes y revisa el precio en la app antes de generar.`,
+    faq: [
+      {
+        question: `¿Dónde encuentro un prompt para probar ${label}?`,
+        answer: 'Abre un video parecido a la toma que buscas. Si el creador compartió el prompt, úsalo como punto de partida y cambia solo el sujeto o el movimiento de cámara.',
+      },
+      {
+        question: `¿Todos los modelos de ${label} admiten los mismos archivos?`,
+        answer: 'Los tipos de entrada varían según la versión y el modo. Antes de preparar tus archivos, revisa si el modelo admite texto, una imagen inicial o un video de referencia.',
+      },
+      {
+        question: `¿Cómo elijo un modelo de ${label}?`,
+        answer: 'Busca ejemplos que usen el mismo tipo de entrada que tú. Consulta las duraciones y resoluciones en la ficha del modelo y compara los precios con esos ajustes.',
+      },
+    ],
+  };
+
+  return {
+    subtitle: `${label} video examples with prompts, settings and price estimates.`,
+    intro: `${variantsSentence} Compare how the camera moves, how long the shot lasts and which details stay in focus. Open a ${label} video to see its prompt, settings and current price estimate when available.`,
+    promptPatterns: `Start your ${label} prompt with one action and one camera move. Keep the subject the same and try a second take with the camera locked off.`,
+    strengthsLimits: 'Watch the start and end of a shot. Does the subject keep its shape? Does it move as the prompt describes? Check the model page for supported inputs, resolutions and durations.',
+    pricingNotes: `The current price estimate depends on the ${label} model, mode, duration and resolution. Compare the same shot with the same settings, then check the price in the app before generating.`,
+    faq: [
+      {
+        question: `Where can I find a ${label} prompt to try?`,
+        answer: 'Open a video that matches the shot you want. If the creator shared a prompt, start with their wording and change just the subject or camera move.',
+      },
+      {
+        question: `Do all ${label} models accept the same inputs?`,
+        answer: 'Input types vary by version and mode. Check whether the model accepts text, a starting image or a reference clip before preparing your files.',
+      },
+      {
+        question: `How do I choose a ${label} model?`,
+        answer: 'Start with examples that use the same type of input as yours. Check the duration and resolution on the model page, then compare prices for those settings.',
       },
     ],
   };
@@ -134,10 +130,10 @@ export function getExampleModelLanding(locale: AppLocale, slug: string): Example
         : `${label} AI Video Examples (Prompts + Settings) | MaxVideoAI`);
   const sectionPromptTitle =
     locale === 'fr'
-      ? `Prompts sur les modèles ${label}`
+      ? `Rédiger un prompt pour ${label}`
       : locale === 'es'
-        ? `Patrones de prompt en modelos de ${label}`
-        : `Prompt patterns across ${label} models`;
+        ? `Cómo escribir un prompt para ${label}`
+        : `How to write a ${label} prompt`;
   const sectionLimitsTitle =
     locale === 'fr'
       ? 'Forces et limites par modèle'
@@ -146,10 +142,10 @@ export function getExampleModelLanding(locale: AppLocale, slug: string): Example
         : 'Strengths and limits by model';
   const sectionPricingTitle =
     locale === 'fr'
-      ? 'Notes de prix (selon le modèle)'
+      ? 'Estimer le coût de votre vidéo'
       : locale === 'es'
-        ? 'Notas de precio (según el modelo)'
-        : 'Pricing notes (varies by model)';
+        ? 'Cuánto costaría tu video'
+        : 'What affects the price?';
 
   return {
     slug: normalized,
@@ -189,10 +185,10 @@ export function getExampleModelLanding(locale: AppLocale, slug: string): Example
     ],
     faqTitle:
       locale === 'fr'
-        ? `FAQ modèles ${label}`
+        ? `Questions sur ${label}`
         : locale === 'es'
-          ? `FAQ de modelos ${label}`
-          : `${label} models FAQ`,
+          ? `Preguntas sobre ${label}`
+          : `Questions about ${label}`,
     faqItems: localized.faq,
   };
 }

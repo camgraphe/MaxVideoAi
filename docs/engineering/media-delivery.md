@@ -32,6 +32,15 @@ Give changed images a new URL. The legacy screenshot redirects in
 `tests/social-visual-assets.test.ts` and verify the rendered tags and actual image
 responses in Preview.
 
+The 12 December cinema home edition lives in `frontend/public/og/2026-12-12`.
+The English, French and Spanish JPEGs are signed-out captures of the protected
+cinema build at `8dda389630387fe9746cd795d3c716dd448a8d70`. Use a 960 × 504
+CSS viewport at 1.25 device scale with reduced motion. The first shot of The
+Leap should be visible with both calls to action and without the price strip.
+The cinema hero switch selects this edition with a localized alternative text
+for Open Graph. Turning off that hero restores the November asset and title.
+Keep the November files and their historical redirects intact.
+
 ## Browser video uploads
 
 Every browser video import uses `frontend/lib/client-video-upload.ts` and its

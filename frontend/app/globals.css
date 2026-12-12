@@ -1,4 +1,3 @@
-@import 'yet-another-react-lightbox/styles.css';
 @config "../tailwind.config.ts";
 
 @tailwind base;

@@ -87,7 +87,12 @@ export function ModelDecisionPromptTabs({
           />
         </div>
 
-        <pre className="mt-4 max-h-[250px] overflow-auto whitespace-pre-wrap rounded-xl border border-hairline bg-bg px-4 py-4 font-mono text-[0.82rem] leading-6 text-text-primary dark:!bg-slate-950/[0.72]">
+        <pre
+          tabIndex={0}
+          role="group"
+          aria-label={activeTab.title}
+          className="mt-4 max-h-[250px] overflow-auto whitespace-pre-wrap rounded-xl border border-hairline bg-bg px-4 py-4 font-mono text-[0.82rem] leading-6 text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:!bg-slate-950/[0.72]"
+        >
           {activeCopy.template}
         </pre>
         {notesById[activeTab.id] ? (

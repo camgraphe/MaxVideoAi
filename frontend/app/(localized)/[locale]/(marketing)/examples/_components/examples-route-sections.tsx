@@ -10,7 +10,11 @@ import { getMcpInternalLink } from '@/lib/mcp-internal-links';
 import type { ExampleSort } from '@/server/videos';
 import type { ExamplesNextStepLink } from '../_lib/examples-page-copy';
 import { ENGINE_META } from '../_lib/examples-route-utils';
+import { ExamplesFilmStrip, ExamplesGalleryResources } from './examples-film-strip';
+import { ExamplesGuideArt } from './examples-guide-art';
 import styles from './examples-editorial.module.css';
+
+const illustrated = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3';
 
 type ExamplesIntroHeroProps = {
   heroLead: string;
@@ -29,6 +33,7 @@ type ExamplesFamilyIntroProps = {
 type ExamplesNextStepsSectionProps = {
   locale: AppLocale;
   nextStepLinks: ExamplesNextStepLink[];
+  intro?: string;
 };
 
 type ExamplesModelLink = {
@@ -194,6 +199,9 @@ export function ExamplesModelLinksSection({
 }: ExamplesModelLinksSectionProps) {
   if (!isModelLanding || !selectedEngine || !modelLinks.length) return null;
   const pricingCallout = resolveExamplesPricingCallout(selectedEngine, locale, pricingPath);
+  const pricingTitle = pricingCallout
+    ? locale === 'fr' ? 'Tous les tarifs' : locale === 'es' ? 'Todos los precios' : 'All prices'
+    : pricingLinkLabel;
   const posterFor = (href: string) => {
     const candidates = galleryExamples.filter(
       (video) => video.modelHref === href && video.rawPosterUrl && !video.rawPosterUrl.startsWith('/assets/frames/')
@@ -211,28 +219,32 @@ export function ExamplesModelLinksSection({
           <h2 id="examples-model-pages-title">{usesCurrentAndSupportedBlocks && primaryModelLinks.length ? currentModelPagesLabel : modelPagesLabel}</h2>
         </div>
         <Link href={pricingPath} className={styles.pricingAction}>
-          {pricingLinkLabel}<span aria-hidden="true"> ↗</span>
+          {pricingTitle}<span aria-hidden="true"> ↗</span>
         </Link>
       </div>
-      <div className={styles.modelGrid}>
-        {primaryModelLinks.map((model, index) => {
-          const poster = posterFor(model.href);
-          return (
-            <Link key={model.slug} href={model.href} className={`${styles.modelLink} ${poster ? '' : styles.modelLinkFallback}`}>
-              {poster ? <Image src={poster} alt="" aria-hidden="true" fill sizes="(max-width: 767px) 50vw, (max-width: 1200px) 33vw, 25vw" quality={52} loading="lazy" className={styles.modelPoster} /> : null}
-              {!poster ? <span className={styles.modelWordmark} aria-hidden="true">{model.label.split(' ').slice(-1)[0]}</span> : null}
-              <span className={styles.modelIdentity} aria-hidden="true">
-                <span className={styles.modelIcon}><EngineIcon engine={{ id: model.engineId, label: model.label, brandId: model.brandId }} size={30} framed={false} /></span>
-                <span className={styles.modelIndex}>{String(index + 1).padStart(2, '0')}</span>
-              </span>
-              <span className={styles.modelBottom}>
-                <span className={styles.modelName}>{model.label}</span>
-                <span className={styles.linkArrow} aria-hidden="true">↗</span>
-              </span>
-            </Link>
-          );
-        })}
-      </div>
+      {illustrated ? (
+        <ExamplesFilmStrip models={primaryModelLinks.map((model) => ({ ...model, poster: posterFor(model.href) }))} />
+      ) : (
+        <div className={styles.modelGrid}>
+          {primaryModelLinks.map((model, index) => {
+            const poster = posterFor(model.href);
+            return (
+              <Link key={model.slug} href={model.href} className={`${styles.modelLink} ${poster ? '' : styles.modelLinkFallback}`}>
+                {poster ? <Image src={poster} alt="" aria-hidden="true" fill sizes="(max-width: 767px) 50vw, (max-width: 1200px) 33vw, 25vw" quality={52} loading="lazy" className={styles.modelPoster} /> : null}
+                {!poster ? <span className={styles.modelWordmark} aria-hidden="true">{model.label.split(' ').slice(-1)[0]}</span> : null}
+                <span className={styles.modelIdentity} aria-hidden="true">
+                  <span className={styles.modelIcon}><EngineIcon engine={{ id: model.engineId, label: model.label, brandId: model.brandId }} size={30} framed={false} /></span>
+                  <span className={styles.modelIndex}>{String(index + 1).padStart(2, '0')}</span>
+                </span>
+                <span className={styles.modelBottom}>
+                  <span className={styles.modelName}>{model.label}</span>
+                  <span className={styles.linkArrow} aria-hidden="true">↗</span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
       {supportedOlderModelLinks.length ? (
         <div className={styles.olderModels}>
           <span className={styles.eyebrow}>{supportedOlderVersionLabel}</span>
@@ -269,7 +281,7 @@ export function ExamplesModelLandingCardsSection({ sections }: ExamplesModelLand
         return (
           <article key={section.title} className={styles.guidanceItem}>
             <div className={styles.guidanceTop} aria-hidden="true">
-              <span className={styles.guidanceIcon}><Icon size={21} strokeWidth={1.7} /></span>
+              {illustrated ? <ExamplesGuideArt index={index} /> : <span className={styles.guidanceIcon}><Icon size={21} strokeWidth={1.7} /></span>}
               <span className={styles.guidanceIndex}>{String(index + 1).padStart(2, '0')}</span>
             </div>
             <h2>{section.title}</h2>
@@ -300,7 +312,7 @@ export function ExamplesGallerySection({
   show,
   sort,
 }: ExamplesGallerySectionProps) {
-  if (!show) return <p className="py-12 text-center text-sm text-text-secondary">{locale==='fr'?'Aucune vidéo disponible dans cette galerie.':locale==='es'?'No hay vídeos disponibles en esta galería.':'No videos are available in this gallery yet.'}</p>;
+  if (!show) return <p className="py-12 text-center text-sm text-text-secondary">{locale==='fr'?'Aucune vidéo disponible dans cette galerie.':locale==='es'?'Aún no hay videos en esta galería.':'No videos are available in this gallery yet.'}</p>;
 
   return (
     <section id="gallery" className="min-w-0">
@@ -341,7 +353,7 @@ export function ExamplesPaginationNav({
   if (!show) return null;
 
   return (
-    <nav className="flex flex-col items-center justify-between gap-4 rounded-[24px] border border-hairline bg-surface/70 px-4 py-4 text-sm text-text-secondary sm:flex-row">
+    <nav aria-label={pageLabel} className={illustrated ? styles.pagination : 'flex flex-col items-center justify-between gap-4 rounded-[24px] border border-hairline bg-surface/70 px-4 py-4 text-sm text-text-secondary sm:flex-row'}>
       <div>
         {hasPreviousPage ? (
           <Link
@@ -389,7 +401,8 @@ export function ExamplesSummarySection({ longDescription, modelLandingSummary }:
   );
 }
 
-export function ExamplesNextStepsSection({ locale, nextStepLinks }: ExamplesNextStepsSectionProps) {
+export function ExamplesNextStepsSection({ locale, nextStepLinks, intro }: ExamplesNextStepsSectionProps) {
+  if (illustrated) return <ExamplesGalleryResources locale={locale} links={nextStepLinks} intro={intro} />;
   const mcpLink = getMcpInternalLink(locale, 'examples');
   const comparisonLinks = nextStepLinks.filter(
     (item): item is ExamplesNextStepLink & { comparison: readonly [string, string] } => Boolean(item.comparison)

@@ -7,94 +7,98 @@ import { BEST_FOR_PAGES } from '../frontend/app/(localized)/[locale]/(marketing)
 
 const EXPECTED_SHORTLISTS: Record<string, string[]> = {
   "image-to-video": [
+    "wan-3",
+    "magi-2",
     "seedance-2-5",
-    "kling-o3-pro",
-    "minimax-h3",
-    "flux-3",
+    "happywan",
     "luma-ray-3-2",
     "seedance-2-5-flash"
   ],
   "cinematic-realism": [
     "seedance-2-5",
-    "wan-3-prime",
-    "veo-3-1",
+    "kling-v4",
+    "happywan",
     "minimax-h3",
+    "veo-3-1",
     "luma-ray-3-2"
   ],
   "character-reference": [
     "seedance-2-5",
-    "kling-o3-pro",
+    "kling-v4",
+    "magi-2",
+    "happywan",
     "minimax-h3",
-    "wan-3-prime",
-    "grok-imagine-video-1-5",
     "seedance-2-5-flash"
   ],
   "reference-to-video": [
     "seedance-2-5",
+    "magi-2",
+    "wan-3",
+    "kling-v4",
     "minimax-h3",
-    "kling-o3-pro",
-    "wan-3-prime",
-    "gemini-omni-flash",
     "seedance-2-5-flash"
   ],
   "multi-shot-video": [
+    "kling-v4",
+    "happywan",
     "seedance-2-5",
-    "kling-o3-pro",
-    "wan-3-prime",
+    "magi-2",
     "minimax-h3",
-    "wan-3",
     "seedance-2-5-flash"
   ],
   "4k-video": [
-    "kling-o3-4k",
+    "kling-v4",
+    "seedance-2-5",
     "minimax-h3",
     "veo-3-1",
-    "gemini-omni-flash",
+    "kling-o3-4k",
     "seedance-2-0"
   ],
   "ads": [
+    "magi-2",
     "seedance-2-5",
-    "kling-o3-pro",
-    "minimax-h3",
+    "kling-v4",
+    "happywan",
     "wan-3-prime",
-    "gemini-omni-flash",
     "seedance-2-5-flash"
   ],
   "ugc-ads": [
     "minimax-h3",
+    "happywan",
+    "magi-2",
     "seedance-2-5",
     "happy-horse-1-1",
-    "grok-imagine-video-1-5",
-    "veo-3-1",
     "seedance-2-5-flash"
   ],
   "product-videos": [
+    "magi-2",
+    "wan-3",
     "seedance-2-5",
-    "kling-o3-pro",
-    "wan-3-prime",
+    "kling-v4",
     "flux-3",
-    "ltx-2-5-pro",
     "seedance-2-5-flash"
   ],
   "lipsync-dialogue": [
     "minimax-h3",
-    "veo-3-1",
+    "kling-v4",
+    "magi-2",
     "seedance-2-5",
     "happy-horse-1-1",
     "ltx-2-5-pro"
   ],
   "fast-drafts": [
-    "ltx-2-5-fast",
-    "seedance-2-0-fast",
+    "seedance-2-5-flash",
+    "wan-3",
+    "happywan",
+    "seedance-2-5",
     "flux-3-draft",
-    "veo-3-1-lite",
-    "kling-3-turbo-standard",
-    "seedance-2-5-flash"
+    "veo-3-1-lite"
   ],
   "stylized-anime": [
     "seedance-2-5",
-    "kling-o3-pro",
-    "wan-3-prime",
+    "kling-v4",
+    "magi-2",
+    "happywan",
     "luma-ray-3-2",
     "flux-3"
   ]
@@ -121,7 +125,7 @@ function extractRankedModelSlugs(source: string, prefix: string): string[] {
   return Array.from(source.matchAll(pattern), (match) => match[1]);
 }
 
-test('best-for rankings retain the reviewed order and add the Flash workflow option', () => {
+test('best-for rankings match the reviewed order by task and omit superseded recommendations', () => {
   const bySlug = new Map(BEST_FOR_PAGES.map((entry) => [entry.slug, entry.topPicks ?? []]));
 
   assert.equal(bySlug.size, 12);

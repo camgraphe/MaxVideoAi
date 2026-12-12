@@ -9,7 +9,7 @@ import demo from './subtitle-demo.json';
 const copy = {
   en: { title: 'One scene. Three styles.', intro: 'Play the dialogue and compare three caption styles.', original: 'Without captions', download: 'Download this version', note: 'Original Wan 3 scene · English dialogue', error: 'This video cannot play here. You can download the selected version.' },
   fr: { title: 'Une scène. Trois styles.', intro: 'Écoutez la scène, puis comparez les trois styles de sous-titres.', original: 'Sans sous-titres', download: 'Télécharger cette version', note: 'Scène originale Wan 3 · Dialogue en anglais', error: 'La vidéo ne peut pas être lue ici. Vous pouvez télécharger la version sélectionnée.' },
-  es: { title: 'Una escena. Tres estilos.', intro: 'Escucha la escena y compara los tres estilos de subtítulos.', original: 'Sin subtítulos', download: 'Descargar esta versión', note: 'Escena original Wan 3 · Diálogo en inglés', error: 'Este vídeo no se puede reproducir aquí. Puedes descargar la versión seleccionada.' },
+  es: { title: 'Una escena. Tres estilos.', intro: 'Escucha la escena y compara los tres estilos de subtítulos.', original: 'Sin subtítulos', download: 'Descargar esta versión', note: 'Escena original Wan 3 · Diálogo en inglés', error: 'Este video no se puede reproducir aquí. Puedes descargar la versión seleccionada.' },
 };
 
 /** Plays real rendered files. Changing style never starts a generation or an export. */

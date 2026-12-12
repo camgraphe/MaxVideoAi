@@ -21,7 +21,7 @@ export function buildCinematicFamilyLinks(slug: string, locale: AppLocale) {
 export const cinematicDiscoveryCopy = {
   en: { title: 'Compare your options.', versions: 'Explore other versions', allComparisons: 'All video model comparisons' },
   fr: { title: 'Comparez vos options.', versions: 'Explorer les autres versions', allComparisons: 'Tous les comparatifs de modèles vidéo' },
-  es: { title: 'Compara tus opciones.', versions: 'Explorar otras versiones', allComparisons: 'Todas las comparativas de modelos de vídeo' },
+  es: { title: 'Compara tus opciones.', versions: 'Explorar otras versiones', allComparisons: 'Todas las comparativas de modelos de video' },
 };
 
 const alternativesPosters: Readonly<Record<string, string>> = {

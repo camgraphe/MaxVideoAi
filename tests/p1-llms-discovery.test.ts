@@ -159,3 +159,35 @@ test('curated llms model links follow lifecycle, publication, canonical slug and
   assert.match(text, /\[Updated H3 label\]\(https:\/\/maxvideoai.com\/models\/renamed-h3\)/);
   assert.equal(text.includes('](https://maxvideoai.com/models/minimax-h3)'), false);
 });
+
+test('model discovery names the new video families without losing the source pages for previous editions', () => {
+  const projection = buildLlmsModelDiscoveryProjection();
+  const text = buildLlmsText(mcpPublication, projection);
+  for (const id of ['magi-2', 'happywan', 'happywan-prime', 'wan-3', 'seedance-2-5', 'kling-v4']) {
+    assert.ok(projection.currentModels.some((entry) => entry.id === id), id);
+  }
+  for (const slug of ['magi', 'happywan', 'ltx']) {
+    assert.ok(projection.families.some((entry) => entry.id === slug), slug);
+  }
+  for (const slug of [
+    'magi-2-vs-seedance-2-5', 'happywan-vs-magi-2', 'happywan-vs-seedance-2-5',
+    'happywan-vs-kling-v4', 'happywan-vs-wan-3', 'kling-v4-vs-seedance-2-5',
+    'gemini-omni-flash-vs-veo-3-1', 'wan-3-vs-wan-3-prime',
+  ]) {
+    assert.ok(projection.primaryComparisons.some((entry) => entry.slug === slug), slug);
+  }
+  for (const path of [
+    'fr', 'es', 'fr/galerie', 'es/galeria', 'fr/comparatif', 'es/comparativa',
+    'studio', 'workflows', 'ai-video-prompt-generator', 'ai-video-engines/best-for/multi-shot-video',
+    'ai-video-engines/best-for/reference-to-video', 'ai-video-engines/best-for/stylized-anime',
+  ]) {
+    assert.equal(text.split(`](https://maxvideoai.com/${path})`).length, 2, path);
+  }
+
+  const models = structuredClone(listRuntimeModels()) as RuntimeModelEntry[];
+  models.find(({ id }) => id === 'magi-2')!.publication.model.indexable = false;
+  const filtered = buildLlmsModelDiscoveryProjection({ models });
+  assert.equal(filtered.currentModels.some(({ id }) => id === 'magi-2'), false);
+  assert.equal(filtered.families.some(({ id }) => id === 'magi'), false);
+  assert.equal(filtered.primaryComparisons.some(({ slug }) => slug.split('-vs-').includes('magi-2')), false);
+});

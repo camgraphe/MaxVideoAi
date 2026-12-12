@@ -84,7 +84,7 @@ export async function ModelCinematicDetails({ pricing, commercial, schema, decis
         </div>
         <ModelCinematicSpecActions title={tableTitle} rows={rows} source={source} locale={locale} slug={presentation.content.modelSlug} reviewedAt={presentation.content.specsReviewedAt} />
       </header>
-      <div className={asset ? 'cinema-specs-layout' : undefined}>{asset ? <div className="cinema-settings-proof"><ModelCinematicAsset asset={asset} ui={presentation.ui} compact details={videoDetails} />
+      <div className={asset ? 'cinema-specs-layout' : undefined}>{asset ? <div className="cinema-settings-proof"><ModelCinematicAsset heading="h3" asset={asset} ui={presentation.ui} compact details={videoDetails} />
       </div> : null}<div className="cinema-settings-data">
       <ModelCinematicSpecTable rows={primaryRows} title={tableTitle} locale={locale} />
       {secondaryRows.length || detailedSections.length ? <details className="cinema-disclosure"><summary>{moreSpecs[locale]}<CinematicPlus /></summary><div>

@@ -10,5 +10,17 @@
     "url": "/hero/prepared/c523f2d464ae637d8081da723a60aa4b8b7900833a8f6962b4eaf5095a756e4f.webp",
     "sha256": "c523f2d464ae637d8081da723a60aa4b8b7900833a8f6962b4eaf5095a756e4f",
     "bytes": 11606
+  },
+  "cinemaDesktop": {
+    "source": "/hero/showcase-magi-2-the-leap-10s.webp",
+    "url": "/hero/prepared/5e96281393cbfca8b43fc5ca6f7a94979472d9e74710ee55caae4f2412972b6d.webp",
+    "sha256": "5e96281393cbfca8b43fc5ca6f7a94979472d9e74710ee55caae4f2412972b6d",
+    "bytes": 48780
+  },
+  "cinemaMobile": {
+    "source": "/hero/showcase-magi-2-the-leap-10s-mobile.webp",
+    "url": "/hero/prepared/d7b199b89431f24ae0fbc16d967e39a6486deb5729ddaaa63ebe47a777a6ae63.webp",
+    "sha256": "d7b199b89431f24ae0fbc16d967e39a6486deb5729ddaaa63ebe47a777a6ae63",
+    "bytes": 19714
   }
 }

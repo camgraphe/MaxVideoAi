@@ -1,5 +1,7 @@
 'use client';
 
+import '@/styles/workspace-utilities.css';
+
 import { useEffect } from 'react';
 import { I18nProvider } from '@/lib/i18n/I18nProvider';
 import type { Dictionary } from '@/lib/i18n/types';

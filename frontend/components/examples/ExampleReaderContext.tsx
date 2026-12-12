@@ -35,7 +35,7 @@ export function ExampleReaderContext({ context, detail, locale }: { context: Exa
         </section>}
         {hasRenderContext && <section>
           {settings.length > 0 && <>
-            <h3>{fr ? 'Réglages du rendu original' : es ? 'Ajustes del vídeo original' : 'Original render settings'}</h3>
+            <h3>{fr ? 'Réglages du rendu original' : es ? 'Ajustes del video original' : 'Original render settings'}</h3>
             <dl>{settings.map((row,index) => <div key={`${row.key}-${index}`}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>
           </>}
           {date && <p><time dateTime={context.createdAt}>{date}</time></p>}

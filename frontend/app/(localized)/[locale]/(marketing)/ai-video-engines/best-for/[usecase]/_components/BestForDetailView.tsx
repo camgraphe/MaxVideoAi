@@ -1,3 +1,4 @@
+import type { RelatedFilm } from '../_lib/best-for-detail-previews';
 import { ChevronRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
@@ -20,6 +21,7 @@ type BestForDetailViewProps = {
   criteria: string[];
   entry: BestForEntry;
   examplePicks: ExamplePreviewPick[];
+  relatedFilms: RelatedFilm[];
   heroDescription: string;
   heroTitle: string;
   locale: AppLocale;
@@ -28,13 +30,19 @@ type BestForDetailViewProps = {
   relatedGuides: RelatedGuideEntry[];
 };
 
-export function BestForDetailView({ alsoAvailable, content, copy, entry, examplePicks, heroDescription, heroTitle, locale, rankedPicks, relatedComparisons, relatedGuides }: BestForDetailViewProps) {
+export function BestForDetailView({ alsoAvailable, content, copy, entry, examplePicks, relatedFilms, heroDescription, heroTitle, locale, rankedPicks, relatedComparisons, relatedGuides }: BestForDetailViewProps) {
   return <div className="bf-editorial">
     <header className="bf-hero">
       <nav className="bf-breadcrumb" aria-label="Breadcrumb"><Link href="/ai-video-engines/best-for">{copy.eyebrow}</Link><ChevronRight size={13} aria-hidden /><span>{heroTitle}</span></nav>
       <div className="bf-hero-heading"><h1>{heroTitle}</h1><div><p>{heroDescription}</p><a href="#compare-shortlist" className="bf-text-link">{C.choose[locale]}<span aria-hidden>↓</span></a></div></div>
     </header>
-    <ExamplesPreview picks={examplePicks} locale={locale} />
+    <div>
+      <ExamplesPreview picks={examplePicks} locale={locale} />
+      {relatedFilms.length > 0 && <div className="bf-more-films">
+        <span>{{ en: 'Also watch', fr: 'À voir aussi', es: 'Otros ejemplos' }[locale]}</span>
+        {relatedFilms.map(film => <a key={film.href} href={film.href}>{film.title} · {film.model}</a>)}
+      </div>}
+    </div>
     <BestForModelChoices picks={rankedPicks} locale={locale} usecase={entry.slug} />
     <BestForCreatePaths locale={locale} />
     <section className="bf-reading" aria-label={C.details[locale]}>

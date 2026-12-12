@@ -11,5 +11,5 @@ export async function creatorMetadata(id: CreatorToolId, props: CreatorRouteProp
 }
 export async function CreatorMarketingRoute({ id, params }: CreatorRouteProps & { id: CreatorToolId }) {
   if (!isCreatorToolPublic(id)) notFound();
-  return <CreatorLandingView id={id} locale={(await params).locale}/>;
+  return <CreatorLandingView id={id} locale={(await params).locale} illustrated={process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3'} />;
 }

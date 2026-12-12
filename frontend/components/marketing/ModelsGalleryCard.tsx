@@ -207,11 +207,11 @@ export function ModelCard({
                   <span className="tabular-nums text-[15px] font-semibold tracking-normal text-text-primary dark:text-white sm:text-[24px]">
                     {scoreEstimated ? '≈' : ''}{scoreValue}
                   </span>
-                  <span className="mb-[2px] text-[6px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-white/58 sm:mb-[3px] sm:text-[8px] sm:tracking-[0.18em]">
+                  <span className="mb-[2px] text-[7px] font-semibold uppercase tracking-[0.06em] text-text-secondary dark:text-white/80 sm:mb-[3px] sm:text-[8px] sm:tracking-[0.18em]">
                     /10
                   </span>
                 </div>
-                <span className="mt-0.5 text-[5px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-white/56 sm:mt-1 sm:text-[7px] sm:tracking-[0.26em]">
+                <span className="mt-0.5 text-[7px] font-semibold uppercase tracking-[0.1em] text-text-secondary dark:text-white/80 sm:mt-1 sm:text-[9px] sm:tracking-[0.16em]">
                   {scoreEstimated ? reviewCopy.short : 'Score'}
                 </span>
               </div>
@@ -298,7 +298,7 @@ export function ModelCard({
               className="mt-5 hidden grid-cols-3 overflow-hidden rounded-[12px] border border-[color:var(--spec-panel-border)] bg-[image:var(--spec-panel-bg)] text-text-secondary shadow-[0_8px_22px_rgba(15,23,42,0.035),inset_0_1px_0_rgba(255,255,255,0.94)] dark:border-[color:var(--spec-panel-border-dark)] dark:bg-[image:var(--spec-panel-bg-dark)] dark:text-white/84 dark:shadow-none sm:grid"
             >
             <div className="min-w-0 border-r border-r-[color:var(--spec-divider)] px-2 py-2.5 dark:border-r-[color:var(--spec-divider-dark)] sm:px-4 sm:py-3.5">
-              <dt className="text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-white/60">
+              <dt className="text-[9px] font-semibold uppercase tracking-[0.18em] text-text-secondary dark:text-white/80">
                 {statsLabels.from}
               </dt>
               <dd className={`${secondarySpecValueClass} ${priceValueClass} whitespace-nowrap`}>
@@ -307,7 +307,7 @@ export function ModelCard({
             </div>
             <div className="min-w-0 border-r border-r-[color:var(--spec-divider)] px-2 py-2.5 dark:border-r-[color:var(--spec-divider-dark)] sm:px-4 sm:py-3.5">
               <dt
-                className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-white/60"
+                className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.18em] text-text-secondary dark:text-white/80"
                 aria-label={card.statsLabels?.duration ? statsLabels.typeLong : statsLabels.maxDurLong}
               >
                 {card.statsLabels?.duration ? statsLabels.typeShort : statsLabels.maxDurShort}
@@ -318,7 +318,7 @@ export function ModelCard({
             </div>
             <div className="min-w-0 px-2 py-2.5 sm:px-4 sm:py-3.5">
               <dt
-                className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-white/60"
+                className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.18em] text-text-secondary dark:text-white/80"
                 aria-label={statsLabels.maxResLong}
               >
                 {statsLabels.maxResShort}

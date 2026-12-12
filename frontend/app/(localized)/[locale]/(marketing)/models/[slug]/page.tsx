@@ -1,5 +1,6 @@
 import { BRAND_SOCIAL_IMAGE, modelSocialImage } from '@/lib/seo/social-preview-images';
 import { modelExamplePlaylistKeys, projectModelPageGallery } from '@/server/model-gallery-projection';
+import '@/styles/model-utilities.css';
 import '@/styles/marketing-models.css';
 import '@/styles/marketing-models-cinematic.css';
 import '@/styles/marketing-models-specialties.css';

@@ -1,5 +1,11 @@
-import { pageSocialImage } from '@/lib/seo/social-preview-images';
+import { homeSocialPreview } from '@/lib/seo/social-preview-images';
+import '@/styles/marketing-cinema.css';
 import '@/styles/marketing-home.css';
+import './_components/cinema/cinema.css';
+import { CinemaHome } from './_components/cinema/CinemaHome';
+import { CinemaHero } from './_components/cinema/CinemaHero';
+import { createCinemaPrices } from './_components/cinema/pricing';
+import { previewOrigin } from './_components/cinema/review';
 import { Suspense } from 'react';
 import { buildHomeComparisonData, buildHomeComparisonLinks } from './_lib/home-comparison-data';
 import { HomePricingSection } from '@/components/marketing/home/HomePricingSection';
@@ -40,6 +46,8 @@ import { buildFaqSchema, buildItemListSchema, buildSoftwareSchema, serializeJson
 
 export const revalidate = 60;
 
+const hasCinemaOpening = () => process.env.MAXVIDEOAI_HOME_HERO === 'v3';
+
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const params = await props.params;
   const locale = normalizeAppLocale(params.locale);
@@ -50,8 +58,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
     title: t('title'),
     description: t('description'),
     hreflangGroup: 'home',
-    image: pageSocialImage('home', locale),
-    imageAlt: t('title'),
+    ...homeSocialPreview(locale, hasCinemaOpening(), t('title')),
   });
 }
 
@@ -63,9 +70,20 @@ export default async function HomePage(props: { params: Promise<{ locale: string
   const workflowSeoCopy = dictionary.home.seoContent as WorkflowSeoSummaryCopy | undefined;
   const startupFameLabel = dictionary.home.partners?.startupFameLabel ?? 'Featured on Startup Fame';
   const hero = buildHeroContent(locale, content);
+  const newHero = hasCinemaOpening();
+  const newSections = process.env.MAXVIDEOAI_HOME_SECTIONS === 'v3';
+  const prices = createCinemaPrices(locale);
+  const preview = previewOrigin();
+  const cinema = { locale, prices, preview, content, credit: startupFameLabel };
+  if (newHero && newSections) return <CinemaHome {...cinema} />;
   const pendingData = prepareHomePageData(locale, content);
   const { programmedHeroSlots, engineScores } = await pendingData.critical;
   const programmedHeroItems = buildProgrammedHeroItems(locale, content, programmedHeroSlots);
+  if (newSections) {
+    return <CinemaHome {...cinema} originalHero={
+      <HomeHero copy={hero} programmedHeroItems={programmedHeroItems} currentHeroPricesPending={pendingData.heroPrices} locale={locale} />
+    } />;
+  }
   const primaryBestForCards = buildBestForGuideCards(content, BEST_FOR_MAIN_SLUGS);
   const comparisonScores = buildHomeComparisonData(engineScores);
   const comparison = <HomeModelChoice locale={locale} scores={comparisonScores} startupFameLabel={startupFameLabel} comparisons={buildHomeComparisonLinks()} />;
@@ -78,12 +96,12 @@ export default async function HomePage(props: { params: Promise<{ locale: string
 
   return (
     <div className="home-monochrome home-cinema">
-      <HomeHero
+      {newHero ? <div className="mv-home"><CinemaHero locale={locale} prices={prices} preview={preview} /></div> : <HomeHero
         copy={hero}
         programmedHeroItems={programmedHeroItems}
         currentHeroPricesPending={pendingData.heroPrices}
         locale={locale}
-      />
+      />}
       <DeferredMarketingContent><HomeCreationSection locale={locale} /></DeferredMarketingContent>
       <DeferredMarketingContent>
         <Suspense fallback={<HomeCharacterStudio locale={locale} />}>

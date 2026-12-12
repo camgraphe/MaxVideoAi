@@ -15,7 +15,7 @@ const HUB_FAQ_BY_LOCALE: Record<AppLocale, { title: string; items: ExampleFaqIte
       },
       {
         question: "Will my video cost the same as the example?",
-        answer: "Open the example to see its recorded render cost and settings. That is the cost of an earlier generation. Your model, duration, resolution and other options determine the current quote, which you can review before generating.",
+        answer: "Open the example to check its settings. When available, the price is a current estimate for a new video. Changing the model, duration, resolution or other settings can change your price. Check the quote in the app before generating.",
       },
       {
         question: "Will reusing a prompt give me the same video?",
@@ -44,7 +44,7 @@ const HUB_FAQ_BY_LOCALE: Record<AppLocale, { title: string; items: ExampleFaqIte
       },
       {
         question: "Ma vidéo coûtera-t-elle le même prix que l’exemple ?",
-        answer: "Ouvrez l’exemple pour consulter son coût enregistré et ses réglages. Ce montant correspond à une génération passée. Le modèle, la durée, la résolution et les autres options déterminent le devis actuel, visible avant de générer.",
+        answer: "Ouvrez l’exemple pour retrouver ses réglages. Le prix affiché, lorsqu’il est disponible, estime le coût d’une nouvelle vidéo au tarif actuel. Si vous modifiez le modèle, la durée ou la résolution, le prix peut changer. Vérifiez le devis dans le studio avant de lancer la génération.",
       },
       {
         question: "Reprendre un prompt donne-t-il la même vidéo ?",
@@ -73,7 +73,7 @@ const HUB_FAQ_BY_LOCALE: Record<AppLocale, { title: string; items: ExampleFaqIte
       },
       {
         question: "¿Mi video costará lo mismo que el ejemplo?",
-        answer: "Abre el ejemplo para ver su costo registrado y sus ajustes. Ese monto corresponde a una generación anterior. El modelo, la duración, la resolución y las demás opciones determinan la cotización actual, que puedes revisar antes de generar.",
+        answer: "Abre el ejemplo para ver sus ajustes. Si aparece un precio, es una estimación actual para crear un video nuevo. El costo puede cambiar según el modelo, la duración, la resolución y las demás opciones. Revisa la cotización en el estudio antes de generar el video.",
       },
       {
         question: "¿Reutilizar un prompt produce el mismo video?",

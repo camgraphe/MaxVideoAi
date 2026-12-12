@@ -29,16 +29,16 @@ const copy: Record<AppLocale, CreatorMarketingCopy> = {
     ],
   },
   es: {
-    name: 'Corrección de desenfoque de vídeo', title: 'Recupera un plano borroso',
-    description: 'Corrige errores de enfoque en una foto o un vídeo. Para el desenfoque de movimiento en vídeo, elige la herramienta específica de Topaz.',
-    intro: 'Recupera detalle en una foto o un vídeo con un ligero error de enfoque. Para el movimiento durante la toma, usa la corrección del desenfoque de movimiento.',
-    input: 'Una foto o un clip MP4 o MOV', adjustment: 'Intensidad de la corrección de vídeo', output: 'Un PNG o un MP4 con el sonido original',
-    steps: ['Sube el original o elígelo en Medios. Si es un vídeo, puedes seleccionar el fragmento que quieres corregir.', 'En vídeo, empieza con la intensidad normal. Usa Fuerte si lo necesitas y revisa el precio antes de confirmar.', 'Compara con el original, descarga el resultado o úsalo en Studio.'],
+    name: 'Corrección de desenfoque de video', title: 'Recupera un plano borroso',
+    description: 'Corrige errores de enfoque en una foto o un video. Para el desenfoque de movimiento en video, elige la herramienta específica de Topaz.',
+    intro: 'Recupera detalle en una foto o un video con un ligero error de enfoque. Para el movimiento durante la toma, usa la corrección del desenfoque de movimiento.',
+    input: 'Una foto o un clip MP4 o MOV', adjustment: 'Intensidad de la corrección de video', output: 'Un PNG o un MP4 con el sonido original',
+    steps: ['Sube el original o elígelo en Medios. Si es un video, puedes seleccionar el fragmento que quieres corregir.', 'En video, empieza con la intensidad normal. Usa Fuerte si lo necesitas y revisa el precio antes de confirmar.', 'Compara con el original, descarga el resultado o úsalo en Studio.'],
     limits: ['Usa un clip de hasta 60 segundos o elige un fragmento de hasta 30 segundos. Hasta 4K y 60 fps. Un plano que ya esté en Medios puede ocupar hasta 100 MB.', 'Focus Fix está diseñado para errores leves de enfoque. Un desenfoque intenso puede ocultar detalles irrecuperables.', 'Revisa los rostros, los textos y las texturas a velocidad normal.'],
     questions: [
       { question: '¿Qué tipo de desenfoque corrige?', answer: 'Úsalo cuando el sujeto quede desenfocado porque el objetivo enfocó delante o detrás de él. Si el desplazamiento deja estelas, usa la herramienta de desenfoque de movimiento.' },
-      { question: '¿Qué pasa con el original?', answer: 'El original permanece en Medios. La corrección crea un PNG o un MP4 independiente. El vídeo conserva el sonido del fragmento seleccionado si lo hay.' },
-      { question: '¿Cuánto cuesta corregir el enfoque?', answer: 'Verás el precio exacto para la foto, el vídeo o el fragmento antes de confirmar.' },
+      { question: '¿Qué pasa con el original?', answer: 'El original permanece en Medios. La corrección crea un PNG o un MP4 independiente. El video conserva el sonido del fragmento seleccionado si lo hay.' },
+      { question: '¿Cuánto cuesta corregir el enfoque?', answer: 'Verás el precio exacto para la foto, el video o el fragmento antes de confirmar.' },
     ],
   },
 };

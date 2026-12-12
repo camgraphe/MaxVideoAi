@@ -191,7 +191,7 @@ function ModelDecisionSpecsPanel({
                           ) : null}
                         </div>
                       </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-300">
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
                         {detailsLabel}
                         <UIIcon icon={ChevronDown} size={14} className="transition group-open:rotate-180" />
                       </span>

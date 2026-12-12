@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, BadgeCheck, Compass, RotateCcw, Wallet } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { ReactNode } from 'react';
 
@@ -15,6 +15,8 @@ type PricingHeroSectionProps = {
   children?: ReactNode;
 };
 
+const BENEFIT_ICONS = [BadgeCheck, Compass, Wallet, RotateCcw];
+
 const DEFAULT_BADGES = ['No subscription', 'Guest preview', 'Starter credits from $10', 'Refunds on failed generations'];
 
 export function PricingHeroSection({
@@ -29,6 +31,7 @@ export function PricingHeroSection({
   title = 'AI Video Pricing Comparison',
   children,
 }: PricingHeroSectionProps) {
+  const illustrated = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3';
   return (
     <header className="pricing-editorial-hero relative min-h-[260px] border-b border-hairline bg-bg">
       <div className="container-page pricing-opening-grid">
@@ -46,12 +49,22 @@ export function PricingHeroSection({
             {compareLabel}
             <ArrowDown className="h-4 w-4" strokeWidth={1.8} />
           </Link>
-
-
         </div>
 
         <div className="pricing-payment-note">
-          <ol>{badges.map((badge,index)=><li key={badge}><span aria-hidden>{String(index+1).padStart(2,'0')}</span><p>{badge}</p></li>)}</ol>
+          <ol>
+            {badges.map((badge, index) => {
+              const Icon = BENEFIT_ICONS[index];
+              return (
+                <li key={badge}>
+                  <span aria-hidden>
+                    {illustrated && Icon ? <Icon size={20} strokeWidth={1.7} /> : String(index + 1).padStart(2, '0')}
+                  </span>
+                  <p>{badge}</p>
+                </li>
+              );
+            })}
+          </ol>
           <Link
             href={calculatorHref}
             prefetch={false}
@@ -60,7 +73,6 @@ export function PricingHeroSection({
             {calculatorLabel}
             <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} />
           </Link>
-
         </div>
       </div>
       {children}

@@ -1,7 +1,7 @@
 {
   "marketingName": "HappyWan",
   "versionLabel": "Standard",
-  "overview": "Create a 2–45 second video at 480p, 720p or 1080p with optional generated audio. Start from text, guide the shot with frames or mixed references, edit a source clip, or generate its continuation.",
+  "overview": "HappyWan creates 2–45 second videos at 480p, 720p or 1080p, with or without sound. Describe the scene, set the opening and closing frames or combine references. You can also edit a clip or generate a continuation.",
   "seo": {
     "title": "HappyWan | AI Video Generator & Editing | MaxVideoAI",
     "description": "Create 2–45 second videos with Alibaba’s HappyWan. Use text, frames or mixed references, edit and extend clips, and review pricing before generating."
@@ -33,7 +33,7 @@
   "faqs": [
     {
       "question": "How long can a HappyWan video be?",
-      "answer": "In Create, both HappyWan variants support 2–45 second clips at 480p, 720p or 1080p. Modify follows the source duration and Extend generates a separate continuation."
+      "answer": "HappyWan and HappyWan Prime can each generate 2–45 seconds at 480p, 720p or 1080p. When you edit a clip, the source sets the duration. When you extend it, you get a separate segment to join to the original."
     },
     {
       "question": "What is the difference between HappyWan and HappyWan Prime?",
@@ -41,7 +41,7 @@
     },
     {
       "question": "How many references can I use?",
-      "answer": "Reference-to-video accepts up to 50 images, 10 videos and 10 audio clips. Each video or audio clip must last 2–45 seconds. Videos together and audio clips together each have a separate 45-second limit. Video references use 24–60 fps. Audio references use WAV or MP3. In Modify and Extend, the source counts as one of the ten video inputs."
+      "answer": "HappyWan accepts up to 50 images, 10 videos and 10 audio files in References mode. Each video or audio clip must last 2–45 seconds. Videos can total 45 seconds and audio another 45. Use video at 24–60 fps and WAV or MP3 audio. When editing or extending a clip, count the source among the 10 videos."
     },
     {
       "question": "Can I specify the first and last frames?",
@@ -49,7 +49,7 @@
     },
     {
       "question": "How do I keep working from an existing video?",
-      "answer": "Use Modify for a targeted edit to a source. Use Extend to generate a continuation and add the resulting segment to your edit."
+      "answer": "Choose Modify to change something in an existing shot, such as a jacket or the lighting. Choose Extend to show what happens after the last frame. Join the new segment to the original and check movement and sound at the cut."
     }
   ],
   "decision": {
@@ -61,7 +61,7 @@
       "subtitleHighlights": [
         "Give a scene up to 45 seconds to unfold."
       ],
-      "paragraph": "Create a 2–45 second video at 480p, 720p or 1080p with optional generated audio. Start from text, guide the shot with frames or mixed references, edit a source clip, or generate its continuation.",
+      "paragraph": "HappyWan creates 2–45 second videos at 480p, 720p or 1080p, with or without sound. Describe the scene, set the opening and closing frames or combine references. You can also edit a clip or generate a continuation.",
       "primaryCta": {
         "label": "Create with HappyWan",
         "href": "/app?engine=happywan"
@@ -186,7 +186,7 @@
     "overviewLabel": "Overview",
     "detailsLabel": "Specifications",
     "promptingLabel": "Prompt Lab",
-    "intro": "Create a 2–45 second video at 480p, 720p or 1080p with optional generated audio. Start from text, guide the shot with frames or mixed references, edit a source clip, or generate its continuation.",
+    "intro": "HappyWan creates 2–45 second videos at 480p, 720p or 1080p, with or without sound. Describe the scene, set the opening and closing frames or combine references. You can also edit a clip or generate a continuation.",
     "caption": "HappyWan examples",
     "proofLabel": "Example clip",
     "examplesLabel": "Video workflows",
@@ -340,11 +340,11 @@
         },
         {
           "slug": "happywan-prime",
-          "reason": "Alibaba’s faster HappyWan variant with the same controls and a separate rate."
+          "reason": "Alibaba describes Prime as the faster variant. Compare prices using the same settings."
         },
         {
           "slug": "wan-3",
-          "reason": "Text, frame and mixed-reference workflows for clips up to 30 seconds."
+          "reason": "For a clip of up to 30 seconds, try Wan 3 with up to 10 images, 5 videos and 5 audio files."
         }
       ]
     },

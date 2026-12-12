@@ -2,6 +2,7 @@
 
 import { lazy, startTransition, Suspense, useEffect, useState } from 'react';
 import type { VideoGroup } from '@/types/video-groups';
+import { WorkspaceFrame } from './_components/WorkspaceChrome';
 import { WorkspaceBootSurface } from './_components/WorkspaceBootSurface';
 import { useWorkspaceAppBootstrap } from './_hooks/useWorkspaceAppBootstrap';
 
@@ -22,10 +23,14 @@ export default function WorkspaceEntry(props: WorkspaceEntryProps) {
     startTransition(() => setLoadEditor(true));
   }, []);
   const boot = <WorkspaceBootSurface initialPreviewGroup={props.initialPreviewGroup} />;
-  if (!loadEditor) return boot;
+  // A menu opened during bootstrap must keep its dialog, selection and focus as the editor arrives.
   return (
-    <Suspense fallback={boot}>
-      <AppClient {...props} app={app} />
-    </Suspense>
+    <WorkspaceFrame>
+      {loadEditor ? (
+        <Suspense fallback={boot}>
+          <AppClient {...props} app={app} />
+        </Suspense>
+      ) : boot}
+    </WorkspaceFrame>
   );
 }

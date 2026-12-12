@@ -31,7 +31,7 @@ test('localized creator workspaces expose usable empty states on mobile and desk
         await page.getByRole('button', { name: locale === 'es' ? 'Foto' : 'Photo', exact: true }).click();
         assert.equal(await page.locator('select').count(), 0);
         assert.equal(await page.locator('input[type=file]').getAttribute('accept'), 'image/*');
-        await page.getByRole('button', { name: locale === 'en' ? 'Video' : locale === 'fr' ? 'Vidéo' : 'Vídeo', exact: true }).click();
+        await page.getByRole('button', { name: locale === 'fr' ? 'Vidéo' : 'Video', exact: true }).click();
         assert.equal(await page.locator('input[type=file]').getAttribute('accept'), 'video/*');
         assert.equal(await strength.inputValue(), 'normal');
       }

@@ -128,8 +128,8 @@
     ],
     "pricingCopy": {
       "title": "Tarifs de FLUX 3 Max",
-      "subtitle": "Choisissez la durée du plan et consultez son prix dans Create, en 720p ou en 1080p avec upscale.",
-      "footnote": "Le devis porte sur le clip entier. Le total s’actualise quand vous modifiez la durée ou les réglages, avant la génération.",
+      "subtitle": "Choisissez la durée du plan et comparez les prix en 720p et en 1080p avec mise à l’échelle.",
+      "footnote": "Dans Créer, le prix indiqué couvre toute la vidéo. Si vous modifiez la durée ou la résolution, le total s’actualise avant la génération.",
       "ctaLabel": "Voir les tarifs de FLUX 3 Max",
       "ctaHref": "/fr/tarifs#flux-3-max-pricing"
     },
@@ -443,7 +443,7 @@
     },
     {
       "q": "Combien coûte FLUX 3 Max ?",
-      "a": "Le prix dépend de la durée, de la résolution et des réglages choisis. Cette page affiche les prix de scénarios actualisés de MaxVideoAI. Le devis de génération confirme le montant avant la dépense de crédits."
+      "a": "Le prix dépend de la durée et de la résolution. À réglages identiques, ajouter une image de départ ou de fin ne coûte pas plus cher. Vous voyez le total dans Créer avant de lancer la génération."
     },
     {
       "q": "Quelle est la vitesse de FLUX 3 Max ?",
@@ -598,14 +598,14 @@
     "specsReviewedAt": "2026-11-17",
     "capabilities": {
       "title": "Quatre points de départ. Votre direction.",
-      "intro": "Choisissez ce que vous voulez définir avant de mettre le plan en mouvement.",
+      "intro": "Partez d’un texte pour inventer une scène, d’une photo pour l’animer ou de deux images pour guider une transition.",
       "diagramLabel": "Le parcours en un regard",
       "items": [
         {
           "id": "text",
           "label": "Texte vers vidéo",
           "title": "Faites naître une scène avec des mots.",
-          "body": "Décrivez le lieu, l’action et la caméra, puis les dialogues, l’ambiance ou les bruitages. Le texte vers vidéo permet d’explorer une idée visuelle sans préparer d’image.",
+          "body": "Décrivez le décor, l’action et le mouvement de caméra. Pour un dialogue, indiquez qui parle et écrivez la réplique entre guillemets. Laissez le son activé pour que le modèle génère la voix.",
           "stages": [
             "Votre prompt",
             "Action + caméra + son",
@@ -616,7 +616,7 @@
             "Mettez en scène un échange et attribuez chaque réplique à son personnage.",
             "Dirigez une révélation, une performance ou un film produit."
           ],
-          "note": "De 5 à 20 secondes entières. Laissez le temps de lire chaque action ; un prompt plus long ne garantit pas une chorégraphie plus précise.",
+          "note": "Choisissez une durée de 5 à 20 secondes, à la seconde près. Après le dernier mot, laissez au personnage le temps de réagir.",
           "actions": [
             {
               "label": "Créer depuis un texte",
@@ -634,7 +634,7 @@
           "id": "image",
           "label": "Image de départ",
           "title": "Donnez une suite à une image fixe.",
-          "body": "Importez une image de départ, puis décrivez les mouvements et la réaction de la caméra. Ancrez le sujet, le cadrage et le décor tout en dirigeant l’action suivante.",
+          "body": "Partez d’une photo qui présente le cadrage voulu. Dans l’exemple du bateau en papier, le prompt demande à la caméra de suivre les mains de la femme jusqu’à l’eau au moment où elle lâche le bateau.",
           "stages": [
             "Image de départ",
             "Direction du mouvement",
@@ -664,8 +664,8 @@
         {
           "id": "endpoints",
           "label": "Début + fin",
-          "title": "Définissez aussi le point d’arrivée.",
-          "body": "Fournissez une première et une dernière image, puis décrivez l’action qui les relie. Utile lorsque la pose finale, la révélation ou la composition compte.",
+          "title": "Choisissez la première et la dernière image.",
+          "body": "Choisissez deux images différentes et décrivez ce qui les relie. Dans l’exemple du téléphérique, le regard de la guide donne le signal pour passer de l’intérieur de la cabine à un plan large au-dessus des nuages.",
           "stages": [
             "Première image",
             "La transition",
@@ -676,7 +676,7 @@
             "Guidez un changement de pose ou une révélation avec une fin définie.",
             "Reliez deux états visuels avec une action claire et plausible."
           ],
-          "note": "Les deux images sont requises dans ce mode. Elles guident un nouveau clip : ce mode ne prolonge ni ne retouche une vidéo existante.",
+          "note": "Les deux images sont nécessaires. Vérifiez que le cadrage final correspond à la seconde image.",
           "actions": [
             {
               "label": "Relier deux images",
@@ -739,7 +739,7 @@
       },
       "handoff": {
         "title": "Vous avez déjà un clip à retoucher ou prolonger ?",
-        "body": "FLUX 3 Max crée de nouveaux clips ; cette intégration ne propose ni Modify ni Extend. Prolongez une vidéo avec FLUX 3 ou retravaillez-la avec Seedance 2.5 dans le même espace MaxVideoAI.",
+        "body": "FLUX 3 Max crée de nouvelles vidéos. Pour prolonger une vidéo existante, choisissez FLUX 3. Pour la modifier, choisissez Seedance 2.5.",
         "actions": [
           {
             "label": "Extend avec FLUX 3",
@@ -759,11 +759,11 @@
       "models": [
         {
           "slug": "flux-3",
-          "reason": "Prolongez un plan déjà tourné. Le mode Extend reprend l’action de votre vidéo source."
+          "reason": "Reprenez l’action là où se termine votre vidéo."
         },
         {
           "slug": "seedance-2-5",
-          "reason": "Gardez le jeu du personnage et faites évoluer le plan. Modify permet de diriger une retouche à partir de votre vidéo."
+          "reason": "Retouchez un plan existant. Décrivez ce qui doit changer et ce que vous voulez garder du jeu du personnage."
         },
         {
           "slug": "minimax-h3-max",

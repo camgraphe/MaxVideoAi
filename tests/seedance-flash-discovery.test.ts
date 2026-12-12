@@ -73,7 +73,7 @@ test('Best for adds a workflow option to eight uses without a 4K or measured-qua
   assert.deepEqual(BEST_FOR_PAGES.filter(entry => entry.topPicks?.includes(flash)).map(entry => entry.slug).sort(), [...uses].sort());
   for (const use of uses) {
     const entry = BEST_FOR_PAGES.find(entry => entry.slug === use)!;
-    assert.equal(entry.topPicks!.at(-1), flash, 'keep established editorial order');
+    assert.equal(entry.topPicks!.at(use === 'fast-drafts' ? 0 : -1), flash, 'Flash leads draft tests and stays an alternative elsewhere');
     assert.ok(entry.relatedComparisons?.some(pair => pairs.includes(pair)));
     for (const locale of ['en', 'fr', 'es'] as const) {
       const guidance = getModelGuidance(flash, locale, use)!;

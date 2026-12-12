@@ -1,3 +1,4 @@
+import './comparison-opening.css';
 import { pageSocialImage } from '@/lib/seo/social-preview-images';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -20,6 +21,8 @@ import {
   isPublishedComparisonSlug,
 } from '@/lib/compare-hub/data';
 import { isComparisonIndexable } from '@/lib/compare-hub/indexation';
+import { modelCover } from '@/components/marketing/model-cover';
+import './compare-visuals.css';
 import { CompareNowWidget } from './CompareNowWidget.client';
 import { UseCaseExplorer } from './UseCaseExplorer.client';
 import { EnginesCatalog, type EngineCatalogCard } from './EnginesCatalog.client';
@@ -51,6 +54,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: AppLoc
 export default async function AiVideoEnginesPage() {
   const { locale } = await resolveDictionary();
   const copy = getHubCopy(locale);
+  const illustrated = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3';
   const mcpLink = getMcpInternalLink(locale, 'models');
   const bestForCta = getBestForCta(locale);
   const engines = getHubEngines();
@@ -100,6 +104,7 @@ export default async function AiVideoEnginesPage() {
     engines.map((engine) => [
       engine.modelSlug,
       {
+        ...(illustrated ? { cover: modelCover(engine.modelSlug) } : {}),
         overall: scoreMap.get(engine.modelSlug) ?? null,
         reviewStatus: scoreReviews[engine.modelSlug] ?? null,
         strengths: engine.bestFor ?? null,
@@ -146,14 +151,15 @@ export default async function AiVideoEnginesPage() {
                 defaultRight="kling-v4"
                 engineMetaBySlug={engineMetaBySlug}
                 launchScores={launchScores}
+                illustrated={illustrated}
                 labels={copy.hero.compareNow}
                 embedded
                 className="p-0"
               />
-              <div className="flex justify-center">
+              <div className="compare-method flex justify-center">
                 <BenchmarkMethodologyLink locale={locale} variant="pill" />
               </div>
-              {quickStartComparisons.length ? (
+              {!illustrated && quickStartComparisons.length ? (
                 <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs">
                   <span className="font-semibold uppercase tracking-micro text-text-muted">
                     {copy.sections.quickStartLabel}
@@ -161,6 +167,7 @@ export default async function AiVideoEnginesPage() {
                   {quickStartComparisons.map((comparison) => (
                     <Link
                       key={comparison.slug}
+                      prefetch={false}
                       href={{ pathname: '/ai-video-engines/[slug]', params: { slug: comparison.slug } }}
                       className="font-semibold text-brand transition hover:text-brandHover"
                     >
@@ -185,43 +192,40 @@ export default async function AiVideoEnginesPage() {
               {copy.sections.allComparisonsTitle} →
             </Link>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {popularComparisons.slice(0, 6).map((comparison) => {
               const leftEngine = enginesBySlug.get(comparison.leftSlug);
               const rightEngine = enginesBySlug.get(comparison.rightSlug);
 
               return (
-                <article
+                <Link
+                  href={{ pathname: '/ai-video-engines/[slug]', params: { slug: comparison.slug } }}
+                  prefetch={false}
+                  aria-label={`${copy.popularCompareLabel} · ${comparison.leftName} vs ${comparison.rightName}`}
                   key={comparison.slug}
-                  className="group rounded-[16px] border border-hairline bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:border-brand/35"
+                  className="compare-popular-card block group min-w-0 rounded-[16px] border border-hairline bg-surface p-4 shadow-card transition motion-safe:hover:-translate-y-0.5 hover:border-brand/35"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="flex shrink-0 items-center -space-x-2">
+                    <div aria-hidden="true" className="flex shrink-0 items-center -space-x-2">
                       <EngineIcon
-                        engine={{ id: comparison.leftSlug, label: leftEngine?.marketingName ?? comparison.leftName }}
+                        engine={{ id: comparison.leftSlug, brandId: leftEngine?.brandId, label: leftEngine?.marketingName ?? comparison.leftName }}
                         size={42}
                         rounded="full"
                         className="ring-4 ring-surface"
                       />
                       <EngineIcon
-                        engine={{ id: comparison.rightSlug, label: rightEngine?.marketingName ?? comparison.rightName }}
+                        engine={{ id: comparison.rightSlug, brandId: rightEngine?.brandId, label: rightEngine?.marketingName ?? comparison.rightName }}
                         size={42}
                         rounded="full"
                         className="ring-4 ring-surface"
                       />
                     </div>
                     <h3 className="min-w-0 text-base font-semibold leading-snug text-text-primary">
-                      <Link
-                        href={{ pathname: '/ai-video-engines/[slug]', params: { slug: comparison.slug } }}
-                        prefetch={false}
-                        className="hover:text-brandHover"
-                      >
-                        <span className="block truncate">{comparison.leftName}</span>
-                        <span className="block truncate">vs {comparison.rightName}</span>
-                      </Link>
+                      <span className="block truncate">{comparison.leftName}</span>
+                      <span className="block truncate">vs {comparison.rightName}</span>
                     </h3>
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-1.5">
+                  <div className="compare-popular-tags mt-4 flex flex-wrap gap-1.5">
                     {comparison.tags.map((tag) => (
                       <span
                         key={`${comparison.slug}-${tag}`}
@@ -231,14 +235,10 @@ export default async function AiVideoEnginesPage() {
                       </span>
                     ))}
                   </div>
-                  <Link
-                    href={{ pathname: '/ai-video-engines/[slug]', params: { slug: comparison.slug } }}
-                    prefetch={false}
-                    className="mt-4 inline-flex text-sm font-semibold text-brand transition hover:text-brandHover"
-                  >
-                    {copy.popularCompareLabel} →
-                  </Link>
-                </article>
+                  <span className="compare-popular-cta mt-4 inline-flex text-sm font-semibold text-brand">
+                    {copy.popularCompareLabel} <span aria-hidden>→</span>
+                  </span>
+                </Link>
               );
             })}
           </div>
@@ -315,7 +315,7 @@ export default async function AiVideoEnginesPage() {
           />
         </section>
 
-        <section className="stack-gap">
+        <section className="compare-questions stack-gap">
           <h2 className="text-2xl font-semibold text-text-primary sm:text-3xl">{copy.sections.faqTitle}</h2>
           <div className="stack-gap-sm text-base leading-relaxed text-text-secondary">
             {copy.faq.map((item) => (

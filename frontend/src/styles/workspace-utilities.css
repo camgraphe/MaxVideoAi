@@ -1,0 +1,3 @@
+/* Kept synchronous on workspace entry and with the lazy public composer demo. */
+@config "../../tailwind.config.ts";
+@tailwind utilities;
