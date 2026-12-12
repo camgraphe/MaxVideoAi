@@ -79,6 +79,7 @@ export function getMagi2Films(locale: AppLocale, cards: readonly ExampleGalleryV
   } : undefined;
   // The model page already shows these films in the hero, demos and workshop.
   // Keep the full set in the family gallery and leave room for future examples here.
-  const inlineFilmIds = Object.values(films).filter(film => select(film, cards)).map(film => film.id);
+  const inlineFilmIds = [films.cinema, films.atelier, films.driver, ...modes.values()]
+    .filter(film => select(film, cards)).map(film => film.id);
   return { hero, heroDisplay, promptFilm, inlineFilmIds };
 }

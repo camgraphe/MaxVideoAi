@@ -84,5 +84,11 @@
       }
     ],
     "copyId": "39782a5f-42cf-4f8c-9e52-bcdb447ebb9c"
+  },
+  "coffee": {
+    "id": "job_245aef02-44fa-4134-9a2d-0bb9cbf98cde",
+    "sha256": "d021f93382454f21ad784405e8fb1102a6eba30aff67662299f8f2582bc89582",
+    "duration": 10,
+    "copyId": "a5af77e3-b67a-44fd-8f95-5a5eeb1c5884"
   }
 }

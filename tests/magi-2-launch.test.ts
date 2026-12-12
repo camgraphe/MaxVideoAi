@@ -13,7 +13,7 @@ import { getMagi2Films, getMagi2CapabilityDemo } from '../frontend/app/(localize
 
 const model = 'magi-2';
 const entries = Object.values(films);
-const modes = { cinema: 'i2v', atelier: 't2v', driver: 't2v', 'santa-cruz': 't2v', greenhouse: 'fl2v', watch: 'ref2v', vesper: 'v2v' };
+const modes = { coffee: 't2v', cinema: 'i2v', atelier: 't2v', driver: 't2v', 'santa-cruz': 't2v', greenhouse: 'fl2v', watch: 'ref2v', vesper: 'v2v' };
 const engine = getBaseEngines().find(item => item.id === model);
 function row(key: keyof typeof films): VideoRow {
   const film = films[key];
@@ -22,7 +22,7 @@ function row(key: keyof typeof films): VideoRow {
     duration_sec: Math.floor(film.duration), prompt: 'A reviewed shot', thumb_url: 'https://media.example/cover.jpg',
     video_url: 'https://videohub-uploads-us.s3.amazonaws.com/marketing-media/' + film.copyId + '/' + film.sha256 + '.mp4',
     preview_video_url: null, keyframe_urls: null, generation_mode: modes[key], requested_resolution: '1080p',
-    aspect_ratio: '16:9', has_audio: true, can_upscale: false, created_at: '2026-12-11T12:00:00Z',
+    aspect_ratio: key === 'coffee' ? '9:16' : '16:9', has_audio: true, can_upscale: false, created_at: '2026-12-11T12:00:00Z',
     visibility: 'public', indexable: true, featured: false, featured_order: null, final_price_cents: 96,
     currency: 'USD', settings_snapshot: null,
   };
@@ -50,9 +50,9 @@ test('the model and family use the same legible mark in either theme', () => {
 });
 
 test('one watch URL per reviewed job and one copy per original, including the edited cut', () => {
-  assert.equal(entries.length, 7);
-  assert.equal(new Set(entries.map(film => film.copyId)).size, 7);
-  assert.equal(new Set(identities.map(item => item.slug)).size, 7);
+  assert.equal(entries.length, 8);
+  assert.equal(new Set(entries.map(film => film.copyId)).size, 8);
+  assert.equal(new Set(identities.map(item => item.slug)).size, 8);
   assert.deepEqual(entries.map(film => film.id).sort(), identities.map(item => item.id).sort());
   for (const film of entries) {
     const alias = getPublicWatchIdentity(film.id);
@@ -85,6 +85,7 @@ test('all reviewed clips are priced in the recorded mode at the requested length
     assert.equal(quote?.mode, modes[key]);
     assert.equal(quote?.durationSec, video.durationSec);
     assert.equal(quote?.resolution, '1080p');
+    assert.equal(quote?.aspectRatio, key === 'coffee' ? '9:16' : '16:9');
     assert.equal(magiReviewPricingContext({ ...video, durationSec: 5 }, engine), null);
     assert.equal(magiReviewPricingContext({ ...video, indexable: false }, engine), null);
   }
@@ -95,6 +96,7 @@ test('four demos and two editorial scenes depend on the authorized gallery and n
   assert.ok(selection.hero?.video && selection.promptFilm?.video);
   assert.equal(selection.promptFilm.chapters.length, 4);
   assert.equal(new Set(selection.inlineFilmIds).size, 7);
+  assert.ok(!selection.inlineFilmIds.includes(films.coffee.id), 'The vertical short belongs in the gallery.');
   const sources = new Set([selection.hero.video.src, selection.promptFilm.video.src]);
   for (const [mode, count] of [['create', 0], ['frames', 2], ['references', 2], ['modify', 1]] as const) {
     const demo = getMagi2CapabilityDemo(mode, cards);
