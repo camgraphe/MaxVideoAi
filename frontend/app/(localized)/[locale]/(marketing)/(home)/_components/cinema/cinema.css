@@ -4,10 +4,8 @@
   --sand: #f3f1ed;
   --rule: #d7d2ca;
   --bronze: #81512b;
-  --gutter: clamp(16px, 2.7vw, 32px);
+  --gutter: var(--home-gutter, clamp(16px, 2.7vw, 32px));
   --content-width: var(--home-width, 1440px);
-  --stage-width: calc(var(--content-width) + 64px);
-  --wings: #06101e;
   --column: min(100% - var(--gutter) * 2, var(--content-width));
   --edge: max(var(--gutter), (100% - var(--content-width)) / 2);
   background: var(--paper);
@@ -57,14 +55,11 @@
 /* Give an approaching subject room beside the headline. Poster, video and the
    outgoing frame use the same uncropped 16:9 area. Phones show the whole shot. */
 @media (min-width: 768px) {
-  /* Give every film and the three chapters the same outer edges. */
-  .mv-home .mv-hero, .mv-home .mv-cuts-band { background: var(--wings) }
-  .mv-film, .mv-cuts-band > .mv-cuts { max-width: var(--stage-width); margin-inline: auto }
   .mv-film[data-framing="offset"] {
     --frame-left: 23%;
-    --frame-width: min(78vw, var(--stage-width) * .78);
+    --frame-width: 78vw;
     --frame-top: calc(50% - var(--frame-width) * .28125);
-    --night: var(--wings);
+    --night: #06101e;
     background: var(--night);
   }
   .mv-film[data-framing="offset"] :is(img,canvas,video) {
@@ -132,12 +127,36 @@
   background: #293d52;
 }
 @media (min-width: 1024px) {
-  .marketing-site:has(.mv-hero) { --home-width: 1440px }
-  .marketing-site:has(.mv-hero) > header > div {
-    max-width: calc(var(--home-width) + 64px);
-    padding-inline: clamp(16px, 2.7vw, 32px);
+  /* Only the content has an inset. The reel and chapters fill the viewport. */
+  .marketing-site:has(.mv-hero), .cookie-consent-home {
+    --home-width: 1920px;
+    --home-gutter: clamp(16px, 2.7vw, 32px);
+    --home-inset: max(var(--home-gutter), (100% - var(--home-width)) / 2);
+  }
+  .marketing-site:has(.mv-hero) > header > div,
+  .marketing-site:has(.mv-hero) .mv-directory > .container-page {
+    max-width: none;
+    padding-inline: var(--home-inset);
   }
   .marketing-site .mv-home .mv-hero h1 { letter-spacing: -.067em }
+}
+/* Match the compact navigation in marketing-edition.css. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .marketing-site[data-menu="v3"]:has(.mv-hero) { --home-gutter: 24px }
+}
+@media (min-width: 1024px) and (max-width: 1080px) {
+  .marketing-site[data-menu="v3"]:has(.mv-hero) { --home-gutter: 20px }
+}
+@media (min-width: 1505px) {
+  .marketing-site:has(.mv-hero), .cookie-consent-home { --home-gutter: clamp(32px, 14vw - 179px, 5.5vw) }
+  .marketing-site:has(.mv-hero) > header .marketing-mega-menu {
+    left: calc(var(--home-inset) + 124px);
+    transform: none;
+  }
+  .mv-film[data-framing="offset"] {
+    --frame-width: min(77vw, max(1400px, 66vw));
+    --frame-left: calc(100% - var(--frame-width));
+  }
 }
 @media (min-width: 768px) and (max-width: 1079px) {
   .mv-shelf { column-gap: 12px }

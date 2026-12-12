@@ -9,6 +9,10 @@
   .mv-cuts[data-expanded="1"] { grid-template-columns: 1fr 5.7fr 1fr }
   .mv-cuts[data-expanded="2"] { grid-template-columns: 1fr 1fr 5.7fr }
 }
+@media (min-width: 1505px) {
+  .mv-cuts[data-expanded="none"] .mv-cut:first-of-type h3 button { padding-left: var(--gutter) }
+  .mv-cuts[data-expanded="none"] .mv-cut:last-of-type h3 button { padding-right: var(--gutter) }
+}
 .mv-cut {
   --start: calc(var(--slant) / 2);
   --end: var(--start);

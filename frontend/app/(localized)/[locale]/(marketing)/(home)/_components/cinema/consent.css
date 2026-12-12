@@ -78,7 +78,7 @@
 @media (min-width: 1200px) and (min-aspect-ratio: 3/2) and (max-height: 940px) {
   .cookie-consent-overlay.cookie-consent-home {
     --consent-edge: calc(var(--consent-hero) - 116px);
-    left: max(32px, (100% - 1440px)/2);
+    left: var(--home-inset, 32px);
     right: auto; width: min(830px, 67vw); margin: 0;
   }
 }
