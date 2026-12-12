@@ -5,6 +5,7 @@ import { heroCopy } from './locale';
 import { buildReel, type Film } from './reel';
 import type { CinemaPrices, Estimate } from './pricing';
 import { HeroPlayer } from './HeroPlayer.client';
+import './consent.css';
 
 export function HeroQuote({ locale, film, price }: { locale: AppLocale; film: Film; price?: Estimate }) {
   const t = heroCopy(locale);

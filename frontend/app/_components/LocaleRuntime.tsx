@@ -50,7 +50,7 @@ export async function LocaleRuntime({ children, locale, clientMessageNamespaces 
       </I18nProvider>
       {process.env.NODE_ENV === 'production' ? <VercelAnalytics /> : null}
       <AnalyticsScripts />
-      <CookieBanner />
+      <CookieBanner cinemaHome={process.env.MAXVIDEOAI_HOME_HERO === 'v3'} />
       <JsonLd json={orgSchema} />
       <JsonLd json={websiteSchema} />
     </>
