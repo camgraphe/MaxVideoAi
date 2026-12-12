@@ -23,7 +23,7 @@ export type ExampleModelLanding = {
   heroTitle: string;
   heroSubtitle: string;
   heroLink?: ExampleHeroLink;
-  cover?: { src: string; width: number; height: number; alt: string; caption: string };
+  cover?: { src: string; width: number; height: number; alt: string };
   guideTitle?: string;
   intro: string;
   summary?: string;
@@ -40,7 +40,6 @@ export type LocalizedModelDescriptor = {
   heroTitle?: string;
   heroLink?: ExampleHeroLink;
   coverAlt?: string;
-  coverCaption?: string;
   guideTitle?: string;
   sectionTitles?: readonly [prompt: string, limits: string, pricing: string];
   summary?: string;

@@ -37,9 +37,9 @@
       ]
     },
     "media": {
-      "caption": "Editorial illustration created with ImageGen.",
+      "caption": "The harbour bell · Set study",
       "description": "A harbor engineer steadies the striker of a brass bell in a rain-soaked shipyard",
-      "renderLabel": "View illustration",
+      "renderLabel": "View set",
       "badges": [
         "4–30 seconds",
         "1080p",
@@ -131,7 +131,7 @@
     "detailsLabel": "Specifications",
     "promptingLabel": "Prompt Lab",
     "intro": "Direct the shots and sounds of a 4–30 second scene. MAGI-2 generates 1080p video from your script, reference images or a clip you want to edit.",
-    "caption": "Editorial illustration created with ImageGen.",
+    "caption": "The harbour bell · Set study",
     "proofLabel": "Scene direction",
     "examplesLabel": "Explore the modes",
     "pricingLabel": "Pricing",
@@ -190,7 +190,7 @@
                   "alt": "A projectionist holds a loop of film above rows of empty seats."
                 }
               ],
-              "credit": "ImageGen concept still"
+              "credit": "Shot study"
             }
           }
         },
@@ -246,7 +246,7 @@
                   "alt": "The open yellow door reveals ferns and dahlias behind the gardener."
                 }
               ],
-              "credit": "ImageGen concept still"
+              "credit": "Shot study"
             }
           }
         },
@@ -313,7 +313,7 @@
                   "alt": "The trombonist stands in the empty pool listening to the echo."
                 }
               ],
-              "credit": "ImageGen concept still"
+              "credit": "Shot study"
             }
           }
         },
@@ -374,7 +374,7 @@
                   "alt": "The same flower bicycle now has a vermilion red frame."
                 }
               ],
-              "credit": "ImageGen concept still"
+              "credit": "Shot study"
             }
           }
         }
@@ -528,7 +528,7 @@
       "illustration": {
         "id": "magi-workshop-bakery",
         "alt": "Before dawn, a baker hands a warm loaf to a street sweeper through a lit window.",
-        "credit": "ImageGen concept still"
+        "credit": "Shot study"
       }
     },
     "imageExamples": null,
@@ -592,7 +592,7 @@
     "showWhenEmpty": false,
     "section": {
       "title": "MAGI gallery",
-      "intro": "Follow the Santa Cruz farewell shot by shot, then compare the two versions of the flower market chase. Open each film for its prompt and settings.",
+      "intro": "In “Coffee?” your eyes follow the bellhop up the frame. In “Le dernier départ” the birds carry your gaze from right to left. Two gags, two ways to frame motion.",
       "defaultCtaLabel": "Watch films and read prompts",
       "recreateLabel": null
     },
@@ -652,7 +652,7 @@
         "intro": "Follow the Santa Cruz farewell shot by shot, then compare the two versions of the flower market chase. Open each film for its prompt and settings.",
         "linkLabel": "Watch films and read prompts"
       },
-      "provenance": "Editorial illustration created with ImageGen.",
+      "provenance": "The harbour bell · Set study",
       "panels": []
     }
   },

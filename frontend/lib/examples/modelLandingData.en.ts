@@ -129,7 +129,6 @@ export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
     "strengthsLimits": "The Last Second uses one image for the watch and another for the driver. Check the dial and wardrobe at each cut. To control the closing composition, supply the first and last frames.",
     "pricingNotes": "Each film shows an estimate for a new render at the displayed duration. MAGI-2 outputs 4 to 30 seconds in 1080p. Sound is optional and costs the same either way. Check the quote in the app before generating.",
     "coverAlt": "Paper funicular approaching a cliffside station in a handmade set",
-    "coverCaption": "Editorial illustration created with ImageGen.",
     "faq": [
       {
         "question": "Which film starts from text alone?",

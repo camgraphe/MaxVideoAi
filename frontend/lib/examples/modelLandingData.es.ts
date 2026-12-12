@@ -128,7 +128,6 @@ export const ES_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
     "strengthsLimits": "The Last Second utiliza una imagen para el reloj y otra para la conductora. Fíjate en la esfera y el vestuario en cada corte. Para fijar el encuadre final, aporta el primer y el último fotograma.",
     "pricingNotes": "Cada ficha estima el precio de un nuevo vídeo de la misma duración. MAGI-2 genera de 4 a 30 segundos en 1080p. El sonido es opcional y no cambia el precio. Revisa el presupuesto en la app antes de generar.",
     "coverAlt": "Un funicular de papel se acerca a una estación en un acantilado en miniatura",
-    "coverCaption": "Ilustración editorial creada con ImageGen.",
     "faq": [
       {
         "question": "¿Qué vídeo parte solo de texto?",

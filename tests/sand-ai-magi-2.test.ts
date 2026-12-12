@@ -214,8 +214,7 @@ test('MAGI workshop keeps its verified prompt and shot notes together, with an i
     prompts.add(review.prompt);
     titles.add(review.title);
     assert.equal(review.recipe.factors.length, 4);
-    assert.equal(presentation.galleryCover?.src, magiIllustration.familyCover.url);
-    assert.notEqual(presentation.galleryCover?.src, presentation.hero?.display.url);
+    assert.doesNotMatch(JSON.stringify([raw, getExampleModelLanding(locale, 'magi')]), /ImageGen|illustration éditoriale|ilustración editorial|editorial illustration/i);
     assert.equal(presentation.promptFilm, undefined);
     assert.equal(new Set(raw.faqs.map((item: { question: string }) => item.question)).size, 6);
     const citations = [content.section.guide, presentation.content.providerCapabilities?.source, ...presentation.content.scorecard!.citations];

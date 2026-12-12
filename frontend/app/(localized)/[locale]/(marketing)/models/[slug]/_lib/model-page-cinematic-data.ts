@@ -5,7 +5,6 @@ import { buildCinematicCapabilities, type CinematicCapabilities } from './model-
 import workspacePreviews from '@/config/model-cinematic-workspace-previews.json';
 import draftIllustration from '@/config/model-draft-workflow-illustration.json';
 import magiIllustration from '@/config/model-cinematic-magi-illustration.json';
-import { getExampleModelLanding, type ExampleModelLanding } from '@/lib/examples/modelLanding';
 import { getMagi2Films } from './model-page-magi-2-films';
 import { getPartnerByBrandId } from '@/lib/brand-partners';
 import { locales, type AppLocale } from '@/i18n/locales';
@@ -67,8 +66,8 @@ export type CinematicPresentation = {
   heroDisplay?: { desktop: string; mobile: string };
   heroBrandMark?: string;
   inlineFilmIds?: string[];
+  galleryPair?: string[];
   promptFilm?: Omit<CinematicAsset, 'title' | 'metadataLabel'>;
-  galleryCover?: ExampleModelLanding['cover'];
   previewFilm?: ReturnType<typeof getCinematicPreviewFilm>;
   createFilm?: {
     id: string; title: string; eyebrow: string; body: string; video: string; poster: string; metadata: string; audio: boolean;
@@ -369,10 +368,10 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   return {
     locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale, publicGallery), workspacePreview, draftVisual,
     examples: { ...examples.cinematic, panels, gallery, createBreakdown: createBreakdown?.copy }, assets, hero, previewFilm, createFilm,
-    galleryCover: illustration && gallery ? getExampleModelLanding(locale, 'magi')?.cover : undefined,
     heroDisplay: reviewedFilms?.heroDisplay, promptFilm: reviewedFilms?.promptFilm,
     heroBrandMark: illustration ? getPartnerByBrandId('magi')?.compactMark?.dark.src : undefined,
     inlineFilmIds: reviewedFilms?.inlineFilmIds,
+    galleryPair: reviewedFilms?.galleryPair,
     createBreakdown, imageBriefs, imageGallery, media: presentedMedia, ui: { ...ui[locale], ...creationUi[locale] },
     assistantHref: assistantEntry.pathname + assistantEntry.search,
   };

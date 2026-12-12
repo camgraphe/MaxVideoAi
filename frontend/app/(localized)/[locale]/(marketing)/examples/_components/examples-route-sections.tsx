@@ -5,7 +5,7 @@ import { BadgeDollarSign, FilePenLine, Scale } from 'lucide-react';
 import { ExamplesGalleryGrid, type ExampleGalleryVideo } from '@/components/examples/ExamplesGalleryGrid';
 import { EngineIcon } from '@/components/ui/EngineIcon';
 import type { AppLocale } from '@/i18n/locales';
-import type { ExampleHeroLink, ExampleModelLanding } from '@/lib/examples/modelLandingTypes';
+import type { ExampleHeroLink } from '@/lib/examples/modelLandingTypes';
 import { getMcpInternalLink } from '@/lib/mcp-internal-links';
 import type { ExampleSort } from '@/server/videos';
 import type { ExamplesNextStepLink } from '../_lib/examples-page-copy';
@@ -20,7 +20,6 @@ type ExamplesIntroHeroProps = {
 };
 
 type ExamplesFamilyIntroProps = {
-  cover?: ExampleModelLanding['cover'];
   body: string;
   label: string;
   locale: AppLocale;
@@ -158,7 +157,7 @@ export function ExamplesIntroHero({ heroLead, heroSubtitle, heroTitle, heroLink 
   );
 }
 
-export function ExamplesFamilyIntro({ body, cover, label, locale, title }: ExamplesFamilyIntroProps) {
+export function ExamplesFamilyIntro({ body, label, locale, title }: ExamplesFamilyIntroProps) {
   return (
     <section className={styles.familyIntro} aria-labelledby="examples-family-guide-title">
       <div className={styles.familyIntroHeading}>
@@ -174,13 +173,6 @@ export function ExamplesFamilyIntro({ body, cover, label, locale, title }: Examp
         </h2>
       </div>
       <p>{body}</p>
-      {cover ? (
-        <figure className="m-0 col-span-full">
-          <Image src={cover.src} width={cover.width} height={cover.height} alt={cover.alt}
-            sizes="(max-width: 720px) 100vw, 840px" className="h-auto w-full max-w-[840px] rounded-xl" />
-          <figcaption className="mt-2 text-sm text-muted-foreground">{cover.caption}</figcaption>
-        </figure>
-      ) : null}
     </section>
   );
 }

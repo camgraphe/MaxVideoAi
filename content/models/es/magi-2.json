@@ -37,9 +37,9 @@
       ]
     },
     "media": {
-      "caption": "Ilustración editorial creada con ImageGen.",
+      "caption": "La campana del puerto · Estudio del decorado",
       "description": "Una ingeniera del puerto sujeta el badajo de una campana de latón bajo la lluvia",
-      "renderLabel": "Ver ilustración",
+      "renderLabel": "Ver decorado",
       "badges": [
         "4 a 30 segundos",
         "1080p",
@@ -131,7 +131,7 @@
     "detailsLabel": "Especificaciones",
     "promptingLabel": "Laboratorio de prompts",
     "intro": "Dirige los planos y el sonido de una escena de 4 a 30 segundos. MAGI-2 genera vídeo en 1080p a partir de tu guion, tus imágenes o un clip que quieras editar.",
-    "caption": "Ilustración editorial creada con ImageGen.",
+    "caption": "La campana del puerto · Estudio del decorado",
     "proofLabel": "Dirección de escena",
     "examplesLabel": "Explorar los modos",
     "pricingLabel": "Precios",
@@ -190,7 +190,7 @@
                   "alt": "Una proyeccionista sostiene un bucle de película sobre unas filas de butacas vacías."
                 }
               ],
-              "credit": "Boceto de ImageGen"
+              "credit": "Estudio del plano"
             }
           }
         },
@@ -246,7 +246,7 @@
                   "alt": "La puerta abierta deja ver helechos y dalias detrás de la jardinera."
                 }
               ],
-              "credit": "Boceto de ImageGen"
+              "credit": "Estudio del plano"
             }
           }
         },
@@ -313,7 +313,7 @@
                   "alt": "La trombonista escucha el eco de pie en la piscina vacía."
                 }
               ],
-              "credit": "Boceto de ImageGen"
+              "credit": "Estudio del plano"
             }
           }
         },
@@ -374,7 +374,7 @@
                   "alt": "La misma bicicleta con flores tiene ahora el cuadro rojo bermellón."
                 }
               ],
-              "credit": "Boceto de ImageGen"
+              "credit": "Estudio del plano"
             }
           }
         }
@@ -528,7 +528,7 @@
       "illustration": {
         "id": "magi-workshop-bakery",
         "alt": "Antes del amanecer, un panadero entrega una hogaza a una barrendera por una ventanilla iluminada.",
-        "credit": "Boceto de ImageGen"
+        "credit": "Estudio del plano"
       }
     },
     "imageExamples": null,
@@ -592,7 +592,7 @@
     "showWhenEmpty": false,
     "section": {
       "title": "Galería MAGI",
-      "intro": "Sigue la despedida de Santa Cruz plano a plano y compara las dos versiones de la persecución en el mercado de flores. Abre cada vídeo para ver el prompt y los ajustes.",
+      "intro": "En «Coffee?», la mirada sube con el botones. En «Le dernier départ», los pájaros la llevan de derecha a izquierda. Dos gags, dos formas de encuadrar el movimiento.",
       "defaultCtaLabel": "Ver vídeos y prompts",
       "recreateLabel": null
     },
@@ -652,7 +652,7 @@
         "intro": "Sigue la despedida de Santa Cruz plano a plano y compara las dos versiones de la persecución en el mercado de flores. Abre cada vídeo para ver el prompt y los ajustes.",
         "linkLabel": "Ver vídeos y prompts"
       },
-      "provenance": "Ilustración editorial creada con ImageGen.",
+      "provenance": "La campana del puerto · Estudio del decorado",
       "panels": []
     }
   },

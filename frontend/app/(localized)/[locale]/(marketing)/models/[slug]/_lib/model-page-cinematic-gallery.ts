@@ -25,6 +25,10 @@ export function buildCinematicGalleryItems(items: ModelExamplesGalleryItem[], mo
   return items.map(item => {
     const preset = item.prompt ? findGalleryVideoPreset(modelSlug, item.prompt) : null;
     const release = getPublicWatchIdentity(item.id);
+    const rawPath = `/video/${encodeURIComponent(item.id)}`;
+    const watchLink = release && item.href.split(/[?#]/, 1)[0] === rawPath
+      ? { href: buildVideoWatchPath(item.id) + item.href.slice(rawPath.length), alt: release.title }
+      : {};
     let creation: { href: string; refineHref: string } | undefined;
     if (item.recreateHref) {
       const entry = new URL(item.recreateHref, 'https://maxvideoai.com');
@@ -41,7 +45,7 @@ export function buildCinematicGalleryItems(items: ModelExamplesGalleryItem[], mo
       }
     }
     return { ...item, title: release?.title ?? preset?.title ?? item.title, creation,
-      ...(release && item.href === `/video/${encodeURIComponent(item.id)}` ? { href: buildVideoWatchPath(item.id), alt: release.title } : {}),
+      ...watchLink,
       metadata: [item.durationLabel, preset?.resolution, item.aspectRatio].filter(Boolean).join(' · ') };
   });
 }

@@ -128,7 +128,6 @@ export const FR_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
     "strengthsLimits": "The Last Second utilise une image pour la montre et une autre pour la conductrice. Suivez le cadran et le costume à chaque coupe. Pour fixer la composition de fin, fournissez les images de départ et de fin.",
     "pricingNotes": "La fiche du film estime le coût d’un nouveau rendu à la durée indiquée. MAGI-2 produit de 4 à 30 secondes en 1080p. Le son est facultatif et son activation ne change pas le tarif. Vérifiez le devis dans l’app avant de lancer le rendu.",
     "coverAlt": "Un funiculaire en papier approche d’une gare à flanc de falaise dans un décor miniature",
-    "coverCaption": "Illustration éditoriale créée avec ImageGen.",
     "faq": [
       {
         "question": "Quel exemple reprend un prompt seul ?",

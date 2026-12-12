@@ -81,5 +81,8 @@ export function getMagi2Films(locale: AppLocale, cards: readonly ExampleGalleryV
   // Keep the full set in the family gallery and leave room for future examples here.
   const inlineFilmIds = [films.cinema, films.atelier, films.driver, ...modes.values()]
     .filter(film => select(film, cards)).map(film => film.id);
-  return { hero, heroDisplay, promptFilm, inlineFilmIds };
+  const pair = [films.coffee, films.departure];
+  const galleryPair = pair.every(film => cards.some(card => card.id === film.id && matchesMagiCopy(film, card.videoUrl)))
+    ? pair.map(film => film.id) : undefined;
+  return { hero, heroDisplay, promptFilm, inlineFilmIds, galleryPair };
 }

@@ -10,10 +10,11 @@ import { getPartnerBrandMark, getPartnerByEngineId } from '../frontend/src/lib/b
 import { getBaseEngines } from '../frontend/src/lib/engines';
 import type { ExampleGalleryVideo } from '../frontend/components/examples/examples-gallery-types';
 import { getMagi2Films, getMagi2CapabilityDemo } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-magi-2-films';
+import { buildCinematicGalleryItems } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-gallery';
 
 const model = 'magi-2';
 const entries = Object.values(films);
-const modes = { coffee: 't2v', cinema: 'i2v', atelier: 't2v', driver: 't2v', 'santa-cruz': 't2v', greenhouse: 'fl2v', watch: 'ref2v', vesper: 'v2v' };
+const modes = { departure: 'i2v', coffee: 't2v', cinema: 'i2v', atelier: 't2v', driver: 't2v', 'santa-cruz': 't2v', greenhouse: 'fl2v', watch: 'ref2v', vesper: 'v2v' };
 const engine = getBaseEngines().find(item => item.id === model);
 function row(key: keyof typeof films): VideoRow {
   const film = films[key];
@@ -34,6 +35,20 @@ const cards = Object.keys(films).map(key => {
     promptFull: video.prompt, rawPosterUrl: video.thumbUrl } as ExampleGalleryVideo;
 });
 
+test('Coffee links to its one public watch page and retains the localized return path', () => {
+  const id = films.coffee.id;
+  const item = { id, title: '', posterUrl: '', alt: '', aspectRatio: '9:16', category: 'portrait',
+    audioBadgeLabel: null, durationLabel: '10 s', recreateHref: null, recreateLabel: null, tags: [] };
+  for (const path of ['/models/magi-2', '/fr/modeles/magi-2', '/es/modelos/magi-2']) {
+    const suffix = '?from=' + encodeURIComponent(path);
+    const [card] = buildCinematicGalleryItems([{ ...item, href: '/video/' + id + suffix }], model);
+    assert.equal(card.href, '/video/magi-2-coffee' + suffix);
+    assert.equal(card.title, 'Coffee?');
+  }
+  const href = '/video/' + id + '-other';
+  assert.equal(buildCinematicGalleryItems([{ ...item, href }], model)[0].href, href);
+});
+
 test('the model and family use the same legible mark in either theme', () => {
   const brand = getPartnerByEngineId(model);
   assert.equal(brand?.id, 'magi');
@@ -50,9 +65,9 @@ test('the model and family use the same legible mark in either theme', () => {
 });
 
 test('one watch URL per reviewed job and one copy per original, including the edited cut', () => {
-  assert.equal(entries.length, 8);
-  assert.equal(new Set(entries.map(film => film.copyId)).size, 8);
-  assert.equal(new Set(identities.map(item => item.slug)).size, 8);
+  assert.equal(entries.length, 9);
+  assert.equal(new Set(entries.map(film => film.copyId)).size, 9);
+  assert.equal(new Set(identities.map(item => item.slug)).size, 9);
   assert.deepEqual(entries.map(film => film.id).sort(), identities.map(item => item.id).sort());
   for (const film of entries) {
     const alias = getPublicWatchIdentity(film.id);
@@ -96,7 +111,10 @@ test('four demos and two editorial scenes depend on the authorized gallery and n
   assert.ok(selection.hero?.video && selection.promptFilm?.video);
   assert.equal(selection.promptFilm.chapters.length, 4);
   assert.equal(new Set(selection.inlineFilmIds).size, 7);
-  assert.ok(!selection.inlineFilmIds.includes(films.coffee.id), 'The vertical short belongs in the gallery.');
+  assert.deepEqual(selection.galleryPair, [films.coffee.id, films.departure.id]);
+  assert.equal(getMagi2Films('en', cards.filter(card => card.id !== films.departure.id)).galleryPair, undefined);
+  assert.deepEqual(entries.filter(film => !selection.inlineFilmIds.includes(film.id)).map(film => film.id),
+    [films.coffee.id, films.departure.id], 'Only the two original shorts belong in the model gallery.');
   const sources = new Set([selection.hero.video.src, selection.promptFilm.video.src]);
   for (const [mode, count] of [['create', 0], ['frames', 2], ['references', 2], ['modify', 1]] as const) {
     const demo = getMagi2CapabilityDemo(mode, cards);

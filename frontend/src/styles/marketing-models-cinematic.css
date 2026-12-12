@@ -1024,6 +1024,25 @@ html:has(.model-cinematic-page)::-webkit-scrollbar-thumb{background:#707b8880;bo
  .marketing-site .model-cinematic-page .cinema-gallery-rail{--gallery-height:180px;gap:14px;margin-right:calc(-1 * var(--cinema-gutter,24px));padding-right:24px}
 }
 
+/* Portrait and landscape shorts share a baseline without cropping either film. */
+.marketing-site .model-cinematic-page .cinema-gallery--pair{display:grid;grid-template-columns:1fr 1.9fr;gap:clamp(20px,3vw,54px);align-items:center}
+.marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-heading{align-items:flex-start;flex-direction:column;gap:16px;margin:0}
+.marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-heading p{max-width:60ch;font-size:15px;line-height:1.65;color:var(--cinema-muted);margin:0}
+.marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-actions{font-size:14px}
+.marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-rail{display:grid;grid-template-columns:81fr 256fr;align-items:start;gap:clamp(12px,1.35vw,24px);min-width:0;overflow:visible;margin:0;padding:0}
+.marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-image{height:auto;aspect-ratio:var(--frame-ratio)}
+@media(max-width:1023px){
+ .marketing-site .model-cinematic-page .cinema-gallery--pair{grid-template-columns:minmax(0,1fr)}
+ .marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-heading{gap:10px}
+ .marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-heading p{font-size:14px}
+}
+@media(max-width:540px){
+ .marketing-site .model-cinematic-page .cinema-gallery--pair{grid-template-columns:minmax(0,1fr) max(116px,36%);gap:20px 14px}
+ .marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-rail{display:contents}
+ .marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-card:last-child{grid-column:1/-1}
+ .marketing-site .model-cinematic-page .cinema-gallery--pair .cinema-gallery-heading p{font-size:13px;line-height:1.55}
+}
+
 /* Background motion shares the still's mask; text and controls stay above it. */
 .marketing-site .model-cinematic-page .cinema-hero-motion{position:absolute;inset:0;z-index:-3;pointer-events:none}
 .marketing-site .model-cinematic-page .cinema-hero-motion video{opacity:0;transition:opacity .3s ease}

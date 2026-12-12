@@ -8,13 +8,14 @@ import type { ModelKeyframeDemoViewModel } from '../_lib/model-page-keyframe-dem
 import type { CinematicAsset, CinematicPresentation } from '../_lib/model-page-cinematic-data';
 
 /** Playback replaces the still inside its approved mask, without changing geometry. */
-export function ModelCinematicFilm({ video, poster, title, ui, mask = 'create', keyframes, chapters, playLabel, unoptimizedPoster, hasAudio = true }: {
+export function ModelCinematicFilm({ video, poster, title, ui, mask = 'create', keyframes, chapters, playLabel, unoptimizedPoster, posterSizes, hasAudio = true }: {
   video: string; poster: string; title: string; ui: CinematicPresentation['ui'];
   keyframes?: Pick<ModelKeyframeDemoViewModel, 'timeline' | 'copy' | 'recipe'>;
   chapters?: CinematicAsset['chapters'];
   mask?: 'create' | 'frame' | 'gallery';
   playLabel?: string;
   unoptimizedPoster?: boolean;
+  posterSizes?: string;
   hasAudio?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -59,7 +60,7 @@ export function ModelCinematicFilm({ video, poster, title, ui, mask = 'create', 
           }
         }} onSeeked={() => { if (keyframes) setHasFrame(true); }} onPlaying={event => { controls.events.onPlaying(event); setHasFrame(true); }} />
       {!hasFrame || controls.terminalError ? <Image src={poster} alt={title} fill loading="lazy" unoptimized={unoptimizedPoster}
-        sizes={mask === 'gallery' ? '(min-width: 768px) 356px, 320px' : '(min-width: 1600px) 800px, (min-width: 768px) 52vw, 90vw'} /> : null}
+        sizes={posterSizes ?? (mask === 'gallery' ? '(min-width: 768px) 356px, 320px' : '(min-width: 1600px) 800px, (min-width: 768px) 52vw, 90vw')} /> : null}
     </div>
     <div className="cinema-inline-controls">
       {hasFrame && hasAudio ? <button type="button" className="cinema-media-control" onClick={controls.toggleMuted} aria-label={controls.isMuted ? ui.unmute : ui.mute} title={controls.isMuted ? ui.unmute : ui.mute}>

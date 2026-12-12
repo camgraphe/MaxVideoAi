@@ -37,9 +37,9 @@
       ]
     },
     "media": {
-      "caption": "Illustration éditoriale créée avec ImageGen.",
+      "caption": "La cloche du port · Étude de décor",
       "description": "Dans un chantier naval sous la pluie, une ingénieure retient le battant d’une cloche en laiton",
-      "renderLabel": "Voir l’illustration",
+      "renderLabel": "Voir le décor",
       "badges": [
         "4 à 30 secondes",
         "1080p",
@@ -131,7 +131,7 @@
     "detailsLabel": "Caractéristiques",
     "promptingLabel": "Atelier de prompts",
     "intro": "Écrivez les plans et les sons d’une scène de 4 à 30 secondes. MAGI-2 génère la vidéo en 1080p à partir de votre texte, de vos images ou d’un clip à retoucher.",
-    "caption": "Illustration éditoriale créée avec ImageGen.",
+    "caption": "La cloche du port · Étude de décor",
     "proofLabel": "Mise en scène",
     "examplesLabel": "Choisir un mode",
     "pricingLabel": "Tarifs",
@@ -190,7 +190,7 @@
                   "alt": "Une projectionniste tient une boucle de pellicule au-dessus des rangées de fauteuils vides."
                 }
               ],
-              "credit": "Maquette ImageGen"
+              "credit": "Étude du plan"
             }
           }
         },
@@ -246,7 +246,7 @@
                   "alt": "La porte ouverte dévoile des fougères et des dahlias derrière la jardinière."
                 }
               ],
-              "credit": "Maquette ImageGen"
+              "credit": "Étude du plan"
             }
           }
         },
@@ -313,7 +313,7 @@
                   "alt": "La tromboniste se tient dans le bassin vide et écoute la résonance."
                 }
               ],
-              "credit": "Maquette ImageGen"
+              "credit": "Étude du plan"
             }
           }
         },
@@ -374,7 +374,7 @@
                   "alt": "Le même vélo chargé de fleurs a un cadre rouge vermillon."
                 }
               ],
-              "credit": "Maquette ImageGen"
+              "credit": "Étude du plan"
             }
           }
         }
@@ -528,7 +528,7 @@
       "illustration": {
         "id": "magi-workshop-bakery",
         "alt": "Avant l’aube, un boulanger passe un pain chaud à une balayeuse par un guichet éclairé.",
-        "credit": "Maquette ImageGen"
+        "credit": "Étude du plan"
       }
     },
     "imageExamples": null,
@@ -592,7 +592,7 @@
     "showWhenEmpty": false,
     "section": {
       "title": "Galerie MAGI",
-      "intro": "Reprenez les adieux de Santa Cruz plan par plan, puis comparez les deux versions de la poursuite au marché aux fleurs. Chaque film s’accompagne de son prompt et de ses réglages.",
+      "intro": "Dans « Coffee? », suivez le groom de bas en haut. Dans « Le dernier départ », suivez les oiseaux de droite à gauche. Deux gags, deux façons de cadrer le mouvement.",
       "defaultCtaLabel": "Voir les films et leurs prompts",
       "recreateLabel": null
     },
@@ -652,7 +652,7 @@
         "intro": "Reprenez les adieux de Santa Cruz plan par plan, puis comparez les deux versions de la poursuite au marché aux fleurs. Chaque film s’accompagne de son prompt et de ses réglages.",
         "linkLabel": "Voir les films et leurs prompts"
       },
-      "provenance": "Illustration éditoriale créée avec ImageGen.",
+      "provenance": "La cloche du port · Étude de décor",
       "panels": []
     }
   },

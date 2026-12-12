@@ -90,5 +90,19 @@
     "sha256": "d021f93382454f21ad784405e8fb1102a6eba30aff67662299f8f2582bc89582",
     "duration": 10,
     "copyId": "a5af77e3-b67a-44fd-8f95-5a5eeb1c5884"
+  },
+  "departure": {
+    "id": "job_d5343133-15b2-4de8-9c4c-e3fb8f8eaa7a",
+    "sha256": "819124d3426a00afafe8e1f1b088d6dcb6334bfedd1f5053270f40a156f49278",
+    "duration": 8.08,
+    "inputs": [
+      {
+        "sha256": "e680c4adea85cf0e8211207b38f3033ed1eb045410746e32ab1a67e3f73f9be9",
+        "width": 1280,
+        "height": 721,
+        "ext": "webp"
+      }
+    ],
+    "copyId": "fedf0198-9afe-4db7-a1d9-297398412e78"
   }
 }
