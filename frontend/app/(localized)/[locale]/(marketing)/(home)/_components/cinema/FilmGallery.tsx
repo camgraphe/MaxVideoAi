@@ -7,7 +7,7 @@ import { buildReel } from './reel';
 import { words } from './locale';
 import { Path } from './Paths';
 import { Gallery } from './Gallery.client';
-import { buildStories, type Story } from './stories';
+import { buildStories, vesperPair, type Story } from './stories';
 
 const families = [
   ['magi', 'MAGI-2'], ['seedance', 'Seedance'], ['happywan', 'HappyWan'], ['wan', 'Wan'], ['kling', 'Kling'],
@@ -20,7 +20,7 @@ const editions = [
   ['seedance-2-5-california-pop-cursor-ad', 'California Pop', 'Seedance 2.5', 'california-pop', 30],
 ] as const;
 
-export function loadStoryMedia() {
+export function loadStoryMedia(demos: boolean) {
   const sources = { references: films.watch, image: films.greenhouse, video: films.vesper };
   return getPublicVideosByIds(Object.values(sources).map(source => source.id)).then(records => {
     const media: StoryClips = {};
@@ -32,13 +32,17 @@ export function loadStoryMedia() {
       if (key === 'video' && !cut) continue;
       const stills = film.inputs.filter(input => input.ext !== 'mp4')
         .map(input => `https://media.maxvideoai.com/marketing-media/${film.copyId}/${input.sha256}.${input.ext}`);
-      media[key] = { cover: cut ? '/assets/model-examples/magi-2/vesper-market-v2.webp' : row.thumbUrl, clip: row.videoUrl, stills };
+      const pair = demos && cut && cut.sha256 === vesperPair.result &&
+        film.inputs.some(input => input.ext === 'mp4' && input.sha256 === vesperPair.source);
+      media[key] = pair ? { ...vesperPair.media, stills } : {
+        cover: cut ? '/assets/model-examples/magi-2/vesper-market-v2.webp' : row.thumbUrl, clip: row.videoUrl, stills,
+      };
     }
     return media;
   }).catch(() => ({}));
 }
 
-type StoryClips = Record<string, Pick<Story, 'cover' | 'clip' | 'stills'>>;
+type StoryClips = Record<string, Pick<Story, 'cover' | 'clip' | 'stills' | 'editedPoster' | 'thumb'>>;
 
 export function FilmGallery({ locale, preview, media = {}, demos }: {
   locale: AppLocale; preview: string | null; media?: StoryClips; demos: boolean;

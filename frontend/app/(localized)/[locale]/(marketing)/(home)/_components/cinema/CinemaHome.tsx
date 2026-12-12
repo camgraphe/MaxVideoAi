@@ -26,7 +26,7 @@ import './comparison.css';
 type Props = Language & { preview: string | null; prices: CinemaPrices; content: RedesignContent; originalHero?: ReactNode; credit: string };
 
 async function PublicGallery({ locale, demos }: Language & { demos: boolean }) {
-  const media = await loadStoryMedia();
+  const media = await loadStoryMedia(demos);
   return <FilmGallery locale={locale} preview={null} media={media} demos={demos} />;
 }
 

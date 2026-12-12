@@ -35,6 +35,9 @@
   white-space:nowrap; font-size:12px; font-weight:580; background:#212923; color:#fff; padding:4px 9px;
   opacity:0; border-radius:6px; box-shadow:0 4px 8px #23191318;
 }
+@container (max-width: 390px) {
+  .mv-orbit .mv-logo-name { max-width: 28cqw; padding-inline: 6px; white-space: normal; text-align: center; line-height: 1.25 }
+}
 .mv-orbit .mv-satellite:is(:hover,:focus-visible) { z-index:2 }
 .mv-orbit .mv-satellite:is(:hover,:focus-visible) .mv-logo-name { opacity:1 }
 @media (prefers-reduced-motion:no-preference) {

@@ -22,5 +22,10 @@
     "clip": "https://media.maxvideoai.com/marketing/home-cinema/f91e05a89b787c65b19ff9571da819399ba1bca62ec803263ce562e0ae51ed2c.mp4",
     "seconds": 14
   },
-  "dialogue": "https://media.maxvideoai.com/marketing/home-cinema/7e64373983e80c377fdab26b228e77a68d800671a34017a20cba4b57e43a0d72.m4a"
+  "dialogue": "https://media.maxvideoai.com/marketing/home-cinema/7e64373983e80c377fdab26b228e77a68d800671a34017a20cba4b57e43a0d72.m4a",
+  "vesper": {
+    "original": "https://media.maxvideoai.com/marketing/home-cinema/9521d4b0849279d8048fef9432d4f8a78205f163fc2438c38f942114d7fde378.webp",
+    "edited": "https://media.maxvideoai.com/marketing/home-cinema/ae9ceb4e391d5f4a44ce2c1a009740d814107ab13b3d2130eb24ac463a559fbd.webp",
+    "clip": "https://media.maxvideoai.com/marketing/home-cinema/1c34eb31342584b5307f94dfbf21eadea1a08acd7f3fb1ebf6fb73e00cdb0ea5.mp4"
+  }
 }

@@ -17,7 +17,8 @@ export function ScenePlayer({ locale, clip, poster, alt, layout, edited, extensi
   const video = useRef<HTMLVideoElement>(null);
   const pendingSeek = useRef<number | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [split, setSplit] = useState(50);
+  // The driver is right of center in the widescreen gallery shot.
+  const [split, setSplit] = useState(layout === 'side' ? 60 : 50);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
@@ -107,9 +108,9 @@ export function ScenePlayer({ locale, clip, poster, alt, layout, edited, extensi
   const audio = muted ? t('Unmute', 'Activer le son', 'Activar audio') : t('Mute', 'Couper le son', 'Silenciar');
   return (
     <>
-      <div className="mv-scene" style={{ '--cut': split + '%' } as CSSProperties}>
+      <div className="mv-scene" data-playing={playing || undefined} style={{ '--cut': split + '%' } as CSSProperties}>
         {!ready && <StoryPoster src={poster} alt={alt} />}
-        {!ready && edited && <img className="mv-edited" loading="lazy" src={edited.src} alt={edited.alt} />}
+        {!ready && edited && <img className="mv-edited" loading="lazy" fetchPriority="low" src={edited.src} alt={edited.alt} />}
         <video ref={video} src={clip} preload="none" playsInline muted={muted} aria-label={alt}
           hidden={!!layout || !ready}
           onPlaying={() => { draw(); setReady(true); setPlaying(true); }}
@@ -126,10 +127,10 @@ export function ScenePlayer({ locale, clip, poster, alt, layout, edited, extensi
         {layout && <>
           <canvas aria-hidden ref={canvas} hidden={!ready} />
           <div className="mv-wipe">
-            <span>{original}</span><span>{result}</span>
+            <span aria-hidden={split < 20}>{original}</span><span aria-hidden={split > 80}>{result}</span>
             <i><ChevronsLeftRight size={26} /></i>
             <input type="range" min="0" max="100" value={split} aria-label={t('Compare before and after', 'Comparer avant et après', 'Comparar antes y después')}
-              aria-valuetext={`${split}% ${original}`} onChange={event => setSplit(event.target.valueAsNumber)} />
+              aria-valuetext={`${split}% ${original}, ${100 - split}% ${result}`} onChange={event => setSplit(event.target.valueAsNumber)} />
           </div>
         </>}
         {extension && (

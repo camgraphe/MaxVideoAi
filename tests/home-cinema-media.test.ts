@@ -4,7 +4,9 @@ import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { createCinemaPrices } from '../frontend/app/(localized)/[locale]/(marketing)/(home)/_components/cinema/pricing';
 import { buildReel } from '../frontend/app/(localized)/[locale]/(marketing)/(home)/_components/cinema/reel';
-import { buildStories } from '../frontend/app/(localized)/[locale]/(marketing)/(home)/_components/cinema/stories';
+import films from '../frontend/config/magi-2-reviewed-films.json';
+import publicVideos from '../frontend/config/public-video-sources.json';
+import { buildStories, vesperPair } from '../frontend/app/(localized)/[locale]/(marketing)/(home)/_components/cinema/stories';
 import { HERO_VIDEO_ORDER } from '../frontend/components/marketing/home/home-redesign-visuals';
 import demos from '../frontend/config/home-cinema-demos.json';
 import posters from '../frontend/config/home-posters.generated.json';
@@ -40,8 +42,9 @@ test('the approved demonstrations are immutable, have no private paths and share
   const paths = [
     ...[demos.create, demos.edit, demos.extend].flatMap(item => [item.clip, item.cover, item.poster]),
     demos.studio.reference, demos.studio.clip, demos.dialogue,
+    demos.vesper.original, demos.vesper.edited, demos.vesper.clip,
   ];
-  assert.equal(new Set(paths).size, 12);
+  assert.equal(new Set(paths).size, 15);
   assert.equal(existsSync('frontend/public/assets/home-cinema'), false, 'keep demo binaries out of the public repository');
   const files = paths.map(url => {
     assert.match(url, /^https:\/\/media\.maxvideoai\.com\/marketing\/home-cinema\/[a-f0-9]{64}\.(mp4|webp|m4a)$/);
@@ -51,7 +54,7 @@ test('the approved demonstrations are immutable, have no private paths and share
   // Verify CDN bytes and range responses separately at publication time.
   assert.equal(
     createHash('sha256').update(files.join('\n')).digest('hex'),
-    'ef31d4d10878824abbb873239729ba517214c38ca7b8934ca2ecb28c25de872c',
+    '4ba22cb0eb7c643427ea52f4b443c62cd850b7b95685fb9d87c309b1f8813f34',
   );
   assert.equal(demos.extend.joinFrame, 86);
   assert.equal(demos.extend.fps, 24);
@@ -93,4 +96,24 @@ test('a five-second hero example never supplies a price to Studio or vice versa'
   assert.notEqual((await studio).amount, (await short).amount);
   const missing = createCinemaPrices('es', async () => ({ status: 'unavailable' }));
   assert.deepEqual(await missing(...brief, scene), { sample: false, amount: null });
+});
+
+test('The Vesper wipe is pinned to the original driver and the corrected public release', () => {
+  assert.equal(vesperPair.source, films.driver.sha256);
+  assert.equal(vesperPair.source, films.vesper.inputs.find(i => i.ext === 'mp4')?.sha256);
+  assert.equal(vesperPair.result, publicVideos.sources.find(v => v.assetId === 'magi-2-vesper-edit')?.sha256);
+  assert.notEqual(vesperPair.result, films.vesper.sha256);
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const example = (host: string | null, enabled: boolean) => buildStories(locale, host, enabled).find(s => s.key === 'video')!;
+    const sample = example('http://127.0.0.1:42000', true);
+    assert.equal(sample.cover, demos.vesper.original);
+    assert.equal(sample.editedPoster, demos.vesper.edited);
+    assert.equal(sample.clip, demos.vesper.clip);
+    assert.equal(sample.stills?.length, 1);
+    for (const poster of [example(null, true), example(null, false), example('http://127.0.0.1:42000', false)]) {
+      assert.equal(poster.clip, undefined, 'the hosted pair requires a match in the public video lookup');
+      assert.equal(poster.editedPoster, undefined);
+      assert.ok(poster.watch?.endsWith('/video/magi-2-boutonniere-vesper'));
+    }
+  }
 });

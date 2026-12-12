@@ -1,28 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowUpRight, ChevronRight, Images, Play, X } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Play } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { words, type Language } from './locale';
 import { Path } from './Paths';
 import type { Story } from './stories';
 import { ScenePlayer } from './ScenePlayer.client';
 import { StoryPoster } from './StoryPoster';
-
-function ImagesDialog({ stills, title, caption, close }: { stills: string[]; title: string; caption: string; close: string }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  return (
-    <>
-      <button className="mv-inline" type="button" aria-haspopup="dialog" onClick={() => ref.current?.showModal()}>
-        <Images size={17} />{caption}
-      </button>
-      <dialog ref={ref} aria-label={title} className="mv-images">
-        <div><h3>{title}</h3><button type="button" aria-label={close} onClick={() => ref.current?.close()}><X /></button></div>
-        <div>{stills.map((src, index) => <img key={src} src={src} alt={caption + ' ' + (index + 1)} loading="lazy" />)}</div>
-      </dialog>
-    </>
-  );
-}
+import { StoryInputs } from './StoryInputs.client';
 
 function StoryLink({ story, locale, className, children }: Language & { story: Story; className?: string; children: ReactNode }) {
   return story.promptPage
@@ -55,8 +41,7 @@ function Discovery({ story, locale }: Language & { story: Story }) {
     text: t('Write a prompt with Milo', 'Écrire avec Milo', 'Escribir con Milo'),
     video: t('Explore MAGI-2', 'Découvrir MAGI-2', 'Explorar MAGI-2'),
   }[story.key];
-  const references = story.key === 'image' ? t('First & last frames', 'Images de début et de fin', 'Fotogramas inicial y final')
-    : t('See references', 'Voir les références', 'Ver referencias');
+  const inputs = <StoryInputs locale={locale} story={story} />;
   return (
     <div className="mv-story" id={'start-' + story.key} onPlayCapture={event => {
       if (!story.listen) return;
@@ -67,7 +52,10 @@ function Discovery({ story, locale }: Language & { story: Story }) {
     }}>
       {story.clip ? (
         <ScenePlayer locale={locale} poster={story.cover} clip={story.clip} alt={story.title}
-          startMuted={!story.listen} layout={story.compare ? 'side' : undefined} />
+          startMuted={!story.listen} layout={story.editedPoster ? 'side' : undefined}
+          edited={story.editedPoster ? { src: story.editedPoster, alt: t('Vesper behind the wheel', 'Vesper au volant', 'Vesper al volante') } : undefined}>
+          {story.key !== 'video' && inputs}
+        </ScenePlayer>
       ) : (
         <a className="mv-story-still" href={story.watch}><StoryPoster src={story.cover} alt="" />
           <Play fill="currentColor" aria-label={story.title} /></a>
@@ -76,7 +64,7 @@ function Discovery({ story, locale }: Language & { story: Story }) {
         <div><small>{story.name} · {story.seconds} s</small>
           <h3><StoryLink locale={locale} story={story}>{story.title} <ArrowUpRight size={20} aria-hidden /></StoryLink></h3>
         </div>
-        {story.stills && <ImagesDialog title={story.title} stills={story.stills} caption={references} close={t('Close', 'Fermer', 'Cerrar')} />}
+        {story.key === 'video' && inputs}
         {story.listen && <audio ref={narration} preload="none" controls src={story.listen} aria-label={t('Listen first', 'Écouter le dialogue', 'Escuchar el diálogo')} />}
       </div>
       <p>{story.body}</p>

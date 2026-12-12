@@ -15,13 +15,22 @@ const stills = {
 export type Story = {
   key: string; tag: string; title: string; intro: string; seconds: number; name: string; engine: string;
   body: string; guide: string; detail: string; action: string; mode: string;
-  cover: string; clip?: string; compare?: boolean; thumb?: string; stills?: string[]; listen?: string;
+  cover: string; clip?: string; editedPoster?: string; thumb?: string; stills?: string[]; listen?: string;
+  promptExcerpt?: { lead: string; rest: string };
 } & (
   | { watch: string; promptPage?: never }
   | { watch?: never; promptPage: string; clip: string }
 );
 
-export function buildStories(locale: AppLocale, preview: string | null, includeAudio = true): Story[] {
+// Bind the single-clock comparison to this exact public input and the approved
+// corrected output. If either changes the gallery must use the current film.
+export const vesperPair = {
+  source: '3f0f35226b4e095c90385002beb0b4df5363a83c9b55b13250fcbd02d07ff810',
+  result: '44996979bd190a0546af8b9333586ffdede3507ff81e661538220a4165e5f742',
+  media: { clip: demos.vesper.clip, cover: demos.vesper.original, editedPoster: demos.vesper.edited, thumb: demos.vesper.edited },
+};
+
+export function buildStories(locale: AppLocale, preview: string | null, includeDemos = true): Story[] {
   const t = words(locale);
   const local = preview + '/the-last-elevator/';
   const magi = local + 'story-sources/magi-2/';
@@ -54,9 +63,10 @@ export function buildStories(locale: AppLocale, preview: string | null, includeA
       title: 'California Pop', tag: t('Text', 'Texte', 'Texto'), name: CALIFORNIA_CURSOR_FILM.model,
       detail: t('Text-to-video', 'Texte en vidéo', 'Texto a video'),
       intro: t('Direct a product ad', 'Réalisez un spot produit', 'Dirige un anuncio'),
-      body: t('A giant cursor edits the real world, one scoop of ice cream at a time. One prompt directs the entire ad.',
-        'Un curseur géant transforme le décor, une boule de glace à la fois. Un seul prompt dirige tout le spot.',
-        'Un cursor gigante transforma el mundo real, una bola de helado a la vez. Un solo prompt dirige todo el anuncio.'),
+      promptExcerpt: { lead: 'A mischievous giant DESKTOP MOUSE CURSOR', rest: 'edits the real world around a young woman.' },
+      body: t('One prompt directs nine comic beats on a California street, from a towering ice cream cone to a new pink hairdo.',
+        'Un seul prompt enchaîne neuf gags dans une rue de Californie, du cornet de glace géant aux cheveux roses.',
+        'Un solo prompt encadena nueve escenas cómicas en una calle de California, desde un helado gigante hasta un cambio de look con el pelo rosa.'),
       action: t('Start from text', 'Partir d’un texte', 'Empezar con texto'), guide: '/ai-video-prompt-generator',
       clip: preview ? local + 'clips/reel/california-pop.mp4' : CALIFORNIA_CURSOR_FILM.video,
       cover: preview ? local + 'clips/reel/california-pop.webp' : CALIFORNIA_CURSOR_FILM.poster },
@@ -69,11 +79,11 @@ export function buildStories(locale: AppLocale, preview: string | null, includeA
         'Vesper toma el volante. La persecución conserva los cortes y los movimientos de cámara originales.'),
       action: t('Edit my video', 'Modifier ma vidéo', 'Editar mi video'), guide: '/models/magi-2',
       cover: preview ? magi + 'wipe.webp' : assets + 'vesper-market-v2.webp',
-      ...(preview && { clip: magi + 'vesper.mp4', compare: true, thumb: magi + 'vesper-sm.webp', stills: [magi + 'mantis.webp'] }) },
+      ...(preview && includeDemos && { ...vesperPair.media, stills: [magi + 'mantis.webp'] }) },
   ];
   // The dialogue is extracted from the same film presented in the model's prompt guide.
   const diner = finalMedia.clips['the-blue-hour'];
-  if (includeAudio) stories.push({
+  if (includeDemos) stories.push({
     key: 'audio', mode: 't2v', seconds: Math.round(diner.durationSeconds), promptPage: '/models/seedance-2-5-flash#prompting',
     name: 'Seedance 2.5 Flash', engine: 'seedance-2-5-flash', title: t('The Last Train', 'Le dernier train', 'El último tren'),
     tag: t('Audio', 'Son', 'Audio'), detail: t('Dialogue & sound', 'Dialogue et son', 'Diálogo y sonido'),

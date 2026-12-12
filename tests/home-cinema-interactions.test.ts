@@ -178,31 +178,115 @@ test('the hero reserves the same place for a pending, exact or unavailable five-
     await page.addStyleTag({ content: '*{box-sizing:border-box}body{margin:0;font:16px system-ui}button{font:inherit;border:0;padding:0}' });
     await page.addStyleTag({ content: await readFile('frontend/' + home + '/cinema.css', 'utf8') });
     await page.addScriptTag({ content: script });
-    for (const width of [390, 768, 1080, 1240]) {
+    // Exercise both the UI font and a wide fallback, especially at the tablet boundary.
+    for (const width of [320, 390, 767, 768, 780, 899, 900, 1079, 1080, 1240]) {
       await page.setViewportSize({ width, height: 850 });
-      for (const [locale, amount] of [['en', '$0.64'], ['fr', '0,64 $US'], ['es', 'USD 0.64']]) {
-        const [pending, priced, unavailable] = await page.evaluate(({ locale, amount }) =>
-          [undefined, amount, null].map(value => {
-            (window as any).showEstimate(locale, value);
-            const box = document.querySelector('.mv-estimate')!.getBoundingClientRect();
-            const link = document.querySelector('.mv-quote')!;
-            return {
-              left: box.left, height: box.height,
-              label: link.querySelector('strong')!.textContent,
-              fallback: link.hasAttribute('data-unavailable'),
-            };
-          }), { locale, amount });
-        assert.equal(pending.label, '…');
-        assert.equal(priced.label, amount);
-        assert.equal(priced.fallback, false);
-        assert.equal(unavailable.fallback, true);
-        for (const shown of [priced, unavailable]) {
-          assert.ok(Math.abs(shown.left - pending.left) < 1, `${locale} at ${width}px shifted horizontally`);
-          assert.ok(Math.abs(shown.height - pending.height) < 1, `${locale} at ${width}px changed height`);
+      for (const font of ['system-ui', 'Verdana, "DejaVu Sans", sans-serif']) {
+        await page.evaluate(family => { document.body.style.fontFamily = family; }, font);
+        for (const [locale, amount] of [['en', '$0.64'], ['fr', '0,64 $US'], ['es', 'USD 0.64']]) {
+          const [pending, priced, unavailable] = await page.evaluate(({ locale, amount }) =>
+            [undefined, amount, null].map(value => {
+              (window as any).showEstimate(locale, value);
+              const box = document.querySelector('.mv-estimate')!.getBoundingClientRect();
+              const link = document.querySelector('.mv-quote')!;
+              return {
+                left: box.left, height: box.height,
+                label: link.querySelector('strong')!.textContent,
+                lines: link.querySelector('strong')!.getClientRects().length,
+                overflow: link.scrollWidth - link.clientWidth,
+                fallback: link.hasAttribute('data-unavailable'),
+              };
+            }), { locale, amount });
+          assert.equal(pending.label, '…');
+          assert.equal(priced.label, amount);
+          assert.equal(priced.fallback, false);
+          assert.equal(unavailable.fallback, true);
+          for (const shown of [priced, unavailable]) {
+            assert.ok(Math.abs(shown.left - pending.left) < 1, `${locale} at ${width}px shifted horizontally`);
+            assert.ok(Math.abs(shown.height - pending.height) < 1, `${locale} at ${width}px, ${font} changed height`);
+            assert.equal(shown.lines, 1, `${locale} at ${width}px, ${font} wrapped the quote`);
+            assert.ok(shown.overflow <= 1, `${locale} at ${width}px, ${font} overflowed`);
+          }
         }
       }
     }
   } finally {
     await browser.close();
   }
+});
+
+test('The expanded film keeps its neighbours reachable and each task exposes its actual input', async () => {
+  const script = await bundleClientFlow(`
+    import React from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { Triptych } from './${home}/Triptych.client';
+    import { Gallery } from './${home}/Gallery.client';
+    import { buildStories } from './${home}/stories';
+    const stories = buildStories('fr','http://127.0.0.1:42000');
+    createRoot(document.getElementById('root')).render(<main className="mv-home">
+      <Triptych locale="fr" />
+      <Gallery locale="fr" stories={stories} featured={null} families={null} />
+    </main>);
+  `, { ...clientStubs, '@/lib/i18n/marketing-locale-switch': 'export const localizeMarketingHref = url => url;' });
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1039, height: 930 }, reducedMotion: 'reduce' });
+    page.setDefaultTimeout(5000);
+    const media: string[] = [];
+    await page.route('**/*', route => {
+      if (route.request().resourceType() === 'media') media.push(route.request().url());
+      return route.abort();
+    });
+    await page.setContent('<div id="root" class="marketing-site"></div>');
+    for (const file of ['scenes', 'gallery']) {
+      await page.addStyleTag({ content: await readFile('frontend/' + home + '/' + file + '.css', 'utf8') });
+    }
+    await page.addScriptTag({ content: script });
+    const cuts = page.locator('.mv-cut h3 button');
+    const orientation = () => cuts.evaluateAll(buttons => buttons.map(btn => getComputedStyle(btn.querySelector('span')!).writingMode));
+    for (const index of [0, 1, 2]) {
+      await cuts.nth(index).click();
+      assert.deepEqual(await orientation(), [0, 1, 2].map(i => i === index ? 'horizontal-tb' : 'vertical-rl'));
+      assert.equal(await page.locator('.mv-cut video').count(), 1);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.deepEqual(await orientation(), Array(3).fill('horizontal-tb'));
+    await cuts.nth(2).click();
+    assert.equal(await page.locator('.mv-cut video').count(), 0);
+
+    const tabs = page.locator('.mv-tasks button');
+    for (const [index, key] of ['references', 'image'].entries()) {
+      await tabs.nth(index).click();
+      const stage = page.locator('#start-' + key + ' .mv-scene');
+      const openers = stage.locator('.mv-inputs button');
+      assert.equal(await openers.count(), 2);
+      const dialog = stage.locator('dialog');
+      const src = (index: number) => openers.nth(index).locator('img').getAttribute('src');
+      assert.notEqual(await src(0), await src(1));
+      await openers.first().click();
+      assert.equal(await dialog.locator('figure img').getAttribute('src'), await src(0));
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await dialog.locator('figure img').getAttribute('src'), await src(1));
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      await page.waitForFunction(button => button === document.activeElement, await openers.first().elementHandle());
+    }
+    await tabs.nth(2).click();
+    const prompt = page.locator('#start-text .mv-scene .mv-prompt');
+    assert.match(await prompt.innerText(), /A mischievous giant/);
+    assert.ok((await prompt.getAttribute('href'))?.endsWith('/video/seedance-2-5-california-pop-cursor-ad#example-reader-prompt-title'));
+    await tabs.nth(3).click();
+    const stage = page.locator('#start-video');
+    assert.equal(await stage.locator('video').count(), 1);
+    assert.equal(await stage.locator('video').getAttribute('preload'), 'none');
+    assert.ok((await stage.locator('h3 a').getAttribute('href'))?.endsWith('/video/magi-2-boutonniere-vesper'));
+    assert.equal(await stage.locator('.mv-character button').count(), 1);
+    const split = stage.locator('.mv-wipe input');
+    for (const [key, expected] of [['Home', '0'], ['End', '100']]) {
+      await split.press(key);
+      assert.equal(await split.inputValue(), expected);
+      assert.equal(await stage.locator('.mv-scene').evaluate(e => getComputedStyle(e).getPropertyValue('--cut').trim()), expected + '%');
+    }
+    assert.deepEqual(media, [], 'inspecting the posters and prompt must not request the video');
+  } finally { await browser.close(); }
 });
