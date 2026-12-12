@@ -51,7 +51,7 @@
 .mv-hero .mv-actions { margin-top: 24px; gap: 12px }
 .mv-hero .mv-action { min-height: 50px; padding-inline: 20px }
 .mv-film, .mv-film :is(picture,img,canvas,video), .mv-film::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none }
-.mv-film { z-index: -1 }
+.mv-film { z-index: -1; overflow: clip }
 .mv-film::after { content: ''; background: linear-gradient(90deg,rgba(5,13,22,.86),rgba(4,12,22,.6) 32%,transparent 66%),linear-gradient(180deg,#040c16dc,#040c16b8 65px,transparent 27% 60%,#060f19e8 100%) }
 .mv-film[data-hold] :is(picture,img) { visibility: hidden }
 /* Give an approaching subject room beside the headline. Poster, video and the
@@ -112,6 +112,7 @@
   .mv-quote > span:nth-child(3) { grid-column: 1 / -1 }
   .mv-quote[data-unavailable] strong { font-size: 1.4em; line-height: calc(1.1 * var(--amount-size)); letter-spacing: -.03em }
 }
+.marketing-site:has(.mv-hero)>header .marketing-menu-invoker svg { flex: none }
 .marketing-site:has(.mv-hero)>header { transition: color .22s, background-color .22s, border-color .22s }
 .marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) { background: transparent; border-color: transparent; color: #fffdf9; backdrop-filter: none }
 .marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) :is(.marketing-nav-trigger, a[href^="/login"], .marketing-menu-invoker, a:has(img[alt*="MaxVideo"]), a:has(img[src*="logo-mark"]), [aria-haspopup="listbox"]) { color: #fffdf8; background: transparent }
