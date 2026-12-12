@@ -8,6 +8,7 @@ export type ExampleWatchDetail = {
   watchHref:string;modelHref:string|null;recreateHref:string|null;aspectRatio:string;durationSec:number;hasAudio:boolean;
   requestedResolution?:string;
   historicalCost:{amountCents:number;currency:string}|null;
+  inputPrice?:{amountCents:number;currency:string};
   scenario:ExampleRecreationSettings|null;quotes:ExampleComparisonQuote[];
   references:Array<{key:string;label:string;url:string;alt:string;thumbUrl?:string;kind?:'image'|'video'|'audio'}>;
   context: {

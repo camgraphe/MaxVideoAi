@@ -25,7 +25,7 @@ const BRAND_PICTOGRAMS: Record<string, EnginePictogram> = {
   kling: { code: 'Kl', backgroundColor: brandColorVar('kling', 'bg'), textColor: brandColorVar('kling', 'ink') },
   wan: { code: 'Wa', backgroundColor: brandColorVar('wan', 'bg'), textColor: brandColorVar('wan', 'ink') },
   luma: { code: 'Lu', backgroundColor: brandColorVar('luma', 'bg'), textColor: brandColorVar('luma', 'ink') },
-  'sand-ai': { code: 'Mg', backgroundColor: brandColorVar('sand-ai', 'bg'), textColor: brandColorVar('sand-ai', 'ink') },
+  'magi': { code: 'Mg', backgroundColor: brandColorVar('magi', 'bg'), textColor: brandColorVar('magi', 'ink') },
   runway: { code: 'Rw', backgroundColor: brandColorVar('runway', 'bg'), textColor: brandColorVar('runway', 'ink') },
   lightricks: { code: 'Lt', backgroundColor: brandColorVar('lightricks', 'bg'), textColor: brandColorVar('lightricks', 'ink') },
   xai: { code: 'Gr', backgroundColor: brandColorVar('xai', 'bg'), textColor: brandColorVar('xai', 'ink') },

@@ -122,7 +122,7 @@ async function complete(job: PendingJob, output: NonNullable<ReturnType<typeof f
 }
 
 async function handleTask(job: PendingJob, task: NormalizedVideoProviderTask) {
-  if (task.status === 'failed') return fail(job, task.errorCode ?? null, 'Sand AI could not complete this generation.', 'provider_terminal_failure');
+  if (task.status === 'failed') return fail(job, task.errorCode ?? null, 'MAGI-2 could not complete this generation.', 'provider_terminal_failure');
   if (task.status !== 'completed') {
     const tooOld = Date.now() - new Date(job.created_at).getTime() > pollWindowMs;
     const status = tooOld ? 'provider_polling_stalled' : task.status;
@@ -142,7 +142,7 @@ async function handleTask(job: PendingJob, task: NormalizedVideoProviderTask) {
   } catch {
     const state = buildNextProviderVideoCopyState(job.settings_snapshot, { providerStatus: task.rawStatus, reason: 'sand_ai_output_unavailable' });
     if (!shouldRetryProviderVideoCopy({ state, createdAt: state.firstFailedAt ?? new Date().toISOString(), copyWindowMs })) {
-      return fail(job, 'MAGI_OUTPUT_UNAVAILABLE', 'The video could not be retrieved from Sand AI.', 'provider_output_unavailable');
+      return fail(job, 'MAGI_OUTPUT_UNAVAILABLE', 'The MAGI-2 video could not be retrieved.', 'provider_output_unavailable');
     }
     await query(`UPDATE app_jobs SET progress=GREATEST(COALESCE(progress,0),90),message=$2,updated_at=NOW(),
       settings_snapshot=COALESCE(settings_snapshot,'{}'::jsonb)||$3::jsonb

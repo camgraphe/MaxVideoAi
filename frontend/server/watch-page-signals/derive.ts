@@ -3,7 +3,7 @@ import { getVideoSeoEditorialEntry, type VideoSeoEditorialEntry } from '@/config
 import { DEFAULT_ENGINE_GUIDE } from '@/lib/engine-guides';
 import { normalizeEngineId } from '@/lib/engine-alias';
 import { resolveExampleCanonicalSlug } from '@/lib/examples-links';
-import { getHappyWanPublicWatchIdentity } from '@/lib/happywan-public-watch-identities';
+import { getPublicWatchIdentity } from '@/lib/public-watch-identities';
 import { isStablePublicMediaUrl } from '@/lib/media';
 import { isVideoSeoEditorialApproved, validateVideoSeoEditorialEntry } from '@/lib/video-seo-editorial-qa';
 import type { GalleryVideo } from '@/server/videos';
@@ -48,7 +48,7 @@ export function deriveWatchPageSignals(params: {
   const publicCopyIntent = (publicCopyEntry?.videoPrimaryIntent as WatchPageIntent | undefined) ?? pickPrimaryIntent(capabilityTags, styleTags);
   const descriptor = extractDescriptor(promptText) ?? 'generated scene';
   const fallbackTitle = titlePattern(publicCopyIntent, engineLabel, descriptor);
-  const releaseTitle = video.visibility === 'public' ? getHappyWanPublicWatchIdentity(video.id)?.title : undefined;
+  const releaseTitle = video.visibility === 'public' ? getPublicWatchIdentity(video.id)?.title : undefined;
   const title = publicEditorial?.h1 ?? releaseTitle ?? truncateText(publicCopyEntry?.seoTitleOverride ?? fallbackTitle, 86);
   const metaTitle = publicEditorial?.seoTitle ?? releaseTitle ?? truncateText(publicCopyEntry?.seoTitleOverride ?? publicCopyEntry?.seoTitle ?? title, 86);
   const introSentences = [

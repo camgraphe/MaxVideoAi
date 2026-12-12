@@ -115,25 +115,38 @@ export const ES_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
     ],
   },
   magi: {
-    "heroTitle": "Familia MAGI y ejemplos de vídeo",
-    "metaTitle": "Familia MAGI y ejemplos de vídeo",
-    "metaDescription": "Explora los ajustes de movimiento, encuadre y sonido de MAGI-2.",
+    "heroTitle": "Ejemplos de vídeo y prompts de MAGI-2",
+    "metaTitle": "Ejemplos de vídeo y prompts de MAGI-2",
+    "metaDescription": "Mira vídeos de MAGI-2 con sus prompts y ajustes. Compara una persecución antes y después de la edición y consulta las imágenes de referencia.",
     "heroLink": {
       "label": "Ver la ficha de MAGI-2",
       "href": "/es/modelos/magi-2"
     },
-    "subtitle": "Prepara vídeos de 4 a 30 segundos en 1080p con MAGI-2 de Sand AI. Dirige la acción y el sonido con un prompt, fotogramas o referencias multimedia.",
-    "intro": "Explora los ajustes de movimiento, encuadre y sonido de MAGI-2.",
-    "promptPatterns": "Asigna un papel a cada referencia. Reserva los fotogramas de inicio y final para sus modos específicos.",
-    "strengthsLimits": "Elige una duración de entre 4 y 30 segundos enteros. La salida es 1080p con seis relaciones de aspecto. Las referencias de vídeo y audio se miden por separado.",
-    "pricingNotes": "Revisa el importe en Create antes de confirmar la generación.",
+    "subtitle": "Una despedida junto al mar, una carrera contrarreloj en el desierto y una mantis religiosa al volante. Abre un vídeo para consultar su prompt y sus ajustes.",
+    "intro": "En Santa Cruz, escucha la pausa entre las dos frases. En La serre, sigue la puerta amarilla hasta que se detenga. Ambos prompts dejan tiempo para un último gesto.",
+    "promptPatterns": "Para adaptar La serre, fija la cámara y describe un único movimiento. La jardinera desliza la puerta hacia la izquierda, la suelta y se queda a la derecha. Mantén el encuadre final durante el último segundo.",
+    "strengthsLimits": "The Last Second utiliza una imagen para el reloj y otra para la conductora. Fíjate en la esfera y el vestuario en cada corte. Para fijar el encuadre final, aporta el primer y el último fotograma.",
+    "pricingNotes": "Cada ficha estima el precio de un nuevo vídeo de la misma duración. MAGI-2 genera de 4 a 30 segundos en 1080p. El sonido es opcional y no cambia el precio. Revisa el presupuesto en la app antes de generar.",
     "coverAlt": "Un funicular de papel se acerca a una estación en un acantilado en miniatura",
     "coverCaption": "Ilustración editorial creada con ImageGen.",
     "faq": [
       {
-        "question": "¿Qué modelo MAGI se muestra aquí?",
-        "answer": "Esta página presenta MAGI-2, el modelo de Sand AI para escenas de hasta 30 segundos con sonido nativo."
+        "question": "¿Qué vídeo parte solo de texto?",
+        "answer": "Santa Cruz dedica 21 segundos a la llegada de Riley, el regalo de Ray y su último abrazo. El prompt indica dónde quedan la bolsa, el teléfono y el estuche en cada corte."
+      },
+      {
+        "question": "¿Cómo comparo las dos versiones de La boutonnière?",
+        "answer": "Mira primero el original con el conductor humano. En el montaje de Vesper, una mantis religiosa ocupa su lugar. El plano del mercado de flores se corrigió en posproducción."
+      },
+      {
+        "question": "¿Puedo reutilizar los ajustes de un vídeo?",
+        "answer": "Abre el vídeo, consulta las fuentes y usa el prompt en la app. Comprueba los archivos adjuntos y la duración antes de solicitar el presupuesto. Cada generación puede variar."
       }
+    ],
+    "sectionTitles": [
+      "Marcar el ritmo del plano",
+      "Elegir las referencias",
+      "Calcular el precio del vídeo"
     ]
   },
   happywan: {

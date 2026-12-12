@@ -92,6 +92,7 @@
       "viewAll": "Voir tout",
       "models": {
         "items": {
+          "magi-2": "MAGI-2",
           "happywan": "HappyWan Standard",
           "minimax-h3": "MiniMax H3",
           "seedance-2-5": "Seedance 2.5",
@@ -137,6 +138,7 @@
       "examples": {
         "items": {
           "all-examples": "Tous les exemples",
+          "magi": "MAGI",
           "happywan": "HappyWan",
           "sora": "Sora",
           "sora-2": "Sora 2",

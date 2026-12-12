@@ -1,0 +1,192 @@
+{
+  "slug": "happywan-vs-magi-2",
+  "fr": {
+    "meta": {
+      "title": "HappyWan vs MAGI-2 – durée, références et tarif 1080p",
+      "description": "Comparez HappyWan et MAGI-2 pour un plan de 30 à 45 secondes ou une retouche vidéo. Voyez les références, les films et le prix à réglages identiques.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "MAGI-2 couvre les scènes de 4 à 30 secondes en 1080p. Choisissez HappyWan pour aller jusqu’à 45 secondes en une génération.",
+    "showReferencePrice": true,
+    "decisionLinks": [
+      {
+        "href": "/fr/comparatif/magi-2-vs-seedance-2-5",
+        "label": "MAGI-2 vs Seedance 2.5"
+      },
+      {
+        "href": "/fr/comparatif/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      }
+    ],
+    "capabilityScoreboard": {
+      "title": "Capacités sur MaxVideoAI",
+      "scoreNote": "Pour un plan long, regardez la continuité du mouvement. Pour une retouche, vérifiez aussi la fidélité aux objets et aux visages au moment des coupes."
+    },
+    "heroIntro": "Un film de 30 secondes laisse peu de place à une réaction après la dernière réplique. Chronométrez la scène avec ses silences avant de choisir la durée.",
+    "quickVerdict": {
+      "title": "Garder le temps de la réaction",
+      "body": "Dans Santa Cruz, l’étreinte et la réponse de Riley tiennent dans un film de 21 secondes réalisé avec MAGI-2. Si votre scène dépasse 30 secondes, HappyWan laisse jusqu’à 15 secondes de plus avant la coupe."
+    },
+    "primaryLinksTitle": "Fiches modèles et exemples",
+    "primaryLinks": [
+      {
+        "href": "/fr/modeles/happywan",
+        "label": "HappyWan"
+      },
+      {
+        "href": "/fr/modeles/magi-2",
+        "label": "MAGI-2"
+      },
+      {
+        "href": "/fr/galerie/happywan",
+        "label": "Galerie HappyWan"
+      },
+      {
+        "href": "/fr/galerie/magi",
+        "label": "Galerie MAGI-2"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "Quel modèle accepte le plus d’images de référence ?",
+          "answer": "HappyWan accepte jusqu’à 50 images en mode Références, MAGI-2 jusqu’à 10. Indiquez dans le prompt quelle image définit chaque personnage ou accessoire."
+        },
+        {
+          "question": "Comment tester une retouche de personnage ?",
+          "answer": "Comparez les deux versions de La boutonnière dans la galerie MAGI. Observez le conducteur au passage des fleurs. Ce plan a nécessité une correction en postproduction dans le montage avec Vesper."
+        },
+        {
+          "question": "Puis-je tester en basse résolution ?",
+          "answer": "HappyWan propose le 480p et le 720p. Pour comparer le prix d’une livraison finale, sélectionnez 1080p sur les deux modèles avec la même durée et le même son."
+        }
+      ]
+    }
+  },
+  "en": {
+    "meta": {
+      "title": "HappyWan vs MAGI-2 – duration, references and 1080p price",
+      "description": "Compare HappyWan and MAGI-2 for a 30 to 45 second scene or a video edit. See real films, reference limits and prices at the same settings.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "MAGI-2 covers 4 to 30 seconds in 1080p. Choose HappyWan for a scene lasting up to 45 seconds in one generation.",
+    "showReferencePrice": true,
+    "decisionLinks": [
+      {
+        "href": "/ai-video-engines/magi-2-vs-seedance-2-5",
+        "label": "MAGI-2 vs Seedance 2.5"
+      },
+      {
+        "href": "/ai-video-engines/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      }
+    ],
+    "capabilityScoreboard": {
+      "title": "Capabilities on MaxVideoAI",
+      "scoreNote": "For a longer shot, check motion continuity. For an edit, look closely at objects and faces on both sides of each cut."
+    },
+    "heroIntro": "A 30-second spot can leave little time for a reaction after the last line. Read the scene aloud with its pauses before choosing a duration.",
+    "quickVerdict": {
+      "title": "Leave time for the reaction",
+      "body": "In the 21-second MAGI-2 film Santa Cruz, there is time for the embrace and Riley’s reaction. If your scene runs past 30 seconds, HappyWan gives you up to 15 more seconds before the cut."
+    },
+    "primaryLinksTitle": "Model pages and examples",
+    "primaryLinks": [
+      {
+        "href": "/models/happywan",
+        "label": "HappyWan"
+      },
+      {
+        "href": "/models/magi-2",
+        "label": "MAGI-2"
+      },
+      {
+        "href": "/examples/happywan",
+        "label": "HappyWan examples"
+      },
+      {
+        "href": "/examples/magi",
+        "label": "MAGI-2 examples"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "Which model accepts more reference images?",
+          "answer": "HappyWan accepts up to 50 reference images and MAGI-2 up to 10. Specify which image controls each character or prop in the prompt."
+        },
+        {
+          "question": "How can I test a character edit?",
+          "answer": "Compare both versions of La boutonnière in the MAGI gallery. Watch the driver as the car hits the flowers. That shot needed a post-production correction in the Vesper cut."
+        },
+        {
+          "question": "Can I test at a lower resolution?",
+          "answer": "HappyWan offers 480p and 720p. To compare final delivery costs, select 1080p on both models and match duration and audio."
+        }
+      ]
+    }
+  },
+  "es": {
+    "meta": {
+      "title": "HappyWan vs MAGI-2 – duración, referencias y precio en 1080p",
+      "description": "Compara HappyWan y MAGI-2 para escenas de 30 a 45 segundos o edición de vídeo. Consulta ejemplos, referencias y precios con los mismos ajustes.",
+      "titleBranding": "none"
+    },
+    "decisionSummary": "MAGI-2 permite crear escenas de 4 a 30 segundos en 1080p. Elige HappyWan si necesitas hasta 45 segundos en una sola generación.",
+    "showReferencePrice": true,
+    "decisionLinks": [
+      {
+        "href": "/es/comparativa/magi-2-vs-seedance-2-5",
+        "label": "MAGI-2 vs Seedance 2.5"
+      },
+      {
+        "href": "/es/comparativa/happywan-vs-seedance-2-5",
+        "label": "HappyWan vs Seedance 2.5"
+      }
+    ],
+    "capabilityScoreboard": {
+      "title": "Funciones en MaxVideoAI",
+      "scoreNote": "En los planos largos, comprueba la continuidad del movimiento. En una edición, fíjate en los objetos y rostros antes y después de cada corte."
+    },
+    "heroIntro": "En un anuncio de 30 segundos puede quedar poco tiempo para la reacción final. Lee la escena en voz alta con sus pausas antes de elegir la duración.",
+    "quickVerdict": {
+      "title": "Deja tiempo para la reacción",
+      "body": "En Santa Cruz, un vídeo de 21 segundos con MAGI-2, hay tiempo para el abrazo y la reacción de Riley. Si tu escena supera los 30 segundos, HappyWan permite hasta 15 segundos más antes del corte."
+    },
+    "primaryLinksTitle": "Modelos y ejemplos",
+    "primaryLinks": [
+      {
+        "href": "/es/modelos/happywan",
+        "label": "HappyWan"
+      },
+      {
+        "href": "/es/modelos/magi-2",
+        "label": "MAGI-2"
+      },
+      {
+        "href": "/es/galeria/happywan",
+        "label": "Galería de HappyWan"
+      },
+      {
+        "href": "/es/galeria/magi",
+        "label": "Galería de MAGI-2"
+      }
+    ],
+    "faq": {
+      "items": [
+        {
+          "question": "¿Qué modelo admite más imágenes de referencia?",
+          "answer": "HappyWan admite hasta 50 imágenes de referencia y MAGI-2 hasta 10. Indica en el prompt qué imagen define cada personaje u objeto."
+        },
+        {
+          "question": "¿Cómo pruebo un cambio de personaje?",
+          "answer": "Compara las dos versiones de La boutonnière en la galería de MAGI. Observa al conductor cuando el coche golpea las flores. Ese plano requirió una corrección en posproducción en el montaje de Vesper."
+        },
+        {
+          "question": "¿Puedo probar en baja resolución?",
+          "answer": "HappyWan ofrece 480p y 720p. Para comparar el coste de entrega, usa 1080p en ambos modelos con la misma duración y el mismo sonido."
+        }
+      ]
+    }
+  }
+}

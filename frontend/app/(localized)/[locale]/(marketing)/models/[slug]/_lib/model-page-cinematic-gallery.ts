@@ -1,5 +1,5 @@
 import { findGalleryVideoPreset } from '@/lib/video/gallery-presets';
-import { getHappyWanPublicWatchIdentity } from '@/lib/happywan-public-watch-identities';
+import { getPublicWatchIdentity } from '@/lib/public-watch-identities';
 import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import type { ModelExamplesGalleryItem } from './model-page-examples-view-model';
 import { cinematicVideoPromptLinks } from './model-page-workflow-proofs';
@@ -23,7 +23,7 @@ export function selectCinematicExampleItems(presentation: CinematicPresentation,
 export function buildCinematicGalleryItems(items: ModelExamplesGalleryItem[], modelSlug: string, locale?: AppLocale): CinematicGalleryItem[] {
   return items.map(item => {
     const preset = item.prompt ? findGalleryVideoPreset(modelSlug, item.prompt) : null;
-    const release = getHappyWanPublicWatchIdentity(item.id);
+    const release = getPublicWatchIdentity(item.id);
     let creation: { href: string; refineHref: string } | undefined;
     if (item.recreateHref) {
       const entry = new URL(item.recreateHref, 'https://maxvideoai.com');

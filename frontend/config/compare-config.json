@@ -219,6 +219,8 @@
     }
   ],
   "scoreboardOnlyComparisons": [
+    "magi-2-vs-seedance-2-5",
+    "happywan-vs-magi-2",
     "happywan-vs-seedance-2-5",
     "happywan-vs-happywan-prime",
     "happywan-vs-wan-3",
@@ -353,7 +355,18 @@
     }
   ],
   "relatedComparisons": {
+    "magi-2-vs-seedance-2-5": [
+      "happywan-vs-magi-2",
+      "happywan-vs-seedance-2-5",
+      "seedance-2-5-vs-seedance-2-5-flash"
+    ],
+    "happywan-vs-magi-2": [
+      "magi-2-vs-seedance-2-5",
+      "happywan-vs-seedance-2-5",
+      "happywan-vs-happywan-prime"
+    ],
     "happywan-vs-seedance-2-5": [
+      "magi-2-vs-seedance-2-5",
       "happywan-vs-kling-v4",
       "happywan-vs-happywan-prime",
       "happywan-vs-wan-3",

@@ -116,25 +116,38 @@ export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
     ],
   },
   magi: {
-    "heroTitle": "MAGI video models and examples",
-    "metaTitle": "MAGI video models and examples",
-    "metaDescription": "Explore MAGI-2 and its settings for motion, framing and sound.",
+    "heroTitle": "MAGI-2 video examples and prompts",
+    "metaTitle": "MAGI-2 video examples and prompts",
+    "metaDescription": "Watch MAGI-2 videos with their prompts and settings. Compare a car chase before and after the edit, and inspect the source frames and references.",
     "heroLink": {
       "label": "View MAGI-2 specifications",
       "href": "/models/magi-2"
     },
-    "subtitle": "Plan 4–30-second 1080p videos with MAGI-2 by Sand AI. Direct the action and synchronized audio with a prompt, key frames or mixed media references.",
-    "intro": "Explore MAGI-2 and its settings for motion, framing and sound.",
-    "promptPatterns": "Give each reference a role. Keep first and last frame requests separate from mixed media.",
-    "strengthsLimits": "Choose a whole number of seconds from 4 to 30. Output is 1080p in six aspect ratios. Keep the two input duration budgets separate.",
-    "pricingNotes": "Review the total in Create before you confirm the render.",
+    "subtitle": "A farewell by the beach, a race against time in the desert and a praying mantis behind the wheel. Open a film to read the prompt and see how the shot was set up.",
+    "intro": "In Santa Cruz, listen for the pause between the two lines. In La serre, watch the yellow door come to a stop. Both prompts make room for a final gesture.",
+    "promptPatterns": "To adapt La serre, lock the camera and describe a single movement. The gardener slides the door to the left, lets go and stands on the right. Hold the closing frame for the final second.",
+    "strengthsLimits": "The Last Second uses one image for the watch and another for the driver. Check the dial and wardrobe at each cut. To control the closing composition, supply the first and last frames.",
+    "pricingNotes": "Each film shows an estimate for a new render at the displayed duration. MAGI-2 outputs 4 to 30 seconds in 1080p. Sound is optional and costs the same either way. Check the quote in the app before generating.",
     "coverAlt": "Paper funicular approaching a cliffside station in a handmade set",
     "coverCaption": "Editorial illustration created with ImageGen.",
     "faq": [
       {
-        "question": "Which MAGI model is covered here?",
-        "answer": "The family currently presents MAGI-2, the Sand AI model for a scene of up to 30 seconds with native sound."
+        "question": "Which film starts from text alone?",
+        "answer": "Santa Cruz gives Riley 21 seconds to arrive, accept a gift from Ray and say goodbye. The prompt tracks the bag, phone and case across cuts."
+      },
+      {
+        "question": "How can I compare the two cuts of La boutonnière?",
+        "answer": "Watch the original with the human driver first. In the Vesper cut, a praying mantis takes his place. The flower market shot was corrected in post-production."
+      },
+      {
+        "question": "Can I reuse the settings of a film?",
+        "answer": "Open the film, inspect its sources and use the prompt in the app. Check the attached media and duration before requesting a quote. Each generation will vary."
       }
+    ],
+    "sectionTitles": [
+      "Time the shot",
+      "Choose what to reference",
+      "Estimate the cost of a render"
     ]
   },
   happywan: {

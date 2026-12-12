@@ -3,7 +3,7 @@ import { isValidManualTariffPrice, type ManualTariffCell, type ManualTariffSelec
 import versionedDocument from '@/config/customer-tariffs.json';
 import klingLaunchTariffs from '@/config/kling-v4-customer-tariffs.json';
 import { happyWanCustomerTariffs } from '@/config/happywan-customer-tariffs';
-import { MAGI_2_ID, MAGI_2_MIN_DURATION, MAGI_2_RESOLUTION, MAGI_2_SUPPLIER_CENTS_PER_SECOND } from '@/lib/magi-2';
+import { magi2CustomerTariffs } from '@/config/magi-2-customer-tariffs';
 import { continuousInputTariffSelector } from '@/lib/pricing-manual-scenario';
 import { createQueryExecutor, getDb, isTransactionQueryExecutor, type QueryExecutor, type TransactionQueryExecutor } from '@/lib/db';
 
@@ -21,27 +21,6 @@ type RawCell = {
 export type EffectiveCustomerTariffState =
   | { status: 'loaded'; revision: number; active: boolean; versionedCells: ManualTariffCell[]; databaseCells: ManualTariffCell[] }
   | { status: 'unavailable' };
-
-// The protected Preview can exercise the real wallet and library without
-// installing a customer tariff in the shared database.
-const magiPreviewTariffs: ManualTariffCell[] = [
-  { id: 'magi-2-preview-smoke', mode: 't2v', durationSec: MAGI_2_MIN_DURATION },
-  { id: 'magi-2-preview-hero', mode: 't2v', durationSec: 8 },
-  { id: 'magi-2-preview-chase', mode: 't2v', durationSec: 12 },
-  { id: 'magi-2-preview-chase-edit', mode: 'v2v', durationSec: 12 },
-  { id: 'magi-2-preview-santa-cruz', mode: 't2v', durationSec: 21 },
-  { id: 'magi-2-preview-cinema', mode: 'i2v', durationSec: 12 },
-  { id: 'magi-2-preview-frames', mode: 'fl2v', durationSec: 6 },
-  { id: 'magi-2-preview-references', mode: 'ref2v', durationSec: 30 },
-].map(({ id, mode, durationSec }) => ({
-  id,
-  source: 'versioned',
-  version: 1,
-  currency: 'USD',
-  effectiveFrom: '2026-12-11T00:00:00.000Z',
-  selector: { engineId: MAGI_2_ID, mode, resolution: MAGI_2_RESOLUTION, durationSec: String(durationSec) },
-  price: { kind: 'fixed', customerCents: durationSec * MAGI_2_SUPPLIER_CENTS_PER_SECOND },
-}));
 
 export function customerTariffsEnabledByCode(): boolean {
   // The authored release switch selects production readers, including Vercel previews.
@@ -211,14 +190,13 @@ function projectSelectedState(state: RawState, selectors: ManualTariffSelector[]
   versions: RawCell[], rows: RawCell[]): EffectiveCustomerTariffState {
   const keys = selectors?.map(selectorKey);
   if (versionedDocument.schemaVersion !== 1 || !Array.isArray(versionedDocument.cells)) return { status: 'unavailable' };
-  const magiPreviewSmoke = process.env.VERCEL_ENV === 'preview' && process.env.SAND_AI_PREVIEW_SMOKE_TARIFF === '1';
   return {
     status: 'loaded', revision: integer(state.revision), active: state.active && customerTariffsEnabledByCode(),
     versionedCells: [
       ...versionedDocument.cells as ManualTariffCell[],
       ...klingLaunchTariffs as unknown as ManualTariffCell[],
       ...happyWanCustomerTariffs,
-      ...(magiPreviewSmoke ? magiPreviewTariffs : []),
+      ...magi2CustomerTariffs,
     ]
       .filter((cell) => !selectors || keys?.includes(selectorKey(cell.selector))),
     databaseCells: [...versions, ...rows].map(mapCell),

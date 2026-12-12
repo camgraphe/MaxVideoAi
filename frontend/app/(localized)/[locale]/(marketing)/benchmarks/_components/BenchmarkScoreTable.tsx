@@ -74,7 +74,7 @@ export function BenchmarkScoreTable({ copy, locale, rows }: BenchmarkScoreTableP
           </thead>
           <tbody className="divide-y divide-hairline">
             {rows.map((row) => (
-              <tr key={row.modelSlug} className="group transition-colors hover:bg-surface-2/45">
+              <tr key={row.modelSlug} id={`score-${row.modelSlug}`} className="group scroll-mt-[calc(var(--header-height)+76px)] transition-colors hover:bg-surface-2/45 target:bg-surface-2">
                 <th
                   scope="row"
                   className="sticky left-0 z-10 w-[210px] border-r border-hairline bg-surface px-5 py-4 align-top group-hover:bg-surface-2"
@@ -94,7 +94,7 @@ export function BenchmarkScoreTable({ copy, locale, rows }: BenchmarkScoreTableP
                     </a>
                   ) : row.review?.status === 'editorial-estimated' ? (
                     <a href={`#review-${row.modelSlug}`} className="block text-xs font-medium text-brand underline underline-offset-2">
-                      {reviewCopy.label}
+                      {row.review.assigned ? launchCopy.label : reviewCopy.label}
                     </a>
                   ) : null}
                   {row.updatedAt ? (
@@ -108,8 +108,8 @@ export function BenchmarkScoreTable({ copy, locale, rows }: BenchmarkScoreTableP
                     <span className="text-text-muted">—</span>
                   ) : (
                     <span className="inline-flex min-w-12 justify-center rounded-full bg-brand px-2.5 py-1.5 text-sm font-bold tabular-nums text-on-brand shadow-sm">
-                      {row.review?.status === 'editorial-estimated' ? '≈' : ''}
-                      {row.launchReview ? formatBenchmarkLaunchScore(row.overall, locale) : row.overall.toFixed(1)}
+                      {row.review?.status === 'editorial-estimated' && !row.review.assigned ? '≈' : ''}
+                      {row.launchReview || row.review?.assigned ? formatBenchmarkLaunchScore(row.overall, locale) : row.overall.toFixed(1)}
                     </span>
                   )}
                 </td>
@@ -125,7 +125,7 @@ export function BenchmarkScoreTable({ copy, locale, rows }: BenchmarkScoreTableP
                         {launchCopy.pricing}
                       </Link>
                     ) : (
-                      <ScoreValue value={row.metrics[metric.id as keyof BenchmarkScoreRow['metrics']]} estimated={row.review?.status === 'editorial-estimated'} locale={row.launchReview ? locale : undefined} />
+                      <ScoreValue value={row.metrics[metric.id as keyof BenchmarkScoreRow['metrics']]} estimated={row.review?.status === 'editorial-estimated'} locale={row.launchReview || row.review?.assigned ? locale : undefined} />
                     )}
                   </td>
                 ))}
@@ -152,10 +152,13 @@ export function BenchmarkScoreTable({ copy, locale, rows }: BenchmarkScoreTableP
         <div className="space-y-4 border-t border-hairline px-5 py-4">
           {estimatedRows.map((row) => (
             <aside key={row.modelSlug} id={`review-${row.modelSlug}`} data-score-review="editorial-estimated" className="scroll-mt-[calc(var(--header-height)+76px)] text-sm leading-6 text-text-secondary">
-              <h3 className="font-semibold text-text-primary">{row.modelName} · {reviewCopy.label}</h3>
+              <h3 className="font-semibold text-text-primary">{row.modelName} · {row.review?.assigned ? launchCopy.label : reviewCopy.label}</h3>
               <p className="mt-1">{row.review?.disclosure[locale]}</p>
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                {row.review?.sourceUrl ? <a href={row.review.sourceUrl} target="_blank" rel="noreferrer noopener" className="font-medium text-brand underline underline-offset-2">{reviewCopy.source}</a> : null}
+                {row.review?.sourceUrl === `https://maxvideoai.com/models/${row.modelSlug}#scorecard` ? (
+                  <Link href={{ pathname: '/models/[slug]', params: { slug: row.modelSlug }, hash: 'scorecard' }} prefetch={false}
+                    className="font-medium text-brand underline underline-offset-2">{reviewCopy.source}</Link>
+                ) : row.review?.sourceUrl ? <a href={row.review.sourceUrl} target="_blank" rel="noreferrer noopener" className="font-medium text-brand underline underline-offset-2">{reviewCopy.source}</a> : null}
                 <a href="#methodology" className="font-medium text-brand underline underline-offset-2">{reviewCopy.method}</a>
               </div>
             </aside>

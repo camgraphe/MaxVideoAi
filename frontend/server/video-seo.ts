@@ -3,7 +3,7 @@ import { cache } from 'react';
 import { type SeoWatchVideoConfig, VIDEO_SEO_WATCHLIST } from '@/config/video-seo-watchlist';
 import type { VideoSeoEditorialEntry, VideoSeoIntent } from '@/config/video-seo-editorial';
 import { normalizeEngineId } from '@/lib/engine-alias';
-import { resolveHappyWanPublicWatchAlias } from '@/lib/happywan-public-watch-identities';
+import { resolvePublicWatchAlias } from '@/lib/public-watch-identities';
 import { resolveExampleCanonicalSlug } from '@/lib/examples-links';
 import { normalizeVideoSeoCanonicalSlug } from '@/lib/video-seo-canonical';
 import { getDuplicateVideoObjectNames } from '@/lib/video-seo-editorial-qa';
@@ -236,7 +236,7 @@ async function getPrimaryVideoWatchPageData(id: string): Promise<VideoWatchPageD
   const selectedId = ids.find(candidate => candidate === id || (requestedSlug && editorialMap.get(candidate)?.canonicalSlug === requestedSlug));
   const excludedEditorial = selectedId ? null : [...editorialMap.values()].find(entry =>
     entry.rolloutExcluded && (entry.id === id || (requestedSlug && entry.canonicalSlug === requestedSlug))) ?? null;
-  const resolvedId = selectedId ?? excludedEditorial?.id ?? resolveHappyWanPublicWatchAlias(decodedId) ?? id;
+  const resolvedId = selectedId ?? excludedEditorial?.id ?? resolvePublicWatchAlias(decodedId) ?? id;
   const video = await getSeoVideoById(resolvedId);
   if (!video) return null;
   const isSelected = ids.includes(resolvedId);
@@ -268,7 +268,7 @@ export async function getVideoWatchPageDataById(id: string, options: { includeRe
     return video ? { entry: null, video, signals: deriveWatchPageSignals({ video }), related: [], isSelected: false, isEligible: false } : null;
   }
   if (options.includeRelated === false) return getPrimaryVideoWatchPageData(id);
-  if (resolveHappyWanPublicWatchAlias(decodeIdentifier(id))) {
+  if (resolvePublicWatchAlias(decodeIdentifier(id))) {
     const page = await getPrimaryVideoWatchPageData(id);
     return page ? { ...page, related: await getVideoWatchRelatedPages(page) } : null;
   }

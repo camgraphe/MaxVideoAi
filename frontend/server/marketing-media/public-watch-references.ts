@@ -5,6 +5,7 @@ import type { GalleryVideo } from '@/server/videos-normalization';
 import { asRecord } from '@/server/watch-page-signals/normalization';
 
 const slotLabels: Record<string, string> = {
+  image_url: 'First frame',
   start_image_url: 'First frame',
   end_image_url: 'Last frame',
   video_url: 'Source video',
@@ -43,7 +44,7 @@ export async function readPublicMarketingWatchReferences(
     + "AND m.publication->>'visibility'='public' AND m.publication->'indexable'='true'::jsonb "
     + "AND m.publication->>'video_url'=$2 AND file->>'url'=ANY($3::text[]) "
     + "AND starts_with(file->>'key', 'marketing-media/' || m.copy_id::text || '/')",
-    [video.id, video.videoUrl, selected.map(input => input.url)],
+    [video.id, video.marketingOriginalUrl ?? video.videoUrl, selected.map(input => input.url)],
   );
 
   const mimeByUrl = new Map(copies.map(({ url, mime }) => [url, mime]));

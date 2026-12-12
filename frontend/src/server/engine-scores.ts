@@ -1,26 +1,10 @@
+import { resolvePublishedOverall, type OverallInputs } from '@/lib/benchmark-overall';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { listFalEngines } from '@/config/falEngines';
 import type { EngineScoreReviewStatus } from '@/types/engines';
 
-type EngineScoreRow = {
-  modelSlug?: string;
-  engineId?: string;
-  fidelity?: number | null;
-  motion?: number | null;
-  consistency?: number | null;
-  reviewStatus?: string;
-};
-
-function computeOverallFromScore(score?: EngineScoreRow | null) {
-  if (!score) return null;
-  const values = [score.fidelity, score.motion, score.consistency].filter(
-    (value): value is number => typeof value === 'number'
-  );
-  if (!values.length) return null;
-  const avg = values.reduce((sum, value) => sum + value, 0) / values.length;
-  return Math.round(avg * 10) / 10;
-}
+type EngineScoreRow = OverallInputs & { modelSlug?: string; engineId?: string };
 
 function getScoreFileCandidates() {
   return [
@@ -54,7 +38,7 @@ async function loadAppEngineScores() {
         if (!key) return;
         const engineId = lookup.get(key);
         if (!engineId) return;
-        const overall = computeOverallFromScore(entry);
+        const overall = resolvePublishedOverall(entry);
         if (overall != null) {
           scoreMap[engineId] = overall;
           if (entry.reviewStatus === 'editorial-estimated') reviewMap[engineId] = entry.reviewStatus;

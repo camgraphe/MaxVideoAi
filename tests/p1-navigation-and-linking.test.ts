@@ -82,7 +82,7 @@ test('editorial menus remain bounded and filter unpublished P1 models and pairs'
   const modelMenu = buildMarketingModelMenu(models);
   const compareMenu = buildMarketingCompareMenu(models);
   assert.ok(modelMenu.length <= 14);
-  assert.equal(modelMenu[0]?.slug, 'happywan');
+  assert.equal(modelMenu[0]?.slug, 'magi-2');
   for (const slug of ['minimax-h3', 'minimax-h3-max']) assert.ok(modelMenu.some(item => item.slug === slug));
   assert.ok(compareMenu.length <= 12);
   assert.ok(compareMenu.some(item => item.slug === 'minimax-h3-vs-minimax-h3-max'));

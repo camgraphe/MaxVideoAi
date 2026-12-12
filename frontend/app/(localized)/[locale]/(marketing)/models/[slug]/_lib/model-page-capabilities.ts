@@ -1,3 +1,4 @@
+import type { ExampleGalleryVideo } from '@/components/examples/examples-gallery-types';
 import { z } from 'zod';
 import { getFalEngineBySlug } from '@/config/falEngines';
 import type { AppLocale } from '@/i18n/locales';
@@ -50,8 +51,9 @@ export const cinematicCapabilitiesSchema = z.object({
       labels: z.tuple([text, text]), detailsLabel: text, previewLabel: text, resetLabel: text,
     }).strict().optional(),
     demonstration: z.object({
-      caption: text, sourceLabels: z.array(text).min(1).max(3), resultLabel: text, textExampleLabel: text.optional(),
+      caption: text, sourceLabels: z.array(text).max(3), resultLabel: text, textExampleLabel: text.optional(),
       continuation: z.object({ previewLabel: text, resetLabel: text }).strict().optional(),
+      copy: z.object({ title: text, body: text, note: text.optional(), uses: z.array(text).length(3).optional() }).strict().optional(),
     }).strict().optional(),
   }).strict()).min(3).max(5),
   controls: z.object({ title: text, body: text }).strict(),
@@ -60,11 +62,13 @@ export const cinematicCapabilitiesSchema = z.object({
   .refine(copy => new Set(copy.items.map(item => item.id)).size === copy.items.length, 'Unique workflow sections')
   .refine(copy => !copy.items.some(item => item.demonstration) || copy.items.every(item => item.demonstration || item.visual?.illustration),
     'Every demonstrated mode needs reviewed media or an illustration')
+  .refine(copy => copy.items.every(item => !item.demonstration || item.demonstration.sourceLabels.length > 0
+    || item.actions[0].mode === 't2v'), 'Only text-to-video may show a result without media inputs')
   .refine(copy => copy.items.every(item => !item.demonstration || (item.id === 'extend') === Boolean(item.demonstration.continuation)),
     'Only the continuation demonstration has filmstrip controls');
 
 /** Editorial modes must exist in Create. A neighbouring model is always named in the UI. */
-export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabilitiesSchema> | undefined, model: string, locale: AppLocale) {
+export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabilitiesSchema> | undefined, model: string, locale: AppLocale, publicGallery: readonly ExampleGalleryVideo[] = []) {
   if (!copy) return undefined;
   function destination(value: z.infer<typeof action>) {
     const target = value.model ?? model;
@@ -75,7 +79,7 @@ export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabil
     return { ...value, href: `/app?${params}` };
   }
   return { ...copy, locale, items: copy.items.map(item => {
-    const demo = item.demonstration ? getCapabilityDemoMedia(model, item.id) : undefined;
+    const demo = item.demonstration ? getCapabilityDemoMedia(model, item.id, publicGallery) : undefined;
     if (item.demonstration && demo !== null && item.demonstration.sourceLabels.length !== demo?.sources.length) {
       throw new Error(`Missing exact workflow media or source label: ${model}/${item.id}`);
     }
@@ -121,7 +125,8 @@ export function buildCinematicCapabilities(copy: z.infer<typeof cinematicCapabil
     const recipeHref = recipe ? destination({ label: item.label, mode: recipeMode }).href + `&videoPrompt=${recipe.id}` : undefined;
     const recipeTitle = visual?.storyboard?.title ?? visual?.resultLabel;
     const recipeNote = visual?.storyboard?.promptNote ?? visual?.promptNote;
-    return { ...item, visual, actions: item.actions.map(destination),
+    return { ...item, ...(demo ? item.demonstration?.copy : undefined), visual: demo ? undefined : visual,
+      actions: item.actions.map(destination),
       demonstration: item.demonstration && demo ? { ...item.demonstration, ...demo } : undefined,
       videoRecipe: recipe && recipeHref && recipeTitle && recipeNote ? { title: recipeTitle, note: recipeNote, prompt: recipe.prompt,
         creation: { href: recipeHref, refineHref: `${recipeHref}&assistant=milo&refine=example` } } : undefined,

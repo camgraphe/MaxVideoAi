@@ -109,7 +109,7 @@ function normalizeTask(raw: unknown) {
   return {
     providerJobId, status, rawStatus,
     videoUrl: status === 'completed' && typeof videoUrl === 'string' ? videoUrl : null,
-    message: status === 'failed' ? 'Sand AI could not complete this generation.' : null,
+    message: status === 'failed' ? 'MAGI-2 could not complete this generation.' : null,
     errorCode,
     usage: null,
     raw: { id: providerJobId, status: rawStatus, errorCode },

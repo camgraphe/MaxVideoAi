@@ -2,27 +2,27 @@
   "marketingName": "MAGI-2",
   "versionLabel": "2",
   "seo": {
-    "title": "MAGI-2 AI Video Generator · 1080p and Native Sound",
-    "description": "Plan 4–30-second 1080p videos with MAGI-2 by Sand AI. Direct the action and synchronized audio with a prompt, key frames or mixed media references.",
+    "title": "MAGI-2 · 1080p AI video with native audio",
+    "description": "Make 4–30 second 1080p videos with native audio using MAGI-2. Explore shot prompts, first and last frames, mixed references and video editing.",
     "image": "/assets/models/magi-2-harbor-bell.webp"
   },
-  "overview": "Plan 4–30-second 1080p videos with MAGI-2 by Sand AI. Direct the action and synchronized audio with a prompt, key frames or mixed media references.",
+  "overview": "Make 4–30 second 1080p videos with native audio using MAGI-2. Explore shot prompts, first and last frames, mixed references and video editing.",
   "decision": {
     "modelSlug": "magi-2",
     "hero": {
-      "eyebrow": "AI video · Sand AI",
+      "eyebrow": "AI video · Native sound",
       "title": "MAGI-2",
-      "subtitle": "Give the scene time to change.",
+      "subtitle": "From the first gesture to the final line.",
       "subtitleHighlights": [
-        "Give the scene time to change."
+        "From the first gesture to the final line."
       ],
-      "paragraph": "Plan 4–30-second 1080p videos with MAGI-2 by Sand AI. Direct the action and synchronized audio with a prompt, key frames or mixed media references.",
+      "paragraph": "Direct the shots and sounds of a 4–30 second scene. MAGI-2 generates 1080p video from your script, reference images or a clip you want to edit.",
       "primaryCta": {
-        "label": "Open MAGI-2 in Create",
+        "label": "Create with MAGI-2",
         "href": "/app?engine=magi-2"
       },
       "secondaryCta": {
-        "label": "Explore the MAGI family",
+        "label": "Watch films and read prompts",
         "href": "/examples/magi"
       },
       "quickLinks": [
@@ -31,8 +31,8 @@
           "href": "#prompting"
         },
         {
-          "label": "Explore the MAGI family",
-          "href": "/examples/magi"
+          "label": "Make a portrait in Character Studio",
+          "href": "/tools/character-builder"
         }
       ]
     },
@@ -49,72 +49,72 @@
     },
     "features": [
       {
-        "title": "Run the sequence",
-        "body": "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p.",
+        "title": "Direct a sequence",
+        "body": "Place the characters in a wide shot. Move closer when a gesture changes the course of the scene.",
         "tone": "duration"
       },
       {
-        "title": "Let the sound carry a cut",
-        "body": "Write the timing of the bell, dialogue or ambient sound alongside the shot. Use the audio toggle for a silent delivery.",
+        "title": "Let sound lead a cut",
+        "body": "Start a sound just before the cut and then show its source.",
         "tone": "audio"
       },
       {
-        "title": "Assign a job to each reference",
-        "body": "Use up to 10 images, 5 videos and 5 audio clips in reference mode. Video and standalone audio each have a separate 30-second budget.",
+        "title": "Pair a character with an object",
+        "body": "Name each reference in upload order and describe which detail to carry over.",
         "tone": "reference"
       },
       {
-        "title": "Lock the opening and closing compositions",
-        "body": "Start from one frame or supply a second to guide the ending. Use the separate references mode for mixed media.",
+        "title": "Connect two images",
+        "body": "Use frames with the same aspect ratio. Describe what moves between them and what stays still.",
         "tone": "continuity"
       }
     ],
     "decisionCards": [
       {
         "title": "Best fit",
-        "body": "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p.",
+        "body": "Direct the shots and sounds of a 4–30 second scene. MAGI-2 generates 1080p video from your script, reference images or a clip you want to edit.",
         "cta": {
-          "label": "Open MAGI-2 in Create",
+          "label": "Create with MAGI-2",
           "href": "/app?engine=magi-2"
         }
       },
       {
         "title": "MAGI gallery",
-        "body": "Browse the MAGI family and open the model page for its modes, limits and settings.",
+        "body": "Compare the original car chase with the Vesper edit and inspect the two frames that guide the greenhouse scene.",
         "cta": {
-          "label": "Explore the MAGI family",
+          "label": "Watch films and read prompts",
           "href": "/examples/magi"
         }
       }
     ],
     "referenceWorkflows": [
       {
-        "title": "Run the sequence",
-        "body": "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p."
+        "title": "Text · Give the reaction time",
+        "body": "For a 21-second farewell, plan a brief insert of the gift and several seconds for the hug."
       },
       {
-        "title": "Lock the opening and closing compositions",
-        "body": "Start from one frame or supply a second to guide the ending. Use the separate references mode for mixed media."
+        "title": "Frames · Describe the path",
+        "body": "If the frames show the same door, say which hand slides it and what the camera reveals behind it."
       },
       {
-        "title": "Assign a job to each reference",
-        "body": "Use up to 10 images, 5 videos and 5 audio clips in reference mode. Video and standalone audio each have a separate 30-second budget."
+        "title": "References · Assign each role",
+        "body": "For a product shot, separate the object reference from the one for the performer and their wardrobe."
       },
       {
-        "title": "Guide an edit from source footage",
-        "body": "Supply the clip and describe the change precisely. Name the parts of the scene you want to carry through to the new shot."
+        "title": "Edit · Plan for obstructions",
+        "body": "Describe what the character is wearing when they reappear behind an obstacle. Check the shot on both sides of that moment."
       }
     ],
     "pricingCopy": {
       "title": "MAGI-2 pricing",
-      "subtitle": "The current MaxVideoAI quote uses your selected duration and settings.",
-      "footnote": "Review the total in Create before you confirm the render.",
-      "ctaLabel": "Open MAGI-2 in Create",
+      "subtitle": "The price depends on the length of the generated video. Sound and reference inputs are included.",
+      "footnote": "The total rounds up to the next cent per video. Check the quote in Create before confirming.",
+      "ctaLabel": "Create with MAGI-2",
       "ctaHref": "/app?engine=magi-2"
     },
     "meta": {
-      "title": "MAGI-2 AI Video Generator · 1080p and Native Sound",
-      "description": "Plan 4–30-second 1080p videos with MAGI-2 by Sand AI. Direct the action and synchronized audio with a prompt, key frames or mixed media references."
+      "title": "MAGI-2 · 1080p AI video with native audio",
+      "description": "Make 4–30 second 1080p videos with native audio using MAGI-2. Explore shot prompts, first and last frames, mixed references and video editing."
     }
   },
   "cinematic": {
@@ -124,20 +124,20 @@
     "titleLines": [
       "MAGI-2"
     ],
-    "subtitle": "Give the scene time to change.",
-    "primaryLabel": "Open MAGI-2 in Create",
-    "byline": "AI video · Sand AI",
+    "subtitle": "From the first gesture to the final line.",
+    "primaryLabel": "Create with MAGI-2",
+    "byline": "AI video · Native sound",
     "overviewLabel": "Overview",
     "detailsLabel": "Specifications",
     "promptingLabel": "Prompt Lab",
-    "intro": "Plan 4–30-second 1080p videos with MAGI-2 by Sand AI. Direct the action and synchronized audio with a prompt, key frames or mixed media references.",
+    "intro": "Direct the shots and sounds of a 4–30 second scene. MAGI-2 generates 1080p video from your script, reference images or a clip you want to edit.",
     "caption": "Editorial illustration created with ImageGen.",
     "proofLabel": "Scene direction",
     "examplesLabel": "Explore the modes",
     "pricingLabel": "Pricing",
     "capabilities": {
-      "title": "Five ways to direct a shot",
-      "intro": "Choose what you supply at the start and what you want the model to build or change.",
+      "title": "Four ways to direct a scene",
+      "intro": "Start with the material you already have. Open each example’s prompt to see how to direct the performance, camera and sound.",
       "diagramLabel": "Tips for this mode",
       "items": [
         {
@@ -162,6 +162,21 @@
               "label": "Create from text"
             }
           ],
+          "demonstration": {
+            "caption": "Two quiet lines sit against the sounds of the boardwalk.",
+            "sourceLabels": [],
+            "resultLabel": "Santa Cruz",
+            "copy": {
+              "title": "A goodbye in five shots",
+              "body": "Riley finds the three men who helped raise her on the Santa Cruz boardwalk. The prompt directs the cuts, the handoff of the leather case and the length of the hug.",
+              "note": "Give the case a short insert and save the longest shot for the hug. Set the duration to 21 seconds.",
+              "uses": [
+                "Shot breakdown",
+                "Dialogue",
+                "Location sound"
+              ]
+            }
+          },
           "visual": {
             "labels": [
               "Intended framing"
@@ -180,56 +195,12 @@
           }
         },
         {
-          "id": "image",
-          "label": "First frame",
-          "title": "Animate a detail in the first frame",
-          "body": "Supply the starting image. Then ask for a breeze to lift the scarf and the woman to follow it with her eyes.",
-          "stages": [
-            "First image",
-            "Gesture and movement",
-            "Clip"
-          ],
-          "uses": [
-            "Hold the framing",
-            "Animate the fabric",
-            "Direct the gaze"
-          ],
-          "note": "The supplied image sets the first frame. The prompt describes what happens next.",
-          "actions": [
-            {
-              "mode": "i2v",
-              "label": "Animate a first frame"
-            }
-          ],
-          "visual": {
-            "labels": [
-              "First frame",
-              "Intended movement"
-            ],
-            "caption": "The camera stays fixed. The fabric and her gaze carry the movement.",
-            "illustration": {
-              "layout": "stills",
-              "frames": [
-                {
-                  "id": "magi-image-scarf-source",
-                  "alt": "A woman in a red jacket holds a yellow scarf in her lap inside a turquoise laundromat."
-                },
-                {
-                  "id": "magi-image-scarf-intent",
-                  "alt": "The woman turns toward the free end of her yellow scarf as it lifts in the breeze."
-                }
-              ],
-              "credit": "ImageGen concept still"
-            }
-          }
-        },
-        {
           "id": "frames",
           "label": "First and last frames",
-          "title": "Set both ends of a shot",
-          "body": "The yellow door is shut in the first frame. The last frame reveals a greenhouse from the same camera position. Describe the gesture that connects the two.",
+          "title": "Animate one image or connect two frames",
+          "body": "Start from an image and describe the action. Add a last frame to set the ending, like the reveal of the greenhouse behind the door.",
           "stages": [
-            "Source frames",
+            "One or two images",
             "Movement between frames",
             "Guided shot"
           ],
@@ -238,13 +209,25 @@
             "Reveal the ending",
             "Match framing"
           ],
-          "note": "Supply both images and describe the transition between them.",
+          "note": "To recreate this six-second reveal, lock the camera and specify which way the door slides.",
           "actions": [
             {
               "mode": "fl2v",
               "label": "Use two frames"
+            },
+            {
+              "mode": "i2v",
+              "label": "Animate a first frame"
             }
           ],
+          "demonstration": {
+            "caption": "The door slides left. The final shot settles on the composition of the closing image.",
+            "sourceLabels": [
+              "First frame",
+              "Last frame"
+            ],
+            "resultLabel": "The greenhouse door"
+          },
           "visual": {
             "labels": [
               "First frame",
@@ -289,6 +272,24 @@
               "label": "Create with references"
             }
           ],
+          "demonstration": {
+            "caption": "The roadside meeting leads to a chase across the desert.",
+            "sourceLabels": [
+              "Watch reference",
+              "Driver portrait"
+            ],
+            "resultLabel": "The Mojave handoff",
+            "copy": {
+              "title": "Give each reference a job",
+              "body": "A product photo guides the watch. A portrait guides the driver’s face and wardrobe. The prompt stages a case handoff on a road in the Mojave.",
+              "uses": [
+                "Product",
+                "Character",
+                "Continuity"
+              ],
+              "note": "Upload the watch first and the portrait second. In the prompt, @Image1 is the watch and @Image2 is the driver."
+            }
+          },
           "visual": {
             "labels": [
               "Character",
@@ -338,6 +339,23 @@
               "label": "Edit a video"
             }
           ],
+          "demonstration": {
+            "caption": "Drag the slider to compare. The flower market shot was retouched in post-production.",
+            "sourceLabels": [
+              "Original film"
+            ],
+            "resultLabel": "With Vesper",
+            "copy": {
+              "title": "Swap drivers mid-chase",
+              "body": "Vesper takes the wheel of a convertible in Nice. The original film sets the pace of the chase. A portrait gives Vesper his praying mantis head and raspberry jacket.",
+              "note": "Follow the yellow flower from the market to the lapel. Check the face at each cut, especially when flowers obscure it.",
+              "uses": [
+                "Character",
+                "Wardrobe",
+                "Matching gestures"
+              ]
+            }
+          },
           "visual": {
             "labels": [
               "Before",
@@ -362,49 +380,53 @@
         }
       ],
       "controls": {
-        "title": "Output controls",
-        "body": "Choose a whole number of seconds from 4 to 30. Output is 1080p in six aspect ratios. Keep the two input duration budgets separate."
+        "title": "Before you generate",
+        "body": "Set the duration in Create, then match the last cue in the prompt to that duration. For vertical video, choose 9:16 before composing your frames."
       }
     },
     "alternatives": {
-      "title": "Compare another workflow",
+      "title": "Which model fits your next shot?",
       "models": [
         {
+          "slug": "happywan",
+          "reason": "For a 31–45 second shot or a first pass at 480p."
+        },
+        {
           "slug": "seedance-2-5",
-          "reason": "Explore source-video continuation and draft workflows in Seedance 2.5."
+          "reason": "To test the cut in a 480p Draft before finishing in 1080p or 4K."
         }
       ]
     },
     "providerCapabilities": {
-      "title": "Specifications",
-      "intro": "Choose a whole number of seconds from 4 to 30. Output is 1080p in six aspect ratios. Keep the two input duration budgets separate.",
+      "title": "Settings to check before you generate",
+      "intro": "MAGI-2 generates picture and sound together. All eight of our sound-enabled files include an AAC track.",
       "items": [
         {
-          "title": "Run the sequence",
-          "body": "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p."
+          "title": "Frame rate and file",
+          "body": "All eight files we checked are 1080p MP4s with H.264 video at a fixed 25 frames per second."
         },
         {
-          "title": "Let the sound carry a cut",
-          "body": "Write the timing of the bell, dialogue or ambient sound alongside the shot. Use the audio toggle for a silent delivery."
+          "title": "Choosing the right image input",
+          "body": "Use a start frame alone or with an end frame. To combine several character, sound or motion references, switch to References and describe the opening in the prompt."
         },
         {
-          "title": "Assign a job to each reference",
-          "body": "Use up to 10 images, 5 videos and 5 audio clips in reference mode. Video and standalone audio each have a separate 30-second budget."
+          "title": "Prompt length",
+          "body": "Create accepts up to 15,000 characters, including dialogue and timing cues. Specify when to cut and which sound carries over into the next shot."
         },
         {
-          "title": "Lock the opening and closing compositions",
-          "body": "Start from one frame or supply a second to guide the ending. Use the separate references mode for mixed media."
+          "title": "Where to check motion and sound",
+          "body": "Check trajectories and continuity during fast action. In a busy scene, listen once for dialogue and again for the sound effects."
         }
       ],
       "source": {
-        "label": "Sand AI documentation",
-        "href": "https://platform.sand.ai/docs/ark-generations/"
+        "label": "CinemaDrop · Motion and reference test",
+        "href": "https://www.cinemadrop.com/blog/magi-2-review"
       }
     },
-    "specsReviewedAt": "2026-12-10",
+    "specsReviewedAt": "2026-12-12",
     "promptAssistant": {
       "title": "Work out the next beat with Milo",
-      "body": "Turn your opening image or sound cue into a short shot plan before you open Create.",
+      "body": "Ask Milo to trim the inserts and hold the final reaction longer. Give it the total running time to preserve.",
       "action": "Open Milo"
     },
     "facts": [
@@ -424,40 +446,61 @@
         "label": "References",
         "value": "Image, video, audio"
       }
-    ]
+    ],
+    "watchWithSoundLabel": "Watch with sound",
+    "scorecard": {
+      "title": "MAGI-2",
+      "rankingLabel": "See MAGI-2 in the rankings",
+      "citations": [
+        {
+          "label": "Seeddance.io",
+          "href": "https://www.seeddance.io/blog/magi-2-review",
+          "finding": "timed three cuts in a 30-second film. In that run, the earliest cut came 0.44 seconds ahead of its cue."
+        },
+        {
+          "label": "Clipia",
+          "href": "https://clipia.ai/en/blog/magi-2-review-video-model-test",
+          "finding": "found reversed lettering on a shop window despite a request to avoid text. Add exact brand copy in the edit."
+        }
+      ],
+      "observations": "MAGI-2 is strongest at cutting a scene together. Across the five Santa Cruz shots, we follow the gift from Ray’s pocket to Riley’s hand. Edits need a closer look. The human driver returns in the market shot of the chase. We scored the original output before the repair.",
+      "navLabel": "Our review"
+    }
   },
   "prompting": {
     "modelSlug": "magi-2",
     "section": {
-      "title": "Prompt Lab",
-      "intro": "Write the shot in four beats. Give each beat a visible action or a sound the viewer can follow.",
-      "tip": "The broom sets the scene. The latch click cues the handover.",
-      "guide": null,
+      "title": "A gesture and a reply",
+      "intro": "Let one performer set the rhythm and the other answer. Go wide again for the payoff.",
+      "tip": "Keep each performer on the same side of the frame across cuts.",
+      "guide": {
+        "href": "https://www.seeddance.io/blog/magi-2-review",
+        "label": "Seeddance.io · Shot list and prompt for a 30-second film"
+      },
       "referencesTitle": "Break the shot into beats"
     },
     "tabs": [
       {
         "id": "scene-direction",
-        "label": "Scene direction",
-        "title": "The last loaf",
-        "description": "A street sweeper pauses at the last lit window on her route. The baker gives her the last loaf.",
-        "copy": "Make a 24-second live-action 16:9 winter scene at the side window of a neighborhood bakery, as the street wakes before dawn. The original baker has short graying hair, a white apron and flour on one bent knuckle. The street sweeper has a close cropped hairstyle, one gold stud, an indigo work coat and a broom with worn bristles. Preserve the loaf, hands, wardrobe and direction of light across the cuts.\n\n0–5s. Start outside at curb height. The broom brushes the wet slate twice. She stops at the warm slit of light in the bakery window and turns her head. Light traffic is distant and the shop is nearly silent.\n\n5–12s. Cut to the baker wrapping the last round loaf in plain kraft paper. He nudges open the side window with his forearm. The latch clicks just before we see her leaning in. Keep his elbow and the paper clear in frame.\n\n12–19s. Hold a low eye-level two-shot across the sill. The baker passes the loaf and waits until her hand takes the weight before letting go. He says softly in natural English, “Still warm.” She meets his eyes for a beat, her other hand still on the broom.\n\n19–24s. Follow her two steps as she tucks the loaf under her arm and returns to the street. End on the sound of one sweep as the baker lowers the lamp. Cool violet pavement, old deep green tile and one amber practical. Keep the delivery understated. Use natural paper, bristles, a latch and one clear line of dialogue. No music, subtitles or visible shop lettering.",
+        "label": "Shot plan",
+        "title": "Write an exchange without dialogue",
+        "description": "Replace the bracketed details and set the duration to 12 seconds.",
+        "copy": "A twelve-second scene in [location]. Keep [performer A] on the left and [performer B] on the right. Keep the same light and camera axis throughout.\n\n0–3.5s. Start wide. [A] makes [a clear gesture with a distinctive sound].\n3.5–5.5s. Cut briefly to [the source of the sound], then to [A] waiting.\n5.5–9s. Show [B] answering with [a variation on that gesture]. Let us hear the difference.\n9–12s. Return to the opening composition. [B] adds one unexpected beat. Hold long enough for [A's reaction].\n\nNo dialogue. Let the sound of [material A] and [material B] carry the exchange.",
         "language": "en"
       }
     ],
     "tabNotes": [
       {
         "tabId": "scene-direction",
-        "body": "The broom sets the scene. The latch click cues the handover."
+        "body": "Choose two materials that sound different, such as metal and wood."
       }
     ],
     "globalPrinciples": [
-      "The broom sets the scene. The latch click cues the handover.",
-      "Use up to 10 images, 5 videos and 5 audio clips in reference mode. Video and standalone audio each have a separate 30-second budget.",
-      "Start from one frame or supply a second to guide the ending. Use the separate references mode for mixed media."
+      "For dialogue, give each line to a specific speaker and say who stays silent.",
+      "To test a variation, change one part of the prompt and keep the framing fixed."
     ],
     "engineWhy": [
-      "Give the action a beginning, a turn and a consequence. Choose 4–30 seconds at 1080p."
+      "Sound can carry a cut from one shot into the next."
     ],
     "demo": {
       "title": "The last loaf",
@@ -510,6 +553,38 @@
           "body": "Leave room for the broom, the latch and the line “Still warm.”"
         }
       ]
+    },
+    "reviewedFilm": {
+      "title": "Your Turn",
+      "metadataLabel": "MAGI-2 · 12s · 1080p · Native audio",
+      "prompt": "A joyful 12-second live-action dance film in one white courtyard at an Andalusian summer arts festival, 16:9. In brilliant sunshine an adult flamenco dancer in a full scarlet dress shares the stage with an enormous handmade parade puppet shaped like a bull. The puppet is a playful work of paper theatre, with visible folds of black paper, gold paper tassels, painted eyes and hinged wooden legs. The dancer has gold hoops, dark hair in a bun and black heels. Keep the dancer on the left and the puppet on the right, both readable against the limewashed wall.\n\n0 to 3.5 seconds. A low wide shot reveals the entire pair. The puppet nods to the dancer, gold tassels swaying. She spins once. Her red skirt opens like a fan and sends hundreds of red paper petals swirling across the white paving.\n\n3.5 to 5.5 seconds. A quick insert on her heel. Two sharp taps on the paving. Cut straight to her face as she looks over to her partner with one eyebrow raised. A beat of silence.\n\n5.5 to 9 seconds. Low three-quarter view on the puppet, its hinged front leg clearly visible. It carefully repeats her rhythm with one wooden hoof. Knock, knock. Black paper streamers spring up in two beautiful curling arcs, like fresh brushstrokes on the white wall.\n\n9 to 12 seconds. Return to the opening wide shot. As she gets ready to dance again, the puppet sneaks in one extra little tap. She laughs and dips into a theatrical bow. The paper head bows back. Hold the pair surrounded by falling red petals.\n\nUse the natural acoustic of the courtyard. Fabric, paper rustling, bright heel clicks, a brief hush, hollow wooden knocks and her laugh. Let their sounds make the music. No dialogue, score or titles.",
+      "recipe": {
+        "label": "Listen for the difference",
+        "excerpt": "The prompt asks for two heel taps and no music. The film gives us three taps and a few guitar notes.",
+        "note": "If the taps need to land on a specific beat, keep the performance and time the sound in the edit.",
+        "factors": [
+          {
+            "icon": "framing",
+            "title": "0–3.2s · Establish the pair",
+            "body": "The dancer spins on the left. The white wall sets off her red skirt and the black paper bull in a single wide shot."
+          },
+          {
+            "icon": "sound",
+            "title": "3.2–5.7s · Make us wait",
+            "body": "Two quick cuts. The heel sets the rhythm, then a raised eyebrow invites the bull to answer."
+          },
+          {
+            "icon": "motion",
+            "title": "5.7–8.7s · Let the bull reply",
+            "body": "Keep the head and hoof in the same frame so we can see the puppet hesitate before tapping back."
+          },
+          {
+            "icon": "subject",
+            "title": "8.7s to end · Hold the shot",
+            "body": "Return to the wide shot before the final tap. Leave room for the laugh and let both partners finish their bow."
+          }
+        ]
+      }
     }
   },
   "examples": {
@@ -517,8 +592,8 @@
     "showWhenEmpty": false,
     "section": {
       "title": "MAGI gallery",
-      "intro": "Reviewed MAGI-2 films will appear in the family gallery as they are published.",
-      "defaultCtaLabel": "Explore the MAGI family",
+      "intro": "Follow the Santa Cruz farewell shot by shot, then compare the two versions of the flower market chase. Open each film for its prompt and settings.",
+      "defaultCtaLabel": "Watch films and read prompts",
       "recreateLabel": null
     },
     "filters": [
@@ -572,13 +647,65 @@
         }
       ],
       "gallery": {
-        "navLabel": "MAGI gallery",
-        "title": "MAGI gallery",
-        "intro": "Browse the MAGI family and open the model page for its modes, limits and settings.",
-        "linkLabel": "Explore the MAGI family"
+        "navLabel": "MAGI family",
+        "title": "The MAGI gallery",
+        "intro": "Follow the Santa Cruz farewell shot by shot, then compare the two versions of the flower market chase. Open each film for its prompt and settings.",
+        "linkLabel": "Watch films and read prompts"
       },
       "provenance": "Editorial illustration created with ImageGen.",
       "panels": []
     }
+  },
+  "faqs": [
+    {
+      "question": "How many shots can I ask MAGI-2 for in 30 seconds?",
+      "answer": "In Create, set a duration of 4 to 30 whole seconds. Describe the cuts in the prompt. For five shots, give actions and reactions more time and fit the inserts between them. Check the actual cuts in the render."
+    },
+    {
+      "question": "Can I animate a single image?",
+      "answer": "Yes. Start with one image and describe how the subject and camera move. Add a last frame if you need to land on a particular composition, such as a door opening onto a greenhouse."
+    },
+    {
+      "question": "Can I mix photos, video and sound?",
+      "answer": "Choose References to combine up to 10 images, 5 videos and 5 audio files. Videos share a 30-second allowance and audio files have a separate 30 seconds. Two videos lasting 18 and 12 seconds still leave the full audio allowance."
+    },
+    {
+      "question": "When should I use Video Edit instead of References?",
+      "answer": "Use Video Edit to change an existing take. The source clip counts towards the five-video limit. Use References for a new scene that draws on separate details, such as a watch from one photo and a face from another."
+    },
+    {
+      "question": "Can I keep only the sounds of the scene?",
+      "answer": "Describe the sounds you want and the silences between them. The model may still add music. For a precise soundtrack, turn off audio generation and add your own track in the edit."
+    },
+    {
+      "question": "Do sound or references change the price of MAGI-2?",
+      "answer": "For a given output length, all four workflows cost the same. A 12-second edit costs as much as a 12-second text-to-video scene, with or without sound. Check the total for your chosen number of videos in Create."
+    }
+  ],
+  "technicalOverviewTitle": "Uploading files in Create",
+  "technicalOverview": [
+    {
+      "label": "Images",
+      "body": "JPG, JPEG, PNG, WebP, BMP, GIF, TIFF, HEIC or HEIF. Up to 28 MB per image."
+    },
+    {
+      "label": "Video",
+      "body": "Up to 5 MP4 or MOV clips, 2–30 seconds and 190 MB each, with 30 seconds in total. The edit source counts toward these limits."
+    },
+    {
+      "label": "Audio",
+      "body": "Up to 5 WAV or MP3 clips, 2–30 seconds and 14 MB each, with 30 seconds in total."
+    }
+  ],
+  "custom": {
+    "faqTitle": "MAGI-2 FAQ",
+    "boundaries": [
+      "First and last frames guide composition. To mix media, choose References.",
+      "Choose a whole number of seconds in Create. Keep the final prompt cue within that duration."
+    ],
+    "troubleshootingItems": [
+      "If a face changes after a cut, remove conflicting portraits and keep one clear character reference.",
+      "If an edit disappears in one shot, isolate that part and describe what should remain visible when the subject comes back into view."
+    ]
   }
 }

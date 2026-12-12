@@ -9,6 +9,7 @@ import type { Mode, PricingSnapshot } from '@/types/engines';
 import { findLaunchExamplePrice } from './launch-example-pricing';
 import { sanitizePublicRecreationSnapshot } from './marketing-media/public-recreation';
 import { sanitizePublicVideoPricingSnapshot } from './marketing-media/public-pricing';
+import { getMagiDisplayCut, isMagiReviewJob } from './magi-2-publications';
 import { resolveGalleryHoverPreview } from './gallery-hover-preview-source';
 
 export type VideoRow = {
@@ -54,6 +55,8 @@ export type GalleryVideo = {
   promptExcerpt: string;
   thumbUrl?: string;
   videoUrl?: string;
+  /** Original used only to verify a marketing recipe when playback uses a reviewed cut. */
+  marketingOriginalUrl?: string;
   previewVideoUrl?: string;
   hoverPreviewVideoUrl?: string;
   previewReviewHref?: string;
@@ -86,6 +89,9 @@ function formatPromptExcerpt(prompt: string, maxLength = 160): string {
 export function mapGalleryVideoRow(row: VideoRow): GalleryVideo {
   const requestedResolution = publicExampleRequestedResolution(row.requested_resolution);
   const videoUrl = row.video_url ? normalizeMediaUrl(row.video_url) ?? undefined : undefined;
+  const publicTrial = row.visibility === 'public' && isMagiReviewJob(row.engine_id, row.job_id);
+  const cut = row.visibility === 'public' && row.indexable
+    ? getMagiDisplayCut(row.engine_id, row.job_id, videoUrl) : undefined;
   const hoverPreviewVideoUrl = row.visibility === 'public' ? resolveGalleryHoverPreview(videoUrl, row.marketing_hover_preview) : undefined;
   const generationMode = publicExampleGenerationMode(row.generation_mode);
   let operation: VideoOperation | undefined;
@@ -125,7 +131,8 @@ export function mapGalleryVideoRow(row: VideoRow): GalleryVideo {
     prompt: row.prompt,
     promptExcerpt: formatPromptExcerpt(row.prompt),
     thumbUrl: normalizeMediaUrl(row.thumb_url) ?? undefined,
-    videoUrl,
+    videoUrl: cut?.url ?? videoUrl,
+    ...(publicTrial && row.video_url && (cut || videoUrl !== row.video_url) ? { marketingOriginalUrl: row.video_url } : {}),
     previewVideoUrl: row.preview_video_url ? normalizeMediaUrl(row.preview_video_url) ?? undefined : undefined,
     ...(hoverPreviewVideoUrl ? { hoverPreviewVideoUrl } : {}),
     keyframeUrls: normalizeJobKeyframeUrls(row.keyframe_urls),
@@ -140,9 +147,9 @@ export function mapGalleryVideoRow(row: VideoRow): GalleryVideo {
     indexable: Boolean(row.indexable ?? true),
     hasAudio: Boolean(row.has_audio ?? false),
     canUpscale: Boolean(row.can_upscale ?? false),
-    finalPriceCents: row.final_price_cents ?? historicalPrice?.totalCents ?? undefined,
-    currency: row.currency ?? historicalPrice?.currency ?? undefined,
-    pricingSnapshot: pricingSnapshot ?? undefined,
+    finalPriceCents: publicTrial ? undefined : row.final_price_cents ?? historicalPrice?.totalCents ?? undefined,
+    currency: publicTrial ? undefined : row.currency ?? historicalPrice?.currency ?? undefined,
+    pricingSnapshot: publicTrial ? undefined : pricingSnapshot ?? undefined,
     settingsSnapshot: routed && !personal ? sanitizePublicRecreationSnapshot(settings) ?? undefined : settings ?? undefined,
     recreationSnapshot: recreationSnapshot ?? undefined,
     playlistOrder: typeof row.order_index === 'number' ? row.order_index : null,

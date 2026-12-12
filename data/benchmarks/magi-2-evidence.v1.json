@@ -1,0 +1,289 @@
+{
+  "version": "1.0.0",
+  "modelSlug": "magi-2",
+  "modelVersion": "Sand AI MAGI-2 (November 2026)",
+  "reviewedAt": "2026-12-12",
+  "reviewStatus": "editorial-estimated",
+  "methodologyFile": "benchmark-methodology.v1.json",
+  "scoreFile": "engine-scores.v1.json",
+  "editorialReview": {
+    "basis": "Original MaxVideoAI preview files and matching job records, with published tests for context. Scores are editorial judgments on the MaxVideoAI scale. Sand AI supplies technical facts only.",
+    "ownedCompletedSamples": 10,
+    "ownedQualityScoredSamples": 8,
+    "controlledBenchmark": false,
+    "independentReviewCompleted": false,
+    "overallFields": [
+      "fidelity",
+      "motion",
+      "consistency"
+    ],
+    "overall": 9,
+    "overallBasis": "Assigned by MaxVideoAI editorial direction at launch, considering perceived scene quality close to Seedance 2.5 and launch value. This is a qualitative assessment. Launch prices are local quotes. No blind head-to-head quality test was run.",
+    "technicalMean": 8.3,
+    "supplierComparison": {
+      "basis": "Standard list estimates for 12 seconds of 16:9 text-to-video at 1080p, with no input video. Excludes discounts, retail tariffs and account-specific terms.",
+      "magi2": { "usdPerSecond": 0.08, "estimatedUsd": 0.96 },
+      "seedance25": { "width": 1920, "height": 1080, "fps": 24, "tokens": 583200, "usdPerMillionTokens": 11.7, "estimatedUsd": 6.82344 },
+      "sourceIds": ["sand-pricing", "byteplus-pricing"]
+    },
+    "selection": "Review of eight original outputs across five modes, including the rejected bowling take and the uncorrected Vesper edit. Two other delivered previews were outside the visual review. One separate rejected request was refunded and is excluded.",
+    "output": "Eight 1920×1080 MP4 files at 25 fps with H.264 video and AAC audio. Duration is the requested duration in seconds. Encoded tails vary.",
+    "delivery": "Matched job completion samples for the eight outputs. Times include processing until first delivery, in seconds. Price in US cents is the observed preview debit for that file.",
+    "samples": [
+      {
+        "id": "bowling",
+        "mode": "t2v",
+        "durationSec": 8,
+        "deliverySec": 113.6,
+        "previewCents": 64,
+        "sha256": "b381948dfdc970b7cbde27b8ed6b690c7389fdd86b815f57273dfe7274461d77"
+      },
+      {
+        "id": "cinema",
+        "mode": "i2v",
+        "durationSec": 12,
+        "deliverySec": 196.9,
+        "previewCents": 96,
+        "sha256": "999f3fce0b6ad031f6e9b1b137ec239538eccf445d9dca09a0a6d9a6e6cc2aa6"
+      },
+      {
+        "id": "watch",
+        "mode": "ref2v",
+        "durationSec": 30,
+        "deliverySec": 447,
+        "previewCents": 240,
+        "sha256": "03a1e9e67305d2829030b4558dc953851b915286d111a1e27eedc4d73200eb28"
+      },
+      {
+        "id": "greenhouse",
+        "mode": "fl2v",
+        "durationSec": 6,
+        "deliverySec": 92.8,
+        "previewCents": 48,
+        "sha256": "045478465177f8a705c9995bc18e4637101c4cb27c0fe1a3cc8b5b12c57f53e0"
+      },
+      {
+        "id": "santa-cruz",
+        "mode": "t2v",
+        "durationSec": 21,
+        "deliverySec": 269.4,
+        "previewCents": 168,
+        "sha256": "258b20b3a5839f3287c63e64744ea45f85c68f690278c59b75456d719beb30c0"
+      },
+      {
+        "id": "chase",
+        "mode": "t2v",
+        "durationSec": 12,
+        "deliverySec": 153.7,
+        "previewCents": 96,
+        "sha256": "3f0f35226b4e095c90385002beb0b4df5363a83c9b55b13250fcbd02d07ff810"
+      },
+      {
+        "id": "vesper",
+        "mode": "v2v",
+        "durationSec": 12,
+        "deliverySec": 423.2,
+        "previewCents": 96,
+        "sha256": "e5092945cf5d9c3d4f9b95decd9884912f84bb0fbc98a3b56686da1844f3955f"
+      },
+      {
+        "id": "atelier",
+        "mode": "t2v",
+        "durationSec": 12,
+        "deliverySec": 154.2,
+        "previewCents": 96,
+        "sha256": "7cceff521bf2588973a7b5e6c82fd56d1174ee1f788aae4192d6516db8d48cdc"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "retail",
+      "kind": "local-quote",
+      "title": "Versioned MAGI-2 launch grid and canonical test quotes for all 135 selectors",
+      "file": "frontend/config/magi-2-customer-tariffs.ts",
+      "accessedAt": "2026-12-12"
+    },
+    {
+      "id": "sand-pricing",
+      "kind": "provider",
+      "title": "Sand AI · MAGI-2 real-time API rates",
+      "url": "https://platform.sand.ai/docs/model-pricing/",
+      "accessedAt": "2026-12-12"
+    },
+    {
+      "id": "byteplus-pricing",
+      "kind": "provider",
+      "title": "BytePlus ModelArk · Dreamina Seedance 2.5 standard rate and token calculation",
+      "url": "https://docs.byteplus.com/en/docs/ModelArk/model-pricing",
+      "accessedAt": "2026-12-12"
+    },
+    {
+      "id": "outputs",
+      "kind": "owned-preview",
+      "title": "Original MaxVideoAI MAGI-2 files, prompts, sampled frames and media probes",
+      "accessedAt": "2026-12-12"
+    },
+    {
+      "id": "deliveries",
+      "kind": "owned-preview",
+      "title": "Matched preview job charges and first-delivery records for one test account",
+      "accessedAt": "2026-12-12"
+    },
+    {
+      "id": "sand-guide",
+      "kind": "provider",
+      "title": "Sand AI · MAGI-2 prompt guide",
+      "url": "https://sand.ai/resource/magi-2-prompt-guide/",
+      "accessedAt": "2026-12-12"
+    },
+    {
+      "id": "sand-release",
+      "kind": "provider",
+      "title": "Sand AI · MAGI-2 release and limitations",
+      "url": "https://sand.ai/blog/magi-2/",
+      "accessedAt": "2026-12-12"
+    },
+    {
+      "id": "sand-ark",
+      "kind": "provider",
+      "title": "Sand AI · Ark compatibility API",
+      "url": "https://platform.sand.ai/docs/ark-generations/",
+      "accessedAt": "2026-12-12"
+    },
+    {
+      "id": "seeddance",
+      "kind": "external-hands-on",
+      "title": "Seeddance · Four-shot, 30-second test",
+      "url": "https://www.seeddance.io/blog/magi-2-review",
+      "accessedAt": "2026-12-12"
+    },
+    {
+      "id": "clipia",
+      "kind": "external-hands-on",
+      "title": "Clipia · Same-prompt comparisons and lettering in the street scene",
+      "url": "https://clipia.ai/en/blog/magi-2-review-video-model-test",
+      "accessedAt": "2026-12-12"
+    }
+  ],
+  "criterionAssessments": {
+    "fidelity": {
+      "score": 8.1,
+      "confidence": "medium",
+      "support": "originals",
+      "sourceIds": [
+        "outputs",
+        "clipia"
+      ],
+      "rationale": "The greenhouse opened to its supplied closing composition and the farewell preserved the case handoff. The bowling shot introduced a mechanical claw. The paper duet added a beat and music."
+    },
+    "visualQuality": {
+      "score": 8.8,
+      "confidence": "medium",
+      "support": "originals",
+      "sourceIds": [
+        "outputs",
+        "clipia"
+      ],
+      "rationale": "The metal watch, orange strap, evening skin tones and folded black paper stay distinct at full HD. Clipia found oversharpening in a different night scene."
+    },
+    "motion": {
+      "score": 8.6,
+      "confidence": "medium",
+      "support": "originals",
+      "sourceIds": [
+        "outputs",
+        "sand-release"
+      ],
+      "rationale": "The cinema surge, crowd reactions and moving car read clearly in sequence. Check hand contact on the sliding door and trajectories in fast action."
+    },
+    "consistency": {
+      "score": 8.2,
+      "confidence": "medium",
+      "support": "originals",
+      "sourceIds": [
+        "outputs"
+      ],
+      "rationale": "The convertible and leather case carry across the waterfront cuts. The mantis reverts to the original driver during the flower market shot in the raw edit. The repaired cut was excluded."
+    },
+    "anatomy": {
+      "score": 8.3,
+      "confidence": "medium",
+      "support": "originals",
+      "sourceIds": [
+        "outputs"
+      ],
+      "rationale": "The two leads sustain the embrace and the case passes between hands. The greenhouse subject releases the handle before the door reaches its final position."
+    },
+    "textRendering": {
+      "score": 6,
+      "confidence": "low",
+      "support": "external-observation",
+      "sourceIds": [
+        "clipia"
+      ],
+      "rationale": "Clipia saw readable but unwanted lettering and reversed pseudo-letters on a window. Our film selection has no controlled title or packaging test. This is a conservative estimate of on-screen text reliability."
+    },
+    "lipsyncQuality": {
+      "score": 7.9,
+      "confidence": "low",
+      "support": "mixed-observation",
+      "sourceIds": [
+        "outputs",
+        "clipia",
+        "sand-release"
+      ],
+      "rationale": "Dialogue plays over the Santa Cruz exchange. Framing obscures the speaker during the embrace. Clipia observed spoken lines and lip movement. No frame-accurate sync measurement."
+    },
+    "sequencingQuality": {
+      "score": 8.9,
+      "confidence": "medium",
+      "support": "mixed-observation",
+      "sourceIds": [
+        "outputs",
+        "seeddance"
+      ],
+      "rationale": "Santa Cruz sustains a five-shot scene. The paper duet adds a cut and its last two-shot starts around 8.72 s. In a separate four-shot test Seeddance reported all three cuts within 0.44 s of their cues."
+    },
+    "controllability": {
+      "score": 8.1,
+      "confidence": "medium",
+      "support": "originals",
+      "sourceIds": [
+        "outputs",
+        "sand-ark",
+        "sand-guide"
+      ],
+      "rationale": "The two greenhouse frames anchor the composition and the watch and driver references guide separate subjects. A character swap across several cuts needed a local fix."
+    },
+    "speedStability": {
+      "score": 7,
+      "confidence": "low",
+      "support": "preview-delivery",
+      "sourceIds": [
+        "deliveries"
+      ],
+      "rationale": "Eight matched jobs took 92.8–447 seconds to first delivery. The 12-second source edit took 423.2 seconds, compared with 153.7 and 154.2 seconds for two text scenes of the same length. One test account only."
+    },
+    "pricing": {
+      "score": 9.4,
+      "confidence": "medium",
+      "support": "verified-local-launch-quotes",
+      "sourceIds": [
+        "retail",
+        "outputs"
+      ],
+      "rationale": "At 1080p with sound, local retail quotes are USD 0.52 for 4 s, USD 1.54 for 12 s and USD 3.84 for 30 s. The same 12 s output is USD 3.84 at the HappyWan standard 1080p rate without video input. Source edits keep the same output-only rate. Rework can still raise effective costs. Earlier preview charges are excluded from this assessment."
+    }
+  },
+  "publicCopy": {
+    "fr": "Sur huit films et cinq modes, le respect du prompt, le mouvement et la cohérence donnent une moyenne de 8,3/10. La note de lancement tient aussi compte du prix par vidéo. Lors de nos essais, les deux scènes de 12 s générées à partir de texte ont pris environ 2 min 34 s chacune. La retouche de même durée a pris 7 min 03 s. La note de lisibilité vient de l’essai de Clipia.",
+    "en": "Across eight films and five modes, prompt adherence, motion and consistency average 8.3/10. Our launch grade also considers the price per video. In testing, each of our two 12-second text-to-video scenes took about 2 min 34 s to arrive. The 12-second edit took 7 min 03 s. Text legibility draws on Clipia’s test.",
+    "es": "En ocho vídeos y cinco modos, la fidelidad al prompt, el movimiento y la coherencia promedian 8,3/10. La nota de lanzamiento también tiene en cuenta el precio por vídeo. En las pruebas, las dos escenas de texto a vídeo de 12 s tardaron unos 2 min 34 s cada una. La edición de 12 s tardó 7 min 03 s. La legibilidad se basa en la prueba de Clipia."
+  },
+  "limitations": [
+    "The sample is editorial and uneven across modes. It does not use a fixed comparison prompt pack.",
+    "No isolated legibility trial or phoneme-level alignment test.",
+    "Trial charges do not establish retail pricing. One preview account cannot establish public latency percentiles."
+  ]
+}

@@ -52,7 +52,9 @@ export function ModelCinematicPage({ presentation, decision, examples, hasRender
         <a href="#top" className="cinema-nav-model">{content.titleLines.join(' ')}</a>
         <div className="cinema-nav-links"><a href="#overview">{content.overviewLabel}</a><a href={examplesAnchor}>{content.examplesLabel}</a>
           {presentation.examples.gallery && (hasCreateSection || standaloneCapabilities) ? <a href={hasCreateSection ? '#rendered-examples' : '#examples'}>{presentation.examples.gallery.navLabel}</a> : null}
-          <a href="#prompting">{content.promptingLabel}</a><a href="#specs">{content.detailsLabel}</a><a href="#decision-pricing">{content.pricingLabel}</a><a href="#faq">FAQ</a></div>
+          <a href="#prompting">{content.promptingLabel}</a><a href="#specs">{content.detailsLabel}</a>
+          {content.scorecard ? <a href="#scorecard">{content.scorecard.navLabel}</a> : null}
+          <a href="#decision-pricing">{content.pricingLabel}</a><a href="#faq">FAQ</a></div>
         <Link href={decision.hero.primaryCta.href} prefetch={false} className="cinema-button" data-analytics-event="cta_click" data-analytics-cta-name="open_workspace" data-analytics-cta-location="model_nav" data-analytics-target-family="workspace">{content.primaryLabel}<CinematicArrow disc /></Link>
       </div>
     </nav>

@@ -11,6 +11,7 @@ import { deriveWatchPageSignals } from './watch-page-signals';
 import { parseSnapshot } from './watch-page-signals/snapshot';
 import type { GalleryVideo } from './videos-normalization';
 import { buildExampleRecreationSnapshot } from '@/app/(core)/(workspace)/app/_lib/workspace-example-recreation';
+import { isMagiReviewJob, magiReviewPricingContext } from './magi-2-publications';
 import { readPublicMarketingWatchReferences, recordedMarketingWatchRecipe } from './marketing-media/public-watch-references';
 
 /** Submitted controls describe recreation; encoded dimensions still describe the output. */
@@ -50,9 +51,11 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
   const recordedNonText = Boolean(marketingRecipe && video.generationMode !== 't2v');
   const recorded = !recordedNonText && (!review || review.textOnly) ? recordedTextScenario(video, engines) : null;
   const scenario = review || recordedNonText ? recorded : recorded ?? parseExampleRecreationSettings(new URLSearchParams(buildExampleRecreationHref(video.id, video.engineId, proposed).split('?')[1]));
-  const [quotes, copiedReferences] = await Promise.all([
+  const inputContext = recordedNonText ? magiReviewPricingContext(video, engines.find(engine => engine.id === video.engineId)) : null;
+  const [quotes, copiedReferences, inputPrice] = await Promise.all([
     (!review && !recordedNonText) || scenario ? buildExampleComparisonQuotes(video, scenario, quote, engines) : [],
     readPublicMarketingWatchReferences(video, marketingRecipe),
+    inputContext ? quote(inputContext).catch(() => null) : null,
   ]);
   const copiedUrls = new Set(copiedReferences.map(reference => reference.url));
   const editorialReferences = signals.sourceImages.flatMap(({ key, label, url, alt, thumbUrl }) =>
@@ -74,8 +77,10 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
     recreateHref,
     aspectRatio: signals.aspectRatio ?? video.aspectRatio ?? '16:9',
     durationSec: video.durationSec, hasAudio: video.hasAudio,
-    historicalCost: typeof video.finalPriceCents === 'number' && video.currency ? { amountCents: video.finalPriceCents, currency: video.currency } : null,
+    historicalCost: !isMagiReviewJob(video.engineId, video.id) && typeof video.finalPriceCents === 'number' && video.currency ? { amountCents: video.finalPriceCents, currency: video.currency } : null,
     scenario, quotes,
+    ...(inputPrice && Number.isSafeInteger(inputPrice.totalCents) && inputPrice.totalCents >= 0 && inputPrice.currency?.trim()
+      ? { inputPrice: { amountCents: inputPrice.totalCents, currency: inputPrice.currency } } : {}),
     references: review?.references ?? [...copiedReferences, ...editorialReferences],
     context: {
       intro: signals.intro, visualContext: signals.seoPromptContext, negativePrompt: signals.negativePrompt,

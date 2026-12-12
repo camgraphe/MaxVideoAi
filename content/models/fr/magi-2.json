@@ -2,27 +2,27 @@
   "marketingName": "MAGI-2",
   "versionLabel": "2",
   "seo": {
-    "title": "MAGI-2 · Générateur vidéo IA 1080p avec son natif",
-    "description": "Préparez des vidéos de 4 à 30 secondes en 1080p avec MAGI-2 de Sand AI. Dirigez l’action et le son à partir d’un prompt, d’images ou de références mixtes.",
+    "title": "MAGI-2 · Vidéo IA 1080p avec son natif",
+    "description": "Créez avec MAGI-2 des vidéos de 4 à 30 s en 1080p avec son natif. Comparez les modes, les images de départ et de fin et les prompts de retouche.",
     "image": "/assets/models/magi-2-harbor-bell.webp"
   },
-  "overview": "Préparez des vidéos de 4 à 30 secondes en 1080p avec MAGI-2 de Sand AI. Dirigez l’action et le son à partir d’un prompt, d’images ou de références mixtes.",
+  "overview": "Créez avec MAGI-2 des vidéos de 4 à 30 s en 1080p avec son natif. Comparez les modes, les images de départ et de fin et les prompts de retouche.",
   "decision": {
     "modelSlug": "magi-2",
     "hero": {
-      "eyebrow": "Vidéo IA · Sand AI",
+      "eyebrow": "Vidéo IA · Son natif",
       "title": "MAGI-2",
-      "subtitle": "Laissez à la scène le temps de basculer.",
+      "subtitle": "Du premier geste à la dernière réplique.",
       "subtitleHighlights": [
-        "Laissez à la scène le temps de basculer."
+        "Du premier geste à la dernière réplique."
       ],
-      "paragraph": "Préparez des vidéos de 4 à 30 secondes en 1080p avec MAGI-2 de Sand AI. Dirigez l’action et le son à partir d’un prompt, d’images ou de références mixtes.",
+      "paragraph": "Écrivez les plans et les sons d’une scène de 4 à 30 secondes. MAGI-2 génère la vidéo en 1080p à partir de votre texte, de vos images ou d’un clip à retoucher.",
       "primaryCta": {
-        "label": "Ouvrir MAGI-2 dans Create",
+        "label": "Créer avec MAGI-2",
         "href": "/app?engine=magi-2"
       },
       "secondaryCta": {
-        "label": "Explorer la famille MAGI",
+        "label": "Voir les films et leurs prompts",
         "href": "/fr/galerie/magi"
       },
       "quickLinks": [
@@ -31,8 +31,8 @@
           "href": "#prompting"
         },
         {
-          "label": "Explorer la famille MAGI",
-          "href": "/fr/galerie/magi"
+          "label": "Créer un portrait dans Character Studio",
+          "href": "/fr/outils/character-builder"
         }
       ]
     },
@@ -49,72 +49,72 @@
     },
     "features": [
       {
-        "title": "Donnez une progression au plan",
-        "body": "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p.",
+        "title": "Diriger une séquence",
+        "body": "Situez d’abord les personnages dans un plan large. Rapprochez la caméra quand un geste change le cours de la scène.",
         "tone": "duration"
       },
       {
-        "title": "Faites entendre la raison de couper",
-        "body": "Indiquez à quel moment la cloche, une réplique ou l’ambiance doit prendre le relais. Vous pouvez couper la génération du son.",
+        "title": "Faire entendre la coupe",
+        "body": "Faites démarrer un bruit juste avant la coupe, puis montrez sa source.",
         "tone": "audio"
       },
       {
-        "title": "Donnez un rôle à chaque référence",
-        "body": "En mode références, combinez jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos et les fichiers audio ont chacun un total de 30 secondes.",
+        "title": "Relier un objet à un personnage",
+        "body": "Nommez chaque référence dans son ordre d’import et précisez ce que le modèle doit reprendre.",
         "tone": "reference"
       },
       {
-        "title": "Fixez le cadre au départ et à l’arrivée",
-        "body": "Partez d’une image ou ajoutez une image de fin. Utilisez le mode références pour combiner plusieurs médias.",
+        "title": "Raccorder deux images",
+        "body": "Utilisez deux cadres de même format. Décrivez le mouvement qui les relie et ce qui doit rester fixe.",
         "tone": "continuity"
       }
     ],
     "decisionCards": [
       {
         "title": "À choisir pour",
-        "body": "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p.",
+        "body": "Écrivez les plans et les sons d’une scène de 4 à 30 secondes. MAGI-2 génère la vidéo en 1080p à partir de votre texte, de vos images ou d’un clip à retoucher.",
         "cta": {
-          "label": "Ouvrir MAGI-2 dans Create",
+          "label": "Créer avec MAGI-2",
           "href": "/app?engine=magi-2"
         }
       },
       {
         "title": "Galerie MAGI",
-        "body": "Explorez la famille MAGI et ouvrez la fiche du modèle pour retrouver les modes, les limites et les réglages.",
+        "body": "Comparez la poursuite originale et le montage avec Vesper. Retrouvez aussi les deux images qui guident la scène de la serre.",
         "cta": {
-          "label": "Explorer la famille MAGI",
+          "label": "Voir les films et leurs prompts",
           "href": "/fr/galerie/magi"
         }
       }
     ],
     "referenceWorkflows": [
       {
-        "title": "Donnez une progression au plan",
-        "body": "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p."
+        "title": "Texte · Donnez du temps à la réaction",
+        "body": "Pour un adieu de 21 s, prévoyez un bref insert de l’objet et plusieurs secondes pour l’étreinte."
       },
       {
-        "title": "Fixez le cadre au départ et à l’arrivée",
-        "body": "Partez d’une image ou ajoutez une image de fin. Utilisez le mode références pour combiner plusieurs médias."
+        "title": "Images · Décrivez le trajet",
+        "body": "Si les deux cadres montrent la même porte, précisez quelle main la fait coulisser et ce que la caméra découvre derrière."
       },
       {
-        "title": "Donnez un rôle à chaque référence",
-        "body": "En mode références, combinez jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos et les fichiers audio ont chacun un total de 30 secondes."
+        "title": "Références · Nommez chaque rôle",
+        "body": "Dans un portrait de produit, séparez la référence de l’objet de celle du personnage et de sa tenue."
       },
       {
-        "title": "Guidez une retouche à partir d’une vidéo",
-        "body": "Ajoutez le clip et décrivez précisément ce qui doit bouger ou changer. Nommez les éléments qui doivent se retrouver dans le nouveau plan."
+        "title": "Retouche · Anticipez les masques",
+        "body": "Précisez la tenue du personnage lorsqu’il réapparaît derrière un obstacle. Vérifiez le plan avant et après le passage."
       }
     ],
     "pricingCopy": {
       "title": "Tarifs MAGI-2",
-      "subtitle": "Le devis MaxVideoAI dépend de la durée et des réglages choisis.",
-      "footnote": "Vérifiez le total dans Create avant de confirmer le rendu.",
-      "ctaLabel": "Ouvrir MAGI-2 dans Create",
+      "subtitle": "Le prix dépend de la durée de la vidéo générée. Le son et les médias de référence sont inclus.",
+      "footnote": "Le total est arrondi au centime supérieur par vidéo. Vérifiez le devis dans Créer avant de confirmer.",
+      "ctaLabel": "Créer avec MAGI-2",
       "ctaHref": "/app?engine=magi-2"
     },
     "meta": {
-      "title": "MAGI-2 · Générateur vidéo IA 1080p avec son natif",
-      "description": "Préparez des vidéos de 4 à 30 secondes en 1080p avec MAGI-2 de Sand AI. Dirigez l’action et le son à partir d’un prompt, d’images ou de références mixtes."
+      "title": "MAGI-2 · Vidéo IA 1080p avec son natif",
+      "description": "Créez avec MAGI-2 des vidéos de 4 à 30 s en 1080p avec son natif. Comparez les modes, les images de départ et de fin et les prompts de retouche."
     }
   },
   "cinematic": {
@@ -124,20 +124,20 @@
     "titleLines": [
       "MAGI-2"
     ],
-    "subtitle": "Laissez à la scène le temps de basculer.",
-    "primaryLabel": "Ouvrir MAGI-2 dans Create",
-    "byline": "Vidéo IA · Sand AI",
+    "subtitle": "Du premier geste à la dernière réplique.",
+    "primaryLabel": "Créer avec MAGI-2",
+    "byline": "Vidéo IA · Son natif",
     "overviewLabel": "Vue d’ensemble",
     "detailsLabel": "Caractéristiques",
     "promptingLabel": "Atelier de prompts",
-    "intro": "Préparez des vidéos de 4 à 30 secondes en 1080p avec MAGI-2 de Sand AI. Dirigez l’action et le son à partir d’un prompt, d’images ou de références mixtes.",
+    "intro": "Écrivez les plans et les sons d’une scène de 4 à 30 secondes. MAGI-2 génère la vidéo en 1080p à partir de votre texte, de vos images ou d’un clip à retoucher.",
     "caption": "Illustration éditoriale créée avec ImageGen.",
     "proofLabel": "Mise en scène",
     "examplesLabel": "Choisir un mode",
     "pricingLabel": "Tarifs",
     "capabilities": {
-      "title": "Cinq façons de guider un plan",
-      "intro": "Choisissez ce que vous voulez fournir au départ et ce que le modèle doit construire ou modifier.",
+      "title": "Quatre façons de diriger une scène",
+      "intro": "Partez de ce que vous avez déjà. Ouvrez le prompt de chaque exemple pour voir comment guider le jeu, la caméra et le son.",
       "diagramLabel": "Conseils pour ce mode",
       "items": [
         {
@@ -162,6 +162,21 @@
               "label": "Créer depuis un texte"
             }
           ],
+          "demonstration": {
+            "caption": "Les deux répliques se glissent dans le bruit de la promenade.",
+            "sourceLabels": [],
+            "resultLabel": "Santa Cruz",
+            "copy": {
+              "title": "Un adieu en cinq plans",
+              "body": "Riley retrouve les trois hommes qui l’ont élevée sur la promenade de Santa Cruz. Le prompt règle les coupes, le passage de l’étui et la durée de l’étreinte.",
+              "note": "Réservez un plan bref à l’étui et gardez le plan le plus long pour l’étreinte. Réglez la durée sur 21 s.",
+              "uses": [
+                "Découpage",
+                "Dialogues",
+                "Son d’ambiance"
+              ]
+            }
+          },
           "visual": {
             "labels": [
               "Cadrage envisagé"
@@ -180,56 +195,12 @@
           }
         },
         {
-          "id": "image",
-          "label": "Image de départ",
-          "title": "Animez un détail du premier cadre",
-          "body": "Donnez le premier cadre en entrée. Demandez ensuite que le vent soulève l’écharpe et que la femme la suive du regard.",
-          "stages": [
-            "Image initiale",
-            "Geste et mouvement",
-            "Clip"
-          ],
-          "uses": [
-            "Garder le cadrage",
-            "Animer le tissu",
-            "Diriger le regard"
-          ],
-          "note": "L’image fournie sert de premier cadre. Le prompt décrit ce qui se passe ensuite.",
-          "actions": [
-            {
-              "mode": "i2v",
-              "label": "Animer une image"
-            }
-          ],
-          "visual": {
-            "labels": [
-              "Image de départ",
-              "Mouvement envisagé"
-            ],
-            "caption": "Le cadrage reste fixe. Le tissu et le regard relient les deux instants.",
-            "illustration": {
-              "layout": "stills",
-              "frames": [
-                {
-                  "id": "magi-image-scarf-source",
-                  "alt": "Une femme en veste rouge tient une écharpe jaune sur ses genoux dans une laverie turquoise."
-                },
-                {
-                  "id": "magi-image-scarf-intent",
-                  "alt": "La femme tourne la tête vers l’extrémité de l’écharpe jaune soulevée par le vent."
-                }
-              ],
-              "credit": "Maquette ImageGen"
-            }
-          }
-        },
-        {
           "id": "frames",
           "label": "Départ et fin",
-          "title": "Fixez les deux extrémités du plan",
-          "body": "La porte jaune est fermée au départ. Le dernier cadre dévoile une serre dans le même axe. Décrivez le geste qui relie ces deux images.",
+          "title": "Animez une image ou reliez deux cadres",
+          "body": "Partez d’une image et décrivez l’action. Ajoutez une image de fin pour fixer le dernier cadre, comme celui où la porte dévoile la serre.",
           "stages": [
-            "Images de départ et de fin",
+            "Une ou deux images",
             "Mouvement",
             "Plan guidé"
           ],
@@ -238,13 +209,25 @@
             "Préparer une révélation",
             "Raccorder les cadres"
           ],
-          "note": "Fournissez les deux images et décrivez la transition entre elles.",
+          "note": "Pour reproduire cette ouverture en 6 s, gardez la caméra fixe et précisez dans quel sens coulisse la porte.",
           "actions": [
             {
               "mode": "fl2v",
               "label": "Utiliser deux images"
+            },
+            {
+              "mode": "i2v",
+              "label": "Animer une image"
             }
           ],
+          "demonstration": {
+            "caption": "La porte coulisse à gauche. Le dernier plan reprend la composition de l’image de fin.",
+            "sourceLabels": [
+              "Image de départ",
+              "Image de fin"
+            ],
+            "resultLabel": "La porte de la serre"
+          },
           "visual": {
             "labels": [
               "Image de départ",
@@ -289,6 +272,24 @@
               "label": "Créer avec des références"
             }
           ],
+          "demonstration": {
+            "caption": "La rencontre au bord de la route se prolonge par une poursuite dans le désert.",
+            "sourceLabels": [
+              "Montre de référence",
+              "Portrait de la conductrice"
+            ],
+            "resultLabel": "Le rendez-vous du Mojave",
+            "copy": {
+              "title": "Donnez un rôle à chaque référence",
+              "body": "Une photo guide la montre et un portrait guide le visage et la tenue de la conductrice. Le prompt organise la remise d’un étui au bord d’une route du Mojave.",
+              "uses": [
+                "Objet",
+                "Personnage",
+                "Continuité"
+              ],
+              "note": "Importez la montre en premier et le portrait en second. Dans le prompt, @Image1 désigne la montre et @Image2 la conductrice."
+            }
+          },
           "visual": {
             "labels": [
               "Personnage",
@@ -338,6 +339,23 @@
               "label": "Retoucher une vidéo"
             }
           ],
+          "demonstration": {
+            "caption": "Faites glisser le curseur pour comparer. Le plan du marché aux fleurs a été retouché en postproduction.",
+            "sourceLabels": [
+              "Film original"
+            ],
+            "resultLabel": "Avec Vesper",
+            "copy": {
+              "title": "Changez le conducteur en pleine poursuite",
+              "body": "Dans les rues de Nice, Vesper prend le volant de la décapotable. Le film donne le rythme de la poursuite. Le portrait de Vesper fournit la tête de mante religieuse et la veste framboise.",
+              "note": "Suivez la fleur jaune du marché au revers de la veste. Vérifiez le visage à chaque coupe, surtout quand les fleurs le masquent.",
+              "uses": [
+                "Personnage",
+                "Costume",
+                "Continuité des gestes"
+              ]
+            }
+          },
           "visual": {
             "labels": [
               "Avant",
@@ -362,49 +380,53 @@
         }
       ],
       "controls": {
-        "title": "Réglages de sortie",
-        "body": "Choisissez une durée entière de 4 à 30 secondes. Le modèle livre en 1080p et propose six formats d’image. Les durées des références vidéo et audio se comptent séparément."
+        "title": "Avant de générer",
+        "body": "Réglez la durée dans Créer, puis faites coïncider le dernier repère du prompt avec cette durée. Pour une vidéo verticale, choisissez 9:16 avant de composer vos images."
       }
     },
     "alternatives": {
-      "title": "Comparer un autre parcours",
+      "title": "Quel modèle pour le plan suivant ?",
       "models": [
         {
+          "slug": "happywan",
+          "reason": "Pour un plan de 31 à 45 secondes ou un premier essai en 480p."
+        },
+        {
           "slug": "seedance-2-5",
-          "reason": "Explorez le prolongement d’une vidéo source et le mode brouillon avec Seedance 2.5."
+          "reason": "Pour tester le découpage en Draft 480p avant de finaliser en 1080p ou en 4K."
         }
       ]
     },
     "providerCapabilities": {
-      "title": "Caractéristiques",
-      "intro": "Choisissez une durée entière de 4 à 30 secondes. Le modèle livre en 1080p et propose six formats d’image. Les durées des références vidéo et audio se comptent séparément.",
+      "title": "Les réglages à connaître avant de lancer un rendu",
+      "intro": "MAGI-2 génère l’image et le son ensemble. Les huit vidéos que nous avons contrôlées avec le son activé contiennent une piste AAC.",
       "items": [
         {
-          "title": "Donnez une progression au plan",
-          "body": "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p."
+          "title": "Cadence et fichier",
+          "body": "Les huit vidéos vérifiées sont en 1080p à 25 images par seconde, au format MP4 avec le codec H.264. La cadence est fixe."
         },
         {
-          "title": "Faites entendre la raison de couper",
-          "body": "Indiquez à quel moment la cloche, une réplique ou l’ambiance doit prendre le relais. Vous pouvez couper la génération du son."
+          "title": "Le bon mode pour vos images",
+          "body": "L’image de départ peut être utilisée seule ou avec une image de fin. Pour y associer des références de personnage, de son ou de mouvement, passez en mode Références et décrivez l’ouverture dans le prompt."
         },
         {
-          "title": "Donnez un rôle à chaque référence",
-          "body": "En mode références, combinez jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos et les fichiers audio ont chacun un total de 30 secondes."
+          "title": "Longueur du prompt",
+          "body": "Dans Créer, le prompt accepte jusqu’à 15 000 caractères, répliques et repères temporels compris. Précisez le moment de chaque coupe et le son qui relie les plans."
         },
         {
-          "title": "Fixez le cadre au départ et à l’arrivée",
-          "body": "Partez d’une image ou ajoutez une image de fin. Utilisez le mode références pour combiner plusieurs médias."
+          "title": "Mouvement et son à vérifier",
+          "body": "Sur les mouvements très rapides, vérifiez les trajectoires et les raccords. Si la scène est bruyante, faites une première écoute pour les voix et une seconde pour les bruitages."
         }
       ],
       "source": {
-        "label": "Documentation de Sand AI",
-        "href": "https://platform.sand.ai/docs/ark-generations/"
+        "label": "CinemaDrop · Essai de mouvement et de références",
+        "href": "https://www.cinemadrop.com/blog/magi-2-review"
       }
     },
-    "specsReviewedAt": "2026-12-10",
+    "specsReviewedAt": "2026-12-12",
     "promptAssistant": {
       "title": "Préparer le plan suivant avec Milo",
-      "body": "Transformez une image de départ ou un signal sonore en découpage court avant d’ouvrir Create.",
+      "body": "Demandez à Milo de raccourcir les inserts et de laisser plus de temps à la réaction finale. Précisez la durée totale à conserver.",
       "action": "Ouvrir Milo"
     },
     "facts": [
@@ -424,40 +446,61 @@
         "label": "Références",
         "value": "Image, vidéo, audio"
       }
-    ]
+    ],
+    "watchWithSoundLabel": "Voir avec le son",
+    "scorecard": {
+      "title": "MAGI-2",
+      "rankingLabel": "Situer MAGI-2 dans le classement",
+      "citations": [
+        {
+          "label": "Seeddance.io",
+          "href": "https://www.seeddance.io/blog/magi-2-review",
+          "finding": "a chronométré les trois coupes d’un film de 30 secondes. Sur cet essai, la plus grande avance était de 0,44 seconde."
+        },
+        {
+          "label": "Clipia",
+          "href": "https://clipia.ai/en/blog/magi-2-review-video-model-test",
+          "finding": "a repéré des lettres inversées sur une vitrine malgré une consigne d’éviter le texte. Pour un slogan à reproduire à la lettre, ajoutez-le au montage."
+        }
+      ],
+      "observations": "Le point fort de MAGI-2, c’est le montage. Sur les cinq plans de Santa Cruz, on suit le cadeau de la poche de Ray jusqu’à la main de Riley. La retouche demande plus de vigilance. Dans la poursuite, le conducteur humain réapparaît au marché. Nous avons noté le rendu avant correction.",
+      "navLabel": "Notre avis"
+    }
   },
   "prompting": {
     "modelSlug": "magi-2",
     "section": {
-      "title": "Atelier de prompts",
-      "intro": "Écrivez le plan en quatre temps. Pour chacun, donnez un geste à voir ou un son à entendre.",
-      "tip": "Le bruit du balai pose la scène. Le clic du loquet annonce la remise du pain.",
-      "guide": null,
+      "title": "Un geste, une réponse",
+      "intro": "Donnez le rythme à un personnage et la réponse à l’autre. Revenez au plan large pour la chute.",
+      "tip": "Gardez la même position à l’écran pour chaque personnage d’un plan à l’autre.",
+      "guide": {
+        "href": "https://www.seeddance.io/blog/magi-2-review",
+        "label": "Seeddance.io · Découpage et prompt d’un film de 30 secondes"
+      },
       "referencesTitle": "Décomposer le plan"
     },
     "tabs": [
       {
         "id": "scene-direction",
-        "label": "Mise en scène",
-        "title": "Le dernier pain",
-        "description": "Une balayeuse interrompt sa tournée devant le dernier guichet éclairé. Le boulanger lui tend le dernier pain.",
-        "copy": "Make a 24-second live-action 16:9 winter scene at the side window of a neighborhood bakery, as the street wakes before dawn. The original baker has short graying hair, a white apron and flour on one bent knuckle. The street sweeper has a close cropped hairstyle, one gold stud, an indigo work coat and a broom with worn bristles. Preserve the loaf, hands, wardrobe and direction of light across the cuts.\n\n0–5s. Start outside at curb height. The broom brushes the wet slate twice. She stops at the warm slit of light in the bakery window and turns her head. Light traffic is distant and the shop is nearly silent.\n\n5–12s. Cut to the baker wrapping the last round loaf in plain kraft paper. He nudges open the side window with his forearm. The latch clicks just before we see her leaning in. Keep his elbow and the paper clear in frame.\n\n12–19s. Hold a low eye-level two-shot across the sill. The baker passes the loaf and waits until her hand takes the weight before letting go. He says softly in natural English, “Still warm.” She meets his eyes for a beat, her other hand still on the broom.\n\n19–24s. Follow her two steps as she tucks the loaf under her arm and returns to the street. End on the sound of one sweep as the baker lowers the lamp. Cool violet pavement, old deep green tile and one amber practical. Keep the delivery understated. Use natural paper, bristles, a latch and one clear line of dialogue. No music, subtitles or visible shop lettering.",
+        "label": "Découpage",
+        "title": "Écrire un échange sans dialogue",
+        "description": "Remplacez les éléments entre crochets et réglez la durée sur 12 secondes.",
+        "copy": "A twelve-second scene in [location]. Keep [performer A] on the left and [performer B] on the right. Keep the same light and camera axis throughout.\n\n0–3.5s. Start wide. [A] makes [a clear gesture with a distinctive sound].\n3.5–5.5s. Cut briefly to [the source of the sound], then to [A] waiting.\n5.5–9s. Show [B] answering with [a variation on that gesture]. Let us hear the difference.\n9–12s. Return to the opening composition. [B] adds one unexpected beat. Hold long enough for [A's reaction].\n\nNo dialogue. Let the sound of [material A] and [material B] carry the exchange.",
         "language": "en"
       }
     ],
     "tabNotes": [
       {
         "tabId": "scene-direction",
-        "body": "Le bruit du balai pose la scène. Le clic du loquet annonce la remise du pain."
+        "body": "Choisissez deux matières qui se distinguent à l’oreille, comme le métal et le bois."
       }
     ],
     "globalPrinciples": [
-      "Le bruit du balai pose la scène. Le clic du loquet annonce la remise du pain.",
-      "En mode références, combinez jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos et les fichiers audio ont chacun un total de 30 secondes.",
-      "Partez d’une image ou ajoutez une image de fin. Utilisez le mode références pour combiner plusieurs médias."
+      "Pour le dialogue, attribuez chaque phrase à un personnage et précisez qui reste silencieux.",
+      "Pour tester une variante, modifiez un seul élément du prompt et gardez le même cadrage."
     ],
     "engineWhy": [
-      "Écrivez un début, un basculement et sa conséquence. Choisissez de 4 à 30 secondes en 1080p."
+      "Le son peut guider le passage d’un plan à l’autre."
     ],
     "demo": {
       "title": "Le dernier pain",
@@ -510,6 +553,38 @@
           "body": "Faites entendre le balai, le loquet, puis la réplique « Still warm. »"
         }
       ]
+    },
+    "reviewedFilm": {
+      "title": "À toi",
+      "metadataLabel": "MAGI-2 · 12 s · 1080p · Son natif",
+      "prompt": "A joyful 12-second live-action dance film in one white courtyard at an Andalusian summer arts festival, 16:9. In brilliant sunshine an adult flamenco dancer in a full scarlet dress shares the stage with an enormous handmade parade puppet shaped like a bull. The puppet is a playful work of paper theatre, with visible folds of black paper, gold paper tassels, painted eyes and hinged wooden legs. The dancer has gold hoops, dark hair in a bun and black heels. Keep the dancer on the left and the puppet on the right, both readable against the limewashed wall.\n\n0 to 3.5 seconds. A low wide shot reveals the entire pair. The puppet nods to the dancer, gold tassels swaying. She spins once. Her red skirt opens like a fan and sends hundreds of red paper petals swirling across the white paving.\n\n3.5 to 5.5 seconds. A quick insert on her heel. Two sharp taps on the paving. Cut straight to her face as she looks over to her partner with one eyebrow raised. A beat of silence.\n\n5.5 to 9 seconds. Low three-quarter view on the puppet, its hinged front leg clearly visible. It carefully repeats her rhythm with one wooden hoof. Knock, knock. Black paper streamers spring up in two beautiful curling arcs, like fresh brushstrokes on the white wall.\n\n9 to 12 seconds. Return to the opening wide shot. As she gets ready to dance again, the puppet sneaks in one extra little tap. She laughs and dips into a theatrical bow. The paper head bows back. Hold the pair surrounded by falling red petals.\n\nUse the natural acoustic of the courtyard. Fabric, paper rustling, bright heel clicks, a brief hush, hollow wooden knocks and her laugh. Let their sounds make the music. No dialogue, score or titles.",
+      "recipe": {
+        "label": "À écouter dans ce rendu",
+        "excerpt": "Le prompt demande deux coups de talon sans musique. On entend trois frappes et quelques notes de guitare.",
+        "note": "Si le rythme doit tomber sur une mesure précise, gardez les gestes et calez le son au montage.",
+        "factors": [
+          {
+            "icon": "framing",
+            "title": "0 à 3,2 s · Installer le duo",
+            "body": "La danseuse tourne à gauche du cadre. Sur le mur blanc, la robe rouge et le taureau de papier noir se détachent dès le premier plan."
+          },
+          {
+            "icon": "sound",
+            "title": "3,2 à 5,7 s · Créer l’attente",
+            "body": "Deux plans très courts. Le talon donne le rythme, puis un sourcil levé invite le taureau à répondre."
+          },
+          {
+            "icon": "motion",
+            "title": "5,7 à 8,7 s · Donner la réplique",
+            "body": "Gardez la tête et le sabot dans le même cadre. On voit la marionnette hésiter, puis taper du pied."
+          },
+          {
+            "icon": "subject",
+            "title": "8,7 s à la fin · Tenir le plan",
+            "body": "Revenez au plan large avant le dernier coup. Laissez passer le rire et attendez que les deux partenaires se saluent."
+          }
+        ]
+      }
     }
   },
   "examples": {
@@ -517,8 +592,8 @@
     "showWhenEmpty": false,
     "section": {
       "title": "Galerie MAGI",
-      "intro": "La galerie de la famille réunit les films MAGI-2 au fur et à mesure de leur publication.",
-      "defaultCtaLabel": "Explorer la famille MAGI",
+      "intro": "Reprenez les adieux de Santa Cruz plan par plan, puis comparez les deux versions de la poursuite au marché aux fleurs. Chaque film s’accompagne de son prompt et de ses réglages.",
+      "defaultCtaLabel": "Voir les films et leurs prompts",
       "recreateLabel": null
     },
     "filters": [
@@ -572,13 +647,65 @@
         }
       ],
       "gallery": {
-        "navLabel": "Galerie MAGI",
-        "title": "Galerie MAGI",
-        "intro": "Explorez la famille MAGI et ouvrez la fiche du modèle pour retrouver les modes, les limites et les réglages.",
-        "linkLabel": "Explorer la famille MAGI"
+        "navLabel": "Famille MAGI",
+        "title": "La galerie MAGI",
+        "intro": "Reprenez les adieux de Santa Cruz plan par plan, puis comparez les deux versions de la poursuite au marché aux fleurs. Chaque film s’accompagne de son prompt et de ses réglages.",
+        "linkLabel": "Voir les films et leurs prompts"
       },
       "provenance": "Illustration éditoriale créée avec ImageGen.",
       "panels": []
     }
+  },
+  "faqs": [
+    {
+      "question": "Combien de plans peut-on demander à MAGI-2 en 30 secondes ?",
+      "answer": "Dans Créer, vous réglez la durée de 4 à 30 secondes, par seconde entière. Le découpage se fait dans le prompt. Pour cinq plans, réservez le temps long aux gestes et aux réactions, puis glissez les inserts entre eux. Vérifiez les coupes sur le rendu."
+    },
+    {
+      "question": "Une seule image suffit-elle pour animer une scène ?",
+      "answer": "Oui. Avec une image de départ, décrivez le mouvement du sujet et celui de la caméra. Ajoutez une image de fin si le plan doit aboutir à une composition précise, comme une porte ouverte sur une serre."
+    },
+    {
+      "question": "Comment combiner des photos, une vidéo et du son ?",
+      "answer": "Choisissez Références. Vous pouvez associer jusqu’à 10 images, 5 vidéos et 5 fichiers audio. Les vidéos partagent 30 secondes et les sons disposent de 30 secondes séparées. Deux vidéos de 18 et 12 secondes laissent donc tout le temps audio disponible."
+    },
+    {
+      "question": "Quand choisir Retouche vidéo plutôt que Références ?",
+      "answer": "Choisissez Retouche vidéo pour modifier une prise existante. La vidéo source compte parmi les cinq vidéos autorisées. Choisissez Références pour composer une scène nouvelle en reprenant, par exemple, une montre sur une photo et un visage sur une autre."
+    },
+    {
+      "question": "Peut-on garder uniquement les bruits de la scène ?",
+      "answer": "Décrivez les sons attendus et les silences entre eux. Une musique peut tout de même apparaître. Pour livrer une bande-son précise, désactivez la génération audio et ajoutez votre propre piste au montage."
+    },
+    {
+      "question": "Le son ou les références changent-ils le prix de MAGI-2 ?",
+      "answer": "À durée de sortie égale, le prix est le même dans les quatre modes. Une retouche de 12 secondes coûte autant qu’une vidéo de 12 secondes créée à partir d’un texte, avec ou sans son. Dans Créer, vérifiez le total pour le nombre de vidéos choisi."
+    }
+  ],
+  "technicalOverviewTitle": "Importer des fichiers dans Créer",
+  "technicalOverview": [
+    {
+      "label": "Images",
+      "body": "JPG, JPEG, PNG, WebP, BMP, GIF, TIFF, HEIC ou HEIF. Jusqu’à 28 Mo par image."
+    },
+    {
+      "label": "Vidéos",
+      "body": "Jusqu’à 5 vidéos MP4 ou MOV de 2 à 30 s, 190 Mo chacune et 30 s au total. En retouche, le plan source compte dans ces limites."
+    },
+    {
+      "label": "Audio",
+      "body": "Jusqu’à 5 fichiers WAV ou MP3 de 2 à 30 s, 14 Mo chacun et 30 s au total."
+    }
+  ],
+  "custom": {
+    "faqTitle": "Questions sur MAGI-2",
+    "boundaries": [
+      "Les images de début et de fin guident la composition. Pour combiner plusieurs médias, choisissez Références.",
+      "Dans Créer, choisissez une durée en secondes entières. Vérifiez que le dernier repère du prompt tient dans cette durée."
+    ],
+    "troubleshootingItems": [
+      "Si le visage change après une coupe, retirez les portraits contradictoires et gardez une seule référence pour le personnage.",
+      "Si une retouche disparaît sur un plan, isolez ce passage et décrivez précisément le personnage au moment où il réapparaît."
+    ]
   }
 }

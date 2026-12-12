@@ -16,7 +16,7 @@ import { CinematicArrow, CinematicPlus } from './ModelCinematicMarks';
 export function ModelCinematicPrompting({ viewModel: vm, presentation }: { viewModel: ModelPromptingViewModel; presentation: CinematicPresentation }) {
   const { content, assets, examples, ui, assistantHref } = presentation;
   const panel = examples.panels.find(item => item.placement === 'prompting');
-  const asset = assets.find(item => item.id === panel?.assetIds[0]);
+  const asset = vm.promptFilm ?? assets.find(item => item.id === panel?.assetIds[0]);
   const draft = !asset && vm.demo?.illustration ? vm.demo : null;
   const illustration = draft?.illustration;
   const plan = examples.shotPlans?.find(item => item.assetId === asset?.id);

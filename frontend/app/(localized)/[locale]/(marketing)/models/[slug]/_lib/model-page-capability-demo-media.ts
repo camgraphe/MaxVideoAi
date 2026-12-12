@@ -1,6 +1,9 @@
+import type { ExampleGalleryVideo } from '@/components/examples/examples-gallery-types';
 import { z } from 'zod';
 import records from '@/config/model-cinematic-happywan-demos.json';
+import { MAGI_2_ID } from '@/lib/magi-2';
 import { getHappyWanEditorialPreviewKey, isCinematicPreviewMediaUrl } from './model-page-cinematic-editorial-review';
+import { getMagi2CapabilityDemo } from './model-page-magi-2-films';
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const mediaUrl = z.string().regex(/^(?:\/api\/preview-media\/happywan\/modes|https:\/\/media\.maxvideoai\.com\/editorial\/public\/model-examples\/happywan-modes)\/[a-f0-9]{64}\.(?:webp|mp4|m4a)$/);
@@ -34,7 +37,8 @@ for (const demos of Object.values(data.models)) {
   }
 }
 
-export function getCapabilityDemoMedia(modelSlug: string, capabilityId: string) {
+export function getCapabilityDemoMedia(modelSlug: string, capabilityId: string, publicGallery: readonly ExampleGalleryVideo[] = []) {
+  if (modelSlug === MAGI_2_ID) return getMagi2CapabilityDemo(capabilityId, publicGallery);
   const demo = data.models[modelSlug]?.[capabilityId];
   if (!demo) return undefined;
   // Keep the mode's authored copy and actions while its reviewed media is pending.

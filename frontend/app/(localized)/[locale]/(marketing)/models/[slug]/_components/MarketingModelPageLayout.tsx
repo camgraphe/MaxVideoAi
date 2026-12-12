@@ -299,7 +299,7 @@ export async function MarketingModelPageLayout({
     await loadModelKeyframeDemo(engine.modelSlug), examplesContent.keyframeDemo, locale, engine.surfaces.app.enabled,
   ) : null;
   const editorialImages = listModelEditorialImages(engine.id, locale, examplesContent.editorialImages);
-  const cinematic = buildCinematicPresentation(parseModelCinematicContent(localizedContent.cinematic, engine.modelSlug), examplesContent, editorialImages, locale);
+  const cinematic = buildCinematicPresentation(parseModelCinematicContent(localizedContent.cinematic, engine.modelSlug), examplesContent, editorialImages, locale, undefined, galleryVideos);
   const hasExamples = Boolean(cinematic) || examplesViewModel.visible || Boolean(keyframeDemo) || editorialImages.length > 0;
   const hasTextSection = true;
   const hasTipsSection =
@@ -358,11 +358,14 @@ export async function MarketingModelPageLayout({
   ].filter((item) => item.visible);
   const decisionTocItems = buildDecisionTocItems({ locale, sectionLabels, textAnchorId, imageAnchorId, compareAnchorId, hasExamples, hasSpecs, hasTextSection, hasTipsSection, hasCompareSection, hasSafetySection, hasFaqSection });
   const decisionTocOverviewLabel = resolveDecisionTocOverviewLabel(locale);
+  const cinematicPoster = cinematic?.hero?.original.url;
   const schema = {
     canonical,
     description: templateData?.meta.description ?? pageDescription,
     engine,
-    heroPosterAbsolute: cinematic ? toAbsoluteUrl(cinematic.hero?.original.url) : heroPosterAbsolute,
+    heroPosterAbsolute: cinematicPoster?.startsWith('/.local/')
+      ? toAbsoluteUrl(localizedContent.seo.image ?? null)
+      : cinematic ? toAbsoluteUrl(cinematicPoster) : heroPosterAbsolute,
     heroTitle,
     inLanguage,
     localizedCanonical,

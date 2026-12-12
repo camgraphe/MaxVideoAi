@@ -2,7 +2,7 @@ import { localizeSpecDetailValue } from './compare-page-spec-values';
 import type { AppLocale } from '@/i18n/locales';
 import { formatEngineName } from './compare-page-engine-formatting';
 import { formatTemplate } from './compare-page-text';
-import type { EngineCatalogEntry, EngineScore } from './compare-page-types';
+import type { EngineCatalogEntry } from './compare-page-types';
 
 export function parseFirstNumber(value: string) {
   const match = value.match(/(\d+(?:\.\d+)?)/);
@@ -31,15 +31,7 @@ export function parseResolutionValue(value: string) {
   return numbers.length ? Math.max(...numbers) : null;
 }
 
-export function computeOverall(score?: EngineScore | null) {
-  if (!score) return null;
-  const values = [score.fidelity, score.motion, score.consistency].filter(
-    (value): value is number => typeof value === 'number'
-  );
-  if (!values.length) return null;
-  const avg = values.reduce((sum, value) => sum + value, 0) / values.length;
-  return Math.round(avg * 10) / 10;
-}
+export { resolvePublishedOverall as computeOverall } from '@/lib/benchmark-overall';
 
 export function computePairScores(leftValue: number | null, rightValue: number | null, preferLower = false) {
   if (typeof leftValue !== 'number' || typeof rightValue !== 'number') {

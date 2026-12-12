@@ -1,9 +1,12 @@
+import type { ExampleGalleryVideo } from '@/components/examples/examples-gallery-types';
 import { z } from 'zod';
 import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
 import { buildCinematicCapabilities, type CinematicCapabilities } from './model-page-capabilities';
 import workspacePreviews from '@/config/model-cinematic-workspace-previews.json';
 import draftIllustration from '@/config/model-draft-workflow-illustration.json';
 import magiIllustration from '@/config/model-cinematic-magi-illustration.json';
+import { getExampleModelLanding, type ExampleModelLanding } from '@/lib/examples/modelLanding';
+import { getMagi2Films } from './model-page-magi-2-films';
 import { locales, type AppLocale } from '@/i18n/locales';
 import type { ModelEditorialImage } from './model-page-editorial-images';
 import type { ModelExamplesContent } from './model-page-examples-content';
@@ -48,6 +51,7 @@ export type CinematicAsset = Pick<ModelEditorialImage, 'id' | 'title' | 'prompt'
   promptLanguage?: AppLocale;
   watchHref?: string;
   originalVideoHref?: string;
+  chapters?: Array<{ seconds: number; imageUrl: string; timeLabel: string; caption?: string }>;
   editorialReview?: true;
   video?: NonNullable<ReturnType<typeof cinematicProofVideo>>;
   videoCreation?: { href: string; refineHref: string };
@@ -59,6 +63,9 @@ export type CinematicPresentation = {
   examples: ModelCinematicExamplesContent;
   assets: CinematicAsset[];
   hero?: CinematicAsset;
+  heroDisplay?: { desktop: string; mobile: string };
+  promptFilm?: Omit<CinematicAsset, 'title' | 'metadataLabel'>;
+  galleryCover?: ExampleModelLanding['cover'];
   previewFilm?: ReturnType<typeof getCinematicPreviewFilm>;
   createFilm?: {
     id: string; title: string; eyebrow: string; body: string; video: string; poster: string; metadata: string; audio: boolean;
@@ -99,7 +106,8 @@ function assertShotBreakdown(
 
 /** Stills retain their image-model attribution; they never enter the video gallery/schema. */
 export function buildCinematicPresentation(content: ModelCinematicContent | null, examples: ModelExamplesContent,
-  editorialImages: ModelEditorialImage[], locale: AppLocale, registeredMedia?: CinematicVideoMedia): CinematicPresentation | null {
+  editorialImages: ModelEditorialImage[], locale: AppLocale, registeredMedia?: CinematicVideoMedia,
+  publicGallery: readonly ExampleGalleryVideo[] = []): CinematicPresentation | null {
   if (!content) return null;
   if (!examples.cinematic) throw new Error('Missing exact-locale cinematic examples');
   if (content.modelSlug === KLING_IMAGE_V4_ID && editorialImages.some(image => image.illustrative || image.engineId !== KLING_IMAGE_V4_ID)) {
@@ -187,7 +195,8 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
     original: magiIllustration.original, display: magiIllustration.original, metadataLabel: content.caption,
     illustrative: true, promptLanguage: 'en',
   } : undefined;
-  const hero = assets.find(asset => asset.id === content.heroAssetId) ?? illustration;
+  const reviewedFilms = illustration ? getMagi2Films(locale, publicGallery) : undefined;
+  const hero = assets.find(asset => asset.id === content.heroAssetId) ?? reviewedFilms?.hero ?? illustration;
   const { imageBriefs: briefCopy, imageGallery: imageGalleryCopy, panels: authoredPanels } = examples.cinematic;
   if (media && activeReview) {
     for (const asset of activeReview.assets) {
@@ -355,8 +364,10 @@ export function buildCinematicPresentation(content: ModelCinematicContent | null
   }
   const presentedMedia = media?.editorialReview ? { ...media, editorialReview: undefined } : media;
   return {
-    locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale), workspacePreview, draftVisual,
+    locale, content, capabilities: buildCinematicCapabilities(content.capabilities, content.modelSlug, locale, publicGallery), workspacePreview, draftVisual,
     examples: { ...examples.cinematic, panels, gallery, createBreakdown: createBreakdown?.copy }, assets, hero, previewFilm, createFilm,
+    galleryCover: illustration && gallery ? getExampleModelLanding(locale, 'magi')?.cover : undefined,
+    heroDisplay: reviewedFilms?.heroDisplay, promptFilm: reviewedFilms?.promptFilm,
     createBreakdown, imageBriefs, imageGallery, media: presentedMedia, ui: { ...ui[locale], ...creationUi[locale] },
     assistantHref: assistantEntry.pathname + assistantEntry.search,
   };

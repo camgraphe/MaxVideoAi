@@ -38,20 +38,20 @@
     "safety": "Recommendation only; no sitemap, robots, canonical, or noindex change is applied."
   },
   "summary": {
-    "publishedSlugs": 325,
-    "totalUrls": 975,
+    "publishedSlugs": 329,
+    "totalUrls": 987,
     "withGscRows": 639,
-    "withoutGscRows": 336,
+    "withoutGscRows": 348,
     "withClicks": 144,
     "gscRowsOutsidePublishedSet": 21,
     "gscRowsOutsidePublishedSetWithClicks": 2,
     "byLocale": {
-      "en": 325,
-      "fr": 325,
-      "es": 325
+      "en": 329,
+      "fr": 329,
+      "es": 329
     },
     "byClassification": {
-      "keep": 392,
+      "keep": 404,
       "enrich": 28,
       "review": 342,
       "noindex_candidate": 213
@@ -510,6 +510,27 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/ai-video-engines/happy-horse-1-1-vs-happywan",
+      "locale": "en",
+      "slug": "happy-horse-1-1-vs-happywan",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/ai-video-engines/happy-horse-1-1-vs-kling-3-pro",
       "locale": "en",
       "slug": "happy-horse-1-1-vs-kling-3-pro",
@@ -706,6 +727,48 @@
       "url": "https://maxvideoai.com/ai-video-engines/happywan-vs-happywan-prime",
       "locale": "en",
       "slug": "happywan-vs-happywan-prime",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/happywan-vs-kling-v4",
+      "locale": "en",
+      "slug": "happywan-vs-kling-v4",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "related_graph"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/ai-video-engines/happywan-vs-magi-2",
+      "locale": "en",
+      "slug": "happywan-vs-magi-2",
       "clicks": 0,
       "impressions": 0,
       "ctr": 0,
@@ -5054,6 +5117,28 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/ai-video-engines/magi-2-vs-seedance-2-5",
+      "locale": "en",
+      "slug": "magi-2-vs-seedance-2-5",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override",
+        "english_strategic_surface"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/ai-video-engines/minimax-h3-max-vs-seedance-2-5",
       "locale": "en",
       "slug": "minimax-h3-max-vs-seedance-2-5",
@@ -7146,6 +7231,26 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/fr/comparatif/happy-horse-1-1-vs-happywan",
+      "locale": "fr",
+      "slug": "happy-horse-1-1-vs-happywan",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/fr/comparatif/happy-horse-1-1-vs-kling-3-pro",
       "locale": "fr",
       "slug": "happy-horse-1-1-vs-kling-3-pro",
@@ -7332,6 +7437,46 @@
       "url": "https://maxvideoai.com/fr/comparatif/happywan-vs-happywan-prime",
       "locale": "fr",
       "slug": "happywan-vs-happywan-prime",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/happywan-vs-kling-v4",
+      "locale": "fr",
+      "slug": "happywan-vs-kling-v4",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "related_graph"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/fr/comparatif/happywan-vs-magi-2",
+      "locale": "fr",
+      "slug": "happywan-vs-magi-2",
       "clicks": 0,
       "impressions": 0,
       "ctr": 0,
@@ -11455,6 +11600,27 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/fr/comparatif/magi-2-vs-seedance-2-5",
+      "locale": "fr",
+      "slug": "magi-2-vs-seedance-2-5",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/fr/comparatif/minimax-h3-max-vs-seedance-2-5",
       "locale": "fr",
       "slug": "minimax-h3-max-vs-seedance-2-5",
@@ -13462,6 +13628,26 @@
       ]
     },
     {
+      "url": "https://maxvideoai.com/es/comparativa/happy-horse-1-1-vs-happywan",
+      "locale": "es",
+      "slug": "happy-horse-1-1-vs-happywan",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
       "url": "https://maxvideoai.com/es/comparativa/happy-horse-1-1-vs-kling-3-pro",
       "locale": "es",
       "slug": "happy-horse-1-1-vs-kling-3-pro",
@@ -13651,6 +13837,46 @@
       "url": "https://maxvideoai.com/es/comparativa/happywan-vs-happywan-prime",
       "locale": "es",
       "slug": "happywan-vs-happywan-prime",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/happywan-vs-kling-v4",
+      "locale": "es",
+      "slug": "happywan-vs-kling-v4",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "related_graph"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/happywan-vs-magi-2",
+      "locale": "es",
+      "slug": "happywan-vs-magi-2",
       "clicks": 0,
       "impressions": 0,
       "ctr": 0,
@@ -17891,6 +18117,27 @@
         "popular",
         "related_graph",
         "use_case_bucket"
+      ],
+      "classification": "keep",
+      "rationale": [
+        "localized_editorial_override"
+      ]
+    },
+    {
+      "url": "https://maxvideoai.com/es/comparativa/magi-2-vs-seedance-2-5",
+      "locale": "es",
+      "slug": "magi-2-vs-seedance-2-5",
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0,
+      "hasGscRow": false,
+      "gscSourceUrls": [],
+      "hasLocalizedOverride": true,
+      "strategicSignals": [
+        "popular",
+        "related_graph",
+        "scoreboard"
       ],
       "classification": "keep",
       "rationale": [

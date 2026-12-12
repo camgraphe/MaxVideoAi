@@ -34,8 +34,8 @@ export function CompareDetailHero({
   const copy = getCompareEditorialCopy(activeLocale);
   const leftName = formatEngineName(left);
   const rightName = formatEngineName(right);
-  const referencePrice = activeLocale === 'en' && pageOverride?.showReferencePrice
-    ? formatCompareReferencePrice({ name: leftName, pricing: pricing.left }, { name: rightName, pricing: pricing.right })
+  const referencePrice = pageOverride?.showReferencePrice
+    ? formatCompareReferencePrice({ name: leftName, pricing: pricing.left }, { name: rightName, pricing: pricing.right }, activeLocale)
     : null;
   return (
     <>

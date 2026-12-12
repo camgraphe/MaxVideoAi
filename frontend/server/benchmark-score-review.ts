@@ -1,14 +1,31 @@
 import path from 'node:path';
-import { promises as fs } from 'node:fs';
+import { readFile } from 'node:fs';
 import { getBenchmarkScoreReviewCopy, type BenchmarkScoreReview } from '@/lib/benchmark-score-review';
 import { getPublicEvidenceUrl } from '@/lib/seo/public-evidence-url';
 import type { AppLocale } from '@/i18n/locales';
+import { hasEditorialOverall } from '@/lib/benchmark-overall';
 
 export type BenchmarkScoreReviewMetadata = {
   reviewStatus?: string;
+  editorialOverall?: number;
   evidenceFile?: string;
   reviewSourceUrl?: string;
 };
+
+// Server component development traces can include values of awaited promises.
+// Only the public text may leave this reader, including in those traces.
+function readDisclosure(filename: string): Promise<Partial<Record<AppLocale, string>>> {
+  return new Promise((resolve, reject) => {
+    readFile(filename, 'utf8', (error, raw) => {
+      if (error) return reject(error);
+      try {
+        resolve(JSON.parse(raw).publicCopy ?? {});
+      } catch (parseError) {
+        reject(parseError);
+      }
+    });
+  });
+}
 
 export async function loadBenchmarkScoreReview(metadata: BenchmarkScoreReviewMetadata): Promise<BenchmarkScoreReview | null> {
   if (metadata.reviewStatus !== 'editorial-estimated') return null;
@@ -16,8 +33,7 @@ export async function loadBenchmarkScoreReview(metadata: BenchmarkScoreReviewMet
   if (metadata.evidenceFile && /^[a-z0-9][a-z0-9.-]*\.json$/.test(metadata.evidenceFile)) {
     for (const base of [process.cwd(), path.join(process.cwd(), '..')]) {
       try {
-        const evidence = JSON.parse(await fs.readFile(path.join(base, 'data', 'benchmarks', metadata.evidenceFile), 'utf8')) as { publicCopy?: Partial<Record<AppLocale, string>> };
-        publicCopy = evidence.publicCopy ?? {};
+        publicCopy = await readDisclosure(path.join(base, 'data', 'benchmarks', metadata.evidenceFile));
         break;
       } catch {
         // Preserve an explicit estimate disclosure even when evidence is unavailable.
@@ -29,5 +45,10 @@ export async function loadBenchmarkScoreReview(metadata: BenchmarkScoreReviewMet
     typeof publicCopy[locale] === 'string' && publicCopy[locale].trim() ? publicCopy[locale] : getBenchmarkScoreReviewCopy(locale).fallback,
   ])) as Record<AppLocale, string>;
   const sourceUrl = getPublicEvidenceUrl(metadata.reviewSourceUrl);
-  return { status: 'editorial-estimated', disclosure, sourceUrl: sourceUrl && new URL(sourceUrl).protocol === 'https:' ? sourceUrl : null };
+  return {
+    status: 'editorial-estimated',
+    ...(hasEditorialOverall(metadata) ? { assigned: true } : {}),
+    disclosure,
+    sourceUrl: sourceUrl && new URL(sourceUrl).protocol === 'https:' ? sourceUrl : null,
+  };
 }

@@ -45,6 +45,7 @@ test('guidance exposes exactly the reviewed engine records without pricing data'
     'kling-v4-flash',
     'ltx-2-5-fast',
     'ltx-2-5-pro',
+    'magi-2',
     'minimax-h3',
     'minimax-h3-max',
     'nano-banana-3',
@@ -66,6 +67,7 @@ test('guidance exposes exactly the reviewed engine records without pricing data'
   }
   assert.equal(getAgentModelGuidance('seedance-2-5')?.bestFor.includes('product_video'), false);
   assert.equal(getAgentModelGuidance('ltx-2-5-fast')?.bestFor.includes('native_audio'), true);
+  assert.ok(getAgentModelGuidance('magi-2')?.bestFor.includes('source_edit'));
   assert.equal(getAgentModelGuidance('unknown-model'), null);
 });
 

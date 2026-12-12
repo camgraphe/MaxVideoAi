@@ -11,6 +11,7 @@ export const CURRENT_MODEL_CATALOG_PRIORITY = [
   'seedance-2-5',
   'minimax-h3',
   'kling-v4',
+  'magi-2',
   'happywan',
   'ltx-2-5-pro',
   'ltx-2-5-fast',

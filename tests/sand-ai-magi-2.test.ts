@@ -6,6 +6,9 @@ import { MAGI_2_ID, MAGI_2_MODES, MAGI_2_RESOLUTION } from '../frontend/lib/magi
 import { getFalEngineById } from '../frontend/src/config/falEngines';
 import { loadCustomerTariffQuoteState } from '../frontend/server/pricing/customer-tariff-store';
 import { computeCanonicalBillingSnapshot } from '../frontend/server/pricing/quote-billing';
+import { magi2CustomerTariffs } from '../frontend/config/magi-2-customer-tariffs';
+import { customerEngineCatalogEntry } from '../frontend/src/lib/customer-engine-catalog';
+import { quotePublicModelScenario } from '../frontend/server/pricing/quote-public-model-scenario';
 import type { QueryExecutor } from '../frontend/src/lib/db';
 import { getExampleModelLanding } from '../frontend/lib/examples/modelLanding';
 import { buildSandAiPayload, getSandAiAdapter, SandAiError } from '../frontend/src/server/video-providers/sand-ai';
@@ -15,6 +18,8 @@ import { parseModelDecisionContent } from '../frontend/app/(localized)/[locale]/
 import { parseModelExamplesContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-content';
 import { parseModelCinematicContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-content';
 import { parseModelPromptingContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prompting-content';
+import { buildCinematicPresentation, type CinematicPresentation } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-data';
+import { buildModelPromptingViewModel } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prompting-view-model';
 import { buildCinematicCapabilities } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-capabilities';
 import { getCinematicIllustration } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-illustrations';
 import magiIllustration from '../frontend/config/model-cinematic-magi-illustration.json';
@@ -30,7 +35,7 @@ const audio = 'https://test.example/bell.wav';
 const leadingId = '9007199254740991';
 const secondId = '9007199254740992';
 
-test('MAGI-2 quotes the selected text, image, frame-pair and reference trials at cost on protected Preview', async (t) => {
+test('MAGI-2 uses the reviewed customer prices for all 135 selectors, even with the historical preview flag', async (t) => {
   const keys = ['NODE_ENV', 'VERCEL_ENV', 'SAND_AI_PREVIEW_SMOKE_TARIFF'];
   const originalValues = keys.map((key) => process.env[key]);
   t.after(() => {
@@ -44,7 +49,7 @@ test('MAGI-2 quotes the selected text, image, frame-pair and reference trials at
   process.env.NODE_ENV = 'production';
   process.env.VERCEL_ENV = 'preview';
   process.env.SAND_AI_PREVIEW_SMOKE_TARIFF = '1';
-  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-11T12:00:00Z') });
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-12T12:00:00Z') });
 
   const executor: QueryExecutor = {
     async query<T>(sql: string): Promise<T[]> {
@@ -53,43 +58,46 @@ test('MAGI-2 quotes the selected text, image, frame-pair and reference trials at
     },
   };
   const engine = getFalEngineById(MAGI_2_ID)!.engine;
-  const trials = [
-    ['t2v', 4, 32], ['t2v', 8, 64], ['t2v', 12, 96], ['t2v', 21, 168],
-    ['i2v', 12, 96], ['fl2v', 6, 48], ['ref2v', 30, 240], ['v2v', 12, 96],
-  ] as const;
-  for (const [mode, durationSec, cents] of trials) {
-    const quote = await computeCanonicalBillingSnapshot({
-      engine, mode, resolution: MAGI_2_RESOLUTION, aspectRatio: '16:9', durationSec, hasVideoInput: mode === 'v2v',
-    }, {
-      pricingPolicy: { loadOverrides: async () => ({ status: 'loaded', rules: [] }) },
-      loadCustomerTariffQuoteState: (selector) => loadCustomerTariffQuoteState(selector, executor),
-    });
-    assert.equal(quote.totalCents, cents);
-    assert.equal(quote.vendorShareCents, cents);
+  assert.equal(new Set(magi2CustomerTariffs.map(cell => cell.id)).size, 135);
+  const publicEngine = customerEngineCatalogEntry(engine);
+  assert.equal(publicEngine.provider, 'MAGI');
+  assert.doesNotMatch(JSON.stringify(publicEngine), /sand[. _-]?ai|providerMeta|perSecondCents|vendorShare|marginPercent/i);
+  const settings = { resolution: MAGI_2_RESOLUTION, aspectRatio: '16:9', engine };
+  const quote = (mode: typeof MAGI_2_MODES[number], durationSec: number) => computeCanonicalBillingSnapshot({
+    ...settings, mode, durationSec, audio: true, hasVideoInput: mode === 'v2v',
+  }, {
+    pricingPolicy: { loadOverrides: async () => ({ status: 'loaded', rules: [] }) },
+    loadCustomerTariffQuoteState: selector => loadCustomerTariffQuoteState(selector, executor),
+  });
+  const expected = [52, 64, 77, 90, 103, 116, 128, 141, 154, 167, 180, 192, 205, 218, 231, 244, 256, 269, 282, 295, 308, 320, 333, 346, 359, 372, 384];
+  for (const mode of MAGI_2_MODES) {
+    for (const [index, cents] of expected.entries()) {
+      const seconds = 4 + index;
+      const snapshot = await quote(mode, seconds);
+      assert.equal(snapshot.totalCents, cents, mode + ' ' + seconds);
+      assert.equal(snapshot.vendorShareCents, seconds * 8);
+    }
   }
-
-  const selector = { engineId: MAGI_2_ID, mode: 't2v', resolution: MAGI_2_RESOLUTION, durationSec: '4' };
-  const assertNoTariff = async (selected: typeof selector) => {
-    const state = await loadCustomerTariffQuoteState(selected, executor);
+  process.env.VERCEL_ENV = 'production';
+  delete process.env.SAND_AI_PREVIEW_SMOKE_TARIFF;
+  assert.equal((await quote('t2v', 12)).totalCents, 154);
+  for (const [seconds, cents] of [[4, 52], [5, 64], [12, 154], [30, 384]]) {
+    for (const audio of [true, false]) {
+      const current = await quotePublicModelScenario({
+        modelId: MAGI_2_ID, mode: 't2v', resolution: MAGI_2_RESOLUTION, aspectRatio: '16:9', durationSec: seconds, audio,
+      }, scenario => computeCanonicalBillingSnapshot(scenario.context, {
+        pricingPolicy: { loadOverrides: async () => ({ status: 'loaded', rules: [] }) },
+        loadCustomerTariffQuoteState: selector => loadCustomerTariffQuoteState(selector, executor),
+      }));
+      assert.equal(current.status, 'exact');
+      assert.equal(current.amountCents, cents);
+    }
+  }
+  for (const durationSec of ['3', '4.5', '31']) {
+    const state = await loadCustomerTariffQuoteState({ engineId: MAGI_2_ID, mode: 't2v',
+      resolution: MAGI_2_RESOLUTION, durationSec }, executor);
     assert.ok(state.status === 'loaded' && state.active);
     assert.deepEqual(state.versionedCells, []);
-    assert.deepEqual(state.databaseCells, []);
-  };
-  await assertNoTariff({ ...selector, durationSec: '5' });
-  await assertNoTariff({ ...selector, durationSec: '20' });
-  await assertNoTariff({ ...selector, mode: 'i2v' });
-  await assertNoTariff({ ...selector, durationSec: '11' });
-  await assertNoTariff({ ...selector, mode: 'v2v', durationSec: '13' });
-  await assertNoTariff({ ...selector, mode: 'ref2v', durationSec: '29' });
-  await assertNoTariff({ ...selector, mode: 'fl2v', durationSec: '5' });
-  process.env.VERCEL_ENV = 'production';
-  for (const [mode, durationSec] of trials) {
-    await assertNoTariff({ ...selector, mode, durationSec: String(durationSec) });
-  }
-  process.env.VERCEL_ENV = 'preview';
-  delete process.env.SAND_AI_PREVIEW_SMOKE_TARIFF;
-  for (const [mode, durationSec] of trials) {
-    await assertNoTariff({ ...selector, mode, durationSec: String(durationSec) });
   }
 });
 
@@ -158,7 +166,7 @@ test('polling preserves accepted identity and treats a successful task with no l
   await assert.rejects(() => mismatch.poll({ providerJobId: leadingId, engineId: MAGI_2_ID }), /MAGI_STATUS_ID_MISMATCH/);
 });
 
-test('MAGI has exact-locale template copy, complete capability actions and distinct illustrated assets', () => {
+test('MAGI groups first and last frames in one panel while covering every mode in each locale', () => {
   const locales = ['en', 'fr', 'es'] as const;
   const illustrationDigests = new Set([magiIllustration.original.sha256,
     createHash('sha256').update(readFileSync('frontend/public'+magiIllustration.familyCover.url)).digest('hex')]);
@@ -176,8 +184,10 @@ test('MAGI has exact-locale template copy, complete capability actions and disti
     const cinematic = parseModelCinematicContent(content.cinematic, MAGI_2_ID);
     const prompting = parseModelPromptingContent(content.prompting, MAGI_2_ID, locale);
     const capabilities = buildCinematicCapabilities(cinematic?.capabilities, MAGI_2_ID, locale)!;
-    assert.deepEqual(capabilities.items.map(item => item.actions[0].mode), [...MAGI_2_MODES]);
-    assert.deepEqual(capabilities.items.map(item => item.visual?.images.length), [1, 2, 2, 3, 2]);
+    assert.deepEqual(capabilities.items.map(item => item.id), ['create', 'frames', 'references', 'modify']);
+    assert.deepEqual(capabilities.items.map(item => item.actions.map(action => action.mode)),
+      [['t2v'], ['fl2v', 'i2v'], ['ref2v'], ['v2v']]);
+    assert.deepEqual(capabilities.items.map(item => item.visual?.images.length), [1, 2, 3, 2]);
     assert.ok(capabilities.items.every(item => item.visual?.illustration?.credit && !item.visual.video && !item.demonstration));
     assert.deepEqual(capabilities.items.find(item => item.id === 'frames')?.visual?.images,
       [magiIllustration.scenes['magi-frames-greenhouse-start'].url, magiIllustration.scenes['magi-frames-greenhouse-end'].url]);
@@ -190,4 +200,51 @@ test('MAGI has exact-locale template copy, complete capability actions and disti
     assert.equal(decision.hero.secondaryCta.href.split('/').at(-1), 'magi');
     assert.equal(examples.fallbackItems, null);
   }
+});
+
+test('MAGI workshop keeps its verified prompt and shot notes together, with an illustrated fallback', () => {
+  const prompts = new Set<string>();
+  const titles = new Set<string>();
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const raw = JSON.parse(readFileSync(`content/models/${locale}/magi-2.json`, 'utf8'));
+    const examples = parseModelExamplesContent(raw.examples, MAGI_2_ID, locale);
+    const content = parseModelPromptingContent(raw.prompting, MAGI_2_ID, locale);
+    const presentation = buildCinematicPresentation(parseModelCinematicContent(raw.cinematic, MAGI_2_ID), examples, [], locale)!;
+    const review = content.reviewedFilm!;
+    prompts.add(review.prompt);
+    titles.add(review.title);
+    assert.equal(review.recipe.factors.length, 4);
+    assert.equal(presentation.galleryCover?.src, magiIllustration.familyCover.url);
+    assert.notEqual(presentation.galleryCover?.src, presentation.hero?.display.url);
+    assert.equal(presentation.promptFilm, undefined);
+    assert.equal(new Set(raw.faqs.map((item: { question: string }) => item.question)).size, 6);
+    const citations = [content.section.guide, presentation.content.providerCapabilities?.source, ...presentation.content.scorecard!.citations];
+    assert.equal(new Set(citations.map(link => new URL(link!.href).hostname)).size, 3);
+    assert.doesNotMatch(JSON.stringify([raw, getExampleModelLanding(locale, 'magi')]),
+      /sand[. _-]?ai|\bark\b|\b1[.,]6\s*[x×]|\$0\.08/i);
+    const poster = { url: '/test/atelier.webp', width: 1280, height: 720, sha256: 'a'.repeat(64) };
+    const film = {
+      id: 'atelier', engineId: MAGI_2_ID, prompt: review.prompt, original: poster, display: poster,
+      video: { src: '/test/atelier.mp4', poster: poster.url, width: 1920, height: 1080, durationSeconds: 12.24, audio: true },
+      chapters: [{ seconds: 0, imageUrl: '/test/first.webp', timeLabel: '0 s' }],
+    };
+    const view = (promptFilm?: CinematicPresentation['promptFilm']) => buildModelPromptingViewModel({
+      content, locale, cinematic: { ...presentation, promptFilm }, engineId: MAGI_2_ID, modelSlug: MAGI_2_ID,
+      appGenerationEnabled: true, imageAnchorId: 'prompting', isVideoEngine: true, isImageEngine: false,
+      supportsNativeAudio: true, demoMedia: null, demoPromptSource: 'editorial', defaultDemoPromptSource: 'editorial',
+      defaultDemoPresentation: { audioBadgeLabel: '', altContext: '' }, referenceWorkflows: [],
+    });
+    const paired = view(film);
+    assert.equal(paired.promptFilm?.title, review.title);
+    assert.equal(paired.promptFilm?.chapters?.[0].caption, review.recipe.factors[0].title);
+    assert.deepEqual(paired.recipe, review.recipe);
+    for (const input of [undefined, { ...film, prompt: 'A different film' }, { ...film, engineId: 'other' }]) {
+      const fallback = view(input);
+      assert.equal(fallback.promptFilm, undefined);
+      assert.ok(fallback.demo?.illustration?.credit);
+      assert.deepEqual(fallback.recipe, content.recipe);
+    }
+  }
+  assert.equal(prompts.size, 1);
+  assert.equal(titles.size, 3);
 });

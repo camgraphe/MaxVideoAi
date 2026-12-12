@@ -36,6 +36,15 @@ const heroSchema = z.object({
     source: z.object({ label: text, href: z.string().url() }).strict(),
   }).strict().optional(),
   benchmarkSource: z.object({ label: text, href: z.string().url() }).strict().optional(),
+  scorecard: z.object({
+    navLabel: text,
+    title: text,
+    observations: text,
+    rankingLabel: text,
+    citations: z.array(z.object({
+      label: text, href: z.string().url().startsWith('https://'), finding: text,
+    }).strict()).min(1).max(3),
+  }).strict().optional(),
   alternatives: z.object({
     title: text,
     models: z.array(z.object({ slug: id, reason: text }).strict()).min(1).max(3),

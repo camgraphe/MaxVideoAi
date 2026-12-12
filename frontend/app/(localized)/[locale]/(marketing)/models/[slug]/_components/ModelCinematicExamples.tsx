@@ -24,11 +24,15 @@ export function ModelCinematicExamples({ presentation, viewModel, hasRenderedVid
   const familyGallery = familyExamples.length > 0 ? examples.gallery : undefined;
   const preview = gallery && !familyGallery ? assets.find(asset => asset.id === gallery.previewAssetId) : undefined;
   const emptyGallery = gallery && !familyGallery && (preview || !gallery.previewLabel) ? gallery : undefined;
+  // Family artwork is only a way into the collection, never a generated video or gallery item.
+  const cover = !preview && emptyGallery ? presentation.galleryCover : undefined;
   const showGallery = Boolean(familyGallery) || (hasRenderedVideos && (galleryItems.length > 0 || !emptyGallery));
   const proofPanels = galleryOnly ? [] : examples.panels.filter(panel => !panel.placement || panel.placement === 'examples');
   return <section id={sectionId ?? (galleryOnly ? 'rendered-examples' : 'examples')} className="cinema-examples" aria-label={examples.title ?? viewModel.section.title}>
     {viewModel.anchorId !== 'examples' && viewModel.anchorId !== 'rendered-examples' ? <span id={viewModel.anchorId} /> : null}
-    {emptyGallery ? <div className={`cinema-gallery-bridge${preview ? '' : ' cinema-gallery-bridge--text'}`}><div className="cinema-wrap cinema-gallery-bridge-inner">
+    {emptyGallery ? <div className={`cinema-gallery-bridge${preview || cover ? '' : ' cinema-gallery-bridge--text'}`}><div className="cinema-wrap cinema-gallery-bridge-inner">
+      {cover ? <figure><Image src={cover.src} width={cover.width} height={cover.height} alt={cover.alt}
+        sizes="(min-width: 768px) 200px, 35vw" loading="lazy" /><figcaption>{cover.caption}</figcaption></figure> : null}
       {preview ? <figure><Image src={preview.display.url} width={preview.display.width} height={preview.display.height} alt={preview.title}
         sizes="(min-width: 768px) 200px, 35vw" loading="lazy" unoptimized={isCinematicPreviewMediaUrl(preview.display.url)} /><figcaption>{emptyGallery.previewLabel}</figcaption></figure> : null}
       <div><p className="cinema-eyebrow">{emptyGallery.navLabel}</p><h2>{emptyGallery.title}</h2><p>{emptyGallery.intro}</p>

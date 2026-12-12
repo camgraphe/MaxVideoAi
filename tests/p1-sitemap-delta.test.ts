@@ -14,17 +14,17 @@ const modelPaths = modelRoster
   .map(({ modelSlug }) => `/models/${modelSlug}`);
 const dynamicPaths = new Set([...modelPaths, ...comparisonPaths]);
 
-test('P1 and subsequent candidates add 39 English routes while retaining the historical inventory', () => {
-  assert.equal(modelPaths.length - fixture.publishedModelCount, 18);
-  assert.equal(comparisonPaths.length - fixture.publishedComparisonCount, 21);
-  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 39);
+test('P1 and subsequent candidates add 42 English routes while retaining the historical inventory', () => {
+  assert.equal(modelPaths.length - fixture.publishedModelCount, 19);
+  assert.equal(comparisonPaths.length - fixture.publishedComparisonCount, 23);
+  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 42);
 
   const localizedLocCount = modelPaths.length * 3 + getHubComparisonSlugsForSitemap().reduce(
     (total, slug) => total + getIndexableComparisonLocales(slug).length,
     0,
   );
-  // Nano Banana 3 adds one model page per locale.
-  assert.equal(localizedLocCount - fixture.localizedLocCount, 38 - 82 + 3 + 6 + 15 + 3 + 6 + 21 + 3 + 15 + 3);
+  // MAGI-2 adds one model page and two comparison pages in all three locales.
+  assert.equal(localizedLocCount - fixture.localizedLocCount, 38 - 82 + 3 + 6 + 15 + 3 + 6 + 21 + 3 + 15 + 3 + 9);
   const v4 = modelRoster.find(model => model.modelSlug === 'kling-v4');
   assert.ok(v4);
   assert.deepEqual(v4.surfaces.modelPage, { indexable: true, includeInSitemap: true });
@@ -39,6 +39,9 @@ test('P1 and subsequent candidates add 39 English routes while retaining the his
   assert.equal(dynamicPaths.has('/models/nano-banana-2-1'), true);
   for (const path of fixture.expectedNewEnglishPaths) assert.equal(dynamicPaths.has(path), true, path);
   for (const path of [
+    '/models/magi-2',
+    '/ai-video-engines/magi-2-vs-seedance-2-5',
+    '/ai-video-engines/happywan-vs-magi-2',
     '/models/seedream-5-5',
     '/models/seedream-5-0-flash',
     '/models/flux-3-max',
@@ -63,9 +66,8 @@ test('P1 and subsequent candidates add 39 English routes while retaining the his
 
 test('aliases, previews and excluded products add no sitemap route', () => {
   const magi = modelRoster.find(model => model.modelSlug === 'magi-2');
-  assert.deepEqual(magi?.surfaces.modelPage, { indexable: false, includeInSitemap: false });
+  assert.deepEqual(magi?.surfaces.modelPage, { indexable: true, includeInSitemap: true });
   for (const path of [
-    '/models/magi-2',
     '/models/gemini-omni-flash-1-1',
     '/models/gemini-omni-1-1-flash',
     '/models/gemini-omni-flash-1-0',

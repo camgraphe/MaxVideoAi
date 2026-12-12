@@ -16,7 +16,7 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
   presentation: CinematicPresentation; decision: ModelDecisionData; examplesAnchor?: '#examples' | '#capabilities';
 }) {
   const { content, hero } = presentation;
-  const display = hero ? resolveCinematicHeroDisplay(hero) : undefined;
+  const display = presentation.heroDisplay ?? (hero && resolveCinematicHeroDisplay(hero));
   const isVideo = content.variant === 'video';
   const soundHref = isVideo && hero?.video?.audio ? hero.originalVideoHref : undefined;
   const variants = presentation.createFilm || presentation.examples.showModesInExamples
@@ -30,7 +30,7 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
   const art = hero && display ? <div className="cinema-hero-art"><picture>
       <source media="(max-width: 767px)" type="image/avif" srcSet={display.mobile} sizes={mobileSizes} />
       <source media="(min-width: 768px)" type="image/avif" srcSet={display.desktop} sizes={desktopSizes} />
-      <Image src={hero.display.url} width={hero.display.width} height={hero.display.height} alt={hero.title}
+      <Image src={hero.display.url} width={hero.display.width} height={hero.display.height} alt={hero.title} unoptimized={Boolean(presentation.heroDisplay)}
         loading="eager" fetchPriority="high" sizes={`(max-width: 767px) 100vw, ${desktopSizes}`} className="cinema-hero-image" />
     </picture></div> : null;
   return <section id="top" className={`cinema-hero cinema-hero--${content.variant} cinema-hero--with-overview${display ? '' : ' cinema-hero--briefs'}${framed ? ' cinema-hero--framed' : ''}${copyFirst ? ' cinema-hero--copy-first' : ''}`} aria-labelledby="cinema-model-title">

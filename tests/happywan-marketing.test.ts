@@ -579,7 +579,7 @@ test('one HappyWan gallery owns both variants and leads with the localized Seeda
 
 test('the Models menu links to the default Alibaba variant and preserves its primary inventory', () => {
   assert.equal(MARKETING_NAV_MODELS.length, 14);
-  const happywan = MARKETING_NAV_MODELS[0];
+  const happywan = MARKETING_NAV_MODELS[1];
   assert.equal(happywan?.key, 'happywan');
   assert.equal(happywan?.brandId, 'alibaba');
   assert.deepEqual(happywan?.href, { pathname: '/models/[slug]', params: { slug: 'happywan' } });

@@ -76,6 +76,10 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
               {resolution && <span>{resolution}</span>}
               <span>{detail.hasAudio ? <Volume2 size={14}/> : <VolumeX size={14}/>} {detail.hasAudio ? copy.audio : copy.silent}</span>
             </p>
+            {detail.inputPrice && <p className={styles.recorded}>
+              <span>{copy.currentPrice}</span><strong>{price(detail.inputPrice.amountCents, detail.inputPrice.currency)}</strong>
+              <span>{copy.priceNote}</span>
+            </p>}
             {originalModel && <p className={styles.recorded}>
               <span>{copy.currentPrice} · {copy.priceBasis}</span><strong>{price(originalModel.amountCents, originalModel.currency)}</strong>
               <span>{originalModel.settings.durationSec} s · {originalModel.settings.resolution} · {originalModel.settings.aspectRatio} · {originalModel.settings.audio ? copy.audio : copy.silent}</span>
@@ -122,7 +126,7 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
         })}</div></section>}
         {!detail.privatePreview && <VideoWatchShare watchUrl={new URL(detail.watchHref, SITE_ORIGIN).toString()} locale={locale}/>}
       </aside>
-      <section className={styles.comparison} aria-labelledby="example-reader-comparison-title">
+      {!detail.inputPrice && <section className={styles.comparison} aria-labelledby="example-reader-comparison-title">
         <div className={styles.comparisonHeading}>
           <SectionHeading id="example-reader-comparison-title">{copy.compare}</SectionHeading>
           {detail.quotes.length > 0 && <>
@@ -146,7 +150,7 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
           <a className={styles.quoteCta} href={quote.href} aria-label={`${copy.use} · ${quote.label}`} data-analytics-event={detail.privatePreview ? undefined : 'cta_click'} data-analytics-cta-name="compare_example_model" data-analytics-cta-location="example_reader"><span className={styles.ctaFull}>{copy.use}</span><span className={styles.ctaCompact}>{copy.useShort}</span><ArrowUpRight size={15}/></a>
         </article>)}</div> : <p className={styles.note}>{copy.unavailable}</p>}
         {detail.quotes.length > 0 && <p className={styles.footnote}>{copy.textOnly} {copy.priceNote}</p>}
-      </section>
+      </section>}
     </div>
     <ExampleReaderContext context={detail.context} detail={detail} locale={locale}/>
   </>;

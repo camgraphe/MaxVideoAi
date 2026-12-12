@@ -36,7 +36,7 @@ export function buildSandAiSubmitInput(params: Pick<GenerateProviderSubmissionPa
   };
 }
 
-const pendingReview = 'Sand AI did not confirm the submission. Check this render in Activity before attempting a new one.';
+const pendingReview = 'We could not confirm the MAGI-2 submission. Check this render in Activity before attempting a new one.';
 const active = ['pending', 'queued', 'running', 'processing', 'in_progress'];
 
 export async function submitSandAiGenerateTask(params: GenerateProviderSubmissionParams): Promise<GenerateProviderSubmissionResult> {
@@ -84,7 +84,7 @@ export async function submitSandAiGenerateTask(params: GenerateProviderSubmissio
     }
 
     const inputRejected = failure.status === 400 && !['InsufficientBalance', 'InvalidEndpointOrModel.NotFound'].includes(failure.code);
-    const message = inputRejected ? 'Sand AI rejected these inputs. Check the prompt and media for this mode.'
+    const message = inputRejected ? 'MAGI-2 could not use these inputs. Check the prompt and media for this mode.'
       : 'MAGI-2 is temporarily unavailable. Please try again later.';
     const failed = await withWalletFailureSettlement(jobId, {
       engineLabel: params.engineLabel, failureMessage: message, failureOrigin: 'provider_submission_rejected',

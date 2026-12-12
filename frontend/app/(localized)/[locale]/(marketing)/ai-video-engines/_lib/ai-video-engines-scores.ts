@@ -1,28 +1,12 @@
+import { resolvePublishedOverall, type OverallInputs } from '@/lib/benchmark-overall';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { AppLocale } from '@/i18n/locales';
 import { getBenchmarkLaunchScoreDisplay, type BenchmarkLaunchScoreDisplay } from '@/lib/benchmark-launch-reviews';
 
-type EngineScoreRow = {
-  modelSlug?: string;
-  engineId?: string;
-  fidelity?: number | null;
-  motion?: number | null;
-  consistency?: number | null;
-  reviewStatus?: string;
-};
+type EngineScoreRow = OverallInputs & { modelSlug?: string; engineId?: string };
 
 type HubEngineScores = { scores: Map<string, number>; reviews: Record<string, 'editorial-estimated'>; launchScores: BenchmarkLaunchScoreDisplay };
-
-function computeOverallFromScore(score?: EngineScoreRow | null) {
-  if (!score) return null;
-  const values = [score.fidelity, score.motion, score.consistency].filter(
-    (value): value is number => typeof value === 'number'
-  );
-  if (!values.length) return null;
-  const avg = values.reduce((sum, value) => sum + value, 0) / values.length;
-  return Math.round(avg * 10) / 10;
-}
 
 export async function loadHubEngineScoreData(locale: AppLocale = 'en'): Promise<HubEngineScores> {
   // The selector uses only the historical score map for ordering.
@@ -41,7 +25,7 @@ export async function loadHubEngineScoreData(locale: AppLocale = 'en'): Promise<
         const key = entry.modelSlug ?? entry.engineId;
         if (!key) return;
         if (entry.reviewStatus === 'editorial-estimated') reviews[key] = entry.reviewStatus;
-        const overall = computeOverallFromScore(entry);
+        const overall = resolvePublishedOverall(entry);
         if (overall != null) {
           map.set(key, overall);
         }

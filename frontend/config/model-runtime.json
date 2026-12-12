@@ -340,7 +340,7 @@
       "publication": {
         "model": {
           "published": true,
-          "indexable": false
+          "indexable": true
         },
         "examples": {
           "published": true,
@@ -349,20 +349,27 @@
           "familyRank": 0
         },
         "compare": {
-          "published": false,
-          "indexed": false,
-          "suggestedOpponentIds": [],
-          "publishedPairIds": []
+          "published": true,
+          "indexed": true,
+          "suggestedOpponentIds": [
+            "seedance-2-5",
+            "happywan"
+          ],
+          "publishedPairIds": [
+            "seedance-2-5",
+            "happywan"
+          ]
         },
         "app": {
           "published": true,
-          "discoveryRank": 15
+          "discoveryRank": -1,
+          "launchBadge": "new"
         },
         "pricing": {
-          "published": false
+          "published": true
         },
         "sitemap": {
-          "published": false
+          "published": true
         }
       },
       "lifecycle": "current",
@@ -395,6 +402,7 @@
           "indexed": true,
           "suggestedOpponentIds": [
             "seedance-2-5",
+            "magi-2",
             "happywan-prime",
             "wan-3",
             "kling-v4",
@@ -402,6 +410,7 @@
           ],
           "publishedPairIds": [
             "seedance-2-5",
+            "magi-2",
             "happywan-prime",
             "wan-3",
             "kling-v4",
@@ -2463,6 +2472,7 @@
           "indexed": true,
           "suggestedOpponentIds": [
             "happywan",
+            "magi-2",
             "wan-3",
             "minimax-h3-max",
             "seedance-2-0",
@@ -2473,6 +2483,7 @@
           ],
           "publishedPairIds": [
             "happywan",
+            "magi-2",
             "seedance-2-0",
             "kling-3-pro",
             "minimax-h3",

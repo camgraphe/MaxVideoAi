@@ -5,6 +5,7 @@ import type { ModelGalleryCard } from '../frontend/components/marketing/ModelsGa
 import { buildModelsCatalogDecisionData } from '../frontend/app/(localized)/[locale]/(marketing)/models/_lib/models-catalog-decision-data.ts';
 
 const HERO_PICK_IDS = [
+  'magi-2',
   'ltx-2-5-pro',
   'wan-3-prime',
   'grok-imagine-video-1-5',
@@ -25,17 +26,17 @@ const cards = HERO_PICK_IDS.map((id, index) => ({
   overallScore: 9 - index / 10,
 })) as unknown as ModelGalleryCard[];
 
-test('the models catalog features HappyWan while retaining a bounded set of hero picks', () => {
+test('the models catalog features MAGI-2 and HappyWan while retaining a bounded set of hero picks', () => {
   const decision = buildModelsCatalogDecisionData({ activeLocale: 'en', cards });
 
   assert.deepEqual(decision.topPicks.map(({ id }) => id), [
+    'magi-2',
     'ltx-2-5-pro',
     'wan-3-prime',
-    'grok-imagine-video-1-5',
     'flux-3-max',
     'happywan',
   ]);
-  assert.deepEqual(decision.recommendedCards.slice(0, 2).map(({ id }) => id), ['happywan', 'kling-v4']);
+  assert.deepEqual(decision.recommendedCards.slice(0, 3).map(({ id }) => id), ['magi-2', 'happywan', 'kling-v4']);
   assert.deepEqual(
     decision.recommendedCards
       .map(({ id }) => id)

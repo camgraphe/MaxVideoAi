@@ -136,6 +136,11 @@
       "assetId": "video-background-cockpit",
       "url": "https://media.maxvideoai.com/authored/video-background-changer/a1496fc2552f03e3cce7ddef72c161740f010dbbd4afca211fa29193d4eb7078.mp4",
       "sha256": "a1496fc2552f03e3cce7ddef72c161740f010dbbd4afca211fa29193d4eb7078"
+    },
+    {
+      "assetId": "magi-2-vesper-edit",
+      "url": "https://media.maxvideoai.com/editorial/public/model-examples/magi-2/44996979bd190a0546af8b9333586ffdede3507ff81e661538220a4165e5f742.mp4",
+      "sha256": "44996979bd190a0546af8b9333586ffdede3507ff81e661538220a4165e5f742"
     }
   ]
 }

@@ -14,6 +14,7 @@ export type PartnerBrandId =
   | 'black-forest-labs'
   | 'bytedance'
   | 'google'
+  | 'magi'
   | 'alibaba';
 
 type AssetFit = 'contain' | 'cover';
@@ -314,6 +315,23 @@ const PARTNER_BRANDS: PartnerBrand[] = [
       dark: 'Grok compact logo (dark mode)',
     },
     engineIds: ['grok-imagine-video-1-5'],
+  },
+  {
+    id: 'magi',
+    label: 'MAGI',
+    shortText: 'MAGI',
+    policy: allowLogos(undefined, 'Use the three-panel symbol from the MAGI model card for compact slots.'),
+    defaultAvailability: 'available',
+    compactMark: {
+      light: { src: '/brand/partners/magi/magi-mark-light.svg', scale: 0.72 },
+      dark: { src: '/brand/partners/magi/magi-mark-dark.svg', scale: 0.72 },
+    },
+    wordmark: {
+      light: { src: '/brand/partners/magi/magi-wordmark.svg' },
+      dark: { src: '/brand/partners/magi/magi-wordmark.svg' },
+    },
+    alt: { light: 'MAGI', dark: 'MAGI' },
+    engineIds: ['magi-2'],
   },
   {
     id: 'black-forest-labs',

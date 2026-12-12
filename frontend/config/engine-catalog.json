@@ -13594,6 +13594,7 @@
       "compare": {
         "suggestOpponents": [
           "seedance-2-5",
+          "magi-2",
           "happywan-prime",
           "wan-3",
           "kling-v4",
@@ -13601,6 +13602,7 @@
         ],
         "publishedPairs": [
           "seedance-2-5",
+          "magi-2",
           "happywan-prime",
           "wan-3",
           "kling-v4",
@@ -15488,12 +15490,12 @@
     "engineId": "magi-2",
     "modelSlug": "magi-2",
     "marketingName": "MAGI-2",
-    "provider": "Sand AI",
-    "brandId": "sand-ai",
+    "provider": "MAGI",
+    "brandId": "magi",
     "family": "magi",
     "familyExamplesPage": {
-      "stage": "public_noindex",
-      "showInNav": false,
+      "stage": "indexed",
+      "showInNav": true,
       "publishedModelSlugs": [
         "magi-2"
       ],
@@ -15508,32 +15510,39 @@
     "successorSlug": null,
     "surfaces": {
       "modelPage": {
-        "indexable": false,
-        "includeInSitemap": false
+        "indexable": true,
+        "includeInSitemap": true
       },
       "examples": {
         "includeInFamilyResolver": true,
         "includeInFamilyCopy": true
       },
       "compare": {
-        "suggestOpponents": [],
-        "publishedPairs": [],
-        "includeInHub": false
+        "suggestOpponents": [
+          "seedance-2-5",
+          "happywan"
+        ],
+        "publishedPairs": [
+          "seedance-2-5",
+          "happywan"
+        ],
+        "includeInHub": true
       },
       "app": {
         "enabled": true,
-        "discoveryRank": 15
+        "discoveryRank": -1,
+        "launchBadge": "new"
       },
       "pricing": {
-        "includeInEstimator": false
+        "includeInEstimator": true
       }
     },
     "surfacesSource": "registry",
     "engine": {
       "id": "magi-2",
       "label": "MAGI-2",
-      "provider": "Sand AI",
-      "brandId": "sand-ai",
+      "provider": "MAGI",
+      "brandId": "magi",
       "status": "live",
       "latencyTier": "standard",
       "queueDepth": 0,
@@ -16176,7 +16185,7 @@
     "modes": [
       {
         "mode": "t2v",
-        "falModelId": "sand-ai/magi-2",
+        "falModelId": "magi-2",
         "ui": {
           "modes": [
             "t2v"
@@ -16229,7 +16238,7 @@
       },
       {
         "mode": "i2v",
-        "falModelId": "sand-ai/magi-2",
+        "falModelId": "magi-2",
         "ui": {
           "modes": [
             "i2v"
@@ -16294,7 +16303,7 @@
       },
       {
         "mode": "fl2v",
-        "falModelId": "sand-ai/magi-2",
+        "falModelId": "magi-2",
         "ui": {
           "modes": [
             "fl2v"
@@ -16359,7 +16368,7 @@
       },
       {
         "mode": "ref2v",
-        "falModelId": "sand-ai/magi-2",
+        "falModelId": "magi-2",
         "ui": {
           "modes": [
             "ref2v"
@@ -16424,7 +16433,7 @@
       },
       {
         "mode": "v2v",
-        "falModelId": "sand-ai/magi-2",
+        "falModelId": "magi-2",
         "ui": {
           "modes": [
             "v2v"
@@ -19711,6 +19720,7 @@
       "compare": {
         "suggestOpponents": [
           "happywan",
+          "magi-2",
           "wan-3",
           "minimax-h3-max",
           "seedance-2-0",
@@ -19721,6 +19731,7 @@
         ],
         "publishedPairs": [
           "happywan",
+          "magi-2",
           "seedance-2-0",
           "kling-3-pro",
           "minimax-h3",

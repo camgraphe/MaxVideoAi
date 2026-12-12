@@ -4,6 +4,7 @@ import type { PricingContext } from '@/lib/pricing-context';
 import type { Mode, PricingSnapshot } from '@/types/engines';
 import type { GalleryVideo } from '@/server/videos';
 import { computeCurrentPublicSnapshot } from '@/server/pricing/quote-public';
+import { magiReviewPricingContext } from './magi-2-publications';
 import { numericTariffDuration, manualTariffDurations } from '@/lib/pricing-audit/manual-tariff-durations';
 import { buildExampleRecreationHref } from '@/lib/example-recreation';
 import { buildEngineAddonInput } from '@/lib/pricing-addons';
@@ -146,7 +147,7 @@ export async function quoteCurrentExamplePrice(
   if (video.previewReviewHref || !model?.publication.app.published) return { kind: 'unavailable', modelId };
   const entry = getFalEngineById(model.id);
   if (!entry || entry.category === 'image') return { kind: 'unavailable', modelId };
-  const exact = exactContext(video, entry);
+  const exact = magiReviewPricingContext(video, entry.engine) ?? exactContext(video, entry);
   const context = exact ?? referenceContext(video, entry);
   if (!context) return { kind: 'unavailable', modelId };
   try {

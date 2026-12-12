@@ -63,7 +63,7 @@ const capsFor = (mode: Magi2Mode): EngineModeUiCaps => ({
 
 const modeCaps = Object.fromEntries(MAGI_2_MODES.map((mode) => [mode, capsFor(mode)]));
 const engine: EngineCaps = {
-  id: MAGI_2_ID, label: 'MAGI-2', provider: 'Sand AI', brandId: 'sand-ai',
+  id: MAGI_2_ID, label: 'MAGI-2', provider: 'MAGI', brandId: 'magi',
   status: 'live', latencyTier: 'standard', queueDepth: 0, region: 'global',
   modes: [...MAGI_2_MODES], maxDurationSec: MAGI_2_MAX_DURATION, resolutions: [MAGI_2_RESOLUTION],
   aspectRatios: [...MAGI_2_ASPECT_RATIOS], fps: [], audio: true, upscale4k: false, extend: false,
@@ -78,10 +78,10 @@ const engine: EngineCaps = {
 };
 
 export const MAGI_2_ENGINE_REGISTRY: RawFalEngineEntry[] = [{
-  id: MAGI_2_ID, marketingName: 'MAGI-2', provider: 'Sand AI', brandId: 'sand-ai',
+  id: MAGI_2_ID, marketingName: 'MAGI-2', provider: 'MAGI', brandId: 'magi',
   availability: 'available', logoPolicy: 'textOnly', engine,
-  defaultFalModelId: 'sand-ai/magi-2',
-  modes: MAGI_2_MODES.map((mode) => ({ mode, falModelId: 'sand-ai/magi-2', ui: capsFor(mode) })),
+  defaultFalModelId: MAGI_2_ID,
+  modes: MAGI_2_MODES.map((mode) => ({ mode, falModelId: MAGI_2_ID, ui: capsFor(mode) })),
   seo: {
     title: 'MAGI-2 AI Video Generator | MaxVideoAI',
     description: 'Plan 4–30 second 1080p scenes with synchronized audio, opening and closing frames, or mixed media references.',
