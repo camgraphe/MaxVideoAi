@@ -111,9 +111,9 @@ test('MAGI-2 spec tables, clipboard and CSV have the same complete, localized se
     assert.doesNotMatch(JSON.stringify(sources), /sand[. _-]?ai/i);
     assert.ok(['sand-guide', 'sand-release', 'sand-ark'].every(id =>
       evidence.sources.some(source => source.id === id && source.kind === 'provider')));
-    assert.equal(content.scorecard?.citations.length, 2);
-    for (const citation of content.scorecard!.citations) {
-      assert.ok(evidence.sources.some(source => source.url === citation.href));
+    assert.ok(!('scorecard' in raw.cinematic), 'Model guides leave scorecards to comparisons and rankings');
+    for (const citation of [raw.prompting.section.guide, content.providerCapabilities?.source]) {
+      assert.ok(citation?.href && evidence.sources.some(source => source.url === citation.href));
     }
     assert.equal(score.review?.disclosure[locale], evidence.publicCopy[locale]);
     const { keySpecRows } = buildModelPageSpecProjection({

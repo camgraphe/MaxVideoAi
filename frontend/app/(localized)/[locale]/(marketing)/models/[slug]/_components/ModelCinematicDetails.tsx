@@ -16,7 +16,6 @@ import { ModelCinematicAlternatives } from './ModelCinematicAlternatives';
 import { ModelCinematicPricing } from './ModelCinematicPricing';
 import { buildCinematicSpecRows, cinematicSpecCopy } from '../_lib/model-page-cinematic-specs';
 import { ModelCinematicSpecTable } from './ModelCinematicSpecTable';
-import { ModelCinematicScorecard } from './ModelCinematicScorecard';
 import { ModelCinematicSpecActions } from './ModelCinematicSpecActions.client';
 import { CinematicArrow, CinematicPlus } from './ModelCinematicMarks';
 import { buildCinematicFamilyLinks, cinematicDiscoveryCopy } from '../_lib/model-page-cinematic-discovery';
@@ -103,7 +102,6 @@ export async function ModelCinematicDetails({ pricing, commercial, schema, decis
       </div>)}</dl>
       <a href={providerCapabilities.source.href} className="cinema-source-link" target="_blank" rel="noopener noreferrer">{providerCapabilities.source.label}<CinematicArrow direction="external" /></a>
     </section> : null}
-    {presentation.content.scorecard ? <ModelCinematicScorecard slug={presentation.content.modelSlug} copy={presentation.content.scorecard} locale={locale} /> : null}
     </div></section>
     <div className={alternatives ? "cinema-next-band cinema-next-band--choices" : "cinema-next-band"}><div className="cinema-wrap cinema-spec-next">
       <ModelCinematicPricing pricing={decision.pricing} scenarios={alternatives ? currentScenarios.filter(item => item.id !== 'max-duration') : currentScenarios} create={decision.hero.primaryCta} locale={locale} offer={offer} unitRates={unitRates} />

@@ -399,11 +399,11 @@
     },
     "providerCapabilities": {
       "title": "Les réglages à connaître avant de lancer un rendu",
-      "intro": "MAGI-2 génère l’image et le son ensemble. Les huit vidéos que nous avons contrôlées avec le son activé contiennent une piste AAC.",
+      "intro": "MAGI-2 génère l’image et le son ensemble. Les neuf films de la galerie ont une piste audio AAC.",
       "items": [
         {
           "title": "Cadence et fichier",
-          "body": "Les huit vidéos vérifiées sont en 1080p à 25 images par seconde, au format MP4 avec le codec H.264. La cadence est fixe."
+          "body": "Les neuf films sont en 1080p à 25 images par seconde, au format MP4 avec le codec H.264. La cadence est fixe."
         },
         {
           "title": "Le bon mode pour vos images",
@@ -419,7 +419,7 @@
         }
       ],
       "source": {
-        "label": "CinemaDrop · Essai de mouvement et de références",
+        "label": "CinemaDrop · Analyse des mouvements rapides et du son",
         "href": "https://www.cinemadrop.com/blog/magi-2-review"
       }
     },
@@ -447,25 +447,7 @@
         "value": "Image, vidéo, audio"
       }
     ],
-    "watchWithSoundLabel": "Voir avec le son",
-    "scorecard": {
-      "title": "MAGI-2",
-      "rankingLabel": "Situer MAGI-2 dans le classement",
-      "citations": [
-        {
-          "label": "Seeddance.io",
-          "href": "https://www.seeddance.io/blog/magi-2-review",
-          "finding": "a chronométré les trois coupes d’un film de 30 secondes. Sur cet essai, la plus grande avance était de 0,44 seconde."
-        },
-        {
-          "label": "Clipia",
-          "href": "https://clipia.ai/en/blog/magi-2-review-video-model-test",
-          "finding": "a repéré des lettres inversées sur une vitrine malgré une consigne d’éviter le texte. Pour un slogan à reproduire à la lettre, ajoutez-le au montage."
-        }
-      ],
-      "observations": "Le point fort de MAGI-2, c’est le montage. Sur les cinq plans de Santa Cruz, on suit le cadeau de la poche de Ray jusqu’à la main de Riley. La retouche demande plus de vigilance. Dans la poursuite, le conducteur humain réapparaît au marché. Nous avons noté le rendu avant correction.",
-      "navLabel": "Notre avis"
-    }
+    "watchWithSoundLabel": "Voir avec le son"
   },
   "prompting": {
     "modelSlug": "magi-2",

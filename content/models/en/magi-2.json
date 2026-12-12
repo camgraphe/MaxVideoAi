@@ -399,11 +399,11 @@
     },
     "providerCapabilities": {
       "title": "Settings to check before you generate",
-      "intro": "MAGI-2 generates picture and sound together. All eight of our sound-enabled files include an AAC track.",
+      "intro": "MAGI-2 generates picture and sound together. All nine films in the gallery have an AAC audio track.",
       "items": [
         {
           "title": "Frame rate and file",
-          "body": "All eight files we checked are 1080p MP4s with H.264 video at a fixed 25 frames per second."
+          "body": "All nine films are 1080p MP4s with H.264 video at a fixed 25 frames per second."
         },
         {
           "title": "Choosing the right image input",
@@ -419,7 +419,7 @@
         }
       ],
       "source": {
-        "label": "CinemaDrop · Motion and reference test",
+        "label": "CinemaDrop · Review of fast motion and sound",
         "href": "https://www.cinemadrop.com/blog/magi-2-review"
       }
     },
@@ -447,25 +447,7 @@
         "value": "Image, video, audio"
       }
     ],
-    "watchWithSoundLabel": "Watch with sound",
-    "scorecard": {
-      "title": "MAGI-2",
-      "rankingLabel": "See MAGI-2 in the rankings",
-      "citations": [
-        {
-          "label": "Seeddance.io",
-          "href": "https://www.seeddance.io/blog/magi-2-review",
-          "finding": "timed three cuts in a 30-second film. In that run, the earliest cut came 0.44 seconds ahead of its cue."
-        },
-        {
-          "label": "Clipia",
-          "href": "https://clipia.ai/en/blog/magi-2-review-video-model-test",
-          "finding": "found reversed lettering on a shop window despite a request to avoid text. Add exact brand copy in the edit."
-        }
-      ],
-      "observations": "MAGI-2 is strongest at cutting a scene together. Across the five Santa Cruz shots, we follow the gift from Ray’s pocket to Riley’s hand. Edits need a closer look. The human driver returns in the market shot of the chase. We scored the original output before the repair.",
-      "navLabel": "Our review"
-    }
+    "watchWithSoundLabel": "Watch with sound"
   },
   "prompting": {
     "modelSlug": "magi-2",

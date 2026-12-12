@@ -399,11 +399,11 @@
     },
     "providerCapabilities": {
       "title": "Ajustes que conviene revisar antes de generar",
-      "intro": "MAGI-2 genera la imagen y el sonido a la vez. Los ocho archivos que revisamos con el sonido activado incluyen una pista AAC.",
+      "intro": "MAGI-2 genera la imagen y el sonido a la vez. Los nueve vídeos de la galería tienen una pista de audio AAC.",
       "items": [
         {
           "title": "Fotogramas y archivo",
-          "body": "Los ocho archivos que revisamos son MP4 en 1080p con vídeo H.264 a 25 fotogramas por segundo. La frecuencia es fija."
+          "body": "Los nueve vídeos son archivos MP4 en 1080p con vídeo H.264 a 25 fotogramas por segundo. La frecuencia es fija."
         },
         {
           "title": "Cómo usar las imágenes",
@@ -419,7 +419,7 @@
         }
       ],
       "source": {
-        "label": "CinemaDrop · Prueba de movimiento y referencias",
+        "label": "CinemaDrop · Análisis del movimiento rápido y del sonido",
         "href": "https://www.cinemadrop.com/blog/magi-2-review"
       }
     },
@@ -447,25 +447,7 @@
         "value": "Imagen, vídeo, audio"
       }
     ],
-    "watchWithSoundLabel": "Ver con sonido",
-    "scorecard": {
-      "title": "MAGI-2",
-      "rankingLabel": "Ver MAGI-2 en la clasificación",
-      "citations": [
-        {
-          "label": "Seeddance.io",
-          "href": "https://www.seeddance.io/blog/magi-2-review",
-          "finding": "midió los tres cortes de un vídeo de 30 segundos. En esa prueba, el mayor adelanto fue de 0,44 segundos."
-        },
-        {
-          "label": "Clipia",
-          "href": "https://clipia.ai/en/blog/magi-2-review-video-model-test",
-          "finding": "encontró letras invertidas en un escaparate pese a pedir una escena sin texto. Añade los eslóganes en edición para asegurar la ortografía."
-        }
-      ],
-      "observations": "El montaje es el punto fuerte de MAGI-2. En los cinco planos de Santa Cruz seguimos el regalo desde el bolsillo de Ray hasta la mano de Riley. La edición exige más atención. En la persecución, el conductor humano reaparece en el mercado. Evaluamos el original antes de corregirlo.",
-      "navLabel": "Valoración"
-    }
+    "watchWithSoundLabel": "Ver con sonido"
   },
   "prompting": {
     "modelSlug": "magi-2",

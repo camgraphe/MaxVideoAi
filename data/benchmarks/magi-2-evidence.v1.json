@@ -159,6 +159,13 @@
       "accessedAt": "2026-12-12"
     },
     {
+      "id": "cinemadrop",
+      "kind": "external-review",
+      "title": "CinemaDrop · MAGI 2 strengths and weaknesses",
+      "url": "https://www.cinemadrop.com/blog/magi-2-review",
+      "accessedAt": "2026-12-12"
+    },
+    {
       "id": "clipia",
       "kind": "external-hands-on",
       "title": "Clipia · Same-prompt comparisons and lettering in the street scene",

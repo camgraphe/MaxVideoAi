@@ -217,8 +217,8 @@ test('MAGI workshop keeps its verified prompt and shot notes together, with an i
     assert.doesNotMatch(JSON.stringify([raw, getExampleModelLanding(locale, 'magi')]), /ImageGen|illustration éditoriale|ilustración editorial|editorial illustration/i);
     assert.equal(presentation.promptFilm, undefined);
     assert.equal(new Set(raw.faqs.map((item: { question: string }) => item.question)).size, 6);
-    const citations = [content.section.guide, presentation.content.providerCapabilities?.source, ...presentation.content.scorecard!.citations];
-    assert.equal(new Set(citations.map(link => new URL(link!.href).hostname)).size, 3);
+    const citations = [content.section.guide, presentation.content.providerCapabilities?.source];
+    assert.equal(new Set(citations.map(link => new URL(link!.href).hostname)).size, 2);
     assert.doesNotMatch(JSON.stringify([raw, getExampleModelLanding(locale, 'magi')]),
       /sand[. _-]?ai|\bark\b|\b1[.,]6\s*[x×]|\$0\.08/i);
     const poster = { url: '/test/atelier.webp', width: 1280, height: 720, sha256: 'a'.repeat(64) };
