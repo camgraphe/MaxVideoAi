@@ -1429,7 +1429,10 @@ media originals are unchanged.
 Modify, Extend and Reframe sources, plus supported video/audio reference slots in
 Create. `VideoExcerptControl.client.tsx` owns its
 presentation session; both workspace and default composer reference surfaces use
-it. Opening, moving a control and cancelling create no media. Exact numeric ends
+it. Opening, moving a control and cancelling create no media. The dialog keeps
+the latest requested position while the media element is seeking. Flush that
+position on `seeked` so rapid range changes and Play cannot issue overlapping
+seeks during first-frame decoding. Exact numeric ends
 retain measured fractional duration; an unchanged full range is a no-op.
 Returning an excerpt to the legal full original restores its retained canonical
 identity, URL, filename, MIME, size and measured facts without another preparation.
