@@ -1,5 +1,6 @@
 'use client';
 
+import { EditorialDropdown } from './EditorialDropdown';
 import clsx from 'clsx';
 import { memo, useEffect, useRef } from 'react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
@@ -51,8 +52,14 @@ export const MarketingDesktopNav = memo(function MarketingDesktopNav({ desktopDr
     const closeOutside = (event: PointerEvent) => {
       if (!navRef.current?.contains(event.target as Node)) closeRef.current(0);
     };
+    const mobile = window.matchMedia('(max-width: 1023px)');
+    const reset = () => { if (mobile.matches) closeRef.current(0); };
     document.addEventListener('pointerdown', closeOutside);
-    return () => document.removeEventListener('pointerdown', closeOutside);
+    mobile.addEventListener('change', reset);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      mobile.removeEventListener('change', reset);
+    };
   }, [desktopDropdownOpen]);
 
   return <nav ref={navRef} aria-label={t('nav.primaryNavigation', 'Main navigation')} className="marketing-desktop-nav hidden lg:flex">
@@ -79,7 +86,11 @@ export const MarketingDesktopNav = memo(function MarketingDesktopNav({ desktopDr
           onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); onOpenDesktopDropdown(item.key); } }}>
           {label}{item.key === 'connect' ? <span className="marketing-mcp-tag">{dropdowns[item.key]?.triggerLabel ? t('nav.badges.new', 'New') : 'MCP'}</span> : null}<ChevronDown size={12} aria-hidden="true" />
         </button>
-        <div id={panelId} className="marketing-mega-menu" hidden={!isOpen}>
+        <div id={panelId} className="marketing-mega-menu" data-editorial={dropdown.panel ? true : undefined} hidden={!isOpen}>
+          {dropdown.panel ? (
+            <EditorialDropdown menuKey={item.key} dropdown={dropdown} panel={dropdown.panel} locale={locale}
+              t={t} visible={isOpen} onClose={() => onCloseDesktopDropdown(0)} />
+          ) : <>
           <header className="marketing-mega-heading"><div><p>{t(`nav.dropdown.${item.key}.heading`, dropdown.heading)}</p><span>{t(`nav.dropdown.${item.key}.intro`, dropdown.intro)}</span></div>
             {!dropdown.allLinkInItems ? <Link href={dropdown.allHref} prefetch={false} onClick={() => onCloseDesktopDropdown(0)}>{t(dropdown.allLabelKey, dropdown.allLabelFallback)}{isOpen ? <ArrowUpRight size={16} aria-hidden="true" /> : null}</Link> : null}
           </header>
@@ -103,6 +114,7 @@ export const MarketingDesktopNav = memo(function MarketingDesktopNav({ desktopDr
               </Link>)}
             </div>)}</aside> : null}
           </div>
+          </>}
         </div>
       </div>;
     })}

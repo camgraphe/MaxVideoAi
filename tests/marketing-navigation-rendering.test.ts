@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import test from 'node:test';
 import {chromium} from '@playwright/test';
+import {cinemaHeader} from '../frontend/config/cinema-navigation';
 import {MARKETING_NAV_DROPDOWNS,MARKETING_SITE_NAV_LINKS} from '../frontend/config/navigation';
 import {createMarketingNavigationBrowserFixture} from './helpers/marketing-navigation-browser-fixture';
 
@@ -154,5 +155,54 @@ test('the first examples entry opens the complete localized gallery on desktop a
         } finally { await page.close(); }
       }
     }
+  } finally { await browser.close(); await fixture.close(); }
+});
+
+test('published editorial menus keep the same destinations before hydration, on desktop and in the mobile submenus', async () => {
+  const navigation = cinemaHeader('en');
+  const fixture = await createMarketingNavigationBrowserFixture({ navigation });
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    await page.route('https://**/*', route => route.abort());
+    await page.goto(fixture.url, { waitUntil: 'commit' });
+    const panels = page.locator('.marketing-mega-menu[data-editorial]');
+    await panels.last().waitFor({ state: 'attached' });
+    assert.equal(await panels.count(), 5);
+    assert.equal(await panels.locator('img,svg,.marketing-entry-picto').count(), 0);
+    const before = await panels.evaluateAll(nodes => nodes.map(node =>
+      [...node.querySelectorAll('a')].map(link => link.getAttribute('href')).sort()));
+    fixture.releaseHydration();
+    await page.waitForFunction(() => !!(window as any).__fixtureHydrated);
+    const keys = ['models', 'examples', 'compare', 'tools', 'connect'];
+    for (const [index, key] of keys.entries()) {
+      const trigger = page.locator(`button[aria-controls="marketing-${key}-dropdown"]`);
+      const panel = panels.nth(index);
+      await trigger.focus();
+      await page.keyboard.press('ArrowDown');
+      await panel.waitFor({ state: 'visible' });
+      assert.equal(await panel.locator('.fly-list').count(), key === 'connect' ? 2 : 3);
+      assert.equal(await panel.locator('.fly-feature img').count(), key === 'connect' ? 2 : 1);
+      assert.equal(await panel.locator('.fly-feature img[alt=""][aria-hidden="true"]').count(), key === 'connect' ? 2 : 1);
+      assert.equal(await panel.locator('.fly-all').count(), 1);
+      assert.deepEqual(await panel.locator('a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href')).sort()), before[index]);
+      assert.equal(await panel.evaluate(n => n.scrollWidth - n.clientWidth), 0);
+      await page.keyboard.press('Tab');
+      assert.ok(await panel.evaluate(n => n.contains(document.activeElement)));
+      await page.keyboard.press('Escape');
+      assert.equal(await trigger.evaluate(n => n === document.activeElement), true);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('header .marketing-menu-invoker').click();
+    for (const [index, key] of keys.entries()) {
+      const section = page.locator(`details[data-menu-section="${key}"]`);
+      await section.locator('summary').click();
+      await section.locator('.fly-panel').waitFor();
+      assert.equal(await section.locator('.fly-back').isVisible(), true);
+      assert.deepEqual(await section.locator('a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href')).sort()), before[index]);
+      await section.locator('.fly-back').click();
+      await section.locator('.fly-panel').waitFor({ state: 'detached' });
+    }
+    assert.deepEqual(await page.evaluate(() => (window as any).__fixtureHydrationErrors), []);
   } finally { await browser.close(); await fixture.close(); }
 });

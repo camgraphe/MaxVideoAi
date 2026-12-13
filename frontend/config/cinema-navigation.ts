@@ -7,6 +7,7 @@ import { createPublishedComparisonSlugLookup } from '@/lib/compare-hub/pairs';
 import { CINEMA_EXAMPLE_FAMILIES } from '@/lib/examples/familyOrder';
 import { isComparisonIndexable } from '@/lib/compare-hub/indexation';
 import type { AppLocale } from '@/i18n/locales';
+import { withCinemaPanels } from './cinema-dropdowns';
 import { cinemaComparisons } from './cinema-comparisons';
 import { listRuntimeModels } from './model-runtime';
 
@@ -48,7 +49,7 @@ export function cinemaHeader(locale: AppLocale = 'en') {
   if (dropdowns.connect?.items.some(item => item.key === 'chatgpt')) {
     dropdowns.connect = assistantMenu(dropdowns.connect);
   }
-  return { ...marketingHeaderNavigation, dropdowns };
+  return { ...marketingHeaderNavigation, dropdowns: withCinemaPanels(dropdowns, locale, models) };
 }
 
 function assistantMenu(menu: MarketingNavDropdown): MarketingNavDropdown {

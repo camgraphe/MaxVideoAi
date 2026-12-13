@@ -109,21 +109,21 @@
 }
 .marketing-site:has(.mv-hero)>header .marketing-menu-invoker svg { flex: none }
 .marketing-site:has(.mv-hero)>header { transition: color .22s, background-color .22s, border-color .22s }
-.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) { background: transparent; border-color: transparent; color: #fffdf9; backdrop-filter: none }
-.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) :is(.marketing-nav-trigger, a[href^="/login"], .marketing-menu-invoker, a:has(img[alt*="MaxVideo"]), a:has(img[src*="logo-mark"]), [aria-haspopup="listbox"]) { color: #fffdf8; background: transparent }
-.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) :is([data-analytics-cta-name=marketing_nav_start_app], .marketing-nav-generate) {
+.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]):not([data-menu-open]) { background: transparent; border-color: transparent; color: #fffdf9; backdrop-filter: none }
+.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]):not([data-menu-open]) :is(.marketing-nav-trigger, a[href^="/login"], .marketing-menu-invoker, a:has(img[alt*="MaxVideo"]), a:has(img[src*="logo-mark"]), [aria-haspopup="listbox"]) { color: #fffdf8; background: transparent }
+.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]):not([data-menu-open]) :is([data-analytics-cta-name=marketing_nav_start_app], .marketing-nav-generate) {
   background: #fffdf8;
   color: #171d20;
   border-color: transparent;
   box-shadow: none;
 }
-.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) button[aria-haspopup="menu"] {
+.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]):not([data-menu-open]) button[aria-haspopup="menu"] {
   color: #fffdf8;
   background: #0c1a2de6;
   border-color: #ffffff80;
   box-shadow: none;
 }
-.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]) button[aria-haspopup="menu"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
+.marketing-site:has(.mv-hero)>header:not([data-home-scrolled]):not([data-menu-open]) button[aria-haspopup="menu"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
   background: #293d52;
 }
 @media (min-width: 1024px) {
@@ -149,7 +149,7 @@
 }
 @media (min-width: 1505px) {
   .marketing-site:has(.mv-hero), .cookie-consent-home { --home-gutter: clamp(32px, 14vw - 179px, 5.5vw) }
-  .marketing-site:has(.mv-hero) > header .marketing-mega-menu {
+  .marketing-site:has(.mv-hero) > header .marketing-mega-menu:not([data-editorial]) {
     left: calc(var(--home-inset) + 124px);
     transform: none;
   }

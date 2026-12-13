@@ -1,0 +1,220 @@
+/* One sheet below the trigger row. The image is decoration, never a preload. */
+.marketing-site > header[data-menu-open] {
+  background: #fffefa;
+  color: #202624;
+  border-color: #dfded7;
+  transition: none;
+}
+.marketing-site > header[data-menu-open] .marketing-nav-trigger { color: #242926 }
+.marketing-site > header[data-menu-open] .marketing-nav-trigger[aria-expanded=true] {
+  box-shadow: inset 0 -2px #262e29;
+  min-height: 64px;
+}
+.marketing-site > header .marketing-mega-menu[data-editorial] {
+  width: 100%;
+  left: 0;
+  transform: none;
+  border: 0;
+  border-block: 1px solid #dfded7;
+  border-radius: 0;
+  max-height: calc(100dvh - 76px);
+  overscroll-behavior: contain;
+  box-shadow: 0 18px 34px #0f14181e;
+}
+.fly-panel {
+  --fly-gutter: var(--home-inset, max(32px, (100% - 1256px) / 2));
+  --fly-text: clamp(13px, 1.12vw, 15px);
+  background: #fffefa;
+  color: #1d2421;
+}
+.fly-columns, .fly-foot {
+  padding-inline: var(--fly-gutter);
+  align-items: start;
+}
+.fly-columns {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr)) 25%;
+  gap: clamp(20px, 2.25vw, 54px);
+  padding-block: clamp(22px, 2.1vw, 36px);
+}
+[data-fly="models"] .fly-columns { grid-template-columns: 1.12fr .98fr 1.1fr 25% }
+[data-fly="compare"] .fly-columns { grid-template-columns: 1.22fr 1.1fr .93fr 22% }
+[data-fly="connect"] .fly-columns { grid-template-columns: 1fr 1fr 35% }
+.fly-list, .fly-highlight { min-width: 0 }
+.fly-panel .fly-title {
+  color: #706252;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  margin: 0 0 10px;
+}
+.marketing-site .fly-panel a {
+  display: flex;
+  color: inherit;
+  align-items: center;
+  min-height: 36px;
+  font-size: var(--fly-text);
+  font-weight: 495;
+  letter-spacing: -.015em;
+  line-height: 1.28;
+  gap: 10px;
+  text-decoration: none;
+}
+.fly-panel a:focus-visible { outline: 2px solid #3c674c; outline-offset: 2px }
+.fly-panel a > :is(img, svg), .fly-panel strong svg { flex: none }
+.fly-list .fly-link { padding: 6px 0; border-radius: 4px }
+.fly-list .fly-link:is(:hover, :focus-visible) { box-shadow: -6px 0 #efede7, 6px 0 #efede7 }
+.fly-list .fly-link:is(:hover, :focus-visible) { background: #efede7 }
+.fly-panel .marketing-entry-content {
+  font: inherit;
+  gap: 10px;
+  flex: 1;
+  letter-spacing: inherit;
+}
+.fly-panel .marketing-entry-content > :is(.marketing-entry-logo, [role=img]) {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  flex: none;
+}
+.fly-panel .marketing-new-badge {
+  margin-left: auto;
+  border: 0;
+  background: #f5ecde;
+  color: #72471e;
+  padding: 3px 6px;
+  font-size: 10px;
+  line-height: 1.15;
+  font-weight: 620;
+  border-radius: 999px;
+}
+.fly-panel [data-entry="chatgpt"] .marketing-new-badge { margin: 0; color: #225343; background: #dceee4 }
+.fly-panel [data-entry="chatgpt"],
+[data-fly="models"] .fly-list:first-child .fly-link:nth-of-type(-n+5) { font-weight: 620 }
+[data-fly="models"] .fly-list:first-child .fly-link:nth-of-type(6) { margin-top: 12px; position: relative }
+[data-fly="models"] .fly-list:first-child .fly-link:nth-of-type(6)::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0 auto;
+  border-top: 1px solid #e8e5de;
+}
+.fly-letter, .fly-banana {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+.fly-letter { background: #232320; color: white; font-size: 12px; font-weight: 650 }
+.fly-horse { background: #eeece6; color: #262523 }
+.fly-banana { background: #fbe184; padding: 3px }
+.fly-tool { width: 28px; height: 24px; object-fit: cover; border-radius: 4px }
+.marketing-site .fly-panel .fly-feature { display: block }
+.fly-still, .fly-plugin {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 8.5;
+  background: #efede7;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.fly-still img { width: 100%; height: 100%; object-fit: cover }
+.fly-plugin {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  aspect-ratio: 8 / 3;
+  background: radial-gradient(ellipse at 38% 5%,#d1a96b38,transparent 58%),linear-gradient(160deg,#102044,#243967 48%,#544579);
+}
+.fly-plugin img {
+  width: 20%;
+  height: auto;
+  aspect-ratio: 1;
+  rotate: 8deg;
+  border-radius: 22%;
+  box-shadow: 0 10px 24px #070d2559;
+  background: #2f3542;
+}
+.fly-plugin img:first-child { padding: 3%; background: #fff; rotate: -8deg; margin-right: -1% }
+.fly-copy > span { display: block; font-size: 12px; color: #706252; margin: 12px 0 5px }
+.fly-copy strong {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: clamp(17px, 1.66vw, 23px);
+  font-weight: 590;
+  line-height: 1.14;
+  letter-spacing: -.043em;
+  text-wrap: balance;
+}
+.marketing-site .fly-panel .fly-install { margin-top: 9px; color: #734f2e; font-weight: 620 }
+.fly-foot {
+  display: flex;
+  gap: 24px;
+  padding-block: 12px;
+  border-top: 1px solid #e8e5de;
+}
+.marketing-site .fly-panel .fly-all { font-size: 16px; font-weight: 620; margin-right: auto }
+.marketing-site .fly-foot .fly-link { color: #48514b; font-size: 13px }
+.marketing-site .fly-panel :is(.fly-foot a,.fly-install,.fly-all):is(:hover,:focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width:1024px) and (max-width:1160px) {
+  .fly-columns { gap: 18px }
+  .fly-panel .marketing-entry-content { gap: 6px }
+  .fly-panel .marketing-new-badge { font-size: 9px; padding-inline: 4px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .fly-still img, .fly-feature svg, .fly-list .fly-link { transition: transform .24s ease }
+  .fly-feature:hover img { transform: scale(1.035) }
+  .fly-feature:hover svg { transform: translate(2px,-2px) }
+  .fly-list .fly-link:hover { transform: translateX(2px) }
+}
+
+/* A classic WebKit scrollbar can push a 1024px window across the desktop
+   breakpoint when the popover locks the body. Keep that gutter while open. */
+@media (min-width: 990px) and (max-width: 1050px) {
+  html:has(.marketing-site[data-menu="v3"] .marketing-menu-overlay:popover-open) { overflow-y: scroll }
+}
+
+/* Native mobile disclosure is enhanced into a single drill-down view. */
+@media (max-width:1023px) {
+  .marketing-site[data-menu="v3"] .marketing-menu-panel { width: min(440px, 100%); background: #fffefa }
+  .marketing-site[data-menu="v3"] .marketing-menu-header,
+  .marketing-site[data-menu="v3"] .marketing-menu-group[data-drill] { background: #fffefa }
+  .marketing-menu-body:has([data-drill]) > :not(.marketing-menu-nav),
+  .marketing-menu-nav:has([data-drill]) > :not([data-drill]),
+  .marketing-menu-group[data-drill] > summary > :not(.fly-back) { display: none }
+  .marketing-site [data-drill] > summary.marketing-menu-row { background: none; padding: 0; min-height: 38px }
+  .marketing-site .marketing-menu-body:has([data-drill]) { padding-top: 7px }
+  .fly-back { display: flex; align-items: center; gap: 10px; font-weight: 480; color: #505854 }
+  .fly-back::before { content: '←'; font-size: 19px }
+  .marketing-site [data-drill] .marketing-menu-subnav { margin: 0; padding: 0; border: 0 }
+  .fly-panel { --fly-text: 15px; --fly-gutter: 0; background: none }
+  .marketing-site .fly-panel a { min-height: 44px }
+  .marketing-site .fly-panel .fly-all { font-size: 20px; letter-spacing: -.04em }
+  .fly-panel .fly-columns { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding-block: 16px }
+  .fly-panel .fly-title { margin-bottom: 5px }
+  .fly-list + .fly-list, .fly-highlight { border-top: 1px solid #dfded7; padding-top: 16px }
+  .marketing-site .fly-panel .fly-feature { display: grid; grid-template-columns: 36% 1fr; gap: 13px }
+  .fly-panel .fly-copy > span { margin-top: 0; font-size: 11px }
+  .fly-panel .fly-copy strong { font-size: 16px }
+  .fly-copy svg { display: none }
+  .fly-panel .fly-plugin { aspect-ratio: 16 / 10 }
+  .fly-panel .fly-plugin img { width: 29% }
+  .fly-foot { flex-wrap: wrap; gap: 0 18px }
+}
+@media (min-width:375px) and (max-width:1023px) {
+  :is([data-fly="models"],[data-fly="examples"]) .fly-list:not(:first-child) {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    column-gap: 16px;
+  }
+  .fly-list .fly-title { grid-column: 1/-1 }
+  .marketing-site :is([data-fly="models"],[data-fly="examples"]) .fly-list:not(:first-child) a { font-size: 13px; gap: 7px }
+}

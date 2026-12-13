@@ -1,5 +1,5 @@
 'use client';
-
+import { EditorialDropdown } from './EditorialDropdown';
 import clsx from 'clsx';
 import { useEffect, useState, type RefObject } from 'react';
 import { useMarketingMenuFocus } from './useMarketingMenuFocus';
@@ -30,17 +30,9 @@ type MarketingMobileMenuProps = {
   onClose: () => void;
   onSignOut: () => void;
 };
-
 export function MarketingMobileMenu({
-  cta, dropdowns, generateLabel,
-  isAuthenticated, links,
-  login,
-  menuId,
-  menuRef,
-  pathname,
-  t,
-  onClose,
-  onSignOut,
+  cta, dropdowns, generateLabel, isAuthenticated, links, login, menuId,
+  menuRef, pathname, t, onClose, onSignOut,
 }: MarketingMobileMenuProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [staticMenu, setStaticMenu] = useState(false);
@@ -131,16 +123,23 @@ export function MarketingMobileMenu({
             const panelId = `mobile-${item.key}-panel`;
             const isOpen = Boolean(mobileDropdownOpen[item.key]);
             return (
-              <details key={item.key} className="marketing-menu-group" data-menu-section={item.key}
-                onToggle={event => { const open = event.currentTarget.open; setMobileDropdownOpen(previous => ({ ...previous, [item.key]: open })); }}>
+              <details key={item.key} className="marketing-menu-group" data-menu-section={item.key} data-drill={dropdown.panel && isOpen ? true : undefined}
+                onToggle={event => {
+                  const open = event.currentTarget.open;
+                  if (dropdown.panel) menuRef.current?.scrollTo({ top: 0 });
+                  setMobileDropdownOpen(previous => ({ ...previous, [item.key]: open }));
+                }}>
                 <summary
                   className="marketing-menu-row w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-controls={panelId}
                 >
+                  {dropdown.panel && isOpen && <span className="fly-back">{locale === 'fr' ? 'Tous les menus' : locale === 'es' ? 'Todos los menús' : 'All menus'}</span>}
                   <span className="marketing-menu-icon" aria-hidden="true">{decorateMenu ? <UIIcon icon={Icon} size={18} /> : null}</span><span className="flex-1">{label}{item.key === 'connect' ? <span className="marketing-mcp-tag">{dropdowns[item.key]?.triggerLabel ? t('nav.badges.new', 'New') : 'MCP'}</span> : null}</span>
                   <span className="marketing-menu-chevron" aria-hidden="true" />
                 </summary>
                   <div id={panelId} className="marketing-menu-subnav flex flex-col gap-1 text-sm text-text-secondary">
+                    {dropdown.panel && isOpen ? <EditorialDropdown menuKey={item.key} dropdown={dropdown} panel={dropdown.panel}
+                      locale={locale} t={t} visible mobile onClose={onClose} /> : <>
                     {!dropdown.mobileAllLinkAfterItems ? allLink : null}
                     {isOpen ? dropdown.items.map((entry) => {
                       const translated = t<string>(`nav.dropdown.${item.key}.items.${entry.key}`, entry.label) ?? entry.label;
@@ -168,7 +167,6 @@ export function MarketingMobileMenu({
                       const sectionLabel = section.titleKey
                         ? t(section.titleKey, section.titleFallback ?? section.key)
                         : (section.titleFallback ?? label);
-
                       return (
                         <div key={section.key} className="mt-2 border-t border-hairline pt-2">
                           {!section.hideTitle && sectionLabel ? (
@@ -192,6 +190,7 @@ export function MarketingMobileMenu({
                         </div>
                       );
                     }) : null}
+                    </>}
                   </div>
               </details>
             );
