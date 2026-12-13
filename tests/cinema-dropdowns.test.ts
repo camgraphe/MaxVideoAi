@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import test from 'node:test';
+import { cinemaHeader } from '../frontend/config/cinema-navigation';
+import { CALIFORNIA_CURSOR_FILM } from '../frontend/config/california-cursor-film';
+import { marketingHeaderNavigation } from '../frontend/config/public-marketing-navigation';
+import { getMcpClientActionConfig } from '../frontend/lib/mcp-integration-registry';
+
+for (const locale of ['en', 'fr', 'es'] as const) {
+  test(`${locale}: editorial dropdowns preserve every published item, including badges and locale-specific comparisons`, () => {
+    const { dropdowns } = cinemaHeader(locale);
+    for (const key of ['models', 'examples', 'compare', 'tools', 'connect']) {
+      const menu = dropdowns[key]!;
+      const panel = menu.panel;
+      assert.ok(panel, key);
+      assert.equal(panel.columns.length, key === 'connect' ? 2 : 3);
+      assert.ok(panel.columns.every(column => column.title && column.items.length));
+      const links = [...panel.columns.flatMap(column => column.items), ...panel.shortcuts, panel.feature];
+      const original = [...menu.items, ...menu.sections?.flatMap(section => section.items) ?? []];
+      for (const item of original) {
+        if (item.key === 'all-examples') {
+          assert.deepEqual(item.href, menu.allHref);
+          continue;
+        }
+        const target = links.filter(link => link.key === item.key);
+        assert.equal(target.length, 1, `${key}/${item.key}`);
+        assert.deepEqual(target[0].href, item.href);
+        if (item.badge) assert.equal(target[0].badge, item.badge);
+      }
+      for (const ele of links) {
+        if (ele.logo?.startsWith('/')) assert.ok(existsSync('frontend/public' + ele.logo), ele.logo);
+      }
+      assert.equal(marketingHeaderNavigation.dropdowns[key]?.panel, undefined);
+    }
+    const { models, examples, tools, compare, connect } = dropdowns;
+    assert.deepEqual(models!.panel!.columns[0].items.slice(0, 5).map(i => i.key),
+      ['magi-2', 'seedance-2-5', 'happywan', 'wan-3', 'kling-v4']);
+    assert.ok(models!.panel!.columns[2].items.some(i => i.key === 'gpt-image-2-6-flare'));
+    assert.equal(models!.panel!.shortcuts.length, 4);
+    assert.deepEqual(examples!.panel!.columns[2].items.map(i => i.href), models!.panel!.shortcuts.map(i => i.href));
+    assert.equal(examples!.panel!.feature.href, CALIFORNIA_CURSOR_FILM.watchHref);
+    assert.equal(compare!.panel!.feature.href, '/benchmarks#scorecards');
+    assert.equal(compare!.panel!.columns.slice(0, 2).flatMap(c => c.items).length, 15);
+    assert.ok(tools!.panel!.columns[0].items.some(i => i.href === '/ai-video-prompt-generator'));
+    const client = getMcpClientActionConfig('chatgpt');
+    assert.equal(connect!.panel!.install?.href, client.deepLinkEnabled ? client.deepLink : undefined);
+  });
+}

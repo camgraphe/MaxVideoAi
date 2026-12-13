@@ -30,6 +30,7 @@ export type MarketingNavSection = {
 };
 
 export type MarketingNavDropdown = {
+  panel?: import('./cinema-dropdowns').CinemaPanel;
   triggerLabel?: string;
   items: MarketingNavItem[];
   sections?: MarketingNavSection[];

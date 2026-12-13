@@ -2,6 +2,7 @@ import '@/styles/marketing-redesign.css';
 import '@/styles/marketing-public.css';
 import '@/styles/marketing-navigation.css';
 import '@/styles/marketing-edition.css';
+import '@/styles/marketing-dropdowns.css';
 import '@/styles/marketing-pages.css';
 import '@/styles/marketing-tool-guides.css';
 import { normalizeAppLocale } from '@/i18n/locales';
