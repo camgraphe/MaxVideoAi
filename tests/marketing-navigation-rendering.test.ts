@@ -183,6 +183,7 @@ test('published editorial menus keep the same destinations before hydration, on 
       await panel.waitFor({ state: 'visible' });
       assert.equal(await panel.locator('.fly-list').count(), key === 'connect' ? 2 : 3);
       assert.equal(await panel.locator('.fly-feature img').count(), key === 'connect' ? 2 : 1);
+      assert.equal(await panel.locator('.fly-feature img[alt=""][aria-hidden="true"]').count(), key === 'connect' ? 2 : 1);
       assert.equal(await panel.locator('.fly-all').count(), 1);
       assert.deepEqual(await panel.locator('a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href')).sort()), before[index]);
       assert.equal(await panel.evaluate(n => n.scrollWidth - n.clientWidth), 0);

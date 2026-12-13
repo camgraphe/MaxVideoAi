@@ -23,27 +23,27 @@ type Props = {
 function EntryMark({ entry, menuKey }: { entry: MarketingNavItem; menuKey: string }) {
   const { key } = entry;
   if (menuKey === 'tools') {
-    return entry.logo ? <Image className="fly-tool" src={entry.logo} alt="" width={28} height={24} /> : null;
+    return entry.logo ? <Image className="fly-tool" src={entry.logo} alt="" aria-hidden="true" width={28} height={24} /> : null;
   }
   if (menuKey !== 'models' && menuKey !== 'examples') return null;
   if (key === 'flux' || key.startsWith('flux-')) return <span aria-hidden="true" className="fly-letter">F</span>;
   if (key === 'happy-horse') return <span aria-hidden="true" className="fly-letter fly-horse">H</span>;
   if (key === 'nano-banana-3' || key === 'gemini-omni-flash') {
     return <Image className={key === 'nano-banana-3' ? 'fly-banana' : undefined}
-      src="/brand/partners/mcp/gemini-mark.svg" width={20} height={20} alt="" />;
+      src="/brand/partners/mcp/gemini-mark.svg" width={20} height={20} alt="" aria-hidden="true" />;
   }
-  if (key.startsWith('gpt-image-')) return <Image src="/brand/partners/openai/openai-mark-light.svg" width={20} height={20} alt="" />;
+  if (key.startsWith('gpt-image-')) return <Image src="/brand/partners/openai/openai-mark-light.svg" width={20} height={20} alt="" aria-hidden="true" />;
   return null;
 }
 
 function FeatureArt({ feature }: Pick<CinemaPanel, 'feature'>) {
   if (feature.logo) {
     return <span className="fly-still"><Image src={feature.logo} width={480} height={255}
-      sizes="(max-width: 1023px) 140px, (max-width: 1800px) 25vw, 480px" alt="" /></span>;
+      sizes="(max-width: 1023px) 140px, (max-width: 1800px) 25vw, 480px" alt="" aria-hidden="true" /></span>;
   }
   return <span className="fly-plugin" aria-hidden="true">
-    <Image src="/brand/partners/openai/openai-mark-light.svg" width={80} height={80} alt="" />
-    <Image src="/assets/branding/logo-mark.svg" width={80} height={80} alt="" />
+    <Image src="/brand/partners/openai/openai-mark-light.svg" width={80} height={80} alt="" aria-hidden="true" />
+    <Image src="/assets/branding/logo-mark.svg" width={80} height={80} alt="" aria-hidden="true" />
   </span>;
 }
 
