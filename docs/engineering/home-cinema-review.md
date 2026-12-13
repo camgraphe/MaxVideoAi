@@ -6,12 +6,20 @@ The homepage route orchestrates two independent server selections. The original 
 | --- | --- |
 | `MAXVIDEOAI_HOME_HERO` | Select the cinema hero and its own price slots. |
 | `MAXVIDEOAI_HOME_SECTIONS` | Select the sections below the hero and their corresponding FAQ data. |
-| `MAXVIDEOAI_SITE_NAV` | Order the public desktop and mobile menus through the cinema projection. |
+| `MAXVIDEOAI_SITE_NAV` | Show the editorial dropdowns and their matching mobile submenus. |
 | `MAXVIDEOAI_SITE_FOOTER` | Select the new footer independently. |
 | `MAXVIDEOAI_PUBLIC_PAGES` | Apply the discovery styles and select the new catalog, comparison previews, tool directory, Studio brief, ChatGPT opening, workflows, pricing, contact and journal layouts. |
 | `NEXT_PUBLIC_MAXVIDEOAI_APP_MENU` | Build the workspace menu with Create, Account and Explore views. |
 
 For a local development server, set the flags before starting or restarting. In production, build the exact combination you intend to run. The app menu is compiled into the client. A build that enables both cinema sections also binds the two homepage choices in `next.config.js` and omits the classic home styles. Rolling back that build requires a new build with the intended choices or the previously validated release through the normal delivery process. A runtime variable alone cannot restore those styles.
+
+## Check the menus on a Git Preview
+
+Preview values can be scoped to a single Git branch. Check the six options on the candidate branch before the build. A successful deployment or a matching engine catalogue alone cannot confirm which navigation the server rendered. On a full V3 candidate, verify the following on `/`, `/fr` and `/es`.
+
+1. In the initial HTML, check for `.marketing-site[data-menu="v3"]`, the cinema hero, the directory footer and five `.marketing-mega-menu[data-editorial]` panels. Compare their anchors by destination with the public header in the same locale. The artwork loads only when a panel opens.
+2. Open each panel with the pointer and keyboard. Tab into a link and press Escape to return focus to the trigger. On mobile, compare each submenu's destinations with the desktop list, return to the menu and follow a link. Include a 1024 px WebKit viewport with a non-overlay scrollbar. Opening the drawer must keep it open when the page stops scrolling.
+3. Check header contrast before and after scrolling, and with a menu open. Check the signed-in creation action and account menu separately from the guest header. The app navigation uses its own build flag.
 
 The Best for pages, gallery recommendations, editorial text, machine-readable discovery links, public files and shared style delivery are source changes. Review those separately from the six switches. Disabling the switches does not remove a public asset or restore previous text.
 
@@ -19,7 +27,7 @@ The Best for pages, gallery recommendations, editorial text, machine-readable di
 
 - The localized home route owns metadata and the flags. Its `_components/cinema` directory owns the sections. When both new sections and hero are selected, the route skips the old data pipeline. When a legacy part is displayed, it retains its original loader. The V3 reel opens on The Leap. The legacy reel opens on One Hand Free. Each film title links to its own watch page. Keep film duration separate from the five-second cost example.
 - `pricing.ts` deduplicates quotes per request and delegates to the existing public scenario quoter. Pass mode, resolution, audio, duration and aspect ratio together. Show a link to check the price when an exact quote is unavailable. The Studio example is scripted and has no generation path.
-- `frontend/config/cinema-navigation.ts` projects public destinations. Keep publication checks in the existing owners. Account and admin links in the workspace still come from the authorized menu items. The grouped view must never create an admin destination or replace the wallet, language controls, theme controls or editor navigation guards.
+- `frontend/config/cinema-navigation.ts` projects public destinations. `cinema-dropdowns.ts` groups the published entries and adds the featured links. `EditorialDropdown.tsx` renders this shared projection in the desktop and mobile menus. Keep publication checks in the existing owners. Account and admin links in the workspace still come from the authorized menu items. The grouped view must never create an admin destination or replace the wallet, language controls, theme controls or editor navigation guards.
 - `frontend/config/compare-config.json` owns the Best for shortlists. The same eligible order must appear in all three localized articles, the rendered choices and the ItemList. Use the existing model registry to decide eligibility. Keep the date, rationale and limits in the route's `_lib` aligned with each editorial review. A short illustrative clip must match both the task and model. Keep existing related public films accessible with their watch links.
 - A guide contains one blockquote with the example prompt. Keep preparation and inspection instructions outside the quote. The shared copy button reads that rendered text. The English, French and Spanish articles have independent examples of the same test and keep the existing comparison paths.
 
