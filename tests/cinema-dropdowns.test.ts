@@ -41,7 +41,10 @@ for (const locale of ['en', 'fr', 'es'] as const) {
     assert.equal(examples!.panel!.feature.href, CALIFORNIA_CURSOR_FILM.watchHref);
     assert.equal(compare!.panel!.feature.href, '/benchmarks#scorecards');
     assert.equal(compare!.panel!.columns.slice(0, 2).flatMap(c => c.items).length, 15);
-    assert.ok(tools!.panel!.columns[0].items.some(i => i.href === '/ai-video-prompt-generator'));
+    const [create, , resources] = tools!.panel!.columns;
+    assert.deepEqual(create.items.slice(0, 4).map(item => item.href), ['/app', '/app/image', '/app/audio', '/studio']);
+    assert.ok(create.items.some(i => i.href === '/ai-video-prompt-generator'));
+    assert.deepEqual(resources.items.map(item => item.key), ['get-started', 'blog']);
     const client = getMcpClientActionConfig('chatgpt');
     assert.equal(connect!.panel!.install?.href, client.deepLinkEnabled ? client.deepLink : undefined);
   });

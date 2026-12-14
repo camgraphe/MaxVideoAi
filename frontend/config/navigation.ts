@@ -290,14 +290,15 @@ const MARKETING_COMPARE_PLATFORMS_SECTION: MarketingNavSection = {
 };
 
 export const MARKETING_NAV_TOOLS: MarketingNavItem[] = [
+  { key: 'video', icon: 'cinema', label: 'Create a video', href: '/app' },
+  { key: 'image', icon: 'image', label: 'Create an image', href: '/app/image' },
+  { key: 'audio', icon: 'audio', label: 'Create audio', href: '/app/audio' },
   { key: 'studio', icon: 'cinema', label: 'Studio', href: '/studio', emphasized: true, description: 'Your creative workspace with AI.' },
   { key: 'character-builder', icon: 'character', label: 'Character Studio', href: toolLink('character-builder') },
   { key: 'angle', icon: 'angle', label: 'Change Camera Angle', href: toolLink('angle') },
   { key: 'upscale', icon: 'upscale', label: 'AI Upscale', href: toolLink('upscale') },
   { key: 'background-removal', icon: 'cutout', label: 'Video Background Remover', href: toolLink('background-removal') },
   ...getReleasedCreatorToolIds().map((id): MarketingNavItem => ({ key: id, icon: 'guides', label: id.replace(/-/g, ' '), href: { pathname: `/tools/${id}` } })),
-  { key: 'image', icon: 'image', label: 'Generate image', href: '/app/image' },
-  { key: 'audio', icon: 'audio', label: 'Generate audio', href: '/app/audio' },
 ];
 
 export const MARKETING_NAV_WORKFLOWS: MarketingNavItem[] = [
@@ -324,8 +325,8 @@ export const MARKETING_NAV_ASSISTANTS: MarketingNavItem[] = getMcpPublicationSta
 const MARKETING_RESOURCES_SECTION: MarketingNavSection = {
   key: 'resources', titleKey: 'nav.dropdown.resourcesTitle', titleFallback: 'Guides & resources',
   items: [
-    {key:'blog', label:'Blog', href:'/blog', icon:'docs'},
     {key:'get-started', label:'Getting started', href:docLink('get-started'), icon:'guides'},
+    {key:'blog', label:'Blog', href:'/blog', icon:'docs'},
   ],
 };
 

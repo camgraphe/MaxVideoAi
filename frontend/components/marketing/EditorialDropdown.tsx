@@ -49,6 +49,7 @@ function FeatureArt({ feature }: Pick<CinemaPanel, 'feature'>) {
 
 export function EditorialDropdown({ panel, dropdown, menuKey, t, locale, visible, mobile, onClose }: Props) {
   const { feature, columns, shortcuts, install } = panel;
+  const allLinkFirst = mobile && !dropdown.mobileAllLinkAfterItems;
   const arrow = visible ? <ArrowUpRight size={16} aria-hidden="true" /> : null;
 
   const localizedFragment = (href: MarketingNavItem['href']) =>
@@ -81,7 +82,7 @@ export function EditorialDropdown({ panel, dropdown, menuKey, t, locale, visible
   }
 
   return <div className="fly-panel" data-fly={menuKey}>
-    {mobile && allLink}
+    {allLinkFirst && allLink}
     <div className="fly-columns">
       {columns.map(({ title, items }, index) => items.length ? (
         <div className="fly-list" key={title} data-column={index}>
@@ -98,8 +99,8 @@ export function EditorialDropdown({ panel, dropdown, menuKey, t, locale, visible
           onClick={onClose}>{install.label}{arrow}</a>}
       </div>
     </div>
-    {(!mobile || shortcuts.length > 0) && (
-      <div className="fly-foot">{!mobile && allLink}{shortcuts.map(entryLink)}</div>
+    {(!allLinkFirst || shortcuts.length > 0) && (
+      <div className="fly-foot">{!allLinkFirst && allLink}{shortcuts.map(entryLink)}</div>
     )}
   </div>;
 }

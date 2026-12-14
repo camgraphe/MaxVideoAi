@@ -109,8 +109,9 @@ export function withCinemaPanels(menus: Dropdowns, locale: AppLocale, featured: 
 
   const character = tools?.items.find(item => item.key === 'character-builder');
   if (tools && character) {
-    const [create, other] = take(tools.items, ['studio', 'character-builder', 'angle', 'motion-transfer']);
-    const [generate, edit] = take(other, ['image', 'audio']);
+    const [create, edit] = take(tools.items, [
+      'video', 'image', 'audio', 'studio', 'character-builder', 'angle', 'motion-transfer',
+    ]);
     result.tools = { ...tools, panel: {
       columns: [
         column(t('Create', 'Créer', 'Crear'), [
@@ -118,7 +119,7 @@ export function withCinemaPanels(menus: Dropdowns, locale: AppLocale, featured: 
           { key: 'milo', href: '/ai-video-prompt-generator', label: t('Milo prompt assistant', 'Milo, assistant de prompts', 'Milo, asistente de prompts') },
         ]),
         column(t('Edit & enhance', 'Modifier et améliorer', 'Editar y mejorar'), edit.map(toolWithArtwork)),
-        column(t('Resources', 'Ressources', 'Recursos'), [...section(tools, 'resources'), ...generate]),
+        column(t('Resources', 'Ressources', 'Recursos'), section(tools, 'resources')),
       ],
       feature: {
         key: 'cast', href: character.href, caption: character.label, logo: '/assets/navigation/character-studio-aa8b6415.webp',
