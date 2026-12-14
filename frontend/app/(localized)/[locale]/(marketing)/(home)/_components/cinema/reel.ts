@@ -12,14 +12,46 @@ export const icons = {
   logo: '/assets/branding/logo-mark.svg',
 };
 
-export type Film = {
+type ExampleFilm = {
   id: string; family: string; name: string; title: string; duration: number;
   icon: string; poster: string; mobile?: string; videoSrc: string; watch: string; alt: string;
   framing?: 'offset';
   mode: 't2v' | 'i2v'; resolution: string; audio: boolean;
 };
 
+export type Film = ExampleFilm & { start: number; end: number };
+
+/** A single playback source keeps transitions continuous. Watch links and durations describe the original takes. */
 export function buildReel(locale: AppLocale, preview: string | null): Film[] {
+  const alt = words(locale)(
+    'A waitress in an orange scarf walks past the windows of a diner before sunrise.',
+    'Une serveuse au foulard orange longe les vitres d’un restaurant avant le lever du soleil.',
+    'Una mesera con una pañoleta naranja pasa frente a las ventanas de un restaurante antes del amanecer.',
+  );
+  const chapters = [
+    { id: 'happywan', family: 'HappyWan', name: 'HappyWan', icon: icons.happywan, startFrame: 0,
+      title: 'Sunrise Selfie', slug: 'happywan-sunrise-selfie', duration: 11, mode: 't2v', resolution: '480p', audio: false },
+    { id: 'magi-2', family: 'MAGI-2', name: 'MAGI-2', icon: partners + 'magi/magi-mark-dark.svg', startFrame: 253,
+      title: 'The Golden Egg', slug: 'magi-2-golden-egg', duration: 11, mode: 'i2v', resolution: '1080p', audio: true },
+    { id: 'wan-3', family: 'Wan', name: 'Wan 3', icon: icons.wan, startFrame: 453,
+      title: 'Night Serve', slug: 'wan-3-night-serve', duration: 10, mode: 't2v', resolution: '480p', audio: false },
+    { id: 'seedance-2-5', family: 'Seedance', name: 'Seedance 2.5', icon: icons.seedance, startFrame: 572,
+      title: 'Under Glass', slug: 'seedance-2-5-under-glass', duration: 14, mode: 't2v', resolution: '480p', audio: false },
+    // The edit includes both Kling takes. Only the final shot and its actual recipe are on the watch page.
+    { id: 'kling-v4', family: 'Kling', name: 'Kling 4.0', icon: icons.kling, startFrame: 855,
+      title: 'First Light', slug: 'kling-4-0-first-light', duration: 7, mode: 't2v', resolution: '720p', audio: true },
+  ] as const;
+  return chapters.map(({ startFrame, slug, ...film }, index) => ({
+    ...film,
+    start: startFrame / CINEMA_OPENING.fps,
+    end: (chapters[index + 1]?.startFrame ?? CINEMA_OPENING.frames) / CINEMA_OPENING.fps,
+    videoSrc: CINEMA_OPENING.videoSrc,
+    poster: CINEMA_LCP_DESKTOP_DELIVERY_SRC, mobile: CINEMA_LCP_MOBILE_DELIVERY_SRC, alt,
+    watch: (preview ? 'https://maxvideoai.com' : '') + '/video/' + slug,
+  }));
+}
+
+export function buildExampleReel(locale: AppLocale, preview: string | null): ExampleFilm[] {
   const t = words(locale);
   const films = [
     { id: 'happywan', family: 'HappyWan', name: 'HappyWan', title: 'One Hand Free',
@@ -38,19 +70,11 @@ export function buildReel(locale: AppLocale, preview: string | null): Film[] {
       alt: t('A woman runs toward a yellow taxi in a dimly lit garage.', 'Une femme court vers un taxi jaune dans un parking sombre.', 'Una mujer corre hacia un taxi amarillo en un estacionamiento oscuro.') },
   ];
   const clips = `${preview}/the-last-elevator/clips`;
-  const items = films.map(({ id, slug, still, teaser, ...item }): Film => {
+  return films.map(({ id, slug, still, teaser, ...item }): ExampleFilm => {
     const media = HERO_ENGINE_MEDIA[id];
     return { ...item, id, duration: Number(media.duration.split(':')[1]),
       watch: (preview ? 'https://maxvideoai.com' : '') + '/video/' + slug, mode: 't2v', resolution: id === 'kling-v4' ? '720p' : '480p', audio: id === 'kling-v4',
       videoSrc: preview ? `${clips}/reel/${teaser}.mp4` : media.videoSrc!,
       poster: preview ? `${clips}/reel/${still}.webp` : media.posterSrc };
   });
-  items.unshift({
-    ...CINEMA_OPENING, family: 'MAGI-2', name: 'MAGI-2', framing: 'offset',
-    alt: t('An orange mechanical fish chases its light across a moonlit lake.', 'Un poisson mécanique orange poursuit sa lumière sur un lac au clair de lune.', 'Un pez mecánico naranja persigue su luz sobre un lago iluminado por la luna.'),
-    mode: 'i2v', audio: true, resolution: '1080p', icon: partners + 'magi/magi-mark-dark.svg',
-    poster: CINEMA_LCP_DESKTOP_DELIVERY_SRC, mobile: CINEMA_LCP_MOBILE_DELIVERY_SRC,
-    watch: (preview ? 'https://maxvideoai.com' : '') + CINEMA_OPENING.watch,
-  });
-  return items;
 }

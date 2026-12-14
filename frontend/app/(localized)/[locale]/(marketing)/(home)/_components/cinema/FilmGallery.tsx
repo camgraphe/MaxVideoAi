@@ -3,7 +3,7 @@ import { Link } from '@/i18n/navigation';
 import films from '@/config/magi-2-reviewed-films.json';
 import { getPublicVideosByIds } from '@/server/videos';
 import { magiDisplayCut, matchesMagiCopy } from '@/server/magi-2-publications';
-import { buildReel } from './reel';
+import { buildExampleReel } from './reel';
 import { words } from './locale';
 import { Path } from './Paths';
 import { Gallery } from './Gallery.client';
@@ -59,6 +59,7 @@ export function FilmGallery({ locale, preview, media = {}, demos }: {
           <small>{model} · {duration} s</small><strong>{title} ↗</strong>
         </a>
       ))}
+      <a href={watch + 'magi-2-the-leap'}><small>MAGI-2 · 10 s</small>The Leap ↗</a>
       {items.filter(story => story.engine === 'magi-2').map(story =>
         <a href={story.watch} key={story.key}><small>MAGI-2 · {story.seconds} s</small>{story.title} ↗</a>)}
       <a href={watch + 'kling-4-character-reference-the-next-one'}>The Next One ↗</a>
@@ -69,7 +70,7 @@ export function FilmGallery({ locale, preview, media = {}, demos }: {
   const directory = (
     <>
       <div className="mv-features">
-        {buildReel(locale, preview).filter(film => film.id !== 'magi-2').map(item =>
+        {buildExampleReel(locale, preview).map(item =>
           <a key={item.id} href={item.watch}><img loading="lazy" src={item.poster} alt="" aria-hidden="true" />
             <small>{item.name} · {item.duration} s</small><strong>{item.title} ↗</strong></a>)}
       </div>

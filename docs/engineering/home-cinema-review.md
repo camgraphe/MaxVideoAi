@@ -49,9 +49,19 @@ A hosted build cannot use the review origin. A local review can still use altern
 
 ### Opening film and first paint
 
-The Leap V3 is the public Camgraph film at `/video/magi-2-the-leap`. `CINEMA_OPENING` points to the exact approved Marketing Media original. The shared player selects a full-duration desktop or mobile display derivative and keeps the original fallback. The build gate checks the union of both hero selections. It must not be possible to enable an unprepared opening by switching a flag.
+Sunny Side Up plays as one continuous 24 fps edit. `CINEMA_OPENING` registers its immutable source and frame count. The shared player still owns poster loading, profile choice, autoplay, fallback and replay. The cinema reader uses the media clock to change the model, watch link and existing five-second quote together. Model clicks seek in the same file. Check both the mobile and desktop profiles at these frame boundaries.
 
-The two `cinema` poster profiles are drawn from frame zero of that original. They use the same content-addressed preparation as the legacy poster pair. The desktop shot sits to the right of the copy. The poster, video and retained transition frame share the same framing until the next moving frame is ready. Mobile displays the entire shot below the primary actions. Never ship a loopback teaser as a full video. Social cards use the localized 1200 × 630 opening stills when the cinema hero is enabled. Keep the default cards and existing share URLs available for the classic opening.
+| First frame | Model | Original watch page | Original length |
+| ---: | --- | --- | ---: |
+| 0 | HappyWan | /video/happywan-sunrise-selfie | 11 s |
+| 253 | MAGI-2 | /video/magi-2-golden-egg | 11 s |
+| 453 | Wan 3 | /video/wan-3-night-serve | 10 s |
+| 572 | Seedance 2.5 | /video/seedance-2-5-under-glass | 14 s |
+| 855 | Kling 4.0 | /video/kling-4-0-first-light | 7 s |
+
+The loop ends at frame 1179 (exclusive), 49.125 seconds. Both Kling shots run under one selection for 13.5 seconds. The watch page describes the final shot and its own recipe. Marketing Media retains each original and its reference images independently of the homepage edit. Keep the four previous directory links and the Featured link to The Leap when replacing the reel. The prebuild gate still checks both hero selections.
+
+The two `cinema` poster profiles are drawn from frame zero of that original. They use the same content-addressed preparation as the legacy poster pair. The desktop shot sits to the right of the copy. The poster, video and retained transition frame share the same framing until the next moving frame is ready. Mobile displays the entire shot below the primary actions. Never ship a loopback teaser as a full video. Social cards use separate localized 1200 × 630 artwork when the cinema hero is enabled. Keep the default cards and existing share URLs available for the classic opening.
 
 ### Manual demonstrations and Studio
 
