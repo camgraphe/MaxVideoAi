@@ -7,15 +7,16 @@ import { Link } from '@/i18n/navigation';
 import { useHeroVideoPlayback } from '@/components/marketing/home/useHeroVideoPlayback';
 import { HomeLcpPoster } from '@/components/marketing/home/HomeLcpPoster';
 import type { heroCopy } from './locale';
+import { useReelChapters } from './useReelChapters';
 import type { Film } from './reel';
 
 export function HeroPlayer({ films, quotes, copy }: {
   films: Film[]; quotes: ReactNode[]; copy: ReturnType<typeof heroCopy>;
 }) {
-  const player = useHeroVideoPlayback(films);
-  const { selected: film, selectedIndex, playbackAttempt, isPlaying, status } = player;
-  // On automatic advance, keep the frozen outgoing frame in its original composition.
-  const visibleFilm = player.hasTransitionFrame ? films[(selectedIndex + films.length - 1) % films.length] : film;
+  const player = useHeroVideoPlayback([films[0]]);
+  const { selected: opening, playbackAttempt, isPlaying, status } = player;
+  const { selectedIndex, progress, selectAndPlay, mediaHandlers } = useReelChapters(films, player);
+  const film = films[selectedIndex];
   const Icon = isPlaying ? Pause : status === 'error' ? RotateCcw : Play;
 
   useEffect(() => {
@@ -32,21 +33,20 @@ export function HeroPlayer({ films, quotes, copy }: {
 
   return (
     <>
-      <div className="mv-film" ref={player.playerRef} data-framing={visibleFilm.framing} data-hold={player.hasTransitionFrame || undefined}>
-        {selectedIndex === 0 ? <HomeLcpPoster alt={film.alt} desktop={film.poster} mobile={film.mobile} /> :
-          <img alt={film.alt} src={film.poster} width={1440} height={810} />}
+      <div id="home-cinema-film" className="mv-film" ref={player.playerRef} data-framing={opening.framing} data-hold={player.hasTransitionFrame || undefined}>
+        <HomeLcpPoster alt={opening.alt} desktop={opening.poster} mobile={opening.mobile} />
         <canvas aria-hidden ref={player.transitionCanvasRef} hidden={!player.hasTransitionFrame} />
         {player.shouldLoadVideo && playbackAttempt && (
-          <video ref={player.videoRef} key={`${film.id}:${playbackAttempt.id}`}
+          <video ref={player.videoRef} key={playbackAttempt.id}
             aria-label={film.title} style={{ opacity: player.isFrameReady ? 1 : 0 }}
-            playsInline muted={player.isMuted} preload={player.canAutoplay ? 'metadata' : 'auto'} {...player.mediaHandlers}>
+            playsInline muted={player.isMuted} preload={player.canAutoplay ? 'metadata' : 'auto'} {...mediaHandlers}>
             <source src={playbackAttempt.rendition.src} type="video/mp4" onError={player.onSourceError} />
           </video>
         )}
       </div>
       <div className="mv-shelf" id="model-brands">
         <div className="mv-film-actions">
-          <button type="button" onClick={player.handlePlayToggle} aria-busy={status === 'loading'}>
+          <button type="button" aria-controls="home-cinema-film" onClick={player.handlePlayToggle} aria-busy={status === 'loading'}>
             <Icon aria-hidden size={24} fill="currentColor" />
             {isPlaying ? copy.pause : status === 'error' ? copy.retry : copy.play}
           </button>
@@ -54,10 +54,10 @@ export function HeroPlayer({ films, quotes, copy }: {
         </div>
         <div className="mv-reel">
           {films.map((item, index) => (
-            <button type="button" key={item.id} aria-pressed={index === selectedIndex} title={item.title}
-              onClick={() => player.selectAndPlay(index)}>
+            <button type="button" key={item.id} aria-controls="home-cinema-film" aria-pressed={index === selectedIndex} title={item.title}
+              onClick={() => selectAndPlay(index)}>
               <Image src={item.icon} width={18} height={18} loading="lazy" fetchPriority="low" alt="" aria-hidden="true" />{item.family}
-              {index === selectedIndex && <span className="mv-progress" style={{ transform: `scaleX(${player.progress ? player.progress / 100 : 1})` }} />}
+              {index === selectedIndex && <span className="mv-progress" style={{ transform: `scaleX(${progress})` }} />}
             </button>
           ))}
         </div>

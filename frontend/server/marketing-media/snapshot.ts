@@ -17,6 +17,7 @@ export const HAPPYWAN_EXAMPLE_IMPORT_SCHEMA = 'maxvideoai-happywan-example/v1';
 export const HAPPYWAN_REVIEWED_EXAMPLE_EVIDENCE_SHA256 = '044c909faf6b0cecf6c1e876c53aa894fde678933c6a50ab106c588c1440d249';
 export type MarketingSource = {
   job: RecordValue; output?: RecordValue | null; poster_url?: string | null; referenceAssets?: ReferenceAsset[];
+  verifiedSeedanceDraftId?: string;
 };
 export type MarketingCopyPlan = {
   videoId: string;
@@ -70,10 +71,12 @@ export function prepareMarketingSnapshot(
   if (job.status !== 'completed' || (job.surface && job.surface !== 'video'))
     throw new MarketingMediaError('Only completed videos can be copied.');
   const original = record(job.settings_snapshot);
-  const canonical = 'mode' in original && 'settings' in original && 'references' in original;
+  const canonical = ('mode' in original && 'settings' in original && 'references' in original) ||
+    (job.engine_id === 'seedance-2-5' && 'seedanceWorkflow' in original &&
+      ('mode' in original || 'settings' in original || 'references' in original));
   if (canonical && Array.isArray(original.references) && original.references.some(ref => record(ref).kind === 'https'))
     throw new MarketingMediaError('Direct reference URLs cannot establish ownership. This copy requires verified library inputs.');
-  const saved = canonical ? canonicalRecipe(job, original, source.referenceAssets ?? []) : original;
+  const saved = canonical ? canonicalRecipe(job, original, source.referenceAssets ?? [], source.verifiedSeedanceDraftId) : original;
   if (!saved) throw new MarketingMediaError(
     'The recorded settings or references cannot be copied completely. Check the original inputs and their availability.',
   );

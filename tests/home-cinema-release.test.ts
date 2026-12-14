@@ -7,7 +7,7 @@ import { ImageConfigContext } from 'next/dist/shared/lib/image-config-context.sh
 import { imageConfigDefault } from 'next/dist/shared/lib/image-config';
 import { StoryPoster } from '../frontend/app/(localized)/[locale]/(marketing)/(home)/_components/cinema/StoryPoster';
 import { previewOrigin, previewEstimate } from '../frontend/app/(localized)/[locale]/(marketing)/(home)/_components/cinema/review';
-import { buildReel } from '../frontend/app/(localized)/[locale]/(marketing)/(home)/_components/cinema/reel';
+import { buildReel, buildExampleReel } from '../frontend/app/(localized)/[locale]/(marketing)/(home)/_components/cinema/reel';
 import filmsByTitle from '../frontend/config/magi-2-reviewed-films.json';
 import { buildStories } from '../frontend/app/(localized)/[locale]/(marketing)/(home)/_components/cinema/stories';
 import { questions } from '../frontend/app/(localized)/[locale]/(marketing)/(home)/_components/cinema/faq-content';
@@ -55,9 +55,13 @@ test('all supported languages share the same published journeys, release poster 
     const films=buildReel(locale,null);
     assert.equal(films[0].poster,CINEMA_LCP_DESKTOP_DELIVERY_SRC);
     assert.equal(films[0].mobile,CINEMA_LCP_MOBILE_DELIVERY_SRC);
-    assert.equal(films[0].watch,'/video/magi-2-the-leap');
-    assert.equal(films[1].poster,HOME_LCP_POSTER_SRC);
-    assert.deepEqual(films.map(f=>f.id),['magi-2','happywan','seedance-2-5','wan-3','kling-v4']);
+    assert.deepEqual(films.map(f=>f.watch),[
+      '/video/happywan-sunrise-selfie', '/video/magi-2-golden-egg', '/video/wan-3-night-serve',
+      '/video/seedance-2-5-under-glass', '/video/kling-4-0-first-light',
+    ]);
+    const directory=buildExampleReel(locale,null);
+    assert.equal(directory[0].poster,HOME_LCP_POSTER_SRC);
+    assert.deepEqual(films.map(f=>f.id),['happywan','magi-2','wan-3','seedance-2-5','kling-v4']);
     const examples=buildStories(locale,null);
     for (const [key, film] of [['references', filmsByTitle.watch], ['image', filmsByTitle.greenhouse]] as const) {
       const poster = new URL(examples.find(item => item.key === key)!.cover);
@@ -66,7 +70,7 @@ test('all supported languages share the same published journeys, release poster 
       assert.match(poster.pathname, /\/[a-f0-9]{64}\.jpg$/);
       assert.equal(poster.search, '');
     }
-    for(const item of [...films,...examples]) {
+    for(const item of [...films,...directory,...examples]) {
       if ('promptPage' in item && item.promptPage) {
         assert.equal(item.key,'audio');
         assert.equal(item.promptPage,'/models/seedance-2-5-flash#prompting');
@@ -78,19 +82,20 @@ test('all supported languages share the same published journeys, release poster 
       assert.doesNotMatch(JSON.stringify(item),/127\.0\.0\.1|localhost|job_|\.html|\.mp4\?/);
     }
     const reviewed=buildReel(locale,'http://127.0.0.1:42000');
+    const reviewedDirectory=buildExampleReel(locale,'http://127.0.0.1:42000');
     // The local cut of One Hand Free opens on a close-up. The public poster is the wide shot.
     assert.equal(reviewed[0].alt,films[0].alt);
-    assert.notEqual(reviewed[1].alt,films[1].alt);
-    assert.match(films[1].alt,/plaza|place/i);
-    assert.match(reviewed[1].alt,/goggles|lunettes|lentes/i);
-    assert.equal(reviewed[0].id,'magi-2');
-    assert.equal(reviewed[0].duration,10);
-    assert.equal(reviewed[0].mode,'i2v');
+    assert.notEqual(reviewedDirectory[0].alt,directory[0].alt);
+    assert.match(directory[0].alt,/plaza|place/i);
+    assert.match(reviewedDirectory[0].alt,/goggles|lunettes|lentes/i);
+    assert.equal(reviewed[0].id,'happywan');
+    assert.equal(reviewed[0].duration,11);
+    assert.equal(reviewed[0].mode,'t2v');
     assert.equal(reviewed[0].mobile,films[0].mobile);
     assert.equal(reviewed[0].videoSrc,films[0].videoSrc);
     assert.equal(reviewed[0].watch,'https://maxvideoai.com'+films[0].watch);
     assert.ok(films.every(f=>f.videoSrc.startsWith('https://media.maxvideoai.com/')));
-    assert.equal(films[1].videoSrc,HERO_ENGINE_MEDIA.happywan.videoSrc);
+    assert.equal(directory[0].videoSrc,HERO_ENGINE_MEDIA.happywan.videoSrc);
     assert.match(questions(locale).map(item=>item.answer).join(' '),/ChatGPT[\s\S]*MCP/);
     if(locale==='es')assert.doesNotMatch(JSON.stringify([heroCopy(locale),cms,examples]),/vídeos?|vosotros|vuestro/i);
   }
@@ -100,7 +105,7 @@ test('cinema uses the public tariff owner, shared reveal and media controls, plu
   assert.match(read('pricing.ts'),/createScopedPublicModelQuoter/);
   assert.match(read('pricing.ts'),/price.status === 'exact'/);
   const player = read('HeroPlayer.client.tsx');
-  assert.match(player, /useHeroVideoPlayback\(films\)/);
+  assert.match(player, /useHeroVideoPlayback\(\[films\[0\]\]\)/);
   assert.match(player, /<Image src=\{item.icon\}[^>]*loading="lazy"[^>]*fetchPriority="low"/);
   assert.match(read('ScenePlayer.client.tsx'),/preload="none"/);
   assert.doesNotMatch(read('StudioDemo.client.tsx'),/\bfetch\(|\/api\/|31 s|job_/);

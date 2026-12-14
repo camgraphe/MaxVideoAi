@@ -14,7 +14,7 @@ import {
 } from './snapshot';
 import { marketingItem, readMarketingRow, readMarketingSource, type MarketingRow } from './store';
 import { copyMarketingMediaFile } from './storage';
-import { readReferenceAssets } from './canonical-recipe';
+import { readReferenceAssets, readSeedanceFinalBindings } from './canonical-recipe';
 
 type PromotionDependencies = {
   db: QueryExecutor;
@@ -32,13 +32,15 @@ export async function promoteMarketingVideo(
 ) {
   if (!input.actorId || !input.videoId.trim() || input.videoId.length > 256)
     throw new MarketingMediaError('Invalid video selection.');
-  async function authorizedSource(db: QueryExecutor) {
+  async function authorizedSource(db: QueryExecutor, lock = false) {
     const source = await readMarketingSource(input.videoId, db);
     if (!source) return null;
     if (source.job.user_id !== input.actorId && !input.permissionConfirmed)
       throw new MarketingMediaError('Confirm permission to publish this video and its references.', 403);
     const raw = record(source.job.settings_snapshot);
-    if (raw.surface === 'video' && raw.schemaVersion === 1 && raw.mode && Array.isArray(raw.references) && raw.references.length)
+    if (source.job.engine_id === 'seedance-2-5' && raw.mode && raw.seedanceWorkflow)
+      Object.assign(source, await readSeedanceFinalBindings(source.job, raw, db, lock));
+    else if (raw.surface === 'video' && raw.schemaVersion === 1 && raw.mode && Array.isArray(raw.references) && raw.references.length)
       source.referenceAssets = await readReferenceAssets(source.job.user_id, raw.references, db);
     return source;
   }
@@ -112,7 +114,7 @@ export async function promoteMarketingVideo(
       await db.query("SET LOCAL lock_timeout='2s'");
       await db.query('LOCK TABLE app_jobs,job_outputs,media_assets IN SHARE MODE NOWAIT');
       const row = await readMarketingRow(input.videoId, db, true);
-      const source = await authorizedSource(db);
+      const source = await authorizedSource(db, true);
       if (
         !row ||
         row.state !== 'copying' ||

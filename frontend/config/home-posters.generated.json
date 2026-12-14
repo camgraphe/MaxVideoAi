@@ -12,15 +12,15 @@
     "bytes": 11606
   },
   "cinemaDesktop": {
-    "source": "/hero/showcase-magi-2-the-leap-10s.webp",
-    "url": "/hero/prepared/5e96281393cbfca8b43fc5ca6f7a94979472d9e74710ee55caae4f2412972b6d.webp",
-    "sha256": "5e96281393cbfca8b43fc5ca6f7a94979472d9e74710ee55caae4f2412972b6d",
-    "bytes": 48780
+    "source": "/hero/sunny-side-up.webp",
+    "url": "/hero/prepared/2fef9ec3e35673e48d98365a0c5cba409e15efa328baabe06b4006222e16b502.webp",
+    "sha256": "2fef9ec3e35673e48d98365a0c5cba409e15efa328baabe06b4006222e16b502",
+    "bytes": 47518
   },
   "cinemaMobile": {
-    "source": "/hero/showcase-magi-2-the-leap-10s-mobile.webp",
-    "url": "/hero/prepared/d7b199b89431f24ae0fbc16d967e39a6486deb5729ddaaa63ebe47a777a6ae63.webp",
-    "sha256": "d7b199b89431f24ae0fbc16d967e39a6486deb5729ddaaa63ebe47a777a6ae63",
-    "bytes": 19714
+    "source": "/hero/sunny-side-up-mobile.webp",
+    "url": "/hero/prepared/a32c34c683c7e84b43ba3f9cd069a8f8ba69c752871570f417e2e667d120ab6b.webp",
+    "sha256": "a32c34c683c7e84b43ba3f9cd069a8f8ba69c752871570f417e2e667d120ab6b",
+    "bytes": 15754
   }
 }

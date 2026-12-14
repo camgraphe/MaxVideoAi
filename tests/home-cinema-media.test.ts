@@ -17,12 +17,17 @@ import { computeCanonicalPublicSnapshot } from '../frontend/server/pricing/quote
 import { quotePublicModelScenario, resolvePublicModelScenario } from '../frontend/server/pricing/quote-public-model-scenario';
 
 test('the cinema opening is a complete reviewed film in both profiles and the existing hero stays independent', () => {
-  const opening = buildReel('en', null)[0];
-  const entry = manifest.entries.find(item => item.assetId === 'magi-2-the-leap');
+  const chapters = buildReel('en', null);
+  const opening = chapters[0];
+  const entry = manifest.entries.find(item => item.assetId === 'sunny-side-up-home');
   assert.ok(entry);
   assert.equal(opening.videoSrc, entry.original.url);
-  assert.equal(opening.watch, '/video/magi-2-the-leap');
-  assert.equal(opening.duration, entry.original.probe.durationSeconds);
+  assert.equal(new Set(chapters.map(c => c.videoSrc)).size, 1);
+  assert.deepEqual(chapters.map(c => c.start * 24), [0, 253, 453, 572, 855]);
+  assert.deepEqual(chapters.map(c => c.end * 24), [253, 453, 572, 855, 1179]);
+  assert.deepEqual(chapters.map(c => c.duration), [11, 11, 10, 14, 7]);
+  assert.equal(chapters.at(-1)?.end, entry.original.probe.durationSeconds);
+  assert.ok(manifest.entries.some(item => item.assetId === 'magi-2-the-leap'));
   assert.equal(HERO_VIDEO_ORDER[0], 'happywan');
   assert.equal(posters.cinemaDesktop.url, opening.poster);
   assert.equal(posters.cinemaMobile.url, opening.mobile);
@@ -31,10 +36,31 @@ test('the cinema opening is a complete reviewed film in both profiles and the ex
     const active = entry.renditions[profile];
     assert.ok(active?.httpCheck && active.activatedAt);
     assert.equal(active.httpCheck.totalBytes, active.bytes);
-    assert.equal(active.probe.videoFrameCount, 250);
+    assert.equal(active.probe.videoFrameCount, 1179);
     assert.ok(active.probe.audio);
     assert.equal(active.probe.audio.packetPayloadSha256, entry.original.probe.audio?.packetPayloadSha256);
     assert.equal(resolvePublicVideoRendition(opening.videoSrc, profile).src, active.url);
+  }
+});
+
+test('each chapter keeps its five-second price example across locales regardless of the watch duration', async () => {
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const requests: unknown[] = [];
+    const quote = createCinemaPrices(locale, async input => {
+      const { modelId, mode, resolution, audio, durationSec, aspectRatio } = input;
+      requests.push([modelId, mode, resolution, audio, durationSec, aspectRatio]);
+      return { status: 'unavailable' };
+    });
+    for (const film of buildReel(locale, null)) {
+      await quote(film.id, film.resolution, film.audio, film.mode);
+    }
+    assert.deepEqual(requests, [
+      ['happywan', 't2v', '480p', false, 5, '16:9'],
+      ['magi-2', 'i2v', '1080p', true, 5, '16:9'],
+      ['wan-3', 't2v', '480p', false, 5, '16:9'],
+      ['seedance-2-5', 't2v', '480p', false, 5, '16:9'],
+      ['kling-v4', 't2v', '720p', true, 5, '16:9'],
+    ], locale);
   }
 });
 

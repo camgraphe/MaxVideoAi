@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { bundleClientFlow, createClientFlowDom } from './helpers/client-flow-dom';
+
+const cuts = [0, 253, 453, 572, 855, 1179].map(frame => frame / 24);
+
+test('the cinema hero seeks and follows five chapters without replacing the video between cuts', async t => {
+  const script = await bundleClientFlow(`
+    import { act } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { HeroPlayer } from './app/(localized)/[locale]/(marketing)/(home)/_components/cinema/HeroPlayer.client';
+    import { heroCopy } from './app/(localized)/[locale]/(marketing)/(home)/_components/cinema/locale';
+    const cuts = ${JSON.stringify(cuts)};
+    const films = cuts.slice(0, -1).map((start, i) => ({
+      start, end: cuts[i+1], id: String(i), family: 'Model '+i, title: 'Film '+i, duration: 60+i,
+      videoSrc: '/master.mp4', watch: '/video/'+i, icon: '/icon.png', poster: '/poster.webp', alt: 'Cover',
+    }));
+    const root = createRoot(document.querySelector('#root'));
+    window.IS_REACT_ACT_ENVIRONMENT = true;
+    window.fx = { act, unmount: () => root.unmount(), render: () => root.render(
+      <HeroPlayer films={films} quotes={films.map(f => 'Quote '+f.id)} copy={heroCopy('en')} />
+    ) };
+  `, {
+    'next/image': 'export default function Image({fetchPriority, ...props}) { return <img {...props} /> }',
+    '@/components/marketing/home/HomeLcpPoster': 'export const HomeLcpPoster = () => <picture />;',
+    '@/i18n/navigation': 'export const Link = ({prefetch,...props}) => <a {...props} />;',
+    '@/lib/analytics-client': 'export const dispatchAnalyticsEvent = name => window.events.push(name);',
+    '@/config/public-video-renditions.generated.json':
+      'export default { renditions: { "/master.mp4": { assetId: "reel", mobile: "/mobile.mp4" } } };',
+  });
+  const dom = createClientFlowDom('/');
+  const w = dom.window as any;
+  const doc = dom.window.document;
+  w.matchMedia = (query: string) => ({ matches: !query.includes('min-width'), addEventListener() {}, removeEventListener() {} });
+  w.IntersectionObserver = class {
+    constructor(private callback: (entries: { isIntersecting: boolean }[]) => void) {}
+    observe() { this.callback([{ isIntersecting: true }]); }
+    disconnect() {}
+  };
+  w.events = [];
+  let plays = 0;
+  w.HTMLMediaElement.prototype.play = async () => { plays++; };
+  w.HTMLMediaElement.prototype.pause = () => {};
+  w.eval(script);
+  const act = (run: () => void) => w.fx.act(async () => { run(); });
+  t.after(async () => { await act(w.fx.unmount); dom.window.close(); });
+  await act(w.fx.render);
+
+  const video = () => doc.querySelector('video')!;
+  const click = (index: number) => act(() => doc.querySelectorAll<HTMLButtonElement>('.mv-reel button')[index].click());
+  const emit = (event: string) => act(() => video().dispatchEvent(new w.Event(event)));
+  const checkChapter = (index: number) => {
+    assert.equal(doc.querySelector('[aria-pressed=true]')?.textContent, 'Model ' + index);
+    assert.equal(doc.querySelector('.mv-estimate')?.textContent, 'Quote ' + index);
+    const link = doc.querySelector('.mv-film-actions a')!;
+    assert.equal(link.getAttribute('href'), '/video/' + index);
+    assert.ok(link.textContent?.includes('Film ' + index + ' · ' + (60 + index) + 's'));
+  };
+  // The target must exist before lazy playback and stay put across fallback and replay.
+  const surface = doc.querySelector('.mv-film')!;
+  assert.ok(surface.id);
+  for (const control of doc.querySelectorAll('.mv-shelf button')) {
+    assert.equal(control.getAttribute('aria-controls'), surface.id);
+  }
+  assert.equal(video(), null);
+  await click(3);
+  const originalNode = video();
+  assert.equal(originalNode.querySelector('source')?.getAttribute('src'), '/mobile.mp4');
+  assert.equal(originalNode.currentTime, 0);
+  checkChapter(3);
+  Object.defineProperty(originalNode, 'readyState', { value: 1 });
+  await emit('loadedmetadata');
+  assert.equal(originalNode.currentTime, cuts[3]);
+  await emit('playing');
+
+  for (const index of [4, 3, 0, 2, 1]) {
+    await click(index);
+    assert.equal(video(), originalNode);
+    assert.equal(video().currentTime, cuts[index]);
+    checkChapter(index);
+  }
+  assert.equal(plays, 1);
+  video().currentTime = (cuts[1] + cuts[2]) / 2;
+  await emit('timeupdate');
+  const bar = doc.querySelector<HTMLElement>('.mv-progress')!;
+  assert.ok(Math.abs(Number(bar.style.transform.slice(7, -1)) - 0.5) < 1e-6);
+  video().currentTime = cuts[2];
+  await emit('timeupdate');
+  checkChapter(2);
+  assert.deepEqual(w.events, ['public_video_startup']);
+
+  await act(() => doc.querySelector<HTMLButtonElement>('.mv-film-actions button')!.click());
+  await click(2);
+  assert.equal(plays, 2, 'a paused chapter selection resumes on the same node');
+  assert.equal(video(), originalNode);
+  await emit('playing');
+  assert.deepEqual(w.events, ['public_video_startup']);
+
+  await emit('error');
+  assert.notEqual(video(), originalNode);
+  assert.equal(video().querySelector('source')?.getAttribute('src'), '/master.mp4');
+  Object.defineProperty(video(), 'readyState', { value: 4 });
+  Object.defineProperty(video(), 'currentTime', {
+    configurable: true, set() { throw new Error('Seek unavailable until canplay'); },
+  });
+  await emit('loadedmetadata');
+  Reflect.deleteProperty(video(), 'currentTime');
+  await emit('canplay');
+  assert.equal(video().currentTime, cuts[2]);
+  let frame: VideoFrameRequestCallback;
+  video().requestVideoFrameCallback = callback => { frame = callback; return 1; };
+  await emit('playing');
+  video().currentTime = cuts[3];
+  await act(() => frame(0, {} as VideoFrameCallbackMetadata));
+  checkChapter(3);
+  await emit('ended');
+  checkChapter(0);
+  assert.equal(doc.querySelectorAll('video').length, 1);
+  assert.equal(video().closest('.mv-film'), surface);
+  await act(() => frame(0, {} as VideoFrameCallbackMetadata));
+  checkChapter(0);
+});

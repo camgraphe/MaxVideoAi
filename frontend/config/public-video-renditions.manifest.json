@@ -4358,6 +4358,177 @@
       "pendingRenditions": {},
       "omissions": [],
       "failures": []
+    },
+    {
+      "assetId": "sunny-side-up-home",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/editorial/public/home-cinema/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286.mp4",
+        "sha256": "de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286",
+        "bytes": 64286689,
+        "probe": {
+          "width": 1920,
+          "height": 1080,
+          "durationSeconds": 49.125,
+          "containerDurationSeconds": 49.125,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 1179,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 1179,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 49.083333,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "e528f8e8f0b425bf601cc0bb9c79836d209ebaac6235dd01f2808bfc963cc4c4"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": "bt709",
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 48000,
+            "durationSeconds": 49.125,
+            "startSeconds": 0,
+            "packetPayloadSha256": "3661f2069bd274676a4aa68ec304af9dde9a8f9555e73a090f050d5061f46983"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286/public-demo-v1/desktop/0db7974600f668aba1adc67a6941f607e667e9e63158ce18a40463fba9370aba.mp4",
+          "storageKey": "marketing/video-renditions/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286/public-demo-v1/desktop/0db7974600f668aba1adc67a6941f607e667e9e63158ce18a40463fba9370aba.mp4",
+          "sha256": "0db7974600f668aba1adc67a6941f607e667e9e63158ce18a40463fba9370aba",
+          "bytes": 40292796,
+          "probe": {
+            "width": 1920,
+            "height": 1080,
+            "durationSeconds": 49.125,
+            "containerDurationSeconds": 49.125,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 1179,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 1179,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 49.083333,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "e528f8e8f0b425bf601cc0bb9c79836d209ebaac6235dd01f2808bfc963cc4c4"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": "bt709",
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 48000,
+              "durationSeconds": 49.125,
+              "startSeconds": 0,
+              "packetPayloadSha256": "3661f2069bd274676a4aa68ec304af9dde9a8f9555e73a090f050d5061f46983"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-14T21:40:52.363Z",
+            "evidence": "Sunny Side Up. Compared five cuts and day-to-night loop against approved edit, checked all 1179 frames per timeline, 49.125s stereo AAC packet digest and timing match."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-14T21:41:53.206Z",
+            "contentType": "video/mp4",
+            "bytes": 40292796,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 40292796
+          },
+          "activatedAt": "2026-12-14T21:41:52.932Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286/public-demo-v1/mobile/ab8854d680cb8526115a3041180c762059b73a3f564ca2e257d2d27ebfa10481.mp4",
+          "storageKey": "marketing/video-renditions/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286/public-demo-v1/mobile/ab8854d680cb8526115a3041180c762059b73a3f564ca2e257d2d27ebfa10481.mp4",
+          "sha256": "ab8854d680cb8526115a3041180c762059b73a3f564ca2e257d2d27ebfa10481",
+          "bytes": 16006808,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 49.125,
+            "containerDurationSeconds": 49.125,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 1179,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 1179,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 49.083333,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "e528f8e8f0b425bf601cc0bb9c79836d209ebaac6235dd01f2808bfc963cc4c4"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": "bt709",
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 48000,
+              "durationSeconds": 49.125,
+              "startSeconds": 0,
+              "packetPayloadSha256": "3661f2069bd274676a4aa68ec304af9dde9a8f9555e73a090f050d5061f46983"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-14T21:40:52.363Z",
+            "evidence": "Sunny Side Up. Compared five cuts and day-to-night loop against approved edit, checked all 1179 frames per timeline, 49.125s stereo AAC packet digest and timing match."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-14T21:41:53.326Z",
+            "contentType": "video/mp4",
+            "bytes": 16006808,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 16006808
+          },
+          "activatedAt": "2026-12-14T21:41:52.932Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
     }
   ]
 }
