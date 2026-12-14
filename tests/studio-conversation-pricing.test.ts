@@ -32,6 +32,28 @@ test('Studio comparison tool is bounded, accepts attached assets or project outp
   assert.deepEqual(result.options.map(option=>option.price.amountCents),[20,100]);
 });
 
+test('Studio image shortlists follow the current picker and preserve an explicit economic choice',async()=>{
+  const service=createStudioImageGenerationService(actor,{enabled:true,prepareDependencies:{
+    listPublicEngines:async()=>['gpt-image-2','seedream','nano-banana-3'].map(id=>candidate(id,'image')),
+    resolveMembershipPricing:async()=>membership,resolveRequestExecutability:()=>({executable:true,reason:'available'}),
+    priceGeneration:async(request,tier)=>{
+      const priceCents=request.engineId==='nano-banana-3'?45:request.engineId==='seedream'?30:10;
+      return {priceCents,currency:'USD',membershipTier:tier,pricingSnapshot:{totalCents:priceCents,currency:'USD',membershipTier:tier}};
+    },
+  }});
+  const scenario={surface:'image' as const,mode:'t2i' as const,prompt:'A portrait',settings:{},references:[]};
+  const ordered=async(modelOrder:'recommended'|'lowest_price',candidateModelIds?:string[])=>
+    (await service.compare({...scenario,modelOrder,candidateModelIds})).options.map(row=>row.modelId);
+  assert.equal((await ordered('recommended'))[0],'nano-banana-3');
+  const result=await service.compare({...scenario,modelOrder:'recommended'});
+  assert.ok('imagePreparation' in result && result.imagePreparation?.length);
+  assert.ok(result.imagePreparation.every(row=>row.mode==='t2i' && result.options.some(option=>option.modelId===row.modelId)));
+  assert.ok(JSON.stringify(result.imagePreparation).length<3610);
+  assert.equal((await ordered('lowest_price'))[0],'seedream','An unnamed legacy model stays out of automatic recommendations');
+  assert.equal((await ordered('lowest_price',['seedream','gpt-image-2']))[0],'gpt-image-2');
+  assert.deepEqual(await ordered('recommended',['seedream','nano-banana-3']),['seedream','nano-banana-3']);
+});
+
 test('Studio reads a fresh canonical price without quote, wallet or transaction effects',async()=> {
   let price=123;
   const priced: unknown[]=[];

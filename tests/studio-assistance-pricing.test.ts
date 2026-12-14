@@ -17,6 +17,28 @@ test('assistance tariff aggregates subcent calls before customer rounding and ne
   assert.equal(facts.readStudioUsage({input_tokens: 1,output_tokens: 1,input_tokens_details: {cached_tokens: 0}},'gpt-6.1-sol','priority'),null);
 });
 
+test('Astra reserves unknown cache writes conservatively and only passes documented usage through at cost',async()=>{
+  const {MILO_ASTRA,MILO_ASTRA_STANDARD,MILO_ASTRA_MAX}=await import('../frontend/src/lib/studio/assistance-contract');
+  const {readStudioUsage}=await import('../frontend/src/server/studio/assistance-provider-facts');
+  const {quoteStudioAssistance}=await import('../frontend/server/pricing/quote-studio-assistance');
+  const usage={input_tokens:1000,input_tokens_details:{cached_tokens:200},output_tokens:100,output_tokens_details:{reasoning_tokens:50}};
+  const missing=readStudioUsage(usage,MILO_ASTRA,'default');
+  assert.equal(missing?.providerMinNanoUsd,10_480_000);
+  assert.equal(missing?.providerMaxNanoUsd,12_080_000);
+  assert.equal(missing?.tariffBasisNanoUsd,10_480_000);
+  const known=readStudioUsage({...usage,input_tokens_details:{cached_tokens:200,cache_write_tokens:300}},MILO_ASTRA,'standard');
+  assert.equal(known?.providerMaxNanoUsd,11_080_000);
+  assert.equal(known?.tariffBasisNanoUsd,11_080_000);
+  assert.equal(readStudioUsage(usage,MILO_ASTRA,'priority'),null);
+  assert.equal(readStudioUsage(usage,'unknown-version','standard'),null);
+  assert.equal(readStudioUsage({...usage,input_tokens:272001},MILO_ASTRA,'standard'),null);
+  for (const {version} of [MILO_ASTRA_STANDARD,MILO_ASTRA_MAX]) {
+    assert.equal(quoteStudioAssistance(9_999_999,version).customerTotalCents,0);
+    assert.equal(quoteStudioAssistance(19_999_000,version).customerTotalCents,1);
+    assert.equal(quoteStudioAssistance(20_000_000,version).customerTotalCents,2);
+  }
+});
+
 test('billing remains disabled until reviewed activation and unsupported regional endpoints cannot use global rates',async()=>{
  const {studioAssistancePolicy}=await import('../frontend/src/server/studio/assistance-policy');
  assert.equal(studioAssistancePolicy({}).enabled,false);

@@ -4,6 +4,53 @@ The **Assistant review** admin entry (`/admin/assistants`) opens retained compos
 Studio and MCP preparation evidence. It complements `/admin/studio` and `/admin/mcp`.
 New UI text remains English. It never calls an LLM, buys credits or generates media.
 
+## Milo usage and outcomes
+
+The server page checks `requireAdmin` before loading the list and the Milo overview.
+`miloRange` selects 7, 30 (default) or 90 calendar days in Europe/Madrid through
+the current instant. It changes the overview only. Search, pagination and human
+review filters affect the evidence list only. A scoped timeline and the separate
+OAuth MCP list skip the overview. The metrics exclude `ADMIN_EXCLUDED_USER_IDS`.
+
+- `frontend/server/admin-assistant-review/milo-metrics.ts` counts one stored
+  Create request or Studio turn using the same owner joins as the list. Exclude
+  deleted Studio projects. Deduplicate accounts across workspaces. Repeat use
+  requires activity on at least two Madrid dates in the window. The top account
+  share measures concentration without identifying the account.
+- Adoption uses the Insights population of distinct accounts with a completed
+  application job created in the window, excluding external imports. Only members
+  of that population who also used Milo count in the numerator. The overall
+  Milo account count includes people who completed no generation.
+- Reply success divides complete Create requests and ready Studio turns without
+  continuation by full, partial and failed requests. Show unresolved states
+  separately and a dash for a zero denominator. Spending-limit failures remain
+  in the denominator. Internal feedback uses the latest verdict per source,
+  owner, scope and request. Customer satisfaction and creative quality are unknown.
+- Create proposal presence is measured without returning text. Studio outcomes
+  use distinct job and owner pairs linked by the exact project, owner and
+  `studio-session` quote on a turn in the window. A job may finish later.
+  Never infer Create applications or attribution by timestamp proximity.
+- `milo-costs.ts` independently totals the historical supplier bounds in USD
+  for settled chat calls created in the same window, including deleted projects.
+  A turn can require multiple calls. Unpriced calls remain explicit. Reservations,
+  customer charges, separate media analysis and media generation are excluded.
+  If optional cost or linked-job data is unavailable, the other counts still load.
+- Expand the overview for supplier cost, cached input share and included and
+  purchased credit use per workspace. The split uses priced chat calls, groups
+  allocations by call before summing and deducts output refunds by call and lot.
+  Pack value is usage at the conversion rate. It does not measure new sales.
+  Missing refund accounting leaves only this breakdown unavailable.
+- During the [Astra pilot](milo-astra-launch.md) the separate budget notice
+  includes administrators, reservations and media analysis since the fixed
+  launch date. It warns at $40 of $60. Level labels distinguish sponsored Lite
+  on Terra and the two Astra tariffs from the actual provider identifier.
+
+The overview reads aggregates only and performs no audit writes, schema setup
+or provider calls. `tests/admin-assistant-metrics-postgres.test.ts` covers the
+rollups, exclusions, DST, status definitions, ownership, latest reviews and
+missing data. `tests/admin-assistant-review-browser.test.ts` covers desktop and
+mobile rendering, URL preservation and the explicit reveal boundary.
+
 ## Using the review
 
 1. Choose AI assistants, Studio or MCP preparations. Filter by account, conversation

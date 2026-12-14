@@ -16,7 +16,7 @@ import {
   getAgentModelEditorialSummary,
   isAgentModelRecommendationEligible,
 } from "./model-editorial-policy";
-import { comparisonEngine, priceComparisonScenario } from './generation-price-scenario';
+import { comparisonEngine, priceComparisonScenario, videoResolutionHeight } from './generation-price-scenario';
 import { comparableVideoPrices } from './generation-price-comparable-video';
 import { getPickerRecommendations } from '@/lib/model-picker-policy';
 import { currentVideoWorkflowPreferenceRank } from '@/lib/video-workflow-review';
@@ -332,7 +332,8 @@ export async function compareGenerationPrices(
       estimatedAt,
       quoteRequired: true,
     };
-  if (input.modelOrder && base.surface === 'video') {
+  const studioImage = actor.authMethod === 'studio-session' && base.surface === 'image';
+  if (input.modelOrder && (base.surface === 'video' || studioImage)) {
     if (input.modelOrder === 'recommended') {
       const mode = base.mode as Mode;
       const picker = getPickerRecommendations(candidates.map(candidate => candidate.engine), mode).flatMap(group => group.ids);
@@ -348,6 +349,19 @@ export async function compareGenerationPrices(
         || rank(picker, a.modelId) - rank(picker, b.modelId)
         || editorial(b) - editorial(a)
         || a.modelId.localeCompare(b.modelId));
+      // Missing low-tier tariffs can leave an expensive HD-only result in a
+      // discovery list. Keep the creative order among affordable previews.
+      // Named models, source edits, comparable budgets and MCP retain all their choices.
+      if (actor.authMethod === 'studio-session' && base.surface === 'video'
+          && ['t2v','i2v','ref2v','fl2v'].includes(mode) && !input.operation && !input.includeAllModels
+          && !input.candidateModelIds?.length && !input.baselineModelId && base.settings.resolution == null) {
+        const preview = comparable.find(option => {
+          const height = videoResolutionHeight(option.settings.resolution);
+          return height > 0 && height <= 720;
+        });
+        if (preview) comparable = comparable.filter(option =>
+          videoResolutionHeight(option.settings.resolution) < 1080 || option.price.amountCents <= preview.price.amountCents);
+      }
     }
     return {options: input.includeAllModels ? comparable : comparable.slice(0, 3), baseline, comparisonCurrency, excludedCurrencies,
       ...(comparisonAssumptions ? {comparisonAssumptions} : {}),

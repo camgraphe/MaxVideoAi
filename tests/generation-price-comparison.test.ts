@@ -99,6 +99,54 @@ function verifiedPrice(amountFor: (request: PriceRequest) => number, currencyFor
   };
 }
 
+test('Studio leads with eligible Create picks at verified entry prices and keeps explicit resolution and model choices',async()=>{
+  const current=['kling-v4-flash','minimax-h3','wan-3','happywan-prime','kling-v4','seedance-2-5','happywan'];
+  const deps=dependencies({
+    listPublicEngines:async()=>current.map(candidate),
+    priceGeneration:verifiedPrice(request=>(request.engineId==='minimax-h3'?1:20)+({ '480p': 1, '720p': 30, '1080p': 70, '4k': 350 }[String(request.settings.resolution)]??100)),
+  });
+  const scenario={...input,settings:{durationSec:6},modelOrder:'recommended' as const};
+  const result=await compareGenerationPrices(scenario,actor,deps);
+  assert.deepEqual(result.options.map(row=>row.modelId),['happywan','seedance-2-5','kling-v4']);
+  const choices=await compareGenerationPrices({...scenario,candidateModelIds:['seedance-2-5','kling-v4-flash']},actor,deps);
+  assert.deepEqual(choices.options.map(row=>row.modelId),['seedance-2-5','kling-v4-flash']);
+  const first=choices.options[0];
+  assert.equal(first.settings.resolution,'480p');
+  assert.equal(first.price.amountCents,21);
+  assert.ok(first.resolutionOptions?.some(row=>row.resolution==='4k'));
+  const show=(data:GenerationPriceComparison)=>studioCurrentComparisonReply({action:'pricing.compare',...scenario,settings:[],outputCount:1,
+    baselineModelId:null,baselineSettings:null,candidateModelIds:null} as never,{ok:true,action:'pricing.compare',data},0,'fr').reply!;
+  const reply=show({...choices,options:[first]});
+  assert.match(reply,/\$0\.21.*6s.*480p/);
+  assert.match(reply,/mouvement et le cadrage/);
+  assert.doesNotMatch(reply,/1080p|4k|\$3\.70/i);
+  for(const resolution of ['1080p','4k']){
+    const exact=await compareGenerationPrices({...scenario,candidateModelIds:['seedance-2-5'],settings:{durationSec:6,resolution}},actor,deps);
+    assert.equal(exact.options[0].settings.resolution,resolution);
+    assert.ok(show(exact).includes(resolution));
+    assert.doesNotMatch(show(exact),/480p/);
+  }
+});
+
+test('open Studio discovery does not pitch a costly 4K fallback after lower price lookups fail',async()=>{
+  const deps=dependencies({
+    listPublicEngines:async()=>['happywan','kling-v4'].map(candidate),
+    priceGeneration:verifiedPrice(request=>{
+      if(request.engineId==='kling-v4'){
+        if(request.settings.resolution!=='4k')throw Error('missing base tariff');
+        return 495;
+      }
+      return request.settings.resolution==='480p'?48:192;
+    }),
+  });
+  const scenario={...input,settings:{durationSec:6,aspectRatio:'16:9',audio:true},modelOrder:'recommended' as const};
+  const read=async(request:Parameters<typeof compareGenerationPrices>[0])=>(await compareGenerationPrices(request,actor,deps)).options.map(row=>[row.modelId,row.settings.resolution]);
+  assert.deepEqual(await read(scenario),[['happywan','480p']]);
+  assert.deepEqual(await read({...scenario,candidateModelIds:['kling-v4']}),[['kling-v4','4k']]);
+  assert.deepEqual(await read({...scenario,settings:{...scenario.settings,resolution:'4k'}}),[['kling-v4','4k']]);
+  assert.deepEqual(await read({...scenario,includeAllModels:true}),[['happywan','480p'],['kling-v4','4k']]);
+});
+
 test('open video resolution reads each executable ordinary setup and favors detail on an equal customer price', async () => {
   const calls: PriceRequest[] = [];
   const deps = dependencies({

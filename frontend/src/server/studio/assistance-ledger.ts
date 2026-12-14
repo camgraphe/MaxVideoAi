@@ -1,3 +1,5 @@
+import {MILO_ASTRA,MILO_ASTRA_STANDARD,MILO_LAUNCH_MAX_CREDITS,MILO_LAUNCH_VERSION,isAstraTariff,type MiloProviderModel} from '@/lib/studio/assistance-contract';
+import {launchRuntime,launchBudget,cappedLaunchCost,launchHold,settleLaunchHold} from './milo-launch';
 import {readStudioAnalysisExposure} from './media-analysis/exposure';
 import {readStudioTaskBudget,enforceStudioTaskBounds,enforceStudioTaskQuote} from './tasks/budget';
 import {studioTaskFundingRequestIds,readStudioTaskUsage} from './tasks/repository';
@@ -21,7 +23,7 @@ type Account = {user_id:string;selected_model:StudioAssistantModel;paid_enabled:
 export type AssistanceTurn = {model:StudioAssistantModel;mode:StudioAssistanceMode;tariff_version:string;policy_version:string;tariff_snapshot?:{runtime?:MiloRuntimePolicy}};
 /** Server-only proof from a declined Sol preflight; subsequent Luna calls use their saved task evidence. */
 export type StudioLunaFallback = {solBounds?:{inputTokens:number;outputTokens:number;allowCreditCompletion?:boolean}};
-export type AssistanceCall = {id:string;user_id:string;project_id:string;request_id:string;lease_id:string;response_index:number;model:StudioAssistantModel;mode:StudioAssistanceMode;state:'reserved'|'unknown'|'settled';reserved_nano_usd:string|number;reserved_cents:number;input_token_bound:number;output_token_bound:number;response_id:string|null;tariff_version:string;rate_version:string;policy_version:string;pricing_snapshot?:unknown};
+export type AssistanceCall = {id:string;user_id:string;project_id:string;request_id:string;lease_id:string;response_index:number;model:MiloProviderModel;mode:StudioAssistanceMode;state:'reserved'|'unknown'|'settled';reserved_nano_usd:string|number;reserved_cents:number;input_token_bound:number;output_token_bound:number;response_id:string|null;tariff_version:string;rate_version:string;policy_version:string;pricing_snapshot?:unknown};
 export function assistanceError(reason:string,message:string,safeToStartNewRequest=false,completedModelCalls=0,canStartFollowup=!safeToStartNewRequest&&completedModelCalls>0):never {throw new AgentApiError('SPENDING_LIMIT_EXCEEDED',message,false,{type:'studio_assistance',reason,safeToStartNewRequest,canStartFollowup,completedModelCalls});}
 export async function stopStudioAssistanceReplay(actor:StudioGenerationActor,requestId:string):Promise<never>{
   const usage=(await query<{settled:string;unresolved:string}>(`SELECT count(*) FILTER(WHERE state='settled')::text settled,count(*) FILTER(WHERE state<>'settled')::text unresolved FROM studio_assistance_calls WHERE user_id=$1 AND project_id=$2 AND request_id=$3`,[actor.userId,actor.projectId,requestId]))[0];
@@ -30,13 +32,13 @@ export async function stopStudioAssistanceReplay(actor:StudioGenerationActor,req
   throw new AgentApiError('RATE_LIMITED','This message reached its retry limit.');
 }
 function requireEnabled(policy:StudioAssistancePolicy){if(!policy.enabled)throw new AgentApiError('ENGINE_UNAVAILABLE','Studio assistance is unavailable until its usage policy is enabled.');}
-function emptyAccount(userId:string,policy:StudioAssistancePolicy):Account{return {user_id:userId,selected_model:'gpt-6.1-sol',paid_enabled:false,paid_authorized_cents:0,tariff_version:null,sol_limit_nano_usd:policy.solAllowanceNanoUsd,luna_limit_nano_usd:policy.lunaAllowanceNanoUsd,revision:0};}
+function emptyAccount(userId:string,policy:StudioAssistancePolicy):Account{return {user_id:userId,selected_model:policy.launch?'gpt-6.1-terra':'gpt-6.1-sol',paid_enabled:false,paid_authorized_cents:0,tariff_version:null,sol_limit_nano_usd:policy.solAllowanceNanoUsd,luna_limit_nano_usd:policy.lunaAllowanceNanoUsd,revision:0};}
 export async function lockAccount(tx:TransactionQueryExecutor,userId:string,policy:StudioAssistancePolicy):Promise<Account>{
   if(!userId)throw new AgentApiError('AUTH_REQUIRED','Sign in to use Studio assistance.');
   // Always campaign -> account -> wallet, including settlement. No request-time schema work.
   await tx.query('INSERT INTO studio_assistance_campaigns(id,limit_nano_usd) VALUES($1,$2) ON CONFLICT DO NOTHING',[CAMPAIGN,policy.campaignNanoUsd]);
   await tx.query('SELECT id FROM studio_assistance_campaigns WHERE id=$1 FOR UPDATE',[CAMPAIGN]);
-  await tx.query('INSERT INTO studio_assistance_accounts(user_id,sol_limit_nano_usd,luna_limit_nano_usd) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[userId,policy.solAllowanceNanoUsd,policy.lunaAllowanceNanoUsd]);
+  await tx.query('INSERT INTO studio_assistance_accounts(user_id,sol_limit_nano_usd,luna_limit_nano_usd,selected_model) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING',[userId,policy.solAllowanceNanoUsd,policy.lunaAllowanceNanoUsd,emptyAccount(userId,policy).selected_model]);
   return (await tx.query<Account>('SELECT * FROM studio_assistance_accounts WHERE user_id=$1 FOR UPDATE',[userId]))[0];
 }
 type Totals = {sol:number;luna:number;paidSpent:number;paidReserved:number;unresolved:number};
@@ -60,20 +62,27 @@ export async function campaignRemaining(db:QueryExecutor,policy:StudioAssistance
   const rows=await db.query<{remaining:string}>(`SELECT c.limit_nano_usd - COALESCE((SELECT sum(CASE WHEN r.state='settled' THEN r.provider_max_nano_usd ELSE r.reserved_nano_usd END) FROM studio_assistance_calls r WHERE r.campaign_id=c.id),0) AS remaining FROM studio_assistance_campaigns c WHERE id=$1`,[CAMPAIGN]);
   return (rows[0]?Number(rows[0].remaining):policy.campaignNanoUsd)-(await readStudioAnalysisExposure(db)).sponsoredNanoUsd;
 }
-function paidEnabled(account:Account,policy:StudioAssistancePolicy){return account.paid_enabled&&(policy.credits?isStudioCreditTariff(account.tariff_version??''):account.tariff_version===STUDIO_ASSISTANCE_TARIFF.version);}
+export function paidEnabled(account:Account,policy:StudioAssistancePolicy){
+  if(!account.paid_enabled)return false;
+  const tariff=account.tariff_version??'';
+  return policy.credits?isStudioCreditTariff(tariff)&&isAstraTariff(tariff)===Boolean(policy.launch):tariff===STUDIO_ASSISTANCE_TARIFF.version;
+}
 function accountMode(account:Account,policy:StudioAssistancePolicy):StudioAssistanceMode{return account.selected_model==='gpt-6-luna'?'sponsored_luna':paidEnabled(account,policy)?'paid_sol':'included_sol';}
 export async function readStudioAssistanceStatus(userId:string,policy=studioAssistancePolicy(),db:QueryExecutor={query}):Promise<StudioAssistanceStatus>{
   const account=policy.enabled?(await db.query<Account>('SELECT * FROM studio_assistance_accounts WHERE user_id=$1',[userId]))[0]??emptyAccount(userId,policy):emptyAccount(userId,policy);
   const usage=policy.enabled?await totals(db,userId,policy):{sol:0,luna:0,paidSpent:0,paidReserved:0,unresolved:0};
   const remaining=policy.enabled?await campaignRemaining(db,policy):0;
   if(policy.enabled&&policy.credits){
-    const credits=await readStudioCreditBalance(db,userId),mode=accountMode(account,policy),paid=paidEnabled(account,policy);
-    const available=credits.included.remaining+(paid?credits.purchased.remaining:0),sponsoredAvailable=remaining>0;
-    const solBlockedReason=!sponsoredAvailable&&(mode==='sponsored_luna'||credits.included.remaining>0)?'campaign_exhausted':mode==='sponsored_luna'?null:available<=0?(paid?'paid_budget_exhausted':'included_exhausted'):null;
+    const budget=policy.launch?await launchBudget(db,policy.launch):null;
+    const giftAvailable=!!budget&&budget.giftCents>=MILO_LAUNCH_MAX_CREDITS/10;
+    const credits=await readStudioCreditBalance(db,userId,!!policy.launch),mode=accountMode(account,policy),paid=paidEnabled(account,policy);
+    const available=credits.included.remaining+(paid?credits.purchased.remaining:0),sponsoredAvailable=remaining>0&&(!budget||budget.remainingNanoUsd>0);
+    const solBlockedReason=!sponsoredAvailable&&(budget||mode==='sponsored_luna'||credits.included.remaining>0)?'campaign_exhausted':mode==='sponsored_luna'?null:available<=0&&!giftAvailable?(paid?'paid_budget_exhausted':'included_exhausted'):null;
     const canFallback=policy.enabled&&studioTasksEnabled()&&sponsoredAvailable&&usage.unresolved===0
       &&(solBlockedReason==='included_exhausted'||solBlockedReason==='paid_budget_exhausted');
     const blockedReason=canFallback?null:solBlockedReason;
-    return {enabled:true,policyVersion:studioAssistancePolicyVersion(policy),revision:Number(account.revision),selectedModel:account.selected_model,mode,tariff:studioCreditTariffForModel(account.selected_model),credits,sponsoredAvailable,
+    return {enabled:true,policyVersion:studioAssistancePolicyVersion(policy),revision:Number(account.revision),selectedModel:account.selected_model,mode,tariff:studioCreditTariffForModel(account.selected_model,!!policy.launch),credits,sponsoredAvailable,
+      ...(policy.launch?{launch:{endsAt:policy.launch.endsAt,maxMessageCredits:MILO_LAUNCH_MAX_CREDITS,giftAvailable}}:{}),
       includedSol:{remainingPercent:credits.included.remaining/credits.included.total*100,renewal:'monthly'},sponsoredLuna:{remainingPercent:100,renewal:'unlimited'},
       paid:{enabled:paid,authorizedCents:credits.purchased.total/10,spentCents:(credits.purchased.total-credits.purchased.remaining-credits.purchased.reserved)/10,reservedCents:credits.purchased.reserved/10,remainingCents:credits.purchased.remaining/10,maxAdditionalBudgetCents:1000},
       unresolvedCalls:usage.unresolved,canContinue:blockedReason===null,blockedReason};
@@ -98,11 +107,13 @@ export async function chooseStudioAssistance(userId:string,raw:StudioAssistanceC
     if(Number(account.revision)!==choice.expectedRevision)throw new AgentApiError('PARAMETER_INVALID','Studio assistance settings changed. Refresh before choosing again.');
     const usage=await totals(tx,userId,policy);
     if(choice.action==='purchase_pack'||choice.action==='resume_paid'){
-      if(!policy.credits||!isStudioCreditTariff(choice.tariffVersion))throw new AgentApiError('CONFIRMATION_REQUIRED','Review the current Max pack tariff before confirming.');
+      if(!policy.credits||!isStudioCreditTariff(choice.tariffVersion)||isAstraTariff(choice.tariffVersion)!==!!policy.launch)throw new AgentApiError('CONFIRMATION_REQUIRED','Review the current Max pack tariff before confirming.');
       if(restriction)throw new AgentApiError('ACCOUNT_RESTRICTED','This account is temporarily restricted.');
-      await ensureStudioMonthlyCredits(tx,userId);
+      if(policy.launch&&(!(await launchBudget(tx,policy.launch,true)).remainingNanoUsd||await campaignRemaining(tx,policy)<=0))
+        throw new AgentApiError('ENGINE_UNAVAILABLE','Milo is temporarily unavailable. No credits have been purchased.');
+      await ensureStudioMonthlyCredits(tx,userId,!!policy.launch);
       if(choice.action==='purchase_pack')await purchaseStudioCreditPack(tx,userId,choice);
-      account.paid_enabled=true;account.selected_model=choice.tariffVersion===STUDIO_ASSISTANCE_TERRA_TARIFF.version?'gpt-6.1-terra':'gpt-6.1-sol';account.tariff_version=choice.tariffVersion;
+      account.paid_enabled=true;account.selected_model=choice.tariffVersion===STUDIO_ASSISTANCE_TERRA_TARIFF.version||choice.tariffVersion===MILO_ASTRA_STANDARD.version?'gpt-6.1-terra':'gpt-6.1-sol';account.tariff_version=choice.tariffVersion;
     }else if(choice.action==='authorize_paid'){
       if(policy.credits)throw new AgentApiError('PARAMETER_INVALID','Choose a Max pack instead of a legacy spending limit.');
 
@@ -123,15 +134,27 @@ export async function chooseStudioAssistance(userId:string,raw:StudioAssistanceC
 }
 /** Authorized assistance owner. projectId is a Studio project or a persisted `composer:<session UUID>` scope; never a generation actor. */
 export type AssistanceScope = {userId:string;projectId:string};
-export async function openStudioAssistanceTurn(actor:AssistanceScope,requestId:string,policy=studioAssistancePolicy(),executor?:TransactionQueryExecutor,frozenModel?:StudioAssistantModel):Promise<AssistanceTurn>{
+export async function openStudioAssistanceTurn(actor:AssistanceScope,requestId:string,policy=studioAssistancePolicy(),executor?:TransactionQueryExecutor,frozenModel?:StudioAssistantModel,previousSegmentId?:string):Promise<AssistanceTurn>{
   requireEnabled(policy);
   const open=async(tx:TransactionQueryExecutor)=>{
     const account=await lockAccount(tx,actor.userId,policy);
     if(frozenModel)account.selected_model=frozenModel;
-    if(policy.credits)await ensureStudioMonthlyCredits(tx,actor.userId);
+    const readTurn=async(id:string)=>(await tx.query<AssistanceTurn>('SELECT * FROM studio_assistance_turns WHERE user_id=$1 AND project_id=$2 AND request_id=$3',[actor.userId,actor.projectId,id]))[0];
+    const existing=await readTurn(requestId);
+    if(existing)return existing;
+    const previous=previousSegmentId?await readTurn(previousSegmentId):undefined;
+    if(previousSegmentId&&!previous)throw new AgentApiError('PARAMETER_INVALID','The original assistance segment is missing.');
+    const inherited=previous?.tariff_snapshot?.runtime;
+    const launch=previous?(inherited?.version===MILO_LAUNCH_VERSION?policy.launch:undefined):policy.launch;
+    if(inherited?.version===MILO_LAUNCH_VERSION&&launch?.startedAt!==inherited.startedAt)
+      assistanceError('policy_changed','Review the current Milo offer in a new message.');
+    if(policy.credits)await ensureStudioMonthlyCredits(tx,actor.userId,!!launch);
     if(account.selected_model==='gpt-6.1-terra'&&!policy.credits)throw new AgentApiError('ENGINE_UNAVAILABLE','Standard requires the shared credit policy.');
-    const tariff=policy.credits?studioCreditTariffForModel(account.selected_model):STUDIO_ASSISTANCE_TARIFF;
-    await tx.query(`INSERT INTO studio_assistance_turns(user_id,project_id,request_id,model,mode,policy_version,tariff_version,tariff_snapshot) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb) ON CONFLICT DO NOTHING`,[actor.userId,actor.projectId,requestId,account.selected_model,accountMode(account,policy),studioAssistancePolicyVersion(policy),tariff.version,JSON.stringify({...tariff,...(policy.credits?{runtime:studioMiloRuntime(account.selected_model)}:{})})]);
+    const tariff=policy.credits?studioCreditTariffForModel(account.selected_model,!!launch):STUDIO_ASSISTANCE_TARIFF;
+    const runtime=previous?.model===account.selected_model&&inherited ? inherited : launch
+      ? await launchRuntime(tx,actor.userId,actor.projectId,account.selected_model,launch)
+      : studioMiloRuntime(account.selected_model);
+    await tx.query(`INSERT INTO studio_assistance_turns(user_id,project_id,request_id,model,mode,policy_version,tariff_version,tariff_snapshot) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb) ON CONFLICT DO NOTHING`,[actor.userId,actor.projectId,requestId,account.selected_model,accountMode(account,policy),studioAssistancePolicyVersion(policy),tariff.version,JSON.stringify({...tariff,...(policy.credits?{runtime}:{})})]);
     return (await tx.query<AssistanceTurn>('SELECT * FROM studio_assistance_turns WHERE user_id=$1 AND project_id=$2 AND request_id=$3',[actor.userId,actor.projectId,requestId]))[0];
   };
   return executor?open(executor):withDbTransaction(open);
@@ -158,7 +181,13 @@ export async function reserveStudioAssistanceCall(input:{userId:string;projectId
     const account=await lockAccount(tx,input.userId,policy);
     let turn=(await tx.query<AssistanceTurn>('SELECT * FROM studio_assistance_turns WHERE user_id=$1 AND project_id=$2 AND request_id=$3',[input.userId,input.projectId,input.requestId]))[0];
     if(!turn)throw new AgentApiError('PARAMETER_INVALID','This assistance request is unavailable.');
-    const tariff=policy.credits?studioCreditTariffForModel(turn.model):STUDIO_ASSISTANCE_TARIFF;
+    const runtime=turn.tariff_snapshot?.runtime;
+    const launch=runtime?.version===MILO_LAUNCH_VERSION?runtime:undefined;
+    const tariff=policy.credits?studioCreditTariffForModel(turn.model,!!launch):STUDIO_ASSISTANCE_TARIFF;
+    if(launch&&(!policy.launch||launch.startedAt!==policy.launch.startedAt))
+      assistanceError('policy_changed','Review the current Milo offer in a new message.');
+    const provider=input.lunaFallback?'gpt-6-luna':launch?.provider??turn.model;
+    const budget=policy.launch?await launchBudget(tx,policy.launch,true):null;
     const counts=(await tx.query<{dispatched:string;completed:string;unresolved:string}>(`SELECT count(*)::text dispatched,count(*) FILTER(WHERE state='settled')::text completed,count(*) FILTER(WHERE state<>'settled' AND NOT EXISTS(SELECT 1 FROM studio_assistance_resolutions w WHERE w.call_id=c.id AND w.action='waive_unknown'))::text unresolved FROM studio_assistance_calls c WHERE user_id=$1 AND project_id=$2 AND request_id=$3`,[input.userId,input.projectId,input.requestId]))[0];
     const dispatched=Number(counts.dispatched),completed=Number(counts.completed);
     const task=await readStudioTaskBudget(tx,input);
@@ -180,10 +209,15 @@ export async function reserveStudioAssistanceCall(input:{userId:string;projectId
         if(!bounds||!Number.isSafeInteger(bounds.inputTokens)||bounds.inputTokens<0||!Number.isSafeInteger(bounds.outputTokens)||bounds.outputTokens<1)throw new AgentApiError('PARAMETER_INVALID','The declined Sol request bounds are required.');
         enforceStudioTaskBounds(task,{...input,...bounds},dispatched);
         const total=await creditTurnBasis(tx,{user_id:input.userId,project_id:input.projectId,request_id:input.requestId});
-        const solReservation=studioProviderReservation(turn.model,bounds.inputTokens,bounds.outputTokens,task.profile_json.maxOutputTokens);
+        const solReservation=studioProviderReservation(launch?.provider??turn.model,bounds.inputTokens,bounds.outputTokens,task.profile_json.maxOutputTokens);
         const quote=quoteStudioAssistance(total.basis+solReservation,turn.tariff_version);
         const paidSuspended=turn.mode==='paid_sol'&&(!paidEnabled(account,policy));
-        if(!paidSuspended){
+        if(!paidSuspended&&launch?.provider===MILO_ASTRA&&budget){
+          const credits=await readStudioCreditBalance(tx,input.userId,true);
+          const requested=cappedLaunchCost(quote.customerTotalCents,task.max_credits)-cappedLaunchCost(quoteStudioAssistance(total.basis,turn.tariff_version).customerTotalCents,task.max_credits);
+          if(launchHold(credits,turn.mode==='paid_sol',budget.giftCents,requested))
+            throw new AgentApiError('PARAMETER_INVALID','The Astra request can still be funded.');
+        }else if(!paidSuspended){
           const paid=turn.mode==='paid_sol'&&account.paid_enabled;
           const increment=quote.customerTotalCents-total.accounted;
           const remainingTaskCents=Math.max(0,task.max_credits/10-total.charged);
@@ -198,24 +232,31 @@ export async function reserveStudioAssistanceCall(input:{userId:string;projectId
     }
     if(policy.credits&&turn.model==='gpt-6-luna'){
       if(input.inputTokens>(policy.lunaMaxInputTokens??128000))fail('luna_request_too_large','This very large context needs Milo Max or a shorter request.');
-      const active=await tx.query(`SELECT c.id FROM studio_assistance_calls c WHERE user_id=$1 AND model='gpt-6-luna' AND state<>'settled' AND request_id<>$2 AND NOT EXISTS(SELECT 1 FROM studio_assistance_resolutions w WHERE w.call_id=c.id AND w.action='waive_unknown')`,[input.userId,input.requestId]);
+      const active=await tx.query(`SELECT c.id FROM studio_assistance_calls c WHERE user_id=$1 AND mode='sponsored_luna' AND state<>'settled' AND request_id<>$2 AND NOT EXISTS(SELECT 1 FROM studio_assistance_resolutions w WHERE w.call_id=c.id AND w.action='waive_unknown')`,[input.userId,input.requestId]);
       if(active.length)fail('luna_busy','Wait for your current Lite message to finish or recover its saved response.');
     }
     const outputTokens=input.outputTokens;
-    const reserved=studioProviderReservation(turn.model,input.inputTokens,outputTokens,task?.profile_json.maxOutputTokens??turn.tariff_snapshot?.runtime?.maxOutputTokens??2200);
+    const reserved=studioProviderReservation(provider,input.inputTokens,outputTokens,launch?.maxOutputTokens??task?.profile_json.maxOutputTokens??runtime?.maxOutputTokens??2200);
+    if(budget&&reserved>budget.remainingNanoUsd)fail('campaign_exhausted','The current Milo offer is temporarily unavailable.');
+    let launchReservation:ReturnType<typeof launchHold>=null;
     if((await readStudioAnalysisExposure(tx,input.userId)).unresolved>0)assistanceError('usage_unresolved','This account has unresolved analysis usage. Recover that analysis before another model call.');
     let creditCompletion:StudioCreditCompletion|null=null;
     let cents=0,receiptId:string|null=null,creditPlan:CreditReservation|null=null;const id=randomUUID();
     if(policy.credits&&turn.model!=='gpt-6-luna'){
       if(turn.mode==='paid_sol'&&(!paidEnabled(account,policy)))fail('paid_budget_exhausted','Resume purchased Milo credits before using your purchased credits.');
-      await ensureStudioMonthlyCredits(tx,input.userId);
+      await ensureStudioMonthlyCredits(tx,input.userId,!!launch);
       const total=await creditTurnBasis(tx,{user_id:input.userId,project_id:input.projectId,request_id:input.requestId});
       const quote=quoteStudioAssistance(total.basis+reserved,turn.tariff_version);
       const increment=quote.customerTotalCents-total.accounted;
       const remainingTaskCents=task?Math.max(0,task.max_credits/10-total.charged):Infinity;
       const paid=turn.mode==='paid_sol'&&account.paid_enabled;
-      if(increment<=remainingTaskCents)creditPlan=await planStudioCreditReservation(tx,input.userId,increment,reserved,paid,total.sponsored);
-      if(!creditPlan&&task&&input.allowCreditCompletion){
+      if(provider===MILO_ASTRA&&budget){
+        const credits=await readStudioCreditBalance(tx,input.userId);
+        const requested=cappedLaunchCost(quote.customerTotalCents,task?.max_credits)-cappedLaunchCost(quoteStudioAssistance(total.basis,turn.tariff_version).customerTotalCents,task?.max_credits);
+        launchReservation=launchHold(credits,paid,budget.giftCents,requested);
+        if(launchReservation)creditPlan=await planStudioCreditReservation(tx,input.userId,launchReservation.quotedCents,reserved,paid,true);
+      }else if(increment<=remainingTaskCents)creditPlan=await planStudioCreditReservation(tx,input.userId,increment,reserved,paid,total.sponsored);
+      if(provider!==MILO_ASTRA&&!creditPlan&&task&&input.allowCreditCompletion){
         const credits=await readStudioCreditBalance(tx,input.userId);
         const cap=Math.min(increment,credits.included.remaining/10+(paid?credits.purchased.remaining/10:0),remainingTaskCents);
         if(cap>0){
@@ -224,7 +265,7 @@ export async function reserveStudioAssistanceCall(input:{userId:string;projectId
         }
       }
       // The monetary ceiling caps the customer's charge; sponsored Lite may finish at zero.
-      if(!input.allowCreditCompletion)enforceStudioTaskQuote(task,total.charged+increment);
+      if(provider!==MILO_ASTRA&&!input.allowCreditCompletion)enforceStudioTaskQuote(task,total.charged+increment);
       if(!creditPlan)fail(turn.mode==='paid_sol'?'paid_budget_exhausted':'included_exhausted','The next model call exceeds your available Milo credits.');
       if(creditPlan!.sponsoredNanoUsd>0&&creditPlan!.sponsoredNanoUsd>await campaignRemaining(tx,policy))fail('campaign_exhausted','Free Studio assistance is temporarily unavailable.');
     }else if(turn.mode==='paid_sol'){
@@ -244,7 +285,7 @@ export async function reserveStudioAssistanceCall(input:{userId:string;projectId
       if(reserved>await campaignRemaining(tx,policy))fail('campaign_exhausted','Included Studio assistance has reached its current campaign limit.');
     }
     const campaignId=creditPlan?(creditPlan.sponsoredNanoUsd>0?CAMPAIGN:null):turn.mode!=='paid_sol'?CAMPAIGN:null;
-    const call=(await tx.query<AssistanceCall>(`INSERT INTO studio_assistance_calls(id,user_id,project_id,request_id,lease_id,response_index,model,mode,policy_version,rate_version,tariff_version,campaign_id,input_token_bound,output_token_bound,reserved_nano_usd,reserved_cents,charge_receipt_id,pricing_snapshot) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18::jsonb) RETURNING *`,[id,input.userId,input.projectId,input.requestId,input.leaseId,input.index,turn.model,turn.mode,turn.policy_version,studioProviderRateVersion(turn.model),turn.tariff_version,campaignId,input.inputTokens,outputTokens,reserved,cents,receiptId,creditCompletion?JSON.stringify({creditCompletion}):null]))[0];
+    const call=(await tx.query<AssistanceCall>(`INSERT INTO studio_assistance_calls(id,user_id,project_id,request_id,lease_id,response_index,model,mode,policy_version,rate_version,tariff_version,campaign_id,input_token_bound,output_token_bound,reserved_nano_usd,reserved_cents,charge_receipt_id,pricing_snapshot) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18::jsonb) RETURNING *`,[id,input.userId,input.projectId,input.requestId,input.leaseId,input.index,provider,turn.mode,turn.policy_version,studioProviderRateVersion(provider),turn.tariff_version,campaignId,input.inputTokens,outputTokens,reserved,cents,receiptId,launchReservation?JSON.stringify({launch:launchReservation}):creditCompletion?JSON.stringify({creditCompletion}):null]))[0];
     if(creditPlan)await reserveStudioCredits(tx,id,creditPlan);
     return call;
   };
@@ -264,6 +305,7 @@ export async function settleStudioAssistanceCall(id:string,userId:string,respons
       await tx.query(`UPDATE studio_assistance_calls SET state='unknown',response_id=$3,returned_model=$4,service_tier=$5 WHERE id=$1 AND user_id=$2`,[id,userId,response.id,response.model,typeof response.service_tier==='string'?response.service_tier:null]);return false;
     }
     let completion=readStudioCreditCompletion(call.pricing_snapshot);
+    let launchSettlement:ReturnType<typeof settleLaunchHold>|undefined;
     let charged=0,price:ReturnType<typeof quoteStudioAssistance>|null=null;
     const waived=(await tx.query("SELECT 1 FROM studio_assistance_resolutions WHERE call_id=$1 AND action='waive_unknown'",[id])).length>0;
     if(isStudioCreditCall(call)){
@@ -271,7 +313,13 @@ export async function settleStudioAssistanceCall(id:string,userId:string,respons
         const total=await creditTurnBasis(tx,call);price=quoteStudioAssistance(total.basis+facts.tariffBasisNanoUsd,call.tariff_version);
         const increment=price.customerTotalCents-total.accounted;
         let customerCents=increment;
-        if(completion){
+        if(call.model===MILO_ASTRA){
+          const [funding]=await tx.query<{quoted_cents:number;reserved_sponsored_nano_usd:string}>('SELECT quoted_cents,reserved_sponsored_nano_usd FROM studio_assistance_credit_funding WHERE call_id=$1',[id]);
+          if(Number(funding.reserved_sponsored_nano_usd)!==Number(call.reserved_nano_usd))throw new Error('Unfunded launch call');
+          const prior=quoteStudioAssistance(total.basis,call.tariff_version).customerTotalCents;
+          launchSettlement=settleLaunchHold(call.pricing_snapshot,funding.quoted_cents,price.customerTotalCents-prior);
+          customerCents=launchSettlement.chargedCents;
+        }else if(completion){
           const funding=(await tx.query<{quoted_cents:number;reserved_sponsored_nano_usd:string}>('SELECT quoted_cents,reserved_sponsored_nano_usd FROM studio_assistance_credit_funding WHERE call_id=$1',[id]))[0];
           completion=readStudioCreditCompletion(call.pricing_snapshot,funding.quoted_cents)!;
           if(increment<0||increment>completion.maximumIncrementCents||Number(funding.reserved_sponsored_nano_usd)<Number(call.reserved_nano_usd))throw new Error('Studio completion exceeds its authorized sponsorship');
@@ -287,7 +335,7 @@ export async function settleStudioAssistanceCall(id:string,userId:string,respons
       const refund=call.reserved_cents-charged;
       if(refund>0)await tx.query(`INSERT INTO app_receipts(user_id,type,amount_cents,currency,description,job_id,surface,billing_product_key,pricing_snapshot) VALUES($1,'refund',$2,'USD','Unused Studio assistance reservation',$3,'tool','studio_assistance',$4::jsonb)`,[userId,refund,'studio-assistance:'+id,JSON.stringify({tariffVersion:call.tariff_version,chargedCents:charged,settledMessageQuote:price})]);
     }
-    await tx.query(`UPDATE studio_assistance_calls SET state='settled',response_id=$3,returned_model=$4,service_tier=$5,usage_facts=$6::jsonb,provider_min_nano_usd=$7,provider_max_nano_usd=$8,tariff_basis_nano_usd=$9,charged_cents=$10,pricing_snapshot=$11::jsonb,settled_at=clock_timestamp() WHERE id=$1 AND user_id=$2`,[id,userId,response.id,response.model,response.service_tier,JSON.stringify(facts),facts.providerMinNanoUsd,facts.providerMaxNanoUsd,facts.tariffBasisNanoUsd,charged,JSON.stringify(completion?{...price,creditCompletion:completion}:price)]);
+    await tx.query(`UPDATE studio_assistance_calls SET state='settled',response_id=$3,returned_model=$4,service_tier=$5,usage_facts=$6::jsonb,provider_min_nano_usd=$7,provider_max_nano_usd=$8,tariff_basis_nano_usd=$9,charged_cents=$10,pricing_snapshot=$11::jsonb,settled_at=clock_timestamp() WHERE id=$1 AND user_id=$2`,[id,userId,response.id,response.model,response.service_tier,JSON.stringify(facts),facts.providerMinNanoUsd,facts.providerMaxNanoUsd,facts.tariffBasisNanoUsd,charged,JSON.stringify(launchSettlement?{...price,launch:launchSettlement}:completion?{...price,creditCompletion:completion}:price)]);
     return true;
   };
   return executor?settle(executor):withDbTransaction(settle);

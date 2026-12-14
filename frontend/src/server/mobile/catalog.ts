@@ -1,4 +1,10 @@
-import { projectMobileModelSettings } from '@/lib/mobile-model-settings';
+import {
+  mobileDurationOptions,
+  projectMobileModelSettings,
+  selectedMobileSettings,
+  visibleMobileSettingFields,
+} from '@/lib/mobile-model-settings';
+import { videoResolutionHeight } from '@/lib/video-resolution-height';
 import {
   listPublicAgentCatalogEngines,
   type AgentModelCatalogDeps,
@@ -201,6 +207,28 @@ function controls(model: AgentPublicCatalogEngine, mediaReferences: boolean, mod
   });
 }
 
+// Choose a starting preset only. Leave existing edits, explicit inputs and quote validation alone.
+function previewDefaults(control: ModeControls): ModeControls {
+  if (!['t2v', 'i2v', 'i2v_standard', 'fl2v', 'ref2v'].includes(control.mode) || control.operation) return control;
+  const current = videoResolutionHeight(control.defaults.resolution);
+  const duration = control.defaults.durationSec;
+  if (current <= 480 || typeof duration !== 'number') return control;
+  const options = control.resolutions
+    .map(resolution => ({ resolution, height: videoResolutionHeight(resolution) }))
+    .filter(({ height }) => height >= 480 && height < current && height < 1080)
+    .sort((a, b) => a.height - b.height);
+  if (!options.length) return control;
+  const fields = visibleMobileSettingFields(control, control.defaults);
+  for (const { resolution } of options) {
+    const defaults = selectedMobileSettings(control, { resolution });
+    if (!mobileDurationOptions(control, defaults).includes(duration)) continue;
+    // Some cheaper tiers hide creative controls such as HDR and EXR.
+    const available = new Set(visibleMobileSettingFields(control, defaults).map(field => field.key));
+    if (fields.every(field => available.has(field.key))) return { ...control, defaults };
+  }
+  return control;
+}
+
 export async function readMobileModels(
   filter: { surface?: Surface; id?: string; mediaReferences?: boolean; modelSettings?: boolean; videoOperations?: boolean },
   dependencies?: AgentModelCatalogDeps,
@@ -229,7 +257,7 @@ export async function readMobileModels(
             ? projectMobileMediaControls(active.engine, rawMode, settings)
             : settings;
           if (draftModes.includes(control.mode)) projected.seedanceDraft = 'native';
-          return projected;
+          return candidate.surface === 'video' && filter.modelSettings ? previewDefaults(projected) : projected;
         })
         .filter((control) => control.mode !== 'a2v' || control.sourceAudio);
       return modes.length

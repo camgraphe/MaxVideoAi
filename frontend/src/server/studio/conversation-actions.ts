@@ -124,7 +124,7 @@ export function createStudioActionExecutor(actor: StudioGenerationActor, depende
             const ordinaryEdit = dependencies.clientMessage && request.surface === 'video' && request.mode === 'v2v'
               && !request.filmDurationSec && !operation;
             const comparison={...scenario,prompt:request.prompt,
-              ...(request.surface==='video' || request.modelOrder ? {modelOrder:request.modelOrder??'recommended' as const} : {}),
+              modelOrder:request.modelOrder??'recommended' as const,
               ...(request.maxPriceCents!=null ? {maxPriceCents:request.maxPriceCents} : {}),
               ...(ordinaryEdit ? {studioEdit:studioEditComparisonPolicy(dependencies.clientMessage!,request.modelOrder??'recommended')} : {}),
               ...(request.baselineModelId?{baselineModelId:request.baselineModelId}:{}),...(request.baselineSettings?{baselineSettings:conversationSelectionSettings(request.baselineSettings)}:{}),...(request.candidateModelIds?{candidateModelIds:request.candidateModelIds}:{})};

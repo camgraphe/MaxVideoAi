@@ -41,6 +41,9 @@ function assistantReplyText(text: string) {
 export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messages, proposal, message, pending, blocked, inputReadOnly, sendBlocked, showConversationControl, maxLength, settingsReview,onReview,onApplyReviewed,onMessageChange, onSend, onProposalTextChange, onApply, onCopy, references, messageRef, modelControl, conversationControl, helpControl, reasoningControl, identityStatus, entryWelcome, feedback, inputNotice, conversationContent, conversationContentVisible, conversationNotice }: PromptAssistancePanelProps) {
   const copy = promptAssistanceCopy(locale);
   const [expanded, setExpanded] = useState(false);
+  const [writing, setWriting] = useState(false);
+  const canExpand = message.length > 100 || message.includes('\n');
+  const writingLabel = locale.startsWith('fr') ? (writing?'Réduire':'Agrandir') : locale.startsWith('es') ? (writing?'Reducir':'Ampliar') : (writing?'Collapse':'Expand');
   const [reviewMode,setReviewMode]=useState(false);
   const transcript = useRef<HTMLDivElement>(null);
   const proposalBody = useRef<HTMLDivElement>(null);
@@ -50,9 +53,17 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
   const proposalId = useId(), messageId = useId();
   const previousMessages = useRef(messages.length);
   useEffect(() => {
-    if (messages.length <= previousMessages.current) return;
+    const added = messages.length > previousMessages.current;
     previousMessages.current = messages.length;
-    if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight;
+    if (!added) return;
+    if (transcript.current) {
+      const area = transcript.current;
+      const latest = area.querySelector('[role="log"] > :last-child');
+      // Keep short replies in context. Long replies open at their first line.
+      if (latest && messages.at(-1)?.role === 'assistant' && latest.clientHeight > area.clientHeight - 18) {
+        area.scrollTop += latest.getBoundingClientRect().top - area.getBoundingClientRect().top - 6;
+      } else area.scrollTop = area.scrollHeight;
+    }
     if (messages.at(-1)?.role === 'assistant') {
       const restoreReaderFocus = proposalBody.current?.contains(document.activeElement);
       setExpanded(false);setReviewMode(false);
@@ -66,7 +77,7 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
   }, [expanded]);
   const messageTooLong=message.length>PROMPT_ASSISTANCE_TEXT_MAX_CHARS;
   const canSend = Boolean(message.trim()) && !messageTooLong && !pending && !blocked && !sendBlocked;
-  const sendMessage = () => { input.current?.focus({ preventScroll: true }); onSend(); };
+  const sendMessage = () => { setWriting(false); input.current?.focus({ preventScroll: true }); onSend(); };
   const tooLong = Boolean(proposal && maxLength && proposal.text.length > maxLength);
   const hasTranscript = messages.length > 0 || pending || Boolean(proposal) || Boolean(conversationContentVisible);
   const hasConversation = hasTranscript || Boolean(conversationNotice);
@@ -114,7 +125,8 @@ export function PromptAssistancePanel({ locale, dictationKey, modelLabel, messag
     {conversationNotice}
     </section>
     <div className={styles.inputSurface} data-assistance-input>
-      <div className={styles.messageField} data-assistance-input-notice={inputNotice ? true : undefined}>
+      <div className={styles.messageField} data-writing={writing&&canExpand||undefined} data-assistance-input-notice={inputNotice ? true : undefined}>
+      {canExpand&&!inputNotice&&<button type="button" className={styles.writingSize} data-milo-resize aria-expanded={writing} aria-controls={messageId} onClick={()=>{setWriting(!writing);input.current?.focus({preventScroll:true});}}>{writingLabel}</button>}
       <label htmlFor={messageId}>{entryWelcome?.question ?? copy.message}</label>
       {inputNotice}
       <textarea ref={input} id={messageId} data-assistance-message aria-invalid={messageTooLong||undefined} aria-describedby={messageTooLong?`${messageId}-limit`:undefined} readOnly={inputReadOnly} rows={2} value={message} placeholder={inputNotice ? undefined : entryWelcome?.placeholder ?? copy.placeholder} onChange={event => onMessageChange(event.target.value)} onKeyDown={event => {

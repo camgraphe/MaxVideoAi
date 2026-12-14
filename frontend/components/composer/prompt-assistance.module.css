@@ -15,6 +15,16 @@
 .assistantIdentity { display: flex; flex: 1; align-items: center; gap: 7px; min-width: 0; }
 .assistantIdentity > svg, .assistantIdentity > strong { flex-shrink: 0; }
 .assistantModel { color: var(--text-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 440px) {
+  .panel:not([data-assistance-empty]) .assistantIdentity:has([data-assistance-level]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-bottom: 6px;
+    justify-items: start;
+  }
+  .assistantIdentity .assistantModel { max-width: 100%; }
+}
 .reasoningControl { flex-shrink: 0; margin-left: -6px; }
 .root .reasoningTrigger { width: auto; min-width: 0; height: 44px; min-height: 44px; padding: 0 6px; gap: 4px; border: 0; border-radius: 6px; background: transparent; color: var(--text-primary); box-shadow: none; font-size: 12px; font-weight: 400; }
 .root .reasoningTrigger:hover, .root .reasoningTrigger[aria-expanded='true'] { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
@@ -249,3 +259,13 @@
 .messageField > label, .messageField > textarea { padding-inline-end: 48px; }
 .inputMic { position: absolute; inset-inline-end: 0; top: 0; }
 .manualReferences .sendPlaceholder { display: flex; align-items: center; justify-content: flex-end; }
+
+.panel .messageField .writingSize { position: absolute; inset: -10px 48px auto auto; min-height: 38px; padding: 0 4px; font-size: 12px; color: var(--text-secondary); text-decoration: underline; text-underline-offset: 3px; }
+.panel .writingSize + label { padding-inline-end: 122px; }
+.panel .messageField[data-writing] > textarea { padding-inline-end: 2px; margin-top: 16px; }
+.panel .messageField[data-writing] { height: auto; }
+.panel .messageField[data-writing] > textarea { flex: auto; height: clamp(140px,30dvh,290px); max-height: 42dvh; }
+@media (pointer:coarse) {
+  .panel .send { min-width: 44px; min-height: 44px; }
+  .panel .sendRow { grid-template-columns: minmax(0,1fr) 44px; }
+}

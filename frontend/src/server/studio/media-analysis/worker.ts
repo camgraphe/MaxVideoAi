@@ -62,7 +62,7 @@ export async function runStudioAnalysisWorkerOnce(dependencies:WorkerDependencie
       await assertAnalysisScope({query},actor);
       const media=await resolveAnalysisSource(actor,run.request_json);
       if(analysisSourceFingerprint(media)!==run.source_fingerprint)throw new Error('ANALYSIS_SOURCE_CHANGED');
-      const source=await (dependencies.extract??extractStudioAnalysisSource)(media,run.request_json,AbortSignal.timeout(120_000));
+      const source=await (dependencies.extract??extractStudioAnalysisSource)(media,run.request_json,AbortSignal.timeout(120_000),{preferScenes:!!assistance.launch});
       const prepared=await (dependencies.provider??prepareStudioAnalysisProvider)(run.policy_json,run.request_json,source,run.quote_json.model);
       await withDbTransaction(async tx=>{
         await lockAccount(tx,run.user_id,assistance);

@@ -1,4 +1,5 @@
 import { editOutputSeconds, editSourceAspect } from '@/lib/video-edit-output-defaults';
+import { videoResolutionHeight } from '@/lib/video-resolution-height';
 import { videoInheritsSourceFraming } from '@/lib/video-workflow-capabilities';
 import { resolveActiveVideoInputField } from '@/lib/video-input-schema';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
@@ -78,15 +79,7 @@ function scenarioFailure(error: unknown, validated: boolean): ScenarioFailure {
     incompatible: !validated && !error.retryable && ['PARAMETER_INVALID','REFERENCE_INVALID','REFERENCE_REQUIRED'].includes(error.code)};
 }
 
-// These are native video delivery tiers, filtered against the current model/mode capabilities.
-// Image sizing, inferred framing and separate Draft/final workflows have different semantics.
-export function videoResolutionHeight(resolution: unknown): number {
-  if (typeof resolution !== 'string') return 0;
-  if (/^\d{3,4}p$/i.test(resolution)) return Number.parseInt(resolution, 10);
-  if (/^2k$/i.test(resolution)) return 1440;
-  if (/^4k$/i.test(resolution)) return 2160;
-  return 0;
-}
+export { videoResolutionHeight };
 
 /** One primary and its independently verified variants for each currency. */
 function resolutionOptionsByCurrency(prices: GenerationPriceOption[]): GenerationPriceOption[] {
@@ -147,18 +140,22 @@ export async function priceComparisonScenario(
       if (setting.default !== null)
         defaults[setting.key] = setting.default;
     }
-    if (!scenario.baseline && input.modelOrder === 'lowest_price' && base.surface === 'video') {
+    const studioRecommendation=actor.authMethod==='studio-session' && input.modelOrder==='recommended';
+    if (!scenario.baseline && (input.modelOrder === 'lowest_price' || studioRecommendation) && base.surface === 'video') {
       const field = (candidateFieldIds: string[]) => resolveActiveVideoInputField({
         inputSchema: candidate.engine.inputSchema, mode: base.mode as Mode, candidateFieldIds,
       })?.default;
       if (details.audio === 'optional') {
         const audio = field(['generate_audio', 'audio']);
         // Bind a concrete sound setting for comparison, including the native control's default.
-        defaults.audio = typeof audio === 'boolean' ? audio : true;
+        if (typeof audio === 'boolean') defaults.audio = audio;
+        else if (!studioRecommendation) defaults.audio = true;
       }
       const fps = Number(field(['fps']));
-      if (details.fps.includes(fps)) defaults.fps = fps;
-      else if (details.fps.length === 1) defaults.fps = details.fps[0];
+      if (!studioRecommendation) {
+        if (details.fps.includes(fps)) defaults.fps = fps;
+        else if (details.fps.length === 1) defaults.fps = details.fps[0];
+      }
     }
     for (const [key, value] of Object.entries(defaults))
       if (

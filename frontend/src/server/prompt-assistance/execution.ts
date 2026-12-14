@@ -37,6 +37,7 @@ export async function executePromptAssistance(row:PromptRequestRow,deps:PromptEx
       if(current.state!=='preparing'||current.call_id||current.lease_id!==row.lease_id||!live)throw new Error('REQUEST_INTERRUPTED');
       promptProviderTimeout(deadline);
       const reserved=await reserveStudioAssistanceCall({...composerScope(userId,input.sessionId),requestId:input.requestId,leaseId:row.lease_id,index:0,inputTokens,outputTokens:params.max_output_tokens??2200},policy,tx);
+      if(reserved.model!==params.model)throw new Error('ASSISTANCE_SELECTION_CHANGED');
       await tx.query("UPDATE prompt_assistance_requests SET state='calling',call_id=$4,context_json=$5::jsonb,updated_at=clock_timestamp() WHERE user_id=$1 AND session_id=$2 AND request_id=$3",[...promptScopeValues(row),reserved.id,JSON.stringify(reviewContext)]);
       promptProviderTimeout(deadline); // Exhaustion here rolls back the call and its hold.
       return reserved;

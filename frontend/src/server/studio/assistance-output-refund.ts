@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {withDbTransaction,type QueryExecutor,type TransactionQueryExecutor} from '@/lib/db';
-import {isStudioCreditCall,studioAssistanceTariff} from '@/lib/studio/assistance-contract';
+import {isStudioCreditCall,studioAssistanceTariff,MILO_ASTRA,MILO_ASTRA_STANDARD} from '@/lib/studio/assistance-contract';
 import {stableJson} from '@/server/agent-api/generation-normalization';
 import {lockAccount,type AssistanceCall} from './assistance-ledger';
 import {studioAssistancePolicy} from './assistance-policy';
@@ -30,7 +30,8 @@ type Snapshot=Awaited<ReturnType<typeof snapshot>>;
 function validate(state:Snapshot){
  const {call,request,funding,allocations,waived}=state,response=request?.response_json;
  if(!isStudioCreditCall(call)||call.state!=='settled'||waived||!request||request.state!=='failed'||request.error!=='OUTPUT_INVALID'||request.reply_json!==null
-   ||request.user_id!==call.user_id||call.project_id!==`composer:${request.session_id}`||request.request_id!==call.request_id||request.lease_id!==call.lease_id||request.model!==call.model||call.response_index!==0)
+   ||request.user_id!==call.user_id||call.project_id!==`composer:${request.session_id}`||request.request_id!==call.request_id||request.lease_id!==call.lease_id
+   ||request.model!==(call.model===MILO_ASTRA?(call.tariff_version===MILO_ASTRA_STANDARD.version?'gpt-6.1-terra':'gpt-6.1-sol'):call.model)||call.response_index!==0)
   throw new Error('Only settled, owned, undelivered application-invalid composer replies are eligible.');
  if(!response||response.status!=='completed'||response.output?.some(item=>item.type==='message'&&item.content?.some(part=>part.type==='refusal')))
   throw new Error('Incomplete responses and provider refusals are not eligible.');

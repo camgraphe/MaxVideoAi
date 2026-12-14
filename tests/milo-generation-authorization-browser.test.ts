@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {canonicalPromptDraft} from '../frontend/src/lib/prompt-assistance/session';
 import test from 'node:test';
@@ -26,7 +27,10 @@ const nextHost={
  'next/navigation':`const params=new URLSearchParams(location.search),router={push(){},replace(){},prefetch(){}};export function useSearchParams(){return params;}export function usePathname(){return '/app/audio';}export function useRouter(){return router;}export function redirect(){throw Error('Unexpected navigation');}export const permanentRedirect=redirect;`,
  '@/lib/supabaseClient':`export const supabase={auth:{getSession:async()=>({data:{session:{access_token:'synthetic-local-token',user:{id:'owner'}}},error:null})}};`,
 };
-async function setup(page:Page,origin:string){
+async function setup(page:Page,origin:string,options:{longReply?:string;launch?:boolean}={}){
+ const current=options.launch?{...status,selectedModel:'gpt-6.1-terra',tariff:studioCreditTariffForModel('gpt-6.1-terra',true),
+  credits:{...status.credits,included:{...status.credits!.included,period:'2026-12-01',renewsAt:'2027-01-01T00:00:00Z',remaining:2940,total:3000}},
+  launch:{endsAt:'2027-01-13T00:00:00Z',maxMessageCredits:250,giftAvailable:true}}:status;
  const generated:any[]=[],milo:any[]=[],unexpected:string[]=[],errors:string[]=[];
  let reply:'failed'|'null'|'proposal'|'pending'='proposal',release:(()=>void)|undefined;
  let holdWallet=false,walletWaiting=false,releaseWallet:(()=>void)|undefined;
@@ -39,12 +43,12 @@ async function setup(page:Page,origin:string){
     const sessionId=url.searchParams.get('sessionId'),original=milo.find(item=>item.sessionId===sessionId);
     if(original && url.searchParams.get('requestId'))return route.fulfill({json:{ok:true,result:{sessionId,requestId:original.requestId,draftRevision:original.draftRevision,target:original.draft.target,message:original.message,state:'complete',reply:{reply:'Here is the new prompt.',text:PROPOSED},assistance:status}}});
     if(original)return route.fulfill({json:{ok:true,result:{sessionId,scope:`${original.draft.surface}:${original.draft.workflow}`,status:'active',turns:[{requestId:original.requestId,message:original.message,reply:'Here is the new prompt.'}],proposal:{text:PROPOSED,draftFingerprint:createHash('sha256').update(canonicalPromptDraft(original.draft)).digest('hex')},pending:null}}});
-    return route.fulfill({json:{ok:true,result:status}});
+    return route.fulfill({json:{ok:true,result:current}});
    }
    const body=request.postDataJSON();assert.equal(body.action,'message');const req=body.request;milo.push(req);
    if(reply==='pending')await new Promise<void>(resolve=>{release=resolve;});
-   const result={sessionId:req.sessionId,requestId:req.requestId,draftRevision:req.draftRevision,target:req.draft.target,message:req.message,assistance:status,
-    ...(reply==='failed'?{state:'failed',safeToRetry:false,error:'REQUEST_UNANSWERED'}:{state:'complete',reply:{reply:reply==='null'?'Which scene should I prepare?':'Here is the new prompt.',text:reply==='null'?null:PROPOSED}})};
+   const result={sessionId:req.sessionId,requestId:req.requestId,draftRevision:req.draftRevision,target:req.draft.target,message:req.message,assistance:current,
+    ...(reply==='failed'?{state:'failed',safeToRetry:false,error:'REQUEST_UNANSWERED'}:{state:'complete',reply:{reply:reply==='null'?'Which scene should I prepare?':options.longReply??'Here is the new prompt.',text:reply==='null'?null:PROPOSED}})};
    return route.fulfill({json:{ok:true,result}}).catch(()=>{});
   }
   if(url.pathname==='/api/wallet'){walletWaiting=true;if(holdWallet)await new Promise<void>(resolve=>{releaseWallet=resolve;});return route.fulfill({json:{balanceCents:10000}}).catch(()=>{});}
@@ -191,5 +195,67 @@ test('audio dispatch rechecks current permission after authFetch session recover
  try{const page=await browser.newPage(),wire=await setup(page,new URL(fixture.url).origin);await page.addInitScript(()=>sessionStorage.setItem('last-known:user-id','owner'));await page.goto(fixture.url);await page.locator('#audio-creation-text').fill('A clear authored script.');await expect(page.getByRole('button',{name:/^Generate/})).toBeEnabled();
   await page.evaluate(()=>{(globalThis as any).delayInnerAudioAuth=true;});await page.getByRole('button',{name:/^Generate/}).click();await page.waitForFunction(()=>typeof (globalThis as any).releaseInnerAudioAuth==='function');
   await page.getByRole('tab',{name:'AI assistant',exact:true}).click();await expect(page.getByRole('button',{name:/^Generate/})).toBeDisabled();await page.evaluate(()=>(globalThis as any).releaseInnerAudioAuth());await page.waitForTimeout(150);assert.equal(wire.generated.length,0,'authorization must be current immediately before the actual audio POST');assert.deepEqual(wire.errors,[]);
+ }finally{await browser.close();await fixture.close();}
+});
+
+for(const engine of [chromium,webkit])test(`Milo launch journey · references, full reply, edit and undo · ${engine.name()}`,{timeout:100_000},async()=>{
+ const fixture=await startWorkspaceReferenceFixture({source:miloGenerationVideoSource,config:{...config,locale:'fr'},assistanceLive:true,hostModules:nextHost});
+ const browser=await engine.launch();
+ try {
+  for(const [width,height] of [[320,600],[390,844],[768,860],[1440,900]]){
+   const page=await browser.newPage({viewport:{width,height},hasTouch:width<800});
+   const longReply='Garde la gare de la première image.\n'+'Fais passer le train de gauche à droite. La lumière du matin se reflète dans les vitres. '.repeat(15)+'Fin du plan.';
+   const wire=await setup(page,new URL(fixture.url).origin,{launch:true,longReply});
+   page.setDefaultTimeout(4500);
+   const screenshot=async(name:string)=>{
+    const dir=process.env.MILO_JOURNEY_EVIDENCE;
+    if(dir){await mkdir(dir,{recursive:true});await page.screenshot({path:dir+'/'+engine.name()+'-'+width+'-'+name+'.png',fullPage:true});}
+   };
+   try {
+    await page.goto(fixture.url);
+    await page.getByRole('tab',{name:'Assistant IA',exact:true}).click();
+    await expect(page.locator('[data-assistance-level]')).toContainText('Standard');
+    const refs=page.locator('.app-reference-selected-item');
+    await expect(refs.first()).toBeVisible();
+    const settings=page.getByRole('button',{name:'Milo settings and credits'});
+    const message=page.locator('[data-assistance-message]');
+    const brief='Conserve la gare de la première image et le train de la deuxième.\n'+'Garde les costumes et les enseignes. '.repeat(10);
+    await message.fill(brief);
+    const small=(await message.boundingBox())!.height;
+    await page.locator('[data-milo-resize]').click();await expect(message).toBeFocused();
+    assert.ok((await message.boundingBox())!.height>small+30);
+    await screenshot('brief');
+    await settings.click();
+    const dialog=page.getByRole('dialog');await expect(dialog.locator('[data-milo-launch]')).toContainText('250');
+    await expect(dialog.locator('[data-milo-launch]')).toContainText('Astra');
+    await screenshot('credits');
+    assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.keyboard.press('Escape');
+    await expect(message).toHaveValue(brief);
+    const send=page.getByRole('button',{name:'Envoyer à Milo',exact:true});
+    await send.click();
+    const apply=page.locator('[data-assistance-apply]');
+    await expect(apply).toBeEnabled();await expect(page.locator('.app-generation-price')).toHaveText('$7.07');
+    await expect(page.getByRole('log').locator(':scope > div').last()).toHaveText(longReply);
+    await screenshot('reply');
+    const transcript=page.locator('[data-assistance-transcript]');
+    await expect.poll(()=>transcript.evaluate(el=>Math.abs(el.querySelector('[role=log] > :last-child')!.getBoundingClientRect().top-el.getBoundingClientRect().top))).toBeLessThan(12);
+    assert.ok(await transcript.evaluate(el=>el.clientHeight>140&&el.scrollHeight>el.clientHeight));
+    assert.equal(wire.milo.length,1);assert.equal(wire.milo[0].draft.references.length,7);
+    for(const control of [apply,send,page.locator('[data-assistance-expand]'),settings,refs.first(),refs.last()]){
+      const box=(await control.boundingBox())!;
+      assert.ok(box.width>=24&&box.height>=32&&box.x>=-1&&box.x+box.width<=width+1,JSON.stringify({width,box}));
+    }
+    await page.locator('[data-assistance-expand]').click();
+    await expect(page.locator('[data-assistance-editor]')).toHaveValue(PROPOSED);
+    const edited='La gare au lever du soleil. Conserver les couleurs du train.';
+    await page.locator('[data-assistance-editor]').fill(edited);await screenshot('edit');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+    await apply.click();await expect(page.locator('[data-workspace-prompt]')).toHaveValue(edited);
+    await page.getByRole('button',{name:'Annuler',exact:true}).click();
+    await expect(page.locator('[data-workspace-prompt]')).toHaveValue(OLD);
+    assert.deepEqual(wire.generated,[]);assert.deepEqual(wire.unexpected,[]);assert.deepEqual(wire.errors,[]);
+   }catch(error){await screenshot('error');throw error;}finally{await page.close();}
+  }
  }finally{await browser.close();await fixture.close();}
 });

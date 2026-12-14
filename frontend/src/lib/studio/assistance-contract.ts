@@ -19,6 +19,20 @@ export const STUDIO_ASSISTANCE_TERRA_TARIFF = {
   version: 'studio-terra-usd-2026-10-29-v1', effectiveAt: '2026-10-29T00:00:00.000Z',
   noncachedInputUsdPerMillion: 2.5, cachedInputUsdPerMillion: 0.1, outputUsdPerMillion: 10,
 };
+// Selection keys are also persisted by older mobile clients. Only the frozen
+// request route determines the provider, never the current account preference.
+export const MILO_ASTRA = 'gpt-6.3-astra';
+export const MILO_LAUNCH_VERSION = 'milo-launch-2026-12-14-v1';
+export const MILO_LAUNCH_MAX_CREDITS = 250;
+export const MILO_LAUNCH_BONUS = 2500;
+const astraTariff = {
+  ...STUDIO_ASSISTANCE_CREDIT_TARIFF, effectiveAt:'2026-12-14T00:00:00.000Z',
+  noncachedInputUsdPerMillion:8, cachedInputUsdPerMillion:0.4, cacheWriteUsdPerMillion:10,
+  outputUsdPerMillion:40, rounding:'Aggregate per message, round down to whole cents and cap at 250 credits.',
+};
+export const MILO_ASTRA_STANDARD = {...astraTariff,version:'milo-astra-standard-2026-12-14-v1'};
+export const MILO_ASTRA_MAX = {...astraTariff,version:'milo-astra-max-2026-12-14-v1'};
+export const isAstraTariff = (version:string) => version===MILO_ASTRA_STANDARD.version || version===MILO_ASTRA_MAX.version;
 export const studioAssistantModelSchema = z.enum(['gpt-6-luna','gpt-6.1-terra','gpt-6.1-sol']);
 export const MILO_LEVELS = {
   lite: {label:'Lite',model:'gpt-6-luna',reasoning:'high'},
@@ -35,18 +49,30 @@ export const MILO_LITE_MAX_OUTPUT_TOKENS=32000;
 export function studioMiloRuntime(model:StudioAssistantModel) {
   return {version:MILO_RUNTIME_VERSION,reasoning:MILO_LEVELS[miloLevelForModel(model)].reasoning,maxOutputTokens:model==='gpt-6-luna'?MILO_LITE_MAX_OUTPUT_TOKENS:6000} as const;
 }
-export type MiloRuntimePolicy=Omit<ReturnType<typeof studioMiloRuntime>,'version'>&{version:typeof MILO_RUNTIME_VERSION|typeof MILO_RUNTIME_LEGACY_VERSION};
-export function studioCreditTariffForModel(model:StudioAssistantModel) {
+export type MiloProviderModel = StudioAssistantModel | typeof MILO_ASTRA;
+export type MiloLaunchRuntime = {
+  version:typeof MILO_LAUNCH_VERSION;
+  provider:MiloProviderModel;
+  reasoning:'medium'|'high';
+  maxOutputTokens:6000|typeof MILO_LITE_MAX_OUTPUT_TOKENS;
+  startedAt:string;
+};
+export type MiloRuntimePolicy=(Omit<ReturnType<typeof studioMiloRuntime>,'version'>&{version:typeof MILO_RUNTIME_VERSION|typeof MILO_RUNTIME_LEGACY_VERSION})|MiloLaunchRuntime;
+export function studioCreditTariffForModel(model:StudioAssistantModel, launch=false) {
+  if(launch && model!=='gpt-6-luna')return model==='gpt-6.1-terra'?MILO_ASTRA_STANDARD:MILO_ASTRA_MAX;
   return model==='gpt-6.1-terra'?STUDIO_ASSISTANCE_TERRA_TARIFF:STUDIO_ASSISTANCE_CREDIT_TARIFF;
 }
 export function isStudioCreditTariff(version:string) {
-  return version===STUDIO_ASSISTANCE_CREDIT_TARIFF.version||version===STUDIO_ASSISTANCE_TERRA_TARIFF.version;
+  return isAstraTariff(version)||version===STUDIO_ASSISTANCE_CREDIT_TARIFF.version||version===STUDIO_ASSISTANCE_TERRA_TARIFF.version;
 }
 export function isStudioCreditCall(call:{model:string;tariff_version:string}) {
-  return (call.model==='gpt-6.1-sol'&&call.tariff_version===STUDIO_ASSISTANCE_CREDIT_TARIFF.version)
+  return (call.model===MILO_ASTRA&&isAstraTariff(call.tariff_version))
+    ||(call.model==='gpt-6.1-sol'&&call.tariff_version===STUDIO_ASSISTANCE_CREDIT_TARIFF.version)
     ||(call.model==='gpt-6.1-terra'&&call.tariff_version===STUDIO_ASSISTANCE_TERRA_TARIFF.version);
 }
 export function studioAssistanceTariff(version: string) {
+  if(version===MILO_ASTRA_STANDARD.version)return MILO_ASTRA_STANDARD;
+  if(version===MILO_ASTRA_MAX.version)return MILO_ASTRA_MAX;
   if(version===STUDIO_ASSISTANCE_TARIFF.version)return STUDIO_ASSISTANCE_TARIFF;
   if(version===STUDIO_ASSISTANCE_CREDIT_TARIFF.version)return STUDIO_ASSISTANCE_CREDIT_TARIFF;
   if(version===STUDIO_ASSISTANCE_TERRA_TARIFF.version)return STUDIO_ASSISTANCE_TERRA_TARIFF;
@@ -65,6 +91,7 @@ export type StudioAssistantModel = z.infer<typeof studioAssistantModelSchema>;
 export type StudioAssistanceMode = 'included_sol' | 'paid_sol' | 'sponsored_luna';
 export type StudioAssistanceBlockedReason = 'disabled' | 'included_exhausted' | 'luna_exhausted' | 'paid_budget_exhausted' | 'campaign_exhausted' | null;
 export type StudioAssistanceStatus = {
+  launch?: {endsAt:string;maxMessageCredits:number;giftAvailable:boolean};
   enabled: boolean; policyVersion: string; revision: number;
   selectedModel: StudioAssistantModel; mode: StudioAssistanceMode;
   tariff: typeof STUDIO_ASSISTANCE_TARIFF;
