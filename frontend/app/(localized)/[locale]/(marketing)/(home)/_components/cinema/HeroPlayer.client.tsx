@@ -33,7 +33,7 @@ export function HeroPlayer({ films, quotes, copy }: {
 
   return (
     <>
-      <div className="mv-film" ref={player.playerRef} data-framing={opening.framing} data-hold={player.hasTransitionFrame || undefined}>
+      <div id="home-cinema-film" className="mv-film" ref={player.playerRef} data-framing={opening.framing} data-hold={player.hasTransitionFrame || undefined}>
         <HomeLcpPoster alt={opening.alt} desktop={opening.poster} mobile={opening.mobile} />
         <canvas aria-hidden ref={player.transitionCanvasRef} hidden={!player.hasTransitionFrame} />
         {player.shouldLoadVideo && playbackAttempt && (
@@ -46,7 +46,7 @@ export function HeroPlayer({ films, quotes, copy }: {
       </div>
       <div className="mv-shelf" id="model-brands">
         <div className="mv-film-actions">
-          <button type="button" onClick={player.handlePlayToggle} aria-busy={status === 'loading'}>
+          <button type="button" aria-controls="home-cinema-film" onClick={player.handlePlayToggle} aria-busy={status === 'loading'}>
             <Icon aria-hidden size={24} fill="currentColor" />
             {isPlaying ? copy.pause : status === 'error' ? copy.retry : copy.play}
           </button>
@@ -54,7 +54,7 @@ export function HeroPlayer({ films, quotes, copy }: {
         </div>
         <div className="mv-reel">
           {films.map((item, index) => (
-            <button type="button" key={item.id} aria-pressed={index === selectedIndex} title={item.title}
+            <button type="button" key={item.id} aria-controls="home-cinema-film" aria-pressed={index === selectedIndex} title={item.title}
               onClick={() => selectAndPlay(index)}>
               <Image src={item.icon} width={18} height={18} loading="lazy" fetchPriority="low" alt="" aria-hidden="true" />{item.family}
               {index === selectedIndex && <span className="mv-progress" style={{ transform: `scaleX(${progress})` }} />}

@@ -56,6 +56,12 @@ test('the cinema hero seeks and follows five chapters without replacing the vide
     assert.equal(link.getAttribute('href'), '/video/' + index);
     assert.ok(link.textContent?.includes('Film ' + index + ' · ' + (60 + index) + 's'));
   };
+  // The target must exist before lazy playback and stay put across fallback and replay.
+  const surface = doc.querySelector('.mv-film')!;
+  assert.ok(surface.id);
+  for (const control of doc.querySelectorAll('.mv-shelf button')) {
+    assert.equal(control.getAttribute('aria-controls'), surface.id);
+  }
   assert.equal(video(), null);
   await click(3);
   const originalNode = video();
@@ -110,6 +116,7 @@ test('the cinema hero seeks and follows five chapters without replacing the vide
   await emit('ended');
   checkChapter(0);
   assert.equal(doc.querySelectorAll('video').length, 1);
+  assert.equal(video().closest('.mv-film'), surface);
   await act(() => frame(0, {} as VideoFrameCallbackMetadata));
   checkChapter(0);
 });
