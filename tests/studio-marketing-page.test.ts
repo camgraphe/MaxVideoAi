@@ -36,8 +36,9 @@ for (const locale of ['en', 'fr', 'es'] as const) {
 
 test('Studio is discoverable as a public page while app access keeps its existing entry handler', () => {
   assert.equal(MARKETING_SITE_NAV_LINKS.some(item => item.key === 'studio'), false);
-  assert.equal(MARKETING_NAV_DROPDOWNS.tools?.items[0].href, '/studio');
-  assert.equal(MARKETING_NAV_DROPDOWNS.tools?.items[0].emphasized, true);
+  const tools = MARKETING_NAV_DROPDOWNS.tools!;
+  assert.deepEqual(tools.items.slice(0, 4).map(item => item.href), ['/app', '/app/image', '/app/audio', '/studio']);
+  assert.equal(tools.items[3].emphasized, true);
   assert.equal(MARKETING_NAV_DROPDOWNS.tools?.mobileAllLinkAfterItems, true);
   const view = readFileSync('frontend/app/(localized)/[locale]/(marketing)/studio/_components/StudioMarketingPage.tsx', 'utf8');
   assert.match(view, /\/api\/studio\/marketing-entry\?lang=\$\{locale\}/);
