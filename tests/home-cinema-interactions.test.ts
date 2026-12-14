@@ -149,6 +149,58 @@ test('Home keeps the hover targets, guide dialog and both Motion Transfer clocks
   }
 });
 
+test('the mobile film sits behind the full hero copy without swallowing the action or chapter links', async t => {
+  const script = await bundleClientFlow(`
+    import { renderToStaticMarkup } from 'react-dom/server';
+    import { CinemaHero } from './${home}/CinemaHero';
+    const pending = new Promise(() => {});
+    window.showPoster = locale => {
+      document.documentElement.lang = locale;
+      document.querySelector('main').innerHTML = renderToStaticMarkup(
+        <CinemaHero locale={locale} preview={null} prices={() => pending} />
+      );
+    };
+  `, {
+    ...clientStubs,
+    '@/components/marketing/home/useHeroVideoPlayback':
+      'export const useHeroVideoPlayback = films => ({ selected: films[0] });',
+  });
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ isMobile: true, hasTouch: true });
+  await page.route('**/*', route => route.abort());
+  await page.setContent(`<meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>*{box-sizing:border-box}body{margin:0;font:16px system-ui}button{font:inherit;border:0;padding:0}</style>
+    <div class="marketing-site"><header style="height:65px"></header><main class="mv-home"></main></div>`);
+  await page.addStyleTag({ content: await readFile('frontend/' + home + '/cinema.css', 'utf8') });
+  await page.addScriptTag({ content: script });
+  for (const width of [320, 390, 767]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const language of ['en', 'fr', 'es']) {
+      const layout = await page.evaluate(locale => {
+        (window as any).showPoster(locale);
+        const film = document.querySelector('.mv-film')!.getBoundingClientRect();
+        const kicker = document.querySelector('.mv-kicker')!.getBoundingClientRect();
+        const links = document.querySelector('.mv-actions')!.getBoundingClientRect();
+        const actions = document.querySelectorAll('.mv-hero a, .mv-hero button');
+        return {
+          overImage: film.top <= kicker.top && film.bottom >= links.bottom,
+          plays: document.elementFromPoint(innerWidth - 8, 150)?.matches('.mv-film-actions button'),
+          chapters: document.querySelectorAll('.mv-reel button').length,
+          reachable: [...actions].every(el => {
+            const b = el.getBoundingClientRect();
+            const target = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+            return b.left >= 0 && b.right <= innerWidth && el.contains(target);
+          }),
+          initialVideo: !!document.querySelector('.mv-film video'),
+        };
+      }, language);
+      assert.deepEqual(layout, { overImage: true, plays: true, chapters: 5, reachable: true, initialVideo: false },
+        `${language} at ${width}px`);
+    }
+  }
+});
+
 test('the hero reserves the same place for a pending, exact or unavailable five-second estimate', async () => {
   const script = await bundleClientFlow(`
     import { createRoot } from 'react-dom/client';
