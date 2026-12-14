@@ -158,6 +158,47 @@ test('the first examples entry opens the complete localized gallery on desktop a
   } finally { await browser.close(); await fixture.close(); }
 });
 
+test('Tools opens with the three direct creation links on desktop and mobile in each language', async () => {
+  const browser = await chromium.launch();
+  const targets = ['/app', '/app/image', '/app/audio'];
+  try {
+    for (const [locale, labels] of [
+      ['en', ['Create a video', 'Create an image', 'Create audio']],
+      ['fr', ['Créer une vidéo', 'Créer une image', 'Créer de l’audio']],
+      ['es', ['Crear un video', 'Crear una imagen', 'Crear audio']],
+    ] as const) {
+      const fixture = await createMarketingNavigationBrowserFixture({ navigation: cinemaHeader(locale) });
+      const page = await browser.newPage({ reducedMotion: 'reduce' });
+      try {
+        fixture.releaseHydration();
+        for (const mobile of [false, true]) {
+          await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
+          await page.goto(fixture.url + (locale === 'en' ? '/' : '/' + locale));
+          await page.waitForFunction(() => !!(window as any).__fixtureHydrated);
+          if (mobile) {
+            await page.locator('header .marketing-menu-invoker').click();
+            assert.deepEqual(await page.locator('.marketing-menu-create a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))), targets);
+            await page.locator('summary[aria-controls="mobile-tools-panel"]').click();
+          } else {
+            await page.locator('button[aria-controls="marketing-tools-dropdown"]').press('ArrowDown');
+            await page.keyboard.press('Tab');
+            assert.equal(await page.locator(':focus').getAttribute('href'), '/app');
+          }
+          const panel = page.locator(mobile ? '#mobile-tools-panel .fly-panel' : '#marketing-tools-dropdown .fly-panel');
+          await panel.waitFor();
+          const links = await panel.locator('a').evaluateAll(nodes => nodes.map(n => [n.textContent, n.getAttribute('href')]));
+          assert.deepEqual(links.slice(0, 3), labels.map((label, i) => [label, targets[i]]));
+          assert.equal(await panel.locator('a[href^="/app"]').count(), 3);
+          await panel.locator('a[href="/app"]').click();
+          assert.equal(new URL(page.url()).pathname, '/app');
+          await panel.waitFor({ state: 'hidden' });
+          assert.deepEqual(await page.evaluate(() => (window as any).__fixtureHydrationErrors), []);
+        }
+      } finally { await page.close(); await fixture.close(); }
+    }
+  } finally { await browser.close(); }
+});
+
 test('published editorial menus keep the same destinations before hydration, on desktop and in the mobile submenus', async () => {
   const navigation = cinemaHeader('en');
   const fixture = await createMarketingNavigationBrowserFixture({ navigation });
