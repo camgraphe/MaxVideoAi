@@ -19,6 +19,15 @@ export function readStudioUsage(usage: unknown, model: unknown, serviceTier: unk
   const cached = detail.cached_tokens;
   const writes = Object.hasOwn(detail,'cache_write_tokens') ? detail.cache_write_tokens : null;
   if (writes !== null && (!count(writes) || writes + cached > input)) return null;
+  if (model === MILO_ASTRA) {
+    // The pilot reserves only short writes. Other TTLs require their own reviewed tariff.
+    if (Object.hasOwn(detail,'cache_write_tokens_details')) {
+      const ttl = detail.cache_write_tokens_details;
+      if (!record(ttl) || !count(ttl.ttl_30m_tokens) || ttl.ttl_30m_tokens !== writes ||
+          Object.entries(ttl).some(([key,value]) => key !== 'ttl_30m_tokens' && value !== 0)) return null;
+    }
+    if (Object.hasOwn(usage,'total_tokens') && usage.total_tokens !== input + output) return null;
+  }
   const reasoning = record(usage.output_tokens_details) && Object.hasOwn(usage.output_tokens_details,'reasoning_tokens') ? usage.output_tokens_details.reasoning_tokens : null;
   if (reasoning !== null && (!count(reasoning) || reasoning > output)) return null;
   const rate = rates[model];

@@ -6,3 +6,15 @@ export function videoResolutionHeight(resolution: unknown): number {
   if (/^4k$/i.test(resolution)) return 2160;
   return 0;
 }
+
+/** Native preview tiers for new, unpriced requests. The caller validates its own controls and duration. */
+export function videoPreviewTiers(mode: string, resolutions: readonly string[], initial: unknown): string[] {
+  if (!['t2v', 'i2v', 'i2v_standard', 'fl2v', 'ref2v'].includes(mode)) return [];
+  const current = videoResolutionHeight(initial);
+  if (current <= 480) return [];
+  return resolutions
+    .map(resolution => ({ resolution, height: videoResolutionHeight(resolution) }))
+    .filter(({ height }) => height >= 480 && height < current && height < 1080)
+    .sort((a, b) => a.height - b.height)
+    .map(({resolution}) => resolution);
+}

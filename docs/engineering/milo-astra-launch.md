@@ -9,7 +9,8 @@ are independent operations.
 1. Confirm the billed organization, project, effective API rates and expiration of
    any usable grants. Check exact returned model ID, token counts, cache accounting,
    service tier, tool round trips, cancellation and recovery on approved synthetic
-   requests before opening access. The current qualification uses local fixtures.
+   requests before opening access. The synthetic text and pricing checks use the project credential.
+   Recovery and accounting use disposable fixtures.
    A grant on a different organization provides no budget here.
 2. Follow the [deployment guide](../deployment/github-vercel.md). With the pilot
    off, apply `neon/migrations/111_milo_launch.sql` once in a transaction after
@@ -48,6 +49,14 @@ explicit model, audio and resolution choices. Generation still requires its own
 quote and confirmation. No MCP host model is selected, no private reference is
 automatically imported and no new mobile purchase action is exposed.
 
+Studio's catalog derives priorityByMode from the available, certified modes and
+the reviewed picker and Modify orders. Exact selections and references win.
+Use the same order when pricing, then select the lowest verified price within
+each model. Do not copy model lists into permanent instructions. Open direct
+video preparations test native preview tiers against canonical settings and
+constraints. Preserve explicit resolutions, operations, shot plans, source edits,
+renewals and historical intents. Only the exact prepared quote can be confirmed.
+
 The mobile model catalog also offers a lower initial video preset to clients
 requesting model settings. This change is independent of the pilot. For new
 creation modes, `previewDefaults` in `server/mobile/catalog.ts` considers native
@@ -70,6 +79,7 @@ independently for privacy, time coverage, costs and recovery before changing thi
 - Global standard [Astra pricing](https://developers.openai.com/api/docs/pricing/)
   as checked on 14 December 2026 uses USD 8 input, 0.40 cached input, 10 short
   cache write and 40 output per million tokens. Reasoning is included in output.
+  Reject unexpected cache lifetimes and inconsistent detail totals.
   Missing write counts use the lower basis for the customer and the upper bound
   for supplier exposure. Unknown models, tiers, inconsistent counts and input
   above 272,000 cannot settle at these rates.

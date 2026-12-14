@@ -4,7 +4,7 @@ import {listFalEngines} from '../frontend/src/config/falEngines';
 import {getRuntimeModelById,resolveRuntimeEngineInput} from '../frontend/config/model-runtime';
 import {listPublicAgentGenerationEngines,type AgentModelCatalogDeps,type AgentPublicGenerationEngine} from '../frontend/src/server/agent-api/model-catalog';
 import {createStudioImageGenerationService,createStudioVideoGenerationService} from '../frontend/src/server/studio/image-generation-service';
-import {studioVisualCapabilityDetails,studioVisualCapabilitySummary} from '../frontend/src/server/studio/conversation-capabilities';
+import {studioVisualCapabilityDetails,studioVisualCapabilitySummary,studioVisualCatalog} from '../frontend/src/server/studio/conversation-capabilities';
 import {imageRequestFromDraft} from '../frontend/src/server/studio/image-conversation-service';
 import {studioMediaRequest,type StudioMediaFactories} from '../frontend/src/server/studio/conversation-media-generation';
 import {normalizeGenerationRequest} from '../frontend/src/server/agent-api/generation-normalization';
@@ -42,6 +42,30 @@ async function services(deps=sourceDeps) {
   const video=createStudioVideoGenerationService(actor,options);
   return {image,video,catalog:[...await image.catalog(),...await video.catalog()]};
 }
+
+test('Milo catalog ranks current models for the actual mode, retaining named legacy access without recommending it',async()=>{
+  const {image,video}=await services();
+  const list=studioVisualCatalog((await video.catalog()).reverse());
+  const pictures=studioVisualCatalog((await image.catalog()).reverse());
+  assert.deepEqual(list.slice(0,3).map(row=>row.modelId),['happywan','seedance-2-5','kling-v4']);
+  assert.equal(pictures[0].modelId,'nano-banana-3');
+  assert.equal(pictures[0].priorityByMode?.i2i,1);
+  const order=(rows: ReturnType<typeof studioVisualCatalog>, mode:string)=>rows.filter(row=>row.priorityByMode?.[mode])
+    .sort((a,b)=>a.priorityByMode![mode]-b.priorityByMode![mode]).map(row=>row.modelId);
+  assert.deepEqual(order(list,'v2v').slice(0,3),['happywan','happywan-prime','wan-3']);
+  assert.equal(order(list,'ref2v')[0],'happywan');
+  for(const row of [...pictures,...list]){
+    if(row.lifecycle!=='current')assert.equal(row.priorityByMode,undefined);
+    for (const mode of Object.keys(row.priorityByMode??{})) assert.ok(row.modes.includes(mode));
+  }
+  const restricted=await services({...sourceDeps,isEngineExecutable:engine=>engine.id!=='happywan',
+    isModeExecutable:(engine,mode)=>engine.id!=='seedance-2-5'||mode==='t2v'});
+  const filtered=studioVisualCatalog(await restricted.video.catalog());
+  assert.equal(filtered[0].modelId,'seedance-2-5');
+  assert.equal(filtered[0].priorityByMode?.t2v,1);
+  assert.ok(!order(filtered,'ref2v').includes('seedance-2-5'));
+  assert.ok(!filtered.some(row=>row.modelId==='happywan'));
+});
 
 test('the real published catalog reaches Studio without the five-model pilot restriction',async()=>{
   const {catalog}=await services();
@@ -99,6 +123,28 @@ function quoteDependencies(catalog:AgentPublicGenerationEngine[]){
     priceGeneration:async()=>({priceCents:123,currency:'USD',membershipTier:'member' as const,pricingSnapshot:{totalCents:123,currency:'USD',membershipTier:'member'}}),
   };
 }
+
+test('direct new video quotes also start at preview size without changing explicit sizes, timing or renewals',async()=>{
+  const {image,video}=await services();
+  const factories={image:()=>image,video:()=>video,audio:()=>{throw new Error('No audio request');}} as StudioMediaFactories;
+  const prepare=async(modelId:string,resolution?:string,renewal=false)=>{
+    const request=await studioMediaRequest(actor,{action:'video.prepare',modelId,mode:'t2v',prompt:input.message,aspectRatio:'16:9',
+      settings:resolution?[{name:'resolution',value:resolution}]:[],references:[],outputCount:1} as never,
+      {...input,references:[],...(renewal?{renewedFromRequestId:input.requestId}:{})},factories,true) as CanonicalGenerationRequest;
+    assert.equal(request.engineId,modelId);
+    return request.settings;
+  };
+  for (const [modelId,resolution] of [['happywan','480p'],['seedance-2-5','480p'],['wan-3','480p'],['kling-v4','720p'],['minimax-h3','480P']]) {
+    const initial=await prepare(modelId);
+    const exact=await prepare(modelId,resolution);
+    assert.deepEqual(initial,exact,modelId);
+    assert.equal(initial.resolution,resolution);
+    assert.equal((await prepare(modelId,undefined,true)).durationSec,initial.durationSec);
+  }
+  assert.equal((await prepare('happywan','1080p')).resolution,'1080p');
+  assert.equal((await prepare('happywan',undefined,true)).resolution,'1080p');
+  await assert.rejects(prepare('happywan','999p'),/resolution/);
+});
 
 test('original image and text/first-frame video creation preserve request and quote validation',async t=>{
   const {catalog,image,video}=await services();

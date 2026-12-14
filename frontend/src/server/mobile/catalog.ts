@@ -4,7 +4,7 @@ import {
   selectedMobileSettings,
   visibleMobileSettingFields,
 } from '@/lib/mobile-model-settings';
-import { videoResolutionHeight } from '@/lib/video-resolution-height';
+import { videoPreviewTiers } from '@/lib/video-resolution-height';
 import {
   listPublicAgentCatalogEngines,
   type AgentModelCatalogDeps,
@@ -209,17 +209,12 @@ function controls(model: AgentPublicCatalogEngine, mediaReferences: boolean, mod
 
 // Choose a starting preset only. Leave existing edits, explicit inputs and quote validation alone.
 function previewDefaults(control: ModeControls): ModeControls {
-  if (!['t2v', 'i2v', 'i2v_standard', 'fl2v', 'ref2v'].includes(control.mode) || control.operation) return control;
-  const current = videoResolutionHeight(control.defaults.resolution);
   const duration = control.defaults.durationSec;
-  if (current <= 480 || typeof duration !== 'number') return control;
-  const options = control.resolutions
-    .map(resolution => ({ resolution, height: videoResolutionHeight(resolution) }))
-    .filter(({ height }) => height >= 480 && height < current && height < 1080)
-    .sort((a, b) => a.height - b.height);
+  if (control.operation || typeof duration !== 'number') return control;
+  const options = videoPreviewTiers(control.mode, control.resolutions, control.defaults.resolution);
   if (!options.length) return control;
   const fields = visibleMobileSettingFields(control, control.defaults);
-  for (const { resolution } of options) {
+  for (const resolution of options) {
     const defaults = selectedMobileSettings(control, { resolution });
     if (!mobileDurationOptions(control, defaults).includes(duration)) continue;
     // Some cheaper tiers hide creative controls such as HDR and EXR.

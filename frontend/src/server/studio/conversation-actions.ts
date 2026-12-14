@@ -20,7 +20,7 @@ import {readStudioProjectMedia,studioPricingSourceSelection,studioLumaPricingSou
 import {readStudioConversationTimeline} from './conversation-timeline';
 import type {ConversationEditResult} from './conversation-edit-command';
 import type {StudioQuoteDiscardResult} from './conversation-quote-command';
-import {studioVisualCapabilityDetails,studioVisualCapabilitySummary,studioAudioCapabilityDetails} from './conversation-capabilities';
+import {studioVisualCapabilityDetails,studioVisualCatalog,studioAudioCapabilityDetails} from './conversation-capabilities';
 import {conversationSelectionSettings} from '@/lib/studio/conversation-creation-contract';
 import {studioAudioCapabilitySummary} from './conversation-audio-discovery';
 import {studioModelIdFromSpelling} from './conversation-model-choice';
@@ -151,9 +151,9 @@ export function createStudioActionExecutor(actor: StudioGenerationActor, depende
           return {ok: true,action: request.action,data: await dependencies.editTimeline(request)};
         case 'project.remember': return {ok: true, action: request.action, data: await saveStudioConversationMemory(actor, {revision: request.revision, brief: request.brief, decisions: request.decisions, projectTitle: request.projectTitle})};
         case 'catalog.read': {
-          const image = (await generation.catalog()).map(studioVisualCapabilitySummary);
+          const image = studioVisualCatalog(await generation.catalog());
           if (!dependencies.mediaEnabled || !dependencies.factories) return {ok: true, action: request.action, data: image};
-          const video = (await dependencies.factories.video(actor, {enabled: dependencies.enabled}).catalog()).map(studioVisualCapabilitySummary);
+          const video = studioVisualCatalog(await dependencies.factories.video(actor, {enabled: dependencies.enabled}).catalog());
           const audio = (await dependencies.factories.audio(actor, {enabled: dependencies.enabled}).catalog()).modes
             .filter(entry => entry.variants.some(variant => variant.available))
             .map(studioAudioCapabilitySummary);

@@ -35,11 +35,11 @@ export function promptResponseParams(row:PromptRequestRow,context:PerceivedConte
     referencePicker: row.input_json.referencePicker,
     modelContext:launch?{...context,settings:undefined}:context,
     currentDraft:{target:row.input_json.draft.target,text:row.input_json.draft.text,settings:context.settings,readOnlyText:row.input_json.draft.readOnlyText},
-    activeSuggestion:row.input_json.activeSuggestion,
+    activeSuggestion:launch && row.input_json.activeSuggestion===row.input_json.draft.text ? undefined : row.input_json.activeSuggestion,
     message:row.input_json.message,locale:row.input_json.locale,
   });
   return {model:launch?.provider??row.model,service_tier:'default',store:false,max_output_tokens:row.runtime_policy?.maxOutputTokens??2200,reasoning:studioReasoning(row.runtime_policy?.reasoning??(row.model==='gpt-6-luna'?'high':'medium')),truncation:'disabled',
-    instructions: `${instructions}\n\nUse the currentDraft settings as the authoritative configuration. Lead with a usable answer in the chosen conversation language. Keep the requested output language and exact quoted text. Preserve the subject, literal wording and supplied constraints. When rewriting, change only what was asked. For multiple references map each label to its creative role, separate locked features from motion, and never describe unseen footage. Ask one short question only when essential.\n\n${promptAssistanceAppGuide(context.surface, mobile ? 'mobile' : 'web')}`,
+    instructions: `${instructions}\n\nUse the currentDraft settings as the authoritative configuration. Lead with the result. Change only what was asked. Map each reference label to its role, separate locked features from motion and never describe unseen footage.\n\n${promptAssistanceAppGuide(context.surface, mobile ? 'mobile' : 'web')}`,
     input:[...history,{role:'user',content:media.length?[{type:'input_text',text:currentInput},...media]:currentInput}],
     text:{format:promptReplyTextFormat},
   };

@@ -39,6 +39,22 @@ test('Astra reserves unknown cache writes conservatively and only passes documen
   }
 });
 
+test('Astra matches short cache writes on a calibrated tool request and rejects unpriced or inconsistent details',async()=>{
+  const {readStudioUsage}=await import('../frontend/src/server/studio/assistance-provider-facts');
+  const read=(ttl:unknown,total=10984)=>readStudioUsage({
+    input_tokens:10874,input_tokens_details:{cached_tokens:0,cache_write_tokens:9040,cache_write_tokens_details:ttl},
+    output_tokens:110,total_tokens:total,
+  },'gpt-6.3-astra','default');
+  const short={ttl_30m_tokens:9040,ttl_12h_tokens:0};
+  assert.equal(read(short)?.providerMaxNanoUsd,109_472_000);
+  assert.equal(read(short)?.tariffBasisNanoUsd,109_472_000);
+  assert.equal(read({...short,ttl_30m_tokens:9039,ttl_12h_tokens:1}),null);
+  assert.equal(read({...short,ttl_30m_tokens:0}),null);
+  assert.equal(read({...short,ttl_other_tokens:100}),null);
+  assert.equal(read(null),null);
+  assert.equal(read(short,10000),null);
+});
+
 test('billing remains disabled until reviewed activation and unsupported regional endpoints cannot use global rates',async()=>{
  const {studioAssistancePolicy}=await import('../frontend/src/server/studio/assistance-policy');
  assert.equal(studioAssistancePolicy({}).enabled,false);

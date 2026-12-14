@@ -11,9 +11,9 @@ export function studioEntryVariants<T extends {resolution:string}>(primary:unkno
 }
 
 export function studioPreviewGuidance(locale:'en'|'fr'|'es') {
-  return locale==='fr'?'Le 480p permet de tester le mouvement et le cadrage. Pour la version finale, on peut comparer les prix en haute définition.'
-    :locale==='es'?'El 480p sirve para probar el movimiento y el encuadre. Para la versión final podemos comparar los precios en alta definición.'
-    :'Use 480p to check motion and framing. For the final cut we can compare prices in higher definition.';
+  return locale==='fr'?'480p pour tester le mouvement et le cadrage.'
+    :locale==='es'?'480p para probar el movimiento y el encuadre.'
+    :'Use 480p to check motion and framing.';
 }
 
 /** Keep each alternate price next to the model and settings that produced it. */

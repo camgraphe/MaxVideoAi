@@ -1,19 +1,25 @@
 -- Apply once after 96 in a transaction. No activation, backfill, wallet change or grant.
 -- Preserve the existing monthly lot and every allocation, including holds across UTC months.
-ALTER TABLE studio_assistance_credit_lots DROP CONSTRAINT IF EXISTS studio_assistance_credit_lots_kind_check;
+-- Widen the two checks from 63 atomically. An unexpected schema must fail closed.
 DO $$
-DECLARE shape_name text;
 BEGIN
-  SELECT conname INTO STRICT shape_name FROM pg_constraint
-   WHERE conrelid='studio_assistance_credit_lots'::regclass AND contype='c'
-     AND pg_get_constraintdef(oid) LIKE '%purchase_key%' AND pg_get_constraintdef(oid) LIKE '%period%';
-  EXECUTE format('ALTER TABLE studio_assistance_credit_lots DROP CONSTRAINT %I',shape_name);
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='studio_assistance_credit_lots'::regclass
+    AND conname='studio_assistance_lot_shape_v2' AND convalidated) THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='studio_assistance_credit_lots'::regclass
+      AND conname='studio_assistance_credit_lots_check2' AND contype='c' AND convalidated
+      AND pg_get_constraintdef(oid) LIKE '%purchase_key%' AND pg_get_constraintdef(oid) LIKE '%period%')
+    THEN RAISE EXCEPTION 'Unexpected Milo credit lot schema'; END IF;
+    ALTER TABLE studio_assistance_credit_lots
+      ADD CONSTRAINT studio_assistance_lot_shape_v2 CHECK (
+        (kind IN ('included','launch') AND period IS NOT NULL AND amount_cents IS NULL AND purchase_key IS NULL AND receipt_id IS NULL
+          AND (kind='included' OR (total_credits=2500 AND tariff_version IS NOT DISTINCT FROM 'milo-launch-2026-12-14-v1')))
+        OR (kind='purchased' AND period IS NULL AND amount_cents IS NOT NULL AND amount_cents IN (200,500,1000)
+          AND purchase_key IS NOT NULL AND receipt_id IS NOT NULL AND tariff_version IS NOT NULL AND total_credits=amount_cents*10)
+      ),
+      DROP CONSTRAINT studio_assistance_credit_lots_check2,
+      DROP CONSTRAINT studio_assistance_credit_lots_kind_check;
+  END IF;
 END $$;
-ALTER TABLE studio_assistance_credit_lots ADD CONSTRAINT studio_assistance_lot_shape_v2 CHECK (
-  (kind IN ('included','launch') AND period IS NOT NULL AND amount_cents IS NULL AND purchase_key IS NULL AND receipt_id IS NULL
-   AND (kind='included' OR (total_credits=2500 AND tariff_version IS NOT DISTINCT FROM 'milo-launch-2026-12-14-v1')))
-  OR (kind='purchased' AND period IS NULL AND amount_cents IN (200,500,1000) AND purchase_key IS NOT NULL AND receipt_id IS NOT NULL AND tariff_version IS NOT NULL AND total_credits=amount_cents*10)
-);
 CREATE UNIQUE INDEX IF NOT EXISTS studio_assistance_launch_month ON studio_assistance_credit_lots(user_id,period) WHERE kind='launch';
 CREATE INDEX IF NOT EXISTS studio_assistance_launch_usage ON studio_assistance_calls(created_at);
 
@@ -37,8 +43,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
-DROP TRIGGER IF EXISTS studio_launch_route ON studio_assistance_calls;
-CREATE TRIGGER studio_launch_route BEFORE INSERT ON studio_assistance_calls FOR EACH ROW EXECUTE FUNCTION enforce_milo_launch_route();
+CREATE OR REPLACE TRIGGER studio_launch_route BEFORE INSERT ON studio_assistance_calls FOR EACH ROW EXECUTE FUNCTION enforce_milo_launch_route();
 
 -- Same lease, segment and task bounds as 96. Check the selection for ownership and the provider for cost.
 CREATE OR REPLACE FUNCTION enforce_studio_task_call_capacity() RETURNS trigger LANGUAGE plpgsql AS $$

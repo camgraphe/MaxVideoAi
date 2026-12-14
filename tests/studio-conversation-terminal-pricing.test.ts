@@ -68,6 +68,7 @@ test('the last allowed Response returns canonical comparison prices and settings
   assert.match(draft.reply,/720p/);
   assert.match(draft.reply,/16:9/);
   assert.match(draft.reply,/sound|audio/i);
+  assert.doesNotMatch(draft.reply,/\d{4}-\d{2}-\d{2}T\d{2}:/);
   assert.match(draft.reply,/one clip|per clip/i);
   assert.match(draft.reply,/confirmation/i);
   assert.doesNotMatch(draft.reply,/recover|narration|voiceover|haven't verified.*every part|no pricing tool/i);
