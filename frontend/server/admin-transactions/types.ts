@@ -30,6 +30,7 @@ export type RawTransactionRow = {
   job_video_url: string | null;
   job_thumb_url: string | null;
   job_message: string | null;
+  job_failure_code?: string | null;
   job_progress: number | null;
   job_created_at: string | null;
   job_duration_sec: number | null;

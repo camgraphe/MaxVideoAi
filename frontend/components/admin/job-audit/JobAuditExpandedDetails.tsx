@@ -89,9 +89,9 @@ export function JobAuditExpandedDetails({ job }: { job: AdminJobAuditRecord }) {
             ) : null}
           </DetailCard>
 
-          <DetailCard title="Fal Diagnostics">
-            <p>Latest status: {job.falStatus ?? '—'}</p>
-            <p>Updated: {formatDate(job.falUpdatedAt)}</p>
+          <DetailCard title="Generation diagnostics">
+            {job.failureCode ? <p>Failure code: {job.failureCode}</p> : null}
+            {job.falLogCount ? <p>Latest Fal status: {job.falStatus ?? '—'} · {formatDate(job.falUpdatedAt)}</p> : null}
             <p>Failure at: {formatDate(job.failureAt)}</p>
             <p>Failure origin: {job.failureOrigin ?? '—'}</p>
             <p>Reason: {job.failureReason ?? '—'}</p>

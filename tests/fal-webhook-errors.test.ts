@@ -1,14 +1,35 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { extractFalErrorMessage } from '../frontend/server/fal-webhook-errors.ts';
-import { toUserFacingFailureMessage, toUserFacingRefundReason } from '../frontend/server/user-facing-failure-messages.ts';
+import { extractFalErrorMessage, extractFalFailureCode, falFailureDiagnostic } from '../frontend/server/fal-webhook-errors.ts';
+import { toFalFailureMessage, toUserFacingFailureMessage, toUserFacingRefundReason } from '../frontend/server/user-facing-failure-messages.ts';
 
 const contentError = {
   detail: [{ type: 'content_policy_violation', loc: ['body', 'image_url'],
     msg: 'The content could not be processed because it contained material flagged by a content checker.',
     input: 'https://private.test/reference?token=secret' }],
 };
+
+test('typed terminal diagnostics never infer a field from input, message prose or a mixed validation result', () => {
+  const item = (field: string) => ({ type: 'content_policy_violation', loc: ['body', field], input: 'SECRET' });
+  assert.equal(extractFalFailureCode({ payload: { detail: [item('image_url'), item('prompt')] } }), 'content_policy_violation');
+  assert.equal(extractFalFailureCode({ body: { detail: [item('reference_audio_urls')] } }), 'reference_audio_blocked');
+  assert.equal(extractFalFailureCode({ input: item('prompt'), error: 'SECRET' }), null);
+  const failed = falFailureDiagnostic({ error: { code: 'internal_error', message: 'moderation SECRET' } }, true, null);
+  assert.equal(failed.failureCode, 'generation_service_error');
+  assert.match(failed.message!, /service error/);
+  assert.doesNotMatch(failed.message!, /SECRET|safety/);
+  assert.equal(falFailureDiagnostic({}, false, { body: contentError }).failureCode, null);
+  const fromPoll = falFailureDiagnostic({ error: 'Unavailable' }, true, null, 'reference_video_blocked');
+  assert.match(fromPoll.message!, /reference video was blocked/);
+});
+
+test('an unrecognized HappyWan error is never displayed as a verbatim prompt', () => {
+  for (const engine of ['happywan', 'happywan-prime']) {
+    assert.match(toFalFailureMessage('SECRET paid client scene', engine), /No specific reason/);
+    assert.match(toFalFailureMessage('Safety service unavailable', engine), /service error/);
+  }
+});
 
 test('official Fal webhook payload keeps content refusal instead of the transport 422 wrapper', () => {
   const message = extractFalErrorMessage({ status: 'ERROR', error: 'Unexpected status code: 422', payload: contentError });

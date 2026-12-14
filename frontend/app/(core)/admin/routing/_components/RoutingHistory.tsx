@@ -111,7 +111,10 @@ export function RoutingHistory({ jobs }: { jobs: RoutingJob[] | null }) {
                       'Awaiting assignment'
                     )}
                   </td>
-                  <td className="p-2">{job.status}</td>
+                  <td className="p-2">
+                    {job.status}
+                    {job.failureReason && <p className="mt-1 text-xs text-text-secondary">{job.failureReason}</p>}
+                  </td>
                 </tr>
               ))}
             </tbody>

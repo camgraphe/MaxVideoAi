@@ -382,6 +382,22 @@ Migration `52_playlist_curations.sql` adds separate per-destination state and pe
 
 `server/videos-playlists.ts` preserves the legacy SQL and delegates configured destinations to the same resolver as preview. Media normalization, originals, preview URLs, output dimensions and public playback hooks retain their owners. A concurrent revision or changed preview is rejected without persistence. No pricing or production data is migrated by this feature.
 
+### Generation failures in jobs and transactions
+
+A missing customer quote or unverified supplier estimate describes pricing evidence only.
+Show the settled failure separately. For MAGI-2 and Fal, read the public code from
+`settings_snapshot.providerFailure.failureCode` and use the shared generation guidance.
+Only a verified input diagnostic identifies text, image, video or audio. A generic
+safety message cannot identify the field. Never copy raw provider text into the reason.
+Refund status comes from payment evidence independently of the reason.
+
+For historical MAGI-2 jobs, `server/legacy-generation-failures.ts` enriches only an
+already authorized page in memory using a single failed, non-fallback attempt on the
+same job, owner, provider and task. Missing or ambiguous evidence leaves the reason
+unspecified. A legacy Fal job may carry a safety message without an attempt.
+These reads are shared with the web and agent status and history projections.
+Exercise the three cases with `tests/generation-refusal-evidence-postgres.test.ts`.
+
 ### Full transaction history
 
 The transaction workspace reads through `server/admin-transactions/history.ts`.

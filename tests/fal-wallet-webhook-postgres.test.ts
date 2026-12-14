@@ -72,7 +72,7 @@ test('real Fal webhook rolls failure back on refund outage and settles safely on
     const event = { request_id: 'request', status: 'ERROR', error: 'Unexpected status code: 422',
       payload: { detail: [{ type: 'content_policy_violation', loc: ['body', 'image_url'], msg: 'Flagged by content checker.' }] } };
     const state = async () => (await db.pool.query("SELECT status,payment_status FROM app_jobs WHERE job_id='job'")).rows[0];
-    const refunds = async () => (await db.pool.query("SELECT amount_cents,currency,user_id FROM app_receipts WHERE type='refund'")).rows;
+    const refunds = async () => (await db.pool.query("SELECT amount_cents,currency,user_id FROM app_receipts WHERE type='refund' AND job_id='job'")).rows;
     await assert.rejects(bundleModule.exports.updateJobFromFalWebhook(event), /injected refund outage/);
     assert.deepEqual(await state(), { status: 'running', payment_status: 'paid_wallet' });
     assert.deepEqual(await refunds(), []);
@@ -81,7 +81,22 @@ test('real Fal webhook rolls failure back on refund outage and settles safely on
     await Promise.all([bundleModule.exports.updateJobFromFalWebhook(event), bundleModule.exports.updateJobFromFalWebhook(event)]);
     assert.deepEqual(await state(), { status: 'failed', payment_status: 'refunded_wallet' });
     assert.deepEqual(await refunds(), [{ amount_cents: 123, currency: 'USD', user_id: 'owner' }]);
-    await db.pool.query("UPDATE app_jobs SET status='completed',video_url='https://cdn.example.test/ready.mp4'");
+    assert.deepEqual((await db.pool.query("SELECT settings_snapshot FROM app_jobs WHERE job_id='job'")).rows[0].settings_snapshot,
+      { providerFailure: { failureCode: 'reference_image_blocked' } });
+
+    await db.pool.query(`INSERT INTO app_jobs (job_id,user_id,engine_id,engine_label,status,provider,provider_job_id,payment_status,settings_snapshot)
+      VALUES ('happy','owner','happywan','HappyWan','running','fal','happy-request','paid_wallet','{"keep":true}');
+      INSERT INTO app_receipts(user_id,job_id,type,amount_cents,currency,surface) VALUES ('owner','happy','charge',150,'USD','video')`);
+    await bundleModule.exports.updateJobFromFalWebhook({ status: 'ERROR', request_id: 'happy-request',
+      payload: { detail: [{ type: 'content_policy_violation', input: 'SECRET', msg: 'https://private.test' }] } });
+    const happy = (await db.pool.query("SELECT message,settings_snapshot,payment_status FROM app_jobs WHERE job_id='happy'")).rows[0];
+    assert.match(happy.message, /blocked by safety checks.*did not specify/);
+    assert.deepEqual(happy.settings_snapshot, { keep: true, providerFailure: { failureCode: 'content_policy_violation' } });
+    assert.equal(happy.payment_status, 'refunded_wallet');
+    assert.deepEqual((await db.pool.query("SELECT amount_cents FROM app_receipts WHERE type='refund' AND job_id='happy'")).rows,
+      [{ amount_cents: 150 }]);
+    assert.doesNotMatch(JSON.stringify(happy), /SECRET|private\.test/);
+    await db.pool.query("UPDATE app_jobs SET status='completed',video_url='https://cdn.example.test/ready.mp4' WHERE job_id='job'");
     await bundleModule.exports.updateJobFromFalWebhook(event);
     assert.deepEqual(await state(), { status: 'completed', payment_status: 'refunded_wallet' });
     assert.equal((await refunds()).length, 1);

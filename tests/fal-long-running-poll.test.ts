@@ -13,6 +13,7 @@ test('completed queue with a structured content rejection settles as failed, whi
   ];
   for (const { httpStatus, state, body, terminal } of cases) {
     const updates: Array<Record<string, unknown>> = [];
+    let failureCode: unknown;
     const dependencies = {
       claimGenerationPoll: allowGenerationPoll,
       query: async <T>(sql: string): Promise<T[]> => {
@@ -24,7 +25,10 @@ test('completed queue with a structured content rejection settles as failed, whi
         status: async () => ({ status: state }),
         result: async () => { throw Object.assign(new Error('Unprocessable Entity'), { status: httpStatus, body }); },
       } }),
-      updateJobFromFalWebhook: async (payload: unknown) => { updates.push(payload as Record<string, unknown>); },
+      updateJobFromFalWebhook: async (payload: unknown, _facts: unknown, _job: unknown, options: {failureCode?: string}) => {
+        failureCode = options.failureCode;
+        updates.push(payload as Record<string, unknown>);
+      },
       reconcileStaleFalProvisionals: async () => ({ failed: 0 }),
       reconcileFinishingJobs: async () => ({ checked: 0, reconciled: 0, failures: 0 }),
       backfillCompletedMcpJobOutputs: async () => ({ promoted: 0, failed: 0 }),
@@ -35,6 +39,7 @@ test('completed queue with a structured content rejection settles as failed, whi
       assert.equal(updates[0]?.status, 'failed');
       assert.equal(updates[0]?.auto_refund_eligible, true);
       assert.equal(updates[0]?.failure_origin, 'provider_terminal');
+      assert.equal(failureCode, 'prompt_blocked');
       assert.match(JSON.stringify(updates[0]), /safety checks/);
     } else assert.equal(updates.length, 0, 'HTTP read errors alone cannot authorize a refund');
   }

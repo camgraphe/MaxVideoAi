@@ -98,6 +98,7 @@ export type AdminJobAuditRecord = {
   falStatus: string | null;
   falUpdatedAt: string | null;
   outcome: AdminJobOutcome;
+  failureCode?: string | null;
   failureReason: string | null;
   failureOrigin: string | null;
   failureAt: string | null;

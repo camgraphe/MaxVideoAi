@@ -32,7 +32,7 @@ const context = { failureMessage: 'Generation failed.', failureOrigin: 'test' };
 for (const fee of [18, null]) {
   test(`a provider refusal atomically fails and refunds once with application fee ${fee}`, async () => {
     const db = await fixture();
-    const failureMessage = 'This request was blocked by safety checks. Review the prompt and any reference images, video, or audio before trying again.';
+    const failureMessage = 'This request was blocked by safety checks. The model did not specify which part was flagged. Review the prompt and any reference images, video, or audio before trying again.';
     try {
       await db.pool.query("UPDATE app_jobs SET status='running', provisional=TRUE");
       await db.pool.query('UPDATE app_receipts SET amount_cents=78, application_fee_cents=$1', [fee]);

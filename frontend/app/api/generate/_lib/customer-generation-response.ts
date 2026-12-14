@@ -12,7 +12,10 @@ const publicFields = [
 const transportName = /(?:\b(?:videorouter|botsmart|apimart|wavespeed|dashscope|alibaba|fal(?:\.ai)?|byteplus|modelark|vertex|provider|purchase)(?:\b|_)|kling[ _-]?direct|supplier cost)/i;
 const upstreamCode = /^(?:Arrearage|PrepaidBillOverdue|InsufficientBalance|INSUFFICIENT_BALANCE|Throttling\.|SUBMISSION_UNCONFIRMED|NO_ELIGIBLE_VIDEO_PROVIDER)|^(?:VIDEOROUTER|APIMART|FAL|ALIBABA|BYTEPLUS|KLING_DIRECT|GOOGLE_VERTEX|LUMA_AGENTS)_/i;
 
-const knownFailures = new Set<string>(Object.values(videoFailureCodes).filter(value => typeof value === 'string'));
+const knownFailures = new Set<string>([
+  ...Object.values(videoFailureCodes).filter(value => typeof value === 'string'),
+  'prompt_blocked', 'reference_image_blocked', 'reference_video_blocked', 'reference_audio_blocked',
+]);
 const customerErrorCodes = new Set(['CONTENT_FLAGGED', 'CONTENT_POLICY_VIOLATION', 'POLICY_VIOLATION', 'SAFETY', 'RATE_LIMITED', 'IMAGE_UNREACHABLE']);
 
 const pendingSubmission = new Set(['SUBMISSION_UNCONFIRMED', 'BYTEPLUS_SUBMISSION_UNCERTAIN', 'BYTEPLUS_RECONCILIATION_PENDING', 'SEEDANCE_WORKFLOW_SUBMISSION_UNCERTAIN']);

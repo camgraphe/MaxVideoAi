@@ -28,12 +28,12 @@ export function TransactionVideoPurchase({ receipt, initial }: {
   const displayProvider = provider && (PROVIDER_LABELS[provider as keyof typeof PROVIDER_LABELS] ?? provider);
   return <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs" aria-label="Video purchase">
     <dt className="text-text-secondary">Recorded customer price</dt>
-    <dd>{quote ? new Intl.NumberFormat('en-US', { style: 'currency', currency: quote.currency }).format(quote.cents / 100) : 'Unavailable'}
+    <dd>{quote ? new Intl.NumberFormat('en-US', { style: 'currency', currency: quote.currency }).format(quote.cents / 100) : 'No price recorded'}
       {chargeMismatch && <p className="mt-1 text-warning">Customer price differs from the charge. The receipt shows the amount debited.</p>}
     </dd>
     <dt className="text-text-secondary">Confirmed supplier</dt>
     <dd>{displayProvider ?? 'Unconfirmed'}</dd>
     <dt className="text-text-secondary">{estimate?.basis === 'routing_quote' ? 'Supplier routing estimate' : 'Supplier list estimate'}</dt>
-    <dd>{estimate ? dollars.format(estimate.usd) : 'Unavailable'}</dd>
+    <dd>{estimate ? dollars.format(estimate.usd) : 'No verified estimate'}</dd>
   </dl>;
 }

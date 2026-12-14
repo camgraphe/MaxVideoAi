@@ -1,3 +1,5 @@
+import { terminalGenerationFailureCode } from '@/lib/video-failure-codes';
+import { generationIssues } from '@/lib/generation-issue-guidance';
 import { Readable } from 'node:stream';
 import { query, withDbTransaction } from '@/lib/db';
 import { readGeneratedVideoFacts, type GeneratedVideoFacts } from '@/lib/generated-video-media-facts';
@@ -74,12 +76,15 @@ async function copySandOutput(job: PendingJob, source: string) {
 }
 
 async function fail(job: PendingJob, code: string | null, message: string, origin: string) {
+  const failureCode = terminalGenerationFailureCode(code);
   return withWalletFailureSettlement(job.job_id, {
     engineLabel: job.engine_label, providerJobId: job.provider_job_id, failureMessage: message, failureOrigin: origin,
   }, async (executor) => {
-    const rows = await executor.query(`UPDATE app_jobs SET status='failed',progress=0,message=$2,provisional=FALSE,updated_at=NOW()
+    const rows = await executor.query(`UPDATE app_jobs SET status='failed',progress=0,message=$2,provisional=FALSE,updated_at=NOW(),
+      settings_snapshot=CASE WHEN $6::text IS NULL THEN settings_snapshot ELSE
+        jsonb_set(COALESCE(settings_snapshot,'{}'::jsonb),'{providerFailure}',jsonb_build_object('failureCode',$6::text)) END
       WHERE job_id=$1 AND provider=$3 AND provider_job_id=$4 AND status=ANY($5::text[]) RETURNING job_id`,
-    [job.job_id, message, SAND_AI_PROVIDER, job.provider_job_id, pollable]);
+    [job.job_id, message, SAND_AI_PROVIDER, job.provider_job_id, pollable, failureCode]);
     if (!rows.length) return false;
     const attempt = await findProviderAttemptForJob({ publicJobId: job.job_id, provider: SAND_AI_PROVIDER, providerJobId: job.provider_job_id, queryFn: executor.query });
     if (attempt) await markProviderAttemptFailed({ attemptId: attempt.id, errorCode: code, errorClass: origin, queryFn: executor.query });
@@ -122,7 +127,7 @@ async function complete(job: PendingJob, output: NonNullable<ReturnType<typeof f
 }
 
 async function handleTask(job: PendingJob, task: NormalizedVideoProviderTask) {
-  if (task.status === 'failed') return fail(job, task.errorCode ?? null, 'MAGI-2 could not complete this generation.', 'provider_terminal_failure');
+  if (task.status === 'failed') return fail(job, task.errorCode ?? null, task.message ?? generationIssues.unspecified.en, 'provider_terminal_failure');
   if (task.status !== 'completed') {
     const tooOld = Date.now() - new Date(job.created_at).getTime() > pollWindowMs;
     const status = tooOld ? 'provider_polling_stalled' : task.status;

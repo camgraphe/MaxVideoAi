@@ -1,5 +1,5 @@
 import { resolveFalJobQueue } from '@/server/fal-job-queue';
-import { HAPPYWAN_ENGINE_IDS } from '@/lib/happywan';
+import { HAPPYWAN_ENGINE_IDS, isHappyWanEngineId } from '@/lib/happywan';
 import { HAPPYWAN_DELIVERY_LEASE_MS } from '@/server/private-fal-video-delivery';
 import { claimGenerationPoll } from '@/server/generation-poll-state';
 import { NextResponse } from 'next/server';
@@ -12,10 +12,11 @@ import { getFalClient } from '@/lib/fal-client';
 import { linkFalJob } from '@/server/admin-job-tools';
 import { updateJobFromFalWebhook } from '@/server/fal-webhook-handler';
 import { backfillCompletedMcpJobOutputs } from '@/server/media-library/mcp-output-assets';
-import { toUserFacingFailureMessage } from '@/server/user-facing-failure-messages';
+import { toFalFailureMessage } from '@/server/user-facing-failure-messages';
 import { getFalPollTiming } from '@/server/fal-poll-timing';
 import { reconcileStaleFalProvisionals } from '@/server/fal-stale-provisionals';
-import { extractFalErrorMessage } from '@/server/fal-webhook-errors';
+import { getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
+import { extractFalErrorMessage, extractFalFailureCode, falQueueFailure, type FalFailureCode } from '@/server/fal-webhook-errors';
 import { readHappyWanFalQueueTimeout } from '@/server/fal-webhook-status';
 import { sanitizeProviderMediaDiagnostics } from '@/server/provider-media-diagnostics';
 
@@ -77,6 +78,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}, { 
       autoRefundEligible?: boolean;
       failureOrigin?: 'provider_terminal' | 'poll_internal';
       expectedEngineId?: string;
+      failureCode?: FalFailureCode | null;
     };
 
     const recordPollEvent = async (status: string, payload: Record<string, unknown>, engineId?: string | null) => {
@@ -104,16 +106,17 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}, { 
 
     const markJobFailed = async (reason: string, options: MarkFailedOptions = {}) => {
       const autoRefundEligible = options.autoRefundEligible === true;
-      const userMessage = toUserFacingFailureMessage(reason);
+      const userMessage = getKnownGenerationFailureMessage({ failureCode: options.failureCode }) ?? toFalFailureMessage(reason, job.engine_id);
+      const diagnostic = options.failureCode || isHappyWanEngineId(job.engine_id) ? userMessage : reason;
       console.warn('[fal-poll] marking job as failed', {
         at: new Date().toISOString(),
         jobId: job.job_id,
         providerJobId: job.provider_job_id,
-        reason: sanitizeProviderMediaDiagnostics(reason),
+        reason: options.failureCode ?? sanitizeProviderMediaDiagnostics(diagnostic),
         autoRefundEligible,
         failureOrigin: options.failureOrigin ?? 'poll_internal',
       });
-      await recordPollEvent('poll:failed', { reason });
+      await recordPollEvent('poll:failed', { reason: diagnostic });
       try {
         await updateJobFromFalWebhook({
           request_id: job.provider_job_id,
@@ -122,7 +125,8 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}, { 
           result: { error: userMessage, status: 'failed' } as unknown,
           auto_refund_eligible: autoRefundEligible,
           failure_origin: options.failureOrigin ?? 'poll_internal',
-        }, undefined, options.expectedEngineId ? { jobId: job.job_id, engineId: options.expectedEngineId } : undefined);
+        }, undefined, options.expectedEngineId ? { jobId: job.job_id, engineId: options.expectedEngineId } : undefined,
+        { failureCode: options.failureCode });
       } catch (updateError) {
         // Settlement rolled back: keep the job active so the next poll can retry it.
         if (autoRefundEligible) throw updateError;
@@ -282,6 +286,7 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}, { 
           autoRefundEligible: true,
           failureOrigin: 'provider_terminal',
           expectedEngineId: confirmedTimeout ? engineIdForLookup : undefined,
+          failureCode: confirmedTimeout ? null : falQueueFailure(statusRecord, job.provider_job_id).failureCode,
         });
         continue;
       }
@@ -322,7 +327,9 @@ export async function runFalPoll(dependencies: Partial<typeof defaults> = {}, { 
         const reason = state && COMPLETED_STATES.has(state) && failure?.status === 422 && failure.body?.detail
           ? extractFalErrorMessage({ error: failure.body }) : null;
         if (!reason) throw error;
-        await markJobFailed(reason, { autoRefundEligible: true, failureOrigin: 'provider_terminal' });
+        await markJobFailed(reason, {
+          autoRefundEligible: true, failureOrigin: 'provider_terminal', failureCode: extractFalFailureCode(failure?.body) ?? falQueueFailure(statusRecord, job.provider_job_id).failureCode,
+        });
         continue;
       }
       if (!result && !(privateDeliveryOnly && state && COMPLETED_STATES.has(state))) {

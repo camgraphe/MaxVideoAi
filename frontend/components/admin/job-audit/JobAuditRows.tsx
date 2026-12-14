@@ -124,7 +124,7 @@ export function JobAuditRows({
                 warningLabel="Payment drift"
                 helper={`Net ${formatCurrency(job.netChargeCents, job.currency)} · expected ${formatCurrency(job.finalPriceCents, job.currency)}`}
               />
-              <IntegrityPill ok={job.falOk} label="Fal OK" warningLabel="Fal issue" helper={`Latest ${job.falStatus ?? '—'} · logs ${job.falLogCount}`} />
+              {job.falLogCount > 0 ? <IntegrityPill ok={job.falOk} label="Fal OK" warningLabel="Fal issue" helper={`Latest ${job.falStatus ?? '—'} · logs ${job.falLogCount}`} /> : null}
               <IntegrityPill
                 ok={job.hasOutput}
                 label={display.readyLabel}

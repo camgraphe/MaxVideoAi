@@ -296,6 +296,9 @@ export function AdminTransactionTable({
                 <p className="mt-1 text-xs text-text-secondary">
                   {selected.jobStatus ?? (isMissingJobRecord(selected) ? 'Job record missing' : 'Status unavailable')}
                 </p>
+                {selected.jobStatus === 'failed' && selected.jobMessage && !selected.description?.includes(selected.jobMessage) ? (
+                  <p className="mt-2 text-sm"><strong>Generation failure</strong> · {selected.jobMessage}</p>
+                ) : null}
                 {(selected.type === 'charge' || selected.type === 'refund') && !isMissingJobRecord(selected) ? (
                   <TransactionVideoPurchase key={selected.receiptId} receipt={selected}
                     initial={String(initialReceipt?.receiptId) === String(selected.receiptId) ? initialReceipt?.videoPurchase : undefined} />

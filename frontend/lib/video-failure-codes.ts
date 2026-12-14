@@ -1,3 +1,15 @@
+export const CONTENT_POLICY_VIOLATION = 'content_policy_violation';
+export const GENERATION_SERVICE_ERROR = 'generation_service_error';
+
+/** Only explicit terminal codes. Transport errors and unknown failures prove neither cause. */
+export function terminalGenerationFailureCode(code: unknown) {
+  if (code === CONTENT_POLICY_VIOLATION) return CONTENT_POLICY_VIOLATION;
+  if (code === 'internal_error' || code === 'internal_server_error' || code === 'service_unavailable') {
+    return GENERATION_SERVICE_ERROR;
+  }
+  return null;
+}
+
 export const SEEDANCE_OUTPUT_COPYRIGHT_RESTRICTED = 'seedance_output_copyright_restricted';
 export const SEEDANCE_OUTPUT_AUDIO_BLOCKED = 'seedance_output_audio_blocked';
 export const SEEDANCE_PROMPT_BLOCKED = 'seedance_prompt_blocked';

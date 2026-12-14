@@ -68,6 +68,19 @@ test('pack product identity takes precedence over incidental media-origin flags'
     assert.doesNotMatch(dom.window.document.querySelector('tbody')!.textContent!, /Studio|MCP/);
   } finally { dom.window.close(); }
 });
+test('failed generation details separate the reason from missing price evidence', async () => {
+  const dom = await render(receipt({ jobId: 'refused-media', jobStatus: 'failed', jobPaymentStatus: 'refunded_wallet',
+    jobEngineLabel: 'MAGI-2', jobMessage: 'This request was blocked by safety checks.',
+    canRefund: false, hasRefund: true, videoPurchase: { quote: null, provider: 'sand_ai_direct', estimate: null } }));
+  try {
+    const details = dom.window.document.querySelector('aside')!.textContent!;
+    assert.match(details, /Generation failure.*blocked by safety checks/s);
+    assert.match(details, /No price recorded/);
+    assert.match(details, /No verified estimate/);
+    assert.doesNotMatch(details, /Unavailable/);
+  } finally { dom.window.close(); }
+});
+
 test('real media keeps its model, duration, MCP origin, generation link and refund action', async () => {
   const dom = await render(receipt({ jobId: 'synthetic-media', jobStatus: 'completed', jobPaymentStatus: 'paid_wallet',
     jobEngineLabel: 'Veo', jobDurationSec: 8, isMcpGeneration: true }));

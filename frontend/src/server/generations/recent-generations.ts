@@ -1,3 +1,4 @@
+import { withLegacyGenerationFailures } from '@/server/legacy-generation-failures';
 import { applicationJobSql, EXTERNAL_FAL_IMPORT_ORIGIN } from '@/server/app-job-origin';
 import {
   buildRecentGenerationSurfaceFilterClause,
@@ -209,7 +210,7 @@ async function readRecentGenerationRecords(params: {
       LIMIT $${queryParams.length}`,
     queryParams
   );
-  return rows.filter((record) => record.user_id === userId);
+  return withLegacyGenerationFailures(rows.filter((record) => record.user_id === userId), queryFn);
 }
 
 function buildAgentSurfaceClauses(aliasesIndex: number): { image: string; video: string; audio: string } {
@@ -347,7 +348,7 @@ export async function readRecentAgentGenerationRecords(params: {
       LIMIT $${queryParams.length}`,
     queryParams
   );
-  return rows.filter((record) => record.user_id === userId);
+  return withLegacyGenerationFailures(rows.filter((record) => record.user_id === userId), queryFn);
 }
 
 export async function readRecentGenerationRecordsForWeb(params: {
@@ -383,7 +384,7 @@ export async function readOwnedGenerationRecordsByIds(params: {
     [userId, jobIds]
   );
   const allowedIds = new Set(jobIds);
-  return rows.filter((record) => record.user_id === userId && allowedIds.has(record.job_id));
+  return withLegacyGenerationFailures(rows.filter((record) => record.user_id === userId && allowedIds.has(record.job_id)), queryFn);
 }
 
 export async function listRecentGenerations(params: {

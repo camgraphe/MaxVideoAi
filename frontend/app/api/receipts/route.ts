@@ -1,3 +1,4 @@
+import { withLegacyGenerationFailures } from '@/server/legacy-generation-failures';
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { isDatabaseConfigured, query } from '@/lib/db';
@@ -138,8 +139,12 @@ export async function GET(req: NextRequest) {
   const items = hasMore ? rows.slice(0, -1) : rows;
   const nextCursor = hasMore && checkoutSessionId === null ? String(items[items.length - 1].id) : null;
 
+  const failures = await withLegacyGenerationFailures(items.map(row => ({
+    job_id: row.job_id, user_id: userId, status: row.kind === 'refund' ? 'failed' : null,
+    message: row.description, settings_snapshot: row.job_failure_snapshot,
+  })));
   const sanitized = await Promise.all(
-    items.map(async (row) => {
+    items.map(async (row, index) => {
       const hasCachedInvoice = Boolean(row.stripe_hosted_invoice_url || row.stripe_invoice_pdf);
       const hasCachedReceiptWithoutInvoice = Boolean(row.stripe_receipt_url && !row.stripe_invoice_id);
       // Legacy test checkouts can remain in the ledger; their objects do not exist in live mode.
@@ -166,7 +171,7 @@ export async function GET(req: NextRequest) {
         payment_amount_cents: row.kind === 'topup' ? row.original_amount_cents : null,
         payment_currency: row.kind === 'topup' ? row.original_currency : null,
         description: row.kind === 'refund'
-          ? localizeGenerationRefundDescription(row.description, 'en', getVideoFailureCodeFromSettingsSnapshot(row.job_failure_snapshot))
+          ? localizeGenerationRefundDescription(row.description, 'en', getVideoFailureCodeFromSettingsSnapshot(failures[index].settings_snapshot))
           : row.description,
         created_at: row.created_at,
         job_id: row.job_id,

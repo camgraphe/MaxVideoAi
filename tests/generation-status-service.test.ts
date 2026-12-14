@@ -357,7 +357,7 @@ test('agent failure messages map recognized categories to fixed public copy', ()
   const cases = [
     {
       raw: 'content policy safety moderation rejected',
-      expected: `This request was blocked by safety checks. Review the prompt and any reference images, video, or audio before preparing a new request. ${FAILED_ATTEMPT_BOUNDARY}`,
+      expected: `This request was blocked by safety checks. The model did not specify which part was flagged. Review the prompt and any reference images, video, or audio before preparing a new request. ${FAILED_ATTEMPT_BOUNDARY}`,
     },
     {
       raw: 'processing timeout exceeded expected window',

@@ -1,3 +1,4 @@
+import { withLegacyGenerationFailures } from '@/server/legacy-generation-failures';
 import { query } from '@/lib/db';
 import { formatCursorValue } from './cursor';
 import { mapJobAuditRow } from './mapper';
@@ -161,7 +162,7 @@ export async function fetchRecentJobAudits({
   const hasMore = rows.length > normalizedLimit;
   const items = hasMore ? rows.slice(0, -1) : rows;
   const nextCursor = hasMore && items.length ? formatCursorValue(items[items.length - 1]) : null;
-  const jobs = items.map((row) => mapJobAuditRow(row));
+  const jobs = (await withLegacyGenerationFailures(items)).map((row) => mapJobAuditRow(row));
 
   return { jobs, nextCursor };
 }

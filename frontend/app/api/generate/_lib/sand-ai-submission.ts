@@ -3,6 +3,8 @@ import type { GeneratePayload } from '@/lib/fal-types';
 import { MAGI_2_ID } from '@/lib/magi-2';
 import { withWalletFailureSettlement } from '@/server/fal-webhook-refunds';
 import { isStorageConfigured } from '@/server/storage';
+import { getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
+import { terminalGenerationFailureCode } from '@/lib/video-failure-codes';
 import { getSandAiAdapter, SandAiError, SAND_AI_PROVIDER } from '@/server/video-providers/sand-ai';
 import { createProviderAttempt, markProviderAttemptFailed, ProviderAttemptAlreadyClaimed } from '@/server/video-providers/provider-attempts';
 import { persistDirectProviderAcceptance } from './direct-provider-acceptance';
@@ -84,14 +86,17 @@ export async function submitSandAiGenerateTask(params: GenerateProviderSubmissio
     }
 
     const inputRejected = failure.status === 400 && !['InsufficientBalance', 'InvalidEndpointOrModel.NotFound'].includes(failure.code);
-    const message = inputRejected ? 'MAGI-2 could not use these inputs. Check the prompt and media for this mode.'
-      : 'MAGI-2 is temporarily unavailable. Please try again later.';
+    const failureCode = terminalGenerationFailureCode(failure.code);
+    const message = getKnownGenerationFailureMessage({ failureCode }) ?? (inputRejected ? 'MAGI-2 could not use these inputs. Check the prompt and media for this mode.'
+      : 'MAGI-2 is temporarily unavailable. Please try again later.');
     const failed = await withWalletFailureSettlement(jobId, {
       engineLabel: params.engineLabel, failureMessage: message, failureOrigin: 'provider_submission_rejected',
     }, async (executor) => {
-      const updated = await executor.query(`UPDATE app_jobs SET status='failed',progress=0,message=$2,provisional=FALSE,updated_at=NOW()
+      const updated = await executor.query(`UPDATE app_jobs SET status='failed',progress=0,message=$2,provisional=FALSE,updated_at=NOW(),
+        settings_snapshot=CASE WHEN $5::text IS NULL THEN settings_snapshot ELSE
+          jsonb_set(COALESCE(settings_snapshot,'{}'::jsonb),'{providerFailure}',jsonb_build_object('failureCode',$5::text)) END
         WHERE job_id=$1 AND provider=$3 AND provider_job_id IS NULL AND status=ANY($4::text[]) RETURNING job_id`,
-      [jobId, message, SAND_AI_PROVIDER, active]);
+      [jobId, message, SAND_AI_PROVIDER, active, failureCode]);
       if (updated.length) await markProviderAttemptFailed({ attemptId: attempt.id, errorCode: failure.code,
         errorClass: 'provider_rejected', responseSnapshot: { requestId: failure.requestId }, queryFn: executor.query });
       return updated.length > 0;
@@ -100,7 +105,7 @@ export async function submitSandAiGenerateTask(params: GenerateProviderSubmissio
       await rollbackPendingPayment({ pendingReceipt: params.pendingReceipt, walletChargeReserved: false, refundDescription: message });
     }
     params.logMetricFn('failed', { jobId, errorCode: failure.code, meta: { provider: SAND_AI_PROVIDER } });
-    return { kind: 'error_response', status: inputRejected ? 400 : 503, body: { ok: false, jobId, error: 'MAGI_SUBMISSION_REJECTED', message } };
+    return { kind: 'error_response', status: inputRejected ? 400 : 503, body: { ok: false, jobId, error: 'MAGI_SUBMISSION_REJECTED', ...(failureCode ? { failureCode } : {}), message } };
   }
 
   return {

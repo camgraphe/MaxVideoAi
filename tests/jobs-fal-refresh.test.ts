@@ -14,7 +14,7 @@ const stubs: Record<string, string> = {
   '@/lib/db': 'export const query = (...args) => fixture.query(...args);',
   '@/lib/fal-catalog': 'export const resolveFalModelId = async () => "fal-ai/synthetic-video";',
   '@/lib/fal-client': 'export const getFalClient = () => ({queue: fixture.queue});',
-  '@/server/fal-webhook-handler': 'export const updateJobFromFalWebhook = payload => fixture.update(payload);',
+  '@/server/fal-webhook-handler': 'export const updateJobFromFalWebhook = (payload,_facts,_job,options) => fixture.update(payload,options);',
   './jobs-route-types': 'export const APP_JOBS_SELECT = "job_id, status, video_url";',
 };
 const bundle = build({
@@ -46,6 +46,7 @@ function job(overrides: Partial<JobRow> = {}): JobRow {
 
 async function fixture(row = job(), receipt?: unknown) {
   const reads: string[] = [];
+  const evidence: unknown[] = [];
   const updates: Array<Record<string, unknown>> = [];
   const calls: Array<{ method: string; model: string; requestId: string }> = [];
   const queries: Array<{ sql: string; params: unknown[] }> = [];
@@ -66,7 +67,8 @@ async function fixture(row = job(), receipt?: unknown) {
         return state.result();
       },
     },
-    update: async (payload: Record<string, unknown>) => {
+    update: async (payload: Record<string, unknown>, options: unknown) => {
+      evidence.push(options);
       updates.push(payload);
       stored = { ...stored, status: String(payload.status) };
     },
@@ -92,12 +94,25 @@ async function fixture(row = job(), receipt?: unknown) {
     }, console: { info() {}, warn() {} },
   });
   return {
-    state, updates, calls, queries, reads,
+    state, updates, calls, queries, reads, evidence,
     refresh: (rows = [row], enabled = true) => module.exports.refreshStaleFalJobs({
       rows, shouldRefreshStaleFalJobs: enabled, userId: 'synthetic-owner',
     }),
   };
 }
+
+test('manual HappyWan refresh keeps the terminal code without leaking the diagnostic', async () => {
+  const f = await fixture(job({ engine_id: 'happywan' }));
+  f.state.status = async () => ({
+    status: 'FAILED', request_id: 'synthetic-request', error_type: 'content_policy_violation',
+    error: 'SECRET https://private.test',
+  });
+  assert.equal((await f.refresh())[0].status, 'failed');
+  assert.equal(JSON.stringify(f.evidence), JSON.stringify([{ failureCode: 'content_policy_violation' }]));
+  assert.match(JSON.stringify(f.updates), /did not specify/);
+  assert.doesNotMatch(JSON.stringify(f.updates), /SECRET|private\.test/);
+  assert.equal(f.updates[0].auto_refund_eligible, true);
+});
 
 for (const currentStatus of ['queued', 'running', 'processing', 'completed']) {
   for (const unavailable of ['transport', 'null', 'undefined', 'empty', 'no-state-error']) {

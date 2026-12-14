@@ -1,3 +1,4 @@
+import { CONTENT_POLICY_VIOLATION, GENERATION_SERVICE_ERROR } from './video-failure-codes';
 import { findGenerationIssue, generationIssues } from './generation-issue-guidance';
 import { getSeedanceFailureMessage } from './seedance-failure-messages';
 import { getWanImageFailureMessage } from './wan-image-failure-messages';
@@ -9,7 +10,7 @@ const copy = {
     refund: 'Refund',
     duration: 'A reference video exceeds the input limit of 15 seconds. Shorten or replace the reference video before trying again. Changing the output duration does not shorten the reference video.',
     combined: 'The combined duration of the reference videos exceeds the input limit of 15 seconds. Shorten or remove a reference video before trying again.',
-    safety: 'This request was blocked by safety checks. Review the prompt and any reference images, video, or audio before trying again.',
+    safety: 'This request was blocked by safety checks. The model did not specify which part was flagged. Review the prompt and any reference images, video, or audio before trying again.',
     googleSafety: 'Google blocked this request during safety checks. Review the prompt and reference media before trying again.',
     googleImageOutputBlocked: 'Google blocked the generated image during its moderation checks.',
     googleImageRequestBlocked: 'Google stopped image generation during its moderation checks.',
@@ -36,7 +37,7 @@ const copy = {
     refund: 'Remboursement',
     duration: 'Une vidéo de référence dépasse la limite d’entrée de 15 secondes. Raccourcissez ou remplacez cette vidéo avant de réessayer. Modifier la durée de sortie ne raccourcit pas la vidéo de référence.',
     combined: 'La durée cumulée des vidéos de référence dépasse la limite d’entrée de 15 secondes. Raccourcissez ou retirez une vidéo de référence avant de réessayer.',
-    safety: 'Cette demande a été bloquée par les contrôles de sécurité. Vérifiez le prompt et les images, vidéos ou fichiers audio de référence avant de réessayer.',
+    safety: 'Le modèle a refusé cette demande lors des contrôles de sécurité, sans préciser quel élément a été signalé. Vérifiez le prompt et les images, vidéos ou fichiers audio de référence avant de réessayer.',
     googleSafety: 'Google a refusé cette demande lors de ses contrôles de modération. Vérifiez le prompt et les médias de référence avant de réessayer.',
     googleImageOutputBlocked: 'Google a bloqué l’image générée lors de ses contrôles de modération.',
     googleImageRequestBlocked: 'Google a interrompu la génération lors de ses contrôles de modération.',
@@ -63,7 +64,7 @@ const copy = {
     refund: 'Reembolso',
     duration: 'Un vídeo de referencia supera el límite de entrada de 15 segundos. Recorta o sustituye ese vídeo antes de intentarlo de nuevo. Cambiar la duración de salida no acorta el vídeo de referencia.',
     combined: 'La duración total de los vídeos de referencia supera el límite de entrada de 15 segundos. Recorta o elimina un vídeo de referencia antes de intentarlo de nuevo.',
-    safety: 'Esta solicitud ha sido bloqueada por los controles de seguridad. Revisa el prompt y las imágenes, los vídeos o el audio de referencia antes de intentarlo de nuevo.',
+    safety: 'El modelo ha rechazado esta solicitud en los controles de seguridad sin indicar qué elemento se ha marcado. Revisa el prompt y las imágenes, los vídeos o el audio de referencia antes de intentarlo de nuevo.',
     googleSafety: 'Google ha rechazado esta solicitud durante sus controles de moderación. Revisa el prompt y los medios de referencia antes de intentarlo de nuevo.',
     googleImageOutputBlocked: 'Google bloqueó la imagen generada durante sus controles de moderación.',
     googleImageRequestBlocked: 'Google detuvo la generación de la imagen durante sus controles de moderación.',
@@ -181,6 +182,11 @@ export function getKnownGenerationFailureMessage(params: {
   message?: string | null;
   locale?: string;
 }): string | null {
+  const language = localeKey(params.locale);
+  if (params.failureCode === CONTENT_POLICY_VIOLATION) return copy[language].safety;
+  if (params.failureCode === GENERATION_SERVICE_ERROR) return generationIssues.service[language];
+  const typedInput = getInputFailureMessage({ failureCode: params.failureCode, locale: params.locale });
+  if (typedInput) return typedInput;
   const seedance = getSeedanceFailureMessage(params);
   if (seedance) return seedance;
   const wanImage = getWanImageFailureMessage(params.message, params.locale);
@@ -191,7 +197,7 @@ export function getKnownGenerationFailureMessage(params: {
   if (outputImage) return outputImage;
   const text = copy[localeKey(params.locale)];
   const message = params.message?.trim() ?? '';
-  if (params.failureCode === 'moderation') return text.safety;
+  if (params.failureCode === 'moderation' || message === CONTENT_POLICY_VIOLATION) return text.safety;
   const inputFailure = getInputFailureMessage(params);
   if (inputFailure) return inputFailure;
   if (params.failureCode === 'output_video_blocked') return generationIssues.outputVideo[localeKey(params.locale)];

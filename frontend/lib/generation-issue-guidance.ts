@@ -2,6 +2,20 @@
 type Guidance = { en: string; fr: string; es: string; receipt?: string; diagnostic?: RegExp; code?: string };
 
 export const generationIssues = {
+  service: {
+    code: 'generation_service_error',
+    diagnostic: /^(?:(?:safety|moderation|generation) (?:service|checker) (?:is )?(?:temporarily )?(?:unavailable|timed out|failed|error)|MAGI-2 is temporarily unavailable\. Please try again later)\.?$/i,
+    receipt: 'Generation service error.',
+    en: 'A service error interrupted generation. Try again later or contact support with your request ID.',
+    fr: 'Une erreur du service a interrompu la génération. Réessayez plus tard ou transmettez l’identifiant de la demande au support.',
+    es: 'Un error del servicio interrumpió la generación. Inténtalo más tarde o envía el identificador de la solicitud a soporte.',
+  },
+  unspecified: {
+    diagnostic: /^(?:MAGI-2 could not complete this generation\.|Unavailable)$/i,
+    en: 'Generation failed. No specific reason was provided. Contact support with your request ID.',
+    fr: 'La génération a échoué. Aucun motif précis n’a été communiqué. Transmettez l’identifiant de la demande au support.',
+    es: 'La generación ha fallado. No se indicó ningún motivo concreto. Envía el identificador de la solicitud a soporte.',
+  },
   outputVideo: {
     diagnostic: /^Green net check rejected video \(output\)\.?$/i,
     receipt: 'Generated video was blocked by safety checks.',
@@ -93,6 +107,7 @@ export const generationIssues = {
     es: 'La cola de generación está temporalmente saturada. Vuelve a intentarlo en unos instantes.',
   },
   timeout: {
+    diagnostic: /^Provider timed out\.?$/i,
     receipt: 'Render exceeded the expected processing window.',
     en: 'This render exceeded the expected processing window. Please retry in a few moments.',
     fr: 'Le rendu a dépassé le délai de traitement prévu. Réessayez dans quelques instants.',
