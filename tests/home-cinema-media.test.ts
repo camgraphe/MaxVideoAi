@@ -43,6 +43,27 @@ test('the cinema opening is a complete reviewed film in both profiles and the ex
   }
 });
 
+test('each chapter keeps its five-second price example across locales regardless of the watch duration', async () => {
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const requests: unknown[] = [];
+    const quote = createCinemaPrices(locale, async input => {
+      const { modelId, mode, resolution, audio, durationSec, aspectRatio } = input;
+      requests.push([modelId, mode, resolution, audio, durationSec, aspectRatio]);
+      return { status: 'unavailable' };
+    });
+    for (const film of buildReel(locale, null)) {
+      await quote(film.id, film.resolution, film.audio, film.mode);
+    }
+    assert.deepEqual(requests, [
+      ['happywan', 't2v', '480p', false, 5, '16:9'],
+      ['magi-2', 'i2v', '1080p', true, 5, '16:9'],
+      ['wan-3', 't2v', '480p', false, 5, '16:9'],
+      ['seedance-2-5', 't2v', '480p', false, 5, '16:9'],
+      ['kling-v4', 't2v', '720p', true, 5, '16:9'],
+    ], locale);
+  }
+});
+
 test('the approved demonstrations are immutable, have no private paths and share the measured edit boundary', () => {
   const paths = [
     ...[demos.create, demos.edit, demos.extend].flatMap(item => [item.clip, item.cover, item.poster]),
