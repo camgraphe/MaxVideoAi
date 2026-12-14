@@ -14,6 +14,7 @@ test('recent routes retain a recovered failure, its reference link requests and 
   t.after(() => pg.cleanup());
   const execute = async <T>(sql: string, args?: readonly unknown[]): Promise<T[]> => (await pg.pool.query(sql, args && [...args])).rows;
   await execute(`CREATE TABLE app_jobs (
+    message text, settings_snapshot jsonb,
     id bigserial PRIMARY KEY, job_id text, engine_id text, surface text, provider text, status text, created_at timestamptz DEFAULT now()
   )`);
   await execute(readFileSync('neon/migrations/21_provider_attempts.sql', 'utf8'));
@@ -29,13 +30,21 @@ test('recent routes retain a recovered failure, its reference link requests and 
   [JSON.stringify(snapshot), JSON.stringify({ wanMediaDelivery: 'signed_redirect', wanMediaLinkCount: 1 })]);
   await execute('UPDATE provider_attempts SET fallback_to_attempt_id = 2 WHERE id = 1');
 
+  await execute(`INSERT INTO app_jobs (job_id, engine_id, surface, provider, status, message) VALUES
+    ('no-attempt', 'happywan', 'video', 'fal', 'failed', 'This request was blocked by safety checks. private-detail'),
+    ('sand', 'magi-2', 'video', 'sand_ai_direct', 'failed', 'MAGI-2 could not complete this generation.');
+    INSERT INTO provider_attempts(job_id,attempt_index,provider,status,error_code)
+      VALUES (4,1,'sand_ai_direct','failed','content_policy_violation')`);
   const rows = await loadRecentRoutingJobs(execute);
+  assert.match(rows.find(row => row.job_id === 'no-attempt')!.failureReason!, /did not specify/);
   const job = rows.find(row => row.job_id === 'job-1')!;
   assert.equal(job.status, 'completed');
   assert.equal(job.attempts[0].fallbackStatus, 'completed');
   assert.equal(job.attempts[0].mediaAccess.length, 2);
   assert.equal(job.attempts[1].reason, null);
   const html = renderToStaticMarkup(React.createElement(RoutingHistory, { jobs: rows }));
+  assert.match(html, /without identifying the flagged content/);
+  assert.match(html, /did not specify/);
   assert.match(html, /The host could not download a reference image/);
   assert.match(html, /Recovered by Alibaba Model Studio/);
   assert.match(html, /1 temporary link prepared/);

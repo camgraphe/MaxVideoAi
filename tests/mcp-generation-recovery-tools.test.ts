@@ -14,6 +14,7 @@ import {
   type AgentGenerationRecovery,
 } from '../frontend/src/server/agent-api/generation-status';
 import type { AgentPrincipal } from '../frontend/src/server/agent-api/principal';
+import { mapGenerationStatusRecordToAgent, type GenerationStatusRecord } from '../frontend/src/server/generations/generation-status';
 import type { AgentGenerationStatus } from '../frontend/src/server/generations/generation-status';
 import { RecentGenerationInputError } from '../frontend/src/server/generations/recent-generations';
 import {
@@ -77,7 +78,7 @@ function baseServices(overrides: Partial<MaxVideoAiMcpServices> = {}): MaxVideoA
 
 async function connected(
   overrides: Partial<MaxVideoAiMcpServices> = {},
-  capabilities: { paidGeneration: boolean; referenceUploads: boolean } = {
+  capabilities: { paidGeneration: boolean; referenceUploads: boolean; distributionProfile?: 'openai-directory' | 'direct' } = {
     paidGeneration: true,
     referenceUploads: false,
   },
@@ -380,6 +381,36 @@ test('completed Audio recovery targets the Audio workspace and exposes the exact
   });
   assert.equal(buildGenerationResourceLinks(duplicate).length, 1);
 });
+
+for (const distributionProfile of ['direct', 'openai-directory'] as const) {
+  test(`${distributionProfile} status and list preserve a typed refusal and stop polling without exposing diagnostics`, async t => {
+    const recovery = buildAgentGenerationRecovery(mapGenerationStatusRecordToAgent({
+      job_id: 'incident-30', engine_id: 'magi-2', surface: 'video', status: 'failed',
+      payment_status: 'refunded_wallet', final_price_cents: 45, currency: 'USD',
+      prompt: 'PRIVATE_INPUT', message: 'Unexpected status code: 422 https://private.test',
+      settings_snapshot: { providerFailure: { failureCode: 'content_policy_violation', private: 'PRIVATE_INPUT' } },
+    } as GenerationStatusRecord)!);
+    const session = await connected({
+      async getGenerationStatus() { return recovery; },
+      async listRecentGenerations() { return { items: [recovery], nextCursor: null }; },
+    }, { paidGeneration: true, referenceUploads: false, distributionProfile });
+    t.after(() => session.close());
+    for (const name of ['get_generation_status', 'list_recent_generations']) {
+      const result = await session.client.callTool({
+        name, arguments: name === 'get_generation_status' ? { jobId: recovery.jobId } : {},
+      });
+      assert.notEqual(result.isError, true);
+      const data = result.structuredContent as Record<string, unknown>;
+      const item = (name === 'get_generation_status' ? data : (data.items as unknown[])[0]) as AgentGenerationRecovery;
+      assert.equal(item.failureCode, 'content_policy_violation');
+      assert.equal(item.retry, null);
+      assert.equal(item.result, null);
+      assert.match(item.message!, /did not specify.*returned to your wallet.*fresh exact quote.*explicit user approval/);
+      assert.doesNotMatch(JSON.stringify(result), /PRIVATE_INPUT|private\.test|422|sand_ai/);
+      assert.deepEqual(JSON.parse((result.content as Array<{ text: string }>)[0].text), data);
+    }
+  });
+}
 
 test('failed recovery gives Claude and Codex a stable actionable code without provider details', async (t) => {
   const recovery = buildAgentGenerationRecovery(status({

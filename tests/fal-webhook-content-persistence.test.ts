@@ -65,6 +65,7 @@ test('real webhook persists the same content refusal in job, output, refund and 
     assert.equal(updates.length, 1);
     assert.equal(updates[0][1], 'failed');
     const message = updates[0][6] as string;
+    assert.deepEqual(JSON.parse(updates[0][23] as string), { failureCode: 'reference_image_blocked' });
     assert.match(message, /blocked by safety checks/);
     assert.match(message, /replace the reference image/i);
     assert.doesNotMatch(message, /422|PRIVATE_REFERENCE/);

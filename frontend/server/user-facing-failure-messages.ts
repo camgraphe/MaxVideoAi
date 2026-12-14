@@ -1,3 +1,4 @@
+import { isHappyWanEngineId } from '@/lib/happywan';
 import { findGenerationIssue, generationIssues } from '@/lib/generation-issue-guidance';
 import { getSeedanceFailureMessage, seedanceFailureCodeFromMessage } from '@/lib/seedance-failure-messages';
 import { contentCheckCodeFromMessage, getGeneratedImageFailureMessage, getKnownGenerationFailureMessage, getInputFailureMessage } from '@/lib/generation-failure-messages';
@@ -279,6 +280,13 @@ export function toUserFacingFailureMessage(message: string | null | undefined): 
   if (category) return messageForCategory(category);
   if (normalized && canReuseMessage(normalized)) return normalized;
   return DEFAULT_FAILURE_MESSAGE;
+}
+
+/** Free-form Fal errors can contain the submitted prompt even without a URL. */
+export function toFalFailureMessage(message: string, engineId: string | null | undefined): string {
+  const normalized = toUserFacingFailureMessage(message);
+  if (!isHappyWanEngineId(engineId)) return normalized;
+  return getKnownGenerationFailureMessage({ message: normalized }) ?? generationIssues.unspecified.en;
 }
 
 export function toUserFacingRefundReason(message: string | null | undefined): string {

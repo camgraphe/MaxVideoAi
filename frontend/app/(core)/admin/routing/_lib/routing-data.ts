@@ -1,3 +1,5 @@
+import { getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
+import { generationIssues } from '@/lib/generation-issue-guidance';
 import { query, isDatabaseConfigured, type QueryExecutor } from '@/lib/db';
 import { type PurchaseCandidate, type PurchaseStrategy } from '@/lib/video-purchase-decision';
 import { projectRoutingAttempt, type AttemptEvidence, type RoutingAttempt } from './attempt-diagnostics';
@@ -8,6 +10,7 @@ export type RoutingJob = {
   status: string;
   created_at: string;
   attempts: RoutingAttempt[];
+  failureReason: string | null;
   purchase_mode: string | null;
   strategy: PurchaseStrategy | null;
   ranked: string[] | null;
@@ -20,10 +23,14 @@ export async function recentRoutingJobs(): Promise<RoutingJob[] | null> {
 }
 
 export async function loadRecentRoutingJobs(execute: QueryExecutor['query']): Promise<RoutingJob[]> {
-  const rows = await execute<Omit<RoutingJob, 'attempts'> & { attempts: AttemptEvidence[] }>(`WITH recent AS (
-    SELECT id, job_id, engine_id, provider, status, created_at FROM app_jobs
+  type Evidence = { attempts: AttemptEvidence[]; diagnostic: string | null; code: string | null };
+  const rows = await execute<Omit<RoutingJob, 'attempts' | 'failureReason'> & Evidence>(`WITH recent AS (
+    SELECT id, job_id, engine_id, provider, status, created_at,
+      CASE WHEN status = 'failed' THEN message END AS diagnostic,
+      CASE WHEN status = 'failed' THEN settings_snapshot #>> '{providerFailure,failureCode}' END AS code
+    FROM app_jobs
     WHERE surface = 'video' ORDER BY created_at DESC, id DESC LIMIT 24
-  ) SELECT recent.job_id, recent.engine_id, recent.provider, recent.status, recent.created_at,
+  ) SELECT recent.job_id, recent.engine_id, recent.provider, recent.status, recent.created_at, recent.diagnostic, recent.code,
     COALESCE(ledger.attempts, '[]'::jsonb) AS attempts,
     primary_attempt.request_snapshot #>> '{purchaseRouting,mode}' AS purchase_mode,
     primary_attempt.request_snapshot #>> '{purchaseRouting,strategy}' AS strategy,
@@ -41,5 +48,11 @@ export async function loadRecentRoutingJobs(execute: QueryExecutor['query']): Pr
         AND next.attempt_index = a.attempt_index + 1 AND next.provider <> a.provider
       WHERE a.job_id = recent.id
     ) ledger ON true ORDER BY recent.created_at DESC,recent.id DESC`);
-  return rows.map(row => ({ ...row, attempts: row.attempts.map(projectRoutingAttempt) }));
+  return rows.map(({ diagnostic, code, ...row }) => ({
+    ...row,
+    attempts: row.attempts.map(projectRoutingAttempt),
+    failureReason: row.status === 'failed' && !row.attempts.length
+      ? getKnownGenerationFailureMessage({ failureCode: code, message: diagnostic }) ?? generationIssues.unspecified.en
+      : null,
+  }));
 }

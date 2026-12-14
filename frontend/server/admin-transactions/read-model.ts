@@ -1,3 +1,7 @@
+import { withLegacyGenerationFailures } from '@/server/legacy-generation-failures';
+import { getKnownGenerationFailureMessage, localizeGenerationRefundDescription } from '@/lib/generation-failure-messages';
+import { generationIssues } from '@/lib/generation-issue-guidance';
+import { getVideoFailureCodeFromSettingsSnapshot } from '@/lib/video-failure-codes';
 import { isNativeGenerationPlatform } from '@/server/agent-api/native-generation-platform';
 import { transactionSelectForCurrentSchema } from './projection';
 import { receiptVideoPurchase } from './video-purchase';
@@ -37,6 +41,11 @@ export function mapAdminTransactionRow(
   fallbackClient?: McpClientFamily,
 ): AdminTransactionRecord {
   const type = row.type as AdminTransactionRecord['type'];
+  const failed = row.job_status === 'failed';
+  const jobMessage = failed
+    ? getKnownGenerationFailureMessage({ failureCode: row.job_failure_code, message: row.job_message }) ?? generationIssues.unspecified.en
+    : row.job_message;
+  const automatic = failed && type === 'refund' && row.refund_reason_code === 'auto_render_failure_refund';
   const isMiloPack = isMiloPackTransaction({ billingProductKey: row.billing_product_key, jobId: row.job_id });
   const jobExists = Boolean(
     row.job_status || row.job_payment_status || row.job_engine_label || row.job_video_url || row.job_thumb_url,
@@ -56,8 +65,8 @@ export function mapAdminTransactionRow(
     ...(row.stripe_payment_cents != null && row.stripe_payment_currency
       ? { stripePayment: { amountCents: coerceNumber(row.stripe_payment_cents), currency: row.stripe_payment_currency } }
       : {}),
-    description: row.description,
-    refundReason: type === 'refund' ? refundReason(row.refund_reason_code, row.refund_note) : null,
+    description: automatic ? localizeGenerationRefundDescription(row.description, 'en', row.job_failure_code) : row.description,
+    refundReason: type === 'refund' ? refundReason(row.refund_reason_code, automatic ? null : row.refund_note) : null,
     billingProductKey: row.billing_product_key ?? null,
     jobId: row.job_id,
     jobStatus: row.job_status,
@@ -74,7 +83,7 @@ export function mapAdminTransactionRow(
     confirmationPlatform: isNativeGenerationPlatform(row.confirmation_platform) ? row.confirmation_platform : null,
     jobCreatedAt: row.job_created_at,
     jobProgress: row.job_progress ?? null,
-    jobMessage: row.job_message,
+    jobMessage,
     createdAt: row.created_at,
     hasRefund: row.has_refund,
     latestChargeId: row.latest_charge_id,
@@ -116,8 +125,12 @@ export async function hydrateTransactionRows(rows: RawTransactionRow[]): Promise
 
   const metadata = await authMetadata;
   const clients = new Map(metadata?.clients.map((client) => [client.oauth_client_id, client.family]));
-  return rows.map((row) => mapAdminTransactionRow(
-    row,
+  const failures = await withLegacyGenerationFailures(rows.map(row => ({
+    job_id: row.job_id, user_id: row.user_id, message: row.job_message, status: row.job_status,
+    settings_snapshot: { providerFailure: { failureCode: row.job_failure_code } },
+  })));
+  return rows.map((row, index) => mapAdminTransactionRow(
+    { ...row, job_failure_code: getVideoFailureCodeFromSettingsSnapshot(failures[index].settings_snapshot) },
     row.user_id ? (userEmailMap.get(row.user_id) ?? null) : null,
     row.mcp_oauth_client_id ? clients.get(row.mcp_oauth_client_id) : undefined,
   ));

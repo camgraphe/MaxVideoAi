@@ -249,6 +249,9 @@ test('a typed Fal input refusal at submission keeps its target on the response, 
     if (result.ok) return;
     const saved = queries.find(({ sql }) => sql.includes("SET status = 'failed'"))?.params?.[1];
     assert.match(String(saved), expected);
+    const evidence = queries.find(({ sql }) => sql.includes("SET status = 'failed'"))?.params?.[3];
+    assert.deepEqual(JSON.parse(String(evidence)), { failureCode: result.body.failureCode });
+    assert.match(String(result.body.failureCode), /^(?:prompt_blocked|reference_(?:image|video|audio)_blocked|content_policy_violation)$/);
     assert.equal(result.body.message, saved);
     assert.equal(refundMessage, saved);
     assert.equal(settlements, 1);

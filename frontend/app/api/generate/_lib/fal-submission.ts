@@ -10,7 +10,7 @@ import { rollbackPendingPayment } from './payment-rollback';
 import type { PaymentMode, PendingReceipt } from './initial-video-job';
 import {
   buildUserFacingRefundDescription,
-  toUserFacingFailureMessage,
+  toFalFailureMessage,
 } from '@/server/user-facing-failure-messages';
 import {
   condenseFalErrorMessage,
@@ -19,7 +19,8 @@ import {
   shouldDeferFalError,
   withFalTimeout,
 } from './fal-error-handling';
-import { getFalContentRefusalFromDetail } from '@/server/fal-webhook-errors';
+import { getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
+import { extractFalFailureCode } from '@/server/fal-webhook-errors';
 import { projectProviderErrorResponse } from '@/server/provider-error-projection';
 import type { ProviderClientErrorPolicy } from '@/types/engines';
 import { createFalMediaTransport } from '@/server/fal-provider-media-access';
@@ -241,10 +242,9 @@ export async function submitFalGenerateTask(params: {
       message: effectiveProviderMessage ?? providerMessage ?? fallbackMessage,
       providerMessage: effectiveProviderMessage ?? providerMessage ?? null,
     });
-    const validationDetail = detail && typeof detail === 'object' && 'detail' in detail ? detail.detail : detail;
-    const contentRefusal = status === 400 || status === 403 || status === 422
-      ? getFalContentRefusalFromDetail(validationDetail) : null;
-    const failureMessage = toUserFacingFailureMessage(contentRefusal ?? translation.message);
+    const failureCode = status === 400 || status === 403 || status === 422
+      ? extractFalFailureCode(detail) ?? extractFalFailureCode({ code: rawErrorCode }) : null;
+    const failureMessage = getKnownGenerationFailureMessage({ failureCode }) ?? toFalFailureMessage(translation.message, params.engineId);
     const errorCode = translation.code;
     const phase = error instanceof FalGenerationError ? error.phase : undefined;
     const providerJobId: string | null =
@@ -272,10 +272,9 @@ export async function submitFalGenerateTask(params: {
         engineId: params.engineId,
         status,
         providerJobId,
-        providerMessage: effectiveProviderMessage ?? providerMessage ?? null,
-        detail: detail ?? null,
+        ...(failureCode ? { failureCode } : { providerMessage: effectiveProviderMessage ?? providerMessage ?? null, detail: detail ?? null }),
       },
-      safeError
+      failureCode ? undefined : safeError
     );
 
     const deferable = shouldDeferFalError({
@@ -356,6 +355,14 @@ export async function submitFalGenerateTask(params: {
 
     let settledJob: PersistedVideoJob;
     try {
+      const settings = `CASE
+        WHEN provider = 'fal' AND engine_id IN ('kling-v4', 'kling-v4-flash') AND COALESCE($3, provider_job_id) IS NOT NULL
+          THEN jsonb_set(COALESCE(settings_snapshot, '{}'::jsonb), '{falQueueReceiptRequired}',
+            jsonb_build_object('requestId', COALESCE($3, provider_job_id)), true)
+        ELSE settings_snapshot END`;
+      const failureSettings = failureCode
+        ? `jsonb_set(COALESCE((${settings}), '{}'::jsonb), '{providerFailure}', $4::jsonb)`
+        : settings;
       const persistFailure = async (execute: (sql: string, values?: unknown[]) => Promise<unknown>) => persistedVideoJobRows(await execute(
         `UPDATE app_jobs
          SET status = 'failed',
@@ -363,17 +370,12 @@ export async function submitFalGenerateTask(params: {
              message = $2,
              provisional = FALSE,
              provider_job_id = COALESCE($3, provider_job_id),
-             settings_snapshot = CASE
-               WHEN provider = 'fal' AND engine_id IN ('kling-v4', 'kling-v4-flash') AND COALESCE($3, provider_job_id) IS NOT NULL
-                 THEN jsonb_set(COALESCE(settings_snapshot, '{}'::jsonb), '{falQueueReceiptRequired}',
-                   jsonb_build_object('requestId', COALESCE($3, provider_job_id)), true)
-               ELSE settings_snapshot
-             END,
+             settings_snapshot = ${failureSettings},
              updated_at = NOW()
          WHERE job_id = $1
            AND status IN ('pending','queued','running','processing','in_progress')
          RETURNING *`,
-        [params.jobId, failureMessage, providerJobId]
+        [params.jobId, failureMessage, providerJobId, ...(failureCode ? [JSON.stringify({ failureCode })] : [])]
       ));
       const applied = params.paymentMode === 'wallet'
         ? await (params.deps?.withFailureSettlementFn ?? withWalletFailureSettlement)(params.jobId, {
@@ -420,7 +422,7 @@ export async function submitFalGenerateTask(params: {
     }
 
     if (status === 422) {
-      console.error('[generate] fal returned 422', providerMessage ?? '<no-provider-message>');
+      console.error('[generate] fal returned 422', failureCode ?? providerMessage ?? '<no-provider-message>');
       const translated = translateFalUnprocessableEntity({
         status,
         detail,
@@ -428,7 +430,7 @@ export async function submitFalGenerateTask(params: {
         providerMessage,
         isLumaRay2: params.isLumaRay2,
       });
-      const userMessage = contentRefusal ? failureMessage : toUserFacingFailureMessage(translated.userMessage);
+      const userMessage = failureCode ? failureMessage : toFalFailureMessage(translated.userMessage, params.engineId);
 
       params.logMetricFn('failed', {
         errorCode: translated.errorCode,
@@ -445,6 +447,7 @@ export async function submitFalGenerateTask(params: {
             message: userMessage,
             providerMessage: null,
             detail: null,
+            ...(failureCode ? { failureCode } : {}),
             paymentStatus: settledJob.payment_status,
           },
         }),
@@ -470,6 +473,7 @@ export async function submitFalGenerateTask(params: {
           message: failureMessage,
           providerMessage: null,
           detail: null,
+          ...(failureCode ? { failureCode } : {}),
           paymentStatus: settledJob.payment_status,
         },
       }),

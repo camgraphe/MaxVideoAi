@@ -96,6 +96,21 @@ test('HappyWan preserves submission and recovery facts without exposing its exec
   }
 });
 
+test('MAGI and HappyWan submission failures carry only verified diagnostic fields', () => {
+  for (const [engine, failureCode, expected] of [
+    ['magi-2', 'content_policy_violation', /did not specify/],
+    ['magi-2', 'generation_service_error', /service error/],
+    ['happywan', 'reference_video_blocked', /reference video was blocked/],
+    ['happywan-prime', 'reference_audio_blocked', /reference audio file was blocked/],
+  ] as const) {
+    const body = customerGenerationResponse({ ok: false, error: 'FAL_ERROR', failureCode,
+      message: 'SECRET https://private.test', providerJobId: 'private-id', detail: 'SECRET' }, engine, 'submission');
+    assert.equal(body.failureCode, failureCode);
+    assert.match(String(body.message), expected);
+    assert.doesNotMatch(JSON.stringify(body), /SECRET|private|refunded|returned to your wallet/);
+  }
+});
+
 test('unknown submission diagnostics never echo transport IDs or dollar amounts, while known validation remains actionable', () => {
   const details = { ok: false, error: 'X7723', message: 'private-reference was charged $0.192', detail: 'private-reference' };
   assert.deepEqual(customerGenerationResponse(details, 'minimax-h3', 'submission'),

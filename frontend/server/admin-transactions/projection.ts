@@ -9,6 +9,7 @@ export async function transactionSelectForCurrentSchema(receiptDetail = false) {
     has_origin: boolean;
     has_platform: boolean;
     has_jobs: boolean;
+    has_settings: boolean;
     has_attempts: boolean;
     has_oauth_client: boolean;
     clientFamily: boolean;
@@ -23,6 +24,8 @@ export async function transactionSelectForCurrentSchema(receiptDetail = false) {
          AND attname='oauth_client_id' AND NOT attisdropped) AS has_oauth_client,
        EXISTS (SELECT FROM pg_attribute WHERE attrelid=to_regclass('public.mcp_audit_events')
          AND attname='client_family' AND NOT attisdropped) AS "clientFamily",
+       (SELECT count(*)=2 FROM pg_attribute WHERE attrelid=to_regclass('public.app_jobs')
+         AND attname IN ('settings_snapshot','user_id') AND NOT attisdropped) AS has_settings,
        to_regclass('public.mcp_funnel_events') IS NOT NULL AS funnel
        ${receiptDetail ? `, (SELECT count(*)=9 FROM pg_attribute WHERE attrelid=to_regclass('public.app_jobs')
            AND NOT attisdropped AND attname IN ('id','user_id','surface','engine_id','final_price_cents','currency','provider','provider_job_id','cost_breakdown_usd')) AS has_jobs,
@@ -58,7 +61,9 @@ export async function transactionSelectForCurrentSchema(receiptDetail = false) {
        j.engine_label AS job_engine_label,
        j.video_url AS job_video_url,
        j.thumb_url AS job_thumb_url,
-       j.message AS job_message,
+       ${schema?.has_settings || schema?.has_jobs ? 'CASE WHEN j.user_id::text=r.user_id::text THEN j.message END' : 'NULL::text'} AS job_message,
+       ${schema?.has_settings ? `CASE WHEN j.status='failed' AND j.user_id::text=r.user_id::text
+         THEN j.settings_snapshot#>>'{providerFailure,failureCode}' END` : 'NULL::text'} AS job_failure_code,
        j.progress AS job_progress,
        j.created_at AS job_created_at,
        j.duration_sec AS job_duration_sec,

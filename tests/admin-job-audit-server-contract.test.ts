@@ -153,7 +153,7 @@ test('admin job audit mapper derives failure, output, payment, and timeline stat
   );
 
   assert.equal(record.outcome, 'failed_action_required');
-  assert.equal(record.failureReason, 'Provider timed out');
+  assert.match(record.failureReason!, /exceeded the expected processing window/);
   assert.equal(record.failureOrigin, 'fal');
   assert.equal(record.archived, true);
   assert.equal(record.hasOutput, false);

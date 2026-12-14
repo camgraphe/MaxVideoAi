@@ -31,14 +31,14 @@ import {
 } from '@/server/provider-output-policy';
 import { getFalEngineById } from '@/config/falEngines';
 import { fetchFalJobMedia } from '@/server/fal-job-sync';
-import { toUserFacingFailureMessage } from '@/server/user-facing-failure-messages';
+import { toFalFailureMessage } from '@/server/user-facing-failure-messages';
 import { sanitizeProviderMediaDiagnostics } from '@/server/provider-media-diagnostics';
 import { detectHasAudioStream, detectVideoDimensions } from '@/server/media/detect-has-audio';
 import { upsertLegacyJobOutputs } from '@/server/media-library';
 import { checkUpscaleDuration, rejectTruncatedUpscale } from './upscale-duration-integrity';
 import { persistFalWebhookImageOutputs } from './fal-webhook-image-output';
 import {
-  extractFalErrorMessage,
+  falFailureDiagnostic, type FalFailureCode,
   extractIdentifiersFromPayload,
   extractMediaUrls,
   fallbackThumbnail,
@@ -55,7 +55,7 @@ export async function updateJobFromFalWebhook(
   rawPayload: unknown,
   copiedVideoFacts?: GeneratedVideoFacts,
   expectedJob?: FalWebhookJobBinding,
-  options: { privateDeliveryJob?: FalWebhookJobBinding } = {}
+  options: { privateDeliveryJob?: FalWebhookJobBinding; failureCode?: FalFailureCode | null } = {}
 ): Promise<void> {
   const payload = (rawPayload ?? {}) as FalWebhookPayload;
   const requestId = payload.request_id ?? payload.requestId;
@@ -239,7 +239,8 @@ export async function updateJobFromFalWebhook(
     }
   }
 
-  const rawErrorMessage = extractFalErrorMessage(payload, nextStatus === 'failed' ? resultFailureContext ?? finalPayload : null);
+  const { failureCode, message: rawErrorMessage } = falFailureDiagnostic(
+    payload, nextStatus === 'failed', resultFailureContext ?? finalPayload, options.failureCode);
   const extractedErrorMessage = rawErrorMessage ? sanitizeProviderMediaDiagnostics(rawErrorMessage) as string : null;
   let nextMessage =
     extractedErrorMessage ??
@@ -446,14 +447,11 @@ export async function updateJobFromFalWebhook(
     }
   }
 
-  const messageToPersist =
-    nextStatus === 'failed'
-      ? nextMessage ??
-        job.message ??
-        'MaxVideoAI could not complete this render. Please retry in a few moments. If this keeps happening, contact support with your request ID.'
-      : nextMessage ?? null;
+  const messageToPersist = nextStatus === 'failed'
+    ? nextMessage ?? job.message ?? 'MaxVideoAI could not complete this render. Please retry in a few moments. If this keeps happening, contact support with your request ID.'
+    : nextMessage ?? null;
   const normalizedMessage = messageToPersist
-    ? (nextStatus === 'failed' ? toUserFacingFailureMessage(messageToPersist) : messageToPersist)
+    ? (nextStatus === 'failed' ? toFalFailureMessage(messageToPersist, effectiveEngineId) : messageToPersist)
         .replace(/\s+/g, ' ')
         .trim()
     : null;
@@ -513,6 +511,8 @@ export async function updateJobFromFalWebhook(
          render_ids = CASE WHEN $15::jsonb IS NOT NULL THEN $15::jsonb ELSE render_ids END,
          hero_render_id = CASE WHEN $16::text IS NOT NULL THEN $16::text ELSE hero_render_id END,
          settings_snapshot = CASE
+           WHEN $24::jsonb IS NOT NULL
+             THEN jsonb_set(COALESCE(settings_snapshot, '{}'::jsonb), '{providerFailure}', $24::jsonb, true)
            WHEN $17::jsonb IS NOT NULL AND $14::text IS NOT NULL
              THEN jsonb_set(jsonb_set(COALESCE(settings_snapshot, '{}'::jsonb), '{providerVideoCopy}', $17::jsonb, true), '{core,aspectRatio}', to_jsonb($14::text), true)
            WHEN $17::jsonb IS NOT NULL
@@ -558,6 +558,7 @@ export async function updateJobFromFalWebhook(
       job.provider_job_id,
       job.user_id,
       ownedPrivateOutput && providerInProgress,
+      nextStatus === 'failed' && failureCode ? JSON.stringify({ failureCode }) : null,
     ]
   );
   const applied = shouldAutoRefundFailure

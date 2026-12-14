@@ -1,3 +1,5 @@
+import { getKnownGenerationFailureMessage } from '@/lib/generation-failure-messages';
+import { terminalGenerationFailureCode } from '@/lib/video-failure-codes';
 import {
   MAGI_2_ASPECT_RATIOS, MAGI_2_ID, MAGI_2_PROMPT_LIMIT, MAGI_2_REFERENCE_LIMITS, MAGI_2_RESOLUTION,
   MAGI_2_SUPPLIER_CENTS_PER_SECOND, isMagi2Duration, isMagi2Mode,
@@ -109,7 +111,9 @@ function normalizeTask(raw: unknown) {
   return {
     providerJobId, status, rawStatus,
     videoUrl: status === 'completed' && typeof videoUrl === 'string' ? videoUrl : null,
-    message: status === 'failed' ? 'MAGI-2 could not complete this generation.' : null,
+    message: status === 'failed' ? getKnownGenerationFailureMessage({
+      failureCode: terminalGenerationFailureCode(errorCode), message: 'MAGI-2 could not complete this generation.',
+    }) : null,
     errorCode,
     usage: null,
     raw: { id: providerJobId, status: rawStatus, errorCode },

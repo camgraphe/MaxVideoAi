@@ -27,6 +27,7 @@ import { extractRenderIds, extractRenderThumbUrls, parseStoredImageRenders } fro
 import { VISITOR_WORKSPACE_ENABLED } from '@/lib/visitor-access';
 import { getVisitorImageLikeJob, getVisitorStarterJob } from '@/server/visitor-workspace';
 import { updateJobFromFalWebhook } from '@/server/fal-webhook-handler';
+import { falQueueFailure } from '@/server/fal-webhook-errors';
 import { readHappyWanFalQueueTimeout } from '@/server/fal-webhook-status';
 import { applyOutputsToJobPayload, listJobOutputsByJobIds, upsertLegacyJobOutputs } from '@/server/media-library';
 import type { JobOutputRecord } from '@/server/media-library-records';
@@ -242,12 +243,8 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
         }
         const state = typeof statusInfo.status === 'string' ? statusInfo.status.toUpperCase() : undefined;
         providerCompleted = Boolean(state && FAL_COMPLETED_STATES.has(state));
-        const queueResult =
-          state && FAL_COMPLETED_STATES.has(state)
-            ? ((await queue.result().catch(() => null)) as
-                | Record<string, unknown>
-                | null)
-            : null;
+        const queueResult = providerCompleted
+          ? await queue.result().catch(() => null) as Record<string, unknown> | null : null;
         if (providerCompleted && !queueResult) statusCheckDegraded = true;
         if (!queueResult && isHappyWanEngineId(job.engine_id)) providerCompleted = false;
         if (queueResult && state && FAL_COMPLETED_STATES.has(state)) {
@@ -301,6 +298,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
         let thumbUrl = normalizedThumbUrl ?? null;
         let message = job.message ?? null;
         let providerVideoCopyStateJson: string | null = null;
+        let failureCode: string | null = null;
         const privateOutput = requiresPrivateHappyWanOutput(job.engine_id, job.visibility === 'private');
         if (privateOutput && typeof vUrl === 'string' && !queueResult && st && FAL_COMPLETED_STATES.has(st.toUpperCase())) {
           await updateJobFromFalWebhook({
@@ -376,12 +374,15 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
           }
         } else if (st && FAL_FAILED_STATES.has(st.toUpperCase())) {
           status = 'failed';
+          const failure = falQueueFailure(statusInfo, job.provider_job_id);
+          failureCode = failure.failureCode;
+          if (failureCode || isHappyWanEngineId(job.engine_id)) message = failure.message;
         } else if (st?.toUpperCase() === 'IN_PROGRESS' && job.status !== 'completed' && job.status !== 'failed') {
           status = 'running';
           if (providerPercent) progress = Math.round(providerPercent.value);
         }
         if (status !== job.status || progress !== job.progress || videoUrl !== normalizedVideoUrl || thumbUrl !== normalizedThumbUrl) {
-          const updated = await query<{ job_id: string }>(
+          const updated = await query<{ job_id: string; settings_snapshot: unknown }>(
             `UPDATE app_jobs
                 SET status = $1,
                     progress = $2,
@@ -390,13 +391,15 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
                     preview_frame = $5,
                     message = $7,
                     settings_snapshot = CASE
+                      WHEN $10::jsonb IS NOT NULL THEN jsonb_set(COALESCE(settings_snapshot, '{}'::jsonb), '{providerFailure}', $10::jsonb, true)
                       WHEN $8::jsonb IS NOT NULL THEN jsonb_set(COALESCE(settings_snapshot, '{}'::jsonb), '{providerVideoCopy}', $8::jsonb, true)
                       ELSE settings_snapshot
                     END
               WHERE job_id = $6 AND (status IS NULL OR status NOT IN ('completed', 'failed'))
                 AND (NOT $9::boolean OR jsonb_typeof(settings_snapshot->'providerVideoCopy') IS DISTINCT FROM 'object')
-              RETURNING job_id`,
-            [status, progress, videoUrl ?? null, thumbUrl ?? null, thumbUrl ?? null, jobId, message, providerVideoCopyStateJson, privateOutput]
+              RETURNING job_id, CASE WHEN $10::jsonb IS NOT NULL THEN settings_snapshot END AS settings_snapshot`,
+            [status, progress, videoUrl ?? null, thumbUrl ?? null, thumbUrl ?? null, jobId, message, providerVideoCopyStateJson, privateOutput,
+              failureCode ? JSON.stringify({ failureCode }) : null]
           );
           if (!updated.length) {
             // A webhook may have completed the job while this status request was in flight.
@@ -410,17 +413,12 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ jobId: s
             }).catch((error) => { console.warn('[api/jobs] failed to persist measured output', { jobId, error }); });
           }
           return await jobJson(
-            mapGenerationStatusRecordToWeb(job, {
+            mapGenerationStatusRecordToWeb(failureCode ? { ...job, settings_snapshot: updated[0].settings_snapshot } : job, {
               status,
               observation: { stage: generationStage(status, providerCompleted || Boolean(providerVideoCopyStateJson) || getProviderVideoCopyState(job.settings_snapshot).attempts > 0), providerPercent, degraded: statusCheckDegraded },
-              progress,
-              videoUrl,
-              previewVideoUrl: normalizedPreviewVideoUrl,
-              audioUrl: normalizedAudioUrl,
-              thumbUrl,
-              renderIds: parsedRenderIds,
-              renderThumbUrls: parsedRenderThumbUrls,
-              message,
+              progress, videoUrl, thumbUrl, message,
+              previewVideoUrl: normalizedPreviewVideoUrl, audioUrl: normalizedAudioUrl,
+              renderIds: parsedRenderIds, renderThumbUrls: parsedRenderThumbUrls,
               useFallbackSettingsSnapshot: false,
             })
           );

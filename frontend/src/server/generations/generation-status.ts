@@ -1,3 +1,4 @@
+import { withLegacyGenerationFailures } from '@/server/legacy-generation-failures';
 import { customerPricingSnapshot } from '@/lib/customer-pricing-snapshot';
 import { usesCustomerVideoProjection } from '@/lib/customer-engine-catalog';
 import { projectRoutedVideoSettings, routedVideoJobMessage } from './routed-video-client-fields';
@@ -132,7 +133,7 @@ export async function readOwnedGenerationRecord(params: {
   );
   const record = rows[0];
   if (!record || record.job_id !== jobId || record.user_id !== userId) return null;
-  return record;
+  return (await withLegacyGenerationFailures([record], queryFn))[0];
 }
 
 export async function readGenerationSeedanceWorkflow(userId: string, workflow: NonNullable<AgentGenerationStatus['seedanceWorkflow']>) {

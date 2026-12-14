@@ -20,13 +20,18 @@ const providerTimeout = { ...completedStatus, error_type: 'request_timeout', err
 test('owned HappyWan status reads settle confirmed timeouts through the wallet owner and return the persisted state', async () => {
   const calls: Array<unknown> = [];
   let row: typeof initial & { message?: string } = { ...initial };
-  let providerStatus: typeof completedStatus = completedStatus;
+  let providerStatus: Record<string, unknown> = completedStatus;
+  let saved: unknown[] = [];
   let settlementUnavailable = false;
   let resultReads = 0;
   let released = 0;
   const fixture = {
     query: async (sql: string, values: unknown[] = []) => {
       if (sql.includes('FROM generation_poll_state')) return [];
+      if (sql.includes('UPDATE app_jobs')) {
+        saved = values;
+        return [{ job_id: jobId, settings_snapshot: { providerFailure: JSON.parse(String(values[9])) } }];
+      }
       assert.match(sql, /WHERE job_id = \$1\s+AND user_id = \$2/);
       assert.deepEqual(values, [jobId, userId]);
       return [row];
@@ -103,4 +108,17 @@ test('owned HappyWan status reads settle confirmed timeouts through the wallet o
   assert.equal(calls.length, 2);
   assert.equal(resultReads, 1, 'a matched terminal timeout does not require another result lookup');
   assert.equal(released, 3);
+
+  row = { ...initial };
+  providerStatus = {
+    status: 'FAILED', request_id: requestId, error_type: 'content_policy_violation', error: 'SECRET https://private.test',
+  };
+  const rejected = await read();
+  assert.equal(rejected.status, 'failed');
+  assert.equal(rejected.paymentStatus, 'paid_wallet');
+  assert.equal(rejected.settingsSnapshot.providerFailure.failureCode, 'content_policy_violation');
+  assert.match(rejected.message, /did not specify/);
+  assert.equal(saved[6], rejected.message);
+  assert.doesNotMatch(JSON.stringify({ rejected, saved }), /SECRET|private\.test|refunded_wallet|returned to your wallet/);
+  assert.equal(calls.length, 2, 'reading a diagnostic alone does not initiate a wallet action');
 });
