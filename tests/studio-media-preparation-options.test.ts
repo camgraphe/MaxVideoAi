@@ -54,15 +54,19 @@ function mediaDependencies(ready: ToolAssetRef[] = [output]) {
   }};
 }
 
-test('preparation uses a selected supported non-Wan model and its own omitted defaults', async () => {
+test('new MiniMax preparations keep the chosen model, duration and framing with an entry preview unless 2K is requested', async () => {
   const request = await studioMediaRequest(actor, {...video, modelId: 'minimax-h3', mode: 't2v'} as never, input, factories(), true);
   assert.equal(request.engineId, 'minimax-h3');
   assert.equal(request.mode, 't2v');
   assert.equal(request.settings.durationSec, 10);
-  assert.equal(request.settings.resolution, '2K');
+  assert.equal(request.settings.resolution, '480P');
   assert.equal(request.settings.aspectRatio, '16:9');
   assert.equal(Object.hasOwn(request.settings, 'audio'), false, 'Always-generated audio must not receive an unsupported toggle.');
   validateCanonicalGenerationCapabilities(request as CanonicalGenerationRequest, videoCapability('minimax-h3'));
+  const explicit = await studioMediaRequest(actor, { ...video, modelId: 'minimax-h3', mode: 't2v',
+    settings: [{ name: 'resolution', value: '2K' }] } as never, input, factories(), true);
+  assert.deepEqual(explicit.settings, { ...request.settings, resolution: '2K' });
+  validateCanonicalGenerationCapabilities(explicit as CanonicalGenerationRequest, videoCapability('minimax-h3'));
 });
 
 test('explicit Wan duration, resolution, audio and ratio override the legacy defaults', async () => {

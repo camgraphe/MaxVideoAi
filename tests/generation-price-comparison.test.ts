@@ -808,9 +808,13 @@ test('Edit comparison and Studio reply expose inherited source facts instead of 
   const reply = studioCurrentComparisonReply({ action: 'pricing.compare', ...request,
     settings: Object.entries(request.settings).map(([name, value]) => ({ name, value })), outputCount: 1,
     baselineModelId: null, baselineSettings: null } as never, { ok: true, action: 'pricing.compare', data: result }, 0, 'fr');
-  assert.ok(reply.reply!.includes('2026-10-25T19:16:27.097Z'));
+  assert.equal(result.estimatedAt, '2026-10-25T19:16:27.097Z', 'The estimate keeps its original timestamp for audit.');
+  assert.doesNotMatch(reply.reply!, /\d{4}-\d{2}-\d{2}T\d{2}:/);
+  assert.match(reply.reply!, /Prix estimé par clip/);
+  assert.match(reply.reply!, /Devis à confirmer avant création\./);
   const optionLine = reply.reply!.split('\n').find(line => line.startsWith('- '));
   assert.ok(optionLine);
+  assert.ok(optionLine.includes(result.options[0].price.formattedAmount));
   assert.match(optionLine, /4,25s.*Format source.*Tarif 5s/);
   assert.doesNotMatch(optionLine, /9:16|\b9s\b/);
 });
