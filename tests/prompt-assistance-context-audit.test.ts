@@ -32,6 +32,25 @@ test('a follow-up edit keeps Milo\'s unapplied suggestion separate from the olde
   assert.match(params.instructions??'',/activeSuggestion.*working text/s);
 });
 
+test('pilot sends one copy of matching drafts, preserving different suggestions and exact current references',async()=>{
+  const base=request({durationSec:6,resolution:'480p'},'t2v','happywan');
+  const context=await buildPromptAssistanceContext('owner',base,{catalog});
+  assert.equal(context.guide.family,'happywan');
+  assert.equal(context.guide.guidance?.engineId,'happywan');
+  const runtime_policy={version:'milo-launch-2026-12-14-v1',provider:'gpt-6.3-astra',reasoning:'medium',startedAt:'2026-12-14T00:00:00Z',maxOutputTokens:6000} as const;
+  for(const proposal of [base.draft.text,'A different shot.']){
+    const params=promptResponseParams({model:'gpt-6.1-terra',runtime_policy,input_json:{...base,activeSuggestion:proposal}} as PromptRequestRow,context,[]);
+    const current=JSON.parse((params.input as any[]).at(-1).content);
+    assert.equal(params.model,'gpt-6.3-astra');
+    assert.equal(current.modelContext.settings,undefined);
+    assert.equal(current.currentDraft.settings.resolution,'480p');
+    assert.equal(current.currentDraft.text,base.draft.text);
+    assert.equal(current.activeSuggestion,proposal===base.draft.text?undefined:proposal);
+    assert.equal(current.modelContext.model.id,'happywan');
+    assert.equal(current.modelContext.guide.guidance.engineId,'happywan');
+  }
+});
+
 test('video settings include active advanced controls without hidden-mode fields or private identities',()=>{
   const selected=engine('seedance-2-5');
   const settings=composerAssistanceSettings(selected,'t2v',{durationSec:8,resolution:'1080p',aspectRatio:'9:16',audio:false,extraInputValues:{output_format:'mov',source_job_id:'private-job',video_url:'https://private.invalid/source',imaginary:true}});

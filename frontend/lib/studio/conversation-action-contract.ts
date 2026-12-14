@@ -95,7 +95,7 @@ export const studioActionRequestSchema = z.discriminatedUnion('action', [
   if(value.action==='export.read'&&!!value.quoteId===!!value.exportId)context.addIssue({code:'custom',message:'Choose one quoteId or exportId.'});
 });
 export type StudioActionRequest = z.infer<typeof studioActionRequestSchema>;
-export type StudioImageCapability = {modelId: string; label: string; lifecycle: AgentModelLifecycle | null; modes: string[]; formats: string[]; customImageSize?: boolean; bestFor?: readonly string[]; editorialGuidance?: AgentModelEditorialSummary; audioWorkflow?: StudioAudioWorkflowFacts};
+export type StudioImageCapability = {modelId: string; label: string; lifecycle: AgentModelLifecycle | null; modes: string[]; formats: string[]; customImageSize?: boolean; bestFor?: readonly string[]; priorityByMode?: Record<string,number>; editorialGuidance?: AgentModelEditorialSummary; audioWorkflow?: StudioAudioWorkflowFacts};
 type AudioCapabilities=ReturnType<typeof listAudioCapabilities>;
 type StudioAudioMode=Omit<AudioCapabilities['modes'][number],'variants'> & {
   audioWorkflow:StudioAudioWorkflowFacts;
@@ -150,7 +150,7 @@ export const STUDIO_DIRECTOR_TOOLS = [
     projectTitle: {type: ['string','null'],minLength:1,maxLength:80, description: 'Optional concise 3–7 word topic title in the user’s language. Supply alongside useful memory; never call memory only to name a project. Use null otherwise.'},
     revision: {type: 'integer', minimum: 0}, brief: {type: 'string'}, decisions: {type: 'array', items: {type: 'string'}},
   }},
-  {action: 'image.prepare', name: 'image_prepare', description: 'Write your own image prompt and prepare one exact quote with a model and supported settings from model_details. Settings are name/value pairs; select attached library images or exact ready image job/output identities from media_read with supported roles. Retouch generated project images directly without asking the client to attach them again. Preserve the selected source rather than recreating from earlier references. Null selection fields use defaults; an empty reference list means text-only. Does not generate or charge. Success ends the turn; explain that the client reviews the quote.', properties: {
+  {action: 'image.prepare', name: 'image_prepare', description: 'Write your own image prompt and prepare one exact quote using model_details or the exact priced imagePreparation mode and settings from pricing_compare. Read model_details only for missing or changed requirements. Settings are name/value pairs; select attached library images or exact ready image job/output identities from media_read with supported roles. Retouch generated project images directly without asking the client to attach them again. Preserve the selected source rather than recreating from earlier references. Null selection fields use defaults; an empty reference list means text-only. Does not generate or charge. Success ends the turn; explain that the client reviews the quote.', properties: {
     reply: conversationPreparationReplyProperty, ...imageSelectionProperties,
   }},
   {action: 'generation.read', name: 'generation_read', description: 'Recover a generation from an exact quote belonging to this project. Never starts another job.', properties: {quoteId: {type: 'string'}}},

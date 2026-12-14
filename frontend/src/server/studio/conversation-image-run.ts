@@ -333,7 +333,7 @@ export async function runStudioImageActions(options: {
       checkpointOptions?.setExtendedInput?.(profile?.targetInputTokens !== undefined && inputTokens > profile.targetInputTokens);
       const outputTokens=params.max_output_tokens??2200;
       if(currentModel!=='gpt-6-luna')solBounds={inputTokens,outputTokens,allowCreditCompletion:true};
-      return {policy,inputTokens,outputTokens,lunaFallback};
+      return {policy,inputTokens,outputTokens,lunaFallback,expectedProvider:params.model??undefined};
     },applyReservation:call=>{if(params)params.max_output_tokens=call.output_token_bound;if(readStudioCreditCompletion(call.pricing_snapshot))checkpointOptions?.onCreditCompletion?.();}} : undefined, {
         prepareInput: () => prepareStudioReferenceImages(actor.userId, checkpointOptions?.referenceContent ?? []),
         replayOnly: options.responseReplayOnly || checkpointOptions?.replayOnly,

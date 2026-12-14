@@ -91,6 +91,8 @@ test('director sends creative purpose, current help and live quote rules with it
       assert.match(instructions,/check.*explain.*only.*read-only/i);
       assert.match(instructions,/never.*timeline_edit.*test.*support/i);
       assert.match(instructions,/editorialGuidance/);
+      assert.match(instructions,/priorityByMode \(1 first\)/);
+      assert.match(instructions,/Once fulfilled, stop without a follow-up/);
       assert.match(instructions,/reviewStatus/);
       assert.match(instructions,/Vary.*shot.*subject.*continuity/);
       assert.match(instructions,/MaxVideoAI.*quote/i);

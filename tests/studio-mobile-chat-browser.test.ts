@@ -8,12 +8,17 @@ import {startStudioConnectedBrowserFixture} from './helpers/studio-connected-bro
 import {initializeStudioConnectedFixture,STUDIO_CONNECTED_MONTAGE_INPUT} from './helpers/studio-connected-fixture-data';
 import {STUDIO_FIXTURE_OWNERS} from './helpers/studio-auth-fixture';
 import {postStudioMcpRequest,readStudioMcpResponse} from './helpers/studio-mcp-http-fixture';
-import {STUDIO_ASSISTANCE_TARIFF,type StudioAssistanceStatus} from '../frontend/src/lib/studio/assistance-contract';
+import {initialStatus} from './helpers/milo-status-fixture';
+import {MILO_ASTRA_STANDARD,type StudioAssistanceStatus} from '../frontend/src/lib/studio/assistance-contract';
 
 const browserName=process.env.STUDIO_BROWSER_ENGINE==='webkit'?'webkit':'chromium';
 const refs=['a','b','c'].map(value=>'ma_'+value.repeat(32));
 const urls=refs.map((_,index)=>`https://cdn.maxvideoai.com/studio-local-fixture/mobile-${index}.webp`);
-const assistance:StudioAssistanceStatus={enabled:true,policyVersion:'mobile-layout-fixture',revision:1,selectedModel:'gpt-6-luna',mode:'sponsored_luna',tariff:STUDIO_ASSISTANCE_TARIFF,includedSol:{remainingPercent:100,renewal:'one_time'},sponsoredLuna:{remainingPercent:100,renewal:'one_time'},paid:{enabled:false,authorizedCents:0,spentCents:0,reservedCents:0,remainingCents:0,maxAdditionalBudgetCents:2000},unresolvedCalls:0,canContinue:true,blockedReason:null};
+const assistance:StudioAssistanceStatus={
+  ...initialStatus,selectedModel:'gpt-6.1-terra',mode:'included_sol',tariff:MILO_ASTRA_STANDARD,
+  credits:{...initialStatus.credits!,included:{...initialStatus.credits!.included,period:'2026-12-01',renewsAt:'2027-01-01T00:00:00Z',total:3000,remaining:2940}},
+  launch:{endsAt:'2027-01-13T00:00:00Z',maxMessageCredits:250,giftAvailable:true},
+};
 
 test('mobile chat keeps reading space, references and navigation without changing desktop ('+browserName+')',{timeout:240000},async()=>{
   const runtime=await startStudioIntegrationRuntime({revision:process.env.STUDIO_TEST_REVISION,mcp:{studioMontageCreation:true},privateStorage:true,conversation:true,initializeDatabase:async db=>{
@@ -55,6 +60,8 @@ test('mobile chat keeps reading space, references and navigation without changin
     await page.route('**/api/legal/cookies/version',route=>route.fulfill({json:{ok:true,version:'mobile-chat',publishedAt:null}}));
     await page.route('**/api/legal/cookies',route=>route.fulfill({json:{ok:true,version:'mobile-chat'}}));
     await page.goto(runtime.browserOrigin+'/app/studio/conversation/'+projectId,{timeout:120000});
+    // The local Next dev badge floats over the reference counter. Production has no dev portal.
+    await page.addStyleTag({content:'nextjs-portal{display:none!important}'});
     const consent=page.getByRole('button',{name:'Reject all',exact:true});
     await expect(consent).toBeVisible({timeout:20000});await consent.click();await expect(consent).not.toBeVisible();
     const log=page.getByRole('log',{name:'Conversation with Milo',exact:true});
@@ -115,9 +122,12 @@ test('mobile chat keeps reading space, references and navigation without changin
     await page.keyboard.press('Escape');
     assert.ok(Math.abs(await log.evaluate(element=>element.scrollTop)-scroll)<2,'Opening references preserves reading position.');
     await message.fill('A long follow-up\nwith several lines\nabout the framing\nand the camera\nand the lighting\nand the ending.');
+    await page.screenshot({path:join(evidence,browserName+'-multiline.png')});
     const latest=await page.getByRole('button',{name:'Latest message',exact:true}).boundingBox();
     const input=await message.boundingBox();
     assert.ok(latest&&input&&latest.y+latest.height<=input.y,'The latest-message button stays above a multiline composer.');
+    const history=await log.boundingBox();
+    assert.ok(history&&history.y+history.height<=latest.y+1,'The latest-message button must not obscure the reply.');
     await page.getByRole('button',{name:'Latest message',exact:true}).click();
     await expect.poll(()=>log.evaluate(element=>element.scrollHeight-element.clientHeight-element.scrollTop)).toBeLessThan(5);
     await page.getByRole('button',{name:'Open MaxVideoAI menu',exact:true}).click();
@@ -129,6 +139,16 @@ test('mobile chat keeps reading space, references and navigation without changin
     await page.getByRole('button',{name:'Close film tools',exact:true}).click();
     await page.getByRole('button',{name:'Milo settings and credits',exact:true}).click();
     await expect(page.getByRole('button',{name:'Close assistance',exact:true})).toBeVisible();
+    const launch=page.locator('[data-milo-launch]');
+    await expect(launch).toContainText('Astra');
+    await expect(launch).toContainText('250');
+    await expect(launch).toBeInViewport();
+    await page.getByRole('button',{name:'Max',exact:true}).click();
+    await expect(page.getByRole('button',{name:'Continue with Max',exact:true})).toBeInViewport();
+    await expect(page.getByText('Purchased balance',{exact:true})).toHaveCount(0);
+    await expect(page.getByText('Add credits',{exact:true})).toBeInViewport();
+    await expect(page.getByRole('button',{name:'Buy $2 Milo pack',exact:true})).toBeHidden();
+    await page.screenshot({path:join(evidence,browserName+'-max.png')});
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button',{name:'Milo settings and credits',exact:true})).toBeFocused();
     // iOS changes the visual viewport without resizing the layout viewport.
@@ -139,6 +159,7 @@ test('mobile chat keeps reading space, references and navigation without changin
     });
     await page.getByRole('button',{name:'References · 2 attached',exact:true}).click();
     const keyboardPanel=await panel.boundingBox();
+    await page.screenshot({path:join(evidence,browserName+'-keyboard.png')});
     if(!keyboardPanel||keyboardPanel.y<60||keyboardPanel.y+keyboardPanel.height>490)layoutIssues.push('References must fit above the keyboard in the visual viewport.');
     await page.keyboard.press('Escape');
     await page.evaluate(()=>{

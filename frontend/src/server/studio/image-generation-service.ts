@@ -1,3 +1,4 @@
+import {studioVisualCapabilityDetails} from './conversation-capabilities';
 import {verifyResolvedGenerationReferencesForActor} from '@/server/agent-api/resolve-generation-references';
 import type { HappyWanMediaInspection } from '@/server/agent-api/happywan-reference-facts';
 import type {KlingV4OwnedMediaDependencies} from '@/app/api/generate/_lib/kling-v4-owned-media';
@@ -240,8 +241,9 @@ function createStudioVisualGenerationService(
     catalog,
     async compare(input:GenerationPriceComparisonInput,resolvePricingReferences=resolveReferences) {
       if(!options.enabled||input.surface!==surface) throw new AgentApiError('ENGINE_UNAVAILABLE','Studio comparisons are unavailable for this surface.');
-      return compareGenerationPrices(input,actor,{
-        listPublicEngines:catalog,resolveGenerationReferences:request=>resolvePricingReferences(request),
+      const comparedCatalog=await catalog();
+      const result=await compareGenerationPrices(input,actor,{
+        listPublicEngines:async()=>comparedCatalog,resolveGenerationReferences:request=>resolvePricingReferences(request),
         resolveMembershipPricing:prepareDeps.resolveMembershipPricing??(async userId=>(await getUserMembershipStatus(userId)).pricing),
         priceGeneration:prepareDeps.priceGeneration??((request,tier,context)=>priceCanonicalGeneration(request,tier,undefined,context)),
         resolveRequestExecutability:(request,candidate,references)=>{
@@ -249,6 +251,21 @@ function createStudioVisualGenerationService(
           return (prepareDeps.resolveRequestExecutability??((current,engine,refs)=>resolveAgentGenerationRequestExecutability(current,engine.engine,refs)))(request,candidate,references);
         },
       });
+      if(surface!=='image'||input.operation||!input.modelOrder||!result.options.length)return result;
+      // Reuse the certified catalog that was actually priced. Publish only bounded
+      // mode facts for these options. Preparation still validates the exact request.
+      const imagePreparation=result.options.slice(0,3).flatMap(option=>{
+        const candidate=comparedCatalog.find(row=>row.engine.id===option.modelId);
+        if(!candidate)return [];
+        const detail=studioVisualCapabilityDetails(candidate);
+        if(detail.surface!=='image')return [];
+        const mode=detail.modes.find(row=>row.mode===option.mode);
+        if(!mode)return [];
+        const facts={modelId:option.modelId,mode:option.mode,resolutions:mode.resolutions,aspectRatios:mode.aspectRatios,
+          references:mode.references,settingKeys:mode.settings.map(s=>s.key),outputCount:detail.outputCount};
+        return JSON.stringify(facts).length<=1200?[facts]:[];
+      });
+      return imagePreparation.length?{...result,imagePreparation}:result;
     },
     async estimate(input: PrepareGenerationInput,resolvePricingReferences=resolveReferences): Promise<StudioPricingEstimate> {
       if (!options.enabled) throw new AgentApiError('ENGINE_UNAVAILABLE','Studio estimates are unavailable.');

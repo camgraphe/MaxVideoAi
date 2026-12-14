@@ -1,5 +1,61 @@
 [
   {
+    "engineId": "happywan",
+    "strengths": ["Text, frame-guided and reference-led video, source edits and continuation."],
+    "bestFor": ["reference_guided","source_edit","product_video"],
+    "considerations": ["Describe the action between anchors. In an edit, separate what changes from the source elements that must stay fixed."],
+    "evidenceUrls": ["https://maxvideoai.com/models/happywan"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
+    "engineId": "happywan-prime",
+    "strengths": ["A HappyWan option for guided motion and edits of an existing clip."],
+    "bestFor": ["source_edit","reference_guided"],
+    "considerations": ["For edits, preserve the original framing and timing. For continuation, describe the new action after the last visible motion."],
+    "evidenceUrls": ["https://maxvideoai.com/models/happywan-prime"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
+    "engineId": "kling-v4",
+    "strengths": ["Subject-led video direction, reference-guided motion and source edits."],
+    "bestFor": ["character_scene","multi_shot","reference_guided","source_edit"],
+    "considerations": ["Bind each subject to its supplied references. Keep camera movement distinct from character actions and use only supported shot controls."],
+    "evidenceUrls": ["https://maxvideoai.com/models/kling-v4"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
+    "engineId": "flux-3-max",
+    "strengths": ["Video direction with opening and closing frames or timed visual anchors."],
+    "bestFor": ["reference_guided","cinematic_story"],
+    "considerations": ["Keep anchors in chronological order. Describe the motion between them and check the supported timing units."],
+    "evidenceUrls": ["https://maxvideoai.com/models/flux-3-max"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
+    "engineId": "kling-image-v4",
+    "strengths": ["Reference-led image creation and editing."],
+    "bestFor": ["reference_guided","source_edit"],
+    "considerations": ["Give each image a distinct role and specify which subject details and lettering should stay unchanged."],
+    "evidenceUrls": ["https://maxvideoai.com/models/kling-image-v4"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
+    "engineId": "seedream",
+    "strengths": ["Create still concepts and refine a source composition before animation."],
+    "bestFor": ["reference_guided","conversational_refine"],
+    "considerations": ["State which features to preserve across edits and keep the requested text literal."],
+    "evidenceUrls": ["https://maxvideoai.com/models/seedream"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
+    "engineId": "seedream-5-5",
+    "strengths": ["Image creation and editing with visual guides."],
+    "bestFor": ["reference_guided","source_edit"],
+    "considerations": ["Describe the composition first, then assign each reference a specific purpose."],
+    "evidenceUrls": ["https://maxvideoai.com/models/seedream-5-5"],
+    "reviewedAt": "2026-12-14"
+  },
+  {
     "engineId": "gpt-image-2-5-flare",
     "strengths": ["Image creation and reference-guided editing."],
     "bestFor": ["reference_guided", "conversational_refine"],

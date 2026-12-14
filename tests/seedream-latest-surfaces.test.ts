@@ -49,7 +49,8 @@ test('both latest Seedream versions are certified for Studio image creation and 
   }
 });
 
-test('MCP and Studio discover exact latest Seedream facts without inheriting a family review', async () => {
+test('MCP and Studio discover exact latest Seedream facts without inheriting a family review', async (context) => {
+  context.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-14T12:00:00Z') });
   const entries = listFalEngines();
   const deps = { listEngines: async () => entries.map(entry => entry.engine),
     surfaceByEngineId: (id: string) => entries.find(entry => entry.id === id)?.category === 'image' ? 'image' as const : 'video' as const,
@@ -57,7 +58,16 @@ test('MCP and Studio discover exact latest Seedream facts without inheriting a f
   for (const modelId of modelIds) {
     const mcp = await getAgentModelDetails(modelId, deps);
     assert.equal(mcp.generationEnabled, true);
-    assert.equal(mcp.editorialGuidance.reviewStatus, 'unreviewed');
+    if (modelId === 'seedream-5-5') {
+      assert.equal(mcp.editorialGuidance.reviewStatus, 'current');
+      assert.equal(mcp.editorialGuidance.reviewedAt, '2026-12-14');
+      assert.equal(mcp.editorialGuidance.level, 'alternative');
+      assert.deepEqual(mcp.guidance?.evidenceUrls, ['https://maxvideoai.com/models/seedream-5-5']);
+    } else {
+      assert.equal(mcp.editorialGuidance.reviewStatus, 'unreviewed');
+      assert.equal(mcp.editorialGuidance.reviewedAt, null);
+      assert.equal(mcp.guidance, null);
+    }
     assert.ok(mcp.promptingSources.length > 0, modelId);
     const studio = studioVisualCapabilityDetails(candidate(modelId));
     assert.equal(studio.surface, 'image');

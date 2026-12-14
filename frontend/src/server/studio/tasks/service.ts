@@ -128,7 +128,7 @@ export function createStudioTaskService(actor:StudioGenerationActor,dependencies
           await chooseStudioAssistance(actor.userId,{action:'select_luna',expectedRevision:status.revision},policy,tx);
           nextModel='gpt-6-luna';
         }
-        await openStudioAssistanceTurn(actor,input.approvalId,policy,tx,nextModel);
+        await openStudioAssistanceTurn(actor,input.approvalId,policy,tx,nextModel,row.segment_request_id);
         await tx.query('INSERT INTO studio_task_segments(user_id,project_id,task_request_id,request_id,max_calls) VALUES($1,$2,$3,$4,$5)',[actor.userId,actor.projectId,input.requestId,input.approvalId,allowed-row.allowed_calls]);
         await tx.query('INSERT INTO studio_task_approvals(user_id,project_id,request_id,approval_id,revision,payload,max_credits,allowed_calls,segment_request_id) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$4)',[actor.userId,actor.projectId,input.requestId,input.approvalId,revision,JSON.stringify(input),input.maxCredits,allowed]);
         const updated=(await tx.query<StudioTaskRow>(`UPDATE studio_tasks SET state='queued',phase='queued',max_credits=$4,allowed_calls=$5,revision=$6,segment_request_id=$7,worker_id=NULL,lease_expires_at=NULL,deadline_at=NULL,recovery_attempts=0,replay_only=false,error=NULL,updated_at=clock_timestamp()

@@ -1,6 +1,28 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createStudioConversationDirector} from '../frontend/src/server/studio/conversation-director';
+import {MILO_ASTRA,MILO_LAUNCH_VERSION} from '../frontend/src/lib/studio/assistance-contract';
+
+test('Astra only sends read tools for a writing brief and keeps all preparation tools for a mixed brief',async()=>{
+  const {studioTaskProfileForModel,STUDIO_CONVERSATION_TASK_BUDGET}=await import('../frontend/src/lib/studio/task-budget-contract');
+  for(const [model,reasoning] of [['gpt-6.1-terra','medium'],['gpt-6.1-sol','high']] as const){
+    const profile=studioTaskProfileForModel(STUDIO_CONVERSATION_TASK_BUDGET,model);
+    for (const [message,drafting] of [['Écris deux prompts détaillés pour ce plan.',true],['Écris deux prompts détaillés et prépare un devis.',false]] as const) {
+      const director=createStudioConversationDirector({model,mediaEnabled:true,editingEnabled:true,taskExecution:{profile,maxCalls:4} as never,
+        runtimePolicy:{version:MILO_LAUNCH_VERSION,provider:MILO_ASTRA,reasoning,startedAt:'2026-12-14T01:00:00Z',maxOutputTokens:6000},
+        createResponse:async params=>{
+          assert.equal(params.model,MILO_ASTRA);
+          assert.equal(params.reasoning?.effort,reasoning);
+          const names=params.tools?.flatMap(tool=>tool.type==='function'?[tool.name]:[])??[];
+          assert.ok(names.includes('model_details'));
+          assert.equal(names.includes('pricing_compare'),!drafting);
+          assert.equal(names.some(name=>name.endsWith('_prepare')||name==='timeline_edit'),!drafting);
+          return {id:'fixture',model:MILO_ASTRA,status:'completed',service_tier:'default',usage:null,output:[],output_text:JSON.stringify({reply:'Premier plan, dans la gare.'})};
+        }});
+      await director({message,references:[],history:[],project:{name:'Film',revision:0,memory:{revision:0,brief:'',decisions:[]},generations:[]},checkpoint:(_index,create)=>create(),execute:async()=>{throw new Error('Unexpected action')}});
+    }
+  }
+});
 
 test('an explicit Luna handoff keeps the full action tools and passes the identical standard-tier payload to its reservation checkpoint',async()=>{
  let sent:unknown,checkpointed:unknown;

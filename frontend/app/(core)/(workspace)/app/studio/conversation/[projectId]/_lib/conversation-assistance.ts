@@ -19,6 +19,7 @@ export const assistanceStatusSchema=z.object({
   includedSol:allowance.extend({renewal:z.enum(['one_time','monthly'])}),sponsoredLuna:allowance.extend({renewal:z.enum(['one_time','unlimited'])}),
   credits:creditBalance.optional(),
   sponsoredAvailable:z.boolean().optional(),
+  launch:z.object({endsAt:z.string().datetime(),maxMessageCredits:cents.positive(),giftAvailable:z.boolean()}).optional(),
   paid:z.object({enabled:z.boolean(),authorizedCents:cents,spentCents:cents,reservedCents:cents,remainingCents:cents,maxAdditionalBudgetCents:cents}),
   unresolvedCalls:cents,canContinue:z.boolean(),blockedReason:z.enum(['disabled','included_exhausted','luna_exhausted','paid_budget_exhausted','campaign_exhausted']).nullable(),
 });

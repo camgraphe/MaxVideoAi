@@ -1,5 +1,9 @@
 # Shared Milo levels
 
+The [optional 30-day Astra pilot](milo-astra-launch.md) adds versioned provider
+routing and capped pricing to these levels. It is off by default. Existing
+selections and already admitted turns retain their original identities.
+
 ## Lite output headroom — 8 November 2026
 
 New runtime `milo-levels-2026-11-08-v2` keeps Luna/high and gives Lite 32,000 total

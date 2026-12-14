@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {studioAnalysisPolicy,quoteStudioAnalysis,priceStudioAnalysis} from '../frontend/src/server/studio/media-analysis/policy';
-import {analysisSampleTimes,readBoundedAnalysisBody,analysisSourceFingerprint,extractStudioAnalysisSource} from '../frontend/src/server/studio/media-analysis/source';
+import {analysisSampleTimes,sceneSampleTimes,readBoundedAnalysisBody,analysisSourceFingerprint,extractStudioAnalysisSource} from '../frontend/src/server/studio/media-analysis/source';
 import {parseStudioAnalysisObservations,buildStudioAnalysisVisualInput,readStudioAnalysisProviderCost} from '../frontend/src/server/studio/media-analysis/provider';
 
 export const policyFixture={version:'test-policy-v1',processingNanoUsdPerSecond:100_000,marginPercent:1,video:{maxInputTokens:20_000,maxOutputTokens:2200},audio:null};
@@ -41,6 +41,15 @@ test('the real decoder produces timestamped JPEGs and a bounded mono music windo
     const extracted=await extractStudioAnalysisSource(media,request,AbortSignal.timeout(20_000),dependencies);
     assert.equal(extracted.frames.length,12);assert.equal(extracted.frames[0].atSec,.5);
     assert.ok(extracted.frames.every(frame=>frame.imageUrl.startsWith('data:image/jpeg;base64,')));
+    const cuts=path.join(directory,'cuts.mp4');
+    await promisify(execFile)(installer.path,['-nostdin','-loglevel','error','-f','lavfi','-i','color=c=black:s=128x96:r=24:d=1.625','-f','lavfi','-i','color=c=white:s=128x96:r=24:d=2.375',
+      '-filter_complex','[0:v][1:v]concat=n=2:v=1:a=0','-c:v','mpeg4',cuts]);
+    const clip=await readFile(cuts);
+    const sampled=await extractStudioAnalysisSource({...media,durationSec:4,sizeBytes:clip.length},{...request,startSec:.5,endSec:3.5},
+      AbortSignal.timeout(20000),{fetchSource:async()=>new Response(clip),preferScenes:true});
+    assert.equal(sampled.frames.length,12);
+    assert.ok(sampled.frames.some(frame=>Math.abs(frame.atSec-1.625)<.005),JSON.stringify(sampled.frames.map(f=>f.atSec)));
+    assert.equal(new Set(sampled.frames.map(frame=>frame.imageUrl)).size,2);
     const audioRef={...ref,kind:'audio' as const};
     const audio=await extractStudioAnalysisSource({...media,ref:audioRef,kind:'audio',mime:'audio/mp4'},{...request,ref:audioRef},AbortSignal.timeout(20_000),dependencies);
     const soundtrack=await extractStudioAnalysisSource(media,{...request,modality:'audio'},AbortSignal.timeout(20_000),dependencies);
@@ -63,6 +72,10 @@ test('sampling covers an interval with exact source times and explicitly remains
   const times=analysisSampleTimes(15,45);
   assert.equal(times.length,12);assert.equal(times[0],15);assert.ok(times.at(-1)!<45);
   assert.throws(()=>analysisSampleTimes(30,15));
+  assert.deepEqual(sceneSampleTimes(15,45,'invalid metadata'),times);
+  const cuts=sceneSampleTimes(15,45,[[-1,.9],[0,.6],[2,.4],[2.25,.9],[2.6,.6],[29.99,.9],[45,.9]]
+    .map(([pts,score])=>'pts_time:'+pts+'\nlavfi.scene_score='+score).join('\n'));
+  assert.deepEqual(cuts,[15,17.25,...times.slice(2)]);
 });
 test('download bounds streamed bytes even without a Content-Length',async()=>{
   const stream=new ReadableStream({start(c){c.enqueue(new Uint8Array(8));c.enqueue(new Uint8Array(8));c.close();}});

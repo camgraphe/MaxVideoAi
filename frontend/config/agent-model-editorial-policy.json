@@ -21,6 +21,72 @@
     }
   ],
   "entries": [
+  {
+    "engineId": "happywan",
+    "level": "reference",
+    "rationale": "First Create and source-edit choice when compatible with the brief. Check frame roles, clips and sound before selecting.",
+    "review": {"version":"2026-12-14.1","reviewedAt":"2026-12-14","provenance":[{"kind":"product_decision","source":"MaxVideoAI workspace and Studio catalog review","sourceVersion":null,"reviewedAt":"2026-12-14","summary":"Current workspace selections and compatible use cases. Mode availability and exact quotes are verified separately."}]}
+  },
+  {
+    "engineId": "happywan-prime",
+    "level": "reference",
+    "rationale": "Second choice for a compatible source edit. Check the Prime quote separately and preserve any explicit model choice.",
+    "review": {"version":"2026-12-14.1","reviewedAt":"2026-12-14","provenance":[{"kind":"product_decision","source":"MaxVideoAI workspace and Studio catalog review","sourceVersion":null,"reviewedAt":"2026-12-14","summary":"Current workspace selections and compatible use cases. Mode availability and exact quotes are verified separately."}]}
+  },
+  {
+    "engineId": "kling-v4",
+    "level": "reference",
+    "rationale": "A leading video choice when the shot needs subject references, shot direction or a source edit. Use exact mode facts.",
+    "review": {"version":"2026-12-14.1","reviewedAt":"2026-12-14","provenance":[{"kind":"product_decision","source":"MaxVideoAI workspace and Studio catalog review","sourceVersion":null,"reviewedAt":"2026-12-14","summary":"Current workspace selections and compatible use cases. Mode availability and exact quotes are verified separately."}]}
+  },
+  {
+    "engineId": "flux-3-max",
+    "level": "alternative",
+    "rationale": "A Create option for directed motion between specific frames. Confirm timing and sound constraints.",
+    "review": {"version":"2026-12-14.1","reviewedAt":"2026-12-14","provenance":[{"kind":"product_decision","source":"MaxVideoAI workspace and Studio catalog review","sourceVersion":null,"reviewedAt":"2026-12-14","summary":"Current workspace selections and compatible use cases. Mode availability and exact quotes are verified separately."}]}
+  },
+  {
+    "engineId": "kling-image-v4",
+    "level": "alternative",
+    "rationale": "Still image option for explicit reference roles. Inspect the active mode for sizes and reference capacity.",
+    "review": {"version":"2026-12-14.1","reviewedAt":"2026-12-14","provenance":[{"kind":"product_decision","source":"MaxVideoAI workspace and Studio catalog review","sourceVersion":null,"reviewedAt":"2026-12-14","summary":"Current workspace selections and compatible use cases. Mode availability and exact quotes are verified separately."}]}
+  },
+  {
+    "engineId": "seedream",
+    "level": "alternative",
+    "rationale": "An image alternative for still concepts and reference frames when the selected mode supports them.",
+    "review": {"version":"2026-12-14.1","reviewedAt":"2026-12-14","provenance":[{"kind":"product_decision","source":"MaxVideoAI workspace and Studio catalog review","sourceVersion":null,"reviewedAt":"2026-12-14","summary":"Current workspace selections and compatible use cases. Mode availability and exact quotes are verified separately."}]}
+  },
+  {
+    "engineId": "seedream-5-5",
+    "level": "alternative",
+    "rationale": "Image creation and revision option when the brief needs several visual guides. Check the mode-specific reference limit.",
+    "review": {"version":"2026-12-14.1","reviewedAt":"2026-12-14","provenance":[{"kind":"product_decision","source":"MaxVideoAI workspace and Studio catalog review","sourceVersion":null,"reviewedAt":"2026-12-14","summary":"Current workspace selections and compatible use cases. Mode availability and exact quotes are verified separately."}]}
+  },
+  {
+    "engineId": "seedance-2-5-flash",
+    "level": "alternative",
+    "rationale": "A video alternative for quick iterations and referenced shots. Check the exact Flash mode and source constraints.",
+    "review": {"version":"2026-12-14.1","reviewedAt":"2026-12-14","provenance":[{"kind":"product_decision","source":"MaxVideoAI workspace and Studio catalog review","sourceVersion":null,"reviewedAt":"2026-12-14","summary":"Current workspace selections and compatible use cases. Mode availability and exact quotes are verified separately."}]}
+  },
+  {
+    "engineId": "kling-v4-flash",
+    "level": "alternative",
+    "rationale": "An alternative for supported video creation and visual reference tasks. Apply Flash limits to this exact identifier.",
+    "review": {"version":"2026-12-14.1","reviewedAt":"2026-12-14","provenance":[{"kind":"product_decision","source":"MaxVideoAI workspace and Studio catalog review","sourceVersion":null,"reviewedAt":"2026-12-14","summary":"Current workspace selections and compatible use cases. Mode availability and exact quotes are verified separately."}]}
+  },
+  {
+    "engineId": "gpt-image-2-6-flare",
+    "level": "alternative",
+    "rationale": "Still image creation and editing option. Match the brief to its supported dimensions and reference roles.",
+    "review": {"version":"2026-12-14.1","reviewedAt":"2026-12-14","provenance":[{"kind":"product_decision","source":"MaxVideoAI workspace and Studio catalog review","sourceVersion":null,"reviewedAt":"2026-12-14","summary":"Current workspace selections and compatible use cases. Mode availability and exact quotes are verified separately."}]}
+  },
+  {
+    "engineId": "gpt-image-2-6-sunburst",
+    "level": "alternative",
+    "rationale": "Still image option when the required dimensions and editing controls are supported. Verify this exact variant.",
+    "review": {"version":"2026-12-14.1","reviewedAt":"2026-12-14","provenance":[{"kind":"product_decision","source":"MaxVideoAI workspace and Studio catalog review","sourceVersion":null,"reviewedAt":"2026-12-14","summary":"Current workspace selections and compatible use cases. Mode availability and exact quotes are verified separately."}]}
+  },
     {"engineId": "seedance-2-0", "level": "reference", "rationale": "A reviewed Seedance family starting point when this exact version supports the brief."},
     {"engineId": "seedance-2-0-fast", "level": "reference", "rationale": "A reviewed Seedance family starting point; use current mode facts for iteration tradeoffs."},
     {"engineId": "seedance-2-0-mini", "level": "reference", "rationale": "A reviewed Seedance family starting point for compatible short video and reference workflows."},

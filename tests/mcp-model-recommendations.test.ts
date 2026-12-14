@@ -512,6 +512,28 @@ test('compatible open video requests recommend HappyWan, with explicit model and
   assert.equal(priced.nextAction, 'calculate_project_budget');
 });
 
+test('current open MCP recommendations follow the reviewed workspace order, preserving explicit priorities', async context => {
+  context.mock.timers.setTime(new Date('2026-12-14T08:00:00Z').getTime());
+  const catalog=realRegistryDeps();
+  const ids=async (input:Parameters<typeof recommendAgentModels>[0])=>(await recommendAgentModels(input,catalog)).recommendations.map(r=>r.model.id);
+  for (const mode of ['t2v', undefined] as const) {
+    assert.deepEqual(await ids({surface:'video',mode}),['happywan','seedance-2-5','kling-v4']);
+  }
+  assert.deepEqual((await ids({surface:'image',mode:'t2i'})).slice(0,2),['nano-banana-3','seedream']);
+  assert.deepEqual((await ids({surface:'video',mode:'t2v',excludedModelIds:['happywan']})).slice(0,2),['seedance-2-5','kling-v4']);
+  assert.equal((await ids({surface:'video',mode:'t2v',preferredModelIds:['wan-3']}))[0],'wan-3');
+  assert.equal((await ids({surface:'video',mode:'t2v',priorities:['highest_resolution']})).includes('happywan'),false);
+  const unavailable={...catalog,isModeExecutable:(engine:EngineCaps,mode:string)=>engine.id!=='happywan'||mode!=='ref2v'};
+  const refs=await recommendAgentModels({surface:'video',mode:'ref2v'},unavailable);
+  assert.ok(!refs.recommendations.some(row=>row.model.id==='happywan'));
+  assert.ok(refs.recommendations.every(row=>row.model.modes.includes('ref2v')));
+  const specific=await recommendAgentModels({surface:'video',mode:'t2v',useCase:'multi_shot'},deps([candidate('minimax-h3'),candidate('wan-3')]));
+  assert.equal(specific.recommendations[0].model.id,'minimax-h3','A reviewed task fit outranks a generic editorial label');
+  context.mock.timers.setTime(new Date('2027-03-14T00:00:00Z').getTime());
+  const expired=await recommendAgentModels({surface:'video',mode:'t2v'},deps([candidate('wan-3'),candidate('alpha')]));
+  assert.equal(expired.recommendations[0].model.id,'alpha','Expired workspace and editorial reviews cannot boost a candidate');
+});
+
 test('owner Modify preferences put compatible HappyWan ahead of Wan 3 while honoring an explicit choice', async context => {
   context.mock.timers.setTime(new Date('2026-12-08T12:00:00Z').getTime());
   const catalog = deps(['gemini-omni-flash', 'kling-o3-standard', 'kling-o3-pro', 'wan-3', 'wan-3-prime', 'luma-ray-3-2', 'happywan-prime', 'happywan']

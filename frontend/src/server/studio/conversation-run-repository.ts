@@ -127,7 +127,7 @@ export async function completeStudioAction(actor: StudioGenerationActor, turn: S
 }
 
 /** Checkpoint each paid text request before dispatch and its complete output before any action. */
-export async function checkpointStudioResponse(actor: StudioGenerationActor, turn: StoredImageTurn, index: number, create: () => Promise<StudioDirectorResponse>, meter?: {prepare(): Promise<{inputTokens: number;outputTokens: number;policy: StudioAssistancePolicy;lunaFallback?:StudioLunaFallback}>;applyReservation?(call:Pick<AssistanceCall,'output_token_bound'|'pricing_snapshot'>):void}, options: {replayOnly?: boolean;prepareInput?: () => Promise<void>;reviewContext?:()=>unknown} = {}): Promise<StudioDirectorResponse> {
+export async function checkpointStudioResponse(actor: StudioGenerationActor, turn: StoredImageTurn, index: number, create: () => Promise<StudioDirectorResponse>, meter?: {prepare(): Promise<{inputTokens: number;outputTokens: number;policy: StudioAssistancePolicy;expectedProvider?:string;lunaFallback?:StudioLunaFallback}>;applyReservation?(call:Pick<AssistanceCall,'output_token_bound'|'pricing_snapshot'>):void}, options: {replayOnly?: boolean;prepareInput?: () => Promise<void>;reviewContext?:()=>unknown} = {}): Promise<StudioDirectorResponse> {
   const scope = [actor.userId, actor.projectId, turn.request_id, turn.lease_id, index];
   const prior = (await query<{response_json: StudioDirectorResponse}>(`SELECT response_json FROM studio_conversation_responses
     WHERE user_id=$1 AND project_id=$2 AND request_id=$3 AND response_index=$4 AND state='reported' ORDER BY created_at DESC LIMIT 1`, [actor.userId, actor.projectId, turn.request_id, index]))[0];
@@ -155,6 +155,8 @@ export async function checkpointStudioResponse(actor: StudioGenerationActor, tur
     ON CONFLICT DO NOTHING RETURNING lease_id`, scope);
     if (!start.length) throw new AgentApiError('PARAMETER_INVALID', 'This model step is already in progress or superseded.');
     if (bounds) assistanceCall = await reserveStudioAssistanceCall({userId: actor.userId,projectId: actor.projectId,requestId: turn.request_id,leaseId: turn.lease_id,index,inputTokens: bounds.inputTokens,outputTokens: bounds.outputTokens,lunaFallback:bounds.lunaFallback,allowCreditCompletion:!!meter?.applyReservation},bounds.policy,tx);
+    if(bounds?.expectedProvider && bounds.expectedProvider!==assistanceCall?.model)
+      throw new AgentApiError('INTERNAL_ERROR','The metered Studio model changed before dispatch.');
     if(assistanceCall)meter?.applyReservation?.(assistanceCall);
     if(options.reviewContext)await tx.query('UPDATE studio_conversation_responses SET review_context_json=$6::jsonb WHERE user_id=$1 AND project_id=$2 AND request_id=$3 AND lease_id=$4 AND response_index=$5',[...scope,JSON.stringify(options.reviewContext())]);
   });

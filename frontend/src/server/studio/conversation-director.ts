@@ -1,3 +1,4 @@
+import {MILO_ASTRA,MILO_LAUNCH_VERSION} from '@/lib/studio/assistance-contract';
 import { isVisualGuideSelection } from '@/lib/video-image-intent';
 import {offerCompatibleEdit,recoverPortraitEdit,unavailableEditSource} from './conversation-edit-recovery';
 import {STUDIO_CHARACTER_AUTHORING_DIRECTOR_TOOLS} from '@/lib/studio/conversation-character-authoring-contract';
@@ -162,7 +163,7 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
     const create = options.createResponse ?? ((params: ResponseCreateParamsNonStreaming, extended: boolean) => {
       const timeout = options.taskExecution ? Math.max(1000, Math.min(120000, options.taskExecution.deadlineAt.getTime() - Date.now() - 5000)) : 65000;
       const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, maxRetries: 0, timeout });
-      return receiveStudioResponse(client, params, extended || (writingLongPrompts && params.model === 'gpt-6.1-sol'), timeout);
+      return receiveStudioResponse(client, params, extended || (writingLongPrompts && (params.model === 'gpt-6.1-sol'||params.model===MILO_ASTRA)), timeout);
     });
     const writingLongPrompts = !!options.taskExecution?.profile.targetInputTokens && studioLongPromptDraft(context.message);
     const recentTurns = context.history.slice(-(options.taskExecution?.profile.historyTurns ?? 8));
@@ -223,30 +224,36 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
         .filter(tool=>!selectedFilmPlan||tool.action!=='pricing.compare');
       // A final comparison renders its own reply; other reads need another Response.
       // Older checkpointed reads remain recoverable during paid-response replay.
-      const tools = failedFilmComparison ? availableTools.filter(tool=>tool.action==='pricing.compare') : (needsFilmComparison || needsEditComparison) ? availableTools.filter(tool=>tool.action==='pricing.compare') : correctionAction
+      const draftingOnly=writingLongPrompts && options.runtimePolicy?.version===MILO_LAUNCH_VERSION
+        && !failedFilmComparison && !needsFilmComparison && !needsEditComparison && !correctionAction && !selectedFilmPlan;
+      const tools = draftingOnly ? availableTools.filter(tool=>index<maxResponses-1 &&
+        ['model.details','project.recall','catalog.read','analysis.read','media.read','timeline.read'].includes(tool.action))
+        : failedFilmComparison ? availableTools.filter(tool=>tool.action==='pricing.compare') : (needsFilmComparison || needsEditComparison) ? availableTools.filter(tool=>tool.action==='pricing.compare') : correctionAction
         ? availableTools.filter(tool => tool.action === correctionAction)
         : index === maxResponses-1 ? availableTools.filter(tool => tool.action.endsWith('.prepare') || tool.action === 'timeline.edit' || tool.action === 'quote.discard' || tool.action === 'pricing.compare')
         : index === Math.max(0,maxResponses-2) ? availableTools.filter(tool => tool.action !== 'project.remember') : availableTools;
       const model=options.modelForNextCall?.()??options.model??'gpt-6.1-sol';
-      const effort=options.taskExecution?.profile.explicitLiteChoice&&model==='gpt-6-luna'?'high':options.taskExecution?(model==='gpt-6.1-sol'&&options.taskExecution.profile.reasoning==='high'&&lastResult?.action==='catalog.read'?'medium':options.taskExecution.profile.reasoning):options.runtimePolicy?.reasoning??(model==='gpt-6-luna'?'high':'medium');
+      const launch=options.runtimePolicy?.version===MILO_LAUNCH_VERSION&&model===options.model?options.runtimePolicy:undefined;
+      const provider=launch?.provider??model;
+      const effort=launch?launch.reasoning:options.taskExecution?.profile.explicitLiteChoice&&model==='gpt-6-luna'?'high':options.taskExecution?(model==='gpt-6.1-sol'&&options.taskExecution.profile.reasoning==='high'&&lastResult?.action==='catalog.read'?'medium':options.taskExecution.profile.reasoning):options.runtimePolicy?.reasoning??(model==='gpt-6-luna'?'high':'medium');
       const params: ResponseCreateParamsNonStreaming = {
-        model, service_tier: 'default', store: false, reasoning: studioReasoning(writingLongPrompts && model === 'gpt-6.1-sol' && effort === 'xhigh' ? 'medium' : effort), max_output_tokens: options.taskExecution?.profile.maxOutputTokens??options.runtimePolicy?.maxOutputTokens??2200,
+        model:provider, service_tier: 'default', store: false, reasoning: studioReasoning(writingLongPrompts && model === 'gpt-6.1-sol' && effort === 'xhigh' ? 'medium' : effort), max_output_tokens: Math.min(options.taskExecution?.profile.maxOutputTokens??Infinity,launch?.maxOutputTokens??options.taskExecution?.profile.maxOutputTokens??options.runtimePolicy?.maxOutputTokens??2200),
         include: ['reasoning.encrypted_content'],
         parallel_tool_calls: false,
-        tool_choice: (needsFilmComparison || needsEditComparison)?{type:'function',name:'pricing_compare'}:'auto',
-        instructions: buildStudioDirectorInstructions({...options,characterEnabled,taskEnabled:!!options.taskExecution})
+        tool_choice: !tools.length?'none':(needsFilmComparison || needsEditComparison)?{type:'function',name:'pricing_compare'}:'auto',
+        instructions: buildStudioDirectorInstructions({...options,launch:!!launch,characterEnabled,taskEnabled:!!options.taskExecution})
           + `\n\nResponse ${index + 1} of ${maxResponses}: ${maxResponses - index} Responses remain, including this one. Open-model/alternative-price work starts with pricing_compare. Keep selected models; planning alone never authorizes preparation.`
           + (writingLongPrompts?'\nFor this text-only drafting request, write the requested prompts directly. Distribute the available reply across all requested prompts and finish the last one.':'')
           + (needsEditComparison?'\n\nCompare executable edits of the attached source with pricing_compare (video, v2v, source role). Preserve explicit models, framing, duration and sound requirements. Leave unspecified output settings to the catalog; the measured input duration is not a requested output setting.':'')
           + (selectedFilmPlan?'\n\nThe client selected the last offered film variant. Continue that choice; do not offer or compare the same menu again. Preserve its model, component durations and explicit settings. Inspect only missing capabilities, then prepare the first unfinished requested component as a fresh exact quote. Use the complete earlier brief and retain the remaining film plan; one component quote is not the whole film. If essential direction is missing, ask one question. Never treat the historical total as the new quote price or confirm a purchase.':'')
           + (filmDuration?`\n\nThe requested complete film is ${filmDuration} seconds. First compare with filmDurationSec=${filmDuration}, surface video and t2v/i2v/ref2v as appropriate. Preserve explicitly selected models via candidateModelIds and all requested settings/references. Omit durationSec from settings unless the client explicitly set a component length; do not guess one. This call returns several fully priced cut plans; do not prepare the opening clip before the client chooses.`:'' )
-          + (index === maxResponses-1
+          + (draftingOnly?'\nDraft only. Read missing context if needed and available. Never prepare, edit, save, or quote in this response.':index === maxResponses-1
           ? '\n\nThis is the last Response available for this message. '+(!correctionAction?'pricing_compare can still return a terminal server estimate without another Response. ':'')+'Otherwise answer from known facts or finish requested preparation/edit/cancellation. No other reads/memory; explain missing verification, never prepare advice-only work.'
           : index === Math.max(0,maxResponses-2) ? '\n\nNo optional memory now. Read only needed facts. Finish planning/cost advice; prepare only requested creation/quotes when facts suffice, leaving one input correction.' : '')
           + (failedFilmComparison?'\n\nThe film price comparison failed before creating any quote. Make at most one changed comparison using the returned capability facts, or explain the missing decision in the client language. Keep every user constraint; correct tool modes/roles only when their meaning is unchanged. Never repeat the same failed configuration or ask the client to interpret tool errors. No preparation during this correction.':'')
           + (correctionAction ? '\n\nPreparation failed before quote creation. This is its single correction attempt: correct that selection from known facts or explain missing input. No repeated success, operation change or invented quote.' : '')
           + (isStudioComparisonMismatch(lastResult)?'\n\nWhole-film duration failed as one clip. One changed supported component comparison is allowed using returned mode facts; consider longer clips for continuity. Preserve total duration/framing/sound. Explain planning estimates without preparing; only requested creation may prepare/assemble.':''),
-        input:model==='gpt-6-luna'?lunaInput():input,
+        input:provider==='gpt-6-luna'?lunaInput():input,
         tools: tools.map(tool => ({type: 'function' as const, name: tool.name, description: tool.description, strict: true,
           parameters: {type: 'object', additionalProperties: false, properties: studioToolReferenceProperties(tool.name,tool.properties,context.references), required: Object.keys(tool.properties)}})),
         text: {format: {type: 'json_schema', name: 'studio_reply', strict: true, schema: {
@@ -308,6 +315,8 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
       }
       if (calls.length !== 1) throw new AgentApiError('PARAMETER_INVALID', 'Studio must finish this message before another action.');
       const call = calls[0];
+      if(freshResponse&&draftingOnly&&!tools.some(tool=>tool.name===call.name))
+        throw new AgentApiError('PARAMETER_INVALID','The current request only authorizes writing.');
       let action: StudioActionRequest;
       try { action = actionFromTool(call.name, JSON.parse(call.arguments)); }
       catch { throw new AgentApiError('PARAMETER_INVALID', 'Studio requested an unavailable or invalid action.'); }

@@ -4,8 +4,11 @@ import type { ReviewProjection } from '@/server/assistant-review/context';
 const identity = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/);
 export const reviewIssues = ['context', 'references', 'model_guidance', 'settings', 'quality', 'tool_failure', 'latency', 'cost', 'other'] as const;
 export const assistantReviewSource = z.enum(['composer', 'studio', 'mcp']);
+export const miloRanges = ['7d', '30d', '90d'] as const;
+export type MiloRange = typeof miloRanges[number];
 export const assistantReviewScope = z.object({ source: assistantReviewSource, userId: identity, scopeId: identity, requestId: z.string().uuid() }).strict();
 export const assistantReviewFilter = z.object({
+  miloRange: z.enum(miloRanges).optional(),
   source: assistantReviewSource.default('composer'), userId: identity.optional(), scopeId: identity.optional(),
   mediaModel: identity.optional(), state: identity.optional(),
   verdict: z.enum(['unreviewed', 'useful', 'needs_work']).optional(), issue: z.enum(reviewIssues).optional(),

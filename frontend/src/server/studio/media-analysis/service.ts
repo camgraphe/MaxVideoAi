@@ -4,10 +4,10 @@ import {AgentApiError} from '@/server/agent-api/errors';
 import {requireGenerationActor,type StudioGenerationActor} from '@/server/agent-api/generation-actor';
 import {stableJson} from '@/server/agent-api/generation-normalization';
 import {studioAnalysisPrepareSchema,studioAnalysisConfirmSchema,studioAnalysisKind,STUDIO_ANALYSIS_LIMITS,type StudioPreparedAnalysis} from '@/lib/studio/media-analysis-contract';
-import {isStudioCreditTariff} from '@/lib/studio/assistance-contract';
 import {getActiveAccountRestrictionInExecutor} from '@/server/fraud-cleanup/restrictions';
 import {studioAssistancePolicy,type StudioAssistancePolicy} from '../assistance-policy';
-import {lockAccount,campaignRemaining} from '../assistance-ledger';
+import {lockAccount,campaignRemaining,paidEnabled} from '../assistance-ledger';
+import {checkLaunchMedia} from '../milo-launch';
 import {ensureStudioMonthlyCredits,planStudioCreditReservation,reserveStudioCredits} from '../assistance-credit-ledger';
 import {quoteStudioAnalysis,studioAnalysisPolicy,type StudioAnalysisPolicy} from './policy';
 import {analysisSourceFingerprint} from './source';
@@ -35,7 +35,7 @@ function createAnalysisService(actor:AnalysisScope,dependencies:AnalysisDependen
     const current=enabled();
     if(!current[kind])throw new AgentApiError('ENGINE_UNAVAILABLE','The requested analysis profile has not been qualified.');
     await assertAnalysisScope({query},actor);
-    const selected=(await query<{selected_model:string}>('SELECT selected_model FROM studio_assistance_accounts WHERE user_id=$1',[actor.userId]))[0]?.selected_model??(parts.sessionId?'gpt-6-luna':'gpt-6.1-sol');
+    const selected=(await query<{selected_model:string}>('SELECT selected_model FROM studio_assistance_accounts WHERE user_id=$1',[actor.userId]))[0]?.selected_model??(assistance.launch?'gpt-6.1-terra':parts.sessionId?'gpt-6-luna':'gpt-6.1-sol');
     if(parts.sessionId&&!sponsored&&selected==='gpt-6-luna')throw new AgentApiError('ENGINE_UNAVAILABLE','Choose Standard or Max to analyse video or audio.');
     const model=selected==='gpt-6.1-terra'||(sponsored&&selected==='gpt-6-luna')?'gpt-6.1-terra' as const:'gpt-6.1-sol' as const;
     return {current,model};
@@ -68,6 +68,7 @@ function createAnalysisService(actor:AnalysisScope,dependencies:AnalysisDependen
           if(await getActiveAccountRestrictionInExecutor(actor.userId,tx))throw new AgentApiError('ACCOUNT_RESTRICTED','This account is temporarily restricted.');
           const currentSource=await resolveAnalysisSource(actor,request,tx,true);
           if(analysisSourceFingerprint(currentSource)!==fingerprint)throw new AgentApiError('REFERENCE_INVALID','The selected source changed before analysis.');
+          await checkLaunchMedia(tx,assistance.launch,price.reservedSupplierNanoUsd);
           await reserveStudioAnalysisPilot(tx,quote.analysisId,actor.userId,price.reservedSupplierNanoUsd);
           await tx.query("UPDATE studio_media_analysis_runs SET state='queued',confirmed_at=clock_timestamp() WHERE id=$1",[quote.analysisId]);
         }
@@ -94,8 +95,9 @@ function createAnalysisService(actor:AnalysisScope,dependencies:AnalysisDependen
         if((await readStudioAnalysisExposure(tx,actor.userId)).unresolved)throw new AgentApiError('SPENDING_LIMIT_EXCEEDED','Recover unresolved analysis usage before starting another analysis.');
         const chat=await tx.query(`SELECT id FROM studio_assistance_calls c WHERE user_id=$1 AND state<>'settled' AND NOT EXISTS(SELECT 1 FROM studio_assistance_resolutions w WHERE w.call_id=c.id AND w.action='waive_unknown')`,[actor.userId]);
         if(chat.length)throw new AgentApiError('SPENDING_LIMIT_EXCEEDED','Finish or recover the current Studio message first.');
-        await ensureStudioMonthlyCredits(tx,actor.userId);
-        const plan=await planStudioCreditReservation(tx,actor.userId,run.quote_json.maxCredits/10,Number(run.reserved_supplier_nano_usd),account.paid_enabled&&isStudioCreditTariff(account.tariff_version??''));
+        await checkLaunchMedia(tx,assistance.launch,Number(run.reserved_supplier_nano_usd));
+        await ensureStudioMonthlyCredits(tx,actor.userId,!!assistance.launch);
+        const plan=await planStudioCreditReservation(tx,actor.userId,run.quote_json.maxCredits/10,Number(run.reserved_supplier_nano_usd),paidEnabled(account,assistance));
         if(!plan)throw new AgentApiError('SPENDING_LIMIT_EXCEEDED','This analysis exceeds your available Milo credits. Purchased credits remain paused unless you resume them.');
         if(plan.sponsoredNanoUsd>await campaignRemaining(tx,assistance))throw new AgentApiError('SPENDING_LIMIT_EXCEEDED','Included Studio analysis is temporarily unavailable.');
         await reserveStudioCredits(tx,run.id,plan,'analysis');

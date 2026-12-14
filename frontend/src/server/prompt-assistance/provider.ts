@@ -1,3 +1,4 @@
+import {MILO_LAUNCH_VERSION} from '@/lib/studio/assistance-contract';
 import {PROMPT_REQUEST_BUDGET_MS} from './worker-policy';
 import OpenAI from 'openai';
 import {studioReasoning} from '../studio/assistance-reasoning';
@@ -29,15 +30,16 @@ Reference perception is explicit per item. Images marked provided accompany this
 For your conversational reply, honor the most recent applicable explicit instruction about reply language, including an ongoing preference available in the conversation context. Otherwise use the language of the user's current own instruction, not the language of quoted or supplied material, the editor, or requested script/lyrics. If unclear, keep the established conversation language; use locale only as a fallback. Choose replacement-text language separately under the rules below. Write visual generation instructions in English by default, for both new prompts and revisions, even when the request or the old draft is in another language. Preserve exact dialogue, captions, signage, names and other literal text in the language requested; do not translate these unless asked. For audio, spoken scripts and lyrics stay in the requested speech or song language; descriptive music, sound effect and ambience directions default to English. An explicit request for another generation-instruction language may be honored if the selected model supports it; if its reviewed guidance documents English-only prompts, keep instructions in English and briefly explain why in reply. Never automatically translate or apply anything to the manual editor. For kind: replacement return a short reply and the complete proposed text within the supplied target maxChars. For kind: conversation return the complete answer in reply (up to ${PROMPT_ASSISTANCE_TEXT_MAX_CHARS} characters) and text: null, including when asking a question. No markdown fences around replacement text. If the request requires a settings change, explain it in reply; the user must use the visible controls. Costs come from the app, never invent prices.`;
 export function promptResponseParams(row:PromptRequestRow,context:PerceivedContext,history:Array<{role:'user'|'assistant';content:string}>,media:ResponseInputContent[]=[]):ResponseCreateParamsNonStreaming {
   const mobile = (row.context_json as {clientSurface?:string} | null)?.clientSurface === 'mobile';
+  const launch=row.runtime_policy?.version===MILO_LAUNCH_VERSION?row.runtime_policy:null;
   const currentInput=JSON.stringify({
     referencePicker: row.input_json.referencePicker,
-    modelContext:context,
+    modelContext:launch?{...context,settings:undefined}:context,
     currentDraft:{target:row.input_json.draft.target,text:row.input_json.draft.text,settings:context.settings,readOnlyText:row.input_json.draft.readOnlyText},
-    activeSuggestion:row.input_json.activeSuggestion,
+    activeSuggestion:launch && row.input_json.activeSuggestion===row.input_json.draft.text ? undefined : row.input_json.activeSuggestion,
     message:row.input_json.message,locale:row.input_json.locale,
   });
-  return {model:row.model,service_tier:'default',store:false,max_output_tokens:row.runtime_policy?.maxOutputTokens??2200,reasoning:studioReasoning(row.runtime_policy?.reasoning??(row.model==='gpt-6-luna'?'high':'medium')),truncation:'disabled',
-    instructions: `${instructions}\n\n${promptAssistanceAppGuide(context.surface, mobile ? 'mobile' : 'web')}`,
+  return {model:launch?.provider??row.model,service_tier:'default',store:false,max_output_tokens:row.runtime_policy?.maxOutputTokens??2200,reasoning:studioReasoning(row.runtime_policy?.reasoning??(row.model==='gpt-6-luna'?'high':'medium')),truncation:'disabled',
+    instructions: `${instructions}\n\nUse the currentDraft settings as the authoritative configuration. Lead with the result. Change only what was asked. Map each reference label to its role, separate locked features from motion and never describe unseen footage.\n\n${promptAssistanceAppGuide(context.surface, mobile ? 'mobile' : 'web')}`,
     input:[...history,{role:'user',content:media.length?[{type:'input_text',text:currentInput},...media]:currentInput}],
     text:{format:promptReplyTextFormat},
   };

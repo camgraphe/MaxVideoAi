@@ -102,9 +102,9 @@ async function readAllowance(userId: string): Promise<StudioAllowance | null> {
   if (!status.enabled || !status.canContinue || status.unresolvedCalls || !status.credits) return null;
   const level = miloLevelForModel(status.selectedModel);
   const remaining = status.credits.included.remaining + (status.paid.enabled ? status.credits.purchased.remaining : 0);
-  if (level === 'lite' ? !status.sponsoredAvailable : remaining <= 0) return null;
+  if (level === 'lite' ? !status.sponsoredAvailable : remaining <= 0 && !status.launch?.giftAvailable) return null;
   return {
-    ...(level !== 'lite' && remaining <= status.credits.included.total / 10 ? { lowCreditsRemaining: remaining } : {}),
+    ...(level !== 'lite' && remaining > 0 && remaining <= status.credits.included.total / 10 ? { lowCreditsRemaining: remaining } : {}),
     model: status.selectedModel,
     label: MILO_LEVELS[level].label,
     revision: status.revision,

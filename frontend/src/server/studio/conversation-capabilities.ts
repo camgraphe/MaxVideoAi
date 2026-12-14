@@ -1,4 +1,6 @@
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { getPickerRecommendations } from '@/lib/model-picker-policy';
+import { currentVideoWorkflowPreferenceRank } from '@/lib/video-workflow-review';
 import {STUDIO_CONVERSATION_MAX_ATTACHMENTS} from '@/lib/studio/conversation-creation-contract';
 import {getRuntimeModelById} from '@/config/model-runtime';
 import type {StudioCapabilityDetails,StudioImageCapability} from '@/lib/studio/conversation-action-contract';
@@ -41,6 +43,30 @@ export function studioVisualCapabilitySummary(candidate: AgentPublicGenerationEn
     ...(customImageSize===undefined ? {} : {customImageSize}),
     bestFor: getAgentModelGuidance(candidate.engine.id)?.bestFor ?? [],editorialGuidance: getAgentModelEditorialSummary(candidate.engine.id)};
 }
+/** Rank only certified modes returned by this session. Keep legacy IDs usable for explicit requests. */
+export function studioVisualCatalog(candidates: AgentPublicGenerationEngine[]): StudioImageCapability[] {
+  const rows = candidates.map(studioVisualCapabilitySummary);
+  const byId = new Map(rows.map(row => [row.modelId, row]));
+  for (const mode of ['t2i', 'i2i', 't2v', 'i2v', 'fl2v', 'ref2v', 'v2v'] as const) {
+    const active = candidates.filter(candidate => {
+      const row = byId.get(candidate.engine.id);
+      return row?.lifecycle === 'current' && row.modes.includes(mode) && row.editorialGuidance?.level !== 'on_request';
+    });
+    if (!active.length) continue;
+    const picks = getPickerRecommendations(active.map(c => c.engine), mode).flatMap(group => group.ids);
+    const edits = mode === 'v2v' ? active.map(c => c.engine.id)
+      .filter(id => Number.isFinite(currentVideoWorkflowPreferenceRank(id, mode)))
+      .sort((a, b) => currentVideoWorkflowPreferenceRank(a, mode) - currentVideoWorkflowPreferenceRank(b, mode)) : [];
+    const ordered = [...new Set([...edits, ...picks])];
+    ordered.forEach((id, index) => {
+      const row = byId.get(id);
+      if (row) row.priorityByMode = { ...row.priorityByMode, [mode]: index + 1 };
+    });
+  }
+  const first = (row: StudioImageCapability) => row.priorityByMode?.t2v ?? row.priorityByMode?.t2i ?? Infinity;
+  return rows.sort((a,b) => Number(b.lifecycle === 'current') - Number(a.lifecycle === 'current') || first(a) - first(b));
+}
+
 export function studioAudioCapabilityDetails(capabilities: ReturnType<typeof listAudioCapabilities>,modelId: string): StudioCapabilityDetails | null {
   const modes=capabilities.modes.filter(mode => mode.engineId === modelId && mode.variants.some(variant=>variant.available));
   if (!modes.length) return null;

@@ -34,6 +34,7 @@ test('guidance exposes exactly the reviewed engine records without pricing data'
   assert.deepEqual(reviewed.map((entry) => entry.engineId).sort(), [
     'flux-3',
     'flux-3-draft',
+    'flux-3-max',
     'gemini-omni-flash',
     'gpt-image-2',
     'gpt-image-2-5-flare',
@@ -41,7 +42,11 @@ test('guidance exposes exactly the reviewed engine records without pricing data'
     'gpt-image-2-6-sunburst',
     'grok-imagine-video-1-5',
     'happy-horse-1-1',
+    'happywan',
+    'happywan-prime',
+    'kling-image-v4',
     'kling-o3-pro',
+    'kling-v4',
     'kling-v4-flash',
     'ltx-2-5-fast',
     'ltx-2-5-pro',
@@ -52,6 +57,8 @@ test('guidance exposes exactly the reviewed engine records without pricing data'
     'seedance-2-0-mini',
     'seedance-2-5',
     'seedance-2-5-flash',
+    'seedream',
+    'seedream-5-5',
     'wan-3',
     'wan-3-prime',
   ]);

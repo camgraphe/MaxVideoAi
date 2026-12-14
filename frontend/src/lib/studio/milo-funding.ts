@@ -14,7 +14,7 @@ export function needsMiloCredits(status:StudioAssistanceStatus|null, action?:Ass
   if(!status?.enabled || status.selectedModel==='gpt-6-luna' || status.unresolvedCalls)return false;
   if (isMiloFundingRejection(action)) return true;
   const available = availableMiloCredits(status);
-  if (available !== null) return available <= 0;
+  if (available !== null) return available <= 0 && !status.launch?.giftAvailable;
   return ['included_exhausted','paid_budget_exhausted'].includes(status.blockedReason??'');
 }
 export function canUseMiloLite(status:StudioAssistanceStatus|null) {

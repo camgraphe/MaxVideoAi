@@ -1,4 +1,5 @@
 import { currentVideoWorkflowPreferenceRank, videoWorkflowPreference } from '@/lib/video-workflow-review';
+import { currentWorkspaceOrder } from '@/lib/model-picker-policy';
 import { HAPPYWAN_ENGINE_IDS, isHappyWanEngineId } from '@/lib/happywan';
 import {
   listAgentModelCandidates,
@@ -202,10 +203,19 @@ export async function recommendAgentModels(
   const workflowMode = hasCostIntent ? undefined : input.mode;
   const preferDefaultVideoModels = !hasCostIntent && !input.useCase && priorities.length === 0 &&
     input.mode !== 'v2v' && candidates.every(({ model }) => model.surface === 'video');
+  // Use the workspace order for open briefs only, after runtime, mode and hard filters.
+  // Never infer a price from a category or use a creation order to rank edits.
+  const openMode = input.mode ?? (input.surface === 'image' ? 't2i' : input.surface === 'video' ? 't2v' : undefined);
+  const preferred = !hasCostIntent && !input.useCase && !priorities.length && openMode && openMode !== 'v2v'
+    ? currentWorkspaceOrder(new Set(candidates.filter(({ model }) => model.modes.includes(openMode)).map(({ model }) => model.id)), openMode)
+    : [];
+  const workspaceOrder = new Map(preferred.map((id, index) => [id, index]));
   const rankedCandidates = candidates
     .map((candidate) => ({
       candidate,
       editorial: getAgentModelEditorialGuidance(candidate.model.id),
+      workspaceRank: workspaceOrder.get(candidate.model.id) ?? Infinity,
+      useCaseMatch: Boolean(input.useCase && getAgentModelGuidance(candidate.model.id)?.bestFor.includes(input.useCase)),
       score: scoreCandidate(candidate, rankedPriorities, maximumDurationSec),
       workflowRank: currentVideoWorkflowPreferenceRank(candidate.model.id, workflowMode),
       defaultVideoRank: preferDefaultVideoModels && isHappyWanEngineId(candidate.model.id)
@@ -216,9 +226,10 @@ export async function recommendAgentModels(
       Number(preferredModelIds.has(b.candidate.model.id)) - Number(preferredModelIds.has(a.candidate.model.id)) ||
       b.score - a.score ||
       a.workflowRank - b.workflowRank ||
+      a.workspaceRank - b.workspaceRank ||
       a.defaultVideoRank - b.defaultVideoRank ||
+      Number(b.useCaseMatch) - Number(a.useCaseMatch) ||
       editorialPreference(b.editorial) - editorialPreference(a.editorial) ||
-      Number(Boolean(input.useCase && getAgentModelGuidance(b.candidate.model.id)?.bestFor.includes(input.useCase))) - Number(Boolean(input.useCase && getAgentModelGuidance(a.candidate.model.id)?.bestFor.includes(input.useCase))) ||
       reviewedFitDiscoveryRank(a.candidate, input) - reviewedFitDiscoveryRank(b.candidate, input) ||
       a.candidate.model.id.localeCompare(b.candidate.model.id)
     );
