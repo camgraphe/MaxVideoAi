@@ -145,6 +145,9 @@ test('mobile chat keeps reading space, references and navigation without changin
     await expect(launch).toBeInViewport();
     await page.getByRole('button',{name:'Max',exact:true}).click();
     await expect(page.getByRole('button',{name:'Continue with Max',exact:true})).toBeInViewport();
+    await expect(page.getByText('Purchased balance',{exact:true})).toHaveCount(0);
+    await expect(page.getByText('Add credits',{exact:true})).toBeInViewport();
+    await expect(page.getByRole('button',{name:'Buy $2 Milo pack',exact:true})).toBeHidden();
     await page.screenshot({path:join(evidence,browserName+'-max.png')});
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button',{name:'Milo settings and credits',exact:true})).toBeFocused();

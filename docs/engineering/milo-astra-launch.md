@@ -51,7 +51,12 @@ automatically imported and no new mobile purchase action is exposed.
 
 Studio's catalog derives priorityByMode from the available, certified modes and
 the reviewed picker and Modify orders. Exact selections and references win.
-Use the same order when pricing, then select the lowest verified price within
+For open recommendations, MCP considers the current workspace quality and
+balanced groups for eligible IDs. An explicit task match wins over a general
+editorial label. Modify has its separate reviewed order. A cost request still
+goes to live budgeting. The host chooses its own assistant and keeps its
+existing permissions, schemas and generation confirmation rules.
+Use the workspace order when pricing, then select the lowest verified price within
 each model. Do not copy model lists into permanent instructions. Open direct
 video preparations test native preview tiers against canonical settings and
 constraints. Preserve explicit resolutions, operations, shot plans, source edits,

@@ -228,7 +228,18 @@ for(const engine of [chromium,webkit])test(`Milo launch journey · references, f
     await settings.click();
     const dialog=page.getByRole('dialog');await expect(dialog.locator('[data-milo-launch]')).toContainText('250');
     await expect(dialog.locator('[data-milo-launch]')).toContainText('Astra');
+    await expect(dialog.getByText('Solde acheté',{exact:true})).toHaveCount(0);
+    const add=dialog.getByText('Ajouter des crédits',{exact:true});
+    const buy=dialog.getByRole('button',{name:'Acheter le pack Milo à $2',exact:true});
+    await expect(add).toBeVisible();
+    await expect(buy).toBeHidden();
     await screenshot('credits');
+    await add.click();
+    await expect(buy).toBeVisible();
+    await buy.click();
+    await expect(dialog.getByRole('button',{name:'Confirmer l’achat · $2',exact:true})).toBeVisible();
+    await dialog.getByRole('button',{name:'Retour à l’assistance',exact:true}).click();
+    await expect(dialog.locator('[data-milo-launch]')).toBeVisible();
     assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await page.keyboard.press('Escape');
     await expect(message).toHaveValue(brief);
