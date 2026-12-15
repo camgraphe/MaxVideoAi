@@ -106,6 +106,7 @@ const readerCss = String.raw`
 .video-reader-prompt{padding:16px;border:1px solid var(--line);border-radius:12px;background:#1d201f}.video-reader-promptHeading{display:flex;flex-wrap:wrap;overflow-wrap:anywhere;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}.video-reader-promptHeading :is(h2,h3),.video-reader-references :is(h2,h3){font-size:14px;font-weight:600}
 .video-reader-copyButton{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;flex-shrink:0;border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:11px!important;background:var(--panel);color:var(--ink)}.video-reader-copyButton:hover{border-color:var(--gold)}
 .video-reader-promptGuide{margin-top:8px;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+.video-reader-dialog .video-reader-promptGuide[open]{background:transparent}
 .video-reader-promptGuide summary{cursor:pointer;line-height:1.55;padding:12px 0 6px;min-height:44px;font-weight:550;color:var(--ink)}
 .video-reader-promptGuide summary::marker{color:var(--gold)}
 .video-reader-promptGuide p{color:var(--muted);line-height:1.7;margin:4px 0}

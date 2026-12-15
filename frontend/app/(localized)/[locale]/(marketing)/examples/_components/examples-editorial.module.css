@@ -36,6 +36,12 @@
 .pricingCallout strong{color:var(--text-primary);font-size:14px}
 .guidanceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .guidanceItem{--guide-accent:#96572f;--guide-tint:#f2e6d8;position:relative;min-width:0;overflow:hidden;padding:18px 20px 21px;border:1px solid #ded6cb;border-radius:16px;background:radial-gradient(circle at 100% 0%,var(--guide-tint),transparent 46%),#fffdfa;box-shadow:0 4px 16px #3b302109}
+.guidanceItem .guidanceDetails[open]{background:transparent}
+.guidanceDetails{margin-top:8px;border-top:1px solid var(--hairline)}
+.guidanceDetails summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;list-style:none;cursor:pointer;font-size:14px;font-weight:550;color:var(--text-primary)}
+.guidanceDetails summary::-webkit-details-marker{display:none}
+.guidanceDetails summary span{font-size:21px;font-weight:400;line-height:1}
+.guidanceDetails[open] summary span{transform:rotate(45deg)}
 .filmPrompts{list-style:none;padding:0;margin:12px 0 0}
 .filmPrompts li+li{border-top:1px solid var(--hairline)}
 .collection .filmPrompts .textAction,.filmPrompts .textAction{min-height:44px;padding-block:6px;line-height:1.45;overflow-wrap:anywhere}

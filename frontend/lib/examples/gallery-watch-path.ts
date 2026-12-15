@@ -14,6 +14,11 @@ const gallerySlugs = new Map([
   ['job_bb6af195-6e1b-4f48-a138-ae28662aba79', 'seedance-2-0-fast-product-ad-example-hyper-dynamic-cinematic-action-sequence-bb6af195'],
   ['job_452f05f2-ec3e-4660-9f68-888ca89f86cf', 'seedance-2-0-fast-ecommerce-product-ad-example-storyboard-to-video-452f05f2'],
   ['mbp_7e060bdfd40bf06483e586b69a6597f9e005e1616a03926c482b6da1b244bd6e', 'salt-seedance-2-5-flash'],
+  ['job_ca709075-e1a2-46a3-88b3-672ffd94443d', 'wan-3-prime-ai-match-cut-transitions'],
+  ['job_ff871126-fd52-430d-af68-aa75b2c3bd0a', 'wan-3-city-instrument-ai-music-video'],
+  ['job_external_fal_fa631c836a5a7905ab77206bc87be7f16721d99e', 'kling-4-2d-animation-nilo-drum'],
+  ['job_external_fal_7ba203855713484c19652a8a3ef9412b6eac98fe', 'kling-4-character-reference-the-next-one'],
+  ['cf38a49a-e3fe-4f41-981c-cea5f8408d61', 'grok-imagine-video-1-5-outdoor-cinema'],
 ]);
 
 export function galleryWatchPath(id: string) {

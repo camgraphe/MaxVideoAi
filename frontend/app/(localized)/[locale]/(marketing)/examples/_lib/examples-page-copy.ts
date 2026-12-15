@@ -26,6 +26,24 @@ export function getExamplesEditorialSections(
   }));
 }
 
+const guidanceLabels = {
+  en: ['Prompt tips by mode', 'Model limits', 'Comparing quotes'],
+  fr: ['Conseils par mode', 'Limites du modèle', 'Comparer les devis'],
+  es: ['Consejos por modo', 'Límites del modelo', 'Comparar presupuestos'],
+};
+
+// Keep the complete advice in the server HTML. Only the long guides in these
+// galleries need a disclosure. A version such as "Kling 3.0" stays intact.
+export function getGalleryGuidance(family: string | null, locale: AppLocale, index: number, body: string) {
+  const label = guidanceLabels[locale][index];
+  if (!label || (family !== 'kling' && family !== 'grok') || body.length <= 350) {
+    return { lead: body };
+  }
+  const split = body.indexOf('. ');
+  if (split < 0) return { lead: body };
+  return { lead: body.slice(0, split + 1), label, more: body.slice(split + 2) };
+}
+
 export function getExamplesBrowseByModelLabel(locale: AppLocale) {
   return locale === 'fr' ? 'Parcourir par marque' : locale === 'es' ? 'Explorar por modelo' : 'Browse by brand';
 }

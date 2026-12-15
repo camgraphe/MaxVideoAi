@@ -32,6 +32,26 @@ const rally: Film = {
   family: 'seedance', slug: 'salt-seedance-2-5-flash',
   text: { en: 'Seedance 2.5 Flash prompt · desert rally', fr: 'Prompt Seedance 2.5 Flash · rallye dans le désert', es: 'Prompt de Seedance 2.5 Flash · rally en el desierto' },
 };
+const matchCuts: Film = {
+  family: 'wan', slug: 'wan-3-prime-ai-match-cut-transitions',
+  text: { en: 'Wan 3 Prime prompt · match cuts', fr: 'Prompt Wan 3 Prime · raccords visuels', es: 'Prompt de Wan 3 Prime · cortes por similitud' },
+};
+const musicVideo: Film = {
+  family: 'wan', slug: 'wan-3-city-instrument-ai-music-video',
+  text: { en: 'Wan 3 prompt · a city as an instrument', fr: 'Prompt Wan 3 · la ville en musique', es: 'Prompt de Wan 3 · la ciudad como instrumento' },
+};
+const animation: Film = {
+  family: 'kling', slug: 'kling-4-2d-animation-nilo-drum',
+  text: { en: 'Kling 4.0 prompt · 2D animation', fr: 'Prompt Kling 4.0 · animation 2D', es: 'Prompt de Kling 4.0 · animación 2D' },
+};
+const references: Film = {
+  family: 'kling', slug: 'kling-4-character-reference-the-next-one',
+  text: { en: 'Kling 4.0 prompt · two character references', fr: 'Prompt Kling 4.0 · deux personnages de référence', es: 'Prompt de Kling 4.0 · dos personajes de referencia' },
+};
+const outdoorCinema: Film = {
+  family: 'grok', slug: 'grok-imagine-video-1-5-outdoor-cinema',
+  text: { en: 'Grok Imagine 1.5 prompt · outdoor cinema', fr: 'Prompt Grok Imagine 1.5 · cinéma en plein air', es: 'Prompt de Grok Imagine 1.5 · cine al aire libre' },
+};
 const serve: Film = {
   family: 'wan', slug: 'wan-3-night-serve',
   text: { en: 'Wan 3 camera prompt · follow a tennis serve', fr: 'Prompt caméra Wan 3 · suivre la balle au service', es: 'Prompt de cámara de Wan 3 · seguir el saque de tenis' },
@@ -40,14 +60,17 @@ const light: Film = {
   family: 'kling', slug: 'kling-4-0-first-light',
   text: { en: 'Kling 4.0 prompt · from neon to daylight', fr: 'Prompt Kling 4.0 · du néon à la lumière du jour', es: 'Prompt de Kling 4.0 · del neón a la luz del día' },
 };
-const films = [longTake, characters, dialogue, frames, flight, ad, rally];
+const films = [
+  longTake, characters, dialogue, frames, flight, ad, rally,
+  matchCuts, musicVideo, animation, references, outdoorCinema,
+];
 const link = (film: Film, locale: AppLocale) => ({ href: '/video/' + film.slug, label: film.text[locale] });
 
 export function promptStudyLinks(locale: AppLocale) {
   return [
-    { ...link(longTake, locale), topic: 'timing' },
-    { ...link(flight, locale), topic: 'camera' },
-    { ...link(dialogue, locale), topic: 'dialogue' },
+    { ...link(longTake, locale), topic: 'timing', model: 'HappyWan' },
+    { ...link(flight, locale), topic: 'camera', model: 'Seedance 2.5' },
+    { ...link(dialogue, locale), topic: 'dialogue', model: 'MAGI-2' },
   ] as const;
 }
 

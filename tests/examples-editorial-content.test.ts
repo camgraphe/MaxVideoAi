@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getFalEngineById } from '../frontend/src/config/falEngines';
 import { getExampleModelLanding } from '../frontend/lib/examples/modelLanding.ts';
-import { buildExamplesNextStepLinks, getExamplesEditorialSections, getExamplesModelPageLabels } from '../frontend/app/(localized)/[locale]/(marketing)/examples/_lib/examples-page-copy.ts';
+import { buildExamplesNextStepLinks, getExamplesEditorialSections, getExamplesModelPageLabels, getGalleryGuidance } from '../frontend/app/(localized)/[locale]/(marketing)/examples/_lib/examples-page-copy.ts';
 
 test('family guidance retains complete authored paragraphs instead of ellipses', () => {
   for (const locale of ['en', 'fr', 'es'] as const) {
@@ -118,5 +118,25 @@ test('LTX examples distinguish recorded audio from voice cloning and match both 
     assert.match(voice.answer, /does not clone|ne permet pas de cloner|no permite clonar/);
     assert.match(landing.sections[1].body, /LTX 2\.3.*60.*720p.*1080p/);
     assert.match(landing.sections[2].body, /length of the source recording|durée de l’enregistrement|duración de la grabación/);
+  }
+});
+
+test('Kling and Grok show a full opening sentence and keep all the guidance available', () => {
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    for (const family of ['kling', 'grok', 'wan', 'seedance']) {
+      const landing = getExampleModelLanding(locale, family);
+      assert.ok(landing);
+      const parts = landing.sections.map(({ body }, i) => {
+        const { lead, label, more } = getGalleryGuidance(family, locale, i, body);
+        assert.equal([lead, more].filter(Boolean).join(' '), body);
+        if (more) {
+          assert.ok(label);
+          assert.match(lead, /\.$/);
+          assert.ok(lead.length < 180);
+        }
+        return more;
+      });
+      assert.equal(parts.filter(Boolean).length, family === 'grok' ? 3 : family === 'kling' ? 2 : 0);
+    }
   }
 });

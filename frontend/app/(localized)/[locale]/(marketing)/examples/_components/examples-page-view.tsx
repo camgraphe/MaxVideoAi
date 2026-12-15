@@ -281,7 +281,10 @@ export function ExamplesPageView({
               <ExamplesSummarySection longDescription={longDescription} />
             ) : null}
 
-            <ExamplesModelLandingCardsSection sections={modelLandingSections}
+            <ExamplesModelLandingCardsSection
+              sections={modelLandingSections}
+              family={selectedEngine}
+              locale={locale}
               promptLinks={sort === 'playlist' ? galleryPromptLinks(selectedEngine, locale, initialExamples) : []} />
 
             <ExamplesNextStepsSection

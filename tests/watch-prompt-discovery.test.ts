@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { watchSearchTitle, hasPromptTitle, watchEditorialAdvice, distinctPromptNote } from '../frontend/lib/seo/watch-prompt';
 import { validateVideoSeoEditorialEntry } from '../frontend/lib/video-seo-editorial-qa';
+import { getExampleModelLanding } from '../frontend/lib/examples/modelLanding';
 import { galleryWatchPath } from '../frontend/lib/examples/gallery-watch-path';
 import { comparisonPromptLinks, galleryPromptLinks, promptStudyLinks } from '../frontend/lib/examples/prompt-films';
 import { readerCopy } from '../frontend/components/examples/example-reader-copy';
@@ -91,5 +92,28 @@ test('localized prompt links stay on canonical watch URLs and do not borrow miss
     }
     assert.deepEqual(comparisonPromptLinks('seedance-2-5', 'magi-2', locale), []);
     assert.equal(comparisonPromptLinks('happywan', 'seedance-2-5', locale)[0].href, film.href);
+  }
+});
+
+test('Wan, Kling and Grok link to the matching films only when their prompts are on this page', () => {
+  const selected = [
+    ['wan', 'job_ca709075-e1a2-46a3-88b3-672ffd94443d', 'wan-3-prime-ai-match-cut-transitions'],
+    ['wan', 'job_ff871126-fd52-430d-af68-aa75b2c3bd0a', 'wan-3-city-instrument-ai-music-video'],
+    ['kling', 'job_external_fal_fa631c836a5a7905ab77206bc87be7f16721d99e', 'kling-4-2d-animation-nilo-drum'],
+    ['kling', 'job_external_fal_7ba203855713484c19652a8a3ef9412b6eac98fe', 'kling-4-character-reference-the-next-one'],
+    ['grok', 'cf38a49a-e3fe-4f41-981c-cea5f8408d61', 'grok-imagine-video-1-5-outdoor-cinema'],
+  ] as const;
+  const cards = selected.map(([, id]) => ({ href: galleryWatchPath(id), sourcePromptExcerpt: 'Scene' }));
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    for (const family of ['wan', 'kling', 'grok']) {
+      assert.match(getExampleModelLanding(locale, family)?.heroTitle ?? '', /prompts/i);
+      const expected = selected.filter(([name]) => name === family).map(([, , slug]) => '/video/' + slug);
+      const links = galleryPromptLinks(family, locale, cards);
+      assert.deepEqual(links.map(link => link.href), expected);
+      assert.ok(links.every(link => /prompt/i.test(link.label)));
+      const withoutFirst = cards.map(card => card.href === expected[0] ? { ...card, sourcePromptExcerpt: ' ' } : card);
+      assert.deepEqual(galleryPromptLinks(family, locale, withoutFirst), links.slice(1));
+      assert.deepEqual(galleryPromptLinks(family, locale, []), []);
+    }
   }
 });
