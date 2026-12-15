@@ -128,7 +128,7 @@ export function PlaylistsManagerToolbar({
           onDescriptionChange={onCreateDescriptionChange}
           onNameChange={(nextName) => {
             onCreateNameChange(nextName);
-            if (!createSlug.trim()) {
+            if (!createSlug.trim() || createSlug === slugify(createName)) {
               onCreateSlugChange(slugify(nextName));
             }
           }}

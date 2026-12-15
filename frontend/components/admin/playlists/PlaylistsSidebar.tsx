@@ -54,14 +54,14 @@ export function PlaylistsSidebar({
     return (
       <>
       <aside data-long-inventory className="min-w-0 space-y-4 border-t border-border pt-4 lg:col-start-1 lg:row-start-1 lg:border-r lg:border-t-0 lg:pr-5 lg:pt-0">
-        <label className="block text-xs font-medium text-text-secondary">Find a destination
+        <label className="block text-xs font-medium text-text-secondary">Trouver une page
           <input type="search" value={search} onChange={event => setSearch(event.target.value)}
-            placeholder="Model, family or page…" className="mt-2 h-9 w-full rounded-md border border-border px-3 text-sm" />
+            placeholder="Modèle, famille ou page…" className="mt-2 h-9 w-full rounded-md border border-border px-3 text-sm" />
         </label>
         <div className="space-y-5 lg:max-h-[65vh] lg:overflow-y-auto">
           <section id="playlist-families" className="space-y-2">
-            <h2 className="text-xs font-semibold uppercase text-text-secondary">Families</h2>
-            <span id="playlist-models" className="sr-only">Models by family</span>
+            <h2 className="text-xs font-semibold uppercase text-text-secondary">Familles</h2>
+            <span id="playlist-models" className="sr-only">Modèles par famille</span>
             {families.map(family => {
               const familyModels = models.filter(model => model.familyId === family.familyId && matches(model));
               if (!matches(family) && !familyModels.length) return null;
@@ -76,7 +76,7 @@ export function PlaylistsSidebar({
         </div>
       </aside>
       {diagnostics.length ? <details data-destination-diagnostics className="space-y-2 border-t border-border pt-3 lg:col-start-1">
-        <summary className="cursor-pointer text-xs font-semibold uppercase text-text-secondary">Unconnected and historical collections</summary>
+        <summary className="cursor-pointer text-xs font-semibold uppercase text-text-secondary">Collections sans page et archives</summary>
         <div className="space-y-1 pt-2">{diagnostics.filter(matches).map(entryButton)}</div>
       </details> : null}
       </>
@@ -86,16 +86,16 @@ export function PlaylistsSidebar({
   return (
     <aside className="min-w-0 border-border lg:border-r lg:pr-5">
       <label className="text-xs font-medium text-text-secondary">
-        Find a destination
+        Trouver une page
         <input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Model, family or page…"
+          placeholder="Modèle, famille ou page…"
           className="mb-4 mt-2 h-9 w-full rounded-md border border-border px-3 text-sm"
         />
       </label>
-      <div className="max-h-[65vh] space-y-5 overflow-y-auto" aria-label="Site destinations">
+      <div className="max-h-[65vh] space-y-5 overflow-y-auto" aria-label="Pages du site">
         {groups.map(([key, entries]) => {
           const matches = entries.filter((entry) =>
             `${entry.name} ${entry.drivesRoute ?? ''} ${entry.slug}`.toLowerCase().includes(search.toLowerCase()),
@@ -107,10 +107,10 @@ export function PlaylistsSidebar({
                 {key === 'runtime'
                   ? GROUP_LABELS.runtime
                   : key === 'family'
-                    ? 'Model families'
+                    ? 'Familles de modèles'
                     : key === 'model'
-                      ? 'Models'
-                      : 'Other collections'}
+                      ? 'Modèles'
+                      : 'Autres collections'}
               </h2>
               <div className="space-y-1">
                 {matches.map((entry) => (
@@ -132,7 +132,7 @@ export function PlaylistsSidebar({
                       ) : null}
                     </span>
                     <span className="mt-1 block truncate text-xs text-text-secondary">
-                      {entry.drivesRoute ?? 'No public page'}
+                      {entry.drivesRoute ?? 'Aucune page publique'}
                     </span>
                   </button>
                 ))}
@@ -145,7 +145,7 @@ export function PlaylistsSidebar({
             `${entry.name} ${entry.drivesRoute ?? ''} ${entry.slug}`.toLowerCase().includes(search.toLowerCase()),
           ),
         ) ? (
-          <p className="text-sm text-text-secondary">No destinations match.</p>
+          <p className="text-sm text-text-secondary">Aucune page ne correspond.</p>
         ) : null}
       </div>
     </aside>

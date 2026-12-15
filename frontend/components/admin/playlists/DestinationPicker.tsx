@@ -11,6 +11,7 @@ type Props = {
   disabled: boolean;
   onSelect: (id: string) => void;
   onCreateMissingModelPlaylists: () => void;
+  onCreateDestination?: (entry: PlaylistDestination) => void;
   createMissingModelPlaylistsDisabled: boolean;
 };
 
@@ -38,7 +39,7 @@ function sectionFor(destination: PlaylistDestination | null): SectionId {
 }
 
 export function DestinationPicker({ destinations, selectedId, disabled, onSelect,
-  onCreateMissingModelPlaylists, createMissingModelPlaylistsDisabled }: Props) {
+  onCreateMissingModelPlaylists, onCreateDestination, createMissingModelPlaylistsDisabled }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeSection, setActiveSection] = useState<SectionId>('main');
@@ -122,10 +123,17 @@ export function DestinationPicker({ destinations, selectedId, disabled, onSelect
       <div className="flex items-center justify-between gap-2"><span className="font-medium">{nameOf(entry)}</span>
         <span className="text-xs text-warning">{entry.status === 'missing' ? 'À configurer' : 'Sans page'}</span></div>
       <p className="mt-1 text-xs text-text-secondary">{entry.status === 'missing'
-        ? `Pas de sélection dédiée pour ${entry.slug}. ${entry.publicCount} en ligne.`
+        ? `${entry.path ?? entry.slug} · ${entry.publicCount} en ligne.`
         : `La collection ${entry.slug} ne correspond à aucune page active.`}</p>
       {entry.warning ? <details className="mt-1 text-xs text-text-secondary"><summary>Diagnostic</summary>{entry.warning}</details> : null}
-      {entry.kind !== 'model' ? <a href="#playlist-maintenance" className="mt-1 inline-block text-xs font-medium text-brand underline" onClick={() => {
+      {entry.status === 'missing' && onCreateDestination && (entry.kind === 'model' || entry.kind === 'family') ?
+        <button type="button" className="ad-button mt-2" data-create-page={entry.id}
+          aria-label={`Créer la sélection de ${nameOf(entry)} et l’ouvrir`}
+          disabled={disabled || createMissingModelPlaylistsDisabled}
+          onClick={() => { onCreateDestination(entry); close(); }}>
+          Créer cette sélection
+        </button>
+        : entry.kind !== 'model' ? <a href="#playlist-maintenance" className="mt-1 inline-block text-xs font-medium text-brand underline" onClick={() => {
         const details = document.getElementById('playlist-maintenance') as HTMLDetailsElement | null;
         if (details) details.open = true;
         close();
@@ -157,7 +165,7 @@ export function DestinationPicker({ destinations, selectedId, disabled, onSelect
         </div>
         {diagnosticCount ? <p className="text-xs text-text-secondary">{diagnosticCount} pages sans sélection dédiée ou à vérifier</p> : null}
         {missingModelCount ? <div className="placement-setup">
-          <span>{missingModelCount} modèle(s) sans collection</span>
+          <span>{missingModelCount} modèle{missingModelCount > 1 ? 's' : ''} sans sélection dédiée</span>
           <button data-create-missing-model-collections type="button"
             disabled={disabled || createMissingModelPlaylistsDisabled}
             onClick={() => { close(); onCreateMissingModelPlaylists(); }}

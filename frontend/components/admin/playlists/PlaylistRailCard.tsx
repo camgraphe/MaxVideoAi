@@ -43,14 +43,14 @@ export function PlaylistRailCard({
       </div>
       <p className="mt-3 text-xs text-text-secondary">{summarizePlaylist(playlist)}</p>
       {playlist.helperText ? <p className="mt-2 text-[11px] leading-5 text-text-muted">{playlist.helperText}</p> : null}
-      <p className="mt-2 text-[11px] text-text-muted">Last added: {formatDate(playlist.lastAddedAt)}</p>
+      <p className="mt-2 text-[11px] text-text-muted">Dernier ajout: {formatDate(playlist.lastAddedAt)}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {playlist.usageTargets.map((target) => (
           <StatusPill key={target} tone={playlist.surfaceRole === 'starter' || playlist.surfaceRole === 'examplesHub' ? 'ok' : 'neutral'}>
             {getUsageLabel(target)}
           </StatusPill>
         ))}
-        {playlist.isLocked ? <StatusPill tone="neutral">Locked</StatusPill> : null}
+        {playlist.isLocked ? <StatusPill tone="neutral">Protégée</StatusPill> : null}
       </div>
     </button>
   );

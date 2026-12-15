@@ -66,7 +66,7 @@ test('moderation table does not regain extracted ownership', () => {
     /handleRemoveFromPlaylist/,
     /VideoThumbnailEditor/,
     /<table className="min-w-full/,
-    /<select[\s\S]*Select playlist/,
+    /<select[\s\S]*Sélectionner une page/,
   ]) {
     assert.doesNotMatch(tableSource, pattern);
   }
@@ -104,7 +104,7 @@ test('moderation helper modules expose the expected contract', () => {
   assert.match(tableViewSource, /export function ModerationTableView/);
   assert.match(tableViewSource, /<table className="min-w-full/);
   assert.match(playlistControlsSource, /export function ModerationPlaylistControls/);
-  assert.match(playlistControlsSource, /Select playlist/);
+  assert.match(playlistControlsSource, /Sélectionner une page/);
   assert.match(playlistControlsSource, /onAssign/);
   assert.match(playlistControlsSource, /onRemove/);
   assert.match(playlistHookSource, /export function useModerationPlaylists/);
@@ -127,7 +127,7 @@ test('moderation actions can send published videos to video SEO candidates', () 
 });
 
 test('moderation playlist select keeps an accessible label in compact and full layouts', () => {
-  assert.match(playlistControlsSource, /import \{ useId \} from 'react'/);
+  assert.match(playlistControlsSource, /import \{ useId, useState \} from 'react'/);
   assert.match(playlistControlsSource, /const generatedPlaylistSelectId = useId\(\)/);
   assert.match(playlistControlsSource, /const playlistSelectId = `moderation-playlist-\$\{generatedPlaylistSelectId\}`/);
   assert.match(playlistControlsSource, /htmlFor=\{playlistSelectId\}/);

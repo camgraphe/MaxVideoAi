@@ -30,6 +30,7 @@ export type PlaylistItemRecord = {
   playlistId: string;
   videoId: string;
   orderIndex: number;
+  starter?: { kind: 'audio' | 'image'; eligible: boolean; src: string | null };
   pinned: boolean;
   createdAt: string;
   thumbUrl?: string | null;

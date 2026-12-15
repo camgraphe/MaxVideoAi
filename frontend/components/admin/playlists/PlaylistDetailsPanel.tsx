@@ -41,14 +41,14 @@ export function PlaylistDetailsPanel({
             <StatusPill tone={getSurfaceStatusTone(playlist.surfaceStatus)}>
               {getSurfaceStatusLabel(playlist.surfaceStatus)}
             </StatusPill>
-            {playlist.isLocked ? <StatusPill tone="neutral">Locked by runtime</StatusPill> : null}
+            {playlist.isLocked ? <StatusPill tone="neutral">Détails protégés</StatusPill> : null}
           </div>
           <p className="text-sm text-text-secondary">
             {playlist.surfaceRole === 'family'
-              ? 'The first positions are fully editorial here. When this playlist runs out, the page auto-fills from model playlists and then the main examples hub.'
+              ? 'Les premières places sont réservées à ta sélection. Les modèles et la galerie principale complètent la page.'
               : playlist.isLocked
-                ? 'This collection powers a live runtime surface. You can curate media and order, but metadata is read-only here.'
-                : 'Editable collection metadata. Media and ordering are managed separately below.'}
+                ? 'Cette collection est reliée au site. Tu peux modifier sa sélection et son ordre.'
+                : 'Nom, identifiant et description'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -60,7 +60,7 @@ export function PlaylistDetailsPanel({
               onClick={() => onSeedFamilyPlaylist(playlist.familyId ?? playlist.slug.replace(/^family-/, ''))}
               disabled={isPending}
             >
-              Seed from current order
+              Reprendre l’ordre public
             </Button>
           ) : null}
           {!playlist.isLocked ? (
@@ -72,10 +72,10 @@ export function PlaylistDetailsPanel({
                 onClick={() => onDeletePlaylist(playlist.id)}
                 disabled={isPending}
               >
-                Delete collection
+                Supprimer la collection
               </Button>
               <Button type="button" size="sm" onClick={() => onSavePlaylist(playlist.id)} disabled={!playlist.dirty || isPending}>
-                Save details
+                Enregistrer les détails
               </Button>
             </>
           ) : null}
@@ -84,7 +84,7 @@ export function PlaylistDetailsPanel({
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <label className="text-sm">
-          <span className="text-xs font-semibold uppercase tracking-micro text-text-muted">Name</span>
+          <span className="text-xs font-semibold uppercase tracking-micro text-text-muted">Nom</span>
           <input
             type="text"
             value={playlist.name}
@@ -94,7 +94,7 @@ export function PlaylistDetailsPanel({
           />
         </label>
         <label className="text-sm">
-          <span className="text-xs font-semibold uppercase tracking-micro text-text-muted">Slug</span>
+          <span className="text-xs font-semibold uppercase tracking-micro text-text-muted">Identifiant</span>
           <input
             type="text"
             value={playlist.slug}
@@ -118,24 +118,24 @@ export function PlaylistDetailsPanel({
 
       <div className="mt-5 grid gap-3 md:grid-cols-3">
         <div className="rounded-card border border-hairline bg-bg px-4 py-3">
-          <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">Items</p>
+          <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">Éléments</p>
           <p className="mt-2 text-lg font-semibold text-text-primary">{playlist.itemCount}</p>
         </div>
         <div className="rounded-card border border-hairline bg-bg px-4 py-3">
-          <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">Live on site</p>
+          <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">Sur le site</p>
           <p className="mt-2 text-lg font-semibold text-text-primary">{playlist.siteVisibleCount}</p>
         </div>
         <div className="rounded-card border border-hairline bg-bg px-4 py-3">
-          <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">Last added</p>
+          <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">Dernier ajout</p>
           <p className="mt-2 text-sm font-semibold text-text-primary">{formatDate(playlist.lastAddedAt)}</p>
         </div>
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <div className="rounded-card border border-hairline bg-bg px-4 py-4">
-          <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">Helper</p>
+          <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">Utilisation</p>
           <p className="mt-2 text-sm text-text-secondary">
-            {playlist.helperText ?? 'No helper text for this collection.'}
+            {playlist.helperText ?? 'Aucun usage indiqué.'}
           </p>
           {playlist.drivesRoute ? (
             <div className="mt-3">
@@ -144,7 +144,7 @@ export function PlaylistDetailsPanel({
           ) : null}
         </div>
         <div className="rounded-card border border-hairline bg-bg px-4 py-4">
-          <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">Fallback model playlists</p>
+          <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">Sélections complémentaires</p>
           {playlist.fallbackModelSlugs.length ? (
             <div className="mt-3 flex flex-wrap gap-2">
               {playlist.fallbackModelSlugs.map((modelSlug) => (
@@ -154,7 +154,7 @@ export function PlaylistDetailsPanel({
               ))}
             </div>
           ) : (
-            <p className="mt-2 text-sm text-text-secondary">No automatic fallback configured.</p>
+            <p className="mt-2 text-sm text-text-secondary">Aucun complément automatique.</p>
           )}
         </div>
       </div>

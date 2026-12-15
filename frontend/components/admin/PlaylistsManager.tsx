@@ -22,7 +22,7 @@ import {
   buildPlaylistUpdateFromItems,
   groupPlaylists,
   getPlaylistGroup,
-  sortItemsForDisplay,
+  sortItemsForDisplay, serializePlaylistOrder,
   sortPlaylists,
 } from '@/components/admin/playlists/playlist-helpers';
 import type {
@@ -214,7 +214,7 @@ export function PlaylistsManager({
     setCreateSlug,
     createDescription,
     setCreateDescription,
-    handleCreatePlaylist,
+    handleCreatePlaylist, handleCreateDestination,
   } = usePlaylistCreation({
     runAction,
     refreshPlaylistsState,
@@ -339,7 +339,7 @@ export function PlaylistsManager({
       }
       if (
         !window.confirm(
-          'Retirer cette vidéo de la collection ? Elle peut rester visible via la sélection automatique de la famille.',
+          'Retirer ce média de la collection ? Une sélection automatique peut encore le proposer.',
         )
       )
         return;
@@ -355,14 +355,14 @@ export function PlaylistsManager({
           );
           const json = await res.json().catch(() => ({ ok: false }));
           if (!res.ok || !json?.ok) {
-            throw new Error(json?.error ?? `Impossible de retirer la vidéo (${res.status})`);
+            throw new Error(json?.error ?? `Impossible de retirer le média (${res.status})`);
           }
           await refreshPlaylistItems(selectedId);
           await refreshProjection();
-          setFeedback('Vidéo retirée de la collection');
+          setFeedback('Média retiré de la collection');
         } catch (removeError) {
           console.error('[PlaylistsManager] remove video failed', removeError);
-          setError(removeError instanceof Error ? removeError.message : 'Impossible de retirer la vidéo');
+          setError(removeError instanceof Error ? removeError.message : 'Impossible de retirer le média');
         }
       });
     },
@@ -375,7 +375,7 @@ export function PlaylistsManager({
       try {
         setError(null);
         setFeedback(null);
-        const payload = [...items].reverse().map((item) => ({ videoId: item.videoId, pinned: item.pinned }));
+        const payload = serializePlaylistOrder(items);
         const res = await authFetch(`/api/admin/playlists/${selectedId}/items`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -407,7 +407,7 @@ export function PlaylistsManager({
       <div className="placement-stage">
       {destinations.length ? <DestinationPicker destinations={destinations} selectedId={selectedDestination?.id ?? null}
         onSelect={handleSelectDestination} disabled={isPending || curationState.busy}
-        onCreateMissingModelPlaylists={() => handleCreateMissingModelPlaylists()}
+        onCreateDestination={handleCreateDestination} onCreateMissingModelPlaylists={() => handleCreateMissingModelPlaylists()}
         createMissingModelPlaylistsDisabled={isItemsDirty || curationState.dirty || Boolean(selectedPlaylist?.dirty)} /> : null}
 
       <div className={clsx('grid min-w-0 grid-cols-1 gap-6', !destinations.length && 'lg:grid-cols-[250px_minmax(0,1fr)]')}>
@@ -463,7 +463,7 @@ export function PlaylistsManager({
         createSlug={createSlug}
         draftCount={groupedPlaylists.draft.length}
         embedded={embedded}
-        isPending={isPending || isItemsDirty || curationState.busy || curationState.dirty}
+        isPending={isPending || isItemsDirty || curationState.busy || curationState.dirty || Boolean(selectedPlaylist?.dirty)}
         enableCuration={enableCuration}
         missingFamilyCount={missingFamilyCount}
         missingModelCount={missingModelCount}

@@ -243,3 +243,11 @@
 .qa-variants { font-size:11px; color:var(--ad-link); margin-right:8px; }
 .review-variants button { display:inline-flex; color:#d5e0eb; align-items:center; justify-content:center; padding: 3px 7px; }
 .review-variants button[aria-pressed=true] { color:white; }
+
+.review-placement { margin:9px 0; display:grid; grid-template-columns:minmax(0,1fr); gap:8px; font-size:12px; }
+.review-placement small { font-size:11px; color:var(--ad-muted); }
+.review-placement > a.ad-button { color:var(--ad-link); justify-self:start; }
+.review-assigned, .review-place-actions { display:flex; flex-wrap:wrap; gap:5px; }
+.review-assigned > :is(span,a) { display:inline-flex; align-items:center; gap:4px; padding:4px 6px; border-radius:4px; color:var(--ad-link); background:var(--ad-soft); overflow-wrap:anywhere; }
+.review-assigned button { width:20px; height:20px; display:grid; place-items:center; }
+.review-assigned button:hover { color:var(--error); }

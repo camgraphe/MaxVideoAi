@@ -38,7 +38,7 @@ export function useModerationQueue(initial: Input) {
   const [nextCursor, setNextCursor] = useState(initial.cursor);
   const [error, setError] = useState(initial.initialError ?? null);
   const [loading, setLoading] = useState<'append' | 'replace' | 'refresh' | null>(null);
-  const assignments = useModerationPlaylists(initial.items, surface === 'video');
+  const assignments = useModerationPlaylists(initial.items, surface);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
 

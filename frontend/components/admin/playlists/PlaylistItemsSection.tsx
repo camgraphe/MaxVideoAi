@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { type DragEvent } from 'react';
-import { ArrowUp, ArrowDown, GripVertical, X } from 'lucide-react';
+import { ArrowUp, ArrowDown, ArrowUpToLine, AudioLines, GripVertical, X } from 'lucide-react';
 import clsx from 'clsx';
 import { Button } from '@/components/ui/Button';
 import { getPlaceholderThumb } from '@/components/admin/playlists/playlist-helpers';
@@ -10,6 +10,7 @@ import type { DropPlacement, PlaylistItemRecord } from '@/components/admin/playl
 
 type PlaylistItemsSectionProps = {
   items: PlaylistItemRecord[];
+  surface?: 'image' | 'audio';
   draggingId: string | null;
   dropAtEnd: boolean;
   dropPlacement: DropPlacement;
@@ -30,7 +31,7 @@ type PlaylistItemsSectionProps = {
 };
 
 export function PlaylistItemsSection({
-  items,
+  items, surface,
   draggingId,
   dropAtEnd,
   dropPlacement,
@@ -49,13 +50,15 @@ export function PlaylistItemsSection({
   onCancelOrder,
   onMoveItem,
 }: PlaylistItemsSectionProps) {
+  const eligible = items.filter(item => item.starter?.eligible).slice(0, 12);
   return (
     <section className="min-w-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold">Curated order</h3>
+          <h3 className="text-sm font-semibold">Ordre d’affichage</h3>
           <p className="mt-1 text-xs text-text-secondary">
-            Drag to arrange, or use the move buttons. Save to apply the new order.
+            {surface ? 'Les 12 premiers médias publics de ce type peuvent apparaître dans l’application.'
+              : 'Glisse les éléments ou utilise les flèches. Enregistre pour appliquer l’ordre.'}
           </p>
         </div>
         <div className="flex gap-2">
@@ -66,13 +69,21 @@ export function PlaylistItemsSection({
             onClick={onCancelOrder}
             disabled={!isItemsDirty || isPending}
           >
-            Cancel
+            Annuler
           </Button>
           <Button type="button" size="sm" onClick={onSaveItems} disabled={!isItemsDirty || isPending}>
-            Save order
+            Enregistrer l’ordre
           </Button>
         </div>
       </div>
+      {surface ? <div className="ad-starter-hint">
+        <p>{eligible.some(item => item.starter?.src)
+          ? 'Vérifie les aperçus avant d’enregistrer.'
+          : 'La sélection intégrée à l’application prend le relais quand aucun fichier ne convient.'}</p>
+        <a target="_blank" rel="noopener" href={`/admin/moderation?surface=${surface}&bucket=published`}>
+          {surface === 'audio' ? 'Choisir un audio en modération' : 'Choisir une image en modération'}
+        </a>
+      </div> : null}
       <div className="divide-y divide-hairline border-y border-border" onDragOver={onDragOver} onDrop={onDropAtEnd}>
         {items.map((item, index) => (
           <article
@@ -83,7 +94,7 @@ export function PlaylistItemsSection({
             onDragOver={(event) => onCardDragOver(event, item.videoId)}
             onDrop={(event) => onDropOnCard(event, item.videoId)}
             className={clsx(
-              'flex items-center gap-3 py-3',
+              'ad-legacy-item',
               draggingId === item.videoId && 'opacity-40',
               dropTargetId === item.videoId &&
                 (dropPlacement === 'before' ? 'border-t-2 border-t-brand' : 'border-b-2 border-b-brand')
@@ -91,28 +102,35 @@ export function PlaylistItemsSection({
           >
             <GripVertical className="shrink-0 cursor-grab text-text-muted" size={16} aria-hidden="true" />
             <span className="w-5 shrink-0 text-xs tabular-nums text-text-secondary">{index + 1}</span>
-            <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded bg-surface-2">
-              <Image
+            <div className="ad-legacy-thumb">
+              {surface === 'audio' ? <AudioLines size={18}/> : <Image
                 src={item.thumbUrl || getPlaceholderThumb(item.aspectRatio)}
-                alt={item.engineLabel ?? 'Media thumbnail'}
+                alt={item.engineLabel ?? 'Miniature'}
                 fill
                 unoptimized
                 className="object-cover"
-              />
+              />}
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{item.engineLabel ?? 'Unknown model'}</p>
+            <div className="ad-legacy-description">
+              <p className="truncate text-sm font-medium">{item.engineLabel ?? 'Modèle inconnu'}</p>
               <p className="mt-1 truncate text-xs text-text-secondary">
-                {item.isPublishedOnSite ? 'Public' : 'Not public'}
+                {item.starter
+                  ? !item.starter.src ? 'Non éligible' : eligible.includes(item) ? 'Sélection de départ' : 'Hors des 12 premières places'
+                  : item.isPublishedOnSite ? 'Public' : 'Non publié'}
                 {item.prompt ? ` · ${item.prompt}` : ''}
               </p>
             </div>
-            <div className="flex shrink-0 gap-1">
+            {item.starter?.src && surface === 'audio' && <audio controls preload="none" src={item.starter.src}
+              aria-label={`Écouter ${item.engineLabel || 'la piste'} · ${index + 1}`}/>}
+            <div className="ad-legacy-buttons">
+              <button type="button" disabled={index === 0 || isPending} title="Placer en tête"
+                aria-label={`Placer l’élément ${index + 1} en tête`} onClick={() => onMoveItem(item.videoId, -index)}
+                className="rounded p-2 hover:bg-surface-2 disabled:opacity-30"><ArrowUpToLine size={16}/></button>
               <button
                 type="button"
                 disabled={index === 0 || isPending}
                 onClick={() => onMoveItem(item.videoId, -1)}
-                aria-label={`Move item ${index + 1} up`}
+                aria-label={`Monter l’élément ${index + 1}`}
                 className="rounded p-2 hover:bg-surface-2 disabled:opacity-30"
               >
                 <ArrowUp size={16} />
@@ -121,16 +139,16 @@ export function PlaylistItemsSection({
                 type="button"
                 disabled={index === items.length - 1 || isPending}
                 onClick={() => onMoveItem(item.videoId, 1)}
-                aria-label={`Move item ${index + 1} down`}
+                aria-label={`Descendre l’élément ${index + 1}`}
                 className="rounded p-2 hover:bg-surface-2 disabled:opacity-30"
               >
                 <ArrowDown size={16} />
               </button>
               <button
                 type="button"
-                disabled={isPending}
+                disabled={isPending || isItemsDirty}
                 onClick={() => onRemoveVideo(item.videoId)}
-                aria-label={`Remove item ${index + 1} from collection`}
+                aria-label={`Retirer l’élément ${index + 1} de la collection`}
                 className="rounded p-2 text-text-secondary hover:bg-surface-2"
               >
                 <X size={16} />
@@ -140,7 +158,7 @@ export function PlaylistItemsSection({
         ))}
         {!items.length ? (
           <p className="py-10 text-center text-sm text-text-secondary">
-            No curated media. Add published media from Moderation.
+            La sélection est vide.
           </p>
         ) : null}
         {draggingId && dropAtEnd ? (
@@ -149,12 +167,12 @@ export function PlaylistItemsSection({
             onDragOver={onDragOver}
             onDrop={(event) => onDropOnPlaceholder(event, null, 'after')}
           >
-            Drop at the end
+            Déposer à la fin
           </div>
         ) : null}
       </div>
       <p role="status" className="mt-3 text-xs text-text-secondary">
-        {isItemsDirty ? 'Unsaved order changes' : `${items.length} curated media`}
+        {isItemsDirty ? 'Ordre non enregistré' : `${items.length} éléments`}
       </p>
     </section>
   );
@@ -173,7 +191,7 @@ export function PlaylistOrderDirtyBar({
     <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
       <div className="pointer-events-auto flex w-full max-w-xl items-center justify-between gap-4 rounded-full border border-brand/30 bg-surface/95 px-4 py-3 shadow-[0_18px_50px_rgba(0,0,0,0.18)] backdrop-blur">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-text-primary">Order changed</p>
+          <p className="text-sm font-semibold text-text-primary">Ordre modifié</p>
           <p className="truncate text-xs text-text-secondary">{playlistName}</p>
         </div>
         <Button
@@ -183,7 +201,7 @@ export function PlaylistOrderDirtyBar({
           disabled={isPending}
           className="shrink-0 shadow-card ring-2 ring-brand/20"
         >
-          Save order
+          Enregistrer l’ordre
         </Button>
       </div>
     </div>

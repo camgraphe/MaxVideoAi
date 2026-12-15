@@ -48,6 +48,13 @@ test('pages_eligible_candidates_without_skips and adopts_2001_family_ids', async
     reader.statements.length = 0;
     assert.equal((await reader.getDb().query('SHOW default_transaction_read_only')).rows[0].default_transaction_read_only, 'on');
     assert.equal((await reader.getInventory(req('', false))).status, 403);
+    assert.equal((await reader.getInventory(req('view=targets', false))).status, 403);
+    const targets = await reader.getInventory(req('view=targets'));
+    assert.equal(targets.status, 200);
+    const selection = await targets.json();
+    assert.ok(selection.destinations.some(d => d.playlistId === playlist.id && d.supportsCuration));
+    assert.equal('playlists' in selection, false);
+    assert.ok(reader.statements.every(s => !s.text.includes('app_jobs')));
     const response = await reader.getInventory(req());
     assert.equal(response.status, 200);
     const inventory = await response.json();

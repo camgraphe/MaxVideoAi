@@ -38,10 +38,10 @@ export function MissingFamilyCard({
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button type="button" size="sm" variant="outline" onClick={() => onCreate(helper.familyId)} disabled={pending}>
-          Create empty
+          Créer une sélection vide
         </Button>
         <Button type="button" size="sm" onClick={() => onSeed(helper.familyId)} disabled={pending}>
-          Seed from auto
+          Reprendre la sélection automatique
         </Button>
       </div>
     </div>

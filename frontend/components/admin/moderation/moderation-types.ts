@@ -5,6 +5,9 @@ export type PlaylistOption = {
   name: string;
   slug: string;
   usageTargets?: string[];
+  path?: string | null;
+  surface?: 'image' | 'audio' | 'video';
+  supportsCuration?: boolean;
 };
 
 export type PlaylistTag = {
@@ -33,6 +36,7 @@ export type ModerationVideo = {
   audioUrl?: string;
   media?: import('@/lib/admin/moderation-media').ReviewMedia[];
   canPublish?: boolean;
+  starterCompatible?: boolean;
   aspectRatio?: string;
   createdAt: string;
   visibility: 'public' | 'private';

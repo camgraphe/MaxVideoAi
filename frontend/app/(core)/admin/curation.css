@@ -139,3 +139,18 @@
   .placement-destination { margin-bottom: 12px; }
   .placement-command { justify-content: flex-start; }
 }
+
+.ad-starter-hint { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px 16px; margin:0 0 15px; color:var(--ad-muted); font-size:12px; }
+.ad-starter-hint a { color:var(--ad-link); font-weight:550; }
+.ad-legacy-item { display:flex; align-items:center; gap:10px; padding:7px 0; }
+.ad-legacy-thumb { display:grid; place-items:center; width:64px; height:40px; position:relative; flex-shrink:0; border-radius:4px; background:var(--ad-soft); color:var(--ad-link); overflow:hidden; }
+.ad-legacy-description { min-width:0; flex:1; }
+.ad-legacy-buttons { display:flex; align-items:center; flex:none; }
+.ad-legacy-item audio { height:32px; width:min(340px,33vw); }
+@media (max-width:760px) {
+  .ad-legacy-item { flex-wrap:wrap; gap:6px; }
+  .ad-legacy-item > svg { display:none; }
+  .ad-legacy-thumb { width:42px; height:32px; }
+  .ad-legacy-item audio { order:1; width:100%; }
+  .ad-legacy-buttons button { padding:7px 5px; }
+}

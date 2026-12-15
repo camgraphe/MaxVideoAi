@@ -1,3 +1,4 @@
+import { isPublicStarterMediaUrl } from '@/lib/starter-media';
 import type { ModerationBucket } from '@/lib/admin/moderation-filters';
 import { marketingVideoReader } from '@/server/marketing-media/public-read';
 import { query } from '@/lib/db';
@@ -135,7 +136,7 @@ export async function readModerationQueue(options: ReviewOptions) {
     isCreatorFilter ? readModerationCreatorResults(videoIds, surface) : null,
     isCreatorFilter ? null : moderationLibraryOutputs(slice),
     surface === 'video' && videoIds.length ? getSeoWatchStates(videoIds) : new Map<string, boolean>(),
-    surface === 'video' && videoIds.length ? query<PlaylistAssignmentRow>(
+    ['video', 'image', 'audio'].includes(surface) && videoIds.length ? query<PlaylistAssignmentRow>(
         `
           SELECT pi.video_id, p.id AS playlist_id, p.name AS playlist_name
           FROM playlist_items pi
@@ -179,6 +180,9 @@ export async function readModerationQueue(options: ReviewOptions) {
       videoUrl: videoUrl ?? undefined,
       originalUrl: creator?.originalUrl ?? undefined,
       canPublish: !isCreatorFilter,
+      starterCompatible: surface === 'audio' || surface === 'image'
+        ? row.surface === surface && !row.editorial_copy && isPublicStarterMediaUrl(surface === 'audio' ? row.audio_url : row.thumb_url)
+        : undefined,
       aspectRatio: row.aspect_ratio ?? undefined,
       createdAt: row.created_at,
       visibility,

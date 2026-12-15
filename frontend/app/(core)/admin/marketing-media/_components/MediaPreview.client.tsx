@@ -52,11 +52,11 @@ export function MediaDestinations({item,close}:{item:MarketingMediaItem;close:()
   useEffect(()=>{
     const controller=new AbortController();
     async function read() {
-      const result=await authFetch('/api/admin/playlists',{signal:controller.signal});
+      const result=await authFetch('/api/admin/playlists?view=targets',{signal:controller.signal});
       const data=await result.json();
       if (!result.ok||!data.ok||!Array.isArray(data.destinations)) throw new Error();
       if (!controller.signal.aborted) setPages(data.destinations.filter((p:PlaylistDestination)=>
-        p.playlistId&&p.editable&&['examples','model','family'].includes(p.kind)));
+        p.playlistId&&p.editable&&p.supportsCuration&&['examples','model','family'].includes(p.kind)));
     }
     void read().catch(()=>{if(!controller.signal.aborted)setFailed(true);});
     return ()=>controller.abort();

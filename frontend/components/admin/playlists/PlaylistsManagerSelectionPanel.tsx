@@ -51,7 +51,9 @@ export function PlaylistsManagerSelectionPanel({
           Cette liste fixe les premières positions. Les autres vidéos éligibles de la famille peuvent suivre.
         </p>
       ) : null}
-      <PlaylistItemsSection isPending={isPending} {...itemsSectionProps} />
+      <PlaylistItemsSection isPending={isPending}
+        surface={destination?.kind === 'image' || destination?.kind === 'audio' ? destination.kind : undefined}
+        {...itemsSectionProps} />
       <details className="border-t border-border pt-4">
         <summary className="cursor-pointer text-xs font-medium text-text-secondary">
           Détails et gestion de la collection

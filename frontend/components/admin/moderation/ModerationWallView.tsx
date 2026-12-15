@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 
 type ModerationWallViewProps = {
   quality?: ReturnType<typeof useReviewQuality>;
+  onRequestPlaylists?: () => void;
   bucket: ModerationBucket;
   displayItems: ModerationVideo[];
   isLoadingMore: boolean;
@@ -72,7 +73,7 @@ export function ModerationWallView(props: ModerationWallViewProps) {
 }
 
 function SelectedModerationItem({ selectedVideo: item, surface, quality, onThumbnailUpdated, renderModerationActions,
-  renderPlaylistControls, onRefresh, refreshing }: ModerationWallViewProps & { selectedVideo: ModerationVideo }) {
+  renderPlaylistControls, onRefresh, refreshing, onRequestPlaylists }: ModerationWallViewProps & { selectedVideo: ModerationVideo }) {
   const [copy, setCopy] = useState<'done' | 'error'>();
   const failed = isFailedVideo(item);
   const ready = !failed && !reviewWaiting(item);
@@ -104,14 +105,14 @@ function SelectedModerationItem({ selectedVideo: item, surface, quality, onThumb
       <a href={`/admin/jobs?jobId=${id}`}>Génération <ExternalLink size={12}/></a>
       {item.userId ? <a href={`/admin/users/${encodeURIComponent(item.userId)}`}>Compte <ExternalLink size={12}/></a> : null}
       {item.userId ? <a target="_blank" rel="noopener" href={`/admin/legal/reference-reviews?user=${encodeURIComponent(item.userId)}&job=${id}`}>Droits du média <ExternalLink size={12}/></a> : null}
-      {video && item.isPublishedOnSite ? <a href={`/admin/playlists?videoId=${id}`}>Placer dans une page <ExternalLink size={12}/></a> : null}
       {video && item.isPublishedOnSite ? <a href={`/video/${id}`} rel="noreferrer" target="_blank">Voir sur le site <ExternalLink size={12}/></a> : null}
       {onRefresh ? <button type="button" onClick={() => onRefresh(item.id)} disabled={refreshing} title="Renouveler les liens de lecture">
         <RotateCw size={13}/> {refreshing ? 'Actualisation…' : 'Recharger'}
       </button> : null}
     </div>
-    {video ? <details>
-      <summary>Galeries et affectations</summary>
+    {ready && item.canPublish !== false && ['video', 'audio', 'image'].includes(surface) ?
+    <details onToggle={event => { if (event.currentTarget.open) onRequestPlaylists?.(); }}>
+      <summary>{video ? 'Placer dans une page' : 'Exemples de l’application'}</summary>
       {renderPlaylistControls(item, { emphasizeAssigned: true, enabled: true })}
     </details> : null}
     {video && item.videoUrl ? <details>

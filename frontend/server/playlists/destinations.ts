@@ -114,3 +114,24 @@ export async function loadPlaylistDestinations(playlists: readonly PlaylistRecor
     }) };
   });
 }
+
+/** Only names and edit modes are needed in the media and moderation selectors.
+ * Avoid the counts, example hydration and full source chains used by the editor. */
+export async function listPlacementTargets() {
+  const [rows, canCurate] = await Promise.all([
+    query<{ id: string; slug: string; name: string; is_public: boolean }>('SELECT id, slug, name, is_public FROM playlists ORDER BY slug'),
+    curationSchemaAvailable(),
+  ]);
+  const specs = new Map(destinationSpecs().map(page => [page.slug, page]));
+  return rows.flatMap(row => {
+    if (isInactiveHistoricalCoreSlug(row.slug)) return [];
+    const spec = specs.get(row.slug);
+    const kind = spec?.kind ?? 'maintenance';
+    if ((kind === 'image' || kind === 'audio') && !row.is_public) return [];
+    return [{
+      id: spec?.id ?? `playlist:${row.id}`, slug: row.slug, playlistId: row.id, kind, editable: true,
+      label: spec?.label ?? row.name, path: spec?.path ?? null,
+      supportsCuration: canCurate && ['examples', 'model', 'family'].includes(kind) && getCurationAliases(row.slug) !== null,
+    }];
+  });
+}

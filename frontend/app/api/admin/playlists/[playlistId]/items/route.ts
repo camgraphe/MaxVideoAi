@@ -1,3 +1,4 @@
+import { insertLegacyPlacement } from '@/server/playlists/legacy-placement';
 import { CurationError } from '@/server/playlists/curation-store';
 import { NextRequest, NextResponse } from 'next/server';
 import { REVIEWED_HAPPYWAN_EXAMPLE } from '@/lib/marketing-media';
@@ -42,12 +43,17 @@ export async function POST(req: NextRequest, props: RouteParams) {
     body = undefined;
   }
   const payload = parseJson<{ videoId?: string; placement?: string }>(body);
-  const videoId = payload?.videoId?.trim();
+  const videoId = typeof payload?.videoId === 'string' ? payload.videoId.trim() : '';
   if (!videoId) {
     return NextResponse.json({ ok: false, error: 'Missing videoId' }, { status: 400 });
   }
 
   try {
+    if (payload?.placement === 'first' || payload?.placement === 'last') {
+      const result = await insertLegacyPlacement(playlistId, videoId, payload.placement);
+      if (result.added) revalidateMarketingPlaylist(result.slug);
+      return NextResponse.json({ ok: true, added: result.added });
+    }
     const reviewedPlacement = payload?.placement === REVIEWED_HAPPYWAN_EXAMPLE.placement;
     const result = reviewedPlacement
       ? await appendPlaylistItem(playlistId, videoId, REVIEWED_HAPPYWAN_EXAMPLE.placement)
@@ -91,7 +97,7 @@ export async function DELETE(req: NextRequest, props: RouteParams) {
     body = undefined;
   }
   const payload = parseJson<{ videoId?: string }>(body);
-  const bodyVideoId = payload?.videoId?.trim();
+  const bodyVideoId = typeof payload?.videoId === 'string' ? payload.videoId.trim() : '';
   const videoId = (bodyVideoId || queryVideoId || '').trim();
   if (!videoId) {
     return NextResponse.json({ ok: false, error: 'Missing videoId' }, { status: 400 });

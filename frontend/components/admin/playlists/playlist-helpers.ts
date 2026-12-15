@@ -20,10 +20,10 @@ const PLACEHOLDER_MAP: Record<string, string> = {
 };
 
 export const GROUP_LABELS: Record<PlaylistGroup, string> = {
-  runtime: 'Runtime surfaces',
-  family: 'Family playlists',
-  model: 'Model playlists',
-  draft: 'Draft / misc',
+  runtime: 'Pages principales',
+  family: 'Familles',
+  model: 'Modèles',
+  draft: 'Autres collections',
 };
 
 export function getPlaceholderThumb(aspectRatio?: string | null): string {
@@ -32,9 +32,9 @@ export function getPlaceholderThumb(aspectRatio?: string | null): string {
 }
 
 export function formatDate(value?: string | null): string {
-  if (!value) return 'Never';
+  if (!value) return 'Jamais';
   try {
-    return new Intl.DateTimeFormat('en-US', {
+    return new Intl.DateTimeFormat('fr-FR', {
       dateStyle: 'medium',
       timeStyle: 'short',
     }).format(new Date(value));
@@ -92,23 +92,23 @@ export function groupPlaylists(playlists: EditablePlaylist[]) {
 }
 
 export function getUsageLabel(target: string): string {
-  if (target === 'starter-tab') return 'Starter tab';
-  if (target === 'examples-hub') return 'Examples hub';
+  if (target === 'starter-tab') return 'Découverte';
+  if (target === 'examples-hub') return 'Galerie principale';
   if (target.startsWith('family-page:')) {
-    return `Family page · ${target.slice('family-page:'.length)}`;
+    return `Famille · ${target.slice('family-page:'.length)}`;
   }
   if (target.startsWith('family-fallback:')) {
-    return `Family fallback · ${target.slice('family-fallback:'.length)}`;
+    return `Complément de la famille · ${target.slice('family-fallback:'.length)}`;
   }
   if (target.startsWith('model-page:')) {
-    return `Model page · ${target.slice('model-page:'.length)}`;
+    return `Modèle · ${target.slice('model-page:'.length)}`;
   }
   return target;
 }
 
 export function summarizePlaylist(playlist: PlaylistSummary): string {
-  if (!playlist.itemCount) return 'Empty collection';
-  return `${playlist.itemCount} items · ${playlist.siteVisibleCount} live · ${playlist.withVideoAssetCount} with media`;
+  if (!playlist.itemCount) return 'Collection vide';
+  return `${playlist.itemCount} items · ${playlist.siteVisibleCount} live · ${playlist.withVideoAssetCount} avec média`;
 }
 
 export function buildPlaylistUpdateFromItems(playlist: EditablePlaylist, items: PlaylistItemRecord[]): EditablePlaylist {
@@ -121,7 +121,7 @@ export function buildPlaylistUpdateFromItems(playlist: EditablePlaylist, items: 
     ...playlist,
     itemCount: items.length,
     siteVisibleCount: items.filter((item) => item.isPublishedOnSite).length,
-    withVideoAssetCount: items.filter((item) => Boolean(item.videoUrl || item.thumbUrl)).length,
+    withVideoAssetCount: items.filter((item) => Boolean(item.starter?.src || item.videoUrl || item.thumbUrl)).length,
     lastAddedAt,
   };
 }
@@ -199,7 +199,11 @@ export function buildModelHelpers(playlists: PlaylistSummary[]): ModelPlaylistHe
 }
 
 export function sortItemsForDisplay(items: PlaylistItemRecord[]): PlaylistItemRecord[] {
+  // Match the respective readers. Starter images/audio use ascending order.
+  // Legacy videos read the highest rank first. Curated pages use explicit IDs.
+  const ascending = Boolean(items[0]?.starter);
   return [...items].sort((a, b) => {
+    if (ascending) return a.orderIndex - b.orderIndex || compareDatesDescending(b.createdAt, a.createdAt);
     if (a.orderIndex !== b.orderIndex) {
       return b.orderIndex - a.orderIndex;
     }
@@ -207,21 +211,26 @@ export function sortItemsForDisplay(items: PlaylistItemRecord[]): PlaylistItemRe
   });
 }
 
+export function serializePlaylistOrder(items: PlaylistItemRecord[]) {
+  const ordered = items[0]?.starter ? items : [...items].reverse();
+  return ordered.map(({ videoId, pinned }) => ({ videoId, pinned }));
+}
+
 export function getSurfaceRoleLabel(role: PlaylistSurfaceRole): string {
   switch (role) {
     case 'starter':
-      return 'Starter surface';
+      return 'Découverte';
     case 'examplesHub':
-      return 'Examples hub';
+      return 'Galerie principale';
     case 'family':
-      return 'Family playlist';
+      return 'Famille';
     case 'model':
-      return 'Model playlist';
+      return 'Modèle';
     case 'draft':
-      return 'Draft';
+      return 'Brouillon';
     case 'other':
     default:
-      return 'Misc collection';
+      return 'Autre collection';
   }
 }
 
@@ -238,10 +247,10 @@ export function getSurfaceStatusTone(status: PlaylistSurfaceStatus | FamilyPlayl
 }
 
 export function getSurfaceStatusLabel(status: PlaylistSurfaceStatus | FamilyPlaylistHelperCard['status']): string {
-  if (status === 'ready') return 'Ready';
-  if (status === 'missing') return 'Missing';
-  if (status === 'empty') return 'Empty';
-  return 'General';
+  if (status === 'ready') return 'Prête';
+  if (status === 'missing') return 'À créer';
+  if (status === 'empty') return 'Vide';
+  return 'Général';
 }
 
 export function buildHelperFallbackLabel(modelSlug: string): string {

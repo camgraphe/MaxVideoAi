@@ -133,7 +133,6 @@ export function ModerationTable({
     <ModerationTableHeader bucket={bucket} embedded={embedded} filters={filters} isLoadingBucket={isPending}
       onQuality={()=>{qualityHistory.reload();setShowQuality(true);}} marks={quality.marks.size}
       onLoadBucket={loadBucket} onSetViewMode={setViewMode} stats={stats} surface={surface} viewMode={viewMode}/>
-    {surface === 'video' && assignments.playlistFetchError ? <p className="review-issue">{assignments.playlistFetchError}</p> : null}
     {showQuality && <ReviewHistory quality={quality} history={qualityHistory} onClose={()=>setShowQuality(false)}/>}
     {feedback ? <p role="status" className="text-sm text-success">{feedback}</p> : null}
     {error ? <p role="alert" className="text-sm text-error">{error}
@@ -142,7 +141,7 @@ export function ModerationTable({
     {!displayItems.length ? (error ? null : <div className="py-8 text-center text-sm text-text-secondary">
       {loading ? 'Chargement…' : nextCursor ? <Button onClick={() => loadBucket(bucket, { append: true })}>Afficher la suite</Button> : 'Aucune création pour ces filtres.'}
     </div>) : viewMode === 'wall' ?
-      <ModerationWallView quality={quality} {...shared} key={surface} refreshing={isPending}
+      <ModerationWallView onRequestPlaylists={assignments.requestPlaylists} quality={quality} {...shared} key={surface} refreshing={isPending}
         onRefresh={jobId => loadBucket(bucket, { jobId })} onSelectVideo={setSelectedId}
         onThumbnailUpdated={handleThumbnailUpdated} playlistAssignments={assignments.playlistAssignments} selectedVideo={selectedVideo}/> :
       <ModerationTableView {...shared} isPending={isPending}
