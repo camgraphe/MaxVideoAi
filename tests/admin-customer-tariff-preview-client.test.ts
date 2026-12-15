@@ -5,6 +5,8 @@ import * as React from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SWRConfig, useSWRConfig } from 'swr';
+import { tariffModelOptions } from '../frontend/server/admin-model-options';
+import { TariffModels } from '../frontend/components/admin/ModelOptions.client';
 import { buildProviderCostComparisonRows } from '../frontend/server/pricing-admin/provider-cost-comparison';
 import type { CustomerTariffInventory, CustomerTariffScenarioDetail, CustomerTariffChangePreview }
   from '../frontend/server/pricing-admin/customer-tariff-contract';
@@ -59,10 +61,23 @@ for (const target of [undefined, 50]) test(`inline tariff preview locks options 
       return children;
     }
     const staleRow = { ...supplierComparison, customerQuote: { ...supplierComparison.customerQuote!, totalCents: 50 } };
-    const render = (enabled: boolean) => root.render(React.createElement(SWRConfig, { value: config },
-      React.createElement(CaptureCache, {}, React.createElement(PricingDecisionPanel, { row: staleRow, enabled,
-        onScenarioRow: row => { displayedCents = row.customerQuote?.totalCents; }, disabled: false, onInspect: () => {} }))));
+    // Mount the same compact registry as AdminPricingPage. An unknown model
+    // must not open the editor, even for an otherwise valid scenario.
+    const options = tariffModelOptions();
+    assert.equal(Object.hasOwn(options, scenario.modelId), true);
+    const render = (enabled: boolean, catalog = options) => root.render(React.createElement(SWRConfig, { value: config },
+      React.createElement(TariffModels, { options: catalog, children:
+        React.createElement(CaptureCache, {}, React.createElement(PricingDecisionPanel, {
+          row: staleRow, enabled, onScenarioRow: row => { displayedCents = row.customerQuote?.totalCents; },
+          disabled: false, onInspect: () => {},
+        })) })));
+    await act(async () => render(true, {}));
+    assert.equal(requests.length, 0, 'unknown models cannot request an editable price');
+    await act(async () => root.render(null));
     await act(async () => render(true));
+    const query = new URL(requests.find(item => item.url.includes('/scenarios?'))!.url, dom.window.location.origin).searchParams;
+    assert.equal(query.get('modelId'), scenario.modelId);
+    for (const [key, value] of Object.entries(scenario.selector)) assert.equal(query.get(key), value);
     assert.ok(requests.some(req => req.url.endsWith('/inventory?view=state')),
       'an inline edit only requests the revision and activation status');
     await respond('/inventory', { ok: true, inventory });
