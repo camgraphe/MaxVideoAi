@@ -60,6 +60,13 @@
 .review-stage .review-image[data-zoomed] { cursor: grab; }
 .review-stage .review-image[data-zoomed]:active { cursor: grabbing; }
 .review-image::-webkit-scrollbar { display: none; }
+.review-image-pending {
+  position:absolute; inset:50% auto auto 50%; transform:translate(-50%, -50%);
+  padding:5px 9px; border-radius:5px; background:#101923da; color:#f6f9fc;
+  font-size:12px; text-align:center; pointer-events:none; opacity:0;
+  animation:review-image-wait 0s .25s forwards;
+}
+@keyframes review-image-wait { to { opacity:1; } }
 .review-zoom-area { flex: none; width: 100%; height: 100%; margin: auto; position: relative; }
 .review-zoom-area img { max-width: none; }
 .review-caption, .review-dimensions { position: absolute; z-index: 1; padding: 4px 7px; font-size: 11px; color: white; border-radius: 5px; background: #101923cc; pointer-events: none; left: 8px; }

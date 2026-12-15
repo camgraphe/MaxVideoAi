@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { ReviewMedia } from '@/lib/admin/moderation-media';
 
 const useImageLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -35,8 +35,18 @@ export function ReviewImage({ media, label, onError, zoom: { scale, setScale, fo
   const drag = useRef<{ id: number; left: number; top: number } | null>(null);
   const [original, setOriginal] = useState(false);
   const [size, setSize] = useState('');
+  const [loaded, setLoaded] = useState<string>();
   const [ratio, setRatio] = useState(media.width && media.height ? media.width / media.height : null);
-  const preview = !original && scale === 1 && media.previewUrl && media.previewUrl !== media.url;
+  const preview = !original && scale === 1 && Boolean(media.previewUrl && media.previewUrl !== media.url);
+
+  const source = preview ? media.previewUrl! : media.url;
+  const loading = source !== loaded;
+  // Next binds its image ref to onError and reassigns src when the ref changes.
+  // A fresh callback would redownload no-store media on every load or zoom.
+  const fail = useCallback(() => {
+    if (preview) setOriginal(true);
+    else onError();
+  }, [preview, onError]);
 
   // Size the actual picture, excluding the letterbox areas. The same relative
   // point stays in view on both images after a zoom, resize or full-screen change.
@@ -76,7 +86,7 @@ export function ReviewImage({ media, label, onError, zoom: { scale, setScale, fo
   }
 
   return <>
-    <div className="review-image" ref={view} data-zoomed={scale > 1 || undefined}
+    <div className="review-image" ref={view} aria-busy={loading} data-zoomed={scale > 1 || undefined}
       title={scale === 1 ? 'Double-clic pour agrandir ce détail' : 'Glisse pour te déplacer. Double-clic pour ajuster.'}
       onScroll={event => sync(event.currentTarget)}
       onDoubleClick={event => {
@@ -102,10 +112,11 @@ export function ReviewImage({ media, label, onError, zoom: { scale, setScale, fo
       }}
       onLostPointerCapture={() => { drag.current = null; }}>
       <div className="review-zoom-area" ref={frame}>
-        <Image src={preview ? media.previewUrl! : media.url} alt={label} fill unoptimized priority draggable={false}
-          className="object-contain" onError={() => preview ? setOriginal(true) : onError()}
+        <Image src={source} alt={label} fill unoptimized priority draggable={false}
+          className="object-contain" onError={fail}
           onLoad={event => {
             const image = event.currentTarget;
+            setLoaded(source);
             const width = media.width ?? (!preview ? image.naturalWidth : null);
             const height = media.height ?? (!preview ? image.naturalHeight : null);
             if (image.naturalHeight && image.naturalWidth) setRatio(image.naturalWidth / image.naturalHeight);
@@ -113,6 +124,7 @@ export function ReviewImage({ media, label, onError, zoom: { scale, setScale, fo
           }}/>
       </div>
     </div>
+    {loading && <span className="review-image-pending" role="status">Chargement de l’image…</span>}
     {size || media.thumbnailOnly ? <small className="review-dimensions">{media.thumbnailOnly ? 'Miniature seule' : size}</small> : null}
   </>;
 }

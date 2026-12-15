@@ -158,9 +158,16 @@ test('moderation exposes each tool through one collapsible control without losin
     for (const width of [320, 1028, 1440]) {
       await page.setViewportSize({ width, height: 840 });
       await page.goto(`http://127.0.0.1:${address.port}/?viewer`);
+      const firstImage = await page.locator('.review-stage img').elementHandle({ timeout: 5000 });
+      await firstImage.evaluate(img => {
+        const observer = new MutationObserver(() => { img.setAttribute('data-src-changed', 'true'); });
+        observer.observe(img, { attributes: true, attributeFilter: ['src'] });
+      });
       await page.getByLabel('Épingler cette image pour comparer').click({ timeout: 5000 });
       await page.getByLabel('Variante 2 sur 2').click();
       assert.equal(await page.locator('.review-stage img').count(), 2);
+      assert.equal(await firstImage.evaluate(img => img === document.querySelector('.review-stage img')), true,
+        'the pinned picture must remain mounted when switching to side-by-side comparison');
       await page.getByLabel('Agrandir', { exact: true }).click();
       assert.equal(await page.getByText('150 %', {exact: true}).count(), 1);
       await page.getByLabel('Grand aperçu', { exact: true }).click();
@@ -198,6 +205,13 @@ test('moderation exposes each tool through one collapsible control without losin
       await page.keyboard.press('Escape');
       assert.equal(await page.getByRole('dialog').count(), 0);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+      assert.equal(await firstImage.getAttribute('data-src-changed'), null,
+        'keep the signed source intact while zooming and comparing a full-resolution image');
+      const secondImage = await page.locator('.review-stage img').nth(1).elementHandle();
+      await page.getByLabel('Arrêter la comparaison').click();
+      assert.equal(await page.locator('.review-stage img').count(), 1);
+      assert.equal(await secondImage.evaluate(img => img === document.querySelector('.review-stage img')), true,
+        'the current picture must remain mounted when the reference is released');
       await page.keyboard.press('ArrowRight');
       const audio = page.locator('audio');
       await audio.waitFor({ timeout: 4000 });

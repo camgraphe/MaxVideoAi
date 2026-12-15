@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useRef, useState, type KeyboardEvent } from 'react';
 import { ReviewImage, type ReviewZoom } from './ReviewImage.client';
 import { AudioLines, Film, ChevronLeft, ChevronRight, ExternalLink, ImageOff, Maximize, Pin, RefreshCw, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { ReviewAudio, type AudioTransition, type Playback, type PlaybackControls } from './ReviewAudio.client';
@@ -23,6 +23,7 @@ function MediaPlayer({ media, label, zoom, refresh, refreshing, audioControls }:
   media?: ReviewMedia; label: string; zoom: ReviewZoom; refresh?: () => void; refreshing?: boolean;
 }) {
   const [unreadable, setUnreadable] = useState(false);
+  const markUnreadable = useCallback(() => setUnreadable(true), []);
   const retry = () => { setUnreadable(false); refresh?.(); };
   if (!media || unreadable) {
     return <div className="review-unavailable" role="status">
@@ -32,13 +33,13 @@ function MediaPlayer({ media, label, zoom, refresh, refreshing, audioControls }:
     </div>;
   }
   if (media.kind === 'image') {
-    return <ReviewImage media={media} label={label} zoom={zoom} onError={() => setUnreadable(true)}/>;
+    return <ReviewImage media={media} label={label} zoom={zoom} onError={markUnreadable}/>;
   }
   if (media.kind === 'audio') {
-    return <ReviewAudio label={label} url={media.url} controls={audioControls} onError={() => setUnreadable(true)}/>;
+    return <ReviewAudio label={label} url={media.url} controls={audioControls} onError={markUnreadable}/>;
   }
   return <video controls playsInline preload="metadata" aria-label={label} src={media.url} poster={media.thumbUrl}
-    onError={() => setUnreadable(true)}/>;
+    onError={markUnreadable}/>;
 }
 
 export function ReviewViewer({ video, surface, items, onSelect, onRefresh, refreshing }: Props) {
@@ -129,13 +130,15 @@ export function ReviewViewer({ video, surface, items, onSelect, onRefresh, refre
       </button>
     </div>
     <div className="review-stage" data-compare={comparing || undefined}>
-      {comparing && pinned ? <section>
+      {/* Key each panel by the creation and variant, independently of its role.
+          Pinning and unpinning must preserve the already decoded image. */}
+      {comparing && pinned ? <section key={`${pinned.id}:${reference?.index}`}>
         <MediaPlayer key={first.url} media={first} label={pinned.engineLabel} zoom={zoom}
           refresh={onRefresh ? () => onRefresh(pinned.id) : undefined} refreshing={refreshing}/>
         <span className="review-caption">A · {pinned.engineLabel} · {(reference?.index ?? 0) + 1}</span>
       </section> : null}
-      <section>
-        <MediaPlayer key={`${video.id}:${index}:${media?.url}`} media={media} label={video.engineLabel} zoom={zoom}
+      <section key={`${video.id}:${index}`}>
+        <MediaPlayer key={media?.url} media={media} label={video.engineLabel} zoom={zoom}
           audioControls={media?.kind === 'audio' ? audioControls() : undefined}
           refresh={onRefresh ? () => onRefresh(video.id) : undefined} refreshing={refreshing}/>
         {comparing ? <span className="review-caption">B · {video.engineLabel} · {index + 1}</span> : first && media?.kind === 'image' ?
@@ -148,7 +151,7 @@ export function ReviewViewer({ video, surface, items, onSelect, onRefresh, refre
         {output.kind === 'image' ? <Image alt="" width={54} height={36} unoptimized src={output.thumbUrl ?? output.previewUrl ?? output.url} /> : null}
         {output.kind === 'video' && <><Film size={14}/>Vidéo</>}
         {output.kind === 'audio' && <><AudioLines size={14}/>Audio</>}
-        {i + 1}
+        <span>{i + 1}</span>
       </button>)}
     </div> : null}
     {expanded ? <p className="review-full-prompt">{video.prompt || 'Sans description'}</p> : null}
