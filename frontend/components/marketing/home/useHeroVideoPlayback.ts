@@ -154,18 +154,20 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(
       setStatus('loading');
     };
     if (autoplay === 'visible') {
-      // Keep the critical poster first, then start without a mobile idle timeout.
+      // Defer even the MP4 request until the page and the responsive poster have settled.
       const poster = playerRef.current?.querySelector<HTMLImageElement>('picture img');
-      if (poster && !poster.complete) {
+      const onPageLoad = () => {
+        if (!poster || poster.complete) return loadPreview();
         poster.addEventListener('load', loadPreview);
         poster.addEventListener('error', loadPreview);
-        return () => {
-          poster.removeEventListener('load', loadPreview);
-          poster.removeEventListener('error', loadPreview);
-        };
-      }
-      loadPreview();
-      return;
+      };
+      if (document.readyState === 'complete') onPageLoad();
+      else window.addEventListener('load', onPageLoad, { once: true });
+      return () => {
+        window.removeEventListener('load', onPageLoad);
+        poster?.removeEventListener('load', loadPreview);
+        poster?.removeEventListener('error', loadPreview);
+      };
     }
     if (typeof window.requestIdleCallback === 'function') {
       idleUsesRequestRef.current = true;
@@ -295,7 +297,7 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(
     mediaHandlers: {
       onLoadedData(event: SyntheticEvent<HTMLVideoElement>) {
         if (!isCurrentVideo(event)) return;
-        if (!hasTransitionFrame && !needsGestureRef.current) setIsFrameReady(true);
+        if (autoplay !== 'visible' && !hasTransitionFrame && !needsGestureRef.current) setIsFrameReady(true);
       },
       onPlaying(event: SyntheticEvent<HTMLVideoElement>) {
         if (!isCurrentVideo(event)) return;

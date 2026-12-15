@@ -27,6 +27,12 @@ test('the cinema opening is a complete reviewed film in both profiles and the ex
   assert.deepEqual(chapters.map(c => c.end * 24), [253, 453, 572, 855, 1179]);
   assert.deepEqual(chapters.map(c => c.duration), [11, 11, 10, 14, 7]);
   assert.equal(chapters.at(-1)?.end, entry.original.probe.durationSeconds);
+  const source = publicVideos.sources.find(item => item.assetId === entry.assetId);
+  assert.deepEqual(source?.mobileReelFrames, chapters.map(c => c.start * 24));
+  assert.equal(entry.renditions.mobile?.profileVersion, 'public-reel-v1');
+  assert.equal(entry.renditions.desktop?.profileVersion, 'public-demo-v1');
+  assert.ok(entry.renditions.mobile && entry.renditions.mobile.bytes < 8_000_000);
+  assert.ok(entry.renditions.mobile.probe.fastStart);
   assert.ok(manifest.entries.some(item => item.assetId === 'magi-2-the-leap'));
   assert.equal(HERO_VIDEO_ORDER[0], 'happywan');
   assert.equal(posters.cinemaDesktop.url, opening.poster);

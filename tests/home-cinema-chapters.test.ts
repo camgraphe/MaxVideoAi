@@ -32,11 +32,13 @@ function bundleHero() {
 
 test('the mobile cinema hero starts muted in view and keeps a one-tap play option when autoplay is denied', async t => {
   const script = await bundleHero();
-  for (const mode of ['automatic', 'denied', 'reduce', 'saveData']) {
+  for (const mode of ['automatic', 'denied', 'reduce', 'saveData', 'latePage', 'earlyTap', 'offscreen']) {
     await t.test(mode, async t => {
       const dom = createClientFlowDom('/');
       const w = dom.window as any;
       const doc = dom.window.document;
+      let pageReady = !['latePage', 'earlyTap', 'offscreen'].includes(mode);
+      Object.defineProperty(doc, 'readyState', { get: () => pageReady ? 'complete' : 'interactive' });
       let intersect: (visible: boolean) => void;
       w.IntersectionObserver = class {
         constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
@@ -55,7 +57,7 @@ test('the mobile cinema hero starts muted in view and keeps a one-tap play optio
       w.HTMLMediaElement.prototype.play = async function () {
         plays++;
         if (mode === 'denied' && plays === 1) throw new w.DOMException('Tap required', 'NotAllowedError');
-        this.dispatchEvent(new w.Event('playing'));
+        if (mode !== 'latePage') this.dispatchEvent(new w.Event('playing'));
       };
       w.HTMLMediaElement.prototype.pause = () => {};
       w.eval(script);
@@ -64,19 +66,40 @@ test('the mobile cinema hero starts muted in view and keeps a one-tap play optio
       await act(w.fx.render);
       const toggle = doc.querySelector<HTMLButtonElement>('.mv-film-actions button')!;
       await act(() => intersect(false));
-      assert.equal(doc.querySelector('video'), null);
+      assert.equal(doc.querySelectorAll('video').length, 0);
       await act(() => intersect(true));
       const poster = doc.querySelector('picture img')!;
-      assert.equal(doc.querySelector('video'), null, 'the poster must load first');
+      assert.equal(doc.querySelectorAll('video').length, 0, 'the poster must load first');
+      Object.defineProperty(poster, 'complete', { value: true });
       await act(() => poster.dispatchEvent(new w.Event(mode === 'denied' ? 'error' : 'load')));
+      if (!pageReady) {
+        assert.equal(doc.querySelectorAll('video').length, 0, 'the poster alone must not trigger a mobile request');
+        if (mode === 'earlyTap') {
+          await act(() => toggle.click());
+          assert.equal(plays, 1, 'a tap bypasses the load gate');
+        }
+        if (mode === 'offscreen') await act(() => intersect(false));
+        pageReady = true;
+        await act(() => w.dispatchEvent(new w.Event('load')));
+        if (mode === 'offscreen') {
+          assert.equal(doc.querySelectorAll('video').length, 0);
+          await act(() => intersect(true));
+        }
+      }
       if (mode === 'reduce' || mode === 'saveData') {
-        assert.equal(doc.querySelector('video'), null);
+        assert.equal(doc.querySelectorAll('video').length, 0);
         await act(() => toggle.click());
       }
       const video = doc.querySelector('video');
       assert.ok(video?.playsInline && video.muted);
       assert.equal(video.querySelector('source')?.getAttribute('src'), '/mobile.mp4');
       assert.equal(plays, 1);
+      if (mode === 'latePage') {
+        await act(() => video.dispatchEvent(new w.Event('loadeddata')));
+        assert.equal(video.style.opacity, '0', 'keep the poster through buffering');
+        await act(() => video.dispatchEvent(new w.Event('playing')));
+        assert.equal(video.style.opacity, '1');
+      }
       if (mode === 'denied') {
         assert.equal(toggle.textContent, 'Play reel');
         assert.equal(toggle.getAttribute('aria-busy'), 'false');

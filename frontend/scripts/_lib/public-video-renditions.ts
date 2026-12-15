@@ -16,8 +16,10 @@ import {
   verifyPublishedHttpRenditionsState,
 } from './public-video-rendition-state';
 
-export type PublicVideoProfileVersion = 'public-demo-v1';
-export const PUBLIC_VIDEO_PROFILE_VERSION = profileConfig.version as PublicVideoProfileVersion;
+export const PUBLIC_VIDEO_PROFILE_VERSION = 'public-demo-v1';
+export const MOBILE_REEL_PROFILE_VERSION = 'public-reel-v1';
+export type PublicVideoProfileVersion = typeof PUBLIC_VIDEO_PROFILE_VERSION | typeof MOBILE_REEL_PROFILE_VERSION;
+const reel = profileConfig.mobileReel;
 export const MAX_DOWNLOAD_BYTES = 64 * 1024 * 1024;
 export const DOWNLOAD_TIMEOUT_MS = 120_000;
 export const PROCESS_TIMEOUT_MS = 180_000;
@@ -36,7 +38,9 @@ export const PUBLIC_VIDEO_PROFILES = {
 } as const;
 
 if (
-  profileConfig.schemaVersion !== 1 || profileConfig.version !== 'public-demo-v1' ||
+  profileConfig.schemaVersion !== 1 || profileConfig.version !== PUBLIC_VIDEO_PROFILE_VERSION ||
+  reel.version !== MOBILE_REEL_PROFILE_VERSION || reel.maxWidth !== 960 || reel.maxHeight !== 540 ||
+  reel.maxRateKbps !== 1100 || reel.bufferKbits !== 1100 ||
   profileConfig.profiles.desktop.maxWidth !== 1920 || profileConfig.profiles.desktop.maxHeight !== 1080 ||
   profileConfig.profiles.desktop.crf !== 20 || profileConfig.profiles.mobile.maxWidth !== 1280 ||
   profileConfig.profiles.mobile.maxHeight !== 720 || profileConfig.profiles.mobile.crf !== 22 ||
@@ -68,6 +72,7 @@ export type FrameCadenceProbe = {
   minDeltaSeconds: number;
   maxDeltaSeconds: number;
   timestampsSha256: string;
+  keyframes?: number[];
 };
 export type MediaProbe = {
   width: number;
@@ -89,6 +94,7 @@ export type MediaProbe = {
 };
 
 export type PublicVideoSource = {
+  mobileReelFrames?: number[];
   assetId: string;
   role: 'public-demo';
   url: string;
@@ -131,6 +137,7 @@ export type PublishedManifest = {
 };
 
 export type PreparedCheckpoint = {
+  mobileReelFrames?: number[];
   schemaVersion: 1;
   assetId: string;
   role: 'public-demo';
@@ -287,7 +294,7 @@ function parseRational(raw: unknown, separator: '/' | ':', label: string): Ratio
 
 type FfprobeStream = Record<string, unknown> & { codec_type?: unknown };
 
-function buildCadenceProbe(framesInput: unknown, frameRate: Rational): FrameCadenceProbe & { frameCount: number } {
+function buildCadenceProbe(framesInput: unknown, frameRate: Rational, includeKeyframes = false): FrameCadenceProbe & { frameCount: number } {
   const supported = [[24, 1], [25, 1], [30, 1]].some(
     ([numerator, denominator]) => rationalEqual(frameRate, { numerator: numerator!, denominator: denominator! })
   );
@@ -309,6 +316,7 @@ function buildCadenceProbe(framesInput: unknown, frameRate: Rational): FrameCade
   return {
     kind: 'cfr',
     frameCount: frames.length,
+    ...(includeKeyframes ? { keyframes: frames.flatMap((frame, i) => frame.key_frame === 1 ? [i] : []) } : {}),
     firstTimestampSeconds: timestamps[0]!,
     lastTimestampSeconds: timestamps[timestamps.length - 1]!,
     minDeltaSeconds: Math.min(...deltas),
@@ -319,7 +327,7 @@ function buildCadenceProbe(framesInput: unknown, frameRate: Rational): FrameCade
 
 export function parseFfprobeJson(
   input: string | unknown,
-  options: { audioPacketPayloadSha256?: string | null } = {}
+  options: { audioPacketPayloadSha256?: string | null; includeKeyframes?: boolean } = {}
 ): MediaProbe {
   let parsed: { streams?: unknown; format?: unknown; frames?: unknown };
   try {
@@ -355,7 +363,7 @@ export function parseFfprobeJson(
   if (audioStreams[0]?.codec_name !== undefined && audioStreams[0].codec_name !== 'aac') {
     throw new Error('Only AAC input audio is supported');
   }
-  const cadence = buildCadenceProbe(parsed.frames, frameRate);
+  const cadence = buildCadenceProbe(parsed.frames, frameRate, options.includeKeyframes);
   let audio: AudioProbe | null = null;
   if (audioStreams.length === 1) {
     const stream = audioStreams[0]!;
@@ -397,19 +405,38 @@ function rationalEqual(left: Rational, right: Rational): boolean {
   return left.numerator * right.denominator === right.numerator * left.denominator;
 }
 
+function assertReelFrames(frames: number[], frameCount: number) {
+  if (!Array.isArray(frames) || frames.length < 2 || frames[0] !== 0 ||
+    frames.some((n, i) => !Number.isSafeInteger(n) || n >= frameCount || (i > 0 && n <= frames[i - 1]!))) {
+    throw new Error('Expected increasing mobile reel chapter frames starting at zero within the film');
+  }
+}
+
+function encodingProfile(profile: PublicVideoRenditionProfile, frames?: number[]) {
+  if (!frames) return PUBLIC_VIDEO_PROFILES[profile];
+  if (profile !== 'mobile') throw new Error('The reel profile is mobile only');
+  return { ...PUBLIC_VIDEO_PROFILES.mobile, width: reel.maxWidth, height: reel.maxHeight };
+}
+
 export function buildFfmpegArguments(
   inputPath: string,
   outputPath: string,
   source: MediaProbe,
-  profile: PublicVideoRenditionProfile
+  profile: PublicVideoRenditionProfile,
+  chapterFrames?: number[]
 ): string[] {
-  const definition = PUBLIC_VIDEO_PROFILES[profile];
+  const definition = encodingProfile(profile, chapterFrames);
+  if (chapterFrames) assertReelFrames(chapterFrames, source.videoFrameCount);
   const gop = Math.max(1, Math.round(definition.gopSeconds * source.frameRate.numerator / source.frameRate.denominator));
   return [
     '-hide_banner', '-nostdin', '-i', inputPath, '-map', '0:v:0', '-map', '0:a:0?',
     '-vf', `scale='min(${definition.width},iw)':'min(${definition.height},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2`,
     '-c:v', definition.videoCodec, '-preset', definition.preset, '-crf', String(definition.crf), '-pix_fmt', definition.pixelFormat,
     '-g', String(gop), '-keyint_min', String(gop), '-sc_threshold', definition.sceneCut ? '40' : '0',
+    ...(chapterFrames ? [
+      '-maxrate', `${reel.maxRateKbps}k`, '-bufsize', `${reel.bufferKbits}k`,
+      '-force_key_frames', 'expr:' + chapterFrames.slice(1).map(n => `eq(n,${n})`).join('+'),
+    ] : []),
     '-threads', String(definition.threads), '-c:a', 'copy',
     '-movflags', '+faststart', '-y', outputPath,
   ];
@@ -417,10 +444,18 @@ export function buildFfmpegArguments(
 
 export function validatePreparedRendition(
   value: { sourceBytes: number; outputBytes: number; sourceProbe: MediaProbe; outputProbe: MediaProbe },
-  profile: PublicVideoRenditionProfile
+  profile: PublicVideoRenditionProfile,
+  chapterFrames?: number[]
 ): void {
   const { sourceBytes, outputBytes, sourceProbe: source, outputProbe: output } = value;
-  const bounds = PUBLIC_VIDEO_PROFILES[profile];
+  const bounds = encodingProfile(profile, chapterFrames);
+  if (chapterFrames) {
+    assertReelFrames(chapterFrames, source.videoFrameCount);
+    const keys = output.cadence.keyframes;
+    if (!Array.isArray(keys) || !chapterFrames.every(frame => keys.includes(frame))) {
+      throw new Error('Missing a keyframe at a mobile reel chapter');
+    }
+  }
   if (!Number.isSafeInteger(sourceBytes) || sourceBytes <= 0 || !Number.isSafeInteger(outputBytes) || outputBytes <= 0) {
     throw new Error('Source and output byte sizes must be positive integers');
   }
@@ -539,6 +574,7 @@ export function validatePublicVideoSources(sources: PublicVideoSource[]): void {
     if (source.role !== 'public-demo') throw new Error(`Invalid public video role for ${source.assetId}`);
     assertAllowedPublicMp4Url(source.url);
     assertSha256(source.sha256, 'Source hash');
+    if (source.mobileReelFrames !== undefined) assertReelFrames(source.mobileReelFrames, 3600);
     if (ids.has(source.assetId)) throw new Error(`Duplicate source asset ID: ${source.assetId}`);
     if (urls.has(source.url)) throw new Error(`Duplicate source URL: ${source.url}`);
     if (hashes.has(source.sha256)) throw new Error(`Duplicate source SHA256: ${source.sha256}`);
@@ -666,7 +702,7 @@ export async function publishPreparedCheckpoints(
       signal: AbortSignal;
     }) => Promise<{ key: string; url: string }>;
     readRemote: (url: string, maximumBytes: number) => Promise<Buffer>;
-    measureFile: (filePath: string) => Promise<MediaProbe>;
+    measureFile: (filePath: string, includeKeyframes?: boolean) => Promise<MediaProbe>;
     now?: () => Date;
     uploadTimeoutMs?: number;
   }
@@ -697,19 +733,21 @@ export async function publishPreparedCheckpoints(
     for (const profile of ['desktop', 'mobile'] as const) {
       const prepared = checkpoint.renditions[profile];
       if (!prepared) continue;
-      if (prepared.profileVersion !== PUBLIC_VIDEO_PROFILE_VERSION) throw new Error(`Stale prepared ${profile} profile`);
+      const chapters = profile === 'mobile' ? checkpoint.mobileReelFrames : undefined;
+      const version = chapters ? MOBILE_REEL_PROFILE_VERSION : PUBLIC_VIDEO_PROFILE_VERSION;
+      if (prepared.profileVersion !== version) throw new Error(`Stale prepared ${profile} profile`);
       assertSha256(prepared.sha256, 'Prepared rendition hash');
       assertProbeShape(prepared.probe);
       await verifyMeasuredFile(
         prepared.path, prepared.bytes, prepared.sha256, prepared.probe,
-        `${checkpoint.assetId} ${profile}`, dependencies.measureFile
+        `${checkpoint.assetId} ${profile}`, file => dependencies.measureFile(file, Boolean(chapters))
       );
       validatePreparedRendition({
         sourceBytes: checkpoint.original.bytes,
         outputBytes: prepared.bytes,
         sourceProbe: checkpoint.original.probe,
         outputProbe: prepared.probe,
-      }, profile);
+      }, profile, chapters);
     }
   }
   for (const checkpoint of checkpoints) {
@@ -724,12 +762,12 @@ export async function publishPreparedCheckpoints(
         continue;
       }
       const active = activeRenditions[profile];
-      if (active?.sha256 === prepared.sha256 && active.bytes === prepared.bytes && probesEqual(active.probe, prepared.probe)) {
+      if (active?.profileVersion === prepared.profileVersion && active.sha256 === prepared.sha256 && active.bytes === prepared.bytes && probesEqual(active.probe, prepared.probe)) {
         delete pendingRenditions[profile];
         continue;
       }
       const pending = pendingRenditions[profile];
-      if (pending?.sha256 === prepared.sha256 && pending.bytes === prepared.bytes && probesEqual(pending.probe, prepared.probe)) {
+      if (pending?.profileVersion === prepared.profileVersion && pending.sha256 === prepared.sha256 && pending.bytes === prepared.bytes && probesEqual(pending.probe, prepared.probe)) {
         continue;
       }
       const data = await readFile(prepared.path);
@@ -737,7 +775,7 @@ export async function publishPreparedCheckpoints(
       if (data.byteLength !== prepared.bytes || actualHash !== prepared.sha256) {
         throw new Error(`Prepared ${checkpoint.assetId} ${profile} file differs from checkpoint`);
       }
-      const key = `marketing/video-renditions/${checkpoint.original.sha256}/${PUBLIC_VIDEO_PROFILE_VERSION}/${profile}/${prepared.sha256}.mp4`;
+      const key = `marketing/video-renditions/${checkpoint.original.sha256}/${prepared.profileVersion}/${profile}/${prepared.sha256}.mp4`;
       const url = `https://media.maxvideoai.com/${key}`;
       const controller = new AbortController();
       const timeoutMs = Math.min(dependencies.uploadTimeoutMs ?? 120_000, 180_000);
@@ -759,7 +797,7 @@ export async function publishPreparedCheckpoints(
         clearTimeout(timer);
       }
       pendingRenditions[profile] = {
-        profileVersion: PUBLIC_VIDEO_PROFILE_VERSION,
+        profileVersion: prepared.profileVersion,
         url,
         storageKey: key,
         sha256: prepared.sha256,
