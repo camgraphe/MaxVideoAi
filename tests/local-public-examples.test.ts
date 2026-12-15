@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canUseLocalPublicExamples, publicCardToVideo, selectLocalModelExamples, selectLocalPublicExamples, type PublicExamplesSnapshot } from '../frontend/server/local-public-examples-data';
+import { canUseLocalPublicExamples, localWatchCard, publicCardToVideo, selectLocalModelExamples, selectLocalPublicExamples, type PublicExamplesSnapshot } from '../frontend/server/local-public-examples-data';
 
 const card = { id: 'public-a', engineIconId: 'veo-3-1', engineLabel: 'Veo 3.1', prompt: 'Public excerpt', promptFull: 'Public full prompt', durationSec: 8, hasAudio: true, priceLabel: '$1.13', videoUrl: 'https://media.maxvideoai.com/a.mp4' };
 const snapshot: PublicExamplesSnapshot = { version: 1, source: 'https://maxvideoai.com/api/examples', capturedAt: '2026-09-14T00:00:00Z', cards: { a: card, b: { ...card, id: 'public-b', durationSec: 4 } }, feeds: { veo: { playlist: ['a', 'b'], 'date-desc': ['b', 'a'] } } };
@@ -94,4 +94,14 @@ test('model previews accept registry aliases for the same model without choosing
  }};
  assert.deepEqual(selectLocalModelExamples(aliases,'luma-ray-2').map(v=>v.id),['luma-old']);
  assert.deepEqual(selectLocalModelExamples(aliases,'veo-3-1-fast').map(v=>v.id),['veo-old']);
+});
+
+test('local watch review follows a captured gallery alias without inventing unpublished films', () => {
+  const film = { ...card, id: 'c474084a-6b30-4d6c-a48d-4615e0e8b36d' };
+  const slug = 'seedance-2-5-fpv-camera-path-landmark-city';
+  const review = { ...snapshot, cards: { [film.id]: film } };
+  assert.equal(localWatchCard(review, slug), film);
+  assert.equal(localWatchCard(review, film.id), film);
+  assert.equal(localWatchCard(snapshot, slug), undefined);
+  assert.equal(localWatchCard(snapshot, 'constructor'), undefined);
 });

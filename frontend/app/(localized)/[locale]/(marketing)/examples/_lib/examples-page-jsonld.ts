@@ -1,7 +1,7 @@
 import type { AppLocale } from '@/i18n/locales';
 import { getBreadcrumbLabels } from '@/lib/seo/breadcrumbs';
 import { getPublicWatchIdentity } from '@/lib/public-watch-identities';
-import { buildVideoWatchPath } from '@/lib/video-seo-canonical';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import { ENGINE_META, SITE, buildLocalizedExampleLabel, resolveEngineLinkId } from './examples-route-utils';
 import type { listExamplesPage } from '@/server/videos';
 
@@ -114,7 +114,7 @@ function buildExamplesItemListElements({
     const engineKey = canonicalEngineId?.toLowerCase() ?? video.engineId?.toLowerCase() ?? '';
     const engineMeta = engineKey ? ENGINE_META.get(engineKey) : null;
     const engineLabel = (video.engineLabel || engineMeta?.label) ?? canonicalEngineId ?? 'Engine';
-    const detailPath = buildVideoWatchPath(video.id);
+    const detailPath = galleryWatchPath(video.id);
     const absoluteUrl = `${SITE}${detailPath}`;
     const fallbackLabel = `MaxVideoAI example ${video.id}`;
     const name =

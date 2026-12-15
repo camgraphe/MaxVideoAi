@@ -1,3 +1,5 @@
+import WatchLink from 'next/link';
+import { comparisonPromptLinks } from '@/lib/examples/prompt-films';
 import { ChevronDown, Timer, Monitor, AudioLines, Ratio } from 'lucide-react';
 import { getCompareEditorialCopy, getCompareDetailActions } from '../_lib/compare-editorial-copy';
 import { CompareSpecsTable } from './CompareSpecsTable';
@@ -77,6 +79,10 @@ export function CompareSpecsSection({
   right,
   specRows,
 }: CompareSpecsSectionProps) {
+  const primaryLinks = pageOverride?.primaryLinks ?? [];
+  const promptLinks = comparisonPromptLinks(left.modelSlug, right.modelSlug, activeLocale)
+    .filter(({ href }) => !primaryLinks.some(item => item.href === href));
+  const promptHeading = { en: 'Videos with original prompts', fr: 'Vidéos et prompts originaux', es: 'Vídeos con sus prompts originales' };
   const editorialCopy = getCompareEditorialCopy(activeLocale);
   const actions = getCompareDetailActions(activeLocale);
   const previewRows = [
@@ -138,13 +144,18 @@ export function CompareSpecsSection({
       </div>}
       </details>
 
-      {pageOverride?.primaryLinks?.length ? (
+      {primaryLinks.length || promptLinks.length ? (
         <section className="mt-4 rounded-[24px] border border-hairline bg-surface/90 px-4 py-4 shadow-sm sm:px-5">
           <h2 className="text-[11px] font-semibold uppercase tracking-micro text-text-muted">
-            {pageOverride.primaryLinksTitle ?? 'Recommended next steps'}
+            {pageOverride?.primaryLinksTitle ?? (promptLinks.length ? promptHeading[activeLocale] : 'Recommended next steps')}
           </h2>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-            {pageOverride.primaryLinks.map((item) => (
+            {promptLinks.map(({ href, label }) => (
+              <WatchLink key={href} href={href} prefetch={false} className="font-semibold text-brand hover:text-brandHover"
+                data-analytics-event="cta_click" data-analytics-cta-name="view_example_details"
+                data-analytics-cta-location="comparison_footer">{label}</WatchLink>
+            ))}
+            {primaryLinks.map((item) => (
               <Link key={item.label} href={item.href} className="font-semibold text-brand hover:text-brandHover">
                 {item.label}
               </Link>

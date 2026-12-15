@@ -1,0 +1,394 @@
+[
+  {
+    "slug": "above-the-city-seedance-2-5-flash",
+    "model": "seedance-2-5-flash",
+    "before": {
+      "seo_title": "Above the City: Seedance 2.5 Flash Vertical Film"
+    },
+    "after": {
+      "seo_title": "Seedance 2.5 Flash Vertical Video Prompt | Above the City"
+    }
+  },
+  {
+    "slug": "happywan-le-battement-du-sol",
+    "model": "happywan-prime",
+    "before": {
+      "seo_title": "AI Dance Video with Sound | HappyWan Prime",
+      "meta_description": "Watch an 18-second HappyWan Prime dance video with generated sound as the circular floor rises around the dancer and the camera moves overhead."
+    },
+    "after": {
+      "seo_title": "HappyWan Prime Dance Video and Prompt with Sound",
+      "meta_description": "Watch an 18-second HappyWan Prime dance with sound. Read the prompt that times the rising floor rings to the overhead camera move."
+    }
+  },
+  {
+    "slug": "happywan-no-fixed-address-terracotta-edit",
+    "model": "happywan",
+    "before": {
+      "seo_title": "Change Color in a Video with AI | No Fixed Address",
+      "meta_description": "Compare the blue siding and the terracotta edit in this 25-second HappyWan example as a house rolls down the street on a trailer."
+    },
+    "after": {
+      "seo_title": "HappyWan Video Edit Prompt | From Blue to Terracotta",
+      "meta_description": "Compare the blue house with the terracotta edit as it rolls down the street. See the HappyWan prompt for changing the siding in a moving shot."
+    }
+  },
+  {
+    "slug": "happywan-one-hand-free",
+    "model": "happywan",
+    "before": {
+      "seo_title": "Consistent AI Characters Across Shots | HappyWan",
+      "meta_description": "See how a reference image guides the three characters in One Hand Free, a 34-second HappyWan action scene with camera changes, effects and English dialogue."
+    },
+    "after": {
+      "seo_title": "HappyWan Character Consistency Prompt | One Hand Free",
+      "meta_description": "Watch three characters across 34 seconds of action in One Hand Free. Compare the reference image with the HappyWan prompt for each change of camera."
+    }
+  },
+  {
+    "slug": "happywan-soft-capture",
+    "model": "happywan",
+    "before": {
+      "seo_title": "45-Second AI Video with Sound | HappyWan Soft Capture",
+      "editorial_prompt_breakdown": ""
+    },
+    "after": {
+      "seo_title": "HappyWan 45-Second Video and Prompt with Sound",
+      "editorial_prompt_breakdown": "Give the docking scene a deadline the audience can see. Start with the pod drifting toward the station, reveal who is inside, then cut to the person who has to decide what to do. In the prompt, place each line of dialogue next to the action it triggers. Listen to the pauses before changing the timing of the rescue."
+    }
+  },
+  {
+    "slug": "happywan-strictly-live",
+    "model": "happywan-prime",
+    "before": {
+      "seo_title": "HappyWan Prime Reference-to-Video Example | Strictly Live",
+      "meta_description": "Watch a 31-second HappyWan Prime reference-to-video scene where the same TV presenter carries his cup through changing studio sets, with English dialogue."
+    },
+    "after": {
+      "seo_title": "HappyWan Prime Reference Video Prompt | Strictly Live",
+      "meta_description": "Follow the same presenter and his cup across changing sets. See the HappyWan Prime prompt for this 31-second TV scene with English dialogue."
+    }
+  },
+  {
+    "slug": "happywan-sunrise-selfie",
+    "model": "happywan",
+    "before": {
+      "seo_title": "Sunrise Selfie | HappyWan Reference-to-Video Example",
+      "meta_description": "A waitress brightens her selfie and a diner printer takes her order for sunrise. Watch the 11-second HappyWan clip and see the two reference images."
+    },
+    "after": {
+      "seo_title": "HappyWan Two-Image Video Prompt | Sunrise Selfie",
+      "meta_description": "A waitress brightens her selfie and a diner printer takes her order for sunrise. See the two images, prompt and 11-second HappyWan result."
+    }
+  },
+  {
+    "slug": "happywan-the-wrong-roar",
+    "model": "happywan",
+    "before": {
+      "seo_title": "AI Animated Short with Sound | HappyWan The Wrong Roar",
+      "meta_description": "Watch The Wrong Roar, a 27-second animated HappyWan short where a small dragon tries to impress a bird, with generated sound and a final line of dialogue."
+    },
+    "after": {
+      "seo_title": "HappyWan Animation Prompt with Dialogue | The Wrong Roar",
+      "meta_description": "A tiny dragon tries to impress a bird. Watch the 27-second HappyWan animation and read the prompt that times the pauses, sound and final line."
+    }
+  },
+  {
+    "slug": "kling-4-0-first-light",
+    "model": "kling-v4",
+    "before": {
+      "seo_title": "First Light | Kling 4.0 First and Last Frame Example"
+    },
+    "after": {
+      "seo_title": "Kling 4.0 First and Last Frame Prompt | First Light"
+    }
+  },
+  {
+    "slug": "kling-4-2d-animation-nilo-drum",
+    "model": "kling-v4",
+    "before": {
+      "seo_title": "Kling 4.0 Animation from an Image Reference | Nilo"
+    },
+    "after": {
+      "seo_title": "Kling 4.0 Image-to-Video Animation Prompt | Nilo"
+    }
+  },
+  {
+    "slug": "kling-4-black-and-white-concert-video",
+    "model": "kling-v4",
+    "before": {
+      "seo_title": "Kling 4.0 Black-and-White Concert Video Example"
+    },
+    "after": {
+      "seo_title": "Kling 4.0 Concert Video and Prompt in Black and White"
+    }
+  },
+  {
+    "slug": "kling-4-character-reference-the-next-one",
+    "model": "kling-v4",
+    "before": {
+      "seo_title": "The Next One | Kling 4.0 Character Reference Example"
+    },
+    "after": {
+      "seo_title": "Kling 4.0 Character Reference Prompt | The Next One"
+    }
+  },
+  {
+    "slug": "magi-2-a-toi-flamenco",
+    "model": "magi-2",
+    "before": {
+      "seo_title": "Flamenco with a Paper Bull | MAGI-2 Dance Video",
+      "meta_description": "A flamenco dancer taps twice. A paper bull answers. Watch the 12-second MAGI-2 dance and read the sound cues behind the courtyard duet."
+    },
+    "after": {
+      "seo_title": "MAGI-2 Dance Prompt with Sound | Flamenco and a Paper Bull",
+      "meta_description": "A flamenco dancer taps twice. A paper bull answers. Watch the 12-second MAGI-2 duet and read the prompt for the heel clicks, pauses and hoofbeats."
+    }
+  },
+  {
+    "slug": "magi-2-boutonniere-vesper",
+    "model": "magi-2",
+    "before": {
+      "seo_title": "AI Character Swap in a Car Chase | MAGI-2 Vesper Edit",
+      "meta_description": "Watch a praying mantis take over a car chase in MAGI-2. Compare the edited character swap with the original driver as flowers fly across the windshield."
+    },
+    "after": {
+      "seo_title": "MAGI-2 Character Swap Prompt | Car Chase Before and After",
+      "meta_description": "Compare the original driver with the praying mantis in the same car chase. Read the MAGI-2 character swap prompt and watch the edit."
+    }
+  },
+  {
+    "slug": "magi-2-cinema-wave",
+    "model": "magi-2",
+    "before": {
+      "seo_title": "A Giant Turtle Breaks Through the Screen | MAGI-2"
+    },
+    "after": {
+      "seo_title": "MAGI-2 Image-to-Video Prompt | Giant Turtle at the Cinema"
+    }
+  },
+  {
+    "slug": "magi-2-coffee",
+    "model": "magi-2",
+    "before": {
+      "seo_title": "Vertical Stop-Motion Comedy with MAGI-2 | Coffee?",
+      "meta_description": "A penguin rides a tiny lift to serve tea to a giraffe. Watch the 9:16 MAGI-2 animation and see how a single word sets up the final sight gag."
+    },
+    "after": {
+      "seo_title": "MAGI-2 Vertical Stop-Motion Prompt | Coffee?",
+      "meta_description": "A penguin rides a tiny lift to serve tea to a giraffe. Watch the vertical MAGI-2 animation and read the prompt that times the one-word punchline."
+    }
+  },
+  {
+    "slug": "magi-2-desert-watch",
+    "model": "magi-2",
+    "before": {
+      "seo_title": "An AI Watch Commercial from Two Images | MAGI-2",
+      "meta_description": "Watch a desert handoff turn into a car chase. See how two reference images guide the driver and the watch in this 30-second MAGI-2 commercial."
+    },
+    "after": {
+      "seo_title": "MAGI-2 Watch Ad Prompt from Two Reference Images",
+      "meta_description": "See how a watch changes hands during a desert chase. Compare the two reference images, the MAGI-2 prompt and the finished 30-second ad."
+    }
+  },
+  {
+    "slug": "magi-2-golden-egg",
+    "model": "magi-2",
+    "before": {
+      "seo_title": "The Golden Egg | MAGI-2 Miniature Animation Example",
+      "meta_description": "Watch a tiny chef hunt for a golden egg in an 11-second MAGI-2 animation. See how one reference image guides the puppets, kitchen and camera moves."
+    },
+    "after": {
+      "seo_title": "MAGI-2 Miniature Animation Prompt | The Golden Egg",
+      "meta_description": "A tiny chef hunts for a golden egg. Compare the kitchen in the reference image with the 11-second MAGI-2 animation and read the camera prompt."
+    }
+  },
+  {
+    "slug": "magi-2-greenhouse",
+    "model": "magi-2",
+    "before": {
+      "seo_title": "First and Last Frame AI Video with MAGI-2 | La serre",
+      "meta_description": "Compare the opening and closing images with a six-second MAGI-2 video. A gardener slides a yellow door aside to reveal a greenhouse full of ferns."
+    },
+    "after": {
+      "seo_title": "MAGI-2 First and Last Frame Prompt | Greenhouse Reveal",
+      "meta_description": "A yellow door slides aside to reveal a greenhouse full of ferns. Compare both source frames, the MAGI-2 prompt and the six-second result."
+    }
+  },
+  {
+    "slug": "magi-2-le-dernier-depart",
+    "model": "magi-2",
+    "before": {
+      "seo_title": "Paper Birds from a Still Image | MAGI-2 Animation"
+    },
+    "after": {
+      "seo_title": "MAGI-2 Two-Shot Animation Prompt | Paper Birds"
+    }
+  },
+  {
+    "slug": "magi-2-santa-cruz",
+    "model": "magi-2",
+    "before": {
+      "seo_title": "Multi-Shot AI Video with Dialogue | MAGI-2 Santa Cruz"
+    },
+    "after": {
+      "seo_title": "MAGI-2 Multi-Shot Dialogue Prompt | Santa Cruz"
+    }
+  },
+  {
+    "slug": "magi-2-the-leap",
+    "model": "magi-2",
+    "before": {
+      "seo_title": "The Leap | MAGI-2 Image-to-Video Example"
+    },
+    "after": {
+      "seo_title": "MAGI-2 Image-to-Video Prompt | The Leap"
+    }
+  },
+  {
+    "slug": "salt-seedance-2-5-flash",
+    "model": "seedance-2-5-flash",
+    "before": {
+      "seo_title": "Salt: Desert Rally with Seedance 2.5 Flash"
+    },
+    "after": {
+      "seo_title": "Seedance 2.5 Flash Rally Video and Prompt | Salt"
+    }
+  },
+  {
+    "slug": "seedance-2-0-miniature-bedroom-skateboard-chase-example-638aae88",
+    "model": "seedance-2-0",
+    "before": {
+      "seo_title": "Seedance 2.0 video SEO candidate"
+    },
+    "after": {
+      "seo_title": "Seedance 2.0 Miniature Skateboard Chase Video and Prompt"
+    }
+  },
+  {
+    "slug": "seedance-2-0-storyboard-to-video-animated-short-example-c9c1989e",
+    "model": "seedance-2-0",
+    "before": {
+      "seo_title": "Seedance 2.0 Storyboard-to-Video Animation Example",
+      "h1": "Seedance 2.0 storyboard-to-video animated short with dialogue"
+    },
+    "after": {
+      "seo_title": "Seedance 2.0 Dark Fantasy Storyboard and Animation Prompt",
+      "h1": "Seedance 2.0 dark fantasy storyboard animation with Mila and the Reaper"
+    }
+  },
+  {
+    "slug": "seedance-2-5-california-pop-cursor-ad",
+    "model": "seedance-2-5",
+    "before": {
+      "seo_title": "Seedance 2.5 Pop Art Cursor Ad in a California Street",
+      "meta_description": "Watch a 30-second Seedance 2.5 pop ad: a giant cursor transforms a California street with ice cream, a fluffy dog and playful visual gags in 480p."
+    },
+    "after": {
+      "seo_title": "Seedance 2.5 Ad Prompt | Pop Art Cursor Effects",
+      "meta_description": "Watch a giant cursor transform a California street in a 30-second Seedance 2.5 ad. Read the prompt for the visual gags and sound cues in this 480p draft."
+    }
+  },
+  {
+    "slug": "seedance-2-5-fpv-camera-path-landmark-city",
+    "model": "seedance-2-5",
+    "before": {
+      "seo_title": "Seedance 2.5 FPV Drone Video: Camera Path Example"
+    },
+    "after": {
+      "seo_title": "Seedance 2.5 Camera Movement Prompt | FPV Drone Flight"
+    }
+  },
+  {
+    "slug": "seedance-2-5-hard-bounce-ai-music-video",
+    "model": "seedance-2-5",
+    "before": {
+      "seo_title": "Seedance 2.5 AI Music Video: Hard Bounce",
+      "editorial_prompt_breakdown": ""
+    },
+    "after": {
+      "seo_title": "Seedance 2.5 Music Video Prompt | Hard Bounce",
+      "editorial_prompt_breakdown": "Follow the orange ball through the cuts. Its bounce on the court gives the edit a beat. The record, speaker and washing machine carry its circular shape into the next shots. To try the same approach, choose one shape, describe the motion that connects two locations and time each change to a sound."
+    }
+  },
+  {
+    "slug": "seedance-2-5-under-glass",
+    "model": "seedance-2-5",
+    "before": {
+      "seo_title": "Under Glass | Seedance 2.5 Underwater Video Example"
+    },
+    "after": {
+      "seo_title": "Seedance 2.5 Underwater Video Prompt | Under Glass"
+    }
+  },
+  {
+    "slug": "seedance-2-5-video-reference-giant-duck-vfx",
+    "model": "seedance-2-5",
+    "before": {
+      "seo_title": "Seedance 2.5 Giant Duck VFX: Video Reference Example"
+    },
+    "after": {
+      "seo_title": "Seedance 2.5 Video Reference Prompt | Giant Duck VFX"
+    }
+  },
+  {
+    "slug": "the-glass-garden-seedance-2-5-flash",
+    "model": "seedance-2-5-flash",
+    "before": {
+      "seo_title": "The Glass Garden: Seedance 2.5 Flash Fantasy Film"
+    },
+    "after": {
+      "seo_title": "Seedance 2.5 Flash Fantasy Prompt | The Glass Garden"
+    }
+  },
+  {
+    "slug": "the-rising-sea-seedance-2-5-flash",
+    "model": "seedance-2-5-flash",
+    "before": {
+      "seo_title": "The Rising Sea: Seedance 2.5 Flash Ocean Film"
+    },
+    "after": {
+      "seo_title": "Seedance 2.5 Flash Ocean Video Prompt | The Rising Sea"
+    }
+  },
+  {
+    "slug": "wan-3-city-instrument-ai-music-video",
+    "model": "wan-3",
+    "before": {
+      "seo_title": "Wan 3 AI Music Video: The City Is the Instrument"
+    },
+    "after": {
+      "seo_title": "Wan 3 Music Video Prompt | The City Is the Instrument"
+    }
+  },
+  {
+    "slug": "wan-3-night-serve",
+    "model": "wan-3",
+    "before": {
+      "seo_title": "Night Serve | Wan 3 Tennis Camera Movement Example"
+    },
+    "after": {
+      "seo_title": "Wan 3 Tennis Camera Movement Prompt | Night Serve"
+    }
+  },
+  {
+    "slug": "wan-3-prime-ai-match-cut-transitions",
+    "model": "wan-3-prime",
+    "before": {
+      "seo_title": "Wan 3 Prime AI Match Cut Transitions Example"
+    },
+    "after": {
+      "seo_title": "Wan 3 Prime Match Cut Video and Prompt"
+    }
+  },
+  {
+    "slug": "wan-3-prime-zero-gravity-fashion-film",
+    "model": "wan-3-prime",
+    "before": {
+      "seo_title": "Wan 3 Prime AI Fashion Film: Zero-Gravity Banquet"
+    },
+    "after": {
+      "seo_title": "Wan 3 Prime Fashion Film Prompt | Zero-Gravity Banquet"
+    }
+  }
+]

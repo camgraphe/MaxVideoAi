@@ -1,3 +1,4 @@
+import { watchSearchTitle } from '@/lib/seo/watch-prompt';
 import { BRAND_SOCIAL_IMAGE } from '@/lib/seo/social-preview-images';
 import { isArchivedGenerationModel, archivedGenerationMessage } from '@/lib/model-generation-policy';
 import { SITE_ORIGIN } from '@/lib/siteOrigin';
@@ -10,22 +11,10 @@ export type DetailRow = { key: string; label: string; value: string };
 export const SITE = SITE_ORIGIN.replace(/\/$/, '');
 export const FALLBACK_THUMB = `${SITE}${BRAND_SOCIAL_IMAGE}`;
 export const FALLBACK_POSTER = `${SITE}${BRAND_SOCIAL_IMAGE}`;
-export const TITLE_SUFFIX = ' — MaxVideoAI';
+export { WATCH_BRAND_SUFFIX as TITLE_SUFFIX, normalizeTitlePrimary } from '@/lib/seo/watch-prompt';
 
-const TRAILING_BRAND_SUFFIX = /\s+[—-]\s*MaxVideo\s*AI\s*$/i;
-
-export function normalizeTitlePrimary(primary: string) {
-  let normalized = primary.trim();
-  while (TRAILING_BRAND_SUFFIX.test(normalized)) {
-    normalized = normalized.replace(TRAILING_BRAND_SUFFIX, '').trim();
-  }
-  return normalized;
-}
-
-export function buildMetaTitle(primary: string) {
-  const normalizedPrimary = primary ? normalizeTitlePrimary(primary) : '';
-  const safePrimary = normalizedPrimary.length ? normalizedPrimary : 'Video example';
-  return `${safePrimary}${TITLE_SUFFIX}`;
+export function buildMetaTitle(primary: string, offersPrompt = false) {
+  return watchSearchTitle(primary, offersPrompt);
 }
 
 export function toDurationIso(seconds?: number | null): string {

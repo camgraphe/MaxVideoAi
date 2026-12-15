@@ -49,6 +49,7 @@ for (const seoStatus of VIDEO_SEO_STATUSES.filter(status => status !== 'approved
     }
     assert.match(signals.intro, /^This .*image to video example shows/);
     assert.equal(signals.seoPromptContext, null);
+    assert.equal(signals.promptBreakdown, null);
     assert.deepEqual(signals.sourceImages, []);
     assert.equal(signals.seoStatus, seoStatus, 'keep the real review status for audits');
     assert.equal(signals.indexable, false, 'unapproved selected pages retain noindex eligibility');
@@ -106,6 +107,38 @@ test('approved editorial copy is still projected to titles, descriptions and vis
   assert.equal(signals.intro, 'EDITORIAL introduction');
   assert.equal(signals.seoPromptContext, 'EDITORIAL visual workflow context');
   assert.equal(signals.sourceImages.length, 1);
+});
+
+test('approved explanations render once in initial HTML without opening up reference permissions', async () => {
+  const film = { ...editorial, showSourceImages: false,
+    h1: 'A knight crosses the courtyard in a single tracking shot',
+    metaDescription: 'Follow a knight through an open gate with one tracking shot and hear the timing of the footsteps in the courtyard.',
+    shortDescription: 'The camera follows the knight through the courtyard and tracks his steps towards the open gate in the evening light.' };
+  const signals = deriveWatchPageSignals({ video, entry, editorial: film });
+  assert.equal(signals.indexable, true, signals.auditNotes.join(', '));
+  assert.equal(signals.promptBreakdown, film.editorialPromptBreakdown);
+  const quote = async () => ({ totalCents: 200, currency: 'USD' });
+  const detail = await projectExampleWatchDetail(video, film, quote, getBaseEngines(), signals);
+  assert.ok(detail);
+  assert.equal(detail.context.visualContext, null);
+  assert.deepEqual(detail.references, []);
+  const savedReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+  Object.defineProperty(globalThis, 'React', { configurable: true, writable: true, value: React });
+  try {
+    for (const locale of ['en', 'fr', 'es']) {
+      const copy = readerCopy(locale);
+      const html = renderToStaticMarkup(React.createElement(ExampleReaderContent, { detail, copy, locale, headingLevel: 'h1' }));
+      assert.ok(html.includes(copy.originalPrompt) && html.includes(copy.promptGuide));
+      assert.ok(html.includes(video.prompt));
+      assert.equal(html.split('EDITORIAL visual workflow context').length, 2);
+    }
+  } finally {
+    if (savedReact) Object.defineProperty(globalThis, 'React', savedReact);
+    else Reflect.deleteProperty(globalThis, 'React');
+  }
+  const repeated = await projectExampleWatchDetail(video, { ...film, editorialPromptBreakdown: film.shortDescription }, quote, getBaseEngines());
+  assert.equal(repeated?.context.promptBreakdown, null);
+  assert.equal(repeated?.context.visualContext, null);
 });
 
 test('missing editorial copy retains the existing factual fallback', () => {

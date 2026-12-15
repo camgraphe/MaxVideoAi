@@ -14,7 +14,7 @@ export type ExampleWatchDetail = {
   textOnlyProposal?:true;
   references:Array<{key:string;label:string;url:string;alt:string;thumbUrl?:string;kind?:'image'|'video'|'audio'}>;
   context: {
-    intro:string; visualContext:string|null; negativePrompt:string|null; createdAt:string;
+    intro:string; promptBreakdown?:string|null; visualContext:string|null; negativePrompt:string|null; createdAt:string;
     details:Array<{key:string;label:string;value:string}>; controls:Array<{key:string;label:string;value:string}>;
     highlights:string[]; notes:string[]; engineDescription:string; engineBadges:string[];
     compareLinks:Array<{href:string;label:string;reason:string}>;

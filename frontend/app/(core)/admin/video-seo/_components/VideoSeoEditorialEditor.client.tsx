@@ -3,11 +3,15 @@
 import { useState, useTransition, useEffect, type ChangeEvent, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { watchEditorialAdvice } from '@/lib/seo/watch-prompt';
+import type { SeoItem } from '../_lib/inventory';
 import { authFetch } from '@/lib/authFetch';
 import type { VideoSeoEditorialEntry, VideoSeoIntent, VideoSeoStatus } from '@/config/video-seo-editorial';
 
 type VideoSeoEditorialEditorProps = {
   editorial: VideoSeoEditorialEntry;
+  inventory: SeoItem[];
+  hasPrompt: boolean;
   onDirty: (dirty:boolean)=>void;
   onSaving: (saving:boolean)=>void;
 };
@@ -17,7 +21,7 @@ type TextEditorialField = Exclude<keyof VideoSeoEditorialEntry, 'showSourceImage
 const SEO_STATUSES: VideoSeoStatus[] = ['candidate', 'draft', 'needs_edits', 'approved', 'disabled'];
 const SEO_INTENTS: VideoSeoIntent[] = ['prompt-example', 'model-demo', 'product-ad', 'camera-motion', 'image-to-video', 'audio-enabled'];
 
-export function VideoSeoEditorialEditor({ editorial, onDirty, onSaving }: VideoSeoEditorialEditorProps) {
+export function VideoSeoEditorialEditor({ inventory, hasPrompt, editorial, onDirty, onSaving }: VideoSeoEditorialEditorProps) {
   const router = useRouter();
   const [draft, setDraft] = useState<VideoSeoEditorialEntry>(editorial);
   const [saving, setSaving] = useState(false);
@@ -27,6 +31,7 @@ export function VideoSeoEditorialEditor({ editorial, onDirty, onSaving }: VideoS
   const [error, setError] = useState<string | null>(null);
   const [canonicalSlugUnlocked, setCanonicalSlugUnlocked] = useState(false);
   const [confirmCanonicalSlugChange, setConfirmCanonicalSlugChange] = useState(false);
+  const advice = watchEditorialAdvice(draft, hasPrompt, inventory);
   const existingCanonicalSlug = editorial.canonicalSlug?.trim() ?? '';
   const draftCanonicalSlug = draft.canonicalSlug?.trim() ?? '';
   const hasExistingCanonicalSlug = existingCanonicalSlug.length > 0;
@@ -144,6 +149,14 @@ export function VideoSeoEditorialEditor({ editorial, onDirty, onSaving }: VideoS
         <TextField label="VideoObject.name" value={draft.videoObjectName} onChange={(value) => updateField('videoObjectName', value)} />
       </div>
       <TextField label="Titre SEO" value={draft.seoTitle} onChange={(value) => updateField('seoTitle', value)} />
+      <section className="space-y-2 rounded-input border border-hairline bg-bg/60 p-3 text-xs">
+        <h3 className="font-semibold">Aperçu du titre après approbation et éligibilité</h3>
+        <p className="vs-serp">{advice.title}</p>
+        {advice.warnings.length > 0 && <ul className="list-disc space-y-1 pl-4 text-text-secondary">
+          {advice.warnings.map(message => <li key={message}>{message}</li>)}
+        </ul>}
+        <p className="text-text-muted">Vérifiez le modèle, la scène et le prompt affiché. Google peut adapter le titre.</p>
+      </section>
       <TextField label="H1" value={draft.h1} onChange={(value) => updateField('h1', value)} />
       <TextareaField label="Méta-description" value={draft.metaDescription} onChange={(value) => updateField('metaDescription', value)} rows={3} />
       <TextareaField label="Présentation courte" value={draft.shortDescription} onChange={(value) => updateField('shortDescription', value)} rows={4} />
@@ -153,6 +166,10 @@ export function VideoSeoEditorialEditor({ editorial, onDirty, onSaving }: VideoS
         onChange={(value) => updateField('editorialPromptBreakdown', value)}
         rows={5}
       />
+      {hasPrompt && advice.note && <details className="ar-info">
+        <summary>Aperçu de l’explication sous le prompt</summary>
+        <p className="whitespace-pre-line break-words">{advice.note}</p>
+      </details>}
       <label className="flex items-start gap-2 rounded-input border border-hairline bg-bg/60 px-3 py-2 text-xs text-text-secondary">
         <input
           type="checkbox"

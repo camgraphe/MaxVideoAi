@@ -8,7 +8,7 @@ import type { AppLocale } from '@/i18n/locales';
 import type { ExampleHeroLink } from '@/lib/examples/modelLandingTypes';
 import { getMcpInternalLink } from '@/lib/mcp-internal-links';
 import type { ExampleSort } from '@/server/videos';
-import type { ExamplesNextStepLink } from '../_lib/examples-page-copy';
+import { getGalleryGuidance, type ExamplesNextStepLink } from '../_lib/examples-page-copy';
 import { ENGINE_META } from '../_lib/examples-route-utils';
 import { ExamplesFilmStrip, ExamplesGalleryResources } from './examples-film-strip';
 import { ExamplesGuideArt } from './examples-guide-art';
@@ -90,6 +90,9 @@ function resolveExamplesPricingCallout(selectedEngine: string | null, locale: Ap
 }
 
 type ExamplesModelLandingCardsSectionProps = {
+  family: string | null;
+  locale: AppLocale;
+  promptLinks?: ReadonlyArray<{ href: string; label: string }>;
   sections:
     | Array<{
         title: string;
@@ -270,7 +273,7 @@ export function ExamplesModelLinksSection({
   );
 }
 
-export function ExamplesModelLandingCardsSection({ sections }: ExamplesModelLandingCardsSectionProps) {
+export function ExamplesModelLandingCardsSection({ sections, promptLinks, family, locale }: ExamplesModelLandingCardsSectionProps) {
   if (!sections?.length) return null;
   const guidanceIcons = [FilePenLine, Scale, BadgeDollarSign];
 
@@ -278,6 +281,7 @@ export function ExamplesModelLandingCardsSection({ sections }: ExamplesModelLand
     <section className={styles.guidanceGrid}>
       {sections.map((section, index) => {
         const Icon = guidanceIcons[index] ?? FilePenLine;
+        const guidance = getGalleryGuidance(family, locale, index, section.body);
         return (
           <article key={section.title} className={styles.guidanceItem}>
             <div className={styles.guidanceTop} aria-hidden="true">
@@ -285,7 +289,20 @@ export function ExamplesModelLandingCardsSection({ sections }: ExamplesModelLand
               <span className={styles.guidanceIndex}>{String(index + 1).padStart(2, '0')}</span>
             </div>
             <h2>{section.title}</h2>
-            <p>{section.body}</p>
+            <p>{guidance.lead}</p>
+            {index === 0 && promptLinks?.length ? <ul className={styles.filmPrompts}>
+              {promptLinks.map(({ href, label }) => <li key={href}>
+                <Link href={href} prefetch={false} className={styles.textAction}
+                  data-analytics-event="cta_click" data-analytics-cta-name="view_example_details"
+                  data-analytics-cta-location="examples_gallery">{label}</Link>
+              </li>)}
+            </ul> : null}
+            {guidance.more ? (
+              <details className={styles.guidanceDetails}>
+                <summary>{guidance.label}<span aria-hidden="true">+</span></summary>
+                <p>{guidance.more}</p>
+              </details>
+            ) : null}
           </article>
         );
       })}

@@ -88,6 +88,7 @@ export type WatchPageDerivedSignals = {
   promptText: string;
   promptPreview: string;
   seoPromptContext: string | null;
+  promptBreakdown?: string | null;
   negativePrompt: string | null;
   engineLabel: string;
   engineSlug: string | null;

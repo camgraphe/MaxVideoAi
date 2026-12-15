@@ -4,6 +4,7 @@ import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { miloEntryHref } from '@/lib/prompt-assistance/marketing-entry';
 import type { MiloCopy } from '../_lib/milo-copy';
+import { MiloPromptExamples } from './MiloPromptExamples';
 import { MiloPromptStudy } from './MiloPromptStudy';
 import { MiloWalkthrough } from './MiloWalkthrough.client';
 import styles from './milo-marketing.module.css';
@@ -28,6 +29,7 @@ export function MiloMarketingPage({copy,locale}:{copy:MiloCopy;locale:AppLocale}
     ) : (
       <section className={styles.control}><div className={styles.controlMark} aria-hidden><Check size={48} strokeWidth={1}/></div><div><h2>{copy.controlTitle}</h2><p>{copy.controlBody}</p></div></section>
     )}
+    <MiloPromptExamples locale={locale} />
     <section className={styles.levelsSection} aria-labelledby="milo-levels"><h2 id="milo-levels">{copy.levelsTitle}</h2><p>{copy.levelsIntro}</p><div className={styles.levels}>{copy.levels.map((level,index)=><article key={level.name}><span className={styles.levelNumber}>0{index+1}</span><div><h3>Milo {level.name}</h3><span className={styles.levelLabel}>{level.label}</span></div><p>{level.body}</p></article>)}</div><div className={styles.creditNote}><p>{copy.credits}</p><Link href="/pricing" locale={locale} prefetch={false} className={styles.textLink}>{copy.pricing}<ArrowRight size={17} aria-hidden/></Link></div></section>
     <section className={styles.paths} aria-labelledby="milo-paths"><h2 id="milo-paths">{copy.pathsTitle}</h2><div><article><MessageCircle size={25} strokeWidth={1.5} aria-hidden/><h3>{copy.studioTitle}</h3><p>{copy.studioBody}</p><Link href="/studio" locale={locale} prefetch={false} className={styles.textLink}>Studio<ArrowRight size={17} aria-hidden/></Link></article><article><Layers3 size={25} strokeWidth={1.5} aria-hidden/><h3>{copy.mcpTitle}</h3><p>{copy.mcpBody}</p><Link href="/mcp" locale={locale} prefetch={false} className={styles.textLink}>MCP<ArrowRight size={17} aria-hidden/></Link></article></div><Link href="/models" locale={locale} prefetch={false} className={styles.textLink}>{copy.modelLinks}<ArrowRight size={17} aria-hidden/></Link></section>
     <section className={styles.faq} aria-labelledby="milo-faq"><h2 id="milo-faq">{copy.faqTitle}</h2><div>{copy.faq.map(item=><details key={item.question}><summary>{item.question}<span aria-hidden>+</span></summary><p>{item.answer}</p></details>)}</div></section>

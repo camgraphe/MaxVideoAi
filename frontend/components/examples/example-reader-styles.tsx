@@ -60,6 +60,7 @@ const styles = {
   primary: 'video-reader-primary',
   prompt: 'video-reader-prompt',
   promptExpanded: 'video-reader-promptExpanded',
+  promptGuide: 'video-reader-promptGuide',
   promptHeading: 'video-reader-promptHeading',
   promptText: 'video-reader-promptText',
   quote: 'video-reader-quote',
@@ -102,8 +103,13 @@ const readerCss = String.raw`
 .video-reader-creationActions{min-width:0}.video-reader-continuation{margin-top:8px}.video-reader-studioCta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 12px;border:1px solid #e6bf7670;border-radius:8px;color:var(--gold);font-size:13px;font-weight:550;line-height:1.4;text-align:center}.video-reader-studioCta:hover{background:#e6bf7610;border-color:var(--gold)}.video-reader-studioCta svg{flex-shrink:0}
 .video-reader-assistants{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.video-reader-continuationLabel{font-size:11px;font-weight:550;color:var(--muted);margin:0 0 9px}.video-reader-assistantOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.video-reader-assistantCta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--canvas);font-size:12px;font-weight:550}.video-reader-assistantCta>svg{margin-left:auto;flex-shrink:0;color:var(--muted)}.video-reader-assistantCta:hover{background:#2b2c27;border-color:#777b70}.video-reader-assistantCta [data-mcp-integration-mark]{display:inline-flex;flex-shrink:0}.video-reader-assistantCta img{width:20px;height:20px;object-fit:contain}.video-reader-assistantCta img:first-child{display:none}.video-reader-assistantCta img:last-child{display:block}
 .video-reader-continuationHint{margin-top:9px;color:var(--muted);font-size:11px;line-height:1.6}.video-reader-dialog .video-reader-requestCopy{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin-top:3px;padding:6px 0;font-size:11px;color:var(--muted);background:transparent;border:0}.video-reader-requestCopy:hover{color:var(--gold)}
-.video-reader-prompt{padding:16px;border:1px solid var(--line);border-radius:12px;background:#1d201f}.video-reader-promptHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}.video-reader-promptHeading :is(h2,h3),.video-reader-references :is(h2,h3){font-size:14px;font-weight:600}
+.video-reader-prompt{padding:16px;border:1px solid var(--line);border-radius:12px;background:#1d201f}.video-reader-promptHeading{display:flex;flex-wrap:wrap;overflow-wrap:anywhere;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}.video-reader-promptHeading :is(h2,h3),.video-reader-references :is(h2,h3){font-size:14px;font-weight:600}
 .video-reader-copyButton{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;flex-shrink:0;border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:11px!important;background:var(--panel);color:var(--ink)}.video-reader-copyButton:hover{border-color:var(--gold)}
+.video-reader-promptGuide{margin-top:8px;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+.video-reader-dialog .video-reader-promptGuide[open]{background:transparent}
+.video-reader-promptGuide summary{cursor:pointer;line-height:1.55;padding:12px 0 6px;min-height:44px;font-weight:550;color:var(--ink)}
+.video-reader-promptGuide summary::marker{color:var(--gold)}
+.video-reader-promptGuide p{color:var(--muted);line-height:1.7;margin:4px 0}
 .video-reader-promptText,.video-reader-promptExpanded{font-size:13px;line-height:1.7;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.video-reader-promptText{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.video-reader-promptExpanded{max-height:360px;overflow:auto}
 .video-reader-expand{display:flex;align-items:center;gap:7px;min-height:40px;margin-top:6px;padding:6px 0;color:var(--gold);font-size:12px!important}.video-reader-expand[aria-expanded=true] svg{transform:rotate(180deg)}
 .video-reader-copyStatus{font-size:12px;line-height:1.6;color:var(--gold);margin-top:6px}.video-reader-copyFallback{display:block;width:100%;min-height:100px;margin-top:10px;padding:10px;background:var(--canvas);border:1px solid var(--line);border-radius:7px;font-size:12px;color:var(--ink)}

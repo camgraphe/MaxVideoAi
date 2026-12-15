@@ -75,7 +75,7 @@ export function VideoSeoInventoryTable({ rows,selectedRow }:{rows:SeoItem[];sele
         <button type="button" className="ad-icon" disabled={first+limit>=filtered.length} aria-label="Page suivante" onClick={()=>turn(first+limit)}><ChevronRight size={16}/></button>
       </div>
     </div>
-    {selectedRow && <VideoSeoDetailModal key={selectedRow.entry.id} row={selectedRow} pending={pending} onClose={()=>show()}
+    {selectedRow && <VideoSeoDetailModal inventory={rows} key={selectedRow.entry.id} row={selectedRow} pending={pending} onClose={()=>show()}
       previous={position>0?()=>visit(position-1):undefined} next={position>=0 && position+1<filtered.length?()=>visit(position+1):undefined}/>}
   </section>;
 }
@@ -101,8 +101,8 @@ function VideoSeoVideoCard({item,open}:{item:SeoItem;open:()=>void}) {
   </article>;
 }
 
-type DetailProps = {row:SeoReview;pending:boolean;onClose:()=>void;previous?:()=>void;next?:()=>void};
-function VideoSeoDetailModal({row,pending,onClose,previous,next}:DetailProps) {
+type DetailProps = {inventory:SeoItem[];row:SeoReview;pending:boolean;onClose:()=>void;previous?:()=>void;next?:()=>void};
+function VideoSeoDetailModal({inventory,row,pending,onClose,previous,next}:DetailProps) {
   const [panel,setPanel]=useState('review');
   const [dirty,setDirty]=useState(false);
   const [saving,setSaving]=useState(false);
@@ -141,7 +141,7 @@ function VideoSeoDetailModal({row,pending,onClose,previous,next}:DetailProps) {
             seoStatus={row.seoStatus} onRemoved={onClose}/>}
         </>}
         <div hidden={panel!=='content'}>
-          {row.editorial ? <VideoSeoEditorialEditor editorial={row.editorial} onDirty={setDirty} onSaving={setSaving}/> :
+          {row.editorial ? <VideoSeoEditorialEditor inventory={inventory} hasPrompt={row.promptWordCount > 0} editorial={row.editorial} onDirty={setDirty} onSaving={setSaving}/> :
             <p className="ar-note">Aucune fiche éditoriale associée à cette vidéo.</p>}
         </div>
         {panel==='image' && <VideoThumbnailEditor videoId={row.entry.id} title={row.generatedTitle}

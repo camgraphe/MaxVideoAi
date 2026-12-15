@@ -194,6 +194,8 @@ export function deriveWatchPageSignals(params: {
     promptText,
     promptPreview,
     seoPromptContext: visualContext.seoPromptContext,
+    promptBreakdown: indexable && video.visibility === 'public' && video.indexable && promptText.trim()
+      ? publicEditorial?.editorialPromptBreakdown?.trim() || null : null,
     negativePrompt: snapshot.negativePrompt,
     engineLabel,
     engineSlug,

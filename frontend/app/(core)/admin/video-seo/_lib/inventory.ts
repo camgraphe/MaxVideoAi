@@ -2,6 +2,7 @@ import type { WatchRow } from './video-seo-admin-helpers';
 
 export function inventoryItem(row:WatchRow) {
   return {
+    h1:row.editorial?.h1 ?? row.generatedTitle,
     id:row.entry.id, title:row.editorial?.seoTitle || row.generatedTitle, engine:row.video?.engineLabel ?? row.entry.engineLabel,
     thumb:row.video?.thumbUrl ?? null, keyword:row.targetKeyword, path:row.watchPath,
     status:row.seoStatus, sitemap:row.inVideoSitemap, editorial:row.editorialQaErrors.length,

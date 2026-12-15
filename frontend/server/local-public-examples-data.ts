@@ -1,4 +1,5 @@
 import { parsePublicKeyframeRecipe, buildPublicKeyframeSettingsSnapshot } from '@/lib/public-keyframe-demo';
+import { galleryWatchPath } from '@/lib/examples/gallery-watch-path';
 import { normalizeEngineId } from '@/lib/engine-alias';
 import { isDiscoverableExampleEngine } from '@/lib/examples/discovery';
 import type { GalleryVideo } from './videos-normalization';
@@ -21,6 +22,14 @@ export type PublicExamplesSnapshot = {
 
 export function canUseLocalPublicExamples(env: NodeJS.ProcessEnv): boolean {
   return env.NODE_ENV === 'development' && env.MAXVIDEOAI_PUBLIC_EXAMPLES_SNAPSHOT === '1' && !env.DATABASE_URL?.trim() && !env.VERCEL;
+}
+
+// A public ID can redirect to a watch slug even in a database-free review.
+// Only match cards already present in the opt-in local capture.
+export function localWatchCard({ cards }: PublicExamplesSnapshot, id: string) {
+  if (Object.prototype.hasOwnProperty.call(cards, id)) return cards[id];
+  const target = '/video/' + encodeURIComponent(id);
+  return Object.values(cards).find(card => galleryWatchPath(card.id) === target);
 }
 
 export function publicCardToVideo(card: PublicExampleCard): GalleryVideo {

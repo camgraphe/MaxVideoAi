@@ -57,7 +57,7 @@
 .marketing-site .compare-editorial :is(#examples,#scores,#specs,#faq,#pricing){scroll-margin-top:88px}
 [data-theme="dark"] .marketing-site .compare-editorial{--compare-paper:#171716;--compare-ink:#f5f2ed;--compare-muted:#c5beb3;--compare-rule:#49443b}
 @media(max-width:700px){
- .marketing-site .compare-opening h1{gap:12px;font-size:30px;align-items:flex-start}
+ .marketing-site .compare-opening h1{gap:clamp(8px,calc(5vw - 8px),12px);font-size:clamp(23px,7.6vw,30px);align-items:flex-start}
  .marketing-site .compare-opening .compare-title-vs{font-size:12px;padding-top:8px}
  .marketing-site .compare-opening-intro{font-size:14px}
  .marketing-site .compare-gallery-heading{display:block}

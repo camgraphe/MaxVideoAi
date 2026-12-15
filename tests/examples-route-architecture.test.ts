@@ -404,10 +404,12 @@ test('public_routes_keep_seo_and_media_owners', () => {
   assert.match(pageSource, /listExampleFamilyPage/);
   assert.match(pageSource, /listExamplesPage/);
   assert.match(pageViewSource, /ExamplesJsonLdScripts/);
-  assert.match(jsonLdSource, /const detailPath = buildVideoWatchPath\(video\.id\)/);
-  assert.match(pageDataSource, /href: video\.previewReviewHref \?\? buildVideoWatchPath\(video\.id\)/);
+  const galleryPaths = readFileSync(join(root, 'frontend/lib/examples/gallery-watch-path.ts'), 'utf8');
+  assert.match(galleryPaths, /return buildVideoWatchPath\(id, gallerySlugs\.get\(id\)\)/);
+  assert.match(jsonLdSource, /const detailPath = galleryWatchPath\(video\.id\)/);
+  assert.match(pageDataSource, /href: video\.previewReviewHref \?\? galleryWatchPath\(video\.id\)/);
   const examplesApi = readFileSync(join(root, 'frontend/app/api/examples/route.ts'), 'utf8');
-  assert.match(examplesApi, /href: video\.previewReviewHref \?\? buildVideoWatchPath\(video\.id\)/);
+  assert.match(examplesApi, /href: video\.previewReviewHref \?\? galleryWatchPath\(video\.id\)/);
   for (const source of [pageSource, modelPageSource, pageViewSource, jsonLdSource]) {
     assert.doesNotMatch(source, /playlists\/destinations|curation-service|saveCuration|loadPlaylistDestinations/);
   }
