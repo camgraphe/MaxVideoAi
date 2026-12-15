@@ -391,9 +391,18 @@ Automatic hero transitions retain the previous decoded frame on a local canvas (
 `ended` event and wraps after the last playable item. Do not add native `loop` or a
 timer: the selected model, price and links must follow the playing source. Automatic
 transitions preserve the sound preference, respect user pause and visibility, and
-load only the next selected source through the shared playback policy. Initial
-mobile/reduced-motion/data-saving playback remains manual; desktop initial playback
-retains visible idle scheduling. Late end events from replaced videos are ignored.
+load only the next selected source through the shared playback policy. Late end
+events from replaced videos are ignored. Desktop starts at visible idle. The
+classic `HeroVideoShowcase` still requires a tap on mobile.
+
+The cinema homepage `HeroPlayer` opts into muted, inline mobile autoplay for its
+single film. Wait for a visible document, an intersecting player and the critical
+poster to load or fail. Reduced motion and Save-Data keep the manual start. A denied
+play request leaves the poster and Play button available until a tap. Reuse the
+same video in the tap handler. Keep the hero text and both action links above the
+film through playback, chapter changes and pause. The remaining image area is
+part of the existing play/pause button. Cover these paths in
+`tests/home-cinema-chapters.test.ts` and `tests/home-cinema-interactions.test.ts`.
 
 The critical homepage poster's authored identity and geometry stay in
 `home-lcp-image.ts`. `pnpm --prefix frontend media:home-posters:prepare` copies those

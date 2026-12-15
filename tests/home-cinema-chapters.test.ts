@@ -4,8 +4,8 @@ import { bundleClientFlow, createClientFlowDom } from './helpers/client-flow-dom
 
 const cuts = [0, 253, 453, 572, 855, 1179].map(frame => frame / 24);
 
-test('the cinema hero seeks and follows five chapters without replacing the video between cuts', async t => {
-  const script = await bundleClientFlow(`
+function bundleHero() {
+  return bundleClientFlow(`
     import { act } from 'react';
     import { createRoot } from 'react-dom/client';
     import { HeroPlayer } from './app/(localized)/[locale]/(marketing)/(home)/_components/cinema/HeroPlayer.client';
@@ -22,12 +22,82 @@ test('the cinema hero seeks and follows five chapters without replacing the vide
     ) };
   `, {
     'next/image': 'export default function Image({fetchPriority, ...props}) { return <img {...props} /> }',
-    '@/components/marketing/home/HomeLcpPoster': 'export const HomeLcpPoster = () => <picture />;',
+    '@/components/marketing/home/HomeLcpPoster': 'export const HomeLcpPoster = () => <picture><img src="/poster.webp" alt="" /></picture>;',
     '@/i18n/navigation': 'export const Link = ({prefetch,...props}) => <a {...props} />;',
     '@/lib/analytics-client': 'export const dispatchAnalyticsEvent = name => window.events.push(name);',
     '@/config/public-video-renditions.generated.json':
       'export default { renditions: { "/master.mp4": { assetId: "reel", mobile: "/mobile.mp4" } } };',
   });
+}
+
+test('the mobile cinema hero starts muted in view and keeps a one-tap play option when autoplay is denied', async t => {
+  const script = await bundleHero();
+  for (const mode of ['automatic', 'denied', 'reduce', 'saveData']) {
+    await t.test(mode, async t => {
+      const dom = createClientFlowDom('/');
+      const w = dom.window as any;
+      const doc = dom.window.document;
+      let intersect: (visible: boolean) => void;
+      w.IntersectionObserver = class {
+        constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+          intersect = visible => callback([{ isIntersecting: visible }]);
+        }
+        observe() {}
+        disconnect() {}
+      };
+      w.matchMedia = (query: string) => ({
+        matches: query.includes('max-width') || (query.includes('reduced-motion') && mode === 'reduce'),
+        addEventListener() {}, removeEventListener() {},
+      });
+      Object.defineProperty(w.navigator, 'connection', { value: { saveData: mode === 'saveData' } });
+      w.events = [];
+      let plays = 0;
+      w.HTMLMediaElement.prototype.play = async function () {
+        plays++;
+        if (mode === 'denied' && plays === 1) throw new w.DOMException('Tap required', 'NotAllowedError');
+        this.dispatchEvent(new w.Event('playing'));
+      };
+      w.HTMLMediaElement.prototype.pause = () => {};
+      w.eval(script);
+      const act = (run: () => void) => w.fx.act(async () => { run(); });
+      t.after(async () => { await act(w.fx.unmount); dom.window.close(); });
+      await act(w.fx.render);
+      const toggle = doc.querySelector<HTMLButtonElement>('.mv-film-actions button')!;
+      await act(() => intersect(false));
+      assert.equal(doc.querySelector('video'), null);
+      await act(() => intersect(true));
+      const poster = doc.querySelector('picture img')!;
+      assert.equal(doc.querySelector('video'), null, 'the poster must load first');
+      await act(() => poster.dispatchEvent(new w.Event(mode === 'denied' ? 'error' : 'load')));
+      if (mode === 'reduce' || mode === 'saveData') {
+        assert.equal(doc.querySelector('video'), null);
+        await act(() => toggle.click());
+      }
+      const video = doc.querySelector('video');
+      assert.ok(video?.playsInline && video.muted);
+      assert.equal(video.querySelector('source')?.getAttribute('src'), '/mobile.mp4');
+      assert.equal(plays, 1);
+      if (mode === 'denied') {
+        assert.equal(toggle.textContent, 'Play reel');
+        assert.equal(toggle.getAttribute('aria-busy'), 'false');
+        await act(() => intersect(false));
+        await act(() => intersect(true));
+        assert.equal(plays, 1);
+        await act(() => toggle.click());
+        assert.equal(doc.querySelector('video'), video);
+        assert.equal(plays, 2);
+      }
+      assert.equal(toggle.textContent, 'Pause');
+      await act(() => toggle.click());
+      await act(() => intersect(false));
+      await act(() => intersect(true));
+      assert.equal(toggle.textContent, 'Play reel');
+    });
+  }
+});
+
+test('the cinema hero seeks and follows five chapters without replacing the video between cuts', async t => {
+  const script = await bundleHero();
   const dom = createClientFlowDom('/');
   const w = dom.window as any;
   const doc = dom.window.document;
