@@ -4,6 +4,18 @@ import Image from 'next/image';
 import { useAccessibleModal } from '@/components/ui/useAccessibleModal';
 import type { CurationPreview } from '@/lib/admin/playlist-curation';
 
+function previewWarning(message: string, removed: number) {
+  if (message.startsWith('The public page will be empty.'))
+    return 'La page publique sera vide. Ajoute des vidéos avant d’enregistrer si tu souhaites conserver une sélection.';
+  if (message.startsWith('This change removes '))
+    return `Cette modification retire ${removed} vidéos de la page publique. Vérifie ton choix avant d’enregistrer.`;
+  if (message.startsWith('Model pages read up to 200'))
+    return 'Les pages de modèles examinent les 200 premières vidéos avant filtrage. En prenant la main sur la sélection, tu désactives les ajouts automatiques de vidéos recommandées.';
+  if (message.startsWith('Inherited sources listed below'))
+    return 'Ta sélection remplace les sources automatiques indiquées ci-dessous.';
+  return message;
+}
+
 export function PlacementPreviewDialog({ preview, onClose, onSave, busy }: {
   preview: CurationPreview;
   onClose: () => void;
@@ -30,7 +42,7 @@ export function PlacementPreviewDialog({ preview, onClose, onSave, busy }: {
             <p className="col-span-2 text-xs text-text-secondary">Actuellement {effective.currentTotal} vidéos → après enregistrement {effective.total} vidéos. {effective.addedCount} ajoutées · {effective.removedCount} retirées.</p>
           </div>
           {effective.removedCount > 0 ? <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-900">{effective.removedCount} vidéos seront retirées. Vérifie la première page ci-dessous.</p> : null}
-          {effective.warnings.map(warning => <p key={warning} className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{warning}</p>)}
+          {effective.warnings.map(warning => <p key={warning} className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{previewWarning(warning, effective.removedCount)}</p>)}
           {effective.suppressedSourceSlugs.length ? <p className="mt-3 text-xs text-text-secondary">Autres sources désactivées · {effective.suppressedSourceSlugs.join(', ')}</p> : null}
           {effective.openingFormats.length ? <p className="mt-1 text-xs text-text-secondary">Formats de couverture · {effective.openingFormats.map(format => format ?? 'Inconnu').join(' · ')}</p> : null}
         </> : null}

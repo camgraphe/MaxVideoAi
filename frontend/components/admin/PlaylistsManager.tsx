@@ -15,7 +15,7 @@ import { chooseInitialDestination } from '@/components/admin/playlists/Destinati
 import { DestinationPicker } from '@/components/admin/playlists/DestinationPicker';
 import { usePlaylistHelperActions } from '@/components/admin/playlists/usePlaylistHelperActions';
 import { usePlaylistDragReorder } from '@/components/admin/playlists/usePlaylistDragReorder';
-import { usePlaylistDestinationActions } from '@/components/admin/playlists/usePlaylistDestinationActions';
+import { fetchLegacyCollection, usePlaylistDestinationActions } from '@/components/admin/playlists/usePlaylistDestinationActions';
 import {
   buildFamilyHelpers,
   buildModelHelpers,
@@ -44,7 +44,8 @@ export function PlaylistsManager({
 }: PlaylistsManagerProps) {
   const [playlists, setPlaylists] = useState<EditablePlaylist[]>(() => sortPlaylists(initialPlaylists));
   const [destinations, setDestinations] = useState(initialDestinations);
-  const initialDestination = chooseInitialDestination(initialDestinations);
+  const initialDestination = initialDestinations.find(destination=>initialPlaylistId && destination.playlistId===initialPlaylistId && destination.status==='connected')
+    ?? chooseInitialDestination(initialDestinations);
   const [selectedId, setSelectedId] = useState<string | null>(initialDestinations.length ? initialDestination?.playlistId ?? null : initialPlaylistId);
   const [selectedDestinationId, setSelectedDestinationId] = useState<string | null>(initialDestination?.id ?? null);
   const [items, setItems] = useState<PlaylistItemRecord[]>(() => sortItemsForDisplay(initialItems));
@@ -141,21 +142,8 @@ export function PlaylistsManager({
 
   const refreshPlaylistItems = useCallback(
     async (playlistId: string, basePlaylists?: EditablePlaylist[]) => {
-      const res = await authFetch(`/api/admin/playlists/${playlistId}`);
-      if (!res.ok) {
-        throw new Error(`Failed to load items (${res.status})`);
-      }
-      const json = await res.json().catch(() => ({ ok: false }));
-      if (!json?.ok || !Array.isArray(json.items)) {
-        throw new Error(json?.error ?? 'Unable to load collection items');
-      }
-
-      syncPlaylistDetail(
-        playlistId,
-        json.playlist as PlaylistSummary | undefined,
-        json.items as PlaylistItemRecord[],
-        basePlaylists,
-      );
+      const result = await fetchLegacyCollection(playlistId);
+      syncPlaylistDetail(playlistId, result.playlist, result.items, basePlaylists);
     },
     [syncPlaylistDetail],
   );
@@ -164,11 +152,11 @@ export function PlaylistsManager({
     async (preferredPlaylistId?: string | null) => {
       const res = await authFetch('/api/admin/playlists');
       if (!res.ok) {
-        throw new Error(`Failed to load collections (${res.status})`);
+        throw new Error(`Chargement des collections impossible (${res.status})`);
       }
       const json = await res.json().catch(() => ({ ok: false }));
       if (!json?.ok || !Array.isArray(json.playlists)) {
-        throw new Error(json?.error ?? 'Unable to load collections');
+        throw new Error(json?.error ?? 'Impossible de charger les collections');
       }
 
       const nextPlaylists = sortPlaylists(
@@ -234,9 +222,21 @@ export function PlaylistsManager({
     setError,
   });
 
+  const loadDestination = useCallback(async (id: string) => {
+    if (!enableCuration || !destinations.some(entry => entry.playlistId === id && entry.supportsCuration)) {
+      await refreshPlaylistItems(id);
+      return;
+    }
+    setSelectedId(id);
+    savedItems.current = [];
+    setItems([]);
+    setItemsDirty(false);
+    clearDragState();
+  }, [clearDragState, destinations, enableCuration, refreshPlaylistItems]);
+
   const { handleSelectPlaylist, handleSelectDestination, refreshProjection } = usePlaylistDestinationActions({
     busy, curationState, destinations, isItemsDirty, metadataDirty: Boolean(selectedPlaylist?.dirty),
-    refreshPlaylistItems, runAction, setDestinations, setSelectedDestinationId, setError, setFeedback,
+    refreshPlaylistItems: loadDestination, runAction, setDestinations, setSelectedDestinationId, setError, setFeedback,
   });
 
   const handleFieldChange = useCallback((playlistId: string, field: 'name' | 'slug' | 'description', value: string) => {
@@ -278,14 +278,14 @@ export function PlaylistsManager({
           });
           const json = await res.json().catch(() => ({ ok: false }));
           if (!res.ok || !json?.ok) {
-            throw new Error(json?.error ?? `Failed to save collection (${res.status})`);
+            throw new Error(json?.error ?? `Échec de l’enregistrement de la collection (${res.status})`);
           }
 
           await refreshPlaylistsState(playlistId);
-          setFeedback('Collection details saved');
+          setFeedback('Collection enregistrée');
         } catch (saveError) {
           console.error('[PlaylistsManager] save playlist failed', saveError);
-          setError(saveError instanceof Error ? saveError.message : 'Failed to save collection');
+          setError(saveError instanceof Error ? saveError.message : 'Échec de l’enregistrement de la collection');
           setPlaylists((current) =>
             current.map((entry) => (entry.id === playlistId ? { ...entry, loading: false } : entry)),
           );
@@ -299,7 +299,7 @@ export function PlaylistsManager({
     (playlistId: string) => {
       const playlist = playlists.find((entry) => entry.id === playlistId);
       if (!playlist || playlist.isLocked) return;
-      if (!window.confirm(`Delete collection "${playlist.name}"?`)) return;
+      if (!window.confirm(`Supprimer la collection « ${playlist.name} » ?`)) return;
 
       runAction(async () => {
         try {
@@ -310,7 +310,7 @@ export function PlaylistsManager({
           });
           const json = await res.json().catch(() => ({ ok: false }));
           if (!res.ok || !json?.ok) {
-            throw new Error(json?.error ?? `Failed to delete collection (${res.status})`);
+            throw new Error(json?.error ?? `Échec de la suppression de la collection (${res.status})`);
           }
 
           const currentIndex = playlists.findIndex((entry) => entry.id === playlistId);
@@ -320,10 +320,10 @@ export function PlaylistsManager({
             playlists.filter((entry) => entry.id !== playlistId)[Math.max(0, currentIndex - 1)]?.id ??
             null;
           await refreshPlaylistsState(nextFallback);
-          setFeedback('Collection deleted');
+          setFeedback('Collection supprimée');
         } catch (deleteError) {
           console.error('[PlaylistsManager] delete playlist failed', deleteError);
-          setError(deleteError instanceof Error ? deleteError.message : 'Failed to delete collection');
+          setError(deleteError instanceof Error ? deleteError.message : 'Échec de la suppression de la collection');
         }
       });
     },
@@ -334,12 +334,12 @@ export function PlaylistsManager({
     (videoId: string) => {
       if (!selectedId) return;
       if (isItemsDirty) {
-        setError('Save or cancel the order before removing media.');
+        setError('Enregistre ou annule le nouvel ordre avant de retirer une vidéo.');
         return;
       }
       if (
         !window.confirm(
-          'Remove this media from this collection now? It may still appear through an automatic family feed.',
+          'Retirer cette vidéo de la collection ? Elle peut rester visible via la sélection automatique de la famille.',
         )
       )
         return;
@@ -355,14 +355,14 @@ export function PlaylistsManager({
           );
           const json = await res.json().catch(() => ({ ok: false }));
           if (!res.ok || !json?.ok) {
-            throw new Error(json?.error ?? `Failed to remove clip (${res.status})`);
+            throw new Error(json?.error ?? `Impossible de retirer la vidéo (${res.status})`);
           }
           await refreshPlaylistItems(selectedId);
           await refreshProjection();
-          setFeedback('Clip removed from collection');
+          setFeedback('Vidéo retirée de la collection');
         } catch (removeError) {
           console.error('[PlaylistsManager] remove video failed', removeError);
-          setError(removeError instanceof Error ? removeError.message : 'Failed to remove clip');
+          setError(removeError instanceof Error ? removeError.message : 'Impossible de retirer la vidéo');
         }
       });
     },
@@ -383,16 +383,16 @@ export function PlaylistsManager({
         });
         const json = await res.json().catch(() => ({ ok: false }));
         if (!res.ok || !json?.ok) {
-          throw new Error(json?.error ?? `Failed to save order (${res.status})`);
+          throw new Error(json?.error ?? `Échec de l’enregistrement de l’ordre (${res.status})`);
         }
         savedItems.current = items;
         setItemsDirty(false);
-        setFeedback('Collection order saved');
+        setFeedback('Ordre de la collection enregistré');
         await refreshPlaylistItems(selectedId);
         await refreshProjection();
       } catch (saveError) {
         console.error('[PlaylistsManager] save items failed', saveError);
-        setError(saveError instanceof Error ? saveError.message : 'Failed to save collection order');
+        setError(saveError instanceof Error ? saveError.message : 'Échec de l’enregistrement de l’ordre');
       }
     });
   }, [items, refreshPlaylistItems, refreshProjection, runAction, selectedId]);

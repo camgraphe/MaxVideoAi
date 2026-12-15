@@ -63,7 +63,7 @@ export function PlacementSelection({ state, onInspect, onInsert, onExclude }: Pr
   };
   return <section ref={section} aria-label="Vidéos de la galerie" className="placement-selection">
     <div className="placement-toolbar">
-      <h3>{draft.mode === 'hybrid' ? 'Vidéos épinglées' : 'Suite de la galerie'} <span>{query ? filtered.length + ' / ' : ''}{tailIds.length}</span></h3>
+      <h3>{draft.mode === 'hybrid' ? 'Vidéos épinglées' : openingPreviewIds.length ? 'Suite de la galerie' : 'Ordre de la galerie'} <span>{query ? filtered.length + ' / ' : ''}{tailIds.length}</span></h3>
       <label className="placement-find"><Search size={15}/>
         <input type="search" maxLength={160} placeholder="Retrouver une vidéo" aria-label="Rechercher dans toute la galerie"
           value={query} onChange={event => state.search(event.target.value)} />

@@ -8,7 +8,7 @@ import { loadPlaylistDestinations } from '@/server/playlists/destinations';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminPlaylistsPage() {
+export default async function AdminPlaylistsPage({searchParams}:{searchParams?:Promise<{playlistId?:string}>}) {
   try {
     await requireAdmin();
   } catch (error) {
@@ -18,16 +18,22 @@ export default async function AdminPlaylistsPage() {
 
   const [playlists, enableCuration] = await Promise.all([listPlaylists(), curationSchemaAvailable()]);
   const destinations = await loadPlaylistDestinations(playlists);
-  const initialId = destinations.find((destination) => destination.id === 'examples' && destination.status === 'connected')?.playlistId
+  const requested=(await searchParams)?.playlistId;
+  const initialId = destinations.find(destination=>requested && destination.playlistId===requested && destination.status==='connected')?.playlistId
+    ?? destinations.find((destination) => destination.id === 'examples' && destination.status === 'connected')?.playlistId
     ?? destinations.find((destination) => destination.kind === 'family' && destination.status === 'connected')?.playlistId
     ?? destinations.find((destination) => destination.status === 'connected')?.playlistId
     ?? null;
-  const initialItems = initialId ? await getPlaylistItems(initialId) : [];
+  const initialDestination = destinations.find(destination => destination.playlistId === initialId);
+  const usesEditor = enableCuration && initialDestination?.supportsCuration;
+  const initialItems = initialId && !usesEditor ? await getPlaylistItems(initialId) : [];
 
   return (
     <div className="flex flex-col gap-3">
       {destinations.length ? null : <AdminPageHeader title="Pages exemples"/>}
 
+      {requested && requested !== initialId ?
+        <p role="alert" className="ar-alert">La page demandée est indisponible. Choisis une autre galerie.</p> : null}
       <PlaylistsManager
         initialPlaylists={playlists}
         initialDestinations={destinations}

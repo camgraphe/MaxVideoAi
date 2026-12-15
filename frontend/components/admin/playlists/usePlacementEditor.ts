@@ -42,7 +42,7 @@ export function usePlacementEditor(
     async (init?: RequestInit, suffix = '') => {
       const response = await authFetch(url + suffix, init);
       const payload = await response.json().catch(() => null);
-      if (!response.ok || !payload?.ok) throw new Error(payload?.error ?? 'Unable to load or save this destination.');
+      if (!response.ok || !payload?.ok) throw new Error(payload?.error ?? 'Impossible de charger ou d’enregistrer cette page.');
       return payload;
     },
     [url],

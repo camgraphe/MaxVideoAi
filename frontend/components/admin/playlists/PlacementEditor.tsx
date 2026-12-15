@@ -34,19 +34,20 @@ export function PlacementEditor({ playlistId, onStateChange, onSaved, fallback }
   useEffect(() => {
     if (!loaded?.snapshot.supported || !loaded.snapshot.available || window.location.pathname !== '/admin/playlists') return;
     const url = new URL(window.location.href);
+    if (url.searchParams.has('playlistId') && url.searchParams.get('playlistId') !== playlistId) return;
     const exact = url.searchParams.get('videoId')?.trim() ?? '';
     if (url.searchParams.get('add') !== '1' && !exact) return;
     url.searchParams.delete('add');
     url.searchParams.delete('videoId');
     window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-    if (exact && exact.length <= 200 && draft.orderedIds.includes(exact)) {
+    if (exact && exact.length <= 200 && (draft.orderedIds.includes(exact) || state.openingPreviewIds.includes(exact))) {
       if (state.openingPreviewIds.includes(exact)) setInspectedId(exact);
       else state.search(exact);
     } else {
       setCandidateId(exact.length <= 200 ? exact : '');
       setExplorerOpen(true);
     }
-  }, [loaded, draft.orderedIds, state]);
+  }, [loaded, draft.orderedIds, playlistId, state]);
   const editing = !explorerOpen && !previewOpen && !inspectedId;
   useEffect(() => {
     if (!editing) return;
@@ -61,7 +62,12 @@ export function PlacementEditor({ playlistId, onStateChange, onSaved, fallback }
   }, [editing, state]);
   let openingError: string | null = null;
   try { validateCurationOpening(draft, loaded?.candidates ?? []); }
-  catch (error) { openingError = (error as Error).message; }
+  catch (error) {
+    const format = (error as Error).message.match(/Opening slot (\d+) requires a ([\d:]+)/);
+    openingError = format ? `L’emplacement ${format[1]} nécessite une vidéo au format ${format[2]}.`
+      : draft.openingIds?.some(id => !id) ? 'Choisis une vidéo pour chacun des quatre emplacements.'
+      : 'Choisis quatre vidéos différentes encore disponibles.';
+  }
   if (loaded?.snapshot.openingAvailable && loaded.snapshot.slug.startsWith('family-') && !loaded.snapshot.config && !draft.openingIds)
     openingError = 'Choisis les quatre vidéos de couverture pour activer cette famille.';
   const insert = (position: Placement) => { setCandidateId(''); setSlot(null); setTarget(position); setExplorerOpen(true); };

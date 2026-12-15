@@ -63,6 +63,8 @@ export type MutablePlaylistFields = Partial<{
 }>;
 
 export type PlaylistDestination = {
+  /** The interactive editor loads paginated media from its own endpoint. */
+  supportsCuration?: boolean;
   id: string;
   kind: 'examples' | 'starter' | 'family' | 'model' | 'image' | 'audio' | 'maintenance';
   slug: string;

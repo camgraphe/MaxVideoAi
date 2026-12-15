@@ -36,7 +36,7 @@ export function usePlaylistCreation({ runAction, refreshPlaylistsState, setFeedb
           });
           const json = await res.json().catch(() => ({ ok: false }));
           if (!res.ok || !json?.ok || !json.playlist) {
-            throw new Error(json?.error ?? `Failed to create collection (${res.status})`);
+            throw new Error(json?.error ?? `Échec de la création de la collection (${res.status})`);
           }
 
           const playlist = json.playlist as PlaylistSummary;
@@ -48,7 +48,7 @@ export function usePlaylistCreation({ runAction, refreshPlaylistsState, setFeedb
           setFeedback('Collection created');
         } catch (createError) {
           console.error('[PlaylistsManager] create playlist failed', createError);
-          setError(createError instanceof Error ? createError.message : 'Failed to create collection');
+          setError(createError instanceof Error ? createError.message : 'Échec de la création de la collection');
         }
       });
     },

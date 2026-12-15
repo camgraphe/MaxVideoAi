@@ -464,7 +464,7 @@ for (const scenario of ['freeze-small-hybrid', 'reload-later-window'] as const) 
         assert.equal(visibleIds()[47], 'window-51', 'excluded early candidates are replaced by later eligible IDs');
         assert.ok(selectedWindows.some(ids => ids.includes('window-51')));
         assert.ok(selectedWindows.every(ids => ids.length <= 48));
-        assert.match(dom.window.document.querySelector('[aria-label="Vidéos de la galerie"]')!.textContent!, /Suite de la galerie\s*157/);
+        assert.match(dom.window.document.querySelector('[aria-label="Vidéos de la galerie"]')!.textContent!, /Ordre de la galerie\s*157/);
       } else {
         await act(async () => (dom.window.document.querySelector('[aria-label="Page suivante"]') as HTMLButtonElement).click());
         assert.equal(visibleIds()[0], 'window-49');

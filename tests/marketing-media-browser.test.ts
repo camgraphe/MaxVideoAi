@@ -39,7 +39,7 @@ test(
       ],
     });
     const styles = await Promise.all(
-      ['app/globals.css', 'src/styles/tokens.css', 'components/admin-system/shell/admin-workspace.css'].map((path) =>
+      ['app/globals.css', 'src/styles/tokens.css', 'components/admin-system/shell/admin-workspace.css','components/admin-system/shell/admin-controls.css','components/admin-system/shell/admin-report.css','app/(core)/admin/marketing-media/library.css'].map((path) =>
         readFile(join(frontend, path), 'utf8'),
       ),
     );
@@ -116,19 +116,19 @@ test(
         });
         await page.setViewportSize({ width, height: 900 });
         await page.goto(`http://127.0.0.1:${address.port}`);
-        await page.getByText('No marketing media yet.').waitFor();
-        await page.getByLabel(/permission to use/).check();
-        await page.getByRole('button', { name: 'Add to marketing media', exact: true }).click();
-        assert.equal(await page.getByRole('button', { name: 'Copying…' }).isDisabled(), true);
+        await page.getByText('La médiathèque est vide.').waitFor();
+        await page.getByLabel(/autorisation d’utiliser/).check();
+        await page.getByRole('button', { name: 'Créer la copie', exact: true }).click();
+        assert.equal(await page.getByRole('button', { name: 'Copie en cours…' }).isDisabled(), true);
         await page.getByRole('alert').filter({ hasText: 'Reference unavailable' }).waitFor();
-        assert.equal(await page.getByLabel('Video ID or link').inputValue(), 'stable-video');
-        await page.getByRole('button', { name: 'Add to marketing media', exact: true }).click();
-        await page.getByRole('link', { name: 'Reuse settings' }).waitFor();
+        assert.equal(await page.getByLabel('Identifiant ou lien de la vidéo').inputValue(), 'stable-video');
+        await page.getByRole('button', { name: 'Créer la copie', exact: true }).click();
+        await page.getByRole('link', { name: 'Reprendre les réglages' }).waitFor();
         assert.equal(
-          await page.getByRole('link', { name: 'Reuse settings' }).getAttribute('href'),
+          await page.getByRole('link', { name: 'Reprendre les réglages' }).getAttribute('href'),
           '/app?from=stable-video',
         );
-        assert.equal(await page.getByRole('button', { name: 'Delete copy', exact: true }).isDisabled(), true);
+        assert.equal(await page.getByRole('button', { name: 'Supprimer la copie', exact: true }).isDisabled(), true);
         assert.equal(mediaRequests, 0, 'no original video request before explicit Play');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         await mkdir('output/marketing-media', { recursive: true });
@@ -178,7 +178,7 @@ async function exercisePublicationImport(page: Page, url: string) {
         if (importBodies.length === 1) {
           await rejectedImport.promise;
           status = 502;
-          body = { ok: false, error: 'Source unavailable. Retry with the same manifest.' };
+          body = { ok: false, error: 'Source unavailable. Retry with the même manifeste.' };
         } else {
           const item = { ...failed, state: 'ready', visibility: importBodies.length > 2 ? 'public' : 'private' };
           items = [item, original];
@@ -196,24 +196,24 @@ async function exercisePublicationImport(page: Page, url: string) {
   await page.goto(url);
   const failedRow = page.getByRole('article').filter({ hasText: failed.videoId });
   const originalRow = page.getByRole('article').filter({ hasText: original.videoId });
-  const disclosure = page.locator('details').filter({ has: page.getByText('Import publication', { exact: true }) });
-  const file = page.getByLabel('Publication manifest');
-  await originalRow.getByRole('button', { name: 'Retry copy', exact: true }).waitFor();
-  assert.equal(await failedRow.getByRole('button', { name: 'Retry copy', exact: true }).count(), 0);
+  const disclosure = page.locator('details').filter({ has: page.getByText('Importer une publication', { exact: true }) });
+  const file = page.getByLabel('Manifeste de publication');
+  await originalRow.getByRole('button', { name: 'Réessayer la copie', exact: true }).waitFor();
+  assert.equal(await failedRow.getByRole('button', { name: 'Réessayer la copie', exact: true }).count(), 0);
   await expect(file).toBeHidden();
-  await failedRow.getByRole('button', { name: 'Retry import', exact: true }).click({ timeout: 5_000 });
+  await failedRow.getByRole('button', { name: 'Réessayer l’import', exact: true }).click({ timeout: 5_000 });
   await expect(file).toBeVisible();
-  await expect(disclosure).toContainText('same manifest');
+  await expect(disclosure).toContainText('même manifeste');
   const choose = (json: string) => file.setInputFiles({ name: 'publication.json', mimeType: 'application/json', buffer: Buffer.from(json) });
   await choose('{');
-  await expect(disclosure.getByRole('alert')).toContainText('valid JSON');
+  await expect(disclosure.getByRole('alert')).toContainText('JSON valide');
   assert.deepEqual(previewIds, []);
   const nearLimit = { id: 'near-limit', pad: '' };
   nearLimit.pad = 'x'.repeat(2 * 1024 ** 2 - Buffer.byteLength(JSON.stringify({ manifest: nearLimit })));
   await choose(JSON.stringify(nearLimit));
-  await expect(disclosure.getByRole('alert')).toContainText('2 MiB', { timeout: 5_000 });
+  await expect(disclosure.getByRole('alert')).toContainText('2 Mio', { timeout: 5_000 });
   assert.deepEqual(previewIds, []);
-  const submit = disclosure.getByRole('button', { name: 'Import private copy' });
+  const submit = disclosure.getByRole('button', { name: 'Importer une copie privée' });
   const permission = disclosure.getByRole('checkbox');
   await expect(submit).toBeDisabled();
   await choose('{"id":"stale"}');
@@ -222,9 +222,9 @@ async function exercisePublicationImport(page: Page, url: string) {
   await choose(JSON.stringify({ id: failed.videoId }));
   await expect(disclosure).toContainText('Reviewed film');
   await expect(disclosure).toContainText(failed.videoId);
-  await expect(disclosure).toContainText('8 seconds');
+  await expect(disclosure).toContainText('8 secondes');
   await expect(disclosure).toContainText('1920 × 1080');
-  await expect(disclosure).toContainText('Required files');
+  await expect(disclosure).toContainText('Fichiers requis');
   await expect(disclosure.getByText('3', { exact: true })).toBeVisible();
   oldPreview.resolve();
   await oldPreviewHandled.promise;
@@ -237,7 +237,7 @@ async function exercisePublicationImport(page: Page, url: string) {
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
-  await expect(disclosure.getByRole('button', { name: 'Importing…' })).toBeDisabled();
+  await expect(disclosure.getByRole('button', { name: 'Import en cours…' })).toBeDisabled();
   await expect(file).toBeDisabled();
   await expect(permission).toBeDisabled();
   await expect.poll(() => importBodies.length).toBe(1);
@@ -247,8 +247,8 @@ async function exercisePublicationImport(page: Page, url: string) {
   await expect(file).toBeEnabled();
   const readsBeforeRetry = listReads;
   await submit.click();
-  await expect(disclosure.getByRole('status')).toContainText('Private copy saved');
-  await expect(failedRow.getByRole('button', { name: 'Publish on site' })).toBeVisible();
+  await expect(disclosure.getByRole('status')).toContainText('Copie privée enregistrée');
+  await expect(failedRow.getByRole('button', { name: 'Publier sur le site' })).toBeVisible();
   assert.deepEqual(importBodies, Array(2).fill({ manifest: { id: failed.videoId }, permissionConfirmed: true }));
   assert.ok(listReads > readsBeforeRetry, 'the site library was fetched after successful import');
   await choose(JSON.stringify({ id: failed.videoId }));
@@ -256,8 +256,8 @@ async function exercisePublicationImport(page: Page, url: string) {
   await expect(permission).not.toBeChecked();
   await permission.check();
   await submit.click();
-  await expect(disclosure.getByRole('status')).toContainText('already public');
-  await expect(failedRow.getByRole('button', { name: 'Make private' })).toBeVisible();
+  await expect(disclosure.getByRole('status')).toContainText('déjà publique');
+  await expect(failedRow.getByRole('button', { name: 'Rendre privée' })).toBeVisible();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 }
 
@@ -287,19 +287,19 @@ async function exerciseReviewedHappyWanPlacement(page: Page, url: string) {
   });
 
   await page.goto(url);
-  const action = page.getByRole('button', { name: 'Add to HappyWan Examples', exact: true });
+  const action = page.getByRole('button', { name: 'Ajouter à HappyWan Examples', exact: true });
   await expect(page.getByText('another-fal-film', { exact: false })).toBeVisible();
   await expect(action).toHaveCount(0);
   filmEligible = true;
-  await page.getByRole('button', { name: 'Refresh' }).click();
+  await page.getByRole('button', { name: 'Actualiser' }).click();
   await expect(action).toHaveCount(1);
   await action.click();
-  await expect(page.getByRole('alert')).toHaveText('Create a public HappyWan Examples collection in Galleries first.');
+  await expect(page.getByRole('alert')).toHaveText('Créez d’abord une collection publique HappyWan Examples dans Pages exemples.');
   assert.equal(placements, 0);
   collectionAvailable = true;
   await action.click();
-  await expect(page.getByRole('status')).toHaveText('Added to HappyWan Examples.');
+  await expect(page.getByRole('status')).toHaveText('Ajoutée à HappyWan Examples.');
   await action.click();
-  await expect(page.getByRole('status')).toHaveText('Already in HappyWan Examples.');
+  await expect(page.getByRole('status')).toHaveText('Déjà dans HappyWan Examples.');
   assert.equal(placements, 2);
 }

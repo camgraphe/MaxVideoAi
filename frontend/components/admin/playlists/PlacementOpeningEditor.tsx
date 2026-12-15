@@ -25,6 +25,12 @@ export function PlacementOpeningEditor({ draft, candidates, busy, onChange, onCh
   const opening = readOnly
     ? Array.from({ length: 4 }, (_, index) => previewIds?.[index] ?? '') as CurationOpening
     : draft.openingIds ?? (required ? ['', '', '', ''] as CurationOpening : null);
+  const first = draft.orderedIds.slice(0, 4);
+  const canPinFirst = !opening && !readOnly && first.length === 4 && new Set(first).size === 4 &&
+    first.every((id, index) => {
+      const media = candidates.find(item => item.id === id);
+      return media && !draft.excludedIds.includes(id) && curationItemFormat(media) === slots[index].format;
+    });
   const setSlot = (index: number, id: string) => {
     const next = [...(opening ?? ['', '', '', ''])] as CurationOpening;
     next[index] = id;
@@ -35,8 +41,10 @@ export function PlacementOpeningEditor({ draft, candidates, busy, onChange, onCh
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div><h3 className="text-sm font-semibold text-text-primary">À la une</h3>
         <p data-opening-unavailable={readOnly ? '' : undefined} role={readOnly ? 'status' : undefined} className="text-xs text-text-secondary">
-          {readOnly ? 'Le stockage de la couverture est désactivé. La page reprend les quatre premières vidéos de la galerie.' : opening ? 'Choisis une image pour la remplacer.' : 'La couverture suit l’ordre des vidéos. Tu peux aussi la fixer.'}</p></div>
-      <div className="flex items-center gap-2">
+          {readOnly ? 'Le stockage de la couverture est désactivé. La page reprend les quatre premières vidéos de la galerie.' : opening ? 'Choisis une image pour la remplacer.' : 'Les quatre premières vidéos suivent l’ordre de la page. Fixe-les pour les garder en tête.'}</p></div>
+      <div className="flex flex-wrap items-center gap-2">
+        {canPinFirst ? <Button size="sm" variant="ghost" disabled={busy}
+          onClick={() => onChange({ ...draft, openingIds: first as CurationOpening })}>Fixer les quatre premières</Button> : null}
         {opening ? <Button size="sm" variant="ghost" onClick={() => setMobile(!mobile)}>{mobile ? 'Vue ordinateur' : 'Vue mobile'}</Button> : null}
         {!readOnly && !required ? <Button size="sm" variant="outline" disabled={busy} onClick={() => onChange({ ...draft, openingIds: opening ? null : ['', '', '', ''] })}>
           {opening ? 'Reprendre l’ordre de la page' : 'Choisir les quatre vidéos'}

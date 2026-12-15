@@ -17,7 +17,8 @@ export async function GET(req: NextRequest) {
       return marketingJson({ ok: false, error: 'Marketing media activation is pending.' }, 503);
     return marketingJson({
       ok: true,
-      ...(await listMarketingMedia(Number(req.nextUrl.searchParams.get('offset') ?? 0))),
+      ...(await listMarketingMedia(Number(req.nextUrl.searchParams.get('offset') ?? 0),
+        req.nextUrl.searchParams.get('q') ?? '',req.nextUrl.searchParams.get('status') ?? '')),
     });
   } catch (error) {
     return marketingApiError(error);
