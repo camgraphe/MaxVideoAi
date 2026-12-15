@@ -110,7 +110,11 @@ export function PlacementEditor({ playlistId, onStateChange, onSaved, fallback }
       <p className="text-sm text-text-secondary">L’éditeur est indisponible pour cette page.</p>
     );
   return (
-    <div className="placement-editor">
+    <div className="placement-editor" onPointerDownCapture={event => {
+      event.currentTarget.querySelectorAll<HTMLDetailsElement>('[data-placement-menu][open]').forEach(menu => {
+        if (!menu.contains(event.target as Node)) menu.open = false;
+      });
+    }}>
       <div className="placement-command">
         <button type="button" className="placement-icon" disabled={busy || !state.canUndo} title="Annuler la dernière modification (⌘ Z)" aria-label="Annuler la dernière modification" onClick={() => state.travel('undo')}><Undo2 size={16}/></button>
         <button type="button" className="placement-icon" disabled={busy || !state.canRedo} title="Rétablir (⇧ ⌘ Z)" aria-label="Rétablir" onClick={() => state.travel('redo')}><Redo2 size={16}/></button>

@@ -364,6 +364,12 @@ Preferences are local to the browser. The admin palette, rail width, density and
 favorites do not update public brand settings or customer data. Preserve historical
 links when consolidating views.
 
+Use `lib/admin/timestamp.ts` for French timestamps with short month names and
+an explicit time zone. Rendering the date and clock separately prevents the
+connector from varying between Node and WebKit during hydration. For an hourly
+comparison across the autumn clock change, use the `day-offset` style.
+
+
 The former in-app GSC cockpit, reports and URL inspection routes redirect to
 `/admin/seo`, which links to Google Search Console and the separate video publishing
 workspace. Their three authenticated action endpoints return `410` and do not call
@@ -511,7 +517,7 @@ and rollback. `tests/gallery-release-rehearsal-postgres.test.ts` replays the mig
 and the actual collection helper in disposable PostgreSQL, verifying unchanged public
 projections and stored authoring, membership, media and SEO records.
 
-`lib/admin/playlist-curation.ts` owns the four-slot contract: landscape 16:9, portrait 9:16, then two landscape 16:9 originals. Measured output dimensions take priority over declared aspect ratios, with 2% tolerance for encoded sizes. Slots must be complete, unique, eligible and not excluded. They precede the remaining selection, count as normal page entries, and are deduplicated against it. Other catalog sort orders remain authoritative.
+`lib/admin/playlist-curation.ts` owns the four-slot contract: landscape 16:9, portrait 9:16, then two landscape 16:9 originals. Measured output dimensions take priority over declared aspect ratios, with 2.5% tolerance for encoded sizes. Slots must be complete, unique, eligible and not excluded. They precede the remaining selection, count as normal page entries, and are deduplicated against it. Other catalog sort orders remain authoritative.
 
 `PlacementOpeningEditor` filters candidates by format, previews desktop/mobile placement, and links directly to `/admin/video-seo?video=…`. Existing SEO entries open their editorial detail; new entries prefill the candidate form and still require explicit draft creation and approval. The inventory describes sitemap eligibility, never assumes Google has indexed a page. Preview/save fingerprints include the media dimensions and opening state, so format or eligibility changes invalidate stale saves. Fixtures cover pre-migration behavior, migration replay, stale formats, private media and paginated ordering.
 
@@ -547,6 +553,19 @@ opening storage is unavailable, adoption returns 503; existing saved legacy fami
 configurations and model curation remain editable.
 Rejected saves retain the draft and invalidate its preview; destination-switch and
 before-unload guards retain their existing ownership.
+
+`gallery-presentation.ts` displays the source ratio even for videos outside
+the two opening formats. The assisted cover reads only the ordered selection
+with loaded media, skips exclusions and preserves any manually filled slots.
+It produces an undoable draft only if it can fill every remaining slot.
+
+`PlacementFirstPage` follows `buildGalleryOpening` on the first 24 effective
+items of an examples hub or family (`catalogLayout`). This can promote a
+portrait from later in the first page. Keep the public order independent from
+the editable ID list and leave model pages in their own order. Use the same
+opening proportions as `examples-masonry.module.css` at desktop and mobile
+widths. If a public thumbnail record is missing, display the known order and
+label the limitation. See `tests/admin-gallery-presentation.test.ts`.
 
 The gallery workbench keeps the complete ID draft in `usePlacementEditor` and
 renders only the current 48-item selected window. `DestinationPicker` is the one

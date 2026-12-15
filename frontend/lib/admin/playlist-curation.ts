@@ -9,6 +9,7 @@ export type CurationItem = {
 };
 export type EffectiveCurationPreview = {
   mediaRevision?: string;
+  catalogLayout?: boolean;
   total: number; firstPageIds: string[]; currentTotal: number; addedCount: number; removedCount: number;
   suppressedSourceSlugs: string[]; openingFormats: Array<'16:9' | '9:16' | null>; warnings: string[];
 };

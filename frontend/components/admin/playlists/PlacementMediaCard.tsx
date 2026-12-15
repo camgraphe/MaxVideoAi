@@ -3,7 +3,8 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { ArrowUpToLine, Check, Ellipsis, GripVertical, ImageOff, Plus, Play } from 'lucide-react';
-import { curationItemFormat, type CurationItem } from '@/lib/admin/playlist-curation';
+import type { CurationItem } from '@/lib/admin/playlist-curation';
+import { galleryMediaFormat } from '@/lib/admin/gallery-presentation';
 
 type Props = {
   item: CurationItem;
@@ -27,7 +28,7 @@ type Props = {
 
 export function PlacementMediaCard({ item, index, total, busy, onMove, onRemove, onExclude, onAdd, onInspect,
   checked, onToggle, onPlaceSelection, onInsert, canAdd = true, canExclude = true, addLabel = 'Sélectionner', removeLabel }: Props) {
-  const format = curationItemFormat(item);
+  const format = galleryMediaFormat(item);
   const number = index + 1;
   const [manual, setManual] = useState<{ from: number; to: number } | null>(null);
   const position = manual?.from === index ? manual.to : number;
@@ -39,7 +40,7 @@ export function PlacementMediaCard({ item, index, total, busy, onMove, onRemove,
       {item.thumbUrl && !failed ? <Image src={item.thumbUrl} alt="" fill unoptimized loading="lazy"
         draggable={false} onError={() => setFailed(true)}
         sizes="(max-width: 640px) 50vw, (max-width: 1280px) 25vw, 18vw"
-        className={format === '9:16' ? 'object-contain' : 'object-cover'} />
+        className={format.label === '16:9' ? 'object-cover' : 'object-contain'} />
         : <span className="absolute inset-0 grid place-items-center text-text-muted"><ImageOff size={20} aria-label="Aperçu indisponible" /></span>}
       {onInspect ? <button type="button" className="placement-inspect" onClick={onInspect} disabled={busy}
         title={title} aria-label={`Voir la vidéo · ${title.slice(0, 60)}`}><Play size={22} fill="currentColor" /></button> : null}
@@ -53,12 +54,12 @@ export function PlacementMediaCard({ item, index, total, busy, onMove, onRemove,
     </div>
     <div className="placement-info">
       <strong title={title}>{title}</strong>
-      <span>{item.engineLabel ?? item.engineId} · {format ?? 'Format inconnu'}</span>
+      <span>{item.engineLabel ?? item.engineId} · {format.label}</span>
     </div>
     <div className="placement-ops">
       {onMove ? <button type="button" title="Mettre en tête" aria-label={`Placer la vidéo ${number} en tête`}
         disabled={busy || index === 0} onClick={() => onMove(1)}><ArrowUpToLine size={16}/></button> : null}
-      <details className="relative" onKeyDown={event => {
+      <details className="relative" data-placement-menu onKeyDown={event => {
         if (event.key === 'Escape') { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); }
       }} onBlur={event => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;

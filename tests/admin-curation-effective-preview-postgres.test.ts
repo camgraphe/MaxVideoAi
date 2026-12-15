@@ -64,6 +64,7 @@ test('effective preview and atomic save', async t => {
           assert.equal(pairReads, 1);
         }
         assert.equal(preview.effective.total,6);
+        assert.equal(preview.effective.catalogLayout,slug !== 'examples-wan-3');
         assert.equal(preview.effective.currentTotal,slug==='examples-wan-3'?200:220);
         assert.equal(preview.effective.removedCount,slug==='examples-wan-3'?200:214);
         assert.deepEqual(preview.effective.openingFormats,['16:9','9:16','16:9','16:9']);

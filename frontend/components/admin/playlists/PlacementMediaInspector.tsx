@@ -4,7 +4,8 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import type { VideoSeoStatus } from '@/config/video-seo-editorial';
 import { authFetch } from '@/lib/authFetch';
-import { curationItemFormat, type CurationItem } from '@/lib/admin/playlist-curation';
+import type { CurationItem } from '@/lib/admin/playlist-curation';
+import { galleryMediaFormat } from '@/lib/admin/gallery-presentation';
 import { useAccessibleModal } from '@/components/ui/useAccessibleModal';
 
 type SeoState = { status: VideoSeoStatus | 'not_selected'; inVideoSitemap: boolean };
@@ -24,7 +25,7 @@ export function PlacementMediaInspector({ item, onClose, onRemove, onExclude }: 
   const [seo, setSeo] = useState<SeoState | null>(null);
   const [seoError, setSeoError] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const format = curationItemFormat(item);
+  const format = galleryMediaFormat(item);
 
   useEffect(() => {
     if (play) videoRef.current?.focus();
@@ -36,7 +37,7 @@ export function PlacementMediaInspector({ item, onClose, onRemove, onExclude }: 
     void authFetch(`/api/admin/video-seo/${encodeURIComponent(item.id)}/status`)
       .then(async response => {
         const payload = await response.json();
-        if (!response.ok || !payload?.ok) throw new Error('SEO vidéo status unavailable');
+        if (!response.ok || !payload?.ok) throw new Error('Statut SEO indisponible');
         if (active) setSeo({ status: payload.status, inVideoSitemap: Boolean(payload.inVideoSitemap) });
       }).catch(() => { if (active) setSeoError(true); });
     return () => { active = false; };
@@ -47,7 +48,8 @@ export function PlacementMediaInspector({ item, onClose, onRemove, onExclude }: 
     <section ref={dialogRef} onKeyDown={onDialogKeyDown} role="dialog" aria-modal="true" aria-label="Détails de la vidéo" tabIndex={-1}
       className="relative z-10 flex max-h-[100dvh] w-full max-w-6xl flex-col overflow-y-auto rounded-t-2xl bg-surface shadow-2xl outline-none sm:max-h-[95vh] sm:rounded-2xl lg:flex-row">
       <div className="flex min-h-64 flex-1 items-center justify-center bg-slate-950 p-3 sm:p-5">
-        <div className={`relative w-full overflow-hidden rounded-lg bg-black ${format === '9:16' ? 'max-w-[min(38vh,360px)] aspect-[9/16]' : 'aspect-video max-w-4xl'}`}>
+        <div className="relative w-full overflow-hidden rounded-lg bg-black"
+          style={{ aspectRatio: format.ratio, maxHeight: '68dvh', maxWidth: `min(56rem, ${format.ratio * 68}dvh)` }}>
           {play ? <video ref={videoRef} tabIndex={0} src={item.videoUrl} poster={item.thumbUrl ?? undefined} controls playsInline autoPlay preload="none"
             className="absolute inset-0 h-full w-full object-contain" />
             : <>
@@ -68,14 +70,14 @@ export function PlacementMediaInspector({ item, onClose, onRemove, onExclude }: 
         </header>
         <div className="flex flex-wrap gap-2 text-xs">
           <span className="rounded-full bg-brand/10 px-3 py-1.5 font-semibold text-brand">Dans cette sélection</span>
-          <span className="rounded-full bg-surface-2 px-3 py-1.5 text-text-secondary">{format ?? 'Format inconnu'}</span>
+          <span className="rounded-full bg-surface-2 px-3 py-1.5 text-text-secondary">{format.label}</span>
           {item.outputWidth && item.outputHeight ? <span className="rounded-full bg-surface-2 px-3 py-1.5 text-text-secondary">{item.outputWidth} × {item.outputHeight}</span> : null}
         </div>
         <div className="rounded-lg border border-border bg-surface-2/60 p-3 text-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">SEO vidéo</p>
           <p role="status" className="mt-1 font-medium text-text-primary">{seoError ? 'Statut indisponible' : seo ? seoLabels[seo.status] : 'Vérification…'}</p>
           {seo ? <p className="mt-1 text-xs text-text-secondary">Sitemap vidéo · {seo.inVideoSitemap ? 'Incluse' : 'Absente'}</p> : null}
-          <a href={`/admin/video-seo?video=${encodeURIComponent(item.id)}`} className="mt-3 inline-flex rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-brand hover:bg-brand/5">Ouvrir le SEO vidéo</a>
+          <a href={`/admin/video-seo?video=${encodeURIComponent(item.id)}`} target="_blank" rel="noopener" className="mt-3 inline-flex rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-brand hover:bg-brand/5">Ouvrir le SEO vidéo</a>
         </div>
         <div><p className="text-xs font-semibold uppercase tracking-wide text-text-muted">Prompt</p>
           <p className="mt-1 max-h-44 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed text-text-primary">{item.prompt || 'Aucune description.'}</p></div>
