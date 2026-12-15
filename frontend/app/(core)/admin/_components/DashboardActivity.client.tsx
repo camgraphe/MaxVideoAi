@@ -14,6 +14,7 @@ import {
 } from '@/lib/admin/overview-trends';
 import { buildActivityReceiptsHref } from '@/lib/admin/transaction-history';
 import { buildAdminUsersHref } from '@/lib/admin/registration-reporting';
+import { CustomPeriod } from '@/components/admin/reports/CustomPeriod.client';
 import { buildInsightsHref } from '../insights/_lib/insights-navigation';
 import { OverviewPlot, OverviewSpark } from './OverviewPlot.client';
 
@@ -108,7 +109,7 @@ export function DashboardActivity({ range, prior, trends, excludeInternal, asOf,
         <nav className="ad-switch" aria-label="Période du rapport">
           {periods.map(([id,label]) => <Link key={id} href={href(id)} prefetch={false}
             aria-current={range.label === id ? 'page' : undefined}>{label}</Link>)}
-          {range.label === 'custom' ? <span aria-current="page">{range.days} j</span> : null}
+          <CustomPeriod days={range.days} active={range.label==='custom'} href={href('custom',excludeInternal,range.to)}/>
         </nav>
         <button type="button" className="ad-icon" aria-label="Actualiser" title="Actualiser jusqu’à maintenant"
           onClick={() => startTransition(() => asOf ? router.replace(href(range.label, excludeInternal, '')) : router.refresh())}>
@@ -152,10 +153,12 @@ export function DashboardActivity({ range, prior, trends, excludeInternal, asOf,
       <p className="ov-empty" role="status">{key === 'signups' ? 'Inscriptions indisponibles' : 'Données indisponibles'} pour cette période.
         <button type="button" onClick={() => startTransition(() => router.refresh())}>Réessayer</button></p>}
     <nav className="ov-drill" aria-label="Détail des indicateurs">
+      {range.label!=='24h' && <span className="ov-partial">{grain==='hour'?'Heure en cours':grain==='week'?'Dernière semaine en cours':'Dernière journée en cours'}</span>}
       {key === 'charges' || key === 'topups'
         ? <Link prefetch={false} href={buildActivityReceiptsHref(range, excludeInternal, key)}>
             {key === 'charges' ? 'Voir les débits' : 'Voir les recharges'}
           </Link>
+        : key==='active' ? <Link prefetch={false} href={'/admin/engines?'+detailsHref.split('?')[1]}>Répartition par modèle</Link>
         : <Link prefetch={false} href={buildAdminUsersHref(range,excludeInternal)}>Comptes de la période</Link>}
       <Link prefetch={false} href={detailsHref}>Historique et paiements</Link>
     </nav>

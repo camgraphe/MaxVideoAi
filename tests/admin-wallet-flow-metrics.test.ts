@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AdminMetrics, AdminMetricsComparison } from '../frontend/lib/admin/types';
@@ -165,28 +166,18 @@ test('wallet balance comparisons show cents and a dollar change across zero', ()
   assert.equal(board.get('Wallet balance delta')?.delta, '+$50.69');
 });
 
-test('admin user detail exposes gross charges, refunds, and net spend as separate metrics', () => {
-  const items = buildMemberPulseItems({
-    userId: 'user-1',
-    profile: null,
-    wallet: { balanceCents: 5_000, stats: {} },
-    usage: null,
-    lifetimeTopupsUsd: 100,
-    lifetimeChargesUsd: 150,
-    lifetimeRefundsUsd: 100,
-    lifetimeNetSpendUsd: 50,
-  } as Parameters<typeof buildMemberPulseItems>[0] & {
-    lifetimeRefundsUsd: number;
-    lifetimeNetSpendUsd: number;
-  });
-  const byLabel = new Map(items.map((item) => [item.label, item.value]));
-
-  assert.equal(byLabel.get('Lifetime top-ups'), '$100.00');
-  assert.equal(byLabel.get('Gross charges'), '$150.00');
-  assert.equal(byLabel.get('Refunds'), '$100.00');
-  assert.equal(byLabel.get('Net render spend'), '$50.00');
-  assert.equal(byLabel.get('Completed renders'), '—', 'unavailable usage is not zero renders');
-  assert.equal(byLabel.get('Engine coverage'), '—', 'unavailable usage is not zero models');
+test('admin user separates card from wallet charges and refunds and keeps missing usage unavailable', () => {
+  const overview={
+    userId:'user-1',profile:null,usage:null,
+    wallet:{balanceCents:5000,stats:{topup:10000,charge:15000,refund:10000},cardStats:{charge:1200,refund:700}},
+  } as unknown as Parameters<typeof buildMemberPulseItems>[0];
+  const items=buildMemberPulseItems(overview);
+  const byLabel=new Map(items.map(item=>[item.label,item.value]));
+  assert.match(String(byLabel.get('Dépenses nettes')),/^50,00\s*\$/);
+  assert.match(String(byLabel.get('Solde disponible')),/^50,00\s*\$/);
+  assert.equal(byLabel.get('Générations terminées'),null);
+  const ledger=readFileSync('frontend/app/(core)/admin/users/[userId]/_components/AdminUserWalletLedgerSection.tsx','utf8');
+  for(const field of ['stats.topup','stats.charge','stats.refund','card.charge','card.refund']) assert.ok(ledger.includes(field));
 });
 
 test('daily and monthly ledger rows expose refunds and net render spend', () => {

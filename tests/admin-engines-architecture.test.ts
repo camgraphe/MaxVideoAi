@@ -31,7 +31,11 @@ test('admin engines view model owns data loading, formatting, and row builders',
   assert.match(viewModelSource, /export async function loadAdminEnginesViewModel/);
   assert.match(viewModelSource, /fetchEnginePerformanceMetrics\(/);
   assert.match(viewModelSource, /fetchEngineUsageMetrics\(/);
-  assert.match(viewModelSource, /ensureEngineSettingsSeed\(/);
+  assert.match(viewModelSource, /fetchEngineSettingsReadOnly\(/);
+  assert.match(viewModelSource, /fetchEngineOverridesReadOnly\(/);
+  assert.doesNotMatch(viewModelSource, /ensureEngineSettingsSeed|ensureBillingSchema|totalAttempts/);
+  assert.match(viewModelSource, /loadModelOutcomes\(/);
+  assert.match(viewModelSource, /loadProviderSpend\(/);
 
   for (const exportName of [
     'buildInitialForm',
@@ -57,9 +61,11 @@ test('admin engines view owns dashboard sections and table columns', () => {
   assert.match(viewSource, /function buildCommercialColumns/);
   assert.match(viewSource, /function AdminEngineConfigurationPanel/);
   assert.match(viewSource, /function ConfigInlineSummary/);
-  assert.match(viewSource, /<AdminSection/);
+  assert.match(viewSource, /<ReportPanels/);
+  assert.match(viewSource, /<ReportTimeline/);
+  assert.match(viewSource, /<ReportTable/);
   assert.doesNotMatch(viewSource, /<EngineSettingsPanel/);
-  assert.match(viewSource, /Existing overrides remain active/);
+  assert.match(viewSource, /Les réglages existants restent actifs/);
   assert.match(viewSource, /from '\.\.\/_lib\/admin-engines-view-model';/);
   assert.doesNotMatch(viewSource, /fetchEnginePerformanceMetrics/);
   assert.doesNotMatch(viewSource, /ensureEngineSettingsSeed/);

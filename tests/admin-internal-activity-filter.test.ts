@@ -35,9 +35,13 @@ test('manual admin credits are excluded from every Insights top-up aggregate', (
 
 test('overview filters totals, recent activity and job failures with the same scope', () => {
   assert.match(overview, /const excludedUserIds = excludeInternal \? ADMIN_EXCLUDED_USER_IDS : \[\]/);
-  assert.match(overview, /manualAdminCreditExclusionClause\(excludeInternal\)/);
-  assert.equal((overview.match(/\$\{manualCreditClause\}/g) ?? []).length, 2);
-  assert.equal((overview.match(/<> ALL\(\$3::text\[\]\)/g) ?? []).length, 3);
+  const activity=readFileSync('frontend/server/admin-overview-activity.ts','utf8');
+  assert.match(overview, /excludeManualAdminTopups: excludeInternal/);
+  assert.match(overview, /readOverviewActivity\(range, excludeInternal\)/);
+  assert.match(activity, /manualAdminCreditExclusionClause\(excludeInternal\)/);
+  assert.match(activity, /loadEngineUsageRows\(excluded, range\)/);
+  assert.match(activity, /\$\{manual\}/);
+  assert.equal((activity.match(/<> ALL\(\$3::text\[\]\)/g) ?? []).length, 2);
 });
 
 test('registration scan excludes the internal account without changing pagination', async () => {

@@ -169,3 +169,7 @@
   .ov-tools > .ad-icon { position: absolute; top: -3px; right: 0; }
   .ov-tools > .ad-icon:first-of-type { right: 40px; }
 }
+
+.ov-partial { color:var(--ad-muted); margin-right:auto; display:flex; align-items:center; gap:6px; }
+.ov-partial::before { content:''; height:7px; width:7px; border:1.6px solid var(--trend); border-radius:50%; }
+@media (max-width:500px) { .ov-drill { gap:8px 12px; } .ov-partial { font-size:11px; } .ov-tools .ad-switch > a { padding-inline:4px; } }

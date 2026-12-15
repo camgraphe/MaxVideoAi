@@ -44,24 +44,24 @@ export async function loadEngineUsageRows(excludedUserIds?: string[], window?: {
       )
       SELECT
         r.engine_id,
-        r.engine_label,
+        MAX(r.engine_label) AS engine_label,
         COUNT(*)::bigint AS render_count,
         COUNT(DISTINCT r.user_id)::bigint AS user_count,
         COALESCE(SUM(c.amount_cents), 0)::bigint AS amount_cents
       FROM recent_jobs r
       LEFT JOIN charge_window c ON c.job_id = r.job_id
-      GROUP BY r.engine_id, r.engine_label
+      GROUP BY r.engine_id
       ORDER BY amount_cents DESC NULLS LAST
     `,
     params
   );
 }
 
-export async function fetchEngineUsageMetrics(): Promise<EngineUsage[]> {
+export async function fetchEngineUsageMetrics(window?: { from: string; to: string; excluded: string[] }): Promise<EngineUsage[]> {
   if (!isDatabaseConfigured()) {
     return [];
   }
-  await ensureBillingSchema();
-  const rows = await loadEngineUsageRows();
+  if (!window) await ensureBillingSchema();
+  const rows = await loadEngineUsageRows(window?.excluded,window);
   return mapEngineUsage(rows);
 }

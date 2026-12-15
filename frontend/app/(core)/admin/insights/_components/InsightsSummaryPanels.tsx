@@ -1,150 +1,53 @@
 import Link from 'next/link';
-import type { PrioritySignal, PulseCard, SmallStat } from '../_lib/insights-types';
-import { toneBadgeClass, toneValueClass } from '../_lib/insights-formatters';
+import type { MetricsRange } from '@/lib/admin/types';
+import { buildAdminUsersHref } from '@/lib/admin/registration-reporting';
+import type { readActivationHistory } from '@/server/admin-metrics/admin-history';
+import { ReportRows, ReportSummary } from '@/components/admin/reports/ReportSummary';
+import { ReportTable } from '@/components/admin/reports/ReportTable.client';
 
-export function PrioritySignalPanel({ signals }: { signals: PrioritySignal[] }) {
-  return (
-    <div className="px-5 py-5">
-      <div className="mb-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">Activity signals</p>
-      </div>
-      <div className="divide-y divide-hairline border-t border-hairline">
-          {signals.map((signal) => (
-            <Link key={signal.label} href={signal.href} className="flex items-start justify-between gap-4 py-4 transition hover:bg-bg">
-              <div>
-                <p className="text-sm font-medium text-text-primary">{signal.label}</p>
-                <p className="mt-1 text-xs leading-5 text-text-secondary">{signal.helper}</p>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className={`text-sm font-semibold ${toneValueClass(signal.tone)}`}>{signal.value}</p>
-                <p className="mt-1 text-[11px] text-text-muted">Open</p>
-              </div>
-            </Link>
-          ))}
-      </div>
-    </div>
-  );
-}
+const date=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Madrid'});
+const number=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format;
+const day=(n?:number|null)=>n==null?null:number(n)+' j';
+const pct=(n?:number|null)=>n==null?null:number(n*100)+' %';
 
-export function WindowPulseGrid({
-  cards,
-  humanRange,
-  className = '',
-}: {
-  cards: PulseCard[];
-  humanRange: string;
-  className?: string;
+export function ActivationPanel({data,range,excludeAdmin}:{
+  data:Awaited<ReturnType<typeof readActivationHistory>>;range:MetricsRange;excludeAdmin:boolean;
 }) {
-  return (
-    <div className={`overflow-hidden rounded-2xl border border-hairline bg-bg/40 ${className}`}>
-      <div className="border-b border-hairline px-4 py-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">Window pulse</p>
-        <p className="mt-1 text-sm text-text-secondary">Current {humanRange} compared to the previous {humanRange}.</p>
-      </div>
-      <div className="grid gap-px bg-hairline sm:grid-cols-2">
-        {cards.map((card) => (
-          <div key={card.label} className="bg-surface px-4 py-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-medium text-text-primary">{card.label}</p>
-                <p className="mt-1 text-xs text-text-secondary">Previous {card.previousValue}</p>
-              </div>
-              <span className={`rounded-md px-2 py-1 text-[11px] font-semibold ${toneBadgeClass(card.tone)}`}>{card.delta}</span>
-            </div>
-            <p className="mt-3 text-lg font-semibold text-text-primary">{card.value}</p>
-            <p className="mt-2 text-xs leading-5 text-text-secondary">{card.helper}</p>
-          </div>
-        ))}
-      </div>
+  const {signup,usage,top}=data;
+  const cohort=signup?.signupCohort;
+  const mature=usage?.mature;
+  return <>
+    <ReportSummary items={[
+      {label:'Inscriptions',value:cohort?.registrations,note:<Link prefetch={false} href={buildAdminUsersHref(range,excludeAdmin)}>Ouvrir les comptes →</Link>,tone:'blue'},
+      {label:'Première recharge',value:cohort?.topups,note:'Dans les 30 jours',tone:'green'},
+      {label:'Conversion',value:pct(signup?.signupToTopUpConversion),note:cohort?.inProgress?'Suivi en cours':'Inscription → recharge',tone:'purple'},
+      {label:'Délai moyen',value:day(signup?.avgTimeSignupToFirstTopUpDays),note:'Avant la première recharge',tone:'amber'},
+    ]}/>
+    <p className="ar-note">Nouveaux comptes de la période. {cohort?.inProgress?'Certains ont moins de 30 jours. Le taux de conversion peut encore évoluer.':!cohort?'Cohorte indisponible.':null}</p>
+    <div className="ar-two">
+      <ReportRows title="Usage après recharge" rows={[
+        ['Générations par compte rechargé',usage?.avgRenders==null?null:number(usage.avgRenders)],
+        ['Médiane par compte rechargé',usage?.medianRenders==null?null:number(usage.medianRenders)],
+        ['Actifs les deux dernières semaines',usage?.returning],
+      ]} description="Moyenne et médiane sur la période, comptes à zéro inclus. Les retours comptent les utilisateurs actifs sur chacune des deux dernières tranches de 7 jours."/>
+      <ReportRows title="Première génération en 30 jours" rows={[
+        ['Comptes avec recharge',usage?.payers],
+        ['Avec 30 jours de recul',mature],
+        ['Ont généré dans ce délai',mature && usage?number(usage.matureConverted)+' · '+pct(usage.matureConverted/mature):null],
+        ['Sans génération à 30 jours',usage?usage.mature-usage.matureConverted:null],
+        ['Encore en observation',usage?usage.payers-usage.mature:null],
+        ['Délai moyen après recharge',day(usage?.averageDays)],
+      ]} description="Toutes les premières recharges avant le relevé. Le délai moyen inclut les activations tardives."/>
     </div>
-  );
-}
-
-export function MetricSnapshotPanel({
-  title,
-  items,
-}: {
-  title: string;
-  items: SmallStat[];
-}) {
-  return (
-    <div className="overflow-hidden rounded-2xl border border-hairline bg-bg/40">
-      <div className="border-b border-hairline px-4 py-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">{title}</p>
-        <p className="mt-1 text-sm text-text-secondary">Current window, previous window and the most useful reading cues for the selected metric.</p>
-      </div>
-      <div className="divide-y divide-hairline">
-        {items.map((item) => (
-          <div key={item.label} className="px-4 py-3">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-medium text-text-primary">{item.label}</p>
-                {item.helper ? <p className="mt-1 text-xs leading-5 text-text-secondary">{item.helper}</p> : null}
-              </div>
-              <p className={`text-sm font-semibold ${toneValueClass(item.tone)}`}>{item.value}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function NarrativePanel({
-  title,
-  lines,
-}: {
-  title: string;
-  lines: string[];
-}) {
-  return (
-    <div className="overflow-hidden rounded-2xl border border-hairline bg-bg/40">
-      <div className="border-b border-hairline px-4 py-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">{title}</p>
-        <p className="mt-1 text-sm text-text-secondary">Short narrative cues extracted from the current window to reduce scanning time.</p>
-      </div>
-      <ul className="space-y-3 px-4 py-4 text-sm text-text-secondary">
-        {lines.map((line, index) => (
-          <li key={`${title}-${index}`} className="flex items-start gap-3">
-            <span className="mt-1.5 h-2 w-2 rounded-full bg-brand" aria-hidden />
-            <span>{line}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-export function StatStrip({ items, className = '' }: { items: SmallStat[]; className?: string }) {
-  return (
-    <div className={`grid gap-px overflow-hidden border-y border-hairline bg-hairline sm:grid-cols-2 xl:grid-cols-4 ${className}`}>
-      {items.map((item) => (
-        <div key={item.label} className="bg-surface px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">{item.label}</p>
-          <p className={`mt-1 text-sm font-semibold ${toneValueClass(item.tone)}`}>{item.value}</p>
-          {item.helper ? <p className="mt-1 text-xs leading-5 text-text-secondary">{item.helper}</p> : null}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function SummaryCell({
-  label,
-  value,
-  helper,
-  tone = 'default',
-}: {
-  label: string;
-  value: string;
-  helper: string;
-  tone?: SmallStat['tone'];
-}) {
-  return (
-    <div className="bg-surface px-4 py-3">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">{label}</p>
-      <p className={`mt-2 text-lg font-semibold ${toneValueClass(tone)}`}>{value}</p>
-      <p className="mt-1 text-xs leading-5 text-text-secondary">{helper}</p>
-    </div>
-  );
+    <section>
+      <h2>Principaux comptes par débits cumulés</h2>
+      <p className="ar-note">Dix premiers comptes avec recharge, depuis la création du service jusqu’au relevé. Montants en USD.</p>
+      {top ? <ReportTable label="Principaux comptes" headings={['Compte','Recharges','Débits bruts','Générations','1ʳᵉ recharge','Dernière génération']}
+        rows={top.map(row=>({key:row.id,values:[row.label,row.topups/100,row.charges/100,row.renders,
+          new Date(row.first).getTime(),row.last ? new Date(row.last).getTime():null],
+          display:[<Link key="account" prefetch={false} href={'/admin/users/'+encodeURIComponent(row.id)}>{row.label}</Link>,
+            undefined,undefined,undefined,date.format(new Date(row.first)),row.last?date.format(new Date(row.last)):undefined]}))}/>
+        : <p className="ar-empty">Classement indisponible.</p>}
+    </section>
+  </>;
 }

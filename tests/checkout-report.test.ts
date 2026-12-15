@@ -83,11 +83,15 @@ assert.match(checkoutReportSource, /failedCardLimitedSessions/);
 assert.match(checkoutReportSource, /stripe_charge_failed/);
 assert.match(checkoutReportSource, /canExpireCheckoutSessionFromReport/);
 
-const checkoutReportPageSource = readFileSync('frontend/app/(core)/admin/checkout-report/page.tsx', 'utf8');
-assert.match(checkoutReportPageSource, /Card failures/);
+const checkoutRoute=readFileSync('frontend/app/(core)/admin/checkout-report/page.tsx','utf8');
+assert.match(checkoutRoute,/requireAdmin\(\)/);
+assert.match(checkoutRoute,/fetchCheckoutReport\(range,filter\)/);
+assert.doesNotMatch(checkoutReportSource,/ensureBillingSchema/);
+const checkoutReportPageSource = readFileSync('frontend/app/(core)/admin/checkout-report/_components/CheckoutReportView.tsx', 'utf8');
+assert.match(checkoutReportPageSource, /Échecs de carte/);
 assert.match(checkoutReportPageSource, /failedCardAttempts/);
 assert.match(checkoutReportPageSource, /CHECKOUT_REPORT_TIME_ZONE = 'Europe\/Paris'/);
-assert.match(checkoutReportPageSource, /Time \(Paris\)/);
+assert.match(checkoutReportPageSource, /Heure \(Paris\)/);
 assert.match(checkoutReportPageSource, /CheckoutSessionExpireButton/);
 
 const expireRouteSource = readFileSync('frontend/app/api/admin/checkout-sessions/expire/route.ts', 'utf8');
@@ -109,4 +113,4 @@ const policySource = readFileSync('frontend/app/(core)/admin/checkout-report/_co
 assert.match(policySource, /CHECKOUT_GUARD_LIMITS/);
 assert.match(policySource, /isCheckoutCaptchaConfigured/);
 assert.match(policySource, /resolveEnabledCurrencies/);
-assert.match(policySource, /does not count as a new session or a failed card/);
+assert.match(policySource, /ne crée aucune nouvelle session et ne compte pas comme un refus de carte/);

@@ -19,22 +19,35 @@ type Props = {
   empty?: string;
   limitHeight?: boolean;
   footer?: ReactNode;
+  searchable?: string;
 };
 
 const number = new Intl.NumberFormat('fr-FR', {maximumFractionDigits:2});
 const compare = new Intl.Collator('fr', {numeric:true,sensitivity:'base'});
 
-export function ReportTable({label,headings,rows,empty,alignLeft=[0],noSort=[],limitHeight,footer}: Props) {
+export function ReportTable({label,headings,rows,empty,alignLeft=[0],noSort=[],limitHeight,footer,searchable}: Props) {
   const [sort,setSort] = useState<{ column:number; direction: 1|-1 } | null>(null);
   const [expanded,setExpanded] = useState<string|null>(null);
-  const sorted = sort ? [...rows].sort((a,b) => {
+  const [search,setSearch] = useState('');
+  const fold = (text:string)=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+  const words = fold(search.trim()).split(/\s+/).filter(Boolean);
+  const filtered = !words.length ? rows : rows.filter(row=>{
+    const text = fold(row.key+' '+row.values.join(' '));
+    return words.every(word=>text.includes(word));
+  });
+  const sorted = sort ? [...filtered].sort((a,b) => {
     const x = a.values[sort.column], y = b.values[sort.column];
     if (x == null || y == null) return Number(x == null)-Number(y == null);
     return sort.direction * (typeof x === 'number' && typeof y === 'number' ? x-y : compare.compare(String(x),String(y)));
-  }) : rows;
+  }) : filtered;
   if (!rows.length) return <p className="ar-empty">{empty || 'Aucun résultat sur cette période.'}</p>;
   const alignment = (index:number) => alignLeft.includes(index) ? undefined : 'ad-num';
-  return <div className="ad-grid ar-table" data-scroll={limitHeight || undefined} tabIndex={0} role="region" aria-label={label}>
+  return <>{searchable && <div className="ar-line ar-search">
+    <input type="search" className="ad-input" aria-label={searchable} placeholder={searchable} value={search}
+      onChange={event=>setSearch(event.currentTarget.value)} />
+    <span aria-live="polite" className="ar-note">{filtered.length} sur {rows.length}</span>
+  </div>}
+  <div className="ad-grid ar-table" data-scroll={limitHeight || undefined} tabIndex={0} role="region" aria-label={label}>
     <table aria-label={label}>
       <thead><tr>{headings.map((title,column) => {
         const direction = sort?.column===column ? sort.direction : null;
@@ -46,7 +59,7 @@ export function ReportTable({label,headings,rows,empty,alignLeft=[0],noSort=[],l
           })}>{title}<Icon size={12}/></button>}
         </th>;
       })}</tr></thead>
-      <tbody>{sorted.map(({key,values,display,details}) => <Fragment key={key}>
+      <tbody>{!sorted.length && <tr><td colSpan={headings.length}>Aucun résultat pour cette recherche.</td></tr>}{sorted.map(({key,values,display,details}) => <Fragment key={key}>
         <tr data-selected={expanded===key || undefined}>{values.map((value,i) => {
           const text = display?.[i] ?? (value==null ? <span className="ar-missing" title="Indisponible">—</span>
             : typeof value === 'number' ? number.format(value) : value);
@@ -59,5 +72,5 @@ export function ReportTable({label,headings,rows,empty,alignLeft=[0],noSort=[],l
       </Fragment>)}</tbody>
       {footer && <tfoot>{footer}</tfoot>}
     </table>
-  </div>;
+  </div></>;
 }

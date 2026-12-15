@@ -212,7 +212,7 @@ export function createPulseCard({
   };
 }
 
-export function buildRecentLedgerRows(series: AdminMetrics['timeseries']): LedgerRow[] {
+export function buildRecentLedgerRows(series: AdminMetrics['timeseries'],limit=7): LedgerRow[] {
   const signupsMap = new Map(series.signupsDaily.map((point) => [point.date, point.value]));
   const activeMap = new Map(series.activeAccountsDaily.map((point) => [point.date, point.value]));
   const topupsMap = new Map(series.topupsDaily.map((point) => [point.date, point.amountCents]));
@@ -225,7 +225,7 @@ export function buildRecentLedgerRows(series: AdminMetrics['timeseries']): Ledge
     ])
   )
     .sort((a, b) => a.localeCompare(b))
-    .slice(-7)
+    .slice(-limit)
     .reverse();
 
   return dates.map((date) => {

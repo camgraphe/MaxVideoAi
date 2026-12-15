@@ -79,3 +79,9 @@ export function describeRange(label: MetricsRangeLabel, days?: number) {
       return '30 days';
   }
 }
+
+export const historyViews = [['payments','Paiements'],['daily','Par jour'],['months','12 mois'],['activation','Conversion'],['soniox','Dictée']] as const;
+export type HistoryView = typeof historyViews[number][0];
+export function resolveHistoryView(view?:string):HistoryView {
+  return historyViews.find(([id])=>id===view)?.[0] ?? 'payments';
+}

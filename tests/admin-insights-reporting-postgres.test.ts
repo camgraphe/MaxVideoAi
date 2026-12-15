@@ -150,6 +150,13 @@ test('Insights shares rolling 24-hour bounds and Madrid calendar days across its
     const activation = await fetchAdminMetrics('24h', { now, registrations });
     assert.equal(activation.funnels.missedActivationWithin30dUsers, 1);
     assert.equal(activation.funnels.totalTopupUsers, 4, 'the report cohort ends at its cutoff');
+    await db.pool.query(`
+      INSERT INTO app_jobs (job_id, user_id, engine_id, engine_label, duration_sec, prompt, thumb_url, status, created_at)
+        VALUES ('after-trial','already-active','test-engine','Test Engine',1,'','','completed','2026-01-03T22:00:00Z');
+    `);
+    const afterTrial=await fetchAdminMetrics('24h',{now,registrations});
+    assert.equal(afterTrial.funnels.convertedWithin30dUsers,activation.funnels.convertedWithin30dUsers+1);
+    assert.equal(afterTrial.funnels.missedActivationWithin30dUsers,1);
 
     await db.pool.query('ALTER TABLE app_jobs RENAME COLUMN payment_status TO unavailable_payment_status');
     const healthUnavailable = await fetchAdminMetrics('24h', { now, registrations });

@@ -15,8 +15,8 @@ const smokeRoutes: SmokeRoute[] = [
   },
   {
     path: '/admin/insights',
-    heading: 'Insights',
-    section: 'Activity over time',
+    heading: 'Historique',
+    section: 'Activité et portefeuille · USD',
   },
   {
     path: '/admin/jobs',
@@ -206,7 +206,7 @@ test.describe('admin smoke', () => {
       url.searchParams.get('asOf') === cutoff &&
       url.searchParams.get('excludeAdmin') === '0'
     );
-    await expect(page.getByRole('link', { name: 'Include internal activity' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Tous les comptes' })).toBeVisible();
   });
 
   test('overview switches between Today and a rolling 24 hours', async ({ page }) => {

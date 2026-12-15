@@ -1,19 +1,19 @@
 import type { CheckoutWalletLoad } from '@/server/checkout-report';
 
 const LOAD_LABELS: Record<CheckoutWalletLoad['status'], string> = {
-  prepared: 'Preparation recorded',
-  ready: 'Wallets ready',
-  recovered: 'Wallets ready after timeout',
-  no_ready: 'Timeout, no readiness observed',
-  error: 'Wallet loading error',
-  no_methods: 'No eligible wallets',
+  prepared: 'Préparation enregistrée',
+  ready: 'Portefeuille disponible',
+  recovered: 'Disponible après dépassement du délai',
+  no_ready: 'Délai dépassé, disponibilité inconnue',
+  error: 'Erreur au chargement',
+  no_methods: 'Aucun portefeuille compatible',
 };
 
 const LOAD_PHASE_LABELS: Record<string, string> = {
-  session_preparation: 'Session preparation',
+  session_preparation: 'Préparation de la session',
   stripe_js: 'Stripe.js',
-  element_init: 'Element initialization',
-  element_ready: 'Waiting for wallets',
+  element_init: 'Initialisation du composant',
+  element_ready: 'Attente des portefeuilles',
 };
 
 export function CheckoutWalletLoadDetails({ loads }: { loads: CheckoutWalletLoad[] }) {
@@ -27,9 +27,9 @@ export function CheckoutWalletLoadDetails({ loads }: { loads: CheckoutWalletLoad
       <ul className="mt-2 space-y-2">
         {loads.map((load) => {
           const timings = [
-            ['Preparation', load.sessionPreparationMs],
-            ['Stripe.js wait', load.stripeJsWaitMs],
-            ['From mount', load.elementReadyMs],
+            ['Préparation', load.sessionPreparationMs],
+            ['Attente de Stripe.js', load.stripeJsWaitMs],
+            ['Depuis l’initialisation', load.elementReadyMs],
             ['Total', load.elapsedMs],
           ] as const;
           return (
