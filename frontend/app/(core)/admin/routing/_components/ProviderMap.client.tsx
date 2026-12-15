@@ -43,18 +43,18 @@ export function ProviderMap({ routes }: { routes: InstalledRoute[] }) {
         <div className={s.mapMode}>
           {[false, true].map((mode) => (
             <button key={String(mode)} aria-pressed={configured === mode} onClick={() => setConfigured(mode)}>
-              {mode ? 'Configured here' : 'Installed integrations'}
+              {mode ? 'Configurés ici' : 'Intégrations installées'}
             </button>
           ))}
         </div>
-        <span>{configured ? 'Current environment · eligible paths' : routes.length + ' engine / mode examples'}</span>
+        <span>{configured ? 'Environnement actuel · offres éligibles' : routes.length + ' exemples modèle / mode'}</span>
       </div>
       <div className={s.networkLabels}>
         <span>
-          <Layers size={13} /> Engine / mode
+          <Layers size={13} /> Modèle / mode
         </span>
         <span>
-          <GitBranch size={13} /> Provider
+          <GitBranch size={13} /> Fournisseur
         </span>
       </div>
       <div className={s.network} style={{ height }}>
@@ -115,7 +115,7 @@ export function ProviderMap({ routes }: { routes: InstalledRoute[] }) {
               onClick={() => pick({ provider: key }, current)}
             >
               <span className={s.port} />
-              <strong>{name(key)}{standby.has(key) && <small className={s.standby}>Standby · No funds</small>}</strong>
+              <strong>{name(key)}{standby.has(key) && <small className={s.standby}>En veille · Sans crédits</small>}</strong>
             </button>
           );
         })}
@@ -125,27 +125,27 @@ export function ProviderMap({ routes }: { routes: InstalledRoute[] }) {
         <div>
           <strong>
             {engine?.label ??
-              (provider ? name(provider) : configured ? 'Configured routes' : 'Installed integrations')}
+              (provider ? name(provider) : configured ? 'Connexions configurées' : 'Intégrations installées')}
           </strong>
           {provider && standby.get(provider) && <p>{standby.get(provider)}</p>}
           <p>
             {engine
               ? matching.length
                 ? matching.map((link) => name(link.provider)).join(' · ')
-                : 'Unavailable in this environment.'
+                : 'Indisponible dans cet environnement.'
               : provider
                 ? matching.length
                   ? matching.map((link) => routes[link.engineIndex].label).join(' · ')
-                  : 'No configured path from these engine examples.'
+                  : 'Aucune option configurée pour ces modèles.'
                 : configured
-                  ? 'Select an engine or provider. The simulator orders eligible suppliers for each request.'
-                  : 'Select an engine or provider to trace its integration.'}
+                  ? 'Choisissez un modèle ou un fournisseur. Le simulateur classe les offres éligibles pour chaque demande.'
+                  : 'Choisissez un modèle ou un fournisseur pour voir ses connexions.'}
           </p>
         </div>
         {selected && (
           <button onClick={() => setSelected(null)}>
             <X size={14} />
-            Show all
+            Tout voir
           </button>
         )}
       </div>

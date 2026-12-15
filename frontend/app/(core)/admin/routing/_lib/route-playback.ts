@@ -8,27 +8,31 @@ import {
 } from '@/lib/video-purchase-decision';
 
 export function offerAccessLabel(offer: PurchaseCandidate<PurchaseProviderKey>, installed: boolean): string {
-  if (offer.simulationOnly) return 'Catalogue estimate · simulation only';
+  if (offer.simulationOnly) return 'Estimation catalogue · simulation uniquement';
   if (offer.pilotOnly && !installed)
-    return 'Optional admin pilot · access required';
+    return 'Pilote admin facultatif · accès requis';
   return '';
 }
 
 export type Response = SubmitOutcome | 'offline';
 export type Conditions = Partial<Record<PurchaseProviderKey, Response>>;
 export type Preset = 'best' | 'fallback' | 'double' | 'lost';
+export const routingStrategies = {
+  'lowest-cost':'Coût minimal',
+  'preserve-fallback':'Conserver un relais',
+};
 export const presets: Record<Preset, string> = {
-  best: 'Best price',
-  fallback: 'First refusal',
-  double: 'Two refusals',
-  lost: 'Lost response',
+  best: 'Meilleur prix',
+  fallback: 'Premier refus',
+  double: 'Deux refus',
+  lost: 'Réponse perdue',
 };
 export const responseLabels: Record<Response, string> = {
-  accepted: 'Accept',
-  refused: 'Balance refused',
-  uncertain: 'Response lost',
-  invalid: 'Invalid request',
-  offline: 'Unavailable',
+  accepted: 'Accepter',
+  refused: 'Solde refusé',
+  uncertain: 'Réponse perdue',
+  invalid: 'Demande invalide',
+  offline: 'Indisponible',
 };
 
 export function presetConditions(preset: Preset, ordered: PurchaseProviderKey[]): Conditions {
@@ -37,9 +41,9 @@ export function presetConditions(preset: Preset, ordered: PurchaseProviderKey[])
   return Object.fromEntries(ordered.slice(0, preset === 'double' ? 2 : 1).map((key) => [key, 'refused']));
 }
 
-const usd = new Intl.NumberFormat('en-US', {
+const usd = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'USD', currencyDisplay:'narrowSymbol',
   minimumFractionDigits: 2,
   maximumFractionDigits: 5,
 });
@@ -56,14 +60,14 @@ export function routeFrames(decision: PurchaseDecision, conditions: Conditions):
   const frames: Frame[] = [
     {
       kind: 'intake',
-      title: 'Request enters the router',
-      detail: 'Check mode, availability and purchase ceiling.',
+      title: 'Réception de la demande',
+      detail: 'Vérification du mode, de la disponibilité et du plafond d’achat.',
     },
   ];
   if (!decision.order.length)
     return [
       ...frames,
-      { kind: 'empty', title: 'No eligible route', detail: 'Every offer is excluded. No request is sent.' },
+      { kind: 'empty', title: 'Aucune option éligible', detail: 'Toutes les offres sont exclues. Aucune demande envoyée.' },
     ];
   let provider: PurchaseProviderKey | null = decision.order[0];
   while (provider) {
@@ -73,28 +77,28 @@ export function routeFrames(decision: PurchaseDecision, conditions: Conditions):
     frames.push({
       kind: 'sending',
       provider,
-      title: 'Sending to ' + label,
+      title: 'Envoi à ' + label,
       detail:
         frames.length === 1
           ? decision.strategy === 'preserve-fallback' && decision.order.length > 1
-            ? 'This provider can hand off to a backup within the ceiling.'
-            : 'First eligible offer in price order.'
-          : 'Next eligible offer under the same ceiling.',
+            ? 'Un fournisseur de secours peut prendre le relais sous le plafond.'
+            : 'Offre éligible la moins chère.'
+          : 'Offre éligible suivante sous le même plafond.',
     });
     const next: PurchaseProviderKey | null = nextPurchaseProvider(decision.order, provider, outcome);
     const captions = {
-      accepted: ['Accepted by ' + label, 'This provider owns the job. Routing ends here.'],
+      accepted: ['Acceptée par ' + label, 'Ce fournisseur prend en charge la demande.'],
       refused: [
-        label + ' refused the request',
+        label + ' a refusé la demande',
         next
-          ? 'Balance refused before acceptance. Trying the next offer.'
-          : 'All eligible providers refused. Routing ends here.',
+          ? 'Solde refusé avant acceptation. Essai de l’offre suivante.'
+          : 'Tous les fournisseurs éligibles ont refusé. Fin des tentatives.',
       ],
       uncertain: [
-        'Waiting for ' + label,
-        'Acknowledgement lost. Reconcile this attempt before sending again.',
+        'En attente de ' + label,
+        'Réception non confirmée. Vérifiez cette tentative avant tout nouvel envoi.',
       ],
-      invalid: ['Request rejected by ' + label, 'Invalid request. Correct the request before retrying.'],
+      invalid: ['Demande refusée par ' + label, 'Demande invalide. Corrigez la demande avant de réessayer.'],
     } as const;
     const [title, detail] = captions[outcome];
     frames.push({ kind: outcome, provider, title, detail });

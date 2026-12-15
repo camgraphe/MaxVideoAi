@@ -35,7 +35,7 @@ test('observed inspection lists only recorded providers, separates engine filter
   const observed = observedProviderNodes(snapshot, 'kling-3-pro', snapshot.events[0]);
   assert.deepEqual(observed.map(row => row.id), ['fal']);
   assert.equal(observed[0].tone, 'fallback');
-  assert.equal(observed[0].detail, '2 records');
+  assert.equal(observed[0].detail, '2 lignes');
   assert.deepEqual(observedProviderNodes(snapshot, 'seedance-2-5'), []);
   assert.equal(eventKey(snapshot.events[0]), eventKey({ ...snapshot.events[0] }));
   assert.notEqual(eventKey(snapshot.events[0]), eventKey({ ...snapshot.events[0], status: 'failed' }));

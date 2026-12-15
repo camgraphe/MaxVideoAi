@@ -42,10 +42,16 @@ function count(group: Counters, row: PurchaseRow) {
 
 export function routingFinanceSummary(jobs: PurchaseRow[], receipts: LedgerRow[]) {
   const total = counters();
+  const days = new Map<string, { total:number; part:number }>();
   const groups = new Map<string, Counters & { engine: string; provider: string | null }>();
   for (const row of jobs) {
     const key = JSON.stringify([row.engine, row.provider]);
     const group = groups.get(key) ?? { ...counters(), engine: row.engine, provider: row.provider };
+    const date = row.at.toISOString().slice(0, 10);
+    const day = days.get(date) ?? { total:0, part:0 };
+    day.total++;
+    if (row.status === 'completed') day.part++;
+    days.set(date, day);
     count(total, row);
     count(group, row);
     groups.set(key, group);
@@ -76,10 +82,22 @@ export function routingFinanceSummary(jobs: PurchaseRow[], receipts: LedgerRow[]
   return {
     total,
     spread,
+    days,
     routes: [...groups.values()].sort(
       (a, b) =>
         b.jobs - a.jobs || a.engine.localeCompare(b.engine) || (a.provider ?? '').localeCompare(b.provider ?? ''),
     ),
     receipts: [...money.values()].sort((a, b) => a.currency.localeCompare(b.currency)),
   };
+}
+
+// Validated UTC periods contain at most 31 dates, including days with no requests.
+export function financeTimeline(days: ReturnType<typeof routingFinanceSummary>['days'], period: ReportPeriod) {
+  const start = Date.parse(period.from);
+  const length = (Date.parse(period.to) - start) / 86_400_000 + 1;
+  return Array.from({ length }, (_, index) => {
+    const at = new Date(start + index * 86_400_000).toISOString();
+    const counts = days.get(at.slice(0,10));
+    return {start:at, total:counts?.total ?? 0, part:counts?.part ?? 0};
+  });
 }

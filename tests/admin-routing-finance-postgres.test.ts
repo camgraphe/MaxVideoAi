@@ -5,7 +5,7 @@ import { startDisposablePostgres } from './helpers/disposable-postgres';
 import { createQueryExecutor } from '../frontend/src/lib/db';
 import { ADMIN_EXCLUDED_USER_IDS } from '../frontend/lib/admin/exclusions';
 import { readPurchases, readLedger, readAttempts } from '../frontend/server/admin-routing-finance/data';
-import { routingFinanceSummary } from '../frontend/server/admin-routing-finance/summary';
+import { financeTimeline, routingFinanceSummary } from '../frontend/server/admin-routing-finance/summary';
 import { attemptsCsv, ledgerCsv, purchaseCsv, summaryCsv } from '../frontend/server/admin-routing-finance/csv';
 
 test('routing books match a serving attempt once, keep late refunds in the posting month and retain unknowns', async () => {
@@ -78,6 +78,11 @@ test('routing books match a serving attempt once, keep late refunds in the posti
       baselineMicros: 1200000,
       savingsMicros: 80000,
     });
+    const timeline = financeTimeline(report.days,period);
+    assert.equal(timeline.length,31);
+    assert.deepEqual(timeline[0],{start:'2026-10-01T00:00:00.000Z',total:0,part:0});
+    assert.equal(timeline[11].total,4);
+    assert.equal(timeline.reduce((sum,row)=>sum+row.part,0),report.total.delivered);
     assert.deepEqual(report.spread, { jobs: 1, micros: 240000 });
     const download = summaryCsv(report);
     assert.match(download, /"period",,,"estimated_routing_savings","USD",0\.08,/);

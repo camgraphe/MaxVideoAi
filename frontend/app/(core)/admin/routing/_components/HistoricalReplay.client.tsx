@@ -19,8 +19,8 @@ type ReplayResponse = {
 };
 
 const pageSize = 50;
-const number = new Intl.NumberFormat('en-US');
-const madridTime = new Intl.DateTimeFormat('en-GB', {
+const number = new Intl.NumberFormat('fr-FR');
+const madridTime = new Intl.DateTimeFormat('fr-FR', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Madrid',
 });
 const replayTime = (value: string) => madridTime.format(new Date(value));
@@ -36,8 +36,8 @@ function ProfileTimeline({ total, position, onSeek, onPause }: {
   const dragging = useRef(false);
   const [preview, setPreview] = useState<number | null>(null);
   const index = preview ?? total - position;
-  return <div className={s.timeline}><span>Oldest</span><input type="range" aria-label="Historical profile timeline"
-    aria-valuetext={`Profile ${index} of ${total}`} min={1} max={total} value={index} disabled={total <= 1}
+  return <div className={s.timeline}><span>Début</span><input type="range" aria-label="Chronologie des profils"
+    aria-valuetext={`Profil ${index} of ${total}`} min={1} max={total} value={index} disabled={total <= 1}
     onPointerDown={event => {
       dragging.current = true;
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -54,7 +54,7 @@ function ProfileTimeline({ total, position, onSeek, onPause }: {
       onSeek(total - Number(event.currentTarget.value));
     }}
     onPointerCancel={() => { dragging.current = false; setPreview(null); }} />
-    <span>Latest</span><output>{number.format(index)} / {number.format(total)}</output></div>;
+    <span>Dernier</span><output>{number.format(index)} / {number.format(total)}</output></div>;
 }
 
 export function HistoricalReplay({ labels, compact, motion, visible, initialEngine }: {
@@ -151,53 +151,53 @@ export function HistoricalReplay({ labels, compact, motion, visible, initialEngi
   const totalProfiles = report?.totalProfiles ?? 0;
   const period = result ? result.startDay + ' — ' + dayBefore(result.endDay) : '';
   const readableEngine = (id: string) => labels.get(id) ?? id;
-  return <div className={s.replay} role="region" aria-label="Historical routing replay">
+  return <div className={s.replay} role="region" aria-label="Simulation sur l’historique">
     <div className={s.filters}>
-      <label>Engine<select aria-label="Engine" value={engine} onChange={event => changeFilter(setEngine, event.target.value)}>
-        <option value="">All engines</option>{(options?.engineOptions ?? []).map(id => <option key={id} value={id}>{readableEngine(id)}</option>)}
+      <label>Modèle<select aria-label="Modèle" value={engine} onChange={event => changeFilter(setEngine, event.target.value)}>
+        <option value="">Tous les modèles</option>{(options?.engineOptions ?? []).map(id => <option key={id} value={id}>{readableEngine(id)}</option>)}
       </select></label>
-      <label>Job status<select aria-label="Job status" value={status} onChange={event => changeFilter(setStatus, event.target.value)}>
-        <option value="">All statuses</option>{(options?.statusOptions ?? []).map(id => <option key={id} value={id}>{id}</option>)}
+      <label>État de la demande<select aria-label="État de la demande" value={status} onChange={event => changeFilter(setStatus, event.target.value)}>
+        <option value="">Tous les états</option>{(options?.statusOptions ?? []).map(id => <option key={id} value={id}>{id==='completed'?'Livrée':id==='failed'?'En échec':id}</option>)}
       </select></label>
-      <label>Madrid day<input aria-label="Madrid day" type="date" value={date} min={options?.startDay} max={options && dayBefore(options.endDay)}
+      <label>Jour à Madrid<input aria-label="Jour à Madrid" type="date" value={date} min={options?.startDay} max={options && dayBefore(options.endDay)}
         onChange={event => changeFilter(setDate, event.target.value)} /></label>
-      <label>Data source<select aria-label="Data source" value={source} onChange={event => changeFilter(setSource, event.target.value)}>
-        <option value="default">Default cohort</option><option value="database">Environment database</option>
+      <label>Source<select aria-label="Source" value={source} onChange={event => changeFilter(setSource, event.target.value)}>
+        <option value="default">Sélection par défaut</option><option value="database">Base de cet environnement</option>
       </select></label>
-      <label>Wan Standard pricing<select aria-label="Wan Standard pricing" value={tariff} onChange={event => changeFilter(setTariff, event.target.value)}>
-        <option value="list">Published list</option><option value="alibaba-discount">Alibaba −30% scenario</option>
+      <label>Tarif Wan Standard<select aria-label="Tarif Wan Standard" value={tariff} onChange={event => changeFilter(setTariff, event.target.value)}>
+        <option value="list">Tarif public</option><option value="alibaba-discount">Hypothèse Alibaba −30 %</option>
       </select></label>
     </div>
     {failure ? <div role="status" className={s.message}><History/>
-      <strong>{failure.denied ? 'Admin access is required to view the replay.' : 'Historical replay is unavailable.'}</strong>
-      <button type="button" onClick={() => reload(n => n+1)}><RotateCw size={14}/>Retry</button>
-    </div> : !report || !result ? <div role="status" className={s.message}><History/><strong>Loading historical profiles…</strong></div> : <>
+      <strong>{failure.denied ? 'Accès administrateur requis pour consulter l’historique.' : 'Historique indisponible.'}</strong>
+      <button type="button" onClick={() => reload(n => n+1)}><RotateCw size={14}/>Réessayer</button>
+    </div> : !report || !result ? <div role="status" className={s.message}><History/><strong>Chargement des profils…</strong></div> : <>
       <div className={s.provenance}><CalendarDays size={15}/>
-        <strong>{result.source === 'archive' ? 'Anonymized production archive' : 'Environment database'}</strong>
-        <span>{period} · Europe/Madrid</span><span>Captured {replayTime(result.capturedAt)}</span>
+        <strong>{result.source === 'archive' ? 'Archive de production anonymisée' : 'Base de cet environnement'}</strong>
+        <span>{period} · Europe/Madrid</span><span>Relevé du {replayTime(result.capturedAt)}</span>
       </div>
-      {totals && <div className={s.metrics} aria-label="Replay totals">
-        <div><span>Jobs in cohort</span><strong>{number.format(totals.jobs)}</strong><small>{number.format(totals.completedPaidJobs)} completed and paid · {number.format(totals.comparableJobs)} comparable</small></div>
-        <div><span>Historical owner estimate</span><strong>{dollars(totals.historicalMicros)}</strong><small>{report.alibabaStandardDiscount ? 'Alibaba −30% scenario' : 'Published rates'} · comparable jobs</small></div>
-        <div><span>Installed routing</span><strong>{dollars(totals.installedMicros)}</strong><small>Estimated saving {dollars(totals.installedSavingsMicros)}</small></div>
-        <div><span>With candidate suppliers</span><strong>{dollars(totals.allMicros)}</strong><small>Additional saving {dollars(totals.additionalSavingsMicros)}</small></div>
+      {totals && <div className={s.metrics} aria-label="Totaux de la simulation">
+        <div><span>Demandes analysées</span><strong>{number.format(totals.jobs)}</strong><small>{number.format(totals.completedPaidJobs)} livrées et payées · {number.format(totals.comparableJobs)} comparables</small></div>
+        <div><span>Estimation historique</span><strong>{dollars(totals.historicalMicros)}</strong><small>{report.alibabaStandardDiscount ? 'Hypothèse Alibaba −30 %' : 'Tarifs publiés'} · demandes comparables</small></div>
+        <div><span>Fournisseurs installés</span><strong>{dollars(totals.installedMicros)}</strong><small>Économie estimée {dollars(totals.installedSavingsMicros)}</small></div>
+        <div><span>Avec les candidats</span><strong>{dollars(totals.allMicros)}</strong><small>Économie supplémentaire {dollars(totals.additionalSavingsMicros)}</small></div>
       </div>}
       {trace ? <>
         <div className={s.transport}>
-          <div><div className={s.eyebrow}>Profile timeline</div><strong>{trace.bucketAt ? replayTime(trace.bucketAt) + ' Madrid · hourly group' : 'Unspecified time'}</strong></div>
+          <div><div className={s.eyebrow}>Chronologie</div><strong>{trace.bucketAt ? replayTime(trace.bucketAt) + ' Madrid · par heure' : 'Heure inconnue'}</strong></div>
           <div className={s.transportActions}>
-            <button type="button" aria-label="Previous historical profile (older)" disabled={position >= totalProfiles-1}
+            <button type="button" aria-label="Profil précédent (plus ancien)" disabled={position >= totalProfiles-1}
               onClick={() => move(position + 1)}><ChevronLeft size={16}/></button>
-            <button type="button" aria-label={playing ? 'Pause historical replay' : 'Play historical replay'} disabled={totalProfiles < 2}
-              onClick={togglePlay}>{playing ? <CirclePause size={15}/> : <CirclePlay size={15}/>} {playing ? 'Pause' : 'Play'}</button>
-            <button type="button" aria-label="Next historical profile (newer)" disabled={position === 0}
+            <button type="button" aria-label={playing ? 'Suspendre la relecture' : 'Lire l’historique'} disabled={totalProfiles < 2}
+              onClick={togglePlay}>{playing ? <CirclePause size={15}/> : <CirclePlay size={15}/>} {playing ? 'Pause' : 'Lire'}</button>
+            <button type="button" aria-label="Profil suivant (plus récent)" disabled={position === 0}
               onClick={() => move(position - 1)}><ChevronRight size={16}/></button>
           </div>
         </div>
         <ProfileTimeline total={totalProfiles} position={position} onSeek={move} onPause={() => setPlaying(false)}/>
         <ReplayProfile key={requestKey + '/' + position} trace={trace} path={path} onPath={setPath} coverage={report.coverage} labels={labels}
           compact={compact} animate={motion && visible} onEngine={value => changeFilter(setEngine, value === engine ? '' : value)}/>
-      </> : <div className={s.message}><History/><strong>No historical profiles match these filters.</strong></div>}
+      </> : <div className={s.message}><History/><strong>Aucun profil pour ces filtres.</strong></div>}
       <ReplayBreakdown report={report} labels={labels} onEngine={value => changeFilter(setEngine, value === engine ? '' : value)}/>
     </>}
   </div>;

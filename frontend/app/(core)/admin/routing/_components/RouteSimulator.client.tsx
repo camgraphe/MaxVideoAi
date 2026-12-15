@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import {
   PROVIDER_LABELS,
-  PURCHASE_STRATEGY_LABELS,
   rankQuotedOffers,
   type PurchaseStrategy,
 } from '@/lib/video-purchase-decision';
@@ -23,6 +22,7 @@ import {
   offerAccessLabel,
   presetConditions,
   presets,
+  routingStrategies,
   responseLabels,
   routeFrames,
   type Conditions,
@@ -63,7 +63,7 @@ export function RouteSimulator({
   const catalogCandidates = scenario.candidates.filter(c => c.simulationOnly || !installedProviders.has(c.provider));
   const inputExamples = scenario.inputExamples.filter(example => !installedOnly || !catalogCandidates.some(c => c.provider === example.provider));
   const exclusions = {
-    ...(installedOnly ? Object.fromEntries(catalogCandidates.map(c => [c.provider, 'Outside the installed supplier comparison'])) : {}),
+    ...(installedOnly ? Object.fromEntries(catalogCandidates.map(c => [c.provider, 'Exclu de la comparaison des fournisseurs installés'])) : {}),
     ...fundingExclusion,
   };
   const strategy = policyOverride ?? scenario.strategy;
@@ -84,7 +84,7 @@ export function RouteSimulator({
   const unavailable = Object.fromEntries(
     Object.entries(conditions)
       .filter(([, state]) => state === 'offline')
-      .map(([key]) => [key, 'Unavailable before submission'])
+      .map(([key]) => [key, 'Indisponible avant l’envoi'])
   );
   const decision = rankQuotedOffers(scenario.candidates, {
     ceilingMicros, strategy, unavailable: { ...unavailable, ...exclusions },
@@ -94,27 +94,27 @@ export function RouteSimulator({
   const simulation = view === 'simulation';
 
   return (
-    <section className={s.console} aria-label="Video routing explorer">
+    <section className={s.console} aria-label="Explorateur des scénarios vidéo">
       <header className={s.header}>
         <div className={s.heading}>
           <span className={s.brandIcon}>
             <Waypoints size={25} />
           </span>
           <div>
-            <h2>{simulation ? 'Route simulator' : 'Provider map'}</h2>
+            <h2>{simulation ? 'Simulateur' : 'Connexions'}</h2>
             <p>
               {simulation
-                ? 'Trace a video request across competing offers.'
-                : 'Inspect the configured paths for each engine in this environment.'}
+                ? 'Suivez une demande vidéo parmi les offres concurrentes.'
+                : 'Consultez les options configurées pour chaque modèle.'}
             </p>
           </div>
         </div>
-        <div className={s.viewSwitch} aria-label="Routing view">
+        <div className={s.viewSwitch} aria-label="Vue du simulateur">
           <button aria-pressed={simulation} onClick={() => setView('simulation')}>
-            <GitFork size={14} /> Simulator
+            <GitFork size={14} /> Scénario
           </button>
           <button aria-pressed={!simulation} onClick={() => setView('map')}>
-            <Network size={15} /> Provider map
+            <Network size={15} /> Connexions
           </button>
         </div>
       </header>
@@ -122,11 +122,11 @@ export function RouteSimulator({
         <>
           <div className={s.strip}>
             <span className={s.sandbox}>
-              <FlaskConical size={13} /> Simulation only
+              <FlaskConical size={13} /> Simulation uniquement
             </span>
             <span className={s.scenario}>
               <select
-                aria-label="Engine"
+                aria-label="Modèle"
                 value={scenario.engineId}
                 onChange={(e) => {
                   const first = scenarios.find((item) => item.engineId === e.target.value);
@@ -143,7 +143,7 @@ export function RouteSimulator({
             </span>
             <span className={s.scenario}>
               <select
-                aria-label={scenario.engineLabel + ' scenario'}
+                aria-label={scenario.engineLabel + ' scénario'}
                 value={profile}
                 onChange={(e) => selectProfile(e.target.value)}
               >
@@ -159,14 +159,14 @@ export function RouteSimulator({
             </span>
             <span className={s.scenario}>
               <select
-                aria-label="Routing strategy"
+                aria-label="Règle de sélection"
                 value={strategy}
                 onChange={(e) => {
                   setPolicyOverride(e.target.value as PurchaseStrategy);
                   setCustom(null);
                 }}
               >
-                {Object.entries(PURCHASE_STRATEGY_LABELS).map(([value, label]) => (
+                {Object.entries(routingStrategies).map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
                   </option>
@@ -182,14 +182,14 @@ export function RouteSimulator({
                 setInstalledOnly(event.target.checked);
                 setCustom(null);
               }} />
-              Compare installed suppliers only
+              Comparer uniquement les fournisseurs installés
             </label>
           </div>}
           <p className={s.funding}>{decision.order.length
-            ? 'First choice · ' + PROVIDER_LABELS[decision.order[0]] + (decision.order.length > 1
-              ? '. After a confirmed refusal · ' + decision.order.slice(1).map(key => PROVIDER_LABELS[key]).join(' → ') + '.'
-              : '. This request has no eligible fallback within the ceiling.')
-            : 'No eligible supplier within the purchase ceiling.'}</p>
+            ? 'Premier choix · ' + PROVIDER_LABELS[decision.order[0]] + (decision.order.length > 1
+              ? '. Après un refus confirmé · ' + decision.order.slice(1).map(key => PROVIDER_LABELS[key]).join(' → ') + '.'
+              : '. Aucun relais éligible sous ce plafond.')
+            : 'Aucun fournisseur éligible sous le plafond d’achat.'}</p>
           {scenario.priceAssumption && <div className={s.funding}>{scenario.priceAssumption}</div>}
           {standby.map((route) => (
             <div className={s.funding} key={route.provider}>
@@ -197,7 +197,7 @@ export function RouteSimulator({
               <label>
                 <input
                   type="checkbox"
-                  aria-label={'Simulate a funded pack for ' + PROVIDER_LABELS[route.provider]}
+                  aria-label={'Simuler un forfait crédité pour ' + PROVIDER_LABELS[route.provider]}
                   checked={fundedPacks.includes(route.provider)}
                   onChange={(e) => {
                     setFundedPacks(e.target.checked
@@ -206,13 +206,13 @@ export function RouteSimulator({
                     setCustom(null);
                   }}
                 />
-                Simulate a funded pack
+                Simuler un forfait crédité
               </label>
             </div>
           ))}
           <RouteGraph key={runKey} frames={frames} scenario={scenario} decision={decision} />
           <div className={s.experiments}>
-            <span>Simulate</span>
+            <span>Simuler</span>
             <div>
               {(Object.keys(presets) as Preset[]).map((id) => (
                 <button
@@ -223,20 +223,20 @@ export function RouteSimulator({
                     setPreset(id);
                   }}
                 >
-                  {id === 'best' && strategy === 'preserve-fallback' ? 'All accept' : presets[id]}
+                  {id === 'best' && strategy === 'preserve-fallback' ? 'Tous acceptent' : presets[id]}
                 </button>
               ))}
             </div>
           </div>
           <details className={s.details}>
             <summary>
-              <SlidersHorizontal size={15} /> Scenario settings <ChevronDown size={15} />
+              <SlidersHorizontal size={15} /> Paramètres du scénario <ChevronDown size={15} />
             </summary>
             <div className={s.fields}>
               <label>
                 <span>
                   <CircleDollarSign size={13} />
-                  Purchase ceiling (USD)
+                  Plafond d’achat (USD)
                 </span>
                 <input
                   type="number"
@@ -247,13 +247,13 @@ export function RouteSimulator({
                   value={cap}
                   onChange={(e) => setCap(e.target.value)}
                 />
-                <small>Effective ceiling {dollars(ceilingMicros)}</small>
+                <small>Plafond appliqué {dollars(ceilingMicros)}</small>
               </label>
               {decision.candidates.map((row) => (
                 <label key={row.provider}>
                   <span>{PROVIDER_LABELS[row.provider]}</span>
                   <select
-                    aria-label={PROVIDER_LABELS[row.provider] + ' response'}
+                    aria-label={PROVIDER_LABELS[row.provider] + ' réponse'}
                     disabled={Boolean(exclusions[row.provider])}
                     value={exclusions[row.provider] ? 'offline' : conditions[row.provider] ?? 'accepted'}
                     onChange={(e) => setCustom({ ...conditions, [row.provider]: e.target.value as Response })}
@@ -265,17 +265,17 @@ export function RouteSimulator({
                     ))}
                   </select>
                   <small>{[row.excluded ?? row.tariff, offerAccessLabel(row, installedProviders.has(row.provider))].filter(Boolean).join(' · ')}</small>
-                  {row.sourceUrl && <a className="text-xs underline" target="_blank" rel="noreferrer" href={row.sourceUrl}>Published rate ↗</a>}
+                  {row.sourceUrl && <a className="text-xs underline" target="_blank" rel="noreferrer" href={row.sourceUrl}>Tarif public ↗</a>}
                 </label>
               ))}
             </div>
           </details>
           {inputExamples.length > 0 && <details className={s.details}>
-            <summary>Compare API inputs <ChevronDown size={15} /></summary>
-            <p className="px-3 text-sm">Example prompt and media for this scenario.</p>
+            <summary>Comparer les paramètres API <ChevronDown size={15} /></summary>
+            <p className="px-3 text-sm">Exemples de prompt et de médias pour ce scénario.</p>
             <div className="grid gap-3 p-3 lg:grid-cols-2">
               {inputExamples.map(({ provider, input }) => <div className="min-w-0" key={provider}>
-                <strong>{PROVIDER_LABELS[provider]}{catalogCandidates.some(c => c.provider === provider) && ' · Simulation only'}</strong>
+                <strong>{PROVIDER_LABELS[provider]}{catalogCandidates.some(c => c.provider === provider) && ' · Simulation uniquement'}</strong>
                 <pre className="mt-2 overflow-x-auto text-xs">{JSON.stringify(input, null, 2)}</pre>
               </div>)}
             </div>

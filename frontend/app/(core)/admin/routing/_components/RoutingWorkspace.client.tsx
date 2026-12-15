@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { InstalledRoute } from '../_lib/installed-routes';
 import type { RoutingScenario } from '../_lib/routing-scenarios';
 import type { RoutingTrafficSnapshot } from '../_lib/routing-traffic-types';
-import { RouteSimulator } from './RouteSimulator.client';
+import dynamic from 'next/dynamic';
 import { TrafficMap } from './TrafficMap.client';
 import { EngineUsage } from './EngineUsage';
 
+const RouteSimulator = dynamic(() => import('./RouteSimulator.client').then(module => module.RouteSimulator));
 const refreshMs = 30_000;
 
 function useObservedTraffic(enabled: boolean) {
@@ -69,42 +70,44 @@ export function RoutingWorkspace({ scenarios, routes, initialEngine, initialRepl
   initialReplay?: boolean;
 }) {
   const [observing, setObserving] = useState(false);
-  const { snapshot, state } = useObservedTraffic(observing);
+  const [labOpen, setLabOpen] = useState(Boolean(initialEngine) && !initialReplay);
+  const { snapshot, state } = useObservedTraffic(observing && !labOpen);
   const [inspection, setInspection] = useState({ id: '', revision: 0 });
-  const lab = useRef<HTMLDetailsElement>(null);
-
+  const switchView = useRef<HTMLDivElement>(null);
+  function showLab(open:boolean) {
+    setLabOpen(open);
+    switchView.current?.focus({preventScroll:true});
+    switchView.current?.scrollIntoView({block:'nearest'});
+  }
   function inspect(id: string) {
     if (!scenarios.some(scenario => scenario.id === id)) return;
     setInspection(previous => ({ id, revision: previous.revision + 1 }));
-    if (lab.current) {
-      lab.current.open = true;
-      lab.current.querySelector('summary')?.focus({ preventScroll: true });
-      lab.current.scrollIntoView({ block: 'start' });
-    }
+    showLab(true);
   }
 
-  const [labOpen, setLabOpen] = useState(Boolean(initialEngine) && !initialReplay);
-  return <>
-    <div>
+  return <div ref={switchView} tabIndex={-1} className="outline-none">
+    {labOpen && <div className="ar-line mb-3">
+      <span className="ar-note">Scénario local, sans achat ni envoi.</span>
+      <button type="button" className="ad-button" onClick={()=>showLab(false)}>
+        Retour à la carte
+      </button>
+    </div>}
+    <div hidden={labOpen}>
       <TrafficMap scenarios={scenarios} routes={routes} observed={snapshot} initialReplay={initialReplay} initialReplayEngine={initialEngine}
         onObservedChange={setObserving} onInspectScenario={inspect} />
       {observing && state !== 'ready' && (
         <p role="status" className="mt-2 text-sm text-text-secondary">
-          {state === 'loading' && 'Loading recorded traffic…'}
-          {state === 'unauthorized' && 'Admin access is required to view recorded traffic.'}
-          {state === 'offline' && (snapshot ? 'Refresh unavailable. Showing the last recorded snapshot.' : 'Recorded traffic is unavailable. Retrying every 30 seconds while this tab is visible.')}
+          {state === 'loading' && 'Chargement des tentatives…'}
+          {state === 'unauthorized' && 'Accès administrateur requis pour consulter les tentatives.'}
+          {state === 'offline' && (snapshot ? 'Actualisation indisponible. Dernier relevé conservé.' : 'Activité indisponible. Nouvel essai toutes les 30 secondes tant que cet onglet est visible.')}
         </p>
       )}
     </div>
-    {observing && snapshot?.engineUsage && (
+    {!labOpen && observing && snapshot?.engineUsage && (
       <EngineUsage engines={snapshot.engineUsage} sampledJobs={snapshot.sampledJobs} windowMinutes={snapshot.windowMinutes}
         truncated={snapshot.truncated} labels={new Map(scenarios.map(scenario => [scenario.engineId, scenario.engineLabel]))} />
     )}
-    <details open={labOpen} onToggle={event => setLabOpen(event.currentTarget.open)} ref={lab}
-      className="scroll-mt-4 rounded-card border border-hairline bg-surface">
-      <summary className="cursor-pointer p-4 font-semibold">Scenario lab · prices, outages and fallbacks</summary>
-      {labOpen && <RouteSimulator key={inspection.revision} scenarios={scenarios} routes={routes}
-        initialEngine={initialEngine} initialProfile={inspection.id} />}
-    </details>
-  </>;
+    {labOpen && <RouteSimulator key={inspection.revision} scenarios={scenarios} routes={routes}
+      initialEngine={initialEngine} initialProfile={inspection.id} />}
+  </div>;
 }

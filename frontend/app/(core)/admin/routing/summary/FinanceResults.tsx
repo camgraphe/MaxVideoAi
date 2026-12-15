@@ -1,158 +1,99 @@
 import Link from 'next/link';
-import type { routingFinanceSummary } from '@/server/admin-routing-finance/summary';
+import { Download } from 'lucide-react';
+import { ReportPanels } from '@/components/admin/reports/ReportPanels.client';
+import { ReportTable } from '@/components/admin/reports/ReportTable.client';
+import { ReportTimeline } from '@/components/admin/reports/ReportTimeline.client';
+import { ReportSummary } from '@/components/admin/reports/ReportSummary';
 import { PROVIDER_LABELS } from '@/lib/video-purchase-decision';
+import type { ReportPeriod } from '@/server/admin-routing-finance/period';
+import { financeTimeline, type routingFinanceSummary } from '@/server/admin-routing-finance/summary';
 
 type Report = ReturnType<typeof routingFinanceSummary>;
-const usd = (micros: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 }).format(
-    micros / 1_000_000,
-  );
-const decimal = (cents: number) =>
-  (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const number = (n: number) => n.toLocaleString('en-US');
+const money = new Intl.NumberFormat('fr-FR', {style:'currency', currency:'USD', currencyDisplay:'narrowSymbol', maximumFractionDigits:4});
+const usd = (micros: number) => money.format(micros / 1_000_000);
+const decimal = (cents: number) => (cents / 100).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const n = (value: number) => value.toLocaleString('fr-FR');
 function supplier(id: string | null) {
-  return id ? (PROVIDER_LABELS[id as keyof typeof PROVIDER_LABELS] ?? id) : 'Unconfirmed';
+  return id && Object.hasOwn(PROVIDER_LABELS,id) ? PROVIDER_LABELS[id as keyof typeof PROVIDER_LABELS] : id || 'Non confirmé';
 }
-const panel = 'rounded-card border border-hairline bg-surface p-5';
-function Metric({ name, value, detail }: { name: string; value: string; detail: string }) {
-  return (
-    <div className={panel}>
-      <dt className="text-sm font-semibold text-text-secondary">{name}</dt>
-      <dd className="my-2 text-3xl font-semibold tabular-nums">{value}</dd>
-      <dd className="text-xs text-text-secondary">{detail}</dd>
-    </div>
-  );
+
+function AccountingFiles({ filters }: {filters:string}) {
+  return <>
+    <h2>Fichiers comptables</h2>
+    <dl className="ar-rows">
+      {[
+        ['summary','Synthèse','Volumes, coûts estimés et devis de référence'],
+        ['purchases','Achats','Par date de création de la génération'],
+        ['attempts','Tentatives','Par date d’envoi, échecs et nouvelles tentatives inclus'],
+        ['receipts','Mouvements','Par date de comptabilisation du débit ou du remboursement'],
+      ].map(([file,label,note]) => <div key={file}>
+        <dt><strong>{label}</strong> · {note}</dt>
+        <dd><a download className="ad-button" aria-label={label+' CSV'}
+          href={'/api/admin/routing/finance?' + filters + '&file=' + file}><Download size={14} /> CSV</a></dd>
+      </div>)}
+    </dl>
+  </>;
 }
-export function FinanceResults({ report }: { report: Report }) {
-  const { total, routes, receipts, spread } = report;
-  return (
-    <>
-      <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Routing totals">
-        <Metric
-          name="Average supplier cost"
-          value={total.priced ? usd(total.costMicros / total.priced) : '—'}
-          detail={`Estimated on ${number(total.priced)} of ${number(total.delivered)} delivered jobs`}
-        />
-        <Metric
-          name="Estimated serving cost"
-          value={total.priced ? usd(total.costMicros) : '—'}
-          detail="Priced deliveries, before any charges for failed attempts"
-        />
-        <Metric
-          name="Estimated routing savings"
-          value={total.comparable ? usd(total.savingsMicros) : '—'}
-          detail={`${number(total.comparable)} deliveries with both purchase quotes recorded`}
-        />
-        <Metric
-          name="Jobs with a fallback"
-          value={number(total.fallbacks)}
-          detail={`Confirmed handoffs across ${number(total.jobs)} jobs created`}
-        />
-      </dl>
-      <section className={panel} aria-label="Supplier routes">
-        <h2 className="text-lg font-semibold">Where jobs went</h2>
-        <p className="mt-1 text-sm text-text-secondary">
-          One row per model and serving supplier. Savings compare the saved reference and selected quotes on the
-          same delivery. Supplier invoice reconciliation is pending.
-        </p>
-        <Link className="mt-2 inline-block text-sm underline" href="/admin/routing?view=replay">
-          Compare simulated alternatives in the 30-day replay →
-        </Link>
-        {routes.length ? (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-sm tabular-nums">
-              <thead className="text-xs text-text-secondary">
-                <tr>
-                  {[
-                    'Model / supplier',
-                    'Jobs',
-                    'Fallbacks',
-                    'Priced / delivered',
-                    'Avg. cost',
-                    'Est. savings',
-                  ].map((label) => (
-                    <th key={label} scope="col" className="whitespace-nowrap px-2 py-2">
-                      {label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {routes.map((row) => (
-                  <tr key={JSON.stringify([row.engine, row.provider])} className="border-t border-hairline">
-                    <th scope="row" className="min-w-40 p-2 font-medium">
-                      {supplier(row.provider)}
-                      <span className="block text-xs font-normal text-text-secondary">{row.engine}</span>
-                    </th>
-                    <td className="min-w-20 p-2">
-                      {number(row.jobs)}
-                      <span className="mt-1 block h-1 w-16 overflow-hidden rounded-full bg-surface-2">
-                        <span
-                          className="block h-full bg-brand"
-                          style={{ width: `${(100 * row.jobs) / total.jobs}%` }}
-                        />
-                      </span>
-                    </td>
-                    <td className="p-2">{row.fallbacks}</td>
-                    <td className="p-2">
-                      {row.priced} / {row.delivered}
-                    </td>
-                    <td className="p-2">{row.priced ? usd(row.costMicros / row.priced) : '—'}</td>
-                    <td className="p-2">{row.comparable ? usd(row.savingsMicros) : '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="mt-4">No routing jobs were created in this period.</p>
-        )}
-      </section>
-      <section className={panel} aria-label="Customer receipt activity">
-        <h2 className="text-lg font-semibold">Customer receipt activity</h2>
-        <p className="mt-1 text-sm text-text-secondary">
-          Generation debits and refunds posted during the period, including refunds for earlier jobs. Amounts are
-          grouped by original currency. Wallet top-ups are tracked separately in Transactions.
-        </p>
-        {receipts.length ? (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-sm tabular-nums">
-              <thead>
-                <tr>
-                  {['Currency', 'Posted receipts', 'Debits', 'Refunds', 'Net usage'].map((label) => (
-                    <th key={label} scope="col" className="whitespace-nowrap p-2">
-                      {label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {receipts.map((row) => (
-                  <tr key={row.currency} className="border-t border-hairline">
-                    <th scope="row" className="p-2">
-                      {row.currency}
-                    </th>
-                    <td className="p-2">{row.count}</td>
-                    <td className="p-2">{decimal(row.charges)}</td>
-                    <td className="p-2">{decimal(row.refunds)}</td>
-                    <td className="p-2">{decimal(row.charges - row.refunds)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="mt-4">No matching debits or refunds were posted.</p>
-        )}
-        <p className="mt-4 border-t border-hairline pt-3 text-sm">
-          <strong>Net USD usage less estimated serving cost · {spread.jobs ? usd(spread.micros) : '—'}</strong>
-          <br />
-          <span className="text-text-secondary">
-            {spread.jobs} priced deliveries with USD-only receipts in this period. Before other fees, costs and
-            later refunds.
-          </span>
-        </p>
-      </section>
-    </>
-  );
+
+function Receipts({report}:{report:Report}) {
+  const { receipts,spread } = report;
+  return <>
+    <ReportTable label="Utilisation par devise" headings={['Devise','Écritures','Débits','Remboursements','Utilisation nette']}
+      rows={receipts.map(({currency,count,charges,refunds})=>({
+        key:currency, values:[currency === 'unspecified' ? 'Non renseignée' : currency,count,charges,refunds,charges-refunds],
+        display:[undefined,undefined,decimal(charges),decimal(refunds),decimal(charges-refunds)]
+      }))}/>
+    <p className="ar-note">Mouvements de génération enregistrés sur la période, y compris les remboursements de créations antérieures.
+      Les recharges sont dans <Link prefetch={false} href="/admin/transactions">Transactions</Link>.</p>
+    <h2 className="mt-5">Utilisation nette en USD après coût estimé · {spread.jobs ? usd(spread.micros) : '—'}</h2>
+    <p className="ar-note">Calcul sur {n(spread.jobs)} livraisons chiffrées avec débits exclusivement en USD sur la période,
+      avant autres frais, coûts et remboursements ultérieurs.</p>
+  </>;
+}
+
+export function FinanceResults({ report, filters, period, now }: {
+  report: Report; filters:string; period:ReportPeriod; now:number;
+}) {
+  const { total:t, routes, days } = report;
+  const attempts = '/admin/routing?view=attempts&scope=tracked&'+filters;
+  return <>
+    <ReportSummary label="Indicateurs de routage vidéo" items={[
+      {label:'Coût estimé',value:t.priced ? usd(t.costMicros) : null,note:`${n(t.priced)} sur ${n(t.delivered)} livraisons chiffrées`},
+      {label:'Coût moyen',value:t.priced ? usd(t.costMicros/t.priced) : null,note:'Par livraison chiffrée',tone:'purple'},
+      {label:'Économies estimées',value:t.comparable ? usd(t.savingsMicros) : null,note:`${n(t.comparable)} devis comparables`,tone:t.savingsMicros < 0 ? 'red' : 'green'},
+      {label:'Demandes avec relais',value:n(t.fallbacks),note:
+        <Link prefetch={false} href={attempts+'&status=fallback'}>Sur {n(t.jobs)} générations →</Link>,tone:'amber'},
+    ]} />
+    <ReportPanels label="Rapport de routage" panels={[
+      {id:'routes',label:'Par fournisseur',count:routes.length,content:<>
+        <ReportTable label="Coûts par fournisseur et modèle" searchable={routes.length>5?'Filtrer par modèle ou fournisseur':undefined}
+          alignLeft={[0,1]} limitHeight headings={['Fournisseur','Modèle','Demandes','Livrées','Relais','Chiffrées','Coût estimé','Moyenne','Économies']}
+          rows={routes.map(row=>{
+            const average=row.priced ? row.costMicros/row.priced : null;
+            return {
+              key:JSON.stringify([row.engine,row.provider]),
+              values:[supplier(row.provider),row.engine,row.jobs,row.delivered,row.fallbacks,row.priced,row.priced ? row.costMicros : null,
+                average,row.comparable ? row.savingsMicros : null],
+              display:[undefined,<Link key="engine" title="Voir toutes les tentatives de ce modèle" prefetch={false}
+                href={attempts+'&engine='+encodeURIComponent(row.engine)}>{row.engine} ↗</Link>,
+                undefined,undefined,undefined,undefined,row.priced?usd(row.costMicros):undefined,
+                average!==null?usd(average):undefined,row.comparable?usd(row.savingsMicros):undefined],
+              details:<p>{n(row.comparable)} livraisons avec devis comparables · référence {row.comparable?usd(row.baselineMicros):'—'}
+                {' · '}sélection {row.comparable?usd(row.baselineMicros-row.savingsMicros):'—'}</p>
+            };
+          })}/>
+        <p className="ar-note">Modèles vidéo suivis par le routeur. Un relais correspond à un changement de fournisseur confirmé.
+          Les économies comparent les deux devis conservés pour une même livraison. Coûts estimés hors tentatives échouées,
+          à rapprocher des factures fournisseurs.</p>
+      </>},
+      {id:'volume',label:'Évolution',content:<>
+        <ReportTimeline title="Demandes vidéo et livraisons" data={financeTimeline(days,period)}
+          end={new Date(Math.min(now,Date.parse(period.to)+86_400_000)).toISOString()}
+          labels={['Demandes','Livrées']} zone="UTC" />
+        <p className="ar-note">Les livraisons sont rattachées au jour de création de la demande. <Link prefetch={false} href={attempts}>Voir les tentatives →</Link></p>
+      </>},
+      {id:'usage',label:'Débits et remboursements',content:<Receipts report={report}/>},
+      {id:'exports',label:'Exports CSV',content:<AccountingFiles filters={filters}/>},
+    ]}/>
+  </>;
 }

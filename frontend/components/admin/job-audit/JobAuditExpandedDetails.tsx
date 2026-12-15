@@ -58,7 +58,8 @@ export function JobAuditExpandedDetails({job,previous,next,close,refresh}:Props)
     busy={pending} steppingDisabled={!!action} onClose={close}
     previous={previous?()=>{reset();previous();}:undefined} next={next?()=>{reset();next();}:undefined}>
     <dl>
-      <dt>Génération</dt><dd>{job.jobId}</dd>
+      <dt>Génération</dt><dd>{job.jobId}{job.surface==='video' && <> · <Link prefetch={false}
+        href={'/admin/routing?view=attempts&q='+encodeURIComponent(job.jobId)}>Tentatives ↗</Link></>}</dd>
       <dt>Compte</dt><dd>{job.userId?<Link prefetch={false} href={'/admin/users/'+encodeURIComponent(job.userId)}>{job.userId} ↗</Link>:'—'}</dd>
       <dt>Résultat</dt><dd>{outcomeMeta(job.outcome).label} · {technicalStatusBadge(job.status)}</dd>
       <dt>Mise à jour</dt><dd>{formatDate(job.updatedAt)}</dd>

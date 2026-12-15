@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { RefreshReport } from '@/components/admin/reports/RefreshReport.client';
 import type { AdminAuditLog } from '@/server/admin-audit';
 import type { InfraCostsReport, InfraCostProviderId } from '@/server/infra-costs';
 import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
@@ -26,7 +27,7 @@ export function AdminInfraCostsView({ report, auditLogs }: Props) {
       actions={<>
         <Link className="ad-button" href="/admin/checkout-report">Paiements</Link>
         <Link className="ad-button" href="/admin/system">Message de service</Link>
-        <a className="ad-button" href="/admin/infra-costs">Actualiser</a>
+        <RefreshReport/>
       </>}/>
     <ReportSummary items={[
       {label: partial ? 'Sous-total connu' : 'Cumul du mois', value: money(current), note: 'Coûts disponibles en USD'},
