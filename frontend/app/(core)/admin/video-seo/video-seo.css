@@ -1,0 +1,51 @@
+.vs-home .vs-table > .ar-line { margin:13px 0; gap:9px 14px; }
+.vs-home .vs-table .ad-input[type=search] { width:min(268px,100%); }
+@container (min-width:721px) {
+  .vs-home .vs-table > .ar-line > .ar-tools:first-child { display:grid; grid-template-columns:minmax(150px,268px) auto; align-items:center; }
+  .vs-home .vs-table > .ar-line > .ar-tools:first-child .ad-input { width:100%; min-width:0; }
+}
+.vs-table .ad-switch button { padding:0 7px; }
+.vs-scroll { max-height:max(260px,calc(100dvh - 404px)); overscroll-behavior:contain; }
+.vs-scroll[aria-busy=true] { opacity:.64; }
+.vs-home > footer { border-top:1px solid var(--ad-line); padding-top:10px; }
+.vs-table .ad-pager { padding:4px 0; }
+.vs-scroll tbody tr { cursor:pointer; }
+.vs-link { display:flex; text-align:left; align-items:center; gap:9px; width:clamp(195px,27cqw,430px); }
+.vs-link > span:last-child, .vs-card strong, .vs-card button > span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.vs-scroll .vs-link img, .vs-scroll .vs-link .vs-placeholder { flex:none; height:var(--ad-height); width:calc(var(--ad-height) * 1.777); }
+.vs-placeholder { display:grid; place-items:center; color:var(--ad-muted); }
+.vs-scroll img, .vs-placeholder { background:#151c24; border-radius:4px; }
+.vs-card { min-width:0; position:relative; }
+.vs-card > button { width:100%; display:grid; text-align:left; gap:4px; }
+.vs-card > button > img, .vs-card .vs-placeholder { width:100%; aspect-ratio:16/9; margin-bottom:3px; }
+.vs-card strong { font-weight:580; }
+.vs-card button > span:last-child { font-size:12px; color:var(--ad-muted); }
+.vs-home .ad-drawer.vs-review { width:min(100%,720px); }
+.vs-home .vs-review > header h2 { font-size:16px; max-height:4.3em; overflow:auto; }
+.vs-tabs.ad-switch { margin:10px 20px 2px; width:fit-content; max-width:calc(100% - 40px); overflow:auto; flex:none; }
+.vs-checks, .vs-new { display:grid; gap:14px; min-width:0; margin-bottom:12px; font-size:var(--ad-body); overflow-wrap:anywhere; }
+.vs-checks video, .vs-new video { width:100%; height:auto; max-height:min(37dvh,310px); aspect-ratio:16/9; background:#151c24; border-radius:6px; object-fit:contain; }
+.vs-checks .ar-tools { gap:8px 18px; }
+.vs-checks > section { border-top:1px solid var(--ad-line); padding-top:10px; }
+.vs-issues { padding-left:19px; list-style:disc; color:var(--text-secondary); }
+.vs-issues li::marker { color:var(--warning); }
+.vs-checks small { font-size:12px; color:var(--ad-muted); }
+.vs-serp { font-size:16px; color:var(--ad-link); margin:4px 0; }
+.vs-score { display:grid; grid-template-columns:110px 1fr 54px; gap:12px; align-items:center; font-variant-numeric:tabular-nums; }
+.vs-score meter { width:100%; }
+.vs-score b { text-align:right; font-weight:550; }
+.vs-new label { display:grid; gap:5px; }
+.vs-new .ad-input { width:100%; }
+.vs-editor fieldset { min-width:0; }
+.vs-editor fieldset > div:last-child { position:sticky; bottom:0; background:var(--ad-bg); padding:12px 0; border-top:1px solid var(--ad-line); }
+.vs-editor label :is(input,textarea,select):focus { border-color:var(--ad-accent); }
+@container (max-width:720px) {
+  .vs-home .vs-table .ad-input[type=search] { width:100%; }
+  .vs-home .vs-table > .ar-line > .ar-tools:first-child { flex:1 1 270px; }
+  .vs-scroll { max-height:60dvh; }
+}
+@media (max-width:480px) {
+  .vs-tabs.ad-switch { margin-inline:12px; max-width:calc(100% - 24px); }
+  .vs-tabs.ad-switch button { padding-inline:8px; }
+  .vs-scroll .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 9px; }
+}

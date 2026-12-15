@@ -10,6 +10,7 @@ type VideoSeoRolloutRemovalButtonProps = {
   title: string;
   seoStatus: string;
   compact?: boolean;
+  onRemoved?: () => void;
 };
 
 const REMOVABLE_STATUSES = new Set(['candidate', 'draft', 'needs_edits']);
@@ -19,6 +20,7 @@ export function VideoSeoRolloutRemovalButton({
   title,
   seoStatus,
   compact = false,
+  onRemoved,
 }: VideoSeoRolloutRemovalButtonProps) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -29,7 +31,7 @@ export function VideoSeoRolloutRemovalButton({
   async function handleRemove() {
     if (pending) return;
     const confirmed = window.confirm(
-      `Remove “${title}” from video publishing? The video, its visibility and its files will stay unchanged.`
+      `Retirer « ${title} » des candidatures SEO ? La vidéo, sa visibilité et ses fichiers seront conservés.`
     );
     if (!confirmed) return;
 
@@ -41,11 +43,12 @@ export function VideoSeoRolloutRemovalButton({
       });
       const json = await response.json().catch(() => null);
       if (!response.ok || !json?.ok) {
-        throw new Error(json?.error ?? 'Could not remove this video publishing candidate.');
+        throw new Error(json?.error ?? 'Impossible de retirer cette candidature.');
       }
-      router.refresh();
+      if (onRemoved) onRemoved();
+      else router.refresh();
     } catch (removeError) {
-      setError(removeError instanceof Error ? removeError.message : 'Could not remove this video publishing candidate.');
+      setError(removeError instanceof Error ? removeError.message : 'Impossible de retirer cette candidature.');
     } finally {
       setPending(false);
     }
@@ -78,7 +81,7 @@ export function VideoSeoRolloutRemovalButton({
         {pending ? 'Retrait en cours…' : 'Retirer la candidature'}
       </Button>
       <p className="text-xs text-text-muted">
-        Remove only this page from video publishing candidates. The video stays unchanged.
+        Ce retrait concerne uniquement la candidature SEO. La vidéo reste inchangée.
       </p>
       {error ? <p className="text-xs font-medium text-error">{error}</p> : null}
     </div>

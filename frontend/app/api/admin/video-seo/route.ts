@@ -31,17 +31,20 @@ export async function POST(req: NextRequest) {
   try {
     const video = await getSeoVideoById(videoId);
     if (!video) {
-      return NextResponse.json({ ok: false, error: 'Public indexable video not found' }, { status: 404 });
+      return NextResponse.json({ ok: false, error: 'Aucune vidéo publique et indexable ne correspond à cet identifiant.' }, { status: 404 });
     }
 
     const editorial = await upsertVideoSeoEditorialEntry(
       buildDraftVideoSeoEditorialEntry(video),
       adminUserId,
-      'Created from admin video SEO cockpit'
+      'Created from admin video SEO cockpit',
+      { mode:'create' }
     );
     revalidateVideoSeoPages(editorial);
     return NextResponse.json({ ok: true, editorial });
   } catch (error) {
+    if (error instanceof Error && error.name === 'VideoSeoConflictError')
+      return NextResponse.json({ok:false,existing:true,error:error.message},{status:409});
     console.error('[api/admin/video-seo] failed to create candidate', error);
     const message = error instanceof Error ? error.message : 'Failed to create video SEO candidate';
     return NextResponse.json({ ok: false, error: message }, { status: 400 });

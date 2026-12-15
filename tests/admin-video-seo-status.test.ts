@@ -76,14 +76,14 @@ test('inspector reads SEO status on open and loads video only after Play', async
     assert.equal(requests[0].url, '/api/admin/video-seo/video%2Fa%20%26%20b/status');
     assert.equal(requests[0].init?.method, undefined);
     assert.equal(dom.window.document.querySelector('video'), null);
-    assert.equal(dom.window.document.querySelector('a[href="/admin/video-seo?video=video%2Fa%20%26%20b"]')?.textContent?.trim(), 'Open Video SEO');
+    assert.equal(dom.window.document.querySelector('a[href="/admin/video-seo?video=video%2Fa%20%26%20b"]')?.textContent?.trim(), 'Ouvrir le SEO vidéo');
     await act(async () => requests[0].resolve(Response.json({ ok: true, status: 'not_selected', inVideoSitemap: false })));
-    assert.match(dom.window.document.body.textContent!, /Not selected for Video SEO/);
-    assert.match(dom.window.document.body.textContent!, /In this gallery draft/);
-    await act(async () => ([...dom.window.document.querySelectorAll('button')].find(el => el.textContent === 'Play video') as HTMLButtonElement).click());
+    assert.match(dom.window.document.body.textContent!, /Non sélectionnée pour le SEO/);
+    assert.match(dom.window.document.body.textContent!, /Dans cette sélection/);
+    await act(async () => ([...dom.window.document.querySelectorAll('button')].find(el => el.textContent === 'Lire la vidéo') as HTMLButtonElement).click());
     assert.equal(dom.window.document.querySelector('video')?.getAttribute('preload'), 'none');
     assert.equal(requests.length, 1, 'playing the original does not request an admin mutation');
-    await act(async () => ([...dom.window.document.querySelectorAll('button')].find(el => el.textContent === 'Close details') as HTMLButtonElement).click());
+    await act(async () => ([...dom.window.document.querySelectorAll('button')].find(el => el.textContent === 'Fermer les détails') as HTMLButtonElement).click());
     assert.equal(closed, true);
   } finally {
     await act(async () => root.unmount()); dom.window.close();

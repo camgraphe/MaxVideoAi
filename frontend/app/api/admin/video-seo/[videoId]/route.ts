@@ -89,12 +89,16 @@ export async function PUT(req: NextRequest, props: RouteParams) {
     const editorial = await upsertVideoSeoEditorialEntry(
       validation.entry,
       adminUserId,
-      typeof payload.notes === 'string' ? payload.notes : null
+      typeof payload.notes === 'string' ? payload.notes : null,
+      { expectedUpdatedAt: typeof payload.updatedAt === 'string' || payload.updatedAt === null
+        ? payload.updatedAt : fallback?.updatedAt ?? null }
     );
 
     revalidateVideoSeoPages(editorial, fallback);
     return NextResponse.json({ ok: true, editorial, qa: validation.qa });
   } catch (error) {
+    if (error instanceof Error && error.name === 'VideoSeoConflictError')
+      return NextResponse.json({ok:false,error:error.message},{status:409});
     console.error('[api/admin/video-seo/:videoId] failed to save page', error);
     const message = error instanceof Error ? error.message : 'Failed to save video SEO page';
     return NextResponse.json({ ok: false, error: message }, { status: 400 });

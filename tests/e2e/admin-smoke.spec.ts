@@ -35,8 +35,8 @@ const smokeRoutes: SmokeRoute[] = [
   },
   {
     path: '/admin/video-seo',
-    heading: 'Video SEO watch pages',
-    section: 'Eligible for the video sitemap',
+    heading: 'SEO vidéo',
+    section: 'Éligibles au sitemap vidéo',
   },
   {
     path: '/admin/settings',
@@ -45,7 +45,7 @@ const smokeRoutes: SmokeRoute[] = [
   },
   {
     path: '/admin/seo',
-    heading: 'Search performance',
+    heading: 'Search Console',
     section: 'Google Search Console',
   },
   {
@@ -83,8 +83,8 @@ test.describe('admin smoke', () => {
       document.documentElement.setAttribute('data-theme', 'dark');
     });
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Video SEO watch pages' })).toBeVisible();
-    await expect(page.locator('body')).toContainText('Eligible for the video sitemap');
+    await expect(page.getByRole('heading', { level: 1, name: 'SEO vidéo' })).toBeVisible();
+    await expect(page.locator('body')).toContainText('Éligibles au sitemap vidéo');
 
     assertNoClientErrors(errors);
   });

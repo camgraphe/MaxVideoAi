@@ -415,24 +415,28 @@ export function validateVideoSeoEditorialUpdatePayload({
   return { ok: true, entry, qa };
 }
 
+class VideoSeoConflictError extends Error {
+  name = 'VideoSeoConflictError';
+  constructor() { super('Une fiche existe déjà ou a été modifiée. Rouvre-la avant de continuer.'); }
+}
+
 export async function upsertVideoSeoEditorialEntry(
   entry: VideoSeoEditorialEntry & { rolloutExcluded?: boolean },
   updatedBy?: string | null,
-  notes?: string | null
+  notes?: string | null,
+  options: { mode?: 'edit'|'create'|'remove'; expectedUpdatedAt?:string|null } = {}
 ): Promise<PersistedVideoSeoEditorialEntry> {
   if (!isDatabaseConfigured()) {
     throw new Error('Database unavailable');
   }
 
-  const rows = await query<VideoSeoPageRow>(
-    `
-      INSERT INTO video_seo_pages (
-        video_id, seo_status, seo_title, meta_description, h1, video_object_name,
-        short_description, editorial_prompt_breakdown, target_keyword, intent, model_slug,
-        examples_slug, canonical_slug, show_source_images, rollout_excluded, notes, updated_by
-      )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::uuid)
-      ON CONFLICT (video_id) DO UPDATE SET
+  // The create endpoint can restore a removed draft, but must never replace existing copy.
+  const mode = options.mode ?? 'edit';
+  if (mode === 'create' && getVideoSeoEditorialEntry(entry.id)) {
+    const current = await getResolvedVideoSeoEditorialEntry(entry.id);
+    if (!current?.rolloutExcluded) throw new VideoSeoConflictError();
+  }
+  const assignment = mode === 'edit' ? `
         seo_status = EXCLUDED.seo_status,
         seo_title = EXCLUDED.seo_title,
         meta_description = EXCLUDED.meta_description,
@@ -449,7 +453,23 @@ export async function upsertVideoSeoEditorialEntry(
         rollout_excluded = EXCLUDED.rollout_excluded,
         notes = EXCLUDED.notes,
         updated_by = EXCLUDED.updated_by,
-        updated_at = NOW()
+        updated_at = NOW()`
+    : 'rollout_excluded = EXCLUDED.rollout_excluded, updated_by = EXCLUDED.updated_by, updated_at = NOW()';
+  const checkRevision = mode !== 'create' && options.expectedUpdatedAt !== undefined;
+  const guard = mode === 'create'
+    ? "WHERE video_seo_pages.rollout_excluded AND video_seo_pages.seo_status IN ('draft','candidate','needs_edits')"
+    : checkRevision ? 'WHERE video_seo_pages.updated_at = $18::timestamptz' : '';
+
+  const rows = await query<VideoSeoPageRow>(
+    `
+      INSERT INTO video_seo_pages (
+        video_id, seo_status, seo_title, meta_description, h1, video_object_name,
+        short_description, editorial_prompt_breakdown, target_keyword, intent, model_slug,
+        examples_slug, canonical_slug, show_source_images, rollout_excluded, notes, updated_by
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::uuid)
+      ON CONFLICT (video_id) DO UPDATE SET ${assignment}
+      ${guard}
       RETURNING video_id, seo_status, seo_title, meta_description, h1, video_object_name,
                 short_description, editorial_prompt_breakdown, target_keyword, intent, model_slug,
                 examples_slug, canonical_slug, show_source_images, rollout_excluded, notes,
@@ -473,11 +493,12 @@ export async function upsertVideoSeoEditorialEntry(
       Boolean(entry.rolloutExcluded),
       notes ?? null,
       updatedBy ?? null,
+      ...(checkRevision ? [options.expectedUpdatedAt] : []),
     ]
   );
 
   if (!rows[0]) {
-    throw new Error('Failed to save video SEO page');
+    throw new VideoSeoConflictError();
   }
   return mapVideoSeoPageRow(rows[0]);
 }
@@ -497,6 +518,7 @@ export async function removeVideoSeoEditorialEntryFromRollout(
   return upsertVideoSeoEditorialEntry(
     { ...editorial, rolloutExcluded: true },
     updatedBy,
-    'Removed from the Video SEO rollout in admin'
+    'Removed from the Video SEO rollout in admin',
+    { mode:'remove',expectedUpdatedAt:editorial.updatedAt }
   );
 }
