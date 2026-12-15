@@ -25,6 +25,42 @@ test.describe('admin critical flows', () => {
     await expect.poll(() => new URL(page.url()).searchParams.get('search')).toBe(lookupValue);
     await expect(page.getByPlaceholder('E-mail ou identifiant')).toHaveValue(lookupValue);
 
+    // Even a long address should leave the last column reachable without moving the whole page.
+    const email = 'long-directory-address-for-mobile-layout@example.invalid';
+    await page.route(url => url.pathname === '/api/admin/users' && url.searchParams.get('search') === email, route =>
+      route.fulfill({ json: {
+        ok: true,
+        users: [{
+          id: '00000000-0000-4000-8000-000000000001', email, isAdmin: true,
+          createdAt: '2026-01-03T08:30:00Z', lastSignInAt: null, confirmedAt: null,
+          profileState: 'synced', appMetadata: null, userMetadata: null, factors: 0,
+        }],
+        pagination: { page: 1, perPage: 100, returned: 1, nextPage: null, totalMatches: 1 },
+      } }),
+    );
+    await page.getByPlaceholder('E-mail ou identifiant').fill(email);
+    const account = page.getByRole('link', { name: email, exact: true });
+    await expect(account).toBeVisible();
+    const grid = page.getByRole('region', { name: 'Comptes', exact: true });
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const positions = await grid.evaluate(node => {
+        node.scrollLeft = node.scrollWidth;
+        const row = node.querySelector('tbody tr')!;
+        const tableBounds = node.getBoundingClientRect();
+        const accountBounds = row.firstElementChild!.getBoundingClientRect();
+        const idBounds = row.lastElementChild!.getBoundingClientRect();
+        const root = document.documentElement;
+        return {
+          pageOverflow: root.scrollWidth - root.clientWidth,
+          pinned: Math.abs(accountBounds.left - tableBounds.left) <= 1,
+          idVisible: idBounds.left >= accountBounds.right - 1 && idBounds.right <= tableBounds.right + 1,
+        };
+      });
+      expect(positions).toEqual({ pageOverflow: 0, pinned: true, idVisible: true });
+      await account.click({ trial: true });
+    }
+
     assertNoClientErrors(errors);
   });
 

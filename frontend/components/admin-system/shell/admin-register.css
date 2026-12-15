@@ -80,6 +80,8 @@
 }
 
 .ad-users { container: directory / inline-size; }
+/* Keep the absolute screen-reader IDs inside the scrollable table. */
+.ad-users .ad-grid { position: relative; }
 .ad-users .ad-page-title { margin: 0; }
 .ad-users .ad-search > svg { position: absolute; left: 10px; color: var(--ad-muted); }
 .ad-users .ad-search .ad-input { padding-left: 32px; }
@@ -89,7 +91,7 @@
 .ad-user-summary button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ad-user-summary small { margin-left: auto; font-size: 11px; }
 .ad-users th[aria-sort] button, .ad-user-email { color: var(--ad-link); font-weight: 560; }
-.ad-user-email { max-width: clamp(170px,23cqw,345px); }
+.ad-users .ad-user-email { max-width: clamp(170px,23cqw,345px); }
 .ad-user-loading { height: var(--ad-height); border-bottom: 1px solid var(--hairline); }
 .ad-user-loading::before { content:''; display:block; height:45%; width:72%; position:relative; top:25%; background:var(--ad-soft); }
 @container directory (max-width: 880px) {
@@ -101,7 +103,7 @@
 @container directory (max-width: 535px) {
   .ad-users .ad-filter select { flex: 1; min-width: 110px; max-width: 100%; padding-inline: 5px; font-size: 12px; }
   .ad-users .ad-filter .ad-search { flex-basis: 100%; }
-  .ad-user-email { max-width: 42cqw; }
+  .ad-users .ad-user-email { max-width: 42cqw; }
   .ad-user-summary { gap: 2px 10px; font-size: 12px; }
   .ad-user-summary strong { font-size: 13px; }
 }
