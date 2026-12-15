@@ -5,6 +5,7 @@ import { AdminActionButton } from '@/components/admin-system/shell/AdminActionLi
 import { formatProviderComparisonScenario, type ProviderCostComparisonRowView } from '../_lib/pricing-cockpit-view-model';
 import { customerCentsForTargetMargin, decisionBasisLabel, decisionPercent, decisionUsd,
   pricingDecisionMetrics, simulateCustomerUnitPrice } from '../_lib/pricing-decision';
+import { useTariffModels } from '@/components/admin/ModelOptions.client';
 import { tariffEditorSelection } from '../_lib/tariff-editor-selection';
 import { SupplierPriceDetails, SupplierContractDetails } from './SupplierPriceDetails';
 import { useCustomerTariffEditor, type CustomerTariffEditor } from '../_hooks/useCustomerTariffEditor';
@@ -23,7 +24,8 @@ type Props = {
 };
 
 export function PricingDecisionPanel({ row, disabled, onInspect, enabled = false, onBusy, onScenarioRow, onSaved }: Props) {
-  const selection = useMemo(() => tariffEditorSelection(row), [row]);
+  const requiresAspect = useTariffModels();
+  const selection = useMemo(() => tariffEditorSelection(requiresAspect, row), [requiresAspect, row]);
   const editor = useCustomerTariffEditor(selection, enabled, onSaved);
   const displayedRow = editor.displayed?.supplierComparison ?? row;
   useEffect(() => { onBusy?.(editor.busy); }, [editor.busy, onBusy]);

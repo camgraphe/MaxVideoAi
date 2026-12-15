@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { getExampleFamilyIds, getExampleFamilyLabel, getExampleFamilyModelSlugs } from '@/lib/model-families';
+import { useGalleryModels } from '../ModelOptions.client';
 import { authFetch } from '@/lib/authFetch';
 import { curationItemFormat, type CurationDraft, type CurationItem } from '@/lib/admin/playlist-curation';
 import type { Placement } from '@/lib/admin/playlist-order';
@@ -24,6 +24,8 @@ export function PlacementCandidatePicker({ playlistId, initialPage, initialExact
   const eligible = picks.filter(id => !draft.excludedIds.includes(id) && !draft.orderedIds.includes(id) && !draft.openingIds?.includes(id));
   const [query, setQuery] = useState('');
   const [family, setFamily] = useState('');
+  const families = useGalleryModels();
+  const models = families.flatMap(entry => !family || entry.id === family ? entry.models : []);
   const [model, setModel] = useState('');
   const [format, setFormat] = useState('');
   const [exactId, setExactId] = useState(initialExactId ?? '');
@@ -81,9 +83,9 @@ export function PlacementCandidatePicker({ playlistId, initialPage, initialExact
     {slot !== null ? <Button size="sm" variant="outline" onClick={onCancelSlot}>Annuler le choix</Button> : null}
     <div className="grid gap-2 sm:grid-cols-2">
       <input aria-label="Rechercher des médias" placeholder="Modèle, description ou identifiant" value={query} onChange={e => filter(setQuery, e.target.value)} className="min-w-0 rounded border border-border p-2 text-sm" />
-      <select aria-label="Filtrer par famille" value={family} onChange={e => { filter(setFamily, e.target.value); setModel(''); }} className="min-w-0 rounded border border-border p-2 text-sm"><option value="">Toutes les familles</option>{getExampleFamilyIds().map(id => <option key={id} value={id}>{getExampleFamilyLabel(id) ?? id}</option>)}</select>
+      <select aria-label="Filtrer par famille" value={family} onChange={e => { filter(setFamily, e.target.value); setModel(''); }} className="min-w-0 rounded border border-border p-2 text-sm"><option value="">Toutes les familles</option>{families.map(entry => <option key={entry.id} value={entry.id}>{entry.label}</option>)}</select>
       <input list="curation-models" aria-label="Filtrer par modèle" placeholder="Tous les modèles" value={model} onChange={e => filter(setModel, e.target.value)} className="min-w-0 rounded border border-border p-2 text-sm" />
-      <datalist id="curation-models">{(family ? getExampleFamilyModelSlugs(family) : getExampleFamilyIds().flatMap(getExampleFamilyModelSlugs)).map(slug => <option key={slug} value={slug} />)}</datalist>
+      <datalist id="curation-models">{models.map(({ slug, label }) => <option key={slug} value={slug}>{label}</option>)}</datalist>
       <select aria-label="Filtrer par format" disabled={slot !== null} value={requiredFormat} onChange={e => filter(setFormat, e.target.value)} className="rounded border border-border p-2 text-sm"><option value="">Tous les formats</option><option>16:9</option><option>9:16</option></select>
     </div>
     <details open={initialExactId ? true : undefined} className="text-xs text-text-secondary"><summary className="cursor-pointer">Identifiant exact</summary>

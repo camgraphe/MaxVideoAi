@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { tariffEditorSelection } from '../frontend/app/(core)/admin/pricing/_lib/tariff-editor-selection';
+import { tariffModelOptions } from '../frontend/server/admin-model-options';
+import { tariffEditorSelection as selectTariff } from '../frontend/app/(core)/admin/pricing/_lib/tariff-editor-selection';
 import { collectSellableManualTariffCoverage } from '../frontend/lib/pricing-audit/manual-tariff-coverage';
+
+const tariffEditorSelection = selectTariff.bind(null, tariffModelOptions());
 
 test('every canonical coverage identity opens its exact admin editor, including GPT tiers without priced aspect', () => {
   for (const scenario of collectSellableManualTariffCoverage().scenarios) {

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
+import { useGalleryModels } from './ModelOptions.client';
 import { usePlaylistCreation } from './playlists/usePlaylistCreation';
 import { usePlaylistAction } from '@/components/admin/playlists/usePlaylistAction';
 import { movePlaylistItem } from '@/lib/admin/playlist-order';
@@ -99,8 +100,9 @@ export function PlaylistsManager({
 
   const groupedPlaylists = useMemo(() => groupPlaylists(playlists), [playlists]);
 
-  const familyHelpers = useMemo(() => buildFamilyHelpers(playlists), [playlists]);
-  const modelHelpers = useMemo(() => buildModelHelpers(playlists), [playlists]);
+  const catalogue = useGalleryModels();
+  const familyHelpers = useMemo(() => buildFamilyHelpers(playlists, catalogue), [playlists, catalogue]);
+  const modelHelpers = useMemo(() => buildModelHelpers(playlists, catalogue), [playlists, catalogue]);
 
   const syncPlaylistDetail = useCallback(
     (

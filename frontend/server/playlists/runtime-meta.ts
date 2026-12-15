@@ -90,7 +90,7 @@ export function derivePlaylistRuntimeMeta(slug: string, itemCount: number) {
     surfaceRole: 'starter' as PlaylistSurfaceRole,
     surfaceStatus: itemCount > 0 ? ('ready' as PlaylistSurfaceStatus) : ('empty' as PlaylistSurfaceStatus),
     familyId: null, modelSlug: null,
-    helperText: 'Feeds newcomer samples in the app. Empty uses the bundled selection.',
+    helperText: 'Affiche les exemples de démarrage dans l’application. Si la sélection est vide, les exemples intégrés prennent le relais.',
     drivesRoute: `/app/${mediaSurface}`, fallbackModelSlugs: [] as string[],
   };
 
@@ -101,7 +101,7 @@ export function derivePlaylistRuntimeMeta(slug: string, itemCount: number) {
       surfaceStatus: itemCount > 0 ? ('ready' as PlaylistSurfaceStatus) : ('empty' as PlaylistSurfaceStatus),
       familyId: null,
       modelSlug: null,
-      helperText: 'Feeds guest starter mode in the workspace.',
+      helperText: 'Affiche les vidéos de découverte de l’espace de création.',
       drivesRoute: '/app?tab=starter',
       fallbackModelSlugs: [] as string[],
     };
@@ -114,7 +114,7 @@ export function derivePlaylistRuntimeMeta(slug: string, itemCount: number) {
       surfaceStatus: itemCount > 0 ? ('ready' as PlaylistSurfaceStatus) : ('empty' as PlaylistSurfaceStatus),
       familyId: null,
       modelSlug: null,
-      helperText: 'Feeds the main examples page.',
+      helperText: 'Alimente la galerie principale des exemples.',
       drivesRoute: '/examples',
       fallbackModelSlugs: [] as string[],
     };
@@ -126,7 +126,7 @@ export function derivePlaylistRuntimeMeta(slug: string, itemCount: number) {
     const fallbackModelSlugs = getExampleFamilyModelSlugs(familyId);
     const fallbackSources = fallbackModelSlugs.map(getModelPlaylistSlug);
     const fallbackSummary = fallbackSources.length
-      ? `${fallbackSources.join(', ')} then ${examplesHubSlug}`
+      ? `${fallbackSources.join(', ')} puis ${examplesHubSlug}`
       : examplesHubSlug;
     return {
       kind: 'model' as PlaylistKind,
@@ -135,8 +135,8 @@ export function derivePlaylistRuntimeMeta(slug: string, itemCount: number) {
       familyId: descriptor?.id ?? familyId ?? null,
       modelSlug: null,
       helperText: descriptor
-        ? `Drives /examples/${descriptor.id}. Falls back to ${fallbackSummary}.`
-        : `Drives /examples/${familyId}. Falls back to ${fallbackSummary}.`,
+        ? `Alimente /examples/${descriptor.id}. Compléments possibles depuis ${fallbackSummary}.`
+        : `Alimente /examples/${familyId}. Compléments possibles depuis ${fallbackSummary}.`,
       drivesRoute: familyId ? `/examples/${familyId}` : null,
       fallbackModelSlugs,
     };
@@ -152,8 +152,8 @@ export function derivePlaylistRuntimeMeta(slug: string, itemCount: number) {
       familyId,
       modelSlug,
       helperText: familyId
-        ? `Feeds /models/${modelSlug} and contributes to /examples/${familyId} fallback.`
-        : `Feeds /models/${modelSlug}.`,
+        ? `Alimente /models/${modelSlug} et peut compléter /examples/${familyId}.`
+        : `Alimente /models/${modelSlug}.`,
       drivesRoute: modelSlug ? `/models/${modelSlug}` : null,
       fallbackModelSlugs: [],
     };
@@ -166,7 +166,7 @@ export function derivePlaylistRuntimeMeta(slug: string, itemCount: number) {
       surfaceStatus: 'empty' as PlaylistSurfaceStatus,
       familyId: null,
       modelSlug: null,
-      helperText: 'Draft or empty collection.',
+      helperText: 'Brouillon ou collection vide.',
       drivesRoute: null,
       fallbackModelSlugs: [] as string[],
     };
@@ -178,7 +178,7 @@ export function derivePlaylistRuntimeMeta(slug: string, itemCount: number) {
     surfaceStatus: 'other' as PlaylistSurfaceStatus,
     familyId: null,
     modelSlug: null,
-    helperText: 'General-purpose collection.',
+    helperText: 'Collection générale.',
     drivesRoute: null,
     fallbackModelSlugs: [] as string[],
   };

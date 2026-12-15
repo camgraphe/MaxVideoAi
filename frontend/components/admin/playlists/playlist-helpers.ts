@@ -1,5 +1,4 @@
-import { listFalEngines } from '@/config/falEngines';
-import { getExampleFamilyDescriptor, getExampleFamilyIds, getExampleFamilyModelSlugs } from '@/lib/model-families';
+import type { GalleryModelOptions } from '@/server/admin-model-options';
 import type {
   EditablePlaylist,
   FamilyPlaylistHelperCard,
@@ -10,8 +9,6 @@ import type {
   PlaylistSurfaceRole,
   PlaylistSurfaceStatus,
 } from './playlist-types';
-
-const MODEL_LABEL_BY_SLUG = new Map(listFalEngines().map((entry) => [entry.modelSlug, entry.marketingName]));
 
 const PLACEHOLDER_MAP: Record<string, string> = {
   '9:16': '/assets/frames/thumb-9x16.svg',
@@ -139,7 +136,7 @@ export function getPlaylistGroup(playlist: Pick<PlaylistSummary, 'surfaceRole'>)
   return 'draft';
 }
 
-export function buildFamilyHelpers(playlists: PlaylistSummary[]): FamilyPlaylistHelperCard[] {
+export function buildFamilyHelpers(playlists: PlaylistSummary[], families: GalleryModelOptions): FamilyPlaylistHelperCard[] {
   const byFamilyId = new Map<string, PlaylistSummary>();
   playlists.forEach((playlist) => {
     if (playlist.surfaceRole === 'family' && playlist.familyId) {
@@ -147,20 +144,19 @@ export function buildFamilyHelpers(playlists: PlaylistSummary[]): FamilyPlaylist
     }
   });
 
-  return getExampleFamilyIds().map((familyId) => {
-    const descriptor = getExampleFamilyDescriptor(familyId);
+  return families.map(({ id: familyId, label, models }) => {
     const playlist = byFamilyId.get(familyId) ?? null;
-    const fallbackModelSlugs = getExampleFamilyModelSlugs(familyId);
+    const fallbackModelSlugs = models.map(model => model.slug);
     return {
       familyId,
-      label: descriptor?.label ?? familyId,
+      label,
       slug: `family-${familyId}`,
       route: `/examples/${familyId}`,
       fallbackModelSlugs,
-      helperText: `Feeds /examples/${familyId}. Auto-fills from ${
+      helperText: `Alimente /examples/${familyId}. Compléments possibles depuis ${
         fallbackModelSlugs.length
-          ? `${fallbackModelSlugs.map((modelSlug) => `examples-${modelSlug}`).join(', ')} then examples`
-          : 'examples'
+          ? `${fallbackModelSlugs.map((modelSlug) => `examples-${modelSlug}`).join(', ')} puis la galerie principale`
+          : 'la galerie principale'
       }.`,
       status: playlist ? (playlist.itemCount > 0 ? 'ready' : 'empty') : 'missing',
       playlistId: playlist?.id ?? null,
@@ -168,7 +164,7 @@ export function buildFamilyHelpers(playlists: PlaylistSummary[]): FamilyPlaylist
   });
 }
 
-export function buildModelHelpers(playlists: PlaylistSummary[]): ModelPlaylistHelperCard[] {
+export function buildModelHelpers(playlists: PlaylistSummary[], families: GalleryModelOptions): ModelPlaylistHelperCard[] {
   const byModelSlug = new Map<string, PlaylistSummary>();
   playlists.forEach((playlist) => {
     if (playlist.surfaceRole === 'model' && playlist.modelSlug) {
@@ -176,11 +172,9 @@ export function buildModelHelpers(playlists: PlaylistSummary[]): ModelPlaylistHe
     }
   });
 
-  return getExampleFamilyIds().flatMap((familyId) => {
-    const descriptor = getExampleFamilyDescriptor(familyId);
-    return getExampleFamilyModelSlugs(familyId).map((modelSlug) => {
+  return families.flatMap(({ id: familyId, label: familyLabel, models }) => {
+    return models.map(({ slug: modelSlug, label }) => {
       const playlist = byModelSlug.get(modelSlug) ?? null;
-      const label = MODEL_LABEL_BY_SLUG.get(modelSlug) ?? modelSlug;
       const familyRoute = `/examples/${familyId}`;
       return {
         modelSlug,
@@ -188,9 +182,9 @@ export function buildModelHelpers(playlists: PlaylistSummary[]): ModelPlaylistHe
         slug: buildHelperFallbackLabel(modelSlug),
         route: `/models/${modelSlug}`,
         familyId,
-        familyLabel: descriptor?.label ?? familyId,
+        familyLabel,
         familyRoute,
-        helperText: `Feeds /models/${modelSlug} and contributes to ${familyRoute} fallback.`,
+        helperText: `Alimente /models/${modelSlug} et peut compléter ${familyRoute}.`,
         status: playlist ? (playlist.itemCount > 0 ? 'ready' : 'empty') : 'missing',
         playlistId: playlist?.id ?? null,
       };

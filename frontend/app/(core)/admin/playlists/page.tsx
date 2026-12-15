@@ -1,5 +1,7 @@
 import { curationSchemaAvailable } from '@/server/playlists/curation-store';
 import { notFound } from 'next/navigation';
+import { galleryModelOptions } from '@/server/admin-model-options';
+import { GalleryModels } from '@/components/admin/ModelOptions.client';
 import { PlaylistsManager } from '@/components/admin/PlaylistsManager';
 import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
 import { requireAdmin } from '@/server/admin';
@@ -34,14 +36,16 @@ export default async function AdminPlaylistsPage({searchParams}:{searchParams?:P
 
       {requested && requested !== initialId ?
         <p role="alert" className="ar-alert">La page demandée est indisponible. Choisis une autre galerie.</p> : null}
-      <PlaylistsManager
-        initialPlaylists={playlists}
-        initialDestinations={destinations}
-        initialPlaylistId={initialId}
-        initialItems={initialItems}
-        enableCuration={enableCuration}
-        embedded
-      />
+      <GalleryModels options={galleryModelOptions()}>
+        <PlaylistsManager
+          initialPlaylists={playlists}
+          initialDestinations={destinations}
+          initialPlaylistId={initialId}
+          initialItems={initialItems}
+          enableCuration={enableCuration}
+          embedded
+        />
+      </GalleryModels>
     </div>
   );
 }
