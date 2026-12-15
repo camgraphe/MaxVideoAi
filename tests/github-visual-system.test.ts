@@ -200,7 +200,7 @@ test('narrow composite provenance disclaims current price proof without denying 
   const record = manifest.assets.find((asset) => asset.id === 'model-choice-and-budget');
   assert.ok(record);
   assert.doesNotMatch(record.claim, /does not show|no price pixels/i);
-  assert.match(record.claim, /MaxVideoAI home page captured on 16 September 2026.*public MCP Claude.result section/i);
+  assert.match(record.claim, /MaxVideoAI home page captured on 15 December 2026.*public MCP Claude.result section/i);
   assert.match(record.claim, /does not prove a current budget, quote, price, approval, or native host execution/i);
   assert.match(record.claim, /dated captures, not a current.interface certification/i);
 });
