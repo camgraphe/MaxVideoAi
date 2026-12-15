@@ -1,33 +1,34 @@
 import type { InfraCostAlertLevel } from '@/server/infra-costs';
 
-const currencyFormatter = new Intl.NumberFormat('en-US', {
+const currencyFormatter = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
   currency: 'USD',
   maximumFractionDigits: 2,
 });
 
-const compactCurrencyFormatter = new Intl.NumberFormat('en-US', {
+const compactCurrencyFormatter = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
   currency: 'USD',
   maximumFractionDigits: 0,
 });
 
-const numberFormatter = new Intl.NumberFormat('en-US', {
+const numberFormatter = new Intl.NumberFormat('fr-FR', {
   maximumFractionDigits: 2,
 });
 
-const integerFormatter = new Intl.NumberFormat('en-US', {
+const integerFormatter = new Intl.NumberFormat('fr-FR', {
   maximumFractionDigits: 0,
 });
 
-const percentFormatter = new Intl.NumberFormat('en-US', {
+const percentFormatter = new Intl.NumberFormat('fr-FR', {
   style: 'percent',
   maximumFractionDigits: 1,
 });
 
-const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
+const dateTimeFormatter = new Intl.DateTimeFormat('fr-FR', {
   dateStyle: 'medium',
   timeStyle: 'short',
+  timeZone: 'UTC',
 });
 
 export function formatUsd(value: number, options: { compact?: boolean } = {}): string {
@@ -39,7 +40,7 @@ export function formatNumber(value: number, options: { integer?: boolean } = {})
 }
 
 export function formatGb(value: number): string {
-  return `${formatNumber(value)} GB`;
+  return `${formatNumber(value)} Go`;
 }
 
 export function formatDateTime(value: string): string {
@@ -53,8 +54,8 @@ export function formatPercent(value: number): string {
 }
 
 export function formatAlertLevel(level: InfraCostAlertLevel): string {
-  if (level === 'critical') return 'Critical';
-  if (level === 'warning') return 'Warning';
+  if (level === 'critical') return 'Critique';
+  if (level === 'warning') return 'Vigilance';
   return 'Normal';
 }
 

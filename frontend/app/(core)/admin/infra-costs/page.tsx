@@ -1,3 +1,4 @@
+import { boundedRead } from '@/server/admin-overview-read';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/server/admin';
 import { fetchAdminAuditLogs } from '@/server/admin-audit';
@@ -15,9 +16,10 @@ export default async function AdminInfraCostsPage() {
     notFound();
   }
 
+  const signal = AbortSignal.timeout(8500);
   const [report, auditLogs] = await Promise.all([
-    fetchInfraCostsReport(),
-    fetchAdminAuditLogs({ limit: 8, action: INFRA_COST_ALERT_ACTION }),
+    fetchInfraCostsReport({ fetchFn: (url, init) => fetch(url, { ...init, signal, cache: 'no-store' }) }),
+    boundedRead(() => fetchAdminAuditLogs({ limit: 8, action: INFRA_COST_ALERT_ACTION }), 5000),
   ]);
 
   return <AdminInfraCostsView report={report} auditLogs={auditLogs} />;

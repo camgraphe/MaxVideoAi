@@ -409,8 +409,7 @@ function buildNeonDailyRows(usage: NeonProjectUsage[], rates: NeonInfraCostDetai
         };
       })
     )
-    .sort((a, b) => `${b.date}:${b.projectId}`.localeCompare(`${a.date}:${a.projectId}`))
-    .slice(0, 31);
+    .sort((a, b) => `${b.date}:${b.projectId}`.localeCompare(`${a.date}:${a.projectId}`));
 }
 
 function readNeonRates(env: EnvLike, plan: 'launch' | 'scale'): NeonInfraCostDetails['rates'] {
