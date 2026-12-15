@@ -9,7 +9,7 @@ import type { TariffEditorSelection } from '../_lib/tariff-editor-selection';
 
 class ExpiredPrices extends Error {}
 const denied = (value:unknown)=>value instanceof ExpiredPrices;
-const INVENTORY_URL = '/api/admin/pricing/tariffs/inventory';
+const INVENTORY_URL = '/api/admin/pricing/tariffs/inventory?view=state';
 
 async function read<T>(url: string, field: string): Promise<T> {
   const response = await fetch(url, { cache: 'no-store' });
@@ -27,7 +27,7 @@ async function post<T>(url: string, payload: unknown): Promise<T> {
   return body as T;
 }
 
-const readInventory = (url: string) => read<CustomerTariffInventory>(url, 'inventory');
+const readInventory = (url: string) => read<Pick<CustomerTariffInventory, 'active' | 'databaseStatus' | 'revision'>>(url, 'inventory');
 const readScenario = (url: string) => read<CustomerTariffScenarioDetail>(url, 'scenario');
 const readHistory = (url: string) => read<PricingChangeEvent[]>(url, 'events');
 

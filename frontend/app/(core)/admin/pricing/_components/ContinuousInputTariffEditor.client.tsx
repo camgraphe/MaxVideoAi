@@ -81,14 +81,14 @@ export function ContinuousInputTariffEditor({ editor, disabled, inputSeconds, ou
     <div className={`grid ${audio || !sourcePriced ? 'grid-cols-1' : 'grid-cols-2'} gap-2`}>
       {!audio ? <label className="text-[10px] text-text-secondary">Vidéo de sortie · USD/s<input aria-label="Prix de sortie par seconde (USD)" type="number" min="0" step="any" value={output} disabled={locked}
         onInput={event => { setOutput(event.currentTarget.value); editor.cancelPreview(); }} className={inputClass} /></label> : null}
-      {sourcePriced ? <label className="text-[10px] text-text-secondary">Source {audio ? 'audio' : 'video'} · USD/s<input aria-label={`Source ${audio ? 'audio' : 'video'} par seconde (USD)`} type="number" min="0" step="any" value={source} disabled={locked}
+      {sourcePriced ? <label className="text-[10px] text-text-secondary">Source {audio ? 'audio' : 'vidéo'} · USD/s<input aria-label={`Source ${audio ? 'audio' : 'vidéo'} par seconde (USD)`} type="number" min="0" step="any" value={source} disabled={locked}
         onInput={event => { setSource(event.currentTarget.value); editor.cancelPreview(); }} className={inputClass} /></label> : null}
     </div>
     <div className="mt-2 rounded-md border border-[#cbb9ff] bg-surface p-2 text-xs">
-      <p className="text-[10px] text-text-muted">Total simulé · {audio ? `${inputSeconds} s audio` : sourcePriced ? `${outputSeconds} s output + ${inputSeconds} s en entrée` : `${outputSeconds} s en sortie`}</p>
+      <p className="text-[10px] text-text-muted">Total simulé · {audio ? `${inputSeconds} s audio` : sourcePriced ? `${outputSeconds} s en sortie + ${inputSeconds} s en entrée` : `${outputSeconds} s en sortie`}</p>
       <strong className="tabular-nums">{decisionUsd(valid ? (happyWan ? Math.ceil(draftOutputCents + inputCentsPerSecond * inputSeconds - 1e-9)
         : Math.round(draftOutputCents + inputCentsPerSecond * inputSeconds)) / 100 : null)}</strong>
-      <p className="mt-1 text-[10px] text-text-secondary">{audio ? 'Secondes audio × tarif audio.' : !sourcePriced ? 'Durée de sortie × tarif de sortie.' : variableOutput ? 'Durée de sortie × tarif de sortie + durée en entrée × tarif source.' : 'Prix de sortie + durée en entrée × tarif source.'}{sourcePriced ? ` Durées source concernées ${tariff.minInputSeconds != null ? `from ${tariff.minInputSeconds}` : 'supérieures à 0'} and up to ${tariff.maxInputSeconds} s pour ces options.` : ''}{tariff.outputVaries ? ' Tarif commun aux sorties de 3 à 10 s.' : ''}</p>
+      <p className="mt-1 text-[10px] text-text-secondary">{audio ? 'Secondes audio × tarif audio.' : !sourcePriced ? 'Durée de sortie × tarif de sortie.' : variableOutput ? 'Durée de sortie × tarif de sortie + durée en entrée × tarif source.' : 'Prix de sortie + durée en entrée × tarif source.'}{sourcePriced ? ` Durée de la source ${tariff.minInputSeconds != null ? `de ${tariff.minInputSeconds}` : 'supérieure à 0'} à ${tariff.maxInputSeconds} s pour ces options.` : ''}{tariff.outputVaries ? ' Tarif commun aux sorties de 3 à 10 s.' : ''}</p>
     </div>
     <p className="mt-2 text-[10px] text-text-secondary">L’option de conservation maintient les arrondis actuels. Les prix unitaires appliquent la formule affichée. Vérifiez tout écart avant confirmation.</p>
     <div className="mt-2 flex flex-wrap gap-2">

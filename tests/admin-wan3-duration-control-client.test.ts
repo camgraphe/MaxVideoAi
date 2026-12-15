@@ -51,7 +51,7 @@ test('decimal input duration stays editable after invalid input and cancels prio
     await respond('/inventory', { ok: true, inventory: { active: false, revision: 3, databaseStatus: 'loaded', rows: [] } });
     await respond('/scenarios?', { ok: true, scenario: detail('3') });
     await respond('/history?', { ok: true, events: [] });
-    const source = () => dom.window.document.querySelector('[aria-label="Input video (seconds)"]') as HTMLInputElement;
+    const source = () => dom.window.document.querySelector('[aria-label="Vidéo source en secondes"]') as HTMLInputElement;
     assert.equal(source().tagName, 'INPUT');
     assert.equal(source().step, 'any');
     assert.equal(source().max, '15');

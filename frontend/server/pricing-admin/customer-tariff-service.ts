@@ -39,11 +39,18 @@ import type { CustomerTariffChangeConfirmation, CustomerTariffChangePreview,
   CustomerTariffChangeProposal, CustomerTariffInventory, CustomerTariffScenarioDetail,
   CustomerTariffScenarioChoice } from './customer-tariff-contract';
 
-function adminTariffCoverage() {
-  const coverage = collectSellableManualTariffCoverage();
+/** Restrict option reads to the selected model. Keep the same prepared-only
+ * families and workflow variants as the complete inventory, in the same order. */
+export function adminTariffCoverage(modelId?: string) {
+  const coverage = collectSellableManualTariffCoverage({ modelId });
   const publishedIds = new Set(coverage.scenarios.map(scenario => scenario.modelId));
-  const preparedKling = [...klingV4FamilyTariffScenarios(), ...gptImage26TariffScenarios()].filter(scenario => !publishedIds.has(scenario.modelId));
-  return { ...coverage, scenarios: [...coverage.scenarios, ...preparedKling, ...seedanceWorkflowScenarios(coverage.scenarios)] };
+  const needsPrepared = modelId === undefined || !publishedIds.has(modelId);
+  const prepared = needsPrepared ? [
+    ...(modelId === undefined || modelId === 'kling-v4' || modelId === 'kling-v4-flash'
+      ? klingV4FamilyTariffScenarios() : []),
+    ...(modelId === undefined || isGptImage26EngineId(modelId) ? gptImage26TariffScenarios() : []),
+  ].filter(scenario => (modelId === undefined || scenario.modelId === modelId) && !publishedIds.has(scenario.modelId)) : [];
+  return { ...coverage, scenarios: [...coverage.scenarios, ...prepared, ...seedanceWorkflowScenarios(coverage.scenarios)] };
 }
 
 const SCENARIO_DIMENSIONS = ['workflowStep', 'mode', 'resolution', 'durationSec', 'aspectRatio', 'audio', 'quality',
@@ -189,7 +196,7 @@ export function chooseCustomerTariffScenario(
 export async function loadCustomerTariffScenarioDetail(
   modelId: string, requested: Record<string, string>,
 ): Promise<CustomerTariffScenarioDetail> {
-  const coverage = adminTariffCoverage();
+  const coverage = adminTariffCoverage(modelId);
   const options = coverage.scenarios.filter((scenario) => scenario.modelId === modelId);
   const { scenario, choices } = chooseCustomerTariffScenario(options, requested);
   const [state, policy] = await Promise.all([loadEffectiveCustomerTariffState(), loadPricingPolicyOverrides()]);
@@ -229,8 +236,8 @@ function currentDatabaseCell(state: EffectiveCustomerTariffState, id: string): M
 }
 
 function scenarioById(id: string): ManualTariffCoverageScenario {
-  const coverage = adminTariffCoverage().scenarios;
   const modelId = new URLSearchParams(id.replaceAll('|', '&')).get('engineId');
+  const coverage = adminTariffCoverage(modelId ?? '').scenarios;
   const scenario = coverage.find(candidate => candidate.modelId === modelId && candidate.id === id)
     ?? resolveHappyWanTariffScenarioId(coverage, id) ?? resolveKlingV4TariffScenarioId(coverage,id) ?? resolveSeedanceTariffScenarioId(coverage, id) ?? resolveWan3TariffScenarioId(coverage, id) ?? resolveLtx25AudioTariffScenarioId(coverage, id) ?? resolveOmniTariffScenarioId(coverage, id) ?? resolveOpenTariffScenarioId(coverage, id);
   if (!scenario) throw new PricingAdminError('unsupported_scenario', 'Unknown or unsupported tariff scenario');
@@ -278,6 +285,19 @@ async function quoteCurrent(scenario: ManualTariffCoverageScenario, policy: Pric
   return (await quoteCurrentSnapshot(scenario, policy, state)).totalCents;
 }
 
+function projectEditorState(state: EffectiveCustomerTariffState) {
+  return {
+    active: state.status === 'loaded' && state.active,
+    revision: state.status === 'loaded' ? state.revision : null,
+    databaseStatus: state.status,
+  };
+}
+
+/** The inline editor needs the current revision, not every model and supplier quote. */
+export async function loadCustomerTariffEditorState() {
+  return projectEditorState(await loadEffectiveCustomerTariffState());
+}
+
 export async function loadCustomerTariffInventory(): Promise<CustomerTariffInventory> {
   const [policyInventory, state] = await Promise.all([
     loadPricingPolicyInventory(), loadEffectiveCustomerTariffState(),
@@ -310,9 +330,7 @@ export async function loadCustomerTariffInventory(): Promise<CustomerTariffInven
     };
   });
   return {
-    active: state.status === 'loaded' && state.active,
-    revision: state.status === 'loaded' ? state.revision : null,
-    databaseStatus: state.status,
+    ...projectEditorState(state),
     coverageGapCount: state.status === 'loaded' && state.active ? (() => {
       const key = (selector: object) => JSON.stringify(Object.entries(selector).sort(([a],[b]) => a.localeCompare(b)));
       const selectors = new Set([...state.versionedCells, ...state.databaseCells].filter(cell => !cell.effectiveUntil).map(cell => key(cell.selector)));

@@ -63,6 +63,8 @@ for (const target of [undefined, 50]) test(`inline tariff preview locks options 
       React.createElement(CaptureCache, {}, React.createElement(PricingDecisionPanel, { row: staleRow, enabled,
         onScenarioRow: row => { displayedCents = row.customerQuote?.totalCents; }, disabled: false, onInspect: () => {} }))));
     await act(async () => render(true));
+    assert.ok(requests.some(req => req.url.endsWith('/inventory?view=state')),
+      'an inline edit only requests the revision and activation status');
     await respond('/inventory', { ok: true, inventory });
     await respond('/scenarios?', { ok: true, scenario });
     await respond('/history?', { ok: true, events: [] });

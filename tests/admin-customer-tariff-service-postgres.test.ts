@@ -4,7 +4,7 @@ import test from 'node:test';
 
 import { collectSellableManualTariffCoverage } from '../frontend/lib/pricing-audit/manual-tariff-coverage.ts';
 import { confirmCustomerTariffChange, loadCustomerTariffHistory,
-  previewCustomerTariffChange, loadCustomerTariffScenarioDetail } from '../frontend/server/pricing-admin/customer-tariff-service.ts';
+  previewCustomerTariffChange, loadCustomerTariffScenarioDetail, loadCustomerTariffEditorState } from '../frontend/server/pricing-admin/customer-tariff-service.ts';
 import { getDb } from '../frontend/src/lib/db.ts';
 import { startDisposablePostgres } from './helpers/disposable-postgres.ts';
 
@@ -38,6 +38,10 @@ test('admin tariff preview, stale rejection and confirmation are atomic on dispo
       row.modelId === 'seedance-2-0-mini' && row.selector.mode === 't2v' &&
       row.selector.resolution === '720p' && row.selector.durationSec === '5' && row.selector.aspectRatio === '16:9');
     assert.ok(scenario);
+    const metadata = await loadCustomerTariffEditorState();
+    assert.equal(metadata.databaseStatus, 'loaded');
+    assert.equal(typeof metadata.revision, 'number');
+    assert.deepEqual(Object.keys(metadata).sort(), ['active', 'databaseStatus', 'revision']);
     const selected = await loadCustomerTariffScenarioDetail(scenario.modelId, scenario.selector);
     const longer = await loadCustomerTariffScenarioDetail(scenario.modelId, { ...scenario.selector, durationSec: '10' });
     assert.equal(selected.supplierComparison.supplierList.amountUsd, 0.378);

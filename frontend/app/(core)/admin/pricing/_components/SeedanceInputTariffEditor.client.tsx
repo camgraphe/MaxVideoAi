@@ -35,7 +35,7 @@ export function SeedanceInputTariffEditor({ editor, disabled, inputSeconds, outp
         <strong className="tabular-nums">{decisionUsd(total)}</strong>
       </div>
     </div>
-    <p className="text-[10px] text-text-secondary">{outputSeconds} s en sortie + {inputSeconds} s en entrée. The minimum includes up to {seconds(minimum.includedInputSeconds)} s en entrée. Le même taux s’applique au-delà. La marge brute reste proportionnelle au coût fournisseur. Total arrondi au centime supérieur.</p>
+    <p className="text-[10px] text-text-secondary">{outputSeconds} s en sortie + {inputSeconds} s en entrée. Le minimum inclut jusqu’à {seconds(minimum.includedInputSeconds)} s en entrée. Le même taux s’applique au-delà. La marge brute reste proportionnelle au coût fournisseur. Total arrondi au centime supérieur.</p>
     <AdminActionButton type="button" variant="primary" size="sm" disabled={locked || !valid}
       onClick={() => void editor.requestPreview(undefined, { operation: tariff.prepared ? 'update' : 'create',
         scenarioId: editor.exact!.scenarioId, scope: 'continuous_input',
