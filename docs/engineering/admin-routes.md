@@ -71,7 +71,7 @@ Wan 3/Prime video-to-video and extend variants expose a numeric source-duration 
 
 Commercial services retain three domain owners behind a shared category-based Pricing workspace:
 
-- `/admin/pricing` is an authenticated cockpit with one **Pricing** view, **Pricing rules**, and policy **History**. Pricing includes all 48 app-published models in 15 registry families, including app-sellable models hidden from public Pricing. Compact rows lead with supplier/customer USD per second or image, scenario totals and estimated gross margin. Opening a row loads its authoritative exact quote, supplier evidence, unit-price editor and server `preview → confirm` in place. Supported model-specific variants and extras are collapsed above that editor; sources, prepared-price history, delete and rollback remain expandable. `useCustomerTariffEditor` owns tariff requests, cancellation epochs and scenario/revision binding. Pristine inputs follow refreshed current quotes; closed previously opened scenarios remain subscribed for global Refresh. Bounded priced reference counts use the canonical manual selector owner, including distinct 0/1 counts where they affect price. Manual tariffs remain inactive, and a missing database disables writes. The separate pricing-rule editor still changes the current margin rules. `/admin/engines` shows read-only model activity;
+- `/admin/pricing` is an authenticated cockpit with one **Pricing** view, **Pricing rules**, and policy **History**. Pricing includes app-published models from the current registry, including app-sellable models hidden from public Pricing. Compact rows lead with supplier/customer USD per second or image, scenario totals and estimated gross margin. Opening a row loads its authoritative exact quote, supplier evidence, unit-price editor and server `preview → confirm` in place. Supported model-specific variants and extras are collapsed above that editor; sources, prepared-price history, delete and rollback remain expandable. `useCustomerTariffEditor` owns tariff requests, cancellation epochs and scenario/revision binding. Pristine inputs follow refreshed current quotes; closed previously opened scenarios remain subscribed for global Refresh. Bounded priced reference counts use the canonical manual selector owner, including distinct 0/1 counts where they affect price. Manual tariffs remain inactive, and a missing database disables writes. The separate pricing-rule editor still changes the current margin rules. `/admin/engines` shows read-only model activity;
 - `/admin/membership` owns read-only historical membership thresholds, discounts, and audit events;
 - `/admin/billing-products` retains the fixed-product service and compatibility view; the same controls are also available in the Tools category of `/admin/pricing`.
 
@@ -129,7 +129,7 @@ Move out of `page.tsx`:
 Moderation keeps Video, Image and Audio on the primary line. A collapsed Tools
 control exposes Upscale, Background removal, Character, Storyboard, Angle,
 Restore video, Denoise, Fix blur, Smooth motion, Subtitles, Lip Sync, Product Photo
-Editor, Product Video Editor and Motion Transfer. The selected tool stays in
+Editor, Product Video Editor, Fix Video Focus and Motion Transfer. The selected tool stays in
 the context label when the panel is collapsed; publication buckets and paging
 retain that filter. Selecting a primary media type closes the panel.
 
@@ -169,6 +169,31 @@ mobile layout. Publication failures and incidents remain in Jobs.
 The catalog coverage guard includes both `TOOLBOX` and `CREATOR_TOOLBOX` so a
 released tool cannot silently lose its moderation filter. Creator-result tests
 exercise final/private output presentation separately from stored source jobs.
+
+### Media inspection and quality review
+
+Both the page and `/api/admin/videos/pending` authorize first, then call
+`admin-moderation-queue.ts`. Focus the viewer on one result, keep its variants
+together, and load full files only in the inspector. Use the same guarded read
+for the Jobs drawer. Hidden items, deleted outputs and mismatched owners must
+never be recovered by guessing a media URL. Signed links can be renewed without
+changing publication status. Preserve read-only creator results and keep editorial
+copies separate from private sources.
+
+Audio always has native controls. Waveforms are optional and bounded to 12 MiB
+and five minutes. Seeking may reuse a local blob when the host lacks Range support.
+Release that URL on unmount. If a browser cannot decode an audio track or CORS
+blocks analysis, retain the native player. Keep playback chaining opt-in.
+
+`Bilan par modèle` reports technical outcomes from jobs. `Suivi qualité`
+reports the operator’s reviewed sample. Only the latest mark per creation counts in the
+active sample. Marking never changes visibility or starts a job.
+Only an explicit save writes browser-local aggregate counts by model, medium and
+reason. No account, job, prompt or file identifier belongs in that storage or
+its CSV. Replace the same saved batch when correcting it. Independent batches
+can include the same creation. Expire records outside the latest 90 UTC dates on
+read and provide deletion. A local sample is neither shared across devices nor a
+representative estimate of all customers.
 
 ## Detail Pages
 
@@ -311,12 +336,25 @@ and [OAuth client lookup](https://supabase.com/docs/reference/javascript/oauth-a
 
 `/admin` and `/admin/insights` exclude the Camgraph Admin account and manual admin wallet credits by default. The filter preserves the Today/24h and Insights range selections; `excludeAdmin=0` restores the full view. It applies to overview registrations, receipt totals and recent activity, unresolved job failures, and Insights top-up, conversion and usage metrics. It changes reporting only, never receipts or wallet balances. Camgraph's account ID is owned by `frontend/lib/admin/exclusions.ts`; manual wallet grants are marked by `app_receipts.metadata.reason = 'manual_admin_topup'`.
 
-## Admin navigation and overview (2026-09-22)
+## Admin navigation and overview
 
-`frontend/lib/admin/navigation.ts` owns five work areas: Overview, Users, Transactions,
-Generations and Content, plus Settings and two external links. The command palette
-uses this same inventory. Legacy direct URLs remain; theme and membership are absent
-from daily navigation. Search Console reporting is an external link.
+The French sidebar, task directory, command palette, tabs and favorites share
+`frontend/lib/admin/navigation.ts`. Keep daily tasks in the sidebar and use
+`parent` for linked views. All ten daily entries stay one click away.
+
+| Area | Daily entries | Other paths |
+| --- | --- | --- |
+| Pilotage | Vue d’ensemble, Modèles, Assistants et MCP | Historique, Fournisseurs, Routage, Plugin ChatGPT, Milo et Studio, Revue Studio, App mobile |
+| Suivi client | Utilisateurs, Générations, Transactions | Paiements, account and receipt details |
+| Publication | Pages exemples, Médiathèque, Modération, Site et articles | Accueil du site, SEO vidéo, Search Console |
+
+`/admin/settings` groups specialist tools by task. Historical membership remains
+read-only. Keep disabled diagnostics out of every entry point, including pins.
+Use `commands.ts` to add searchable aliases or direct actions. The command palette
+accepts user, generation and receipt identifiers without changing their case.
+Preferences are local to the browser. The admin palette, rail width, density and
+favorites do not update public brand settings or customer data. Preserve historical
+links when consolidating views.
 
 The former in-app GSC cockpit, reports and URL inspection routes redirect to
 `/admin/seo`, which links to Google Search Console and the separate video publishing
@@ -332,19 +370,22 @@ offline research; they have no live admin reader.
 deleting stored overrides. `app/layout.tsx` still applies the existing theme
 setting, and the pricing runtime and database override precedence are unchanged.
 
-The light palette is scoped to `.admin-workspace`. Shared sections use separators and
-compact tables. The mobile sidebar traps keyboard focus while open and restores it on
-Escape. Removed navigation badges no longer trigger server health reads or polling;
-health reporting remains available from its existing API and operational views.
+Scope UI colors and spacing to `.admin-workspace`. Reuse the shell, registers,
+drawers and `frontend/components/admin/reports`. Desktop data tables scroll
+inside a single register with sticky headers and explicit pagination. Provide
+a route to each record from the keyboard. Mobile navigation restores focus on
+close. No polling is required to render the sidebar.
 
-Overview authorizes before `fetchAdminOverview`. Reporting windows use Europe/Madrid,
-with calendar Today (including DST) separate from rolling 24 hours. Auth and wallet
-sources have independent five-second deadlines. Overview, Users and Insights share
-the Auth registration reader and use account creation time for totals and series.
-Auth scanning is bounded to 100 pages of 1000 accounts and stops after a late response.
-An incomplete scan makes registrations unavailable. Wallet top-ups in the full view
-include manual credits and must not be labelled cash revenue. Transactions search and filters apply to the full ledger before pagination; deep
-receipt links resolve independently and preserve PostgreSQL bigint IDs as strings.
+`/admin` authorizes before `fetchAdminOverview` starts independent reads for
+registration, comparison, gallery, model usage, failed jobs and recent receipts.
+Auth has a five-second deadline and the comparison has a 6.5-second budget.
+The other reports stream behind separate suspense boundaries. Surface unavailable
+data separately from zero. Auth scans at most 100 pages of 1,000 accounts,
+using the account creation time. An incomplete scan makes registrations
+unavailable. The USD wallet series excludes manual admin top-ups by default.
+Keep Stripe receipts by currency, wallet funding, reversals and gross generation
+charges distinct. Transactions searches the full ledger before paging and
+resolves individual receipts with their original PostgreSQL bigint identifiers.
 
 Registration links carry the exact half-open time window and internal account filter.
 Overview links to the same Insights cutoff; a daily or grouped signup point links to
@@ -368,11 +409,41 @@ Contracts: admin-dashboard-architecture, admin-navigation, admin-reporting-windo
 admin-overview-read, admin-playlist-selection and admin-playlist-order-postgres tests.
 
 
-The operational workspaces follow-up keeps Users directory and Generations audit controllers intact while simplifying their views. Collapsed job filters stay mounted and open for active advanced parameters. Moderation accepts an initial read error separately from an empty successful collection. The editorial inventory joins the exact version/digest publication record and separately reports the latest verified published version; neither approval nor an older publication establishes publication of a new draft. Insights renders one focus series and retains the existing comparison query semantics. Regression coverage includes `admin-job-filters-render`, `admin-moderation-read-state`, `admin-editorial-status` and `editorial-admin-inventory-postgres`.
+Advanced job filters stay mounted and open for active parameters. Moderation
+distinguishes an initial read error from an empty collection. The editorial
+inventory joins the exact version and digest for publishing status, separately
+reporting the latest verified publication. An earlier publication provides no
+evidence of publication for a newer draft.
 
-Insights keeps data fetching in the server route and chart interaction in `InsightsLineChart.client.tsx`. Its URL owns the selected range, custom day count (2–90), focus metric, daily or seven-day totals, comparison visibility and admin exclusion. `insights-navigation.ts` normalizes these options and builds links that preserve them. Last 24 hours uses the same rolling window as Overview and compares it with the preceding 24 hours. Active accounts are counted once per window. Both queries share a cutoff, and Insights displays the bounds in Europe/Madrid.
+`DashboardActivity.client.tsx` owns the metric, comparison and chart/table
+controls. `OverviewPlot.client.tsx` provides mouse, keyboard and touch inspection.
+Today uses the Madrid calendar with 23 or 25 hours at DST transitions. The last
+24 hours always span 24 elapsed hours. Custom ranges cover 2–90 days. Daily and
+weekly charts preserve time bounds and partial intervals. Distinct accounts are
+counted over the requested interval, never by summing daily unique counts. Export
+and detail links use the same period, cutoff and internal activity selection.
 
-Longer ranges group activity by Madrid calendar day. Monthly totals use Madrid calendar months. `insights-chart-model.ts` groups daily series into seven-day totals aligned to the latest day. The first group may be shorter, and the latest group includes the current incomplete local day, shown with an open point. Longer-range comparisons use the same number of preceding calendar days. Hiding the comparison line keeps the comparison values in the revenue table. Coverage includes `admin-insights-reporting-postgres.test.ts`, `admin-insights-chart-options.test.ts`, `admin-insights-architecture.test.ts` and `e2e/admin-insights-charts.spec.ts`.
+`/admin/insights` owns historical reports and loads only the requested view.
+Daily and wallet tables use the comparison reader. Monthly totals, activation
+cohorts and dictation each have a separate loader. Keep links to the chart with
+their original focus and cutoff. Tests include `admin-insights-reporting-postgres`,
+`admin-insights-chart-options`, `admin-insights-architecture` and
+`e2e/admin-insights-charts.spec.ts`.
+
+### Assistants, plugin and native app
+
+`/admin/mcp` keeps OAuth clients, Studio, Toolbox and native confirmations
+separate. Generation attribution requires matching the job and owner. Include
+audio alongside image and video. The recent generation sample is bounded and
+must not be used as the denominator for period metrics. Live refresh is optional.
+Loading the report does not apply trial controls or reveal request content.
+
+`/admin/mcp/openai` shows the plugin journey and recovery after errors.
+`/admin/assistants` groups Milo costs, usage and quality review. Its Studio
+journal preserves the reviewed access path and audit records. `/admin/mobile`
+groups confirmed quote activity by the recorded platform. A mobile session with
+missing platform stays under “Non précisée”. Missing telemetry is unavailable,
+and platform counts do not measure app installs or app versions.
 
 ## Opt-in public curation
 
@@ -473,8 +544,8 @@ The gallery workbench keeps the complete ID draft in `usePlacementEditor` and
 renders only the current 48-item selected window. `DestinationPicker` is the one
 compact destination control before the editor; it groups hub, starter, families,
 models, image/audio and maintenance entries, with search by name, slug and path.
-Missing and historical entries remain diagnostics linked to explicit collection
-maintenance. Browsing them never creates or reconciles a collection. The legacy
+Missing entries offer explicit creation where supported. Historical entries link
+to collection maintenance. Browsing them never creates or reconciles a collection. The legacy
 `PlaylistsSidebar` remains only when no destination projection is available.
 `PlacementOpeningEditor` displays the four measured source slots as a visual board;
 its portrait slot requires a 9:16 source, and the opening IDs are omitted from the
@@ -507,6 +578,29 @@ preview. A successful save confirms the local snapshot before any inventory refr
 The workbench changes admin composition only; it does not alter public pagination,
 watch URLs, SEO publication gates, model registry or media-delivery owners.
 
+
+### Direct placement and starter media
+
+`?view=targets` returns a light authenticated destination list for the
+moderation and marketing selectors. Fetch this projection on demand. A selected
+page does not write anything. A curated page opens the editor with `playlistId`
+and `videoId`. A missing model or family may be created individually through
+the explicit action in the switcher. Keep bulk maintenance separate.
+
+Place one or more items at the beginning of the continuation by default. Allow
+an explicit end, before or after a chosen item, or drag and drop. Preserve the
+four opening slots and the relative order of a batch. Keep undo/redo scoped to
+the draft. Compact first-page previews use the same complete revision and token
+as the full preview.
+
+For legacy collections, `insertLegacyPlacement` serializes explicit first or last
+inserts with the curation writers. Duplicate adds do not move existing items.
+Image and audio starter readers sort ascending, legacy videos descending. Use
+`sortItemsForDisplay` and `serializePlaylistOrder` together. Apply the same active
+selection and public-file checks as `listStarterMedia`. The first 12 eligible
+rows are examined for supported public URLs. Bundled samples are the fallback
+when none qualify. Test both directions, privacy, retries and pins with
+`tests/admin-playlist-starters-postgres.test.ts`.
 
 ### Gallery destinations and reconciliation
 
