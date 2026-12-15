@@ -51,6 +51,19 @@ rate limits, CAPTCHA decisions, customer identity, invoice creation, and tax.
 Fulfillment remains in the [Stripe webhook owners](stripe-webhook.md). A browser
 return or successful UI callback never credits the wallet itself.
 
+On a successful return, show the balance and reconcile the receipt before
+offering another payment flow. The receipt is the source of the credited
+message. Checking again must never request quotes or prepare a Checkout
+Session. Only an explicit new top-up reopens the picker on this screen.
+A cancellation keeps the usual picker and selected amount. Return state is
+scoped to the current signed-in account, including switches back to it.
+
+Validate USD cents against the INTEGER storage range in the picker and at
+the wallet API boundary. Preserve interaction events containing an oversized
+amount with a null amount and an amountOutOfRange flag. This technical limit
+does not determine Stripe payment eligibility. Regression tests live in
+`tests/billing-post-checkout-browser.test.ts` and `tests/checkout-amount-range.test.ts`.
+
 ## Session lifecycle
 
 The native element waits for currency and quote loading to finish, then waits

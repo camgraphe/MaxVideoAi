@@ -47,6 +47,7 @@ type WalletTopupPanelProps = {
   quoteError: string | null;
   quoteLoading: boolean;
   selectedTopupAmountLabel: string;
+  selectedAmountTooLarge: boolean;
   selectedTopupCents: number;
   selectedTopupPaymentLabel: string | null;
   session: BillingSession;
@@ -94,6 +95,7 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
     quoteError,
     quoteLoading,
     selectedTopupAmountLabel,
+    selectedAmountTooLarge,
     selectedTopupCents,
     selectedTopupPaymentLabel,
     session,
@@ -125,7 +127,11 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
           selectedTopupCents={selectedTopupCents}
         />
 
-        <section className={styles.reviewSection} aria-labelledby="billing-review-title">
+        {!selectedAmountTooLarge && <section
+          className={styles.reviewSection}
+          aria-labelledby="billing-review-title"
+          hidden={customCardActive && Boolean(customAmountError)}
+        >
           <div className={styles.reviewHeading}>
             <div className={styles.stepHeading}>
               <span>2</span>
@@ -203,7 +209,7 @@ export function WalletTopupPanel(props: WalletTopupPanelProps) {
               />
             ) : null}
           </WalletCheckoutSummary>
-        </section>
+        </section>}
 
         {wallet && wallet.balance < 2 ? <p className="mt-3 text-sm text-state-warning">{copy.wallet.lowBalance}</p> : null}
       </div>

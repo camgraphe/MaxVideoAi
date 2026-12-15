@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { USD_TOPUP_TIERS } from '@/config/topupTiers';
+import { MAX_STORABLE_TOPUP_CENTS, USD_TOPUP_TIERS } from '@/config/topupTiers';
 import {
   createInitialTopupSelection,
   createReturnedTopupSelection,
@@ -36,18 +36,19 @@ export function useBillingTopupSelection({
   }, [initialSelection]);
 
   const customAmountCents = parseAmountToCents(customAmountInput);
-  const customAmountError = !customAmountInput.trim()
-    ? null
-    : customAmountCents == null
-      ? copy.wallet.customInvalid
-      : customAmountCents < 1000
-        ? copy.wallet.customMin
-        : null;
-  const customAmountValid = customAmountCents != null && customAmountCents >= 1000;
+  const selectedAmountTooLarge = selectedTopupCents > MAX_STORABLE_TOPUP_CENTS;
+  const customAmountTooLarge = customAmountCents != null && customAmountCents > MAX_STORABLE_TOPUP_CENTS;
+  let customAmountError = null;
+  if (customAmountInput.trim()) {
+    if (customAmountCents == null) customAmountError = copy.wallet.customInvalid;
+    else if (customAmountTooLarge) customAmountError = copy.wallet.customTooLarge;
+    else if (customAmountCents < 1000) customAmountError = copy.wallet.customMin;
+  }
+  const customAmountValid = customAmountCents != null && !customAmountError;
   const selectedPresetTier = USD_TOPUP_TIERS.find((entry) => entry.amountCents === selectedTopupCents) ?? null;
   const customAmountSelected =
     customAmountValid && selectedPresetTier == null && selectedTopupCents === customAmountCents;
-  const customCardActive = customEditorOpen || customAmountSelected;
+  const customCardActive = customEditorOpen || customAmountSelected || selectedAmountTooLarge;
   const selectedTopupAmountLabel = formatUsdAmount(selectedTopupCents);
 
   const focusCustomAmountInput = useCallback(() => {
@@ -61,6 +62,12 @@ export function useBillingTopupSelection({
     setCustomEditorOpen(true);
     focusCustomAmountInput();
   }, [focusCustomAmountInput]);
+
+  const onCustomAmountInputChange = useCallback((value: string) => {
+    // Editing an already applied custom amount must not unmount the input.
+    setCustomEditorOpen(true);
+    setCustomAmountInput(value);
+  }, []);
 
   const applyCustomAmount = useCallback(() => {
     if (!customAmountValid || customAmountCents == null) return;
@@ -90,9 +97,10 @@ export function useBillingTopupSelection({
     customAmountValid,
     customCardActive,
     handlePresetSelected,
-    onCustomAmountInputChange: setCustomAmountInput,
+    onCustomAmountInputChange,
     openCustomAmountEditor,
     restoreTopupSelection,
+    selectedAmountTooLarge,
     selectedTopupAmountLabel,
     selectedTopupCents,
   };

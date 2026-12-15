@@ -181,7 +181,7 @@ test('currency selector displays the quoted currency while enabled options are s
     checkoutCaptchaResetGeneration: 0, checkoutCaptchaToken: null, takeCheckoutCaptchaToken: () => null, copy: DEFAULT_BILLING_COPY,
     currencyLoading: true, currencyOptions: ['USD'], currencyStatus: 'Detecting currencies…',
     currencyStatusClass: '', customAmountCents: null, customAmountError: null, customAmountInput: '',
-    customAmountInputRef: null, customAmountValid: false, customCardActive: false,
+    customAmountInputRef: null, customAmountValid: false, customCardActive: false, selectedAmountTooLarge: false,
     formatUsdAmount: (cents) => `$${cents / 100}`, handleCheckoutCaptchaError: noop,
     handleCheckoutCaptchaRequired: noop, handleCheckoutCaptchaToken: noop, handleCurrencyChange: noop,
     handleExpressTopupFailed: noop, handleExpressTopupStarted: noop, handleTopUp: noop,
