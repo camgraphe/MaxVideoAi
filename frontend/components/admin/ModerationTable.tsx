@@ -10,7 +10,9 @@ import type { ModerationFilters } from '@/lib/admin/moderation-filters';
 import type { ModerationBucket, ModerationSurface, ModerationVideo, ModerationViewMode } from '@/components/admin/moderation/moderation-types';
 import { useModerationQueue, type ModerationReadOptions } from '@/components/admin/moderation/useModerationQueue';
 import { Button } from '@/components/ui/Button';
-import { useReviewQuality, SessionSummary } from './moderation/ReviewQuality.client';
+import { useReviewQuality } from './moderation/ReviewQuality.client';
+import { ReviewHistory } from './moderation/ReviewHistory.client';
+import { useQualityHistory } from './moderation/useQualityHistory';
 import { authFetch } from '@/lib/authFetch';
 
 export type { ModerationBucket, ModerationSurface, ModerationVideo, PlaylistOption, PlaylistTag, PublicationState } from '@/components/admin/moderation/moderation-types';
@@ -32,6 +34,8 @@ export function ModerationTable({
     items: videos, bucket: initialBucket, surface: initialSurface, filters: initialFilters, initialError, cursor: initialCursor,
   });
   const quality = useReviewQuality();
+  const qualityHistory = useQualityHistory();
+  const [showQuality,setShowQuality] = useState(false);
   const [isWriting, setWriting] = useState(false);
   const writing = useRef(false);
   const isPending = isWriting || Boolean(loading);
@@ -122,9 +126,10 @@ export function ModerationTable({
     renderPlaylistControls: assignments.renderPlaylistControls, surface };
   return <div className="review-workspace">
     <ModerationTableHeader bucket={bucket} embedded={embedded} filters={filters} isLoadingBucket={isPending}
+      onQuality={()=>{qualityHistory.reload();setShowQuality(true);}} marks={quality.marks.size}
       onLoadBucket={loadBucket} onSetViewMode={setViewMode} stats={stats} surface={surface} viewMode={viewMode}/>
     {surface === 'video' && assignments.playlistFetchError ? <p className="review-issue">{assignments.playlistFetchError}</p> : null}
-    <SessionSummary marks={quality.marks} clear={quality.clear}/>
+    {showQuality && <ReviewHistory quality={quality} history={qualityHistory} onClose={()=>setShowQuality(false)}/>}
     {feedback ? <p role="status" className="text-sm text-success">{feedback}</p> : null}
     {error ? <p role="alert" className="text-sm text-error">{error}
       <button type="button" className="ml-2 underline" disabled={isPending} onClick={() => loadBucket(bucket)}>Réessayer</button>

@@ -155,6 +155,15 @@ test('moderation exposes each tool through one collapsible control without losin
       const audio = page.locator('audio');
       await audio.waitFor({ timeout: 4000 });
       assert.equal(await audio.evaluate((el: HTMLAudioElement) => el.paused && el.controls), true);
+      const wave=page.getByRole('slider',{name:'Se déplacer dans la forme d’onde'});
+      assert.equal(await wave.count(),0,'no waveform is requested by default');
+      await page.getByRole('button',{name:'Forme d’onde'}).click();
+      await wave.waitFor({timeout:5000});
+      assert.equal(await page.locator('.qa-wave rect').count(),160);
+      await wave.focus();
+      await wave.press('ArrowRight');
+      await page.waitForFunction(()=>document.querySelector('audio')!.currentTime>.05,undefined,{timeout:2500});
+      assert.equal(await audio.evaluate((el:HTMLAudioElement)=>el.paused),true,'seeking must not start playback');
       await page.getByText('En boucle').click();
       await audio.evaluate(async (el: HTMLAudioElement) => { el.muted = true; await el.play(); });
       await page.waitForFunction(() => document.querySelector('audio')!.currentTime > .1, undefined, {timeout: 3000});

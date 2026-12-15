@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { AudioLines, ChartNoAxesColumn, ChevronDown, Film, Image, LayoutGrid, List, Search, X } from 'lucide-react';
+import { AudioLines, ChartNoAxesColumn, ClipboardCheck, ChevronDown, Film, Image, LayoutGrid, List, Search, X } from 'lucide-react';
 import { BUCKET_OPTIONS, SURFACE_OPTIONS, TOOL_SURFACE_OPTIONS } from './moderation-table-utils';
 import type { ModerationFilters } from '@/lib/admin/moderation-filters';
 import type { ModerationBucket, ModerationSurface, ModerationViewMode } from './moderation-types';
@@ -18,7 +18,7 @@ type ModerationStats = {
 const icons = { video: Film, image: Image, audio: AudioLines };
 
 export function ModerationTableHeader({
-  bucket, embedded, isLoadingBucket, onLoadBucket, onSetViewMode, stats, surface, viewMode, filters,
+  bucket, embedded, isLoadingBucket, onLoadBucket, onSetViewMode, stats, surface, viewMode, filters, onQuality, marks,
 }: {
   bucket: ModerationBucket;
   embedded: boolean;
@@ -29,6 +29,8 @@ export function ModerationTableHeader({
   surface: ModerationSurface;
   viewMode: ModerationViewMode;
   filters?: ModerationFilters;
+  onQuality?:()=>void;
+  marks?:number;
 }) {
   const [toolsExpanded, setToolsExpanded] = useState(false);
   const [report, setReport] = useState(false);
@@ -51,6 +53,9 @@ export function ModerationTableHeader({
         <button type="button" aria-expanded={report} className="ml-auto" onClick={() => setReport(!report)}>
           <ChartNoAxesColumn size={15}/>Bilan par modèle
         </button>
+        {onQuality && <button type="button" aria-haspopup="dialog" onClick={onQuality}>
+          <ClipboardCheck size={15}/>{marks ? 'Mon bilan · '+marks+' avis' : 'Suivi qualité'}
+        </button>}
       </div>
       {toolsExpanded ? <div id={toolFiltersId} role="group" aria-label="Outils" className="review-tools">
         {TOOL_SURFACE_OPTIONS.map(option => <button type="button" key={option.id} disabled={isLoadingBucket}
