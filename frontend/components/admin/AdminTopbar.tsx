@@ -18,7 +18,7 @@ export function AdminTopbar({ navGroups, onMenuOpen, onSearch }: {
   const { pinned } = useAdminPreferences();
   const current = match?.item;
   const owner = current?.parent ?? current?.id;
-  const tabs = match?.group.items.filter(item => !item.download && (item.id === owner || item.parent === owner)) ?? [];
+  const tabs = match?.group.items.filter(item => !item.download && (item.id !== 'studio' || current?.id === 'studio') && (item.id === owner || item.parent === owner)) ?? [];
   const favorite = Boolean(current && pinned.includes(current.id));
   const allowPin = current && canPinAdminTool(current);
   return <>

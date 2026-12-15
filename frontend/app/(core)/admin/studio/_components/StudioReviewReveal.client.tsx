@@ -16,17 +16,17 @@ export function StudioReviewReveal({ scope }: { scope: ReviewScope }) {
       const response = await fetch('/api/admin/studio/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(scope), cache: 'no-store' });
       if (response.status === 410) {
         setDetail(null);
-        throw new Error('The 90-day review window has expired. Detailed content is no longer available for review.');
+        throw new Error('La période de 90 jours a expiré. Le contenu détaillé est indisponible.');
       }
-      if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? 'Admin access is required.' : response.status === 404 ? 'This retained turn is no longer available.' : 'Evidence or access auditing is unavailable. No content was revealed.');
+      if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? 'Accès administrateur requis.' : response.status === 404 ? 'Cette demande a été supprimée ou a expiré.' : 'Données ou journalisation indisponibles. Aucun contenu ouvert.');
       const payload = await response.json() as { detail: ReviewDetail };
       setDetail(payload.detail);
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Review unavailable.'); }
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Lecture indisponible.'); }
     finally { setLoading(false); }
   }
   return <div className="space-y-5">
-    <AdminNotice>Revealing content records your admin ID, the target turn, and the access time. Only submitted text, the visible saved reply and selected operational facts are shown. Links and credential-shaped content are redacted. No raw export is available.</AdminNotice>
+    <AdminNotice>La lecture enregistre votre identité admin, la demande et l’heure. Les liens et secrets sont masqués. Le contenu privé reste limité au texte transmis, à la réponse visible et aux données techniques retenues.</AdminNotice>
     {error ? <div role="alert"><AdminNotice tone="error">{error}</AdminNotice></div> : null}
-    {detail ? <><button type="button" className="rounded border border-border px-4 py-2 text-sm" onClick={() => setDetail(null)}>Hide content</button><StudioReviewEvidence detail={detail} /></> : <button type="button" disabled={loading} onClick={() => void reveal()} className="rounded border border-border bg-surface px-4 py-3 text-sm font-medium disabled:opacity-50">{loading ? 'Recording access…' : 'Reveal recorded content'}</button>}
+    {detail ? <><button type="button" className="ad-button" onClick={() => setDetail(null)}>Masquer</button><StudioReviewEvidence detail={detail} /></> : <button type="button" disabled={loading} onClick={() => void reveal()} className="ad-button" data-primary>{loading ? 'Enregistrement de l’accès…' : 'Lire le contenu'}</button>}
   </div>;
 }

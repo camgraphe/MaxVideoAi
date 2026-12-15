@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/server/admin';
 import { loadAdminMcpOutcomes } from '@/server/admin-mcp-outcomes';
@@ -13,6 +14,7 @@ export const runtime = 'nodejs';
 type AdminMcpPageProps = {
   searchParams: Promise<{
     range?: string | string[];
+    controls?: string;
     trialUserId?: string | string[];
   }>;
 };
@@ -27,19 +29,22 @@ export default async function AdminMcpPage({ searchParams }: AdminMcpPageProps) 
 
   const params = await searchParams;
   const range = resolveAdminMcpRange(params.range);
-  const [metrics, outcomes] = await Promise.all([
-    loadAdminMcpMetrics(range.query),
-    loadAdminMcpOutcomes(range.query),
-  ]);
   const trialUserId = typeof params.trialUserId === 'string'
     ? params.trialUserId.trim() || null
     : null;
 
-  return (
-    <>
-      <McpLiveRefresh />
-      <AdminMcpView outcomes={outcomes} metrics={metrics} selectedRange={range.label} />
+  if (params.controls === 'trial' || trialUserId) {
+    return <div className="ar-report">
+      <header className="ad-heading">
+        <h1>Contrôle des essais</h1>
+        <Link prefetch={false} href={`/admin/mcp?range=${range.label}#controles`}>Retour aux contrôles MCP</Link>
+      </header>
       <McpTrialControls inspectionUserId={trialUserId} />
-    </>
-  );
+    </div>;
+  }
+  const [metrics, outcomes] = await Promise.all([
+    loadAdminMcpMetrics(range.query),
+    loadAdminMcpOutcomes(range.query),
+  ]);
+  return <AdminMcpView outcomes={outcomes} metrics={metrics} selectedRange={range.label} refresh={<McpLiveRefresh/>}/>;
 }

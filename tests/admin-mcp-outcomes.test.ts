@@ -5,7 +5,7 @@ import { loadAdminMcpOutcomes, MCP_CLIENT_LABELS } from '../frontend/server/admi
 import { readMcpAuthMetadata } from '../frontend/server/admin-mcp-auth-metadata.ts';
 import { recordMcpEvent } from '../frontend/src/server/agent-api/audit-events.ts';
 
-const originCoverage = { studio_quotes_excluded: 0, toolbox_quotes_excluded: 0, unknown_origin_quotes_excluded: 0 };
+const originCoverage = { mobile_quotes_excluded: 0, studio_quotes_excluded: 0, toolbox_quotes_excluded: 0, unknown_origin_quotes_excluded: 0 };
 
 const range = { from: new Date('2026-07-01Z'), to: new Date('2026-07-08Z'), timeZone: 'UTC' as const, conversionWindowSeconds: 60 };
 
@@ -74,6 +74,7 @@ test('admin outcomes expose every registered application family while preserving
     images: 0,
     image_failed: 0,
     image_pending: 0,
+    audio_generators: 0, audios_submitted: 0, audios: 0, audio_failed: 0, audio_pending: 0,
   };
   const executor = {
     async query<T>(sql: string): Promise<T[]> {
@@ -117,7 +118,7 @@ test('outcome outages stay unavailable and invalid dates never query', async () 
   assert.equal(calls, 0);
   const failed = await loadAdminMcpOutcomes(range, deps);
   assert.equal(failed.totals, null);
-  assert.match(failed.notices[0], /could not be loaded/);
+  assert.match(failed.notices[0], /indisponibles/);
 });
 
 test('missing aggregate columns fail closed instead of becoming zero', async () => {
@@ -127,6 +128,7 @@ test('missing aggregate columns fail closed instead of becoming zero', async () 
     client: 'all', accounts: 1, new_signups: 0, missing_profiles: 0,
     generators: 0, submitted: 0, videos: 0, failed: 0, pending: 0,
     image_generators: 0, images_submitted: 0, images: 0, image_failed: 0, image_pending: 0,
+    audio_generators: 0, audios_submitted: 0, audios: 0, audio_failed: 0, audio_pending: 0,
   };
   for (const missing of ['image_generators', 'generators', 'unknown_origin_quotes_excluded']) {
     const row = { ...base } as Record<string, unknown>;
@@ -139,7 +141,7 @@ test('missing aggregate columns fail closed instead of becoming zero', async () 
       } },
     });
     assert.equal(result.totals, null, `missing ${missing} must make aggregate data unavailable`);
-    assert.match(result.notices[0] ?? '', /could not be loaded/);
+    assert.match(result.notices[0] ?? '', /indisponibles/);
   }
 });
 
@@ -150,6 +152,7 @@ test('feed outages stay unavailable instead of rendering an empty feed', async (
     client: 'all', accounts: 0, new_signups: 0, missing_profiles: 0,
     generators: 0, submitted: 0, videos: 0, failed: 0, pending: 0,
     image_generators: 0, images_submitted: 0, images: 0, image_failed: 0, image_pending: 0,
+    audio_generators: 0, audios_submitted: 0, audios: 0, audio_failed: 0, audio_pending: 0,
   };
   const result = await loadAdminMcpOutcomes(range, {
     configured: () => true,
@@ -160,7 +163,7 @@ test('feed outages stay unavailable instead of rendering an empty feed', async (
     } },
   });
   assert.equal(result.generations, null);
-  assert.match(result.notices.join(' '), /recent MCP generations are unavailable/i);
+  assert.match(result.notices.join(' '), /générations MCP récentes sont indisponibles/i);
 });
 
 

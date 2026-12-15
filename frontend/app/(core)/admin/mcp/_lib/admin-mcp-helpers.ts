@@ -5,10 +5,10 @@ import { resolveMcpTrialToWalletWindowSeconds } from '@/server/agent-api/mcp-fun
 export type AdminMcpRangeLabel = '24h' | '7d' | '30d' | '90d';
 
 export const ADMIN_MCP_RANGE_OPTIONS: Array<{ value: AdminMcpRangeLabel; label: string }> = [
-  { value: '24h', label: '24 hours' },
-  { value: '7d', label: '7 days' },
-  { value: '30d', label: '30 days' },
-  { value: '90d', label: '90 days' },
+  { value: '24h', label: '24 h' },
+  { value: '7d', label: '7 j' },
+  { value: '30d', label: '30 j' },
+  { value: '90d', label: '90 j' },
 ];
 
 const RANGE_MILLISECONDS: Record<AdminMcpRangeLabel, number> = {
@@ -18,14 +18,14 @@ const RANGE_MILLISECONDS: Record<AdminMcpRangeLabel, number> = {
   '90d': 90 * 24 * 60 * 60 * 1000,
 };
 
-const numberFormatter = new Intl.NumberFormat('en-US');
-const moneyFormatter = new Intl.NumberFormat('en-US', {
+const numberFormatter = new Intl.NumberFormat('fr-FR');
+const moneyFormatter = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
   currency: 'USD',
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
-const percentFormatter = new Intl.NumberFormat('en-US', {
+const percentFormatter = new Intl.NumberFormat('fr-FR', {
   style: 'percent',
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -57,61 +57,61 @@ export function buildAdminMcpHref(range: AdminMcpRangeLabel): string {
 }
 
 export function formatMcpNumber(value: number | null): string {
-  return value === null ? 'Unavailable' : numberFormatter.format(value);
+  return value === null ? '—' : numberFormatter.format(value);
 }
 
 export function formatMcpMoney(valueCents: number | null): string {
-  return valueCents === null ? 'Unavailable' : moneyFormatter.format(valueCents / 100);
+  return valueCents === null ? '—' : moneyFormatter.format(valueCents / 100);
 }
 
 export function formatMcpPercent(value: number | null): string {
-  return value === null ? 'Unavailable' : percentFormatter.format(value);
+  return value === null ? '—' : percentFormatter.format(value);
 }
 
 export function buildMcpOverviewCards(metrics: AdminMcpMetrics): AdminMetricItem[] {
   const activity = metrics.activity;
   return [
     {
-      label: 'Connected users',
+      label: 'Comptes connectés',
       value: formatMcpNumber(activity?.connectedUsers ?? null),
-      helper: 'Distinct authenticated accounts that initialized MCP in this UTC window',
       tone: activity === null ? 'warning' : 'info',
     },
     {
-      label: 'New connections',
+      label: 'Premières connexions',
       value: formatMcpNumber(activity?.newConnectedUsers ?? null),
-      helper: 'Accounts whose first recorded MCP initialization occurred in this window',
       tone: activity === null ? 'warning' : 'success',
     },
     {
-      label: 'Tool success',
+      label: 'Réussite des appels',
       value: formatMcpPercent(activity?.toolSuccessRate ?? null),
-      helper: 'Successful tool responses divided by all recorded MCP tool calls',
       tone: activity?.toolSuccessRate === null || activity === null ? 'warning' : 'success',
     },
     {
-      label: 'Completed trials',
+      label: 'Essais terminés',
       value: formatMcpNumber(metrics.funnel?.trial_completed ?? null),
-      helper: 'Distinct users with an authoritative completed trial event',
       tone: metrics.funnel === null ? 'warning' : 'default',
     },
     {
-      label: 'First paid users',
+      label: 'Premiers payeurs',
       value: formatMcpNumber(metrics.firstPaidUsers),
-      helper: 'Distinct users reaching their first paid MCP generation',
       tone: metrics.firstPaidUsers === null ? 'warning' : 'default',
     },
     {
-      label: 'MCP revenue',
+      label: 'Débits MCP',
       value: formatMcpMoney(metrics.revenueCents),
-      helper: 'Authoritative charge receipts linked to MCP jobs',
       tone: metrics.revenueCents === null ? 'warning' : 'success',
     },
   ];
 }
 
+const measurementLabels:Record<keyof AdminMcpMetrics['availability'],string> = {
+  funnel:'parcours de conversion',audit:'journal',recommendationToQuote:'recommandation vers devis',
+  receipts:'débits attribués',providerCosts:'coûts des fournisseurs',polling:'suivis de statut',
+  uploads:'envois de fichiers',restorations:'restitutions',revocation:'révocations',authentication:'authentification',
+};
+
 export function describeAvailability(metrics: AdminMcpMetrics): string[] {
-  return Object.entries(metrics.availability)
-    .filter((entry): entry is [string, { status: 'unavailable'; reason: string }] => entry[1].status === 'unavailable')
-    .map(([section, state]) => `${section}: ${state.reason}`);
+  return (Object.keys(metrics.availability) as Array<keyof typeof measurementLabels>)
+    .filter(key=>metrics.availability[key].status==='unavailable')
+    .map(key=>measurementLabels[key]);
 }

@@ -2,6 +2,7 @@ import './admin-workspace.css';
 import './admin-rail.css';
 import './admin-controls.css';
 import './admin-register.css';
+import './admin-report.css';
 import './admin-quick-access.css';
 import type { ReactNode } from 'react';
 import type { AdminTheme, RowDensity } from '@/components/admin/admin-preferences.client';

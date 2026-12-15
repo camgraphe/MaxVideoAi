@@ -30,8 +30,8 @@ const smokeRoutes: SmokeRoute[] = [
   },
   {
     path: '/admin/mcp/openai',
-    heading: 'Plugin OpenAI',
-    section: 'Comptes avec solde à zéro signalé',
+    heading: 'Plugin ChatGPT',
+    section: 'Comptes liés',
   },
   {
     path: '/admin/video-seo',

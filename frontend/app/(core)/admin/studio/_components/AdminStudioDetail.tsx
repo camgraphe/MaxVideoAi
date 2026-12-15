@@ -1,18 +1,30 @@
 import Link from 'next/link';
-import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
-import { AdminNotice } from '@/components/admin-system/feedback/AdminNotice';
+import { ReportRows } from '@/components/admin/reports/ReportSummary';
 import type { ReviewTurn } from '@/server/admin-studio-review/contracts';
 import { StudioReviewReveal } from './StudioReviewReveal.client';
 import { reviewProgressLabel, reviewStateLabel } from './StudioReviewStatus';
 
-export function AdminStudioDetail({ turn, unavailable = false }: { turn?: ReviewTurn; unavailable?: boolean }) {
-  return <div className="space-y-6">
-    <AdminPageHeader title="Studio turn review" description="A bounded view of retained operational evidence. It cannot reconstruct the full historical model context." actions={<Link prefetch={false} href="/admin/studio" className="text-sm underline">All Studio turns</Link>} />
-    {unavailable || !turn ? <AdminNotice tone="warning">Turn evidence is unavailable. No conversation content has been revealed.</AdminNotice> : <>
-      <dl className="grid gap-3 rounded-xl border border-border bg-surface p-5 text-sm sm:grid-cols-2">{Object.entries({ Account: turn.userId, Project: turn.projectId, Turn: turn.requestId, 'Stored state': reviewStateLabel(turn.state), 'Request progress': reviewProgressLabel(turn), 'Created (UTC)': turn.createdAt, 'Model attempts': turn.attempts }).map(([label, value]) => <div key={label}><dt className="text-text-muted">{label}</dt><dd className="break-all">{value}</dd></div>)}</dl>
-      <AdminNotice>Ready means a visible reply was saved. Preparation outcomes require reviewing the recorded actions and any quote.</AdminNotice>
-      <Link prefetch={false} className="block text-sm underline" href={`/admin/assistants/${turn.requestId}?${new URLSearchParams({source:'studio',userId:turn.userId,scopeId:turn.projectId})}`}>Inspect recorded context and human reviews</Link>
-      <StudioReviewReveal scope={{ userId: turn.userId, projectId: turn.projectId, requestId: turn.requestId }} />
+export function AdminStudioDetail({turn, unavailable=false}:{turn?:ReviewTurn; unavailable?:boolean}) {
+  return <div className="ar-report space-y-4">
+    <header className="ad-heading">
+      <div><h1>Demande Studio</h1>{turn && <p>{new Date(turn.createdAt).toLocaleString('fr-FR',{timeZone:'UTC'})} UTC</p>}</div>
+      <Link prefetch={false} className="ad-button" href="/admin/studio">Retour au journal</Link>
+    </header>
+    {unavailable || !turn ? <p className="ar-alert">Demande indisponible. Aucun contenu n’a été ouvert.</p> : <>
+      <div className="ar-two break-all">
+        <ReportRows title="Demande" rows={[
+          ['Compte',<Link prefetch={false} key="user" href={'/admin/users/'+encodeURIComponent(turn.userId)}>{turn.userId}</Link>],
+          ['Projet',turn.projectId],['Demande',turn.requestId],['Devis',turn.quoteId],
+        ]}/>
+        <ReportRows title="Avancement" rows={[
+          ['Réponse',reviewStateLabel(turn.state)],['Suite',reviewProgressLabel(turn)],['Essais du modèle',turn.attempts],
+        ]} description="Le résultat de la préparation se vérifie dans les actions et le devis."/>
+      </div>
+      <Link prefetch={false} className="block text-sm" href={`/admin/assistants/${turn.requestId}?${new URLSearchParams({source:'studio',userId:turn.userId,scopeId:turn.projectId})}`}>
+        Examiner le contexte et les évaluations internes ↗
+      </Link>
+      <StudioReviewReveal key={`${turn.userId}:${turn.projectId}:${turn.requestId}`}
+        scope={{userId:turn.userId,projectId:turn.projectId,requestId:turn.requestId}}/>
     </>}
   </div>;
 }

@@ -1,47 +1,109 @@
 import Link from 'next/link';
-import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
-import { AdminSection } from '@/components/admin-system/shell/AdminSection';
-import { AdminNotice } from '@/components/admin-system/feedback/AdminNotice';
+import { ReportTable } from '@/components/admin/reports/ReportTable.client';
 import { reviewIssues, type AssistantReviewFilter, type ReviewItem, type ReviewList } from '@/server/admin-assistant-review/contracts';
 import type { MiloMetrics } from '@/server/admin-assistant-review/milo-metrics';
 import { MiloOverview } from './MiloOverview';
 import { MILO_LEVELS } from '@/lib/studio/assistance-contract';
+import { sourceLabels, issueLabels, verdictLabels, stateLabels } from './review-labels';
 
+export { sourceLabels };
 // Old client selection keys can now address different provider models.
 // Only the audited usage detail has the actual provider identity.
 export function assistantLabel(item: ReviewItem) {
-  if (item.source === 'mcp') return 'Host model unknown';
+  if (item.source === 'mcp') return 'Modèle hôte inconnu';
   const level = Object.values(MILO_LEVELS).find(value => value.model === item.assistantModel);
-  return level ? 'Milo ' + level.label : item.assistantModel ?? 'See per-call usage';
+  return level ? 'Milo ' + level.label : item.assistantModel ?? 'Voir les appels';
 }
 
-export const sourceLabels = { composer: 'AI assistants', studio: 'Studio', mcp: 'MCP preparations' };
 export const reviewHref = (item: ReviewItem) => `/admin/assistants/${item.requestId}?${new URLSearchParams({ source: item.source, userId: item.userId, scopeId: item.scopeId })}`;
-export function AssistantReviewList({ data, filter, metrics, invalid }: { data?: ReviewList; filter?: AssistantReviewFilter; metrics?: MiloMetrics; invalid?: boolean }) {
-  const listHref = (changes: Partial<AssistantReviewFilter>) => '/admin/assistants?' + new URLSearchParams(Object.entries({ ...filter, ...changes }).filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)]));
-  const pageHref = (page: number) => listHref({ page });
-  return <div className="space-y-5">
-    <AdminPageHeader title="Assistant review" description="Review conversations with their recorded context. Share findings across model guidance, Studio and MCP." actions={<Link href="/admin/mcp" prefetch={false} className="text-sm underline">MCP metrics</Link>} />
-    {metrics && <MiloOverview metrics={metrics} period={filter?.miloRange ?? '30d'} href={miloRange => listHref({ miloRange })} />}
-    <AdminSection title="Find recorded work" description="Lists contain metadata only. Content opens through an audited reveal. A conversation filter shows turns oldest first.">
-      <form action="/admin/assistants" className="flex flex-wrap items-end gap-3">
-        {filter?.miloRange && <input type="hidden" name="miloRange" value={filter.miloRange} />}
-        <label className="grid gap-1 text-sm">Source<select name="source" defaultValue={filter?.source ?? 'composer'} className="rounded border border-border bg-bg px-3 py-2">{Object.entries(sourceLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        {([['userId', 'Account ID'], ['scopeId', 'Conversation / project / quote ID'], ['mediaModel', 'Media model ID'], ['state', 'Stored state']] as const).map(([key, label]) => <label key={key} className="grid gap-1 text-sm">{label}<input name={key} defaultValue={filter?.[key]} maxLength={128} className="max-w-full rounded border border-border bg-bg px-3 py-2" /></label>)}
-        <label className="grid gap-1 text-sm">Human review<select name="verdict" defaultValue={filter?.verdict ?? ''} className="rounded border border-border bg-bg px-3 py-2"><option value="">All</option><option value="unreviewed">Unreviewed</option><option value="useful">Useful</option><option value="needs_work">Needs work</option></select></label>
-        <label className="grid gap-1 text-sm">Issue<select name="issue" defaultValue={filter?.issue ?? ''} className="rounded border border-border bg-bg px-3 py-2"><option value="">All</option>{reviewIssues.map(issue => <option value={issue} key={issue}>{issue.replaceAll('_',' ')}</option>)}</select></label>
-        <button type="submit" className="rounded border border-border px-4 py-2 text-sm">Filter</button>
-      </form>
-    </AdminSection>
-    <AdminNotice>{filter?.source === 'mcp' ? 'MCP shows retained OAuth video/image preparations and their generation outcome. External host conversations, host model/token use and other tool calls are not reconstructed.' : 'Saved replies and successful API calls do not establish creative quality. Use human reviews and the recorded context to identify improvements.'} Studio may select several media models within one turn; inspect its actions rather than filtering it by one media model.</AdminNotice>
-    {invalid ? <AdminNotice tone="error">Invalid filters. Use a listed source, a 7d, 30d or 90d Milo period, bounded IDs and page 0–100.</AdminNotice> : data?.status === 'unavailable' ? <AdminNotice tone="warning">This evidence source is unavailable. Check its database/schema. This is not an empty result.</AdminNotice> : data?.status === 'available' ? <AdminSection title={filter?.scopeId ? 'Conversation timeline' : 'Recent recorded work'}>
-      {data.items.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{['Created (UTC)', 'Account / context', 'Models', 'State', 'Review'].map(label => <th className="border-b border-border p-2" key={label}>{label}</th>)}</tr></thead><tbody>{data.items.map(item => <tr key={`${item.userId}:${item.scopeId}:${item.requestId}`}>
-        <td className="border-b border-border p-2 whitespace-nowrap">{item.createdAt.replace('T', ' ').replace('Z', '')}</td>
-        <td className="border-b border-border p-2"><span className="block break-all">{item.userId}</span><Link prefetch={false} className="text-xs underline break-all" href={'/admin/assistants?' + new URLSearchParams({ source: item.source, userId: item.userId, scopeId: item.scopeId })}>{item.source === 'mcp' ? 'Quote' : 'Conversation'} · {item.scopeId}</Link></td>
-        <td className="border-b border-border p-2">{item.mediaModel ?? 'See recorded context'}<span className="block text-xs text-text-muted">{assistantLabel(item)}</span></td>
-        <td className="border-b border-border p-2">{item.state ?? 'Unknown'}<span className="block text-xs text-text-muted">{item.reviewVerdict?.replaceAll('_',' ') ?? 'Unreviewed'}</span></td><td className="border-b border-border p-2"><Link prefetch={false} className="underline" href={reviewHref(item)}>Inspect</Link></td>
-      </tr>)}</tbody></table></div> : <p className="text-sm">No retained records match these filters.</p>}
-      <nav aria-label="Assistant review pages" className="mt-4 flex justify-between text-sm">{filter && filter.page > 0 ? <Link prefetch={false} href={pageHref(filter.page - 1)}>Previous</Link> : <span />}{data.hasMore && filter && filter.page < 100 ? <Link prefetch={false} href={pageHref(filter.page + 1)}>Next</Link> : null}</nav>
-    </AdminSection> : null}
-  </div>;
+const listHref = (filter: Partial<AssistantReviewFilter>) => '/admin/assistants?' +
+  new URLSearchParams(Object.entries(filter).filter(([,v])=>v!==undefined).map(([k,v])=>[k,String(v)]));
+const shorten = (value:string) => value.length>16 ? value.slice(0,8)+'…'+value.slice(-4) : value;
+const date = new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short',timeZone:'UTC'});
+
+type Props={data?:ReviewList; filter?:AssistantReviewFilter; metrics?:MiloMetrics; invalid?:boolean};
+
+export function AssistantReviewList({data,filter,metrics,invalid}:Props) {
+  const list=<ReviewResults data={data} filter={filter} invalid={invalid}/>;
+  const filtered=filter && (filter.userId || filter.state || filter.mediaModel || filter.issue || filter.verdict || filter.page || filter.source!=='composer');
+  return metrics ? <MiloOverview metrics={metrics} period={filter?.miloRange ?? '30d'}
+    href={miloRange=>listHref({...filter,miloRange})} initial={filtered?'revues':undefined}>{list}</MiloOverview> :
+    <div className="ar-report space-y-4">
+      <header className="ad-heading">
+        <h1>{filter?.scopeId?'Fil de la demande':filter?.source==='mcp'?'Préparations MCP':'Revue des demandes'}</h1>
+        <div className="ar-title-actions">
+          <Link className="ad-button" prefetch={false} href="/admin/assistants">Bilan de Milo</Link>
+          <Link className="ad-button" prefetch={false} href="/admin/mcp">Activité MCP</Link>
+        </div>
+      </header>
+      {list}
+    </div>;
+}
+
+function ReviewResults({data,filter,invalid}:Props) {
+  const pageHref = (page:number) => listHref({...filter,page})+'#revues';
+  const filtered=filter?.scopeId || filter?.mediaModel || filter?.state;
+  return <>
+    <form action="/admin/assistants#revues" className="space-y-2 min-w-0" key={listHref(filter??{})}>
+      {filter?.miloRange && <input type="hidden" name="miloRange" value={filter.miloRange}/>}
+      {filter?.limit && <input type="hidden" name="limit" value={filter.limit}/>}
+      <div className="ad-filter">
+        <select aria-label="Source" name="source" defaultValue={filter?.source??'composer'} className="ad-input">
+          {Object.entries(sourceLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+        </select>
+        <input aria-label="Identifiant du compte" name="userId" defaultValue={filter?.userId} placeholder="ID du compte" maxLength={128} className="ad-input min-w-0 flex-auto"/>
+        <select aria-label="Évaluation" name="verdict" defaultValue={filter?.verdict??''} className="ad-input">
+          <option value="">Tous les avis</option>{Object.entries(verdictLabels).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+        </select>
+        <select aria-label="Problème" name="issue" defaultValue={filter?.issue??''} className="ad-input">
+          <option value="">Tous les motifs</option>{reviewIssues.map(issue=><option value={issue} key={issue}>{issueLabels[issue]}</option>)}
+        </select>
+        <button type="submit" className="ad-button" data-primary>Filtrer</button>
+        <Link prefetch={false} className="text-xs" href={listHref({miloRange:filter?.miloRange})+'#revues'}>Effacer</Link>
+      </div>
+      <details className="ar-info" open={!!filtered}>
+        <summary>Conversation, modèle et état</summary>
+        <div className="ad-filter mt-2">
+          {([['scopeId','ID de conversation, projet ou devis'],['mediaModel','ID du modèle média'],['state','État enregistré']] as const).map(([key,label])=>
+            <input key={key} className="ad-input min-w-0 flex-auto" name={key} aria-label={label} placeholder={label} defaultValue={filter?.[key]} maxLength={128}/>)}
+        </div>
+      </details>
+    </form>
+    <p className="ar-note">{filter?.scopeId?'Du plus ancien au plus récent. ':'Du plus récent au plus ancien. '}
+      Liste indépendante de la période du bilan. Seules les métadonnées sont visibles ici. Toute lecture du contenu est journalisée.
+      {filter?.source==='mcp' ? ' Les préparations vidéo et image OAuth sont visibles ici. Les conversations et appels de l’hôte restent inconnus.' :
+        filter?.source==='studio' ? ' Plusieurs modèles peuvent être utilisés dans un échange. Consulter les actions pour en voir le détail.' : ''}
+    </p>
+    {invalid ? <p className="ar-alert">Filtres invalides. Vérifiez les identifiants, la période et la page demandée.</p> :
+      data?.status==='unavailable'? <p className="ar-alert">La source est indisponible. Impossible de vérifier les demandes.</p> :
+      data?.status==='available' ? <>
+        <ReportTable label="Demandes enregistrées" headings={['Date (UTC)','Compte','Contexte','Assistant','Média','État','Avis']}
+          alignLeft={[0,1,2,3,4,5,6]} empty="Aucune demande ne correspond à ces filtres." rows={data.items.map(item=>{
+            const verdict=item.reviewVerdict??'unreviewed';
+            return {
+              key:`${item.userId}:${item.scopeId}:${item.requestId}`,
+              values:[item.createdAt,item.userId,item.scopeId,assistantLabel(item),item.mediaModel,item.state,verdict],
+              display:[
+                <Link prefetch={false} key="date" href={reviewHref(item)} title={`Examiner la demande ${item.requestId}`}>
+                  {date.format(new Date(item.createdAt))} ↗
+                </Link>,
+                <Link prefetch={false} key="user" title={item.userId} href={'/admin/users/'+encodeURIComponent(item.userId)}>{shorten(item.userId)}</Link>,
+                <Link prefetch={false} key="context" title={item.scopeId} href={listHref({source:item.source,userId:item.userId,scopeId:item.scopeId})}>
+                  {item.source==='mcp'?'Devis':'Fil'} · {shorten(item.scopeId)}
+                </Link>,
+                undefined,undefined,item.state ? stateLabels[item.state]??item.state : 'Inconnu',
+                <Link prefetch={false} key="review" href={reviewHref(item)}><span className="ad-dot"
+                  data-tone={verdict==='useful'?'good':verdict==='needs_work'?'warn':undefined}>{verdictLabels[verdict]??verdict}</span></Link>,
+              ],
+            };
+          })}/>
+        <nav className="ad-pager" aria-label="Pages des demandes">
+          <span>Page {(filter?.page??0)+1} · {data.items.length} résultat{data.items.length===1?'':'s'}</span>
+          <div>
+            {filter && filter.page>0 && <Link prefetch={false} className="ad-button" href={pageHref(filter.page-1)}>Précédente</Link>}
+            {data.hasMore && filter && filter.page<100 && <Link prefetch={false} className="ad-button" href={pageHref(filter.page+1)}>Suivante</Link>}
+          </div>
+        </nav>
+      </> : null}
+  </>;
 }

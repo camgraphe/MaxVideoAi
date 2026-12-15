@@ -1,6 +1,6 @@
-// These are quote counts before the window end, matching cumulative account activity.
-export function mcpQuoteOriginNotices(studio: number, toolbox: number, unknown: number): string[] {
-  return studio + toolbox + unknown > 0 ? [
-    `Only OAuth MCP quotes contribute to outcomes. Quotes excluded before the window end (including cumulative account activity): Studio: ${studio}; Toolbox: ${toolbox}; Unknown origin: ${unknown}.`,
+// Counts are cumulative, like the set of connected accounts.
+export function mcpQuoteOriginNotices(studio: number, toolbox: number, unknown: number, mobile: number): string[] {
+  return studio + toolbox + unknown + mobile > 0 ? [
+    `Seuls les devis MCP via OAuth sont retenus. Devis exclus avant la fin de période · Studio ${studio} · Outils ${toolbox} · App ${mobile} · Origine inconnue ${unknown}.`,
   ] : [];
 }

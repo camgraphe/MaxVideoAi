@@ -329,7 +329,7 @@ test('admin MCP aggregates enforce causal ordering, canonical UTC windows, and t
     });
     const result = await load();
     assert.deepEqual(result.notices, []);
-    assert.deepEqual(result.totals, { accounts: 5, newSignups: 4, generators: 3, submitted: 8, videos: 5, failed: 1, pending: 2, imageGenerators: 1, imagesSubmitted: 3, images: 1, imageFailed: 1, imagePending: 1 });
+    assert.deepEqual(result.totals, { accounts: 5, newSignups: 4, generators: 3, submitted: 8, videos: 5, failed: 1, pending: 2, imageGenerators: 1, imagesSubmitted: 3, images: 1, imageFailed: 1, imagePending: 1, audioGenerators: 0, audiosSubmitted: 0, audios: 0, audioFailed: 0, audioPending: 0 });
     assert.equal(result.clients.find((row) => row.client === 'codex')?.videos, 2);
     assert.equal(result.clients.find((row) => row.client === 'claude')?.videos, 1);
     assert.equal(result.clients.find((row) => row.client === 'chatgpt')?.newSignups, 1);

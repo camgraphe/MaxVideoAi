@@ -77,13 +77,13 @@ export async function releaseTrialAction(formData: FormData): Promise<void> {
 }
 
 function integer(value: number | null): string {
-  return value === null ? 'Unavailable' : new Intl.NumberFormat('en-US').format(value);
+  return value === null ? 'Indisponible' : new Intl.NumberFormat('fr-FR').format(value);
 }
 
 function money(value: number | null): string {
   return value === null
-    ? 'Unavailable'
-    : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value / 100);
+    ? 'Indisponible'
+    : new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD' }).format(value / 100);
 }
 
 export async function McpTrialControls({
@@ -101,34 +101,35 @@ export async function McpTrialControls({
 
   return (
     <AdminSection
-      title="Included trial operations"
-      description="Fail-closed lifecycle inspection and support correction. No raw request, media, or fraud identifiers are shown."
+      title="État du programme"
+      description="Vérifie les réservations et les résultats avant de libérer un essai."
     >
       <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-3">
-          <OperationValue label="Checked-in kill switch" value={operations.killSwitch.checkedIn ? 'Enabled' : 'Disabled'} />
-          <OperationValue label="Runtime kill switch" value={operations.killSwitch.runtime ? 'Enabled' : 'Disabled'} />
-          <OperationValue label="Effective trial state" value={operations.killSwitch.effective ? 'Enabled' : 'Disabled'} />
+          <OperationValue label="Configuration publiée" value={operations.killSwitch.checkedIn ? 'Activé' : 'Désactivé'} />
+          <OperationValue label="Configuration du serveur" value={operations.killSwitch.runtime ? 'Activé' : 'Désactivé'} />
+          <OperationValue label="État effectif" value={operations.killSwitch.effective ? 'Activé' : 'Désactivé'} />
         </div>
 
         {operations.availability === 'unavailable' ? (
           <AdminNotice tone="warning">
-            Trial operations are unavailable ({operations.reasonCode}). Counts are hidden rather than shown as zero.
+            Essais indisponibles pour le moment ({operations.reasonCode}).
           </AdminNotice>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-            <OperationValue label="Accepted" value={integer(operations.counts?.accepted ?? null)} />
-            <OperationValue label="Reserved" value={integer(operations.counts?.reserved ?? null)} />
-            <OperationValue label="Completed / Consumed" value={integer(operations.counts?.consumed ?? null)} />
-            <OperationValue label="Released" value={integer(operations.counts?.released ?? null)} />
-            <OperationValue label="Provider cost" value={money(operations.providerCostCents)} />
-            <OperationValue label="Suspicious velocity (24h)" value={integer(operations.suspiciousVelocity)} />
+            <OperationValue label="Acceptés" value={integer(operations.counts?.accepted ?? null)} />
+            <OperationValue label="Réservés" value={integer(operations.counts?.reserved ?? null)} />
+            <OperationValue label="Consommés" value={integer(operations.counts?.consumed ?? null)} />
+            <OperationValue label="Libérés" value={integer(operations.counts?.released ?? null)} />
+            <OperationValue label="Coût fournisseur" value={money(operations.providerCostCents)} />
+            <OperationValue label="Fréquence suspecte (24 h)" value={integer(operations.suspiciousVelocity)} />
           </div>
         )}
 
-        <form method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-hairline bg-bg/60 p-4">
-          <label className="min-w-64 flex-1 text-sm text-text-secondary">
-            Exact user ID
+        <form method="get" className="flex flex-wrap items-end gap-3 border-y border-hairline py-4">
+          <input type="hidden" name="controls" value="trial" />
+          <label className="min-w-0 flex-1 text-sm text-text-secondary">
+            Identifiant exact du compte
             <input
               name="trialUserId"
               defaultValue={inspectionUserId ?? ''}
@@ -137,41 +138,42 @@ export async function McpTrialControls({
             />
           </label>
           <button type="submit" className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold text-text-primary">
-            Inspect user
+            Vérifier le compte
           </button>
         </form>
 
         {inspectionUserId && !inspection ? (
-          <AdminEmptyState>No exact trial entitlement was found, or inspection is unavailable.</AdminEmptyState>
+          <AdminEmptyState>Aucun essai retrouvé pour ce compte ou contrôle indisponible.</AdminEmptyState>
         ) : null}
 
         {inspection ? (
-          <div className="rounded-xl border border-hairline bg-bg/60 p-4">
+          <div className="py-2">
             <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <OperationValue label="User" value={inspection.userId} mono />
-              <OperationValue label="Entitlement" value={inspection.entitlementState} />
-              <OperationValue label="Quote" value={inspection.quoteState ?? 'None'} />
-              <OperationValue label="Job state" value={inspection.jobState ?? 'None'} />
-              <OperationValue label="Output present" value={inspection.outputPresent ? 'Yes' : 'No'} />
-              <OperationValue label="Reserved at" value={inspection.reservedAt ?? 'Not reserved'} />
+              <OperationValue label="Compte" value={inspection.userId} mono />
+              <OperationValue label="Droit à l’essai" value={inspection.entitlementState} />
+              <OperationValue label="Devis" value={inspection.quoteState ?? '—'} />
+              <OperationValue label="État de la génération" value={inspection.jobState ?? '—'} />
+              <OperationValue label="Résultat disponible" value={inspection.outputPresent ? 'Oui' : 'Non'} />
+              <OperationValue label="Réservé le" value={inspection.reservedAt ?? 'Aucune réservation'} />
             </dl>
             {releaseAvailable ? (
               <form action={releaseTrialAction} className="mt-4 flex flex-wrap items-end gap-3 border-t border-hairline pt-4">
                 <input type="hidden" name="userId" value={inspection.userId} />
                 <input type="hidden" name="jobId" value={inspection.jobId ?? ''} />
                 <label className="text-sm text-text-secondary">
-                  Allowlisted reason
-                  <select name="reason" className="mt-1 block rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary">
-                    <option value="support_verified_no_output">Support verified no output</option>
-                    <option value="provider_confirmed_no_output">Provider confirmed no output</option>
+                  Motif vérifié
+                  <select required name="reason" defaultValue="" className="mt-1 block rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary">
+                    <option value="" disabled>Choisir le motif de libération</option>
+                    <option value="support_verified_no_output">Absence de résultat vérifiée par le support</option>
+                    <option value="provider_confirmed_no_output">Absence de résultat confirmée par le fournisseur</option>
                   </select>
                 </label>
                 <button type="submit" className="rounded-lg border border-danger/40 px-4 py-2 text-sm font-semibold text-danger">
-                  Release reserved trial
+                  Libérer l’essai réservé
                 </button>
               </form>
             ) : (
-              <AdminNotice tone="info">Manual release is unavailable unless the entitlement is reserved, consistent, and has no output.</AdminNotice>
+              <AdminNotice tone="info">Seul un essai réservé, cohérent et sans résultat peut être libéré.</AdminNotice>
             )}
           </div>
         ) : null}
@@ -186,7 +188,7 @@ function OperationValue({ label, value, mono = false }: {
   mono?: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-hairline bg-surface px-3 py-2">
+    <div className="py-2">
       <dt className="text-xs text-text-muted">{label}</dt>
       <dd className={mono ? 'mt-1 break-all font-mono text-xs text-text-primary' : 'mt-1 text-sm font-semibold text-text-primary'}>{value}</dd>
     </div>

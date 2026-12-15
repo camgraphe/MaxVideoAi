@@ -33,22 +33,18 @@ test('admin MCP view owns decision surfaces and explicit unavailable, empty, and
   const view = readFileSync(viewPath, 'utf8');
   assert.match(view, /export function AdminMcpView/);
   assert.doesNotMatch(view, /['"]use client['"]/);
-  for (const owner of ['AdminPageHeader', 'AdminMetricGrid', 'AdminSection', 'AdminNotice', 'AdminEmptyState']) {
+  const reports = readFileSync(join(root, 'frontend/app/(core)/admin/mcp/_components/McpReports.tsx'), 'utf8');
+  for (const owner of ['ReportPanels', 'McpApplications', 'McpSummary', 'McpTools', 'McpErrors', 'McpControls']) {
     assert.match(view, new RegExp(owner));
   }
   for (const label of [
-    'Funnel',
-    'Cohort conversion',
-    'Acquisition source split',
-    'Errors',
-    'Cost guardrails',
-    'Publication flags',
-    'Operations alerts',
-  ]) {
-    assert.match(view, new RegExp(label, 'i'));
-  }
-  assert.match(view, /Unavailable/i);
-  assert.match(view, /No MCP/i);
+    'Parcours des comptes', 'Conversion par cohorte', 'Origine des connexions', 'Erreurs',
+    'Coûts et montants facturés', 'Publication des fonctions', 'Alertes de fonctionnement',
+  ]) assert.match(reports, new RegExp(label, 'i'));
+  assert.match(reports,/indisponible/i);
+  assert.match(reports,/Aucune erreur MCP/i);
+  assert.match(view,/mesures indisponibles/);
+  assert.match(view,/role|ReportTools/);
 });
 
 test('MCP generation feed follows the existing visible 30-second admin sync lifecycle', () => {
@@ -146,7 +142,7 @@ test('MCP generation outcomes keep video metrics and add bounded image-safe job 
   assert.doesNotMatch(outcomes + queries, /INSERT INTO|UPDATE \w+|DELETE FROM/i);
   assert.doesNotMatch(queries, /\b(prompt|email|request_json|video_url|access_token)\b/);
   assert.match(queries, /job.user_id = quote.user_id/);
-  assert.match(queries, /surface IN \('video', 'image'\)/);
+  assert.match(queries, /surface IN \('video', 'image', 'audio'\)/);
   assert.match(queries, /MCP_GENERATION_ITEMS|admin-mcp:generation-items/);
   assert.match(outcomes, /imageGenerators/);
   assert.match(outcomes, /generations/);

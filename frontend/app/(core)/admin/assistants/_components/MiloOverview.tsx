@@ -1,148 +1,167 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { AdminNotice } from '@/components/admin-system/feedback/AdminNotice';
-import { AdminSection } from '@/components/admin-system/shell/AdminSection';
-import { AdminMetricGrid } from '@/components/admin-system/surfaces/AdminMetricGrid';
-import { AdminStatTable } from '@/components/admin-system/surfaces/AdminStatTable';
-import { ADMIN_TIME_ZONE, formatAdminReportingTime } from '@/lib/admin/reporting-window';
+import { ReportPanels, ReportLink } from '@/components/admin/reports/ReportPanels.client';
+import { ReportRows, ReportSummary, ReportTools } from '@/components/admin/reports/ReportSummary';
+import { ReportTable } from '@/components/admin/reports/ReportTable.client';
+import { ADMIN_TIME_ZONE } from '@/lib/admin/reporting-window';
 import { miloRanges, type MiloRange } from '@/server/admin-assistant-review/contracts';
 import type { MiloCounts, MiloMetrics } from '@/server/admin-assistant-review/milo-metrics';
 import type { MiloCosts } from '@/server/admin-assistant-review/milo-costs';
 import { STUDIO_SOL_CREDITS_PER_DOLLAR } from '@/lib/studio/assistance-contract';
 
-const count = new Intl.NumberFormat('en-US').format;
-const quantity = (n: number, label: string) => `${count(n)} ${label}${n === 1 ? '' : 's'}`;
-const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 });
-const date = new Intl.DateTimeFormat('en-GB', { timeZone: ADMIN_TIME_ZONE, day: 'numeric', month: 'short' });
+const count = new Intl.NumberFormat('fr-FR').format;
+const percent = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 1 });
+const date = new Intl.DateTimeFormat('fr-FR', { timeZone: ADMIN_TIME_ZONE, day: 'numeric', month: 'short' });
+const until = new Intl.DateTimeFormat('fr-FR', { timeZone: ADMIN_TIME_ZONE, day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
 const rate = (part: number, base: number) => base ? percent.format(part / base) : '—';
 const resolved = (row: MiloCounts) => row.complete + row.partial + row.failed;
-const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format;
+const dollars = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', currencyDisplay:'narrowSymbol' }).format;
 function cost(row: MiloCosts['total'] | NonNullable<MiloCosts['workspaces']>[number]) {
   const { minUsd, maxUsd } = row;
   if ('priced' in row && !row.priced && row.unpriced) return '—';
-  const usd = (n: number) => n > 0 && n < 0.01 ? '<$0.01' : dollars(n);
-  return usd(minUsd) === usd(maxUsd) ? usd(minUsd) : `${usd(minUsd)}–${usd(maxUsd)}`;
+  const usd = (n: number) => n > 0 && n < 0.01 ? '< 0,01 $' : dollars(n);
+  return usd(minUsd) === usd(maxUsd) ? usd(minUsd) : `${usd(minUsd)} – ${usd(maxUsd)}`;
 }
 
-type Props = { metrics: MiloMetrics; period: MiloRange; href: (period: MiloRange) => string };
+type Available = Extract<MiloMetrics, { status: 'available' }>;
+type Props = { metrics: MiloMetrics; period: MiloRange; href: (period: MiloRange) => string; children?: ReactNode; initial?:string };
 
-export function MiloOverview({ metrics, period, href }: Props) {
-  return (
-    <AdminSection
-      title="Milo usage and outcomes"
-      description={`${date.format(new Date(metrics.from))} – ${formatAdminReportingTime(metrics.to)} Madrid · Create and Studio · Admin excluded. Filters below only affect the list.`}
-      action={
-        <nav aria-label="Milo reporting period" className="flex gap-1 rounded-lg border border-border p-1 text-xs font-medium">
-          {miloRanges.map(value => (
-            <Link key={value} href={href(value)} prefetch={false} scroll={false}
-              aria-current={period === value ? 'page' : undefined}
-              className={`rounded-md px-3 py-2 ${period === value ? 'bg-text-primary text-surface' : 'text-text-secondary hover:bg-bg'}`}>
-              {value.slice(0, -1)} days
-            </Link>
-          ))}
+export function MiloOverview({ metrics, period, href, children, initial }: Props) {
+  return <section className="ar-report">
+    <header className="ad-heading">
+      <div>
+        <h1>Milo et Studio</h1>
+        <p>{date.format(new Date(metrics.from))} – {until.format(new Date(metrics.to))} · Madrid · Hors admin</p>
+      </div>
+      <div className="ar-title-actions">
+        <nav className="ad-switch" aria-label="Période de Milo">
+          {miloRanges.map(value => <ReportLink key={value} href={href(value)} aria-current={period === value ? 'page' : undefined}>
+            {value.slice(0, -1)} j
+          </ReportLink>)}
         </nav>
-      }
-      contentClassName="pb-2"
-    >
-      {metrics.status === 'unavailable'
-        ? <AdminNotice tone="warning" className="mt-3">Milo metrics are unavailable for this period. Review records load separately.</AdminNotice>
-        : <MiloSummary metrics={metrics} />}
-    </AdminSection>
-  );
+        <Link prefetch={false} href="/admin/studio" className="ad-button">Journal Studio</Link>
+      </div>
+    </header>
+    {metrics.status === 'unavailable' ? <>
+      <p className="ar-alert">Les indicateurs de Milo sont indisponibles pour cette période. Les demandes sont chargées séparément.</p>
+      {children}
+    </> : <MiloSummary metrics={metrics} initial={initial}>{children}</MiloSummary>}
+  </section>;
 }
 
-function MiloSummary({ metrics }: { metrics: Extract<MiloMetrics, { status: 'available' }> }) {
-  const { total, composer, studio, studioJobs, costs } = metrics;
-  const reviewed = total.useful + total.needsWork;
+function MiloSummary({ metrics, children, initial }: { metrics: Available; children:ReactNode; initial?:string }) {
+  const { total, costs } = metrics;
   const finished = resolved(total);
-  return (
-    <>
-      <AdminMetricGrid columnsClassName="grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6" items={[
-        { label: 'Milo accounts', value: count(total.accounts), helper: `${quantity(total.requests, 'request')} across both workspaces` },
-        { label: 'Creator adoption', value: rate(total.creatorsUsingMilo, total.activeCreators),
-          helper: `${count(total.creatorsUsingMilo)} of ${quantity(total.activeCreators, 'active creator')} used Milo` },
-        { label: 'Used on 2+ days', value: rate(total.repeatAccounts, total.accounts),
-          helper: `${count(total.repeatAccounts)} of ${quantity(total.accounts, 'Milo account')}` },
-        { label: 'Top account share', value: rate(total.largestAccountRequests, total.requests),
-          helper: `${count(total.largestAccountRequests)} of ${quantity(total.requests, 'request')} from one account` },
-        { label: 'Reply success', value: rate(total.complete, finished),
-          helper: `${count(total.complete)} full ${total.complete === 1 ? 'reply' : 'replies'} out of ${quantity(finished, 'resolved request')}` },
-        { label: 'Chat cost · USD', value: costs ? cost(costs.total) : '—',
-          helper: costs ? `${quantity(costs.total.priced, 'priced call')} · ${count(costs.total.unpriced)} unpriced` : 'Supplier costs unavailable' },
-      ]} />
-      {costs?.launch === null && <AdminNotice tone="warning">Launch budget unavailable. Check accounting before enabling additional usage.</AdminNotice>}
-      {costs?.launch && <AdminNotice className="my-3" tone={costs.launch.alert ? 'warning' : 'info'}>
-        <p className="text-text-primary">
-          {costs.launch.alert ? 'Review launch spending. ' : ''}Milo launch · {dollars(costs.launch.grossUsd)} of {dollars(costs.launch.limitUsd)} committed.
-          {' '}{dollars(costs.launch.giftCents / 100)} left for extra messages. Includes admin, media and pending reservations since launch, across all reporting periods.
-        </p>
-      </AdminNotice>}
-      {total.requests ? (
-        <div className="flex flex-wrap gap-x-5 gap-y-1 py-3 text-xs leading-5 text-text-secondary">
-          <span>{count(total.failed)} failed · {count(composer.spendingLimits)} blocked by limits in Create</span>
-          <span>{count(studio.partial)} partial Studio {studio.partial === 1 ? 'reply' : 'replies'} · {count(total.requests - finished)} unresolved</span>
-          <span>{quantity(reviewed, 'internal review')}</span>
-        </div>
-      ) : <p className="py-3 text-sm text-text-secondary">No Milo requests recorded in this period.</p>}
-      <details className="border-b border-hairline text-sm">
-        <summary className="cursor-pointer py-2 font-medium text-text-primary">Workspaces, costs and metric definitions</summary>
-        <div className="divide-y divide-hairline border-y border-hairline lg:hidden">
-          {[composer, studio].map(row => (
-            <div key={row.source} className="py-2 text-xs leading-5 text-text-secondary tabular-nums">
-              <p className="flex items-center justify-between font-semibold text-text-primary">
-                <span>{row.source === 'composer' ? 'Create' : 'Studio'}</span>
-                <span>{rate(row.complete, resolved(row))} success</span>
-              </p>
-              <p>{quantity(row.accounts, 'account')} · {quantity(row.requests, 'request')}</p>
-              <p>{count(row.complete)} full · {count(row.partial)} partial · {count(row.failed)} failed · {count(row.requests - resolved(row))} unresolved</p>
-            </div>
-          ))}
-        </div>
-        <AdminStatTable className="hidden lg:block" rows={[composer, studio]} getRowKey={row => row.source} empty={null}
-          tableClassName="whitespace-nowrap tabular-nums" columns={[
-            { key: 'name', header: 'Workspace', render: row => row.source === 'composer' ? 'Create' : 'Studio' },
-            { key: 'accounts', header: 'Accounts', render: row => count(row.accounts) },
-            { key: 'requests', header: 'Requests', render: row => count(row.requests) },
-            { key: 'full', header: 'Full replies', render: row => count(row.complete) },
-            { key: 'rate', header: 'Success', render: row => rate(row.complete, resolved(row)) },
-            { key: 'partial', header: 'Partial', render: row => count(row.partial) },
-            { key: 'failed', header: 'Failed', render: row => count(row.failed) },
-            { key: 'open', header: 'Unresolved', render: row => count(row.requests - resolved(row)) },
-          ]} />
-        <div className="grid gap-3 py-3 text-xs leading-5 text-text-secondary md:grid-cols-2">
-          {costs && (
-            <div className="md:col-span-2">
-              <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm tabular-nums text-text-primary">
-                {costs.levels.map(row => <span key={row.level}>{row.level} · <strong>{cost(row)}</strong> ({count(row.priced)} priced{row.unpriced ? `, ${count(row.unpriced)} unpriced` : ''})</span>)}
-              </div>
-              <p>Supplier cost for settled chat calls created in this period, including deleted projects. A request can use several calls. Excludes media analysis and generation.</p>
-              {costs.workspaces === null && <p>Workspace credit accounting is unavailable.</p>}
-              {!!costs.workspaces?.length && (
-                <>
-                  <div className="my-2 grid gap-2 sm:grid-cols-2">
-                    {costs.workspaces.map(row => (
-                      <div key={row.workspace} className="rounded-lg border border-hairline p-3 tabular-nums">
-                        <strong className="text-text-primary">{row.workspace} · {cost(row)} supplier cost</strong>
-                        <p>{count(row.included)} included credits used · {rate(row.cached, row.input)} of input tokens cached</p>
-                        <p>{count(row.purchased)} purchased credits used ({dollars(row.purchased / STUDIO_SOL_CREDITS_PER_DOLLAR)})</p>
-                      </div>
-                    ))}
-                  </div>
-                  <p>Credits used on priced calls after refunds. Pack usage is valued at the credit conversion rate. Provider promotions are excluded.</p>
-                </>
-              )}
-            </div>
-          )}
-          <p><strong>Create.</strong> {quantity(composer.proposals, 'prompt or script proposal')} in {count(composer.complete)} full {composer.complete === 1 ? 'reply' : 'replies'}. Apply and generation are untracked here.</p>
-          <p><strong>Studio.</strong> {studioJobs
-            ? `${count(studioJobs.completed)} of ${quantity(studioJobs.linked, 'linked job')} completed for ${quantity(studioJobs.accounts, 'account')}.`
-            : 'Linked generation outcomes are unavailable.'}</p>
-          <p><strong>Adoption.</strong> Active creators have a completed generation submitted in this period. Each Milo account counts once overall, even if it used both workspaces. Days follow Madrid time.</p>
-          <p><strong>Reply success.</strong> Full replies divided by full, partial and failed requests. Studio replies requiring continuation count as partial. Pending and unknown states stay unresolved.</p>
-          <p className="md:col-span-2"><strong>Internal reviews.</strong> {reviewed
-            ? `${count(total.useful)} useful and ${count(total.needsWork)} needing work, using the latest verdict per request.`
-            : 'No requests have a current rating.'} Customer satisfaction is unmeasured.</p>
-        </div>
-      </details>
-    </>
-  );
+  return <>
+    <ReportSummary items={[
+      { label:'Comptes Milo', value:count(total.accounts), note:`${count(total.requests)} demandes` },
+      { label:'Utilisation', tone:'green', value:rate(total.creatorsUsingMilo,total.activeCreators),
+        note:`${count(total.creatorsUsingMilo)} sur ${count(total.activeCreators)} créateurs actifs` },
+      { label:'Réponses complètes', tone:'amber', value:rate(total.complete,finished),
+        note:`${count(total.complete)} sur ${count(finished)} demandes résolues` },
+      { label:'Coût du chat · USD', tone:'purple', value:costs ? cost(costs.total) : null,
+        note:costs ? `${count(costs.total.priced)} appels chiffrés · ${count(costs.total.unpriced)} sans prix` : 'Coût fournisseur indisponible' },
+    ]}/>
+    {costs?.launch?.alert && <p className="ar-alert" role="status">
+      Seuil du pilote atteint. {dollars(costs.launch.grossUsd)} engagés sur {dollars(costs.launch.limitUsd)}.
+      {' '}Il reste {dollars(costs.launch.giftCents / 100)} pour les messages en plus.
+    </p>}
+    {costs?.launch === null && <p className="ar-alert">Budget de lancement indisponible. Vérifier les dépenses avant d’augmenter les limites.</p>}
+    <ReportPanels label="Rapports Milo" initial={initial} extra={<ReportTools/>} panels={[
+      { id:'activite', label:'Activité', content:<MiloUsage metrics={metrics}/> },
+      { id:'couts', label:'Coûts et crédits', content:<MiloAccounting costs={costs}/> },
+      { id:'qualite', label:'Qualité', content:<MiloQuality metrics={metrics}/> },
+      { id:'revues', label:'Revue des demandes', content:children },
+    ]}/>
+  </>;
+}
+
+function MiloUsage({metrics}:{metrics:Available}) {
+  const {total,composer,studio,costs} = metrics;
+  const launch = costs?.launch;
+  return <>
+    {!total.requests && <p className="ar-empty">Aucune demande Milo sur cette période.</p>}
+    <section>
+      <ReportTable label="Réponses par espace" headings={['Espace','Comptes','Demandes','Complètes','Taux','Partielles','Échecs','En suspens','Coût']}
+        rows={[composer,studio].map(row=>{
+          const name=row.source==='composer'?'Create':'Studio';
+          const amount=costs?.workspaces?.find(entry=>entry.workspace===name);
+          const ended=resolved(row);
+          return {key:name,values:[name,row.accounts,row.requests,row.complete,ended ? row.complete/ended : null,row.partial,
+            row.failed,row.requests-ended,amount?.maxUsd ?? null],display:[
+            <Link key={name} prefetch={false} href={`/admin/assistants?source=${row.source}#revues`}>{name}</Link>,
+            undefined,undefined,undefined,rate(row.complete,ended),undefined,undefined,undefined,amount && cost(amount),
+          ]};
+        })}/>
+      <p className="ar-note">{count(composer.spendingLimits)} demandes bloquées par les limites dans Create.
+        {' '}Les réponses Studio qui demandent une suite sont partielles. Le taux exclut les demandes en suspens.</p>
+    </section>
+    <div className="ar-two">
+      <ReportRows title="Fréquence et concentration" rows={[
+        ['Utilisation sur au moins deux jours',rate(total.repeatAccounts,total.accounts)],
+        ['Part du premier compte',rate(total.largestAccountRequests,total.requests)],
+      ]} description={`${count(total.repeatAccounts)} comptes sont revenus. Le plus actif a envoyé ${count(total.largestAccountRequests)} demandes.`}/>
+      {launch ? <ReportRows title="Budget du pilote" rows={[
+        ['Engagé depuis le lancement',`${dollars(launch.grossUsd)} / ${dollars(launch.limitUsd)}`],
+        ['Reste pour les messages en plus',dollars(launch.giftCents/100)],
+      ]} description="Toutes périodes confondues, activité admin, médias et réservations en cours inclus."/> :
+        <ReportRows title="Résultats techniques" rows={[
+          ['Réponses partielles',count(total.partial)],['Demandes en échec',count(total.failed)],['En suspens',count(total.requests-resolved(total))],
+        ]}/>}
+    </div>
+    <details className="ar-info"><summary>Comment lire ces chiffres</summary>
+      <p>Un créateur actif a soumis une génération terminée avec succès pendant la période.
+        Chaque compte apparaît une seule fois dans le total, même s’il utilise les deux espaces. Jours de Madrid.</p>
+      <p>Le taux mesure les réponses complètes parmi les réponses complètes, partielles et en échec. La qualité est évaluée séparément.</p>
+    </details>
+  </>;
+}
+
+function MiloAccounting({costs}:{costs:MiloCosts|null}) {
+  if (!costs) return <p className="ar-alert">Coûts fournisseur indisponibles.</p>;
+  return <>
+    <section>
+      <h2>Appels de chat facturés</h2>
+      <ReportTable label="Appels par niveau" headings={['Niveau','Chiffrés','Sans prix','Coût fournisseur']} rows={costs.levels.map(row=>({
+        key:row.level,values:[row.level==='Other'?'Autres':row.level,row.priced,row.unpriced,row.maxUsd],
+        display:[undefined,undefined,undefined,cost(row)],
+      }))}/>
+      <p className="ar-note">Appels soldés créés sur la période, projets supprimés inclus. Une demande peut utiliser plusieurs appels. Analyse et génération de médias exclues.</p>
+    </section>
+    {costs.workspaces===null ? <p className="ar-alert">Détail des crédits par espace indisponible.</p> : !!costs.workspaces.length && <section>
+      <h2>Crédits utilisés par espace</h2>
+      <ReportTable label="Crédits par espace" headings={['Espace','Inclus','Achetés','Valeur des achats utilisés','Entrée en cache','Coût fournisseur']}
+        rows={costs.workspaces.map(row=>({
+          key:row.workspace,values:[row.workspace,row.included,row.purchased,row.purchased/STUDIO_SOL_CREDITS_PER_DOLLAR,row.input?row.cached/row.input:null,row.maxUsd],
+          display:[undefined,undefined,undefined,dollars(row.purchased/STUDIO_SOL_CREDITS_PER_DOLLAR),rate(row.cached,row.input),cost(row)],
+        }))}/>
+      <p className="ar-note">Appels chiffrés après remboursements. Les achats sont valorisés au taux de conversion des crédits. Promotions fournisseur exclues. Le cache mesure la part des jetons d’entrée réutilisés.</p>
+    </section>}
+  </>;
+}
+
+function MiloQuality({metrics}:{metrics:Available}) {
+  const {total,composer,studio,studioJobs} = metrics;
+  const reviewed=total.useful+total.needsWork;
+  return <>
+    <section>
+      <div className="ar-line"><h2>Évaluations internes</h2><a href="#revues">Relire une demande</a></div>
+      <p className="ar-note">{reviewed ? `${count(total.useful)} utile${total.useful>1?'s':''} et ${count(total.needsWork)} à revoir.` : 'Aucune demande évaluée.'}
+        {' '}Dernier avis par demande. La satisfaction client reste inconnue.</p>
+      <ReportTable label="Évaluations par espace" headings={['Espace','Demandes','Utiles','À revoir','Part évaluée']}
+        rows={[composer,studio].map(row=>{
+          const rated=row.useful+row.needsWork;
+          return {key:row.source,values:[row.source==='composer'?'Create':'Studio',row.requests,row.useful,row.needsWork,row.requests?rated/row.requests:null],
+            display:[undefined,undefined,undefined,undefined,rate(rated,row.requests)]};
+        })}/>
+    </section>
+    <div className="ar-two">
+      <ReportRows title="Create" rows={[['Propositions de prompt ou de script',count(composer.proposals)],['Réponses complètes',count(composer.complete)]]}
+        description="L’application d’une proposition et la génération qui suit ne sont pas attribuées ici."/>
+      {studioJobs ? <ReportRows title="Studio" rows={[
+        ['Générations liées terminées',`${count(studioJobs.completed)} / ${count(studioJobs.linked)}`],
+        ['Comptes concernés',count(studioJobs.accounts)],
+      ]}/> : <p className="ar-alert">Les résultats des générations liées à Studio sont indisponibles.</p>}
+    </div>
+  </>;
 }

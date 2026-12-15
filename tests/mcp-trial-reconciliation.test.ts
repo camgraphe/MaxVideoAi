@@ -697,11 +697,11 @@ test('admin trial operations have a dedicated atomic server owner and server-onl
   assert.match(controls, /'use server'/);
   assert.match(controls, /requireAdmin/);
   assert.match(controls, /assertSameOrigin/);
-  assert.match(controls, /Accepted|Reserved/);
-  assert.match(controls, /Consumed|Completed/);
-  assert.match(controls, /Released/);
-  assert.match(controls, /Provider cost/);
-  assert.match(controls, /Suspicious velocity/);
+  assert.match(controls, /Acceptés|Réservés/);
+  assert.match(controls, /Consommés/);
+  assert.match(controls, /Libérés/);
+  assert.match(controls, /Coût fournisseur/);
+  assert.match(controls, /Fréquence suspecte/);
   assert.doesNotMatch(controls, /fingerprint|oauth_client_id|video_url|pricing_snapshot/i);
   assert.match(page, /McpTrialControls/);
 });

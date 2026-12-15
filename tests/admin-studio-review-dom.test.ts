@@ -29,12 +29,12 @@ test('admin content stays hidden until an explicit reveal and visible text is es
     assert.match(dom.window.document.body.textContent!,/A quiet product film/);
     assert.match(dom.window.document.body.textContent!,/<script>alert/);
     assert.equal(dom.window.document.querySelector('script'),null);
-    assert.match(dom.window.document.body.textContent!,/evidence source is unavailable/);
+    assert.match(dom.window.document.body.textContent!,/Source indisponible/);
     await React.act(async () => dom.window.document.querySelector('button')!.click());
     assert.doesNotMatch(dom.window.document.body.textContent!,/A quiet product film/);
     responseStatus = 410;
     await React.act(async () => dom.window.document.querySelector('button')!.click());
-    assert.match(dom.window.document.querySelector('[role="alert"]')!.textContent!,/90.day.*expired/i);
+    assert.match(dom.window.document.querySelector('[role="alert"]')!.textContent!,/90 jours.*expiré/i);
     assert.doesNotMatch(dom.window.document.body.textContent!,/A quiet product film/);
   } finally {
     await React.act(async () => root.unmount());dom.window.close();
@@ -53,20 +53,20 @@ test('admin list and detail distinguish a saved reply from a request that needs 
   try {
     await React.act(async () => root.render(React.createElement(AdminStudioList, { data: { status: 'available', turns: [turn], hasMore: true }, filter: { page: 0, limit: 1, completion: 'incomplete' } })));
     const rowText = dom.window.document.querySelector('tbody tr')!.textContent!;
-    assert.match(rowText, /Reply saved/);
-    assert.match(rowText, /Needs continuation.*action limit/i);
-    assert.doesNotMatch(rowText, /Succeeded|Preparation complete/);
+    assert.match(rowText, /Réponse enregistrée/);
+    assert.match(rowText, /À poursuivre.*limite d’actions/i);
+    assert.doesNotMatch(rowText, /Succès|Préparation terminée|Succeeded|Preparation complete/);
     assert.equal((dom.window.document.querySelector('select[name="completion"]') as HTMLSelectElement).value, 'incomplete');
-    const next = [...dom.window.document.querySelectorAll('a')].find(link => link.textContent === 'Next');
+    const next = [...dom.window.document.querySelectorAll('a')].find(link => link.textContent === 'Suivante');
     assert.equal(new URL(next!.href).searchParams.get('completion'), 'incomplete');
     await React.act(async () => root.render(React.createElement(AdminStudioDetail, { turn })));
-    assert.match(dom.window.document.body.textContent!, /Reply saved/);
-    assert.match(dom.window.document.body.textContent!, /Needs continuation.*action limit/i);
-    assert.ok([...dom.window.document.querySelectorAll('button')].some(button => button.textContent === 'Reveal recorded content'));
+    assert.match(dom.window.document.body.textContent!, /Réponse enregistrée/);
+    assert.match(dom.window.document.body.textContent!, /À poursuivre.*limite d’actions/i);
+    assert.ok([...dom.window.document.querySelectorAll('button')].some(button => button.textContent === 'Lire le contenu'));
     assert.doesNotMatch(dom.window.document.body.textContent!, /PARAMETER_INVALID|NEVER|Succeeded/);
     await React.act(async () => root.render(React.createElement(AdminStudioList, { data: { status: 'available', turns: [{ ...turn, incomplete: false, continuationReason: null }], hasMore: false }, filter: { page: 0, limit: 50 } })));
-    assert.match(dom.window.document.querySelector('tbody tr')!.textContent!, /No continuation recorded/);
-    assert.doesNotMatch(dom.window.document.querySelector('tbody tr')!.textContent!, /Succeeded|Preparation complete/);
+    assert.match(dom.window.document.querySelector('tbody tr')!.textContent!, /Aucune suite signalée/);
+    assert.doesNotMatch(dom.window.document.querySelector('tbody tr')!.textContent!, /Succès|Préparation terminée|Succeeded|Preparation complete/);
   } finally {
     await React.act(async () => root.unmount()); dom.window.close();
     for (const [key, descriptor] of prior) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }

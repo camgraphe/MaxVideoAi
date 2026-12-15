@@ -22,7 +22,7 @@ test('shared reviewer reveals on demand, keeps failed notes and records explicit
   try {
     await React.act(async () => root.render(React.createElement(ui.AssistantReview, { scope })));
     assert.equal(requests.length, 0); assert.doesNotMatch(dom.window.document.body.textContent!, /A blue boat/);
-    await React.act(async () => button('Reveal recorded content').click());
+    await React.act(async () => button('Lire le contenu').click());
     assert.match(dom.window.document.body.textContent!, /A blue boat|The complete proposed prompt/);
     assert.equal(dom.window.document.querySelector('script'), null);
     assert.match(dom.window.document.body.textContent!, /unsafe/);
@@ -31,20 +31,20 @@ test('shared reviewer reveals on demand, keeps failed notes and records explicit
       Object.getOwnPropertyDescriptor(dom.window.HTMLTextAreaElement.prototype, 'value')!.set!.call(note, 'Wrong duration');
       note.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
     });
-    await React.act(async () => button('Save review').click());
-    assert.match(dom.window.document.body.textContent!, /could not be saved/i);
+    await React.act(async () => button('Enregistrer l’avis').click());
+    assert.match(dom.window.document.body.textContent!, /Impossible d’enregistrer l’avis/i);
     const firstSave = requests.at(-1)!;
     rejectSave = false;
-    await React.act(async () => button('Save review').click());
+    await React.act(async () => button('Enregistrer l’avis').click());
     assert.equal(requests.at(-1)!.id, firstSave.id, 'An unchanged failed save keeps its idempotency identity');
-    assert.match(dom.window.document.body.textContent!, /Review saved/i);
-    await React.act(async () => button('Hide content').click());
+    assert.match(dom.window.document.body.textContent!, /Avis enregistré/i);
+    await React.act(async () => button('Masquer le contenu').click());
     assert.doesNotMatch(dom.window.document.body.textContent!, /A blue boat|The complete proposed prompt/);
-    await React.act(async () => button('Reveal recorded content').click());
+    await React.act(async () => button('Lire le contenu').click());
     expired = true;
-    await React.act(async () => button('Save review').click());
-    assert.match(dom.window.document.querySelector('[role="alert"]')!.textContent!, /90.day.*expired/i);
-    assert.doesNotMatch(dom.window.document.body.textContent!, /A blue boat|The complete proposed prompt|Your note is preserved/);
+    await React.act(async () => button('Enregistrer l’avis').click());
+    assert.match(dom.window.document.querySelector('[role="alert"]')!.textContent!, /90 jours.*expiré/i);
+    assert.doesNotMatch(dom.window.document.body.textContent!, /A blue boat|The complete proposed prompt|Votre note reste disponible/);
     assert.equal(dom.window.document.querySelector('textarea'), null, 'Expiry clears the detailed review and its unsaved note');
   } finally {
     await React.act(async () => root.unmount()); dom.window.close();
