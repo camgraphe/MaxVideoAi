@@ -91,13 +91,33 @@ test('MCP admin renders live activity before a collapsed measurement coverage di
 
   for (const label of ['Comptes connectés', 'Les installations ne sont pas observables directement',
     'Connexions authentifiées', 'Déjà connectés avant cette période','Appels réussis','Suivis de statut',
-    'Outils les plus utilisés','41 échecs sans code structuré','8 mesures indisponibles']) assert.ok(html.includes(label),label);
+    'Outils les plus utilisés','41 échecs sans code structuré','8 indicateurs non suivis']) assert.ok(html.includes(label),label);
   assert.match(html,/list_models[\s\S]*?>12<.*?>6<.*?>1<.*?91,7/);
   assert.doesNotMatch(html, />UNKNOWN</);
   assert.match(html, /<details/);
-  assert.ok(html.indexOf('Appels d’outils') < html.indexOf('8 mesures indisponibles'));
+  assert.doesNotMatch(html, /mesure[s]? indisponible[s]?<\/summary>|Lecture indisponible/);
+  assert.ok(html.indexOf('Appels d’outils') < html.indexOf('8 indicateurs non suivis'));
   assert.equal((html.match(/role="tab"/g) ?? []).length,5);
   assert.equal((html.match(/aria-selected="true"/g) ?? []).length,1);
+});
+
+test('the coverage disclosure separates a missing reading from signals that are not collected', () => {
+  const metrics = activityMetrics();
+  metrics.availability.audit = unavailable('internal query error');
+  metrics.availability.polling = unavailable('internal query error');
+  metrics.activity = null;
+  metrics.toolUsage = [];
+  metrics.pollingCalls = null;
+  metrics.errors = null;
+  const html = renderToStaticMarkup(createElement(AdminMcpView, {
+    metrics,
+    outcomes: { totals: null, clients: [], generations: null, notices: [] },
+    selectedRange: '30d',
+  }));
+  assert.match(html, /2 mesures indisponibles/);
+  assert.match(html, /Lecture indisponible · journal des appels · suivis de statut/);
+  assert.match(html, /8 indicateurs non suivis/);
+  assert.doesNotMatch(html, /internal query error|10 mesures indisponibles/);
 });
 
 test('the acquisition split remains distinct from self-reported application attribution', () => {
@@ -148,6 +168,11 @@ test('video, image and tool-call metrics lead the page and explain attribution l
   assert.match(html, /application déclarée/);
   assert.match(html, /Glama.*ne prouve pas une arrivée par son annuaire/i);
   assert.match(html, /Générations MCP récentes/);
+  assert.match(html, /2 dernières générations/);
+  assert.doesNotMatch(html, /2 sur 2/);
+  assert.match(html, /data-layout="compact"[^>]*>[\s\S]*?Demandes<\/td><td>9<\/td><td>0<\/td><td>0/);
+  assert.match(html, /<tr><td[^>]*><a [^>]*aria-label="Ouvrir le dossier du [^"]*UTC/);
+  assert.match(html, /role="region" aria-label="Bilan des générations MCP" tabindex="0"/i);
   let previousPosition = -1;
   const breakdownPosition = html.indexOf('Répartition par application');
   for (const label of ['Utilisateurs actifs', 'Appels d’outils', 'Vidéos prêtes', 'Images prêtes', 'Audios prêts']) {

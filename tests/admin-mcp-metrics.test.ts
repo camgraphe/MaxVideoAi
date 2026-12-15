@@ -9,7 +9,7 @@ import {
   type McpMetricProducerCapabilities,
   type McpOperationsAlertThresholds,
 } from '../frontend/server/admin-mcp-metrics.ts';
-import { buildMcpOverviewCards } from '../frontend/app/(core)/admin/mcp/_lib/admin-mcp-helpers.ts';
+import { buildMcpOverviewCards, describeAvailability } from '../frontend/app/(core)/admin/mcp/_lib/admin-mcp-helpers.ts';
 
 const RANGE = {
   from: new Date('2026-07-01T00:00:00.000Z'),
@@ -414,6 +414,9 @@ test('a failed recommendation cohort query is unavailable rather than an empty c
   assert.equal(metrics.recommendationToQuoteRate, null);
   assert.equal(metrics.availability.recommendationToQuote.status, 'unavailable');
   assert.match(metrics.availability.recommendationToQuote.reason ?? '', /query failed/i);
+  const { unavailable, notTracked } = describeAvailability(metrics, ALL_PRODUCERS);
+  assert.deepEqual(unavailable, ['passage de la recommandation au devis']);
+  assert.deepEqual(notTracked, ['révocations OAuth', 'erreurs avant authentification']);
 });
 
 test('partial provider accounting and non-normalized receipt currencies stay unavailable', async () => {

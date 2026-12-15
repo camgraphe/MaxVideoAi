@@ -458,6 +458,23 @@ audio alongside image and video. The recent generation sample is bounded and
 must not be used as the denominator for period metrics. Live refresh is optional.
 Loading the report does not apply trial controls or reveal request content.
 
+The two MCP report queries collapse repeated client observations into half-open
+intervals per account and OAuth client. Include evidence from before the start of
+the report. A self-reported family takes precedence over landing attribution from
+its first observation onward. Ties at a single instant use the first family in
+lexical order. A later change applies to the new interval only. The shared
+transaction lookup still uses the original evidence source. The PostgreSQL
+quote-origin test checks attribution boundaries and guards against reading the
+full audit log separately for each item.
+
+The coverage disclosure groups missing measures by producer capability. Disabled
+producers, revocations and pre-authentication errors are outside reporting
+coverage. Failures for enabled measures open the disclosure and leave values
+unavailable. Neither case supplies a zero or exposes internal errors.
+On narrow screens the generation summary shows one column per medium. Its
+figures come from the same counts as on desktop. The timestamp in the first
+column of the recent list opens the job and remains visible when scrolling.
+
 `/admin/mcp/openai` shows the plugin journey and recovery after errors.
 `/admin/assistants` groups Milo costs, usage and quality review. Its Studio
 journal preserves the reviewed access path and audit records. `/admin/mobile`
