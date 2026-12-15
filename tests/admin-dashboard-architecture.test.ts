@@ -30,7 +30,9 @@ test('overview uses bounded reads and represents unavailable measurements honest
   const panel = readFileSync('frontend/app/(core)/admin/_components/DashboardActivity.client.tsx', 'utf8');
   assert.match(panel, /Indisponible/);
   assert.match(panel, /trendIntervals\(trend.current, grain\)/);
-  assert.match(view, /timeZone: 'Europe\/Madrid'/);
+  assert.match(view, /import \{ adminTimestamp \} from '@\/lib\/admin\/timestamp'/);
+  assert.match(view, /const timestamp = adminTimestamp\('Europe\/Madrid', 'day'\)/);
+  assert.match(view, /timestamp\.format\(new Date\(value\)\)/);
   assert.match(view, /\{data\.window\.timeZone\}/);
   assert.doesNotMatch(view, /buildUtilizationScore|buildSystemRows|MonthlyStatsChart|Live sync/);
 });
