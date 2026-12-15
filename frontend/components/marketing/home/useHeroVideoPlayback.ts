@@ -148,6 +148,11 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(
     const loadPreview = () => {
       idleHandleRef.current = null;
       if (generationRef.current !== generation || !playerVisibleRef.current || !documentVisibleRef.current) return;
+      if (autoplay === 'visible') {
+        // A scroll can precede window.load in the same frame as the observer's next update.
+        const rect = playerRef.current?.getBoundingClientRect();
+        if (!rect || rect.bottom <= 0 || rect.top >= window.innerHeight || rect.right <= 0 || rect.left >= window.innerWidth) return;
+      }
       begin(selected.videoSrc!, 'automatic');
       setContext({ intended: true });
       setShouldLoadVideo(true);

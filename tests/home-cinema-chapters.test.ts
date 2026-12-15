@@ -32,12 +32,12 @@ function bundleHero() {
 
 test('the mobile cinema hero starts muted in view and keeps a one-tap play option when autoplay is denied', async t => {
   const script = await bundleHero();
-  for (const mode of ['automatic', 'denied', 'reduce', 'saveData', 'latePage', 'earlyTap', 'offscreen']) {
+  for (const mode of ['automatic', 'denied', 'reduce', 'saveData', 'latePage', 'earlyTap', 'offscreen', 'scrollAtLoad']) {
     await t.test(mode, async t => {
       const dom = createClientFlowDom('/');
       const w = dom.window as any;
       const doc = dom.window.document;
-      let pageReady = !['latePage', 'earlyTap', 'offscreen'].includes(mode);
+      let pageReady = !['latePage', 'earlyTap', 'offscreen', 'scrollAtLoad'].includes(mode);
       Object.defineProperty(doc, 'readyState', { get: () => pageReady ? 'complete' : 'interactive' });
       let intersect: (visible: boolean) => void;
       w.IntersectionObserver = class {
@@ -65,6 +65,8 @@ test('the mobile cinema hero starts muted in view and keeps a one-tap play optio
       t.after(async () => { await act(w.fx.unmount); dom.window.close(); });
       await act(w.fx.render);
       const toggle = doc.querySelector<HTMLButtonElement>('.mv-film-actions button')!;
+      let top = 0;
+      doc.querySelector<HTMLElement>('.mv-film')!.getBoundingClientRect = () => new w.DOMRect(0, top, 390, 412);
       await act(() => intersect(false));
       assert.equal(doc.querySelectorAll('video').length, 0);
       await act(() => intersect(true));
@@ -79,10 +81,13 @@ test('the mobile cinema hero starts muted in view and keeps a one-tap play optio
           assert.equal(plays, 1, 'a tap bypasses the load gate');
         }
         if (mode === 'offscreen') await act(() => intersect(false));
+        if (mode === 'scrollAtLoad') top = -500;
         pageReady = true;
         await act(() => w.dispatchEvent(new w.Event('load')));
-        if (mode === 'offscreen') {
-          assert.equal(doc.querySelectorAll('video').length, 0);
+        if (mode === 'offscreen' || mode === 'scrollAtLoad') {
+          assert.equal(doc.querySelectorAll('video').length, 0, 'skip an offscreen film even before the observer updates');
+          if (mode === 'scrollAtLoad') await act(() => intersect(false));
+          top = 0;
           await act(() => intersect(true));
         }
       }
