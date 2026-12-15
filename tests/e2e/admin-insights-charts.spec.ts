@@ -19,7 +19,27 @@ test('charts, hourly history, monthly ledgers and receipts share the report cuto
   await page.getByRole('link',{name:'Par heure'}).click();
   await expect(page.getByRole('table',{name:'Relevé de la période'}).locator('tbody tr')).toHaveCount(24);
   await page.getByRole('link',{name:'Courbes'}).click();
-  await expect(page.getByRole('slider',{name:/Inscriptions/})).toHaveAttribute('aria-valuemax','24');
+  await expect(page).toHaveURL(url => url.pathname === '/admin' && !url.searchParams.has('focus')
+    && url.searchParams.get('range') === '24h' && url.searchParams.get('asOf') === cutoff);
+  const signups = page.getByRole('button', { name: /^Inscriptions/ });
+  const active = page.getByRole('button', { name: /^Comptes actifs/ });
+  await expect(signups).toBeVisible();
+  // The CI server has a database but no Auth service key. Missing data must never look like zero.
+  if ((await signups.innerText()).includes('Indisponible')) {
+    await expect(active).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('slider', { name: /Comptes actifs/ })).toHaveAttribute('aria-valuemax', '24');
+    await signups.click();
+    await expect(page.getByRole('status').filter({ hasText: 'Inscriptions indisponibles' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Réessayer', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Exporter la série en CSV' })).toBeDisabled();
+    await expect(page.getByRole('slider')).toHaveCount(0);
+  } else {
+    await expect(signups).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('slider', { name: /Inscriptions/ })).toHaveAttribute('aria-valuemax', '24');
+  }
+  await active.click();
+  await expect(page.getByRole('slider', { name: /Comptes actifs/ })).toHaveAttribute('aria-valuemax', '24');
+  await expect(page.getByRole('button', { name: 'Exporter la série en CSV' })).toBeEnabled();
   await page.getByRole('button',{name:'Période personnalisée'}).click();
   await page.getByLabel('Nombre de jours').fill('45');
   await page.getByRole('button',{name:'Appliquer',exact:true}).click();

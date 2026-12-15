@@ -210,7 +210,10 @@ test.describe('admin smoke', () => {
     await expect(comparison).toHaveAttribute('aria-pressed', 'false');
     await expect(page.getByRole('button', { name: 'Barres', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await comparison.click();
+    await expect(comparison).toHaveAttribute('aria-pressed', 'true');
     await page.getByLabel('Regrouper les valeurs').selectOption('day');
+    await expect(activeNote).toContainText('une fois par jour');
+    await expect(page).toHaveURL(url => !url.searchParams.has('grain') && !url.searchParams.has('compare'));
     await page.getByRole('button', { name: /Débits bruts/ }).click();
     await expect(activeNote).toHaveCount(0);
     for (const width of [1440,1028,768,390,320]) {
@@ -262,6 +265,13 @@ test.describe('admin smoke', () => {
     await page.getByLabel('Période du rapport').getByText('Aujourd’hui').click();
     await expect(page).toHaveURL(/\/admin\?range=today&excludeAdmin=0$/);
 
+    const signups = page.getByRole('button', { name: /^Inscriptions/ });
+    await signups.click();
+    await expect(page).toHaveURL(url => url.pathname === '/admin' && url.searchParams.get('range') === 'today'
+      && url.searchParams.get('excludeAdmin') === '0' && url.searchParams.get('focus') === 'signups');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(signups).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('link', { name: 'Admin inclus' })).toBeVisible();
     const accountsHref = await page.getByRole('link', { name: 'Comptes de la période' }).getAttribute('href');
     const accountsUrl = new URL(accountsHref ?? '', page.url());
     const cutoff = accountsUrl.searchParams.get('to');
@@ -272,6 +282,7 @@ test.describe('admin smoke', () => {
     await expect(page).toHaveURL((url) =>
       url.pathname === '/admin/insights' &&
       url.searchParams.get('range') === 'today' &&
+      url.searchParams.get('focus') === 'signups' &&
       url.searchParams.get('asOf') === cutoff &&
       url.searchParams.get('excludeAdmin') === '0'
     );

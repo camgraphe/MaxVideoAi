@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Activity, ArrowDownRight, ArrowUpRight, CalendarDays, ChartColumn, ChartLine, ChevronDown, CircleDollarSign,
@@ -29,11 +29,12 @@ type Props = {
   compare: boolean;
   asOf?: string;
 };
-type ChartView = { key: TrendKey; compare: boolean; weekly: boolean; style: TrendStyle };
+// Keep automatic selection separate from a chosen metric, including an explicit signup view.
+type ChartView = { key?: TrendKey; compare: boolean; weekly: boolean; style: TrendStyle };
 
 function setChartParams(params: URLSearchParams, view: ChartView) {
   const values = {
-    focus: view.key === 'signups' ? null : view.key,
+    focus: view.key ?? null,
     grain: view.weekly ? 'weekly' : null,
     compare: view.compare ? null : '0',
     view: view.style === 'lines' ? null : view.style,
@@ -85,13 +86,16 @@ function saveCsv(key: TrendKey, content: string, range: MetricsRange, grain: Tre
 export function DashboardActivity({ range, prior, trends, excludeInternal, asOf, ...initial }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [view, setView] = useState<ChartView>({
-    key: initial.focus ?? trends.find(item => item.current)?.key ?? overviewKeys[0],
+    key: initial.focus,
     compare: initial.compare,
     weekly: initial.weekly,
     style: initial.format ?? 'lines',
   });
-  const { key, compare, weekly, style } = view;
+  const { compare, weekly, style } = view;
+  const key = view.key ?? trends.find(item => item.current)?.key ?? overviewKeys[0];
   function changeView(patch: Partial<ChartView>) {
     const next = { ...view, ...patch };
     setView(next);
@@ -120,55 +124,57 @@ export function DashboardActivity({ range, prior, trends, excludeInternal, asOf,
   const exclusionLabel = key === 'active' || key === 'signups'
     ? 'Compte admin exclu.' : 'Compte admin et crédits manuels exclus.';
   const year = new Date(range.to).toLocaleDateString('fr-FR', { timeZone: 'Europe/Madrid', year: 'numeric' });
-  return <section className="ov-activity" data-metric={key} aria-labelledby="admin-title" aria-busy={pending}>
-    <header className="ad-heading">
-      <div>
-        <h1 id="admin-title">Vue d’ensemble</h1>
-        <div className="ov-period">
-          <CalendarDays size={14}/><span title={periodCaption(range, true)}>{caption}{range.days > 1 ? ' ' + year : ''}</span>
-          <span>·</span><Link prefetch={false} href={href(range.label,!excludeInternal)}
-            title={excludeInternal ? 'Inclure les comptes et les crédits internes' : 'Exclure les comptes et les crédits internes'}>
-            {excludeInternal ? 'Hors admin' : 'Admin inclus'}
-          </Link>
+  return <section className="ov-activity" data-metric={key} aria-labelledby="admin-title" aria-busy={!ready || pending}>
+    <fieldset className="ov-controls" aria-label="Commandes du graphique" disabled={!ready}>
+      <header className="ad-heading">
+        <div>
+          <h1 id="admin-title">Vue d’ensemble</h1>
+          <div className="ov-period">
+            <CalendarDays size={14}/><span title={periodCaption(range, true)}>{caption}{range.days > 1 ? ' ' + year : ''}</span>
+            <span>·</span><Link prefetch={false} href={href(range.label,!excludeInternal)}
+              title={excludeInternal ? 'Inclure les comptes et les crédits internes' : 'Exclure les comptes et les crédits internes'}>
+              {excludeInternal ? 'Hors admin' : 'Admin inclus'}
+            </Link>
+          </div>
+        </div>
+        <div className="ov-tools">
+          <nav className="ad-switch" aria-label="Période du rapport">
+            {periods.map(([id,label]) => <Link key={id} href={href(id)} prefetch={false}
+              aria-current={range.label === id ? 'page' : undefined}>{label}</Link>)}
+            <CustomPeriod days={range.days} active={range.label==='custom'} href={href('custom',excludeInternal,range.to)}/>
+          </nav>
+          <button type="button" className="ad-icon" aria-label="Actualiser" title="Actualiser jusqu’à maintenant"
+            onClick={() => startTransition(() => asOf ? router.replace(href(range.label, excludeInternal, '')) : router.refresh())}>
+            <RefreshCw size={15} className={pending ? 'animate-spin' : ''}/>
+          </button>
+          <button type="button" className="ad-icon" aria-label="Exporter la série en CSV" disabled={!current.length} title="Exporter la série en CSV"
+            onClick={() => saveCsv(key, trendCsv(key,current,previous),range,grain,excludeInternal)}><Download size={16}/></button>
+        </div>
+      </header>
+      <div className="ov-metrics" role="group" aria-label="Indicateur">
+        {trends.map(metric => <Metric key={metric.key} metric={metric} selected={key === metric.key} compare={compare} select={() => changeView({ key: metric.key })}/>)}
+      </div>
+      <div className="ov-chart-bar">
+        <h2>{range.days >= 14 ? <label>
+          {title}<ChevronDown size={14}/>
+          <select aria-label="Regrouper les valeurs" value={grain} onChange={event => changeView({ weekly: event.target.value === 'week' })}>
+            <option value="day">Par jour</option><option value="week">Par semaine</option>
+          </select>
+        </label> : title}</h2>
+        <button type="button" className="ov-details" aria-expanded={info} onClick={() => setInfo(!info)}><Info size={14}/>Détails</button>
+        <div className="ov-legend">
+          <span>{periodCaption(range)}</span>
+          <button type="button" aria-pressed={compare} aria-label="Comparer avec la période précédente"
+            title={compare ? 'Masquer la période précédente' : 'Comparer avec la période précédente'} onClick={() => changeView({ compare: !compare })}>
+            {compare ? <><span>{periodCaption(prior)}</span><Eye size={14}/></> : <><EyeOff size={14}/> Comparer</>}
+          </button>
+        </div>
+        <div className="ad-switch" role="group" aria-label="Représentation">
+          {formats.map(([id,label,Icon]) => <button key={id} type="button" aria-label={label} title={label}
+            aria-pressed={style === id} onClick={() => changeView({ style: id })}><Icon size={15}/></button>)}
         </div>
       </div>
-      <div className="ov-tools">
-        <nav className="ad-switch" aria-label="Période du rapport">
-          {periods.map(([id,label]) => <Link key={id} href={href(id)} prefetch={false}
-            aria-current={range.label === id ? 'page' : undefined}>{label}</Link>)}
-          <CustomPeriod days={range.days} active={range.label==='custom'} href={href('custom',excludeInternal,range.to)}/>
-        </nav>
-        <button type="button" className="ad-icon" aria-label="Actualiser" title="Actualiser jusqu’à maintenant"
-          onClick={() => startTransition(() => asOf ? router.replace(href(range.label, excludeInternal, '')) : router.refresh())}>
-          <RefreshCw size={15} className={pending ? 'animate-spin' : ''}/>
-        </button>
-        <button type="button" className="ad-icon" aria-label="Exporter la série en CSV" disabled={!current.length} title="Exporter la série en CSV"
-          onClick={() => saveCsv(key, trendCsv(key,current,previous),range,grain,excludeInternal)}><Download size={16}/></button>
-      </div>
-    </header>
-    <div className="ov-metrics" role="group" aria-label="Indicateur">
-      {trends.map(metric => <Metric key={metric.key} metric={metric} selected={key === metric.key} compare={compare} select={() => changeView({ key: metric.key })}/>)}
-    </div>
-    <div className="ov-chart-bar">
-      <h2>{range.days >= 14 ? <label>
-        {title}<ChevronDown size={14}/>
-        <select aria-label="Regrouper les valeurs" value={grain} onChange={event => changeView({ weekly: event.target.value === 'week' })}>
-          <option value="day">Par jour</option><option value="week">Par semaine</option>
-        </select>
-      </label> : title}</h2>
-      <button type="button" className="ov-details" aria-expanded={info} onClick={() => setInfo(!info)}><Info size={14}/>Détails</button>
-      <div className="ov-legend">
-        <span>{periodCaption(range)}</span>
-        <button type="button" aria-pressed={compare} aria-label="Comparer avec la période précédente"
-          title={compare ? 'Masquer la période précédente' : 'Comparer avec la période précédente'} onClick={() => changeView({ compare: !compare })}>
-          {compare ? <><span>{periodCaption(prior)}</span><Eye size={14}/></> : <><EyeOff size={14}/> Comparer</>}
-        </button>
-      </div>
-      <div className="ad-switch" role="group" aria-label="Représentation">
-        {formats.map(([id,label,Icon]) => <button key={id} type="button" aria-label={label} title={label}
-          aria-pressed={style === id} onClick={() => changeView({ style: id })}><Icon size={15}/></button>)}
-      </div>
-    </div>
+    </fieldset>
     {key === 'active' ? <p className="ov-muted" role="note" aria-label="Calcul des comptes actifs">
       Un compte est actif s’il a lancé au moins une génération réussie. Il compte une fois par {trendUnits[grain]} et une seule fois dans le total.
     </p> : null}
@@ -181,7 +187,7 @@ export function DashboardActivity({ range, prior, trends, excludeInternal, asOf,
     {trend.current ? <OverviewPlot key={`${key}-${grain}-${style}`} metric={key} style={style} grain={grain} excludeInternal={excludeInternal}
       current={current} previous={previous}/> :
       <p className="ov-empty" role="status">{key === 'signups' ? 'Inscriptions indisponibles' : 'Données indisponibles'} pour cette période.
-        <button type="button" onClick={() => startTransition(() => router.refresh())}>Réessayer</button></p>}
+        <button type="button" disabled={!ready} onClick={() => startTransition(() => router.refresh())}>Réessayer</button></p>}
     <nav className="ov-drill" aria-label="Détail des indicateurs">
       {range.label!=='24h' && <span className="ov-partial">{grain==='hour'?'Heure en cours':grain==='week'?'Dernière semaine en cours':'Dernière journée en cours'}</span>}
       {key === 'charges' || key === 'topups'

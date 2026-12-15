@@ -1,5 +1,7 @@
 .ad-overview { font-variant-numeric: tabular-nums; container: overview / inline-size; }
 .ov-activity, .ov-lower, .ov-lower section { min-width: 0; }
+.ov-controls { min-width: 0; margin: 0; border: 0; padding: 0; }
+.ov-controls:disabled :is(button, select) { cursor: progress; }
 .ov-period, .ov-tools, .ov-details, .ov-chart-bar, .ov-legend, .ov-legend button,
 .ov-legend span, .ov-drill, .ov-sub, .ov-sub a, .ov-status, .ov-failures, .ov-gallery-links a,
 .ov-gallery-links, .ov-recent { display: flex; align-items: center; gap: 7px; }

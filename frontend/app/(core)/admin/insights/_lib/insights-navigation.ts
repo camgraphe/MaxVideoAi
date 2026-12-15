@@ -8,12 +8,10 @@ export const FOCUS_OPTIONS: Array<{ key: FocusMetric; label: string }> = [
   { key: 'charges', label: 'Gross charges' },
 ];
 
-export function resolveFocusParam(value: string | string[] | undefined): FocusMetric {
-  const resolved = Array.isArray(value) ? value[value.length - 1] : value;
-  if (resolved === 'active' || resolved === 'topups' || resolved === 'charges') {
-    return resolved;
-  }
-  return 'signups';
+export function resolveFocusParam(value: string | string[] | undefined): FocusMetric | undefined {
+  const resolved = lastValue(value);
+  return resolved === 'signups' || resolved === 'active' || resolved === 'topups' || resolved === 'charges'
+    ? resolved : undefined;
 }
 
 function lastValue(value: string | string[] | undefined) {
@@ -46,7 +44,7 @@ export function buildInsightsHref({
 }: {
   range: MetricsRangeLabel;
   excludeAdmin: boolean;
-  focus: FocusMetric;
+  focus?: FocusMetric;
   days?: number;
   grain?: ChartGranularity;
   compare?: boolean;
@@ -55,7 +53,7 @@ export function buildInsightsHref({
   const params = new URLSearchParams();
   params.set('range', range);
   params.set('excludeAdmin', excludeAdmin ? '1' : '0');
-  params.set('focus', focus);
+  if (focus) params.set('focus', focus);
   if (range === 'custom') params.set('days', String(days ?? 30));
   if (grain !== 'daily') params.set('grain', grain);
   if (!compare) params.set('compare', '0');

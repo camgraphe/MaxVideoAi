@@ -6,11 +6,12 @@ import { ReportTools } from '@/components/admin/reports/ReportSummary';
 import { buildInsightsHref, historyViews, type HistoryView } from '../_lib/insights-navigation';
 import type { ChartGranularity,FocusMetric } from '../_lib/insights-types';
 
-type Props={range:MetricsRange;view:HistoryView;excludeAdmin:boolean;grain:ChartGranularity;focus:FocusMetric;compare:boolean};
+type Props={range:MetricsRange;view:HistoryView;excludeAdmin:boolean;grain:ChartGranularity;focus?:FocusMetric;compare:boolean};
 
 export function InsightsControls({range,view,excludeAdmin,grain,focus,compare}:Props) {
   const href=buildInsightsHref({range:range.label,days:range.days,excludeAdmin,grain,focus,compare,asOf:range.to});
-  const params={view,focus,grain,compare:compare?'1':'0'};
+  const params: Record<string, string> = { view, grain, compare: compare ? '1' : '0' };
+  if (focus) params.focus = focus;
   return <>
     <header className="ad-heading">
       <div>
