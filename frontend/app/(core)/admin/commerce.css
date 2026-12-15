@@ -41,17 +41,23 @@
 @container report (max-width:1000px) {
   .pc-price-grid :is(th,td) { padding-inline:5px; font-size:12px; }
   .pc-catalogue .ad-filter select { flex:1; min-width:100px; }
+  .pc-catalogue .ad-filter > select { flex:1 1 144px; min-width:0; width:0; padding-inline:6px; font-size:12px; }
   .pc-price-grid table :is(th,td):first-child { position:sticky; left:0; border-right:1px solid var(--ad-line); }
   .pc-price-grid thead th:first-child { z-index:2; }
   .pc-price-grid tbody td:first-child { background:var(--ad-bg); }
   .pc-price-grid { max-height:max(260px,calc(100dvh - 333px)); }
 }
+@container report (max-width:680px) {
+  .pc-catalogue .ad-filter input {flex-basis:100%;}
+}
 @container report (max-width:640px) {
   .pc-price-grid { max-height:max(260px,calc(100dvh - 415px)); }
   .pc-price-grid .pc-open {max-width:32cqw;}
-  .pc-catalogue .ad-filter input {flex-basis:100%;}
   .pc-scenario {max-width:35cqw;}
   .pc-page .ar-tabs > header .ad-switch button {padding-inline:6px;}
+}
+@container report (max-width:545px) {
+  .pc-catalogue .ad-filter > select { flex-basis:44%; }
 }
 @media (max-width:815px) {
   .pc-wrapper .pc-columns {grid-template-columns:1fr; gap:15px;}

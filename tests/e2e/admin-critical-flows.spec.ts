@@ -203,6 +203,24 @@ test.describe('admin critical flows', () => {
     expect((await inventoryResponse.json()).ok).toBe(true);
     await expect(page.getByRole('heading', { level: 1, name: 'Tarifs', exact: true })).toBeVisible();
     await expect(page.getByRole('table',{name:'Prix client et coût fournisseur'})).toBeVisible();
+    const desktop = page.viewportSize()!;
+    const filters = page.getByRole('region', { name: 'Comparaison des prix' });
+    await expect(filters.getByRole('combobox', { name: 'Fournisseur d’exécution' })).toBeVisible();
+    for (const width of [320, 390, 700, 900]) {
+      await page.setViewportSize({ width, height: 844 });
+      const layout = await filters.evaluate(section => {
+        const root = document.documentElement;
+        const fields = [...section.querySelectorAll('select')];
+        return {
+          overflow: root.scrollWidth - root.clientWidth,
+          clipped: fields.filter(field => field.scrollWidth > field.clientWidth + 1)
+            .map(field => field.getAttribute('aria-label')),
+        };
+      });
+      expect(layout, `Filter layout at ${width}px`).toEqual({ overflow: 0, clipped: [] });
+      await filters.getByRole('button', { name: 'Réinitialiser les filtres et le tri' }).click({ trial: true });
+    }
+    await page.setViewportSize(desktop);
     await page.getByRole('tab', { name: 'Prix et marges', exact: true }).focus();
     await page.keyboard.press('End');
     await expect(page.getByRole('tab', { name: 'Historique' })).toHaveAttribute('aria-selected', 'true');
