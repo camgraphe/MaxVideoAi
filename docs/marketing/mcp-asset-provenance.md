@@ -22,6 +22,23 @@ begins `Editorial illustration:`.
 
 ## Proof-led GitHub visual system
 
+### Public capture refresh on 15 December 2026
+
+The September 16 captures reached their 90-day limit. Both public domains
+served Git revision `e8734e79268203d9114a6d246814d22b11741fa8` on deployment
+`dpl_CmgG74hzg6bq4cAKEacriwtXrEeT` during the refresh. Chromium 147.0.7727.15
+captured the public pages at device scale 1 with reduced motion and optional
+cookies declined. The home capture shows Sunrise Selfie at 1450 × 525. The
+1010 × 595 capture from the expanded Claude example on `/mcp` preserves
+the August 26 staging label and the historical price disclaimer.
+
+The six active compositions were rebuilt from those two captures using the
+existing composition functions. The two sources and six outputs were reviewed
+by Codex. Existing placement approvals are unchanged. This refresh adds no
+host certification, generation, versioned release card or plugin release.
+
+### Composition and source material
+
 The visual system uses one historical built-in ImageGen output as restrained
 editorial material and two current owner-approved public-page captures as its
 only product-proof sources. The source artwork is never product UI or execution
