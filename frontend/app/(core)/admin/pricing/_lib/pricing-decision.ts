@@ -89,6 +89,6 @@ export function decisionPercent(value: number | null) {
 }
 
 export function decisionBasisLabel(basis: ReturnType<typeof pricingDecisionMetrics>['costBasis']) {
-  return { contract: 'Account contract', list: 'LIST estimate', catalogue: 'Catalogue estimate',
-    other_provider: 'Other provider reference', unknown: 'Cost unavailable' }[basis];
+  return { contract: 'Contrat', list: 'Prix public', catalogue: 'Catalogue',
+    other_provider: 'Autre fournisseur', unknown: 'Coût inconnu' }[basis];
 }

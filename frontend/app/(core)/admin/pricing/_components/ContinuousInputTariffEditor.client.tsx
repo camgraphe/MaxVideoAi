@@ -41,15 +41,15 @@ export function ContinuousInputTariffEditor({ editor, disabled, inputSeconds, ou
     const rate = Number(`${mantissa}e${Number(exponent) + 2}`);
     const validRate=Number.isFinite(rate)&&rate>0;
     const billable=Math.max(inputSeconds+outputSeconds,2*outputSeconds);
-    return <div className="mt-2 space-y-2" aria-label="Kling 4 billable-second tariff">
-      <label className="block text-[10px] text-text-secondary">Customer · USD / billable second
-        <input aria-label="Kling 4 customer price per billable second (USD)" type="number" min="0" step="any" value={v4Rate} disabled={locked}
+    return <div className="mt-2 space-y-2" aria-label="Tarif par seconde facturable Kling 4">
+      <label className="block text-[10px] text-text-secondary">Prix client · USD par seconde facturable
+        <input aria-label="Prix client Kling 4 par seconde facturable (USD)" type="number" min="0" step="any" value={v4Rate} disabled={locked}
           onInput={event=>{setV4Rate(event.currentTarget.value);editor.cancelPreview();}} className={inputClass}/>
       </label>
-      <p className="text-xs">{billable} billable seconds · proposed total <strong>{decisionUsd(validRate?Math.ceil(rate*billable-1e-9)/100:null)}</strong></p>
-      <p className="text-[10px] text-text-secondary">The larger of source + output and twice output determines the quantity. No customer rate is suggested. Preview and explicit confirmation are required; model execution remains closed.</p>
+      <p className="text-xs">{billable} s facturables · total proposé <strong>{decisionUsd(validRate?Math.ceil(rate*billable-1e-9)/100:null)}</strong></p>
+      <p className="text-[10px] text-text-secondary">La quantité est le maximum entre la durée totale entrée et sortie et le double de la sortie. Aucun tarif client suggéré. Vérifiez l’aperçu puis confirmez. L’exécution du modèle reste fermée.</p>
       <AdminActionButton type="button" size="sm" variant="primary" disabled={locked||!validRate}
-        onClick={()=>preview({kind:'kling_v4_billable',customerCentsPerBillableSecond:rate})}>Preview billable-second price</AdminActionButton>
+        onClick={()=>preview({kind:'kling_v4_billable',customerCentsPerBillableSecond:rate})}>Prévisualiser le prix par seconde facturable</AdminActionButton>
     </div>;
   }
   if (tariff.unbounded) {
@@ -59,44 +59,44 @@ export function ContinuousInputTariffEditor({ editor, disabled, inputSeconds, ou
     const validOpen = Number.isFinite(unitCents) && unitCents >= 0 && Number.isSafeInteger(flatCents) && flatCents >= 0;
     const units = tokens ? Number(editor.exact.selector.referenceTokenBudget) : outputSeconds;
     const draft = flatCents + Math.max(0, units - (tariff.includedUnits ?? 0)) * unitCents;
-    return <div className="mt-2 space-y-2" aria-label="Variable unit pricing">
+    return <div className="mt-2 space-y-2" aria-label="Tarif unitaire variable">
       <div className={`grid ${tokens ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
-        {tokens ? <label className="text-[10px] text-text-secondary">Output video · USD/s<input aria-label="Output video price per second (USD)" type="number" min="0" step="any" value={output} disabled={locked}
+        {tokens ? <label className="text-[10px] text-text-secondary">Vidéo de sortie · USD/s<input aria-label="Prix de sortie par seconde (USD)" type="number" min="0" step="any" value={output} disabled={locked}
           onInput={event => { setOutput(event.currentTarget.value); editor.cancelPreview(); }} className={inputClass} /></label> : null}
-        <label className="text-[10px] text-text-secondary">{tokens ? 'Additional references · USD/1k tokens' : 'Modified video · USD/s'}<input
-          aria-label={tokens ? 'Reference price per 1000 tokens (USD)' : 'Modified video price per second (USD)'} type="number" min="0" step="any" value={source} disabled={locked}
+        <label className="text-[10px] text-text-secondary">{tokens ? 'Références ajoutées · USD/1 000 jetons' : 'Vidéo modifiée · USD/s'}<input
+          aria-label={tokens ? 'Prix de référence pour 1 000 jetons (USD)' : 'Vidéo modifiée par seconde (USD)'} type="number" min="0" step="any" value={source} disabled={locked}
           onInput={event => { setSource(event.currentTarget.value); editor.cancelPreview(); }} className={inputClass} /></label>
       </div>
-      <p className="text-xs">Draft total <strong>{decisionUsd(validOpen ? Math.ceil(draft - 1e-9) / 100 : null)}</strong></p>
-      <p className="text-[10px] text-text-secondary">{tokens ? `First ${tariff.includedUnits} reference tokens included. Further tokens use this rate.` : 'Verified output seconds use this rate.'} No artificial duration or token cap. Final total rounds up to the cent.</p>
-      <p className="text-[10px] text-text-secondary">Unit prices replace recorded rounding for all quantities. Preview compares this example; Preserve keeps all current amounts.</p>
+      <p className="text-xs">Total simulé <strong>{decisionUsd(validOpen ? Math.ceil(draft - 1e-9) / 100 : null)}</strong></p>
+      <p className="text-[10px] text-text-secondary">{tokens ? `Premiers ${tariff.includedUnits} jetons de référence inclus. Les jetons suivants utilisent ce tarif.` : 'Les secondes de sortie vérifiées utilisent ce tarif.'} Aucun plafond ajouté à la durée ou aux jetons. Total arrondi au centime supérieur.</p>
+      <p className="text-[10px] text-text-secondary">Les prix unitaires remplacent l’arrondi enregistré pour toutes les quantités. L’aperçu compare cet exemple. L’option de conservation maintient les montants actuels.</p>
       <div className="flex flex-wrap gap-2">
-        <AdminActionButton type="button" size="sm" disabled={locked} onClick={() => preview({ kind: 'preserve_current' })}>Preserve current rounding</AdminActionButton>
+        <AdminActionButton type="button" size="sm" disabled={locked} onClick={() => preview({ kind: 'preserve_current' })}>Conserver l’arrondi actuel</AdminActionButton>
         <AdminActionButton type="button" size="sm" variant="primary" disabled={locked || !validOpen}
-          onClick={() => preview({ kind: 'linear_open', outputCents: flatCents, unitCents })}>Preview unit prices</AdminActionButton>
+          onClick={() => preview({ kind: 'linear_open', outputCents: flatCents, unitCents })}>Prévisualiser les prix unitaires</AdminActionButton>
       </div>
     </div>;
   }
-  return <div className="mt-2" aria-label="Continuous source pricing">
+  return <div className="mt-2" aria-label="Tarif selon la durée source">
     <div className={`grid ${audio || !sourcePriced ? 'grid-cols-1' : 'grid-cols-2'} gap-2`}>
-      {!audio ? <label className="text-[10px] text-text-secondary">Output video · USD/s<input aria-label="Output video price per second (USD)" type="number" min="0" step="any" value={output} disabled={locked}
+      {!audio ? <label className="text-[10px] text-text-secondary">Vidéo de sortie · USD/s<input aria-label="Prix de sortie par seconde (USD)" type="number" min="0" step="any" value={output} disabled={locked}
         onInput={event => { setOutput(event.currentTarget.value); editor.cancelPreview(); }} className={inputClass} /></label> : null}
-      {sourcePriced ? <label className="text-[10px] text-text-secondary">Source {audio ? 'audio' : 'video'} · USD/s<input aria-label={`Source ${audio ? 'audio' : 'video'} price per second (USD)`} type="number" min="0" step="any" value={source} disabled={locked}
+      {sourcePriced ? <label className="text-[10px] text-text-secondary">Source {audio ? 'audio' : 'video'} · USD/s<input aria-label={`Source ${audio ? 'audio' : 'video'} par seconde (USD)`} type="number" min="0" step="any" value={source} disabled={locked}
         onInput={event => { setSource(event.currentTarget.value); editor.cancelPreview(); }} className={inputClass} /></label> : null}
     </div>
     <div className="mt-2 rounded-md border border-[#cbb9ff] bg-surface p-2 text-xs">
-      <p className="text-[10px] text-text-muted">Draft total · {audio ? `${inputSeconds} s audio` : sourcePriced ? `${outputSeconds} s output + ${inputSeconds} s source` : `${outputSeconds} s output`}</p>
+      <p className="text-[10px] text-text-muted">Total simulé · {audio ? `${inputSeconds} s audio` : sourcePriced ? `${outputSeconds} s output + ${inputSeconds} s en entrée` : `${outputSeconds} s en sortie`}</p>
       <strong className="tabular-nums">{decisionUsd(valid ? (happyWan ? Math.ceil(draftOutputCents + inputCentsPerSecond * inputSeconds - 1e-9)
         : Math.round(draftOutputCents + inputCentsPerSecond * inputSeconds)) / 100 : null)}</strong>
-      <p className="mt-1 text-[10px] text-text-secondary">{audio ? 'Audio seconds × audio rate.' : !sourcePriced ? 'Output seconds × output rate.' : variableOutput ? 'Output seconds × output rate + source seconds × source rate.' : 'Output price + source seconds × source rate.'}{sourcePriced ? ` Applies to source durations ${tariff.minInputSeconds != null ? `from ${tariff.minInputSeconds}` : 'above 0'} and up to ${tariff.maxInputSeconds} s for these options.` : ''}{tariff.outputVaries ? ' Output durations from 3 to 10 s share this tariff.' : ''}</p>
+      <p className="mt-1 text-[10px] text-text-secondary">{audio ? 'Secondes audio × tarif audio.' : !sourcePriced ? 'Durée de sortie × tarif de sortie.' : variableOutput ? 'Durée de sortie × tarif de sortie + durée en entrée × tarif source.' : 'Prix de sortie + durée en entrée × tarif source.'}{sourcePriced ? ` Durées source concernées ${tariff.minInputSeconds != null ? `from ${tariff.minInputSeconds}` : 'supérieures à 0'} and up to ${tariff.maxInputSeconds} s pour ces options.` : ''}{tariff.outputVaries ? ' Tarif commun aux sorties de 3 à 10 s.' : ''}</p>
     </div>
-    <p className="mt-2 text-[10px] text-text-secondary">Preserve keeps the current rounding. Unit prices replace it with the displayed formula; review any cent differences before confirming.</p>
+    <p className="mt-2 text-[10px] text-text-secondary">L’option de conservation maintient les arrondis actuels. Les prix unitaires appliquent la formule affichée. Vérifiez tout écart avant confirmation.</p>
     <div className="mt-2 flex flex-wrap gap-2">
-      <AdminActionButton type="button" size="sm" disabled={locked} onClick={() => preview({ kind: 'preserve_current' })}>Preserve current prices</AdminActionButton>
+      <AdminActionButton type="button" size="sm" disabled={locked} onClick={() => preview({ kind: 'preserve_current' })}>Conserver les prix actuels</AdminActionButton>
       <AdminActionButton type="button" variant="primary" size="sm" disabled={locked || !valid}
         onClick={() => preview(variableOutput ? { kind: 'linear_video', outputCentsPerSecond, inputCentsPerSecond }
-          : { kind: 'linear_input', outputCents, inputCentsPerSecond })}>Preview unit prices</AdminActionButton>
+          : { kind: 'linear_input', outputCents, inputCentsPerSecond })}>Prévisualiser les prix unitaires</AdminActionButton>
     </div>
-    {tariff.prepared ? <p className="mt-2 text-[10px] text-amber-900">Source-rate tariff {editor.inventory?.active ? '· live' : '· prepared, not activated'}</p> : null}
+    {tariff.prepared ? <p className="mt-2 text-[10px] text-amber-900">Tarif d’entrée {editor.inventory?.active ? '· en vigueur' : '· préparé, non activé'}</p> : null}
   </div>;
 }

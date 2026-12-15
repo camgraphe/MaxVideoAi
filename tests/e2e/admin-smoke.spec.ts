@@ -50,13 +50,13 @@ const smokeRoutes: SmokeRoute[] = [
   },
   {
     path: '/admin/membership',
-    heading: 'Membership history',
-    section: 'Membership discounts are retired.',
+    heading: 'Anciennes adhésions',
+    section: 'Les remises liées aux adhésions ont pris fin.',
   },
   {
     path: '/admin/billing-products',
-    heading: 'Billing products',
-    section: 'Live fixed-product inventory',
+    heading: 'Produits facturés',
+    section: 'Tarifs fixes et variables des outils.',
   },
 ];
 

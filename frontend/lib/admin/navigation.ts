@@ -57,7 +57,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     id: 'settings', label: 'Administration', secondary: true, items: [
       tool('settings','Tous les outils','/settings','settings','Rechercher un outil','settings paramètres réglages préférences thème'),
       tool('pricing','Tarifs','/pricing','costs','Gérer les tarifs','pricing prix catalogue modèles remises'),
-      tool('billing-products','Produits fixes','/billing-products','transactions','Consulter les produits fixes','billing products outils tarifs','pricing'),
+      tool('billing-products','Produits facturés','/billing-products','transactions','Gérer les prix fixes et variables','billing products outils tarifs','pricing'),
       tool('infra-costs','Infrastructure','/infra-costs','costs','Suivre les coûts techniques','infrastructure costs consommation hébergement stockage'),
       tool('service-notice','Message de service','/system','bell','Afficher un message de service','service notice bannière système panne'),
       tool('audit-log','Journal','/audit','audit','Lire le journal des actions','audit log historique intervention équipe changements'),

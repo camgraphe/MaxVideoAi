@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
 import test from 'node:test';
 
+import { PricingDecisionPanel } from '../frontend/app/(core)/admin/pricing/_components/PricingDecisionPanel.client';
 import { buildProviderCostComparisonRows } from '../frontend/server/pricing-admin/provider-cost-comparison';
 
 // The test transpiler uses the classic JSX transform for shared admin surfaces.
@@ -23,19 +24,19 @@ test('admin comparison labels unknown supplier facts and canonical customer tota
   }], '2026-09-29T12:00:00Z');
   const html = renderToStaticMarkup(createElement(module.ProviderPriceComparisonTable, {
     rows, disabled: false, onInspect: () => {},
-  }));
+  })) + renderToStaticMarkup(createElement(PricingDecisionPanel,{row:rows[0],disabled:false,onInspect:()=>{},enabled:false}));
 
   assert.match(html, /ByteDance/i);
   assert.match(html, /BytePlus/i);
-  assert.match(html, /Supplier list/i);
-  assert.match(html, /Published LIST estimate/i);
-  assert.match(html, /Contract unconfirmed/i);
-  assert.match(html, /Observed unavailable/i);
-  assert.match(html, /Customer total/i);
+  assert.match(html, /Tarif public fournisseur/i);
+  assert.match(html, /Estimation au tarif public/i);
+  assert.match(html, /Contrat non confirmé/i);
+  assert.match(html, /Aucune facture observée/i);
+  assert.match(html, /Total client/i);
   assert.match(html, /\$2\.00/);
   assert.match(html, /db-current/);
-  assert.match(html, /Inspect policy/i);
-  assert.doesNotMatch(html, /Supplier subtotal/);
+  assert.match(html, /Voir la règle/i);
+  assert.doesNotMatch(html, /Supplier subtotal|Sous-total fournisseur/);
 });
 
 test('missing supplier usage shows an explanation rather than a zero or green margin', async () => {
@@ -49,10 +50,10 @@ test('missing supplier usage shows an explanation rather than a zero or green ma
   }], '2026-09-29T12:00:00Z');
   const html = renderToStaticMarkup(createElement(module.ProviderPriceComparisonTable, {
     rows, disabled: false, onInspect: () => {},
-  }));
-  assert.match(html, /Data missing/i);
-  assert.match(html, /Exact output dimensions or the number of input images are missing/i);
-  assert.match(html, /Customer quote unavailable/i);
+  })) + renderToStaticMarkup(createElement(PricingDecisionPanel,{row:rows[0],disabled:false,onInspect:()=>{},enabled:false}));
+  assert.match(html, /Données manquantes/i);
+  assert.match(html, /Dimensions de sortie ou nombre d’images en entrée manquants/i);
+  assert.match(html, /Devis client indisponible/i);
   assert.doesNotMatch(html, /\$0\.00/);
 });
 
@@ -70,9 +71,9 @@ test('verified contract and invoice dates appear beside their distinct amounts',
   }], '2026-10-02T12:00:00Z');
   const html = renderToStaticMarkup(createElement(module.ProviderPriceComparisonTable, {
     rows, disabled: false, onInspect: () => {},
-  }));
-  assert.match(html, /Confirmed 2026-09-30/);
-  assert.match(html, /Observed 2026-10-01/);
+  })) + renderToStaticMarkup(createElement(PricingDecisionPanel,{row:rows[0],disabled:false,onInspect:()=>{},enabled:false}));
+  assert.match(html, /Confirmé le 2026-09-30/);
+  assert.match(html, /Observée le 2026-10-01/);
   assert.match(html, /\$0\.49/);
   assert.match(html, /\$0\.51/);
 });
@@ -86,9 +87,9 @@ test('family navigation accepts future supplier families from inventory data', a
   }], '2026-09-29T12:00:00Z');
   const html = renderToStaticMarkup(createElement(module.ProviderPriceComparisonTable, {
     rows, disabled: false, onInspect: () => {},
-  }));
-  assert.match(html, /All families/);
-  assert.match(html, /Runway price comparison/);
+  })) + renderToStaticMarkup(createElement(PricingDecisionPanel,{row:rows[0],disabled:false,onInspect:()=>{},enabled:false}));
+  assert.match(html, /Toutes les familles/);
+  assert.match(html, /value="runway">Runway/);
   assert.match(html, /Runway Gen 4/);
   assert.doesNotMatch(html, /\$0\.00/);
 });
@@ -106,15 +107,17 @@ test('comparison summary puts exact per-second prices and indicative margin besi
   const dom = new JSDOM(renderToStaticMarkup(createElement(ProviderPriceComparisonTable, {
     rows, disabled: false, onInspect: () => {},
   })));
-  const summary = dom.window.document.querySelector('section details > summary')!;
-  assert.match(summary.textContent!, /Supplier \/s/);
+  const summary = dom.window.document.querySelector('section table')!;
+  assert.match(summary.textContent!, /Coût \/s/);
   assert.match(summary.textContent!, /\$0\.0756/);
-  assert.match(summary.textContent!, /Customer \/s/);
+  assert.match(summary.textContent!, /Client \/s/);
   assert.match(summary.textContent!, /\$0\.19/);
   assert.match(summary.textContent!, /60\.2%/);
-  assert.match(summary.textContent!, /\$0\.1144\/s/);
-  assert.match(summary.textContent!, /\$0\.95 total/);
-  assert.match(dom.window.document.body.textContent!, /Preview price change/);
+  assert.match(summary.textContent!, /Écart \/s[\s\S]*\$0\.1144/);
+  assert.match(summary.textContent!, /Total client[\s\S]*\$0\.95/);
+  assert.doesNotMatch(dom.window.document.body.textContent!, /Prévisualiser le tarif/);
+  const panel=renderToStaticMarkup(createElement(PricingDecisionPanel,{row:rows[0],disabled:false,onInspect:()=>{}}));
+  assert.match(panel,/Prévisualiser le tarif/);
   assert.doesNotMatch(dom.window.document.body.textContent!, /Edit customer price|Prepare this price/);
   dom.window.close();
 });

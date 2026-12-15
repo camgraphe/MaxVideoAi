@@ -8,10 +8,10 @@ import { useAccessibleModal } from '@/components/ui/useAccessibleModal';
 type Props = {
   title: string; subtitle?: string; children: ReactNode;
   onClose: () => void; previous?: () => void; next?: () => void;
-  busy?: boolean; steppingDisabled?: boolean; extra?: ReactNode; label?: string;
+  wide?: boolean; busy?: boolean; steppingDisabled?: boolean; extra?: ReactNode; label?: string;
 };
 
-export function AdminDrawer({ title, subtitle, children, onClose, previous, next, busy, steppingDisabled, extra, label }: Props) {
+export function AdminDrawer({ title, subtitle, children, onClose, previous, next, busy, wide, steppingDisabled, extra, label }: Props) {
   const heading = useId();
   const content = useRef<HTMLDivElement>(null);
   const { dialogRef, onDialogKeyDown } = useAccessibleModal<HTMLElement>({ onClose, closeDisabled: busy });
@@ -30,7 +30,7 @@ export function AdminDrawer({ title, subtitle, children, onClose, previous, next
   return <div className="ad-curtain" onClick={event => {
     if (!busy && event.target === event.currentTarget) onClose();
   }}>
-    <aside ref={dialogRef} className="ad-drawer" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby={heading}
+    <aside ref={dialogRef} className="ad-drawer" data-wide={wide || undefined} role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby={heading}
       onKeyDown={event => {
         if (event.defaultPrevented) return;
         onDialogKeyDown(event);

@@ -32,9 +32,9 @@ test('a closed decision panel simulates exact cents without reads or writes and 
     const target = [...dom.window.document.querySelectorAll('button')].find((el) => el.textContent === '50%')!;
     await act(async () => target.click());
     assert.match(dom.window.document.body.textContent!, /\$0\.76/);
-    const preview = [...dom.window.document.querySelectorAll('button')].find((el) => el.textContent === 'Preview price change')!;
+    const preview = [...dom.window.document.querySelectorAll('button')].find((el) => el.textContent === 'Prévisualiser le tarif')!;
     assert.equal(preview.disabled, true, 'a server-authoritative exact scenario is required before preview');
-    assert.equal([...dom.window.document.querySelectorAll('button')].some((el) => el.textContent === 'Confirm'), false);
+    assert.equal([...dom.window.document.querySelectorAll('button')].some((el) => el.textContent === 'Confirmer'), false);
     assert.equal(writes, 0);
   } finally {
     await act(async () => root.unmount()); dom.window.close();

@@ -45,7 +45,7 @@ test('central admin and public rows read changed product/audio prices without an
       assert.equal(row.supplierCents, supplierCents, id);
       assert.equal(row.totalCents, totalCents, id);
       assert.equal(row.supplierBasis, 'catalogue', id);
-      assert.ok(row.notes.some((note) => /contract and invoice unconfirmed/i.test(note)), id);
+      assert.ok(row.notes.some((note) => /contrat et facture non vérifiés/i.test(note)), id);
     }
     assert.match(before.rows.find((row) => row.id === 'character-final')!.scenario, /2K/);
     assert.match(before.rows.find((row) => row.id === 'character-draft')!.notes.join(' '), /Nano Banana 2.*Google Vertex/);

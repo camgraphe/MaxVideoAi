@@ -95,8 +95,8 @@ test('membership read-only view exposes explicit retirement and historical inven
   const controller = read(controllerPath);
   const view = read(viewPath);
   assert.doesNotMatch(controller, /confirming|previewing|postCommitWarning/);
-  assert.match(view, /Membership discounts are retired/);
-  assert.match(view, /Historical membership tiers/);
+  assert.match(view, /Les remises liées aux adhésions ont pris fin/);
+  assert.match(view, /Anciens niveaux d’adhésion/);
 });
 
 test('membership client stays browser-safe, membership-only, and contains no commercial formulas', () => {
@@ -184,7 +184,7 @@ test('commercial inventory routes expose no direct PUT or DELETE mutations', () 
 test('billing product committed success isolates SWR refresh failures as operational warnings', () => {
   const source = read(billingProductsControllerPath);
   assert.match(source, /post_commit_refresh_failed/);
-  assert.match(source, /Billing product change was committed, but refreshing the local view failed/);
+  assert.match(source, /Le produit a été modifié mais l’affichage n’a pas pu être actualisé/);
   assert.match(source, /postCommitWarning\s*\?\s*null\s*:\s*fetchError/);
   const confirmBlock = source.match(/const confirmPreview = useCallback\(async \(\) => \{[\s\S]*?\n  \}, \[[^\]]+\]\);/)?.[0] ?? '';
   assert.match(confirmBlock, /try \{\s*await Promise\.all\(\[refreshInventory\(\), refreshHistory\(\)\]\);\s*\} catch/);
@@ -245,12 +245,12 @@ test('membership E2E preserves read-only history and rejects editing or mutation
   const state = source.match(/async function waitForMembershipState[\s\S]*?\n\}/)?.[0] ?? '';
 
   assert.match(flow, /getByTestId\('membership-tier-inventory'\)/);
-  assert.match(flow, /Membership history/);
+  assert.match(flow, /Anciennes adhésions/);
   assert.match(flow, /inventory\.locator\('dl'\)\)\.toHaveCount\(3\)/);
   assert.match(flow, /inventory\.locator\('input, select, textarea'\)\)\.toHaveCount\(0\)/);
   assert.match(flow, /!\['GET', 'HEAD', 'OPTIONS'\]\.includes\(request\.method\(\)\)/);
   assert.match(flow, /expect\(mutations\)\.toEqual\(\[\]\)/);
-  assert.doesNotMatch(flow, /getByRole\('button', \{ name: 'Confirm and apply now' \}\)\.click/);
+  assert.doesNotMatch(flow, /getByRole\('button', \{ name: 'Confirmer et appliquer maintenant' \}\)\.click/);
   assert.match(state, /return 'timeout' as const/);
   assert.match(flow, /expect\(membershipState\)\.not\.toBe\('timeout'\)/);
 });

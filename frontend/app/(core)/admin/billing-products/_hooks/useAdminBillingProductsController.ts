@@ -37,7 +37,7 @@ function toBillingProductError(value: unknown, fallback: string): BillingProduct
 async function apiFetcher<T>(url: string): Promise<T> {
   const response = await fetch(url, { cache: 'no-store' });
   const body = await response.json().catch(() => null);
-  if (!response.ok || !body) throw toBillingProductError(body, 'Unable to load billing products.');
+  if (!response.ok || !body) throw toBillingProductError(body, 'Impossible de charger le catalogue.');
   return body as T;
 }
 
@@ -111,13 +111,13 @@ export function useAdminBillingProductsController() {
     setError(null);
     setNotice(null);
     try {
-      const response = await postJson<BillingProductPreviewApiResponse>(BILLING_PRODUCTS_PREVIEW_ENDPOINT, proposal, 'Unable to preview billing product change.');
+      const response = await postJson<BillingProductPreviewApiResponse>(BILLING_PRODUCTS_PREVIEW_ENDPOINT, proposal, 'Impossible de prévisualiser le produit.');
       setPreviewProposal(proposal);
       setPreview(response.preview);
     } catch (caught) {
       setError(caught && typeof caught === 'object' && 'code' in caught
         ? caught as BillingProductAdminError
-        : { code: 'invalid_draft', message: caught instanceof Error ? caught.message : 'Invalid billing product draft.' });
+        : { code: 'invalid_draft', message: caught instanceof Error ? caught.message : 'Paramètres du produit invalides.' });
     } finally {
       setPreviewing(false);
     }
@@ -128,7 +128,7 @@ export function useAdminBillingProductsController() {
     try {
       void requestPreview(buildBillingProductProposal(draft));
     } catch (caught) {
-      setError({ code: 'invalid_draft', message: caught instanceof Error ? caught.message : 'Invalid billing product draft.' });
+      setError({ code: 'invalid_draft', message: caught instanceof Error ? caught.message : 'Paramètres du produit invalides.' });
     }
   }, [draft, requestPreview]);
 
@@ -148,13 +148,13 @@ export function useAdminBillingProductsController() {
     setError(null);
     let confirmation: BillingProductConfirmApiResponse['confirmation'];
     try {
-      const response = await postJson<BillingProductConfirmApiResponse>(BILLING_PRODUCTS_CONFIRM_ENDPOINT, { proposal: previewProposal, previewFingerprint: preview.previewFingerprint }, 'Unable to apply billing product change.');
+      const response = await postJson<BillingProductConfirmApiResponse>(BILLING_PRODUCTS_CONFIRM_ENDPOINT, { proposal: previewProposal, previewFingerprint: preview.previewFingerprint }, 'Impossible d’appliquer la modification.');
       confirmation = response.confirmation;
-      if (!confirmation.committed) throw new Error('Billing product change was not committed.');
+      if (!confirmation.committed) throw new Error('Le produit n’a pas été modifié.');
     } catch (caught) {
       setError(caught && typeof caught === 'object' && 'code' in caught
         ? caught as BillingProductAdminError
-        : { code: 'request_failed', message: caught instanceof Error ? caught.message : 'Unable to apply billing product change.' });
+        : { code: 'request_failed', message: caught instanceof Error ? caught.message : 'Impossible d’appliquer la modification.' });
       setConfirming(false);
       return;
     }
@@ -169,14 +169,15 @@ export function useAdminBillingProductsController() {
     } catch {
       const refreshWarning: BillingProductOperationalWarning = {
         code: 'post_commit_refresh_failed',
-        message: 'Billing product change was committed, but refreshing the local view failed. Refresh manually before making another change.',
+        message: 'Le produit a été modifié mais l’affichage n’a pas pu être actualisé. Actualisez le catalogue avant de continuer.',
       };
       setPostCommitWarning(refreshWarning);
     }
     setNotice(operationalWarnings.length
-      ? `Billing product change applied. ${operationalWarnings.map((warning) => warning.message).join(' ')}`
-      : 'Billing product change applied.');
+      ? `Produit mis à jour. ${operationalWarnings.map((warning) => warning.message).join(' ')}`
+      : 'Produit mis à jour.');
     setConfirming(false);
+    return true;
   }, [preview, previewProposal, refreshHistory, refreshInventory]);
 
   const refresh = useCallback(async () => {
@@ -189,14 +190,14 @@ export function useAdminBillingProductsController() {
       setDraft(first ? createBillingProductDraft(first) : null);
       setPostCommitWarning(null);
     } catch (caught) {
-      setError(toBillingProductError(caught, 'Unable to refresh billing products.'));
+      setError(toBillingProductError(caught, 'Impossible d’actualiser le catalogue.'));
     }
   }, [refreshHistory, refreshInventory, refreshLocked]);
 
   const fetchError = inventoryQuery.error
-    ? toBillingProductError(inventoryQuery.error, 'Unable to load billing products.')
+    ? toBillingProductError(inventoryQuery.error, 'Impossible de charger le catalogue.')
     : historyQuery.error
-      ? toBillingProductError(historyQuery.error, 'Unable to load billing product history.')
+      ? toBillingProductError(historyQuery.error, 'Impossible de charger l’historique des produits.')
       : null;
 
   return {

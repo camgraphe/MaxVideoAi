@@ -165,54 +165,57 @@ test.describe('admin critical flows', () => {
     ]);
     expect(inventoryResponse.status()).toBe(200);
     expect((await inventoryResponse.json()).ok).toBe(true);
-    await expect(page.getByRole('heading', { level: 1, name: 'Pricing', exact: true })).toBeVisible();
-    await expect(page.getByText('Supplier cost and customer price', { exact: true })).toBeVisible();
-    await page.getByRole('tab', { name: 'Pricing', exact: true }).focus();
+    await expect(page.getByRole('heading', { level: 1, name: 'Tarifs', exact: true })).toBeVisible();
+    await expect(page.getByRole('table',{name:'Prix client et coût fournisseur'})).toBeVisible();
+    await page.getByRole('tab', { name: 'Prix et marges', exact: true }).focus();
     await page.keyboard.press('End');
-    await expect(page.getByRole('tab', { name: 'History' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: 'Historique' })).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Home');
-    await expect(page.getByRole('tab', { name: 'Pricing', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: 'Prix et marges', exact: true })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('button', { name: 'Image', exact: true }).click();
-    await expect(page.locator('summary').filter({ hasText: 'Seedream 5.0 Lite' })).toBeVisible();
-    await page.getByRole('tab', { name: 'Pricing rules' }).click();
+    await expect(page.locator('main tbody tr button').filter({ hasText: 'Seedream 5.0 Lite' })).toBeVisible();
+    await page.getByRole('tab', { name: 'Règles' }).click();
     const inventory = page.getByTestId('pricing-policy-inventory');
     await expect(inventory.locator('tbody tr').first()).toBeVisible({ timeout: 15_000 });
     await expect(inventory.locator('tbody tr').first().locator('td').last()).toContainText(/\$\d+\.\d{2}/);
     await expect(inventory).not.toContainText('$NaN');
-    await page.getByLabel('Search policy selectors').fill('seedance-2-5');
+    await page.getByLabel('Rechercher une règle').fill('no-such-engine-filter-test');
+    await expect(inventory.getByText(/Aucune règle pour cette recherche/)).toBeVisible();
+    await expect(page.getByLabel('Rechercher une règle')).toBeEditable();
+    await page.getByLabel('Rechercher une règle').fill('seedance-2-5');
     await inventory.locator('tbody tr').first().getByRole('button').click();
-    await expect(page.getByText('Policy inspector', { exact: true })).toBeVisible();
-    const margin = page.getByLabel('Margin (%)');
+    await expect(page.getByText('Paramètres de la règle', { exact: true })).toBeVisible();
+    const margin = page.getByLabel('Marge (%)');
     await margin.fill(String(Number(await margin.inputValue()) + 5));
     const previewResponse = page.waitForResponse(response =>
       new URL(response.url()).pathname === '/api/admin/pricing/preview' && response.request().method() === 'POST');
-    await page.getByRole('button', { name: 'Preview policy change' }).click();
+    await page.getByRole('button', { name: 'Prévisualiser la règle' }).click();
     const response = await previewResponse;
     expect(response.status()).toBe(200);
     const data = await response.json();
     expect(data.ok).toBe(true);
     expect(data.preview.rows.some((row: { deltaCents: number }) => row.deltaCents > 0)).toBe(true);
     const preview = page.getByRole('dialog');
-    await expect(preview.getByText('Review price change', { exact: true })).toBeVisible();
-    await expect(preview.getByRole('columnheader', { name: 'Current', exact: true })).toBeVisible();
-    await expect(preview.getByRole('columnheader', { name: 'Proposed', exact: true })).toBeVisible();
-    await preview.getByRole('button', { name: 'Cancel' }).click();
+    await expect(preview.getByText('Vérification du changement', { exact: true })).toBeVisible();
+    await expect(preview.getByRole('columnheader', { name: 'Actuel', exact: true })).toBeVisible();
+    await expect(preview.getByRole('columnheader', { name: 'Proposé', exact: true })).toBeVisible();
+    await preview.getByRole('button', { name: 'Annuler' }).click();
     expect(confirmRequests).toEqual([]);
   });
 
   test('expired pricing inventory does not leave cached customer prices visible', async ({ page }) => {
     await openAdminRoute(page, '/admin/pricing');
-    await expect(page.locator('summary').filter({ hasText: 'Seedance 2.0 Mini' })).toBeVisible();
+    await expect(page.locator('main tbody tr button').filter({ hasText: 'Seedance 2.0 Mini' })).toBeVisible();
     await page.route('**/api/admin/pricing/inventory', (route) => route.fulfill({
       status: 401,
       contentType: 'application/json',
       body: JSON.stringify({ ok: false, error: 'unauthorized', message: 'Session expired.' }),
     }));
-    const refresh = page.getByRole('button', { name: 'Refresh' });
+    const refresh = page.getByRole('button', { name: 'Actualiser' });
     await expect(refresh).toBeEnabled();
     await refresh.click();
-    await expect(page.getByText(/Current prices are unavailable/)).toBeVisible();
-    await expect(page.locator('summary').filter({ hasText: 'Seedance 2.0 Mini' })).toHaveCount(0);
+    await expect(page.getByText(/Tarifs indisponibles/)).toBeVisible();
+    await expect(page.locator('main tbody tr button').filter({ hasText: 'Seedance 2.0 Mini' })).toHaveCount(0);
   });
 
   test('site placements support drag order and cancel without publishing changes', async ({ page }) => {
@@ -438,21 +441,21 @@ test.describe('admin critical flows', () => {
     });
 
     await openAdminRoute(page, '/admin/membership');
-    await expect(page.getByRole('heading', { level: 1, name: 'Membership history' })).toBeVisible();
-    await expect(page.getByText('Membership discounts are retired.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Anciennes adhésions' })).toBeVisible();
+    await expect(page.getByText('Les remises liées aux adhésions ont pris fin.', { exact: false })).toBeVisible();
     const membershipState = await waitForMembershipState(page);
     expect(membershipState).not.toBe('timeout');
     const inventory = page.getByTestId('membership-tier-inventory');
     if (membershipState === 'rows') {
       await expect(inventory.locator('dl')).toHaveCount(3);
-      await expect(inventory).toContainText('Historical discount:');
+      await expect(inventory).toContainText('Ancienne remise');
     }
     await expect(inventory.locator('input, select, textarea')).toHaveCount(0);
     await expect(
-      page.getByRole('button', { name: /preview all tier changes|confirm and apply|rollback/i })
+      page.getByRole('button', { name: /prévisualiser|confirmer|restaurer|preview all tier changes|confirm and apply|rollback/i })
     ).toHaveCount(0);
-    await page.getByRole('button', { name: 'Refresh', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toBeEnabled();
+    await page.getByRole('button', { name: 'Actualiser', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Actualiser', exact: true })).toBeEnabled();
     expect(mutations).toEqual([]);
     assertNoClientErrors(errors);
   });
@@ -476,20 +479,25 @@ test.describe('admin critical flows', () => {
 
     const inventoryTable = page.getByTestId('billing-products-inventory');
     const firstRow = inventoryTable.locator('tbody tr').first();
-    await firstRow.click();
     const productKey = (await firstRow.locator('span.font-mono').textContent())?.trim() ?? '';
     if (productKey) {
-      await page.getByLabel('Search billing products').fill(productKey);
+      await page.getByLabel('Rechercher un produit facturé').fill(productKey);
       await expect(inventoryTable.locator('tbody tr').first()).toContainText(productKey);
-      await page.getByLabel('Search billing products').fill('');
+      await page.getByLabel('Rechercher un produit facturé').fill('');
     }
 
-    const priceInput = page.getByLabel('Billing product unit price (cents)');
+    await firstRow.click();
+    const priceInput = page.getByLabel('Prix du produit en centimes');
     const currentPrice = Number(await priceInput.inputValue());
+    await priceInput.fill('');
+    await page.getByRole('button', { name: 'Prévisualiser le produit' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Indiquez un montant entier' }).first()).toBeVisible();
+    await expect(page.getByRole('dialog',{ name: /^Modification de prix ·/ })).toHaveCount(0);
+    expect(confirmRequests).toEqual([]);
     await priceInput.fill(String(currentPrice + 1));
     const previewResponse = page.waitForResponse(response =>
       new URL(response.url()).pathname === '/api/admin/billing-products/preview' && response.request().method() === 'POST');
-    await page.getByRole('button', { name: 'Preview billing product change' }).click();
+    await page.getByRole('button', { name: 'Prévisualiser le produit' }).click();
     const response = await previewResponse;
     expect(response.status()).toBe(200);
     const data = await response.json();
@@ -500,13 +508,14 @@ test.describe('admin critical flows', () => {
     expect(data.preview.proposedState.unitPriceCents).toBe(currentPrice + 1);
     expect(data.preview.rows[0].deltaCents).toBe(1);
 
-    const dialog = page.getByRole('dialog', { name: /^Price change ·/ });
+    const dialog = page.getByRole('dialog', { name: /^Modification de prix ·/ });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText('Review price change', { exact: true })).toBeVisible();
-    await expect(dialog.getByRole('columnheader', { name: 'Current', exact: true })).toBeVisible();
-    await expect(dialog.getByRole('columnheader', { name: 'Proposed', exact: true })).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Confirm and apply now' })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog.getByText('Vérification du changement', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('columnheader', { name: 'Actuel', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('columnheader', { name: 'Proposé', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Confirmer et appliquer maintenant' })).toBeVisible();
+    await expect(dialog.getByLabel('Changements du produit')).toContainText(productKey);
+    await dialog.getByRole('button', { name: 'Annuler' }).click();
     await expect(dialog).toBeHidden();
     expect(confirmRequests).toEqual([]);
 
@@ -555,7 +564,7 @@ async function waitForMembershipState(page: Page) {
   while (Date.now() < deadline) {
     if (
       await page
-        .getByText(/membership database is unavailable/i)
+        .getByText(/membership database is unavailable|Archives indisponibles/i)
         .first()
         .isVisible()
         .catch(() => false)
@@ -565,7 +574,7 @@ async function waitForMembershipState(page: Page) {
     if ((await inventory.locator('dl').count()) === 3) return 'rows' as const;
     if (
       await page
-        .getByText('No membership inventory is available.')
+        .getByText('Anciennes adhésions indisponibles.')
         .isVisible()
         .catch(() => false)
     ) {
@@ -583,7 +592,7 @@ async function waitForBillingProductState(page: Page) {
   while (Date.now() < deadline) {
     if (
       await page
-        .getByText(/billing product database is unavailable/i)
+        .getByText(/billing product database is unavailable|Catalogue indisponible/i)
         .first()
         .isVisible()
         .catch(() => false)
@@ -593,7 +602,7 @@ async function waitForBillingProductState(page: Page) {
     if ((await inventoryTable.locator('tbody tr').count()) > 0) return 'rows' as const;
     if (
       await page
-        .getByText('No billing product inventory is available.')
+        .getByText('Catalogue des produits indisponible.')
         .isVisible()
         .catch(() => false)
     ) {
