@@ -25,26 +25,26 @@ test('continuous editor submits absolute base/source prices only through preview
     await act(async () => root.render(React.createElement(ContinuousInputTariffEditor, { editor: editor as never, disabled: false, inputSeconds: 3.25, outputSeconds: 5 })));
     assert.equal(proposals.length, 0, 'opening an editor cannot save or preview automatically');
     assert.match(dom.window.document.body.textContent!, /\$1\.07/);
-    await act(async () => button('Preserve current prices').click());
+    await act(async () => button('Conserver les prix actuels').click());
     assert.deepEqual(proposals.pop(), { operation: 'create', scenarioId: 'exact-source', scope: 'continuous_input', price: { kind: 'preserve_current' } });
-    const input = dom.window.document.querySelector('[aria-label="Output video price per second (USD)"]') as HTMLInputElement;
+    const input = dom.window.document.querySelector('[aria-label="Prix de sortie par seconde (USD)"]') as HTMLInputElement;
     assert.equal(input.value, '0.13');
     await act(async () => {
       Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!.call(input, '0.16');
       input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
     });
     assert.equal(cancelled, 1);
-    await act(async () => button('Preview unit prices').click());
+    await act(async () => button('Prévisualiser les prix unitaires').click());
     assert.deepEqual(proposals.pop(), { operation: 'create', scenarioId: 'exact-source', scope: 'continuous_input', price: { kind: 'linear_input', outputCents: 80, inputCentsPerSecond: 13 } });
     assert.equal(dom.window.document.querySelectorAll('button').length, 2, 'confirmation belongs to the shared server review');
     Object.assign(editor.exact.continuousInputTariff, { kind: 'audio', outputCents: 0, inputCentsPerSecond: 22.1,
       minInputSeconds: 2, maxInputSeconds: 10 });
     await act(async () => root.render(React.createElement(ContinuousInputTariffEditor, { key: 'audio',
       editor: editor as never, disabled: false, inputSeconds: 3.25, outputSeconds: 3.25 })));
-    assert.ok(!dom.window.document.querySelector('[aria-label="Output video price per second (USD)"]'));
-    assert.ok(dom.window.document.querySelector('[aria-label="Source audio price per second (USD)"]'));
+    assert.ok(!dom.window.document.querySelector('[aria-label="Prix de sortie par seconde (USD)"]'));
+    assert.ok(dom.window.document.querySelector('[aria-label="Source audio par seconde (USD)"]'));
     assert.match(dom.window.document.body.textContent!, /\$0\.72/);
-    await act(async () => button('Preview unit prices').click());
+    await act(async () => button('Prévisualiser les prix unitaires').click());
     assert.deepEqual(proposals.pop(), { operation: 'create', scenarioId: 'exact-source', scope: 'continuous_input',
       price: { kind: 'linear_input', outputCents: 0, inputCentsPerSecond: 22.1 } });
     Object.assign(editor.exact, { modelId: 'gemini-omni-flash' });
@@ -52,7 +52,7 @@ test('continuous editor submits absolute base/source prices only through preview
       inputCentsPerSecond: 2, maxInputSeconds: 10 });
     await act(async () => root.render(React.createElement(ContinuousInputTariffEditor, { key: 'omni',
       editor: editor as never, disabled: false, inputSeconds: 3.25, outputSeconds: 3.25 })));
-    await act(async () => button('Preview unit prices').click());
+    await act(async () => button('Prévisualiser les prix unitaires').click());
     const omni = proposals.pop() as { price: { kind: string; outputCentsPerSecond: number; inputCentsPerSecond: number } };
     assert.equal(omni.price.kind, 'linear_video');
     assert.ok(Math.abs(omni.price.outputCentsPerSecond - 49 / 3.25) < 1e-7);
@@ -60,8 +60,8 @@ test('continuous editor submits absolute base/source prices only through preview
     Object.assign(editor.exact.continuousInputTariff, { maxInputSeconds: 0, inputCentsPerSecond: 0 });
     await act(async () => root.render(React.createElement(ContinuousInputTariffEditor, { key: 'omni-retake',
       editor: editor as never, disabled: false, inputSeconds: 0, outputSeconds: 3.25 })));
-    assert.ok(!dom.window.document.querySelector('[aria-label="Source video price per second (USD)"]'));
-    await act(async () => button('Preview unit prices').click());
+    assert.ok(!dom.window.document.querySelector('[aria-label="Source vidéo par seconde (USD)"]'));
+    await act(async () => button('Prévisualiser les prix unitaires').click());
     assert.equal((proposals.pop() as { price: { inputCentsPerSecond: number } }).price.inputCentsPerSecond, 0);
   } finally {
     await act(async () => root.unmount()); dom.window.close();

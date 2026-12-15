@@ -1,3 +1,4 @@
+import { jobAuditWindow, jobDateBoundary } from '@/lib/admin/job-audit-range';
 import { AlertTriangle, CheckCircle2, Clock3, History, ReceiptText, ShieldAlert } from 'lucide-react';
 import type { AdminJobAuditRecord } from '@/server/admin-job-audit';
 import type { AdminMetricItem } from '@/components/admin-system/surfaces/AdminMetricGrid';
@@ -9,6 +10,9 @@ export type UiFilters = {
   userId: string;
   engineId: string;
   status: string;
+  surface:string;
+  toExclusive:boolean;
+  invalid:boolean;
   outcome: string;
   from: string;
   to: string;
@@ -24,20 +28,20 @@ export type Shortcut = {
 };
 
 export const STATUS_OPTIONS = [
-  { value: '', label: 'All statuses' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'running', label: 'Running' },
-  { value: 'completed', label: 'Completed' },
-  { value: 'failed', label: 'Failed' },
+  { value: '', label: 'Tous les états' },
+  { value: 'pending', label: 'En attente' },
+  { value: 'running', label: 'En cours' },
+  { value: 'completed', label: 'Terminées' },
+  { value: 'failed', label: 'Échecs' },
 ];
 
 export const OUTCOME_OPTIONS = [
-  { value: '', label: 'All outcomes' },
-  { value: 'failed_action_required', label: 'Action required' },
-  { value: 'in_progress', label: 'In progress' },
-  { value: 'completed', label: 'Completed' },
-  { value: 'refunded_failure_resolved', label: 'Refunded failure' },
-  { value: 'unknown', label: 'Unknown' },
+  { value: '', label: 'Tous les résultats' },
+  { value: 'failed_action_required', label: 'À vérifier' },
+  { value: 'in_progress', label: 'En cours' },
+  { value: 'completed', label: 'Terminées' },
+  { value: 'refunded_failure_resolved', label: 'Échec remboursé' },
+  { value: 'unknown', label: 'Inconnu' },
 ];
 
 const numberFormatter = new Intl.NumberFormat('en-US');
@@ -47,6 +51,7 @@ export function normalizeFilters(params: {
   userId?: SearchParamValue;
   engineId?: SearchParamValue;
   status?: SearchParamValue;
+  surface?: SearchParamValue;
   outcome?: SearchParamValue;
   from?: SearchParamValue;
   to?: SearchParamValue;
@@ -63,16 +68,14 @@ export function normalizeFilters(params: {
   const outcome = coerce(params?.outcome);
   const from = coerce(params?.from);
   const to = coerce(params?.to);
-  const fromDate = from ? parseDate(from) : null;
-  const toDate = to ? parseDate(to) : null;
+  const surface=coerce(params?.surface);
+  const {fromDate,toDate,toExclusive,invalid}=jobAuditWindow(from,to);
 
-  return { jobId, userId, engineId, status, outcome, from, to, fromDate, toDate };
+  return { jobId, userId, engineId, status, outcome, from, to, fromDate, toDate, surface,toExclusive,invalid };
 }
 
 export function parseDate(value: string): Date | null {
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return parsed;
+  return jobDateBoundary(value);
 }
 
 export function buildFiltersQuery(filters: UiFilters): string {
@@ -80,6 +83,7 @@ export function buildFiltersQuery(filters: UiFilters): string {
   if (filters.jobId) params.set('jobId', filters.jobId);
   if (filters.userId) params.set('userId', filters.userId);
   if (filters.engineId) params.set('engineId', filters.engineId);
+  if (filters.surface) params.set('surface',filters.surface);
   if (filters.status) params.set('status', filters.status);
   if (filters.outcome) params.set('outcome', filters.outcome);
   if (filters.from) params.set('from', filters.from);
@@ -93,6 +97,7 @@ export function buildJobsHref(filters: UiFilters, overrides: Partial<Record<keyo
     userId: filters.userId,
     engineId: filters.engineId,
     status: filters.status,
+    surface:filters.surface,
     outcome: filters.outcome,
     from: filters.from,
     to: filters.to,
@@ -103,6 +108,7 @@ export function buildJobsHref(filters: UiFilters, overrides: Partial<Record<keyo
   if (next.jobId) params.set('jobId', next.jobId);
   if (next.userId) params.set('userId', next.userId);
   if (next.engineId) params.set('engineId', next.engineId);
+  if (next.surface) params.set('surface',next.surface);
   if (next.status) params.set('status', next.status);
   if (next.outcome) params.set('outcome', next.outcome);
   if (next.from) params.set('from', next.from);
@@ -128,20 +134,20 @@ export function buildOverviewCards(jobs: AdminJobAuditRecord[]): AdminMetricItem
       icon: History,
     },
     {
-      label: 'Action required',
+      label: 'À vérifier',
       value: formatNumber(actionRequired),
       helper: 'Jobs still failing without refund resolution',
       tone: actionRequired > 0 ? 'warning' : 'success',
       icon: AlertTriangle,
     },
     {
-      label: 'In progress',
+      label: 'En cours',
       value: formatNumber(inProgress),
       helper: 'Pending, queued or actively processing',
       icon: Clock3,
     },
     {
-      label: 'Completed',
+      label: 'Terminées',
       value: formatNumber(completed),
       helper: 'Jobs with terminal success state',
       tone: completed > 0 ? 'success' : 'default',
@@ -172,31 +178,31 @@ export function buildOutcomeShortcuts(filters: UiFilters, jobs: AdminJobAuditRec
 
   return [
     {
-      label: 'All',
+      label: 'Toutes',
       href: buildJobsHref(filters, { outcome: '' }),
       count: jobs.length,
       active: !filters.outcome,
     },
     {
-      label: 'Action required',
+      label: 'À vérifier',
       href: buildJobsHref(filters, { outcome: 'failed_action_required' }),
       count: actionRequired,
       active: filters.outcome === 'failed_action_required',
     },
     {
-      label: 'In progress',
+      label: 'En cours',
       href: buildJobsHref(filters, { outcome: 'in_progress' }),
       count: inProgress,
       active: filters.outcome === 'in_progress',
     },
     {
-      label: 'Completed',
+      label: 'Terminées',
       href: buildJobsHref(filters, { outcome: 'completed' }),
       count: completed,
       active: filters.outcome === 'completed',
     },
     {
-      label: 'Refunded',
+      label: 'Remboursées',
       href: buildJobsHref(filters, { outcome: 'refunded_failure_resolved' }),
       count: refunded,
       active: filters.outcome === 'refunded_failure_resolved',

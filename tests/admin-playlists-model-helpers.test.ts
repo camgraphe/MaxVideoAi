@@ -5,12 +5,13 @@ import {
   buildModelHelpers,
   buildHelperFallbackLabel,
 } from '../frontend/components/admin/playlists/playlist-helpers.ts';
+import { galleryModelOptions } from '../frontend/server/admin-model-options';
 import { getFamilyFeedSourceSlugs } from '../frontend/server/playlists/slugs.ts';
 
 const KLING_O3_MODEL_SLUGS = ['kling-o3-pro', 'kling-o3-standard', 'kling-o3-4k'] as const;
 
 test('admin playlist helpers expose missing Kling O3 model playlists', () => {
-  const helpers = buildModelHelpers([]);
+  const helpers = buildModelHelpers([], galleryModelOptions());
   const bySlug = new Map(helpers.map((helper) => [helper.modelSlug, helper]));
 
   for (const modelSlug of KLING_O3_MODEL_SLUGS) {
@@ -22,7 +23,7 @@ test('admin playlist helpers expose missing Kling O3 model playlists', () => {
     assert.equal(helper.familyRoute, '/examples/kling');
     assert.equal(helper.status, 'missing');
     assert.match(helper.label, /Kling 3\.0 Omni/);
-    assert.match(helper.helperText, /Feeds \/models\/kling-o3-/);
+    assert.match(helper.helperText, /Alimente \/models\/kling-o3-/);
     assert.match(helper.helperText, /\/examples\/kling/);
   }
 });

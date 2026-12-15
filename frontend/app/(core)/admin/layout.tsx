@@ -1,3 +1,6 @@
+import './curation.css';
+import './moderation.css';
+import './commerce.css';
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
@@ -8,6 +11,8 @@ import { AdminLayout as AdminShellLayout } from '@/components/admin/AdminLayout'
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
+  title: { default: 'Administration', template: '%s · Admin MaxVideoAI' },
+  description: 'Administration de MaxVideoAI',
   robots: {
     index: false,
     follow: false,

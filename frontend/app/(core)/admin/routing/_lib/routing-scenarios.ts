@@ -31,16 +31,16 @@ function scenario(id: string, label: string, request: ComparisonRequest) {
   if (!quote || quote.baselineMicros < 0)
     throw new Error('Missing purchase policy or baseline for scenario ' + id);
   const seconds = request.hasVideo
-    ? request.inputVideoSeconds + ' s input + ' + request.durationSec + ' s output'
+    ? request.inputVideoSeconds + ' s en entrée + ' + request.durationSec + ' s en sortie'
     : request.durationSec + ' s';
   const settings = [
     seconds,
     request.resolution,
-    request.aspectRatio ?? (request.hasStartFrame ? 'frame aspect' : ''),
-    request.images > 0 && !request.hasStartFrame ? request.images + (request.images === 1 ? ' reference' : ' references') : '',
-    typeof request.audioEnabled === 'boolean' ? (request.audioEnabled ? 'audio on' : 'audio off') : '',
-    request.h3PromptExpansion === 'disabled' ? 'prompt expansion off' : request.h3PromptExpansion === 'balanced' ? 'Balanced expansion' : '',
-    request.observedVideoTokens ? request.observedVideoTokens.toLocaleString('en-US') + ' observed tokens' : '',
+    request.aspectRatio ?? (request.hasStartFrame ? 'format de l’image' : ''),
+    request.images > 0 && !request.hasStartFrame ? request.images + (request.images === 1 ? ' référence' : ' références') : '',
+    typeof request.audioEnabled === 'boolean' ? (request.audioEnabled ? 'audio activé' : 'sans audio') : '',
+    request.h3PromptExpansion === 'disabled' ? 'sans enrichissement' : request.h3PromptExpansion === 'balanced' ? 'enrichissement Balanced' : '',
+    request.observedVideoTokens ? request.observedVideoTokens.toLocaleString('fr-FR') + ' jetons observés' : '',
   ]
     .filter(Boolean)
     .join(' · ');
@@ -52,10 +52,10 @@ function scenario(id: string, label: string, request: ComparisonRequest) {
     engineId: request.engineId,
     engineLabel: getBaseEngineIncludingHidden(request.engineId)?.label ?? request.engineId,
     priceAssumption: request.engineId === 'wan-3'
-      ? 'With the assumed 30% Alibaba discount this request would cost $' + (quote.baselineMicros * 0.7 / 1e6).toFixed(2) + '.'
-        + (request.audioEnabled === false ? ' BotSmart requires a live host estimate that honors the mute switch.' : '')
+      ? 'Avec une remise Alibaba hypothétique de 30 %, coût en USD de ' + (quote.baselineMicros * 0.7 / 1e6).toFixed(2).replace('.',',') + '.'
+        + (request.audioEnabled === false ? ' BotSmart requiert un devis en direct qui respecte le réglage audio.' : '')
       : request.engineId === 'minimax-h3' && request.h3PromptExpansion === 'balanced'
-        ? 'WaveSpeed uses prompt_extend=true as an approximation of Fal’s Balanced mode. Estimates use the standard VideoRouter fee.'
+        ? 'Le paramètre prompt_extend=true de WaveSpeed donne une approximation du mode Balanced de Fal. Les estimations incluent les frais habituels de VideoRouter.'
         : null,
     strategy: quote.strategy,
     candidates: quote.candidates,
@@ -66,12 +66,12 @@ export type RoutingScenario = ReturnType<typeof scenario>;
 
 export function routingScenarios(): RoutingScenario[] {
   return [
-    scenario('text', 'Text to video', { ...wan, hasSeed: false, promptExpansionEnabled: true }),
-    scenario('botSmart-short', 'Two-second text pilot · BotSmart', {
+    scenario('text', 'Texte vers vidéo', { ...wan, hasSeed: false, promptExpansionEnabled: true }),
+    scenario('botSmart-short', 'Texte de 2 s · BotSmart', {
       ...wan, durationSec: 2, hasSeed: false, promptExpansionEnabled: true,
     }),
-    scenario('botsmart-720-text', '720p text · BotSmart', { ...wan, resolution: '720p', durationSec: 30, hasSeed: false, promptExpansionEnabled: true }),
-    scenario('reference', 'One reference image', {
+    scenario('botsmart-720-text', 'Texte 720p · BotSmart', { ...wan, resolution: '720p', durationSec: 30, hasSeed: false, promptExpansionEnabled: true }),
+    scenario('reference', 'Une image de référence', {
       ...wan,
       mode: 'ref2v',
       durationSec: 4,
@@ -79,16 +79,16 @@ export function routingScenarios(): RoutingScenario[] {
       hasSeed: false, promptExpansionEnabled: true, ownedReferenceImages: true,
       images: 1,
     }),
-    scenario('start-frame', 'Start image', { ...ownedWan, firstFrameAspectRatio: '16:9', mode: 'i2v', images: 1, hasStartFrame: true }),
-    scenario('frame-pair', 'First and last frames', {
+    scenario('start-frame', 'Image de départ', { ...ownedWan, firstFrameAspectRatio: '16:9', mode: 'i2v', images: 1, hasStartFrame: true }),
+    scenario('frame-pair', 'Images de début et de fin', {
       ...ownedWan, firstFrameAspectRatio: '16:9', mode: 'i2v', images: 1, hasStartFrame: true, hasEndFrame: true,
     }),
-    scenario('prime-portrait-frames', 'What if · portrait first and last frames at 1080p', {
+    scenario('prime-portrait-frames', 'Hypothèse · début et fin en portrait 1080p', {
       ...ownedWan, mode: 'i2v', images: 1, hasStartFrame: true, hasEndFrame: true,
       durationSec: 8, resolution: '1080p', aspectRatio: '9:16', firstFrameAspectRatio: '9:16',
     }),
-    scenario('two-references', 'Two reference images', { ...ownedWan, mode: 'ref2v', durationSec: 30, images: 2 }),
-    scenario('video', 'Reference video', {
+    scenario('two-references', 'Deux images de référence', { ...ownedWan, mode: 'ref2v', durationSec: 30, images: 2 }),
+    scenario('video', 'Vidéo de référence', {
       referenceVideoSeconds: [5],
       ...wan,
       mode: 'ref2v',
@@ -97,7 +97,7 @@ export function routingScenarios(): RoutingScenario[] {
       hasVideo: true,
       inputVideoSeconds: 5,
     }),
-    scenario('extend', 'Extend video', {
+    scenario('extend', 'Prolonger une vidéo', {
       ...wan,
       mode: 'extend',
       referenceVideoSeconds: [5],
@@ -106,75 +106,75 @@ export function routingScenarios(): RoutingScenario[] {
       hasVideo: true,
       inputVideoSeconds: 5,
     }),
-    scenario('standard-reference', 'One reference image · list prices', {
+    scenario('standard-reference', 'Une image de référence · prix publics', {
       ...wan, engineId: 'wan-3', mode: 'ref2v', images: 1, durationSec: 30, aspectRatio: '9:16',
       hasSeed: false, promptExpansionEnabled: true, ownedReferenceImages: true,
     }),
-    scenario('standard-1080-reference', 'One image · 15 seconds at 1080p', {
+    scenario('standard-1080-reference', 'Une image · 15 s en 1080p', {
       ...ownedWan, engineId: 'wan-3', mode: 'ref2v', images: 1, durationSec: 15, resolution: '1080p',
     }),
-    scenario('standard-seven-references', 'Seven images · 27 seconds at 480p', {
+    scenario('standard-seven-references', 'Sept images · 27 s en 480p', {
       ...ownedWan, engineId: 'wan-3', mode: 'ref2v', images: 7, durationSec: 27, aspectRatio: '9:16',
     }),
-    scenario('standard-image', 'Start image · list prices', {
+    scenario('standard-image', 'Image de départ · prix publics', {
       ...ownedWan, engineId: 'wan-3', firstFrameAspectRatio: '16:9', mode: 'i2v', images: 1, hasStartFrame: true, durationSec: 5,
       resolution: '720p', audioEnabled: false,
     }),
-    scenario('standard-text', 'Text to video · list prices', { ...ownedWan, engineId: 'wan-3', durationSec: 30, aspectRatio: '9:16' }),
-    scenario('standard-source', 'Five-second source video', {
+    scenario('standard-text', 'Texte vers vidéo · prix publics', { ...ownedWan, engineId: 'wan-3', durationSec: 30, aspectRatio: '9:16' }),
+    scenario('standard-source', 'Vidéo source de 5 s', {
       ...wan, engineId: 'wan-3', mode: 'ref2v', durationSec: 5, resolution: '720p',
       hasVideo: true, inputVideoSeconds: 5, referenceVideoSeconds: [5],
     }),
-    scenario('h3-balanced-wavespeed', 'Two owned references · WaveSpeed via VideoRouter', {
+    scenario('h3-balanced-wavespeed', 'Deux références du compte · WaveSpeed via VideoRouter', {
       ...h3References, images: 2, durationSec: 15,
     }),
-    scenario('h3-two-references-10s', 'Two images · 10 seconds at 480p', {
+    scenario('h3-two-references-10s', 'Deux images · 10 s en 480p', {
       ...h3References, images: 2, durationSec: 10,
     }),
-    scenario('h3-2k', '2K text to video', {
+    scenario('h3-2k', 'Texte vers vidéo 2K', {
       ...wan, engineId: 'minimax-h3', resolution: '2K', durationSec: 5, aspectRatio: '21:9', promptCharacters: 120, h3PromptExpansion: 'disabled',
     }),
-    scenario('h3-six-images', 'Six reference images', {
+    scenario('h3-six-images', 'Six images de référence', {
       ...h3References, resolution: '768p', images: 6, durationSec: 10, h3PromptExpansion: 'disabled',
     }),
-    scenario('h3-768-two-references', 'Two images · 10 seconds at 768p', {
+    scenario('h3-768-two-references', 'Deux images · 10 s en 768p', {
       ...h3References, resolution: '768p', images: 2, durationSec: 10,
     }),
-    scenario('h3-768-nine-references', 'Nine images · 5 seconds at 768p', {
+    scenario('h3-768-nine-references', 'Neuf images · 5 s en 768p', {
       ...h3References, resolution: '768p', images: 9, durationSec: 5,
     }),
-    scenario('h3-square-seven', 'What if · seven images in a square clip', {
+    scenario('h3-square-seven', 'Hypothèse · sept images dans un clip carré', {
       ...h3References, images: 7, durationSec: 7, resolution: '768p', aspectRatio: '1:1',
     }),
-    scenario('h3-native-frames', 'Start and end frames · native framing', {
+    scenario('h3-native-frames', 'Images de début et de fin · format natif', {
       ...h3References, mode: 'i2v', images: 1, aspectRatio: null, hasStartFrame: true, hasEndFrame: true, h3PromptExpansion: 'disabled',
     }),
-    scenario('h3-max-balanced-references', 'Two image references · SandBase Balanced default', {
+    scenario('h3-max-balanced-references', 'Deux images de référence · SandBase Balanced', {
       ...h3References, engineId: 'minimax-h3-max', durationSec: 10, resolution: '768p', aspectRatio: '16:9',
       images: 2, referenceTokenBudget: 3200,
     }),
-    scenario('h3-max-text', 'Text to video', {
+    scenario('h3-max-text', 'Texte vers vidéo', {
       ...wan, engineId: 'minimax-h3-max', durationSec: 5, resolution: '768p', promptCharacters: 120, h3PromptExpansion: 'disabled',
     }),
-    scenario('h3-max-frame', 'Start frame', {
+    scenario('h3-max-frame', 'Image de départ', {
       ...wan, engineId: 'minimax-h3-max', mode: 'i2v', hasStartFrame: true, images: 1,
       aspectRatio: null, resolution: '1080p', durationSec: 10, promptCharacters: 120, h3PromptExpansion: 'disabled',
     }),
-    scenario('h3-references', 'Three reference images', {
+    scenario('h3-references', 'Trois images de référence', {
       ...h3References, images: 3, durationSec: 10,
     }),
-    scenario('h3-text', 'Text to video', { ...h3References, mode: 't2v', images: 0 }),
-    scenario('seedance-reference', 'Image reference · observed usage', {
+    scenario('h3-text', 'Texte vers vidéo', { ...h3References, mode: 't2v', images: 0 }),
+    scenario('seedance-reference', 'Image de référence · usage observé', {
       ...wan, engineId: 'seedance-2-5', mode: 'ref2v', images: 1, durationSec: 22, resolution: '720p', observedVideoTokens: 476100,
     }),
-    scenario('seedance-text', 'Text to video · observed usage', {
+    scenario('seedance-text', 'Texte vers vidéo · usage observé', {
       ...wan, engineId: 'seedance-2-5', durationSec: 7, aspectRatio: 'auto', observedVideoTokens: 67652,
     }),
-    scenario('seedance-image', 'Start image · observed usage', {
+    scenario('seedance-image', 'Image de départ · usage observé', {
       ...wan, engineId: 'seedance-2-5', mode: 'i2v', images: 1, hasStartFrame: true, durationSec: 4,
       aspectRatio: '3:4', audioEnabled: false, observedVideoTokens: 39927,
     }),
-    scenario('omni-reference', 'Two reference images', {
+    scenario('omni-reference', 'Deux images de référence', {
       ...kling,
       engineId: 'kling-o3-pro',
       mode: 'ref2v',
@@ -182,23 +182,23 @@ export function routingScenarios(): RoutingScenario[] {
       images: 2,
       aspectRatio: '1:1',
     }),
-    scenario('kling-v4-sandbase', 'Three reference images · SandBase', {
+    scenario('kling-v4-sandbase', 'Trois images de référence · SandBase', {
       ...wan, engineId: 'kling-v4', mode: 'ref2v', images: 3, resolution: '720p', durationSec: 30,
       aspectRatio: '16:9', hasSeed: false, ownedReferenceImages: true,
     }),
-    scenario('kling-v4-text', 'Portrait text to video · 1080p', {
+    scenario('kling-v4-text', 'Texte vers vidéo en portrait · 1080p', {
       ...wan, engineId: 'kling-v4', durationSec: 10, resolution: '1080p', aspectRatio: '9:16', hasSeed: false,
     }),
-    scenario('kling-v4-four-references', 'Four images · 10 seconds at 720p', {
+    scenario('kling-v4-four-references', 'Quatre images · 10 s en 720p', {
       ...wan, engineId: 'kling-v4', mode: 'ref2v', images: 4, resolution: '720p', durationSec: 10,
       hasSeed: false, ownedReferenceImages: true,
     }),
-    scenario('kling-v4-square-text', 'What if · square text to video at 1080p', {
+    scenario('kling-v4-square-text', 'Hypothèse · vidéo carrée sur texte en 1080p', {
       ...wan, engineId: 'kling-v4', durationSec: 6, resolution: '1080p', aspectRatio: '1:1', hasSeed: false,
     }),
-    scenario('kling-text', 'Text to video', kling),
-    scenario('kling-image', 'Start image', { ...kling, mode: 'i2v', images: 1, audioEnabled: false }),
-    scenario('kling-camera', 'Start image with camera control', {
+    scenario('kling-text', 'Texte vers vidéo', kling),
+    scenario('kling-image', 'Image de départ', { ...kling, mode: 'i2v', images: 1, audioEnabled: false }),
+    scenario('kling-camera', 'Image de départ et contrôle de la caméra', {
       ...kling,
       mode: 'i2v',
       images: 1,

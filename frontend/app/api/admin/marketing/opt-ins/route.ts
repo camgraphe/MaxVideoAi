@@ -1,20 +1,10 @@
+import { adminCsvValue as csvEscape } from '@/lib/admin/csv';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/server/admin';
 import { isDatabaseConfigured } from '@/lib/db';
-import { fetchMarketingOptIns } from '@/server/admin-marketing';
+import { fetchMarketingOptIns, marketingFilters } from '@/server/admin-marketing';
 
 export const runtime = 'nodejs';
-
-function csvEscape(value: unknown): string {
-  if (value === null || value === undefined) {
-    return '';
-  }
-  const stringValue = String(value);
-  if (stringValue.includes('"') || stringValue.includes(',') || stringValue.includes('\n') || stringValue.includes('\r')) {
-    return '"' + stringValue.replace(/"/g, '""') + '"';
-  }
-  return stringValue;
-}
 
 export async function GET(req: NextRequest) {
   try {
@@ -29,7 +19,9 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const records = await fetchMarketingOptIns();
+    const records = await fetchMarketingOptIns(marketingFilters({
+      q:req.nextUrl.searchParams.get('q'), range:req.nextUrl.searchParams.get('range'),
+    }));
     const total = records.length;
     const format = req.nextUrl.searchParams.get('format');
 
@@ -53,11 +45,11 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    return NextResponse.json({ ok: true, total, records });
+    return NextResponse.json({ ok: true, total, records }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     console.error('[admin-marketing-optins] failed', error);
     return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : 'Failed to load marketing opt-ins' },
+      { ok: false, error: 'Export marketing indisponible.' },
       { status: 500 }
     );
   }

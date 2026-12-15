@@ -1,25 +1,58 @@
-import Link from 'next/link';
-import { AdminDataTable } from '@/components/admin-system/surfaces/AdminDataTable';
-import { AdminEmptyState } from '@/components/admin-system/feedback/AdminEmptyState';
-import type { EditorialDraftSummary } from '@/server/editorial/repository';
-import { getEditorialStatusLabel } from '../_lib/editorial-status';
+'use client';
 
-export function EditorialInventory({ drafts }: { drafts: EditorialDraftSummary[] }) {
-  if (!drafts.length) return <AdminEmptyState>No articles saved yet.</AdminEmptyState>;
-  return <AdminDataTable tableClassName="w-full min-w-[700px]">
-    <thead><tr className="text-xs text-text-secondary">
-      <th className="px-4 py-3 font-medium">Article</th>
-      <th className="px-4 py-3 font-medium">Current version</th>
-      <th className="px-4 py-3 font-medium">Last verified publication</th>
-      <th className="px-4 py-3 font-medium">Saved</th>
-      <th className="px-4 py-3"><span className="sr-only">Review</span></th>
-    </tr></thead>
-    <tbody>{drafts.map((draft) => <tr key={draft.articleId} className="border-t border-hairline hover:bg-surface-2/50">
-      <td className="max-w-sm px-4 py-4"><Link className="text-sm font-medium hover:text-brand" href={`/admin/editorial/${draft.articleId}?version=${draft.version}`}>{draft.title}</Link></td>
-      <td className="px-4 py-4 text-sm"><span className="font-medium">v{draft.version}</span><p className="mt-1 text-xs text-text-secondary">{getEditorialStatusLabel(draft.publicationStatus, draft.approvedAt)}</p></td>
-      <td className="px-4 py-4 text-sm">{draft.publishedVersion ? <Link className="text-brand" href={`/admin/editorial/${draft.articleId}?version=${draft.publishedVersion}`}>v{draft.publishedVersion} · View</Link> : <span className="text-text-secondary">None recorded</span>}</td>
-      <td className="px-4 py-4 text-xs text-text-secondary">{new Date(draft.createdAt).toLocaleString('en-GB', {timeZone:'Europe/Madrid', dateStyle:'medium', timeStyle:'short'})}</td>
-      <td className="px-4 py-4 text-right"><Link className="text-sm font-medium text-brand" href={`/admin/editorial/${draft.articleId}?version=${draft.version}`}>Review</Link></td>
-    </tr>)}</tbody>
-  </AdminDataTable>;
+import { adminTimestamp } from '@/lib/admin/timestamp';
+import Link from 'next/link';
+import { useState } from 'react';
+import { AdminDensity } from '@/components/admin/AdminDensity.client';
+import { ReportTable } from '@/components/admin/reports/ReportTable.client';
+import type { EditorialDraftSummary } from '@/server/editorial/repository';
+import { editorialStage, getEditorialStatusLabel } from '../_lib/editorial-status';
+
+const stages = [['all','Tous'],['review','À relire'],['attention','À corriger'],['running','En cours'],['live','Publiés']] as const;
+type Draft = Omit<EditorialDraftSummary,'digest'|'title'>;
+type Language = keyof Draft['titles'];
+const dates = adminTimestamp('Europe/Madrid');
+
+export function EditorialInventory({ drafts }: { drafts: Draft[] }) {
+  const [locale,setLocale] = useState<Language>('fr');
+  const [stage,setStage] = useState<string>('all');
+  const stageOf = (item:Draft)=>editorialStage(item.publicationStatus,item.correctionCount);
+  const items = stage === 'all' ? drafts : drafts.filter(draft=>stageOf(draft) === stage);
+  return <div className="ar-report ed-library">
+    <header className="ad-heading">
+      <div><h1>Articles</h1><p>Dernières versions enregistrées · Heure de Madrid</p></div>
+      <div className="ar-title-actions">
+        <div className="ad-switch" role="group" aria-label="Langue des titres">
+          {(['fr','en','es'] as const).map(language=><button type="button" key={language} aria-pressed={language === locale}
+            onClick={()=>setLocale(language)}>{language.toUpperCase()}</button>)}
+        </div>
+        <AdminDensity/>
+      </div>
+    </header>
+    <div className="ed-filters" role="group" aria-label="Étape de publication">{stages.map(([id,label])=>
+      <button key={id} type="button" aria-pressed={stage===id} onClick={()=>setStage(id)}>{label}
+        <small>{id==='all' ? drafts.length : drafts.filter(item=>stageOf(item)===id).length}</small>
+      </button>)}</div>
+    <ReportTable label="Articles et versions" limitHeight searchable="Rechercher un titre · FR, EN, ES"
+      headings={['Article','Version','État de la version','Publication vérifiée','Enregistré le']} alignLeft={[0,1,2,3,4]}
+      empty={drafts.length ? 'Aucun article à cette étape.' : 'Aucun brouillon enregistré.'}
+      rows={items.map(draft=>{
+        const href = (version:number) => `/admin/editorial/${draft.articleId}?version=${version}&locale=${locale}`;
+        const stage = stageOf(draft);
+        const title = draft.titles[locale] || draft.titles.en || 'Sans titre';
+        const label = draft.correctionCount ? 'Correction demandée' : getEditorialStatusLabel(draft.publicationStatus,draft.approvedAt);
+        const live = draft.publishedVersion;
+        return {
+          key:draft.articleId, searchText:Object.values(draft.titles).join(' '),
+          values:[title,draft.version,label,live,draft.createdAt],
+          display:[
+            <Link key="article" prefetch={false} title={title} className="ed-link" href={href(draft.version)}>{title}</Link>,
+            'v'+draft.version,
+            <span key="status" className="ad-dot" data-tone={stage==='attention'?'warn':stage==='live'?'good':undefined}>{label}</span>,
+            live ? <Link key="verified" prefetch={false} href={href(live)}>v{live} {live!==draft.version && '· antérieure'}</Link> : '—',
+            dates.format(new Date(draft.createdAt)),
+          ],
+        };
+      })}/>
+  </div>;
 }

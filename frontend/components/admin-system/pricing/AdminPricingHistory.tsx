@@ -1,7 +1,6 @@
 'use client';
 
 import type { PricingChangeEvent } from '@/lib/admin/pricing-change-contract';
-import { Button } from '@/components/ui/Button';
 import { AdminEmptyState } from '@/components/admin-system/feedback/AdminEmptyState';
 import { AdminLoadingPanel } from '@/components/admin-system/feedback/AdminLoadingPanel';
 import { AdminSection } from '@/components/admin-system/shell/AdminSection';
@@ -29,15 +28,15 @@ function formatDelta(event: PricingChangeEvent): string {
     typeof minimumDeltaCents === 'number' && Number.isFinite(minimumDeltaCents) &&
     typeof maximumDeltaCents === 'number' && Number.isFinite(maximumDeltaCents)
   ) {
-    const format = (value: number) => `${value > 0 ? '+' : ''}${value.toLocaleString('en-US')}¢`;
+    const format = (value: number) => `${value > 0 ? '+' : ''}${value.toLocaleString('fr-FR')}¢`;
     return minimumDeltaCents === maximumDeltaCents
       ? format(minimumDeltaCents)
       : `${format(minimumDeltaCents)} to ${format(maximumDeltaCents)}`;
   }
   const deltaCents = event.previewSummary.deltaCents;
-  if (typeof deltaCents !== 'number' || !Number.isFinite(deltaCents)) return 'Not recorded';
+  if (typeof deltaCents !== 'number' || !Number.isFinite(deltaCents)) return 'Non enregistré';
   const sign = deltaCents > 0 ? '+' : '';
-  return `${sign}${deltaCents.toLocaleString('en-US')}¢`;
+  return `${sign}${deltaCents.toLocaleString('fr-FR')}¢`;
 }
 
 export function AdminPricingHistory({
@@ -50,42 +49,42 @@ export function AdminPricingHistory({
   onPreviewRollback,
 }: AdminPricingHistoryProps) {
   return (
-    <AdminSection title={title} description={description}>
+    <AdminSection className="pc-rules" title={title} description={description}>
       {loading ? (
         <AdminLoadingPanel rows={3} />
       ) : events.length ? (
-        <AdminDataTable tableClassName="min-w-[900px]">
+        <AdminDataTable viewportClassName="ad-grid pc-history">
           <thead>
             <tr className="text-[11px] uppercase tracking-[0.14em] text-text-muted">
-              <th className="px-4 py-3 font-semibold">Created</th>
-              <th className="px-4 py-3 font-semibold">Target</th>
-              <th className="px-4 py-3 font-semibold">Operation</th>
-              <th className="px-4 py-3 font-semibold">Actor</th>
-              <th className="px-4 py-3 font-semibold">Delta</th>
-              <th className="px-4 py-3 font-semibold">Action</th>
+              <th className="px-2 py-1 font-semibold">Date</th>
+              <th className="px-2 py-1 font-semibold">Cible</th>
+              <th className="px-2 py-1 font-semibold">Opération</th>
+              <th className="px-2 py-1 font-semibold">Auteur</th>
+              <th className="px-2 py-1 font-semibold">Écart</th>
+              <th className="px-2 py-1 font-semibold">Action</th>
             </tr>
           </thead>
           <tbody>
             {events.map((event) => (
               <tr key={event.id} className="border-t border-hairline text-sm">
-                <td className="px-4 py-3 text-text-secondary">{new Date(event.createdAt).toLocaleString()}</td>
-                <td className="px-4 py-3 font-mono text-xs text-text-primary">{event.targetId}</td>
-                <td className="px-4 py-3 font-medium text-text-primary">{event.operation}</td>
-                <td className="px-4 py-3 font-mono text-xs text-text-muted">{event.actorId}</td>
-                <td className="px-4 py-3 text-text-secondary">{formatDelta(event)}</td>
-                <td className="px-4 py-3">
+                <td className="px-2 py-1 text-text-secondary">{new Date(event.createdAt).toLocaleString('fr-FR')}</td>
+                <td className="px-2 py-1 font-mono text-xs text-text-primary">{event.targetId}</td>
+                <td className="px-2 py-1 font-medium text-text-primary">{event.operation}</td>
+                <td className="px-2 py-1 font-mono text-xs text-text-muted">{event.actorId}</td>
+                <td className="px-2 py-1 text-text-secondary">{formatDelta(event)}</td>
+                <td className="px-2 py-1">
                   {onPreviewRollback && isRestorable(event) ? (
-                    <Button
+                    <button
                       type="button"
-                      variant="outline"
-                      aria-label={`Preview rollback for ${event.targetId} (${event.operation}, event ${event.id})`}
+                      className="text-brand font-medium text-xs"
+                      aria-label={`Prévisualiser le retour pour ${event.targetId} (${event.operation}, événement ${event.id})`}
                       onClick={() => onPreviewRollback(event)}
                       disabled={locked}
                     >
-                      Preview rollback
-                    </Button>
+                      Prévisualiser le retour
+                    </button>
                   ) : (
-                    <span className="text-text-muted">{onPreviewRollback ? 'Not restorable' : 'Read-only'}</span>
+                    <span className="text-text-muted">{onPreviewRollback ? 'Non restaurable' : 'Lecture seule'}</span>
                   )}
                 </td>
               </tr>

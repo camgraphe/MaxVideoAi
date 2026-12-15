@@ -12,76 +12,68 @@ export async function marketingPlacementTables(db: QueryExecutor): Promise<Set<s
   );
   return new Set(found.map((row) => row.name));
 }
-/** Conservative inventory: an explicit saved placement still counts when temporarily hidden. */
+
+/** Inventory all saved placements, including temporarily hidden selections.
+ * Never-ready files do not own the original's existing public placements.
+ * The same projection guards deletion of a single copy and populates an entire page.
+ */
+export async function marketingPlacementsForRows(rows:MarketingRow[],db:QueryExecutor={query},tables?:Set<string>) {
+  const result=new Map<string,MarketingPlacement[]>();
+  const owned=rows.filter(row=>row.state==='ready'||row.tombstone);
+  if (!owned.length) return result;
+  const ids=owned.map(row=>row.video_id);
+  const available=tables??await marketingPlacementTables(db);
+  type Gallery={video_id:string;id:string;name:string|null;slug:string|null};
+  const [playlists,curations,sections,pages]=await Promise.all([
+    available.has('playlist_items')&&available.has('playlists')?db.query<Gallery>(`
+      SELECT DISTINCT pi.video_id,p.id::text AS id,p.name,p.slug FROM playlists p
+      JOIN playlist_items pi ON pi.playlist_id=p.id WHERE pi.video_id=ANY($1::text[])`,[ids]):[],
+    available.has('playlist_curations')?db.query<Gallery>(`
+      SELECT v.video_id,c.playlist_id::text AS id,${available.has('playlists')?'p.name,p.slug':'NULL AS name,NULL AS slug'}
+      FROM playlist_curations c
+      ${available.has('playlists')?'LEFT JOIN playlists p ON c.playlist_id=p.id':''}
+      CROSS JOIN unnest($1::text[]) AS v(video_id)
+      WHERE to_jsonb(c)->'ordered_ids' @> jsonb_build_array(v.video_id)
+        OR to_jsonb(c)->'opening_ids' @> jsonb_build_array(v.video_id)`,[ids]):[],
+    available.has('homepage_sections')?db.query<{video_id:string;key:string}>(
+      'SELECT video_id,key FROM homepage_sections WHERE video_id=ANY($1::text[])',[ids]):[],
+    available.has('video_seo_pages')?db.query<{video_id:string;seo_status:string}>(
+      'SELECT video_id,seo_status FROM video_seo_pages WHERE video_id=ANY($1::text[])',[ids]):[],
+  ]);
+  const statuses=new Map(VIDEO_SEO_EDITORIAL_ENTRIES.map(entry=>[entry.id,entry.seoStatus as string]));
+  for (const page of pages) statuses.set(page.video_id,page.seo_status);
+  const galleries=[...playlists,...curations];
+  for (const row of owned) {
+    const id=row.video_id;
+    const placements:MarketingPlacement[]=[];
+    const encoded=encodeURIComponent(id);
+    if (row.publication.visibility==='public') placements.push({kind:'public',label:'Vidéo publique',href:'/video/'+encoded});
+    const seen=new Set<string>();
+    for (const place of galleries) {
+      if (place.video_id!==id||seen.has(place.id)) continue;
+      seen.add(place.id);
+      placements.push({kind:'playlist',label:place.name||place.slug||'Sélection enregistrée',
+        href:'/admin/playlists?'+new URLSearchParams({playlistId:place.id,videoId:id})});
+    }
+    for (const section of sections) if (section.video_id===id) placements.push({
+      kind:'homepage',label:'Accueil · '+section.key,href:'/admin/home?slot='+encodeURIComponent(section.key),
+    });
+    const status=statuses.get(id);
+    if (status&&status!=='disabled') placements.push({kind:'watch',label:'Fiche vidéo',href:'/admin/video-seo?videoId='+encoded});
+    const originals=new Set(row.files.flatMap(file=>[file.sourceUrl,file.url]));
+    const original=row.source_record?.job?.video_url;
+    if (typeof original==='string') originals.add(original);
+    for(const source of sources.sources) if(originals.has(source.url))
+      placements.push({kind:'authored',label:'Démo intégrée · '+source.assetId+' (source conservée)'});
+    result.set(id,placements);
+  }
+  return result;
+}
+
 export async function listMarketingPlacements(
   row: MarketingRow,
   db: QueryExecutor = { query },
   tables?: Set<string>,
 ): Promise<MarketingPlacement[]> {
-  // Never-ready files do not own the original's existing public placements.
-  if (row.state !== 'ready' && !row.tombstone) return [];
-  const available = tables ?? (await marketingPlacementTables(db));
-  const result: MarketingPlacement[] = [];
-  if (row.publication.visibility === 'public')
-    result.push({
-      kind: 'public',
-      label: 'Public video / catalog',
-      href: `/video/${encodeURIComponent(row.video_id)}`,
-    });
-  if (available.has('playlist_items') && available.has('playlists')) {
-    const playlists = await db.query<{ name: string; slug: string }>(
-      `SELECT DISTINCT p.name,p.slug FROM playlists p JOIN playlist_items pi ON pi.playlist_id=p.id WHERE pi.video_id=$1`,
-      [row.video_id],
-    );
-    result.push(
-      ...playlists.map((p) => ({ kind: 'playlist' as const, label: p.name || p.slug, href: '/admin/playlists' })),
-    );
-  }
-  if (available.has('playlist_curations')) {
-    const curations = await db.query<{ name: string }>(
-      `SELECT c.playlist_id::text AS name FROM playlist_curations c WHERE to_jsonb(c)->'ordered_ids' @> $1::jsonb OR to_jsonb(c)->'opening_ids' @> $1::jsonb`,
-      [JSON.stringify([row.video_id])],
-    );
-    result.push(
-      ...curations.map(() => ({
-        kind: 'playlist' as const,
-        label: 'Saved gallery selection',
-        href: '/admin/playlists',
-      })),
-    );
-  }
-  if (available.has('homepage_sections')) {
-    const sections = await db.query<{ key: string }>('SELECT key FROM homepage_sections WHERE video_id=$1', [
-      row.video_id,
-    ]);
-    result.push(
-      ...sections.map((section) => ({
-        kind: 'homepage' as const,
-        label: `Homepage: ${section.key}`,
-        href: '/admin/home',
-      })),
-    );
-  }
-  let editorialStatus: string | undefined = VIDEO_SEO_EDITORIAL_ENTRIES.find(
-    (entry) => entry.id === row.video_id,
-  )?.seoStatus;
-  if (available.has('video_seo_pages')) {
-    const pages = await db.query<{ seo_status: string }>(`SELECT seo_status FROM video_seo_pages WHERE video_id=$1`, [
-      row.video_id,
-    ]);
-    if (pages.length) editorialStatus = pages[0].seo_status;
-  }
-  if (editorialStatus && editorialStatus !== 'disabled')
-    result.push({
-      kind: 'watch',
-      label: 'Video publishing record',
-      href: `/admin/video-seo?videoId=${encodeURIComponent(row.video_id)}`,
-    });
-  const originals = new Set(row.files.flatMap((file) => [file.sourceUrl, file.url]));
-  const original = row.source_record?.job?.video_url;
-  if (typeof original === 'string') originals.add(original);
-  for (const source of sources.sources)
-    if (originals.has(source.url))
-      result.push({ kind: 'authored', label: `Authored demo: ${source.assetId} (source retained)` });
-  return result;
+  return (await marketingPlacementsForRows([row],db,tables)).get(row.video_id)??[];
 }

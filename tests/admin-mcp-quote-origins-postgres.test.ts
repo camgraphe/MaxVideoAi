@@ -43,12 +43,12 @@ test('MCP outcomes and recent generations use only owned OAuth quotes and disclo
     const result = await load();
     assert.deepEqual(result.totals, {
       accounts: 2, newSignups: 0, generators: 1, submitted: 1, videos: 1, failed: 0, pending: 0,
-      imageGenerators: 0, imagesSubmitted: 0, images: 0, imageFailed: 0, imagePending: 0,
+      imageGenerators: 0, imagesSubmitted: 0, images: 0, imageFailed: 0, imagePending: 0, audioGenerators: 0, audiosSubmitted: 0, audios: 0, audioFailed: 0, audioPending: 0,
     });
-    assert.match(result.notices.join(' '), /Studio: 3/);
-    assert.match(result.notices.join(' '), /Toolbox: 2/);
-    assert.match(result.notices.join(' '), /Unknown origin: 3/);
-    assert.match(result.notices.join(' '), /before.*window end/i);
+    assert.match(result.notices.join(' '), /Studio 3/);
+    assert.match(result.notices.join(' '), /Outils 2/);
+    assert.match(result.notices.join(' '), /Origine inconnue 3/);
+    assert.match(result.notices.join(' '), /avant la fin de période/i);
   });
 
   await t.test('feed cannot select a newer Studio quote or a different job owner', async () => {
@@ -59,11 +59,31 @@ test('MCP outcomes and recent generations use only owned OAuth quotes and disclo
     assert.equal((await pool.query('SELECT COUNT(*) FROM mcp_generation_quotes')).rows[0].count, '12');
   });
 
+  await t.test('audio jobs use the same owner, client and cut-off rules, with mobile reported separately', async () => {
+    await pool.query(`
+      INSERT INTO app_jobs VALUES
+        ('audio1','shared','audio','audio','Audio','completed','2026-07-07Z'),
+        ('audio2','shared','audio','audio','Audio','failed','2026-07-06Z'),
+        ('audio3','shared','audio','audio','Audio','running','2026-07-05Z'),
+        ('mobile','shared','audio','audio','Audio','completed','2026-07-04Z');
+      INSERT INTO mcp_generation_quotes
+        SELECT user_id,'codex',job_id,created_at,CASE WHEN job_id='mobile' THEN 'mobile-session' ELSE 'oauth' END
+        FROM app_jobs WHERE surface='audio'`);
+    const result = await load();
+    assert.equal(result.totals?.audios, 1);
+    assert.equal(result.totals?.audioGenerators, 1);
+    assert.equal(result.totals?.audiosSubmitted, 3);
+    assert.equal(result.totals?.audioPending, 1);
+    assert.equal(result.totals?.audioFailed, 1);
+    assert.deepEqual(result.generations?.map(row => row.jobId), ['audio1','audio2','audio3','real']);
+    assert.match(result.notices.join(' '), /App 1 · Origine inconnue 3/);
+  });
+
   await t.test('a schema without quote origin reports unavailable rather than historical MCP zeros', async () => {
     await pool.query('ALTER TABLE mcp_generation_quotes DROP COLUMN auth_origin');
     const result = await load();
     assert.equal(result.totals, null);
     assert.equal(result.generations, null);
-    assert.match(result.notices.join(' '), /quote.*origin.*unavailable/i);
+    assert.match(result.notices.join(' '), /origine des devis indisponible/i);
   });
 });

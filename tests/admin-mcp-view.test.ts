@@ -10,14 +10,14 @@ import type { AdminMcpMetrics } from '../frontend/server/admin-mcp-metrics.ts';
 const unavailable = (reason: string) => ({ status: 'unavailable' as const, reason });
 
 test('a failed recent-generation read never claims that no jobs exist', () => {
-  const totals = { accounts: 1, newSignups: 0, generators: 0, submitted: 0, videos: 0, failed: 0, pending: 0, imageGenerators: 1, imagesSubmitted: 1, images: 1, imageFailed: 0, imagePending: 0 };
+  const totals = { accounts: 1, newSignups: 0, generators: 0, submitted: 0, videos: 0, failed: 0, pending: 0, imageGenerators: 1, imagesSubmitted: 1, images: 1, imageFailed: 0, imagePending: 0, audioGenerators: 0, audiosSubmitted: 0, audios: 0, audioFailed: 0, audioPending: 0 };
   const render = (generations: null | []) => renderToStaticMarkup(createElement(McpGenerationOverview, {
-    outcomes: { totals, clients: [], generations, notices: [] }, activity: null, pollingCalls: null,
+    outcomes: { totals, clients: [], generations, notices: [] },
   }));
   const failed = render(null);
-  assert.match(failed, /Recent MCP generations are unavailable/);
-  assert.doesNotMatch(failed, /No MCP generation job was recorded/);
-  assert.match(render([]), /No MCP generation job was recorded/);
+  assert.match(failed, /Liste récente indisponible/);
+  assert.doesNotMatch(failed, /Aucune génération MCP enregistrée/);
+  assert.match(render([]), /Aucune génération MCP enregistrée/);
 });
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -89,23 +89,15 @@ test('MCP admin renders live activity before a collapsed measurement coverage di
     selectedRange: '24h',
   }));
 
-  assert.match(html, /Connected users/);
-  assert.match(html, /Installs are not directly observable/);
-  assert.match(html, /Authenticated activity/);
-  assert.match(html, /Returning users/);
-  assert.match(html, /Successful tool calls/);
-  assert.match(html, /Status polling calls/);
-  assert.match(html, /Tool usage/);
-  assert.match(html, /list_models/);
-  assert.match(html, /12 calls · 6 users · 1 failed/);
-  assert.match(html, /41 tool failures lack a structured error code/);
+  for (const label of ['Comptes connectés', 'Les installations ne sont pas observables directement',
+    'Connexions authentifiées', 'Déjà connectés avant cette période','Appels réussis','Suivis de statut',
+    'Outils les plus utilisés','41 échecs sans code structuré','8 mesures indisponibles']) assert.ok(html.includes(label),label);
+  assert.match(html,/list_models[\s\S]*?>12<.*?>6<.*?>1<.*?91,7/);
   assert.doesNotMatch(html, />UNKNOWN</);
   assert.match(html, /<details/);
-  assert.match(html, /8 measurements pending/);
-  assert.ok(
-    html.indexOf('Decision overview') < html.indexOf('8 measurements pending'),
-    'live decision metrics should render before the pending measurement disclosure',
-  );
+  assert.ok(html.indexOf('Appels d’outils') < html.indexOf('8 mesures indisponibles'));
+  assert.equal((html.match(/role="tab"/g) ?? []).length,5);
+  assert.equal((html.match(/aria-selected="true"/g) ?? []).length,1);
 });
 
 test('the acquisition split remains distinct from self-reported application attribution', () => {
@@ -122,17 +114,17 @@ test('the acquisition split remains distinct from self-reported application attr
     selectedRange: '7d',
   }));
 
-  assert.match(html, /Acquisition source split/);
-  assert.match(html, /acquisition-enabled landing pages/i);
-  assert.match(html, /direct.*Other \/ unidentified/i);
-  for (const label of ['ChatGPT', 'Claude', 'Codex', 'Other / unidentified']) {
+  assert.match(html, /Origine des connexions/);
+  assert.match(html, /pages d’entrée activées/i);
+  assert.match(html, /directs et non identifiés/i);
+  for (const label of ['ChatGPT', 'Claude', 'Codex', 'Non identifié']) {
     assert.ok(html.includes(`>${label}<`), label);
   }
 });
 
 
 test('video, image and tool-call metrics lead the page and explain attribution limits', () => {
-  const counts = { accounts: 12, newSignups: 3, generators: 4, submitted: 9, videos: 6, failed: 2, pending: 1, imageGenerators: 0, imagesSubmitted: 0, images: 0, imageFailed: 0, imagePending: 0 };
+  const counts = { accounts: 12, newSignups: 3, generators: 4, submitted: 9, videos: 6, failed: 2, pending: 1, imageGenerators: 0, imagesSubmitted: 0, images: 0, imageFailed: 0, imagePending: 0, audioGenerators: 0, audiosSubmitted: 0, audios: 0, audioFailed: 0, audioPending: 0 };
   const html = renderToStaticMarkup(createElement(AdminMcpView, {
     metrics: activityMetrics(), selectedRange: '7d',
     outcomes: { totals: counts, generations: [
@@ -147,30 +139,25 @@ test('video, image and tool-call metrics lead the page and explain attribution l
     ], notices: [] },
   }));
   for (const label of [
-    'MCP accounts (total)', 'New signups using MCP', 'Users who generated videos',
-    'Videos generated', 'ChatGPT', 'Claude', 'Codex', 'OpenClaw', 'n8n', 'Cursor',
-    'Glama', 'GitHub Copilot', 'Gemini CLI', 'Microsoft Copilot', 'Other / unidentified',
-  ]) {
-    assert.ok(html.includes(label), label);
-  }
-  assert.match(html, /9 video jobs submitted · 1 in progress · 2 failed or cancelled/);
-  assert.match(html, /this does not establish the signup source/);
-  assert.match(html, /self-reported/);
-  assert.match(html, /Glama.*not a verified directory referral/i);
-  assert.ok(html.indexOf('MCP activity and generations') < html.indexOf('Decision overview'));
-  assert.match(html, /Users who generated images/);
-  assert.match(html, /Images generated/);
-  assert.match(html, /Recent MCP generations/);
+    '12 comptes au total','3 nouveaux inscrits','Créateurs','Vidéos prêtes','Images prêtes','Audios prêts',
+    'ChatGPT', 'Claude', 'Codex', 'OpenClaw', 'n8n', 'Cursor',
+    'Glama', 'GitHub Copilot', 'Gemini CLI', 'Microsoft Copilot', 'Non identifié',
+  ]) assert.ok(html.includes(label), label);
+  assert.match(html, /Vidéo<\/td><td>4<\/td><td>9<\/td><td>6<\/td><td>2<\/td><td>1/);
+  assert.match(html, /source d’inscription reste inconnue/);
+  assert.match(html, /application déclarée/);
+  assert.match(html, /Glama.*ne prouve pas une arrivée par son annuaire/i);
+  assert.match(html, /Générations MCP récentes/);
   let previousPosition = -1;
-  const breakdownPosition = html.indexOf('Application breakdown');
-  for (const label of ['Videos generated', 'Images generated', 'Tool calls', 'Active tool users']) {
+  const breakdownPosition = html.indexOf('Répartition par application');
+  for (const label of ['Utilisateurs actifs', 'Appels d’outils', 'Vidéos prêtes', 'Images prêtes', 'Audios prêts']) {
     const position = html.indexOf(label);
     assert.ok(position > previousPosition && position < breakdownPosition, `${label} must lead the page before application details`);
     previousPosition = position;
   }
-  assert.match(html, /including 6 status polling calls/);
-  assert.match(html, /tool calls are not generations/);
-  for (const value of ['image', 'GPT Image 2', 'gpt-image-2', 'completed', 'video', 'Veo 3', 'veo-3', 'running', '/admin/jobs?jobId=image-job', '/admin/jobs?jobId=video-job']) {
+  assert.match(html, /Dont 6 suivis de statut/);
+  assert.match(html, /Un appel de suivi ne crée aucun média/);
+  for (const value of ['Image', 'GPT Image 2', 'gpt-image-2', 'completed', 'Vidéo', 'Veo 3', 'veo-3', 'running', '/admin/jobs?jobId=image-job', '/admin/jobs?jobId=video-job']) {
     assert.ok(html.includes(value), value);
   }
 });

@@ -54,7 +54,7 @@ export function demoProviderNodes(scenarios: RoutingScenario[], routes: Installe
     if (latest?.kind === 'accepted') tone = 'success';
     if (latest?.kind === 'refused' || latest?.kind === 'invalid') tone = 'failure';
     if (latest?.kind === 'uncertain') tone = 'warning';
-    const detail = standby ? 'Standby' : candidate?.costMicros != null ? dollars(candidate.costMicros) : undefined;
+    const detail = standby ? 'En veille' : candidate?.costMicros != null ? dollars(candidate.costMicros) : undefined;
     return { id, label: providerLabel(id), tone, standby, detail: id === current.provider || !current.provider || tone !== 'idle' ? detail : undefined };
   });
 }
@@ -96,6 +96,6 @@ export function observedProviderNodes(snapshot: RoutingTrafficSnapshot, engine: 
     providers.set(route.provider, (providers.get(route.provider) ?? 0) + route.attempts + route.jobsOnly);
   }
   return [...providers].sort((a, b) => b[1] - a[1]).map(([id, count]) => ({
-    id, label: providerLabel(id), detail: count + (count === 1 ? ' record' : ' records'), tone: event?.provider === id ? eventTone(event) : 'candidate',
+    id, label: providerLabel(id), detail: count + (count === 1 ? ' ligne' : ' lignes'), tone: event?.provider === id ? eventTone(event) : 'candidate',
   }));
 }

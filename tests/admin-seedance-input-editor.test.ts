@@ -25,13 +25,13 @@ test('Seedance editor explains the minimum and previews one proportional rate wi
     const { SeedanceInputTariffEditor } = await import('../frontend/app/(core)/admin/pricing/_components/SeedanceInputTariffEditor.client');
     await act(async () => root.render(React.createElement(SeedanceInputTariffEditor,
       { editor, disabled: false, inputSeconds: 15, outputSeconds: 4 })));
-    assert.match(dom.window.document.body.textContent!, /19.*billable seconds/);
+    assert.match(dom.window.document.body.textContent!, /19.*s facturables/);
     assert.match(dom.window.document.body.textContent!, /\$1\.85/);
     assert.match(dom.window.document.body.textContent!, /Minimum.*7/);
-    const rate = dom.window.document.querySelector<HTMLInputElement>('input[aria-label="Customer price per billable second (USD)"]')!;
+    const rate = dom.window.document.querySelector<HTMLInputElement>('input[aria-label="Prix client par seconde facturable (USD)"]')!;
     await act(async () => { rate.value='0.10'; rate.dispatchEvent(new dom.window.Event('input',{ bubbles: true })); });
     assert.match(dom.window.document.body.textContent!, /\$1\.90/);
-    const preview = [...dom.window.document.querySelectorAll('button')].find(el => el.textContent==='Preview proportional price')!;
+    const preview = [...dom.window.document.querySelectorAll('button')].find(el => el.textContent==='Prévisualiser le prix proportionnel')!;
     await act(async () => preview.click());
     assert.deepEqual(proposal,{ operation: 'update', scenarioId: 'verified-scenario', scope: 'continuous_input',
       price: { kind: 'seedance_billable', customerCentsPerBillableSecond: 10 } });

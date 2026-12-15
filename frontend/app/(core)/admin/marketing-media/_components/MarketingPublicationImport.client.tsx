@@ -6,7 +6,7 @@ import { authFetch } from '@/lib/authFetch';
 import { MAX_MARKETING_IMPORT_BODY_BYTES, type MarketingImportPreview } from '@/lib/marketing-media';
 
 const endpoint = '/api/admin/marketing-media/import';
-const sizeError = 'Choose a JSON manifest that fits within the 2 MiB import limit.';
+const sizeError = 'Choisissez un manifeste JSON dans la limite de 2 Mio.';
 
 async function send(path: string, body: string, signal?: AbortSignal) {
   if (new TextEncoder().encode(body).byteLength > MAX_MARKETING_IMPORT_BODY_BYTES) throw new Error(sizeError);
@@ -17,7 +17,7 @@ async function send(path: string, body: string, signal?: AbortSignal) {
     signal,
   });
   const payload = await response.json().catch(() => null);
-  if (!response.ok || !payload?.ok) throw new Error(payload?.error ?? 'The operation failed. Please retry.');
+  if (!response.ok || !payload?.ok) throw new Error(payload?.error ?? 'Opération impossible. Réessayez.');
   return payload;
 }
 
@@ -56,13 +56,13 @@ export function MarketingPublicationImport({
     setPreviewing(true);
     try {
       const manifest: unknown = await file.text().then(text => {
-        try { return JSON.parse(text); } catch { throw new Error('Choose a valid JSON publication manifest.'); }
+        try { return JSON.parse(text); } catch { throw new Error('Choisissez un manifeste de publication au format JSON valide.'); }
       });
       if (controller.signal.aborted) return;
       const { preview } = await send(endpoint + '?preview=1', JSON.stringify({ manifest, permissionConfirmed: false }), controller.signal);
       if (!controller.signal.aborted) setSelection({ manifest, preview });
     } catch (err) {
-      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Unable to preview this manifest.');
+      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Aperçu de ce manifeste indisponible.');
     } finally {
       if (!controller.signal.aborted) setPreviewing(false);
     }
@@ -80,13 +80,13 @@ export function MarketingPublicationImport({
     try {
       const { item } = await send(endpoint, JSON.stringify({ manifest: selection.manifest, permissionConfirmed: true }));
       successNotice = item.visibility === 'public'
-        ? 'This publication is already public. Its existing copy was kept.'
-        : 'Private copy saved. Review it in the site library before publishing.';
+        ? 'Cette publication est déjà publique. Sa copie a été conservée.'
+        : 'Copie privée enregistrée. Vérifiez-la dans la médiathèque avant de publier.';
       setSelection(null);
       setPermission(false);
       if (fileInput.current) fileInput.current.value = '';
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to import this publication.');
+      setError(err instanceof Error ? err.message : 'Importation impossible.');
     } finally {
       try {
         await onSettled(successNotice !== null);
@@ -101,30 +101,30 @@ export function MarketingPublicationImport({
 
   return (
     <form className="mt-3 grid gap-3" onSubmit={event => void submit(event)}>
-      <p className="text-sm text-text-secondary">Choose an exported publication or the verified HappyWan launch manifest. Use the same manifest to retry an import.</p>
+      <p className="text-sm text-text-secondary">Choisissez une publication exportée ou le manifeste HappyWan vérifié. Réutilisez le même manifeste pour reprendre un import.</p>
       <label className="grid gap-1 text-sm font-medium">
-        Publication manifest
+        Manifeste de publication
         <input ref={fileInput} type="file" accept=".json,application/json" disabled={disabled || importing}
           className="w-full min-w-0 rounded-input border border-border bg-bg p-2"
           onChange={event => void previewFile(event.currentTarget.files?.[0])} />
       </label>
-      {previewing ? <p role="status" className="text-sm text-text-secondary">Validating manifest…</p> : null}
+      {previewing ? <p role="status" className="text-sm text-text-secondary">Validation du manifeste…</p> : null}
       {selection ? (
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-lg border border-border p-3 text-sm sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 py-2 text-sm sm:grid-cols-4">
           <div className="col-span-2 min-w-0"><dt>Publication</dt><dd className="break-words font-semibold">{selection.preview.name}</dd>
             <dd className="break-all text-xs text-text-muted">{selection.preview.videoId}</dd></div>
-          <div><dt>Duration</dt><dd>{selection.preview.durationSec} seconds</dd></div>
-          <div><dt>Resolution</dt><dd>{selection.preview.resolution ?? 'Not specified'}</dd></div>
-          <div><dt>Required files</dt><dd>{selection.preview.fileCount}</dd></div>
+          <div><dt>Durée</dt><dd>{selection.preview.durationSec} secondes</dd></div>
+          <div><dt>Résolution</dt><dd>{selection.preview.resolution ?? 'Non précisée'}</dd></div>
+          <div><dt>Fichiers requis</dt><dd>{selection.preview.fileCount}</dd></div>
         </dl>
       ) : null}
       <label className="flex items-start gap-2 text-sm text-text-secondary">
         <input type="checkbox" className="mt-1" checked={permission} disabled={disabled || importing || !selection}
           onChange={event => setPermission(event.target.checked)} />
-        I have permission to copy this public video, its prompt and all reference media.
+        J’ai l’autorisation de copier cette vidéo publique, son prompt et toutes ses références.
       </label>
       <div><Button type="submit" disabled={disabled || importing || !selection || !permission}>
-        {importing ? 'Importing…' : 'Import private copy'}
+        {importing ? 'Import en cours…' : 'Importer une copie privée'}
       </Button></div>
       {error ? <p role="alert" className="rounded-lg border border-error-border bg-error-bg p-3 text-sm text-error">{error}</p> : null}
       {notice ? <p role="status" className="text-sm text-text-secondary">{notice}</p> : null}

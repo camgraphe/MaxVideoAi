@@ -64,6 +64,7 @@ export async function readEffectiveCurationPreview(
   if (next.suppressedSourceSlugs.length) warnings.push('Inherited sources listed below are suppressed by explicit curation.');
   return {
     ...(!isCatalog ? {mediaRevision:curationFingerprint({current:current.media,next:next.media})} : {}),
+    catalogLayout: isCatalog,
     total: next.ids.length, firstPageIds: next.ids.slice(0,24), currentTotal: current.total,
     addedCount: next.ids.filter(id => !previousIds.has(id)).length, removedCount,
     suppressedSourceSlugs: next.suppressedSourceSlugs,

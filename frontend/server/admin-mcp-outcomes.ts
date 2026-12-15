@@ -1,3 +1,4 @@
+import type { OutcomeRow, GenerationItemRow } from './admin-mcp-outcome-rows';
 import { isDatabaseConfigured, query, type QueryExecutor } from '@/lib/db';
 import { readMcpAuthMetadata, type McpAuthMetadata } from './admin-mcp-auth-metadata';
 import type { AdminMcpRange } from '@/server/admin-mcp-metrics';
@@ -37,10 +38,11 @@ export type McpOutcomeCounts = {
   images: number;
   imageFailed: number;
   imagePending: number;
+  audioGenerators: number; audiosSubmitted: number; audios: number; audioFailed: number; audioPending: number;
 };
 export type McpGenerationItem = {
   jobId: string;
-  surface: 'video' | 'image';
+  surface: 'video' | 'image' | 'audio';
   engineId: string | null;
   engineLabel: string | null;
   status: string | null;
@@ -52,36 +54,6 @@ export type AdminMcpOutcomes = {
   clients: Array<McpOutcomeCounts & { client: McpClientFamily }>;
   generations: McpGenerationItem[] | null;
   notices: string[];
-};
-type OutcomeRow = {
-  client: string;
-  studio_quotes_excluded: string | number | null;
-  toolbox_quotes_excluded: string | number | null;
-  unknown_origin_quotes_excluded: string | number | null;
-  accounts: string | number | null;
-  new_signups: string | number | null;
-  missing_profiles: string | number | null;
-  generators: string | number | null;
-  submitted: string | number | null;
-  videos: string | number | null;
-  failed: string | number | null;
-  pending: string | number | null;
-  image_generators: string | number | null;
-  images_submitted: string | number | null;
-  images: string | number | null;
-  image_failed: string | number | null;
-  image_pending: string | number | null;
-  missing_user_ids?: string[] | null;
-  unknown_client_ids?: string[] | null;
-};
-type GenerationItemRow = {
-  job_id: string | null;
-  surface: string | null;
-  engine_id: string | null;
-  engine_label: string | null;
-  status: string | null;
-  created_at: string | null;
-  client: string | null;
 };
 function count(value: string | number | null): number {
   if (value == null) throw new Error('Missing MCP outcome count.');
@@ -104,10 +76,14 @@ function counts(row: OutcomeRow, registrationsAvailable: boolean): McpOutcomeCou
     images: count(row.images),
     imageFailed: count(row.image_failed),
     imagePending: count(row.image_pending),
+    audioGenerators: count(row.audio_generators), audiosSubmitted: count(row.audios_submitted), audios: count(row.audios),
+    audioFailed: count(row.audio_failed), audioPending: count(row.audio_pending),
   };
   if (
     result.videos + result.failed + result.pending !== result.submitted
     || result.images + result.imageFailed + result.imagePending !== result.imagesSubmitted
+    || result.audios + result.audioFailed + result.audioPending !== result.audiosSubmitted
+    || result.audioGenerators > result.audios
     || result.generators > result.videos
     || result.imageGenerators > result.images
   ) {
@@ -123,15 +99,15 @@ export async function loadAdminMcpOutcomes(
   if (range.timeZone !== 'UTC' || !Number.isFinite(range.from.getTime()) || !Number.isFinite(range.to.getTime()) || range.from >= range.to) {
     throw new Error('Invalid MCP outcomes UTC window.');
   }
-  const unavailable = (reason: string): AdminMcpOutcomes => ({ totals: null, clients: [], generations: [], notices: [reason] });
-  if (!deps.configured()) return unavailable('MCP account and generation statistics are unavailable: database is not configured.');
+  const unavailable = (reason: string): AdminMcpOutcomes => ({ totals: null, clients: [], generations: null, notices: [reason] });
+  if (!deps.configured()) return unavailable('La base de suivi MCP est indisponible.');
   try {
     const relations = (await deps.executor.query<McpOutcomeRelations>(MCP_OUTCOME_RELATIONS_SQL))[0];
     if (!relations?.audit || !relations.quotes || !relations.jobs) {
-      return unavailable('MCP account and generation statistics require the audit, generation quote and job tables.');
+      return unavailable('Les journaux, devis ou générations nécessaires au suivi MCP sont indisponibles.');
     }
     if (!relations.quoteAuthOrigin) {
-      return { ...unavailable('MCP quote origin is unavailable in this schema; account and generation attribution is unavailable until the origin schema is installed.'), generations: null };
+      return { ...unavailable('Origine des devis indisponible. L’attribution des comptes et des générations reste suspendue.'), generations: null };
     }
     const sql = buildMcpOutcomesSql(relations);
     const emptyMetadata: McpAuthMetadata = { profiles: [], clients: [] };
@@ -147,23 +123,24 @@ export async function loadAdminMcpOutcomes(
     }
     if (!total) throw new Error('Missing MCP outcome totals.');
     const originNotices = mcpQuoteOriginNotices(
-      count(total.studio_quotes_excluded), count(total.toolbox_quotes_excluded), count(total.unknown_origin_quotes_excluded),
+      count(total.studio_quotes_excluded), count(total.toolbox_quotes_excluded), count(total.unknown_origin_quotes_excluded), count(total.mobile_quotes_excluded),
     );
     const registrationsAvailable = count(total.missing_profiles) === 0;
     const metadataJson = JSON.stringify(metadata);
     const empty: OutcomeRow = {
       client: '', accounts: 0, missing_profiles: 0, new_signups: 0,
-      studio_quotes_excluded: 0, toolbox_quotes_excluded: 0, unknown_origin_quotes_excluded: 0,
+      mobile_quotes_excluded: 0, studio_quotes_excluded: 0, toolbox_quotes_excluded: 0, unknown_origin_quotes_excluded: 0,
       generators: 0, submitted: 0, videos: 0, failed: 0, pending: 0,
+      audio_generators: 0, audios_submitted: 0, audios: 0, audio_failed: 0, audio_pending: 0,
       image_generators: 0, images_submitted: 0, images: 0, image_failed: 0, image_pending: 0,
     };
     let generationRows: GenerationItemRow[] = [];
     let generationNotice: string | null = null;
     let generations: McpGenerationItem[] | null = null;
     try {
-      generationRows = await deps.executor.query<GenerationItemRow>(buildMcpGenerationItemsSql(relations), [range.from, range.to, metadataJson, 30]);
+      generationRows = await deps.executor.query<GenerationItemRow>(buildMcpGenerationItemsSql(relations), [range.from, range.to, metadataJson, 100]);
       generations = generationRows.flatMap((row): McpGenerationItem[] => {
-        if (!row.job_id || (row.surface !== 'video' && row.surface !== 'image') || !row.created_at) return [];
+        if (!row.job_id || (row.surface !== 'video' && row.surface !== 'image' && row.surface !== 'audio') || !row.created_at) return [];
         const client = (Object.hasOwn(MCP_CLIENT_LABELS, row.client ?? '') ? row.client : 'other') as McpClientFamily;
         return [{
           jobId: row.job_id,
@@ -171,12 +148,12 @@ export async function loadAdminMcpOutcomes(
           engineId: row.engine_id,
           engineLabel: row.engine_label,
           status: row.status,
-          createdAt: row.created_at,
+          createdAt: new Date(row.created_at).toISOString(),
           client,
         }];
       });
     } catch {
-      generationNotice = 'Recent MCP generations are unavailable for this reporting window; aggregate outcomes remain available.';
+      generationNotice = 'Les générations MCP récentes sont indisponibles. Les totaux restent consultables.';
     }
     return {
       totals: counts(total, registrationsAvailable),
@@ -187,12 +164,12 @@ export async function loadAdminMcpOutcomes(
       generations,
       notices: [
         ...originNotices,
-        ...(!registrationsAvailable ? ['New signup counts are unavailable because some registration dates could not be read from synchronized profiles or account records.'] : []),
-        ...(!relations.clientFamily ? ['Per-connection application recording starts after the client-family audit schema is installed. Historical attribution uses connection links and current registered OAuth application names where available.'] : []),
+        ...(!registrationsAvailable ? ['Le nombre d’inscriptions est indisponible car certaines dates de création manquent.'] : []),
+        ...(!relations.clientFamily ? ['Pour les anciennes connexions, l’application est estimée à partir des liens et du nom OAuth lorsqu’ils sont disponibles.'] : []),
         ...(generationNotice ? [generationNotice] : []),
       ],
     };
   } catch {
-    return unavailable('MCP account and generation statistics could not be loaded. Unavailable data is not counted as zero.');
+    return unavailable('Les comptes et générations MCP sont indisponibles. Les valeurs manquantes restent vides.');
   }
 }

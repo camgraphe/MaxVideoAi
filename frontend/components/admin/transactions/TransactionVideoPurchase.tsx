@@ -11,7 +11,7 @@ async function loadPurchase(url: string): Promise<VideoPurchase | null> {
   return data.receipt?.videoPurchase ?? null;
 }
 
-const dollars = new Intl.NumberFormat('en-US', {
+const dollars = new Intl.NumberFormat('fr-FR', {
   style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 6,
 });
 
@@ -20,20 +20,20 @@ export function TransactionVideoPurchase({ receipt, initial }: {
 }) {
   const { data, error, mutate } = useSWR(initial === undefined ? '/api/admin/transactions?receipt=' + receipt.receiptId : null,
     loadPurchase, { revalidateOnFocus: false, shouldRetryOnError: false });
-  if (error) return <button type="button" className="mt-2 text-xs text-brand" onClick={() => void mutate()}>Retry purchase details</button>;
+  if (error) return <button type="button" className="mt-2 text-xs text-brand" onClick={() => void mutate()}>Réessayer le chargement</button>;
   const purchase = initial === undefined ? data : initial;
   if (!purchase) return null;
   const { quote, provider, estimate } = purchase;
   const chargeMismatch = receipt.type === 'charge' && quote && (quote.cents !== receipt.amountCents || quote.currency !== receipt.currency);
   const displayProvider = provider && (PROVIDER_LABELS[provider as keyof typeof PROVIDER_LABELS] ?? provider);
-  return <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs" aria-label="Video purchase">
-    <dt className="text-text-secondary">Recorded customer price</dt>
-    <dd>{quote ? new Intl.NumberFormat('en-US', { style: 'currency', currency: quote.currency }).format(quote.cents / 100) : 'No price recorded'}
-      {chargeMismatch && <p className="mt-1 text-warning">Customer price differs from the charge. The receipt shows the amount debited.</p>}
+  return <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs" aria-label="Détail du prix">
+    <dt className="text-text-secondary">Prix client</dt>
+    <dd>{quote ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: quote.currency }).format(quote.cents / 100) : 'Prix non enregistré'}
+      {chargeMismatch && <p className="mt-1 text-warning">Le prix annoncé et le montant débité diffèrent. Le reçu indique le débit.</p>}
     </dd>
-    <dt className="text-text-secondary">Confirmed supplier</dt>
-    <dd>{displayProvider ?? 'Unconfirmed'}</dd>
-    <dt className="text-text-secondary">{estimate?.basis === 'routing_quote' ? 'Supplier routing estimate' : 'Supplier list estimate'}</dt>
-    <dd>{estimate ? dollars.format(estimate.usd) : 'No verified estimate'}</dd>
+    <dt className="text-text-secondary">Fournisseur</dt>
+    <dd>{displayProvider ?? 'Non confirmé'}</dd>
+    <dt className="text-text-secondary">{estimate?.basis === 'routing_quote' ? 'Coût de routage estimé' : 'Coût catalogue estimé'}</dt>
+    <dd>{estimate ? dollars.format(estimate.usd) : 'Estimation non vérifiée'}</dd>
   </dl>;
 }

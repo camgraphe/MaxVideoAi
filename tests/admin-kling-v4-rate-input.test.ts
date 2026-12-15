@@ -30,7 +30,7 @@ test('Kling billable rate input preserves the exact approved decimal rate in its
       { editor, disabled: false, inputSeconds: 3, outputSeconds: 3 })));
     const input = dom.window.document.querySelector('input')!;
     const preview = [...dom.window.document.querySelectorAll('button')]
-      .find(button => button.textContent === 'Preview billable-second price')!;
+      .find(button => button.textContent === 'Prévisualiser le prix par seconde facturable')!;
     for (const [usd, cents] of [['0.141', 14.1], ['0.2115', 21.15], ['1.41e-1', 14.1], ['0.000000001', 0.0000001]] as const) {
       await act(async () => {
         input.value = usd;

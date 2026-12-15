@@ -63,8 +63,8 @@ export function createBillingProductDraft(product: BillingProductRecord): Billin
 
 export function buildBillingProductProposal(draft: BillingProductDraft): BillingProductChangeProposal {
   const unitPriceCents = Number(draft.unitPriceCents);
-  if (!Number.isSafeInteger(unitPriceCents) || unitPriceCents < 0 || unitPriceCents > 2_147_483_647) {
-    throw new Error('Unit price must be a PostgreSQL INTEGER between 0 and 2147483647 cents.');
+  if (!/^\d+$/.test(draft.unitPriceCents.trim()) || !Number.isSafeInteger(unitPriceCents) || unitPriceCents < 0 || unitPriceCents > 2_147_483_647) {
+    throw new Error('Indiquez un montant entier entre 0 et 2 147 483 647 centimes.');
   }
   return {
     operation: 'update',

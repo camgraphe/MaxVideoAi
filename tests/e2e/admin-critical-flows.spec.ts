@@ -16,12 +16,50 @@ test.describe('admin critical flows', () => {
     const lookupValue = 'member@example.com';
 
     await openAdminRoute(page, '/admin');
-    await page.getByLabel('Quick search').fill(lookupValue);
-    await page.getByRole('button', { name: 'Go' }).click();
+    await page.getByRole('button',{name:'Rechercher dans l’admin'}).click();
+    const search=page.getByRole('combobox',{name:'Recherche rapide'});
+    await search.fill(lookupValue);
+    await search.press('Enter');
 
     await expect(page).toHaveURL(/\/admin\/users\?search=/);
     await expect.poll(() => new URL(page.url()).searchParams.get('search')).toBe(lookupValue);
-    await expect(page.getByPlaceholder('Search by email or Supabase user ID')).toHaveValue(lookupValue);
+    await expect(page.getByPlaceholder('E-mail ou identifiant')).toHaveValue(lookupValue);
+
+    // Even a long address should leave the last column reachable without moving the whole page.
+    const email = 'long-directory-address-for-mobile-layout@example.invalid';
+    await page.route(url => url.pathname === '/api/admin/users' && url.searchParams.get('search') === email, route =>
+      route.fulfill({ json: {
+        ok: true,
+        users: [{
+          id: '00000000-0000-4000-8000-000000000001', email, isAdmin: true,
+          createdAt: '2026-01-03T08:30:00Z', lastSignInAt: null, confirmedAt: null,
+          profileState: 'synced', appMetadata: null, userMetadata: null, factors: 0,
+        }],
+        pagination: { page: 1, perPage: 100, returned: 1, nextPage: null, totalMatches: 1 },
+      } }),
+    );
+    await page.getByPlaceholder('E-mail ou identifiant').fill(email);
+    const account = page.getByRole('link', { name: email, exact: true });
+    await expect(account).toBeVisible();
+    const grid = page.getByRole('region', { name: 'Comptes', exact: true });
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const positions = await grid.evaluate(node => {
+        node.scrollLeft = node.scrollWidth;
+        const row = node.querySelector('tbody tr')!;
+        const tableBounds = node.getBoundingClientRect();
+        const accountBounds = row.firstElementChild!.getBoundingClientRect();
+        const idBounds = row.lastElementChild!.getBoundingClientRect();
+        const root = document.documentElement;
+        return {
+          pageOverflow: root.scrollWidth - root.clientWidth,
+          pinned: Math.abs(accountBounds.left - tableBounds.left) <= 1,
+          idVisible: idBounds.left >= accountBounds.right - 1 && idBounds.right <= tableBounds.right + 1,
+        };
+      });
+      expect(positions).toEqual({ pageOverflow: 0, pinned: true, idVisible: true });
+      await account.click({ trial: true });
+    }
 
     assertNoClientErrors(errors);
   });
@@ -38,15 +76,30 @@ test.describe('admin critical flows', () => {
     const userId = await firstRowUserId(page);
     expect(userId).not.toBe('');
 
-    await page.getByPlaceholder('Search by email or Supabase user ID').fill(userId);
+    await page.getByPlaceholder('E-mail ou identifiant').fill(userId);
     await expect.poll(() => new URL(page.url()).searchParams.get('search')).toBe(userId);
 
     const row = page.locator('tbody tr').filter({ hasText: userId }).first();
     await expect(row).toBeVisible();
-    await row.getByRole('link', { name: 'View' }).click();
+    await row.getByRole('link').click();
 
     await expect(page).toHaveURL(new RegExp(`/admin/users/${userId}$`));
-    await expect(page.locator('body')).toContainText('Account summary');
+    await expect(page.locator('body')).toContainText('Compte client');
+    const requests:string[]=[];
+    await page.route('**/api/admin/users/*/wallet',route=>{requests.push(route.request().method());return route.abort();});
+    await page.getByRole('tab',{name:'Assistance'}).click();
+    const amount=page.getByLabel('Montant en USD');
+    if (await amount.count()) {
+      await amount.fill('8,999');
+      await page.getByRole('button',{name:'Vérifier le crédit'}).click();
+      await expect(page.getByText('Saisissez un montant positif',{exact:false})).toBeVisible();
+      await amount.fill('8,99');
+      await page.getByRole('button',{name:'Vérifier le crédit'}).click();
+      await expect(page.getByText('8,99 $',{exact:true})).toBeVisible();
+      await page.getByRole('button',{name:'Annuler'}).click();
+      await expect(amount).toHaveValue('8,99');
+      expect(requests).toEqual([]);
+    }
 
     assertNoClientErrors(errors);
   });
@@ -58,16 +111,60 @@ test.describe('admin critical flows', () => {
     const jobId = await firstRowJobId(page);
     expect(jobId).not.toBe('');
 
-    await page.getByLabel('Job ID').fill(jobId);
-    await page.getByRole('button', { name: 'Apply filters' }).click();
+    await page.getByLabel('Identifiant de génération').fill(jobId);
+    await page.getByRole('button', { name: 'Filtrer', exact:true }).click();
 
     await expect.poll(() => new URL(page.url()).searchParams.get('jobId')).toBe(jobId);
-    await expect(page.locator('tbody tr').filter({ hasText: jobId }).first()).toBeVisible();
+    await expect(page.getByRole('button',{name:'Détail de '+jobId,exact:true})).toBeVisible();
 
-    await page.getByRole('link', { name: 'Reset' }).click();
+    await page.getByRole('link', { name: 'Réinitialiser' }).click();
     await expect(page).toHaveURL(/\/admin\/jobs$/);
     await expect.poll(() => new URL(page.url()).searchParams.get('jobId')).toBe(null);
 
+    assertNoClientErrors(errors);
+  });
+
+  test('job review respects hidden rows, shows audio on demand and cancelling cannot refund', async ({page})=>{
+    const errors=trackClientErrors(page);
+    const writes:string[]=[];
+    const requests:string[]=[];
+    const job={jobId:'synthetic-audio',userId:'synthetic-owner',engineLabel:'Studio audio',status:'completed',surface:'audio',
+      createdAt:'2026-03-08T11:00:00Z',updatedAt:'2026-03-08T11:00:10Z',falOk:true,paymentOk:true,hasOutput:true,
+      paymentStatus:'paid_wallet',outcome:'completed',totalChargeCents:100,totalRefundCents:0,netChargeCents:100,
+      finalPriceCents:100,chargeCount:1,refundCount:0,currency:'USD',durationSec:5,receipts:[],timeline:[]};
+    await page.route('**/api/admin/transactions/refund',route=>{writes.push('refund');return route.abort();});
+    await page.route('**/api/admin/jobs/audit?*',route=>route.fulfill({json:{ok:true,jobs:[job,
+      {...job,jobId:'hidden-audio',hiddenByUser:true}],nextCursor:null}}));
+    await page.route('**/examples/test-tone.wav',route=>{
+      const wav=Buffer.alloc(8044);
+      wav.write('RIFF',0);wav.writeUInt32LE(8036,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);
+      wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(8000,28);
+      wav.writeUInt16LE(1,32);wav.writeUInt16LE(8,34);wav.write('data',36);wav.writeUInt32LE(8000,40);
+      wav.fill(128,44);
+      return route.fulfill({contentType:'audio/wav',body:wav});
+    });
+    await page.route('**/api/admin/videos/pending?*',route=>{
+      requests.push(new URL(route.request().url()).searchParams.get('jobId')??'');
+      return route.fulfill({json:{ok:true,videos:[{id:job.jobId,engineLabel:job.engineLabel,surface:'audio',
+        media:[{kind:'audio',url:'/examples/test-tone.wav'}]}]}});
+    });
+    await openAdminRoute(page,'/admin/jobs');
+    await page.getByRole('button',{name:'Actualiser les générations'}).click();
+    await page.getByRole('button',{name:'Détail de synthetic-audio'}).click();
+    expect(requests).toEqual([]);
+    await page.getByRole('button',{name:'Rembourser le portefeuille'}).click();
+    await page.getByRole('button',{name:'Annuler'}).click();
+    expect(writes).toEqual([]);
+    await page.getByRole('button',{name:'Prévisualiser le résultat'}).click();
+    await expect.poll(()=>requests).toEqual(['synthetic-audio']);
+    await expect(page.getByRole('dialog').locator('audio')).toBeAttached();
+    await page.keyboard.press('Escape');
+    await page.getByLabel('Afficher les masquées',{exact:false}).check();
+    await page.getByRole('button',{name:'Détail de hidden-audio'}).click();
+    await expect(page.getByText('Masquée par le client. Aperçu indisponible.')).toBeVisible();
+    await expect(page.getByRole('button',{name:'Prévisualiser le résultat'})).toHaveCount(0);
+    expect(requests).toEqual(['synthetic-audio']);
+    expect(writes).toEqual([]);
     assertNoClientErrors(errors);
   });
 
@@ -76,17 +173,17 @@ test.describe('admin critical flows', () => {
     const errors = trackClientErrors(page);
 
     await openAdminRoute(page, '/admin/transactions');
-    const period = page.getByLabel('Transaction period');
+    const period = page.getByLabel('Période des transactions');
     await expect(period).toHaveValue('all');
     const receiptId = await firstRowReceiptId(page);
     expect(receiptId).not.toBe('');
 
-    await page.getByLabel('Search transaction history').fill(receiptId);
-    await page.getByRole('button', {name:'Search',exact:true}).click();
+    await page.getByLabel('Rechercher une transaction').fill(receiptId);
+    await page.getByRole('button', {name:'Rechercher',exact:true}).click();
     await expect.poll(()=>new URL(page.url()).searchParams.get('q')).toBe(receiptId);
     await expect(page.locator('tbody tr').first()).toContainText(`#${receiptId}`);
     await page.goto(`/admin/transactions?receipt=${receiptId}`);
-    await expect(page.getByRole('heading', { name: `Receipt #${receiptId}`, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: `Reçu #${receiptId}`, exact: true })).toBeVisible();
 
     assertNoClientErrors(errors);
   });
@@ -104,54 +201,75 @@ test.describe('admin critical flows', () => {
     ]);
     expect(inventoryResponse.status()).toBe(200);
     expect((await inventoryResponse.json()).ok).toBe(true);
-    await expect(page.getByRole('heading', { level: 1, name: 'Pricing', exact: true })).toBeVisible();
-    await expect(page.getByText('Supplier cost and customer price', { exact: true })).toBeVisible();
-    await page.getByRole('tab', { name: 'Pricing', exact: true }).focus();
+    await expect(page.getByRole('heading', { level: 1, name: 'Tarifs', exact: true })).toBeVisible();
+    await expect(page.getByRole('table',{name:'Prix client et coût fournisseur'})).toBeVisible();
+    const desktop = page.viewportSize()!;
+    const filters = page.getByRole('region', { name: 'Comparaison des prix' });
+    await expect(filters.getByRole('combobox', { name: 'Fournisseur d’exécution' })).toBeVisible();
+    for (const width of [320, 390, 700, 900]) {
+      await page.setViewportSize({ width, height: 844 });
+      const layout = await filters.evaluate(section => {
+        const root = document.documentElement;
+        const fields = [...section.querySelectorAll('select')];
+        return {
+          overflow: root.scrollWidth - root.clientWidth,
+          clipped: fields.filter(field => field.scrollWidth > field.clientWidth + 1)
+            .map(field => field.getAttribute('aria-label')),
+        };
+      });
+      expect(layout, `Filter layout at ${width}px`).toEqual({ overflow: 0, clipped: [] });
+      await filters.getByRole('button', { name: 'Réinitialiser les filtres et le tri' }).click({ trial: true });
+    }
+    await page.setViewportSize(desktop);
+    await page.getByRole('tab', { name: 'Prix et marges', exact: true }).focus();
     await page.keyboard.press('End');
-    await expect(page.getByRole('tab', { name: 'History' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: 'Historique' })).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Home');
-    await expect(page.getByRole('tab', { name: 'Pricing', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: 'Prix et marges', exact: true })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('button', { name: 'Image', exact: true }).click();
-    await expect(page.locator('summary').filter({ hasText: 'Seedream 5.0 Lite' })).toBeVisible();
-    await page.getByRole('tab', { name: 'Pricing rules' }).click();
+    await expect(page.locator('main tbody tr button').filter({ hasText: 'Seedream 5.0 Lite' })).toBeVisible();
+    await page.getByRole('tab', { name: 'Règles' }).click();
     const inventory = page.getByTestId('pricing-policy-inventory');
     await expect(inventory.locator('tbody tr').first()).toBeVisible({ timeout: 15_000 });
     await expect(inventory.locator('tbody tr').first().locator('td').last()).toContainText(/\$\d+\.\d{2}/);
     await expect(inventory).not.toContainText('$NaN');
-    await page.getByLabel('Search policy selectors').fill('seedance-2-5');
+    await page.getByLabel('Rechercher une règle').fill('no-such-engine-filter-test');
+    await expect(inventory.getByText(/Aucune règle pour cette recherche/)).toBeVisible();
+    await expect(page.getByLabel('Rechercher une règle')).toBeEditable();
+    await page.getByLabel('Rechercher une règle').fill('seedance-2-5');
     await inventory.locator('tbody tr').first().getByRole('button').click();
-    await expect(page.getByText('Policy inspector', { exact: true })).toBeVisible();
-    const margin = page.getByLabel('Margin (%)');
+    await expect(page.getByText('Paramètres de la règle', { exact: true })).toBeVisible();
+    const margin = page.getByLabel('Marge (%)');
     await margin.fill(String(Number(await margin.inputValue()) + 5));
     const previewResponse = page.waitForResponse(response =>
       new URL(response.url()).pathname === '/api/admin/pricing/preview' && response.request().method() === 'POST');
-    await page.getByRole('button', { name: 'Preview policy change' }).click();
+    await page.getByRole('button', { name: 'Prévisualiser la règle' }).click();
     const response = await previewResponse;
     expect(response.status()).toBe(200);
     const data = await response.json();
     expect(data.ok).toBe(true);
     expect(data.preview.rows.some((row: { deltaCents: number }) => row.deltaCents > 0)).toBe(true);
     const preview = page.getByRole('dialog');
-    await expect(preview.getByText('Review price change', { exact: true })).toBeVisible();
-    await expect(preview.getByRole('columnheader', { name: 'Current', exact: true })).toBeVisible();
-    await expect(preview.getByRole('columnheader', { name: 'Proposed', exact: true })).toBeVisible();
-    await preview.getByRole('button', { name: 'Cancel' }).click();
+    await expect(preview.getByText('Vérification du changement', { exact: true })).toBeVisible();
+    await expect(preview.getByRole('columnheader', { name: 'Actuel', exact: true })).toBeVisible();
+    await expect(preview.getByRole('columnheader', { name: 'Proposé', exact: true })).toBeVisible();
+    await preview.getByRole('button', { name: 'Annuler' }).click();
     expect(confirmRequests).toEqual([]);
   });
 
   test('expired pricing inventory does not leave cached customer prices visible', async ({ page }) => {
     await openAdminRoute(page, '/admin/pricing');
-    await expect(page.locator('summary').filter({ hasText: 'Seedance 2.0 Mini' })).toBeVisible();
+    await expect(page.locator('main tbody tr button').filter({ hasText: 'Seedance 2.0 Mini' })).toBeVisible();
     await page.route('**/api/admin/pricing/inventory', (route) => route.fulfill({
       status: 401,
       contentType: 'application/json',
       body: JSON.stringify({ ok: false, error: 'unauthorized', message: 'Session expired.' }),
     }));
-    const refresh = page.getByRole('button', { name: 'Refresh' });
+    const refresh = page.getByRole('button', { name: 'Actualiser' });
     await expect(refresh).toBeEnabled();
     await refresh.click();
-    await expect(page.getByText(/Current prices are unavailable/)).toBeVisible();
-    await expect(page.locator('summary').filter({ hasText: 'Seedance 2.0 Mini' })).toHaveCount(0);
+    await expect(page.getByText(/Tarifs indisponibles/)).toBeVisible();
+    await expect(page.locator('main tbody tr button').filter({ hasText: 'Seedance 2.0 Mini' })).toHaveCount(0);
   });
 
   test('site placements support drag order and cancel without publishing changes', async ({ page }) => {
@@ -197,12 +315,12 @@ test.describe('admin critical flows', () => {
       sourcePosition: { x: 8, y: 35 },
       targetPosition: { x: 150, y: 65 },
     });
-    await expect(page.locator('[data-draft-status]')).toHaveText('Unsaved changes');
+    await expect(page.locator('[data-draft-status]')).toHaveText('Modifications en cours');
     await expect.poll(order).toEqual([...before].reverse());
     await expect(opening).toHaveText(openingBefore);
-    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await page.getByRole('button', { name: 'Tout annuler', exact: true }).click();
     await expect.poll(order).toEqual(before);
-    await expect(page.locator('[data-draft-status]')).toHaveText('Saved');
+    await expect(page.locator('[data-draft-status]')).toHaveText('Enregistré');
     await expect(opening).toHaveText(openingBefore);
     expect(mutations).toEqual([]);
   });
@@ -265,7 +383,7 @@ test.describe('admin critical flows', () => {
     await expect(page.locator('[data-explorer-overlay]')).toHaveCount(0);
     await page.setViewportSize({ width: 1152, height: 950 });
     await picker.locator('button[aria-haspopup]').click();
-    const destinationMenu = page.getByRole('dialog', { name: 'Site destinations' });
+    const destinationMenu = page.getByRole('dialog', { name: 'Choisir une page' });
     await expect(destinationMenu).toBeVisible();
     const firstDestinationHit = await destinationMenu.locator('button[data-destination-id]').first().evaluate(button => {
       const box = button.getBoundingClientRect();
@@ -298,7 +416,7 @@ test.describe('admin critical flows', () => {
       if (width >= 960) expect(geometry.boardBottom - geometry.boardTop, `compact opening at ${width}px`).toBeLessThanOrEqual(width >= 1280 ? 460 : 310);
       const selectedColumns = await page.locator('[data-selected-grid] [data-curation-item]').evaluateAll(cards =>
         new Set(cards.map(card => Math.round(card.getBoundingClientRect().left))).size);
-      expect(selectedColumns, `selected card columns at ${width}px`).toBe(width >= 1280 ? 4 : width >= 900 ? 3 : width >= 640 ? 2 : 1);
+      expect(selectedColumns, `selected card columns at ${width}px`).toBe(width >= 1000 ? 4 : width >= 900 ? 3 : 2);
       if (width === 375) {
         const pickerWidths = await picker.evaluate(element => ({
           card: element.getBoundingClientRect().width,
@@ -317,18 +435,18 @@ test.describe('admin critical flows', () => {
     const desktopCapture = testInfo.outputPath('gallery-workbench-desktop.png');
     await page.screenshot({ path: desktopCapture });
     await testInfo.attach('Desktop gallery workbench', { path: desktopCapture, contentType: 'image/png' });
-    await board.getByRole('button', { name: 'Mobile preview' }).click();
+    await board.getByRole('button', { name: 'Vue mobile' }).click();
     const previewColumnCount = await board.locator('[data-opening-slot]').evaluateAll(cards =>
       new Set(cards.map(card => Math.round(card.getBoundingClientRect().left))).size);
     expect(previewColumnCount, 'mobile preview uses two columns even in a wide browser').toBe(2);
-    await board.getByRole('button', { name: 'Desktop preview' }).click();
+    await board.getByRole('button', { name: 'Vue ordinateur' }).click();
     await page.setViewportSize({ width: 375, height: 812 });
     const mobileCapture = testInfo.outputPath('gallery-workbench-mobile.png');
     await page.screenshot({ path: mobileCapture });
     await testInfo.attach('Mobile gallery workbench', { path: mobileCapture, contentType: 'image/png' });
-    const add = page.getByRole('button', { name: 'Add videos', exact: true });
+    const add = page.getByRole('button', { name: 'Ajouter des vidéos', exact: true });
     await add.click();
-    const explorer = page.getByRole('dialog', { name: 'Add videos' });
+    const explorer = page.getByRole('dialog', { name: 'Ajouter des vidéos' });
     await expect(explorer).toBeVisible();
     await expect.poll(() => candidateRequests.length).toBeGreaterThan(0);
     expect(Math.round((await explorer.boundingBox())!.width)).toBeGreaterThanOrEqual(374);
@@ -343,13 +461,13 @@ test.describe('admin critical flows', () => {
     expect(candidateColumns, 'search results retain readable two-column cards').toBe(2);
     await page.keyboard.press('Escape');
     await expect(explorer).toHaveCount(0);
-    const inspect = page.getByRole('button', { name: 'Inspect video' }).first();
+    const inspect = page.getByRole('button', { name: /^Voir la vidéo ·/ }).first();
     await inspect.click();
-    const inspector = page.getByRole('dialog', { name: 'Video details' });
+    const inspector = page.getByRole('dialog', { name: 'Détails de la vidéo' });
     await expect(inspector).toBeVisible();
     await expect(inspector.locator('video')).toHaveCount(0);
-    await expect(inspector).toContainText('Not selected for Video SEO');
-    await inspector.getByRole('button', { name: 'Play video' }).click();
+    await expect(inspector).toContainText('Non sélectionnée pour le SEO');
+    await inspector.getByRole('button', { name: 'Lire la vidéo' }).click();
     await expect(inspector.locator('video[preload="none"]')).toBeVisible();
     await expect(inspector.locator('video')).toBeFocused();
     await expect.poll(() => mediaRequests.length).toBeGreaterThan(0);
@@ -358,12 +476,12 @@ test.describe('admin critical flows', () => {
     await expect(inspect).toBeFocused();
     const selected = page.locator('[data-curation-item="tail-1"]');
     await selected.locator('summary').click();
-    await selected.getByRole('button', { name: 'Move item 1 down' }).click();
-    await page.getByRole('button', { name: 'Preview changes' }).click();
-    const preview = page.getByRole('dialog', { name: 'Page preview' });
-    await expect(preview).toContainText('First page · up to 24 videos');
-    await preview.getByRole('button', { name: 'Save this selection' }).click();
-    await expect(page.locator('[data-draft-status]')).toHaveText('Saved');
+    await selected.getByRole('button', { name: 'Descendre la vidéo 1' }).click();
+    await page.getByRole('button', { name: 'Vérifier les changements' }).click();
+    const preview = page.getByRole('dialog', { name: 'Aperçu de la page' });
+    await expect(preview).toContainText('Première page · jusqu’à 24 vidéos');
+    await preview.getByRole('button', { name: 'Enregistrer la sélection' }).click();
+    await expect(page.locator('[data-draft-status]')).toHaveText('Enregistré');
     expect(mutations).toEqual(['POST', 'PUT']);
   });
 
@@ -377,21 +495,21 @@ test.describe('admin critical flows', () => {
     });
 
     await openAdminRoute(page, '/admin/membership');
-    await expect(page.getByRole('heading', { level: 1, name: 'Membership history' })).toBeVisible();
-    await expect(page.getByText('Membership discounts are retired.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Anciennes adhésions' })).toBeVisible();
+    await expect(page.getByText('Les remises liées aux adhésions ont pris fin.', { exact: false })).toBeVisible();
     const membershipState = await waitForMembershipState(page);
     expect(membershipState).not.toBe('timeout');
     const inventory = page.getByTestId('membership-tier-inventory');
     if (membershipState === 'rows') {
       await expect(inventory.locator('dl')).toHaveCount(3);
-      await expect(inventory).toContainText('Historical discount:');
+      await expect(inventory).toContainText('Ancienne remise');
     }
     await expect(inventory.locator('input, select, textarea')).toHaveCount(0);
     await expect(
-      page.getByRole('button', { name: /preview all tier changes|confirm and apply|rollback/i })
+      page.getByRole('button', { name: /prévisualiser|confirmer|restaurer|preview all tier changes|confirm and apply|rollback/i })
     ).toHaveCount(0);
-    await page.getByRole('button', { name: 'Refresh', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toBeEnabled();
+    await page.getByRole('button', { name: 'Actualiser', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Actualiser', exact: true })).toBeEnabled();
     expect(mutations).toEqual([]);
     assertNoClientErrors(errors);
   });
@@ -415,20 +533,25 @@ test.describe('admin critical flows', () => {
 
     const inventoryTable = page.getByTestId('billing-products-inventory');
     const firstRow = inventoryTable.locator('tbody tr').first();
-    await firstRow.click();
     const productKey = (await firstRow.locator('span.font-mono').textContent())?.trim() ?? '';
     if (productKey) {
-      await page.getByLabel('Search billing products').fill(productKey);
+      await page.getByLabel('Rechercher un produit facturé').fill(productKey);
       await expect(inventoryTable.locator('tbody tr').first()).toContainText(productKey);
-      await page.getByLabel('Search billing products').fill('');
+      await page.getByLabel('Rechercher un produit facturé').fill('');
     }
 
-    const priceInput = page.getByLabel('Billing product unit price (cents)');
+    await firstRow.click();
+    const priceInput = page.getByLabel('Prix du produit en centimes');
     const currentPrice = Number(await priceInput.inputValue());
+    await priceInput.fill('');
+    await page.getByRole('button', { name: 'Prévisualiser le produit' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Indiquez un montant entier' }).first()).toBeVisible();
+    await expect(page.getByRole('dialog',{ name: /^Modification de prix ·/ })).toHaveCount(0);
+    expect(confirmRequests).toEqual([]);
     await priceInput.fill(String(currentPrice + 1));
     const previewResponse = page.waitForResponse(response =>
       new URL(response.url()).pathname === '/api/admin/billing-products/preview' && response.request().method() === 'POST');
-    await page.getByRole('button', { name: 'Preview billing product change' }).click();
+    await page.getByRole('button', { name: 'Prévisualiser le produit' }).click();
     const response = await previewResponse;
     expect(response.status()).toBe(200);
     const data = await response.json();
@@ -439,13 +562,14 @@ test.describe('admin critical flows', () => {
     expect(data.preview.proposedState.unitPriceCents).toBe(currentPrice + 1);
     expect(data.preview.rows[0].deltaCents).toBe(1);
 
-    const dialog = page.getByRole('dialog', { name: /^Price change ·/ });
+    const dialog = page.getByRole('dialog', { name: /^Modification de prix ·/ });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText('Review price change', { exact: true })).toBeVisible();
-    await expect(dialog.getByRole('columnheader', { name: 'Current', exact: true })).toBeVisible();
-    await expect(dialog.getByRole('columnheader', { name: 'Proposed', exact: true })).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Confirm and apply now' })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog.getByText('Vérification du changement', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('columnheader', { name: 'Actuel', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('columnheader', { name: 'Proposé', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Confirmer et appliquer maintenant' })).toBeVisible();
+    await expect(dialog.getByLabel('Changements du produit')).toContainText(productKey);
+    await dialog.getByRole('button', { name: 'Annuler' }).click();
     await expect(dialog).toBeHidden();
     expect(confirmRequests).toEqual([]);
 
@@ -459,7 +583,7 @@ async function waitForUserDirectoryState(page: Page) {
   while (Date.now() < deadline) {
     if (
       await page
-        .getByText('Supabase service role key is missing.')
+        .getByText('Annuaire Supabase non configuré.')
         .isVisible()
         .catch(() => false)
     ) {
@@ -468,7 +592,7 @@ async function waitForUserDirectoryState(page: Page) {
 
     if (
       await page
-        .getByText('No users found')
+        .getByText('Aucun utilisateur trouvé')
         .first()
         .isVisible()
         .catch(() => false)
@@ -494,7 +618,7 @@ async function waitForMembershipState(page: Page) {
   while (Date.now() < deadline) {
     if (
       await page
-        .getByText(/membership database is unavailable/i)
+        .getByText(/membership database is unavailable|Archives indisponibles/i)
         .first()
         .isVisible()
         .catch(() => false)
@@ -504,7 +628,7 @@ async function waitForMembershipState(page: Page) {
     if ((await inventory.locator('dl').count()) === 3) return 'rows' as const;
     if (
       await page
-        .getByText('No membership inventory is available.')
+        .getByText('Anciennes adhésions indisponibles.')
         .isVisible()
         .catch(() => false)
     ) {
@@ -522,7 +646,7 @@ async function waitForBillingProductState(page: Page) {
   while (Date.now() < deadline) {
     if (
       await page
-        .getByText(/billing product database is unavailable/i)
+        .getByText(/billing product database is unavailable|Catalogue indisponible/i)
         .first()
         .isVisible()
         .catch(() => false)
@@ -532,7 +656,7 @@ async function waitForBillingProductState(page: Page) {
     if ((await inventoryTable.locator('tbody tr').count()) > 0) return 'rows' as const;
     if (
       await page
-        .getByText('No billing product inventory is available.')
+        .getByText('Catalogue des produits indisponible.')
         .isVisible()
         .catch(() => false)
     ) {

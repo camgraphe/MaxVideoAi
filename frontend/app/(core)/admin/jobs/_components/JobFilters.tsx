@@ -1,57 +1,41 @@
-import { AdminActionLink } from '@/components/admin-system/shell/AdminActionLink';
-import { Button } from '@/components/ui/Button';
+import Link from 'next/link';
+import { RotateCcw } from 'lucide-react';
 import { OUTCOME_OPTIONS, STATUS_OPTIONS, type UiFilters } from '../_lib/admin-jobs-helpers';
 
-const fieldClass = 'mt-1 h-9 w-full rounded-md border border-border bg-surface px-3 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-ring';
-const labelClass = 'min-w-0 text-xs font-medium text-text-secondary';
+const surfaces=[['video','Vidéos'],['image','Images'],['audio','Audio'],['character','Personnages'],['angle','Angles'],
+  ['storyboard','Storyboards'],['upscale','Agrandissements'],['background-removal','Détourages'],['tool','Outils']];
 
-export function JobFilters({ filters }: { filters: UiFilters }) {
-  const hasAdvancedFilters = Boolean(filters.userId || filters.outcome || filters.from || filters.to);
-  return (
-    <form method="get" className="space-y-3 border-b border-hairline pb-4">
-      <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(180px,1.5fr)_minmax(140px,1fr)_160px_auto]">
-        <label className={labelClass}>
-          Job ID
-          <input name="jobId" defaultValue={filters.jobId} placeholder="Job or provider ID" className={fieldClass} />
-        </label>
-        <label className={labelClass}>
-          Model
-          <input name="engineId" defaultValue={filters.engineId} placeholder="Model ID or label" className={fieldClass} />
-        </label>
-        <label className={labelClass}>
-          Status
-          <select name="status" defaultValue={filters.status} className={fieldClass}>
-            {STATUS_OPTIONS.map((option) => <option key={option.value || 'all'} value={option.value}>{option.label}</option>)}
-          </select>
-        </label>
-        <div className="flex items-center gap-2">
-          <Button type="submit" size="sm">Apply filters</Button>
-          <AdminActionLink href="/admin/jobs">Reset</AdminActionLink>
-        </div>
+export function JobFilters({filters}:{filters:UiFilters}) {
+  const advanced=!!(filters.userId||filters.outcome==='unknown'||filters.from||filters.to);
+  return <form method="get" action="/admin/jobs" className="ad-job-filters">
+    <div className="ad-filter">
+      <input className="ad-input" name="jobId" aria-label="Identifiant de génération" defaultValue={filters.jobId} placeholder="ID ou référence fournisseur"/>
+      <input className="ad-input" name="engineId" aria-label="Modèle" defaultValue={filters.engineId} placeholder="Modèle ou ID"/>
+      <select className="ad-input" name="surface" defaultValue={filters.surface} aria-label="Type de média">
+        <option value="">Tous les médias</option>
+        {surfaces.map(([id,label])=><option key={id} value={id}>{label}</option>)}
+        {filters.surface && !surfaces.some(([id])=>id===filters.surface) && <option value={filters.surface}>{filters.surface}</option>}
+      </select>
+      <select className="ad-input" name="status" defaultValue={filters.status} aria-label="État technique">
+        {STATUS_OPTIONS.map(({value,label})=><option key={value} value={value}>{label}</option>)}
+        {filters.status&&!STATUS_OPTIONS.some(item=>item.value===filters.status)&&<option value={filters.status}>{filters.status}</option>}
+      </select>
+      <button className="ad-button" data-primary type="submit">Filtrer</button>
+      <Link prefetch={false} href="/admin/jobs" aria-label="Réinitialiser" title="Réinitialiser" className="ad-text-link ad-job-reset text-xs"><RotateCcw size={15}/><span>Réinitialiser</span></Link>
+    </div>
+    <details open={advanced}>
+      <summary>Compte, résultat et dates{advanced?' · actifs':''}</summary>
+      <div className="ad-filter mt-2">
+        <input aria-label="Identifiant du compte" name="userId" defaultValue={filters.userId} className="ad-input" placeholder="ID du compte"/>
+        <select className="ad-input" name="outcome" defaultValue={filters.outcome} aria-label="Résultat">
+          {OUTCOME_OPTIONS.map(({value,label})=><option key={value} value={value}>{label}</option>)}
+        </select>
+        {([['from','Du'],['to','Au']] as const).map(([field,label])=>{
+          const date=filters[field];
+          return <label key={field}>{label} <input className="ad-input" type={date.includes('T')?'text':'date'} name={field} defaultValue={date}/></label>;
+        })}
+        <span>Madrid · jours inclus</span>
       </div>
-      <details open={hasAdvancedFilters}>
-        <summary className="w-fit cursor-pointer text-xs font-medium text-text-secondary">More filters{hasAdvancedFilters ? ' · active' : ''}</summary>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <label className={labelClass}>
-            User ID
-            <input name="userId" defaultValue={filters.userId} placeholder="User ID" className={fieldClass} />
-          </label>
-          <label className={labelClass}>
-            Outcome
-            <select name="outcome" defaultValue={filters.outcome} className={fieldClass}>
-              {OUTCOME_OPTIONS.map((option) => <option key={option.value || 'all'} value={option.value}>{option.label}</option>)}
-            </select>
-          </label>
-          <label className={labelClass}>
-            From
-            <input type="date" name="from" defaultValue={filters.from} className={fieldClass} />
-          </label>
-          <label className={labelClass}>
-            To
-            <input type="date" name="to" defaultValue={filters.to} className={fieldClass} />
-          </label>
-        </div>
-      </details>
-    </form>
-  );
+    </details>
+  </form>;
 }

@@ -10,20 +10,20 @@ export function ApproveDraftButton({ articleId, version, digest, disabledReason,
 
   async function approve() {
     if (disabledReason || pending) return;
-    if (!window.confirm(retryPublication ? 'Resume publication of this version? Completed steps will be verified before continuing.' : retryChecks ? 'Rerun technical checks for this version? Content will not be regenerated.' : publish ? `Approve and publish version ${version} in EN, FR and ES on MaxVideoAI? Publication will start automatically.` : `Approve the content of version ${version}? Editorial approval does not publish the article.`)) return;
+    if (!window.confirm(retryPublication ? 'Reprendre la publication de cette version ? Les étapes déjà effectuées seront vérifiées.' : retryChecks ? 'Relancer les vérifications techniques sur cette version en conservant le contenu ?' : publish ? `Approuver et publier la version ${version} en anglais, français et espagnol sur MaxVideoAI ? La publication commencera automatiquement.` : `Approuver le contenu de la version ${version} ? L’article restera hors ligne.`)) return;
     setPending(true);
     setError(null);
     try {
       const response = await fetch(`/api/admin/editorial/${articleId}/approve`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version, digest, ...(retryPublication ? {intent: 'retry-publication'} : retryChecks ? { intent: 'retry-checks' } : publish ? { intent: 'publish' } : {}) }) });
       const result = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(result.error || 'Approval failed');
+      if (!response.ok) throw new Error(result.error || 'Validation impossible');
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Approval failed');
+      setError(cause instanceof Error ? cause.message : 'Validation impossible');
     } finally {
       setPending(false);
     }
   }
 
-  return <div className="mt-5"><button type="button" onClick={approve} disabled={pending || Boolean(disabledReason)} className="rounded-md bg-text-primary px-5 py-2.5 text-sm font-semibold text-bg disabled:opacity-50">{pending ? 'Saving…' : retryPublication ? 'Resume publication' : retryChecks ? 'Rerun checks' : publish ? 'Approve and publish' : 'Approve this version'}</button>{disabledReason && <p className="mt-2 text-sm text-text-secondary">{disabledReason}</p>}{error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}</div>;
+  return <div className="my-3"><button type="button" onClick={approve} disabled={pending || Boolean(disabledReason)} className="ad-button" data-primary>{pending ? 'Enregistrement…' : retryPublication ? 'Reprendre la publication' : retryChecks ? 'Relancer les vérifications' : publish ? 'Approuver et publier' : 'Approuver cette version'}</button>{disabledReason && <p className="mt-2 text-sm text-text-secondary">{disabledReason}</p>}{error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}</div>;
 }

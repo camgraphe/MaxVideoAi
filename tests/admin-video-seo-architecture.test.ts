@@ -19,6 +19,7 @@ const rolloutExclusionMigrationPath = join(root, 'neon/migrations/40_video_seo_r
 
 const pageSource = readFileSync(pagePath, 'utf8');
 const tableSource = readFileSync(tablePath, 'utf8');
+const checksSource = readFileSync(join(root, 'frontend/app/(core)/admin/video-seo/_components/VideoSeoChecks.tsx'), 'utf8');
 const candidateFormSource = existsSync(candidateFormPath) ? readFileSync(candidateFormPath, 'utf8') : '';
 const editorSource = existsSync(editorPath) ? readFileSync(editorPath, 'utf8') : '';
 const removalButtonSource = existsSync(removalButtonPath) ? readFileSync(removalButtonPath, 'utf8') : '';
@@ -103,7 +104,10 @@ test('admin video SEO inventory wall owns card and modal rendering surfaces', ()
   assert.match(tableSource, /aria-modal="true"/, 'detail modal should be modal for assistive tech');
   assert.match(tableSource, /function WatchPreview/, 'table should own preview rendering');
   assert.match(tableSource, /function StatusPill/, 'table should own status pills');
-  assert.match(tableSource, /function ScoreMeter/, 'table should own score meter');
+  assert.match(tableSource, /<VideoSeoChecks row=\{row\}/, 'details should compose the diagnostic');
+  assert.match(checksSource, /function ScoreMeter/, 'diagnostic should own score meter');
+  assert.match(tableSource, /searchInventory\(rows,filter,q\)/, 'the entire inventory should be searched');
+  assert.match(tableSource, /filtered\.slice\(first,first\+limit\)/, 'only a window of cards should mount');
   assert.match(tableSource, /VideoThumbnailEditor/, 'table should own thumbnail editor wiring');
   assert.match(tableSource, /VideoSeoEditorialEditor/, 'table should own editorial editor wiring');
   assert.doesNotMatch(tableSource, /AdminDataTable/, 'video SEO inventory should no longer render a dense data table');
@@ -111,23 +115,23 @@ test('admin video SEO inventory wall owns card and modal rendering surfaces', ()
   assert.match(tableSource, /object-contain/, 'video SEO thumbnails should preserve vertical media without cropping');
   assert.doesNotMatch(tableSource, /object-cover/, 'video SEO thumbnails should not crop vertical media');
   assert.match(thumbnailEditorSource, /className="aspect-video w-full object-contain"/, 'popup thumbnail video player should preserve vertical videos without cropping');
-  assert.match(tableSource, /Preview SERP/, 'table should render the SERP preview');
-  assert.match(tableSource, /QA errors/, 'table should render editorial QA errors');
-  assert.match(tableSource, /Sitemap/, 'table should render computed sitemap presence');
-  assert.match(tableSource, /Robots/, 'table should render effective robots state');
-  assert.match(tableSource, /Prompt words/, 'table should render prompt length');
-  assert.match(tableSource, /DB override/, 'table should render database override source badges');
-  assert.match(tableSource, /Config fallback/, 'table should render config fallback source badges');
-  assert.match(tableSource, /Editorial QA errors/, 'table should label editorial QA separately');
-  assert.match(tableSource, /Technical \/ eligibility blockers/, 'table should label technical blockers separately');
-  assert.match(tableSource, /Sitemap eligibility:/, 'table should render sitemap eligibility summary');
-  assert.match(tableSource, /Stable video URL/, 'table should show stable video URL eligibility');
-  assert.match(tableSource, /Internal links/, 'table should show internal link eligibility');
-  assert.match(tableSource, /Canonical/, 'table should show generated canonical URL state');
-  assert.match(tableSource, /Missing canonical/, 'table should show missing canonical blockers');
-  assert.match(tableSource, /Canonical mismatch/, 'table should show canonical mismatch blockers');
-  assert.match(tableSource, /Canonical conflict/, 'table should show canonical conflict blockers');
-  assert.match(tableSource, /Canonical target not indexable/, 'table should show noindex canonical target blockers');
+  assert.match(checksSource, /Aperçu du résultat de recherche/, 'table should render the SERP preview');
+  assert.match(checksSource, /editorialQaErrors/, 'table should render editorial QA errors');
+  assert.match(checksSource, /Sitemap/, 'table should render computed sitemap presence');
+  assert.match(checksSource, /Robots/, 'table should render effective robots state');
+  assert.match(checksSource, /Mots du prompt/, 'table should render prompt length');
+  assert.match(checksSource, /DB override/, 'table should render database override source badges');
+  assert.match(checksSource, /Configuration d’origine/, 'table should render config fallback source badges');
+  assert.match(checksSource, /Erreurs éditoriales/, 'table should label editorial QA separately');
+  assert.match(checksSource, /Blocages techniques/, 'table should label technical blockers separately');
+  assert.match(checksSource, /Sitemap ·/, 'table should render sitemap eligibility summary');
+  assert.match(checksSource, /Adresse vidéo stable/, 'table should show stable video URL eligibility');
+  assert.match(checksSource, /Liens internes/, 'table should show internal link eligibility');
+  assert.match(checksSource, /Adresse canonique/, 'table should show generated canonical URL state');
+  assert.match(checksSource, /Missing canonical/, 'table should show missing canonical blockers');
+  assert.match(checksSource, /Canonical mismatch/, 'table should show canonical mismatch blockers');
+  assert.match(checksSource, /Canonical conflict/, 'table should show canonical conflict blockers');
+  assert.match(checksSource, /Canonical target not indexable/, 'table should show noindex canonical target blockers');
 });
 
 test('admin video SEO editing uses a dedicated table and guarded API', () => {

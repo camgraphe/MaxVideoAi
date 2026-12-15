@@ -240,7 +240,8 @@ async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[
           GROUP BY user_id
         ),
         first_renders AS (
-          SELECT j.user_id, MIN(j.created_at) AS first_render_at
+          SELECT j.user_id, MIN(j.created_at) FILTER (WHERE j.created_at >= ft.first_topup_at) AS first_render_at,
+            bool_or(j.created_at < ft.first_topup_at) AS already_active
           FROM app_jobs j JOIN first_topups ft ON ft.user_id = j.user_id
           WHERE ${applicationJobSql('j')} AND j.status = 'completed' AND j.created_at < $1::timestamptz
           GROUP BY j.user_id
@@ -254,6 +255,7 @@ async function readDatabaseMetrics(range: MetricsRange, excludedUserIds: string[
           )::bigint AS converted_within_30d,
           COUNT(*) FILTER (
             WHERE ft.first_topup_at + INTERVAL '720 hours' < $1::timestamptz
+              AND NOT COALESCE(fr.already_active, false)
               AND (fr.first_render_at IS NULL OR fr.first_render_at > ft.first_topup_at + INTERVAL '720 hours')
           )::bigint AS missed_activation_within_30d,
           AVG(EXTRACT(EPOCH FROM (fr.first_render_at - ft.first_topup_at)) / 86400)

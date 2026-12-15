@@ -7,12 +7,15 @@ import type { CustomerTariffChangePreview, CustomerTariffInventory, CustomerTari
   CustomerTariffChangeProposal, CustomerTariffChangeConfirmation } from '@/server/pricing-admin/customer-tariff-contract';
 import type { TariffEditorSelection } from '../_lib/tariff-editor-selection';
 
-const INVENTORY_URL = '/api/admin/pricing/tariffs/inventory';
+class ExpiredPrices extends Error {}
+const denied = (value:unknown)=>value instanceof ExpiredPrices;
+const INVENTORY_URL = '/api/admin/pricing/tariffs/inventory?view=state';
 
 async function read<T>(url: string, field: string): Promise<T> {
   const response = await fetch(url, { cache: 'no-store' });
   const body = await response.json().catch(() => null);
-  if (!response.ok || !body?.ok) throw new Error(body?.message ?? 'Could not load customer pricing.');
+  if (response.status===401 || response.status===403) throw new ExpiredPrices('Accès aux tarifs expiré.');
+  if (!response.ok || !body?.ok) throw new Error(body?.message ?? 'Tarif client indisponible.');
   return body[field];
 }
 
@@ -20,11 +23,11 @@ async function post<T>(url: string, payload: unknown): Promise<T> {
   const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload), cache: 'no-store' });
   const body = await response.json().catch(() => null);
-  if (!response.ok || !body?.ok) throw new Error(body?.message ?? 'Customer tariff request failed.');
+  if (!response.ok || !body?.ok) throw new Error(body?.message ?? 'Échec de la demande tarifaire.');
   return body as T;
 }
 
-const readInventory = (url: string) => read<CustomerTariffInventory>(url, 'inventory');
+const readInventory = (url: string) => read<Pick<CustomerTariffInventory, 'active' | 'databaseStatus' | 'revision'>>(url, 'inventory');
 const readScenario = (url: string) => read<CustomerTariffScenarioDetail>(url, 'scenario');
 const readHistory = (url: string) => read<PricingChangeEvent[]>(url, 'events');
 
@@ -78,7 +81,7 @@ export function useCustomerTariffEditor(selection: TariffEditorSelection | null,
   const requestPreview = async (customerCents?: number, proposalOverride?: CustomerTariffChangeProposal) => {
     if (!exact || !editable || inFlight.current) return;
     if (!proposalOverride && (customerCents == null || !Number.isSafeInteger(customerCents) || customerCents < 0)) {
-      setError('Enter a valid customer price.'); return;
+      setError('Saisissez un prix client valide.'); return;
     }
     const proposal = proposalOverride ?? { operation: exact.stagedCents == null ? 'create' : 'update',
       scenarioId: exact.scenarioId, customerCents: customerCents! } as CustomerTariffChangeProposal;
@@ -93,7 +96,7 @@ export function useCustomerTariffEditor(selection: TariffEditorSelection | null,
       setPreview(result.preview); setPendingProposal(proposal);
     } catch (caught) {
       if (mounted.current && previewEpoch.current === requestEpoch && selected.current.url === requestedScenario.url
-        && selected.current.id === proposal.scenarioId) setError(caught instanceof Error ? caught.message : 'Preview failed.');
+        && selected.current.id === proposal.scenarioId) setError(caught instanceof Error ? caught.message : 'Échec de la prévisualisation.');
     }
     finally { inFlight.current = false; if (mounted.current) setBusy(false); }
   };
@@ -107,15 +110,15 @@ export function useCustomerTariffEditor(selection: TariffEditorSelection | null,
       });
       if (mounted.current) {
         cancelPreview();
-        setNotice(inventory?.active ? 'Customer tariff updated.' : 'Prepared price saved. The live customer price has not changed.');
+        setNotice(inventory?.active ? 'Tarif client mis à jour.' : 'Prix préparé enregistré. Le prix en vigueur reste inchangé.');
         if (result.confirmation.operationalWarnings.length) setError(result.confirmation.operationalWarnings.join(' '));
       }
       await Promise.all([mutateInventory(), mutateScenario(), mutateHistory()]);
       await onSaved?.();
-    } catch (caught) { if (mounted.current) setError(caught instanceof Error ? caught.message : 'Confirmation failed.'); }
+    } catch (caught) { if (mounted.current) setError(caught instanceof Error ? caught.message : 'La confirmation a échoué.'); }
     finally { inFlight.current = false; if (mounted.current) setBusy(false); }
   };
-  return { inventory, exact, displayed, requestedOptions: requested, preview, history, historyError, busy, editable, notice,
+  return { readDenied:denied(inventoryError)||denied(scenarioError)||denied(historyError), inventory, exact, displayed, requestedOptions: requested, preview, history, historyError, busy, editable, notice,
     loading: Boolean(enabled && selection && (inventoryLoading || scenarioLoading)),
     error: error ?? (scenarioError ?? inventoryError)?.message ?? null,
     changeOption, cancelPreview, requestPreview, confirm };

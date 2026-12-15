@@ -13,7 +13,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ playlis
     const params = new URL(req.url).searchParams;
     if (params.get('idsOnly') === 'true') {
       const page = await listCurationCandidateIdsPage(snapshot.slug, {
-        offset: Number(params.get('offset') ?? 0), limit: Number(params.get('limit') ?? 500),
+        q: params.get('q'), offset: Number(params.get('offset') ?? 0), limit: Number(params.get('limit') ?? 500),
       });
       return NextResponse.json({ ok: true, ...page });
     }

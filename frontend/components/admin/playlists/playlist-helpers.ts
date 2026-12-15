@@ -1,5 +1,5 @@
-import { listFalEngines } from '@/config/falEngines';
-import { getExampleFamilyDescriptor, getExampleFamilyIds, getExampleFamilyModelSlugs } from '@/lib/model-families';
+import { adminTimestamp } from '@/lib/admin/timestamp';
+import type { GalleryModelOptions } from '@/server/admin-model-options';
 import type {
   EditablePlaylist,
   FamilyPlaylistHelperCard,
@@ -11,8 +11,6 @@ import type {
   PlaylistSurfaceStatus,
 } from './playlist-types';
 
-const MODEL_LABEL_BY_SLUG = new Map(listFalEngines().map((entry) => [entry.modelSlug, entry.marketingName]));
-
 const PLACEHOLDER_MAP: Record<string, string> = {
   '9:16': '/assets/frames/thumb-9x16.svg',
   '16:9': '/assets/frames/thumb-16x9.svg',
@@ -20,10 +18,10 @@ const PLACEHOLDER_MAP: Record<string, string> = {
 };
 
 export const GROUP_LABELS: Record<PlaylistGroup, string> = {
-  runtime: 'Runtime surfaces',
-  family: 'Family playlists',
-  model: 'Model playlists',
-  draft: 'Draft / misc',
+  runtime: 'Pages principales',
+  family: 'Familles',
+  model: 'Modèles',
+  draft: 'Autres collections',
 };
 
 export function getPlaceholderThumb(aspectRatio?: string | null): string {
@@ -31,13 +29,12 @@ export function getPlaceholderThumb(aspectRatio?: string | null): string {
   return PLACEHOLDER_MAP[key] ?? '/assets/frames/thumb-16x9.svg';
 }
 
+const timestamp = adminTimestamp('Europe/Madrid');
+
 export function formatDate(value?: string | null): string {
-  if (!value) return 'Never';
+  if (!value) return 'Jamais';
   try {
-    return new Intl.DateTimeFormat('en-US', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(new Date(value));
+    return timestamp.format(new Date(value));
   } catch {
     return value;
   }
@@ -92,23 +89,23 @@ export function groupPlaylists(playlists: EditablePlaylist[]) {
 }
 
 export function getUsageLabel(target: string): string {
-  if (target === 'starter-tab') return 'Starter tab';
-  if (target === 'examples-hub') return 'Examples hub';
+  if (target === 'starter-tab') return 'Découverte';
+  if (target === 'examples-hub') return 'Galerie principale';
   if (target.startsWith('family-page:')) {
-    return `Family page · ${target.slice('family-page:'.length)}`;
+    return `Famille · ${target.slice('family-page:'.length)}`;
   }
   if (target.startsWith('family-fallback:')) {
-    return `Family fallback · ${target.slice('family-fallback:'.length)}`;
+    return `Complément de la famille · ${target.slice('family-fallback:'.length)}`;
   }
   if (target.startsWith('model-page:')) {
-    return `Model page · ${target.slice('model-page:'.length)}`;
+    return `Modèle · ${target.slice('model-page:'.length)}`;
   }
   return target;
 }
 
 export function summarizePlaylist(playlist: PlaylistSummary): string {
-  if (!playlist.itemCount) return 'Empty collection';
-  return `${playlist.itemCount} items · ${playlist.siteVisibleCount} live · ${playlist.withVideoAssetCount} with media`;
+  if (!playlist.itemCount) return 'Collection vide';
+  return `${playlist.itemCount} items · ${playlist.siteVisibleCount} live · ${playlist.withVideoAssetCount} avec média`;
 }
 
 export function buildPlaylistUpdateFromItems(playlist: EditablePlaylist, items: PlaylistItemRecord[]): EditablePlaylist {
@@ -121,7 +118,7 @@ export function buildPlaylistUpdateFromItems(playlist: EditablePlaylist, items: 
     ...playlist,
     itemCount: items.length,
     siteVisibleCount: items.filter((item) => item.isPublishedOnSite).length,
-    withVideoAssetCount: items.filter((item) => Boolean(item.videoUrl || item.thumbUrl)).length,
+    withVideoAssetCount: items.filter((item) => Boolean(item.starter?.src || item.videoUrl || item.thumbUrl)).length,
     lastAddedAt,
   };
 }
@@ -139,7 +136,7 @@ export function getPlaylistGroup(playlist: Pick<PlaylistSummary, 'surfaceRole'>)
   return 'draft';
 }
 
-export function buildFamilyHelpers(playlists: PlaylistSummary[]): FamilyPlaylistHelperCard[] {
+export function buildFamilyHelpers(playlists: PlaylistSummary[], families: GalleryModelOptions): FamilyPlaylistHelperCard[] {
   const byFamilyId = new Map<string, PlaylistSummary>();
   playlists.forEach((playlist) => {
     if (playlist.surfaceRole === 'family' && playlist.familyId) {
@@ -147,20 +144,19 @@ export function buildFamilyHelpers(playlists: PlaylistSummary[]): FamilyPlaylist
     }
   });
 
-  return getExampleFamilyIds().map((familyId) => {
-    const descriptor = getExampleFamilyDescriptor(familyId);
+  return families.map(({ id: familyId, label, models }) => {
     const playlist = byFamilyId.get(familyId) ?? null;
-    const fallbackModelSlugs = getExampleFamilyModelSlugs(familyId);
+    const fallbackModelSlugs = models.map(model => model.slug);
     return {
       familyId,
-      label: descriptor?.label ?? familyId,
+      label,
       slug: `family-${familyId}`,
       route: `/examples/${familyId}`,
       fallbackModelSlugs,
-      helperText: `Feeds /examples/${familyId}. Auto-fills from ${
+      helperText: `Alimente /examples/${familyId}. Compléments possibles depuis ${
         fallbackModelSlugs.length
-          ? `${fallbackModelSlugs.map((modelSlug) => `examples-${modelSlug}`).join(', ')} then examples`
-          : 'examples'
+          ? `${fallbackModelSlugs.map((modelSlug) => `examples-${modelSlug}`).join(', ')} puis la galerie principale`
+          : 'la galerie principale'
       }.`,
       status: playlist ? (playlist.itemCount > 0 ? 'ready' : 'empty') : 'missing',
       playlistId: playlist?.id ?? null,
@@ -168,7 +164,7 @@ export function buildFamilyHelpers(playlists: PlaylistSummary[]): FamilyPlaylist
   });
 }
 
-export function buildModelHelpers(playlists: PlaylistSummary[]): ModelPlaylistHelperCard[] {
+export function buildModelHelpers(playlists: PlaylistSummary[], families: GalleryModelOptions): ModelPlaylistHelperCard[] {
   const byModelSlug = new Map<string, PlaylistSummary>();
   playlists.forEach((playlist) => {
     if (playlist.surfaceRole === 'model' && playlist.modelSlug) {
@@ -176,11 +172,9 @@ export function buildModelHelpers(playlists: PlaylistSummary[]): ModelPlaylistHe
     }
   });
 
-  return getExampleFamilyIds().flatMap((familyId) => {
-    const descriptor = getExampleFamilyDescriptor(familyId);
-    return getExampleFamilyModelSlugs(familyId).map((modelSlug) => {
+  return families.flatMap(({ id: familyId, label: familyLabel, models }) => {
+    return models.map(({ slug: modelSlug, label }) => {
       const playlist = byModelSlug.get(modelSlug) ?? null;
-      const label = MODEL_LABEL_BY_SLUG.get(modelSlug) ?? modelSlug;
       const familyRoute = `/examples/${familyId}`;
       return {
         modelSlug,
@@ -188,9 +182,9 @@ export function buildModelHelpers(playlists: PlaylistSummary[]): ModelPlaylistHe
         slug: buildHelperFallbackLabel(modelSlug),
         route: `/models/${modelSlug}`,
         familyId,
-        familyLabel: descriptor?.label ?? familyId,
+        familyLabel,
         familyRoute,
-        helperText: `Feeds /models/${modelSlug} and contributes to ${familyRoute} fallback.`,
+        helperText: `Alimente /models/${modelSlug} et peut compléter ${familyRoute}.`,
         status: playlist ? (playlist.itemCount > 0 ? 'ready' : 'empty') : 'missing',
         playlistId: playlist?.id ?? null,
       };
@@ -199,7 +193,11 @@ export function buildModelHelpers(playlists: PlaylistSummary[]): ModelPlaylistHe
 }
 
 export function sortItemsForDisplay(items: PlaylistItemRecord[]): PlaylistItemRecord[] {
+  // Match the respective readers. Starter images/audio use ascending order.
+  // Legacy videos read the highest rank first. Curated pages use explicit IDs.
+  const ascending = Boolean(items[0]?.starter);
   return [...items].sort((a, b) => {
+    if (ascending) return a.orderIndex - b.orderIndex || compareDatesDescending(b.createdAt, a.createdAt);
     if (a.orderIndex !== b.orderIndex) {
       return b.orderIndex - a.orderIndex;
     }
@@ -207,21 +205,26 @@ export function sortItemsForDisplay(items: PlaylistItemRecord[]): PlaylistItemRe
   });
 }
 
+export function serializePlaylistOrder(items: PlaylistItemRecord[]) {
+  const ordered = items[0]?.starter ? items : [...items].reverse();
+  return ordered.map(({ videoId, pinned }) => ({ videoId, pinned }));
+}
+
 export function getSurfaceRoleLabel(role: PlaylistSurfaceRole): string {
   switch (role) {
     case 'starter':
-      return 'Starter surface';
+      return 'Découverte';
     case 'examplesHub':
-      return 'Examples hub';
+      return 'Galerie principale';
     case 'family':
-      return 'Family playlist';
+      return 'Famille';
     case 'model':
-      return 'Model playlist';
+      return 'Modèle';
     case 'draft':
-      return 'Draft';
+      return 'Brouillon';
     case 'other':
     default:
-      return 'Misc collection';
+      return 'Autre collection';
   }
 }
 
@@ -238,10 +241,10 @@ export function getSurfaceStatusTone(status: PlaylistSurfaceStatus | FamilyPlayl
 }
 
 export function getSurfaceStatusLabel(status: PlaylistSurfaceStatus | FamilyPlaylistHelperCard['status']): string {
-  if (status === 'ready') return 'Ready';
-  if (status === 'missing') return 'Missing';
-  if (status === 'empty') return 'Empty';
-  return 'General';
+  if (status === 'ready') return 'Prête';
+  if (status === 'missing') return 'À créer';
+  if (status === 'empty') return 'Vide';
+  return 'Général';
 }
 
 export function buildHelperFallbackLabel(modelSlug: string): string {

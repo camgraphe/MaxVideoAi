@@ -4,6 +4,7 @@ export type ChartGranularity = 'daily' | 'weekly';
 export type PageProps = {
   searchParams?: Promise<{
     range?: string;
+    view?: string;
     days?: string | string[];
     grain?: string | string[];
     compare?: string | string[];

@@ -36,7 +36,7 @@ export function PlaylistsManagerSelectionPanel({
   if (!playlist || (destination && !destination.editable)) {
     return (
       <div className="rounded-card border border-dashed border-hairline bg-surface p-10 text-center text-sm text-text-secondary">
-        {destination?.warning ?? 'Select a connected destination to start curating. Missing and historical collections are listed below for diagnosis.'}
+        {destination?.warning ?? 'Choisis une page active pour organiser ses vidéos.'}
       </div>
     );
   }
@@ -48,13 +48,15 @@ export function PlaylistsManagerSelectionPanel({
     <>
       {playlist.surfaceRole === 'family' ? (
         <p className="text-xs text-text-secondary">
-          This list controls the editorial first positions. The existing family feed may add eligible media afterwards.
+          Cette liste fixe les premières positions. Les autres vidéos éligibles de la famille peuvent suivre.
         </p>
       ) : null}
-      <PlaylistItemsSection isPending={isPending} {...itemsSectionProps} />
+      <PlaylistItemsSection isPending={isPending}
+        surface={destination?.kind === 'image' || destination?.kind === 'audio' ? destination.kind : undefined}
+        {...itemsSectionProps} />
       <details className="border-t border-border pt-4">
         <summary className="cursor-pointer text-xs font-medium text-text-secondary">
-          Collection details and maintenance
+          Détails et gestion de la collection
         </summary>
         <PlaylistDetailsPanel
           isPending={isPending || itemsSectionProps.isItemsDirty}
@@ -80,9 +82,11 @@ export function PlaylistsManagerSelectionPanel({
       ) : (
         legacyEditor
       )}
-      {destination?.sourceSlugs.length ? <details data-source-chain className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-secondary">
-        <summary className="cursor-pointer font-medium">Source details</summary>
-        <p className="pt-2">Source chain: {destination.sourceSlugs.join(' → ')}</p>
+      {destination?.sourceSlugs.length ? <details data-source-chain className="border-t border-border py-3 text-xs text-text-secondary">
+        <summary className="cursor-pointer font-medium">
+          {destination.kind === 'audio' ? 'Origine des pistes' : destination.kind === 'image' ? 'Origine des images' : 'Origine des vidéos'}
+        </summary>
+        <p className="pt-2">Collections utilisées · {destination.sourceSlugs.join(' → ')}</p>
       </details> : null}
     </>
   );

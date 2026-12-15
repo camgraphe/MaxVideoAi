@@ -10,53 +10,53 @@ type SmokeRoute = {
 const smokeRoutes: SmokeRoute[] = [
   {
     path: '/admin',
-    heading: 'Overview',
-    section: 'Recent wallet activity',
+    heading: 'Vue d’ensemble',
+    section: 'Mouvements récents',
   },
   {
     path: '/admin/insights',
-    heading: 'Insights',
-    section: 'Activity over time',
+    heading: 'Historique',
+    section: 'Activité et portefeuille · USD',
   },
   {
     path: '/admin/jobs',
-    heading: 'Generations',
-    section: 'Review generation outcomes and resolve incidents.',
+    heading: 'Générations',
+    section: 'Compte, résultat et dates',
   },
   {
     path: '/admin/transactions',
     heading: 'Transactions',
-    section: 'Wallet credits, generation charges and refunds.',
+    section: 'Mouvements',
   },
   {
     path: '/admin/mcp/openai',
-    heading: 'Plugin OpenAI',
-    section: 'Comptes avec solde à zéro signalé',
+    heading: 'Plugin ChatGPT',
+    section: 'Comptes liés',
   },
   {
     path: '/admin/video-seo',
-    heading: 'Video SEO watch pages',
-    section: 'Eligible for the video sitemap',
+    heading: 'SEO vidéo',
+    section: 'Éligibles au sitemap vidéo',
   },
   {
     path: '/admin/settings',
-    heading: 'Settings',
-    section: 'Operational tools, billing products and compliance.',
+    heading: 'Tous les outils',
+    section: 'Utilise l’étoile pour garder un outil dans le menu.',
   },
   {
     path: '/admin/seo',
-    heading: 'Search performance',
+    heading: 'Search Console',
     section: 'Google Search Console',
   },
   {
     path: '/admin/membership',
-    heading: 'Membership history',
-    section: 'Membership discounts are retired.',
+    heading: 'Anciennes adhésions',
+    section: 'Les remises liées aux adhésions ont pris fin.',
   },
   {
     path: '/admin/billing-products',
-    heading: 'Billing products',
-    section: 'Live fixed-product inventory',
+    heading: 'Produits facturés',
+    section: 'Tarifs fixes et variables des outils.',
   },
 ];
 
@@ -67,6 +67,8 @@ test.describe('admin smoke', () => {
     test(`${route.path} renders without client errors`, async ({ page }) => {
       const errors = trackClientErrors(page);
       await openAdminRoute(page, route.path);
+      await expect(page).toHaveTitle(route.heading + ' · Admin MaxVideoAI');
+      await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
 
       await expect(page.getByRole('heading', { level: 1, name: route.heading })).toBeVisible();
       await expect(page.locator('body')).toContainText(route.section);
@@ -74,6 +76,35 @@ test.describe('admin smoke', () => {
       assertNoClientErrors(errors);
     });
   }
+
+  test('a late moderation result cannot cancel a quick switch to the plugin', async ({ page }) => {
+    const errors = trackClientErrors(page);
+    await openAdminRoute(page, '/admin/moderation?surface=audio');
+    await expect(page).toHaveTitle('Audio · Modération · Admin MaxVideoAI');
+    let release!: () => void;
+    const ready = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/api/admin/videos/pending?*', async route => {
+      await ready;
+      await route.fulfill({ json: { ok: true, videos: [], surface: 'image', bucket: 'not-published' } });
+    });
+    // Deliver the previous search while the router is still loading the chosen tab.
+    await page.route('**/admin/mcp/openai?*', async route => {
+      release();
+      await expect(page.getByRole('status').filter({ hasText: 'Chargement…' })).toHaveCount(0, {timeout: 5000});
+      await route.continue();
+    });
+    await Promise.all([
+      page.waitForRequest('**/api/admin/videos/pending?*'),
+      page.getByRole('button', { name: 'Images', exact: true }).click(),
+    ]);
+    await page.keyboard.press('Control+k');
+    const search = page.getByRole('combobox', {name:'Recherche rapide'});
+    await search.fill('plugin');
+    await search.press('Enter');
+    await expect(page).toHaveURL(/\/admin\/mcp\/openai$/);
+    await expect(page).toHaveTitle('Plugin ChatGPT · Admin MaxVideoAI');
+    assertNoClientErrors(errors);
+  });
 
   test('video seo remains stable in dark theme', async ({ page }) => {
     const errors = trackClientErrors(page);
@@ -83,8 +114,8 @@ test.describe('admin smoke', () => {
       document.documentElement.setAttribute('data-theme', 'dark');
     });
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Video SEO watch pages' })).toBeVisible();
-    await expect(page.locator('body')).toContainText('Eligible for the video sitemap');
+    await expect(page.getByRole('heading', { level: 1, name: 'SEO vidéo' })).toBeVisible();
+    await expect(page.locator('body')).toContainText('Éligibles au sitemap vidéo');
 
     assertNoClientErrors(errors);
   });
@@ -100,7 +131,7 @@ test.describe('admin smoke', () => {
 
     await page.goto('/admin/theme');
     await expect(page).toHaveURL(/\/admin\/settings$/);
-    await expect(page.getByRole('main').getByRole('link', { name: /Pricing/ })).toHaveAttribute('href', '/admin/pricing');
+    await expect(page.getByRole('main').getByRole('link', { name: /Gérer les tarifs/ })).toHaveAttribute('href', '/admin/pricing');
 
     for (const path of [
       '/api/admin/seo/gsc/refresh',
@@ -117,15 +148,30 @@ test.describe('admin smoke', () => {
   test('failed service notice disable keeps the edited notice visible', async ({ page }) => {
     test.skip(!process.env.DATABASE_URL, 'Service notice editing requires the database fixture');
     await openAdminRoute(page, '/admin/system');
-    const enabled = page.getByRole('checkbox', { name: 'Show the notice in the workspace' });
-    await enabled.check();
-    await page.route('**/api/admin/service-notice', async (route) => {
+    const editor = page.getByLabel('Texte du message');
+    const copy = 'Annonce de test affichée uniquement dans ce navigateur';
+    await editor.fill(copy);
+    let writes = 0;
+    await page.route('**/api/admin/service-notice', async route => {
       if (route.request().method() !== 'PUT') return route.continue();
-      await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Save failed' }) });
+      writes++;
+      const body = route.request().postDataJSON();
+      if (body.enabled) return route.fulfill({ json: { ok: true, notice: { ...body, revision: 'local' } } });
+      await route.fulfill({ status: 500, json: { error: 'Échec simulé' } });
     });
-    await page.getByRole('button', { name: 'Disable', exact: true }).click();
-    await expect(enabled).toBeChecked();
-    await expect(page.getByText('Save failed')).toBeVisible();
+    await page.getByRole('button', { name: /^Publier/ }).click();
+    await page.getByRole('button', { name: 'Confirmer', exact: true }).click();
+    await expect(page.getByText('Bannière en ligne', { exact: true })).toBeVisible();
+    await editor.fill(copy + ' modifiée');
+    await page.getByRole('button', { name: 'Retirer la bannière' }).click();
+    await page.getByRole('button', { name: 'Annuler', exact: true }).click();
+    expect(writes).toBe(1);
+    await page.getByRole('button', { name: 'Retirer la bannière' }).click();
+    await page.getByRole('button', { name: 'Confirmer', exact: true }).click();
+    await expect(page.getByText('Échec simulé')).toBeVisible();
+    await expect(page.getByText('Bannière en ligne', { exact: true })).toBeVisible();
+    await expect(editor).toHaveValue(copy + ' modifiée');
+    expect(writes).toBe(2);
   });
 
   test('admin home remains usable on mobile', async ({ page }) => {
@@ -133,14 +179,64 @@ test.describe('admin smoke', () => {
     const errors = trackClientErrors(page);
     await openAdminRoute(page, '/admin');
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
-    await expect(page.locator('body')).toContainText('New users');
-    await expect(page.locator('body')).toContainText('Unresolved failures');
-    await expect(page.locator('body')).toContainText('Wallet top-ups');
-    await expect(page.locator('body')).toContainText('Recent wallet activity');
-    await expect(page.getByRole('button', { name: 'Go' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Vue d’ensemble' })).toBeVisible();
+    await expect(page.locator('body')).toContainText('Nouveaux comptes');
+    await expect(page.locator('body')).toContainText('Échecs à traiter');
+    await expect(page.locator('body')).toContainText('Recharges');
+    await expect(page.locator('body')).toContainText('Mouvements récents');
+    await expect(page.getByRole('button', { name: 'Rechercher dans l’admin' })).toBeVisible();
 
     assertNoClientErrors(errors);
+  });
+
+  test('overview charts fit the reading area and respond to keyboard and view changes', async ({page}) => {
+    await openAdminRoute(page, '/admin?range=30d&focus=charges');
+    const activeNote = page.getByRole('note', { name: 'Calcul des comptes actifs' });
+    await expect(activeNote).toHaveCount(0);
+    await page.getByRole('button', { name: /Comptes actifs/ }).click();
+    await expect(activeNote).toContainText('génération réussie');
+    await expect(activeNote).toContainText('une fois par jour');
+    await expect(activeNote).toContainText('une seule fois dans le total');
+    await page.getByLabel('Regrouper les valeurs').selectOption('week');
+    await expect(activeNote).toContainText('une fois par semaine');
+    const comparison = page.getByRole('button', { name: 'Comparer avec la période précédente' });
+    await comparison.click();
+    await page.getByRole('button', { name: 'Barres', exact: true }).click();
+    await expect(page).toHaveURL(url => url.searchParams.get('focus') === 'active'
+      && url.searchParams.get('grain') === 'weekly' && url.searchParams.get('compare') === '0'
+      && url.searchParams.get('view') === 'bars' && url.searchParams.get('range') === '30d');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(activeNote).toContainText('une fois par semaine');
+    await expect(comparison).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('button', { name: 'Barres', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await comparison.click();
+    await expect(comparison).toHaveAttribute('aria-pressed', 'true');
+    await page.getByLabel('Regrouper les valeurs').selectOption('day');
+    await expect(activeNote).toContainText('une fois par jour');
+    await expect(page).toHaveURL(url => !url.searchParams.has('grain') && !url.searchParams.has('compare'));
+    await page.getByRole('button', { name: /Débits bruts/ }).click();
+    await expect(activeNote).toHaveCount(0);
+    for (const width of [1440,1028,768,390,320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const overflow = await page.evaluate(() => ({
+        document: document.documentElement.scrollWidth > innerWidth,
+        miniatures: [...document.querySelectorAll('.ov-spark')].filter(spark => spark.getBoundingClientRect().width > 75).length,
+      }));
+      expect(overflow).toEqual({ document: false, miniatures: 0 });
+    }
+    await page.getByRole('button',{name:'Barres'}).click();
+    await expect(page.getByRole('button',{name:'Barres'})).toHaveAttribute('aria-pressed','true');
+    const chart = page.getByRole('slider');
+    if (await chart.count()) {
+      await chart.press('Home');
+      await expect(chart).toHaveAttribute('aria-valuenow','1');
+      await chart.press('ArrowRight');
+      await expect(chart).toHaveAttribute('aria-valuenow','2');
+      await page.getByRole('button',{name:'Tableau', exact:true}).click();
+      await expect(page.getByRole('region',{name:'Données de la courbe'}).locator('tbody tr')).toHaveCount(30);
+      await page.getByLabel('Regrouper les valeurs').selectOption('week');
+      await expect(page.getByRole('region',{name:'Données de la courbe'}).locator('tbody tr')).toHaveCount(5);
+    }
   });
 
   test('settings stays navigable at 200 percent zoom', async ({ page }) => {
@@ -149,50 +245,60 @@ test.describe('admin smoke', () => {
     await page.evaluate(() => {
       document.documentElement.style.zoom = '200%';
     });
-    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Tous les outils' })).toBeVisible();
     const width = await page.evaluate(() => ({
       content: document.documentElement.scrollWidth,
       viewport: document.documentElement.clientWidth,
     }));
     expect(width.content).toBeLessThanOrEqual(width.viewport);
-    await page.getByRole('main').getByRole('link', { name: /Service notice/ }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Service notice' })).toBeVisible();
+    await page.getByRole('main').getByRole('link', { name: /Afficher un message de service/ }).click();
+    await expect(page).toHaveURL(/\/admin\/system$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Message de service', exact: true })).toBeVisible();
   });
 
   test('overview keeps the internal activity filter across periods and Insights', async ({ page }) => {
     await openAdminRoute(page, '/admin?range=24h');
-    await expect(page.getByRole('link', { name: 'Internal activity excluded' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Hors admin' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Internal activity excluded' }).click();
+    await page.getByRole('link', { name: 'Hors admin' }).click();
     await expect(page).toHaveURL(/\/admin\?range=24h&excludeAdmin=0$/);
-    await page.getByLabel('Reporting period').selectOption('today');
-    await page.getByRole('button', { name: 'Apply', exact: true }).click();
+    await page.getByLabel('Période du rapport').getByText('Aujourd’hui').click();
     await expect(page).toHaveURL(/\/admin\?range=today&excludeAdmin=0$/);
 
-    const accountsHref = await page.getByRole('link', { name: 'View accounts in period' }).getAttribute('href');
+    const signups = page.getByRole('button', { name: /^Inscriptions/ });
+    await signups.click();
+    await expect(page).toHaveURL(url => url.pathname === '/admin' && url.searchParams.get('range') === 'today'
+      && url.searchParams.get('excludeAdmin') === '0' && url.searchParams.get('focus') === 'signups');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(signups).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('link', { name: 'Admin inclus' })).toBeVisible();
+    const accountsHref = await page.getByRole('link', { name: 'Comptes de la période' }).getAttribute('href');
     const accountsUrl = new URL(accountsHref ?? '', page.url());
     const cutoff = accountsUrl.searchParams.get('to');
     expect(cutoff).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(accountsUrl.searchParams.get('excludeAdmin')).toBe('0');
 
-    await page.getByLabel('Overview views').getByRole('link', { name: 'Insights' }).click();
+    await page.getByLabel('Détail des indicateurs').getByRole('link', { name: 'Historique et paiements' }).click();
     await expect(page).toHaveURL((url) =>
       url.pathname === '/admin/insights' &&
       url.searchParams.get('range') === 'today' &&
+      url.searchParams.get('focus') === 'signups' &&
       url.searchParams.get('asOf') === cutoff &&
       url.searchParams.get('excludeAdmin') === '0'
     );
-    await expect(page.getByRole('link', { name: 'Include internal activity' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Tous les comptes' })).toBeVisible();
   });
 
   test('overview switches between Today and a rolling 24 hours', async ({ page }) => {
     const errors = trackClientErrors(page);
     await openAdminRoute(page, '/admin');
-    await expect(page.getByLabel('Reporting period')).toHaveValue('today');
-    await page.getByLabel('Reporting period').selectOption('24h');
-    await page.getByRole('button', { name: 'Apply', exact: true }).click();
+    const period = page.getByLabel('Période du rapport');
+    await expect(period.getByText('30 j')).toHaveAttribute('aria-current', 'page');
+    await period.getByText('Aujourd’hui').click();
+    await expect(period.getByText('Aujourd’hui')).toHaveAttribute('aria-current', 'page');
+    await period.getByText('24 h').click();
     await expect(page).toHaveURL(/\/admin\?range=24h$/);
-    await expect(page.getByLabel('Reporting period')).toHaveValue('24h');
+    await expect(period.getByText('24 h')).toHaveAttribute('aria-current','page');
     await expect(page.locator('body')).toContainText('Europe/Madrid');
     assertNoClientErrors(errors);
   });

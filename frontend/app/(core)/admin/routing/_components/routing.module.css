@@ -8,8 +8,8 @@
   color: var(--ink);
   color-scheme: dark;
   border: 1px solid #303c55;
-  border-radius: 16px;
-  box-shadow: 0 12px 30px -22px #111a45;
+  border-radius: 10px;
+  box-shadow: none;
   overflow: hidden;
   container-type: inline-size;
 }
@@ -42,7 +42,7 @@
   justify-content: space-between;
   gap: 16px;
   align-items: center;
-  padding: 20px 24px;
+  padding: 12px 16px;
 }
 .heading,
 .controls,

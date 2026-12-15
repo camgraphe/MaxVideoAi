@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isDatabaseConfigured } from '@/lib/db';
 import { adminErrorToResponse, requireAdmin } from '@/server/admin';
 import { createPlaylist, listPlaylists } from '@/server/playlists';
-import { loadPlaylistDestinations } from '@/server/playlists/destinations';
+import { listPlacementTargets, loadPlaylistDestinations } from '@/server/playlists/destinations';
 
 export async function GET(req: NextRequest) {
   if (!isDatabaseConfigured()) {
@@ -16,6 +16,9 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    if (new URL(req.url).searchParams.get('view') === 'targets') {
+      return NextResponse.json({ ok: true, destinations: await listPlacementTargets() }, { headers: { 'Cache-Control': 'no-store' } });
+    }
     const playlists = await listPlaylists();
     const destinations = await loadPlaylistDestinations(playlists);
     return NextResponse.json({ ok: true, playlists, destinations });
@@ -69,6 +72,9 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ ok: true, playlist });
   } catch (error) {
+    if ((error as { code?: string } | null)?.code === '23505') {
+      return NextResponse.json({ ok: false, error: 'Cet identifiant existe déjà.' }, { status: 409 });
+    }
     console.error('[admin/playlists] failed to create', error);
     return NextResponse.json({ ok: false, error: 'Server error' }, { status: 500 });
   }

@@ -111,10 +111,10 @@ test('registering a supplier card qualifies only its declared engines in the adm
   assert.deepEqual(winner.order, ['wavespeed', 'fal']);
   const offer = winner.candidates.find(r => r.provider === 'wavespeed')!;
   assert.equal(offer.costMicros, 5000);
-  assert.match(offerAccessLabel(offer, true), /simulation only/);
+  assert.match(offerAccessLabel(offer, true), /simulation uniquement/);
   assert.equal(simulate(request, [card, card]).order.includes('wavespeed'), false);
   assert.equal(simulate({ ...request, mode: 'i2v', hasStartFrame: true, aspectRatio: null, images: 1 }).order.includes('wavespeed'), false);
   assert.equal(simulate(textClip).candidates.some(r => r.provider === 'wavespeed'), false);
   assert.equal(planVideoPurchase(request), null);
-  assert.match(offerAccessLabel(candidate('apimart', textClip), false), /admin pilot/);
+  assert.match(offerAccessLabel(candidate('apimart', textClip), false), /Pilote admin/);
 });

@@ -1,3 +1,4 @@
+import { STARTER_MEDIA_SLUGS, isPublicStarterMediaUrl } from '@/lib/starter-media';
 import { normalizeMediaUrl } from '@/lib/media';
 import {
   derivePlaylistRuntimeMeta,
@@ -35,6 +36,13 @@ export type CreatedPlaylistRow = {
 };
 
 export type PlaylistItemRow = {
+  playlist_slug?: string;
+  playlist_public?: boolean;
+  surface?: string | null;
+  hidden?: boolean | null;
+  starter_available?: boolean;
+  starter_audio?: string | null;
+  starter_image?: string | null;
   playlist_id: string;
   video_id: string;
   order_index: number;
@@ -134,7 +142,13 @@ export function mapCreatedPlaylistRow(row: CreatedPlaylistRow): PlaylistRecord {
 }
 
 export function mapPlaylistItemRow(row: PlaylistItemRow): PlaylistItemRecord {
-  const visibility = row.visibility === 'private' ? 'private' : 'public';
+  const kind = row.playlist_slug === STARTER_MEDIA_SLUGS.audio ? 'audio'
+    : row.playlist_slug === STARTER_MEDIA_SLUGS.image ? 'image' : null;
+  const source = kind === 'audio' ? row.starter_audio : row.starter_image;
+  const candidate = row.starter_available === true && row.surface === kind && row.visibility === 'public' && row.indexable !== false
+    && !row.hidden && Boolean(row.playlist_public);
+  const eligible = candidate && kind !== null && isPublicStarterMediaUrl(source, kind);
+  const visibility = row.visibility === 'private' || row.hidden ? 'private' : 'public';
   const indexable = Boolean(row.indexable ?? true);
   return {
     playlistId: row.playlist_id,
@@ -142,15 +156,16 @@ export function mapPlaylistItemRow(row: PlaylistItemRow): PlaylistItemRecord {
     orderIndex: row.order_index,
     pinned: row.pinned,
     createdAt: row.created_at,
-    thumbUrl: normalizeMediaUrl(row.thumb_url) ?? row.thumb_url ?? null,
-    videoUrl: normalizeMediaUrl(row.video_url) ?? row.video_url ?? null,
+    ...(kind ? { starter: { kind, eligible: candidate, src: eligible ? source : null } } : {}),
+    thumbUrl: kind ? (eligible && kind === 'image' ? source : null) : normalizeMediaUrl(row.thumb_url) ?? row.thumb_url ?? null,
+    videoUrl: kind ? null : normalizeMediaUrl(row.video_url) ?? row.video_url ?? null,
     engineLabel: row.engine_label ?? null,
     aspectRatio: row.aspect_ratio ?? null,
     prompt: row.prompt ?? null,
     durationSec: row.duration_sec ?? null,
     visibility,
     indexable,
-    isPublishedOnSite: visibility === 'public' && indexable,
+    isPublishedOnSite: kind ? Boolean(eligible) : visibility === 'public' && indexable,
   };
 }
 

@@ -466,7 +466,7 @@ test('scenario labels include paid Draft or final step and cost-changing options
   assert.match(formatProviderComparisonScenario(row), /1080p/);
   assert.match(formatProviderComparisonScenario(row), /8 s/);
   assert.match(formatProviderComparisonScenario(row), /audio/);
-  assert.match(formatProviderComparisonScenario(row), /video input/);
+  assert.match(formatProviderComparisonScenario(row), /vidéo en entrée/);
 });
 
 test('Draft and final totals combine only when both steps share an explicit workflow pair', () => {

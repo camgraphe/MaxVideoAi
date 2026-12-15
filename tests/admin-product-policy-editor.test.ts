@@ -32,7 +32,7 @@ test('inline product policy editor preserves inherited scope and locks all actio
     await act(async () => render(false));
     assert.match(dom.window.document.body.textContent!, /voice_only/);
     assert.equal(dom.window.document.querySelectorAll('input').length, 4, 'only commercial fields are editable');
-    const preview = [...dom.window.document.querySelectorAll('button')].find((button) => button.textContent === 'Preview policy change')!;
+    const preview = [...dom.window.document.querySelectorAll('button')].find((button) => button.textContent === 'Prévisualiser la règle')!;
     await act(async () => preview.click());
     assert.equal(previews, 1);
     assert.equal(changes, 0);
@@ -45,7 +45,7 @@ test('inline product policy editor preserves inherited scope and locks all actio
     await act(async () => [...dom.window.document.querySelectorAll('button')].forEach((button) => button.click()));
     assert.equal(previews, 1);
     assert.equal(closes, 0);
-    assert.doesNotMatch(dom.window.document.body.textContent!, /Confirm and apply now/, 'confirmation belongs to the server preview dialog');
+    assert.doesNotMatch(dom.window.document.body.textContent!, /Confirmer et appliquer maintenant/, 'confirmation belongs to the server preview dialog');
   } finally {
     await act(async () => root.unmount()); dom.window.close();
     for (const [key, descriptor] of previous) {

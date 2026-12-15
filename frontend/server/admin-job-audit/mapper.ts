@@ -94,13 +94,15 @@ export function mapJobAuditRow(row: RawJobAuditRow, now = Date.now()): AdminJobA
   const thumbUrl = row.thumb_url ? normalizeMediaUrl(row.thumb_url) ?? row.thumb_url : null;
   const heroRenderId = row.hero_render_id ? normalizeMediaUrl(row.hero_render_id) ?? row.hero_render_id : null;
   const renderCount = row.render_count ?? 0;
-  const imageLikeSurface = surface === 'image' || surface === 'character' || surface === 'angle';
-  const placeholderVideo = isPlaceholderMediaUrl(videoUrl);
-  const outputUrl = imageLikeSurface ? heroRenderId ?? thumbUrl : videoUrl;
-  const placeholderOutput = imageLikeSurface ? false : placeholderVideo;
+  const imageLikeSurface = surface === 'image' || surface === 'character' || surface === 'angle' || surface === 'storyboard' || surface === 'background-removal';
+  const audioUrl = row.audio_url ? normalizeMediaUrl(row.audio_url) ?? row.audio_url : null;
+  const primaryUrl = surface==='audio' ? audioUrl??videoUrl : videoUrl;
+  const isPlaceholder = isPlaceholderMediaUrl(primaryUrl);
+  const outputUrl = imageLikeSurface ? heroRenderId ?? thumbUrl ?? primaryUrl : primaryUrl;
+  const placeholderOutput = imageLikeSurface ? false : isPlaceholder;
   const displayOk = imageLikeSurface
-    ? Boolean(heroRenderId) || renderCount > 0 || Boolean(thumbUrl)
-    : Boolean(videoUrl) && !placeholderVideo;
+    ? Boolean(heroRenderId) || renderCount > 0 || Boolean(thumbUrl) || (Boolean(primaryUrl) && !isPlaceholder)
+    : Boolean(primaryUrl) && !isPlaceholder;
   const receipts = normalizeReceipts(row.receipts);
 
   const failed = outcome === 'failed_action_required' || outcome === 'refunded_failure_resolved';

@@ -122,16 +122,20 @@ export async function searchCurationCandidatesPage(options: CandidatePageOptions
 
 /** Complete eligible order for an explicit policy switch; each response contains only IDs. */
 export async function listCurationCandidateIdsPage(
-  slug: string, options: { offset: number; limit: number }, db: QueryExecutor = { query },
+  slug: string, options: { offset: number; limit: number; q?: string | null }, db: QueryExecutor = { query },
 ): Promise<{ ids: string[]; total: number }> {
   const aliases = aliasesFor(slug);
   const offset = Number.isFinite(options.offset) ? Math.max(0, Math.floor(options.offset)) : 0;
   const limit = Number.isFinite(options.limit) ? Math.max(1, Math.min(500, Math.floor(options.limit))) : 500;
+  const q = options.q?.trim() || null;
+  const retained = q ? await listRetainedFamilyCurationIds(slug, db) : [];
   const rows = await marketingVideoReader(db).query<{ job_id: string | null; total: number }>(`WITH eligible AS MATERIALIZED (
-    SELECT job_id,created_at FROM app_jobs WHERE ${CURATION_ELIGIBILITY} AND LOWER(engine_id)=ANY($1::text[])
+    SELECT job_id,created_at FROM app_jobs WHERE ${CURATION_ELIGIBILITY}
+      AND (LOWER(engine_id)=ANY($1::text[]) OR job_id=ANY($5::text[]))
+      AND ($4::text IS NULL OR strpos(LOWER(concat_ws(' ', prompt, engine_label, engine_id, job_id)), LOWER($4)) > 0)
   ), page AS (
     SELECT * FROM eligible ORDER BY created_at DESC,job_id ASC LIMIT $2 OFFSET $3
   ) SELECT totals.total,page.job_id FROM (SELECT count(*)::int AS total FROM eligible) totals
-    LEFT JOIN page ON TRUE ORDER BY page.created_at DESC,page.job_id ASC`, [aliases, limit, offset]);
+    LEFT JOIN page ON TRUE ORDER BY page.created_at DESC,page.job_id ASC`, [aliases, limit, offset, q, retained]);
   return { ids: rows.flatMap(row => row.job_id ? [row.job_id] : []), total: Number(rows[0]?.total ?? 0) };
 }

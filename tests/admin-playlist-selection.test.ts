@@ -112,15 +112,15 @@ test('failed destination load retains selection and dirty order; pending request
       [...dom.window.document.querySelectorAll('article[draggable]')].map((row) => row.textContent),
       beforeDrag,
     );
-    await act(async () => button('Cancel').click());
+    await act(async () => button('Annuler').click());
     assert.deepEqual(
       [...dom.window.document.querySelectorAll('article[draggable]')].map((row) => row.textContent),
       beforeDrag,
     );
     await act(async () =>
-      (dom.window.document.querySelector('[aria-label="Move item 2 up"]') as HTMLButtonElement).click(),
+      (dom.window.document.querySelector('[aria-label="Monter l’élément 2"]') as HTMLButtonElement).click(),
     );
-    assert.equal(button('Seed from current order').disabled, true, 'maintenance must not discard an unsaved order');
+    assert.equal(button('Reprendre l’ordre public').disabled, true, 'maintenance must not discard an unsaved order');
     await act(async () => button('Destination b').click());
     assert.equal(requests.length, 1);
     assert.equal(
@@ -132,16 +132,16 @@ test('failed destination load retains selection and dirty order; pending request
     assert.equal(requests.length, 1, 'no parallel request while a destination is loading');
     await act(async () => requests[0].resolve(new Response('{}', { status: 503 })));
     assert.equal(button('Destination a').getAttribute('aria-pressed'), 'true');
-    assert.match(dom.window.document.body.textContent!, /Unsaved order/);
-    await act(async () => button('Save order').click());
+    assert.match(dom.window.document.body.textContent!, /Ordre non enregistré/);
+    await act(async () => button('Enregistrer l’ordre').click());
     assert.equal(requests[1].url, '/api/admin/playlists/a/items', 'old items must never be saved to destination b');
     assert.equal(requests[1].init?.method, 'PUT');
     await act(async () => requests[1].resolve(new Response('{}', { status: 503 })));
-    await act(async () => button('Save order').click());
+    await act(async () => button('Enregistrer l’ordre').click());
     await act(async () => requests[2].resolve(Response.json({ ok: true })));
     await act(async () => requests[3].resolve(new Response('{}', { status: 503 })));
-    assert.doesNotMatch(dom.window.document.body.textContent!, /Unsaved order/);
-    assert.equal(button('Cancel').disabled, true, 'confirmed save must not offer rollback to an obsolete local order');
+    assert.doesNotMatch(dom.window.document.body.textContent!, /Ordre non enregistré/);
+    assert.equal(button('Annuler').disabled, true, 'confirmed save must not offer rollback to an obsolete local order');
 
     await act(async () => button('Destination b').click());
     await act(async () => requests[4].resolve(Response.json({ ok: true, playlist: playlists[1], items: [] })));
@@ -229,18 +229,18 @@ test('curation destination switches guard staged changes and pending preview', a
     );
     assert.equal(requests.length, 1, 'candidate inventory is deferred until explicitly opened');
     await act(async () =>
-      (dom.window.document.querySelector('[aria-label="Move item 2 up"]') as HTMLButtonElement).click(),
+      (dom.window.document.querySelector('[aria-label="Monter la vidéo 2"]') as HTMLButtonElement).click(),
     );
     dom.window.confirm = () => false;
     await act(async () => button('Destination b').click());
     assert.equal(requests.length, 1, 'declining discard keeps the draft');
-    await act(async () => button('Preview changes').click());
+    await act(async () => button('Vérifier les changements').click());
     assert.equal(button('Destination b').disabled, true, 'pending preview locks destination');
     await act(async () =>
       requests[1].resolve(Response.json({ ok: false, error: 'Preview unavailable' }, { status: 503 })),
     );
     assert.match(dom.window.document.body.textContent!, /Preview unavailable/);
-    assert.equal(button('Cancel').disabled, false, 'failed preview preserves draft');
+    assert.equal(button('Tout annuler').disabled, false, 'failed preview preserves draft');
     dom.window.confirm = () => true;
     await act(async () => button('Destination b').click());
     await act(async () => requests[2].resolve(Response.json({ ok: true, playlist: playlists[1], items: [] })));
@@ -264,7 +264,7 @@ test('curation destination switches guard staged changes and pending preview', a
     );
     assert.equal(requests.length, 4, 'switching destination does not prefetch its candidate inventory');
     assert.equal(button('Destination b').getAttribute('aria-pressed'), 'true');
-    assert.equal(button('Cancel').disabled, true, 'destination starts with a clean draft');
+    assert.equal(button('Tout annuler').disabled, true, 'destination starts with a clean draft');
   } finally {
     await act(async () => root.unmount());
     dom.window.close();

@@ -1,75 +1,80 @@
-import { getEditorialStatusLabel } from '../_lib/editorial-status';
-import { PublicationStatusPanel } from '../_components/PublicationStatusPanel.client';
-import { getEditorialPublication } from '@/server/editorial/publication-queue';
-import '../_components/editorial-article.css';
-import { CorrectionForm } from '../_components/CorrectionForm.client';
+import { cache } from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getEditorialVersion, getLatestEditorialVersion } from '@/server/editorial/repository';
-import { requireAdmin } from '@/server/admin';
-import { EditorialArticle } from '../_components/EditorialArticle';
-import { EditorialTrendResearch } from '../_components/EditorialTrendResearch';
-import { ApproveDraftButton } from '../_components/ApproveDraftButton';
+import { getEditorialVersion, getLatestEditorialVersion, listEditorialVersions } from '@/server/editorial/repository';
+import { getEditorialPublication } from '@/server/editorial/publication-queue';
 import { listEditorialCorrections } from '@/server/editorial/corrections';
 import { getEditorialChecks, getEditorialQaIssue } from '@/server/editorial/checks';
 import { validateEditorialCheckReport } from '@/lib/editorial/checks';
+import { requireAdmin } from '@/server/admin';
+import { getEditorialStatusLabel } from '../_lib/editorial-status';
+import { EditorialArticle } from '../_components/EditorialArticle';
+import { EditorialTrendResearch } from '../_components/EditorialTrendResearch';
+import { PublicationTools } from '../_components/PublicationTools';
+import { VersionPicker } from '../_components/VersionPicker.client';
+import '../editorial.css';
+import '../_components/editorial-article.css';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
+type Props = { params: Promise<{ articleId: string }>; searchParams: Promise<{ version?: string; locale?: string }> };
 
-type PageProps = { params: Promise<{ articleId: string }>; searchParams: Promise<{ version?: string; locale?: string }> };
+const readVersion = cache(async (articleId:string, requested?:string) => {
+  if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(articleId)) notFound();
+  if (requested != null && (!/^[1-9]\d{0,9}$/.test(requested) || Number(requested)>2147483647)) notFound();
+  const version = requested ? await getEditorialVersion(articleId, Number(requested)) : await getLatestEditorialVersion(articleId);
+  if (!version) notFound();
+  return version;
+});
 
-export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+async function preview({params,searchParams}:Props) {
   await requireAdmin();
-  const [{ articleId }, query] = await Promise.all([params, searchParams]);
-  const selected = query.version ? Number(query.version) : null;
-  const record = Number.isInteger(selected) && Number(selected) > 0 ? await getEditorialVersion(articleId, Number(selected)) : await getLatestEditorialVersion(articleId);
-  const locale = query.locale === 'fr' || query.locale === 'es' ? query.locale : 'en';
-  const variant = record?.draft.locales[locale];
-  return { title: variant?.title || 'Editorial draft', description: variant?.description, keywords: variant?.keywords, robots: { index: false, follow: false } };
+  const [{articleId},query] = await Promise.all([params, searchParams]);
+  const locale:'fr'|'es'|'en' = query.locale==='fr' || query.locale==='es' ? query.locale : 'en';
+  return { articleId, locale, version:await readVersion(articleId,query.version) };
 }
 
-export default async function EditorialDraftPreviewPage({ params, searchParams }: PageProps) {
-  await requireAdmin();
-  const [{ articleId }, query] = await Promise.all([params, searchParams]);
-  if (!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(articleId)) notFound();
-  const requestedVersion = query.version ? Number(query.version) : null;
-  if (query.version && (!Number.isInteger(requestedVersion) || Number(requestedVersion) < 1)) notFound();
-  const version = requestedVersion ? await getEditorialVersion(articleId, requestedVersion) : await getLatestEditorialVersion(articleId);
-  if (!version) notFound();
-  const locale = query.locale === 'fr' || query.locale === 'es' ? query.locale : 'en';
-  const [checks, latest, corrections, publication, qaIssue] = await Promise.all([getEditorialChecks(articleId, version.version), getLatestEditorialVersion(articleId), listEditorialCorrections(articleId, version.version), getEditorialPublication(articleId, version.version), getEditorialQaIssue(articleId, version.version)]);
-  const disabledReason = latest?.version !== version.version ? "A newer version is available. Open it to approve." : corrections.length ? "Corrections have been requested. Review the next version before approval." : undefined;
-  let checked = false;
-  let sourceWarnings: Array<{url:string;status:number}> = [];
-  try { if (checks) { const report = validateEditorialCheckReport(version.draft, version.digest, checks.report); sourceWarnings = report.links.filter(link => [401,403,429].includes(link.status)); checked = true; } } catch { /* A different renderer or stale report needs a fresh check. */ }
-  return <div className="space-y-6">
-    <div className="border-b border-border pb-5">
-      <Link href="/admin/editorial" className="text-sm font-medium text-text-muted hover:text-text-primary">← Articles</Link>
-      <div className="mt-4 flex flex-wrap items-center gap-3"><span className="rounded bg-surface-2 px-2 py-1 text-xs font-medium text-text-primary">{getEditorialStatusLabel(publication?.status ?? null, version.approvedAt)}</span><span className="text-sm text-text-secondary">Version {version.version} · {new Date(version.createdAt).toLocaleString('en-GB', {timeZone:'Europe/Madrid'})}</span></div>
-      <details className="mt-3 text-xs text-text-secondary"><summary className="cursor-pointer">Version fingerprint</summary><p className="mt-2 break-all font-mono">SHA-256 {version.digest}</p></details>
-      <nav aria-label="Article language" className="mt-5 flex flex-wrap gap-2">{(['en', 'fr', 'es'] as const).map((language) => <Link key={language} href={`/admin/editorial/${articleId}?version=${version.version}&locale=${language}`} aria-current={language === locale ? 'page' : undefined} className={`rounded-full border px-4 py-2 text-sm font-semibold ${language === locale ? 'border-text-primary bg-text-primary text-bg' : 'border-hairline text-text-secondary hover:border-border-hover'}`}>{language.toUpperCase()}</Link>)}</nav>
-      <h2 className="mt-5 text-lg font-semibold">Review and publication</h2>
-      <p className="mt-2 text-sm text-text-secondary">Review EN, FR and ES. Approve and publish authorizes automatic publication of this exact version after technical checks.</p>
-      {publication ? <PublicationStatusPanel publication={publication} /> : <>
-        {version.approvedAt && <p className="mt-4 text-sm font-semibold text-green-700">Content approved · Publication not authorized</p>}
-        {process.env.EDITORIAL_PUBLICATION_ENABLED === '1' ? <ApproveDraftButton articleId={articleId} version={version.version} digest={version.digest} publish disabledReason={disabledReason ?? (!checked ? 'Automated checks are still running. Publication becomes available once they pass.' : undefined)} /> : <>
-          {!version.approvedAt && <ApproveDraftButton articleId={articleId} version={version.version} digest={version.digest} disabledReason={disabledReason} />}
-          <p className="mt-2 text-sm text-text-secondary">Automatic publication is not enabled.</p>
-        </>}
-      </>}
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const {version,locale} = await preview(props);
+  const variant = version.draft.locales[locale];
+  return { title:variant.title, description:variant.description, keywords:variant.keywords, robots:{index:false,follow:false} };
+}
 
+export default async function EditorialDraftPreviewPage(props: Props) {
+  const {articleId,locale,version} = await preview(props);
+  const n = version.version;
+  const [checks,versions,corrections,publication,qaIssue] = await Promise.all([
+    getEditorialChecks(articleId,n), listEditorialVersions(articleId), listEditorialCorrections(articleId,n),
+    getEditorialPublication(articleId,n), getEditorialQaIssue(articleId,n),
+  ]);
+  let checked = false;
+  let warnings: Array<{url:string;status:number}> = [];
+  if (checks) {
+    try {
+      const report = validateEditorialCheckReport(version.draft,version.digest,checks.report);
+      warnings = report.links.filter(link=>[401,403,429].includes(link.status));
+      checked = true;
+    } catch { /* Stale checks must be run again for the selected version. */ }
+  }
+  return <div className="ed-review ar-report">
+    <header>
+      <div className="ed-meta">
+        <Link prefetch={false} href="/admin/editorial">← Articles</Link>
+        <VersionPicker versions={versions} articleId={articleId} current={n} locale={locale}/>
+        <span>{new Date(version.createdAt).toLocaleString('fr-FR',{timeZone:'Europe/Madrid'})}</span>
+        <strong>{corrections.length?'Correction demandée':getEditorialStatusLabel(publication?.status ?? null,version.approvedAt)}</strong>
+      </div>
+      <nav aria-label="Langue de l’article" className="ad-switch">{(['fr','en','es'] as const).map(language=>
+        <Link key={language} prefetch={false} href={`/admin/editorial/${articleId}?version=${n}&locale=${language}`}
+          aria-current={language===locale?'page':undefined}>{language.toUpperCase()}</Link>)}</nav>
+    </header>
+    <div className="ed-panels">
+      <PublicationTools key={n+'-'+locale} version={version} locale={locale} latest={versions[0]} corrections={corrections}
+        publication={publication} qaIssue={qaIssue} checked={checked} warnings={warnings}>
+        <EditorialTrendResearch research={version.draft.research}/>
+      </PublicationTools>
     </div>
-    <EditorialArticle draft={version.draft} locale={locale} articleId={articleId} version={version.version} />
-    <details className="border-b border-border pb-4"><summary className="cursor-pointer text-sm font-medium">Request a correction</summary><div className="mt-4">
-    <CorrectionForm articleId={articleId} version={version.version} digest={version.digest} locale={locale} blocks={version.draft.locales[locale].blocks} />
-    </div></details>
-    <details className="border-b border-border pb-4"><summary className="cursor-pointer text-sm font-medium">Research and technical checks</summary>
-      <div className="mt-5 grid gap-2 text-sm text-text-secondary sm:grid-cols-2"><p>Sources: {version.draft.sources.length} · Trend signals: {version.draft.research.signals.length}</p><p>Media: {version.draft.assets.length} · Topic: {version.draft.research.recommendation}</p><p>Publication checks: {checked ? 'complete for this version' : 'incomplete — publication blocked'}</p></div>
-      {sourceWarnings.length > 0 && <div className="mt-3 text-sm text-text-secondary"><p>These sources block automated checks. Verify them during your review:</p>{sourceWarnings.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="mr-3 underline">{new URL(link.url).hostname} ({link.status})</a>)}</div>}
-      {!checked && qaIssue.attempts >= 3 && <div className="mt-3 text-sm"><p>Checks stopped after three attempts. Content is preserved. Reason: {qaIssue.message}</p><ApproveDraftButton articleId={articleId} version={version.version} digest={version.digest} retryChecks disabledReason={disabledReason} /></div>}
-    <EditorialTrendResearch research={version.draft.research} />
-    </details>
+    <EditorialArticle draft={version.draft} locale={locale} articleId={articleId} version={n}/>
   </div>;
 }

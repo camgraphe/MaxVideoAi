@@ -40,6 +40,23 @@ test('history filters before pagination, retains precision and resolves receipts
     );
     assert.equal(third.transactions.length, 21);
     assert.equal(third.nextCursor, null);
+    const baseFilters = parseTransactionHistoryParams(new URLSearchParams('limit=50'));
+    const ids = (page: typeof all) => page.transactions.map(row => String(row.receiptId));
+    assert.deepEqual([all.offset, second.offset, third.offset], [0, 50, 100]);
+    assert.ok(third.previousCursor);
+    const back = await fetchTransactionHistory({ ...baseFilters, cursor: third.previousCursor }, now);
+    assert.deepEqual(ids(back), ids(second));
+    assert.equal(back.offset, 50);
+    const first = await fetchTransactionHistory({ ...baseFilters, cursor: back.previousCursor! }, now);
+    assert.deepEqual(ids(first), ids(all));
+    assert.equal(first.previousCursor, null);
+    assert.deepEqual(ids(await fetchTransactionHistory({ ...baseFilters, cursor: back.nextCursor! }, now)), ids(third));
+    const reverse = await fetchTransactionHistory({ ...baseFilters, order: 'asc' }, now);
+    assert.deepEqual(ids(reverse).slice(0, 3), ['9007199254740993', '1', '2']);
+    await assert.rejects(fetchTransactionHistory({ ...baseFilters, order: 'asc', cursor: all.nextCursor }, now), /cursor/i);
+    assert.deepEqual(ids(await fetchTransactionHistory({ ...baseFilters, query: '#12' }, now)), ['12']);
+    assert.throws(() => parseTransactionHistoryParams(new URLSearchParams('order=untrusted')), /filter/);
+    assert.equal(parseTransactionHistoryParams(new URLSearchParams()).limit, 100);
     const archive = await fetchTransactionHistory({ period: 'all', query: '100%_', type: 'all', limit: 50 }, now);
     assert.equal(archive.transactions.length, 1);
     assert.equal(String(archive.transactions[0].receiptId), '9007199254740993');
@@ -278,6 +295,18 @@ test('history filters before pagination, retains precision and resolves receipts
     const walletRows = (await fetchTransactionHistory(walletReport, now)).transactions;
     assert.deepEqual(walletRows.map(row => String(row.receiptId)), ['155', '151', '150']);
     assert.deepEqual(walletRows[2]?.stripePayment, { amountCents: 114, currency: 'EUR' });
+
+    await db.pool.query(`INSERT INTO app_receipts(id,type,amount_cents,currency,created_at,metadata)
+      VALUES (158,'charge',400,'USD','2026-09-22T11:10:00Z','{"reason":"fraud_credit_reversal"}')`);
+    const { buildActivityReceiptsHref } = await import('../frontend/lib/admin/transaction-history');
+    const href = buildActivityReceiptsHref(walletReport.report!, true, 'charges');
+    const charges = await fetchTransactionHistory(parseTransactionHistoryParams(new URL(href,'http://localhost').searchParams), now);
+    assert.deepEqual(ids(charges), ['156','155']);
+    assert.deepEqual(charges.transactions.map(row => row.walletFunded), [false, true]);
+    assert.equal((await fetchTransactionReceipt('158'))?.creditReversal, true);
+    assert.deepEqual(ids(await fetchTransactionHistory(parseTransactionHistoryParams(new URL(
+      buildActivityReceiptsHref(walletReport.report!, true, 'topups'), 'http://localhost').searchParams), now)), ['151','150']);
+
 
   } finally {
     await getDb().end();

@@ -23,13 +23,13 @@ import { dollars, type Frame } from '../_lib/route-playback';
 import s from './routing.module.css';
 
 const statusLabel = {
-  queued: 'Ready',
-  sending: 'Sending',
-  refused: 'Balance refused',
-  accepted: 'Accepted',
-  uncertain: 'Response lost',
-  invalid: 'Invalid request',
-  excluded: 'Excluded',
+  queued: 'Prêt',
+  sending: 'Envoi',
+  refused: 'Solde refusé',
+  accepted: 'Acceptée',
+  uncertain: 'Réponse perdue',
+  invalid: 'Demande invalide',
+  excluded: 'Exclu',
 };
 const outcomeTone = {
   intake: 'cyan',
@@ -140,7 +140,7 @@ export function RouteGraph({
   }
   const ControlIcon = finished ? RotateCcw : playing ? Pause : Play;
   return (
-    <div className={s.playback} data-paused={!playing || atEnd} aria-label="Routing playback">
+    <div className={s.playback} data-paused={!playing || atEnd} aria-label="Lecture de la simulation">
       <div className={s.map} ref={viewport} data-compact={compact} style={{ height }}>
         <svg className={s.wires} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
           <Wire d={requestPath} tone="cyan" active={frame.kind === 'intake'} />
@@ -170,7 +170,7 @@ export function RouteGraph({
           <div className={s.hub}>
             <GitFork size={29} aria-hidden="true" />
           </div>
-          <span className={s.stationLabel}>Purchase router</span>
+          <span className={s.stationLabel}>Choix fournisseur</span>
         </div>
         {ordered.map((row, i) => {
           const event = latest.get(row.provider);
@@ -202,8 +202,8 @@ export function RouteGraph({
                   <span>·</span>
                   {status === 'queued'
                     ? rank === 0
-                      ? 'First choice'
-                      : 'Fallback ' + rank
+                      ? 'Premier choix'
+                      : 'Relais ' + rank
                     : (row.excluded ?? statusLabel[status])}
                 </span>
               </div>
@@ -221,7 +221,7 @@ export function RouteGraph({
         </div>
         <div className={s.controls}>
           <button
-            aria-label="Previous step"
+            aria-label="Étape précédente"
             disabled={!step}
             onClick={() => {
               setPlaying(false);
@@ -230,11 +230,11 @@ export function RouteGraph({
           >
             <ChevronLeft size={16} />
           </button>
-          <span className={s.counter} aria-label="Playback step">
+          <span className={s.counter} aria-label="Étape en cours">
             {step + 1} / {frames.length}
           </span>
           <button
-            aria-label="Next step"
+            aria-label="Étape suivante"
             disabled={atEnd}
             onClick={() => {
               setPlaying(false);
@@ -244,8 +244,8 @@ export function RouteGraph({
             <ChevronRight size={16} />
           </button>
           <button
-            aria-label="Loop playback"
-            title="Loop playback"
+            aria-label="Lecture en boucle"
+            title="Lecture en boucle"
             aria-pressed={loop}
             onClick={() => {
               setLoop(!loop);
@@ -259,7 +259,7 @@ export function RouteGraph({
           </button>
           <button className={s.play} onClick={play}>
             <ControlIcon size={14} />
-            {finished ? 'Replay' : playing ? 'Pause' : 'Play'}
+            {finished ? 'Rejouer' : playing ? 'Pause' : 'Lire'}
           </button>
         </div>
       </div>

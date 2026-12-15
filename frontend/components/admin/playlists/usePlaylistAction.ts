@@ -12,7 +12,7 @@ export function usePlaylistAction(setError: (error: string) => void) {
       setIsPending(true);
       void Promise.resolve()
         .then(action)
-        .catch(() => setError('Unable to complete the collection action.'))
+        .catch(() => setError('Impossible de terminer cette action sur la collection.'))
         .finally(() => {
           busy.current = false;
           setIsPending(false);

@@ -55,6 +55,7 @@ export type PricingPolicyInventory = {
 };
 
 export type ProviderCostComparisonRowView = {
+  engineLabel?:string|null;
   scenarioId: string;
   brandId: string;
   familyId?: string;
@@ -132,31 +133,32 @@ export type ProviderComparisonFilters = {
 export function filterProviderComparisonRows(
   rows: ProviderCostComparisonRowView[], filters: ProviderComparisonFilters,
 ): ProviderCostComparisonRowView[] {
-  const query = filters.query.trim().toLowerCase();
+  const search = (value:string)=>value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+  const words = search(filters.query).split(/\s+/).filter(Boolean);
   return rows.filter((row) =>
     (filters.brandId === 'all' || (row.familyId ?? row.brandId) === filters.brandId) &&
     (filters.executionProvider === 'all' || row.executionProvider === filters.executionProvider) &&
     (filters.mediaType === 'all' || row.mediaType === filters.mediaType) &&
-    (!query || [row.engineId, row.mode, row.resolution, row.scenarioId]
-      .some((value) => value.toLowerCase().includes(query))));
+    (!words.length || words.every(word=>search([row.engineId,row.mode,row.resolution,row.scenarioId,
+      row.engineLabel,row.executionProvider,formatProviderComparisonScenario(row)].join(' ')).includes(word))));
 }
 
 export function formatProviderComparisonScenario(row: ProviderCostComparisonRowView): string {
   const modeLabels: Record<string, string> = {
-    t2v: 'Text to video', i2v: 'Image to video', v2v: 'Video to video', a2v: 'Audio to video',
-    ref2v: 'Reference to video', t2i: 'Text to image', i2i: 'Image to image',
+    t2v: 'Texte vers vidéo', i2v: 'Image vers vidéo', v2v: 'Vidéo vers vidéo', a2v: 'Audio vers vidéo',
+    ref2v: 'Référence vers vidéo', t2i: 'Texte vers image', i2i: 'Image vers image',
   };
   return [
-    row.step === 'draft' ? 'Draft' : row.step === 'final' ? 'Final' : null,
+    row.step === 'draft' ? 'Brouillon' : row.step === 'final' ? 'Final' : null,
     modeLabels[row.mode] ?? row.mode.toUpperCase(),
     row.mediaType === 'image' && row.outputQuantity != null
       ? `${row.outputQuantity} ${row.outputQuantity === 1 ? 'image' : 'images'}`
       : row.durationSec != null ? `${row.durationSec} s` : null,
     row.resolution,
     row.aspectRatio,
-    (row.inputVideoDurationSec ?? 0) > 0 ? `${row.inputVideoDurationSec} s input`
-      : row.billingInputType === 'video_input' ? 'video input' : null,
-    row.audio === true ? 'with audio' : row.audio === false ? 'silent' : null,
+    (row.inputVideoDurationSec ?? 0) > 0 ? `${row.inputVideoDurationSec} s en entrée`
+      : row.billingInputType === 'video_input' ? 'vidéo en entrée' : null,
+    row.audio === true ? 'avec audio' : row.audio === false ? 'sans audio' : null,
   ].filter(Boolean).join(' · ');
 }
 
@@ -284,7 +286,7 @@ export function pricingPolicyProposalSelectorKey(proposal: PricingPolicyProposal
 }
 
 export function formatPricingSelector(selector: PricingPolicySelector): string {
-  return [selector.engineId ?? 'All engines', selector.mode ?? 'All modes', selector.resolution ?? 'All resolutions'].join(' · ');
+  return [selector.engineId ?? 'Tous les modèles', selector.mode ?? 'Tous les modes', selector.resolution ?? 'Toutes les résolutions'].join(' · ');
 }
 
 export function formatUsdCents(cents: number): string {
@@ -297,7 +299,7 @@ export function formatPercentRatio(value: number): string {
 
 export function formatAdminTimestamp(value: string): string {
   const timestamp = new Date(value);
-  return Number.isNaN(timestamp.getTime()) ? value : timestamp.toLocaleString('en-US');
+  return Number.isNaN(timestamp.getTime()) ? value : timestamp.toLocaleString('fr-FR');
 }
 
 function ratioToPercentInput(value: number): string {

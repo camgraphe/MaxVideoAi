@@ -1,144 +1,79 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import clsx from 'clsx';
-import { LayoutDashboard, Users, Receipt, ListVideo, FolderOpen, Settings, ExternalLink, X } from 'lucide-react';
-import type { AdminNavGroup } from '@/lib/admin/navigation';
-import { ADMIN_EXTERNAL_LINKS, findAdminNavMatch, isAdminNavMatch } from '@/lib/admin/navigation';
-
-const icons = {
-  overview: LayoutDashboard,
-  users: Users,
-  transactions: Receipt,
-  generations: ListVideo,
-  content: FolderOpen,
-  settings: Settings,
-};
+import { ArrowUpRight, Contrast, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from 'lucide-react';
+import { ADMIN_ARCHIVE, findAdminNavMatch, type AdminNavGroup, type AdminNavItem } from '@/lib/admin/navigation';
+import { useAccessibleModal } from '@/components/ui/useAccessibleModal';
+import { AdminToolIcon } from './AdminToolIcon';
+import { updateAdminPreferences, useAdminPreferences } from './admin-preferences.client';
 
 type SidebarNavProps = {
   groups: AdminNavGroup[];
   mobileOpen: boolean;
   onMobileClose: () => void;
+  onSearch: () => void;
 };
 
-export function SidebarNav({ groups, mobileOpen, onMobileClose }: SidebarNavProps) {
-  const navigation = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const previousFocus = document.activeElement as HTMLElement | null;
-    const panel = navigation.current;
-    const focusable = () =>
-      Array.from(panel?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? []).filter(
-        (element) => element.getClientRects().length > 0
-      );
-    focusable()[0]?.focus();
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onMobileClose();
-      }
-      if (event.key !== 'Tab') return;
-      const nodes = focusable();
-      const first = nodes[0];
-      const last = nodes[nodes.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      }
-      if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
-    }
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      previousFocus?.focus();
-    };
-  }, [mobileOpen, onMobileClose]);
-  const pathname = usePathname();
-  const match = findAdminNavMatch(pathname, groups);
-  function renderGroup(group: AdminNavGroup) {
-    const active = match?.group.id === group.id;
-    const Icon = icons[group.id as keyof typeof icons] ?? FolderOpen;
-    return (
-      <div key={group.id}>
-        <Link
-          href={group.items[0].href}
-          prefetch={false}
-          onClick={onMobileClose}
-          aria-current={active && group.items.length === 1 ? 'page' : undefined}
-          className={clsx(
-            'flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors',
-            active ? 'bg-brand/10 text-brand' : 'text-text-secondary hover:bg-surface-2 hover:text-text-primary'
-          )}
-        >
-          <Icon size={18} aria-hidden="true" />
-          <span>{group.label}</span>
+const themes = [
+  { id: 'contrast', label: 'Contraste', Icon: Contrast },
+  { id: 'light', label: 'Clair', Icon: Sun },
+  { id: 'dark', label: 'Nuit', Icon: Moon },
+] as const;
+
+export function SidebarNav({ groups, mobileOpen, onMobileClose, onSearch }: SidebarNavProps) {
+  const { theme, collapsed, pinned } = useAdminPreferences();
+  const { dialogRef, onDialogKeyDown } = useAccessibleModal<HTMLElement>({ onClose: onMobileClose, enabled: mobileOpen });
+  const match = findAdminNavMatch(usePathname(), groups);
+  const available = [...groups.flatMap(group => group.items), ADMIN_ARCHIVE];
+  const favorites = available.filter(item => pinned.includes(item.id));
+  const owner = match?.item.parent ?? match?.item.id;
+  const active = pinned.includes(match?.item.id ?? '') ? match?.item.id : match?.group.secondary || !owner ? 'settings' : owner;
+  const render = (item: AdminNavItem) => (
+    <Link key={item.id} href={item.href} title={item.label} aria-label={item.label}
+      prefetch={false} onClick={onMobileClose} aria-current={active === item.id ? 'page' : undefined}>
+      <AdminToolIcon name={item.icon}/><span>{item.label}</span>
+    </Link>
+  );
+
+  return <>
+    {mobileOpen ? <button className="ad-backdrop" tabIndex={-1} aria-label="Fermer le menu" onClick={onMobileClose}/> : null}
+    <aside ref={dialogRef} aria-label="Navigation admin" className="ad-rail" data-open={mobileOpen || undefined}
+      role={mobileOpen ? 'dialog' : undefined} aria-modal={mobileOpen || undefined}
+      onKeyDown={mobileOpen ? onDialogKeyDown : undefined}>
+      <div className="ad-brand">
+        <Link prefetch={false} href="/admin" onClick={onMobileClose} aria-label="MaxVideoAI · Administration">
+          <Image unoptimized src="/assets/branding/logo-mark.svg" width={26} height={26} alt=""/><span>MaxVideoAI</span>
         </Link>
-        {active && group.items.length > 1 && !group.secondary ? (
-          <ul className="mb-3 ml-5 mt-1 border-l border-border pl-3">
-            {group.items.map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={item.href}
-                  prefetch={false}
-                  onClick={onMobileClose}
-                  aria-current={isAdminNavMatch(pathname, item.href) ? 'page' : undefined}
-                  className={clsx(
-                    'block rounded-md px-3 py-2 text-[13px] hover:bg-surface-2',
-                    isAdminNavMatch(pathname, item.href) ? 'font-semibold text-brand' : 'text-text-secondary'
-                  )}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-    );
-  }
-  return (
-    <aside
-      ref={navigation}
-      aria-label="Admin navigation"
-      className={clsx(
-        'fixed inset-y-0 left-0 z-40 flex w-56 shrink-0 flex-col border-r border-border bg-[#f8f9fc] transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0',
-        mobileOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full max-md:invisible'
-      )}
-    >
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-5">
-        <Link href="/admin" className="text-base font-semibold tracking-tight text-text-primary">
-          MaxVideoAI
-          <span className="ml-2 rounded border border-border px-1.5 py-0.5 text-[10px] font-medium text-text-secondary">
-            ADMIN
-          </span>
-        </Link>
-        <button type="button" onClick={onMobileClose} aria-label="Close navigation" className="rounded p-2 md:hidden">
-          <X size={18} />
+        <button type="button" className="ad-collapse" onClick={() => updateAdminPreferences({ collapsed: !collapsed })}
+          title={collapsed ? 'Déplier le menu' : 'Réduire le menu'} aria-label={collapsed ? 'Déplier le menu' : 'Réduire le menu'}>
+          {collapsed ? <PanelLeftOpen size={16}/> : <PanelLeftClose size={16}/>}
         </button>
+        <button className="ad-dismiss" type="button" data-modal-initial-focus="true" onClick={onMobileClose} aria-label="Fermer la navigation"><X size={20}/></button>
       </div>
-      <nav aria-label="Workspace" className="flex-1 space-y-1 overflow-y-auto p-3 pt-6">
-        {groups.filter((g) => !g.secondary).map(renderGroup)}
+      <button type="button" className="ad-open-search" aria-label="Rechercher dans l’admin" title="Rechercher (⌘ K)" onClick={onSearch}>
+        <Search size={15}/><span>Rechercher</span><kbd>⌘ K</kbd>
+      </button>
+      <nav className="ad-navigation" aria-label="Espaces de travail">
+        {groups.filter(group => !group.secondary).map(group => <section key={group.id}>
+          <h2>{group.label}</h2>
+          {group.items.filter(item => !item.parent).map(render)}
+        </section>)}
+        {favorites.length ? <section><h2>Favoris</h2>{favorites.map(render)}</section> : null}
+        <section className="ad-tools-link">{render(available.find(item => item.id === 'settings')!)}</section>
       </nav>
-      <div className="space-y-1 border-t border-border p-3">
-        {groups.filter((g) => g.secondary).map(renderGroup)}
-        {ADMIN_EXTERNAL_LINKS.map((link) => (
-          <a
-            key={link.href}
-            href={link.href}
-            target="_blank"
-            rel="noreferrer"
-            className="flex h-10 items-center justify-between rounded-md px-3 text-sm text-text-secondary hover:bg-surface-2"
-          >
-            {link.label}
-            <ExternalLink size={14} aria-hidden="true" />
-          </a>
-        ))}
+      <div className="ad-rail-foot">
+        <div className="ad-themes" role="group" aria-label="Apparence de l’admin">
+          {themes.map(({ id, label, Icon }) => <button key={id} type="button" title={label} aria-label={label} aria-pressed={id === theme}
+            onClick={() => updateAdminPreferences({ theme: id })}>
+            <Icon size={14}/>{id === theme ? <span>{label}</span> : null}
+          </button>)}
+        </div>
+        <a href="/" className="ad-visit" target="_blank" rel="noreferrer" aria-label="Ouvrir MaxVideoAI" title="Ouvrir le site">
+          <ArrowUpRight size={16}/><span>Voir le site</span>
+        </a>
       </div>
     </aside>
-  );
+  </>;
 }

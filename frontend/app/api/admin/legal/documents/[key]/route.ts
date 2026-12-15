@@ -1,82 +1,48 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { requireAdmin } from '@/server/admin';
-import { isLegalDocumentKey, listLegalDocuments } from '@/lib/legal';
-import { query } from '@/lib/db';
+import { isLegalDocumentKey } from '@/lib/legal';
+import { safeDocumentUrl } from '@/lib/admin/legal-document';
+import { updateLegalRecord } from '@/server/admin-legal';
+import { logAdminAction } from '@/server/admin-audit';
 
 export const runtime = 'nodejs';
+const date = z.string().refine(value => Number.isFinite(Date.parse(value)));
+const edit = z.object({
+  version: z.string().trim().min(1).max(160),
+  title: z.string().trim().min(1).max(500).optional(),
+  url: z.string().trim().max(2048).refine(safeDocumentUrl).optional(),
+  publishedAt: date.nullable().optional(),
+  previous: z.object({title:z.string(),version:z.string(),url:z.string(),publishedAt:date.nullable()}).optional(),
+});
 
-type UpdateBody = {
-  version?: string;
-  title?: string;
-  url?: string;
-  publishedAt?: string | null;
-};
-
-export async function POST(req: NextRequest, props: { params: Promise<{ key: string }> }) {
-  const params = await props.params;
+export async function POST(req: NextRequest, props: {params:Promise<{key:string}>}) {
+  let actor;
   try {
-    await requireAdmin(req);
+    actor = await requireAdmin(req);
   } catch (response) {
     if (response instanceof Response) return response;
-    return NextResponse.json({ ok: false, error: 'Forbidden' }, { status: 403 });
+    return NextResponse.json({ok:false,error:'Forbidden'}, {status:403});
   }
-
-  const key = params.key;
-  if (!isLegalDocumentKey(key)) {
-    return NextResponse.json({ ok: false, error: 'Invalid document key' }, { status: 400 });
+  const {key} = await props.params;
+  const parsed = edit.safeParse(await req.json().catch(() => null));
+  if (!isLegalDocumentKey(key) || !parsed.success) {
+    return NextResponse.json({ok:false,error:'Vérifiez la version, le titre, le lien et la date.'}, {status:400});
   }
-
-  let body: UpdateBody;
+  const value = parsed.data;
   try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ ok: false, error: 'Invalid JSON payload' }, { status: 400 });
-  }
-
-  const version = (body.version ?? '').trim();
-  if (!version) {
-    return NextResponse.json({ ok: false, error: 'version is required' }, { status: 400 });
-  }
-
-  const title = body.title?.trim();
-  const url = body.url?.trim();
-  const publishedAt = body.publishedAt ? new Date(body.publishedAt) : new Date();
-  if (Number.isNaN(publishedAt.getTime())) {
-    return NextResponse.json({ ok: false, error: 'Invalid publishedAt value' }, { status: 400 });
-  }
-
-  try {
-    await query(
-      `UPDATE legal_documents
-       SET version = $2,
-           title = COALESCE($3, title),
-           url = COALESCE($4, url),
-           published_at = $5
-       WHERE key = $1`,
-      [key, version, title ?? null, url ?? null, publishedAt]
-    );
-
-    const documents = await listLegalDocuments();
-    const updated = documents.find((doc) => doc.key === key);
-
-    return NextResponse.json({
-      ok: true,
-      document: updated
-        ? {
-            key: updated.key,
-            version: updated.version,
-            title: updated.title,
-            url: updated.url,
-            publishedAt: updated.publishedAt ? updated.publishedAt.toISOString() : null,
-          }
-        : null,
+    const document = await updateLegalRecord({...value, key, publishedAt:value.publishedAt ? new Date(value.publishedAt) : new Date()});
+    if (!document) return NextResponse.json({
+      ok:false,error:'Le registre a changé ou cette fiche est indisponible. Rechargez les documents avant de réessayer.',
+    }, {status:409});
+    await logAdminAction({
+      adminId:actor,action:'LEGAL_DOCUMENT_UPDATE',route:'/api/admin/legal/documents/'+key,
+      metadata:{document:key,version:document.version,publishedAt:document.publishedAt},
     });
+    return NextResponse.json({ok:true, document});
   } catch (error) {
     console.error('[admin-legal] update failed', error);
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : 'Failed to update legal document' },
-      { status: 500 }
-    );
+    return NextResponse.json({ok:false,error:'Mise à jour impossible. Votre saisie est conservée.'}, {status:500});
   }
 }

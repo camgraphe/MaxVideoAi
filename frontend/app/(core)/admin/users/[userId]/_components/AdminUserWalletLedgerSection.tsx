@@ -1,74 +1,43 @@
-import { AdminEmptyState } from '@/components/admin-system/feedback/AdminEmptyState';
-import { AdminSection } from '@/components/admin-system/shell/AdminSection';
-import { AdminSectionMeta } from '@/components/admin-system/shell/AdminSectionMeta';
+import Link from 'next/link';
 import { AdminDataTable } from '@/components/admin-system/surfaces/AdminDataTable';
-import type { AdminUserTopup, AdminUserWallet } from '../_lib/admin-user-detail-types';
-import { formatCurrency, formatDateTime } from '../_lib/admin-user-detail-format';
+import { ReportRows } from '@/components/admin/reports/ReportSummary';
+import { formatMoney } from '@/components/admin/transactions/presentation';
+import { formatCurrency,formatDateTime,truncateId } from '../_lib/admin-user-detail-format';
+import type { AdminUserTopup,AdminUserWallet } from '../_lib/admin-user-detail-types';
 
-export function AdminUserWalletLedgerSection({
-  wallet,
-  topups,
-  lifetimeTopupsUsd,
-  lifetimeChargesUsd,
-  lifetimeCreditReversalsUsd,
-  lifetimeRefundsUsd,
-  lifetimeNetSpendUsd,
-}: {
-  wallet: AdminUserWallet | null;
-  topups: AdminUserTopup[];
-  lifetimeTopupsUsd: number;
-  lifetimeChargesUsd: number;
-  lifetimeCreditReversalsUsd: number;
-  lifetimeRefundsUsd: number;
-  lifetimeNetSpendUsd: number;
+export function AdminUserWalletLedgerSection({wallet,topups,userId}:{
+  wallet:AdminUserWallet|null;topups:AdminUserTopup[]|null;userId:string;
 }) {
-  return (
-    <AdminSection
-      title="Wallet Ledger"
-      description="Wallet top-ups, charges and refunds."
-      action={
-        wallet ? (
-          <AdminSectionMeta
-            title={formatCurrency(lifetimeTopupsUsd)}
-            lines={[
-              `Gross charges ${formatCurrency(lifetimeChargesUsd)}`,
-              ...(lifetimeCreditReversalsUsd > 0
-                ? [`Payment credit reversals ${formatCurrency(lifetimeCreditReversalsUsd)}`]
-                : []),
-              `Refunds ${formatCurrency(lifetimeRefundsUsd)}`,
-              `Net render spend ${formatCurrency(lifetimeNetSpendUsd)}`,
-              `${topups.length} recent top-ups`,
-            ]}
-          />
-        ) : undefined
-      }
-    >
-      {topups.length ? (
-        <AdminDataTable>
-          <thead className="bg-surface">
-            <tr className="text-xs text-text-secondary">
-              <th className="px-4 py-3 font-semibold">Date</th>
-              <th className="px-4 py-3 font-semibold">Amount</th>
-              <th className="px-4 py-3 font-semibold">Description</th>
-              <th className="px-4 py-3 font-semibold">Stripe ref</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-hairline bg-bg/30">
-            {topups.map((topup) => (
-              <tr key={topup.id} className="text-text-secondary">
-                <td className="px-4 py-3 text-xs">{formatDateTime(topup.createdAt)}</td>
-                <td className="px-4 py-3 font-medium text-text-primary">
-                  {formatCurrency(topup.amountUsd)} {topup.currency}
-                </td>
-                <td className="px-4 py-3">{topup.description ?? '—'}</td>
-                <td className="px-4 py-3 font-mono text-xs">{topup.stripePaymentIntentId ?? topup.stripeChargeId ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </AdminDataTable>
-      ) : (
-        <AdminEmptyState>No top-ups recorded yet.</AdminEmptyState>
-      )}
-    </AdminSection>
-  );
+  const stats=wallet?.stats,card=wallet?.cardStats;
+  const usd=(cents:number|undefined)=>formatCurrency((cents??0)/100);
+  return <>
+    {stats && card && <div className="ar-two">
+      <ReportRows title="Portefeuille · USD" rows={[
+        ['Recharges',usd(stats.topup)],['Débits',usd(stats.charge)],['Remboursements',usd(stats.refund)],
+        ['Reprises de crédit',usd(stats.credit_reversal)],['Dépenses nettes',usd((stats.charge??0)-(stats.refund??0))],
+      ]} description="Le solde tient compte des reprises de crédit. Les dépenses nettes les excluent."/>
+      <ReportRows title="Paiements directs · USD" rows={[
+        ['Débits',usd(card.charge)],['Remboursements',usd(card.refund)],['Dépenses nettes',usd((card.charge??0)-(card.refund??0))],
+      ]} description="Paiements par carte qui ne passent pas par le portefeuille."/>
+    </div>}
+    <div className="ar-line"><h2>Dernières recharges</h2>
+      <Link prefetch={false} className="text-sm" href={'/admin/transactions?period=all&q='+encodeURIComponent(userId)}>Toutes les transactions ↗</Link>
+    </div>
+    {!topups?<p className="ar-alert">Historique des recharges indisponible.</p>:!topups.length?
+      <p className="ar-empty">Aucune recharge enregistrée.</p>:
+      <AdminDataTable viewportClassName="ad-grid max-h-96">
+        <thead><tr>{['Reçu','Date · Madrid','Libellé','Référence Stripe','Montant'].map(label=>
+          <th key={label} scope="col" className={label==='Montant'?'ad-num':undefined}>{label}</th>)}</tr></thead>
+        <tbody>{topups.map(t=>{
+          const ref=t.stripePaymentIntentId??t.stripeChargeId;
+          return <tr key={t.id}>
+            <td><Link prefetch={false} href={'/admin/transactions?receipt='+t.id}>#{t.id} ↗</Link></td>
+            <td>{formatDateTime(t.createdAt)}</td>
+            <td><span className="ad-clip max-w-64" title={t.description??undefined}>{t.description??'—'}</span></td>
+            <td title={ref??undefined}>{ref?truncateId(ref):'—'}</td>
+            <td className="ad-num">{formatMoney(t.amountCents,t.currency)}</td>
+          </tr>;
+        })}</tbody>
+      </AdminDataTable>}
+  </>;
 }

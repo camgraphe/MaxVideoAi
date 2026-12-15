@@ -5,6 +5,9 @@ export type PlaylistOption = {
   name: string;
   slug: string;
   usageTargets?: string[];
+  path?: string | null;
+  surface?: 'image' | 'audio' | 'video';
+  supportsCuration?: boolean;
 };
 
 export type PlaylistTag = {
@@ -13,7 +16,7 @@ export type PlaylistTag = {
 };
 
 export type PublicationState = 'published' | 'private' | 'legacy-mismatch';
-export type ModerationBucket = 'not-published' | 'published' | 'all';
+export type ModerationBucket = import('@/lib/admin/moderation-filters').ModerationBucket;
 export type ModerationSurface = AdminModerationSurface;
 export type ModerationViewMode = 'wall' | 'table';
 
@@ -30,14 +33,19 @@ export type ModerationVideo = {
   thumbUrl?: string;
   videoUrl?: string;
   originalUrl?: string;
+  audioUrl?: string;
+  media?: import('@/lib/admin/moderation-media').ReviewMedia[];
   canPublish?: boolean;
+  starterCompatible?: boolean;
   aspectRatio?: string;
   createdAt: string;
   visibility: 'public' | 'private';
   indexable: boolean;
   featured?: boolean;
   assignedPlaylists?: PlaylistTag[];
+  /** A record in the admin inventory, including drafts. This is not an indexing status. */
   seoWatch: boolean;
+  seoAction?: 'restore' | 'check';
   publicationState: PublicationState;
   isPublishedOnSite: boolean;
   hasLegacyMismatch: boolean;

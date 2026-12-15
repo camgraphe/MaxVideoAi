@@ -1,131 +1,80 @@
-import { Activity, History, LogIn, ShieldAlert, UserRound } from 'lucide-react';
 import type { AdminAuditLog } from '@/server/admin-audit';
-import type { AdminMetricItem } from '@/components/admin-system/surfaces/AdminMetricGrid';
 
 export type SearchParamValue = string | string[] | undefined;
-
-export type AuditFilters = {
-  action: string;
-  adminId: string;
-  targetUserId: string;
-};
+export type AuditFilters = Record<'action' | 'adminId' | 'targetUserId' | 'from' | 'to' | 'q' | 'cursor', string>;
 
 export const ACTION_OPTIONS = [
-  { value: '', label: 'All actions' },
-  { value: 'IMPERSONATE_START', label: 'Impersonate start' },
-  { value: 'IMPERSONATE_STOP', label: 'Impersonate stop' },
-  { value: 'FORCE_RESYNC_JOB', label: 'Force resync' },
-  { value: 'SERVICE_NOTICE_UPDATE', label: 'Service notice' },
-  { value: 'THEME_TOKENS_UPDATE', label: 'Theme update' },
-  { value: 'THEME_TOKENS_RESET', label: 'Theme reset' },
-  { value: 'HOMEPAGE_SECTION_CREATE', label: 'Homepage create' },
-  { value: 'HOMEPAGE_SECTION_UPDATE', label: 'Homepage update' },
-  { value: 'HOMEPAGE_SECTION_DELETE', label: 'Homepage delete' },
+  { value: '', label: 'Toutes les actions' },
+  { value: 'IMPERSONATE_START', label: 'Accès au compte' },
+  { value: 'IMPERSONATE_STOP', label: 'Fin de l’accès' },
+  { value: 'FORCE_RESYNC_JOB', label: 'Resynchronisation' },
+  { value: 'mcp_trial_manual_release', label: 'Essai MCP libéré' },
+  { value: 'checkout_session_expired', label: 'Paiement clôturé' },
+  { value: 'video_thumbnail_update', label: 'Vignette modifiée' },
+  { value: 'SERVICE_NOTICE_UPDATE', label: 'Message de service' },
+  { value: 'LEGAL_DOCUMENT_UPDATE', label: 'Document modifié' },
+  { value: 'INFRA_COST_ALERT', label: 'Alerte de coût' },
+  { value: 'THEME_TOKENS_UPDATE', label: 'Thème modifié' },
+  { value: 'THEME_TOKENS_RESET', label: 'Thème réinitialisé' },
+  { value: 'HOMEPAGE_SECTION_CREATE', label: 'Section ajoutée' },
+  { value: 'HOMEPAGE_SECTION_UPDATE', label: 'Section modifiée' },
+  { value: 'HOMEPAGE_SECTION_DELETE', label: 'Section supprimée' },
 ];
 
-const numberFormatter = new Intl.NumberFormat('en-US');
-const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
-
-export function normalizeFilters(params: { action?: SearchParamValue; adminId?: SearchParamValue; targetUserId?: SearchParamValue } | undefined): AuditFilters {
-  const coerce = (value: SearchParamValue) => {
-    const raw = Array.isArray(value) ? value[0] : value;
-    return raw?.trim().length ? raw.trim() : '';
+export function normalizeFilters(params?: Record<string, SearchParamValue>): AuditFilters {
+  const value = (name: string, max = 160) => {
+    const raw = params?.[name];
+    return (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, max) ?? '';
   };
-
   return {
-    action: coerce(params?.action),
-    adminId: coerce(params?.adminId),
-    targetUserId: coerce(params?.targetUserId),
+    q: value('q'), action: value('action'), adminId: value('adminId'), targetUserId: value('targetUserId'),
+    from: value('from'), to: value('to'), cursor: value('cursor', 512),
   };
+}
+
+export function validDates({from, to}: AuditFilters) {
+  return [from, to].every(day => !day || (/^[1-9]\d{3}-\d\d-\d\d$/.test(day)
+    && Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day))
+    && (!from || !to || from <= to);
 }
 
 export function buildAuditHref(filters: AuditFilters, overrides: Partial<AuditFilters>) {
-  const next = {
-    action: filters.action,
-    adminId: filters.adminId,
-    targetUserId: filters.targetUserId,
-    ...overrides,
-  };
-
   const params = new URLSearchParams();
-  if (next.action) params.set('action', next.action);
-  if (next.adminId) params.set('adminId', next.adminId);
-  if (next.targetUserId) params.set('targetUserId', next.targetUserId);
-
-  const query = params.toString();
-  return query ? `/admin/audit?${query}` : '/admin/audit';
+  for (const [key, value] of Object.entries({ ...filters, cursor: '', ...overrides })) {
+    if (value) params.set(key, value);
+  }
+  return '/admin/audit' + (params.size ? '?' + params : '');
 }
 
-export function buildAuditMetrics(logs: AdminAuditLog[]): AdminMetricItem[] {
-  const uniqueAdmins = new Set(logs.map((log) => log.adminId)).size;
-  const uniqueTargets = new Set(logs.map((log) => log.targetUserId).filter((value): value is string => Boolean(value))).size;
-  const impersonationStarts = logs.filter((log) => log.action === 'IMPERSONATE_START').length;
-  const impersonationStops = logs.filter((log) => log.action === 'IMPERSONATE_STOP').length;
-  const resyncs = logs.filter((log) => log.action === 'FORCE_RESYNC_JOB').length;
-
+export function buildAuditMetrics(logs: AdminAuditLog[]) {
+  const count = (action: string) => formatNumber(logs.filter(log => log.action === action).length);
   return [
-    { label: 'Loaded', value: formatNumber(logs.length), helper: 'Current audit slice', icon: History },
-    {
-      label: 'Unique admins',
-      value: formatNumber(uniqueAdmins),
-      helper: 'Actors represented in the current scope',
-      icon: UserRound,
-    },
-    {
-      label: 'Unique targets',
-      value: formatNumber(uniqueTargets),
-      helper: 'Members touched by the selected events',
-      icon: ShieldAlert,
-    },
-    {
-      label: 'Impersonation',
-      value: formatNumber(impersonationStarts),
-      helper: `${formatNumber(impersonationStops)} stop events recorded`,
-      tone: impersonationStarts > 0 ? 'info' : 'default',
-      icon: LogIn,
-    },
-    {
-      label: 'Job resync',
-      value: formatNumber(resyncs),
-      helper: 'Manual provider relinks from admin',
-      tone: resyncs > 0 ? 'warning' : 'default',
-      icon: Activity,
-    },
+    ['Actions', formatNumber(logs.length)],
+    ['Admins', formatNumber(new Set(logs.map(log => log.adminId)).size)],
+    ['Comptes', formatNumber(new Set(logs.map(log => log.targetUserId).filter(Boolean)).size)],
+    ['Accès ouverts / fermés', count('IMPERSONATE_START') + ' / ' + count('IMPERSONATE_STOP')],
+    ['Resynchronisations', count('FORCE_RESYNC_JOB')],
   ];
 }
 
-export function describeActiveFilters(filters: AuditFilters) {
-  return [
-    filters.action ? `Action ${formatActionLabel(filters.action)}` : null,
-    filters.adminId ? `Admin ${truncateId(filters.adminId)}` : null,
-    filters.targetUserId ? `Target ${truncateId(filters.targetUserId)}` : null,
-  ].filter((value): value is string => Boolean(value));
+export function describeActiveFilters({action, adminId, targetUserId, q, from, to}: AuditFilters) {
+  return [action && formatActionLabel(action), adminId, targetUserId, q, from, to].filter(Boolean);
 }
+
+const formatter = new Intl.DateTimeFormat('fr-FR', {
+  timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit',
+});
 
 export function formatNumber(value: number) {
-  return numberFormatter.format(value);
+  return value.toLocaleString('fr-FR');
 }
-
 export function formatDateTime(value: string) {
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return value;
-  }
-  return dateTimeFormatter.format(parsed);
+  return Number.isFinite(Date.parse(value)) ? formatter.format(new Date(value)) : '—';
 }
-
 export function formatActionLabel(value: string) {
-  return value
-    .toLowerCase()
-    .split('_')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ');
+  return ACTION_OPTIONS.find(item => item.value === value)?.label ?? value.replaceAll('_', ' ');
 }
-
 export function truncateId(value: string) {
-  if (value.length <= 16) return value;
-  return `${value.slice(0, 8)}…${value.slice(-6)}`;
+  return value.length > 16 ? value.slice(0,8) + '…' + value.slice(-6) : value;
 }

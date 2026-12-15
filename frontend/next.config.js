@@ -108,6 +108,15 @@ const nextConfig = {
   compress: true,
   trailingSlash: false,
   transpilePackages: ['@maxvideoai/pricing'],
+  webpack(config, { dev, nextRuntime }) {
+    // The Node compiler runs once per build in its own worker. Persisting its
+    // large module graph adds a serialization peak on the 8 GB build machine.
+    // Keep the normal incremental caches for development, Edge and the client.
+    if (!dev && nextRuntime === 'nodejs' && config.cache?.type === 'filesystem') {
+      config.cache = { type: 'memory' };
+    }
+    return config;
+  },
   experimental: {
     // next-intl's Webpack hook disables Next's automatic build worker.
     // Keep compilation in a worker as a build-memory mitigation.

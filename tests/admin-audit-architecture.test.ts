@@ -18,7 +18,7 @@ test('admin audit page stays a server route orchestrator', () => {
   const pageLines = pageSource.split('\n').length;
 
   assert.match(pageSource, /requireAdmin/);
-  assert.match(pageSource, /fetchAdminAuditLogs/);
+  assert.match(pageSource, /fetchAdminAuditLogsPage/);
   assert.match(pageSource, /normalizeFilters/);
   assert.match(pageSource, /AdminAuditView/);
   assert.match(pageSource, /export const dynamic = 'force-dynamic'/);
@@ -38,7 +38,7 @@ test('admin audit modules own view, table, filter, and helper contracts', () => 
 
   assert.match(viewSource, /export function AdminAuditView/);
   assert.match(viewSource, /export function AdminAuditDatabaseNotice/);
-  assert.match(viewSource, /AuditActionRail/);
+  assert.match(filtersSource, /AuditActionRail/);
   assert.match(viewSource, /AuditFiltersForm/);
   assert.match(viewSource, /AuditTable/);
 

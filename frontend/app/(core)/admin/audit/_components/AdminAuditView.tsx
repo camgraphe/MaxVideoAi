@@ -1,95 +1,47 @@
-import { AdminEmptyState } from '@/components/admin-system/feedback/AdminEmptyState';
-import { AdminNotice } from '@/components/admin-system/feedback/AdminNotice';
-import { AdminActionLink } from '@/components/admin-system/shell/AdminActionLink';
-import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
-import { AdminSection } from '@/components/admin-system/shell/AdminSection';
-import { AdminSectionMeta } from '@/components/admin-system/shell/AdminSectionMeta';
-import { AdminMetricGrid } from '@/components/admin-system/surfaces/AdminMetricGrid';
-import type { AdminAuditLog } from '@/server/admin-audit';
-import {
-  buildAuditMetrics,
-  describeActiveFilters,
-  type AuditFilters,
-} from '../_lib/admin-audit-helpers';
-import { AuditActionRail } from './AuditActionRail';
+import Link from 'next/link';
+import type { fetchAdminAuditLogsPage } from '@/server/admin-audit';
+import { AdminDensity } from '@/components/admin/AdminDensity.client';
+import { buildAuditHref, buildAuditMetrics, type AuditFilters } from '../_lib/admin-audit-helpers';
 import { AuditFiltersForm } from './AuditFiltersForm';
 import { AuditTable } from './AuditTable';
 
 export function AdminAuditDatabaseNotice() {
-  return (
-    <div className="flex flex-col gap-5">
-      <AdminPageHeader
-        eyebrow="Operations"
-        title="Audit trail"
-        description="Review sensitive admin actions. PostgreSQL access is required for the full history."
-      />
-      <AdminSection title="Audit Trail" description="Database access is required to load audit events.">
-        <AdminNotice tone="warning">
-          Database connection is not configured. Set <code className="font-mono text-xs">DATABASE_URL</code> to enable audit history.
-        </AdminNotice>
-      </AdminSection>
-    </div>
-  );
+  return <><header className="ad-heading"><h1>Journal</h1></header>
+    <p role="status">Le journal sera disponible une fois la base de données connectée.</p></>;
 }
 
-export function AdminAuditView({
-  filters,
-  logs,
-  serviceRoleMissing,
-}: {
+export function AdminAuditView({filters, page, serviceRoleMissing}: {
   filters: AuditFilters;
-  logs: AdminAuditLog[];
+  page: Awaited<ReturnType<typeof fetchAdminAuditLogsPage>> | null;
   serviceRoleMissing: boolean;
 }) {
-  const metrics = buildAuditMetrics(logs);
-  const filterCount = [filters.action, filters.adminId, filters.targetUserId].filter(Boolean).length;
-  const activeFilters = describeActiveFilters(filters);
-
-  return (
-    <div className="flex flex-col gap-5">
-      <AdminPageHeader
-        eyebrow="Operations"
-        title="Audit trail"
-        description="Investigate impersonation, resyncs and other sensitive actions. Share the filtered URL to preserve the scope."
-        actions={
-          <>
-            <AdminActionLink href="/admin/users">
-              Users
-            </AdminActionLink>
-            <AdminActionLink href="/admin/jobs">
-              Jobs
-            </AdminActionLink>
-          </>
-        }
-      />
-
-      <AdminSection title="Audit Overview" description="Review the loaded events before investigating a specific incident.">
-        <AdminMetricGrid items={metrics} columnsClassName="sm:grid-cols-2 xl:grid-cols-5" density="compact" />
-      </AdminSection>
-
-      <AdminSection
-        title="Audit Trail"
-        description="Filter by action or user ID, then open the related account or generation."
-        action={
-          <AdminSectionMeta
-            title={filterCount ? `${filterCount} active filter${filterCount > 1 ? 's' : ''}` : `${logs.length} events loaded`}
-            lines={[activeFilters.length ? activeFilters.join(' · ') : 'Latest sensitive events across admin surfaces.']}
-          />
-        }
-      >
-        <div className="space-y-4">
-          <AuditActionRail filters={filters} />
-          <AuditFiltersForm filters={filters} />
-
-          {serviceRoleMissing ? (
-            <AdminNotice tone="info">
-              Supabase service role key is missing. Actor and target columns therefore fall back to raw user IDs.
-            </AdminNotice>
-          ) : null}
-
-          {logs.length ? <AuditTable logs={logs} /> : <AdminEmptyState>No audit events match this scope.</AdminEmptyState>}
+  return <section className="ad-register al-log">
+    <header className="ad-heading">
+      <h1>Journal</h1>
+      <div className="ar-title-actions">
+        <Link className="ad-button" href="/admin/users">Comptes</Link>
+        <Link className="ad-button" href="/admin/jobs">Générations</Link>
+        <AdminDensity/>
+      </div>
+    </header>
+    <AuditFiltersForm filters={filters}/>
+    {!page ? <p className="ar-alert" role="alert">Vérifiez les dates et leur ordre.</p> : <>
+      {serviceRoleMissing && <p className="ar-note">Les adresses sont indisponibles. Les identifiants ouvrent les comptes.</p>}
+      {page.logs.length ? <>
+        <div className="ad-user-summary"><span>Sur cette page</span>
+          {buildAuditMetrics(page.logs).map(([label, value]) => <span key={label}>{label} <strong>{value}</strong></span>)}
         </div>
-      </AdminSection>
-    </div>
-  );
+        <AuditTable logs={page.logs} key={buildAuditHref(filters, { cursor: filters.cursor })} filters={filters}/>
+        <nav className="ad-pager" aria-label="Pages du journal">
+          <span>Heure de Madrid · 100 actions par page</span>
+          <div>
+            {page.previous && <Link prefetch={false} className="ad-button" href={buildAuditHref(filters, { cursor: page.previous })}>Plus récentes</Link>}
+            {page.next && <Link prefetch={false} className="ad-button" href={buildAuditHref(filters, { cursor: page.next })}>Plus anciennes</Link>}
+          </div>
+        </nav>
+      </> : <div className="ad-grid-empty">
+        <p>Aucune intervention trouvée.</p><Link href="/admin/audit">Revenir au journal complet</Link>
+      </div>}
+    </>}
+  </section>;
 }

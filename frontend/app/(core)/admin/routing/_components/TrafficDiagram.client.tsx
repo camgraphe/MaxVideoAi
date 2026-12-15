@@ -33,8 +33,8 @@ const familyColors: [RegExp, string][] = [
 ];
 const familyColor = (key: string) => familyColors.find(([pattern]) => pattern.test(key))?.[1] ?? '#aec9cb';
 const statusLabel: Record<MapTone, string> = {
-  idle: 'In map', candidate: 'In plan', active: 'Selected', success: 'Confirmed',
-  fallback: 'Fallback', failure: 'Failed', warning: 'Uncertain',
+  idle: 'Disponible', candidate: 'Éligible', active: 'Retenue', success: 'Confirmée',
+  fallback: 'Relais', failure: 'Échec', warning: 'Incertaine',
 };
 const panelHeight = 49;
 
@@ -57,14 +57,14 @@ function NodePanel({ node, x, y, width, engine, selected, onClick }: {
 }) {
   const tone = node.tone ?? 'idle';
   const Icon = engine ? Layers3 : Box;
-  const recorded = node.detail?.endsWith(' record') || node.detail?.endsWith(' records');
-  const state = node.stateLabel ?? (node.standby ? 'Standby' : recorded && tone === 'candidate' ? 'Recorded' : statusLabel[tone]);
+  const recorded = node.detail?.endsWith(' ligne') || node.detail?.endsWith(' lignes');
+  const state = node.stateLabel ?? (node.standby ? 'En veille' : recorded && tone === 'candidate' ? 'Relevée' : statusLabel[tone]);
   const value = node.detail && !node.standby ? node.detail : engine ? node.id : '';
   // Long labels can occur on historical engines. Preserve the complete label inside its panel.
   const textWidth = width - 36;
-  const fitLongLabel = node.label.length * 7.4 > textWidth;
+  const fitLongLabel = node.label.length * 8.2 > textWidth;
   return <g transform={`translate(${x} ${y})`} role="button" tabIndex={0}
-    aria-label={(engine ? 'Show engine ' : 'Inspect provider ') + node.label} aria-pressed={selected}
+    aria-label={(engine ? 'Afficher le modèle ' : 'Examiner le fournisseur ') + node.label} aria-pressed={selected}
     data-tone={tone} style={{'--family':familyColor(node.id)} as CSSProperties} className={s.panel}
     onClick={onClick} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}>
     <title>{[node.label, value, state].filter(Boolean).join(' · ')}</title>
@@ -76,7 +76,7 @@ function NodePanel({ node, x, y, width, engine, selected, onClick }: {
     <circle className={node.standby ? s.standby : s.light} cx="12" cy="35.5" r="2.9"/>
     <text className={s.state} x="21" y="39">{state}</text>
     {value && <text className={s.value} x={width-8} y="39" textAnchor="end"
-      textLength={value.length * 5.8 > width-80 ? width-80 : undefined} lengthAdjust="spacingAndGlyphs">{value}</text>}
+      textLength={value.length * 7.6 > width-109 ? width-109 : undefined} lengthAdjust="spacingAndGlyphs">{value}</text>}
   </g>;
 }
 
@@ -90,17 +90,17 @@ function Hub({ x, y, width, active, target, tone, dim }: {
     <rect className={s.stationFace} x={-half} y="-59" width={width} height="118" rx="7"/>
     <path className={s.stationCap} d={`M ${-half+7} -59 H ${half-7} Q ${half} -59 ${half} -52 V -37 H ${-half} V -52 Q ${-half} -59 ${-half+7} -59 Z`}/>
     <g transform={`translate(${-half+10} -55)`}><Route width="14" height="14" strokeWidth="2"/></g>
-    <text className={s.stationKicker} x={-half+31} y="-44">ROUTE CONTROL</text>
+    <text className={s.stationKicker} x={-half+31} y="-44">ROUTAGE VIDÉO</text>
     <g className={s.stationDots}>{[0,1,2].map(i=><circle key={i} cx={half-13-i*6} cy="-48" r="1.5"/>)}</g>
-    <text className={s.stationTitle} textAnchor="middle" y="-8">Purchase router</text>
+    <text className={s.stationTitle} textAnchor="middle" y="-8">Choix fournisseur</text>
     <path className={s.stationRule} d={`M ${-half+11} 4 h${width-22}`}/>
-    <text className={s.stationLabel} x={-half+11} y="23">ENGINE</text>
+    <text className={s.stationLabel} x={-half+11} y="23">MODÈLE</text>
     <text className={s.stationValue} x={half-11} y="23" textAnchor="end"
       textLength={(active?.label.length ?? 0) * 6 > width-76 ? width-76 : undefined}
       lengthAdjust="spacingAndGlyphs">{active?.label ?? '—'}</text>
-    <text className={s.stationLabel} x={-half+11} y="43">PROVIDER</text>
+    <text className={s.stationLabel} x={-half+11} y="43">FOURNISSEUR</text>
     <text className={s.stationValue} x={half-11} y="43" textAnchor="end"
-      textLength={(target?.label.length ?? 0) * 6 > width-76 ? width-76 : undefined}
+      textLength={(target?.label.length ?? 0) * 7.5 > width-108 ? width-108 : undefined}
       lengthAdjust="spacingAndGlyphs">{target?.label ?? '—'}</text>
   </g>;
 }
@@ -147,9 +147,9 @@ export function TrafficDiagram({ engines, providers, activeEngine, activeProvide
       handoff=`M ${previous.x+tileW/2} ${previous.y+panelHeight} V ${lane} H ${current.x+tileW/2} V ${current.y+panelHeight}`;
     }
   }
-  return <svg className={layout.svg+' '+s.board} viewBox={`0 0 ${w} ${h}`} aria-label="Routing network diagram" role="group">
+  return <svg className={layout.svg+' '+s.board} viewBox={`0 0 ${w} ${h}`} aria-label="Carte de routage vidéo" role="group">
     <defs>
-      <radialGradient id={glow}><stop offset="0%" stopColor="#d653a4" stopOpacity=".29"/><stop offset="100%" stopColor="#955198" stopOpacity="0"/></radialGradient>
+      <radialGradient id={glow}><stop offset="0%" stopColor="#60a2df" stopOpacity=".29"/><stop offset="100%" stopColor="#5881ab" stopOpacity="0"/></radialGradient>
       <linearGradient id={trail} x1="-30" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse">
         <stop stopColor="currentColor" stopOpacity="0"/><stop offset=".45" stopColor="currentColor" stopOpacity=".53"/><stop offset="1" stopColor="#f9ffff"/>
       </linearGradient>
@@ -157,7 +157,7 @@ export function TrafficDiagram({ engines, providers, activeEngine, activeProvide
     </defs>
     <rect width={w} height={h} fill={`url(#${grid})`} aria-hidden="true"/>
     {!compact && <g className={s.lanes} aria-hidden="true">
-      <text x={leftX} y="21">ENGINES</text><text x={hx} y="21" textAnchor="middle">DECISION</text><text x={rightX} y="21">PROVIDERS</text>
+      <text x={leftX} y="21">MODÈLES</text><text x={hx} y="21" textAnchor="middle">DÉCISION</text><text x={rightX} y="21">FOURNISSEURS</text>
       <path d={`M ${leftX+61} 17 h${tileW-61} M ${rightX+75} 17 h${tileW-75} M ${hx-139} 34 V ${h-10} M ${hx+139} 34 V ${h-10}`}/>
     </g>}
     {incoming.map(({node,path})=><Wire key={node.id+activityKey} path={path} tone={node.id===activeEngine?'active':'idle'} pulse={node.id===activeEngine&&animate} tail={trail}/>)}
@@ -168,7 +168,7 @@ export function TrafficDiagram({ engines, providers, activeEngine, activeProvide
       {incoming.map(({node,py})=><circle key={node.id} data-tone={node.id===activeEngine?'active':'idle'} className={s.port} cx={hx-hubW/2-6} cy={py} r="2.5"/>)}
       {outgoing.map(({node,py})=><circle key={node.id} data-tone={node.tone??'idle'} className={s.port} cx={hx+hubW/2+6} cy={py} r="2.5"/>)}
     </g>}
-    {compact && <text x="15" y="247" className={s.caption}>PROVIDERS</text>}
+    {compact && <text x="15" y="247" className={s.caption}>FOURNISSEURS</text>}
     {incoming.map(({node,x,y})=><NodePanel key={node.id} node={{...node,tone:node.id===activeEngine?'active':'idle'}} engine x={x} y={y} width={tileW} selected={node.id===activeEngine} onClick={()=>onEngine(node.id)}/>)}
     {outgoing.map(({node,x,y})=><NodePanel key={node.id} node={node} x={x} y={y} width={tileW} selected={focusedProvider===node.id} onClick={()=>onProvider(node.id)}/>)}
   </svg>;

@@ -1,16 +1,13 @@
-import { AdminNotice } from '@/components/admin-system/feedback/AdminNotice';
-import { AdminSection } from '@/components/admin-system/shell/AdminSection';
-import { AdminMetricGrid } from '@/components/admin-system/surfaces/AdminMetricGrid';
+import { ReportSummary } from '@/components/admin/reports/ReportSummary';
 import { loadSonioxDictationUsage } from '@/server/soniox-dictation-usage';
 
-const integer = new Intl.NumberFormat('en-US');
-const minutes = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
-
+const integer = new Intl.NumberFormat('fr-FR').format;
+const minutes = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format;
+const usd = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 }).format;
 const usageNotice = {
-  'not-configured': 'Set SONIOX_USAGE_API_KEY to enable usage reporting.',
-  'access-denied': 'Check that the Soniox usage key belongs to the dictation project and has Usage and limits enabled.',
-  unavailable: 'Soniox usage is temporarily unavailable. Try reloading this page.',
+  'not-configured':'La clé de consultation des statistiques Soniox n’est pas configurée.',
+  'access-denied':'La clé Soniox doit appartenir au projet de dictée et autoriser la consultation de l’utilisation et des limites.',
+  unavailable:'Statistiques Soniox temporairement indisponibles.',
 };
 
 export async function SonioxDictationUsagePanel() {
@@ -18,43 +15,16 @@ export async function SonioxDictationUsagePanel() {
     apiKey: process.env.SONIOX_USAGE_API_KEY,
     region: process.env.SONIOX_REGION,
   });
-
-  return (
-    <AdminSection
-      title="Soniox dictation"
-      description="Last 7 days · All accounts · Completed sessions since tracking began"
-    >
-      {usage.status === 'ready' ? (
-        <AdminMetricGrid
-          density="compact"
-          columnsClassName="sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5"
-          items={[
-            { label: 'Unique accounts', value: integer.format(usage.accounts) },
-            { label: 'Dictations', value: integer.format(usage.sessions) },
-            {
-              label: 'Audio minutes',
-              value: usage.audioMs > 0 && usage.audioMs < 6000 ? '<0.1' : minutes.format(usage.audioMs / 60000),
-            },
-            {
-              label: 'Tokens',
-              value: integer.format(usage.inputAudioTokens + usage.inputTextTokens + usage.outputTextTokens),
-              helper: [
-                integer.format(usage.inputAudioTokens) + ' audio in',
-                integer.format(usage.inputTextTokens) + ' text in',
-                integer.format(usage.outputTextTokens) + ' text out',
-              ].join(' · '),
-            },
-            {
-              label: 'Soniox cost',
-              value: usage.costUsd > 0 && usage.costUsd < 0.0001 ? '<$0.0001' : usd.format(usage.costUsd),
-            },
-          ]}
-        />
-      ) : (
-        <AdminNotice tone={usage.status === 'not-configured' ? 'default' : 'warning'}>
-          {usageNotice[usage.status]}
-        </AdminNotice>
-      )}
-    </AdminSection>
-  );
+  return <section id="soniox-usage">
+    <h2>Dictée Soniox</h2>
+    <p className="ar-note">Sessions terminées depuis le début du suivi, sur les sept derniers jours. Les filtres des autres rapports ne s’appliquent pas.</p>
+    {usage.status==='ready'?<ReportSummary items={[
+      {label:'Comptes distincts',value:integer(usage.accounts)},
+      {label:'Dictées',value:integer(usage.sessions),tone:'green'},
+      {label:'Minutes audio',value:usage.audioMs>0 && usage.audioMs<6000?'< 0,1':minutes(usage.audioMs/60000),tone:'purple'},
+      {label:'Jetons',value:integer(usage.inputAudioTokens+usage.inputTextTokens+usage.outputTextTokens),tone:'amber',
+        note:[integer(usage.inputAudioTokens)+' audio reçus',integer(usage.inputTextTokens)+' texte reçus',integer(usage.outputTextTokens)+' texte produits'].join(' · ')},
+      {label:'Coût Soniox',value:usage.costUsd>0 && usage.costUsd<0.0001?'< 0,0001 USD':usd(usage.costUsd)},
+    ]}/>:<p className="ar-empty" role="status">{usageNotice[usage.status]}</p>}
+  </section>;
 }

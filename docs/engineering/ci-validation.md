@@ -225,6 +225,17 @@ and CSS/route output parity checks because custom plugins can be incompatible
 with the worker. See [Next's memory guide](https://nextjs.org/docs/app/guides/memory-usage#webpack-build-worker)
 and the [Next 15.5.25 build source](https://github.com/vercel/next.js/blob/v15.5.25/packages/next/src/build/index.ts).
 
+The production Node compiler uses an in-memory Webpack cache for its single
+worker invocation. This avoids restoring and writing the server module graph.
+Development, client and Edge caches and the next-intl alias stay unchanged.
+On the admin redesign candidate, local cold builds with the same four-core
+settings and 4 GiB Node heap produced the same route manifests and ordered CSS
+hashes, with 1,101 static pages generated. Sampled process-tree RSS peaked at
+5,687 MiB with filesystem caching and 4,326 MiB with the Node-only adjustment.
+These local measurements are not Vercel usage figures. Run
+`tests/production-webpack-cache.test.ts` and compare the full builds before
+changing this boundary.
+
 ## Public SEO
 
 `Public SEO` runs daily at 06:17 UTC and on manual dispatch. After a production

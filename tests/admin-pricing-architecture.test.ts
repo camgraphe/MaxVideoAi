@@ -113,7 +113,7 @@ test('pricing cockpit consumes server-projected supplier comparisons without cli
 
 test('central Pricing exposes audio, tools and Storyboard without duplicating commercial services', () => {
   const cockpit = readOrEmpty(cockpitPath);
-  for (const label of ['Video', 'Image', 'Audio', 'Tools', 'Storyboard']) assert.ok(cockpit.includes(`'${label}'`), label);
+  for (const label of ['Vidéo', 'Image', 'Audio', 'Outils', 'Storyboard']) assert.ok(cockpit.includes(`'${label}'`), label);
   const products = readOrEmpty(join(root, 'frontend/app/(core)/admin/pricing/_components/ProductPricingTable.client.tsx'));
   assert.match(products, /useAdminBillingProductsController/);
   assert.match(products, /AdminPricingChangePreviewDialog/);
@@ -182,9 +182,9 @@ test('shared immutable history renders operation, actor, time, target, and previ
   assert.doesNotMatch(source, /event\.previousState\s*\?/);
   assert.match(
     source,
-    /aria-label=\{`Preview rollback for \$\{event\.targetId\} \(\$\{event\.operation\}, event \$\{event\.id\}\)`\}/
+    /aria-label=\{`Prévisualiser le retour pour \$\{event\.targetId\} \(\$\{event\.operation\}, événement \$\{event\.id\}\)`\}/
   );
-  assert.match(source, /Preview rollback/);
+  assert.match(source, /Prévisualiser le retour/);
 });
 
 test('policy cockpit uses shared history and rollback sends identifiers only', () => {
@@ -212,21 +212,21 @@ test('policy inspector owns every canonical field and keeps vendor routing read-
   ]) {
     assert.match(inspectorSource, new RegExp(field), `policy inspector should expose ${field}`);
   }
-  assert.match(inspectorSource, /Vendor account/, 'policy inspector should expose routing context');
-  assert.match(inspectorSource, /Margin \(%\)/);
-  assert.match(inspectorSource, /Audio surcharge \(%\)/);
-  assert.match(inspectorSource, /Enter 30 for 30%/);
+  assert.match(inspectorSource, /Compte fournisseur/, 'policy inspector should expose routing context');
+  assert.match(inspectorSource, /Marge \(%\)/);
+  assert.match(inspectorSource, /Supplément audio \(%\)/);
+  assert.match(inspectorSource, /Saisissez 30 pour 30 %/);
   assert.doesNotMatch(
     inspectorSource,
     /name=["']vendorAccountId["']|onChange[^\n]*vendorAccountId/,
     'vendor account must never be editable'
   );
   for (const context of [
-    'Legacy pricing basis',
-    'Effective provenance',
-    'Matched versioned rule',
-    'Database override',
-    'Last mutation',
+    'Base tarifaire historique',
+    'Source effective',
+    'Règle d’origine',
+    'Règle personnalisée',
+    'Dernière modification',
   ]) {
     assert.match(inspectorSource, new RegExp(context), `policy inspector should expose ${context}`);
   }
@@ -258,7 +258,7 @@ test('product policies stay inline in the selected category and refresh current 
   assert.match(products, /disabled=\{locked \|\| \(row\.totalCents == null && row\.policySelector\.engineId !== RECAST_PRICING_SELECTOR\.engineId\)\}/,
     'only Recast may prepare its first scoped rule from an unavailable price');
   assert.doesNotMatch(editor, /onChange\('(?:engineId|mode|resolution|currency|compatibilityProfile)'/);
-  assert.match(editor, /This editor preserves the selected scope/);
+  assert.match(editor, /La règle conserve le périmètre sélectionné/);
 });
 
 test('controller enforces preview then fingerprint confirmation and refreshes only after success', () => {
@@ -328,7 +328,7 @@ test('generic preview dialog is read-only and requires explicit confirmation', (
   assert.match(dialogSource, /preview:\s*PricingChangePreview/);
   assert.match(dialogSource, /onConfirm:\s*\(\)\s*=>\s*void/);
   assert.match(dialogSource, /onCancel:\s*\(\)\s*=>\s*void/);
-  assert.match(dialogSource, /Confirm and apply now/);
+  assert.match(dialogSource, /Confirmer et appliquer maintenant/);
   assert.match(dialogSource, /currentTotalCents/);
   assert.match(dialogSource, /proposedTotalCents/);
   assert.match(dialogSource, /deltaCents/);
@@ -373,8 +373,8 @@ test('preview and confirmation lock every mutable cockpit control', () => {
 test('pricing E2E covers the authorized comparison and safe policy preview', () => {
   const e2eSource = readOrEmpty(e2ePath);
   assert.match(e2eSource, /pricing cockpit compares costs and previews a policy change/);
-  assert.match(e2eSource, /Supplier cost and customer price/);
-  assert.match(e2eSource, /Preview policy change/);
+  assert.match(e2eSource, /Prix client et coût fournisseur/);
+  assert.match(e2eSource, /Prévisualiser la règle/);
   assert.match(e2eSource, /expect\(confirmRequests\)\.toEqual\(\[\]\)/);
 });
 
@@ -452,10 +452,10 @@ test('cockpit view model creates selector-scoped drafts and filters inventory wi
 
 test('policy table exposes a canonical projection status filter', () => {
   const tableSource = readOrEmpty(tablePath);
-  assert.match(tableSource, /aria-label="Projection status"/);
-  assert.match(tableSource, /All statuses/);
-  assert.match(tableSource, /Quoted projections/);
-  assert.match(tableSource, /Unavailable projections/);
+  assert.match(tableSource, /aria-label="État du calcul"/);
+  assert.match(tableSource, /Tous les états/);
+  assert.match(tableSource, /Prix disponible/);
+  assert.match(tableSource, /Prix indisponible/);
 });
 
 test('pricing policy contracts and production dependencies have focused owners', () => {

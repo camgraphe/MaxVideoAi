@@ -109,7 +109,7 @@ test('projects_missing_and_historical_core_destinations', async () => {
     assert.equal(bySlug.get('examples')?.status, 'historical');
     assert.equal(bySlug.get('welcome')?.editable, false);
     assert.equal(byId.get('examples')?.editable, false);
-    assert.match(bySlug.get('examples')?.warning ?? '', /configuration/i);
+    assert.match(bySlug.get('examples')?.warning ?? '', /reliée à une page active avant modification/i);
     assert.equal(bySlug.get('family-wan')?.itemCount, 0);
     assert.equal(bySlug.get('family-wan')?.publicCount, 7);
     for (const family of getExampleFamilyIds()) {
@@ -122,8 +122,8 @@ test('projects_missing_and_historical_core_destinations', async () => {
     assert.equal(missingModel?.status, 'missing');
     assert.equal(missingModel?.label, 'Happy Horse 1.1');
     assert.equal(byId.get('model:dreamina-seedance-2-0-mini')?.label, 'Dreamina Seedance 2.0 Mini');
-    assert.match(missingModel?.warning ?? '', /editable collection/i);
-    assert.match(missingModel?.warning ?? '', /currently displays 0 public videos/i);
+    assert.match(missingModel?.warning ?? '', /crée la collection .* pour modifier cette page/i);
+    assert.match(missingModel?.warning ?? '', /affiche 0 vidéos publiques/i);
     assert.match(missingModel?.warning ?? '', /examples-happy-horse-1-1/);
     process.env.EXAMPLES_PLAYLIST_SLUG = ' EXAMPLES ';
     process.env.STARTER_PLAYLIST_SLUG = ' WELCOME ';

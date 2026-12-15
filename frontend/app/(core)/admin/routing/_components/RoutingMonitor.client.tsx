@@ -7,8 +7,8 @@ type Offer = { label: string; costMicros: number | null; excluded: string | null
 type Event = { title: string; detail: string; tone: string };
 type Count = { label: string; count: number };
 
-const usd = new Intl.NumberFormat('en-US', {
-  style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 6,
+const usd = new Intl.NumberFormat('fr-FR', {
+  style: 'currency', currency: 'USD', currencyDisplay:'narrowSymbol', minimumFractionDigits: 2, maximumFractionDigits: 6,
 });
 
 function price(micros: number) {
@@ -50,8 +50,8 @@ export function RoutingMonitor({ offers = [], ceilingMicros, events, observed, c
   const empty = observed ? !volumes.length : !ordered.length;
   return (
     <div className={styles.monitor}>
-      <section className={styles.panel} aria-label={observed ? 'Recent provider activity' : 'Decision log'}>
-        <h3 className={styles.heading}><ListTree size={14} aria-hidden="true" />{observed ? 'Recent provider activity' : 'Decision log'}</h3>
+      <section className={styles.panel} aria-label={observed ? 'Activité récente des fournisseurs' : 'Journal des décisions'}>
+        <h3 className={styles.heading}><ListTree size={14} aria-hidden="true" />{observed ? 'Activité récente des fournisseurs' : 'Journal des décisions'}</h3>
         {events.length > 0 ? (
           <ol className={styles.log}>
             {events.slice(0, 4).map((event, index) => (
@@ -61,21 +61,21 @@ export function RoutingMonitor({ offers = [], ceilingMicros, events, observed, c
               </li>
             ))}
           </ol>
-        ) : <p className={styles.empty}>{observed ? 'No recorded events for this view.' : 'Waiting for the first routing decision.'}</p>}
+        ) : <p className={styles.empty}>{observed ? 'Aucun événement enregistré pour cette vue.' : 'En attente du premier choix.'}</p>}
       </section>
-      <section className={styles.panel} aria-label={observed ? 'Provider volume' : 'Supplier estimates'}>
+      <section className={styles.panel} aria-label={observed ? 'Volume par fournisseur' : 'Estimations par fournisseur'}>
         <div className={styles.header}>
           <h3 className={styles.heading}>{observed ? <Activity size={14} aria-hidden="true" /> : <Gauge size={14} aria-hidden="true" />}
-            {observed ? 'Provider volume' : 'Supplier estimates'}
+            {observed ? 'Volume par fournisseur' : 'Estimations par fournisseur'}
           </h3>
-          {!observed && ceiling !== undefined && <span className={styles.ceiling}>Ceiling <b>{price(ceiling)}</b></span>}
+          {!observed && ceiling !== undefined && <span className={styles.ceiling}>Plafond <b>{price(ceiling)}</b></span>}
         </div>
-        {empty && <p className={styles.empty}>{observed ? 'No provider records in this view.' : 'No offers for this request.'}</p>}
+        {empty && <p className={styles.empty}>{observed ? 'Aucune tentative pour cette vue.' : 'Aucune offre pour cette demande.'}</p>}
         {observed && !empty && (
           <ol className={styles.measures}>
             {volumes.map(row => (
               <li key={row.label}>
-                <div className={styles.caption}><span>{row.label}</span><b>{row.count} {row.count === 1 ? 'record' : 'records'}</b></div>
+                <div className={styles.caption}><span>{row.label}</span><b>{row.count} {row.count === 1 ? 'ligne' : 'lignes'}</b></div>
                 <Bar value={row.count} scale={volumes[0].count} tone="volume" />
               </li>
             ))}
@@ -86,8 +86,8 @@ export function RoutingMonitor({ offers = [], ceilingMicros, events, observed, c
             {ordered.map(row => (
               <li key={row.label}>
                 <div className={styles.caption}>
-                  <span>{row.label}{row.selected && !row.excluded && <em>Selected</em>}</span>
-                  <b>{row.costMicros !== null ? price(row.costMicros) : 'Unpriced'}</b>
+                  <span>{row.label}{row.selected && !row.excluded && <em>Retenue</em>}</span>
+                  <b>{row.costMicros !== null ? price(row.costMicros) : 'Coût inconnu'}</b>
                 </div>
                 {row.costMicros !== null && <Bar value={row.costMicros} scale={priceScale} threshold={ceiling}
                   tone={row.excluded ? 'excluded' : row.selected ? 'selected' : 'offer'} />}

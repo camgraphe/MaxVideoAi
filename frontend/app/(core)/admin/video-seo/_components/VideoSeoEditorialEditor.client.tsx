@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, type ChangeEvent, type FormEvent } from 'react';
+import { useState, useTransition, useEffect, type ChangeEvent, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { authFetch } from '@/lib/authFetch';
@@ -8,6 +8,8 @@ import type { VideoSeoEditorialEntry, VideoSeoIntent, VideoSeoStatus } from '@/c
 
 type VideoSeoEditorialEditorProps = {
   editorial: VideoSeoEditorialEntry;
+  onDirty: (dirty:boolean)=>void;
+  onSaving: (saving:boolean)=>void;
 };
 
 type TextEditorialField = Exclude<keyof VideoSeoEditorialEntry, 'showSourceImages'>;
@@ -15,11 +17,12 @@ type TextEditorialField = Exclude<keyof VideoSeoEditorialEntry, 'showSourceImage
 const SEO_STATUSES: VideoSeoStatus[] = ['candidate', 'draft', 'needs_edits', 'approved', 'disabled'];
 const SEO_INTENTS: VideoSeoIntent[] = ['prompt-example', 'model-demo', 'product-ad', 'camera-motion', 'image-to-video', 'audio-enabled'];
 
-export function VideoSeoEditorialEditor({ editorial }: VideoSeoEditorialEditorProps) {
+export function VideoSeoEditorialEditor({ editorial, onDirty, onSaving }: VideoSeoEditorialEditorProps) {
   const router = useRouter();
   const [draft, setDraft] = useState<VideoSeoEditorialEntry>(editorial);
   const [saving, setSaving] = useState(false);
   const [pending, startTransition] = useTransition();
+  useEffect(()=>onSaving(saving || pending),[onSaving,saving,pending]);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [canonicalSlugUnlocked, setCanonicalSlugUnlocked] = useState(false);
@@ -39,13 +42,17 @@ export function VideoSeoEditorialEditor({ editorial }: VideoSeoEditorialEditorPr
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending || saving) return;
+    if (draft.seoStatus !== editorial.seoStatus && ['approved','disabled'].includes(draft.seoStatus) &&
+      !window.confirm(draft.seoStatus === 'approved' ? 'Approuver cette fiche pour le sitemap si les contrôles sont satisfaits ?' :
+        'Désactiver cette fiche SEO et la retirer du sitemap ?')) return;
     setSaving(true);
     setMessage(null);
     setError(null);
 
     if (canonicalSlugChanged && (!canonicalSlugUnlocked || !confirmCanonicalSlugChange)) {
       setSaving(false);
-      setError('Canonical slug is locked. Unlock it and confirm the canonical URL change before saving.');
+      setError('Déverrouille le lien et confirme le changement d’adresse avant d’enregistrer.');
       return;
     }
 
@@ -60,43 +67,45 @@ export function VideoSeoEditorialEditor({ editorial }: VideoSeoEditorialEditorPr
       });
       const json = await response.json().catch(() => null);
       if (!response.ok || !json?.ok) {
-        throw new Error(json?.error ?? 'Failed to save editorial page');
+        throw new Error(json?.error ?? 'Échec de l’enregistrement de la fiche');
       }
       if (json.editorial) {
         setDraft(json.editorial);
         setCanonicalSlugUnlocked(false);
         setConfirmCanonicalSlugChange(false);
       }
-      setMessage('Editorial page saved. Sitemap inclusion will still depend on QA.');
+      onDirty(false);
+      setMessage('Fiche enregistrée. L’inclusion dans le sitemap dépend des contrôles.');
       startTransition(() => router.refresh());
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'Failed to save editorial page');
+      setError(submitError instanceof Error ? submitError.message : 'Échec de l’enregistrement de la fiche');
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
+    <form onSubmit={handleSubmit} onChange={()=>{onDirty(true);setMessage(null);}} className="vs-editor">
+      <fieldset disabled={saving || pending} className="space-y-3">
       <div className="grid gap-3 md:grid-cols-2">
         <SelectField
-          label="SEO status"
+          label="État SEO"
           value={draft.seoStatus}
           options={SEO_STATUSES}
           onChange={(event) => updateField('seoStatus', event.currentTarget.value)}
         />
         <SelectField
-          label="Intent"
+          label="Intention"
           value={draft.intent}
           options={SEO_INTENTS}
           onChange={(event) => updateField('intent', event.currentTarget.value)}
         />
-        <TextField label="Target keyword" value={draft.targetKeyword} onChange={(value) => updateField('targetKeyword', value)} />
-        <TextField label="Model slug" value={draft.modelSlug} onChange={(value) => updateField('modelSlug', value)} />
-        <TextField label="Examples slug" value={draft.examplesSlug} onChange={(value) => updateField('examplesSlug', value)} />
+        <TextField label="Mot-clé cible" value={draft.targetKeyword} onChange={(value) => updateField('targetKeyword', value)} />
+        <TextField label="Identifiant du modèle" value={draft.modelSlug} onChange={(value) => updateField('modelSlug', value)} />
+        <TextField label="Identifiant de la galerie" value={draft.examplesSlug} onChange={(value) => updateField('examplesSlug', value)} />
         <div className="md:col-span-2">
           <TextField
-            label="Canonical slug"
+            label="Adresse canonique · identifiant"
             value={draft.canonicalSlug ?? ''}
             disabled={hasExistingCanonicalSlug && !canonicalSlugUnlocked}
             onChange={(value) => updateField('canonicalSlug', value)}
@@ -105,7 +114,7 @@ export function VideoSeoEditorialEditor({ editorial }: VideoSeoEditorialEditorPr
             <div className="mt-2 space-y-2 rounded-input border border-hairline bg-bg/60 px-3 py-2">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-xs text-text-muted">
-                  Existing slug is locked to avoid accidental canonical URL changes.
+                  L’adresse canonique est verrouillée pour éviter une modification accidentelle.
                 </p>
                 <button
                   type="button"
@@ -115,7 +124,7 @@ export function VideoSeoEditorialEditor({ editorial }: VideoSeoEditorialEditorPr
                   }}
                   className="text-xs font-semibold text-text-primary underline-offset-2 hover:underline"
                 >
-                  {canonicalSlugUnlocked ? 'Lock slug' : 'Unlock slug'}
+                  {canonicalSlugUnlocked ? 'Verrouiller' : 'Déverrouiller'}
                 </button>
               </div>
               {canonicalSlugUnlocked ? (
@@ -126,7 +135,7 @@ export function VideoSeoEditorialEditor({ editorial }: VideoSeoEditorialEditorPr
                     onChange={(event) => setConfirmCanonicalSlugChange(event.currentTarget.checked)}
                     className="mt-0.5"
                   />
-                  <span>I confirm this may change the indexed canonical URL and require Google to recrawl the video page.</span>
+                  <span>Je confirme le changement d’adresse canonique. Google peut devoir explorer de nouveau cette page.</span>
                 </label>
               ) : null}
             </div>
@@ -134,12 +143,12 @@ export function VideoSeoEditorialEditor({ editorial }: VideoSeoEditorialEditorPr
         </div>
         <TextField label="VideoObject.name" value={draft.videoObjectName} onChange={(value) => updateField('videoObjectName', value)} />
       </div>
-      <TextField label="SEO title" value={draft.seoTitle} onChange={(value) => updateField('seoTitle', value)} />
+      <TextField label="Titre SEO" value={draft.seoTitle} onChange={(value) => updateField('seoTitle', value)} />
       <TextField label="H1" value={draft.h1} onChange={(value) => updateField('h1', value)} />
-      <TextareaField label="Meta description" value={draft.metaDescription} onChange={(value) => updateField('metaDescription', value)} rows={3} />
-      <TextareaField label="Short description" value={draft.shortDescription} onChange={(value) => updateField('shortDescription', value)} rows={4} />
+      <TextareaField label="Méta-description" value={draft.metaDescription} onChange={(value) => updateField('metaDescription', value)} rows={3} />
+      <TextareaField label="Présentation courte" value={draft.shortDescription} onChange={(value) => updateField('shortDescription', value)} rows={4} />
       <TextareaField
-        label="Editorial prompt breakdown"
+        label="Explication du prompt"
         value={draft.editorialPromptBreakdown ?? ''}
         onChange={(value) => updateField('editorialPromptBreakdown', value)}
         rows={5}
@@ -152,17 +161,18 @@ export function VideoSeoEditorialEditor({ editorial }: VideoSeoEditorialEditorPr
           className="mt-0.5"
         />
         <span>
-          Show stable public source images on eligible visual watch pages.
+          Afficher les images sources publiques et stables sur les pages vidéo éligibles.
         </span>
       </label>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" size="sm" disabled={saving || pending}>
-          {saving || pending ? 'Saving...' : 'Save editorial page'}
+          {saving || pending ? 'Enregistrement…' : 'Enregistrer la fiche'}
         </Button>
-        {message ? <p className="text-sm font-medium text-success">{message}</p> : null}
-        {error ? <p className="text-sm font-medium text-error">{error}</p> : null}
+        {message ? <p role="status" className="text-sm font-medium text-success">{message}</p> : null}
+        {error ? <p role="alert" className="text-sm font-medium text-error">{error}</p> : null}
       </div>
+      </fieldset>
     </form>
   );
 }
@@ -179,7 +189,7 @@ function TextField({
   disabled?: boolean;
 }) {
   return (
-    <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+    <label className="block text-xs font-medium text-text-secondary">
       {label}
       <input
         value={value}
@@ -203,7 +213,7 @@ function TextareaField({
   rows: number;
 }) {
   return (
-    <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+    <label className="block text-xs font-medium text-text-secondary">
       {label}
       <textarea
         value={value}
@@ -214,6 +224,12 @@ function TextareaField({
     </label>
   );
 }
+
+const optionLabels:Record<string,string> = {
+  draft:'Brouillon',approved:'Approuvée',candidate:'Candidate',needs_edits:'À modifier',disabled:'Désactivée',
+  'prompt-example':'Exemple de prompt','model-demo':'Démonstration de modèle','product-ad':'Publicité produit',
+  'camera-motion':'Mouvement de caméra','image-to-video':'Image vers vidéo','audio-enabled':'Avec audio',
+};
 
 function SelectField<TValue extends string>({
   label,
@@ -227,7 +243,7 @@ function SelectField<TValue extends string>({
   onChange: (event: ChangeEvent<HTMLSelectElement>) => void;
 }) {
   return (
-    <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+    <label className="block text-xs font-medium text-text-secondary">
       {label}
       <select
         value={value}
@@ -236,7 +252,7 @@ function SelectField<TValue extends string>({
       >
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {optionLabels[option] ?? option}
           </option>
         ))}
       </select>

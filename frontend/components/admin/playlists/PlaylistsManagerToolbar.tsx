@@ -55,22 +55,21 @@ export function PlaylistsManagerToolbar({
   return (
     <>
       <details id="playlist-maintenance" className="border-b border-border pb-3">
-        <summary className="cursor-pointer text-xs font-medium text-text-secondary">Collection maintenance</summary>
+        <summary className="cursor-pointer text-xs font-medium text-text-secondary">Gestion des collections</summary>
         <header className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           {!embedded ? (
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-micro text-text-muted">Admin</p>
-              <h1 className="text-3xl font-semibold text-text-primary">Collections curation</h1>
+              <h1 className="text-3xl font-semibold text-text-primary">Organisation des collections</h1>
               <p className="max-w-3xl text-sm text-text-secondary">
-                Keep the runtime surfaces stable while preparing family playlists. The main examples hub stays on{' '}
-                <code>examples</code>, guest starter stays on <code>welcome</code>, and family pages can be seeded from
-                the current live order before you start reordering them.
+                La galerie principale utilise <code>examples</code>, la sélection des invités utilise <code>welcome</code>.
+                Tu peux reprendre l’ordre public d’une famille pour commencer.
               </p>
             </div>
           ) : null}
           <div className="flex flex-wrap gap-2">
             <Button disabled={isPending} type="button" variant="outline" size="sm" onClick={onToggleDraftCollections}>
-              {showDraftCollections ? 'Hide draft / empty' : `Show draft / empty (${draftCount})`}
+              {showDraftCollections ? 'Masquer les brouillons et les collections vides' : `Brouillons et collections vides (${draftCount})`}
             </Button>
             <Button
               disabled={isPending}
@@ -80,8 +79,8 @@ export function PlaylistsManagerToolbar({
               onClick={onCreateMissingFamilyPlaylists}
             >
               {missingFamilyCount > 0
-                ? `Create missing family playlists (${missingFamilyCount})`
-                : 'Sync family playlists'}
+                ? `Créer les familles manquantes (${missingFamilyCount})`
+                : 'Synchroniser les familles'}
             </Button>
             <Button
               disabled={isPending}
@@ -90,7 +89,7 @@ export function PlaylistsManagerToolbar({
               size="sm"
               onClick={onCreateMissingModelPlaylists}
             >
-              {missingModelCount > 0 ? `Create missing model playlists (${missingModelCount})` : 'Sync model playlists'}
+              {missingModelCount > 0 ? `Créer les collections de modèles manquantes (${missingModelCount})` : 'Synchroniser les modèles'}
             </Button>
             {!enableCuration ? (
               <>
@@ -101,7 +100,7 @@ export function PlaylistsManagerToolbar({
                   size="sm"
                   onClick={onSeedAllFamilyPlaylists}
                 >
-                  Seed all family playlists
+                  Reprendre l’ordre public de toutes les familles
                 </Button>
                 <Button
                   disabled={isPending}
@@ -110,12 +109,12 @@ export function PlaylistsManagerToolbar({
                   size="sm"
                   onClick={onSeedAllModelPlaylists}
                 >
-                  Seed all model playlists
+                  Reprendre l’ordre public de tous les modèles
                 </Button>
               </>
             ) : null}
             <Button disabled={isPending} type="button" size="sm" onClick={onToggleCreateForm}>
-              {showCreateForm ? 'Close new collection' : '+ New collection'}
+              {showCreateForm ? 'Fermer le formulaire' : '+ Nouvelle collection'}
             </Button>
           </div>
         </header>
@@ -129,7 +128,7 @@ export function PlaylistsManagerToolbar({
           onDescriptionChange={onCreateDescriptionChange}
           onNameChange={(nextName) => {
             onCreateNameChange(nextName);
-            if (!createSlug.trim()) {
+            if (!createSlug.trim() || createSlug === slugify(createName)) {
               onCreateSlugChange(slugify(nextName));
             }
           }}

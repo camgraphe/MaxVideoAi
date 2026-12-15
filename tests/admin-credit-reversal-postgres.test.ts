@@ -33,6 +33,23 @@ test('admin render spending excludes payment-credit reversals while wallet balan
     const { fetchAdminMetricsComparison } = await import('../frontend/server/admin-metrics/admin-metrics-comparison');
     const overview = await fetchAdminUserOverview('customer-1');
     assert.equal(overview.wallet?.balanceCents, 8450);
+    // Keep card-funded receipts and other currencies out of USD wallet spending.
+    await db.pool.query(`INSERT INTO app_receipts (user_id,type,amount_cents,currency,stripe_charge_id) VALUES
+      ('customer-2','topup',1200,'USD',NULL),
+      ('customer-2','charge',150,'USD',NULL),
+      ('customer-2','charge',450,'USD','ch_test'),
+      ('customer-2','charge',999,'EUR','ch_local'),
+      ('customer-3','topup',1200,'EUR',NULL)`);
+    const second=await fetchAdminUserOverview('customer-2');
+    assert.equal(second.wallet?.balanceCents,1050);
+    assert.equal(second.wallet?.stats.charge,150);
+    assert.equal(second.wallet?.cardStats.charge,450);
+    assert.equal(second.wallet?.otherCurrencies,true);
+    const third=await fetchAdminUserOverview('customer-3');
+    assert.equal(third.wallet?.balanceCents,null);
+    assert.equal(third.topups?.[0]?.currency,'EUR');
+    assert.equal(third.topups?.[0]?.amountCents,1200);
+    await db.pool.query("DELETE FROM app_receipts WHERE user_id IN ('customer-2','customer-3')");
     assert.equal(overview.wallet?.stats.charge, 300);
     assert.equal(overview.wallet?.stats.credit_reversal, 1300);
     assert.equal(overview.wallet?.stats.refund, 50);

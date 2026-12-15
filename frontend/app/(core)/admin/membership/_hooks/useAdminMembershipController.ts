@@ -10,7 +10,7 @@ export const MEMBERSHIP_HISTORY_ENDPOINT = '/api/admin/membership/history?limit=
 async function apiFetcher(url: string) {
   const response = await fetch(url, { cache: 'no-store' });
   const body = await response.json();
-  if (!response.ok || !body?.ok) throw new Error(body?.error?.message ?? 'Unable to load membership history.');
+  if (!response.ok || !body?.ok) throw new Error(body?.error?.message ?? 'Impossible de charger l’historique des adhésions.');
   return body;
 }
 
@@ -23,12 +23,12 @@ export function useAdminMembershipController() {
     setRefreshing(true);
     setRefreshError(null);
     try { await Promise.all([inventoryQuery.mutate(), historyQuery.mutate()]); }
-    catch (error) { setRefreshError(error instanceof Error ? error : new Error('Unable to refresh history.')); }
+    catch (error) { setRefreshError(error instanceof Error ? error : new Error('Impossible d’actualiser l’historique.')); }
     finally { setRefreshing(false); }
   }
   return {
-    inventory: inventoryQuery.data?.inventory,
-    history: historyQuery.data?.events ?? [],
+    inventory: inventoryQuery.error ? undefined : inventoryQuery.data?.inventory,
+    history: historyQuery.error ? [] : historyQuery.data?.events ?? [],
     loading: inventoryQuery.isLoading,
     historyLoading: historyQuery.isLoading,
     error: refreshError ?? inventoryQuery.error ?? historyQuery.error,

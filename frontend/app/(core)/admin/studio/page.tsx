@@ -3,6 +3,8 @@ import { requireAdmin } from '@/server/admin';
 import { reviewListSchema } from '@/server/admin-studio-review/contracts';
 import { loadStudioReviewList } from '@/server/admin-studio-review/read-model';
 import { AdminStudioList } from './_components/AdminStudioList';
+
+export const metadata = { title: 'Revue Studio' };
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export default async function AdminStudioPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

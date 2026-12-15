@@ -1,391 +1,146 @@
-import { AdminEmptyState } from '@/components/admin-system/feedback/AdminEmptyState';
-import { AdminNotice } from '@/components/admin-system/feedback/AdminNotice';
-import { AdminActionLink } from '@/components/admin-system/shell/AdminActionLink';
-import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
-import { AdminSection } from '@/components/admin-system/shell/AdminSection';
-import { AdminSectionMeta } from '@/components/admin-system/shell/AdminSectionMeta';
-import { AdminMetricGrid } from '@/components/admin-system/surfaces/AdminMetricGrid';
-import { type AdminStatColumn, AdminStatTable } from '@/components/admin-system/surfaces/AdminStatTable';
+import Link from 'next/link';
+import Image from 'next/image';
+import { Layers3 } from 'lucide-react';
+import { getPartnerBrandMark } from '@/lib/brand-partners';
+import { ReportSummary, ReportRows, ReportTools } from '@/components/admin/reports/ReportSummary';
+import { ReportTable, type ReportRow } from '@/components/admin/reports/ReportTable.client';
+import { ReportPanels } from '@/components/admin/reports/ReportPanels.client';
+import { ReportTimeline } from '@/components/admin/reports/ReportTimeline.client';
+import { ReportPeriod, ReportInterval } from '@/components/admin/reports/ReportPeriod';
 import {
-  type AdminEnginesViewModel,
-  type EngineCommercialRow,
-  type EngineConfigSnapshot,
-  type EngineOpsRow,
-  buildOpsAttentionLabel,
-  buildRevenueLabel,
-  formatCurrency,
-  formatDuration,
-  formatMoneyCents,
-  formatNumber,
-  formatPercent,
+  type AdminEnginesViewModel, type EngineConfigSnapshot, formatCurrency, formatNumber, formatDuration,
+  needsConfigAttention, summarizeConfig, percent,
 } from '../_lib/admin-engines-view-model';
 
-type AdminEnginesViewProps = {
-  model: AdminEnginesViewModel;
-};
+const search = 'Rechercher un modèle';
+const unavailable = <p role="status" className="ar-empty">Données indisponibles pour ce relevé.</p>;
 
-export function AdminEnginesView({ model }: AdminEnginesViewProps) {
-  const {
-    databaseAvailable,
-    configEntries,
-    configSnapshotByEngineId,
-    overviewCards,
-    opsRows,
-    commercialRows,
-    configMeta,
-    attentionConfigEntries,
-    stableConfigEntries,
-    disabledConfigs,
-    limitedConfigs,
-    degradedConfigs,
-  } = model;
-  const opsColumns = buildOperationalColumns();
-  const commercialColumns = buildCommercialColumns();
-
-  return (
-    <div className="flex flex-col gap-5">
-      <AdminPageHeader
-        eyebrow="Operations"
-        title="Model activity"
-        description="Generation activity and read-only model configuration."
-        actions={
-          <>
-            <AdminActionLink href="/admin/insights">Insights</AdminActionLink>
-            <AdminActionLink href="/admin/jobs">Jobs</AdminActionLink>
-            <AdminActionLink href="/admin/transactions">Transactions</AdminActionLink>
-          </>
-        }
-      />
-
-      <AdminSection
-        title="Engine Overview"
-        description="Signal rapide pour savoir combien de moteurs tournent vraiment, combien degradent, et ou part le revenu."
-      >
-        <AdminMetricGrid items={overviewCards} columnsClassName="sm:grid-cols-2 xl:grid-cols-6" className="border-0" />
-      </AdminSection>
-
-      <AdminSection
-        title="Operational Health"
-        description="Lecture operations-first des tentatives Fal sur 30 jours, avec le statut de config en face."
-        action={
-          <AdminSectionMeta
-            title="Health"
-            lines={[`${formatNumber(opsRows.length)} engines tracked`, buildOpsAttentionLabel(opsRows)]}
-          />
-        }
-        contentClassName="p-0"
-      >
-        {opsRows.length ? (
-          <AdminStatTable
-            columns={opsColumns}
-            rows={opsRows}
-            getRowKey={(row) => row.engineId}
-            empty={<AdminEmptyState>No Fal attempt metrics recorded yet.</AdminEmptyState>}
-            className="rounded-none border-0"
-            tableClassName="min-w-full"
-            viewportClassName="max-h-[30rem] overflow-auto"
-            stickyHeader
-          />
-        ) : (
-          <div className="px-5 py-5">
-            <AdminEmptyState>No Fal attempt metrics recorded yet.</AdminEmptyState>
-          </div>
-        )}
-      </AdminSection>
-
-      <AdminSection
-        title="Demand & Revenue"
-        description="Les moteurs qui captent le volume et le cash-in actuellement, sans passer par insights."
-        action={
-          <AdminSectionMeta
-            title="Demand"
-            lines={[
-              `${formatNumber(commercialRows.length)} engines with usage or config`,
-              buildRevenueLabel(commercialRows),
-            ]}
-          />
-        }
-        contentClassName="p-0"
-      >
-        {commercialRows.length ? (
-          <AdminStatTable
-            columns={commercialColumns}
-            rows={commercialRows}
-            getRowKey={(row) => row.engineId}
-            empty={<AdminEmptyState>No engine usage recorded over the last 30 days.</AdminEmptyState>}
-            className="rounded-none border-0"
-            tableClassName="min-w-full"
-            viewportClassName="max-h-[26rem] overflow-auto"
-            stickyHeader
-          />
-        ) : (
-          <div className="px-5 py-5">
-            <AdminEmptyState>No engine usage recorded over the last 30 days.</AdminEmptyState>
-          </div>
-        )}
-      </AdminSection>
-
-      <AdminSection
-        title="Configuration"
-        description="Read-only state. Existing pricing overrides stay in effect."
-        action={
-          <AdminSectionMeta
-            title="Config"
-            lines={[
-              `${formatNumber(configMeta.total)} registered`,
-              `${formatNumber(configMeta.attention)} needs attention · ${formatNumber(configMeta.active)} active`,
-            ]}
-          />
-        }
-        contentClassName="p-0"
-      >
-        {databaseAvailable ? (
-          configEntries.length ? (
-            <AdminEngineConfigurationPanel
-              attentionConfigEntries={attentionConfigEntries}
-              stableConfigEntries={stableConfigEntries}
-              configSnapshotByEngineId={configSnapshotByEngineId}
-              configMeta={configMeta}
-              disabledConfigs={disabledConfigs}
-              limitedConfigs={limitedConfigs}
-              degradedConfigs={degradedConfigs}
-            />
-          ) : (
-            <div className="px-5 py-5">
-              <AdminEmptyState>
-                No engines registered yet. Seed engine settings to enable configuration.
-              </AdminEmptyState>
-            </div>
-          )
-        ) : (
-          <div className="px-5 py-5">
-            <AdminNotice tone="warning">
-              Database connection missing. Set <code className="font-mono text-xs">DATABASE_URL</code> to view engine
-              overrides.
-            </AdminNotice>
-          </div>
-        )}
-      </AdminSection>
-    </div>
-  );
+function ModelName({id,label}:{id:string;label:string}) {
+  const icon=getPartnerBrandMark({id})?.light.src;
+  return <span className="ar-model" title={id}>{icon ? <Image unoptimized src={icon} width={18} height={18} alt=""/> :
+    <Layers3 size={15}/>}{label}</span>;
 }
 
-function buildOperationalColumns(): AdminStatColumn<EngineOpsRow>[] {
-  return [
-    {
-      key: 'engine',
-      header: 'Engine',
-      cellClassName: 'px-5',
-      render: (row) => (
-        <div className="flex flex-col gap-1">
-          <p className="font-medium text-text-primary">{row.engineLabel}</p>
-          <p className="font-mono text-xs text-text-muted">{row.engineId}</p>
+function buildCommercialColumns(model:AdminEnginesViewModel):ReportRow[] {
+  return model.commercialRows.map(row=>{
+    const params=new URLSearchParams({engineId:row.id,from:model.range.from,to:model.range.to});
+    const users=row.usage?.distinctUsers30d ?? (model.hasUsage && !row.completed ? 0 : null);
+    const charges=row.usage?.rendersAmount30dUsd ?? (model.hasUsage && !row.completed ? 0 : null);
+    const remaining = row.total==null ? null : row.total-row.completed-row.failed-row.canceled;
+    return {
+      key:row.id, values:[row.label,row.total,row.completed,row.failed,row.rate,users,charges],
+      display:[<ModelName key="title" {...row}/>,undefined,undefined,
+        row.failed ? <span key="failed" className="ar-failure">{formatNumber(row.failed)}</span> : undefined,
+        row.rate==null?undefined:percent(row.rate),undefined,charges==null?undefined:formatCurrency(charges)],
+      details:<>
+        <div className="ar-line"><strong>{row.id}</strong>
+          <div className="ar-tools">
+            {row.latestFailure && <Link prefetch={false} href={'/admin/jobs?jobId='+encodeURIComponent(row.latestFailure)}>Dernier échec</Link>}
+            <Link prefetch={false} href={'/admin/jobs?'+params}>Générations de la période, équipe comprise →</Link>
+          </div>
         </div>
-      ),
-    },
-    {
-      key: 'modes',
-      header: 'Modes',
-      render: (row) => <span className="text-text-secondary">{row.modes.length ? row.modes.join(', ') : '—'}</span>,
-    },
-    {
-      key: 'attempts',
-      header: 'Request events',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right font-medium text-text-primary',
-      render: (row) => formatNumber(row.totalAttempts),
-    },
-    {
-      key: 'completed',
-      header: 'Completion events (legacy)',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right text-text-secondary',
-      render: (row) => formatNumber(row.completedCount),
-    },
-    {
-      key: 'failed',
-      header: 'Failed',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right text-text-secondary',
-      render: (row) => formatNumber(row.failedCount),
-    },
-    {
-      key: 'rejected',
-      header: 'Rejected',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right text-text-secondary',
-      render: (row) => formatNumber(row.rejectedCount),
-    },
-    {
-      key: 'rate',
-      header: 'Fail rate',
-      headerClassName: 'text-right',
-      cellClassName: (row) =>
-        [
-          'text-right font-medium',
-          row.failureRate >= 0.15 ? 'text-warning' : row.failureRate > 0 ? 'text-text-primary' : 'text-success',
-        ].join(' '),
-      render: (row) => formatPercent(row.failureRate),
-    },
-    {
-      key: 'avg',
-      header: 'Observed avg',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right text-text-primary',
-      render: (row) => formatDuration(row.averageDurationMs),
-    },
-    {
-      key: 'p95',
-      header: 'Observed P95',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right text-text-primary',
-      render: (row) => formatDuration(row.p95DurationMs),
-    },
-    {
-      key: 'config',
-      header: 'Config',
-      cellClassName: 'px-5',
-      render: (row) => <ConfigInlineSummary config={row.config} />,
-    },
-  ];
-}
-
-function buildCommercialColumns(): AdminStatColumn<EngineCommercialRow>[] {
-  return [
-    {
-      key: 'engine',
-      header: 'Engine',
-      cellClassName: 'px-5',
-      render: (row) => (
-        <div className="flex flex-col gap-1">
-          <p className="font-medium text-text-primary">{row.engineLabel}</p>
-          <p className="font-mono text-xs text-text-muted">{row.engineId}</p>
+        <div className="ar-two">
+          <ReportRows rows={[[ 'Annulations',row.canceled],['Autres statuts',remaining],
+            ['Part des générations terminées',row.usage?percent(row.usage.shareOfTotalRenders30d):null]]}/>
+          <ReportRows rows={[[ 'Débit moyen par compte',row.usage?formatCurrency(row.usage.avgSpendPerUser30d):null],
+            ['Part des débits',row.usage?percent(row.usage.shareOfTotalRevenue30d):null]]}/>
         </div>
-      ),
-    },
-    {
-      key: 'renders',
-      header: 'Renders',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right font-medium text-text-primary',
-      render: (row) => formatNumber(row.rendersCount30d),
-    },
-    {
-      key: 'users',
-      header: 'Users',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right text-text-secondary',
-      render: (row) => formatNumber(row.distinctUsers30d),
-    },
-    {
-      key: 'revenue',
-      header: 'Revenue',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right font-medium text-text-primary',
-      render: (row) => formatCurrency(row.rendersAmount30dUsd),
-    },
-    {
-      key: 'renderShare',
-      header: 'Render share',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right text-text-secondary',
-      render: (row) => formatPercent(row.shareOfTotalRenders30d),
-    },
-    {
-      key: 'revenueShare',
-      header: 'Revenue share',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right text-text-secondary',
-      render: (row) => formatPercent(row.shareOfTotalRevenue30d),
-    },
-    {
-      key: 'avgPerUser',
-      header: 'Avg / user',
-      headerClassName: 'text-right',
-      cellClassName: 'text-right text-text-secondary',
-      render: (row) => formatCurrency(row.avgSpendPerUser30d),
-    },
-    {
-      key: 'config',
-      header: 'Config',
-      cellClassName: 'px-5',
-      render: (row) => <ConfigInlineSummary config={row.config} />,
-    },
-  ];
+      </>,
+    };
+  });
 }
 
-type AdminEngineConfigurationPanelProps = {
-  attentionConfigEntries: AdminEnginesViewModel['attentionConfigEntries'];
-  stableConfigEntries: AdminEnginesViewModel['stableConfigEntries'];
-  configSnapshotByEngineId: AdminEnginesViewModel['configSnapshotByEngineId'];
-  configMeta: AdminEnginesViewModel['configMeta'];
-  disabledConfigs: number;
-  limitedConfigs: number;
-  degradedConfigs: number;
-};
-
-function AdminEngineConfigurationPanel({
-  attentionConfigEntries,
-  stableConfigEntries,
-  configSnapshotByEngineId,
-}: AdminEngineConfigurationPanelProps) {
-  return (
-    <div className="p-4">
-      <p className="mb-4 text-sm text-text-secondary">
-        Read-only configuration. Existing overrides remain active. Changes use the engineering workflow.
-      </p>
-      <div className="divide-y divide-border">
-        {[...attentionConfigEntries, ...stableConfigEntries].map((entry) => (
-          <div key={entry.engine.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <span className="text-sm font-medium">{entry.engine.id}</span>
-            <ConfigInlineSummary config={configSnapshotByEngineId.get(entry.engine.id) ?? null} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+function buildOperationalColumns(ops:NonNullable<AdminEnginesViewModel['operations']>):ReportRow[] {
+  return ops.events.map(row=>({key:row.engineId+'/'+row.mode,
+    values:[row.engineLabel,row.mode,row.acceptedCount,row.rejectedCount,row.completedCount,row.failedCount]}));
 }
 
-function ConfigInlineSummary({ config }: { config: EngineConfigSnapshot | null }) {
-  if (!config) {
-    return <span className="text-sm text-text-muted">No override record</span>;
-  }
+function Performance({operations}:AdminEnginesViewModel) {
+  if (!operations) return unavailable;
+  return <>
+    <section>
+      <h2>Délais observés</h2>
+      <ReportTable label="Délais observés" limitHeight searchable={search} headings={['Modèle','Mesures','Moyenne','95ᵉ percentile']}
+        rows={operations.durations.map(row=>({key:row.engineId,values:[row.engineLabel,row.observedSampleCount??null,row.averageDurationMs,row.p95DurationMs],
+          display:[undefined,undefined,formatDuration(row.averageDurationMs),formatDuration(row.p95DurationMs)]}))}/>
+      <p className="ar-note">Du lancement à la première fin confirmée dans le journal FAL, attente comprise. Seules les demandes mesurables entrent dans le calcul.</p>
+    </section>
+    <details className="ar-info"><summary>Événements techniques par mode</summary>
+      <p className="ar-note">Une demande peut produire plusieurs événements. Les volumes de ce journal ne s’additionnent pas.</p>
+      <ReportTable label="Événements techniques" searchable={search} limitHeight alignLeft={[0,1]} rows={buildOperationalColumns(operations)}
+        headings={['Modèle','Mode','Acceptations','Rejets','Fins','Erreurs']}/>
+    </details>
+  </>;
+}
 
-  const stateTone =
-    !config.active || config.availability !== 'available' || config.status !== 'live' ? 'warning' : 'default';
-
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
-        <span
-          className={[
-            'rounded-full border px-2.5 py-1 text-xs font-medium',
-            config.active
-              ? 'border-success-border bg-success-bg text-success'
-              : 'border-warning-border bg-warning-bg text-warning',
-          ].join(' ')}
-        >
-          {config.active ? 'active' : 'disabled'}
-        </span>
-        <span
-          className={[
-            'rounded-full border px-2.5 py-1 text-xs font-medium capitalize',
-            stateTone === 'warning'
-              ? 'border-warning-border bg-warning-bg text-warning'
-              : 'border-border bg-bg text-text-secondary',
-          ].join(' ')}
-        >
-          {config.availability}
-        </span>
-        <span className="rounded-full border border-border bg-bg px-2.5 py-1 text-xs font-medium capitalize text-text-secondary">
-          {config.status.replace('_', ' ')}
-        </span>
-      </div>
-      <p className="text-xs text-text-secondary">
-        {config.latencyTier} latency
-        {config.perSecondCents != null ? ` · ${formatMoneyCents(config.perSecondCents)} / sec` : ''}
-        {config.flatCents != null ? ` · ${formatMoneyCents(config.flatCents)} flat` : ''}
-      </p>
+function Costs({spend}:AdminEnginesViewModel) {
+  if (!spend) return unavailable;
+  const priced=spend.reduce((sum,row)=>sum+row.available,0);
+  const known=spend.reduce((sum,row)=>sum+(row.amount??0),0);
+  return <>
+    <div className="ar-line"><h2>{priced ? formatCurrency(known)+' de coûts renseignés' : 'Aucun coût renseigné'}</h2>
+      <Link href="/admin/routing" prefetch={false}>Détail du routage →</Link>
     </div>
-  );
+    <ReportTable label="Coûts fournisseurs" searchable={search} limitHeight
+      headings={['Modèle','Tentatives','Avec coût','Sans coût','Sans tentative','Coût connu']}
+      rows={spend.map(row=>({key:row.id,values:[row.label,row.attempts,row.available,row.attempts-row.available,row.untracked,row.amount],
+        display:[<ModelName key="title" {...row}/>,undefined,undefined,undefined,undefined,formatCurrency(row.amount)]}))}/>
+    <p className="ar-note">Tentatives rattachées aux demandes de la période, y compris les reprises. Les demandes sans tentative enregistrée sont comptées à part. Les coûts manquants restent inconnus.</p>
+  </>;
+}
+
+function ConfigInlineSummary({row}:{row:EngineConfigSnapshot}) {
+  return <span className="ad-dot" data-tone={!row.active?'bad':needsConfigAttention(row)?'warn':'good'}>
+    {!row.active?'Désactivé':row.availability!=='available'?row.availability:row.status==='live'?'Disponible':row.status}
+  </span>;
+}
+
+function AdminEngineConfigurationPanel({ config }:AdminEnginesViewModel) {
+  if (!config) return unavailable;
+  const summary=summarizeConfig(config);
+  const amount=(value:number|null,code:string)=>value==null?'—':formatCurrency(value/100,code);
+  return <>
+    <div className="ar-line"><h2>{summary.active} actifs sur {summary.total} · {summary.attention} à vérifier</h2>
+      <Link href="/admin/pricing" prefetch={false}>Tarification →</Link></div>
+    <p className="ar-note">Catalogue actuel, en lecture seule. Les réglages existants restent actifs. Les tarifs par défaut varient selon le mode et les options.</p>
+    <ReportTable label="Configuration des modèles" alignLeft={[0,1,2]} searchable={search} limitHeight
+      headings={['Modèle','Accès','Latence','Durée max.','Par seconde','Forfait']}
+      rows={config.map(row=>({
+        key:row.engineId,values:[row.engineLabel,row.active?row.availability+' '+row.status:'Désactivé',row.latencyTier??null,
+          row.maxDurationSec,row.perSecondCents,row.flatCents],
+        display:[<ModelName key="title" id={row.engineId} label={row.engineLabel}/>,<ConfigInlineSummary key="state" row={row}/>,undefined,
+          row.maxDurationSec==null?undefined:row.maxDurationSec+' s',amount(row.perSecondCents,row.currency),amount(row.flatCents,row.currency)],
+        details:<div className="ar-two">
+          <ReportRows title={row.engineId} rows={[[ 'État',row.status],['Disponibilité',row.availability],
+            ['Résolutions',row.resolutions.join(', ')||null],['Réglage spécifique',row.adjusted?'Oui':'Non']]}/>
+          <ReportRows title="Référence du catalogue" rows={[[ 'Résolutions',row.baseline.resolutions.join(', ')||null],
+            ['Par seconde',amount(row.baseline.perSecondCents,row.baseline.currency)],['Forfait',amount(row.baseline.flatCents,row.baseline.currency)]]}/>
+        </div>,
+      }))}/>
+  </>;
+}
+
+export function AdminEnginesView({model}:{model:AdminEnginesViewModel}) {
+  const {range,excludeInternal,timeline}=model;
+  return <div className="ar-report">
+    <header className="ad-heading">
+      <div><h1>Modèles</h1><ReportInterval range={range}/></div>
+      <ReportPeriod path="/admin/engines" range={range} excludeInternal={excludeInternal}/>
+    </header>
+    <ReportSummary items={model.overviewCards}/>
+    <ReportPanels label="Rapports par modèle" extra={<ReportTools/>} panels={[
+      {id:'activite',label:'Activité',content:<>
+        {!model.hasActivity && <p role="status" className="ar-alert">Bilan des générations indisponible.</p>}
+        {!model.hasUsage && <p role="status" className="ar-alert">Débits et comptes indisponibles.</p>}
+        {(model.hasActivity || model.hasUsage) && <ReportTable label="Activité des modèles" limitHeight searchable={search}
+          headings={['Modèle','Demandes','Terminées','Échecs','Taux d’échec','Comptes','Débits']} rows={buildCommercialColumns(model)}/>}
+        <p className="ar-note">Taux d’échec sur les demandes terminées ou échouées. Comptes distincts et débits USD de la période pour les générations terminées. Ouvrez une ligne pour le détail.</p>
+      </>},
+      {id:'evolution',label:'Évolution',content:timeline ? <ReportTimeline title="Demandes par date de création"
+        labels={['Demandes','Échecs']} zone="Europe/Madrid" end={range.to} data={timeline}/> : unavailable},
+      {id:'delais',label:'Délais et événements',content:<Performance {...model}/>},
+      {id:'couts',label:'Coûts',content:<Costs {...model}/>},
+      {id:'configuration',label:'Configuration',content:<AdminEngineConfigurationPanel {...model}/>},
+    ]}/>
+  </div>;
 }

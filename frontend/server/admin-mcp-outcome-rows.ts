@@ -1,0 +1,36 @@
+export type OutcomeRow = {
+  client: string;
+  mobile_quotes_excluded: string | number | null;
+  studio_quotes_excluded: string | number | null;
+  toolbox_quotes_excluded: string | number | null;
+  unknown_origin_quotes_excluded: string | number | null;
+  accounts: string | number | null;
+  new_signups: string | number | null;
+  missing_profiles: string | number | null;
+  generators: string | number | null;
+  submitted: string | number | null;
+  videos: string | number | null;
+  failed: string | number | null;
+  pending: string | number | null;
+  image_generators: string | number | null;
+  images_submitted: string | number | null;
+  images: string | number | null;
+  image_failed: string | number | null;
+  image_pending: string | number | null;
+  audio_generators: string | number | null;
+  audios_submitted: string | number | null;
+  audios: string | number | null;
+  audio_failed: string | number | null;
+  audio_pending: string | number | null;
+  missing_user_ids?: string[] | null;
+  unknown_client_ids?: string[] | null;
+};
+export type GenerationItemRow = {
+  job_id: string | null;
+  surface: string | null;
+  engine_id: string | null;
+  engine_label: string | null;
+  status: string | null;
+  created_at: string | null;
+  client: string | null;
+};

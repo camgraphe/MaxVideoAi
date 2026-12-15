@@ -1,3 +1,4 @@
+import { STARTER_SOURCE_AVAILABLE_SQL } from './starter-eligibility';
 import { marketingVideoReader } from '@/server/marketing-media/public-read';
 import { query } from '@/lib/db';
 import {
@@ -87,6 +88,13 @@ export async function getPlaylistItems(playlistId: string): Promise<PlaylistItem
         pi.playlist_id,
         pi.video_id,
         pi.order_index,
+        p.slug AS playlist_slug,
+        p.is_public AS playlist_public,
+        j.hidden,
+        j.surface,
+        CASE WHEN j.surface IN ('audio', 'image') THEN (${STARTER_SOURCE_AVAILABLE_SQL}) ELSE FALSE END AS starter_available,
+        j.audio_url AS starter_audio,
+        j.thumb_url AS starter_image,
         pi.pinned,
         pi.created_at,
         COALESCE(
@@ -108,6 +116,7 @@ export async function getPlaylistItems(playlistId: string): Promise<PlaylistItem
         j.visibility,
         j.indexable
       FROM playlist_items pi
+      JOIN playlists p ON p.id = pi.playlist_id
       LEFT JOIN app_jobs j ON j.job_id = pi.video_id
       WHERE pi.playlist_id = $1
       ORDER BY pi.order_index ASC, pi.created_at ASC`,

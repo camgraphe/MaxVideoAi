@@ -52,10 +52,10 @@ test('price review leads with readable scenarios and accurate changed count whil
     { preview, busy: false, onCancel() {}, onConfirm() {} })));
   const document = dom.window.document;
   assert.match(document.querySelector('h2')!.textContent!, /Upscale Video Topaz/);
-  assert.match(document.querySelector('header')!.textContent!, /2 scenarios · 1 price changed/);
+  assert.match(document.querySelector('header')!.textContent!, /2 scénarios · 1 prix modifié/);
   const priceTable = document.querySelector('table')!;
   assert.equal(priceTable.querySelectorAll('thead th').length, 4);
-  assert.match(priceTable.textContent!, /Minimum per run/);
+  assert.match(priceTable.textContent!, /Minimum par exécution/);
   assert.match(priceTable.textContent!, /10 s · 720p → 1080p · 30 fps/);
   assert.doesNotMatch(priceTable.textContent!, /billing-product:|fixed-product-current/);
   const details = document.querySelector('details')!;
@@ -63,6 +63,6 @@ test('price review leads with readable scenarios and accurate changed count whil
   assert.equal(details.open, false);
   assert.match(details.textContent!, /billing-product:upscale-video-topaz:10s:1080p:720p-source:30fps/);
   assert.match(details.textContent!, /fixed-product-current/);
-  assert.match(document.querySelector('footer')!.textContent!, /Cancel.*Confirm and apply now/);
+  assert.match(document.querySelector('footer')!.textContent!, /Annuler.*Confirmer et appliquer maintenant/);
   dom.window.close();
 });

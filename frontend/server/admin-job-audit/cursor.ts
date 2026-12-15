@@ -27,7 +27,8 @@ export function parseCursorParam(value: string | null): { createdAt: Date | null
   return { createdAt: null, id: null };
 }
 
-export function formatCursorValue(row: { created_at: string; id: number }): string {
+export function formatCursorValue(row: { created_at: string; id: number; cursor_at?:string }): string {
+  if (row.cursor_at && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/.test(row.cursor_at)) return row.cursor_at+'|'+row.id;
   const createdAt = new Date(row.created_at);
   if (Number.isNaN(createdAt.getTime())) {
     return String(row.id);

@@ -1,3 +1,4 @@
+import type { ModelWindow } from './admin-model-activity';
 import { applicationJobSql } from '@/server/app-job-origin';
 import { getEngineAliases, listFalEngines } from '@/config/falEngines';
 import { isDatabaseConfigured, query } from '@/lib/db';
@@ -110,10 +111,10 @@ export async function recordGenerateMetric(input: GenerateMetricInput): Promise<
   }
 }
 
-export async function fetchEnginePerformanceMetrics(days = 30): Promise<EnginePerformanceMetric[]> {
+export async function fetchEnginePerformanceMetrics(days = 30, window?:ModelWindow): Promise<EnginePerformanceMetric[]> {
   if (!isDatabaseConfigured()) return [];
 
-  const rows = await query<EngineMetricRow>(
+  const events = query<EngineMetricRow>(
     `
       SELECT
         engine_id,
@@ -126,16 +127,17 @@ export async function fetchEnginePerformanceMetrics(days = 30): Promise<EnginePe
         NULL AS avg_duration_ms,
         NULL AS p95_duration_ms
       FROM app_generate_metrics
-      WHERE created_at >= NOW() - ($1::text || ' days')::interval
+      WHERE ${window ? 'created_at >= $1::timestamptz AND created_at < $2::timestamptz AND user_id IS NOT NULL AND user_id <> ALL($3::text[])'
+        : "created_at >= NOW() - ($1::text || ' days')::interval"}
       GROUP BY engine_id, mode
       ORDER BY engine_id ASC, mode ASC
     `,
-    [String(days)]
+    window ? [window.from,window.to,window.excluded] : [String(days)]
   );
 
   // Request attempt events include historical misclassified completions. Their duration
   // is never a generation latency sample. Attach observed timings independently.
-  const observed = await fetchObservedGenerationDurations(days);
+  const [rows,observed] = await Promise.all([events,fetchObservedGenerationDurations(days,{window})]);
   const result: EnginePerformanceMetric[] = rows.map((row) => ({
     engineId: row.engine_id,
     engineLabel: row.engine_label ?? row.engine_id,
@@ -175,8 +177,10 @@ export type DurationQuery = <T>(sql: string, params?: readonly unknown[]) => Pro
 export async function fetchObservedGenerationDurations(days = 30, options?: {
   queryFn?: DurationQuery;
   databaseConfigured?: boolean;
+  window?: ModelWindow;
 }): Promise<ObservedDurationRow[]> {
   if (!(options?.databaseConfigured ?? isDatabaseConfigured())) return [];
+  const window = options?.window;
   const aliases = new Map<string, string>();
   for (const engine of listFalEngines()) {
     for (const alias of [engine.id, engine.modelSlug, engine.engine.id, ...getEngineAliases(engine)]) {
@@ -196,12 +200,14 @@ export async function fetchObservedGenerationDurations(days = 30, options?: {
         WHERE l.job_id = j.job_id AND LOWER(l.status) IN ('completed', 'poll:completed')
         ORDER BY l.created_at ASC LIMIT 1
       ) completion ON completion.created_at > j.created_at
-      WHERE ${applicationJobSql('j')} AND j.status = 'completed' AND j.created_at >= NOW() - ($1::text || ' days')::interval
+      WHERE ${applicationJobSql('j')} AND j.status = 'completed' AND ${window ?
+        'j.created_at >= $1::timestamptz AND j.created_at < $4::timestamptz AND completion.created_at < $4::timestamptz AND j.user_id IS NOT NULL AND j.user_id <> ALL($5::text[])'
+        : "j.created_at >= NOW() - ($1::text || ' days')::interval"}
     )
     SELECT engine_id, COUNT(*) AS completed_count, AVG(duration_ms) AS avg_duration_ms,
       PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95_duration_ms
     FROM samples GROUP BY engine_id ORDER BY engine_id
-  `, [String(days), [...aliases.keys()], [...aliases.values()]]);
+  `, [window?.from ?? String(days), [...aliases.keys()], [...aliases.values()], ...(window ? [window.to,window.excluded] : [])]);
 }
 
 export async function fetchEngineAverageDurations(days = 30, options?: {

@@ -1,5 +1,6 @@
 import { isDatabaseConfigured, query } from '@/lib/db';
 import { BUILTIN_STARTER_MEDIA, isPublicStarterMediaUrl, STARTER_MEDIA_SLUGS, type StarterMedia, type StarterMediaSurface } from '@/lib/starter-media';
+import { STARTER_SOURCE_AVAILABLE_SQL } from './playlists/starter-eligibility';
 
 /** Admin playlists override the bundled starter selection. No schema writes in this read path. */
 export async function listStarterMedia(surface: StarterMediaSurface): Promise<StarterMedia[]> {
@@ -14,9 +15,10 @@ export async function listStarterMedia(surface: StarterMediaSurface): Promise<St
        WHERE p.slug = $1 AND p.is_public = TRUE
          AND j.visibility = 'public' AND COALESCE(j.indexable, TRUE)
          AND j.hidden IS NOT TRUE AND j.surface = $2
+         AND ${STARTER_SOURCE_AVAILABLE_SQL}
        ORDER BY pi.order_index ASC, pi.created_at ASC LIMIT 12
     `, [STARTER_MEDIA_SLUGS[surface], surface]);
-    const media = rows.filter(item => isPublicStarterMediaUrl(item.src));
+    const media = rows.filter(item => isPublicStarterMediaUrl(item.src, surface));
     return media.length ? media : BUILTIN_STARTER_MEDIA[surface];
   } catch {
     // Bundled public samples remain usable before the optional playlist migration.

@@ -21,31 +21,31 @@ export function ProductPolicyEditor({ row, draft, locked, busy, onChange, onPrev
     <input aria-label={label} type="number" min={0} step={step} value={draft[key]} disabled={locked}
       onChange={(event) => onChange(key, event.target.value)} className="w-36 rounded-md border border-border bg-surface px-3 py-2 text-sm" />
   </label>;
-  return <div className="space-y-3 rounded-lg border border-[#cbb9ff] bg-[#f1ebff] p-3" aria-label="Product policy editor">
+  return <div className="pc-product-editor space-y-3" aria-label="Règle tarifaire du produit">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <strong className="text-sm">{draft.engineId} · {draft.mode || 'all modes'} · {draft.currency}</strong>
-      <button type="button" disabled={locked} onClick={onClose} className="text-xs underline">Close editor</button>
+      <strong className="text-sm">{draft.engineId} · {draft.mode || 'tous les modes'} · {draft.currency}</strong>
+      <button type="button" disabled={locked} onClick={onClose} className="text-xs underline">Fermer l’éditeur</button>
     </div>
     <div className="flex flex-wrap items-end gap-3">
-      {recast ? <label className="space-y-1 text-xs"><span className="block">Supplier cost coefficient (×)</span>
-        <input aria-label="Supplier cost coefficient (×)" type="number" min={1} max={10} step="0.01" disabled={locked}
+      {recast ? <label className="space-y-1 text-xs"><span className="block">Coefficient du coût fournisseur (×)</span>
+        <input aria-label="Coefficient du coût fournisseur (×)" type="number" min={1} max={10} step="0.01" disabled={locked}
           value={draft.marginPercent === '' ? '' : Number(draft.marginPercent) / 100 + 1}
           onChange={event => onChange('marginPercent', event.target.value === '' ? '' : String(Number(((Number(event.target.value) - 1) * 100).toFixed(8))))}
           className="w-36 rounded-md border border-border bg-surface px-3 py-2 text-sm" /></label>
-        : <>{field('marginPercent', 'Supplier cost markup (%)')}{field('marginFlatCents', 'Additional flat fee (cents)', '1')}</>}
+        : <>{field('marginPercent', 'Majoration du coût fournisseur (%)')}{field('marginFlatCents', 'Forfait supplémentaire (centimes)', '1')}</>}
       <AdminActionButton type="button" variant="primary" disabled={locked} onClick={onPreview}>
-        {busy ? 'Building preview…' : 'Preview policy change'}
+        {busy ? 'Préparation de l’aperçu…' : 'Prévisualiser la règle'}
       </AdminActionButton>
     </div>
     <p className="text-xs text-text-secondary">{recast
-      ? 'Customer price uses provider cost × coefficient, with canonical cent rounding. ×2 corresponds to 100% markup and approximately 50% gross margin. Source and output seconds both contribute when a source video is used. This policy applies only to Recast.'
-      : 'Markup applies to the supplier cost; gross margin is the share of the customer price. Rounding and minimums remain in the billing calculation. Preview all affected variants before confirming.'}</p>
-    <details className="rounded-md border border-border bg-surface p-2 text-xs">
-      <summary className="cursor-pointer font-semibold">Scope, extras and current source</summary>
-      <p className="my-2 break-all font-mono">{draft.id} · {draft.mode || 'all modes'} · {draft.resolution || 'all tiers'} · {draft.compatibilityProfile}</p>
-      <p className="mb-2 text-text-secondary">Current source: {row.effectiveProvenance?.sourceRuleId ?? (recast ? 'Unavailable — configure a scoped rule' : 'versioned policy')}. This editor preserves the selected scope.</p>
-      {recast ? <p>USD · standard billing · no flat fee or audio/upscale surcharge.</p>
-        : <div className="flex flex-wrap gap-3">{field('surchargeAudioPercent', 'Audio surcharge (%)')}{field('surchargeUpscalePercent', 'Upscale surcharge (%)')}</div>}
+      ? 'Le prix de Recast correspond au coût fournisseur multiplié par le coefficient et arrondi au centime. Un coefficient de 2 représente une majoration de 100 % et une marge brute d’environ 50 %. Les durées de la source et du résultat comptent toutes les deux si une vidéo est fournie.'
+      : 'La majoration s’applique au coût fournisseur. La marge brute se mesure sur le prix client. Avant de confirmer, vérifiez l’aperçu de chaque variante avec ses arrondis et ses minimums.'}</p>
+    <details className="pc-block text-xs">
+      <summary className="cursor-pointer font-semibold">Périmètre, suppléments et source</summary>
+      <p className="my-2 break-all font-mono">{draft.id} · {draft.mode || 'tous les modes'} · {draft.resolution || 'tous les niveaux'} · {draft.compatibilityProfile}</p>
+      <p className="mb-2 text-text-secondary">Source actuelle · {row.effectiveProvenance?.sourceRuleId ?? (recast ? 'indisponible, créez une règle spécifique' : 'règle versionnée')}. La règle conserve le périmètre sélectionné.</p>
+      {recast ? <p>USD · facturation standard · sans forfait ni supplément audio ou agrandissement.</p>
+        : <div className="flex flex-wrap gap-3">{field('surchargeAudioPercent', 'Supplément audio (%)')}{field('surchargeUpscalePercent', 'Supplément d’agrandissement (%)')}</div>}
     </details>
   </div>;
 }

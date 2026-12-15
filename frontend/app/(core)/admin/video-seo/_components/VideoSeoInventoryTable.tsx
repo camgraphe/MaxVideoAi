@@ -1,582 +1,153 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useState, useTransition, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import Link from 'next/link';
+import { ChevronLeft, ChevronRight, LayoutGrid, List, Play, X } from 'lucide-react';
+import { useAccessibleModal } from '@/components/ui/useAccessibleModal';
 import { VideoThumbnailEditor } from '@/components/admin/VideoThumbnailEditor.client';
-import { Button } from '@/components/ui/Button';
+import { AdminDensity } from '@/components/admin/AdminDensity.client';
 import { VideoSeoEditorialEditor } from './VideoSeoEditorialEditor.client';
 import { VideoSeoRolloutRemovalButton } from './VideoSeoRolloutRemovalButton.client';
-import {
-  formatDate,
-  formatDateTime,
-  formatDuration,
-  type WatchRow,
-} from '../_lib/video-seo-admin-helpers';
+import { VideoSeoChecks } from './VideoSeoChecks';
+import { searchInventory,statuses,type SeoItem,type SeoReview } from '../_lib/inventory';
 
-const CANONICAL_BLOCKER_LABELS = [
-  'Missing canonical',
-  'Canonical mismatch',
-  'Canonical conflict',
-  'Canonical target not indexable',
-] as const;
-
-export function VideoSeoInventoryTable({ rows, initialSelectedId }: { rows: WatchRow[]; initialSelectedId?: string }) {
-  const [selectedId, setSelectedId] = useState<string | null>(() => rows.some(row => row.entry.id === initialSelectedId) ? initialSelectedId! : null);
-  const selectedRow = useMemo(
-    () => rows.find((row) => row.entry.id === selectedId) ?? null,
-    [rows, selectedId]
-  );
-
-  useEffect(() => {
-    if (selectedId && !selectedRow) {
-      setSelectedId(null);
-    }
-  }, [selectedId, selectedRow]);
-
-  return (
-    <>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4">
-        {rows.map((row) => (
-          <VideoSeoVideoCard
-            key={row.entry.id}
-            row={row}
-            selected={row.entry.id === selectedId}
-            onSelect={() => setSelectedId(row.entry.id)}
-          />
-        ))}
+export function VideoSeoInventoryTable({ rows,selectedRow }:{rows:SeoItem[];selectedRow:SeoReview|null}) {
+  const router = useRouter();
+  const [pending,start] = useTransition();
+  const [filter,setFilter] = useState('all');
+  const [q,setQ] = useState('');
+  const [offset,setOffset] = useState(0);
+  const [grid,setGrid] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  const filtered = searchInventory(rows,filter,q);
+  const limit = grid ? 24 : 50;
+  const page = Math.min(Math.floor(offset/limit),Math.max(0,Math.ceil(filtered.length/limit)-1));
+  const first = page*limit;
+  const displayed = filtered.slice(first,first+limit);
+  const position = filtered.findIndex(item=>item.id===selectedRow?.entry.id);
+  const turn = (next:number) => { setOffset(next); body.current?.scrollTo(0,0); };
+  const show = (id?:string) => start(()=>router.replace(id?'/admin/video-seo?video='+encodeURIComponent(id):'/admin/video-seo',{scroll:false}));
+  const visit = (n:number) => { turn(n); show(filtered[n].id); };
+  return <section className="vs-table">
+    <div className="ar-line">
+      <div className="ar-tools">
+        <input type="search" className="ad-input" aria-label="Rechercher une fiche vidéo" placeholder="Titre, modèle, mot-clé ou ID"
+          value={q} onChange={event=>{setQ(event.target.value);turn(0);}}/>
+        <select className="ad-input" aria-label="Filtrer les fiches" value={filter} onChange={event=>{setFilter(event.target.value);turn(0);}}>
+          <option value="all">Toutes les fiches</option>
+          <option value="issues">Avec blocages</option>
+          <option value="candidates">Candidatures</option>
+          <option value="eligible">Éligibles</option>
+          <option value="archives">Désactivées</option>
+        </select>
       </div>
-
-      {selectedRow ? <VideoSeoDetailModal row={selectedRow} onClose={() => setSelectedId(null)} /> : null}
-    </>
-  );
-}
-
-function VideoSeoVideoCard({
-  row,
-  selected,
-  onSelect,
-}: {
-  row: WatchRow;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const frameClass = row.seoStatus === 'disabled'
-    ? 'border-hairline opacity-75'
-    : row.isReady
-      ? 'border-emerald-500/40 hover:border-emerald-500/70'
-      : 'border-warning-border/70 hover:border-warning-border';
-
-  return (
-    <article className="group relative min-w-0">
-      <button
-        type="button"
-        aria-label={`Open video SEO details for ${row.generatedTitle}`}
-        onClick={onSelect}
-        className={`w-full min-w-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${selected ? 'ring-2 ring-ring ring-offset-2 ring-offset-bg' : ''}`}
-      >
-        <span className={`block overflow-hidden rounded-lg border bg-black transition ${frameClass}`}>
-          {row.video?.thumbUrl ? (
-            <Image
-              src={row.video.thumbUrl}
-              alt=""
-              width={360}
-              height={203}
-              unoptimized
-              className="aspect-video w-full object-contain transition group-hover:brightness-105"
-            />
-          ) : (
-            <span className="flex aspect-video items-center justify-center bg-bg text-xs font-medium text-text-muted">
-              No thumbnail
-            </span>
-          )}
-        </span>
-        <span className="mt-2 block line-clamp-2 text-sm font-semibold leading-5 text-text-primary group-hover:underline">
-          {row.generatedTitle}
-        </span>
-        <span className="sr-only">
-          {row.isReady ? 'Ready for sitemap' : 'Needs review'}, status {row.seoStatus}
-        </span>
-      </button>
-      <VideoSeoRolloutRemovalButton
-        videoId={row.entry.id}
-        title={row.generatedTitle}
-        seoStatus={row.seoStatus}
-        compact
-      />
-    </article>
-  );
-}
-
-function VideoSeoDetailModal({ row, onClose }: { row: WatchRow; onClose: () => void }) {
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [onClose]);
-
-  return (
-    <div
-      className="fixed inset-0 z-[10050] flex items-center justify-center bg-surface-on-media-dark-60 px-3 py-4 backdrop-blur-sm sm:px-6"
-      onMouseDown={onClose}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`video-seo-detail-${row.entry.id}`}
-        onMouseDown={(event) => event.stopPropagation()}
-        className="flex max-h-[94vh] w-full max-w-[min(1500px,96vw)] flex-col overflow-hidden rounded-lg border border-hairline bg-bg shadow-2xl"
-      >
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-hairline bg-surface px-4 py-4 sm:px-5">
-          <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusPill tone={row.inVideoSitemap ? 'ok' : 'warn'}>
-                Sitemap: {row.inVideoSitemap ? 'Yes' : 'No'}
-              </StatusPill>
-              <StatusPill tone={row.seoStatus === 'approved' ? 'ok' : 'neutral'}>{row.seoStatus}</StatusPill>
-              <StatusPill tone={row.isReady ? 'ok' : 'warn'}>{row.isReady ? 'Ready' : 'Review'}</StatusPill>
-            </div>
-            <h2 id={`video-seo-detail-${row.entry.id}`} className="text-xl font-semibold text-text-primary sm:text-2xl">
-              {row.generatedTitle}
-            </h2>
-            <p className="text-sm text-text-muted">
-              {row.entry.engineLabel} · {row.entry.engineFamily} · Priority {row.entry.priority}
-            </p>
-          </div>
-          <Button type="button" variant="outline" size="sm" onClick={onClose} autoFocus>
-            Close
-          </Button>
-        </header>
-
-        <div className="overflow-y-auto px-4 py-5 sm:px-5">
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1.08fr)_minmax(380px,0.92fr)]">
-            <div className="space-y-5">
-              <WatchPreview
-                title={row.generatedTitle}
-                watchPath={row.watchPath}
-                thumbUrl={row.video?.thumbUrl ?? null}
-                ready={row.isReady}
-              />
-              <VideoSeoVideoSummary row={row} />
-              <VideoSeoRolloutPanel row={row} />
-            </div>
-
-            <div className="space-y-5">
-              <VideoSeoActionsPanel row={row} />
-              <VideoSeoEditorialPanel row={row} />
-              <VideoSeoEditorPanel row={row} />
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function VideoSeoVideoSummary({ row }: { row: WatchRow }) {
-  return (
-    <section className="space-y-3 rounded-lg border border-hairline bg-surface px-4 py-4">
-      <div className="min-w-0 space-y-2">
-        <p className="line-clamp-3 text-sm text-text-secondary">{row.generatedIntro}</p>
-        <div className="grid gap-2 text-xs text-text-muted sm:grid-cols-2">
-          <p>
-            Model/examples source:{' '}
-            <Link href={row.entry.sourcePath} prefetch={false} className="font-medium text-text-primary hover:underline">
-              {row.entry.sourceLabel}
-            </Link>
-          </p>
-          <p className="flex flex-wrap items-center gap-2">
-            Editorial data:
-            <StatusPill tone={row.editorialSourceLabel === 'DB override' ? 'ok' : 'neutral'}>
-              {row.editorialSourceLabel === 'DB override' ? 'DB override' : 'Config fallback'}
-            </StatusPill>
-          </p>
-          <p>
-            Public URL:{' '}
-            <a href={row.watchUrl} className="break-all font-mono text-[11px] text-text-primary hover:underline">
-              {row.watchUrl}
-            </a>
-          </p>
-          <p>
-            Video ID:{' '}
-            <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-text-primary">
-              {row.entry.id}
-            </code>
-          </p>
-          <p>Target keyword: {row.targetKeyword || 'Missing'}</p>
-          <p>Prompt words: {row.promptWordCount}</p>
-          <p>Published target: {formatDate(row.entry.publishedAt)}</p>
+      <div className="ar-tools">
+        {!grid && <AdminDensity/>}
+        <div className="ad-switch">
+          <button type="button" aria-label="Liste" onClick={()=>setGrid(false)} aria-pressed={!grid}><List size={15}/></button>
+          <button type="button" aria-label="Grille" onClick={()=>setGrid(true)} aria-pressed={grid}><LayoutGrid size={15}/></button>
         </div>
       </div>
-    </section>
-  );
+    </div>
+    <div ref={body} className="ad-grid vs-scroll" aria-busy={pending}>
+      {!displayed.length ? <p className="ar-empty">Aucune fiche pour cette sélection.</p>
+        : grid ? <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4">
+          {displayed.map(item=><VideoSeoVideoCard item={item} key={item.id} open={()=>show(item.id)}/>)}
+        </div> : <table aria-label="Fiches vidéo">
+          <thead><tr><th>Vidéo</th><th>Modèle</th><th>État</th><th>Sitemap</th><th>Contrôles</th>
+            <th className="ad-num">Complétude</th><th className="ad-num">Différence</th></tr></thead>
+          <tbody>{displayed.map(item=><tr key={item.id} onClick={()=>show(item.id)} data-selected={item.id===selectedRow?.entry.id||undefined}>
+            <td><button className="vs-link" type="button" title={item.title}>
+              <WatchPreview item={item}/><span>{item.title || item.id}</span></button></td>
+            <td>{item.engine}</td>
+            <td>{statuses[item.status] ?? item.status}</td>
+            <td><StatusPill item={item}/></td>
+            <td>{item.technical+item.editorial || '—'}</td>
+            <td className="ad-num">{item.completeness}/100</td><td className="ad-num">{item.differentiation}/100</td>
+          </tr>)}</tbody>
+        </table>}
+    </div>
+    <div className="ad-pager">
+      <span role="status">{pending?'Chargement…':filtered.length?`${first+1}–${first+displayed.length} sur ${filtered.length}`:'0 résultat'}</span>
+      <div className="ar-tools">
+        <button type="button" className="ad-icon" disabled={!page} aria-label="Page précédente" onClick={()=>turn(first-limit)}><ChevronLeft size={16}/></button>
+        <button type="button" className="ad-icon" disabled={first+limit>=filtered.length} aria-label="Page suivante" onClick={()=>turn(first+limit)}><ChevronRight size={16}/></button>
+      </div>
+    </div>
+    {selectedRow && <VideoSeoDetailModal key={selectedRow.entry.id} row={selectedRow} pending={pending} onClose={()=>show()}
+      previous={position>0?()=>visit(position-1):undefined} next={position>=0 && position+1<filtered.length?()=>visit(position+1):undefined}/>}
+  </section>;
 }
 
-function VideoSeoRolloutPanel({ row }: { row: WatchRow }) {
-  return (
-    <section className="space-y-4 rounded-lg border border-hairline bg-surface px-4 py-4">
-      <div className="flex flex-wrap gap-2">
-        <StatusPill tone={row.sitemapEligibilityLabel === 'Eligible' ? 'ok' : 'warn'}>
-          Sitemap eligibility: {row.sitemapEligibilityLabel}
-        </StatusPill>
-        <StatusPill tone={row.robots === 'index, follow' ? 'ok' : 'warn'}>Robots: {row.robots}</StatusPill>
-        <StatusPill tone={row.canonicalBlockers.length ? 'warn' : 'ok'}>
-          Canonical: {row.canonicalBlockers.length ? 'Review' : 'OK'}
-        </StatusPill>
-        <StatusPill tone={row.video?.visibility === 'public' ? 'ok' : 'warn'}>
-          {row.video?.visibility === 'public' ? 'Public' : 'Private or missing'}
-        </StatusPill>
-        <StatusPill tone={row.video?.indexable ? 'ok' : 'warn'}>
-          {row.video?.indexable ? 'Discovery on' : 'Discovery off'}
-        </StatusPill>
-        <StatusPill tone={row.video?.videoUrl ? 'ok' : 'warn'}>
-          {row.video?.videoUrl ? 'Video asset' : 'Missing video'}
-        </StatusPill>
-        <StatusPill tone={row.stableVideoAsset ? 'ok' : 'warn'}>
-          {row.stableVideoAsset ? 'Stable video URL' : 'Temporary video URL'}
-        </StatusPill>
-        <StatusPill tone={row.video?.thumbUrl ? 'ok' : 'warn'}>
-          {row.video?.thumbUrl ? 'Thumbnail' : 'Missing thumb'}
-        </StatusPill>
-        <StatusPill tone={row.stableThumbnailAsset ? 'ok' : 'warn'}>
-          {row.stableThumbnailAsset ? 'Stable thumbnail URL' : 'Temporary thumbnail URL'}
-        </StatusPill>
-        <StatusPill tone={row.internalLinkTargets ? 'ok' : 'warn'}>
-          {row.internalLinkTargets ? 'Internal links' : 'Missing internal links'}
-        </StatusPill>
-      </div>
-
-      <div className="grid gap-2 text-xs text-text-secondary sm:grid-cols-2">
-        <p>Created: {formatDateTime(row.video?.createdAt)}</p>
-        <p>Aspect ratio: {row.video?.aspectRatio ?? 'Unknown'}</p>
-        <p>Duration: {formatDuration(row.video?.durationSec)}</p>
-        <p>Audio: {row.video?.hasAudio ? 'Yes' : 'No'}</p>
-      </div>
-
-      <InfoPanel title="Sitemap eligibility:">
-        <p className={row.inVideoSitemap ? 'text-sm font-semibold text-success' : 'text-sm font-semibold text-warning'}>
-          {row.sitemapEligibilityLabel}
-        </p>
-        <ReasonList items={row.sitemapEligibilityReasons} maxItems={6} />
-      </InfoPanel>
-
-      <InfoPanel title="Canonical">
-        <p className="break-all font-mono text-[11px] text-text-secondary">{row.canonicalUrl ?? 'Missing canonical'}</p>
-        <p className="mt-1 break-all font-mono text-[11px] text-text-muted">Expected: {row.expectedCanonicalUrl}</p>
-        {row.canonicalBlockers.length ? (
-          <ReasonList items={row.canonicalBlockers} tone="warn" />
-        ) : (
-          <p className="mt-2 text-xs text-text-muted">
-            Canonical checks pass: {CANONICAL_BLOCKER_LABELS.join(', ')}.
-          </p>
-        )}
-      </InfoPanel>
-
-      {row.technicalEligibilityBlockers.length ? (
-        <InfoPanel title="Technical / eligibility blockers" tone="warn">
-          <ReasonList items={row.technicalEligibilityBlockers} maxItems={6} tone="warn" />
-        </InfoPanel>
-      ) : (
-        <p className="text-xs text-text-muted">No technical or eligibility blocker detected.</p>
-      )}
-
-      <InfoPanel title="Editorial QA errors">
-        {row.editorialQaErrors.length ? (
-          <ReasonList items={row.editorialQaErrors} maxItems={6} tone="warn" />
-        ) : (
-          <p className="text-xs text-text-muted">No contractual QA error detected.</p>
-        )}
-      </InfoPanel>
-    </section>
-  );
+function StatusPill({item}:{item:SeoItem}) {
+  return <span className="ad-dot" data-tone={item.sitemap?'good':item.status==='disabled'?undefined:'warn'}>
+    {item.sitemap?'Éligible':item.status==='disabled'?'Archive':'Hors sitemap'}
+  </span>;
 }
 
-function VideoSeoEditorialPanel({ row }: { row: WatchRow }) {
-  return (
-    <section className="space-y-4 rounded-lg border border-hairline bg-surface px-4 py-4">
-      <InfoPanel title="Preview SERP">
-        <p className="line-clamp-2 text-sm font-semibold text-text-primary">{row.previewSerpTitle}</p>
-        <p className="mt-1 line-clamp-4 text-xs leading-5 text-text-secondary">{row.previewSerpDescription}</p>
-        <p className="mt-2 truncate font-mono text-[11px] text-text-muted">{row.watchUrl}</p>
-      </InfoPanel>
-
-      <div className="space-y-3">
-        <ScoreMeter label="Completeness" value={row.completenessScore} tone={row.completenessScore >= 80 ? 'ok' : 'warn'} />
-        <ScoreMeter
-          label="Differentiation"
-          value={row.differentiationScore}
-          tone={row.differentiationScore >= 70 ? 'ok' : 'neutral'}
-        />
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <StatusPill tone="neutral">{row.entry.engineFamily}</StatusPill>
-        <StatusPill tone={row.relatedCount >= 3 ? 'ok' : 'neutral'}>{row.relatedCount} related</StatusPill>
-        {row.parentPath ? <StatusPill tone="neutral">Parent hub</StatusPill> : null}
-      </div>
-
-      <p className="text-sm text-text-secondary">{row.entry.reasonForSelection}</p>
-
-      <p className="text-xs text-text-muted">
-        VideoObject.name: <span className="font-medium text-text-primary">{row.videoObjectName}</span>
-      </p>
-
-      <LinkList row={row} />
-    </section>
-  );
+function WatchPreview({item}:{item:SeoItem}) {
+  return item.thumb ? <Image alt="" src={item.thumb} unoptimized width={192} height={108} loading="lazy" className="object-contain"/>
+    : <span aria-hidden className="vs-placeholder"><Play size={14}/></span>;
 }
 
-function VideoSeoActionsPanel({ row }: { row: WatchRow }) {
-  return (
-    <section className="space-y-3 rounded-lg border border-hairline bg-surface px-4 py-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <ActionLink href={row.watchPath} primary>
-          Open watch page
-        </ActionLink>
-        <ActionLink href={row.auditPath}>Open job audit</ActionLink>
-        {row.video?.videoUrl ? (
-          <ActionAnchor href={row.video.videoUrl}>
-            Open video asset
-          </ActionAnchor>
-        ) : null}
-        {row.video?.thumbUrl ? (
-          <ActionAnchor href={row.video.thumbUrl}>
-            Open thumbnail
-          </ActionAnchor>
-        ) : null}
-      </div>
+function VideoSeoVideoCard({item,open}:{item:SeoItem;open:()=>void}) {
+  return <article className="vs-card">
+    <button type="button" onClick={open} title={item.title}>
+      <WatchPreview item={item}/><strong>{item.title||item.id}</strong>
+      <span><StatusPill item={item}/> · {item.engine}</span>
+    </button>
+    <VideoSeoRolloutRemovalButton videoId={item.id} title={item.title} seoStatus={item.status} compact/>
+  </article>;
+}
 
-      <details className="rounded-lg border border-hairline bg-bg/40">
-        <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium text-text-primary marker:hidden">
-          Thumbnail tools
-        </summary>
-        <div className="border-t border-hairline px-3 py-3">
-          <VideoThumbnailEditor
-            videoId={row.entry.id}
-            title={row.generatedTitle}
-            engineLabel={row.video?.engineLabel ?? row.entry.engineLabel}
-            initialThumbUrl={row.video?.thumbUrl ?? null}
-            videoUrl={row.video?.videoUrl ?? null}
-            className="max-w-none"
-          />
+type DetailProps = {row:SeoReview;pending:boolean;onClose:()=>void;previous?:()=>void;next?:()=>void};
+function VideoSeoDetailModal({row,pending,onClose,previous,next}:DetailProps) {
+  const [panel,setPanel]=useState('review');
+  const [dirty,setDirty]=useState(false);
+  const [saving,setSaving]=useState(false);
+  const scroll = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const busy = saving || pending;
+  function leave(action?:()=>void) {
+    if (!busy && action && (!dirty || window.confirm('Abandonner les modifications de cette fiche ?'))) action();
+  }
+  useEffect(()=>{
+    if (!dirty) return;
+    function prevent(event:BeforeUnloadEvent){event.preventDefault();event.returnValue='';}
+    window.addEventListener('beforeunload',prevent);
+    return ()=>window.removeEventListener('beforeunload',prevent);
+  },[dirty]);
+  const {dialogRef,onDialogKeyDown}=useAccessibleModal<HTMLElement>({onClose:()=>leave(onClose),closeDisabled:busy});
+  return <div className="ad-curtain" onClick={event=>{if(event.target===event.currentTarget)leave(onClose);}}>
+    <aside className="ad-drawer vs-review" role="dialog" aria-modal="true" tabIndex={-1} aria-labelledby="vs-heading"
+      ref={dialogRef} onKeyDown={onDialogKeyDown}>
+      <header>
+        <div><span>{row.entry.engineLabel} · {statuses[row.seoStatus] ?? row.seoStatus}</span>
+          <h2 id="vs-heading">{row.editorial?.seoTitle || row.generatedTitle || row.entry.id}</h2></div>
+        <button className="ad-icon" disabled={busy || !previous} aria-label="Fiche précédente" onClick={()=>leave(previous)}><ChevronLeft size={16}/></button>
+        <button className="ad-icon" disabled={busy || !next} aria-label="Fiche suivante" onClick={()=>leave(next)}><ChevronRight size={16}/></button>
+        <button className="ad-icon" disabled={busy} aria-label="Fermer la fiche" onClick={()=>leave(onClose)}><X size={16}/></button>
+      </header>
+      <div className="vs-tabs ad-switch" role="group" aria-label="Détail vidéo">
+        {[['review','Diagnostic'],['content','Texte et SEO'],['image','Vignette']].map(([id,label])=>
+          <button type="button" key={id} aria-pressed={panel===id} disabled={busy}
+            onClick={()=>{setPanel(id);scroll.current?.scrollTo(0,0);}}>{label}</button>)}
+      </div>
+      <div className="ad-drawer-body" ref={scroll}>
+        {panel==='review' && <>
+          <VideoSeoChecks row={row}/>
+          {!dirty && <VideoSeoRolloutRemovalButton videoId={row.entry.id} title={row.generatedTitle}
+            seoStatus={row.seoStatus} onRemoved={onClose}/>}
+        </>}
+        <div hidden={panel!=='content'}>
+          {row.editorial ? <VideoSeoEditorialEditor editorial={row.editorial} onDirty={setDirty} onSaving={setSaving}/> :
+            <p className="ar-note">Aucune fiche éditoriale associée à cette vidéo.</p>}
         </div>
-      </details>
-
-      <VideoSeoRolloutRemovalButton
-        videoId={row.entry.id}
-        title={row.generatedTitle}
-        seoStatus={row.seoStatus}
-      />
-    </section>
-  );
-}
-
-function VideoSeoEditorPanel({ row }: { row: WatchRow }) {
-  return (
-    <section className="space-y-3 rounded-lg border border-hairline bg-surface px-4 py-4">
-      <div>
-        <h3 className="text-sm font-semibold text-text-primary">Editorial editor</h3>
-        <p className="mt-1 text-xs text-text-muted">
-          Set SEO status to approved here. Sitemap inclusion still depends on QA, canonical, stable assets, and internal links.
-        </p>
+        {panel==='image' && <VideoThumbnailEditor videoId={row.entry.id} title={row.generatedTitle}
+          engineLabel={row.video?.engineLabel ?? row.entry.engineLabel} initialThumbUrl={row.video?.thumbUrl ?? null}
+          videoUrl={row.video?.videoUrl ?? null} className="max-w-none" onThumbnailUpdated={()=>router.refresh()}/>}
       </div>
-      {row.editorial ? (
-        <VideoSeoEditorialEditor editorial={row.editorial} />
-      ) : (
-        <p className="rounded-lg border border-hairline bg-bg/50 px-3 py-3 text-sm text-text-secondary">
-          This row is still using a config fallback. Add it as a candidate first to create an editable DB override.
-        </p>
-      )}
-    </section>
-  );
-}
-
-function WatchPreview({
-  title,
-  watchPath,
-  thumbUrl,
-  ready,
-}: {
-  title: string;
-  watchPath: string;
-  thumbUrl: string | null;
-  ready: boolean;
-}) {
-  return (
-    <Link
-      href={watchPath}
-      prefetch={false}
-      className="group relative block overflow-hidden rounded-lg border border-hairline bg-surface-2"
-    >
-      {thumbUrl ? (
-        <Image
-          src={thumbUrl}
-          alt={title}
-          width={960}
-          height={540}
-          unoptimized
-          className="aspect-video w-full bg-black object-contain transition group-hover:brightness-105"
-        />
-      ) : (
-        <div className="flex aspect-video items-center justify-center bg-bg text-xs font-medium text-text-muted">No thumbnail</div>
-      )}
-      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/70 to-transparent px-3 py-2 text-[11px] font-semibold text-white">
-        <span>{ready ? 'Ready' : 'Review'}</span>
-        <span>Open watch page</span>
-      </div>
-    </Link>
-  );
-}
-
-function LinkList({ row }: { row: WatchRow }) {
-  return (
-    <div className="space-y-1 text-xs text-text-muted">
-      {row.modelPath ? (
-        <p>
-          Model:{' '}
-          <Link href={row.modelPath} prefetch={false} className="font-medium text-text-primary hover:underline">
-            {row.modelLabel ?? row.modelPath}
-          </Link>
-        </p>
-      ) : null}
-
-      {row.examplesPath ? (
-        <p>
-          Examples:{' '}
-          <Link href={row.examplesPath} prefetch={false} className="font-medium text-text-primary hover:underline">
-            {row.examplesLabel ?? row.examplesPath}
-          </Link>
-        </p>
-      ) : null}
-
-      {row.parentPath ? (
-        <p>
-          Parent hub:{' '}
-          <Link href={row.parentPath} prefetch={false} className="font-medium text-text-primary hover:underline">
-            {row.parentLabel ?? row.parentPath}
-          </Link>
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-function InfoPanel({
-  children,
-  title,
-  tone = 'neutral',
-}: {
-  children: ReactNode;
-  title: string;
-  tone?: 'neutral' | 'warn';
-}) {
-  const toneClass = tone === 'warn'
-    ? 'border-warning-border/60 bg-warning-bg/15'
-    : 'border-hairline bg-bg/50';
-
-  return (
-    <div className={`rounded-lg border px-3 py-3 ${toneClass}`}>
-      <p className={tone === 'warn'
-        ? 'text-[11px] font-semibold uppercase tracking-[0.18em] text-warning'
-        : 'text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted'}
-      >
-        {title}
-      </p>
-      <div className="mt-2">{children}</div>
-    </div>
-  );
-}
-
-function ReasonList({
-  items,
-  maxItems = 4,
-  tone = 'neutral',
-}: {
-  items: string[];
-  maxItems?: number;
-  tone?: 'neutral' | 'warn';
-}) {
-  return (
-    <ul className={tone === 'warn' ? 'mt-2 space-y-1 text-xs text-warning' : 'mt-2 space-y-1 text-xs text-text-secondary'}>
-      {items.slice(0, maxItems).map((reason) => (
-        <li key={reason}>• {reason}</li>
-      ))}
-      {items.length > maxItems ? <li>• +{items.length - maxItems} more reason(s)</li> : null}
-    </ul>
-  );
-}
-
-function ActionLink({ children, href, primary = false }: { children: ReactNode; href: string; primary?: boolean }) {
-  return (
-    <Link
-      href={href}
-      prefetch={false}
-      className={
-        primary
-          ? 'inline-flex min-h-[36px] items-center justify-center rounded-input bg-[image:var(--brand-gradient)] px-3 py-1.5 text-xs font-semibold text-on-brand shadow-[var(--shadow-brand-button)]'
-          : 'inline-flex min-h-[36px] items-center justify-center rounded-input border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:border-border-hover hover:bg-surface-hover'
-      }
-    >
-      {children}
-    </Link>
-  );
-}
-
-function ActionAnchor({ children, href }: { children: ReactNode; href: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="inline-flex min-h-[36px] items-center justify-center rounded-input border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:border-border-hover hover:bg-surface-hover"
-    >
-      {children}
-    </a>
-  );
-}
-
-function StatusPill({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'ok' | 'warn' | 'neutral' }) {
-  const toneClasses =
-    tone === 'ok'
-      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700'
-      : tone === 'warn'
-        ? 'border-warning-border/60 bg-warning-bg/20 text-warning'
-        : 'border-surface-on-media-30 bg-surface-2 text-text-secondary';
-
-  return <span className={`inline-flex rounded-full border px-2 py-1 text-xs font-semibold ${toneClasses}`}>{children}</span>;
-}
-
-function ScoreMeter({
-  label,
-  value,
-  tone = 'neutral',
-}: {
-  label: string;
-  value: number;
-  tone?: 'ok' | 'warn' | 'neutral';
-}) {
-  const fillClass = tone === 'ok' ? 'bg-emerald-600' : tone === 'warn' ? 'bg-amber-500' : 'bg-slate-400';
-
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between gap-3 text-xs">
-        <span className="font-medium text-text-primary">{label}</span>
-        <span className="text-text-secondary">{value}/100</span>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-hairline">
-        <div className={`h-full rounded-full ${fillClass}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
-      </div>
-    </div>
-  );
+    </aside>
+  </div>;
 }

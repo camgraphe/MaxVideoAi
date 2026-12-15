@@ -1,3 +1,4 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import { Eye, Film, Radar, ShieldCheck } from 'lucide-react';
 import type { AdminMetricItem } from '@/components/admin-system/surfaces/AdminMetricGrid';
 import { isStablePublicMediaUrl } from '@/lib/media';
@@ -8,14 +9,8 @@ import type { GalleryVideo } from '@/server/videos';
 import type { PersistedVideoSeoEditorialEntry } from '@/server/video-seo-editorial';
 
 const numberFormatter = new Intl.NumberFormat('en-US');
-const dateFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-});
+const dateFormatter = new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Madrid', month: 'short', day: 'numeric', year: 'numeric' });
+const dateTimeFormatter = adminTimestamp('Europe/Madrid');
 
 export type WatchRow = {
   entry: SeoWatchVideoMeta;
@@ -152,9 +147,9 @@ export function buildWatchRow({ entry, video, editorial, isEligible, signals, re
     technicalEligibilityBlockers: uniqueList(technicalEligibilityBlockers),
     promptWordCount: countEditorialWords(generatedSignals?.promptText ?? video?.prompt ?? ''),
     modelPath,
-    modelLabel: generatedSignals?.modelLabel ?? (modelPath ? `Open ${entry.engineLabel} model page` : null),
+    modelLabel: generatedSignals?.modelLabel ?? (modelPath ? `Modèle ${entry.engineLabel}` : null),
     examplesPath,
-    examplesLabel: examplesPath ? `Open ${entry.engineFamily} examples` : null,
+    examplesLabel: examplesPath ? `Exemples ${entry.engineFamily}` : null,
     parentPath,
     parentLabel: generatedSignals?.parentLabel ?? null,
     stableVideoAsset,
@@ -242,21 +237,21 @@ export function buildWatchPath(id: string, canonicalSlug?: string | null): strin
 }
 
 export function formatDate(value?: string | null): string {
-  if (!value) return 'Unknown';
+  if (!value) return '—';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Unknown';
+  if (Number.isNaN(date.getTime())) return '—';
   return dateFormatter.format(date);
 }
 
 export function formatDateTime(value?: string | null): string {
-  if (!value) return 'Unknown';
+  if (!value) return '—';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Unknown';
+  if (Number.isNaN(date.getTime())) return '—';
   return dateTimeFormatter.format(date);
 }
 
 export function formatDuration(value?: number | null): string {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 'Unknown';
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return '—';
   const minutes = Math.floor(value / 60);
   const seconds = Math.floor(value % 60);
   if (minutes <= 0) return `${seconds}s`;

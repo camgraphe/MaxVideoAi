@@ -1,16 +1,15 @@
-"use client";
+'use client';
 
-import clsx from 'clsx';
 import { useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import type { ModerationVideo } from '@/components/admin/moderation/moderation-types';
-import { Button } from '@/components/ui/Button';
 import { authFetch } from '@/lib/authFetch';
 
 type ModerationVideoSeoCandidateButtonProps = {
   compact?: boolean;
   disabled?: boolean;
   enabled: boolean;
-  onCandidateCreated: (videoId: string) => void;
+  onCandidateCreated: (videoId: string, outcome: 'existing' | 'created' | 'restored') => void;
   onError: (message: string | null) => void;
   video: ModerationVideo;
 };
@@ -24,19 +23,18 @@ export function ModerationVideoSeoCandidateButton({
   video,
 }: ModerationVideoSeoCandidateButtonProps) {
   const [isSubmitting, setSubmitting] = useState(false);
-
-  if (!enabled || !video.isPublishedOnSite || video.seoWatch) {
-    return null;
+  if (!enabled) return null;
+  if (video.seoWatch || video.seoAction === 'check') {
+    return <a target="_blank" rel="noopener" href={`/admin/video-seo?video=${encodeURIComponent(video.id)}`}>
+      {video.seoWatch ? 'Ouvrir la fiche SEO' : 'Vérifier la fiche SEO'} <ExternalLink size={12}/>
+    </a>;
   }
-
-  const baseClass = compact
-    ? 'h-8 rounded-md px-2.5 text-[11px] font-semibold uppercase tracking-micro'
-    : 'rounded-input px-3 py-1 text-xs font-semibold uppercase tracking-micro';
-
+  if (!video.isPublishedOnSite) return null;
+  const restore = video.seoAction === 'restore';
   const handleClick = async () => {
+    if (disabled || isSubmitting) return;
     setSubmitting(true);
     onError(null);
-
     try {
       const response = await authFetch('/api/admin/video-seo', {
         method: 'POST',
@@ -44,29 +42,26 @@ export function ModerationVideoSeoCandidateButton({
         body: JSON.stringify({ videoId: video.id }),
       });
       const json = await response.json().catch(() => null);
-      if (!response.ok || !json?.ok) {
-        throw new Error(json?.error ?? `Failed to create Video SEO candidate (${response.status})`);
+      if (response.status === 409 && json?.existing) {
+        onCandidateCreated(video.id, 'existing');
+      } else if (response.ok && json?.ok) {
+        onCandidateCreated(video.id, restore ? 'restored' : 'created');
+      } else if (response.status === 401 || response.status === 403) {
+        onError('Accès à la fiche SEO refusé. Vérifie ta session.');
+      } else {
+        onError(response.status === 404 ? 'La vidéo doit être publique et indexable pour créer la fiche.'
+          : 'Impossible de préparer la fiche SEO. Vérifie la vidéo et réessaie.');
       }
-
-      onCandidateCreated(video.id);
-    } catch (error) {
-      console.error('[moderation] video seo candidate failed', error);
-      onError(error instanceof Error ? error.message : 'Failed to create Video SEO candidate');
+    } catch {
+      onError('Impossible de vérifier l’enregistrement de la fiche SEO. Recharge la création avant de réessayer.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  return (
-    <Button
-      type="button"
-      size="sm"
-      variant="outline"
-      className={clsx(baseClass, 'border-hairline bg-bg text-text-secondary hover:border-text-muted hover:text-text-primary')}
-      onClick={() => void handleClick()}
-      disabled={disabled || isSubmitting}
-    >
-      {isSubmitting ? 'Sending...' : 'Send to Video SEO'}
-    </Button>
-  );
+  return <button type="button" className={compact ? 'ad-button text-xs' : 'ad-button'}
+    title={restore ? 'Rétablir la fiche en conservant ses textes' : 'Préparer un brouillon sans demander son indexation'}
+    onClick={handleClick} disabled={disabled || isSubmitting}>
+    {isSubmitting ? 'Préparation…' : restore ? 'Rétablir la fiche SEO' : 'Créer la fiche SEO'}
+  </button>;
 }

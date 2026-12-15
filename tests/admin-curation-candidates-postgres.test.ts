@@ -18,9 +18,9 @@ test('pages_eligible_candidates_without_skips and adopts_2001_family_ids', async
   await pg.pool.query(`
     CREATE TABLE playlists(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),slug text UNIQUE,name text,description text,created_at timestamptz DEFAULT now(),is_public boolean,updated_at timestamptz DEFAULT now());
     CREATE TABLE playlist_items(playlist_id uuid,video_id text,order_index int,pinned boolean DEFAULT false,created_at timestamptz DEFAULT now(),PRIMARY KEY(playlist_id,video_id));
-    CREATE TABLE app_jobs(job_id text PRIMARY KEY,user_id text,engine_id text,engine_label text DEFAULT 'Fixture',prompt text DEFAULT 'Needle',thumb_url text DEFAULT '/thumb.webp',video_url text DEFAULT '/video.mp4',audio_url text,render_ids jsonb,status text DEFAULT 'completed',surface text DEFAULT 'video',visibility text DEFAULT 'public',indexable boolean DEFAULT true,created_at timestamptz DEFAULT '2026-09-20 10:00:00.123456Z',aspect_ratio text DEFAULT '16:9',duration_sec int DEFAULT 5,has_audio boolean,can_upscale boolean,featured boolean,featured_order int,final_price_cents int,currency text,pricing_snapshot jsonb);
+    CREATE TABLE app_jobs(job_id text PRIMARY KEY,user_id text,engine_id text,engine_label text DEFAULT 'Fixture',prompt text DEFAULT 'Needle',thumb_url text DEFAULT '/thumb.webp',video_url text DEFAULT '/video.mp4',audio_url text,render_ids jsonb,status text DEFAULT 'completed',surface text DEFAULT 'video',hidden boolean DEFAULT false,visibility text DEFAULT 'public',indexable boolean DEFAULT true,created_at timestamptz DEFAULT '2026-09-20 10:00:00.123456Z',aspect_ratio text DEFAULT '16:9',duration_sec int DEFAULT 5,has_audio boolean,can_upscale boolean,featured boolean,featured_order int,final_price_cents int,currency text,pricing_snapshot jsonb);
     CREATE TABLE media_assets(user_id text,url text,status text,deleted_at timestamptz);
-    CREATE TABLE job_outputs(job_id text,kind text,status text,width int,height int,position int,created_at timestamptz,thumb_url text,url text,storage_url text);
+    CREATE TABLE job_outputs(job_id text,user_id text,kind text,status text,width int,height int,position int,created_at timestamptz,thumb_url text,url text,storage_url text);
     INSERT INTO playlists(slug,is_public) VALUES('family-kling',true),('examples-kling-3-pro',true);
     INSERT INTO app_jobs(job_id,engine_id) SELECT 'candidate-'||lpad(n::text,4,'0'),'kling-3-pro' FROM generate_series(1,2001) n;
     UPDATE app_jobs SET prompt='Other' WHERE job_id > 'candidate-0101';
@@ -48,10 +48,35 @@ test('pages_eligible_candidates_without_skips and adopts_2001_family_ids', async
     reader.statements.length = 0;
     assert.equal((await reader.getDb().query('SHOW default_transaction_read_only')).rows[0].default_transaction_read_only, 'on');
     assert.equal((await reader.getInventory(req('', false))).status, 403);
+    assert.equal((await reader.getInventory(req('view=targets', false))).status, 403);
+    const targets = await reader.getInventory(req('view=targets'));
+    assert.equal(targets.status, 200);
+    const selection = await targets.json();
+    assert.ok(selection.destinations.some(d => d.playlistId === playlist.id && d.supportsCuration));
+    assert.equal('playlists' in selection, false);
+    assert.ok(reader.statements.every(s => !s.text.includes('app_jobs')));
     const response = await reader.getInventory(req());
     assert.equal(response.status, 200);
     const inventory = await response.json();
     assert.ok(inventory.destinations.length > 0);
+    for (const kind of ['image','audio']) {
+      const starter = inventory.destinations.find(d=>d.kind === kind);
+      assert.equal(starter.itemCount, 0);
+      assert.equal(starter.publicCount, 3, 'empty starter playlists use the three bundled outputs');
+    }
+    await pg.pool.query(`
+      INSERT INTO playlists(slug,is_public) VALUES('starter-audio',true);
+      INSERT INTO app_jobs(job_id,engine_id,surface,video_url,audio_url) VALUES
+        ('sample-1','demo-audio','audio',NULL,'/assets/app-starters/voice.mp3'),
+        ('sample-2','demo-audio','audio',NULL,'https://media.maxvideoai.com/voice.mp3?private=1');
+      INSERT INTO playlist_items(playlist_id,video_id,order_index)
+        SELECT p.id,j.job_id,ROW_NUMBER() OVER (ORDER BY j.job_id)-1
+          FROM playlists p,app_jobs j WHERE p.slug='starter-audio' AND j.surface='audio';
+    `);
+    const updated = await (await reader.getInventory(req())).json();
+    const audible = updated.destinations.find(d=>d.kind === 'audio');
+    assert.equal(audible.itemCount, 2);
+    assert.equal(audible.publicCount, 1, 'a private token is never a playable public example');
     assert.ok(reader.statements.filter(s=>s.text.includes('AS output_width')).every(s=>s.rows<=200),
       'model inventory uses bounded public-page hydration, not the full membership');
     assert.equal((await reader.getCuration(req(), context)).status, 200);
@@ -101,8 +126,17 @@ test('pages_eligible_candidates_without_skips and adopts_2001_family_ids', async
     assert.ok(reader.statements.every(s=>/^\s*(SELECT|WITH)\b/i.test(s.text)));
     assert.equal(reader.parseCurationDraft({mode:'manual',orderedIds:body.initialIds,excludedIds:[]}).orderedIds.length,2001);
     const previewRequest=new Request('http://localhost/api',{method:'POST',headers:{'x-admin':'yes','content-type':'application/json'},body:JSON.stringify({revision:body.snapshot.revision,draft:{mode:'manual',orderedIds:body.initialIds,excludedIds:[],openingIds:['candidate-0001','portrait','candidate-0002','candidate-0003']}})});
+    const compactInput = await previewRequest.clone().json();
     const previewResponse=await reader.previewCuration(previewRequest,context);assert.equal(previewResponse.status,200);
-    assert.equal((await previewResponse.json()).preview.items.length,2002);
+    const full = (await previewResponse.json()).preview;
+    assert.equal(full.items.length,2002);
+    const compact = (await (await reader.previewCuration(new Request('http://localhost/api', {
+      method: 'POST', headers: { 'x-admin': 'yes', 'content-type': 'application/json' },
+      body: JSON.stringify({ ...compactInput, previewScope: 'first-page' }),
+    }), context)).json()).preview;
+    assert.equal(compact.items.length, 24);
+    assert.deepEqual(compact.effective, full.effective);
+    assert.equal(compact.token, full.token);
     const direct=await reader.listPlaylistVideoIds('examples-kling-3-pro',{offset:2000,limit:500});assert.deepEqual(direct,{ids:['candidate-2001'],total:2001});
     const family=await reader.listCatalogMembershipIds({familyId:'kling',offset:2000,limit:500});assert.deepEqual(family,{ids:['candidate-2001'],total:2001});
   });

@@ -9,5 +9,5 @@ test('editorial preview route delegates the trend shortlist to a server componen
   assert.match(page, /<EditorialTrendResearch research=\{version\.draft\.research\}/);
   assert.doesNotMatch(page, /research\.signals\.map/);
   assert.doesNotMatch(section, /['"]use client['"]/);
-  assert.match(section, /Topic shortlist/);
+  assert.match(section, /Sujets retenus/);
 });

@@ -85,7 +85,7 @@ export function buildMcpGenerationItemsSql(relations: McpOutcomeRelations): stri
      WHERE quote.auth_origin = 'oauth'
        AND job.created_at >= $1
        AND job.created_at < $2
-       AND job.surface IN ('video', 'image')
+       AND job.surface IN ('video', 'image', 'audio')
      ORDER BY job.job_id, quote.created_at DESC, quote.oauth_client_id DESC
   )
   SELECT job_id, surface, engine_id, engine_label, status, created_at, client
@@ -105,8 +105,9 @@ export function buildMcpOutcomesSql(relations: McpOutcomeRelations): string {
     excluded_quote_origins AS (
       SELECT COUNT(*) FILTER (WHERE auth_origin = 'studio-session') AS studio,
              COUNT(*) FILTER (WHERE auth_origin = 'toolbox-session') AS toolbox,
+             COUNT(*) FILTER (WHERE auth_origin = 'mobile-session') AS mobile,
              COUNT(*) FILTER (WHERE auth_origin IS NULL
-               OR auth_origin NOT IN ('oauth', 'studio-session', 'toolbox-session')) AS unknown
+               OR auth_origin NOT IN ('oauth', 'studio-session', 'toolbox-session', 'mobile-session')) AS unknown
         FROM mcp_generation_quotes WHERE created_at < $2
     ),
     account_activity AS (
@@ -129,7 +130,7 @@ export function buildMcpOutcomesSql(relations: McpOutcomeRelations): string {
         JOIN app_jobs job ON job.job_id = quote.job_id AND job.user_id = quote.user_id
        WHERE quote.auth_origin = 'oauth'
          AND job.created_at >= $1 AND job.created_at < $2
-         AND job.surface IN ('video', 'image')
+         AND job.surface IN ('video', 'image', 'audio')
        ORDER BY job.job_id, quote.created_at DESC, quote.oauth_client_id DESC
     ), facts AS (
       SELECT account.observed_at, account.user_id, account.oauth_client_id,
@@ -159,6 +160,7 @@ export function buildMcpOutcomesSql(relations: McpOutcomeRelations): string {
     SELECT COALESCE(client, 'all') AS client,
       (SELECT studio FROM excluded_quote_origins) AS studio_quotes_excluded,
       (SELECT toolbox FROM excluded_quote_origins) AS toolbox_quotes_excluded,
+      (SELECT mobile FROM excluded_quote_origins) AS mobile_quotes_excluded,
       (SELECT unknown FROM excluded_quote_origins) AS unknown_origin_quotes_excluded,
       COUNT(DISTINCT user_id) FILTER (WHERE kind = 'account')::bigint AS accounts,
       (ARRAY_AGG(DISTINCT user_id) FILTER (WHERE kind = 'account' AND NOT profile_known))[1:101] AS missing_user_ids,
@@ -170,11 +172,16 @@ export function buildMcpOutcomesSql(relations: McpOutcomeRelations): string {
       COUNT(DISTINCT job_id) FILTER (WHERE kind = 'video')::bigint AS submitted,
       COUNT(DISTINCT job_id) FILTER (WHERE kind = 'video' AND status = 'completed')::bigint AS videos,
       COUNT(DISTINCT job_id) FILTER (WHERE kind = 'video' AND status IN ('failed', 'error', 'cancelled', 'canceled'))::bigint AS failed,
-      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'video' AND status NOT IN ('completed', 'failed', 'error', 'cancelled', 'canceled'))::bigint AS pending,
+      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'video' AND COALESCE(status,'') NOT IN ('completed', 'failed', 'error', 'cancelled', 'canceled'))::bigint AS pending,
       COUNT(DISTINCT user_id) FILTER (WHERE kind = 'image' AND status = 'completed')::bigint AS image_generators,
       COUNT(DISTINCT job_id) FILTER (WHERE kind = 'image')::bigint AS images_submitted,
       COUNT(DISTINCT job_id) FILTER (WHERE kind = 'image' AND status = 'completed')::bigint AS images,
       COUNT(DISTINCT job_id) FILTER (WHERE kind = 'image' AND status IN ('failed', 'error', 'cancelled', 'canceled'))::bigint AS image_failed,
-      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'image' AND status NOT IN ('completed', 'failed', 'error', 'cancelled', 'canceled'))::bigint AS image_pending
+      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'image' AND COALESCE(status,'') NOT IN ('completed', 'failed', 'error', 'cancelled', 'canceled'))::bigint AS image_pending,
+      COUNT(DISTINCT user_id) FILTER (WHERE kind = 'audio' AND status = 'completed')::bigint AS audio_generators,
+      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'audio')::bigint AS audios_submitted,
+      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'audio' AND status = 'completed')::bigint AS audios,
+      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'audio' AND status IN ('failed', 'error', 'cancelled', 'canceled'))::bigint AS audio_failed,
+      COUNT(DISTINCT job_id) FILTER (WHERE kind = 'audio' AND COALESCE(status,'') NOT IN ('completed', 'failed', 'error', 'cancelled', 'canceled'))::bigint AS audio_pending
     FROM attributed GROUP BY GROUPING SETS ((), (client))`;
 }

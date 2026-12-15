@@ -5,9 +5,10 @@ import { query } from '@/lib/db';
 import { isDiscoverableExampleEngine } from '@/lib/examples/discovery';
 import { getExampleFamilyIds, getExampleFamilyLabel, getExampleFamilyModelSlugs } from '@/lib/model-families';
 import { STARTER_MEDIA_SLUGS } from '@/lib/starter-media';
+import { listStarterMedia } from '../starter-media';
 import { listCatalogPage } from '../videos-catalog-page';
 import { readCurationConfigurations } from './curation-service';
-import { curationSchemaAvailable } from './curation-store';
+import { curationSchemaAvailable, getCurationAliases } from './curation-store';
 import { isInactiveHistoricalCoreSlug } from './destination-protection';
 import { getExamplesHubPlaylistSlug, getStarterPlaylistSlug, getFamilyPlaylistSlug, getModelPlaylistSlug, getFamilyFeedSourceSlugs } from './slugs';
 import type { PlaylistDestination, PlaylistRecord } from './types';
@@ -54,9 +55,11 @@ export function buildPlaylistDestinations(
       itemCount: playlist?.itemCount ?? 0,
       publicCount,
       status: playlist ? 'connected' : 'missing', editable: Boolean(playlist),
-      warning: playlist ? (playlist.isPublic ? null : 'This collection is private.') : spec.kind === 'model'
-        ? `The model page currently displays ${publicCount} public videos from its editorial selections. Its editable collection "${spec.slug}" has not been created.`
-        : `Runtime configuration expects "${spec.slug}". No playlist is connected; reconcile configuration or create the expected collection in maintenance.`,
+      warning: playlist ? (playlist.isPublic ? null : 'Cette collection est privée.') : spec.kind === 'image' || spec.kind === 'audio'
+        ? 'L’application présente les exemples intégrés. Une sélection vide conserve ces exemples.'
+        : spec.kind === 'model'
+        ? `La page affiche ${publicCount} vidéos publiques issues de ses sélections éditoriales. Crée la collection « ${spec.slug} » pour modifier cette page.`
+        : `Aucune collection connectée. Vérifie la configuration ou crée « ${spec.slug} » depuis la gestion des collections.`,
     };
   });
   for (const playlist of playlists) {
@@ -67,7 +70,7 @@ export function buildPlaylistDestinations(
       label: playlist.name, path: null, familyId: null, modelSlug: null,
       itemCount: playlist.itemCount, publicCount: playlist.isPublic ? playlist.siteVisibleCount : 0,
       sourceSlugs: [playlist.slug], status: historical ? 'historical' : 'unconnected', editable: !historical,
-      warning: historical ? 'Historical collection does not match runtime configuration. Reconcile configuration before editing.' : 'No active public destination is connected to this collection.',
+      warning: historical ? 'Cette ancienne collection doit être reliée à une page active avant modification.' : 'Cette collection n’alimente aucune page publique.',
     });
   }
   return destinations;
@@ -101,13 +104,44 @@ export async function loadPlaylistDestinations(playlists: readonly PlaylistRecor
     }));
   }
   for (const spec of specs.filter(spec => spec.kind === 'model')) if (!counts.has(spec.slug)) counts.set(spec.slug, 0);
-  const configurations = await readCurationConfigurations(catalogSpecs.map(spec => spec.slug));
-  return buildPlaylistDestinations(playlists, counts).map(destination => {
+  // Match the exact public limit, compatibility checks and built-in fallback.
+  const [configurations, images, audios] = await Promise.all([
+    readCurationConfigurations(catalogSpecs.map(spec => spec.slug)),
+    listStarterMedia('image'),
+    listStarterMedia('audio'),
+  ]);
+  counts.set(STARTER_MEDIA_SLUGS.image, images.length);
+  counts.set(STARTER_MEDIA_SLUGS.audio, audios.length);
+  return buildPlaylistDestinations(playlists, counts).map(entry => {
+    const supportsCuration = entry.editable && ['examples', 'model', 'family'].includes(entry.kind)
+      && getCurationAliases(entry.slug) !== null;
+    const destination = { ...entry, supportsCuration };
     if (configurations.has(destination.slug)) return { ...destination, sourceSlugs: [destination.slug] };
     if (destination.kind !== 'examples') return destination;
     return { ...destination, sourceSlugs: destination.sourceSlugs.filter(slug => {
       const model = specs.find(spec => spec.kind === 'model' && spec.slug === slug);
       return !model?.familyId || !configurations.has(getFamilyPlaylistSlug(model.familyId));
     }) };
+  });
+}
+
+/** Only names and edit modes are needed in the media and moderation selectors.
+ * Avoid the counts, example hydration and full source chains used by the editor. */
+export async function listPlacementTargets() {
+  const [rows, canCurate] = await Promise.all([
+    query<{ id: string; slug: string; name: string; is_public: boolean }>('SELECT id, slug, name, is_public FROM playlists ORDER BY slug'),
+    curationSchemaAvailable(),
+  ]);
+  const specs = new Map(destinationSpecs().map(page => [page.slug, page]));
+  return rows.flatMap(row => {
+    if (isInactiveHistoricalCoreSlug(row.slug)) return [];
+    const spec = specs.get(row.slug);
+    const kind = spec?.kind ?? 'maintenance';
+    if ((kind === 'image' || kind === 'audio') && !row.is_public) return [];
+    return [{
+      id: spec?.id ?? `playlist:${row.id}`, slug: row.slug, playlistId: row.id, kind, editable: true,
+      label: spec?.label ?? row.name, path: spec?.path ?? null,
+      supportsCuration: canCurate && ['examples', 'model', 'family'].includes(kind) && getCurationAliases(row.slug) !== null,
+    }];
   });
 }

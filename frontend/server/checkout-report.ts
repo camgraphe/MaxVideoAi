@@ -1,5 +1,5 @@
 import { query } from '@/lib/db';
-import { ensureBillingSchema } from '@/lib/schema';
+import { checkoutScope, checkoutFilter, readCheckoutPage, type CheckoutFilter, type CheckoutReportRecentRow } from './checkout-report-page';
 
 export type CheckoutReportRange = '24h' | '7d' | '30d';
 export type CheckoutReportStatus = 'passed' | 'abandoned' | 'blocked' | 'challenged' | 'open' | 'failed';
@@ -77,6 +77,7 @@ export type CheckoutReport = {
   summary: CheckoutReportSummary;
   reasons: CheckoutReportReason[];
   recent: CheckoutReportRecentAttempt[];
+  paging:{ previous:string|null; next:string|null; until:string };
   recentWalletFollowups: { delayedAccounts: number; hostedAfterDelay: number; hostedPaidAfterDelay: number };
 };
 
@@ -103,22 +104,6 @@ type CheckoutReportReasonRow = {
   count: number | string;
 };
 
-type CheckoutReportRecentRow = {
-  id: number | string;
-  user_id: string;
-  amount_cents: number | string;
-  payment_currency: string | null;
-  mode: 'hosted' | 'express_checkout';
-  outcome: string;
-  status: CheckoutReportStatus;
-  reason: string | null;
-  captcha_required: boolean;
-  captcha_passed: boolean;
-  stripe_checkout_session_id: string | null;
-  has_receipt: boolean;
-  created_at: string;
-};
-
 type CheckoutReportEventRow = {
   user_id: string;
   checkout_attempt_id: number | string | null;
@@ -126,12 +111,6 @@ type CheckoutReportEventRow = {
   event_name: string;
   created_at: string;
   metadata: Record<string, unknown> | null;
-};
-
-const RANGE_INTERVALS: Record<CheckoutReportRange, string> = {
-  '24h': '24 hours',
-  '7d': '7 days',
-  '30d': '30 days',
 };
 
 const EMPTY_SUMMARY: CheckoutReportSummary = {
@@ -332,38 +311,11 @@ export function summarizeRecentWalletFollowups(
   };
 }
 
-function checkoutStatusSql() {
-  return `
-    CASE
-      WHEN receipt.id IS NOT NULL THEN 'passed'
-      WHEN attempt.outcome IN ('rate_limited', 'captcha_failed') THEN 'blocked'
-      WHEN attempt.outcome = 'captcha_required' THEN 'challenged'
-      WHEN attempt.outcome = 'session_failed' THEN 'failed'
-      WHEN attempt.outcome = 'session_created' AND attempt.created_at < NOW() - INTERVAL '30 minutes' THEN 'abandoned'
-      WHEN attempt.outcome IN ('session_created', 'pending') THEN 'open'
-      ELSE 'failed'
-    END
-  `;
-}
-
-function scopedCheckoutAttemptsSql(interval: string) {
-  return `
-    FROM checkout_attempts attempt
-    LEFT JOIN app_receipts receipt
-      ON receipt.stripe_checkout_session_id = attempt.stripe_checkout_session_id
-     AND receipt.type = 'topup'
-    WHERE attempt.created_at >= NOW() - INTERVAL '${interval}'
-  `;
-}
-
-export async function fetchCheckoutReport(rangeInput?: string | string[] | null): Promise<CheckoutReport> {
-  await ensureBillingSchema();
+export async function fetchCheckoutReport(rangeInput?: string | string[] | null,filter:CheckoutFilter=checkoutFilter()): Promise<CheckoutReport> {
   const range = normalizeCheckoutReportRange(rangeInput);
-  const interval = RANGE_INTERVALS[range];
-  const scopedSql = scopedCheckoutAttemptsSql(interval);
-  const statusSql = checkoutStatusSql();
-
-  const [summaryRows, aggregateRows, reasonRows, recentRows] = await Promise.all([
+  const scope=checkoutScope(range,filter);
+  const {scopedSql,statusSql,interval,until}=scope;
+  const [summaryRows, aggregateRows, reasonRows, {page:recentRows,...paging}] = await Promise.all([
     query<CheckoutReportSummaryRow>(
       `SELECT
          COUNT(*)::int AS total,
@@ -376,22 +328,22 @@ export async function fetchCheckoutReport(rangeInput?: string | string[] | null)
            SELECT COUNT(*)::int
              FROM checkout_interaction_events event
             WHERE event.event_name = 'stripe_charge_failed'
-              AND event.created_at >= NOW() - INTERVAL '${interval}'
+              AND event.created_at <= $1::timestamptz AND event.created_at >= $1::timestamptz - INTERVAL '${interval}'
          ) AS failed_card_attempts,
          (
            SELECT COUNT(*)::int
              FROM checkout_interaction_events event
             WHERE event.event_name = 'stripe_checkout_session_expired_for_failed_cards'
-              AND event.created_at >= NOW() - INTERVAL '${interval}'
+              AND event.created_at <= $1::timestamptz AND event.created_at >= $1::timestamptz - INTERVAL '${interval}'
          ) AS failed_card_limited_sessions,
          COUNT(DISTINCT attempt.user_id)::int AS distinct_users,
          COUNT(DISTINCT attempt.ip_hash)::int AS distinct_ips
-       ${scopedSql}`
+       ${scopedSql}`,[until]
     ),
     query<CheckoutReportAggregateRow>(
       `SELECT ${statusSql} AS status, COUNT(*)::int AS count
        ${scopedSql}
-       GROUP BY 1`
+       GROUP BY 1`,[until]
     ),
     query<CheckoutReportReasonRow>(
       `SELECT COALESCE(NULLIF(attempt.reason, ''), 'none') AS reason, COUNT(*)::int AS count
@@ -399,27 +351,9 @@ export async function fetchCheckoutReport(rangeInput?: string | string[] | null)
        AND attempt.outcome IN ('rate_limited', 'captcha_required', 'captcha_failed', 'session_failed')
        GROUP BY COALESCE(NULLIF(attempt.reason, ''), 'none')
        ORDER BY count DESC, reason ASC
-       LIMIT 8`
+       LIMIT 8`,[until]
     ),
-    query<CheckoutReportRecentRow>(
-      `SELECT
-         attempt.id,
-         attempt.user_id,
-         attempt.amount_cents,
-         attempt.metadata->>'currency' AS payment_currency,
-         attempt.mode,
-         attempt.outcome,
-         ${statusSql} AS status,
-         attempt.reason,
-         attempt.captcha_required,
-         attempt.captcha_passed,
-         attempt.stripe_checkout_session_id,
-         (receipt.id IS NOT NULL) AS has_receipt,
-         attempt.created_at
-       ${scopedSql}
-       ORDER BY attempt.created_at DESC
-       LIMIT 100`
-    ),
+    readCheckoutPage(scope),
   ]);
 
   const eventRows = await fetchRecentCheckoutEvents(recentRows);
@@ -479,7 +413,7 @@ export async function fetchCheckoutReport(rangeInput?: string | string[] | null)
       reason: row.reason ?? 'none',
       count: Number(row.count ?? 0),
     })),
-    recent,
+    recent,paging,
     recentWalletFollowups: summarizeRecentWalletFollowups(recent),
   };
 }

@@ -1,33 +1,49 @@
 import type { ReactNode } from 'react';
-import { AdminSection } from '@/components/admin-system/shell/AdminSection';
-import { AdminNotice } from '@/components/admin-system/feedback/AdminNotice';
+import { ReportRows } from '@/components/admin/reports/ReportSummary';
+import { ReportTable } from '@/components/admin/reports/ReportTable.client';
 import type { ReviewDetail, ReviewSource, ReviewUsage } from '@/server/admin-studio-review/contracts';
 
-const value = (item: string | number | null) => item ?? 'Unknown';
-const usdNano = (amount: string | null) => amount === null ? 'Unknown' : `$${BigInt(amount) / BigInt(1_000_000_000)}.${(BigInt(amount) % BigInt(1_000_000_000)).toString().padStart(9, '0')} USD`;
-const usdCents = (amount: number | null) => amount === null ? 'Unknown' : `$${(amount / 100).toFixed(2)} USD`;
-function Source<T>({ title, data, children }: { title: string; data: ReviewSource<T>; children: (items: T[]) => ReactNode }) {
-  return <AdminSection title={title}>{data.status === 'unavailable' ? <AdminNotice tone="warning">This evidence source is unavailable. Absence of records has not been established.</AdminNotice> : !data.items.length ? <p className="text-sm text-text-secondary">No records were retained in this source for this turn.</p> : <>{children(data.items)}{data.truncated ? <p className="mt-3 text-sm text-warning">Only the first 20 records are shown. This view is truncated.</p> : null}</>}</AdminSection>;
+const usdNano=(amount:string|null)=>amount===null?null:
+  `${BigInt(amount)/BigInt(1_000_000_000)},${(BigInt(amount)%BigInt(1_000_000_000)).toString().padStart(9,'0')} USD`;
+const dollars = new Intl.NumberFormat('fr-FR',{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol'}).format;
+const usdCents=(amount:number|null)=>amount===null?null:dollars(amount/100);
+
+function Source<T>({title,data,children}:{title:string;data:ReviewSource<T>;children:(items:T[])=>ReactNode}) {
+  return <details className="ar-info" open={title==='Actions'}>
+    <summary>{title} · {data.status==='unavailable'?'Source indisponible':data.items.length+(data.truncated?'+':'')}</summary>
+    {data.status==='unavailable' ? <p className="ar-alert">Source indisponible. Le contenu ne peut pas être vérifié.</p> :
+      !data.items.length ? <p className="ar-note">Aucune trace conservée pour cette demande.</p> :
+      <>{children(data.items)}{data.truncated && <p className="ar-alert">Seuls les 20 premiers éléments sont affichés.</p>}</>}
+  </details>;
 }
-function UsageRows({ rows }: { rows: ReviewUsage[] }) {
-  return <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{['Model / state', 'Input', 'Cached input', 'Output', 'Reasoning token count', 'Latency (ms)'].map(label => <th className="p-2" key={label}>{label}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={index}><td className="border-t border-border p-2">{value(row.model)}<small className="block text-text-muted">{value(row.state)}</small></td>{[row.inputTokens, row.cachedTokens, row.outputTokens, row.reasoningTokens, row.elapsedMs].map((count, column) => <td className="border-t border-border p-2" key={column}>{value(count)}</td>)}</tr>)}</tbody></table></div>;
+function UsageRows({rows}:{rows:ReviewUsage[]}) {
+  return <ReportTable label="Utilisation des modèles" headings={['Modèle','État','Entrée','Cache','Sortie','Raisonnement','Délai (ms)']} alignLeft={[0,1]}
+    rows={rows.map((row,i)=>({key:String(i),values:[row.model,row.state,row.inputTokens,row.cachedTokens,row.outputTokens,row.reasoningTokens,row.elapsedMs]}))}/>;
 }
-export function StudioReviewEvidence({ detail }: { detail: ReviewDetail }) {
-  return <div className="space-y-5">
-    <AdminNotice>Partial evidence · access {detail.accessId}. Full context, instruction/tool-schema versions and external-host dialogue are unavailable. Reasoning content is excluded; a token count is usage metadata.</AdminNotice>
-    <AdminSection title="Submitted user text"><p className="whitespace-pre-wrap break-words text-sm">{detail.message ?? 'No submitted text retained.'}</p></AdminSection>
-    <AdminSection title="Visible assistant reply"><p className="whitespace-pre-wrap break-words text-sm">{detail.reply ?? 'No final visible reply retained. The turn may be incomplete.'}</p></AdminSection>
-    <Source title="Recorded actions" data={detail.actions}>{rows => <ol className="space-y-3 text-sm">{rows.map((row, index) => <li key={index} className="rounded border border-border p-3"><strong>{value(row.action)}</strong> · {value(row.state)}<p className="mt-1 text-text-secondary">Result: {row.ok === null ? 'Unknown' : row.ok ? 'Succeeded' : 'Failed'} · observed project revision: {value(row.observedRevision)} · model: {value(row.modelId)} · error code: {value(row.errorCode)}</p><small className="text-text-muted">{row.createdAt}</small></li>)}</ol>}</Source>
-    <Source title="Conversation model usage" data={detail.responses}>{rows => <UsageRows rows={rows} />}</Source>
-    <Source title="Legacy image director usage" data={detail.legacyUsage}>{rows => <UsageRows rows={rows} />}</Source>
-    <Source title="Assistant cost and customer charges" data={detail.assistance}>{rows => <div className="space-y-4 text-sm">{rows.map((row, index) => <article key={index} className="rounded border border-border p-4"><p className="font-medium">{value(row.model)} · {value(row.mode)} · {value(row.state)}</p><dl className="mt-3 grid gap-3 sm:grid-cols-2">
-      <div><dt className="text-text-muted">Provider cost estimate range</dt><dd>{usdNano(row.providerMinNanoUsd)} – {usdNano(row.providerMaxNanoUsd)}</dd></div>
-      <div><dt className="text-text-muted">Settled customer charge</dt><dd>{row.state === 'settled' ? usdCents(row.chargedCents) : 'Unknown / not settled'}</dd></div>
-      <div><dt className="text-text-muted">Reserved provider exposure</dt><dd>{usdNano(row.reservedNanoUsd)}</dd></div>
-      <div><dt className="text-text-muted">Original customer reservation (not a settled charge)</dt><dd>{usdCents(row.reservedCents)}</dd></div>
-      {typeof row.waivedCents === 'number' && <div><dt className="text-text-muted">Customer reservation released by support</dt><dd>{usdCents(row.waivedCents)} · Supplier usage remains separate.</dd></div>}
-      <div><dt className="text-text-muted">Returned model</dt><dd>{value(row.returnedModel)}</dd></div>
-      <div><dt className="text-text-muted">Policy / provider rates / tariff</dt><dd>{value(row.policyVersion)} / {value(row.rateVersion)} / {value(row.tariffVersion)}</dd></div>
-    </dl></article>)}</div>}</Source>
+
+export function StudioReviewEvidence({detail}:{detail:ReviewDetail}) {
+  return <div className="space-y-4">
+    <p className="ar-note break-words">Accès · {detail.accessId}. Historique partiel, hors versions des instructions, des outils et des conversations externes. Le décompte des jetons de raisonnement exclut leur contenu.</p>
+    <div className="ar-two whitespace-pre-wrap break-words text-sm">
+      <section><h2>Demande</h2><p>{detail.message??'Aucun texte conservé.'}</p></section>
+      <section><h2>Réponse visible</h2><p>{detail.reply??'Aucune réponse finale conservée. La demande peut être incomplète.'}</p></section>
+    </div>
+    <Source title="Actions" data={detail.actions}>{rows=>
+      <ReportTable label="Actions enregistrées" headings={['Action','État','Résultat','Modèle','Erreur','Révision','Date (UTC)']} alignLeft={[0,1,2,3,4,6]}
+        rows={rows.map((row,i)=>({key:String(i),values:[row.action,row.state,row.ok===null?null:row.ok?'Réussite':'Échec',row.modelId,row.errorCode,row.observedRevision,row.createdAt]}))}/>
+    }</Source>
+    <Source title="Modèles de conversation" data={detail.responses}>{rows=><UsageRows rows={rows}/>}</Source>
+    <Source title="Ancien assistant image" data={detail.legacyUsage}>{rows=><UsageRows rows={rows}/>}</Source>
+    <Source title="Coûts et facturation client" data={detail.assistance}>{rows=><div className="ar-two">
+      {rows.map((row,i)=><ReportRows key={i} title={[row.model,row.mode,row.state].filter(Boolean).join(' · ')} rows={[
+        ['Estimation fournisseur',[usdNano(row.providerMinNanoUsd)??'—',usdNano(row.providerMaxNanoUsd)??'—'].join(' – ')],
+        ['Montant client débité',row.state==='settled'?usdCents(row.chargedCents):'Non soldé'],
+        ['Réserve fournisseur',usdNano(row.reservedNanoUsd)],
+        ['Réservation client initiale',usdCents(row.reservedCents)],
+        ['Réservation libérée par le support',usdCents(row.waivedCents)],
+        ['Modèle retourné',row.returnedModel],
+        ['Politique / prix fournisseur / tarif',[row.policyVersion??'—',row.rateVersion??'—',row.tariffVersion??'—'].join(' / ')],
+      ]} description="Une réservation client libérée ne réduit pas le coût fournisseur." />)}
+    </div>}</Source>
   </div>;
 }

@@ -1,3 +1,5 @@
+import { isEditorialOwnedMediaUrl } from './media-read-access';
+
 export type StarterMediaSurface = 'image' | 'audio';
 export type StarterMedia = {
   id: string;
@@ -22,11 +24,20 @@ export const BUILTIN_STARTER_MEDIA: Record<StarterMediaSurface, StarterMedia[]> 
   ],
 };
 
-export function isPublicStarterMediaUrl(src: unknown): src is string {
+export function isLocalStarterMedia(src: unknown): boolean {
+  return typeof src === 'string' && /^\/assets\/(app-starters|audio\/seed-audio)\/[a-z0-9_-]+\.(webp|mp3)$/.test(src);
+}
+
+export function isPublicStarterMediaUrl(src: unknown, surface?: StarterMediaSurface): src is string {
   if (typeof src !== 'string') return false;
-  if (/^\/assets\/(app-starters|audio\/seed-audio)\/[a-z0-9_-]+\.(webp|mp3)$/.test(src)) return true;
+  if (isLocalStarterMedia(src)) return !surface || src.endsWith(surface === 'image' ? '.webp' : '.mp3');
+  if (isEditorialOwnedMediaUrl(src)) return false;
   try {
     const url = new URL(src);
+    if (/\/assets\/(frames|gallery)\//i.test(url.pathname)) return false;
+    if (surface && /\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(url.pathname)) return false;
+    if (surface === 'image' && /\.(mp3|wav|m4a|flac|aac|ogg|opus|aiff)$/i.test(url.pathname)) return false;
+    if (surface === 'audio' && /\.(gif|jpe?g|png|webp|avif|bmp|heic)$/i.test(url.pathname)) return false;
     return url.protocol === 'https:' && url.hostname === 'media.maxvideoai.com'
       && !url.username && !url.password && !url.search && !url.hash;
   } catch { return false; }

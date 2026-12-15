@@ -40,7 +40,9 @@ test('moderation table delegates helper pills, playlist controls, and playlist s
   assert.match(tableSource, /from '@\/components\/admin\/moderation\/ModerationWallView'/);
   assert.match(tableSource, /from '@\/components\/admin\/moderation\/ModerationTableView'/);
   assert.match(tableSource, /from '@\/components\/admin\/moderation\/ModerationVideoSeoCandidateButton'/);
-  assert.match(tableSource, /from '@\/components\/admin\/moderation\/useModerationPlaylists'/);
+  assert.match(tableSource, /from '@\/components\/admin\/moderation\/useModerationQueue'/);
+  const queue = readFileSync(join(root, 'frontend/components/admin/moderation/useModerationQueue.ts'), 'utf8');
+  assert.match(queue, /from '\.\/useModerationPlaylists'/);
   assert.doesNotMatch(tableSource, /from '@\/components\/admin\/moderation\/ModerationPlaylistControls'/);
 });
 
@@ -64,7 +66,7 @@ test('moderation table does not regain extracted ownership', () => {
     /handleRemoveFromPlaylist/,
     /VideoThumbnailEditor/,
     /<table className="min-w-full/,
-    /<select[\s\S]*Select playlist/,
+    /<select[\s\S]*Sélectionner une page/,
   ]) {
     assert.doesNotMatch(tableSource, pattern);
   }
@@ -102,7 +104,7 @@ test('moderation helper modules expose the expected contract', () => {
   assert.match(tableViewSource, /export function ModerationTableView/);
   assert.match(tableViewSource, /<table className="min-w-full/);
   assert.match(playlistControlsSource, /export function ModerationPlaylistControls/);
-  assert.match(playlistControlsSource, /Select playlist/);
+  assert.match(playlistControlsSource, /Sélectionner une page/);
   assert.match(playlistControlsSource, /onAssign/);
   assert.match(playlistControlsSource, /onRemove/);
   assert.match(playlistHookSource, /export function useModerationPlaylists/);
@@ -115,7 +117,10 @@ test('moderation actions can send published videos to video SEO candidates', () 
   assert.match(tableSource, /ModerationVideoSeoCandidateButton/, 'moderation table should render the focused Video SEO action');
   assert.match(tableSource, /surface === 'video'/, 'Video SEO candidate action should stay video-only');
   assert.match(seoCandidateButtonSource, /\/api\/admin\/video-seo/, 'moderation should call the existing Video SEO candidate API');
-  assert.match(seoCandidateButtonSource, /Send to Video SEO/, 'published videos should expose a Video SEO candidate action');
+  assert.match(seoCandidateButtonSource, /Créer la fiche SEO/, 'published videos should expose a Video SEO candidate action');
+  assert.match(seoCandidateButtonSource, /Ouvrir la fiche SEO/);
+  assert.match(seoCandidateButtonSource, /Rétablir la fiche SEO/);
+  assert.match(seoCandidateButtonSource, /response.status === 409 && json\?\.existing/);
   assert.match(seoCandidateButtonSource, /video\.seoWatch/, 'moderation should avoid duplicate Video SEO candidate actions');
   assert.match(seoCandidateButtonSource, /video\.isPublishedOnSite/, 'Video SEO candidate action should require a published item');
   assert.doesNotMatch(tableSource, /seoStatus:\s*'approved'/, 'moderation must not directly approve or index Video SEO pages');
@@ -125,7 +130,7 @@ test('moderation actions can send published videos to video SEO candidates', () 
 });
 
 test('moderation playlist select keeps an accessible label in compact and full layouts', () => {
-  assert.match(playlistControlsSource, /import \{ useId \} from 'react'/);
+  assert.match(playlistControlsSource, /import \{ useId, useState \} from 'react'/);
   assert.match(playlistControlsSource, /const generatedPlaylistSelectId = useId\(\)/);
   assert.match(playlistControlsSource, /const playlistSelectId = `moderation-playlist-\$\{generatedPlaylistSelectId\}`/);
   assert.match(playlistControlsSource, /htmlFor=\{playlistSelectId\}/);
@@ -134,14 +139,19 @@ test('moderation playlist select keeps an accessible label in compact and full l
 });
 
 test('moderation date labels use the fixed admin timezone to avoid hydration text drift', () => {
-  assert.match(utilsSource, /timeZone:\s*'Europe\/Paris'/);
+  assert.match(utilsSource, /import \{ adminTimestamp \} from '@\/lib\/admin\/timestamp'/);
+  assert.match(utilsSource, /const timestamp = adminTimestamp\('Europe\/Madrid', 'short-year'\)/);
+  assert.match(utilsSource, /return timestamp\.format\(new Date\(value\)\)/);
 });
 
 test('moderation transport and controls share filter identities while SQL stays server-side', () => {
   const routeSource = readFileSync(join(root, 'frontend/app/api/admin/videos/pending/route.ts'), 'utf8');
   const filtersSource = readFileSync(join(root, 'frontend/lib/admin/moderation-filters.ts'), 'utf8');
   assert.match(routeSource, /parseModerationSurface as parseSurface/);
-  assert.match(routeSource, /buildModerationSurfaceFilterClause as buildSurfaceFilterClause/);
+  const reader = readFileSync(join(root, 'frontend/server/admin-moderation-queue.ts'), 'utf8');
+  assert.match(routeSource, /readModerationQueue/);
+  assert.match(reader, /buildModerationSurfaceFilterClause as buildSurfaceFilterClause/);
+  assert.doesNotMatch(reader, /function buildSurfaceFilterClause/);
   assert.doesNotMatch(routeSource, /function buildSurfaceFilterClause/);
   assert.match(utilsSource, /from '@\/lib\/admin\/moderation-filters'/);
   assert.doesNotMatch(filtersSource, /from '@\/server\//);

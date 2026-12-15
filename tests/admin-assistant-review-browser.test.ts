@@ -6,7 +6,11 @@ import { startWorkspaceReferenceFixture } from './helpers/workspace-reference-br
 
 const scope = { source: 'composer', userId: 'synthetic-owner', scopeId: 'a1bd8c76-7171-4f53-92f7-b0d7e418f534', requestId: 'a1bd8c76-7171-4f53-92f7-b0d7e418f534' };
 const item = { ...scope, createdAt: '2026-10-29T12:00:00Z', state: 'complete', surface: 'video', mediaModel: 'seedance-2-5', assistantModel: 'gpt-6.1-terra', reviewVerdict: 'unreviewed' };
-const source = `import {createRoot} from 'react-dom/client';
+const source = `import './components/admin-system/shell/admin-workspace.css';
+import './components/admin-system/shell/admin-controls.css';
+import './components/admin-system/shell/admin-register.css';
+import './components/admin-system/shell/admin-report.css';
+import {createRoot} from 'react-dom/client';
 import {AssistantReviewDetail} from './app/(core)/admin/assistants/_components/AssistantReviewDetail';
 import {AssistantReviewList} from './app/(core)/admin/assistants/_components/AssistantReviewList';
 const item=globalThis.fixtureConfig;
@@ -19,7 +23,7 @@ const metrics={status:'available',from:'2026-11-01T23:00:00Z',to:'2026-12-01T14:
   workspaces:[{workspace:'Create',minUsd:1.5,maxUsd:1.5,included:800,purchased:470,input:2000,cached:500},
     {workspace:'Studio',minUsd:0.25,maxUsd:0.25,included:240,purchased:0,input:0,cached:0}],
   launch:{grossUsd:42.01,limitUsd:60,alert:true,giftCents:205}}};
-createRoot(document.getElementById('root')).render(<main style={{maxWidth:1150,margin:'0 auto',padding:16}}><AssistantReviewDetail item={item}/><AssistantReviewList metrics={metrics} filter={{source:'composer',page:1,limit:25,state:'failed',miloRange:'30d'}} data={{status:'available',items:[item],hasMore:true}}/></main>);`;
+createRoot(document.getElementById('root')).render(<main className="admin-workspace" data-admin-theme="contrast" style={{display:"block",maxWidth:1150,margin:'0 auto',padding:16}}><AssistantReviewDetail item={item}/><AssistantReviewList metrics={metrics} filter={{source:'composer',page:1,limit:25,state:'failed',miloRange:'30d'}} data={{status:'available',items:[item],hasMore:true}}/></main>);`;
 
 test('assistant review works on desktop and mobile without revealing or saving content implicitly', { timeout: 90_000 }, async () => {
   const fixture = await startWorkspaceReferenceFixture({ source, config: item });
@@ -36,50 +40,58 @@ test('assistant review works on desktop and mobile without revealing or saving c
         await route.fulfill({ json: body.action === 'reveal' ? { detail } : { annotation: { ...body, actorId: 'reviewer', createdAt: '2026-10-29T12:01:00Z' } } });
       });
       await page.goto(fixture.url);
-      await expect(page.getByRole('button', { name: 'Reveal recorded content' })).toBeVisible();
-      const period = page.getByRole('navigation', { name: 'Milo reporting period' });
-      await expect(period.getByText('30 days')).toHaveAttribute('aria-current', 'page');
-      const href = await period.getByText('7 days').getAttribute('href');
+      await expect(page.getByRole('button', { name: 'Lire le contenu' })).toBeVisible();
+      const period = page.getByRole('navigation', { name: 'Période de Milo' });
+      await expect(period.getByText('30 j')).toHaveAttribute('aria-current', 'page');
+      const href = await period.getByText('7 j').getAttribute('href');
       const params = new URL(href!, fixture.url).searchParams;
       assert.equal(params.get('miloRange'), '7d');
       assert.equal(params.get('page'), '1');
       assert.equal(params.get('state'), 'failed');
-      await expect(page.getByRole('link', { name: 'Next', exact: true })).toHaveAttribute('href', /miloRange=30d/);
+      await expect(page.getByRole('link', { name: 'Suivante', exact: true })).toHaveAttribute('href', /miloRange=30d/);
       await expect(page.locator('input[name=miloRange]')).toHaveValue('30d');
-      await expect(page.getByText('25%', { exact: true })).toBeVisible();
-      await expect(page.getByText('4 full replies out of 6 resolved requests')).toBeVisible();
-      await expect(page.getByText('$1.75', { exact: true })).toBeVisible();
-      await expect(page.getByText(/Review launch spending.*42\.01.*60\.00.*2\.05/)).toBeVisible();
-      await expect(page.getByText('Milo Standard',{exact:true}).first()).toBeVisible();
-      await page.getByText('Workspaces, costs and metric definitions').click();
-      await expect(page.getByText('470 purchased credits used ($0.47)')).toBeVisible();
-      await expect(page.getByText('800 included credits used · 25% of input tokens cached')).toBeVisible();
-      await expect(page.getByText('Studio · $0.25 supplier cost')).toBeVisible();
+      await expect(page.getByText('25 %', { exact: true }).first()).toBeVisible();
+      await expect(page.getByText('4 sur 6 demandes résolues')).toBeVisible();
+      await expect(page.getByText('1,75 $', { exact: true })).toBeVisible();
+      await expect(page.getByText(/Seuil du pilote atteint.*42,01.*60,00.*2,05/)).toBeVisible();
+      await expect(page.getByRole('cell',{name:'Milo Standard',exact:true})).toBeVisible();
+      await page.getByRole('tab',{name:'Coûts et crédits'}).click();
+      const creditTable=page.getByRole('table',{name:'Crédits par espace'});
+      const create=creditTable.getByRole('row').filter({hasText:'Create'});
+      for (const value of ['470','0,47 $','800','25 %']) {
+        await expect(create.getByRole('cell',{name:value,exact:true})).toBeVisible();
+      }
+      await expect(creditTable.getByRole('row').filter({hasText:'Studio'}).getByRole('cell',{name:'0,25 $'})).toBeVisible();
+      await expect(period.getByText('7 j')).toHaveAttribute('href',/#couts$/);
       const overview = page.locator('section').filter({ has: period }).last();
-      assert.equal(await overview.evaluate(el => el.scrollWidth <= el.clientWidth + 1),true);
+      const bounds=await overview.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,
+        overflowing:Array.from(el.querySelectorAll('*')).filter(item=>!item.closest('.ad-grid, [hidden]') && item.getBoundingClientRect().right>el.getBoundingClientRect().right+1).slice(0,4).map(n=>n.className+' '+n.tagName)}));
+      assert.ok(bounds.scroll<=bounds.width+1,JSON.stringify(bounds));
       if (process.env.MILO_JOURNEY_EVIDENCE) {
         await overview.screenshot({path: `${process.env.MILO_JOURNEY_EVIDENCE}/review-${width}.png`});
       }
-      await expect(page.getByText(/Linked generation outcomes are unavailable/)).toBeVisible();
-      await expect(page.getByText(/1 useful and 1 needing work/)).toBeVisible();
-      await expect(width < 1024 ? page.getByText('75% success') : page.getByRole('cell', { name: '75%', exact: true })).toBeVisible();
+      await page.getByRole('tab',{name:'Qualité'}).click();
+      await expect(page.getByText(/résultats des générations liées à Studio sont indisponibles/)).toBeVisible();
+      await expect(page.getByText(/1 utile et 1 à revoir/)).toBeVisible();
+      await page.getByRole('tab',{name:'Activité'}).click();
+      await expect(page.getByRole('cell', { name: '75 %', exact: true })).toBeVisible();
       assert.equal(requests.length, 0);
-      await page.getByRole('button', { name: 'Reveal recorded content' }).click();
+      await page.getByRole('button', { name: 'Lire le contenu' }).click();
       await expect(page.getByText(detail.message, { exact: true })).toBeVisible();
       await page.getByText('Selected draft, settings and owned references', { exact: true }).click();
       await expect(page.locator('pre')).toContainText('1080p');
-      await page.getByRole('combobox', { name: 'Assessment', exact: true }).selectOption('needs_work');
-      await page.getByRole('checkbox', { name: 'references', exact: true }).check();
-      await page.getByRole('textbox', { name: 'Reviewer note' }).fill('Image 1 was understood; verify the lighting instruction.');
+      await page.getByRole('combobox', { name: 'Évaluation', exact: true }).selectOption('needs_work');
+      await page.getByRole('checkbox', { name: 'Références', exact: true }).check();
+      await page.getByRole('textbox', { name: 'Note interne' }).fill('Image 1 was understood; verify the lighting instruction.');
       assert.equal(requests.length, 1, 'Editing an evaluation does not save it');
-      await page.getByRole('button', { name: 'Save review', exact: true }).click();
-      await expect(page.getByRole('status')).toHaveText('Review saved.');
+      await page.getByRole('button', { name: 'Enregistrer l’avis', exact: true }).click();
+      await expect(page.locator('form').getByRole('status')).toHaveText('Avis enregistré.');
       assert.equal(requests[1].verdict, 'needs_work'); assert.deepEqual(requests[1].issues, ['references']);
       assert.match(String(requests[1].note), /Image 1/);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'The document must not overflow on mobile');
       await mkdir('.local/assistant-review', { recursive: true });
       await page.screenshot({ path: `.local/assistant-review/review-${width}.png`, fullPage: true });
-      await page.getByRole('button', { name: 'Hide content' }).click();
+      await page.getByRole('button', { name: 'Masquer le contenu' }).click();
       await expect(page.getByText(detail.message, { exact: true })).toHaveCount(0);
       await page.close();
     }

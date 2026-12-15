@@ -1,8 +1,11 @@
 import { notFound } from 'next/navigation';
 
 import { requireAdmin } from '@/server/admin';
+import { tariffModelOptions } from '@/server/admin-model-options';
+import { TariffModels } from '@/components/admin/ModelOptions.client';
 import { AdminPricingCockpit } from './_components/AdminPricingCockpit';
 
+export const metadata = { title: 'Tarifs' };
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
@@ -14,5 +17,5 @@ export default async function AdminPricingPage() {
     notFound();
   }
 
-  return <AdminPricingCockpit />;
+  return <TariffModels options={tariffModelOptions()}><AdminPricingCockpit /></TariffModels>;
 }

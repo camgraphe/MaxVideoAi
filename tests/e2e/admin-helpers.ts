@@ -46,13 +46,13 @@ export async function firstRowUserId(page: Page) {
 export async function firstRowJobId(page: Page) {
   const row = page.locator('tbody tr').first();
   await expect(row).toBeVisible();
-  return ((await row.locator('td').nth(1).locator('p.font-mono').first().textContent()) ?? '').trim();
+  return (await row.getAttribute('data-job-id')) ?? '';
 }
 
 export async function firstRowReceiptId(page: Page) {
   const row = page.locator('tbody tr').first();
   await expect(row).toBeVisible();
-  const receipt = ((await row.locator('td').first().getByRole('button').textContent()) ?? '').trim();
+  const receipt = ((await row.getByRole('button', {name: /^Reçu #/}).textContent()) ?? '').trim();
   return receipt.replace(/^#/, '');
 }
 

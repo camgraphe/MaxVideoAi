@@ -15,10 +15,12 @@ export async function fetchRecentJobAudits({
   outcome = null,
   from = null,
   to = null,
+  toExclusive = false,
+  surface = null,
 }: FetchJobAuditParams = {}): Promise<FetchJobAuditResult> {
   if (!process.env.DATABASE_URL) return { jobs: [], nextCursor: null };
 
-  const normalizedLimit = Math.min(200, Math.max(1, limit));
+  const normalizedLimit = Number.isFinite(limit)?Math.min(200,Math.max(1,Math.trunc(limit))):30;
   const { whereClause, params } = buildJobAuditWhereClause({
     cursor,
     jobId,
@@ -27,16 +29,31 @@ export async function fetchRecentJobAudits({
     status,
     outcome,
     from,
-    to,
+    to, toExclusive, surface,
   });
 
   params.push(normalizedLimit + 1);
   const limitIndex = params.length;
 
+  // Determine the page once. Avoid reading timelines and receipts for every candidate.
+  const refundFilter = whereClause.includes('refunds.') ? `
+    LEFT JOIN LATERAL (
+      SELECT COUNT(*) AS refund_count, SUM(r.amount_cents) AS total_refund_cents
+      FROM app_receipts r WHERE r.job_id = j.job_id AND r.type = 'refund'
+    ) refunds ON TRUE` : '';
   const rows = await query<RawJobAuditRow>(
     `
+      WITH page AS MATERIALIZED (
+        SELECT j.id FROM app_jobs j
+        ${refundFilter}
+        ${whereClause}
+        ORDER BY j.created_at DESC, j.id DESC
+        LIMIT $${limitIndex}
+      )
       SELECT
         j.id,
+        to_char(j.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_at,
+        j.audio_url,
         j.job_id,
         j.updated_at,
         COALESCE(j.hidden, FALSE) AS hidden,
@@ -53,7 +70,7 @@ export async function fetchRecentJobAudits({
         j.video_url,
         j.thumb_url,
         j.hero_render_id,
-        COALESCE(jsonb_array_length(j.render_ids), 0) AS render_count,
+        CASE WHEN jsonb_typeof(j.render_ids)='array' THEN jsonb_array_length(j.render_ids) ELSE 0 END AS render_count,
         j.engine_label,
         j.duration_sec,
         j.provider_job_id,
@@ -71,7 +88,7 @@ export async function fetchRecentJobAudits({
         latest_refund.created_at AS latest_refund_created_at,
         latest_refund.metadata AS latest_refund_metadata,
         fal_events.fal_events
-      FROM app_jobs j
+      FROM page JOIN app_jobs j ON j.id=page.id
       LEFT JOIN LATERAL (
         SELECT
           SUM(amount_cents)::bigint AS total_charge_cents,
@@ -152,9 +169,7 @@ export async function fetchRecentJobAudits({
           LIMIT 6
         ) recent
       ) fal_events ON TRUE
-      ${whereClause}
       ORDER BY j.created_at DESC, j.id DESC
-      LIMIT $${limitIndex}
     `,
     params
   );

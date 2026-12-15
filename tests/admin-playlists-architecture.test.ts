@@ -101,12 +101,12 @@ test('admin playlists manager does not regain extracted ownership', () => {
   );
   assert.doesNotMatch(
     managerSource,
-    /placeholder="Homepage holiday edits"/,
+    /placeholder="Sélection pour les fêtes"/,
     'new collection form UI belongs in PlaylistCreateForm.tsx'
   );
   assert.doesNotMatch(
     managerSource,
-    /Fallback model playlists/,
+    /Sélections complémentaires/,
     'collection details UI belongs in PlaylistDetailsPanel.tsx'
   );
   assert.doesNotMatch(managerSource, /getSurfaceRoleLabel/, 'surface labels belong in PlaylistDetailsPanel.tsx');
@@ -147,13 +147,13 @@ test('admin playlist helper modules expose the expected contract', () => {
   assert.match(createFormSource, /export function PlaylistCreateForm/, 'PlaylistCreateForm should be exported');
   assert.match(
     createFormSource,
-    /placeholder="Homepage holiday edits"/,
+    /placeholder="Sélection pour les fêtes"/,
     'PlaylistCreateForm should own new collection form fields'
   );
   assert.match(detailsPanelSource, /export function PlaylistDetailsPanel/, 'PlaylistDetailsPanel should be exported');
   assert.match(
     detailsPanelSource,
-    /Fallback model playlists/,
+    /Sélections complémentaires/,
     'PlaylistDetailsPanel should own collection metadata details'
   );
   assert.match(detailsPanelSource, /getSurfaceRoleLabel/, 'PlaylistDetailsPanel should own surface labels');

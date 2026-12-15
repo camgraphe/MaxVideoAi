@@ -4,6 +4,8 @@ import { assistantReviewFilter } from '@/server/admin-assistant-review/contracts
 import { loadAssistantReviews } from '@/server/admin-assistant-review/read-model';
 import { loadMiloMetrics } from '@/server/admin-assistant-review/milo-metrics';
 import { AssistantReviewList } from './_components/AssistantReviewList';
+
+export const metadata = { title: 'Milo et Studio' };
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export default async function AssistantReviewPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

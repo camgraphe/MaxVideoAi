@@ -209,3 +209,29 @@ test('admin job audit mapper exposes user-hidden jobs as an explicit opt-out', (
   assert.equal(visible.hiddenByUser, false);
   assert.equal(hidden.hiddenByUser, true);
 });
+
+test('audio is an output in its own right and exact audit cursors preserve microseconds',()=>{
+  const job=mapJobAuditRow(buildRawJobAuditRow({surface:'audio',audio_url:'https://example.test/track.wav',video_url:null,thumb_url:null}));
+  assert.equal(job.hasOutput,true);
+  assert.equal(job.outputUrl,'https://example.test/track.wav');
+  const stamp='2026-03-29T05:10:19.421012Z';
+  const cursor=formatCursorValue({created_at:'2026-03-29T05:10:19.421Z',cursor_at:stamp,id:17});
+  assert.equal(cursor,stamp+'|17');
+  const built=buildJobAuditWhereClause({cursor,jobId:'fal_5%',surface:'audio'});
+  assert.deepEqual(built.params,['%fal\\_5\\%%','audio',stamp,17]);
+  assert.match(built.whereClause,/provider_job_id ILIKE/);
+});
+
+test('the last day in a job query is included across both Madrid time changes',async()=>{
+  const {jobAuditWindow}=await import('../frontend/lib/admin/job-audit-range');
+  for(const [date,hours] of [['2026-03-29',23],['2026-10-25',25]] as const) {
+    const w=jobAuditWindow(date,date);
+    assert.equal(w.invalid,false);
+    assert.equal(w.toExclusive,true);
+    assert.equal(w.toDate!.getTime()-w.fromDate!.getTime(),hours*3600000);
+    const built=buildJobAuditWhereClause({from:w.fromDate,to:w.toDate,toExclusive:true});
+    assert.ok(built.whereClause.includes('j.created_at < $2'));
+  }
+  assert.equal(jobAuditWindow('2026-01-03','2026-01-02').invalid,true);
+  assert.equal(jobAuditWindow('2026-04-31',null).invalid,true);
+});

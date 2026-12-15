@@ -21,6 +21,17 @@ test('private, signed and unknown sources cannot enter the public starter image 
   for (const url of ['https://media.maxvideoai.com/a.webp?token=secret', 'https://other.test/image.webp', 'https://user:secret@media.maxvideoai.com/a.webp', '//private.test/a.webp', '/api/private/image']) assert.equal(isPublicStarterMediaUrl(url), false);
 });
 
+test('starter media never exposes a protected original, generated placeholder or the wrong type', () => {
+  for (const value of [
+    'https://media.maxvideoai.com/editorial/drafts/owned-media/by-content/owner/voice.mp3',
+    'https://media.maxvideoai.com/assets/frames/thumb-1x1.svg',
+  ]) assert.equal(isPublicStarterMediaUrl(value),false);
+  assert.equal(isPublicStarterMediaUrl(BUILTIN_STARTER_MEDIA.audio[0].src,'image'),false);
+  assert.equal(isPublicStarterMediaUrl(BUILTIN_STARTER_MEDIA.image[0].src,'audio'),false);
+  assert.equal(isPublicStarterMediaUrl('https://media.maxvideoai.com/test.mp4','audio'),false);
+  assert.equal(isPublicStarterMediaUrl('https://media.maxvideoai.com/test.webp','image'),true);
+});
+
 test('audio starter selection demonstrates spoken voice, instrumental music and a song', () => {
   assert.deepEqual(BUILTIN_STARTER_MEDIA.audio.map(item => item.audioKind), ['voice', 'music', 'song']);
   for (const item of BUILTIN_STARTER_MEDIA.audio) {

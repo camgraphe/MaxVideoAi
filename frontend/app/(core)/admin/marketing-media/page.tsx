@@ -1,16 +1,18 @@
 import { requireAdmin } from '@/server/admin';
 import { marketingMediaEnabled } from '@/server/marketing-media/store';
-import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
-import { AdminActionLink } from '@/components/admin-system/shell/AdminActionLink';
 import { MarketingMediaLibrary } from './_components/MarketingMediaLibrary.client';
+import './library.css';
 
 export const dynamic='force-dynamic';
-export default async function MarketingMediaPage({searchParams}:{searchParams:Promise<{videoId?:string}>}){
- await requireAdmin();
- const {videoId}=await searchParams;
- return <div className="flex flex-col gap-5">
-  <AdminPageHeader title="Marketing media" description="Independent copies for the site, with prompts, settings and reference media. Storage belongs to the site."
-   actions={<AdminActionLink href="/admin/playlists">Galleries</AdminActionLink>}/>
-  {marketingMediaEnabled()?<MarketingMediaLibrary initialVideoId={videoId??''}/>:<p role="status">Activation pending. Install the marketing media migration before enabling this library.</p>}
- </div>;
+
+export const metadata = { title: 'Médiathèque' };
+
+export default async function MarketingMediaPage({searchParams}:{searchParams:Promise<{videoId?:string}>}) {
+  await requireAdmin();
+  const {videoId}=await searchParams;
+  if (!marketingMediaEnabled()) return <>
+    <h1>Médiathèque</h1>
+    <p role="status" className="ar-empty">La bibliothèque de copies du site n’est pas activée sur cet environnement.</p>
+  </>;
+  return <MarketingMediaLibrary key={videoId} initialVideoId={typeof videoId==='string'?videoId:''}/>;
 }

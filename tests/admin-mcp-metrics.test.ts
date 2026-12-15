@@ -230,15 +230,15 @@ test('the decision overview keeps commercial cards while generation overview own
   assert.deepEqual(
     buildMcpOverviewCards(metrics).slice(0, 5).map(({ label, value }) => ({ label, value })),
     [
-      { label: 'Connected users', value: '9' },
-      { label: 'New connections', value: '4' },
-      { label: 'Tool success', value: '85.0%' },
-      { label: 'Completed trials', value: 'Unavailable' },
-      { label: 'First paid users', value: 'Unavailable' },
+      { label: 'Comptes connectés', value: '9' },
+      { label: 'Premières connexions', value: '4' },
+      { label: 'Réussite des appels', value: '85,0\u00a0%' },
+      { label: 'Essais terminés', value: '—' },
+      { label: 'Premiers payeurs', value: '—' },
     ],
   );
   assert.deepEqual(buildMcpOverviewCards(metrics).map(({ label }) => label), [
-    'Connected users', 'New connections', 'Tool success', 'Completed trials', 'First paid users', 'MCP revenue',
+    'Comptes connectés', 'Premières connexions', 'Réussite des appels', 'Essais terminés', 'Premiers payeurs', 'Débits MCP',
   ]);
 });
 

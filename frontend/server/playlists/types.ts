@@ -30,6 +30,7 @@ export type PlaylistItemRecord = {
   playlistId: string;
   videoId: string;
   orderIndex: number;
+  starter?: { kind: 'audio' | 'image'; eligible: boolean; src: string | null };
   pinned: boolean;
   createdAt: string;
   thumbUrl?: string | null;
@@ -63,6 +64,8 @@ export type MutablePlaylistFields = Partial<{
 }>;
 
 export type PlaylistDestination = {
+  /** The interactive editor loads paginated media from its own endpoint. */
+  supportsCuration?: boolean;
   id: string;
   kind: 'examples' | 'starter' | 'family' | 'model' | 'image' | 'audio' | 'maintenance';
   slug: string;

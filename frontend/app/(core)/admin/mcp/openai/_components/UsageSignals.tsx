@@ -1,49 +1,77 @@
 import type { PluginReport } from '@/server/openai-plugin-analytics/types';
-import { number } from './JourneyCharts';
-import s from './plugin.module.css';
+import { ReportRows } from '@/components/admin/reports/ReportSummary';
+import { ReportTable } from '@/components/admin/reports/ReportTable.client';
+import { number as n, percent } from './JourneyCharts';
 
-function Signal({ label, value, tone }: { label: string; value: number | undefined; tone?: 'good' | 'attention' }) {
-  return <div className={s.signal} data-tone={tone}><span>{label}</span><strong>{number(value)}</strong></div>;
-}
+type Props = {report:PluginReport};
+const names: Record<string, string> = {
+  get_model_details:'Fiche modèle',list_models:'Catalogue des modèles',recommend_models:'Recommandation',
+  compare_generation_prices:'Comparaison des prix',calculate_project_budget:'Budget du projet',
+  prepare_generation:'Préparation',confirm_generation:'Confirmation',get_generation_status:'Suivi de génération',
+  list_media:'Bibliothèque',get_account_status:'État du compte',import_reference_files:'Import de références',
+  prepare_character_builder:'Création de personnage',list_saved_characters:'Personnages enregistrés',
+};
+const media:Record<string,string> = {image:'Image',video:'Vidéo',audio:'Audio',other:'Autre'};
 
-function nextCheck(report: PluginReport) {
-  const { consent, cohort, activity, production } = report;
-  if (production?.surfaces.some(row => row.failed > 0)) return 'Ouvrir les générations en échec et vérifier si un nouveau média a ensuite été livré.';
-  if (consent && cohort && consent.grants > cohort.connected)
-    return 'Tester le retour dans ChatGPT après l’autorisation, puis demander une recommandation de modèle.';
-  if (activity?.friction.unobserved) return 'Rejouer le parcours de l’outil en erreur et vérifier que le message permet de reprendre.';
-  if (production?.expired) return 'Vérifier comment le devis indique son prix, sa durée de validité et l’action de confirmation.';
-  if (production?.readyAccounts) return 'Suivre combien de comptes reviennent créer sur un deuxième jour.';
-  return null;
-}
-
-export function UsageSignals({ report }: { report: PluginReport }) {
-  const { production, activity } = report;
-  const friction = activity?.friction;
-  const jobs = production?.surfaces.reduce((sum, row) => sum + row.submitted, 0);
-  const ready = production?.surfaces.reduce((sum, row) => sum + row.ready, 0);
-  const failed = production?.surfaces.reduce((sum, row) => sum + row.failed, 0);
-  const pending = production?.surfaces.reduce((sum, row) => sum + row.pending, 0);
-  const check = nextCheck(report);
+export function Generations({report:{production:p}}:Props) {
+  if (!p) return <p className="ar-alert">Les devis et générations liés à la fiche ne sont pas disponibles.</p>;
   return <>
-    <div className={s.mainGrid}>
-      <section className={s.panel}><h2>Jusqu’à la génération</h2>
-        <p className={s.note}>Comptes inclus de la fiche officielle · jobs lancés pendant la période.</p>
-        <Signal label="Comptes ayant lancé une génération" value={production?.launchAccounts} />
-        <Signal label="Comptes avec au moins un média prêt" value={production?.readyAccounts} tone="good" />
-        <Signal label="Comptes ayant obtenu des médias sur deux jours distincts" value={production?.repeatDays} tone="good" />
-        <div className={s.outcomes}><b>{number(jobs)} jobs</b><span>{number(ready)} prêts</span><span>{number(pending)} en cours</span><span>{number(failed)} en échec ou annulés</span></div>
-        <p className={s.note}>Parmi les {number(production?.quotingAccounts)} comptes avec devis sur la période, {number(production?.convertedAccounts)} ont lancé un job associé.</p>
-      </section>
-      <section className={s.panel}><h2>Après une erreur</h2>
-        <p className={s.note}>Les trois compteurs partent du dernier échec d’outil utile de chaque compte.</p>
-        <Signal label="Appel au même outil réussi sous 30 min" value={friction?.recovered} tone="good" />
-        <Signal label="Sans succès du même outil sous 30 min" value={friction?.unobserved} tone="attention" />
-        <Signal label="Encore dans le délai d’observation" value={friction?.observing} />
-        <div className={s.outcomes}><b>{number(friction?.affected)} comptes touchés</b><span>{number(friction?.repeated)} avec une répétition sous 30 min sur la période, pour le même outil et le même code d’erreur</span></div>
-        <p className={s.note}>Le rapprochement se fait par compte et par outil. Les médias prêts sont comptés dans « Jusqu’à la génération ».</p>
-      </section>
+    <div className="ar-two">
+      <ReportRows title="Devis de la période" rows={[
+        ['Devis créés',n(p.quotes)],['Sans lancement, expirés',n(p.expired)],['En attente de confirmation',n(p.pending)],
+        ['Comptes avec devis',n(p.quotingAccounts)],['Avec au moins un lancement associé',n(p.convertedAccounts)],
+      ]}/>
+      <ReportRows title="Comptes créateurs" rows={[
+        ['Génération lancée',n(p.launchAccounts)],['Au moins un média prêt',n(p.readyAccounts)],
+        ['Médias prêts sur deux jours distincts',n(p.repeatDays)],
+      ]} description="Les lancements sont datés par la génération, même si le devis précède la période."/>
     </div>
-    {check && <aside className={s.followUp}><b>À vérifier en premier</b><span>{check}</span></aside>}
+    <ReportTable label="Générations par média" headings={['Média','Lancées','Prêtes','Échecs ou annulations','En cours','Prêtes / lancées']}
+      rows={p.surfaces.map(row=>({key:row.surface,values:[media[row.surface]||row.surface,row.submitted,row.ready,row.failed,row.pending,row.submitted?row.ready/row.submitted:null],
+        display:[undefined,undefined,undefined,undefined,undefined,percent(row.ready,row.submitted)]}))}
+      empty="Aucune génération liée à la fiche sur cette période."/>
+  </>;
+}
+
+export function UsageSignals({report:{activity:a}}:Props) {
+  if (!a) return <p className="ar-alert">Le journal d’utilisation est indisponible.</p>;
+  const {friction:f,zeroBalance:z} = a;
+  return <>
+    <div className="ar-two">
+      <ReportRows title="Dernier échec d’un outil" rows={[
+        ['Comptes touchés',n(f.affected)],['Même outil réussi sous 30 min',n(f.recovered)],
+        ['Sans réussite observée sous 30 min',n(f.unobserved)],['Encore en observation',n(f.observing)],
+        ['Même erreur répétée sur la période',n(f.repeated)],
+      ]} description="Le dernier échec utile est suivi par compte et par outil. La répétition retient le même outil et le même code à 30 minutes d’intervalle au plus."/>
+      <ReportRows title="Comptes avec solde à zéro signalé" rows={[
+        ['Comptes touchés',n(z.affected)],['Outil utile réussi sous 30 min',n(z.resumed)],
+        ['Sans reprise observée sous 30 min',n(z.unobserved)],['Encore en observation',n(z.observing)],
+      ]} description="Une reprise indique un appel utile réussi. Elle ne confirme ni une recharge ni la livraison d’un média."/>
+    </div>
+    <div>
+      <h2>Appels bloqués ou en erreur · {n(a.failures)} sur {n(a.calls)}</h2>
+      <ReportTable label="Causes signalées" headings={['Outil','Erreur','Appels','Comptes']} alignLeft={[0,1]} limitHeight
+        empty="Aucun échec enregistré sur la période."
+        rows={a.errors.map(e=>({ key:e.tool+':'+e.code,
+          values:[names[e.tool]??e.tool,e.code==='ZERO_CREDIT_BALANCE'?'Solde à zéro avant devis':e.code==='UNKNOWN'?'Sans code':e.code,e.calls,e.accounts],
+          display:[<span key="name" title={e.tool}>{names[e.tool]??e.tool}</span>],
+        }))}/>
+    </div>
+  </>;
+}
+
+export function PluginTools({report:{activity:a}}:Props) {
+  if (!a) return <p className="ar-alert">Statistiques des appels indisponibles.</p>;
+  const max = Math.max(1,...a.tools.map(row=>row.calls));
+  return <>
+    <p className="ar-note">{n(a.calls)} appels dont {n(a.technical)} consultations de statut ou de compte.
+      En tout, {n(a.calls-a.failures)} appels ont réussi.</p>
+    <ReportTable label="Outils du plugin" headings={['Outil','Comptes','Appels','Erreurs','Réussite']} limitHeight
+      empty="Aucun appel enregistré sur la période."
+      rows={a.tools.map(t=>({
+        key:t.name,values:[names[t.name]??t.name,t.accounts,t.calls,t.failures,t.calls?(t.calls-t.failures)/t.calls:null],
+        display:[<span key="name" title={t.name}>{names[t.name]??t.name}</span>,undefined,
+          <span key="calls" className="ar-meter"><i style={{width:t.calls/max*100+'%'}}/>{n(t.calls)}</span>,undefined,percent(t.calls-t.failures,t.calls)],
+      }))}/>
   </>;
 }

@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, ExternalLink, X } from 'lucide-react';
+import { STARTER_MEDIA_SLUGS } from '@/lib/starter-media';
+import { searchText } from '@/lib/admin/navigation';
 import type { PlaylistDestination } from './playlist-types';
 
 type Props = {
@@ -9,12 +12,22 @@ type Props = {
   disabled: boolean;
   onSelect: (id: string) => void;
   onCreateMissingModelPlaylists: () => void;
+  onCreateDestination?: (entry: PlaylistDestination) => void;
   createMissingModelPlaylistsDisabled: boolean;
 };
 
+function nameOf(page: PlaylistDestination) {
+  if (page.kind === 'examples') return 'Galerie principale';
+  if (page.kind === 'starter') return 'Vidéos de démarrage';
+  if (page.kind === 'audio') return 'Audios de démarrage';
+  if (page.kind === 'image') return 'Images de démarrage';
+  return page.label;
+}
+
 function matches(destination: PlaylistDestination, query: string) {
-  return `${destination.label} ${destination.slug} ${destination.path ?? ''} ${destination.familyId ?? ''} ${destination.modelSlug ?? ''}`
-    .toLocaleLowerCase().includes(query.toLocaleLowerCase());
+  const keywords = searchText([nameOf(destination), destination.label, destination.slug, destination.path,
+    destination.familyId, destination.modelSlug].join(' '));
+  return searchText(query).split(/\s+/).every(word => keywords.includes(word));
 }
 
 type SectionId = 'main' | 'families' | 'models' | 'maintenance';
@@ -27,19 +40,46 @@ function sectionFor(destination: PlaylistDestination | null): SectionId {
 }
 
 export function DestinationPicker({ destinations, selectedId, disabled, onSelect,
-  onCreateMissingModelPlaylists, createMissingModelPlaylistsDisabled }: Props) {
+  onCreateMissingModelPlaylists, onCreateDestination, createMissingModelPlaylistsDisabled }: Props) {
+  const current = destinations.find(destination => destination.id === selectedId) ?? null;
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const starter = url.searchParams.get('starter');
+    if (starter !== 'audio' && starter !== 'image') return;
+    url.searchParams.delete('starter');
+    if (current?.kind === starter && current.playlistId) {
+      url.searchParams.set('playlistId', current.playlistId);
+    } else if (!url.searchParams.has('playlistId')) {
+      setQuery(STARTER_MEDIA_SLUGS[starter]);
+      setOpen(true);
+    }
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  }, [current]);
   const [query, setQuery] = useState('');
   const [activeSection, setActiveSection] = useState<SectionId>('main');
   const [activeModelFamily, setActiveModelFamily] = useState<string | null>(null);
+  const root = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const current = destinations.find(destination => destination.id === selectedId) ?? null;
   const diagnosticCount = destinations.filter(destination => destination.status !== 'connected').length;
   const missingModelCount = destinations.filter(destination => destination.kind === 'model' && destination.status === 'missing').length;
 
   useEffect(() => {
-    if (open) searchRef.current?.focus();
+    if (!open) return;
+    searchRef.current?.focus();
+    const outside = (event: Event) => {
+      if (!root.current?.contains(event.target as Node)) {
+        setOpen(false);
+        setQuery('');
+      }
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
   }, [open]);
 
   const { sections, modelGroups } = useMemo(() => {
@@ -51,17 +91,17 @@ export function DestinationPicker({ destinations, selectedId, disabled, onSelect
     for (const model of models) {
       const familyId = model.familyId ?? 'other';
       if (!groupedModels.has(familyId)) groupedModels.set(familyId, {
-        id: familyId, label: familyLabels.get(model.familyId) ?? model.familyId ?? 'Other models', items: [],
+        id: familyId, label: familyLabels.get(model.familyId) ?? model.familyId ?? 'Autres modèles', items: [],
       });
       groupedModels.get(familyId)!.items.push(model);
     }
     return {
       sections: [
-        { id: 'main' as const, label: 'Examples & starters', items: filtered.filter(destination =>
+        { id: 'main' as const, label: 'Galerie et démarrage', items: filtered.filter(destination =>
           destination.kind === 'examples' || destination.kind === 'starter' || destination.kind === 'image' || destination.kind === 'audio') },
-        { id: 'families' as const, label: 'Families', items: filtered.filter(destination => destination.kind === 'family') },
-        { id: 'models' as const, label: 'Models', items: models },
-        { id: 'maintenance' as const, label: 'Unconnected collections', items: filtered.filter(destination => destination.kind === 'maintenance') },
+        { id: 'families' as const, label: 'Familles', items: filtered.filter(destination => destination.kind === 'family') },
+        { id: 'models' as const, label: 'Modèles', items: models },
+        { id: 'maintenance' as const, label: 'Collections sans page', items: filtered.filter(destination => destination.kind === 'maintenance') },
       ],
       modelGroups: [...groupedModels.values()],
     };
@@ -87,60 +127,69 @@ export function DestinationPicker({ destinations, selectedId, disabled, onSelect
     <button key={entry.id} type="button" data-destination-id={entry.id} aria-current={selectedId === entry.id ? 'true' : undefined}
       disabled={disabled} onClick={() => { onSelect(entry.id); close(); }}
       className="flex w-full min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand aria-current:bg-brand/10 disabled:opacity-50">
-      <span className="min-w-0"><span className="block truncate font-medium">{entry.label}</span>
+      <span className="min-w-0"><span className="block truncate font-medium">{nameOf(entry)}</span>
         <span className="block truncate text-xs text-text-secondary">{entry.path ?? entry.slug}</span></span>
-      <span className="shrink-0 text-xs tabular-nums text-text-secondary">{entry.publicCount} public</span>
+      <span className="shrink-0 text-xs tabular-nums text-text-secondary">{entry.publicCount} en ligne</span>
     </button>
   ) : (
     <div key={entry.id} data-destination-id={entry.id} data-missing-destination={entry.status === 'missing' ? entry.id : undefined}
-      className="rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-sm">
-      <div className="flex items-center justify-between gap-2"><span className="font-medium">{entry.label}</span>
-        <span className="text-xs text-amber-900">{entry.kind === 'model' && entry.status === 'missing' ? 'Collection missing' : entry.status}</span></div>
-      <p className="mt-1 text-xs text-text-secondary">{entry.warning ?? `Collection ${entry.slug} is unavailable.`}</p>
-      {entry.kind !== 'model' ? <a href="#playlist-maintenance" className="mt-1 inline-block text-xs font-medium text-brand underline" onClick={() => {
+      className="placement-missing">
+      <div className="flex items-center justify-between gap-2"><span className="font-medium">{nameOf(entry)}</span>
+        <span className="text-xs text-warning">{entry.status === 'missing' ? 'À configurer' : 'Sans page'}</span></div>
+      <p className="mt-1 text-xs text-text-secondary">{entry.status === 'missing'
+        ? `${entry.path ?? entry.slug} · ${entry.publicCount} en ligne.`
+        : `La collection ${entry.slug} ne correspond à aucune page active.`}</p>
+      {entry.kind === 'audio' || entry.kind === 'image' ?
+        <p className="mt-1 text-xs text-text-secondary">Les exemples intégrés restent en ligne jusqu’au premier ajout compatible.</p>
+        : entry.warning ? <details className="mt-1 text-xs text-text-secondary"><summary>Diagnostic</summary>{entry.warning}</details> : null}
+      {entry.status === 'missing' && onCreateDestination && (['model', 'family', 'image', 'audio'].includes(entry.kind)) ?
+        <button type="button" className="ad-button mt-2" data-create-page={entry.id}
+          aria-label={`Créer la sélection de ${nameOf(entry)} et l’ouvrir`}
+          disabled={disabled || createMissingModelPlaylistsDisabled}
+          onClick={() => { onCreateDestination(entry); close(); }}>
+          Créer cette sélection
+        </button>
+        : entry.kind !== 'model' ? <a href="#playlist-maintenance" className="mt-1 inline-block text-xs font-medium text-brand underline" onClick={() => {
         const details = document.getElementById('playlist-maintenance') as HTMLDetailsElement | null;
         if (details) details.open = true;
         close();
       }}>
-        Open collection maintenance
+        Gérer les collections
       </a> : null}
     </div>
   );
 
   return (
-    <section data-destination-picker className="relative z-40 rounded-xl border border-border bg-surface p-3 shadow-sm sm:p-4"
+    <section ref={root} data-destination-picker className="placement-destination"
       onKeyDown={event => { if (event.key === 'Escape' && open) { event.stopPropagation(); close(); } }}>
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 basis-full sm:flex-1">
-          <span className="block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Choose a gallery</span>
-          <button ref={triggerRef} type="button" aria-haspopup="dialog" aria-expanded={open} disabled={disabled}
-            onClick={togglePicker}
-            className="mt-1 flex w-full items-center justify-between gap-3 rounded-lg border border-border bg-surface-2 px-3 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50">
-            <span className="min-w-0"><span className="block truncate text-sm font-semibold text-text-primary">{current?.label ?? 'Choose a destination'}</span>
-              <span className="block truncate text-xs text-text-secondary">{current ? `${current.kind} · ${current.publicCount} public media` : `${destinations.length} destinations`}</span></span>
-            <span className="shrink-0 text-xs font-semibold text-brand">Change gallery <span aria-hidden="true">⌄</span></span>
-          </button>
-        </div>
-        {current?.path ? <a data-live-page href={current.path} target="_blank" rel="noreferrer"
-          className="self-end rounded-lg border border-border px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">Open live page ↗</a> : null}
-        {diagnosticCount ? <span className="self-end rounded-full border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs font-medium text-amber-900">{diagnosticCount} to review</span> : null}
+      <h1 className="ad-title">
+        <button ref={triggerRef} type="button" aria-haspopup="dialog" aria-expanded={open} disabled={disabled}
+          title="Changer de page" onClick={togglePicker}>
+          <span>{current ? nameOf(current) : 'Pages exemples'}</span><ChevronDown size={20}/>
+        </button>
+      </h1>
+      <div className="placement-destination-meta">
+        <span>{current ? `${current.publicCount} en ligne` : `${destinations.length} pages`}</span>
+        {current?.path ? <a data-live-page href={current.path} target="_blank" rel="noreferrer">Voir la page <ExternalLink size={12}/></a> : null}
+        <button type="button" disabled={disabled} onClick={togglePicker}>Changer de page</button>
       </div>
-      {open ? <div className="absolute left-0 right-0 top-full z-30 mt-2 max-h-[min(70vh,560px)] overflow-y-auto rounded-xl border border-border bg-surface p-3 shadow-xl"
-        role="dialog" aria-label="Site destinations">
-        <label className="block text-xs font-medium text-text-secondary">Find a destination
+      {open ? <div className="placement-pages" role="dialog" aria-label="Choisir une page">
+        <div className="placement-pages-search">
           <input ref={searchRef} type="search" value={query} onChange={event => setQuery(event.target.value)}
-            placeholder="Family, model or page…" className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" />
-        </label>
-        {missingModelCount ? <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-xs text-amber-950">
-          <span>{missingModelCount} model {missingModelCount === 1 ? 'page needs' : 'pages need'} an editable collection</span>
+            aria-label="Rechercher une page" placeholder="Nom, famille, modèle ou URL…" className="ad-input" />
+          <button type="button" className="ad-icon" onClick={close} aria-label="Fermer"><X size={15}/></button>
+        </div>
+        {diagnosticCount ? <p className="text-xs text-text-secondary">{diagnosticCount} pages sans sélection dédiée ou à vérifier</p> : null}
+        {missingModelCount ? <div className="placement-setup">
+          <span>{missingModelCount} modèle{missingModelCount > 1 ? 's' : ''} sans sélection dédiée</span>
           <button data-create-missing-model-collections type="button"
             disabled={disabled || createMissingModelPlaylistsDisabled}
             onClick={() => { close(); onCreateMissingModelPlaylists(); }}
-            className="rounded-md border border-amber-300 bg-white px-2.5 py-1.5 font-semibold text-amber-950 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50">
-            Create {missingModelCount} empty model {missingModelCount === 1 ? 'collection' : 'collections'}
+            className="ad-button">
+            Créer {missingModelCount} collection{missingModelCount > 1 ? 's' : ''} vide{missingModelCount > 1 ? 's' : ''}
           </button>
         </div> : null}
-        <div className="mt-3 space-y-1">
+        <div className="placement-page-sections">
           {sections.map(group => group.items.length ? <section key={group.id} data-destination-group={group.id}
             data-destination-diagnostics={group.id === 'maintenance' ? '' : undefined}
             className="rounded-lg border border-border/70 bg-surface">
@@ -176,7 +225,7 @@ export function DestinationPicker({ destinations, selectedId, disabled, onSelect
               {group.items.map(renderEntry)}
             </div> : null}
           </section> : null)}
-          {!sections.some(group => group.items.length) ? <p className="px-2 py-4 text-sm text-text-secondary">No destinations match.</p> : null}
+          {!sections.some(group => group.items.length) ? <p className="px-2 py-4 text-sm text-text-secondary">Aucune page ne correspond.</p> : null}
         </div>
       </div> : null}
     </section>

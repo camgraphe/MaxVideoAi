@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState, useTransition } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { useAdminRouteGuard } from '@/components/admin/useAdminRouteGuard';
 import useSWR from 'swr';
+import { readDirectoryOptions, type DirectoryOrder } from '@/lib/admin/directory';
 import { resolveExcludeAdminParam } from '@/lib/admin/exclusions';
 import { resolveRegistrationPeriod, resolveRegistrationStatus, type AdminRegistrationPeriod, type RegistrationStatusFilter } from '@/lib/admin/registration-reporting';
 import {
@@ -17,6 +19,7 @@ import {
 export type AdminUsersController = ReturnType<typeof useAdminUsersController>;
 
 export function useAdminUsersController() {
+  const guardRoute = useAdminRouteGuard();
   const pathname = usePathname() ?? '/admin/users';
   const searchParams = useSearchParams();
   const [isRouting, startTransition] = useTransition();
@@ -63,17 +66,20 @@ export function useAdminUsersController() {
   useEffect(() => {
     const trimmedQuery = query.trim();
     if (trimmedQuery === urlQuery) return undefined;
+    const stillHere = guardRoute();
     const timer = window.setTimeout(() => {
-      replaceParams(trimmedQuery, 1);
+      if (stillHere()) replaceParams(trimmedQuery, 1);
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [query, replaceParams, urlQuery]);
+  }, [query, replaceParams, urlQuery, guardRoute]);
 
   const requestParams = new URLSearchParams(searchParams?.toString() ?? '');
   requestParams.set('page', String(currentPage));
-  requestParams.set('perPage', '25');
+  const {perPage,sort,ascending}=readDirectoryOptions(requestParams);
+  requestParams.set('perPage', String(perPage));
+  requestParams.set('view','directory');
   const usersUrl = `/api/admin/users?${requestParams}`;
-  const { data, error, isLoading, mutate } = useSWR<UsersResponse>(usersUrl, fetchJson);
+  const { data, error, isLoading, mutate } = useSWR<UsersResponse>(usersUrl, fetchJson, {errorRetryCount:1, focusThrottleInterval:30_000});
 
   const unauthorized = error?.message?.includes('Unauthorized') || error?.message?.includes('Forbidden');
   const serviceRoleMissing = data?.ok === false && data.error === 'SERVICE_ROLE_NOT_CONFIGURED';
@@ -114,6 +120,12 @@ export function useAdminUsersController() {
     replaceParams('', 1);
   };
 
+  const changeOrder = (column:DirectoryOrder)=>replaceParams(query,1,params=>{
+    params.set('sort',column);
+    params.set('order',(column===sort?!ascending:column==='email')?'asc':'desc');
+  });
+  const changeSize = (perPage:number)=>replaceParams(query,1,params=>params.set('perPage',String(perPage)));
+  const goToPage = (page:number)=>replaceParams(urlQuery,page);
   const previousPage = () => replaceParams(urlQuery, Math.max(1, currentPage - 1));
   const nextPage = () => {
     if (pagination?.nextPage) {
@@ -123,6 +135,7 @@ export function useAdminUsersController() {
 
   return {
     clearSearch,
+    changeSize,changeOrder,goToPage,perPage,sort,ascending,usersUrl,
     currentPage,
     directorySummary,
     error,

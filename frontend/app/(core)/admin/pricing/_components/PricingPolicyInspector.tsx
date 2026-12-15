@@ -26,15 +26,15 @@ const EDITABLE_FIELDS: Array<{
   type?: 'text' | 'number';
   step?: string;
 }> = [
-  { field: 'engineId', label: 'Engine', type: 'text' },
+  { field: 'engineId', label: 'Modèle', type: 'text' },
   { field: 'mode', label: 'Mode', type: 'text' },
-  { field: 'resolution', label: 'Resolution', type: 'text' },
-  { field: 'marginPercent', label: 'Margin (%)', type: 'number', step: '0.01' },
-  { field: 'marginFlatCents', label: 'Flat margin (cents)', type: 'number', step: '1' },
-  { field: 'surchargeAudioPercent', label: 'Audio surcharge (%)', type: 'number', step: '0.01' },
-  { field: 'surchargeUpscalePercent', label: 'Upscale surcharge (%)', type: 'number', step: '0.01' },
-  { field: 'currency', label: 'Currency', type: 'text' },
-  { field: 'compatibilityProfile', label: 'Compatibility profile', type: 'text' },
+  { field: 'resolution', label: 'Résolution', type: 'text' },
+  { field: 'marginPercent', label: 'Marge (%)', type: 'number', step: '0.01' },
+  { field: 'marginFlatCents', label: 'Marge fixe (centimes)', type: 'number', step: '1' },
+  { field: 'surchargeAudioPercent', label: 'Supplément audio (%)', type: 'number', step: '0.01' },
+  { field: 'surchargeUpscalePercent', label: 'Supplément agrandissement (%)', type: 'number', step: '0.01' },
+  { field: 'currency', label: 'Devise', type: 'text' },
+  { field: 'compatibilityProfile', label: 'Profil de compatibilité', type: 'text' },
 ];
 
 export function PricingPolicyInspector({
@@ -47,28 +47,28 @@ export function PricingPolicyInspector({
   onPreviewDelete,
   historical,
 }: PricingPolicyInspectorProps) {
-  const vendorAccount = row.routingContext?.vendorAccountId ?? 'No routing override';
+  const vendorAccount = row.routingContext?.vendorAccountId ?? 'Routage par défaut';
   const canDelete = Boolean(row.databaseOverride && row.databaseOverride.id !== 'default' && draft.id === row.databaseOverride.id);
 
   return (
-    <AdminInspectorPanel
-      title="Policy inspector"
-      description={historical ? 'Historical model formula. Current model prices are edited in Video and Image.' : 'Edit an existing pricing rule. One rule may affect many customer quotes; review every scenario in the server preview.'}
+    <AdminInspectorPanel sticky={false} className="pc-editor"
+      title="Paramètres de la règle"
+      description={historical ? 'Formule historique. Les prix en vigueur se modifient dans Vidéo et Image.' : 'Une règle peut modifier plusieurs devis. Vérifiez tous les scénarios dans l’aperçu.'}
     >
       <div className="space-y-4">
         <label className="block space-y-1 text-xs text-text-secondary">
-          <span>Rule ID</span>
+          <span>Identifiant de règle</span>
           <input
             value={draft.id}
             disabled={locked}
             readOnly={Boolean(row.databaseOverride)}
             onChange={(event) => onChange('id', event.target.value)}
-            className="min-h-[40px] w-full rounded-input border border-border bg-bg px-3 font-mono text-sm text-text-primary read-only:text-text-muted focus:outline-none focus:ring-2 focus:ring-ring"
+            className="min-h-[34px] w-full rounded-input border border-border bg-bg px-3 font-mono text-sm text-text-primary read-only:text-text-muted focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </label>
 
-        <p className="text-xs text-text-secondary">Enter 30 for 30%. The server computes the resulting customer prices.</p>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+        <p className="text-xs text-text-secondary">Saisissez 30 pour 30 %. Le serveur calcule les prix client.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
           {EDITABLE_FIELDS.map(({ field, label, type = 'text', step }) => (
             <label key={field} className="block space-y-1 text-xs text-text-secondary">
               <span>{label}</span>
@@ -81,77 +81,77 @@ export function PricingPolicyInspector({
                 value={draft[field]}
                 disabled={locked}
                 onChange={(event) => onChange(field, event.target.value)}
-                className="min-h-[40px] w-full rounded-input border border-border bg-bg px-3 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-ring"
+                className="min-h-[34px] w-full rounded-input border border-border bg-bg px-3 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </label>
           ))}
         </div>
 
         <AdminNotice>
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted">Vendor account</span>
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted">Compte fournisseur</span>
           <span className="mt-1 block break-all font-mono text-xs">{vendorAccount}</span>
-          <span className="mt-2 block text-xs">Routing context is read-only and is never sent by this editor.</span>
+          <span className="mt-2 block text-xs">Le routage est consultable en lecture seule.</span>
         </AdminNotice>
 
-        <div className="space-y-3 rounded-xl border border-hairline bg-surface p-4 text-xs text-text-secondary">
-          <h3 className="text-sm font-semibold text-text-primary">Effective policy context</h3>
+        <details className="text-xs text-text-secondary">
+          <summary className="cursor-pointer font-semibold text-text-primary">Règle appliquée</summary>
           <dl className="grid gap-2">
             <div>
-              <dt className="font-medium text-text-muted">Matched versioned rule</dt>
-              <dd className="font-mono">{row.versionedRule?.id ?? 'No matched versioned rule'}</dd>
+              <dt className="font-medium text-text-muted">Règle d’origine</dt>
+              <dd className="font-mono">{row.versionedRule?.id ?? 'Aucune règle correspondante'}</dd>
             </div>
             <div>
-              <dt className="font-medium text-text-muted">Database override</dt>
-              <dd className="font-mono">{row.databaseOverride?.id ?? 'No database override — versioned policy is effective'}</dd>
+              <dt className="font-medium text-text-muted">Règle personnalisée</dt>
+              <dd className="font-mono">{row.databaseOverride?.id ?? 'Règle d’origine en vigueur'}</dd>
             </div>
             <div>
-              <dt className="font-medium text-text-muted">Effective provenance</dt>
+              <dt className="font-medium text-text-muted">Source effective</dt>
               <dd>
                 {row.effectiveProvenance
                   ? `${row.effectiveProvenance?.source} · ${row.effectiveProvenance?.matchedBy} · ${row.effectiveProvenance?.sourceRuleId}`
-                  : 'Unavailable'}
+                  : 'Indisponible'}
               </dd>
             </div>
             <div>
-              <dt className="font-medium text-text-muted">Last mutation</dt>
+              <dt className="font-medium text-text-muted">Dernière modification</dt>
               <dd>
                 {row.lastEvent
                   ? `${row.lastEvent?.actorId} · ${formatAdminTimestamp(row.lastEvent?.createdAt)}`
-                  : 'No mutation event recorded'}
+                  : 'Aucune modification enregistrée'}
               </dd>
             </div>
           </dl>
-        </div>
+        </details>
 
-        <div className="space-y-3 rounded-xl border border-hairline bg-surface p-4">
-          <h3 className="text-sm font-semibold text-text-primary">Representative canonical projections</h3>
+        <details>
+          <summary className="cursor-pointer font-semibold text-text-primary">Exemples de prix calculés</summary>
           {row.representativeQuotes.length ? (
             <ul className="space-y-3">
               {row.representativeQuotes.map((quote) => (
-                <li key={quote.scenarioId} className="rounded-lg border border-hairline bg-bg p-3 text-xs text-text-secondary">
+                <li key={quote.scenarioId} className="border-b border-hairline py-2 text-xs text-text-secondary">
                   <span className="block font-medium text-text-primary">{quote.surface}</span>
                   <span className="mt-1 block break-all font-mono text-[11px] text-text-muted">{quote.scenarioId}</span>
-                  <span className="mt-2 block">{quote.scenarioId.startsWith('admin-') ? 'Supplier reference' : 'Legacy pricing basis'}: {formatUsdCents(quote.vendorSubtotalCents)}</span>
-                  <span className="block">{quote.scenarioId.startsWith('admin-') ? 'Catalogue estimate; contract and invoice unconfirmed.' : 'This historical input may include commercial padding; it is not a verified supplier cost.'}</span>
-                  <span className="block">{historical ? 'Former formula total' : 'Billing/public total'}: {formatUsdCents(quote.customerTotalCents)}</span>
+                  <span className="mt-2 block">{quote.scenarioId.startsWith('admin-') ? 'Référence fournisseur' : 'Base tarifaire historique'} · {formatUsdCents(quote.vendorSubtotalCents)}</span>
+                  <span className="block">{quote.scenarioId.startsWith('admin-') ? 'Estimation catalogue, contrat et facture à confirmer.' : 'Cette base historique peut intégrer une marge commerciale. Le coût fournisseur reste à vérifier.'}</span>
+                  <span className="block">{historical ? 'Ancien total' : 'Total facturé / public'} · {formatUsdCents(quote.customerTotalCents)}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-text-muted">Representative projections are unavailable for this selector.</p>
+            <p className="text-xs text-text-muted">Aucun exemple de prix pour cette règle.</p>
           )}
-        </div>
+        </details>
 
-        <div className="flex flex-wrap gap-2">
+        {!historical && <div className="pc-editor-actions flex flex-wrap gap-2">
           <AdminActionButton type="button" variant="primary" onClick={onPreview} disabled={locked}>
-            {busy ? 'Building preview…' : 'Preview policy change'}
+            {busy ? 'Calcul en cours…' : 'Prévisualiser la règle'}
           </AdminActionButton>
           {canDelete ? (
             <AdminActionButton type="button" onClick={onPreviewDelete} disabled={locked || Boolean(row.routingContext?.vendorAccountId)}>
-              Preview override deletion
+              Prévisualiser la suppression
             </AdminActionButton>
           ) : null}
-        </div>
+        </div>}
       </div>
     </AdminInspectorPanel>
   );

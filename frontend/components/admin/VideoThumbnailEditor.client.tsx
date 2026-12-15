@@ -40,7 +40,10 @@ export function VideoThumbnailEditor({
   const roundedTime = useMemo(() => Math.max(0, Number(currentTime.toFixed(2))), [currentTime]);
 
   async function handleCaptureCurrentFrame() {
-    if (!videoUrl || !videoRef.current) return;
+    if (!videoUrl || !videoRef.current || saving) return;
+    videoRef.current.pause();
+    const position = Math.max(0,Number(videoRef.current.currentTime.toFixed(2)));
+    if (!window.confirm(`Remplacer la vignette par l’image à ${formatTime(position)} ?`)) return;
     setSaving(true);
     setFeedback(null);
     setError(null);
@@ -48,18 +51,18 @@ export function VideoThumbnailEditor({
       const response = await authFetch(`/api/admin/videos/${encodeURIComponent(videoId)}/thumbnail`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ seekSec: roundedTime }),
+        body: JSON.stringify({ seekSec: position }),
       });
       const json = await response.json().catch(() => null);
       if (!response.ok || !json?.ok || typeof json.thumbUrl !== 'string') {
-        throw new Error(json?.error ?? 'Failed to update thumbnail');
+        throw new Error(json?.error ?? 'Impossible de mettre à jour la vignette');
       }
       setThumbUrl(json.thumbUrl);
       onThumbnailUpdated?.(json.thumbUrl);
-      setFeedback(`Thumbnail updated from ${formatTime(roundedTime)}`);
+      setFeedback(`Vignette mise à jour à ${formatTime(position)}`);
     } catch (captureError) {
       console.error('[video-thumbnail-editor] failed', captureError);
-      setError(captureError instanceof Error ? captureError.message : 'Failed to update thumbnail');
+      setError(captureError instanceof Error ? captureError.message : 'Impossible de mettre à jour la vignette');
     } finally {
       setSaving(false);
     }
@@ -71,12 +74,13 @@ export function VideoThumbnailEditor({
         <div className="overflow-hidden rounded-card border border-hairline bg-black shadow-card">
           <video
             ref={videoRef}
+            aria-label="Choisir une image de la vidéo"
             className="aspect-video w-full object-contain"
             src={videoUrl}
             poster={thumbUrl ?? undefined}
             controls
             playsInline
-            preload="metadata"
+            preload="none"
             onTimeUpdate={(event) => {
               const nextTime = event.currentTarget.currentTime;
               if (Number.isFinite(nextTime)) {
@@ -87,12 +91,12 @@ export function VideoThumbnailEditor({
         </div>
       ) : (
         <div className="flex h-28 items-center justify-center rounded-card border border-dashed border-warning-border/60 bg-warning-bg/20 px-3 text-center text-xs text-warning">
-          Missing video asset
+          Vidéo indisponible
         </div>
       )}
 
       <div className="rounded-card border border-surface-on-media-25 bg-surface px-3 py-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-text-muted">Thumbnail</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-text-muted">Vignette</p>
         <div className="mt-2 flex items-start gap-3">
           {thumbUrl ? (
             <Image
@@ -106,12 +110,12 @@ export function VideoThumbnailEditor({
             />
           ) : (
             <div className="flex h-[54px] w-24 items-center justify-center rounded-card border border-dashed border-warning-border/60 bg-warning-bg/20 px-2 text-center text-[11px] text-warning">
-              Missing
+              Absente
             </div>
           )}
           <div className="min-w-0 flex-1 space-y-2">
             <p className="text-xs text-text-secondary">
-              Current frame: <span className="font-semibold text-text-primary">{formatTime(roundedTime)}</span>
+              Image à <span className="font-semibold text-text-primary">{formatTime(roundedTime)}</span>
             </p>
             <Button
               type="button"
@@ -120,12 +124,12 @@ export function VideoThumbnailEditor({
               disabled={!videoUrl || saving}
               onClick={handleCaptureCurrentFrame}
             >
-              {saving ? 'Updating...' : 'Use current frame'}
+              {saving ? 'Enregistrement…' : 'Utiliser cette image'}
             </Button>
           </div>
         </div>
         <p className="mt-2 text-[11px] text-text-muted">
-          Scrub the player, pause on the frame you want, then save it as the watch-page thumbnail.
+          Place la tête de lecture sur l’image souhaitée, puis confirme son utilisation comme vignette.
         </p>
         {engineLabel ? <p className="mt-1 text-[11px] text-text-muted">{engineLabel}</p> : null}
         {feedback ? <p className="mt-2 text-xs font-semibold text-success">{feedback}</p> : null}

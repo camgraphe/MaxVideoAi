@@ -1,75 +1,77 @@
-import { mkdir } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
-import { assertNoClientErrors, openAdminRoute, trackClientErrors } from './admin-helpers';
+import { expect,test } from '@playwright/test';
+import { assertNoClientErrors,openAdminRoute,trackClientErrors } from './admin-helpers';
 
-const evidenceDir = 'docs/redesign/qa';
-
-test('insights charts keep period, granularity and display choices usable', async ({ page }) => {
-  test.skip(!process.env.DATABASE_URL, 'Insights browser review requires an isolated database branch');
+test('charts, hourly history, monthly ledgers and receipts share the report cutoff on mobile and desktop',async({page})=>{
+  test.skip(!process.env.DATABASE_URL,'Requires an isolated database');
   test.setTimeout(120_000);
-  const errors = trackClientErrors(page);
-  await page.setViewportSize({ width: 1486, height: 1059 });
-  await openAdminRoute(page, '/admin/insights');
-  await expect(page.getByRole('heading', { level: 1, name: 'Insights' })).toBeVisible();
-  await expect(page.getByRole('img', { name: /Signups per day/ })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Stripe payments by currency' })).toBeVisible();
-  await expect(page.getByText('Wallet balance change', { exact: true })).toBeVisible();
-  const receiptsLink = page.getByRole('link', { name: 'View top-up receipts' });
-  const reportCutoff = new URL((await receiptsLink.getAttribute('href'))!, page.url()).searchParams.get('to');
-  expect(reportCutoff).toBeTruthy();
-
-  await mkdir(evidenceDir, { recursive: true });
-  await page.screenshot({ path: `${evidenceDir}/admin-insights-desktop.png` });
-
-  await page.getByRole('link', { name: 'Last 24 hours', exact: true }).click();
+  const errors=trackClientErrors(page);
+  await page.setViewportSize({width:1486,height:1059});
+  await openAdminRoute(page,'/admin/insights');
+  await expect(page.getByRole('heading',{level:1,name:'Historique'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Paiements Stripe par devise'})).toBeVisible();
+  await expect(page.getByText('Variation du portefeuille',{exact:true})).toBeVisible();
+  const receipts=page.getByRole('link',{name:/Justificatifs des recharges/});
+  const cutoff=new URL((await receipts.getAttribute('href'))!,page.url()).searchParams.get('to');
+  expect(cutoff).toBeTruthy();
+  await page.getByRole('link',{name:'24 h',exact:true}).click();
   await expect(page).toHaveURL(/range=24h/);
-  expect(new URL(page.url()).searchParams.get('asOf')).toBe(reportCutoff);
-  await expect(page.getByText(/\d{2}:\d{2} – .*\d{2}:\d{2} · Europe\/Madrid/)).toBeVisible();
-  await expect(page.getByRole('img', { name: /Signups over the last 24 hours/ })).toBeVisible();
-  await expect(page.getByText('The chart labels each 24-hour window by its end time.', { exact: false })).toBeVisible();
-
-  await page.getByRole('button', { name: 'Custom days' }).click();
-  await page.getByLabel('Last number of days').fill('45');
-  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  expect(new URL(page.url()).searchParams.get('asOf')).toBe(cutoff);
+  await page.getByRole('link',{name:'Par heure'}).click();
+  await expect(page.getByRole('table',{name:'Relevé de la période'}).locator('tbody tr')).toHaveCount(24);
+  await page.getByRole('link',{name:'Courbes'}).click();
+  await expect(page).toHaveURL(url => url.pathname === '/admin' && !url.searchParams.has('focus')
+    && url.searchParams.get('range') === '24h' && url.searchParams.get('asOf') === cutoff);
+  const signups = page.getByRole('button', { name: /^Inscriptions/ });
+  const active = page.getByRole('button', { name: /^Comptes actifs/ });
+  await expect(signups).toBeVisible();
+  // The CI server has a database but no Auth service key. Missing data must never look like zero.
+  if ((await signups.innerText()).includes('Indisponible')) {
+    await expect(active).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('slider', { name: /Comptes actifs/ })).toHaveAttribute('aria-valuemax', '24');
+    await signups.click();
+    await expect(page.getByRole('status').filter({ hasText: 'Inscriptions indisponibles' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Réessayer', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Exporter la série en CSV' })).toBeDisabled();
+    await expect(page.getByRole('slider')).toHaveCount(0);
+  } else {
+    await expect(signups).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('slider', { name: /Inscriptions/ })).toHaveAttribute('aria-valuemax', '24');
+  }
+  await active.click();
+  await expect(page.getByRole('slider', { name: /Comptes actifs/ })).toHaveAttribute('aria-valuemax', '24');
+  await expect(page.getByRole('button', { name: 'Exporter la série en CSV' })).toBeEnabled();
+  await page.getByRole('button',{name:'Période personnalisée'}).click();
+  await page.getByLabel('Nombre de jours').fill('45');
+  await page.getByRole('button',{name:'Appliquer',exact:true}).click();
   await expect(page).toHaveURL(/range=custom.*days=45/);
-  expect(new URL(page.url()).searchParams.get('asOf')).toBe(reportCutoff);
-  await expect(page.getByText('Across 45 days', { exact: true })).toBeVisible();
-  await page.waitForLoadState('networkidle');
-
-  await page.getByRole('button', { name: 'Daily', exact: true }).click();
-  await expect(page.getByRole('link', { name: '7-day totals' })).toBeVisible();
-  await page.getByRole('link', { name: '7-day totals' }).click();
-  await expect(page).toHaveURL(/grain=weekly/);
-  await expect(page.getByText('The first bucket covers 3 days.', { exact: false })).toBeVisible();
-
-  await page.getByRole('switch', { name: 'Compare previous period on chart' }).click();
-  await expect(page.getByRole('switch', { name: 'Compare previous period on chart' })).toHaveAttribute('aria-checked', 'false');
-  const chartCutoff = new URL(page.url()).searchParams.get('asOf');
-  expect(chartCutoff).toBeTruthy();
-  await page.getByRole('navigation', { name: 'Chart metric' }).getByRole('link', { name: 'Active', exact: true }).click();
-  await expect(page.getByRole('img', { name: 'Active accounts over the last 45 days' })).toBeVisible();
-  expect(new URL(page.url()).searchParams.get('asOf')).toBe(chartCutoff);
-  await page.getByRole('navigation', { name: 'Chart metric' }).getByRole('link', { name: 'Top-ups' }).click();
-  await expect(page.getByRole('img', { name: /Wallet top-ups/ })).toBeVisible();
-  expect(new URL(page.url()).searchParams.get('asOf')).toBe(chartCutoff);
-
-  await page.getByRole('button', { name: 'Customize' }).click();
-  await page.getByRole('checkbox', { name: 'Show data table' }).check();
-  await expect(page.getByRole('table', { name: /Wallet top-ups.*data/ })).toBeVisible();
-  await page.getByRole('checkbox', { name: 'Show data table' }).uncheck();
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Customize' }).click();
-  await page.screenshot({ path: `${evidenceDir}/admin-insights-mobile.png`, fullPage: true });
-  const width = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
-  expect(width.content).toBeLessThanOrEqual(width.viewport);
-  await receiptsLink.click();
-  await expect(page.getByRole('heading', { name: 'Transactions', exact: true })).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Transaction period' })).toHaveValue('report');
-  await expect(page.getByRole('button', { name: 'Top-ups', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  const transactionFilters = new URL(page.url()).searchParams;
-  expect(transactionFilters.get('to')).toBe(chartCutoff);
-  expect(transactionFilters.get('excludeAdmin')).toBe('1');
-  expect(transactionFilters.get('funding')).toBe('wallet');
+  expect(new URL(page.url()).searchParams.get('asOf')).toBe(cutoff);
+  await page.getByLabel('Regrouper les valeurs').selectOption('week');
+  await page.getByRole('button',{name:'Détails',exact:true}).click();
+  await expect(page.getByText(/Premier groupe de 3 j/)).toBeVisible();
+  const compare=page.getByRole('button',{name:'Comparer avec la période précédente'});
+  await compare.click();
+  await expect(compare).toHaveAttribute('aria-pressed','false');
+  await page.getByRole('button',{name:/Comptes actifs/}).click();
+  await expect(page.getByRole('slider',{name:/Comptes actifs/})).toHaveAttribute('aria-valuemax','7');
+  await page.getByRole('button',{name:/Recharges/}).click();
+  await expect(page.getByRole('slider',{name:/Recharges/})).toBeVisible();
+  await page.getByRole('button',{name:'Tableau',exact:true}).click();
+  await expect(page.getByRole('region',{name:'Données de la courbe'}).getByRole('table')).toBeVisible();
+  await page.getByRole('button',{name:'Courbes',exact:true}).click();
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole('link',{name:'Historique et paiements'}).click();
+  await expect(page).toHaveURL(/focus=topups.*days=45.*grain=weekly.*compare=0/);
+  await page.getByRole('link',{name:'12 mois',exact:true}).click();
+  await expect(page.getByRole('table',{name:'Douze derniers mois'}).locator('tbody tr')).toHaveCount(12);
+  await page.getByRole('navigation',{name:'Relevés'}).getByRole('link',{name:'Paiements'}).click();
+  await receipts.click();
+  await expect(page.getByRole('heading',{name:'Transactions',exact:true})).toBeVisible();
+  await expect(page.getByRole('combobox',{name:'Période des transactions'})).toHaveValue('report');
+  await expect(page.getByLabel('Type de mouvement')).toHaveValue('topup');
+  const filters=new URL(page.url()).searchParams;
+  expect(filters.get('to')).toBe(cutoff);
+  expect(filters.get('excludeAdmin')).toBe('1');
+  expect(filters.get('funding')).toBe('wallet');
   assertNoClientErrors(errors);
 });

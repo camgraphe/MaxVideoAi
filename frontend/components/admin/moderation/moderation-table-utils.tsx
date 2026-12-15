@@ -1,3 +1,5 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
+import { JOB_STATUS_SETS } from '@/lib/job-status';
 import { PRIMARY_MODERATION_FILTERS, TOOL_MODERATION_FILTERS } from '@/lib/admin/moderation-filters';
 import type { ReactNode } from 'react';
 import { normalizeMediaUrl } from '@/lib/media';
@@ -11,9 +13,9 @@ import type {
 const FAILURE_STATES = new Set(['failed', 'error', 'errored', 'cancelled', 'canceled', 'aborted']);
 
 export const BUCKET_OPTIONS: Array<{ id: ModerationBucket; label: string; helper: string }> = [
-  { id: 'not-published', label: 'Not published', helper: 'Anything not yet published on the site' },
-  { id: 'published', label: 'Published', helper: 'Live on site and eligible for public surfaces' },
-  { id: 'all', label: 'All', helper: 'Everything in the editorial publication queue' },
+  { id: 'not-published', label: 'Non publié', helper: 'Créations privées ou non indexées' },
+  { id: 'published', label: 'Publié', helper: 'Créations publiques et indexables' },
+  { id: 'all', label: 'Tout', helper: 'Toutes les créations visibles en modération' },
 ];
 
 export const SURFACE_OPTIONS = PRIMARY_MODERATION_FILTERS;
@@ -42,14 +44,12 @@ export function compareChronologically(
   return b.id.localeCompare(a.id);
 }
 
+const timestamp = adminTimestamp('Europe/Madrid', 'short-year');
+
 export function formatDate(value?: string | null) {
-  if (!value) return 'Unknown';
+  if (!value) return '—';
   try {
-    return new Intl.DateTimeFormat('en-US', {
-      dateStyle: 'short',
-      timeStyle: 'medium',
-      timeZone: 'Europe/Paris',
-    }).format(new Date(value));
+    return timestamp.format(new Date(value));
   } catch {
     return value;
   }
@@ -58,6 +58,10 @@ export function formatDate(value?: string | null) {
 export function isFailedVideo(video: Pick<ModerationVideo, 'status'>) {
   const normalized = video.status?.trim().toLowerCase() ?? '';
   return FAILURE_STATES.has(normalized);
+}
+
+export function reviewWaiting(video: Pick<ModerationVideo, 'status'>) {
+  return JOB_STATUS_SETS.pending.has(video.status?.trim().toLowerCase() ?? '');
 }
 
 export function resolvePublicationState(video: Pick<ModerationVideo, 'visibility' | 'indexable'>): PublicationState {
@@ -71,9 +75,9 @@ export function resolvePublicationState(video: Pick<ModerationVideo, 'visibility
 }
 
 export function getPublicationLabel(video: Pick<ModerationVideo, 'visibility' | 'isPublishedOnSite'>) {
-  if (video.isPublishedOnSite) return 'Published';
-  if (video.visibility === 'private') return 'Private';
-  return 'Not published';
+  if (video.isPublishedOnSite) return 'Publié';
+  if (video.visibility === 'private') return 'Privé';
+  return 'Non publié';
 }
 
 export function matchesBucket(
@@ -94,10 +98,10 @@ export function PublicationPill({ state }: { state: PublicationState }) {
 
   const label =
     state === 'published'
-      ? 'Published'
+      ? 'Publié'
       : state === 'private'
-        ? 'Private'
-        : 'Not published';
+        ? 'Privé'
+        : 'Non publié';
 
   return <span className={`inline-flex rounded-full border px-2 py-1 text-[11px] font-semibold ${className}`}>{label}</span>;
 }

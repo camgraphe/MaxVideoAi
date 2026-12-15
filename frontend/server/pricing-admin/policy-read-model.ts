@@ -73,10 +73,12 @@ export function buildAllModelComparisonScenarios(auditScenarios: PricingAuditSce
   });
 }
 
-export function selectRepresentativeTariffScenario(
+const DIFFERENT_MODE = 10_000;
+
+function scoreRepresentativeTariffScenario(
   entry: ReturnType<typeof listFalEngines>[number], scenario: PricingAuditScenario,
   options: readonly ManualTariffCoverageScenario[],
-): ManualTariffCoverageScenario | null {
+): { chosen: ManualTariffCoverageScenario | null; best: number } {
   const fields = [...(entry.engine.inputSchema?.required ?? []), ...(entry.engine.inputSchema?.optional ?? [])];
   const defaultAspect = fields.find((field) => field.id === 'aspect_ratio' && typeof field.default === 'string' && field.default !== 'auto')?.default
     ?? (typeof scenario.input.aspectRatio === 'string' && scenario.input.aspectRatio !== 'auto' ? scenario.input.aspectRatio : undefined)
@@ -88,7 +90,7 @@ export function selectRepresentativeTariffScenario(
   let best = Infinity;
   for (const candidate of options) {
     const selector = candidate.selector;
-    const score = (selector.mode === scenario.mode ? 0 : 10_000)
+    const score = (selector.mode === scenario.mode ? 0 : DIFFERENT_MODE)
       + (selector.resolution.toLowerCase() === resolution?.toLowerCase() ? 0 : 1_000)
       + Math.abs(Number(selector.durationSec) - (scenario.durationSec ?? 1)) * 10
       + (defaultAspect && selector.aspectRatio !== defaultAspect ? 4 : 0)
@@ -96,7 +98,34 @@ export function selectRepresentativeTariffScenario(
       + (scenario.input.audio === false && selector.audio === 'true' ? 2 : 0);
     if (score < best) { chosen = candidate; best = score; }
   }
-  return chosen;
+  return { chosen, best };
+}
+
+export function selectRepresentativeTariffScenario(
+  entry: ReturnType<typeof listFalEngines>[number], scenario: PricingAuditScenario,
+  options: readonly ManualTariffCoverageScenario[],
+) {
+  return scoreRepresentativeTariffScenario(entry, scenario, options).chosen;
+}
+
+/** All other score terms are non-negative. Once a same-mode scenario scores
+ * below DIFFERENT_MODE, no other mode can win. Fall back on missing or tied
+ * candidates so the full inventory keeps the original ordering. */
+export function selectInventoryTariffScenario(
+  entry: ReturnType<typeof listFalEngines>[number], scenario: PricingAuditScenario,
+) {
+  const modelId = entry.id;
+  const prepared = modelId === 'kling-v4' || modelId === 'kling-v4-flash'
+    ? klingV4FamilyTariffScenarios().filter(row => row.modelId === modelId)
+    : modelId === 'gpt-image-2-6-flare' || modelId === 'gpt-image-2-6-sunburst'
+      ? gptImage26TariffScenarios().filter(row => row.modelId === modelId) : [];
+  const options = (mode?: string) => [
+    ...collectSellableManualTariffCoverage({ modelId, mode }).scenarios,
+    ...prepared,
+  ];
+  const score = scoreRepresentativeTariffScenario(entry, scenario, options(scenario.mode));
+  if (score.best < DIFFERENT_MODE || !scenario.mode) return score.chosen;
+  return selectRepresentativeTariffScenario(entry, scenario, options());
 }
 
 function isActivePolicyRule(rule: PricingPolicyRule): boolean {
@@ -269,15 +298,8 @@ export async function loadPricingPolicyInventory(
   });
 
   const allModelScenarios = buildAllModelComparisonScenarios(buildPricingAuditScenarios());
-  const coverageByModel = new Map<string, ReturnType<typeof collectSellableManualTariffCoverage>['scenarios']>();
-  for (const candidate of [...collectSellableManualTariffCoverage().scenarios,...klingV4FamilyTariffScenarios(), ...gptImage26TariffScenarios()]) {
-    const bucket = coverageByModel.get(candidate.modelId) ?? [];
-    bucket.push(candidate);
-    coverageByModel.set(candidate.modelId, bucket);
-  }
   const comparisons = await Promise.all(allModelScenarios.map(async ({ scenario, entry }) => {
-    const options = coverageByModel.get(entry.id) ?? [];
-    const selected = selectRepresentativeTariffScenario(entry, scenario, options);
+    const selected = selectInventoryTariffScenario(entry, scenario);
     if (!selected) throw new Error(`No supported supplier comparison scenario for ${entry.id}`);
     const comparison = providerComparisonForTariffScenario(selected);
     if (selected && loaded.status === 'loaded') {
