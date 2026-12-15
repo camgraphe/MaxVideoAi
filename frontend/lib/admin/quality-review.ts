@@ -1,3 +1,4 @@
+import type { ReviewCue } from './review-cue';
 import type { ModerationSurface } from './moderation-filters';
 
 export const qualityReasons = {
@@ -17,11 +18,17 @@ export const qualityReasons = {
 } as const;
 export type QualityReason = keyof typeof qualityReasons;
 export type QualityMark = 'good' | 'issue';
-export type QualitySample = { model: string; surface: ModerationSurface; mark: QualityMark; reason: QualityReason };
+export type QualitySample = { model: string; surface: ModerationSurface; mark: QualityMark; reason: QualityReason; cue?: ReviewCue };
 export type QualitySession = ReadonlyMap<string, QualitySample>;
 
 /** No prompt, user, media URL or generation ID ever goes into an export. */
 export type QualityGroup = { model: string; surface: ModerationSurface; good: number; issue: number; reasons: Map<QualityReason, number> };
+export function reviewSelection(samples: QualitySession, row: QualityGroup, mark: QualityMark, reason?: QualityReason) {
+  return Array.from(samples, ([id, sample]) => ({ id, sample })).filter(({ sample }) =>
+    sample.surface === row.surface && sample.model === row.model && sample.mark === mark &&
+    (reason === undefined || sample.reason === reason));
+}
+
 export function qualitySummary(samples: QualitySession) {
   const groups = new Map<string, QualityGroup>();
   for (const { model, surface, mark, reason } of samples.values()) {

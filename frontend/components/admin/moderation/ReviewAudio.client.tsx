@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { restoreCue } from '@/lib/admin/review-cue';
 import { ReviewWaveform } from './ReviewWaveform.client';
 import { AudioWaveform, ListMusic, Repeat2, SkipForward } from 'lucide-react';
 
@@ -15,8 +16,8 @@ export type PlaybackControls = {
   continuation?: AudioTransition;
 };
 
-export function ReviewAudio({ url, label, onError, controls }: {
-  url: string; label: string; onError: () => void; controls?: PlaybackControls;
+export function ReviewAudio({ url, label, onError, controls, startAt }: {
+  url: string; label: string; onError: () => void; controls?: PlaybackControls; startAt?: number;
 }) {
   const ref = useRef<HTMLAudioElement>(null);
   const started = useRef(false);
@@ -52,6 +53,11 @@ export function ReviewAudio({ url, label, onError, controls }: {
           pending.current=null;
           audio.currentTime=Math.min(audio.duration,time);
           if(resume) void audio.play().catch(()=>setBlocked(true));
+          return;
+        }
+        if (!localUrl && !started.current && startAt) {
+          started.current = true;
+          restoreCue(audio, startAt);
           return;
         }
         if (started.current || !controls?.continuation || playback !== 'sequence') return;

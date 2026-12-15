@@ -6,7 +6,8 @@ import { Download, Save, Trash2 } from 'lucide-react';
 import { AdminDrawer } from '@/components/admin/AdminDrawer.client';
 import { ReportSummary } from '@/components/admin/reports/ReportSummary';
 import { ReportTimeline } from '@/components/admin/reports/ReportTimeline.client';
-import { qualityCsv, qualityReasons, type QualityGroup } from '@/lib/admin/quality-review';
+import { ReviewReplay } from './ReviewReplay.client';
+import { qualityCsv, qualityReasons, qualitySummary, reviewSelection, type QualityGroup, type QualityMark, type QualityReason } from '@/lib/admin/quality-review';
 import {
   qualityBatch, reviewHistoryCsv, reviewTrend, serializeQuality, surfaceLabel,
   type QualityPeriod, type QualityRecord,
@@ -30,7 +31,9 @@ function download(csv:string) {
 
 type GroupRow = QualityGroup & {delta?:number|null; previous?:number};
 
-function QualityTable({rows,comparison}:{rows:GroupRow[];comparison:boolean}) {
+type Inspect = (row:QualityGroup, mark:QualityMark, reason?:QualityReason) => void;
+
+function QualityTable({rows,comparison,inspect}:{rows:GroupRow[];comparison:boolean;inspect?:Inspect}) {
   return <div className="ad-grid qa-table">
     <table aria-label="Avis par modèle">
       <thead><tr><th>Modèle</th><th>Type</th><th className="ad-num">Avis</th><th className="ad-num">Réussis</th>
@@ -39,14 +42,21 @@ function QualityTable({rows,comparison}:{rows:GroupRow[];comparison:boolean}) {
       </tr></thead>
       <tbody>{rows.map(row=>{
         const count=row.good+row.issue;
+        const show=(mark:QualityMark,text:string,reason?:QualityReason)=>{
+          if (!inspect || !row[mark]) return text;
+          const name=reason ? qualityReasons[reason] : mark==='good' ? 'Réussis' : 'À revoir';
+          return <button type="button" className="qa-inspect"
+            aria-label={`Examiner · ${name} · ${row.model} · ${surfaceLabel(row.surface)}`}
+            onClick={()=>inspect(row,mark,reason)}>{text}</button>;
+        };
         return <tr key={JSON.stringify([row.model,row.surface])}>
           <td><strong>{row.model}</strong></td><td>{surfaceLabel(row.surface)}</td>
           <td className="ad-num" data-caption="Avis">{count}</td>
-          <td className="ad-num" data-caption="Réussis">{row.good} · {percent.format(row.good/count)}</td>
+          <td className="ad-num" data-caption="Réussis">{show('good',row.good+' · '+percent.format(row.good/count))}</td>
           {comparison && <td className="ad-num qa-change" data-empty={row.delta==null||undefined}>{row.delta==null?'—':
             <span data-trend={Math.sign(row.delta)}>{signed.format(row.delta)} pts <small>({row.previous} avis)</small></span>}</td>}
-          <td className="ad-num" data-caption="À revoir">{row.issue}</td>
-          <td data-empty={!row.issue||undefined}>{[...row.reasons].sort((a,b)=>b[1]-a[1]).map(([key,n])=>qualityReasons[key]+' × '+n).join(' · ') || '—'}</td>
+          <td className="ad-num" data-caption="À revoir">{show('issue',String(row.issue))}</td>
+          <td data-empty={!row.issue||undefined}>{[...row.reasons].sort((a,b)=>b[1]-a[1]).map(([key,n],i)=><span key={key}>{i?' · ':''}{show('issue',qualityReasons[key]+' × '+n,key)}</span>)}{!row.issue && '—'}</td>
         </tr>;
       })}</tbody>
     </table>
@@ -117,6 +127,7 @@ function History({records,now,onRemove}:{records:QualityRecord[];now:number;onRe
 
 export function ReviewHistory({history,quality,onClose}:Props) {
   const {marks,clear,savedKey,setSavedKey}=quality;
+  const [selection,setSelection]=useState<ReturnType<typeof reviewSelection>>([]);
   const [showHistory,setShowHistory]=useState(!marks.size);
   const [clearing,setClearing]=useState(false);
   const [message,setMessage]=useState('');
@@ -139,6 +150,8 @@ export function ReviewHistory({history,quality,onClose}:Props) {
     } catch { setMessage('La suppression n’a pas pu être terminée.'); }
     history.reload();
   };
+  if(selection.length) return <ReviewReplay entries={selection} quality={quality} onClose={onClose}
+    onBack={()=>setSelection([])}/>;
   return <AdminDrawer wide title="Suivi qualité" subtitle="Modération · Avis manuels" onClose={onClose}>
     <div className="ar-report qa-report">
       <div className="ad-switch qa-modes" role="group" aria-label="Mes avis">
@@ -149,8 +162,11 @@ export function ReviewHistory({history,quality,onClose}:Props) {
       {history.error && <p role="alert" className="ar-alert">Stockage local indisponible. Vos avis restent temporaires sur cette page.</p>}
       {showHistory ? <History records={history.records} now={history.now} onRemove={remove}/> : marks.size ? <>
         <Summary total={marks.size} issues={batch.rows.reduce((n,row)=>n+row.issue,0)}/>
-        <QualityTable rows={batch.rows} comparison={false}/>
-        <p className="ar-note">Un avis par création dans cette revue. Changer d’avis remplace la note précédente. Les avis temporaires disparaissent en quittant la page.</p>
+        <QualityTable rows={qualitySummary(marks)} comparison={false} inspect={(row,mark,reason)=>{
+          setMessage('');
+          setSelection(reviewSelection(marks,row,mark,reason));
+        }}/>
+        <p className="ar-note">Clique sur un résultat ou un motif pour revoir les créations. Le dernier avis par création compte. Les avis temporaires disparaissent en quittant la page.</p>
         <div className="ad-filter">
           <button type="button" className="ad-button" data-primary disabled={upToDate || history.error} onClick={persist}>
             <Save size={14}/>{upToDate?'Bilan conservé':saved?'Mettre à jour ce bilan':'Conserver ce bilan'}

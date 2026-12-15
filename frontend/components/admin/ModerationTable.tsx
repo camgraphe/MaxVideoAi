@@ -132,7 +132,7 @@ export function ModerationTable({
     renderPlaylistControls: assignments.renderPlaylistControls, surface };
   return <div className="review-workspace">
     <ModerationTableHeader bucket={bucket} embedded={embedded} filters={filters} isLoadingBucket={isPending}
-      onQuality={()=>{qualityHistory.reload();setShowQuality(true);}} marks={quality.marks.size}
+      onQuality={()=>{quality.viewer.current?.pause();qualityHistory.reload();setShowQuality(true);}} marks={quality.marks.size}
       onLoadBucket={loadBucket} onSetViewMode={setViewMode} stats={stats} surface={surface} viewMode={viewMode}/>
     {showQuality && <ReviewHistory quality={quality} history={qualityHistory} onClose={()=>setShowQuality(false)}/>}
     {feedback ? <p role="status" className="text-sm text-success">{feedback}</p> : null}

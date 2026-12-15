@@ -1,18 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { Check, Flag } from 'lucide-react';
 import { qualityReasons, type QualityMark, type QualityReason, type QualitySample, type QualitySession } from '@/lib/admin/quality-review';
+import type { ReviewHandle } from './ReviewViewer.client';
 import type { ModerationSurface, ModerationVideo } from './moderation-types';
 
 type Props = {
   item: ModerationVideo;
   surface: ModerationSurface;
   marks: QualitySession;
+  viewer?: RefObject<ReviewHandle | null>;
   onMark: (id: string, value: QualitySample | null) => void;
 };
 
-export function ReviewQuality({ item, surface, marks, onMark }: Props) {
+export function ReviewQuality({ item, surface, marks, onMark, viewer }: Props) {
   const mark = marks.get(item.id);
   const options = Object.entries(qualityReasons).filter(([reason]) => {
     if (surface === 'image') return !['motion','audio','sync','noise','voice','cut'].includes(reason);
@@ -20,7 +22,7 @@ export function ReviewQuality({ item, surface, marks, onMark }: Props) {
     return true;
   });
   const choose = (choice: QualityMark) => onMark(item.id, mark?.mark === choice ? null : {
-    surface, model: item.engineLabel || item.engineId || 'Inconnu', mark: choice, reason: 'general',
+    surface, model: item.engineLabel || item.engineId || 'Inconnu', mark: choice, reason: 'general', cue: viewer?.current?.capture(),
   });
   return <div className="review-rating" role="group" aria-label="Mon avis sur la création">
     <span>Mon avis</span>
@@ -34,6 +36,7 @@ export function ReviewQuality({ item, surface, marks, onMark }: Props) {
 }
 
 export function useReviewQuality() {
+  const viewer = useRef<ReviewHandle>(null);
   const [savedKey,setSavedKey]=useState<string|null>(null);
   const [marks,setMarks] = useState<QualitySession>(new Map());
   const onMark = (id: string, value: QualitySample | null) => {
@@ -44,5 +47,5 @@ export function useReviewQuality() {
       return updated;
     });
   };
-  return { marks, onMark, savedKey, setSavedKey, clear: () => { setMarks(new Map()); setSavedKey(null); } };
+  return { viewer, marks, onMark, savedKey, setSavedKey, clear: () => { setMarks(new Map()); setSavedKey(null); } };
 }

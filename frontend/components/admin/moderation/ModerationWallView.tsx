@@ -39,7 +39,7 @@ export function ModerationWallView(props: ModerationWallViewProps) {
   };
   return <div ref={top} className="review-wall">
     {selectedVideo ? <div className="review-focus">
-      <ReviewViewer video={selectedVideo} items={displayItems} surface={surface} onSelect={onSelectVideo}
+      <ReviewViewer controlsRef={props.quality?.viewer} video={selectedVideo} items={displayItems} surface={surface} onSelect={onSelectVideo}
         onRefresh={props.onRefresh} refreshing={props.refreshing}/>
       <SelectedModerationItem {...props} key={selectedVideo.id} selectedVideo={selectedVideo} />
     </div> : null}
@@ -98,7 +98,7 @@ function SelectedModerationItem({ selectedVideo: item, surface, quality, onThumb
       <p>{item.prompt}</p>
       {copy === 'error' ? <small role="status">Copie indisponible. Sélectionne le texte pour le copier.</small> : null}
     </div> : <p>Aucun prompt disponible.</p>}
-    {quality && ready && moderationOutputs(item, surface).some(file => !file.thumbnailOnly) ? <ReviewQuality item={item} surface={surface} marks={quality.marks} onMark={quality.onMark}/> : null}
+    {quality && ready && moderationOutputs(item, surface).some(file => !file.thumbnailOnly) ? <ReviewQuality viewer={quality.viewer} item={item} surface={surface} marks={quality.marks} onMark={quality.onMark}/> : null}
     <div className="review-actions">{renderModerationActions(item)}</div>
     <div className="review-links">
       <a target="_blank" rel="noopener" href={`/admin/jobs?jobId=${id}`}>Génération <ExternalLink size={12}/></a>

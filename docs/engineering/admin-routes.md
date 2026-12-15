@@ -196,6 +196,12 @@ blocks analysis, retain the native player. Keep playback chaining opt-in.
 `Bilan par modèle` reports technical outcomes from jobs. `Suivi qualité`
 reports the operator’s reviewed sample. Only the latest mark per creation counts in the
 active sample. Marking never changes visibility or starts a job.
+In the active sample, click a score or reason to inspect those creations.
+The per-creation key, selected output index and playback cue live in memory only.
+Pause the main player, fetch the exact job again with the same admin endpoint and
+reject missing or mismatched results. Restore a compatible variant and seek when
+the source supports it. Keep the sequence stable through corrections and leave
+the underlying search and selection intact. Saved history has no drill-down.
 Only an explicit save writes browser-local aggregate counts by model, medium and
 reason. No account, job, prompt or file identifier belongs in that storage or
 its CSV. Replace the same saved batch when correcting it. Independent batches

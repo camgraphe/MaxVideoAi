@@ -258,3 +258,12 @@
 .review-assigned > :is(span,a) { display:inline-flex; align-items:center; gap:4px; padding:4px 6px; border-radius:4px; color:var(--ad-link); background:var(--ad-soft); overflow-wrap:anywhere; }
 .review-assigned button { width:20px; height:20px; display:grid; place-items:center; }
 .review-assigned button:hover { color:var(--error); }
+
+.qa-inspect { color:var(--ad-link); font-weight:550; text-decoration:underline; text-decoration-color:var(--ad-line); text-underline-offset:3px; min-height:25px; text-align:inherit; }
+.qa-inspect:hover, .qa-inspect:focus-visible { text-decoration-color:currentColor; }
+.qa-replay-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:9px; }
+.qa-replay-meta > span { color:var(--ad-muted); font-size:12px; font-variant-numeric:tabular-nums; }
+.qa-replay .review-rating button { display:inline-flex; align-items:center; }
+.qa-replay .review-rating { min-width:0; }
+.qa-replay-prompt { line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+.qa-replay .review-bar a { color:inherit; }
