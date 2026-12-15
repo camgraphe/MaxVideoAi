@@ -12,6 +12,7 @@ export const ACTION_OPTIONS = [
   { value: 'checkout_session_expired', label: 'Paiement clôturé' },
   { value: 'video_thumbnail_update', label: 'Vignette modifiée' },
   { value: 'SERVICE_NOTICE_UPDATE', label: 'Message de service' },
+  { value: 'LEGAL_DOCUMENT_UPDATE', label: 'Document modifié' },
   { value: 'INFRA_COST_ALERT', label: 'Alerte de coût' },
   { value: 'THEME_TOKENS_UPDATE', label: 'Thème modifié' },
   { value: 'THEME_TOKENS_RESET', label: 'Thème réinitialisé' },

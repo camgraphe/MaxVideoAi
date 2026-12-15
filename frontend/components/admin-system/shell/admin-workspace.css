@@ -136,7 +136,12 @@
   .admin-workspace { --ad-inset: clamp(14px, 4vw, 26px); grid-template-columns: minmax(0,1fr); }
   .admin-workspace .ad-page { padding-top: 0; }
   .ad-subhead { margin: -8px 0 16px; }
-  .admin-workspace :where(input, textarea, select):focus { font-size: max(16px, 1em); }
+  .ad-subnav a { font-size: 12px; }
+  .ad-subhead { gap: 5px; }
+}
+@media (max-width: 899px) and (pointer: coarse) {
+  /* Do not resize a form as a finger moves from its field to its submit button. */
+  .admin-workspace :is(input:not([type=checkbox],[type=radio],[type=range]), textarea, select) { font-size: max(16px, 1em); }
 }
 @media print {
   .admin-workspace { display: block; }

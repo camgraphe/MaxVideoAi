@@ -1,180 +1,80 @@
 import Link from 'next/link';
-import { Inbox, MailCheck, Sheet, UserRound } from 'lucide-react';
-import { AdminEmptyState } from '@/components/admin-system/feedback/AdminEmptyState';
-import { AdminNotice } from '@/components/admin-system/feedback/AdminNotice';
-import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
-import { AdminSection } from '@/components/admin-system/shell/AdminSection';
-import { AdminSectionMeta } from '@/components/admin-system/shell/AdminSectionMeta';
-import { AdminDataTable } from '@/components/admin-system/surfaces/AdminDataTable';
-import { type AdminMetricItem, AdminMetricGrid } from '@/components/admin-system/surfaces/AdminMetricGrid';
-import { AdminActionLink } from '@/components/admin-system/shell/AdminActionLink';
-import { isDatabaseConfigured } from '@/lib/db';
-import { fetchMarketingOptIns } from '@/server/admin-marketing';
+import { notFound } from 'next/navigation';
+import { Download } from 'lucide-react';
+import { requireAdmin } from '@/server/admin';
+import { AdminDensity } from '@/components/admin/AdminDensity.client';
+import { marketingPage, marketingFilters, type MarketingPeriod } from '@/server/admin-marketing';
+import { boundedRead } from '@/server/admin-overview-read';
 
 export const dynamic = 'force-dynamic';
+const fmt = new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Madrid', dateStyle:'medium', timeStyle:'short' });
+const periods: [MarketingPeriod,string][] = [
+  ['all','Toutes les dates'],['7d','7 derniers jours'],['30d','30 derniers jours'],['undated','Sans date'],
+];
 
-function formatDate(value: string | null): string {
-  if (!value) return '—';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString();
-}
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-export default async function AdminMarketingOptInsPage() {
-  const csvHref = '/api/admin/marketing/opt-ins?format=csv';
-
-  if (!isDatabaseConfigured()) {
-    return (
-      <div className="flex flex-col gap-5">
-        <AdminPageHeader
-          eyebrow="Growth ops"
-          title="Marketing opt-ins"
-          description="Review marketing consent records available for export."
-          actions={
-            <>
-              <AdminActionLink href="/admin/legal">
-                Legal
-              </AdminActionLink>
-              <AdminActionLink href={csvHref} prefetch={false}>
-                Export CSV
-              </AdminActionLink>
-            </>
-          }
-        />
-        <AdminSection title="Marketing Opt-ins" description="Database access is required to load marketing consent history.">
-          <AdminNotice tone="warning">
-            Database connection is not configured. Set <code className="font-mono text-xs">DATABASE_URL</code> to view marketing consent stats.
-          </AdminNotice>
-        </AdminSection>
+export default async function Marketing({searchParams}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  await requireAdmin().catch(() => notFound());
+  const params = await searchParams;
+  const filters = marketingFilters(params);
+  const scope = new URLSearchParams(filters);
+  const path = '/admin/marketing';
+  const page = process.env.DATABASE_URL ? await boundedRead(() => marketingPage(filters,Number(params.page)), 9500) : null;
+  const summary = page?.summary;
+  return <section className="ad-register">
+    <header className="ad-heading">
+      <h1>Inscriptions marketing</h1>
+      <div className="ad-filter">
+        {page && page.count > 0 && <a className="ad-button" download
+          href={'/api/admin/marketing/opt-ins?format=csv&'+scope.toString()}
+          title="Export de la sélection entière, toutes pages confondues">
+          <Download size={15}/>CSV · {page.count.toLocaleString('fr-FR')}
+        </a>}
+        <AdminDensity/>
       </div>
-    );
-  }
-
-  const records = await fetchMarketingOptIns();
-  const now = Date.now();
-  const last7 = records.filter((record) => record.optedInAt && new Date(record.optedInAt).getTime() >= now - 7 * DAY_MS).length;
-  const last30 = records.filter((record) => record.optedInAt && new Date(record.optedInAt).getTime() >= now - 30 * DAY_MS).length;
-  const latestOptIn = records
-    .map((record) => record.optedInAt)
-    .filter((value): value is string => Boolean(value))
-    .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0] ?? null;
-  const metrics = buildMarketingMetrics(records.length, last7, last30, latestOptIn);
-
-  return (
-    <div className="flex flex-col gap-5">
-      <AdminPageHeader
-        eyebrow="Growth ops"
-        title="Marketing opt-ins"
-        description="Review members who accepted promotional email and export the records for approved marketing tools."
-        actions={
-          <>
-            <AdminActionLink href="/admin/legal">
-              Legal
-            </AdminActionLink>
-            <AdminActionLink href="/admin/users">
-              Users
-            </AdminActionLink>
-            <AdminActionLink href={csvHref} prefetch={false}>
-              Export CSV
-            </AdminActionLink>
-          </>
-        }
-      />
-
-      <AdminSection
-        title="Consent Pulse"
-        description="Check consent volume and freshness before exporting or investigating an account."
-      >
-        <AdminMetricGrid items={metrics} columnsClassName="sm:grid-cols-2 xl:grid-cols-4" density="compact" />
-      </AdminSection>
-
-      <AdminNotice tone="info">
-        This list updates whenever members toggle their marketing preference inside <strong>Settings → Notifications</strong>.
-      </AdminNotice>
-
-      <AdminSection
-        title="Subscriber Ledger"
-        description="Exportable history of members who accepted marketing communications."
-        action={
-          <AdminSectionMeta
-            title={`${records.length} subscribed members`}
-            lines={[
-              latestOptIn ? `Latest opt-in ${formatDate(latestOptIn)}` : 'No opt-ins recorded yet',
-              'CSV export is available at any time',
-            ]}
-          />
-        }
-      >
-        {records.length === 0 ? (
-          <AdminEmptyState>No marketing opt-ins recorded yet.</AdminEmptyState>
-        ) : (
-          <AdminDataTable>
-            <thead className="bg-surface">
-              <tr className="text-[11px] uppercase tracking-[0.18em] text-text-muted">
-                <th className="px-4 py-3 font-semibold">Email</th>
-                <th className="px-4 py-3 font-semibold">User ID</th>
-                <th className="px-4 py-3 font-semibold">Opt-in date</th>
-                <th className="px-4 py-3 text-right font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline bg-bg/30">
-              {records.map((record) => (
-                <tr key={record.userId} className="align-top text-text-secondary hover:bg-bg/50">
-                  <td className="px-4 py-3 text-text-primary">{record.email ?? '—'}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-text-muted">{record.userId}</td>
-                  <td className="px-4 py-3">{formatDate(record.optedInAt)}</td>
-                  <td className="px-4 py-3 text-right">
-                    <Link
-                      href={`/admin/users/${record.userId}`}
-                      className="inline-flex min-h-[36px] items-center justify-center rounded-input border border-hairline px-3 py-1.5 text-xs font-semibold text-text-primary transition hover:border-border-hover hover:bg-surface-hover"
-                    >
-                      View member
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </AdminDataTable>
-        )}
-      </AdminSection>
-    </div>
-  );
-}
-
-function buildMarketingMetrics(
-  total: number,
-  last7: number,
-  last30: number,
-  latestOptIn: string | null
-): AdminMetricItem[] {
-  return [
-    {
-      label: 'Total opt-ins',
-      value: String(total),
-      helper: 'Members currently subscribed to marketing updates',
-      icon: MailCheck,
-    },
-    {
-      label: 'Last 7 days',
-      value: String(last7),
-      helper: 'Recent marketing consent captures',
-      tone: last7 ? 'success' : 'default',
-      icon: Inbox,
-    },
-    {
-      label: 'Last 30 days',
-      value: String(last30),
-      helper: 'Rolling monthly opt-in volume',
-      tone: last30 ? 'info' : 'default',
-      icon: Sheet,
-    },
-    {
-      label: 'Latest opt-in',
-      value: latestOptIn ? formatDate(latestOptIn) : '—',
-      helper: 'Most recent consent event on record',
-      icon: UserRound,
-    },
-  ];
+    </header>
+    {summary && <div className="ad-user-summary">
+      <span>Accords actifs <strong>{summary.total.toLocaleString('fr-FR')}</strong></span>
+      <Link href={path+'?range=7d'}>7 j <strong>{summary.week.toLocaleString('fr-FR')}</strong></Link>
+      <Link href={path+'?range=30d'}>30 j <strong>{summary.month.toLocaleString('fr-FR')}</strong></Link>
+      <Link href={path+'?range=undated'}>Sans date <strong>{summary.undated.toLocaleString('fr-FR')}</strong></Link>
+      {summary.latest && <small>Dernier accord · {fmt.format(summary.latest)}</small>}
+    </div>}
+    <form method="get" action={path} className="ad-filter" key={scope.toString()} role="search">
+      <input type="search" className="ad-input flex-1 min-w-[155px]" name="q" maxLength={200} aria-label="Adresse ou identifiant"
+        placeholder="Adresse ou identifiant" defaultValue={filters.q}/>
+      <select className="ad-input" name="range" aria-label="Date d’inscription" defaultValue={filters.range}>
+        {periods.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
+      </select>
+      <button className="ad-button" data-primary>Filtrer</button>
+      {filters.q || filters.range !== 'all' ? <Link className="ad-text-link text-sm" href={path}>Effacer</Link> : null}
+    </form>
+    {!page ? <p className="ar-alert" role="alert">Impossible de charger les comptes ou les inscriptions. <a className="underline" href={path}>Réessayer sans filtre</a></p> : <>
+      {!process.env.SUPABASE_SERVICE_ROLE_KEY && <p className="ar-alert">Annuaire indisponible. Recherche par identifiant uniquement. Les adresses resteront vides dans l’export.</p>}
+      <p className="ar-note">Le CSV inclut l’adresse disponible, l’identifiant et la date de chaque accord actif dans la sélection, toutes pages confondues.</p>
+      {page.rows.length ? <div className="ad-grid">
+        <table aria-label="Inscriptions actives">
+          <thead><tr><th>Adresse</th><th>Accord · Madrid</th><th>Identifiant</th><th aria-label="Dossier"/></tr></thead>
+          <tbody>{page.rows.map(row => {
+            const href = '/admin/users/'+encodeURIComponent(row.userId);
+            return <tr key={row.userId}>
+              <td><Link className="ad-text-link ad-clip max-w-[31ch]" title={row.email ?? row.userId}
+                prefetch={false} href={href}>{row.email ?? 'Voir le compte'}</Link></td>
+              <td>{row.optedInAt ? fmt.format(new Date(row.optedInAt)) : 'Sans date'}</td>
+              <td className="text-text-muted">{row.userId}</td>
+              <td className="ad-num"><Link prefetch={false} href={href}>Dossier →</Link></td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </div> : <div className="ad-grid-empty"><p>Aucune inscription dans cette sélection.</p><Link href={path}>Toutes les inscriptions</Link></div>}
+      {page.rows.length > 0 && <nav className="ad-pager" aria-label="Pages des inscrits">
+        <span>{page.start + 1}–{page.start + page.rows.length} sur {page.count.toLocaleString('fr-FR')}</span>
+        <div>
+          {page.page > 1 && <Link className="ad-button" prefetch={false} href={path+'?'+scope+'&page='+(page.page-1)}>Précédente</Link>}
+          {page.page < page.pages && <Link className="ad-button" prefetch={false} href={path+'?'+scope+'&page='+(page.page+1)}>Suivante</Link>}
+        </div>
+      </nav>}
+    </>}
+  </section>;
 }

@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useId, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useAccessibleModal } from '@/components/ui/useAccessibleModal';
 
 type Props = {
@@ -15,6 +15,13 @@ export function AdminDrawer({ title, subtitle, children, onClose, previous, next
   const heading = useId();
   const content = useRef<HTMLDivElement>(null);
   const { dialogRef, onDialogKeyDown } = useAccessibleModal<HTMLElement>({ onClose, closeDisabled: busy });
+  // Multi-step forms may remove the focused button. Keep Escape and Tab inside the drawer.
+  useEffect(() => {
+    if (document.activeElement === document.body && dialogRef.current?.isConnected) {
+      dialogRef.current.focus({preventScroll:true});
+    }
+  }, [children, dialogRef]);
+
   const move = (step?: () => void) => {
     if (!step || busy || steppingDisabled) return;
     step();

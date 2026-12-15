@@ -25,17 +25,44 @@ export async function recordReferenceReview(actorId: string, value: unknown, db:
   return Boolean(existing);
 }
 
-export async function listReferenceReviews(userId: string) {
-  return query<{ event_id: string; kind: string; case_ref: string; recorded_at: Date; job_id: string | null; asset_id: string | null }>(
-    'select event_id, kind, case_ref, recorded_at, job_id, asset_id from reference_rights_reviews where user_id=$1 order by recorded_at desc limit 100', [userId]);
+export type ReviewRow = {
+  event_id: string; user_id: string; kind: typeof reviewKinds[number]; case_ref: string;
+  recorded_at: Date; job_id: string | null; asset_id: string | null;
+};
+
+const columns = 'event_id, user_id, case_ref, kind, recorded_at, job_id, asset_id';
+const pending = `SELECT ${columns} FROM (
+    SELECT DISTINCT ON (user_id, case_ref, split_part(kind,'_',1), coalesce(job_id,''), coalesce(asset_id,'')) ${columns}
+    FROM reference_rights_reviews
+    ORDER BY user_id, case_ref, split_part(kind,'_',1), coalesce(job_id,''), coalesce(asset_id,''), recorded_at DESC, event_id DESC
+  ) latest WHERE kind IN ('identity_requested','rights_requested','rights_disputed')`;
+
+export async function reviewPage(userId: string | null, search: string, page: number) {
+  const values = [search];
+  const base = userId
+    ? `SELECT ${columns} FROM reference_rights_reviews WHERE user_id = $${values.push(userId)}::uuid`
+    : pending;
+  // Search after finding the latest event. A closed request must not reappear in a filtered queue.
+  const scope = `FROM (${base}) events WHERE $1::text = '' OR
+    strpos(lower(concat_ws(' ', case_ref, user_id::text, job_id, asset_id)), lower($1)) > 0`;
+  const [total] = await query<{ count:number }>(`SELECT count(*)::int AS count ${scope}`,values);
+  const pages = Math.ceil(total.count / 100);
+  const current = Number.isSafeInteger(page) ? Math.max(1,Math.min(pages,page)) : 1;
+  const start = (current-1)*100;
+  const order = userId ? 'DESC' : 'ASC';
+  const rows = await query<ReviewRow>(`SELECT ${columns} ${scope}
+    ORDER BY recorded_at ${order}, event_id ${order} LIMIT 100 OFFSET $${values.push(String(start))}::int`,values);
+  return { rows, count:total.count, page:current, pages, start };
 }
 
-export async function listOpenReferenceReviews() {
-  return query<{ event_id: string; user_id: string; case_ref: string; kind: string; recorded_at: Date }>(
-    `select event_id, user_id, case_ref, kind, recorded_at from (
-       select distinct on (user_id, case_ref, split_part(kind,'_',1), coalesce(job_id,''), coalesce(asset_id,'')) *
-       from reference_rights_reviews
-       order by user_id, case_ref, split_part(kind,'_',1), coalesce(job_id,''), coalesce(asset_id,''), recorded_at desc, event_id desc
-     ) latest where kind in ('identity_requested','rights_requested','rights_disputed')
-     order by recorded_at limit 100`);
+export async function selectedReferenceReview(userId: string, eventId: string) {
+  const [row] = await query<ReviewRow>(`SELECT ${columns} FROM reference_rights_reviews
+    WHERE user_id = $1::uuid AND event_id = $2::uuid LIMIT 1`,[userId,eventId]);
+  return row ?? null;
+}
+
+export async function referenceJobPreview(userId: string, jobId: string) {
+  const [row] = await query<{surface:string|null}>(`SELECT surface FROM app_jobs
+    WHERE user_id::text=$1 AND job_id=$2 AND lower(status) = 'completed' AND NOT COALESCE(hidden,false) LIMIT 1`, [userId,jobId]);
+  return row ? { jobId, surface:row.surface, outcome:'completed' as const, hiddenByUser:false } : null;
 }

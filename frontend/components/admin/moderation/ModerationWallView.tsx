@@ -101,6 +101,7 @@ function SelectedModerationItem({ selectedVideo: item, surface, quality, onThumb
     <div className="review-links">
       <a href={`/admin/jobs?jobId=${id}`}>Génération <ExternalLink size={12}/></a>
       {item.userId ? <a href={`/admin/users/${encodeURIComponent(item.userId)}`}>Compte <ExternalLink size={12}/></a> : null}
+      {item.userId ? <a target="_blank" rel="noopener" href={`/admin/legal/reference-reviews?user=${encodeURIComponent(item.userId)}&job=${id}`}>Droits du média <ExternalLink size={12}/></a> : null}
       {video && item.isPublishedOnSite ? <a href={`/admin/playlists?videoId=${id}`}>Placer dans une page <ExternalLink size={12}/></a> : null}
       {video && item.isPublishedOnSite ? <a href={`/video/${id}`} rel="noreferrer" target="_blank">Voir sur le site <ExternalLink size={12}/></a> : null}
       {onRefresh ? <button type="button" onClick={() => onRefresh(item.id)} disabled={refreshing} title="Renouveler les liens de lecture">

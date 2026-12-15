@@ -65,7 +65,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       tool('legal','Consentements','/legal','legal','Consulter les consentements','legal contrats conditions conformité'),
       tool('reference-reviews','Droits des médias','/legal/reference-reviews','shield','Vérifier les droits des médias','reference reviews légalité image référence','legal'),
       tool('marketing','Marketing','/marketing','marketing','Gérer les consentements marketing','marketing consent newsletter','legal'),
-      { ...tool('consents','Exporter les consentements','/consents.csv','consents','Exporter les consentements en CSV','consents export csv','legal'), download: true },
+      tool('consents','Export CSV','/legal/export','consents','Exporter les consentements en CSV','consents export csv télécharger registre','legal'),
     ],
   },
 ];

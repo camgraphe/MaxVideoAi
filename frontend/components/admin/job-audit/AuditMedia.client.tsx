@@ -9,7 +9,7 @@ import type { ModerationVideo } from '../moderation/moderation-types';
 const Viewer=dynamic(()=>import('../moderation/ReviewViewer.client').then(module=>module.ReviewViewer));
 
 /** Fetch entitled outputs only on request, never use a raw historical provider link for a preview. */
-export function AuditMedia({job}:{job:Job}) {
+export function AuditMedia({job}:{job:Pick<Job, 'surface'|'jobId'|'outcome'|'hiddenByUser'>}) {
   const [video,setVideo]=useState<ModerationVideo|null>(null);
   const [error,setError]=useState(false);
   const [loading,setLoading]=useState(false);
