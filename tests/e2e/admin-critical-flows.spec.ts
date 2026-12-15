@@ -16,12 +16,14 @@ test.describe('admin critical flows', () => {
     const lookupValue = 'member@example.com';
 
     await openAdminRoute(page, '/admin');
-    await page.getByLabel('Quick search').fill(lookupValue);
-    await page.getByRole('button', { name: 'Go' }).click();
+    await page.getByRole('button',{name:'Rechercher dans l’admin'}).click();
+    const search=page.getByRole('combobox',{name:'Recherche rapide'});
+    await search.fill(lookupValue);
+    await search.press('Enter');
 
     await expect(page).toHaveURL(/\/admin\/users\?search=/);
     await expect.poll(() => new URL(page.url()).searchParams.get('search')).toBe(lookupValue);
-    await expect(page.getByPlaceholder('Search by email or Supabase user ID')).toHaveValue(lookupValue);
+    await expect(page.getByPlaceholder('E-mail ou identifiant')).toHaveValue(lookupValue);
 
     assertNoClientErrors(errors);
   });
@@ -38,15 +40,30 @@ test.describe('admin critical flows', () => {
     const userId = await firstRowUserId(page);
     expect(userId).not.toBe('');
 
-    await page.getByPlaceholder('Search by email or Supabase user ID').fill(userId);
+    await page.getByPlaceholder('E-mail ou identifiant').fill(userId);
     await expect.poll(() => new URL(page.url()).searchParams.get('search')).toBe(userId);
 
     const row = page.locator('tbody tr').filter({ hasText: userId }).first();
     await expect(row).toBeVisible();
-    await row.getByRole('link', { name: 'View' }).click();
+    await row.getByRole('link').click();
 
     await expect(page).toHaveURL(new RegExp(`/admin/users/${userId}$`));
-    await expect(page.locator('body')).toContainText('Account summary');
+    await expect(page.locator('body')).toContainText('Compte client');
+    const requests:string[]=[];
+    await page.route('**/api/admin/users/*/wallet',route=>{requests.push(route.request().method());return route.abort();});
+    await page.getByRole('tab',{name:'Assistance'}).click();
+    const amount=page.getByLabel('Montant en USD');
+    if (await amount.count()) {
+      await amount.fill('8,999');
+      await page.getByRole('button',{name:'Vérifier le crédit'}).click();
+      await expect(page.getByText('Saisissez un montant positif',{exact:false})).toBeVisible();
+      await amount.fill('8,99');
+      await page.getByRole('button',{name:'Vérifier le crédit'}).click();
+      await expect(page.getByText('8,99 $',{exact:true})).toBeVisible();
+      await page.getByRole('button',{name:'Annuler'}).click();
+      await expect(amount).toHaveValue('8,99');
+      expect(requests).toEqual([]);
+    }
 
     assertNoClientErrors(errors);
   });
@@ -58,16 +75,60 @@ test.describe('admin critical flows', () => {
     const jobId = await firstRowJobId(page);
     expect(jobId).not.toBe('');
 
-    await page.getByLabel('Job ID').fill(jobId);
-    await page.getByRole('button', { name: 'Apply filters' }).click();
+    await page.getByLabel('Identifiant de génération').fill(jobId);
+    await page.getByRole('button', { name: 'Filtrer', exact:true }).click();
 
     await expect.poll(() => new URL(page.url()).searchParams.get('jobId')).toBe(jobId);
-    await expect(page.locator('tbody tr').filter({ hasText: jobId }).first()).toBeVisible();
+    await expect(page.getByRole('button',{name:'Détail de '+jobId,exact:true})).toBeVisible();
 
-    await page.getByRole('link', { name: 'Reset' }).click();
+    await page.getByRole('link', { name: 'Réinitialiser' }).click();
     await expect(page).toHaveURL(/\/admin\/jobs$/);
     await expect.poll(() => new URL(page.url()).searchParams.get('jobId')).toBe(null);
 
+    assertNoClientErrors(errors);
+  });
+
+  test('job review respects hidden rows, shows audio on demand and cancelling cannot refund', async ({page})=>{
+    const errors=trackClientErrors(page);
+    const writes:string[]=[];
+    const requests:string[]=[];
+    const job={jobId:'synthetic-audio',userId:'synthetic-owner',engineLabel:'Studio audio',status:'completed',surface:'audio',
+      createdAt:'2026-03-08T11:00:00Z',updatedAt:'2026-03-08T11:00:10Z',falOk:true,paymentOk:true,hasOutput:true,
+      paymentStatus:'paid_wallet',outcome:'completed',totalChargeCents:100,totalRefundCents:0,netChargeCents:100,
+      finalPriceCents:100,chargeCount:1,refundCount:0,currency:'USD',durationSec:5,receipts:[],timeline:[]};
+    await page.route('**/api/admin/transactions/refund',route=>{writes.push('refund');return route.abort();});
+    await page.route('**/api/admin/jobs/audit?*',route=>route.fulfill({json:{ok:true,jobs:[job,
+      {...job,jobId:'hidden-audio',hiddenByUser:true}],nextCursor:null}}));
+    await page.route('**/examples/test-tone.wav',route=>{
+      const wav=Buffer.alloc(8044);
+      wav.write('RIFF',0);wav.writeUInt32LE(8036,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);
+      wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(8000,28);
+      wav.writeUInt16LE(1,32);wav.writeUInt16LE(8,34);wav.write('data',36);wav.writeUInt32LE(8000,40);
+      wav.fill(128,44);
+      return route.fulfill({contentType:'audio/wav',body:wav});
+    });
+    await page.route('**/api/admin/videos/pending?*',route=>{
+      requests.push(new URL(route.request().url()).searchParams.get('jobId')??'');
+      return route.fulfill({json:{ok:true,videos:[{id:job.jobId,engineLabel:job.engineLabel,surface:'audio',
+        media:[{kind:'audio',url:'/examples/test-tone.wav'}]}]}});
+    });
+    await openAdminRoute(page,'/admin/jobs');
+    await page.getByRole('button',{name:'Actualiser les générations'}).click();
+    await page.getByRole('button',{name:'Détail de synthetic-audio'}).click();
+    expect(requests).toEqual([]);
+    await page.getByRole('button',{name:'Rembourser le portefeuille'}).click();
+    await page.getByRole('button',{name:'Annuler'}).click();
+    expect(writes).toEqual([]);
+    await page.getByRole('button',{name:'Prévisualiser le résultat'}).click();
+    await expect.poll(()=>requests).toEqual(['synthetic-audio']);
+    await expect(page.getByRole('dialog').locator('audio')).toBeAttached();
+    await page.keyboard.press('Escape');
+    await page.getByLabel('Afficher les masquées',{exact:false}).check();
+    await page.getByRole('button',{name:'Détail de hidden-audio'}).click();
+    await expect(page.getByText('Masquée par le client. Aperçu indisponible.')).toBeVisible();
+    await expect(page.getByRole('button',{name:'Prévisualiser le résultat'})).toHaveCount(0);
+    expect(requests).toEqual(['synthetic-audio']);
+    expect(writes).toEqual([]);
     assertNoClientErrors(errors);
   });
 
@@ -459,7 +520,7 @@ async function waitForUserDirectoryState(page: Page) {
   while (Date.now() < deadline) {
     if (
       await page
-        .getByText('Supabase service role key is missing.')
+        .getByText('Annuaire Supabase non configuré.')
         .isVisible()
         .catch(() => false)
     ) {
@@ -468,7 +529,7 @@ async function waitForUserDirectoryState(page: Page) {
 
     if (
       await page
-        .getByText('No users found')
+        .getByText('Aucun utilisateur trouvé')
         .first()
         .isVisible()
         .catch(() => false)

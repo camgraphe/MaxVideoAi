@@ -1,7 +1,7 @@
-const numberFormatter = new Intl.NumberFormat('en-US');
-const currencyFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-const dateTimeFormatter = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
-const shortDateFormatter = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
+const numberFormatter = new Intl.NumberFormat('fr-FR');
+const currencyFormatter = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', currencyDisplay:'narrowSymbol' });
+const dateTimeFormatter = new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Madrid', dateStyle: 'medium', timeStyle: 'short' });
+const shortDateFormatter = new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Madrid', dateStyle: 'medium' });
 
 export function formatNumber(value: number) {
   return numberFormatter.format(value);

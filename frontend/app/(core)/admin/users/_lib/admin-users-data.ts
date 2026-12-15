@@ -34,9 +34,9 @@ export type UsersResponse = {
   error?: string;
 };
 
-const numberFormatter = new Intl.NumberFormat('en-US');
-const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
-  timeZone: ADMIN_TIME_ZONE, dateStyle: 'medium', timeStyle: 'short',
+const numberFormatter = new Intl.NumberFormat('fr-FR');
+const dateTimeFormatter = new Intl.DateTimeFormat('fr-FR', {
+  timeZone: ADMIN_TIME_ZONE, day:'2-digit', month:'2-digit', year:'2-digit',hour:'2-digit',minute:'2-digit',
 });
 
 export const fetchJson = async <T,>(url: string): Promise<T> => {
@@ -50,7 +50,7 @@ export const fetchJson = async <T,>(url: string): Promise<T> => {
 
 export function buildDirectorySummary(pagination: UsersResponse['pagination']) {
   const count = pagination?.totalMatches;
-  return count == null ? 'Member directory' : `${formatNumber(count)} matching account${count === 1 ? '' : 's'}`;
+  return count == null ? 'Annuaire' : `${formatNumber(count)} compte${count === 1 ? '' : 's'}`;
 }
 
 export function buildUserVolumeItems(registration: UsersResponse['registration']): Array<{
@@ -59,21 +59,21 @@ export function buildUserVolumeItems(registration: UsersResponse['registration']
   if (!registration) return [];
   const { summary, volume } = registration;
   if (volume) return [
-    { label: 'All time', value: formatNumber(volume.total) },
-    { label: 'Today', value: formatNumber(volume.today), period: 'today' },
-    { label: 'Last 7 days', value: formatNumber(volume.last7), period: '7d' },
-    { label: 'Last 30 days', value: formatNumber(volume.last30), period: '30d' },
+    { label: 'Tous les comptes', value: formatNumber(volume.total) },
+    { label: 'Aujourd’hui', value: formatNumber(volume.today), period: 'today' },
+    { label: '7 jours', value: formatNumber(volume.last7), period: '7d' },
+    { label: '30 jours', value: formatNumber(volume.last30), period: '30d' },
   ];
   return [
-    { label: 'Accounts created', value: formatNumber(summary.registrations) },
-    { label: 'Confirmed', value: formatNumber(summary.confirmed) },
-    { label: 'Profiles synced', value: summary.syncedProfiles === null ? 'Unavailable' : formatNumber(summary.syncedProfiles) },
+    { label: 'Inscriptions', value: formatNumber(summary.registrations) },
+    { label: 'Confirmés', value: formatNumber(summary.confirmed) },
+    { label: 'Profils synchronisés', value: summary.syncedProfiles === null ? 'Indisponible' : formatNumber(summary.syncedProfiles) },
   ];
 }
 
 export function normalizePositiveNumber(value: string | null | undefined, fallback: number) {
   const parsed = Number(value ?? fallback);
-  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
 
 export function resolveProvider(appMetadata: Record<string, unknown> | null) {
@@ -87,6 +87,6 @@ export function formatNumber(value: number | null | undefined) {
 }
 
 export function formatDateTime(value: string | null) {
-  if (!value) return '—';
+  if (!value || !Number.isFinite(Date.parse(value))) return '—';
   return dateTimeFormatter.format(new Date(value));
 }

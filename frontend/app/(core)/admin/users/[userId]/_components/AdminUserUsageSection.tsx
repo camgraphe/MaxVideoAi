@@ -1,120 +1,50 @@
 import Link from 'next/link';
-import { AdminEmptyState } from '@/components/admin-system/feedback/AdminEmptyState';
-import { AdminSection } from '@/components/admin-system/shell/AdminSection';
-import { AdminSectionMeta } from '@/components/admin-system/shell/AdminSectionMeta';
-import { AdminDataTable } from '@/components/admin-system/surfaces/AdminDataTable';
+import { ReportTable } from '@/components/admin/reports/ReportTable.client';
+import { formatCurrency,formatDateTime,truncateId } from '../_lib/admin-user-detail-format';
 import type { AdminUserUsage } from '../_lib/admin-user-detail-types';
-import { formatCurrency, formatDateTime, formatNumber } from '../_lib/admin-user-detail-format';
 
-export function AdminUserUsageSection({ usage }: { usage: AdminUserUsage | null }) {
-  return (
-    <AdminSection
-      title="Usage & Spend"
-      description="Recent generations and model usage."
-      action={
-        usage ? (
-          <AdminSectionMeta
-            title={`${formatNumber(usage.totalRenders)} completed renders`}
-            lines={[`30d ${formatNumber(usage.renders30d)}`, `${usage.engineBreakdown.length} engines touched`]}
-          />
-        ) : undefined
-      }
-    >
-      {usage ? (
-        <div className="min-w-0 space-y-4">
-          <RecentJobsTable usage={usage} />
-          <details><summary className="cursor-pointer text-sm font-medium">Model breakdown</summary><EngineMixPanel usage={usage} /></details>
-        </div>
-      ) : (
-        <AdminEmptyState>Render and spend aggregates are unavailable.</AdminEmptyState>
-      )}
-    </AdminSection>
-  );
-}
-
-function RecentJobsTable({ usage }: { usage: AdminUserUsage }) {
-  return (
-    <AdminDataTable>
-      <thead className="bg-surface">
-        <tr className="text-xs text-text-secondary">
-          <th className="px-4 py-3 font-semibold">Job</th>
-          <th className="px-4 py-3 font-semibold">Created</th>
-          <th className="px-4 py-3 font-semibold">Engine</th>
-          <th className="px-4 py-3 font-semibold">Status</th>
-          <th className="px-4 py-3 font-semibold">Amount</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-hairline bg-bg/30">
-        {usage.recentJobs.length ? (
-          usage.recentJobs.map((job) => (
-            <tr key={job.jobId} className="text-text-secondary">
-              <td className="px-4 py-3">
-                <Link className="font-mono text-xs text-text-primary underline-offset-2 hover:underline" href={`/admin/jobs?jobId=${job.jobId}`}>
-                  {job.jobId}
-                </Link>
-              </td>
-              <td className="px-4 py-3 text-xs">{formatDateTime(job.createdAt)}</td>
-              <td className="px-4 py-3">{job.engineLabel}</td>
-              <td className="px-4 py-3">
-                <JobStatusBadge status={job.status} />
-              </td>
-              <td className="px-4 py-3 font-medium text-text-primary">{formatCurrency(job.amountUsd)}</td>
-            </tr>
-          ))
-        ) : (
-          <tr>
-            <td colSpan={5} className="px-4 py-6">
-              <AdminEmptyState>No jobs recorded yet.</AdminEmptyState>
-            </td>
-          </tr>
-        )}
-      </tbody>
-    </AdminDataTable>
-  );
-}
-
-function EngineMixPanel({ usage }: { usage: AdminUserUsage }) {
-  return (
-    <div className="min-w-0 border-t border-hairline">
-      <div className="border-b border-hairline px-4 py-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">Engine mix</p>
-        <p className="mt-1 text-sm text-text-secondary">Lifetime completed renders and spend by provider.</p>
+export function AdminUserUsageSection({usage,userId}:{usage:AdminUserUsage|null;userId:string}) {
+  const id=encodeURIComponent(userId);
+  return <>
+    <div className="ar-line"><h2>Dernières générations</h2>
+      <div className="ar-tools">
+        <Link prefetch={false} href={'/admin/assistants?userId='+id+'#revues'}>Demandes Milo ↗</Link>
+        <Link prefetch={false} href={'/admin/jobs?userId='+id}>Tout voir ↗</Link>
       </div>
-      {usage.engineBreakdown.length ? (
-        <div className="divide-y divide-hairline">
-          {usage.engineBreakdown.map((engine) => (
-            <div key={engine.engineLabel} className="flex items-start justify-between gap-3 px-4 py-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-text-primary">{engine.engineLabel}</p>
-                <p className="mt-1 text-xs text-text-secondary">{formatNumber(engine.renderCount)} renders</p>
-              </div>
-              <p className="shrink-0 text-sm font-medium text-text-primary">{formatCurrency(engine.spendUsd)}</p>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="px-4 py-6">
-          <AdminEmptyState>No engine usage recorded yet.</AdminEmptyState>
-        </div>
-      )}
     </div>
-  );
+    {!usage?<p className="ar-alert">Historique des générations indisponible.</p>:<>
+      <RecentJobsTable rows={usage.recentJobs}/>
+      <EngineMixPanel rows={usage.engineBreakdown}/>
+    </>}
+  </>;
 }
 
-function JobStatusBadge({ status }: { status: string | null }) {
-  const normalized = (status ?? 'unknown').toLowerCase();
-  const toneClass =
-    normalized === 'completed'
-      ? 'border-success-border bg-success-bg text-success'
-      : normalized === 'failed'
-        ? 'border-error-border bg-error-bg text-error'
-        : normalized === 'running' || normalized === 'pending'
-          ? 'border-warning-border bg-warning-bg text-warning'
-          : 'border-border bg-surface text-text-secondary';
+function RecentJobsTable({rows}:{rows:AdminUserUsage['recentJobs']}) {
+  return <ReportTable label="Dernières générations" headings={['Date · Madrid','Modèle','État','Génération','Prix final']} alignLeft={[0,1,2,3]}
+    limitHeight empty="Aucune génération enregistrée." rows={rows.map(job=>{
+      const href='/admin/jobs?jobId='+encodeURIComponent(job.jobId);
+      return {key:job.jobId,values:[job.createdAt,job.engineLabel,job.status,job.jobId,job.amountUsd],
+        display:[<Link prefetch={false} key="open" href={href}>{formatDateTime(job.createdAt)} ↗</Link>,
+          undefined,<JobStatusBadge key="state" status={job.status}/>,
+          <Link prefetch={false} key="job" href={href} title={job.jobId}>{truncateId(job.jobId)}</Link>,
+          job.amountUsd==null?'—':formatCurrency(job.amountUsd)]};
+    })}/>;
+}
 
-  return (
-    <span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] ${toneClass}`}>
-      {normalized}
-    </span>
-  );
+function JobStatusBadge({status}:{status:string|null}) {
+  const names:Record<string,string>={completed:'Terminée',failed:'Échec',error:'Erreur',queued:'En file',pending:'En attente',running:'En cours',processing:'En cours',cancelled:'Annulée'};
+  return <span className="ad-dot" data-tone={status==='completed'?'good':status==='failed'||status==='error'?'bad':undefined}>
+    {status?names[status]??status:'Inconnu'}
+  </span>;
+}
+
+function EngineMixPanel({rows}:{rows:AdminUserUsage['engineBreakdown']}) {
+  return <details className="ar-info">
+    <summary>Utilisation par modèle · {rows.length}</summary>
+    <ReportTable label="Modèles utilisés" headings={['Modèle','Générations terminées','Prix finaux cumulés']}
+      rows={rows.map((entry,i)=>({
+        key:entry.engineLabel+i,values:[entry.engineLabel,entry.renderCount,entry.spendUsd],
+        display:[undefined,undefined,formatCurrency(entry.spendUsd)],
+      }))}/>
+  </details>;
 }

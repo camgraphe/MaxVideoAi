@@ -12,9 +12,13 @@ type AdminShortcutItem = {
 type AdminShortcutRailProps = {
   items: AdminShortcutItem[];
   className?: string;
+  compact?:boolean;
 };
 
-export function AdminShortcutRail({ items, className }: AdminShortcutRailProps) {
+export function AdminShortcutRail({ items, className,compact }: AdminShortcutRailProps) {
+  if (compact) return <nav className={clsx('ad-switch ad-shortcuts',className)} aria-label="Filtrer par résultat">
+    {items.map(item=><Link key={item.href} prefetch={false} href={item.href} aria-current={item.active?'page':undefined}>{item.label}</Link>)}
+  </nav>;
   return (
     <div className={clsx('flex flex-wrap gap-2', className)}>
       {items.map((item) => (

@@ -1,120 +1,86 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
-import { Button } from '@/components/ui/Button';
 
-type ManualCreditFormProps = {
-  userId: string;
-  embedded?: boolean;
-  className?: string;
-};
+type Props={userId:string;accountLabel?:string|null;embedded?:boolean;className?:string};
+type Confirmation={amountCents:number;note:string};
+type Result={ok:boolean;message:string;receipt?:string};
+const dollars=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol'}).format;
 
-export function ManualCreditForm({ userId, embedded = false, className }: ManualCreditFormProps) {
-  const router = useRouter();
-  const [amount, setAmount] = useState('');
-  const [note, setNote] = useState('');
-  const [pending, setPending] = useState(false);
-  const [status, setStatus] = useState<{ variant: 'success' | 'error'; message: string } | null>(null);
+export function ManualCreditForm({userId,accountLabel,embedded=false,className}:Props) {
+  const router=useRouter();
+  const [amount,setAmount]=useState('');
+  const [note,setNote]=useState('');
+  const [confirmation,setConfirmation]=useState<Confirmation|null>(null);
+  const [pending,setPending]=useState(false);
+  const [status,setStatus]=useState<Result|null>(null);
+  const sending=useRef(false);
+  const field=useRef<HTMLInputElement>(null);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  function review(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
-    const parsedAmount = Number.parseFloat(amount);
-    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setStatus({ variant: 'error', message: 'Enter a valid USD amount greater than zero.' });
+    if (pending||confirmation) return;
+    const raw=amount.trim().replace(',','.');
+    const cents=Math.round(Number(raw)*100);
+    if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(raw)||!Number.isSafeInteger(cents)||cents<1) {
+      setStatus({ok:false,message:'Saisissez un montant positif en USD avec deux décimales au maximum.'});
+      field.current?.focus();
       return;
     }
-    const amountCents = Math.round(parsedAmount * 100);
-    if (!Number.isFinite(amountCents) || amountCents <= 0) {
-      setStatus({ variant: 'error', message: 'Amount must be at least $0.01.' });
-      return;
-    }
-    const normalizedNote = note.trim();
-    setPending(true);
     setStatus(null);
+    setConfirmation({amountCents:cents,note:note.trim()});
+  }
+
+  async function submitCredit() {
+    if (!confirmation||sending.current) return;
+    sending.current=true;
+    setPending(true);
     try {
-      const response = await fetch(`/api/admin/users/${userId}/wallet`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amountCents, note: normalizedNote.length ? normalizedNote : undefined }),
+      const response=await fetch(`/api/admin/users/${encodeURIComponent(userId)}/wallet`,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({amountCents:confirmation.amountCents,note:confirmation.note||undefined}),
       });
-      const payload = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-      if (!response.ok || !payload?.ok) {
-        throw new Error(payload?.error ?? 'Manual credit failed.');
-      }
-      setStatus({ variant: 'success', message: 'Credits added successfully.' });
+      const payload=await response.json().catch(()=>null);
+      if (!response.ok||!payload?.ok) throw new Error('Unconfirmed');
+      setStatus({ok:true,message:dollars(confirmation.amountCents/100)+' ajoutés au portefeuille.',
+        receipt:payload.receiptId?String(payload.receiptId):undefined});
       setAmount('');
       setNote('');
       router.refresh();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Manual credit failed.';
-      setStatus({ variant: 'error', message });
+    } catch {
+      setStatus({ok:false,message:'Crédit non confirmé. Vérifiez le journal des transactions avant de réessayer.'});
     } finally {
+      setConfirmation(null);
       setPending(false);
+      sending.current=false;
     }
-  };
+  }
 
-  return (
-    <form
-      onSubmit={handleSubmit}
-      className={clsx(
-        embedded ? 'space-y-4' : 'stack-gap-sm rounded-2xl border border-border/70 bg-surface p-4',
-        className
-      )}
-    >
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-text-muted">Manual credit</p>
-        <p className="text-sm text-text-secondary">Add wallet balance for debugging or refunds.</p>
+  return <form onSubmit={review} className={clsx('space-y-3 text-sm',!embedded&&'py-4',className)}>
+    <fieldset className="grid gap-3" disabled={pending||!!confirmation}>
+      <label className="grid gap-1">Montant en USD
+        <input ref={field} inputMode="decimal" autoComplete="off" className="ad-input min-w-0" value={amount} placeholder="0,00"
+          onChange={event=>{setAmount(event.target.value);setStatus(null);}} required/>
+      </label>
+      <label className="grid gap-1">Motif facultatif
+        <input type="text" className="ad-input min-w-0" value={note} onChange={event=>setNote(event.target.value)}/>
+      </label>
+    </fieldset>
+    {status && <p className={status.ok?'text-success':'text-error'} role={status.ok?'status':'alert'}>
+      {status.message}{status.receipt && <> <a href={'/admin/transactions?receipt='+encodeURIComponent(status.receipt)}>Reçu #{status.receipt} ↗</a></>}
+    </p>}
+    {confirmation ? <div className="space-y-3">
+      <p className="break-all" role="status">Ajouter <strong>{dollars(confirmation.amountCents/100)}</strong> au compte <strong>{accountLabel||userId}</strong>.
+        {accountLabel && <small className="block text-text-muted">{userId}</small>}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="ad-button" disabled={pending} onClick={()=>setConfirmation(null)}>Annuler</button>
+        <button type="button" className="ad-button" data-primary disabled={pending} onClick={submitCredit}>
+          {pending?'Enregistrement…':'Confirmer le crédit'}
+        </button>
       </div>
-      <div className="grid grid-gap-sm md:grid-cols-2">
-        <label className="text-xs font-semibold uppercase tracking-[0.2em] text-text-muted">
-          Amount (USD)
-          <input
-            type="number"
-            min="0.01"
-            step="0.01"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-border/60 bg-bg px-3 py-2 text-sm text-text-primary focus:border-ring focus:outline-none"
-            required
-          />
-        </label>
-        <label className="text-xs font-semibold uppercase tracking-[0.2em] text-text-muted">
-          Note
-          <input
-            type="text"
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder="Reason (optional)"
-            className="mt-1 w-full rounded-lg border border-border/60 bg-bg px-3 py-2 text-sm text-text-primary focus:border-ring focus:outline-none"
-          />
-        </label>
-      </div>
-      {status ? (
-        <div
-          className={`rounded-lg border px-3 py-2 text-xs ${
-            status.variant === 'success' ? 'border-success-border bg-success-bg text-success' : 'border-error-border bg-error-bg text-error'
-          }`}
-        >
-          {status.message}
-        </div>
-      ) : null}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          type="submit"
-          size="sm"
-          disabled={pending}
-          className={clsx(
-            'bg-text-primary px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-on-inverse',
-            embedded ? 'rounded-xl' : 'rounded-full'
-          )}
-        >
-          {pending ? 'Processing…' : 'Add credits'}
-        </Button>
-        <span className="text-xs text-text-secondary">Posts to /api/admin/users/{userId}/wallet</span>
-      </div>
-    </form>
-  );
+    </div> : <button type="submit" className="ad-button" disabled={pending}>Vérifier le crédit</button>}
+  </form>;
 }

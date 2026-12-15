@@ -16,6 +16,8 @@ export type AdminJobAuditTimelineEvent = {
 export type RawJobAuditRow = {
   id: number;
   job_id: string;
+  cursor_at?: string;
+  audio_url?: string | null;
   user_id: string | null;
   created_at: string;
   updated_at: string;
@@ -124,6 +126,8 @@ export type FetchJobAuditFilters = {
   outcome?: string | null;
   from?: Date | null;
   to?: Date | null;
+  toExclusive?: boolean;
+  surface?: string | null;
 };
 
 export type FetchJobAuditParams = FetchJobAuditFilters & {

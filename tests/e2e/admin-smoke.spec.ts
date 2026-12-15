@@ -20,8 +20,8 @@ const smokeRoutes: SmokeRoute[] = [
   },
   {
     path: '/admin/jobs',
-    heading: 'Generations',
-    section: 'Review generation outcomes and resolve incidents.',
+    heading: 'Générations',
+    section: 'Compte, résultat et dates',
   },
   {
     path: '/admin/transactions',

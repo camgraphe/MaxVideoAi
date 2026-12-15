@@ -95,6 +95,7 @@
 .admin-workspace :where(button, a, input, select) { touch-action: manipulation; }
 .admin-workspace :where(button:disabled) { cursor: default; opacity: .48; }
 .admin-workspace :where(input,textarea)::placeholder { color: var(--text-muted); }
+.admin-workspace .ad-page-title :is(h1,p) { overflow-wrap: anywhere; }
 .admin-workspace table { font-variant-numeric: tabular-nums; }
 .admin-workspace :where(thead) { background: var(--surface-hover); }
 .admin-workspace :where(tbody tr:hover) { background-color: var(--surface-hover); }

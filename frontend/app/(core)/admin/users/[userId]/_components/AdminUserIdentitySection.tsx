@@ -1,76 +1,31 @@
 import type { ReactNode } from 'react';
-import { AdminEmptyState } from '@/components/admin-system/feedback/AdminEmptyState';
-import { AdminSection } from '@/components/admin-system/shell/AdminSection';
-import { AdminSectionMeta } from '@/components/admin-system/shell/AdminSectionMeta';
+import { formatDateTime } from '../_lib/admin-user-detail-format';
 import type { AdminUserProfile } from '../_lib/admin-user-detail-types';
-import { formatDateTime, formatShortDate } from '../_lib/admin-user-detail-format';
 
-export function AdminUserIdentitySection({ profile }: { profile: AdminUserProfile | null }) {
-  return (
-    <AdminSection
-      title="Identity & Access"
-      description="Account identity and access details."
-      action={
-        profile ? (
-          <AdminSectionMeta
-            title={profile.isAdmin ? 'Admin account' : 'Member account'}
-            lines={[profile.email ?? 'No email', profile.lastSignInAt ? `Last sign-in ${formatShortDate(profile.lastSignInAt)}` : 'No sign-in captured']}
-          />
-        ) : undefined
-      }
-    >
-      {profile ? (
-        <div className="space-y-4">
-          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            <ProfileField label="Email">{profile.email ?? '—'}</ProfileField>
-            <ProfileField label="User ID">
-              <span className="font-mono text-xs">{profile.id}</span>
-            </ProfileField>
-            <ProfileField label="Created">{formatDateTime(profile.createdAt)}</ProfileField>
-            <ProfileField label="Last sign-in">{formatDateTime(profile.lastSignInAt)}</ProfileField>
-            <ProfileField label="Role">{profile.isAdmin ? 'Admin' : 'Member'}</ProfileField>
-            <ProfileField label="App metadata">{profile.appMetadata ? `${Object.keys(profile.appMetadata).length} keys` : 'None'}</ProfileField>
-          </dl>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <MetadataPanel label="User metadata" value={profile.userMetadata} />
-            <MetadataPanel label="App metadata" value={profile.appMetadata} />
-          </div>
-        </div>
-      ) : (
-        <AdminEmptyState>Profile metadata is unavailable for this user.</AdminEmptyState>
-      )}
-    </AdminSection>
-  );
-}
-
-function ProfileField({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <dt className="text-xs font-medium text-text-secondary">{label}</dt>
-      <dd className="mt-1 break-all text-sm text-text-primary">{children}</dd>
+export function AdminUserIdentitySection({profile}:{profile:AdminUserProfile|null}) {
+  if (!profile) return <p className="ar-empty">Métadonnées indisponibles pour ce compte.</p>;
+  return <>
+    <dl className="ar-rows">
+      <ProfileField label="E-mail">{profile.email??'—'}</ProfileField>
+      <ProfileField label="Identifiant">{profile.id}</ProfileField>
+      <ProfileField label="Inscription · Madrid">{formatDateTime(profile.createdAt)}</ProfileField>
+      <ProfileField label="Dernier accès · Madrid">{formatDateTime(profile.lastSignInAt)}</ProfileField>
+      <ProfileField label="Rôle">{profile.isAdmin?'Administrateur':'Membre'}</ProfileField>
+    </dl>
+    <div className="ar-two">
+      <MetadataPanel label="Données utilisateur" value={profile.userMetadata}/>
+      <MetadataPanel label="Données de l’application" value={profile.appMetadata}/>
     </div>
-  );
+  </>;
 }
 
-function MetadataPanel({
-  label,
-  value,
-}: {
-  label: string;
-  value: Record<string, unknown> | null;
-}) {
-  const hasValue = Boolean(value && Object.keys(value).length);
+function ProfileField({label,children}:{label:string;children:ReactNode}) {
+  return <div><dt>{label}</dt><dd className="min-w-0 break-all">{children}</dd></div>;
+}
 
-  return (
-    <details className="border-t border-hairline py-3">
-      <summary className="cursor-pointer list-none text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">
-        {label}
-      </summary>
-      {hasValue ? (
-        <pre className="mt-3 max-h-44 overflow-auto text-[11px] leading-5 text-text-secondary">{JSON.stringify(value, null, 2)}</pre>
-      ) : (
-        <p className="mt-3 text-sm text-text-secondary">No metadata captured.</p>
-      )}
-    </details>
-  );
+function MetadataPanel({label,value}:{label:string;value:Record<string,unknown>|null}) {
+  return <details className="ar-info min-w-0">
+    <summary>{label} · {value?Object.keys(value).length:0}</summary>
+    {value?<pre className="mt-2 text-xs max-h-80 overflow-auto whitespace-pre-wrap break-all">{JSON.stringify(value,null,2)}</pre>:<p>Aucune donnée.</p>}
+  </details>;
 }

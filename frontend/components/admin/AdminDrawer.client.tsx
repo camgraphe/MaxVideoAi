@@ -25,6 +25,7 @@ export function AdminDrawer({ title, subtitle, children, onClose, previous, next
   }}>
     <aside ref={dialogRef} className="ad-drawer" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby={heading}
       onKeyDown={event => {
+        if (event.defaultPrevented) return;
         onDialogKeyDown(event);
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
           (event.target as Element).closest('input, textarea, select, [contenteditable], audio, video, [role=slider]')) return;
