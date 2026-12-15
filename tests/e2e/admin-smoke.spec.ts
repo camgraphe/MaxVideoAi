@@ -189,6 +189,24 @@ test.describe('admin smoke', () => {
     assertNoClientErrors(errors);
   });
 
+  test('Today keeps its single hourly interval after a reload before 01:00 in Madrid', async ({ page }) => {
+    const errors = trackClientErrors(page);
+    // 00:32 in Madrid. Keep the report independent of the runner's time and timezone.
+    await openAdminRoute(page, '/admin?range=today&asOf=2026-02-01T23:32:00.000Z');
+    const chart = page.getByRole('slider');
+    await expect(chart).toHaveAttribute('aria-valuemax', '1');
+    await expect(chart).toHaveAttribute('aria-valuetext', /00:00.*00:32/);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(chart).toHaveAttribute('aria-valuenow', '1');
+    await expect(chart.getByText('00:00', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Tableau', exact: true }).click();
+    const rows = page.getByRole('region', { name: 'Données de la courbe' }).locator('tbody tr');
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText(/00:00.*00:32/);
+    assertNoClientErrors(errors);
+  });
+
   test('overview charts fit the reading area and respond to keyboard and view changes', async ({page}) => {
     await openAdminRoute(page, '/admin?range=30d&focus=charges');
     const activeNote = page.getByRole('note', { name: 'Calcul des comptes actifs' });
