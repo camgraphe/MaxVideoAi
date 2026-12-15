@@ -118,11 +118,12 @@ export function ModerationTable({
         onClick={() => updateVisibility(video, video.isPublishedOnSite ? 'private' : 'public')}>
         {video.isPublishedOnSite ? 'Rendre privé' : 'Publier sur le site'}
       </Button>
-      {surface === 'video' ? <a href={`/admin/marketing-media?videoId=${encodeURIComponent(video.id)}`}>Copie marketing</a> : null}
-      <ModerationVideoSeoCandidateButton compact={options?.compact} disabled={isPending} enabled={surface === 'video'}
-        onCandidateCreated={id => {
-          setItems(current => current.map(item => item.id === id ? { ...item, seoWatch: true } : item));
-          setFeedback('Candidature SEO vidéo créée.');
+      {surface === 'video' ? <a target="_blank" rel="noopener" href={`/admin/marketing-media?videoId=${encodeURIComponent(video.id)}`}>Copie marketing</a> : null}
+      <ModerationVideoSeoCandidateButton key={video.id} compact={options?.compact} disabled={isPending || reviewWaiting(video)} enabled={surface === 'video'}
+        onCandidateCreated={(id, outcome) => {
+          setItems(current => current.map(item => item.id === id ? { ...item, seoWatch: true, seoAction: undefined } : item));
+          setFeedback(outcome === 'existing' ? 'Cette fiche SEO existe déjà. Tu peux l’ouvrir.'
+            : outcome === 'restored' ? 'Fiche SEO rétablie avec ses textes.' : 'Brouillon SEO créé.');
         }} onError={setError} video={video}/>
     </>;
   }

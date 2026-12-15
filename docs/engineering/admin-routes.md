@@ -178,7 +178,15 @@ together, and load full files only in the inspector. Use the same guarded read
 for the Jobs drawer. Hidden items, deleted outputs and mismatched owners must
 never be recovered by guessing a media URL. Signed links can be renewed without
 changing publication status. Preserve read-only creator results and keep editorial
-copies separate from private sources.
+copies separate from private sources. Keep the decoded photo and its source
+stable while switching between a single view and a comparison.
+
+Moderation checks SEO inventory membership only for the current video IDs.
+A draft can be opened even when it cannot be indexed. An archived candidate
+can be restored with its original copy. If the inventory is unavailable, link
+to the SEO workspace and make no creation assumptions. A concurrent creation
+returns 409 and leads to the existing record. Keep the public eligibility
+calculation in the watch page and SEO reporting paths.
 
 Audio always has native controls. Waveforms are optional and bounded to 12 MiB
 and five minutes. Seeking may reuse a local blob when the host lacks Range support.

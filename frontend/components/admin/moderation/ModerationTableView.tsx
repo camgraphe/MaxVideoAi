@@ -40,7 +40,7 @@ export function ModerationTableView({ bucket, displayItems, isLoadingMore, isPen
             <td><div className="review-actions">
               <button type="button" onClick={() => onInspect?.(item.id)}>{surface === 'audio' ? 'Écouter' : 'Examiner'}</button>
               {renderModerationActions(item, { compact: true })}
-              <a href={`/admin/jobs?jobId=${encodeURIComponent(item.id)}`}>Détails</a>
+              <a target="_blank" rel="noopener" href={`/admin/jobs?jobId=${encodeURIComponent(item.id)}`}>Détails</a>
             </div></td>
           </tr>)}
         </tbody>

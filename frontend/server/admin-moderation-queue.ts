@@ -3,7 +3,7 @@ import type { ModerationBucket } from '@/lib/admin/moderation-filters';
 import { marketingVideoReader } from '@/server/marketing-media/public-read';
 import { query } from '@/lib/db';
 import { moderationLibraryOutputs, projectReviewMedia } from './admin-moderation-outputs';
-import { getSeoWatchStates } from '@/server/video-seo';
+import { moderationSeoMembership } from '@/server/admin-moderation-seo';
 import { isCreatorModerationSurface, type ModerationSurface } from '@/lib/admin/moderation-filters';
 import { buildModerationSurfaceFilterClause as buildSurfaceFilterClause } from '@/server/admin-moderation-filters';
 import { readModerationCreatorResults } from '@/server/admin-moderation-creator-results';
@@ -135,7 +135,7 @@ export async function readModerationQueue(options: ReviewOptions) {
   const [creatorResults, library, seoWatchStates, assignmentRows] = await Promise.all([
     isCreatorFilter ? readModerationCreatorResults(videoIds, surface) : null,
     isCreatorFilter ? null : moderationLibraryOutputs(slice),
-    surface === 'video' && videoIds.length ? getSeoWatchStates(videoIds) : new Map<string, boolean>(),
+    moderationSeoMembership(surface === 'video' ? videoIds : []),
     ['video', 'image', 'audio'].includes(surface) && videoIds.length ? query<PlaylistAssignmentRow>(
         `
           SELECT pi.video_id, p.id AS playlist_id, p.name AS playlist_name
@@ -164,6 +164,8 @@ export async function readModerationQueue(options: ReviewOptions) {
     const visibility: 'private' | 'public' = row.visibility === 'private' ? 'private' : 'public';
     const indexable = row.indexable ?? true;
     const publicationState = resolvePublicationState(row);
+    const seo = seoWatchStates.get(row.job_id);
+    const seoAction = seo === 'archived' ? 'restore' as const : seo === 'unknown' ? 'check' as const : undefined;
     return {
       id: row.job_id,
       userId: row.user_id ?? null,
@@ -191,7 +193,8 @@ export async function readModerationQueue(options: ReviewOptions) {
       indexable,
       featured: row.featured ?? false,
       assignedPlaylists: assignmentsByVideo[row.job_id] ?? [],
-      seoWatch: seoWatchStates.get(row.job_id) ?? false,
+      seoWatch: seo === 'listed',
+      seoAction,
       publicationState,
       isPublishedOnSite: publicationState === 'published',
       hasLegacyMismatch: publicationState === 'legacy-mismatch',

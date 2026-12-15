@@ -88,7 +88,6 @@ function SelectedModerationItem({ selectedVideo: item, surface, quality, onThumb
       <span>{formatDate(item.createdAt)}</span>
       {item.durationSec > 0 && surface !== 'image' ? <span>{item.durationSec} s</span> : null}
       {item.aspectRatio && surface !== 'audio' ? <span>{item.aspectRatio}</span> : null}
-      {item.seoWatch ? <a href={`/admin/video-seo?video=${id}`}>SEO vidéo</a> : null}
     </div>
     {item.message ? <p className="review-issue">{item.message}</p> : null}
     {item.hasLegacyMismatch ? <p className="review-issue">La visibilité et l’indexation diffèrent.</p> : null}
@@ -102,8 +101,8 @@ function SelectedModerationItem({ selectedVideo: item, surface, quality, onThumb
     {quality && ready && moderationOutputs(item, surface).some(file => !file.thumbnailOnly) ? <ReviewQuality item={item} surface={surface} marks={quality.marks} onMark={quality.onMark}/> : null}
     <div className="review-actions">{renderModerationActions(item)}</div>
     <div className="review-links">
-      <a href={`/admin/jobs?jobId=${id}`}>Génération <ExternalLink size={12}/></a>
-      {item.userId ? <a href={`/admin/users/${encodeURIComponent(item.userId)}`}>Compte <ExternalLink size={12}/></a> : null}
+      <a target="_blank" rel="noopener" href={`/admin/jobs?jobId=${id}`}>Génération <ExternalLink size={12}/></a>
+      {item.userId ? <a target="_blank" rel="noopener" href={`/admin/users/${encodeURIComponent(item.userId)}`}>Compte <ExternalLink size={12}/></a> : null}
       {item.userId ? <a target="_blank" rel="noopener" href={`/admin/legal/reference-reviews?user=${encodeURIComponent(item.userId)}&job=${id}`}>Droits du média <ExternalLink size={12}/></a> : null}
       {video && item.isPublishedOnSite ? <a href={`/video/${id}`} rel="noreferrer" target="_blank">Voir sur le site <ExternalLink size={12}/></a> : null}
       {onRefresh ? <button type="button" onClick={() => onRefresh(item.id)} disabled={refreshing} title="Renouveler les liens de lecture">

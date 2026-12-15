@@ -112,7 +112,7 @@ test('Modération uses the existing owned S3 read path for stored private media'
             if (sql.includes('WHERE job_id = $1') && !sql.includes('UPDATE')) return f.rows.filter(row=>row.job_id===params[0]);
             f.writes.push(params); return [];
           }`,
-        '@/server/video-seo': 'export async function getSeoWatchStates(){return new Map()}',
+        '@/server/admin-moderation-seo': 'export async function moderationSeoMembership(){return new Map()}',
         '@/server/admin-moderation-creator-results': 'export async function readModerationCreatorResults(){return new Map()}',
         '@/lib/schema': 'export async function ensureBillingSchema(){} export async function ensureMediaLibrarySchema(){throw Error("unexpected DDL")}',
         '@/server/marketing-media/thumbnail': 'export async function refreshMarketingThumbnail(){return null}',

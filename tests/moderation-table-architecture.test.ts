@@ -117,7 +117,10 @@ test('moderation actions can send published videos to video SEO candidates', () 
   assert.match(tableSource, /ModerationVideoSeoCandidateButton/, 'moderation table should render the focused Video SEO action');
   assert.match(tableSource, /surface === 'video'/, 'Video SEO candidate action should stay video-only');
   assert.match(seoCandidateButtonSource, /\/api\/admin\/video-seo/, 'moderation should call the existing Video SEO candidate API');
-  assert.match(seoCandidateButtonSource, /Send to Video SEO/, 'published videos should expose a Video SEO candidate action');
+  assert.match(seoCandidateButtonSource, /Créer la fiche SEO/, 'published videos should expose a Video SEO candidate action');
+  assert.match(seoCandidateButtonSource, /Ouvrir la fiche SEO/);
+  assert.match(seoCandidateButtonSource, /Rétablir la fiche SEO/);
+  assert.match(seoCandidateButtonSource, /response.status === 409 && json\?\.existing/);
   assert.match(seoCandidateButtonSource, /video\.seoWatch/, 'moderation should avoid duplicate Video SEO candidate actions');
   assert.match(seoCandidateButtonSource, /video\.isPublishedOnSite/, 'Video SEO candidate action should require a published item');
   assert.doesNotMatch(tableSource, /seoStatus:\s*'approved'/, 'moderation must not directly approve or index Video SEO pages');

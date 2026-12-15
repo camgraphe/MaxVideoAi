@@ -43,7 +43,9 @@ export type ModerationVideo = {
   indexable: boolean;
   featured?: boolean;
   assignedPlaylists?: PlaylistTag[];
+  /** A record in the admin inventory, including drafts. This is not an indexing status. */
   seoWatch: boolean;
+  seoAction?: 'restore' | 'check';
   publicationState: PublicationState;
   isPublishedOnSite: boolean;
   hasLegacyMismatch: boolean;
