@@ -1,5 +1,6 @@
 import type { AdminMetricItem } from '@/components/admin-system/surfaces/AdminMetricGrid';
 import type { AdminMcpMetrics, AdminMcpRange } from '@/server/admin-mcp-metrics';
+import { MCP_METRIC_PRODUCER_CAPABILITIES } from '@/server/admin-mcp-producer-capabilities';
 import { resolveMcpTrialToWalletWindowSeconds } from '@/server/agent-api/mcp-funnel';
 
 export type AdminMcpRangeLabel = '24h' | '7d' | '30d' | '90d';
@@ -104,14 +105,31 @@ export function buildMcpOverviewCards(metrics: AdminMcpMetrics): AdminMetricItem
   ];
 }
 
-const measurementLabels:Record<keyof AdminMcpMetrics['availability'],string> = {
-  funnel:'parcours de conversion',audit:'journal',recommendationToQuote:'recommandation vers devis',
-  receipts:'débits attribués',providerCosts:'coûts des fournisseurs',polling:'suivis de statut',
-  uploads:'envois de fichiers',restorations:'restitutions',revocation:'révocations',authentication:'authentification',
+type Measurement = keyof AdminMcpMetrics['availability'];
+
+const measurementLabels: Record<Measurement, string> = {
+  funnel: 'parcours de conversion',
+  audit: 'journal des appels',
+  recommendationToQuote: 'passage de la recommandation au devis',
+  receipts: 'débits attribués',
+  providerCosts: 'coûts des fournisseurs',
+  polling: 'suivis de statut',
+  uploads: 'échecs d’envoi de fichiers',
+  restorations: 'échecs de restitution d’essai',
+  revocation: 'révocations OAuth',
+  authentication: 'erreurs avant authentification',
 };
 
-export function describeAvailability(metrics: AdminMcpMetrics): string[] {
-  return (Object.keys(metrics.availability) as Array<keyof typeof measurementLabels>)
-    .filter(key=>metrics.availability[key].status==='unavailable')
-    .map(key=>measurementLabels[key]);
+export function describeAvailability(metrics: AdminMcpMetrics, producers = MCP_METRIC_PRODUCER_CAPABILITIES) {
+  // Revocations and errors before login have no verified event source yet.
+  const tracked: Record<Measurement, boolean> = { ...producers, revocation: false, authentication: false };
+  const notTracked: string[] = [];
+  const unavailable: string[] = [];
+  for (const key of Object.keys(measurementLabels) as Measurement[]) {
+    const state = metrics.availability[key];
+    if (state.status === 'available') continue;
+    const group = tracked[key] ? unavailable : notTracked;
+    group.push(measurementLabels[key]);
+  }
+  return { notTracked, unavailable };
 }

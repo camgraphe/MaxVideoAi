@@ -15,8 +15,8 @@ type AdminMcpViewProps = {
 const date = adminTimestamp('UTC');
 
 export function AdminMcpView({ metrics, outcomes, selectedRange, refresh }: AdminMcpViewProps) {
-  const unavailable = describeAvailability(metrics);
-  return <div className="ar-report">
+  const { notTracked, unavailable } = describeAvailability(metrics);
+  return <div className="ar-report mcp-dashboard">
     <header className="ad-heading">
       <div><h1>Assistants et MCP</h1>
         <p title={date.format(new Date(metrics.range.from))+' – '+date.format(new Date(metrics.range.to))+' UTC'}>
@@ -42,12 +42,17 @@ export function AdminMcpView({ metrics, outcomes, selectedRange, refresh }: Admi
       {id:'erreurs',label:'Erreurs',count:metrics.alerts.length,content:<McpErrors metrics={metrics}/>},
       {id:'controles',label:'Contrôles',content:<McpControls metrics={metrics}/>},
     ]}/>
-    <details className="ar-info" open={!outcomes.totals || undefined}>
-      <summary>Périmètre et disponibilité{unavailable.length ? ` · ${unavailable.length} mesures indisponibles` : ''}</summary>
+    <details className="ar-info" open={!outcomes.totals || unavailable.length > 0 || undefined}>
+      <summary>
+        Périmètre et disponibilité
+        {unavailable.length > 0 && (unavailable.length === 1 ? ' · 1 mesure indisponible' : ` · ${unavailable.length} mesures indisponibles`)}
+        {notTracked.length > 0 && (notTracked.length === 1 ? ' · 1 indicateur non suivi' : ` · ${notTracked.length} indicateurs non suivis`)}
+      </summary>
       <p>Du {date.format(new Date(metrics.range.from))} au {date.format(new Date(metrics.range.to))} UTC, fin exclue.
         Les appels d’outils comprennent les consultations de statut. Seules les générations terminées comptent comme prêtes.</p>
       {outcomes.notices.map(reason=><p key={reason}>{reason}</p>)}
-      {unavailable.length>0 && <p>Indisponible sur ce relevé · {unavailable.join(' · ')}</p>}
+      {unavailable.length > 0 && <p className="ar-alert">Lecture indisponible · {unavailable.join(' · ')}</p>}
+      {notTracked.length > 0 && <p>Hors du suivi MCP · {notTracked.join(' · ')}</p>}
     </details>
   </div>;
 }

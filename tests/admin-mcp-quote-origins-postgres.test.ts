@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { startDisposablePostgres } from './helpers/disposable-postgres';
+import { buildMcpGenerationItemsSql, buildMcpOutcomesSql } from '../frontend/server/admin-mcp-outcomes-queries';
 import { loadAdminMcpOutcomes } from '../frontend/server/admin-mcp-outcomes';
 
 test('MCP outcomes and recent generations use only owned OAuth quotes and disclose excluded origins', async t => {
@@ -77,6 +78,66 @@ test('MCP outcomes and recent generations use only owned OAuth quotes and disclo
     assert.equal(result.totals?.audioFailed, 1);
     assert.deepEqual(result.generations?.map(row => row.jobId), ['audio1','audio2','audio3','real']);
     assert.match(result.notices.join(' '), /App 1 · Origine inconnue 3/);
+  });
+
+  await t.test('attribution uses the best evidence at each instant without rescanning history per job', async () => {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(`
+        CREATE TEMP TABLE mcp_funnel_events (
+          event_type text, user_id text, oauth_client_id text, acquisition_client text, occurred_at timestamptz
+        );
+        INSERT INTO mcp_funnel_events VALUES
+          ('oauth_connection_completed','timed','app','chatgpt','2026-07-02Z'),
+          ('oauth_connection_completed','timed','app','codex','2026-07-04Z');
+        INSERT INTO mcp_audit_events VALUES
+          ('connection_initialized','another','app','success','glama','2026-06-01Z'),
+          ('connection_initialized','timed','elsewhere','success','glama','2026-06-01Z'),
+          ('connection_initialized','timed','app','success','codex','2026-07-03Z'),
+          ('connection_initialized','timed','app','success','claude','2026-07-03Z'),
+          ('connection_initialized','timed','app','failure','chatgpt','2026-07-04Z'),
+          ('connection_initialized','timed','app','success','codex','2026-07-05Z'),
+          ('connection_initialized','timed','app','success','chatgpt','2026-07-07Z'),
+          ('connection_initialized','timed','app','success','glama','2026-07-08Z');
+        INSERT INTO mcp_audit_events
+          SELECT 'connection_initialized','timed','app','success','codex',
+                 timestamptz '2026-07-05Z' + n * interval '1 second'
+            FROM generate_series(1, 2000) n;
+        INSERT INTO app_jobs
+          SELECT 'observed-' || n, 'timed', 'audio', 'model', 'Model', 'completed',
+                 timestamptz '2026-07-01Z' + (n-1) * interval '1 day'
+            FROM generate_series(1, 7) n;
+        INSERT INTO mcp_generation_quotes
+          SELECT user_id,'app',job_id,created_at,'oauth' FROM app_jobs WHERE user_id='timed';
+      `);
+      const relations = { audit: true, jobs: true, profiles: true, quotes: true, clientFamily: true, quoteAuthOrigin: true, funnel: true };
+      const auth = { profiles: [], clients: [{ oauth_client_id: 'app', family: 'n8n' }] };
+      const params = [range.from, range.to, JSON.stringify(auth)];
+      const feedSql = buildMcpGenerationItemsSql(relations);
+      const totalsSql = buildMcpOutcomesSql(relations);
+      const feed = await client.query(feedSql, [...params, 100]);
+      const rows = feed.rows.filter(row => row.job_id.startsWith('observed-'));
+      assert.deepEqual(rows.map(row => row.client), ['chatgpt', 'codex', 'codex', 'claude', 'claude', 'chatgpt', 'n8n']);
+      const totals = await client.query(totalsSql, params);
+      for (const [family, expected] of [['chatgpt', 2], ['codex', 2], ['claude', 2], ['n8n', 1]] as const) {
+        assert.equal(Number(totals.rows.find(row => row.client === family)?.audios), expected, family);
+      }
+      for (const [name, sql, args] of [['recent', feedSql, [...params, 100]], ['totals', totalsSql, params]] as const) {
+        const plan = await client.query('EXPLAIN (ANALYZE, FORMAT JSON, TIMING OFF) ' + sql, [...args]);
+        type Node = { 'Relation Name'?: string; 'Actual Loops': number; Plans?: Node[] };
+        function checkScans(node: Node) {
+          if (node['Relation Name'] === 'mcp_audit_events') {
+            assert.ok(node['Actual Loops'] <= 1, name + ' reads the audit log per fact');
+          }
+          node.Plans?.forEach(checkScans);
+        }
+        checkScans(plan.rows[0]['QUERY PLAN'][0].Plan);
+      }
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
   });
 
   await t.test('a schema without quote origin reports unavailable rather than historical MCP zeros', async () => {

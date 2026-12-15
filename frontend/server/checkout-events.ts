@@ -1,4 +1,5 @@
 import { query } from '@/lib/db';
+import { MAX_STORABLE_TOPUP_CENTS } from '@/config/topupTiers';
 
 export type CheckoutInteractionMode = 'hosted' | 'express_checkout';
 
@@ -71,7 +72,8 @@ export function normalizeCheckoutInteractionEventPayload(body: unknown): Checkou
 
   const mode = record.mode === 'hosted' || record.mode === 'express_checkout' ? record.mode : null;
   const checkoutAttemptId = Number(record.checkoutAttemptId);
-  const amountCents = Number(record.amountCents);
+  const amountCents = record.amountCents == null ? NaN : Number(record.amountCents);
+  const amountOutOfRange = Math.round(amountCents) > MAX_STORABLE_TOPUP_CENTS;
   const stripeCheckoutSessionId =
     typeof record.stripeCheckoutSessionId === 'string' && record.stripeCheckoutSessionId.trim()
       ? record.stripeCheckoutSessionId.trim()
@@ -86,8 +88,8 @@ export function normalizeCheckoutInteractionEventPayload(body: unknown): Checkou
     checkoutAttemptId: Number.isFinite(checkoutAttemptId) && checkoutAttemptId > 0 ? Math.round(checkoutAttemptId) : null,
     stripeCheckoutSessionId,
     mode,
-    amountCents: Number.isFinite(amountCents) && amountCents >= 0 ? Math.round(amountCents) : null,
-    metadata,
+    amountCents: Number.isFinite(amountCents) && amountCents >= 0 && !amountOutOfRange ? Math.round(amountCents) : null,
+    metadata: amountOutOfRange ? { ...metadata, amountOutOfRange: true } : metadata,
   };
 }
 

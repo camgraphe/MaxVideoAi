@@ -50,13 +50,44 @@ export function buildMcpClientEvidenceSql(relations: Pick<McpOutcomeRelations, '
   return `${reportedClients} ${landingClients}`;
 }
 
+// Both reports use $2 as their exclusive end. Retain earlier evidence, even
+// before $1. Once the client identifies itself, landing attribution cannot
+// override it. The RANGE frame includes all observations at the same instant.
+function buildClientPeriodsSql(relations: McpOutcomeRelations): string {
+  return `WITH ranked AS (
+    SELECT user_id, oauth_client_id, observed_at, client, priority,
+           MIN(priority) OVER (
+             PARTITION BY user_id, oauth_client_id ORDER BY observed_at
+             RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+           ) AS best_priority
+      FROM (${buildMcpClientEvidenceSql(relations)}) evidence
+     WHERE observed_at < $2 AND oauth_client_id IS NOT NULL
+  ), preferred AS (
+    SELECT user_id, oauth_client_id, observed_at, MIN(client) AS client
+      FROM ranked
+     WHERE priority = best_priority
+     GROUP BY user_id, oauth_client_id, observed_at
+  ), changes AS (
+    SELECT *, LAG(client) OVER (
+      PARTITION BY user_id, oauth_client_id ORDER BY observed_at
+    ) AS previous_client
+    FROM preferred
+  )
+  SELECT user_id, oauth_client_id, client, observed_at,
+         LEAD(observed_at) OVER (
+           PARTITION BY user_id, oauth_client_id ORDER BY observed_at
+         ) AS next_change
+    FROM changes
+   WHERE client IS DISTINCT FROM previous_client`;
+}
+
 export function buildMcpGenerationItemsSql(relations: McpOutcomeRelations): string {
   return `/* admin-mcp:generation-items */
   WITH auth_clients AS (
     SELECT * FROM jsonb_to_recordset($3::jsonb -> 'clients')
       AS c(oauth_client_id text, family text)
-  ), client_evidence AS (
-    ${buildMcpClientEvidenceSql(relations)}
+  ), client_periods AS (
+    ${buildClientPeriodsSql(relations)}
   ), attributed_jobs AS (
     SELECT DISTINCT ON (job.job_id)
            job.job_id,
@@ -72,16 +103,11 @@ export function buildMcpGenerationItemsSql(relations: McpOutcomeRelations): stri
        AND job.user_id = quote.user_id
       LEFT JOIN auth_clients auth_client
         ON auth_client.oauth_client_id = quote.oauth_client_id
-      LEFT JOIN LATERAL (
-        SELECT evidence.client
-          FROM client_evidence evidence
-         WHERE evidence.user_id = job.user_id
-           AND quote.oauth_client_id IS NOT NULL
-           AND evidence.oauth_client_id = quote.oauth_client_id
-           AND evidence.observed_at <= job.created_at
-         ORDER BY evidence.priority, evidence.observed_at DESC, evidence.client
-         LIMIT 1
-      ) identity ON TRUE
+      LEFT JOIN client_periods identity
+        ON identity.user_id = job.user_id
+       AND identity.oauth_client_id = quote.oauth_client_id
+       AND identity.observed_at <= job.created_at
+       AND (identity.next_change IS NULL OR job.created_at < identity.next_change)
      WHERE quote.auth_origin = 'oauth'
        AND job.created_at >= $1
        AND job.created_at < $2
@@ -101,7 +127,7 @@ export function buildMcpOutcomesSql(relations: McpOutcomeRelations): string {
       SELECT * FROM jsonb_to_recordset($3::jsonb -> 'profiles') AS p(user_id text, registered_at timestamptz)
     ), auth_clients AS (
       SELECT * FROM jsonb_to_recordset($3::jsonb -> 'clients') AS c(oauth_client_id text, family text)
-    ), client_evidence AS (${buildMcpClientEvidenceSql(relations)}),
+    ), client_periods AS (${buildClientPeriodsSql(relations)}),
     excluded_quote_origins AS (
       SELECT COUNT(*) FILTER (WHERE auth_origin = 'studio-session') AS studio,
              COUNT(*) FILTER (WHERE auth_origin = 'toolbox-session') AS toolbox,
@@ -146,15 +172,11 @@ export function buildMcpOutcomesSql(relations: McpOutcomeRelations): string {
         FROM facts
         LEFT JOIN auth_profiles auth_profile ON auth_profile.user_id = facts.user_id
         LEFT JOIN auth_clients auth_client ON auth_client.oauth_client_id = facts.oauth_client_id
-        LEFT JOIN LATERAL (
-          SELECT evidence.client FROM client_evidence evidence
-           WHERE evidence.user_id = facts.user_id
-             AND facts.oauth_client_id IS NOT NULL
-             AND evidence.oauth_client_id = facts.oauth_client_id
-             AND evidence.observed_at <= facts.observed_at
-           ORDER BY evidence.priority, evidence.observed_at DESC, evidence.client
-           LIMIT 1
-        ) identity ON TRUE
+        LEFT JOIN client_periods identity
+          ON identity.user_id = facts.user_id
+         AND identity.oauth_client_id = facts.oauth_client_id
+         AND identity.observed_at <= facts.observed_at
+         AND (identity.next_change IS NULL OR facts.observed_at < identity.next_change)
         ${relations.profiles ? 'LEFT JOIN profiles profile ON profile.id::text = facts.user_id' : ''}
     )
     SELECT COALESCE(client, 'all') AS client,
