@@ -9,6 +9,7 @@ import { buildVideoSeoSummary, buildWatchRows, splitVideoSeoRows } from './_lib/
 import { inventoryItem, projectReview } from './_lib/inventory';
 import './video-seo.css';
 
+export const metadata = { title: 'SEO vidéo' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminVideoSeoPage({searchParams}:{searchParams:Promise<{video?:string}>}) {

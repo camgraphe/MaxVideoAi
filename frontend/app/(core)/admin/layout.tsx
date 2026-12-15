@@ -11,6 +11,8 @@ import { AdminLayout as AdminShellLayout } from '@/components/admin/AdminLayout'
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
+  title: { default: 'Administration', template: '%s · Admin MaxVideoAI' },
+  description: 'Administration de MaxVideoAI',
   robots: {
     index: false,
     follow: false,

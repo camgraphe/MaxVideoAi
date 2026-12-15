@@ -5,6 +5,7 @@ import { tariffModelOptions } from '@/server/admin-model-options';
 import { TariffModels } from '@/components/admin/ModelOptions.client';
 import { AdminPricingCockpit } from './_components/AdminPricingCockpit';
 
+export const metadata = { title: 'Tarifs' };
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 

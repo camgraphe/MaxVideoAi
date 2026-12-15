@@ -9,6 +9,8 @@ export const dynamic='force-dynamic';
 
 type PageProps={searchParams?:Promise<Record<string,string|string[]|undefined>>};
 
+export const metadata = { title: 'Paiements' };
+
 export default async function CheckoutReportPage({searchParams}:PageProps) {
   try { await requireAdmin(); } catch { notFound(); }
   const params=await searchParams;

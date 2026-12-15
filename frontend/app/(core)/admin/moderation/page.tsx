@@ -1,13 +1,18 @@
 import { ModerationTable } from '@/components/admin/ModerationTable';
 import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
 import { AdminActionLink } from '@/components/admin-system/shell/AdminActionLink';
-import { parseModerationBucket, parseModerationSurface } from '@/lib/admin/moderation-filters';
+import { moderationTabTitle, parseModerationBucket, parseModerationSurface } from '@/lib/admin/moderation-filters';
 import { requireAdmin } from '@/server/admin';
 import { readModerationQueue } from '@/server/admin-moderation-queue';
 
 export const dynamic = 'force-dynamic';
 
 type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
+
+export async function generateMetadata({ searchParams }: Props) {
+  const surface = (await searchParams)?.surface;
+  return { title: { absolute: moderationTabTitle(parseModerationSurface(typeof surface === 'string' ? surface : null)) } };
+}
 
 export default async function AdminModerationPage({ searchParams }: Props) {
   await requireAdmin();

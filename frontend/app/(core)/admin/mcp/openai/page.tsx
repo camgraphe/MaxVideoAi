@@ -4,6 +4,7 @@ import { requireAdmin } from '@/server/admin';
 import { loadPluginReport } from '@/server/openai-plugin-analytics/load';
 import { OpenAiPluginView } from './_components/OpenAiPluginView';
 
+export const metadata = { title: 'Plugin ChatGPT' };
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 

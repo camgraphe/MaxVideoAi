@@ -67,6 +67,8 @@ test.describe('admin smoke', () => {
     test(`${route.path} renders without client errors`, async ({ page }) => {
       const errors = trackClientErrors(page);
       await openAdminRoute(page, route.path);
+      await expect(page).toHaveTitle(route.heading + ' · Admin MaxVideoAI');
+      await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
 
       await expect(page.getByRole('heading', { level: 1, name: route.heading })).toBeVisible();
       await expect(page.locator('body')).toContainText(route.section);
@@ -74,6 +76,35 @@ test.describe('admin smoke', () => {
       assertNoClientErrors(errors);
     });
   }
+
+  test('a late moderation result cannot cancel a quick switch to the plugin', async ({ page }) => {
+    const errors = trackClientErrors(page);
+    await openAdminRoute(page, '/admin/moderation?surface=audio');
+    await expect(page).toHaveTitle('Audio · Modération · Admin MaxVideoAI');
+    let release!: () => void;
+    const ready = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/api/admin/videos/pending?*', async route => {
+      await ready;
+      await route.fulfill({ json: { ok: true, videos: [], surface: 'image', bucket: 'not-published' } });
+    });
+    // Deliver the previous search while the router is still loading the chosen tab.
+    await page.route('**/admin/mcp/openai?*', async route => {
+      release();
+      await expect(page.getByRole('status').filter({ hasText: 'Chargement…' })).toHaveCount(0, {timeout: 5000});
+      await route.continue();
+    });
+    await Promise.all([
+      page.waitForRequest('**/api/admin/videos/pending?*'),
+      page.getByRole('button', { name: 'Images', exact: true }).click(),
+    ]);
+    await page.keyboard.press('Control+k');
+    const search = page.getByRole('combobox', {name:'Recherche rapide'});
+    await search.fill('plugin');
+    await search.press('Enter');
+    await expect(page).toHaveURL(/\/admin\/mcp\/openai$/);
+    await expect(page).toHaveTitle('Plugin ChatGPT · Admin MaxVideoAI');
+    assertNoClientErrors(errors);
+  });
 
   test('video seo remains stable in dark theme', async ({ page }) => {
     const errors = trackClientErrors(page);

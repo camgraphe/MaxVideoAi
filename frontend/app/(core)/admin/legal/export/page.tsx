@@ -6,6 +6,7 @@ import { boundedRead } from '@/server/admin-overview-read';
 import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
 import { ExportScope } from './_components/ExportScope.client';
 
+export const metadata = { title: 'Exporter les consentements' };
 export const dynamic = 'force-dynamic';
 
 export default async function ConsentExport({searchParams}: {

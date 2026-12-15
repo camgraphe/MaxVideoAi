@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/server/admin';
 import { AdminBillingProductsView } from './_components/AdminBillingProductsView';
 
+export const metadata = { title: 'Produits facturés' };
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 

@@ -3,6 +3,7 @@ import { requireAdmin } from '@/server/admin';
 import { getPublicTurnstileConfiguration } from '@/server/turnstile-widgets';
 import { TurnstileDiagnostic } from './_components/TurnstileDiagnostic.client';
 
+export const metadata = { title: 'Diagnostic Turnstile' };
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 

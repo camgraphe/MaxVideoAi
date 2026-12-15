@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { adminCommands } from '../frontend/lib/admin/commands';
+import { moderationTabTitle, parseModerationSurface } from '../frontend/lib/admin/moderation-filters';
 import { ADMIN_NAV_GROUPS, ADMIN_DIRECTORY, ADMIN_TOOLS, ADMIN_EXTERNAL_LINKS,
   findAdminNavMatch, matchesAdminTool } from '../frontend/lib/admin/navigation';
 
@@ -33,4 +35,18 @@ test('old names, accents and task synonyms still lead to an admin tool', () => {
     'plugin chatgpt': 'openai', android: 'mobile', 'ecouter audio': 'moderation', 'modele': 'engines', milo: 'studio-review' })) {
     assert.ok(matchesAdminTool(ADMIN_TOOLS.find(item => item.id === id)!, q), q);
   }
+});
+
+test('quick actions distinguish inspecting results, placing examples and editing app starters', () => {
+  for (const [q, href] of Object.entries({
+    'audio':'/admin/moderation?surface=audio',
+    'images':'/admin/moderation?surface=image',
+    'audio demarrage':'/admin/playlists?starter=audio',
+    'exemples images':'/admin/playlists?starter=image',
+    'ajouter un exemple':'/admin/playlists?add=1',
+    'plugin':'/admin/mcp/openai',
+  })) assert.equal(adminCommands(q)[0]?.href,href,q);
+  assert.equal(adminCommands('').some(action => action.href.includes('starter=')),false);
+  assert.equal(moderationTabTitle('audio'),'Audio · Modération · Admin MaxVideoAI');
+  assert.equal(moderationTabTitle(parseModerationSurface('client@example.com')),'Vidéos · Modération · Admin MaxVideoAI');
 });

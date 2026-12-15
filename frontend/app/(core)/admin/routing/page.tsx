@@ -10,7 +10,7 @@ import { RoutingRegister } from './_components/RoutingRegister';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-export const metadata = { title: 'Routage vidéo · Admin' };
+export const metadata = { title: 'Routage vidéo' };
 
 export default async function AdminVideoRoutingPage({ searchParams }: { searchParams: Promise<RoutingSearch> }) {
   // The layout owns the redirect. Gate data access independently during parallel rendering.

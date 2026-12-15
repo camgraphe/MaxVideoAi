@@ -5,6 +5,8 @@ import './library.css';
 
 export const dynamic='force-dynamic';
 
+export const metadata = { title: 'Médiathèque' };
+
 export default async function MarketingMediaPage({searchParams}:{searchParams:Promise<{videoId?:string}>}) {
   await requireAdmin();
   const {videoId}=await searchParams;

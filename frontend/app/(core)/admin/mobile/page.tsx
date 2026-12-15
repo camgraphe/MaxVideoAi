@@ -5,6 +5,7 @@ import { loadAdminMobileReport } from '@/server/admin-mobile-report';
 import { resolveAdminMcpRange } from '../mcp/_lib/admin-mcp-helpers';
 import { MobileReportView } from './_components/MobileReportView';
 
+export const metadata = { title: 'App mobile' };
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 

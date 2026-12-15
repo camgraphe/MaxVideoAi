@@ -8,6 +8,7 @@ import { ServiceNoticeForm } from '@/components/admin/ServiceNoticeForm';
 import { ReportTable } from '@/components/admin/reports/ReportTable.client';
 import { boundedRead } from '@/server/admin-overview-read';
 
+export const metadata = { title: 'Message de service' };
 export const dynamic = 'force-dynamic';
 
 const dateTime = adminTimestamp('Europe/Madrid');

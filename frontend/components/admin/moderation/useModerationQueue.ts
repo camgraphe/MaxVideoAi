@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useAdminRouteGuard } from '../useAdminRouteGuard';
 import { authFetch } from '@/lib/authFetch';
-import type { ModerationFilters } from '@/lib/admin/moderation-filters';
+import { moderationTabTitle, type ModerationFilters } from '@/lib/admin/moderation-filters';
 import type { ModerationBucket, ModerationSurface, ModerationVideo } from './moderation-types';
 import { useModerationPlaylists } from './useModerationPlaylists';
 
@@ -31,6 +32,7 @@ function searchParams(bucket: ModerationBucket, surface: ModerationSurface, filt
 }
 
 export function useModerationQueue(initial: Input) {
+  const guardRoute = useAdminRouteGuard();
   const [items, setItems] = useState(initial.items);
   const [bucket, setBucket] = useState(initial.bucket);
   const [surface, setSurface] = useState(initial.surface);
@@ -48,6 +50,7 @@ export function useModerationQueue(initial: Input) {
     pending.current?.abort();
     pending.current = new AbortController();
     const { signal } = pending.current;
+    const stillHere = guardRoute();
     const search = options?.filters ?? (type === surface ? filters : { ...filters, engineId: '', queryText: '' });
     const params = searchParams(target, type, search);
     const href = `/admin/moderation?${params}`;
@@ -59,7 +62,7 @@ export function useModerationQueue(initial: Input) {
     try {
       const response = await authFetch(`/api/admin/videos/pending?${params}`, { cache: 'no-store', signal });
       const json = await response.json().catch(() => null);
-      if (signal.aborted) return;
+      if (signal.aborted || !stillHere()) return;
       if (!response.ok || !json?.ok || !Array.isArray(json?.videos)) {
         throw new Error(json?.error ?? 'Impossible de charger la sélection.');
       }
@@ -89,10 +92,11 @@ export function useModerationQueue(initial: Input) {
         assignments.replacePlaylistAssignments(incoming);
         assignments.clearPlaylistStatus();
         window.history.replaceState(null, '', href);
+        document.title = moderationTabTitle(type);
       }
       setNextCursor(typeof json.nextCursor === 'string' ? json.nextCursor : null);
     } catch (reason) {
-      if (!signal.aborted) setError(reason instanceof Error ? reason.message : 'Lecture impossible.');
+      if (!signal.aborted && stillHere()) setError(reason instanceof Error ? reason.message : 'Lecture impossible.');
     } finally {
       if (!signal.aborted) { pending.current = null; setLoading(null); }
     }

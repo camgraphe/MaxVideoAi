@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { fetchAdminUserOverview } from '@/server/admin-users';
 import { AdminUserDetailView } from './_components/AdminUserDetailView';
 
+export const metadata = { title: { absolute: 'Fiche utilisateur · Admin MaxVideoAI' } };
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 

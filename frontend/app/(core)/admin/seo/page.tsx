@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
 
+export const metadata = { title: 'Search Console' };
+
 export default function AdminSeoPage() {
   return <div className="ar-report">
     <header className="ad-heading"><h1>Search Console</h1></header>

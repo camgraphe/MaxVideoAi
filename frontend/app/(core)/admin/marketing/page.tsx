@@ -7,6 +7,7 @@ import { AdminDensity } from '@/components/admin/AdminDensity.client';
 import { marketingPage, marketingFilters, type MarketingPeriod } from '@/server/admin-marketing';
 import { boundedRead } from '@/server/admin-overview-read';
 
+export const metadata = { title: 'Inscriptions marketing' };
 export const dynamic = 'force-dynamic';
 const fmt = adminTimestamp('Europe/Madrid');
 const periods: [MarketingPeriod,string][] = [

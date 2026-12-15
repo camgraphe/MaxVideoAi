@@ -8,6 +8,7 @@ import { AdminNotice } from '@/components/admin-system/feedback/AdminNotice';
 import { fetchTransactionAnomalies } from '@/server/admin-transactions';
 import './transactions.css';
 
+export const metadata = { title: 'Transactions' };
 export const dynamic = 'force-dynamic';
 
 function Unavailable({ message }: { message: string }) {

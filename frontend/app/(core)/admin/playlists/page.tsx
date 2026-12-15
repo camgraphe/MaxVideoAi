@@ -8,6 +8,7 @@ import { requireAdmin } from '@/server/admin';
 import { getPlaylistItems, listPlaylists } from '@/server/playlists';
 import { loadPlaylistDestinations } from '@/server/playlists/destinations';
 
+export const metadata = { title: 'Pages exemples' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminPlaylistsPage({searchParams}:{searchParams?:Promise<{playlistId?:string; starter?:string}>}) {

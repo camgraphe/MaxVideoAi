@@ -5,6 +5,7 @@ import { fetchAdminAuditLogs } from '@/server/admin-audit';
 import { fetchInfraCostsReport, INFRA_COST_ALERT_ACTION } from '@/server/infra-costs';
 import { AdminInfraCostsView } from './_components/AdminInfraCostsView';
 
+export const metadata = { title: 'Infrastructure' };
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 

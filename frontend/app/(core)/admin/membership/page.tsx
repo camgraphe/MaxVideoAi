@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/server/admin';
 import { AdminMembershipView } from './_components/AdminMembershipView';
 
+export const metadata = { title: 'Anciennes adhésions' };
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 

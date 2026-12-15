@@ -5,6 +5,7 @@ import { readLegalRegistry } from '@/server/admin-legal';
 import { AdminPageHeader } from '@/components/admin-system/shell/AdminPageHeader';
 import { LegalRegistry } from './_components/LegalRegistry.client';
 
+export const metadata = { title: 'Documents et consentements' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminLegalPage() {

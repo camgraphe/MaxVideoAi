@@ -8,7 +8,7 @@ import { FinanceResults } from './FinanceResults';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Coûts fournisseurs · Admin' };
+export const metadata = { title: 'Coûts fournisseurs' };
 const path = '/admin/routing/summary';
 
 export default async function RoutingSummaryPage({

@@ -8,6 +8,7 @@ import type { PageProps } from '../insights/_lib/insights-types';
 import { AdminEnginesView } from './_components/AdminEnginesView';
 import { loadAdminEnginesViewModel } from './_lib/admin-engines-view-model';
 
+export const metadata = { title: 'Modèles' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminEnginesPage({ searchParams }: PageProps) {

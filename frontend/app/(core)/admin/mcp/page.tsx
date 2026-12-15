@@ -8,6 +8,7 @@ import { McpTrialControls } from './_components/McpTrialControls';
 import { McpLiveRefresh } from './_components/McpLiveRefresh.client';
 import { resolveAdminMcpRange } from './_lib/admin-mcp-helpers';
 
+export const metadata = { title: 'Assistants et MCP' };
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 

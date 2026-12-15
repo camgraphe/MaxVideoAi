@@ -39,7 +39,7 @@ export function PlacementEditor({ playlistId, onStateChange, onSaved, fallback }
     if (url.searchParams.get('add') !== '1' && !exact) return;
     url.searchParams.delete('add');
     url.searchParams.delete('videoId');
-    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
     if (exact && exact.length <= 200 && (draft.orderedIds.includes(exact) || state.openingPreviewIds.includes(exact))) {
       if (state.openingPreviewIds.includes(exact)) setInspectedId(exact);
       else state.search(exact);

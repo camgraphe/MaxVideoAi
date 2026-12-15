@@ -3,6 +3,7 @@ import { requireAdmin } from '@/server/admin';
 import { EditorialInventory } from './_components/EditorialInventory';
 import './editorial.css';
 
+export const metadata = { title: 'Site et articles' };
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 

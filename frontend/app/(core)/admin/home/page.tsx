@@ -7,6 +7,7 @@ import { HomeScreening } from './_components/HomeScreening.client';
 import { ArchivedSlots } from './_components/ArchivedSlots';
 import './home.css';
 
+export const metadata = { title: 'Accueil du site' };
 export const dynamic = 'force-dynamic';
 
 const views = [['ouverture', 'Ouverture'], ['exemples', 'Exemples présentés'], ['archives', 'Anciens emplacements']] as const;

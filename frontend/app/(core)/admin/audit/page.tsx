@@ -6,6 +6,7 @@ import { normalizeFilters, validDates, type SearchParamValue } from './_lib/admi
 import { safeAuditDetails } from './_lib/safe-audit-details';
 import './audit.css';
 
+export const metadata = { title: 'Journal des actions' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminAuditLogPage({ searchParams }: {

@@ -5,6 +5,7 @@ import { fetchRecentJobAudits } from '@/server/admin-job-audit';
 import { AdminJobsAuditView, AdminJobsDatabaseNotice } from './_components/AdminJobsAuditView';
 import { normalizeFilters, type SearchParamValue } from './_lib/admin-jobs-helpers';
 
+export const metadata = { title: 'Générations' };
 export const dynamic = 'force-dynamic';
 
 type PageProps={ searchParams?:Promise<Record<string,SearchParamValue>> };

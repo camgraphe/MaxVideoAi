@@ -3,6 +3,8 @@ import { requireAdmin } from '@/server/admin';
 import { reviewScopeSchema, StudioReviewError } from '@/server/admin-studio-review/contracts';
 import { loadStudioReviewTurn } from '@/server/admin-studio-review/read-model';
 import { AdminStudioDetail } from '../_components/AdminStudioDetail';
+
+export const metadata = { title: 'Requête Studio' };
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export default async function AdminStudioTurnPage({ params, searchParams }: { params: Promise<{ requestId: string }>; searchParams: Promise<{ userId?: string | string[]; projectId?: string | string[] }> }) {

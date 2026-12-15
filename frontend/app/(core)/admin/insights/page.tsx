@@ -17,6 +17,8 @@ import { SonioxDictationUsagePanel } from './_components/SonioxDictationUsagePan
 
 export const dynamic='force-dynamic';
 
+export const metadata = { title: 'Historique' };
+
 export default async function AdminInsightsPage({searchParams}:PageProps) {
   try { await requireAdmin(); } catch { notFound(); }
   const params=await searchParams;

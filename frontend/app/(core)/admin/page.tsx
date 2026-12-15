@@ -6,6 +6,7 @@ import { resolveComparison, resolveCustomDays, resolveFocusParam, resolveGranula
 import type { PageProps } from './insights/_lib/insights-types';
 import { AdminDashboardView } from './_components/AdminDashboardView';
 
+export const metadata = { title: { absolute: 'Vue d’ensemble · Admin MaxVideoAI' } };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminIndexPage({ searchParams }: PageProps) {

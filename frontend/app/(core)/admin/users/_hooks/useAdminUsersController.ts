@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useTransition } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { useAdminRouteGuard } from '@/components/admin/useAdminRouteGuard';
 import useSWR from 'swr';
 import { readDirectoryOptions, type DirectoryOrder } from '@/lib/admin/directory';
 import { resolveExcludeAdminParam } from '@/lib/admin/exclusions';
@@ -18,6 +19,7 @@ import {
 export type AdminUsersController = ReturnType<typeof useAdminUsersController>;
 
 export function useAdminUsersController() {
+  const guardRoute = useAdminRouteGuard();
   const pathname = usePathname() ?? '/admin/users';
   const searchParams = useSearchParams();
   const [isRouting, startTransition] = useTransition();
@@ -64,11 +66,12 @@ export function useAdminUsersController() {
   useEffect(() => {
     const trimmedQuery = query.trim();
     if (trimmedQuery === urlQuery) return undefined;
+    const stillHere = guardRoute();
     const timer = window.setTimeout(() => {
-      replaceParams(trimmedQuery, 1);
+      if (stillHere()) replaceParams(trimmedQuery, 1);
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [query, replaceParams, urlQuery]);
+  }, [query, replaceParams, urlQuery, guardRoute]);
 
   const requestParams = new URLSearchParams(searchParams?.toString() ?? '');
   requestParams.set('page', String(currentPage));

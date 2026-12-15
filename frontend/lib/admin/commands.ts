@@ -7,6 +7,9 @@ const savedSearches = [
   { label: 'Générations en attente', href: '/admin/jobs?status=pending', keywords: 'jobs pending en cours attente' },
   { label: 'Examiner les images', href: '/admin/moderation?surface=image', keywords: 'modération photos visuels' },
   { label: 'Écouter les audios', href: '/admin/moderation?surface=audio', keywords: 'modération son musique lecture' },
+  { label: 'Ajouter une vidéo à la galerie', href: '/admin/playlists?add=1', keywords: 'placer un nouvel exemple page exemples insérer', related: 'playlists' },
+  { label: 'Audios de démarrage', href: '/admin/playlists?starter=audio', keywords: 'exemples application starter son musique pistes', related: 'playlists' },
+  { label: 'Images de démarrage', href: '/admin/playlists?starter=image', keywords: 'exemples application starter photos visuels', related: 'playlists' },
 ];
 
 export function adminCommands(input: string, available = ADMIN_TOOLS): Command[] {
@@ -27,7 +30,7 @@ export function adminCommands(input: string, available = ADMIN_TOOLS): Command[]
   if (prefix && matches.length) return matches;
   const tools = available.filter(item => !item.download && matchesAdminTool(item, q))
     .map(item => ({ label: item.label, group: item.task, icon: item.icon, href: item.href }));
-  const actions = savedSearches.filter(action => q.split(/\s+/).every(word => searchText(`${action.label} ${action.keywords}`).includes(word)))
-    .map(action => ({ ...action, group: 'Accès direct', icon: action.href.includes('jobs') ? 'jobs' : 'moderation' }));
+  const actions = savedSearches.filter(action => (!action.related || q) && q.split(/\s+/).every(word => searchText(`${action.label} ${action.keywords}`).includes(word)))
+    .map(action => ({ ...action, group: 'Accès direct', icon: action.related ?? (action.href.includes('jobs') ? 'jobs' : 'moderation') }));
   return [...actions, ...tools, ...matches];
 }

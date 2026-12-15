@@ -10,6 +10,7 @@ import { path, labels } from './_lib/review';
 import { ReviewForm } from './_components/ReviewForm.client';
 import { ReviewHistory } from './_components/ReviewHistory';
 
+export const metadata = { title: 'Droits des médias' };
 export const dynamic = 'force-dynamic';
 const id = z.string().uuid();
 

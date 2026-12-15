@@ -39,6 +39,11 @@ export function parseModerationSurface(value: string | null): ModerationSurface 
   return option?.id ?? (id === 'tool' ? 'tool' : 'video');
 }
 
+export function moderationTabTitle(surface: ModerationSurface) {
+  const name = [...PRIMARY_MODERATION_FILTERS, ...TOOL_MODERATION_FILTERS].find(item => item.id === surface)?.label;
+  return (name ?? 'Outils') + ' · Modération · Admin MaxVideoAI';
+}
+
 export type ModerationBucket = 'not-published' | 'published' | 'all';
 
 export function parseModerationBucket(value: string | null): ModerationBucket {
