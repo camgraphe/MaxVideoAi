@@ -632,8 +632,8 @@ const CTA_NAMES = new Set([
 const CTA_LOCATIONS = new Set([
   'model_workflow', 'model_specs', 'model_hero', 'model_nav', 'model_prompt', 'model_prompt_guide', 'model_pricing', 'model_related',
   'creator_tool_hero', 'creator_tool_final', 'creator_tools_hub',
-  'milo_hero', 'milo_closing', 'home_conversation', 'studio_hero', 'studio_closing', 'integration_hero', 'mcp_hero',
-  'examples_hero', 'examples_gallery', 'watch_hero', 'watch_sidebar',
+  'milo_hero', 'milo_closing', 'milo_examples', 'home_conversation', 'studio_hero', 'studio_closing', 'integration_hero', 'mcp_hero',
+  'examples_hero', 'examples_gallery', 'example_reader', 'watch_hero', 'watch_sidebar',
   'pricing_hero',
   'marketing_nav_mobile', 'marketing_nav_desktop', 'home_assistant_workflow', 'comparison_intro',
   'comparison_hero', 'comparison_footer', 'comparison_share',

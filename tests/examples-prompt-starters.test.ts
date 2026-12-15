@@ -56,3 +56,21 @@ test('LTX family guidance retains an explicit answer for LTX 2.3 alongside the c
     assert.ok(landing.faqItems.some(item => /LTX 2\.5/.test(item.question)), `${locale}: current guidance must remain`);
   }
 });
+
+test('gallery cards, JSON-LD and version guidance use the same verified public prompt URL', () => {
+  const id = 'c474084a-6b30-4d6c-a48d-4615e0e8b36d';
+  const expected = '/video/seedance-2-5-fpv-camera-path-landmark-city';
+  const source = { id, engineId: 'seedance-2-5', engineLabel: 'Seedance 2.5', durationSec: 28,
+    prompt: 'Follow the flight route above the skyline.', promptExcerpt: 'Follow the flight route.', hasAudio: false } as GalleryVideo;
+  for (const locale of ['en', 'fr', 'es'] as const) {
+    const card = buildExamplesGalleryData({ allVideos: [source], locale, selectedEngine: 'seedance' }).clientVideos[0];
+    assert.equal(card.href, expected);
+    const json = buildExamplesJsonLd({ galleryVideos: [source], locale,
+      canonicalUrl: 'https://maxvideoai.com/examples/seedance', galleryBasePath: '/examples', localePrefix: '',
+      faqBlock: { title: '', items: [] } });
+    assert.equal(new URL(json.itemListJson!.itemListElement[0].url).pathname, expected);
+  }
+  const [starter] = buildExamplesVersionLinks([{ slug: source.engineId, engineId: source.engineId, label: source.engineLabel }],
+    buildExampleVersionSamples([source]), [source.engineId]);
+  assert.equal(starter.href, expected);
+});

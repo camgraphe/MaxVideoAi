@@ -75,7 +75,7 @@ async function createPlaybackFixture(locale = 'en') {
     id: 'one', title: 'Local reader playback fixture', prompt: 'A local patterned video.', videoUrl: '/fixture.mp4', posterUrl: null,
     engineLabel: 'Kling 3 Pro', watchHref: '/video/one', modelHref: '/models/kling-3-pro', recreateHref: '/app?from=one', aspectRatio: '16:9', durationSec: 6,
     hasAudio: false, historicalCost: null, scenario: { durationSec: 6, resolution: '1080p', aspectRatio: '16:9', audio: false, mode: 't2v' }, quotes: [], references: [],
-    context: { intro: 'Reader playback fixture', visualContext: null, negativePrompt: null, createdAt: '', details: [], controls: [],
+    context: { intro: 'Reader playback fixture', promptBreakdown: 'Follow the skater through the turn and hold the final frame.', visualContext: null, negativePrompt: null, createdAt: '', details: [], controls: [],
       highlights: [], notes: [], engineDescription: '', engineBadges: [], compareLinks: [], keyframes: null },
   };
   const server = createServer((request, response) => {
@@ -210,6 +210,11 @@ test('continuation CTAs preserve context, real logos and clipboard recovery acro
             if ((event.target as Element).closest('a[target="_blank"]')) event.preventDefault();
           }));
           await page.setViewportSize({ width, height: 1000 });
+          const guide = page.locator('.video-reader-promptGuide');
+          assert.equal(await guide.locator('p').isVisible(), false);
+          await guide.locator('summary').click();
+          assert.equal(await guide.locator('p').isVisible(), true);
+          assert.match(await guide.innerText(), /Follow the skater/);
           assert.equal(await page.locator('.video-reader-primary').getAttribute('href'), fixture.detail.recreateHref);
           const studio = page.getByRole('link', { name: copy.studio, exact: true });
           assert.equal(new URL((await studio.getAttribute('href'))!, fixture.url).searchParams.get('example'), 'one');

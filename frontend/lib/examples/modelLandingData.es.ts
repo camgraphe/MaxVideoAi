@@ -151,9 +151,9 @@ export const ES_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
     ]
   },
   happywan: {
-    metaTitle: 'Ejemplos de video de HappyWan y HappyWan Prime',
+    metaTitle: 'Ejemplos de video y prompts de HappyWan y HappyWan Prime',
     metaDescription: 'Explora los ejemplos de HappyWan y HappyWan Prime. Abre un video para consultar el modelo, su prompt, ajustes y precio estimado actual.',
-    heroTitle: 'Ejemplos de video de HappyWan y HappyWan Prime',
+    heroTitle: 'Ejemplos de video y prompts de HappyWan y HappyWan Prime',
     subtitle: 'Una galería compartida por las dos variantes de HappyWan de Alibaba, con prompts y ajustes en la ficha de cada video.',
     intro: 'Cada ejemplo publicado identifica la variante que lo generó. Mira el clip completo y comprueba qué pide el prompt para el inicio, la acción y el final. Consulta las páginas de modelo para conocer los controles de tu propia escena.',
     sectionTitles: ['Guiones para escenas largas', 'Cuándo crear, modificar o extender', 'Comparar los precios actuales'],

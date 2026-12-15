@@ -170,6 +170,14 @@ For the authenticated workspace route, keep `frontend/app/(core)/(workspace)/app
 
 ## Media Changes
 
+For every new public video or model launch, follow the
+[watch SEO and AI discovery checklist](docs/engineering/media-delivery.md#watch-seo-and-ai-discovery).
+Pair the film with the actual prompt and verified settings. Review the search title,
+unique scene heading, original references and one useful takeaway in Video SEO.
+Check the published HTML, gallery and relevant comparison links, and the Studio
+handoff. Preserve eligibility and existing URLs. Never wait for a monthly report
+to prepare the next model or assume inclusion guarantees a citation.
+
 On the homepage, keep the primary generation/examples actions followed by the video
 in mobile document order. Comparison and assistant links follow that proof. Do not
 move ancillary links or badges ahead of the mobile poster without comparable loading

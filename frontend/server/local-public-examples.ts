@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { canUseLocalPublicExamples, publicCardToVideo, publicCardWithKeyframeRecipeToVideo, selectLocalModelExamples, selectLocalPublicExamples, type PublicExamplesSnapshot } from './local-public-examples-data';
+import { canUseLocalPublicExamples, localWatchCard, publicCardToVideo, publicCardWithKeyframeRecipeToVideo, selectLocalModelExamples, selectLocalPublicExamples, type PublicExamplesSnapshot } from './local-public-examples-data';
 import type { ExampleSort } from './videos-examples';
 
 export function isLocalPublicExamplesEnabled() { return canUseLocalPublicExamples(process.env); }
@@ -20,7 +20,7 @@ export function listLocalPublicExamples(family: string, sort: ExampleSort, limit
   return selectLocalPublicExamples(readSnapshot(), family, sort, limit, offset, includeVersionSamples);
 }
 export function getLocalPublicExample(id: string) {
-  const card = readSnapshot().cards[id];
+  const card = localWatchCard(readSnapshot(), id);
   return card ? publicCardToVideo(card) : null;
 }
 

@@ -1,3 +1,4 @@
+import { watchSearchTitle } from '@/lib/seo/watch-prompt';
 import { adminTimestamp } from '@/lib/admin/timestamp';
 import { Eye, Film, Radar, ShieldCheck } from 'lucide-react';
 import type { AdminMetricItem } from '@/components/admin-system/surfaces/AdminMetricGrid';
@@ -139,7 +140,7 @@ export function buildWatchRow({ entry, video, editorial, isEligible, signals, re
     editorialSourceLabel: editorial?.source === 'database' ? 'DB override' : 'Config fallback',
     generatedTitle: generatedSignals?.title ?? entry.seoTitle,
     generatedIntro: generatedSignals?.intro ?? entry.intro,
-    previewSerpTitle: generatedSignals?.metaTitle ?? entry.seoTitle,
+    previewSerpTitle: watchSearchTitle(generatedSignals?.metaTitle ?? entry.seoTitle, isEligible && Boolean(generatedSignals?.promptText?.trim())),
     previewSerpDescription: generatedSignals?.metaDescription ?? entry.intro,
     videoObjectName: generatedSignals?.videoObjectName ?? editorial?.videoObjectName ?? entry.seoTitle,
     targetKeyword: generatedSignals?.targetKeyword ?? editorial?.targetKeyword ?? null,

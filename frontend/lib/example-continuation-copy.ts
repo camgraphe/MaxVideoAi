@@ -1,6 +1,6 @@
 export function exampleContinuationCopy(locale: string) {
   return locale === 'fr' ? {
-    studio: 'Adapter dans Studio', continueWith: 'Continuer avec', ready: 'Votre exemple est prêt à adapter. Le prompt et les réglages sont dans votre demande ci-dessous.',
+    studio: 'Adapter avec Milo dans Studio', continueWith: 'Continuer avec', ready: 'Votre exemple est prêt à adapter. Le prompt et les réglages sont dans votre demande ci-dessous.',
     copy: 'Copier la demande', copied: 'Demande copiée',
     copyError: 'Copie indisponible. Sélectionnez la demande ci-dessous.', manualCopy: 'Demande à copier manuellement',
     hint: 'Prompt, réglages et lien inclus. Si la demande n’apparaît pas, copiez-la ici.',
@@ -12,7 +12,7 @@ export function exampleContinuationCopy(locale: string) {
     approval: 'Vérifie les réglages actuellement acceptés par ce modèle, signale toute adaptation nécessaire et présente le devis exact avant toute génération. Ne lance rien sans mon accord sur ce devis.',
     connector: 'Utilise les outils MaxVideoAI si la connexion est disponible. Sinon, guide-moi pour connecter MaxVideoAI ; ne prétends pas être connecté.',
   } : locale === 'es' ? {
-    studio: 'Adaptar en Studio', continueWith: 'Continuar con', ready: 'Tu ejemplo está listo para adaptar. El prompt y los ajustes están en tu solicitud a continuación.',
+    studio: 'Adaptar con Milo en Studio', continueWith: 'Continuar con', ready: 'Tu ejemplo está listo para adaptar. El prompt y los ajustes están en tu solicitud a continuación.',
     copy: 'Copiar la solicitud', copied: 'Solicitud copiada',
     copyError: 'No se pudo copiar. Selecciona la solicitud a continuación.', manualCopy: 'Solicitud para copiar manualmente',
     hint: 'Incluye prompt, ajustes y enlace. Si no aparece la solicitud, cópiala aquí.',
@@ -24,7 +24,7 @@ export function exampleContinuationCopy(locale: string) {
     approval: 'Comprueba los ajustes que admite actualmente este modelo, explica cualquier adaptación necesaria y presenta el precio exacto antes de generar. No generes nada hasta que apruebe ese precio.',
     connector: 'Usa las herramientas de MaxVideoAI si la conexión está disponible. Si no, guíame para conectar MaxVideoAI; no afirmes que ya está conectado.',
   } : {
-    studio: 'Adapt in Studio', continueWith: 'Continue with', ready: 'Your example is ready to adapt. Its prompt and settings are in your request below.',
+    studio: 'Adapt with Milo in Studio', continueWith: 'Continue with', ready: 'Your example is ready to adapt. Its prompt and settings are in your request below.',
     copy: 'Copy request', copied: 'Request copied',
     copyError: 'Copy unavailable. Select the request below.', manualCopy: 'Request for manual copying',
     hint: 'Prompt, settings and link included. If the request is missing, copy it here.',

@@ -90,6 +90,7 @@ function resolveExamplesPricingCallout(selectedEngine: string | null, locale: Ap
 }
 
 type ExamplesModelLandingCardsSectionProps = {
+  promptLinks?: ReadonlyArray<{ href: string; label: string }>;
   sections:
     | Array<{
         title: string;
@@ -270,7 +271,7 @@ export function ExamplesModelLinksSection({
   );
 }
 
-export function ExamplesModelLandingCardsSection({ sections }: ExamplesModelLandingCardsSectionProps) {
+export function ExamplesModelLandingCardsSection({ sections, promptLinks }: ExamplesModelLandingCardsSectionProps) {
   if (!sections?.length) return null;
   const guidanceIcons = [FilePenLine, Scale, BadgeDollarSign];
 
@@ -286,6 +287,13 @@ export function ExamplesModelLandingCardsSection({ sections }: ExamplesModelLand
             </div>
             <h2>{section.title}</h2>
             <p>{section.body}</p>
+            {index === 0 && promptLinks?.length ? <ul className={styles.filmPrompts}>
+              {promptLinks.map(({ href, label }) => <li key={href}>
+                <Link href={href} prefetch={false} className={styles.textAction}
+                  data-analytics-event="cta_click" data-analytics-cta-name="view_example_details"
+                  data-analytics-cta-location="examples_gallery">{label}</Link>
+              </li>)}
+            </ul> : null}
           </article>
         );
       })}

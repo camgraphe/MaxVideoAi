@@ -1,3 +1,4 @@
+import { distinctPromptNote } from '@/lib/seo/watch-prompt';
 import { projectPublicVideoAnalyticsPath } from '@/lib/analytics/public-video';
 import type { EngineCaps } from '@/types/engines';
 import { normalizeEngineId } from '@/lib/engine-alias';
@@ -65,6 +66,8 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
     : canRecreatePublicExample(video.engineId) && engines.some(engine => engine.id === (normalizeEngineId(video.engineId) ?? video.engineId)) ? signals.recreatePath : null;
   // PostgreSQL can return Date objects despite the legacy GalleryVideo string type.
   // Keep this public DTO identical over RSC and JSON, including the <time> attribute.
+  // The prompt explanation is editorial copy, never a source-image permission.
+  const promptBreakdown = review ? null : distinctPromptNote(signals.promptBreakdown, signals.intro, signals.promptText);
   const createdAt = video.createdAt ? new Date(video.createdAt) : null;
   return {
     id: video.id, title: review ? video.promptExcerpt || video.engineLabel : signals.title,
@@ -84,7 +87,9 @@ export async function projectExampleWatchDetail(video: GalleryVideo, editorial: 
     ...(!review && scenario && signals.mode && signals.mode !== 't2v' ? { textOnlyProposal: true as const } : {}),
     references: review?.references ?? [...copiedReferences, ...editorialReferences],
     context: {
-      intro: signals.intro, visualContext: signals.seoPromptContext, negativePrompt: signals.negativePrompt,
+      intro: signals.intro, promptBreakdown,
+      visualContext: review ? null : distinctPromptNote(signals.seoPromptContext, signals.intro, promptBreakdown, signals.promptText),
+      negativePrompt: signals.negativePrompt,
       createdAt: createdAt && Number.isFinite(createdAt.getTime()) ? createdAt.toISOString() : '',
       details: review?.details ?? signals.detailRows, controls: review ? [...signals.promptRows, ...review.controls] : [...signals.promptRows,...signals.inputRows],
       highlights: signals.whatThisShows, notes: signals.promptImprovementNotes, engineDescription: signals.engineDescription,

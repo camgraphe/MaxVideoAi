@@ -4,6 +4,7 @@ import { PublicVideoAnalytics } from '@/components/analytics/PublicVideoAnalytic
 import { useState } from 'react';
 import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Film, Volume2, VolumeX, X } from 'lucide-react';
 import { EngineIcon } from '@/components/ui/EngineIcon';
+import { dispatchAnalyticsEvent } from '@/lib/analytics-client';
 import { copyTextToClipboard } from '@/lib/clipboard';
 import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import type { ExampleWatchDetail } from '@/lib/example-watch-detail';
@@ -52,6 +53,9 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
   };
   const copyPrompt = async (button: HTMLButtonElement) => {
     const copied = await copyTextToClipboard(detail.prompt);
+    if (copied && !detail.privatePreview) {
+      dispatchAnalyticsEvent('cta_click', { cta_name: 'copy_prompt', cta_location: 'example_reader' });
+    }
     if (button.isConnected) button.focus({ preventScroll: true });
     setCopyStatus(copied ? 'copied' : 'error');
   };
@@ -106,13 +110,19 @@ export function ExampleReaderContent({ detail, copy, locale, navigation, onClose
           </div>}
         </section>
         {(!detail.privatePreview || detail.prompt) && <section className={styles.prompt} aria-labelledby="example-reader-prompt-title">
-          <div className={styles.promptHeading}><SectionHeading id="example-reader-prompt-title">{copy.prompt}</SectionHeading>
+          <div className={styles.promptHeading}><SectionHeading id="example-reader-prompt-title">{
+            detail.privatePreview || !detail.prompt?.trim() ? copy.prompt : <>{copy.originalPrompt} · {detail.engineLabel}</>
+          }</SectionHeading>
             <button type="button" className={styles.copyButton} onClick={event => void copyPrompt(event.currentTarget)}>
               {copyStatus === 'copied' ? <Check size={15}/> : <Copy size={15}/>} {copyStatus === 'copied' ? copy.copied : copy.copy}
             </button>
           </div>
           <p id="example-reader-prompt" className={expanded ? styles.promptExpanded : styles.promptText}>{detail.prompt}</p>
           <button type="button" className={styles.expand} onClick={() => setExpanded(value => !value)} aria-expanded={expanded} aria-controls="example-reader-prompt">{expanded ? copy.collapse : copy.expand}<ChevronDown size={14}/></button>
+          {!detail.privatePreview && detail.context.promptBreakdown && <details className={styles.promptGuide}>
+            <summary>{copy.promptGuide}</summary>
+            <p>{detail.context.promptBreakdown}</p>
+          </details>}
           <p role="status" className={copyStatus === 'error' ? styles.copyStatus : 'sr-only'}>{copyStatus === 'copied' ? copy.copied : copyStatus === 'error' ? copy.copyError : ''}</p>
           {copyStatus === 'error' && <textarea className={styles.copyFallback} aria-label={copy.manualCopy} value={detail.prompt} readOnly onFocus={event => event.currentTarget.select()}/>}
         </section>}

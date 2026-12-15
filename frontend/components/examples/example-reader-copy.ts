@@ -10,6 +10,8 @@ export function readerCopy(locale: string) {
     compareNote: 'Les réglages en doré sont adaptés à ce modèle.', unavailable: 'Aucune estimation compatible disponible pour ces réglages.',
     proposedNote: 'Ces propositions texte vers vidéo utilisent leurs propres réglages ; elles ne reprennent pas tous les réglages du rendu original.',
     priceNote: 'Vérifiez le prix final dans l’app avant de générer.', use: 'Utiliser ce modèle', useShort: 'Ouvrir l’app', estimate: 'Estimé / vidéo', current: 'Utilisé pour cette vidéo',
+    originalPrompt: 'Prompt original',
+    promptGuide: 'Comment ce prompt construit la scène',
     prompt: 'Prompt', copy: 'Copier le prompt', copied: 'Prompt copié', copyError: 'Copie indisponible. Vous pouvez sélectionner le prompt ci-dessous.', manualCopy: 'Prompt à copier manuellement', expand: 'Voir tout le prompt', collapse: 'Réduire',
     watch: 'Voir la page de cette vidéo', model: 'Découvrir le modèle', sources: 'Images de référence', mediaSources: 'Médias de référence', navError: 'Impossible de charger la suite. Réessayez.', reader: 'Lecteur vidéo', playbackError: 'Lecture indisponible. Réessayez.',
   } : locale === 'es' ? {
@@ -23,6 +25,8 @@ export function readerCopy(locale: string) {
     compareNote: 'Los ajustes en dorado se han adaptado a ese modelo.', unavailable: 'No hay estimaciones compatibles con estos ajustes.',
     proposedNote: 'Cada propuesta de texto a video usa sus propios ajustes. Algunos pueden diferir de los del video original.',
     priceNote: 'Revisa el precio final en la app antes de generar.', use: 'Usar este modelo', useShort: 'Abrir la app', estimate: 'Estimado por video', current: 'Usado en este video',
+    originalPrompt: 'Prompt original',
+    promptGuide: 'Cómo se construyó la escena con este prompt',
     prompt: 'Prompt', copy: 'Copiar prompt', copied: 'Prompt copiado', copyError: 'No se pudo copiar. Selecciona el prompt a continuación.', manualCopy: 'Prompt para copiar manualmente', expand: 'Ver el prompt completo', collapse: 'Reducir',
     watch: 'Ver la página de este video', model: 'Descubrir el modelo', sources: 'Imágenes de referencia', mediaSources: 'Medios de referencia', navError: 'No se pudo cargar el siguiente video. Reintenta.', reader: 'Reproductor de video', playbackError: 'Video no disponible. Reintenta.',
   } : {
@@ -36,6 +40,8 @@ export function readerCopy(locale: string) {
     compareNote: 'Settings in gold have been adapted for that model.', unavailable: 'No compatible estimates available for these settings.',
     proposedNote: 'These text-to-video proposals use their own settings; they do not reproduce every original render setting.',
     priceNote: 'Review the final price in the app before generating.', use: 'Use this model', useShort: 'Open app', estimate: 'Estimated / video', current: 'Used for this video',
+    originalPrompt: 'Original prompt',
+    promptGuide: 'How this prompt shapes the scene',
     prompt: 'Prompt', copy: 'Copy prompt', copied: 'Prompt copied', copyError: 'Copy unavailable. Select the full prompt below.', manualCopy: 'Prompt for manual copying', expand: 'Show full prompt', collapse: 'Show less',
     watch: 'View this video’s page', model: 'Explore the model', sources: 'Reference images', mediaSources: 'Reference media', navError: 'Could not load more videos. Try again.', reader: 'Video player', playbackError: 'Playback unavailable. Try again.',
   };

@@ -19,7 +19,7 @@ export function ExampleContinuationActions({ source, locale }: { source: Example
     setStatus(copied ? 'copied' : 'error');
   }
   return <div className={styles.continuation}>
-    <a className={styles.studioCta} href={studioHref}>
+    <a className={styles.studioCta} href={studioHref} data-analytics-event="cta_click" data-analytics-cta-name="studio_open" data-analytics-cta-location="example_reader" data-analytics-target-family="studio">
       <Sparkles size={17} aria-hidden="true"/><span>{copy.studio}</span><ArrowUpRight size={16} aria-hidden="true"/>
     </a>
     <div className={styles.assistants}>

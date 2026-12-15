@@ -15,7 +15,7 @@ export function buildVideoWatchMetadata(page: WatchPageData | null, id: string):
   }
 
   const { video, signals, isEligible } = page;
-  const metaTitle = buildMetaTitle(signals.metaTitle);
+  const metaTitle = buildMetaTitle(signals.metaTitle, isEligible && Boolean(signals.promptText?.trim()));
   const description = signals.metaDescription;
   const thumbnail = toAbsoluteUrl(video.thumbUrl) ?? FALLBACK_THUMB;
   const videoUrl = toAbsoluteUrl(video.videoUrl) ?? canonical;

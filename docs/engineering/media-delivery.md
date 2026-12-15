@@ -918,6 +918,16 @@ identity, narrow layouts and modal focus with the real components. Its standalon
 route context and image optimizer redirect are fixtures, not evidence of complete
 production-page performance.
 
+### Watch SEO and AI discovery
+
+Use this checklist for each public example, new model and version update.
+
+1. Watch the public cut. Confirm model and version, duration, sound, aspect ratio and original generation mode against the record. Distinguish the role of the prompt from the reference frames, video and subsequent editing. Never reconstruct a missing prompt or publish an unapproved reference.
+2. In Video SEO, replace working titles. Lead with the model and a concrete visual question, such as a camera move or how two characters exchange lines. Name the scene in a distinct H1. Use the actual film name for VideoObject. Keep the existing canonical slug and approval gates. The title preview uses the same helper as search, Open Graph and Twitter. Eligible pages with a nonempty prompt get a single mention even when the editor omits it.
+3. In the description say what the reader can watch and reuse. In the prompt explanation connect one instruction to a visible moment, state which input controls it and suggest one change to try. Keep it distinct from the introduction. The shared reader shows approved explanations under the original prompt, independently of reference display permissions. Check the original text, copy action, price basis, mobile player, Studio and reference requirements.
+4. Verify the watch URL returns the correct public film, canonical and robots in server HTML. Check the page and video sitemaps, VideoObject, poster, playback URL and gallery links. Include a relevant example in the model gallery and, where useful, a comparison or Milo lesson. Verify the EN, FR and ES link text and localized gallery paths. Use the same unprefixed watch URL across languages. Keep any reviewed ID-to-slug shortcuts in frontend/lib/examples/gallery-watch-path.ts aligned with the live canonical, especially after renames. Review frontend/lib/examples/prompt-films.ts when rotating selections. Remove stale examples from comparisons, Milo and llms.txt if withdrawn. Keep older editions searchable under their actual versions.
+5. Record the release time and URL inventory. Check live rendering immediately, then recent discovery and crawling. Keep Web impressions and clicks, AI citations by source URL, referrals, successful prompt copies and Studio clicks separate. A click does not establish a generation. Revisit as data arrives without delaying the next launch.
+
 ## Adding a public model example or replacing a media file
 
 1. Resolve the canonical model identity through the registry/runtime. Do not edit generated runtime/catalog/roster projections directly.

@@ -1,3 +1,4 @@
+import { galleryPromptLinks } from '@/lib/examples/prompt-films';
 import { ExamplesPromptStarters } from './examples-prompt-starters';
 import { Suspense, type ReactNode } from 'react';
 import { CharacterStudioPublicFilms } from '@/components/tools/character-builder/landing/CharacterStudioPublicFilms';
@@ -280,7 +281,8 @@ export function ExamplesPageView({
               <ExamplesSummarySection longDescription={longDescription} />
             ) : null}
 
-            <ExamplesModelLandingCardsSection sections={modelLandingSections} />
+            <ExamplesModelLandingCardsSection sections={modelLandingSections}
+              promptLinks={sort === 'playlist' ? galleryPromptLinks(selectedEngine, locale, initialExamples) : []} />
 
             <ExamplesNextStepsSection
               locale={locale}
