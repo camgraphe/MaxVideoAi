@@ -1,3 +1,7 @@
+// Both checkout tables store USD cents in PostgreSQL INTEGER columns.
+// This is a storage boundary, not a promise of payment-method eligibility.
+export const MAX_STORABLE_TOPUP_CENTS = 2_147_483_647;
+
 export type TopupTier = {
   id: string;
   label: string;

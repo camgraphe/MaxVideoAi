@@ -13,6 +13,7 @@ export function BillingCheckoutReturnNotice({
   receipt,
   formatCredits,
   onVerify,
+  onNewTopup,
   reconciliationStatus,
   status,
 }: {
@@ -22,6 +23,7 @@ export function BillingCheckoutReturnNotice({
   receipt?: ReceiptItem;
   formatCredits: (amountCents: number, currency: string) => string;
   onVerify: (checkoutSessionId: string) => void;
+  onNewTopup?: () => void;
   reconciliationStatus: BillingCheckoutReconciliationStatus;
   status: 'success' | 'cancelled';
 }) {
@@ -67,6 +69,11 @@ export function BillingCheckoutReturnNotice({
           </Button>
         ) : null}
         {href ? <ButtonLink href={href} size="sm">{copy.toasts.returnToWorkspace}</ButtonLink> : null}
+        {isSuccess && onNewTopup ? (
+          <Button type="button" variant="outline" onClick={onNewTopup}>
+            {copy.checkoutReturn.newTopup}
+          </Button>
+        ) : null}
       </div>
     </section>
   );
