@@ -1,10 +1,11 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import { RefreshCw, UsersRound } from 'lucide-react';
 import type { MetricsRange, MetricsRangeLabel } from '@/lib/admin/types';
 import { CustomPeriod } from './CustomPeriod.client';
 import { ReportLink } from './ReportPanels.client';
 
 const periods: [MetricsRangeLabel,string][] = [['today','Aujourd’hui'],['24h','24 h'],['7d','7 j'],['30d','30 j'],['90d','90 j']];
-const stamp = new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Madrid',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const stamp = adminTimestamp('Europe/Madrid', 'day');
 
 export function ReportPeriod({path,range,excludeInternal,params={},fixedPeriod=false}: {
   path:string; fixedPeriod?:boolean; range:MetricsRange; excludeInternal:boolean; params?:Record<string,string>;

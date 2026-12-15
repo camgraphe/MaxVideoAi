@@ -1,5 +1,6 @@
 'use client';
 
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import Link from 'next/link';
 import { useState } from 'react';
 import { AdminDensity } from '@/components/admin/AdminDensity.client';
@@ -10,7 +11,7 @@ import { editorialStage, getEditorialStatusLabel } from '../_lib/editorial-statu
 const stages = [['all','Tous'],['review','À relire'],['attention','À corriger'],['running','En cours'],['live','Publiés']] as const;
 type Draft = Omit<EditorialDraftSummary,'digest'|'title'>;
 type Language = keyof Draft['titles'];
-const dates = new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Madrid'});
+const dates = adminTimestamp('Europe/Madrid');
 
 export function EditorialInventory({ drafts }: { drafts: Draft[] }) {
   const [locale,setLocale] = useState<Language>('fr');

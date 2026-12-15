@@ -1,11 +1,12 @@
 'use client';
 
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { ReportSummary, ReportRows } from '@/components/admin/reports/ReportSummary';
 import { documentLabel } from '../../_lib/labels';
 
-const date = new Intl.DateTimeFormat('fr-FR', { timeZone:'UTC', dateStyle:'medium', timeStyle:'short' });
+const date = adminTimestamp('UTC');
 const day = new Intl.DateTimeFormat('fr-FR', { timeZone:'UTC', dateStyle:'medium' });
 type Filters = Record<'from'|'to'|'doc'|'columns', string>;
 

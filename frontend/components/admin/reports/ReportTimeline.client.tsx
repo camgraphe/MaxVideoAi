@@ -1,5 +1,6 @@
 'use client';
 
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import { useState } from 'react';
 import { ChartColumn, Table2 } from 'lucide-react';
 import { ReportTable } from './ReportTable.client';
@@ -21,7 +22,7 @@ export function ReportTimeline({title,data,labels,zone,end}:Props) {
   const selected = point && point.start===data[0].start ? point.index : null;
   const setSelected = (index:number)=>setPoint({start:data[0].start,index});
   const daily = data.length <= 1 || Date.parse(data[1].start)-Date.parse(data[0].start)>12*3_600_000;
-  const stamp = new Intl.DateTimeFormat('fr-FR',{timeZone:zone,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const stamp = adminTimestamp(zone, 'day');
   const short = new Intl.DateTimeFormat('fr-FR',daily ? {timeZone:zone,day:'numeric',month:'short'} :
     {timeZone:zone,hour:'2-digit',minute:'2-digit'});
   const range = (i:number) => {

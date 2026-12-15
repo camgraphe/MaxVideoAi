@@ -1,3 +1,4 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Download } from 'lucide-react';
@@ -7,7 +8,7 @@ import { marketingPage, marketingFilters, type MarketingPeriod } from '@/server/
 import { boundedRead } from '@/server/admin-overview-read';
 
 export const dynamic = 'force-dynamic';
-const fmt = new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Madrid', dateStyle:'medium', timeStyle:'short' });
+const fmt = adminTimestamp('Europe/Madrid');
 const periods: [MarketingPeriod,string][] = [
   ['all','Toutes les dates'],['7d','7 derniers jours'],['30d','30 derniers jours'],['undated','Sans date'],
 ];

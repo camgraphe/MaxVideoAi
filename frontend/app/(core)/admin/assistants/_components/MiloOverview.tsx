@@ -1,3 +1,4 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ReportPanels, ReportLink } from '@/components/admin/reports/ReportPanels.client';
@@ -12,7 +13,7 @@ import { STUDIO_SOL_CREDITS_PER_DOLLAR } from '@/lib/studio/assistance-contract'
 const count = new Intl.NumberFormat('fr-FR').format;
 const percent = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 1 });
 const date = new Intl.DateTimeFormat('fr-FR', { timeZone: ADMIN_TIME_ZONE, day: 'numeric', month: 'short' });
-const until = new Intl.DateTimeFormat('fr-FR', { timeZone: ADMIN_TIME_ZONE, day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+const until = adminTimestamp(ADMIN_TIME_ZONE, 'day');
 const rate = (part: number, base: number) => base ? percent.format(part / base) : '—';
 const resolved = (row: MiloCounts) => row.complete + row.partial + row.failed;
 const dollars = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', currencyDisplay:'narrowSymbol' }).format;

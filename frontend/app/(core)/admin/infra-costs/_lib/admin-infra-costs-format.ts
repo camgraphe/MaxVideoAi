@@ -1,3 +1,4 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import type { InfraCostAlertLevel } from '@/server/infra-costs';
 
 const currencyFormatter = new Intl.NumberFormat('fr-FR', {
@@ -25,11 +26,7 @@ const percentFormatter = new Intl.NumberFormat('fr-FR', {
   maximumFractionDigits: 1,
 });
 
-const dateTimeFormatter = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'UTC',
-});
+const dateTimeFormatter = adminTimestamp('UTC');
 
 export function formatUsd(value: number, options: { compact?: boolean } = {}): string {
   return (options.compact ? compactCurrencyFormatter : currencyFormatter).format(value);

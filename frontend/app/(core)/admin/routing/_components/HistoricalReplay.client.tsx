@@ -1,5 +1,6 @@
 'use client';
 
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, CirclePause, CirclePlay, History, RotateCw } from 'lucide-react';
 import type { HistoricalReplayReport } from '../_lib/historical-replay-types';
@@ -20,9 +21,7 @@ type ReplayResponse = {
 
 const pageSize = 50;
 const number = new Intl.NumberFormat('fr-FR');
-const madridTime = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Madrid',
-});
+const madridTime = adminTimestamp('Europe/Madrid');
 const replayTime = (value: string) => madridTime.format(new Date(value));
 const dayBefore = (exclusive: string) => {
   const day = new Date(exclusive + 'T00:00:00Z');

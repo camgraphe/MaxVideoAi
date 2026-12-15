@@ -1,3 +1,4 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import { Eye, Film, Radar, ShieldCheck } from 'lucide-react';
 import type { AdminMetricItem } from '@/components/admin-system/surfaces/AdminMetricGrid';
 import { isStablePublicMediaUrl } from '@/lib/media';
@@ -9,13 +10,7 @@ import type { PersistedVideoSeoEditorialEntry } from '@/server/video-seo-editori
 
 const numberFormatter = new Intl.NumberFormat('en-US');
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Madrid', month: 'short', day: 'numeric', year: 'numeric' });
-const dateTimeFormatter = new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Madrid',
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-});
+const dateTimeFormatter = adminTimestamp('Europe/Madrid');
 
 export type WatchRow = {
   entry: SeoWatchVideoMeta;

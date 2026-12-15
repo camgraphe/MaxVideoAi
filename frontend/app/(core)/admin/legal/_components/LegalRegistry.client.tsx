@@ -1,5 +1,6 @@
 'use client';
 
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -8,7 +9,7 @@ import { ReportRows } from '@/components/admin/reports/ReportSummary';
 import { safeDocumentUrl, type DocumentRecord } from '@/lib/admin/legal-document';
 import { documentLabel } from '../_lib/labels';
 
-const date = new Intl.DateTimeFormat('fr-FR', { timeZone:'UTC', dateStyle:'medium', timeStyle:'short' });
+const date = adminTimestamp('UTC');
 function formatDate(value: string | null) {
   return value ? date.format(new Date(value)) : '—';
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import { useState } from 'react';
 import { Download, Save, Trash2 } from 'lucide-react';
 import { AdminDrawer } from '@/components/admin/AdminDrawer.client';
@@ -16,7 +17,7 @@ import type { useQualityHistory } from './useQualityHistory';
 
 type Props = { history:ReturnType<typeof useQualityHistory>; quality:ReturnType<typeof useReviewQuality>; onClose:()=>void };
 const percent=new Intl.NumberFormat('fr-FR',{style:'percent',maximumFractionDigits:1});
-const dateTime=new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',dateStyle:'medium',timeStyle:'short'});
+const dateTime=adminTimestamp('UTC');
 const signed=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1,signDisplay:'exceptZero'});
 
 function download(csv:string) {

@@ -1,3 +1,4 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import { ADMIN_TIME_ZONE } from './reporting-window';
 import type { AdminMetricsComparison, MetricsRange } from './types';
 
@@ -59,9 +60,7 @@ const usd = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
 const rate = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1, style: 'percent' });
 const shortDate = new Intl.DateTimeFormat('fr-FR', { timeZone: ADMIN_TIME_ZONE, day: 'numeric', month: 'short' });
 const clock = new Intl.DateTimeFormat('fr-FR', { timeZone: ADMIN_TIME_ZONE, hour: '2-digit', minute: '2-digit' });
-const detailed = new Intl.DateTimeFormat('fr-FR', {
-  timeZone: ADMIN_TIME_ZONE, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'shortOffset',
-});
+const detailed = adminTimestamp(ADMIN_TIME_ZONE, 'day-offset');
 
 export const isWallet = (key: TrendKey) => key === 'topups' || key === 'charges';
 export function trendValue(key: TrendKey, value: number): string {

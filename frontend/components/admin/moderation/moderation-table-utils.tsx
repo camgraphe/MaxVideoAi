@@ -1,3 +1,4 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import { JOB_STATUS_SETS } from '@/lib/job-status';
 import { PRIMARY_MODERATION_FILTERS, TOOL_MODERATION_FILTERS } from '@/lib/admin/moderation-filters';
 import type { ReactNode } from 'react';
@@ -43,13 +44,12 @@ export function compareChronologically(
   return b.id.localeCompare(a.id);
 }
 
+const timestamp = adminTimestamp('Europe/Madrid', 'short-year');
+
 export function formatDate(value?: string | null) {
   if (!value) return '—';
   try {
-    return new Intl.DateTimeFormat('fr-FR', {
-      day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit',
-      timeZone: 'Europe/Paris',
-    }).format(new Date(value));
+    return timestamp.format(new Date(value));
   } catch {
     return value;
   }

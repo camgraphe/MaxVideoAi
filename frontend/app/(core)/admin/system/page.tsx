@@ -1,3 +1,4 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/server/admin';
@@ -9,9 +10,7 @@ import { boundedRead } from '@/server/admin-overview-read';
 
 export const dynamic = 'force-dynamic';
 
-const dateTime = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Madrid',
-});
+const dateTime = adminTimestamp('Europe/Madrid');
 
 export default async function AdminSystemPage() {
   await requireAdmin().catch(() => notFound());

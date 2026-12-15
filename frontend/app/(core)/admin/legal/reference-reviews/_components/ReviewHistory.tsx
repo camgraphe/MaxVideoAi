@@ -1,8 +1,9 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import Link from 'next/link';
 import type { reviewPage } from '@/server/reference-rights-review';
 import { path, labels, reviewLink } from '../_lib/review';
 
-const date = new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Madrid'});
+const date = adminTimestamp('Europe/Madrid');
 
 export function ReviewHistory({ page, user, q, event, job }: {
   page: Awaited<ReturnType<typeof reviewPage>> | null; user?:string; q:string; event?:string; job?:string;

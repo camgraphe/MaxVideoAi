@@ -1,3 +1,4 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import type { ReactNode } from 'react';
 import { ReportPanels, ReportLink } from '@/components/admin/reports/ReportPanels.client';
 import { ReportTools } from '@/components/admin/reports/ReportSummary';
@@ -11,7 +12,7 @@ import { ADMIN_MCP_RANGE_OPTIONS, buildAdminMcpHref, describeAvailability, forma
 type AdminMcpViewProps = {
   metrics: AdminMcpMetrics; outcomes: AdminMcpOutcomes; selectedRange: AdminMcpRangeLabel; refresh?: ReactNode;
 };
-const date = new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'});
+const date = adminTimestamp('UTC');
 
 export function AdminMcpView({ metrics, outcomes, selectedRange, refresh }: AdminMcpViewProps) {
   const unavailable = describeAvailability(metrics);

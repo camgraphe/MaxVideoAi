@@ -1,3 +1,4 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import Link from 'next/link';
 import { buildAdminWalletReportHref,buildActivityReceiptsHref } from '@/lib/admin/transaction-history';
 import { buildAdminUsersHref } from '@/lib/admin/registration-reporting';
@@ -13,7 +14,7 @@ const number=new Intl.NumberFormat('fr-FR').format;
 const currency=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}).format;
 const month=new Intl.DateTimeFormat('fr-FR',{month:'short',year:'numeric',timeZone:'Europe/Madrid'});
 const day=new Intl.DateTimeFormat('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Madrid'});
-const hour=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid',timeZoneName:'shortOffset'});
+const hour=adminTimestamp('Europe/Madrid', 'day-offset');
 const dollars=(amount:number|null)=>amount==null?'—':currency(amount/100);
 
 function StripePaymentsPanel({comparison,excludeAdmin}:Props) {

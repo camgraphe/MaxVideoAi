@@ -1,3 +1,4 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import type { GalleryModelOptions } from '@/server/admin-model-options';
 import type {
   EditablePlaylist,
@@ -28,13 +29,12 @@ export function getPlaceholderThumb(aspectRatio?: string | null): string {
   return PLACEHOLDER_MAP[key] ?? '/assets/frames/thumb-16x9.svg';
 }
 
+const timestamp = adminTimestamp('Europe/Madrid');
+
 export function formatDate(value?: string | null): string {
   if (!value) return 'Jamais';
   try {
-    return new Intl.DateTimeFormat('fr-FR', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(new Date(value));
+    return timestamp.format(new Date(value));
   } catch {
     return value;
   }

@@ -1,6 +1,7 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 const numberFormatter = new Intl.NumberFormat('fr-FR');
 const currencyFormatter = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', currencyDisplay:'narrowSymbol' });
-const dateTimeFormatter = new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Madrid', dateStyle: 'medium', timeStyle: 'short' });
+const dateTimeFormatter = adminTimestamp('Europe/Madrid');
 const shortDateFormatter = new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Madrid', dateStyle: 'medium' });
 
 export function formatNumber(value: number) {

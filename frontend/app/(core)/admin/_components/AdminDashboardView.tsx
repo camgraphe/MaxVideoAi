@@ -1,3 +1,4 @@
+import { adminTimestamp } from '@/lib/admin/timestamp';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -10,7 +11,7 @@ import { DashboardModels } from './DashboardModels.client';
 import { DashboardActivity } from './DashboardActivity.client';
 import './overview.css';
 
-const timestamp = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Madrid', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const timestamp = adminTimestamp('Europe/Madrid', 'day');
 const time = (value: string) => timestamp.format(new Date(value));
 const loading = <p className="ov-quiet" role="status">Chargement…</p>;
 
