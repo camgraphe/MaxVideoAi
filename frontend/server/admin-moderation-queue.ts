@@ -181,7 +181,9 @@ export async function readModerationQueue(options: ReviewOptions) {
       originalUrl: creator?.originalUrl ?? undefined,
       canPublish: !isCreatorFilter,
       starterCompatible: surface === 'audio' || surface === 'image'
-        ? row.surface === surface && !row.editorial_copy && isPublicStarterMediaUrl(surface === 'audio' ? row.audio_url : row.thumb_url)
+        ? row.surface === surface && !row.editorial_copy && ['completed', 'success', 'succeeded'].includes(row.status ?? '')
+          && (surface === 'audio' ? audioUrl === row.audio_url : thumbUrl === row.thumb_url)
+          && isPublicStarterMediaUrl(surface === 'audio' ? row.audio_url : row.thumb_url, surface)
         : undefined,
       aspectRatio: row.aspect_ratio ?? undefined,
       createdAt: row.created_at,

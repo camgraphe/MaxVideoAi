@@ -82,8 +82,10 @@ export function PlaylistsManagerSelectionPanel({
       ) : (
         legacyEditor
       )}
-      {destination?.sourceSlugs.length ? <details data-source-chain className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-secondary">
-        <summary className="cursor-pointer font-medium">Origine des vidéos</summary>
+      {destination?.sourceSlugs.length ? <details data-source-chain className="border-t border-border py-3 text-xs text-text-secondary">
+        <summary className="cursor-pointer font-medium">
+          {destination.kind === 'audio' ? 'Origine des pistes' : destination.kind === 'image' ? 'Origine des images' : 'Origine des vidéos'}
+        </summary>
         <p className="pt-2">Collections utilisées · {destination.sourceSlugs.join(' → ')}</p>
       </details> : null}
     </>

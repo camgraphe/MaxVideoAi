@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { projectReviewMedia, moderationLibraryOutputs } from '../frontend/server/admin-moderation-outputs';
+import { moderationOutputs } from '../frontend/lib/admin/moderation-media';
+import { BUILTIN_STARTER_MEDIA } from '../frontend/lib/starter-media';
 import type { JobOutputRecord } from '../frontend/server/media-library-records';
 
 const row={job_id:'one',user_id:'owner',video_url:'/examples/demo/1.mp4',
@@ -11,6 +13,23 @@ function output(kind:JobOutputRecord['kind'],position:number,patch:Partial<JobOu
     url:'/examples/demo/'+name+'.'+(kind==='video'?'mp4':kind==='audio'?'wav':'webp'),
     storageUrl:null,thumbUrl:null,previewUrl:null,mimeType:null,width:null,height:null,durationSec:7,metadata:{},...patch};
 }
+
+test('real starter MP3s and WebPs remain available end to end while decorative assets stay hidden', async () => {
+  for (const surface of ['audio','image'] as const) {
+    for (const {src} of BUILTIN_STARTER_MEDIA[surface]) {
+      const job = { ...row, video_url:null, audio_url:surface==='audio'?src:null, thumb_url:surface==='image'?src:null };
+      const result = moderationOutputs(await projectReviewMedia(job,surface),surface);
+      assert.equal(result.length,1);
+      assert.equal(result[0].kind,surface);
+      assert.equal(result[0].url,src);
+      assert.ok(!result[0].thumbnailOnly);
+    }
+  }
+  for (const url of ['/assets/frames/thumb-16x9.svg','/assets/gallery/sample.webp','/assets/app-starters/unexpected.mp4']) {
+    const job = {...row,video_url:null,thumb_url:url,audio_url:null};
+    assert.deepEqual(moderationOutputs(await projectReviewMedia(job,'image'),'image'),[]);
+  }
+});
 
 test('standalone audio and generated AV mix are both playable in audio-first order',async()=>{
   const result=await projectReviewMedia(row,'audio');

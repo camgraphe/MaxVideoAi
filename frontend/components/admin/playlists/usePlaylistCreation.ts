@@ -1,5 +1,6 @@
 'use client';
 import { useState, useCallback, type FormEvent } from 'react';
+import { STARTER_MEDIA_SLUGS } from '@/lib/starter-media';
 import { authFetch } from '@/lib/authFetch';
 import type { PlaylistDestination, PlaylistSummary } from './playlist-types';
 
@@ -51,7 +52,9 @@ export function usePlaylistCreation({ runAction, refreshPlaylistsState, setFeedb
         url.searchParams.delete('add');
         if (!forPage) url.searchParams.delete('videoId');
         window.history.replaceState(window.history.state, '', url.pathname + url.search);
-        setFeedback(forPage
+        setFeedback(slug === STARTER_MEDIA_SLUGS.image || slug === STARTER_MEDIA_SLUGS.audio
+          ? 'Sélection créée. Les exemples intégrés restent visibles jusqu’au premier ajout compatible.'
+          : forPage
           ? 'Sélection créée. Vérifie l’aperçu puis enregistre ton ordre pour le rendre visible.'
           : 'Collection créée.');
       } catch (error) {
@@ -65,7 +68,12 @@ export function usePlaylistCreation({ runAction, refreshPlaylistsState, setFeedb
     create(createName.trim(), createSlug.trim(), createDescription.trim() || null, false);
   };
   const handleCreateDestination = (entry: PlaylistDestination) => {
-    if (entry.status !== 'missing' || entry.playlistId || !['model', 'family'].includes(entry.kind)) return;
+    if (entry.status !== 'missing' || entry.playlistId) return;
+    if (entry.kind === 'audio' || entry.kind === 'image') {
+      create(entry.kind === 'audio' ? 'Audios de démarrage' : 'Images de démarrage', entry.slug, entry.path, true);
+      return;
+    }
+    if (entry.kind !== 'model' && entry.kind !== 'family') return;
     const prefix = entry.kind === 'model' ? 'Model' : 'Family';
     create(`${prefix} · ${entry.label}`, entry.slug, entry.path, true);
   };

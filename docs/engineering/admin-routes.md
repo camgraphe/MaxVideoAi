@@ -584,8 +584,8 @@ watch URLs, SEO publication gates, model registry or media-delivery owners.
 `?view=targets` returns a light authenticated destination list for the
 moderation and marketing selectors. Fetch this projection on demand. A selected
 page does not write anything. A curated page opens the editor with `playlistId`
-and `videoId`. A missing model or family may be created individually through
-the explicit action in the switcher. Keep bulk maintenance separate.
+and `videoId`. A missing model, family or starter audio/image selection can be created
+individually through the explicit action in the switcher. Keep bulk maintenance separate.
 
 Place one or more items at the beginning of the continuation by default. Allow
 an explicit end, before or after a chosen item, or drag and drop. Preserve the

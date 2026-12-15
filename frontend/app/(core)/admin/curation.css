@@ -154,3 +154,9 @@
   .ad-legacy-item audio { order:1; width:100%; }
   .ad-legacy-buttons button { padding:7px 5px; }
 }
+
+.ad-starter-bundled { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(224px,100%),1fr)); gap: 16px; margin-block: 12px 20px; }
+.ad-starter-bundled figure { margin: 0; min-width: 0; }
+.ad-starter-bundled img { display: block; width: min(230px,100%); height: auto; border-radius: 6px; }
+.ad-starter-bundled audio { width: 100%; height: 36px; }
+.ad-starter-bundled figcaption { margin-top: 6px; color: var(--ad-muted); font-weight: 550; font-size: 12px; }

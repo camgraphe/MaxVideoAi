@@ -10,6 +10,7 @@ type Props = {
   emphasizeAssigned?: boolean;
   enabled?: boolean;
   isLoadingPlaylists: boolean;
+  starter?: 'image' | 'audio';
   fetchError?: string | null;
   onRetry?: () => void;
   onAssign: (video: ModerationVideo, playlistId: string, placement: 'first' | 'last') => void;
@@ -24,7 +25,7 @@ const editorHref = (video: ModerationVideo, id: string) =>
 
 export function ModerationPlaylistControls({
   assignedPlaylists, compact = false, emphasizeAssigned, enabled = true, isLoadingPlaylists,
-  onAssign, onRemove, orderedPlaylists, playlistState, video, fetchError, onRetry,
+  onAssign, onRemove, orderedPlaylists, playlistState, video, fetchError, onRetry, starter,
 }: Props) {
   const generatedPlaylistSelectId = useId();
   const [chosen, setChosen] = useState('');
@@ -68,7 +69,7 @@ export function ModerationPlaylistControls({
         L’application exige un fichier public permanent pour ses exemples. Ce média reste consultable ici.
       </p> :
       !orderedPlaylists.length && !isLoadingPlaylists ?
-        <a href="/admin/playlists" target="_blank" rel="noopener">Configurer une sélection dans Pages exemples</a> : <>
+        <a href={starter ? '/admin/playlists?starter=' + starter : '/admin/playlists'} target="_blank" rel="noopener">Configurer une sélection dans Pages exemples</a> : <>
         <label htmlFor={playlistSelectId} className={compact ? 'sr-only' : 'font-medium'}>Choisir la page</label>
         {orderedPlaylists.length > 8 ? <input className="ad-input" type="search" value={query} disabled={disabled}
           aria-label="Filtrer les pages" placeholder="Modèle, famille ou adresse"
@@ -80,6 +81,7 @@ export function ModerationPlaylistControls({
             {page.name}{page.path ? ` · ${page.path}` : ''}
           </option>)}
         </select>
+        {starter && selected && !already && <small>L’application remplace ses exemples intégrés dès le premier ajout compatible.</small>}
         {selected?.supportsCuration ? <>
           <a className="ad-button" href={editorHref(video, selected.id)} target="_blank" rel="noopener">
             {already ? 'Vérifier sa position' : 'Choisir l’emplacement'} <ArrowUpRight size={14}/>

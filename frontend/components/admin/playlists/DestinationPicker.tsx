@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ExternalLink, X } from 'lucide-react';
+import { STARTER_MEDIA_SLUGS } from '@/lib/starter-media';
 import { searchText } from '@/lib/admin/navigation';
 import type { PlaylistDestination } from './playlist-types';
 
@@ -40,14 +41,27 @@ function sectionFor(destination: PlaylistDestination | null): SectionId {
 
 export function DestinationPicker({ destinations, selectedId, disabled, onSelect,
   onCreateMissingModelPlaylists, onCreateDestination, createMissingModelPlaylistsDisabled }: Props) {
+  const current = destinations.find(destination => destination.id === selectedId) ?? null;
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const starter = url.searchParams.get('starter');
+    if (starter !== 'audio' && starter !== 'image') return;
+    url.searchParams.delete('starter');
+    if (current?.kind === starter && current.playlistId) {
+      url.searchParams.set('playlistId', current.playlistId);
+    } else if (!url.searchParams.has('playlistId')) {
+      setQuery(STARTER_MEDIA_SLUGS[starter]);
+      setOpen(true);
+    }
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  }, [current]);
   const [query, setQuery] = useState('');
   const [activeSection, setActiveSection] = useState<SectionId>('main');
   const [activeModelFamily, setActiveModelFamily] = useState<string | null>(null);
   const root = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const current = destinations.find(destination => destination.id === selectedId) ?? null;
   const diagnosticCount = destinations.filter(destination => destination.status !== 'connected').length;
   const missingModelCount = destinations.filter(destination => destination.kind === 'model' && destination.status === 'missing').length;
 
@@ -125,8 +139,10 @@ export function DestinationPicker({ destinations, selectedId, disabled, onSelect
       <p className="mt-1 text-xs text-text-secondary">{entry.status === 'missing'
         ? `${entry.path ?? entry.slug} · ${entry.publicCount} en ligne.`
         : `La collection ${entry.slug} ne correspond à aucune page active.`}</p>
-      {entry.warning ? <details className="mt-1 text-xs text-text-secondary"><summary>Diagnostic</summary>{entry.warning}</details> : null}
-      {entry.status === 'missing' && onCreateDestination && (entry.kind === 'model' || entry.kind === 'family') ?
+      {entry.kind === 'audio' || entry.kind === 'image' ?
+        <p className="mt-1 text-xs text-text-secondary">Les exemples intégrés restent en ligne jusqu’au premier ajout compatible.</p>
+        : entry.warning ? <details className="mt-1 text-xs text-text-secondary"><summary>Diagnostic</summary>{entry.warning}</details> : null}
+      {entry.status === 'missing' && onCreateDestination && (['model', 'family', 'image', 'audio'].includes(entry.kind)) ?
         <button type="button" className="ad-button mt-2" data-create-page={entry.id}
           aria-label={`Créer la sélection de ${nameOf(entry)} et l’ouvrir`}
           disabled={disabled || createMissingModelPlaylistsDisabled}

@@ -1,3 +1,4 @@
+import { STARTER_SOURCE_AVAILABLE_SQL } from '@/server/starter-media';
 import { marketingVideoReader } from '@/server/marketing-media/public-read';
 import { query } from '@/lib/db';
 import {
@@ -91,6 +92,7 @@ export async function getPlaylistItems(playlistId: string): Promise<PlaylistItem
         p.is_public AS playlist_public,
         j.hidden,
         j.surface,
+        CASE WHEN j.surface IN ('audio', 'image') THEN (${STARTER_SOURCE_AVAILABLE_SQL}) ELSE FALSE END AS starter_available,
         j.audio_url AS starter_audio,
         j.thumb_url AS starter_image,
         pi.pinned,

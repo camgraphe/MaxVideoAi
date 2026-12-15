@@ -196,7 +196,8 @@ test.describe('admin smoke', () => {
     }));
     expect(width.content).toBeLessThanOrEqual(width.viewport);
     await page.getByRole('main').getByRole('link', { name: /Afficher un message de service/ }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Service notice' })).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/system$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Message de service', exact: true })).toBeVisible();
   });
 
   test('overview keeps the internal activity filter across periods and Insights', async ({ page }) => {

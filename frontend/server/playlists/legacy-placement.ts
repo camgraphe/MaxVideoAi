@@ -1,5 +1,7 @@
 import { withDbTransaction } from '@/lib/db';
 import { isPublicStarterMediaUrl, STARTER_MEDIA_SLUGS } from '@/lib/starter-media';
+import { STARTER_SOURCE_AVAILABLE_SQL } from '@/server/starter-media';
+import { PUBLIC_VIDEO_SOURCE_ELIGIBILITY } from '@/server/videos-query';
 import { marketingVideoReader } from '@/server/marketing-media/public-read';
 import { assertLegacyPlaylistEditable, curationSchemaAvailable, CurationError, getCurationAliases } from './curation-store';
 
@@ -23,16 +25,17 @@ export async function insertLegacyPlacement(playlistId: string, videoId: string,
         `SELECT CASE WHEN j.surface = 'audio' THEN j.audio_url ELSE j.thumb_url END AS src
          FROM app_jobs j JOIN playlists p ON p.id = $1 AND p.is_public
          WHERE j.job_id = $2 AND j.surface = $3 AND j.visibility = 'public'
-           AND COALESCE(j.indexable, TRUE) AND j.hidden IS NOT TRUE FOR SHARE OF j`,
+           AND COALESCE(j.indexable, TRUE) AND j.hidden IS NOT TRUE
+           AND ${STARTER_SOURCE_AVAILABLE_SQL} FOR SHARE OF j`,
         [playlistId, videoId, starter],
       );
-      if (!isPublicStarterMediaUrl(row?.src)) {
+      if (!isPublicStarterMediaUrl(row?.src, starter)) {
         throw new CurationError('Le média doit être public et disposer d’un fichier compatible avec les exemples de l’application.', 409);
       }
     } else {
       const [video] = await marketingVideoReader(db).query(
         `SELECT 1 FROM app_jobs WHERE job_id = $1 AND visibility = 'public'
-           AND COALESCE(indexable, TRUE) AND hidden IS NOT TRUE AND COALESCE(video_url, '') <> ''`, [videoId],
+           AND COALESCE(indexable, TRUE) AND hidden IS NOT TRUE AND ${PUBLIC_VIDEO_SOURCE_ELIGIBILITY}`, [videoId],
       );
       if (!video) throw new CurationError('Choisis une vidéo publiée et disponible.', 409);
     }

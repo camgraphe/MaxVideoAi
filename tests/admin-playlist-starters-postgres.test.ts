@@ -22,8 +22,9 @@ test('placement from moderation follows the app and legacy readers, even on retr
       CREATE TABLE playlists(id text PRIMARY KEY, slug text, name text, is_public boolean default true);
       CREATE TABLE playlist_items(playlist_id text, video_id text, order_index int NOT NULL CHECK (order_index >= 0),
         pinned bool, created_at timestamptz DEFAULT now(), PRIMARY KEY(playlist_id,video_id));
-      CREATE TABLE job_outputs(job_id text, kind text, url text, storage_url text, thumb_url text, created_at timestamptz);
-      CREATE TABLE app_jobs(job_id text PRIMARY KEY, engine_label text, surface text, hidden boolean default false,
+      CREATE TABLE media_assets(user_id text,url text,status text,deleted_at timestamptz);
+      CREATE TABLE job_outputs(job_id text, user_id text default 'test', kind text, status text, url text, storage_url text, thumb_url text, created_at timestamptz);
+      CREATE TABLE app_jobs(job_id text PRIMARY KEY, user_id text default 'test', status text default 'completed', engine_label text, surface text, hidden boolean default false,
         visibility text default 'public', indexable boolean default true, audio_url text, thumb_url text,
         video_url text, prompt text, aspect_ratio text, duration_sec int);
       INSERT INTO playlists(id,slug,name) VALUES ('a','starter-audio','Audio'), ('i','starter-image','Images'),
@@ -78,6 +79,28 @@ test('placement from moderation follows the app and legacy readers, even on retr
       assert.equal(JSON.stringify(admin).includes('?private='), false);
       assert.deepEqual(await audioIds(), ['audio-3', 'audio-2', 'audio-1']);
       await pool.query("DELETE FROM playlist_items WHERE video_id IN ('audio-4','audio-7')");
+    });
+
+    await t.test('retired or pending media cannot be included from stale columns or a previous assignment', async () => {
+      await pool.query(`
+        UPDATE app_jobs SET status='failed' WHERE job_id='audio-8';
+        INSERT INTO job_outputs(job_id,kind,status,url) VALUES
+          ('audio-9','audio','pending','/assets/app-starters/9.mp3'),
+          ('audio-3','audio','deleted','/assets/app-starters/3.mp3'),
+          ('film-1','video','deleted','/local_1.mp4');
+        INSERT INTO job_outputs(job_id,user_id,kind,status,storage_url) VALUES
+          ('audio-11','another','audio','ready','/assets/app-starters/11.mp3');
+        INSERT INTO media_assets(user_id,url,deleted_at) VALUES
+          ('test','/assets/app-starters/10.mp3', now()),
+          ('test','/assets/app-starters/one.webp', now());
+      `);
+      for (const id of ['audio-8','audio-9','audio-10','audio-11']) await rejected('a',id);
+      await rejected('v','film-1');
+      assert.deepEqual(await audioIds(), ['audio-2','audio-1']);
+      assert.equal((await display('a'))[0].starter?.src, null);
+      assert.equal((await display('i'))[0].thumbUrl, null);
+      assert.equal((await listStarterMedia('image')).length, 3, 'empty selection falls back to bundled images');
+      await pool.query("DELETE FROM job_outputs; DELETE FROM media_assets; UPDATE app_jobs SET status='completed'");
     });
 
     await t.test('the first twelve slots match the live reader and moving a later title to the front works', async () => {

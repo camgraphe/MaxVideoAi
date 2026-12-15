@@ -5,6 +5,7 @@ import { query } from '@/lib/db';
 import { isDiscoverableExampleEngine } from '@/lib/examples/discovery';
 import { getExampleFamilyIds, getExampleFamilyLabel, getExampleFamilyModelSlugs } from '@/lib/model-families';
 import { STARTER_MEDIA_SLUGS } from '@/lib/starter-media';
+import { listStarterMedia } from '../starter-media';
 import { listCatalogPage } from '../videos-catalog-page';
 import { readCurationConfigurations } from './curation-service';
 import { curationSchemaAvailable, getCurationAliases } from './curation-store';
@@ -54,7 +55,9 @@ export function buildPlaylistDestinations(
       itemCount: playlist?.itemCount ?? 0,
       publicCount,
       status: playlist ? 'connected' : 'missing', editable: Boolean(playlist),
-      warning: playlist ? (playlist.isPublic ? null : 'Cette collection est privée.') : spec.kind === 'model'
+      warning: playlist ? (playlist.isPublic ? null : 'Cette collection est privée.') : spec.kind === 'image' || spec.kind === 'audio'
+        ? 'L’application présente les exemples intégrés. Une sélection vide conserve ces exemples.'
+        : spec.kind === 'model'
         ? `La page affiche ${publicCount} vidéos publiques issues de ses sélections éditoriales. Crée la collection « ${spec.slug} » pour modifier cette page.`
         : `Aucune collection connectée. Vérifie la configuration ou crée « ${spec.slug} » depuis la gestion des collections.`,
     };
@@ -101,7 +104,14 @@ export async function loadPlaylistDestinations(playlists: readonly PlaylistRecor
     }));
   }
   for (const spec of specs.filter(spec => spec.kind === 'model')) if (!counts.has(spec.slug)) counts.set(spec.slug, 0);
-  const configurations = await readCurationConfigurations(catalogSpecs.map(spec => spec.slug));
+  // Match the exact public limit, compatibility checks and built-in fallback.
+  const [configurations, images, audios] = await Promise.all([
+    readCurationConfigurations(catalogSpecs.map(spec => spec.slug)),
+    listStarterMedia('image'),
+    listStarterMedia('audio'),
+  ]);
+  counts.set(STARTER_MEDIA_SLUGS.image, images.length);
+  counts.set(STARTER_MEDIA_SLUGS.audio, audios.length);
   return buildPlaylistDestinations(playlists, counts).map(entry => {
     const supportsCuration = entry.editable && ['examples', 'model', 'family'].includes(entry.kind)
       && getCurationAliases(entry.slug) !== null;

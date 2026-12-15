@@ -1,4 +1,5 @@
 import { isPlaceholderMediaUrl, normalizeMediaUrl } from '@/lib/media';
+import { isLocalStarterMedia } from '@/lib/starter-media';
 import type { ModerationSurface } from './moderation-filters';
 
 export type ReviewMedia = {
@@ -21,8 +22,14 @@ export type ReviewSources = {
   originalUrl?: string;
 };
 
+// The site treats /assets/ as decorative by default. Starter files are actual
+// media, and only the public starter path contract can make this exception.
+export function isModerationPlaceholder(value?: string | null) {
+  return isPlaceholderMediaUrl(value) && !isLocalStarterMedia(value);
+}
+
 function readable(value?: string) {
-  if (!value || isPlaceholderMediaUrl(value)) return undefined;
+  if (!value || isModerationPlaceholder(value)) return undefined;
   // A grant belongs to its exact origin, path and query.
   const url = value.includes('?') ? value : normalizeMediaUrl(value);
   return url && /^(?:https?:\/\/|\/(?![\\/]))/i.test(url) ? url : undefined;
@@ -56,7 +63,7 @@ export function moderationOutputs(video: ReviewSources, surface: ModerationSurfa
     if (original) append({ kind: previewKind(original, fallback), url: original, thumbUrl });
   }
   if (!outputs.length && thumbUrl && surface !== 'audio') {
-    append({ kind: 'image', url: thumbUrl, thumbUrl, thumbnailOnly: true });
+    append({ kind: 'image', url: thumbUrl, thumbUrl, thumbnailOnly: !isLocalStarterMedia(thumbUrl) });
   }
   return outputs;
 }

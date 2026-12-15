@@ -40,6 +40,7 @@ export type PlaylistItemRow = {
   playlist_public?: boolean;
   surface?: string | null;
   hidden?: boolean | null;
+  starter_available?: boolean;
   starter_audio?: string | null;
   starter_image?: string | null;
   playlist_id: string;
@@ -144,9 +145,9 @@ export function mapPlaylistItemRow(row: PlaylistItemRow): PlaylistItemRecord {
   const kind = row.playlist_slug === STARTER_MEDIA_SLUGS.audio ? 'audio'
     : row.playlist_slug === STARTER_MEDIA_SLUGS.image ? 'image' : null;
   const source = kind === 'audio' ? row.starter_audio : row.starter_image;
-  const candidate = row.surface === kind && row.visibility === 'public' && row.indexable !== false
+  const candidate = row.starter_available === true && row.surface === kind && row.visibility === 'public' && row.indexable !== false
     && !row.hidden && Boolean(row.playlist_public);
-  const eligible = candidate && isPublicStarterMediaUrl(source);
+  const eligible = candidate && kind !== null && isPublicStarterMediaUrl(source, kind);
   const visibility = row.visibility === 'private' || row.hidden ? 'private' : 'public';
   const indexable = Boolean(row.indexable ?? true);
   return {

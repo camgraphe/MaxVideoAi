@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { type DragEvent } from 'react';
 import { ArrowUp, ArrowDown, ArrowUpToLine, AudioLines, GripVertical, X } from 'lucide-react';
 import clsx from 'clsx';
+import { StarterDefaults } from './StarterDefaults';
 import { Button } from '@/components/ui/Button';
 import { getPlaceholderThumb } from '@/components/admin/playlists/playlist-helpers';
 import type { DropPlacement, PlaylistItemRecord } from '@/components/admin/playlists/playlist-types';
@@ -51,8 +52,13 @@ export function PlaylistItemsSection({
   onMoveItem,
 }: PlaylistItemsSectionProps) {
   const eligible = items.filter(item => item.starter?.eligible).slice(0, 12);
+  const usesDefaults = surface && !eligible.some(item => item.starter?.src);
   return (
-    <section className="min-w-0">
+    <section className="min-w-0" onPlayCapture={event => {
+      event.currentTarget.querySelectorAll('audio').forEach(player => {
+        if (player !== event.target && !player.paused) player.pause();
+      });
+    }}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold">Ordre d’affichage</h3>
@@ -77,13 +83,14 @@ export function PlaylistItemsSection({
         </div>
       </div>
       {surface ? <div className="ad-starter-hint">
-        <p>{eligible.some(item => item.starter?.src)
-          ? 'Vérifie les aperçus avant d’enregistrer.'
-          : 'La sélection intégrée à l’application prend le relais quand aucun fichier ne convient.'}</p>
+        <p>{usesDefaults
+          ? 'L’application montre ces exemples intégrés tant que la liste ne contient aucun fichier compatible.'
+          : 'Vérifie les aperçus avant d’enregistrer.'}</p>
         <a target="_blank" rel="noopener" href={`/admin/moderation?surface=${surface}&bucket=published`}>
           {surface === 'audio' ? 'Choisir un audio en modération' : 'Choisir une image en modération'}
         </a>
       </div> : null}
+      {usesDefaults && <StarterDefaults surface={surface}/>}
       <div className="divide-y divide-hairline border-y border-border" onDragOver={onDragOver} onDrop={onDropAtEnd}>
         {items.map((item, index) => (
           <article
@@ -112,7 +119,11 @@ export function PlaylistItemsSection({
               />}
             </div>
             <div className="ad-legacy-description">
-              <p className="truncate text-sm font-medium">{item.engineLabel ?? 'Modèle inconnu'}</p>
+              <p className="truncate text-sm font-medium">
+                {item.engineLabel ?? 'Modèle inconnu'}
+                {surface === 'audio' && item.durationSec != null && item.durationSec > 0 &&
+                  <span className="text-xs tabular-nums text-text-muted"> · {item.durationSec} s</span>}
+              </p>
               <p className="mt-1 truncate text-xs text-text-secondary">
                 {item.starter
                   ? !item.starter.src ? 'Non éligible' : eligible.includes(item) ? 'Sélection de départ' : 'Hors des 12 premières places'
@@ -156,7 +167,7 @@ export function PlaylistItemsSection({
             </div>
           </article>
         ))}
-        {!items.length ? (
+        {!items.length && !surface ? (
           <p className="py-10 text-center text-sm text-text-secondary">
             La sélection est vide.
           </p>
@@ -172,7 +183,7 @@ export function PlaylistItemsSection({
         ) : null}
       </div>
       <p role="status" className="mt-3 text-xs text-text-secondary">
-        {isItemsDirty ? 'Ordre non enregistré' : `${items.length} éléments`}
+        {isItemsDirty ? 'Ordre non enregistré' : `${items.length} élément${items.length === 1 ? '' : 's'}${usesDefaults ? ' dans ta sélection' : ''}`}
       </p>
     </section>
   );

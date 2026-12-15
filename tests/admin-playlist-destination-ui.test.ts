@@ -20,8 +20,8 @@ function playlist(id: string): PlaylistSummary {
     fallbackModelSlugs: [] };
 }
 
-async function mount(destinations: PlaylistDestination[], initialItems: PlaylistItemRecord[] = [], options: { playlists?: PlaylistSummary[]; enableCuration?: boolean } = {}) {
-  const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/admin/playlists' });
+async function mount(destinations: PlaylistDestination[], initialItems: PlaylistItemRecord[] = [], options: { playlists?: PlaylistSummary[]; enableCuration?: boolean; query?: string } = {}) {
+  const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/admin/playlists' + (options.query ?? '') });
   Object.defineProperty(dom.window, 'innerWidth', { configurable: true, value: 688 });
   (dom.window.HTMLElement.prototype as unknown as { attachEvent: () => void; detachEvent: () => void }).attachEvent = () => {};
   (dom.window.HTMLElement.prototype as unknown as { attachEvent: () => void; detachEvent: () => void }).detachEvent = () => {};
@@ -225,6 +225,31 @@ test('create just one missing model and open its editor without seeding or reord
     assert.equal(view.requests.filter(req=>req.init?.method === 'POST').length,1);
     assert.equal(new URL(view.dom.window.location.href).searchParams.get('playlistId'),created.id);
     assert.match(document.querySelector('[data-destination-picker] button[aria-haspopup]')!.textContent!, /sun/);
+  } finally { await view.close(); }
+});
+
+test('the starter setup link is read-only until one explicit create and shows the playable bundled fallback', async () => {
+  const examples = destination('examples', 'examples', 'examples');
+  const audio = { ...destination('starter:audio','audio',null), slug:'starter-audio', path:'/app/audio', publicCount:3 };
+  const view = await mount([examples, audio], [], { playlists:[playlist('examples')], query:'?starter=audio' });
+  try {
+    const { document } = view.dom.window;
+    const create = document.querySelector('[data-create-page="starter:audio"]') as HTMLButtonElement;
+    assert.ok(create);
+    assert.equal(view.requests.length, 0);
+    await act(async () => create.click());
+    assert.equal(view.requests[0].url, '/api/admin/playlists');
+    assert.equal(view.requests[0].init?.method, 'POST');
+    assert.equal(JSON.parse(String(view.requests[0].init?.body)).slug, 'starter-audio');
+    const created = { ...playlist('audio-id'), slug: audio.slug, itemCount:0, surfaceRole:'starter' };
+    await act(async () => view.requests[0].resolve(Response.json({ ok: true, playlist: created })));
+    await act(async () => view.requests[1].resolve(Response.json({ ok: true,
+      playlists:[playlist('examples'),created], destinations:[examples,{...audio,playlistId:created.id,status:'connected',editable:true}] })));
+    await act(async () => view.requests[2].resolve(Response.json({ok:true,playlist:created,items:[]})));
+    assert.equal(view.requests.filter(req=>req.init?.method === 'POST').length,1);
+    assert.equal(document.querySelectorAll('.ad-starter-bundled audio[controls][preload="none"]').length,3);
+    assert.equal(document.querySelectorAll('article.ad-legacy-item').length,0);
+    assert.equal(new URL(view.dom.window.location.href).searchParams.has('starter'),false);
   } finally { await view.close(); }
 });
 

@@ -240,6 +240,7 @@ export function useModerationPlaylists(videos: ModerationVideo[], surface: Moder
           emphasizeAssigned={emphasizeAssigned}
           enabled={enabled}
           isLoadingPlaylists={playlistsLoading}
+          starter={surface === 'image' || surface === 'audio' ? surface : undefined}
           fetchError={playlistFetchError}
           onRetry={requestPlaylists}
           onAssign={(targetVideo, playlistId, placement) => void handleAssignToPlaylist(targetVideo, playlistId, placement)}
@@ -250,7 +251,7 @@ export function useModerationPlaylists(videos: ModerationVideo[], surface: Moder
         />
       );
     },
-    [handleAssignToPlaylist, handleRemoveFromPlaylist, orderedPlaylists, playlistAssignments, playlistStatus, playlistsLoading, playlistFetchError, requestPlaylists]
+    [handleAssignToPlaylist, handleRemoveFromPlaylist, orderedPlaylists, playlistAssignments, playlistStatus, playlistsLoading, playlistFetchError, requestPlaylists, surface]
   );
 
   return {

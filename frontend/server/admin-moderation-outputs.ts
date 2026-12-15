@@ -1,7 +1,6 @@
 import { parseStoredImageRenders } from '@/lib/image-renders';
-import { isPlaceholderMediaUrl } from '@/lib/media';
 import type { ModerationSurface } from '@/lib/admin/moderation-filters';
-import { previewKind, type ReviewMedia } from '@/lib/admin/moderation-media';
+import { isModerationPlaceholder, previewKind, type ReviewMedia } from '@/lib/admin/moderation-media';
 import { applyOutputsToJobPayload, listJobOutputsByJobIds } from '@/server/media-library/job-outputs';
 import type { JobOutputRecord } from '@/server/media-library-records';
 import { resolveModerationMediaReadUrl } from './admin-moderation-media';
@@ -35,7 +34,7 @@ export async function projectReviewMedia(row: Row, surface: ModerationSurface, r
   }, readable);
   const grants = new Map<string, Promise<string | undefined>>();
   const read = (url?: string | null) => {
-    if (!url || isPlaceholderMediaUrl(url)) return;
+    if (!url || isModerationPlaceholder(url)) return;
     let grant = grants.get(url);
     if (!grant) {
       grant = resolveModerationMediaReadUrl(url, row.user_id);

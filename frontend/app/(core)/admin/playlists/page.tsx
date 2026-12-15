@@ -10,7 +10,7 @@ import { loadPlaylistDestinations } from '@/server/playlists/destinations';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminPlaylistsPage({searchParams}:{searchParams?:Promise<{playlistId?:string}>}) {
+export default async function AdminPlaylistsPage({searchParams}:{searchParams?:Promise<{playlistId?:string; starter?:string}>}) {
   try {
     await requireAdmin();
   } catch (error) {
@@ -20,7 +20,10 @@ export default async function AdminPlaylistsPage({searchParams}:{searchParams?:P
 
   const [playlists, enableCuration] = await Promise.all([listPlaylists(), curationSchemaAvailable()]);
   const destinations = await loadPlaylistDestinations(playlists);
-  const requested=(await searchParams)?.playlistId;
+  const { playlistId, starter } = await searchParams ?? {};
+  const requested = playlistId ?? (starter === 'audio' || starter === 'image'
+    ? destinations.find(entry => entry.kind === starter && entry.status === 'connected')?.playlistId
+    : undefined);
   const initialId = destinations.find(destination=>requested && destination.playlistId===requested && destination.status==='connected')?.playlistId
     ?? destinations.find((destination) => destination.id === 'examples' && destination.status === 'connected')?.playlistId
     ?? destinations.find((destination) => destination.kind === 'family' && destination.status === 'connected')?.playlistId
