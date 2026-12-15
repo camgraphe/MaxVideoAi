@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { isDatabaseConfigured } from '@/lib/db';
 import { adminErrorToResponse, requireAdmin } from '@/server/admin';
+import { getSeoVideoById } from '@/server/videos';
 import { logAdminAction } from '@/server/admin-audit';
 import { createHomepageSection, listHomepageSections, HOMEPAGE_SECTION_TYPES, HOMEPAGE_SLOTS_CACHE_TAG } from '@/server/homepage';
 
@@ -72,6 +73,10 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    if (videoId != null && (typeof videoId !== 'string' || !videoId.trim() || videoId.length > 200 ||
+        !(await getSeoVideoById(videoId)))) {
+      return NextResponse.json({ ok:false,error:'Cette vidéo publique est indisponible.' }, { status:400 });
+    }
     const section = await createHomepageSection({
       key,
       type: type as (typeof HOMEPAGE_SECTION_TYPES)[number],

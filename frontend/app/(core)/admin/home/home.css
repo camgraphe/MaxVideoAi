@@ -1,0 +1,38 @@
+.ha-home > .ad-switch { margin:6px 0 20px; max-width:100%; overflow:auto; }
+.ha-home .ha-screen { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr); gap:clamp(18px,3vw,54px); }
+.ha-screen > div { min-width:0; }
+.ha-screen .ar-line > h2 { margin:0; }
+.ha-screen > div > h2, .ha-screen > div:first-child > .ar-line:first-child { margin-bottom:12px; }
+.ha-video { display:block; border-radius:8px; width:100%; aspect-ratio:16/9; object-fit:contain; background:#141a20; }
+.ha-caption { min-height:50px; padding:8px 0 3px; }
+.ha-caption h3 { font-size:17px; }
+.ha-films { padding:0; margin:0 0 16px; max-height:430px; overflow:auto; }
+.ha-films li+li, .ha-archive li+li { border-top:1px solid var(--ad-line); }
+.ha-films button, .ha-archive li { display:flex; text-align:left; align-items:center; gap:15px; padding:10px 12px; width:100%; font-size:var(--ad-body); }
+.ha-films button[aria-current], .ha-films button:hover { color:var(--ad-link); background:var(--ad-soft); border-radius:5px; }
+.ha-films button[aria-current] { box-shadow:inset 3px 0 var(--ad-accent); }
+.ha-films button:focus-visible { outline-offset:-2px; }
+.ha-films button > span:last-of-type, .ha-archive li span:nth-child(2) { min-width:0; flex:1; }
+.ha-films time { font-size:12px; font-variant-numeric:tabular-nums; }
+.ha-films small, .ha-archive small, .ha-films strong, .ha-archive strong { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.ha-films strong, .ha-archive strong { font-weight:580; }
+.ha-films small, .ha-archive small { color:var(--ad-muted); font-size:12px; margin-top:3px; }
+.ha-links { border-top:1px solid var(--ad-line); padding-top:14px; margin-top:24px; gap:12px 24px; }
+.ha-archive li > :first-child { width:76px; }
+.ha-films img, .ha-archive img { flex:none; border-radius:4px; object-fit:cover; aspect-ratio:16/9; }
+.ha-archive li { padding:7px 0; }
+.ha-form { display:grid; gap:16px; min-width:0; }
+.ha-form label { display:grid; gap:6px; min-width:0; }
+.ha-form .ar-note { overflow-wrap:anywhere; }
+.ha-form .ha-films { min-width:0; max-height:none; }
+.ha-form .ad-input { width:100%; }
+@container (max-width:710px) {
+  .ha-home .ha-screen { grid-template-columns:minmax(0,1fr); }
+  .ha-films button { padding:8px; }
+}
+@media (max-width:760px) {
+  .ha-home .ha-screen { grid-template-columns:minmax(0,1fr); }
+  .ha-home > .ad-switch { white-space:nowrap; }
+  .ha-archive li { gap:8px; }
+  .ha-archive li > :first-child { width:54px; }
+}

@@ -48,7 +48,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       tool('marketing-media','Médiathèque','/marketing-media','examples','Choisir les vidéos du site','marketing media copie bibliothèque vidéo'),
       tool('moderation','Modération','/moderation','moderation','Examiner les créations','moderation media images audios vidéos sons écouter lecteur qualité publier'),
       tool('editorial','Site et articles','/editorial','blog','Gérer les articles','editorial blog brouillon rédiger publier'),
-      tool('homepage','Accueil du site','/home','homepage','Modifier la page d’accueil','homepage home contenu','editorial'),
+      tool('homepage','Accueil du site','/home','homepage','Vérifier le film d’accueil et les exemples présentés','homepage home contenu','editorial'),
       tool('video-seo','SEO vidéo','/video-seo','seo','Référencer une vidéo','video publishing watch pages sitemap google','editorial'),
       tool('seo','Search Console','/seo','insights','Accéder à Search Console','google gsc seo trafic référencement indexation','editorial'),
     ],

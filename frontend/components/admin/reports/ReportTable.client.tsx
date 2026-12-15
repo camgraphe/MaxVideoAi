@@ -6,6 +6,7 @@ import { Fragment, useState, type ReactNode } from 'react';
 type Scalar = string | number | null;
 export type ReportRow = {
   key: string;
+  searchText?: string;
   values: Scalar[];
   display?: (ReactNode | undefined)[];
   details?: ReactNode;
@@ -32,8 +33,9 @@ export function ReportTable({label,headings,rows,empty,alignLeft=[0],noSort=[],l
   const fold = (text:string)=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
   const words = fold(search.trim()).split(/\s+/).filter(Boolean);
   const filtered = !words.length ? rows : rows.filter(row=>{
-    const text = fold(row.key+' '+row.values.join(' '));
-    return words.every(word=>text.includes(word));
+    const text = fold(row.searchText ?? (row.key+' '+row.values.join(' ')));
+    const tokens = row.searchText && words.some(word=>/^\d+$/.test(word)) ? text.split(/\D+/) : null;
+    return words.every(word=>tokens && /^\d+$/.test(word) ? tokens.includes(word) : text.includes(word));
   });
   const sorted = sort ? [...filtered].sort((a,b) => {
     const x = a.values[sort.column], y = b.values[sort.column];

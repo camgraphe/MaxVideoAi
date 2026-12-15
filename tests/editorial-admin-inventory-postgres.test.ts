@@ -15,12 +15,14 @@ test('article inventory distinguishes the latest saved version from an older pub
     for (const migration of ['49_editorial_drafts', '50_editorial_checks', '51_editorial_publications']) {
       await db.pool.query(readFileSync(`neon/migrations/${migration}.sql`, 'utf8'));
     }
-    const { listEditorialDrafts, saveEditorialDraft, approveEditorialVersion } = await import('../frontend/src/server/editorial/repository');
+    const { listEditorialDrafts, listEditorialVersions, saveEditorialDraft, approveEditorialVersion } = await import('../frontend/src/server/editorial/repository');
     const draft = parseEditorialDraft(makeEditorialDraft());
     const first = await saveEditorialDraft({ draft, actor: 'fixture' });
     let row = (await listEditorialDrafts())[0];
     assert.equal(row.publicationStatus, null);
     assert.equal(row.publishedVersion, null);
+    assert.deepEqual(row.titles, {en:'Shot list en',fr:'Shot list fr',es:'Shot list es'});
+    assert.equal(row.correctionCount,0);
     await approveEditorialVersion({ ...first, actor: 'fixture' });
     row = (await listEditorialDrafts())[0];
     assert.ok(row.approvedAt);
@@ -38,6 +40,11 @@ test('article inventory distinguishes the latest saved version from an older pub
     assert.equal(row.publicationStatus, null, 'a published older version does not publish the revision');
     assert.equal(row.publishedVersion, 1);
     assert.equal(row.approvedAt, null);
+    assert.deepEqual(await listEditorialVersions(row.articleId),[2,1]);
+    await db.pool.query("INSERT INTO editorial_events(article_id,version,kind,actor,detail) VALUES($1,2,'draft_rejected','tester','{}')",[row.articleId]);
+    row = (await listEditorialDrafts())[0];
+    assert.equal(row.correctionCount,1);
+    assert.equal(row.publishedVersion,1);
   } finally {
     await getDb().end();
     if (previousUrl === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = previousUrl;

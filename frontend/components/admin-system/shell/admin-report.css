@@ -109,7 +109,8 @@
 .ar-timeline .ar-note { font-variant-numeric: tabular-nums; }
 @container report (max-width: 435px) { .ar-axis span:nth-child(2n):not(:last-child) { display:none; } }
 
-.ar-search { margin-block: 0 -6px; justify-content: flex-start; }
+.ar-search { margin-block: 0 9px; justify-content: flex-start; }
+.ar-tabs [role=tabpanel] > .ar-search { margin-bottom:0; }
 .ar-search .ad-input { width: min(100%,260px); }
 .ar-model { display:inline-flex; align-items:center; gap:9px; font-weight:530; }
 .ar-model > img { max-height:18px; object-fit:contain; }
@@ -143,3 +144,15 @@
 .co-events { max-height:220px; overflow:auto; margin:10px 0 0; overflow-wrap:anywhere; }
 .co-events time { color:var(--ad-muted); margin-right:12px; font-variant-numeric:tabular-nums; }
 .co-events li { padding:4px 0; }
+
+.ad-public-form { display:grid; gap:14px; min-width:0; }
+.ad-public-form > input.ad-input { width:100%; min-width:0; }
+.ad-public-options { min-width:0; }
+.ad-public-options li + li { border-top:1px solid var(--ad-line); }
+.ad-public-options button { display:flex; text-align:left; align-items:center; gap:12px; padding:9px 5px; width:100%; font-size:var(--ad-body); }
+.ad-public-options button:hover { color:var(--ad-link); background:var(--ad-soft); }
+.ad-public-options button > span:last-of-type { min-width:0; flex:1; }
+.ad-public-options small, .ad-public-options strong { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.ad-public-options strong { font-weight:580; }
+.ad-public-options small { color:var(--ad-muted); font-size:12px; margin-top:3px; }
+.ad-public-options img { width:64px; flex:none; border-radius:4px; object-fit:contain; aspect-ratio:16/9; background:var(--ad-soft); }

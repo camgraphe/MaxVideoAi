@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { isDatabaseConfigured } from '@/lib/db';
 import { adminErrorToResponse, requireAdmin } from '@/server/admin';
+import { getSeoVideoById } from '@/server/videos';
 import { logAdminAction } from '@/server/admin-audit';
 import {
   deleteHomepageSection,
@@ -66,12 +67,16 @@ export async function PUT(req: NextRequest, props: RouteParams) {
   }
 
   try {
+    if (videoId != null && (typeof videoId !== 'string' || !videoId.trim() || videoId.length > 200 ||
+        !(await getSeoVideoById(videoId)))) {
+      return NextResponse.json({ ok:false,error:'Cette vidéo publique est indisponible.' }, { status:400 });
+    }
     await updateHomepageSection(sectionId, {
       key,
       type: type as (typeof HOMEPAGE_SECTION_TYPES)[number] | undefined,
-      title: title ?? undefined,
-      subtitle: subtitle ?? undefined,
-      videoId: videoId ?? undefined,
+      title,
+      subtitle,
+      videoId,
       playlistId: playlistId ?? undefined,
       orderIndex,
       enabled,
@@ -81,6 +86,7 @@ export async function PUT(req: NextRequest, props: RouteParams) {
     });
     const sections = await listHomepageSections();
     const section = sections.find((entry) => entry.id === sectionId) ?? null;
+    if (!section) return NextResponse.json({ ok:false,error:'Emplacement introuvable.' }, { status:404 });
     await logAdminAction({
       adminId,
       action: 'HOMEPAGE_SECTION_UPDATE',

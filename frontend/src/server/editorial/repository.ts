@@ -127,18 +127,35 @@ export async function approveEditorialVersion(input: { articleId: string; versio
   });
 }
 
+export async function listEditorialVersions(articleId:string): Promise<number[]> {
+  const rows = await query<{version:number}>(
+    'SELECT version FROM editorial_versions WHERE article_id=$1 ORDER BY version DESC',[articleId],
+  );
+  return rows.map(row=>row.version);
+}
+
 export type EditorialDraftSummary = EditorialVersionRef & {
   title: string;
   createdAt: string;
   approvedAt: string | null;
   publicationStatus: PublicationStatus | null;
   publishedVersion: number | null;
+  titles: { en:string;fr:string;es:string };
+  correctionCount: number;
 };
 
 export async function listEditorialDrafts(): Promise<EditorialDraftSummary[]> {
-  const rows = await query<VersionRow & { publication_status: PublicationStatus | null; published_version: number | null }>(
-    `SELECT DISTINCT ON (v.article_id) v.article_id, v.version, v.digest, v.payload,
-       v.created_at, v.approved_at, v.approved_by, p.status AS publication_status,
+  const rows = await query<Pick<VersionRow,'article_id'|'version'|'digest'|'created_at'|'approved_at'> & {
+    title_en:string; title_fr:string; title_es:string; correction_count:number;
+    publication_status: PublicationStatus | null; published_version: number | null
+  }>(
+    `SELECT DISTINCT ON (v.article_id) v.article_id, v.version, v.digest,
+       v.payload #>> '{locales,en,title}' AS title_en,
+       v.payload #>> '{locales,fr,title}' AS title_fr,
+       v.payload #>> '{locales,es,title}' AS title_es,
+       v.created_at, v.approved_at, p.status AS publication_status,
+       (SELECT count(*)::int FROM editorial_events e WHERE e.article_id=v.article_id
+        AND e.version=v.version AND e.kind='draft_rejected') AS correction_count,
        (SELECT max(live.version) FROM editorial_publications live
         WHERE live.article_id=v.article_id AND live.status='published') AS published_version
      FROM editorial_versions v
@@ -149,7 +166,9 @@ export async function listEditorialDrafts(): Promise<EditorialDraftSummary[]> {
     articleId: row.article_id,
     version: row.version,
     digest: row.digest.trim(),
-    title: parseEditorialDraft(row.payload).locales.en.title,
+    title: row.title_en,
+    titles: { en: row.title_en, fr: row.title_fr, es: row.title_es },
+    correctionCount: row.correction_count,
     approvedAt: row.approved_at ? new Date(row.approved_at).toISOString() : null,
     publicationStatus: row.publication_status,
     publishedVersion: row.published_version,

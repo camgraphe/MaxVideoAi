@@ -1,15 +1,21 @@
 import type { PublicationStatus } from '@/server/editorial/publication-queue';
 
 const labels: Record<PublicationStatus, string> = {
-  queued: 'Publication queued',
-  processing: 'Preparing publication',
-  'awaiting-ci': 'Checks in progress',
-  'awaiting-deployment': 'Deployment in progress',
-  published: 'Published · verified',
-  blocked: 'Needs attention',
-  cancelled: 'Publication cancelled',
+  queued: 'Publication en attente',
+  processing: 'Préparation en cours',
+  'awaiting-ci': 'Vérifications en cours',
+  'awaiting-deployment': 'Déploiement en cours',
+  published: 'Publication vérifiée',
+  blocked: 'Intervention requise',
+  cancelled: 'Publication annulée',
 };
 
 export function getEditorialStatusLabel(status: PublicationStatus | null, approvedAt: string | null) {
-  return status ? labels[status] : approvedAt ? 'Approved · not published' : 'Draft version';
+  return status ? labels[status] : approvedAt ? 'Approuvé · non publié' : 'Brouillon';
+}
+
+export function editorialStage(status: PublicationStatus | null, corrections: number) {
+  if (corrections || status === 'blocked' || status === 'cancelled') return 'attention';
+  if (!status) return 'review';
+  return status === 'published' ? 'live' : 'running';
 }
