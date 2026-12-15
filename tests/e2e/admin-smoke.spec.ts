@@ -191,6 +191,28 @@ test.describe('admin smoke', () => {
 
   test('overview charts fit the reading area and respond to keyboard and view changes', async ({page}) => {
     await openAdminRoute(page, '/admin?range=30d&focus=charges');
+    const activeNote = page.getByRole('note', { name: 'Calcul des comptes actifs' });
+    await expect(activeNote).toHaveCount(0);
+    await page.getByRole('button', { name: /Comptes actifs/ }).click();
+    await expect(activeNote).toContainText('génération réussie');
+    await expect(activeNote).toContainText('une fois par jour');
+    await expect(activeNote).toContainText('une seule fois dans le total');
+    await page.getByLabel('Regrouper les valeurs').selectOption('week');
+    await expect(activeNote).toContainText('une fois par semaine');
+    const comparison = page.getByRole('button', { name: 'Comparer avec la période précédente' });
+    await comparison.click();
+    await page.getByRole('button', { name: 'Barres', exact: true }).click();
+    await expect(page).toHaveURL(url => url.searchParams.get('focus') === 'active'
+      && url.searchParams.get('grain') === 'weekly' && url.searchParams.get('compare') === '0'
+      && url.searchParams.get('view') === 'bars' && url.searchParams.get('range') === '30d');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(activeNote).toContainText('une fois par semaine');
+    await expect(comparison).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('button', { name: 'Barres', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await comparison.click();
+    await page.getByLabel('Regrouper les valeurs').selectOption('day');
+    await page.getByRole('button', { name: /Débits bruts/ }).click();
+    await expect(activeNote).toHaveCount(0);
     for (const width of [1440,1028,768,390,320]) {
       await page.setViewportSize({ width, height: 900 });
       const overflow = await page.evaluate(() => ({

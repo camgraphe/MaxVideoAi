@@ -24,16 +24,32 @@ type Props = {
   trends: OverviewTrend[];
   excludeInternal: boolean;
   focus?: TrendKey;
+  format?: TrendStyle;
   weekly: boolean;
   compare: boolean;
   asOf?: string;
 };
+type ChartView = { key: TrendKey; compare: boolean; weekly: boolean; style: TrendStyle };
+
+function setChartParams(params: URLSearchParams, view: ChartView) {
+  const values = {
+    focus: view.key === 'signups' ? null : view.key,
+    grain: view.weekly ? 'weekly' : null,
+    compare: view.compare ? null : '0',
+    view: view.style === 'lines' ? null : view.style,
+  };
+  for (const [name, value] of Object.entries(values)) {
+    if (value === null) params.delete(name);
+    else params.set(name, value);
+  }
+}
+
 const periods = [['today', 'Aujourd’hui'], ['24h','24 h'], ['7d','7 j'], ['30d','30 j'], ['90d','90 j']] as const;
 const formats = [['lines', 'Courbes', ChartLine], ['bars', 'Barres', ChartColumn], ['table', 'Tableau', Table2]] as const;
 const icons = { signups: UserPlus, active: Activity, topups: Wallet, charges: CircleDollarSign };
 const descriptions = {
   signups: 'Comptes créés, confirmés ou non. Ouvre un point pour retrouver les inscriptions correspondantes.',
-  active: 'Comptes distincts ayant lancé une génération terminée. Un compte peut être actif plusieurs jours. Le total le compte une seule fois.',
+  active: 'La date retenue est celle du lancement. Les simples connexions, les essais en attente, les échecs et les imports externes ne comptent pas.',
   topups: 'Crédits ajoutés au portefeuille en USD. Les encaissements Stripe sont détaillés séparément dans l’historique, par devise.',
   charges: 'Débits de génération en USD avant remboursements. Les reprises de crédit sont exclues.',
 };
@@ -69,10 +85,21 @@ function saveCsv(key: TrendKey, content: string, range: MetricsRange, grain: Tre
 export function DashboardActivity({ range, prior, trends, excludeInternal, asOf, ...initial }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [key, setKey] = useState(initial.focus ?? trends.find(item => item.current)?.key ?? overviewKeys[0]);
-  const [compare, setCompare] = useState(initial.compare);
-  const [weekly, setWeekly] = useState(initial.weekly);
-  const [style, setStyle] = useState<TrendStyle>('lines');
+  const [view, setView] = useState<ChartView>({
+    key: initial.focus ?? trends.find(item => item.current)?.key ?? overviewKeys[0],
+    compare: initial.compare,
+    weekly: initial.weekly,
+    style: initial.format ?? 'lines',
+  });
+  const { key, compare, weekly, style } = view;
+  function changeView(patch: Partial<ChartView>) {
+    const next = { ...view, ...patch };
+    setView(next);
+    // The series are already loaded. Keep refresh and bookmarks in sync without another report request.
+    const url = new URL(window.location.href);
+    setChartParams(url.searchParams, next);
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
   const [info, setInfo] = useState(false);
   const grain: TrendGrain = range.days === 1 ? 'hour' : weekly && range.days >= 14 ? 'week' : 'day';
   const trend = trends.find(row => row.key === key)!;
@@ -83,15 +110,15 @@ export function DashboardActivity({ range, prior, trends, excludeInternal, asOf,
     const params = new URLSearchParams({ range: period });
     if (!excluded) params.set('excludeAdmin', '0');
     if (period === 'custom') params.set('days', String(range.days));
-    if (key !== 'signups') params.set('focus', key);
-    if (weekly) params.set('grain', 'weekly');
-    if (!compare) params.set('compare', '0');
+    setChartParams(params, view);
     if (fixed) params.set('asOf', fixed);
     return '/admin?' + params;
   };
   const detailsHref = buildInsightsHref({ range: range.label, days: range.days, excludeAdmin: excludeInternal,
     focus: key, grain: grain === 'week' ? 'weekly' : 'daily', compare, asOf: range.to });
   const caption = range.days === 1 ? periodCaption(range, true) : periodCaption(range);
+  const exclusionLabel = key === 'active' || key === 'signups'
+    ? 'Compte admin exclu.' : 'Compte admin et crédits manuels exclus.';
   const year = new Date(range.to).toLocaleDateString('fr-FR', { timeZone: 'Europe/Madrid', year: 'numeric' });
   return <section className="ov-activity" data-metric={key} aria-labelledby="admin-title" aria-busy={pending}>
     <header className="ad-heading">
@@ -120,12 +147,12 @@ export function DashboardActivity({ range, prior, trends, excludeInternal, asOf,
       </div>
     </header>
     <div className="ov-metrics" role="group" aria-label="Indicateur">
-      {trends.map(metric => <Metric key={metric.key} metric={metric} selected={key === metric.key} compare={compare} select={() => setKey(metric.key)}/>)}
+      {trends.map(metric => <Metric key={metric.key} metric={metric} selected={key === metric.key} compare={compare} select={() => changeView({ key: metric.key })}/>)}
     </div>
     <div className="ov-chart-bar">
       <h2>{range.days >= 14 ? <label>
         {title}<ChevronDown size={14}/>
-        <select aria-label="Regrouper les valeurs" value={grain} onChange={event => setWeekly(event.target.value === 'week')}>
+        <select aria-label="Regrouper les valeurs" value={grain} onChange={event => changeView({ weekly: event.target.value === 'week' })}>
           <option value="day">Par jour</option><option value="week">Par semaine</option>
         </select>
       </label> : title}</h2>
@@ -133,17 +160,20 @@ export function DashboardActivity({ range, prior, trends, excludeInternal, asOf,
       <div className="ov-legend">
         <span>{periodCaption(range)}</span>
         <button type="button" aria-pressed={compare} aria-label="Comparer avec la période précédente"
-          title={compare ? 'Masquer la période précédente' : 'Comparer avec la période précédente'} onClick={() => setCompare(!compare)}>
+          title={compare ? 'Masquer la période précédente' : 'Comparer avec la période précédente'} onClick={() => changeView({ compare: !compare })}>
           {compare ? <><span>{periodCaption(prior)}</span><Eye size={14}/></> : <><EyeOff size={14}/> Comparer</>}
         </button>
       </div>
       <div className="ad-switch" role="group" aria-label="Représentation">
         {formats.map(([id,label,Icon]) => <button key={id} type="button" aria-label={label} title={label}
-          aria-pressed={style === id} onClick={() => setStyle(id)}><Icon size={15}/></button>)}
+          aria-pressed={style === id} onClick={() => changeView({ style: id })}><Icon size={15}/></button>)}
       </div>
     </div>
+    {key === 'active' ? <p className="ov-muted" role="note" aria-label="Calcul des comptes actifs">
+      Un compte est actif s’il a lancé au moins une génération réussie. Il compte une fois par {trendUnits[grain]} et une seule fois dans le total.
+    </p> : null}
     {info ? <div className="ov-method">
-      <p>{descriptions[key]} {excludeInternal ? 'Compte admin et crédits manuels exclus.' : 'Activité interne comprise.'}</p>
+      <p>{descriptions[key]} {excludeInternal ? exclusionLabel : 'Activité interne comprise.'}</p>
       <p>{periodCaption(range,true)}{compare ? ' · Comparaison du ' + periodCaption(prior,true) : ''}</p>
       {range.label !== '24h' ? <p>La dernière journée est en cours. Les deux périodes sont arrêtées à durée écoulée comparable.</p> : null}
       {grain === 'week' && range.days % 7 ? <p>Premier groupe de {range.days % 7} j, puis tranches de 7 jours.</p> : null}

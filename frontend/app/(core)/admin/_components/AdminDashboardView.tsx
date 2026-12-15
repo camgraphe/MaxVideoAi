@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, CircleAlert, Film, Plus } from 'lucide-react';
 import { buildAdminUsersHref } from '@/lib/admin/registration-reporting';
-import { overviewTrends, type TrendKey } from '@/lib/admin/overview-trends';
+import { overviewTrends, type TrendKey, type TrendStyle } from '@/lib/admin/overview-trends';
 import type { AdminOverview } from '@/server/admin-overview';
 import type { OverviewActivity } from '@/server/admin-overview-activity';
 import { DashboardModels } from './DashboardModels.client';
@@ -70,7 +70,7 @@ async function RecentTransactions({ data }: { data: OverviewActivity['recent'] }
 }
 
 export function AdminDashboardView({ data, ...settings }: {
-  data: AdminOverview; focus?: TrendKey; compare: boolean; weekly: boolean; asOf?: string;
+  data: AdminOverview; focus?: TrendKey; format?: TrendStyle; compare: boolean; weekly: boolean; asOf?: string;
 }) {
   const { activity, window } = data;
   const engineParams = new URLSearchParams({ range: window.period, excludeAdmin: data.excludeInternal ? '1' : '0', asOf: window.to });
