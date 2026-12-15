@@ -7,12 +7,12 @@ import { ADMIN_DIRECTORY, ADMIN_TOOLS, canPinAdminTool, matchesAdminTool } from 
 import { AdminToolIcon } from '@/components/admin/AdminToolIcon';
 import { toggleAdminPin, useAdminPreferences } from '@/components/admin/admin-preferences.client';
 
-export function ToolDirectory() {
+export function ToolDirectory({diagnostics}: {diagnostics: boolean}) {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('');
   const { pinned } = useAdminPreferences();
   const groups = ADMIN_DIRECTORY.filter(section => !group || group === section.id).map(section => ({
-    ...section, items: section.tools.flatMap(id => ADMIN_TOOLS.find(item => item.id === id && matchesAdminTool(item, query)) ?? []),
+    ...section, items: section.tools.flatMap(id => ADMIN_TOOLS.find(item => item.id === id && (diagnostics || id !== 'diagnostic') && matchesAdminTool(item, query)) ?? []),
   })).filter(section => section.items.length);
   return <>
     <div className="ad-directory-filter">

@@ -11,7 +11,7 @@ import { MCP_CLIENT_FAMILIES, type McpClientFamily } from '@/server/mcp/client-f
 import { isMiloPackTransaction } from '@/lib/admin/transaction-review';
 import { normalizeMediaUrl } from '@/lib/media';
 import { ensureBillingSchema } from '@/lib/schema';
-import { getUserIdentity } from '@/server/supabase-admin';
+import { adminPageEmails } from '../admin-page-emails';
 import { coerceNumber, isRefundablePaymentStatus, normalizeCurrency } from './normalizers';
 import type { AdminTransactionRecord, RawTransactionRow, TransactionAnomalies } from './types';
 
@@ -106,29 +106,13 @@ export async function fetchAdminTransactions(limit = 100): Promise<AdminTransact
 }
 
 export async function hydrateTransactionRows(rows: RawTransactionRow[]): Promise<AdminTransactionRecord[]> {
-  const uniqueUserIds = Array.from(
-    new Set(rows.map((row) => row.user_id).filter((value): value is string => Boolean(value))),
-  );
-  const userEmailMap = new Map<string, string | null>();
   const unresolvedClientIds = new Set(rows.flatMap((row) =>
     row.mcp_oauth_client_id && !row.mcp_client_family ? [row.mcp_oauth_client_id] : [],
   ));
   const authMetadata = process.env.SUPABASE_SERVICE_ROLE_KEY && unresolvedClientIds.size
     ? readMcpAuthMetadata([], [...unresolvedClientIds])
     : null;
-  if (uniqueUserIds.length && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    // Bound the auth fan-out when a full ledger page has many different accounts.
-    let index = 0;
-    async function resolveEmails() {
-      while (index < uniqueUserIds.length) {
-        const userId = uniqueUserIds[index++];
-        const identity = await getUserIdentity(userId);
-        userEmailMap.set(userId, identity?.email ?? null);
-      }
-    }
-    await Promise.all(Array.from({ length: Math.min(10, uniqueUserIds.length) }, resolveEmails));
-  }
-
+  const userEmailMap = await adminPageEmails(rows.map(row => row.user_id));
   const metadata = await authMetadata;
   const clients = new Map(metadata?.clients.map((client) => [client.oauth_client_id, client.family]));
   const failures = await withLegacyGenerationFailures(rows.map(row => ({

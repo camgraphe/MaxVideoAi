@@ -70,6 +70,13 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   },
 ];
 
+export function adminNavigation(diagnostics: boolean) {
+  if (diagnostics) return ADMIN_NAV_GROUPS;
+  return ADMIN_NAV_GROUPS.map(group => ({
+    ...group, items: group.items.filter(item => item.id !== 'diagnostic'),
+  }));
+}
+
 export const ADMIN_EXTERNAL_LINKS = [
   { label: 'Ouvrir le site', href: '/' },
   { label: 'Search Console', href: 'https://search.google.com/search-console' },

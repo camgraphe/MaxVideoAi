@@ -11,7 +11,7 @@ export default async function TurnstileDiagnosticPage() {
   if (process.env.TURNSTILE_DIAGNOSTICS_ENABLED !== '1') notFound();
   const configuration = getPublicTurnstileConfiguration();
   if (!configuration.configured) {
-    return <p role="alert">Turnstile configuration is incomplete. Diagnostic validation is unavailable.</p>;
+    return <p role="alert">Diagnostic indisponible. La configuration Turnstile est incomplète.</p>;
   }
   return <TurnstileDiagnostic activeSiteKey={configuration.activeSiteKey} widgets={configuration.widgets} />;
 }

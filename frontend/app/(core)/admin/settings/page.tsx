@@ -4,6 +4,6 @@ import { ToolDirectory } from './_components/ToolDirectory.client';
 export default function AdminSettingsPage() {
   return <div className="ad-tools">
     <AdminPageHeader title="Tous les outils" description="Utilise l’étoile pour garder un outil dans le menu."/>
-    <ToolDirectory/>
+    <ToolDirectory diagnostics={process.env.TURNSTILE_DIAGNOSTICS_ENABLED === '1'}/>
   </div>;
 }

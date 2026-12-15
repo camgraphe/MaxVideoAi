@@ -9,7 +9,7 @@ const savedSearches = [
   { label: 'Écouter les audios', href: '/admin/moderation?surface=audio', keywords: 'modération son musique lecture' },
 ];
 
-export function adminCommands(input: string): Command[] {
+export function adminCommands(input: string, available = ADMIN_TOOLS): Command[] {
   const raw = input.trim();
   const [, prefix = '', term = raw] = raw.match(/^(user|users|u|compte|job|jobs|j|transaction|reçu|t|status|outcome|state):\s*(.*)$/i) ?? [];
   const q = searchText(term);
@@ -25,7 +25,7 @@ export function adminCommands(input: string): Command[] {
     matches.push({ label: `Reçu · ${term}`, href: `/admin/transactions?q=${value}`, icon: 'transactions', group: 'Transactions' });
   }
   if (prefix && matches.length) return matches;
-  const tools = ADMIN_TOOLS.filter(item => !item.download && matchesAdminTool(item, q))
+  const tools = available.filter(item => !item.download && matchesAdminTool(item, q))
     .map(item => ({ label: item.label, group: item.task, icon: item.icon, href: item.href }));
   const actions = savedSearches.filter(action => q.split(/\s+/).every(word => searchText(`${action.label} ${action.keywords}`).includes(word)))
     .map(action => ({ ...action, group: 'Accès direct', icon: action.href.includes('jobs') ? 'jobs' : 'moderation' }));

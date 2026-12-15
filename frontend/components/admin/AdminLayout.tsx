@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ADMIN_NAV_GROUPS } from '@/lib/admin/navigation';
+import { adminNavigation } from '@/lib/admin/navigation';
 import { AdminShell } from '@/components/admin/AdminShell';
 
 type AdminLayoutProps = {
@@ -8,7 +8,7 @@ type AdminLayoutProps = {
 
 export function AdminLayout({ children }: AdminLayoutProps) {
   return (
-    <AdminShell navGroups={ADMIN_NAV_GROUPS}>
+    <AdminShell navGroups={adminNavigation(process.env.TURNSTILE_DIAGNOSTICS_ENABLED === '1')}>
       {children}
     </AdminShell>
   );

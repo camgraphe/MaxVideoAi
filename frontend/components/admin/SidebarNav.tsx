@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Contrast, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from 'lucide-react';
-import { ADMIN_TOOLS, findAdminNavMatch, type AdminNavGroup, type AdminNavItem } from '@/lib/admin/navigation';
+import { ADMIN_ARCHIVE, findAdminNavMatch, type AdminNavGroup, type AdminNavItem } from '@/lib/admin/navigation';
 import { useAccessibleModal } from '@/components/ui/useAccessibleModal';
 import { AdminToolIcon } from './AdminToolIcon';
 import { updateAdminPreferences, useAdminPreferences } from './admin-preferences.client';
@@ -26,7 +26,8 @@ export function SidebarNav({ groups, mobileOpen, onMobileClose, onSearch }: Side
   const { theme, collapsed, pinned } = useAdminPreferences();
   const { dialogRef, onDialogKeyDown } = useAccessibleModal<HTMLElement>({ onClose: onMobileClose, enabled: mobileOpen });
   const match = findAdminNavMatch(usePathname(), groups);
-  const favorites = ADMIN_TOOLS.filter(item => pinned.includes(item.id));
+  const available = [...groups.flatMap(group => group.items), ADMIN_ARCHIVE];
+  const favorites = available.filter(item => pinned.includes(item.id));
   const owner = match?.item.parent ?? match?.item.id;
   const active = pinned.includes(match?.item.id ?? '') ? match?.item.id : match?.group.secondary || !owner ? 'settings' : owner;
   const render = (item: AdminNavItem) => (
@@ -60,7 +61,7 @@ export function SidebarNav({ groups, mobileOpen, onMobileClose, onSearch }: Side
           {group.items.filter(item => !item.parent).map(render)}
         </section>)}
         {favorites.length ? <section><h2>Favoris</h2>{favorites.map(render)}</section> : null}
-        <section className="ad-tools-link">{render(ADMIN_TOOLS.find(item => item.id === 'settings')!)}</section>
+        <section className="ad-tools-link">{render(available.find(item => item.id === 'settings')!)}</section>
       </nav>
       <div className="ad-rail-foot">
         <div className="ad-themes" role="group" aria-label="Apparence de l’admin">

@@ -1,45 +1,33 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { requireAdmin } from '@/server/admin';
 import { logAdminAction } from '@/server/admin-audit';
-import { getServiceNoticeSetting, setServiceNoticeSetting } from '@/server/app-settings';
+import { getAdminServiceNotice, setServiceNoticeSetting } from '@/server/app-settings';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   await requireAdmin(req);
-  const setting = await getServiceNoticeSetting();
-  return NextResponse.json(setting);
+  return NextResponse.json(await getAdminServiceNotice(), { headers: { 'Cache-Control': 'private, no-store' } });
+}
+
+function failure(error: string, status = 400) {
+  return NextResponse.json({ ok: false, error }, { status });
 }
 
 export async function PUT(req: NextRequest) {
   const adminUserId = await requireAdmin(req);
-  let body: unknown = null;
+  const body = await req.json().catch(() => null);
+  if (typeof body?.enabled !== 'boolean' || typeof body.message !== 'string'
+    || (body.revision != null && typeof body.revision !== 'string')) {
+    return failure('Vérifiez le message et son état avant d’enregistrer.');
+  }
+  const enabled = body.enabled;
+  const message = body.message.trim();
+  if (message.length > 500) return failure('Le message est limité à 500 caractères.');
+  if (enabled && !message) return failure('Saisissez un message avant de le publier.');
   try {
-    body = await req.json();
-  } catch {
-    body = null;
-  }
-  const payload = (body && typeof body === 'object' ? body : {}) as {
-    enabled?: unknown;
-    message?: unknown;
-  };
-  const enabled = payload.enabled === true;
-  const message = typeof payload.message === 'string' ? payload.message.trim() : '';
-  if (message.length > 500) {
-    return NextResponse.json({ ok: false, error: 'The message cannot exceed 500 characters.' }, { status: 400 });
-  }
-  if (enabled && !message) {
-    return NextResponse.json({ ok: false, error: 'A message is required to enable the service notice.' }, { status: 400 });
-  }
-  try {
-    await setServiceNoticeSetting(
-      {
-        enabled,
-        message,
-      },
-      adminUserId
-    );
+    const notice = await setServiceNoticeSetting({ enabled, message }, adminUserId, body.revision);
+    if (!notice) return failure('Le message a été modifié dans une autre fenêtre. Rechargez la version actuelle avant de continuer.', 409);
     await logAdminAction({
       adminId: adminUserId,
       action: 'SERVICE_NOTICE_UPDATE',
@@ -50,9 +38,9 @@ export async function PUT(req: NextRequest) {
         preview: message ? message.slice(0, 120) : null,
       },
     });
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, notice });
   } catch (error) {
     console.error('[admin/service-notice] failed to update', error);
-    return NextResponse.json({ ok: false, error: 'Could not update the service notice.' }, { status: 500 });
+    return failure('Enregistrement impossible. Le texte en cours est conservé.', 500);
   }
 }

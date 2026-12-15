@@ -84,12 +84,12 @@ test('retained tabs survive cutover and rollback, then recover by explicit reloa
   });
   const oldTab = await context.newPage();
   await oldTab.goto(origin);
-  await oldTab.getByLabel('Simulate an old tab (omit widget identifier)').check();
+  await oldTab.getByLabel('Simuler un ancien onglet sans identifiant de widget').check();
   assert.equal(requests.length, 0, 'opening the diagnostic must never submit automatically');
   async function validate(page: Page, fresh = false) {
-    await page.getByRole('button', { name: fresh ? 'New challenge' : 'Load challenge', exact: true }).click();
+    await page.getByRole('button', { name: fresh ? 'Nouvelle vérification' : 'Charger la vérification', exact: true }).click();
     const responsePromise = page.waitForResponse(response => response.url().endsWith('/api/admin/turnstile-diagnostic'));
-    await page.getByRole('button', { name: 'Validate', exact: true }).click();
+    await page.getByRole('button', { name: 'Valider', exact: true }).click();
     const response = await responsePromise;
     assert.equal(response.status(), 200, await response.text());
     await page.getByTestId('diagnostic-result').filter({ hasText: 'captcha_passed' }).waitFor();
@@ -104,18 +104,18 @@ test('retained tabs survive cutover and rollback, then recover by explicit reloa
   const newTab = await context.newPage();
   await newTab.goto(origin);
   assert.equal(await newTab.getByLabel('Widget', { exact: true }).inputValue(), 'public-B');
-  await newTab.getByLabel('Checkout mode').selectOption('express_checkout');
+  await newTab.getByLabel('Mode de paiement').selectOption('express_checkout');
   await validate(newTab);
   assert.equal(requests.at(-1)?.body?.captchaSiteKey, 'public-B');
-  await newTab.getByRole('button', { name: 'Replay last token' }).click();
+  await newTab.getByRole('button', { name: 'Rejouer le dernier test' }).click();
   await newTab.getByTestId('diagnostic-result').filter({ hasText: 'captcha_token_replayed' }).waitFor();
   process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = 'public-A';
   await validate(newTab, true);
   await validate(oldTab, true);
-  await newTab.getByRole('button', { name: 'New challenge', exact: true }).click();
-  await expect(newTab.getByRole('button', { name: 'Validate', exact: true })).toBeEnabled();
+  await newTab.getByRole('button', { name: 'Nouvelle vérification', exact: true }).click();
+  await expect(newTab.getByRole('button', { name: 'Valider', exact: true })).toBeEnabled();
   await newTab.evaluate(() => (window as unknown as { expireDiagnosticToken: () => void }).expireDiagnosticToken());
-  await expect(newTab.getByRole('button', { name: 'Validate', exact: true })).toBeDisabled();
+  await expect(newTab.getByRole('button', { name: 'Valider', exact: true })).toBeDisabled();
   assert.deepEqual(errors, []);
   assert.deepEqual(forbiddenRequests, []);
   assert.equal((await f.pg.pool.query('SELECT count(*)::int AS n FROM checkout_attempts WHERE captcha_passed')).rows[0].n, 5);
@@ -132,7 +132,7 @@ test('retained tabs survive cutover and rollback, then recover by explicit reloa
   const beforeRetirement = requests.length;
   await oldTab.evaluate(() => window.dispatchEvent(new Event('focus')));
   await oldTab.getByRole('button', { name: 'Reload page', exact: true }).waitFor({ timeout: 1500 });
-  assert.equal(await oldTab.getByRole('button', { name: 'Validate', exact: true }).isDisabled(), true);
+  assert.equal(await oldTab.getByRole('button', { name: 'Valider', exact: true }).isDisabled(), true);
   assert.equal(requests.length, beforeRetirement, 'detecting retirement must not submit any checkout or diagnostic');
   let reloads = 0;
   oldTab.on('request', request => { if (request.isNavigationRequest() && request.frame() === oldTab.mainFrame()) reloads++; });
@@ -153,9 +153,9 @@ test('retained tabs survive cutover and rollback, then recover by explicit reloa
   assert.equal(oldTab.url(), origin + '/?keep=1#billing-history-title');
   assert.equal(requests.length, beforeRetirement, 'a reload must not resume a payment or validation automatically');
   await validate(oldTab);
-  await oldTab.getByLabel('Checkout mode').selectOption('express_checkout');
+  await oldTab.getByLabel('Mode de paiement').selectOption('express_checkout');
   await validate(oldTab, true);
-  await oldTab.getByRole('button', { name: 'Replay last token' }).click();
+  await oldTab.getByRole('button', { name: 'Rejouer le dernier test' }).click();
   await oldTab.getByTestId('diagnostic-result').filter({ hasText: 'captcha_token_replayed' }).waitFor();
   assert.equal(reloads, 1, 'neither success nor replay may trigger another reload');
 
@@ -163,7 +163,7 @@ test('retained tabs survive cutover and rollback, then recover by explicit reloa
   const urlPinnedTab = await context.newPage();
   await urlPinnedTab.goto(origin + '/?keep=2&dpl=stale-deployment#billing-history-title');
   assert.equal(await urlPinnedTab.getByLabel('Widget', { exact: true }).inputValue(), 'public-A');
-  await urlPinnedTab.getByRole('button', { name: 'Load challenge', exact: true }).click();
+  await urlPinnedTab.getByRole('button', { name: 'Charger la vérification', exact: true }).click();
   await Promise.all([
     urlPinnedTab.waitForEvent('load'),
     urlPinnedTab.getByRole('button', { name: 'Reload page', exact: true }).click(),
@@ -174,12 +174,12 @@ test('retained tabs survive cutover and rollback, then recover by explicit reloa
 
   configurationUnavailable = true;
   const beforeUnavailable = requests.length;
-  await newTab.getByRole('button', { name: 'New challenge', exact: true }).click();
+  await newTab.getByRole('button', { name: 'Nouvelle vérification', exact: true }).click();
   await newTab.getByRole('button', { name: 'Retry verification', exact: true }).waitFor();
-  assert.equal(await newTab.getByRole('button', { name: 'Validate', exact: true }).isDisabled(), true);
+  assert.equal(await newTab.getByRole('button', { name: 'Valider', exact: true }).isDisabled(), true);
   configurationUnavailable = false;
   await newTab.getByRole('button', { name: 'Retry verification', exact: true }).click();
-  await expect(newTab.getByRole('button', { name: 'Validate', exact: true })).toBeEnabled();
+  await expect(newTab.getByRole('button', { name: 'Valider', exact: true })).toBeEnabled();
   assert.equal(requests.length, beforeUnavailable, 'retrying configuration must not submit a validation');
   assert.deepEqual(errors, []);
   assert.deepEqual(forbiddenRequests, []);

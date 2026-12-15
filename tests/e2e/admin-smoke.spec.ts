@@ -117,15 +117,30 @@ test.describe('admin smoke', () => {
   test('failed service notice disable keeps the edited notice visible', async ({ page }) => {
     test.skip(!process.env.DATABASE_URL, 'Service notice editing requires the database fixture');
     await openAdminRoute(page, '/admin/system');
-    const enabled = page.getByRole('checkbox', { name: 'Show the notice in the workspace' });
-    await enabled.check();
-    await page.route('**/api/admin/service-notice', async (route) => {
+    const editor = page.getByLabel('Texte du message');
+    const copy = 'Annonce de test affichée uniquement dans ce navigateur';
+    await editor.fill(copy);
+    let writes = 0;
+    await page.route('**/api/admin/service-notice', async route => {
       if (route.request().method() !== 'PUT') return route.continue();
-      await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Save failed' }) });
+      writes++;
+      const body = route.request().postDataJSON();
+      if (body.enabled) return route.fulfill({ json: { ok: true, notice: { ...body, revision: 'local' } } });
+      await route.fulfill({ status: 500, json: { error: 'Échec simulé' } });
     });
-    await page.getByRole('button', { name: 'Disable', exact: true }).click();
-    await expect(enabled).toBeChecked();
-    await expect(page.getByText('Save failed')).toBeVisible();
+    await page.getByRole('button', { name: /^Publier/ }).click();
+    await page.getByRole('button', { name: 'Confirmer', exact: true }).click();
+    await expect(page.getByText('Bannière en ligne', { exact: true })).toBeVisible();
+    await editor.fill(copy + ' modifiée');
+    await page.getByRole('button', { name: 'Retirer la bannière' }).click();
+    await page.getByRole('button', { name: 'Annuler', exact: true }).click();
+    expect(writes).toBe(1);
+    await page.getByRole('button', { name: 'Retirer la bannière' }).click();
+    await page.getByRole('button', { name: 'Confirmer', exact: true }).click();
+    await expect(page.getByText('Échec simulé')).toBeVisible();
+    await expect(page.getByText('Bannière en ligne', { exact: true })).toBeVisible();
+    await expect(editor).toHaveValue(copy + ' modifiée');
+    expect(writes).toBe(2);
   });
 
   test('admin home remains usable on mobile', async ({ page }) => {

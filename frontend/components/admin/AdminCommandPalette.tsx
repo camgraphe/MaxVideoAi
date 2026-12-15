@@ -4,15 +4,16 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, CornerDownLeft, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useAccessibleModal } from '@/components/ui/useAccessibleModal';
+import { ADMIN_ARCHIVE, type AdminNavGroup } from '@/lib/admin/navigation';
 import { adminCommands } from '@/lib/admin/commands';
 import { AdminToolIcon } from './AdminToolIcon';
 
-export function AdminCommandPalette({ onClose }: { onClose: () => void }) {
+export function AdminCommandPalette({ onClose, navGroups }: { onClose: () => void; navGroups: AdminNavGroup[] }) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   const { dialogRef, onDialogKeyDown } = useAccessibleModal({ onClose });
-  const commands = adminCommands(query);
+  const commands = adminCommands(query, [...navGroups.flatMap(group => group.items), ADMIN_ARCHIVE]);
   useEffect(() => { list.current?.children[active]?.scrollIntoView?.({ block: 'nearest' }); }, [active, query]);
   return <div className="ad-search-mask" onMouseDown={event => {
     if (event.target === event.currentTarget) onClose();

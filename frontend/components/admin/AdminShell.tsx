@@ -39,7 +39,7 @@ export function AdminShell({ navGroups, children }: AdminShellProps) {
     theme={preferences.theme} collapsed={preferences.collapsed} density={preferences.density}
     sidebar={<SidebarNav groups={navGroups} mobileOpen={panel === 'navigation'} onMobileClose={close} onSearch={search}/>}
     topbar={<AdminTopbar navGroups={navGroups} onMenuOpen={() => setPanel('navigation')} onSearch={search}/>}
-    overlay={panel === 'search' ? <AdminCommandPalette onClose={close}/> : null}>
+    overlay={panel === 'search' ? <AdminCommandPalette navGroups={navGroups} onClose={close}/> : null}>
     {children}
   </AdminFrame>;
 }
