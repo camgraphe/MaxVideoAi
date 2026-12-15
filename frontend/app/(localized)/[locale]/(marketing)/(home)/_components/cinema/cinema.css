@@ -190,6 +190,8 @@
     min-height: 0; background: var(--night);
   }
   .mv-hero .mv-intro {
+    /* Keep text above inline video while taps on the image still reach Play. */
+    z-index: 2; pointer-events: none;
     display: flex; flex-direction: column; align-items: flex-start;
     width: auto; margin: 0 var(--side) 0 var(--copy-inset); min-height: var(--intro-height);
     padding-block: clamp(10px, 3.42vw, 15px) clamp(18px, 5.75vw, 26px);
@@ -212,7 +214,7 @@
   .mv-hero h1:lang(fr) + p { max-width: min(53vw, 19em); font-size: clamp(12.8px, 3.46vw, 15px) }
   .mv-hero .mv-actions { margin-top: auto; padding-top: 12px; gap: 8px clamp(15px, 5vw, 24px) }
   .mv-hero .mv-action {
-    position: relative; z-index: 1; min-height: 44px; padding: 8px 14px; gap: 7px;
+    pointer-events: auto; min-height: 44px; padding: 8px 14px; gap: 7px;
     font-size: clamp(12.5px, 3.45vw, 15px); line-height: 1.22; font-weight: 625; letter-spacing: -.02em; text-shadow: none;
   }
   .mv-hero .mv-light { background-clip: padding-box; border-block: 2px solid transparent; border-radius: 7px / 9px }
@@ -223,18 +225,18 @@
   .mv-hero .mv-ghost:is(:focus-visible, :hover) { text-decoration-color: currentColor }
 
   /* Sunny Side Up framing follows the real chapter cuts, never a second timer. */
-  .mv-film { height: var(--film-height); background: var(--night) }
+  .mv-film { z-index: 0; height: var(--film-height); background: var(--night) }
   .mv-hero:has(.mv-reel button:nth-child(2)[aria-pressed=true]) { --film-focus: 31% }
   .mv-hero:has(.mv-reel button:nth-child(3)[aria-pressed=true]) { --film-focus: 46% }
   .mv-hero:has(.mv-reel button:nth-child(4)[aria-pressed=true]) { --film-focus: 48% }
   .mv-hero:has(.mv-reel button:nth-child(5)[aria-pressed=true]) { --film-focus: 74% }
   .mv-film :is(img, canvas, video) { object-position: var(--film-focus, 67%) center }
   .mv-film::after {
-    background: linear-gradient(180deg, #061321b3, #06132152 16%, transparent 35% 53%, #0510206b 68%, #06111fc2 80%, var(--night)),
-      linear-gradient(95deg, #05111ed6, #07111d9e 38%, #07111d75 51%, transparent 76%);
+    background: linear-gradient(180deg, #061321b3, #0613218c 19%, transparent 38% 53%, #0510206b 68%, #06111fc2 80%, var(--night)),
+      linear-gradient(95deg, #05111ed6, #07111da8 38%, #07111d99 51%, transparent 76%);
   }
   .mv-shelf {
-    width: calc(100% - 2 * var(--side)); padding: 0 0 14px; border: 0; column-gap: 5px;
+    z-index: 1; width: calc(100% - 2 * var(--side)); padding: 0 0 14px; border: 0; column-gap: 5px;
     grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'models models' 'player catalog' 'quote quote';
     grid-template-rows: minmax(45px, auto) minmax(44px, auto) auto;
   }
@@ -243,7 +245,10 @@
   .mv-film-actions svg { width: 22px; height: 22px; padding: 5px }
   .mv-film-actions button, .mv-film-actions a, .mv-more { gap: 4px; min-height: 44px }
   .mv-film-actions a { letter-spacing: -.018em }
-  .mv-film-actions button:first-child { min-width: auto }
+  /* Reserve the localized Play label so autoplay does not move the watch link. */
+  .mv-film-actions button:first-child { display: inline-grid; min-width: auto; text-align: left }
+  .mv-film-actions button span, .mv-film-actions button::after { grid-area: 1 / 2 }
+  .mv-film-actions button::after { content: attr(data-play-label); visibility: hidden }
   /* Extend the existing play/pause target over the image, behind both CTA links. */
   .mv-film-actions button::before { content: ''; position: absolute; inset: 64px 0 auto; height: var(--intro-height) }
   .mv-more { grid-area: catalog; justify-self: end }

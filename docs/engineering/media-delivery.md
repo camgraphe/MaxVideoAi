@@ -391,9 +391,20 @@ Automatic hero transitions retain the previous decoded frame on a local canvas (
 `ended` event and wraps after the last playable item. Do not add native `loop` or a
 timer: the selected model, price and links must follow the playing source. Automatic
 transitions preserve the sound preference, respect user pause and visibility, and
-load only the next selected source through the shared playback policy. Initial
-mobile/reduced-motion/data-saving playback remains manual; desktop initial playback
-retains visible idle scheduling. Late end events from replaced videos are ignored.
+load only the next selected source through the shared playback policy. Late end
+events from replaced videos are ignored. Desktop starts at visible idle. The
+classic `HeroVideoShowcase` still requires a tap on mobile.
+
+The cinema homepage `HeroPlayer` opts into muted, inline mobile autoplay for its
+single film. Request the mobile MP4 only after window load (or an already complete
+document), a settled critical poster, and a visible player and tab. A tap may start
+earlier. Stream the film and keep the poster until the first `playing` event.
+Reduced motion and Save-Data keep the manual start. A denied
+play request leaves the poster and Play button available until a tap. Reuse the
+same video in the tap handler. Keep the hero text and both action links above the
+film through playback, chapter changes and pause. The remaining image area is
+part of the existing play/pause button. Cover these paths in
+`tests/home-cinema-chapters.test.ts` and `tests/home-cinema-interactions.test.ts`.
 
 The critical homepage poster's authored identity and geometry stay in
 `home-lcp-image.ts`. `pnpm --prefix frontend media:home-posters:prepare` copies those
@@ -965,6 +976,17 @@ pnpm --prefix frontend run media:public-renditions:check
 ```
 
 Run the lifecycle in order: `prepare`, content review, `publish`, `check --http`, then `activate`. Preparation and publishing process at most five authored assets by default and twenty when explicitly raised. The implementation accepts one square-pixel, unrotated SDR H.264/yuv420p video stream up to 16,384×16,384 and 60 seconds, at constant 24, 25 or 30 fps, with zero or one AAC audio stream. Frame evidence is bounded to 2–3,600 frames. Desktop output is bounded to 1920×1080 at CRF 20; mobile to 1280×720 at CRF 22. Outputs must avoid upscale, preserve aspect ratio, complete frame timeline and cadence, video timing, and AAC packet payload/timing, decode successfully, use faststart, and save at least 15% of original bytes.
+
+A source can opt into `public-reel-v1` on mobile via `mobileReelFrames` in
+`public-video-sources.json`. List the zero-based chapter starts, including zero.
+The profile inherits the mobile H.264, CRF, GOP, faststart and AAC settings with a
+960 × 540 ceiling, 1,100 kb/s video cap and 1,100 kbit buffer. FFmpeg forces an
+additional keyframe at each cut. Preparation and publication measure the sync
+frames again, and the offline check compares them with the authored cuts.
+The manifest and projection retain their base `public-demo-v1` format. Each
+derivative's own version determines its immutable path. The current mobile
+file stays active during preparation and HTTP checks. Desktop, other films,
+watch pages, structured data and sitemaps keep their existing sources.
 
 The command checks FFmpeg scale-filter support before using an encoder. Some platform binaries from `@ffmpeg-installer/ffmpeg` are too old for `force_divisible_by`; if the bundled binary is incompatible, the command tries `ffmpeg` on PATH. Install a current FFmpeg with libx264, or explicitly select it with `PUBLIC_VIDEO_FFMPEG_PATH`. An incompatible explicit choice fails instead of silently selecting another binary. Quality CI installs and selects the system FFmpeg for the real encoding fixture. This selection belongs in `frontend/scripts/_lib/public-video-ffmpeg.ts`; it does not change the authored profile settings or already published media, and does not alter server-side generation/thumbnail binaries.
 

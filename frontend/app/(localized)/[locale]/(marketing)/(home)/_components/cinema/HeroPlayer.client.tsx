@@ -13,7 +13,7 @@ import type { Film } from './reel';
 export function HeroPlayer({ films, quotes, copy }: {
   films: Film[]; quotes: ReactNode[]; copy: ReturnType<typeof heroCopy>;
 }) {
-  const player = useHeroVideoPlayback([films[0]]);
+  const player = useHeroVideoPlayback([films[0]], { mobileAutoplay: true });
   const { selected: opening, playbackAttempt, isPlaying, status } = player;
   const { selectedIndex, progress, selectAndPlay, mediaHandlers } = useReelChapters(films, player);
   const film = films[selectedIndex];
@@ -46,9 +46,10 @@ export function HeroPlayer({ films, quotes, copy }: {
       </div>
       <div className="mv-shelf" id="model-brands">
         <div className="mv-film-actions">
-          <button type="button" aria-controls="home-cinema-film" onClick={player.handlePlayToggle} aria-busy={status === 'loading'}>
+          <button type="button" aria-controls="home-cinema-film" data-play-label={copy.play}
+            onClick={player.handlePlayToggle} aria-busy={status === 'loading'}>
             <Icon aria-hidden size={24} fill="currentColor" />
-            {isPlaying ? copy.pause : status === 'error' ? copy.retry : copy.play}
+            <span>{isPlaying ? copy.pause : status === 'error' ? copy.retry : copy.play}</span>
           </button>
           <a href={film.watch}>{copy.watch} {film.title} · {film.duration}s <span aria-hidden>↗</span></a>
         </div>

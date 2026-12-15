@@ -41,6 +41,15 @@ test('real CFR H264/AAC fixture preserves frame and AAC packet timelines through
     assert.equal(outputProbe.cadence.timestampsSha256, sourceProbe.cadence.timestampsSha256);
     assert.equal(outputProbe.audio?.packetPayloadSha256, sourceProbe.audio?.packetPayloadSha256);
     assert.doesNotThrow(() => validatePreparedRendition({ sourceBytes, outputBytes, sourceProbe, outputProbe }, 'desktop'));
+
+    const chapters = [0, 9, 17];
+    const reelPath = path.join(directory, 'mobile.mp4');
+    await encodePublicVideoRendition(sourcePath, reelPath, sourceProbe, 'mobile', chapters);
+    const reel = await probeMediaFile(reelPath, true);
+    assert.deepEqual(reel.cadence.keyframes, chapters);
+    const measured = { sourceBytes, outputBytes: (await stat(reelPath)).size, sourceProbe, outputProbe: reel };
+    validatePreparedRendition(measured, 'mobile', chapters);
+    assert.throws(() => validatePreparedRendition(measured, 'mobile', [0, 8]), /keyframe/);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

@@ -153,7 +153,7 @@ test('model-directory capture provenance describes only the visible public hero'
   assert.match(record.reviewTrigger, /hero.*actions.*pricing.*specification cues.*artwork/i);
 });
 
-test('gallery capture provenance matches the November four-card opening', () => {
+test('gallery capture provenance matches the December four-card opening', () => {
   const record = manifest.assets.find((asset) => asset.id === 'maxvideoai-examples-gallery-live');
   assert.ok(record);
   for (const text of [record.claim, record.alt, record.reviewTrigger]) {
@@ -161,11 +161,11 @@ test('gallery capture provenance matches the November four-card opening', () => 
   }
   for (const text of [record.claim, record.alt]) {
     assert.match(text, /MaxVideoAI examples gallery.*brand filters.*four opening/i);
-    assert.match(text, /Wan.*Seedance.*Kling/i);
+    assert.match(text, /Wan 3 Prime.*HappyWan/i);
     assert.doesNotMatch(text, /FLUX 3/i);
     assert.doesNotMatch(text, /cinematic Paris|animated runner previews|partial model labels/i);
   }
-  assert.match(record.claim, /Wan 3 Prime.*Seedance 2\.0 Fast.*Kling 4\.0/i);
+  assert.match(record.claim, /Wan 3 Prime.*three HappyWan/i);
   assert.match(record.claim, /prompt excerpts and current.price cues/i);
   assert.match(record.reviewTrigger, /gallery hero.*filters.*previews.*model labels/i);
 });
@@ -176,7 +176,8 @@ test('pricing capture provenance separates video prices from other-category navi
   for (const text of [record.claim, record.alt]) {
     assert.doesNotMatch(text, /prices across video, image, audio, and tools/i);
   }
-  assert.match(record.claim, /three.*video starting points at \$0\.39, \$1\.10 and \$1\.64/i);
+  assert.match(record.claim, /three.*video starting points at \$0\.39, \$1\.10 and \$1\.28/i);
+  assert.match(record.claim, /FLUX 3 Draft.*Kling 3 Standard.*MAGI-2/i);
   assert.match(record.claim, /Image, Audio and Tools & Upscale navigation/i);
   assert.match(record.claim, /dated preset display prices.*exact live request quote remains authoritative/i);
   assert.match(record.alt, /video, image, audio and tools navigation/i);

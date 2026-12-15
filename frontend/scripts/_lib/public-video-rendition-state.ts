@@ -3,6 +3,7 @@ import {
   assertAllowedPublicMp4Url,
   assertProbeShape,
   assertSha256,
+  MOBILE_REEL_PROFILE_VERSION,
   PUBLIC_VIDEO_PROFILE_VERSION,
   validatePreparedRendition,
   validatePublicVideoSources,
@@ -15,17 +16,23 @@ function validateRendition(
   manifestEntry: PublishedManifest['entries'][number],
   profile: PublicVideoRenditionProfile,
   state: 'active' | 'pending',
-  derivativeUrls: Set<string>
+  derivativeUrls: Set<string>,
+  source: PublicVideoSource
 ): void {
   const rendition = state === 'active' ? manifestEntry.renditions[profile] : manifestEntry.pendingRenditions[profile];
   if (!rendition) return;
-  if (rendition.profileVersion !== PUBLIC_VIDEO_PROFILE_VERSION) throw new Error(`Stale profile version for ${manifestEntry.assetId}`);
+  // A v1 mobile file stays active until its replacement passes the HTTP checks.
+  const chapters = profile === 'mobile' && rendition.profileVersion === MOBILE_REEL_PROFILE_VERSION
+    ? source.mobileReelFrames : undefined;
+  if (!chapters && rendition.profileVersion !== PUBLIC_VIDEO_PROFILE_VERSION) {
+    throw new Error(`Stale profile version for ${manifestEntry.assetId}`);
+  }
   assertAllowedPublicMp4Url(rendition.url);
   if (new URL(rendition.url).origin !== 'https://media.maxvideoai.com') throw new Error('Derivative must use the public media origin');
   if (derivativeUrls.has(rendition.url)) throw new Error(`Duplicate or conflicting derivative URL: ${rendition.url}`);
   derivativeUrls.add(rendition.url);
   assertSha256(rendition.sha256, 'Rendition hash');
-  const expectedKey = `marketing/video-renditions/${manifestEntry.original.sha256}/${PUBLIC_VIDEO_PROFILE_VERSION}/${profile}/${rendition.sha256}.mp4`;
+  const expectedKey = `marketing/video-renditions/${manifestEntry.original.sha256}/${rendition.profileVersion}/${profile}/${rendition.sha256}.mp4`;
   if (rendition.storageKey !== expectedKey || rendition.url !== `https://media.maxvideoai.com/${expectedKey}`) {
     throw new Error('Rendition identity conflicts with immutable storage key');
   }
@@ -35,7 +42,7 @@ function validateRendition(
     outputBytes: rendition.bytes,
     sourceProbe: manifestEntry.original.probe,
     outputProbe: rendition.probe,
-  }, profile);
+  }, profile, chapters);
   if (!rendition.visualReview?.evidence.trim() || !Number.isFinite(Date.parse(rendition.visualReview.reviewedAt))) {
     throw new Error('Published rendition requires valid visual review evidence');
   }
@@ -74,8 +81,8 @@ export function validatePublishedManifestState(manifest: PublishedManifest, sour
       throw new Error('Published entry is missing active, pending, omission, or failure state');
     }
     for (const profile of ['desktop', 'mobile'] as const) {
-      validateRendition(entry, profile, 'active', derivativeUrls);
-      validateRendition(entry, profile, 'pending', derivativeUrls);
+      validateRendition(entry, profile, 'active', derivativeUrls, source);
+      validateRendition(entry, profile, 'pending', derivativeUrls, source);
     }
     const omitted = new Set<PublicVideoRenditionProfile>();
     for (const omission of entry.omissions) {
