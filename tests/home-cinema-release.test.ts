@@ -105,7 +105,7 @@ test('cinema uses the public tariff owner, shared reveal and media controls, plu
   assert.match(read('pricing.ts'),/createScopedPublicModelQuoter/);
   assert.match(read('pricing.ts'),/price.status === 'exact'/);
   const player = read('HeroPlayer.client.tsx');
-  assert.match(player, /useHeroVideoPlayback\(\[films\[0\]\]\)/);
+  assert.match(player, /useHeroVideoPlayback\(\[films\[0\]\], \{ mobileAutoplay: true \}\)/);
   assert.match(player, /<Image src=\{item.icon\}[^>]*loading="lazy"[^>]*fetchPriority="low"/);
   assert.match(read('ScenePlayer.client.tsx'),/preload="none"/);
   assert.doesNotMatch(read('StudioDemo.client.tsx'),/\bfetch\(|\/api\/|31 s|job_/);

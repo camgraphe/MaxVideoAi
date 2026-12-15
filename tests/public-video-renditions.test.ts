@@ -116,6 +116,39 @@ test('CLI defaults to offline check and rejects mutation flags before I/O', () =
   assert.throws(() => parsePublicVideoRenditionOptions(['prepare', 'publish', '--work-dir=/tmp/x']), /one mode/);
 });
 
+test('the mobile reel profile caps the video rate and indexes the authored chapter starts only on opt-in', () => {
+  const chapters = [0, 23, 71, 216];
+  const encode = (frames?: number[]) => buildFfmpegArguments('in', 'out', sourceProbe, 'mobile', frames);
+  const flags = encode(chapters);
+  assert.match(flags.join(' '), /min\(960,iw\).*min\(540,ih\)/);
+  assert.equal(flags[flags.indexOf('-maxrate') + 1], '1100k');
+  assert.equal(flags[flags.indexOf('-bufsize') + 1], '1100k');
+  assert.equal(flags[flags.indexOf('-force_key_frames') + 1], 'expr:eq(n,23)+eq(n,71)+eq(n,216)');
+  assert.ok(flags.includes('+faststart'));
+  assert.ok(!encode().includes('-maxrate') && !encode().includes('-force_key_frames'));
+  for (const bad of [[], [3, 5], [0, 2, 2], [0, 2, 1], [0, 1.5], [0, 240]]) {
+    assert.throws(() => encode(bad), /chapter frames/);
+  }
+  assert.throws(() => buildFfmpegArguments('in', 'out', sourceProbe, 'desktop', chapters), /mobile only/);
+});
+
+test('reel activation binds the versioned URL and measured keyframes to the authored mobile source', () => {
+  const frames = [0, 10, 23];
+  const source = { assetId: 'asset-a', role: 'public-demo' as const, url: SOURCE_URL, sha256: SOURCE_SHA };
+  const assets = [{ ...source, mobileReelFrames: frames }];
+  const active = manifestWith({ activatedAt: '2026-09-05T11:00:00.000Z' });
+  validatePublishedManifest(active, assets);
+  const mobile = active.entries[0]!.renditions.mobile!;
+  mobile.profileVersion = 'public-reel-v1';
+  mobile.probe = { ...outputProbe, width: 960, height: 540, cadence: { ...outputProbe.cadence, keyframes: frames } };
+  assert.throws(() => validatePublishedManifest(active, assets), /immutable storage key/);
+  mobile.storageKey = mobile.storageKey.replace('public-demo-v1', mobile.profileVersion);
+  mobile.url = mobile.url.replace('public-demo-v1', mobile.profileVersion);
+  validatePublishedManifest(active, assets);
+  assert.throws(() => validatePublishedManifest(active, [source]), /profile version/);
+  assert.throws(() => validatePublishedManifest(active, [{ ...source, mobileReelFrames: [0, 11] }]), /keyframe/);
+});
+
 test('prepare summary distinguishes accepted, omitted, and retryable failed profiles', () => {
   const checkpoint = {
     renditions: { mobile: {} }, omissions: [{ profile: 'desktop', reason: 'insufficient savings' }],

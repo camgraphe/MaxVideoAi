@@ -1,6 +1,13 @@
 {
   "schemaVersion": 1,
   "version": "public-demo-v1",
+  "mobileReel": {
+    "version": "public-reel-v1",
+    "maxWidth": 960,
+    "maxHeight": 540,
+    "maxRateKbps": 1100,
+    "bufferKbits": 1100
+  },
   "profiles": {
     "desktop": {
       "videoCodec": "libx264",

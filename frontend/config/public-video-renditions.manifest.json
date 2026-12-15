@@ -4457,24 +4457,24 @@
             "evidence": "Sunny Side Up. Compared five cuts and day-to-night loop against approved edit, checked all 1179 frames per timeline, 49.125s stereo AAC packet digest and timing match."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-14T21:41:53.206Z",
+            "checkedAt": "2026-12-15T20:48:40.177Z",
             "contentType": "video/mp4",
             "bytes": 40292796,
             "rangeStart": 0,
             "rangeEnd": 31,
             "totalBytes": 40292796
           },
-          "activatedAt": "2026-12-14T21:41:52.932Z"
+          "activatedAt": "2026-12-15T20:48:39.286Z"
         },
         "mobile": {
-          "profileVersion": "public-demo-v1",
-          "url": "https://media.maxvideoai.com/marketing/video-renditions/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286/public-demo-v1/mobile/ab8854d680cb8526115a3041180c762059b73a3f564ca2e257d2d27ebfa10481.mp4",
-          "storageKey": "marketing/video-renditions/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286/public-demo-v1/mobile/ab8854d680cb8526115a3041180c762059b73a3f564ca2e257d2d27ebfa10481.mp4",
-          "sha256": "ab8854d680cb8526115a3041180c762059b73a3f564ca2e257d2d27ebfa10481",
-          "bytes": 16006808,
+          "profileVersion": "public-reel-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286/public-reel-v1/mobile/3ceb68cf86fa79fb9352fa362ba89eb64dee3a2f22466a6aa12f8bbe4a8b41e3.mp4",
+          "storageKey": "marketing/video-renditions/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286/public-reel-v1/mobile/3ceb68cf86fa79fb9352fa362ba89eb64dee3a2f22466a6aa12f8bbe4a8b41e3.mp4",
+          "sha256": "3ceb68cf86fa79fb9352fa362ba89eb64dee3a2f22466a6aa12f8bbe4a8b41e3",
+          "bytes": 7782937,
           "probe": {
-            "width": 1280,
-            "height": 720,
+            "width": 960,
+            "height": 540,
             "durationSeconds": 49.125,
             "containerDurationSeconds": 49.125,
             "videoStartSeconds": 0,
@@ -4482,6 +4482,35 @@
             "cadence": {
               "kind": "cfr",
               "frameCount": 1179,
+              "keyframes": [
+                0,
+                48,
+                96,
+                144,
+                192,
+                240,
+                253,
+                301,
+                349,
+                397,
+                445,
+                453,
+                501,
+                549,
+                572,
+                620,
+                668,
+                716,
+                764,
+                812,
+                855,
+                903,
+                951,
+                999,
+                1047,
+                1095,
+                1143
+              ],
               "firstTimestampSeconds": 0,
               "lastTimestampSeconds": 49.083333,
               "minDeltaSeconds": 0.041665999999999315,
@@ -4512,18 +4541,18 @@
             "decodeOk": true
           },
           "visualReview": {
-            "reviewedAt": "2026-12-14T21:40:52.363Z",
-            "evidence": "Sunny Side Up. Compared five cuts and day-to-night loop against approved edit, checked all 1179 frames per timeline, 49.125s stereo AAC packet digest and timing match."
+            "reviewedAt": "2026-12-15T20:47:53.992Z",
+            "evidence": "Sunny Side Up mobile. Compared the five chapter cuts and loop endpoints with the master, reviewed motion under rain and water, and checked the soundtrack. All 1179 timestamps and AAC payloads match. Keyframes at 0, 253, 453, 572, 855. Mean VMAF 88.02 at 720p."
           },
           "httpCheck": {
-            "checkedAt": "2026-12-14T21:41:53.326Z",
+            "checkedAt": "2026-12-15T20:48:40.319Z",
             "contentType": "video/mp4",
-            "bytes": 16006808,
+            "bytes": 7782937,
             "rangeStart": 0,
             "rangeEnd": 31,
-            "totalBytes": 16006808
+            "totalBytes": 7782937
           },
-          "activatedAt": "2026-12-14T21:41:52.932Z"
+          "activatedAt": "2026-12-15T20:48:39.286Z"
         }
       },
       "pendingRenditions": {},

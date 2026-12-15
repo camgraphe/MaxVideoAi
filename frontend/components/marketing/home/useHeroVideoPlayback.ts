@@ -11,7 +11,10 @@ type PlaybackItem = {
   videoSrc?: string | null;
 };
 
-export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
+export function useHeroVideoPlayback<T extends PlaybackItem>(
+  items: T[],
+  { mobileAutoplay = false }: { mobileAutoplay?: boolean } = {},
+) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [status, setStatus] = useState<PlaybackStatus>('idle');
   const [hasUserPaused, setHasUserPaused] = useState(false);
@@ -19,7 +22,7 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
   const [currentTime, setCurrentTime] = useState(0);
   const [progress, setProgress] = useState(0);
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
-  const [canAutoplay, setCanAutoplay] = useState(false);
+  const [autoplay, setAutoplay] = useState<'manual' | 'idle' | 'visible'>('manual');
   const [isPlayerVisible, setIsPlayerVisible] = useState(false);
   const [isDocumentVisible, setIsDocumentVisible] = useState(true);
   const [isFrameReady, setIsFrameReady] = useState(false);
@@ -34,12 +37,13 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
   const playAttemptRef = useRef(0);
   const userPausedRef = useRef(false);
   const pendingManualPlayRef = useRef(false);
+  const needsGestureRef = useRef(false);
   const playerVisibleRef = useRef(false);
   const documentVisibleRef = useRef(true);
   const lastEndedVideoRef = useRef<HTMLVideoElement | null>(null);
   const selected = items[selectedIndex] ?? items[0];
   const {
-    attempt, begin, fail, setContext,
+    attempt, begin, fail, setContext, restartMeasurement,
     measureNode, measurePlaying, measureWaiting, measurePause,
   } = usePublicVideoPlayback('home');
   const playbackAttempt = attempt?.rendition.originalSrc === selected?.videoSrc
@@ -72,12 +76,19 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
         videoRef.current === video &&
         !(error instanceof DOMException && error.name === 'AbortError')
       ) {
-        setStatus('error');
         setHasTransitionFrame(false);
         setIsFrameReady(false);
+        if (mobileAutoplay && error instanceof DOMException && error.name === 'NotAllowedError') {
+          // A playback policy rejection can be cleared by a tap on the same video.
+          needsGestureRef.current = true;
+          setContext({ intended: false });
+          setStatus('paused');
+          return;
+        }
+        setStatus('error');
       }
     });
-  }, [measureNode, setContext]);
+  }, [measureNode, mobileAutoplay, setContext]);
 
   const pauseForEnvironment = useCallback(() => {
     playAttemptRef.current += 1;
@@ -90,7 +101,9 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
     const desktopQuery = window.matchMedia('(min-width: 768px)');
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const updatePolicy = () => {
-      setCanAutoplay(desktopQuery.matches && !motionQuery.matches && !connection?.saveData);
+      if (motionQuery.matches || connection?.saveData) setAutoplay('manual');
+      else if (desktopQuery.matches) setAutoplay('idle');
+      else setAutoplay(mobileAutoplay ? 'visible' : 'manual');
     };
     updatePolicy();
     desktopQuery.addEventListener('change', updatePolicy);
@@ -99,7 +112,7 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
       desktopQuery.removeEventListener('change', updatePolicy);
       motionQuery.removeEventListener('change', updatePolicy);
     };
-  }, []);
+  }, [mobileAutoplay]);
 
   useEffect(() => {
     const player = playerRef.current;
@@ -130,16 +143,37 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
 
   useEffect(() => {
     cancelScheduledLoad();
-    if (shouldLoadVideo || !selected?.videoSrc || !canAutoplay || !isPlayerVisible || !isDocumentVisible) return;
+    if (shouldLoadVideo || !selected?.videoSrc || autoplay === 'manual' || !isPlayerVisible || !isDocumentVisible) return;
     const generation = generationRef.current;
     const loadPreview = () => {
       idleHandleRef.current = null;
-      if (generationRef.current !== generation) return;
+      if (generationRef.current !== generation || !playerVisibleRef.current || !documentVisibleRef.current) return;
+      if (autoplay === 'visible') {
+        // A scroll can precede window.load in the same frame as the observer's next update.
+        const rect = playerRef.current?.getBoundingClientRect();
+        if (!rect || rect.bottom <= 0 || rect.top >= window.innerHeight || rect.right <= 0 || rect.left >= window.innerWidth) return;
+      }
       begin(selected.videoSrc!, 'automatic');
       setContext({ intended: true });
       setShouldLoadVideo(true);
       setStatus('loading');
     };
+    if (autoplay === 'visible') {
+      // Defer even the MP4 request until the page and the responsive poster have settled.
+      const poster = playerRef.current?.querySelector<HTMLImageElement>('picture img');
+      const onPageLoad = () => {
+        if (!poster || poster.complete) return loadPreview();
+        poster.addEventListener('load', loadPreview);
+        poster.addEventListener('error', loadPreview);
+      };
+      if (document.readyState === 'complete') onPageLoad();
+      else window.addEventListener('load', onPageLoad, { once: true });
+      return () => {
+        window.removeEventListener('load', onPageLoad);
+        poster?.removeEventListener('load', loadPreview);
+        poster?.removeEventListener('error', loadPreview);
+      };
+    }
     if (typeof window.requestIdleCallback === 'function') {
       idleUsesRequestRef.current = true;
       idleHandleRef.current = window.requestIdleCallback(loadPreview, { timeout: 1800 });
@@ -148,7 +182,7 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
       idleHandleRef.current = window.setTimeout(loadPreview, 1200);
     }
     return cancelScheduledLoad;
-  }, [begin, canAutoplay, cancelScheduledLoad, isDocumentVisible, isPlayerVisible, selected?.id, selected?.videoSrc, setContext, shouldLoadVideo]);
+  }, [autoplay, begin, cancelScheduledLoad, isDocumentVisible, isPlayerVisible, selected?.id, selected?.videoSrc, setContext, shouldLoadVideo]);
 
   useEffect(() => {
     if (!shouldLoadVideo || !selected?.videoSrc) return;
@@ -158,7 +192,7 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
       playCurrent();
       return;
     }
-    if (!isPlayerVisible || userPausedRef.current) return;
+    if (!isPlayerVisible || userPausedRef.current || needsGestureRef.current) return;
     playCurrent();
   }, [isDocumentVisible, isPlayerVisible, manualPlayRequest, playbackAttempt?.id, playCurrent, selected?.id, selected?.videoSrc, shouldLoadVideo]);
 
@@ -176,6 +210,7 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
     cancelScheduledLoad();
     videoRef.current?.pause();
     userPausedRef.current = false;
+    needsGestureRef.current = false;
     pendingManualPlayRef.current = trigger === 'user';
     begin(videoSrc, trigger, { force: true });
     setContext({ intended: true });
@@ -214,9 +249,16 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
     }
     userPausedRef.current = false;
     setContext({ intended: true });
-    pendingManualPlayRef.current = true;
     setHasUserPaused(false);
+    if (needsGestureRef.current && status !== 'error' && document.visibilityState !== 'hidden') {
+      needsGestureRef.current = false;
+      restartMeasurement('user');
+      playCurrent();
+      return;
+    }
+    pendingManualPlayRef.current = true;
     if (status === 'error') {
+      needsGestureRef.current = false;
       begin(selected.videoSrc, 'user', { force: true });
       setIsFrameReady(false);
       setStatus('loading');
@@ -250,7 +292,7 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
     progress,
     shouldLoadVideo,
     playbackAttempt,
-    canAutoplay,
+    canAutoplay: autoplay !== 'manual',
     isFrameReady,
     playerRef,
     videoRef,
@@ -260,7 +302,7 @@ export function useHeroVideoPlayback<T extends PlaybackItem>(items: T[]) {
     mediaHandlers: {
       onLoadedData(event: SyntheticEvent<HTMLVideoElement>) {
         if (!isCurrentVideo(event)) return;
-        if (!hasTransitionFrame) setIsFrameReady(true);
+        if (autoplay !== 'visible' && !hasTransitionFrame && !needsGestureRef.current) setIsFrameReady(true);
       },
       onPlaying(event: SyntheticEvent<HTMLVideoElement>) {
         if (!isCurrentVideo(event)) return;

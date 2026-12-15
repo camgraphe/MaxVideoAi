@@ -154,7 +154,8 @@ test('the mobile film sits behind the full hero copy without swallowing the acti
     import { renderToStaticMarkup } from 'react-dom/server';
     import { CinemaHero } from './${home}/CinemaHero';
     const pending = new Promise(() => {});
-    window.showPoster = locale => {
+    window.showHero = (locale, playing) => {
+      window.playing = playing;
       document.documentElement.lang = locale;
       document.querySelector('main').innerHTML = renderToStaticMarkup(
         <CinemaHero locale={locale} preview={null} prices={() => pending} />
@@ -163,7 +164,10 @@ test('the mobile film sits behind the full hero copy without swallowing the acti
   `, {
     ...clientStubs,
     '@/components/marketing/home/useHeroVideoPlayback':
-      'export const useHeroVideoPlayback = films => ({ selected: films[0] });',
+      `export const useHeroVideoPlayback = films => ({
+        selected: films[0], isPlaying: window.playing, isFrameReady: window.playing,
+        shouldLoadVideo: window.playing, playbackAttempt: window.playing && { id: 1, rendition: { src: '/mobile.mp4' } },
+      });`,
   });
   const browser = await chromium.launch();
   t.after(() => browser.close());
@@ -178,7 +182,13 @@ test('the mobile film sits behind the full hero copy without swallowing the acti
     await page.setViewportSize({ width, height: 844 });
     for (const language of ['en', 'fr', 'es']) {
       const layout = await page.evaluate(locale => {
-        (window as any).showPoster(locale);
+        (window as any).showHero(locale, false);
+        const initialVideo = !!document.querySelector('.mv-film video');
+        const text = document.querySelector<HTMLElement>('.mv-intro')!.innerText;
+        const left = document.querySelector('.mv-film-actions a')!.getBoundingClientRect().x;
+        (window as any).showHero(locale, true);
+        const intro = document.querySelector<HTMLElement>('.mv-intro')!;
+        const watch = document.querySelector('.mv-film-actions a')!.getBoundingClientRect();
         const film = document.querySelector('.mv-film')!.getBoundingClientRect();
         const kicker = document.querySelector('.mv-kicker')!.getBoundingClientRect();
         const links = document.querySelector('.mv-actions')!.getBoundingClientRect();
@@ -192,10 +202,17 @@ test('the mobile film sits behind the full hero copy without swallowing the acti
             const target = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
             return b.left >= 0 && b.right <= innerWidth && el.contains(target);
           }),
-          initialVideo: !!document.querySelector('.mv-film video'),
+          initialVideo,
+          stable: left === watch.x && intro.innerText === text,
+          visible: !!document.querySelector('.mv-film video') && [...intro.querySelectorAll('p, h1, a')].every(el =>
+            el.checkVisibility({ opacityProperty: true, visibilityProperty: true })),
+          aboveFilm: Number(getComputedStyle(intro).zIndex) > Number(getComputedStyle(document.querySelector('.mv-film')!).zIndex),
         };
       }, language);
-      assert.deepEqual(layout, { overImage: true, plays: true, chapters: 5, reachable: true, initialVideo: false },
+      assert.deepEqual(layout, {
+        overImage: true, plays: true, chapters: 5, reachable: true,
+        initialVideo: false, stable: true, visible: true, aboveFilm: true,
+      },
         `${language} at ${width}px`);
     }
   }

@@ -91,6 +91,9 @@ async function main(): Promise<void> {
       if (checkpoint.assetId !== source.assetId || checkpoint.original.url !== source.url || checkpoint.original.sha256 !== source.sha256) {
         throw new Error(`Prepared checkpoint conflicts with authored source ${source.assetId}`);
       }
+      if (JSON.stringify(checkpoint.mobileReelFrames) !== JSON.stringify(source.mobileReelFrames)) {
+        throw new Error(`Stale prepared mobile reel chapters for ${source.assetId}`);
+      }
       if (path.resolve(checkpoint.original.path) !== path.join(assetDir, 'source.mp4')) {
         throw new Error(`Prepared checkpoint source path escapes its work directory for ${source.assetId}`);
       }
