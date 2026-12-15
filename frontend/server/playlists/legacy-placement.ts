@@ -1,6 +1,6 @@
 import { withDbTransaction } from '@/lib/db';
 import { isPublicStarterMediaUrl, STARTER_MEDIA_SLUGS } from '@/lib/starter-media';
-import { STARTER_SOURCE_AVAILABLE_SQL } from '@/server/starter-media';
+import { STARTER_SOURCE_AVAILABLE_SQL } from './starter-eligibility';
 import { PUBLIC_VIDEO_SOURCE_ELIGIBILITY } from '@/server/videos-query';
 import { marketingVideoReader } from '@/server/marketing-media/public-read';
 import { assertLegacyPlaylistEditable, curationSchemaAvailable, CurationError, getCurationAliases } from './curation-store';

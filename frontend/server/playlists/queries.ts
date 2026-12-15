@@ -1,4 +1,4 @@
-import { STARTER_SOURCE_AVAILABLE_SQL } from '@/server/starter-media';
+import { STARTER_SOURCE_AVAILABLE_SQL } from './starter-eligibility';
 import { marketingVideoReader } from '@/server/marketing-media/public-read';
 import { query } from '@/lib/db';
 import {

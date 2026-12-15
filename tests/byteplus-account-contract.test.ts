@@ -82,18 +82,26 @@ test('both admin summary and selected-scenario owner receive the account region'
 test('admin exposes contract discount, LIST, validity and native billing unit beside the estimated margin', async () => {
   (globalThis as typeof globalThis & { React: typeof React }).React = React;
   const { ProviderPriceComparisonTable } = await import('../frontend/app/(core)/admin/pricing/_components/ProviderPriceComparisonTable');
+  const { PricingDecisionPanel } = await import('../frontend/app/(core)/admin/pricing/_components/PricingDecisionPanel.client');
   const rows = buildProviderCostComparisonRows([scenario()], at);
-  const html = renderToStaticMarkup(createElement(ProviderPriceComparisonTable, { rows, disabled: false, onInspect: () => {} }));
-  assert.match(html, /60% off LIST/);
-  assert.match(html, /\$0\.1512/);
-  assert.match(html, /\$0\.378/);
-  assert.match(html, /84\.1%/);
-  assert.match(html, /Est\. gross margin/);
-  assert.match(html, /CT20260925128931/);
-  assert.match(html, /2027-08-26/);
-  assert.match(html, /1,000 tokens/);
-  assert.match(html, /\$0\.0014/);
-  assert.match(html, /Observed unavailable/);
+  const props = { disabled: false, onInspect: () => {} };
+  const summary = renderToStaticMarkup(createElement(ProviderPriceComparisonTable, { rows, ...props }));
+  assert.match(summary, /Contrat/);
+  assert.match(summary, /Marge sur vente avant frais/);
+  assert.match(summary, /≈ 84\.1%/);
+  assert.match(summary, /\$0\.03024/);
+  assert.match(summary, /\$0\.95/);
+
+  // The compact register opens the evidence for the selected scenario in its drawer.
+  const panel = renderToStaticMarkup(createElement(PricingDecisionPanel, { row: rows[0], ...props }));
+  assert.match(panel, /60% de remise sur le tarif public/);
+  assert.match(panel, /Coût fournisseur[\s\S]*?\$0\.1512/);
+  assert.match(panel, /Tarif public[\s\S]*?\$0\.378/);
+  assert.match(panel, /Taux de marque[\s\S]*?84\.1%/);
+  assert.match(panel, /CT20260925128931/);
+  assert.match(panel, /2026-10-01 → 2027-08-26/);
+  assert.match(panel, /\$0\.0014 \/ 1\s000 jetons/);
+  assert.match(panel, /Aucune facture observée/);
 });
 
 test('unlisted workflow, resolution, route, region and unknown usage never inherit a contract rate', () => {
