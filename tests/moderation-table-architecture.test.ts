@@ -40,7 +40,9 @@ test('moderation table delegates helper pills, playlist controls, and playlist s
   assert.match(tableSource, /from '@\/components\/admin\/moderation\/ModerationWallView'/);
   assert.match(tableSource, /from '@\/components\/admin\/moderation\/ModerationTableView'/);
   assert.match(tableSource, /from '@\/components\/admin\/moderation\/ModerationVideoSeoCandidateButton'/);
-  assert.match(tableSource, /from '@\/components\/admin\/moderation\/useModerationPlaylists'/);
+  assert.match(tableSource, /from '@\/components\/admin\/moderation\/useModerationQueue'/);
+  const queue = readFileSync(join(root, 'frontend/components/admin/moderation/useModerationQueue.ts'), 'utf8');
+  assert.match(queue, /from '\.\/useModerationPlaylists'/);
   assert.doesNotMatch(tableSource, /from '@\/components\/admin\/moderation\/ModerationPlaylistControls'/);
 });
 
@@ -141,7 +143,10 @@ test('moderation transport and controls share filter identities while SQL stays 
   const routeSource = readFileSync(join(root, 'frontend/app/api/admin/videos/pending/route.ts'), 'utf8');
   const filtersSource = readFileSync(join(root, 'frontend/lib/admin/moderation-filters.ts'), 'utf8');
   assert.match(routeSource, /parseModerationSurface as parseSurface/);
-  assert.match(routeSource, /buildModerationSurfaceFilterClause as buildSurfaceFilterClause/);
+  const reader = readFileSync(join(root, 'frontend/server/admin-moderation-queue.ts'), 'utf8');
+  assert.match(routeSource, /readModerationQueue/);
+  assert.match(reader, /buildModerationSurfaceFilterClause as buildSurfaceFilterClause/);
+  assert.doesNotMatch(reader, /function buildSurfaceFilterClause/);
   assert.doesNotMatch(routeSource, /function buildSurfaceFilterClause/);
   assert.match(utilsSource, /from '@\/lib\/admin\/moderation-filters'/);
   assert.doesNotMatch(filtersSource, /from '@\/server\//);

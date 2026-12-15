@@ -10,8 +10,8 @@ type SmokeRoute = {
 const smokeRoutes: SmokeRoute[] = [
   {
     path: '/admin',
-    heading: 'Overview',
-    section: 'Recent wallet activity',
+    heading: 'Vue d’ensemble',
+    section: 'Mouvements récents',
   },
   {
     path: '/admin/insights',
@@ -26,7 +26,7 @@ const smokeRoutes: SmokeRoute[] = [
   {
     path: '/admin/transactions',
     heading: 'Transactions',
-    section: 'Wallet credits, generation charges and refunds.',
+    section: 'Mouvements',
   },
   {
     path: '/admin/mcp/openai',
@@ -40,8 +40,8 @@ const smokeRoutes: SmokeRoute[] = [
   },
   {
     path: '/admin/settings',
-    heading: 'Settings',
-    section: 'Operational tools, billing products and compliance.',
+    heading: 'Tous les outils',
+    section: 'Utilise l’étoile pour garder un outil dans le menu.',
   },
   {
     path: '/admin/seo',
@@ -100,7 +100,7 @@ test.describe('admin smoke', () => {
 
     await page.goto('/admin/theme');
     await expect(page).toHaveURL(/\/admin\/settings$/);
-    await expect(page.getByRole('main').getByRole('link', { name: /Pricing/ })).toHaveAttribute('href', '/admin/pricing');
+    await expect(page.getByRole('main').getByRole('link', { name: /Gérer les tarifs/ })).toHaveAttribute('href', '/admin/pricing');
 
     for (const path of [
       '/api/admin/seo/gsc/refresh',
@@ -133,14 +133,39 @@ test.describe('admin smoke', () => {
     const errors = trackClientErrors(page);
     await openAdminRoute(page, '/admin');
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
-    await expect(page.locator('body')).toContainText('New users');
-    await expect(page.locator('body')).toContainText('Unresolved failures');
-    await expect(page.locator('body')).toContainText('Wallet top-ups');
-    await expect(page.locator('body')).toContainText('Recent wallet activity');
-    await expect(page.getByRole('button', { name: 'Go' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Vue d’ensemble' })).toBeVisible();
+    await expect(page.locator('body')).toContainText('Nouveaux comptes');
+    await expect(page.locator('body')).toContainText('Échecs à traiter');
+    await expect(page.locator('body')).toContainText('Recharges');
+    await expect(page.locator('body')).toContainText('Mouvements récents');
+    await expect(page.getByRole('button', { name: 'Rechercher dans l’admin' })).toBeVisible();
 
     assertNoClientErrors(errors);
+  });
+
+  test('overview charts fit the reading area and respond to keyboard and view changes', async ({page}) => {
+    await openAdminRoute(page, '/admin?range=30d&focus=charges');
+    for (const width of [1440,1028,768,390,320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const overflow = await page.evaluate(() => ({
+        document: document.documentElement.scrollWidth > innerWidth,
+        miniatures: [...document.querySelectorAll('.ov-spark')].filter(spark => spark.getBoundingClientRect().width > 75).length,
+      }));
+      expect(overflow).toEqual({ document: false, miniatures: 0 });
+    }
+    await page.getByRole('button',{name:'Barres'}).click();
+    await expect(page.getByRole('button',{name:'Barres'})).toHaveAttribute('aria-pressed','true');
+    const chart = page.getByRole('slider');
+    if (await chart.count()) {
+      await chart.press('Home');
+      await expect(chart).toHaveAttribute('aria-valuenow','1');
+      await chart.press('ArrowRight');
+      await expect(chart).toHaveAttribute('aria-valuenow','2');
+      await page.getByRole('button',{name:'Tableau', exact:true}).click();
+      await expect(page.getByRole('region',{name:'Données de la courbe'}).locator('tbody tr')).toHaveCount(30);
+      await page.getByLabel('Regrouper les valeurs').selectOption('week');
+      await expect(page.getByRole('region',{name:'Données de la courbe'}).locator('tbody tr')).toHaveCount(5);
+    }
   });
 
   test('settings stays navigable at 200 percent zoom', async ({ page }) => {
@@ -149,33 +174,32 @@ test.describe('admin smoke', () => {
     await page.evaluate(() => {
       document.documentElement.style.zoom = '200%';
     });
-    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Tous les outils' })).toBeVisible();
     const width = await page.evaluate(() => ({
       content: document.documentElement.scrollWidth,
       viewport: document.documentElement.clientWidth,
     }));
     expect(width.content).toBeLessThanOrEqual(width.viewport);
-    await page.getByRole('main').getByRole('link', { name: /Service notice/ }).click();
+    await page.getByRole('main').getByRole('link', { name: /Afficher un message de service/ }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Service notice' })).toBeVisible();
   });
 
   test('overview keeps the internal activity filter across periods and Insights', async ({ page }) => {
     await openAdminRoute(page, '/admin?range=24h');
-    await expect(page.getByRole('link', { name: 'Internal activity excluded' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Hors admin' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Internal activity excluded' }).click();
+    await page.getByRole('link', { name: 'Hors admin' }).click();
     await expect(page).toHaveURL(/\/admin\?range=24h&excludeAdmin=0$/);
-    await page.getByLabel('Reporting period').selectOption('today');
-    await page.getByRole('button', { name: 'Apply', exact: true }).click();
+    await page.getByLabel('Période du rapport').getByText('Aujourd’hui').click();
     await expect(page).toHaveURL(/\/admin\?range=today&excludeAdmin=0$/);
 
-    const accountsHref = await page.getByRole('link', { name: 'View accounts in period' }).getAttribute('href');
+    const accountsHref = await page.getByRole('link', { name: 'Comptes de la période' }).getAttribute('href');
     const accountsUrl = new URL(accountsHref ?? '', page.url());
     const cutoff = accountsUrl.searchParams.get('to');
     expect(cutoff).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(accountsUrl.searchParams.get('excludeAdmin')).toBe('0');
 
-    await page.getByLabel('Overview views').getByRole('link', { name: 'Insights' }).click();
+    await page.getByLabel('Détail des indicateurs').getByRole('link', { name: 'Historique et paiements' }).click();
     await expect(page).toHaveURL((url) =>
       url.pathname === '/admin/insights' &&
       url.searchParams.get('range') === 'today' &&
@@ -188,11 +212,13 @@ test.describe('admin smoke', () => {
   test('overview switches between Today and a rolling 24 hours', async ({ page }) => {
     const errors = trackClientErrors(page);
     await openAdminRoute(page, '/admin');
-    await expect(page.getByLabel('Reporting period')).toHaveValue('today');
-    await page.getByLabel('Reporting period').selectOption('24h');
-    await page.getByRole('button', { name: 'Apply', exact: true }).click();
+    const period = page.getByLabel('Période du rapport');
+    await expect(period.getByText('30 j')).toHaveAttribute('aria-current', 'page');
+    await period.getByText('Aujourd’hui').click();
+    await expect(period.getByText('Aujourd’hui')).toHaveAttribute('aria-current', 'page');
+    await period.getByText('24 h').click();
     await expect(page).toHaveURL(/\/admin\?range=24h$/);
-    await expect(page.getByLabel('Reporting period')).toHaveValue('24h');
+    await expect(period.getByText('24 h')).toHaveAttribute('aria-current','page');
     await expect(page.locator('body')).toContainText('Europe/Madrid');
     assertNoClientErrors(errors);
   });

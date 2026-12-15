@@ -13,11 +13,41 @@ const requireFrontend = createRequire(join(frontend, 'package.json'));
 const toolLabels = ['Upscale', 'Background removal', 'Character', 'Storyboard', 'Angle', 'Restore video', 'Denoise', 'Fix blur', 'Smooth motion', 'Subtitles', 'Lip Sync', 'Product Photo Editor', 'Product Video Editor', 'Motion Transfer'];
 const toolIds = ['upscale', 'background-removal', 'character', 'storyboard', 'angle', 'restore-video', 'denoise', 'fix-blur', 'smooth-motion', 'subtitles', 'lip-sync', 'product-photo-editor', 'product-video-editor', 'motion-transfer'];
 
+function fixtureAudio() {
+  const wav = Buffer.alloc(16044);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(8000, 24);
+  wav.writeUInt32LE(16000, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(wav.length - 44, 40);
+  for (let i = 0; i < 8000; i++) wav.writeInt16LE(Math.round(600 * Math.sin(i / 8000 * 440 * Math.PI * 2)), 44 + i*2);
+  return wav;
+}
+
 test('moderation exposes each tool through one collapsible control without losing the active filter', { timeout: 120_000 }, async () => {
   const source = `
     import React, { useState } from 'react';
     import { createRoot } from 'react-dom/client';
     import { ModerationTableHeader } from './components/admin/moderation/ModerationTableHeader';
+    import { ReviewViewer } from './components/admin/moderation/ReviewViewer.client';
+    function Viewer() {
+      const [id, setId] = useState('a');
+      const items = [
+        { id:'a', engineLabel:'Image', media: [{kind:'image', url:'/a.svg'}, {kind:'image', url:'/b.svg'}] },
+        { id:'b', engineLabel:'Audio', audioUrl:'/sound.wav' },
+        { id:'c', engineLabel:'Audio suivant', audioUrl:'/sound.wav' },
+      ];
+      return <main className="admin-workspace p-4">
+        <ReviewViewer surface={id === 'a' ? 'image' : 'audio'} items={items} video={items.find(item=>item.id===id)} onSelect={setId} />
+      </main>;
+    }
     function Fixture() {
       const [surface, setSurface] = useState('video');
       const [bucket, setBucket] = useState('not-published');
@@ -31,7 +61,7 @@ test('moderation exposes each tool through one collapsible control without losin
         <button onClick={() => setLoading(value => !value)}>Toggle loading</button>
       </main>;
     }
-    createRoot(document.getElementById('root')).render(<Fixture />);
+    createRoot(document.getElementById('root')).render(location.search ? <Viewer/> : <Fixture />);
   `;
   const bundle = await build({
     absWorkingDir: frontend, bundle: true, format: 'iife', platform: 'browser', jsx: 'automatic',
@@ -40,6 +70,7 @@ test('moderation exposes each tool through one collapsible control without losin
   });
   const styles = await Promise.all([
     readFile(join(frontend, 'app/globals.css'), 'utf8'),
+    readFile(join(frontend, 'app/(core)/admin/moderation.css'), 'utf8'),
     readFile(join(frontend, 'src/styles/tokens.css'), 'utf8'),
     readFile(join(frontend, 'components/admin-system/shell/admin-workspace.css'), 'utf8'),
   ]);
@@ -47,6 +78,16 @@ test('moderation exposes each tool through one collapsible control without losin
     content: [...tailwindConfig.content.map((pattern: string) => join(frontend, pattern)), { raw: source, extension: 'tsx' }],
   })]).process(styles.join('\n').replace(/@(import|config)[^;]+;/g, ''), { from: join(frontend, 'app/globals.css') });
   const server = createServer((request, response) => {
+    if (request.url === '/sound.wav') {
+      response.setHeader('Content-Type', 'audio/wav');
+      response.end(fixtureAudio());
+      return;
+    }
+    if (request.url?.endsWith('.svg')) {
+      response.setHeader('Content-Type','image/svg+xml');
+      response.end(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="${request.url === '/a.svg' ? '#375977' : '#008676'}"/></svg>`);
+      return;
+    }
     const isScript = request.url === '/fixture.js';
     const isCss = request.url === '/fixture.css';
     response.setHeader('Content-Type', isScript ? 'text/javascript' : isCss ? 'text/css' : 'text/html');
@@ -63,7 +104,7 @@ test('moderation exposes each tool through one collapsible control without losin
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`http://127.0.0.1:${address.port}`);
-      const tools = page.getByRole('button', { name: 'Tools', exact: true });
+      const tools = page.getByRole('button', { name: 'Outils', exact: true });
       await tools.waitFor({ timeout: 3000 }).catch(error => { throw new Error(`${error.message}; page errors: ${pageErrors.join('; ')}`); });
       assert.equal(await tools.getAttribute('aria-expanded'), 'false');
       assert.equal(await page.getByRole('button', { name: 'Character', exact: true }).count(), 0);
@@ -74,7 +115,7 @@ test('moderation exposes each tool through one collapsible control without losin
         await page.getByRole('button', { name: toolLabels[index], exact: true }).click();
         assert.equal(await page.getByLabel('Current filter').textContent(), `${toolIds[index]}:not-published`);
       }
-      await page.getByRole('button', { name: 'All', exact: true }).click();
+      await page.getByRole('button', { name: 'Tout', exact: true }).click();
       assert.equal(await page.getByLabel('Current filter').textContent(), 'motion-transfer:all');
       await tools.click();
       assert.equal(await tools.getAttribute('aria-expanded'), 'false');
@@ -84,7 +125,7 @@ test('moderation exposes each tool through one collapsible control without losin
       await page.getByRole('button', { name: 'Toggle loading' }).click();
       assert.equal(await page.getByRole('button', { name: 'Upscale', exact: true }).isDisabled(), true);
       await page.getByRole('button', { name: 'Toggle loading' }).click();
-      await page.getByRole('button', { name: 'Video', exact: true }).click();
+      await page.getByRole('button', { name: 'Vidéos', exact: true }).click();
       assert.equal(await page.getByLabel('Current filter').textContent(), 'video:all');
       assert.equal(await tools.getAttribute('aria-expanded'), 'false');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `no overflow at ${width}px`);
@@ -97,6 +138,40 @@ test('moderation exposes each tool through one collapsible control without losin
         await page.locator('header').screenshot({ path: join(process.env.MODERATION_EVIDENCE_DIR, `collapsed-${width}.png`) });
       }
     }
+    for (const width of [320, 1028, 1440]) {
+      await page.setViewportSize({ width, height: 840 });
+      await page.goto(`http://127.0.0.1:${address.port}/?viewer`);
+      await page.getByLabel('Épingler cette image pour comparer').click({ timeout: 5000 });
+      await page.getByLabel('Variante 2 sur 2').click();
+      assert.equal(await page.locator('.review-stage img').count(), 2);
+      await page.getByLabel('Agrandir', { exact: true }).click();
+      assert.equal(await page.getByText('150 %', {exact: true}).count(), 1);
+      await page.getByLabel('Grand aperçu', { exact: true }).click();
+      await page.getByRole('dialog').waitFor();
+      await page.keyboard.press('Escape');
+      assert.equal(await page.getByRole('dialog').count(), 0);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+      await page.keyboard.press('ArrowRight');
+      const audio = page.locator('audio');
+      await audio.waitFor({ timeout: 4000 });
+      assert.equal(await audio.evaluate((el: HTMLAudioElement) => el.paused && el.controls), true);
+      await page.getByText('En boucle').click();
+      await audio.evaluate(async (el: HTMLAudioElement) => { el.muted = true; await el.play(); });
+      await page.waitForFunction(() => document.querySelector('audio')!.currentTime > .1, undefined, {timeout: 3000});
+      assert.equal(await audio.evaluate((el: HTMLAudioElement) => el.loop && el.duration === 1), true);
+      await page.getByLabel('Vitesse de lecture').selectOption('1.5');
+      await page.getByRole('button', { name: 'Enchaîner' }).click();
+      assert.equal(await audio.evaluate((el: HTMLAudioElement) => el.loop), false);
+      await page.getByLabel('Écouter · Audio suivant').waitFor({ timeout: 5000 });
+      await page.waitForFunction(() => document.querySelector('audio')!.currentTime > .1, undefined, {timeout: 3000});
+      assert.equal(await audio.evaluate((el: HTMLAudioElement) => el.playbackRate), 1.5);
+      assert.equal(await audio.evaluate((el: HTMLAudioElement) => el.muted), true);
+      await page.getByLabel('Création précédente').click();
+      assert.equal(await audio.evaluate((el: HTMLAudioElement) => el.paused), true);
+      await page.getByLabel('Création précédente').click();
+      assert.equal(await audio.count(), 0, 'leaving the selected item disposes of its player');
+    }
+    assert.deepEqual(pageErrors, []);
   } finally {
     await browser.close();
     await new Promise<void>(resolve => server.close(() => resolve()));

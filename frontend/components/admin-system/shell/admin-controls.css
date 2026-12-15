@@ -1,0 +1,21 @@
+/* Low-profile controls shared by the admin work areas. */
+.ad-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--ad-soft); align-items: stretch; min-width: 0; }
+.ad-switch > :is(button,a,span), .ad-icon, .ad-button, .ad-input {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 11px;
+  color: var(--text-secondary); font-size: 13px; font-weight: 500; border-radius: var(--ad-radius);
+  background: var(--ad-bg); border: 1px solid var(--ad-line); white-space: nowrap;
+}
+.ad-input { min-width: 0; font-weight: 430; color: var(--ad-fg); max-width: 100%; }
+.ad-icon { width: 34px; padding: 0; }
+.ad-icon, .ad-button { box-shadow: 0 1px 2px #17233408; }
+:is(.ad-input,.ad-button,.ad-icon):hover:not(:disabled) { color: var(--ad-fg); background: var(--surface-hover); border-color: var(--border-hover); }
+.ad-icon[aria-pressed=true], .ad-button[aria-expanded=true] { color: var(--ad-link); background: var(--info-bg); border-color: var(--info-border); }
+.ad-button[data-primary] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.ad-button[data-primary]:hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); color: var(--on-brand); }
+.ad-switch > :is(button,a,span) { flex: 1; background: transparent; height: 30px; border-color: transparent; border-radius: 6px; }
+.ad-switch > :is(button,a):hover { color: var(--ad-fg); background: var(--surface-hover); }
+.ad-switch > :is([aria-pressed=true],[aria-current=page]) { color: var(--ad-fg); font-weight: 600; background: var(--ad-bg); border-color: var(--ad-line); box-shadow: 0 1px 3px #152b4114; }
+@media (max-width: 600px) {
+  .ad-switch > :is(button,a,span) { padding-inline: 8px; font-size: 12px; }
+  .ad-icon, .ad-button, .ad-input { min-height: 36px; }
+}

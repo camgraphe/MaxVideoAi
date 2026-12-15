@@ -1,13 +1,15 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { authFetch } from '@/lib/authFetch';
 import {
-  resolveCuration,
   type CurationDraft,
   type CurationItem,
   type CurationPreview,
   type CurationSnapshot,
 } from '@/lib/admin/playlist-curation';
+
+import { editHistory, galleryTail, newHistory, sameDraft } from '@/lib/admin/playlist-order';
+import { usePlacementWindow } from './usePlacementWindow';
 
 type Loaded = {
   candidatePage?: {items: CurationItem[]; total: number; nextCursor: string | null};
@@ -23,14 +25,10 @@ export function usePlacementEditor(
   onStateChange?: (state: { dirty: boolean; busy: boolean }) => void,
   onSaved?: () => void | Promise<void>,
 ) {
-  const [selectedPage, setSelectedPage] = useState(0);
-  const [windowBusy, setWindowBusy] = useState(false);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [draft, setDraft] = useState<CurationDraft>({
-    mode: 'manual',
-    orderedIds: [],
-    excludedIds: [],
-  });
+  const [{ draft, past, future }, dispatch] = useReducer(
+    editHistory, { mode: 'manual', orderedIds: [], excludedIds: [] } as CurationDraft, newHistory,
+  );
   const saved = useRef(draft);
   const [busy, setBusy] = useState(true);
   const running = useRef(false);
@@ -38,7 +36,7 @@ export function usePlacementEditor(
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [preview, setPreview] = useState<CurationPreview | null>(null);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(saved.current);
+  const dirty = !sameDraft(draft, saved.current);
   const url = `/api/admin/playlists/${playlistId}/curation`;
   const request = useCallback(
     async (init?: RequestInit, suffix = '') => {
@@ -66,6 +64,12 @@ export function usePlacementEditor(
       if (mounted.current) setBusy(false);
     }
   }, []);
+  const rememberItems = useCallback((items: CurationItem[]) => {
+    setLoaded(current => current ? { ...current, candidates: [...new Map([...current.candidates, ...items].map(item => [item.id, item])).values()] } : current);
+  }, []);
+  const openingPreviewIds = draft.openingIds ?? (loaded?.snapshot.openingAvailable === false ? draft.orderedIds.slice(0, 4) : []);
+  const tailIds = galleryTail(draft, openingPreviewIds);
+  const { resetWindow, ...windowState } = usePlacementWindow(tailIds, loaded?.candidates ?? [], request, rememberItems);
   const reload = useCallback(
     () =>
       run(async () => {
@@ -89,13 +93,13 @@ export function usePlacementEditor(
           excludedIds: data.snapshot.config?.excludedIds ?? [],
         };
         saved.current = next;
-        setDraft(next);
-        setSelectedPage(0);
+        dispatch({ type: 'reset', draft: next });
+        resetWindow();
         setLoaded(data);
         setPreview(null);
         setMessage(null);
       }),
-    [request, run],
+    [request, run, resetWindow],
   );
   useEffect(() => {
     mounted.current = true;
@@ -114,12 +118,27 @@ export function usePlacementEditor(
       event.preventDefault();
       event.returnValue = '';
     };
+    const navigate = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!link || link.target === '_blank' || link.hasAttribute('download') || link.getAttribute('href')?.startsWith('#')) return;
+      if (link.origin !== window.location.origin || link.href === window.location.href) return;
+      if (!window.confirm('Quitter la galerie et abandonner les modifications non enregistrées ?')) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
     window.addEventListener('beforeunload', guard);
-    return () => window.removeEventListener('beforeunload', guard);
+    document.addEventListener('click', navigate, true);
+    return () => {
+      window.removeEventListener('beforeunload', guard);
+      document.removeEventListener('click', navigate, true);
+    };
   }, [dirty]);
   const change = (next: CurationDraft) => {
     if (running.current) return;
-    setDraft(next);
+    dispatch({ type: 'edit', draft: next });
+    setError(null);
     setPreview(null);
     setMessage(null);
   };
@@ -138,41 +157,17 @@ export function usePlacementEditor(
       const excluded = new Set(draft.excludedIds);
       const orderedIds = [...new Set([...(draft.openingIds ?? []), ...draft.orderedIds, ...eligible])]
         .filter(id => eligibleSet.has(id) && !excluded.has(id));
-      setDraft({ ...draft, mode, orderedIds });
+      dispatch({ type: 'edit', draft: { ...draft, mode, orderedIds } });
       setPreview(null);
       setMessage(null);
     });
   };
-  const rememberItems = useCallback((items: CurationItem[]) => {
-    setLoaded(current => current ? { ...current, candidates: [...new Map([...current.candidates, ...items].map(item => [item.id, item])).values()] } : current);
-  }, []);
-  const openingPreviewIds = draft.openingIds ?? (loaded?.snapshot.openingAvailable === false ? draft.orderedIds.slice(0, 4) : []);
-  const tailIds = draft.orderedIds.filter(id => !openingPreviewIds.includes(id));
-  const page = Math.min(selectedPage, Math.max(0, Math.ceil(tailIds.length / 48) - 1));
-  const windowIds = tailIds.slice(page * 48, (page + 1) * 48);
-  const windowKey = windowIds.join(',');
-  const loadedReady = Boolean(loaded);
-  const needsFirstWindow = Boolean(page === 0 && loaded && windowIds.some(id => !loaded.candidates.some(item => item.id === id)));
-  useEffect(() => {
-    if (!loadedReady || (page === 0 && !needsFirstWindow)) { setWindowBusy(false); return; }
-    let active = true;
-    const params = new URLSearchParams();
-    windowKey.split(',').filter(Boolean).forEach(id => params.append('ids', id));
-    if (!params.size) return;
-    setWindowBusy(true);
-    void request(undefined, `/candidates?${params}`).then(data => {
-      if (active) rememberItems(data.items);
-    }).catch(error => { if (active) setError(error.message); })
-      .finally(() => { if (active) setWindowBusy(false); });
-    return () => { active = false; };
-  }, [page, windowKey, request, rememberItems, loadedReady, needsFirstWindow]);
-  const items = resolveCuration(draft, loaded?.candidates ?? []);
   const makePreview = () =>
     run(async () => {
       const data = await request({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ draft, revision: loaded?.snapshot.revision }),
+        body: JSON.stringify({ draft, revision: loaded?.snapshot.revision, previewScope: 'first-page' }),
       });
       if (mounted.current) setPreview(data.preview);
     });
@@ -190,6 +185,7 @@ export function usePlacementEditor(
       });
       if (!mounted.current) return;
       saved.current = draft;
+      dispatch({ type: 'reset', draft });
       setLoaded({
         ...loaded,
         snapshot: data.snapshot,
@@ -197,11 +193,20 @@ export function usePlacementEditor(
         removedCount: 0,
       });
       setPreview(null);
-      setMessage('Page selection saved.');
+      setMessage('Sélection enregistrée.');
       void Promise.resolve().then(() => onSaved?.()).catch(error => console.error('[PlacementEditor] destination refresh failed', error));
     });
   return {
-    selectedPage: page, setSelectedPage, windowBusy, windowIds, tailIds, openingPreviewIds, rememberItems,
+    ...windowState, tailIds, openingPreviewIds, rememberItems,
+    canUndo: past.length > 0,
+    canRedo: future.length > 0,
+    travel(type: 'undo' | 'redo') {
+      if (running.current || !(type === 'undo' ? past : future).length) return;
+      dispatch({ type });
+      setPreview(null);
+      setMessage(null);
+      setError(null);
+    },
     loaded,
     draft,
     busy,
@@ -209,7 +214,6 @@ export function usePlacementEditor(
     message,
     preview,
     dirty,
-    items,
     change,
     changeMode,
     makePreview,
@@ -217,7 +221,8 @@ export function usePlacementEditor(
     reload,
     cancel: () => {
       if (running.current) return;
-      setDraft(saved.current);
+      dispatch({ type: 'reset', draft: saved.current });
+      resetWindow();
       setPreview(null);
       setError(null);
       setMessage(null);

@@ -202,7 +202,12 @@ export function metricsSeriesWindow(range: MetricsRange, excludedUserIds: string
   return { params, bucket: '$2::timestamptz' };
 }
 
-export function buildMetricsBuckets(range: MetricsRange): string[] {
+export function buildMetricsBuckets(range: MetricsRange, hourly = false): string[] {
+  if (hourly && range.days === 1) {
+    const start = Date.parse(range.from);
+    const length = Math.ceil((Date.parse(range.to) - start) / 3_600_000);
+    return Array.from({ length }, (_, i) => new Date(start + i * 3_600_000).toISOString());
+  }
   if (range.label === '24h') return [range.to];
   const start = new Date(range.from);
   return Array.from({ length: range.days }, (_, index) => adminCalendarDayStart(start, index).toISOString());

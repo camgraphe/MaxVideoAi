@@ -77,9 +77,13 @@ export async function POST(req: NextRequest, context: Context) {
   try {
     const body = await readInput(req);
     const { playlistId } = await context.params;
+    const preview = await previewCuration(playlistId, body.draft, body.revision);
+    if (body.previewScope !== 'first-page') return NextResponse.json({ ok: true, preview });
+    // The revision and token still bind the full page, including off-screen videos.
+    const first = new Set(preview.effective.firstPageIds);
     return NextResponse.json({
       ok: true,
-      preview: await previewCuration(playlistId, body.draft, body.revision),
+      preview: { ...preview, items: preview.items.filter(item => first.has(item.id)) },
     });
   } catch (error) {
     return failure(error);

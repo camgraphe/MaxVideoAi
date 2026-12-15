@@ -23,7 +23,7 @@ test('shared modal recovers focus when closeDisabled changes without targeting d
   const source = readFileSync(hookPath, 'utf8');
   assert.match(
     source,
-    /useEffect\(\(\) => \{\s*const dialog = dialogRef\.current;[\s\S]*?resolveModalFocusRecoveryTarget\([\s\S]*?\}, \[closeDisabled\]\);/
+    /useEffect\(\(\) => \{\s*if \(!enabled\) return;\s*const dialog = dialogRef\.current;[\s\S]*?resolveModalFocusRecoveryTarget\([\s\S]*?\}, \[closeDisabled, enabled\]\);/
   );
   assert.match(source, /const preferred = focusable\.find\([\s\S]*data-modal-initial-focus/);
   assert.doesNotMatch(

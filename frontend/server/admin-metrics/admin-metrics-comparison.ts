@@ -55,21 +55,22 @@ const REPORTING_WINDOWS = `
 
 export async function fetchAdminMetricsComparison(
   rangeParam?: string | null,
-  options?: AdminMetricsOptions
+  options?: AdminMetricsOptions & { readOnly?: boolean; hourly?: boolean }
 ): Promise<AdminMetricsComparison> {
   const range = resolveRange(rangeParam, options?.customDays, options?.now);
   const previousRange = buildPreviousRange(range);
+  const hourly = options?.hourly === true && range.days === 1;
   const excludedUserIds = (options?.excludeUserIds ?? []).map((userId) => userId.trim()).filter(Boolean);
   const [registrations, rows] = await Promise.all([
     options?.registrations ?? readAdminRegistrations(),
     isDatabaseConfigured()
-      ? readComparisonRows(range, previousRange, excludedUserIds, options?.excludeManualAdminTopups === true)
+      ? readComparisonRows(range, previousRange, excludedUserIds, options?.excludeManualAdminTopups === true, hourly, options?.readOnly === true)
       : null,
   ]);
   const [activeRows, receipts] = rows ?? [null, null];
 
   const buildSeries = (window: MetricsRange, period: ReportingPeriod): AdminMetricsComparison['current'] => {
-    const buckets = buildMetricsBuckets(window);
+    const buckets = buildMetricsBuckets(window, hourly);
     const accounts = registrations && selectAdminRegistrations(registrations, window, excludedUserIds);
     const activity = activeRows?.filter((row) => row.period === period);
     const activeDays = activity?.flatMap((row) => row.bucket === null ? [] : [{ bucket: row.bucket, count: row.count }]);
@@ -80,7 +81,7 @@ export async function fetchAdminMetricsComparison(
     const { charges, refunds } = mapReceiptFlowRows(receiptDays);
 
     return {
-      signupsDaily: buildSignupSeries(accounts, window),
+      signupsDaily: buildSignupSeries(accounts, window, hourly),
       activeAccountsTotal: activity ? coerceNumber(activity.find((row) => row.bucket === null && row.week_index === null)?.count) : null,
       activeAccountsDaily: activeDays ? fillDailySeries(mapCountRows(activeDays), buckets) : [],
       activeAccountsByWeek: activity ? Array.from({ length: weekCount }, (_, index) => activeWeeks.get(weekCount - 1 - index) ?? 0) : [],
@@ -123,15 +124,18 @@ async function readComparisonRows(
   range: MetricsRange,
   previous: MetricsRange,
   excludedUserIds: string[],
-  excludeManualTopups: boolean
+  excludeManualTopups: boolean,
+  hourly: boolean,
+  readOnly: boolean
 ) {
   try {
-    await ensureBillingSchema();
+    if (!readOnly) await ensureBillingSchema();
   } catch {
     return [null, null] as const;
   }
   const params = [range.from, range.to, excludedUserIds, previous.from, previous.to];
-  const bucket = range.label === '24h' ? 'w.ends_at' : `date_trunc('day', created_at, '${ADMIN_TIME_ZONE}')`;
+  // Align rolling 24-hour intervals with the exact cutoff, including minutes and DST changes.
+  const bucket = hourly ? "date_bin(interval '1 hour', created_at, w.starts_at)" : range.label === '24h' ? 'w.ends_at' : `date_trunc('day', created_at, '${ADMIN_TIME_ZONE}')`;
   const excludeManualTopupsClause = manualAdminCreditExclusionClause(excludeManualTopups);
 
   return Promise.all([

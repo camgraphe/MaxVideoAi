@@ -6,8 +6,17 @@ import { manualAdminCreditExclusionClause } from './admin-topup-filter';
 
 const CONVERSION_DAYS = 30;
 
-export function buildSignupSeries(accounts: readonly AdminAuthAccount[] | null, range: MetricsRange) {
+export function buildSignupSeries(accounts: readonly AdminAuthAccount[] | null, range: MetricsRange, hourly = false) {
   if (!accounts) return [];
+  if (hourly && range.days === 1) {
+    const start = Date.parse(range.from);
+    const points = buildMetricsBuckets(range, true).map(date => ({ date, value: 0 }));
+    for (const account of accounts) {
+      const point = points[Math.floor((Date.parse(account.created_at) - start) / 3_600_000)];
+      if (point) point.value++;
+    }
+    return points;
+  }
   if (range.label === '24h') return [{ date: range.to, value: accounts.length }];
   const counts = countRegistrations(accounts, adminCalendarDayStart);
   return buildMetricsBuckets(range).map((date) => ({ date, value: counts.get(date) ?? 0 }));

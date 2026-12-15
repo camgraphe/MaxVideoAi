@@ -56,6 +56,8 @@ export function mapAdminTransactionRow(
 
   return {
     ...(row.job_purchase === undefined ? {} : { videoPurchase: row.job_purchase && !isMiloPack ? receiptVideoPurchase(row.job_purchase) : null }),
+    ...(row.wallet_funded == null ? {} : { walletFunded: row.wallet_funded }),
+    ...(row.credit_reversal == null ? {} : { creditReversal: row.credit_reversal }),
     receiptId: row.receipt_id,
     userId: row.user_id,
     userEmail,
@@ -81,10 +83,10 @@ export function mapAdminTransactionRow(
     isStudioGeneration: row.is_studio_generation,
     isCreateGeneration: row.is_create_generation,
     confirmationPlatform: isNativeGenerationPlatform(row.confirmation_platform) ? row.confirmation_platform : null,
-    jobCreatedAt: row.job_created_at,
+    jobCreatedAt: row.job_created_at ? new Date(row.job_created_at).toISOString() : null,
     jobProgress: row.job_progress ?? null,
     jobMessage,
-    createdAt: row.created_at,
+    createdAt: new Date(row.created_at).toISOString(),
     hasRefund: row.has_refund,
     latestChargeId: row.latest_charge_id,
     isLatestCharge,
@@ -115,12 +117,16 @@ export async function hydrateTransactionRows(rows: RawTransactionRow[]): Promise
     ? readMcpAuthMetadata([], [...unresolvedClientIds])
     : null;
   if (uniqueUserIds.length && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    await Promise.all(
-      uniqueUserIds.map(async (userId) => {
+    // Bound the auth fan-out when a full ledger page has many different accounts.
+    let index = 0;
+    async function resolveEmails() {
+      while (index < uniqueUserIds.length) {
+        const userId = uniqueUserIds[index++];
         const identity = await getUserIdentity(userId);
         userEmailMap.set(userId, identity?.email ?? null);
-      }),
-    );
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(10, uniqueUserIds.length) }, resolveEmails));
   }
 
   const metadata = await authMetadata;
@@ -136,12 +142,12 @@ export async function hydrateTransactionRows(rows: RawTransactionRow[]): Promise
   ));
 }
 
-export async function fetchTransactionAnomalies(): Promise<TransactionAnomalies> {
+export async function fetchTransactionAnomalies(options: { readOnly?: boolean } = {}): Promise<TransactionAnomalies> {
   if (!process.env.DATABASE_URL) {
     return { largeRefunds: [], frequentRefundUsers: [], invalidCharges: [] };
   }
 
-  await ensureBillingSchema();
+  if (!options.readOnly) await ensureBillingSchema();
   const [largeRefundRows, frequentRefundRows, invalidChargeRows] = await Promise.all([
     query<{
       id: number;

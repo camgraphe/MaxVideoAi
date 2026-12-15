@@ -112,15 +112,11 @@ test('server metrics stay privacy-safe, read-only, and externally inert', () => 
 
 test('MCP activity is under Overview and publication matches the production release', () => {
   const analytics = ADMIN_NAV_GROUPS.find((group) => group.id === 'overview');
-  assert.deepEqual(
-    analytics?.items.find((item) => item.id === 'mcp'),
-    {
-      id: 'mcp',
-      label: 'MCP activity',
-      href: '/admin/mcp',
-      icon: 'insights',
-    }
-  );
+  const item = analytics?.items.find(item => item.id === 'mcp');
+  assert.equal(item?.href, '/admin/mcp');
+  assert.equal(item?.label, 'Assistants et MCP');
+  assert.equal(item?.icon, 'mcp');
+  assert.ok(analytics?.items.some(child => child.id === 'openai' && child.parent === item?.id));
 
   const publication = JSON.parse(readFileSync(publicationPath, 'utf8')) as Record<string, boolean>;
   assert.deepEqual(publication, {

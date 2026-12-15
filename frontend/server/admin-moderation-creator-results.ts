@@ -1,3 +1,4 @@
+import type { ReviewMedia } from '@/lib/admin/moderation-media';
 import { query } from '@/lib/db';
 import type { CreatorOperationResult } from '@/lib/toolbox/creator-tools';
 import { withCreatorMediaReadAccess } from '@/server/tools/creator-media-access';
@@ -34,17 +35,25 @@ export async function readModerationCreatorResults(
   async function project(row: CreatorRow) {
     const presented = row.status === 'completed' && row.result ? await present(row.user_id, { result: row.result }) : null;
     const result = presented?.result;
-    const output = result?.outputs?.[0] ?? (result?.ref ? {
+    const outputs = result?.outputs?.length ? result.outputs : result?.ref ? [{
       kind: result.ref.kind,
       readUrl: result.readUrl,
       thumbnailReadUrl: result.thumbnailReadUrl,
       durationSec: result.durationSec,
-    } : undefined);
+    }] : [];
+    const output = outputs[0];
+    const media: ReviewMedia[] = outputs.flatMap(item => {
+      if (!item.readUrl || !['image', 'video', 'audio'].includes(item.kind)) return [];
+      return [{ kind: item.kind as ReviewMedia['kind'], url: item.readUrl, thumbUrl: item.thumbnailReadUrl ?? undefined,
+        durationSec: item.durationSec }];
+    });
     // Never fall back to a private canonical URL if ownership/signing is unavailable.
     const originalUrl = output?.readUrl ?? null;
     return [row.job_id, {
       status: row.status === 'prepared' ? 'running' : row.status,
       originalUrl,
+      media,
+      audioUrl: output?.kind === 'audio' ? originalUrl : null,
       videoUrl: output?.kind === 'video' ? originalUrl : null,
       thumbUrl: output?.thumbnailReadUrl ?? (output?.kind === 'image' ? originalUrl : null),
       durationSec: output?.durationSec,

@@ -62,6 +62,15 @@ test('Insights shares rolling 24-hour bounds and Madrid calendar days across its
       fetchAdminMetrics('24h', { now, registrations }),
       fetchAdminMetricsComparison('24h', { now, registrations }),
     ]);
+    const hourly = await fetchAdminMetricsComparison('24h', { now, registrations, hourly: true, readOnly: true });
+    assert.equal(hourly.current.signupsDaily.length, 24);
+    assert.equal(hourly.current.signupsDaily[0]?.date, rolling.range.from);
+    assert.equal(hourly.current.signupsDaily[0]?.value, 3);
+    assert.equal(hourly.current.signupsDaily.reduce((sum, item) => item.value + sum, 0), 6);
+    assert.equal(hourly.current.activeAccountsTotal, 1, 'deduplicate people across hours');
+    assert.equal(hourly.current.activeAccountsDaily.reduce((sum, item) => item.value + sum, 0), 3);
+    assert.equal(hourly.current.topupsDaily.reduce((sum, item) => item.amountCents + sum, 0), 3000);
+    assert.equal(hourly.previous.topupsDaily.reduce((sum, item) => item.amountCents + sum, 0), 500);
     assert.equal(rolling.range.from, '2026-03-28T22:30:00.000Z');
     assert.equal(rolling.range.to, '2026-03-29T22:30:00.000Z');
     assert.deepEqual(rollingComparison.range, rolling.range);

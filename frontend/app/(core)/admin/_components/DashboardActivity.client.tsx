@@ -1,0 +1,163 @@
+'use client';
+
+import Link from 'next/link';
+import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  Activity, ArrowDownRight, ArrowUpRight, CalendarDays, ChartColumn, ChartLine, ChevronDown, CircleDollarSign,
+  Download, Eye, EyeOff, Info, RefreshCw, Table2, UserPlus, Wallet,
+} from 'lucide-react';
+import type { MetricsRange, MetricsRangeLabel } from '@/lib/admin/types';
+import {
+  deltaText, overviewKeys, periodCaption, trendCsv, trendIntervals, trendNames, trendUnits, trendValue,
+  type OverviewTrend, type TrendGrain, type TrendKey, type TrendStyle,
+} from '@/lib/admin/overview-trends';
+import { buildActivityReceiptsHref } from '@/lib/admin/transaction-history';
+import { buildAdminUsersHref } from '@/lib/admin/registration-reporting';
+import { buildInsightsHref } from '../insights/_lib/insights-navigation';
+import { OverviewPlot, OverviewSpark } from './OverviewPlot.client';
+
+type Props = {
+  range: MetricsRange;
+  prior: MetricsRange;
+  trends: OverviewTrend[];
+  excludeInternal: boolean;
+  focus?: TrendKey;
+  weekly: boolean;
+  compare: boolean;
+  asOf?: string;
+};
+const periods = [['today', 'Aujourd’hui'], ['24h','24 h'], ['7d','7 j'], ['30d','30 j'], ['90d','90 j']] as const;
+const formats = [['lines', 'Courbes', ChartLine], ['bars', 'Barres', ChartColumn], ['table', 'Tableau', Table2]] as const;
+const icons = { signups: UserPlus, active: Activity, topups: Wallet, charges: CircleDollarSign };
+const descriptions = {
+  signups: 'Comptes créés, confirmés ou non. Ouvre un point pour retrouver les inscriptions correspondantes.',
+  active: 'Comptes distincts ayant lancé une génération terminée. Un compte peut être actif plusieurs jours. Le total le compte une seule fois.',
+  topups: 'Crédits ajoutés au portefeuille en USD. Les encaissements Stripe sont détaillés séparément dans l’historique, par devise.',
+  charges: 'Débits de génération en USD avant remboursements. Les reprises de crédit sont exclues.',
+};
+
+function Metric({ metric, compare, selected, select }: {
+  metric: OverviewTrend; compare: boolean; selected: boolean; select: () => void;
+}) {
+  const { current, previous, key } = metric;
+  const Icon = icons[key];
+  const direction = current && previous ? Math.sign(current.total - previous.total) : 0;
+  return <button type="button" className="ov-metric" data-metric={key} aria-pressed={selected} onClick={select}>
+    <span><Icon size={16} strokeWidth={1.7}/>{trendNames[key]}<OverviewSpark data={current}/></span>
+    <span>
+      {current ? <strong>{trendValue(key, current.total)}</strong> : <strong className="ov-unavailable">Indisponible</strong>}
+      {compare && current && previous ? <small data-direction={direction}
+        title={`Période précédente · ${trendValue(key, previous.total)}`}>
+        {direction > 0 ? <ArrowUpRight size={14}/> : direction < 0 ? <ArrowDownRight size={14}/> : null}
+        <span className="sr-only">{direction < 0 ? 'Baisse de ' : direction > 0 ? 'Hausse de ' : 'Stable '}</span>
+        {deltaText(current.total, previous.total)}
+      </small> : null}
+    </span>
+  </button>;
+}
+
+function saveCsv(key: TrendKey, content: string, range: MetricsRange, grain: TrendGrain, exclude: boolean) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
+  link.download = `maxvideoai-${key}-${grain}-${range.label}-${range.to.slice(0,10)}-${exclude ? 'hors-admin' : 'complet'}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+}
+
+export function DashboardActivity({ range, prior, trends, excludeInternal, asOf, ...initial }: Props) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [key, setKey] = useState(initial.focus ?? trends.find(item => item.current)?.key ?? overviewKeys[0]);
+  const [compare, setCompare] = useState(initial.compare);
+  const [weekly, setWeekly] = useState(initial.weekly);
+  const [style, setStyle] = useState<TrendStyle>('lines');
+  const [info, setInfo] = useState(false);
+  const grain: TrendGrain = range.days === 1 ? 'hour' : weekly && range.days >= 14 ? 'week' : 'day';
+  const trend = trends.find(row => row.key === key)!;
+  const current = trendIntervals(trend.current, grain);
+  const previous = compare ? trendIntervals(trend.previous, grain) : [];
+  const title = `${trendNames[key]} par ${trendUnits[grain]}`;
+  const href = (period: MetricsRangeLabel, excluded = excludeInternal, fixed = asOf) => {
+    const params = new URLSearchParams({ range: period });
+    if (!excluded) params.set('excludeAdmin', '0');
+    if (period === 'custom') params.set('days', String(range.days));
+    if (key !== 'signups') params.set('focus', key);
+    if (weekly) params.set('grain', 'weekly');
+    if (!compare) params.set('compare', '0');
+    if (fixed) params.set('asOf', fixed);
+    return '/admin?' + params;
+  };
+  const detailsHref = buildInsightsHref({ range: range.label, days: range.days, excludeAdmin: excludeInternal,
+    focus: key, grain: grain === 'week' ? 'weekly' : 'daily', compare, asOf: range.to });
+  const caption = range.days === 1 ? periodCaption(range, true) : periodCaption(range);
+  const year = new Date(range.to).toLocaleDateString('fr-FR', { timeZone: 'Europe/Madrid', year: 'numeric' });
+  return <section className="ov-activity" data-metric={key} aria-labelledby="admin-title" aria-busy={pending}>
+    <header className="ad-heading">
+      <div>
+        <h1 id="admin-title">Vue d’ensemble</h1>
+        <div className="ov-period">
+          <CalendarDays size={14}/><span title={periodCaption(range, true)}>{caption}{range.days > 1 ? ' ' + year : ''}</span>
+          <span>·</span><Link prefetch={false} href={href(range.label,!excludeInternal)}
+            title={excludeInternal ? 'Inclure les comptes et les crédits internes' : 'Exclure les comptes et les crédits internes'}>
+            {excludeInternal ? 'Hors admin' : 'Admin inclus'}
+          </Link>
+        </div>
+      </div>
+      <div className="ov-tools">
+        <nav className="ad-switch" aria-label="Période du rapport">
+          {periods.map(([id,label]) => <Link key={id} href={href(id)} prefetch={false}
+            aria-current={range.label === id ? 'page' : undefined}>{label}</Link>)}
+          {range.label === 'custom' ? <span aria-current="page">{range.days} j</span> : null}
+        </nav>
+        <button type="button" className="ad-icon" aria-label="Actualiser" title="Actualiser jusqu’à maintenant"
+          onClick={() => startTransition(() => asOf ? router.replace(href(range.label, excludeInternal, '')) : router.refresh())}>
+          <RefreshCw size={15} className={pending ? 'animate-spin' : ''}/>
+        </button>
+        <button type="button" className="ad-icon" aria-label="Exporter la série en CSV" disabled={!current.length} title="Exporter la série en CSV"
+          onClick={() => saveCsv(key, trendCsv(key,current,previous),range,grain,excludeInternal)}><Download size={16}/></button>
+      </div>
+    </header>
+    <div className="ov-metrics" role="group" aria-label="Indicateur">
+      {trends.map(metric => <Metric key={metric.key} metric={metric} selected={key === metric.key} compare={compare} select={() => setKey(metric.key)}/>)}
+    </div>
+    <div className="ov-chart-bar">
+      <h2>{range.days >= 14 ? <label>
+        {title}<ChevronDown size={14}/>
+        <select aria-label="Regrouper les valeurs" value={grain} onChange={event => setWeekly(event.target.value === 'week')}>
+          <option value="day">Par jour</option><option value="week">Par semaine</option>
+        </select>
+      </label> : title}</h2>
+      <button type="button" className="ov-details" aria-expanded={info} onClick={() => setInfo(!info)}><Info size={14}/>Détails</button>
+      <div className="ov-legend">
+        <span>{periodCaption(range)}</span>
+        <button type="button" aria-pressed={compare} aria-label="Comparer avec la période précédente"
+          title={compare ? 'Masquer la période précédente' : 'Comparer avec la période précédente'} onClick={() => setCompare(!compare)}>
+          {compare ? <><span>{periodCaption(prior)}</span><Eye size={14}/></> : <><EyeOff size={14}/> Comparer</>}
+        </button>
+      </div>
+      <div className="ad-switch" role="group" aria-label="Représentation">
+        {formats.map(([id,label,Icon]) => <button key={id} type="button" aria-label={label} title={label}
+          aria-pressed={style === id} onClick={() => setStyle(id)}><Icon size={15}/></button>)}
+      </div>
+    </div>
+    {info ? <div className="ov-method">
+      <p>{descriptions[key]} {excludeInternal ? 'Compte admin et crédits manuels exclus.' : 'Activité interne comprise.'}</p>
+      <p>{periodCaption(range,true)}{compare ? ' · Comparaison du ' + periodCaption(prior,true) : ''}</p>
+      {range.label !== '24h' ? <p>La dernière journée est en cours. Les deux périodes sont arrêtées à durée écoulée comparable.</p> : null}
+      {grain === 'week' && range.days % 7 ? <p>Premier groupe de {range.days % 7} j, puis tranches de 7 jours.</p> : null}
+    </div> : null}
+    {trend.current ? <OverviewPlot key={`${key}-${grain}-${style}`} metric={key} style={style} grain={grain} excludeInternal={excludeInternal}
+      current={current} previous={previous}/> :
+      <p className="ov-empty" role="status">{key === 'signups' ? 'Inscriptions indisponibles' : 'Données indisponibles'} pour cette période.
+        <button type="button" onClick={() => startTransition(() => router.refresh())}>Réessayer</button></p>}
+    <nav className="ov-drill" aria-label="Détail des indicateurs">
+      {key === 'charges' || key === 'topups'
+        ? <Link prefetch={false} href={buildActivityReceiptsHref(range, excludeInternal, key)}>
+            {key === 'charges' ? 'Voir les débits' : 'Voir les recharges'}
+          </Link>
+        : <Link prefetch={false} href={buildAdminUsersHref(range,excludeInternal)}>Comptes de la période</Link>}
+      <Link prefetch={false} href={detailsHref}>Historique et paiements</Link>
+    </nav>
+  </section>;
+}

@@ -36,7 +36,7 @@ export function PlaylistsManagerSelectionPanel({
   if (!playlist || (destination && !destination.editable)) {
     return (
       <div className="rounded-card border border-dashed border-hairline bg-surface p-10 text-center text-sm text-text-secondary">
-        {destination?.warning ?? 'Select a connected destination to start curating. Missing and historical collections are listed below for diagnosis.'}
+        {destination?.warning ?? 'Choisis une page active pour organiser ses vidéos.'}
       </div>
     );
   }
@@ -48,13 +48,13 @@ export function PlaylistsManagerSelectionPanel({
     <>
       {playlist.surfaceRole === 'family' ? (
         <p className="text-xs text-text-secondary">
-          This list controls the editorial first positions. The existing family feed may add eligible media afterwards.
+          Cette liste fixe les premières positions. Les autres vidéos éligibles de la famille peuvent suivre.
         </p>
       ) : null}
       <PlaylistItemsSection isPending={isPending} {...itemsSectionProps} />
       <details className="border-t border-border pt-4">
         <summary className="cursor-pointer text-xs font-medium text-text-secondary">
-          Collection details and maintenance
+          Détails et gestion de la collection
         </summary>
         <PlaylistDetailsPanel
           isPending={isPending || itemsSectionProps.isItemsDirty}

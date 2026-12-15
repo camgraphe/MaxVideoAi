@@ -1,24 +1,29 @@
 import './admin-workspace.css';
+import './admin-rail.css';
+import './admin-controls.css';
+import './admin-register.css';
+import './admin-quick-access.css';
 import type { ReactNode } from 'react';
+import type { AdminTheme, RowDensity } from '@/components/admin/admin-preferences.client';
 
 type AdminFrameProps = {
   sidebar: ReactNode;
   topbar: ReactNode;
   children: ReactNode;
+  overlay?: ReactNode;
+  theme?: AdminTheme;
+  collapsed?: boolean;
+  density?: RowDensity;
 };
 
-export function AdminFrame({ sidebar, topbar, children }: AdminFrameProps) {
-  return (
-    <div className="admin-workspace min-h-screen overflow-x-hidden bg-bg">
-      <div className="flex min-h-screen">
-        {sidebar}
-        <div className="flex min-h-screen min-w-0 flex-1 flex-col bg-transparent">
-          {topbar}
-          <main className="flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-            <div className="mx-auto flex w-full max-w-[1520px] flex-col gap-4">{children}</div>
-          </main>
-        </div>
-      </div>
+export function AdminFrame({ sidebar, topbar, children, overlay, theme, collapsed, density }: AdminFrameProps) {
+  return <div className="admin-workspace" lang="fr" data-admin-theme={theme} data-compact-nav={collapsed || undefined} data-density={density}>
+    <a className="ad-skip" href="#admin-main">Aller au contenu</a>
+    {sidebar}
+    <div className="ad-page">
+      {topbar}
+      <main id="admin-main" tabIndex={-1}>{children}</main>
     </div>
-  );
+    {overlay}
+  </div>;
 }

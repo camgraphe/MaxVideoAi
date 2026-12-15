@@ -11,9 +11,9 @@ import type {
 const FAILURE_STATES = new Set(['failed', 'error', 'errored', 'cancelled', 'canceled', 'aborted']);
 
 export const BUCKET_OPTIONS: Array<{ id: ModerationBucket; label: string; helper: string }> = [
-  { id: 'not-published', label: 'Not published', helper: 'Anything not yet published on the site' },
-  { id: 'published', label: 'Published', helper: 'Live on site and eligible for public surfaces' },
-  { id: 'all', label: 'All', helper: 'Everything in the editorial publication queue' },
+  { id: 'not-published', label: 'Non publié', helper: 'Anything not yet published on the site' },
+  { id: 'published', label: 'Publié', helper: 'Live on site and eligible for public surfaces' },
+  { id: 'all', label: 'Tout', helper: 'Everything in the editorial publication queue' },
 ];
 
 export const SURFACE_OPTIONS = PRIMARY_MODERATION_FILTERS;
@@ -43,11 +43,10 @@ export function compareChronologically(
 }
 
 export function formatDate(value?: string | null) {
-  if (!value) return 'Unknown';
+  if (!value) return '—';
   try {
-    return new Intl.DateTimeFormat('en-US', {
-      dateStyle: 'short',
-      timeStyle: 'medium',
+    return new Intl.DateTimeFormat('fr-FR', {
+      day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit',
       timeZone: 'Europe/Paris',
     }).format(new Date(value));
   } catch {
@@ -71,9 +70,9 @@ export function resolvePublicationState(video: Pick<ModerationVideo, 'visibility
 }
 
 export function getPublicationLabel(video: Pick<ModerationVideo, 'visibility' | 'isPublishedOnSite'>) {
-  if (video.isPublishedOnSite) return 'Published';
-  if (video.visibility === 'private') return 'Private';
-  return 'Not published';
+  if (video.isPublishedOnSite) return 'Publié';
+  if (video.visibility === 'private') return 'Privé';
+  return 'Non publié';
 }
 
 export function matchesBucket(
@@ -94,10 +93,10 @@ export function PublicationPill({ state }: { state: PublicationState }) {
 
   const label =
     state === 'published'
-      ? 'Published'
+      ? 'Publié'
       : state === 'private'
-        ? 'Private'
-        : 'Not published';
+        ? 'Privé'
+        : 'Non publié';
 
   return <span className={`inline-flex rounded-full border px-2 py-1 text-[11px] font-semibold ${className}`}>{label}</span>;
 }

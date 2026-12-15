@@ -33,13 +33,13 @@ test('history filter changes discard the cursor and pending navigation locks con
     };
     await act(async () => root.render(React.createElement(TransactionHistoryControls, props)));
     const button = (name: string) =>
-      [...dom.window.document.querySelectorAll('button')].find((el) => el.textContent === name)!;
-    await act(async () => button('Refunds').click());
+      [...dom.window.document.querySelectorAll('button')].find((el) => el.textContent === name || el.getAttribute('aria-label') === name)!;
+    await act(async () => button('Remboursements').click());
     assert.equal(new URL(urls[0], 'http://localhost').searchParams.get('cursor'), null);
     assert.equal(new URL(urls[0], 'http://localhost').searchParams.get('type'), 'refund');
-    await act(async () => button('Next page').click());
+    await act(async () => button('Page suivante').click());
     assert.equal(new URL(urls[1], 'http://localhost').searchParams.get('cursor'), 'next');
-    const period = dom.window.document.querySelector<HTMLSelectElement>('select[aria-label="Transaction period"]')!;
+    const period = dom.window.document.querySelector<HTMLSelectElement>('select[aria-label="Période des transactions"]')!;
     await act(async () => {
       period.value = 'today';
       period.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
@@ -47,9 +47,9 @@ test('history filter changes discard the cursor and pending navigation locks con
     assert.equal(new URL(urls[2], 'http://localhost').searchParams.get('period'), 'today');
     assert.equal(new URL(urls[2], 'http://localhost').searchParams.get('cursor'), null);
     await act(async () => root.render(React.createElement(TransactionHistoryControls, { ...props, pending: true })));
-    assert.equal(button('Search').disabled, true);
-    assert.equal(button('Next page').disabled, true);
-    assert.equal(button('Refunds').disabled, true);
+    assert.equal(button('Rechercher').disabled, true);
+    assert.equal(button('Page suivante').disabled, true);
+    assert.equal(button('Remboursements').disabled, true);
   } finally {
     await act(async () => root.unmount());
     dom.window.close();

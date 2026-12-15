@@ -3,122 +3,121 @@ export type AdminNavItem = {
   label: string;
   href: string;
   icon: string;
+  task: string;
+  keywords: string;
+  parent?: string;
+  download?: boolean;
 };
 
 export type AdminNavBadgeTone = 'info' | 'warn';
-
-export type AdminNavBadge = {
-  label: string;
-  tone?: AdminNavBadgeTone;
-};
-
+export type AdminNavBadge = { label: string; tone?: AdminNavBadgeTone };
 export type AdminNavBadgeMap = Record<string, AdminNavBadge[]>;
+export type AdminNavGroup = { id: string; label: string; items: AdminNavItem[]; secondary?: boolean };
 
-export type AdminNavGroup = {
-  id: string;
-  label: string;
-  items: AdminNavItem[];
-  secondary?: boolean;
-};
+function tool(id: string, label: string, path: string, icon: string, task: string, keywords: string, parent?: string): AdminNavItem {
+  return { id, label, href: '/admin' + path, icon, task, keywords, parent };
+}
 
-/** Sections share stable route owners; navigation never owns pricing or other domain state. */
+/** A child is an alternate view in a work area, not another permanent sidebar entry. */
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
-    id: 'overview',
-    label: 'Overview',
-    items: [
-      { id: 'hub-health', label: 'Today', href: '/admin', icon: 'dashboard' },
-      { id: 'insights', label: 'Insights', href: '/admin/insights', icon: 'insights' },
-      { id: 'mcp', label: 'MCP activity', href: '/admin/mcp', icon: 'insights' },
-      { id: 'studio-review', label: 'Assistant review', href: '/admin/assistants', icon: 'audit' },
-    ],
-  },
-  { id: 'users', label: 'Users', items: [{ id: 'users', label: 'Users', href: '/admin/users', icon: 'users' }] },
-  {
-    id: 'transactions',
-    label: 'Transactions',
-    items: [
-      { id: 'transactions', label: 'Wallet activity', href: '/admin/transactions', icon: 'transactions' },
-      { id: 'routing-economics', label: 'Routing economics', href: '/admin/routing/summary', icon: 'insights' },
-      { id: 'checkout-report', label: 'Checkout review', href: '/admin/checkout-report', icon: 'shield' },
+    id: 'overview', label: 'Pilotage', items: [
+      tool('hub-health','Vue d’ensemble','','dashboard','Voir les indicateurs','today overview dashboard accueil statistiques inscriptions revenus'),
+      tool('insights','Historique','/insights','insights','Comparer les périodes','insights courbes mois statistiques','hub-health'),
+      tool('engines','Modèles','/engines','engines','Comparer les modèles','engines model activity moteur performance'),
+      tool('routing-economics','Fournisseurs','/routing/summary','costs','Comparer les fournisseurs','routing economics prix marge fal','engines'),
+      tool('video-routing','Routage','/routing','routing','Inspecter le routage','video routing tentatives fournisseurs simulation','engines'),
+      tool('mcp','Assistants et MCP','/mcp','mcp','Suivre les connexions MCP','mcp activity claude clients outils essais allocations erreurs'),
+      tool('openai','Plugin ChatGPT','/mcp/openai','plugin','Contrôler le plugin ChatGPT','openai oauth autorisations réactivation','mcp'),
+      tool('studio-review','Milo et Studio','/assistants','assistant','Suivre Milo et les assistants','assistant review create studio astra coûts conversations','mcp'),
+      tool('studio','Revue Studio','/studio','audit','Examiner les requêtes Studio','review assistant sessions requêtes','mcp'),
+      tool('mobile','App mobile','/mobile','mobile','Suivre l’application mobile','ios android iphone natif native app','mcp'),
     ],
   },
   {
-    id: 'generations',
-    label: 'Generations',
-    items: [
-      { id: 'jobs', label: 'Generations', href: '/admin/jobs', icon: 'jobs' },
-      { id: 'video-routing', label: 'Video routing', href: '/admin/routing', icon: 'engines' },
-      { id: 'engines', label: 'Model activity', href: '/admin/engines', icon: 'engines' },
+    id: 'clients', label: 'Suivi client', items: [
+      tool('users','Utilisateurs','/users','users','Retrouver un compte','clients users email solde wallet fiche'),
+      tool('jobs','Générations','/jobs','jobs','Vérifier une génération','jobs incidents erreurs échec rendu remboursé support'),
+      tool('transactions','Transactions','/transactions','transactions','Retrouver une transaction','wallet activity crédits débit recharges paiement reçu remboursement'),
+      tool('checkout-report','Paiements','/checkout-report','shield','Vérifier les tentatives de paiement','checkout review stripe abandons refus paiement','transactions'),
     ],
   },
   {
-    id: 'content',
-    label: 'Content',
-    items: [
-      { id: 'moderation', label: 'Moderation', href: '/admin/moderation', icon: 'moderation' },
-      { id: 'editorial', label: 'Articles', href: '/admin/editorial', icon: 'blog' },
-      { id: 'marketing-media', label: 'Marketing media', href: '/admin/marketing-media', icon: 'examples' },
-      { id: 'playlists', label: 'Galleries', href: '/admin/playlists', icon: 'playlists' },
-      { id: 'homepage', label: 'Homepage', href: '/admin/home', icon: 'homepage' },
-      { id: 'video-seo', label: 'Video publishing', href: '/admin/video-seo', icon: 'examples' },
+    id: 'content', label: 'Publication', items: [
+      tool('playlists','Pages exemples','/playlists','playlists','Organiser les pages exemples','playlists galleries galerie couverture à la une familles trier ajouter vidéo'),
+      tool('marketing-media','Médiathèque','/marketing-media','examples','Choisir les vidéos du site','marketing media copie bibliothèque vidéo'),
+      tool('moderation','Modération','/moderation','moderation','Examiner les créations','moderation media images audios vidéos sons écouter lecteur qualité publier'),
+      tool('editorial','Site et articles','/editorial','blog','Gérer les articles','editorial blog brouillon rédiger publier'),
+      tool('homepage','Accueil du site','/home','homepage','Modifier la page d’accueil','homepage home contenu','editorial'),
+      tool('video-seo','SEO vidéo','/video-seo','seo','Référencer une vidéo','video publishing watch pages sitemap google','editorial'),
+      tool('seo','Search Console','/seo','insights','Accéder à Search Console','google gsc seo trafic référencement indexation','editorial'),
     ],
   },
   {
-    id: 'settings',
-    label: 'Settings',
-    secondary: true,
-    items: [
-      { id: 'settings', label: 'Settings', href: '/admin/settings', icon: 'settings' },
-      { id: 'pricing', label: 'Pricing', href: '/admin/pricing', icon: 'billing-products' },
-      { id: 'service-notice', label: 'Service notice', href: '/admin/system', icon: 'bell' },
-      { id: 'infra-costs', label: 'Infrastructure costs', href: '/admin/infra-costs', icon: 'costs' },
-      { id: 'audit-log', label: 'Audit log', href: '/admin/audit', icon: 'audit' },
-      { id: 'billing-products', label: 'Billing products', href: '/admin/billing-products', icon: 'billing-products' },
-      { id: 'legal', label: 'Legal', href: '/admin/legal', icon: 'legal' },
-      { id: 'marketing', label: 'Marketing consent', href: '/admin/marketing', icon: 'marketing' },
-      { id: 'consents', label: 'Export consents', href: '/admin/consents.csv', icon: 'consents' },
+    id: 'settings', label: 'Administration', secondary: true, items: [
+      tool('settings','Tous les outils','/settings','settings','Rechercher un outil','settings paramètres réglages préférences thème'),
+      tool('pricing','Tarifs','/pricing','costs','Gérer les tarifs','pricing prix catalogue modèles remises'),
+      tool('billing-products','Produits fixes','/billing-products','transactions','Consulter les produits fixes','billing products outils tarifs','pricing'),
+      tool('infra-costs','Infrastructure','/infra-costs','costs','Suivre les coûts techniques','infrastructure costs consommation hébergement stockage'),
+      tool('service-notice','Message de service','/system','bell','Afficher un message de service','service notice bannière système panne'),
+      tool('audit-log','Journal','/audit','audit','Lire le journal des actions','audit log historique intervention équipe changements'),
+      tool('diagnostic','Diagnostic','/turnstile-diagnostic','shield','Diagnostiquer Turnstile','cloudflare connexion vérification','audit-log'),
+      tool('legal','Consentements','/legal','legal','Consulter les consentements','legal contrats conditions conformité'),
+      tool('reference-reviews','Droits des médias','/legal/reference-reviews','shield','Vérifier les droits des médias','reference reviews légalité image référence','legal'),
+      tool('marketing','Marketing','/marketing','marketing','Gérer les consentements marketing','marketing consent newsletter','legal'),
+      { ...tool('consents','Exporter les consentements','/consents.csv','consents','Exporter les consentements en CSV','consents export csv','legal'), download: true },
     ],
   },
 ];
 
 export const ADMIN_EXTERNAL_LINKS = [
-  { label: 'View site', href: '/' },
+  { label: 'Ouvrir le site', href: '/' },
   { label: 'Search Console', href: 'https://search.google.com/search-console' },
 ];
 
+export const ADMIN_ARCHIVE = tool('membership','Anciennes adhésions','/membership','audit','Voir les anciennes adhésions','membership history remises archives');
+export const ADMIN_TOOLS = [...ADMIN_NAV_GROUPS.flatMap(group => group.items), ADMIN_ARCHIVE];
+export const ADMIN_DIRECTORY = [
+  { id: 'clients', title: 'Suivi client', icon: 'users', tools: ['users', 'jobs', 'transactions', 'checkout-report'] },
+  { id: 'content', title: 'Publication', icon: 'playlists', tools: ['playlists', 'marketing-media', 'moderation', 'homepage', 'editorial'] },
+  { id: 'agents', title: 'Assistants et applications', icon: 'mcp', tools: ['mcp', 'openai', 'studio-review', 'studio', 'mobile'] },
+  { id: 'stats', title: 'Pilotage et coûts', icon: 'insights', tools: ['hub-health','insights','engines','routing-economics','video-routing','infra-costs'] },
+  { id: 'rights', title: 'Visibilité et droits', icon: 'shield', tools: ['video-seo','seo','reference-reviews','legal','marketing','consents'] },
+  { id: 'operations', title: 'Administration', icon: 'settings', tools: ['pricing','billing-products','service-notice','audit-log','diagnostic','membership'] },
+];
+
 export function normalizeAdminPath(pathname?: string | null): string {
-  if (!pathname) return '/';
-  const normalized = pathname.replace(/\/+$/, '');
-  return normalized || '/';
+  return pathname?.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
 }
 
 export function isAdminNavMatch(pathname: string | null | undefined, href: string): boolean {
   const current = normalizeAdminPath(pathname);
   const target = normalizeAdminPath(href);
-  const isAdminRoute = target.startsWith('/admin');
-
-  if (!isAdminRoute) {
-    return current === target;
-  }
-
-  if (target === '/admin') {
-    return current === target;
-  }
-
-  return current === target || current.startsWith(`${target}/`);
+  return current === target || (target.startsWith('/admin/') && current.startsWith(`${target}/`));
 }
 
 export function findAdminNavMatch(
-  pathname: string | null | undefined,
-  groups: AdminNavGroup[]
+  pathname: string | null | undefined, groups: AdminNavGroup[],
 ): { group: AdminNavGroup; item: AdminNavItem } | null {
+  let best: { group: AdminNavGroup; item: AdminNavItem } | null = null;
   for (const group of groups) {
     for (const item of group.items) {
-      if (isAdminNavMatch(pathname, item.href)) {
-        return { group, item };
-      }
+      if (isAdminNavMatch(pathname, item.href) && (!best || item.href.length > best.item.href.length)) best = { group, item };
     }
   }
-  return null;
+  return best;
+}
+
+export function searchText(value: string) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’\-/.]+/g, ' ').toLowerCase().trim();
+}
+
+export function matchesAdminTool(tool: AdminNavItem, query: string) {
+  const haystack = searchText([tool.label, tool.task, tool.keywords, tool.href].join(' '));
+  return searchText(query).split(/\s+/).every(word => haystack.includes(word));
+}
+
+export function canPinAdminTool(item: AdminNavItem) {
+  return !item.download && item.id !== 'settings' &&
+    (Boolean(item.parent) || item.id === ADMIN_ARCHIVE.id || ADMIN_NAV_GROUPS.some(group => group.secondary && group.items.some(entry => entry.id === item.id)));
 }

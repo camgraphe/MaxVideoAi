@@ -1,3 +1,5 @@
+import './curation.css';
+import './moderation.css';
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';

@@ -1,9 +1,11 @@
+import { walletFundedReceiptSql } from '@/lib/wallet-funding';
+import { creditReversalSql } from '@/server/wallet-receipt-classification';
 import { receiptPurchaseProjection, receiptRouteJoin } from './video-purchase';
 import { query } from '@/lib/db';
 import { buildMcpClientEvidenceSql } from '@/server/admin-mcp-outcomes-queries';
 import { STRIPE_TOPUP_PAYMENT_JOIN } from './payment-evidence';
 
-export async function transactionSelectForCurrentSchema(receiptDetail = false) {
+export async function transactionSelectForCurrentSchema(receiptDetail = false, historyPage = false) {
   const [schema] = await query<{
     available: boolean;
     has_origin: boolean;
@@ -48,6 +50,9 @@ export async function transactionSelectForCurrentSchema(receiptDetail = false) {
        r.type,
        r.amount_cents,
        r.currency,
+       ${walletFundedReceiptSql('r')} AS wallet_funded,
+       r.type = 'charge' AND (${creditReversalSql('r')}) AS credit_reversal,
+       ${historyPage ? `to_char(r.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_at,` : ''}
        stripe_payment.amount_cents AS stripe_payment_cents,
        stripe_payment.currency AS stripe_payment_currency,
        r.description,
@@ -90,7 +95,7 @@ export async function transactionSelectForCurrentSchema(receiptDetail = false) {
          ORDER BY r3.created_at DESC, r3.id DESC
          LIMIT 1
        ) AS latest_charge_id
-     FROM app_receipts r
+     FROM ${historyPage ? 'matching_receipts' : 'app_receipts'} r
      ${STRIPE_TOPUP_PAYMENT_JOIN}
      LEFT JOIN app_jobs j ON j.job_id = r.job_id
      ${receiptDetail && schema?.has_jobs && schema.has_attempts ? receiptRouteJoin : ''}

@@ -12,6 +12,8 @@ export type VideoPurchase = {
 export type RawTransactionRow = {
   job_purchase?: ReceiptVideoEvidence | null;
   receipt_id: number;
+  wallet_funded?: boolean;
+  credit_reversal?: boolean;
   user_id: string | null;
   type: string;
   amount_cents: number | string | null;
@@ -45,6 +47,8 @@ export type RawTransactionRow = {
 };
 
 export type AdminTransactionRecord = {
+  walletFunded?: boolean;
+  creditReversal?: boolean;
   videoPurchase?: VideoPurchase | null;
   receiptId: number;
   userId: string | null;

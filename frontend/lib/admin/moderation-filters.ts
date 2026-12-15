@@ -6,8 +6,8 @@ export type ModerationSurface = JobSurface | FinishingToolId | CreatorToolId;
 type ModerationFilter = { id: ModerationSurface; label: string; by: 'surface' | 'tool-id' | 'creator' };
 
 export const PRIMARY_MODERATION_FILTERS = [
-  { id: 'video', label: 'Video', by: 'surface' },
-  { id: 'image', label: 'Image', by: 'surface' },
+  { id: 'video', label: 'Vidéos', by: 'surface' },
+  { id: 'image', label: 'Images', by: 'surface' },
   { id: 'audio', label: 'Audio', by: 'surface' },
 ] as const satisfies readonly ModerationFilter[];
 
@@ -38,3 +38,33 @@ export function parseModerationSurface(value: string | null): ModerationSurface 
   const option = [...PRIMARY_MODERATION_FILTERS, ...TOOL_MODERATION_FILTERS].find(option => option.id === id);
   return option?.id ?? (id === 'tool' ? 'tool' : 'video');
 }
+
+export type ModerationBucket = 'not-published' | 'published' | 'all';
+
+export function parseModerationBucket(value: string | null): ModerationBucket {
+  switch ((value ?? '').trim().toLowerCase()) {
+    case 'needs-review':
+    case 'not-published':
+    case 'private':
+      return 'not-published';
+    case 'public':
+    case 'published':
+      return 'published';
+    case 'all':
+      return 'all';
+    default:
+      return 'not-published';
+  }
+}
+
+export type ModerationModelRow = {
+  engineId: string | null;
+  label: string;
+  total: number;
+  completed: number;
+  failed: number;
+  canceled: number;
+  latestFailure: string | null;
+};
+
+export type ModerationFilters = { queryText: string; engineId: string; days: number };

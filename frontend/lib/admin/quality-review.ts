@@ -1,0 +1,45 @@
+import type { ModerationSurface } from './moderation-filters';
+
+export const qualityReasons = {
+  general: 'Qualité générale',
+  prompt: 'Respect du prompt',
+  artifacts: 'Artefacts',
+  motion: 'Mouvement',
+  audio: 'Son ou voix',
+  sync: 'Synchronisation',
+  text: 'Texte dans l’image',
+  playback: 'Lecture du fichier',
+} as const;
+export type QualityReason = keyof typeof qualityReasons;
+export type QualityMark = 'good' | 'issue';
+export type QualitySample = { model: string; surface: ModerationSurface; mark: QualityMark; reason: QualityReason };
+export type QualitySession = ReadonlyMap<string, QualitySample>;
+
+/** No prompt, user, media URL or generation ID ever goes into an export. */
+export function qualitySummary(samples: QualitySession) {
+  type Group = { model: string; surface: ModerationSurface; good: number; issue: number; reasons: Map<QualityReason, number> };
+  const groups = new Map<string, Group>();
+  for (const { model, surface, mark, reason } of samples.values()) {
+    const key = JSON.stringify([surface,model]);
+    const entry = groups.get(key) ?? { model, surface, good: 0, issue: 0, reasons: new Map<QualityReason, number>() };
+    entry[mark]++;
+    if (mark === 'issue') entry.reasons.set(reason,(entry.reasons.get(reason) ?? 0) + 1);
+    groups.set(key,entry);
+  }
+  return [...groups.values()].sort((a,b) => b.issue - a.issue || b.good - a.good || a.model.localeCompare(b.model, 'fr'));
+}
+
+function field(value: string) {
+  const clean = value.replace(/[\n\r\t]/g,' ').trim();
+  return '"' + (/^[=+@-]/.test(clean) ? "'" : '') + clean.replaceAll('"','""') + '"';
+}
+
+export function qualityCsv(samples: QualitySession, date: Date) {
+  const reasons = Object.keys(qualityReasons) as QualityReason[];
+  const header = ['Bilan (UTC)', 'Type', 'Modèle', 'Examinées', 'Réussies', 'À revoir', ...reasons.map(key => qualityReasons[key])];
+  const rows = qualitySummary(samples).map(group => [
+    date.toISOString(), field(group.surface), field(group.model), group.good + group.issue, group.good, group.issue,
+    ...reasons.map(key => group.reasons.get(key) ?? 0),
+  ]);
+  return '\uFEFF' + [header, ...rows].map(row => row.join(';')).join('\r\n');
+}

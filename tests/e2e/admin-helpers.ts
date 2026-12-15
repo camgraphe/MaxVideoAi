@@ -52,7 +52,7 @@ export async function firstRowJobId(page: Page) {
 export async function firstRowReceiptId(page: Page) {
   const row = page.locator('tbody tr').first();
   await expect(row).toBeVisible();
-  const receipt = ((await row.locator('td').first().getByRole('button').textContent()) ?? '').trim();
+  const receipt = ((await row.getByRole('button', {name: /^Reçu #/}).textContent()) ?? '').trim();
   return receipt.replace(/^#/, '');
 }
 

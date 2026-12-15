@@ -60,7 +60,7 @@ test('opens_connected_hub_before_inventory', async () => {
     assert.equal(document.querySelectorAll('[data-destination-picker]').length, 1);
     assert.equal(document.querySelector('[data-long-inventory]'), null);
     assert.equal(document.querySelector('[data-current-destination-header]'), null);
-    assert.match(picker.textContent!, /examples/i);
+    assert.match(picker.textContent!, /Galerie principale/i);
     assert.equal(document.querySelector('[data-destination-id="examples"]'), null,
       'the destination list opens on demand instead of occupying the first viewport');
   } finally { await view.close(); }
@@ -78,7 +78,7 @@ test('dirty draft blocks destination selection without confirmation', async () =
     await act(async () => (view.dom.window.document.querySelector('[data-destination-section-toggle="families"]') as HTMLButtonElement).click());
     await act(async () => (view.dom.window.document.querySelector('[data-destination-id="family:wan"]') as HTMLButtonElement).click());
     assert.equal(view.requests.length, 0);
-    assert.match(view.dom.window.document.querySelector('[data-destination-picker] button[aria-haspopup]')!.textContent!, /examples/i);
+    assert.match(view.dom.window.document.querySelector('[data-destination-picker] button[aria-haspopup]')!.textContent!, /Galerie principale/i);
   } finally { await view.close(); }
 });
 
@@ -135,11 +135,11 @@ test('shared playlist IDs keep the selected logical destination after a successf
     const { document } = view.dom.window;
     await act(async () => (document.querySelector('[data-destination-picker] button[aria-haspopup]') as HTMLButtonElement).click());
     await act(async () => (document.querySelector('[data-destination-id="starter"]') as HTMLButtonElement).click());
-    assert.match(document.querySelector('[data-destination-picker]')!.textContent!, /Examples/);
+    assert.match(document.querySelector('[data-destination-picker]')!.textContent!, /Galerie principale/);
     assert.equal(view.requests[0].url, '/api/admin/playlists/shared');
     await act(async () => view.requests[0].resolve(Response.json({ ok: true, playlist: playlist('shared'), items: [] })));
-    assert.match(document.querySelector('[data-destination-picker] button[aria-haspopup]')!.textContent!, /Starter video/);
-    assert.match(document.querySelector('[data-destination-picker]')!.textContent!, /Starter video/);
+    assert.match(document.querySelector('[data-destination-picker] button[aria-haspopup]')!.textContent!, /Vidéos de démarrage/);
+    assert.match(document.querySelector('[data-destination-picker]')!.textContent!, /Vidéos de démarrage/);
     assert.equal(document.querySelector('[data-destination-picker] a[data-live-page]')?.getAttribute('href'), '/app?tab=starter');
     await act(async () => (document.querySelector('[data-destination-picker] button[aria-haspopup]') as HTMLButtonElement).click());
     await act(async () => (document.querySelector('[data-destination-section-toggle="maintenance"]') as HTMLButtonElement).click());
@@ -182,7 +182,7 @@ test('missing model collections offer one explicit creation action without writi
     await act(async () => (document.querySelector('[data-destination-picker] button[aria-haspopup]') as HTMLButtonElement).click());
     const create = document.querySelector('[data-create-missing-model-collections]') as HTMLButtonElement;
     assert.ok(create);
-    assert.match(create.textContent ?? '', /create 2 empty model collections/i);
+    assert.match(create.textContent ?? '', /Créer 2 collections vides/i);
     assert.equal(view.requests.length, 0, 'opening the selector remains read-only');
     await act(async () => create.click());
     assert.equal(view.requests.length, 1);
@@ -212,7 +212,7 @@ test('legacy order save refreshes destination counts and source chain', async ()
     assert.equal(view.requests[2].url, '/api/admin/playlists');
     await act(async () => view.requests[2].resolve(Response.json({ ok: true, playlists: [playlist('examples')],
       destinations: [{ ...examples, publicCount: 1, sourceSlugs: ['new-source'] }] })));
-    assert.match(document.querySelector('[data-destination-picker]')!.textContent!, /1 public media/);
+    assert.match(document.querySelector('[data-destination-picker]')!.textContent!, /1 en ligne/);
     const details = document.querySelector('[data-source-chain]') as HTMLDetailsElement;
     assert.ok(details);
     assert.ok(document.querySelector('[data-destination-editor]')!.compareDocumentPosition(details) & document.defaultView!.Node.DOCUMENT_POSITION_FOLLOWING,
@@ -233,21 +233,21 @@ test('curation save refreshes the destination projection', async () => {
       isPublic: true, revision: 'r1', config: null };
     const candidate = { id: 'one', prompt: 'One', engineId: 'wan-3', engineLabel: 'Wan 3', videoUrl: '/one.mp4', thumbUrl: null, createdAt: '' };
     await act(async () => view.requests[0].resolve(Response.json({ ok: true, snapshot, selectedItems: [candidate], selectedTotal: 1, initialIds: ['one'] })));
-    assert.match(document.querySelector('[data-opening-unavailable]')?.textContent ?? '', /until gallery storage is enabled/i);
+    assert.match(document.querySelector('[data-opening-unavailable]')?.textContent ?? '', /stockage de la couverture est désactivé/i);
     assert.ok(document.querySelector('[data-opening-board]')?.contains(document.querySelector('[data-opening-unavailable]')),
       'the storage note stays inside the opening board instead of adding another row before the videos');
     assert.equal(document.querySelectorAll('[data-opening-board] [data-opening-slot]').length, 4,
       'the current first four remain visible as the page-order gallery preview without opening storage');
-    assert.match((document.querySelector('[data-opening-slot="1"] button') as HTMLButtonElement).getAttribute('aria-label') ?? '', /choose opening slot 1/i);
+    assert.match((document.querySelector('[data-opening-slot="1"] button') as HTMLButtonElement).getAttribute('aria-label') ?? '', /choisir l’emplacement 1/i);
     assert.equal(view.requests.length, 1, 'candidate inventory stays deferred until the explorer opens');
-    await act(async () => [...document.querySelectorAll('button')].find(button => button.textContent === 'Preview changes')!.click());
+    await act(async () => [...document.querySelectorAll('button')].find(button => button.textContent === 'Vérifier les changements')!.click());
     await act(async () => view.requests[1].resolve(Response.json({ ok: true, preview: { items: [candidate], token: 't1', revision: 'r1' } })));
-    await act(async () => [...document.querySelectorAll('button')].find(button => button.textContent === 'Save changes')!.click());
+    await act(async () => [...document.querySelectorAll('button')].find(button => button.textContent === 'Enregistrer')!.click());
     await act(async () => view.requests[2].resolve(Response.json({ ok: true, snapshot: { ...snapshot, revision: 'r2' } })));
     assert.equal(view.requests[3].url, '/api/admin/playlists');
     await act(async () => view.requests[3].resolve(Response.json({ ok: true, playlists: [managed],
       destinations: [{ ...examples, publicCount: 1, sourceSlugs: ['manual-only'] }] })));
-    assert.match(document.querySelector('[data-destination-picker]')!.textContent!, /1 public media/);
+    assert.match(document.querySelector('[data-destination-picker]')!.textContent!, /1 en ligne/);
     assert.match(document.querySelector('[data-source-chain]')!.textContent!, /manual-only/);
   } finally { await view.close(); }
 });
@@ -268,11 +268,11 @@ test('fallback opening keeps its first four videos separate from the manual tail
     const { document } = view.dom.window;
     assert.deepEqual([...document.querySelectorAll('[data-opening-slot]')].map(slot => slot.getAttribute('data-opening-id')), ids.slice(0, 4));
     assert.deepEqual([...document.querySelectorAll('[data-selected-grid] [data-curation-item]')].map(item => item.getAttribute('data-curation-item')), ids.slice(4));
-    assert.match((document.querySelector('[data-opening-slot="1"] button') as HTMLButtonElement).getAttribute('aria-label') ?? '', /choose opening slot 1/i);
+    assert.match((document.querySelector('[data-opening-slot="1"] button') as HTMLButtonElement).getAttribute('aria-label') ?? '', /choisir l’emplacement 1/i);
     await act(async () => (document.querySelector('[data-opening-slot="1"] button') as HTMLButtonElement).click());
     assert.match(view.requests[1].url, /\/curation\/candidates\?/);
     await act(async () => view.requests[1].resolve(Response.json({ ok: true, items: candidates, total: 6, nextCursor: null })));
-    await act(async () => (document.querySelector('[aria-label="Eligible media"] [data-media-id="tail-a"] button') as HTMLButtonElement).click());
+    await act(async () => (document.querySelector('[aria-label="Vidéos disponibles"] [data-media-id="tail-a"] button') as HTMLButtonElement).click());
     assert.deepEqual([...document.querySelectorAll('[data-opening-slot]')].map(slot => slot.getAttribute('data-opening-id')),
       ['tail-a', 'portrait', 'side-a', 'side-b']);
     assert.deepEqual([...document.querySelectorAll('[data-selected-grid] [data-curation-item]')].map(item => item.getAttribute('data-curation-item')),
@@ -294,6 +294,6 @@ test('legacy remove refreshes the destination projection', async () => {
     assert.equal(view.requests[2].url, '/api/admin/playlists');
     await act(async () => view.requests[2].resolve(Response.json({ ok: true, playlists: [playlist('examples')],
       destinations: [{ ...examples, publicCount: 0 }] })));
-    assert.match(view.dom.window.document.querySelector('[data-destination-picker]')!.textContent!, /0 public media/);
+    assert.match(view.dom.window.document.querySelector('[data-destination-picker]')!.textContent!, /0 en ligne/);
   } finally { await view.close(); }
 });

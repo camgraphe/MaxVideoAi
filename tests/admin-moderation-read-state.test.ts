@@ -11,7 +11,7 @@ test('an unavailable moderation read shows an error rather than claiming an empt
     videos: [], initialCursor: null, initialError: 'Unable to load the moderation queue.', embedded: true,
   }));
   assert.match(html, /Unable to load the moderation queue/);
-  assert.doesNotMatch(html, /No video items in this moderation bucket/);
+  assert.doesNotMatch(html, /Aucune création pour ces filtres/);
 });
 
 test('separately finalized tool results are inspectable without publishing their intermediate job', () => {
@@ -22,10 +22,10 @@ test('separately finalized tool results are inspectable without publishing their
         prompt: '', createdAt: '2026-10-22T00:00:00Z', status: 'completed', visibility: 'private', indexable: false,
         seoWatch: false, publicationState: 'private', isPublishedOnSite: false, hasLegacyMismatch: false, canPublish }],
     }));
-    if (canPublish) assert.match(html, /Publish on site/);
+    if (canPublish) assert.match(html, /Publier sur le site/);
     else {
-      assert.doesNotMatch(html, /Publish on site/);
-      assert.match(html, /View only/);
+      assert.doesNotMatch(html, /Publier sur le site/);
+      assert.match(html, /Consultation seule/);
     }
   }
 });

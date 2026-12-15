@@ -76,7 +76,7 @@ export function VideoThumbnailEditor({
             poster={thumbUrl ?? undefined}
             controls
             playsInline
-            preload="metadata"
+            preload="none"
             onTimeUpdate={(event) => {
               const nextTime = event.currentTarget.currentTime;
               if (Number.isFinite(nextTime)) {

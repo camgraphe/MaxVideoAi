@@ -76,17 +76,17 @@ test.describe('admin critical flows', () => {
     const errors = trackClientErrors(page);
 
     await openAdminRoute(page, '/admin/transactions');
-    const period = page.getByLabel('Transaction period');
+    const period = page.getByLabel('Période des transactions');
     await expect(period).toHaveValue('all');
     const receiptId = await firstRowReceiptId(page);
     expect(receiptId).not.toBe('');
 
-    await page.getByLabel('Search transaction history').fill(receiptId);
-    await page.getByRole('button', {name:'Search',exact:true}).click();
+    await page.getByLabel('Rechercher une transaction').fill(receiptId);
+    await page.getByRole('button', {name:'Rechercher',exact:true}).click();
     await expect.poll(()=>new URL(page.url()).searchParams.get('q')).toBe(receiptId);
     await expect(page.locator('tbody tr').first()).toContainText(`#${receiptId}`);
     await page.goto(`/admin/transactions?receipt=${receiptId}`);
-    await expect(page.getByRole('heading', { name: `Receipt #${receiptId}`, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: `Reçu #${receiptId}`, exact: true })).toBeVisible();
 
     assertNoClientErrors(errors);
   });
@@ -197,12 +197,12 @@ test.describe('admin critical flows', () => {
       sourcePosition: { x: 8, y: 35 },
       targetPosition: { x: 150, y: 65 },
     });
-    await expect(page.locator('[data-draft-status]')).toHaveText('Unsaved changes');
+    await expect(page.locator('[data-draft-status]')).toHaveText('Modifications en cours');
     await expect.poll(order).toEqual([...before].reverse());
     await expect(opening).toHaveText(openingBefore);
-    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await page.getByRole('button', { name: 'Tout annuler', exact: true }).click();
     await expect.poll(order).toEqual(before);
-    await expect(page.locator('[data-draft-status]')).toHaveText('Saved');
+    await expect(page.locator('[data-draft-status]')).toHaveText('Enregistré');
     await expect(opening).toHaveText(openingBefore);
     expect(mutations).toEqual([]);
   });
@@ -265,7 +265,7 @@ test.describe('admin critical flows', () => {
     await expect(page.locator('[data-explorer-overlay]')).toHaveCount(0);
     await page.setViewportSize({ width: 1152, height: 950 });
     await picker.locator('button[aria-haspopup]').click();
-    const destinationMenu = page.getByRole('dialog', { name: 'Site destinations' });
+    const destinationMenu = page.getByRole('dialog', { name: 'Choisir une page' });
     await expect(destinationMenu).toBeVisible();
     const firstDestinationHit = await destinationMenu.locator('button[data-destination-id]').first().evaluate(button => {
       const box = button.getBoundingClientRect();
@@ -298,7 +298,7 @@ test.describe('admin critical flows', () => {
       if (width >= 960) expect(geometry.boardBottom - geometry.boardTop, `compact opening at ${width}px`).toBeLessThanOrEqual(width >= 1280 ? 460 : 310);
       const selectedColumns = await page.locator('[data-selected-grid] [data-curation-item]').evaluateAll(cards =>
         new Set(cards.map(card => Math.round(card.getBoundingClientRect().left))).size);
-      expect(selectedColumns, `selected card columns at ${width}px`).toBe(width >= 1280 ? 4 : width >= 900 ? 3 : width >= 640 ? 2 : 1);
+      expect(selectedColumns, `selected card columns at ${width}px`).toBe(width >= 1000 ? 4 : width >= 900 ? 3 : 2);
       if (width === 375) {
         const pickerWidths = await picker.evaluate(element => ({
           card: element.getBoundingClientRect().width,
@@ -317,18 +317,18 @@ test.describe('admin critical flows', () => {
     const desktopCapture = testInfo.outputPath('gallery-workbench-desktop.png');
     await page.screenshot({ path: desktopCapture });
     await testInfo.attach('Desktop gallery workbench', { path: desktopCapture, contentType: 'image/png' });
-    await board.getByRole('button', { name: 'Mobile preview' }).click();
+    await board.getByRole('button', { name: 'Vue mobile' }).click();
     const previewColumnCount = await board.locator('[data-opening-slot]').evaluateAll(cards =>
       new Set(cards.map(card => Math.round(card.getBoundingClientRect().left))).size);
     expect(previewColumnCount, 'mobile preview uses two columns even in a wide browser').toBe(2);
-    await board.getByRole('button', { name: 'Desktop preview' }).click();
+    await board.getByRole('button', { name: 'Vue ordinateur' }).click();
     await page.setViewportSize({ width: 375, height: 812 });
     const mobileCapture = testInfo.outputPath('gallery-workbench-mobile.png');
     await page.screenshot({ path: mobileCapture });
     await testInfo.attach('Mobile gallery workbench', { path: mobileCapture, contentType: 'image/png' });
-    const add = page.getByRole('button', { name: 'Add videos', exact: true });
+    const add = page.getByRole('button', { name: 'Ajouter des vidéos', exact: true });
     await add.click();
-    const explorer = page.getByRole('dialog', { name: 'Add videos' });
+    const explorer = page.getByRole('dialog', { name: 'Ajouter des vidéos' });
     await expect(explorer).toBeVisible();
     await expect.poll(() => candidateRequests.length).toBeGreaterThan(0);
     expect(Math.round((await explorer.boundingBox())!.width)).toBeGreaterThanOrEqual(374);
@@ -343,13 +343,13 @@ test.describe('admin critical flows', () => {
     expect(candidateColumns, 'search results retain readable two-column cards').toBe(2);
     await page.keyboard.press('Escape');
     await expect(explorer).toHaveCount(0);
-    const inspect = page.getByRole('button', { name: 'Inspect video' }).first();
+    const inspect = page.getByRole('button', { name: /^Voir la vidéo ·/ }).first();
     await inspect.click();
-    const inspector = page.getByRole('dialog', { name: 'Video details' });
+    const inspector = page.getByRole('dialog', { name: 'Détails de la vidéo' });
     await expect(inspector).toBeVisible();
     await expect(inspector.locator('video')).toHaveCount(0);
-    await expect(inspector).toContainText('Not selected for Video SEO');
-    await inspector.getByRole('button', { name: 'Play video' }).click();
+    await expect(inspector).toContainText('Non sélectionnée pour le SEO');
+    await inspector.getByRole('button', { name: 'Lire la vidéo' }).click();
     await expect(inspector.locator('video[preload="none"]')).toBeVisible();
     await expect(inspector.locator('video')).toBeFocused();
     await expect.poll(() => mediaRequests.length).toBeGreaterThan(0);
@@ -358,12 +358,12 @@ test.describe('admin critical flows', () => {
     await expect(inspect).toBeFocused();
     const selected = page.locator('[data-curation-item="tail-1"]');
     await selected.locator('summary').click();
-    await selected.getByRole('button', { name: 'Move item 1 down' }).click();
-    await page.getByRole('button', { name: 'Preview changes' }).click();
-    const preview = page.getByRole('dialog', { name: 'Page preview' });
-    await expect(preview).toContainText('First page · up to 24 videos');
-    await preview.getByRole('button', { name: 'Save this selection' }).click();
-    await expect(page.locator('[data-draft-status]')).toHaveText('Saved');
+    await selected.getByRole('button', { name: 'Descendre la vidéo 1' }).click();
+    await page.getByRole('button', { name: 'Vérifier les changements' }).click();
+    const preview = page.getByRole('dialog', { name: 'Aperçu de la page' });
+    await expect(preview).toContainText('Première page · jusqu’à 24 vidéos');
+    await preview.getByRole('button', { name: 'Enregistrer la sélection' }).click();
+    await expect(page.locator('[data-draft-status]')).toHaveText('Enregistré');
     expect(mutations).toEqual(['POST', 'PUT']);
   });
 

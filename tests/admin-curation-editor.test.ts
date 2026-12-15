@@ -86,14 +86,14 @@ test('retains_draft_after_rejection', async () => {
       ),
     );
     assert.equal(requests.length, 1, 'opening the workbench does not fetch the general candidate page');
-    await act(async () => button('Add videos').click());
+    await act(async () => button('Ajouter des vidéos').click());
     assert.equal(requests[1]?.url, '/api/admin/playlists/p/curation/candidates?limit=48');
     await act(async () => requests[1].resolve(Response.json({ok:true,items:candidates,nextCursor:null,total:4})));
-    await act(async () => button('Close explorer').click());
-    assert.equal(dom.window.document.querySelector('[data-draft-status]')?.textContent, 'Ready to preview');
+    await act(async () => button('Fermer la sélection').click());
+    assert.equal(dom.window.document.querySelector('[data-draft-status]')?.textContent, 'À prévisualiser');
     assert.ok(dom.window.document.querySelector('[data-draft-actions]'));
     assert.equal(
-      button('Preview changes').disabled,
+      button('Vérifier les changements').disabled,
       false,
       'initial adoption can preview the existing order without edits',
     );
@@ -117,16 +117,16 @@ test('retains_draft_after_rejection', async () => {
         el.getAttribute('data-curation-item'),
       );
     assert.deepEqual(order(), ['b', 'a']);
-    assert.equal(dom.window.document.querySelector('[data-draft-status]')?.textContent, 'Unsaved changes');
-    assert.equal(button('Save changes').disabled, true, 'saving requires an explicit preview');
-    await act(async () => button('Cancel').click());
+    assert.equal(dom.window.document.querySelector('[data-draft-status]')?.textContent, 'Modifications en cours');
+    assert.equal(button('Enregistrer').disabled, true, 'saving requires an explicit preview');
+    await act(async () => button('Tout annuler').click());
     assert.deepEqual(order(), ['a', 'b']);
     await act(async () =>
-      (dom.window.document.querySelector('[aria-label="Move item 2 up"]') as HTMLButtonElement).click(),
+      (dom.window.document.querySelector('[aria-label="Monter la vidéo 2"]') as HTMLButtonElement).click(),
     );
-    await act(async () => button('Preview changes').click());
+    await act(async () => button('Vérifier les changements').click());
     assert.deepEqual(JSON.parse(String(requests[2].init?.body)).draft.orderedIds, ['b','a','unhydrated-tail'], 'reordering the loaded window preserves all unhydrated IDs');
-    assert.equal(button('Cancel').disabled, true);
+    assert.equal(button('Tout annuler').disabled, true);
     await act(async () =>
       requests[2].resolve(
         Response.json({
@@ -140,27 +140,27 @@ test('retains_draft_after_rejection', async () => {
         }),
       ),
     );
-    const preview = dom.window.document.querySelector('[role="dialog"][aria-label="Page preview"]')!;
-    const selected = dom.window.document.querySelector('[aria-label="Selected media"]')!;
+    const preview = dom.window.document.querySelector('[role="dialog"][aria-label="Aperçu de la page"]')!;
+    const selected = dom.window.document.querySelector('[aria-label="Vidéos de la galerie"]')!;
     assert.ok(selected.compareDocumentPosition(preview) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
-    assert.match(preview.textContent!, /Page preview · 2 videos/);
-    assert.match(preview.textContent!, /Currently 40 videos → after saving 2 videos/);
-    assert.match(preview.textContent!, /38 removed/);
-    assert.match(preview.textContent!, /Suppressed inherited sources: examples-wan-3/);
+    assert.match(preview.textContent!, /Aperçu de la page · 2 vidéos/);
+    assert.match(preview.textContent!, /Actuellement 40 vidéos → après enregistrement 2 vidéos/);
+    assert.match(preview.textContent!, /38 retirées/);
+    assert.match(preview.textContent!, /Autres sources désactivées · examples-wan-3/);
     assert.deepEqual([...preview.querySelectorAll('li')].map(li=>li.textContent?.trim()), ['1. a','2. b'], 'display the effective page order, not the draft item order');
-    assert.equal(dom.window.document.querySelector('[data-draft-status]')?.textContent, 'Preview ready');
-    assert.equal(button('Save changes').disabled, false, 'save is available beside the preview action');
-    assert.equal(button('Preview changes').parentElement?.contains(button('Save changes')), true);
-    await act(async () => button('Save changes').click());
+    assert.equal(dom.window.document.querySelector('[data-draft-status]')?.textContent, 'Aperçu prêt');
+    assert.equal(button('Enregistrer').disabled, false, 'save is available beside the preview action');
+    assert.equal(button('Vérifier les changements').parentElement?.contains(button('Enregistrer')), true);
+    await act(async () => button('Enregistrer').click());
     assert.equal(JSON.parse(String(requests[3].init?.body)).token, 't1');
     await act(async () =>
       requests[3].resolve(Response.json({ ok: false, error: 'This destination changed. Reload it.' }, { status: 409 })),
     );
     assert.match(dom.window.document.body.textContent!, /destination changed/);
-    assert.equal(dom.window.document.querySelector('[data-draft-status]')?.textContent, 'Unsaved changes');
+    assert.equal(dom.window.document.querySelector('[data-draft-status]')?.textContent, 'Modifications en cours');
     assert.deepEqual(order(), ['b', 'a'], 'failed save retains draft');
-    assert.equal(button('Save changes').disabled, true, 'failed save invalidates preview');
-    await act(async () => button('Preview changes').click());
+    assert.equal(button('Enregistrer').disabled, true, 'failed save invalidates preview');
+    await act(async () => button('Vérifier les changements').click());
     await act(async () =>
       requests[4].resolve(
         Response.json({
@@ -173,7 +173,7 @@ test('retains_draft_after_rejection', async () => {
         }),
       ),
     );
-    await act(async () => button('Save changes').click());
+    await act(async () => button('Enregistrer').click());
     await act(async () =>
       requests[5].resolve(
         Response.json({
@@ -186,34 +186,34 @@ test('retains_draft_after_rejection', async () => {
         }),
       ),
     );
-    assert.equal(button('Cancel').disabled, true);
-    assert.equal(button('Save changes').disabled, true);
-    assert.equal(dom.window.document.querySelector('[data-draft-status]')?.textContent, 'Saved');
+    assert.equal(button('Tout annuler').disabled, true);
+    assert.equal(button('Enregistrer').disabled, true);
+    assert.equal(dom.window.document.querySelector('[data-draft-status]')?.textContent, 'Enregistré');
     assert.deepEqual(order(), ['b', 'a']);
-    await act(async () => button('Choose opening videos').click());
-    assert.equal(button('Preview changes').disabled,true,'all four slots are required before preview');
+    await act(async () => button('Choisir les quatre vidéos').click());
+    assert.equal(button('Vérifier les changements').disabled,true,'all four slots are required before preview');
     const board = dom.window.document.querySelector('[data-opening-board]')!;
-    const selectedSection = dom.window.document.querySelector('[aria-label="Selected media"]')!;
+    const selectedSection = dom.window.document.querySelector('[aria-label="Vidéos de la galerie"]')!;
     assert.ok(board.compareDocumentPosition(selectedSection) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
     assert.deepEqual([...board.querySelectorAll('[data-opening-slot]')].map(el => el.getAttribute('data-required-format')),
       ['16:9', '9:16', '16:9', '16:9']);
-    const slot = (n: number) => dom.window.document.querySelector(`[aria-label="Opening slot ${n}"]`) as HTMLSelectElement;
+    const slot = (n: number) => dom.window.document.querySelector(`[aria-label="Emplacement ${n}"]`) as HTMLSelectElement;
     assert.deepEqual([...slot(2).options].map(option=>option.value),['','b'],'vertical slot filters actual media format');
     assert.ok(![...slot(1).options].some(option=>option.value==='b'),'landscape slot excludes the portrait');
     for (const [index,id] of ['a','b','c','d'].entries()) await act(async () => {
       slot(index+1).value=id;
       slot(index+1).dispatchEvent(new dom.window.Event('change',{bubbles:true}));
     });
-    assert.equal(button('Preview changes').disabled,false,'a complete compatible opening can be previewed');
+    assert.equal(button('Vérifier les changements').disabled,false,'a complete compatible opening can be previewed');
     assert.deepEqual([...board.querySelectorAll('[data-opening-slot]')].map(el => el.getAttribute('data-opening-id')),
       ['a', 'b', 'c', 'd']);
-    assert.equal(dom.window.document.querySelector('[aria-label="Selected media"] [data-curation-item="a"]'), null,
+    assert.equal(dom.window.document.querySelector('[aria-label="Vidéos de la galerie"] [data-curation-item="a"]'), null,
       'the opening media is not duplicated in the continuation');
     assert.ok(dom.window.document.querySelector('a[href="/admin/video-seo?video=a"]'));
-    await act(async () => button('Mobile preview').click());
-    assert.ok(button('Desktop preview'));
-    await act(async () => button('Cancel').click());
-    assert.ok(button('Choose opening videos'),'cancel restores saved opening configuration');
+    await act(async () => button('Vue mobile').click());
+    assert.ok(button('Vue ordinateur'));
+    await act(async () => button('Tout annuler').click());
+    assert.ok(button('Choisir les quatre vidéos'),'cancel restores saved opening configuration');
     await act(async () =>
       root.render(
         React.createElement(PlacementEditor, {
@@ -315,13 +315,13 @@ test('candidate explorer ignores a stale filter response', async () => {
       onItems(items: Array<{ id: string }>) { remembered.push(items.map(value => value.id)); } };
     await act(async () => root.render(React.createElement(PlacementCandidatePicker, props)));
     assert.equal(requests[0].url, '/api/admin/playlists/first/curation/candidates?limit=48');
-    await act(async () => Simulate.change(dom.window.document.querySelector('[aria-label="Search eligible media"]') as HTMLInputElement,
+    await act(async () => Simulate.change(dom.window.document.querySelector('[aria-label="Rechercher des médias"]') as HTMLInputElement,
       { target: { value: 'new' } }));
     assert.match(requests[1].url, /q=new/);
     await act(async () => requests[1].resolve(Response.json({ ok: true, items: [item('new')], total: 1, nextCursor: null })));
     await act(async () => requests[0].resolve(Response.json({ ok: true, items: [item('stale')], total: 1, nextCursor: null })));
     assert.deepEqual(remembered, [['new']]);
-    assert.match(dom.window.document.querySelector('[aria-label="Eligible media"]')!.textContent!, /new/);
+    assert.match(dom.window.document.querySelector('[aria-label="Vidéos disponibles"]')!.textContent!, /new/);
     assert.ok(!dom.window.document.querySelector('[data-media-id="stale"]'));
   } finally {
     await act(async () => root.unmount()); dom.window.close();
@@ -351,60 +351,73 @@ test('edits_four_slots_and_paged_tail', async () => {
     await act(async()=>root.render(React.createElement(PlacementEditor,{playlistId:'p'})));
     assert.ok(dom.window.document.querySelector('[data-selected-grid]'));
     assert.ok(!requests.some(url => url.includes('/api/admin/video-seo/')));
-    await act(async () => button('Inspect video').click());
+    await act(async () => (dom.window.document.querySelector('.placement-inspect') as HTMLButtonElement).click());
     assert.ok(requests.some(url => url.includes('/api/admin/video-seo/v5/status')));
     assert.equal(dom.window.document.querySelector('video'), null);
-    await act(async () => button('Close details').click());
-    assert.match(dom.window.document.querySelector('[data-curation-item="v7"]')!.textContent!, /Unknown format/);
+    await act(async () => button('Fermer les détails').click());
+    assert.match(dom.window.document.querySelector('[data-curation-item="v7"]')!.textContent!, /Format inconnu/);
     assert.ok(dom.window.document.querySelector('[data-curation-item="v6"] img')?.className.includes('object-contain'));
-    assert.match(dom.window.document.body.textContent!,/eligible new videos appended automatically/);
-    await act(async () => button('Add videos').click());
-    assert.ok(button('Next candidates'));
-    await act(async()=>button('Next candidates').click());await act(async()=>button('Next candidates').click());
-    assert.match(dom.window.document.querySelector('[aria-label="Eligible media"]')!.textContent!,/Video 101/);
-    assert.equal((dom.window.document.querySelector('[aria-label="Eligible media"] [data-media-id="v101"] button') as HTMLButtonElement).disabled, true,
+    assert.match(dom.window.document.body.textContent!,/Compléter automatiquement/);
+    await act(async () => button('Ajouter des vidéos').click());
+    assert.ok(button('Suivante'));
+    await act(async()=>button('Suivante').click());await act(async()=>button('Suivante').click());
+    assert.match(dom.window.document.querySelector('[aria-label="Vidéos disponibles"]')!.textContent!,/Video 101/);
+    assert.equal((dom.window.document.querySelector('[aria-label="Vidéos disponibles"] [data-media-id="v101"] button') as HTMLButtonElement).disabled, true,
       'already selected videos cannot be added twice');
-    const excludedCard = dom.window.document.querySelector('[aria-label="Eligible media"] [data-media-id="v111"]')!;
-    await act(async () => ([...excludedCard.querySelectorAll('button')].find(el => el.textContent === 'Exclude from this page') as HTMLButtonElement).click());
-    assert.equal(([...excludedCard.querySelectorAll('button')].find(el => el.textContent === 'Add to selection') as HTMLButtonElement).disabled, true,
+    const excludedCard = dom.window.document.querySelector('[aria-label="Vidéos disponibles"] [data-media-id="v111"]')!;
+    await act(async () => ([...excludedCard.querySelectorAll('button')].find(el => el.textContent === 'Exclure de la page') as HTMLButtonElement).click());
+    assert.equal(([...excludedCard.querySelectorAll('button')].find(el => el.textContent === 'Exclue') as HTMLButtonElement).disabled, true,
       'excluded videos cannot be added');
-    await act(async () => Simulate.change(dom.window.document.querySelector('[aria-label="Search eligible media"]') as HTMLInputElement, { target: { value: 'Video 111' } }));
+    await act(async () => Simulate.change(dom.window.document.querySelector('[aria-label="Rechercher des médias"]') as HTMLInputElement, { target: { value: 'Video 111' } }));
     assert.ok(requests.some(url => url.includes('q=Video+111') && !url.includes('cursor=')), 'a new search restarts cursor paging');
-    await act(async () => button('Close explorer').click());
-    await act(async () => (dom.window.document.querySelector('[aria-label="Choose opening slot 2, 9:16"]') as HTMLButtonElement).click());
+    await act(async () => button('Suivante').click());
+    await act(async () => button('Suivante').click());
+    const clickSelector = async (selector: string) => act(async () => dom.window.document.querySelector<HTMLElement>(selector)!.click());
+    await clickSelector('[data-explorer-overlay] [data-media-id="v114"] button');
+    await clickSelector('[data-explorer-overlay] [data-media-id="v112"] button');
+    await act(async () => button('Ajouter 2 vidéos').click());
+    const first = () => [...dom.window.document.querySelectorAll('[data-curation-item]')].slice(0,3).map(el=>el.getAttribute('data-curation-item'));
+    assert.deepEqual(first(), ['v114', 'v112', 'v5'], 'one insert in click order below the four protected slots');
+    await clickSelector('[aria-label="Annuler la dernière modification"]');
+    assert.deepEqual(first(), ['v5', 'v6', 'v7']);
+    await clickSelector('[aria-label="Rétablir"]');
+    assert.deepEqual(first(), ['v114', 'v112', 'v5']);
+    await clickSelector('[aria-label="Annuler la dernière modification"]');
+    await act(async () => (dom.window.document.querySelector('[aria-label="Choisir l’emplacement 2, 9:16"]') as HTMLButtonElement).click());
     assert.ok(requests.some(url => url.includes('format=9%3A16')), 'portrait slot fixes the server-side candidate filter');
-    await act(async () => button('Close explorer').click());
-    await act(async()=>button('Next selected').click());
-    const up=dom.window.document.querySelector('[aria-label="Move item 49 up"]') as HTMLButtonElement;
+    await act(async () => button('Fermer la sélection').click());
+    await act(async()=>(dom.window.document.querySelector('[aria-label="Page suivante"]') as HTMLButtonElement).click());
+    const up=dom.window.document.querySelector('[aria-label="Monter la vidéo 49"]') as HTMLButtonElement;
     assert.ok(up);assert.equal(up.disabled,false);
-    await act(async()=>up.click());await act(async()=>button('Preview changes').click());
+    await act(async()=>up.click());await act(async()=>button('Vérifier les changements').click());
     assert.equal(submitted.draft.orderedIds[47],'v53');assert.equal(submitted.draft.orderedIds.length,106);
-    assert.ok(requests.some(url=>url.includes('ids=v53')));
+    assert.ok(!requests.some(url => url.includes('ids=v53')), 'videos fetched by the explorer are reused for the second page');
+    assert.ok(dom.window.document.querySelector('[data-curation-item="v54"]'));
     assert.ok(dom.window.document.querySelector('a[href="/admin/video-seo?video=v2"]'));
     const drop = new dom.window.Event('drop', { bubbles: true, cancelable: true });
     Object.defineProperty(drop, 'dataTransfer', { value: { getData: () => 'v54' } });
-    await act(async () => button('Previous selected').dispatchEvent(drop));
-    await act(async () => button('Preview changes').click());
+    await act(async () => (dom.window.document.querySelector('[aria-label="Page précédente"]') as HTMLButtonElement).dispatchEvent(drop));
+    await act(async () => button('Vérifier les changements').click());
     assert.equal(submitted.draft.orderedIds[0], 'v54', 'drop on previous page moves across windows');
-    const position = dom.window.document.querySelector('[aria-label="Move item 1 to position"]') as HTMLInputElement;
+    const position = dom.window.document.querySelector('[aria-label="Position de la vidéo 1"]') as HTMLInputElement;
     await act(async () => Simulate.change(position, { target: { value: '100' } }));
-    await act(async () => (dom.window.document.querySelector('[aria-label="Apply position for item 1"]') as HTMLButtonElement).click());
-    await act(async () => button('Preview changes').click());
+    await act(async () => (dom.window.document.querySelector('[aria-label="Appliquer la position de la vidéo 1"]') as HTMLButtonElement).click());
+    await act(async () => button('Vérifier les changements').click());
     assert.equal(submitted.draft.orderedIds[99], 'v54');
     assert.equal(submitted.draft.orderedIds.length, 106);
-    const remove = [...dom.window.document.querySelectorAll('[data-curation-item="v5"] button')].find(el => el.textContent === 'Unfeature') as HTMLButtonElement;
+    const remove = [...dom.window.document.querySelectorAll('[data-curation-item="v5"] button')].find(el => el.textContent === 'Ne plus épingler') as HTMLButtonElement;
     await act(async () => remove.click());
-    await act(async () => button('Preview changes').click());
+    await act(async () => button('Vérifier les changements').click());
     assert.ok(!submitted.draft.orderedIds.includes('v5'));
     assert.ok(!submitted.draft.excludedIds.includes('v5'), 'unfeature does not blacklist the public feed');
-    const exclude = [...dom.window.document.querySelectorAll('[data-curation-item="v6"] button')].find(el => el.textContent === 'Exclude from this page') as HTMLButtonElement;
+    const exclude = [...dom.window.document.querySelectorAll('[data-curation-item="v6"] button')].find(el => el.textContent === 'Exclure de la page') as HTMLButtonElement;
     await act(async () => exclude.click());
-    await act(async () => button('Preview changes').click());
+    await act(async () => button('Vérifier les changements').click());
     assert.ok(submitted.draft.excludedIds.includes('v6'), 'exclude suppresses the video from the page');
     assert.ok(!submitted.draft.orderedIds.includes('v6'));
     newFamily = true;
     await act(async()=>root.render(React.createElement(PlacementEditor,{key:'new-family',playlistId:'new-family'})));
-    assert.equal(button('Preview changes').disabled, true, 'new families require all four slots');
+    assert.equal(button('Vérifier les changements').disabled, true, 'new families require all four slots');
   }finally{await act(async()=>root.unmount());dom.window.close();for(const[key,value]of old){if(value)Object.defineProperty(globalThis,key,value);else Reflect.deleteProperty(globalThis,key);}}
 });
 
@@ -445,21 +458,21 @@ for (const scenario of ['freeze-small-hybrid', 'reload-later-window'] as const) 
       const { PlacementEditor } = await import('../frontend/components/admin/playlists/PlacementEditor');
       await act(async () => root.render(React.createElement(PlacementEditor, { playlistId: 'window-fixture' })));
       if (scenario === 'freeze-small-hybrid') {
-        const policy = dom.window.document.querySelector('[aria-label="Page order"]') as HTMLSelectElement;
+        const policy = dom.window.document.querySelector('[aria-label="Ordre de la page"]') as HTMLSelectElement;
         await act(async () => { policy.value = 'manual'; policy.dispatchEvent(new dom.window.Event('change', { bubbles: true })); });
         assert.equal(visibleIds().length, 48, 'the complete first window hydrates even though only one ID was originally featured');
         assert.equal(visibleIds()[47], 'window-51', 'excluded early candidates are replaced by later eligible IDs');
         assert.ok(selectedWindows.some(ids => ids.includes('window-51')));
         assert.ok(selectedWindows.every(ids => ids.length <= 48));
-        assert.match(dom.window.document.querySelector('[aria-label="Selected media"]')!.textContent!, /Manual selection · 157/);
+        assert.match(dom.window.document.querySelector('[aria-label="Vidéos de la galerie"]')!.textContent!, /Suite de la galerie\s*157/);
       } else {
-        await act(async () => button('Next selected').click());
+        await act(async () => (dom.window.document.querySelector('[aria-label="Page suivante"]') as HTMLButtonElement).click());
         assert.equal(visibleIds()[0], 'window-49');
         assert.equal(visibleIds().length, 48);
-        await act(async () => button('Reload').click());
+        await act(async () => button('Recharger').click());
         assert.equal(visibleIds().length, 48, 'reloading must leave a complete visible window');
         assert.equal(visibleIds()[0], 'window-1', 'reload resets the selected page together with its metadata');
-        assert.match(dom.window.document.querySelector('[aria-label="Selected media"]')!.textContent!, /Selected page 1 of 3/);
+        assert.equal((dom.window.document.querySelector('[aria-label="Aller à la page"]') as HTMLSelectElement).selectedOptions[0].textContent, '1 / 3');
       }
     } finally {
       await act(async () => root.unmount()); dom.window.close();
@@ -470,7 +483,7 @@ for (const scenario of ['freeze-small-hybrid', 'reload-later-window'] as const) 
   });
 }
 
-for (const action of ['Remove from selection','Exclude from page']) {
+for (const action of ['Retirer de la sélection','Exclure de la page']) {
  test(`opening inspector ${action} clears its slot before another preview`, async () => {
   const dom=new JSDOM('<div id="root"></div>',{url:'http://localhost/admin/playlists'});
   const old=new Map<string,PropertyDescriptor|undefined>();
@@ -486,17 +499,17 @@ for (const action of ['Remove from selection','Exclude from page']) {
   try {
    const {PlacementEditor}=await import('../frontend/components/admin/playlists/PlacementEditor');
    await act(async()=>root.render(React.createElement(PlacementEditor,{playlistId:'p'})));
-   await act(async()=> ([...dom.window.document.querySelectorAll('[data-opening-slot="1"] button')].find(b=>b.textContent==='Details') as HTMLButtonElement).click());
-   await act(async()=>button(action).click());
+   await act(async()=> (dom.window.document.querySelector('[aria-label="Détails de l’emplacement 1"]') as HTMLButtonElement).click());
+   await act(async()=> [...dom.window.document.querySelectorAll<HTMLButtonElement>('[data-media-inspector] button')].find(button=>button.textContent===action)!.click());
    assert.equal(dom.window.document.querySelector('[data-opening-slot="1"]')?.getAttribute('data-opening-id'),null);
-   assert.equal(button('Cancel').disabled,false,'removing an opening video marks the draft dirty');
-   assert.equal(button('Preview changes').disabled,true,'an incomplete opening cannot be previewed or saved');
-   const slot=dom.window.document.querySelector('[aria-label="Opening slot 1"]') as HTMLSelectElement;
+   assert.equal(button('Tout annuler').disabled,false,'removing an opening video marks the draft dirty');
+   assert.equal(button('Vérifier les changements').disabled,true,'an incomplete opening cannot be previewed or saved');
+   const slot=dom.window.document.querySelector('[aria-label="Emplacement 1"]') as HTMLSelectElement;
    await act(async()=>{slot.value='e';slot.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
-   await act(async()=>button('Preview changes').click());
+   await act(async()=>button('Vérifier les changements').click());
    assert.deepEqual(submitted.draft.openingIds,['e','b','c','d']);
    assert.ok(!submitted.draft.orderedIds.includes('a'));
-   assert.deepEqual(submitted.draft.excludedIds,action==='Exclude from page'?['a']:[]);
+   assert.deepEqual(submitted.draft.excludedIds,action==='Exclure de la page'?['a']:[]);
   } finally {await act(async()=>root.unmount());dom.window.close();for(const[key,value]of old){if(value)Object.defineProperty(globalThis,key,value);else Reflect.deleteProperty(globalThis,key);}}
  });
 }

@@ -12,7 +12,7 @@ function buildPlaylistAssignments(videos: ModerationVideo[]): Record<string, Pla
   }, {});
 }
 
-export function useModerationPlaylists(videos: ModerationVideo[]) {
+export function useModerationPlaylists(videos: ModerationVideo[], enabled = true) {
   const initialPlaylistAssignments = useMemo(() => buildPlaylistAssignments(videos), [videos]);
   const [playlists, setPlaylists] = useState<PlaylistOption[]>([]);
   const [playlistsLoading, setPlaylistsLoading] = useState(true);
@@ -69,6 +69,7 @@ export function useModerationPlaylists(videos: ModerationVideo[]) {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     let cancelled = false;
 
     async function loadPlaylists() {
@@ -104,7 +105,7 @@ export function useModerationPlaylists(videos: ModerationVideo[]) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [enabled]);
 
   const appendPlaylistAssignments = useCallback((incoming: ModerationVideo[]) => {
     setPlaylistAssignments((current) => {

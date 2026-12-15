@@ -101,8 +101,17 @@ test('pages_eligible_candidates_without_skips and adopts_2001_family_ids', async
     assert.ok(reader.statements.every(s=>/^\s*(SELECT|WITH)\b/i.test(s.text)));
     assert.equal(reader.parseCurationDraft({mode:'manual',orderedIds:body.initialIds,excludedIds:[]}).orderedIds.length,2001);
     const previewRequest=new Request('http://localhost/api',{method:'POST',headers:{'x-admin':'yes','content-type':'application/json'},body:JSON.stringify({revision:body.snapshot.revision,draft:{mode:'manual',orderedIds:body.initialIds,excludedIds:[],openingIds:['candidate-0001','portrait','candidate-0002','candidate-0003']}})});
+    const compactInput = await previewRequest.clone().json();
     const previewResponse=await reader.previewCuration(previewRequest,context);assert.equal(previewResponse.status,200);
-    assert.equal((await previewResponse.json()).preview.items.length,2002);
+    const full = (await previewResponse.json()).preview;
+    assert.equal(full.items.length,2002);
+    const compact = (await (await reader.previewCuration(new Request('http://localhost/api', {
+      method: 'POST', headers: { 'x-admin': 'yes', 'content-type': 'application/json' },
+      body: JSON.stringify({ ...compactInput, previewScope: 'first-page' }),
+    }), context)).json()).preview;
+    assert.equal(compact.items.length, 24);
+    assert.deepEqual(compact.effective, full.effective);
+    assert.equal(compact.token, full.token);
     const direct=await reader.listPlaylistVideoIds('examples-kling-3-pro',{offset:2000,limit:500});assert.deepEqual(direct,{ids:['candidate-2001'],total:2001});
     const family=await reader.listCatalogMembershipIds({familyId:'kling',offset:2000,limit:500});assert.deepEqual(family,{ids:['candidate-2001'],total:2001});
   });

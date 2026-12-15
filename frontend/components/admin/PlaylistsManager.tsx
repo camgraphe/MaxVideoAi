@@ -404,6 +404,7 @@ export function PlaylistsManager({
     <div className={clsx('space-y-4', isItemsDirty && 'pb-28', className)}>
       <PlaylistFeedbackBanners error={error} feedback={feedback} />
 
+      <div className="placement-stage">
       {destinations.length ? <DestinationPicker destinations={destinations} selectedId={selectedDestination?.id ?? null}
         onSelect={handleSelectDestination} disabled={isPending || curationState.busy}
         onCreateMissingModelPlaylists={() => handleCreateMissingModelPlaylists()}
@@ -455,6 +456,7 @@ export function PlaylistsManager({
           showDraftCollections={showDraftCollections} /> : null}
       </div>
 
+      </div>
       <PlaylistsManagerToolbar
         createDescription={createDescription}
         createName={createName}

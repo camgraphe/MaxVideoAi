@@ -16,9 +16,8 @@ export default async function AdminPlaylistsPage() {
     notFound();
   }
 
-  const playlists = await listPlaylists();
+  const [playlists, enableCuration] = await Promise.all([listPlaylists(), curationSchemaAvailable()]);
   const destinations = await loadPlaylistDestinations(playlists);
-  const enableCuration = await curationSchemaAvailable();
   const initialId = destinations.find((destination) => destination.id === 'examples' && destination.status === 'connected')?.playlistId
     ?? destinations.find((destination) => destination.kind === 'family' && destination.status === 'connected')?.playlistId
     ?? destinations.find((destination) => destination.status === 'connected')?.playlistId
@@ -27,7 +26,7 @@ export default async function AdminPlaylistsPage() {
 
   return (
     <div className="flex flex-col gap-3">
-      <AdminPageHeader eyebrow="Curation" title="Galleries" />
+      {destinations.length ? null : <AdminPageHeader title="Pages exemples"/>}
 
       <PlaylistsManager
         initialPlaylists={playlists}

@@ -90,17 +90,31 @@ test('Modération uses the existing owned S3 read path for stored private media'
         }
         export async function isUserAdmin() { return false; }
         export function adminErrorToResponse() { return new Response(null, {status:403}); }`,
+        './mcp-output-assets': 'export function promoteCompletedMcpJobOutputs(){throw Error("unexpected promotion")}',
         '@/lib/db': `export const isDatabaseConfigured=()=>true;
+          export function isTransactionQueryExecutor(){return false}
+          export function withDbTransaction(){throw Error("unexpected write")}
           export async function query(sql, params) {
             const f=globalThis.__moderationMedia; f.queryCount++;
-            if (sql.includes('ORDER BY created_at DESC')) return f.rows;
+            if (sql.includes('ORDER BY created_at DESC')) {
+              if (!sql.includes('audio_url') || !sql.includes('render_ids')) throw Error('missing media projection');
+              if (params[0] === 'audio') return [{...f.rows[0],job_id:'audio-job',video_url:null,thumb_url:null,
+                audio_url:f.rows[0].video_url.replace('original.mp4','music.wav')}];
+              if (params[0] === 'image') return [{...f.rows[0],job_id:'image-job',video_url:null,thumb_url:null,render_ids:[
+                {url:f.rows[0].video_url.replace('original.mp4','a.png'),thumb_url:f.rows[0].thumb_url,width:1280,height:720},
+                {url:f.rows[0].video_url.replace('original.mp4','b.png')},
+                {url:f.rows[0].video_url.replace(/by-content[/][a-f0-9]+/, 'by-content/wrong-owner')}
+              ]}];
+              return f.rows;
+            }
+            if (sql.includes('FROM job_outputs')) return [];
             if (sql.includes('FROM playlist_items')) return [];
             if (sql.includes('WHERE job_id = $1') && !sql.includes('UPDATE')) return f.rows.filter(row=>row.job_id===params[0]);
             f.writes.push(params); return [];
           }`,
         '@/server/video-seo': 'export async function getSeoWatchStates(){return new Map()}',
         '@/server/admin-moderation-creator-results': 'export async function readModerationCreatorResults(){return new Map()}',
-        '@/lib/schema': 'export async function ensureBillingSchema(){}',
+        '@/lib/schema': 'export async function ensureBillingSchema(){} export async function ensureMediaLibrarySchema(){throw Error("unexpected DDL")}',
         '@/server/marketing-media/thumbnail': 'export async function refreshMarketingThumbnail(){return null}',
         '@/server/marketing-media/revalidate': 'export async function revalidateMarketingPublication(){}',
         '@/server/thumbnails': 'export async function ensureJobThumbnail(){return globalThis.__moderationMedia.newThumb}',
@@ -130,6 +144,22 @@ test('Modération uses the existing owned S3 read path for stored private media'
     assertGrant(videos[0].thumbUrl, poster);
     assert.match(response.headers.get('cache-control') ?? '', /private.*no-store/);
     assert.equal(videos[0].isPublishedOnSite, false);
+    assert.deepEqual(fixture.writes, []);
+  });
+
+  await t.test('audio originals and every image variant use the owner grant without exposing a foreign output', async () => {
+    const load = (surface: string) => routes.pending(new Request(`https://example.test/api/admin/videos/pending?surface=${surface}`));
+    const audio = (await (await load('audio')).json()).videos[0];
+    assert.equal(audio.media[0].kind, 'audio');
+    assertGrant(audio.audioUrl, `${privateBase}/music.wav`);
+    assertGrant(audio.media[0].url, `${privateBase}/music.wav`);
+    const image = (await (await load('image')).json()).videos[0];
+    assert.equal(image.media.length, 2);
+    assert.equal(image.media[0].width, 1280);
+    assertGrant(image.media[0].url, `${privateBase}/a.png`);
+    assertGrant(image.media[0].thumbUrl, poster);
+    assertGrant(image.media[1].url, `${privateBase}/b.png`);
+    assert.doesNotMatch(JSON.stringify(image), /wrong-owner/);
     assert.deepEqual(fixture.writes, []);
   });
 

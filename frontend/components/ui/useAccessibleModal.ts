@@ -20,6 +20,7 @@ const FOCUSABLE_SELECTOR = [
 ].join(',');
 
 type UseAccessibleModalOptions = {
+  enabled?: boolean;
   onClose: () => void;
   closeDisabled?: boolean;
 };
@@ -68,6 +69,7 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
 export function useAccessibleModal<T extends HTMLElement = HTMLDivElement>({
   onClose,
   closeDisabled = false,
+  enabled = true,
 }: UseAccessibleModalOptions) {
   const dialogRef = useRef<T>(null);
   const onCloseRef = useRef(onClose);
@@ -77,6 +79,7 @@ export function useAccessibleModal<T extends HTMLElement = HTMLDivElement>({
   }, [onClose]);
 
   useEffect(() => {
+    if (!enabled) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     const root = document.documentElement;
@@ -110,9 +113,10 @@ export function useAccessibleModal<T extends HTMLElement = HTMLDivElement>({
         opener.focus();
       }
     };
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
+    if (!enabled) return;
     const dialog = dialogRef.current;
     if (!dialog || !closeDisabled) return;
     const focusable = getFocusableElements(dialog);
@@ -129,7 +133,7 @@ export function useAccessibleModal<T extends HTMLElement = HTMLDivElement>({
       return;
     }
     focusable[targetIndex]?.focus();
-  }, [closeDisabled]);
+  }, [closeDisabled, enabled]);
 
   const onDialogKeyDown = useCallback(
     (event: ReactKeyboardEvent<T>) => {

@@ -13,7 +13,7 @@ export type PlaylistTag = {
 };
 
 export type PublicationState = 'published' | 'private' | 'legacy-mismatch';
-export type ModerationBucket = 'not-published' | 'published' | 'all';
+export type ModerationBucket = import('@/lib/admin/moderation-filters').ModerationBucket;
 export type ModerationSurface = AdminModerationSurface;
 export type ModerationViewMode = 'wall' | 'table';
 
@@ -30,6 +30,8 @@ export type ModerationVideo = {
   thumbUrl?: string;
   videoUrl?: string;
   originalUrl?: string;
+  audioUrl?: string;
+  media?: import('@/lib/admin/moderation-media').ReviewMedia[];
   canPublish?: boolean;
   aspectRatio?: string;
   createdAt: string;
