@@ -10,8 +10,8 @@ import tailwindConfig from '../frontend/tailwind.config';
 
 const frontend = join(process.cwd(), 'frontend');
 const requireFrontend = createRequire(join(frontend, 'package.json'));
-const toolLabels = ['Upscale', 'Background removal', 'Character', 'Storyboard', 'Angle', 'Restore video', 'Denoise', 'Fix blur', 'Smooth motion', 'Subtitles', 'Lip Sync', 'Product Photo Editor', 'Product Video Editor', 'Motion Transfer'];
-const toolIds = ['upscale', 'background-removal', 'character', 'storyboard', 'angle', 'restore-video', 'denoise', 'fix-blur', 'smooth-motion', 'subtitles', 'lip-sync', 'product-photo-editor', 'product-video-editor', 'motion-transfer'];
+const toolLabels = ['Upscale', 'Background removal', 'Character', 'Storyboard', 'Angle', 'Restore video', 'Denoise', 'Fix blur', 'Smooth motion', 'Subtitles', 'Lip Sync', 'Product Photo Editor', 'Product Video Editor', 'Fix Video Focus', 'Motion Transfer'];
+const toolIds = ['upscale', 'background-removal', 'character', 'storyboard', 'angle', 'restore-video', 'denoise', 'fix-blur', 'smooth-motion', 'subtitles', 'lip-sync', 'product-photo-editor', 'product-video-editor', 'video-focus-fix', 'motion-transfer'];
 
 function fixtureAudio() {
   const wav = Buffer.alloc(16044);
@@ -37,6 +37,23 @@ test('moderation exposes each tool through one collapsible control without losin
     import { createRoot } from 'react-dom/client';
     import { ModerationTableHeader } from './components/admin/moderation/ModerationTableHeader';
     import { ReviewViewer } from './components/admin/moderation/ReviewViewer.client';
+    import { ModerationPlaylistControls } from './components/admin/moderation/ModerationPlaylistControls';
+    function Placement() {
+      const [action, setAction] = useState('untouched');
+      const [error, setError] = useState('Indisponible');
+      const options = [
+        {id:'catalogue', name:'Galerie principale', slug:'examples', supportsCuration:true},
+        {id:'list', name:'Collection', slug:'list'},
+        ...Array.from({length:10},(_,i)=>({id:String(i), name:'Essai '+i,slug:'demo-'+i})),
+      ];
+      return <main className="admin-workspace">
+        <ModerationPlaylistControls assignedPlaylists={[]} video={{id:'a & b',isPublishedOnSite:true}}
+          orderedPlaylists={options} isLoadingPlaylists={false}
+          fetchError={error} onRetry={()=>setError(null)}
+          onAssign={(video,id,where)=>setAction(id+' '+where)} onRemove={()=>setAction('removed')}/>
+        <output aria-label="Placement">{action}</output>
+      </main>;
+    }
     function Viewer() {
       const [id, setId] = useState('a');
       const items = [
@@ -61,7 +78,7 @@ test('moderation exposes each tool through one collapsible control without losin
         <button onClick={() => setLoading(value => !value)}>Toggle loading</button>
       </main>;
     }
-    createRoot(document.getElementById('root')).render(location.search ? <Viewer/> : <Fixture />);
+    createRoot(document.getElementById('root')).render(location.search === '?placement' ? <Placement/> : location.search ? <Viewer/> : <Fixture />);
   `;
   const bundle = await build({
     absWorkingDir: frontend, bundle: true, format: 'iife', platform: 'browser', jsx: 'automatic',
@@ -209,6 +226,27 @@ test('moderation exposes each tool through one collapsible control without losin
       assert.equal(await audio.evaluate((el: HTMLAudioElement) => el.paused), true);
       await page.getByLabel('Création précédente').click();
       assert.equal(await audio.count(), 0, 'leaving the selected item disposes of its player');
+    }
+    await page.goto(`http://127.0.0.1:${address.port}/?placement`);
+    await page.getByRole('button', {name:'Réessayer'}).click({ timeout: 5000 });
+    const filter = page.getByLabel('Filtrer les pages');
+    const result = page.getByLabel('Placement', { exact:true });
+    await filter.fill('principale');
+    const editor = page.getByRole('link',{name:'Choisir l’emplacement'});
+    const url = new URL(await editor.getAttribute('href') ?? '', page.url());
+    assert.equal(url.pathname, '/admin/playlists');
+    assert.equal(url.searchParams.get('playlistId'), 'catalogue');
+    assert.equal(url.searchParams.get('videoId'), 'a & b');
+    assert.equal(await editor.getAttribute('target'), '_blank');
+    await filter.fill('collect');
+    assert.equal(await result.textContent(), 'untouched');
+    page.once('dialog', dialog=>dialog.dismiss());
+    await page.getByRole('button',{name:'Au début'}).click();
+    assert.equal(await result.textContent(), 'untouched');
+    for (const [label, expected] of [['Au début','list first'],['À la fin','list last']]) {
+      page.once('dialog', dialog=>dialog.accept());
+      await page.getByRole('button',{name:label}).click();
+      assert.equal(await result.textContent(), expected);
     }
     assert.deepEqual(pageErrors, []);
   } finally {
