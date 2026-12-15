@@ -54,7 +54,7 @@ export function ModerationModelReport({ surface, onView, disabled }: Props) {
               return <tr key={row.engineId || row.label}>
                 <th scope="row" title={row.engineId ?? undefined}>{row.label}</th>
                 <td>{number.format(row.total)}</td><td>{number.format(row.completed)}</td>
-                <td>{row.failed && row.latestFailure ? <a title="Ouvrir l’échec le plus récent" href={`/admin/jobs?jobId=${encodeURIComponent(row.latestFailure)}`}>{number.format(row.failed)} ↗</a> : row.failed}</td>
+                <td>{row.failed && row.latestFailure ? <a title="Ouvrir l’échec le plus récent" target="_blank" rel="noopener" href={`/admin/jobs?jobId=${encodeURIComponent(row.latestFailure)}`}>{number.format(row.failed)} ↗</a> : row.failed}</td>
                 <td>{number.format(row.canceled)}</td>
                 <td>{number.format(row.total - finished - row.canceled)}</td>
                 <td>{rate === null ? '—' : <><meter min={0} max={1} value={rate} aria-label="Réussite technique"/>{percent.format(rate)}</>}</td>
@@ -64,7 +64,7 @@ export function ModerationModelReport({ surface, onView, disabled }: Props) {
           </table>
         </div>}
     <p>Pour ce type de création, tous comptes et visibilités confondus. Le taux mesure les générations terminées parmi les réussites et échecs.
-      Les autres statuts incluent les traitements en cours. Un clic sur les échecs ouvre le plus récent.</p>
+      Les autres statuts incluent les traitements en cours. Un clic sur les échecs ouvre le plus récent dans un nouvel onglet.</p>
     {isCreatorModerationSurface(surface) ? <p>Le bilan porte sur les tâches du modèle rattachées à l’outil. Les erreurs de finalisation de l’outil en sont exclues.</p> : null}
   </section>;
 }

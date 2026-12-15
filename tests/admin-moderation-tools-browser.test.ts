@@ -95,6 +95,13 @@ test('moderation exposes each tool through one collapsible control without losin
     content: [...tailwindConfig.content.map((pattern: string) => join(frontend, pattern)), { raw: source, extension: 'tsx' }],
   })]).process(styles.join('\n').replace(/@(import|config)[^;]+;/g, ''), { from: join(frontend, 'app/globals.css') });
   const server = createServer((request, response) => {
+    if (request.url?.startsWith('/api/admin/videos/pending?') && request.url.includes('report=models')) {
+      response.setHeader('Content-Type', 'application/json');
+      response.end(JSON.stringify({ok:true, rows:[{
+        engineId:'sample', label:'Example', total:9, completed:7, failed:2, canceled:0, latestFailure:'failed & sample',
+      }]}));
+      return;
+    }
     if (request.url === '/sound.wav') {
       response.setHeader('Content-Type', 'audio/wav');
       response.end(fixtureAudio());
@@ -155,6 +162,13 @@ test('moderation exposes each tool through one collapsible control without losin
         await page.locator('header').screenshot({ path: join(process.env.MODERATION_EVIDENCE_DIR, `collapsed-${width}.png`) });
       }
     }
+    await page.goto(`http://127.0.0.1:${address.port}`);
+    await page.getByRole('button', {name:'Bilan par modèle'}).click({ timeout: 5000 });
+    const incident = page.getByTitle('Ouvrir l’échec le plus récent');
+    await incident.waitFor({ timeout: 5000 });
+    assert.equal(await incident.getAttribute('target'), '_blank', 'opening an incident must preserve the temporary review');
+    assert.equal(await incident.getAttribute('rel'), 'noopener');
+    assert.equal(new URL(await incident.getAttribute('href') ?? '', page.url()).searchParams.get('jobId'), 'failed & sample');
     for (const width of [320, 1028, 1440]) {
       await page.setViewportSize({ width, height: 840 });
       await page.goto(`http://127.0.0.1:${address.port}/?viewer`);
