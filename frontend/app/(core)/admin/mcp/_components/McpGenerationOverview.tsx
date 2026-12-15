@@ -19,17 +19,29 @@ export function McpSummary({outcomes:{totals:t},activity,pollingCalls}:Props) {
   ]}/>;
 }
 
-function OutputCounts({row}: {row:McpOutcomeCounts}) {
-  const rows = [
-    ['Vidéo',row.generators,row.submitted,row.videos,row.failed,row.pending],
-    ['Image',row.imageGenerators,row.imagesSubmitted,row.images,row.imageFailed,row.imagePending],
-    ['Audio',row.audioGenerators,row.audiosSubmitted,row.audios,row.audioFailed,row.audioPending],
+const measures = ['Créateurs', 'Demandes', 'Prêts', 'Échecs ou annulations', 'En cours'];
+
+function OutputCounts({ row, responsive = false }: { row: McpOutcomeCounts; responsive?: boolean }) {
+  const media = [
+    { label: 'Vidéo', values: [row.generators, row.submitted, row.videos, row.failed, row.pending] },
+    { label: 'Image', values: [row.imageGenerators, row.imagesSubmitted, row.images, row.imageFailed, row.imagePending] },
+    { label: 'Audio', values: [row.audioGenerators, row.audiosSubmitted, row.audios, row.audioFailed, row.audioPending] },
   ];
-  return <table className="mcp-breakdown" aria-label="Résultats de génération par média">
-    <thead><tr>{['Média','Créateurs','Demandes','Prêts','Échecs ou annulations','En cours'].map(label=><th key={label}>{label}</th>)}</tr></thead>
-    <tbody>{rows.map(values => <tr key={values[0]}>{values.map((value,i) =>
-      <td key={i}>{typeof value === 'number' ? n(value) : value}</td>)}</tr>)}</tbody>
-  </table>;
+  function table(headings: string[], rows: typeof media, layout?: 'wide' | 'compact') {
+    return <table className="mcp-breakdown" data-layout={layout} aria-label="Résultats de génération par média">
+      <thead><tr>{headings.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+      <tbody>{rows.map(({ label, values }) => <tr key={label}>
+        <td>{label}</td>
+        {values.map((value, i) => <td key={headings[i + 1]}>{n(value)}</td>)}
+      </tr>)}</tbody>
+    </table>;
+  }
+  return <>
+    {table(['Média', ...measures], media, responsive ? 'wide' : undefined)}
+    {responsive && table(['Mesure', ...media.map(item => item.label)], measures.map((label, index) => ({
+      label, values: media.map(item => item.values[index]),
+    })), 'compact')}
+  </>;
 }
 
 export function McpApplications({outcomes:{totals,clients}}:{outcomes:AdminMcpOutcomes}) {
@@ -50,7 +62,9 @@ export function McpApplications({outcomes:{totals,clients}}:{outcomes:AdminMcpOu
 
 export function McpGenerationOverview({outcomes:{totals,generations}}:Pick<Props,'outcomes'>) {
   return <>
-    {totals && <div className="ad-grid"><OutputCounts row={totals}/></div>}
+    {totals && <div className="ad-grid" role="region" aria-label="Bilan des générations MCP" tabIndex={0}>
+      <OutputCounts row={totals} responsive/>
+    </div>}
     <h2 className="!mb-0">Générations MCP récentes</h2>
     {!generations ? <p className="ar-alert">Liste récente indisponible.</p> :
       !generations.length ? <p className="ar-empty">Aucune génération MCP enregistrée sur cette période.</p> :

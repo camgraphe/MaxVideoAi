@@ -29,21 +29,30 @@ export function McpRecent({items}: {items:Item[]}) {
         {Object.entries(media).map(([key,name]) => <option value={key} key={key}>{name}</option>)}
       </select>
       <button className="ad-button" aria-pressed={issues} onClick={() => setIssues(!issues)}>Échecs et annulations</button>
-      {selected.length} sur {items.length} · 100 dernières générations au maximum
+      <span aria-live="polite">
+        {selected.length !== items.length && `${selected.length} sur `}
+        {items.length === 1 ? '1 génération' : `${items.length} dernières générations`}
+      </span>
     </div>
-    <ReportTable label="Générations MCP récentes" headings={['Date UTC','Application','Média','Modèle','État','Dossier']}
-      alignLeft={[0,1,2,3,4,5]} noSort={[5]} limitHeight empty="Aucun résultat dans les générations récentes avec ce filtre."
+    <ReportTable label="Générations MCP récentes" headings={['Date UTC','Application','Média','État','Modèle']}
+      alignLeft={[0,1,2,3,4]} limitHeight empty="Aucun résultat dans les générations récentes avec ce filtre."
       rows={selected.map(row => {
         const name = row.engineLabel || row.engineId || 'Inconnu';
         const state = status(row.status);
+        const timestamp = date.format(new Date(row.createdAt));
         return {
           key:row.jobId,
-          values:[row.createdAt,row.application,media[row.surface],name,state,row.jobId],
-          display:[date.format(new Date(row.createdAt)),undefined,undefined,
-            <span key="engine" title={row.engineId || name}>{name}</span>,
+          values:[row.createdAt,row.application,media[row.surface],state,name],
+          display:[
+            <Link key="job" prefetch={false} title={row.jobId} href={'/admin/jobs?jobId='+encodeURIComponent(row.jobId)}
+              aria-label={`Ouvrir le dossier du ${timestamp} UTC · ${row.application} · ${name}`}>
+              {timestamp} <span aria-hidden="true">↗</span>
+            </Link>,
+            undefined, undefined,
             <span key="status" title={row.status || 'Inconnu'} className="ad-dot"
               data-tone={row.status === 'completed' ? 'good' : failed.has(row.status??'') ? 'bad' : undefined}>{state}</span>,
-            <Link key="job" prefetch={false} title={row.jobId} href={'/admin/jobs?jobId='+encodeURIComponent(row.jobId)}>Ouvrir ↗</Link>],
+            <span key="engine" title={row.engineId || name}>{name}</span>,
+          ],
         };
       })}/>
   </>;

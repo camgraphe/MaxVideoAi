@@ -74,7 +74,7 @@ export function McpControls({metrics:m}:Props) {
           <span key={id} title={id} className="ad-dot" data-tone={on?'good':undefined}>{on?'Activé':'Désactivé'}</span>])}/>
       <div>
         <ReportRows title="Connexions et ventes" rows={cards.map(c => [c.label,c.value])}/>
-        <p className="ar-note">Les tirets signalent une mesure indisponible. Les installations ne sont pas observables directement.</p>
+        <p className="ar-note">Un tiret indique que le rapport ne fournit aucun chiffre fiable pour cette mesure. Les installations ne sont pas observables directement.</p>
         <div className="ar-group ar-tools">
           <Link className="ad-button" prefetch={false} href="/admin/mcp?controls=trial">Contrôler un essai</Link>
           <Link prefetch={false} href="/admin/assistants?source=mcp">Revoir une préparation ↗</Link>
