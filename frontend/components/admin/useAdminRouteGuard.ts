@@ -13,7 +13,7 @@ export function useAdminRouteGuard() {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
       if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
-      if (link.origin === location.origin && (link.pathname !== location.pathname || link.search !== location.search)) invalidate();
+      if (link.origin === window.location.origin && (link.pathname !== window.location.pathname || link.search !== window.location.search)) invalidate();
     };
     document.addEventListener('click', clicked, true);
     window.addEventListener('popstate', invalidate);
@@ -28,7 +28,7 @@ export function useAdminRouteGuard() {
 
   return useCallback(() => {
     const start = revision.current;
-    const path = location.pathname;
-    return () => revision.current === start && location.pathname === path;
+    const path = window.location.pathname;
+    return () => revision.current === start && window.location.pathname === path;
   }, []);
 }
