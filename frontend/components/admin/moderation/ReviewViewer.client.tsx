@@ -1,8 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, type KeyboardEvent, type UIEvent } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, ImageOff, Maximize, Pin, RefreshCw, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { useRef, useState, type KeyboardEvent } from 'react';
+import { ReviewImage, type ReviewZoom } from './ReviewImage.client';
+import { AudioLines, Film, ChevronLeft, ChevronRight, ExternalLink, ImageOff, Maximize, Pin, RefreshCw, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { ReviewAudio, type AudioTransition, type Playback, type PlaybackControls } from './ReviewAudio.client';
 import { useAccessibleModal } from '@/components/ui/useAccessibleModal';
 import { moderationOutputs, type ReviewMedia } from '@/lib/admin/moderation-media';
@@ -17,25 +18,11 @@ type Props = {
   refreshing?: boolean;
 };
 
-function syncImageScroll(event: UIEvent<HTMLDivElement>) {
-  const source = event.currentTarget;
-  const container = source.closest('.review-stage[data-compare]');
-  if (!container) return;
-  for (const target of container.querySelectorAll<HTMLDivElement>('.review-image')) {
-    if (source === target) continue;
-    const left = source.scrollLeft / Math.max(1, source.scrollWidth - source.clientWidth) * (target.scrollWidth - target.clientWidth);
-    const top = source.scrollTop / Math.max(1, source.scrollHeight - source.clientHeight) * (target.scrollHeight - target.clientHeight);
-    if (Math.abs(target.scrollLeft - left) > 1 || Math.abs(target.scrollTop - top) > 1) target.scrollTo(left, top);
-  }
-}
-
 function MediaPlayer({ media, label, zoom, refresh, refreshing, audioControls }: {
   audioControls?: PlaybackControls;
-  media?: ReviewMedia; label: string; zoom: number; refresh?: () => void; refreshing?: boolean;
+  media?: ReviewMedia; label: string; zoom: ReviewZoom; refresh?: () => void; refreshing?: boolean;
 }) {
   const [unreadable, setUnreadable] = useState(false);
-  const [original, setOriginal] = useState(false);
-  const [size, setSize] = useState('');
   const retry = () => { setUnreadable(false); refresh?.(); };
   if (!media || unreadable) {
     return <div className="review-unavailable" role="status">
@@ -45,20 +32,7 @@ function MediaPlayer({ media, label, zoom, refresh, refreshing, audioControls }:
     </div>;
   }
   if (media.kind === 'image') {
-    const preview = !original && zoom === 1 && media.previewUrl && media.previewUrl !== media.url;
-    return <div className="review-image" onScroll={syncImageScroll}>
-      <div className="review-zoom-area" style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}>
-        <Image src={preview ? media.previewUrl! : media.url} alt={label} fill unoptimized priority draggable={false}
-          className="object-contain" onError={() => preview ? setOriginal(true) : setUnreadable(true)}
-          onLoad={event => {
-            const image = event.currentTarget;
-            const w = media.width ?? (!preview ? image.naturalWidth : null);
-            const h = media.height ?? (!preview ? image.naturalHeight : null);
-            setSize(w && h ? `${w} × ${h}` : '');
-          }}/>
-      </div>
-      {size || media.thumbnailOnly ? <small>{media.thumbnailOnly ? 'Miniature seule' : size}</small> : null}
-    </div>;
+    return <ReviewImage media={media} label={label} zoom={zoom} onError={() => setUnreadable(true)}/>;
   }
   if (media.kind === 'audio') {
     return <ReviewAudio label={label} url={media.url} controls={audioControls} onError={() => setUnreadable(true)}/>;
@@ -72,7 +46,8 @@ export function ReviewViewer({ video, surface, items, onSelect, onRefresh, refre
   const [continuation, setContinuation] = useState<{ id: string; index: number; settings: AudioTransition } | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [variant, setVariant] = useState<{ id: string; index: number } | null>(null);
-  const [scale, setScale] = useState(1);
+  const focus = useRef({ x: .5, y: .5 });
+  const [magnification, setMagnification] = useState<{ id: string; scale: number } | null>(null);
   const [reference, setReference] = useState<{ id: string; index: number } | null>(null);
   const { dialogRef, onDialogKeyDown } = useAccessibleModal({ enabled: expanded, onClose: () => setExpanded(false) });
   const position = items.findIndex(item => item.id === video.id);
@@ -82,6 +57,17 @@ export function ReviewViewer({ video, surface, items, onSelect, onRefresh, refre
   const pinned = reference && items.find(item => item.id === reference.id);
   const first = pinned && reference && moderationOutputs(pinned, surface)[reference.index];
   const comparing = first?.kind === 'image' && media?.kind === 'image' && (reference?.id !== video.id || reference.index !== index);
+  const zoomId = first && pinned ? pinned.id : video.id;
+  const scale = magnification?.id === zoomId ? magnification.scale : 1;
+  const setScale = (value: number) => {
+    if (value <= 1) focus.current = { x: .5, y: .5 };
+    setMagnification({ id: zoomId, scale: Math.max(1, Math.min(4, value)) });
+  };
+  const zoom = { scale, focus, setScale };
+  const adjust = (delta: number) => {
+    if (scale === 1) focus.current = { x: .5, y: .5 };
+    setScale(scale + delta);
+  };
   const audioControls = (): PlaybackControls => {
     const nextIndex = outputs.findIndex((entry, i) => i > index && entry.kind === 'audio');
     const next = nextIndex >= 0 ? video : items.slice(position + 1).find(item =>
@@ -108,6 +94,12 @@ export function ReviewViewer({ video, surface, items, onSelect, onRefresh, refre
     if (expanded) onDialogKeyDown(event);
     if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
     if ((event.target as Element).closest('video, audio, input, select, textarea, [contenteditable=true]')) return;
+    if (media?.kind === 'image' && ['+', '=', '-', '0'].includes(event.key)) {
+      event.preventDefault();
+      if (event.key === '0') setScale(1);
+      else adjust(event.key === '-' ? -.5 : .5);
+      return;
+    }
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       move(event.key === 'ArrowLeft' ? -1 : 1);
@@ -121,9 +113,9 @@ export function ReviewViewer({ video, surface, items, onSelect, onRefresh, refre
       <button type="button" title="Suivante (→)" aria-label="Création suivante" disabled={position + 1 >= items.length} onClick={() => move(1)}><ChevronRight size={17}/></button>
       <strong title={video.engineLabel}>{video.engineLabel}</strong>
       {media?.kind === 'image' ? <>
-        <button type="button" title="Réduire" aria-label="Réduire" disabled={scale <= 1} onClick={() => setScale(Math.max(1, scale - .5))}><ZoomOut size={15}/></button>
-        <button type="button" title="Ajuster à la fenêtre" onClick={() => setScale(1)}>{scale * 100} %</button>
-        <button type="button" title="Agrandir" aria-label="Agrandir" disabled={scale >= 4} onClick={() => setScale(scale + .5)}><ZoomIn size={15}/></button>
+        <button type="button" title="Réduire (−)" aria-keyshortcuts="-" aria-label="Réduire" disabled={scale <= 1} onClick={() => adjust(-.5)}><ZoomOut size={15}/></button>
+        <button type="button" title="Ajuster à la fenêtre (0)" aria-keyshortcuts="0" onClick={() => setScale(1)}>{scale * 100} %</button>
+        <button type="button" title="Agrandir (+)" aria-keyshortcuts="+" aria-label="Agrandir" disabled={scale >= 4} onClick={() => adjust(.5)}><ZoomIn size={15}/></button>
         <button type="button" aria-pressed={Boolean(first)} title={first ? 'Arrêter la comparaison' : 'Épingler cette image pour comparer'}
           aria-label={first ? 'Arrêter la comparaison' : 'Épingler cette image pour comparer'}
           onClick={() => setReference(first ? null : { id: video.id, index })}>
@@ -138,12 +130,12 @@ export function ReviewViewer({ video, surface, items, onSelect, onRefresh, refre
     </div>
     <div className="review-stage" data-compare={comparing || undefined}>
       {comparing && pinned ? <section>
-        <MediaPlayer key={first.url} media={first} label={pinned.engineLabel} zoom={scale}
+        <MediaPlayer key={first.url} media={first} label={pinned.engineLabel} zoom={zoom}
           refresh={onRefresh ? () => onRefresh(pinned.id) : undefined} refreshing={refreshing}/>
         <span className="review-caption">A · {pinned.engineLabel} · {(reference?.index ?? 0) + 1}</span>
       </section> : null}
       <section>
-        <MediaPlayer key={`${video.id}:${index}:${media?.url}`} media={media} label={video.engineLabel} zoom={scale}
+        <MediaPlayer key={`${video.id}:${index}:${media?.url}`} media={media} label={video.engineLabel} zoom={zoom}
           audioControls={media?.kind === 'audio' ? audioControls() : undefined}
           refresh={onRefresh ? () => onRefresh(video.id) : undefined} refreshing={refreshing}/>
         {comparing ? <span className="review-caption">B · {video.engineLabel} · {index + 1}</span> : first && media?.kind === 'image' ?
@@ -151,9 +143,11 @@ export function ReviewViewer({ video, surface, items, onSelect, onRefresh, refre
       </section>
     </div>
     {outputs.length > 1 ? <div className="review-variants" role="group" aria-label="Variantes de cette création">
-      {outputs.map((output, i) => <button key={i} type="button" aria-pressed={i === index}
+      {outputs.map((output, i) => <button key={i} type="button" aria-pressed={i === index} title={({video:'Vidéo',audio:'Piste audio',image:'Image'})[output.kind]+' · '+(i+1)}
         onClick={() => { setContinuation(null); setVariant({ id: video.id, index: i }); }} aria-label={`Variante ${i + 1} sur ${outputs.length}`}>
         {output.kind === 'image' ? <Image alt="" width={54} height={36} unoptimized src={output.thumbUrl ?? output.previewUrl ?? output.url} /> : null}
+        {output.kind === 'video' && <><Film size={14}/>Vidéo</>}
+        {output.kind === 'audio' && <><AudioLines size={14}/>Audio</>}
         {i + 1}
       </button>)}
     </div> : null}

@@ -53,12 +53,18 @@
 .review-stage[data-compare] { grid-template-columns: repeat(2, minmax(0,1fr)); }
 .review-stage section { min-height: 0; min-width: 0; position: relative; }
 .review-stage video, .review-stage .review-image { width: 100%; height: 100%; object-fit: contain; }
-.review-stage .review-image { overflow: auto; overscroll-behavior: contain; }
-.review-zoom-area { position: relative; }
+.review-stage .review-image {
+  display: flex; overflow: auto; overscroll-behavior: contain; scrollbar-width: none;
+  user-select: none; overflow-anchor: none; cursor: zoom-in;
+}
+.review-stage .review-image[data-zoomed] { cursor: grab; }
+.review-stage .review-image[data-zoomed]:active { cursor: grabbing; }
+.review-image::-webkit-scrollbar { display: none; }
+.review-zoom-area { flex: none; width: 100%; height: 100%; margin: auto; position: relative; }
 .review-zoom-area img { max-width: none; }
-.review-caption, .review-image small { position: absolute; z-index: 1; padding: 4px 7px; font-size: 11px; color: white; border-radius: 5px; background: #101923cc; pointer-events: none; left: 8px; }
+.review-caption, .review-dimensions { position: absolute; z-index: 1; padding: 4px 7px; font-size: 11px; color: white; border-radius: 5px; background: #101923cc; pointer-events: none; left: 8px; }
 .review-caption { top: 8px; max-width: calc(100% - 16px); }
-.review-image small { bottom: 8px; }
+.review-dimensions { bottom: 8px; }
 .review-unavailable, .review-audio { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; flex-direction: column; padding: 16px; text-align: center; }
 .review-audio { background: #202a35; color: #dae6f3; }
 .review-audio audio { width: min(94%, 520px); color-scheme: dark; }
@@ -233,3 +239,7 @@
   .review-audio-controls { gap:3px; }
   .review-audio-controls button { font-size:11px; padding:3px 4px; }
 }
+
+.qa-variants { font-size:11px; color:var(--ad-link); margin-right:8px; }
+.review-variants button { display:inline-flex; color:#d5e0eb; align-items:center; justify-content:center; padding: 3px 7px; }
+.review-variants button[aria-pressed=true] { color:white; }

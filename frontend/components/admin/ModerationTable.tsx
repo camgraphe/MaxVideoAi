@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { compareChronologically, isFailedVideo, matchesBucket, resolvePublicationState } from '@/components/admin/moderation/moderation-table-utils';
+import { compareChronologically, isFailedVideo, matchesBucket, resolvePublicationState, reviewWaiting } from '@/components/admin/moderation/moderation-table-utils';
 import { ModerationTableHeader } from '@/components/admin/moderation/ModerationTableHeader';
 import { ModerationTableView } from '@/components/admin/moderation/ModerationTableView';
 import { ModerationVideoSeoCandidateButton } from '@/components/admin/moderation/ModerationVideoSeoCandidateButton';
@@ -68,7 +68,11 @@ export function ModerationTable({
 
   async function updateVisibility(video: ModerationVideo, visibility: 'public' | 'private') {
     if (writing.current || isPending || video.canPublish === false) return;
-    if (visibility === 'public' && !window.confirm('Publier cette création sur les pages publiques du site ?')) return;
+    if (visibility === 'public') {
+      if (reviewWaiting(video) || isFailedVideo(video)) return;
+      const scope = (video.media?.length ?? 0) > 1 ? '\nLa visibilité concerne la création entière, toutes variantes confondues.' : '';
+      if (!window.confirm(`Publier cette création sur les pages publiques du site ?\n${video.engineLabel} · ${video.id}${scope}`)) return;
+    }
     writing.current = true;
     setWriting(true);
     setError(null);
@@ -107,6 +111,7 @@ export function ModerationTable({
 
   function renderModerationActions(video: ModerationVideo, options?: { compact?: boolean }) {
     if (isFailedVideo(video)) return null;
+    if (reviewWaiting(video) && !video.isPublishedOnSite) return <span className="text-xs text-text-muted">Création en cours</span>;
     if (video.canPublish === false) return <span className="text-xs text-text-muted">Consultation seule</span>;
     return <>
       <Button type="button" size="sm" variant="outline" disabled={isPending}

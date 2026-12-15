@@ -29,3 +29,14 @@ test('separately finalized tool results are inspectable without publishing their
     }
   }
 });
+
+test('an unfinished item cannot be published or rated while awaiting a result', () => {
+  const html = renderToStaticMarkup(React.createElement(ModerationTable, {
+    initialCursor: null, embedded: true, initialSurface: 'image',
+    videos: [{ id: 'queued', userId: 'owner', engineId: 'img', engineLabel: 'Photo', durationSec: 0,
+      prompt: '', createdAt: '2026-10-22T00:00:00Z', status: 'processing', visibility: 'private', indexable: false,
+      seoWatch: false, publicationState: 'private', isPublishedOnSite: false, hasLegacyMismatch: false, canPublish: true }],
+  }));
+  assert.match(html, /Création en cours/);
+  assert.doesNotMatch(html, /Publier sur le site|Mon avis sur la création/);
+});

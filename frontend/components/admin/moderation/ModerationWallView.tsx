@@ -3,9 +3,10 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { AudioLines, Check, Copy, ExternalLink, RotateCw } from 'lucide-react';
 import { VideoThumbnailEditor } from '@/components/admin/VideoThumbnailEditor.client';
-import { formatDate, getPublicationLabel, isFailedVideo } from './moderation-table-utils';
+import { formatDate, getPublicationLabel, isFailedVideo, reviewWaiting } from './moderation-table-utils';
 import type { ModerationBucket, ModerationSurface, ModerationVideo } from './moderation-types';
 import { ReviewQuality, type useReviewQuality } from './ReviewQuality.client';
+import { moderationOutputs } from '@/lib/admin/moderation-media';
 import { ReviewViewer } from './ReviewViewer.client';
 import { ReviewThumbnail } from './ReviewThumbnail';
 import { Button } from '@/components/ui/Button';
@@ -46,7 +47,7 @@ export function ModerationWallView(props: ModerationWallViewProps) {
         const seconds = Math.round(item.media?.find(output => output.kind === 'audio')?.durationSec ?? item.durationSec ?? 0);
         return <li key={item.id} data-mark={props.quality?.marks.get(item.id)?.mark}><button type="button" onClick={() => select(item.id)} aria-pressed={selectedVideo?.id === item.id}>
           <span>{selectedVideo?.id === item.id ? <AudioLines size={17}/> : index + 1}</span>
-          <strong title={item.prompt}>{item.prompt?.trim() || 'Piste ' + (index + 1)}</strong>
+          <strong title={item.prompt}>{item.media && item.media.length>1 && <small className="qa-variants">{item.media.length} fichiers</small>}{item.prompt?.trim() || 'Piste ' + (index + 1)}</strong>
           <span>{item.engineLabel}</span>
           <span>{seconds > 0 ? Math.floor(seconds/60) + ':' + String(seconds % 60).padStart(2,'0') : '—'}</span>
           <span>{formatDate(item.createdAt)}</span>
@@ -74,7 +75,8 @@ function SelectedModerationItem({ selectedVideo: item, surface, quality, onThumb
   renderPlaylistControls, onRefresh, refreshing }: ModerationWallViewProps & { selectedVideo: ModerationVideo }) {
   const [copy, setCopy] = useState<'done' | 'error'>();
   const failed = isFailedVideo(item);
-  const video = surface === 'video' && !failed && item.canPublish !== false;
+  const ready = !failed && !reviewWaiting(item);
+  const video = surface === 'video' && ready && item.canPublish !== false;
   const id = encodeURIComponent(item.id);
   return <aside className="review-details" aria-label="Détails de la création">
     <div className="review-details-title">
@@ -96,7 +98,7 @@ function SelectedModerationItem({ selectedVideo: item, surface, quality, onThumb
       <p>{item.prompt}</p>
       {copy === 'error' ? <small role="status">Copie indisponible. Sélectionne le texte pour le copier.</small> : null}
     </div> : <p>Aucun prompt disponible.</p>}
-    {quality ? <ReviewQuality item={item} surface={surface} marks={quality.marks} onMark={quality.onMark}/> : null}
+    {quality && ready && moderationOutputs(item, surface).some(file => !file.thumbnailOnly) ? <ReviewQuality item={item} surface={surface} marks={quality.marks} onMark={quality.onMark}/> : null}
     <div className="review-actions">{renderModerationActions(item)}</div>
     <div className="review-links">
       <a href={`/admin/jobs?jobId=${id}`}>Génération <ExternalLink size={12}/></a>

@@ -148,6 +148,36 @@ test('moderation exposes each tool through one collapsible control without losin
       assert.equal(await page.getByText('150 %', {exact: true}).count(), 1);
       await page.getByLabel('Grand aperçu', { exact: true }).click();
       await page.getByRole('dialog').waitFor();
+      const panels = page.locator('.review-image');
+      const positions = () => panels.evaluateAll(nodes => nodes.map(node => ({
+        x: node.scrollLeft, y: node.scrollTop, maxX: node.scrollWidth - node.clientWidth,
+        maxY: node.scrollHeight - node.clientHeight, width: node.clientWidth,
+      })));
+      await page.waitForFunction(() => Array.from(document.querySelectorAll('.review-image')).every(el =>
+        el.scrollWidth > el.clientWidth && Math.abs(2 * el.scrollLeft - el.scrollWidth + el.clientWidth) <= 2),
+        undefined, {timeout: 3000});
+      const box = await panels.first().boundingBox();
+      assert.ok(box);
+      const centerX = box.x + box.width / 2;
+      const centerY = box.y + box.height / 2;
+      await page.mouse.move(centerX, centerY);
+      await page.mouse.down();
+      await page.mouse.move(centerX - 28, centerY, { steps: 5 });
+      await page.mouse.up();
+      await page.waitForFunction(() => {
+        const [a, b] = Array.from(document.querySelectorAll('.review-image'));
+        return a.scrollLeft > (a.scrollWidth - a.clientWidth)/2 + 22 && Math.abs(a.scrollLeft - b.scrollLeft) < 2;
+      }, undefined, { timeout: 3000 });
+      await page.keyboard.press('=');
+      assert.equal(await page.getByText('200 %',{exact:true}).count(),1);
+      const magnified = await positions();
+      assert.ok(magnified[0].x > magnified[0].maxX / 2);
+      assert.ok(Math.abs(magnified[0].x - magnified[1].x) <= 1);
+      await page.keyboard.press('0');
+      assert.ok((await positions()).every(item=>item.x === 0 && item.y === 0 && item.maxX === 0 && item.maxY === 0));
+      await panels.first().dblclick({position:{x:box.width*.65,y:box.height/2}});
+      const focused = await positions();
+      assert.ok(focused.every(item=>Math.abs(item.x - item.width * .8) <= 2), 'double-click centers the chosen detail');
       await page.keyboard.press('Escape');
       assert.equal(await page.getByRole('dialog').count(), 0);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);

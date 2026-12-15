@@ -7,24 +7,32 @@ import type { JobOutputRecord } from '@/server/media-library-records';
 import { resolveModerationMediaReadUrl } from './admin-moderation-media';
 
 type Row = {
-  job_id: string; user_id: string | null;
+  job_id: string; user_id: string | null; editorial_copy?: boolean;
   video_url: string | null; audio_url: string | null; thumb_url: string | null; render_ids: unknown;
 };
 
-export async function moderationLibraryOutputs(ids: string[], surface: ModerationSurface) {
+export async function moderationLibraryOutputs(rows:Row[]) {
   // A published marketing video uses its independent editorial copy. Never replace it with a private job output.
-  if (!ids.length || surface === 'video') return new Map<string, JobOutputRecord[]>();
+  const ids = rows.filter(row=>!row.editorial_copy).map(row=>row.job_id);
+  if (!ids.length) return new Map<string, JobOutputRecord[]>();
   return listJobOutputsByJobIds(ids, { ensureSchema: false });
 }
 
 export async function projectReviewMedia(row: Row, surface: ModerationSurface, records?: JobOutputRecord[]) {
   // Retain explicit deletions. A missing historical projection may use the job's stored media.
-  const owned = records?.filter(entry => entry.jobId === row.job_id && entry.userId === row.user_id
-    && (entry.status === 'ready' || entry.status === 'deleted'));
+  const owned = row.editorial_copy ? undefined : records?.filter(entry =>
+    entry.jobId === row.job_id && entry.userId === row.user_id);
+  // A pending output cannot be used as a fallback through a legacy column.
+  // This projection is read-only. Only rows with no library history may fall back.
+  const readable = owned?.map(entry => entry.status === 'ready' ? entry : { ...entry, status: 'deleted' });
+  const primary = row.video_url ? previewKind(row.video_url, surface === 'image' ? 'image' :
+    surface === 'audio' && !row.audio_url ? 'audio' : 'video') : 'video';
+  const shadowed = primary !== 'video' && owned?.some(entry =>
+    entry.kind === primary && entry.metadata.role !== 'last_frame');
   const current = applyOutputsToJobPayload({
-    jobId: row.job_id, videoUrl: row.video_url, audioUrl: row.audio_url, thumbUrl: row.thumb_url,
+    jobId: row.job_id, videoUrl: shadowed ? null : row.video_url, audioUrl: row.audio_url, thumbUrl: row.thumb_url,
     imageRenders: parseStoredImageRenders(row.render_ids).entries,
-  }, owned);
+  }, readable);
   const grants = new Map<string, Promise<string | undefined>>();
   const read = (url?: string | null) => {
     if (!url || isPlaceholderMediaUrl(url)) return;
@@ -38,23 +46,45 @@ export async function projectReviewMedia(row: Row, surface: ModerationSurface, r
   const [videoUrl, audioUrl, thumbUrl] = await Promise.all([
     read(current.videoUrl), read(current.audioUrl), read(current.thumbUrl),
   ]);
-  const media: ReviewMedia[] = [];
-  if (videoUrl && surface !== 'audio' && surface !== 'image') {
-    media.push({ kind: previewKind(videoUrl, 'video'), url: videoUrl, thumbUrl });
-  }
-  if (surface !== 'video') {
-    for (const image of current.imageRenders ?? []) {
-      const [url, poster, previewUrl] = await Promise.all([read(image.url), read(image.thumbUrl), read(image.previewUrl)]);
-      if (url) media.push({ kind: 'image', url, thumbUrl: poster ?? previewUrl, previewUrl,
-        width: image.width, height: image.height, mimeType: image.mimeType });
+  const ready = (kind:'audio'|'video') => (owned ?? [])
+    .filter(output => output.kind===kind && output.status==='ready')
+    .sort((a,b)=>a.position-b.position);
+  const variants = async (kind:'audio'|'video', fallback?:string):Promise<ReviewMedia[]> => {
+    const outputs=ready(kind);
+    if(!outputs.length) {
+      if(!fallback) return [];
+      const inferred=previewKind(fallback,kind==='video' && surface==='image'?'image'
+        :surface==='audio' && !audioUrl?'audio':kind);
+      return [{kind:inferred,url:fallback,thumbUrl:inferred==='audio'?undefined:thumbUrl}];
     }
-    const audio = owned?.filter(entry => entry.kind === 'audio' && entry.status === 'ready') ?? [];
-    for (const entry of audio) {
-      const url = await read(entry.url);
-      if (url) media.push({ kind: 'audio', url, durationSec: entry.durationSec, mimeType: entry.mimeType });
-    }
-    if (!audio.length && audioUrl) media.push({ kind: 'audio', url: audioUrl });
-    if (!media.length && videoUrl) media.push({ kind: previewKind(videoUrl, surface === 'audio' ? 'audio' : 'image'), url: videoUrl, thumbUrl });
-  }
-  return { videoUrl, audioUrl, thumbUrl: thumbUrl ?? media[0]?.thumbUrl, media };
+    const items=await Promise.all(outputs.map(async output=>{
+      const [url,poster]=await Promise.all([read(output.url),kind==='video'?read(output.thumbUrl):undefined]);
+      return url ? {kind,url,thumbUrl:poster,durationSec:output.durationSec,width:output.width,
+        height:output.height,mimeType:output.mimeType} : null;
+    }));
+    return items.flatMap(item=>item?[item]:[]);
+  };
+
+  const [images,audio,videos]=await Promise.all([
+    Promise.all((current.imageRenders??[]).map(async image=>{
+      const [url,poster,previewUrl]=await Promise.all([read(image.url),read(image.thumbUrl),read(image.previewUrl)]);
+      return url ? {kind:'image' as const,url,thumbUrl:poster??previewUrl,previewUrl,
+        width:image.width,height:image.height,mimeType:image.mimeType} : null;
+    })),
+    variants('audio',audioUrl),
+    variants('video',videoUrl),
+  ]);
+  const pictures=images.flatMap(image=>image?[image]:[]);
+  // Legacy image jobs can repeat the primary render in video_url. Audio jobs
+  // can instead deliver two distinct results, a track and a synchronised video.
+  const ordered=surface==='audio'?[...audio,...videos,...pictures]
+    :surface==='image'?[...pictures,...(pictures.length&&!ready('video').length?[]:videos),...audio]
+    :[...videos,...pictures,...audio];
+  const seen=new Set<string>();
+  const media=ordered.filter(item=>{
+    if(seen.has(item.url)) return false;
+    seen.add(item.url);
+    return true;
+  });
+  return {videoUrl,audioUrl,thumbUrl:thumbUrl??media[0]?.thumbUrl,media};
 }

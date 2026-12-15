@@ -1,3 +1,4 @@
+import { JOB_STATUS_SETS } from '@/lib/job-status';
 import { PRIMARY_MODERATION_FILTERS, TOOL_MODERATION_FILTERS } from '@/lib/admin/moderation-filters';
 import type { ReactNode } from 'react';
 import { normalizeMediaUrl } from '@/lib/media';
@@ -11,9 +12,9 @@ import type {
 const FAILURE_STATES = new Set(['failed', 'error', 'errored', 'cancelled', 'canceled', 'aborted']);
 
 export const BUCKET_OPTIONS: Array<{ id: ModerationBucket; label: string; helper: string }> = [
-  { id: 'not-published', label: 'Non publié', helper: 'Anything not yet published on the site' },
-  { id: 'published', label: 'Publié', helper: 'Live on site and eligible for public surfaces' },
-  { id: 'all', label: 'Tout', helper: 'Everything in the editorial publication queue' },
+  { id: 'not-published', label: 'Non publié', helper: 'Créations privées ou non indexées' },
+  { id: 'published', label: 'Publié', helper: 'Créations publiques et indexables' },
+  { id: 'all', label: 'Tout', helper: 'Toutes les créations visibles en modération' },
 ];
 
 export const SURFACE_OPTIONS = PRIMARY_MODERATION_FILTERS;
@@ -57,6 +58,10 @@ export function formatDate(value?: string | null) {
 export function isFailedVideo(video: Pick<ModerationVideo, 'status'>) {
   const normalized = video.status?.trim().toLowerCase() ?? '';
   return FAILURE_STATES.has(normalized);
+}
+
+export function reviewWaiting(video: Pick<ModerationVideo, 'status'>) {
+  return JOB_STATUS_SETS.pending.has(video.status?.trim().toLowerCase() ?? '');
 }
 
 export function resolvePublicationState(video: Pick<ModerationVideo, 'visibility' | 'indexable'>): PublicationState {

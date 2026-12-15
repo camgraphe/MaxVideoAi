@@ -28,6 +28,7 @@ type PendingVideoRow = {
   indexable: boolean | null;
   featured: boolean | null;
   surface: string | null;
+  editorial_copy?: boolean;
 };
 
 type PlaylistAssignmentRow = {
@@ -110,11 +111,14 @@ export async function readModerationQueue(options: ReviewOptions) {
   const limitIndex = params.length + 1;
   params.push(limit + 1);
 
+  // Resolve the copy marker in the same snapshot as the publication projection.
+  const editorial = process.env.MARKETING_MEDIA_ENABLED==='1' ?
+    "EXISTS (SELECT 1 FROM marketing_media m WHERE m.video_id=app_jobs.job_id AND m.state='ready')" : 'FALSE';
   const rows = await marketingVideoReader({ query }).query<PendingVideoRow>(
     `
       SELECT job_id, user_id, status, message, updated_at, engine_id, engine_label, duration_sec, prompt, thumb_url, video_url,
              audio_url, render_ids, aspect_ratio, created_at, created_at::text AS cursor_date,
-             visibility, indexable, featured, surface
+             visibility, indexable, featured, surface, ${editorial} AS editorial_copy
       FROM app_jobs
       WHERE ${clauses.join(' AND ')}
       ORDER BY created_at DESC, job_id DESC
@@ -129,7 +133,7 @@ export async function readModerationQueue(options: ReviewOptions) {
   const isCreatorFilter = isCreatorModerationSurface(surface);
   const [creatorResults, library, seoWatchStates, assignmentRows] = await Promise.all([
     isCreatorFilter ? readModerationCreatorResults(videoIds, surface) : null,
-    isCreatorFilter ? null : moderationLibraryOutputs(videoIds, surface),
+    isCreatorFilter ? null : moderationLibraryOutputs(slice),
     surface === 'video' && videoIds.length ? getSeoWatchStates(videoIds) : new Map<string, boolean>(),
     surface === 'video' && videoIds.length ? query<PlaylistAssignmentRow>(
         `
