@@ -139,7 +139,9 @@ test('moderation playlist select keeps an accessible label in compact and full l
 });
 
 test('moderation date labels use the fixed admin timezone to avoid hydration text drift', () => {
-  assert.match(utilsSource, /timeZone:\s*'Europe\/Paris'/);
+  assert.match(utilsSource, /import \{ adminTimestamp \} from '@\/lib\/admin\/timestamp'/);
+  assert.match(utilsSource, /const timestamp = adminTimestamp\('Europe\/Madrid', 'short-year'\)/);
+  assert.match(utilsSource, /return timestamp\.format\(new Date\(value\)\)/);
 });
 
 test('moderation transport and controls share filter identities while SQL stays server-side', () => {
