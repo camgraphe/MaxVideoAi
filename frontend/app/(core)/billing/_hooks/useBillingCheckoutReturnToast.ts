@@ -18,7 +18,7 @@ type CheckoutReturnToastOptions = {
   onStatus: (status: 'success' | 'cancelled') => void;
   onSuccess: (checkoutSessionId?: string) => void;
   onToast: (message: string | null) => void;
-  successMessage: string;
+  successMessage?: string;
 };
 
 export function useBillingCheckoutReturnToast({
@@ -55,9 +55,10 @@ export function useBillingCheckoutReturnToast({
     const message = returnStatus === 'success' ? successMessage : cancelledMessage;
 
     onStatus(returnStatus);
-    onToast(message);
+    // The receipt notice can own the complete success flow without a second timer.
+    onToast(message ?? null);
     onAmountReturned(parsedAmountCents);
-    const timeout = window.setTimeout(() => onToast(null), 4000);
+    const timeout = message ? window.setTimeout(() => onToast(null), 4000) : undefined;
     if (returnStatus === 'success') {
       onSuccess(isStripeCheckoutSessionId(checkoutSessionIdParam) ? checkoutSessionIdParam : undefined);
       onReturnTarget(consumePendingWalletCheckoutReturn());

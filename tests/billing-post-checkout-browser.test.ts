@@ -109,6 +109,7 @@ test('a checkout return reads the receipt without starting the next payment', { 
   assert.equal(checks, 0);
   await page.evaluate(() => (window as any).renderAccount('first'));
   await expect(page.locator('[data-status="confirmed"]')).toContainText('$25.00 added');
+  assert.equal(await page.getByText('Checking your top-up…').count(), 0, 'a stale checking toast must not contradict a confirmed receipt');
   await expect(page.locator('[data-wallet-balance]')).toHaveText('$42.00');
   // Wait beyond the 300 ms wallet debounce and the receipt follow-up.
   await page.waitForTimeout(2250);
@@ -123,6 +124,7 @@ test('a checkout return reads the receipt without starting the next payment', { 
   preparations.length = 0;
   receipt = false;
   await page.goto(returned);
+  await expect(page.getByText('Verifying your payment…')).toBeVisible();
   await expect(page.getByRole('button', {name:'Check again'})).toBeVisible();
   await expect(page.locator('[data-status="confirmed"]')).toHaveCount(0);
   receipt = true;

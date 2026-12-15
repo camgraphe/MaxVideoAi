@@ -235,7 +235,6 @@ export function BillingClient({
     onStatus: handleReturn,
     onSuccess: reconcileCheckoutReturn,
     onToast: setToast,
-    successMessage: copy.toasts.success,
   });
 
   const handleHostedTopupStarted = useCallback(({ amountCents, currency }: { amountCents: number; currency: string }) => {
