@@ -307,10 +307,13 @@ test.describe('admin smoke', () => {
     await expect(page.getByRole('link', { name: 'Tous les comptes' })).toBeVisible();
   });
 
-  test('overview switches between Today and a rolling 24 hours', async ({ page }) => {
+  test('overview defaults to Today and respects explicit periods', async ({ page }) => {
     const errors = trackClientErrors(page);
     await openAdminRoute(page, '/admin');
     const period = page.getByLabel('Période du rapport');
+    await expect(period.getByText('Aujourd’hui')).toHaveAttribute('aria-current', 'page');
+    await period.getByText('30 j').click();
+    await expect(page).toHaveURL(/\/admin\?range=30d$/);
     await expect(period.getByText('30 j')).toHaveAttribute('aria-current', 'page');
     await period.getByText('Aujourd’hui').click();
     await expect(period.getByText('Aujourd’hui')).toHaveAttribute('aria-current', 'page');

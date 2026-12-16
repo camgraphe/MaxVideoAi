@@ -15,7 +15,12 @@ export default async function AdminIndexPage({ searchParams }: PageProps) {
   const now = new Date();
   const instant = parseAdminReportingInstant(params?.asOf);
   const cutoff = instant && instant <= now ? instant : undefined;
-  const data = await fetchAdminOverview(params?.range, resolveExcludeAdminParam(params?.excludeAdmin), cutoff ?? now, resolveCustomDays(params?.days));
+  const data = await fetchAdminOverview(
+    params?.range ?? 'today',
+    resolveExcludeAdminParam(params?.excludeAdmin),
+    cutoff ?? now,
+    resolveCustomDays(params?.days)
+  );
   return <AdminDashboardView data={data} focus={resolveFocusParam(params?.focus)}
     format={params?.view === 'bars' || params?.view === 'table' ? params.view : 'lines'}
     weekly={resolveGranularity(params?.grain) === 'weekly'} compare={resolveComparison(params?.compare)} asOf={cutoff?.toISOString()}/>;
