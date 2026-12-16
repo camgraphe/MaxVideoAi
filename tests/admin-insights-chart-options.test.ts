@@ -18,6 +18,14 @@ test('custom insights periods remain bounded before they reach metric queries', 
   assert.equal(resolveRange('7d', 45).days, 7);
 });
 
+test('chart labels stay within the series for empty, single and two-point charts', () => {
+  for (const limit of [3, 5, 8]) {
+    assert.deepEqual(chartLabelIndices(0, limit), []);
+    assert.deepEqual(chartLabelIndices(1, limit), [0]);
+    assert.deepEqual(chartLabelIndices(2, limit), [0, 1]);
+  }
+});
+
 test('7-day totals preserve counts and alignment including a partial final bucket', () => {
   const points: ChartPoint[] = Array.from({ length: 16 }, (_, index) => ({
     date: `2026-09-${String(index + 1).padStart(2, '0')}`,

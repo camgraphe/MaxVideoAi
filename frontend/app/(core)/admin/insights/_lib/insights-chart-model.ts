@@ -29,6 +29,7 @@ export function aggregateChartPoints(points: ChartPoint[], granularity: ChartGra
 
 export function chartLabelIndices(length: number, maxLabels = 5): number[] {
   if (length <= 0) return [];
+  if (length === 1) return [0];
   const count = Math.min(length, Math.max(2, maxLabels));
   return Array.from(new Set(Array.from({ length: count }, (_, step) => Math.round((step * (length - 1)) / (count - 1)))));
 }
