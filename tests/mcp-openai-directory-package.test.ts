@@ -94,9 +94,15 @@ test('directory builder produces a deterministic portable draft with review case
   assert.match(generate, /costEstimate.*never.*confirm/is);
   assert.match(generate, /first_frame.*last_frame.*omit.*slot/is);
   assert.match(generate, /voice_only.*settings.script/s);
-  assert.match(openai.interface.longDescription, /planning.*credits.*approve/i);
-  assert.match(openai.publication.translations['fr-FR'].description, /crédits.*accord/);
-  assert.match(openai.publication.translations['es-ES'].description, /créditos.*aprob/);
+  const fr = openai.publication.translations['fr-FR'].description;
+  const es = openai.publication.translations['es-ES'].description;
+  assert.match(manifest.description, /photo.*model.*account.*approv/i);
+  assert.match(fr, /photo.*modèle.*compte.*accord/i);
+  assert.match(es, /foto.*modelo.*cuenta.*aprob/i);
+  for (const copy of [manifest.description, fr, es]) {
+    assert.doesNotMatch(copy, /pric(?:e|ing)|prix|precio|cost|coût|cr[eé]dit|free trial|gratuit|gratis|abonnement|subscription|suscripci[oó]n|promo/iu);
+  }
+  assert.match(openai.publication.release_notes, /estimates.*approv/i);
   assert.ok(openai.interface.defaultPrompt.every((prompt:string) => prompt.length <= 128));
   assert.equal(openai.interface.category, 'Creativity');
   assert.match(openai.review.test_cases.positive[1].tools_triggered, /get_account_status/);

@@ -10,6 +10,11 @@ a requested transfer, and respect a refusal. A missing frame can carry part of
 the earlier brief. Revalidate it against the chosen mode and preserve an
 explicit silent setting.
 
+Keep the English, French and Spanish listing descriptions about the creative
+workflow, the connected account and approval. The portal flagged the pricing
+language in the 0.3.32 draft. Explain amounts, available credits and exact
+quotes in the applicable conversation. Keep estimates available in planning.
+
 For a correction keep the source, target shot and unchanged properties.
 Ask which shot only if it cannot be identified. Re-read a saved timeline after
 an uncertain response before considering a retry. The Studio trial UI, chat
