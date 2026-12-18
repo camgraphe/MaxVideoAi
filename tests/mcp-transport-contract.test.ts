@@ -710,6 +710,46 @@ test('JSON-only POST negotiation remains rejected by the Streamable HTTP transpo
   assert.match(await response.text(), /text\/event-stream/u);
 });
 
+test('SDK input limits keep the full project budget shape usable and report oversized arguments as input errors', async () => {
+  const events: McpAuditEvent[] = [];
+  let estimates = 0;
+  const local = deps({
+    runtimeCapabilities: { paidGeneration: false, referenceUploads: false, audioGeneration: false },
+    async recordEvent(event) { events.push(event); return true; },
+  });
+  local.services = {
+    ...createDefaultMaxVideoAiMcpServices(local.config, { clientIp: null, userAgent: null }, local.runtimeCapabilities!),
+    async calculateProjectBudget(input) {
+      estimates++;
+      assert.equal(input.proposals.length, 4);
+      assert.equal(input.proposals[3].lines[13].referenceRoles?.length, 70);
+      throw new AgentApiError('REFERENCE_REQUIRED', 'Budget fixture reached the estimator.');
+    },
+  };
+  const call = (args: object) => protocolRequest({
+    jsonrpc: '2.0', id: 21, method: 'tools/call',
+    params: { name: 'calculate_project_budget', arguments: args },
+  });
+  const line = {
+    purpose: 'Talking portrait', engineId: 'happywan', mode: 'ref2v', clipCount: 1, attemptsPerClip: 1,
+    referenceRoles: Array(70).fill('reference'),
+    settings: { durationSec: 45, resolution: '720p', aspectRatio: '9:16', audio: true, fps: null, loop: null, keyframeIndexes: null },
+  };
+  const full = { proposals: Array.from({ length: 4 }, (_, n) => ({ name: 'Version ' + n, lines: Array(14).fill(line) })) };
+  const accepted = await readProtocolPayload(await handleMcpHttpRequest(call(full), local));
+  assert.equal(accepted.result.structuredContent.error.code, 'REFERENCE_REQUIRED');
+  assert.equal(estimates, 1);
+
+  const oversized = call({ proposals: [], privateNote: 'DO_NOT_ECHO', extra: Array(32_768).fill(0) });
+  assert.ok((await oversized.clone().arrayBuffer()).byteLength < 128 * 1024);
+  const refused = await readProtocolPayload(await handleMcpHttpRequest(oversized, local));
+  assert.equal(refused.result.isError, true);
+  assert.match(refused.result.content[0].text, /maximum of 32768 elements/);
+  assert.equal(estimates, 1);
+  assert.deepEqual(events.map(event => event.errorCode), ['REFERENCE_REQUIRED', 'PARAMETER_INVALID']);
+  assert.doesNotMatch(JSON.stringify({ refused, events }), /DO_NOT_ECHO/);
+});
+
 test('streaming body limit cancels an oversized body before draining it', async () => {
   for (const extraHeaders of [{}, { 'content-length': '1' }]) {
     let pulls = 0;

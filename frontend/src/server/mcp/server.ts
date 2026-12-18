@@ -369,6 +369,9 @@ export function createDefaultMaxVideoAiMcpServices(
   };
 }
 
+// Preserve large subtitle edits while bounding array items and object members before schema validation.
+export const MCP_MAX_TOOL_INPUT_ELEMENTS = 32_768;
+
 export function createMaxVideoAiMcpServer(
   principal: AgentPrincipal,
   services: MaxVideoAiMcpServices,
@@ -404,6 +407,7 @@ export function createMaxVideoAiMcpServer(
         characterStudio,
       }),
       capabilities: { tools: {} },
+      maxToolInputElements: MCP_MAX_TOOL_INPUT_ELEMENTS,
     }
   );
 

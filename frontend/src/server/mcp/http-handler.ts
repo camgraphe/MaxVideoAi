@@ -24,6 +24,7 @@ import type { McpAuthenticationContext } from '@/server/mcp/oauth-resource-polic
 import {
   createDefaultMaxVideoAiMcpServices,
   createMaxVideoAiMcpServer,
+  MCP_MAX_TOOL_INPUT_ELEMENTS,
   type MaxVideoAiMcpServices,
 } from '@/server/mcp/server';
 import { isMcpFoundationFeatureEnabled } from '@/server/mcp/feature-access';
@@ -235,7 +236,8 @@ function toolErrorCode(tool: string, payload: Record<string, unknown>): string |
   if (!result?.structuredContent && Array.isArray(result?.content) && result.content.length === 1) {
     const block = result.content[0];
     const message = block?.type === 'text' && typeof block.text === 'string' ? block.text : '';
-    if (message.startsWith(`MCP error -32602: Input validation error: Invalid arguments for tool ${tool}:`)) {
+    if (message.startsWith(`MCP error -32602: Input validation error: Invalid arguments for tool ${tool}:`)
+      || message === `MCP error -32602: Invalid arguments for tool ${tool}: arguments contain more than the maximum of ${MCP_MAX_TOOL_INPUT_ELEMENTS} elements`) {
       return 'PARAMETER_INVALID';
     }
     const outputPrefix = 'MCP error -32602: Output validation error: ';
@@ -450,6 +452,7 @@ export async function handleMcpHttpRequest(
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: false,
+    maxRequestBodySize: MAX_BODY_BYTES,
   });
 
   try {
