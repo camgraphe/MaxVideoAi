@@ -8,6 +8,7 @@ import { buildSeoMetadata } from '@/lib/seo/metadata';
 import { getBreadcrumbLabels } from '@/lib/seo/breadcrumbs';
 import { getEditorialProfileAbsoluteUrl, type ResolvedEditorialProfile } from '@/lib/editorial/profile';
 import {
+  BLOG_DESCRIPTION_OVERRIDES,
   BLOG_SLUG_MAP,
   BLOG_TITLE_OVERRIDES,
   toIsoDate,
@@ -112,7 +113,7 @@ export function buildBlogPostMetadata({
   return buildSeoMetadata({
     locale,
     title: pageTitle,
-    description: post.description,
+    description: BLOG_DESCRIPTION_OVERRIDES[localization.canonicalSlug]?.[locale] ?? post.description,
     slugMap: localization.slugMap,
     englishPath: `/blog/${localization.canonicalSlug}`,
     availableLocales: localization.availableLocales,
