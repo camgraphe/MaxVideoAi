@@ -38,6 +38,12 @@ export const BLOG_TITLE_OVERRIDES: Partial<Record<string, Partial<Record<AppLoca
   },
 };
 
+export const BLOG_DESCRIPTION_OVERRIDES: Partial<Record<string, Partial<Record<AppLocale, string>>>> = {
+  'ai-product-ads-chatgpt-blender': {
+    fr: 'Une étiquette, deux pubs IA. Téléchargez les scènes Blender, le brief GPT-6.3 Astra et les prompts HappyWan. Consultez le coût par plan sur MaxVideoAI.',
+  },
+};
+
 const BLOG_NEXT_STEPS: Partial<Record<string, Record<AppLocale, ArticleNextStep>>> = {
   'how-to-create-consistent-ai-characters': {
     en: {
