@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { getAudioPackConfig } from '../frontend/src/lib/audio-generation';
 import { listMcpAudioCapabilities } from '../frontend/src/server/agent-api/audio-capabilities';
 import { normalizeAudioGenerationRequest } from '../frontend/src/server/agent-api/audio-normalization';
 import { prepareAudioGeneration } from '../frontend/src/server/agent-api/prepare-audio-generation';
@@ -28,4 +29,33 @@ test('missing Audio mood identifies the correct field before media access, quote
     && error.message === 'Audio mood is required.'
     && error.nextAction?.field === 'settings.mood'
     && error.nextAction?.type === 'revise_request');
+});
+
+test('Audio preparation identifies the exact correction without echoing private input', async () => {
+  const voice = { mode: 'voice_only' as const, engineId: getAudioPackConfig('voice_only').engineId };
+  const secret = 'PRIVATE_SPEECH https://private.invalid';
+  const cases = [
+    [{ ...request, references: [] }, 'references', /source_video/],
+    [{ ...request, references: [source, source] }, 'references', /once/],
+    [{ ...request, engineId: secret }, 'engineId', /list_audio_capabilities/],
+    [{ ...request, ...voice, references: [], settings: {} }, 'settings.script', /script/],
+    [{ ...request, ...voice, references: [], settings: { script: secret, durationSec: 8 } }, 'settings.durationSec', /narration/],
+    [{ ...request, ...voice, references: [source], settings: { script: secret } }, 'references', /source_video/],
+    [{ ...request, ...voice, references: [], settings: { script: secret, voiceGender: 'female' as const } }, 'settings.voiceGender', /variant/],
+  ] as const;
+  for (const [bad, field, guidance] of cases) {
+    await assert.rejects(prepareAudioGeneration({ ...bad, references: [...bad.references] },
+      { userId: 'owner', clientId: 'client', emailVerified: true, authMethod: 'oauth' },
+      { paidGenerationEnabled: () => true, getAccountRestriction: async () => null,
+        listCapabilities: () => assert.fail('Reject before reference resolution or any paid work') } as never),
+    (error: unknown) => {
+      assert.ok(error instanceof AgentApiError);
+      assert.equal(error.code, 'PARAMETER_INVALID');
+      assert.equal(error.nextAction?.field, field, error.message);
+      assert.equal(error.nextAction?.type, 'revise_request');
+      assert.match(error.message, guidance);
+      assert.doesNotMatch(JSON.stringify([error.message,error.nextAction]), /PRIVATE_SPEECH|https:|owned-source/);
+      return true;
+    });
+  }
 });

@@ -1,3 +1,50 @@
+## 18 December 2026 — ChatGPT planning, render readiness and references
+
+For a paid render, the directory asks the host to check the connected account
+before collecting files just for that render. Standalone imports, planning and
+price comparisons do not require a wallet check. The host should check reference
+permissions before the first authorized transfer and wait for the connected
+person's choice. The server continues to enforce permissions and ownership.
+An issued upload capability does not prove that the file reached the library.
+
+At zero credits, the directory account response suggests a prompt, script or
+shot plan. A separate available trial remains bound to its live preset. If a
+validated wallet request reaches image, video or audio preparation at zero,
+the existing failure includes a customer cost estimate, reconstructed using
+only validated cents and currency. No quote is saved. The estimate cannot be
+confirmed and never authorizes rendering. The response retains the published
+error shape and the ZERO_CREDIT_BALANCE audit signal. No payment destination,
+private settings or source identifiers enter this continuation. Lower observed
+preparation failures alone may reflect earlier balance checks. Measure follow-up
+planning, quotes and completed jobs separately.
+
+In an open OAuth image-to-video comparison, a viable candidate missing an image
+can request that image even if another candidate rejects the duration. Preserve
+conflicts on named candidates. A role-only estimate uses calculate_project_budget
+when the model permits it. Actual comparisons and quotes still require the assets.
+The directory also accepts a redundant 0,1 list index on exactly two distinct
+owned-asset inputs in first_frame, last_frame order. Strip the indices before
+the same role, ownership and price checks. Other nonzero fixed-frame slots still
+fail. Ordered guide slots and stored quote hashes are unchanged.
+
+Audio corrections use known field names and fixed instructions. Recast distinguishes
+an unavailable source, a range, capacity limits and passage preparation failures.
+The adapter never exposes a worker exception. Unknown errors stay internal.
+
+The 0.3.31 directory package opens with photo selection, a creator-style product
+ad and a three-minute project budget. Its planning skill offers a visual board
+after a written storyboard. Image generation retains its own quote and approval.
+The generic package and the directory OAuth binding are unchanged.
+
+Local SDK discovery measured 1,982 UTF-8 bytes with all 48 tools enabled.
+The 27-tool fixture measured 1,915 bytes. Image/video preparation measured
+1,908 bytes, Audio preparation 1,871, price comparison 1,896 and the largest
+descriptor 1,981. Tests exercise every instruction gate combination and require
+explicit effect annotations on all 48 tools. Direct policy fingerprint
+`642e45fc725c00467663fa83f4eb3aec6cfaf52d95c7472c22553e9cf41cf943`
+is unchanged. These are local results. Verify the deployed server, OpenAI
+scan, package approval, installed version and fresh host behavior separately.
+
 ## 9 December 2026 — Nano Banana 3 source candidate
 
 The existing MCP tools and plugin workflow use live model facts. The Nano

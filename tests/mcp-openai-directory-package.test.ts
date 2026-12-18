@@ -36,11 +36,11 @@ test('directory builder produces a deterministic portable draft with review case
   const first = join(temporary, 'a');
   const second = join(temporary, 'b');
   const result = build(first);
-  const archive = join(first, 'maxvideoai-openai-directory-0.3.30.zip');
+  const archive = join(first, 'maxvideoai-openai-directory-0.3.31.zip');
   assert.ok(existsSync(archive), `directory archive was not built: ${result.stderr}`);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(build(second).status, 0);
-  assert.deepEqual(readFileSync(archive), readFileSync(join(second, 'maxvideoai-openai-directory-0.3.30.zip')));
+  assert.deepEqual(readFileSync(archive), readFileSync(join(second, 'maxvideoai-openai-directory-0.3.31.zip')));
   const files = entries(archive);
   assert.deepEqual([...files.keys()].sort(), [
     'LICENSE', 'assets/logo-mark.svg', 'checksums.json', 'mcp.json', 'plugin.json',
@@ -51,19 +51,38 @@ test('directory builder produces a deterministic portable draft with review case
   ]);
   const manifest = JSON.parse(files.get('plugin.json')!.toString());
   assert.equal(manifest.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
-  assert.equal(manifest.version, '0.3.30');
+  assert.equal(manifest.version, '0.3.31');
   assert.equal(manifest.name, 'maxvideoai-openai');
   const openai = manifest.extensions['com.openai'];
   assert.ok(openai.interface.shortDescription.length <= 30);
   assert.equal(manifest.description, openai.interface.longDescription, 'the portable description must match the directory creative listing');
   assert.equal(openai.interface.supportURL, 'https://maxvideoai.com/contact');
   assert.deepEqual(openai.interface.defaultPrompt, [
-    'Help me plan a vertical video from an idea.',
-    'Create a character for my next video.',
-    'Add a voiceover and subtitles to my clips.',
+    'I want to make a film from my photos. Which ones should I pick?',
+    'Help me make a UGC ad for my product. How should it start?',
+    'How much would a three-minute video cost? Compare two approaches.',
   ]);
   assert.match(files.get('skills/generate/SKILL.md')!.toString(), /balance is 0 credits.*keep the existing brief.*continue planning/is);
 
+  const plan = files.get('skills/plan/SKILL.md')!.toString();
+  const generate = files.get('skills/generate/SKILL.md')!.toString();
+  assert.match(plan, /reusable prompt.*calculate_project_budget.*referenceRoles/s);
+  assert.match(plan, /without.*upload/i);
+  assert.match(plan, /photo film.*which images.*movement/s);
+  assert.match(plan, /creator-style ad.*opening action.*Never invent.*testimonial/s);
+  assert.match(plan, /written storyboard.*visual board.*approval rules/s);
+  assert.match(plan, /long video.*same finished length.*total duration/s);
+  assert.doesNotMatch(openai.interface.defaultPrompt.join(' '), /coffee|subway|whale|vertical/i);
+  assert.match(generate, /get_account_status.*before.*upload.*review_reference_rights/is);
+  assert.match(generate, /costEstimate.*never.*confirm/is);
+  assert.match(generate, /first_frame.*last_frame.*omit.*slot/is);
+  assert.match(generate, /voice_only.*settings.script/s);
+  assert.match(openai.interface.longDescription, /planning.*credits.*approve/i);
+  assert.match(openai.publication.translations['fr-FR'].description, /crédits.*accord/);
+  assert.match(openai.publication.translations['es-ES'].description, /créditos.*aprob/);
+  assert.ok(openai.interface.defaultPrompt.every((prompt:string) => prompt.length <= 128));
+  assert.equal(openai.interface.category, 'Creativity');
+  assert.match(openai.review.test_cases.positive[1].tools_triggered, /get_account_status/);
   assert.equal(openai.review.test_cases.positive.length, 5);
   assert.equal(openai.review.test_cases.negative.length, 3);
   assert.equal(openai.review.commerce, false);
@@ -155,7 +174,7 @@ test('directory metadata cannot export a private filesystem path', (t) => {
   const result = build(out, source);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /local absolute path/i);
-  assert.equal(existsSync(join(out, 'maxvideoai-openai-directory-0.3.30.zip')), false);
+  assert.equal(existsSync(join(out, 'maxvideoai-openai-directory-0.3.31.zip')), false);
 });
 
 test('registered client metadata rejects secrets and does not exempt unrelated private UUIDs', (t) => {
@@ -173,7 +192,7 @@ test('registered client metadata rejects secrets and does not exempt unrelated p
     const result = build(out, source);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, kind === 'secret' ? /Invalid public OAuth client/ : /internal UUID/);
-    assert.equal(existsSync(join(out, 'maxvideoai-openai-directory-0.3.30.zip')), false);
+    assert.equal(existsSync(join(out, 'maxvideoai-openai-directory-0.3.31.zip')), false);
   }
 });
 

@@ -67,7 +67,7 @@ export function registerReferenceRightsApp(server: McpServer, principal: AgentPr
 
   server.registerTool('review_reference_rights', {
     title: 'Review reference permissions',
-    description: 'Show this card when an action returns REFERENCE_RIGHTS_REQUIRED. Only the connected person may accept. If the card is unavailable, show its account link. Resume preparation after acceptance and ask separately before any paid action.',
+    description: 'Check before an authorized reference import or when an action returns REFERENCE_RIGHTS_REQUIRED. If already accepted, proceed without asking again. Otherwise show this card and wait. Only the connected person may accept. If the card is unavailable, show its account link. Resume preparation after acceptance and ask separately before any paid action.',
     inputSchema: z.object({}).strict(), outputSchema: withToolErrorOutput(readSchema),
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     _meta: { ui: { resourceUri: REFERENCE_RIGHTS_CARD }, 'ui/resourceUri': REFERENCE_RIGHTS_CARD,

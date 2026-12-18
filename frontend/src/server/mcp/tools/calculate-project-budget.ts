@@ -102,6 +102,9 @@ export function registerCalculateProjectBudgetTool(
       title: 'Calculate a MaxVideoAI project budget',
       description: [
         'Use this when the user needs current pricing estimates of concrete video production proposals, including single- or mixed-model shots, clip counts and explicit creative attempts.',
+        ...(profile === 'openai-directory' ? [
+          'For one supported image-to-video shot, declare referenceRoles (for example first_frame) before any upload. Use clipCount=1 and attemptsPerClip=1 for one attempt. Media-dependent pricing can still require the real file. Never invent file IDs.',
+        ] : []),
         'The host owns the creative plan and names each proposal; give mixed-model shots a factual rationale.',
         'Validate each selected mode with get_model_details.',
         'Compare proposals using the same output and attempts assumptions before calling an alternative cheaper or lower-cost.',

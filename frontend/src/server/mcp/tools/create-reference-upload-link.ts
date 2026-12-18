@@ -27,6 +27,9 @@ export function registerCreateReferenceUploadLinkTool(
     {
       title: 'Upload private reference media',
       description: [
+        ...(profile === 'openai-directory' ? [
+          'For files needed only for a paid render, check get_account_status first. Pause at zero credits. For a requested import, check review_reference_rights before the first transfer unless already accepted. Wait for the user’s choice.',
+        ] : []),
         'Use this when the host cannot expose a file handle and the user needs a private image, video or audio reference.',
         'Check for a usable host attachment first. If the user says the file is on their computer, offer this importer instead of searching their library.',
         'It creates a short-lived handoff for the requested media kind.',

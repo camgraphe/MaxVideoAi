@@ -1058,7 +1058,15 @@ test('plugin compares a set of owned photos as guides for one shot and preserves
     {kind:'asset', assetId:ids[0], role:'first_frame'},
     {kind:'asset', assetId:ids[1], role:'last_frame'},
   ]);
-  assert.equal(reads,6,'each selection resolves its private assets only once');
+  const numbered = await client.callTool({name:'compare_generation_prices', arguments:{
+    ...input, mode:'i2v', settings:{durationSec:6,resolution:'1080p'}, candidateModelIds:['seedance-2-5'],
+    references:[{kind:'asset',assetId:ids[0],role:'first_frame',slot:0},{kind:'asset',assetId:ids[1],role:'last_frame',slot:1}],
+  }});
+  assert.ok(!numbered.isError, JSON.stringify(numbered.structuredContent));
+  const selected = (numbered.structuredContent as GenerationPriceComparison).options[0];
+  assert.deepEqual(selected.references, legacyFrame.options[0].references);
+  assert.deepEqual(selected.price, legacyFrame.options[0].price);
+  assert.equal(reads,7,'each selection resolves its private assets only once');
   const sixteenGuides = { ...input, mode:'i2v', settings:{durationSec:6,resolution:'1080p'},
     references:Array.from({length:16}, (_,i)=>({kind:'asset',assetId:'image-'+i,role:'first_frame'})) };
   const accepted = await client.callTool({name:'compare_generation_prices', arguments:{...sixteenGuides,candidateModelIds:['seedance-2-5']}});
@@ -1089,6 +1097,29 @@ test('a comparison without a required starting image tells the host how to resum
     return true;
   });
   assert.equal(priced, 0);
+});
+
+test('an open ten-second image comparison can request a frame even when shorter models reject the duration', async () => {
+  const owner = {authMethod:'oauth' as const, userId:'owner', clientId:'client', emailVerified:true};
+  const request = {...input, mode:'i2v' as const, settings:{durationSec:10}, references:[]};
+  const catalog = ['happywan', 'veo-3-1', 'seedance-2-5'];
+  const deps = dependencies({
+    listPublicEngines:async () => catalog.map(candidate),
+    priceGeneration:async () => assert.fail('No owned image, no price comparison'),
+  });
+  await assert.rejects(compareGenerationPrices(request, owner, deps), (error:any) => {
+    assert.ok(error.nextAction.validationFailures.some((v:any) => v.code === 'REFERENCE_REQUIRED'));
+    assert.ok(error.nextAction.validationFailures.some((v:any) => v.field === 'durationSec'));
+    assert.equal(error.code, 'REFERENCE_REQUIRED');
+    assert.equal(error.nextAction.frameImageRequired, true);
+    assert.match(error.message, /calculate_project_budget.*referenceRoles/);
+    assert.match(error.message, /some models/i);
+    return true;
+  });
+  for (const pinned of [{candidateModelIds:catalog}, {baselineModelId:'veo-3-1'}, {candidateModelIds:['veo-3-1']}]) {
+    await assert.rejects(compareGenerationPrices({...request,...pinned}, owner, deps), {code:'PARAMETER_INVALID'});
+  }
+  await assert.rejects(compareGenerationPrices(request, actor, deps), {code:'PARAMETER_INVALID'});
 });
 
 test('a missing MiniMax H3 frame exposes the supported start-or-end choice', async () => {

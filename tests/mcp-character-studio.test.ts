@@ -6,6 +6,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
 import { createAgentCharacterStudioService } from '../frontend/src/server/agent-api/character-studio';
 import { AgentApiError } from '../frontend/src/server/agent-api/errors';
+import { VideoExcerptError } from '../frontend/server/video-excerpts/media';
 import type { CanonicalGenerationRequest } from '../frontend/src/server/agent-api/generation-types';
 import type { CharacterStudioIntegration, RecastPassages } from '../frontend/server/character-studio/integration';
 import type { AgentGenerationStatus } from '../frontend/src/server/generations/generation-status';
@@ -425,4 +426,31 @@ test('directory Character Studio recovery remains available when execution close
   const result = await client.callTool({ name: 'get_recast_status', arguments: { quoteId } });
   assert.notEqual(result.isError, true);
   assert.deepEqual(result.structuredContent, { quoteId, jobId: null, status: 'no_job', retry: null });
+});
+
+test('Recast preparation reports recoverable media errors without exposing private excerpts or masking unknown failures', async () => {
+  const sensitive = 'https://private.invalid/source';
+  const cases = [
+    [new Error('MEDIA_NOT_AVAILABLE'), 'REFERENCE_NOT_FOUND', /list_media/],
+    [new VideoExcerptError('SOURCE_CHANGED', sensitive), 'REFERENCE_INVALID', /select/i],
+    [new VideoExcerptError('PARAMETER_INVALID', sensitive), 'PARAMETER_INVALID', /range/i],
+    [new VideoExcerptError('PREPARATION_LIMIT', sensitive), 'REFERENCE_INVALID', /shorter/i],
+    [new VideoExcerptError('PREPARATION_BUSY', sensitive), 'RATE_LIMITED', /later/i],
+    [new VideoExcerptError('PREPARATION_FAILED', sensitive), 'INTERNAL_ERROR', /passage/i],
+  ] as const;
+  const failing = (failure: Error) => createAgentCharacterStudioService(principal, { executionEnabled: true, accountUrl },
+    () => ({prepareRecast: async () => { throw failure; }}) as unknown as CharacterStudioIntegration);
+  const input = {...settings, resolution:'720p', aspectRatio:'16:9'} as const;
+  for (const [failure, code, message] of cases) {
+    await assert.rejects(failing(failure).prepareRecast(input), (error: unknown) => {
+      assert.ok(error instanceof AgentApiError);
+      assert.equal(error.code, code);
+      assert.match(error.message, message);
+      assert.doesNotMatch(error.message, /https:|PRIVATE|MEDIA_NOT_AVAILABLE/);
+      return true;
+    });
+  }
+  for (const original of [new Error('unrecognized'),new AgentApiError('ACCOUNT_RESTRICTED','Restricted')]) {
+    await assert.rejects(failing(original).prepareRecast(input), (error:unknown) => error === original);
+  }
 });

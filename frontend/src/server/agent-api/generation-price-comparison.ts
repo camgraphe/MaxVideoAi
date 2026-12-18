@@ -231,14 +231,22 @@ export async function compareGenerationPrices(
       return longest(b)-longest(a)||a.modelId.localeCompare(b.modelId);
     });
     const priceLookupRejected = candidates.length > 0 && failedOptionPriceLookups === candidates.length;
+    // In an open catalog, short-only models must not hide a missing frame on
+    // other candidates. Preserve conflicts for explicitly named comparisons.
+    const allNeedFrame = validationFailures.every(failure => failure.code === 'REFERENCE_REQUIRED');
+    const openFrameChoice = explicitIds.size === 0 && unavailable.some(entry => entry.code === 'REFERENCE_REQUIRED');
     const frameImageRequired = actor.authMethod === 'oauth' && isImageToVideoWithoutReferences(base)
-      && !durationMismatch && scenarios.length > 0 && validationFailures.length === scenarios.length
-      && validationFailures.every(failure => failure.code === 'REFERENCE_REQUIRED');
+      && !durationMismatch && scenarios.length > 0
+      && (openFrameChoice || (validationFailures.length === scenarios.length && allNeedFrame));
     let mismatchMessage = "No current model could be verified and priced for all these constraints and references. Keep the requirements; use the returned mode facts to explain the mismatch or unavailable pricing. No quote or generation was created.";
     if (priceLookupRejected) {
       mismatchMessage = "The pricing lookup could not return an amount for any eligible model. Report unavailable pricing for this setup and keep the requested settings. No quote or generation was created.";
     }
-    if (frameImageRequired) mismatchMessage = VIDEO_FRAME_IMAGE_GUIDANCE;
+    if (frameImageRequired) {
+      mismatchMessage = (allNeedFrame ? '' : 'Some models cannot meet the requested settings. Keep those settings. ')
+        + 'For a planning estimate before upload, use calculate_project_budget with supported referenceRoles where pricing allows. '
+        + VIDEO_FRAME_IMAGE_GUIDANCE;
+    }
     throw new AgentApiError(
       frameImageRequired ? "REFERENCE_REQUIRED" : "PARAMETER_INVALID",
       durationMismatch

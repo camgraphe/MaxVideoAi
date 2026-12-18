@@ -361,6 +361,64 @@ test('the published preparation tool resumes an imported Seedance starting image
   assert.equal(captures.priced[0].settings.durationSec, 12);
 });
 
+test('directory accepts unambiguous numbered opening and ending frames without changing canonical order or price', async t => {
+  const opening = {kind: 'asset' as const, assetId: 'owned-first-image', role: 'first_frame' as const};
+  const ending = {kind: 'asset' as const, assetId: 'owned-last-image', role: 'last_frame' as const};
+  for (const profile of ['direct','openai-directory'] as const) {
+    const { deps, captures } = baseDependencies({
+      listPublicEngines: async () => [registryCapability('happywan')],
+      resolveGenerationReferences: async (request, actor) => {
+        assert.equal(actor.userId, principal.userId);
+        assert.deepEqual(request.references, [opening, ending]);
+        return [opening, ending].map(frame => ({assetId: frame.assetId, mediaKind: 'image' as const, role: frame.role,
+          storageUrl: 'https://cdn.maxvideoai.com/' + frame.assetId + '.png', mimeType:'image/png',
+          width:1920, height:1080, sizeBytes:1200}));
+      },
+    });
+    const server = new McpServer({name:'prepare-frame-pair', version:'1'});
+    registerPrepareGenerationTool(server, principal, {
+      getAccountStatus: async () => assert.fail('unexpected account lookup'),
+      getModelDetails: async () => assert.fail('unexpected details read'),
+      listModels: async () => [],
+      recommendModels: async () => ({recommendations:[], nextAction:'clarify_requirements'}),
+      prepareGeneration: (input, owner) => prepareGeneration(input, owner, deps),
+    }, profile);
+    const [a,b] = InMemoryTransport.createLinkedPair();
+    const client = new Client({name:'numbered-frames', version:'1'});
+    await server.connect(b);
+    await client.connect(a);
+    t.after(async () => { await client.close(); await server.close(); });
+    await client.listTools();
+    const call = (references: unknown[]) => client.callTool({name:'prepare_generation', arguments:{
+      ...videoInput, engineId:'happywan', mode:'i2v', references,
+      settings:{durationSec:30, resolution:'1080p', aspectRatio:'16:9', audio:false},
+    }});
+    for (const ambiguous of [
+      [{...opening, slot:1}, {...ending, slot:0}],
+      [{...opening, slot:0}, {...ending, slot:2}],
+      [{...ending, slot:0}, {...opening, slot:1}],
+      [{...opening, slot:0}, {...opening, slot:1}],
+      [{...opening, slot:0}, {...ending, slot:1, assetId:opening.assetId}],
+    ]) {
+      assert.equal((await call(ambiguous)).isError, true);
+    }
+    assert.equal(captures.priced.length, 0);
+    const pair = await call([{...opening, slot:0}, {...ending, slot:1}]);
+    if (profile === 'direct') {
+      assert.equal(pair.isError, true);
+      assert.equal(captures.inserted.length, 0);
+      continue;
+    }
+    assert.ok(!pair.isError, JSON.stringify(pair.structuredContent));
+    const canonical = await call([opening, ending]);
+    assert.ok(!canonical.isError, JSON.stringify(canonical.structuredContent));
+    assert.deepEqual(pair.structuredContent, canonical.structuredContent);
+    assert.deepEqual(captures.priced[0].references, [opening, ending]);
+    assert.equal(captures.priced[0].settings.durationSec, 30);
+    assert.equal(captures.inserted.length, 2);
+  }
+});
+
 test('Veo rejects unsupported reference hosts before pricing or persisting a payable quote', async () => {
   for (const host of ['cloud.inference.sh', 'tempfile.redpandaai.co']) {
     const { deps, captures } = baseDependencies({
@@ -863,7 +921,14 @@ test('directory preparation reports zero credits before saving a video or image 
       assert.ok(error instanceof AgentApiError);
       assert.equal(error.code, 'INSUFFICIENT_FUNDS');
       assert.match(error.message, /0 credits/);
-      assert.deepEqual(error.nextAction, { type: 'continue_planning', reason: 'ZERO_CREDIT_BALANCE', balanceCents: 0 });
+      assert.deepEqual(error.nextAction, {
+        type: 'continue_planning', reason: 'ZERO_CREDIT_BALANCE', balanceCents: 0,
+        quoteCreated: false, canConfirm: false,
+        costEstimate: input.surface === 'video'
+          ? { amountCents: 125, currency: 'USD', formattedAmount: '$1.25' }
+          : { amountCents: 45, currency: 'USD', formattedAmount: '$0.45' },
+      });
+      assert.doesNotMatch(JSON.stringify(error.nextAction), /quoteId|assetId|prompt|https?:|margin|provider/i);
       return true;
     });
     assert.equal(captures.inserted.length, 0);
@@ -1738,7 +1803,7 @@ function assertPrepareAdapterBoundary(source: string): void {
         `Unexpected adapter dependency: ${node.moduleSpecifier.getText(tree)}`);
       const pureSchemaOwner = node.moduleSpecifier.text === '@/lib/video-operation' ? 'VIDEO_OPERATIONS'
         : node.moduleSpecifier.text === '@/lib/generation-reference-limits' ? 'MAX_GENERATION_REFERENCES'
-        : node.moduleSpecifier.text === '@/server/mcp/reference-tool-input' ? 'normalizeMcpFrameReference'
+        : node.moduleSpecifier.text === '@/server/mcp/reference-tool-input' ? 'normalizeMcpFrameReferences'
         : node.moduleSpecifier.text === '@/server/mcp/output-schemas/tool-errors' ? 'withPublishedPrepareErrors'
         : node.moduleSpecifier.text === '@/server/mcp/output-schemas/generation' ? 'prepareGenerationOutputSchema'
         : node.moduleSpecifier.text === '@/server/mcp/distribution-profile' ? 'McpDistributionProfile' : null;

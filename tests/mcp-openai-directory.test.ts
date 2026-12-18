@@ -90,6 +90,18 @@ test('directory profile exposes generation and recovery without a purchase tool,
     assert.ok(Buffer.byteLength(instructions) <= 2000);
     assert.match(Buffer.from(instructions).subarray(0, 1000).toString(), /exact quote.*explicit user approval.*one paid attempt/);
     assert.equal(tools.length, 27);
+    assert.match(instructions, /get_account_status before.*render/i);
+    assert.match(instructions, /zero.*plan/i);
+    const description = (name: string) => tools.find(tool => tool.name === name)!.description!;
+    assert.match(description('get_account_status'), /before.*upload.*render/i);
+    assert.match(description('get_account_status'), /skip.*planning/i);
+    for (const name of ['create_reference_upload_link', 'import_reference_files']) {
+      assert.match(description(name), /review_reference_rights.*accepted/);
+      assert.match(description(name), /get_account_status/);
+    }
+    assert.match(description('review_reference_rights'), /before.*import/i);
+    assert.match(description('compare_generation_prices'), /calculate_project_budget.*referenceRoles/);
+    assert.match(description('calculate_project_budget'), /referenceRoles.*upload/i);
     for (const name of ['compare_generation_prices', 'prepare_audio_generation', 'confirm_audio_generation', 'prepare_montage', 'create_studio_montage', 'get_studio_timeline', 'edit_studio_timeline', 'prepare_studio_export', 'confirm_studio_export', 'get_studio_export']) {
       assert.ok(tools.some(tool => tool.name === name), name);
     }
@@ -97,6 +109,7 @@ test('directory profile exposes generation and recovery without a purchase tool,
     for (const name of ['prepare_generation', 'prepare_audio_generation']) {
       const tool = tools.find((item) => item.name === name)!;
       assert.match(tool.description ?? '', /exact (?:generation )?cost/);
+      assert.match(tool.description ?? '', /costEstimate.*never.*confirm/i);
       assert.match(tool.description ?? '', /confirmation consumes existing account credits/);
       assert.match(tool.description ?? '', /wait for explicit (?:user )?approval.*before confirm_/);
       assert.match(tool.description ?? '', /insufficient.*pause.*render.*brief.*Purchases are unavailable/i);
@@ -109,6 +122,34 @@ test('directory profile exposes generation and recovery without a purchase tool,
     const denied = await c.client.callTool({ name: 'create_topup_link', arguments: { quoteId } });
     assert.equal(denied.isError, true);
     assert.match(JSON.stringify(denied), /not found/i);
+  } finally { await c.close(); }
+});
+
+test('the full directory exposes 48 tools with explicit effects and bounded instructions', async t => {
+  const unexpected = () => { throw new Error('Discovery must not perform an operation'); };
+  const c = await connected('openai-directory', {
+    referenceUploads:true, audioGeneration:true, montagePreparation:true, studioMontageCreation:true,
+    studioTimelineEditing:true, studioExports:true, creatorTools:true, characterStudio:true, characterBuilder:true,
+  }, {
+    creatorTools: { list:unexpected, prepare:unexpected, confirm:unexpected, status:unexpected, readDocument:unexpected,
+      editDocument:unexpected, prepareExport:unexpected, prepareStudio:unexpected, exportText:unexpected },
+    characterStudio:unexpected, characterBuilder:unexpected,
+  });
+  try {
+    const {tools} = await c.client.listTools();
+    const instructions = c.client.getInstructions() ?? '';
+    assert.equal(tools.length, 48);
+    assert.ok(Buffer.byteLength(instructions) <= 2000);
+    assert.match(Buffer.from(instructions).subarray(0,1000).toString(), /exact quote.*explicit user approval.*One paid attempt/);
+    assert.ok(!tools.some(tool => tool.name === 'create_topup_link'));
+    for (const tool of tools) {
+      assert.ok(Buffer.byteLength(tool.description ?? '') <= 2000, tool.name);
+      for (const hint of ['readOnlyHint','destructiveHint','openWorldHint'] as const) {
+        assert.equal(typeof tool.annotations?.[hint], 'boolean', tool.name + ' ' + hint);
+      }
+    }
+    t.diagnostic('Full profile instruction bytes ' + Buffer.byteLength(instructions));
+    t.diagnostic('Description bytes ' + tools.map(tool => tool.name + '=' + Buffer.byteLength(tool.description ?? '')).join(' '));
   } finally { await c.close(); }
 });
 
@@ -126,6 +167,30 @@ test('directory account response keeps usable entitlements and destinations with
     assert.equal(account.clientId, 'private-oauth-client');
     assert.equal(account.destinations.billing.url, 'https://maxvideoai.com/billing');
   } finally { await c.close(); }
+});
+
+test('only the directory offers planning at zero with the returned trial state and no purchase handoff', async () => {
+  for (const profile of ['direct', 'openai-directory'] as const) {
+    for (const available of [false, true]) {
+      const trial = available
+        ? {status:'available' as const, preset:{engineId:'example', surface:'video' as const, mode:'t2v' as const, durationSec:5, resolution:'720p', aspectRatios:['16:9'], audioOptional:true, outputCount:1 as const}}
+        : {status:'disabled' as const};
+      const status = {...account, wallet:{...account.wallet, amountCents:0}, trial};
+      const c = await connected(profile, {}, { getAccountStatus: async () => status });
+      try {
+        await c.client.listTools();
+        const value = payload(await c.client.callTool({name:'get_account_status', arguments:{}}));
+        if (profile === 'direct') {
+          assert.deepEqual(value, status);
+          continue;
+        }
+        assert.deepEqual(value.trial, trial);
+        assert.match(String(value.renderGuidance), /0 credits.*prompt/i);
+        assert.doesNotMatch(JSON.stringify(value), /billing|checkout|purchase|top.?up|private-oauth-client/i);
+        assert.equal(String(value.renderGuidance).includes('preset'), available);
+      } finally { await c.close(); }
+    }
+  }
 });
 
 test('directory model details preserve live capabilities and the informational pricing page', async () => {
@@ -547,6 +612,25 @@ test('directory audit distinguishes SDK input from output validation for native 
 });
 
 
+test('a malformed or missing estimate can never create an amount or a purchase handoff', async () => {
+  for (const costEstimate of [undefined, { amountCents:-1, currency:'USD' }, { amountCents:125, currency:'private' },
+    { amountCents:12.5, currency:'USD' }, {amountCents:0,currency:'USD'}]) {
+    const c = await connected('openai-directory', {}, { prepareGeneration: async () => {
+      throw new AgentApiError('INSUFFICIENT_FUNDS', 'private', true, {
+        reason:'ZERO_CREDIT_BALANCE', balanceCents:0, costEstimate, url:'https://example.invalid',
+      });
+    }});
+    try {
+      await c.client.listTools();
+      const result = await c.client.callTool({ name:'prepare_generation', arguments:{surface:'image',engineId:'image',mode:'t2i',prompt:'Brief'} });
+      const value = payload(result);
+      assert.equal(result.isError, true);
+      assert.doesNotMatch(JSON.stringify(value), /costEstimate|private|https:|quoteId/);
+      assert.match(JSON.stringify(value), /0 credits/);
+    } finally { await c.close(); }
+  }
+});
+
 test('directory zero-credit preparation sends the exact balance and a planning continuation, then audits the block', async () => {
   await withDirectoryChannel(async () => {
     const deps = channelDeps();
@@ -554,6 +638,8 @@ test('directory zero-credit preparation sends the exact balance and a planning c
     const blocked = async () => {
       throw new AgentApiError('INSUFFICIENT_FUNDS', 'A private internal message.', true, {
         type: 'continue_planning', reason: 'ZERO_CREDIT_BALANCE', balanceCents: 0,
+        costEstimate: { amountCents: 125, currency: 'USD', formattedAmount: 'private internal message', url: 'https://invalid.test' },
+        quoteId: 'private-id', canConfirm: true, quoteCreated: true,
         url: 'https://maxvideoai.com/billing',
       });
     };
@@ -575,7 +661,14 @@ test('directory zero-credit preparation sends the exact balance and a planning c
       assert.equal(failure.code, 'INSUFFICIENT_FUNDS');
       assert.match(String(failure.message), /MaxVideoAI balance is 0 credits.*brief/i);
       assert.equal(failure.retryable, false);
-      assert.deepEqual(failure.nextAction, { type:'continue_planning', reason:'ZERO_CREDIT_BALANCE', balanceCents:0 });
+      assert.deepEqual(failure.nextAction, {
+        type:'continue_planning', reason:'ZERO_CREDIT_BALANCE', balanceCents:0,
+        quoteCreated: false, canConfirm: false,
+        costEstimate: {amountCents:125, currency:'USD', formattedAmount:'$1.25'},
+      });
+      assert.match(String(failure.message), /\$1\.25 USD.*estimate|estimate.*\$1\.25 USD/i);
+      assert.match(String(failure.message), /no quote/i);
+      assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
       assert.doesNotMatch(JSON.stringify(failure), /https?:|billing|checkout|private internal message/i);
       assert.equal(result.structuredContent.quoteId, undefined);
     }

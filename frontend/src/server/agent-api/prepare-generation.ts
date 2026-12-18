@@ -404,7 +404,7 @@ export async function prepareGenerationForActor(
 
   const wallet = await dependencies.getWalletSummary(principal.userId);
   const balanceBefore = requireWallet(wallet, pricing.currency);
-  if (dependencies.requireExistingCredits && fundingMode === 'wallet') assertWalletHasCredits(balanceBefore);
+  if (dependencies.requireExistingCredits && fundingMode === 'wallet') assertWalletHasCredits(balanceBefore, pricing.priceCents, pricing.currency);
 
   const quote = await dependencies.withTransaction(async (executor) => {
     if (fundingMode === 'wallet') {

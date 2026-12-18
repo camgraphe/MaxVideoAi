@@ -392,6 +392,7 @@ export function createMaxVideoAiMcpServer(
     },
     {
       instructions: buildMaxVideoAiMcpInstructions({
+        directory: distributionProfile === 'openai-directory',
         paidGeneration,
         referenceUploads,
         montagePreparation,

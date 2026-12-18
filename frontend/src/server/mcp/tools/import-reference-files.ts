@@ -35,6 +35,9 @@ export function registerImportReferenceFilesTool(
     {
       title: 'Import private reference files',
       description: [
+        ...(profile === 'openai-directory' ? [
+          'For files needed only for a paid render, check get_account_status first. Pause at zero credits. For a requested import, check review_reference_rights before the first transfer unless already accepted. Wait for the user’s choice.',
+        ] : []),
         'Use this to import up to eight user-authorized image, video or audio files from temporary host file handles, including attachments or authorized generation results, into the connected private MaxVideoAI library.',
         'MaxVideoAI manages these references; the host owns creating or selecting reference media.',
         'Reuse available handles for all requested compatible attachments in the conversation. Ask which files only if the selection is unclear.',

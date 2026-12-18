@@ -8,7 +8,7 @@ import { CANONICAL_GENERATION_MODES } from "@/server/agent-api/generation-types"
 import type { AgentPrincipal } from "@/server/agent-api/principal";
 import type { MaxVideoAiMcpServices } from "@/server/mcp/server";
 import { omitNullishToolInput } from "@/server/mcp/optional-tool-input";
-import { normalizeMcpFrameReference } from "@/server/mcp/reference-tool-input";
+import { normalizeMcpFrameReferences } from "@/server/mcp/reference-tool-input";
 import { runAgentTool } from "@/server/mcp/tool-result";
 import { compareGenerationPricesOutputSchema } from "@/server/mcp/output-schemas/price-comparison";
 import { canonicalSettingsSchema } from "./prepare-generation";
@@ -98,7 +98,9 @@ export function registerCompareGenerationPricesTool(
     {
       title: "Compare compatible MaxVideoAI generation prices",
       description:
-        "Use this when an open image/video choice or requested alternative needs current prices for one output. For a named video model with no requested resolution, compare only its ID to find its entry price. One read returns up to three compatible models at current customer prices; fewer if fewer meet every constraint. For video keep creative order. Without a stated resolution, show each model’s lowest verified price first (including 480p) and its resolutionOptions briefly. Keep any requested resolution. For cheaper on the current model, keep that model and all fixed settings, reprice the original baseline. For an explicit cheapest-model request, rank only at the returned comparisonAssumptions and name that shared resolution. Use actual imported owned assets, exact mode, reference roles/combinations and explicit duration/resolution/audio requirements. Disclose the actual presets (including sound and resolution). If headline presets differ, name the differences; pin common settings for a like-for-like comparison. Identify the lowest price among the returned matches; do not silently change requirements. Include a baseline model for freshly calculated savings; disclose configurationDiffers and never compare currencies. Keep labels/explanations brief, with no routine lip-sync caveats; price alone does not prove quality. Do not use to substitute an explicitly chosen model. No quotes, wallet reads, reservations, spending or media generation. After choice inspect get_model_details and prepare_generation for a fresh exact quote, then wait for approval. Invite a different model, resolution, duration or budget for a new quote and price comparison. For multi-shot production/attempt allowances use calculate_project_budget.",
+        (profile === 'openai-directory'
+          ? "For a video estimate before upload use calculate_project_budget with supported referenceRoles. For actual frame images omit slot on first_frame and last_frame. "
+          : "") + "Use this when an open image/video choice or requested alternative needs current prices for one output. For a named video model with no requested resolution, compare only its ID to find its entry price. One read returns up to three compatible models at current customer prices; fewer if fewer meet every constraint. For video keep creative order. Without a stated resolution, show each model’s lowest verified price first (including 480p) and its resolutionOptions briefly. Keep any requested resolution. For cheaper on the current model, keep that model and all fixed settings, reprice the original baseline. For an explicit cheapest-model request, rank only at the returned comparisonAssumptions and name that shared resolution. Use actual imported owned assets, exact mode, reference roles/combinations and explicit duration/resolution/audio requirements. Disclose the actual presets (including sound and resolution). If headline presets differ, name the differences; pin common settings for a like-for-like comparison. Identify the lowest price among the returned matches; do not silently change requirements. Include a baseline model for freshly calculated savings; disclose configurationDiffers and never compare currencies. Keep labels/explanations brief, with no routine lip-sync caveats; price alone does not prove quality. Do not use to substitute an explicitly chosen model. No quotes, wallet reads, reservations, spending or media generation. After choice inspect get_model_details and prepare_generation for a fresh exact quote, then wait for approval. Invite a different model, resolution, duration or budget for a new quote and price comparison. For multi-shot production/attempt allowances use calculate_project_budget.",
       inputSchema: compareGenerationPricesInputSchema,
       ...(profile === 'openai-directory' ? { outputSchema: withToolErrorOutput(compareGenerationPricesOutputSchema) } : {}),
       annotations: {
@@ -128,8 +130,9 @@ export function registerCompareGenerationPricesTool(
             settings: input.settings
               ? omitNullishToolInput(input.settings)
               : {},
-            references: (input.references ?? []).map(({ slot, ...reference }) =>
-              normalizeMcpFrameReference(slot === null ? reference : { ...reference, slot }),
+            references: normalizeMcpFrameReferences(
+              (input.references ?? []).map(({ slot, ...reference }) => slot === null ? reference : { ...reference, slot }),
+              profile === 'openai-directory',
             ),
             ...(input.baselineModelId
               ? { baselineModelId: input.baselineModelId }

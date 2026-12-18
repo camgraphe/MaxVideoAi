@@ -9,7 +9,7 @@ import type { AgentPrincipal } from '@/server/agent-api/principal';
 import { CANONICAL_GENERATION_MODES } from '@/server/agent-api/generation-types';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { omitNullishToolInput } from '@/server/mcp/optional-tool-input';
-import { normalizeMcpFrameReference } from '@/server/mcp/reference-tool-input';
+import { normalizeMcpFrameReferences } from '@/server/mcp/reference-tool-input';
 import { runAgentTool } from '@/server/mcp/tool-result';
 import type { McpDistributionProfile } from '@/server/mcp/distribution-profile';
 
@@ -177,12 +177,13 @@ export const prepareGenerationInputSchema = z.object({
 
 function normalizePrepareGenerationInput(
   input: z.output<typeof prepareGenerationInputSchema>,
+  profile: McpDistributionProfile,
 ) {
   const { elements, ...rest } = input;
   return { ...omitNullishToolInput({
     ...rest,
     settings: input.settings === null ? null : omitNullishToolInput(input.settings),
-    references: input.references?.map(normalizeMcpFrameReference),
+    references: input.references && normalizeMcpFrameReferences(input.references, profile === 'openai-directory'),
   }), ...(elements ? {elements} : {}) };
 }
 
@@ -203,7 +204,7 @@ export function registerPrepareGenerationTool(
       title: profile === 'openai-directory' ? 'Review image or video setup' : 'Prepare a MaxVideoAI generation',
       description: [
         profile === 'openai-directory'
-          ? 'Validate the selected image or video setup and save its exact generation cost for review.'
+          ? 'Validate one image or video setup. Check get_account_status before render-only imports. With credits, save the exact generation cost for review. Omit slot for first_frame, middle_frame and last_frame.'
           : 'Use this to validate a complete selected AI video or image request and save an exact short-lived quote.',
         'Read get_model_details for the selected mode first, including t2v, i2v, i2v_standard, ref2v, fl2v, v2v, r2v, extend, a2v, retake and reframe.',
         'It saves the quote but does not spend or generate.',
@@ -218,7 +219,7 @@ export function registerPrepareGenerationTool(
         'Use only supported settings and ordered reference roles; never infer constraints from a sibling mode.',
         'Treat expiresAt as UTC; declare definitive expiry only on QUOTE_EXPIRED, not a local-date comparison.',
         profile === 'openai-directory'
-          ? 'If existing credits are insufficient, pause the render. State any reported balance, keep the brief and offer to continue planning here. Purchases are unavailable in this integration.'
+          ? 'If existing credits are insufficient, pause the render. State the balance and any costEstimate as an estimate. Never confirm it. Keep the brief and give a reusable prompt or shot plan now. Purchases are unavailable in this integration.'
           : 'If credits are insufficient, use create_topup_link for this quote.',
         'Funding, discussion and ambiguous assent do not approve generation.',
         'Never substitute a named model or use a quote as a generation result.',
@@ -235,7 +236,7 @@ export function registerPrepareGenerationTool(
       },
     },
     async (input) => runAgentTool(() => services.prepareGeneration!(
-      normalizePrepareGenerationInput(input),
+      normalizePrepareGenerationInput(input, profile),
       principal,
     ), { profile, tool: 'prepare_generation' }),
   );

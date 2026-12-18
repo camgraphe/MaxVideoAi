@@ -24,9 +24,12 @@ test('every capability combination fits the host instruction window without trun
     'studioMontageCreation','studioTimelineEditing','studioExports','creatorTools','characterStudio','characterBuilder'] as const;
   for (let mask=0;mask<2**keys.length;mask+=1) {
     const options=Object.fromEntries(keys.map((key,index)=>[key,Boolean(mask&(1<<index))]));
-    const instructions=buildMaxVideoAiMcpInstructions(options);
-    assert.ok(Buffer.byteLength(instructions,'utf8')<=2000,
-      `capabilities ${mask}: ${Buffer.byteLength(instructions,'utf8')} bytes exceeds the2000-byte host budget`);
+    for (const directory of [false, true]) {
+      const instructions = buildMaxVideoAiMcpInstructions({ ...options, directory });
+      assert.ok(Buffer.byteLength(instructions,'utf8')<=2000,
+        `capabilities ${mask}, directory ${directory}: ${Buffer.byteLength(instructions,'utf8')} bytes exceeds the 2000-byte host budget`);
+      assert.equal(instructions.includes('get_account_status before'), directory && options.paidGeneration);
+    }
   }
 });
 

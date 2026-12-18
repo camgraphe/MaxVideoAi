@@ -159,6 +159,13 @@ the capability cannot bypass ownership checks on the underlying session.
 
 ## Agent behavior
 
+In the ChatGPT directory, check the wallet before requesting files solely for a
+paid render. A user can still explicitly request a standalone import. Before an
+authorized transfer, use `review_reference_rights` if acceptance is unknown.
+Wait for the connected person to accept and reuse their selected files. This
+does not authorize a render. See the [18 December client guidance](mcp-client-experience.md)
+for planning without files and handling numbered opening and ending frames.
+
 1. Use `list_media` only when the user wants an existing library asset.
 2. Prefer `import_reference_files` when the host provides an authorized file
    handle. Reuse successful IDs directly; do not re-list.
