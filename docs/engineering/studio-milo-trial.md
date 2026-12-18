@@ -49,7 +49,12 @@ qualité du modèle ni un coût réel.
 4. Demander le prix d’une vidéo de 3 min 30. Vérifier que les plans totalisent
    210 secondes et distinguer l’estimation globale du premier devis. Ne
    déclencher aucun achat pour ce contrôle.
-5. Contrôler les erreurs de tâches, les appels d’assistance et les doubles
+5. Sur un média privé de test, mettre en pause puis joindre une image.
+   Vérifier que le brouillon, le plan et la position restent en place et
+   qu’aucun message ne part. Essayer aussi une source lisible qui refuse
+   la capture. Le test local simule les deux politiques. La configuration
+   du stockage distant reste à confirmer avant l’ouverture du pilote.
+6. Contrôler les erreurs de tâches, les appels d’assistance et les doubles
    réservations éventuelles. Fermer le pilote en cas d’écart de droits, de
    facturation ou d’intégrité d’un montage.
 
@@ -67,6 +72,15 @@ qualité du modèle ni un coût réel.
   `timeline.edit` ciblé. Après une écriture, Milo doit relire la séquence.
   Une autre version impose de resélectionner le plan. Les contrôles existants
   de propriété, de verrouillage et d’idempotence restent actifs.
+- « Modifier ce plan » sélectionne un élément sans en envoyer les pixels.
+  « Joindre l’image » prépare une référence JPEG à partir du plan visible
+  sur demande explicite. Pendant un fondu ou une superposition, le bouton
+  disparaît pour éviter de joindre un autre plan. Le lecteur du pilote tente
+  un accès anonyme CORS à la source déjà autorisée. En cas de refus, il
+  réessaie en lecture ordinaire. Une image illisible ne déclenche aucun
+  envoi du fichier d’origine ni de son URL signée. On peut toujours sélectionner
+  le plan ou joindre une photo depuis le message. L’import réussi place le
+  JPEG parmi les références. L’envoi à Milo reste une action distincte.
 - Une réponse `savedEdit` marque uniquement la révision et le plan ou le son
   réellement enregistrés par le serveur. Elle permet de revoir une correction
   demandée en langage naturel, même sans sélection. Elle ne sert jamais de

@@ -32,7 +32,8 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
         const response=await serveStudioPrivateMediaRequest({
           url:request.url(),method:request.method(),range:request.headers()['range']??null,
         });
-        delete response.headers['access-control-allow-origin'];
+        // Omitting this header makes Playwright add the request origin.
+        response.headers['access-control-allow-origin']='https://another-origin.invalid';
         await route.fulfill(response);
       });
     page.on('pageerror',error=>errors.push(error.message));
@@ -592,7 +593,23 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       const captured=page.getByRole('button',{name:/^Remove Image \d+$/});
       const uploadPath=runtime.browserOrigin+'/api/uploads/image';
       const capturedUploads:Buffer[]=[];
+      // WebKit's intercepted multipart request omits File contents. Check the
+      // actual JPEG passed to fetch in all engines as well as the HTTP attempt.
+      const probe=await page.evaluateHandle(path=>{
+        const original=window.fetch;
+        const files:File[]=[];
+        window.fetch=(input,init)=>{
+          const url=input instanceof Request?input.url:new URL(String(input),location.href).href;
+          if(url===path && init?.body instanceof FormData){
+            const file=init.body.get('file');
+            if(file instanceof File)files.push(file);
+          }
+          return original.call(window,input,init);
+        };
+        return {original,files};
+      },uploadPath);
       const postsBeforeCapture=requests.length;
+      const writesAfterCapture=()=>requests.slice(postsBeforeCapture).filter(path=>!path.endsWith('/reference-previews'));
       await page.route(uploadPath,async route=>{
         capturedUploads.push(route.request().postDataBuffer()??Buffer.alloc(0));
         if(capturedUploads.length===1)return route.fulfill({status:503,json:{ok:false}});
@@ -605,19 +622,20 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
         await expect(field).toHaveValue('Keep my draft when the edit changes.');
         await expect(button('Play film')).toBeVisible();
         await expect(capture).toBeInViewport();
-        assert.equal(requests.length,postsBeforeCapture,'a frame is only a reference until the message is sent');
+        assert.deepEqual(writesAfterCapture(),[],'a frame is only a reference until the message is sent');
       };
       const decoded=async (clip:'a'|'b',readable:boolean)=>{
         const video=timeline.locator('video[src*="pattern-'+clip+'.mp4"]');
-        await expect.poll(()=>video.evaluate((node:HTMLVideoElement)=>
-          node.readyState>=2 && !node.seeking && node.paused && node.videoWidth>0 &&
-          (node.crossOrigin==='anonymous')===readable
-        ),{timeout:15000}).toBe(true);
+        await expect.poll(()=>video.evaluate(node=>node instanceof HTMLVideoElement && ({
+          decoded:node.readyState>=2 && !node.seeking && node.paused && node.videoWidth>0,
+          readable:node.crossOrigin==='anonymous',
+        })),{timeout:15000}).toEqual({decoded:true,readable});
       };
       await decoded('a',true);
       await capture.click();
       const retry=page.getByText(/^This import did not finish/);
       await expect(retry).toBeVisible();
+      await save('07-retry-capture');
       await expect(captured).toHaveCount(0);
       await stablePreview();
       await capture.click();
@@ -627,9 +645,20 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       assert.equal(capturedUploads.length,2);
       for(const form of capturedUploads){
         assert.match(form.toString('latin1',0,300),/filename="plan-[\d-]+\.jpg"\r\nContent-Type: image\/jpeg/i);
-        assert.ok(form.includes(Buffer.from([0xff,0xd8,0xff])),'captured JPEG bytes');
-        assert.ok(form.includes(Buffer.from([0xff,0xd9,0x0d,0x0a])),'the image ends at the multipart boundary');
       }
+      const photos=await probe.evaluate(async ({original,files})=>{
+        window.fetch=original;
+        return Promise.all(files.map(async file=>{
+          const bytes=new Uint8Array(await file.arrayBuffer());
+          const bitmap=await createImageBitmap(file);
+          const size=[bitmap.width,bitmap.height];
+          bitmap.close();
+          return {type:file.type,size,magic:Array.from(bytes.subarray(0,3)),end:Array.from(bytes.subarray(-2))};
+        }));
+      });
+      await probe.dispose();
+      const jpeg={type:'image/jpeg',size:[960,540],magic:[255,216,255],end:[255,217]};
+      assert.deepEqual(photos,[jpeg,jpeg]);
       await save('07-captured-frame');
       await captured.click();
       await stablePreview();
@@ -637,11 +666,12 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await decoded('b',false);
       await capture.click();
       await expect(page.getByText(/^This frame is unavailable/)).toBeVisible();
+      await save('07-protected-playback');
       await expect(button('Reload edit')).toHaveCount(0);
       await expect(captured).toHaveCount(0);
       await expect(field).toHaveValue('Keep my draft when the edit changes.');
       assert.equal(capturedUploads.length,2,'a display-only source must never be attached');
-      assert.equal(requests.length,postsBeforeCapture);
+      assert.deepEqual(writesAfterCapture(),[]);
       await page.unroute(uploadPath);
       await expect(button('Edit this shot · Shot 1')).toBeVisible();
       await expect(draftLink).toBeVisible();
