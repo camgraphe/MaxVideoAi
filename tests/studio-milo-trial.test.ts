@@ -339,3 +339,14 @@ test('The server carries its view into the assistant without exposing identifier
   assert.ok(seen[0].length>0);
   assert.deepEqual(seen[0],seen[1]);
 });
+
+test('a production worker without Vercel metadata must fail closed even if an old trial flag is present',t=>{
+  const before=process.env;
+  t.after(()=>{process.env=before;});
+  const owner=randomUUID(),other=randomUUID();
+  process.env={NODE_ENV:'production',STUDIO_MILO_TRIAL:'true'};
+  assert.equal(studioConversationTrialEnabled(owner),false);
+  process.env.STUDIO_MILO_ROLLOUT_IDS=owner;
+  assert.equal(studioConversationTrialEnabled(owner),true);
+  assert.equal(studioConversationTrialEnabled(other),false);
+});

@@ -18,7 +18,8 @@ qualité du modèle ni un coût réel.
 - Le serveur vérifie l’accès habituel au projet. La page et les services
   de traitement prennent l’identité du membre authentifié. La requête du
   navigateur ne choisit ni la version ni le compte.
-- En production Vercel, aucun compte n’est admis par défaut. Après accord de
+- En production Vercel, ou sur un worker autonome en mode production,
+  aucun compte n’est admis par défaut. Après accord de
   livraison, `STUDIO_MILO_ROLLOUT_IDS` peut contenir uniquement des UUID
   de comptes de test séparés par des virgules. Une liste mal formée ou un
   joker désactive l’essai. `STUDIO_MILO_TRIAL=true` seul reste sans effet
@@ -29,7 +30,8 @@ qualité du modèle ni un coût réel.
   contrôles de révision. Aucun projet ni devis n’est supprimé.
 - Hors production, `STUDIO_MILO_TRIAL=true` active la vue pour les tests.
   L’ancienne prévisualisation `codex/milo-studio-essai` garde son comportement.
-  La fermeture explicite est prioritaire dans tous les cas.
+  La fermeture explicite est prioritaire dans tous les cas. Un processus
+  autonome avec `NODE_ENV=production` exige lui aussi la liste de comptes.
 - Le correctif des durées composées, le vocabulaire des modes et la stabilité
   du bouton de création sont communs aux deux vues.
 

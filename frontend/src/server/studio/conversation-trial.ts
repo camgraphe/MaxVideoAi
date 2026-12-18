@@ -7,7 +7,10 @@ const memberId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
 export function studioConversationTrialEnabled(userId?: string): boolean {
   if (process.env.STUDIO_MILO_TRIAL === 'false') return false;
-  if (process.env.VERCEL_ENV === 'production') {
+  // A standalone task worker can have NODE_ENV without Vercel metadata.
+  const production = process.env.VERCEL_ENV === 'production' ||
+    (!process.env.VERCEL_ENV && process.env.NODE_ENV === 'production');
+  if (production) {
     if (!userId || !memberId.test(userId)) return false;
     const ids = process.env.STUDIO_MILO_ROLLOUT_IDS?.split(',').map(id=>id.trim().toLowerCase());
     return !!ids && ids.every(id=>memberId.test(id)) && ids.includes(userId.toLowerCase());
