@@ -1,3 +1,24 @@
+## 18 December 2026 — Discovering an edit with a photo guide
+
+Derive `referenceImages` from the active required and optional image fields
+of each public mode. Use the same engine-mode aliases as the detail response.
+Some video editors accept a source plus a photo. Text, audio and extension
+modes may also have optional images. Do not copy an image field across modes.
+Only descriptors without an input schema fall back to conventional mode names.
+
+`list_models` filters by capability. In `recommend_models` the absence of a
+photo permits an optional guide. A required guide still rules out that mode.
+Check explicit IDs and exclusions after filtering. Preserve existing model
+availability, input validation, pricing and the preference for HappyWan in
+compatible open edits. The filter cannot enable a new mode or provider.
+
+The local parity test compares both filter values to model details with
+provider gates and with all current schemas available offline. In a separate
+production read before the fix, 16 of 19 editing modes listed an image guide
+but only two appeared in the filtered list. Those counts can change with
+deployment settings. Compare sets from the same host rather than fixing the
+numbers in a test.
+
 ## 18 December 2026 — Initial estimates for one text-to-video clip
 
 For an initial price, put explicit constraints in `settings`. Leave
