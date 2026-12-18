@@ -58,15 +58,32 @@ function renderBlock(block: EditorialBlock, draft: EditorialReaderContent, local
 }
 
 /** Shared by the public blog, authenticated admin and the local phone reader. */
-export function EditorialReader({content,locale,mediaUrl,eyebrow,byline,renderImage}: {content:EditorialReaderContent;locale:Locale;mediaUrl:MediaUrl;eyebrow:string;byline?:React.ReactNode;renderImage?:RenderImage}) {
+export function EditorialReader({content,locale,mediaUrl,eyebrow,byline,renderImage,leadVideoBlockId}: {
+  content:EditorialReaderContent;locale:Locale;mediaUrl:MediaUrl;eyebrow:string;byline?:React.ReactNode;
+  renderImage?:RenderImage;leadVideoBlockId?:string;
+}) {
   const variant=content.article;
   // React 18 (local phone reader) still forwards the lowercase HTML attribute.
   const priority = React.version.startsWith('18.') ? { fetchpriority:'high' } : { fetchPriority:'high' as const };
   const image=renderImage??(p=><img src={p.src} alt={p.alt} width={p.width} height={p.height} loading={p.priority?'eager':'lazy'} {...(p.priority?priority:{})} style={p.style}/>);
-  const heroId=variant.blocks.find(b=>b.type==='media')?.id;
-  return <article lang={locale === 'es' ? 'es-419' : locale === 'fr' ? 'fr-FR' : 'en'} className="ed-article">
-    <header><span className="ed-eyebrow">{eyebrow}</span><h1>{variant.title}</h1><p className="ed-deck">{variant.description}</p>{byline}</header>
-    {variant.blocks.map(block=>renderBlock(block,content,locale,mediaUrl,image,heroId))}
+  const video = leadVideoBlockId ? variant.blocks.find(
+    (block): block is Extract<EditorialBlock, { type: 'video' }> => block.id === leadVideoBlockId && block.type === 'video'
+  ) : undefined;
+  // Keep the original cover and caption at the film's former position without preloading a second hero.
+  const cover = video && variant.blocks[0]?.type === 'media' ? variant.blocks[0] : undefined;
+  const heroId = video ? undefined : variant.blocks.find(b => b.type === 'media')?.id;
+  const deck = <p className="ed-deck">{variant.description}</p>;
+  return <article lang={locale === 'es' ? 'es-419' : locale === 'fr' ? 'fr-FR' : 'en'} className="ed-article" data-video-first={video ? 'true' : undefined}>
+    <header><span className="ed-eyebrow">{eyebrow}</span><h1>{variant.title}</h1>{!video && deck}{byline}</header>
+    {video && <>
+      <EditorialVisual block={video} sources={content.sources} locale={locale} featured />
+      {deck}
+    </>}
+    {variant.blocks.map(block => {
+      if (block === cover) return null;
+      const current = block === video ? cover : block;
+      return current ? renderBlock(current, content, locale, mediaUrl, image, heroId) : null;
+    })}
     {content.sources.length > 0 && <details className="ed-sources"><summary>{labels[locale].sources} · {content.sources.length}</summary><ol>{content.sources.map((source,i)=><li key={source.id} id={`source-${source.id}`}><a href={source.url} rel="noopener noreferrer">[{i+1}] {source.title}</a><p>{source.publisher} · {source.retrievedAt}</p></li>)}</ol></details>}
   </article>;
 }
