@@ -105,6 +105,7 @@ export function createImageConversationService(
     assistancePolicy?: import('./assistance-policy').StudioAssistancePolicy;
     countInputTokens?: (params: import('openai/resources/responses/responses').ResponseCreateParamsNonStreaming) => Promise<number>;
     createActionResponse?: StudioResponseCreator;
+    sourceReader?: import('./public-sources/types').SourceReader;
     mediaEnabled?: boolean;
     characterEnabled?: boolean;
     characterFactory?: StudioCharacterFactory;
@@ -334,7 +335,7 @@ export function createImageConversationService(
           turn.draft_json ??
           (useActions ? await runStudioImageActions({
             actor, turn, input, references: refs, referenceFingerprint, responseReplayOnly, selectedModelId: recall.selectedModelId, revision:recall.revision,
-            historyFacts,
+            historyFacts, sourceReader:dependencies.sourceReader,
             history: history.map(saved => ({message: saved.input_json.message, reply: projectTurnReply(saved),
               ...(saved.input_json.referenceMentions ? {referenceMentions: saved.input_json.referenceMentions} : {})})),
             taskExecution:dependencies.taskExecution, enabled: dependencies.enabled, factory, createResponse: dependencies.createActionResponse,assistancePolicy: dependencies.assistancePolicy,countInputTokens: dependencies.countInputTokens,

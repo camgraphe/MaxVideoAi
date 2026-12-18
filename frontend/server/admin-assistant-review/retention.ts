@@ -8,13 +8,15 @@ const targets = [
   { key: 'studio', table: 'studio_conversation_responses', keys: ['user_id','project_id','request_id','lease_id','response_index'], present: 'review_context_json IS NOT NULL', clear: 'review_context_json = NULL' },
   { key: 'notes', table: 'admin_assistant_review_annotations', keys: ['id'], present: "note <> ''", clear: "note = ''" },
 ] as const;
+const sourceNotes={key:'sources',table:'studio_source_reads',keys:['user_id','project_id','request_id'],
+  present:'notes IS NOT NULL',clear:'notes = NULL'} as const;
 
 export async function assertAssistantReviewActive(tx: QueryExecutor, createdAt: string | Date) {
   const [row] = await tx.query<{ active: boolean }>("SELECT $1::timestamptz > clock_timestamp() - interval '2160 hours' AS active", [createdAt]);
   if (!row?.active) throw new AssistantReviewError('review_expired', 410);
 }
 
-export type ReviewRetentionResult = { dryRun: boolean; composer: number; studio: number; notes: number; hasMore: boolean };
+export type ReviewRetentionResult = { dryRun: boolean; composer: number; studio: number; notes: number; sources?:number; hasMore: boolean };
 export async function cleanupAssistantReviewContext({ limit = 100, dryRun = false }: { limit?: number; dryRun?: boolean } = {}): Promise<ReviewRetentionResult> {
   if (!Number.isInteger(limit) || limit < 1 || limit > 500) throw new RangeError('Retention limit must be an integer from 1 to 500');
   return withDbTransaction(async tx => {
@@ -22,7 +24,8 @@ export async function cleanupAssistantReviewContext({ limit = 100, dryRun = fals
     await tx.query("SET LOCAL statement_timeout='10s'");
     await tx.query("SET LOCAL lock_timeout='1s'");
     const result: ReviewRetentionResult = { dryRun, composer: 0, studio: 0, notes: 0, hasMore: false };
-    for (const target of targets) {
+    const [available]=await tx.query<{sources:boolean}>("SELECT to_regclass('public.studio_source_reads') IS NOT NULL AS sources");
+    for (const target of available.sources ? [...targets,sourceNotes] : targets) {
       const eligible = `${target.present} AND ${expired}`;
       if (dryRun) {
         const [row] = await tx.query<{ count: number }>(`SELECT count(*)::int AS count FROM (SELECT 1 FROM ${target.table} WHERE ${eligible} LIMIT $1) eligible`, [limit + 1]);

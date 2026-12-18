@@ -10,6 +10,8 @@ import {prepareStudioConversationRecast,type StudioCharacterFactory} from './con
 import {buildAssistantReviewContext} from '../assistant-review/context';
 import {readStudioCreditCompletion} from './assistance-credit-budget';
 import {studioConversationLanguage} from './conversation-language';
+import {readSubmittedSource} from './public-sources/service';
+import type {SourceReader} from './public-sources/types';
 import {assertStudioTaskExecution,setStudioTaskPhase,type StudioTaskExecution} from "./tasks/execution";
 import {StudioTaskStop} from "./tasks/policy";
 import {recallStudioTaskMemory} from "./tasks/memory";
@@ -156,6 +158,7 @@ export async function runStudioImageActions(options: {
   selectedModelId?: string;
   revision?: import('./conversation-quote-revision').StudioQuoteRevision;
   factory: ImageGenerationFactory; createResponse?: StudioResponseCreator;
+  sourceReader?:SourceReader;
   responseReplayOnly?: boolean;
   taskExecution?:StudioTaskExecution;
   assistancePolicy?: StudioAssistancePolicy;countInputTokens?: (params: ResponseCreateParamsNonStreaming) => Promise<number>;
@@ -289,6 +292,10 @@ export async function runStudioImageActions(options: {
   });
   const draft = await director({referenceFingerprint:options.referenceFingerprint,message: input.message, shotPlanRevision:input.shotPlanRevision, locale:input.locale, history: options.history, references: options.references, referenceMentions: input.referenceMentions, historyFacts: options.historyFacts,selectedModelId:options.selectedModelId,revision:!options.responseReplayOnly && !options.taskExecution?.recoveryOnly ? options.revision : undefined,
     project: await readStudioConversationProject(actor,{exportsEnabled:options.editingEnabled&&options.exportsEnabled,...(options.taskExecution?{taskContext:{message:input.message,requestId:options.taskExecution.taskRequestId}}:{})}),
+    readSource: policy.enabled && policy.credits && assistance && !options.revision && !input.shotPlanRevision
+      && (!options.createResponse || options.sourceReader)
+      ? () => readSubmittedSource({actor,turn,message:input.message,model:currentModel,
+        execution:options.taskExecution,replayOnly:options.responseReplayOnly},options.sourceReader) : undefined,
     validateRevision: async action => {
       if (options.taskExecution) await assertStudioTaskExecution(actor,options.taskExecution);
       if (await getActiveAccountRestrictionStrict(actor.userId))
