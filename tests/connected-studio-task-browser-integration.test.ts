@@ -73,7 +73,23 @@ test('Milo modes preserve model selection, credits, references and explicit cons
     assert.equal(preparedSelection.results[0].error,undefined,'The real owned selection is available before opening the picker');
     assert.ok(preparedSelection.results[0].sourceRevision);
     await selectionProof.dispose();
-    const loaded=page.waitForResponse(response=>response.url().endsWith('/image-conversation')&&response.request().method()==='GET',{timeout:30_000});
+    const historyUrl=runtime.browserOrigin+`/api/studio/projects/${project.projectId}/image-conversation`;
+    const waitForHistory=()=>page.waitForResponse(
+      response=>response.url()===historyUrl&&response.request().method()==='GET',
+      {timeout:30_000},
+    );
+    // The shelf restores the selection only after the owned history has loaded.
+    // Wait for that response before starting the existing UI assertions.
+    const reloadConversation=async(waitUntil:'domcontentloaded'|'load'='load')=>{
+      // The old document can finish a task poll while the reload is starting.
+      const restored=page.waitForEvent('framenavigated',{
+        predicate:frame=>frame===page.mainFrame(),timeout:30_000,
+      }).then(waitForHistory);
+      const [history]=await Promise.all([restored,page.reload({waitUntil})]);
+      assert.equal(history.status(),200);
+      assert.equal((await history.json()).result?.projectId,project.projectId);
+    };
+    const loaded=waitForHistory();
     const assistanceLoaded=page.waitForResponse(response=>response.url().endsWith('/api/studio/assistance')&&response.request().method()==='GET',{timeout:30_000});
     const [,initial,assistance]=await Promise.all([
       page.goto(runtime.browserOrigin+conversationPath),loaded,assistanceLoaded,
@@ -107,7 +123,7 @@ test('Milo modes preserve model selection, credits, references and explicit cons
     await rights.getByRole('button',{name:'Agree and continue'}).click();
     await expect(rights).toHaveCount(0);
     await expect(page.getByRole('button',{name:'Remove Image 1',exact:true})).toBeVisible();
-    await page.reload({waitUntil:'domcontentloaded'});
+    await reloadConversation('domcontentloaded');
     await expect(page.getByRole('button',{name:'Remove Image 1',exact:true})).toBeVisible();
     const picker=page.getByRole('group',{name:'Work allowance'}),message=page.getByRole('textbox',{name:'Message Milo'});
     const selector=page.getByRole('button',{name:'Milo settings and credits',exact:true});
@@ -181,7 +197,7 @@ test('Milo modes preserve model selection, credits, references and explicit cons
     await taskCard.getByRole('button',{name:'Continue with Lite',exact:true}).click();const approved=await resumed;assert.equal(approved.status(),200,JSON.stringify(await approved.json()));
     assert.equal(approved.request().postDataJSON().action,'continue_lite');
     assert.equal((await runtime.database.pool.query('SELECT count(*)::int n FROM studio_task_approvals')).rows[0].n,1);assert.equal(calls,1);
-    await page.reload();await expect(page.getByRole('region',{name:'Studio task'}).getByText('Waiting for Milo')).toBeVisible();
+    await reloadConversation();await expect(page.getByRole('region',{name:'Studio task'}).getByText('Waiting for Milo')).toBeVisible();
     const finish=(reply:string)=>({...worker,serviceOptions:{...worker.serviceOptions,countInputTokens:async()=>100,createActionResponse:async(params:Parameters<StudioResponseCreator>[0])=>{
       calls++;assert.equal(params.model,'gpt-6-luna');assert.equal(params.reasoning?.effort,'high');return {id:'finished-'+calls,model:params.model!,status:'completed' as const,service_tier:'default',usage:{input_tokens:100,input_tokens_details:{cached_tokens:0},output_tokens:50},output_text:JSON.stringify({reply}),output:[]};
     }}});
@@ -190,7 +206,7 @@ test('Milo modes preserve model selection, credits, references and explicit cons
     await runStudioTaskWorkerOnce(finish(longReply));
     await expect(longParagraph).toBeVisible({timeout:15_000});await expect.poll(async()=>await longParagraph.textContent()===longReply).toBe(true);assert.equal(calls,2);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'a complete long reply remains inside the mobile chat');
-    await page.reload();await expect(longParagraph).toBeVisible();await expect.poll(async()=>await longParagraph.textContent()===longReply).toBe(true);assert.equal(calls,2,'restoring a long Studio reply cannot repurchase it');
+    await reloadConversation();await expect(longParagraph).toBeVisible();await expect.poll(async()=>await longParagraph.textContent()===longReply).toBe(true);assert.equal(calls,2,'restoring a long Studio reply cannot repurchase it');
     await page.setViewportSize({width:1440,height:900});await expect(lite).toHaveAttribute('aria-pressed','true');
     await message.fill('Continue with the approved vertical framing.');
     const followupPosted=page.waitForResponse(response=>response.url().endsWith('/image-conversation')&&response.request().method()==='POST');
@@ -212,8 +228,11 @@ test('Milo modes preserve model selection, credits, references and explicit cons
     await page.setViewportSize({width:390,height:844});
     assert.deepEqual(errors,[],'The completed task must have no runtime errors before the mobile reference action.');
     await page.getByRole('button',{name:'References · 1 attached',exact:true}).click();await page.getByRole('button',{name:'Remove Image 1',exact:true}).click();await page.getByRole('button',{name:'Close references',exact:true}).click();
-    await page.reload();await expect(page.getByRole('button',{name:'Remove Image 1',exact:true})).toHaveCount(0);
-    await message.fill('HEY!');const greetingPosted=page.waitForResponse(response=>response.url().endsWith('/image-conversation')&&response.request().method()==='POST');await send.click();assert.equal((await greetingPosted).status(),200);
+    await reloadConversation();await expect(page.getByRole('button',{name:'Remove Image 1',exact:true})).toHaveCount(0);
+    await message.fill('HEY!');const greetingPosted=page.waitForResponse(response=>response.url().endsWith('/image-conversation')&&response.request().method()==='POST');await send.click();
+    const greeting=await greetingPosted;
+    assert.equal(greeting.status(),200);
+    assert.deepEqual(greeting.request().postDataJSON().references,[],'A removed image must stay detached after a mobile reload');
     await runStudioTaskWorkerOnce({...worker,serviceOptions:{...worker.serviceOptions,countInputTokens:async()=>{throw new Error('A greeting must not count provider input.');},createActionResponse:async()=>{throw new Error('A greeting must not buy a model call.');}}});
     await expect(page.getByText('Hey! What would you like to create today?')).toBeVisible({timeout:15_000});assert.equal(calls,4);
     assert.deepEqual(errors,[],'The Studio flow has no browser runtime errors');

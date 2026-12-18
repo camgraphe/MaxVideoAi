@@ -913,6 +913,20 @@ test('comparison diagnostics disclose only fixed frame slot patterns and known r
   assert.doesNotMatch(JSON.stringify(unknown), /PRIVATE_/);
 });
 
+test('comparison diagnostics retain only known settings independently of any recovery fields', async () => {
+  const { buildComparisonDiagnostic } = await import('../frontend/src/server/mcp/comparison-diagnostic');
+  const trace = (settings: Record<string, unknown>) => buildComparisonDiagnostic('compare_generation_prices',
+    { params: { arguments: { settings } } }, { result: { structuredContent: { error: {
+      nextAction: { type: 'generation_comparison', requestedSettings: { aspectRatio: 'private-marker', audio: true } },
+    } } } }, 'REFERENCE_REQUIRED');
+  const valid = { audio: false, aspectRatio: '1:1', durationSec: 5, resolution: '4K' };
+  const { audio, aspectRatio, durationSec, resolution } = trace(valid);
+  assert.deepEqual({ audio, aspectRatio, durationSec, resolution }, valid);
+  const unknown = trace({ audio: 'private-marker', aspectRatio: '3210:1234', durationSec: 86401, resolution: '9754p' });
+  assert.deepEqual([unknown.audio, unknown.aspectRatio, unknown.durationSec, unknown.resolution], [null, null, null, null]);
+  assert.doesNotMatch(JSON.stringify(unknown), /private-marker|3210|9754|86401/);
+});
+
 test('success traces contain selected models and Luma failures report only recognized fields', async () => {
   const { buildComparisonDiagnostic } = await import('../frontend/src/server/mcp/comparison-diagnostic');
   const body = { params: { arguments: { engineId: 'luma-ray-3-2', mode: 'v2v', surface: 'video' } } };

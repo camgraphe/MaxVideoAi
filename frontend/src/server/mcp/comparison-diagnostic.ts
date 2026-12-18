@@ -1,3 +1,4 @@
+import { recognizedComparisonSettings } from './comparison-settings';
 import { getFalEngineById } from '@/config/falEngines';
 import { CANONICAL_GENERATION_MODES } from '@/server/agent-api/generation-types';
 import { compareGenerationPricesInputSchema } from './tools/compare-generation-prices';
@@ -88,11 +89,7 @@ export function buildComparisonDiagnostic(tool: 'compare_generation_prices' | 'p
     roles: Object.fromEntries(ROLES.map(role => [role, references.filter(ref => record(ref).role === role).length])
       .filter(([, count]) => count !== 0)),
     settings: SETTING_KEYS.filter(key => settings[key] != null),
-    durationSec: typeof settings.durationSec === 'number' && Number.isInteger(settings.durationSec)
-      && settings.durationSec >= 1 && settings.durationSec <= 86400 ? settings.durationSec : null,
-    resolution: known(settings.resolution, ['480p', '540p', '720p', '1080p', '1440p', '2160p', '4k', '4K', 'auto']),
-    aspectRatio: known(settings.aspectRatio, ['1:1', '16:9', '9:16', '21:9', '9:21', '3:2', '2:3', '4:3', '3:4', '4:5', '5:4']),
-    audio: typeof settings.audio === 'boolean' ? settings.audio : null,
+    ...recognizedComparisonSettings(settings),
     schemaFields, field: known(fieldMessage?.[1], FIELDS)
       ?? known(next.field, ['references.slot', 'references', 'settings.durationSec']),
     candidateFailures: failures.slice(0, 8).map(value => {

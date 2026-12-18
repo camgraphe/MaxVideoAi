@@ -857,3 +857,88 @@ test('native imports report a total failure honestly and keep usable references 
     assert.doesNotMatch(String(descriptor._meta?.['openai/toolInvocation/invoked']), /ready|success/i);
   }
 });
+
+test('directory missing-frame recovery separates planning, paid uploads and permission before import', async t => {
+  const settings = { durationSec: 5, aspectRatio: '1:1', audio: false };
+  const prompts = ['Animer cette photo au format carré sans son.', 'Animate this photo as a silent square video.'];
+  const original = 'Missing frame on the selected model.';
+  const facts = {
+    type: 'generation_comparison', frameImageRequired: true, mode: 'i2v', requestedDurationSec: 5,
+    validationFailures: [{ modelId: 'happywan', field: 'references', code: 'REFERENCE_REQUIRED' }],
+  };
+  const overrides: Partial<MaxVideoAiMcpServices> = {
+    compareGenerationPrices: async request => {
+      if (request.mode === 'ref2v') throw new AgentApiError('REFERENCE_REQUIRED', 'A visual guide is required.', false, {
+        type: 'generation_comparison', mode: 'ref2v',
+      });
+      throw new AgentApiError('REFERENCE_REQUIRED', original, false, facts);
+    },
+    prepareGeneration: async () => { throw new AgentApiError('REFERENCE_REQUIRED', original, false, {
+      type: 'add_frame_image', field: 'references',
+    }); },
+    getAccountStatus: async () => assert.fail('guidance must never read the wallet'),
+  };
+  const request = { surface: 'video', mode: 'i2v', settings, references: [] };
+  const comparison = 'compare_generation_prices';
+  for (const [profile, referenceUploads, paidGeneration] of [
+    ['openai-directory', true, true], ['openai-directory', true, false],
+    ['openai-directory', false, true], ['openai-directory', false, false], ['direct', true, true],
+  ] as const) {
+    await t.test([profile, referenceUploads, paidGeneration].join('/'), async () => {
+      const c = await connected(profile, { referenceUploads, paidGeneration }, overrides);
+      try {
+        const invoke = async (name: string, args: Record<string, unknown>) => {
+          const result = await c.client.callTool({ name, arguments: args });
+          assert.equal(result.isError, true);
+          const failure = payload(result).error as {
+            code: string; message: string; retryable: boolean; nextAction: Record<string, unknown>;
+          };
+          assert.equal(failure.code, 'REFERENCE_REQUIRED');
+          assert.equal(failure.retryable, false);
+          return failure;
+        };
+        for (const name of paidGeneration ? [comparison, 'prepare_generation'] : [comparison]) {
+          for (const prompt of prompts) {
+            const error = await invoke(name, {
+              ...request, prompt, ...(name === comparison ? {} : { engineId: 'happywan' }),
+            });
+            assert.ok(!JSON.stringify(error).includes(prompt));
+            if (name === comparison) {
+              assert.deepEqual(error.nextAction.validationFailures, facts.validationFailures);
+            } else {
+              assert.equal(error.nextAction.type, 'add_frame_image');
+            }
+            if (profile === 'direct') {
+              assert.equal(error.message, original);
+              assert.equal(error.nextAction.requestedSettings, undefined);
+              continue;
+            }
+            assert.deepEqual(error.nextAction.requestedSettings, settings);
+            assert.match(error.message, /calculate_project_budget.*referenceRoles/);
+            assert.match(error.message, /already imported/i);
+            assert.match(error.message, /keep.*settings/i);
+            assert.equal(error.message.includes('get_account_status'), paidGeneration && referenceUploads);
+            assert.equal(error.message.includes('review_reference_rights'), referenceUploads);
+            if (referenceUploads) assert.match(error.message, /review_reference_rights.*wait.*consent/i);
+            else assert.doesNotMatch(error.message, /import_reference_files|upload_link/);
+          }
+        }
+        const guide = await invoke(comparison, { ...request, prompt: prompts[0], mode: 'ref2v' });
+        assert.equal(guide.message, 'A visual guide is required.');
+        assert.deepEqual(guide.nextAction, { type: 'generation_comparison', mode: 'ref2v' });
+        if (profile !== 'openai-directory') return;
+        const untrusted = await invoke(comparison, {
+          ...request, prompt: prompts[0], settings: { ...settings, aspectRatio: 'PRIVATE-FRAME', resolution: 'PRIVATE-HD' },
+        });
+        assert.doesNotMatch(JSON.stringify(untrusted), /PRIVATE-/);
+        assert.deepEqual(untrusted.nextAction.requestedSettings, { durationSec: 5, audio: false });
+        const unlisted = await invoke(comparison, {
+          ...request, prompt: prompts[0], settings: { ...settings, aspectRatio: '3210:1234', resolution: '9754p' },
+        });
+        assert.deepEqual(unlisted.nextAction.requestedSettings, { durationSec: 5, audio: false });
+        const unset = await invoke(comparison, { ...request, prompt: prompts[1], settings: null });
+        assert.equal(unset.nextAction.requestedSettings, undefined);
+      } finally { await c.close(); }
+    });
+  }
+});
