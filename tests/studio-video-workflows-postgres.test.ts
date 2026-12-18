@@ -129,7 +129,7 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
   await pg.pool.query(`CREATE TABLE job_outputs(id text PRIMARY KEY,job_id text,user_id text,kind text,status text,position int,url text,storage_url text,metadata jsonb);
     CREATE TABLE provider_attempts(id bigserial PRIMARY KEY,job_id bigint,provider text,provider_model text,status text,provider_job_id text,request_snapshot jsonb);
     CREATE TABLE media_assets(id text PRIMARY KEY,public_id text,user_id text,kind text,url text,mime_type text,size_bytes bigint,width int,height int,status text,deleted_at timestamptz,metadata jsonb,source_job_id text,source_output_id text,thumb_url text,preview_url text);`);
-  for(const ref of [...(['image','video','audio'] as const).map(kind=>workflowReference(kind,'source')),workflowReference('video','source',undefined,'luma-ray-3-2')]){await pg.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,size_bytes,width,height,status,metadata) VALUES($1,$1,$2,$3,$4,$5,$6,$7,$8,'ready',$9::jsonb)`,[ref.assetId,workflowActor.userId,ref.mediaKind,ref.storageUrl,ref.mimeType,ref.sizeBytes,ref.width,ref.height,JSON.stringify({durationSec:ref.durationSec,originalName:ref.originalName,mediaFacts:{source:'probe',durationSec:ref.durationSec,width:ref.width,height:ref.height}})]);}
+  for(const ref of [...(['image','video','audio'] as const).map(kind=>workflowReference(kind,'source')),workflowReference('image','last_frame'),workflowReference('video','source',undefined,'luma-ray-3-2')]){await pg.pool.query(`INSERT INTO media_assets(id,public_id,user_id,kind,url,mime_type,size_bytes,width,height,status,metadata) VALUES($1,$1,$2,$3,$4,$5,$6,$7,$8,'ready',$9::jsonb)`,[ref.assetId,workflowActor.userId,ref.mediaKind,ref.storageUrl,ref.mimeType,ref.sizeBytes,ref.width,ref.height,JSON.stringify({durationSec:ref.durationSec,originalName:ref.originalName,mediaFacts:{source:'probe',durationSec:ref.durationSec,width:ref.width,height:ref.height}})]);}
   const source=workflowLumaSource;
   const sourceJob=(await pg.pool.query<{id:number}>(`INSERT INTO app_jobs(job_id,user_id,engine_id,surface,status,provider,provider_job_id,video_url)
     VALUES($1,$2,'luma-ray-3-2','video','completed','luma_agents_direct',$3,$4) RETURNING id`,[source.sourceJobId,source.ownerId,workflowLumaSourceRow.provider_job_id,source.originalUrl])).rows[0];
@@ -193,7 +193,21 @@ test('all certified video tuples share MCP exact price, owned payload and one-at
   let totalCharge=0;
   for(const candidate of catalog)for(const mode of candidate.publicModes)await t.test(candidate.engine.id+' '+mode,async()=>{
     const action=workflowAction(candidate,mode);const request=await studioMediaRequest(workflowActor,action,workflowInput,factories,true,{happyWanMedia:workflowHappyWanMedia}) as CanonicalGenerationRequest;
-    const before=provider.captures.length;const quote=await service.prepare(request);const oauthQuote=await mcp.prepareGeneration!(request,principal(workflowActor.userId));
+    const before=provider.captures.length;
+    if(mode==='fl2v'){
+      const duplicate={...request,references:request.references.map(ref=>
+        ref.kind==='asset'&&ref.role==='last_frame'?{...ref,assetId:workflowAssetIds.image}:ref)};
+      const counts=async()=>(await pg.pool.query(`SELECT
+        (SELECT count(*) FROM mcp_generation_quotes) AS quotes,
+        (SELECT count(*) FROM app_receipts) AS receipts,
+        (SELECT count(*) FROM app_jobs) AS jobs`)).rows[0];
+      const prior=await counts();
+      await assert.rejects(service.prepare(duplicate),{code:'REFERENCE_INVALID'});
+      await assert.rejects(mcp.prepareGeneration!(duplicate,principal(workflowActor.userId)),{code:'REFERENCE_INVALID'});
+      assert.deepEqual(await counts(),prior,'Neither client persists a quote, job or debit for duplicate frames');
+      assert.equal(provider.captures.length,before);
+    }
+    const quote=await service.prepare(request);const oauthQuote=await mcp.prepareGeneration!(request,principal(workflowActor.userId));
     assert.deepEqual(quote.summary,oauthQuote.summary,'Same canonical request');assert.equal(quote.requestHash,oauthQuote.requestHash);assert.deepEqual(quote.price,oauthQuote.price,'Same real persisted tariff and owned facts');
     assert.ok(Number.isSafeInteger(quote.price.amountCents)&&quote.price.amountCents>0);assert.equal(provider.captures.length,before,'Preparation never dispatches');
     if(candidate.engine.id==='kling-v4')assert.equal(quote.price.amountCents,mode==='v2v'?127:71,

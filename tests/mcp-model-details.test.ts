@@ -393,6 +393,23 @@ test('LTX audio-to-video details expose trusted per-file duration limits', async
   assert.deepEqual(source.durationSec, { min: 2, max: 20, combinedMax: null });
 });
 
+test('FL2V details explain the distinct end image before a quote across all active field aliases', async () => {
+  const deps = realRegistryDetailsDeps();
+  const ids = listFalEngines().filter(entry => entry.engine.modes.includes('fl2v')).map(entry => entry.id);
+  assert.ok(ids.includes('magi-2') && ids.includes('veo-3-1') && ids.includes('flux-3'));
+  for (const id of [...ids, 'happywan', 'wan-3']) {
+    const { modes } = await getAgentModelDetails(id, deps);
+    if (ids.includes(id)) {
+      const mode = modes.find(item => item.mode === 'fl2v');
+      const end = mode?.references.find(field => field.roles.includes('last_frame'));
+      assert.match(end?.description ?? '', /different image from first_frame/, id);
+    }
+    for (const mode of modes.filter(item => item.mode !== 'fl2v')) {
+      for (const field of mode.references) assert.doesNotMatch(field.description ?? '', /different image from first_frame/);
+    }
+  }
+});
+
 test('MiniMax reference image details require verified assets and publish the accepted geometry', async () => {
   const details = await getAgentModelDetails('minimax-h3', realRegistryDetailsDeps());
   assert.match(details.videoImageGuidance ?? '', /first_frame.*last_frame/);
