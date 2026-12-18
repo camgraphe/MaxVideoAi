@@ -47,8 +47,8 @@ export function DiscoveryVideoPlayer({ detail, copy, surface = 'watch', onCompar
     } catch { /* Fullscreen can be denied by the browser; inline playback remains available. */ }
   };
   return <div className={styles.player}>
-    <div ref={frame} className={styles.stage}>
-    <div className={styles.frame} style={{ '--ratio': ratio } as CSSProperties}>
+    <div ref={frame} className={styles.stage} style={{ '--ratio': ratio } as CSSProperties}>
+    <div className={styles.frame}>
       <video ref={controls.videoRef} src={detail.videoUrl} poster={detail.posterUrl ?? undefined}
         playsInline preload="none" aria-label={detail.title} {...controls.events} />
       {!controls.isPlaying && <button className={styles.centerPlay} onClick={event => {
