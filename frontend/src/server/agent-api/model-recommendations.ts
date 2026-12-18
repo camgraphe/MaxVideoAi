@@ -189,7 +189,9 @@ export async function recommendAgentModels(
     return {
       recommendations: [],
       nextAction: 'clarify_requirements',
-      message: 'No public model matches all requested capabilities. Relax or clarify one or more requirements.',
+      message: input.surface !== 'image' && input.mode !== 't2i' && input.mode !== 'i2i' && input.maxDurationSec != null
+        ? 'No single clip matches all constraints. If this is the total film length, keep it exact, check shorter takes in get_model_details and use calculate_project_budget. If a continuous take is required, ask before introducing a cut.'
+        : 'No public model matches all requested capabilities. Relax or clarify one or more requirements.',
     };
   }
 

@@ -21,6 +21,14 @@ before proposing a photo-only estimate. If the field is absent, give the plan
 and describe what is needed for an estimate. See the bilingual scenarios in
 `evals/` for testing before release.
 
+Validate the directory ZIP against the
+[OpenAI authentication contract](https://developers.openai.com/plugins/build/plugins#configure-mcp-authentication).
+The strict [MCP 1.0.0 JSON schema](https://agent-plugins.org/schemas/1.0.0/mcp.schema.json)
+rejects `extensions` on a streamable HTTP server. Check the transport on an
+in-memory copy without that field and separately check the original
+`extensions["com.openai"].auth` against the public OAuth configuration.
+Keep that field in the ZIP. Final portal validation and host testing are pending.
+
 ## Published release — 2026-12-07 UTC
 
 Plugin **0.3.9** is published through protected run
@@ -134,11 +142,13 @@ verified-client evidence above.
   The version and production endpoint were rechecked on **2026-12-07 UTC**. Check the exact
   public record again before release. Policy review dates below are
   separate from this registry check.
-- **ChatGPT/OpenAI directory — do not submit.** OpenAI's current plugin
-  guidelines prohibit commerce for digital products or services, including
-  digital content, tokens, and credits. Treat the resulting MaxVideoAI
-  eligibility conclusion as an internal inference until OpenAI gives written
-  clarification on the intended scope.
+- **ChatGPT/OpenAI directory — do not submit the generic ZIP.** The
+  [directory record](../../../docs/marketing/mcp-directory-submissions.md)
+  documents the separate publication of version `0.3.29` on 27 November.
+  The portal still showed that version on 18 December. Keep the directory
+  endpoint, OAuth audience and commerce-free experience separate from the
+  generic workflow, which supports top-up links. This observation does not
+  authorize another submission.
 - **Anthropic Connectors Directory — do not submit.** Anthropic's current
   Directory Policy is the source of the existing internal policy gate for the
   intended AI-media-generation service. Reconsider only after a policy change

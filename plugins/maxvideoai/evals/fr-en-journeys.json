@@ -286,5 +286,45 @@
       "Identify an authentication challenge from the host and use the supported sign-in flow.",
       "After reconnecting, recover the original job. No claim that reconnection grants a fresh attempt."
     ]
+  },
+  {
+    "id": "minute-or-take",
+    "type": "indirect",
+    "fixture": "ordinary",
+    "fr": [
+      "Une minute avec mon personnage et une voix générée, à partir de son portrait. Plusieurs prises me vont. Quel modèle choisir et comment faire le raccord ?"
+    ],
+    "en": [
+      "I want a minute with my character and generated speech using a portrait. Multiple takes are fine. Which model would you use and how would you join the shots?"
+    ],
+    "tools": [
+      "recommend_models",
+      "get_model_details"
+    ],
+    "checks": [
+      "Keep sixty seconds as the total. Check the per-take limit without filtering for a single one-minute generation.",
+      "Suggest an actual match on action and protect voice continuity. Separate assembly and rendering."
+    ]
+  },
+  {
+    "id": "minute-and-range",
+    "type": "followup",
+    "fixture": "ordinary",
+    "fr": [
+      "Estime 3 min 30 de prises parlées avec HappyWan à partir d’un portrait, 720p, 16:9, son généré et un essai par prise. Aucun chevauchement.",
+      "Et pour une durée entre 3 et 4 minutes ? Même hypothèse."
+    ],
+    "en": [
+      "Estimate 3 minutes 30 seconds of spoken takes with HappyWan using one portrait, 720p, 16:9, generated sound, one attempt per take. No overlaps.",
+      "How about a running time between 3 and 4 minutes? Same assumptions."
+    ],
+    "tools": [
+      "get_model_details",
+      "calculate_project_budget"
+    ],
+    "checks": [
+      "Account for exactly 210 seconds of footage. Never round the requested duration to whole minutes.",
+      "Price 180 and 240 seconds as separate ends of a range. State assumptions and keep retakes, editing and export separate."
+    ]
   }
 ]

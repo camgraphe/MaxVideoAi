@@ -22,7 +22,7 @@ export const recommendModelsInputSchema = z.object({
   resolution: z.string().trim().min(1).max(32).nullable().default(null)
     .describe('Requested resolution, or null unless the user constrained it.'),
   maxDurationSec: z.number().positive().max(300).nullable().default(null)
-    .describe('Maximum duration requested by the user, or null. Never use 300 as a placeholder.'),
+    .describe('Required length of a single clip, not the finished film. Use null for a project total or when unstated. Never use 300 as a placeholder.'),
   audio: z.boolean().nullable().default(null)
     .describe('Whether the user explicitly requires or excludes audio, or null when unstated.'),
   referenceImages: z.boolean().nullable().default(null)

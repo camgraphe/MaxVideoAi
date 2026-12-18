@@ -85,7 +85,9 @@ test('directory builder produces a deterministic portable draft with review case
   assert.match(plan, /written storyboard.*visual board.*approval rules/s);
   assert.match(files.get('skills/generate/references/reference-inputs.md')!.toString(),
     /imageOnlyBudgetRole.*exclusive to budget estimates.*actual owned assets.*same original.*extensionOutput/s);
-  assert.match(plan, /long video.*same finished length.*total duration/s);
+  assert.match(plan, /long video.*same finished length.*total in seconds.*partial minutes.*both endpoints/s);
+  assert.match(files.get('skills/plan/references/budget-planning.md')!.toString(),
+    /3 min 30.*210 seconds.*both ends.*maxDurationSec.*one clip.*intendedOutputDurationSec/s);
   assert.doesNotMatch(openai.interface.defaultPrompt.join(' '), /coffee|subway|whale|vertical/i);
   assert.match(generate, /get_account_status.*before.*upload.*review_reference_rights/is);
   assert.match(generate, /costEstimate.*never.*confirm/is);

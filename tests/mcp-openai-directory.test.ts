@@ -242,6 +242,16 @@ test('both MCP profiles carry a spoken portrait from live model facts to a photo
         const result = payload(await c.client.callTool({ name: 'recommend_models', arguments: { surface: 'video', ...input } }));
         return (result.recommendations as Array<{ model: { id: string } }>)[0]?.model.id;
       };
+      for (const name of ['recommend_models', 'list_models']) {
+        const filter = tools.find(tool => tool.name === name)!.inputSchema.properties?.maxDurationSec;
+        assert.match(JSON.stringify(filter), /single clip.*finished film/);
+      }
+      const minute = payload(await c.client.callTool({ name: 'recommend_models', arguments: {
+        surface:'video', mode:'ref2v', referenceImages:true, audio:true, useCase:'character_scene', maxDurationSec:60,
+      }}));
+      assert.deepEqual(minute.recommendations, []);
+      assert.equal(minute.nextAction, 'clarify_requirements');
+      assert.match(String(minute.message), /single clip.*total.*calculate_project_budget.*continuous/i);
       assert.equal(await recommend({ mode: 'v2v', useCase: 'source_edit' }), 'happywan');
       const id = await recommend({ mode: 'ref2v', audio: true, referenceImages: true, useCase: 'character_scene' });
       assert.equal(id, 'happywan');

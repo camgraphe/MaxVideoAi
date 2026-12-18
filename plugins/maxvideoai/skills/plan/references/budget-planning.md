@@ -13,6 +13,14 @@ Compare it with genuinely different model families rather than several sibling
 variants. Only call a proposal cheaper or lower-cost after live budget results
 exist for the same intended output and creative-attempt assumptions.
 
+Separate the finished running time from a single take. Convert minutes and
+seconds together, including mixed forms like “3 min 30” (210 seconds).
+For a range, estimate both ends separately. Never silently choose its upper
+bound. Use `maxDurationSec` to filter by the required length of one clip only.
+If the user needs a continuous take, ask before planning a cut. Otherwise
+check per-clip limits and sum each duration times its clip count. Compare
+`intendedOutputDurationSec` with the planned footage before presenting a cost.
+
 Use whole, concrete quantities. Each line needs the selected public model and
 mode, output duration per clip, clip count, settings that matter, declared
 reference use, and attempts per clip. One attempt is the base production pass.

@@ -32,9 +32,7 @@ profiles expose a compact `settingsGuide` from the shared variant controls
 without changing the revision bound to Audio quotes. When the live mode
 reports `prompt.required: false`, a script can be sent without a separate
 description. Omitting that description produces the same canonical empty
-string as before. Other modes still require a prompt. Reversing the prompt
-schema and the Audio descriptor in the collector restores the preceding
-fingerprint `6fdf7bcf18d13aedae343bae0a04215f99fa8f3b5510be7877736c76d7c676e8`.
+string as before. Other modes still require a prompt.
 Recast distinguishes an unavailable source, a range, capacity limits and
 passage preparation failures.
 The adapter never exposes a worker exception. Unknown errors stay internal.
@@ -57,6 +55,14 @@ after explicit preferences and task fit. The mode can expose
 `imageOnlyBudgetRole` for a photo-only estimate. See the mode coverage and
 pricing guides. Actual comparisons and generation still require owned inputs.
 A continuation returns a new segment. Pricing two takes does not assemble them.
+
+Both discovery tools filter by the duration required from a single clip.
+Never filter the catalog by a film total when the user allows several takes.
+Convert a mixed length to seconds and price the ends of a range separately.
+A continuous shot cannot silently become several cuts. The estimate sums
+generated seconds before editing. Include any overlaps in the production
+budget and count them once for screen time. The 210-second regression uses
+five 42-second takes or four 45-second takes plus one 30-second take.
 
 The audit allowlist covers all 48 tools. Use the first transfer and preparation
 measures in the admin guide to separate early checks from successful requests.
@@ -86,6 +92,9 @@ Reviewed the direct collector's planning and generation skills, budget and refer
 recommendation description, budget role, comparison and preparation schemas
 and source timing instructions. Its 18-tool fixture has 1,544 instruction bytes.
 The new policy fingerprint is
+`d11ea96bfd13f5971ff6f6bc5f8f96b13e11acb3226c8d5ecb6ccb2c5bc29203`.
+Reverting only the two clip-length filter descriptions and budget planning
+reference in the collector reproduces the pre-duration fingerprint
 `3b735885264be01876979d5318cd277155ca138880aace47e0a4e4b7793610c0`.
 The 70 expected decisions, 39 checks and fixture contract are unchanged.
 These results are local. Verify the deployed server, OpenAI scan, package

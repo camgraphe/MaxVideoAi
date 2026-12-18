@@ -270,7 +270,9 @@ function mapCapabilityError(
     }
     editProjectLine(
       'PARAMETER_INVALID',
-      'A setting is not supported by the selected model.',
+      field === 'durationSec'
+        ? 'Check the duration of one clip in get_model_details. For a film, preserve the total duration using supported lengths and clipCount. Use separate lines for different lengths. Do not split a continuous take without approval.'
+        : 'A setting is not supported by the selected model.',
       proposalIndex,
       lineIndex,
       field,

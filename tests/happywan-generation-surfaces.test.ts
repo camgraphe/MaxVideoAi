@@ -421,6 +421,14 @@ test('image-only HappyWan presenter estimates match owned photo pricing without 
   }
   await assert.rejects(priceWithActiveTariff(priced[0], 'member', { resolvedEngine: catalog.find(entry => entry.engine.id === 'happywan')!.engine }),
     /verified metadata/, 'Budget placeholders can never be priced as an executable quote');
+  const minutes = await calculateAgentProjectBudget({proposals:[
+    {name:'Three minutes',lines:[makeLine(45,1,4)]},
+    {name:'Trois minutes trente',lines:[makeLine(45,1,4), makeLine(30,1)]},
+    {name:'Three and a half minutes',lines:[makeLine(42,1,5)]},
+    {name:'Four minutes',lines:[makeLine(30,1,8)]},
+  ]},mcpActor,dependencies);
+  assert.deepEqual(minutes.proposals.map(p=>[p.intendedOutputDurationSec,p.total.amountCents]),
+    [[180,2880],[210,3360],[210,3360],[240,3840]]);
   const pricedBefore = priced.length;
   for (const [mode, referenceRoles, code] of [
     ['ref2v', [], 'REFERENCE_REQUIRED'],
@@ -439,7 +447,7 @@ test('image-only HappyWan presenter estimates match owned photo pricing without 
   }
   await assert.rejects(calculateAgentProjectBudget({
     proposals: [{ name: 'Too long', lines: [makeLine(46, 1)] }],
-  }, mcpActor, dependencies), { code: 'PARAMETER_INVALID' });
+  }, mcpActor, dependencies), { code: 'PARAMETER_INVALID', message:/one clip.*total duration.*clipCount/i });
   assert.equal(priced.length, pricedBefore);
 });
 
