@@ -25,9 +25,9 @@ export const listModelsInputSchema = z.object({
   maxDurationSec: z.number().positive().max(300).nullable().default(null)
     .describe('Required length of a single clip, not the finished film. Use null for a project total or when unstated. Never use 300 as a placeholder.'),
   audio: z.boolean().nullable().default(null)
-    .describe('Whether the user explicitly requires or excludes audio, or null when unstated.'),
+    .describe('Filter by generated audio capability. False lists models without it. For silent output including optional sound, use recommend_models. Use null when unstated.'),
   referenceImages: z.boolean().nullable().default(null)
-    .describe('Whether the user explicitly requires or excludes reference images, or null when unstated.'),
+    .describe('Filter by image guide capability. False lists models without it. To omit optional guides, use recommend_models. Use null when unstated.'),
   limit: z.number().int().min(1).max(50).nullable().default(null)
     .describe('Maximum number of matching models requested by the user, or null for the service default.'),
 }).strict();

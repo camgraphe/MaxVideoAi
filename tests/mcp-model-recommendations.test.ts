@@ -562,6 +562,66 @@ test('presenter shots and changes to an existing clip keep the reviewed preferen
   assert.match(JSON.stringify(details.guidance), /original/i);
 });
 
+test('a silent edit or no added photo keeps optional controls, not mandatory inputs', async context => {
+  context.mock.timers.setTime(Date.parse('2026-12-18T02:00:00Z'));
+  const catalog = realRegistryDeps();
+  const edit = { surface: 'video', mode: 'v2v', useCase: 'source_edit' } as const;
+  const matches = async (input: Parameters<typeof recommendAgentModels>[0]) =>
+    (await recommendAgentModels(input, catalog)).recommendations;
+  for (const constraints of [{ audio: false }, { referenceImages: false }, { audio: false, referenceImages: false }]) {
+    const [first] = await matches({ ...edit, ...constraints });
+    assert.equal(first?.model.id, 'happywan', JSON.stringify(constraints));
+    assert.deepEqual(first.model.modes, ['v2v']);
+    assert.equal(first.model.audio, true, 'capability remains available');
+    assert.equal(first.model.referenceImages, true, 'extra guides remain available');
+    if (constraints.audio === false) assert.match(first.reasons.join(' '), /settings[.]audio=false/);
+    if (constraints.referenceImages === false) assert.match(first.reasons.join(' '), /no image.*required/i);
+  }
+  assert.deepEqual(await matches({ ...edit, audio: false, id: 'kling-v4' }), []);
+  assert.deepEqual(await matches({ ...edit, referenceImages: false, id: 'minimax-h3-max' }), []);
+  assert.deepEqual(await matches({ mode: 'i2v', referenceImages: false, id: 'happywan' }), []);
+  assert.deepEqual(await matches({ mode: 'ref2v', referenceImages: false, id: 'kling-o3-pro' }), []);
+  assert.equal((await matches({ mode: 'ref2v', referenceImages: false, id: 'happywan' }))[0]?.model.id, 'happywan');
+  assert.equal((await matches({ ...edit, id: 'magi-2', audio: false, referenceImages: false }))[0]?.model.id, 'magi-2');
+  assert.equal((await matches({ ...edit, id: 'luma-ray-3-2', audio: false }))[0]?.model.id, 'luma-ray-3-2');
+  assert.ok(!(await matches({ ...edit, audio: false, resolution: '4k' })).some(({ model }) => model.id === 'happywan'));
+  assert.ok(!(await matches({ ...edit, audio: false, excludedModelIds: ['happywan'] })).some(({ model }) => model.id === 'happywan'));
+  assert.deepEqual(await listAgentModels({ mode: 'v2v', id: 'happywan', audio: false }, catalog), []);
+  assert.deepEqual(await listAgentModels({ mode: 'v2v', id: 'happywan', referenceImages: false }, catalog), []);
+});
+
+test('video source edits check the edit mode even when the host only supplies the use case', async context => {
+  context.mock.timers.setTime(Date.parse('2026-12-18T02:00:00Z'));
+  const catalog = realRegistryDeps();
+  const brief = { surface: 'video', useCase: 'source_edit', referenceImages: false, audio: false } as const;
+  const { recommendations } = await recommendAgentModels(brief, catalog);
+  assert.equal(recommendations[0]?.model.id, 'happywan');
+  assert.ok(recommendations.every(({ model }) => model.modes.length === 1 && model.modes[0] === 'v2v'));
+  assert.deepEqual((await recommendAgentModels({ ...brief, id: 'flux-3' }, catalog)).recommendations, []);
+  const next = await recommendAgentModels({ ...brief, mode: 'extend', id: 'happywan' }, catalog);
+  assert.deepEqual(next.recommendations[0]?.model.modes, ['extend']);
+  const image = await recommendAgentModels({ surface: 'image', useCase: 'source_edit', mode: 'i2i' }, catalog);
+  assert.ok(image.recommendations.length && image.recommendations.every(({ model }) => model.surface === 'image'));
+});
+
+test('one executable mode must satisfy the full brief when a capability can be switched off', async () => {
+  const split = candidate('split-sound', { modes: ['t2v', 'i2v'], audio: true, resolutions: ['720p', '1080p'] });
+  const catalog = deps([{
+    ...split,
+    modeCaps: {
+      t2v: { ...split.modeCaps!.t2v!, audioToggle: true, resolution: ['720p'] },
+      i2v: { ...split.modeCaps!.i2v!, audioToggle: false, resolution: ['1080p'] },
+    },
+  }]);
+  assert.deepEqual((await recommendAgentModels({ audio: false, resolution: '1080p' }, catalog)).recommendations, []);
+  assert.deepEqual((await recommendAgentModels({ audio: false, referenceImages: true }, catalog)).recommendations, []);
+  const [first] = (await recommendAgentModels({ audio: false }, catalog)).recommendations;
+  assert.deepEqual(first.model.modes, ['t2v']);
+  assert.deepEqual(first.model.resolutions, ['720p']);
+  const hidden = { ...catalog, isModeExecutable: (_engine: EngineCaps, mode: string) => mode !== 't2v' };
+  assert.deepEqual((await recommendAgentModels({ audio: false }, hidden)).recommendations, []);
+});
+
 test('owner Modify preferences put compatible HappyWan ahead of Wan 3 while honoring an explicit choice', async context => {
   context.mock.timers.setTime(new Date('2026-12-08T12:00:00Z').getTime());
   const catalog = deps(['gemini-omni-flash', 'kling-o3-standard', 'kling-o3-pro', 'wan-3', 'wan-3-prime', 'luma-ray-3-2', 'happywan-prime', 'happywan']

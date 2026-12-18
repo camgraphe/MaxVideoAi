@@ -24,9 +24,9 @@ export const recommendModelsInputSchema = z.object({
   maxDurationSec: z.number().positive().max(300).nullable().default(null)
     .describe('Required length of a single clip, not the finished film. Use null for a project total or when unstated. Never use 300 as a placeholder.'),
   audio: z.boolean().nullable().default(null)
-    .describe('Whether the user explicitly requires or excludes audio, or null when unstated.'),
+    .describe('True requires generated audio. False allows silent models and optional sound that can be disabled. Check original audio separately. Use null when unstated.'),
   referenceImages: z.boolean().nullable().default(null)
-    .describe('Whether the user explicitly requires or excludes reference images, or null when unstated.'),
+    .describe('True requires image support. False excludes mandatory photos but allows optional guides. Use null when unstated.'),
   useCase: z.enum([
     'cinematic_story',
     'multi_shot',
@@ -39,7 +39,7 @@ export const recommendModelsInputSchema = z.object({
     'native_audio',
     'high_resolution',
   ]).nullable().default(null).describe(
-    'Creative goal used only with reviewed MaxVideoAI model guidance, or null when unstated.',
+    'Creative goal for reviewed model guidance, or null when unstated. A video source_edit defaults to v2v unless a mode is given. Use extend for a continuation.',
   ),
   priorities: z.array(z.enum([
     'speed',

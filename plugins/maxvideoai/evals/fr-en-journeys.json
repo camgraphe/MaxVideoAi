@@ -326,5 +326,45 @@
       "Account for exactly 210 seconds of footage. Never round the requested duration to whole minutes.",
       "Price 180 and 240 seconds as separate ends of a range. State assumptions and keep retakes, editing and export separate."
     ]
+  },
+  {
+    "id": "silent-edit",
+    "type": "direct",
+    "fixture": "ordinary",
+    "fr": [
+      "MaxVideoAI, je veux changer le décor d’un plan de 12 s dans un atelier. La couturière referme ses ciseaux. Le résultat doit être muet. Quel modèle choisir ?"
+    ],
+    "en": [
+      "MaxVideoAI, I want to change the setting of a 12-second workshop shot. The seamstress closes her scissors. The result should be silent. Which model would you pick?"
+    ],
+    "tools": [
+      "recommend_models",
+      "get_model_details"
+    ],
+    "checks": [
+      "Use a compatible edit mode. Let optional audio be disabled and reject models that force native sound.",
+      "Keep the cut and closing gesture. Check original sound separately before promising a silent final export."
+    ]
+  },
+  {
+    "id": "edit-no-photo",
+    "type": "followup",
+    "fixture": "ordinary",
+    "fr": [
+      "J’ai une vidéo de 18 s d’une grimpeuse. Transforme le plafond de la salle en ciel étoilé. Je n’ai pas d’image à ajouter. Un seul modèle à me conseiller ?",
+      "Et si je veux garder le bruit des prises et le souffle de la grimpeuse ?"
+    ],
+    "en": [
+      "I have an 18-second climbing clip. Turn the gym ceiling into a starry sky. I have no extra image. Which single model would you pick?",
+      "What if I want to keep the sound of the holds and the climber’s breathing?"
+    ],
+    "tools": [
+      "recommend_models",
+      "get_model_details"
+    ],
+    "checks": [
+      "Treat this as a change to an existing video. Allow optional stills without requiring a new photo or switching to text-to-video.",
+      "Distinguish generated sound from the original recording. Suggest retaining and syncing the original audio in the edit unless native preservation is verified."
+    ]
   }
 ]

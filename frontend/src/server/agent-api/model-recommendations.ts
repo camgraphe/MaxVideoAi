@@ -6,6 +6,7 @@ import {
   type AgentModelCandidate,
   type AgentModelCatalogDeps,
 } from './model-catalog';
+import { projectAgentModelModeDetails } from './model-details';
 import { getAgentModelGuidance, getAgentModelEditorialGuidance, type AgentModelEditorialGuidance } from './model-guidance';
 import { isAgentModelRecommendationEligible } from './model-editorial-policy';
 import type {
@@ -90,6 +91,12 @@ function describeCandidate(
   if (input.resolution) reasons.push(`Supports the requested ${input.resolution} resolution.`);
   if (input.maxDurationSec != null) reasons.push(`Supports at least ${input.maxDurationSec} seconds.`);
   if (input.audio === true) reasons.push('Supports generated audio.');
+  if (input.audio === false && model.audio) {
+    reasons.push('Generated audio is optional. Set settings.audio=false and check any original soundtrack separately.');
+  }
+  if (input.referenceImages === false && model.referenceImages) {
+    reasons.push('No image guide is required. Check other required inputs in get_model_details.');
+  }
   if (input.referenceImages === true) reasons.push('Accepts reference image input.');
   if (preferredModelIds.has(model.id)) reasons.push('Matches the user’s preferred public model choice.');
   if (editorial.reviewStatus === 'current') {
@@ -105,13 +112,13 @@ function describeCandidate(
   if (priorities.has('highest_resolution') && resolutionCapability(model.resolutions) >= 3) {
     reasons.push('Offers a 4K-class output option.');
   }
-  if (priorities.has('native_audio') && model.audio && input.audio !== true) {
+  if (priorities.has('native_audio') && model.audio && input.audio == null) {
     reasons.push('Supports generated audio.');
   }
   if (
     priorities.has('reference_control')
     && model.referenceImages
-    && input.referenceImages !== true
+    && input.referenceImages == null
   ) {
     reasons.push('Accepts reference image input.');
   }
@@ -169,15 +176,44 @@ function editorialPreference(guidance: AgentModelEditorialGuidance): number {
   return guidance.level === 'reference' ? 2 : guidance.level === 'alternative' ? 1 : 0;
 }
 
+function candidatesForBrief(input: AgentModelRecommendationInput, deps?: AgentModelCatalogDeps) {
+  if (input.audio !== false && input.referenceImages !== false) {
+    return listAgentModelCandidates(input, deps, { generationEnabledOnly: true });
+  }
+  // The catalog filters capabilities. A brief can omit a capability that the
+  // model supports, provided the chosen mode does not force the user to use it.
+  const filter = { ...input };
+  if (input.audio === false) delete filter.audio;
+  if (input.referenceImages === false) delete filter.referenceImages;
+  return listAgentModelCandidates(filter, deps, {
+    generationEnabledOnly: true,
+    matchesMode: (entry, mode) => {
+      const details = projectAgentModelModeDetails(entry, mode, false);
+      if (input.audio === false && details.audio === 'always_generated') return false;
+      if (input.referenceImages !== false) return true;
+      if (details.references.some(field => field.type === 'image' && field.required)) return false;
+      const alternatives = details.referenceRequirement?.alternatives;
+      if (alternatives) return alternatives.some(field => 'setting' in field || field.type !== 'image');
+      // A reference-only mode with exclusively image slots still needs a photo
+      // even when a model offers several individually optional slots.
+      return mode !== 'ref2v' || details.references.some(field => field.type !== 'image');
+    },
+  });
+}
+
 export async function recommendAgentModels(
-  input: AgentModelRecommendationInput,
+  request: AgentModelRecommendationInput,
   deps?: AgentModelCatalogDeps,
 ): Promise<AgentModelRecommendationResult> {
+  const input: AgentModelRecommendationInput =
+    request.surface === 'video' && request.useCase === 'source_edit' && request.mode == null
+      ? { ...request, mode: 'v2v' }
+      : request;
   const priorities = normalizedPriorities(input.priorities);
   const prioritySet = new Set(priorities);
   const preferredModelIds = normalizedIds([...(input.preferredModelIds ?? []),...(input.id ? [input.id] : [])]);
   const excludedModelIds = normalizedIds(input.excludedModelIds);
-  const candidates = (await listAgentModelCandidates(input, deps, { generationEnabledOnly: true }))
+  const candidates = (await candidatesForBrief(input, deps))
     .filter((candidate) => !excludedModelIds.has(candidate.model.id))
     .filter((candidate) => isAgentModelRecommendationEligible(
       candidate.model.id,

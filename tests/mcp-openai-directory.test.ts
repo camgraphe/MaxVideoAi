@@ -253,6 +253,17 @@ test('both MCP profiles carry a spoken portrait from live model facts to a photo
       assert.equal(minute.nextAction, 'clarify_requirements');
       assert.match(String(minute.message), /single clip.*total.*calculate_project_budget.*continuous/i);
       assert.equal(await recommend({ mode: 'v2v', useCase: 'source_edit' }), 'happywan');
+      assert.equal(await recommend({ mode: 'v2v', useCase: 'source_edit', audio: false, referenceImages: false }), 'happywan');
+      const edit = payload(await c.client.callTool({ name: 'recommend_models', arguments: {
+        surface: 'video', useCase: 'source_edit', referenceImages: false, audio: false,
+      }}));
+      const options = edit.recommendations as Array<{ model: { modes: string[] } }>;
+      assert.ok(options.length);
+      for (const {model} of options) assert.deepEqual(model.modes, ['v2v']);
+      for (const field of ['audio', 'referenceImages']) {
+        assert.match(JSON.stringify(tools.find(t => t.name === 'recommend_models')!.inputSchema.properties?.[field]), /optional/i);
+        assert.match(JSON.stringify(tools.find(t => t.name === 'list_models')!.inputSchema.properties?.[field]), /capability/i);
+      }
       const id = await recommend({ mode: 'ref2v', audio: true, referenceImages: true, useCase: 'character_scene' });
       assert.equal(id, 'happywan');
       const facts = payload(await c.client.callTool({ name: 'get_model_details', arguments: { id } })) as unknown as AgentModelDetails;

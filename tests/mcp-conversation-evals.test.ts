@@ -95,7 +95,8 @@ test('paired French and English host scenarios are actionable and stop before an
     assert.ok(checks.length >= 2 && checks.every(check => check.trim().length > 10), id);
   }
   for (const id of ['new-premise', 'language-and-dialogue', 'photo-story', 'two-guides',
-    'change-not-continue', 'preferred-magi', 'continuation', 'match-two-takes', 'requested-subject']) {
+    'change-not-continue', 'preferred-magi', 'continuation', 'match-two-takes', 'requested-subject',
+    'silent-edit', 'edit-no-photo']) {
     assert.ok(journeys.some(journey => journey.id === id), id);
   }
   assert.deepEqual(journeys.find(({ id }) => id === 'still-budget')?.tools,

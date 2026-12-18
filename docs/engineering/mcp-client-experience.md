@@ -47,6 +47,15 @@ does. Distinguish several photos guiding a single performance from a sequence
 of shots. Retain a requested silence, framing, dialogue language or named model.
 
 The existing Modify review ranks HappyWan first for compatible open edits.
+When the surface is video, `source_edit` defaults to `v2v` if the client
+omits the mode. Explicit modes, including `extend`, remain authoritative.
+In `recommend_models`, `audio: false` allows engines with a real off switch
+as well as those without generated sound. Original sound needs a separate
+check. Similarly, `referenceImages: false` permits optional guides but
+excludes mandatory images. One executable mode must satisfy the full
+request. The mode details supply the requirements. The returned flags
+still describe support. The raw `list_models` filters retain their exact
+capability semantics.
 Read `source_video` timing from the mode. Do not prescribe an integer length
 on a fractional source. Preserve conflicting user requirements for discussion.
 For an open speaking character, product or social clip with stills and
@@ -92,10 +101,12 @@ Reviewed the direct collector's planning and generation skills, budget and refer
 recommendation description, budget role, comparison and preparation schemas
 and source timing instructions. Its 18-tool fixture has 1,544 instruction bytes.
 The new policy fingerprint is
+`2f9e75ad9ee376e8e76cc8401af1a33f1eb26156f996e90877d2d86214af0309`.
+Reverting just the audio and reference-image filter descriptions in both
+discovery tools and the recommendation use-case description reproduces
 `d11ea96bfd13f5971ff6f6bc5f8f96b13e11acb3226c8d5ecb6ccb2c5bc29203`.
-Reverting only the two clip-length filter descriptions and budget planning
-reference in the collector reproduces the pre-duration fingerprint
-`3b735885264be01876979d5318cd277155ca138880aace47e0a4e4b7793610c0`.
+The previous step covered the two clip-length filter descriptions and
+budget planning reference.
 The 70 expected decisions, 39 checks and fixture contract are unchanged.
 These results are local. Verify the deployed server, OpenAI scan, package
 approval, installed version and fresh host behavior separately.
