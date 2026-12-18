@@ -5,7 +5,8 @@ import {readFileSync} from 'node:fs';
 import {studioTaskFixture} from './helpers/studio-task-fixture';
 import {createStudioTaskService} from '../frontend/src/server/studio/tasks/service';
 import {runStudioTaskWorkerOnce} from '../frontend/src/server/studio/tasks/worker';
-import {openStudioAssistanceTurn} from '../frontend/src/server/studio/assistance-ledger';
+import {chooseStudioAssistance,openStudioAssistanceTurn,readStudioAssistanceStatus} from '../frontend/src/server/studio/assistance-ledger';
+import {loadMiloCosts} from '../frontend/server/admin-assistant-review/milo-costs';
 import {claimImageTurn} from '../frontend/src/server/studio/image-conversation-repository';
 import type {ImageGenerationFactory} from '../frontend/src/server/studio/image-conversation-service';
 import {readSubmittedSource} from '../frontend/src/server/studio/public-sources/service';
@@ -61,6 +62,65 @@ test('Studio queue sends a single isolated observation to the metered director, 
   assert.equal(await runStudioTaskWorkerOnce(worker),false);
   assert.equal(sources,1);
   assert.equal((await f.pool.query('SELECT count(*)::int n FROM studio_assistance_calls')).rows[0].n,1);
+});
+
+test('launch rates keep source costs separate from chat and source access follows the selected level',async t=>{
+  const f=await studioTaskFixture(t),actor=await f.actor();
+  const launch={startedAt:new Date(Date.now()-60000).toISOString(),endsAt:new Date(Date.now()+86400000).toISOString()};
+  const policy={...f.policy,launch};
+  for(const name of ['64_studio_media_analysis','111_milo_launch']) {
+    await f.pool.query(readFileSync('neon/migrations/'+name+'.sql','utf8'));
+  }
+  await f.pool.query(migration);
+  const service=createStudioTaskService(actor,{enabled:true,assistancePolicy:policy});
+  const reads:string[]=[],providers:string[]=[];
+  const sourceReader:SourceReader=async source=>{
+    reads.push(source.kind);
+    if(source.kind==='youtube')return {notes,receipt};
+    return {
+      notes:{summary:'Studio can create videos from images.',links:[{title:'Studio',url:'https://maxvideoai.com/studio'}]},
+      receipt:source.kind==='page'?{min:0,max:0}:{model:'gpt-6.1-terra',input:12445,output:276,
+        cacheWrites:4411,min:24927750,max:24927750,searches:1},
+    };
+  };
+  const worker={enabled:true,assistancePolicy:policy,serviceOptions:{
+    sourceReader,generationFactory,countInputTokens:async()=>100,
+    createActionResponse:async(params:{model:string})=>{
+      providers.push(params.model);
+      return {id:'resp_'+randomUUID(),model:params.model,status:'completed' as const,service_tier:'default',
+        usage:{input_tokens:100,input_tokens_details:{cached_tokens:0,cache_write_tokens:0},output_tokens:50},
+        output_text:JSON.stringify({reply:'Une idée de film.',nextStepOffer:null}),output:[]};
+    },
+  }};
+  const status=()=>readStudioAssistanceStatus(actor.userId,policy);
+  const initial=await status();
+  assert.equal(initial.selectedModel,'gpt-6.1-terra');
+  const web='Cherche sur le web trois tendances de pub UGC.';
+  for(const [action,question] of [[null,message],['select_sol',web],
+    ['select_luna','À partir de https://maxvideoai.com/studio, trouve une idée de pub.'],[null,message],[null,web]] as const) {
+    if(action)await chooseStudioAssistance(actor.userId,{action,expectedRevision:(await status()).revision},policy);
+    const input=f.input('standard',question);
+    await service.enqueue(input);
+    assert.equal(await runStudioTaskWorkerOnce(worker),true);
+    assert.equal((await service.read(input.requestId)).state,'completed');
+    await service.enqueue(input);
+    assert.equal(await runStudioTaskWorkerOnce(worker),false);
+  }
+  // Lite can receive a Terra chat response without acquiring Standard source access.
+  assert.deepEqual(reads,['youtube','search','page']);
+  assert.deepEqual(providers,['gpt-6.3-astra','gpt-6.3-astra','gpt-6.1-terra']);
+  const extra=await loadMiloSources(launch.startedAt,launch.endsAt);
+  const chat=await loadMiloCosts(launch.startedAt,launch.endsAt);
+  assert.ok(extra&&chat);
+  assert.equal(extra.clients.ok,3);
+  assert.equal(extra.clients.searches,1);
+  assert.equal(Math.round(extra.clients.maxUsd*1e9),27968000);
+  assert.equal(chat.total.priced,3);
+  assert.equal(Math.round(chat.total.maxUsd*1e9),5950000);
+  // Each synthetic reply is below the cent threshold. Source fees cannot consume credits.
+  const final=await status();
+  assert.equal(final.credits?.included.remaining,initial.credits?.included.remaining);
+  assert.equal(final.credits?.purchased.remaining,initial.credits?.purchased.remaining);
 });
 
 test('one claim survives a parallel retry, stale worker, disabled source, missing migration and uncertain completion',async t=>{
