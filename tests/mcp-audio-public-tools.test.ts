@@ -49,9 +49,10 @@ async function connected(
   audioGeneration: boolean | undefined,
   paidGeneration = true,
   distributionProfile: McpDistributionProfile = 'direct',
+  overrides: Partial<MaxVideoAiMcpServices> = {},
 ) {
   const calls: string[] = [];
-  const server = createMaxVideoAiMcpServer(principal, services(calls), {
+  const server = createMaxVideoAiMcpServer(principal, { ...services(calls), ...overrides }, {
     paidGeneration,
     referenceUploads: false,
     audioGeneration,
@@ -159,4 +160,59 @@ test('Audio tools pass only schema-validated inputs and the exact OAuth principa
     'prepare_audio_generation:audio-owner:audio-client:music_only',
     'confirm_audio_generation:audio-owner:audio-client:00000000-0000-4000-8000-000000000001',
   ]);
+});
+
+test('voice narration alone can reach preparation in French and English without a second prompt', async t => {
+  const {listMcpAudioCapabilities} = await import('../frontend/src/server/agent-api/audio-capabilities');
+  const {normalizeAudioGenerationRequest, hashCanonicalAudioRequest} = await import('../frontend/src/server/agent-api/audio-normalization');
+  const catalog = listMcpAudioCapabilities({FAL_KEY:'fixture', MCP_AUDIO_EXECUTION_MODE:'site', MCP_AUDIO_EXTENDED_ENABLED:'true'});
+  for (const profile of ['direct','openai-directory'] as const) {
+    const seen: string[] = [];
+    const {client,server} = await connected(true, true, profile, {
+      listAudioCapabilities: async () => catalog,
+      prepareAudioGeneration: async input => {
+        const summary = normalizeAudioGenerationRequest({schemaVersion:1, references:[], outputCount:1, ...input});
+        seen.push(summary.prompt);
+        return {
+          quoteId:'test', expiresAt:'2026-12-18T10:00:00Z', confirmationRequired:true, topupRequired:false,
+          requestHash:hashCanonicalAudioRequest(summary), balance:{beforeCents:100, afterCents:95},
+          price:{amountCents:5,currency:'USD'}, summary, fundingMode:'wallet',
+        } as never;
+      },
+    });
+    t.after(async () => {await client.close();await server.close();});
+    const tool = (await client.listTools()).tools.find(entry => entry.name === 'prepare_audio_generation')!;
+    assert.ok(!tool.inputSchema.required?.includes('prompt'), profile);
+    const raw = await client.callTool({name:'list_audio_capabilities', arguments:{}});
+    assert.notEqual(raw.isError, true);
+    assert.equal(raw.structuredContent!.revision, catalog.revision, 'MCP guidance cannot invalidate an active quote');
+    const modes = raw.structuredContent!.modes as Array<typeof catalog.modes[number]>;
+    const voice = modes.find(entry => entry.mode === 'voice_only')!;
+    assert.equal(voice.prompt.required, false);
+    const eleven = voice.variants.find(entry => entry.settings.voiceModel === 'eleven-v4')!;
+    const guide = (eleven as any).settingsGuide;
+    assert.deepEqual(guide.required,['script']);
+    assert.ok(guide.optional.includes('elevenVoiceId') && guide.optional.includes('language'));
+    assert.ok(!guide.optional.includes('voiceGender') && !guide.optional.includes('durationSec'));
+    for (const variant of modes.find(entry=>entry.mode==='music_only')!.variants) {
+      const fields = (variant as any).settingsGuide;
+      assert.deepEqual(fields.required, ['mood']);
+      assert.deepEqual(fields.requiredWithoutSource, ['durationSec']);
+    }
+    const prepare = (args:object) => client.callTool({name:'prepare_audio_generation',arguments:{surface:'audio', ...args}});
+    for (const [language,script] of [['french','Regarde où passent les deux crochets.'], ['english','Watch where the two hooks go.']]) {
+      const brief = {mode:voice.mode,engineId:voice.engineId,settings:{...eleven.settings,language,script}};
+      const implicit = await prepare(brief);
+      const explicit = await prepare({...brief,prompt:''});
+      assert.equal(implicit.isError, undefined, JSON.stringify(implicit.content));
+      assert.equal(implicit.structuredContent!.requestHash, explicit.structuredContent!.requestHash);
+      assert.equal((implicit.structuredContent!.summary as any).settings.script, script);
+    }
+    for (const mode of modes.filter(entry => entry.prompt.required)) {
+      const failure = await prepare({mode:mode.mode,engineId:mode.engineId});
+      assert.equal(failure.isError, true, mode.mode);
+      assert.equal((failure.structuredContent?.error as any)?.nextAction?.field, 'prompt', mode.mode);
+    }
+    assert.deepEqual(seen, ['','','',''], 'missing required sound prompts must not reach the service');
+  }
 });

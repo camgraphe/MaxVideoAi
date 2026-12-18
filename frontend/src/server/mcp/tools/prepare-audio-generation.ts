@@ -23,6 +23,8 @@ import {
   AUDIO_VOICE_GENDER_VALUES,
   AUDIO_VOICE_PROFILE_VALUES,
 } from '@/lib/audio-generation';
+import { requiresAudioPrompt } from '@/server/agent-api/audio-capabilities';
+import { AgentApiError } from '@/server/agent-api/errors';
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { runAgentTool } from '@/server/mcp/tool-result';
@@ -74,7 +76,9 @@ export const prepareAudioGenerationInputSchema = z.object({
   surface: z.literal('audio'),
   engineId: z.string().trim().min(1).max(128),
   mode: z.enum(AUDIO_PACK_VALUES),
-  prompt: z.string().trim().max(AUDIO_PROMPT_MAX_LENGTH),
+  prompt: z.string().trim().max(AUDIO_PROMPT_MAX_LENGTH).optional().describe(
+    'Sound description. Required when the selected mode says prompt.required. Put spoken words in settings.script.',
+  ),
   settings: audioGenerationSettingsSchema.optional(),
   references: z.array(z.object({
     role: z.enum(['source_video', 'voice_sample']),
@@ -103,9 +107,7 @@ export function registerPrepareAudioGenerationTool(
         'Read list_audio_capabilities first for a currently available mode, exact settings and owned reference roles.',
         'For synchronized effects, use a video-backed mode with an owned source_video. Where supported, set musicEnabled=false for effects without music and exportAudioFile=true for a separate audio file.',
         'The synchronized effects track excludes source dialogue and singing. Music and voice-over are separate layers. Confirm the layers with the user when unclear.',
-        ...(profile === 'openai-directory' ? [
-          'For voice_only put narration in settings.script and omit durationSec. Use only settings from the chosen voice variant. For a correction keep the rest of the brief and review the reported field.',
-        ] : []),
+        'Use the chosen variant’s settingsGuide. For narration put the spoken words in settings.script. Omit prompt when optional and durationSec for voice_only. Keep other choices when correcting a field.',
         'Supply settings.mood when the selected mode marks mood.required; choose an allowed value matching the request or ask if unclear.',
         'For existing media, use an exact assetId returned by list_media (match sourceJobId when a generation is named). Never invent a job-output outputId such as original or 0; use only returned IDs.',
         profile === 'openai-directory'
@@ -124,6 +126,13 @@ export function registerPrepareAudioGenerationTool(
         openWorldHint: false,
       },
     },
-    async (input) => runAgentTool(() => services.prepareAudioGeneration!(input, principal), { profile, tool: 'prepare_audio_generation' }),
+    async (input) => runAgentTool(() => {
+      const prompt = input.prompt ?? '';
+      if (!prompt && requiresAudioPrompt(input.mode)) {
+        throw new AgentApiError('PARAMETER_INVALID', 'Describe the requested sound in prompt.', false,
+          { type: 'revise_request', field: 'prompt' });
+      }
+      return services.prepareAudioGeneration!({ ...input, prompt }, principal);
+    }, { profile, tool: 'prepare_audio_generation' }),
   );
 }

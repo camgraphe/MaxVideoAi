@@ -910,3 +910,67 @@ test('invalid Wan generation preparation traces the audit row and the validated 
   const { auditEventId, reason, field } = JSON.parse(logs[0]!);
   assert.deepEqual({ auditEventId, reason, field }, { auditEventId:'523', reason:'generation_field', field:'durationSec' });
 });
+
+test('native transfer telemetry separates empty and partial batches without logging handles or names', async t => {
+  const traces: string[] = [];
+  const events: McpAuditEvent[] = [];
+  t.mock.method(console, 'info', (tag: string, value: string) => { if (tag === '[mcp:input]') traces.push(value); });
+  const options = deps({
+    runtimeCapabilities: { paidGeneration: false, referenceUploads: true, audioGeneration: false },
+    recordEvent: async (event, after) => { events.push(event); after?.(String(events.length)); return true; },
+  });
+  const files = [0,1].map(n => ({download_url:'https://private.example/media/'+n,file_id:'secret-'+n,file_name:'private.png'}));
+  const assets = files.map((_, index) => ({
+    index, kind:'image' as const, fileName:'private.png', mimeType:'image/png', sizeBytes:88,assetId:'private-id-'+index,
+  }));
+  const failures = files.map((_, index) => ({ index, fileName:'private.png',code:'REFERENCE_INVALID' }));
+  let batch = 0;
+  options.services = {
+    ...createDefaultMaxVideoAiMcpServices(options.config,{clientIp:null,userAgent:null},options.runtimeCapabilities!),
+    importReferenceFiles: async () => {
+      const completed = batch++;
+      return {assets:assets.slice(0,completed), failures:failures.slice(completed),
+        library:{type:'open_url', purpose:'media_library', url:'https://private.example/library',label:'Private'}};
+    },
+  };
+  for (const input of [files, files, files, [{file_name:'private.png'}]]) {
+    await handleMcpHttpRequest(protocolRequest({
+      jsonrpc:'2.0', id:41, method:'tools/call', params:{name:'import_reference_files',arguments:{files:input}},
+    }),options);
+  }
+  assert.equal(batch,3);
+  assert.deepEqual(events.map(event=>event.errorCode), ['REFERENCE_INVALID',null,null,'PARAMETER_INVALID']);
+  assert.deepEqual(events.map(event=>event.outcome),['failure','success','success','failure']);
+  assert.doesNotMatch(JSON.stringify({traces,events}),/private|secret-|https:|file_name|\.png/i);
+  const rows = traces.map(line=>JSON.parse(line));
+  assert.deepEqual(rows.map(row=>[row.auditEventId,row.requested,row.imported,row.failed]),[
+    ['1',2,0,2],['2',2,1,1],['3',2,2,0],['4',1,null,null],
+  ]);
+  assert.ok(rows.every(row=>Number.isSafeInteger(row.durationMs) && row.durationMs >= 0));
+  assert.deepEqual(rows[3].schemaFields,['files.download_url','files.file_id']);
+});
+
+test('Audio and budget failures expose only the affected setting and known public mode', async () => {
+  const { buildInputDiagnostic } = await import('../frontend/src/server/mcp/input-diagnostic');
+  const secret = 'PRIVATE-DO-NOT-LOG';
+  const audio = {params:{arguments:{
+    mode:'voice_only', surface:'audio',engineId:'audio-voice-only',settings:{script:secret,voiceGender:'female'},
+  }}};
+  const err = (data:object) => ({result:{structuredContent:{error:{message:secret,nextAction:data}}}});
+  const field = buildInputDiagnostic('prepare_audio_generation',audio,
+    err({type:'revise_request',field:'settings.voiceGender'}),'PARAMETER_INVALID',9);
+  assert.equal(field?.field,'settings.voiceGender');
+  assert.equal(field?.mode,'voice_only');
+  const invalid = buildInputDiagnostic('prepare_audio_generation',
+    {params:{arguments:{...audio.params.arguments,mode:secret,settings:{[secret]:secret,language:secret}}}}, err({field:secret}),'PARAMETER_INVALID',2);
+  assert.ok(invalid?.schemaFields.includes('settings.language'));
+  const line = {mode:'ref2v',engineId:'happywan',purpose:secret,referenceRoles:['reference'],settings:{},clipCount:1};
+  const budget = buildInputDiagnostic('calculate_project_budget',{params:{arguments:{proposals:[{name:secret,lines:[line]}]}}},
+    err({type:'edit_project_line',proposalIndex:0,lineIndex:0,field:'referenceRoles'}),'REFERENCE_REQUIRED',9);
+  assert.equal(budget?.mode,'ref2v');
+  assert.equal(budget?.field,'referenceRoles');
+  assert.doesNotMatch(JSON.stringify({field,invalid,budget}),/PRIVATE|voice-only|female|happywan/);
+  assert.equal(buildInputDiagnostic('prepare_audio_generation',audio,{},null,6),null);
+  assert.equal(buildInputDiagnostic('calculate_project_budget',{},err({field:secret}),null,6),null);
+  assert.equal(buildInputDiagnostic('unknown',audio,err({field:secret}),'PARAMETER_INVALID',6),null);
+});

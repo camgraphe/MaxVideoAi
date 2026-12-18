@@ -177,6 +177,15 @@ for planning without files and handling numbered opening and ending frames.
    selected file fails.
 6. Never expose capability URLs, raw local paths, or internal IDs in normal chat.
 
+In both profiles an import returning no verified assets now sets `isError`
+and preserves the ordered results and library destination. When every file
+is rejected as invalid, offer fresh authorized handles or the private picker.
+A missing storage receipt is uncertain. Check the library before retrying.
+A mixed batch retains valid IDs and identifies only failed positions to
+recover. Stop any preparation that depends on a missing file. Before this
+change a successful tool outcome could represent an entirely failed batch.
+Never equate a successful transfer request or link with a verified file.
+
 ## Host language and existing attachments — 29 November 2026
 
 When the chat already contains a usable, authorized attachment, import it directly

@@ -27,8 +27,16 @@ owned-asset inputs in first_frame, last_frame order. Strip the indices before
 the same role, ownership and price checks. Other nonzero fixed-frame slots still
 fail. Ordered guide slots and stored quote hashes are unchanged.
 
-Audio corrections use known field names and fixed instructions. Recast distinguishes
-an unavailable source, a range, capacity limits and passage preparation failures.
+Audio corrections use known field names and fixed instructions. Both MCP
+profiles expose a compact `settingsGuide` from the shared variant controls
+without changing the revision bound to Audio quotes. When the live mode
+reports `prompt.required: false`, a script can be sent without a separate
+description. Omitting that description produces the same canonical empty
+string as before. Other modes still require a prompt. Reversing the prompt
+schema and the Audio descriptor in the collector restores the preceding
+fingerprint `6fdf7bcf18d13aedae343bae0a04215f99fa8f3b5510be7877736c76d7c676e8`.
+Recast distinguishes an unavailable source, a range, capacity limits and
+passage preparation failures.
 The adapter never exposes a worker exception. Unknown errors stay internal.
 
 The 0.3.31 directory package opens with photo selection, a creator-style product
@@ -53,10 +61,17 @@ A continuation returns a new segment. Pricing two takes does not assemble them.
 The audit allowlist covers all 48 tools. Use the first transfer and preparation
 measures in the admin guide to separate early checks from successful requests.
 A challenge, a link or a permission receipt alone does not establish a render.
+An empty native import reports a failure. A partial batch preserves usable files.
+After a successful audit insert, `[mcp:input]` joins the row by audit ID.
+It reports batch counts and server handling time for native transfers, and
+allowlisted public modes and field names for invalid Audio or budget requests.
+A null count means that the service did not return a batch. This time excludes
+authentication, client transfer and host rendering. Do not equate it with the
+host's p95 or log raw validation issues, identifiers, private links or scripts.
 
 Local directory SDK discovery measured 1,959 UTF-8 bytes with all 48 tools
 enabled and 1,892 for the 27-tool fixture. Image/video preparation measured
-1,943 bytes, audio preparation 1,871, price comparison 1,903 and the largest
+1,943 bytes, audio preparation 1,876, price comparison 1,903 and the largest
 descriptor 1,981. Tests exercise every instruction gate combination and require
 explicit effect annotations on all 48 tools.
 
@@ -71,7 +86,7 @@ Reviewed the direct collector's planning and generation skills, budget and refer
 recommendation description, budget role, comparison and preparation schemas
 and source timing instructions. Its 18-tool fixture has 1,544 instruction bytes.
 The new policy fingerprint is
-`6fdf7bcf18d13aedae343bae0a04215f99fa8f3b5510be7877736c76d7c676e8`.
+`3b735885264be01876979d5318cd277155ca138880aace47e0a4e4b7793610c0`.
 The 70 expected decisions, 39 checks and fixture contract are unchanged.
 These results are local. Verify the deployed server, OpenAI scan, package
 approval, installed version and fresh host behavior separately.

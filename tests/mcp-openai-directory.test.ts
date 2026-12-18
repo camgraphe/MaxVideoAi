@@ -775,3 +775,52 @@ test('directory zero-credit preparation sends the exact balance and a planning c
     assert.deepEqual(audit, cases.map(({name}) => ({tool:name, code:'ZERO_CREDIT_BALANCE'})));
   });
 });
+
+test('native imports report a total failure honestly and keep usable references when only some fail', async t => {
+  const files = ['portrait', 'lake'].map(name => ({
+    file_id: 'handle-' + name, download_url: 'https://files.example/private-' + name,
+  }));
+  const library = { type: 'open_url' as const, purpose: 'media_library' as const, label: 'Library', url: 'https://maxvideoai.com/app/library' };
+  const assets = [{index: 0, assetId: 'ma_' + '1'.repeat(32), kind: 'image' as const, fileName: 'portrait.png', mimeType: 'image/png', sizeBytes: 512}];
+  const failures = files.map((_, index) => ({ index, fileName: null, code: 'REFERENCE_INVALID' }));
+  for (const profile of ['direct', 'openai-directory'] as const) {
+    let calls = 0;
+    const c = await connected(profile, {referenceUploads: true}, {
+      importReferenceFiles: async () => {
+        calls++;
+        if (calls === 1) return {assets: [], failures, library};
+        if (calls === 2) return {assets, failures: failures.slice(1), library};
+        if (calls === 3) return {assets: [], failures: failures.map(f => ({...f, code:'INTERNAL_ERROR'})), library};
+        return {assets: [], failures: [], library};
+      },
+    });
+    t.after(c.close);
+    const attempt = () => c.client.callTool({name:'import_reference_files',arguments:{files}});
+    const failed = await attempt();
+    assert.equal(failed.isError, true, profile);
+    const failure = payload(failed);
+    assert.deepEqual(failure.assets, []);
+    assert.deepEqual(failure.failures, failures);
+    assert.deepEqual(failure.library, library);
+    assert.equal(failure.ok, false);
+    assert.equal((failure.error as any).code, 'REFERENCE_INVALID');
+    assert.match((failure.error as any).message, /no.*imported.*fresh/i);
+    assert.equal((failure.error as any).retryable, false);
+    assert.doesNotMatch(JSON.stringify(failure), /https:\/\/files\.example|handle-|videoImageGuidance/);
+    const partial = await attempt();
+    assert.equal(partial.isError, undefined);
+    const kept = payload(partial);
+    assert.deepEqual(kept.assets, assets);
+    assert.deepEqual(kept.failures, failures.slice(1));
+    assert.match(String(kept.importGuidance), /keep.*only.*failed/i);
+    assert.match(String(kept.videoImageGuidance), /visual references/i);
+    for (const _ of [1, 2]) {
+      const internal = await attempt();
+      assert.equal(internal.isError, true);
+      assert.equal((payload(internal).error as any).code, 'INTERNAL_ERROR');
+    }
+    assert.equal(calls, 4);
+    const descriptor = (await c.client.listTools()).tools.find(tool => tool.name === 'import_reference_files')!;
+    assert.doesNotMatch(String(descriptor._meta?.['openai/toolInvocation/invoked']), /ready|success/i);
+  }
+});
