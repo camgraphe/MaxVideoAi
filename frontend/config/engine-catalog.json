@@ -16528,14 +16528,16 @@
         "seedance-2-0",
         "seedance-2-0-fast",
         "dreamina-seedance-2-0-mini",
-        "seedance-1-5-pro"
+        "seedance-1-5-pro",
+        "seedance-2-6"
       ],
       "currentModelSlugs": [
         "seedance-2-5",
         "seedance-2-5-flash",
         "seedance-2-0",
         "seedance-2-0-fast",
-        "dreamina-seedance-2-0-mini"
+        "dreamina-seedance-2-0-mini",
+        "seedance-2-6"
       ]
     },
     "versionLabel": "v1.5 Pro",
@@ -16915,14 +16917,16 @@
         "seedance-2-0",
         "seedance-2-0-fast",
         "dreamina-seedance-2-0-mini",
-        "seedance-1-5-pro"
+        "seedance-1-5-pro",
+        "seedance-2-6"
       ],
       "currentModelSlugs": [
         "seedance-2-5",
         "seedance-2-5-flash",
         "seedance-2-0",
         "seedance-2-0-fast",
-        "dreamina-seedance-2-0-mini"
+        "dreamina-seedance-2-0-mini",
+        "seedance-2-6"
       ]
     },
     "versionLabel": "2.0",
@@ -17765,14 +17769,16 @@
         "seedance-2-0",
         "seedance-2-0-fast",
         "dreamina-seedance-2-0-mini",
-        "seedance-1-5-pro"
+        "seedance-1-5-pro",
+        "seedance-2-6"
       ],
       "currentModelSlugs": [
         "seedance-2-5",
         "seedance-2-5-flash",
         "seedance-2-0",
         "seedance-2-0-fast",
-        "dreamina-seedance-2-0-mini"
+        "dreamina-seedance-2-0-mini",
+        "seedance-2-6"
       ]
     },
     "versionLabel": "2.0 Fast",
@@ -18599,14 +18605,16 @@
         "seedance-2-0",
         "seedance-2-0-fast",
         "dreamina-seedance-2-0-mini",
-        "seedance-1-5-pro"
+        "seedance-1-5-pro",
+        "seedance-2-6"
       ],
       "currentModelSlugs": [
         "seedance-2-5",
         "seedance-2-5-flash",
         "seedance-2-0",
         "seedance-2-0-fast",
-        "dreamina-seedance-2-0-mini"
+        "dreamina-seedance-2-0-mini",
+        "seedance-2-6"
       ]
     },
     "versionLabel": "2.0 Mini",
@@ -19352,14 +19360,16 @@
         "seedance-2-0",
         "seedance-2-0-fast",
         "dreamina-seedance-2-0-mini",
-        "seedance-1-5-pro"
+        "seedance-1-5-pro",
+        "seedance-2-6"
       ],
       "currentModelSlugs": [
         "seedance-2-5",
         "seedance-2-5-flash",
         "seedance-2-0",
         "seedance-2-0-fast",
-        "dreamina-seedance-2-0-mini"
+        "dreamina-seedance-2-0-mini",
+        "seedance-2-6"
       ]
     },
     "versionLabel": "2.0 Fast Direct",
@@ -19692,14 +19702,16 @@
         "seedance-2-0",
         "seedance-2-0-fast",
         "dreamina-seedance-2-0-mini",
-        "seedance-1-5-pro"
+        "seedance-1-5-pro",
+        "seedance-2-6"
       ],
       "currentModelSlugs": [
         "seedance-2-5",
         "seedance-2-5-flash",
         "seedance-2-0",
         "seedance-2-0-fast",
-        "dreamina-seedance-2-0-mini"
+        "dreamina-seedance-2-0-mini",
+        "seedance-2-6"
       ]
     },
     "versionLabel": "2.5",
@@ -20662,14 +20674,16 @@
         "seedance-2-0",
         "seedance-2-0-fast",
         "dreamina-seedance-2-0-mini",
-        "seedance-1-5-pro"
+        "seedance-1-5-pro",
+        "seedance-2-6"
       ],
       "currentModelSlugs": [
         "seedance-2-5",
         "seedance-2-5-flash",
         "seedance-2-0",
         "seedance-2-0-fast",
-        "dreamina-seedance-2-0-mini"
+        "dreamina-seedance-2-0-mini",
+        "seedance-2-6"
       ]
     },
     "versionLabel": "2.5 Flash",
@@ -21535,6 +21549,1483 @@
           "maxUploadMB": 200,
           "audioToggle": true,
           "notes": "Continue one to five source clips with optional image and audio references. Request 4-30 seconds or Auto for the new segment; output inherits source framing. Specify forward or backward extension in the prompt. Assemble the new segment with the source separately. images: jpg, jpeg, png, webp, bmp, tif, tiff, gif, heic, heif; video: mp4, mov; audio: mp3, wav"
+        }
+      }
+    ],
+    "features": {
+      "audio": {
+        "value": true
+      },
+      "motionControls": {
+        "value": false
+      },
+      "keyframes": {
+        "value": false
+      },
+      "extend": {
+        "value": true
+      }
+    }
+  },
+  {
+    "engineId": "seedance-2-6",
+    "modelSlug": "seedance-2-6",
+    "marketingName": "Seedance 2.6",
+    "provider": "ByteDance",
+    "brandId": "bytedance",
+    "family": "seedance",
+    "familyExamplesPage": {
+      "stage": "indexed",
+      "showInNav": true,
+      "publishedModelSlugs": [
+        "seedance-2-5",
+        "seedance-2-5-flash",
+        "seedance-2-0",
+        "seedance-2-0-fast",
+        "dreamina-seedance-2-0-mini",
+        "seedance-1-5-pro",
+        "seedance-2-6"
+      ],
+      "currentModelSlugs": [
+        "seedance-2-5",
+        "seedance-2-5-flash",
+        "seedance-2-0",
+        "seedance-2-0-fast",
+        "dreamina-seedance-2-0-mini",
+        "seedance-2-6"
+      ]
+    },
+    "versionLabel": "2.6",
+    "availability": "available",
+    "logoPolicy": "logoAllowed",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "surfaces": {
+      "modelPage": {
+        "indexable": true,
+        "includeInSitemap": true
+      },
+      "examples": {
+        "includeInFamilyResolver": true,
+        "includeInFamilyCopy": true
+      },
+      "compare": {
+        "suggestOpponents": [],
+        "publishedPairs": [],
+        "includeInHub": false
+      },
+      "app": {
+        "enabled": true,
+        "discoveryRank": -2.4,
+        "variantGroup": "seedance-2-0",
+        "variantLabel": "2.6",
+        "launchBadge": "new"
+      },
+      "pricing": {
+        "includeInEstimator": true,
+        "featuredScenario": "seedance-2-family"
+      }
+    },
+    "surfacesSource": "registry",
+    "engine": {
+      "id": "seedance-2-6",
+      "label": "Seedance 2.6",
+      "version": "2.6",
+      "provider": "ByteDance",
+      "brandId": "bytedance",
+      "status": "live",
+      "availability": "available",
+      "region": "ap-southeast-1",
+      "queueDepth": 0,
+      "latencyTier": "standard",
+      "modes": [
+        "t2v",
+        "i2v",
+        "ref2v",
+        "v2v",
+        "extend"
+      ],
+      "maxDurationSec": 30,
+      "aspectRatios": [
+        "16:9",
+        "9:16"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "fps": [
+        24
+      ],
+      "audio": true,
+      "upscale4k": false,
+      "extend": true,
+      "motionControls": false,
+      "keyframes": false,
+      "params": {},
+      "inputLimits": {
+        "imageMaxMB": 30,
+        "videoMaxMB": 200,
+        "videoMaxDurationSec": 30,
+        "audioMaxMB": 15
+      },
+      "inputSchema": {
+        "required": [
+          {
+            "id": "prompt",
+            "type": "text",
+            "label": "Prompt"
+          },
+          {
+            "id": "image_url",
+            "type": "image",
+            "label": "Start image",
+            "modes": [
+              "i2v"
+            ],
+            "requiredInModes": [
+              "i2v"
+            ],
+            "minCount": 1,
+            "maxCount": 1,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "jpg",
+              "jpeg",
+              "png",
+              "webp"
+            ]
+          }
+        ],
+        "optional": [
+          {
+            "id": "end_image_url",
+            "type": "image",
+            "label": "End image",
+            "modes": [
+              "i2v"
+            ],
+            "minCount": 1,
+            "maxCount": 1,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "jpg",
+              "jpeg",
+              "png",
+              "webp"
+            ]
+          },
+          {
+            "id": "image_urls",
+            "type": "image",
+            "label": "Reference images",
+            "modes": [
+              "ref2v",
+              "v2v"
+            ],
+            "minCount": 0,
+            "maxCount": 30,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "jpg",
+              "jpeg",
+              "png",
+              "webp"
+            ]
+          },
+          {
+            "id": "video_urls",
+            "type": "video",
+            "label": "Reference clips",
+            "modes": [
+              "ref2v"
+            ],
+            "minCount": 0,
+            "maxCount": 10,
+            "minDurationSec": 2,
+            "maxDurationSec": 30,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "mp4",
+              "mov"
+            ]
+          },
+          {
+            "id": "audio_urls",
+            "type": "audio",
+            "label": "Audio references",
+            "modes": [
+              "ref2v",
+              "v2v"
+            ],
+            "minCount": 0,
+            "maxCount": 10,
+            "minDurationSec": 2,
+            "maxDurationSec": 30,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "mp3",
+              "wav"
+            ],
+            "acceptedMimeTypes": [
+              "audio/mpeg",
+              "audio/mp3",
+              "audio/wav",
+              "audio/x-wav"
+            ]
+          },
+          {
+            "id": "video_url",
+            "type": "video",
+            "label": "Source video",
+            "modes": [
+              "v2v"
+            ],
+            "requiredInModes": [
+              "v2v"
+            ],
+            "minCount": 1,
+            "maxCount": 1,
+            "minDurationSec": 4,
+            "maxDurationSec": 30,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "mp4",
+              "mov"
+            ]
+          },
+          {
+            "id": "extension_source_videos",
+            "type": "video",
+            "label": "Clip to extend",
+            "modes": [
+              "extend"
+            ],
+            "requiredInModes": [
+              "extend"
+            ],
+            "minCount": 1,
+            "maxCount": 1,
+            "minDurationSec": 2,
+            "maxDurationSec": 30,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "mp4",
+              "mov"
+            ]
+          },
+          {
+            "id": "duration",
+            "type": "enum",
+            "modes": [
+              "t2v",
+              "i2v",
+              "ref2v",
+              "extend"
+            ],
+            "label": "Duration (seconds)",
+            "values": [
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30"
+            ],
+            "default": "4",
+            "min": 4,
+            "max": 30
+          },
+          {
+            "id": "aspect_ratio",
+            "type": "enum",
+            "label": "Aspect ratio",
+            "modes": [
+              "t2v",
+              "ref2v"
+            ],
+            "values": [
+              "16:9",
+              "9:16"
+            ],
+            "default": "16:9"
+          },
+          {
+            "id": "resolution",
+            "type": "enum",
+            "label": "Resolution",
+            "values": [
+              "720p",
+              "1080p",
+              "4k"
+            ],
+            "default": "720p"
+          },
+          {
+            "id": "generate_audio",
+            "type": "boolean",
+            "label": "Audio",
+            "default": true
+          }
+        ],
+        "referenceBudget": {
+          "fieldIds": [
+            "image_url",
+            "end_image_url",
+            "image_urls",
+            "video_url",
+            "video_urls",
+            "extension_source_videos",
+            "audio_urls"
+          ],
+          "maxTotal": 50,
+          "maxByType": {
+            "image": 30,
+            "video": 10,
+            "audio": 10
+          },
+          "countUniqueUrls": true,
+          "modes": [
+            "i2v",
+            "ref2v",
+            "v2v",
+            "extend"
+          ]
+        },
+        "constraints": {
+          "ownedAssetModes": [
+            "i2v",
+            "ref2v",
+            "v2v",
+            "extend"
+          ],
+          "supportedFormats": [
+            "jpg",
+            "jpeg",
+            "png",
+            "webp",
+            "mp4",
+            "mov",
+            "mp3",
+            "wav"
+          ],
+          "maxImageSizeMB": 30,
+          "minImageSidePx": 300,
+          "maxVideoSizeMB": 200,
+          "maxAudioSizeMB": 15,
+          "atLeastOneReferenceField": [
+            "image_urls",
+            "video_urls",
+            "audio_urls"
+          ],
+          "referenceAudioRequiresVisual": false,
+          "maxCombinedVideoDurationSec": 30,
+          "maxCombinedAudioDurationSec": 30,
+          "combinedDurationModes": [
+            "ref2v",
+            "v2v",
+            "extend"
+          ]
+        }
+      },
+      "pricingDetails": {
+        "currency": "USD",
+        "tokenPricing": {
+          "model": "byteplus_tokens",
+          "unitPriceUsdPer1kTokens": 0.0117,
+          "unitPriceUsdPer1kTokensByResolution": {
+            "720p": 0.0117,
+            "1080p": 0.0128,
+            "4k": 0.0052
+          },
+          "unitPriceUsdPer1kTokensByResolutionAndInputType": {
+            "720p": {
+              "no_video_input": 0.0117,
+              "video_input": 0.007
+            },
+            "1080p": {
+              "no_video_input": 0.0128,
+              "video_input": 0.0077
+            },
+            "4k": {
+              "no_video_input": 0.0052,
+              "video_input": 0.0032
+            }
+          },
+          "framesPerSecond": 24,
+          "defaultAspectRatio": "16:9",
+          "rounding": "ceil_cent",
+          "dimensions": {
+            "720p": {
+              "16:9": {
+                "width": 1280,
+                "height": 720,
+                "aspectRatio": "16:9"
+              },
+              "9:16": {
+                "width": 720,
+                "height": 1280,
+                "aspectRatio": "9:16"
+              }
+            },
+            "1080p": {
+              "16:9": {
+                "width": 1920,
+                "height": 1080,
+                "aspectRatio": "16:9"
+              },
+              "9:16": {
+                "width": 1080,
+                "height": 1920,
+                "aspectRatio": "9:16"
+              }
+            },
+            "4k": {
+              "16:9": {
+                "width": 3840,
+                "height": 2160,
+                "aspectRatio": "16:9"
+              },
+              "9:16": {
+                "width": 2160,
+                "height": 3840,
+                "aspectRatio": "9:16"
+              }
+            }
+          }
+        }
+      },
+      "pricing": {
+        "unit": "USD/s",
+        "currency": "USD",
+        "notes": "Check the exact quote before generating."
+      },
+      "providerMeta": {
+        "provider": "byteplus_modelark",
+        "modelSlug": "dreamina-seedance-2-6-261215"
+      },
+      "updatedAt": "2026-12-18T00:00:00Z",
+      "ttlSec": 600
+    },
+    "modes": [
+      {
+        "mode": "t2v",
+        "falModelId": "byteplus/dreamina-seedance-2.6/text-to-video",
+        "ui": {
+          "modes": [
+            "t2v"
+          ],
+          "duration": {
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "default": 4
+          },
+          "resolution": [
+            "720p",
+            "1080p",
+            "4k"
+          ],
+          "aspectRatio": [
+            "16:9",
+            "9:16"
+          ],
+          "audioToggle": true,
+          "notes": "Direct a 4–30 second shot with optional sound."
+        }
+      },
+      {
+        "mode": "i2v",
+        "falModelId": "byteplus/dreamina-seedance-2.6/image-to-video",
+        "ui": {
+          "modes": [
+            "i2v"
+          ],
+          "duration": {
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "default": 4
+          },
+          "resolution": [
+            "720p",
+            "1080p",
+            "4k"
+          ],
+          "audioToggle": true,
+          "acceptsImageFormats": [
+            "jpg",
+            "jpeg",
+            "png",
+            "webp"
+          ],
+          "maxUploadMB": 30,
+          "notes": "Animate a start frame and optionally supply the last frame."
+        }
+      },
+      {
+        "mode": "ref2v",
+        "falModelId": "byteplus/dreamina-seedance-2.6/reference-to-video",
+        "ui": {
+          "modes": [
+            "ref2v"
+          ],
+          "duration": {
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "default": 4
+          },
+          "resolution": [
+            "720p",
+            "1080p",
+            "4k"
+          ],
+          "aspectRatio": [
+            "16:9",
+            "9:16"
+          ],
+          "audioToggle": true,
+          "acceptsImageFormats": [
+            "jpg",
+            "jpeg",
+            "png",
+            "webp"
+          ],
+          "maxUploadMB": 200,
+          "notes": "Combine image, motion and sound references to direct a new shot."
+        }
+      },
+      {
+        "mode": "v2v",
+        "falModelId": "byteplus/dreamina-seedance-2.6/video-to-video",
+        "ui": {
+          "modes": [
+            "v2v"
+          ],
+          "duration": {
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "default": 4
+          },
+          "resolution": [
+            "720p",
+            "1080p",
+            "4k"
+          ],
+          "audioToggle": true,
+          "durationPolicy": "source_video",
+          "acceptsImageFormats": [
+            "jpg",
+            "jpeg",
+            "png",
+            "webp"
+          ],
+          "maxUploadMB": 200,
+          "notes": "Edit one 4–30 second clip. The source determines timing and framing."
+        }
+      },
+      {
+        "mode": "extend",
+        "falModelId": "byteplus/dreamina-seedance-2.6/extend",
+        "ui": {
+          "modes": [
+            "extend"
+          ],
+          "duration": {
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "default": 4
+          },
+          "resolution": [
+            "720p",
+            "1080p",
+            "4k"
+          ],
+          "audioToggle": true,
+          "maxUploadMB": 200,
+          "notes": "Continue a source clip. Choose the length of the new segment."
+        }
+      }
+    ],
+    "features": {
+      "audio": {
+        "value": true
+      },
+      "motionControls": {
+        "value": false
+      },
+      "keyframes": {
+        "value": false
+      },
+      "extend": {
+        "value": true
+      }
+    }
+  },
+  {
+    "engineId": "seedance-2-6-flash",
+    "modelSlug": "seedance-2-6-flash",
+    "marketingName": "Seedance 2.6 Flash",
+    "provider": "ByteDance",
+    "brandId": "bytedance",
+    "family": "seedance",
+    "familyExamplesPage": {
+      "stage": "indexed",
+      "showInNav": true,
+      "publishedModelSlugs": [
+        "seedance-2-5",
+        "seedance-2-5-flash",
+        "seedance-2-0",
+        "seedance-2-0-fast",
+        "dreamina-seedance-2-0-mini",
+        "seedance-1-5-pro",
+        "seedance-2-6"
+      ],
+      "currentModelSlugs": [
+        "seedance-2-5",
+        "seedance-2-5-flash",
+        "seedance-2-0",
+        "seedance-2-0-fast",
+        "dreamina-seedance-2-0-mini",
+        "seedance-2-6"
+      ]
+    },
+    "versionLabel": "2.6 Flash",
+    "availability": "available",
+    "logoPolicy": "logoAllowed",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "surfaces": {
+      "modelPage": {
+        "indexable": false,
+        "includeInSitemap": false
+      },
+      "examples": {
+        "includeInFamilyResolver": false,
+        "includeInFamilyCopy": false
+      },
+      "compare": {
+        "suggestOpponents": [],
+        "publishedPairs": [],
+        "includeInHub": false
+      },
+      "app": {
+        "enabled": false
+      },
+      "pricing": {
+        "includeInEstimator": false
+      }
+    },
+    "surfacesSource": "registry",
+    "engine": {
+      "id": "seedance-2-6-flash",
+      "label": "Seedance 2.6 Flash",
+      "version": "2.6 Flash",
+      "provider": "ByteDance",
+      "brandId": "bytedance",
+      "status": "live",
+      "availability": "available",
+      "region": "ap-southeast-1",
+      "queueDepth": 0,
+      "latencyTier": "standard",
+      "modes": [
+        "t2v",
+        "i2v",
+        "ref2v",
+        "v2v",
+        "extend"
+      ],
+      "maxDurationSec": 30,
+      "aspectRatios": [
+        "16:9",
+        "9:16"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "fps": [
+        24
+      ],
+      "audio": true,
+      "upscale4k": false,
+      "extend": true,
+      "motionControls": false,
+      "keyframes": false,
+      "params": {},
+      "inputLimits": {
+        "imageMaxMB": 30,
+        "videoMaxMB": 200,
+        "videoMaxDurationSec": 30,
+        "audioMaxMB": 15
+      },
+      "inputSchema": {
+        "required": [
+          {
+            "id": "prompt",
+            "type": "text",
+            "label": "Prompt"
+          },
+          {
+            "id": "image_url",
+            "type": "image",
+            "label": "Start image",
+            "modes": [
+              "i2v"
+            ],
+            "requiredInModes": [
+              "i2v"
+            ],
+            "minCount": 1,
+            "maxCount": 1,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "jpg",
+              "jpeg",
+              "png",
+              "webp"
+            ]
+          }
+        ],
+        "optional": [
+          {
+            "id": "end_image_url",
+            "type": "image",
+            "label": "End image",
+            "modes": [
+              "i2v"
+            ],
+            "minCount": 1,
+            "maxCount": 1,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "jpg",
+              "jpeg",
+              "png",
+              "webp"
+            ]
+          },
+          {
+            "id": "image_urls",
+            "type": "image",
+            "label": "Reference images",
+            "modes": [
+              "ref2v",
+              "v2v"
+            ],
+            "minCount": 0,
+            "maxCount": 10,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "jpg",
+              "jpeg",
+              "png",
+              "webp"
+            ]
+          },
+          {
+            "id": "video_urls",
+            "type": "video",
+            "label": "Reference clips",
+            "modes": [
+              "ref2v"
+            ],
+            "minCount": 0,
+            "maxCount": 5,
+            "minDurationSec": 2,
+            "maxDurationSec": 30,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "mp4",
+              "mov"
+            ]
+          },
+          {
+            "id": "audio_urls",
+            "type": "audio",
+            "label": "Audio references",
+            "modes": [
+              "ref2v",
+              "v2v"
+            ],
+            "minCount": 0,
+            "maxCount": 5,
+            "minDurationSec": 2,
+            "maxDurationSec": 30,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "mp3",
+              "wav"
+            ],
+            "acceptedMimeTypes": [
+              "audio/mpeg",
+              "audio/mp3",
+              "audio/wav",
+              "audio/x-wav"
+            ]
+          },
+          {
+            "id": "video_url",
+            "type": "video",
+            "label": "Source video",
+            "modes": [
+              "v2v"
+            ],
+            "requiredInModes": [
+              "v2v"
+            ],
+            "minCount": 1,
+            "maxCount": 1,
+            "minDurationSec": 4,
+            "maxDurationSec": 30,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "mp4",
+              "mov"
+            ]
+          },
+          {
+            "id": "extension_source_videos",
+            "type": "video",
+            "label": "Clip to extend",
+            "modes": [
+              "extend"
+            ],
+            "requiredInModes": [
+              "extend"
+            ],
+            "minCount": 1,
+            "maxCount": 1,
+            "minDurationSec": 2,
+            "maxDurationSec": 30,
+            "source": "either",
+            "acceptedFileExtensions": [
+              "mp4",
+              "mov"
+            ]
+          },
+          {
+            "id": "duration",
+            "type": "enum",
+            "modes": [
+              "t2v",
+              "i2v",
+              "ref2v",
+              "extend"
+            ],
+            "label": "Duration (seconds)",
+            "values": [
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30"
+            ],
+            "default": "4",
+            "min": 4,
+            "max": 30
+          },
+          {
+            "id": "aspect_ratio",
+            "type": "enum",
+            "label": "Aspect ratio",
+            "modes": [
+              "t2v",
+              "i2v",
+              "ref2v"
+            ],
+            "values": [
+              "16:9",
+              "9:16"
+            ],
+            "default": "16:9"
+          },
+          {
+            "id": "resolution",
+            "type": "enum",
+            "label": "Resolution",
+            "values": [
+              "720p",
+              "1080p"
+            ],
+            "default": "720p"
+          },
+          {
+            "id": "generate_audio",
+            "type": "boolean",
+            "label": "Audio",
+            "default": true
+          }
+        ],
+        "referenceBudget": {
+          "fieldIds": [
+            "image_url",
+            "end_image_url",
+            "image_urls",
+            "video_url",
+            "video_urls",
+            "extension_source_videos",
+            "audio_urls"
+          ],
+          "maxTotal": 20,
+          "maxByType": {
+            "image": 10,
+            "video": 5,
+            "audio": 5
+          },
+          "countUniqueUrls": true,
+          "modes": [
+            "i2v",
+            "ref2v",
+            "v2v",
+            "extend"
+          ]
+        },
+        "constraints": {
+          "ownedAssetModes": [
+            "ref2v",
+            "v2v",
+            "extend"
+          ],
+          "supportedFormats": [
+            "jpg",
+            "jpeg",
+            "png",
+            "webp",
+            "mp4",
+            "mov",
+            "mp3",
+            "wav"
+          ],
+          "maxImageSizeMB": 30,
+          "minImageSidePx": 300,
+          "maxVideoSizeMB": 200,
+          "maxAudioSizeMB": 15,
+          "atLeastOneReferenceField": [
+            "image_urls",
+            "video_urls",
+            "audio_urls"
+          ],
+          "referenceAudioRequiresVisual": false,
+          "maxCombinedVideoDurationSec": 30,
+          "maxCombinedAudioDurationSec": 30,
+          "combinedDurationModes": [
+            "ref2v",
+            "v2v",
+            "extend"
+          ]
+        }
+      },
+      "pricingDetails": {
+        "currency": "USD",
+        "tokenPricing": {
+          "model": "byteplus_tokens",
+          "unitPriceUsdPer1kTokens": 0.0047,
+          "unitPriceUsdPer1kTokensByResolution": {
+            "720p": 0.0047,
+            "1080p": 0.0042
+          },
+          "unitPriceUsdPer1kTokensByResolutionAndInputType": {
+            "720p": {
+              "no_video_input": 0.0047,
+              "video_input": 0.0028
+            },
+            "1080p": {
+              "no_video_input": 0.0042,
+              "video_input": 0.0025
+            }
+          },
+          "framesPerSecond": 24,
+          "defaultAspectRatio": "16:9",
+          "rounding": "ceil_cent",
+          "dimensions": {
+            "720p": {
+              "16:9": {
+                "width": 1280,
+                "height": 720,
+                "aspectRatio": "16:9"
+              },
+              "9:16": {
+                "width": 720,
+                "height": 1280,
+                "aspectRatio": "9:16"
+              }
+            },
+            "1080p": {
+              "16:9": {
+                "width": 1920,
+                "height": 1080,
+                "aspectRatio": "16:9"
+              },
+              "9:16": {
+                "width": 1080,
+                "height": 1920,
+                "aspectRatio": "9:16"
+              }
+            }
+          }
+        }
+      },
+      "pricing": {
+        "unit": "USD/s",
+        "currency": "USD",
+        "notes": "Check the exact quote before generating."
+      },
+      "providerMeta": {
+        "provider": "byteplus_modelark",
+        "modelSlug": "dreamina-seedance-2-6-flash-261215"
+      },
+      "updatedAt": "2026-12-18T00:00:00Z",
+      "ttlSec": 600
+    },
+    "modes": [
+      {
+        "mode": "t2v",
+        "falModelId": "byteplus/dreamina-seedance-2.6-flash/text-to-video",
+        "ui": {
+          "modes": [
+            "t2v"
+          ],
+          "duration": {
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "default": 4
+          },
+          "resolution": [
+            "720p",
+            "1080p"
+          ],
+          "aspectRatio": [
+            "16:9",
+            "9:16"
+          ],
+          "audioToggle": true,
+          "notes": "Direct a 4–30 second shot with optional sound."
+        }
+      },
+      {
+        "mode": "i2v",
+        "falModelId": "byteplus/dreamina-seedance-2.6-flash/image-to-video",
+        "ui": {
+          "modes": [
+            "i2v"
+          ],
+          "duration": {
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "default": 4
+          },
+          "resolution": [
+            "720p",
+            "1080p"
+          ],
+          "aspectRatio": [
+            "16:9",
+            "9:16"
+          ],
+          "audioToggle": true,
+          "acceptsImageFormats": [
+            "jpg",
+            "jpeg",
+            "png",
+            "webp"
+          ],
+          "maxUploadMB": 30,
+          "notes": "Animate a start frame and optionally supply the last frame."
+        }
+      },
+      {
+        "mode": "ref2v",
+        "falModelId": "byteplus/dreamina-seedance-2.6-flash/reference-to-video",
+        "ui": {
+          "modes": [
+            "ref2v"
+          ],
+          "duration": {
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "default": 4
+          },
+          "resolution": [
+            "720p",
+            "1080p"
+          ],
+          "aspectRatio": [
+            "16:9",
+            "9:16"
+          ],
+          "audioToggle": true,
+          "acceptsImageFormats": [
+            "jpg",
+            "jpeg",
+            "png",
+            "webp"
+          ],
+          "maxUploadMB": 200,
+          "notes": "Combine image, motion and sound references to direct a new shot."
+        }
+      },
+      {
+        "mode": "v2v",
+        "falModelId": "byteplus/dreamina-seedance-2.6-flash/video-to-video",
+        "ui": {
+          "modes": [
+            "v2v"
+          ],
+          "duration": {
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "default": 4
+          },
+          "resolution": [
+            "720p",
+            "1080p"
+          ],
+          "audioToggle": true,
+          "durationPolicy": "source_video",
+          "acceptsImageFormats": [
+            "jpg",
+            "jpeg",
+            "png",
+            "webp"
+          ],
+          "maxUploadMB": 200,
+          "notes": "Edit one 4–30 second clip. The source determines timing and framing."
+        }
+      },
+      {
+        "mode": "extend",
+        "falModelId": "byteplus/dreamina-seedance-2.6-flash/extend",
+        "ui": {
+          "modes": [
+            "extend"
+          ],
+          "duration": {
+            "options": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "default": 4
+          },
+          "resolution": [
+            "720p",
+            "1080p"
+          ],
+          "audioToggle": true,
+          "maxUploadMB": 200,
+          "notes": "Continue a source clip. Choose the length of the new segment."
         }
       }
     ],

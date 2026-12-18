@@ -1,0 +1,182 @@
+[
+  {
+    "id": "encore",
+    "title": "Encore un étage",
+    "labels": [
+      "00:01 · L’étage qui n’existe pas",
+      "00:06 · Le manche devient micro"
+    ],
+    "pitch": "Elle termine son service. L’ascenseur s’ouvre sur 60 000 personnes qui connaissent sa chanson.",
+    "idea": "Une femme qu’on ne regarde jamais découvre qu’on l’écoute. L’air qu’elle fredonnait pour elle en entrant dans l’ascenseur est déjà l’hymne du stade.",
+    "hook": "Dans les vingt premières images, une serpillière trempée et un stade plein tiennent dans le même cadre. Ses épaules tombent comme si on lui demandait des heures supplémentaires.",
+    "turn": "À 7 s, elle s’interrompt au milieu de l’air. Le stade chante exactement la note qui manquait. Laisser vivre son visage avant de revenir au plan large.",
+    "sound": "Le carillon a deux notes. Elle en ajoute une troisième. Le public la lui rend. Sans son, son petit geste de cheffe et la vague de bras font le raccord.",
+    "reuse": "Reel de lancement en 12 s. En story, couper au silence à 6 s avec « Tu refermes les portes ? ». Pour LinkedIn, montrer les deux photogrammes puis dévoiler dans le commentaire qui a fini la mélodie.",
+    "risk": "Le stade peut dévorer la femme. Si le chœur rate la note, garder l’image, reconstruire la réponse avec les trois sons en postproduction et signaler le montage. N’engager une nouvelle prise que si sa décision reste illisible à l’image."
+  },
+  {
+    "id": "relais",
+    "title": "Les témoins",
+    "labels": [
+      "00:01 · Celle qui s’enfuit",
+      "00:12 · Le passage du témoin"
+    ],
+    "pitch": "Tout Marseille croit qu’elle fuit son mariage. Sa mère a pris trois mètres d’avance et tend la main derrière elle.",
+    "idea": "Tourner un film de sport sous la couverture d’un mélodrame. En français, le témoin est aussi bien la personne qui signe à la mairie que le bâton qu’on se passe en course. Le film doit faire rire sans qu’on ait besoin de comprendre le jeu de mots.",
+    "hook": "Une mariée sprinte droit sur nous. Aux marches de l’église, un homme en costume a l’air de hurler. Au second visionnage, on comprend qu’il l’encourageait.",
+    "turn": "À 9 s, la mère ne se retourne pas. Elle lance le bras en arrière, paume ouverte, et la caméra attend le témoin dans l’espace entre les deux femmes. Quand il est passé, la caméra abandonne la mariée.",
+    "sound": "Les cloches de sortie d’église donnent le tempo d’un stade. À l’instant du contact, on entend seulement le bracelet d’or de la mère contre l’aluminium. Un mot, « Hop ! », et le marché explose.",
+    "reuse": "Film d’ouverture de la fiche en 16:9. Affiche du passage de relais, carrousel en trois images, teaser de 7 s qui coupe sur la paume ouverte. Titre anglais « For better, for faster ». Attendre le plan monté avant de décider d’une reprise en 4K.",
+    "risk": "Une transmission à deux mains en mouvement coûte cher si elle rate. Première option de secours au montage, couper de la paume à la mère qui court avec le témoin. Pour une démonstration du geste, conserver le transfert intégral dans la prise originale ou la refuser."
+  },
+  {
+    "id": "smash",
+    "title": "Onze–zéro",
+    "labels": [
+      "00:01 · Combat du siècle",
+      "00:08 · Balle de match"
+    ],
+    "pitch": "Une boxeuse entre pour le combat de sa vie. Au bout du tunnel, sa grand-mère attend, raquette de ping-pong à la main.",
+    "idea": "Une salle municipale a droit à toute la grandeur d’un championnat du monde. Le ressort comique tient au respect absolu que les deux femmes se portent. La petite-fille a réellement peur de perdre.",
+    "hook": "Le satiné de la capuche dessine un ring rouge autour de son visage. Ses mains bandées montent. Une goutte de sueur coupe le premier néon.",
+    "turn": "À 5 s, le gong attendu devient le minuscule son d’une balle en plastique. Descendre juste assez pour que la bande blanche qui ressemblait à une corde s’avère être le filet.",
+    "sound": "Faire entendre une salle comble derrière la capuche, puis seulement douze voisins qui retiennent leur souffle. Une balle passe. La petite-fille redevient une enfant sur « Best of five, Gran? ».",
+    "reuse": "Comparatif 2.6 / Flash à l’aveugle en deux posts. Même texte, même durée et même son demandé. Demander « À quel moment avez-vous compris ? » avant de dévoiler les modèles. Pour une publicité verticale, privilégier deux coupes sur les visages.",
+    "risk": "Une balle à grande vitesse peut se dédoubler. Il suffit d’une trajectoire lisible entre la frappe et la sortie. Si le filet est vendu trop tôt, recadrer le teaser. Un recadrage ne sert jamais de preuve pour la comparaison."
+  },
+  {
+    "id": "metro",
+    "title": "La dernière rame",
+    "labels": [
+      "00:00 · Dernier métro",
+      "00:08 · La nuit qu’elle n’a pas eue"
+    ],
+    "pitch": "Elle s’endort tout habillée pour une fête qu’elle a ratée. De l’autre côté de la vitre, son reflet décide d’y aller quand même.",
+    "idea": "Une moitié du cadre documente l’épuisement et l’autre rattrape une nuit perdue. Un centimètre de sequins sous la veste au premier plan justifie que la fête existe déjà.",
+    "hook": "Les tempes se touchent. Un index marque deux petits temps contre le genou. Le reflet en ajoute un troisième, tout seul.",
+    "turn": "À 4 s, sa tête dort toujours contre la vitre. Celle du reflet se relève. La vraie femme ne se réveille jamais. Au retour de la lumière, c’est son doigt qui exécute le geste inventé dans le verre.",
+    "sound": "Le train qui roule devient la boîte à rythmes. Faire naître la basse en tunnel, la couper au quai et laisser passer le dernier temps dans un clic d’ongle.",
+    "reuse": "Mini-clip du vendredi soir. Version 14 s en 16:9 et extrait carré en gardant la ligne des tempes entre les deux visages. Le son original permet un post « qui danse quand vous dormez ? ».",
+    "risk": "Risque élevé de créer une seconde passagère physique. Valider le cadre avant la vidéo. Si le reflet veut sortir, réduire son mouvement à une seule vague de bras et maintenir la barre de néon devant lui."
+  },
+  {
+    "id": "downbeat",
+    "title": "Maman, je travaille.",
+    "labels": [
+      "00:01 · La levée",
+      "00:08 · L’océan en attente"
+    ],
+    "pitch": "En pleine direction d’orchestre, sa mère l’appelle. Pour décrocher, elle met l’Atlantique en pause.",
+    "idea": "Une interruption de télétravail filmée à l’échelle de l’opéra. Le vent doit continuer à tirer sur l’habit pendant que plusieurs tonnes d’eau font preuve d’une patience exemplaire.",
+    "hook": "Une cheffe en frac écarlate inspire. À sa main gauche, la houle se gonfle comme la poitrine d’un chanteur.",
+    "turn": "À 4 s, le geste suspend la gerbe en plein élan. Une sonnerie dérisoire. Elle décroche. Un seul coup de poignet relâche tout l’océan sur le dernier mot.",
+    "sound": "Le vent et un bip d’appel continuent pendant la suspension de la vague. Une seule réplique, en anglais américain, « Mom, I’m working. » Marquer un temps après « Mom ». La mer retombe sur le dernier geste.",
+    "reuse": "Format vertical natif. Publication sur les interruptions de réunion, avec la phrase dans le texte du post. Boucle muette possible sur la montée et la retombée.",
+    "risk": "Si tout gèle, l’idée disparaît. Conserver les cheveux dans le vent et une mouette ou une goutte indépendante comme témoins du temps. Éviter la mouette si elle coûte une reprise."
+  },
+  {
+    "id": "passport",
+    "title": "Suivant.",
+    "labels": [
+      "00:01 · Accès refusé",
+      "00:07 · Client prioritaire"
+    ],
+    "pitch": "Deux refus au portique biométrique. La passagère se décale de vingt centimètres. Son cacatoès passe du premier coup.",
+    "idea": "Une machine demande à quelqu’un de ressembler davantage à sa photo. Le seul qui sait parfaitement poser, c’est l’oiseau. Son premier mot doit sonner comme s’il travaillait ici depuis quinze ans.",
+    "hook": "Dans les yeux du portique, un visage entier, rouge à lèvres impeccable, regard de tueuse. Bip rouge dès la première seconde. Un bout de plume blanche dépasse déjà.",
+    "turn": "À 5 s, le visage sort du centre. Le portique passe au vert au moment précis où le bec s’immobilise face à nous. Le cacatoès gonfle sa huppe comme une casquette d’uniforme.",
+    "sound": "Deux bips descendants espacés, un accord montant. Un « Next. » sec et nasal tombe du mauvais côté du guichet. La femme garde la bouche close.",
+    "reuse": "Premier test Flash vertical, autonome en 10 s. Deux arrêts sur image rouge et vert pour un sondage avant/après. Accroche courte « Which passenger got through? ». Se comprend sans dialogue.",
+    "risk": "L’oiseau doit être là dès le début. Si la parole sonne humaine, garder une version muette avec les trois bips. Si la machine valide avant que la femme s’écarte, le gag est perdu."
+  },
+  {
+    "id": "taxi",
+    "title": "Le pourboire",
+    "labels": [
+      "00:06 · « Votre voiture, Madame. »",
+      "00:14 · Il ne ferme plus les yeux"
+    ],
+    "pitch": "Devant un palace au milieu du sel, un portier siffle un taxi. L’aviatrice qui s’en va lui offre enfin la place dont il rêvait.",
+    "idea": "Il a ouvert la porte du monde aux autres toute sa vie. Ce matin, quelqu’un lui tient la porte. Au premier visionnage, on se demande ce que fait l’avion là. Au second, on voit qu’il pilotait déjà avec sa main.",
+    "hook": "Le portier siffle, mais sa main libre imite discrètement le virage d’une aile. Un bruit de moteur prend le relais de son souffle.",
+    "turn": "À 10 s, il tend la paume pour recevoir une pièce. Elle lui enlève sa casquette. Une coupe au même endroit, un casque à la place, et il redevient un gosse.",
+    "sound": "Sifflet, moteur du biplan avant la coupe, silence du salar. Le cuir du casque grince près de l’oreille. Il imite le moteur à voix basse dans la dernière seconde.",
+    "reuse": "Ouverture Flash au format large. Poster de voyage du plan général, second visuel serré sur la main. Teaser muet de 8 s, depuis la révérence jusqu’au casque. Légende possible « What do you tip the man who’s seen everyone leave? »",
+    "risk": "Le raccord de casquette est volontairement elliptique. Si le biplan roule seul, commencer sur l’hélice immobile. Ne pas ajouter de décollage qui détournerait la fin vers le spectacle."
+  },
+  {
+    "id": "tracking",
+    "title": "Hors délai",
+    "labels": [
+      "00:02 · La course",
+      "00:08 · L’arrivée d’étape"
+    ],
+    "pitch": "Une livreuse sous la pluie remonte une rue déserte. Au bout de l’étape, toute la brigade de nuit l’attend avec un ruban d’arrivée.",
+    "idea": "Une course contre un compte à rebours invisible devient, le temps d’un porche, l’arrivée d’une grande classique. Pour remercier les cuisiniers, elle réclame le même applaudissement pour eux.",
+    "hook": "Une roue fend le reflet d’un néon. La caméra file exactement à sa hauteur. Son souffle et la chaîne font entendre un peloton alors qu’elle roule seule.",
+    "turn": "À 6 s, la caméra s’arrête au contact de l’eau. La coureuse la dépasse. Le fond se remet au point et on voit qui organisait l’arrivée.",
+    "sound": "La pluie sur la capuche, les dents du dérailleur, le roulement du train. Le vacarme qui ressemble à des gradins est produit par six cuisiniers et trois casseroles.",
+    "reuse": "Film métier et sport, adaptable en fin d’année ou lors d’une grande course. Capturer l’instant du ruban en bannière. Reprendre le dernier échange d’applaudissements en boucle de 5 s au montage.",
+    "risk": "Coûteux si on demande une cascade. Garder la roue avant libre. Utiliser une bande de papier très légère, ouverte au centre, que les cuisiniers retirent sur les côtés. Le signe à la fin vaut plus qu’un gros ralenti."
+  },
+  {
+    "id": "saffron",
+    "title": "Celles qui restent",
+    "labels": [
+      "00:00 · Un seul corps, une seule ombre",
+      "00:07 · Les absentes reprennent leur place"
+    ],
+    "pitch": "Revenue seule dans la piscine où son groupe répétait, une danseuse retrouve toute la troupe dans son ombre. Il y en a toujours une qui finit en retard.",
+    "idea": "Une chorégraphie sur les amitiés qui survivent à la dispersion. L’ombre qui s’est trompée fait rire la danseuse. C’est la seule qu’elle attend pour saluer.",
+    "hook": "Les talons touchent deux fois le carrelage, comme une vieille consigne de répétition. Au troisième bruit, une ombre répond du fond du bassin.",
+    "turn": "À 4 s, le geste précédent reste collé aux carreaux et la danseuse continue. Les ombres constituent un canon dans la diagonale. Le dernier salut part trop tard.",
+    "sound": "Deux frappes sèches. Le bassin renvoie chaque pas avec une place différente dans l’espace. Un rire retenu fait le dernier temps.",
+    "reuse": "Performance de danse et visuel mode en 9:16. Isoler la diagonale de silhouettes pour une affiche. En carrousel, inviter à trouver celle qui a raté le salut.",
+    "risk": "Les ombres doivent rester imprimées au sol. Si elles deviennent des danseuses physiques, repartir uniquement de l’image de départ approuvée avec deux échos au lieu de toute la troupe."
+  },
+  {
+    "id": "sail",
+    "title": "Le premier été",
+    "labels": [
+      "00:00 · Aujourd’hui",
+      "00:16 · L’été de leur rencontre"
+    ],
+    "pitch": "« Tu me filmes encore ? » Au passage d’une voile rouge, on découvre que la personne derrière la caméra la voit toujours comme le jour de leur rencontre.",
+    "idea": "Une déclaration d’amour sans contrechamp. Le même rire traverse plusieurs décennies. Une voile passe réellement devant l’objectif et cache le seul raccord qui nous fait remonter le temps.",
+    "hook": "Elle regarde la personne derrière la caméra avec l’impatience affectueuse de quelqu’un qu’on a déjà filmé cent fois. La barre bouge dans sa main et le phare reste au fond.",
+    "turn": "À 8 s, l’écran est entièrement rouge, une seule couture traverse l’image. Le rire ne coupe jamais. La voile se dégage et la navigatrice a de nouveau vingt-six ans.",
+    "sound": "Bois, écoute qui frappe le mât, voix dans le vent. Sa question reçoit la réponse « C’est la première fois. » de la personne qui filme. Le souffle du rire donne la continuité.",
+    "reuse": "Film d’ouverture émotionnel pour une seconde vague. Conserver le format large. Un diptyque des deux étés pour LinkedIn, puis la couture sur toute la largeur d’une story comme transition éditoriale.",
+    "risk": "Deux âges d’une même personne demandent deux images vraiment raccord. Comparer les mains, le phare et le regard avant tout devis. Si le visage se transforme à vue, le film perd sa pudeur et le test échoue."
+  },
+  {
+    "id": "opening",
+    "title": "Hors champ",
+    "labels": [
+      "La consigne secrète",
+      "Les deux centimètres qui trahissent tout"
+    ],
+    "pitch": "Tout le monde filme les mariés. Ils ont payé une photographe pour qu’il n’existe aucune image de leur premier baiser.",
+    "idea": "Une image sur la pudeur, à tourner pour les réseaux. La seule personne payée pour obtenir la photo est celle qui la rend impossible. Le portrait vertical empile les téléphones, le secret et les chaussures rouges.",
+    "hook": "Une photographe fait signe de s’arrêter à une rangée de téléphones. Les deux mariés échangent un regard entendu. Le parapluie jaune entre dans l’axe comme une épée.",
+    "turn": "Variante A, le cercle claque dès la première seconde. Variante B, deux secondes d’attente en plus pour que le spectateur voie la complicité. Dans les deux cas, interdire au baiser d’apparaître, puis montrer le talon.",
+    "sound": "Les rafales des téléphones sont étouffées par le ‘pouf’ de la toile. Les gouttes deviennent un roulement. En dernier, un petit clac de talon.",
+    "reuse": "Sondage A/B sur le moment où il faut cacher l’action. Commencer par une seule version. Le cercle jaune et les talons rouges font une affiche lisible même en miniature.",
+    "risk": "L’image en cours d’ouverture donnait le baiser. Je l’ai écartée. Si les deux mariés restent visibles au-dessus de la toile, le gag est perdu. Éviter les écrans en gros plan et les interfaces illisibles."
+  },
+  {
+    "id": "curtain",
+    "title": "Toute la salle",
+    "labels": [
+      "00:00 · Le triomphe",
+      "00:15 · Tout son public"
+    ],
+    "pitch": "Il salue sous une ovation. La caméra passe derrière lui. Sa fille, encore en tenue d’hôpital, est la seule à avoir pu venir.",
+    "idea": "Une salle comble est une sensation. Le vacarme du début se réduit progressivement à deux mains et à la paire de baskets qu’on voit au fond de la salle. Personne n’a de peine pour lui.",
+    "hook": "Le nez rouge est minuscule. Le bruit est immense. Déjà en plein salut, l’homme lève deux doigts à sa tempe comme un code secret.",
+    "turn": "À mi-tour, le bruit se resserre. Le premier rang est vide, le deuxième aussi. Quand une seule femme apparaît dans l’allée, on comprend exactement à qui était destiné le salut.",
+    "sound": "Partir d’une seule paire de mains démultipliée par la réverbération. Déréverbérer à mesure que le cadre s’ouvre. Une semelle grince, le manteau glisse, aucun violon.",
+    "reuse": "Clôture du lancement et post sur les spectateurs qui comptent. Version sociale en deux extraits séparés par un écran noir, en conservant le son sur la coupe. Le plan continu reste la démonstration de la fiche.",
+    "risk": "Le demi-cercle et la salle vide sont exigeants. Prévoir une coupe invisible sur l’épaule seulement si le plan continu ne tient pas. Une version montée n’illustre pas la réussite du test de caméra."
+  }
+]

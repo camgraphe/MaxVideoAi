@@ -1,0 +1,852 @@
+{
+  "marketingName": "Seedance 2.6",
+  "versionLabel": "2.6",
+  "seo": {
+    "title": "Seedance 2.6 | Video con IA de varios planos hasta en 4K",
+    "description": "Crea un video de varios planos con Seedance 2.6. Usa tus referencias, dirige la cámara y genera hasta 30 s en 4K con diálogos y efectos de sonido."
+  },
+  "overview": "Describe los movimientos de cámara y los diálogos. Añade imágenes o videos de referencia para guiar el aspecto de un personaje, un producto o un lugar. Seedance 2.6 genera de 4 a 30 segundos de video con audio hasta en 4K.",
+  "hero": {
+    "title": "Seedance 2.6",
+    "intro": "Describe los movimientos de cámara y los diálogos. Añade imágenes o videos de referencia para guiar el aspecto de un personaje, un producto o un lugar. Seedance 2.6 genera de 4 a 30 segundos de video con audio hasta en 4K.",
+    "badge": "720p / 1080p / 4K · 4–30 s",
+    "ctaPrimary": {
+      "label": "Crear con Seedance 2.6",
+      "href": "/app?engine=seedance-2-6"
+    },
+    "secondaryLinks": [
+      {
+        "label": "Ver ejemplos de Seedance",
+        "href": "/es/galeria/seedance"
+      },
+      {
+        "label": "Borrador nativo de Seedance 2.5",
+        "href": "/es/modelos/seedance-2-5"
+      }
+    ]
+  },
+  "technicalOverviewTitle": "Ajustes",
+  "technicalOverview": [
+    {
+      "label": "Duración",
+      "body": "De 4 a 30 segundos"
+    },
+    {
+      "label": "Resolución",
+      "body": "720p, 1080p o 4K"
+    },
+    {
+      "label": "Fotogramas por segundo",
+      "body": "24 fps"
+    },
+    {
+      "label": "Formato",
+      "body": "MP4 · 16:9 o 9:16"
+    },
+    {
+      "label": "Punto de partida",
+      "body": "Texto, imágenes o video"
+    },
+    {
+      "label": "Sonido",
+      "body": "Audio nativo opcional"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "¿Cómo se usa Seedance 2.6 en MaxVideoAI?",
+      "a": "Selecciona Crear con Seedance 2.6 y elige el modo que corresponda a tus archivos. Escribe el prompt y ajusta el formato, la duración y la resolución. Revisa el precio antes de generar."
+    },
+    {
+      "q": "¿Cuándo conviene elegir Seedance 2.6 o Seedance 2.5?",
+      "a": "Usa Seedance 2.6 para dirigir una secuencia de varios planos con texto, imágenes o videos de referencia. Elige Seedance 2.5 si quieres revisar un borrador nativo en 480p con el modo Draft antes del render final. Cada generación en 720p con la versión 2.6 es un video independiente."
+    },
+    {
+      "q": "¿Se puede generar video en 4K con Seedance 2.6?",
+      "a": "Sí. Puedes elegir 720p, 1080p o 4K. Prueba el ritmo en 720p a menor costo. Una nueva generación en 4K puede cambiar el encuadre y la interpretación."
+    },
+    {
+      "q": "¿Puedo usar una imagen de referencia sin fijar el primer fotograma?",
+      "a": "Sí. Elige Referencias e indica qué debe tomar el modelo de cada imagen, como un rostro, una textura o un lugar. Si quieres que la foto abra el video, elige Animar."
+    },
+    {
+      "q": "¿Cómo combino varios planos en 30 segundos?",
+      "a": "Describe los planos en orden. En cada corte indica qué cambia en el encuadre y qué continúa, como un gesto o una voz. Elige una duración total de 4 a 30 segundos. Los tiempos del prompt son orientativos."
+    },
+    {
+      "q": "¿Cómo añado diálogos y efectos de sonido?",
+      "a": "Activa el audio. Identifica a quien habla y escribe su frase entre comillas en el idioma que quieres escuchar. Vincula cada efecto de sonido a una acción concreta."
+    },
+    {
+      "q": "¿Cómo mantengo el mismo personaje o producto en varios planos?",
+      "a": "Adjunta un retrato o una imagen clara del producto como referencia. Elige dos rasgos que deban mantenerse al cambiar de ángulo. Comprueba los rostros, las proporciones y los colores después de cada corte."
+    },
+    {
+      "q": "¿Cuánto cuesta un video de Seedance 2.6 en 720p?",
+      "a": "Sin video de entrada, generar en 720p cuesta 2,53 USD por 5 segundos o 15,17 USD por 30 segundos. Si adjuntas un video, su duración también influye en el precio. Revisa el importe antes de generar."
+    },
+    {
+      "q": "¿En qué se diferencian Modificar y Extender?",
+      "a": "Elige Modificar para cambiar el entorno o el aspecto de un producto en el video. Para añadir una continuación, elige Extender y describe la acción que parte del último fotograma."
+    }
+  ],
+  "decision": {
+    "modelSlug": "seedance-2-6",
+    "hero": {
+      "eyebrow": "BYTEDANCE · 720p / 1080p / 4K · 4–30 s",
+      "title": "Seedance 2.6",
+      "subtitle": "Crea un corto de varios planos con un solo prompt.",
+      "subtitleHighlights": [
+        "Crea un corto de varios planos con un solo prompt."
+      ],
+      "paragraph": "Describe los movimientos de cámara y los diálogos. Añade imágenes o videos de referencia para guiar el aspecto de un personaje, un producto o un lugar. Seedance 2.6 genera de 4 a 30 segundos de video con audio hasta en 4K.",
+      "primaryCta": {
+        "label": "Crear con Seedance 2.6",
+        "href": "/app?engine=seedance-2-6"
+      },
+      "secondaryCta": {
+        "label": "Ver ejemplos de Seedance",
+        "href": "/es/galeria/seedance"
+      },
+      "quickLinks": [
+        {
+          "label": "Ver los prompts",
+          "href": "#prompting"
+        },
+        {
+          "label": "Ver los seis modos",
+          "href": "#capabilities"
+        },
+        {
+          "label": "Ver ajustes",
+          "href": "#specs"
+        },
+        {
+          "label": "Borrador nativo de Seedance 2.5",
+          "href": "/es/modelos/seedance-2-5"
+        },
+        {
+          "label": "Nota editorial de Seedance 2.6",
+          "href": "/es/benchmarks#review-seedance-2-6"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Crear un video con referencias",
+      "description": "Describe los movimientos de cámara y los diálogos. Añade imágenes o videos de referencia para guiar el aspecto de un personaje, un producto o un lugar. Seedance 2.6 genera de 4 a 30 segundos de video con audio hasta en 4K.",
+      "renderLabel": "Ver ejemplo",
+      "badges": [
+        "720p / 1080p / 4K",
+        "4–30 s"
+      ],
+      "altContext": "Seedance 2.6 · Generación de video con referencias y audio"
+    },
+    "features": [
+      {
+        "title": "De 4 a 30 segundos",
+        "body": "Asigna tiempo a cada plano y deja que cada personaje termine su frase.",
+        "tone": "duration"
+      },
+      {
+        "title": "De 720p a 4K",
+        "body": "Prueba el ritmo en 720p. Elige 4K al generar para una pantalla grande.",
+        "tone": "quality"
+      },
+      {
+        "title": "Referencias o fotogramas clave",
+        "body": "Guía el aspecto del sujeto con referencias. Fija el primer fotograma si necesitas un encuadre de apertura preciso.",
+        "tone": "reference"
+      },
+      {
+        "title": "Audio nativo",
+        "body": "Escribe los diálogos e indica qué sonidos deben continuar de un plano a otro.",
+        "tone": "audio"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Escribe un prompt de varios planos",
+        "body": "Define el sujeto, el movimiento de cámara y el momento del corte. Adapta un ejemplo a tu proyecto.",
+        "cta": {
+          "label": "Ver los prompts",
+          "href": "#prompting"
+        }
+      },
+      {
+        "title": "Finaliza un borrador nativo",
+        "body": "Seedance 2.5 ofrece el modo Draft en 480p para elegir una toma antes del render final.",
+        "cta": {
+          "label": "Borrador nativo de Seedance 2.5",
+          "href": "/es/modelos/seedance-2-5"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Guía el aspecto",
+        "body": "Adjunta una referencia para cada elemento importante y describe su función en el prompt."
+      },
+      {
+        "title": "Fija el encuadre inicial",
+        "body": "Usa una primera imagen cuando necesites una composición concreta al inicio."
+      },
+      {
+        "title": "Define el final",
+        "body": "Añade una imagen final y describe el movimiento que conecta ambos encuadres."
+      }
+    ],
+    "pricingCopy": {
+      "title": "¿Cuánto cuesta un video con Seedance 2.6?",
+      "subtitle": "Elige la duración y la resolución. Si adjuntas un video, incluye también su duración.",
+      "footnote": "Puedes revisar el precio antes de confirmar cada generación.",
+      "ctaLabel": "Ver todos los precios",
+      "ctaHref": "/es/precios#seedance-2-6-pricing"
+    },
+    "meta": {
+      "title": "Seedance 2.6 | Video con IA de varios planos hasta en 4K",
+      "description": "Crea un video de varios planos con Seedance 2.6. Usa tus referencias, dirige la cámara y genera hasta 30 s en 4K con diálogos y efectos de sonido."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "seedance-2-6",
+    "variant": "video",
+    "heroAssetId": null,
+    "titleLines": [
+      "Seedance 2.6"
+    ],
+    "subtitle": "Crea un corto de varios planos con un solo prompt.",
+    "primaryLabel": "Crear con Seedance 2.6",
+    "byline": "ByteDance · Video con IA",
+    "overviewLabel": "Resumen",
+    "detailsLabel": "Ajustes",
+    "promptingLabel": "Prompts",
+    "intro": "Describe los movimientos de cámara y los diálogos. Añade imágenes o videos de referencia para guiar el aspecto de un personaje, un producto o un lugar. Seedance 2.6 genera de 4 a 30 segundos de video con audio hasta en 4K.",
+    "caption": "Generación con imágenes de referencia",
+    "proofLabel": "Qué puedes dirigir",
+    "examplesLabel": "Modos de creación",
+    "pricingLabel": "Precios",
+    "facts": [
+      {
+        "label": "Duración",
+        "value": "4–30 s"
+      },
+      {
+        "label": "Resolución",
+        "value": "720p / 1080p / 4K"
+      },
+      {
+        "label": "Fotogramas por segundo",
+        "value": "24 fps"
+      },
+      {
+        "label": "Formato",
+        "value": "MP4 · 16:9 / 9:16"
+      }
+    ],
+    "providerCapabilities": {
+      "title": "¿Cómo puedes usar tus archivos con Seedance 2.6?",
+      "intro": "Elige el modo según lo que quieras conservar del material original.",
+      "items": [
+        {
+          "title": "Partir de texto o imágenes",
+          "body": "Usa solo texto para que el modelo componga los planos. Añade referencias para guiar al sujeto o fotogramas clave para definir el inicio y el final."
+        },
+        {
+          "title": "Partir de un video",
+          "body": "Úsalo como referencia de movimiento para una nueva secuencia, modifica un detalle del montaje o prolonga la última acción."
+        }
+      ],
+      "source": {
+        "label": "Guía de BytePlus para generar, editar y prolongar videos",
+        "href": "https://ai.byteplus.com/ark/region%3Aap-southeast-1/docs/seedance-2-5-and-2-6"
+      }
+    },
+    "promptAssistant": {
+      "title": "Planifica los planos con Milo",
+      "body": "Indícale a Milo la duración, tus referencias y el efecto que buscas. Pídele un prompt que incluya encuadres, transiciones y sonido.",
+      "action": "Abrir Milo"
+    },
+    "alternatives": {
+      "title": "¿Qué modelo de video te conviene?",
+      "models": [
+        {
+          "slug": "seedance-2-5",
+          "reason": "Revisa un borrador nativo en 480p y finaliza la toma elegida en 1080p o 4K."
+        },
+        {
+          "slug": "seedance-2-5-flash",
+          "reason": "Recupera los ajustes de un proyecto anterior de Seedance 2.5 Flash en 480p o 720p."
+        },
+        {
+          "slug": "happywan",
+          "reason": "Para una historia más larga, HappyWan permite generar hasta 45 segundos."
+        }
+      ]
+    },
+    "capabilities": {
+      "title": "Seis formas de crear con Seedance 2.6",
+      "intro": "Empieza con texto, una foto o un video. Abre el prompt de un ejemplo y adapta las indicaciones a tu proyecto.",
+      "diagramLabel": "Método y usos",
+      "items": [
+        {
+          "id": "create",
+          "label": "Crear",
+          "title": "Crear un video a partir de texto",
+          "body": "Describe el movimiento del sujeto y el de la cámara en frases separadas. Para cambiar de plano, indica qué gesto marca el corte y cuál será el siguiente encuadre.",
+          "stages": [
+            "Definir la acción",
+            "Dirigir la cámara",
+            "Situar los sonidos"
+          ],
+          "uses": [
+            "Texto a video",
+            "Travelling",
+            "Varios planos"
+          ],
+          "note": "Para un plano secuencia, indica cuándo se detiene la cámara y qué sigue en movimiento dentro del encuadre.",
+          "actions": [
+            {
+              "mode": "t2v",
+              "label": "Probar el prompt"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Encuadre inicial",
+              "Fin del movimiento"
+            ],
+            "caption": "Traza por separado el recorrido del sujeto y el de la cámara.",
+            "resultLabel": "Texto a video",
+            "promptNote": "14 s · 16:9 · 720p · Audio activado. Elige un punto visible del entorno para indicar dónde termina el travelling.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "tracking-in",
+                  "alt": "Una repartidora de amarillo pasa bajo los arcos azules del tren con su bicicleta."
+                },
+                {
+                  "id": "tracking-out",
+                  "alt": "Varios cocineros aplauden al paso de la repartidora por una cinta de meta roja."
+                }
+              ],
+              "credit": "Estudio de encuadre creado por MaxVideoAI con ImageGen."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [],
+            "resultLabel": "Video generado a partir de texto",
+            "caption": "Para ajustar el ritmo, empieza por cambiar la duración del movimiento de cámara en el prompt."
+          }
+        },
+        {
+          "id": "image",
+          "label": "Animar",
+          "title": "Animar una imagen inicial",
+          "body": "Sube la foto con la que quieres abrir el video. Describe el primer gesto, su velocidad y qué elementos del encuadre deben quedarse quietos.",
+          "stages": [
+            "Subir la foto",
+            "Describir el gesto",
+            "Marcar el ritmo"
+          ],
+          "uses": [
+            "Imagen a video",
+            "Retrato animado",
+            "Cámara fija"
+          ],
+          "note": "Elige una imagen inicial con espacio libre en la dirección del movimiento.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Animar una foto"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Primer fotograma",
+              "Movimiento previsto"
+            ],
+            "caption": "La imagen inicial fija la composición del primer plano del video.",
+            "resultLabel": "Imagen a video",
+            "promptNote": "12 s · 9:16 · 720p · Audio activado. Pide una cámara fija para mantener el encuadre.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "saffron-in",
+                  "alt": "Una bailarina con falda plisada de color azafrán en el fondo de una piscina vacía."
+                },
+                {
+                  "id": "saffron-out",
+                  "alt": "La bailarina salta al sol mientras una diagonal de sombras recorre los azulejos."
+                }
+              ],
+              "credit": "Estudio de movimiento creado por MaxVideoAI con ImageGen."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Imagen inicial"
+            ],
+            "resultLabel": "Animación generada",
+            "caption": "Si solo debe moverse el sujeto, precisa qué elementos del fondo deben quedar fijos."
+          }
+        },
+        {
+          "id": "frames",
+          "label": "Inicio y final",
+          "title": "Conectar la imagen inicial y la final",
+          "body": "Sube las dos imágenes en orden. Describe el movimiento que lleva de una a otra y el momento en que debe producirse la transición.",
+          "stages": [
+            "Fijar el inicio",
+            "Describir la transición",
+            "Fijar el final"
+          ],
+          "uses": [
+            "Fotogramas clave",
+            "Transición",
+            "Continuidad de movimiento"
+          ],
+          "note": "Para suavizar la transición, conserva una referencia común, como la línea del horizonte o la posición del sujeto.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Usar dos imágenes"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Primer fotograma",
+              "Último fotograma"
+            ],
+            "caption": "El prompt describe lo que ocurre entre los dos fotogramas clave.",
+            "resultLabel": "Transición generada",
+            "promptNote": "16 s · 16:9 · 720p · Audio activado. Describe el recorrido entre ambas imágenes y el sonido que las une.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "sail-in",
+                  "alt": "Una navegante de pelo gris sonríe al timón junto a la vela roja de un barco de madera."
+                },
+                {
+                  "id": "sail-out",
+                  "alt": "La misma navegante de joven, con rizos castaños, sujeta la caña en el mismo sitio."
+                }
+              ],
+              "credit": "Estudio de transición creado por MaxVideoAI con ImageGen."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Imagen inicial",
+              "Imagen final"
+            ],
+            "resultLabel": "Video entre las dos imágenes",
+            "caption": "Un sonido continuo puede unir dos planos aunque cambie la época o el lugar."
+          }
+        },
+        {
+          "id": "references",
+          "label": "Referencias",
+          "title": "Crear un video con referencias",
+          "body": "Asigna una función a cada archivo en el prompt. Una foto puede definir el producto, otra el entorno y un video el movimiento de cámara. El modelo puede componer el primer fotograma libremente.",
+          "stages": [
+            "Adjuntar archivos",
+            "Asignar funciones",
+            "Describir los planos"
+          ],
+          "uses": [
+            "Coherencia del personaje",
+            "Anuncios de producto",
+            "Referencia de movimiento"
+          ],
+          "note": "Para reproducir un rostro concreto, adjunta un retrato. Si solo describes a una persona por escrito, el modelo imagina sus rasgos.",
+          "actions": [
+            {
+              "mode": "ref2v",
+              "label": "Combinar mis referencias"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Referencia 1",
+              "Referencia 2",
+              "Encuadre previsto"
+            ],
+            "caption": "Especifica qué detalles tomar de cada archivo.",
+            "resultLabel": "Video con referencias",
+            "promptNote": "Indica qué detalles visuales quieres conservar y qué movimiento debe seguir el video.",
+            "illustration": {
+              "layout": "references",
+              "frames": [
+                {
+                  "id": "sail-in",
+                  "alt": "Una navegante de pelo gris sonríe al timón junto a la vela roja de un barco de madera."
+                },
+                {
+                  "id": "sail-out",
+                  "alt": "La misma navegante de joven, con rizos castaños, sujeta la caña en el mismo sitio."
+                },
+                {
+                  "id": "sail-insert-option",
+                  "alt": "Un hombre de pelo gris baja una pequeña cámara de cine frente a un hombro con camiseta de rayas."
+                }
+              ],
+              "credit": "Estudio de encuadre creado por MaxVideoAI con ImageGen."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Imagen 1 · Aspecto",
+              "Imagen 2 · Variante",
+              "Video · Movimiento"
+            ],
+            "resultLabel": "Video generado con referencias",
+            "caption": "Para cambiar el punto de vista, describe la nueva posición de la cámara respecto al sujeto."
+          }
+        },
+        {
+          "id": "modify",
+          "label": "Modificar",
+          "title": "Modificar un video existente",
+          "body": "Sube el video y describe el cambio. Indica en qué planos debe aparecer y qué quieres conservar del montaje, los movimientos y el sonido.",
+          "stages": [
+            "Subir el video",
+            "Delimitar el cambio",
+            "Comparar versiones"
+          ],
+          "uses": [
+            "Video a video",
+            "Cambio de entorno",
+            "Retoque de producto"
+          ],
+          "note": "Empieza con un solo cambio. Compara las versiones en el mismo instante para comprobar el movimiento y la continuidad.",
+          "actions": [
+            {
+              "mode": "v2v",
+              "label": "Modificar mi vídeo"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Video original",
+              "Cambio deseado"
+            ],
+            "caption": "Indica dónde empieza y termina el cambio.",
+            "resultLabel": "Versión modificada",
+            "promptNote": "Describe la zona que quieres modificar y los detalles del original que deben mantenerse.",
+            "illustration": {
+              "layout": "reveal",
+              "frames": [
+                {
+                  "id": "tracking-in",
+                  "alt": "Una repartidora de amarillo pasa bajo los arcos azules del tren con su bicicleta."
+                },
+                {
+                  "id": "peloton-option",
+                  "alt": "Las sombras de un pelotón recorren los ladrillos dorados tras la ciclista vestida de amarillo."
+                }
+              ],
+              "credit": "Estudio de edición creado por MaxVideoAI con ImageGen."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Video original"
+            ],
+            "resultLabel": "Video modificado",
+            "caption": "Reproduce ambas versiones a la vez para comprobar si los gestos siguen sincronizados."
+          }
+        },
+        {
+          "id": "extend",
+          "label": "Extender",
+          "title": "Extender un video",
+          "body": "Sube el video y elige cuánto tiempo quieres añadir. Describe el primer gesto de la continuación siguiendo la dirección del movimiento al final del original.",
+          "stages": [
+            "Adjuntar el video",
+            "Retomar el movimiento",
+            "Escribir la continuación"
+          ],
+          "uses": [
+            "Extensión de video",
+            "Puente sonoro",
+            "Nuevo final"
+          ],
+          "note": "Para evitar un salto de sonido, indica qué ambiente debe continuar al empezar la nueva secuencia.",
+          "actions": [
+            {
+              "mode": "extend",
+              "label": "Extender mi vídeo"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Última imagen",
+              "Continuación prevista"
+            ],
+            "caption": "Retoma la posición del sujeto en el último fotograma.",
+            "resultLabel": "Continuación generada",
+            "promptNote": "Empieza el prompt en el instante en que termina el video original.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "tracking-out",
+                  "alt": "Varios cocineros aplauden al paso de la repartidora por una cinta de meta roja."
+                },
+                {
+                  "id": "medal-option",
+                  "alt": "La repartidora suelta una carcajada mientras un cocinero le entrega una tapa de olla a modo de medalla."
+                }
+              ],
+              "credit": "Estudio de continuidad creado por MaxVideoAI con ImageGen."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Final del video original"
+            ],
+            "resultLabel": "Continuación generada",
+            "caption": "Revisa la transición para comprobar la dirección del movimiento y el nivel de sonido.",
+            "continuation": {
+              "previewLabel": "Ver la continuación",
+              "resetLabel": "Repetir el final"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "title": "¿Qué resolución elegir?",
+        "body": "Prueba la secuencia en 720p. Elige 1080p o 4K para obtener más detalle. Cada generación puede producir una toma distinta."
+      }
+    },
+    "watchWithSoundLabel": "Ver el video con sonido",
+    "benchmarkSource": {
+      "label": "Ficha de BytePlus",
+      "href": "https://ai.byteplus.com/ark/region%3Aap-southeast-1/model/detail?Id=dreamina-seedance-2-6"
+    },
+    "specsReviewedAt": "2026-12-18"
+  },
+  "prompting": {
+    "modelSlug": "seedance-2-6",
+    "section": {
+      "title": "¿Cómo escribir un prompt para Seedance 2.6?",
+      "intro": "Asigna una función a cada referencia y escribe los planos en el orden en que quieres que los vea el público. En cada corte, señala qué cambia y qué continúa, como un movimiento o una voz.",
+      "tip": "Para comparar dos tomas, mantén las mismas referencias y cambia una sola indicación, como la posición de la cámara.",
+      "guide": null,
+      "referencesTitle": "Construir un prompt de varios planos",
+      "showPromptLibrary": true
+    },
+    "tabs": [
+      {
+        "id": "tracking",
+        "label": "Seguimiento",
+        "title": "Fuera de plazo",
+        "description": "14 s · 16:9 · 720p · Audio activado. Indica dónde termina el travelling y qué sigue en movimiento.",
+        "copy": "Un plano secuencia nocturno de 14 segundos en 16:9. Filmar la última entrega de una repartidora en bicicleta con todos los honores de la ganadora de una clásica. Cuando la cámara se detiene, la historia pasa de quien pedalea bajo la lluvia a quienes trabajan dentro del restaurante.\n\nPasada la medianoche en el sur de Londres. Una hilera de arcos de ferrocarril de azulejo azul añil. Bajo el tercero, la puerta de servicio de un restaurante dibuja un rectángulo cálido. Una mujer joven y fibrosa con impermeable amarillo, casco negro abrochado, mochila de reparto cuadrada y pantalones oscuros. Pelo mojado pegado a la mandíbula. Bicicleta negra con radios plateados. Tiene esa concentración de quien está a punto de terminar el turno.\n\n0–3 s · Sola en cabeza\nEmpezar a toda velocidad. La cámara ya sigue a la ciclista de perfil de izquierda a derecha. Objetivo esférico de 30 mm a poca altura. Encuadrar ambas ruedas enteras y la parte superior del casco. Ella casi inmóvil en la composición, los azulejos corren hacia la izquierda. Se siente el esfuerzo en cada pedalada y la estela de agua que levanta el neumático trasero. Sobre el puente un tren golpea una junta cada dos vueltas de pedal.\n\n3–6 s · Primero el ruido\nSubir con suavidad hasta la altura de la cadera sin variar el paso. La ciclista se pone de pie para dar dos golpes de pedal. Un ritmo metálico crece delante de ella hasta parecer el estruendo de la grada de un estadio. Los ojos se levantan antes de que le cambie el gesto. El reflejo dorado de un charco entra por abajo. La cocina aún está desenfocada.\n\n6–9 s · La meta\nTerminar de frenar la cámara en el instante en que la rueda delantera rompe el reflejo. Fijar el encuadre en los ladrillos del tercer arco. Ella sigue hacia la derecha y el agua se abre en abanico. Pasar el foco de las gotas a seis cocineros de blanco en el umbral. Dos sujetan las mitades de una cinta de papel rojo ya partida por el centro. A la altura de los hombros de la ciclista las retiran hacia los lados, bien lejos de las ruedas. A ella se le escapa una carcajada de incredulidad. Sale del todo por la derecha.\n\n9–14 s · Devolver el aplauso\nLa cámara sigue fija. Un cocinero golpea una olla con una cuchara de madera, dos aporrean la puerta de metal y un pastelero levanta los brazos. Se oye el piñón libre y el freno fuera de campo. Un instante de vacío. La manga amarilla y el casco vuelven a pie por el margen derecho. Ella aplaude a la cocina. El más ruidoso de los cocineros se pone tímido y hace una reverencia con la cinta mojada en la mano.\n\nSostener el gesto hasta que pase el tren y solo quede la lluvia. Azul cobalto, amarillo, rojo y tungsteno en la puerta. Desenfoque natural de los radios. Sin cortes, cámara lenta, música, marcas ni rótulos.",
+        "language": "es",
+        "triggerLabel": "Detener un travelling"
+      },
+      {
+        "id": "downbeat",
+        "label": "Cámara fija",
+        "title": "Mamá, estoy trabajando.",
+        "description": "14 s · 9:16 · 720p · Diálogo en inglés. Con la cámara fija, usa gestos y silencios para marcar el ritmo.",
+        "copy": "Una comedia de ópera de 14 segundos en formato vertical 9:16. Una directora de orquesta puede mantener el Atlántico en un calderón. Cuando llama su madre, le toca contestar. Una sola cámara fija en trípode. Dar al espectador señales de que el tiempo sigue corriendo.\n\nUna terraza de piedra por encima de un espigón una mañana de invierno. Desde tierra, objetivo de 65 mm a la altura del pecho. Comprimir la distancia hasta un segundo dique más bajo. La directora pisa el tramo seco, un poco a la izquierda del centro, de tres cuartos hacia la derecha. Encuadrar desde los zapatos hasta la punta de la fina batuta blanca en lo alto del gesto. Poco más de sesenta años, rizos plateados que se escapan del recogido, nariz imperiosa, cuello blanco alto y faldones de frac escarlata que ondean hacia la izquierda. Agua verde botella y nubes densas. Una franja de sol recorta las gotas por la derecha.\n\n0–3,3 s · La anacrusa\nEmpieza aspirando a pleno pulmón. Batuta en la mano derecha. La palma izquierda reúne una sección de cuerda invisible. La marejada se eleva a la vez que las manos. Un breve asentimiento, un golpe de muñeca y el abanico de espuma salta por detrás de los hombros. El rumor está a punto de estallar.\n\n3,3–5,3 s · Sostener\nSuenan dos notas de un móvil corriente en el bolsillo. Frena en seco con la batuta horizontal a la altura del pecho. Suspender el agua justo ahí, cada gota a contraluz. Los faldones siguen agitados, un rizo cruza el ojo y un hilo de agua corre por la piedra. Desaparecen los graves del mar. Vuelve a sonar el móvil.\n\n5,3–10,5 s · Una hija cualquiera\nBrazo derecho inmóvil. Con la izquierda saca un teléfono negro y lo acerca al oído izquierdo. La ola suspendida ocupa el tercio superior. Escucha un instante. Levanta hacia el agua una mirada de disculpa como ante cien músicos profesionales. Una sola frase en inglés estadounidense natural, con los labios sincronizados y el pudor de una hija que ya ha tenido esta conversación cien veces. « Mom, I’m working. » Breve pausa tras « Mom ». El brazo empieza a cansarse.\n\n10,5–14 s · Soltar\nCon el teléfono aún al oído baja cinco centímetros la punta de la batuta. El agua se desploma detrás del dique con un estruendo inmenso. Protege el teléfono con la mejilla. En el último segundo salta un chorrito tardío. Sin mirar lo manda callar con un mínimo gesto de reproche. Cortar al volver a oír los faldones.\n\nContrastar el sonido de la tela con el del océano. El chorro final tiene su propio hipo. Sin voz al otro lado de la llamada, música, congelado global, cortes, movimiento de cámara ni subtítulos.",
+        "language": "es",
+        "triggerLabel": "Dar ritmo a un plano fijo"
+      },
+      {
+        "id": "two-frames",
+        "label": "Dos imágenes",
+        "title": "El primer verano",
+        "description": "16 s · 16:9 · 720p · Audio activado. Adjunta los fotogramas inicial y final y describe la transición.",
+        "copy": "Usar las dos fotos en 16:9 como primer y último fotograma de una historia de amor de 16 segundos. La primera es de hoy. La última, del verano en que se conocieron. Quien lleva la cámara ama a esta navegante desde hace más de cuarenta años. Nunca lo veremos. Está presente en la mirada de ella a un lado del objetivo y en una sola respuesta.\n\nMantener a la navegante a la derecha, una mano con anillo en la caña de madera oscura, el peto impermeable ocre, el jersey marino con finas rayas crudas y un aro pequeño en la oreja. El mástil un poco a la izquierda del centro. Un faro blanco al fondo y una esquina de vela roja remendada arriba a la izquierda. Objetivo normal a la altura del pecho, cámara en mano desde el banco de enfrente. El mástil se mueve con el barco, el faro permanece en el horizonte.\n\n0–4 s · Hoy\nPartir del rostro exacto de la mujer de pelo gris de la primera foto. Tiene setenta y dos años. Corrige el rumbo con la palma para recibir una ola, mira el remiendo de la vela y vuelve la vista a un lado del objetivo. Alza una ceja. Casi entre risas, en francés coloquial. « Tu me filmes encore ? » Dejar que termine la frase con la boca y la respiración. La cámara compensa un poco el balanceo.\n\n4–7 s · La respuesta\nUn instante de mar. Una voz mayor, tierna y algo ronca, junto a la cámara, responde en francés. « C’est la première fois. » Ella lo mira con incredulidad cariñosa y empieza a reír por la nariz. El pulgar acaricia la parte gastada de la madera. Suena cerca la tela al perder tensión. El viento levanta el borde suelto desde arriba a la izquierda hacia nosotros.\n\n7–9 s · La costura\nLa vela pasa a centímetros del objetivo. La pantalla entera, hasta las esquinas, se vuelve de un rojo translúcido. Se ve el parche con una costura oblicua que cruza el encuadre. Desaparecen el rostro, la mano, el cielo, la caña y el mar. Ocultar un único corte seco bajo esa cobertura completa. La risa cruza el corte sin cambiar el ritmo, igual que el golpe de una pequeña ola en el casco. La edad nunca cambia a la vista.\n\n9–13 s · El primer verano\nLa vela se tensa. La mujer adulta de la última fotografía ya es joven desde el primer fragmento visible. Rizos castaños al viento, la misma ceja alzada, el mismo brillo en el aro y la misma mano al timón. Continúa la risa que empezó antes de la vela. Un rizo se le pega a los labios. Lo aparta moviendo la cabeza sin soltar la caña. Misma luz, barco y color.\n\n13–16 s · Saberse mirada\nComprueba el rumbo y vuelve a mirar junto al objetivo. Un segundo de la timidez que da sentirse observada por alguien nuevo. Llegar a la composición y el gesto exactos de la segunda foto con la sonrisa aún viva. Un crujido de madera y viento en el micrófono. Conservar la sal, la lana y la piel. Sin fundidos, transición visible de edad, fecha, música ni texto.",
+        "language": "es",
+        "triggerLabel": "Conectar dos fotogramas clave"
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "tracking",
+        "body": "Si la cámara sigue al sujeto demasiado tiempo, dale un punto de parada visible en el entorno."
+      },
+      {
+        "tabId": "downbeat",
+        "body": "Indica cuánto dura la pausa antes de la frase para dirigir la interpretación sin mover la cámara."
+      },
+      {
+        "tabId": "two-frames",
+        "body": "Mantén la línea del horizonte a la misma altura e indica qué debe continuar durante la transición."
+      }
+    ],
+    "globalPrinciples": [
+      "Para una escena con diálogo, identifica a cada personaje y escribe su frase entre comillas.",
+      "Los tiempos del prompt orientan el ritmo. Ajusta la duración total en el generador.",
+      "Para conectar dos imágenes, elige un elemento que mantenga su posición en ambas."
+    ],
+    "engineWhy": [
+      "Describe el movimiento del sujeto y el de la cámara en frases separadas."
+    ],
+    "demo": {
+      "title": "Fuera de plazo",
+      "promptLabel": "Prompt para probar",
+      "prompt": "Un plano secuencia nocturno de 14 segundos en 16:9. Filmar la última entrega de una repartidora en bicicleta con todos los honores de la ganadora de una clásica. Cuando la cámara se detiene, la historia pasa de quien pedalea bajo la lluvia a quienes trabajan dentro del restaurante.\n\nPasada la medianoche en el sur de Londres. Una hilera de arcos de ferrocarril de azulejo azul añil. Bajo el tercero, la puerta de servicio de un restaurante dibuja un rectángulo cálido. Una mujer joven y fibrosa con impermeable amarillo, casco negro abrochado, mochila de reparto cuadrada y pantalones oscuros. Pelo mojado pegado a la mandíbula. Bicicleta negra con radios plateados. Tiene esa concentración de quien está a punto de terminar el turno.\n\n0–3 s · Sola en cabeza\nEmpezar a toda velocidad. La cámara ya sigue a la ciclista de perfil de izquierda a derecha. Objetivo esférico de 30 mm a poca altura. Encuadrar ambas ruedas enteras y la parte superior del casco. Ella casi inmóvil en la composición, los azulejos corren hacia la izquierda. Se siente el esfuerzo en cada pedalada y la estela de agua que levanta el neumático trasero. Sobre el puente un tren golpea una junta cada dos vueltas de pedal.\n\n3–6 s · Primero el ruido\nSubir con suavidad hasta la altura de la cadera sin variar el paso. La ciclista se pone de pie para dar dos golpes de pedal. Un ritmo metálico crece delante de ella hasta parecer el estruendo de la grada de un estadio. Los ojos se levantan antes de que le cambie el gesto. El reflejo dorado de un charco entra por abajo. La cocina aún está desenfocada.\n\n6–9 s · La meta\nTerminar de frenar la cámara en el instante en que la rueda delantera rompe el reflejo. Fijar el encuadre en los ladrillos del tercer arco. Ella sigue hacia la derecha y el agua se abre en abanico. Pasar el foco de las gotas a seis cocineros de blanco en el umbral. Dos sujetan las mitades de una cinta de papel rojo ya partida por el centro. A la altura de los hombros de la ciclista las retiran hacia los lados, bien lejos de las ruedas. A ella se le escapa una carcajada de incredulidad. Sale del todo por la derecha.\n\n9–14 s · Devolver el aplauso\nLa cámara sigue fija. Un cocinero golpea una olla con una cuchara de madera, dos aporrean la puerta de metal y un pastelero levanta los brazos. Se oye el piñón libre y el freno fuera de campo. Un instante de vacío. La manga amarilla y el casco vuelven a pie por el margen derecho. Ella aplaude a la cocina. El más ruidoso de los cocineros se pone tímido y hace una reverencia con la cinta mojada en la mano.\n\nSostener el gesto hasta que pase el tren y solo quede la lluvia. Azul cobalto, amarillo, rojo y tungsteno en la puerta. Desenfoque natural de los radios. Sin cortes, cámara lenta, música, marcas ni rótulos.",
+      "notes": [
+        "14 s · 16:9 · 720p · Audio activado. Indica dónde termina el travelling y qué sigue en movimiento.",
+        "Para acortar el travelling, elige un punto de parada más cercano."
+      ],
+      "summary": {
+        "subject": "Un sujeto en movimiento",
+        "action": "Seguir avanzando al detenerse la cámara",
+        "camera": "Travelling lateral seguido de cámara fija",
+        "style": "Contraste de colores cálidos y fríos",
+        "output": "14 s · 16:9 · 720p"
+      },
+      "presentationOverrides": {
+        "modeLabel": "De texto a video",
+        "outputLabel": "14 s · 16:9 · 720p",
+        "duration": "14 s",
+        "aspectRatio": "16:9",
+        "audioChipMode": "supported",
+        "audioChipLabel": null,
+        "altContext": "Prompt de Seedance 2.6 para dirigir un travelling y elegir dónde se detiene."
+      }
+    },
+    "imageExamples": null,
+    "recipe": {
+      "label": "Una plantilla de prompt para adaptar",
+      "excerpt": "Plano general de [sujeto] que intenta [objetivo]. La cámara sigue [movimiento]. Corta cuando [gesto]. Primer plano de [reacción]. Mantén [sonido] después del corte.",
+      "note": "Sustituye el texto entre corchetes. Si añades una referencia, explica en la primera frase qué debe guiar.",
+      "factors": [
+        {
+          "icon": "framing",
+          "title": "Dale un objetivo al personaje",
+          "body": "Describe qué intenta hacer. En un anuncio, muestra cómo le ayuda el producto a conseguirlo."
+        },
+        {
+          "icon": "motion",
+          "title": "Elige el momento del corte",
+          "body": "Describe el gesto que empieza en un plano y especifica cómo termina en el siguiente."
+        },
+        {
+          "icon": "sound",
+          "title": "Conecta los planos con el sonido",
+          "body": "Indica qué sonido continúa después del corte. Sitúa la frase cuando se vea la reacción del personaje."
+        }
+      ]
+    },
+    "reviewedFilm": {
+      "title": "La ahogada",
+      "prompt": "A 30-second live-action medieval epic. A king enters a tournament expecting a public victory. He is about to meet the one person he thought could never tell the truth about him. Use Image 1 for the king in wine red, with a thin gold circlet fitted over his steel helmet. Image 2 is his adult sister in blackened armor. Her face is a secret until the joust is over. Keep her visor closed throughout the charge. Image 3 gives the arena its scale and materials. A mountain fortress looks down over a city of tents, steep timber galleries crowded to the rafters and one enormous crimson royal canopy. Thousands of spectators have come to see their king win. Let the geography and the actors determine the shots.\n\nFrom the black knight's world of breath and iron, a tiny gold ring seems to come straight at us. It's the crown above the king's eyes. Two horses thunder toward each other on separate sides of the rail, the king on a chestnut and the black knight on a grey. The crowd rises in a wave that travels the length of the stands with the horses. Drums thunder under the tiers. Pennants snap. A page standing on tiptoe strains to see between two soldiers. The king looks almost bored with how easy this is going to be.\n\nAt the pass his pale wooden lance bursts against her shield as her own lance takes him squarely out of the saddle. Stretch the collision into exquisite slow motion. Sunlit wood peels into pale fibers like a flower opening. For one instant the crowd sounds far away, as if heard underwater. A single trapped bubble of air. The arena itself stays blindingly dry.\n\nThe gold circlet comes loose and rings against the salt. The drums stop. Thousands of people go still in the middle of a cheer. A banner rope knocks softly against a mast. Let that sound carry us past the chaos. The horses are clear. The king is bareheaded on his knees. Black boots stop beside his crown. His opponent stands there with her helmet under her arm, a streak of white in her dark hair. She looks at him with the exhausted familiarity of someone who grew up in the same room. “Yield, brother.”\n\nHis hand stops just short of the gold. He recognizes her. Almost under his breath, “I watched you drown.” Give her time to remember the boy she loved before he became this man. Very gently, “You taught me to swim.” Behind her the royal banner sinks. One snap of cloth.\n\nMake the silence between them as powerful as the charge. Worn practical armor and cloth, hard reflected daylight, restrained adult performances. Three lines of natural English only, clear and intimate. No visual flashback, supernatural imagery, blood, harmed animals, titles or subtitles.",
+      "metadataLabel": "30 s · 720p · 3 imágenes de referencia · Audio en inglés",
+      "recipe": {
+        "label": "Una estructura para adaptar",
+        "excerpt": "Las imágenes 1 y 2 definen a [A] y [B]. La imagen 3 sitúa la escena en [lugar]. Empieza desde el punto de vista de [A]. Pasa al plano general cuando [movimiento]. En [impacto], ralentiza [gesto] y amortigua [ruido]. Deja una pausa antes de la respuesta de [B].",
+        "note": "Identifica a quien habla antes de cada frase. Deja las indicaciones de interpretación fuera de las comillas.",
+        "factors": [
+          {
+            "icon": "framing",
+            "title": "Decide qué vas a ocultar",
+            "body": "Indica a través de qué ojos vemos la escena. Si preparas una revelación, especifica qué rostro debe quedar oculto y hasta cuándo."
+          },
+          {
+            "icon": "subject",
+            "title": "Da una función a cada referencia",
+            "body": "Numera los retratos y el entorno en el orden en que los subes. Para el plano general, indica quién llega por cada lado y qué separa sus trayectorias."
+          },
+          {
+            "icon": "motion",
+            "title": "Construye la cámara lenta a partir de un gesto",
+            "body": "Define el gesto que se ralentiza, el detalle que seguimos y el ruido que se aleja. Elige un sonido breve y seco para volver al tiempo real."
+          },
+          {
+            "icon": "sound",
+            "title": "Deja espacio para la respuesta",
+            "body": "Asigna cada frase a un personaje. Entre dos intervenciones, pide una mirada o una vacilación a quien escucha. Incluye la pausa en el prompt."
+          }
+        ]
+      }
+    }
+  },
+  "examples": {
+    "modelSlug": "seedance-2-6",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Galería de Seedance",
+      "intro": "Abre un ejemplo para consultar el prompt, la duración y la resolución. Comprueba qué versión de Seedance se utilizó antes de reutilizar los ajustes.",
+      "defaultCtaLabel": "Ver ejemplos de Seedance",
+      "recreateLabel": null
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "Todos"
+      },
+      {
+        "id": "action",
+        "label": "Acción"
+      },
+      {
+        "id": "cinematic",
+        "label": "Cine"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "opening",
+        "icon": "image",
+        "title": "Punto de partida",
+        "body": "Identifica la función del texto, las imágenes o el video original."
+      },
+      {
+        "id": "movement",
+        "icon": "zap",
+        "title": "Cámara",
+        "body": "Busca las indicaciones que definen el ángulo, el movimiento y los cambios de plano."
+      },
+      {
+        "id": "contact",
+        "icon": "sparkles",
+        "title": "Continuidad",
+        "body": "Comprueba qué detalles deben mantenerse después de un corte."
+      },
+      {
+        "id": "sound",
+        "icon": "audio",
+        "title": "Sonido",
+        "body": "Asocia cada sonido o frase con un gesto o una pausa."
+      },
+      {
+        "id": "ending",
+        "icon": "maximize",
+        "title": "Última imagen",
+        "body": "Prepara el encuadre final si quieres extender el video."
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "gallery": {
+        "navLabel": "Familia Seedance",
+        "title": "Videos y prompts de Seedance",
+        "intro": "Abre un ejemplo para consultar el prompt, la duración y la resolución. Comprueba qué versión de Seedance se utilizó antes de reutilizar los ajustes.",
+        "linkLabel": "Explorar videos y prompts de Seedance"
+      },
+      "provenance": "Esta galería reúne varias versiones de Seedance. Cada video indica con qué modelo se generó.",
+      "panels": []
+    }
+  },
+  "custom": {
+    "faqTitle": "Preguntas sobre Seedance 2.6",
+    "boundaries": [
+      "Los tiempos del prompt orientan el ritmo. Ajusta la duración total en el generador.",
+      "Para conectar dos imágenes, elige un elemento que mantenga su posición en ambas."
+    ],
+    "troubleshootingItems": [
+      "Si cambia el aspecto del sujeto, simplifica las referencias e indica los detalles que deben mantenerse en todos los planos.",
+      "Si cuesta seguir la acción, usa una cámara fija o reduce los movimientos simultáneos."
+    ]
+  }
+}

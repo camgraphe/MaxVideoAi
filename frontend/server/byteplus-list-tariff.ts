@@ -1,4 +1,5 @@
 import { quoteNewSeedreamListCost, type SeedreamListModel } from '@/lib/image/seedream-pricing';
+import type { BytePlusSeedancePricingProfileKey } from '@/server/video-providers/byteplus-modelark-profiles';
 
 /** Public ModelArk list prices. Account discounts and invoices have separate provenance. */
 export const BYTEPLUS_MODELARK_LIST_PRICE_SOURCE = {
@@ -17,8 +18,13 @@ export const BYTEPLUS_SEEDANCE_25_4K_LIST_PRICE_SOURCE = {
   checkedAt: '2026-11-17', currency: 'USD',
 } as const;
 
+export const BYTEPLUS_SEEDANCE_26_LIST_PRICE_SOURCE = {
+  url: 'https://docs.byteplus.com/en/docs/modelark/model-pricing?redirect=1',
+  checkedAt: '2026-12-18', currency: 'USD',
+} as const;
+
 type VideoRate = Readonly<{ noVideoInput: number; videoInput: number }>;
-type VideoProfile = 'seedance15' | 'standard' | 'fast' | 'mini' | 'seedance25' | 'seedance25Flash';
+type VideoProfile = BytePlusSeedancePricingProfileKey;
 
 const LIMITED_CAMPAIGN = {
   startsAt: '2026-08-07T06:00:00.000Z',
@@ -51,7 +57,23 @@ const VIDEO_RATES_USD_PER_1K_TOKENS: Readonly<Record<Exclude<VideoProfile, 'seed
     '720p': { noVideoInput: 0.0107, videoInput: 0.0064 },
     '1080p': { noVideoInput: 0.0117, videoInput: 0.007 },
   },
+  seedance26: {
+    '720p': { noVideoInput: 0.0117, videoInput: 0.007 },
+    '1080p': { noVideoInput: 0.0128, videoInput: 0.0077 },
+    '4k': { noVideoInput: 0.0052, videoInput: 0.0032 },
+  },
+  seedance26Flash: {
+    '720p': { noVideoInput: 0.0047, videoInput: 0.0028 },
+    '1080p': { noVideoInput: 0.0042, videoInput: 0.0025 },
+  },
 };
+
+function videoListSource(profile: VideoProfile, resolution: string) {
+  if (profile === 'seedance26' || profile === 'seedance26Flash') return BYTEPLUS_SEEDANCE_26_LIST_PRICE_SOURCE;
+  if (profile === 'seedance25' && resolution.toLowerCase() === '4k') return BYTEPLUS_SEEDANCE_25_4K_LIST_PRICE_SOURCE;
+  if (profile === 'seedance25Flash') return BYTEPLUS_SEEDANCE_25_FLASH_LIST_PRICE_SOURCE;
+  return BYTEPLUS_MODELARK_LIST_PRICE_SOURCE;
+}
 
 export function getBytePlusVideoListRate(input: {
   profile: VideoProfile;
@@ -83,7 +105,7 @@ export function getBytePlusVideoListRate(input: {
     unitPriceUsdPer1kTokens,
     unit: 'USD / 1,000 tokens' as const,
     status: 'published_list' as const,
-    source: input.profile === 'seedance25' && input.resolution.toLowerCase() === '4k' ? BYTEPLUS_SEEDANCE_25_4K_LIST_PRICE_SOURCE : input.profile === 'seedance25Flash' ? BYTEPLUS_SEEDANCE_25_FLASH_LIST_PRICE_SOURCE : BYTEPLUS_MODELARK_LIST_PRICE_SOURCE,
+    source: videoListSource(input.profile, input.resolution),
     promotion: promotionFactor === null ? null : {
       unitPriceUsdPer1kTokens: Number((unitPriceUsdPer1kTokens * promotionFactor).toFixed(9)),
       ...LIMITED_CAMPAIGN,

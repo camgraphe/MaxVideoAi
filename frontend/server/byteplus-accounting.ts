@@ -1,4 +1,6 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { seedanceInputTariffMinimum } from '@/lib/seedance-input-tariff';
+import { seedance26IncludedInputSeconds } from '@/lib/seedance-26-input-estimate';
+import { isSeedance25Or26EngineId, isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import {
   BYTEPLUS_MODELARK_PROVIDER,
   BytePlusModelArkError,
@@ -7,7 +9,7 @@ import {
 } from '@/server/video-providers/byteplus-modelark';
 import { isRecord } from './byteplus-record-utils';
 import type { BytePlusPendingJob } from './byteplus-poll-types';
-import { BYTEPLUS_MODELARK_LIST_PRICE_SOURCE, BYTEPLUS_SEEDANCE_25_FLASH_LIST_PRICE_SOURCE, BYTEPLUS_SEEDANCE_25_4K_LIST_PRICE_SOURCE, getBytePlusVideoListRate } from './byteplus-list-tariff';
+import { getBytePlusVideoListRate } from './byteplus-list-tariff';
 import { seedanceOutputDimensions } from '@/lib/seedance-output-dimensions';
 import { quoteSeedance25LasListCost, BYTEPLUS_LAS_LIST_PRICE_SOURCE } from './byteplus-las-tariff';
 
@@ -18,6 +20,7 @@ export function estimateBytePlusOutputTokens(input: {
   const profile = requireBytePlusSeedanceProfile(input.engineId);
   const aspectRatio = input.aspectRatio ?? profile.defaultAspectRatio;
   if (!Number.isFinite(input.durationSec) || input.durationSec <= 0
+    || (isSeedance26EngineId(profile.engineId) && !profile.durationOptions.includes(input.durationSec))
     || !profile.resolutions.includes(input.resolution as never)
     || !profile.aspectRatios.includes(aspectRatio as never)) return null;
   const dimensions = seedanceOutputDimensions(input.engineId, input.resolution, aspectRatio);
@@ -28,8 +31,8 @@ export function estimateBytePlusOutputTokens(input: {
 
 /** Formula inferred from all 531 rows of the published minimum tables (2026-10-01),
  * also checked against all 108 Seedance 2.5 4K rows on 2026-11-17 (dated fixtures).
- * Matches their integer token floor across every published duration/raster/ratio;
- * do not extrapolate outside those domains. Provider usage overrides the estimate.
+ * The provisional 2.6 floor is isolated from those published tables.
+ * Actual provider usage overrides estimates.
  */
 export function estimateBytePlusBillableTokens(input: Parameters<typeof estimateBytePlusOutputTokens>[0] & {
   billingInputType: 'no_video_input' | 'video_input'; inputVideoDurationSec?: number;
@@ -37,19 +40,21 @@ export function estimateBytePlusBillableTokens(input: Parameters<typeof estimate
   const output = estimateBytePlusOutputTokens(input);
   if (!output) return null;
   if (input.billingInputType === 'no_video_input') return { ...output, minimumTokens: 0, inputVideoDurationSec: 0 };
-  const maximumOutput = isSeedance25EngineId(input.engineId) ? 30 : 15;
+  const maximumOutput = isSeedance25Or26EngineId(input.engineId) ? 30 : 15;
   if (!isBytePlusInputVideoPricingModel(input.engineId) || !Number.isInteger(input.durationSec)
     || input.durationSec < 4 || input.durationSec > maximumOutput
     || !Number.isFinite(input.inputVideoDurationSec) || !input.inputVideoDurationSec
-    || input.inputVideoDurationSec < 0 || input.inputVideoDurationSec > maximumOutput) return null;
+    || input.inputVideoDurationSec < seedanceInputTariffMinimum(input.engineId) || input.inputVideoDurationSec > maximumOutput) return null;
   const tokensPerSecond = output.tokenCount / input.durationSec;
-  const minimumTokens = Math.round((input.durationSec + Math.ceil(input.durationSec * 2 / 3)) * tokensPerSecond);
+  const included = isSeedance26EngineId(input.engineId)
+    ? seedance26IncludedInputSeconds(input.durationSec) : Math.ceil(input.durationSec * 2 / 3);
+  const minimumTokens = Math.round((input.durationSec + included) * tokensPerSecond);
   return { ...output, inputVideoDurationSec: input.inputVideoDurationSec, minimumTokens,
     tokenCount: Math.max(minimumTokens, (input.durationSec + input.inputVideoDurationSec) * tokensPerSecond) };
 }
 
 export function isBytePlusInputVideoPricingModel(engineId: string) {
-  return ['seedance-2-0', 'seedance-2-0-mini', 'seedance-2-0-fast', 'seedance-2-5', 'seedance-2-5-flash'].includes(engineId);
+  return isSeedance26EngineId(engineId) || ['seedance-2-0', 'seedance-2-0-mini', 'seedance-2-0-fast', 'seedance-2-5', 'seedance-2-5-flash'].includes(engineId);
 }
 
 /** Accept only server-resolved media records, never client-declared durations. */
@@ -58,11 +63,14 @@ export function bytePlusInputVideoDurationSec(engineId: string, references: read
 }[]) {
   if (!isBytePlusInputVideoPricingModel(engineId)) throw new Error('Unsupported BytePlus input-video model');
   const videos = references.filter(reference => reference.kind === 'video');
-  const maximum = isSeedance25EngineId(engineId) ? 30 : 15;
+  const maximum = isSeedance25Or26EngineId(engineId) ? 30 : 15;
   let seconds = 0;
   for (const reference of videos) {
     if (typeof reference.durationSec !== 'number' || !Number.isFinite(reference.durationSec) || reference.durationSec <= 0) {
       throw new Error('Verified input-video duration is required for BytePlus pricing.');
+    }
+    if (isSeedance26EngineId(engineId) && reference.durationSec < 2) {
+      throw new Error('Each Seedance 2.6 video input must be at least two seconds long.');
     }
     seconds += reference.durationSec;
   }
@@ -78,6 +86,20 @@ export function expectedBytePlusTokens(
   const core = isRecord(settings.core) ? settings.core : {};
   const requestedResolution = typeof core.resolution === 'string' ? core.resolution : null;
   const requestedAspectRatio = typeof core.aspectRatio === 'string' ? core.aspectRatio : null;
+  if (isSeedance26EngineId(profile.engineId)) {
+    const { byteplusBillingInputType } = getBytePlusAccounting({ ...job, has_audio: false });
+    const output = estimateBytePlusBillableTokens({
+      engineId: profile.engineId, durationSec: job.duration_sec,
+      billingInputType: byteplusBillingInputType === 'video_input' ? 'video_input' : 'no_video_input',
+      inputVideoDurationSec: typeof settings.byteplusInputVideoDurationSec === 'number'
+        ? settings.byteplusInputVideoDurationSec : undefined,
+      resolution: requestedResolution ?? profile.defaultResolution, aspectRatio: requestedAspectRatio,
+    });
+    if (output) return output.tokenCount;
+    throw new BytePlusModelArkError('Unsupported Seedance 2.6 accounting settings.', {
+      status: 400, code: 'BYTEPLUS_ACCOUNTING_DIMENSIONS_MISSING',
+    });
+  }
   const resolution = profile.resolutions.includes(requestedResolution as never)
     ? requestedResolution!
     : profile.resolutions.includes('720p')
@@ -245,11 +267,18 @@ export function buildBytePlusListCostBreakdown(input: {
     billingInputType: accounting.byteplusBillingInputType as 'video_input' | 'no_video_input',
     inputVideoDurationSec: typeof settings.byteplusInputVideoDurationSec === 'number'
       ? settings.byteplusInputVideoDurationSec : undefined });
-  const reportedTokens = usage?.totalTokens ?? usage?.completionTokens;
+  // 2.6's documented billing counter is usage.completion_tokens. Keep the raw total separately.
+  const seedance26 = isSeedance26EngineId(job.engine_id);
+  const reportedTokens = seedance26
+    ? usage?.completionTokens ?? usage?.totalTokens
+    : usage?.totalTokens ?? usage?.completionTokens;
   const totalTokens = reportedTokens ?? estimate?.tokenCount ?? null;
-  const unitPriceUsdPer1kTokens = getBytePlusUnitPriceUsdPer1kTokens(
-    job.engine_id, accounting.byteplusBillingInputType, input.resolution, accounting.generateAudio,
-  );
+  const { unitPriceUsdPer1kTokens, source } = getBytePlusVideoListRate({
+    profile: requireBytePlusSeedanceProfile(job.engine_id).pricingProfileKey,
+    resolution: input.resolution,
+    billingInputType: accounting.byteplusBillingInputType === 'video_input' ? 'video_input' : 'no_video_input',
+    generateAudio: accounting.generateAudio,
+  });
   const providerCostUsd = totalTokens == null ? null : Number(((totalTokens * unitPriceUsdPer1kTokens) / 1000).toFixed(6));
   return {
     provider: BYTEPLUS_MODELARK_PROVIDER,
@@ -257,7 +286,7 @@ export function buildBytePlusListCostBreakdown(input: {
     provider_cost_status: reportedTokens != null ? 'list_estimate_from_provider_usage'
       : totalTokens == null ? 'list_estimate_unavailable' : 'list_estimate_from_dimensions',
     provider_cost_unavailable_reason: totalTokens == null ? 'input_video_duration_unavailable' : null,
-    provider_list_rate_source: (job.engine_id === 'seedance-2-5-flash' ? BYTEPLUS_SEEDANCE_25_FLASH_LIST_PRICE_SOURCE : job.engine_id === 'seedance-2-5' && input.resolution === '4k' ? BYTEPLUS_SEEDANCE_25_4K_LIST_PRICE_SOURCE : BYTEPLUS_MODELARK_LIST_PRICE_SOURCE).url,
+    provider_list_rate_source: source.url,
     model: input.model,
     mode: accounting.mode,
     input_type: accounting.inputType,
@@ -272,7 +301,7 @@ export function buildBytePlusListCostBreakdown(input: {
     aspect_ratio: input.aspectRatio,
     duration_sec: job.duration_sec,
     provider_tokens: totalTokens,
-    total_tokens: totalTokens,
+    total_tokens: seedance26 ? usage?.totalTokens ?? totalTokens : totalTokens,
     completion_tokens: usage?.completionTokens ?? null,
     unit_price_usd_per_1k_tokens: unitPriceUsdPer1kTokens,
     provider_cost_usd_list: providerCostUsd,

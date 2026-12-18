@@ -1,4 +1,4 @@
-import { isSeedance25EngineId, seedanceModelArkReferenceLimits } from './seedance-model-variants';
+import { isSeedance25EngineId, isSeedance26EngineId, seedanceModelArkReferenceLimits } from './seedance-model-variants';
 import type { EngineCaps, EngineInputField } from '@/types/engines';
 import { isUnifiedSeedanceEngineId } from './seedance-workflow';
 
@@ -6,7 +6,7 @@ export const SEEDANCE_MODELARK_IMAGE_FORMATS = ['jpg', 'jpeg', 'png', 'webp', 'b
 
 /** Authored creative fields shared by the current ModelArk Seedance models. */
 export function withSeedanceModelArkOptions(engine: EngineCaps): EngineCaps {
-  if (!isUnifiedSeedanceEngineId(engine.id) || !engine.inputSchema) return engine;
+  if (!isUnifiedSeedanceEngineId(engine.id) || isSeedance26EngineId(engine.id) || !engine.inputSchema) return engine;
   const series25 = isSeedance25EngineId(engine.id);
   const { image: images, video: videos, audio: audios } = seedanceModelArkReferenceLimits(engine.id);
   const adaptField = (field: EngineInputField): EngineInputField => {
@@ -59,7 +59,7 @@ export function getSeedanceAutomaticPricingNote(input: {
   engineId: string; mode: string; durationOption?: number | string | null; aspectRatio?: string | null;
   locale: string; inheritsSourceVideo?: boolean;
 }): string | null {
-  if (!isUnifiedSeedanceEngineId(input.engineId) || input.inheritsSourceVideo) return null;
+  if (!isUnifiedSeedanceEngineId(input.engineId) || isSeedance26EngineId(input.engineId) || input.inheritsSourceVideo) return null;
   const max = isSeedance25EngineId(input.engineId) ? 30 : 15;
   const automaticDuration = input.durationOption === 'auto';
   const automaticFormat = input.aspectRatio === 'auto' && ['t2v','ref2v'].includes(input.mode);

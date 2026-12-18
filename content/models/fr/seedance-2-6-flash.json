@@ -1,0 +1,808 @@
+{
+  "marketingName": "Seedance 2.6 Flash",
+  "versionLabel": "2.6 Flash",
+  "seo": {
+    "title": "Seedance 2.6 Flash | Vidéo verticale IA en 1080p | MaxVideoAI",
+    "description": "Créez, modifiez ou prolongez une vidéo verticale avec Seedance 2.6 Flash. Testez deux débuts en 9:16 et comparez les prix en 720p et 1080p."
+  },
+  "overview": "Créez une vidéo verticale en 720p ou 1080p avec Seedance 2.6 Flash. Décalez l’ouverture du parapluie de 0,8 à 2,8 secondes, puis prolongez le plan pour voir vers qui se tourne la photographe.",
+  "hero": {
+    "title": "Seedance 2.6 Flash",
+    "intro": "Créez une vidéo verticale en 720p ou 1080p avec Seedance 2.6 Flash. Décalez l’ouverture du parapluie de 0,8 à 2,8 secondes, puis prolongez le plan pour voir vers qui se tourne la photographe.",
+    "badge": "720p / 1080p · 4–30 s",
+    "ctaPrimary": {
+      "label": "Créer avec Flash",
+      "href": "/app?engine=seedance-2-6-flash"
+    },
+    "secondaryLinks": [
+      {
+        "label": "Voir les exemples Seedance",
+        "href": "/fr/galerie/seedance"
+      },
+      {
+        "label": "Voir les six modes",
+        "href": "#capabilities"
+      }
+    ]
+  },
+  "technicalOverviewTitle": "Réglages",
+  "technicalOverview": [
+    {
+      "label": "Durée du plan",
+      "body": "4 à 30 secondes"
+    },
+    {
+      "label": "Résolution",
+      "body": "720p ou 1080p"
+    },
+    {
+      "label": "Cadence",
+      "body": "24 images/s"
+    },
+    {
+      "label": "Format",
+      "body": "MP4 · 16:9 ou 9:16"
+    },
+    {
+      "label": "Point de départ",
+      "body": "Texte, image de départ, première et dernière images, références visuelles ou sonores, vidéo à modifier ou à prolonger."
+    },
+    {
+      "label": "Son",
+      "body": "Audio natif"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Comment accéder à Seedance 2.6 Flash ?",
+      "a": "Connectez-vous à MaxVideoAI et sélectionnez Seedance 2.6 Flash dans Créer. Saisissez votre prompt, choisissez la durée et la résolution, puis vérifiez le prix avant de lancer la génération."
+    },
+    {
+      "q": "Quand choisir Seedance 2.6 Flash ?",
+      "a": "Essayez Seedance 2.6 Flash pour comparer des débuts de plan en 720p ou 1080p. Au bout d’une seconde, voit-on encore les mariés ou déjà le parapluie jaune ? À vous de choisir le moment de la surprise."
+    },
+    {
+      "q": "Comment comparer Seedance 2.6 Flash et Seedance 2.6 standard ?",
+      "a": "Essayez le premier prompt du mariage sur les deux modèles en 1080p, en 9:16 et sur dix secondes. Comparez le déclic, le contour de la toile et le talon rouge. Vérifiez les deux devis avant chaque prise."
+    },
+    {
+      "q": "Quelle différence entre Seedance 2.6 Flash et Seedance 2.5 Flash ?",
+      "a": "Seedance 2.6 Flash propose le 1080p en plus du 720p. Seedance 2.5 Flash va jusqu’au 720p. Si vous reprenez un projet, vérifiez son modèle et ses réglages d’origine avant de changer de version."
+    },
+    {
+      "q": "Peut-on utiliser une photo comme première image ?",
+      "a": "Oui. Importez la photo et décrivez le mouvement du sujet. Si le plan doit se terminer sur un cadrage particulier, ajoutez aussi une image de fin."
+    },
+    {
+      "q": "Quels réglages choisir pour une vidéo verticale ?",
+      "a": "Choisissez le format 9:16 et gardez l’action principale près du centre. Flash génère des plans de 4 à 30 secondes à 24 images par seconde au format MP4. Pour une vidéo horizontale, choisissez 16:9."
+    },
+    {
+      "q": "Comment juger le début du plan sans le son ?",
+      "a": "Désactivez la génération audio pour créer une version muette ou coupez le son à la lecture pour évaluer la même prise. Pour ajouter un signal sonore, activez l’audio natif et décrivez le bruit souhaité."
+    },
+    {
+      "q": "Comment comparer deux débuts de vidéo en 9:16 ?",
+      "a": "Gardez la même image de départ, la même durée, la même résolution et le même réglage audio. Changez seulement le premier geste dans le prompt. Regardez les deux prises sans le son, puis écoutez le signal qui accompagne le mouvement."
+    },
+    {
+      "q": "Combien coûtent deux variantes en 1080p ?",
+      "a": "Vérifiez le prix de chaque plan en 1080p dans Créer. Chaque génération a son propre prix. Additionnez les deux montants pour prévoir le budget des deux variantes."
+    },
+    {
+      "q": "Comment donner une autre fin à un clip vertical avec Seedance 2.6 Flash ?",
+      "a": "Choisissez Prolonger pour repartir du dernier geste. Dans le film du mariage, le talon se pose, puis la photographe se retourne. Si vous voulez seulement changer la lumière sur le parapluie, choisissez Modifier. Joignez le plan source pour obtenir le prix."
+    }
+  ],
+  "decision": {
+    "modelSlug": "seedance-2-6-flash",
+    "hero": {
+      "eyebrow": "BYTEDANCE · 720p / 1080p · 4–30 s",
+      "title": "Seedance 2.6 Flash",
+      "subtitle": "Deux secondes changent le sens du plan.",
+      "subtitleHighlights": [
+        "Deux secondes changent le sens du plan."
+      ],
+      "paragraph": "Réalisez une comédie de mariage en dix secondes et en 9:16. Décalez le premier geste de deux secondes, puis consultez le devis en 720p ou 1080p.",
+      "primaryCta": {
+        "label": "Créer avec Flash",
+        "href": "/app?engine=seedance-2-6-flash"
+      },
+      "secondaryCta": {
+        "label": "Voir les exemples Seedance",
+        "href": "/fr/galerie/seedance"
+      },
+      "quickLinks": [
+        {
+          "label": "Voir les prompts",
+          "href": "#prompting"
+        },
+        {
+          "label": "Voir les réglages",
+          "href": "#specs"
+        },
+        {
+          "label": "Voir les six modes",
+          "href": "#capabilities"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Deux débuts pour une vidéo verticale",
+      "description": "Réalisez une comédie de mariage en dix secondes et en 9:16. Décalez le premier geste de deux secondes, puis consultez le devis en 720p ou 1080p.",
+      "renderLabel": "Voir l’exemple",
+      "badges": [
+        "720p / 1080p",
+        "4–30 s"
+      ],
+      "altContext": "Seedance 2.6 Flash · Deux débuts pour une vidéo verticale"
+    },
+    "features": [
+      {
+        "title": "De 4 à 30 secondes",
+        "body": "Choisissez un plan court pour tester l’ouverture ou laissez le temps au sujet de se dévoiler.",
+        "tone": "duration"
+      },
+      {
+        "title": "720p ou 1080p",
+        "body": "Gardez la même résolution pour comparer les premières images à la même taille.",
+        "tone": "quality"
+      },
+      {
+        "title": "Animer une photo",
+        "body": "Réutilisez l’image de départ à chaque essai pour garder le même cadre.",
+        "tone": "reference"
+      },
+      {
+        "title": "Un signal sonore",
+        "body": "Décrivez un son bref et distinct au moment où le sujet bouge.",
+        "tone": "audio"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Comparer deux ouvertures",
+        "body": "Essayez une ouverture à 0,8 s puis à 2,8 s. Dans les deux prises, les chaussures restent visibles et le baiser reste caché.",
+        "cta": {
+          "label": "Voir les prompts",
+          "href": "#prompting"
+        }
+      },
+      {
+        "title": "Un plan à retoucher ?",
+        "body": "Importez la scène du mariage et animez les ombres sur la toile. Gardez le reste du plan intact.",
+        "cta": {
+          "label": "Modifier une vidéo",
+          "href": "#capability-modify"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Reprendre la même première image",
+        "body": "Cadrez les deux paires de chaussures, le parapluie fermé et quelques téléphones au premier plan."
+      },
+      {
+        "title": "Essayer les deux rythmes",
+        "body": "Conservez l’image de départ, la durée et la résolution. Changez la phrase sur le moment où le parapluie s’ouvre."
+      },
+      {
+        "title": "Comparer les dernières images",
+        "body": "Vérifiez que la toile forme toujours un cercle. Pour un cadrage final précis, ajoutez une dernière image du parapluie ouvert."
+      }
+    ],
+    "pricingCopy": {
+      "title": "Combien coûte votre plan ?",
+      "subtitle": "Choisissez la durée et la résolution dans Créer pour connaître le prix avant de lancer la génération.",
+      "footnote": "Chaque variante correspond à une nouvelle génération. Vérifiez le prix après chaque changement de réglage.",
+      "ctaLabel": "Voir tous les tarifs",
+      "ctaHref": "/fr/tarifs#seedance-2-6-flash-pricing"
+    },
+    "meta": {
+      "title": "Seedance 2.6 Flash | Vidéo verticale IA en 1080p | MaxVideoAI",
+      "description": "Créez, modifiez ou prolongez une vidéo verticale avec Seedance 2.6 Flash. Testez deux débuts en 9:16 et comparez les prix en 720p et 1080p."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "seedance-2-6-flash",
+    "variant": "video",
+    "heroAssetId": null,
+    "titleLines": [
+      "Seedance 2.6",
+      "Flash"
+    ],
+    "subtitle": "Deux secondes changent le sens du plan.",
+    "primaryLabel": "Créer avec Flash",
+    "byline": "ByteDance · Vidéo IA",
+    "overviewLabel": "Aperçu",
+    "detailsLabel": "Réglages",
+    "promptingLabel": "Prompts",
+    "intro": "Créez une vidéo verticale en 720p ou 1080p avec Seedance 2.6 Flash. Décalez l’ouverture du parapluie de 0,8 à 2,8 secondes, puis prolongez le plan pour voir vers qui se tourne la photographe.",
+    "caption": "Deux débuts pour une vidéo verticale",
+    "proofLabel": "Préparation du plan",
+    "examplesLabel": "Modes de création",
+    "pricingLabel": "Tarifs",
+    "facts": [
+      {
+        "label": "Durée du plan",
+        "value": "4–30 s"
+      },
+      {
+        "label": "Résolution",
+        "value": "720p / 1080p"
+      },
+      {
+        "label": "Cadence",
+        "value": "24 images/s"
+      },
+      {
+        "label": "Format",
+        "value": "MP4 · 16:9 / 9:16"
+      }
+    ],
+    "providerCapabilities": {
+      "title": "Testez deux ouvertures à cadrage identique",
+      "intro": "Créez un début de scène, puis décalez un seul geste. Comparez les deux versions sans le son pour voir laquelle se comprend en premier.",
+      "items": [
+        {
+          "title": "Texte ou images",
+          "body": "Décrivez la trajectoire du sujet. Si vous avez une image de départ, importez-la comme première image. Une seconde image peut guider le cadrage final."
+        },
+        {
+          "title": "Vidéo existante",
+          "body": "Pour un nouveau plan, donnez à chaque référence un rôle précis. Pour retoucher une prise, indiquez ce qui doit rester intact. Pour la prolonger, décrivez le premier geste après la coupe."
+        }
+      ],
+      "source": {
+        "label": "BytePlus · Fiche du modèle · Seedance 2.6 Flash",
+        "href": "https://ai.byteplus.com/ark/region%3Aap-southeast-1/model/detail?Id=dreamina-seedance-2-6-flash"
+      }
+    },
+    "promptAssistant": {
+      "title": "Écrire une troisième ouverture avec Milo",
+      "body": "Demandez à Milo une troisième ouverture pour ces dix secondes de mariage. Le talon rouge reste le seul indice du baiser.",
+      "action": "Ouvrir Milo"
+    },
+    "alternatives": {
+      "title": "Quel modèle choisir pour votre plan ?",
+      "models": [
+        {
+          "slug": "seedance-2-5-flash",
+          "reason": "Retrouvez les réglages de vos projets Seedance 2.5 Flash en 480p ou 720p."
+        },
+        {
+          "slug": "seedance-2-5",
+          "reason": "Utilisez le brouillon natif pour comparer plusieurs prises et finaliser celle de votre choix en 1080p."
+        },
+        {
+          "slug": "happywan",
+          "reason": "Si 30 secondes ne suffisent pas pour montrer toute l’action, donnez à la scène jusqu’à 45 secondes."
+        }
+      ]
+    },
+    "capabilities": {
+      "title": "Régler le début d’un plan",
+      "intro": "Au mariage, décalez le moment où le parapluie s’ouvre. Dans le métro, donnez l’initiative au reflet. Explorez six façons de changer le sens d’un geste.",
+      "diagramLabel": "Cadrage et usages",
+      "items": [
+        {
+          "id": "create",
+          "label": "Créer",
+          "title": "Le baiser que personne ne filmera",
+          "body": "Sur le parvis de la mairie, une photographe déploie son parapluie jaune pour offrir aux mariés un premier baiser en privé. Regardez les chaussures rouges sous le bord de la toile.",
+          "stages": [
+            "Les téléphones se lèvent",
+            "Le parapluie s’ouvre",
+            "Un talon se soulève"
+          ],
+          "uses": [
+            "Comédie verticale",
+            "Début de film",
+            "Gag visuel"
+          ],
+          "note": "Laissez les chaussures rouges visibles sous le parapluie. Une pluie discrète suffit pour détacher sa silhouette des téléphones.",
+          "actions": [
+            {
+              "mode": "t2v",
+              "label": "Reprendre le prompt"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Le signal",
+              "Le secret"
+            ],
+            "caption": "Le jaune remplit l’écran. Un talon rouge trahit le baiser.",
+            "resultLabel": "Le baiser que personne ne filmera",
+            "promptNote": "10 s · 9:16 · 1080p · son activé. Changez uniquement l’instant de l’ouverture.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "opening-in",
+                  "alt": "Sous la pluie, une photographe lève la main devant deux mariés filmés par leurs invités."
+                },
+                {
+                  "id": "opening-out",
+                  "alt": "Un parapluie jaune masque les mariés. Une chaussure rouge se soulève devant les souliers noirs."
+                }
+              ],
+              "credit": "Images d’intention réalisées par MaxVideoAI avec ImageGen. La scène reste à tourner avec Seedance."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [],
+            "resultLabel": "Résultat vidéo",
+            "caption": "Le jaune remplit l’écran. Un talon rouge trahit le baiser."
+          }
+        },
+        {
+          "id": "image",
+          "label": "Animer",
+          "title": "Quand le reflet part danser",
+          "body": "Une passagère épuisée s’endort dans le dernier métro. Son reflet se met à danser tandis que sa tempe reste collée à la vitre.",
+          "stages": [
+            "Le reflet fidèle",
+            "Un temps de plus",
+            "Une danse dans le verre"
+          ],
+          "uses": [
+            "Clip musical",
+            "Portrait",
+            "Jeu de reflets"
+          ],
+          "note": "Partez d’un reflet crédible. Laissez les rayures de la vitre devant la danseuse pour que le verre reste perceptible.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Animer une photo"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Retour du travail",
+              "La fête manquée"
+            ],
+            "caption": "Le reflet danse. La passagère bouge à peine.",
+            "resultLabel": "Quand le reflet part danser",
+            "promptNote": "14 s · 16:9 · 1080p · son activé. Prévoyez dans la vitre assez de place pour un bras levé.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "metro-in",
+                  "alt": "Lassée, une passagère pose sa tempe contre la vitre du métro à côté de son reflet."
+                },
+                {
+                  "id": "metro-out",
+                  "alt": "La passagère dort. Dans la vitre, son reflet lève un bras dans un rai de lumière rose."
+                }
+              ],
+              "credit": "Images d’intention réalisées par MaxVideoAI avec ImageGen. La scène reste à tourner avec Seedance."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Image de départ"
+            ],
+            "resultLabel": "Résultat vidéo",
+            "caption": "Le reflet danse. La passagère bouge à peine."
+          }
+        },
+        {
+          "id": "frames",
+          "label": "Départ et fin",
+          "title": "Un triomphe pour deux",
+          "body": "Un clown salue sous une ovation. Faites un demi-tour autour de lui pour découvrir la salle. Sa fille, tout juste sortie du travail, est son seul public.",
+          "stages": [
+            "La révérence",
+            "Le demi-cercle",
+            "Le salut en retour"
+          ],
+          "uses": [
+            "Travelling circulaire",
+            "Perspective sonore",
+            "Contrechamp"
+          ],
+          "note": "L’artiste reste à sa place. Laissez le mouvement de caméra et le son révéler combien de mains applaudissent.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Utiliser deux images"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Du parterre",
+              "De la scène"
+            ],
+            "caption": "Un salut à deux doigts relie les deux points de vue.",
+            "resultLabel": "Un triomphe pour deux",
+            "promptNote": "15 s · 16:9 · 1080p · son activé. Placez les deux points de vue de part et d’autre de l’artiste.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "curtain-in",
+                  "alt": "Un clown en habit noir s’incline devant le velours rouge, deux doigts posés sur la tempe."
+                },
+                {
+                  "id": "curtain-out",
+                  "alt": "Par-dessus son épaule, on voit une soignante lui rendre son salut au milieu de fauteuils vides."
+                }
+              ],
+              "credit": "Images d’intention réalisées par MaxVideoAI avec ImageGen. La scène reste à tourner avec Seedance."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Image de départ",
+              "Image de fin"
+            ],
+            "resultLabel": "Résultat vidéo",
+            "caption": "Un salut à deux doigts relie les deux points de vue."
+          }
+        },
+        {
+          "id": "references",
+          "label": "Références",
+          "title": "Un arrêt de plus",
+          "body": "Reprenez la photo de la voyageuse et le plan où son reflet danse. Rapprochez la caméra de la vitre. Cette fois, le reflet propose un geste. La voyageuse lui répond juste avant l’entrée en gare.",
+          "stages": [
+            "Fixer le visage",
+            "Reprendre le rythme",
+            "Inverser le meneur"
+          ],
+          "uses": [
+            "Duo",
+            "Reflet",
+            "Fin alternative"
+          ],
+          "note": "Un seul geste suffit. Laissez les mains de chaque côté de la vitre. La différence de rythme raconte la rencontre.",
+          "actions": [
+            {
+              "mode": "ref2v",
+              "label": "Combiner mes références"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Portrait",
+              "Mouvement",
+              "Nouvelle fin envisagée"
+            ],
+            "caption": "Elles n’ont qu’une station pour se mettre d’accord.",
+            "resultLabel": "Un arrêt de plus",
+            "promptNote": "Importez le portrait et le film du métro. Réglez le nouveau plan sur 9 s. Le film guide le rythme.",
+            "illustration": {
+              "layout": "references",
+              "frames": [
+                {
+                  "id": "metro-in",
+                  "alt": "Lassée, une passagère pose sa tempe contre la vitre du métro à côté de son reflet."
+                },
+                {
+                  "id": "metro-out",
+                  "alt": "La passagère dort. Dans la vitre, son reflet lève un bras dans un rai de lumière rose."
+                },
+                {
+                  "id": "duet-option",
+                  "alt": "La voyageuse et son reflet se sourient, chacune un doigt levé près de la vitre du métro."
+                }
+              ],
+              "credit": "Images d’intention réalisées par MaxVideoAI avec ImageGen. La scène reste à tourner avec Seedance."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Photo de départ",
+              "Film du métro"
+            ],
+            "resultLabel": "Résultat vidéo",
+            "caption": "Elles n’ont qu’une station pour se mettre d’accord."
+          }
+        },
+        {
+          "id": "modify",
+          "label": "Modifier",
+          "title": "Le premier bal",
+          "body": "Le parapluie jaune vient de cacher le baiser. Deux ombres se mettent à danser sur la toile. Les invités découvrent le premier bal des mariés, cinquante ans plus tôt.",
+          "stages": [
+            "Garder l’ouverture",
+            "Éclairer la toile",
+            "Faire danser les ombres"
+          ],
+          "uses": [
+            "Ombres chinoises",
+            "Film de mariage",
+            "Souvenir"
+          ],
+          "note": "Attendez le déclic du parapluie pour faire apparaître les silhouettes. Suivez les baleines de la toile et laissez le reste du plan intact.",
+          "actions": [
+            {
+              "mode": "v2v",
+              "label": "Modifier ma vidéo"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Départ",
+              "Intention"
+            ],
+            "caption": "Le baiser reste secret. Leur premier bal devient public.",
+            "resultLabel": "Le premier bal",
+            "promptNote": "Joignez le plan vertical du mariage. Changez seulement la lumière sur le parapluie, à durée et cadrage identiques.",
+            "illustration": {
+              "layout": "reveal",
+              "frames": [
+                {
+                  "id": "opening-out",
+                  "alt": "Un parapluie jaune masque les mariés. Une chaussure rouge se soulève devant les souliers noirs."
+                },
+                {
+                  "id": "eclipse-option",
+                  "alt": "Deux silhouettes dansent sur la toile jaune du parapluie qui dissimule les mariés."
+                }
+              ],
+              "credit": "Images d’intention réalisées par MaxVideoAI avec ImageGen. La scène reste à tourner avec Seedance."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Plan source"
+            ],
+            "resultLabel": "Résultat vidéo",
+            "caption": "Le baiser reste secret. Leur premier bal devient public."
+          }
+        },
+        {
+          "id": "extend",
+          "label": "Prolonger",
+          "title": "Retournez-vous",
+          "body": "Le baiser est à l’abri. La mariée reprend le parapluie. La photographe descend une marche et retourne son appareil vers les invités qui viennent de ranger leurs téléphones.",
+          "stages": [
+            "Reprendre le geste",
+            "Descendre une marche",
+            "Déclencher"
+          ],
+          "uses": [
+            "Chute de comédie",
+            "Contrechamp suggéré",
+            "Clip vertical"
+          ],
+          "note": "Gardez le parapluie ouvert et le même fond sonore. Un seul éclair suffit pour que le spectateur comprenne qui vient d’être photographié.",
+          "actions": [
+            {
+              "mode": "extend",
+              "label": "Prolonger ma vidéo"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Dernière image",
+              "Suite envisagée"
+            ],
+            "caption": "La photo du mariage, c’est celle des gens qui ont arrêté de filmer.",
+            "resultLabel": "Retournez-vous",
+            "promptNote": "Joignez la fin du mariage et demandez 7 s de plus. Le talon rouge posé au sol donne le point de raccord.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "opening-out",
+                  "alt": "Un parapluie jaune masque les mariés. Une chaussure rouge se soulève devant les souliers noirs."
+                },
+                {
+                  "id": "photographer-option",
+                  "alt": "La photographe braque son appareil vers les invités, le parapluie jaune toujours ouvert derrière elle."
+                }
+              ],
+              "credit": "Images d’intention réalisées par MaxVideoAI avec ImageGen. La scène reste à tourner avec Seedance."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Fin du plan source"
+            ],
+            "resultLabel": "Résultat vidéo",
+            "caption": "La photo du mariage, c’est celle des gens qui ont arrêté de filmer.",
+            "continuation": {
+              "previewLabel": "Aperçu de la suite",
+              "resetLabel": "Revoir la fin"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "title": "Comparez un seul geste à la fois",
+        "body": "Conservez le cadrage et le son. Décalez un geste, comparez les débuts de plan et vérifiez le devis dans Créer."
+      }
+    },
+    "watchWithSoundLabel": "Voir le film avec le son"
+  },
+  "prompting": {
+    "modelSlug": "seedance-2-6-flash",
+    "section": {
+      "title": "Deux prompts pour une même ouverture",
+      "intro": "Une photographe doit garder le premier baiser à l’abri des téléphones. Comparez deux prises de dix secondes. Seul l’instant où elle ouvre son parapluie jaune change.",
+      "tip": "Placez les deux prises côte à côte et faites une pause au bout d’une seconde. Quelle image vous en dit le plus ?",
+      "guide": null,
+      "referencesTitle": "Le baiser que personne ne filmera",
+      "showPromptLibrary": true
+    },
+    "tabs": [
+      {
+        "id": "opening",
+        "label": "Prise A",
+        "title": "Hors champ · A",
+        "description": "10 s · 9:16 · 1080p · son activé. Ouvrir à 0,8 seconde.",
+        "copy": "Une comédie de 10 secondes en 9:16 sur la seule photo qu’une professionnelle du mariage a été payée pour empêcher. Toute la famille a sorti son téléphone. Les mariés se sont offert un premier baiser rien qu’à eux. Faire deviner leur pacte avec la photographe grâce à un disque jaune et à une chaussure rouge.\n\nDepuis le bas des marches humides de la mairie, placer le spectateur parmi les invités. Objectif de 38 mm, légère contre-plongée, cadre fixe centré sur les mariés. Colonnes de pierre grise, porte sombre, pluie argentée à contre-jour. Au premier plan, sur les bords inférieurs, quatre téléphones levés dans des mains floues. Une marche libre. Puis les deux mariés debout sur la même marche. Elle, 68 ans, boucles blanches et voilette, pantalon ivoire et escarpins vernis d’un rouge saisissant. Lui, 71 ans, barbe blanche soignée, smoking marine et chaussures noires. Les profils sont proches, encore séparés. Ils ont pris leur temps pour en arriver là.\n\nÀ droite, une marche plus près de nous, une photographe noire d’une trentaine d’années aux cheveux ras, petite créole dorée, costume noir trempé, deux boîtiers inutilisés en bandoulière. La concentration d’une gardienne de but avant un pénalty. Contre sa hanche, un parapluie jaune canari serré dans ses plis.\n\nSignal de départ\nDès la première image elle lève une paume vers les téléphones. La mariée lui adresse un imperceptible signe de tête. La photographe pointe le parapluie fermé droit sur nous. Déclencher l’ouverture à 0,8 seconde. Garder les visages séparés jusqu’à ce qu’ils soient cachés.\n\nAu déclic\nLes baleines claquent ensemble en projetant une couronne de gouttes. Un disque jaune opaque s’ouvre entre l’objectif et les mariés, toile tournée vers nous, pointe au centre. Un appareil se balance contre la hanche de la photographe. Le bord supérieur du disque dépasse le haut des têtes, le bord inférieur arrive à mi-mollet. Les cheveux, les visages et les mains disparaissent. Il reste quatre chaussures sur la même marche. Les écrans au premier plan deviennent de petits rectangles jaunes flous.\n\nJusqu’à 6 s\nTenir cette position. Des téléphones dérivent sur les côtés pour tenter d’y voir quelque chose. La photographe corrige son angle de deux centimètres avec un sérieux imperturbable. Laisser au couple un long moment à l’abri des yeux.\n\n6–10 s · La preuve\nCaméra toujours immobile. Les chaussures rouges se rapprochent des noires. La mariée se met sur la pointe du pied, le talon le plus éloigné se soulève et reste en l’air un temps entier. L’eau dégoutte du bord de la toile. Les téléphones s’abaissent un à un. Le talon retombe avec un petit clac. La photographe s’autorise un sourire de côté. Couper tant que le cercle cache encore les visages.\n\nAu départ, rafale de faux déclencheurs, son mat du ressort, pluie qui tambourine sur la toile, semelle qui grince et bruit sec du talon. Ne jamais montrer le baiser. Sans musique, dialogue, lettres ni interface visible.",
+        "language": "fr"
+      },
+      {
+        "id": "variation",
+        "label": "Prise B",
+        "title": "Hors champ · B",
+        "description": "10 s · 9:16 · 1080p · son activé. Décaler l’ouverture de deux secondes.",
+        "copy": "Une comédie de 10 secondes en 9:16 sur la seule photo qu’une professionnelle du mariage a été payée pour empêcher. Toute la famille a sorti son téléphone. Les mariés se sont offert un premier baiser rien qu’à eux. Faire deviner leur pacte avec la photographe grâce à un disque jaune et à une chaussure rouge.\n\nDepuis le bas des marches humides de la mairie, placer le spectateur parmi les invités. Objectif de 38 mm, légère contre-plongée, cadre fixe centré sur les mariés. Colonnes de pierre grise, porte sombre, pluie argentée à contre-jour. Au premier plan, sur les bords inférieurs, quatre téléphones levés dans des mains floues. Une marche libre. Puis les deux mariés debout sur la même marche. Elle, 68 ans, boucles blanches et voilette, pantalon ivoire et escarpins vernis d’un rouge saisissant. Lui, 71 ans, barbe blanche soignée, smoking marine et chaussures noires. Les profils sont proches, encore séparés. Ils ont pris leur temps pour en arriver là.\n\nÀ droite, une marche plus près de nous, une photographe noire d’une trentaine d’années aux cheveux ras, petite créole dorée, costume noir trempé, deux boîtiers inutilisés en bandoulière. La concentration d’une gardienne de but avant un pénalty. Contre sa hanche, un parapluie jaune canari serré dans ses plis.\n\nSignal de départ\nDès la première image elle lève une paume vers les téléphones. La mariée lui adresse un imperceptible signe de tête. La photographe pointe le parapluie fermé droit sur nous. Déclencher l’ouverture à 2,8 secondes. Garder les visages séparés jusqu’à ce qu’ils soient cachés.\n\nAu déclic\nLes baleines claquent ensemble en projetant une couronne de gouttes. Un disque jaune opaque s’ouvre entre l’objectif et les mariés, toile tournée vers nous, pointe au centre. Un appareil se balance contre la hanche de la photographe. Le bord supérieur du disque dépasse le haut des têtes, le bord inférieur arrive à mi-mollet. Les cheveux, les visages et les mains disparaissent. Il reste quatre chaussures sur la même marche. Les écrans au premier plan deviennent de petits rectangles jaunes flous.\n\nJusqu’à 6 s\nTenir cette position. Des téléphones dérivent sur les côtés pour tenter d’y voir quelque chose. La photographe corrige son angle de deux centimètres avec un sérieux imperturbable. Laisser au couple un long moment à l’abri des yeux.\n\n6–10 s · La preuve\nCaméra toujours immobile. Les chaussures rouges se rapprochent des noires. La mariée se met sur la pointe du pied, le talon le plus éloigné se soulève et reste en l’air un temps entier. L’eau dégoutte du bord de la toile. Les téléphones s’abaissent un à un. Le talon retombe avec un petit clac. La photographe s’autorise un sourire de côté. Couper tant que le cercle cache encore les visages.\n\nAu départ, rafale de faux déclencheurs, son mat du ressort, pluie qui tambourine sur la toile, semelle qui grince et bruit sec du talon. Ne jamais montrer le baiser. Sans musique, dialogue, lettres ni interface visible.",
+        "language": "fr"
+      },
+      {
+        "id": "first-frame",
+        "label": "Depuis une photo",
+        "title": "La dernière rame",
+        "description": "14 s · 16:9 · 1080p · son activé. Prévoyez dans la vitre assez de place pour un bras levé.",
+        "copy": "Animer la photo fournie en une seule prise de 14 secondes en 16:9. Une femme a manqué la fête pour laquelle elle s’était habillée. Dans le dernier métro, son reflet décide d’y aller sans elle. Seule l’image dans la vitre peut désobéir aux lois de la physique. Donner à la moitié gauche la pesanteur d’un documentaire de nuit et à la droite l’électricité intime d’un clip musical.\n\nReprendre la photo de départ. La jeune femme adulte au chignon défait et à la frange humide reste assise à gauche, la tempe contre la vitre. Veste anthracite, triangle de sequins argentés au col, un doigt posé sur le genou relevé. À droite, exactement le même visage en reflet, un peu plus sombre, traversé par la ligne verte d’un néon. Objectif normal à hauteur de siège, caméra solidaire de la rame. Laisser passer les lumières dehors. Les rayures du verre restent au même endroit dans l’image du début à la fin.\n\n0–3 s · Un reflet fidèle\nLes deux fronts se touchent presque. Les paupières se ferment tout à fait. L’index tapote deux fois le genou au rythme des joints de rail. Les deux coups se reflètent à l’identique. Le vrai doigt se repose. Un troisième coup plus discret se produit uniquement dans la vitre. Le laisser apparaître du coin de l’œil. Son grave un peu trop présent pour un ongle.\n\n3–6 s · Quelqu’un veille\nLa rame entre dans un tunnel sombre. Dans le verre, la femme ouvre les yeux et regarde celle qui dort. Sa tempe se décolle lentement. Une épaule roule vers l’arrière. Le revers de la veste s’écarte et dévoile un champ de sequins. À gauche, seule la respiration bouge le tissu. Un éclairage chaud passe au travers du reflet. On regarde toujours du verre.\n\n6–10,5 s · Une phrase dansée\nÀ droite, le reflet se lève juste assez pour renverser le menton dans une bande de lumière magenta. Le mouvement naît dans l’index, traverse un poignet souple, lève un coude et dessine un arc de l’avant-bras au-dessus des yeux comme pour se protéger du soleil. Le buste suit un temps plus tard. Un sourire immense, paupières closes. Un coup d’épaule allume les sequins. Le visage reste reconnaissable, translucide, dans les limites du joint. Le néon et les rayures passent devant lui. La vraie femme n’a pas décollé la tête.\n\n10,5–14 s · Un souvenir\nUn pilier clair du quai balaie la vitre de droite à gauche. Ce passage de lumière remet le reflet en place. Les deux tempes se touchent dans le verre redevenu vert-gris. Quelques images d’un trajet parfaitement banal. Puis le véritable index de la dormeuse dessine contre son genou un tout petit arc identique à celui de la danseuse et marque le troisième temps. Ses yeux restent fermés. Couper là.\n\nTransformer le rythme des rails en grosse caisse et le moteur en ligne de basse dans le tunnel. À quai, la basse s’éteint dans un souffle pneumatique. Le dernier son est celui de l’ongle. Conserver la texture de la pellicule dans les noirs. Sans coupe, deuxième passagère physique, ligne de séparation, paroles ni sous-titres.",
+        "language": "fr"
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "opening",
+        "body": "Avez-vous vu le signal avant l’ouverture ?"
+      },
+      {
+        "tabId": "variation",
+        "body": "La pause supplémentaire trahit-elle le gag ?"
+      },
+      {
+        "tabId": "first-frame",
+        "body": "Partez d’un reflet crédible. Laissez les rayures de la vitre devant la danseuse pour que le verre reste perceptible."
+      }
+    ],
+    "globalPrinciples": [
+      "Placez les deux prises côte à côte et faites une pause au bout d’une seconde. Quelle image vous en dit le plus ?",
+      "Les repères de temps dans le prompt guident le mouvement. Réglez la durée du plan dans Créer.",
+      "Si vous utilisez deux images, gardez le sujet à la même échelle et conservez la direction de la lumière, sauf si le changement fait partie du plan."
+    ],
+    "engineWhy": [
+      "Le jaune remplit l’écran. Un talon rouge trahit le baiser."
+    ],
+    "demo": {
+      "title": "Hors champ · A",
+      "promptLabel": "Prompt à essayer",
+      "prompt": "Une comédie de 10 secondes en 9:16 sur la seule photo qu’une professionnelle du mariage a été payée pour empêcher. Toute la famille a sorti son téléphone. Les mariés se sont offert un premier baiser rien qu’à eux. Faire deviner leur pacte avec la photographe grâce à un disque jaune et à une chaussure rouge.\n\nDepuis le bas des marches humides de la mairie, placer le spectateur parmi les invités. Objectif de 38 mm, légère contre-plongée, cadre fixe centré sur les mariés. Colonnes de pierre grise, porte sombre, pluie argentée à contre-jour. Au premier plan, sur les bords inférieurs, quatre téléphones levés dans des mains floues. Une marche libre. Puis les deux mariés debout sur la même marche. Elle, 68 ans, boucles blanches et voilette, pantalon ivoire et escarpins vernis d’un rouge saisissant. Lui, 71 ans, barbe blanche soignée, smoking marine et chaussures noires. Les profils sont proches, encore séparés. Ils ont pris leur temps pour en arriver là.\n\nÀ droite, une marche plus près de nous, une photographe noire d’une trentaine d’années aux cheveux ras, petite créole dorée, costume noir trempé, deux boîtiers inutilisés en bandoulière. La concentration d’une gardienne de but avant un pénalty. Contre sa hanche, un parapluie jaune canari serré dans ses plis.\n\nSignal de départ\nDès la première image elle lève une paume vers les téléphones. La mariée lui adresse un imperceptible signe de tête. La photographe pointe le parapluie fermé droit sur nous. Déclencher l’ouverture à 0,8 seconde. Garder les visages séparés jusqu’à ce qu’ils soient cachés.\n\nAu déclic\nLes baleines claquent ensemble en projetant une couronne de gouttes. Un disque jaune opaque s’ouvre entre l’objectif et les mariés, toile tournée vers nous, pointe au centre. Un appareil se balance contre la hanche de la photographe. Le bord supérieur du disque dépasse le haut des têtes, le bord inférieur arrive à mi-mollet. Les cheveux, les visages et les mains disparaissent. Il reste quatre chaussures sur la même marche. Les écrans au premier plan deviennent de petits rectangles jaunes flous.\n\nJusqu’à 6 s\nTenir cette position. Des téléphones dérivent sur les côtés pour tenter d’y voir quelque chose. La photographe corrige son angle de deux centimètres avec un sérieux imperturbable. Laisser au couple un long moment à l’abri des yeux.\n\n6–10 s · La preuve\nCaméra toujours immobile. Les chaussures rouges se rapprochent des noires. La mariée se met sur la pointe du pied, le talon le plus éloigné se soulève et reste en l’air un temps entier. L’eau dégoutte du bord de la toile. Les téléphones s’abaissent un à un. Le talon retombe avec un petit clac. La photographe s’autorise un sourire de côté. Couper tant que le cercle cache encore les visages.\n\nAu départ, rafale de faux déclencheurs, son mat du ressort, pluie qui tambourine sur la toile, semelle qui grince et bruit sec du talon. Ne jamais montrer le baiser. Sans musique, dialogue, lettres ni interface visible.",
+      "notes": [
+        "10 s · 9:16 · 1080p · son activé. Ouvrir à 0,8 seconde.",
+        "Avez-vous vu le signal avant l’ouverture ?"
+      ],
+      "summary": {
+        "subject": "Les mariés et leur photographe",
+        "action": "Cacher leur premier baiser",
+        "camera": "Point de vue d’un invité depuis les marches",
+        "style": "Pluie grise, toile jaune et chaussures rouges",
+        "output": "10 s · 9:16 · 1080p"
+      },
+      "presentationOverrides": {
+        "modeLabel": "Texte vers vidéo",
+        "outputLabel": "10 s · 9:16 · 1080p",
+        "duration": "10 s",
+        "aspectRatio": "9:16",
+        "audioChipMode": "supported",
+        "audioChipLabel": null,
+        "altContext": "Sur le parvis de la mairie, une photographe déploie son parapluie jaune pour offrir aux mariés un premier baiser en privé. Regardez les chaussures rouges sous le bord de la toile."
+      }
+    },
+    "imageExamples": null,
+    "recipe": {
+      "label": "Le baiser que personne ne filmera",
+      "excerpt": "Sur le parvis de la mairie, une photographe déploie son parapluie jaune pour offrir aux mariés un premier baiser en privé. Regardez les chaussures rouges sous le bord de la toile.",
+      "note": "Le jaune remplit l’écran. Un talon rouge trahit le baiser.",
+      "factors": [
+        {
+          "icon": "framing",
+          "title": "Garder les chaussures visibles",
+          "body": "Réservez le quart inférieur aux chaussures des mariés et aux téléphones."
+        },
+        {
+          "icon": "motion",
+          "title": "Déplacer un seul signal",
+          "body": "Le parapluie s’ouvre à 0,8 seconde dans la prise A et à 2,8 secondes dans la B."
+        },
+        {
+          "icon": "sound",
+          "title": "Écouter le talon",
+          "body": "Distinguez le ressort du parapluie du dernier claquement du talon sur le granit."
+        }
+      ]
+    }
+  },
+  "examples": {
+    "modelSlug": "seedance-2-6-flash",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Galerie Seedance",
+      "intro": "Regardez la première seconde d’un film Seedance sans le son. Quel détail attire votre regard ? Ouvrez la fiche du film pour retrouver le modèle, les réglages et le prompt d’origine.",
+      "defaultCtaLabel": "Voir les exemples Seedance",
+      "recreateLabel": null
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "Tous"
+      },
+      {
+        "id": "action",
+        "label": "Action"
+      },
+      {
+        "id": "cinematic",
+        "label": "Cinéma"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "opening",
+        "icon": "image",
+        "title": "Première image",
+        "body": "Repérez ce qu’on reconnaît avant le premier mouvement."
+      },
+      {
+        "id": "movement",
+        "icon": "zap",
+        "title": "Mouvement",
+        "body": "Suivez le sujet d’un bout à l’autre du cadre."
+      },
+      {
+        "id": "contact",
+        "icon": "sparkles",
+        "title": "Contact",
+        "body": "Observez le moment où deux surfaces se touchent."
+      },
+      {
+        "id": "sound",
+        "icon": "audio",
+        "title": "Son",
+        "body": "Écoutez le son qui marque le début de l’action."
+      },
+      {
+        "id": "ending",
+        "icon": "maximize",
+        "title": "Fin du plan",
+        "body": "Faites une pause sur la dernière image pour juger le raccord."
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "gallery": {
+        "navLabel": "Famille Seedance",
+        "title": "Films et prompts Seedance",
+        "intro": "Regardez la première seconde d’un film Seedance sans le son. Quel détail attire votre regard ? Ouvrez la fiche du film pour retrouver le modèle, les réglages et le prompt d’origine.",
+        "linkLabel": "Explorer les films et prompts Seedance"
+      },
+      "provenance": "Cette galerie réunit plusieurs versions de Seedance. Chaque film indique le modèle utilisé.",
+      "panels": []
+    }
+  },
+  "custom": {
+    "faqTitle": "Questions sur Seedance 2.6 Flash",
+    "boundaries": [
+      "Les repères de temps dans le prompt guident le mouvement. Réglez la durée du plan dans Créer.",
+      "Si vous utilisez deux images, gardez le sujet à la même échelle et conservez la direction de la lumière, sauf si le changement fait partie du plan."
+    ],
+    "troubleshootingItems": [
+      "Si le parapluie sort du cadre en s’ouvrant, laissez davantage d’espace de chaque côté sur l’image de départ.",
+      "Si les deux prises se ressemblent trop, décalez encore le premier geste dans le second prompt en gardant la même durée."
+    ]
+  }
+}

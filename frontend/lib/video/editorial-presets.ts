@@ -3,6 +3,7 @@ import fluxVisuals from '@/config/model-flux-workflow-visuals.json';
 import flash from '../../../content/models/en/seedance-2-5-flash.json';
 import seedance from '../../../content/models/en/seedance-2-5.json';
 import { getGalleryVideoPreset } from './gallery-presets';
+import { getSeedanceScenePreset } from './seedance-26-recipes';
 
 // Register each model's authored English recipes explicitly. Never use another
 // model's demonstrations as a fallback for a valid but unregistered identity.
@@ -10,6 +11,8 @@ const authoredModels: Record<string, typeof flash> = { [flash.cinematic.modelSlu
 
 /** Public prompt/settings recipes only; no generated assets or private provenance. */
 export function getVideoEditorialPreset(engineId: string, exampleId: string) {
+  const scene = getSeedanceScenePreset(engineId, exampleId);
+  if (scene) return scene;
   if (engineId === fluxVisuals.modelSlug) {
     const recipe = [fluxVisuals.image.recipe, fluxVisuals.endpoints.recipe].find(film => film.id === exampleId);
     if (recipe) return { engineId, mode: recipe.mode, prompt: recipe.prompt, snapshot: {

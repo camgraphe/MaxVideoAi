@@ -7,9 +7,99 @@ import {useWorkspaceAssetState} from './app/(core)/(workspace)/app/_hooks/useWor
 import {useWorkspaceReferenceAssets} from './app/(core)/(workspace)/app/_hooks/useWorkspaceReferenceAssets';
 function App(){const state=useWorkspaceAssetState(window.owner);const actions=useWorkspaceReferenceAssets({accountScope:window.owner,assetPickerTarget:window.target,engineId:window.model,workflowIntent:window.intent,engine:null,preferredMode:window.mode,inputSchema:window.schema,inputAssets:state.inputAssets,setInputAssets:state.setInputAssets,commitInputAssetMutation:state.commitInputAssetMutation,assetLibrarySource:'all',setAssetLibrary:()=>{},setAssetPickerTarget:()=>window.closed++,resetAssetLibraryForSource:()=>{},showNotice:()=>{},workflowCopy:{clearReferencesToUseStartEnd:'clear refs',clearStartEndToUseReferences:'clear frames'}});window.probe={...state,...actions};return null;}
 const root=createRoot(document.getElementById('root'));window.IS_REACT_ACT_ENVIRONMENT=true;window.fx={act,render:()=>root.render(<App/>),unmount:()=>root.unmount()};
-`,{'@/lib/api':`export const saveAssetToLibrary=(asset)=>window.mirror(asset);export const saveImageToLibrary=(asset)=>window.mirror(asset);`});
-const asset=(id:string,kind='image')=>({id,url:'https://example.invalid/'+id+(kind==='image'?'.png':'.mp4'),kind,source:kind==='video'?'recent':'upload',mime:kind==='image'?'image/png':'video/mp4',durationSec:5});
+`,{'@/lib/owned-auth-fetch':`export const ownedAuthFetch=(...args)=>window.referenceRequest(...args);`,'@/lib/api':`export const saveAssetToLibrary=(asset)=>window.mirror(asset);export const saveImageToLibrary=(asset)=>window.mirror(asset);`});
+const asset=(id:string,kind='image')=>({id,url:'https://example.invalid/'+id+(kind==='image'?'.png':kind==='audio'?'.wav':'.mp4'),kind,source:kind==='video'?'recent':'upload',mime:kind==='image'?'image/png':kind==='audio'?'audio/wav':'video/mp4',durationSec:5});
 async function mount(){const dom=createClientFlowDom('/app'),w=dom.window as any;Object.assign(w,{owner:'A',model:'model-A',intent:null,mode:'t2v',closed:0,schema:null,mirror:async(x:any)=>({...x,id:'saved',assetId:'ma_'+'a'.repeat(32)})});w.eval(await bundle);await w.fx.act(async()=>w.fx.render());return {w,close:async()=>{await w.fx.act(async()=>w.fx.unmount());dom.window.close();}};}
+for (const [mode, kind, slot] of [
+  ['ref2v','image','image_urls'], ['i2v','image','image_url'], ['i2v','image','end_image_url'],
+  ['ref2v','video','video_urls'], ['extend','video','extension_source_videos'], ['v2v','video','video_url'],
+  ['ref2v','audio','audio_urls'],
+] as const) test(`Seedance 2.6 prepares the exact generated ${slot} with an owned asset ID before commit`, async () => {
+  const f = await mount();
+  try {
+    const field = {id:slot, type:kind, maxCount:3};
+    const output = {...asset('row',kind), source:'saved_job_output', jobId:'render', sourceOutputId:'result-2',
+      ref:{type:'job-output',kind,jobId:'render',outputId:'result-2'}, accessUrl:'https://example.invalid/temporary-grant'};
+    const assetId = 'ma_' + 'b'.repeat(32);
+    const saved = {...asset('saved',kind), assetId, ref:{type:'asset',kind,assetId}, jobId:output.jobId, sourceOutputId:output.sourceOutputId};
+    const calls: string[] = [];
+    f.w.model='seedance-2-6'; f.w.mode=mode; f.w.intent=mode;
+    f.w.referenceRequest=async (url:string,owner:string,init:any) => {
+      assert.equal(owner,'A');
+      calls.push(url);
+      if (init.method==='POST') {
+        assert.deepEqual(JSON.parse(init.body),{jobId:'render',outputId:'result-2'});
+        return {ok:true,json:async()=>({ok:true,asset:saved})};
+      }
+      return {ok:true,json:async()=>({ok:true,assets:[saved]})};
+    };
+    await f.w.fx.act(async()=>f.w.fx.render());
+    await f.w.fx.act(async()=>assert.equal(await f.w.probe.handleSelectLibraryAssets(field,[output]),true));
+    assert.deepEqual(calls,['/api/media-library/save-output','/api/media-library/assets?kind='+kind+'&originUrl='+encodeURIComponent(saved.url)]);
+    const picked=f.w.probe.inputAssets[slot][0];
+    assert.equal(picked.assetId,assetId);
+    assert.equal(picked.ref.type,'asset');
+    assert.equal(picked.url,saved.url);
+    assert.notEqual(picked.previewUrl,output.accessUrl);
+    assert.equal(f.w.probe.inputAssetMutationRevision,1);
+  } finally {await f.close();}
+});
+
+test('Seedance 2.6 retains saved assets and never commits an unverified second generated reference',async()=>{
+  const f=await mount();
+  try {
+    const field={id:'image_urls',type:'image',maxCount:3};
+    f.w.model='seedance-2-6'; f.w.mode='ref2v';
+    let calls=0;
+    f.w.referenceRequest=async()=>{calls++;return {ok:false,json:async()=>({ok:false})};};
+    await f.w.fx.act(async()=>f.w.fx.render());
+    const owned={...asset('a'),assetId:'ma_'+'a'.repeat(32)};
+    const job={...asset('b'),jobId:'render',sourceOutputId:'result-1'};
+    await f.w.fx.act(async()=>assert.equal(typeof await f.w.probe.handleSelectLibraryAssets(field,[owned,job]),'string'));
+    assert.equal(calls,1);
+    assert.equal(f.w.probe.inputAssetMutationRevision,0);
+    await f.w.fx.act(async()=>assert.equal(await f.w.probe.handleSelectLibraryAssets(field,[owned]),true));
+    assert.equal(calls,1);
+    assert.equal(f.w.probe.inputAssets.image_urls[0].assetId,owned.assetId);
+  } finally {await f.close();}
+});
+
+test('Seedance 2.6 retries the canonical lookup without duplicating an output save',async()=>{
+  const f=await mount();
+  try {
+    const field={id:'image_urls',type:'image',maxCount:3};
+    f.w.model='seedance-2-6'; f.w.mode='ref2v';
+    const recent={...asset('raw'),jobId:'render',sourceOutputId:'result-1'};
+    const saved={...asset('durable'),assetId:'ma_'+'a'.repeat(32),jobId:'render',sourceOutputId:'result-1'};
+    let posts=0, reads=0;
+    f.w.referenceRequest=async(_url:string,_owner:string,init:any)=>{
+      if(init.method==='POST') {posts++;return {ok:true,json:async()=>({ok:true,asset:saved})};}
+      reads++;
+      return {ok:true,json:async()=>({ok:true,assets:reads===1?[]:[saved]})};
+    };
+    await f.w.fx.act(async()=>f.w.fx.render());
+    await f.w.fx.act(async()=>assert.equal(typeof await f.w.probe.handleSelectLibraryAssets(field,[recent]),'string'));
+    assert.equal(f.w.probe.inputAssetMutationRevision,0);
+    await f.w.fx.act(async()=>assert.equal(await f.w.probe.handleSelectLibraryAssets(field,[recent]),true));
+    assert.deepEqual([posts,reads],[1,2]);
+    assert.equal(f.w.probe.inputAssets.image_urls[0].assetId,saved.assetId);
+  } finally {await f.close();}
+});
+
+test('Seedance 2.6 rejects a conflicting output during canonical readback',async()=>{
+  const f=await mount();
+  try {
+    const field={id:'image_url',type:'image',maxCount:1};
+    f.w.model='seedance-2-6';f.w.mode='i2v';
+    const recent={...asset('raw'),jobId:'render',sourceOutputId:'result-2'};
+    const other={...asset('durable'),assetId:'ma_'+'b'.repeat(32),jobId:'render',sourceOutputId:'result-1'};
+    f.w.referenceRequest=async()=>({ok:true,json:async()=>({ok:true,asset:other,assets:[other]})});
+    await f.w.fx.act(async()=>f.w.fx.render());
+    await f.w.fx.act(async()=>assert.equal(typeof await f.w.probe.handleSelectLibraryAssets(field,[recent]),'string'));
+    assert.equal(f.w.probe.inputAssetMutationRevision,0);
+  } finally {await f.close();}
+});
+
 test('video domain batch appends in order once and refuses last incompatible or excessive member without mutation',async()=>{
  const f=await mount();try {const field={id:'image_urls',type:'image',maxCount:3};
  await f.w.fx.act(async()=>assert.equal(await f.w.probe.handleSelectLibraryAssets(field,[asset('one'),asset('two')]),true));

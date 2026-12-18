@@ -76,7 +76,7 @@ export function validatePublishedManifestState(manifest: PublishedManifest, sour
     if (entry.original.url !== source.url) throw new Error(`Stale source URL for ${entry.assetId}`);
     if (entry.original.sha256 !== source.sha256) throw new Error(`Stale source hash for ${entry.assetId}`);
     if (!Number.isSafeInteger(entry.original.bytes) || entry.original.bytes <= 0) throw new Error('Invalid original byte size');
-    assertProbeShape(entry.original.probe);
+    assertProbeShape(entry.original.probe, 'original');
     if (!entry.renditions || !entry.pendingRenditions || !Array.isArray(entry.omissions) || !Array.isArray(entry.failures)) {
       throw new Error('Published entry is missing active, pending, omission, or failure state');
     }

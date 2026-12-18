@@ -610,8 +610,20 @@ controls. Focused coverage lives in `video-continuation`,
 
 ### Seedance output artifacts — 14 October 2026
 
-BytePlus completion preserves requested MOV and Seedance 2.5 1080p MP4 originals
-byte-for-byte in durable storage. The MOV path includes Seedance 2.5 Flash, even
+BytePlus completion preserves requested MOV, Seedance 2.5 1080p MP4 and high-resolution
+Seedance 2.6 MP4 originals (1080p and standard 4K) byte-for-byte in durable storage.
+The 2.6 output path also checkpoints source-locked Edit results before completion.
+Only the 2.6 standard 4K browser playback copy is limited to a 1920-pixel long
+edge without upscaling. Its 22 Mbit/s cap leaves headroom for audio and the
+container within the 100 MiB budget for 30 seconds. Original facts, download
+and reference selection preserve the full raster.
+BytePlus records the probed width and height with the facts bound to the stored
+original. Completion and retries project those same dimensions into the library
+so that source reuse and marketing copies do not require a separate probe.
+Edit pricing retains its whole-second tariff class. The private card can show
+approximate source timing. A public copy substitutes the measured duration only
+when the original, owner, audio, dimensions, tariff and probe agree within 100 ms.
+The recreation snapshot and the original charge remain intact. The MOV path includes Seedance 2.5 Flash, even
 without a last-frame request or an Edit workflow. The recorded engine and output
 format select original copying, compatible playback and durable recovery;
 `byteplus-output-recovery-postgres.test.ts` exercises both variants through a
@@ -977,7 +989,7 @@ pnpm --prefix frontend run media:public-renditions activate --asset-id=elevator-
 pnpm --prefix frontend run media:public-renditions:check
 ```
 
-Run the lifecycle in order: `prepare`, content review, `publish`, `check --http`, then `activate`. Preparation and publishing process at most five authored assets by default and twenty when explicitly raised. The implementation accepts one square-pixel, unrotated SDR H.264/yuv420p video stream up to 16,384×16,384 and 60 seconds, at constant 24, 25 or 30 fps, with zero or one AAC audio stream. Frame evidence is bounded to 2–3,600 frames. Desktop output is bounded to 1920×1080 at CRF 20; mobile to 1280×720 at CRF 22. Outputs must avoid upscale, preserve aspect ratio, complete frame timeline and cadence, video timing, and AAC packet payload/timing, decode successfully, use faststart, and save at least 15% of original bytes.
+Run the lifecycle in order: `prepare`, content review, `publish`, `check --http`, then `activate`. Preparation and publishing process at most five authored assets by default and twenty when explicitly raised. The implementation accepts one square-pixel, unrotated SDR video stream (H.264/yuv420p or, for originals only, HEVC/yuv420p10le with explicit BT.709 primaries, transfer and matrix). Delivery remains H.264/yuv420p. The original can be up to 16,384×16,384 and 60 seconds, at constant 24, 25 or 30 fps, with zero or one AAC audio stream. Frame evidence is bounded to 2–3,600 frames. Desktop output is bounded to 1920×1080 at CRF 20; mobile to 1280×720 at CRF 22. Outputs must avoid upscale, preserve aspect ratio, complete frame timeline and cadence, video timing, and AAC packet payload/timing, decode successfully, use faststart, and save at least 15% of original bytes.
 
 A source can opt into `public-reel-v1` on mobile via `mobileReelFrames` in
 `public-video-sources.json`. List the zero-based chapter starts, including zero.

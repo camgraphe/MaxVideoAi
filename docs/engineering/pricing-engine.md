@@ -20,6 +20,14 @@ literal 49.35¢/billable-second term with upward final cent rounding.
 The launch adds the new resolution without updating existing database
 cells. Future edits follow the [native batch workflow](pricing-admin-batches.md#kling-40-native-4k).
 
+## Seedance 2.6 and Flash local trial (2026-12-18)
+
+The [release guide](../model-launch/seedance-2-6/README.md) records the dated LIST, account checks and required receipts. The 1,620 literal selectors in `frontend/config/seedance-26-customer-tariffs.ts` cover text, image, references without or with video, edit and extend. The standard cells use LIST ×2 and Flash uses LIST ×1.6. A two-frame shot uses the same i2v selector as an opening image. On standard 2.6, the verified first image selects the 16:9 or 9:16 tariff. The provider receives adaptive framing regardless of the requested orientation or the last image. There is no Draft, final or 480p tariff.
+
+Use verified owned media for the source duration and inherited frame. Editing prices the actual input duration and a whole-second output class rounded up from that input. Extension prices the requested new segment and the source. The short-input floor in `frontend/lib/seedance-26-input-estimate.ts` is provisional beyond the published five-second examples. Confirm usage and settlement against actual ModelArk tasks before opening video-input modes publicly. Keep each variant gated independently.
+
+Like HappyWan and MAGI-2, both 2.6 variants use new launch tariffs outside the historical cutover replay. The live catalogue audit still checks all published selectors. For selected quotes the versioned reader checks the engine, mode and resolution before comparing complete selector keys. Each request still reads database state, historical versions and overrides through the existing transaction.
+
 ## Seedance 2.5 / Flash commercial candidate (2026-11-13)
 
 The approved authoring inputs are public BytePlus LIST ×2 for every standard 2.5

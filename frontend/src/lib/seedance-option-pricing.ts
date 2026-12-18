@@ -1,4 +1,4 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25EngineId, isSeedance26EngineId, seedance26UsesSourceFraming } from '@/lib/seedance-model-variants';
 import type { AspectRatio } from '@/types/engines';
 import type { PricingContext } from '@/lib/pricing-context';
 import { seedanceOutputDimensions } from '@/lib/seedance-output-dimensions';
@@ -44,20 +44,30 @@ export function resolveSeedanceSourcePricingAspectRatio(source: { width?: number
 export function seedanceSourcePricingAspectRatio(context: Pick<PricingContext, 'mode' | 'aspectRatio'> & { engine: { id: string } },
   references: readonly { kind: string; fieldId?: string; width?: number | null; height?: number | null }[]): AspectRatio | undefined {
   const inheritsSource = isSeedance25EngineId(context.engine.id) && ['i2v', 'extend'].includes(context.mode ?? '');
-  if (!seedanceAutomaticDurationBounds(context.engine.id) || (!isSeedanceAdaptiveAspect(context.aspectRatio) && !inheritsSource)
-    || !['i2v', 'v2v', 'extend'].includes(context.mode ?? '')) return undefined;
+  const source26 = seedance26UsesSourceFraming(context.engine.id, context.mode);
+  if (!source26 && (!seedanceAutomaticDurationBounds(context.engine.id) || (!isSeedanceAdaptiveAspect(context.aspectRatio) && !inheritsSource)
+    || !['i2v', 'v2v', 'extend'].includes(context.mode ?? ''))) return undefined;
   const primaryField = context.mode === 'i2v' ? 'image_url' : context.mode === 'v2v' ? 'video_url' : 'extension_source_videos';
   const sources = references.filter(reference => reference.kind === (context.mode === 'i2v' ? 'image' : 'video')
     && (!reference.fieldId || reference.fieldId === primaryField));
   if (!sources.length) throw new Error('Verified source dimensions are required for adaptive pricing.');
   const aspects = new Set(sources.map(resolveSeedanceSourcePricingAspectRatio));
   if (aspects.size !== 1) throw new Error('Adaptive source framing requires one reviewed source format.');
-  return [...aspects][0];
+  const aspect = [...aspects][0];
+  if (source26 && (sources.length !== 1 || (aspect !== '16:9' && aspect !== '9:16'))) {
+    throw new Error('Seedance 2.6 requires one verified 16:9 or 9:16 source for this mode.');
+  }
+  return aspect;
 }
 
 /** Provider Auto (-1) stays outside pricing; the disclosed fixed maximum is a positive tariff class. */
 export function normalizeSeedancePricingContext(context: PricingContext): PricingContext {
   const bounds = seedanceAutomaticDurationBounds(context.engine.id);
+  if (isSeedance26EngineId(context.engine.id)) {
+    if (seedance26UsesSourceFraming(context.engine.id, context.mode) && context.seedanceSourceAspectRatio) return { ...context, aspectRatio: context.seedanceSourceAspectRatio };
+    if (context.mode === 'v2v' && context.seedanceEditSource) return { ...context,
+      durationSec: context.seedanceEditSource.billedDurationSec, aspectRatio: context.seedanceEditSource.pricingAspectRatio };
+  }
   if (!bounds) return context;
   const durationSec = context.seedanceEditSource?.billedDurationSec
     ?? (context.durationOption === 'auto' ? bounds.max : context.durationSec);

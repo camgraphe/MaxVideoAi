@@ -1,0 +1,808 @@
+{
+  "marketingName": "Seedance 2.6 Flash",
+  "versionLabel": "2.6 Flash",
+  "seo": {
+    "title": "Seedance 2.6 Flash | Vertical AI Video in 1080p | MaxVideoAI",
+    "description": "Create, edit or extend vertical video with Seedance 2.6 Flash. Try two openings in 9:16 and compare prices for 720p and 1080p."
+  },
+  "overview": "Create a vertical video in 720p or 1080p with Seedance 2.6 Flash. Move the umbrella opening from 0.8 to 2.8 seconds, then extend the shot to see who the photographer chooses to frame.",
+  "hero": {
+    "title": "Seedance 2.6 Flash",
+    "intro": "Create a vertical video in 720p or 1080p with Seedance 2.6 Flash. Move the umbrella opening from 0.8 to 2.8 seconds, then extend the shot to see who the photographer chooses to frame.",
+    "badge": "720p / 1080p · 4–30 s",
+    "ctaPrimary": {
+      "label": "Create with Flash",
+      "href": "/app?engine=seedance-2-6-flash"
+    },
+    "secondaryLinks": [
+      {
+        "label": "Browse Seedance examples",
+        "href": "/examples/seedance"
+      },
+      {
+        "label": "See all six modes",
+        "href": "#capabilities"
+      }
+    ]
+  },
+  "technicalOverviewTitle": "Settings",
+  "technicalOverview": [
+    {
+      "label": "Clip length",
+      "body": "4–30 seconds"
+    },
+    {
+      "label": "Resolution",
+      "body": "720p or 1080p"
+    },
+    {
+      "label": "Frame rate",
+      "body": "24 fps"
+    },
+    {
+      "label": "Format",
+      "body": "MP4 · 16:9 or 9:16"
+    },
+    {
+      "label": "Video input",
+      "body": "Text, a start image, first and last frames, visual or audio references, or a video to modify or extend."
+    },
+    {
+      "label": "Sound",
+      "body": "Native audio"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "How do I access Seedance 2.6 Flash?",
+      "a": "Sign in to MaxVideoAI and select Seedance 2.6 Flash in Create. Enter a prompt, choose the duration and resolution, then check the price before generating."
+    },
+    {
+      "q": "When should I choose Seedance 2.6 Flash?",
+      "a": "Choose Seedance 2.6 Flash to try different opening beats at 720p or 1080p. After one second, do we see the couple or the yellow umbrella? Decide how long to hold the secret."
+    },
+    {
+      "q": "How do I compare Seedance 2.6 Flash with standard Seedance 2.6?",
+      "a": "Try the first wedding prompt with both models at 1080p, 9:16 and ten seconds. Compare the spring click, the outline of the umbrella and the red heel. Check the quotes first."
+    },
+    {
+      "q": "How does Seedance 2.6 Flash differ from Seedance 2.5 Flash?",
+      "a": "Seedance 2.6 Flash offers 1080p as well as 720p. Seedance 2.5 Flash tops out at 720p. If you have an earlier project, check its model and settings before trying a new version."
+    },
+    {
+      "q": "Can I use a photo as the first frame?",
+      "a": "Yes. Add your image and describe how the subject moves. If you want the clip to end on a particular view, add a last frame too."
+    },
+    {
+      "q": "What settings work for vertical video?",
+      "a": "Choose 9:16 and keep the main action near the center. Flash supports 4 to 30 seconds at 24 fps and outputs MP4. Choose 16:9 for a horizontal shot."
+    },
+    {
+      "q": "Can I test the opening without sound?",
+      "a": "Yes. Turn off generated audio for a silent version, or mute playback to judge the same take without sound. To create a sound cue, enable native audio and describe what you want to hear."
+    },
+    {
+      "q": "How can I compare two 9:16 openings?",
+      "a": "Use the same starting image, duration, resolution and audio setting. Change just the first action in the prompt. Watch both versions with the sound off, then listen for the cue that marks the movement."
+    },
+    {
+      "q": "What will two 1080p variations cost?",
+      "a": "Check the displayed price of each 1080p clip in Create. Each generation is quoted separately. Add the two amounts to budget for both openings."
+    },
+    {
+      "q": "How do I give a vertical clip a different ending with Seedance 2.6 Flash?",
+      "a": "Choose Extend to pick up the last movement. In the wedding shot, the heel touches down and the photographer turns around. To change only the light on the umbrella, choose Modify. Add the source clip for a quote."
+    }
+  ],
+  "decision": {
+    "modelSlug": "seedance-2-6-flash",
+    "hero": {
+      "eyebrow": "BYTEDANCE · 720p / 1080p · 4–30 s",
+      "title": "Seedance 2.6 Flash",
+      "subtitle": "Two seconds change the story.",
+      "subtitleHighlights": [
+        "Two seconds change the story."
+      ],
+      "paragraph": "Direct a ten-second wedding comedy in 9:16. Compare an early reveal with a two-second delay, then check the quote for 720p or 1080p.",
+      "primaryCta": {
+        "label": "Create with Flash",
+        "href": "/app?engine=seedance-2-6-flash"
+      },
+      "secondaryCta": {
+        "label": "Browse Seedance examples",
+        "href": "/examples/seedance"
+      },
+      "quickLinks": [
+        {
+          "label": "Open prompts",
+          "href": "#prompting"
+        },
+        {
+          "label": "See settings",
+          "href": "#specs"
+        },
+        {
+          "label": "See all six modes",
+          "href": "#capabilities"
+        }
+      ]
+    },
+    "media": {
+      "caption": "Two openings for a vertical video",
+      "description": "Direct a ten-second wedding comedy in 9:16. Compare an early reveal with a two-second delay, then check the quote for 720p or 1080p.",
+      "renderLabel": "View example",
+      "badges": [
+        "720p / 1080p",
+        "4–30 s"
+      ],
+      "altContext": "Seedance 2.6 Flash · Two openings for a vertical video"
+    },
+    "features": [
+      {
+        "title": "4 to 30 seconds",
+        "body": "Choose a short clip for the opening or give a reveal time to develop.",
+        "tone": "duration"
+      },
+      {
+        "title": "720p or 1080p",
+        "body": "Keep one resolution across your tests so you can compare the first few frames at the same size.",
+        "tone": "quality"
+      },
+      {
+        "title": "Animate a still",
+        "body": "Use the same image for each variation when the opening composition matters.",
+        "tone": "reference"
+      },
+      {
+        "title": "Sound on cue",
+        "body": "Describe a short, distinct sound for the moment the subject moves.",
+        "tone": "audio"
+      }
+    ],
+    "decisionCards": [
+      {
+        "title": "Compare two openings",
+        "body": "Try the cue at 0.8 s, then at 2.8 s. Keep the shoes visible and the kiss hidden in both takes.",
+        "cta": {
+          "label": "Open prompts",
+          "href": "#prompting"
+        }
+      },
+      {
+        "title": "Already have a shot?",
+        "body": "Import the wedding take and animate the shadows on the canopy. Keep the rest of the shot intact.",
+        "cta": {
+          "label": "Modify a video",
+          "href": "#capability-modify"
+        }
+      }
+    ],
+    "referenceWorkflows": [
+      {
+        "title": "Use the same first frame",
+        "body": "Show both pairs of shoes, the folded umbrella and a few raised phones in the foreground."
+      },
+      {
+        "title": "Try the two timings",
+        "body": "Keep the first image, duration and resolution. Change the line about when the umbrella opens."
+      },
+      {
+        "title": "Compare the last frames",
+        "body": "Check that the canopy still reads as a circle. For a precise ending, add a final image with the umbrella open."
+      }
+    ],
+    "pricingCopy": {
+      "title": "Check the price for your shot",
+      "subtitle": "Choose your duration and resolution in Create to see the price before you generate.",
+      "footnote": "Each variation is a new generation. Check the updated price after changing settings.",
+      "ctaLabel": "See full pricing",
+      "ctaHref": "/pricing#seedance-2-6-flash-pricing"
+    },
+    "meta": {
+      "title": "Seedance 2.6 Flash | Vertical AI Video in 1080p | MaxVideoAI",
+      "description": "Create, edit or extend vertical video with Seedance 2.6 Flash. Try two openings in 9:16 and compare prices for 720p and 1080p."
+    }
+  },
+  "cinematic": {
+    "modelSlug": "seedance-2-6-flash",
+    "variant": "video",
+    "heroAssetId": null,
+    "titleLines": [
+      "Seedance 2.6",
+      "Flash"
+    ],
+    "subtitle": "Two seconds change the story.",
+    "primaryLabel": "Create with Flash",
+    "byline": "ByteDance · AI video",
+    "overviewLabel": "Overview",
+    "detailsLabel": "Settings",
+    "promptingLabel": "Prompts",
+    "intro": "Create a vertical video in 720p or 1080p with Seedance 2.6 Flash. Move the umbrella opening from 0.8 to 2.8 seconds, then extend the shot to see who the photographer chooses to frame.",
+    "caption": "Two openings for a vertical video",
+    "proofLabel": "Scene planning",
+    "examplesLabel": "Creation modes",
+    "pricingLabel": "Pricing",
+    "facts": [
+      {
+        "label": "Clip length",
+        "value": "4–30 s"
+      },
+      {
+        "label": "Resolution",
+        "value": "720p / 1080p"
+      },
+      {
+        "label": "Frame rate",
+        "value": "24 fps"
+      },
+      {
+        "label": "Format",
+        "value": "MP4 · 16:9 / 9:16"
+      }
+    ],
+    "providerCapabilities": {
+      "title": "Compare two openings with the same framing",
+      "intro": "Make one shot, then change the timing of a single gesture. Watch both versions on mute to see which one reads first.",
+      "items": [
+        {
+          "title": "Text or images",
+          "body": "Describe the path of the subject. If you have an opening image, add it as the first frame. A second image can guide the final composition."
+        },
+        {
+          "title": "Source video",
+          "body": "For a new shot, give each reference a job. For an edit, name what must stay intact. For an extension, describe the first movement after the cut."
+        }
+      ],
+      "source": {
+        "label": "BytePlus · Model specifications · Seedance 2.6 Flash",
+        "href": "https://ai.byteplus.com/ark/region%3Aap-southeast-1/model/detail?Id=dreamina-seedance-2-6-flash"
+      }
+    },
+    "promptAssistant": {
+      "title": "Write a third opening with Milo",
+      "body": "Ask Milo for a third opening to the ten-second wedding shot. Keep the red heel as the only clue to the kiss.",
+      "action": "Open Milo"
+    },
+    "alternatives": {
+      "title": "Which model fits the footage you have?",
+      "models": [
+        {
+          "slug": "seedance-2-5-flash",
+          "reason": "Revisit the original settings of an existing Seedance 2.5 Flash project in 480p or 720p."
+        },
+        {
+          "slug": "seedance-2-5",
+          "reason": "Use native Draft to review several takes and finish the selected one in 1080p."
+        },
+        {
+          "slug": "happywan",
+          "reason": "Give a single scene up to 45 seconds when 30 seconds would cut the action short."
+        }
+      ]
+    },
+    "capabilities": {
+      "title": "How to time an opening shot",
+      "intro": "At the wedding, change when the umbrella opens. On the train, let the reflection take the lead. Explore six ways to change the meaning of a gesture.",
+      "diagramLabel": "Framing and uses",
+      "items": [
+        {
+          "id": "create",
+          "label": "Create",
+          "title": "The kiss nobody gets to film",
+          "body": "On the city hall steps a wedding photographer opens a yellow umbrella to give two newlyweds their first kiss in private. Watch the red shoes below the rim.",
+          "stages": [
+            "Phones go up",
+            "Umbrella opens",
+            "One heel lifts"
+          ],
+          "uses": [
+            "Vertical comedy",
+            "Two opening beats",
+            "Visual punchlines"
+          ],
+          "note": "Keep the red shoes in view under the umbrella. A little drizzle is enough to outline it against the phones.",
+          "actions": [
+            {
+              "mode": "t2v",
+              "label": "Try the text prompt"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "The signal",
+              "The secret"
+            ],
+            "caption": "The screen fills with yellow. A red heel gives the kiss away.",
+            "resultLabel": "The kiss nobody gets to film",
+            "promptNote": "10 s · 9:16 · 1080p · sound on. Change only the opening cue.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "opening-in",
+                  "alt": "A wedding photographer raises a hand below a couple on rainy steps as guests record on their phones."
+                },
+                {
+                  "id": "opening-out",
+                  "alt": "An open yellow umbrella hides the couple. A red shoe rises beside a black pair."
+                }
+              ],
+              "credit": "AI concept frames created with ImageGen by MaxVideoAI. These illustrate the plan before a Seedance shoot."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [],
+            "resultLabel": "Video result",
+            "caption": "The screen fills with yellow. A red heel gives the kiss away."
+          }
+        },
+        {
+          "id": "image",
+          "label": "Animate",
+          "title": "When your reflection goes out without you",
+          "body": "An exhausted passenger falls asleep on the last train. The reflection in the glass starts to dance while her temple stays pressed to the window.",
+          "stages": [
+            "A faithful reflection",
+            "One extra beat",
+            "A dance behind glass"
+          ],
+          "uses": [
+            "Music videos",
+            "Character studies",
+            "Reflections"
+          ],
+          "note": "Start with a convincing reflection. Keep the scratches in front of the dancer so the viewer can still see the glass.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Animate a photo"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Home from work",
+              "The party she missed"
+            ],
+            "caption": "The reflection dances. The real passenger barely moves.",
+            "resultLabel": "When your reflection goes out without you",
+            "promptNote": "14 s · 16:9 · 1080p · sound on. Use a photo with room in the window for a raised arm.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "metro-in",
+                  "alt": "A tired passenger rests her head against a train window beside her reflection."
+                },
+                {
+                  "id": "metro-out",
+                  "alt": "The passenger sleeps as her reflection raises an arm in a streak of pink light."
+                }
+              ],
+              "credit": "AI concept frames created with ImageGen by MaxVideoAI. These illustrate the plan before a Seedance shoot."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "First frame"
+            ],
+            "resultLabel": "Video result",
+            "caption": "The reflection dances. The real passenger barely moves."
+          }
+        },
+        {
+          "id": "frames",
+          "label": "First and last frames",
+          "title": "A standing ovation for two",
+          "body": "A clown salutes to thunderous applause. Travel halfway around him until the auditorium comes into view. His daughter has come straight from work. She is the entire audience.",
+          "stages": [
+            "The bow",
+            "Move round the stage",
+            "The answering salute"
+          ],
+          "uses": [
+            "Camera arcs",
+            "Sound perspective",
+            "Reverse angles"
+          ],
+          "note": "The actor stays on his mark. Let the camera and the sound reveal how many people are clapping.",
+          "actions": [
+            {
+              "mode": "i2v",
+              "label": "Use two frames"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "From the stalls",
+              "From the stage"
+            ],
+            "caption": "A private two-finger salute links the two views.",
+            "resultLabel": "A standing ovation for two",
+            "promptNote": "15 s · 16:9 · 1080p · sound on. Use two views from opposite sides of the performer.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "curtain-in",
+                  "alt": "An older clown in a black tailcoat bows in front of red velvet with two fingers at his temple."
+                },
+                {
+                  "id": "curtain-out",
+                  "alt": "Seen over his shoulder, a woman in hospital scrubs returns the salute in an otherwise empty auditorium."
+                }
+              ],
+              "credit": "AI concept frames created with ImageGen by MaxVideoAI. These illustrate the plan before a Seedance shoot."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "First frame",
+              "Last frame"
+            ],
+            "resultLabel": "Video result",
+            "caption": "A private two-finger salute links the two views."
+          }
+        },
+        {
+          "id": "references",
+          "label": "References",
+          "title": "One more stop",
+          "body": "Bring back the commuter’s portrait and the clip of her reflection dancing. Move the lens closer to the window. This time the reflection leads with one gesture. The commuter answers just before the train reaches the platform.",
+          "stages": [
+            "Set the face",
+            "Borrow the rhythm",
+            "Switch the lead"
+          ],
+          "uses": [
+            "Duet",
+            "Reflection",
+            "Alternate ending"
+          ],
+          "note": "Keep each hand on its own side of the glass. One small difference in timing makes the encounter legible.",
+          "actions": [
+            {
+              "mode": "ref2v",
+              "label": "Combine my references"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Portrait",
+              "Movement",
+              "Planned ending"
+            ],
+            "caption": "They have one stop to get in sync.",
+            "resultLabel": "One more stop",
+            "promptNote": "Add the portrait and train clip. Set the new shot to 9 seconds. Use the clip for rhythm.",
+            "illustration": {
+              "layout": "references",
+              "frames": [
+                {
+                  "id": "metro-in",
+                  "alt": "A tired passenger rests her head against a train window beside her reflection."
+                },
+                {
+                  "id": "metro-out",
+                  "alt": "The passenger sleeps as her reflection raises an arm in a streak of pink light."
+                },
+                {
+                  "id": "duet-option",
+                  "alt": "The passenger and her reflection smile at each other, each holding a finger close to the train window."
+                }
+              ],
+              "credit": "AI concept frames created with ImageGen by MaxVideoAI. These illustrate the plan before a Seedance shoot."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Portrait",
+              "Train clip"
+            ],
+            "resultLabel": "Video result",
+            "caption": "They have one stop to get in sync."
+          }
+        },
+        {
+          "id": "modify",
+          "label": "Modify",
+          "title": "Their first dance",
+          "body": "The yellow umbrella has just hidden the kiss. Two shadows begin to dance across its canopy. The guests get a glimpse of the couple’s first dance, fifty years earlier.",
+          "stages": [
+            "Keep the opening",
+            "Light the canopy",
+            "Animate the shadows"
+          ],
+          "uses": [
+            "Shadow play",
+            "Wedding short",
+            "Flashback"
+          ],
+          "note": "Wait for the click of the umbrella before the silhouettes appear. Follow the ribs of the canopy and keep the rest of the take intact.",
+          "actions": [
+            {
+              "mode": "v2v",
+              "label": "Modify my video"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Source",
+              "Concept"
+            ],
+            "caption": "The kiss stays private. Their first dance is for everyone.",
+            "resultLabel": "Their first dance",
+            "promptNote": "Attach the vertical wedding shot. Change only the light on the umbrella, preserving timing and framing.",
+            "illustration": {
+              "layout": "reveal",
+              "frames": [
+                {
+                  "id": "opening-out",
+                  "alt": "An open yellow umbrella hides the couple. A red shoe rises beside a black pair."
+                },
+                {
+                  "id": "eclipse-option",
+                  "alt": "Two dancing silhouettes glow on the yellow umbrella concealing the newlyweds."
+                }
+              ],
+              "credit": "AI concept frames created with ImageGen by MaxVideoAI. These illustrate the plan before a Seedance shoot."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "Source shot"
+            ],
+            "resultLabel": "Video result",
+            "caption": "The kiss stays private. Their first dance is for everyone."
+          }
+        },
+        {
+          "id": "extend",
+          "label": "Extend",
+          "title": "Turn around",
+          "body": "The couple are safely hidden. The bride takes the umbrella. The photographer steps down and turns her camera on the guests who have just put their phones away.",
+          "stages": [
+            "Pick up the gesture",
+            "Step down",
+            "Release the shutter"
+          ],
+          "uses": [
+            "Comic payoff",
+            "Implied reverse angle",
+            "Vertical short"
+          ],
+          "note": "Keep the umbrella open and the same ambient sound. One flash tells the audience who just had their picture taken.",
+          "actions": [
+            {
+              "mode": "extend",
+              "label": "Extend my video"
+            }
+          ],
+          "visual": {
+            "labels": [
+              "Last frame",
+              "Planned continuation"
+            ],
+            "caption": "The wedding portrait belongs to the people who stopped filming.",
+            "resultLabel": "Turn around",
+            "promptNote": "Attach the wedding clip and ask for another 7 seconds. Match the red heel touching down.",
+            "illustration": {
+              "layout": "sequence",
+              "frames": [
+                {
+                  "id": "opening-out",
+                  "alt": "An open yellow umbrella hides the couple. A red shoe rises beside a black pair."
+                },
+                {
+                  "id": "photographer-option",
+                  "alt": "The photographer aims her camera at the guests, with the yellow umbrella still open behind her."
+                }
+              ],
+              "credit": "AI concept frames created with ImageGen by MaxVideoAI. These illustrate the plan before a Seedance shoot."
+            }
+          },
+          "demonstration": {
+            "sourceLabels": [
+              "End of source shot"
+            ],
+            "resultLabel": "Video result",
+            "caption": "The wedding portrait belongs to the people who stopped filming.",
+            "continuation": {
+              "previewLabel": "Preview the continuation",
+              "resetLabel": "Replay the ending"
+            }
+          }
+        }
+      ],
+      "controls": {
+        "title": "Compare one cue at a time",
+        "body": "Keep the crop and sound fixed. Move one beat, compare the openings, then check the quote in Create."
+      }
+    },
+    "watchWithSoundLabel": "Watch the film with sound"
+  },
+  "prompting": {
+    "modelSlug": "seedance-2-6-flash",
+    "section": {
+      "title": "Two prompts for the same opening",
+      "intro": "A photographer has to keep the first kiss off every phone in the room. Keep both ten-second shots identical except for the moment she opens the yellow umbrella.",
+      "tip": "Put both takes side by side and pause one second in. Which frame tells you more?",
+      "guide": null,
+      "referencesTitle": "The kiss nobody gets to film",
+      "showPromptLibrary": true
+    },
+    "tabs": [
+      {
+        "id": "opening",
+        "label": "Take A",
+        "title": "Out of shot · A",
+        "description": "10 s · 9:16 · 1080p · sound on. Open at 0.8 seconds.",
+        "copy": "A ten-second vertical 9:16 live-action short about the one image a professional wedding photographer has been paid to prevent. The family has their phones ready. The newlyweds have hired a professional to keep their first kiss entirely to themselves. Make the audience discover this pact through a single bright disc and a red shoe.\n\nStand precisely where a wedding guest would stand, low on the rain-dark stone steps of a civic building. A vertical 38 mm frame looking slightly uphill, locked and centred on the couple. Pale grey columns, dark door, soft cold overcast light, rain sharply silver against the doorway. At the bottom corners four raised smartphones in dark out-of-focus hands. Beyond them one empty step. Then, on the same step as each other, our couple. She is 68 with short white curls, a tiny net veil, tailored ivory trousers and startling red patent pumps. He is 71, trim white beard, dark navy dinner suit, black shoes. Their profiles face each other, close but still apart. Let them have the complete gravity of two people who took their time getting here.\n\nAt screen right one step nearer us, a Black photographer in her thirties with a close-cropped head, small gold hoop, wet black suit and two cameras hanging unused on straps. She has the concentration of a goalkeeper at a penalty. A very tightly furled canary-yellow umbrella is held ready across her hip. The only other saturated colour in this near-monochrome photograph is the bride's red shoes.\n\nOpening cue\nAt frame one the photographer holds one palm out towards the phones. The bride gives her a tiny conspiratorial nod. The photographer raises the closed umbrella, pointing its tip directly at us. Trigger the opening at 0.8 seconds. Keep the two faces apart until they are hidden.\n\nThe instant the spring goes\nOne clean snap of ribs. For a fraction of a second the sideways canopy drives a ring of droplets into the air. In one continuous physical motion a flat yellow circle opens between the couple and all the phones. The OUTSIDE of the umbrella faces the lens, tip at centre, round and opaque as a little artificial sun. The photographer braces on the right, one of her cameras swings forward and back against her hip. Set the top of the disc just above the couple's heads and the bottom at mid-shin. No hair, face, bouquet or hand escapes its outline. Leave four unmistakable shoes visible together on one granite step. The raised phone screens in the foreground all become soft rectangles of yellow. There is no need to read them.\n\nFrom the instant of coverage to second six\nHold the shield in place. Let a few phone arms drift sideways, trying in vain to get a better view. See the photographer silently correct the angle by a couple of centimetres. Keep the perfect geometry of the joke. Her expression remains entirely professional. The couple behind it is allowed one long unobserved moment.\n\n6.0–10.0 / Evidence\nDo not move the camera. Beneath the yellow circle the red shoes shuffle closer to the polished black pair. The bride rises onto the ball of one foot, her far heel lifting into the air. Keep it there for one unhurried count while a little stream of rain falls from the rim. Now we know exactly what we missed. One by one the phones drop out of the bottom of frame. The red heel comes down with the tiniest audible click. The photographer permits herself a sideways smile. Keep the shield up through the cut.\n\nPlay the sound from our side of the umbrella. A ridiculous flurry of shutter imitations, the low spring thump, the intimate drum of rain on synthetic fabric, the rubber squeak of one polished shoe and the final dry heel click. No actual view of the kiss, no music, no dialogue, no text, titles or social graphics. Real rain and real-time movement.",
+        "language": "en"
+      },
+      {
+        "id": "variation",
+        "label": "Take B",
+        "title": "Out of shot · B",
+        "description": "10 s · 9:16 · 1080p · sound on. Delay the same action by two seconds.",
+        "copy": "A ten-second vertical 9:16 live-action short about the one image a professional wedding photographer has been paid to prevent. The family has their phones ready. The newlyweds have hired a professional to keep their first kiss entirely to themselves. Make the audience discover this pact through a single bright disc and a red shoe.\n\nStand precisely where a wedding guest would stand, low on the rain-dark stone steps of a civic building. A vertical 38 mm frame looking slightly uphill, locked and centred on the couple. Pale grey columns, dark door, soft cold overcast light, rain sharply silver against the doorway. At the bottom corners four raised smartphones in dark out-of-focus hands. Beyond them one empty step. Then, on the same step as each other, our couple. She is 68 with short white curls, a tiny net veil, tailored ivory trousers and startling red patent pumps. He is 71, trim white beard, dark navy dinner suit, black shoes. Their profiles face each other, close but still apart. Let them have the complete gravity of two people who took their time getting here.\n\nAt screen right one step nearer us, a Black photographer in her thirties with a close-cropped head, small gold hoop, wet black suit and two cameras hanging unused on straps. She has the concentration of a goalkeeper at a penalty. A very tightly furled canary-yellow umbrella is held ready across her hip. The only other saturated colour in this near-monochrome photograph is the bride's red shoes.\n\nOpening cue\nAt frame one the photographer holds one palm out towards the phones. The bride gives her a tiny conspiratorial nod. The photographer raises the closed umbrella, pointing its tip directly at us. Trigger the opening at 2.8 seconds. Keep the two faces apart until they are hidden.\n\nThe instant the spring goes\nOne clean snap of ribs. For a fraction of a second the sideways canopy drives a ring of droplets into the air. In one continuous physical motion a flat yellow circle opens between the couple and all the phones. The OUTSIDE of the umbrella faces the lens, tip at centre, round and opaque as a little artificial sun. The photographer braces on the right, one of her cameras swings forward and back against her hip. Set the top of the disc just above the couple's heads and the bottom at mid-shin. No hair, face, bouquet or hand escapes its outline. Leave four unmistakable shoes visible together on one granite step. The raised phone screens in the foreground all become soft rectangles of yellow. There is no need to read them.\n\nFrom the instant of coverage to second six\nHold the shield in place. Let a few phone arms drift sideways, trying in vain to get a better view. See the photographer silently correct the angle by a couple of centimetres. Keep the perfect geometry of the joke. Her expression remains entirely professional. The couple behind it is allowed one long unobserved moment.\n\n6.0–10.0 / Evidence\nDo not move the camera. Beneath the yellow circle the red shoes shuffle closer to the polished black pair. The bride rises onto the ball of one foot, her far heel lifting into the air. Keep it there for one unhurried count while a little stream of rain falls from the rim. Now we know exactly what we missed. One by one the phones drop out of the bottom of frame. The red heel comes down with the tiniest audible click. The photographer permits herself a sideways smile. Keep the shield up through the cut.\n\nPlay the sound from our side of the umbrella. A ridiculous flurry of shutter imitations, the low spring thump, the intimate drum of rain on synthetic fabric, the rubber squeak of one polished shoe and the final dry heel click. No actual view of the kiss, no music, no dialogue, no text, titles or social graphics. Real rain and real-time movement.",
+        "language": "en"
+      },
+      {
+        "id": "first-frame",
+        "label": "From a photo",
+        "title": "The last train",
+        "description": "14 s · 16:9 · 1080p · sound on. Use a photo with room in the window for a raised arm.",
+        "copy": "Animate the supplied start photograph as a single fourteen-second 16:9 take. A woman has missed the party she dressed for. On the last train home her reflection goes without her. Only the image inside the window may disobey physics. Give the left half the uneventful weight of a late-night documentary and the right half the private electricity of a music video.\n\nAnchor everything in the photograph. The young adult office worker with the untidy low knot and damp fringe stays seated on the LEFT, temple resting against the carriage window. Charcoal blazer, a sliver of an old silver sequin top at the collar, one finger on a raised knee. The very same face occupies the glass to the RIGHT, slightly darker and crossed by the reflected streak of a green strip light. Sit with her at seat height on a normal lens. The camera is secured to the carriage. Let the vehicle sway a little and the lights outside move. Keep the fine scratches in this pane in exactly the same place relative to the lens for the whole shot.\n\n0–3 seconds / An honest reflection\nAt first everything agrees perfectly, two foreheads almost meeting. Her eyelids close the rest of the way. Her index finger taps twice on her knee to the spacing of two rail joints. Both taps are echoed exactly in the glass. The real finger comes to rest. A third, smaller tap occurs ONLY in the reflection. Allow us time to catch it out of the corner of an eye. The sound of the third tap has a little more bass than seems possible.\n\n3–6 seconds / Someone is awake\nThe train enters a dark section of tunnel. In the glass the woman's eyes open and she looks sideways at her sleeping self. The real face stays entirely asleep. The reflected temple lifts from the point of contact, slowly at first as if unsticking from something. One reflected shoulder rolls back and the lapel falls open to catch light across a whole field of silver sequins. The real jacket hardly moves except with breathing. A strip of warm passing light travels straight through the reflection. We are still looking at glass.\n\n6–10.5 seconds / One dance phrase\nOn the right the reflected woman rises just enough to throw her chin back into a slim band of magenta tunnel light. The movement begins in that same index finger, threads through a loose wrist, lifts an elbow and draws a single arc of the forearm over her forehead, the gesture of shielding her eyes from a sunrise. Her chest follows one beat late. A full, unguarded smile with eyes closed. One tiny shoulder accent sends a few pinpricks of light down the silver cloth. Keep her face inside the window, recognizable, translucent and confined by its rubber seal. An overhead strip and scratches remain in front of her at all times. Stay with the simultaneous contrast. The real woman on the left has not once lifted her head.\n\n10.5–14 seconds / Something crossed over\nA bright cream station column sweeps across the pane from right to left as the train arrives. Let that practical wash of light return the reflection to perfect resting alignment. Both temples touch again in the now grey-green window. A few quiet frames of completely ordinary commuter life. Then the sleeping woman's REAL index finger traces a tiny version of the dancer's arc against her knee and taps that extra third beat. Her eyes remain shut. Cut there, on the tiniest souvenir of the night.\n\nScore the scene with the train itself. Pairs of rail impacts acquire a warm low kick in the tunnel. A sustained motor pitch opens into a soft original bass line during the arm phrase. At the station the bass vanishes in a pneumatic sigh. Let one fingernail be the last percussion. No lyrics or announcement. Hold the slight green cast in the real carriage, the single moving blush of club light inside the pane and the quiet texture of 35 mm film in the blacks. No cut, duplicate physical passenger, composited split line, writing or subtitles.",
+        "language": "en"
+      }
+    ],
+    "tabNotes": [
+      {
+        "tabId": "opening",
+        "body": "Can you read the signal before the canopy opens?"
+      },
+      {
+        "tabId": "variation",
+        "body": "Does the extra pause give the joke away?"
+      },
+      {
+        "tabId": "first-frame",
+        "body": "Start with a convincing reflection. Keep the scratches in front of the dancer so the viewer can still see the glass."
+      }
+    ],
+    "globalPrinciples": [
+      "Put both takes side by side and pause one second in. Which frame tells you more?",
+      "Timing in a prompt gives direction. Set the actual clip length in Create.",
+      "When using two images, match the subject’s scale and the direction of light unless you intend to change them."
+    ],
+    "engineWhy": [
+      "The screen fills with yellow. A red heel gives the kiss away."
+    ],
+    "demo": {
+      "title": "Out of shot · A",
+      "promptLabel": "Starting prompt",
+      "prompt": "A ten-second vertical 9:16 live-action short about the one image a professional wedding photographer has been paid to prevent. The family has their phones ready. The newlyweds have hired a professional to keep their first kiss entirely to themselves. Make the audience discover this pact through a single bright disc and a red shoe.\n\nStand precisely where a wedding guest would stand, low on the rain-dark stone steps of a civic building. A vertical 38 mm frame looking slightly uphill, locked and centred on the couple. Pale grey columns, dark door, soft cold overcast light, rain sharply silver against the doorway. At the bottom corners four raised smartphones in dark out-of-focus hands. Beyond them one empty step. Then, on the same step as each other, our couple. She is 68 with short white curls, a tiny net veil, tailored ivory trousers and startling red patent pumps. He is 71, trim white beard, dark navy dinner suit, black shoes. Their profiles face each other, close but still apart. Let them have the complete gravity of two people who took their time getting here.\n\nAt screen right one step nearer us, a Black photographer in her thirties with a close-cropped head, small gold hoop, wet black suit and two cameras hanging unused on straps. She has the concentration of a goalkeeper at a penalty. A very tightly furled canary-yellow umbrella is held ready across her hip. The only other saturated colour in this near-monochrome photograph is the bride's red shoes.\n\nOpening cue\nAt frame one the photographer holds one palm out towards the phones. The bride gives her a tiny conspiratorial nod. The photographer raises the closed umbrella, pointing its tip directly at us. Trigger the opening at 0.8 seconds. Keep the two faces apart until they are hidden.\n\nThe instant the spring goes\nOne clean snap of ribs. For a fraction of a second the sideways canopy drives a ring of droplets into the air. In one continuous physical motion a flat yellow circle opens between the couple and all the phones. The OUTSIDE of the umbrella faces the lens, tip at centre, round and opaque as a little artificial sun. The photographer braces on the right, one of her cameras swings forward and back against her hip. Set the top of the disc just above the couple's heads and the bottom at mid-shin. No hair, face, bouquet or hand escapes its outline. Leave four unmistakable shoes visible together on one granite step. The raised phone screens in the foreground all become soft rectangles of yellow. There is no need to read them.\n\nFrom the instant of coverage to second six\nHold the shield in place. Let a few phone arms drift sideways, trying in vain to get a better view. See the photographer silently correct the angle by a couple of centimetres. Keep the perfect geometry of the joke. Her expression remains entirely professional. The couple behind it is allowed one long unobserved moment.\n\n6.0–10.0 / Evidence\nDo not move the camera. Beneath the yellow circle the red shoes shuffle closer to the polished black pair. The bride rises onto the ball of one foot, her far heel lifting into the air. Keep it there for one unhurried count while a little stream of rain falls from the rim. Now we know exactly what we missed. One by one the phones drop out of the bottom of frame. The red heel comes down with the tiniest audible click. The photographer permits herself a sideways smile. Keep the shield up through the cut.\n\nPlay the sound from our side of the umbrella. A ridiculous flurry of shutter imitations, the low spring thump, the intimate drum of rain on synthetic fabric, the rubber squeak of one polished shoe and the final dry heel click. No actual view of the kiss, no music, no dialogue, no text, titles or social graphics. Real rain and real-time movement.",
+      "notes": [
+        "10 s · 9:16 · 1080p · sound on. Open at 0.8 seconds.",
+        "Can you read the signal before the canopy opens?"
+      ],
+      "summary": {
+        "subject": "Newlyweds and their photographer",
+        "action": "Hide their first kiss",
+        "camera": "A guest’s eye view from the steps",
+        "style": "Slate rain, yellow silk and red shoes",
+        "output": "10 s · 9:16 · 1080p"
+      },
+      "presentationOverrides": {
+        "modeLabel": "Text to video",
+        "outputLabel": "10 s · 9:16 · 1080p",
+        "duration": "10 s",
+        "aspectRatio": "9:16",
+        "audioChipMode": "supported",
+        "audioChipLabel": null,
+        "altContext": "On the city hall steps a wedding photographer opens a yellow umbrella to give two newlyweds their first kiss in private. Watch the red shoes below the rim."
+      }
+    },
+    "imageExamples": null,
+    "recipe": {
+      "label": "The kiss nobody gets to film",
+      "excerpt": "On the city hall steps a wedding photographer opens a yellow umbrella to give two newlyweds their first kiss in private. Watch the red shoes below the rim.",
+      "note": "The screen fills with yellow. A red heel gives the kiss away.",
+      "factors": [
+        {
+          "icon": "framing",
+          "title": "Keep the shoes visible",
+          "body": "Leave the bottom quarter open for two pairs of shoes and the line of phones."
+        },
+        {
+          "icon": "motion",
+          "title": "Change one cue",
+          "body": "The canopy opens at 0.8 seconds in A and 2.8 seconds in B."
+        },
+        {
+          "icon": "sound",
+          "title": "Listen for the heel",
+          "body": "Separate the umbrella’s spring from the final click of a heel on granite."
+        }
+      ]
+    }
+  },
+  "examples": {
+    "modelSlug": "seedance-2-6-flash",
+    "showWhenEmpty": false,
+    "section": {
+      "title": "Seedance gallery",
+      "intro": "Look at the first second of a Seedance film with the sound off. What draws your eye? Open the film to check the model, settings and original prompt.",
+      "defaultCtaLabel": "Browse Seedance examples",
+      "recreateLabel": null
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "All"
+      },
+      {
+        "id": "action",
+        "label": "Action"
+      },
+      {
+        "id": "cinematic",
+        "label": "Cinematic"
+      }
+    ],
+    "proofItems": [
+      {
+        "id": "opening",
+        "icon": "image",
+        "title": "First frame",
+        "body": "Notice what you can identify before the subject moves."
+      },
+      {
+        "id": "movement",
+        "icon": "zap",
+        "title": "Movement",
+        "body": "Follow the subject through the whole frame."
+      },
+      {
+        "id": "contact",
+        "icon": "sparkles",
+        "title": "Contact",
+        "body": "Watch what happens when two surfaces meet."
+      },
+      {
+        "id": "sound",
+        "icon": "audio",
+        "title": "Sound",
+        "body": "Listen for the moment the main action begins."
+      },
+      {
+        "id": "ending",
+        "icon": "maximize",
+        "title": "Ending",
+        "body": "Pause on the last frame to judge the cut."
+      }
+    ],
+    "fallbackItems": null,
+    "cinematic": {
+      "gallery": {
+        "navLabel": "Seedance family",
+        "title": "Seedance films and prompts",
+        "intro": "Look at the first second of a Seedance film with the sound off. What draws your eye? Open the film to check the model, settings and original prompt.",
+        "linkLabel": "Explore Seedance films and prompts"
+      },
+      "provenance": "This gallery brings together several Seedance versions. The model shown on each film identifies the version used.",
+      "panels": []
+    }
+  },
+  "custom": {
+    "faqTitle": "Seedance 2.6 Flash FAQ",
+    "boundaries": [
+      "Timing in a prompt gives direction. Set the actual clip length in Create.",
+      "When using two images, match the subject’s scale and the direction of light unless you intend to change them."
+    ],
+    "troubleshootingItems": [
+      "If the umbrella opens outside the frame, give it more room on each side in the opening image.",
+      "If both takes feel the same, move the first action later in the second prompt and keep the total length fixed."
+    ]
+  }
+}

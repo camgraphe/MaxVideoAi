@@ -43,12 +43,14 @@ export function ModelsCatalogTopPicksPanel({ title, viewAllLabel, items }: Model
                 <span title={item.launchReview.disclosure} data-score-review="launch-editorial" className="block text-[10px] font-medium text-text-muted">{item.launchReview.label}</span>
               ) : item.scoreReviewLabel ? <span title={item.scoreReviewDisclosure ?? undefined} data-score-review="editorial-estimated" className="block text-[10px] font-medium text-text-muted">{item.scoreReviewLabel}</span> : null}
             </span>
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-hairline bg-surface text-sm font-semibold text-text-primary">
-              <span>
-                {item.launchReview?.formattedScore ?? (item.score != null ? `${item.scoreReviewLabel ? '≈' : ''}${item.score.toFixed(1)}` : '-')}
-                <span className="text-[8px] font-medium text-text-muted">/10</span>
+            {item.launchReview || item.score != null ? (
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-hairline bg-surface text-sm font-semibold text-text-primary">
+                <span>
+                  {item.launchReview?.formattedScore ?? `${item.scoreReviewLabel ? '≈' : ''}${item.score?.toFixed(1)}`}
+                  <span className="text-[8px] font-medium text-text-muted">/10</span>
+                </span>
               </span>
-            </span>
+            ) : <ArrowRight className="h-4 w-4 shrink-0 text-text-muted" aria-hidden />}
           </Link>
         ))}
       </div>

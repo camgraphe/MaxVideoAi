@@ -1,4 +1,5 @@
 import { projectCanonicalQuoteToSnapshot, quoteCanonicalPricing } from '@maxvideoai/pricing';
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { MAGI_2_ID } from '@/lib/magi-2';
 import { collectSellableManualTariffCoverage } from '@/lib/pricing-audit/manual-tariff-coverage';
@@ -11,11 +12,11 @@ import { computeCanonicalBillingSnapshot } from './quote-billing';
 import { resolveServerBillingPolicy } from './resolve-pricing-policy';
 import { newVideoTariffFamily } from '@/lib/pricing-audit/video-operation-tariff-inventory';
 
-/** HappyWan and MAGI-2 have separate launch tariffs and no historical baseline. */
+/** HappyWan, MAGI-2 and Seedance 2.6 have separate launch tariffs and no historical baseline. */
 export function collectInitialCustomerTariffCoverage() {
   const { scenarios, gaps } = collectSellableManualTariffCoverage();
   const hasHistoricalBaseline = ({ modelId }: { modelId: string }) =>
-    !isHappyWanEngineId(modelId) && modelId !== MAGI_2_ID;
+    !isHappyWanEngineId(modelId) && modelId !== MAGI_2_ID && !isSeedance26EngineId(modelId);
   return {
     scenarios: scenarios.filter(hasHistoricalBaseline),
     gaps: gaps.filter(hasHistoricalBaseline),

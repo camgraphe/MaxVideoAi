@@ -1,6 +1,39 @@
 import { getEvergreenExampleFamilyCopy } from './family-overview';
 import type { CanonicalExampleModelSlug, LocalizedModelDescriptor } from '@/lib/examples/modelLandingTypes';
 
+function seedanceFaq(starter = {
+  question: 'Which Seedance model should I start with for examples and prompt testing?',
+  answer:
+    'Try Seedance 2.5 for native Draft and mixed references. Seedance 2.0 also offers 4K, Fast helps test variations and Mini suits batches.',
+}) {
+  return [
+    {
+      question: 'Are all Seedance examples on this page generated with Seedance 2.5?',
+      answer:
+        'No. The gallery keeps factual labels for Seedance 2.5, Seedance 2.0, Fast, Mini and historical 1.5 Pro renders so you can compare the actual route used. New 1.5 generations are closed.',
+    },
+    starter,
+    {
+      question: 'What settings affect Seedance video pricing most?',
+      answer:
+        'Duration, generated audio and the use of a source video have the greatest impact on the price. Keep those settings aligned when comparing routes.',
+    },
+  ];
+}
+
+export const EN_SEEDANCE_26 = {
+  standard: 'Seedance 2.6 supports 720p, 1080p and 4K.',
+  flash: 'Seedance 2.6 Flash offers 720p and 1080p.',
+  promptPatterns: 'A boxer walks in to a roar. Instead of the opening bell we hear a ping-pong ball. Her grandmother serves. Hide the net until the first bounce.',
+  strengthsLimits: 'Create a 4–30 second shot in 16:9 or 9:16 with optional sound. Start from text, animate an image or set both the first and last frames. Mix visual and audio references, edit a shot or extend it. The 2.6 family excludes 480p and Draft.',
+  flash25Summary: 'Seedance 2.5 Flash supports 480p and 720p. Standard 2.5 also offers native Draft.',
+  flash25Limits: 'Seedance 2.5 Flash accepts up to 10 images, 5 videos and 5 audio references, including audio alone. It exports MP4 or MOV.',
+  faq: seedanceFaq({
+    question: 'How can I test reaction timing with the 2.6 family?',
+    answer: 'Use the same prompt and set 14 seconds, 16:9 and 1080p with sound on. Compare the first bounce, the strike and the boxer’s reaction.',
+  }),
+};
+
 export const EN_SEEDANCE_FLASH_ADDITION = {
   summary: 'Seedance 2.5 Flash makes 4–30 second clips at 480p or 720p. For 1080p or native Draft-to-final, use standard 2.5.',
   promptPatterns: 'For Flash, give each image, video or audio reference a clear role. Describe the action in order, then the camera and sound. Keep the source clip separate when editing or extending a video.',
@@ -216,29 +249,13 @@ export const EN_MODEL_DATA: Partial<Record<CanonicalExampleModelSlug, LocalizedM
   },
   seedance: {
     ...getEvergreenExampleFamilyCopy('en', 'Seedance'),
-    summary: "Seedance 2.5 supports 4–30 second videos up to 1080p, generated audio, references, editing and extension. Seedance 2.0 remains available for 4K. Use Fast to test variations and Mini to make batches on a budget. Earlier 1.5 Pro videos remain labeled, although new 1.5 generations are closed.",
+    summary: "Seedance 2.5 supports 4–30 second videos up to 4K, generated audio, references, editing and extension. Seedance 2.0 remains available for 4K. Use Fast to test variations and Mini to make batches on a budget. Earlier 1.5 Pro videos remain labeled, although new 1.5 generations are closed.",
     promptPatterns:
       'For Seedance 2.5, define one core action, camera direction and reference role before adding scene detail. Keep the same prompt structure when comparing 2.5 with Seedance 2.0, Fast or Mini.',
     strengthsLimits:
-      'Use Seedance 2.5 when longer duration, generated audio, mixed references, editing or extension matter. Choose landscape, square or vertical video at 480p, 720p or 1080p.',
+      'Seedance 2.5 supports mixed references, editing and extension. Choose 480p, 720p, 1080p or 4K according to the mode. Try native Draft to check the timing before a final render.',
     pricingNotes: "Duration, audio and source files can affect the price. Check the current estimate on the video when available, then review the quote for your own settings in the app.",
-    faq: [
-      {
-        question: 'Are all Seedance examples on this page generated with Seedance 2.5?',
-        answer:
-          'No. The gallery keeps factual labels for Seedance 2.5, Seedance 2.0, Fast, Mini and historical 1.5 Pro renders so you can compare the actual route used. New 1.5 generations are closed.',
-      },
-      {
-        question: 'Which Seedance model should I start with for examples and prompt testing?',
-        answer:
-          'Start with Seedance 2.5 for the current flagship workflow up to 1080p. Use Seedance 2.0 for 4K intent, Fast for quicker drafts, and Mini for repeatable batch variants.',
-      },
-      {
-        question: 'What settings affect Seedance video pricing most?',
-        answer:
-          'Duration, generated audio and the use of a source video have the greatest impact on the price. Keep those settings aligned when comparing routes.',
-      },
-    ],
+    faq: seedanceFaq(),
   },
   ltx: {
     ...getEvergreenExampleFamilyCopy('en', 'LTX'),

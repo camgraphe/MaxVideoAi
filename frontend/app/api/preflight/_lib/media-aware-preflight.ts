@@ -1,5 +1,5 @@
 import { MAGI_2_ID } from '@/lib/magi-2';
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25EngineId, isSeedance26EngineId, seedance26UsesSourceFraming } from '@/lib/seedance-model-variants';
 import { getHappyWanInputVideoDurationSec, isHappyWanEngineId, isHappyWanSourceDuration } from '@/lib/happywan';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { isFluxLtxSourceOperation, validateFluxLtxSource } from '@/lib/flux-ltx-operations';
@@ -283,6 +283,10 @@ export async function resolveAdmittedMediaAwarePreflight(
     );
   }
 
+  if (isSeedance26EngineId(engine.id) && request.mode === 'ref2v' && !request.inputs?.length) {
+    return mediaPricingFailure('REFERENCE_REQUIRED', 'Add a reference image, video or audio clip to calculate the price.');
+  }
+
   if (hasOnlyH3MaxStartOrEndFrames(engine.id, request.mode,
     (fieldId) => request.inputs?.some((input) => input.slotId === fieldId) === true)) {
     const guidance = generationIssues.h3MaxFrameOnly;
@@ -309,7 +313,7 @@ export async function resolveAdmittedMediaAwarePreflight(
     // Match generation's explicit tariff class. Video references still require verified input duration below.
     request.hasVideoInput = request.mode === 'v2v' || request.mode === 'extend' || needsSeedanceReferenceDuration;
   }
-  const needsSeedanceSourceAspect = Boolean(seedanceAutomaticDurationBounds(engine.id)
+  const needsSeedanceSourceAspect = seedance26UsesSourceFraming(engine.id, request.mode) || Boolean(seedanceAutomaticDurationBounds(engine.id)
     && (isSeedanceAdaptiveAspect(request.aspectRatio) || (isSeedance25EngineId(engine.id) && ['i2v', 'extend'].includes(request.mode)))
     && ['i2v', 'v2v', 'extend'].includes(request.mode));
   if (!needsLumaSourceTiming && !needsReferenceTokenBudget && !needsReferenceImageCount && !needsInputAudioDuration && !needsTrustedOwnedMedia && !needsWanVideoDuration && !needsSeedanceReferenceDuration && !needsSeedanceSourceAspect) {

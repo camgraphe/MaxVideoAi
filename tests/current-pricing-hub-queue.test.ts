@@ -1,3 +1,4 @@
+import { seedance26PresetInputs, seedance26PricingIds } from './helpers/seedance-26-launch-presets';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -8,6 +9,7 @@ import {
   buildPricingHubData, getExactVideoPresetInput, getImagePricePresetInput, VIDEO_PRICE_PRESETS,
 } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/pricingHubData';
 
+const expectedModelRequests = 171 + seedance26PresetInputs.length;
 const key = (input: PublicModelQuoteInput) => JSON.stringify(Object.entries(input).sort(([a], [b]) => a.localeCompare(b)));
 const exact = (amountCents: number): PublicModelQuote => ({
   status: 'exact', amountCents, currency: 'USD', revision: 'controlled-current', scenarioLabel: 'Current scenario',
@@ -59,13 +61,14 @@ test('a hub quotes each authored exact input once through at most eight distinct
     const data = await pending;
     assert.deepEqual(new Set(requests.map(key)), new Set(authored.map(key)), 'every exact authored input remains quoted');
     assert.equal(requests.length, new Set(requests.map(key)).size, 'identical matrix inputs share one quote');
-    assert.equal(requests.length, 171, '139 current video inputs and 32 image inputs remain individually quoted');
+    assert.equal(requests.length, expectedModelRequests, 'the launch adds only the published video presets');
     assert.ok(requests.every(input => input.modelId !== 'pika-text-to-video'), 'archived Pika never enters the current quote queue');
-    assert.equal(requests.filter((input) => input.mode !== 't2i' && !['flux-3-max', 'kling-v4-flash', 'magi-2'].includes(input.modelId)).length, 129);
+    assert.equal(requests.filter((input) => input.mode !== 't2i' && !['flux-3-max', 'kling-v4-flash', 'magi-2', ...seedance26PricingIds].includes(input.modelId)).length, 129);
     assert.equal(requests.filter((input) => input.modelId === 'flux-3-max').length, 5);
     assert.equal(requests.filter((input) => input.modelId === 'kling-v4-flash').length, 2);
     assert.equal(requests.filter((input) => input.modelId === 'magi-2').length, 3);
-    assert.equal(requests.filter((input) => input.mode !== 't2i').length, 139);
+    assert.deepEqual(requests.filter(input => seedance26PricingIds.includes(input.modelId)), seedance26PresetInputs);
+    assert.equal(requests.filter((input) => input.mode !== 't2i').length, 139 + seedance26PresetInputs.length);
     for (const modelId of ['happywan', 'happywan-prime']) {
       assert.equal(requests.filter((input) => input.modelId === modelId).length, 5);
     }
@@ -75,7 +78,7 @@ test('a hub quotes each authored exact input once through at most eight distinct
       assert.equal(requests.filter((input) => input.modelId === modelId).length, 2);
     }
     assert.equal(requests.filter((input) => input.mode === 't2i').length, 32);
-    assert.equal(requests.length + audioCalls + productCalls, 192);
+    assert.equal(requests.length + audioCalls + productCalls, expectedModelRequests + 21);
     assert.equal(maximum, 8);
     assert.equal(audioCalls, 9);
     assert.equal(productCalls, 12);
@@ -98,7 +101,7 @@ test('unavailable quotes are shared only within one hub and the next hub retries
       calls[1].push(input);
       return exact(321);
     }, other);
-    assert.equal(calls[0].length, 171);
+    assert.equal(calls[0].length, expectedModelRequests);
     assert.deepEqual(calls[1].map(key), calls[0].map(key), 'a later invocation makes fresh canonical calls');
     for (const row of failed.video.rows) for (const quote of Object.values(row.quotes)) {
       assert.notEqual(quote.status, 'exact', 'unavailability must not retain a catalogue exact amount');
@@ -116,7 +119,7 @@ test('an unexpected quote rejection still rejects the hub and cannot poison the 
   await assert.rejects(buildCurrentPricingHubData('en', async () => { throw failure; }, other), (error) => error === failure);
   let calls = 0;
   const recovered = await buildCurrentPricingHubData('en', async () => { calls++; return exact(654); }, other);
-  assert.equal(calls, 171);
+  assert.equal(calls, expectedModelRequests);
   assert.ok(recovered.video.rows.some((row) => Object.values(row.quotes).some((quote) => quote.amountCents === 654)));
 });
 
@@ -162,7 +165,7 @@ test('eight model and four other quotes overlap until all model workers stop, th
   assert.deepEqual(held.active, { model: 0, other: 12 }, 'slow other work gets the complete budget after the last model worker');
   while (held.others.length) { held.others.shift()!.resolve(); await flush(); }
   const data = await pending;
-  assert.deepEqual(held.calls, { model: 171, other: 21 });
+  assert.deepEqual(held.calls, { model: expectedModelRequests, other: 21 });
   assert.deepEqual(held.maximum, { model: 8, other: 12, total: 12 });
   assert.deepEqual(held.active, { model: 0, other: 0 });
   assert.ok(data.otherSurfaces.imageRows.every(row => row.standardImage === '$7.77' && row.highQualityImage === '$7.77'),
@@ -188,13 +191,13 @@ test('early model rejection retains its original error and holds extra other wor
   // Late other errors retain their localized fallback and must remain observed after hub rejection.
   while (held.others.length) { held.others.shift()!.reject(new Error('late other failure')); await flush(); }
   assert.deepEqual(held.maximum, { model: 8, other: 12, total: 12 });
-  assert.deepEqual(held.calls, { model: 171, other: 21 });
+  assert.deepEqual(held.calls, { model: expectedModelRequests, other: 21 });
   let models = 0, others = 0;
   const recovered = await buildCurrentPricingHubData('fr', async () => { models++; return exact(321); }, {
     audio: async () => { others++; return { totalCents: 432, currency: 'USD' }; },
     product: async () => { others++; return { totalCents: 543, currency: 'USD' }; },
   });
-  assert.equal(models, 171, 'the next request retries all distinct model inputs');
+  assert.equal(models, expectedModelRequests, 'the next request retries all distinct model inputs');
   assert.equal(others, 21, 'the next request retries all other inputs');
   assert.ok(recovered.otherSurfaces.imageRows.every(row => /3,21/.test(row.standardImage)));
 });

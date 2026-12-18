@@ -1,6 +1,7 @@
 import { listFalEngines, type FalEngineEntry } from '@/config/falEngines';
-import { listRuntimeModels } from '@/config/model-runtime';
-import { buildMarketingModelMenu } from '@/config/navigation';
+import { getRuntimeModelByCanonicalSlug, listRuntimeModels } from '@/config/model-runtime';
+import { launchPicks } from './catalog-selection';
+import { buildMarketingModelMenu, MARKETING_VIDEO_RELEASES } from '@/config/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import { formatBenchmarkLaunchScore, getBenchmarkLaunchReview, getBenchmarkLaunchReviewCopy } from '@/lib/benchmark-launch-reviews';
 import { getEnginePictogram } from '@/lib/engine-branding';
@@ -112,7 +113,11 @@ export type ModelsCatalogEngineMetaCopy = Record<
 function listPublishedModelsByScope(scope: ModelsPageScope): FalEngineEntry[] {
   const allEngines = listFalEngines();
   const engineIndex = new Map<string, FalEngineEntry>(allEngines.map((entry) => [entry.modelSlug, entry]));
-  const MODELS_CATALOG_PRIORITY_ORDER = selectCurrentModelCatalogSlugs(listRuntimeModels());
+  const published = selectCurrentModelCatalogSlugs(listRuntimeModels());
+  // Surface the release in the initial six cards without adding a seventh card or a hidden model.
+  const MODELS_CATALOG_PRIORITY_ORDER = MARKETING_VIDEO_RELEASES.length
+    ? Array.from(new Set([...launchPicks.filter(slug => published.includes(slug)), ...published]))
+    : published;
   const currentEngines = MODELS_CATALOG_PRIORITY_ORDER
     .map((slug) => engineIndex.get(slug))
     .filter((entry): entry is FalEngineEntry => Boolean(entry));
@@ -141,9 +146,10 @@ export async function prepareModelsCatalogCards({
   const scoresMap = await loadEngineScores();
   const catalogBySlug = getCatalogBySlug();
   const engines = listPublishedModelsByScope(scope);
-  const discoveryBadges = new Map(
-    buildMarketingModelMenu(listRuntimeModels()).map(({ slug, badge }) => [slug, badge]),
-  );
+  const discoveryBadges = new Map([
+    ...buildMarketingModelMenu(listRuntimeModels()).map(({ slug, badge }) => [slug, badge] as const),
+    ...MARKETING_VIDEO_RELEASES.map(({ key, badge }) => [key, badge] as const),
+  ]);
 
   const localizedMap = new Map<string, Awaited<ReturnType<typeof getEngineLocalized>>>(
     await Promise.all(
@@ -276,7 +282,8 @@ export async function prepareModelsCatalogCards({
     const capabilities = capabilityKeywordsList
       .filter((cap) => cap !== 'Lip sync' && cap !== 'Audio')
       .slice(0, 5) as string[];
-    const compareDisabled = [
+    // A null default link alone still enables manual pairing on video cards.
+    const compareDisabled = (!isImageOnly && !getRuntimeModelByCanonicalSlug(engine.modelSlug)?.publication.compare.published) || [
       'nano-banana',
       'nano-banana-lite',
       'nano-banana-pro',
@@ -325,7 +332,7 @@ export async function prepareModelsCatalogCards({
       priceNote: showPrelaunchPricePlaceholder ? getPrelaunchPricingNote(activeLocale) : null,
       priceNoteHref: null,
       href,
-      compareHref: buildDefaultModelCompareHref(engine.modelSlug),
+      compareHref: compareDisabled ? null : buildDefaultModelCompareHref(engine.modelSlug),
       examplesHref: buildModelExamplesHref(engine.modelSlug),
       backgroundColor: pictogram.backgroundColor,
       textColor: pictogram.textColor,

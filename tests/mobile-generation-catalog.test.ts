@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { getRuntimeModelById } from '../frontend/config/model-runtime';
 import test from 'node:test';
 import { getBaseEnginesByCategory } from '../frontend/src/lib/engines';
 import { readMobileModels } from '../frontend/src/server/mobile/catalog';
@@ -108,6 +109,24 @@ test('phone video operations follow the source requirements and duration policy 
   assert.equal(seedanceExtend?.sourceVideo?.fieldId, 'extension_source_videos');
   assert.equal(seedanceExtend?.sourceVideo?.inheritsDuration, false);
   assert.ok(seedanceExtend?.durations.length);
+  for (const id of ['seedance-2-6', 'seedance-2-6-flash']) {
+    const current = modes(id);
+    if (!getRuntimeModelById(id)?.publication.app.published) {
+      assert.deepEqual(current, []);
+      continue;
+    }
+    assert.deepEqual(current.map(item => item.mode), ['t2v', 'i2v', 'ref2v', 'v2v', 'extend']);
+    assert.equal(current.find(item => item.mode === 'i2v')?.optionalLastFrame?.fieldId, 'end_image_url');
+    const edit = current.find(item => item.mode === 'v2v');
+    assert.equal(edit?.sourceVideo?.fieldId, 'video_url');
+    assert.equal(edit?.sourceVideo?.inheritsDuration, true);
+    assert.deepEqual(edit?.durations, []);
+    const extension = current.find(item => item.mode === 'extend');
+    assert.equal(extension?.sourceVideo?.fieldId, 'extension_source_videos');
+    assert.equal(extension?.sourceVideo?.inheritsDuration, false);
+    assert.equal(extension?.durations.length, 27);
+    assert.ok(current.every(item => !item.seedanceDraft));
+  }
   assert.equal(
     modes('minimax-h3-max').some((entry) => entry.mode === 'v2v'),
     false,

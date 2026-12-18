@@ -1,3 +1,4 @@
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { MAGI_2_ID } from '@/lib/magi-2';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
@@ -57,6 +58,9 @@ function buildEffectiveDatabaseRule(
 }
 
 export function quotePublicPricing(input: QuotePublicPricingInput): CanonicalPricingQuote {
+  if (isSeedance26EngineId(input.scenario.engineId)) {
+    throw new Error('An active reviewed Seedance 2.6 customer tariff is required.');
+  }
   // Flash prices come from approved native tariffs, never a percentage fallback.
   if (input.scenario.engineId === 'seedance-2-5-flash') {
     throw new Error('An active reviewed Seedance 2.5 Flash customer tariff is required.');

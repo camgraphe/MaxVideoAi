@@ -1,0 +1,86 @@
+{
+  "every-floor": {
+    "slot": "hero",
+    "titles": {
+      "en": "Every Floor",
+      "fr": "Tous les étages",
+      "es": "Todos los pisos"
+    },
+    "durationSec": 20,
+    "sha256": "c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4",
+    "stills": [
+      "7878d8fbe398b48352052e7bf3fdc74f3c1a00c3b7349f9eaae66e4ab28d1554",
+      "fda5ed518cd5736783085dad9df9f96812468e68fe0ea0040dec8ec431f1dedf",
+      "db8a8bd51e5244e7cb4f1267eb9bab919f9b893906ea01dda06ecd7d19fd1ecc",
+      "0698bc3d650c1932fc8ed7a3a968d3a66e27a960aa7a734f945124c10a2e9204"
+    ],
+    "prompt": "A 20-second live-action sci-fi chase with the nerve of a heist comedy. The two people who would steal your wallet are the two people you want to get home safely. Image 1 is Sol, the pickpocket in the worn blue jacket and backward brick cap. Image 2 is Nova, his getaway driver in pleated orange. Keep their faces and clothes. Use Image 3 for a dark vertical city bursting with people and commerce. Image 4 suggests the shape of Nova's open graphite two-seater. Invent the surrounding vehicles in this lived-in world. Let the performances drive your camera and your cuts.\n\nSol's cheek is mashed against the window of a yellow flying taxi, blue and red police lights rippling across his eye. A big bald passenger has him by the collar. “Where’s my wallet?” Sol is sincerely helpful. “Try your coat.” As they wrestle in the cramped back seat, the taxi politely asks, “Cash or card?” Sol taps the other man's card on the reader. “His card.” A delighted little beep. The man opens the door onto a mile of empty air. “Get out.” Sol looks down. “Here?” One shove. Gone.\n\nThe fall reveals a whole city underneath the city, already in the middle of evening rush hour. Packed rivers of airborne headlights and red tail lamps surge in opposite directions on a dozen levels. Ferries pass with standing passengers lit from within. Tiny flying kitchens moor at balconies where crowds are eating under striped awnings. Sol drops through the steam from one of them. A cook's eyes follow him down while his ladle keeps pouring. A blink of turquoise neon crosses Sol's face, then hot red, then darkness. Two police searchlights hunt his blue jacket. Give the fall one suspended breath of slow motion. In his earpiece Nova sounds like she's waiting by an elevator. “What floor?” Windows tear past him. “All of ’em.”\n\nNova dives alongside, matching his speed just long enough to slip the empty passenger seat under him. She pulls out hard. His breath leaves him. A police skimmer nearly clips them overhead. “Down!” Sol instinctively shields her with his arm. In all that noise, find a private moment between them. Nova looks delicate. Her hand on the controls hasn't moved an inch. In lightly accented English, touching her own fastened harness, she searches for a word. “How do you say…” He leans in to help. “Seat belt?” She glances at his loose buckle. “Yes. Yours.”\n\nClick. She slips them under a crowded night ferry and drops between two rivers of traffic. Both patrols shoot straight past. Keep the hiss of a food stall, the Doppler surge of the engines and the electric chatter of flickering signs alive underneath the voices. Real weight, textured faces, warm cabin light and a terrifying sense of height. Let every joke land straight. Natural synchronized English, only the quoted dialogue, no narration, titles or subtitles.",
+    "promptSha256": "086c84a2dc49c500943501bdd9e4640e870812d702aacbb63db60dbc6d679e0d"
+  },
+  "the-drowned-heir": {
+    "slot": "prompt",
+    "titles": {
+      "en": "The Drowned Heir",
+      "fr": "La Noyée",
+      "es": "La ahogada"
+    },
+    "durationSec": 30,
+    "sha256": "0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a",
+    "stills": [
+      "bf7d7c9ce6361ff0eaae1fac575cf7455e07fda18d48064d2d14c065d669df0f",
+      "3420d55a790f424856b03f1ae27d0fd5f4c4f78e8f7808cf8ce44b4c8d44faed",
+      "8a258a027e9a2d209649025a2fd072453f4003aabb557976c0982f51c1726b85"
+    ],
+    "chapters": [
+      {
+        "frame": 0,
+        "still": 26
+      },
+      {
+        "frame": 60,
+        "still": 129
+      },
+      {
+        "frame": 209,
+        "still": 249
+      },
+      {
+        "frame": 486,
+        "still": 515
+      }
+    ],
+    "promptSha256": "948b6b38f66c521a21b458cdb65209902d5dc09bebddcdaa9409d154a4bcc92d"
+  },
+  "hold-that-smile": {
+    "slot": "gallery",
+    "titles": {
+      "en": "Hold That Smile",
+      "fr": "Photo de mariage",
+      "es": "Foto de boda"
+    },
+    "durationSec": 24,
+    "sha256": "d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5",
+    "stills": [
+      "6ec1579653e724f2d3bb6d8cf971774d62ee3a113e889ecd36b4c987e7dde1ed",
+      "c2cf1a055f0b4505f20b4ac54949f06d2b091a37bb54c26ed79a69fa30abb123",
+      "d9c633397554283d14380d50912408c9d2e56a80579b6e85d7ff1309de88e578"
+    ],
+    "promptSha256": "6becbe322c8349a25bb6f09fd026a46a894a9d6f1a4cfe3030afe2d62437ca22"
+  },
+  "on-three": {
+    "slot": "gallery",
+    "titles": {
+      "en": "On Three",
+      "fr": "À trois",
+      "es": "A la de tres"
+    },
+    "durationSec": 26,
+    "sha256": "6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c",
+    "stills": [
+      "b8262df1ede9b0b0408741c42e6f1543aa12be23a61a42be9b844f86d5c052b0",
+      "5757d6b90e1963a5ba2ee947a5e67ef2a3ece52994a3a887bac6d81511cd55a6",
+      "1ea258578f3cdea88a12b57578d066ad0df806ebd5fe9ebaf7897343446b812b"
+    ],
+    "promptSha256": "7f89ab75e646dd9e109f3c1efa05d4b9aa4dea4b10558012ee057c3c1cb425e1"
+  }
+}

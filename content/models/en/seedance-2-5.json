@@ -147,6 +147,10 @@
         {
           "label": "Seedance 2.5 vs Wan 3",
           "href": "/ai-video-engines/seedance-2-5-vs-wan-3"
+        },
+        {
+          "label": "Direct a multi-shot scene with Seedance 2.6",
+          "href": "/models/seedance-2-6"
         }
       ]
     },

@@ -1,0 +1,144 @@
+[
+  {
+    "id": "image",
+    "engineId": "seedance-2-6",
+    "tabId": null,
+    "prompt": "Animate the supplied photograph into a twelve-second vertical 9:16 dance film in one high, fixed, oblique shot. A woman has come back alone to the place her company used to rehearse. The shadows remember the choreography. One of them is still always a beat late.\n\nRespect the starting plate. One athletic adult Black dancer with a close platinum crop, black sleeveless top, full pleated saffron skirt with a narrow dark edge, bare feet on the dry mint tiles at the bottom of an old municipal swimming pool. Hard early sun from low camera left. Her one real, long morning shadow starts exactly at her feet and travels up the diagonal. The cobalt lane lines, rust under the drain and every small tile joint are registration marks for the entire take. Keep her in the lower half with clear air for the whole width of the skirt. The empty upper diagonal of the floor is a second stage.\n\n00–02.5 / Count in\nBegin with the same held weight as the photograph. She tests the echo with two firm heel strikes on the same square of tile, separated by a beat. A third, answering tap comes from the far corner. She looks along that line. A quiet intake of breath into the ribs, fingers uncurling. She knows that sound. Her shadow obeys her exactly so far.\n\n02.5–05 / First absence\nHer right foot crosses and the shoulders unwind into one travelling turn toward centre. Let the hem resist and then catch the air, a wheel of saffron springing open. Watch the feet take the weight, small fast steps on a dry surface. As her reaching arm passes shoulder height, a separate, flat dark impression of the PREVIOUS reach remains on the tiles a little farther up the diagonal. The shadow at her heels continues with her as usual. The delayed impression bends one wrist after she does, like a dancer entering a canon.\n\n05–08 / Company\nShe takes one grounded gathering step and springs into a low, broad travelling leap with her arms open in opposing diagonals. Her skirt fans hard, black piping describing the rim. Along the tiled floor the same earlier gestures now travel away from her in succession, a line of flat human shadows, each taking a different instant in the phrase. The nearest in the reach, the next unfolding, the distant one only just starting. Let them diminish toward the far end of the pool. Sunlight and the grid of dirty grout remain visible inside each shadow. No faces, clothes or physical bodies grow out of the floor. Our one actual dancer lands ball of foot then heel into a soft knee, absorbs the weight and straightens.\n\n08–12 / The late one\nShe stills the skirt gently with her fingertips, then offers a small, formal bow up the diagonal. The dark figures bow in travelling order until the entire diagonal is still except for the very last one, stuck with its arms proudly in the air. Let her wait. Half a second after everyone else, the farthest silhouette realizes and bows twice as fast. Our dancer doubles over into the beginning of a real laugh. Cut with her hands on her knees, looking at that far corner as if at a lifelong friend.\n\nGive us the percussion of heel, toe, fabric, the empty pool returning each sound from a little farther away. The late bow has its own single late tap. Finish on her laughing breath. Hard-edged warm light, the chalk of mineral stains, a little black in the turquoise, 35 mm texture. The lens holds the whole arrangement, no zoom, cuts, underwater effect, visible orchestra, music bed, words or typography.",
+    "durationSec": 12,
+    "aspectRatio": "9:16",
+    "resolution": "720p",
+    "generateAudio": true,
+    "title": {
+      "en": "The ones who stayed",
+      "fr": "Celles qui restent",
+      "es": "Las que se quedan"
+    },
+    "review": "Conserver une seule personne en volume et une ombre attachée aux pieds. Les autres restent au sol, le carrelage se voit à travers elles. Le salut de la plus éloignée vient après celui du corps. Contrôler le contact au sol, les mains et le tissu en plein saut.",
+    "inputs": [
+      {
+        "id": "saffron-mark",
+        "title": {
+          "fr": "Deux coups de talon",
+          "en": "Two heel taps",
+          "es": "Dos golpes de talón"
+        },
+        "editOf": null,
+        "review": "Une danseuse, les deux pieds nus lisibles, un seul reflet d’ombre qui part de ses talons. Rejeter si des personnes ou des ombres occupent déjà la diagonale de droite. Le bas de jupe ne touche pas le sol. La courbe de la piscine ne doit pas traverser son visage.",
+        "prompt": "One photographic opening frame in full-height vertical 9:16 for a dance film. A woman returning after years away to the empty municipal pool where her company rehearsed. The photograph has to leave a place for every absent friend.\n\nStand on the lip of the deep end looking obliquely down with a 40 mm spherical lens. Let one narrow chipped rim of concrete nick the extreme lower corner. The old mint ceramic grid runs from our feet into a long trapezoid. Cobalt lane marks lead away up the picture. No water anywhere, the faint chalky tide line, iron stains below a circular drain and a brittle patch of mismatched replacement tiles tell us the pool closed a long time ago. Keep this legible as a specific place in use again for the first time, no scenic ruin.\n\nIn the bottom third, just left of centre, a single barefoot Black woman of 38, athletic shoulders, platinum cropped hair, a matte black sleeveless top and heavy ankle-length saffron pleats with a fine ink-coloured border. Three-quarter profile looking up the open diagonal to our right. The back heel is about to leave the ground and the first two fingers of her right hand are testing the air. Let the skirt fall in dense, vertical folds. We must be able to see both ankles. Her expression is practical, listening for a count that used to come from somewhere else.\n\nLow, hard early sun comes over our left shoulder. There is exactly ONE long ordinary shadow attached at her feet and following her pose toward the far wall. Give the shadow subsurface blue from the tiles, precise edges at the feet and softer fingers. Reserve the entire upper right sweep of tiles beyond that shadow as clear, quiet space. A fraction of warm halation on the cropped hair and a richly textured, almost burnt orange on the pleats. The instant before motion. No other silhouettes, ghost figures, water, typography, artificial speed effects or graphic borders."
+      }
+    ],
+    "shotId": "saffron"
+  },
+  {
+    "id": "frames",
+    "engineId": "seedance-2-6",
+    "tabId": "two-frames",
+    "prompt": null,
+    "durationSec": 16,
+    "aspectRatio": "16:9",
+    "resolution": "720p",
+    "generateAudio": true,
+    "title": {
+      "en": "The first summer",
+      "fr": "Le premier été",
+      "es": "El primer verano"
+    },
+    "review": "Les images approuvées doivent être de même axe, même axe du mât et même vêtement. Vérifier une occultation rouge intégrale avant tout changement d’âge, la continuité du rire, le pouce sur la barre et le retour du phare. Garder la prise où le regard reste adressé à la caméra.",
+    "inputs": [
+      {
+        "id": "sail-now",
+        "title": {
+          "fr": "Le rire, aujourd’hui",
+          "en": "The laugh, today",
+          "es": "La risa, hoy"
+        },
+        "editOf": null,
+        "review": "Valider d’abord l’âge, l’attitude et la lumière. Une seule main saisit la barre, la voile rouge est assez près pour traverser l’optique, le phare reste lisible à gauche. Conserver cette photographie précise pour la retouche d’arrivée.",
+        "prompt": "Make a single widescreen 16:9 photographic frame from the eyes of someone in love with a sailor. The first shot of their forty-sixth summer together. We are sitting opposite one another in the stern of a small working wooden sailboat, late in the day off a quiet Atlantic headland.\n\nOn the right hand side an experienced woman of seventy-two holds a dark varnished tiller in one strong, tanned hand with a small gold ring. Frame her from her bent knee to the top of a mass of grey curls coming loose in the wind. Navy knitted Breton sweater with thin uneven ecru stripes, old ochre bib oilskins with a brass buckle, a little gold hoop in one ear. Sun-warmed skin around a high cheekbone, half-moon eyes and a slightly lopsided smile with an eyebrow that has lifted first. She has just looked back from the sail and realized the person she lives with is filming her again. Her gaze is a few centimetres beside the lens. We should recognize a whole domestic life in that look.\n\nNormal 42 mm spherical lens, the camera slightly lower than her chin. The curved honey gunwale starts in the lower left. A worn mast just left of centre, a dark diagonal rope, the patched trailing corner of a rust-red sail close to the camera in the top left. Show the rough stitching of one square canvas repair against the light. Small white lighthouse in distant haze to the left of the mast. Low horizon perfectly readable against the sky, little sun sparks in the troughs. Everything on deck has weight and practical use.\n\nStrong, warm last light from the left rims the curls, a soft bounce from amber wood warms her near cheek. Let the palest glints go white. Tactile grain and sea salt on the varnish. Leave room for the sail edge to travel toward us later. Keep the world entirely in this present moment. No flashback effect, printed year, other passengers, advertising or captions."
+      },
+      {
+        "id": "sail-young",
+        "title": {
+          "fr": "Le même rire, quarante-six étés plus tôt",
+          "en": "The same laugh, forty-six summers earlier",
+          "es": "La misma risa, cuarenta y seis veranos antes"
+        },
+        "editOf": "sail-now",
+        "review": "Superposer à mi-opacité avec le premier cliché. La ligne d’eau, le phare, les coutures et les anneaux du mât restent fixes. Visage, mains et cheveux doivent correspondre à un âge nettement plus jeune. Refuser un simple changement de couleur des cheveux.",
+        "prompt": "Edit the supplied 16:9 first photograph of the sailor. Create the second half of a precise hidden match cut. In this photograph we are looking at the same beloved woman at age twenty-six during the first summer the person behind the lens ever knew her. The two photographs will be separated by a single sweep of red cloth. Provide only the new full-bleed photograph.\n\nCast her younger self. She is vividly, unmistakably a young adult with springy chestnut curls catching the wind in the same direction, tiny pale freckles over the bridge of the nose, smooth tanned cheeks flushed by sea air, the same striking slope of nose, asymmetry at the left corner of the smile, high cheekbones and that one eyebrow which always moves before the other. The change in her expression is slight and crucial. There is a little more surprise in being regarded this fondly, the beginning of a laugh. Preserve the gaze a few centimetres off the lens and the exact head tilt. Give the hand at the tiller the appropriate younger skin, the identical position of thumb and fingers and the same small gold ring. Keep the gold hoop.\n\nUse the supplied picture as the actual background plate. Preserve the camera position, crop, horizon, relative size of the face, tiller angle, wood grain, striped knit, block of ochre oilskin, brass buckle, mast, diagonal rope, stitches in the red fabric, lighthouse, colour temperature, exposure and quality of the sunlight. Register those details one over another between the two frames. The sea stays at the same angle. Do not age the boat backwards. The only passage of time lives in the person. No elderly features under a brown wig, split view, blended face, extra person, typography, sepia wash, vignette or frame."
+      }
+    ],
+    "shotId": "sail"
+  },
+  {
+    "id": "image",
+    "engineId": "seedance-2-6-flash",
+    "tabId": "first-frame",
+    "prompt": null,
+    "durationSec": 14,
+    "aspectRatio": "16:9",
+    "resolution": "1080p",
+    "generateAudio": true,
+    "title": {
+      "en": "The last train",
+      "fr": "La dernière rame",
+      "es": "El último tren"
+    },
+    "review": "L’image fixe doit montrer un reflet ordinaire. Vérifier que la tête à gauche ne quitte jamais la vitre et que les traces sur le verre restent au premier plan du côté droit. Un seul corps dans la rame. Les trois temps finaux doivent rappeler le mouvement de la main.",
+    "inputs": [
+      {
+        "id": "metro-sleep",
+        "title": {
+          "fr": "Le premier battement",
+          "en": "The first beat",
+          "es": "El primer compás"
+        },
+        "editOf": null,
+        "review": "Les tempes se touchent. Les deux visages sont la même femme, au même instant, et le reflet est légèrement plus sombre. Conserver un index et le triangle de sequins dans le champ. La partie droite de la vitre doit être assez large pour accueillir le futur mouvement.",
+        "prompt": "Photograph a young woman at the precise point of falling asleep on a late train, in horizontal 16:9. The frame must contain two plausible futures for the same person. This is the ordinary moment before they part.\n\nCamera seated opposite and a little forward, looking along a scratched carriage window at a shallow angle, a 42 mm spherical prime close to the glass. Her real face in profile fills the left third. Her forehead touches its faithful reflection near the centre. Leave almost half the frame to the pane on the right. Dark tunnel outside. Reflections only appear inside the rubber window seal, precisely a stop darker, slightly veiled by a few dry cleaning streaks. A thin green reflection from the ceiling actually crosses the window. Two horizontal amber glints outside trail very softly with the movement of the train.\n\nA 32-year-old East Asian woman who has worked through a party she spent all week looking forward to. Dark fringe a little damp at the temples, low messy bun, heavy grey wool blazer, narrow blue lanyard tucked inside. A triangle of tiny silver sequins is just visible at the open collar where she dressed to go out hours earlier. The head has yielded its weight to the pane. Heavy eyelids almost closed. Bring a raised knee and one resting hand into the lower edge so the index fingertip and nail read clearly. Slight impression of the seam on her cheek. Worn teal vinyl seat, two softened stainless uprights receding to the far left. No other passengers competing for her space.\n\nHer quiet double is an exact instantaneous optical reflection, same clothes, eyelids, finger and tilt, still seated and touching temple to temple. Hold detail on the right of frame for a future movement, no dancer visible yet. Fluorescent olive, ink-black tunnel, soft warm skin, a few silvery pinpricks at the collar. Fine light-sensitive grain, the edges just beginning to soften, clear sharp lashes. Let it feel almost indecent to be there with a camera. No readable labels, posters, letters, split-screen seam or decorative overlay."
+      }
+    ],
+    "shotId": "metro"
+  },
+  {
+    "id": "frames",
+    "engineId": "seedance-2-6-flash",
+    "tabId": null,
+    "prompt": "A fifteen-second 16:9 theatrical short. Use the supplied first and last photographs as the exact ends of a single continuous camera move. A clown takes a bow to the sound of the biggest ovation of his life. When we arrive behind his shoulder we understand the true size of his audience. His daughter has made it straight from her hospital shift. As far as he is concerned the place is packed.\n\nRespect the geometry of the two pictures. One small French music hall after closing, burgundy velvet curtain behind the man, scuffed planks under a circle of honey light. A row of round practical footlights across the front of the stage, rows of empty dark red chairs in the other direction, a lit aisle leading away into darkness. The clown, late sixties, silver hair brushed back, real lined face, tiny matte red nose, rumpled ivory bow tie, black evening tails, worn caramel shoes. He remains on a single mark just behind the footlights. His adult daughter is in her early thirties, faded jade hospital scrubs, trainers, hair in a hurried bun, pale work coat over her left elbow. She alone stands in the aisle. They share a private two-finger salute.\n\n0–3 / A packed house\nStart in the exact front composition, centred, with the man already bent at the waist, left hand at his stomach, two right fingers together at his temple. The roar of clapping fills the auditorium so completely that it nearly clips the microphone. He lifts his eyes to one particular point several rows back, straightens a little and bows a few extra centimetres in that direction. His shoes stay side by side. Keep his small conspiratorial smile. No broad mime. Let a little dust shake out of his coat in the hot beam.\n\n3–8 / Turn the room around\nBegin a smooth curving dolly toward the right side of the image, coming gently closer as the camera travels from the front round his left shoulder. Keep him at the same mark and near the centre of the composition. At side profile his fine red nose is briefly outlined against the deep black wing. The curtain slips to the edge of frame because WE have moved. The footlights trace a diagonal away from us. A few rows of empty seats start to enter the other edge. Preserve their perspective and the stage edge. His eyes stay fixed on that point in the house as we pass. He rises without dropping the two fingers.\n\n8–11.5 / An audience\nContinue the same travelling arc until we are properly behind him, a little above shoulder height. Leave his silver head and one black shoulder soft at the far left of the foreground, the two fingers still visible. Pull focus down the lit aisle. For a beat we register nothing but vacant velvet seats. Then discover one woman already there, standing a few rows back, still clapping with all the strength she has left, coat slipping from one elbow. She has been there throughout. The auditorium contains no other human being. Let the hundreds of apparent claps come into phase until we can hear that every one is an echo of her two hands.\n\n11.5–15 / Answer\nEase to the precise last framing. She gives him one last emphatic clap, catches the coat against her left hip, stands almost to attention in her work shoes and mirrors his private salute with the first two fingers of her RIGHT hand together against her right temple. Her face opens into an enormous exhausted smile. Hold the answering gesture across the distance. The back of his head lifts an almost imperceptible degree with pride. Let that exchange be the ending.\n\nMake this physically one unbroken, unhurried half circle. The lens travels around the actor, maintaining space between them. The seats, stage, man and curtain never rotate. No hidden transition or reverse cut. Deep burgundy blacks, dusty amber, one cool note in the scrubs. Hold the full shape of the room in the shadows. No other audience, speech, titles, music, added comedy sting or tears. Just the fall of the last echo and a rubber sole creaking in the hush.",
+    "durationSec": 15,
+    "aspectRatio": "16:9",
+    "resolution": "1080p",
+    "generateAudio": true,
+    "title": {
+      "en": "A full house",
+      "fr": "Toute la salle",
+      "es": "Lleno absoluto"
+    },
+    "review": "Vérifier que la caméra contourne l’homme sans traverser sa tête, que la salle reste vide à l’exception de la soignante et que les deux gestes se répondent. La dernière image doit correspondre au contrechamp. Les applaudissements se réduisent à une seule source.",
+    "inputs": [
+      {
+        "id": "curtain-bow",
+        "title": {
+          "fr": "Le salut, depuis le parterre",
+          "en": "The bow from the stalls",
+          "es": "El saludo desde el patio de butacas"
+        },
+        "editOf": null,
+        "review": "Il nous regarde, deux doigts joints sur la tempe droite et l’autre main sur le ventre. Garder les deux pieds visibles, le nez petit, la rampe continue et la salle totalement hors champ. Le contrechamp dépend du geste précis de cette image.",
+        "prompt": "A full-length front portrait in 16:9 of a working clown taking the last bow of the night. One ordinary man in an enormous room, and a tiny private signal almost no one would think to notice. A still frame from a live-action film, source for the opening of a continuous camera move.\n\nWe are just on the audience side of a row of amber footlights looking up onto a worn stage in a modest old French music hall. Six or seven practical bulbs soft along the very bottom edge. Beyond them scuffed planks lead to a single pair of good brown lace-ups held perfectly together in a faded circle of warm light. Follow up the crease in the black trousers to an old tailcoat, pleated shirt with one slightly loose stud and a soft ivory bow tie. A slim man of sixty-eight, textured face, silver-brown hair swept away from his forehead, a tiny matte red clown nose, no heavy white face paint. He is already in a deep bow at the waist. Left hand flat at his stomach. The first TWO fingers of his RIGHT hand pressed together at his right temple in a very precise informal salute. His eyes look up from the bow toward a person four or five rows back, a look so happy he is trying to keep it a secret.\n\nA continuous backdrop of old folded oxblood velvet, heavy against the boards, darkness in the wings. A single downstage amber special lights the hands, hair and one cheekbone, cool falls of blue at the outer edges of the floor. Dust visible only in that cone. Use a 36 mm spherical lens from a seated spectator's height, rich velvet blacks, slightly bloomed practicals, room at both sides to begin a move. No auditorium, people in the foreground, confetti, makeup caricature, lettering or signs. The photograph has no knowledge yet of how many people are clapping."
+      },
+      {
+        "id": "curtain-salute",
+        "title": {
+          "fr": "Le salut en retour",
+          "en": "The answering salute",
+          "es": "El saludo de vuelta"
+        },
+        "editOf": "curtain-bow",
+        "review": "Le velours du fond a laissé place aux sièges vus depuis la scène. Un seul spectateur debout, personne assise. Le salut se répond. Le nez rouge ne doit plus être vu de face et les deux manches de la tenue médicale restent cohérentes.",
+        "prompt": "Edit the supplied 16:9 photograph into the exact opposite end of the same travelling camera move. We have walked a half circle around this same performer at the same theatre. We now stand ON the stage looking OUT into the auditorium past his shoulder. This is the end frame. Deliver a single full-width movie still of that new angle.\n\nKeep the back of the same man's swept silver head, his black tailcoat shoulder and a small glimpse of his right-hand two-finger salute in deep soft focus at the near left margin. The back of his head is toward us. Match the warmth of his key light against the cheek that is turned away. A row of glowing amber footlights near the bottom edge between us and the seats. The heavy stage curtain is now BEHIND the camera.\n\nLook across many clearly empty rows of worn deep red velvet chairs on either side of an illuminated aisle. A low balcony with brass and amber lamps, partly dark, also empty. A solitary woman stands in the aisle five rows back, just to the right of centre and in exquisite natural focus. About thirty-two, the high cheekbones and deep smile of the man, curly brown hair in a tired work bun, pale jade hospital scrubs with a couple of pens in one breast pocket and dark running shoes. She is holding a rolled cream work coat in the crook of her left elbow. She has stopped applauding and stands almost to attention, first two fingers of her right hand together at her right temple, answering a family signal. Her open exhausted grin is for him alone.\n\nKeep the angle just over his shoulder, 35–40 mm lens, nearly level. Soft honey from the wall sconces along her jaw, a faint dust beam picking up the texture of the aisle carpet. The entire theatre contains exactly these two people. The vacant rows are crucial to the surprise. No extra patrons, mirror duplicate, cutaway panels, tears, banners, captions or lettering. Preserve the dignity of both people."
+      }
+    ],
+    "shotId": "curtain"
+  }
+]

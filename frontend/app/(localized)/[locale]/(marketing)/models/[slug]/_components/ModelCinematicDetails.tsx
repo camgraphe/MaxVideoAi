@@ -58,7 +58,8 @@ export async function ModelCinematicDetails({ pricing, commercial, schema, decis
   const tableTitle = `${schema.heroTitle} — ${l.specs}`;
   const source = `${schema.localizedCanonical}#specs`;
   const related = decision.decisionCards.filter(card => !card.cta.href.endsWith('#prompting'));
-  const familyLinks = workflows ? buildCinematicFamilyLinks(presentation.content.modelSlug, locale) : [];
+  const hasModeRecipes = presentation.capabilities?.items.some(item => item.demonstration?.creation || (item.videoRecipe && item.visual?.illustration));
+  const familyLinks = workflows || hasModeRecipes ? buildCinematicFamilyLinks(presentation.content.modelSlug, locale) : [];
   const discovery = cinematicDiscoveryCopy[locale];
   const preservedLinks = presentation.content.specialty || presentation.content.capabilities ? decision.hero.quickLinks.filter(link => !link.href.startsWith('#') && !link.href.includes('/pricing') && !link.href.includes('/tarifs') && !link.href.includes('/precios')) : [];
   const alternatives = presentation.content.alternatives;

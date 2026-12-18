@@ -2,7 +2,7 @@ import { isHappyWanEngineId, HAPPYWAN_REFERENCE_LIMITS } from '@/lib/happywan';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
 import { isNewSeedreamEngineId } from '@/lib/image/seedream-pricing';
 import { NANO_BANANA_3_ENGINE_ID } from '@/lib/image/nano-banana-3';
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25EngineId, isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { videoOperationTariffContexts } from '@/lib/pricing-audit/video-operation-tariff-inventory';
 import { operationContinuousTariffBounds } from './video-operation-continuous-tariff';
 import { createHash } from 'node:crypto';
@@ -233,8 +233,8 @@ export function resolvePublicModelScenario(input: PublicModelQuoteInput): Manual
   if (automaticDuration && input.durationOption !== 'auto' && mode.ui.duration && 'options' in mode.ui.duration
     && !mode.ui.duration.options.some(value => numericTariffDuration(value) === input.durationSec)) return null;
   let billedDuration = input.durationSec;
-  const inheritsEditSource = isSeedance25EngineId(entry!.id) && mode.mode === 'v2v'
-    && resolveSeedance25ModeAvailability(entry!.engine, mode.mode)?.inheritsSourceVideo === true;
+  const inheritsEditSource = mode.mode === 'v2v' && (isSeedance26EngineId(entry!.id) ||
+    (isSeedance25EngineId(entry!.id) && resolveSeedance25ModeAvailability(entry!.engine, mode.mode)?.inheritsSourceVideo === true));
   if (inheritsEditSource) {
     if (typeof input.inputVideoDurationSec !== 'number' || !Number.isFinite(input.inputVideoDurationSec)
       || input.inputVideoDurationSec < 4 || input.inputVideoDurationSec > 30) return null;
@@ -404,8 +404,8 @@ export async function quotePublicModelScenario(
       tariffRevision: snapshot.meta?.customerTariffRevision ?? null,
       policy: snapshot.meta?.pricingPolicy ?? null })).digest('hex').slice(0, 20);
     const seconds = Number(scenario.selector.durationSec);
-    const inheritsEditSource = (entry && isSeedance25EngineId(entry.id)) && mode === 'v2v'
-      && resolveSeedance25ModeAvailability(entry.engine, mode)?.inheritsSourceVideo === true;
+    const inheritsEditSource = entry && mode === 'v2v' && (isSeedance26EngineId(entry.id) ||
+      (isSeedance25EngineId(entry.id) && resolveSeedance25ModeAvailability(entry.engine, mode)?.inheritsSourceVideo === true));
     const automatic = snapshot.meta?.seedanceAutomaticPricing as { durationRange?: { min: number; max: number }; billedDurationSec?: number } | undefined;
     const quantityLabel = input.operation === 'kling-edit' ? `${input.inputVideoDurationSec}s source` : automatic?.durationRange
       ? `Auto (${automatic.durationRange.min}–${automatic.durationRange.max}s) · ${automatic.billedDurationSec}s price bracket`

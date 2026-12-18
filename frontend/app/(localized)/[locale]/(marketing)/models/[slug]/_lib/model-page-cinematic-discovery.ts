@@ -1,3 +1,4 @@
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { getFalEngineBySlug } from '@/config/falEngines';
 import { getRuntimeModelByCanonicalSlug, listPublicCurrentRuntimeModels } from '@/config/model-runtime';
 import type { AppLocale } from '@/i18n/locales';
@@ -9,9 +10,11 @@ import { buildCanonicalComparePath, CANONICAL_ONLY_COMPARE_SLUGS, COMPARE_BASE_P
 export function buildCinematicFamilyLinks(slug: string, locale: AppLocale) {
   const model = getRuntimeModelByCanonicalSlug(slug);
   if (!model) return [];
+  const rank = (entry: typeof model) => isSeedance26EngineId(model.id) && isSeedance26EngineId(entry.id)
+    ? -1 : entry.publication.examples.familyRank ?? 99;
   return listPublicCurrentRuntimeModels()
     .filter(entry => entry.family === model.family && entry.category === model.category && entry.slug !== slug && entry.publication.app.published)
-    .sort((a, b) => (a.publication.examples.familyRank ?? 99) - (b.publication.examples.familyRank ?? 99))
+    .sort((a, b) => rank(a) - rank(b))
     .flatMap(entry => {
       const engine = getFalEngineBySlug(entry.slug);
       return engine ? [{ label: engine.marketingName, href: `/${MODELS_BASE_PATH_MAP[locale]}/${entry.slug}` }] : [];

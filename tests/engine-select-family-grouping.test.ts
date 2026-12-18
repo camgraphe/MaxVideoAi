@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { getRuntimeModelById } from '../frontend/config/model-runtime';
 import test from 'node:test';
 
 import {
@@ -216,9 +217,11 @@ test('family priority reorders the displayed groups without changing the source 
     'minimax-hailuo-02-text',
     'minimax-h3-max',
   ]);
-  assert.deepEqual(groups.find((group) => group.id === 'seedance')?.engines.map(({ id }) => id).slice(0, 5), [
+  const launch = ['seedance-2-6', 'seedance-2-6-flash'].filter(id => getRuntimeModelById(id)?.publication.app.published);
+  assert.deepEqual(groups.find((group) => group.id === 'seedance')?.engines.map(({ id }) => id).slice(0, 5 + launch.length), [
     'seedance-2-5',
     'seedance-2-5-flash',
+    ...launch,
     'seedance-2-0',
     'seedance-2-0-fast',
     'seedance-2-0-mini',

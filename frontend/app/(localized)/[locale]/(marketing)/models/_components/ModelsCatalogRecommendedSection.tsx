@@ -62,12 +62,14 @@ export function ModelsCatalogRecommendedSection({
                   />
                   <span className="truncate">{card.provider}</span>
                 </span>
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-hairline bg-bg text-sm font-semibold text-text-primary">
-                  <span>
-                    {card.launchReview?.formattedScore ?? (card.overallScore != null ? `${card.scoreReview ? '≈' : ''}${card.overallScore.toFixed(1)}` : '-')}
-                    <span className="text-[8px] font-medium text-text-muted">/10</span>
+                {card.launchReview || card.overallScore != null ? (
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-hairline bg-bg text-sm font-semibold text-text-primary">
+                    <span>
+                      {card.launchReview?.formattedScore ?? `${card.scoreReview ? '≈' : ''}${card.overallScore?.toFixed(1)}`}
+                      <span className="text-[8px] font-medium text-text-muted">/10</span>
+                    </span>
                   </span>
-                </span>
+                ) : <ArrowRight className="h-4 w-4 shrink-0 text-text-muted" aria-hidden />}
               </div>
               <h3 className="mt-3 text-lg font-semibold leading-tight text-text-primary">{card.label}</h3>
               {card.launchReview ? (

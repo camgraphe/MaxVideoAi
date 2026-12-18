@@ -1,3 +1,4 @@
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { isHappyWanEngineId, HAPPYWAN_MAX_DURATION_SEC, HAPPYWAN_MIN_DURATION_SEC } from '@/lib/happywan';
 import {
   isKlingImageV4EngineId, KLING_IMAGE_V4_MAX_OUTPUTS, KLING_IMAGE_V4_MAX_REFERENCES, KLING_IMAGE_V4_RESOLUTIONS,
@@ -62,6 +63,11 @@ type PricingDimension = {
 };
 
 function mediaDimensions(modelId: string, mode: string, durationSec: number): PricingDimension[] {
+  if (isSeedance26EngineId(modelId)) {
+    const input = { context: { hasVideoInput: true, inputVideoDurationSec: mode === 'v2v' ? durationSec : 2 } };
+    const output = { context: { hasVideoInput: false } };
+    return mode === 'ref2v' ? [output, input] : [mode === 'v2v' || mode === 'extend' ? input : output];
+  }
   if (['seedance-2-0', 'seedance-2-0-fast', 'seedance-2-0-mini', 'seedance-2-5', 'seedance-2-5-flash'].includes(modelId) && mode === 'ref2v') {
     return [false, true].map(hasVideoInput => ({ context: { hasVideoInput,
       ...(hasVideoInput ? { inputVideoDurationSec: 2 } : {}) } }));

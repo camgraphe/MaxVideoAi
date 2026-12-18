@@ -1,3 +1,5 @@
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
+import { getRuntimeModelByCanonicalSlug, isRuntimeModelPublicCurrent } from '@/config/model-runtime';
 import type { AppLocale } from '@/i18n/locales';
 import type { FalEngineEntry } from '@/config/falEngines';
 import { getMcpInternalLink } from '@/lib/mcp-internal-links';
@@ -84,6 +86,8 @@ function isPublishedDecisionHref(
   mcpCreationAvailable: boolean,
 ): boolean {
   if (/^\/(?:fr\/|es\/)?mcp#/.test(href)) return mcpCreationAvailable;
+  const model = href.match(/^\/(?:models|fr\/modeles|es\/modelos)\/([a-z0-9-]+)$/);
+  if (model && isSeedance26EngineId(model[1])) return isRuntimeModelPublicCurrent(getRuntimeModelByCanonicalSlug(model[1]));
   const comparisonSlug = comparisonSlugFromHref(href);
   return comparisonSlug === null || isComparisonPublished(comparisonSlug);
 }

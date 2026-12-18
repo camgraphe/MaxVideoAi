@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "last_updated": "2026-12-12",
+  "last_updated": "2026-12-18",
   "method": "manual-v1-internet-calibrated-with-platform-pricing",
   "scores": [
     {
@@ -227,6 +227,37 @@
       "speedStability": 7.2,
       "pricing": 8.5,
       "last_updated": "2026-04-06"
+    },
+    {
+      "modelSlug": "seedance-2-6",
+      "fidelity": 8.4,
+      "visualQuality": 9.2,
+      "motion": 8.9,
+      "consistency": 8.5,
+      "anatomy": 8.5,
+      "textRendering": 7.4,
+      "lipsyncQuality": 8.7,
+      "sequencingQuality": 9,
+      "controllability": 8.7,
+      "speedStability": 6.9,
+      "pricing": 7,
+      "last_updated": "2026-12-18",
+      "reviewStatus": "editorial-estimated",
+      "evidenceFile": "seedance-2-6-evidence.v1.json",
+      "reviewNote": "Editorial estimates based on original Seedance 2.6 clips, camera and dialogue review, and customer quotes.",
+      "reviewConfidence": {
+        "fidelity": "medium",
+        "visualQuality": "medium",
+        "motion": "medium",
+        "consistency": "medium",
+        "anatomy": "medium",
+        "textRendering": "low",
+        "lipsyncQuality": "low",
+        "sequencingQuality": "medium",
+        "controllability": "medium",
+        "speedStability": "low",
+        "pricing": "medium"
+      }
     },
     {
       "modelSlug": "seedance-2-5",

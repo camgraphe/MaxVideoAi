@@ -1,3 +1,4 @@
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { assertHappyWanTariffPrice } from '@/lib/happywan-pricing';
 import { isKlingImageV4EngineId } from '@/lib/image/kling-image-v4';
@@ -86,6 +87,11 @@ export function resolveCustomerTariffQuote(input: {
   }
   const supplierCost = lasSupplierCost ?? (input.facts.currency.toUpperCase() === 'USD'
     ? normalBytePlusSupplierCost(input.context, input.at) : null);
+  if (isSeedance26EngineId(input.context.engine.id) && input.context.hasVideoInput) {
+    if (!supplierCost) throw new CustomerTariffUnavailableError('A verified 2.6 input duration and supplier cost are required.');
+    try { seedanceInputTariffRate(input.context, cell.price); }
+    catch { throw new CustomerTariffUnavailableError('A proportional Seedance 2.6 source tariff is required.'); }
+  }
   if (!input.context.workflowStep && isSeedance25EditInputPricing(input.context.engine.id, input.context.mode)) {
     if (!supplierCost) throw new CustomerTariffUnavailableError(`Verified ${las ? 'LAS' : 'ModelArk'} Edit supplier cost is required.`);
     try { seedanceInputTariffRate(input.context, cell.price); }

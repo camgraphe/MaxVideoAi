@@ -1,6 +1,9 @@
 import { invalidateLibraryMedia } from '@/hooks/useLibraryCacheRevision';
 import { ownedAuthFetch } from '@/lib/owned-auth-fetch';
 import { useRef } from 'react';
+import { resolveMediaSourceRef } from '@/lib/media-identity';
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
+import { saveRecentMediaReference, type ImageLibraryAsset } from '@/lib/studio/image-library';
 import { saveAssetToLibrary, saveImageToLibrary } from '@/lib/api';
 import { getSeedanceFieldBlockKey, isUnifiedSeedanceEngineId } from '@/lib/seedance-workflow';
 import { getMediaInputEligibility } from '@/lib/media-input-eligibility';
@@ -37,9 +40,9 @@ type Options = {
 
 /** Prepare durable mirrors first; the domain's current-state transaction is the sole draft commit. */
 export function useWorkspaceReferenceBatch(options: Options) {
-  const intent = useRef({ key: options.intent, opening: options.opening, prepared: new Map<string, UserAsset>(), saved: new Set<string>() });
+  const intent = useRef({ key: options.intent, opening: options.opening, prepared: new Map<string, UserAsset>(), saved: new Set<string>(), finish: new Map<string, () => Promise<ImageLibraryAsset>>() });
   if (intent.current.key !== options.intent || intent.current.opening !== options.opening)
-    intent.current = { key: options.intent, opening: options.opening, prepared: new Map(), saved: new Set() };
+    intent.current = { key: options.intent, opening: options.opening, prepared: new Map(), saved: new Set(), finish: new Map() };
   const captured = intent.current;
   const latest = useRef(options);
   latest.current = options;
@@ -125,7 +128,32 @@ export function useWorkspaceReferenceBatch(options: Options) {
         if (!result) {
           const video = field.type === 'video' && shouldMirrorVideoLibraryAsset(asset);
           const image = field.type === 'image' && shouldMirrorCharacterImageAsset(asset);
-          if (video || image) {
+          // Recent renders are exact job outputs, not yet pricing assets. Use the
+          // owner-bound library save and its canonical readback, never a row ID,
+          // temporary access grant or preview URL. The quote remains strict.
+          const seedance = isSeedance26EngineId(options.engineId);
+          const ref = seedance ? resolveMediaSourceRef(asset, asset.kind) : undefined;
+          if (ref?.type === 'job-output') {
+            const finish = captured.finish.get(key);
+            const saved = finish ? await finish() : await saveRecentMediaReference(
+              { id: ref.outputId, jobId: ref.jobId, sourceOutputId: ref.outputId, status: 'ready', url: asset.url },
+              asset.kind,
+              request.fetch,
+              (resume) => {
+                captured.saved.add(key);
+                captured.finish.set(key, resume);
+                if (options.accountId) invalidateLibraryMedia(options.accountId);
+              },
+            );
+            if (!saved.url || !saved.id || resolveMediaSourceRef(saved, asset.kind)?.type !== 'asset'
+              || (saved.jobId != null && saved.jobId !== ref.jobId)
+              || (saved.sourceOutputId != null && saved.sourceOutputId !== ref.outputId)) {
+              throw new Error('Unverified media output');
+            }
+            result = { ...saved, id: saved.id, kind: asset.kind, name: saved.name ?? asset.name };
+          } else if (ref?.type === 'asset') {
+            result = asset;
+          } else if (video || image) {
             const saved = video
               ? await saveAssetToLibrary(
                   {
@@ -151,6 +179,9 @@ export function useWorkspaceReferenceBatch(options: Options) {
             captured.saved.add(key);
             if (options.accountId) invalidateLibraryMedia(options.accountId);
           } else result = asset;
+          if (seedance && resolveMediaSourceRef(result, asset.kind)?.type !== 'asset') {
+            throw new Error('Unverified library reference');
+          }
           captured.prepared.set(key, result);
         }
         prepared.push(result);

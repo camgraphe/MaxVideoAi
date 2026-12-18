@@ -8,6 +8,7 @@ const tabFields = {
   id: nonEmptyString,
   label: nonEmptyString,
   title: nonEmptyString,
+  triggerLabel: nonEmptyString.optional(),
   description: nullableString,
   language: z.enum(['en', 'fr', 'es']).optional(),
 };

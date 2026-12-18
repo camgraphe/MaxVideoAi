@@ -1,4 +1,4 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25EngineId, isSeedance26EngineId, seedance26RequiresOwnedMedia } from '@/lib/seedance-model-variants';
 import { inspectOwnedFluxLtxSource } from '@/server/video-excerpts/flux-ltx-source';
 import { AgentApiError } from '@/server/agent-api/errors';
 import { inspectOwnedH3Source } from '@/server/video-excerpts/h3-relight';
@@ -206,7 +206,8 @@ export async function validateGenerationMediaConstraints(params: {
     ? (params.inputSchema?.required?.some(field=>field.id==='reference_image_url') ? 'h3-relight' : 'h3-recast') : undefined;
   const combinedModes = params.inputSchema?.constraints?.combinedDurationModes;
   const applyCombinedLimits = !Array.isArray(combinedModes) || combinedModes.includes(params.mode);
-  const requiresExactOwnedMedia = isHappyWan || (isSeedance25EngineId(params.engineId) && params.mode === 'v2v');
+  const requiresExactOwnedMedia = isHappyWan || (isSeedance25EngineId(params.engineId) && params.mode === 'v2v')
+    || seedance26RequiresOwnedMedia(params.engineId, params.mode);
   const requiresOwnedMedia = requiresExactOwnedMedia || params.inputSchema?.constraints?.ownedAssetModes?.includes(params.mode) === true;
 
   const constrainedFields = [
@@ -563,7 +564,7 @@ export async function validateGenerationMediaConstraints(params: {
       }
       // Older web uploads have no measured duration. Only probe an owned storage
       // original, never an arbitrary browser URL or a claimed client duration.
-      if (durationSec == null && isSeedance25EngineId(params.engineId) && field.type === 'video') {
+      if (durationSec == null && (isSeedance25EngineId(params.engineId) || isSeedance26EngineId(params.engineId)) && field.type === 'video') {
         const probe = params.deps?.detectMediaDurationFn;
         // Ownership was established by the scoped metadata query above. Keep
         // this read-only path independent from storage upload/schema writers.

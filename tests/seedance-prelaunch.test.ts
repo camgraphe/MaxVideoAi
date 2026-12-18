@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { MARKETING_FOOTER_EXAMPLES, MARKETING_NAV_COMPARE, MARKETING_NAV_EXAMPLES, MARKETING_NAV_MODELS } from '../frontend/config/navigation.ts';
+import { getRuntimeModelById } from '../frontend/config/model-runtime.ts';
 import { getModelFamilyDefinition } from '../frontend/config/model-families.ts';
 import { getPublishedComparisonSlugs, getHubEngines } from '../frontend/lib/compare-hub/data.ts';
 import { orderExamplesHubFamilyIds } from '../frontend/lib/examples/familyOrder.ts';
@@ -212,6 +213,8 @@ test('Seedance 2 registry centralizes provisional Fal IDs and keeps both launch 
   );
 });
 
+const seedanceLaunchSlugs = ['seedance-2-6', 'seedance-2-6-flash'].filter(id => getRuntimeModelById(id)?.publication.model.published);
+
 test('Seedance aliases, family routing, hub publication, and locale coverage are launch-ready', () => {
   assert.equal(normalizeEngineId('seedance-2.0'), 'seedance-2-0');
   assert.equal(normalizeEngineId('seedance-2.0-fast'), 'seedance-2-0-fast');
@@ -229,6 +232,7 @@ test('Seedance aliases, family routing, hub publication, and locale coverage are
     'seedance-2-0-fast',
     'dreamina-seedance-2-0-mini',
     'seedance-1-5-pro',
+    ...seedanceLaunchSlugs,
   ]);
 
   const publishedComparisonSlugs = getPublishedComparisonSlugs();
@@ -394,9 +398,9 @@ test('Seedance still leads the app menu while MAGI-2 leads marketing discovery',
   const appEngineIds = getBaseEnginesByCategory('video').map((engine) => engine.id);
   assert.equal(appEngineIds[0], 'seedance-2-5');
   assert.equal(appEngineIds[1], 'seedance-2-5-flash');
-  assert.equal(appEngineIds[2], 'seedance-2-0');
-  assert.equal(appEngineIds[3], 'minimax-h3');
-  assert.equal(appEngineIds[4], 'seedance-2-0-fast');
+  assert.deepEqual(appEngineIds.slice(2, 5 + seedanceLaunchSlugs.length), [
+    ...seedanceLaunchSlugs, 'seedance-2-0', 'minimax-h3', 'seedance-2-0-fast',
+  ]);
   assert.ok(!appEngineIds.includes('sora-2'));
   assert.ok(!appEngineIds.includes('sora-2-pro'));
 
@@ -515,6 +519,7 @@ test('Examples family current model groups do not classify new delivery models a
     'seedance-2-0',
     'seedance-2-0-fast',
     'dreamina-seedance-2-0-mini',
+    ...seedanceLaunchSlugs,
   ]);
   assert.deepEqual(getExampleFamilyCurrentModelSlugs('ltx'), ['ltx-2-5-pro', 'ltx-2-5-fast']);
 });

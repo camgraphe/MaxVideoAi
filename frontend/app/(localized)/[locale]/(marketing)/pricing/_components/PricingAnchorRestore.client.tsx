@@ -84,8 +84,18 @@ export function PricingAnchorRestore() {
       begin(url, id, true);
       window.queueMicrotask(restore);
     }
+    const navigation = window.performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    function atRouteShell() {
+      // A localized Link can scroll to the new route's container before its rows stream in.
+      // Measure that container instead of assuming a fixed header height.
+      if (window.scrollX !== 0 || window.scrollY <= 0 || !navigation?.name?.startsWith(route.origin + '/')) return false;
+      if (new URL(navigation.name).pathname === route.pathname) return false;
+      const bounds = scope!.getBoundingClientRect();
+      return bounds.height > 0 && Math.abs(bounds.top) < 1;
+    }
     function scroll() {
-      if (pending?.explicit && window.location.href === pending.href) {
+      if (pending && window.location.href === pending.href &&
+        (pending.explicit || (pending.x === window.scrollX && pending.y === window.scrollY && atRouteShell()))) {
         // Next may scroll to the route shell when a clicked hash target is still suspended.
         // User gestures already cancel the intent before their scroll events arrive.
         pending.x = window.scrollX;
@@ -110,10 +120,9 @@ export function PricingAnchorRestore() {
     window.addEventListener('hashchange', hashChange);
     window.addEventListener('popstate', historyChange, { capture: true, passive: true });
     const url = new URL(window.location.href), id = anchorId(url);
-    const navigation = window.performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-    // Navigation Timing is document-scoped and cannot identify an SPA history return.
-    // Preserve any existing scroll position; explicit local clicks are tracked separately.
-    if (!historyArrival.current && id && navigation?.type !== 'back_forward' && window.scrollX === 0 && window.scrollY === 0) {
+    // A history arrival always keeps its position, including the exact start of the route.
+    if (!historyArrival.current && id && navigation?.type !== 'back_forward' &&
+      ((window.scrollX === 0 && window.scrollY === 0) || atRouteShell())) {
       begin(url, id, false);
     }
     return () => {

@@ -44,6 +44,8 @@ const FEATURED_MODEL_IDS = [
   'minimax-h3-max',
   'seedance-2-5',
   'seedance-2-5-flash',
+  'seedance-2-6',
+  'seedance-2-6-flash',
   'magi-2',
   'happywan',
   'happywan-prime',

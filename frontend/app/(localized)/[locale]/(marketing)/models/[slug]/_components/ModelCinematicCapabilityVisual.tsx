@@ -45,8 +45,13 @@ function CapabilityMedia({ label, visual, ui }: Omit<Props, 'id'>) {
       <div className="cinema-mode-output">{still(2, '(min-width: 768px) 32vw, 88vw')}</div>
     </div>;
   }
-  const sizes = images.length > 1 ? '(min-width: 800px) 22vw, 42vw' : '(min-width: 800px) 44vw, 88vw';
-  return <div className="cinema-mode-stills">{images.map((_, index) => still(index, sizes))}</div>;
+  const sequence = illustration?.layout === 'sequence';
+  const stack = sequence && stillSize.width > stillSize.height;
+  const sizes = stack ? '(max-width: 639px) 90vw, (min-width: 800px) 22vw, 42vw'
+    : images.length > 1 ? '(min-width: 800px) 22vw, 42vw' : '(min-width: 800px) 44vw, 88vw';
+  return <div className="cinema-mode-stills" data-sequence={sequence ? (stack ? 'landscape' : 'portrait') : undefined}>
+    {images.map((_, index) => still(index, sizes))}
+  </div>;
 }
 
 export function ModelCinematicCapabilityVisual({ id, label, visual, ui }: Props) {

@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { PricingAnchorRestore } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_components/PricingAnchorRestore.client';
 
-async function fixture(hash: string, options: { scrollY?: number; navigationType?: string; documentUrl?: string } = {}) {
+async function fixture(hash: string, options: { scrollY?: number; navigationType?: string; documentUrl?: string; shellTop?: number } = {}) {
   const dom = new JSDOM('<main id="page"><div id="client"></div></main><aside id="external"></aside>', {
     url: `https://maxvideoai.com/fr/tarifs${hash}`, pretendToBeVisual: true,
   });
@@ -15,6 +15,9 @@ async function fixture(hash: string, options: { scrollY?: number; navigationType
   for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
   Object.defineProperty(dom.window, 'scrollY', { configurable: true, writable: true, value: options.scrollY ?? 0 });
   Object.defineProperty(dom.window.performance, 'getEntriesByType', { value: () => [{ type: options.navigationType ?? 'navigate', name: options.documentUrl ?? 'https://maxvideoai.com/fr/tarifs' }] });
+  if (options.shellTop !== undefined) {
+    dom.window.document.getElementById('client')!.getBoundingClientRect = () => new dom.window.DOMRect(0, options.shellTop!, 390, 1800);
+  }
   let expire: (() => void) | undefined;
   const setTimeout = dom.window.setTimeout.bind(dom.window);
   dom.window.setTimeout = ((handler: TimerHandler, timeout?: number, ...args: unknown[]) => {
@@ -89,6 +92,29 @@ test('late localized Pricing destinations restore once without rewriting navigat
       assert.deepEqual([f.dom.window.location.href, f.dom.window.history.length, f.dom.window.history.state], before);
     } finally { await f.dispose(); }
   });
+});
+
+test('a localized model link can arrive at the top of the Pricing shell while its real row is suspended', async t => {
+  const id = 'seedance-2-6-pricing';
+  const options = { scrollY: 65, shellTop: 0, documentUrl: 'https://maxvideoai.com/fr/modeles/seedance-2-6' };
+  for (const [label, changes, gesture, restore] of [
+    ['desktop with a queued router scroll', {}, false, true],
+    ['mobile with different header geometry', { scrollY: 53, shellTop: -0.25 }, false, true],
+    ['existing content position', { scrollY: 315, shellTop: -250 }, false, false],
+    ['direct document with scroll already restored', { documentUrl: 'https://maxvideoai.com/fr/tarifs' }, false, false],
+    ['history', { navigationType: 'back_forward' }, false, false],
+    ['intervening user scroll', {}, true, false],
+  ] as const) {
+    await t.test(label, async () => {
+      const f = await fixture('#' + id, { ...options, ...changes });
+      try {
+        f.dom.window.dispatchEvent(new f.dom.window.Event('scroll'));
+        if (gesture) f.dom.window.dispatchEvent(new f.dom.window.Event('wheel'));
+        f.insert(id); f.ready(); await f.flush();
+        assert.deepEqual(f.scrolls.map(item => item.id), restore ? [id] : []);
+      } finally { await f.dispose(); }
+    });
+  }
 });
 
 test('Pricing ignores pending duplicate IDs and hidden React transport segments until reveal', async t => {

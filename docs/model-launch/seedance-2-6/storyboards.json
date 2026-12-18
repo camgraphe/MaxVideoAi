@@ -1,0 +1,136 @@
+[
+  {
+    "model": "seedance-2-6",
+    "kind": "create",
+    "id": "tracking",
+    "names": [
+      "tracking-in",
+      "tracking-out"
+    ],
+    "width": 1152,
+    "height": 648
+  },
+  {
+    "model": "seedance-2-6",
+    "kind": "image",
+    "id": "saffron",
+    "names": [
+      "saffron-in",
+      "saffron-out"
+    ],
+    "width": 648,
+    "height": 1152
+  },
+  {
+    "model": "seedance-2-6",
+    "kind": "frames",
+    "id": "sail",
+    "names": [
+      "sail-in",
+      "sail-out"
+    ],
+    "width": 1152,
+    "height": 648
+  },
+  {
+    "model": "seedance-2-6-flash",
+    "kind": "create",
+    "id": "opening",
+    "names": [
+      "opening-in",
+      "opening-out"
+    ],
+    "width": 648,
+    "height": 1152
+  },
+  {
+    "model": "seedance-2-6-flash",
+    "kind": "image",
+    "id": "metro",
+    "names": [
+      "metro-in",
+      "metro-out"
+    ],
+    "width": 1152,
+    "height": 648
+  },
+  {
+    "model": "seedance-2-6-flash",
+    "kind": "frames",
+    "id": "curtain",
+    "names": [
+      "curtain-in",
+      "curtain-out"
+    ],
+    "width": 1152,
+    "height": 648
+  },
+  {
+    "model": "seedance-2-6",
+    "kind": "modify",
+    "id": "peloton",
+    "names": [
+      "tracking-in",
+      "peloton-option"
+    ],
+    "width": 1152,
+    "height": 648
+  },
+  {
+    "model": "seedance-2-6",
+    "kind": "extend",
+    "id": "medal",
+    "names": [
+      "tracking-out",
+      "medal-option"
+    ],
+    "width": 1152,
+    "height": 648
+  },
+  {
+    "model": "seedance-2-6",
+    "kind": "references",
+    "id": "sail-insert",
+    "names": [
+      "sail-in",
+      "sail-out",
+      "sail-insert-option"
+    ],
+    "width": 1152,
+    "height": 648
+  },
+  {
+    "model": "seedance-2-6-flash",
+    "kind": "modify",
+    "id": "eclipse",
+    "names": [
+      "opening-out",
+      "eclipse-option"
+    ],
+    "width": 648,
+    "height": 1152
+  },
+  {
+    "model": "seedance-2-6-flash",
+    "kind": "extend",
+    "id": "photographer",
+    "names": [
+      "opening-out",
+      "photographer-option"
+    ],
+    "width": 648,
+    "height": 1152
+  },
+  {
+    "model": "seedance-2-6-flash",
+    "kind": "references",
+    "id": "duet",
+    "names": [
+      "metro-in",
+      "metro-out",
+      "duet-option"
+    ],
+    "width": 1152,
+    "height": 648
+  }
+]

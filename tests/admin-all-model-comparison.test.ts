@@ -9,7 +9,11 @@ import { filterProviderComparisonRows } from '../frontend/app/(core)/admin/prici
 test('admin comparison includes published models and the closed launch tariff candidates once', () => {
   const expected = listRuntimeModels().filter((model) => model.publication.app.published);
   const rows = buildAllModelComparisonScenarios();
-  assert.equal(expected.length, 61);
+  const additions = ['seedance-2-6', 'seedance-2-6-flash'];
+  assert.equal(expected.filter(model => !additions.includes(model.id)).length, 61);
+  for (const id of additions) {
+    assert.equal(rows.filter(({ entry }) => entry.id === id).length, Number(expected.some(model => model.id === id)));
+  }
   assert.equal(rows.filter(({ entry }) => entry.id === 'seedance-2-5-flash').length, 1);
   for (const id of ['happywan', 'happywan-prime']) {
     const entries = rows.filter(({ entry }) => entry.id === id);
