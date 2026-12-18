@@ -5,6 +5,7 @@ import { resolveRange } from '@/server/admin-metrics/admin-metrics-helpers';
 import { applicationJobSql } from '@/server/app-job-origin';
 import type { MiloRange } from './contracts';
 import { loadMiloCosts, type MiloCosts } from './milo-costs';
+import { loadMiloSources, type MiloSources } from './milo-sources';
 import { sourceDefinitions } from './sources';
 
 export type MiloCounts = {
@@ -28,7 +29,7 @@ type StudioJobs = { linked: number; completed: number; accounts: number };
 type Window = { from: string; to: string };
 export type MiloMetrics = Window & (
   | { status: 'unavailable' }
-  | { status: 'available'; total: MiloCounts; composer: MiloCounts; studio: MiloCounts; studioJobs: StudioJobs | null; costs: MiloCosts | null }
+  | { status: 'available'; total: MiloCounts; composer: MiloCounts; studio: MiloCounts; studioJobs: StudioJobs | null; costs: MiloCosts | null; sources?: MiloSources | null }
 );
 
 const { composer, studio } = sourceDefinitions;
@@ -110,16 +111,17 @@ export async function loadMiloMetrics(period: MiloRange = '30d', now = new Date(
   const { from, to } = resolveRange(period, undefined, now);
   const params = [from, to, ADMIN_EXCLUDED_USER_IDS];
   try {
-    const [rows, jobs, costs] = await Promise.all([
+    const [rows, jobs, costs, sources] = await Promise.all([
       query<MiloCounts>(metricsSql, params),
       query<StudioJobs>(studioJobsSql, params).catch(() => []),
       loadMiloCosts(from, to),
+      loadMiloSources(from, to),
     ]);
     const total = rows.find(row => row.source === 'all');
     const create = rows.find(row => row.source === 'composer');
     const studioCounts = rows.find(row => row.source === 'studio');
     if (!total || !create || !studioCounts) return { status: 'unavailable', from, to };
-    return { status: 'available', from, to, total, composer: create, studio: studioCounts, studioJobs: jobs[0] ?? null, costs };
+    return { status: 'available', from, to, total, composer: create, studio: studioCounts, studioJobs: jobs[0] ?? null, costs, sources };
   } catch {
     return { status: 'unavailable', from, to };
   }

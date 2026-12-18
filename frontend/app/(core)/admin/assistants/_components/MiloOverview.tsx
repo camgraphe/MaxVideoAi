@@ -9,6 +9,7 @@ import { miloRanges, type MiloRange } from '@/server/admin-assistant-review/cont
 import type { MiloCounts, MiloMetrics } from '@/server/admin-assistant-review/milo-metrics';
 import type { MiloCosts } from '@/server/admin-assistant-review/milo-costs';
 import { STUDIO_SOL_CREDITS_PER_DOLLAR } from '@/lib/studio/assistance-contract';
+import { MiloSources, SourcesLine } from './MiloSources';
 
 const count = new Intl.NumberFormat('fr-FR').format;
 const percent = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 1 });
@@ -63,6 +64,7 @@ function MiloSummary({ metrics, children, initial }: { metrics: Available; child
       { label:'Coût du chat · USD', tone:'purple', value:costs ? cost(costs.total) : null,
         note:costs ? `${count(costs.total.priced)} appels chiffrés · ${count(costs.total.unpriced)} sans prix` : 'Coût fournisseur indisponible' },
     ]}/>
+    <SourcesLine data={metrics.sources}/>
     {costs?.launch?.alert && <p className="ar-alert" role="status">
       Seuil du pilote atteint. {dollars(costs.launch.grossUsd)} engagés sur {dollars(costs.launch.limitUsd)}.
       {' '}Il reste {dollars(costs.launch.giftCents / 100)} pour les messages en plus.
@@ -71,6 +73,7 @@ function MiloSummary({ metrics, children, initial }: { metrics: Available; child
     <ReportPanels label="Rapports Milo" initial={initial} extra={<ReportTools/>} panels={[
       { id:'activite', label:'Activité', content:<MiloUsage metrics={metrics}/> },
       { id:'couts', label:'Coûts et crédits', content:<MiloAccounting costs={costs}/> },
+      { id:'sources', label:'Web et YouTube', content:<MiloSources data={metrics.sources} costs={costs}/> },
       { id:'qualite', label:'Qualité', content:<MiloQuality metrics={metrics}/> },
       { id:'revues', label:'Revue des demandes', content:children },
     ]}/>
@@ -105,7 +108,7 @@ function MiloUsage({metrics}:{metrics:Available}) {
       {launch ? <ReportRows title="Budget du pilote" rows={[
         ['Engagé depuis le lancement',`${dollars(launch.grossUsd)} / ${dollars(launch.limitUsd)}`],
         ['Reste pour les messages en plus',dollars(launch.giftCents/100)],
-      ]} description="Toutes périodes confondues, activité admin, médias et réservations en cours inclus."/> :
+      ]} description="Depuis le lancement, activité admin, analyses de fichiers et réservations incluses. Web et YouTube sont suivis séparément."/> :
         <ReportRows title="Résultats techniques" rows={[
           ['Réponses partielles',count(total.partial)],['Demandes en échec',count(total.failed)],['En suspens',count(total.requests-resolved(total))],
         ]}/>}
@@ -127,7 +130,7 @@ function MiloAccounting({costs}:{costs:MiloCosts|null}) {
         key:row.level,values:[row.level==='Other'?'Autres':row.level,row.priced,row.unpriced,row.maxUsd],
         display:[undefined,undefined,undefined,cost(row)],
       }))}/>
-      <p className="ar-note">Appels soldés créés sur la période, projets supprimés inclus. Une demande peut utiliser plusieurs appels. Analyse et génération de médias exclues.</p>
+      <p className="ar-note">Appels soldés créés sur la période, projets supprimés inclus. Une demande peut utiliser plusieurs appels. Analyse et génération de médias exclues. <a href="#sources">Voir les frais Web et YouTube</a></p>
     </section>
     {costs.workspaces===null ? <p className="ar-alert">Détail des crédits par espace indisponible.</p> : !!costs.workspaces.length && <section>
       <h2>Crédits utilisés par espace</h2>

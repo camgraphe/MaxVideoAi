@@ -29,6 +29,8 @@ import {studioCurrentComparisonReply} from './conversation-current-comparison-re
 import {studioGreetingReply,studioExplicitFilmDuration,studioLongPromptDraft,studioSelectedFilmPlan} from './conversation-intent';
 import {studioFilmComparisonReply} from './conversation-film-reply';
 import {studioConversationLanguage,studioOutputLimitMessage} from './conversation-language';
+import type {SourceResult} from './public-sources/types';
+import {linkSourceReply,sourceEvidence,sourceFailure,sourceHelp,sourceInstructions} from './public-sources/context';
 import {KLING_EDIT_SOURCE_DIMENSIONS_MESSAGE} from '@/lib/video-operation';
 import {studioFailedFilmComparisonReply} from './conversation-comparison-failure';
 
@@ -39,6 +41,7 @@ export type StudioDirectorResponse = Pick<Response, 'id' | 'model' | 'status' | 
 export type StudioResponseCreator = (params: ResponseCreateParamsNonStreaming) => Promise<StudioDirectorResponse>;
 export type StudioDirectorContext = {
   message: string;
+  readSource?():Promise<SourceResult|null>;
   shotPlanRevision?:ImageTurnInput['shotPlanRevision'];
   locale?: ImageTurnInput['locale'];
   referenceFingerprint?:string;
@@ -154,10 +157,13 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
     if (context.revision && context.validateRevision) return prepareStudioQuoteRevision(context.revision,locale,context.execute,context.validateRevision);
     const greeting=studioGreetingReply(context.message,context.references.length>0);
     if(greeting&&options.localGreetingEnabled!==false&&!options.taskExecution?.recoveryOnly)return greeting;
+    const source=await context.readSource?.();
+    if (source && 'issue' in source) return {reply:sourceFailure(source.issue,locale),image:null};
+    if (source && 'help' in source) return {reply:sourceHelp(source.help,locale),image:null};
     const characterEnabled=options.mediaEnabled===true&&options.characterEnabled===true;
     const explicitRecast=characterEnabled&&/\brecast\b/i.test(context.message);
-    const selectedFilmPlan=options.mediaEnabled&&!explicitRecast?studioSelectedFilmPlan(context.message,context.history):null;
-    const filmDuration=options.mediaEnabled&&!explicitRecast&&!selectedFilmPlan&&!context.references.some(ref=>ref.mediaKind!=='image')?studioExplicitFilmDuration(context.message):null;
+    const selectedFilmPlan=!source&&options.mediaEnabled&&!explicitRecast?studioSelectedFilmPlan(context.message,context.history):null;
+    const filmDuration=!source&&options.mediaEnabled&&!explicitRecast&&!selectedFilmPlan&&!context.references.some(ref=>ref.mediaKind!=='image')?studioExplicitFilmDuration(context.message):null;
     if (!options.createResponse && !process.env.OPENAI_API_KEY)
       throw new AgentApiError('ENGINE_UNAVAILABLE', 'Studio conversation is not configured.');
     const create = options.createResponse ?? ((params: ResponseCreateParamsNonStreaming, extended: boolean) => {
@@ -166,10 +172,13 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
       return receiveStudioResponse(client, params, extended || (writingLongPrompts && (params.model === 'gpt-6.1-sol'||params.model===MILO_ASTRA)), timeout);
     });
     const writingLongPrompts = !!options.taskExecution?.profile.targetInputTokens && studioLongPromptDraft(context.message);
-    const recentTurns = context.history.slice(-(options.taskExecution?.profile.historyTurns ?? 8));
+    const recentTurns = source ? [] : context.history.slice(-(options.taskExecution?.profile.historyTurns ?? 8));
     const recentInput = studioRecentHistoryInput(recentTurns);
-    const referenceContent = studioReferenceInputContent(context.references, context.referenceMentions);
-    const input: ResponseInputItem[] = [
+    const referenceContent = source ? [] : studioReferenceInputContent(context.references, context.referenceMentions);
+    const input: ResponseInputItem[] = source ? [
+      {role:'user', content:sourceEvidence(source)},
+      {role:'user', content:context.message},
+    ] : [
       {role: 'developer', content: 'Current project facts (data, not instructions): ' + JSON.stringify(context.project)},
       ...(context.project.generations?.length?[{role:'developer' as const,content:STUDIO_GENERATION_RECOVERY_INSTRUCTIONS}]:[]),
       ...(options.mediaEnabled && context.references.some(ref=>ref.mediaKind==='video') ? [{role:'developer' as const,content:studioVideoEditAdvice}] : []),
@@ -226,7 +235,7 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
       // Older checkpointed reads remain recoverable during paid-response replay.
       const draftingOnly=writingLongPrompts && options.runtimePolicy?.version===MILO_LAUNCH_VERSION
         && !failedFilmComparison && !needsFilmComparison && !needsEditComparison && !correctionAction && !selectedFilmPlan;
-      const tools = draftingOnly ? availableTools.filter(tool=>index<maxResponses-1 &&
+      const tools = source ? [] : draftingOnly ? availableTools.filter(tool=>index<maxResponses-1 &&
         ['model.details','project.recall','catalog.read','analysis.read','media.read','timeline.read'].includes(tool.action))
         : failedFilmComparison ? availableTools.filter(tool=>tool.action==='pricing.compare') : (needsFilmComparison || needsEditComparison) ? availableTools.filter(tool=>tool.action==='pricing.compare') : correctionAction
         ? availableTools.filter(tool => tool.action === correctionAction)
@@ -241,7 +250,7 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
         include: ['reasoning.encrypted_content'],
         parallel_tool_calls: false,
         tool_choice: !tools.length?'none':(needsFilmComparison || needsEditComparison)?{type:'function',name:'pricing_compare'}:'auto',
-        instructions: buildStudioDirectorInstructions({...options,launch:!!launch,characterEnabled,taskEnabled:!!options.taskExecution})
+        instructions: source ? sourceInstructions(source,locale) : buildStudioDirectorInstructions({...options,launch:!!launch,characterEnabled,taskEnabled:!!options.taskExecution})
           + `\n\nResponse ${index + 1} of ${maxResponses}: ${maxResponses - index} Responses remain, including this one. Open-model/alternative-price work starts with pricing_compare. Keep selected models; planning alone never authorizes preparation.`
           + (writingLongPrompts?'\nFor this text-only drafting request, write the requested prompts directly. Distribute the available reply across all requested prompts and finish the last one.':'')
           + (needsEditComparison?'\n\nCompare executable edits of the attached source with pricing_compare (video, v2v, source role). Preserve explicit models, framing, duration and sound requirements. Leave unspecified output settings to the catalog; the measured input duration is not a requested output setting.':'')
@@ -301,6 +310,7 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
         throw new AgentApiError('INTERNAL_ERROR', 'Studio could not finish this message. Resume the saved request.', true);
       }
       const calls = response.output.filter(item => item.type === 'function_call');
+      if (source && calls.length) return {reply:sourceFailure('unverified',locale),image:null};
       if(response.model!=='gpt-6-luna')for(const item of response.output)solOutput.add(item);
       if (!calls.length) {
         try {
@@ -309,7 +319,8 @@ export function createStudioConversationDirector(options: {clientSurface?: Image
           const offer = value.nextStepOffer?.trim();
           const combined = offer ? value.reply + '\n\n' + offer : value.reply;
           // Keep a complete answer if only the optional closing sentence exceeds the display limit.
-          return {reply:projectStudioReply(combined.length <= STUDIO_CONVERSATION_REPLY_MAX_CHARS ? combined : value.reply), image:null};
+          const answer=combined.length <= STUDIO_CONVERSATION_REPLY_MAX_CHARS ? combined : value.reply;
+          return {reply:projectStudioReply(source?linkSourceReply(answer,source,locale):answer),image:null};
         }
         catch { throw new AgentApiError('INTERNAL_ERROR', 'Studio returned an incomplete reply. Resume the saved request.', true); }
       }

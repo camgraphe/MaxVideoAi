@@ -44,6 +44,10 @@ OAuth MCP list skip the overview. The metrics exclude `ADMIN_EXCLUDED_USER_IDS`.
   includes administrators, reservations and media analysis since the fixed
   launch date. It warns at $40 of $60. Level labels distinguish sponsored Lite
   on Terra and the two Astra tariffs from the actual provider identifier.
+- [Web and YouTube](milo-public-sources.md) shows separate source costs, daily
+  usage and unpriced calls, with admin trials kept apart from client totals.
+  The three authenticated switches apply to new requests. Reading the report
+  never dispatches a provider call or changes a setting.
 
 The overview reads aggregates only and performs no audit writes, schema setup
 or provider calls. `tests/admin-assistant-metrics-postgres.test.ts` covers the
