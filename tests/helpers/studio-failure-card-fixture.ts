@@ -34,7 +34,7 @@ export async function startStudioFailureCardFixture() {
   ])stubs[path]=`export const ${name}=()=>null;`;
   const bundle=await build({
     absWorkingDir:frontend,bundle:true,format:'iife',platform:'browser',jsx:'automatic',write:false,minify:true,
-    outfile:join(frontend,'fixture.js'),tsconfig:join(frontend,'tsconfig.json'),loader:{'.module.css':'local-css'},
+    outfile:join(frontend,'fixture.js'),tsconfig:join(frontend,'tsconfig.json'),loader:{'.module.css':'local-css','.webp':'dataurl'},
     define:{'process.env.NODE_ENV':'"production"','process.env':'{}'},
     plugins:[{name:'safe-fixture-boundaries',setup(builder){
       builder.onResolve({filter:/.*/},args=>args.path in stubs?{path:args.path,namespace:'fixture'}:undefined);

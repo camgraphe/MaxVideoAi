@@ -1,3 +1,5 @@
+import {studioConversationTrialEnabled} from './conversation-trial';
+import {createTimelineFocusGuard} from './conversation-focus-guard';
 import {trustedAccountUrlFromOrigin} from '@/server/agent-api/account-destinations';
 import {saveStudioConversationCharacter,prepareStudioConversationCharacterBuilder,type StudioCharacterBuilderFactory} from './conversation-character-authoring';
 import {createCharacterBuilderAuthoringService} from '@/server/character-studio/authoring';
@@ -169,6 +171,8 @@ export async function runStudioImageActions(options: {
   requestOrigin?: string;exportDependencies?: Partial<StudioExportDependencies>;
 }) {
   const {actor, turn, input, factory} = options;
+  const trialView = studioConversationTrialEnabled(actor.userId);
+  const focusGuard = createTimelineFocusGuard(input.timelineFocus,actor.projectId,trialView&&!!options.editingEnabled);
   const replyLocale=studioConversationLanguage(input.message,options.history,input.locale??options.taskExecution?.locale??'en');
   const generation = factory(actor, {enabled: options.enabled});
   const policy = options.assistancePolicy ?? studioAssistancePolicy();
@@ -185,7 +189,7 @@ export async function runStudioImageActions(options: {
     ? (await query<{exists:boolean}>('SELECT EXISTS(SELECT 1 FROM studio_conversation_responses WHERE user_id=$1 AND project_id=$2 AND request_id=$3) exists',[actor.userId,actor.projectId,turn.request_id]))[0].exists:false;
   const creator=(options.creatorFactory??createStudioCreatorToolsService)(actor,{enabled:options.enabled&&(options.creatorEnabled??isCreatorExecutionEnabled()),accountUrl:options.requestOrigin,
     attachedRefs:options.references.map(ref=>({type:'asset' as const,assetId:ref.assetId,kind:ref.mediaKind??'image'}))});
-  const director = createStudioConversationDirector({clientSurface: input.clientSurface, creatorEnabled:creator.executionEnabled,model: assistance?.model,runtimePolicy:assistance?.tariff_snapshot?.runtime,modelForNextCall:()=>currentModel,createResponse: options.createResponse, mediaEnabled: options.mediaEnabled,characterEnabled:options.characterEnabled,characterBuilderEnabled:options.characterBuilderEnabled,editingEnabled: options.editingEnabled,exportsEnabled: options.exportsEnabled,analysisEnabled,analysisSponsored,analysisProfiles:{video:!!analysisPolicy?.video,audio:!!analysisPolicy?.audio},assistanceCreditsEnabled:policy.credits===true,taskExecution:options.taskExecution,localGreetingEnabled:!options.responseReplayOnly&&!hasGreetingCheckpoint});
+  const director = createStudioConversationDirector({trialView,clientSurface: input.clientSurface, creatorEnabled:creator.executionEnabled,model: assistance?.model,runtimePolicy:assistance?.tariff_snapshot?.runtime,modelForNextCall:()=>currentModel,createResponse: options.createResponse, mediaEnabled: options.mediaEnabled,characterEnabled:options.characterEnabled,characterBuilderEnabled:options.characterBuilderEnabled,editingEnabled: options.editingEnabled,exportsEnabled: options.exportsEnabled,analysisEnabled,analysisSponsored,analysisProfiles:{video:!!analysisPolicy?.video,audio:!!analysisPolicy?.audio},assistanceCreditsEnabled:policy.credits===true,taskExecution:options.taskExecution,localGreetingEnabled:!options.responseReplayOnly&&!hasGreetingCheckpoint});
   const character = () => (options.characterFactory ?? createCharacterStudioIntegration)(actor,{executionEnabled:options.characterEnabled===true});
   let currentCallId: string;
   // A deterministic revision's preflight and execution share this single turn and action receipt.
@@ -233,6 +237,7 @@ export async function runStudioImageActions(options: {
       return data;
     }),
     editTimeline: async action => {
+      focusGuard.assertEdit(action);
       const insertedRefs=action.edit.kind==='insert'||action.edit.kind==='replace'?[action.edit.ref]:action.edit.kind==='assemble'?action.edit.clips.map(clip=>clip.ref):[];
       let projectRefs:Set<string>|undefined;
       for(const ref of insertedRefs.filter(ref=>ref.type==='asset')){
@@ -290,7 +295,7 @@ export async function runStudioImageActions(options: {
       }).prepare(request);
     },
   });
-  const draft = await director({referenceFingerprint:options.referenceFingerprint,message: input.message, shotPlanRevision:input.shotPlanRevision, locale:input.locale, history: options.history, references: options.references, referenceMentions: input.referenceMentions, historyFacts: options.historyFacts,selectedModelId:options.selectedModelId,revision:!options.responseReplayOnly && !options.taskExecution?.recoveryOnly ? options.revision : undefined,
+  const draft = await director({referenceFingerprint:options.referenceFingerprint,message: input.message, timelineFocus: input.timelineFocus, shotPlanRevision:input.shotPlanRevision, locale:input.locale, history: options.history, references: options.references, referenceMentions: input.referenceMentions, historyFacts: options.historyFacts,selectedModelId:options.selectedModelId,revision:!options.responseReplayOnly && !options.taskExecution?.recoveryOnly ? options.revision : undefined,
     project: await readStudioConversationProject(actor,{exportsEnabled:options.editingEnabled&&options.exportsEnabled,...(options.taskExecution?{taskContext:{message:input.message,requestId:options.taskExecution.taskRequestId}}:{})}),
     readSource: policy.enabled && policy.credits && assistance && !options.revision && !input.shotPlanRevision
       && (!options.createResponse || options.sourceReader)
@@ -327,7 +332,7 @@ export async function runStudioImageActions(options: {
         params.max_output_tokens=Math.min(params.max_output_tokens??2200,2200);
         params.reasoning={effort:[STUDIO_TASK_V3_POLICY_VERSION,STUDIO_TASK_POLICY_VERSION].includes(options.taskExecution?.policyVersion??'')?'high':params.reasoning?.effort==='low'?'low':'medium'};
         checkpointOptions?.prepareLunaInput?.();
-        params.instructions=(params.instructions??'')+'\nMilo has continued this task in Lite (GPT-6 Luna) because the next credit-funded call could not be funded. Continue the remaining client request from the saved work. This assistance change does not authorize a different generation model, a credit purchase or a media confirmation.';
+        params.instructions=(params.instructions??'')+'\nMilo has continued this task in Lite because the next credit-funded call could not be funded. Continue the remaining client request from the saved work. This assistance change does not authorize a different generation model, a credit purchase or a media confirmation.';
       }
       if (!options.countInputTokens && options.createResponse) throw new AgentApiError('ENGINE_UNAVAILABLE','Offline Studio metering requires an injected token counter.');
       const count = options.countInputTokens ?? (async (request:ResponseCreateParamsNonStreaming) =>
@@ -367,10 +372,10 @@ export async function runStudioImageActions(options: {
     execute: async (callId: string, action: StudioActionRequest): Promise<StudioActionResult> => {
       if(options.taskExecution)await setStudioTaskPhase(actor,options.taskExecution,action.action.endsWith(".prepare")?"preparing":action.action==="timeline.edit"?"editing":"reading");
       const prior = await beginStudioAction(actor, turn, callId, action);
-      if (prior) return prior;
+      if (prior) return focusGuard.observe(action, prior);
       if(options.taskExecution){
         const saved=await replayStudioTaskAction(actor,options.taskExecution,callId,action);
-        if(saved){await completeStudioAction(actor,turn,callId,saved);return saved;}
+        if(saved){await completeStudioAction(actor,turn,callId,saved);return focusGuard.observe(action, saved);}
       }
       currentCallId = callId;
       if (action.action === 'project.remember') {
@@ -389,7 +394,7 @@ export async function runStudioImageActions(options: {
           return failure;
         }
       }
-      const result = await execute(action);
+      const result = focusGuard.observe(action, await execute(action));
       // Successful image preparation already checkpoints in the quote transaction.
       if ((!action.action.endsWith('.prepare') && action.action !== 'timeline.edit' && action.action !== 'quote.discard') || !result.ok) await completeStudioAction(actor, turn, callId, result);
       return result;
@@ -409,6 +414,15 @@ export async function runStudioImageActions(options: {
   if(options.taskExecution&&draft.continuation&&!draft.continuation.lastError?.code){
     const localized=await studioTaskStopDraft(actor,{...options.taskExecution,locale:replyLocale},new StudioTaskStop(draft.continuation.reason==='output_limit'?'output':'steps','Task allowance reached'));
     draft.reply=localized.reply;draft.continuation={...localized.continuation!,completedEdits:draft.continuation.completedEdits};
+  }
+  // Derive undo only from a server-observed edit, never from generated text.
+  delete draft.clipChange;
+  delete draft.savedEdit;
+  if(!hasDraftCreation(draft)){
+    const change=focusGuard.change();
+    const savedEdit=focusGuard.savedEdit();
+    if(change)draft.clipChange=change;
+    if(savedEdit)draft.savedEdit=savedEdit;
   }
   if (!hasDraftCreation(draft)) await persistImageDraft(actor, turn, draft, options.referenceFingerprint);
   return draft;

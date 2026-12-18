@@ -23,3 +23,33 @@
   .trigger.trigger>svg {display:none;}
   .mobileMode {display:flex;align-items:center;gap:5px;font-size:12px;}
 }
+
+.headerControl {flex:none;}
+.headerControl > button[aria-haspopup] {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  min-height:44px;
+  padding:0 10px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:var(--studio-text);
+  font-size:14px;
+  line-height:1;
+  white-space:nowrap;
+}
+.headerControl > button[aria-haspopup] strong {font-weight:600;}
+.headerControl > button[aria-haspopup] svg:first-child {color:var(--studio-accent);margin-right:3px;}
+.headerControl > button[aria-haspopup]:is(:hover,[aria-expanded=true]) {background:var(--studio-panel);}
+@media(max-width:767px) {
+  .headerControl > button[aria-haspopup] {padding:0 6px;gap:4px;font-size:12px;}
+  .headerControl > button[aria-haspopup] svg:first-child {width:16px;margin-right:1px;}
+}
+@media(max-width:400px) {
+  .headerControl > button[aria-haspopup] svg:first-child {display:none;}
+  .headerControl > button[aria-haspopup]:focus-visible {outline-offset:-2px;}
+}
+@media(max-width:359px) {
+  .headerControl > button[aria-haspopup] {padding-inline:3px;}
+}

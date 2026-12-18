@@ -1,3 +1,4 @@
+import {conversationFocusSchema,clipChangeSchema,savedEditSchema,type ClipChange,type SavedEdit} from './conversation-focus';
 import {studioCharacterBuilderActionSchema,validateStudioCharacterBuilder} from '@/lib/studio/conversation-character-authoring-contract';
 import type {projectCharacterBuilderRecipe} from '@/server/character-studio/authoring-output';
 import {studioCreatorQuoteSchema,type StudioCreatorQuote,type StudioCreatorOperationView} from './conversation-creator-contract';
@@ -29,6 +30,7 @@ export const imageTurnInputSchema = z
     message: z.string().trim().min(1).max(4000),
     clientSurface: z.literal('mobile').optional(),
     shotPlanRevision:studioShotPlanRevisionSchema.optional(),
+    timelineFocus:conversationFocusSchema.optional(),
     references: z.array(z.string().regex(/^ma_[a-f0-9]{32}$/)).max(STUDIO_CONVERSATION_MAX_ATTACHMENTS),
     attachments: z.array(toolAssetRefSchema.refine(ref => ref.type === 'asset' && ref.kind !== 'image')).max(STUDIO_CONVERSATION_MAX_ATTACHMENTS).optional(),
     referenceMentions: z.array(studioReferenceMentionSchema).max(STUDIO_CONVERSATION_MAX_ATTACHMENTS).optional(),
@@ -37,6 +39,7 @@ export const imageTurnInputSchema = z
     locale:z.enum(['en','fr','es']).optional(),
   })
   .strict().superRefine((input, context) => {
+    if(input.timelineFocus && input.shotPlanRevision) context.addIssue({code:z.ZodIssueCode.custom,path:['timelineFocus'],message:'Choose either a timeline clip or a revised shot plan.'});
     const ids = [...input.references, ...(input.attachments ?? []).map(ref => ref.type === 'asset' ? ref.assetId : ref.outputId)];
     if (ids.length > STUDIO_CONVERSATION_MAX_ATTACHMENTS || new Set(ids).size !== ids.length) context.addIssue({code: z.ZodIssueCode.custom, message: `Attach up to ${STUDIO_CONVERSATION_MAX_ATTACHMENTS} distinct references.`});
     const labels = new Set<string>();
@@ -70,6 +73,8 @@ export const imageDraftSchema = z
     characterBuilder:studioCharacterBuilderActionSchema.superRefine(validateStudioCharacterBuilder).optional(),
     recast: studioRecastActionSchema.superRefine(validateStudioRecast).transform(recast=>({...recast,reply:projectStudioReply(recast.reply)})).optional(),
     continuation: studioContinuationSchema.optional(),
+    clipChange:clipChangeSchema.optional(),
+    savedEdit:savedEditSchema.optional(),
     extensionAssembly:studioExtensionAssemblyPlanSchema.optional(),
     exportQuote: studioPreparedExportSchema.optional(),
     analysisQuote:studioPreparedAnalysisSchema.optional(),
@@ -81,6 +86,9 @@ export type ImageConversationTurn = {
   requestId: string;
   message: string;
   shotPlanRevision?:ImageTurnInput['shotPlanRevision'];
+  timelineFocus?:ImageTurnInput['timelineFocus'];
+  clipChange?:ClipChange;
+  savedEdit?:SavedEdit;
   references: string[];
   attachments?: ImageTurnInput['attachments'];
   referenceMentions?: ImageTurnInput['referenceMentions'];
@@ -158,6 +166,7 @@ export function draftSurface(draft: ImageDraft | null) {return draft?.recast || 
 /** Reproduce the saved immutable request, including renewal identity, in a fresh tab. */
 export function imageTurnRetryInput(turn: ImageConversationTurn): ImageTurnInput {
   return {requestId: turn.requestId,message: turn.message,references: turn.references,
+    ...(turn.timelineFocus?{timelineFocus:turn.timelineFocus}:{}),
     ...(turn.shotPlanRevision?{shotPlanRevision:turn.shotPlanRevision}:{}),
     ...(turn.attachments ? {attachments: turn.attachments} : {}),
     ...(turn.referenceMentions ? {referenceMentions: turn.referenceMentions} : {}),

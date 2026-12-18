@@ -74,7 +74,13 @@ test('the product dialog reviews cumulative packs before purchase and preserves 
     const dialog=dom.window.document.querySelector('dialog')!;
     assert.equal(dialog.querySelectorAll('[aria-label="Assistant model"] button').length,3);
     assert.doesNotMatch(dialog.textContent??'',/\bGPT[‑-]\d|\b(?:Luna|Terra|Sol)\b|high reasoning|Raisonnement (?:très )?élevé/i);
-    assert.match(dialog.textContent??'',/Creative work & planning/);
+    assert.match(dialog.textContent??'',/Script and shots/);
+    const comparison=dialog.querySelector('[data-milo-comparison]')!;
+    assert.deepEqual(Array.from(comparison.querySelectorAll('thead th')).map(cell=>cell.textContent),['Milo','Lite','Standard','Max']);
+    assert.equal(comparison.querySelector('thead [data-selected]')?.textContent,'Standard');
+    assert.equal(comparison.querySelectorAll('tbody th[scope="row"]').length,4);
+    assert.match(comparison.textContent??'',/Media generation has a separate quote/);
+    assert.doesNotMatch(comparison.textContent??'',/Astra|GPT|Luna|Terra|\bSol\b/);
     assert.match(dialog.textContent??'',/\$10 output/,'Standard shows its own tariff, not the active Luna/Sol tariff');
     assert.equal(choices.length,4,'Inspecting Standard leaves the account unchanged');
     await act(async()=>button('Continue with Standard').click());

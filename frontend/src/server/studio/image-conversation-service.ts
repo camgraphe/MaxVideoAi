@@ -186,6 +186,9 @@ export function createImageConversationService(
     return {
       requestId: turn.request_id,
       message: turn.input_json.message,
+      ...(turn.draft_json?.savedEdit?{savedEdit:turn.draft_json.savedEdit}:{}),
+      ...((turn.input_json.timelineFocus||turn.draft_json?.savedEdit) && turn.draft_json?.clipChange?{clipChange:turn.draft_json.clipChange}:{}),
+      ...(turn.input_json.timelineFocus?{timelineFocus:turn.input_json.timelineFocus}:{}),
       ...(turn.input_json.shotPlanRevision?{shotPlanRevision:turn.input_json.shotPlanRevision}:{}),
       references: turn.input_json.references,
       ...(turn.input_json.attachments ? {attachments: turn.input_json.attachments} : {}),

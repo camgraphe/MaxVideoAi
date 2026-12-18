@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
+import { useState } from 'react';
 import { Film } from 'lucide-react';
 import styles from '../../_styles/viewer.module.css';
 import { clipVisualStyleFor } from './useProgramPlaybackSync';
@@ -14,6 +15,7 @@ type ProgramPlaybackLayersProps = {
   linkedAudioGroupIds: Set<string>;
   playbackLayers: PlaybackLayer[];
   shouldShowEmptyState: boolean;
+  allowFrameCapture?: boolean;
   registerPlaybackAudio: (audio: HTMLAudioElement | null) => void;
   registerPlaybackVideo: (video: HTMLVideoElement | null) => void;
   syncPlaybackAudios: () => void;
@@ -23,7 +25,58 @@ type ProgramPlaybackLayersProps = {
   mediaReloadKeys?: Readonly<Record<string, number>>;
 };
 
+type VisualProps = Pick<ProgramPlaybackLayersProps,
+  'registerPlaybackVideo' | 'syncPlaybackVideos' | 'onMediaAccessError' | 'allowFrameCapture' | 'linkedAudioGroupIds'
+> & { layer: PlaybackLayer };
+
+/** A signed clip can be playable while refusing pixel access. Try anonymous
+ * access only in the opt-in viewer. Remount once for ordinary playback on
+ * failure, leaving the normal authorization/renewal path in charge after that. */
+function VisualLayer({
+  layer, registerPlaybackVideo, syncPlaybackVideos, onMediaAccessError, allowFrameCapture, linkedAudioGroupIds,
+}: VisualProps) {
+  const [playbackOnly, setPlaybackOnly] = useState<string>();
+  const readable = allowFrameCapture && /^https?:\/\//i.test(layer.url) && playbackOnly !== layer.url;
+  const onError = () => {
+    if (readable) setPlaybackOnly(layer.url);
+    else onMediaAccessError?.(layer.item);
+  };
+  return layer.mediaKind === 'image' ? (
+    <img
+      key={readable ? 'capture' : 'playback'}
+      crossOrigin={readable ? 'anonymous' : undefined}
+      className={`${styles.viewerVideoLayer} ${layer.isVisible ? styles.viewerVideoLayerVisible : ''}`}
+      data-playback-image-item-id={layer.item.id}
+      src={layer.url}
+      alt=""
+      onError={onError}
+      style={clipVisualStyleFor(layer)}
+    />
+  ) : (
+    <video
+      key={readable ? 'capture' : 'playback'}
+      crossOrigin={readable ? 'anonymous' : undefined}
+      ref={registerPlaybackVideo}
+      className={`${styles.viewerVideoLayer} ${layer.isVisible ? styles.viewerVideoLayerVisible : ''}`}
+      controls={false}
+      data-playback-item-id={layer.item.id}
+      muted={
+        layer.opacity <= 0.001 ||
+        Boolean(layer.item.audioMix?.muted) ||
+        Boolean(layer.item.linkedGroupId && linkedAudioGroupIds.has(layer.item.linkedGroupId))
+      }
+      onLoadedMetadata={syncPlaybackVideos}
+      onError={onError}
+      playsInline
+      preload="auto"
+      src={layer.url}
+      style={clipVisualStyleFor(layer)}
+    />
+  );
+}
+
 export function ProgramPlaybackLayers({
+  allowFrameCapture,
   copy,
   audioPlaybackLayers,
   linkedAudioGroupIds,
@@ -39,36 +92,15 @@ export function ProgramPlaybackLayers({
   return (
     <>
       {playbackLayers.map((layer) => (
-        layer.mediaKind === 'image' ? (
-          <img
-            key={layer.item.id+':'+(mediaReloadKeys?.[layer.item.id] ?? 0)}
-            className={`${styles.viewerVideoLayer} ${layer.isVisible ? styles.viewerVideoLayerVisible : ''}`}
-            data-playback-image-item-id={layer.item.id}
-            src={layer.url}
-            alt=""
-            onError={() => onMediaAccessError?.(layer.item)}
-            style={clipVisualStyleFor(layer)}
-          />
-        ) : (
-          <video
-            key={layer.item.id+':'+(mediaReloadKeys?.[layer.item.id] ?? 0)}
-            ref={registerPlaybackVideo}
-            className={`${styles.viewerVideoLayer} ${layer.isVisible ? styles.viewerVideoLayerVisible : ''}`}
-            controls={false}
-            data-playback-item-id={layer.item.id}
-            muted={
-              layer.opacity <= 0.001 ||
-              Boolean(layer.item.audioMix?.muted) ||
-              Boolean(layer.item.linkedGroupId && linkedAudioGroupIds.has(layer.item.linkedGroupId))
-            }
-            onLoadedMetadata={syncPlaybackVideos}
-            onError={() => onMediaAccessError?.(layer.item)}
-            playsInline
-            preload="auto"
-            src={layer.url}
-            style={clipVisualStyleFor(layer)}
-          />
-        )
+        <VisualLayer
+          key={layer.item.id+':'+(mediaReloadKeys?.[layer.item.id] ?? 0)}
+          layer={layer}
+          linkedAudioGroupIds={linkedAudioGroupIds}
+          allowFrameCapture={allowFrameCapture}
+          registerPlaybackVideo={registerPlaybackVideo}
+          syncPlaybackVideos={syncPlaybackVideos}
+          onMediaAccessError={onMediaAccessError}
+        />
       ))}
       {audioPlaybackLayers.map((layer) => (
         <audio

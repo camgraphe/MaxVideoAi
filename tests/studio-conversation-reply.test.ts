@@ -25,3 +25,33 @@ test('a plain reply and interrupted formatting keep all user-visible text', () =
   assert.ok(doc.body.textContent?.includes('Keep **this unfinished phrase'));
   assert.equal(doc.querySelector('code')?.textContent,'soft light');
 });
+
+test('compact chat shows simple tables as labeled lines while preserving literal text and code', () => {
+  const table = '| Piste | Début | Volume |\n|:---|---:|:---:|\n| **Voix** | 0 s | 100 % |\n| Musique | 0 s | 30 % |';
+  const render = (text:string,compactTables=false)=>new JSDOM(renderToStaticMarkup(
+    React.createElement(ConversationReply,{text,compactTables})
+  )).window.document;
+  assert.ok(render(table).body.textContent?.includes('|---:|'));
+  const doc = render('Deux pistes.\n'+table+'\nLes plans restent identiques.',true);
+  const items=doc.querySelectorAll('[data-milo-rows] li');
+  assert.equal(items.length,2);
+  assert.equal(items[0].textContent,'Piste Voix · Début 0 s · Volume 100 %');
+  assert.equal(items[1].textContent,'Piste Musique · Début 0 s · Volume 30 %');
+  assert.equal(doc.querySelector('strong')?.textContent,'Voix');
+  assert.equal(doc.querySelectorAll('p').length,2);
+  assert.equal(render('```\n'+table+'\n```',true).querySelector('pre code')?.textContent,table);
+  assert.equal(render(table+' | extra |',true).querySelector('[data-milo-rows]'),null);
+  const bad=render(table.replace('Musique','<img src=x onerror=alert(1)>'),true);
+  assert.equal(bad.querySelector('img,script,iframe'),null);
+  assert.match(bad.body.textContent??'',/img src=x/);
+});
+
+test('shot numbers survive paragraph breaks, skipped numbers and time ranges in a storyboard',()=>{
+  const text='2. **0:15–0:25** Le rideau tombe.\n\n3. Les lumières reviennent.\n7. Écran noir.\n\n```\n9. Verbatim\n```';
+  const doc=new JSDOM(renderToStaticMarkup(React.createElement(ConversationReply,{text,compactTables:true}))).window.document;
+  const items=Array.from(doc.querySelectorAll('ol li'));
+  assert.equal(items.length,3);
+  assert.deepEqual(items.map(item=>item.getAttribute('value')),['2','3','7']);
+  assert.equal(doc.querySelector('strong')?.textContent,'0:15–0:25');
+  assert.equal(doc.querySelector('pre code')?.textContent,'9. Verbatim');
+});

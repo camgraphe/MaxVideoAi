@@ -1,3 +1,4 @@
+import {studioConversationTrialEnabled} from './conversation-trial';
 import { createHash, randomUUID } from "node:crypto";
 import {studioTaskSchemaReady,type StudioTaskRow} from './tasks/repository';
 import {
@@ -121,6 +122,8 @@ export async function claimImageTurn(
   options: {allowRecordedResponseRecovery?: boolean;taskWorkerId?:string;renewalQuoteId?:string} = {},
 ): Promise<{ turn: StoredImageTurn; claimed: boolean; responseReplayOnly?: boolean }> {
   const parsed = imageTurnInputSchema.parse(input);
+  if (parsed.timelineFocus && !options.taskWorkerId && !studioConversationTrialEnabled(actor.userId))
+    throw new AgentApiError('ENGINE_UNAVAILABLE','Timeline selection is unavailable.');
   const hash = createHash("sha256").update(stableJson(parsed)).digest("hex");
   return withDbTransaction(async (executor) => {
     await executor.query(
@@ -202,6 +205,7 @@ export async function claimImageTurn(
       if (!renewal || !hasDraftCreation(renewal.draft_json) || !renewal.quote_id
         || (options.renewalQuoteId && renewal.quote_id !== options.renewalQuoteId)
         || renewal.input_json.message !== parsed.message
+        || stableJson(renewal.input_json.timelineFocus ?? null) !== stableJson(parsed.timelineFocus ?? null)
         || stableJson(renewal.input_json.shotPlanRevision ?? null) !== stableJson(parsed.shotPlanRevision ?? null)
         || stableJson(renewal.input_json.references) !== stableJson(parsed.references)
         || stableJson(renewal.input_json.attachments ?? []) !== stableJson(parsed.attachments ?? [])

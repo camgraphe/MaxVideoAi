@@ -1,5 +1,13 @@
 # Studio architecture
 
+## Conversational Milo and optional timeline — 18 December 2026
+
+[Release and recovery guide](studio-milo-trial.md) covers the optional
+clip pointer in the native conversation, the revision-bound inverse of a
+confirmed edit and the default view for authenticated members. The existing project timeline
+remains the only authority for saved clips. Its revision and ownership checks
+also apply when a suggestion originates in chat.
+
 ## Source continuity correction — 22 October 2026 candidate
 
 Full-source `assemble` clips may omit or pass null for `startFrame` and

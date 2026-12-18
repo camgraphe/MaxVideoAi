@@ -227,7 +227,8 @@ for(const engine of [chromium,webkit])test(`Milo launch journey · references, f
     await screenshot('brief');
     await settings.click();
     const dialog=page.getByRole('dialog');await expect(dialog.locator('[data-milo-launch]')).toContainText('250');
-    await expect(dialog.locator('[data-milo-launch]')).toContainText('Astra');
+    await expect(dialog.locator('[data-milo-launch]')).toContainText(/Milo (Standard|Max)/);
+    await expect(dialog).not.toContainText(/Astra|GPT-|Terra|Luna/i);
     await expect(dialog.getByText('Solde acheté',{exact:true})).toHaveCount(0);
     const add=dialog.getByText('Ajouter des crédits',{exact:true});
     const buy=dialog.getByRole('button',{name:'Acheter le pack Milo à $2',exact:true});

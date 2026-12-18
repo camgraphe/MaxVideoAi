@@ -140,7 +140,8 @@ test('mobile chat keeps reading space, references and navigation without changin
     await page.getByRole('button',{name:'Milo settings and credits',exact:true}).click();
     await expect(page.getByRole('button',{name:'Close assistance',exact:true})).toBeVisible();
     const launch=page.locator('[data-milo-launch]');
-    await expect(launch).toContainText('Astra');
+    await expect(launch).toContainText(/Milo (Standard|Max)/);
+    await expect(page.getByRole('dialog')).not.toContainText(/Astra|GPT-|Terra|Luna/i);
     await expect(launch).toContainText('250');
     await expect(launch).toBeInViewport();
     await page.getByRole('button',{name:'Max',exact:true}).click();

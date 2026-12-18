@@ -108,7 +108,8 @@ test('director sends creative purpose, current help and live quote rules with it
       assert.match(instructions,/competitor|provider prices/i);
       assert.match(instructions,/Projects opens/);
       assert.doesNotMatch(instructions,/My projects/);
-      assert.match(instructions,/Milo modes.*Lite: GPT-6 Luna\/high.*Standard: GPT-6\.1 Terra\/high.*Max: GPT-6\.1 Sol\/xhigh.*Studio assistance/);
+      assert.match(instructions,/Milo modes.*Lite: prompts\/tools.*Standard: scripts\/shots.*Max: continuity\/pacing.*Studio assistance/);
+      assert.doesNotMatch(instructions,/Milo modes[^\n]*\b(?:Astra|Terra|Luna|Sol|GPT)\b/i);
       assert.match(instructions,/monthly free credits.*before purchased/);
       assert.match(instructions,/purchase debits.*once.*usage consumes.*credits/);
       assert.match(instructions,/Lite.*no monthly quota.*one active message/);

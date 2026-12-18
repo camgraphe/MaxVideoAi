@@ -43,15 +43,28 @@ export function useConversationTimeline(projectId: string,refreshKey: unknown) {
   },[reads]);
   useEffect(() => {active.current = true;void refresh();return () => {active.current = false;invalidate();};},[refresh,refreshKey,invalidate]);
   useEffect(() => {const timer = window.setInterval(() => {if (!pending.current && reads.inFlight === 0 && !document.hidden) void refresh();},20000);return () => window.clearInterval(timer);},[refresh,reads]);
-  const edit = useCallback(async (command: ConversationTimelineCommand['edit']) => {
+  const edit = useCallback(async (command: ConversationTimelineCommand['edit'],onChanged?:(revision:number)=>void) => {
     if (!view || pending.current) return;
     pending.current = true;setBusy(true);setEditError(null);epoch.current++;
     try {
       const response = await fetch(path,{method: 'POST',headers: {'content-type': 'application/json'},body: JSON.stringify({sequenceId: view.data.sequenceId,expectedRevision: view.data.revision,idempotencyKey: crypto.randomUUID(),edit: command})});
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error ?? 'TIMELINE_UNAVAILABLE');
+      const saved = result.result;
+      if (active.current && saved?.changed && saved.projectId===view.data.projectId && saved.sequenceId===view.data.sequenceId &&
+        Number.isSafeInteger(saved.revision) && saved.revision>view.data.revision) onChanged?.(saved.revision);
     } catch (failure) {if (active.current) setEditError(failure instanceof Error ? failure.message : 'TIMELINE_UNAVAILABLE');}
-    finally {pending.current = false;if (active.current) {setBusy(false);await refresh();}}
+    finally {
+      if (active.current) await refresh();
+      pending.current = false;
+      if (active.current) setBusy(false);
+    }
   },[path,refresh,view]);
-  return {view,mediaReloadKeys,legacy,busy,error:editError??error,edit,refresh};
+  // Acknowledging a failed write only rereads the project. Never replay it on a fresher cut.
+  const reread=useCallback(async()=>{
+    if (pending.current) return;
+    await refresh();
+    if (active.current) setEditError(null);
+  },[refresh]);
+  return {view,mediaReloadKeys,legacy,busy,error:editError??error,edit,refresh,reread};
 }

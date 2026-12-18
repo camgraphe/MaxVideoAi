@@ -1,3 +1,5 @@
+import {studioConversationTrialEnabled} from '@/server/studio/conversation-trial';
+import {trialSourceAvailability} from '@/server/studio/conversation-trial-sources';
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HeaderBar } from "@/components/HeaderBar";
@@ -39,6 +41,8 @@ export default async function StudioConversationPage({
   const localQa =
     process.env.NODE_ENV !== "production" &&
     process.env.STUDIO_INTEGRATION_RUNTIME === "1";
+  const trial = access.ok && studioConversationTrialEnabled(access.userId);
+  const sources = await trialSourceAvailability(trial && access.ok && !!project);
   const exportsEnabled = process.env.STUDIO_CONVERSATION_ACTIONS_ENABLED === 'true' && process.env.STUDIO_CONVERSATION_EDITING_ENABLED === 'true' && process.env.STUDIO_CONVERSATION_EXPORTS_ENABLED === 'true';
   let exportAvailable = false;
   if (exportsEnabled) {try {assertTimelineExportWorkerLauncherConfigured();exportAvailable = true;} catch {/* No export control without a configured canonical renderer. */}}
@@ -57,6 +61,9 @@ export default async function StudioConversationPage({
               accountKey={access.userId}
               projectName={project.name}
               localQa={localQa}
+              trial={trial}
+              web={sources.web}
+              pageIdeas={sources.pageIdeas}
               mediaEnabled={process.env.STUDIO_CONVERSATION_ACTIONS_ENABLED === 'true' && process.env.STUDIO_CONVERSATION_MEDIA_ENABLED === 'true'}
               characterEnabled={isStudioCharacterEnabled()}
               editingEnabled={process.env.STUDIO_CONVERSATION_ACTIONS_ENABLED === 'true' && process.env.STUDIO_CONVERSATION_EDITING_ENABLED === 'true'}
