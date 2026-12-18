@@ -167,6 +167,7 @@ test('native chat timeline, persistent app themes and mobile chat access ('+brow
       // DOMContentLoaded precedes the owned React readers. Only requests from
       // the new document can satisfy this gate; an old polling response cannot.
       const startedAt = Date.now();
+      const readBudgetMs = 30_000;
       const historyUrl = runtime.browserOrigin+'/api/studio/projects/'+project.projectId+'/image-conversation';
       const timelineUrl = runtime.browserOrigin+'/api/studio/projects/'+project.projectId+'/conversation-timeline?preview=1';
       const requests = new Map<import('@playwright/test').Request,number>();
@@ -191,14 +192,24 @@ test('native chat timeline, persistent app themes and mobile chat access ('+brow
       try {
         // Keep the fixture's existing response budget and subsequent 5s DOM
         // assertions. Do not retry the reload or replace the real API reads.
-        const historyRead=page.waitForResponse(response=>requests.has(response.request())&&response.url()===historyUrl,{timeout:30000});
-        const timelineRead=page.waitForResponse(response=>requests.has(response.request())&&response.url()===timelineUrl,{timeout:30000});
+        const historyRead=page.waitForResponse(response=>requests.has(response.request())&&response.url()===historyUrl,{timeout:readBudgetMs});
+        const timelineRead=page.waitForResponse(response=>requests.has(response.request())&&response.url()===timelineUrl,{timeout:readBudgetMs});
         const [,historyResponse,timelineResponse]=await Promise.all([page.reload({waitUntil:'domcontentloaded'}),historyRead,timelineRead]);
         assert.deepEqual(await Promise.all([historyResponse.finished(),timelineResponse.finished()]),[null,null]);
         const [history,timeline]=await Promise.all([historyResponse.json(),timelineResponse.json()]);
         Object.assign(reloadEvidence,{history:{status:historyResponse.status(),ok:history.ok,projectId:history.result?.projectId},timeline:{status:timelineResponse.status(),ok:timeline.ok,projectId:timeline.result?.data?.projectId,revision:timeline.result?.data?.revision,items:timeline.result?.items?.map((item:{id:string;startSec:number})=>({id:item.id,startSec:item.startSec}))}});
         assert.equal(historyResponse.status(),200);assert.equal(history.ok,true);assert.equal(history.result.projectId,project.projectId);
         assert.equal(timelineResponse.status(),200);assert.equal(timeline.ok,true);assert.equal(timeline.result.data.projectId,project.projectId);
+        // A refresh after the history load can supersede an earlier preview.
+        // Wait for this document to render the owned revision within the same
+        // read budget. Keep the 5s assertions on clip count and content separate.
+        const revision = timeline.result.data.revision;
+        assert.ok(Number.isSafeInteger(revision), 'Expected a numeric timeline revision.');
+        const remaining = readBudgetMs - (Date.now() - startedAt);
+        assert.ok(remaining > 0, 'Timeline reads exceeded the workspace reload budget.');
+        await expect(page.getByLabel('Film timeline', {exact: true}))
+          .toHaveAttribute('data-revision', String(revision), {timeout: remaining});
+        reloadEvidence.renderedAtMs = Date.now() - startedAt;
         return timeline;
       } finally {
         page.off('request',onRequest);page.off('framenavigated',onNavigation);page.off('response',onResponse);page.off('requestfinished',onFinished);page.off('requestfailed',onFailed);
