@@ -1,0 +1,155 @@
+.ideas {
+  --paper: #fcfbf6;
+  --frame: #fff;
+  --edge: #343e2426;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 18px 0 6px;
+}
+:global(:root[data-theme="dark"]) .ideas {
+  --paper: #272a2a;
+  --frame: #dad8cc;
+  --edge: #ffffff20;
+}
+.actions {display:flex;align-items:center;gap:3px;margin-bottom:8px;}
+.actions h3 {margin:0 auto 0 0;font-size:15px;font-weight:550;letter-spacing:-.35px;}
+.ideas .actions button,.shortcuts button {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:32px;min-height:32px;padding:4px 7px;border:0;border-radius:10px;font-size:12px;color:var(--studio-text);white-space:nowrap;}
+.ideas .actions button {color:color-mix(in srgb,var(--studio-muted) 74%,var(--studio-text));}
+.ideas .actions .browse {font-size:13px;font-weight:500;color:var(--studio-accent);}
+.ideas .actions button:hover,.shortcuts button:hover,.shortcuts button[aria-expanded=true] {color:var(--studio-text);background:var(--studio-panel);}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+  container-type: inline-size;
+}
+.ideas .idea {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 8px 13px;
+  border-radius: 14px;
+  color: var(--studio-text);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  box-shadow: 0 2px 6px #372a1404;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+  line-height: 1.3;
+}
+/* The same contact sheet is shared by the carousel and the gallery.
+   A small tilt and a paper edge echo the reference photos attached to chat. */
+.art {
+  width: 44px;
+  aspect-ratio: 1;
+  background: url('./milo-prompt-ideas.webp') no-repeat;
+  background-size: 300% 400%;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px var(--frame), 0 1px 3px 2px #19160920, 1px 3px 7px 1px #241e0f14;
+  rotate: -4deg;
+}
+.idea:nth-child(3n+2) .art {rotate:3deg;}
+.idea:nth-child(3n) .art {rotate:-2deg;}
+.idea > svg {color:var(--studio-muted);}
+.prompt {min-width:0;hyphens:none;text-wrap:balance;overflow-wrap:anywhere;}
+@container (max-width:320px) {
+  .ideas .idea {padding-inline:10px;gap:8px;font-size:13px;}
+  .art {width:40px;}
+}
+@container (min-width:600px) {
+  /* Keep the same reading order in the carousel and the gallery.
+     Leave the whole photo in flow, even with multi-line translations. */
+  .ideas .idea {
+    grid-column: auto;
+    grid-template-columns: auto minmax(0,1fr);
+    gap: clamp(10px,2cqi,15px);
+    min-height: 110px;
+    padding: 10px clamp(11px,2cqi,15px);
+    border-radius: 16px;
+    font-size: clamp(13.5px,2cqi,15px);
+    line-height: 1.28;
+  }
+  .art {width:clamp(52px,8.5cqi,65px);}
+  .idea > svg {display:none;}
+}
+.ideas .idea:is(:hover,:focus-visible) {
+  border-color: color-mix(in srgb, var(--studio-accent) 60%, var(--edge));
+  box-shadow: 0 4px 12px #312c160b;
+}
+.idea:is(:hover,:focus-visible) > svg {color:var(--studio-accent);}
+@media (prefers-reduced-motion:no-preference) {
+  .idea {transition:border-color 180ms ease, box-shadow 180ms ease;}
+  .art, .idea > svg {transition:transform 180ms ease, rotate 180ms ease;}
+  .ideas .idea:is(:hover,:focus-visible) .art {rotate:0deg;transform:translateY(-1px);}
+  .idea:is(:hover,:focus-visible) > svg {transform:translate(1px,-1px);}
+}
+.all {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  max-height: 88dvh;
+  width: min(814px,94vw);
+  color: inherit;
+  background: var(--studio-bg);
+  border-radius: 22px;
+  border: 1px solid var(--studio-line);
+  box-shadow: 0 20px 70px #0002;
+  overscroll-behavior: contain;
+}
+.all::backdrop {background:#12140f66;backdrop-filter:blur(4px);}
+.all .actions {position:sticky;top:0;z-index:1;background:var(--studio-bg);margin:0;padding:16px 20px 12px;}
+.all .actions h3 {font-size:18px;}
+.all .grid {padding:0 20px 20px;}
+.all .idea {scroll-margin-top:68px;}
+@media (max-height:665px) and (min-width:768px) {
+  .ideas {margin-top:8px;}
+  .ideas > .grid .idea {min-height:96px;font-size:14px;}
+  .ideas > .grid .art {max-width:60px;}
+}
+.shortcuts {display:flex;align-items:center;gap:6px;position:relative;margin-right:auto;}
+.shortcuts .menu {position:absolute;bottom:calc(100% + 10px);left:-10px;display:grid;gap:1px;z-index:6;overflow:auto;max-height:min(360px,var(--room,40dvh));overscroll-behavior:contain;min-width:206px;border:1px solid var(--studio-line);padding:6px;border-radius:16px;background:var(--studio-bg);box-shadow:0 8px 32px #0002;}
+.shortcuts .menu[data-below] {bottom:auto;top:calc(100% + 10px);}
+.shortcuts .menu button {justify-content:flex-start;gap:11px;padding:10px 12px;font-size:13px;}
+.web {position:relative;}
+.web span {position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);pointer-events:none;visibility:hidden;width:184px;padding:7px 10px;border-radius:10px;white-space:normal;line-height:1.45;color:var(--studio-bg);background:var(--studio-text);font-size:11px;text-align:left;z-index:5;}
+.web:hover span,.web:focus-visible span {visibility:visible;}
+@media (max-width:767px) {
+  .ideas {margin:8px 0;}
+  .grid {gap:7px;}
+  .ideas .actions button,.shortcuts button {min-height:40px;min-width:36px;}
+  .actions {gap:0;margin:0 0 4px;}
+  .all .actions {padding:8px 12px;}
+  .all .grid {padding:0 12px 12px;}
+  .shortcuts {gap:0;}
+  .shortcuts .menu {left:-30px;}
+  .shortcuts .web {font-size:0;gap:0;}
+  .web span {left:20%;}
+}
+@media (max-width:360px) {
+  .actions h3 {font-size:13px;}
+  .ideas .actions .browse {font-size:12px;}
+}
+@media (max-height:660px) and (max-width:623px) {
+  .ideas > .grid .idea {min-height:48px;gap:10px;padding:5px 10px;font-size:13px;}
+  .ideas > .grid .art {width:36px;}
+}
+@media (max-height:550px) and (min-width:624px) {
+  .ideas {margin-block:5px;}
+  .ideas > .actions {margin-bottom:4px;}
+  .ideas > .grid .idea {
+    grid-template-columns: auto 1fr;
+    min-height: 74px;
+    padding: 6px 10px;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .ideas > .grid .art {width:44px;}
+  .ideas > .grid .idea > svg {display:none;}
+}

@@ -58,6 +58,8 @@ export async function startStudioIntegrationRuntime(options: {
   conversationExports?: boolean;
   /** Task queue UI with injected offline worker in the test process, no provider key. */
   conversationTasks?:boolean;
+  /** New Studio UI with the same disposable member, database and transports. */
+  conversationTrial?:boolean;
   /** Explicit offline fixture profile; never inherits provider keys or a host tariff. */
   analysisPolicy?:import('../../frontend/src/server/studio/media-analysis/policy').StudioAnalysisPolicy;
 }) {
@@ -148,6 +150,7 @@ export async function startStudioIntegrationRuntime(options: {
       NEXT_PUBLIC_ENV_LABEL: 'Disposable Studio integration',
       DATABASE_URL: database.databaseUrl,
       ...(options.conversation ? {STUDIO_IMAGE_CONVERSATION_ENABLED: 'true',STUDIO_CONVERSATION_ACTIONS_ENABLED: 'true',STUDIO_CONVERSATION_MEDIA_ENABLED: 'true',STUDIO_CONVERSATION_EDITING_ENABLED: 'true'} : {}),
+      ...(options.conversation && options.conversationTrial ? {STUDIO_MILO_TRIAL:'true'} : {}),
       ...(options.conversationTasks?{STUDIO_ASSISTANCE_ENABLED:'true',STUDIO_CONVERSATION_TASKS_ENABLED:'true'}:{}),
       ...(options.conversationExports ? {STUDIO_CONVERSATION_EXPORTS_ENABLED: 'true'} : {}),
       ...(options.analysisPolicy?{STUDIO_ASSISTANCE_ENABLED:'true',STUDIO_MEDIA_ANALYSIS_ENABLED:'true',STUDIO_MEDIA_ANALYSIS_APPROVED_POLICY:options.analysisPolicy.version,STUDIO_MEDIA_ANALYSIS_POLICY_JSON:JSON.stringify(options.analysisPolicy)}:{}),

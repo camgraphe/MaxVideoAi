@@ -1,31 +1,44 @@
 'use client';
 import {useEffect,useId,useRef,useState,type RefObject} from 'react';
 import Link from 'next/link';
-import {ArrowUpRight,Info,Check, X,ChevronDown} from 'lucide-react';
+import {ArrowUpRight,AudioLines,Info,Check,X,ChevronDown} from 'lucide-react';
 import {MILO_LEVELS,miloLevelForModel,type MiloLevel,type StudioAssistanceChoice,type StudioAssistanceStatus} from '@/lib/studio/assistance-contract';
 import {additionalAssistanceBudget} from '../_lib/conversation-assistance';
 import styles from './studio-assistance.module.css';
 import {StudioAssistanceCreditsDialog} from './StudioAssistanceCredits.client';
-export type StudioAssistanceProps={tasksEnabled?:boolean;openSignal?:number;status:StudioAssistanceStatus|null;busy:boolean;error:string|null;locale:'en'|'fr';conversationBusy:boolean;choose:(choice:StudioAssistanceChoice)=>Promise<boolean>;refresh:()=>Promise<void>;onChoice:()=>void};
-type Props=StudioAssistanceProps;
+export type StudioAssistanceProps={simulated?:boolean;tasksEnabled?:boolean;openSignal?:number;status:StudioAssistanceStatus|null;busy:boolean;error:string|null;locale:'en'|'fr';conversationBusy:boolean;choose:(choice:StudioAssistanceChoice)=>Promise<boolean>;refresh:()=>Promise<void>;onChoice:()=>void};
+type Props=StudioAssistanceProps & {inHeader?:boolean};
 const money=(cents:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
 export function StudioAssistance(props:Props) {
   const [open,setOpen]=useState(false),[requestedView,setRequestedView]=useState<MiloLevel|undefined>(),trigger=useRef<HTMLButtonElement>(null),returnFocus=useRef<HTMLButtonElement|null>(null);
   useEffect(()=>{if(props.openSignal){const active=document.activeElement;returnFocus.current=active?.tagName==='BUTTON'?active as HTMLButtonElement:trigger.current;setRequestedView(undefined);setOpen(true);}},[props.openSignal]);
   const {status,locale}=props,t=(en:string,fr:string)=>locale==='fr'?fr:en;
+  const modeId=useId();
   if(status&&!status.enabled)return null;
+  const levelLabel=status ? MILO_LEVELS[miloLevelForModel(status.selectedModel)].label : null;
   function close(){setOpen(false);}
   function show(opener:HTMLButtonElement,view?:MiloLevel){returnFocus.current=opener;setRequestedView(view);setOpen(true);}
   return <>
-    <div className={styles.control}>
+    {props.inHeader ? (
+      <div className={styles.headerControl}>
+        <button type="button" data-milo-settings="" ref={trigger} aria-haspopup="dialog" aria-expanded={open}
+          aria-label={t('Milo settings and credits','Réglages et crédits Milo')}
+          aria-describedby={levelLabel ? modeId : undefined} onClick={event=>show(event.currentTarget)}>
+          <AudioLines aria-hidden="true" size={19} strokeWidth={2.25}/>
+          <strong>Milo</strong>
+          {levelLabel && <span id={modeId}>{levelLabel}</span>}
+          <ChevronDown aria-hidden="true" size={14}/>
+        </button>
+      </div>
+    ) : <div className={styles.control}>
       <div className={styles.controlRow}>
         <span className={styles.identity}><span aria-hidden="true"/>Milo</span>
         <div className={styles.modes} role="group" aria-label={t('Milo mode','Mode Milo')}>
           {(['lite',...(status?.credits?['standard' as const]:[]),'max'] as MiloLevel[]).map(level=><button key={level} type="button" aria-pressed={!!status&&miloLevelForModel(status.selectedModel)===level} aria-haspopup="dialog" disabled={!status||props.busy} onClick={event=>show(event.currentTarget,level)}>{MILO_LEVELS[level].label}</button>)}
         </div>
-        <button type="button" ref={trigger} className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-label={t('Milo settings and credits','Réglages et crédits Milo')} onClick={event=>show(event.currentTarget)}><Info size={16}/><span className={styles.mobileMode}>{status ? MILO_LEVELS[miloLevelForModel(status.selectedModel)].label : 'Milo'}<ChevronDown size={13}/></span></button>
+        <button type="button" ref={trigger} className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-label={t('Milo settings and credits','Réglages et crédits Milo')} onClick={event=>show(event.currentTarget)}><Info size={16}/><span className={styles.mobileMode}>{levelLabel ?? 'Milo'}<ChevronDown size={13}/></span></button>
       </div>
-    </div>
+    </div>}
     {open&&(status?.credits?<StudioAssistanceCreditsDialog {...props} initialView={requestedView} trigger={returnFocus} fallbackTrigger={trigger} onClose={close}/>:<AssistanceDialog {...props} trigger={returnFocus} fallbackTrigger={trigger} onClose={close}/>)}
   </>;
 }

@@ -290,6 +290,7 @@ function OwnedReferenceLibraryPicker(props: AssetLibraryBrowserProps & { selecti
               {usingServerBrowse && !loading && !browseError ? <span role="status">{organized.totalCount} {locale.startsWith('fr') ? 'médias' : locale.startsWith('es') ? 'medios' : 'media'}</span> : null}
             </p> : null}
           </div>
+          {props.headingActions}
           <button
             type="button"
             data-modal-initial-focus="true"

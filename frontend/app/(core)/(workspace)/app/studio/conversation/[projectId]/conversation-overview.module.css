@@ -1,0 +1,89 @@
+.result.result {
+  display:flex;gap:16px;align-items:center;text-align:left;width:min(100%,412px);
+  padding:7px 16px 7px 7px;min-height:84px;border-radius:20px;position:relative;
+  border:1px solid var(--studio-line);color:var(--studio-text);background:var(--studio-bg);
+  box-shadow:0 6px 16px -10px #27251524;container:sample / inline-size;
+}
+:global(:root:not([data-theme=dark])) .result.result {background:#fffefb;}
+.result.result:hover,.result.result:focus-visible {border-color:var(--studio-accent);}
+.result>svg {flex:none;margin-left:auto;align-self:start;margin-top:8px;}
+.words {display:grid;min-width:0;gap:5px;line-height:1.35;}
+.words strong {font-size:15px;font-weight:550;letter-spacing:-.03em;}
+.words small {font-size:12px;color:var(--studio-muted);font-variant-numeric:tabular-nums;}
+.sketch {
+  flex:0 0 42%;height:83px;display:flex;flex-direction:column;justify-content:center;gap:3px;
+  padding:7px;background:#242725;border-radius:14px;overflow:hidden;
+}
+.frames,.lane {position:relative;display:block;overflow:hidden;border-radius:3px;background:#ffffff14;}
+.frames {flex:1;min-height:1px;}
+.lane {flex:0 1 4px;min-height:1px;}
+.lane:only-child {height:8px;}
+.frames>span,.lane>span {position:absolute;inset-block:0;min-width:1px;border-radius:3px;}
+.frames>span {background:#454b52;overflow:hidden;container-type:size;}
+.frames>span:not(:has(img:not([hidden]))) {
+  background:linear-gradient(135deg,#597888,#334857);
+}
+.frames>span:nth-child(even):not(:has(img:not([hidden]))) {
+  background:linear-gradient(135deg,#8b6564,#674552);
+}
+.frames>span[data-shot]:not(:has(img:not([hidden])))::before {
+  content:attr(data-shot);position:absolute;inset:0;display:grid;place-items:center;
+  color:#fff;font-size:min(15px,74cqw,68cqh);font-weight:550;line-height:1;
+}
+.frames img[hidden] {display:none;}
+.frames>span+span {border-left:2px solid #242725;}
+.frames img {width:100%;height:100%;object-fit:cover;}
+.lane>span {background:#7bd2bf;}
+.lane[data-tint=violet]>span {background:#b3a5f8;}
+.lane[data-tint=gold]>span {background:#ffbb70;}
+.lane[data-tint=sky]>span {background:#81c7ef;}
+.lane>span[data-quiet] {opacity:.4;}
+@container sample (width < 343px) {
+  .sketch {flex-basis:39%;height:70px;padding:5px;gap:2px;}
+  .words strong {font-size:14px;}
+  .words small {font-size:11px;}
+}
+@container sample (width < 292px) {
+  .result>svg {display:none;}
+  .sketch {flex-basis:40%;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .result>svg {transition:transform .18s ease-out;}
+  .result:is(:hover,:focus-visible)>svg {transform:translate(2px,-2px);}
+}
+.review.review {
+  display:inline-flex;align-items:center;gap:6px;padding:4px 8px;min-height:36px;
+  color:var(--studio-text);border:1px solid var(--studio-line);border-radius:11px;
+  font-size:12px;background:transparent;
+}
+.review.review:hover {background:var(--studio-panel);}
+
+.tab.tab {
+  position:relative;display:inline-flex;align-items:center;gap:8px;flex:none;
+  min-height:41px;margin-left:auto;padding:5px 12px 5px 6px;
+  color:var(--studio-text);background:color-mix(in srgb,var(--studio-bg) 40%,var(--studio-panel));
+  border:1px solid var(--studio-line);border-bottom:0;border-radius:16px 16px 0 0;
+  box-shadow:0 -4px 14px -8px #27251520;
+}
+:global(:root:not([data-theme=dark])) .tab.tab {background:#fffefb;}
+.tab.tab:hover,.tab.tab:focus-visible {border-color:var(--studio-accent);}
+.tab .sketch {flex:0 0 49px;width:49px;height:29px;padding:3px;gap:1px;border-radius:9px;}
+.tab .lane {flex-basis:1px;}
+.tab .frames>span+span {border-left-width:1px;}
+.tab .words strong {font-size:13px;font-weight:550;letter-spacing:-.02em;}
+.tab>svg {color:var(--studio-muted);}
+@media (max-width:560px) {
+  .tab.tab {min-height:44px;}
+}
+@media (max-width:440px) {
+  .tab.tab {padding-right:8px;gap:6px;}
+  .tab .sketch {flex-basis:42px;width:42px;height:26px;}
+}
+@media (max-height:460px) {
+  .tab.tab {min-height:33px;padding-block:3px;border-radius:12px 12px 0 0;}
+  .tab .sketch {flex-basis:38px;width:38px;height:23px;border-radius:7px;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tab>svg {transition:transform .18s ease-out;}
+  .tab:is(:hover,:focus-visible)>svg {transform:translate(1px,-1px);}
+}

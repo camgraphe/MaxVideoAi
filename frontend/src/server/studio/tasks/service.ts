@@ -1,3 +1,4 @@
+import {studioConversationTrialEnabled} from '../conversation-trial';
 import {createHash} from 'node:crypto';
 import {withDbTransaction,type TransactionQueryExecutor} from '@/lib/db';
 import {imageTurnInputSchema} from '@/lib/studio/image-conversation-contract';
@@ -36,6 +37,7 @@ export function createStudioTaskService(actor:StudioGenerationActor,dependencies
     async read(requestId:string){return projectStudioTask(await readStudioTaskRow(actor,requestId));},
     async enqueue(raw:unknown, clientSurface?: 'mobile', allowLiteFallback = false) {
       available();const input=imageTurnInputSchema.parse(raw);
+      if(input.timelineFocus && !studioConversationTrialEnabled(actor.userId))throw new AgentApiError('ENGINE_UNAVAILABLE','Timeline selection is unavailable.');
       if(!input.taskBudget)throw new AgentApiError('CONFIRMATION_REQUIRED','Review the assistance ceiling before sending.');
       const hash=createHash('sha256').update(stableJson(input)).digest('hex');
       return withDbTransaction(async tx=>{

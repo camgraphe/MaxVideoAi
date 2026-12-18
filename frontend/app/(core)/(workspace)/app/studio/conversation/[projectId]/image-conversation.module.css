@@ -494,3 +494,291 @@
   .conversation > .footnote {display:none;}
   .studio .jumpLatest {position:static;transform:none;align-self:center;flex:none;min-height:44px;padding:0 12px;justify-content:center;box-shadow:none;}
 }
+
+/* Conversational branch. Keep the existing shell, assistance and mobile panels. */
+.studio[data-trial] .conversation[data-empty=true] {padding-bottom:2vh;overflow-y:auto;scrollbar-width:thin;justify-content:safe center;}
+.studio[data-trial] .conversation[data-empty=true] .history,
+.studio[data-trial] .conversation[data-empty=true] .log {flex:none;overflow:visible;}
+.studio[data-trial] .welcome h2 {font-size:clamp(28px,3.8vw,46px);font-weight:550;line-height:1.16;letter-spacing:-.055em;}
+.studio[data-trial] .welcome h2 span {font-size:1.09em;white-space:nowrap;}
+.studio[data-trial] .welcome p {font-size:14px;line-height:1.5;}
+.studio[data-trial] .composer[data-shortcuts] {flex-wrap:wrap;column-gap:5px;row-gap:1px;padding:11px 14px;border-radius:24px;background:color-mix(in srgb,var(--studio-bg) 40%,var(--studio-panel));}
+:global(:root:not([data-theme="dark"])) .studio[data-trial] .composer[data-shortcuts] {background:#fffefb;}
+.studio[data-trial] .composer[data-shortcuts] textarea {order:-1;flex:0 0 100%;width:100%;padding:8px 8px 11px;font-size:16px;min-height:54px;}
+.studio[data-trial] .composer[data-shortcuts] > button {min-height:38px;min-width:38px;border:0;}
+.studio[data-trial] .composer[data-shortcuts] > button:first-child {background:transparent;}
+.studio[data-trial] .composer[data-shortcuts] > button:first-child:hover {background:var(--studio-panel);}
+.studio[data-trial] .composer[data-shortcuts] > span {margin-left:auto;}
+.studio[data-trial] .userMessage {width:fit-content;}
+.studio[data-trial] .messageLine {display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-bottom:10px;}
+.studio[data-trial] .messageLine .userMessage {margin:0;}
+.studio[data-trial] .messageLine button,.studio[data-trial] .trialAction {display:inline-flex;align-items:center;gap:6px;justify-content:center;padding:5px 8px;min-width:34px;min-height:34px;border:0;font-size:12px;color:var(--studio-muted);}
+.studio[data-trial] .messageLine button:hover,.studio[data-trial] .trialAction:hover {background:var(--studio-panel);color:var(--studio-text);}
+.trialContext {display:flex;align-items:center;gap:8px;flex-shrink:0;font-size:12px;color:var(--studio-muted);margin:2px 6px;}
+.trialContext button {margin-left:auto;}
+.studio[data-trial] .turn .referenceNote {display:block;text-align:right;font-size:11px;margin:0 2px 12px;}
+@media(min-width:1101px) {
+  .studio[data-trial] .canvas[data-has-media=false] {grid-template-columns:1fr minmax(0,734px) 1fr;column-gap:12px;}
+}
+@media(min-width:768px) {
+  .studio[data-trial] .canvas {padding-bottom:8px;}
+  .studio[data-trial] .conversation {width:min(100%,734px);}
+  .studio[data-trial] .conversation[data-empty=true] .composer textarea {min-height:72px;font-size:17px;}
+}
+@media(max-width:767px) {
+  .studio[data-trial] .conversation[data-empty=true] {padding-bottom:0;}
+  .studio[data-trial] .welcome {padding:8px 2px 0;gap:8px;}
+  .studio[data-trial] .welcome h2 {font-size:clamp(23px,7.6vw,28px);text-wrap:balance;}
+  .studio[data-trial] .welcome p {font-size:12px;}
+  .studio[data-trial] .composer[data-shortcuts] {padding:6px 7px;gap:0;border-radius:21px;}
+  .studio[data-trial] .composer[data-shortcuts] > button {min-width:42px;min-height:42px;}
+  .studio[data-trial] .composer[data-shortcuts] textarea {min-height:45px;padding:10px;}
+  .studio[data-trial] .conversation[data-empty=true] .log {padding:8px 4px 14px;}
+}
+/* Keep the suggestions above the collapsed timeline on short laptop screens. */
+@media (min-width:768px) and (max-height:760px) {
+  .studio[data-trial] .conversation[data-empty=true] {padding-bottom:0;}
+  .studio[data-trial] .conversation[data-empty=true] .log {padding:0 4px 20px;}
+  .studio[data-trial] .welcome {gap:10px;padding:0;}
+  .studio[data-trial] .welcome h2 {font-size:clamp(28px,5.4vh,40px);}
+  .studio[data-trial] .conversation[data-empty=true] .composer textarea {min-height:56px;}
+}
+@media (min-width:768px) and (max-height:665px) {
+  .studio[data-trial]:has(.conversation[data-empty=true]) .header {padding-block:8px;}
+  .studio[data-trial] .conversation[data-empty=true] .composer[data-shortcuts] {padding-block:6px;}
+  .studio[data-trial] .conversation[data-empty=true] .composer textarea {min-height:45px;}
+}
+@media (min-width:768px) and (max-height:460px) {
+  .studio[data-trial] .conversation[data-empty=true] .composer[data-shortcuts] textarea {order:0;flex:1 1 0%;}
+}
+@media (max-height:550px) {
+  .studio[data-trial] .conversation[data-empty=true] .welcome {display:none;}
+  .studio[data-trial] .conversation[data-empty=true] .log {padding:0;}
+}
+
+.studio[data-trial] .replyBody ol {list-style-type:decimal;padding-inline-start:1.75em;}
+.studio[data-trial] .replyBody ol li::marker {font-weight:550;font-variant-numeric:tabular-nums;}
+.replyBody [data-milo-rows] {list-style:none;padding-inline-start:0;}
+.replyBody [data-milo-rows] li {overflow-wrap:anywhere;line-height:1.55;}
+.replyBody [data-milo-rows] span {color:var(--studio-muted);font-size:.92em;}
+/* The library dialog lives in a portal. Its Back button has a text label,
+   unlike the square close control in the main picker. Keep this local to the new Studio. */
+:global(body):has(.studio[data-trial]) :global(.app-reference-picker .app-picker-heading > h2) {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+:global(body):has(.studio[data-trial]) :global(.app-reference-picker .app-picker-heading > h2 + button) {
+  width: auto;
+  min-width: 44px;
+  padding-inline: 14px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.trialNote {margin:9px 0 0;text-align:center;color:var(--studio-muted);font-size:11px;line-height:1.45;flex-shrink:0;}
+@media (max-width:767px) {
+  .studio[data-trial] .composerTools {margin-top:5px;}
+  .studio[data-trial] .composerTools:not(:has(button)) {display:none;}
+  .studio[data-trial] .header {padding-right:8px;gap:4px;}
+  .trialNote {font-size:10px;margin:6px 0 3px;}
+}
+@media(min-width:768px) {
+  .studio[data-trial] .composerTools {display:none;}
+  .studio[data-trial] .reply,.studio[data-trial] .userMessage {font-size:15px;}
+}
+
+/* Media stay in the conversation even when the viewer is open. */
+.studio[data-trial] .referenceChip {border-radius:13px;padding:2px 3px 2px 6px;}
+.studio[data-trial] .referenceChip button {font-size:12px;min-height:34px;border-radius:10px;}
+.studio[data-trial] .referenceChip .insertReference {display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--studio-accent);padding-inline:9px;}
+.studio[data-trial] .referenceChip .insertReference:not(:disabled):hover {background:var(--studio-bg);}
+.cutContext,.target,.suggest {display:flex;align-items:center;gap:7px;}
+.cutContext {flex-shrink:0;flex-wrap:wrap;margin:2px 3px 9px;font-size:12px;}
+.target {min-width:0;background:var(--studio-panel);border:1px solid var(--studio-line);border-radius:14px;padding:2px 2px 2px 9px;}
+.target img {width:48px;height:30px;object-fit:cover;border-radius:9px;margin-left:-5px;}
+.target span {font-weight:550;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.target small {color:var(--studio-muted);font-size:12px;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.suggest {flex-wrap:wrap;color:var(--studio-muted);}
+.studio .suggest button {font-size:12px;min-height:34px;display:inline-flex;align-items:center;padding:0 10px;border-radius:12px;}
+.studio .suggest button:hover {background:var(--studio-panel);color:var(--studio-text);}
+@media(max-width:767px){
+  .studio[data-trial] .attachments {display:flex;margin:4px 0;scrollbar-width:thin;}
+  .studio[data-trial] .referenceChip button {min-width:38px;min-height:38px;}
+  .studio[data-trial] .composerTools {min-height:34px;}
+  .studio[data-trial] .cutContext {gap:6px;}
+  .target small {max-width:28vw;}
+  .studio .suggest button {font-size:11.5px;min-height:37px;}
+}
+
+.localNotice {position:fixed;inset:auto 12px 26px;margin-inline:auto;max-width:calc(100% - 24px);width:fit-content;background:var(--text-primary,#272c23);color:var(--surface,#fff);padding:10px 16px;border-radius:12px;box-shadow:0 6px 25px #0001;z-index:90;font-size:13px;pointer-events:none;}
+
+/* The preview can fold away. The very same thread and input stay mounted. */
+.studio[data-edit-open] {
+  display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(340px,42fr) minmax(0,58fr);
+  container:conversation / size;
+}
+.studio[data-edit-open] .header {grid-column:1/-1;}
+.studio[data-edit-open] .canvas {
+  display:flex;flex-direction:column;grid-column:1;grid-row:2;min-width:0;gap:0;
+  padding:0 clamp(16px,2.1vw,36px) 16px;
+}
+.studio[data-edit-open] .conversation {
+  width:min(100%,650px);margin-inline:auto;flex:1;overflow-y:auto;scrollbar-width:thin;
+}
+.studio[data-edit-open] .conversation[data-empty=true] {padding-bottom:0;justify-content:safe center;}
+.studio[data-edit-open] .conversation .composer[data-shortcuts] textarea {min-height:48px;max-height:min(20dvh,155px);}
+.studio[data-edit-open] .conversation .log {padding:8px 4px 15px;min-height:0;}
+.studio[data-edit-open] .conversation .turn {min-width:0;overflow-wrap:anywhere;}
+.studio[data-edit-open] .conversation[data-empty=false] .history {
+  display:flex;flex-direction:column;flex:1;min-height:0;container:messages / size;
+}
+@container messages (height < 96px) {
+  .studio[data-edit-open] .conversation .jumpLatest {display:none;}
+}
+.studio[data-edit-open] .jumpLatest {position:static;transform:none;align-self:center;flex:none;}
+.studio[data-edit-open] .composerTools:has(button),.studio[data-edit-open] [data-reference-tools] {display:flex;align-items:center;justify-content:center;}
+.studio[data-edit-open] [data-reference-tools] button {display:inline-flex;align-items:center;gap:6px;border:0;font-size:12px;}
+.studio[data-edit-open] .trialNote {text-wrap:balance;}
+.editIntro {padding:0 0 10px;}
+.editIntro h2 {font-size:clamp(22px,2.2vw,34px);line-height:1.2;font-weight:550;letter-spacing:-.05em;}
+.editIntro p {margin:9px 0 0;color:var(--studio-muted);font-size:14px;line-height:1.5;text-wrap:pretty;}
+@media (max-width:1070px) {
+  .studio[data-trial] .header {padding-inline:18px;gap:14px;}
+  .studio[data-trial] .headerActions {gap:4px;}
+}
+@media (max-width:900px) {
+  .studio[data-trial] .headerActions {gap:1px;}
+}
+@media (max-width:767px) {
+  .studio[data-trial] .header {gap:4px;padding:4px 8px 8px 60px;}
+  .studio[data-trial] .header>div:first-child {align-items:start;gap:0;flex-direction:column;}
+}
+@media (max-width:809px) and (min-height:551px),(max-width:659px) {
+  .studio[data-edit-open] {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,54fr) minmax(0,46fr);}
+  .studio[data-edit-open] .canvas {grid-row:3;padding:6px 12px max(5px,env(safe-area-inset-bottom));}
+  .studio[data-edit-open] .conversation[data-empty=true] {justify-content:safe center;}
+  .studio[data-edit-open] .conversation[data-empty=true] .history {display:none;}
+  .studio[data-edit-open] .conversation .log {padding:4px;}
+  .studio[data-edit-open] .composerTools:has(button) {min-height:0;margin:0;}
+  .studio[data-edit-open] [data-reference-tools] button {min-height:32px;}
+}
+@media (min-width:660px) and (max-height:550px) {
+  .studio[data-edit-open] {grid-template-columns:minmax(285px,42fr) minmax(0,58fr);}
+  .studio[data-trial] .header {gap:4px;padding-block:2px;}
+  .studio[data-edit-open] .canvas {padding:3px 8px;}
+}
+@container conversation (height < 710px) {
+  .studio[data-edit-open] .conversation .composer[data-shortcuts] {padding:5px 7px;column-gap:1px;border-radius:20px;}
+  .studio[data-edit-open] .conversation .composer[data-shortcuts] textarea {min-height:40px;padding:7px;}
+  .studio[data-edit-open] .composerTools:has(button) {min-height:0;}
+  .studio[data-edit-open] .editIntro p {margin-top:5px;font-size:13px;}
+  .studio[data-edit-open] .cutContext {gap:3px;margin:2px 0 4px;}
+  .studio[data-edit-open] .suggest {gap:4px;}
+  .studio[data-edit-open] .suggest button {font-size:11.5px;min-height:34px;padding-inline:8px;}
+}
+@container conversation (height < 590px) {
+  .studio[data-edit-open] .editIntro {display:none;}
+  .studio[data-edit-open] .conversation[data-empty] .composer[data-shortcuts] textarea {
+    order:-1;flex:0 0 100%;width:100%;min-height:36px;max-height:62px;padding:6px;line-height:22px;
+  }
+  .studio[data-edit-open] .composer[data-shortcuts] button {min-height:35px;}
+  .studio[data-edit-open] .cutContext .target ~ .suggest:not(:has(span)) {display:none;}
+  .studio[data-edit-open] .trialNote {font-size:10px;margin-block:3px 1px;}
+  .studio[data-edit-open] .conversation .history {min-height:0;}
+}
+.studio[data-trial] .voice {display:inline-flex;align-items:center;}
+
+/* Mobile Safari reduces the visual viewport while the keyboard is open.
+   The player sets its own height. Keep the remaining space for the thread. */
+@media (max-width:659px) {
+  .studio[data-edit-open] {grid-template-rows:auto auto minmax(0,1fr);}
+}
+@container conversation (width < 660px) and (height < 550px) {
+  .studio[data-edit-open] .canvas {padding:2px 10px 4px;}
+  .studio[data-edit-open] .conversation .history {min-height:0;}
+  .studio[data-edit-open] .conversation .jumpLatest {min-height:32px;font-size:12px;}
+  .studio[data-edit-open] .conversation .cutContext {margin:1px 0 3px;}
+  .studio[data-edit-open] .cutContext .suggest:not(:has(span)) {display:none;}
+  .studio[data-edit-open] .conversation .composer[data-shortcuts] {padding-block:3px;}
+  .studio[data-edit-open] .conversation .attachments {margin:1px 0 3px;}
+}
+@container conversation (width < 660px) and (height < 690px) {
+  .studio[data-edit-open] .conversation:has(.attachments) .composerTools {display:none;}
+  .studio[data-edit-open] .conversation:has(.attachments) .attachments {margin:1px 0 3px;}
+}
+@container conversation (width >= 660px) and (height < 420px) {
+  .studio[data-edit-open] .header {min-height:46px;padding-block:2px;}
+  .studio[data-edit-open] .conversation .attachments {margin:2px 0;}
+  .studio[data-edit-open] .conversation:has(.attachments) .composerTools {display:none;}
+  .studio[data-edit-open] .conversation .log {padding:2px 4px;}
+  .studio[data-edit-open] .canvas {padding-block:2px;}
+}
+@container conversation (height < 395px) {
+  .studio[data-edit-open] .conversation .composer[data-shortcuts] {flex-wrap:nowrap;padding-inline:3px;}
+  .studio[data-edit-open] .conversation[data-empty] .composer[data-shortcuts] textarea {
+    flex:1;min-width:0;order:0;max-height:52px;padding-inline:3px;
+  }
+  .studio[data-edit-open] .conversation .composer[data-shortcuts] > div {display:none;}
+  .studio[data-edit-open] .conversation .composer[data-shortcuts] > button {min-width:36px;}
+  .studio[data-edit-open] .conversation .target img {display:none;}
+}
+
+/* Keep the saved action and its credit details together, including on phones. */
+.editReceipt {display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:12px;max-width:100%;}
+.studio[data-edit-open] .editReceipt {flex-direction:row;align-items:center;flex-wrap:wrap;gap:2px 12px;}
+.editReceipt > section[data-state=completed] {margin:0;}
+.editReceipt > section:has(details[open]) {flex-basis:100%;}
+.studio[data-trial] .conversation .turn:has(.editReceipt) .reply {margin-bottom:3px;}
+.studio[data-edit-open] .turn:last-of-type {margin-bottom:0;}
+@container conversation (width < 660px) and (height < 550px) {
+  .studio[data-edit-open] .conversation .reply {line-height:1.45;margin-block:7px 2px;}
+  .studio[data-edit-open] .conversation .log {padding:2px;}
+  .studio[data-edit-open] .editReceipt {gap:0 4px;}
+  .studio[data-edit-open] .editReceipt summary {min-height:34px;}
+}
+
+/* One removable link to the selected clip. It can reopen the same shot. */
+.studio[data-trial] .target:has(.previewTarget) {
+  gap:1px;max-width:100%;padding:2px;background:color-mix(in srgb,var(--studio-accent) 9%,var(--studio-bg));
+  border-color:color-mix(in srgb,var(--studio-accent) 39%,transparent);
+}
+.studio[data-trial] .target[data-kind=audio]:has(.previewTarget) {
+  background:color-mix(in srgb,#33999c 14%,var(--studio-bg));border-color:#33999c72;
+}
+.studio[data-trial] .target .previewTarget {
+  display:flex;gap:8px;align-items:center;min-height:36px;min-width:0;
+  padding:2px 6px 2px 8px;border:0;border-radius:11px;font-size:12px;
+}
+.studio[data-trial] .previewTarget:hover {background:var(--studio-bg);}
+.studio[data-trial] .target .trialAction {flex-shrink:0;}
+.studio[data-trial] .previewTarget svg {flex-shrink:0;}
+.studio[data-trial] .previewTarget img {flex-shrink:0;margin-left:-6px;}
+.studio[data-trial] .previewTarget span {font-weight:600;max-width:min(160px,34vw);overflow:hidden;text-overflow:ellipsis;}
+.studio[data-trial] .previewTarget small {color:var(--studio-text);opacity:.82;}
+@container conversation (height < 395px) {
+  .studio[data-trial] .target .previewTarget {min-height:32px;}
+}
+
+.draftLine {display:contents;}
+.draftLine:has(.returnBar) {display:flex;flex:none;align-items:flex-end;flex-wrap:wrap;}
+.draftLine:has(.returnBar) .cutContext {max-width:100%;margin-bottom:5px;}
+.returnBar {
+  display:flex;flex:1 0 auto;align-items:center;gap:8px;margin:0 24px -1px 5px;min-height:41px;
+}
+.studio .returnBar .jumpLatest {
+  position:static;transform:none;min-height:34px;padding:0 10px;box-shadow:none;
+}
+.returnBar .jumpLatest:only-child {margin-inline:auto;}
+@media(max-width:560px) {
+  .returnBar {min-height:44px;}
+  .draftLine:has(.cutContext) .returnBar {margin-left:2px;}
+  .draftLine:has(.cutContext) [data-edit-return]>svg {display:none;}
+  .studio .returnBar .jumpLatest:not(:only-child) {width:38px;height:38px;padding:0;justify-content:center;}
+  .returnBar .jumpLatest:not(:only-child) span {display:none;}
+}
+@media(max-height:460px) {
+  .returnBar {min-height:33px;}
+  .studio .returnBar .jumpLatest {min-height:32px;}
+}

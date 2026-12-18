@@ -180,7 +180,10 @@ test('real v1 calls, paid checkpoints and support survive delivery before migrat
     assert.equal((await pg.pool.query<{n:number}>('SELECT count(*)::int n FROM app_receipts')).rows[0].n,receiptCount,'Usage consumes credits without another wallet debit.');
     let dispatches=0;
     const creditService=createImageConversationService(old.actor,{enabled:true,actionsEnabled:true,assistancePolicy:policy,countInputTokens:async()=>1000,createActionResponse:async params=>{
-      dispatches++;assert.match(String(params.instructions),/monthly free credits.*before purchased/);assert.match(String(params.instructions),/Luna.*no monthly quota/);
+      dispatches++;
+      assert.match(String(params.instructions),/monthly free credits.*before purchased/);
+      assert.match(String(params.instructions),/Lite has no monthly quota for sponsored everyday chat/);
+      assert.doesNotMatch(String(params.instructions),/\b(?:Luna|Astra|Terra)\b/i);
       assert.doesNotMatch(String(params.instructions),/one-time preview allowance|authorize an assistance spending limit/);
       return response('v2-service-help');
     }});

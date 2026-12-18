@@ -20,7 +20,7 @@ export function ConversationMediaShelf({projectId, items, selectedId, expanded, 
   if (!visible.some(item => item.assetId === selected.assetId)) visible[0] = selected;
   return <aside className={styles.shelf} data-expanded={expanded} aria-label={t('Media panel', 'Panneau médias')}>
     <div className={styles.heading}>
-      {items.length > 4 ? <label className={styles.picker}><Layers3 size={13}/><select aria-label={t('Choose a reference', 'Choisir une référence')} value={selected.assetId} onChange={event => {onSelect(event.target.value); if (!expanded) onToggle();}}>{items.map(item => <option key={item.assetId} value={item.assetId}>{item.label}{item.name ? ' · ' + item.name : ''}</option>)}</select></label> : <span>{items.length} {t('references', 'références')}</span>}
+      {items.length > 4 ? <label className={styles.picker}><Layers3 size={13}/><select aria-label={t('Choose a reference', 'Choisir une référence')} value={selected.assetId} onChange={event => {onSelect(event.target.value); if (!expanded) onToggle();}}>{items.map(item => <option key={item.assetId} value={item.assetId}>{item.label}{item.name ? ' · ' + item.name : ''}</option>)}</select></label> : <span>{items.length} {items.length===1 ? t('reference', 'référence') : t('references', 'références')}</span>}
       <button onClick={onToggle} aria-label={expanded ? t('Collapse media', 'Réduire les médias') : t('Open media', 'Ouvrir les médias')} aria-expanded={expanded} aria-controls="studio-media-shelf-content">{expanded ? <Minus size={15}/> : <Plus size={15}/>}</button>
     </div>
     <div id="studio-media-shelf-content" className={styles.content}>

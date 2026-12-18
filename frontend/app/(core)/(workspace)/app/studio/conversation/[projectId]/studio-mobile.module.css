@@ -36,3 +36,11 @@
   .mobileTools button {display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 10px;border:0;font-size:12px;}
   .mobileTools .references {max-width:170px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 }
+
+@media (min-width:768px) {
+  .shell[data-studio-keyboard] {
+    position:fixed;inset:var(--studio-mobile-top, 0px) 0 auto;
+    height:var(--studio-mobile-height, 100dvh);
+  }
+  .shell[data-studio-keyboard=compact] :global(.app-connected-header) {display:none;}
+}

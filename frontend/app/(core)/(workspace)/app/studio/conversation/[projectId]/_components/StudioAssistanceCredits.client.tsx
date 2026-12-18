@@ -3,6 +3,8 @@
 import {useEffect,useId,useRef,useState,type RefObject} from 'react';
 import {ArrowLeft,ArrowUpRight,Check,ChevronDown,MessageCircle,Sparkles,X} from 'lucide-react';
 import {MILO_LEVELS,miloLevelForModel,studioCreditTariffForModel,STUDIO_SOL_PACK_CENTS,type MiloLevel,type StudioAssistanceChoice} from '@/lib/studio/assistance-contract';
+import {MiloModeComparison} from '@/components/milo/MiloModeComparison';
+import {miloModes} from '@/components/milo/milo-mode-copy';
 import {getMcpIntegration} from '@/lib/mcp-integration-registry';
 import {buildMarketingLocaleSwitchHref} from '@/lib/i18n/marketing-locale-switch';
 import type {StudioAssistanceProps} from './StudioAssistance.client';
@@ -11,13 +13,15 @@ import styles from './studio-assistance-credits.module.css';
 const setupLinks=(['chatgpt','claude','codex'] as const).map(getMcpIntegration).filter(integration=>integration.site.publication==='live'&&integration.installation.directMcp==='available');
 type Review={amountCents:200|500|1000;expectedRevision:number;tariffVersion:string;purchaseKey:string;remaining:number};
 
-export function StudioAssistanceCreditsDialog({tasksEnabled,initialView,status,busy,error,locale,conversationBusy,choose,refresh,onChoice,trigger,fallbackTrigger,onClose,context='studio'}:StudioAssistanceProps&{context?:'studio'|'composer';initialView?:MiloLevel;trigger:RefObject<HTMLButtonElement>;fallbackTrigger?:RefObject<HTMLButtonElement>;onClose:()=>void}){
+export function StudioAssistanceCreditsDialog({simulated=false,tasksEnabled,initialView,status,busy,error,locale,conversationBusy,choose,refresh,onChoice,trigger,fallbackTrigger,onClose,context='studio'}:StudioAssistanceProps&{context?:'studio'|'composer';initialView?:MiloLevel;trigger:RefObject<HTMLButtonElement>;fallbackTrigger?:RefObject<HTMLButtonElement>;onClose:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null),back=useRef<HTMLButtonElement>(null),id=useId();
   const [view,setView]=useState<MiloLevel>(initialView??(status?miloLevelForModel(status.selectedModel):'standard'));
   const initializedView=useRef(Boolean(initialView||status));
   useEffect(()=>{if(!initializedView.current&&status){setView(miloLevelForModel(status.selectedModel));initializedView.current=true;}},[status]);
   const [pack,setPack]=useState<200|500|1000>(200),[review,setReview]=useState<Review|null>(null);
   const t=(en:string,fr:string)=>locale==='fr'?fr:en;
+  const preview=simulated;
+  const modes=miloModes[locale];
   const quantity=(value:number)=>new Intl.NumberFormat(locale==='fr'?'fr-FR':'en-US').format(value);
   const price=(cents:number)=>'$'+cents/100;
   const mcpHref=(pathname:string,hash='')=>'https://maxvideoai.com'+buildMarketingLocaleSwitchHref({pathname,targetLocale:locale,hash});
@@ -35,6 +39,12 @@ export function StudioAssistanceCreditsDialog({tasksEnabled,initialView,status,b
     <button type="button" className={styles.primary} disabled={locked||solUnavailable} onClick={startReview}>{t('Buy ','Acheter le pack Milo à ')+price(pack)+t(' Milo pack','')}<ArrowUpRight size={15}/></button>
     <small>{t('Packs add up · no automatic refill','Les packs se cumulent · sans recharge automatique')}</small>
   </section>;
+  const comparison=(
+      <details className={styles.compare}>
+        <summary>{modes.action}<ChevronDown aria-hidden="true" size={14}/></summary>
+        <MiloModeComparison locale={locale} simulated={simulated} selected={selected.label}/>
+      </details>
+  );
   return <dialog ref={dialog} className={styles.dialog} data-context={context} aria-labelledby={id} onCancel={event=>{event.preventDefault();if(!busy)onClose();}} onClick={event=>{if(event.target===event.currentTarget&&!busy)onClose();}}>
     <header className={styles.heading}><div><span className={styles.eyebrow}>{context==='composer'?'MILO':'MILO · STUDIO'}</span><h2 id={id}>{review?t('A little more Milo.','Un peu plus de Milo.'):status?.launch?t('Modes & credits','Modes et crédits'):locale==='fr'?<>Donnez vie à vos <em>idées.</em></>:<>Keep your ideas <em>moving.</em></>}</h2></div><button type="button" autoFocus className={styles.close} disabled={busy} aria-label={t('Close assistance','Fermer l’assistance')} onClick={onClose}><X size={18}/></button></header>
     {error&&<div role="alert" className={styles.notice}><p>{error==='STALE'?t('Your credits or tariff changed. Refresh, then review your choice again.','Vos crédits ou le tarif ont changé. Actualisez puis vérifiez votre choix.'):error==='WALLET_INSUFFICIENT'?t('Your MaxVideoAI balance cannot fund this pack. Top up your balance to continue.','Votre solde MaxVideoAI ne suffit pas pour ce pack. Rechargez-le pour continuer.'):t('We could not verify this operation. Refresh your credits before trying again.','Nous n’avons pas pu vérifier cette opération. Actualisez vos crédits avant de réessayer.')}</p><button type="button" disabled={busy} onClick={()=>void refresh()}>{t('Refresh usage','Actualiser l’utilisation')}</button>{error==='WALLET_INSUFFICIENT'&&<a href="/billing" target="_blank" rel="noopener noreferrer">{t('Top up balance','Recharger le solde')}</a>}</div>}
@@ -46,10 +56,38 @@ export function StudioAssistanceCreditsDialog({tasksEnabled,initialView,status,b
       {context==='composer'&&!status?.launch&&<p className={styles.notice}>{t('Your mode and credits are shared with Studio. Changing modes does not buy credits.','Votre mode et vos crédits sont partagés avec Studio. Changer de mode n’achète pas de crédits.')}</p>}
       {!status?.launch&&<p className={styles.intro}>{t('Milo helps you create, edit and explore MaxVideoAI. Choose a mode for your request.','Milo vous accompagne pour créer, modifier et explorer MaxVideoAI. Choisissez un mode pour votre demande.')}</p>}
       <div className={styles.models} role="group" aria-label={t('Assistant model','Modèle d’assistance')}>
-        {(Object.keys(MILO_LEVELS) as MiloLevel[]).map(level=><button type="button" key={level} aria-label={MILO_LEVELS[level].label} aria-pressed={view===level} onClick={()=>setView(level)}><div>{level==='lite'?<MessageCircle size={15}/>:<Sparkles size={15}/>}<span>{MILO_LEVELS[level].label}</span>{status?.selectedModel===MILO_LEVELS[level].model&&<Check size={14}/>}</div><small>{level==='lite'?t('Everyday chat & simple edits','Conversations et retouches simples'):level==='standard'?t('Creative work & planning','Création et planification'):t('Complex direction & detail','Direction complexe et détails')}</small></button>)}
+        {(Object.keys(MILO_LEVELS) as MiloLevel[]).map((level,i)=><button type="button" key={level} aria-label={MILO_LEVELS[level].label} aria-pressed={view===level} onClick={()=>setView(level)}><div>{level==='lite'?<MessageCircle size={15}/>:<Sparkles size={15}/>}<span>{MILO_LEVELS[level].label}</span>{status?.selectedModel===MILO_LEVELS[level].model&&<Check size={14}/>}</div><small>{modes.headings[i]}</small></button>)}
       </div>
+      {!preview&&comparison}
     </>}
-    {status&&credits&&(review?<section className={styles.purchase}>
+    {status&&credits&&preview&&<>
+      {view==='lite'
+        ? <p className={styles.launch}>
+            <strong>Milo Lite</strong>
+            <span>{t('Included · no Milo credits used','Inclus · aucun crédit Milo décompté')}</span>
+          </p>
+        : <>
+          <p className={styles.launch} data-milo-launch={status.launch?'':undefined}>
+            <strong>Milo {selected.label}</strong>
+            {status.launch&&<span>{quantity(status.launch.maxMessageCredits)}{t(' credits max per message',' crédits max. par message')}</span>}
+          </p>
+          <div className={styles.testBalance}>
+            <span>{t('Left this month','Restants ce mois-ci')}</span>
+            <strong>{quantity(credits.included.remaining)} / {quantity(credits.included.total)} {t('credits','crédits')}</strong>
+            <progress max={credits.included.total||1} value={credits.included.remaining}
+              aria-label={t('Monthly included Milo credits remaining','Crédits Milo inclus restants')}/>
+          </div>
+        </>}
+      {status.selectedModel!==selected.model&&<button type="button" className={styles.primary}
+        disabled={locked||(view==='lite'?lunaUnavailable:solUnavailable)}
+        onClick={()=>void select({action:view==='lite'?'select_luna':view==='standard'?'select_terra':'select_sol',expectedRevision:status.revision})}>
+        {t('Continue with ','Continuer avec ')+selected.label}<ArrowUpRight size={15}/>
+      </button>}
+      {comparison}
+      <footer className={styles.footer}><p>{t('Local preview · simulated credits and responses. No charge.','Essai local · réponses et crédits simulés. Aucun débit.')}</p>
+      </footer>
+    </>}
+    {status&&credits&&!preview&&(review?<section className={styles.purchase}>
       <button type="button" ref={back} className={styles.back} disabled={busy} onClick={()=>setReview(null)}><ArrowLeft size={13}/>{t('Back to assistance','Retour à l’assistance')}</button>
       <div className={styles.purchaseSummary}><div><Sparkles size={18}/><h3>{quantity(review.amountCents*10)} {t('Milo credits','crédits Milo')}</h3><p>{t('For Standard and Max creative direction and planning.','Pour la direction créative et la planification avec Standard et Max.')}</p></div><strong>{price(review.amountCents)}<small>{t('one-time','achat unique')}</small></strong></div>
       <dl className={styles.purchaseTotals}><div><dt>{t('Purchased credits left','Crédits achetés restants')}</dt><dd>{quantity(review.remaining)}</dd></div><div><dt>{t('This pack adds','Ce pack ajoute')}</dt><dd>+{quantity(review.amountCents*10)}</dd></div><div><dt>{t('New purchased balance','Nouveau solde acheté')}</dt><dd>{quantity(review.remaining+review.amountCents*10)} {t('credits','crédits')}</dd></div></dl>
@@ -59,7 +97,7 @@ export function StudioAssistanceCreditsDialog({tasksEnabled,initialView,status,b
     </section>:<>
       {view!=='lite'?<>
         {status.launch&&<p className={styles.launch} data-milo-launch>
-          <strong>GPT-6.3 Astra</strong>
+          <strong>Milo {selected.label}</strong>
           <span>{status.launch.maxMessageCredits}{t(' credits max per message',' crédits max. par message')}</span>
           {status.launch.giftAvailable&&!credits.included.remaining&&<span>{t('Launch credits available','Crédits de lancement disponibles')}</span>}
         </p>}

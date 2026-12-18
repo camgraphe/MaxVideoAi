@@ -88,3 +88,22 @@
 .browser { flex: 1; min-height: 0; overflow: hidden; display: flex; }
 .browser[hidden] { display: none; }
 .browser :global(.app-reference-picker) { height: 100%; width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+
+.browser .quickType {
+  margin-left:auto;
+  flex:none;
+  width:auto;
+  max-width:42%;
+  min-height:36px;
+  padding:4px 8px;
+  border:1px solid var(--studio-line);
+  border-radius:10px;
+  font:inherit;
+  font-size:13px;
+  background:var(--studio-panel);
+  color:var(--studio-text);
+  cursor:pointer;
+}
+@media (max-width:767px) {
+  .browser .quickType {min-height:44px;font-size:16px;}
+}

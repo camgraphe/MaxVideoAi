@@ -14,6 +14,8 @@ export type { ImageLibraryAsset } from '@/lib/studio/image-library';
 type MediaKind = 'image' | 'video' | 'audio';
 type Props = {
   open?: boolean;
+  trial?: boolean;
+  offline?: boolean;
   accountKey: string;
   onClose: () => void;
   onSelect: (asset: ImageLibraryAsset) => void | boolean | string;
@@ -37,6 +39,8 @@ function OwnedImageReferenceLibrary({
   onSelect,
   onSelectMany,
   mediaEnabled = false,
+  trial = false,
+  offline = false,
   characterProjectId,
   locale = 'en',
   purpose = 'reference',
@@ -205,6 +209,21 @@ function OwnedImageReferenceLibrary({
   const close = () => {
     if (!busy) onClose();
   };
+  const kinds = mediaKinds ?? (['image','video','audio'] as const);
+  const typeSelector = mediaEnabled && (!trial || kinds.length>1) ? (
+    <select
+      className={trial ? styles.quickType : undefined}
+      aria-label={t('Media type', 'Type de média', 'Tipo de archivo')}
+      value={kind}
+      disabled={busy}
+      onChange={(event) => setKind(event.target.value as MediaKind)}
+    >
+      {kinds.map((value) => (
+        <option key={value} value={value}>{!trial ? value : value === 'image' ? t('Images','Images','Imágenes')
+          : value === 'video' ? t('Videos','Vidéos','Vídeos') : 'Audio'}</option>
+      ))}
+    </select>
+  ) : null;
   return (
     <dialog
       ref={dialog}
@@ -270,19 +289,8 @@ function OwnedImageReferenceLibrary({
           onLoadMore={() => void more()}
           onClose={close}
           renderAssetActions={() => null}
-          headerActions={
-            mediaEnabled ? (
-              <select
-                aria-label={t('Media type', 'Type de média', 'Tipo de archivo')}
-                value={kind}
-                onChange={(event) => setKind(event.target.value as MediaKind)}
-              >
-                {(mediaKinds ?? ['image', 'video', 'audio'] as const).map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
-              </select>
-            ) : undefined
-          }
+          headingActions={trial ? typeSelector : undefined}
+          headerActions={trial ? undefined : typeSelector}
           selection={{
             confirmLabel:
               purpose === 'replacement'
@@ -292,7 +300,8 @@ function OwnedImageReferenceLibrary({
                 : t('Add to conversation', 'Ajouter à la conversation', 'Añadir a la conversación'),
             ownerId: accountKey, usesReferenceRights: purpose !== 'timeline',
             scope: JSON.stringify([accountKey, characterProjectId, purpose]),
-            importQueue: queue,
+            importQueue: offline ? undefined : queue,
+            allowOrganizationBrowse: offline ? false : undefined,
             busy,
             onBusyChange: setBusy,
             onConfirm: (item) => accept([item]),
