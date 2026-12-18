@@ -44,7 +44,7 @@ test('distribution guide records live direct setup and the active Official MCP R
   assert.doesNotMatch(distribution, /Do not publish ChatGPT-specific setup/i);
 
   // Read-only Registry checkpoint; independent from the next source version.
-  assert.match(registryRow, /active.*`0\.3\.9`/i);
+  assert.match(registryRow, /active.*`0\.3\.10`/i);
   assert.match(distribution, /^Checked: \*\*2026-12-18 UTC\*\*/m);
   assert.match(registryRow, /rechecked on \*\*2026-12-18 UTC\*\*/);
   assert.match(

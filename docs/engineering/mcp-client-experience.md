@@ -1,4 +1,13 @@
-## 18 December 2026 — ChatGPT skill candidate 0.3.32
+## 18 December 2026 — ChatGPT skill update 0.3.32
+
+The directory update passed the automated package checks and entered review.
+At submission the public version was 0.3.29. The English and French exercises
+used the updated skill files as attachments with the live connector. The
+presenter-led example kept each cutaway tied to the same gesture and changed
+only the requested ending. The named estimate used the model and settings
+without requesting a file or preparing a paid quote. Test automatic selection
+again after publication. The generic package has its own
+[installation evidence](../../plugins/maxvideoai/docs/distribution.md).
 
 The directory projection lives in `scripts/build-maxvideoai-openai-directory.mjs`.
 It leaves the generic skills, their CLI guidance and the published MCP surface
@@ -188,7 +197,7 @@ The adapter never exposes a worker exception. Unknown errors stay internal.
 The 0.3.32 directory package opens with photo selection, a creator-style product
 ad and a three-minute project budget. Its planning skill offers a visual board
 after a written storyboard. Image generation retains its own quote and approval.
-The generic package candidate is 0.3.10. The directory OAuth binding is unchanged.
+The generic package was published as 0.3.10. The directory OAuth binding is unchanged.
 Both planning skills answer in the user's language. For an opening, use one
 concrete action from the brief. If the product is unspecified, ask what it
 does. Distinguish several photos guiding a single performance from a sequence

@@ -10,13 +10,29 @@ repository settings, adding a secret, pushing a tag, or publishing a release.
 Obtain the owner approval required by the GitHub commercial-presence plan before
 each external mutation.
 
-## Latest verified release — 2026-12-07 UTC
+## Latest verified release — 2026-12-18 UTC
+
+Protected run [50302493806](https://github.com/camgraphe/MaxVideoAi/actions/runs/50302493806)
+published [v0.3.10](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.10)
+from source `b906eee01888c27ecb9b882528fb53f8224521d2` to public commit
+`95613b3a0385d3503d96e6a05a14c59f7d1581dd`. Before normal Environment approval,
+the complete prepared diff matched the reviewed diff. The published tree
+`39e57594a0f00632ca353b744b74097c7a8133e0` matched the local build.
+The downloaded ZIP, SHA-256 attachment and all 62 entries matched. The
+[source release](https://github.com/camgraphe/MaxVideoAi/releases/tag/maxvideoai-plugin-v0.3.10)
+points to the installable release and has no uploaded assets. Both official MCP
+Registry reads returned the exact 0.3.10 metadata, active and latest. The
+[distribution record](../../plugins/maxvideoai/docs/distribution.md)
+lists the archive digest, clean installation checks and separate ChatGPT review.
+Keep future site and source guide updates behind the same release read-back.
+
+## Historical release — 2026-12-07 UTC
 
 Protected run [47891932383](https://github.com/camgraphe/MaxVideoAi/actions/runs/47891932383)
 published [v0.3.9](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.9)
 from source `18f9e31bc3d81f717c7b4ef330dde6e1fd946117` to public commit
-`2ce0c7b4adf89201a20ed3a7429c6b25d5ca34a0`. On 18 December the public
-tag, ZIP, marketplace installation, website and registry identified 0.3.9.
+`2ce0c7b4adf89201a20ed3a7429c6b25d5ca34a0`. Before the 18 December release,
+the public tag, ZIP, marketplace installation, website and registry identified 0.3.9.
 The README and Codex instructions inside that release still pointed to 0.3.8.
 Keep published tags immutable. From 0.3.10, verify that the generated guides
 pin their own tag before approving the mirror diff. Update site and source
