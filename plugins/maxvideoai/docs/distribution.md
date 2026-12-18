@@ -30,10 +30,10 @@ The website installation command and source guides now pin this public tag.
 
 ## ChatGPT directory update — 2026-12-18 UTC
 
-Version 0.3.32 entered review at 13:04 UTC. At 13:45 UTC, the portal showed
-0.3.32 approved and 0.3.29 public. Both skills passed. All 14 downloaded
-files matched the submitted package, including the existing directory OAuth
-binding. Its server connection was unchanged.
+Version 0.3.32 entered review at 13:04 UTC. Approval was visible at 13:45 UTC.
+OpenAI confirmed publication at 14:39 UTC. Both skills passed. All 14 files
+downloaded from OpenAI matched the submitted package. The existing directory
+OAuth binding, country targeting and 48 active tools were preserved.
 
 Both planning skills read the connected server's mode facts before proposing a
 photo-only estimate. If the field is absent, give the plan and describe what
@@ -45,8 +45,8 @@ The strict [MCP 1.0.0 JSON schema](https://agent-plugins.org/schemas/1.0.0/mcp.s
 rejects `extensions` on a streamable HTTP server. Check the transport on an
 in-memory copy without that field and separately check the original
 `extensions["com.openai"].auth` against the public OAuth configuration.
-Keep that field in the ZIP. Recheck implicit selection in a fresh conversation
-when the reviewed version is available in ChatGPT.
+Keep that field in the ZIP. Check the listing version and use a fresh chat
+without a skill attachment to test the published experience.
 
 ## Installation checks — 2026-12-18 UTC
 
@@ -197,8 +197,8 @@ verified-client evidence above.
   separate from this registry check.
 - **ChatGPT/OpenAI directory — do not submit the generic ZIP.** The
   [directory record](../../../docs/marketing/mcp-directory-submissions.md)
-  documents the separate publication of version `0.3.29` on 27 November.
-  At the 18 December approval check for 0.3.32, 0.3.29 was still live.
+  records the publication of `0.3.29` on 27 November and its replacement
+  by `0.3.32` on 18 December.
   Keep the directory endpoint, OAuth audience and commerce-free experience
   separate from the generic workflow, which supports top-up links. A further
   submission requires separate authorization.

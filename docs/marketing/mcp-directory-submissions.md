@@ -3,8 +3,13 @@
 ## ChatGPT package history, 18 December 2026
 
 The portal showed 0.3.32 in review at 13:04 UTC and approved at 13:45 UTC.
-Version 0.3.29 was still public at the approval check. The package retains
-the existing OAuth binding. The
+OpenAI confirmed publication at 14:39 UTC. By 14:45 UTC the
+[public listing](https://chatgpt.com/plugins/plugin_asdk_app_6af7c45d28c48191982cf5be6eb7e058)
+showed 0.3.32 and the new photo, UGC and budget starters. The two skills
+and listing changed. The single server, OAuth binding and 48 active tools
+were retained. Both copies of the manifest omit the optional country list,
+preserving the existing [availability settings](https://developers.openai.com/plugins/deploy/submission).
+The
 [Codex and Claude package](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.10)
 and its [MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/com.maxvideoai%2Fmaxvideoai/versions/0.3.10)
 were independently published as 0.3.10. See the
