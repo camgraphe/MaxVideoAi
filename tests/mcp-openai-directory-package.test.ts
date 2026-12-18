@@ -70,6 +70,7 @@ test('directory builder produces a deterministic portable draft with review case
   assert.match(plan, /French or English.*spoken lines separately/s);
   assert.match(plan, /same line fits any product, rewrite it.*different premise.*silent or faceless/s);
   assert.match(plan, /gesture.*eye contact.*portrait.*setting.*one shot.*sequence of photos/s);
+  assert.match(plan, /every shot.*cutaway.*keep requested props.*gesture.*setting/is);
   assert.match(plan, /one take.*cut on an action.*voice continuity/s);
   assert.match(plan, /imageOnlyBudgetRole.*calculate_project_budget.*once per still/s);
   assert.doesNotMatch(plan, /open simple request, normally offer three/);

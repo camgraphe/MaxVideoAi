@@ -106,6 +106,10 @@ test('paired French and English host scenarios are actionable and stop before an
   for (const name of ['targeted-shot', 'ambiguous-shot']) {
     assert.deepEqual(journeys.find(({ id }) => id === name)?.tools, [], name);
   }
+  const dream = journeys.find(({ id }) => id === 'dream-setting-ugc');
+  assert.ok(dream);
+  assert.deepEqual(dream.tools, ['get_model_details']);
+  assert.match(dream.checks.join(' '), /cutaway.*last shot/s);
   assert.deepEqual(journeys.find(({ id }) => id === 'voice-no-render')?.tools, ['list_audio_capabilities']);
   assert.deepEqual(journeys.find(({ id }) => id === 'zero-render')?.tools, ['get_account_status']);
   assert.deepEqual(journeys.find(({ id }) => id === 'rights-declined')?.tools, ['review_reference_rights']);

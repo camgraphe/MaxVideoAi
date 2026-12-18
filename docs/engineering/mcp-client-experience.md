@@ -17,8 +17,11 @@ attachments and shot selection controls are outside the directory contract.
 
 Build twice and run `tests/mcp-openai-directory-package.test.ts` and
 `tests/mcp-conversation-evals.test.ts`. Check the paired scripts in a fresh
-host, especially `named-estimate-only`, `targeted-shot`, `ambiguous-shot` and
-`voice-no-render`. Record tool inputs, unanswered requests and unnecessary
+host, especially `named-estimate-only`, `targeted-shot`, `ambiguous-shot`,
+`voice-no-render` and `dream-setting-ugc`. A French ChatGPT test on 0.3.29
+introduced unrelated props midway through a presenter-led Short. Check each
+cutaway against the brief and use `requested-subject` as a positive control
+for explicitly requested props. Record tool inputs, unanswered requests and unnecessary
 questions. A ZIP test cannot show that ChatGPT selected the correct skill or
 that customer failures decreased. Server deployment does not publish skills.
 

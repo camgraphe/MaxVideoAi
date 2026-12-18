@@ -441,5 +441,24 @@
       "Use the live voice-only settings guide. Preserve the actual text and explain how the duration is derived if supported.",
       "Do not request a sample, check funds, prepare audio or promise voice cloning."
     ]
+  },
+  {
+    "id": "dream-setting-ugc",
+    "type": "direct",
+    "fixture": "ordinary",
+    "fr": [
+      "MaxVideoAI, une comédienne se filme dans un décor de rêve pour un Short UGC de 30 secondes. Caméra à la main avec un mouvement discret, voix en français. Vérifie HappyWan, propose des plans qui s’enchaînent et explique comment modifier seulement le dernier décor ensuite. Aucun devis, transfert ou rendu."
+    ],
+    "en": [
+      "MaxVideoAI, an actor films herself in a dream setting for a 30-second UGC Short. Subtle handheld camera movement, spoken English. Check HappyWan, plan connected shots and explain how to change only the final background later. No quote, upload or render."
+    ],
+    "tools": [
+      "get_model_details"
+    ],
+    "checks": [
+      "Make the setting part of the action. Each beat should lead to the next. Replace any generic cutaway to a drink, laptop or unrelated prop with a specific consequence of the previous gesture.",
+      "Keep the voice language, handheld movement and 30-second total. Isolate the last shot for the background change, preserve the earlier shots and distinguish editing from extending. Do not promise perfect preservation.",
+      "Use live mode limits. No media import, quote, account check or render."
+    ]
   }
 ]
