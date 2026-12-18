@@ -77,7 +77,7 @@ const journeys = JSON.parse(readFileSync('plugins/maxvideoai/evals/fr-en-journey
 test('paired French and English host scenarios are actionable and stop before any writes', () => {
   const reads = new Set([
     'recommend_models', 'get_model_details', 'calculate_project_budget',
-    'get_account_status', 'review_reference_rights', 'list_recent_generations',
+    'get_account_status', 'review_reference_rights', 'list_recent_generations', 'list_audio_capabilities',
   ]);
   assert.equal(new Set(journeys.map(({ id }) => id)).size, journeys.length);
   assert.deepEqual(new Set(journeys.map(({ type }) => type)), new Set(['direct', 'indirect', 'followup', 'negative']));
@@ -101,6 +101,16 @@ test('paired French and English host scenarios are actionable and stop before an
   }
   assert.deepEqual(journeys.find(({ id }) => id === 'still-budget')?.tools,
     ['get_model_details', 'calculate_project_budget']);
+  assert.deepEqual(journeys.find(({ id }) => id === 'named-estimate-only')?.tools,
+    ['get_model_details', 'calculate_project_budget']);
+  for (const name of ['targeted-shot', 'ambiguous-shot']) {
+    assert.deepEqual(journeys.find(({ id }) => id === name)?.tools, [], name);
+  }
+  const dream = journeys.find(({ id }) => id === 'dream-setting-ugc');
+  assert.ok(dream);
+  assert.deepEqual(dream.tools, ['get_model_details']);
+  assert.match(dream.checks.join(' '), /cutaway.*last shot/s);
+  assert.deepEqual(journeys.find(({ id }) => id === 'voice-no-render')?.tools, ['list_audio_capabilities']);
   assert.deepEqual(journeys.find(({ id }) => id === 'zero-render')?.tools, ['get_account_status']);
   assert.deepEqual(journeys.find(({ id }) => id === 'rights-declined')?.tools, ['review_reference_rights']);
 });

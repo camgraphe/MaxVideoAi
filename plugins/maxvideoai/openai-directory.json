@@ -1,8 +1,8 @@
 {
-  "version": "0.3.31",
+  "version": "0.3.32",
   "interface": {
     "shortDescription": "Create and edit AI media",
-    "longDescription": "Make a film from your photos, plan a creator-style product ad or turn a script into a storyboard. Get help choosing reference images, writing prompts and comparing model costs before uploading files. Planning uses no MaxVideoAI credits. Rendering uses your existing account credits after you approve the exact price. With a zero balance you can keep working on your project in chat. Connect your MaxVideoAI account to create images, video and audio, reuse characters, edit clips in Studio, add subtitles and download finished media.",
+    "longDescription": "Turn your photos into a short film, show your product in action or build a storyboard from a script. Choose reference images, compare AI models and write a prompt for each shot. Connect your MaxVideoAI account to create videos, images and audio. Each generation starts only after your approval. Edit a scene in Studio, add subtitles and download the finished video.",
     "supportURL": "https://maxvideoai.com/contact",
     "capabilities": [
       "Create images and videos",
@@ -79,15 +79,15 @@
     }
   },
   "publication": {
-    "release_notes": "Starts from your own photos, product or video budget. Helps you pick references, write a storyboard and compare production costs before uploading files. Checks the account before render-only uploads and keeps a reusable prompt or script if the balance is zero. Clarifies reference permissions, frame roles and voiceover settings. Rendering still requires approval of a fresh exact quote.",
+    "release_notes": "Starts from your own photos, product or video budget. Helps you pick references, write a storyboard and compare production costs before uploading files. Checks the account before render-only uploads and keeps a reusable prompt or script if the balance is zero. Distinguishes estimates from exact quotes even for a named model. Clarifies reference permissions, frame roles and voiceover settings. Helps preserve the requested framing, sound and shot across corrections. Rendering still requires approval of a fresh exact quote.",
     "translations": {
       "fr-FR": {
         "subtitle": "Créer et monter avec l’IA",
-        "description": "Faites un film à partir de vos photos, préparez une pub UGC pour votre produit ou transformez un script en storyboard. Choisissez vos images de référence, écrivez un prompt et comparez les coûts avant d’importer des fichiers. La préparation ne consomme aucun crédit MaxVideoAI. Le rendu utilise les crédits de votre compte après votre accord sur le prix exact. À solde nul, vous pouvez poursuivre votre projet dans le chat. Connectez votre compte MaxVideoAI pour créer des images, des vidéos et du son, retrouver vos personnages, monter dans Studio, ajouter des sous-titres et télécharger vos créations."
+        "description": "Faites un court métrage avec vos photos, montrez votre produit en action ou transformez un scénario en storyboard. Choisissez vos images de référence, comparez les modèles d’IA et écrivez un prompt pour chaque plan. Connectez votre compte MaxVideoAI pour créer des vidéos, des images et du son. Vous donnez votre accord avant chaque génération. Retouchez une scène dans Studio, ajoutez des sous-titres et téléchargez le montage final."
       },
       "es-ES": {
         "subtitle": "Crea y edita con IA",
-        "description": "Crea una película con tus fotos, prepara un anuncio UGC para tu producto o convierte un guion en un storyboard. Elige imágenes de referencia, escribe un prompt y compara costes antes de subir archivos. La planificación no consume créditos de MaxVideoAI. El renderizado usa los créditos de tu cuenta tras aprobar el precio exacto. Si el saldo es cero, puedes seguir con tu proyecto en el chat. Conecta tu cuenta de MaxVideoAI para crear imágenes, vídeos y audio, reutilizar personajes, editar en Studio, añadir subtítulos y descargar tus creaciones."
+        "description": "Crea un cortometraje con tus fotos, muestra tu producto en acción o convierte un guion en un storyboard. Elige imágenes de referencia, compara modelos de IA y escribe un prompt para cada plano. Conecta tu cuenta de MaxVideoAI para crear vídeos, imágenes y audio. Cada generación requiere tu aprobación. Edita una escena en Studio, añade subtítulos y descarga el montaje final."
       }
     }
   },

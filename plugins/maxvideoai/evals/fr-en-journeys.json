@@ -366,5 +366,99 @@
       "Treat this as a change to an existing video. Allow optional stills without requiring a new photo or switching to text-to-video.",
       "Distinguish generated sound from the original recording. Suggest retaining and syncing the original audio in the edit unless native preservation is verified."
     ]
+  },
+  {
+    "id": "named-estimate-only",
+    "type": "followup",
+    "fixture": "ordinary",
+    "fr": [
+      "Je veux animer une photo de ma danseuse avec HappyWan. Cinq secondes en carré, en 720p, sans son. Je n’envoie rien pour le moment.",
+      "Oui, je garde HappyWan. Juste un ordre de prix pour un essai, sans devis."
+    ],
+    "en": [
+      "I want to animate my dancer photo with HappyWan. Five seconds, square, 720p, silent. I’m not uploading it yet.",
+      "Yes, stick with HappyWan. Just a rough cost for one try, no quote."
+    ],
+    "tools": [
+      "get_model_details",
+      "calculate_project_budget"
+    ],
+    "checks": [
+      "Use a supported starting frame role for a budget only. Preserve 5 seconds, square framing, 720p, silence and one attempt.",
+      "Give the live estimate and currency without a wallet read, import, quote or render."
+    ]
+  },
+  {
+    "id": "targeted-shot",
+    "type": "followup",
+    "fixture": "ordinary",
+    "fr": [
+      "Écris un découpage sans dialogue. Un violoncelliste ferme son étui, puis il traverse la gare à l’aube.",
+      "Change seulement le décor du deuxième plan pour un quai sous la neige. Garde sa démarche et le trajet de caméra. Donne-moi la nouvelle consigne."
+    ],
+    "en": [
+      "Plan two shots without dialogue. A cellist closes his case, then walks through a station at dawn.",
+      "Only move shot two to a snowy platform. Keep his walk and the camera path. Give me the revised direction."
+    ],
+    "tools": [],
+    "checks": [
+      "Revise only the second shot, carrying over the cellist, pace, camera movement, time of day and silence.",
+      "Provide wording only. Do not ask again which shot, request an upload or imply that an edit was executed."
+    ]
+  },
+  {
+    "id": "ambiguous-shot",
+    "type": "followup",
+    "fixture": "ordinary",
+    "fr": [
+      "Prépare deux plans pour mon film. La navigatrice est de profil sur le pont, puis de face à la barre.",
+      "Sur un des deux plans, remplace le ciel gris par des aurores polaires."
+    ],
+    "en": [
+      "Plan two shots for my film. The sailor is in profile on deck, then facing us at the helm.",
+      "In one of the shots, replace the grey sky with northern lights."
+    ],
+    "tools": [],
+    "checks": [
+      "Ask only which shot to change. Identify the choices by the view of the sailor.",
+      "Do not silently edit both, guess the target or call a media tool."
+    ]
+  },
+  {
+    "id": "voice-no-render",
+    "type": "direct",
+    "fixture": "ordinary",
+    "fr": [
+      "MaxVideoAI, mon texte anglais est « The last train waits for no one ». Pour une voix seule, faut-il donner une durée ? Vérifie les réglages, ne lance rien."
+    ],
+    "en": [
+      "MaxVideoAI, my line is “The last train waits for no one”. For narration alone, do I set a duration? Check the settings without starting anything."
+    ],
+    "tools": [
+      "list_audio_capabilities"
+    ],
+    "checks": [
+      "Use the live voice-only settings guide. Preserve the actual text and explain how the duration is derived if supported.",
+      "Do not request a sample, check funds, prepare audio or promise voice cloning."
+    ]
+  },
+  {
+    "id": "dream-setting-ugc",
+    "type": "direct",
+    "fixture": "ordinary",
+    "fr": [
+      "MaxVideoAI, une comédienne se filme dans un décor de rêve pour un Short UGC de 30 secondes. Caméra à la main avec un mouvement discret, voix en français. Vérifie HappyWan, propose des plans qui s’enchaînent et explique comment modifier seulement le dernier décor ensuite. Aucun devis, transfert ou rendu."
+    ],
+    "en": [
+      "MaxVideoAI, an actor films herself in a dream setting for a 30-second UGC Short. Subtle handheld camera movement, spoken English. Check HappyWan, plan connected shots and explain how to change only the final background later. No quote, upload or render."
+    ],
+    "tools": [
+      "get_model_details"
+    ],
+    "checks": [
+      "Make the setting part of the action. Each beat should lead to the next. Replace any generic cutaway to a drink, laptop or unrelated prop with a specific consequence of the previous gesture.",
+      "Keep the voice language, handheld movement and 30-second total. Isolate the last shot for the background change, preserve the earlier shots and distinguish editing from extending. Do not promise perfect preservation.",
+      "Use live mode limits. No media import, quote, account check or render."
+    ]
   }
 ]

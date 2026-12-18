@@ -1,3 +1,35 @@
+## 18 December 2026 — ChatGPT skill candidate 0.3.32
+
+The directory projection lives in `scripts/build-maxvideoai-openai-directory.mjs`.
+It leaves the generic skills, their CLI guidance and the published MCP surface
+alone. A named video model can still be an estimate-only request. The first
+comparison puts new constraints in `settings`. Only a real baseline carries
+`baselineSettings` and `baselineModelId`. For an estimate without files use a
+supported budget role. For actual inputs reuse owned files, verify rights for
+a requested transfer, and respect a refusal. A missing frame can carry part of
+the earlier brief. Revalidate it against the chosen mode and preserve an
+explicit silent setting.
+
+Keep the English, French and Spanish listing descriptions about the creative
+workflow, the connected account and approval. The portal flagged the pricing
+language in the 0.3.32 draft. Explain amounts, available credits and exact
+quotes in the applicable conversation. Keep estimates available in planning.
+
+For a correction keep the source, target shot and unchanged properties.
+Ask which shot only if it cannot be identified. Re-read a saved timeline after
+an uncertain response before considering a retry. The Studio trial UI, chat
+attachments and shot selection controls are outside the directory contract.
+
+Build twice and run `tests/mcp-openai-directory-package.test.ts` and
+`tests/mcp-conversation-evals.test.ts`. Check the paired scripts in a fresh
+host, especially `named-estimate-only`, `targeted-shot`, `ambiguous-shot`,
+`voice-no-render` and `dream-setting-ugc`. A French ChatGPT test on 0.3.29
+introduced unrelated props midway through a presenter-led Short. Check each
+cutaway against the brief and use `requested-subject` as a positive control
+for explicitly requested props. Record tool inputs, unanswered requests and unnecessary
+questions. A ZIP test cannot show that ChatGPT selected the correct skill or
+that customer failures decreased. Server deployment does not publish skills.
+
 ## 18 December 2026 — Recovering a missing frame in ChatGPT
 
 In an observed image-to-video flow, comparison needed a frame, then an import
@@ -153,7 +185,7 @@ Recast distinguishes an unavailable source, a range, capacity limits and
 passage preparation failures.
 The adapter never exposes a worker exception. Unknown errors stay internal.
 
-The 0.3.31 directory package opens with photo selection, a creator-style product
+The 0.3.32 directory package opens with photo selection, a creator-style product
 ad and a three-minute project budget. Its planning skill offers a visual board
 after a written storyboard. Image generation retains its own quote and approval.
 The generic package candidate is 0.3.10. The directory OAuth binding is unchanged.
