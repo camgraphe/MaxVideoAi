@@ -1183,6 +1183,16 @@ Source images use the existing approved-editorial/public-stable-media gate. The
 editorial single-video lookup is bounded to one row. No schema bootstrap belongs
 on this read path.
 
+On a standalone portrait watch page the existing reader container breakpoint
+separates the two presentations. Above 960px of inner width, the film and its
+transport stay together at left while the heading, settings and compact creation
+actions share the right column. Navigation, breadcrumbs and controls reserve
+224px of viewport height. The stage inherits its aspect ratio from the player
+and fullscreen uses a centered control strip. At 960px or less, retain the
+existing stacked layout and its 64dvh sizing rule (52dvh and a 280px width cap
+on phones). These wide-screen adjustments do not apply to the gallery dialog.
+`tests/example-reader-layout-browser.test.ts` covers both sides of the breakpoint.
+
 The reader uses a landscape media/tools layout and a portrait media column with
 tools and comparison offers alongside it. Container queries collapse these into
 document order on narrower surfaces; small screens show compact offer rows with
