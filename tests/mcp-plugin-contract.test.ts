@@ -105,6 +105,15 @@ test('website installation pins the observed public release independently of the
   assert.equal(MAXVIDEOAI_PUBLIC_PLUGIN_SOURCE_TAG, `v${publishedVersion}`);
   assert.equal(MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND,
     `codex plugin marketplace add camgraphe/maxvideoai-plugin --ref v${publishedVersion}`);
+  assert.match(read('docs/codex.md'), /codex plugin list --marketplace maxvideoai/);
+  assert.match(read('docs/codex.md'), /codex mcp list/);
+  for (const file of ['README.md', 'docs/codex.md']) {
+    const guide = read(file);
+    const commands = guide.match(/^codex plugin marketplace add camgraphe\/maxvideoai-plugin --ref \S+$/gm);
+    assert.deepEqual(commands, [MAXVIDEOAI_CODEX_MARKETPLACE_ADD_COMMAND], file);
+    const links = Array.from(guide.matchAll(/github\.com\/camgraphe\/maxvideoai-plugin\/(?:releases\/tag|blob)\/(v[\d.]+)/g), match => match[1]);
+    assert.ok(links.length > 0 && links.every(tag => tag === MAXVIDEOAI_PUBLIC_PLUGIN_SOURCE_TAG), file);
+  }
 });
 
 test('the MaxVideoAI plugin has thin Codex and Claude package adapters', () => {
@@ -436,7 +445,7 @@ test('the package ships current setup, privacy, workflow, and recovery guides', 
   const expectedReviewDates: Record<(typeof guideNames)[number], string> = {
     'chatgpt.md': '2026-11-28',
     'claude.md': '2026-11-28',
-    'codex.md': '2026-11-28',
+    'codex.md': '2026-12-18',
     'generic-mcp.md': '2026-08-28',
     'privacy-and-permissions.md': '2026-10-03',
     'troubleshooting.md': '2026-09-16',

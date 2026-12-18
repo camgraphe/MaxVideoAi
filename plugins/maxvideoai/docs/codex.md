@@ -3,12 +3,12 @@
 
 # Install MaxVideoAI in Codex
 
-In a Codex build with plugin marketplace support, add the public MaxVideoAI marketplace, install the plugin and open a new task. The published package is v0.3.8. [Tagged release](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.8) · [MaxVideoAI Codex guide](https://maxvideoai.com/integrations/codex)
+In a Codex build with plugin marketplace support, add the public MaxVideoAI marketplace, install the plugin and open a new task. The published package is v0.3.9. [Tagged release](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.9) · [MaxVideoAI Codex guide](https://maxvideoai.com/integrations/codex)
 
 ## How do I install the Codex plugin?
 
 ```sh
-codex plugin marketplace add camgraphe/maxvideoai-plugin --ref v0.3.8
+codex plugin marketplace add camgraphe/maxvideoai-plugin --ref v0.3.9
 codex plugin add maxvideoai@maxvideoai
 ```
 
@@ -24,6 +24,12 @@ OAuth connects the package to the account you choose. Planning compares models a
 
 ## How do I verify without spending credits?
 
+Run `codex plugin list --marketplace maxvideoai` to check the installed version.
+Run `codex mcp list` to look for the MaxVideoAI server. These local checks
+do not confirm which account is connected. If you have several accounts,
+ask which MaxVideoAI account is active before sharing files. You can then
+test planning with a brief like this one.
+
 ```text
 Use $maxvideoai:plan to compare two ways to film a skateboarder rolling
 under a bridge with a paper ribbon unfolding behind the board. Show which models accept my opening frame
@@ -34,7 +40,7 @@ Once you choose a shot, use `$maxvideoai:generate` to prepare the exact quote. E
 
 ## Why can an installed plugin have no tools?
 
-Package discovery, tool discovery and OAuth are separate. Enable the tagged package and open a new task. If MaxVideoAI tools still do not appear, check the connection and use the host’s reconnect action. [Troubleshooting](troubleshooting.md)
+Package discovery, tool discovery and OAuth are separate. A ZIP prepared for the ChatGPT directory has a different connection format. In Codex CLI, install from the tagged marketplace above and open a new task. If MaxVideoAI tools still do not appear, check the connection and use the host’s reconnect action. [Troubleshooting](troubleshooting.md)
 
 ### What if the installation source disappeared?
 
@@ -69,7 +75,7 @@ The tagged package and its manifest document the installable Codex configuration
 
 ## Sources
 
-- [Published Codex package manifest](https://github.com/camgraphe/maxvideoai-plugin/blob/v0.3.8/.codex-plugin/plugin.json)
+- [Published Codex package manifest](https://github.com/camgraphe/maxvideoai-plugin/blob/v0.3.9/.codex-plugin/plugin.json)
 - [MaxVideoAI host compatibility evidence](https://maxvideoai.com/docs/mcp)
 
-Last reviewed: 2026-11-28.
+Last reviewed: 2026-12-18.

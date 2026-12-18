@@ -29,6 +29,27 @@ in-memory copy without that field and separately check the original
 `extensions["com.openai"].auth` against the public OAuth configuration.
 Keep that field in the ZIP. Final portal validation and host testing are pending.
 
+## Codex installation check — 2026-12-18 UTC
+
+In an isolated profile, Codex CLI `0.177.1` added the public Git marketplace
+at `v0.3.9` and resolved commit `2ce0c7b4adf89201a20ed3a7429c6b25d5ca34a0`.
+The installed plugin was enabled. All 61 entries in `checksums.json` matched.
+Both skills and the generic HTTPS server were present. This test stopped
+before account sign-in. The packaged README and Codex instructions follow
+the same observed public tag as the site, independently of the local version.
+
+Tested local ZIPs in disposable profiles outside the customer configuration.
+Codex CLI `0.177.1` and `0.178.0-alpha.5` both detected the generic MCP
+server in the `0.3.10` package. For the directory ZIP `0.3.31`, plugin
+discovery succeeded in the test marketplace while `codex mcp list` returned
+no server. On `0.177.1` a minimal example with only an empty `extensions`
+object on the server entry showed the same behavior. Without that field
+the diagnostic fixture showed one server. Do not remove the field from the
+OpenAI package. It carries the directory OAuth binding. The package's
+configuration matches the version `0.3.29` source at `93ce9f467`.
+These CLI runs do not establish how ChatGPT processes the ZIP. Use a fresh
+ChatGPT conversation with the reviewed server for the final host check.
+
 ## Published release — 2026-12-07 UTC
 
 Plugin **0.3.9** is published through protected run
