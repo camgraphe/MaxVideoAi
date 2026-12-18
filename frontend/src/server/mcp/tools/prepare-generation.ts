@@ -166,7 +166,9 @@ export const prepareGenerationInputSchema = z.object({
     'Seedance 2.5 native Draft only: draft selects finalizable 480p; final uses an owned ready draftJobId and inherits creative facts. Omit for ordinary generation. For final, omit mode, prompt, settings and references.',
   ),
   settings: canonicalSettingsSchema.nullable().default(null),
-  references: z.array(reference).max(MAX_GENERATION_REFERENCES).nullable().default(null),
+  references: z.array(reference).max(MAX_GENERATION_REFERENCES).nullable().default(null).describe(
+    'Keep reference roles and order. Omit slot for fixed frames. Ordered guides start at zero and exclude the source in v2v. Never use a project budget role for generation.',
+  ),
   subjects: z.array(canonicalSubjectSchema).min(1).max(7).nullable().default(null).describe(
     'Only when model details report subjects: ordered image/video subjects linked to zero-based role=reference positions in references. Subject references must be owned assets. Voice bindings are unavailable; never pass provider voice IDs.',
   ),
@@ -215,7 +217,7 @@ export function registerPrepareGenerationTool(
         'Required private references must be present; if missing, no exact quote can be created.',
         'A project budget is only an estimate.',
         'For nullable inputs, omit or send null when not explicitly required by the selected mode’s live details or the user.',
-        'For video duration use settings.durationSec, never settings.duration.',
+        'For requested output use settings.durationSec, never settings.duration. Omit it for source_video timing.',
         'Use only supported settings and ordered reference roles; never infer constraints from a sibling mode.',
         'Treat expiresAt as UTC; declare definitive expiry only on QUOTE_EXPIRED, not a local-date comparison.',
         profile === 'openai-directory'

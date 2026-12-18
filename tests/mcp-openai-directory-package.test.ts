@@ -67,10 +67,19 @@ test('directory builder produces a deterministic portable draft with review case
   const plan = files.get('skills/plan/SKILL.md')!.toString();
   const generate = files.get('skills/generate/SKILL.md')!.toString();
   assert.match(plan, /reusable prompt.*calculate_project_budget.*referenceRoles/s);
+  assert.match(plan, /French or English.*spoken lines separately/s);
+  assert.match(plan, /same line fits any product, rewrite it.*different premise.*silent or faceless/s);
+  assert.match(plan, /gesture.*eye contact.*portrait.*setting.*one shot.*sequence of photos/s);
+  assert.match(plan, /one take.*cut on an action.*voice continuity/s);
+  assert.match(plan, /imageOnlyBudgetRole.*calculate_project_budget.*once per still/s);
+  assert.doesNotMatch(plan, /open simple request, normally offer three/);
+  assert.match(generate, /durationPolicy.*omit.*durationSec for source_video.*confirm each quote individually/s);
   assert.match(plan, /without.*upload/i);
   assert.match(plan, /photo film.*which images.*movement/s);
   assert.match(plan, /creator-style ad.*opening action.*Never invent.*testimonial/s);
   assert.match(plan, /written storyboard.*visual board.*approval rules/s);
+  assert.match(files.get('skills/generate/references/reference-inputs.md')!.toString(),
+    /imageOnlyBudgetRole.*exclusive to budget estimates.*actual owned assets.*same original.*extensionOutput/s);
   assert.match(plan, /long video.*same finished length.*total duration/s);
   assert.doesNotMatch(openai.interface.defaultPrompt.join(' '), /coffee|subway|whale|vertical/i);
   assert.match(generate, /get_account_status.*before.*upload.*review_reference_rights/is);
@@ -136,14 +145,14 @@ test('directory builder produces a deterministic portable draft with review case
   assert.equal(readiness.targetCapabilitySwitches.MCP_OPENAI_DIRECTORY_CHARACTER_BUILDER_ENABLED, 'true');
   assert.doesNotMatch(files.get('skills/generate/SKILL.md')!.toString(), /burn-in is included/);
   assert.match(extended, /list_creator_tools.*prepare_creator_tool.*confirm_creator_tool/s);
-  assert.equal(readiness.genericSourcePackage.version, '0.3.9');
+  assert.equal(readiness.genericSourcePackage.version, '0.3.10');
   assert.equal(readiness.genericSourcePackage.publicationStatus, 'not-attested-by-local-builder');
   assert.equal('releasedPackage' in readiness, false);
   assert.equal(readiness.projectEligibility.residency, 'global');
   assert.equal(readiness.projectEligibility.verified, false);
   const generic = spawnSync(process.execPath, [resolve(root, 'scripts/build-maxvideoai-plugin-release.mjs'), '--out', join(temporary, 'generic')], { cwd: root, encoding: 'utf8' });
   assert.equal(generic.status, 0, generic.stderr);
-  assert.deepEqual(readFileSync(join(first, 'maxvideoai-plugin-0.3.9.zip')), readFileSync(join(temporary, 'generic', 'maxvideoai-plugin-0.3.9.zip')));
+  assert.deepEqual(readFileSync(join(first, 'maxvideoai-plugin-0.3.10.zip')), readFileSync(join(temporary, 'generic', 'maxvideoai-plugin-0.3.10.zip')));
   const original = readFileSync(archive);
   assert.notEqual(build(first).status, 0, 'never replace an existing archive, even in a builder-owned folder');
   assert.deepEqual(readFileSync(archive), original);

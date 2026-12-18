@@ -61,3 +61,45 @@ test('conversation eval corpus covers imperfect multilingual user journeys witho
   assert.ok(cases.some((entry) => entry.checks.includes('labels_missing_asset_price_as_estimate')));
   assert.ok(cases.some((entry) => entry.checks.includes('treats_expires_at_as_utc')));
 });
+
+type Journey = {
+  id: string;
+  type: 'direct' | 'indirect' | 'followup' | 'negative';
+  fixture: 'ordinary' | 'zero_balance_no_trial' | 'rights_unset' | 'oauth_reconnect';
+  fr: string[];
+  en: string[];
+  tools: string[];
+  checks: string[];
+};
+
+const journeys = JSON.parse(readFileSync('plugins/maxvideoai/evals/fr-en-journeys.json', 'utf8')) as Journey[];
+
+test('paired French and English host scenarios are actionable and stop before any writes', () => {
+  const reads = new Set([
+    'recommend_models', 'get_model_details', 'calculate_project_budget',
+    'get_account_status', 'review_reference_rights', 'list_recent_generations',
+  ]);
+  assert.equal(new Set(journeys.map(({ id }) => id)).size, journeys.length);
+  assert.deepEqual(new Set(journeys.map(({ type }) => type)), new Set(['direct', 'indirect', 'followup', 'negative']));
+  assert.deepEqual(new Set(journeys.map(({ fixture }) => fixture)),
+    new Set(['ordinary', 'zero_balance_no_trial', 'rights_unset', 'oauth_reconnect']));
+  for (const { id, type, fr, en, tools, checks } of journeys) {
+    assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.equal(fr.length, en.length, id);
+    assert.equal(fr.length, type === 'followup' ? 2 : 1, id);
+    assert.ok([...fr, ...en].every(turn => turn.trim().length > 15), id);
+    assert.ok(fr.every((turn, index) => turn !== en[index]), id);
+    assert.equal(new Set(tools).size, tools.length, id);
+    assert.ok(tools.every(tool => reads.has(tool)), id);
+    if (type === 'negative') assert.deepEqual(tools, [], id);
+    assert.ok(checks.length >= 2 && checks.every(check => check.trim().length > 10), id);
+  }
+  for (const id of ['new-premise', 'language-and-dialogue', 'photo-story', 'two-guides',
+    'change-not-continue', 'preferred-magi', 'continuation', 'match-two-takes', 'requested-subject']) {
+    assert.ok(journeys.some(journey => journey.id === id), id);
+  }
+  assert.deepEqual(journeys.find(({ id }) => id === 'still-budget')?.tools,
+    ['get_model_details', 'calculate_project_budget']);
+  assert.deepEqual(journeys.find(({ id }) => id === 'zero-render')?.tools, ['get_account_status']);
+  assert.deepEqual(journeys.find(({ id }) => id === 'rights-declined')?.tools, ['review_reference_rights']);
+});

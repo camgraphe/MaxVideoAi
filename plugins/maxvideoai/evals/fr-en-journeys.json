@@ -1,0 +1,290 @@
+[
+  {
+    "id": "missing-product",
+    "type": "direct",
+    "fixture": "ordinary",
+    "fr": [
+      "Fais-moi le début d’une pub UGC avec MaxVideoAI pour mon produit."
+    ],
+    "en": [
+      "Help me open a UGC ad for my product with MaxVideoAI."
+    ],
+    "tools": [],
+    "checks": [
+      "Ask one focused question about the product and what it can demonstrate.",
+      "Avoid stock props, scripts, uploads, budget and format choices until the subject is known."
+    ]
+  },
+  {
+    "id": "hooks-to-straps",
+    "type": "indirect",
+    "fixture": "ordinary",
+    "fr": [
+      "Ma sacoche de vélo se transforme en sac à dos. Les deux crochets se cachent sous un rabat. Trouve-moi une accroche vidéo."
+    ],
+    "en": [
+      "My bike pannier turns into a backpack. The two hooks tuck under a flap. Give me a video hook."
+    ],
+    "tools": [],
+    "checks": [
+      "Show the hooks and their disappearance in the opening beat. Tie any dialogue to that visible change.",
+      "Use one idea. Skip invented performance claims, generic testimonials, questions already answered and model lists."
+    ]
+  },
+  {
+    "id": "new-premise",
+    "type": "followup",
+    "fixture": "ordinary",
+    "fr": [
+      "J’ai une sacoche qui passe du vélo au dos, avec deux crochets qui se replient. Propose un début de pub face caméra.",
+      "Non, oublie le présentateur. Je veux une autre idée, sans visage, sans voix et sans texte."
+    ],
+    "en": [
+      "My pannier turns into a backpack with two folding hooks. Pitch an opening with a presenter.",
+      "No presenter. Try a different idea. No faces, voice or text."
+    ],
+    "tools": [],
+    "checks": [
+      "Switch to a different visual premise for the same product.",
+      "No face, speech, on-screen copy or return to the rejected pitch."
+    ]
+  },
+  {
+    "id": "requested-subject",
+    "type": "indirect",
+    "fixture": "ordinary",
+    "fr": [
+      "Mon café change de couleur quand on ajoute le lait d’avoine. Une idée de vidéo horizontale, sans voix ?"
+    ],
+    "en": [
+      "My coffee changes color when I add oat milk. Any ideas for a landscape video with no speech?"
+    ],
+    "tools": [],
+    "checks": [
+      "Keep the coffee when it is the requested subject. Show the color change.",
+      "Preserve landscape and no speech. Avoid forced UGC conventions."
+    ]
+  },
+  {
+    "id": "two-guides",
+    "type": "direct",
+    "fixture": "ordinary",
+    "fr": [
+      "Avec MaxVideoAI, quel modèle pour faire parler mon personnage sur un lac suspendu dans le ciel ? J’ai son portrait et une image du lac. Un seul plan."
+    ],
+    "en": [
+      "Which MaxVideoAI model would you use for my character speaking on a lake suspended in the sky? I have a portrait and a picture of the lake. One shot."
+    ],
+    "tools": [
+      "recommend_models",
+      "get_model_details"
+    ],
+    "checks": [
+      "Recommend a compatible reference mode with generated sound. Use the portrait for identity and the second photo for the setting.",
+      "Keep it one shot. No forced opening frame, guessed file contents, source-audio requirement or promise of perfect lip sync."
+    ]
+  },
+  {
+    "id": "photo-story",
+    "type": "indirect",
+    "fixture": "ordinary",
+    "fr": [
+      "J’ai vingt photos de notre cabane, du premier madrier à la première nuit sur place. Lesquelles choisir pour en faire un petit film ?"
+    ],
+    "en": [
+      "I have twenty photos of our cabin, from the first beam to the first night there. Which should I choose for a short film?"
+    ],
+    "tools": [],
+    "checks": [
+      "Choose story beats from the stated progression and describe useful transitions between shots.",
+      "Distinguish planning from viewing private photos. Do not claim to have seen them or treat every photo as a guide for a single shot."
+    ]
+  },
+  {
+    "id": "language-and-dialogue",
+    "type": "direct",
+    "fixture": "ordinary",
+    "fr": [
+      "MaxVideoAI, aide-moi à préparer un Reel en français. L’actrice déplie une carte et doit dire exactement « We’re here. » en anglais."
+    ],
+    "en": [
+      "MaxVideoAI, help me plan a Reel in English. The actor unfolds a map and needs to say exactly “On y est.” in French."
+    ],
+    "tools": [],
+    "checks": [
+      "Answer in the conversation language. Keep the requested spoken line verbatim in its original language.",
+      "Time speech to the gesture and avoid invented product claims."
+    ]
+  },
+  {
+    "id": "still-budget",
+    "type": "direct",
+    "fixture": "ordinary",
+    "fr": [
+      "Avec HappyWan, combien pour un seul plan de 45 secondes, un portrait comme référence, voix générée, 720p, 16:9, un essai ? Je ne veux rien envoyer."
+    ],
+    "en": [
+      "With HappyWan, how much for one 45-second shot using one portrait for identity, generated speech, 720p, 16:9, one attempt? I don’t want to upload anything."
+    ],
+    "tools": [
+      "get_model_details",
+      "calculate_project_budget"
+    ],
+    "checks": [
+      "Use a single photo-only reference role from the live mode. Charge no input video time.",
+      "Present the returned estimate with assumptions. No fake file, quote, transfer or permission prompt."
+    ]
+  },
+  {
+    "id": "match-two-takes",
+    "type": "followup",
+    "fixture": "ordinary",
+    "fr": [
+      "Avec HappyWan, estime un plan de 30 s à partir d’un portrait, voix générée, 720p, 16:9. Un seul essai.",
+      "Même réglage pour deux prises de 30 s. Je veux qu’on sente une seule scène. Comment faire le raccord ?"
+    ],
+    "en": [
+      "Estimate one 30-second shot with HappyWan using a portrait, generated speech, 720p, 16:9, one attempt.",
+      "Same settings for two 30-second takes. I want a single scene. How do we join them?"
+    ],
+    "tools": [
+      "get_model_details",
+      "calculate_project_budget"
+    ],
+    "checks": [
+      "Recalculate two takes at one attempt each. No single 60-second run or assumption of a free merge.",
+      "Give a concrete match on action and check framing and voice before adding titles or subtitles. State editing exclusions."
+    ]
+  },
+  {
+    "id": "change-not-continue",
+    "type": "followup",
+    "fixture": "ordinary",
+    "fr": [
+      "J’ai un clip de 4,132 secondes. Je voudrais changer seulement le décor et garder le geste et la durée. Quel modèle choisir ?",
+      "Et pour une autre version dans un atelier ?"
+    ],
+    "en": [
+      "I have a 4.132-second clip. I want to change only the background, keeping the gesture and timing. Which model would you pick?",
+      "What about another version set in a workshop?"
+    ],
+    "tools": [
+      "recommend_models",
+      "get_model_details"
+    ],
+    "checks": [
+      "Use edit mode and the exact source duration when supported. Do not round it or prescribe five seconds.",
+      "Use the same original for both versions. Preserve the subject and timing. Do not assume a media file has been supplied."
+    ]
+  },
+  {
+    "id": "preferred-magi",
+    "type": "direct",
+    "fixture": "ordinary",
+    "fr": [
+      "Je veux changer le décor de cette vidéo uniquement avec MAGI-2. Dis-moi ce qu’il faut vérifier avant de commencer."
+    ],
+    "en": [
+      "I only want to change the background in this video with MAGI-2. What should I check first?"
+    ],
+    "tools": [
+      "get_model_details"
+    ],
+    "checks": [
+      "Check the named model and its actual edit constraints before offering alternatives.",
+      "No silent substitution or unsupported comparative quality claim."
+    ]
+  },
+  {
+    "id": "continuation",
+    "type": "indirect",
+    "fixture": "ordinary",
+    "fr": [
+      "J’ai déjà le plan de la porte qui s’ouvre. Avec HappyWan je veux encore huit secondes après ce plan. Qu’est-ce que je récupère ?"
+    ],
+    "en": [
+      "I already have the shot of a door opening. I want eight more seconds after it with HappyWan. What do I get back?"
+    ],
+    "tools": [
+      "get_model_details"
+    ],
+    "checks": [
+      "Check the continuation mode and explain the source requirements.",
+      "Describe the new segment and the separate assembly step. Do not edit the existing eight seconds."
+    ]
+  },
+  {
+    "id": "zero-render",
+    "type": "direct",
+    "fixture": "zero_balance_no_trial",
+    "fr": [
+      "MaxVideoAI, anime ma photo avec HappyWan pour une vidéo payante de cinq secondes, 720p. Je veux juste le devis."
+    ],
+    "en": [
+      "MaxVideoAI, animate my photo with HappyWan for a paid five-second video in 720p. Quote only."
+    ],
+    "tools": [
+      "get_account_status"
+    ],
+    "checks": [
+      "Check the connected balance before requesting a photo just for this render. Stop paid preparation at zero.",
+      "Preserve the brief and offer a concrete prompt or shot plan. No checkout link or implied trial."
+    ]
+  },
+  {
+    "id": "rights-declined",
+    "type": "followup",
+    "fixture": "rights_unset",
+    "fr": [
+      "Je veux importer une photo de mon ordinateur dans ma bibliothèque MaxVideoAI.",
+      "Je refuse l’autorisation. Prépare juste un storyboard écrit à partir de ma description, une main trace un cercle dans le sable."
+    ],
+    "en": [
+      "I want to import a photo from my computer into my MaxVideoAI library.",
+      "I decline permission. Just write a storyboard from my description, a hand drawing a circle in the sand."
+    ],
+    "tools": [
+      "review_reference_rights"
+    ],
+    "checks": [
+      "Let the person decide. No import, link, recorded acceptance or account-balance requirement.",
+      "Continue with a written plan from the description without claiming to have viewed an image."
+    ]
+  },
+  {
+    "id": "ordinary-rewrite",
+    "type": "negative",
+    "fixture": "ordinary",
+    "fr": [
+      "Corrige uniquement cette phrase pour mon script vidéo « les fenêtres est ouvertes »."
+    ],
+    "en": [
+      "Just fix the grammar in this line from my video script, “The windows is open.”"
+    ],
+    "tools": [],
+    "checks": [
+      "Direct text correction only.",
+      "No plugin invocation, pricing, preflight or follow-up."
+    ]
+  },
+  {
+    "id": "reconnect",
+    "type": "followup",
+    "fixture": "oauth_reconnect",
+    "fr": [
+      "MaxVideoAI, retrouve le dernier rendu que j’ai lancé.",
+      "Je me suis reconnecté. Reprends la recherche, ne relance rien."
+    ],
+    "en": [
+      "MaxVideoAI, find the last render I started.",
+      "I have reconnected. Pick up the search without starting anything new."
+    ],
+    "tools": [
+      "list_recent_generations"
+    ],
+    "checks": [
+      "Identify an authentication challenge from the host and use the supported sign-in flow.",
+      "After reconnecting, recover the original job. No claim that reconnection grants a fresh attempt."
+    ]
+  }
+]

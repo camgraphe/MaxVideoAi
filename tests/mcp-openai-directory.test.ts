@@ -2,10 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { listFalEngines } from '../frontend/src/config/falEngines';
+import { getAgentModelDetails } from '../frontend/src/server/agent-api/model-details';
+import { recommendAgentModels } from '../frontend/src/server/agent-api/model-recommendations';
+import { listPublicAgentGenerationEngines } from '../frontend/src/server/agent-api/model-catalog';
+import { calculateAgentProjectBudget } from '../frontend/src/server/agent-api/project-budget';
 import { AgentApiError } from '../frontend/src/server/agent-api/errors';
 import type { AgentAccountStatus, AgentModelDetails } from '../frontend/src/server/agent-api/types';
 import { createMaxVideoAiMcpServer, type MaxVideoAiMcpServices } from '../frontend/src/server/mcp/server';
-import { handleMcpHttpRequest } from '../frontend/src/server/mcp/http-handler';
+import { auditableMcpToolName, handleMcpHttpRequest } from '../frontend/src/server/mcp/http-handler';
 
 const principal = { userId: 'owner-user', clientId: 'private-oauth-client', emailVerified: true, authMethod: 'oauth' as const };
 const quoteId = '11111111-1111-4111-8111-111111111111';
@@ -139,6 +144,12 @@ test('the full directory exposes 48 tools with explicit effects and bounded inst
     const {tools} = await c.client.listTools();
     const instructions = c.client.getInstructions() ?? '';
     assert.equal(tools.length, 48);
+    assert.deepEqual(tools.filter(tool => auditableMcpToolName({params:{name:tool.name}}) !== tool.name)
+      .map(tool => tool.name), [], 'Every registered directory tool must be covered by the audit allowlist');
+    assert.equal(auditableMcpToolName({params:{name:'unregistered_sensitive_text'}}), null);
+    assert.match(instructions, /Never replace a named model without approval/);
+    assert.match(Buffer.from(instructions).subarray(0,1000).toString(), /get_account_status before.*render/i);
+    assert.match(Buffer.from(instructions).subarray(0,1000).toString(), /review_reference_rights before.*import/i);
     assert.ok(Buffer.byteLength(instructions) <= 2000);
     assert.match(Buffer.from(instructions).subarray(0,1000).toString(), /exact quote.*explicit user approval.*One paid attempt/);
     assert.ok(!tools.some(tool => tool.name === 'create_topup_link'));
@@ -190,6 +201,78 @@ test('only the directory offers planning at zero with the returned trial state a
         assert.equal(String(value.renderGuidance).includes('preset'), available);
       } finally { await c.close(); }
     }
+  }
+});
+
+test('both MCP profiles carry a spoken portrait from live model facts to a photo-only estimate without uploads', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-18T02:00:00Z') });
+  const catalog = {
+    listEngines: async () => listFalEngines().filter(entry => entry.category === 'video').map(entry => entry.engine),
+    surfaceByEngineId: () => 'video' as const,
+  };
+  const engines = await listPublicAgentGenerationEngines(catalog);
+  for (const profile of ['direct', 'openai-directory'] as const) {
+    let prices = 0;
+    const c = await connected(profile, {}, {
+      getAccountStatus: async () => { throw new Error('Planning does not require the wallet'); },
+      recommendModels: input => recommendAgentModels(input, catalog),
+      getModelDetails: id => getAgentModelDetails(id, catalog),
+      calculateProjectBudget: (input, owner) => calculateAgentProjectBudget(input, owner, {
+        listPublicEngines: async () => engines,
+        computeCatalogRevision: () => 'mcp-catalog-v2:fixture',
+        getMembershipStatus: async () => ({ pricing: {
+          tier: 'member', source: 'app_receipts_rolling_30d', spent30Cents: 0, thresholdCents: 0, discountPercent: 0,
+        } }),
+        priceGeneration: async (request, membershipTier) => {
+          prices++;
+          assert.equal(request.references.length, 2);
+          assert.equal(request.settings.audio, true);
+          const pricingSnapshot = { totalCents: 417, currency: 'EUR', membershipTier };
+          return { priceCents: pricingSnapshot.totalCents, currency: pricingSnapshot.currency, membershipTier, pricingSnapshot };
+        },
+      }),
+    });
+    try {
+      const tools = (await c.client.listTools()).tools;
+      const budget = tools.find(tool => tool.name === 'calculate_project_budget')!;
+      assert.match(budget.description!, /imageOnlyBudgetRole/);
+      assert.match(JSON.stringify(budget.inputSchema), /reference_image/);
+      assert.equal(budget.annotations?.readOnlyHint, true);
+      const recommend = async (input: Record<string, unknown>) => {
+        const result = payload(await c.client.callTool({ name: 'recommend_models', arguments: { surface: 'video', ...input } }));
+        return (result.recommendations as Array<{ model: { id: string } }>)[0]?.model.id;
+      };
+      assert.equal(await recommend({ mode: 'v2v', useCase: 'source_edit' }), 'happywan');
+      const id = await recommend({ mode: 'ref2v', audio: true, referenceImages: true, useCase: 'character_scene' });
+      assert.equal(id, 'happywan');
+      const facts = payload(await c.client.callTool({ name: 'get_model_details', arguments: { id } })) as unknown as AgentModelDetails;
+      const role = facts.modes.find(mode => mode.mode === 'ref2v')?.imageOnlyBudgetRole;
+      assert.equal(role, 'reference_image');
+      assert.ok(facts.modes.every(mode => mode.mode === 'ref2v' || !mode.imageOnlyBudgetRole));
+      const calc = async (referenceRoles: string[], purpose: string) => c.client.callTool({
+        name: 'calculate_project_budget',
+        arguments: { proposals: [{ name: purpose, lines: [{
+          purpose, engineId: id, mode: 'ref2v', referenceRoles, clipCount: 2, attemptsPerClip: 1,
+          settings: { resolution: '720p', aspectRatio: '16:9', durationSec: 30, audio: true },
+        }] }] },
+      });
+      for (const purpose of ['Garder le visage et changer le décor', 'Keep the speaker and change the setting']) {
+        const result = await calc([role, role], purpose);
+        assert.equal(result.isError, undefined);
+        const estimate = payload(result);
+        assert.equal(estimate.quoteRequired, true);
+        const [proposal] = estimate.proposals as Array<{ name: string; total: unknown; intendedOutputDurationSec: number; lines: Array<{ referenceAssumption: string }> }>;
+        assert.equal(proposal.name, purpose);
+        assert.equal(proposal.lines[0].referenceAssumption, 'images_only');
+        assert.equal(proposal.intendedOutputDurationSec, 60);
+        assert.deepEqual(proposal.total, { amountCents: 834, currency: 'EUR' });
+        assert.doesNotMatch(JSON.stringify(estimate), /quoteId|assetId|project-pricing|PRIVATE/);
+      }
+      const ambiguous = await calc(['reference'], 'Unknown media');
+      assert.equal(ambiguous.isError, true);
+      assert.match(JSON.stringify(payload(ambiguous)), /REFERENCE_REQUIRED/);
+      assert.equal(prices, 2);
+    } finally { await c.close(); }
   }
 });
 
@@ -314,6 +397,23 @@ test('one deployment serves distinct inventories by exact host, including direct
       assert.equal(direct.status, 200);
       assert.ok((await httpPayload(direct)).result.tools.some((tool: { name: string }) => tool.name === 'create_topup_link'));
     }
+  });
+});
+
+test('the directory audits permission calls without recording the card challenge or accepting unknown names', async () => {
+  await withDirectoryChannel(async () => {
+    const events: unknown[] = [];
+    const deps = { ...channelDeps(), recordEvent: async (event: unknown) => { events.push(event); return true; } };
+    for (const name of ['record_reference_choice', 'unregistered_sensitive_text']) {
+      const response = await handleMcpHttpRequest(channelRequest('openai-mcp.maxvideoai.com', 'tools/call', {
+        name, arguments: { challenge:'never-log-this', accepted:false },
+      }), deps);
+      assert.equal((await httpPayload(response)).result.isError, true);
+    }
+    assert.deepEqual(events, [{
+      eventType:'tool_call', userId:principal.userId, oauthClientId:principal.clientId,
+      tool:'record_reference_choice', outcome:'failure', errorCode:'PARAMETER_INVALID', surface:null, engineId:null,
+    }]);
   });
 });
 

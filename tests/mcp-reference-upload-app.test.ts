@@ -169,6 +169,26 @@ test('private importer follows the browser language and prefers the host languag
   assert.match(document.getElementById('summary')?.textContent ?? '', /biblioteca/);
 });
 
+test('private importer honors English host context over a French browser', async t => {
+  const { buildReferenceUploadAppHtml } = await import('../frontend/src/server/mcp/reference-upload-app');
+  const dom = new JSDOM(buildReferenceUploadAppHtml(), {
+    runScripts: 'dangerously',
+    beforeParse(window) {
+      Object.defineProperty(window.navigator, 'language', { value: 'fr-FR' });
+    },
+  });
+  t.after(() => dom.window.close());
+  dom.window.dispatchEvent(new dom.window.MessageEvent('message', {
+    source: dom.window, data: { jsonrpc:'2.0', id:1, result:{ hostContext:{ locale:'en-GB' } } },
+  }));
+  await new Promise(resolve => setImmediate(resolve));
+  const { document } = dom.window;
+  assert.equal(document.documentElement.lang, 'en');
+  assert.equal(document.getElementById('selection')?.textContent, 'Choose files');
+  assert.equal(document.getElementById('upload')?.textContent, 'Add to MaxVideoAI');
+  assert.match(document.getElementById('summary')?.textContent ?? '', /library/);
+});
+
 test('reference handoff requests a fresh capability when retrying a failed later file', async () => {
   const { buildReferenceUploadAppHtml } = await import('../frontend/src/server/mcp/reference-upload-app');
   const html = buildReferenceUploadAppHtml();

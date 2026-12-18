@@ -71,6 +71,7 @@ export function registerRecommendModelsTool(
         'Use this when the user is undecided or asks for advice on which AI video/image model fits a creative goal.',
         'Present the best-fit available executable model first, then strong alternatives from distinct model families when useful.',
         'Validate the selected mode with get_model_details.',
+        'For a speaking character guided by photos, consider ref2v with referenceImages and generated audio. Use v2v for a change to an existing clip, extend for new action after it. Keep native dialogue separate from an audio reference.',
         'Nullable constraints must be null or omitted when unstated, never placeholders.',
         'Ask only for missing choices that change the result or budget.',
         'Clarify whether quality means story coherence, multi-shot continuity, reference/character fidelity, motion, audio or delivery resolution; never rank creative quality by resolution alone.',

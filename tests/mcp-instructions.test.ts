@@ -29,6 +29,7 @@ test('every capability combination fits the host instruction window without trun
       assert.ok(Buffer.byteLength(instructions,'utf8')<=2000,
         `capabilities ${mask}, directory ${directory}: ${Buffer.byteLength(instructions,'utf8')} bytes exceeds the 2000-byte host budget`);
       assert.equal(instructions.includes('get_account_status before'), directory && options.paidGeneration);
+      assert.equal(instructions.includes('review_reference_rights before'), directory && options.referenceUploads);
     }
   }
 });

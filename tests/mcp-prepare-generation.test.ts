@@ -309,6 +309,37 @@ async function expectAgentError(
   });
 }
 
+test('an inherited source edit and a misnumbered guide explain the repair before pricing', async () => {
+  const { deps, captures } = baseDependencies({
+    listPublicEngines: async () => [registryCapability('happywan')],
+    requireReferenceRights: async () => {},
+    resolveGenerationReferences: async () => { throw new Error('Invalid settings must stop before media access'); },
+  });
+  const request = {
+    surface: 'video' as const, mode: 'v2v' as const, engineId: 'happywan', prompt: 'PRIVATE_LINE',
+    settings: { resolution: '720p' },
+    references: [{ kind: 'asset' as const, assetId: 'private-original', role: 'source' as const }],
+  };
+  const badGuide = { kind: 'asset' as const, role: 'reference' as const, assetId: 'private-photo', slot: 1 };
+  for (const [invalid, field, guidance] of [
+    [{ ...request, settings: { ...request.settings, durationSec: 39 } }, 'settings.durationSec', /source video.*omit.*durationSec/i],
+    [{ ...request, references: [...request.references, badGuide] }, 'references.slot', /zero.*source/i],
+    [{ ...request, references: [...request.references, ...request.references] }, 'references', /roles/i],
+  ] as const) {
+    await assert.rejects(prepareGeneration(invalid, principal, deps), error => {
+      assert.ok(error instanceof AgentApiError);
+      assert.equal(error.code, 'PARAMETER_INVALID');
+      assert.equal(error.nextAction?.field, field);
+      assert.equal(error.retryable, false);
+      assert.match(error.message, guidance);
+      assert.doesNotMatch(JSON.stringify(error) + error.message, /PRIVATE_LINE|private-original|private-photo/);
+      return true;
+    });
+  }
+  assert.equal(captures.priced.length, 0);
+  assert.equal(captures.inserted.length, 0);
+});
+
 test('the published preparation tool resumes an imported Seedance starting image with a zero slot', async t => {
   const frame = {kind: 'asset' as const, assetId: 'owned-first-image', role: 'first_frame' as const};
   const { deps, captures } = baseDependencies({

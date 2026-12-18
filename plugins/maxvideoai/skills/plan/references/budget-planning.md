@@ -24,6 +24,19 @@ the returned list is non-empty and omit it when the list is empty. Send an audio
 choice only for an optional audio policy. Derive reference kinds, roles, counts,
 and duration limits from that exact mode; never copy limits between modes.
 
+For a scene built around a speaker, use `recommend_models` only when the model
+choice is open. If a portrait guides identity and generated sound is requested,
+use `ref2v` with reference images and audio. For an edit of an existing clip
+use `v2v` and check `durationPolicy`. A change to a shot and a continuation
+are different requests. Read `extensionOutput` before counting any seconds.
+
+Use `referenceRoles` for supported scenarios. For photo-only reference shots,
+repeat the live `imageOnlyBudgetRole` once per photo. State the assumed number
+of photos, native sound setting, clip length and attempts. If that field is
+absent or any source is a video, follow the returned media requirements.
+For multiple takes, count overlaps once in the finished length and include
+all generated footage in the budget. List editing, voice and titles separately.
+
 Present base production and creative-attempt allowance separately. The returned
 `pricingScope` belongs to the connected environment, so do not compare a staging
 estimate to a production UI price as though they shared a live pricing catalog.

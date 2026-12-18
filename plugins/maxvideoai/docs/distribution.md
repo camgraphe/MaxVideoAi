@@ -12,6 +12,15 @@ MaxVideoAI's distributable MCP metadata names the protocol-generic endpoint
 directory distribution so that an installation path is never mistaken for a
 platform approval or a directory record.
 
+## Local candidates — 2026-12-18 UTC
+
+The generic package 0.3.10 and ChatGPT directory package 0.3.31 are separate
+local candidates. Keep the public installation pin and the registry record
+on their observed versions. Both skills read the connected server's mode facts
+before proposing a photo-only estimate. If the field is absent, give the plan
+and describe what is needed for an estimate. See the bilingual scenarios in
+`evals/` for testing before release.
+
 ## Published release — 2026-12-07 UTC
 
 Plugin **0.3.9** is published through protected run

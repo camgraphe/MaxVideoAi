@@ -203,10 +203,13 @@ export async function recommendAgentModels(
   const workflowMode = hasCostIntent ? undefined : input.mode;
   const preferDefaultVideoModels = !hasCostIntent && !input.useCase && priorities.length === 0 &&
     input.mode !== 'v2v' && candidates.every(({ model }) => model.surface === 'video');
-  // Use the workspace order for open briefs only, after runtime, mode and hard filters.
+  // A portrait with spoken action is a specific reviewed fit. Resolve close matches
+  // with the current creation order, after task fit and explicit priorities.
+  const spokenPortrait = input.mode === 'ref2v' && input.referenceImages === true && input.audio === true
+    && (input.useCase === 'character_scene' || input.useCase === 'social_video' || input.useCase === 'product_video');
   // Never infer a price from a category or use a creation order to rank edits.
   const openMode = input.mode ?? (input.surface === 'image' ? 't2i' : input.surface === 'video' ? 't2v' : undefined);
-  const preferred = !hasCostIntent && !input.useCase && !priorities.length && openMode && openMode !== 'v2v'
+  const preferred = !hasCostIntent && (spokenPortrait || (!input.useCase && !priorities.length)) && openMode && openMode !== 'v2v'
     ? currentWorkspaceOrder(new Set(candidates.filter(({ model }) => model.modes.includes(openMode)).map(({ model }) => model.id)), openMode)
     : [];
   const workspaceOrder = new Map(preferred.map((id, index) => [id, index]));
@@ -226,10 +229,11 @@ export async function recommendAgentModels(
       Number(preferredModelIds.has(b.candidate.model.id)) - Number(preferredModelIds.has(a.candidate.model.id)) ||
       b.score - a.score ||
       a.workflowRank - b.workflowRank ||
-      a.workspaceRank - b.workspaceRank ||
-      a.defaultVideoRank - b.defaultVideoRank ||
       Number(b.useCaseMatch) - Number(a.useCaseMatch) ||
+      (spokenPortrait ? 0 : a.workspaceRank - b.workspaceRank) ||
+      a.defaultVideoRank - b.defaultVideoRank ||
       editorialPreference(b.editorial) - editorialPreference(a.editorial) ||
+      (spokenPortrait ? a.workspaceRank - b.workspaceRank : 0) ||
       reviewedFitDiscoveryRank(a.candidate, input) - reviewedFitDiscoveryRank(b.candidate, input) ||
       a.candidate.model.id.localeCompare(b.candidate.model.id)
     );

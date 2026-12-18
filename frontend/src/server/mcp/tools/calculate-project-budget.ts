@@ -4,6 +4,7 @@ import { calculateProjectBudgetOutputSchema } from '@/server/mcp/output-schemas/
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import * as z from 'zod/v4';
 
+import { PROJECT_REFERENCE_ROLES } from '@/server/agent-api/project-budget-references';
 import { AgentApiError } from '@/server/agent-api/errors';
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import { CANONICAL_VIDEO_GENERATION_MODES } from '@/server/agent-api/generation-types';
@@ -12,8 +13,8 @@ import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { omitNullishToolInput } from '@/server/mcp/optional-tool-input';
 import { runAgentTool } from '@/server/mcp/tool-result';
 
-const referenceRole = z.enum(['source', 'first_frame', 'last_frame', 'reference']).describe(
-  'How this declared reference will be used for the video line.',
+const referenceRole = z.enum(PROJECT_REFERENCE_ROLES).describe(
+  'For a still-image-only ref2v estimate, repeat the selected mode’s imageOnlyBudgetRole once per photo when offered. Never mix reference_image with other roles or use it for generation.',
 );
 
 const settingsSchema = z.object({
@@ -106,7 +107,7 @@ export function registerCalculateProjectBudgetTool(
           'For one supported image-to-video shot, declare referenceRoles (for example first_frame) before any upload. Use clipCount=1 and attemptsPerClip=1 for one attempt. Media-dependent pricing can still require the real file. Never invent file IDs.',
         ] : []),
         'The host owns the creative plan and names each proposal; give mixed-model shots a factual rationale.',
-        'Validate each selected mode with get_model_details.',
+        'Validate each selected mode with get_model_details. For ref2v using only photos, use its imageOnlyBudgetRole once per photo when offered. Generated audio is not an input file. Never assume a video duration.',
         'Compare proposals using the same output and attempts assumptions before calling an alternative cheaper or lower-cost.',
         'Separate base production from creative-attempt allowance: creative attempts are billable scenarios; technical failures follow the returned job and refund state.',
         'Estimates do not reserve a price or authorize generation.',

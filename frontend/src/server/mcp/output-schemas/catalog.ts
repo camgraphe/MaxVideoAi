@@ -42,6 +42,7 @@ const modeDetails = z.object({
     default: z.union([z.string(), z.number(), z.boolean(), z.null()]),
   }).passthrough()),
   references: z.array(reference),
+  imageOnlyBudgetRole: z.literal('reference_image').optional(),
   referenceRequirement: z.object({ min: z.number(), alternatives: z.array(z.union([
     z.object({ type: mediaKind, roles: z.array(referenceRole) }).passthrough(),
     z.object({ setting: z.string() }).passthrough(),

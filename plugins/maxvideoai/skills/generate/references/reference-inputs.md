@@ -25,6 +25,17 @@ from a familiar mode name.
 - `retake` replaces a selected part of a verified source clip.
 - `reframe` changes the canvas of a verified source clip.
 
+A portrait guide can keep a speaker recognizable across settings. Keep the
+reference order and identify which image guides the subject and which guides
+the location. `imageOnlyBudgetRole` is exclusive to budget estimates. For
+generation always use actual owned assets and the selected mode's live roles.
+
+For edits, honor `durationPolicy`. When the source dictates timing or framing,
+omit unsupported overrides. For competing looks select the same original each
+time. For an intentional continuation check `extensionOutput`. A separate
+continuation needs assembly with the preceding clip. A new generation, a
+saved timeline and an exported movie each require their own live result.
+
 For GPT Image edits, use only the returned image roles such as `source`,
 `reference`, or `mask`. When the live resolution is `custom`, send both image
 dimensions. For `auto`, use a private owned reference so dimensions can be

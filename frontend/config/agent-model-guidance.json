@@ -1,11 +1,19 @@
 [
   {
     "engineId": "happywan",
-    "strengths": ["Text, frame-guided and reference-led video, source edits and continuation."],
-    "bestFor": ["reference_guided","source_edit","product_video"],
-    "considerations": ["Describe the action between anchors. In an edit, separate what changes from the source elements that must stay fixed."],
+    "strengths": [
+      "Text, frame-guided and reference-led video, source edits and continuation.",
+      "A presenter can speak to camera while demonstrating a product or moving through a setting supplied as a separate image."
+    ],
+    "bestFor": ["reference_guided", "source_edit", "product_video", "character_scene", "social_video"],
+    "considerations": [
+      "Use a portrait to guide identity and a separate image for the setting. Use an opening frame only when that exact composition should start the shot.",
+      "For a spoken demonstration, time a line to one visible gesture. Let a small camera move follow it, then return to eye contact. Review speech and lip sync before adding titles.",
+      "To join takes, match the outgoing gesture and framing to the next opening. Check the voice across the cut.",
+      "For alternate edits, start from the same original clip. Name the change and specify what to preserve, such as the face, action and timing."
+    ],
     "evidenceUrls": ["https://maxvideoai.com/models/happywan"],
-    "reviewedAt": "2026-12-14"
+    "reviewedAt": "2026-12-18"
   },
   {
     "engineId": "happywan-prime",

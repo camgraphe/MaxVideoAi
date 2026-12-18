@@ -32,7 +32,7 @@ export const compareGenerationPricesInputSchema = z
       .nullable()
       .default(null)
       .describe(
-        "Explicit constraints only. Include durationSec for video. Leave unspecified resolution/framing null for disclosed supported presets. Never relax a requested value to get more models.",
+        "Explicit constraints only. Use durationSec for requested output timing. Omit it for source_video timing and omit aspectRatio when the mode inherits framing. Leave unspecified resolution/framing null for disclosed supported presets. Never relax a requested value to get more models.",
       ),
     references: z
       .array(
@@ -53,7 +53,8 @@ export const compareGenerationPricesInputSchema = z
       )
       .max(MAX_GENERATION_REFERENCES)
       .nullable()
-      .default(null),
+      .default(null)
+      .describe("Use owned assets. Omit slot for fixed frames. Ordered guides start at zero and exclude the source in v2v."),
     baselineModelId: z
       .string()
       .trim()

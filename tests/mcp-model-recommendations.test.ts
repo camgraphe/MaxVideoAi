@@ -534,6 +534,34 @@ test('current open MCP recommendations follow the reviewed workspace order, pres
   assert.equal(expired.recommendations[0].model.id,'alpha','Expired workspace and editorial reviews cannot boost a candidate');
 });
 
+test('presenter shots and changes to an existing clip keep the reviewed preference within the brief', async context => {
+  context.mock.timers.setTime(Date.parse('2026-12-18T02:00:00Z'));
+  const catalog = realRegistryDeps();
+  const ids = async (input: Parameters<typeof recommendAgentModels>[0]) =>
+    (await recommendAgentModels(input, catalog)).recommendations.map(({ model }) => model.id);
+  const portrait = { surface: 'video', mode: 'ref2v', referenceImages: true, audio: true } as const;
+  const modify = { surface: 'video', mode: 'v2v', useCase: 'source_edit' } as const;
+  for (const useCase of ['character_scene', 'social_video', 'product_video'] as const) {
+    assert.equal((await ids({ ...portrait, useCase }))[0], 'happywan', useCase);
+  }
+  assert.equal((await ids({ ...portrait, useCase: 'character_scene', maxDurationSec: 45 }))[0], 'happywan');
+  assert.equal((await ids(modify))[0], 'happywan');
+  assert.equal((await ids({ ...modify, audio: true }))[0], 'happywan');
+  assert.equal((await ids({ ...modify, preferredModelIds: ['wan-3'] }))[0], 'wan-3');
+  assert.equal((await ids({ ...modify, id: 'magi-2' }))[0], 'magi-2');
+  assert.equal((await ids({ ...portrait, useCase: 'character_scene', preferredModelIds: ['seedance-2-5'] }))[0], 'seedance-2-5');
+  assert.ok(!(await ids({ ...portrait, useCase: 'character_scene', excludedModelIds: ['happywan'] })).includes('happywan'));
+  assert.equal((await ids({ ...portrait, useCase: 'multi_shot' }))[0], 'seedance-2-5');
+  assert.ok(!(await ids({ ...modify, excludedModelIds: ['happywan'] })).includes('happywan'));
+  assert.ok(!(await ids({ ...portrait, useCase: 'character_scene', maxDurationSec: 46 })).includes('happywan'));
+  assert.ok(!(await ids({ ...modify, resolution: '4k' })).includes('happywan'));
+  assert.equal((await recommendAgentModels({ ...modify, priorities: ['lower_cost'] }, catalog)).nextAction, 'calculate_project_budget');
+  const details = await getAgentModelDetails('happywan', catalog);
+  assert.match(JSON.stringify(details.guidance), /portrait/i);
+  assert.match(JSON.stringify(details.guidance), /gesture/i);
+  assert.match(JSON.stringify(details.guidance), /original/i);
+});
+
 test('owner Modify preferences put compatible HappyWan ahead of Wan 3 while honoring an explicit choice', async context => {
   context.mock.timers.setTime(new Date('2026-12-08T12:00:00Z').getTime());
   const catalog = deps(['gemini-omni-flash', 'kling-o3-standard', 'kling-o3-pro', 'wan-3', 'wan-3-prime', 'luma-ray-3-2', 'happywan-prime', 'happywan']

@@ -34,16 +34,40 @@ The adapter never exposes a worker exception. Unknown errors stay internal.
 The 0.3.31 directory package opens with photo selection, a creator-style product
 ad and a three-minute project budget. Its planning skill offers a visual board
 after a written storyboard. Image generation retains its own quote and approval.
-The generic package and the directory OAuth binding are unchanged.
+The generic package candidate is 0.3.10. The directory OAuth binding is unchanged.
+Both planning skills answer in the user's language. For an opening, use one
+concrete action from the brief. If the product is unspecified, ask what it
+does. Distinguish several photos guiding a single performance from a sequence
+of shots. Retain a requested silence, framing, dialogue language or named model.
 
-Local SDK discovery measured 1,982 UTF-8 bytes with all 48 tools enabled.
-The 27-tool fixture measured 1,915 bytes. Image/video preparation measured
-1,908 bytes, Audio preparation 1,871, price comparison 1,896 and the largest
+The existing Modify review ranks HappyWan first for compatible open edits.
+Read `source_video` timing from the mode. Do not prescribe an integer length
+on a fractional source. Preserve conflicting user requirements for discussion.
+For an open speaking character, product or social clip with stills and
+generated audio in `ref2v`, apply the current workspace order to break ties
+after explicit preferences and task fit. The mode can expose
+`imageOnlyBudgetRole` for a photo-only estimate. See the mode coverage and
+pricing guides. Actual comparisons and generation still require owned inputs.
+A continuation returns a new segment. Pricing two takes does not assemble them.
+
+The audit allowlist covers all 48 tools. Use the first transfer and preparation
+measures in the admin guide to separate early checks from successful requests.
+A challenge, a link or a permission receipt alone does not establish a render.
+
+Local directory SDK discovery measured 1,959 UTF-8 bytes with all 48 tools
+enabled and 1,892 for the 27-tool fixture. Image/video preparation measured
+1,943 bytes, audio preparation 1,871, price comparison 1,896 and the largest
 descriptor 1,981. Tests exercise every instruction gate combination and require
-explicit effect annotations on all 48 tools. Direct policy fingerprint
-`642e45fc725c00467663fa83f4eb3aec6cfaf52d95c7472c22553e9cf41cf943`
-is unchanged. These are local results. Verify the deployed server, OpenAI
-scan, package approval, installed version and fresh host behavior separately.
+explicit effect annotations on all 48 tools.
+
+Reviewed the direct collector's planning skill, budget and reference guidance,
+recommendation description, budget role, comparison and preparation schemas
+and source timing instructions. Its 18-tool fixture has 1,544 instruction bytes.
+The new policy fingerprint is
+`68698b3778fadfd51094aad2075f40a77d1e9c724aed2306a593d6f63ac88b30`.
+The 70 expected decisions, 39 checks and fixture contract are unchanged.
+These results are local. Verify the deployed server, OpenAI scan, package
+approval, installed version and fresh host behavior separately.
 
 ## 9 December 2026 — Nano Banana 3 source candidate
 

@@ -24,6 +24,7 @@ import {
   getResolutionOptions,
 } from '@/lib/image/inputSchema';
 
+import { supportsImageOnlyReferenceBudget } from './project-budget-references';
 import { AgentApiError } from './errors';
 import { getAgentModelGuidance, getAgentModelEditorialGuidance, type AgentModelGuidance } from './model-guidance';
 import { isAgentModelRecommendationEligible } from './model-editorial-policy';
@@ -483,6 +484,7 @@ export function projectAgentModelModeDetails(
     ]),
     ...(imageSize ? { imageSize } : {}),
     references: projectReferences(candidate.engine, mode),
+    ...(supportsImageOnlyReferenceBudget(candidate.engine.id, mode) ? { imageOnlyBudgetRole: 'reference_image' as const } : {}),
     ...((candidate.engine.id === 'kling-v4' && ['ref2v','v2v'].includes(mode)) || (candidate.engine.id === 'kling-v4-flash' && mode === 'ref2v') ? {subjects:{max:7 as const,maxVideo:mode==='ref2v'?3 as const:0 as const,maxVoiced:candidate.engine.id === 'kling-v4' && mode==='ref2v'?3 as const:0 as const,voiceBinding:'unavailable' as const,identity:'owned_reference_slots' as const,imageViews:{min:1 as const,max:3 as const}}} : {}),
     ...(referenceRequirement ? { referenceRequirement } : {}),
   });

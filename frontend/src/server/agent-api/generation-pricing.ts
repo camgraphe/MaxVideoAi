@@ -25,7 +25,8 @@ import { isSeedreamEngineId } from '@/lib/image/seedream';
 import { isMinimaxH3MaxEngineId } from '@/lib/minimax-h3-max';
 import { calculateMinimaxH3MaxReferenceTokenBudget } from '@/lib/minimax-h3-max-pricing';
 import { getWan3InputVideoDurationSec, isWan3EngineId } from '@/lib/wan3-pricing';
-import { getHappyWanInputVideoDurationSec, isHappyWanEngineId, isHappyWanSourceDuration } from '@/lib/happywan';
+import { supportsImageOnlyReferenceBudget } from './project-budget-references';
+import { HAPPYWAN_REFERENCE_LIMITS, getHappyWanInputVideoDurationSec, isHappyWanEngineId, isHappyWanSourceDuration } from '@/lib/happywan';
 import {
   estimateImageGeneration,
   type ImageEstimateInput,
@@ -389,6 +390,71 @@ function validatePricingResult(
   return { priceCents, currency, membershipTier, pricingSnapshot: pricingRecord(snapshot) };
 }
 
+// Project estimates have no files. Only a strictly image-only scenario can supply
+// the input count here. Real quotes and billing never accept this assumption.
+export async function priceProjectBudgetLine(
+  request: CanonicalGenerationRequest,
+  membershipTier: AuthoritativeMembershipTier,
+  candidate: AgentPublicGenerationEngine,
+  dependencies: GenerationPricingDependencies = defaultDependencies,
+): Promise<GenerationPricingResult> {
+  const context = { resolvedEngine: candidate.engine };
+  if (!supportsImageOnlyReferenceBudget(request.engineId, request.mode)) {
+    return priceCanonicalGeneration(request, membershipTier, dependencies, context);
+  }
+  if (request.surface !== 'video' || !request.references.length || request.references.length > HAPPYWAN_REFERENCE_LIMITS.image
+    || !request.references.every(ref => ref.kind === 'asset' && ref.assetId.startsWith('project-pricing-')
+      && ref.role === 'reference' && ref.fieldId === 'reference_image_urls' && ref.mediaKind === 'image')) {
+    throw new Error('Only declared still images can be estimated without verified input durations.');
+  }
+  return priceVideoPreflight(request, LIVE_MEMBERSHIP_POLICY.tier, dependencies, context, request.references.length);
+}
+
+async function priceVideoPreflight(
+  request: CanonicalGenerationRequest,
+  membershipTier: AuthoritativeMembershipTier,
+  dependencies: GenerationPricingDependencies,
+  referenceContext: GenerationPricingReferenceContext,
+  projectImageCount?: number,
+): Promise<GenerationPricingResult> {
+  const lumaModifyDurationSec = assertCanonicalLumaSourceTiming(request, referenceContext.resolvedReferences);
+  if (referenceContext.resolvedEngine && referenceContext.resolvedEngine.id !== request.engineId) {
+    throw new Error('Canonical pricing engine mismatch.');
+  }
+  const settings = request.settings;
+  const engineMode = toEngineGenerationMode(request.engineId, request.mode);
+  const aspectRatio = optionalString(settings, 'aspectRatio');
+  const extraInputValues = canonicalVideoExtraInputValues(request);
+  const happyWanSourceDuration = canonicalHappyWanSourceDuration(request, referenceContext);
+  const result = await dependencies.computeVideoPreflight({
+    engine: request.engineId,
+    mode: engineMode,
+    ...(request.operation ? { operation: request.operation } : {}),
+    durationSec: happyWanSourceDuration ?? canonicalOperationSourceDuration(request, referenceContext.resolvedReferences, referenceContext.fluxDraftSource) ?? lumaModifyDurationSec ?? canonicalKlingV4PricingFacts(request,referenceContext.resolvedReferences).inheritedDurationSec ?? requiredPositiveInteger(settings, 'durationSec'),
+    ...(settings.durationOption === 'auto' ? { durationOption: 'auto' } : {}),
+    resolution: requiredString(settings, 'resolution') as PreflightRequest['resolution'],
+    ...(aspectRatio === undefined
+      ? {}
+      : { aspectRatio: aspectRatio as NonNullable<PreflightRequest['aspectRatio']> }),
+    fps: typeof settings.fps === 'number' ? settings.fps : 24,
+    ...(typeof settings.loop === 'boolean' ? { loop: settings.loop } : {}),
+    ...(typeof settings.audio === 'boolean' ? { audio: settings.audio } : {}),
+    hasVideoInput: hasCanonicalVideoInput(request, referenceContext),
+    ...(Object.keys(extraInputValues).length ? { extraInputValues } : {}),
+    user: { memberTier: membershipTier },
+  }, {
+    ...(request.seedanceWorkflow ? { seedanceWorkflowStep: request.seedanceWorkflow.step } : {}),
+    trustedMediaPricingFacts: projectImageCount === undefined
+      ? canonicalVideoTrustedMediaPricingFacts(request, referenceContext, happyWanSourceDuration)
+      : { referenceImageCount: projectImageCount, inputVideoDurationSec: 0 },
+    ...(referenceContext.resolvedEngine ? { resolvedEngine: referenceContext.resolvedEngine } : {}),
+  });
+  if (!result.ok || !result.pricing || result.total === undefined || !result.currency) {
+    throw new Error('Canonical video pricing is unavailable.');
+  }
+  return validatePricingResult(result.pricing, membershipTier, result.total, result.currency);
+}
+
 export async function priceCanonicalGeneration(
   request: CanonicalGenerationRequest,
   membershipTier: AuthoritativeMembershipTier,
@@ -397,40 +463,7 @@ export async function priceCanonicalGeneration(
 ): Promise<GenerationPricingResult> {
   membershipTier = LIVE_MEMBERSHIP_POLICY.tier;
   if (request.surface === 'video') {
-    const lumaModifyDurationSec = assertCanonicalLumaSourceTiming(request, referenceContext.resolvedReferences);
-    if (referenceContext.resolvedEngine && referenceContext.resolvedEngine.id !== request.engineId) {
-      throw new Error('Canonical pricing engine mismatch.');
-    }
-    const settings = request.settings;
-    const engineMode = toEngineGenerationMode(request.engineId, request.mode);
-    const aspectRatio = optionalString(settings, 'aspectRatio');
-    const extraInputValues = canonicalVideoExtraInputValues(request);
-    const happyWanSourceDuration = canonicalHappyWanSourceDuration(request, referenceContext);
-    const result = await dependencies.computeVideoPreflight({
-      engine: request.engineId,
-      mode: engineMode,
-      ...(request.operation ? { operation: request.operation } : {}),
-      durationSec: happyWanSourceDuration ?? canonicalOperationSourceDuration(request, referenceContext.resolvedReferences, referenceContext.fluxDraftSource) ?? lumaModifyDurationSec ?? canonicalKlingV4PricingFacts(request,referenceContext.resolvedReferences).inheritedDurationSec ?? requiredPositiveInteger(settings, 'durationSec'),
-      ...(settings.durationOption === 'auto' ? { durationOption: 'auto' } : {}),
-      resolution: requiredString(settings, 'resolution') as PreflightRequest['resolution'],
-      ...(aspectRatio === undefined
-        ? {}
-        : { aspectRatio: aspectRatio as NonNullable<PreflightRequest['aspectRatio']> }),
-      fps: typeof settings.fps === 'number' ? settings.fps : 24,
-      ...(typeof settings.loop === 'boolean' ? { loop: settings.loop } : {}),
-      ...(typeof settings.audio === 'boolean' ? { audio: settings.audio } : {}),
-      hasVideoInput: hasCanonicalVideoInput(request, referenceContext),
-      ...(Object.keys(extraInputValues).length ? { extraInputValues } : {}),
-      user: { memberTier: membershipTier },
-    }, {
-      ...(request.seedanceWorkflow ? { seedanceWorkflowStep: request.seedanceWorkflow.step } : {}),
-      trustedMediaPricingFacts: canonicalVideoTrustedMediaPricingFacts(request, referenceContext, happyWanSourceDuration),
-      ...(referenceContext.resolvedEngine ? { resolvedEngine: referenceContext.resolvedEngine } : {}),
-    });
-    if (!result.ok || !result.pricing || result.total === undefined || !result.currency) {
-      throw new Error('Canonical video pricing is unavailable.');
-    }
-    return validatePricingResult(result.pricing, membershipTier, result.total, result.currency);
+    return priceVideoPreflight(request, membershipTier, dependencies, referenceContext);
   }
 
   const settings = request.settings;

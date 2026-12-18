@@ -1,4 +1,5 @@
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { SOURCE_TIMING_GUIDANCE } from './generation-request-guidance';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { resolveCanonicalFluxLineage } from './generation-flux-lineage';
 import { fluxDraftQuoteBinding } from '@/server/flux-draft-cache';
@@ -102,6 +103,11 @@ export function validateGenerationPricingCapabilities(
         throw new AgentApiError('REFERENCE_INVALID', error.referenceFailure
           ? REFERENCE_CONSTRAINT_MESSAGES[error.referenceFailure]
           : 'The reference media is invalid for this model mode.');
+      }
+      if (error.field === 'durationSec' && request.mode === 'v2v' && request.settings.durationSec !== undefined
+        && videoDurationPolicy(candidate.engine, request.mode, candidate.modeCaps[request.mode]) === 'source_video') {
+        throw new AgentApiError('PARAMETER_INVALID', SOURCE_TIMING_GUIDANCE, false,
+          { type: 'revise_request', field: 'settings.durationSec' });
       }
       invalidParameter(error.field);
     }

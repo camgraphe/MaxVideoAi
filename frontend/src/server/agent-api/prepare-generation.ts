@@ -45,6 +45,7 @@ import {
   type InsertPreparedQuoteInput,
   type McpGenerationQuote,
 } from './quote-repository';
+import { generationInputCorrection } from './generation-request-guidance';
 import { resolveGenerationReferencesForActor } from './resolve-generation-references';
 import type { ResolvedReference } from './reference-types';
 import {
@@ -320,8 +321,8 @@ export async function prepareGenerationForActor(
   if (!request) {
     try {
       request = normalizeGenerationRequest(input);
-    } catch {
-      throw new AgentApiError('PARAMETER_INVALID', 'The generation request is invalid.');
+    } catch (error) {
+      throw generationInputCorrection(error) ?? new AgentApiError('PARAMETER_INVALID', 'The generation request is invalid.');
     }
   }
 

@@ -886,6 +886,46 @@ test('Studio recommends compatible edit models for the actual clip and keeps an 
   await assert.rejects(compare('Exact output required',{durationSec:4.132},['wan-3']),{code:'PARAMETER_INVALID'});
 });
 
+test('an MCP edit takes its timing from the original and a conflicting duration is never silently discarded', async context => {
+  context.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-18T02:00:00Z') });
+  const owner = { authMethod: 'oauth' as const, userId: 'owner', clientId: 'client', emailVerified: true };
+  const source = {
+    assetId: 'ma_' + 'b'.repeat(32), mediaKind: 'video' as const, role: 'source' as const,
+    width: 1080, height: 1920, durationSec: 4.132, fps: 24,
+    storageUrl: 'https://cdn.maxvideoai.com/private-original.mp4', mimeType: 'video/mp4', sizeBytes: 100_000,
+  };
+  const scenario = {
+    surface: 'video' as const, mode: 'v2v' as const, prompt: 'Keep my gesture, change only the setting.',
+    modelOrder: 'recommended' as const, settings: { resolution: '720p' },
+    references: [{ kind: 'asset' as const, role: 'source' as const, assetId: source.assetId }],
+  };
+  let reads = 0;
+  const deps = dependencies({
+    listPublicEngines: async () => ['happywan-prime', 'happywan'].map(candidate),
+    resolveGenerationReferences: async () => [source],
+    priceGeneration: async (request, tier) => {
+      reads++;
+      const priceCents = request.engineId === 'happywan' ? 119 : 81;
+      return { priceCents, currency: 'USD', membershipTier: tier, pricingSnapshot: {
+        totalCents: priceCents, currency: 'USD', membershipTier: tier, meta: { output_duration_sec: source.durationSec },
+      } };
+    },
+  });
+  const comparison = await compareGenerationPrices(scenario, owner, deps);
+  assert.deepEqual(comparison.options.map(row => row.modelId), ['happywan', 'happywan-prime']);
+  assert.ok(comparison.options.every(row => row.outputDurationSec === source.durationSec && row.settings.durationSec === undefined));
+  const priced = reads;
+  await assert.rejects(compareGenerationPrices({
+    ...scenario, settings: { ...scenario.settings, durationSec: 5 }, candidateModelIds: ['happywan'],
+  }, owner, deps), error => {
+    assert.ok(error instanceof Error);
+    assert.match(error.message, /source video.*durationSec.*different length/i);
+    assert.doesNotMatch(JSON.stringify(error), /private-original|Keep my gesture/);
+    return true;
+  });
+  assert.equal(reads, priced);
+});
+
 test('Studio compares both HappyWan variants first for a compatible edit with exact inherited timing', async () => {
   const { studioEditComparisonPolicy } = await import('../frontend/src/server/studio/conversation-video-edit-preference');
   const durationSec = 4.132;

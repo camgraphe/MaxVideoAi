@@ -6,6 +6,7 @@ import {
   type GenerationActor,
 } from "./generation-actor";
 import {createHash} from 'node:crypto';
+import { generationInputCorrection, SOURCE_TIMING_GUIDANCE } from './generation-request-guidance';
 import { normalizeGenerationComparisonRequest, stableJson } from "./generation-normalization";
 import type {AgentPublicGenerationEngine} from './model-catalog';
 import type {Mode} from '@/types/engines';
@@ -113,8 +114,12 @@ export async function compareGenerationPrices(
         surface: input.surface, mode, prompt: input.prompt, settings: input.settings, references,
         engineId: input.baselineModelId ?? 'comparison', outputCount: 1,
       });
-    } catch {
-      throw new AgentApiError('PARAMETER_INVALID', 'Use supported canonical comparison settings, including durationSec for video.');
+    } catch (error) {
+      if (actor.authMethod === 'oauth') {
+        const correction = generationInputCorrection(error);
+        if (correction) throw correction;
+      }
+      throw new AgentApiError('PARAMETER_INVALID', 'Check the mode in get_model_details. Use durationSec for requested output timing and omit it for source_video timing.');
     }
   }
   // Validate authored reference slots in the intended mode. Ownership and image kind are
@@ -241,6 +246,11 @@ export async function compareGenerationPrices(
     let mismatchMessage = "No current model could be verified and priced for all these constraints and references. Keep the requirements; use the returned mode facts to explain the mismatch or unavailable pricing. No quote or generation was created.";
     if (priceLookupRejected) {
       mismatchMessage = "The pricing lookup could not return an amount for any eligible model. Report unavailable pricing for this setup and keep the requested settings. No quote or generation was created.";
+    }
+    if (actor.authMethod === 'oauth' && base.mode === 'v2v' && requestedDurationSec !== null
+      && models.length > 0 && models.length === candidates.length && models.every(model => model.durationPolicy === 'source_video')
+      && validationFailures.length === scenarios.length && validationFailures.every(failure => failure.field === 'durationSec')) {
+      mismatchMessage = SOURCE_TIMING_GUIDANCE;
     }
     if (frameImageRequired) {
       mismatchMessage = (allNeedFrame ? '' : 'Some models cannot meet the requested settings. Keep those settings. ')
