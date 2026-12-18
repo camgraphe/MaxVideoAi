@@ -12,15 +12,32 @@ MaxVideoAI's distributable MCP metadata names the protocol-generic endpoint
 directory distribution so that an installation path is never mistaken for a
 platform approval or a directory record.
 
-## Local candidates — 2026-12-18 UTC
+## Published release — 2026-12-18 UTC
 
-The generic package 0.3.10 and ChatGPT directory package 0.3.32 are separate
-local candidates. Version 0.3.32 revises the ChatGPT skills after the 0.3.31
-archive. Neither ZIP is evidence of publication. Keep the public installation pin and the registry record
-on their observed versions. Both skills read the connected server's mode facts
-before proposing a photo-only estimate. If the field is absent, give the plan
-and describe what is needed for an estimate. See the bilingual scenarios in
-`evals/` for testing before release.
+Plugin **0.3.10** is published through protected run
+[50302493806](https://github.com/camgraphe/MaxVideoAi/actions/runs/50302493806),
+from source `b906eee01888c27ecb9b882528fb53f8224521d2` to public commit
+`95613b3a0385d3503d96e6a05a14c59f7d1581dd`.
+[Canonical v0.3.10](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.10)
+contains the installable ZIP and SHA-256 attachment. The downloaded archive matched
+all 62 files, including the manifest covering the other 61. Its SHA-256 is
+`659a652221d318641be8c45603457639a21b7858c5a6f2e2f6883538d6e7cda0`.
+The [source release](https://github.com/camgraphe/MaxVideoAi/releases/tag/maxvideoai-plugin-v0.3.10)
+links to that download. The Registry's [version](https://registry.modelcontextprotocol.io/v0.1/servers/com.maxvideoai%2Fmaxvideoai/versions/0.3.10)
+and [latest](https://registry.modelcontextprotocol.io/v0.1/servers/com.maxvideoai%2Fmaxvideoai/versions/latest)
+records matched `server.json` and reported 0.3.10 active and latest at 13:19 UTC.
+The website installation command and source guides now pin this public tag.
+
+## ChatGPT directory update — 2026-12-18 UTC
+
+Version 0.3.32 entered review at 13:04 UTC. Approval was visible at 13:45 UTC.
+OpenAI confirmed publication at 14:39 UTC. Both skills passed. All 14 files
+downloaded from OpenAI matched the submitted package. The existing directory
+OAuth binding, country targeting and 48 active tools were preserved.
+
+Both planning skills read the connected server's mode facts before proposing a
+photo-only estimate. If the field is absent, give the plan and describe what
+is needed for an estimate. See the bilingual scenarios in `evals/` for testing.
 
 Validate the directory ZIP against the
 [OpenAI authentication contract](https://developers.openai.com/plugins/build/plugins#configure-mcp-authentication).
@@ -28,22 +45,30 @@ The strict [MCP 1.0.0 JSON schema](https://agent-plugins.org/schemas/1.0.0/mcp.s
 rejects `extensions` on a streamable HTTP server. Check the transport on an
 in-memory copy without that field and separately check the original
 `extensions["com.openai"].auth` against the public OAuth configuration.
-Keep that field in the ZIP. Final portal validation and host testing are pending.
+Keep that field in the ZIP. Check the listing version and use a fresh chat
+without a skill attachment to test the published experience.
 
-## Codex installation check — 2026-12-18 UTC
+## Installation checks — 2026-12-18 UTC
 
-In an isolated profile, Codex CLI `0.177.1` added the public Git marketplace
-at `v0.3.9` and resolved commit `2ce0c7b4adf89201a20ed3a7429c6b25d5ca34a0`.
-The installed plugin was enabled. All 61 entries in `checksums.json` matched.
-Both skills and the generic HTTPS server were present. This test stopped
-before account sign-in. The released v0.3.9 guides still recommend
-v0.3.8, and its discovery file names 0.3.7. Leave the released tag intact.
+Codex CLI `0.177.1` installed the public Git marketplace at `v0.3.10`.
+Claude Code `2.1.352` installed a clean Git clone of the same tag. The
+plugin and marketplace manifests passed strict validation. Both disposable
+profiles resolved `95613b3a0385d3503d96e6a05a14c59f7d1581dd`, enabled
+the plugin and matched all 61 checksums. Both contained the plan and generate
+skills and the generic HTTPS server. The checks stopped before sign-in.
+They leave existing installations and host qualification unchanged.
 
+In a separate Codex CLI 0.177.1 profile with 0.3.7 disabled, refreshing the
+pinned marketplace kept 0.3.7. Replacing the marketplace alone left the
+installed plugin unchanged. Installing from the new tag enabled 0.3.10.
+The test restored the disabled state and verified every checksum. Preserve
+the owner’s activation choice when helping an existing installation.
+
+Earlier the same day the public `v0.3.9` tag installed successfully in Codex,
+but its guides recommended v0.3.8 and its discovery file named 0.3.7.
 From 0.3.10 the release builder pins the command and GitHub links in the
 exported README and Codex guide to the package's own tag before checksumming
-the files. The source guides and site retain the verified public tag until
-the new release has been read back. The registry manifest carries the
-package version and the same icon as the active public record.
+the files. Keep older tags intact.
 
 Tested local ZIPs in disposable profiles outside the customer configuration.
 Codex CLI `0.177.1` and `0.178.0-alpha.5` both detected the generic MCP
@@ -57,7 +82,7 @@ configuration matches the version `0.3.29` source at `93ce9f467`.
 These CLI runs do not establish how ChatGPT processes the ZIP. Use a fresh
 ChatGPT conversation with the reviewed server for the final host check.
 
-## Published release — 2026-12-07 UTC
+## Historical published release — 2026-12-07 UTC
 
 Plugin **0.3.9** is published through protected run
 [47891932383](https://github.com/camgraphe/MaxVideoAi/actions/runs/47891932383),
@@ -66,8 +91,8 @@ from source `18f9e31bc3d81f717c7b4ef330dde6e1fd946117` to public commit
 [Canonical v0.3.9](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.9)
 contains the verified ZIP and checksum. The downloaded archive matched SHA-256
 `3e74bfd826a11bacc63c39c6743fec8a5602ea89968e73f7849042c9b685bfbe`
-and contains 62 entries. Website install commands use this public tag.
-The generic MCP Registry record reports 0.3.9 active and latest. This release
+and contains 62 entries. The website then pinned this tag.
+The generic MCP Registry record then reported 0.3.9 active and latest. This release
 used the GitHub package workflow. Host installation and discovery evidence
 are governed by the verified-client matrix below.
 
@@ -163,7 +188,7 @@ verified-client evidence above.
 
 ## Directory status
 
-- **Official MCP Registry — active at `0.3.9`.** The official API record for
+- **Official MCP Registry — active at `0.3.10`.** The official API record for
   [`com.maxvideoai/maxvideoai`](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.maxvideoai%2Fmaxvideoai)
   is active. This protocol registry publication is not an OpenAI, Anthropic, or
   other host-directory listing and does not prove host compatibility.
@@ -172,11 +197,11 @@ verified-client evidence above.
   separate from this registry check.
 - **ChatGPT/OpenAI directory — do not submit the generic ZIP.** The
   [directory record](../../../docs/marketing/mcp-directory-submissions.md)
-  documents the separate publication of version `0.3.29` on 27 November.
-  The portal still showed that version on 18 December. Keep the directory
-  endpoint, OAuth audience and commerce-free experience separate from the
-  generic workflow, which supports top-up links. This observation does not
-  authorize another submission.
+  records the publication of `0.3.29` on 27 November and its replacement
+  by `0.3.32` on 18 December.
+  Keep the directory endpoint, OAuth audience and commerce-free experience
+  separate from the generic workflow, which supports top-up links. A further
+  submission requires separate authorization.
 - **Anthropic Connectors Directory — do not submit.** Anthropic's current
   Directory Policy is the source of the existing internal policy gate for the
   intended AI-media-generation service. Reconsider only after a policy change

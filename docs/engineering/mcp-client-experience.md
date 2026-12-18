@@ -1,4 +1,26 @@
-## 18 December 2026 — ChatGPT skill candidate 0.3.32
+## 18 December 2026 — ChatGPT skill update 0.3.32
+
+The portal confirmed publication of 0.3.32 at 14:39 UTC, replacing 0.3.29.
+The existing MCP connection and all 48 tools stayed active. Both skills
+passed the package checks. The initial French and English exercises
+used the updated skill files as attachments with the live connector. The
+presenter-led example kept each cutaway tied to the same gesture and changed
+only the requested ending. The live budget tool priced one identity portrait
+for a 45-second take with sound in English and two still references for a
+silent six-second take in French. Neither case required an upload, a fixed
+first frame or a paid quote.
+
+The public listing showed 0.3.29 at 14:42 UTC and 0.3.32 by 14:45 UTC.
+Two fresh temporary chats selected MaxVideoAI without attaching skill files.
+All six catalogue and budget calls succeeded. The French brief led with
+HappyWan and revised only seconds 23–30 on request. The initial answer
+offered three lines of dialogue when the brief asked for one. The English
+answer isolated the last 15 seconds for editing and estimated the original
+45-second take with one portrait and no upload. Neither chat requested a
+quote or started a render. The interface did not identify which skill ran.
+
+The generic package has its own
+[installation evidence](../../plugins/maxvideoai/docs/distribution.md).
 
 The directory projection lives in `scripts/build-maxvideoai-openai-directory.mjs`.
 It leaves the generic skills, their CLI guidance and the published MCP surface
@@ -16,7 +38,12 @@ language in the 0.3.32 draft. Explain amounts, available credits and exact
 quotes in the applicable conversation. Keep estimates available in planning.
 
 For a correction keep the source, target shot and unchanged properties.
-Ask which shot only if it cannot be identified. Re-read a saved timeline after
+Ask which shot only if it cannot be identified. Test a request to change
+only the last 15 seconds of a 45-second clip. In one English trial the first
+answer suggested editing all 45 seconds. If the opening must stay unchanged,
+leave the first 30 seconds in the timeline and edit only the isolated tail.
+Check the join and the original audio. A prompt cannot guarantee that an edit
+will preserve the other frames. Re-read a saved timeline after
 an uncertain response before considering a retry. The Studio trial UI, chat
 attachments and shot selection controls are outside the directory contract.
 
@@ -188,7 +215,7 @@ The adapter never exposes a worker exception. Unknown errors stay internal.
 The 0.3.32 directory package opens with photo selection, a creator-style product
 ad and a three-minute project budget. Its planning skill offers a visual board
 after a written storyboard. Image generation retains its own quote and approval.
-The generic package candidate is 0.3.10. The directory OAuth binding is unchanged.
+The generic package was published as 0.3.10. The directory OAuth binding is unchanged.
 Both planning skills answer in the user's language. For an opening, use one
 concrete action from the brief. If the product is unspecified, ask what it
 does. Distinguish several photos guiding a single performance from a sequence

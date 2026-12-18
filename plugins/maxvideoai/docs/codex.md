@@ -3,12 +3,12 @@
 
 # Install MaxVideoAI in Codex
 
-In a Codex build with plugin marketplace support, add the public MaxVideoAI marketplace, install the plugin and open a new task. [Tagged release](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.9) · [MaxVideoAI Codex guide](https://maxvideoai.com/integrations/codex)
+In a Codex build with plugin marketplace support, add the public MaxVideoAI marketplace, install the plugin and open a new task. [Tagged release](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.10) · [MaxVideoAI Codex guide](https://maxvideoai.com/integrations/codex)
 
 ## How do I install the Codex plugin?
 
 ```sh
-codex plugin marketplace add camgraphe/maxvideoai-plugin --ref v0.3.9
+codex plugin marketplace add camgraphe/maxvideoai-plugin --ref v0.3.10
 codex plugin add maxvideoai@maxvideoai
 ```
 
@@ -75,7 +75,7 @@ The tagged package and its manifest document the installable Codex configuration
 
 ## Sources
 
-- [Published Codex package manifest](https://github.com/camgraphe/maxvideoai-plugin/blob/v0.3.9/.codex-plugin/plugin.json)
+- [Published Codex package manifest](https://github.com/camgraphe/maxvideoai-plugin/blob/v0.3.10/.codex-plugin/plugin.json)
 - [MaxVideoAI host compatibility evidence](https://maxvideoai.com/docs/mcp)
 
 Last reviewed: 2026-12-18.

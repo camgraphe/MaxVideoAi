@@ -37,10 +37,10 @@ Install the MaxVideoAI plugin from the ChatGPT directory and connect your MaxVid
 
 <a id="install-the-repository-validated-codex-package" name="install-the-repository-validated-codex-package"></a>
 
-Run these commands in a Codex build with plugin marketplace support. [Tagged Codex release](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.9)
+Run these commands in a Codex build with plugin marketplace support. [Tagged Codex release](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.10)
 
 ```sh
-codex plugin marketplace add camgraphe/maxvideoai-plugin --ref v0.3.9
+codex plugin marketplace add camgraphe/maxvideoai-plugin --ref v0.3.10
 codex plugin add maxvideoai@maxvideoai
 ```
 
