@@ -1,0 +1,832 @@
+{
+  "schemaVersion": 1,
+  "canonicalSlug": "ai-product-ads-chatgpt-blender",
+  "publication": {
+    "articleId": "26bc29e9-0f0c-4be9-acff-68147565200d",
+    "version": 2,
+    "digest": "6002e4bbdcbe8234a8a4e70c241eac0deea698a155248954ffa1fcf05e4b7b21",
+    "publishedAt": "2026-12-18T11:26:17.079Z"
+  },
+  "article": {
+    "locale": "en",
+    "audience": "en",
+    "slug": "ai-product-ads-chatgpt-blender",
+    "title": "How to make AI product ads with ChatGPT and Blender",
+    "description": "Turn a label into two ads with ChatGPT and Blender. Get the GPT-6.3 Astra brief, HappyWan prompts, editable scenes and a breakdown of our MaxVideoAI costs.",
+    "keywords": [
+      "AI product ads",
+      "how to make AI ads for products",
+      "ChatGPT Blender animation",
+      "GPT-6.3 Astra",
+      "AI product placement",
+      "HappyWan References",
+      "MaxVideoAI plugin for ChatGPT"
+    ],
+    "blocks": [
+      {
+        "id": "editorial-hero",
+        "type": "media",
+        "assetId": "fizz-ai-product-ads",
+        "heading": "",
+        "presentation": "single",
+        "alt": "A skater and a snowboarder drink the summer and winter editions of FIZZ in matching profile shots.",
+        "caption": "We gave the rider one piece of direction that mattered more than the weather. Keep your index finger off the F."
+      },
+      {
+        "id": "the-brief",
+        "type": "text",
+        "heading": "Can you shoot an ad before the first sample arrives?",
+        "paragraphs": [
+          {
+            "text": "The first can arrives on Monday. The campaign is due on Friday. The Friday before.",
+            "sourceIds": []
+          },
+          {
+            "spans": [
+              {
+                "text": "To make a product ad before the first sample arrives, start with the label and the dimensions. Build the can in "
+              },
+              {
+                "text": "Blender",
+                "bold": true
+              },
+              {
+                "text": ", render the final pack shot there and export a second view at the angle a customer would hold it. Give that view and a portrait to "
+              },
+              {
+                "text": "HappyWan References",
+                "href": "/models/happywan"
+              },
+              {
+                "text": " for the shot with a person."
+              }
+            ],
+            "sourceIds": []
+          },
+          {
+            "spans": [
+              {
+                "text": "We tried this on FIZZ, a fictional blood orange soda. "
+              },
+              {
+                "text": "GPT-6.3 Astra in ChatGPT",
+                "href": "https://learn.chatgpt.com/docs/whats-new/gpt-63-astra"
+              },
+              {
+                "text": " wrote Python for the 3D animation. We ran the script in Blender, then used the "
+              },
+              {
+                "text": "MaxVideoAI plugin for ChatGPT",
+                "href": "/integrations/chatgpt"
+              },
+              {
+                "text": " to make the skatepark and snow scenes."
+              }
+            ],
+            "sourceIds": [
+              "film"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fizz-film",
+        "type": "video",
+        "heading": "Watch summer turn into winter",
+        "videoId": "vEkiq94SPqQ",
+        "sourceId": "film",
+        "credit": "MaxVideoAI",
+        "startSeconds": 0,
+        "caption": "The two-minute making-of includes the finished 15-second spot at 1:48. Listen for the ski lift while the wheels are still on concrete."
+      },
+      {
+        "id": "working-files",
+        "type": "text",
+        "heading": "Get the project files",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "FIZZ Studio · ZIP, 187 MB",
+                "bold": true,
+                "href": "https://media.maxvideoai.com/editorial/published/ef3823067696b838955ee3439208da92efc921532fc981984e607bdd2ca4f407/FIZZ-Studio.zip"
+              },
+              {
+                "text": " includes 14 Blender scenes, both labels, eight AI video clips and the exact references and prompts for each take. Open Your-can to try your own artwork."
+              }
+            ],
+            "sourceIds": []
+          },
+          {
+            "spans": [
+              {
+                "text": "FIZZ Move · ZIP, 47.5 MB",
+                "bold": true,
+                "href": "https://media.maxvideoai.com/editorial/published/68ec3e086b36ea9d0354dbc2d3df22ff84d79bc7dc4a258b7627519a6392d4e1/FIZZ-Move.zip"
+              },
+              {
+                "text": " is the camera exercise. It includes a starter scene, the ChatGPT brief, tested Python and both finished moves. You can try it locally without spending video credits."
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "design",
+        "type": "text",
+        "heading": "What would you recognize with the name covered?",
+        "paragraphs": [
+          {
+            "text": "Cover the word FIZZ. The curl of the wave still carries your eye from left to right. We kept that curve for the snow and traded the slice of orange for a moon. Now the two labels have an edit built into them.",
+            "sourceIds": [
+              "film"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sun-to-moon",
+        "type": "media",
+        "assetId": "fizz-paper-sun-moon",
+        "heading": "",
+        "presentation": "single",
+        "alt": "Paper reliefs of a rider crossing a wave in front of an orange slice and carving a snowbank under a full moon.",
+        "caption": "Try the cut in 14-Eclipse.blend. Use camera A in both scenes. Play summer through frame 88, then go straight to frame 1 of winter."
+      },
+      {
+        "id": "label",
+        "type": "text",
+        "heading": "How to wrap your own label in Blender",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "For this can, export a flat "
+              },
+              {
+                "text": "3072 × 2464 px RGB PNG",
+                "bold": true
+              },
+              {
+                "text": ". Center the name at x = 1536. Keep the letters roughly between x = 1190 and 1882. Any farther out and the first or last letter starts disappearing around the side."
+              }
+            ],
+            "sourceIds": [
+              "studio"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "We drew half the profile of the can and used Blender’s Screw modifier to spin it through 360°. The print lives on a separate surface. At frame 55 you can still see the whole sheet."
+              }
+            ],
+            "sourceIds": []
+          },
+          {
+            "spans": [
+              {
+                "text": "To make yours, replace Art.png in a copy of "
+              },
+              {
+                "text": "Your-can",
+                "bold": true
+              },
+              {
+                "text": ". Follow START-HERE.md to run Unroll.py in a fresh Blender session. It builds an editable scene and packs the artwork inside. We reframed three moments from that scene below."
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "wrap",
+        "type": "media",
+        "assetId": "fizz-blender-wrap",
+        "heading": "",
+        "presentation": "storyboard",
+        "caption": "The winter edition in three frames from the Blender exercise.",
+        "panels": [
+          {
+            "title": "31 · Metal",
+            "alt": "An aluminum can body, rim, lid and orange tab suspended in an exploded view.",
+            "caption": "Get the highlight on the rim right while the metal is bare."
+          },
+          {
+            "title": "63 · Print",
+            "alt": "The midnight blue winter print curling around the body of the can.",
+            "caption": "As the sides wrap, the center of the logo should stay put."
+          },
+          {
+            "title": "100 · Front",
+            "alt": "Assembled winter can with the full FIZZ name facing the camera.",
+            "caption": "Check the name at phone size. Can you still read the flavor?"
+          }
+        ]
+      },
+      {
+        "id": "camera",
+        "type": "text",
+        "heading": "How do you animate a product in Blender with ChatGPT?",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "“Make it cinematic” leaves a few things open. Which camera? Which label? Open "
+              },
+              {
+                "text": "04-Two-labels.blend",
+                "bold": true
+              },
+              {
+                "text": " in FIZZ Studio. Both prints share the same coordinates on the can. The control called "
+              },
+              {
+                "text": "PRINT SELECTOR",
+                "bold": true
+              },
+              {
+                "text": " changes the artwork at frame 135 while the camera keeps moving."
+              }
+            ],
+            "sourceIds": [
+              "studio"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "For the camera exercise, open "
+              },
+              {
+                "text": "FIZZ Move",
+                "bold": true
+              },
+              {
+                "text": ". Give Astra the names of the camera controls, a target for the lens and a duration. At 24 fps, frames 101 through 172 give you a three-second move."
+              }
+            ],
+            "sourceIds": [
+              "move"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "astra-brief",
+        "type": "prompt",
+        "heading": "The Blender brief we gave GPT-6.3 Astra",
+        "template": "Write a Blender script. Orbit the can in 3s.\nPush in on the logo. Switch prints at 135.\n\nUse the open 01-Start.blend scene in Blender 4.1.1. It already contains the can, two prints, the light rig and a 64 mm camera. Animate only the active camera and the two existing material controls. Return plain Python that I can review in Blender's Text Editor. Use only bpy, math and mathutils. Do not clear the scene, change any geometry, open files, save, render or access the network.\n\nThe shot runs from frame 101 through frame 172 inclusive at 24 fps. The can stands on the Z axis, centered at (0, 0, 0). The logo faces negative Y. Move from an off-center summer pack shot to a tight shot of the lettering, then pull back to a winter pack shot. Keep moving through the change of label. Aim at the logo in the close-up and keyframe focus distance with the lens movement.\n\nUse a gentle ease into and out of the move. Move the lens about 19.3 scene units from the center at the beginning and the end. Give me editable constants CUT = 135, PUSH = 13.91 and ROLL = 41. PUSH is the number of scene units to subtract from that starting distance at the tightest point, around frame 137. A smaller PUSH makes the close-up wider. ROLL controls the camera bank in degrees. Use quaternion rotation and retain the current lens.\n\nThe label material is named \"FIZZ   |   replace the packed image here\". Its \"PRINT SELECTOR\" node takes a factor at inputs[0]. The \"Camera sweep\" material has a \"SWEEP\" node with the same input. Key both factors at 0 through frame 134 and 1 from frame 135 onward. This is a hard cut. Keep both textures on the same UVs.\n\nRun only if the active scene's FIZZ_EXERCISE property is \"Two seasons / 01\". Include no external dependencies. Leave the playhead on frame 101 and explain how to check the two frames around the cut. Allow a second test on a fresh copy with only PUSH changed to 10.",
+        "note": "Paste this into ChatGPT for the starter scene. Compare the returned code with Animate.py before trying it on a copy. The script in the kit is the version we tested.",
+        "sourceIds": [
+          "move",
+          "astra"
+        ]
+      },
+      {
+        "id": "push",
+        "type": "steps",
+        "heading": "Try two takes with a 64 mm lens",
+        "note": "Prefer to inspect the keyframes? Open 02-Animated.blend and 03-Wide.blend. Both moves are already there.",
+        "steps": [
+          {
+            "title": "Run the move",
+            "body": "Open a copy of 01-Start.blend in Blender 4.1.1. In Scripting, read Animate.py in the Text Editor, then choose Run Script."
+          },
+          {
+            "title": "Check the switch",
+            "body": "Render frames 134 and 135. The artwork changes in one frame while the camera keeps moving. Solid view can hide the change."
+          },
+          {
+            "title": "Back up a little",
+            "body": "Reopen the original starter. Change PUSH = 13.91 to PUSH = 10.00. Run once and compare frame 137."
+          }
+        ]
+      },
+      {
+        "id": "push-result",
+        "type": "media",
+        "assetId": "fizz-camera-push",
+        "heading": "",
+        "presentation": "single",
+        "alt": "At frame 137, a tight crop of the winter lettering on the left and a wider view with the orange tab on the right.",
+        "caption": "At frame 137, the close take gives the name more space. The wider one keeps the pull tab in view. We’d use that one for a new product so you can tell what it is."
+      },
+      {
+        "id": "product-placement",
+        "type": "text",
+        "heading": "How do you keep the logo visible during a sip?",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "Try holding a can to your lips. The top tips toward you and the base swings out. An upright catalog shot gives the model very little to work with at that angle. We rendered a second view tilted "
+              },
+              {
+                "text": "49°",
+                "bold": true
+              },
+              {
+                "text": " and asked the rider to grip the far side."
+              }
+            ],
+            "sourceIds": [
+              "studio"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "In MaxVideoAI, select "
+              },
+              {
+                "text": "HappyWan",
+                "href": "/models/happywan"
+              },
+              {
+                "text": " and choose References. Or attach the same files to the "
+              },
+              {
+                "text": "MaxVideoAI plugin in ChatGPT",
+                "href": "/integrations/chatgpt"
+              },
+              {
+                "text": ". Both images are visual references. Leaving the first and last frames open lets HappyWan choose where the gesture starts and ends."
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "sip-inputs",
+        "type": "media",
+        "assetId": "fizz-sip-references",
+        "heading": "",
+        "presentation": "storyboard",
+        "caption": "Two reference images and the resulting moment from take S1.",
+        "panels": [
+          {
+            "title": "Image 1 · Rider",
+            "alt": "The fictional skater in her red helmet and number 00 jersey.",
+            "caption": "Use Reference/Summer/Image-1.png. The jersey is a useful continuity check in the snow."
+          },
+          {
+            "title": "Image 2 · Product",
+            "alt": "Angled Blender render of the red summer can against a pale blue background.",
+            "caption": "Use Sip-angle.png. Give the model the view you need at the hardest moment."
+          },
+          {
+            "title": "Take S1 · Check",
+            "alt": "The skater holds the can near her mouth with the FIZZ name visible.",
+            "caption": "Scrub through the hand movement. If a letter bends, shorten the shot or choose another take."
+          }
+        ]
+      },
+      {
+        "id": "sip-brief",
+        "type": "prompt",
+        "heading": "Try the sip with the MaxVideoAI plugin",
+        "template": "Prepare one take in HappyWan References. Treat each file as a reference. Keep the two image numbers in this order and number the video separately. Let the model choose where to begin and end the shot. Use 3 seconds, 16:9, 720p, with sound. Give me the exact price and wait for approval.\n\nPhotoreal 16:9 sports spot, natural light, adult performers. Film a single take at a concrete coastal skatepark with low palm shadows. Capture production sound only. No added type or music. Close profile on the rider from Image 1. She takes a small sip from the open red summer FIZZ can in Image 2. Match the tilt and visible label in that product reference. Her hand supports the far side. The index finger stays clear of the F. The rim touches the lips naturally, then retreats a fraction as she smiles to her friend out of frame. Clean dry lips, dry skin, dry chin and a visible star earring. Keep the aluminium cylindrical and the letter shapes intact across the movement. Focus on the print, lips and eyes.",
+        "note": "The first paragraph sets up the request in ChatGPT. The second is our S1 prompt. On the site, use just the second paragraph and set 3 seconds, 16:9, 720p and sound. Check your quote before approving.",
+        "sourceIds": [
+          "studio",
+          "happywan",
+          "plugin"
+        ]
+      },
+      {
+        "id": "jump",
+        "type": "text",
+        "heading": "How do you cut from a skateboard to a snowboard in midair?",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "The skateboard is 81 cm long. The snowboard is 156 cm. Put them the same distance from the lens and the second board almost doubles in size at the cut. In "
+              },
+              {
+                "text": "06-Jump.blend",
+                "bold": true
+              },
+              {
+                "text": ", we moved the snowboard farther back and left the can where it was."
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "rail",
+        "type": "media",
+        "assetId": "fizz-camera-height",
+        "heading": "",
+        "presentation": "single",
+        "alt": "Side view of the Blender camera set low on a rail, with a red can in the foreground and the path of a jump overhead.",
+        "caption": "Scene 03 shows why the product looks so big. We put a 17.5 mm lens just 3.3 cm above the ground. The can is normal size."
+      },
+      {
+        "id": "frame-match",
+        "type": "media",
+        "assetId": "fizz-cut-36",
+        "heading": "",
+        "presentation": "single",
+        "alt": "Split view of a skateboard and snowboard lined up above the can at Blender frame 36.",
+        "caption": "Switch between scenes 01 and 02 at frame 36. Watch the top of the can instead of following the board. Even a small shift is easy to spot there."
+      },
+      {
+        "id": "motion-reference",
+        "type": "text",
+        "heading": "Give HappyWan the jump",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "Keep the rider as Image 1. Replace the tilted can with the upright "
+              },
+              {
+                "text": "Image-2.png",
+                "bold": true
+              },
+              {
+                "text": ". Then add the three-second Blender guide under Videos. It’s "
+              },
+              {
+                "text": "Video 1",
+                "bold": true
+              },
+              {
+                "text": ", even though it’s your third file. Repeat with the winter folder."
+              }
+            ],
+            "sourceIds": []
+          },
+          {
+            "spans": [
+              {
+                "text": "A motion reference guides the action. The timing can drift. If you need to change existing footage, see "
+              },
+              {
+                "text": "when to use a source video or a motion reference",
+                "href": "/blog/blender-animatic-ai-product-reveal-source-vs-reference"
+              },
+              {
+                "text": "."
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "motion-output",
+        "type": "media",
+        "assetId": "fizz-happywan-reference",
+        "heading": "",
+        "presentation": "single",
+        "alt": "A riderless snowboard in the Blender study and the HappyWan shot with the rider above the can.",
+        "caption": "Frame 36 of the Blender guide and HappyWan take W2. The can sits lower in the generated shot. That difference determined where we cropped it."
+      },
+      {
+        "id": "jump-prompt",
+        "type": "prompt",
+        "heading": "The prompt for the skateboard jump",
+        "template": "Photoreal 16:9 sports spot, natural light, adult performers. Film a single take at a concrete coastal skatepark with low palm shadows. Capture production sound only. No added type or music. Match Video 1’s timing. Use the rider in Image 1 and the can in Image 2. Jump left to right. Preserve the low camera, the printed board, the clear run-up and apex of Video 1. Add the rider in one continuous action, a modest ollie, both feet in contact at the apex, a clean landing on four wheels. Keep the stationary full-size red summer can closest to the lens in the foreground. Preserve the red threads, 00 jersey and helmet. Clear the product in perspective. A moment of silence at the apex followed by the sound of contact.",
+        "note": "For S2, use Image-1.png, Image-2.png and Video-1.mp4 in Reference/Summer. In the plugin, keep the setup paragraph from the sip and replace the shot prompt with this one.",
+        "sourceIds": [
+          "studio"
+        ]
+      },
+      {
+        "id": "references-by-shot",
+        "type": "comparison",
+        "heading": "Which references do you need for an AI product ad?",
+        "columns": [
+          "FIZZ shot",
+          "What we gave HappyWan References"
+        ],
+        "rows": [
+          [
+            "Sip · S1 and W1",
+            "A portrait of the rider and the can tilted 49°."
+          ],
+          [
+            "Jump · S2 and W2",
+            "The rider, an upright can and a three-second Blender video of the board’s path."
+          ],
+          [
+            "Friends · S3 and W3",
+            "A group portrait in costume and the upright can."
+          ],
+          [
+            "Turn · S4 and W4",
+            "An overhead view of the turn and a portrait of the rider."
+          ]
+        ]
+      },
+      {
+        "id": "summer-winter-turn",
+        "type": "media",
+        "assetId": "fizz-turns",
+        "heading": "",
+        "presentation": "single",
+        "alt": "Two overhead reference stills show a rider in a red helmet following the same curve on concrete and snow.",
+        "caption": "The same line can work in two seasons. For the turns, the useful reference was the arc under the board. We left the can out of both shots."
+      },
+      {
+        "id": "the-edit",
+        "type": "text",
+        "heading": "Let the audience hear winter first",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "The Blender guides match at frame 36. In the actual spot, we left summer on "
+              },
+              {
+                "text": "frame 28 of S2",
+                "bold": true
+              },
+              {
+                "text": " and landed in winter on "
+              },
+              {
+                "text": "frame 36 of W2",
+                "bold": true
+              },
+              {
+                "text": ", counting each clip from 1. We used a fixed crop on each side to line up the cans."
+              }
+            ],
+            "sourceIds": [
+              "studio"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "We brought the ski lift in 13 frames early, just over half a second at 24 fps. "
+              },
+              {
+                "text": "Play the 15-second ad",
+                "href": "https://www.youtube.com/watch?v=vEkiq94SPqQ&t=108s"
+              },
+              {
+                "text": " with your eyes closed. When do you leave the skatepark?"
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "budget-detail",
+        "type": "text",
+        "heading": "How much did the FIZZ ad cost to generate?",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "On December 18, 2026, we paid "
+              },
+              {
+                "text": "$4.80 for eight HappyWan References clips on MaxVideoAI",
+                "bold": true
+              },
+              {
+                "text": ". Each clip ran three seconds at 720p with sound. That gave us 24 seconds of footage for the 15-second FIZZ ad. The six presenter and narration takes brought the video generation total for this version to $17.68."
+              }
+            ],
+            "sourceIds": [
+              "studio"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "These figures exclude earlier trials, design, editing and local 3D rendering. The exact prompts, input files and costs per take are in "
+              },
+              {
+                "text": "FIZZ Studio",
+                "href": "https://media.maxvideoai.com/editorial/published/ef3823067696b838955ee3439208da92efc921532fc981984e607bdd2ca4f407/FIZZ-Studio.zip"
+              },
+              {
+                "text": " under Reference/SHOOT.md. To estimate your own campaign, "
+              },
+              {
+                "text": "budget for retakes",
+                "href": "/blog/ai-video-project-cost"
+              },
+              {
+                "text": " and check the quote before generating."
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "cost",
+        "type": "comparison",
+        "heading": "FIZZ generation costs by shot type",
+        "columns": [
+          "What we generated",
+          "Our charges in USD"
+        ],
+        "rows": [
+          [
+            "Six clips with image references only",
+            "6 × $0.48 = $2.88"
+          ],
+          [
+            "Two jumps with images and a video guide",
+            "2 × $0.96 = $1.92"
+          ],
+          [
+            "Ad footage · 8 clips",
+            "$4.80"
+          ],
+          [
+            "Six presenter and narration takes",
+            "$12.88"
+          ],
+          [
+            "This version · 14 clips",
+            "$17.68"
+          ]
+        ]
+      },
+      {
+        "id": "scope",
+        "type": "text",
+        "heading": "Can you reuse the 3D scene for a new flavor?",
+        "paragraphs": [
+          {
+            "text": "Yes, if the packaging stays the same size. Swap the two print textures in the label material and pack the new images. Each Blender file holds its own copies, so update every scene you use. A taller can needs a fresh check of the grip and framing.",
+            "sourceIds": [
+              "studio"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "end-frame",
+        "type": "media",
+        "assetId": "fizz-blood-orange",
+        "heading": "",
+        "presentation": "single",
+        "alt": "Summer and winter FIZZ cans lit in red and blue on a reflective surface beside the words Open all year.",
+        "caption": "We kept the final shot in Blender. If the spelling changes the night before launch, we still have the original artwork and the camera move."
+      },
+      {
+        "id": "your-product",
+        "type": "conclusion",
+        "heading": "Start with the three seconds you’re least sure about",
+        "paragraphs": [
+          "For FIZZ, that was the sip. Pick the moment when someone touches, opens or wears your product. Make one reference for that angle and check it on a phone. If the brand still reads, you have a shot to build the campaign around."
+        ],
+        "cta": {
+          "label": "Open HappyWan on MaxVideoAI",
+          "href": "/models/happywan"
+        }
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "film",
+      "title": "How to Make AI Ads for Your Product | GPT-6.3 Astra, Blender & MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://www.youtube.com/watch?v=vEkiq94SPqQ",
+      "retrievedAt": "2026-12-18",
+      "publishedAt": "2026-12-18"
+    },
+    {
+      "id": "studio",
+      "title": "FIZZ Studio · Blender scenes, references, prompts and eight takes (ZIP, 187 MB)",
+      "publisher": "MaxVideoAI",
+      "url": "https://media.maxvideoai.com/editorial/published/ef3823067696b838955ee3439208da92efc921532fc981984e607bdd2ca4f407/FIZZ-Studio.zip",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "id": "move",
+      "title": "FIZZ Move · Camera test, Python and two renders (ZIP, 47.5 MB)",
+      "publisher": "MaxVideoAI",
+      "url": "https://media.maxvideoai.com/editorial/published/68ec3e086b36ea9d0354dbc2d3df22ff84d79bc7dc4a258b7627519a6392d4e1/FIZZ-Move.zip",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "id": "astra",
+      "title": "GPT-6.3 Astra in ChatGPT",
+      "publisher": "OpenAI",
+      "url": "https://learn.chatgpt.com/docs/whats-new/gpt-63-astra",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "id": "blender",
+      "title": "Blender manual · Text Editor",
+      "publisher": "Blender Foundation",
+      "url": "https://docs.blender.org/manual/en/4.5/editors/text_editor.html",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "id": "happywan",
+      "title": "HappyWan · Reference video generation",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/models/happywan",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "id": "plugin",
+      "title": "MaxVideoAI plugin for ChatGPT",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/integrations/chatgpt",
+      "retrievedAt": "2026-12-18"
+    }
+  ],
+  "assets": [
+    {
+      "id": "fizz-ai-product-ads",
+      "kind": "verified-capture",
+      "width": 1680,
+      "height": 946,
+      "sha256": "7fa813b5090d9f5f71be0eb8ed0fe3587afa68eaa002f4696ebcbfa7fd770b71",
+      "url": "https://media.maxvideoai.com/editorial/published/7fa813b5090d9f5f71be0eb8ed0fe3587afa68eaa002f4696ebcbfa7fd770b71.webp"
+    },
+    {
+      "id": "fizz-paper-sun-moon",
+      "kind": "verified-capture",
+      "width": 2180,
+      "height": 720,
+      "sha256": "4ad75f5222d5bb23c464c38181c12468aaeddd9010a444c71676a12f59562f7a",
+      "url": "https://media.maxvideoai.com/editorial/published/4ad75f5222d5bb23c464c38181c12468aaeddd9010a444c71676a12f59562f7a.webp"
+    },
+    {
+      "id": "fizz-blender-wrap",
+      "kind": "verified-capture",
+      "width": 2460,
+      "height": 820,
+      "sha256": "eee33a12df6afe0a18faef23cd0e43b633c23070427a2f45baf5db3544869c2d",
+      "url": "https://media.maxvideoai.com/editorial/published/eee33a12df6afe0a18faef23cd0e43b633c23070427a2f45baf5db3544869c2d.webp"
+    },
+    {
+      "id": "fizz-camera-push",
+      "kind": "verified-capture",
+      "width": 1800,
+      "height": 648,
+      "sha256": "0c27dcecb01879954a01941c484e21eec766a7c65741f2661c6e67cfb7631c32",
+      "url": "https://media.maxvideoai.com/editorial/published/0c27dcecb01879954a01941c484e21eec766a7c65741f2661c6e67cfb7631c32.webp"
+    },
+    {
+      "id": "fizz-sip-references",
+      "kind": "verified-capture",
+      "width": 2160,
+      "height": 720,
+      "sha256": "b339095a9ad9c3974445fdff06c813e05d1315a269d7f3e6b7847b0eb7a9b885",
+      "url": "https://media.maxvideoai.com/editorial/published/b339095a9ad9c3974445fdff06c813e05d1315a269d7f3e6b7847b0eb7a9b885.webp"
+    },
+    {
+      "id": "fizz-camera-height",
+      "kind": "verified-capture",
+      "width": 1520,
+      "height": 856,
+      "sha256": "67bb69b244f5004269b287f887edacae2b6a3ac81627839333ff4ffa69569b04",
+      "url": "https://media.maxvideoai.com/editorial/published/67bb69b244f5004269b287f887edacae2b6a3ac81627839333ff4ffa69569b04.webp"
+    },
+    {
+      "id": "fizz-cut-36",
+      "kind": "verified-capture",
+      "width": 1520,
+      "height": 856,
+      "sha256": "7f6ec5dbffbab61975514b2b085a5ae5e4ef65d52c0b207c63f30beb3b21fdc6",
+      "url": "https://media.maxvideoai.com/editorial/published/7f6ec5dbffbab61975514b2b085a5ae5e4ef65d52c0b207c63f30beb3b21fdc6.webp"
+    },
+    {
+      "id": "fizz-happywan-reference",
+      "kind": "verified-capture",
+      "width": 1940,
+      "height": 720,
+      "sha256": "95d59fd7b914678b4f1140f1b76788e69a5c0462e164cef87d22bf1119836219",
+      "url": "https://media.maxvideoai.com/editorial/published/95d59fd7b914678b4f1140f1b76788e69a5c0462e164cef87d22bf1119836219.webp"
+    },
+    {
+      "id": "fizz-blood-orange",
+      "kind": "verified-capture",
+      "width": 1680,
+      "height": 946,
+      "sha256": "3eff01419208c9ef7fef4f98ef996a97ce3e205368a649a50943ce4d26f04597",
+      "url": "https://media.maxvideoai.com/editorial/published/3eff01419208c9ef7fef4f98ef996a97ce3e205368a649a50943ce4d26f04597.webp"
+    },
+    {
+      "id": "fizz-turns",
+      "kind": "verified-capture",
+      "width": 1480,
+      "height": 576,
+      "sha256": "d8b62f0853b152b0e42e3565d10cd63bb7946d8d4da49c0c8079b67fab9d99d8",
+      "url": "https://media.maxvideoai.com/editorial/published/d8b62f0853b152b0e42e3565d10cd63bb7946d8d4da49c0c8079b67fab9d99d8.webp"
+    }
+  ]
+}

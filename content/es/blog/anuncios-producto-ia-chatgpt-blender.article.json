@@ -1,0 +1,828 @@
+{
+  "schemaVersion": 1,
+  "canonicalSlug": "ai-product-ads-chatgpt-blender",
+  "publication": {
+    "articleId": "26bc29e9-0f0c-4be9-acff-68147565200d",
+    "version": 2,
+    "digest": "6002e4bbdcbe8234a8a4e70c241eac0deea698a155248954ffa1fcf05e4b7b21",
+    "publishedAt": "2026-12-18T11:26:17.079Z"
+  },
+  "article": {
+    "locale": "es",
+    "audience": "es-419",
+    "slug": "anuncios-producto-ia-chatgpt-blender",
+    "title": "Cómo hacer anuncios de productos con ChatGPT y Blender",
+    "description": "Crea dos anuncios con IA a partir de una etiqueta. Descarga las escenas de Blender y los prompts de GPT-6.3 Astra y HappyWan. Consulta los costos de MaxVideoAI.",
+    "keywords": [
+      "anuncios de productos con IA",
+      "cómo hacer anuncios con inteligencia artificial",
+      "animación 3D con ChatGPT y Blender",
+      "GPT-6.3 Astra",
+      "colocación de producto con IA",
+      "HappyWan References",
+      "plugin de MaxVideoAI para ChatGPT"
+    ],
+    "blocks": [
+      {
+        "id": "editorial-hero",
+        "type": "media",
+        "assetId": "fizz-ai-product-ads",
+        "heading": "",
+        "presentation": "single",
+        "alt": "La patinadora y la snowboarder beben las ediciones de verano e invierno de FIZZ en dos tomas de perfil.",
+        "caption": "¿La indicación más importante para esta toma? «Que el índice no tape la F»."
+      },
+      {
+        "id": "the-brief",
+        "type": "text",
+        "heading": "¿Cómo grabas un anuncio si todavía no tienes el producto?",
+        "paragraphs": [
+          {
+            "text": "La primera lata llega el lunes. La campaña se entrega el viernes. El viernes anterior.",
+            "sourceIds": []
+          },
+          {
+            "spans": [
+              {
+                "text": "Para hacer un anuncio antes de recibir el producto, empieza con la etiqueta y las medidas del envase. Modela la lata en "
+              },
+              {
+                "text": "Blender",
+                "bold": true
+              },
+              {
+                "text": ", conserva la toma final en 3D y exporta otra vista con la inclinación que tendría al beber. Para la escena con la protagonista, dale esa vista y su retrato a "
+              },
+              {
+                "text": "HappyWan en modo References",
+                "href": "/es/modelos/happywan"
+              },
+              {
+                "text": "."
+              }
+            ],
+            "sourceIds": []
+          },
+          {
+            "spans": [
+              {
+                "text": "Probamos este método con FIZZ, una bebida ficticia de naranja sanguina. "
+              },
+              {
+                "text": "GPT-6.3 Astra en ChatGPT",
+                "href": "https://learn.chatgpt.com/docs/whats-new/gpt-63-astra"
+              },
+              {
+                "text": " escribió los scripts de Python de la animación 3D. Los ejecutamos en Blender y luego usamos el "
+              },
+              {
+                "text": "plugin de MaxVideoAI para ChatGPT",
+                "href": "/es/integraciones/chatgpt"
+              },
+              {
+                "text": " para crear las tomas de la pista de skate y la nieve."
+              }
+            ],
+            "sourceIds": [
+              "film"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fizz-film",
+        "type": "video",
+        "heading": "Del verano al invierno en un salto",
+        "videoId": "vEkiq94SPqQ",
+        "sourceId": "film",
+        "credit": "MaxVideoAI",
+        "startSeconds": 0,
+        "caption": "En dos minutos te mostramos cómo lo hicimos. El anuncio de 15 segundos empieza en el minuto 1:48. Presta atención al sonido. El telesilla se oye cuando las ruedas todavía tocan el concreto."
+      },
+      {
+        "id": "working-files",
+        "type": "text",
+        "heading": "Descarga los archivos de la campaña",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "FIZZ Studio · ZIP, 187 MB",
+                "bold": true,
+                "href": "https://media.maxvideoai.com/editorial/published/ef3823067696b838955ee3439208da92efc921532fc981984e607bdd2ca4f407/FIZZ-Studio.zip"
+              },
+              {
+                "text": " incluye 14 escenas de Blender, las dos etiquetas, ocho clips de video generados con IA, las referencias y los prompts de cada toma. Abre la carpeta Your-can para probar con tu diseño."
+              }
+            ],
+            "sourceIds": []
+          },
+          {
+            "spans": [
+              {
+                "text": "FIZZ Move · ZIP, 47,5 MB",
+                "bold": true,
+                "href": "https://media.maxvideoai.com/editorial/published/68ec3e086b36ea9d0354dbc2d3df22ff84d79bc7dc4a258b7627519a6392d4e1/FIZZ-Move.zip"
+              },
+              {
+                "text": " contiene el ejercicio de cámara, la escena inicial, las instrucciones para ChatGPT, el script que probamos y las dos animaciones. Puedes hacerlo en tu computadora sin gastar créditos de video."
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "design",
+        "type": "text",
+        "heading": "Si tapas el nombre, ¿qué queda de la marca?",
+        "paragraphs": [
+          {
+            "text": "Tapa la palabra FIZZ con el pulgar. La curva de la ola lleva la mirada de izquierda a derecha. Usamos esa misma línea para la nieve y cambiamos la rodaja de naranja por una luna. La primera transición ya estaba en el diseño de la etiqueta.",
+            "sourceIds": [
+              "film"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sun-to-moon",
+        "type": "media",
+        "assetId": "fizz-paper-sun-moon",
+        "heading": "",
+        "presentation": "single",
+        "alt": "Relieves de papel con una ola frente a una rodaja de naranja y una pista de nieve bajo la luna llena.",
+        "caption": "Prueba el corte en 14-Eclipse.blend. Usa la cámara A en las dos escenas. Pasa del fotograma 88 de Summer al primero de Winter."
+      },
+      {
+        "id": "label",
+        "type": "text",
+        "heading": "Cómo aplicar tu etiqueta a una lata en Blender",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "Para esta plantilla, exporta el diseño plano como "
+              },
+              {
+                "text": "PNG en RGB de 3072 × 2464 píxeles",
+                "bold": true
+              },
+              {
+                "text": ". Centra el nombre en x = 1536. Procura que las letras queden entre x = 1190 y 1882. Fuera de ese margen, la curvatura empieza a ocultar los extremos del nombre."
+              }
+            ],
+            "sourceIds": [
+              "studio"
+            ]
+          },
+          {
+            "text": "Dibujamos la mitad del perfil de la lata y usamos el modificador Screw de Blender para girarlo 360°. La etiqueta tiene su propia superficie. En el fotograma 55 todavía puedes verla extendida.",
+            "sourceIds": []
+          },
+          {
+            "spans": [
+              {
+                "text": "En una copia de la carpeta "
+              },
+              {
+                "text": "Your-can",
+                "bold": true
+              },
+              {
+                "text": ", reemplaza Art.png. Sigue los pasos de START-HERE.md para ejecutar Unroll.py en una sesión nueva de Blender. El script crea una escena editable con el diseño integrado. Reencuadramos tres momentos de esa animación para este artículo."
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "wrap",
+        "type": "media",
+        "assetId": "fizz-blender-wrap",
+        "heading": "",
+        "presentation": "storyboard",
+        "caption": "Tres fotogramas del ejercicio de Blender con la edición de invierno.",
+        "panels": [
+          {
+            "title": "31 · Metal",
+            "alt": "Vista en despiece de la lata de aluminio, el borde, la tapa y la anilla naranja.",
+            "caption": "Ajusta el reflejo del borde antes de cubrir el metal."
+          },
+          {
+            "title": "63 · Etiqueta",
+            "alt": "La etiqueta azul oscuro se curva alrededor del cuerpo de la lata.",
+            "caption": "El centro del logotipo debe quedarse en su lugar mientras se doblan los extremos."
+          },
+          {
+            "title": "100 · Frente",
+            "alt": "Lata de invierno terminada con las cuatro letras de FIZZ de frente.",
+            "caption": "Mira el render en tu celular. ¿Todavía se alcanza a leer el sabor?"
+          }
+        ]
+      },
+      {
+        "id": "camera",
+        "type": "text",
+        "heading": "¿Cómo animas un producto en Blender con ChatGPT?",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "«Dale un look de cine» deja dos preguntas abiertas. ¿Qué cámara? ¿Qué etiqueta? Abre "
+              },
+              {
+                "text": "04-Two-labels.blend",
+                "bold": true
+              },
+              {
+                "text": " en FIZZ Studio. Los dos diseños comparten las mismas coordenadas en la lata. El control "
+              },
+              {
+                "text": "PRINT SELECTOR",
+                "bold": true
+              },
+              {
+                "text": " cambia la etiqueta en el fotograma 135 mientras la cámara sigue en movimiento."
+              }
+            ],
+            "sourceIds": [
+              "studio"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "Abre "
+              },
+              {
+                "text": "FIZZ Move",
+                "bold": true
+              },
+              {
+                "text": " para probar el movimiento. Indícale a Astra los nombres de los controles, el punto al que debe apuntar la cámara y la duración de la toma. A 24 fotogramas por segundo, del 101 al 172 inclusive tienes tres segundos para rodear la lata."
+              }
+            ],
+            "sourceIds": [
+              "move"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "astra-brief",
+        "type": "prompt",
+        "heading": "Las instrucciones que le dimos a GPT-6.3 Astra para Blender",
+        "template": "Write a Blender script. Orbit the can in 3s.\nPush in on the logo. Switch prints at 135.\n\nUse the open 01-Start.blend scene in Blender 4.1.1. It already contains the can, two prints, the light rig and a 64 mm camera. Animate only the active camera and the two existing material controls. Return plain Python that I can review in Blender's Text Editor. Use only bpy, math and mathutils. Do not clear the scene, change any geometry, open files, save, render or access the network.\n\nThe shot runs from frame 101 through frame 172 inclusive at 24 fps. The can stands on the Z axis, centered at (0, 0, 0). The logo faces negative Y. Move from an off-center summer pack shot to a tight shot of the lettering, then pull back to a winter pack shot. Keep moving through the change of label. Aim at the logo in the close-up and keyframe focus distance with the lens movement.\n\nUse a gentle ease into and out of the move. Move the lens about 19.3 scene units from the center at the beginning and the end. Give me editable constants CUT = 135, PUSH = 13.91 and ROLL = 41. PUSH is the number of scene units to subtract from that starting distance at the tightest point, around frame 137. A smaller PUSH makes the close-up wider. ROLL controls the camera bank in degrees. Use quaternion rotation and retain the current lens.\n\nThe label material is named \"FIZZ   |   replace the packed image here\". Its \"PRINT SELECTOR\" node takes a factor at inputs[0]. The \"Camera sweep\" material has a \"SWEEP\" node with the same input. Key both factors at 0 through frame 134 and 1 from frame 135 onward. This is a hard cut. Keep both textures on the same UVs.\n\nRun only if the active scene's FIZZ_EXERCISE property is \"Two seasons / 01\". Include no external dependencies. Leave the playhead on frame 101 and explain how to check the two frames around the cut. Allow a second test on a fresh copy with only PUSH changed to 10.",
+        "note": "Pega estas instrucciones en ChatGPT para trabajar con la escena inicial. Revisa el código que recibas y compáralo con Animate.py antes de probarlo en una copia. El script del kit es el que usamos.",
+        "sourceIds": [
+          "move",
+          "astra"
+        ]
+      },
+      {
+        "id": "push",
+        "type": "steps",
+        "heading": "Prueba dos tomas con un lente de 64 mm",
+        "note": "Si prefieres revisar los fotogramas clave, abre 02-Animated.blend y 03-Wide.blend. Los dos movimientos ya están listos.",
+        "steps": [
+          {
+            "title": "Anima la cámara",
+            "body": "Abre una copia de 01-Start.blend en Blender 4.1.1. En Scripting, lee Animate.py en el editor de texto y selecciona Run Script."
+          },
+          {
+            "title": "Revisa el cambio",
+            "body": "Renderiza los fotogramas 134 y 135. La etiqueta cambia de un cuadro a otro mientras la cámara sigue su recorrido. El modo Solid puede ocultar ese cambio."
+          },
+          {
+            "title": "Retrocede un poco",
+            "body": "Abre de nuevo el archivo original. Cambia PUSH = 13.91 por PUSH = 10.00. Ejecuta el script una vez y compara los dos renders del fotograma 137."
+          }
+        ]
+      },
+      {
+        "id": "push-result",
+        "type": "media",
+        "assetId": "fizz-camera-push",
+        "heading": "",
+        "presentation": "single",
+        "alt": "Dos encuadres de la lata de invierno en el fotograma 137. En el segundo se ve la anilla naranja.",
+        "caption": "A la izquierda, el nombre ocupa casi toda la pantalla. Para un lanzamiento elegiríamos la toma de la derecha. Basta con ver la anilla para entender qué estamos vendiendo."
+      },
+      {
+        "id": "product-placement",
+        "type": "text",
+        "heading": "¿Cómo mantener el logo a la vista cuando alguien toma un sorbo?",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "Acércate una lata a los labios. La tapa se inclina hacia ti y la base se aleja. Una foto frontal le da al modelo pocas pistas sobre ese ángulo. Hicimos otro render con la lata inclinada "
+              },
+              {
+                "text": "49°",
+                "bold": true
+              },
+              {
+                "text": " y le pedimos a la patinadora que la sujetara por el lado opuesto a la cámara."
+              }
+            ],
+            "sourceIds": [
+              "studio"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "En MaxVideoAI, abre "
+              },
+              {
+                "text": "HappyWan",
+                "href": "/es/modelos/happywan"
+              },
+              {
+                "text": " y elige References. También puedes adjuntar los mismos archivos al "
+              },
+              {
+                "text": "plugin de MaxVideoAI en ChatGPT",
+                "href": "/es/integraciones/chatgpt"
+              },
+              {
+                "text": ". Las dos imágenes sirven de referencias visuales. Si dejas libres los fotogramas inicial y final, HappyWan puede decidir en qué momento empieza y termina el gesto."
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "sip-inputs",
+        "type": "media",
+        "assetId": "fizz-sip-references",
+        "heading": "",
+        "presentation": "storyboard",
+        "caption": "Dos imágenes de referencia y el resultado de la toma S1.",
+        "panels": [
+          {
+            "title": "Imagen 1 · Protagonista",
+            "alt": "La patinadora ficticia lleva casco rojo y camiseta con el número 00.",
+            "caption": "Usa Reference/Summer/Image-1.png. La camiseta te ayuda a comprobar la continuidad entre temporadas."
+          },
+          {
+            "title": "Imagen 2 · Producto",
+            "alt": "Render de Blender con la lata roja inclinada sobre un fondo azul claro.",
+            "caption": "Elige Sip-angle.png. Muestra el producto desde el ángulo más difícil de la toma."
+          },
+          {
+            "title": "Toma S1 · Revisión",
+            "alt": "La protagonista sostiene la lata cerca de los labios y se ven las cuatro letras de FIZZ.",
+            "caption": "Revisa la mano cuadro por cuadro. Si se deforma una letra, acorta el plano o elige otra toma."
+          }
+        ]
+      },
+      {
+        "id": "sip-brief",
+        "type": "prompt",
+        "heading": "Prueba la toma del sorbo con el plugin de MaxVideoAI",
+        "template": "Prepare one take in HappyWan References. Treat each file as a reference. Keep the two image numbers in this order and number the video separately. Let the model choose where to begin and end the shot. Use 3 seconds, 16:9, 720p, with sound. Give me the exact price and wait for approval.\n\nPhotoreal 16:9 sports spot, natural light, adult performers. Film a single take at a concrete coastal skatepark with low palm shadows. Capture production sound only. No added type or music. Close profile on the rider from Image 1. She takes a small sip from the open red summer FIZZ can in Image 2. Match the tilt and visible label in that product reference. Her hand supports the far side. The index finger stays clear of the F. The rim touches the lips naturally, then retreats a fraction as she smiles to her friend out of frame. Clean dry lips, dry skin, dry chin and a visible star earring. Keep the aluminium cylindrical and the letter shapes intact across the movement. Focus on the print, lips and eyes.",
+        "note": "El primer párrafo prepara la solicitud en ChatGPT. El segundo es el prompt de S1. En el sitio, usa solo ese segundo párrafo y elige 3 segundos, formato 16:9 y 720p con sonido. Consulta el precio antes de aprobar.",
+        "sourceIds": [
+          "studio",
+          "happywan",
+          "plugin"
+        ]
+      },
+      {
+        "id": "jump",
+        "type": "text",
+        "heading": "¿Cómo pasas del skate al snowboard en pleno salto?",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "La patineta mide 81 cm y la tabla de snowboard, 156 cm. A la misma distancia del lente, la tabla casi duplica su tamaño en el corte. En "
+              },
+              {
+                "text": "06-Jump.blend",
+                "bold": true
+              },
+              {
+                "text": ", alejamos la tabla de snowboard y dejamos la lata en su sitio."
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "rail",
+        "type": "media",
+        "assetId": "fizz-camera-height",
+        "heading": "",
+        "presentation": "single",
+        "alt": "Vista lateral de la cámara de Blender sobre un riel a ras de suelo, la lata y la trayectoria del salto.",
+        "caption": "La escena 03 explica por qué el producto se ve tan grande. Pusimos un lente de 17,5 mm a solo 3,3 cm del suelo. La lata conserva su tamaño real."
+      },
+      {
+        "id": "frame-match",
+        "type": "media",
+        "assetId": "fizz-cut-36",
+        "heading": "",
+        "presentation": "single",
+        "alt": "Una patineta y una tabla de snowboard se alinean sobre la lata en el fotograma 36 de Blender.",
+        "caption": "Alterna entre las escenas 01 y 02 en el fotograma 36. Fija la vista en el borde superior de la lata mientras pasa la tabla. Ahí se nota cualquier desplazamiento."
+      },
+      {
+        "id": "motion-reference",
+        "type": "text",
+        "heading": "Dale a HappyWan el movimiento del salto",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "Conserva el retrato como Image 1. Sustituye la lata inclinada por la vista frontal "
+              },
+              {
+                "text": "Image-2.png",
+                "bold": true
+              },
+              {
+                "text": ". En Videos, agrega la animación de tres segundos de Blender. Se llama "
+              },
+              {
+                "text": "Video 1",
+                "bold": true
+              },
+              {
+                "text": " aunque sea el tercer archivo. Repite el proceso con la carpeta Winter."
+              }
+            ],
+            "sourceIds": []
+          },
+          {
+            "spans": [
+              {
+                "text": "La referencia de video guía el movimiento. El ritmo puede variar. Si ya tienes una grabación y quieres editarla, consulta "
+              },
+              {
+                "text": "cuándo usar un video fuente o una referencia de movimiento",
+                "href": "/es/blog/blender-animatic-ai-product-reveal-source-vs-reference"
+              },
+              {
+                "text": "."
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "motion-output",
+        "type": "media",
+        "assetId": "fizz-happywan-reference",
+        "heading": "",
+        "presentation": "single",
+        "alt": "A la izquierda, la tabla sola en Blender. A la derecha, la protagonista pasa sobre la lata en el video de HappyWan.",
+        "caption": "Fotograma 36 de la guía de Blender y de la toma W2 de HappyWan. La lata quedó más abajo en el video generado. Esa diferencia nos indicó cuánto recortar."
+      },
+      {
+        "id": "jump-prompt",
+        "type": "prompt",
+        "heading": "El prompt del salto en patineta",
+        "template": "Photoreal 16:9 sports spot, natural light, adult performers. Film a single take at a concrete coastal skatepark with low palm shadows. Capture production sound only. No added type or music. Match Video 1’s timing. Use the rider in Image 1 and the can in Image 2. Jump left to right. Preserve the low camera, the printed board, the clear run-up and apex of Video 1. Add the rider in one continuous action, a modest ollie, both feet in contact at the apex, a clean landing on four wheels. Keep the stationary full-size red summer can closest to the lens in the foreground. Preserve the red threads, 00 jersey and helmet. Clear the product in perspective. A moment of silence at the apex followed by the sound of contact.",
+        "note": "Para S2, usa Image-1.png, Image-2.png y Video-1.mp4 de la carpeta Reference/Summer. En el plugin, conserva el primer párrafo de las instrucciones del sorbo y reemplaza el prompt de la toma por este.",
+        "sourceIds": [
+          "studio"
+        ]
+      },
+      {
+        "id": "references-by-shot",
+        "type": "comparison",
+        "heading": "¿Qué referencias necesitas para hacer un anuncio de producto con IA?",
+        "columns": [
+          "Tomas de FIZZ",
+          "Archivos que le dimos a HappyWan en modo References"
+        ],
+        "rows": [
+          [
+            "Sorbo · S1 y W1",
+            "Un retrato de la protagonista y un render de la lata inclinada 49°."
+          ],
+          [
+            "Salto · S2 y W2",
+            "El retrato, la lata en posición vertical y un video de tres segundos de Blender con la trayectoria de la tabla."
+          ],
+          [
+            "Grupo · S3 y W3",
+            "Una foto de los cuatro amigos con su vestuario y otra imagen de la lata en posición vertical."
+          ],
+          [
+            "Giro · S4 y W4",
+            "Una vista del giro desde arriba y un retrato de la protagonista."
+          ]
+        ]
+      },
+      {
+        "id": "summer-winter-turn",
+        "type": "media",
+        "assetId": "fizz-turns",
+        "heading": "",
+        "presentation": "single",
+        "alt": "Dos vistas desde arriba de la patinadora de casco rojo que traza una curva sobre el concreto y la nieve.",
+        "caption": "La curva conecta las dos temporadas. Para el giro, la referencia más útil era el arco que traza la tabla. Dejamos la lata fuera de las dos tomas."
+      },
+      {
+        "id": "the-edit",
+        "type": "text",
+        "heading": "Deja que el invierno se escuche primero",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "Las dos guías de Blender coinciden en el fotograma 36. En el anuncio salimos del verano en el "
+              },
+              {
+                "text": "fotograma 28 de S2",
+                "bold": true
+              },
+              {
+                "text": " y entramos al invierno en el "
+              },
+              {
+                "text": "fotograma 36 de W2",
+                "bold": true
+              },
+              {
+                "text": ". Contamos desde 1 en cada archivo. Usamos un recorte fijo en cada toma para alinear las latas."
+              }
+            ],
+            "sourceIds": [
+              "studio"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "Adelantamos el sonido del telesilla 13 fotogramas, poco más de medio segundo a 24 fps. "
+              },
+              {
+                "text": "Reproduce el anuncio de 15 segundos",
+                "href": "https://www.youtube.com/watch?v=vEkiq94SPqQ&t=108s"
+              },
+              {
+                "text": " con los ojos cerrados. ¿En qué momento dejas la pista de skate?"
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "budget-detail",
+        "type": "text",
+        "heading": "¿Cuánto costó generar los videos del anuncio de FIZZ?",
+        "paragraphs": [
+          {
+            "spans": [
+              {
+                "text": "El 18 de diciembre de 2026 pagamos "
+              },
+              {
+                "text": "USD 4,80 por ocho clips de HappyWan en modo References en MaxVideoAI",
+                "bold": true
+              },
+              {
+                "text": ". Cada toma dura tres segundos en 720p con sonido. Obtuvimos 24 segundos de material para el anuncio de 15 segundos. Con las seis tomas del presentador y la narración, el costo de generación de esta versión fue de USD 17,68."
+              }
+            ],
+            "sourceIds": [
+              "studio"
+            ]
+          },
+          {
+            "spans": [
+              {
+                "text": "Las cifras excluyen las pruebas anteriores, el diseño, la edición y el renderizado 3D local. En "
+              },
+              {
+                "text": "FIZZ Studio",
+                "href": "https://media.maxvideoai.com/editorial/published/ef3823067696b838955ee3439208da92efc921532fc981984e607bdd2ca4f407/FIZZ-Studio.zip"
+              },
+              {
+                "text": ", el archivo Reference/SHOOT.md incluye los prompts, los archivos y el costo de cada toma. Para "
+              },
+              {
+                "text": "calcular el presupuesto de tu proyecto de video con IA",
+                "href": "/es/blog/coste-proyecto-video-ia"
+              },
+              {
+                "text": ", incluye las posibles repeticiones y revisa la cotización antes de generar."
+              }
+            ],
+            "sourceIds": []
+          }
+        ]
+      },
+      {
+        "id": "cost",
+        "type": "comparison",
+        "heading": "Costos de FIZZ por tipo de toma",
+        "columns": [
+          "Tomas generadas",
+          "Precio en USD"
+        ],
+        "rows": [
+          [
+            "Seis tomas solo con imágenes",
+            "6 × $0,48 = $2,88"
+          ],
+          [
+            "Dos saltos con imágenes y guía de video",
+            "2 × $0,96 = $1,92"
+          ],
+          [
+            "Anuncio · 8 tomas",
+            "$4,80"
+          ],
+          [
+            "Seis tomas del presentador y la narración",
+            "$12,88"
+          ],
+          [
+            "Esta versión · 14 tomas",
+            "$17,68"
+          ]
+        ]
+      },
+      {
+        "id": "scope",
+        "type": "text",
+        "heading": "¿Se puede usar la misma escena 3D para otro sabor?",
+        "paragraphs": [
+          {
+            "text": "Sí, si el envase conserva sus dimensiones. Reemplaza las dos texturas del material de la etiqueta y empaqueta las imágenes nuevas. Cada archivo de Blender guarda sus propias copias. Actualiza todas las escenas que vayas a usar. Si la lata es más alta, vuelve a revisar el agarre y el encuadre.",
+            "sourceIds": [
+              "studio"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "end-frame",
+        "type": "media",
+        "assetId": "fizz-blood-orange",
+        "heading": "",
+        "presentation": "single",
+        "alt": "Las dos latas de FIZZ iluminadas en rojo y azul sobre una superficie reflectante, junto al lema «Open all year».",
+        "caption": "Dejamos la toma final en Blender. Si cambia el nombre la noche anterior al lanzamiento, todavía podemos editar el diseño y el movimiento de cámara."
+      },
+      {
+        "id": "your-product",
+        "type": "conclusion",
+        "heading": "Empieza por los tres segundos que más dudas te generan",
+        "paragraphs": [
+          "En FIZZ fue el sorbo. Elige el momento en que alguien abre, usa o se pone tu producto. Prepara una referencia desde ese ángulo y mira el resultado en tu celular. Si todavía se lee la marca, ya tienes una toma para construir la campaña."
+        ],
+        "cta": {
+          "label": "Abrir HappyWan en MaxVideoAI",
+          "href": "/es/modelos/happywan"
+        }
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "film",
+      "title": "How to Make AI Ads for Your Product | GPT-6.3 Astra, Blender & MaxVideoAI",
+      "publisher": "MaxVideoAI",
+      "url": "https://www.youtube.com/watch?v=vEkiq94SPqQ",
+      "retrievedAt": "2026-12-18",
+      "publishedAt": "2026-12-18"
+    },
+    {
+      "id": "studio",
+      "title": "FIZZ Studio · Blender scenes, references, prompts and eight takes (ZIP, 187 MB)",
+      "publisher": "MaxVideoAI",
+      "url": "https://media.maxvideoai.com/editorial/published/ef3823067696b838955ee3439208da92efc921532fc981984e607bdd2ca4f407/FIZZ-Studio.zip",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "id": "move",
+      "title": "FIZZ Move · Camera test, Python and two renders (ZIP, 47.5 MB)",
+      "publisher": "MaxVideoAI",
+      "url": "https://media.maxvideoai.com/editorial/published/68ec3e086b36ea9d0354dbc2d3df22ff84d79bc7dc4a258b7627519a6392d4e1/FIZZ-Move.zip",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "id": "astra",
+      "title": "GPT-6.3 Astra in ChatGPT",
+      "publisher": "OpenAI",
+      "url": "https://learn.chatgpt.com/docs/whats-new/gpt-63-astra",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "id": "blender",
+      "title": "Blender manual · Text Editor",
+      "publisher": "Blender Foundation",
+      "url": "https://docs.blender.org/manual/en/4.5/editors/text_editor.html",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "id": "happywan",
+      "title": "HappyWan · Reference video generation",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/models/happywan",
+      "retrievedAt": "2026-12-18"
+    },
+    {
+      "id": "plugin",
+      "title": "MaxVideoAI plugin for ChatGPT",
+      "publisher": "MaxVideoAI",
+      "url": "https://maxvideoai.com/integrations/chatgpt",
+      "retrievedAt": "2026-12-18"
+    }
+  ],
+  "assets": [
+    {
+      "id": "fizz-ai-product-ads",
+      "kind": "verified-capture",
+      "width": 1680,
+      "height": 946,
+      "sha256": "7fa813b5090d9f5f71be0eb8ed0fe3587afa68eaa002f4696ebcbfa7fd770b71",
+      "url": "https://media.maxvideoai.com/editorial/published/7fa813b5090d9f5f71be0eb8ed0fe3587afa68eaa002f4696ebcbfa7fd770b71.webp"
+    },
+    {
+      "id": "fizz-paper-sun-moon",
+      "kind": "verified-capture",
+      "width": 2180,
+      "height": 720,
+      "sha256": "4ad75f5222d5bb23c464c38181c12468aaeddd9010a444c71676a12f59562f7a",
+      "url": "https://media.maxvideoai.com/editorial/published/4ad75f5222d5bb23c464c38181c12468aaeddd9010a444c71676a12f59562f7a.webp"
+    },
+    {
+      "id": "fizz-blender-wrap",
+      "kind": "verified-capture",
+      "width": 2460,
+      "height": 820,
+      "sha256": "eee33a12df6afe0a18faef23cd0e43b633c23070427a2f45baf5db3544869c2d",
+      "url": "https://media.maxvideoai.com/editorial/published/eee33a12df6afe0a18faef23cd0e43b633c23070427a2f45baf5db3544869c2d.webp"
+    },
+    {
+      "id": "fizz-camera-push",
+      "kind": "verified-capture",
+      "width": 1800,
+      "height": 648,
+      "sha256": "0c27dcecb01879954a01941c484e21eec766a7c65741f2661c6e67cfb7631c32",
+      "url": "https://media.maxvideoai.com/editorial/published/0c27dcecb01879954a01941c484e21eec766a7c65741f2661c6e67cfb7631c32.webp"
+    },
+    {
+      "id": "fizz-sip-references",
+      "kind": "verified-capture",
+      "width": 2160,
+      "height": 720,
+      "sha256": "b339095a9ad9c3974445fdff06c813e05d1315a269d7f3e6b7847b0eb7a9b885",
+      "url": "https://media.maxvideoai.com/editorial/published/b339095a9ad9c3974445fdff06c813e05d1315a269d7f3e6b7847b0eb7a9b885.webp"
+    },
+    {
+      "id": "fizz-camera-height",
+      "kind": "verified-capture",
+      "width": 1520,
+      "height": 856,
+      "sha256": "67bb69b244f5004269b287f887edacae2b6a3ac81627839333ff4ffa69569b04",
+      "url": "https://media.maxvideoai.com/editorial/published/67bb69b244f5004269b287f887edacae2b6a3ac81627839333ff4ffa69569b04.webp"
+    },
+    {
+      "id": "fizz-cut-36",
+      "kind": "verified-capture",
+      "width": 1520,
+      "height": 856,
+      "sha256": "7f6ec5dbffbab61975514b2b085a5ae5e4ef65d52c0b207c63f30beb3b21fdc6",
+      "url": "https://media.maxvideoai.com/editorial/published/7f6ec5dbffbab61975514b2b085a5ae5e4ef65d52c0b207c63f30beb3b21fdc6.webp"
+    },
+    {
+      "id": "fizz-happywan-reference",
+      "kind": "verified-capture",
+      "width": 1940,
+      "height": 720,
+      "sha256": "95d59fd7b914678b4f1140f1b76788e69a5c0462e164cef87d22bf1119836219",
+      "url": "https://media.maxvideoai.com/editorial/published/95d59fd7b914678b4f1140f1b76788e69a5c0462e164cef87d22bf1119836219.webp"
+    },
+    {
+      "id": "fizz-blood-orange",
+      "kind": "verified-capture",
+      "width": 1680,
+      "height": 946,
+      "sha256": "3eff01419208c9ef7fef4f98ef996a97ce3e205368a649a50943ce4d26f04597",
+      "url": "https://media.maxvideoai.com/editorial/published/3eff01419208c9ef7fef4f98ef996a97ce3e205368a649a50943ce4d26f04597.webp"
+    },
+    {
+      "id": "fizz-turns",
+      "kind": "verified-capture",
+      "width": 1480,
+      "height": 576,
+      "sha256": "d8b62f0853b152b0e42e3565d10cd63bb7946d8d4da49c0c8079b67fab9d99d8",
+      "url": "https://media.maxvideoai.com/editorial/published/d8b62f0853b152b0e42e3565d10cd63bb7946d8d4da49c0c8079b67fab9d99d8.webp"
+    }
+  ]
+}
