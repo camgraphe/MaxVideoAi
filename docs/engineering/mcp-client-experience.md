@@ -1,3 +1,26 @@
+## 18 December 2026 — MCP SDK 1.32.3 and request limits
+
+Keep the exact SDK pin in sync with `tests/mcp-dependencies.test.ts`. The
+request reader enforces 128 KiB during streaming even with a missing or
+incorrect Content-Length. The underlying SDK transport gets the same cap.
+When we supply `parsedBody` the reader still owns this check.
+
+The SDK's optional `maxToolInputElements` counts object members and array
+items before tool schema validation. We set 32,768 for both profiles to
+leave room for subtitle word IDs and large project estimates. A four-proposal
+budget with fourteen lines per proposal and seventy reference roles per
+line must reach the estimator. An oversized argument within the byte cap
+must stop earlier and count as `PARAMETER_INVALID`. Skip detailed schema
+diagnostics on this path so the audit never revalidates the rejected payload.
+Keep raw arguments and validation details out of the audit.
+
+An in-memory comparison of SDK 1.29.0 and 1.32.3 with every capability on
+produced identical serialized tool lists and instructions for each profile.
+The OpenAI directory exposed 48 tools, with 1,959 UTF-8 bytes of instructions
+and a longest description of 1,974 bytes. Direct exposed 47 tools, with
+1,990 and 1,962 bytes respectively. Live feature switches still determine
+which tools a connection receives. The check does not exercise host routing.
+
 ## 18 December 2026 — ChatGPT planning, render readiness and references
 
 For a paid render, the directory asks the host to check the connected account
