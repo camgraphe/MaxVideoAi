@@ -36,11 +36,11 @@ test('directory builder produces a deterministic portable draft with review case
   const first = join(temporary, 'a');
   const second = join(temporary, 'b');
   const result = build(first);
-  const archive = join(first, 'maxvideoai-openai-directory-0.3.31.zip');
+  const archive = join(first, 'maxvideoai-openai-directory-0.3.32.zip');
   assert.ok(existsSync(archive), `directory archive was not built: ${result.stderr}`);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(build(second).status, 0);
-  assert.deepEqual(readFileSync(archive), readFileSync(join(second, 'maxvideoai-openai-directory-0.3.31.zip')));
+  assert.deepEqual(readFileSync(archive), readFileSync(join(second, 'maxvideoai-openai-directory-0.3.32.zip')));
   const files = entries(archive);
   assert.deepEqual([...files.keys()].sort(), [
     'LICENSE', 'assets/logo-mark.svg', 'checksums.json', 'mcp.json', 'plugin.json',
@@ -51,7 +51,7 @@ test('directory builder produces a deterministic portable draft with review case
   ]);
   const manifest = JSON.parse(files.get('plugin.json')!.toString());
   assert.equal(manifest.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
-  assert.equal(manifest.version, '0.3.31');
+  assert.equal(manifest.version, '0.3.32');
   assert.equal(manifest.name, 'maxvideoai-openai');
   const openai = manifest.extensions['com.openai'];
   assert.ok(openai.interface.shortDescription.length <= 30);
@@ -70,6 +70,7 @@ test('directory builder produces a deterministic portable draft with review case
   assert.match(plan, /French or English.*spoken lines separately/s);
   assert.match(plan, /same line fits any product, rewrite it.*different premise.*silent or faceless/s);
   assert.match(plan, /gesture.*eye contact.*portrait.*setting.*one shot.*sequence of photos/s);
+  assert.match(plan, /every shot.*cutaway.*keep requested props.*gesture.*setting/is);
   assert.match(plan, /one take.*cut on an action.*voice continuity/s);
   assert.match(plan, /imageOnlyBudgetRole.*calculate_project_budget.*once per still/s);
   assert.doesNotMatch(plan, /open simple request, normally offer three/);
@@ -93,9 +94,15 @@ test('directory builder produces a deterministic portable draft with review case
   assert.match(generate, /costEstimate.*never.*confirm/is);
   assert.match(generate, /first_frame.*last_frame.*omit.*slot/is);
   assert.match(generate, /voice_only.*settings.script/s);
-  assert.match(openai.interface.longDescription, /planning.*credits.*approve/i);
-  assert.match(openai.publication.translations['fr-FR'].description, /crédits.*accord/);
-  assert.match(openai.publication.translations['es-ES'].description, /créditos.*aprob/);
+  const fr = openai.publication.translations['fr-FR'].description;
+  const es = openai.publication.translations['es-ES'].description;
+  assert.match(manifest.description, /photo.*model.*account.*approv/i);
+  assert.match(fr, /photo.*modèle.*compte.*accord/i);
+  assert.match(es, /foto.*modelo.*cuenta.*aprob/i);
+  for (const copy of [manifest.description, fr, es]) {
+    assert.doesNotMatch(copy, /pric(?:e|ing)|prix|precio|cost|coût|cr[eé]dit|free trial|gratuit|gratis|abonnement|subscription|suscripci[oó]n|promo/iu);
+  }
+  assert.match(openai.publication.release_notes, /estimates.*approv/i);
   assert.ok(openai.interface.defaultPrompt.every((prompt:string) => prompt.length <= 128));
   assert.equal(openai.interface.category, 'Creativity');
   assert.match(openai.review.test_cases.positive[1].tools_triggered, /get_account_status/);
@@ -167,6 +174,39 @@ test('directory builder produces a deterministic portable draft with review case
   assert.match(extended, /create_studio_montage.*get_studio_timeline.*edit_studio_timeline.*prepare_studio_export/s);
 });
 
+test('ChatGPT keeps estimates separate from execution and resumes the same request after a refusal', (t) => {
+  const out = mkdtempSync(join(realpathSync(tmpdir()), 'maxvideoai-directory-intent-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  const built = build(out);
+  assert.equal(built.status, 0, built.stderr);
+  const read = (file: string) => readFileSync(join(out, 'openai-directory', 'skills', file), 'utf8');
+  const plan = read('plan/SKILL.md');
+  const generate = read('generate/SKILL.md');
+  const references = read('generate/references/reference-inputs.md');
+  const description = (skill: string) => parse(skill.split('---')[1]).description as string;
+  assert.match(description(plan), /estimate.*even (?:for|with) a named model/i);
+  assert.match(description(generate), /NOT for:.*estimates.*named model.*plan/i);
+  assert.doesNotMatch(generate, /after a model is chosen/);
+  assert.match(plan, /estimate only.*no upload.*no quote/is);
+  assert.match(plan, /Combien environ.*Roughly how much/s);
+  for (const skill of [plan, generate]) {
+    assert.match(skill, /settings\.durationSec.*baselineSettings.*null.*baselineModelId/s);
+    assert.match(skill, /REFERENCE_REQUIRED.*requestedSettings.*partial.*audio: false/s);
+    assert.match(skill, /wording alone.*stop/s);
+    assert.match(skill, /Quel plan veux-tu modifier \?.*Which shot should I change\?/s);
+    assert.match(skill, /Change uniquement.*et garde.*Change only.*and keep/s);
+    assert.match(skill, /PARAMETER_INVALID.*never repeat.*unchanged/is);
+    assert.match(skill, /reconnect.*[rR]ediscover/s);
+  }
+  assert.match(generate, /ZERO_CREDIT_BALANCE.*stop.*planning/is);
+  assert.match(generate, /settingsGuide.*voice_only.*settings\.script.*omit durationSec/s);
+  assert.match(generate, /get_studio_timeline.*before retrying.*already applied.*stop/is);
+  assert.match(references, /REFERENCE_RIGHTS_REQUIRED.*review_reference_rights.*declines.*stop.*acceptance/s);
+  assert.doesNotMatch([plan, generate, references].join('\n'), /Codex|Claude Code|local helper|Give a useful first answer/);
+  // Keep the combined reading cost below the prior candidate despite the extra recovery cases.
+  assert.ok(Buffer.byteLength(plan) + Buffer.byteLength(generate) <= 13648 + 13219);
+});
+
 test('directory builder preserves an unowned output folder instead of deleting it', (t) => {
   const temporary = mkdtempSync(join(realpathSync(tmpdir()), 'maxvideoai-openai-output-'));
   t.after(() => rmSync(temporary, { recursive: true, force: true }));
@@ -190,7 +230,7 @@ test('directory metadata cannot export a private filesystem path', (t) => {
   const result = build(out, source);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /local absolute path/i);
-  assert.equal(existsSync(join(out, 'maxvideoai-openai-directory-0.3.31.zip')), false);
+  assert.equal(existsSync(join(out, 'maxvideoai-openai-directory-0.3.32.zip')), false);
 });
 
 test('registered client metadata rejects secrets and does not exempt unrelated private UUIDs', (t) => {
@@ -208,7 +248,7 @@ test('registered client metadata rejects secrets and does not exempt unrelated p
     const result = build(out, source);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, kind === 'secret' ? /Invalid public OAuth client/ : /internal UUID/);
-    assert.equal(existsSync(join(out, 'maxvideoai-openai-directory-0.3.31.zip')), false);
+    assert.equal(existsSync(join(out, 'maxvideoai-openai-directory-0.3.32.zip')), false);
   }
 });
 

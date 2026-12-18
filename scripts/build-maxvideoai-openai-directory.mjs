@@ -22,6 +22,54 @@ function replaceExactly(text, before, after) {
   return text.replace(before, after);
 }
 
+// Both skills must also work in isolation. Keep these shared instructions in
+// one place here and include them in each directory skill, never in the generic ZIP.
+const editScope = [
+  'For a targeted change, identify the shot from context. Only if ambiguous ask',
+  '“Quel plan veux-tu modifier ?” or “Which shot should I change?” in the user’s language.',
+  'Frame the edit as “Change uniquement… et garde…” or “Change only… and keep…”.',
+  'Keep the original source for variants. Distinguish an edit from a continuation.',
+  'Say what should stay fixed without guaranteeing a perfect match.',
+  'If asked for wording alone, give the revised direction and stop.',
+].join('\n');
+
+const recoverInputs = [
+  'On PARAMETER_INVALID, inspect the rejected field and refresh the relevant live',
+  'contract. Correct only that field. Never repeat an invalid call unchanged.',
+  'On REFERENCE_REQUIRED, treat nextAction.requestedSettings as a partial reminder,',
+  'not validated input. Recover the full brief, including audio: false for silence,',
+  'duration, framing, resolution and model. Reuse an authorized asset if present.',
+  'Revalidate after import. Ask before changing any incompatible choice.',
+].join('\n');
+
+const comparisonInputs = [
+  'For an initial compare_generation_prices call, use settings.durationSec for',
+  'requested output seconds. Keep baselineSettings null. Omit durationSec for',
+  'source timing. Only use baselineSettings with baselineModelId to reprice an',
+  'earlier setup. Never call a comparison with a missing required asset.',
+].join('\n');
+
+function chatGptSkill(text, skill) {
+  const opening = '## If tools are not visible';
+  const following = skill === 'plan' ? '## Classify the decision' : '## UX rules';
+  const start = text.indexOf(opening);
+  const end = text.indexOf(following);
+  if (start < 0 || end <= start || !text.slice(start, end).includes('Codex OAuth')) {
+    throw new Error('Review the directory connection workflow before building.');
+  }
+  return replaceExactly(text, text.slice(start, end), [
+    '## If tools are not visible', '',
+    'Check available and deferred MaxVideoAI tools and their input schemas.',
+    'Use the tool’s own arguments. Never guess a field from a similar tool.',
+    'An empty resource list does not mean tools are absent. Check connection status.',
+    'Only for a reported sign-in problem, use ChatGPT’s reconnect flow.',
+    'Rediscover tools and resume the brief with the same model, settings, references',
+    'and job IDs. Recover submitted work first. Reconnecting never approves a charge.',
+    'If still blocked, help creatively and identify which live facts are unverified.', '',
+    '## Changes and corrections', '', editScope, '', recoverInputs, '', comparisonInputs, '', '',
+  ].join('\n'));
+}
+
 function main() {
   const args = process.argv.slice(2);
   const values = new Map();
@@ -141,67 +189,83 @@ function main() {
   };
   writeFileSync(join(bundle, 'mcp.json'), json(mcpManifest));
   const planPath = join(bundle, 'skills/plan/SKILL.md');
-  const plan = replaceExactly(readFileSync(planPath, 'utf8'), '## Classify the decision', [
-    '## Give a useful first answer', '',
-    'Write natural French or English to match the conversation. Follow any other',
-    'language the user chooses. Preserve the language of spoken lines separately.',
-    'For an opening, start with a visible action. Only add dialogue when the brief allows speech. Keep silent openings visual.',
-    'For a complete video plan,',
-    'give timed shots that add up to any requested length and a reusable prompt.',
-    'For a photo suggest one motion without requiring an upload. For audio draft',
-    'the words or sound cues. Stop there when that answers the request.', '',
-    'For a photo film, explain which images to pick and how a shared detail or',
-    'movement can connect them. Distinguish a single photo to animate from a',
-    'sequence or a start and end frame. Help before asking to see any files.',
-    'For a creator-style ad, use the product and audience from context. If the',
-    'product is missing, ask what it does in one short question. Otherwise tie',
-    'the opening action to a specific use. If someone speaks, write a natural line.',
-    'For a faceless ad, show hands or the product. Keep any requested voiceover.',
+  let plan = chatGptSkill(readFileSync(planPath, 'utf8'), 'plan');
+  plan = replaceExactly(plan, 'a video or image budget or pricing estimate,',
+    'a video or image budget or pricing estimate even for a named model,');
+  plan = replaceExactly(plan, '## Classify the decision', [
+    '## Develop the brief', '',
+    'Use natural French or English as requested, or the user’s other language.',
+    'Preserve the language of spoken lines separately.',
+    'Only add dialogue when the brief allows speech. Keep silent openings visual.',
+    'For a full plan, give timed shots adding up to the requested length and a reusable prompt.',
+    'Test every shot against the brief. If a cutaway fits any story, replace it',
+    'with a consequence of the previous action. Keep requested props. For a dream',
+    'scene, a small gesture can reveal how the setting behaves.',
+    'For a photo film, explain which images to pick and link them with a movement.',
+    'Suggest one motion for a still without requiring an upload. For audio draft',
+    'the words or sound cues. Stop when that answers the question.', '',
+    'For a creator-style ad, tie the opening action to a specific use of the product.',
+    'If the product is missing, ask what it does.',
+    'For faceless footage show hands or the product. Preserve a requested voiceover.',
     'Never invent a customer experience, testimonial or performance claim.',
-    'A product page can inform a script only from facts actually read or supplied.',
-    'A link does not grant permission to import its media.',
-    'After a written storyboard, offer to create a visual board from the same',
-    'shots. Wait for the user to request it and follow the image quote and',
-    'approval rules before creating any images.', '',
-    'For a long video, check the selected mode’s live duration. Keep one take',
-    'when requested and supported. Otherwise propose a cut on an action. Reuse',
-    'authorized guides, preserve screen direction and check voice continuity.',
-    'Count a returned standalone continuation only once. Compare approaches',
-    'using the same finished length and number of attempts per shot. Check the',
-    'total in seconds, including partial minutes. For a range, keep both endpoints.',
-    'State whether narration, music and editing are included.',
-    'Never submit an unsupported length as one clip. Start planning without files.', '',
-    'Planning and estimates need no wallet check or spending approval. For a',
-    'video budget before upload, check get_model_details and use',
-    'calculate_project_budget with the supported referenceRoles and live settings.',
-    'Use one attempt per clip unless the user asks for more. Name assumptions and',
-    'show the total and currency. If a price depends on actual media, explain',
-    'what is missing and still deliver the plan. Never invent assets, substitute',
-    'text-to-video for a requested image animation, or guess a price.', '',
+    'Use only facts actually supplied or read. A link does not authorize an import.',
+    'After a written storyboard, offer a visual board using the same shots.',
+    'Wait for a request and follow image quote and approval rules.', '',
+    'For a long video, check live duration limits. Keep one take when supported',
+    'and requested. Otherwise propose a cut on an action. Preserve screen direction',
+    'and check voice continuity. Count each standalone continuation once.',
+    'Compare the same finished length and attempt assumptions. Check the',
+    'total in seconds, including partial minutes and both endpoints of a range.',
+    'Separate narration, music and editing. Split unsupported lengths into shots.', '',
+    '## Estimate before upload', '',
+    'For an estimate only, even after a model choice, no upload, no wallet check',
+    'and no quote. Treat “Combien environ ?” or “Roughly how much?” as planning.',
+    'For a video budget, check get_model_details and use',
+    'calculate_project_budget with supported referenceRoles and live settings.',
+    'Use one attempt per clip unless requested otherwise. Show assumptions, total',
+    'and currency. If pricing depends on missing media, give the plan and explain',
+    'what is missing. Never invent assets, substitute text-to-video or guess a price.',
     '## Classify the decision',
   ].join('\n'));
+  plan = replaceExactly(plan, 'After choice, inspect its exact details and',
+    'Only for a requested exact quote or render, check the selected mode and');
+  plan = replaceExactly(plan, 'When a local image, video, or audio file is needed as a typed input for the',
+    'When the user requests an import or actual media is needed for the');
   writeFileSync(planPath, plan);
   const generatePath = join(bundle, 'skills/generate/SKILL.md');
-  let generate = readFileSync(generatePath, 'utf8');
+  let generate = chatGptSkill(readFileSync(generatePath, 'utf8'), 'generate');
+  generate = replaceExactly(generate,
+    'Chain from plan after a model is chosen, or use directly when the request is already concrete. NOT for: open-ended project planning, model comparison, or a budget or pricing estimate before a request is selected (use plan).',
+    'NOT for: ideas, comparisons or estimates, even for a named model (use plan). A model choice alone does not request a quote or render.');
   generate = replaceExactly(generate, '## Validate the concrete request', [
     '## Before collecting render inputs', '',
-    'For a new paid image, video or audio render, check get_account_status once',
-    'before requesting uploads, permissions or a quote. Skip this check for',
-    'planning, comparison, a standalone import, recovery or a previously approved',
-    'quote. At zero credits, pause wallet-funded rendering and use the planning',
-    'path below. Never switch to a trial automatically. Only a returned available',
-    'preset can qualify separately and still needs its own quote and approval.', '',
+    'For estimates only use plan. For an exact quote or new paid image,',
+    'video or audio render, check get_account_status once before requesting uploads,',
+    'permissions or a quote. Skip for an independent import, recovery or a previously',
+    'approved quote. At zero credits or ZERO_CREDIT_BALANCE, stop the wallet-funded',
+    'path and continue planning. Never switch to a trial automatically. Only a live',
+    'available preset can qualify and still needs its own quote and approval.', '',
     'For a requested import check review_reference_rights unless already accepted.',
-    'Wait for the connected person to accept on the card or account page. Reuse',
-    'the same authorized files after acceptance. Never accept on the user’s behalf.',
-    'For an edit, use the selected source clip. Follow durationPolicy and omit',
-    'durationSec for source_video. A different length needs a separate decision.',
-    'For linked clips, confirm each quote individually. A completed take does',
-    'not imply the next one is approved or that an edited movie exists.',
-    'For first_frame, middle_frame or last_frame omit slot. Keep the roles and',
-    'order of all selected images. For voice_only put narration in settings.script',
-    'and omit durationSec. Check variant settings with list_audio_capabilities.', '',
+    'Wait for the connected person to accept on the card or account page. If they',
+    'decline, stop the transfer. Never accept for them. Reuse authorized assets.',
+    'For an edit, follow durationPolicy and omit durationSec for source_video.',
+    'Omit framing when inherited. For linked clips, confirm each quote individually.',
+    'A completed take does not approve the next one or assemble the finished film.',
+    'For first_frame, middle_frame or last_frame omit slot. Keep image roles and order.',
+    'For audio read the chosen variant’s settingsGuide from list_audio_capabilities.',
+    'For voice_only put narration in settings.script and omit durationSec.',
+    'Omit a separate prompt only when optional.', '',
     '## Validate the concrete request',
+  ].join('\n'));
+  generate = replaceExactly(generate, [
+    'browser destination as the manual fallback. In Codex or Claude Code, create one',
+    'link per local file and run the packaged local helper. It reads local bytes and',
+    'returns asset IDs without sending a raw local path to the MCP server, publishing',
+    'a public URL, or using Computer Use. After the browser fallback, call',
+    '`list_media`; after the in-chat importer or helper, use returned IDs directly.',
+  ].join('\n'), [
+    'browser destination as the manual fallback. After browser upload, call',
+    '`list_media`. After the in-chat importer, use returned IDs directly.',
   ].join('\n'));
   const directFunding = [
     '## Account and funding', '',
@@ -227,12 +291,13 @@ function main() {
     'initiate a funding handoff. Never switch to another tool or website to bypass',
     'this boundary. Any later attempt still needs a fresh exact quote and explicit approval.', '',
   ].join('\n') + '\n');
+  generate = replaceExactly(generate,
+    'Invalid live field: refresh `get_model_details`; never guess a replacement.',
+    'For invalid video or image settings check `get_model_details`. For audio use `list_audio_capabilities`.');
   generate = replaceExactly(generate, 'paid confirmation, recovery, retry, trial decision, or top-up handoff.',
     'paid confirmation, recovery, retry, or trial decision.');
   generate += [
-    '', '## Directory workflows and existing entitlements', '',
-    'Read references/extended-workflows.md for Audio, Character Builder, saved',
-    'identities and Recast, creator tools, subtitles and saved Studio edits.',
+    '', '## Saved edits and exports', '',
     'Discover the actual exposed tools and execution gates before choosing a path.',
     'Use the exact owned sources and preserve every returned quote, revision and',
     'recovery identity. Every generation or rendered export follows its current exact quote',
@@ -240,15 +305,39 @@ function main() {
     'Export SRT/VTT directly with export_subtitle_text when requested; this neither',
     'retranscribes nor requires a rendered-export quote.',
     'A web-only destination is not an execution or automatic media transfer.',
-    'For timeline edits, repeat only the exact request with its original idempotency',
+    'After an uncertain timeline edit, read get_studio_timeline before retrying.',
+    'If already applied, stop. Check the latest revision and locks for conflicts.',
+    'Repeat only the exact request with its original idempotency',
     'key; changed content requires a new key. Do not fabricate media IDs, source',
     'timings, dimensions or completed results.',
     'Keep the conversation and creative decisions with the host. Never start',
     'Studio assistance or charge Sol/Luna to carry out the host conversation.',
-    'All workflows use existing account entitlements. If they are insufficient,',
-    'explain the limitation and stop; do not route around the funding boundary.', '',
+    '',
   ].join('\n');
   writeFileSync(generatePath, generate);
+  const referencesPath = join(bundle, 'skills/generate/references/reference-inputs.md');
+  let references = replaceExactly(readFileSync(referencesPath, 'utf8'), [
+    'If a tool returns `REFERENCE_RIGHTS_REQUIRED`, show its account link to the user.',
+    'They accept the rules once on MaxVideoAI. After they return, retry the interrupted',
+    'step with the same references. Keep the usual explicit approval for paid generation.',
+  ].join('\n'), [
+    'On `REFERENCE_RIGHTS_REQUIRED`, check `review_reference_rights` if available.',
+    'If already accepted, continue. Otherwise show the card or returned account link.',
+    'If the user declines, stop. After verified acceptance, resume only the interrupted',
+    'step with the same references. Paid generation requires separate approval.',
+  ].join('\n'));
+  references = replaceExactly(references, [
+    'multi-file importer. The browser page is the manual fallback. Codex and Claude',
+    'Code may create one destination per local file and run the packaged helper so',
+    'the local path never reaches the MCP server. Never publish private references',
+    'at a public URL, invent an upload URL, or depend on Computer Use. Re-list only',
+    'after the browser fallback; the in-chat importer and helper return usable IDs.',
+  ].join('\n'), [
+    'multi-file importer. Never publish private references, invent an upload URL,',
+    'or depend on Computer Use. Re-list only after the manual browser fallback.',
+    'The in-chat importer returns usable IDs.',
+  ].join('\n'));
+  writeFileSync(referencesPath, references);
   const safetyPath = join(bundle, 'skills/generate/references/generation-safety.md');
   let safety = readFileSync(safetyPath, 'utf8');
   safety = replaceExactly(safety, 'job, needs more account funding, or asks about an unsuccessful result.',

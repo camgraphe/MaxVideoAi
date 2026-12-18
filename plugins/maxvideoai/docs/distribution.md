@@ -14,8 +14,9 @@ platform approval or a directory record.
 
 ## Local candidates — 2026-12-18 UTC
 
-The generic package 0.3.10 and ChatGPT directory package 0.3.31 are separate
-local candidates. Keep the public installation pin and the registry record
+The generic package 0.3.10 and ChatGPT directory package 0.3.32 are separate
+local candidates. Version 0.3.32 revises the ChatGPT skills after the 0.3.31
+archive. Neither ZIP is evidence of publication. Keep the public installation pin and the registry record
 on their observed versions. Both skills read the connected server's mode facts
 before proposing a photo-only estimate. If the field is absent, give the plan
 and describe what is needed for an estimate. See the bilingual scenarios in
