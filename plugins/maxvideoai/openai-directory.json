@@ -1,5 +1,5 @@
 {
-  "version": "0.3.31",
+  "version": "0.3.32",
   "interface": {
     "shortDescription": "Create and edit AI media",
     "longDescription": "Make a film from your photos, plan a creator-style product ad or turn a script into a storyboard. Get help choosing reference images, writing prompts and comparing model costs before uploading files. Planning uses no MaxVideoAI credits. Rendering uses your existing account credits after you approve the exact price. With a zero balance you can keep working on your project in chat. Connect your MaxVideoAI account to create images, video and audio, reuse characters, edit clips in Studio, add subtitles and download finished media.",
@@ -79,7 +79,7 @@
     }
   },
   "publication": {
-    "release_notes": "Starts from your own photos, product or video budget. Helps you pick references, write a storyboard and compare production costs before uploading files. Checks the account before render-only uploads and keeps a reusable prompt or script if the balance is zero. Clarifies reference permissions, frame roles and voiceover settings. Rendering still requires approval of a fresh exact quote.",
+    "release_notes": "Starts from your own photos, product or video budget. Helps you pick references, write a storyboard and compare production costs before uploading files. Checks the account before render-only uploads and keeps a reusable prompt or script if the balance is zero. Distinguishes estimates from exact quotes even for a named model. Clarifies reference permissions, frame roles and voiceover settings. Helps preserve the requested framing, sound and shot across corrections. Rendering still requires approval of a fresh exact quote.",
     "translations": {
       "fr-FR": {
         "subtitle": "Créer et monter avec l’IA",
