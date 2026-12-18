@@ -49,6 +49,7 @@ export type AudioPlaybackLayer = {
 
 export type WorkspaceProgramSnapshotPayload = {
   dataUrl?: string;
+  pendingFrame?: boolean;
   filename: string;
   height: number;
   playheadSec: number;
@@ -442,7 +443,7 @@ export function useProgramPlaybackSync({
       if (visibleLayer.mediaKind === 'video') {
         const video = playbackVideoRefs.current.get(visibleLayer.item.id);
         if (!video || video.seeking || video.readyState < 2) {
-          onSendSnapshotToCanvas(basePayload);
+          onSendSnapshotToCanvas({ ...basePayload, pendingFrame: true });
           return;
         }
         drawPlaybackLayerSnapshotSource(context, video, visibleLayer, previewDimensions);
@@ -453,7 +454,7 @@ export function useProgramPlaybackSync({
       const image = Array.from(document.querySelectorAll<HTMLImageElement>('[data-playback-image-item-id]'))
         .find((element) => element.dataset.playbackImageItemId === visibleLayer.item.id);
       if (!image?.complete) {
-        onSendSnapshotToCanvas(basePayload);
+        onSendSnapshotToCanvas({ ...basePayload, pendingFrame: true });
         return;
       }
       drawPlaybackLayerSnapshotSource(context, image, visibleLayer, previewDimensions);

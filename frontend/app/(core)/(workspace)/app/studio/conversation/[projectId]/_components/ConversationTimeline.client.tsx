@@ -71,7 +71,7 @@ export function ConversationTimeline({onAttachFrame,accountKey,projectId,project
   const inspecting=trial?!!targetClip:manualInspector;
   const [preview,setPreview] = useState<WorkspaceTimelineItem[] | null>(null);
   const [creating,setCreating] = useState(false);
-  const [frameNotice,setFrameNotice] = useState(false);
+  const [frameNotice,setFrameNotice] = useState<'pending'|'unavailable'|null>(null);
   const [localError,setLocalError] = useState<string | null>(null);
   const [trimEdge,setTrimEdge] = useState<'start'|'end'>('end');
   const [replacement,setReplacement] = useState<{clipId:string;revision:number}|null>(null);
@@ -98,19 +98,19 @@ export function ConversationTimeline({onAttachFrame,accountKey,projectId,project
   const duration = items.reduce((end,item) => Math.max(end,item.startSec+item.durationSec),0);
   const cuts = useMemo(() => Array.from(new Set(items.flatMap(item => [item.startSec,item.startSec+item.durationSec]))).sort((a,b) => a-b),[items]);
   const playback = useWorkspaceTimelinePlayback({projectFps: fps,studioNotices: copy.notices,timelineDurationSec: duration,timelineCutPoints: cuts,onNotice: setLocalError,onResetExportRangeMode: () => {}});
-  useEffect(()=>{setFrameNotice(false);},[monitor,playback.playheadSec,view?.data.revision,selected]);
+  useEffect(()=>{setFrameNotice(null);},[monitor,playback.playheadSec,view?.data.revision,selected]);
   // Following the playhead must never silently select a target in Milo.
   const selectFromPlayback = useCallback((id:string)=>{if(!trial)setSelected(id);},[trial]);
   const layers = useProgramPlaybackSync({isPlaying: monitor && playback.isTimelinePlaying,items,playheadSec: conversationMonitorTime(playback.playheadSec,duration,fps),projectSettings: settings,selectedItemId: selected,onSelectItem: selectFromPlayback,onSendSnapshotToCanvas: snapshot => {
     if (!onAttachFrame) return;
     // Use only decoded pixels. A source URL or an entire video must never become a photo attachment.
     const jpeg=snapshot.dataUrl?.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/]+=*)$/)?.[1];
-    if(!jpeg){setFrameNotice(true);return;}
+    if(!jpeg){setFrameNotice(snapshot.pendingFrame?'pending':'unavailable');return;}
     const bytes=Uint8Array.from(atob(jpeg),char=>char.charCodeAt(0));
     const frame=new File([bytes],`plan-${snapshot.timecode.replace(/[^0-9]+/g,'-')}.jpg`,{type:'image/jpeg'});
     // The player is already paused. Attaching a frame must keep this image
     // and the playhead visible while the user describes it in the chat.
-    setFrameNotice(false);
+    setFrameNotice(null);
     if (!trial) {closeMonitor();trim.cancel();setExpanded(false);}
     onAttachFrame(frame);
   }});
@@ -349,10 +349,10 @@ export function ConversationTimeline({onAttachFrame,accountKey,projectId,project
         <ConversationSubtitlePreview document={timeline.view?.sequenceSubtitle?.document} items={items} timeMs={conversationMonitorTime(playback.playheadSec,duration,fps)*1000}/>
       </div>
       {onAttachFrame && !trim.active && !timeline.busy && !timeline.error && layers.playbackLayers.filter(layer=>layer.isVisible).length===1 && <button type="button" className={styles.attachFrame}
-        title={t('Attach this frame to your next message','Joindre cette image au prochain message')}
-        aria-label={t('Attach this frame to your next message','Joindre cette image au prochain message')}
+        title={t('Attach this frame to your next message','Joindre cette image au prochain message','Adjuntar esta imagen al próximo mensaje')}
+        aria-label={t('Attach this frame to your next message','Joindre cette image au prochain message','Adjuntar esta imagen al próximo mensaje')}
         onClick={()=>{stopPlayback();layers.handleSendSnapshotToCanvas();}}>
-        <Camera size={16}/><span>{t('Attach frame','Joindre l’image')}</span>
+        <Camera size={16}/><span>{t('Attach frame','Joindre l’image','Adjuntar imagen')}</span>
       </button>}
       {!trial&&<button className={styles.close} aria-label={t('Collapse monitor','Replier le moniteur')} onClick={closeMonitor}><X size={16}/></button>}
     </div>}
@@ -501,9 +501,11 @@ export function ConversationTimeline({onAttachFrame,accountKey,projectId,project
     </div>}
     {replacement && <ImageReferenceLibrary trial={trial} offline={offline} accountKey={accountKey} characterProjectId={projectId} purpose="replacement" mediaEnabled mediaKinds={replacementClip && isWorkspaceTimelineAudioTrack(replacementClip.track) ? ['audio'] : replacementClip?.mediaKind === 'image' ? ['image','video'] : ['video','image']} locale={locale} returnFocusTo={replacementTrigger.current} onClose={() => setReplacement(null)} onSelect={replaceFromLibrary}/>}
     {frameNotice && monitor && <div role="status" className={styles.recover}>
-      {t('This frame is unavailable. Try again when paused, select the shot or attach a photo.',
-        'Image indisponible. Réessaie en pause, sélectionne le plan ou joins une photo.',
-        'Imagen no disponible. Pausa y vuelve a intentarlo, elige el plano o adjunta una foto.')}
+      {frameNotice==='pending'
+        ? t('Wait for the picture to load, then try again.', 'Attends que l’image s’affiche et réessaie.', 'Espera a que aparezca la imagen e inténtalo de nuevo.')
+        : t('This frame is unavailable. Select the shot or attach a photo.',
+          'Image indisponible. Sélectionne le plan ou joins une photo.',
+          'Imagen no disponible. Elige el plano o adjunta una foto.')}
     </div>}
     {trial && (timeline.error || localError) ? <div className={styles.recover} role="alert">
       <span>{timeline.error==='STUDIO_REVISION_CONFLICT'
