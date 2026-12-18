@@ -159,6 +159,13 @@ the capability cannot bypass ownership checks on the underlying session.
 
 ## Agent behavior
 
+In the ChatGPT directory, check the wallet before requesting files solely for a
+paid render. A user can still explicitly request a standalone import. Before an
+authorized transfer, use `review_reference_rights` if acceptance is unknown.
+Wait for the connected person to accept and reuse their selected files. This
+does not authorize a render. See the [18 December client guidance](mcp-client-experience.md)
+for planning without files and handling numbered opening and ending frames.
+
 1. Use `list_media` only when the user wants an existing library asset.
 2. Prefer `import_reference_files` when the host provides an authorized file
    handle. Reuse successful IDs directly; do not re-list.
@@ -169,6 +176,15 @@ the capability cannot bypass ownership checks on the underlying session.
    retry only failed files. The MCP App reports successful IDs even when another
    selected file fails.
 6. Never expose capability URLs, raw local paths, or internal IDs in normal chat.
+
+In both profiles an import returning no verified assets now sets `isError`
+and preserves the ordered results and library destination. When every file
+is rejected as invalid, offer fresh authorized handles or the private picker.
+A missing storage receipt is uncertain. Check the library before retrying.
+A mixed batch retains valid IDs and identifies only failed positions to
+recover. Stop any preparation that depends on a missing file. Before this
+change a successful tool outcome could represent an entirely failed batch.
+Never equate a successful transfer request or link with a verified file.
 
 ## Host language and existing attachments — 29 November 2026
 

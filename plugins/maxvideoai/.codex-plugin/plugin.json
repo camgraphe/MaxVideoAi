@@ -1,6 +1,6 @@
 {
   "name": "maxvideoai",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "description": "MaxVideoAI is a multi-model AI production service for planning video and image work, comparing current models, estimating project budgets, preparing exact quotes, approving paid generations, recovering results, and keeping media in one account library. A MaxVideoAI account is required.",
   "author": { "name": "MaxVideoAI", "url": "https://maxvideoai.com" },
   "homepage": "https://maxvideoai.com/mcp",
@@ -38,9 +38,9 @@
     "privacyPolicyURL": "https://maxvideoai.com/legal/privacy",
     "termsOfServiceURL": "https://maxvideoai.com/legal/terms",
     "defaultPrompt": [
-      "Plan a 30-second product film and compare current models.",
-      "Quote this image-to-video request, then wait for my approval.",
-      "Use my MaxVideoAI references to create a video."
+      "I want to make a film from my photos. Which ones should I pick?",
+      "Help me open a UGC ad with something my product actually does.",
+      "How can I change the setting in my video and keep the speaker’s gestures?"
     ]
   }
 }

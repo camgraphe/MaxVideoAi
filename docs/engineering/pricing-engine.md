@@ -1656,6 +1656,13 @@ exact source length as output, including fractions. Extend bills the selected
 length of the new segment. The input-video total and output duration have
 independent 45-second limits. Image and audio references do not add charges.
 
+For a project estimate only, `priceProjectBudgetLine` accepts 1–50 declared
+stills in HappyWan or HappyWan Prime Reference mode. The pricing basis has
+zero video input seconds and an explicit `images_only` assumption. This path
+does not measure files, persist a quote or authorize generation. General
+references and mixtures cannot establish that assumption. Leave the line
+unpriced when timing is unknown. All actual quotes use the owned-media path.
+
 Fal catalog rates at 480p/720p/1080p are USD 0.05/0.10/0.20 per second for
 both Standard quantities. Prime output is USD 0.068/0.14/0.28 and Prime input
 is USD 0.0408/0.084/0.168. The initial customer cells apply a multiplier of 1.6

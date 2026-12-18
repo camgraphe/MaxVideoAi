@@ -886,6 +886,56 @@ test('Studio recommends compatible edit models for the actual clip and keeps an 
   await assert.rejects(compare('Exact output required',{durationSec:4.132},['wan-3']),{code:'PARAMETER_INVALID'});
 });
 
+test('an MCP edit takes its timing from the original and a conflicting duration is never silently discarded', async context => {
+  context.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-18T02:00:00Z') });
+  const owner = { authMethod: 'oauth' as const, userId: 'owner', clientId: 'client', emailVerified: true };
+  const source = {
+    assetId: 'ma_' + 'b'.repeat(32), mediaKind: 'video' as const, role: 'source' as const,
+    width: 1080, height: 1920, durationSec: 4.132, fps: 24,
+    storageUrl: 'https://cdn.maxvideoai.com/private-original.mp4', mimeType: 'video/mp4', sizeBytes: 100_000,
+  };
+  const scenario = {
+    surface: 'video' as const, mode: 'v2v' as const, prompt: 'Keep my gesture, change only the setting.',
+    modelOrder: 'recommended' as const, settings: { resolution: '720p' },
+    references: [{ kind: 'asset' as const, role: 'source' as const, assetId: source.assetId }],
+  };
+  let reads = 0;
+  const deps = dependencies({
+    listPublicEngines: async () => ['happywan-prime', 'happywan'].map(candidate),
+    resolveGenerationReferences: async () => [source],
+    priceGeneration: async (request, tier) => {
+      reads++;
+      const priceCents = request.engineId === 'happywan' ? 119 : 81;
+      return { priceCents, currency: 'USD', membershipTier: tier, pricingSnapshot: {
+        totalCents: priceCents, currency: 'USD', membershipTier: tier, meta: { output_duration_sec: source.durationSec },
+      } };
+    },
+  });
+  const comparison = await compareGenerationPrices(scenario, owner, deps);
+  assert.deepEqual(comparison.options.map(row => row.modelId), ['happywan', 'happywan-prime']);
+  assert.ok(comparison.options.every(row => row.outputDurationSec === source.durationSec && row.settings.durationSec === undefined));
+  const priced = reads;
+  await assert.rejects(compareGenerationPrices({
+    ...scenario, settings: { ...scenario.settings, durationSec: 5 }, candidateModelIds: ['happywan'],
+  }, owner, deps), error => {
+    assert.ok(error instanceof Error);
+    assert.match(error.message, /source video.*durationSec.*different length/i);
+    assert.doesNotMatch(JSON.stringify(error), /private-original|Keep my gesture/);
+    return true;
+  });
+  for (const aspectRatio of ['9:16', '16:9']) {
+    await assert.rejects(compareGenerationPrices({
+      ...scenario, settings: { ...scenario.settings, aspectRatio }, candidateModelIds: ['happywan'],
+    }, owner, deps), error => {
+      assert.ok(error instanceof Error);
+      assert.match(error.message, /source video.*aspectRatio.*refram/i);
+      assert.doesNotMatch(JSON.stringify(error), /private-original|Keep my gesture/);
+      return true;
+    });
+  }
+  assert.equal(reads, priced);
+});
+
 test('Studio compares both HappyWan variants first for a compatible edit with exact inherited timing', async () => {
   const { studioEditComparisonPolicy } = await import('../frontend/src/server/studio/conversation-video-edit-preference');
   const durationSec = 4.132;
@@ -1058,7 +1108,15 @@ test('plugin compares a set of owned photos as guides for one shot and preserves
     {kind:'asset', assetId:ids[0], role:'first_frame'},
     {kind:'asset', assetId:ids[1], role:'last_frame'},
   ]);
-  assert.equal(reads,6,'each selection resolves its private assets only once');
+  const numbered = await client.callTool({name:'compare_generation_prices', arguments:{
+    ...input, mode:'i2v', settings:{durationSec:6,resolution:'1080p'}, candidateModelIds:['seedance-2-5'],
+    references:[{kind:'asset',assetId:ids[0],role:'first_frame',slot:0},{kind:'asset',assetId:ids[1],role:'last_frame',slot:1}],
+  }});
+  assert.ok(!numbered.isError, JSON.stringify(numbered.structuredContent));
+  const selected = (numbered.structuredContent as GenerationPriceComparison).options[0];
+  assert.deepEqual(selected.references, legacyFrame.options[0].references);
+  assert.deepEqual(selected.price, legacyFrame.options[0].price);
+  assert.equal(reads,7,'each selection resolves its private assets only once');
   const sixteenGuides = { ...input, mode:'i2v', settings:{durationSec:6,resolution:'1080p'},
     references:Array.from({length:16}, (_,i)=>({kind:'asset',assetId:'image-'+i,role:'first_frame'})) };
   const accepted = await client.callTool({name:'compare_generation_prices', arguments:{...sixteenGuides,candidateModelIds:['seedance-2-5']}});
@@ -1089,6 +1147,29 @@ test('a comparison without a required starting image tells the host how to resum
     return true;
   });
   assert.equal(priced, 0);
+});
+
+test('an open ten-second image comparison can request a frame even when shorter models reject the duration', async () => {
+  const owner = {authMethod:'oauth' as const, userId:'owner', clientId:'client', emailVerified:true};
+  const request = {...input, mode:'i2v' as const, settings:{durationSec:10}, references:[]};
+  const catalog = ['happywan', 'veo-3-1', 'seedance-2-5'];
+  const deps = dependencies({
+    listPublicEngines:async () => catalog.map(candidate),
+    priceGeneration:async () => assert.fail('No owned image, no price comparison'),
+  });
+  await assert.rejects(compareGenerationPrices(request, owner, deps), (error:any) => {
+    assert.ok(error.nextAction.validationFailures.some((v:any) => v.code === 'REFERENCE_REQUIRED'));
+    assert.ok(error.nextAction.validationFailures.some((v:any) => v.field === 'durationSec'));
+    assert.equal(error.code, 'REFERENCE_REQUIRED');
+    assert.equal(error.nextAction.frameImageRequired, true);
+    assert.match(error.message, /calculate_project_budget.*referenceRoles/);
+    assert.match(error.message, /some models/i);
+    return true;
+  });
+  for (const pinned of [{candidateModelIds:catalog}, {baselineModelId:'veo-3-1'}, {candidateModelIds:['veo-3-1']}]) {
+    await assert.rejects(compareGenerationPrices({...request,...pinned}, owner, deps), {code:'PARAMETER_INVALID'});
+  }
+  await assert.rejects(compareGenerationPrices(request, actor, deps), {code:'PARAMETER_INVALID'});
 });
 
 test('a missing MiniMax H3 frame exposes the supported start-or-end choice', async () => {

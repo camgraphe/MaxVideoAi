@@ -19,15 +19,15 @@ export const listModelsInputSchema = z.object({
   mode: generationMode.nullable().default(null)
     .describe('Requested generation mode, or null unless the user constrained it.'),
   aspectRatio: z.string().trim().min(1).nullable().default(null)
-    .describe('Requested aspect ratio, or null unless the user constrained it.'),
+    .describe('Selectable output ratio, or null when unstated. To keep the source framing, use null and verify inheritsSourceFraming. For a different canvas, keep the requested target.'),
   resolution: z.string().trim().min(1).nullable().default(null)
     .describe('Requested resolution, or null unless the user constrained it.'),
   maxDurationSec: z.number().positive().max(300).nullable().default(null)
-    .describe('Maximum duration requested by the user, or null. Never use 300 as a placeholder.'),
+    .describe('Required length of a single clip, not the finished film. Use null for a project total or when unstated. Never use 300 as a placeholder.'),
   audio: z.boolean().nullable().default(null)
-    .describe('Whether the user explicitly requires or excludes audio, or null when unstated.'),
+    .describe('Filter by generated audio capability. False lists models without it. For silent output including optional sound, use recommend_models. Use null when unstated.'),
   referenceImages: z.boolean().nullable().default(null)
-    .describe('Whether the user explicitly requires or excludes reference images, or null when unstated.'),
+    .describe('Filter by image guide capability. False lists models without it. To omit optional guides, use recommend_models. Use null when unstated.'),
   limit: z.number().int().min(1).max(50).nullable().default(null)
     .describe('Maximum number of matching models requested by the user, or null for the service default.'),
 }).strict();

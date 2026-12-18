@@ -111,7 +111,13 @@ test('prepare_audio_generation returns an exact owned quote without charging or 
       const failure = error as { code?: string; nextAction?: { reason?: string; balanceCents?: number } };
       assert.equal(failure.code, 'INSUFFICIENT_FUNDS');
       assert.equal(failure.nextAction?.reason, 'ZERO_CREDIT_BALANCE');
-      assert.equal(failure.nextAction?.balanceCents, 0);
+      assert.deepEqual(failure.nextAction, {
+        type: 'continue_planning', reason: 'ZERO_CREDIT_BALANCE', balanceCents: 0,
+        quoteCreated: false, canConfirm: false,
+        costEstimate: { amountCents: 45, currency: 'USD', formattedAmount: '$0.45' },
+      });
+      assert.equal(providerCalls, 0);
+      assert.equal(debitCalls, 0);
       return true;
     },
   );

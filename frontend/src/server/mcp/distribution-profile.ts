@@ -1,5 +1,5 @@
 import { isMcpOpenaiDirectoryHost } from '@/lib/mcp-host-routing';
-import { ZERO_CREDIT_BALANCE_ACTION, ZERO_CREDIT_BALANCE_MESSAGE, ZERO_CREDIT_BALANCE_REASON } from '@/server/agent-api/zero-credit-balance';
+import { ZERO_CREDIT_BALANCE_REASON, zeroCreditPreparation } from '@/server/agent-api/zero-credit-balance';
 import { isMcpOpenaiDirectoryEligible, resolveMcpConfig, type McpConfig } from '@/server/mcp/config';
 
 export type McpDistributionProfile = 'direct' | 'openai-directory';
@@ -46,16 +46,16 @@ export function projectMcpToolResult(value: object, policy?: McpToolResultPolicy
   if (record(result.error) && result.error.code === 'INSUFFICIENT_FUNDS') {
     const next = result.error.nextAction;
     const zeroBalance = (policy.tool === 'prepare_generation' || policy.tool === 'prepare_audio_generation')
-      && record(next) && next.reason === ZERO_CREDIT_BALANCE_REASON && next.balanceCents === 0;
+      && record(next) && next.reason === ZERO_CREDIT_BALANCE_REASON && next.balanceCents === 0
+      ? zeroCreditPreparation(next.costEstimate) : null;
     return {
       ...result,
       error: {
         ...result.error,
-        message: zeroBalance
-          ? ZERO_CREDIT_BALANCE_MESSAGE
-          : 'The connected account has insufficient existing entitlements for this operation. No paid operation was submitted.',
+        message: zeroBalance?.message
+          ?? 'The connected account has insufficient existing entitlements for this operation. No paid operation was submitted.',
         retryable: false,
-        nextAction: zeroBalance ? ZERO_CREDIT_BALANCE_ACTION : null,
+        nextAction: zeroBalance?.nextAction ?? null,
       },
     };
   }
@@ -63,6 +63,13 @@ export function projectMcpToolResult(value: object, policy?: McpToolResultPolicy
     const account = { ...result };
     delete account.accountId;
     delete account.clientId;
+    if (record(account.wallet) && account.wallet.amountCents === 0) {
+      account.renderGuidance = 'This account has 0 credits. Pause wallet-funded rendering before collecting files. '
+        + 'Keep the brief. Provide a usable prompt, shot list or script now. Use read-only estimates where supported.'
+        + (record(account.trial) && account.trial.status === 'available'
+          ? ' Only the returned trial preset may qualify separately. A fresh quote and explicit approval are still required.'
+          : '');
+    }
     if (record(account.destinations)) {
       const destinations = { ...account.destinations };
       delete destinations.billing;

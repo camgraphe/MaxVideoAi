@@ -11,6 +11,7 @@ import type { PreparedAudioRun } from '@/server/audio/audio-run-reservation';
 
 import { isAudioRunCapabilityAvailable, listAudioCapabilities } from './audio-capabilities';
 import {
+  audioGenerationSettingsSchema,
   hashCanonicalAudioRequest,
   normalizeAudioGenerationRequest,
   audioRequestToGenerationBody,
@@ -112,12 +113,36 @@ function spendingError(dependencies: PrepareAudioGenerationDependencies): AgentA
   );
 }
 
+// These messages cross the MCP boundary. Only expose known public fields
+// and fixed guidance, never raw validation messages or provider diagnostics.
+const audioCorrections = new Map<string, [string, string]>([
+  ['audio_mood_required', ['settings.mood', 'Audio mood is required.']],
+  ['audio_engine_mismatch', ['engineId', 'Use the engineId paired with this mode in list_audio_capabilities.']],
+  ['duplicate_audio_role', ['references', 'Use each audio reference role only once.']],
+  ['audio_role_mismatch', ['references', 'Use an owned video for source_video and audio for voice_sample.']],
+  ['audio_source_unsupported', ['references', 'This mode does not accept source_video. Check list_audio_capabilities for a mode that fits the request.']],
+  ['source_video_required', ['references', 'Use the owned video as source_video. Reuse its returned asset ID.']],
+  ['audio_script_unsupported', ['settings.script', 'Narration requires a voice mode. Keep the script and check list_audio_capabilities.']],
+  ['audio_script_required', ['settings.script', 'Put the words to speak in settings.script, separate from the sound prompt.']],
+  ['voice_duration_unsupported', ['settings.durationSec', 'Voice length follows the narration. Omit durationSec for voice_only. Keep any target length in the brief.']],
+  ['voice_reference_unsupported', ['settings.voiceModel', 'Check the voice variants that accept voice_sample. Ask before changing the voice model.']],
+  ['audio_prompt_required', ['prompt', 'Describe the requested sound in prompt.']],
+  ['song_prompt_invalid', ['prompt', 'Describe the song in at least ten characters.']],
+  ['song_input_invalid', ['settings.lyrics', 'Use settings.lyrics for a song. Omit narration and exact duration.']],
+  ['source_video_duration_invalid', ['references', 'Check the source video duration against the selected audio mode.']],
+  ['source_video_probe_failed', ['references', 'The source video could not be verified. Select a readable owned video.']],
+]);
+
 function mapPreparationError(error: unknown): never {
   if (error instanceof AgentApiError) throw error;
-  if (error instanceof AudioGenerationError && error.code === 'audio_mood_required') {
-    throw new AgentApiError('PARAMETER_INVALID', 'Audio mood is required.', false, {
-      type: 'revise_request', field: 'settings.mood',
-    });
+  if (error instanceof AudioGenerationError && error.status === 400) {
+    const correction = audioCorrections.get(error.code);
+    const field = correction?.[0] ?? (error.field === 'prompt' ? 'prompt'
+      : error.field && Object.hasOwn(audioGenerationSettingsSchema.shape, error.field) ? 'settings.' + error.field : null);
+    if (field) {
+      const message = correction?.[1] ?? 'Check ' + field + ' against the selected variant in list_audio_capabilities. Keep the other settings.';
+      throw new AgentApiError('PARAMETER_INVALID', message, false, { type: 'revise_request', field });
+    }
   }
   const status = error && typeof error === 'object' && 'status' in error
     ? Number((error as { status?: unknown }).status)
@@ -226,7 +251,7 @@ export async function prepareAudioGenerationForActor(
   if (wallet.currency.toUpperCase() !== currency) {
     throw new AgentApiError('PARAMETER_INVALID', 'The wallet currency does not match this Audio quote.');
   }
-  if (dependencies.requireExistingCredits) assertWalletHasCredits(wallet.balanceCents);
+  if (dependencies.requireExistingCredits) assertWalletHasCredits(wallet.balanceCents, priceCents, currency);
   const quote = await dependencies.withTransaction(async executor => {
     const spending = await dependencies.checkSpendingLimits(
       { userId: principal.userId, priceCents, currency },

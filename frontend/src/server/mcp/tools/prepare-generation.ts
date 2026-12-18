@@ -9,7 +9,7 @@ import type { AgentPrincipal } from '@/server/agent-api/principal';
 import { CANONICAL_GENERATION_MODES } from '@/server/agent-api/generation-types';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { omitNullishToolInput } from '@/server/mcp/optional-tool-input';
-import { normalizeMcpFrameReference } from '@/server/mcp/reference-tool-input';
+import { normalizeMcpFrameReferences } from '@/server/mcp/reference-tool-input';
 import { runAgentTool } from '@/server/mcp/tool-result';
 import type { McpDistributionProfile } from '@/server/mcp/distribution-profile';
 
@@ -55,7 +55,7 @@ export const canonicalSettingsSchema = z.object({
     'Use one resolution supported by the selected mode from get_model_details, or null when not applicable.',
   ),
   aspectRatio: z.string().trim().min(1).max(64).nullable().default(null).describe(
-    'If the selected mode aspectRatios list is non-empty, use one supported value. If it is empty, send null or omit this field.',
+    'If inheritsSourceFraming is true or aspectRatios is empty, omit this field or send null. Otherwise use a supported aspectRatio. Discuss any requested reframing separately.',
   ),
   fps: z.number().int().min(1).max(240).nullable().default(null),
   audio: z.boolean().nullable().default(null).describe(
@@ -166,7 +166,9 @@ export const prepareGenerationInputSchema = z.object({
     'Seedance 2.5 native Draft only: draft selects finalizable 480p; final uses an owned ready draftJobId and inherits creative facts. Omit for ordinary generation. For final, omit mode, prompt, settings and references.',
   ),
   settings: canonicalSettingsSchema.nullable().default(null),
-  references: z.array(reference).max(MAX_GENERATION_REFERENCES).nullable().default(null),
+  references: z.array(reference).max(MAX_GENERATION_REFERENCES).nullable().default(null).describe(
+    'Keep reference roles and order. Omit slot for fixed frames. Ordered guides start at zero and exclude the source in v2v. Never use a project budget role for generation.',
+  ),
   subjects: z.array(canonicalSubjectSchema).min(1).max(7).nullable().default(null).describe(
     'Only when model details report subjects: ordered image/video subjects linked to zero-based role=reference positions in references. Subject references must be owned assets. Voice bindings are unavailable; never pass provider voice IDs.',
   ),
@@ -177,12 +179,13 @@ export const prepareGenerationInputSchema = z.object({
 
 function normalizePrepareGenerationInput(
   input: z.output<typeof prepareGenerationInputSchema>,
+  profile: McpDistributionProfile,
 ) {
   const { elements, ...rest } = input;
   return { ...omitNullishToolInput({
     ...rest,
     settings: input.settings === null ? null : omitNullishToolInput(input.settings),
-    references: input.references?.map(normalizeMcpFrameReference),
+    references: input.references && normalizeMcpFrameReferences(input.references, profile === 'openai-directory'),
   }), ...(elements ? {elements} : {}) };
 }
 
@@ -203,7 +206,7 @@ export function registerPrepareGenerationTool(
       title: profile === 'openai-directory' ? 'Review image or video setup' : 'Prepare a MaxVideoAI generation',
       description: [
         profile === 'openai-directory'
-          ? 'Validate the selected image or video setup and save its exact generation cost for review.'
+          ? 'Validate one image or video setup. Check get_account_status before render-only imports. With credits, save the exact generation cost for review. Omit slot for first_frame, middle_frame and last_frame.'
           : 'Use this to validate a complete selected AI video or image request and save an exact short-lived quote.',
         'Read get_model_details for the selected mode first, including t2v, i2v, i2v_standard, ref2v, fl2v, v2v, r2v, extend, a2v, retake and reframe.',
         'It saves the quote but does not spend or generate.',
@@ -214,11 +217,11 @@ export function registerPrepareGenerationTool(
         'Required private references must be present; if missing, no exact quote can be created.',
         'A project budget is only an estimate.',
         'For nullable inputs, omit or send null when not explicitly required by the selected mode’s live details or the user.',
-        'For video duration use settings.durationSec, never settings.duration.',
+        'For requested output use settings.durationSec, never settings.duration. Omit it for source_video timing.',
         'Use only supported settings and ordered reference roles; never infer constraints from a sibling mode.',
         'Treat expiresAt as UTC; declare definitive expiry only on QUOTE_EXPIRED, not a local-date comparison.',
         profile === 'openai-directory'
-          ? 'If existing credits are insufficient, pause the render. State any reported balance, keep the brief and offer to continue planning here. Purchases are unavailable in this integration.'
+          ? 'If existing credits are insufficient, pause the render. State the balance and any costEstimate as an estimate. Never confirm it. Keep the brief and give a reusable prompt or shot plan now. Purchases are unavailable in this integration.'
           : 'If credits are insufficient, use create_topup_link for this quote.',
         'Funding, discussion and ambiguous assent do not approve generation.',
         'Never substitute a named model or use a quote as a generation result.',
@@ -235,7 +238,7 @@ export function registerPrepareGenerationTool(
       },
     },
     async (input) => runAgentTool(() => services.prepareGeneration!(
-      normalizePrepareGenerationInput(input),
+      normalizePrepareGenerationInput(input, profile),
       principal,
     ), { profile, tool: 'prepare_generation' }),
   );

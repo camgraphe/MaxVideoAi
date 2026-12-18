@@ -91,6 +91,10 @@ function variantRequests(pack: AudioPackId): AudioGenerateRequestBody[] {
   return voices;
 }
 
+export function requiresAudioPrompt(mode: AudioPackId): boolean {
+  return ['music_only', 'sfx_only', 'song', 'ambience_only', 'cinematic'].includes(mode);
+}
+
 /** Projects the same packs, validation, configured providers and factual pricing models as web Audio. */
 export function listAudioCapabilities(env: NodeJS.ProcessEnv = process.env) {
   const modes = AUDIO_PACK_VALUES.map(mode => {
@@ -111,7 +115,7 @@ export function listAudioCapabilities(env: NodeJS.ProcessEnv = process.env) {
     });
     return { mode, engineId: config.engineId, label: config.label, output: config.audioOnly ? 'audio' : 'video_or_both',
       available: variants.some(variant => variant.available), variants,
-      prompt: { required: ['music_only', 'sfx_only', 'song', 'ambience_only', 'cinematic'].includes(mode), maxChars: mode === 'sfx_only' ? AUDIO_SFX_MAX_PROMPT_LENGTH : AUDIO_PROMPT_MAX_LENGTH },
+      prompt: { required: requiresAudioPrompt(mode), maxChars: mode === 'sfx_only' ? AUDIO_SFX_MAX_PROMPT_LENGTH : AUDIO_PROMPT_MAX_LENGTH },
       mood: { required: config.requiresMood, values: config.requiresMood ? [...AUDIO_MOOD_VALUES] : [] },
       narration: config.includesVoice ? { required: true, maxChars: AUDIO_SCRIPT_MAX_LENGTH } : null,
       lyrics: mode === 'song' ? { required: true, maxChars: AUDIO_LYRICS_MAX_LENGTH } : null,

@@ -12,6 +12,44 @@ MaxVideoAI's distributable MCP metadata names the protocol-generic endpoint
 directory distribution so that an installation path is never mistaken for a
 platform approval or a directory record.
 
+## Local candidates — 2026-12-18 UTC
+
+The generic package 0.3.10 and ChatGPT directory package 0.3.31 are separate
+local candidates. Keep the public installation pin and the registry record
+on their observed versions. Both skills read the connected server's mode facts
+before proposing a photo-only estimate. If the field is absent, give the plan
+and describe what is needed for an estimate. See the bilingual scenarios in
+`evals/` for testing before release.
+
+Validate the directory ZIP against the
+[OpenAI authentication contract](https://developers.openai.com/plugins/build/plugins#configure-mcp-authentication).
+The strict [MCP 1.0.0 JSON schema](https://agent-plugins.org/schemas/1.0.0/mcp.schema.json)
+rejects `extensions` on a streamable HTTP server. Check the transport on an
+in-memory copy without that field and separately check the original
+`extensions["com.openai"].auth` against the public OAuth configuration.
+Keep that field in the ZIP. Final portal validation and host testing are pending.
+
+## Codex installation check — 2026-12-18 UTC
+
+In an isolated profile, Codex CLI `0.177.1` added the public Git marketplace
+at `v0.3.9` and resolved commit `2ce0c7b4adf89201a20ed3a7429c6b25d5ca34a0`.
+The installed plugin was enabled. All 61 entries in `checksums.json` matched.
+Both skills and the generic HTTPS server were present. This test stopped
+before account sign-in. The packaged README and Codex instructions follow
+the same observed public tag as the site, independently of the local version.
+
+Tested local ZIPs in disposable profiles outside the customer configuration.
+Codex CLI `0.177.1` and `0.178.0-alpha.5` both detected the generic MCP
+server in the `0.3.10` package. For the directory ZIP `0.3.31`, plugin
+discovery succeeded in the test marketplace while `codex mcp list` returned
+no server. On `0.177.1` a minimal example with only an empty `extensions`
+object on the server entry showed the same behavior. Without that field
+the diagnostic fixture showed one server. Do not remove the field from the
+OpenAI package. It carries the directory OAuth binding. The package's
+configuration matches the version `0.3.29` source at `93ce9f467`.
+These CLI runs do not establish how ChatGPT processes the ZIP. Use a fresh
+ChatGPT conversation with the reviewed server for the final host check.
+
 ## Published release — 2026-12-07 UTC
 
 Plugin **0.3.9** is published through protected run
@@ -125,11 +163,13 @@ verified-client evidence above.
   The version and production endpoint were rechecked on **2026-12-07 UTC**. Check the exact
   public record again before release. Policy review dates below are
   separate from this registry check.
-- **ChatGPT/OpenAI directory — do not submit.** OpenAI's current plugin
-  guidelines prohibit commerce for digital products or services, including
-  digital content, tokens, and credits. Treat the resulting MaxVideoAI
-  eligibility conclusion as an internal inference until OpenAI gives written
-  clarification on the intended scope.
+- **ChatGPT/OpenAI directory — do not submit the generic ZIP.** The
+  [directory record](../../../docs/marketing/mcp-directory-submissions.md)
+  documents the separate publication of version `0.3.29` on 27 November.
+  The portal still showed that version on 18 December. Keep the directory
+  endpoint, OAuth audience and commerce-free experience separate from the
+  generic workflow, which supports top-up links. This observation does not
+  authorize another submission.
 - **Anthropic Connectors Directory — do not submit.** Anthropic's current
   Directory Policy is the source of the existing internal policy gate for the
   intended AI-media-generation service. Reconsider only after a policy change

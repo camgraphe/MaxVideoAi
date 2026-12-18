@@ -35,6 +35,9 @@ test('published plugin cohort joins post-consent actions and owned jobs, isolate
       ('tool_call','get_model_details','2025-01-01T00:04Z'),
       ('connection_initialized',NULL,'2025-01-01T00:06Z'),
       ('tool_call','get_account_status','2025-01-01T00:07Z'),
+      ('tool_call','review_reference_rights','2025-01-01T00:07:10Z'),
+      ('tool_call','record_reference_choice','2025-01-01T00:07:20Z'),
+      ('tool_call','get_studio_export','2025-01-01T00:07:30Z'),
       ('tool_call','other-client','2025-01-02T00:00Z')
     ) e(event,tool,at)`,[client]);
   await pool.query(`INSERT INTO mcp_audit_events SELECT 'tool_call',id::text,$1,at::timestamptz,'success','recommend_models',NULL
@@ -52,7 +55,7 @@ test('published plugin cohort joins post-consent actions and owned jobs, isolate
   assert.equal(cohort.timeline.length,19); assert.equal(cohort.timeline[0].granted,2);
   assert.equal(cohort.timeline[1].granted,0);
   const activity=(await pool.query(ACTIVITY_SQL,unfilteredParams)).rows[0].result;
-  assert.equal(activity.calls,6); assert.equal(activity.technical,2);
+  assert.equal(activity.calls,12); assert.equal(activity.technical,8);
   const production=(await pool.query(PRODUCTION_SQL,unfilteredParams)).rows[0].result;
   assert.deepEqual(production.surfaces,[{surface:'video',ready:1,failed:0,pending:0,submitted:1}]);
   const laterUser = '00000000-0000-0000-0000-000000000003';
@@ -191,6 +194,9 @@ test('zero-credit continuation follows the first signal per account and excludes
       ('inactive','directory','2026-12-09T08:01Z','failure','prepare_audio_generation','ZERO_CREDIT_BALANCE'),
       ('inactive','directory','2026-12-09T08:20Z','success','get_account_status',NULL),
       ('inactive','directory','2026-12-09T08:20Z','success','get_generation_status',NULL),
+      ('inactive','directory','2026-12-09T08:21Z','success','review_reference_rights',NULL),
+      ('inactive','directory','2026-12-09T08:22Z','success','record_reference_choice',NULL),
+      ('inactive','directory','2026-12-09T08:23Z','success','get_studio_export',NULL),
       ('inactive','elsewhere','2026-12-09T08:20Z','success','recommend_models',NULL),
       ('inactive','directory','2026-12-09T08:32Z','success','recommend_models',NULL),
       ('observing','directory','2026-12-09T09:59Z','failure','prepare_generation','ZERO_CREDIT_BALANCE'),
@@ -202,4 +208,43 @@ test('zero-credit continuation follows the first signal per account and excludes
   const {rows:[{result}]} = await pool.query(ACTIVITY_SQL, ['directory','2026-12-09T08:00Z','2026-12-09T10:00Z',['internal']]);
   assert.deepEqual(result.zeroBalance, { affected:3, resumed:1, unobserved:1, observing:1 });
   assert.equal(result.friction.affected, 1);
+  assert.equal(result.technical, 5);
+  assert.equal(result.tools.find((t: {name:string}) => t.name === 'review_reference_rights').calls, 1);
+});
+
+test('the first transfer and preparation use the preceding successful check, scoped to user, client, report window and 30 minutes', async t => {
+  const db = await startDisposablePostgres('mcp-prerequisites');
+  t.after(() => db.cleanup());
+  await db.pool.query(`
+    CREATE TABLE mcp_audit_events(id bigserial, event_type text, user_id text, oauth_client_id text,
+      created_at timestamptz, outcome text, tool_name text, error_code text);
+    INSERT INTO mcp_audit_events(event_type,user_id,oauth_client_id,created_at,outcome,tool_name,error_code)
+    SELECT 'tool_call', customer, client, at::timestamptz, outcome, tool, error FROM (VALUES
+      ('first','dir','2026-12-10T09:00Z','success','review_reference_rights',NULL),
+      ('first','dir','2026-12-10T09:30Z','success','import_reference_files',NULL),
+      ('first','dir','2026-12-10T09:30Z','success','get_account_status',NULL),
+      ('first','dir','2026-12-10T09:30Z','success','prepare_audio_generation',NULL),
+      ('first','dir','2026-12-10T09:31Z','failure','prepare_generation','ZERO_CREDIT_BALANCE'),
+      ('second','dir','2026-12-10T09:05Z','failure','review_reference_rights','INTERNAL_ERROR'),
+      ('second','dir','2026-12-10T09:06Z','failure','create_reference_upload_link','REFERENCE_RIGHTS_REQUIRED'),
+      ('second','dir','2026-12-10T09:06Z','success','review_reference_rights',NULL),
+      ('second','dir','2026-12-10T09:07Z','success','import_reference_files',NULL),
+      ('second','other','2026-12-10T09:07Z','success','get_account_status',NULL),
+      ('second','dir','2026-12-10T09:08Z','failure','prepare_generation','ZERO_CREDIT_BALANCE'),
+      ('third','dir','2026-12-10T08:59Z','success','review_reference_rights',NULL),
+      ('third','dir','2026-12-10T09:01Z','failure','import_reference_files','PARAMETER_INVALID'),
+      ('third','dir','2026-12-10T09:02Z','success','get_account_status',NULL),
+      ('third','dir','2026-12-10T09:32:01Z','failure','prepare_audio_generation','PARAMETER_INVALID'),
+      ('internal','dir','2026-12-10T09:01Z','success','import_reference_files',NULL),
+      ('other','other','2026-12-10T09:02Z','success','prepare_generation',NULL)
+    ) v(customer,client,at,outcome,tool,error)`);
+  const read = async (client: string) => (await db.pool.query(ACTIVITY_SQL,
+    [client, '2026-12-10T09:00Z', '2026-12-10T10:00Z', ['internal']])).rows[0].result.firstSteps;
+  assert.deepEqual(await read('dir'), [
+    { step: 'references', accounts: 3, checked: 1, succeeded: 1, blocked: 1, other: 1 },
+    { step: 'preparation', accounts: 3, checked: 1, succeeded: 1, blocked: 1, other: 1 },
+  ]);
+  assert.deepEqual(await read('absent'), []);
+  await db.pool.query("DELETE FROM mcp_audit_events WHERE tool_name = 'review_reference_rights'");
+  assert.equal((await read('dir'))[0].checked, null, 'Historical gaps in permission logs are different from observed zero checks');
 });

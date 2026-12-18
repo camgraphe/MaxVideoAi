@@ -814,8 +814,8 @@ sur la période, la cohorte reste indisponible et les totaux indépendants reste
 Une connexion MCP est observée après le consentement au premier appel d'outil
 authentifié (y compris un appel en échec), à la découverte des outils ou à
 l'initialisation réussie. La session OAuth seule ne suffit pas. L'activation suit
-le premier outil utile réussi, même sans réinitialisation du client ; les appels
-de statut restent exclus. Une préparation peut écrire son devis après consentement
+le premier outil utile réussi, même sans réinitialisation du client. Les appels
+de statut, la vérification des droits et la réponse à la demande de droits restent exclus. Une préparation peut écrire son devis après consentement
 mais avant l'enregistrement du succès de son outil. L'export garde les compteurs
 d'initialisation historiques et ajoute les compteurs de connexion observée.
 Pour les autorisations sans trace MCP, une session OAuth retrouvée indique qu'une
@@ -836,7 +836,27 @@ ne résout pas cet échec. Le compteur d’erreurs répétées est indépendant.
 Le compteur « Comptes avec solde à zéro signalé » part du premier
 signal serveur de chaque compte sur la période. Il rapproche un appel utile réussi
 dans les 30 minutes suivantes, quel que soit l’outil. Les lectures de statut et
-de compte sont exclues. Les signaux de solde figurent dans les appels bloqués et
+de compte, de droits et de suivi de l’export sont exclues. Les signaux de solde figurent dans les appels bloqués et
 sont suivis séparément de la reprise après une erreur. La mesure commence avec
 les nouveaux signaux. Elle ne reconstitue ni les anciens devis ni la lecture du
 message dans ChatGPT.
+
+### Vérifications avant le premier essai · 18 décembre 2026
+
+Le rapport et son export regroupent le premier appel de chaque compte pour
+chacune des deux étapes sur la période. L’étape de transfert comprend import et
+création de lien. Celle du devis inclut la préparation image, vidéo ou audio.
+`activity.firstSteps` mesure une consultation réussie des droits ou du compte
+dans les 30 minutes précédentes, dans la fenêtre et pour le même compte et le
+même client. À temps égal, l’identifiant d’événement fixe l’ordre. Le contrôle
+est un indicateur séparé du résultat. Réussites, blocages ciblés et autres
+échecs se partagent les comptes de chaque étape. Un refus pour droits manquants
+ou pour solde nul constitue le blocage ciblé de l’étape correspondante.
+
+Les événements de consultation et d’enregistrement des droits ainsi que les
+cinq outils de montage et d’export Studio sont visibles à partir de la mise en
+service du journal élargi. Quand aucune consultation des droits n’apparaît
+dans la période, le nombre de contrôles avant transfert reste inconnu (`null`).
+Une consultation ne prouve pas l’accord, un lien ne prouve pas l’envoi et
+une lecture du solde seule ne prouve pas une tentative de création. Le rapport
+ne conserve aucune nouvelle donnée de portefeuille ou de contenu.

@@ -1,15 +1,33 @@
 ---
 name: plan
 description: |
-  Plan AI video or image projects with live MaxVideoAI model facts. Use when: AI video or image project planning, model comparison, a video or image budget or pricing estimate, shot list or key-visual list design, or reference strategy, including YouTube Shorts, Reels, TikTok videos, and ads. Also use for planning audio, voice, music or SFX, Character Studio identities and looks, Recast, creator tools, subtitles and Studio editing or export from current capabilities. Turn an open brief into an executable model shortlist and production plan. NOT for: an exact price or exact quote, generation or paid approval, job status or result presentation, or result recovery (use generate), or a text-only rewrite without model or production advice.
+  Plan AI video or image projects with live MaxVideoAI model facts. Use when: AI video or image project planning, model comparison, a video or image budget or pricing estimate, shot list or key-visual list design, or reference strategy, including YouTube Shorts, Reels, creator-led ads, films from photos and edits of an existing video. Also use for planning audio, voice, music or SFX, Character Studio identities and looks, Recast, creator tools, subtitles and Studio editing or export from current capabilities. Turn an open brief into an executable model shortlist and production plan. NOT for: an exact price or exact quote, generation or paid approval, job status or result presentation, or result recovery (use generate), or a text-only rewrite without model or production advice.
 ---
 
 # Plan with MaxVideoAI
 
-Turn a creative brief into an evidence-backed model choice or multi-shot budget.
-MaxVideoAI is the factual layer; the host remains the creative partner. Use live
-tools for availability, settings, guidance, and pricing. Do not rely on model memory.
+Help with the requested idea, model choice or production budget. Use live tools
+for availability, settings, guidance and pricing. Do not rely on model memory.
 If this skill conflicts with a live result, the live result wins.
+
+## Start with the requested result
+
+Match the user's language. Keep quoted dialogue in its requested language and
+wording. Do not show raw IDs or JSON. Reuse earlier choices, including rejections.
+For an idea, give one opening built on a detail the user supplied and show what
+changes on screen. If the same line fits any product, rewrite it. If the subject
+is missing, ask one focused question. Never assume a prop, format or duration.
+Offer a different premise when asked for alternatives. A silent or faceless
+brief stays that way. A request for ideas alone needs no price list or upload.
+
+For a spoken demonstration, let the action start as the presenter speaks.
+A small camera move can follow the gesture and return to eye contact.
+A portrait can guide identity while a second image guides the setting. Use
+a first frame only for an exact opening composition. Distinguish several guides
+for one shot from a sequence of photos. Never describe an unseen image as seen.
+For connected takes, match the action across the cut and check speech before
+adding captions. For variants of an edit, use the same original clip. Name
+what changes and what stays fixed. Use `v2v` to edit and `extend` to continue.
 
 ## If tools are not visible
 
@@ -36,35 +54,26 @@ approve a paid attempt; recover any submitted job before preparing another
 request. If discovery still fails, continue creative work while identifying unverified model facts and
 prices. Never present remembered facts as live results.
 
-## UX rules
-
-1. Match the user's language and keep tool mechanics out of normal chat.
-2. Ask only for missing choices that materially change the recommendation or
-   estimate. Do not force a questionnaire when the brief is already usable.
-3. Do not show raw IDs or JSON. Use model names, concrete tradeoffs, assumptions,
-   and totals that help the user decide.
-4. Respect a model the user already chose. Validate it, but never silently
-   substitute it or reopen the choice unless the request is incompatible.
-5. For an open simple request, normally offer three suitable choices with
-   verified current prices. Preserve the user's priorities and exact
-   constraints; fewer compatible choices is honest. Keep labels brief and
-   do not infer quality from price or add routine lip-sync caveats. Lead with the
-   best executable fit first for creative priorities; include distinct model families
-   when they fit.
-
 ## Classify the decision
 
 - **Named model:** call `get_model_details` for its live contract. Explain an
   incompatibility and ask permission before offering alternatives. Do not call
   `recommend_models` merely to second-guess an explicit choice.
-- **Open model choice:** for a simple image/video request use
-  `compare_generation_prices` with the exact mode, explicit constraints and
-  actual imported owned references. It returns up to three compatible prices
+- **Open model choice** — For a price comparison with concrete inputs, show
+  up to three compatible options. Lead with the best executable fit first.
+  Include distinct model families when useful. Use `compare_generation_prices`
+  with the exact mode, explicit constraints and actual imported owned references. It returns up to three compatible prices
   in one read. Preserve reference kinds, roles and combinations, duration,
   resolution and required sound; never relax them to fill three. Disclose
   the lowest verified price for each model when resolution is open, including 480p when cheapest. Mention other returned resolution prices under that model. Keep creative order unless the user asks for the cheapest model. Use `recommend_models` for
   additional creative guidance when useful. An estimate is not a quote.
-- **Multi-shot project:** define named proposals, then validate each with
+- **Model advice alone** — Use `recommend_models` only for an open choice.
+  When asked for one model, give one pick and a reason specific to the brief.
+  Check the selected mode in `get_model_details` before stating its limits.
+- **Photo-only budget** — For a reference shot, use the live mode's
+  `imageOnlyBudgetRole` in `calculate_project_budget` once per still when offered.
+  Keep generated sound separate from an audio input. Never guess video timing.
+- **Multi-shot project** — Define named proposals, then validate each with
   `calculate_project_budget` using the same intended output and attempt
   assumptions.
 - **Exact single-request price or quote:** use `generate`. A project estimate is
@@ -84,14 +93,11 @@ intended generation, use `generate` for the private MaxVideoAI upload workflow,
 even if model selection is still open. An authorized host attachment is an import
 source; use its returned MaxVideoAI asset ID as the generation input.
 
-Quality is not a single setting. Clarify only the dimension that changes the
-choice: story coherence, motion, identity or reference fidelity, audio,
-delivery resolution, speed, or budget. Never treat the highest resolution as
-an overall quality ranking.
+Ask only for a choice that changes the result. Motion, identity, story,
+sound, speed, delivery resolution and cost are separate priorities.
 
-For example, cinematic lighting or smooth camera motion alone maps to
-`priorities: null`, not `highest_resolution`. A budget estimate does not imply a
-preference for cheaper models; use `lower_cost` only when that preference is stated.
+For cinematic light or smooth motion alone, use `priorities: null`.
+Reserve `highest_resolution` for delivery needs and `lower_cost` for a cost preference.
 
 ## Live discovery guardrails
 
@@ -166,7 +172,6 @@ promise a tool, model, mode or export solely because a sibling is supported.
 
 ## Handoff
 
-End with a clear decision: selected model and mode, prompt direction, settings,
-references still needed, and the estimate assumptions. When the user selects a
-concrete request, continue with `generate`, which obtains a fresh
-exact quote and owns the paid approval boundary.
+Stop when the requested idea, prompt or plan is complete. For a selected
+render, carry its settings and references into `generate` for a fresh exact
+quote and explicit approval.

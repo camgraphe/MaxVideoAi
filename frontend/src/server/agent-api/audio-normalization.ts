@@ -9,7 +9,7 @@ import {
   AUDIO_LYRIA3_BPM_VALUES, getAudioPackConfig, type AudioGenerateRequestBody,
 } from '@/lib/audio-generation';
 import { toolAssetRefSchema } from '@/lib/toolbox/contract';
-import { validateAudioGenerateRequest } from '@/server/audio/audio-generate-validation';
+import { AudioGenerationError, validateAudioGenerateRequest } from '@/server/audio/audio-generate-validation';
 
 const optionalText = (max: number) => z.string().trim().max(max).optional();
 const optionalNumber = z.number().finite().optional();
@@ -46,14 +46,26 @@ export function normalizeAudioGenerationRequest(value: unknown): CanonicalAudioR
   const parsed = canonicalAudioRequestSchema.parse(value);
   if (Buffer.byteLength(JSON.stringify(parsed), 'utf8') > 24_576) throw new Error('Audio request is too large.');
   const config = getAudioPackConfig(parsed.mode);
-  if (parsed.engineId !== config.engineId) throw new Error('Audio engine does not match the selected mode.');
-  if (new Set(parsed.references.map(reference => reference.role)).size !== parsed.references.length) throw new Error('Duplicate audio reference role.');
-  for (const reference of parsed.references) {
-    if (reference.asset.kind !== (reference.role === 'source_video' ? 'video' : 'audio')) throw new Error('Audio reference kind does not match its role.');
-    if (reference.role === 'source_video' && !config.requiresVideo && parsed.mode !== 'music_only') throw new Error('This audio mode does not use a source video.');
+  if (parsed.engineId !== config.engineId) {
+    throw new AudioGenerationError('Audio engine does not match the selected mode.', { status: 400, code: 'audio_engine_mismatch', field: 'engineId' });
   }
-  if (!config.includesVoice && parsed.settings.script !== undefined) throw new Error('Narration requires a voice mode.');
-  if (parsed.mode === 'voice_only' && parsed.settings.durationSec !== undefined) throw new Error('Voice duration is determined by the narration.');
+  if (new Set(parsed.references.map(reference => reference.role)).size !== parsed.references.length) {
+    throw new AudioGenerationError('Duplicate audio reference role.', { status: 400, code: 'duplicate_audio_role', field: 'references' });
+  }
+  for (const reference of parsed.references) {
+    if (reference.asset.kind !== (reference.role === 'source_video' ? 'video' : 'audio')) {
+      throw new AudioGenerationError('Audio reference kind does not match its role.', { status: 400, code: 'audio_role_mismatch', field: 'references' });
+    }
+    if (reference.role === 'source_video' && !config.requiresVideo && parsed.mode !== 'music_only') {
+      throw new AudioGenerationError('This audio mode does not use a source video.', { status: 400, code: 'audio_source_unsupported', field: 'references' });
+    }
+  }
+  if (!config.includesVoice && parsed.settings.script !== undefined) {
+    throw new AudioGenerationError('Narration requires a voice mode.', { status: 400, code: 'audio_script_unsupported', field: 'script' });
+  }
+  if (parsed.mode === 'voice_only' && parsed.settings.durationSec !== undefined) {
+    throw new AudioGenerationError('Voice duration is determined by the narration.', { status: 400, code: 'voice_duration_unsupported', field: 'durationSec' });
+  }
   // Placeholders are confined to synchronous semantic validation. They are never
   // stored in the request, fetched or forwarded to the provider execution owner.
   const normalized = validateAudioGenerateRequest({

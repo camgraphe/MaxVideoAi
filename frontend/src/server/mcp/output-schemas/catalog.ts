@@ -33,6 +33,7 @@ const modeDetails = z.object({
   mode: generationMode, durationPolicy: z.enum(['requested', 'source_video', 'source_audio', 'source_generation']),
   duration: z.object({ options: z.array(z.number()).nullable(), range: range.nullable() }).passthrough().nullable(),
   resolutions: strings, aspectRatios: strings, fps: z.array(z.number()),
+  inheritsSourceFraming: z.literal(true).optional(),
   audio: z.enum(['unavailable', 'optional', 'always_generated']),
   outputCount: range.extend({ default: z.number(), description: z.string().optional() }),
   settings: z.array(z.object({
@@ -42,6 +43,7 @@ const modeDetails = z.object({
     default: z.union([z.string(), z.number(), z.boolean(), z.null()]),
   }).passthrough()),
   references: z.array(reference),
+  imageOnlyBudgetRole: z.literal('reference_image').optional(),
   referenceRequirement: z.object({ min: z.number(), alternatives: z.array(z.union([
     z.object({ type: mediaKind, roles: z.array(referenceRole) }).passthrough(),
     z.object({ setting: z.string() }).passthrough(),

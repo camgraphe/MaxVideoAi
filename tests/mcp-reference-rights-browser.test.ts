@@ -155,6 +155,39 @@ test('ChatGPT reference card requires a personal click and shares one account re
   assert.ok((await prepare(direct,referenceRequest)).structuredContent?.quoteId);
   assert.deepEqual(await wallet(),initialWallet);
   assert.equal(provider.captures.length,0);
+  // A separate English conversation receives its own challenge and account.
+  const englishOwner = principal(randomUUID(), directory.oauthClientId);
+  const english = await session(englishOwner, 'openai-directory');
+  const englishCard = await read(english);
+  const englishPage = await browser.newPage({ locale:'fr-FR', viewport:{width:375,height:720} });
+  const englishFollowups: string[] = [];
+  let choices = 0;
+  await englishPage.exposeFunction('recordChoice', async (name:string, input:Record<string,unknown>) => {
+    assert.equal(name, 'record_reference_choice');
+    assert.equal(input.locale, 'en');
+    choices++;
+    return save(english, input);
+  });
+  await englishPage.exposeFunction('resume', (message:{prompt:string}) => { englishFollowups.push(message.prompt); });
+  await englishPage.addInitScript({ content:`const card = ${JSON.stringify(englishCard)};
+    window.openai = { locale:'en-GB', toolOutput:card.structuredContent,
+      toolResponseMetadata:{mcp_tool_result:card}, callTool:window.recordChoice, sendFollowUpMessage:window.resume };` });
+  await englishPage.route('https://host.test/english', route => route.fulfill({ contentType:'text/html', body:String(html) }));
+  await englishPage.goto('https://host.test/english');
+  await expect(englishPage.getByRole('link',{name:'Read the reference rules'})).toHaveAttribute('href','https://maxvideoai.com/legal/terms#reference-rights');
+  await englishPage.getByRole('button',{name:'Cancel'}).click();
+  await expect(englishPage.getByRole('status')).toContainText('Canceled');
+  assert.equal(choices, 0);
+  assert.equal(await hasReferenceRights(englishOwner.userId), false);
+  await englishPage.reload();
+  await englishPage.getByRole('button',{name:'Agree and continue'}).click();
+  await expect(englishPage.getByRole('status')).toContainText('Reference permissions saved');
+  await expect.poll(() => englishFollowups.length).toBe(1);
+  assert.match(englishFollowups[0], /quote before any paid action/);
+  assert.equal(choices, 1);
+  assert.equal((await read(english)).structuredContent?.status, 'accepted');
+  assert.deepEqual(await wallet(), initialWallet);
+  assert.equal(provider.captures.length, 0);
   await pg.pool.query('alter table user_consents rename to temporarily_unavailable');
   try {
     assert.equal((await read()).structuredContent?.status,'open_account');

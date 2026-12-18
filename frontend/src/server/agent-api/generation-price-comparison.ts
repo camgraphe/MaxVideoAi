@@ -6,6 +6,7 @@ import {
   type GenerationActor,
 } from "./generation-actor";
 import {createHash} from 'node:crypto';
+import { generationInputCorrection, SOURCE_FRAMING_GUIDANCE, SOURCE_TIMING_GUIDANCE } from './generation-request-guidance';
 import { normalizeGenerationComparisonRequest, stableJson } from "./generation-normalization";
 import type {AgentPublicGenerationEngine} from './model-catalog';
 import type {Mode} from '@/types/engines';
@@ -113,8 +114,12 @@ export async function compareGenerationPrices(
         surface: input.surface, mode, prompt: input.prompt, settings: input.settings, references,
         engineId: input.baselineModelId ?? 'comparison', outputCount: 1,
       });
-    } catch {
-      throw new AgentApiError('PARAMETER_INVALID', 'Use supported canonical comparison settings, including durationSec for video.');
+    } catch (error) {
+      if (actor.authMethod === 'oauth') {
+        const correction = generationInputCorrection(error);
+        if (correction) throw correction;
+      }
+      throw new AgentApiError('PARAMETER_INVALID', 'Check the mode in get_model_details. Use durationSec for requested output timing and omit it for source_video timing.');
     }
   }
   // Validate authored reference slots in the intended mode. Ownership and image kind are
@@ -212,7 +217,8 @@ export async function compareGenerationPrices(
         const { candidate } = comparisonEngine(entry, input);
         const details = projectAgentModelModeDetails(candidate, base.mode);
         const {mode,duration,durationPolicy,audio,resolutions,aspectRatios,references,referenceRequirement,settings}=details;
-        return [{modelId: candidate.engine.id,mode,duration,durationPolicy,audio,resolutions,aspectRatios,references,referenceRequirement,settings}];
+        return [{modelId: candidate.engine.id,mode,duration,durationPolicy,audio,resolutions,aspectRatios,references,referenceRequirement,settings,
+          ...(details.inheritsSourceFraming ? { inheritsSourceFraming: true } : {})}];
       } catch (error) {
         if (!(error instanceof AgentApiError)) throw error;
         return [];
@@ -231,14 +237,32 @@ export async function compareGenerationPrices(
       return longest(b)-longest(a)||a.modelId.localeCompare(b.modelId);
     });
     const priceLookupRejected = candidates.length > 0 && failedOptionPriceLookups === candidates.length;
+    // In an open catalog, short-only models must not hide a missing frame on
+    // other candidates. Preserve conflicts for explicitly named comparisons.
+    const allNeedFrame = validationFailures.every(failure => failure.code === 'REFERENCE_REQUIRED');
+    const openFrameChoice = explicitIds.size === 0 && unavailable.some(entry => entry.code === 'REFERENCE_REQUIRED');
     const frameImageRequired = actor.authMethod === 'oauth' && isImageToVideoWithoutReferences(base)
-      && !durationMismatch && scenarios.length > 0 && validationFailures.length === scenarios.length
-      && validationFailures.every(failure => failure.code === 'REFERENCE_REQUIRED');
+      && !durationMismatch && scenarios.length > 0
+      && (openFrameChoice || (validationFailures.length === scenarios.length && allNeedFrame));
     let mismatchMessage = "No current model could be verified and priced for all these constraints and references. Keep the requirements; use the returned mode facts to explain the mismatch or unavailable pricing. No quote or generation was created.";
     if (priceLookupRejected) {
       mismatchMessage = "The pricing lookup could not return an amount for any eligible model. Report unavailable pricing for this setup and keep the requested settings. No quote or generation was created.";
     }
-    if (frameImageRequired) mismatchMessage = VIDEO_FRAME_IMAGE_GUIDANCE;
+    if (actor.authMethod === 'oauth' && base.mode === 'v2v' && models.length > 0
+      && models.length === candidates.length && scenarios.length > 0 && validationFailures.length === scenarios.length) {
+      if (requestedDurationSec !== null && models.every(model => model.durationPolicy === 'source_video')
+        && validationFailures.every(failure => failure.field === 'durationSec')) {
+        mismatchMessage = SOURCE_TIMING_GUIDANCE;
+      } else if (base.settings.aspectRatio != null && models.every(model => model.inheritsSourceFraming)
+        && validationFailures.every(failure => failure.field === 'aspectRatio')) {
+        mismatchMessage = SOURCE_FRAMING_GUIDANCE;
+      }
+    }
+    if (frameImageRequired) {
+      mismatchMessage = (allNeedFrame ? '' : 'Some models cannot meet the requested settings. Keep those settings. ')
+        + 'For a planning estimate before upload, use calculate_project_budget with supported referenceRoles where pricing allows. '
+        + VIDEO_FRAME_IMAGE_GUIDANCE;
+    }
     throw new AgentApiError(
       frameImageRequired ? "REFERENCE_REQUIRED" : "PARAMETER_INVALID",
       durationMismatch

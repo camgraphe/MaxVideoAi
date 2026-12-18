@@ -15,7 +15,7 @@ import type { TransactionQueryExecutor } from '../frontend/lib/db';
 import { computeConfiguredPreflight } from '../frontend/src/server/engines';
 import { validateCanonicalGenerationCapabilities } from '../frontend/src/server/agent-api/generation-capability-validation';
 import { normalizeGenerationRequest } from '../frontend/src/server/agent-api/generation-normalization';
-import { priceCanonicalGeneration, priceCanonicalGenerationWithBilling } from '../frontend/src/server/agent-api/generation-pricing';
+import { priceCanonicalGeneration, priceCanonicalGenerationWithBilling, priceProjectBudgetLine, type GenerationPricingDependencies } from '../frontend/src/server/agent-api/generation-pricing';
 import { resolveGenerationReferencesForActor } from '../frontend/src/server/agent-api/resolve-generation-references';
 import { getAgentModelDetails } from '../frontend/src/server/agent-api/model-details';
 import { listPublicAgentGenerationEngines, type AgentModelCatalogDeps } from '../frontend/src/server/agent-api/model-catalog';
@@ -51,13 +51,14 @@ const tariffFixture = {
   }),
 };
 
+const activeTariffDependencies: GenerationPricingDependencies = {
+  estimateImage: async () => { throw new Error('Unexpected image pricing'); },
+  computeVideoPreflight: (input, options) => computeConfiguredPreflight(input, {
+    ...options, computePublicSnapshot: values => computeCanonicalBillingSnapshot(values, tariffFixture),
+  }),
+};
 const priceWithActiveTariff: PrepareGenerationDependencies['priceGeneration'] = (request, tier, context) =>
-  priceCanonicalGeneration(request, tier, {
-    estimateImage: async () => { throw new Error('Unexpected image pricing'); },
-    computeVideoPreflight: (input, options) => computeConfiguredPreflight(input, {
-      ...options, computePublicSnapshot: values => computeCanonicalBillingSnapshot(values, tariffFixture),
-    }),
-  }, context);
+  priceCanonicalGeneration(request, tier, activeTariffDependencies, context);
 
 const fullReferenceSet = [
   ...Array.from({ length: 50 }, () => 'image' as const),
@@ -375,6 +376,79 @@ test('HappyWan project budget prices text and frame requests and defers media-de
       ...dependencies, priceGeneration: async () => { throw new Error('Role-only media pricing must not run.'); },
     }), { code: 'REFERENCE_REQUIRED' });
   }
+});
+
+test('image-only HappyWan presenter estimates match owned photo pricing without importing or quoting', async () => {
+  const catalog = await listPublicAgentGenerationEngines(catalogDeps);
+  const priced: CanonicalGenerationRequest[] = [];
+  const dependencies = {
+    listPublicEngines: async () => catalog,
+    getMembershipStatus: async () => ({ pricing: membership }),
+    computeCatalogRevision: computeGenerationCatalogRevision,
+    priceGeneration: async (request: CanonicalGenerationRequest) => {
+      priced.push(request);
+      const candidate = catalog.find(entry => entry.engine.id === request.engineId);
+      assert.ok(candidate);
+      return priceProjectBudgetLine(request, 'member', candidate, activeTariffDependencies);
+    },
+  };
+  const makeLine = (durationSec: number, images: number, clipCount = 1) => ({
+    engineId: 'happywan', mode: 'ref2v' as const, purpose: 'Presenter speaking to camera',
+    settings: { durationSec, resolution: '720p', aspectRatio: '16:9', audio: true },
+    referenceRoles: Array.from({ length: images }, () => 'reference_image' as const),
+    clipCount, attemptsPerClip: 1,
+  });
+  const lines = [makeLine(39, 2), makeLine(42, 6), makeLine(45, 1), makeLine(30, 1, 2)];
+  const result = await calculateAgentProjectBudget({
+    proposals: lines.map((line, i) => ({ name: 'Take ' + i, lines: [line] })),
+  }, mcpActor, dependencies);
+  assert.deepEqual(result.proposals.map(p => p.total.amountCents), [624, 672, 720, 960]);
+  assert.deepEqual(result.proposals.map(p => p.intendedOutputDurationSec), [39, 42, 45, 60]);
+  assert.deepEqual(result.proposals.map(p => p.lines[0].referenceCount), [2, 6, 1, 1]);
+  assert.ok(result.proposals.every(p => p.lines[0].referenceAssumption === 'images_only'));
+  assert.equal(result.quoteRequired, true);
+  assert.equal(result.nextAction, 'discuss_and_refine');
+  assert.doesNotMatch(JSON.stringify(result), /project-pricing|https:|assetId|quoteId/);
+  for (const engineId of engineIds) {
+    const line = { ...makeLine(45, 50), engineId };
+    const estimate = await calculateAgentProjectBudget({ proposals: [{ name: 'Full set', lines: [line] }] }, mcpActor, dependencies);
+    const resolvedReferences = line.referenceRoles.map((_, slot) => ({ ...reference(slot, 'image', 'reference'), slot }));
+    const actual = await priceWithActiveTariff({
+      ...priced.at(-1)!,
+      references: resolvedReferences.map(({ assetId, role, slot }) => ({ kind: 'asset' as const, assetId, role, slot })),
+    }, 'member', { resolvedEngine: catalog.find(entry => entry.engine.id === engineId)!.engine, resolvedReferences });
+    assert.equal(estimate.proposals[0].total.amountCents, actual.priceCents);
+  }
+  await assert.rejects(priceWithActiveTariff(priced[0], 'member', { resolvedEngine: catalog.find(entry => entry.engine.id === 'happywan')!.engine }),
+    /verified metadata/, 'Budget placeholders can never be priced as an executable quote');
+  const minutes = await calculateAgentProjectBudget({proposals:[
+    {name:'Three minutes',lines:[makeLine(45,1,4)]},
+    {name:'Trois minutes trente',lines:[makeLine(45,1,4), makeLine(30,1)]},
+    {name:'Three and a half minutes',lines:[makeLine(42,1,5)]},
+    {name:'Four minutes',lines:[makeLine(30,1,8)]},
+  ]},mcpActor,dependencies);
+  assert.deepEqual(minutes.proposals.map(p=>[p.intendedOutputDurationSec,p.total.amountCents]),
+    [[180,2880],[210,3360],[210,3360],[240,3840]]);
+  const pricedBefore = priced.length;
+  for (const [mode, referenceRoles, code] of [
+    ['ref2v', [], 'REFERENCE_REQUIRED'],
+    ['ref2v', ['reference'], 'REFERENCE_REQUIRED'],
+    ['ref2v', ['reference_image', 'reference'], 'REFERENCE_INVALID'],
+    ['ref2v', ['reference_image', 'source'], 'REFERENCE_INVALID'],
+    ['ref2v', makeLine(6, 51).referenceRoles, 'REFERENCE_INVALID'],
+    ['t2v', ['reference_image'], 'REFERENCE_INVALID'],
+    ['i2v', ['reference_image'], 'REFERENCE_INVALID'],
+    ['v2v', ['reference_image'], 'REFERENCE_REQUIRED'],
+    ['extend', ['reference_image'], 'REFERENCE_REQUIRED'],
+  ] as const) {
+    await assert.rejects(calculateAgentProjectBudget({ proposals: [{ name: 'Reject', lines: [{
+      ...makeLine(6, 1), mode, referenceRoles,
+    }] }] }, mcpActor, dependencies), { code });
+  }
+  await assert.rejects(calculateAgentProjectBudget({
+    proposals: [{ name: 'Too long', lines: [makeLine(46, 1)] }],
+  }, mcpActor, dependencies), { code: 'PARAMETER_INVALID', message:/one clip.*total duration.*clipCount/i });
+  assert.equal(priced.length, pricedBefore);
 });
 
 test('Studio materializes HappyWan Modify with source timing and Extend with a continuation', async () => {

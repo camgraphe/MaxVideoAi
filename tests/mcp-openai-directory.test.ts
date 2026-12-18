@@ -2,10 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { listFalEngines } from '../frontend/src/config/falEngines';
+import { getAgentModelDetails } from '../frontend/src/server/agent-api/model-details';
+import { recommendAgentModels } from '../frontend/src/server/agent-api/model-recommendations';
+import { listPublicAgentGenerationEngines } from '../frontend/src/server/agent-api/model-catalog';
+import { calculateAgentProjectBudget } from '../frontend/src/server/agent-api/project-budget';
 import { AgentApiError } from '../frontend/src/server/agent-api/errors';
 import type { AgentAccountStatus, AgentModelDetails } from '../frontend/src/server/agent-api/types';
 import { createMaxVideoAiMcpServer, type MaxVideoAiMcpServices } from '../frontend/src/server/mcp/server';
-import { handleMcpHttpRequest } from '../frontend/src/server/mcp/http-handler';
+import { auditableMcpToolName, handleMcpHttpRequest } from '../frontend/src/server/mcp/http-handler';
 
 const principal = { userId: 'owner-user', clientId: 'private-oauth-client', emailVerified: true, authMethod: 'oauth' as const };
 const quoteId = '11111111-1111-4111-8111-111111111111';
@@ -90,6 +95,18 @@ test('directory profile exposes generation and recovery without a purchase tool,
     assert.ok(Buffer.byteLength(instructions) <= 2000);
     assert.match(Buffer.from(instructions).subarray(0, 1000).toString(), /exact quote.*explicit user approval.*one paid attempt/);
     assert.equal(tools.length, 27);
+    assert.match(instructions, /get_account_status before.*render/i);
+    assert.match(instructions, /zero.*plan/i);
+    const description = (name: string) => tools.find(tool => tool.name === name)!.description!;
+    assert.match(description('get_account_status'), /before.*upload.*render/i);
+    assert.match(description('get_account_status'), /skip.*planning/i);
+    for (const name of ['create_reference_upload_link', 'import_reference_files']) {
+      assert.match(description(name), /review_reference_rights.*accepted/);
+      assert.match(description(name), /get_account_status/);
+    }
+    assert.match(description('review_reference_rights'), /before.*import/i);
+    assert.match(description('compare_generation_prices'), /calculate_project_budget.*referenceRoles/);
+    assert.match(description('calculate_project_budget'), /referenceRoles.*upload/i);
     for (const name of ['compare_generation_prices', 'prepare_audio_generation', 'confirm_audio_generation', 'prepare_montage', 'create_studio_montage', 'get_studio_timeline', 'edit_studio_timeline', 'prepare_studio_export', 'confirm_studio_export', 'get_studio_export']) {
       assert.ok(tools.some(tool => tool.name === name), name);
     }
@@ -97,6 +114,7 @@ test('directory profile exposes generation and recovery without a purchase tool,
     for (const name of ['prepare_generation', 'prepare_audio_generation']) {
       const tool = tools.find((item) => item.name === name)!;
       assert.match(tool.description ?? '', /exact (?:generation )?cost/);
+      assert.match(tool.description ?? '', /costEstimate.*never.*confirm/i);
       assert.match(tool.description ?? '', /confirmation consumes existing account credits/);
       assert.match(tool.description ?? '', /wait for explicit (?:user )?approval.*before confirm_/);
       assert.match(tool.description ?? '', /insufficient.*pause.*render.*brief.*Purchases are unavailable/i);
@@ -109,6 +127,40 @@ test('directory profile exposes generation and recovery without a purchase tool,
     const denied = await c.client.callTool({ name: 'create_topup_link', arguments: { quoteId } });
     assert.equal(denied.isError, true);
     assert.match(JSON.stringify(denied), /not found/i);
+  } finally { await c.close(); }
+});
+
+test('the full directory exposes 48 tools with explicit effects and bounded instructions', async t => {
+  const unexpected = () => { throw new Error('Discovery must not perform an operation'); };
+  const c = await connected('openai-directory', {
+    referenceUploads:true, audioGeneration:true, montagePreparation:true, studioMontageCreation:true,
+    studioTimelineEditing:true, studioExports:true, creatorTools:true, characterStudio:true, characterBuilder:true,
+  }, {
+    creatorTools: { list:unexpected, prepare:unexpected, confirm:unexpected, status:unexpected, readDocument:unexpected,
+      editDocument:unexpected, prepareExport:unexpected, prepareStudio:unexpected, exportText:unexpected },
+    characterStudio:unexpected, characterBuilder:unexpected,
+  });
+  try {
+    const {tools} = await c.client.listTools();
+    const instructions = c.client.getInstructions() ?? '';
+    assert.equal(tools.length, 48);
+    assert.deepEqual(tools.filter(tool => auditableMcpToolName({params:{name:tool.name}}) !== tool.name)
+      .map(tool => tool.name), [], 'Every registered directory tool must be covered by the audit allowlist');
+    assert.equal(auditableMcpToolName({params:{name:'unregistered_sensitive_text'}}), null);
+    assert.match(instructions, /Never replace a named model without approval/);
+    assert.match(Buffer.from(instructions).subarray(0,1000).toString(), /get_account_status before.*render/i);
+    assert.match(Buffer.from(instructions).subarray(0,1000).toString(), /review_reference_rights before.*import/i);
+    assert.ok(Buffer.byteLength(instructions) <= 2000);
+    assert.match(Buffer.from(instructions).subarray(0,1000).toString(), /exact quote.*explicit user approval.*One paid attempt/);
+    assert.ok(!tools.some(tool => tool.name === 'create_topup_link'));
+    for (const tool of tools) {
+      assert.ok(Buffer.byteLength(tool.description ?? '') <= 2000, tool.name);
+      for (const hint of ['readOnlyHint','destructiveHint','openWorldHint'] as const) {
+        assert.equal(typeof tool.annotations?.[hint], 'boolean', tool.name + ' ' + hint);
+      }
+    }
+    t.diagnostic('Full profile instruction bytes ' + Buffer.byteLength(instructions));
+    t.diagnostic('Description bytes ' + tools.map(tool => tool.name + '=' + Buffer.byteLength(tool.description ?? '')).join(' '));
   } finally { await c.close(); }
 });
 
@@ -128,6 +180,128 @@ test('directory account response keeps usable entitlements and destinations with
   } finally { await c.close(); }
 });
 
+test('only the directory offers planning at zero with the returned trial state and no purchase handoff', async () => {
+  for (const profile of ['direct', 'openai-directory'] as const) {
+    for (const available of [false, true]) {
+      const trial = available
+        ? {status:'available' as const, preset:{engineId:'example', surface:'video' as const, mode:'t2v' as const, durationSec:5, resolution:'720p', aspectRatios:['16:9'], audioOptional:true, outputCount:1 as const}}
+        : {status:'disabled' as const};
+      const status = {...account, wallet:{...account.wallet, amountCents:0}, trial};
+      const c = await connected(profile, {}, { getAccountStatus: async () => status });
+      try {
+        await c.client.listTools();
+        const value = payload(await c.client.callTool({name:'get_account_status', arguments:{}}));
+        if (profile === 'direct') {
+          assert.deepEqual(value, status);
+          continue;
+        }
+        assert.deepEqual(value.trial, trial);
+        assert.match(String(value.renderGuidance), /0 credits.*prompt/i);
+        assert.doesNotMatch(JSON.stringify(value), /billing|checkout|purchase|top.?up|private-oauth-client/i);
+        assert.equal(String(value.renderGuidance).includes('preset'), available);
+      } finally { await c.close(); }
+    }
+  }
+});
+
+test('both MCP profiles carry a spoken portrait from live model facts to a photo-only estimate without uploads', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-18T02:00:00Z') });
+  const catalog = {
+    listEngines: async () => listFalEngines().filter(entry => entry.category === 'video').map(entry => entry.engine),
+    surfaceByEngineId: () => 'video' as const,
+  };
+  const engines = await listPublicAgentGenerationEngines(catalog);
+  for (const profile of ['direct', 'openai-directory'] as const) {
+    let prices = 0;
+    const c = await connected(profile, {}, {
+      getAccountStatus: async () => { throw new Error('Planning does not require the wallet'); },
+      recommendModels: input => recommendAgentModels(input, catalog),
+      getModelDetails: id => getAgentModelDetails(id, catalog),
+      calculateProjectBudget: (input, owner) => calculateAgentProjectBudget(input, owner, {
+        listPublicEngines: async () => engines,
+        computeCatalogRevision: () => 'mcp-catalog-v2:fixture',
+        getMembershipStatus: async () => ({ pricing: {
+          tier: 'member', source: 'app_receipts_rolling_30d', spent30Cents: 0, thresholdCents: 0, discountPercent: 0,
+        } }),
+        priceGeneration: async (request, membershipTier) => {
+          prices++;
+          assert.equal(request.references.length, 2);
+          assert.equal(request.settings.audio, true);
+          const pricingSnapshot = { totalCents: 417, currency: 'EUR', membershipTier };
+          return { priceCents: pricingSnapshot.totalCents, currency: pricingSnapshot.currency, membershipTier, pricingSnapshot };
+        },
+      }),
+    });
+    try {
+      const tools = (await c.client.listTools()).tools;
+      const budget = tools.find(tool => tool.name === 'calculate_project_budget')!;
+      assert.match(budget.description!, /imageOnlyBudgetRole/);
+      assert.match(JSON.stringify(budget.inputSchema), /reference_image/);
+      assert.equal(budget.annotations?.readOnlyHint, true);
+      const recommend = async (input: Record<string, unknown>) => {
+        const result = payload(await c.client.callTool({ name: 'recommend_models', arguments: { surface: 'video', ...input } }));
+        return (result.recommendations as Array<{ model: { id: string } }>)[0]?.model.id;
+      };
+      for (const name of ['recommend_models', 'list_models']) {
+        const filter = tools.find(tool => tool.name === name)!.inputSchema.properties?.maxDurationSec;
+        assert.match(JSON.stringify(filter), /single clip.*finished film/);
+      }
+      const minute = payload(await c.client.callTool({ name: 'recommend_models', arguments: {
+        surface:'video', mode:'ref2v', referenceImages:true, audio:true, useCase:'character_scene', maxDurationSec:60,
+      }}));
+      assert.deepEqual(minute.recommendations, []);
+      assert.equal(minute.nextAction, 'clarify_requirements');
+      assert.match(String(minute.message), /single clip.*total.*calculate_project_budget.*continuous/i);
+      assert.equal(await recommend({ mode: 'v2v', useCase: 'source_edit' }), 'happywan');
+      assert.equal(await recommend({ mode: 'v2v', useCase: 'source_edit', audio: false, referenceImages: false }), 'happywan');
+      const edit = payload(await c.client.callTool({ name: 'recommend_models', arguments: {
+        surface: 'video', useCase: 'source_edit', referenceImages: false, audio: false,
+      }}));
+      const options = edit.recommendations as Array<{ model: { modes: string[] } }>;
+      assert.ok(options.length);
+      for (const {model} of options) assert.deepEqual(model.modes, ['v2v']);
+      for (const field of ['audio', 'referenceImages']) {
+        assert.match(JSON.stringify(tools.find(t => t.name === 'recommend_models')!.inputSchema.properties?.[field]), /optional/i);
+        assert.match(JSON.stringify(tools.find(t => t.name === 'list_models')!.inputSchema.properties?.[field]), /capability/i);
+      }
+      const id = await recommend({ mode: 'ref2v', audio: true, referenceImages: true, useCase: 'character_scene' });
+      assert.equal(id, 'happywan');
+      const facts = payload(await c.client.callTool({ name: 'get_model_details', arguments: { id } })) as unknown as AgentModelDetails;
+      assert.equal(facts.modes.find(mode => mode.mode === 'v2v')?.inheritsSourceFraming, true);
+      assert.match(tools.find(t => t.name === 'get_model_details')!.description!, /inheritsSourceFraming/);
+      for (const name of ['list_models', 'recommend_models', 'prepare_generation', 'compare_generation_prices']) {
+        assert.match(JSON.stringify(tools.find(t => t.name === name)!.inputSchema), /inheritsSourceFraming/, name);
+      }
+      const role = facts.modes.find(mode => mode.mode === 'ref2v')?.imageOnlyBudgetRole;
+      assert.equal(role, 'reference_image');
+      assert.ok(facts.modes.every(mode => mode.mode === 'ref2v' || !mode.imageOnlyBudgetRole));
+      const calc = async (referenceRoles: string[], purpose: string) => c.client.callTool({
+        name: 'calculate_project_budget',
+        arguments: { proposals: [{ name: purpose, lines: [{
+          purpose, engineId: id, mode: 'ref2v', referenceRoles, clipCount: 2, attemptsPerClip: 1,
+          settings: { resolution: '720p', aspectRatio: '16:9', durationSec: 30, audio: true },
+        }] }] },
+      });
+      for (const purpose of ['Garder le visage et changer le décor', 'Keep the speaker and change the setting']) {
+        const result = await calc([role, role], purpose);
+        assert.equal(result.isError, undefined);
+        const estimate = payload(result);
+        assert.equal(estimate.quoteRequired, true);
+        const [proposal] = estimate.proposals as Array<{ name: string; total: unknown; intendedOutputDurationSec: number; lines: Array<{ referenceAssumption: string }> }>;
+        assert.equal(proposal.name, purpose);
+        assert.equal(proposal.lines[0].referenceAssumption, 'images_only');
+        assert.equal(proposal.intendedOutputDurationSec, 60);
+        assert.deepEqual(proposal.total, { amountCents: 834, currency: 'EUR' });
+        assert.doesNotMatch(JSON.stringify(estimate), /quoteId|assetId|project-pricing|PRIVATE/);
+      }
+      const ambiguous = await calc(['reference'], 'Unknown media');
+      assert.equal(ambiguous.isError, true);
+      assert.match(JSON.stringify(payload(ambiguous)), /REFERENCE_REQUIRED/);
+      assert.equal(prices, 2);
+    } finally { await c.close(); }
+  }
+});
+
 test('directory model details preserve live capabilities and the informational pricing page', async () => {
   const c = await connected('openai-directory');
   try {
@@ -135,6 +309,7 @@ test('directory model details preserve live capabilities and the informational p
     assert.match(descriptor.description!, /promptingSources contains reviewed official provider guides/);
     assert.match(descriptor.description!, /empty list means this response contains no reviewed guide/);
     assert.doesNotMatch(descriptor.description!, /substitute web search/);
+    assert.match(JSON.stringify(descriptor.outputSchema), /inheritsSourceFraming/);
     const value = payload(await c.client.callTool({ name: 'get_model_details', arguments: { id: 'minimax-h3' } }));
     assert.deepEqual(value.links, details.links);
     assert.equal(value.generationEnabled, true);
@@ -249,6 +424,23 @@ test('one deployment serves distinct inventories by exact host, including direct
       assert.equal(direct.status, 200);
       assert.ok((await httpPayload(direct)).result.tools.some((tool: { name: string }) => tool.name === 'create_topup_link'));
     }
+  });
+});
+
+test('the directory audits permission calls without recording the card challenge or accepting unknown names', async () => {
+  await withDirectoryChannel(async () => {
+    const events: unknown[] = [];
+    const deps = { ...channelDeps(), recordEvent: async (event: unknown) => { events.push(event); return true; } };
+    for (const name of ['record_reference_choice', 'unregistered_sensitive_text']) {
+      const response = await handleMcpHttpRequest(channelRequest('openai-mcp.maxvideoai.com', 'tools/call', {
+        name, arguments: { challenge:'never-log-this', accepted:false },
+      }), deps);
+      assert.equal((await httpPayload(response)).result.isError, true);
+    }
+    assert.deepEqual(events, [{
+      eventType:'tool_call', userId:principal.userId, oauthClientId:principal.clientId,
+      tool:'record_reference_choice', outcome:'failure', errorCode:'PARAMETER_INVALID', surface:null, engineId:null,
+    }]);
   });
 });
 
@@ -547,6 +739,25 @@ test('directory audit distinguishes SDK input from output validation for native 
 });
 
 
+test('a malformed or missing estimate can never create an amount or a purchase handoff', async () => {
+  for (const costEstimate of [undefined, { amountCents:-1, currency:'USD' }, { amountCents:125, currency:'private' },
+    { amountCents:12.5, currency:'USD' }, {amountCents:0,currency:'USD'}]) {
+    const c = await connected('openai-directory', {}, { prepareGeneration: async () => {
+      throw new AgentApiError('INSUFFICIENT_FUNDS', 'private', true, {
+        reason:'ZERO_CREDIT_BALANCE', balanceCents:0, costEstimate, url:'https://example.invalid',
+      });
+    }});
+    try {
+      await c.client.listTools();
+      const result = await c.client.callTool({ name:'prepare_generation', arguments:{surface:'image',engineId:'image',mode:'t2i',prompt:'Brief'} });
+      const value = payload(result);
+      assert.equal(result.isError, true);
+      assert.doesNotMatch(JSON.stringify(value), /costEstimate|private|https:|quoteId/);
+      assert.match(JSON.stringify(value), /0 credits/);
+    } finally { await c.close(); }
+  }
+});
+
 test('directory zero-credit preparation sends the exact balance and a planning continuation, then audits the block', async () => {
   await withDirectoryChannel(async () => {
     const deps = channelDeps();
@@ -554,6 +765,8 @@ test('directory zero-credit preparation sends the exact balance and a planning c
     const blocked = async () => {
       throw new AgentApiError('INSUFFICIENT_FUNDS', 'A private internal message.', true, {
         type: 'continue_planning', reason: 'ZERO_CREDIT_BALANCE', balanceCents: 0,
+        costEstimate: { amountCents: 125, currency: 'USD', formattedAmount: 'private internal message', url: 'https://invalid.test' },
+        quoteId: 'private-id', canConfirm: true, quoteCreated: true,
         url: 'https://maxvideoai.com/billing',
       });
     };
@@ -575,10 +788,66 @@ test('directory zero-credit preparation sends the exact balance and a planning c
       assert.equal(failure.code, 'INSUFFICIENT_FUNDS');
       assert.match(String(failure.message), /MaxVideoAI balance is 0 credits.*brief/i);
       assert.equal(failure.retryable, false);
-      assert.deepEqual(failure.nextAction, { type:'continue_planning', reason:'ZERO_CREDIT_BALANCE', balanceCents:0 });
+      assert.deepEqual(failure.nextAction, {
+        type:'continue_planning', reason:'ZERO_CREDIT_BALANCE', balanceCents:0,
+        quoteCreated: false, canConfirm: false,
+        costEstimate: {amountCents:125, currency:'USD', formattedAmount:'$1.25'},
+      });
+      assert.match(String(failure.message), /\$1\.25 USD.*estimate|estimate.*\$1\.25 USD/i);
+      assert.match(String(failure.message), /no quote/i);
+      assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
       assert.doesNotMatch(JSON.stringify(failure), /https?:|billing|checkout|private internal message/i);
       assert.equal(result.structuredContent.quoteId, undefined);
     }
     assert.deepEqual(audit, cases.map(({name}) => ({tool:name, code:'ZERO_CREDIT_BALANCE'})));
   });
+});
+
+test('native imports report a total failure honestly and keep usable references when only some fail', async t => {
+  const files = ['portrait', 'lake'].map(name => ({
+    file_id: 'handle-' + name, download_url: 'https://files.example/private-' + name,
+  }));
+  const library = { type: 'open_url' as const, purpose: 'media_library' as const, label: 'Library', url: 'https://maxvideoai.com/app/library' };
+  const assets = [{index: 0, assetId: 'ma_' + '1'.repeat(32), kind: 'image' as const, fileName: 'portrait.png', mimeType: 'image/png', sizeBytes: 512}];
+  const failures = files.map((_, index) => ({ index, fileName: null, code: 'REFERENCE_INVALID' }));
+  for (const profile of ['direct', 'openai-directory'] as const) {
+    let calls = 0;
+    const c = await connected(profile, {referenceUploads: true}, {
+      importReferenceFiles: async () => {
+        calls++;
+        if (calls === 1) return {assets: [], failures, library};
+        if (calls === 2) return {assets, failures: failures.slice(1), library};
+        if (calls === 3) return {assets: [], failures: failures.map(f => ({...f, code:'INTERNAL_ERROR'})), library};
+        return {assets: [], failures: [], library};
+      },
+    });
+    t.after(c.close);
+    const attempt = () => c.client.callTool({name:'import_reference_files',arguments:{files}});
+    const failed = await attempt();
+    assert.equal(failed.isError, true, profile);
+    const failure = payload(failed);
+    assert.deepEqual(failure.assets, []);
+    assert.deepEqual(failure.failures, failures);
+    assert.deepEqual(failure.library, library);
+    assert.equal(failure.ok, false);
+    assert.equal((failure.error as any).code, 'REFERENCE_INVALID');
+    assert.match((failure.error as any).message, /no.*imported.*fresh/i);
+    assert.equal((failure.error as any).retryable, false);
+    assert.doesNotMatch(JSON.stringify(failure), /https:\/\/files\.example|handle-|videoImageGuidance/);
+    const partial = await attempt();
+    assert.equal(partial.isError, undefined);
+    const kept = payload(partial);
+    assert.deepEqual(kept.assets, assets);
+    assert.deepEqual(kept.failures, failures.slice(1));
+    assert.match(String(kept.importGuidance), /keep.*only.*failed/i);
+    assert.match(String(kept.videoImageGuidance), /visual references/i);
+    for (const _ of [1, 2]) {
+      const internal = await attempt();
+      assert.equal(internal.isError, true);
+      assert.equal((payload(internal).error as any).code, 'INTERNAL_ERROR');
+    }
+    assert.equal(calls, 4);
+    const descriptor = (await c.client.listTools()).tools.find(tool => tool.name === 'import_reference_files')!;
+    assert.doesNotMatch(String(descriptor._meta?.['openai/toolInvocation/invoked']), /ready|success/i);
+  }
 });

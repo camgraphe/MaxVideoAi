@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.10 — local candidate
+
+- Start creative requests with the user's material and a concrete action. Keep
+  the language of spoken lines separate from the language of the conversation.
+- Give one choice and a reason when asked for one. Keep silent openings visual
+  and stop at the price for a quote-only request.
+- Distinguish a portrait guide, a fixed first frame, a new take and a change to
+  the original clip. Follow the connected model's timing and reference rules.
+- Estimate photo-only reference shots before upload when the live mode offers
+  that option. Actual generation still requires owned media and an approved quote.
+
 ## 0.3.9
 
 - Follow the selected model's live frame and guide requirements. HappyWan and

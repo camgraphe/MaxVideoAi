@@ -1,3 +1,124 @@
+## 18 December 2026 — ChatGPT planning, render readiness and references
+
+For a paid render, the directory asks the host to check the connected account
+before collecting files just for that render. Standalone imports, planning and
+price comparisons do not require a wallet check. The host should check reference
+permissions before the first authorized transfer and wait for the connected
+person's choice. The server continues to enforce permissions and ownership.
+An issued upload capability does not prove that the file reached the library.
+
+At zero credits, the directory account response suggests a prompt, script or
+shot plan. A separate available trial remains bound to its live preset. If a
+validated wallet request reaches image, video or audio preparation at zero,
+the existing failure includes a customer cost estimate, reconstructed using
+only validated cents and currency. No quote is saved. The estimate cannot be
+confirmed and never authorizes rendering. The response retains the published
+error shape and the ZERO_CREDIT_BALANCE audit signal. No payment destination,
+private settings or source identifiers enter this continuation. Lower observed
+preparation failures alone may reflect earlier balance checks. Measure follow-up
+planning, quotes and completed jobs separately.
+
+In an open OAuth image-to-video comparison, a viable candidate missing an image
+can request that image even if another candidate rejects the duration. Preserve
+conflicts on named candidates. A role-only estimate uses calculate_project_budget
+when the model permits it. Actual comparisons and quotes still require the assets.
+The directory also accepts a redundant 0,1 list index on exactly two distinct
+owned-asset inputs in first_frame, last_frame order. Strip the indices before
+the same role, ownership and price checks. Other nonzero fixed-frame slots still
+fail. Ordered guide slots and stored quote hashes are unchanged.
+
+Audio corrections use known field names and fixed instructions. Both MCP
+profiles expose a compact `settingsGuide` from the shared variant controls
+without changing the revision bound to Audio quotes. When the live mode
+reports `prompt.required: false`, a script can be sent without a separate
+description. Omitting that description produces the same canonical empty
+string as before. Other modes still require a prompt.
+Recast distinguishes an unavailable source, a range, capacity limits and
+passage preparation failures.
+The adapter never exposes a worker exception. Unknown errors stay internal.
+
+The 0.3.31 directory package opens with photo selection, a creator-style product
+ad and a three-minute project budget. Its planning skill offers a visual board
+after a written storyboard. Image generation retains its own quote and approval.
+The generic package candidate is 0.3.10. The directory OAuth binding is unchanged.
+Both planning skills answer in the user's language. For an opening, use one
+concrete action from the brief. If the product is unspecified, ask what it
+does. Distinguish several photos guiding a single performance from a sequence
+of shots. Retain a requested silence, framing, dialogue language or named model.
+
+The existing Modify review ranks HappyWan first for compatible open edits.
+When the surface is video, `source_edit` defaults to `v2v` if the client
+omits the mode. Explicit modes, including `extend`, remain authoritative.
+In `recommend_models`, `audio: false` allows engines with a real off switch
+as well as those without generated sound. Original sound needs a separate
+check. Similarly, `referenceImages: false` permits optional guides but
+excludes mandatory images. One executable mode must satisfy the full
+request. The mode details supply the requirements. The returned flags
+still describe support. The raw `list_models` filters retain their exact
+capability semantics.
+
+Read `source_video` timing from the mode. Check a supplied clip length
+against the source video's published minimum and maximum. Do not prescribe
+an integer length on a fractional source. A ratio describing the original
+clip is not a request for a new canvas. For example, to keep a 9:16 shot,
+omit the ratio filter and check `inheritsSourceFraming` in the mode details.
+The field comes from the same framing policy used to expose settings.
+Keep a requested change of framing explicit and discuss a compatible edit or
+reframe before quoting. Never silently remove a conflicting requirement.
+
+For an open speaking character, product or social clip with stills and
+generated audio in `ref2v`, apply the current workspace order to break ties
+after explicit preferences and task fit. The mode can expose
+`imageOnlyBudgetRole` for a photo-only estimate. See the mode coverage and
+pricing guides. Actual comparisons and generation still require owned inputs.
+A continuation returns a new segment. Pricing two takes does not assemble them.
+
+Both discovery tools filter by the duration required from a single clip.
+Never filter the catalog by a film total when the user allows several takes.
+Convert a mixed length to seconds and price the ends of a range separately.
+A continuous shot cannot silently become several cuts. The estimate sums
+generated seconds before editing. Include any overlaps in the production
+budget and count them once for screen time. The 210-second regression uses
+five 42-second takes or four 45-second takes plus one 30-second take.
+
+The audit allowlist covers all 48 tools. Use the first transfer and preparation
+measures in the admin guide to separate early checks from successful requests.
+A challenge, a link or a permission receipt alone does not establish a render.
+An empty native import reports a failure. A partial batch preserves usable files.
+After a successful audit insert, `[mcp:input]` joins the row by audit ID.
+It reports batch counts and server handling time for native transfers, and
+allowlisted public modes and field names for invalid Audio or budget requests.
+A null count means that the service did not return a batch. This time excludes
+authentication, client transfer and host rendering. Do not equate it with the
+host's p95 or log raw validation issues, identifiers, private links or scripts.
+
+Local directory SDK discovery measured 1,959 UTF-8 bytes with all 48 tools
+enabled and 1,892 for the 27-tool fixture. Image/video preparation measured
+1,943 bytes, audio preparation 1,876, price comparison 1,903 and the largest
+descriptor 1,974. Tests exercise every instruction gate combination and require
+explicit effect annotations on all 48 tools.
+
+For a single recommendation, lead with its fit. Reserve alternatives for
+requests or a meaningful tradeoff. An estimate, a quote and approval stay
+separate. A silent opening needs a visual change. A faceless ad can still
+have a voiceover. The paired French and English cases in the plugin evals
+directory check these distinctions in fresh conversations. Their structure
+test does not measure host behavior.
+
+Reviewed the direct collector's planning and generation skills, budget and reference guidance,
+recommendation description, budget role, comparison and preparation schemas
+and source timing instructions. Its 18-tool fixture has 1,544 instruction bytes.
+The new policy fingerprint is
+`371a2ff66f3d1e51a6fc38e9400eb1416342d51417a6077c458b267a32dc0934`.
+Reverting just the model-details description and the aspect ratio input
+guidance for listing, recommendation, price comparison and preparation
+reproduces `2f9e75ad9ee376e8e76cc8401af1a33f1eb26156f996e90877d2d86214af0309`.
+Earlier steps covered optional audio and guides, the video edit default,
+the two clip-length filter descriptions and the budget planning reference.
+The 70 expected decisions, 39 checks and fixture contract are unchanged.
+These results are local. Verify the deployed server, OpenAI scan, package
+approval, installed version and fresh host behavior separately.
+
 ## 9 December 2026 — Nano Banana 3 source candidate
 
 The existing MCP tools and plugin workflow use live model facts. The Nano

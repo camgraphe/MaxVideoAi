@@ -1,15 +1,16 @@
 import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
-import { isHappyWanEngineId } from '@/lib/happywan';
+import { HAPPYWAN_REFERENCE_LIMITS, isHappyWanEngineId } from '@/lib/happywan';
 import { getUserMembershipStatus, type UserMembershipStatus } from '@/server/membership/user-membership-status';
 
+import { PROJECT_REFERENCE_ROLES, supportsImageOnlyReferenceBudget, type ProjectReferenceRole } from './project-budget-references';
 import { computeGenerationCatalogRevision } from './catalog-revision';
 import { AgentApiError } from './errors';
 import {
   GenerationCapabilityError,
   validateCanonicalGenerationCapabilities,
 } from './generation-capability-validation';
-import { priceCanonicalGeneration, type GenerationPricingResult } from './generation-pricing';
+import { priceProjectBudgetLine, type GenerationPricingResult } from './generation-pricing';
 import type {
   CanonicalGenerationReference,
   CanonicalGenerationRequest,
@@ -36,10 +37,8 @@ const PROJECT_PROMPT = 'Project pricing scenario';
 type ProjectVideoMode = CanonicalVideoGenerationMode;
 
 const VIDEO_MODES = new Set<ProjectVideoMode>(CANONICAL_VIDEO_GENERATION_MODES);
-const REFERENCE_ROLES = new Set(['source', 'first_frame', 'last_frame', 'reference']);
+const REFERENCE_ROLES = new Set<string>(PROJECT_REFERENCE_ROLES);
 const CURRENCY_PATTERN = /^[A-Z]{3}$/u;
-
-type ProjectReferenceRole = 'source' | 'first_frame' | 'last_frame' | 'reference';
 
 export type AgentProjectBudgetInput = Readonly<{
   proposals: readonly Readonly<{
@@ -80,6 +79,7 @@ export type AgentProjectBudgetLine = Readonly<{
     keyframeIndexes?: string;
   }>;
   referenceCount: number;
+  referenceAssumption?: 'images_only';
   clipCount: number;
   attemptsPerClip: number;
   unitPrice: BudgetMoney;
@@ -122,12 +122,7 @@ export type AgentProjectBudgetDependencies = {
 const defaultDependencies: AgentProjectBudgetDependencies = {
   listPublicEngines: () => listPublicAgentGenerationEngines(),
   getMembershipStatus: getUserMembershipStatus,
-  priceGeneration: (request, membershipTier, candidate) => priceCanonicalGeneration(
-    request,
-    membershipTier,
-    undefined,
-    { resolvedEngine: candidate.engine },
-  ),
+  priceGeneration: priceProjectBudgetLine,
   computeCatalogRevision: computeGenerationCatalogRevision,
 };
 
@@ -275,7 +270,9 @@ function mapCapabilityError(
     }
     editProjectLine(
       'PARAMETER_INVALID',
-      'A setting is not supported by the selected model.',
+      field === 'durationSec'
+        ? 'Check the duration of one clip in get_model_details. For a film, preserve the total duration using supported lengths and clipCount. Use separate lines for different lengths. Do not split a continuous take without approval.'
+        : 'A setting is not supported by the selected model.',
       proposalIndex,
       lineIndex,
       field,
@@ -395,11 +392,15 @@ function placeholdersFor(
   proposalIndex: number,
   lineIndex: number,
 ): CanonicalGenerationReference[] {
-  return roles.map((role, index) => ({
-    kind: 'asset',
-    assetId: `project-pricing-${proposalIndex + 1}-${lineIndex + 1}-${index + 1}`,
-    role,
-  }));
+  return roles.map((role, index) => {
+    const assetId = `project-pricing-${proposalIndex + 1}-${lineIndex + 1}-${index + 1}`;
+    if (role === 'reference_image') {
+      return {
+        kind: 'asset', assetId, role: 'reference', slot: index, mediaKind: 'image', fieldId: 'reference_image_urls',
+      };
+    }
+    return { kind: 'asset', assetId, role };
+  });
 }
 
 function requireMembershipTier(value: unknown): AuthoritativeMembershipTier {
@@ -513,11 +514,26 @@ export async function calculateAgentProjectBudget(
           'references',
         );
       }
+      const referenceRoles = normalizeReferenceRoles(rawLine.referenceRoles, proposalIndex, lineIndex);
+      const supportsImagesOnly = supportsImageOnlyReferenceBudget(engineId, mode);
+      const imagesOnly = supportsImagesOnly && referenceRoles.length > 0
+        && referenceRoles.every(role => role === 'reference_image');
       if ((engineId === 'wan-3' || engineId === 'wan-3-prime' || isHappyWanEngineId(engineId))
-        && (mode === 'ref2v' || mode === 'v2v' || mode === 'extend')) {
+        && (mode === 'v2v' || mode === 'extend' || (mode === 'ref2v' && !referenceRoles.includes('reference_image')))) {
         editProjectLine(
           'REFERENCE_REQUIRED',
-          `${isHappyWanEngineId(engineId) ? 'HappyWan' : 'Wan'} reference and source-video pricing requires the actual media to include input video duration. Use prepare_generation with asset references for a fixed customer quote.`,
+          supportsImagesOnly
+            ? 'For an estimate with still images only, declare reference_image once per image. Other media require actual assets for a fixed quote.'
+            : 'This price depends on verified input video duration. Use prepare_generation with actual asset references for a fixed quote.',
+          proposalIndex,
+          lineIndex,
+          'references',
+        );
+      }
+      if (referenceRoles.includes('reference_image') && (!imagesOnly || referenceRoles.length > HAPPYWAN_REFERENCE_LIMITS.image)) {
+        editProjectLine(
+          'REFERENCE_INVALID',
+          'Use reference_image only for an all-photo estimate on a mode with imageOnlyBudgetRole. Check its image limit in get_model_details.',
           proposalIndex,
           lineIndex,
           'references',
@@ -557,7 +573,6 @@ export async function calculateAgentProjectBudget(
           'attemptsPerClip',
         );
       }
-      const referenceRoles = normalizeReferenceRoles(rawLine.referenceRoles, proposalIndex, lineIndex);
       const request: CanonicalGenerationRequest = {
         schemaVersion: 1,
         surface: 'video',
@@ -607,6 +622,7 @@ export async function calculateAgentProjectBudget(
       proposalDurationSec = checkedAddCents(proposalDurationSec, intendedOutputDurationSec);
       lines.push({
         purpose, engineId, mode: request.mode as AgentProjectBudgetLine['mode'], settings, referenceCount: referenceRoles.length,
+        ...(imagesOnly ? { referenceAssumption: 'images_only' as const } : {}),
         clipCount, attemptsPerClip, unitPrice,
         baseProduction: { amountCents: baseCents, currency: unitPrice.currency, attempts: baseAttempts },
         creativeAttempts: { amountCents: creativeCents, currency: unitPrice.currency, attempts: creativeAttempts },

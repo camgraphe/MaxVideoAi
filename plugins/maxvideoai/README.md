@@ -37,10 +37,10 @@ Install the MaxVideoAI plugin from the ChatGPT directory and connect your MaxVid
 
 <a id="install-the-repository-validated-codex-package" name="install-the-repository-validated-codex-package"></a>
 
-Run these commands in a Codex build with plugin marketplace support. They install the public v0.3.8 package. [Tagged Codex release](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.8)
+Run these commands in a Codex build with plugin marketplace support. They install the public v0.3.9 package. [Tagged Codex release](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.9)
 
 ```sh
-codex plugin marketplace add camgraphe/maxvideoai-plugin --ref v0.3.8
+codex plugin marketplace add camgraphe/maxvideoai-plugin --ref v0.3.9
 codex plugin add maxvideoai@maxvideoai
 ```
 
@@ -147,7 +147,7 @@ skills/generate/                 prepare a quote, approve and recover a job
 scripts/import-reference-files.mjs  import an authorized local file
 ```
 
-The ChatGPT directory showed native plugin **0.3.29** on 27 November 2026. The installable Codex release was **v0.3.8** and the MCP Registry listed generic server **0.3.9** at the same check. Each version belongs to the distribution named alongside it. [Codex releases](https://github.com/camgraphe/maxvideoai-plugin/releases) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/com.maxvideoai%2Fmaxvideoai/versions/latest) · [ChatGPT listing](https://chatgpt.com/plugins/plugin_asdk_app_6af7c45d28c48191982cf5be6eb7e058)
+On 18 December 2026 the ChatGPT directory showed **0.3.29**, the public Codex package was **v0.3.9** and the MCP Registry reported **0.3.9**. Each channel has its own release process. [Codex releases](https://github.com/camgraphe/maxvideoai-plugin/releases) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/com.maxvideoai%2Fmaxvideoai/versions/latest) · [ChatGPT listing](https://chatgpt.com/plugins/plugin_asdk_app_6af7c45d28c48191982cf5be6eb7e058)
 
 ### How do you validate a contribution or release?
 

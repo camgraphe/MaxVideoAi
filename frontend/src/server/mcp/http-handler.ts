@@ -1,5 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { isIP } from 'node:net';
+import { buildInputDiagnostic, traceInputFor } from '@/server/mcp/input-diagnostic';
 import { buildComparisonDiagnostic } from '@/server/mcp/comparison-diagnostic';
 import { classifyMcpClient } from '@/server/mcp/client-family';
 
@@ -130,6 +131,9 @@ const AUDITABLE_TOOL_NAMES = new Set([
   'prepare_recast', 'confirm_recast', 'get_recast_quote', 'get_recast_status',
   'prepare_character_builder', 'confirm_character_builder', 'get_character_builder_quote', 'get_character_builder_status',
   'get_account_status',
+  'review_reference_rights', 'record_reference_choice',
+  'get_studio_timeline', 'edit_studio_timeline',
+  'prepare_studio_export', 'confirm_studio_export', 'get_studio_export',
   'list_models',
   'get_model_details',
   'recommend_models',
@@ -188,7 +192,7 @@ async function readJsonRpcResponse(response: Response): Promise<Record<string, u
   }
 }
 
-function toolName(body: unknown): string | null {
+export function auditableMcpToolName(body: unknown): string | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const params = (body as { params?: unknown }).params;
   if (!params || typeof params !== 'object' || Array.isArray(params)) return null;
@@ -257,6 +261,7 @@ async function recordProtocolActivity(
   principal: AgentPrincipal,
   recorder: McpHttpHandlerDeps['recordEvent'],
   connectionRecorder: ((principal: AgentPrincipal) => Promise<McpConnectionBindingResult>) | undefined,
+  startedAt: number,
 ): Promise<void> {
   const method = protocolMethod(body);
   if (!method) return;
@@ -283,10 +288,11 @@ async function recordProtocolActivity(
   }
 
   if (method === 'tools/call' && recorder) {
-    const tool = toolName(body);
+    const tool = auditableMcpToolName(body);
     if (!tool) return;
     const errorCode = toolErrorCode(tool, payload);
     const dimensions = toolAuditDimensions(body);
+    const durationMs = performance.now() - startedAt;
     const traceComparison = tool === 'compare_generation_prices'
       || (tool === 'prepare_generation' && errorCode !== null
         && (errorCode === 'PARAMETER_INVALID' || dimensions.engineId === 'luma-ray-3-2'));
@@ -301,6 +307,9 @@ async function recordProtocolActivity(
     }, traceComparison ? auditEventId => {
       const trace = buildComparisonDiagnostic(tool, body, payload, errorCode);
       console.info('[mcp:comparison]', JSON.stringify({ auditEventId, ...trace }));
+    } : traceInputFor(tool, errorCode) ? auditEventId => {
+      const trace = buildInputDiagnostic(tool, body, payload, errorCode, durationMs);
+      console.info('[mcp:input]', JSON.stringify({ auditEventId, ...trace }));
     } : undefined).catch(() => false);
   }
 }
@@ -445,13 +454,14 @@ export async function handleMcpHttpRequest(
 
   try {
     await server.connect(transport);
+    const startedAt = performance.now();
     const response = await transport.handleRequest(request, { parsedBody });
     const recorder: McpHttpHandlerDeps['recordEvent'] = injectedDeps ? injectedDeps.recordEvent
       : (event, afterInsert) => recordMcpEvent(event, undefined, afterInsert);
     const connectionRecorder = injectedDeps
       ? injectedDeps.recordConnection
       : bindAuthenticatedMcpConnection;
-    await recordProtocolActivity(parsedBody, response, principal, recorder, connectionRecorder);
+    await recordProtocolActivity(parsedBody, response, principal, recorder, connectionRecorder, startedAt);
     return withPrivateCaching(response);
   } catch {
     return jsonRpcError(500, -32603, 'MCP request handling failed.');

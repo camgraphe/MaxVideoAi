@@ -120,8 +120,12 @@ variants accept up to 50 images and 10 audio clips, with independent 45-second
 totals for video and audio. Exact preparation and confirmation measure owned
 originals and count every submitted video occurrence. Modify uses the exact
 source duration. Extend requests 2–45 new seconds and returns the continuation.
-Project budget lines carry reference roles only. For the three modes that may
-use video inputs, use `prepare_generation` with the actual owned references.
+Project budget lines carry reference roles only. For a photo-only `ref2v`
+estimate, read the mode's `imageOnlyBudgetRole` in `get_model_details` and
+pass `reference_image` once per still. Generated sound does not add an audio
+input. An unspecified `reference` cannot establish a zero input-video total.
+Other references, Modify and Extend require the actual owned assets for pricing.
+Never pass a budget-only role to comparison or generation.
 
 ## Specialized workflows still closed
 

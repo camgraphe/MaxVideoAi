@@ -4,6 +4,7 @@ import { listAudioCapabilitiesOutputSchema } from '@/server/mcp/output-schemas/a
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import * as z from 'zod/v4';
 
+import { projectAudioVariantSettings } from '@/server/agent-api/audio-capabilities';
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { runAgentTool } from '@/server/mcp/tool-result';
@@ -33,6 +34,23 @@ export function registerListAudioCapabilitiesTool(
         openWorldHint: false,
       },
     },
-    async () => runAgentTool(async () => services.listAudioCapabilities!(principal)),
+    async () => runAgentTool(async () => {
+      const catalog = await services.listAudioCapabilities!(principal);
+      // Enrich discovery only. Never change the revision used to confirm saved quotes.
+      const modes = catalog.modes.map(mode => ({
+        ...mode,
+        variants: mode.variants.map(variant => {
+          const controls = projectAudioVariantSettings(mode.mode, variant);
+          const withoutSource = mode.duration.source === 'requested_or_source_video';
+          const settingsGuide = {
+            required: controls.filter(field => field.required && !(withoutSource && field.key === 'durationSec')).map(field => field.key),
+            optional: controls.filter(field => !field.required).map(field => field.key),
+            ...(withoutSource ? { requiredWithoutSource: ['durationSec'] } : {}),
+          };
+          return { ...variant, settingsGuide };
+        }),
+      }));
+      return { ...catalog, modes };
+    }),
   );
 }

@@ -595,6 +595,18 @@ test('project budget prices a prelaunch line with the exact catalog-resolved eng
   assert.equal(result.proposals[0]?.total.amountCents, 175);
 });
 
+test('the still-only scenario is confined to modes that offer the role and never accepts asset IDs or duration claims', async () => {
+  const request = input([{ name: 'Wrong mode', lines: [line({ mode: 'ref2v', referenceRoles: ['reference_image'] })] }]);
+  assert.equal(calculateProjectBudgetInputSchema.safeParse(request).success, true);
+  const deps = makeDeps();
+  await assertError(calculateAgentProjectBudget(request, principal, deps), 'REFERENCE_INVALID');
+  for (const invalid of [{ inputVideoDurationSec: 0 }, { assetId: 'made-up' }, { referenceRoles: ['reference_video'] }]) {
+    const bad = input([{ name: 'No guessed inputs', lines: [line({ ...invalid })] }]);
+    assert.equal(calculateProjectBudgetInputSchema.safeParse(bad).success, false);
+  }
+  assert.equal(deps.calls.length, 0);
+});
+
 test('fails closed for invalid catalog, capability, reference, quantity, pricing, and overflow conditions', async () => {
   await assertError(calculateAgentProjectBudget(input([{ name: 'Missing', lines: [line({ engineId: 'hidden-model' })] }]), principal, makeDeps()), 'ENGINE_UNAVAILABLE');
   await assertError(calculateAgentProjectBudget(input([{ name: 'Mode', lines: [line({ mode: 'i2v', referenceRoles: [] })] }]), principal, makeDeps()), 'REFERENCE_REQUIRED');

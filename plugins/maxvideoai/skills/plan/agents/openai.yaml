@@ -1,7 +1,7 @@
 interface:
   display_name: "MaxVideoAI Plan"
   short_description: "Compare models, budget projects, and plan shots"
-  default_prompt: "Use $plan to turn my brief into a shot list, model comparison, and project budget."
+  default_prompt: "Use $plan to suggest an opening shot based on my idea and tell me which references would help."
 dependencies:
   tools:
     - type: "mcp"

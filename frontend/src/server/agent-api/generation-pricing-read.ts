@@ -1,4 +1,5 @@
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
+import { SOURCE_FRAMING_GUIDANCE, SOURCE_TIMING_GUIDANCE } from './generation-request-guidance';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import { resolveCanonicalFluxLineage } from './generation-flux-lineage';
 import { fluxDraftQuoteBinding } from '@/server/flux-draft-cache';
@@ -8,7 +9,7 @@ import { resolveCanonicalLumaLineage, lumaLineageQuoteBinding } from './generati
 import { generationOperationQuoteBinding } from './generation-operation-facts';
 import { resolveVideoOperationEngine } from '@/lib/video-operation';
 import { toEngineGenerationMode } from './generation-mode-aliases';
-import {videoDurationPolicy} from '@/lib/video-workflow-capabilities';
+import { videoDurationPolicy, videoInheritsSourceFraming } from '@/lib/video-workflow-capabilities';
 import { isImageToVideoWithoutReferences, VIDEO_FRAME_IMAGE_GUIDANCE } from '@/lib/video-image-intent';
 import { seedanceWorkflowCandidate } from './seedance-workflow-capabilities';
 import { resolveAgentSeedanceWorkflow, seedanceWorkflowQuoteBinding } from './seedance-workflow';
@@ -102,6 +103,16 @@ export function validateGenerationPricingCapabilities(
         throw new AgentApiError('REFERENCE_INVALID', error.referenceFailure
           ? REFERENCE_CONSTRAINT_MESSAGES[error.referenceFailure]
           : 'The reference media is invalid for this model mode.');
+      }
+      if (error.field === 'aspectRatio' && request.mode === 'v2v' && request.settings.aspectRatio !== undefined
+        && videoInheritsSourceFraming(candidate.engine, request.mode)) {
+        throw new AgentApiError('PARAMETER_INVALID', SOURCE_FRAMING_GUIDANCE, false,
+          { type: 'revise_request', field: 'settings.aspectRatio' });
+      }
+      if (error.field === 'durationSec' && request.mode === 'v2v' && request.settings.durationSec !== undefined
+        && videoDurationPolicy(candidate.engine, request.mode, candidate.modeCaps[request.mode]) === 'source_video') {
+        throw new AgentApiError('PARAMETER_INVALID', SOURCE_TIMING_GUIDANCE, false,
+          { type: 'revise_request', field: 'settings.durationSec' });
       }
       invalidParameter(error.field);
     }

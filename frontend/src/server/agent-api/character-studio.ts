@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 
+import { VideoExcerptError } from '@/server/video-excerpts/media';
 import { createCharacterStudioIntegration } from '@/server/character-studio/integration';
 import type {
   characterGetInput,
@@ -47,7 +48,36 @@ export function createAgentCharacterStudioService(
     get: (input: z.input<typeof characterGetInput>) => service.get(input),
     select: (input: z.input<typeof characterSelectionInput>) => service.select(input),
     save: (input: z.input<typeof characterSaveInput>) => service.save(input),
-    prepareRecast: (input: CharacterStudioRecastInput) => service.prepareRecast(input),
+    async prepareRecast(input: CharacterStudioRecastInput) {
+      try {
+        return await service.prepareRecast(input);
+      } catch (error) {
+        if (error instanceof AgentApiError) throw error;
+        if (error instanceof Error && ['MEDIA_NOT_AVAILABLE', 'MEDIA_DELETED'].includes(error.message)) {
+          throw new AgentApiError('REFERENCE_NOT_FOUND', 'Select a ready, owned image from list_media for this portrait or product.');
+        }
+        if (!(error instanceof VideoExcerptError)) throw error;
+        // Never forward worker messages, which can include private source details.
+        switch (error.code) {
+          case 'AUTH_REQUIRED':
+            throw new AgentApiError('AUTH_REQUIRED', 'Reconnect MaxVideoAI before preparing a passage.');
+          case 'SOURCE_UNAVAILABLE':
+          case 'SOURCE_CHANGED':
+            throw new AgentApiError('REFERENCE_INVALID', 'Select the original owned source again using list_media and verify the passage.');
+          case 'PARAMETER_INVALID':
+            throw new AgentApiError('PARAMETER_INVALID', 'Check each passage range against the source duration and Recast limits. Keep fractional seconds.');
+          case 'PREPARATION_LIMIT':
+            throw new AgentApiError('REFERENCE_INVALID', 'Choose a shorter supported passage or a smaller source file.');
+          case 'ENGINE_UNAVAILABLE':
+            throw new AgentApiError('ENGINE_UNAVAILABLE', 'Recast cannot currently prepare this type of passage.');
+          case 'PREPARATION_BUSY':
+            throw new AgentApiError('RATE_LIMITED', 'Passage preparation is busy. Try again later.', true);
+          case 'PREPARATION_FAILED':
+            throw new AgentApiError('INTERNAL_ERROR', 'The passage could not be prepared. Keep the original media and selected times. No render was started.');
+        }
+        throw error;
+      }
+    },
     async confirmRecast(input: z.input<typeof recastConfirmationInput>) {
       const status = await service.confirmRecast(input);
       if (!status) throw new AgentApiError('INTERNAL_ERROR', 'The submitted Recast status is unavailable. Recover it using the same quoteId.');

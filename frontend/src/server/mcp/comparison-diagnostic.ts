@@ -28,6 +28,18 @@ function model(value: unknown): string | null {
   return typeof value === 'string' ? getFalEngineById(value)?.id ?? null : null;
 }
 
+// A pattern helps distinguish clients numbering fixed endpoints from bad guide
+// order. Never log asset IDs, source URLs, individual indices or media content.
+function fixedFrameSlotPattern(references: readonly unknown[]): string {
+  const frames = references.map(record).filter(ref => ['first_frame', 'middle_frame', 'last_frame'].includes(typeof ref.role === 'string' ? ref.role : ''));
+  if (!frames.length) return 'none';
+  if (frames.every(ref => ref.slot == null)) return 'omitted';
+  if (frames.every(ref => ref.slot == null || ref.slot === 0)) return 'zero';
+  if (references.length === 2 && frames.length === 2 && frames[0].role === 'first_frame' && frames[0].slot === 0
+    && frames[1].role === 'last_frame' && frames[1].slot === 1) return 'numbered_pair';
+  return 'other';
+}
+
 // Only reviewed categories, counts and catalog IDs may leave the tool boundary.
 // Never serialize an argument, a result, a schema issue, or an exception verbatim.
 export function buildComparisonDiagnostic(tool: 'compare_generation_prices' | 'prepare_generation', body: unknown, payload: Record<string, unknown>, errorCode: string | null) {
@@ -72,7 +84,7 @@ export function buildComparisonDiagnostic(tool: 'compare_generation_prices' | 'p
     mode: known(args.mode, CANONICAL_GENERATION_MODES), surface: known(args.surface, ['image', 'video']),
     model: model(args.engineId), baseline: model(args.baselineModelId),
     baselineFields, requestedCount: candidates.length, requestedModels: candidates.slice(0, 8).map(model),
-    referenceCount: references.length,
+    referenceCount: references.length, fixedFrameSlots: fixedFrameSlotPattern(references),
     roles: Object.fromEntries(ROLES.map(role => [role, references.filter(ref => record(ref).role === role).length])
       .filter(([, count]) => count !== 0)),
     settings: SETTING_KEYS.filter(key => settings[key] != null),
@@ -81,7 +93,8 @@ export function buildComparisonDiagnostic(tool: 'compare_generation_prices' | 'p
     resolution: known(settings.resolution, ['480p', '540p', '720p', '1080p', '1440p', '2160p', '4k', '4K', 'auto']),
     aspectRatio: known(settings.aspectRatio, ['1:1', '16:9', '9:16', '21:9', '9:21', '3:2', '2:3', '4:3', '3:4', '4:5', '5:4']),
     audio: typeof settings.audio === 'boolean' ? settings.audio : null,
-    schemaFields, field: known(fieldMessage?.[1], FIELDS),
+    schemaFields, field: known(fieldMessage?.[1], FIELDS)
+      ?? known(next.field, ['references.slot', 'references', 'settings.durationSec']),
     candidateFailures: failures.slice(0, 8).map(value => {
       const failure = record(value);
       return { model: model(failure.modelId), field: known(failure.field, FIELDS), reason: known(failure.reason, REASONS) };

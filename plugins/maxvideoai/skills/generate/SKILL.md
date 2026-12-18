@@ -49,18 +49,18 @@ and settings and explain the remaining blocker without inventing prices.
 
 ## Validate the concrete request
 
-When the request is concrete but the image/video model is open, first offer
-the compatible priced choices through `compare_generation_prices` as described
-in `plan`. With no requested video resolution, use its lowest verified price, including 480p, even for a named model (compare only its ID). Show the resolution and its verified alternatives before preparing the selected settings. Normally show three brief model options,
-fewer when fewer meet the exact requirements. Never reopen an explicitly
-selected model unless the user asks for alternatives.
+For a concrete request with an open image/video model, use `compare_generation_prices` with the actual required assets.
+For one recommendation, lead with one compatible choice and one reason tied to the brief.
+Show alternatives for a requested comparison or a material tradeoff.
+With video resolution open, show the lowest verified price including 480p, the resolution and verified alternatives before preparing the chosen settings.
+For a named model compare only its ID unless the user asks for alternatives.
 
 Call `get_model_details` for the selected model and mode before relying on
 required fields, settings, aspect ratios, reference roles, counts, audio policy,
 or duration limits. Send only fields supported by that exact live contract.
 
-After displaying the quote, briefly invite another model, resolution, duration
-or budget for a new quote and price comparison, including possible savings.
+If the user asked for a quote only, show it and stop. Never imply approval.
+When useful, briefly offer to reprice a change without reopening a settled choice.
 For alternative requests, reprice the baseline and alternatives through
 `compare_generation_prices`. Use returned savings and disclose setting differences.
 Pass original `baselineSettings` when changing resolution or duration; preserve

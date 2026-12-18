@@ -5,6 +5,7 @@ import { importReferenceFilesOutputSchema } from '@/server/mcp/output-schemas/re
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import * as z from 'zod/v4';
 
+import { AgentApiError, toAgentApiFailure } from '@/server/agent-api/errors';
 import { MAX_REFERENCE_FILES_PER_IMPORT } from '@/server/agent-api/reference-file-import';
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
@@ -35,6 +36,9 @@ export function registerImportReferenceFilesTool(
     {
       title: 'Import private reference files',
       description: [
+        ...(profile === 'openai-directory' ? [
+          'For files needed only for a paid render, check get_account_status first. Pause at zero credits. For a requested import, check review_reference_rights before the first transfer unless already accepted. Wait for the user’s choice.',
+        ] : []),
         'Use this to import up to eight user-authorized image, video or audio files from temporary host file handles, including attachments or authorized generation results, into the connected private MaxVideoAI library.',
         'MaxVideoAI manages these references; the host owns creating or selecting reference media.',
         'Reuse available handles for all requested compatible attachments in the conversation. Ask which files only if the selection is unclear.',
@@ -54,13 +58,31 @@ export function registerImportReferenceFilesTool(
       _meta: {
         'openai/fileParams': ['files'],
         'openai/toolInvocation/invoking': 'Importing private references…',
-        'openai/toolInvocation/invoked': 'Private references ready',
+        'openai/toolInvocation/invoked': 'Reference import results',
       },
     },
-    async (input) => runAgentTool(async () => {
-      const result = await services.importReferenceFiles!(input, principal);
-      return result.assets.some(asset => asset.kind === 'image')
-        ? { ...result, videoImageGuidance: VIDEO_IMAGE_ROLE_GUIDE } : result;
-    }),
+    async (input) => {
+      const response = await runAgentTool(async () => {
+        const result = await services.importReferenceFiles!(input, principal);
+        if (!result.assets.length) {
+          // Keep the ordered batch and library for existing clients. Never turn
+          // an empty response or a storage fault into an invalid-file claim.
+          const rejected = result.failures.length === input.files.length
+            && result.failures.every(file => file.code === 'REFERENCE_INVALID');
+          const error = rejected
+            ? new AgentApiError('REFERENCE_INVALID', 'No files were imported. Check the file types and sizes. Use fresh authorized handles or offer the private upload link if the host cannot supply them.')
+            : new AgentApiError('INTERNAL_ERROR', 'No import was verified. Check the private library before retrying to avoid duplicate uploads.');
+          return { ...result, ...toAgentApiFailure(error) };
+        }
+        return {
+          ...result,
+          ...(result.failures.length ? {
+            importGuidance: 'Keep successful asset IDs in their original positions. Retry only the failed files. Do not prepare a render that depends on a missing reference.',
+          } : {}),
+          ...(result.assets.some(asset => asset.kind === 'image') ? { videoImageGuidance: VIDEO_IMAGE_ROLE_GUIDE } : {}),
+        };
+      });
+      return response.structuredContent?.ok === false ? { ...response, isError: true } : response;
+    },
   );
 }

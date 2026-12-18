@@ -24,6 +24,7 @@ const attemptsMoney = money.extend({ attempts: z.number() });
 const budgetLine = z.object({
   purpose: z.string(), engineId: z.string(), mode: generationMode,
   settings: z.object({ durationSec: z.number(), resolution: z.string(), aspectRatio: z.string().optional(), fps: z.number().optional(), audio: z.boolean().optional(), loop: z.boolean().optional() }).passthrough(),
+  referenceAssumption: z.literal('images_only').optional(),
   referenceCount: z.number(), clipCount: z.number(), attemptsPerClip: z.number(), unitPrice: money,
   baseProduction: attemptsMoney, creativeAttempts: attemptsMoney, total: money, intendedOutputDurationSec: z.number(),
 }).passthrough();
