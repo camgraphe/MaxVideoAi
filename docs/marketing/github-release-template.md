@@ -2,7 +2,7 @@
 
 Use this only for a reviewed, releasable tag. Replace every bracketed field with current evidence; remove a section rather than guessing.
 
-Release v0.3.0 and release v0.3.1 are public in the focused plugin repository. The checked-in 0.3.2 package remains a closed, unpublished candidate until its own gate is complete; this reusable template does not change that status.
+Use the [distribution record](../../plugins/maxvideoai/docs/distribution.md) for verified versions. The package tag in the public repository and the source tag in the product repository serve different purposes.
 
 ## Outcome
 
@@ -29,14 +29,14 @@ Release v0.3.0 and release v0.3.1 are public in the focused plugin repository. T
 
 ## Install or update
 
-Use the reviewed release tag, not a guessed version:
+Replace `<reviewed-release-tag>` with the public `vX.Y.Z` tag after checking the released ZIP and checksum. The `maxvideoai-plugin-vX.Y.Z` tag identifies the source commit.
 
 ```sh
-codex plugin marketplace add camgraphe/MaxVideoAi --ref <reviewed-release-tag>
+codex plugin marketplace add camgraphe/maxvideoai-plugin --ref <reviewed-release-tag>
 codex plugin add maxvideoai@maxvideoai
 ```
 
-Then start a new Codex task and use `$maxvideoai:plan` for a no-spend comparison. Use `$maxvideoai:generate` only when you are ready to prepare a concrete request and review its exact quote. Command availability varies by host build; check the [Codex guide](../../plugins/maxvideoai/docs/codex.md) for the current boundary.
+Then start a new Codex task and use `$maxvideoai:plan` for a no-spend comparison. Use `$maxvideoai:generate` only when you are ready to prepare a concrete request and review its exact quote. Command availability varies by host build; check the [Codex guide](https://maxvideoai.com/integrations/codex) for the current boundary.
 
 [Plan the connected workflow](https://maxvideoai.com/mcp?utm_source=github&utm_medium=release&utm_campaign=assistant_video_plugin_0_3_2&utm_content=release_connect) only after the reviewed release is published; this template itself does not announce a release.
 

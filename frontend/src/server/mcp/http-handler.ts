@@ -24,6 +24,7 @@ import type { McpAuthenticationContext } from '@/server/mcp/oauth-resource-polic
 import {
   createDefaultMaxVideoAiMcpServices,
   createMaxVideoAiMcpServer,
+  MCP_MAX_TOOL_INPUT_ELEMENTS,
   type MaxVideoAiMcpServices,
 } from '@/server/mcp/server';
 import { isMcpFoundationFeatureEnabled } from '@/server/mcp/feature-access';
@@ -211,7 +212,9 @@ function toolOutcome(payload: Record<string, unknown>): 'success' | 'failure' {
 
 const PUBLIC_ERROR_CODES = new Set<string>(AGENT_API_ERROR_CODES);
 
-function toolErrorCode(tool: string, payload: Record<string, unknown>): string | null {
+const SDK_INPUT_LIMIT = Symbol('SDK input limit');
+
+function classifyToolError(tool: string, payload: Record<string, unknown>): string | typeof SDK_INPUT_LIMIT | null {
   if (toolOutcome(payload) !== 'failure') return null;
   const protocolError = payload.error as { code?: unknown } | undefined;
   if (protocolError?.code === -32602 || protocolError?.code === -32600) return 'PARAMETER_INVALID';
@@ -235,6 +238,8 @@ function toolErrorCode(tool: string, payload: Record<string, unknown>): string |
   if (!result?.structuredContent && Array.isArray(result?.content) && result.content.length === 1) {
     const block = result.content[0];
     const message = block?.type === 'text' && typeof block.text === 'string' ? block.text : '';
+    const limitError = `MCP error -32602: Invalid arguments for tool ${tool}: arguments contain more than the maximum of ${MCP_MAX_TOOL_INPUT_ELEMENTS} elements`;
+    if (message === limitError) return SDK_INPUT_LIMIT;
     if (message.startsWith(`MCP error -32602: Input validation error: Invalid arguments for tool ${tool}:`)) {
       return 'PARAMETER_INVALID';
     }
@@ -290,7 +295,9 @@ async function recordProtocolActivity(
   if (method === 'tools/call' && recorder) {
     const tool = auditableMcpToolName(body);
     if (!tool) return;
-    const errorCode = toolErrorCode(tool, payload);
+    const failure = classifyToolError(tool, payload);
+    // Keep the failed call in the audit. Detailed diagnostics would parse the rejected arguments again.
+    const errorCode = failure === SDK_INPUT_LIMIT ? 'PARAMETER_INVALID' : failure;
     const dimensions = toolAuditDimensions(body);
     const durationMs = performance.now() - startedAt;
     const traceComparison = tool === 'compare_generation_prices'
@@ -304,7 +311,7 @@ async function recordProtocolActivity(
       outcome: toolOutcome(payload),
       ...dimensions,
       errorCode,
-    }, traceComparison ? auditEventId => {
+    }, failure === SDK_INPUT_LIMIT ? undefined : traceComparison ? auditEventId => {
       const trace = buildComparisonDiagnostic(tool, body, payload, errorCode);
       console.info('[mcp:comparison]', JSON.stringify({ auditEventId, ...trace }));
     } : traceInputFor(tool, errorCode) ? auditEventId => {
@@ -450,6 +457,7 @@ export async function handleMcpHttpRequest(
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: false,
+    maxRequestBodySize: MAX_BODY_BYTES,
   });
 
   try {

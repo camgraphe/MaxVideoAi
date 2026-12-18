@@ -12,6 +12,6 @@ const manifest = JSON.parse(
 ) as PackageManifest;
 
 test('MCP and Supabase OAuth dependencies stay pinned to reviewed versions', () => {
-  assert.equal(manifest.dependencies?.['@modelcontextprotocol/sdk'], '1.29.0');
+  assert.equal(manifest.dependencies?.['@modelcontextprotocol/sdk'], '1.32.3');
   assert.equal(manifest.dependencies?.['@supabase/supabase-js'], '2.110.2');
 });

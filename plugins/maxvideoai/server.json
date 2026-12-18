@@ -15,5 +15,12 @@
     "source": "github",
     "id": "1349419332"
   },
-  "websiteUrl": "https://maxvideoai.com/mcp"
+  "websiteUrl": "https://maxvideoai.com/mcp",
+  "icons": [
+    {
+      "src": "https://maxvideoai.com/apple-touch-icon.png",
+      "mimeType": "image/png",
+      "sizes": ["180x180"]
+    }
+  ]
 }

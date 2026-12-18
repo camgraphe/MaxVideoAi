@@ -68,7 +68,7 @@
     "@fal-ai/server-proxy": "^1.2.1",
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
     "@maxvideoai/pricing": "file:../packages/pricing",
-    "@modelcontextprotocol/sdk": "1.29.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@react-email/components": "^0.5.7",
     "@react-email/render": "^1.4.0",
     "@soniox/client": "2.5.0",
