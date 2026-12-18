@@ -56,15 +56,22 @@ A challenge, a link or a permission receipt alone does not establish a render.
 
 Local directory SDK discovery measured 1,959 UTF-8 bytes with all 48 tools
 enabled and 1,892 for the 27-tool fixture. Image/video preparation measured
-1,943 bytes, audio preparation 1,871, price comparison 1,896 and the largest
+1,943 bytes, audio preparation 1,871, price comparison 1,903 and the largest
 descriptor 1,981. Tests exercise every instruction gate combination and require
 explicit effect annotations on all 48 tools.
 
-Reviewed the direct collector's planning skill, budget and reference guidance,
+For a single recommendation, lead with its fit. Reserve alternatives for
+requests or a meaningful tradeoff. An estimate, a quote and approval stay
+separate. A silent opening needs a visual change. A faceless ad can still
+have a voiceover. The paired French and English cases in the plugin evals
+directory check these distinctions in fresh conversations. Their structure
+test does not measure host behavior.
+
+Reviewed the direct collector's planning and generation skills, budget and reference guidance,
 recommendation description, budget role, comparison and preparation schemas
 and source timing instructions. Its 18-tool fixture has 1,544 instruction bytes.
 The new policy fingerprint is
-`68698b3778fadfd51094aad2075f40a77d1e9c724aed2306a593d6f63ac88b30`.
+`6fdf7bcf18d13aedae343bae0a04215f99fa8f3b5510be7877736c76d7c676e8`.
 The 70 expected decisions, 39 checks and fixture contract are unchanged.
 These results are local. Verify the deployed server, OpenAI scan, package
 approval, installed version and fresh host behavior separately.

@@ -68,6 +68,7 @@ prices. Never present remembered facts as live results.
   the lowest verified price for each model when resolution is open, including 480p when cheapest. Mention other returned resolution prices under that model. Keep creative order unless the user asks for the cheapest model. Use `recommend_models` for
   additional creative guidance when useful. An estimate is not a quote.
 - **Model advice alone** — Use `recommend_models` only for an open choice.
+  When asked for one model, give one pick and a reason specific to the brief.
   Check the selected mode in `get_model_details` before stating its limits.
 - **Photo-only budget** — For a reference shot, use the live mode's
   `imageOnlyBudgetRole` in `calculate_project_budget` once per still when offered.

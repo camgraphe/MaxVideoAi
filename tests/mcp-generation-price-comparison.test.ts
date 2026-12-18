@@ -109,6 +109,7 @@ test("MCP comparison is read only, calls the authorized shared service and prese
       descriptor.description ?? "",
       /three.*compatible|compatible.*three/i,
     );
+    assert.match(descriptor.description ?? "", /one pick.*fit.*on request or for a material tradeoff/i);
     const result = await client.callTool({
       name: "compare_generation_prices",
       arguments: {

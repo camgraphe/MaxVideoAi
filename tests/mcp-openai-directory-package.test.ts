@@ -77,6 +77,11 @@ test('directory builder produces a deterministic portable draft with review case
   assert.match(plan, /without.*upload/i);
   assert.match(plan, /photo film.*which images.*movement/s);
   assert.match(plan, /creator-style ad.*opening action.*Never invent.*testimonial/s);
+  assert.match(plan, /only add dialogue when.*speech.*silent.*visual/i);
+  assert.match(plan, /faceless.*hands.*voiceover/i);
+  assert.match(generate, /one recommendation.*one reason.*alternatives.*tradeoff/s);
+  assert.doesNotMatch(generate, /Normally show three|After displaying the quote, briefly invite/);
+  assert.match(generate, /quote only.*stop.*approval/s);
   assert.match(plan, /written storyboard.*visual board.*approval rules/s);
   assert.match(files.get('skills/generate/references/reference-inputs.md')!.toString(),
     /imageOnlyBudgetRole.*exclusive to budget estimates.*actual owned assets.*same original.*extensionOutput/s);
