@@ -562,6 +562,25 @@ test('presenter shots and changes to an existing clip keep the reviewed preferen
   assert.match(JSON.stringify(details.guidance), /original/i);
 });
 
+test('a photo-guided edit keeps eligible alternatives and the explicitly requested model', async context => {
+  context.mock.timers.setTime(Date.parse('2026-12-18T02:00:00Z'));
+  const catalog = realRegistryDeps();
+  const edit = { surface: 'video', mode: 'v2v', useCase: 'source_edit', referenceImages: true } as const;
+  const ids = async (input: Parameters<typeof recommendAgentModels>[0]) =>
+    (await recommendAgentModels(input, catalog)).recommendations.map(({ model }) => model.id);
+  assert.equal((await ids(edit))[0], 'happywan');
+  for (const id of ['kling-v4', 'magi-2', 'wan-3']) {
+    assert.deepEqual(await ids({ ...edit, id }), [id]);
+  }
+  for (const id of ['gemini-omni-flash', 'flux-3']) assert.deepEqual(await ids({ ...edit, id }), []);
+  assert.deepEqual(await ids({ ...edit, mode: undefined, id: 'kling-v4' }), ['kling-v4']);
+  assert.deepEqual(await ids({ ...edit, mode: undefined, id: 'flux-3' }), []);
+  const alternatives = await ids({ ...edit, excludedModelIds: ['happywan', 'happywan-prime'] });
+  assert.ok(alternatives.length > 0);
+  assert.ok(alternatives.every(id => !id.startsWith('happywan')));
+  assert.deepEqual(await ids({ ...edit, id: 'kling-v4', mode: 't2v', useCase: undefined }), []);
+});
+
 test('a silent edit or no added photo keeps optional controls, not mandatory inputs', async context => {
   context.mock.timers.setTime(Date.parse('2026-12-18T02:00:00Z'));
   const catalog = realRegistryDeps();

@@ -245,6 +245,9 @@ export async function compareGenerationPrices(
       && !durationMismatch && scenarios.length > 0
       && (openFrameChoice || (validationFailures.length === scenarios.length && allNeedFrame));
     let mismatchMessage = "No current model could be verified and priced for all these constraints and references. Keep the requirements; use the returned mode facts to explain the mismatch or unavailable pricing. No quote or generation was created.";
+    if (actor.authMethod === 'oauth' && input.candidateModelIds?.length && candidates.length === 0) {
+      mismatchMessage = "No named model is available for this mode. Check exact IDs in list_models and modes in get_model_details. Keep the requested settings and use only a verified ID. Do not silently substitute another model. No quote or generation was created.";
+    }
     if (priceLookupRejected) {
       mismatchMessage = "The pricing lookup could not return an amount for any eligible model. Report unavailable pricing for this setup and keep the requested settings. No quote or generation was created.";
     }

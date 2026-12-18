@@ -106,6 +106,12 @@ test('directory profile exposes generation and recovery without a purchase tool,
     }
     assert.match(description('review_reference_rights'), /before.*import/i);
     assert.match(description('compare_generation_prices'), /calculate_project_budget.*referenceRoles/);
+    assert.match(description('compare_generation_prices'), /get_account_status before prepare_generation/);
+    const comparison = tools.find(tool => tool.name === 'compare_generation_prices')!;
+    const fields = comparison.inputSchema.properties as Record<string, { description?: string }>;
+    assert.match(fields.settings.description ?? '', /durationSec.*aspectRatio.*audio.*baselineSettings null/);
+    assert.match(fields.baselineSettings.description ?? '', /null for an initial estimate.*baselineModelId/);
+    assert.match(fields.candidateModelIds.description ?? '', /exact IDs.*list_models/);
     assert.match(description('calculate_project_budget'), /referenceRoles.*upload/i);
     for (const name of ['compare_generation_prices', 'prepare_audio_generation', 'confirm_audio_generation', 'prepare_montage', 'create_studio_montage', 'get_studio_timeline', 'edit_studio_timeline', 'prepare_studio_export', 'confirm_studio_export', 'get_studio_export']) {
       assert.ok(tools.some(tool => tool.name === name), name);

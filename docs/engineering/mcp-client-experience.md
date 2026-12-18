@@ -1,3 +1,56 @@
+## 18 December 2026 — Discovering an edit with a photo guide
+
+Derive `referenceImages` from the active required and optional image fields
+of each public mode. Use the same engine-mode aliases as the detail response.
+Some video editors accept a source plus a photo. Text, audio and extension
+modes may also have optional images. Do not copy an image field across modes.
+Only descriptors without an input schema fall back to conventional mode names.
+
+`list_models` filters by capability. In `recommend_models` the absence of a
+photo permits an optional guide. A required guide still rules out that mode.
+Check explicit IDs and exclusions after filtering. Preserve existing model
+availability, input validation, pricing and the preference for HappyWan in
+compatible open edits. The filter cannot enable a new mode or provider.
+
+The local parity test compares both filter values to model details with
+provider gates and with all current schemas available offline. In a separate
+production read before the fix, 16 of 19 editing modes listed an image guide
+but only two appeared in the filtered list. Those counts can change with
+deployment settings. Compare sets from the same host rather than fixing the
+numbers in a test.
+
+## 18 December 2026 — Initial estimates for one text-to-video clip
+
+For an initial price, put explicit constraints in `settings`. Leave
+`baselineSettings` null. Use the latter with `baselineModelId` when comparing
+a new configuration against an earlier one. Resolve model IDs from the catalog.
+An unavailable named model still fails and OAuth clients get discovery guidance.
+Do not substitute a different model or treat a comparison as a paid quote.
+
+The OpenAI directory adapter can recover one narrow input shape seen in
+failure diagnostics. One video candidate in `t2v`, no references, no
+lowest-price search, empty target settings and exactly `durationSec`,
+`aspectRatio` and `audio` on the original identify a single configuration
+when the original model is absent or identical. Forward those three values
+to the existing validator and pricing path once. Keep an explicit budget,
+a false audio value and the requested model. All other cases retain the
+existing baseline semantics. The direct adapter keeps those semantics for
+every case. Replays use synthetic prompts, values and prices. The observed
+field names alone cannot prove recovery of a particular live request.
+
+With all capabilities enabled, the directory exposes 48 tools with 1,959
+instruction bytes and 1,928 bytes for the comparison description. The direct
+profile exposes 47 with 1,990 and 1,743 bytes respectively. The longest
+descriptions remain 1,974 and 1,962 UTF-8 bytes. The SDK comparison found
+identical instructions, other tools, input structure, output schemas and
+annotations. Only the directory adds the account check to the tool description.
+Both profiles clarify the three input descriptions for `settings`,
+`baselineSettings` and `candidateModelIds`. These three changes move the
+direct policy fingerprint from `371a2ff66f3d1e51a6fc38e9400eb1416342d51417a6077c458b267a32dc0934`
+to `038c01c8f08a3d42ca3bbbcb319bcf1940ffbfa13da811a614b8f6b0fddae71d`.
+Curated choices and expected arguments are unchanged. Verify host behavior
+separately after the directory refreshes the tool definitions.
+
 ## 18 December 2026 — MCP SDK 1.32.3 and request limits
 
 Keep the exact SDK pin in sync with `tests/mcp-dependencies.test.ts`. The

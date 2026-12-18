@@ -1189,3 +1189,103 @@ test('a missing MiniMax H3 frame exposes the supported start-or-end choice', asy
     return true;
   });
 });
+
+test('directory compares a single text-to-video scenario when only original fields were populated', async t => {
+  const owner = { authMethod: 'oauth' as const, userId: 'owner', clientId: 'client', emailVerified: true };
+  const named = { ...input, prompt: 'A speaker walks towards the camera.', settings: null, candidateModelIds: ['happywan'] };
+  const baselineSettings = { durationSec: 15, aspectRatio: '9:16', audio: true };
+  for (const profile of ['openai-directory', 'direct'] as const) {
+    const server = new McpServer({ name: 'single-scenario-test', version: '1' });
+    const reads: PriceRequest[] = [];
+    let catalogs = 0;
+    const deps = dependencies({
+      listPublicEngines: async () => { catalogs++; return ['happywan', 'wan-3'].map(candidate); },
+      priceGeneration: verifiedPrice(request => {
+        reads.push(request);
+        return request.settings.resolution === '480p' ? 100 : 200;
+      }),
+    });
+    registerCompareGenerationPricesTool(server, owner, {
+      getAccountStatus: async () => { throw new Error('unexpected wallet read'); },
+      getModelDetails: async () => { throw new Error('unexpected details read'); },
+      listModels: async () => [],
+      recommendModels: async () => ({ recommendations: [], nextAction: 'clarify_requirements' }),
+      compareGenerationPrices: (request, principal) => compareGenerationPrices(request, principal, deps),
+    }, profile);
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: 'single-scenario-replay', version: '1' });
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    const call = (extra: Record<string, unknown>) => client.callTool({
+      name: 'compare_generation_prices', arguments: { ...named, baselineSettings, ...extra },
+    });
+    try {
+      if (profile === 'direct') {
+        assert.equal((await call({})).isError, true, 'Other profiles keep explicit baseline semantics');
+        continue;
+      }
+      for (const baselineModelId of [null, 'happywan']) {
+        await t.test('one scenario with original model ' + baselineModelId, async () => {
+          reads.length = 0;
+          catalogs = 0;
+          const result = await call({ baselineModelId, settings: baselineModelId ? { durationSec: null, audio: null } : null });
+          assert.ok(!result.isError, JSON.stringify(result.structuredContent));
+          const data = result.structuredContent as GenerationPriceComparison;
+          assert.equal(catalogs, 1);
+          assert.equal(data.quoteRequired, true);
+          assert.equal(data.options.length, 1);
+          assert.equal(data.options[0].modelId, 'happywan');
+          assert.equal(data.options[0].savings, undefined);
+          assert.equal(data.baseline?.modelId ?? null, baselineModelId);
+          assert.ok(reads.length > 0);
+          assert.ok(reads.every(r => r.engineId === 'happywan' && r.settings.durationSec === 15
+            && r.settings.aspectRatio === '9:16' && r.settings.audio === true));
+          assert.equal(new Set(reads.map(r => r.settings.resolution)).size, reads.length);
+        });
+      }
+      await t.test('keeps explicit silence and a hard budget on the requested clip', async () => {
+        reads.length = 0;
+        const muted = {
+          prompt: 'Une personne avance vers la caméra, sans son.',
+          baselineSettings: { ...baselineSettings, audio: false },
+        };
+        const result = await call(muted);
+        assert.ok(!result.isError, JSON.stringify(result.structuredContent));
+        const data = result.structuredContent as GenerationPriceComparison;
+        assert.equal(data.options.length, 1);
+        assert.equal(data.options[0].settings.audio, false);
+        assert.ok(reads.length > 0 && reads.every(r => r.settings.audio === false));
+        const capped = await call({ ...muted, maxPriceCents: 0 });
+        assert.ok(!capped.isError);
+        assert.deepEqual((capped.structuredContent as GenerationPriceComparison).options, []);
+      });
+      await t.test('unknown model IDs give a discovery step and no substitute', async () => {
+        reads.length = 0;
+        const result = await call({ candidateModelIds: ['unlisted-name'], baselineSettings: null });
+        assert.equal(result.isError, true);
+        const error = (result.structuredContent as { error: { code: string; message: string } }).error;
+        assert.equal(error.code, 'PARAMETER_INVALID');
+        assert.match(error.message, /list_models.*get_model_details.*settings/);
+        assert.doesNotMatch(error.message, /unlisted-name|speaker walks/);
+        assert.equal(reads.length, 0);
+      });
+      await t.test('unsupported timing, ambiguous settings, and genuine comparisons retain their constraints', async () => {
+        for (const extra of [
+          { candidateModelIds: ['happywan', 'wan-3'] }, { candidateModelIds: null },
+          { baselineModelId: 'wan-3' }, { baselineSettings: { durationSec: 15, audio: true } },
+          { settings: { audio: false } }, { baselineSettings: { ...baselineSettings, durationSec: 60 } },
+          { modelOrder: 'lowest_price' }, { mode: 'v2v' }, { surface: 'image', mode: 't2i' },
+          { baselineSettings: { ...baselineSettings, resolution: '1080p' } },
+        ]) assert.equal((await call(extra)).isError, true, JSON.stringify(extra));
+        const changed = await call({ baselineModelId: 'happywan', settings: { ...baselineSettings, durationSec: 8 } });
+        assert.ok(!changed.isError);
+        const data = changed.structuredContent as GenerationPriceComparison;
+        assert.equal(data.baseline?.settings.durationSec, 15);
+        assert.equal(data.options[0].settings.durationSec, 8);
+      });
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  }
+});

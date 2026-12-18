@@ -114,12 +114,15 @@ export function createAgentModelCatalogDeps(
 const defaultDeps: AgentModelCatalogDeps = createAgentModelCatalogDeps();
 
 function referenceImagesSupported(engine: EngineCaps, modes: AgentGenerationMode[]): boolean {
-  if (isHappyWanEngineId(engine.id)) {
+  // A mode may accept an image alongside its primary source, including video edits.
+  // Match get_model_details using the active required and optional fields.
+  if (engine.inputSchema) {
     return modes.some((mode) =>
       listActiveVideoInputFields(engine.inputSchema, toEngineGenerationMode(engine.id, mode))
         .some((field) => field.type === 'image'),
     );
   }
+  // Older descriptors without an input schema keep their conventional mode flags.
   return modes.some((mode) =>
     mode === 'i2v' || mode === 'i2v_standard' || mode === 'ref2v' || mode === 'fl2v' || mode === 'i2i'
   );
