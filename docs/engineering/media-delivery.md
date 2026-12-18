@@ -651,6 +651,8 @@ Coverage: `toolbox-finishing-output`, `toolbox-video-metadata`, `upscale-preflig
 
 ## Playback and Core Web Vitals
 
+The public FIZZ tutorial opts into a leading YouTube player in `PublicEditorialArticleView` by canonical slug and video block ID. The server renders a single fixed-ratio, eager, privacy-enhanced embed with manual playback. The original cover moves to the former video position and loads lazily. Other editorial videos, prompts, and private previews keep their disclosure controls. The published localized artifacts and their digests stay unchanged. See `tests/editorial-fizz-video.test.ts`.
+
 The homepage poster must remain discoverable in server-rendered HTML with its existing responsive source, dimensions and critical priority. Do not make it depend on hydration, a video download or an idle callback. Initial media scheduling and an explicit Play action have different priorities.
 
 The examples routes prioritize only the first visible gallery poster. Other surfaces that use `ExamplesHeroVideo` keep its existing responsive poster priority, without competing gallery hints. Validate scheduling changes with comparable browser measurements; the HTML contract alone does not establish a performance gain.
