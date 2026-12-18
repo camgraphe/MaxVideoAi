@@ -90,7 +90,7 @@ export async function startStudioTrialFixture(trial=true) {
       return runStudioTaskWorkerOnce({enabled:true,assistancePolicy:studioAssistancePolicy({STUDIO_ASSISTANCE_ENABLED:'true'}),
         serviceOptions:{generationFactory,editingEnabled:true,mediaEnabled:true,countInputTokens:async()=>100,createActionResponse}});
     }
-    return {runtime,session,projectId,run,close};
+    return {runtime,session,projectId,run,close,audioLibrary:trialAudio};
   }catch(error){await close();throw error;}
 }
 
