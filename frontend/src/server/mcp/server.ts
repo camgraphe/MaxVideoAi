@@ -218,7 +218,7 @@ export type MaxVideoAiMcpServices = {
   getStudioExport?(input: GetAgentStudioExportInput,principal: AgentPrincipal): Promise<AgentStudioExportObservation>;
 };
 
-export type FrameCapabilities = Pick<McpRuntimeCapabilities, 'paidGeneration' | 'referenceUploads'>;
+export type { FrameCapabilities } from './frame-recovery';
 
 export type MaxVideoAiMcpServerOptions = {
   accountUrl?: string;

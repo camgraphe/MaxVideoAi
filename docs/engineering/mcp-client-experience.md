@@ -13,6 +13,10 @@ render, check the account and pause at zero. Check the current rights receipt
 before a new import and wait for consent if needed. Mention these operations
 only when enabled. The server never executes these steps on the user's behalf.
 
+Keep the frame recovery types independent of the MCP server composition.
+The preflight route reads the distribution profile through OAuth. Its import
+graph must stay free of attachment processing and storage, even through types.
+
 `nextAction.requestedSettings` repeats only recognized duration, resolution,
 aspect ratio and sound requirements. The shared comparison settings helper
 owns the existing diagnostic allowlist. Preserve an explicit false audio flag

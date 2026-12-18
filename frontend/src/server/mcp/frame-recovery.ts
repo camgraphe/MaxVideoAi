@@ -1,7 +1,9 @@
 import type { AgentApiFailure } from '@/server/agent-api/errors';
-import type { FrameCapabilities } from '@/server/mcp/server';
+import type { McpRuntimeCapabilities } from './operational-access';
 import { recognizedComparisonSettings } from './comparison-settings';
 import { omitNullishToolInput } from './optional-tool-input';
+
+export type FrameCapabilities = Pick<McpRuntimeCapabilities, 'paidGeneration' | 'referenceUploads'>;
 
 export type FrameRecovery = FrameCapabilities & {
   settings: Record<string, unknown> | null;
