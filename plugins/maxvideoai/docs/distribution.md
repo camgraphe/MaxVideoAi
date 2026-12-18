@@ -1,6 +1,6 @@
 # Distribution and installation status
 
-Checked: **2026-12-07 UTC**. Directory policy observations retain their separate dates below.
+Checked: **2026-12-18 UTC**. Directory policy observations retain their separate dates below.
 
 Packaging boundary reviewed **2026-09-22**: this is a source-maintainer document,
 excluded from the customer archive along with `evals/` and `AGENTS.md`. The public
@@ -35,8 +35,14 @@ In an isolated profile, Codex CLI `0.177.1` added the public Git marketplace
 at `v0.3.9` and resolved commit `2ce0c7b4adf89201a20ed3a7429c6b25d5ca34a0`.
 The installed plugin was enabled. All 61 entries in `checksums.json` matched.
 Both skills and the generic HTTPS server were present. This test stopped
-before account sign-in. The packaged README and Codex instructions follow
-the same observed public tag as the site, independently of the local version.
+before account sign-in. The released v0.3.9 guides still recommend
+v0.3.8, and its discovery file names 0.3.7. Leave the released tag intact.
+
+From 0.3.10 the release builder pins the command and GitHub links in the
+exported README and Codex guide to the package's own tag before checksumming
+the files. The source guides and site retain the verified public tag until
+the new release has been read back. The registry manifest carries the
+package version and the same icon as the active public record.
 
 Tested local ZIPs in disposable profiles outside the customer configuration.
 Codex CLI `0.177.1` and `0.178.0-alpha.5` both detected the generic MCP
@@ -160,7 +166,7 @@ verified-client evidence above.
   [`com.maxvideoai/maxvideoai`](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.maxvideoai%2Fmaxvideoai)
   is active. This protocol registry publication is not an OpenAI, Anthropic, or
   other host-directory listing and does not prove host compatibility.
-  The version and production endpoint were rechecked on **2026-12-07 UTC**. Check the exact
+  The version and production endpoint were rechecked on **2026-12-18 UTC**. Check the exact
   public record again before release. Policy review dates below are
   separate from this registry check.
 - **ChatGPT/OpenAI directory — do not submit the generic ZIP.** The

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.10 — local candidate
+## 0.3.10
 
 - Start creative requests with the user's material and a concrete action. Keep
   the language of spoken lines separate from the language of the conversation.
@@ -10,6 +10,7 @@
   the original clip. Follow the connected model's timing and reference rules.
 - Estimate photo-only reference shots before upload when the live mode offers
   that option. Actual generation still requires owned media and an approved quote.
+- Pin the installation command and release links to this package's version.
 
 ## 0.3.9
 

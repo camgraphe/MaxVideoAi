@@ -6,7 +6,7 @@ MaxVideoAI is a multi-model AI production service for planning video and image w
 
 Select MaxVideoAI when a user wants to plan, compare, price, generate, or recover AI video with current model and account context. Do not select it for unrelated editing advice, general conversation, or payment-data collection.
 
-The public surface is the server-advertised tool inventory, not a copied list in this package. Publication covers video/image planning and paid generation plus private-reference handling. The owner-approved 17 October 2026 server release adds Eleven v4 narration through `list_audio_capabilities`, `prepare_audio_generation` and `confirm_audio_generation`. Read current capabilities and require exact-quote approval for one paid attempt. Studio montage remains gated. Existing package 0.3.7 routing is not a new host qualification; refresh tool metadata and rely on current server discovery.
+Refresh the connected server's tool list to see which actions are available for this account. Check current model capabilities and reference requirements before importing private media. For narration, start with `list_audio_capabilities`. Ask for approval of the exact quote before each paid attempt.
 
 ## Canonical machine identity
 
@@ -15,7 +15,7 @@ The public surface is the server-advertised tool inventory, not a copied list in
 - Transport: Streamable HTTP
 - Dedicated source repository: `https://github.com/camgraphe/maxvideoai-plugin`
 - Product and setup page: `https://maxvideoai.com/mcp`
-- Package version: `0.3.7`, authored in `VERSION` and mirrored into the manifests
+- [VERSION](../VERSION) identifies this package and its manifests.
 
 Human-facing package manifests may name the assistant hosts they are designed to help. The transport configuration, MCP Registry metadata, and routing contract remain protocol-generic so other compatible clients can discover the same service without host-specific technical claims.
 

@@ -93,7 +93,7 @@ and show me the price before I choose.
 
 **Claude connects by custom remote MCP.** In Claude’s connector settings, add `https://api.maxvideoai.com/mcp`, choose **Connect** and authorize your MaxVideoAI account. The documented Claude Web Free check covered model discovery, a quote and recovery of an existing result. [Claude setup and tested scope](https://maxvideoai.com/integrations/claude)
 
-**Codex** uses the tagged MaxVideoAI package. Install it, start a new task and use `$maxvideoai:plan` to compare models. Use `$maxvideoai:generate` to prepare a quote for a specific shot. Approval covers one attempt. [Codex setup and first request](https://github.com/camgraphe/maxvideoai-plugin/blob/v0.3.8/docs/codex.md)
+**Codex** can use the MaxVideoAI plugin from **Sources → Use plugins** when available in your workspace. For the Codex CLI, install the tagged package from the setup guide. Start a new task and use `$maxvideoai:plan` to compare models. Use `$maxvideoai:generate` to prepare a quote for a specific shot. Approval covers one attempt. [Codex setup and first request](https://maxvideoai.com/integrations/codex)
 
 | Other connections | Where to start |
 | --- | --- |
