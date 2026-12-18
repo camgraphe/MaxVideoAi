@@ -1,22 +1,24 @@
 /**
- * Server-only presentation choice. A pilot member still needs normal Studio
+ * Server-only presentation choice. Every member still needs normal Studio
  * access, permissions, assistance funds and explicit generation approval.
  * Use only the verified access/actor user ID. Never read a client flag.
  */
 const memberId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
 export function studioConversationTrialEnabled(userId?: string): boolean {
-  if (process.env.STUDIO_MILO_TRIAL === 'false') return false;
-  // A standalone task worker can have NODE_ENV without Vercel metadata.
-  const production = process.env.VERCEL_ENV === 'production' ||
+  const override = process.env.STUDIO_MILO_TRIAL;
+  if (override !== undefined && override !== 'true') return false;
+  // Keep the site, Git previews and standalone production task workers in sync.
+  const deployed = process.env.VERCEL_ENV === 'production' ||
+    process.env.VERCEL_ENV === 'preview' ||
     (!process.env.VERCEL_ENV && process.env.NODE_ENV === 'production');
-  if (production) {
-    if (!userId || !memberId.test(userId)) return false;
-    const ids = process.env.STUDIO_MILO_ROLLOUT_IDS?.split(',').map(id=>id.trim().toLowerCase());
-    return !!ids && ids.every(id=>memberId.test(id)) && ids.includes(userId.toLowerCase());
-  }
-  return process.env.STUDIO_MILO_TRIAL === 'true' ||
-    (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'codex/milo-studio-essai');
+  if (!deployed) return override === 'true';
+  if (!userId || !memberId.test(userId)) return false;
+  // General release. An explicit operations restriction may only narrow access.
+  const restriction = process.env.STUDIO_MILO_ROLLOUT_IDS;
+  if (restriction === undefined) return true;
+  const ids = restriction.split(',').map(id => id.trim().toLowerCase());
+  return ids.every(id => memberId.test(id)) && ids.includes(userId.toLowerCase());
 }
 
 /** Keep the existing tool, charging and confirmation rules of the active session. */

@@ -105,15 +105,21 @@ test('Trial distinguishes attaching from explicit placement and requests changes
   assert.match(guidance,/Preserve independent tracks/);
 });
 
-test('Trial stays scoped to explicitly enabled development and this branch preview only', t=>{
+test('Development stays opt-in and a release preview follows the authenticated Studio view', t=>{
   const before=process.env;
   t.after(()=>{process.env=before;});
   process.env={};
   assert.equal(studioConversationTrialEnabled(),false);
   process.env.VERCEL_ENV='preview';
   assert.equal(studioConversationTrialEnabled(),false);
+  const member=randomUUID();
+  assert.equal(studioConversationTrialEnabled(member),true);
+  process.env.STUDIO_MILO_TRIAL='false';
+  assert.equal(studioConversationTrialEnabled(member),false);
+  delete process.env.STUDIO_MILO_TRIAL;
   process.env.VERCEL_GIT_COMMIT_REF='codex/milo-studio-essai';
-  assert.equal(studioConversationTrialEnabled(),true);
+  assert.equal(studioConversationTrialEnabled(),false);
+  assert.equal(studioConversationTrialEnabled(member),true);
   process.env.STUDIO_MILO_TRIAL='false';
   assert.equal(studioConversationTrialEnabled(),false);
   process.env.STUDIO_MILO_TRIAL='true';
@@ -295,12 +301,31 @@ test('The new chat gives a compact first answer without suggesting unavailable t
   }
 });
 
-test('The production pilot matches authenticated accounts only and can be stopped immediately',t=>{
+test('Production opens to each authenticated Studio account with no list or client opt-in',t=>{
+  const before=process.env;
+  t.after(()=>{process.env=before;});
+  for(const runtime of [{VERCEL_ENV:'production'},{NODE_ENV:'production'}]){
+    process.env={...runtime};
+    const first=randomUUID(),second=randomUUID();
+    assert.equal(studioConversationTrialEnabled(first),true);
+    assert.equal(studioConversationTrialEnabled(second),true);
+    for(const invalid of [undefined,'','guest','*',first+'-invalid']){
+      assert.equal(studioConversationTrialEnabled(invalid),false);
+    }
+    for (const disabled of ['false','0','', 'invalid']) {
+      process.env.STUDIO_MILO_TRIAL=disabled;
+      assert.equal(studioConversationTrialEnabled(first),false);
+      assert.equal(studioConversationTrialEnabled(second),false);
+    }
+  }
+});
+
+test('An optional operations restriction cannot widen access and the off switch wins',t=>{
   const before=process.env;
   t.after(()=>{process.env=before;});
   const owner=randomUUID(),other=randomUUID(),listed=randomUUID();
   process.env={VERCEL_ENV:'production',STUDIO_MILO_TRIAL:'true',VERCEL_GIT_COMMIT_REF:'codex/milo-studio-essai'};
-  assert.equal(studioConversationTrialEnabled(owner),false);
+  assert.equal(studioConversationTrialEnabled(owner),true);
   for(const entry of ['*','all',owner.slice(1),owner+'-suffix',owner+',*',owner+',',owner+';'+other,'']){
     process.env.STUDIO_MILO_ROLLOUT_IDS=entry;
     assert.equal(studioConversationTrialEnabled(owner),false,'A malformed list must stay closed');
@@ -315,7 +340,7 @@ test('The production pilot matches authenticated accounts only and can be stoppe
   assert.equal(studioConversationTrialEnabled(owner),false);
   delete process.env.STUDIO_MILO_TRIAL;
   delete process.env.STUDIO_MILO_ROLLOUT_IDS;
-  assert.equal(studioConversationTrialEnabled(owner),false);
+  assert.equal(studioConversationTrialEnabled(owner),true);
 });
 
 test('The server carries its view into the assistant without exposing identifiers or changing the tools',async t=>{
@@ -340,12 +365,13 @@ test('The server carries its view into the assistant without exposing identifier
   assert.deepEqual(seen[0],seen[1]);
 });
 
-test('a production worker without Vercel metadata must fail closed even if an old trial flag is present',t=>{
+test('a production worker without Vercel metadata uses the same restrictions as the site',t=>{
   const before=process.env;
   t.after(()=>{process.env=before;});
   const owner=randomUUID(),other=randomUUID();
   process.env={NODE_ENV:'production',STUDIO_MILO_TRIAL:'true'};
-  assert.equal(studioConversationTrialEnabled(owner),false);
+  assert.equal(studioConversationTrialEnabled(),false);
+  assert.equal(studioConversationTrialEnabled(owner),true);
   process.env.STUDIO_MILO_ROLLOUT_IDS=owner;
   assert.equal(studioConversationTrialEnabled(owner),true);
   assert.equal(studioConversationTrialEnabled(other),false);

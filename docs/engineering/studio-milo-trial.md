@@ -1,4 +1,4 @@
-# Préparer une ouverture limitée du nouveau Studio
+# Studio conversationnel et montage avec Milo
 
 ## Périmètre
 
@@ -13,33 +13,35 @@ Les essais du navigateur emploient des réponses programmées et des données
 jetables. Ils vérifient les gestes et la persistance. Ils ne mesurent pas la
 qualité du modèle ni un coût réel.
 
-## Activation réservée à l’exploitant
+## Ouverture générale et retour à la vue précédente
 
 - Le serveur vérifie l’accès habituel au projet. La page et les services
   de traitement prennent l’identité du membre authentifié. La requête du
   navigateur ne choisit ni la version ni le compte.
-- En production Vercel, ou sur un worker autonome en mode production,
-  aucun compte n’est admis par défaut. Après accord de
-  livraison, `STUDIO_MILO_ROLLOUT_IDS` peut contenir uniquement des UUID
-  de comptes de test séparés par des virgules. Une liste mal formée ou un
-  joker désactive l’essai. `STUDIO_MILO_TRIAL=true` seul reste sans effet
-  en production. Conserver la même configuration sur le site et le worker.
-- Pour fermer le pilote, retirer la liste ou appliquer `STUDIO_MILO_TRIAL=false`
-  aux deux services et redéployer par la procédure habituelle. Recharger
+- En production, en prévisualisation Git et sur un worker autonome en mode
+  production, la nouvelle vue est active par défaut pour chaque membre de
+  Studio authentifié. Aucun changement de modèle, d’allocation de crédits
+  ou de la [politique d’assistance](milo-astra-launch.md) n’en découle.
+- Pour revenir à la vue précédente, appliquer `STUDIO_MILO_TRIAL=false`
+  au site et au worker puis redéployer par la procédure Git habituelle. Recharger
   l’interface. Les corrections déjà acceptées gardent leur cible et leurs
-  contrôles de révision. Aucun projet ni devis n’est supprimé.
-- Hors production, `STUDIO_MILO_TRIAL=true` active la vue pour les tests.
-  L’ancienne prévisualisation `codex/milo-studio-essai` garde son comportement.
-  La fermeture explicite est prioritaire dans tous les cas. Un processus
-  autonome avec `NODE_ENV=production` exige lui aussi la liste de comptes.
+  contrôles de révision. Le serveur refuse toute nouvelle sélection avant
+  réservation. Les messages ordinaires restent disponibles. Aucun projet
+  ni devis n’est supprimé.
+- En cas de besoin, `STUDIO_MILO_ROLLOUT_IDS` restreint la nouvelle vue aux
+  seuls UUID indiqués, séparés par des virgules. Une chaîne vide, un joker ou
+  une entrée mal formée ferment la nouvelle vue. **Retirer cette variable
+  rétablit l’accès général** si le commutateur le permet. La désactivation
+  explicite est prioritaire. En développement local et en test, définir
+  `STUDIO_MILO_TRIAL=true` pour activer la nouvelle vue.
 - Le correctif des durées composées, le vocabulaire des modes et la stabilité
   du bouton de création sont communs aux deux vues.
 
-## Vérifications avant toute ouverture
+## Vérifications de livraison
 
 1. Confirmer le dernier `main`, la source déployée et les contrôles requis
    selon [la procédure GitHub et Vercel](../deployment/github-vercel.md).
-2. Sur un compte admis puis un témoin, vérifier l’accueil, les modes, l’aide,
+2. Sur deux comptes de test indépendants, vérifier l’accueil, les modes, l’aide,
    la restauration d’un projet existant et l’absence de débit au simple clic
    sur une idée. Aucun outil ni crédit supplémentaire ne doit être accordé.
 3. Depuis le message, joindre une vidéo, une voix et une musique autorisées.
@@ -52,11 +54,16 @@ qualité du modèle ni un coût réel.
 5. Sur un média privé de test, mettre en pause puis joindre une image.
    Vérifier que le brouillon, le plan et la position restent en place et
    qu’aucun message ne part. Essayer aussi une source lisible qui refuse
-   la capture. Le test local simule les deux politiques. La configuration
-   du stockage distant reste à confirmer avant l’ouverture du pilote.
-6. Contrôler les erreurs de tâches, les appels d’assistance et les doubles
-   réservations éventuelles. Fermer le pilote en cas d’écart de droits, de
-   facturation ou d’intégrité d’un montage.
+   la capture. Le test local simule les deux politiques. Seule une lecture
+   autorisée depuis le domaine réel permet de qualifier le stockage distant.
+6. Après livraison, confirmer la révision du site et de l’API. Vérifier les
+   erreurs des routes Studio et du traitement des tâches. Dans
+   [Assistants](assistant-review.md) (`/admin/assistants`), distinguer les
+   comptes internes des clients, les échecs des usages en attente et les
+   coûts connus des appels sans tarif. Contrôler séparément les éventuelles
+   doubles réservations. Comparer les volumes à fenêtre égale, sans exporter
+   messages ou médias. Revenir à la vue précédente en cas d’écart de droits,
+   de facturation ou d’intégrité d’un montage.
 
 ## Garanties du montage
 
@@ -75,7 +82,7 @@ qualité du modèle ni un coût réel.
 - « Modifier ce plan » sélectionne un élément sans en envoyer les pixels.
   « Joindre l’image » prépare une référence JPEG à partir du plan visible
   sur demande explicite. Pendant un fondu ou une superposition, le bouton
-  disparaît pour éviter de joindre un autre plan. Le lecteur du pilote tente
+  disparaît pour éviter de joindre un autre plan. Le lecteur tente
   un accès anonyme CORS à la source déjà autorisée. En cas de refus, il
   réessaie en lecture ordinaire. Une image illisible ne déclenche aucun
   envoi du fichier d’origine ni de son URL signée. On peut toujours sélectionner

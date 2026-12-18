@@ -1,10 +1,10 @@
 # Studio architecture
 
-## Conversational Milo trial — 18 December 2026
+## Conversational Milo and optional timeline — 18 December 2026
 
-[Pilot and guard contract](studio-milo-trial.md) covers the optional
+[Release and recovery guide](studio-milo-trial.md) covers the optional
 clip pointer in the native conversation, the revision-bound inverse of a
-confirmed edit and account-level activation. The existing project timeline
+confirmed edit and the default view for authenticated members. The existing project timeline
 remains the only authority for saved clips. Its revision and ownership checks
 also apply when a suggestion originates in chat.
 
