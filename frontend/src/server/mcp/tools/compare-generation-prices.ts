@@ -6,7 +6,7 @@ import * as z from "zod/v4";
 import { AgentApiError } from "@/server/agent-api/errors";
 import { CANONICAL_GENERATION_MODES } from "@/server/agent-api/generation-types";
 import type { AgentPrincipal } from "@/server/agent-api/principal";
-import type { MaxVideoAiMcpServices } from "@/server/mcp/server";
+import type { FrameCapabilities, MaxVideoAiMcpServices } from "@/server/mcp/server";
 import { omitNullishToolInput } from "@/server/mcp/optional-tool-input";
 import { normalizeMcpFrameReferences } from "@/server/mcp/reference-tool-input";
 import { runAgentTool } from "@/server/mcp/tool-result";
@@ -93,6 +93,7 @@ export function registerCompareGenerationPricesTool(
   principal: AgentPrincipal,
   services: MaxVideoAiMcpServices,
   profile: McpDistributionProfile = 'direct',
+  frameCapabilities?: FrameCapabilities,
 ): void {
   server.registerTool(
     "compare_generation_prices",
@@ -157,6 +158,10 @@ export function registerCompareGenerationPricesTool(
           },
           principal,
         );
+      }, {
+        profile,
+        tool: 'compare_generation_prices',
+        frameRecovery: frameCapabilities && { ...frameCapabilities, settings: input.settings },
       }),
   );
 }

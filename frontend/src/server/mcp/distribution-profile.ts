@@ -1,3 +1,4 @@
+import type { FrameRecovery } from './frame-recovery';
 import { isMcpOpenaiDirectoryHost } from '@/lib/mcp-host-routing';
 import { ZERO_CREDIT_BALANCE_REASON, zeroCreditPreparation } from '@/server/agent-api/zero-credit-balance';
 import { isMcpOpenaiDirectoryEligible, resolveMcpConfig, type McpConfig } from '@/server/mcp/config';
@@ -24,7 +25,8 @@ export function resolveMcpDistributionProfile(
 
 export type McpToolResultPolicy = {
   profile: McpDistributionProfile;
-  tool: 'get_account_status' | 'get_model_details' | 'prepare_generation' | 'confirm_generation'
+  frameRecovery?: FrameRecovery;
+  tool: 'compare_generation_prices' | 'get_account_status' | 'get_model_details' | 'prepare_generation' | 'confirm_generation'
     | 'prepare_audio_generation' | 'confirm_audio_generation'
     | 'prepare_studio_export' | 'confirm_studio_export' | 'get_studio_export'
     | 'list_creator_tools' | 'prepare_creator_tool' | 'confirm_creator_tool' | 'get_creator_tool_operation'

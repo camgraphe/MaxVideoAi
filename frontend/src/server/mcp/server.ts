@@ -218,6 +218,8 @@ export type MaxVideoAiMcpServices = {
   getStudioExport?(input: GetAgentStudioExportInput,principal: AgentPrincipal): Promise<AgentStudioExportObservation>;
 };
 
+export type FrameCapabilities = Pick<McpRuntimeCapabilities, 'paidGeneration' | 'referenceUploads'>;
+
 export type MaxVideoAiMcpServerOptions = {
   accountUrl?: string;
   creatorTools?: boolean;
@@ -419,7 +421,8 @@ export function createMaxVideoAiMcpServer(
   registerGetModelDetailsTool(server, principal, services, distributionProfile);
   registerRecommendModelsTool(server, principal, services, distributionProfile);
   registerCalculateProjectBudgetTool(server, principal, services, distributionProfile);
-  registerCompareGenerationPricesTool(server,principal,services, distributionProfile);
+  const frameCapabilities = distributionProfile === 'openai-directory' ? { paidGeneration, referenceUploads } : undefined;
+  registerCompareGenerationPricesTool(server, principal, services, distributionProfile, frameCapabilities);
   if (referenceUploads) {
     registerReferenceUploadApp(server, distributionProfile);
     registerListMediaTool(server, principal, services, distributionProfile);
@@ -457,7 +460,7 @@ export function createMaxVideoAiMcpServer(
   }
   if (paidGeneration) {
     registerGenerationResultApp(server, distributionProfile);
-    registerPrepareGenerationTool(server, principal, services, distributionProfile);
+    registerPrepareGenerationTool(server, principal, services, distributionProfile, frameCapabilities);
     registerConfirmGenerationTool(server, principal, services, distributionProfile);
     registerGetGenerationStatusTool(server, principal, services, distributionProfile);
     registerListRecentGenerationsTool(server, principal, services, distributionProfile);

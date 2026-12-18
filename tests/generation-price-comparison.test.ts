@@ -1289,3 +1289,60 @@ test('directory compares a single text-to-video scenario when only original fiel
     }
   }
 });
+
+test('directory can recheck one owned frame without dropping square composition or explicit silence', async t => {
+  const owner = { authMethod: 'oauth' as const, userId: 'owner', clientId: 'client', emailVerified: true };
+  const settings = { durationSec: 5, aspectRatio: '1:1', audio: false, resolution: '720p' };
+  const reads: PriceRequest[] = [];
+  let assets = 0;
+  const deps = dependencies({
+    listPublicEngines: async () => ['happywan', 'wan-3', 'veo-3-1'].map(candidate),
+    priceGeneration: verifiedPrice(request => { reads.push(request); return 174; }),
+    resolveGenerationReferences: async request => {
+      assets++;
+      return request.references.map(ref => {
+        assert.ok(ref.kind === 'asset');
+        assert.equal(ref.assetId, 'approved-image');
+        return { assetId: ref.assetId, role: ref.role, mediaKind: 'image',
+          storageUrl: 'https://fixture.invalid/frame', width: 1080, height: 1080, mimeType: 'image/png', sizeBytes: 125000 };
+      });
+    },
+  });
+  const server = new McpServer({ name: 'frame-recovery', version: '1' });
+  registerCompareGenerationPricesTool(server, owner, {
+    getAccountStatus: async () => assert.fail('no wallet read during a comparison'),
+    getModelDetails: async () => assert.fail('no automatic details request'),
+    listModels: async () => [],
+    recommendModels: async () => ({ recommendations: [], nextAction: 'clarify_requirements' }),
+    compareGenerationPrices: (request, principal) => compareGenerationPrices(request, principal, deps),
+  }, 'openai-directory', { paidGeneration: true, referenceUploads: true });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'frame-replay', version: '1' });
+  await server.connect(b);
+  await client.connect(a);
+  t.after(async () => { await client.close(); await server.close(); });
+  const name = 'compare_generation_prices';
+  const base = { surface: 'video', mode: 'i2v', prompt: 'A cyclist folds a bicycle lock.' };
+  const missing = await client.callTool({ name, arguments: { ...base, settings, references: [] } });
+  assert.equal(missing.isError, true);
+  const error = missing.structuredContent?.error as { code: string; message: string; nextAction: Record<string, unknown> };
+  assert.equal(error.code, 'REFERENCE_REQUIRED');
+  assert.match(error.message, /calculate_project_budget.*get_account_status.*review_reference_rights/);
+  assert.deepEqual(error.nextAction.requestedSettings, settings);
+  assert.equal(error.nextAction.frameImageRequired, true);
+  assert.equal(assets, 0);
+  assert.equal(reads.length, 0);
+  const resumed = await client.callTool({ name, arguments: {
+    ...base, settings: error.nextAction.requestedSettings,
+    references: [{ kind: 'asset', role: 'first_frame', assetId: 'approved-image' }],
+  } });
+  assert.ok(!resumed.isError, JSON.stringify(resumed.structuredContent));
+  assert.equal(assets, 1);
+  assert.ok(reads.length > 0);
+  assert.ok(reads.every(r => r.settings.audio === false && r.settings.aspectRatio === '1:1'
+    && r.settings.durationSec === 5 && r.settings.resolution === '720p'));
+  const compared = resumed.structuredContent as GenerationPriceComparison;
+  assert.equal(compared.quoteRequired, true);
+  assert.ok(compared.options.some(row => row.modelId === 'happywan'));
+  assert.ok(compared.options.every(row => row.settings.aspectRatio === '1:1' && row.settings.audio === false));
+});

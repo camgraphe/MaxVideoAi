@@ -7,7 +7,7 @@ import * as z from 'zod/v4';
 
 import type { AgentPrincipal } from '@/server/agent-api/principal';
 import { CANONICAL_GENERATION_MODES } from '@/server/agent-api/generation-types';
-import type { MaxVideoAiMcpServices } from '@/server/mcp/server';
+import type { FrameCapabilities, MaxVideoAiMcpServices } from '@/server/mcp/server';
 import { omitNullishToolInput } from '@/server/mcp/optional-tool-input';
 import { normalizeMcpFrameReferences } from '@/server/mcp/reference-tool-input';
 import { runAgentTool } from '@/server/mcp/tool-result';
@@ -196,6 +196,7 @@ export function registerPrepareGenerationTool(
   principal: AgentPrincipal,
   services: MaxVideoAiMcpServices,
   profile: McpDistributionProfile = 'direct',
+  frameCapabilities?: FrameCapabilities,
 ): void {
   if (!services.prepareGeneration) {
     throw new Error('prepare_generation service is required when its gate is enabled.');
@@ -240,6 +241,10 @@ export function registerPrepareGenerationTool(
     async (input) => runAgentTool(() => services.prepareGeneration!(
       normalizePrepareGenerationInput(input, profile),
       principal,
-    ), { profile, tool: 'prepare_generation' }),
+    ), {
+      profile,
+      tool: 'prepare_generation',
+      frameRecovery: frameCapabilities && { ...frameCapabilities, settings: input.settings },
+    }),
   );
 }

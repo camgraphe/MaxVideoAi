@@ -4,6 +4,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import { AgentApiError, toAgentApiFailure } from '@/server/agent-api/errors';
 import type { AgentGenerationResourceLink } from '@/server/agent-api/generation-status';
+import { guideMissingFrame } from '@/server/mcp/frame-recovery';
 import { projectMcpToolResult, type McpToolResultPolicy } from '@/server/mcp/distribution-profile';
 
 const MAX_RESOURCE_LINKS_PER_RESPONSE = 20;
@@ -48,6 +49,10 @@ export async function runAgentTool(
   } catch (error) {
     if (error instanceof AgentApiError) {
       const response = toAgentApiFailure(error);
+      if (policy?.profile === 'openai-directory' && policy.frameRecovery
+        && (policy.tool === 'compare_generation_prices' || policy.tool === 'prepare_generation')) {
+        response.error = guideMissingFrame(response.error, policy.tool, policy.frameRecovery);
+      }
       if (error.code === 'REFERENCE_RIGHTS_REQUIRED') {
         response.error.message = 'Permission to use reference media is required. If review_reference_rights is available, check the current status before asking the user. If already accepted, resume the requested preparation. Otherwise show the permissions card or the account link and wait for the user’s choice. Any paid action requires separate approval.';
         if (policy?.profile === 'openai-directory' && policy.tool === 'prepare_generation') {

@@ -1,3 +1,39 @@
+## 18 December 2026 — Recovering a missing frame in ChatGPT
+
+In an observed image-to-video flow, comparison needed a frame, then an import
+needed permission. After consent the host imported the image and compared
+again. The second call omitted a previously supplied aspect ratio. The audit
+cannot tell whether that change was intentional.
+
+For a directory comparison with `frameImageRequired` or a preparation with
+`add_frame_image`, keep the `REFERENCE_REQUIRED` failure and the original
+structured constraint details. Explain how to estimate before upload where
+supported. Reuse an existing image first. For files needed only for a paid
+render, check the account and pause at zero. Check the current rights receipt
+before a new import and wait for consent if needed. Mention these operations
+only when enabled. The server never executes these steps on the user's behalf.
+
+`nextAction.requestedSettings` repeats only recognized duration, resolution,
+aspect ratio and sound requirements. The shared comparison settings helper
+owns the existing diagnostic allowlist. Preserve an explicit false audio flag
+and omit unknown or null values. This reminder is incomplete by design.
+Revalidate all original constraints with the chosen image. Ask about conflicts.
+No prompt, asset identifier or free-form value is copied into this reminder.
+Other errors and the direct MCP profile retain their existing handling.
+
+SDK tests cover both languages, upload and paid-generation gates, lossless
+text fallback and a synthetic owned-frame retry through the price comparator.
+They cannot establish which steps a host will choose. A read-only budget
+check separately verified a five-second silent square clip with a declared
+starting frame and no transfer. No quote or generation was submitted.
+
+Compared with `50ac8a2a5`, the tool declarations and schemas are unchanged.
+With all capabilities enabled, the directory exposes 48 tools, 1,959 UTF-8
+instruction bytes and a longest description of 1,974 bytes. The direct profile
+exposes 47 tools, 1,990 instruction bytes and a 1,962-byte maximum. The price
+comparison descriptions remain 1,928 and 1,743 bytes respectively. No
+metadata fingerprint or packaged plugin change is needed.
+
 ## 18 December 2026 — Discovering an edit with a photo guide
 
 Derive `referenceImages` from the active required and optional image fields
