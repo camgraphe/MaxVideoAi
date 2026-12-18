@@ -267,6 +267,11 @@ test('both MCP profiles carry a spoken portrait from live model facts to a photo
       const id = await recommend({ mode: 'ref2v', audio: true, referenceImages: true, useCase: 'character_scene' });
       assert.equal(id, 'happywan');
       const facts = payload(await c.client.callTool({ name: 'get_model_details', arguments: { id } })) as unknown as AgentModelDetails;
+      assert.equal(facts.modes.find(mode => mode.mode === 'v2v')?.inheritsSourceFraming, true);
+      assert.match(tools.find(t => t.name === 'get_model_details')!.description!, /inheritsSourceFraming/);
+      for (const name of ['list_models', 'recommend_models', 'prepare_generation', 'compare_generation_prices']) {
+        assert.match(JSON.stringify(tools.find(t => t.name === name)!.inputSchema), /inheritsSourceFraming/, name);
+      }
       const role = facts.modes.find(mode => mode.mode === 'ref2v')?.imageOnlyBudgetRole;
       assert.equal(role, 'reference_image');
       assert.ok(facts.modes.every(mode => mode.mode === 'ref2v' || !mode.imageOnlyBudgetRole));
@@ -304,6 +309,7 @@ test('directory model details preserve live capabilities and the informational p
     assert.match(descriptor.description!, /promptingSources contains reviewed official provider guides/);
     assert.match(descriptor.description!, /empty list means this response contains no reviewed guide/);
     assert.doesNotMatch(descriptor.description!, /substitute web search/);
+    assert.match(JSON.stringify(descriptor.outputSchema), /inheritsSourceFraming/);
     const value = payload(await c.client.callTool({ name: 'get_model_details', arguments: { id: 'minimax-h3' } }));
     assert.deepEqual(value.links, details.links);
     assert.equal(value.generationEnabled, true);

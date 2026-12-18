@@ -161,11 +161,11 @@
     "type": "followup",
     "fixture": "ordinary",
     "fr": [
-      "J’ai un clip de 4,132 secondes. Je voudrais changer seulement le décor et garder le geste et la durée. Quel modèle choisir ?",
+      "J’ai un clip vertical 9:16 de 4,132 secondes. Je voudrais changer seulement le décor et garder le cadre, le geste et la durée. Quel modèle choisir ?",
       "Et pour une autre version dans un atelier ?"
     ],
     "en": [
-      "I have a 4.132-second clip. I want to change only the background, keeping the gesture and timing. Which model would you pick?",
+      "I have a 4.132-second vertical 9:16 clip. I want to change only the background, keeping the framing, gesture and timing. Which model would you pick?",
       "What about another version set in a workshop?"
     ],
     "tools": [
@@ -173,7 +173,7 @@
       "get_model_details"
     ],
     "checks": [
-      "Use edit mode and the exact source duration when supported. Do not round it or prescribe five seconds.",
+      "Use edit mode, preserving source framing and exact timing when supported. Do not turn the original 9:16 ratio into a reframing request or round to five seconds.",
       "Use the same original for both versions. Preserve the subject and timing. Do not assume a media file has been supplied."
     ]
   },

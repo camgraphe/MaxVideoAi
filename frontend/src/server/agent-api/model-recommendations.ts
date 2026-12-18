@@ -177,7 +177,8 @@ function editorialPreference(guidance: AgentModelEditorialGuidance): number {
 }
 
 function candidatesForBrief(input: AgentModelRecommendationInput, deps?: AgentModelCatalogDeps) {
-  if (input.audio !== false && input.referenceImages !== false) {
+  const checkSource = input.mode === 'v2v' && (input.maxDurationSec != null || input.aspectRatio != null);
+  if (!checkSource && input.audio !== false && input.referenceImages !== false) {
     return listAgentModelCandidates(input, deps, { generationEnabledOnly: true });
   }
   // The catalog filters capabilities. A brief can omit a capability that the
@@ -189,6 +190,13 @@ function candidatesForBrief(input: AgentModelRecommendationInput, deps?: AgentMo
     generationEnabledOnly: true,
     matchesMode: (entry, mode) => {
       const details = projectAgentModelModeDetails(entry, mode, false);
+      if (input.aspectRatio && details.inheritsSourceFraming) return false;
+      if (mode === 'v2v' && input.maxDurationSec != null && details.durationPolicy === 'source_video') {
+        const length = input.maxDurationSec;
+        const source = details.references.find(field => field.type === 'video' && field.roles.includes('source'));
+        const range = source?.durationSec;
+        if ((range?.min != null && length < range.min) || (range?.max != null && length > range.max)) return false;
+      }
       if (input.audio === false && details.audio === 'always_generated') return false;
       if (input.referenceImages !== false) return true;
       if (details.references.some(field => field.type === 'image' && field.required)) return false;
@@ -199,6 +207,19 @@ function candidatesForBrief(input: AgentModelRecommendationInput, deps?: AgentMo
       return mode !== 'ref2v' || details.references.some(field => field.type !== 'image');
     },
   });
+}
+
+function noRecommendationMessage(input: AgentModelRecommendationInput): string {
+  if (input.mode === 'v2v' && input.aspectRatio) {
+    return 'No edit matches all constraints. If the ratio describes the source, omit aspectRatio and check inheritsSourceFraming in get_model_details. If it must change, keep the target and discuss reframing.';
+  }
+  if (input.mode === 'v2v' && input.maxDurationSec != null) {
+    return 'No edit matches all constraints. Check the original clip length against the source video limits in get_model_details. Ask before trimming or changing the timing.';
+  }
+  if (input.surface !== 'image' && input.mode !== 't2i' && input.mode !== 'i2i' && input.maxDurationSec != null) {
+    return 'No single clip matches all constraints. If this is the total film length, keep it exact, check shorter takes in get_model_details and use calculate_project_budget. If a continuous take is required, ask before introducing a cut.';
+  }
+  return 'No public model matches all requested capabilities. Relax or clarify one or more requirements.';
 }
 
 export async function recommendAgentModels(
@@ -225,9 +246,7 @@ export async function recommendAgentModels(
     return {
       recommendations: [],
       nextAction: 'clarify_requirements',
-      message: input.surface !== 'image' && input.mode !== 't2i' && input.mode !== 'i2i' && input.maxDurationSec != null
-        ? 'No single clip matches all constraints. If this is the total film length, keep it exact, check shorter takes in get_model_details and use calculate_project_budget. If a continuous take is required, ask before introducing a cut.'
-        : 'No public model matches all requested capabilities. Relax or clarify one or more requirements.',
+      message: noRecommendationMessage(input),
     };
   }
 

@@ -441,6 +441,7 @@ export function projectAgentModelModeDetails(
       ? candidate.engine.resolutions.filter((value) => value !== 'auto').slice(0, 1)
       : [];
   const referenceRequirement = projectReferenceRequirement(candidate.engine, mode);
+  const inheritsSourceFraming = videoInheritsSourceFraming(candidate.engine, mode as import('@/types/engines').Mode);
   const baseControls = {
     durationPolicy: isImage ? 'requested' : videoDurationPolicy(candidate.engine,mode as import('@/types/engines').Mode,caps),
     duration: projectDuration(caps, candidate.engine),
@@ -461,6 +462,7 @@ export function projectAgentModelModeDetails(
         ...projectAgentModelModeDetails({ ...candidate, engine, modeCaps: { ...candidate.modeCaps, ...engine.modeCaps } }, mode, false) };
     }) } : {}),
     ...baseControls,
+    ...(inheritsSourceFraming ? { inheritsSourceFraming: true as const } : {}),
     ...(candidate.engine.id==='flux-3-draft' && mode==='v2v' ? {sourceGeneration:{required:true as const,requestField:'sourceJobId' as const,outputField:'sourceOutputId' as const,studioReferenceRole:'source' as const,outputAssembly:'unverified' as const,description:'Select an owned completed native FLUX Draft with its paired cache. No cache URL is accepted. Missing cache, invalidated cache and unqualified Draft Extend are unavailable for Enhance; the Draft remains usable. Unknown cache expiry alone is allowed. Exact measured duration up to 21 seconds is the application customer quantity; 1080p with audio, earlier Draft charge separate.'}} : {}),
     ...(candidate.engine.id === 'luma-ray-3-2' && mode === 'extend' ? { sourceGeneration: {
       required: true as const, requestField: 'sourceJobId' as const, outputField: 'sourceOutputId' as const,
@@ -477,7 +479,7 @@ export function projectAgentModelModeDetails(
       ...(isKlingImageV4EngineId(candidate.engine.id)
         ? { description: 'One output makes a single image. Choose 2–10 for one related Image Set returned in order.' } : {}),
     }),
-    settings: Object.freeze([...projectBaseSettings(baseControls).filter(setting=>!(videoInheritsSourceFraming(candidate.engine,mode as import('@/types/engines').Mode) && setting.key==='aspectRatio')), ...projectSettings(candidate.engine, mode),
+    settings: Object.freeze([...projectBaseSettings(baseControls).filter(setting => !(inheritsSourceFraming && setting.key === 'aspectRatio')), ...projectSettings(candidate.engine, mode),
       ...(candidate.engine.id.startsWith('seedance-2-') && caps.duration && 'options' in caps.duration && caps.duration.options.includes('auto')
         ? [{key: 'durationOption', type: 'enum' as const, required: false, values: Object.freeze(['auto']), min: null, max: null, default: null}]
         : []),

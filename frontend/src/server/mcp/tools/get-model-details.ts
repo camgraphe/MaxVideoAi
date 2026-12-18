@@ -25,14 +25,14 @@ export function registerGetModelDetailsTool(
     {
       title: 'Get MaxVideoAI model details',
       description: [
-        'Use this when the user needs exact current capabilities, limits, evidence and reviewed official promptingSources for one known public MaxVideoAI model.',
-        'Read the selected mode before budgeting or quoting: required fields, settings, reference roles/counts/kinds, per-file and combined durations, audio policy and limits.',
+        'Use this when checking live capabilities, limits, evidence and reviewed official promptingSources for one public model.',
+        'Before budgeting or quoting, check mode settings, required fields, reference roles/counts/kinds, per-file and combined durations and audio policy.',
         't2v creates video from text. For i2v and i2v_standard, follow the selected mode. Use a first frame alone, a last frame alone, or both when supported.',
         'ref2v uses image/video/audio references. fl2v requires first_frame and last_frame images. v2v edits source video. r2v uses ordered reference videos. extend uses ordered clips. a2v follows owned audio. retake replaces part of an owned clip. reframe changes its canvas.',
-        'i2v_standard is the published Standard route; check live prices before calling it cheaper.',
+        'i2v_standard is the public Standard route. Check live prices before calling it cheaper.',
         'Only live generation-enabled modes are executable. Read seedanceWorkflow for native Draft availability, constraints and the direct 1080p versus Draft-then-final choice; ordinary 480p is not a finalizable Draft.',
         'Honor assetRequired and conditional assetRequiredWhen: required references must be private MaxVideoAI assets, never arbitrary public HTTPS URLs.',
-        'If aspectRatios is empty, omit aspectRatio; if non-empty, include a supported aspectRatio.',
+        'If inheritsSourceFraming is true or aspectRatios is empty, omit aspectRatio. If selectable and non-empty, include a supported aspectRatio.',
         'When audio is always_generated or unavailable, omit settings.audio; only send it when optional.',
         'For GPT Image edits use source/reference images and an optional mask image with the mask role; custom resolution needs imageWidth and imageHeight from live constraints.',
         profile === 'openai-directory'

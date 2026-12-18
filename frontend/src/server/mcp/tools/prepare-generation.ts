@@ -55,7 +55,7 @@ export const canonicalSettingsSchema = z.object({
     'Use one resolution supported by the selected mode from get_model_details, or null when not applicable.',
   ),
   aspectRatio: z.string().trim().min(1).max(64).nullable().default(null).describe(
-    'If the selected mode aspectRatios list is non-empty, use one supported value. If it is empty, send null or omit this field.',
+    'If inheritsSourceFraming is true or aspectRatios is empty, omit this field or send null. Otherwise use a supported aspectRatio. Discuss any requested reframing separately.',
   ),
   fps: z.number().int().min(1).max(240).nullable().default(null),
   audio: z.boolean().nullable().default(null).describe(

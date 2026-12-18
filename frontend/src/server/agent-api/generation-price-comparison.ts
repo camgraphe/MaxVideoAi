@@ -6,7 +6,7 @@ import {
   type GenerationActor,
 } from "./generation-actor";
 import {createHash} from 'node:crypto';
-import { generationInputCorrection, SOURCE_TIMING_GUIDANCE } from './generation-request-guidance';
+import { generationInputCorrection, SOURCE_FRAMING_GUIDANCE, SOURCE_TIMING_GUIDANCE } from './generation-request-guidance';
 import { normalizeGenerationComparisonRequest, stableJson } from "./generation-normalization";
 import type {AgentPublicGenerationEngine} from './model-catalog';
 import type {Mode} from '@/types/engines';
@@ -217,7 +217,8 @@ export async function compareGenerationPrices(
         const { candidate } = comparisonEngine(entry, input);
         const details = projectAgentModelModeDetails(candidate, base.mode);
         const {mode,duration,durationPolicy,audio,resolutions,aspectRatios,references,referenceRequirement,settings}=details;
-        return [{modelId: candidate.engine.id,mode,duration,durationPolicy,audio,resolutions,aspectRatios,references,referenceRequirement,settings}];
+        return [{modelId: candidate.engine.id,mode,duration,durationPolicy,audio,resolutions,aspectRatios,references,referenceRequirement,settings,
+          ...(details.inheritsSourceFraming ? { inheritsSourceFraming: true } : {})}];
       } catch (error) {
         if (!(error instanceof AgentApiError)) throw error;
         return [];
@@ -247,10 +248,15 @@ export async function compareGenerationPrices(
     if (priceLookupRejected) {
       mismatchMessage = "The pricing lookup could not return an amount for any eligible model. Report unavailable pricing for this setup and keep the requested settings. No quote or generation was created.";
     }
-    if (actor.authMethod === 'oauth' && base.mode === 'v2v' && requestedDurationSec !== null
-      && models.length > 0 && models.length === candidates.length && models.every(model => model.durationPolicy === 'source_video')
-      && validationFailures.length === scenarios.length && validationFailures.every(failure => failure.field === 'durationSec')) {
-      mismatchMessage = SOURCE_TIMING_GUIDANCE;
+    if (actor.authMethod === 'oauth' && base.mode === 'v2v' && models.length > 0
+      && models.length === candidates.length && scenarios.length > 0 && validationFailures.length === scenarios.length) {
+      if (requestedDurationSec !== null && models.every(model => model.durationPolicy === 'source_video')
+        && validationFailures.every(failure => failure.field === 'durationSec')) {
+        mismatchMessage = SOURCE_TIMING_GUIDANCE;
+      } else if (base.settings.aspectRatio != null && models.every(model => model.inheritsSourceFraming)
+        && validationFailures.every(failure => failure.field === 'aspectRatio')) {
+        mismatchMessage = SOURCE_FRAMING_GUIDANCE;
+      }
     }
     if (frameImageRequired) {
       mismatchMessage = (allNeedFrame ? '' : 'Some models cannot meet the requested settings. Keep those settings. ')

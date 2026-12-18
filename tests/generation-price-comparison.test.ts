@@ -923,6 +923,16 @@ test('an MCP edit takes its timing from the original and a conflicting duration 
     assert.doesNotMatch(JSON.stringify(error), /private-original|Keep my gesture/);
     return true;
   });
+  for (const aspectRatio of ['9:16', '16:9']) {
+    await assert.rejects(compareGenerationPrices({
+      ...scenario, settings: { ...scenario.settings, aspectRatio }, candidateModelIds: ['happywan'],
+    }, owner, deps), error => {
+      assert.ok(error instanceof Error);
+      assert.match(error.message, /source video.*aspectRatio.*refram/i);
+      assert.doesNotMatch(JSON.stringify(error), /private-original|Keep my gesture/);
+      return true;
+    });
+  }
   assert.equal(reads, priced);
 });
 

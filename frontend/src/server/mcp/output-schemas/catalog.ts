@@ -33,6 +33,7 @@ const modeDetails = z.object({
   mode: generationMode, durationPolicy: z.enum(['requested', 'source_video', 'source_audio', 'source_generation']),
   duration: z.object({ options: z.array(z.number()).nullable(), range: range.nullable() }).passthrough().nullable(),
   resolutions: strings, aspectRatios: strings, fps: z.array(z.number()),
+  inheritsSourceFraming: z.literal(true).optional(),
   audio: z.enum(['unavailable', 'optional', 'always_generated']),
   outputCount: range.extend({ default: z.number(), description: z.string().optional() }),
   settings: z.array(z.object({

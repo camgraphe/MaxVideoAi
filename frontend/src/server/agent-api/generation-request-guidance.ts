@@ -1,6 +1,8 @@
 import { AgentApiError } from './errors';
 import { GenerationNormalizationError } from './generation-normalization';
 
+export const SOURCE_FRAMING_GUIDANCE = 'This edit inherits the framing of the source video. To preserve it, omit settings.aspectRatio. If the aspect ratio must change, keep the requested target and discuss reframing before proceeding.';
+
 export const SOURCE_TIMING_GUIDANCE = 'This edit takes its timing from the source video. To preserve its length, omit settings.durationSec. If a different length is required, keep that constraint and discuss a cut or another compatible mode first.';
 
 // Validation messages may contain arbitrary user fields. Only fixed public

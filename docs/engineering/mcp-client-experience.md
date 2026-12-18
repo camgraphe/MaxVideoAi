@@ -56,8 +56,16 @@ excludes mandatory images. One executable mode must satisfy the full
 request. The mode details supply the requirements. The returned flags
 still describe support. The raw `list_models` filters retain their exact
 capability semantics.
-Read `source_video` timing from the mode. Do not prescribe an integer length
-on a fractional source. Preserve conflicting user requirements for discussion.
+
+Read `source_video` timing from the mode. Check a supplied clip length
+against the source video's published minimum and maximum. Do not prescribe
+an integer length on a fractional source. A ratio describing the original
+clip is not a request for a new canvas. For example, to keep a 9:16 shot,
+omit the ratio filter and check `inheritsSourceFraming` in the mode details.
+The field comes from the same framing policy used to expose settings.
+Keep a requested change of framing explicit and discuss a compatible edit or
+reframe before quoting. Never silently remove a conflicting requirement.
+
 For an open speaking character, product or social clip with stills and
 generated audio in `ref2v`, apply the current workspace order to break ties
 after explicit preferences and task fit. The mode can expose
@@ -87,7 +95,7 @@ host's p95 or log raw validation issues, identifiers, private links or scripts.
 Local directory SDK discovery measured 1,959 UTF-8 bytes with all 48 tools
 enabled and 1,892 for the 27-tool fixture. Image/video preparation measured
 1,943 bytes, audio preparation 1,876, price comparison 1,903 and the largest
-descriptor 1,981. Tests exercise every instruction gate combination and require
+descriptor 1,974. Tests exercise every instruction gate combination and require
 explicit effect annotations on all 48 tools.
 
 For a single recommendation, lead with its fit. Reserve alternatives for
@@ -101,12 +109,12 @@ Reviewed the direct collector's planning and generation skills, budget and refer
 recommendation description, budget role, comparison and preparation schemas
 and source timing instructions. Its 18-tool fixture has 1,544 instruction bytes.
 The new policy fingerprint is
-`2f9e75ad9ee376e8e76cc8401af1a33f1eb26156f996e90877d2d86214af0309`.
-Reverting just the audio and reference-image filter descriptions in both
-discovery tools and the recommendation use-case description reproduces
-`d11ea96bfd13f5971ff6f6bc5f8f96b13e11acb3226c8d5ecb6ccb2c5bc29203`.
-The previous step covered the two clip-length filter descriptions and
-budget planning reference.
+`371a2ff66f3d1e51a6fc38e9400eb1416342d51417a6077c458b267a32dc0934`.
+Reverting just the model-details description and the aspect ratio input
+guidance for listing, recommendation, price comparison and preparation
+reproduces `2f9e75ad9ee376e8e76cc8401af1a33f1eb26156f996e90877d2d86214af0309`.
+Earlier steps covered optional audio and guides, the video edit default,
+the two clip-length filter descriptions and the budget planning reference.
 The 70 expected decisions, 39 checks and fixture contract are unchanged.
 These results are local. Verify the deployed server, OpenAI scan, package
 approval, installed version and fresh host behavior separately.

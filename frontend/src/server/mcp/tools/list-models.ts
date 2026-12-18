@@ -19,7 +19,7 @@ export const listModelsInputSchema = z.object({
   mode: generationMode.nullable().default(null)
     .describe('Requested generation mode, or null unless the user constrained it.'),
   aspectRatio: z.string().trim().min(1).nullable().default(null)
-    .describe('Requested aspect ratio, or null unless the user constrained it.'),
+    .describe('Selectable output ratio, or null when unstated. To keep the source framing, use null and verify inheritsSourceFraming. For a different canvas, keep the requested target.'),
   resolution: z.string().trim().min(1).nullable().default(null)
     .describe('Requested resolution, or null unless the user constrained it.'),
   maxDurationSec: z.number().positive().max(300).nullable().default(null)

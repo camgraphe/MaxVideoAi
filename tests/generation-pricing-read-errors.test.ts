@@ -32,6 +32,23 @@ async function failure(request:CanonicalGenerationRequest,deps=dependencies()) {
   catch(error){assert.ok(error instanceof AgentApiError);return toAgentApiFailure(error);}
 }
 
+test('a source-framed edit explains an incompatible crop before pricing, without echoing private input', async () => {
+  const request = normalizeGenerationRequest({
+    surface: 'video', engineId: 'happywan', mode: 'v2v', prompt: 'PRIVATE_EDIT',
+    settings: { resolution: '720p', aspectRatio: '9:16' },
+    references: [{ kind: 'asset', role: 'source', assetId: 'ma_' + 'a'.repeat(32) }],
+  });
+  const deps = { ...dependencies(), listPublicEngines: async () => [candidate('happywan', 'video')] };
+  await assert.rejects(readGenerationPricing(request, oauth, deps), error => {
+    assert.ok(error instanceof AgentApiError);
+    assert.equal(error.code, 'PARAMETER_INVALID');
+    assert.match(error.message, /source video.*aspectRatio.*refram/i);
+    assert.doesNotMatch(JSON.stringify(error), /PRIVATE_EDIT|ma_aaaa/);
+    return true;
+  });
+  assert.equal(request.settings.aspectRatio, '9:16');
+});
+
 test('a missing supported aspectRatio is actionable for Studio and OAuth without defaulting or reading a price',async()=>{
   assert.throws(()=>validateCanonicalGenerationCapabilities(videoInput,wan),error=>error instanceof GenerationCapabilityError&&error.field==='aspectRatio');
   let priceReads=0;

@@ -604,6 +604,29 @@ test('video source edits check the edit mode even when the host only supplies th
   assert.ok(image.recommendations.length && image.recommendations.every(({ model }) => model.surface === 'image'));
 });
 
+test('inherited framing and source timing do not confer selectable reframing or a shorter source minimum', async context => {
+  context.mock.timers.setTime(Date.parse('2026-12-18T02:00:00Z'));
+  const catalog = realRegistryDeps();
+  const edit = { surface: 'video', useCase: 'source_edit', id: 'happywan' } as const;
+  const fits = async (input: Partial<Parameters<typeof recommendAgentModels>[0]>) =>
+    (await recommendAgentModels({ ...edit, ...input }, catalog)).recommendations;
+  assert.deepEqual(await fits({ maxDurationSec: 1.99 }), []);
+  assert.deepEqual(await fits({ maxDurationSec: 45.01 }), []);
+  for (const maxDurationSec of [2, 4.132, 45]) {
+    assert.equal((await fits({ maxDurationSec }))[0]?.model.id, 'happywan');
+  }
+  assert.deepEqual(await fits({ aspectRatio: '9:16' }), []);
+  assert.deepEqual(await fits({ id: 'gemini-omni-flash', aspectRatio: '9:16' }), []);
+  assert.equal((await fits({ id: 'wan-3', aspectRatio: '9:16' }))[0]?.model.id, 'wan-3');
+  const facts = await getAgentModelDetails('happywan', catalog);
+  const editFacts = facts.modes.find(({ mode }) => mode === 'v2v')!;
+  assert.equal(editFacts.inheritsSourceFraming, true);
+  assert.ok(!editFacts.settings.some(({ key }) => key === 'aspectRatio'));
+  assert.ok(facts.modes.every(m => m.mode === 'v2v' || !m.inheritsSourceFraming));
+  const result = await recommendAgentModels({ ...edit, aspectRatio: '9:16', maxDurationSec: 45 }, catalog);
+  assert.match(result.message, /source.*aspectRatio.*refram/i);
+});
+
 test('one executable mode must satisfy the full brief when a capability can be switched off', async () => {
   const split = candidate('split-sound', { modes: ['t2v', 'i2v'], audio: true, resolutions: ['720p', '1080p'] });
   const catalog = deps([{
