@@ -373,7 +373,7 @@ for (const { engineId, modelId, prefix, rates } of variants) {
       }
       assert.equal(cost.provider_cost_usd_effective, null);
       assert.equal(cost.provider_cost_usd_observed, null);
-      assert.equal(cost.provider_list_rate_source, 'https://docs.byteplus.com/en/docs/modelark/model-pricing?redirect=1');
+      assert.equal(cost.provider_list_rate_source, 'https://console.byteplus.com/ark/region%3Aap-southeast-1/docs/model-pricing');
     });
   }
 }

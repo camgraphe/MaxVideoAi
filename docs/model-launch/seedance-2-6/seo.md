@@ -52,7 +52,7 @@ Comme les fiches [Seedance 2.5 et FLUX 3 Max](../../engineering/cinematic-model-
 
 Le menu cinéma place les versions ouvertes au début des modèles vidéo sur ordinateur et mobile. Le pied de page reprend ces destinations. Le menu classique fait remonter les versions ouvertes sans allonger ses deux colonnes. Les modèles déplacés restent dans la section complémentaire. Son pied de page garde dix modèles. Les deux fiches 2.5 gardent leurs propres liens. Un lien contextuel supplémentaire apparaît vers la 2.6 une fois sa fiche ouverte.
 
-La page d’accueil et le répertoire des comparatifs dirigent vers la fiche standard tant que son badge de nouveauté est actif. Les anciennes démonstrations restent attribuées à leur version d’origine. La galerie montre un extrait du prompt original sur les onze vignettes et conserve les titres sur les pages vidéo. Les deux liens pédagogiques pour la scène en plusieurs plans et les quatre références dépendent de la présence des films avec leur prompt sur la page courante.
+La page d’accueil et le répertoire des comparatifs dirigent vers la fiche standard tant que son badge de nouveauté est actif. Les anciennes démonstrations restent attribuées à leur version d’origine. La galerie montre un extrait du prompt original sur les onze vignettes. Le lecteur garde les titres en anglais quelle que soit la langue de la galerie. Trois liens pédagogiques expliquent le montage en plusieurs plans, les quatre références et l’arrêt sur image. Chacun dépend de la présence du film et de son prompt sur la page courante. Seules les trois fiches validées dans Video SEO sont éligibles au sitemap des pages vidéo.
 
 | Réglage local | Menu, catalogue et grille de prix | Entrée éditoriale |
 | --- | --- | --- |

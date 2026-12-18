@@ -154,9 +154,29 @@
       "sha256": "de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286"
     },
     {
-      "assetId": "seedance-2-6-les-temoins",
-      "url": "https://media.maxvideoai.com/marketing-media/9e5ff0ce-dfec-4ec9-a097-02a3ab15cfda/069b84fc475c9ed3dd0001ed19351c9a1d5ad1d03dd1c7c9674bfffe671fcaee.mp4",
-      "sha256": "069b84fc475c9ed3dd0001ed19351c9a1d5ad1d03dd1c7c9674bfffe671fcaee"
+      "assetId": "seedance-2-6-tous-les-etages",
+      "url": "https://media.maxvideoai.com/marketing-media/d5e2f36d-a100-4c8c-a41c-7b338a094d0d/c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4.mp4",
+      "sha256": "c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4"
+    },
+    {
+      "assetId": "seedance-2-6-la-noyee",
+      "url": "https://media.maxvideoai.com/marketing-media/e7c4a829-c9f5-48f8-b9a7-3073928b27db/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a.mp4",
+      "sha256": "0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a"
+    },
+    {
+      "assetId": "seedance-2-6-photo-de-mariage",
+      "url": "https://media.maxvideoai.com/marketing-media/e3bcda19-8243-41d5-b58c-7164474a1329/d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5.mp4",
+      "sha256": "d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5"
+    },
+    {
+      "assetId": "seedance-2-6-a-trois",
+      "url": "https://media.maxvideoai.com/marketing-media/cf372b70-9590-457b-a85c-ae74f4d59fef/6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c.mp4",
+      "sha256": "6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c"
+    },
+    {
+      "assetId": "seedance-2-6-peloton",
+      "url": "https://media.maxvideoai.com/marketing-media/aaec81ea-ae68-498f-8eaf-9adfc6ebce5b/7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af.mp4",
+      "sha256": "7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af"
     },
     {
       "assetId": "seedance-2-6-hors-delai",

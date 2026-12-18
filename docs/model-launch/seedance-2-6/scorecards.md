@@ -29,7 +29,7 @@ Le [plan de revue](score-plan.json) associe chaque prise par son `id` au champ `
 | Standard | `dreamina-seedance-2-6-261215` | 2,53 USD | 20,24 USD | 10,1088 USD |
 | Flash | `dreamina-seedance-2-6-flash-261215` | 0,82 USD | 6,56 USD | 4,0608 USD |
 
-Ces montants au 18 décembre 2026 excluent les reprises. Le devis provient des [cellules client](../../../frontend/config/seedance-26-customer-tariffs.ts). Le [tarif LIST](https://docs.byteplus.com/en/docs/modelark/model-pricing?redirect=1) s’applique à une estimation de 1280 × 720 × 24 × 5 ÷ 1024 = 108 000 jetons par prise. La collecte recalcule ce montant à partir des jetons réellement renvoyés. Seule la facture du fournisseur peut confirmer le montant facturé. Un devis différent nécessite de revoir le protocole et la grille tarifaire. Les prix de l’outil de prévisualisation admin ne remplacent pas le devis client.
+Ces montants au 18 décembre 2026 excluent les reprises. Le devis provient des [cellules client](../../../frontend/config/seedance-26-customer-tariffs.ts). Le [tarif LIST](https://console.byteplus.com/ark/region%3Aap-southeast-1/docs/model-pricing) s’applique à une estimation de 1280 × 720 × 24 × 5 ÷ 1024 = 108 000 jetons par prise. La collecte recalcule ce montant à partir des jetons réellement renvoyés. Seule la facture du fournisseur peut confirmer le montant facturé. Un devis différent nécessite de revoir le protocole et la grille tarifaire. Les prix de l’outil de prévisualisation admin ne remplacent pas le devis client.
 
 ## Collecter les preuves
 

@@ -17,6 +17,12 @@ node scripts/prepare-seedance-26-launch.mjs standard --write
 
 Le réglage `closed` masque les deux versions. Réserver `both` à une sortie distincte après qualification de la version Flash. Utiliser uniquement le bloc correspondant de [l’exemple d’environnement](../../../frontend/.env.local.example). Pendant un essai restreint, conserver `SEEDANCE_2_6_BYTEPLUS_ADMIN_ONLY=true`. Pour une ouverture publique autorisée, vérifier la liste des modes sur `/api/engines`, les devis non payants et l’absence de la version fermée. Ne jamais copier d’identifiants privés dans le dépôt.
 
+## Prix et admission
+
+La [grille régionale ModelArk](https://console.byteplus.com/ark/region%3Aap-southeast-1/docs/model-pricing) du 18 décembre 2026 fixe les prix par million de jetons. En 720p, la 2.6 standard est à 11,70 USD sans vidéo d’entrée et 7,00 USD avec vidéo. En 1080p, les deux tarifs sont de 12,80 et 7,70 USD. En 4K, ils sont de 5,20 et 3,20 USD. Le devis de la version standard applique le coefficient 2 à la consommation estimée puis arrondit le total au centime supérieur. Les [règles de tarification](../../engineering/pricing-engine.md) séparent ce devis, les jetons réellement consommés et la facture.
+
+Sur le catalogue anonyme, contrôler `modeAvailability` pour les cinq modes. Début et fin utilisent ensemble `i2v`. La modification hérite de la durée de la vidéo source. La liste des modes seule ne garantit pas leur disponibilité. Pour vérifier le devis sans génération, utiliser `/api/pricing/quote`.
+
 ## Films retenus
 
 Les onze [identités de lecture](../../../frontend/config/seedance-26-public-watch-identities.json) fixent les chemins canoniques. La collection du modèle est `examples-seedance-2-6`. Les destinations `family-seedance` et `examples` ont leur propre sélection. Conserver les films des autres versions et leurs liens.
@@ -27,6 +33,8 @@ Les onze [identités de lecture](../../../frontend/config/seedance-26-public-wat
 | Comment écrire un prompt | La Noyée | 30 s en 720p, trois références libres. Les points de coupe observés sont les images 0, 60, 209 et 486 à 24 i/s. |
 | Galerie | Photo de mariage, À trois, Encore un étage | Conserver les réglages et le son de chaque rendu original. |
 | Six modes | Hors délai, Celles qui restent, Le premier été, L’homme derrière l’objectif, Le peloton invisible, La médaille du soir | Conserver les références et la vidéo source de chaque tâche. La retouche dure 14 s. Le devis reste attaché à la tranche de 15 s. |
+
+Les titres courts du lecteur public sont en anglais dans toutes les langues. La galerie montre un extrait du vrai prompt. Dans Video SEO, seules les fiches **Every Floor**, **The Drowned Heir** et **Hold That Smile** sont retenues pour l’indexation. Conserver les huit autres fiches en brouillon. Elles restent lisibles depuis la galerie avec leurs références et leur prompt. L’activation de la copie marketing et l’approbation SEO sont deux opérations distinctes.
 
 Garder les originaux du compte de création en privé. Les lecteurs, les vignettes, les reprises et les références publiques utilisent exclusivement les copies validées. Les films placés dans la fiche sont déduits des vignettes de sa galerie pour éviter de les afficher deux fois.
 

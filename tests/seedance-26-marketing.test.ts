@@ -18,8 +18,22 @@ import { normalizeVideoSeoCanonicalSlug } from '../frontend/lib/video-seo-canoni
 test('the eleven release films each keep one stable Seedance 2.6 watch identity without claiming the earlier series', () => {
   assert.equal(films.length, 11);
   assert.equal(resolvePublicWatchAlias('seedance-2-6-wedding-relay'), undefined);
-  for (const suffix of ['every-floor','the-drowned-heir','hold-that-smile','on-three']) {
-    assert.ok(films.some(film => film.slug === 'seedance-2-6-' + suffix));
+  const englishTitles = new Map([
+    ['elevator-stadium', 'One More Floor'],
+    ['sail-first-last-frame', 'The First Summer'],
+    ['shadow-dance', 'Those Who Stay'],
+    ['courier-tracking-shot', 'Out of Time'],
+    ['peloton-video-edit', 'The Invisible Peloton'],
+    ['courier-video-extension', 'The Evening Medal'],
+    ['sail-reverse-shot', 'The Man Behind the Lens'],
+    ['every-floor', 'Every Floor'],
+    ['the-drowned-heir', 'The Drowned Heir'],
+    ['hold-that-smile', 'Hold That Smile'],
+    ['on-three', 'On Three'],
+  ]);
+  assert.equal(englishTitles.size, films.length);
+  for (const [suffix, title] of englishTitles) {
+    assert.equal(films.find(film => film.slug === 'seedance-2-6-' + suffix)?.title, title);
   }
   assert.equal(new Set(films.map(film => film.id)).size, films.length);
   assert.equal(new Set(films.map(film => film.slug)).size, films.length);
@@ -75,7 +89,7 @@ for (const locale of ['en', 'fr', 'es'] as const) {
   test(locale + ' features only prompt studies that have a matching example on this page', () => {
     const cards = films.map(film => ({ href: '/video/' + film.slug, sourcePromptExcerpt: 'An original public prompt.' }));
     const selected = galleryPromptLinks('seedance', locale, cards);
-    assert.deepEqual(selected.map(item => item.href), ['/video/seedance-2-6-the-drowned-heir', '/video/seedance-2-6-every-floor']);
+    assert.deepEqual(selected.map(item => item.href), ['/video/seedance-2-6-the-drowned-heir', '/video/seedance-2-6-every-floor', '/video/seedance-2-6-hold-that-smile']);
     assert.ok(selected.every(item => /seedance 2\.6/i.test(item.label) && /prompt/i.test(item.label)));
     assert.deepEqual(galleryPromptLinks('seedance', locale, cards.map(card => ({ ...card, sourcePromptExcerpt: '' }))), []);
     assert.deepEqual(galleryPromptLinks('happywan', locale, cards), []);

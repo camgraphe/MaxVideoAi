@@ -28,6 +28,10 @@ const cast: Film = {
   family: 'seedance', slug: 'seedance-2-6-every-floor',
   text: { en: 'Seedance 2.6 prompt with four visual references', fr: 'Prompt Seedance 2.6 avec quatre références visuelles', es: 'Prompt de Seedance 2.6 con cuatro referencias visuales' },
 };
+const freezeFrame: Film = {
+  family: 'seedance', slug: 'seedance-2-6-hold-that-smile',
+  text: { en: 'Seedance 2.6 prompt for a freeze frame and a reaction shot', fr: 'Prompt Seedance 2.6 pour enchaîner un arrêt sur image et un plan de réaction', es: 'Prompt de Seedance 2.6 para enlazar un fotograma congelado y un plano de reacción' },
+};
 const flight: Film = {
   family: 'seedance', slug: 'seedance-2-5-fpv-camera-path-landmark-city',
   text: { en: 'Seedance 2.5 camera prompt · FPV flight', fr: 'Prompt caméra Seedance 2.5 · vol en FPV', es: 'Prompt de cámara de Seedance 2.5 · vuelo FPV' },
@@ -69,7 +73,7 @@ const light: Film = {
   text: { en: 'Kling 4.0 prompt · from neon to daylight', fr: 'Prompt Kling 4.0 · du néon à la lumière du jour', es: 'Prompt de Kling 4.0 · del neón a la luz del día' },
 };
 const films = [
-  longTake, characters, dialogue, frames, multiShot, cast, flight, ad, rally,
+  longTake, characters, dialogue, frames, multiShot, cast, freezeFrame, flight, ad, rally,
   matchCuts, musicVideo, animation, references, outdoorCinema,
 ];
 const link = (film: Film, locale: AppLocale) => ({ href: '/video/' + film.slug, label: film.text[locale] });

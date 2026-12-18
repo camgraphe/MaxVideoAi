@@ -19,7 +19,7 @@ export const BYTEPLUS_SEEDANCE_25_4K_LIST_PRICE_SOURCE = {
 } as const;
 
 export const BYTEPLUS_SEEDANCE_26_LIST_PRICE_SOURCE = {
-  url: 'https://docs.byteplus.com/en/docs/modelark/model-pricing?redirect=1',
+  url: 'https://console.byteplus.com/ark/region%3Aap-southeast-1/docs/model-pricing',
   checkedAt: '2026-12-18', currency: 'USD',
 } as const;
 
