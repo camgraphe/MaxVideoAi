@@ -130,6 +130,9 @@ const AUDITABLE_TOOL_NAMES = new Set([
   'prepare_recast', 'confirm_recast', 'get_recast_quote', 'get_recast_status',
   'prepare_character_builder', 'confirm_character_builder', 'get_character_builder_quote', 'get_character_builder_status',
   'get_account_status',
+  'review_reference_rights', 'record_reference_choice',
+  'get_studio_timeline', 'edit_studio_timeline',
+  'prepare_studio_export', 'confirm_studio_export', 'get_studio_export',
   'list_models',
   'get_model_details',
   'recommend_models',
@@ -188,7 +191,7 @@ async function readJsonRpcResponse(response: Response): Promise<Record<string, u
   }
 }
 
-function toolName(body: unknown): string | null {
+export function auditableMcpToolName(body: unknown): string | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const params = (body as { params?: unknown }).params;
   if (!params || typeof params !== 'object' || Array.isArray(params)) return null;
@@ -283,7 +286,7 @@ async function recordProtocolActivity(
   }
 
   if (method === 'tools/call' && recorder) {
-    const tool = toolName(body);
+    const tool = auditableMcpToolName(body);
     if (!tool) return;
     const errorCode = toolErrorCode(tool, payload);
     const dimensions = toolAuditDimensions(body);

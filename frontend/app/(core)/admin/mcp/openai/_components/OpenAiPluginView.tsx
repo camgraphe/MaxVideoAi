@@ -45,7 +45,7 @@ export function OpenAiPluginView({ report }: { report:PluginReport }) {
     <ReportPanels label="Rapport du plugin" extra={<ReportTools/>} panels={[
       {id:'activation',label:'Activation',content:<Activation report={report}/>},
       {id:'generations',label:'Générations',content:<Generations report={report}/>},
-      {id:'erreurs',label:'Après une erreur',content:<UsageSignals report={report}/>},
+      {id:'erreurs',label:'Essais et erreurs',content:<UsageSignals report={report}/>},
       {id:'outils',label:'Outils',content:<PluginTools report={report}/>},
       {id:'parcours',label:'Parcours et retours',content:<Paths report={report}/>},
     ]}/>
@@ -53,8 +53,8 @@ export function OpenAiPluginView({ report }: { report:PluginReport }) {
       L’activité et les générations incluent aussi les comptes déjà liés.</p>
     <details className="ar-info"><summary>Périmètre et méthode</summary>
       <p>Les autorisations conservées sont comptées depuis la publication de la fiche. Une connexion MCP est observée à la première
-        initialisation, découverte des outils ou réception d’un appel authentifié. Un outil utile est un appel réussi hors demandes de statut
-        et de solde. Les médias proviennent des générations rattachées aux devis OAuth de cette fiche.</p>
+        initialisation, découverte des outils ou réception d’un appel authentifié. L’activité utile exclut les vérifications du compte, les autorisations de médias et le suivi des traitements.
+        Ces étapes restent dans les totaux d’appels. Les outils de droits et de montage ajoutés au journal ne sont pas comptés rétroactivement. Les médias proviennent des générations rattachées aux devis OAuth de cette fiche.</p>
       <p>Les intégrations personnalisées sont suivies dans <Link prefetch={false} href="/admin/mcp">Activité MCP</Link>.
         {excludeInternal?' Les comptes internes configurés sont exclus.':' Les comptes internes configurés sont inclus.'}</p>
     </details>

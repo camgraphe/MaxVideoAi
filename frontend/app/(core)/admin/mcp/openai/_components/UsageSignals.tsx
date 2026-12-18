@@ -9,6 +9,9 @@ const names: Record<string, string> = {
   compare_generation_prices:'Comparaison des prix',calculate_project_budget:'Budget du projet',
   prepare_generation:'Préparation',confirm_generation:'Confirmation',get_generation_status:'Suivi de génération',
   list_media:'Bibliothèque',get_account_status:'État du compte',import_reference_files:'Import de références',
+  review_reference_rights:'Vérification des droits',record_reference_choice:'Réponse à la demande de droits',
+  get_studio_timeline:'Lecture du montage',edit_studio_timeline:'Modification du montage',
+  prepare_studio_export:'Préparation de l’export',confirm_studio_export:'Confirmation de l’export',get_studio_export:'Suivi de l’export',
   prepare_character_builder:'Création de personnage',list_saved_characters:'Personnages enregistrés',
 };
 const media:Record<string,string> = {image:'Image',video:'Vidéo',audio:'Audio',other:'Autre'};
@@ -46,7 +49,23 @@ export function UsageSignals({report:{activity:a}}:Props) {
       <ReportRows title="Comptes avec solde à zéro signalé" rows={[
         ['Comptes touchés',n(z.affected)],['Outil utile réussi sous 30 min',n(z.resumed)],
         ['Sans reprise observée sous 30 min',n(z.unobserved)],['Encore en observation',n(z.observing)],
-      ]} description="Une reprise indique un appel utile réussi. Elle ne confirme ni une recharge ni la livraison d’un média."/>
+      ]} description="Le signal vient d’un devis refusé à solde nul. Une simple lecture du solde reste hors de ce compteur. Une reprise indique un appel utile réussi. Elle ne confirme ni recharge ni livraison."/>
+    </div>
+    <div>
+      <h2>Au premier essai</h2>
+      <ReportTable label="Vérifications avant le premier essai"
+        headings={['Étape','Comptes','Vérifications repérées','Réussites','Blocage ciblé','Autres échecs']}
+        empty="Aucun import, lien d’envoi ou devis demandé sur la période."
+        rows={a.firstSteps.map(row => ({ key:row.step, values:[
+          row.step === 'references' ? 'Import ou lien d’envoi' : 'Demande de devis',
+          row.accounts,row.checked,row.succeeded,row.blocked,row.other,
+        ] }))}/>
+      <p className="ar-note">On retient le premier essai de chaque compte par étape sur la période. Pour un import ou un lien,
+        on suit la consultation des droits et les refus pour droits manquants. Pour un devis image, vidéo ou audio,
+        on suit la consultation du compte et les refus pour solde nul.</p>
+      <p className="ar-note">Une vérification correspond à une consultation réussie dans les 30 minutes précédentes
+        et dans la période. Le tiret indique qu’aucune lecture des droits n’est visible dans la période.
+        Les données peuvent être partielles. Cette lecture ne prouve pas l’accord. Un lien créé ne prouve pas le transfert du fichier.</p>
     </div>
     <div>
       <h2>Appels bloqués ou en erreur · {n(a.failures)} sur {n(a.calls)}</h2>
@@ -64,7 +83,7 @@ export function PluginTools({report:{activity:a}}:Props) {
   if (!a) return <p className="ar-alert">Statistiques des appels indisponibles.</p>;
   const max = Math.max(1,...a.tools.map(row=>row.calls));
   return <>
-    <p className="ar-note">{n(a.calls)} appels dont {n(a.technical)} consultations de statut ou de compte.
+    <p className="ar-note">{n(a.calls)} appels dont {n(a.technical)} appels liés au compte, aux autorisations ou au suivi.
       En tout, {n(a.calls-a.failures)} appels ont réussi.</p>
     <ReportTable label="Outils du plugin" headings={['Outil','Comptes','Appels','Erreurs','Réussite']} limitHeight
       empty="Aucun appel enregistré sur la période."

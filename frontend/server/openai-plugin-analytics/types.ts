@@ -20,6 +20,7 @@ export type Tool = { name: string; accounts: number; calls: number; failures: nu
 export type Failure = { tool: string; code: string; calls: number; accounts: number };
 export type Activity = {
   initialized: number; active: number; calls: number; failures: number; technical: number;
+  firstSteps: { step: 'references' | 'preparation'; accounts: number; checked: number | null; succeeded: number; blocked: number; other: number }[];
   friction: { affected: number; recovered: number; unobserved: number; observing: number; repeated: number };
   zeroBalance: { affected: number; resumed: number; unobserved: number; observing: number };
   recent: number; tools: Tool[]; errors: Failure[];

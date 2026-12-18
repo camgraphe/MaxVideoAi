@@ -839,6 +839,29 @@ test('a comparison trace joins the recorded audit row and keeps only catalog fac
   assert.deepEqual(invalid.schemaFields, ['settings.resolution']);
 });
 
+test('comparison diagnostics disclose only fixed frame slot patterns and known repair fields', async () => {
+  const { buildComparisonDiagnostic } = await import('../frontend/src/server/mcp/comparison-diagnostic');
+  const first = { kind: 'asset', role: 'first_frame', assetId: 'PRIVATE_FACE', slot: 0 };
+  const last = { kind: 'asset', role: 'last_frame', assetId: 'PRIVATE_PLACE', slot: 1 };
+  for (const [references, pattern] of [
+    [[], 'none'], [[first], 'zero'], [[first, last], 'numbered_pair'],
+    [[first, { ...last, slot: 7 }], 'other'], [[{ ...first, slot: null }], 'omitted'],
+    [[{ ...last, role: 'reference' }], 'none'],
+  ] as const) {
+    const trace = buildComparisonDiagnostic('prepare_generation', { params: { arguments: { references } } }, {
+      result: { structuredContent: { error: { nextAction: { field: 'references.slot' } } } },
+    }, 'PARAMETER_INVALID');
+    assert.equal(trace.fixedFrameSlots, pattern);
+    assert.equal(trace.field, 'references.slot');
+    assert.doesNotMatch(JSON.stringify(trace), /PRIVATE_|assetId/);
+  }
+  const unknown = buildComparisonDiagnostic('prepare_generation', {}, {
+    result: { structuredContent: { error: { nextAction: { field: 'PRIVATE_PROMPT' } } } },
+  }, 'PARAMETER_INVALID');
+  assert.equal(unknown.field, null);
+  assert.doesNotMatch(JSON.stringify(unknown), /PRIVATE_/);
+});
+
 test('success traces contain selected models and Luma failures report only recognized fields', async () => {
   const { buildComparisonDiagnostic } = await import('../frontend/src/server/mcp/comparison-diagnostic');
   const body = { params: { arguments: { engineId: 'luma-ray-3-2', mode: 'v2v', surface: 'video' } } };
