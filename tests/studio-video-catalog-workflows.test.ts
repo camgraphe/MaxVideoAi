@@ -19,7 +19,7 @@ import {toolAssetRefSchema,type ToolAssetRef} from '../frontend/src/lib/toolbox/
 import {isWorkspaceModelCertifiedForBlock} from '../frontend/app/(core)/(workspace)/app/studio/_shared/_lib/models/workspace-model-certification';
 import {resolveStudioMedia} from '../frontend/src/server/studio/media-resolver';
 import {projectAgentModelModeDetails} from '../frontend/src/server/agent-api/model-details';
-import {workflowCatalog,workflowAction,workflowInput,workflowActor,workflowReference,workflowResolved,workflowLumaSource,workflowLumaSourceRow,workflowDraftSource,workflowHappyWanMedia} from './helpers/studio-video-workflow-fixtures';
+import {workflowCatalog,workflowAction,workflowInput,workflowLastFrameId,workflowActor,workflowReference,workflowResolved,workflowLumaSource,workflowLumaSourceRow,workflowDraftSource,workflowHappyWanMedia} from './helpers/studio-video-workflow-fixtures';
 
 const actor={authMethod:'studio-session' as const,userId:'workflow-owner',projectId:'workflow-project',clientId:null};
 const entries=listFalEngines();
@@ -92,7 +92,7 @@ test('strict video schema scopes each asset identity to its exact reviewed media
 });
 test('every certified video tuple preserves its authored request and provider media fields',async t=>{
   const catalog=await workflowCatalog();const factories={video:()=>({catalog:async()=>catalog,
-    resolveReferences:async(request:CanonicalGenerationRequest)=>request.references.map(ref=>({...workflowReference(ref.kind==='asset'&&ref.assetId===ids.image?'image':'video',ref.role,ref.slot,request.engineId),
+    resolveReferences:async(request:CanonicalGenerationRequest)=>request.references.map(ref=>({...workflowReference(ref.kind==='asset'&&workflowInput.references.includes(ref.assetId)?'image':'video',ref.role,ref.slot,request.engineId),
       ...(ref.role==='source'?{sourceSha256:'a'.repeat(64),...(request.operation==='h3-recast'?{fps:24}:{})}:{})}))})} as unknown as StudioMediaFactories;
   for(const candidate of catalog)for(const mode of candidate.publicModes)await t.test(candidate.engine.id+' '+mode,async()=>{
     const action=workflowAction(candidate,mode);
@@ -106,7 +106,7 @@ test('every certified video tuple preserves its authored request and provider me
       assert.equal(params?.[1],workflowActor.userId);
       if(sql.includes('FROM media_assets')){assert.equal(params?.[0],workflowLumaSource.assetId);return [{source_job_id:workflowLumaSource.sourceJobId,source_output_id:workflowLumaSource.outputId}] as never;}
       assert.equal(params?.[0],workflowLumaSource.sourceJobId);assert.equal(params?.[2],workflowLumaSource.assetId);return [workflowLumaSourceRow] as never;
-    }},resolveMedia:async(_userId,raw)=>{const ref=toolAssetRefSchema.parse(raw);const media=workflowReference(ref.kind,'source',undefined,candidate.engine.id);return {kind:media.mediaKind,url:media.storageUrl,mime:media.mimeType,width:media.width,height:media.height,durationSec:media.durationSec,sizeBytes:media.sizeBytes,originalName:media.originalName} as never;}}) as CanonicalGenerationRequest;
+    }},resolveMedia:async(_userId,raw)=>{const ref=toolAssetRefSchema.parse(raw);const media=workflowReference(ref.kind,ref.type==='asset'&&ref.assetId===workflowLastFrameId?'last_frame':'source',undefined,candidate.engine.id);return {kind:media.mediaKind,url:media.storageUrl,mime:media.mimeType,width:media.width,height:media.height,durationSec:media.durationSec,sizeBytes:media.sizeBytes,originalName:media.originalName} as never;}}) as CanonicalGenerationRequest;
     if(candidate.engine.id==='luma-ray-3-2'&&mode==='extend'){assert.equal(request.sourceJobId,workflowLumaSource.sourceJobId);assert.equal(request.sourceOutputId,workflowLumaSource.outputId);assert.deepEqual(request.references,[]);}
     const refs=workflowResolved(request,action);requireStudioGenerationRequest(request);validateCanonicalGenerationCapabilities(request,candidate,{resolvedReferences:refs});
     assert.equal(request.engineId,candidate.engine.id);assert.equal(request.mode,mode);

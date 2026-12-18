@@ -476,6 +476,182 @@ test('Veo rejects unsupported reference hosts before pricing or persisting a pay
   }
 });
 
+function resolvedBoundaryFrames(lastAssetId = 'opening-frame'): ResolvedReference[] {
+  const opening: ResolvedReference = {
+    assetId: 'opening-frame', role: 'first_frame', mediaKind: 'image',
+    storageUrl: 'https://cdn.maxvideoai.com/private/opening.png?token=fixture',
+    mimeType: 'image/png', width: 1920, height: 1080, durationSec: null,
+    sizeBytes: 500_000, originalName: 'frame.png',
+  };
+  return [
+    opening,
+    {
+      ...opening, role: 'last_frame', assetId: lastAssetId,
+      storageUrl: lastAssetId === opening.assetId
+        ? opening.storageUrl
+        : 'https://cdn.maxvideoai.com/private/ending.png?token=fixture',
+    },
+  ];
+}
+
+for (const [engineId, durationSec, aspectRatio] of [
+  ['flux-3', 5, 'auto'],
+  ['flux-3-draft', 5, 'auto'],
+  ['flux-3-max', 5, 'auto'],
+  ['veo-3-1', 4, '16:9'],
+  ['veo-3-1-fast', 4, '16:9'],
+  ['veo-3-1-lite', 4, '16:9'],
+  ['gemini-omni-flash', 4, '16:9'],
+  ['magi-2', 4, '16:9'],
+] as const) {
+  test(`${engineId} rejects a repeated owned boundary frame before quoting`, async () => {
+    const resolved = resolvedBoundaryFrames();
+    const { deps, captures } = baseDependencies({
+      listPublicEngines: async () => [registryCapability(engineId)],
+      resolveGenerationReferences: async () => resolved,
+    });
+    await assert.rejects(prepareGeneration({
+      ...videoInput, engineId, mode: 'fl2v',
+      settings: { durationSec, resolution: engineId === 'magi-2' ? '1080p' : '720p', aspectRatio, audio: engineId === 'gemini-omni-flash' },
+      references: resolved.map(({ assetId, role }) => ({ kind: 'asset', assetId, role })),
+    }, principal, deps), (error: unknown) => {
+      assert.ok(error instanceof AgentApiError);
+      assert.equal(error.code, 'REFERENCE_INVALID');
+      assert.equal(error.retryable, false);
+      assert.deepEqual(error.nextAction, { type: 'revise_request', field: 'references' });
+      assert.match(error.message, /different image.*last.frame/i);
+      assert.doesNotMatch(error.message, /opening-frame|cdn\.maxvideoai\.com|token=fixture/);
+      return true;
+    });
+    assert.equal(captures.priced.length, 0);
+    assert.equal(captures.inserted.length, 0);
+    assert.equal(captures.events.includes('wallet'), false);
+  });
+}
+
+test('FLUX rejects the same allowed HTTPS link in both boundary roles before quoting', async () => {
+  const { deps, captures } = baseDependencies({
+    listPublicEngines: async () => [registryCapability('flux-3')],
+  });
+  const url = resolvedBoundaryFrames()[0]!.storageUrl;
+  await assert.rejects(prepareGeneration({
+    ...videoInput, engineId: 'flux-3', mode: 'fl2v',
+    settings: { durationSec: 5, resolution: '720p', aspectRatio: 'auto', audio: false },
+    references: [
+      { kind: 'https', url, mediaKind: 'image', role: 'first_frame' },
+      { kind: 'https', url, mediaKind: 'image', role: 'last_frame' },
+    ],
+  }, principal, deps), (error: unknown) => error instanceof AgentApiError
+    && error.code === 'REFERENCE_INVALID' && /different image.*last.frame/i.test(error.message));
+  assert.equal(captures.priced.length, 0);
+  assert.equal(captures.inserted.length, 0);
+});
+
+for (const [engineId, mode, lastAssetId] of [
+  ['flux-3', 'fl2v', 'ending-frame'],
+  ['wan-3', 'i2v', 'opening-frame'],
+  ['happywan', 'i2v', 'opening-frame'],
+] as const) {
+  test(`${engineId} still prepares a valid ${mode} quote`, async () => {
+    const resolved = resolvedBoundaryFrames(lastAssetId);
+    const { deps, captures } = baseDependencies({
+      listPublicEngines: async () => [registryCapability(engineId)],
+      resolveGenerationReferences: async () => resolved,
+    });
+    await prepareGeneration({
+      ...videoInput, engineId, mode,
+      settings: { durationSec: 5, resolution: '720p', aspectRatio: '16:9', audio: false },
+      references: resolved.map(({ assetId, role }) => ({ kind: 'asset', assetId, role })),
+    }, principal, deps);
+    assert.equal(captures.priced.length, 1);
+    assert.equal(captures.inserted.length, 1);
+  });
+}
+
+test('distinct asset IDs and mixed links cannot disguise the same controlled FL2V URL', async () => {
+  for (const useLink of [true, false]) {
+    const [opening, ending] = resolvedBoundaryFrames('other-owned-id');
+    const alias = { ...ending, storageUrl: opening.storageUrl.replace('cdn.', 'CDN.') };
+    const { deps, captures } = baseDependencies({
+      listPublicEngines: async () => [registryCapability('flux-3')],
+      resolveGenerationReferences: async () => useLink ? [opening] : [alias, opening],
+    });
+    await assert.rejects(prepareGeneration({
+      ...videoInput, engineId: 'flux-3', mode: 'fl2v',
+      settings: { durationSec: 5, resolution: '720p', aspectRatio: '16:9', audio: false },
+      references: [
+        { kind: 'asset', assetId: opening.assetId, role: 'first_frame' },
+        useLink ? { kind: 'https', url: alias.storageUrl, role: 'last_frame', mediaKind: 'image' }
+          : { kind: 'asset', assetId: alias.assetId, role: 'last_frame' },
+      ],
+    }, principal, deps), (error: unknown) => error instanceof AgentApiError
+      && error.code === 'REFERENCE_INVALID' && /different image.*last.frame/i.test(error.message));
+    assert.equal(captures.priced.length, 0);
+    assert.equal(captures.inserted.length, 0);
+    assert.equal(captures.events.includes('wallet'), false);
+  }
+});
+
+test('FL2V protects ownership errors and preserves distinct image queries', async () => {
+  const resolved = resolvedBoundaryFrames();
+  const { deps, captures } = baseDependencies({
+    listPublicEngines: async () => [registryCapability('flux-3')],
+    resolveGenerationReferences: async () => { throw new AgentApiError('REFERENCE_FORBIDDEN', 'Access denied.'); },
+  });
+  const request = {
+    ...videoInput, engineId: 'flux-3', mode: 'fl2v' as const,
+    settings: { durationSec: 5, resolution: '720p', aspectRatio: '16:9', audio: false },
+  };
+  await assert.rejects(prepareGeneration({
+    ...request, references: resolved.map(({ assetId, role }) => ({ kind: 'asset', assetId, role })),
+  }, principal, deps), (error: unknown) => error instanceof AgentApiError && error.code === 'REFERENCE_FORBIDDEN');
+  assert.equal(captures.priced.length, 0);
+  await prepareGeneration({
+    ...request, references: resolved.map(({ role }) => ({
+      kind: 'https', url: `https://cdn.maxvideoai.com/frames?image=${role}`, role, mediaKind: 'image',
+    })),
+  }, principal, deps);
+  assert.equal(captures.priced.length, 1);
+  assert.equal(captures.inserted.length, 1);
+});
+
+test('both MCP profiles return a private, actionable FL2V correction through the SDK', async t => {
+  const resolved = resolvedBoundaryFrames();
+  const { deps, captures } = baseDependencies({
+    listPublicEngines: async () => [registryCapability('magi-2')],
+    resolveGenerationReferences: async () => resolved,
+  });
+  for (const profile of ['direct', 'openai-directory'] as const) {
+    const server = new McpServer({ name: 'transition-test', version: '1' });
+    registerPrepareGenerationTool(server, principal, {
+      getAccountStatus: async () => assert.fail('unexpected account lookup'),
+      getModelDetails: async () => assert.fail('unexpected model details lookup'),
+      listModels: async () => [],
+      recommendModels: async () => ({ recommendations: [], nextAction: 'clarify_requirements' }),
+      prepareGeneration: (input, owner) => prepareGeneration(input, owner, deps),
+    }, profile);
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: 'transition-client', version: '1' });
+    await server.connect(b);
+    await client.connect(a);
+    t.after(async () => { await client.close(); await server.close(); });
+    await client.listTools();
+    const result = await client.callTool({ name: 'prepare_generation', arguments: {
+      ...videoInput, engineId: 'magi-2', mode: 'fl2v',
+      references: resolved.map(({ assetId, role }) => ({ kind: 'asset', assetId, role })),
+      settings: { durationSec: 5, resolution: '1080p', aspectRatio: '16:9', audio: false },
+    } });
+    assert.equal(result.isError, true);
+    const error = result.structuredContent?.error as AgentApiError;
+    assert.equal(error.code, 'REFERENCE_INVALID');
+    assert.match(error.message, /different image.*last_frame/);
+    assert.deepEqual(error.nextAction, { type: 'revise_request', field: 'references' });
+    assert.doesNotMatch(JSON.stringify(result), /opening-frame|cdn\.maxvideoai\.com|token=fixture/);
+  }
+  assert.equal(captures.priced.length, 0);
+  assert.equal(captures.inserted.length, 0);
+});
+
 test('MiniMax rejects undersized owned start images before pricing or quote creation', async () => {
   const { deps, captures } = baseDependencies({
     listPublicEngines: async () => [registryCapability('minimax-h3')],
