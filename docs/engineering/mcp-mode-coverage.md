@@ -53,7 +53,11 @@ them executable:
 - `t2v`: text to video;
 - `i2v`: image to video, including an optional final frame when supported;
 - `ref2v`: image, video, and audio reference generation as allowed by the model;
-- `fl2v`: required first and last frames;
+- `fl2v`: required, distinct first and last frames. After ownership checks,
+  reject a repeated asset or the same controlled URL before pricing and again
+  before reserving credits for a pending quote. Preserve the exact signed query.
+  This matches the submission check across all field aliases. The optional
+  closing image on `i2v` follows its own rules;
 - `v2v`: source-video editing with supported references;
 - `r2v`: one or more ordered reference videos;
 - `extend`: ordered source-video extension;
