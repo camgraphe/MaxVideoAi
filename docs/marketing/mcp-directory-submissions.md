@@ -1,10 +1,10 @@
 # MaxVideoAI MCP distribution packages
 
-## ChatGPT update in review, 18 December 2026
+## ChatGPT package history, 18 December 2026
 
-At 13:04 UTC the portal showed version 0.3.32 in review and 0.3.29 published.
-The update covers the directory package and retains the existing OAuth binding.
-Recheck the public version after review and publication. The
+The portal showed 0.3.32 in review at 13:04 UTC and approved at 13:45 UTC.
+Version 0.3.29 was still public at the approval check. The package retains
+the existing OAuth binding. The
 [Codex and Claude package](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.10)
 and its [MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/com.maxvideoai%2Fmaxvideoai/versions/0.3.10)
 were independently published as 0.3.10. See the

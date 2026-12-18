@@ -30,8 +30,8 @@ The website installation command and source guides now pin this public tag.
 
 ## ChatGPT directory update — 2026-12-18 UTC
 
-Version 0.3.32 entered review at 13:04 UTC. The public listing still served
-0.3.29 at that check. Both skills passed the portal check. All 14 downloaded
+Version 0.3.32 entered review at 13:04 UTC. At 13:45 UTC, the portal showed
+0.3.32 approved and 0.3.29 public. Both skills passed. All 14 downloaded
 files matched the submitted package, including the existing directory OAuth
 binding. Its server connection was unchanged.
 
@@ -198,7 +198,7 @@ verified-client evidence above.
 - **ChatGPT/OpenAI directory — do not submit the generic ZIP.** The
   [directory record](../../../docs/marketing/mcp-directory-submissions.md)
   documents the separate publication of version `0.3.29` on 27 November.
-  On 18 December, 0.3.32 entered review while 0.3.29 remained live.
+  At the 18 December approval check for 0.3.32, 0.3.29 was still live.
   Keep the directory endpoint, OAuth audience and commerce-free experience
   separate from the generic workflow, which supports top-up links. A further
   submission requires separate authorization.
