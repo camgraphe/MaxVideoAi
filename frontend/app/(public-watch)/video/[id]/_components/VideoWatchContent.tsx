@@ -71,7 +71,7 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
     : null;
 
 
-  return <div className="mx-auto w-full max-w-[1440px] px-0 pb-16 pt-4 sm:px-6">
+  return <div className={`${styles.watchPage} mx-auto w-full max-w-[1440px] px-0 pb-16 pt-4 sm:px-6`}>
     {playbackPoster && <link rel="preload" as="image" href={playbackPoster} fetchPriority="high" />}
     <nav aria-label={copy.breadcrumb} className="mb-4 flex flex-wrap items-center gap-2 px-5 text-xs text-text-secondary sm:px-0">
       {breadcrumbs.map((crumb,index) => <span key={`${crumb.label}-${index}`}>
