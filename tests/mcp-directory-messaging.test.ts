@@ -45,7 +45,8 @@ test('distribution guide records live direct setup and the active Official MCP R
 
   // Read-only Registry checkpoint; independent from the next source version.
   assert.match(registryRow, /active.*`0\.3\.9`/i);
-  assert.match(registryRow, /rechecked on \*\*2026-12-07 UTC\*\*/);
+  assert.match(distribution, /^Checked: \*\*2026-12-18 UTC\*\*/m);
+  assert.match(registryRow, /rechecked on \*\*2026-12-18 UTC\*\*/);
   assert.match(
     registryRow,
     /https:\/\/registry\.modelcontextprotocol\.io\/v0\.1\/servers\?search=com\.maxvideoai%2Fmaxvideoai/,
