@@ -91,4 +91,14 @@ test('review expiry removes only aged review copies, preserves native records an
   ]) await assert.rejects(pg.pool.query(sql));
   await pg.pool.query(`INSERT INTO admin_assistant_review_access VALUES(gen_random_uuid(),'reviewer','composer','expired',$1,$2,'reveal','v1',clock_timestamp()-interval '91 days')`,[session,request]);
   await assert.rejects(pg.pool.query("UPDATE admin_assistant_review_access SET projection_version='changed'"),/append-only/);
+  await pg.pool.query(readFileSync('neon/migrations/112_studio_public_sources.sql','utf8'));
+  await pg.pool.query(`INSERT INTO studio_source_reads
+    (user_id,project_id,request_id,segment_id,kind,provider,fingerprint,state,created_at,finished_at,notes,min_nano_usd,max_nano_usd)
+    SELECT 'owner','project',gen_random_uuid(),gen_random_uuid(),'search','openai',repeat('a',64),'ok',
+      clock_timestamp()-age*interval '1 hour',clock_timestamp(),'{"summary":"test"}',24927750,24927750
+    FROM (VALUES (2161),(2159)) AS ages(age)`);
+  assert.equal((await retention.cleanupAssistantReviewContext({dryRun:true})).sources,1);
+  assert.equal((await retention.cleanupAssistantReviewContext()).sources,1);
+  assert.deepEqual((await pg.pool.query('SELECT notes IS NULL AS cleared,max_nano_usd AS cost FROM studio_source_reads ORDER BY created_at')).rows,
+    [{cleared:true,cost:'24927750'},{cleared:false,cost:'24927750'}]);
 });

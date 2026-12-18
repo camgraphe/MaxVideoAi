@@ -84,6 +84,7 @@
     "fast-xml-parser": "5.8.0",
     "ffprobe-static": "^3.1.0",
     "gray-matter": "^4.0.3",
+    "htmlparser2": "8.0.2",
     "isbot": "^5.1.32",
     "lucide-react": "^0.553.0",
     "micro": "^10.0.1",

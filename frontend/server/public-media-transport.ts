@@ -14,7 +14,7 @@ export type ReferenceFileDownloaderDependencies = {
   openPinnedHttps(
     url: URL,
     address: ResolvedReferenceAddress,
-    options?: { signal?: AbortSignal; timeoutMs?: number },
+    options?: { signal?: AbortSignal; timeoutMs?: number; page?: boolean },
   ): Promise<ReferenceHttpsResponse>;
 };
 
@@ -175,7 +175,7 @@ export function createPinnedLookup(address: ResolvedReferenceAddress): LookupFun
 async function openPinnedHttps(
   url: URL,
   address: ResolvedReferenceAddress,
-  options?: { signal?: AbortSignal; timeoutMs?: number },
+  options?: { signal?: AbortSignal; timeoutMs?: number; page?: boolean },
 ): Promise<ReferenceHttpsResponse> {
   return new Promise((resolve, reject) => {
     let responseBody: import('node:http').IncomingMessage | null = null;
@@ -183,10 +183,11 @@ async function openPinnedHttps(
     const timeoutError = () => new AgentApiError('REFERENCE_INVALID', 'The host file download timed out.');
     const request = httpsRequest(url, {
       method: 'GET',
+      ...(options?.page ? {agent:false as const} : {}),
       headers: {
-        Accept: 'image/*,video/*,audio/*,application/octet-stream;q=0.5',
+        Accept: options?.page ? 'text/html,application/xhtml+xml' : 'image/*,video/*,audio/*,application/octet-stream;q=0.5',
         'Accept-Encoding': 'identity',
-        'User-Agent': 'MaxVideoAI-MCP/1.0',
+        'User-Agent': options?.page ? 'MaxVideoAI-Studio/1.0 (user-requested public page)' : 'MaxVideoAI-MCP/1.0',
       },
       maxHeaderSize: 16 * 1024,
       lookup: createPinnedLookup(address),

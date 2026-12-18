@@ -17,6 +17,27 @@ test('shared review rejects non-admin, CSRF and oversized content for both revea
   assert.equal(response.status, 200); assert.match(response.headers.get('cache-control')!, /private, no-store/);
 });
 
+test('switches require admin, same origin and a matching revision, never return private data', async()=>{
+  const {handleAssistantReviewRequest}=await import('../frontend/server/admin-assistant-review/http');
+  const never=async()=>{throw new Error('No review access expected');};
+  const body={action:'configure_source',kind:'youtube',enabled:false,revision:0};
+  let updates=0;
+  const deps={authorize:async()=>'operator',reveal:never,annotate:never,configureSource:async(actor:string)=>{
+    assert.equal(actor,'operator');
+    return ++updates===1?{kind:'youtube' as const,enabled:false,revision:1}:null;
+  }};
+  assert.equal((await handleAssistantReviewRequest(request(body),{...deps,authorize:never})).status,403);
+  assert.equal((await handleAssistantReviewRequest(request(body,'https://other.invalid'),deps)).status,403);
+  for(const extra of [{price:10},{kind:'chat'},{revision:-1},{revision:'0'},{enabled:'true'}]) {
+    assert.equal((await handleAssistantReviewRequest(request({...body,...extra}),deps)).status,400);
+  }
+  assert.equal(updates,0);
+  const saved=await handleAssistantReviewRequest(request(body),deps);
+  assert.equal(saved.status,200);assert.match(saved.headers.get('cache-control')!,/no-store/);
+  assert.deepEqual(await saved.json(),{setting:{kind:'youtube',enabled:false,revision:1}});
+  assert.equal((await handleAssistantReviewRequest(request(body),deps)).status,409);
+});
+
 test('review stops reading an oversized stream without trusting Content-Length', async () => {
   const { handleAssistantReviewRequest } = await import('../frontend/server/admin-assistant-review/http');
   let pulled = 0, cancelled = false;

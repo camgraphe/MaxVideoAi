@@ -2,9 +2,10 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { requireAdmin, AdminAuthError } from '@/server/admin';
 import { assistantReviewScope, assistantReviewAnnotation, AssistantReviewError, type AssistantReviewScope, type AssistantReviewAnnotation, type AssistantReviewDetail, type Annotation } from './contracts';
 import { revealAssistantReview, annotateAssistantReview } from './read-model';
+import { changeSourceSetting, settingSchema } from './source-settings';
 
-type Dependencies = { authorize(request: NextRequest): Promise<string>; reveal(actor: string, scope: AssistantReviewScope): Promise<AssistantReviewDetail>; annotate(actor: string, input: AssistantReviewAnnotation): Promise<Annotation> };
-const defaults: Dependencies = { authorize: requireAdmin, reveal: revealAssistantReview, annotate: annotateAssistantReview };
+type Dependencies = { authorize(request: NextRequest): Promise<string>; reveal(actor: string, scope: AssistantReviewScope): Promise<AssistantReviewDetail>; annotate(actor: string, input: AssistantReviewAnnotation): Promise<Annotation>; configureSource?: typeof changeSourceSetting };
+const defaults: Dependencies = { authorize: requireAdmin, reveal: revealAssistantReview, annotate: annotateAssistantReview, configureSource:changeSourceSetting };
 const json = (value: unknown, status = 200) => NextResponse.json(value, { status, headers: { 'Cache-Control': 'private, no-store, max-age=0', 'X-Content-Type-Options': 'nosniff' } });
 export async function handleAssistantReviewRequest(request: NextRequest, deps: Dependencies = defaults) {
   let actor: string;
@@ -26,6 +27,12 @@ export async function handleAssistantReviewRequest(request: NextRequest, deps: D
     const raw = JSON.parse(body);
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return json({ error: 'invalid_request' }, 400);
     const { action, ...input } = raw;
+    if (action === 'configure_source' && deps.configureSource) {
+      const parsed = settingSchema.safeParse(input);
+      if (!parsed.success) return json({error:'invalid_request'},400);
+      const setting=await deps.configureSource(actor,parsed.data);
+      return setting ? json({setting}) : json({error:'setting_changed'},409);
+    }
     if (action === 'reveal') {
       const parsed = assistantReviewScope.safeParse(input);
       if (!parsed.success) return json({ error: 'invalid_request' }, 400);

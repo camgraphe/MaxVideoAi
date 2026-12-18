@@ -161,6 +161,9 @@ importers:
       gray-matter:
         specifier: ^4.0.3
         version: 4.0.3
+      htmlparser2:
+        specifier: 8.0.2
+        version: 8.0.2
       isbot:
         specifier: ^5.1.32
         version: 5.1.32
