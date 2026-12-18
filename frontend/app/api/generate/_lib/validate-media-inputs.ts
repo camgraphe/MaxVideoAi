@@ -2,7 +2,7 @@ import type { Mode } from '../../../../fixtures/engineCaps';
 import type { EngineInputSchema } from '@/types/engines';
 import { generationIssues } from '@/lib/generation-issue-guidance';
 import { hasOnlyH3MaxStartOrEndFrames } from '@/lib/h3-reference-controls';
-import { VIDEO_MEDIA_FIELD_CANDIDATES } from '@/lib/video-input-schema';
+import { hasDuplicateFrameUrls, VIDEO_MEDIA_FIELD_CANDIDATES } from '@/lib/video-input-schema';
 import {
   evaluateReferenceBudget,
   resolveEngineReferenceBudget,
@@ -505,7 +505,7 @@ export function validateModeMediaInputs(params: {
         },
       };
     }
-    if (firstFrame === lastFrame) {
+    if (hasDuplicateFrameUrls(firstFrame, lastFrame)) {
       return {
         ok: false,
         error: {

@@ -159,6 +159,9 @@ function projectReferences(
   return Object.freeze(fields.flatMap(({ field, required }) => {
     if (!isReferenceField(field) || !applicableToMode(field, mode, engine.id)) return [];
     const roles = canonicalRolesForReferenceField(field.id, mode);
+    const description = mode === 'fl2v' && roles.includes('last_frame')
+      ? [field.description, 'Use a different image from first_frame.'].filter(Boolean).join(' ')
+      : field.description;
     const assetRequiredWhen = conditionalOwnedReferenceAsset(roles, mode, engine.id);
     const durationSec = projectReferenceDuration(engine, field, mode);
     const mediaConstraint = resolveEngineMediaFieldConstraint({ engine, field });
@@ -172,7 +175,7 @@ function projectReferences(
     const minImageSidePx = field.type === 'image' ? engine.inputSchema?.constraints?.minImageSidePx : undefined;
     return [Object.freeze({
       type: field.type,
-      ...(field.description ? {description: field.description} : {}),
+      ...(description ? { description } : {}),
       roles: Object.freeze([...roles]),
       assetRequired: (field.type === 'image' && isWan3EngineId(engine.id))
         || requiresOwnedReferenceAsset(roles, mode, engine.id, engine) || durationSec !== null || Boolean(field.imageAspectRatio),

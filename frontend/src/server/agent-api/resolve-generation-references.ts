@@ -1,5 +1,6 @@
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { isHappyWanEngineId } from '@/lib/happywan';
+import { hasDuplicateFrameUrls } from '@/lib/video-input-schema';
 import {validateKlingV4OwnedMedia,type KlingV4OwnedMediaDependencies} from '@/app/api/generate/_lib/kling-v4-owned-media';
 import { qualifyFluxLtxSourceReference } from './flux-ltx-source-reference';
 import { inspectOwnedFluxLtxSource } from '@/server/video-excerpts/flux-ltx-source';
@@ -14,6 +15,7 @@ import {
 } from './reference-assets';
 import type { ResolvedReference } from './reference-types';
 import { verifyHappyWanReferenceFacts, type HappyWanMediaInspection } from './happywan-reference-facts';
+import { normalizeControlledHttpsReferenceUrl } from './controlled-reference-url';
 import { AgentApiError } from './errors';
 import { isAllowedAssetHost } from '@/server/storage';
 
@@ -28,6 +30,37 @@ export function assertGenerationReferenceUrls(request: CanonicalGenerationReques
         { type: 'import_reference_files' },
       );
     }
+  }
+}
+
+// Match the fl2v submission rule only after ownership and reference validation.
+// Optional end frames on i2v have a separate contract and may intentionally loop.
+export function assertDistinctGenerationFrames(
+  request: CanonicalGenerationRequest,
+  resolved: readonly ResolvedReference[],
+): void {
+  if (request.mode !== 'fl2v') return;
+  const first = request.references.find(ref => ref.role === 'first_frame');
+  const last = request.references.find(ref => ref.role === 'last_frame');
+  if (!first || !last) return;
+
+  const frameUrl = (ref: CanonicalGenerationRequest['references'][number]) => {
+    if (ref.kind === 'https') return ref.url;
+    const asset = resolved.find(item =>
+      item.assetId === ref.assetId && item.role === ref.role && item.slot === ref.slot);
+    if (!asset) return undefined;
+    try {
+      return normalizeControlledHttpsReferenceUrl(asset.storageUrl);
+    } catch {
+      throw new AgentApiError('REFERENCE_INVALID', 'Import the original frame again before requesting a new quote.');
+    }
+  };
+
+  const sameAsset = first.kind === 'asset' && last.kind === 'asset' && first.assetId === last.assetId;
+  if (sameAsset || hasDuplicateFrameUrls(frameUrl(first), frameUrl(last))) {
+    throw new AgentApiError('REFERENCE_INVALID',
+      'Choose a different image for the last frame (last_frame), then request a new quote.',
+      false, { type: 'revise_request', field: 'references' });
   }
 }
 
