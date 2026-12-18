@@ -10,13 +10,17 @@ import {isHappyWanEngineId} from '../../frontend/lib/happywan';
 
 export const workflowActor={authMethod:'studio-session' as const,userId:'10000000-0000-4000-8000-000000000200',projectId:'workflow-project',clientId:null};
 export const workflowAssetIds={image:'ma_'+'1'.repeat(32),video:'ma_'+'2'.repeat(32),audio:'ma_'+'3'.repeat(32)};
+export const workflowLastFrameId='ma_'+'5'.repeat(32);
 export const workflowLumaVideoId='ma_'+'4'.repeat(32);
-export const workflowInput={requestId:'123e4567-e89b-42d3-a456-426614174000',message:'Use these exact owned media.',references:[workflowAssetIds.image],attachments:[{type:'asset' as const,kind:'video' as const,assetId:workflowLumaVideoId},{type:'asset' as const,kind:'video' as const,assetId:workflowAssetIds.video},{type:'asset' as const,kind:'audio' as const,assetId:workflowAssetIds.audio}]};
+export const workflowInput={requestId:'123e4567-e89b-42d3-a456-426614174000',message:'Use these exact owned media.',references:[workflowAssetIds.image,workflowLastFrameId],attachments:[{type:'asset' as const,kind:'video' as const,assetId:workflowLumaVideoId},{type:'asset' as const,kind:'video' as const,assetId:workflowAssetIds.video},{type:'asset' as const,kind:'audio' as const,assetId:workflowAssetIds.audio}]};
 export async function workflowCatalog(){const entries=listFalEngines();return(await listPublicAgentGenerationEngines({listEngines:async()=>entries.map(e=>e.engine),surfaceByEngineId:id=>entries.find(e=>e.id===id)?.category==='image'?'image':'video',isEngineExecutable:()=>true,isModeExecutable:()=>true})).filter(e=>e.surface==='video');}
 export function workflowReference(kind:ResolvedReference['mediaKind'],role:ResolvedReference['role'],slot?:number,engineId?:string):ResolvedReference {
   const lumaVideo=kind==='video'&&engineId==='luma-ray-3-2';
+  const closingImage=kind==='image'&&role==='last_frame';
+  const assetId=closingImage?workflowLastFrameId:lumaVideo?workflowLumaVideoId:workflowAssetIds[kind];
   const extension=kind==='image'?'png':kind==='video'?'mp4':'wav';
-  return {assetId:lumaVideo?workflowLumaVideoId:workflowAssetIds[kind],role,mediaKind:kind,...(slot===undefined?{}:{slot}),storageUrl:`https://cdn.maxvideoai.com/${lumaVideo?'luma-workflow':'workflow'}.${extension}`,mimeType:kind==='image'?'image/png':kind==='video'?'video/mp4':'audio/wav',width:kind==='audio'?null:1920,height:kind==='audio'?null:1080,durationSec:kind==='image'?null:lumaVideo?5:6,sizeBytes:4096,originalName:`${lumaVideo?'luma-workflow':'workflow'}.${extension}`,
+  const originalName=`${closingImage?'workflow-end':lumaVideo?'luma-workflow':'workflow'}.${extension}`;
+  return {assetId,role,mediaKind:kind,...(slot===undefined?{}:{slot}),storageUrl:`https://cdn.maxvideoai.com/${originalName}`,mimeType:kind==='image'?'image/png':kind==='video'?'video/mp4':'audio/wav',width:kind==='audio'?null:1920,height:kind==='audio'?null:1080,durationSec:kind==='image'?null:lumaVideo?5:6,sizeBytes:4096,originalName,
     ...(isHappyWanEngineId(engineId)&&kind==='video'?{fps:24}:{})};
 }
 export const workflowHappyWanMedia={video:async()=>({width:1920,height:1080,durationSec:6,fps:24})};
@@ -35,7 +39,7 @@ export function workflowAction(candidate:AgentPublicGenerationEngine,mode:Canoni
   if(details.aspectRatios.length&&!sourceOperation)settings.push({name:'aspectRatio',value:details.aspectRatios.includes('16:9')?'16:9':details.aspectRatios[0]});
   if(operation==='h3-recast')pairs.push(['image','reference']);
   if(sourceOperation)for(let i=settings.length-1;i>=0;i--)if(['durationSec','durationOption','fps','audio','aspectRatio'].includes(settings[i].name))settings.splice(i,1);
-  return {operation,action:'video.prepare',reply:'Review this exact media quote.',prompt:operation==='flux-draft-enhance'||operation==='ltx23-reframe'?'':'Continue the cinematic action with restrained motion.',aspectRatio:'16:9',source:null,modelId:candidate.engine.id,mode:mode as never,settings,outputCount:1,references:pairs.map(([kind,role])=>({ref:{type:'asset',assetId:kind==='video'&&candidate.engine.id==='luma-ray-3-2'?workflowLumaVideoId:workflowAssetIds[kind],kind},role,slot:null}))};
+  return {operation,action:'video.prepare',reply:'Review this exact media quote.',prompt:operation==='flux-draft-enhance'||operation==='ltx23-reframe'?'':'Continue the cinematic action with restrained motion.',aspectRatio:'16:9',source:null,modelId:candidate.engine.id,mode:mode as never,settings,outputCount:1,references:pairs.map(([kind,role])=>({ref:{type:'asset',assetId:workflowReference(kind,role,undefined,candidate.engine.id).assetId,kind},role,slot:null}))};
 }
 export function workflowResolved(request:CanonicalGenerationRequest,action:Extract<StudioMediaIntent,{action:'video.prepare'}>):ResolvedReference[]{return request.references.map(reference=>{
   const selection=action.references!.find(r=>r.ref.type==='asset'&&reference.kind==='asset'&&r.ref.assetId===reference.assetId&&r.role===reference.role)!;
