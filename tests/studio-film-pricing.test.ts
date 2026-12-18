@@ -3,6 +3,7 @@ import test from 'node:test';
 import {getFalEngineById} from '../frontend/src/config/falEngines';
 import {createStudioVideoGenerationService} from '../frontend/src/server/studio/image-generation-service';
 import {compareGenerationPrices} from '../frontend/src/server/agent-api/generation-price-comparison';
+import {studioExplicitFilmDuration} from '../frontend/src/server/studio/conversation-intent';
 import {priceStudioFilm} from '../frontend/src/server/studio/conversation-film-pricing';
 import {studioFilmComparisonReply} from '../frontend/src/server/studio/conversation-film-reply';
 import {AgentApiError} from '../frontend/src/server/agent-api/errors';
@@ -141,4 +142,29 @@ test('a budget or lowest-model request can select the fourth model by its finish
     assert.equal(result.filmPlans?.[0].price.amountCents,108);
   }
   assert.equal((await priceStudioFilm(film,15,reader)).filmPlans?.[0].clip.modelId,'A');
+});
+
+test('a 3:30 estimate totals 210 seconds and prices each real output including the short tail, with no wallet or quote',async()=>{
+  const seconds=studioExplicitFilmDuration('Combien ça me coûterait de faire une vidéo de trois minutes et demie ?');
+  assert.equal(seconds,210);
+  const data=await priceStudioFilm(input,seconds,service());
+  assert.equal(data.quoteRequired,true);
+  const plans=data.filmPlans!;
+  const long=plans.find(plan=>plan.clip.outputDurationSec===20);
+  assert.ok(long);
+  assert.equal(long.fullClipCount,10);
+  assert.equal(long.tailUsedSec,10);
+  assert.equal(long.tail?.outputDurationSec,10);
+  for(const plan of plans){
+    const duration=plan.fullClipCount*plan.clip.outputDurationSec!+plan.tailUsedSec;
+    assert.equal(duration,210);
+    assert.equal(plan.totalDurationSec,210);
+    assert.equal(plan.generatedDurationSec,210);
+    // This test double charges a fixed 3 cents per output plus 7 cents per second.
+    const expected=210*7+3*(plan.fullClipCount+(plan.tail?1:0));
+    assert.equal(plan.price.amountCents,expected);
+    assert.equal(plan.clip.quoteRequired,true);
+  }
+  const reply=studioFilmComparisonReply(data,'fr').reply;
+  assert.match(reply,/210 secondes/);
 });

@@ -22,11 +22,14 @@ const tail = /^\s*(?:(?:et|and|y)\s+)?(\d+)(?:\s*(?:secondes?|seconds?|segundos?
 
 export function exactFilmSeconds(message: string): number | null {
   const text = message.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('’',"'")
+    .replace(/\b(minutes?|mins?|mn|minutos?)\s*(?:1\/2\b|½)/g,'$1 30 s')
+    .replace(/\b(\w+)\s+(?:and a half|1\/2|½)\s+(minutes?|mins?)\b/g,'$1 $2 30 s')
     .replace(/\b(minutes?|mins?|minutos?)\s+(?:et demie?|and a half|y medi[ao])\b/g,'$1 30 s')
     .replace(/\b(?:vingt|trente|quarante|cinquante)[ -](?:et[ -])?(?:un|deux|trois|quatre|cinq|six|sept|huit|neuf)\b/g,
       phrase => {const words=phrase.split(/[ -]/);return String(Number(counts.get(words[0]))+Number(counts.get(words.at(-1)!)));})
     .replace(/\bdix[- ](?:sept|huit|neuf)\b|\b[a-z]+\b/g, word => counts.get(word.replace(' ','-')) ?? word)
     .replace(/\b(?:9:16|16:9|21:9|4:3|3:4|1:1)\b/g,' ');
+  if (/\b(?:minutes?|mins?|mn|minutos?)\s*\d+\s*\//.test(text)) return null;
   if (numberPair.test(text) || looseChoice.test(text) || approximate.test(text) || /\b\d+\s*(?:heures?|hours?|horas?|h)\b/.test(text)) return null;
 
   let total: number | null = null;

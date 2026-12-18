@@ -26,16 +26,30 @@ export function studioGreetingReply(message:string,hasReferences:boolean):ImageD
   return {image:null,reply};
 }
 
+// A duration may belong to a future project, while the current turn asks
+// for writing or advice. Never force a comparison for those instructions.
+function discussBeforePricing(message: string): boolean {
+  const text = message.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('’',"'");
+  const noEstimate = /\b(?:sans(?: (?:faire|preparer|demander) (?:de|un))?|pas de|aucun|no|without|sin)\s+(?:devis|prix|chiffrage|(?:price )?estimate|quote|pricing|presupuesto|precio)\b/;
+  if (noEstimate.test(text) || /\b(?:ne chiffre (?:rien|pas)|do not quote|don't quote)\b/.test(text)) return true;
+  if (/\b(?:quelles?|which|what|que)\s+(?:photos?|images?|references?|referencias?|fotos?|imagenes)\b/.test(text)) return true;
+  const draft = /\b(?:storyboards?|prompts?|idees?|ideas?|decoupage|guion|planche|scenario|outline)\b/;
+  if (!draft.test(text)) return false;
+  return /\b(?:commence|commencer|d'abord|seulement|juste|uniquement|aide[- ]moi|ecris|ecrire|redige|propose|start with|first|only|just|draft|write|solo|solamente|primero|empieza|escribe)\b/.test(text);
+}
+
 /** A narrow routing hint, never a replacement for the director's reading of a creative brief. */
 export function studioExplicitFilmDuration(message:string):number|null {
+  if(discussBeforePricing(message))return null;
   if(/\b(?:export\w*|trim\w*|shorten\w*|edit\w*|synopsis|summar\w*|résum\w*|narrat\w*|script|retake|reprice|monter|assemble\w*|raccour\w*|ralent\w*|acc[eé]l[eé]r\w*|couper|recadr\w*|slow\w*|speed\w*|crop\w*|resize\w*)\b/i.test(message))return null;
-  const filmObject=/^\s*(?:(?:a|an|un|une|una|des)\s+)?(?:(?:new|nouveau|nouvelle|nuevo|nueva)\s+)?(?:\d+(?:[.,]\d+)?\s*[- ]?\s*(?:seconds?|secondes?|segundos?|secs?|s|minutes?|mins?)\s+(?:(?!\b(?:for|of|pour|para|de|my|mon|mi)\b)[\p{L}\p{N}'’"-]+\s+){0,8})?(?:film|video|vidéo|vídeo|movie|montage|montaje|película)\b(?=\s*(?:$|[.!?,—-]|\d|(?:of|about|with|for|on|using|that|inspired|showing|de|sur|avec|pour|con|sobre|para)\b))/iu;
+  const filmObject=/^\s*(?:(?:a|an|un|une|una|des)\s+)?(?:(?:new|nouveau|nouvelle|nuevo|nueva)\s+)?(?:\d+(?:[.,]\d+)?\s*[- ]?\s*(?:seconds?|secondes?|segundos?|secs?|s|minutes?|mins?)\s+(?:(?!\b(?:for|of|pour|para|de|my|mon|mi)\b)[\p{L}\p{N}'’"-]+\s+){0,8})?(?:film|video|vidéo|vídeo|movie|montage|montaje|película)\b(?=\s*(?:$|[.!?,—-]|\d|(?:of|about|with|for|on|using|that|inspired|showing|de|d['’]|sur|avec|pour|con|sobre|para|cost)\b))/iu;
   const creation=/^\s*(?:(?:please|bonjour|hello|salut|hola)[\s,!]+)?(?:(?:peux|pourrais)[ -]tu\s+(?:me\s+)?|(?:can|could|would)\s+you\s+|(?:i|we)\s+(?:want|need|would like)\s+to\s+|(?:je|nous)\s+(?:veux|voudrais|souhaite|aimerais|voulons)\s+|quiero\s+)?(?:create|make|produce|plan|propose|créer|(?:crée|réalise|fais)(?:[ -]moi)?|réaliser|faire|crear|crea|haz|proponer|planificar)\s+(.+)$/i.exec(message);
-  const budget=/\b(?:prix|price|cost|budget|co[uû]t(?:e(?:ra|rait)?|s)?|devis|precio|presupuesto)\s+(?:(?:for|of|pour|de|para)\s+)?(.+)$/i.exec(message);
+  const budget=/\b(?:prix|price|cost|budget|co[uû]t(?:e(?:ra|rait)?|s)?|devis|precio|presupuesto|cuesta|costar[ií]a)\s+(?:(?:for|of|pour|de|para|to)\s+)?(?:(?:faire|cr[ée]er|r[ée]aliser|make|create|produce|hacer|crear)\s+)?(.+)$/i.exec(message);
+  const shortBudget=/\b(?:combien\s+pour|how much(?: would| does| is)?(?: for)?)\s+(.+)$/i.exec(message);
   const wants=/^\s*(?:(?:(?:i|we)\s+|i['’]d\s+)?(?:want|need|(?:would\s+)?like)|(?:je\s+)?(?:veux|voudrais|souhaite|aimerais)|j['’]aimerais|(?:yo\s+)?(?:quiero|necesito))\s+(.+)$/i.exec(message);
   // The original bare "Create a 100-second — [subject]" brief implies a new film.
   const implicitFilm=/^\s*create\s+a\s+\d+[ -]second\s*[-—:]\s*\S/i.test(message);
-  if(!implicitFilm&&![creation?.[1],budget?.[1],wants?.[1]].some(object=>object&&filmObject.test(object)))return null;
+  if(!implicitFilm&&![creation?.[1],budget?.[1],shortBudget?.[1],wants?.[1]].some(object=>object&&filmObject.test(object)))return null;
   return exactFilmSeconds(message);
 }
 

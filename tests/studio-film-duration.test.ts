@@ -54,6 +54,8 @@ test('comparison preserves the total through the director and leaves intervals o
     ['Je veux une vidéo de 3 min 30',true,210],
     ['Combien coûterait une vidéo de deux minutes et quinze secondes ?',true,135],
     ['Fais une vidéo de 3 à 4 minutes',false,210],
+    ['Je veux une vidéo de 3 minutes, commence par un storyboard.',false,210],
+    ['Je veux une vidéo de 3 minutes. Pas de devis pour le moment.',false,210],
   ] as const) {
     const stop = new Error('Stop before pricing');
     const direct = createStudioConversationDirector({mediaEnabled:true,createResponse:async params=>{
@@ -72,4 +74,44 @@ test('comparison preserves the total through the director and leaves intervals o
         throw stop;
       }}), error=>error===stop);
   }
+});
+
+test('a brief with a duration can still be a request to talk, write or revise only',()=>{
+  for(const message of [
+    'Je veux une vidéo de trois minutes et demie mais commence juste par un storyboard écrit.',
+    'Je veux une vidéo de trois minutes, aide-moi à écrire le prompt d’abord.',
+    'Fais-moi une vidéo de 2 minutes. Pas de devis pour le moment.',
+    'Je veux une vidéo de trois minutes, propose juste une idée.',
+    'Je veux une vidéo de 3 min, sans devis.',
+    'Fais une vidéo de 3 minutes sans faire de devis pour l’instant.',
+    'I want a two-minute video. Help me write a prompt first.',
+    'Je veux une vidéo de trois minutes à partir de mon texte. Ne chiffre rien.',
+    'Je voudrais une vidéo de 4 min. Quelles photos dois-je te donner ?',
+    'I want a 3-minute video. Start with a storyboard only.',
+    'Make a 90-second video, no price estimate yet.',
+    'Quiero un video de 3 minutos. Solo el guion.',
+    'Quiero un video de dos minutos, sin presupuesto.',
+    'Donne-moi un prompt pour un film de trois minutes',
+  ])assert.equal(studioExplicitFilmDuration(message),null,message);
+});
+
+test('natural estimates and half minutes preserve the complete duration without a guessed rounding',()=>{
+  for(const [message,value] of [
+    ['Combien ça me coûterait de faire une vidéo de trois minutes et demie ?',210],
+    ['Combien ça coûte de faire une vidéo de trois minutes ?',180],
+    ['Quel prix pour un film de trois minutes avec mon storyboard ?',180],
+    ['Quel prix pour un film de trois minutes à partir d’un storyboard écrit ?',180],
+    ['Combien pour une vidéo de trois minutes ?',180],
+    ['Fais-moi un devis pour une vidéo d’une minute et demie.',90],
+    ['How much would a 3-minute video cost?',180],
+    ['Fais une vidéo de 3 minutes 1/2',210],
+    ['Je veux un film de 2 min ½',150],
+    ['Make a video of two and a half minutes.',150],
+    ['How much would it cost to make a 3-minute video?',180],
+    ['¿Cuánto cuesta hacer un vídeo de tres minutos y medio?',210],
+    ['Fais-moi un devis pour une vidéo de 3 minutes.',180],
+    ['Je voudrais une vidéo de 3 minutes 1/3',null],
+    ['Fais une vidéo de 2 à 3 minutes et demie',null],
+    ['Combien ça coûte de modifier ma vidéo de 3 minutes ?',null],
+  ] as const)assert.equal(studioExplicitFilmDuration(message),value,message);
 });
