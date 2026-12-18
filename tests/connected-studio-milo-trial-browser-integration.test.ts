@@ -4,6 +4,7 @@ import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {expect} from '@playwright/test';
 import {startStudioConnectedBrowserFixture} from './helpers/studio-connected-browser-fixture';
+import {serveStudioPrivateMediaRequest,STUDIO_PRIVATE_MEDIA_HOST,STUDIO_PRIVATE_MEDIA_KEYS} from './helpers/studio-private-storage-fixture';
 import {startStudioTrialFixture,offlineStudioResponse,trialAuxiliary,trialImages,trialAudio,trialVoice,trialSound} from './helpers/studio-trial-fixture';
 import {answerTrialRequest} from './helpers/studio-trial-replies';
 import {finalWords,installSpeechFixture} from './helpers/browser-speech-recognition';
@@ -23,6 +24,17 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
     await installSpeechFixture(page);
     for(const [path,json] of trialAuxiliary)await page.route(runtime.browserOrigin+path,route=>route.fulfill({json}));
     for(const media of [...trialImages,...trialAudio])await page.route(media.url,route=>route.fulfill({path:'frontend/public/'+media.file}));
+    // The first private clip permits playback only. The second permits
+    // pixel access. Both still require valid, scoped media signatures.
+    await page.route(url=>url.host===STUDIO_PRIVATE_MEDIA_HOST && url.pathname==='/'+STUDIO_PRIVATE_MEDIA_KEYS.b,
+      async route=>{
+        const request=route.request();
+        const response=await serveStudioPrivateMediaRequest({
+          url:request.url(),method:request.method(),range:request.headers()['range']??null,
+        });
+        delete response.headers['access-control-allow-origin'];
+        await route.fulfill(response);
+      });
     page.on('pageerror',error=>errors.push(error.message));
     page.on('request',req=>{if(req.method()==='POST'&&req.url().includes('/api/studio/'))requests.push(new URL(req.url()).pathname);});
     const button=(name:string)=>page.getByRole('button',{name,exact:true});
@@ -574,7 +586,63 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await expect(scrub).toHaveValue('61');
       await expect(field).toHaveValue('Keep my draft when the edit changes.');
       await expect(field).toHaveAttribute('placeholder','What would you like to change in this shot?');
+      // Attaching one decoded frame on mobile must preserve the draft, shot
+      // and playhead, even if a failed import has to be retried.
+      const capture=button('Attach this frame to your next message');
+      const captured=page.getByRole('button',{name:/^Remove Image \d+$/});
+      const uploadPath=runtime.browserOrigin+'/api/uploads/image';
+      const capturedUploads:Buffer[]=[];
+      const postsBeforeCapture=requests.length;
+      await page.route(uploadPath,async route=>{
+        capturedUploads.push(route.request().postDataBuffer()??Buffer.alloc(0));
+        if(capturedUploads.length===1)return route.fulfill({status:503,json:{ok:false}});
+        await route.fulfill({json:{ok:true,asset:{assetId:'ma_'+'f'.repeat(32),url:trialImages[1].url}}});
+      });
+      const stablePreview=async()=>{
+        await expect(timeline.getByLabel('Film monitor',{exact:true})).toBeInViewport();
+        await expect(scrub).toHaveValue('61');
+        await expect(draftLink).toBeInViewport();
+        await expect(field).toHaveValue('Keep my draft when the edit changes.');
+        await expect(button('Play film')).toBeVisible();
+        await expect(capture).toBeInViewport();
+        assert.equal(requests.length,postsBeforeCapture,'a frame is only a reference until the message is sent');
+      };
+      const decoded=async (clip:'a'|'b',readable:boolean)=>{
+        const video=timeline.locator('video[src*="pattern-'+clip+'.mp4"]');
+        await expect.poll(()=>video.evaluate((node:HTMLVideoElement)=>
+          node.readyState>=2 && !node.seeking && node.paused && node.videoWidth>0 &&
+          (node.crossOrigin==='anonymous')===readable
+        ),{timeout:15000}).toBe(true);
+      };
+      await decoded('a',true);
+      await capture.click();
+      const retry=page.getByText(/^This import did not finish/);
+      await expect(retry).toBeVisible();
+      await expect(captured).toHaveCount(0);
+      await stablePreview();
+      await capture.click();
+      await expect(captured).toBeInViewport();
+      await expect(retry).toHaveCount(0);
+      await stablePreview();
+      assert.equal(capturedUploads.length,2);
+      for(const form of capturedUploads){
+        assert.match(form.toString('latin1',0,300),/filename="plan-[\d-]+\.jpg"\r\nContent-Type: image\/jpeg/i);
+        assert.ok(form.includes(Buffer.from([0xff,0xd8,0xff])),'captured JPEG bytes');
+        assert.ok(form.includes(Buffer.from([0xff,0xd9,0x0d,0x0a])),'the image ends at the multipart boundary');
+      }
+      await save('07-captured-frame');
+      await captured.click();
+      await stablePreview();
       await scrub.press('Home');
+      await decoded('b',false);
+      await capture.click();
+      await expect(page.getByText(/^This frame is unavailable/)).toBeVisible();
+      await expect(button('Reload edit')).toHaveCount(0);
+      await expect(captured).toHaveCount(0);
+      await expect(field).toHaveValue('Keep my draft when the edit changes.');
+      assert.equal(capturedUploads.length,2,'a display-only source must never be attached');
+      assert.equal(requests.length,postsBeforeCapture);
+      await page.unroute(uploadPath);
       await expect(button('Edit this shot · Shot 1')).toBeVisible();
       await expect(draftLink).toBeVisible();
       await button('Hide edit').click();

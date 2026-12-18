@@ -441,7 +441,7 @@ export function useProgramPlaybackSync({
 
       if (visibleLayer.mediaKind === 'video') {
         const video = playbackVideoRefs.current.get(visibleLayer.item.id);
-        if (!video || video.readyState < 2) {
+        if (!video || video.seeking || video.readyState < 2) {
           onSendSnapshotToCanvas(basePayload);
           return;
         }
