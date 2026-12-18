@@ -62,6 +62,11 @@ const patchedPolicies: Record<string, (version: Version) => boolean> = {
     (version.release[0] === 7 && atLeast(version, [7, 5, 11])) ||
     (version.release[0] === 6 && atLeast(version, [6, 2, 4])) ||
     (version.release[0] === 5 && atLeast(version, [5, 2, 5])),
+  // GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f.
+  'cross-spawn': (version) =>
+    (version.release[0] === 6 && atLeast(version, [6, 0, 8])) || atLeast(version, [7, 1, 1]),
+  // GHSA-jqcg-44mw-7w3h, including the copy pulled in by Express.
+  'proxy-addr': (version) => atLeast(version, [2, 0, 8]),
   tmp: (version) => atLeast(version, [0, 2, 7]),
   nodemailer: (version) => atLeast(version, [9, 0, 1]),
 };
@@ -103,6 +108,20 @@ test('lockfile keeps every audited dependency outside known vulnerable ranges', 
       );
     }
   }
+});
+
+test('SDK dependencies require patched stable releases on each supported line', () => {
+  const spawn = patchedPolicies['cross-spawn'];
+  for (const version of ['6.0.7', '6.0.8-beta.1', '7.0.6', '7.1.0', '7.1.1-rc.1']) {
+    assert.equal(spawn(parseVersion(version)), false, version);
+  }
+  for (const version of ['6.0.8', '7.1.1', '7.1.2']) {
+    assert.equal(spawn(parseVersion(version)), true, version);
+  }
+  const proxy = patchedPolicies['proxy-addr'];
+  assert.equal(proxy(parseVersion('2.0.7')), false);
+  assert.equal(proxy(parseVersion('2.0.8-rc.1')), false);
+  assert.equal(proxy(parseVersion('2.0.8')), true);
 });
 
 test('ws policy accepts every patched release branch from the advisory', () => {
