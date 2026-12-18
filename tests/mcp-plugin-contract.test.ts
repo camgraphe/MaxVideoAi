@@ -215,6 +215,7 @@ test('human manifests and MCP discovery metadata expose one canonical public ide
       id: '1349419332',
     },
     websiteUrl: homepageUrl,
+    icons: [{ src: 'https://maxvideoai.com/apple-touch-icon.png', mimeType: 'image/png', sizes: ['180x180'] }],
   });
   assert.ok(String(server.description).length <= 100);
   assert.doesNotMatch(String(server.description), /ChatGPT|Claude|Codex/i);

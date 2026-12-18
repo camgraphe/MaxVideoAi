@@ -10,7 +10,20 @@ repository settings, adding a secret, pushing a tag, or publishing a release.
 Obtain the owner approval required by the GitHub commercial-presence plan before
 each external mutation.
 
-## Latest verified release — 2026-10-18 UTC
+## Latest verified release — 2026-12-07 UTC
+
+Protected run [47891932383](https://github.com/camgraphe/MaxVideoAi/actions/runs/47891932383)
+published [v0.3.9](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.9)
+from source `18f9e31bc3d81f717c7b4ef330dde6e1fd946117` to public commit
+`2ce0c7b4adf89201a20ed3a7429c6b25d5ca34a0`. On 18 December the public
+tag, ZIP, marketplace installation, website and registry identified 0.3.9.
+The README and Codex instructions inside that release still pointed to 0.3.8.
+Keep published tags immutable. From 0.3.10, verify that the generated guides
+pin their own tag before approving the mirror diff. Update site and source
+installation links only after reading back the release and its checksums.
+See the [distribution record](../../plugins/maxvideoai/docs/distribution.md).
+
+## Historical release — 2026-10-18 UTC
 
 Protected run [39171513467](https://github.com/camgraphe/MaxVideoAi/actions/runs/39171513467)
 published [v0.3.8](https://github.com/camgraphe/maxvideoai-plugin/releases/tag/v0.3.8)
