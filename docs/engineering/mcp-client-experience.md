@@ -10,8 +10,9 @@ items before tool schema validation. We set 32,768 for both profiles to
 leave room for subtitle word IDs and large project estimates. A four-proposal
 budget with fourteen lines per proposal and seventy reference roles per
 line must reach the estimator. An oversized argument within the byte cap
-must stop earlier and count as `PARAMETER_INVALID`. Keep raw arguments and
-validation details out of the audit.
+must stop earlier and count as `PARAMETER_INVALID`. Skip detailed schema
+diagnostics on this path so the audit never revalidates the rejected payload.
+Keep raw arguments and validation details out of the audit.
 
 An in-memory comparison of SDK 1.29.0 and 1.32.3 with every capability on
 produced identical serialized tool lists and instructions for each profile.

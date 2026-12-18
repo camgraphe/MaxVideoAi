@@ -713,9 +713,14 @@ test('JSON-only POST negotiation remains rejected by the Streamable HTTP transpo
 test('SDK input limits keep the full project budget shape usable and report oversized arguments as input errors', async () => {
   const events: McpAuditEvent[] = [];
   let estimates = 0;
+  const diagnostics: boolean[] = [];
   const local = deps({
     runtimeCapabilities: { paidGeneration: false, referenceUploads: false, audioGeneration: false },
-    async recordEvent(event) { events.push(event); return true; },
+    async recordEvent(event, afterInsert) {
+      events.push(event);
+      diagnostics.push(Boolean(afterInsert));
+      return true;
+    },
   });
   local.services = {
     ...createDefaultMaxVideoAiMcpServices(local.config, { clientIp: null, userAgent: null }, local.runtimeCapabilities!),
@@ -726,9 +731,9 @@ test('SDK input limits keep the full project budget shape usable and report over
       throw new AgentApiError('REFERENCE_REQUIRED', 'Budget fixture reached the estimator.');
     },
   };
-  const call = (args: object) => protocolRequest({
+  const call = (args: object, name = 'calculate_project_budget') => protocolRequest({
     jsonrpc: '2.0', id: 21, method: 'tools/call',
-    params: { name: 'calculate_project_budget', arguments: args },
+    params: { name, arguments: args },
   });
   const line = {
     purpose: 'Talking portrait', engineId: 'happywan', mode: 'ref2v', clipCount: 1, attemptsPerClip: 1,
@@ -746,7 +751,13 @@ test('SDK input limits keep the full project budget shape usable and report over
   assert.equal(refused.result.isError, true);
   assert.match(refused.result.content[0].text, /maximum of 32768 elements/);
   assert.equal(estimates, 1);
-  assert.deepEqual(events.map(event => event.errorCode), ['REFERENCE_REQUIRED', 'PARAMETER_INVALID']);
+  const comparison = await readProtocolPayload(await handleMcpHttpRequest(
+    call({ extra: Array(32_768).fill(0) }, 'compare_generation_prices'), local,
+  ));
+  assert.equal(comparison.result.isError, true);
+  assert.match(comparison.result.content[0].text, /maximum of 32768 elements/);
+  assert.deepEqual(events.map(event => event.errorCode), ['REFERENCE_REQUIRED', 'PARAMETER_INVALID', 'PARAMETER_INVALID']);
+  assert.deepEqual(diagnostics, [true, false, false], 'Only normal failures should schedule schema diagnostics.');
   assert.doesNotMatch(JSON.stringify({ refused, events }), /DO_NOT_ECHO/);
 });
 
