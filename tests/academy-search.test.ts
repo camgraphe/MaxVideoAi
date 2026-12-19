@@ -45,7 +45,7 @@ for (const locale of locales) {
     const { search, cards } = directory(locale);
     assert.deepEqual(search('').lessons, cards);
     assert.deepEqual(search('#07').lessons.map(item => item.id), ['07']);
-    assert.ok(search('Seedance 2,5 Flash').lessons.some(item => item.id === '10'));
+    assert.ok(search('Seedance 2,6').lessons.some(item => item.id === '10'));
     assert.ok(search('Use prompt').lessons.some(item => item.id === '31'));
     assert.ok(!search('2.6').lessons.some(item => item.id === '26'));
     for (const unknown of ['Seedance 9.99 Flash', 'not-a-real-lesson-zz', 'MaxVideoAI xylophone', 'refund invoice VAT',
@@ -75,4 +75,30 @@ test('descriptive searches can suggest a few relevant lessons, including the exa
     assert.ok(result.lessons.length <= 4 && result.lessons.some(item => item.id === id), query);
   }
   assert.equal(directory('fr').search('garder le meme personnage').question?.ids.join(), '23,24,34');
+});
+
+test('common workflow names lead to the closest task across all languages', () => {
+  for (const locale of locales) {
+    for (const [query, expected] of [['image to video', '12'], ['image to video AI', '12'],
+      ['video to video', '17'], ['ai video extender', '16']]) {
+      const { search, cards } = directory(locale);
+      assert.equal(search(query).lessons[0]?.id, expected, locale + ' ' + query);
+      assert.deepEqual(search('').lessons, cards);
+    }
+  }
+  assert.equal(directory('fr').search('transformer votre video').lessons[0]?.id, '17');
+  assert.equal(directory('fr').search('transformer une image en video').lessons[0]?.id, '12');
+});
+
+test('the short heading and conversational terms resolve to the task, with number constraints intact', () => {
+  for (const locale of locales) {
+    const { search, cards } = directory(locale);
+    for (const card of cards) {
+      assert.ok(search(card.shortTitle).lessons.some(item => item.id === card.id), card.shortTitle);
+    }
+  }
+  assert.equal(directory('fr').search('Combien de plans pour 3 minutes ?').lessons[0]?.id, '48');
+  assert.equal(directory('fr').search('Combien de plans pour 37 minutes ?').question, undefined);
+  assert.equal(directory('es').search('¿Necesito un prompt para Milo?').lessons[0]?.id, '32');
+  assert.equal(directory('en').search('How do I edit an existing video?').lessons[0]?.id, '17');
 });

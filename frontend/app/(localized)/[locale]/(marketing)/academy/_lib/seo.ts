@@ -1,9 +1,15 @@
 import type { AppLocale } from '@/i18n/locales';
-import { academyPath, academyReviewed, lessonPoster, type AcademyLesson } from '@/lib/academy/catalog';
+import { academyLessons, academyPath, academyReviewed, lessonPoster, type AcademyLesson } from '@/lib/academy/catalog';
 import { getLocalizedUrl, SITE_BASE_URL } from '@/lib/metadataUrls';
 import { buildSeoMetadata } from '@/lib/seo/metadata';
 import { buildSiteOrganizationReference } from '@/lib/seo/site-organization-schema';
 import { academyCopy } from '@/lib/academy/copy';
+import { academyQuestions } from '@/lib/academy/questions';
+import { lessonReading } from '@/lib/academy/reading';
+import { screenPath, type ScreenIndex } from '@/lib/academy/screens';
+import screens from '@/content/academy/screens.json';
+import { chapterLink } from './time-link';
+import { readerCopy } from './reader-copy';
 import type { LessonVideo } from './media';
 
 const name = 'MaxVideoAI Academy';
@@ -12,7 +18,7 @@ const publisher = buildSiteOrganizationReference();
 export function academyMetadata(locale: AppLocale, featured: AcademyLesson, detail = false) {
   const copy = academyCopy[locale];
   const description = featured.summary.length > 160
-    ? featured.summary.match(/^.{60,159}[.!?](?= |$)/u)?.[0] ?? featured.summary
+    ? featured.summary.match(/^.{25,159}[.!?](?= |$)/u)?.[0] ?? featured.title
     : featured.summary;
   return buildSeoMetadata({
     locale,
@@ -41,14 +47,18 @@ function trail(locale: AppLocale, lesson?: AcademyLesson) {
 }
 
 export function directorySchemas(locale: AppLocale, lessons: AcademyLesson[]) {
+  const url = getLocalizedUrl(locale, academyPath());
   return [trail(locale), {
     '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
+    '@type': 'CollectionPage', '@id': url,
     name,
     description: academyCopy[locale].intro,
     inLanguage: locale,
-    url: getLocalizedUrl(locale, academyPath()),
-    publisher,
+    url, publisher,
+    hasPart: academyQuestions(locale, lessons).map(item => ({
+      '@type': 'WebPageElement', '@id': url + '#' + item.anchor,
+      url: url + '#' + item.anchor, name: item.question, text: item.answer,
+    })),
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: lessons.length,
@@ -62,9 +72,38 @@ export function directorySchemas(locale: AppLocale, lessons: AcademyLesson[]) {
   }];
 }
 
+function keyMoments(locale: AppLocale, lesson: AcademyLesson, url: string, video: LessonVideo) {
+  if (video.duration < 30 || video.chapters.length !== lesson.steps.length + 2) return [];
+  const labels = [lesson.title, ...lesson.steps.map(step => step.title), readerCopy[locale].result];
+  return video.chapters.flatMap((time, index) => {
+    const startOffset = Math.floor(time);
+    const endOffset = Math.floor(video.chapters[index + 1] ?? video.duration);
+    return endOffset > startOffset ? [{
+      '@type': 'Clip', name: labels[index], startOffset, endOffset, url: url + chapterLink(time),
+    }] : [];
+  });
+}
+
 export function lessonSchemas(locale: AppLocale, lesson: AcademyLesson, video: LessonVideo | null) {
   const url = getLocalizedUrl(locale, academyPath(lesson));
   const image = `${SITE_BASE_URL}${lessonPoster(lesson.id)}`;
+  const directory = getLocalizedUrl(locale, academyPath());
+  const available = academyLessons(locale);
+  const related = lesson.related.flatMap(id => {
+    const item = available.find(candidate => candidate.id === id);
+    return item ? [getLocalizedUrl(locale, academyPath(item))] : [];
+  });
+  const relatedLink = [...related, ...lessonReading(locale, lesson).map(item => SITE_BASE_URL + item.href)];
+  const steps = lesson.steps.map((step, index) => {
+    const part = url + '#step-' + (index + 1);
+    const screen = (screens as ScreenIndex)[lesson.id]?.[index];
+    return {
+      '@type': 'WebPageElement', '@id': part, url: part,
+      name: step.title, position: index + 1, inLanguage: locale,
+      text: [step.body, ...(step.choices ?? []).flat(), step.sample, step.more].filter(Boolean).join('\n'),
+      ...(screen ? { image: SITE_BASE_URL + screenPath(lesson.id, index + 1) } : {}),
+    };
+  });
   // A review date says nothing about the public upload. Preview media must not
   // become a VideoObject with a private player URL or an invented upload date.
   const movie = video?.uploadedAt ? {
@@ -79,14 +118,17 @@ export function lessonSchemas(locale: AppLocale, lesson: AcademyLesson, video: L
     width: video.width, height: video.height,
     uploadDate: video.uploadedAt,
     transcript: video.transcripts.en.join(' '),
+    hasPart: keyMoments(locale, lesson, url, video),
     publisher,
   } : null;
   return [trail(locale, lesson), {
     '@context': 'https://schema.org',
-    '@type': 'TechArticle',
+    '@type': 'TechArticle', '@id': url + '#article',
     headline: lesson.title, description: lesson.summary, inLanguage: locale, image,
-    url, mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-    isPartOf: { '@type': 'CollectionPage', name, '@id': getLocalizedUrl(locale, academyPath()) },
+    url, articleSection: academyCopy[locale].groups[lesson.group],
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url, url, inLanguage: locale, relatedLink },
+    isPartOf: { '@type': 'CollectionPage', name, '@id': directory, url: directory },
+    hasPart: steps,
     author: publisher, publisher,
     dateModified: academyReviewed,
     ...(movie ? { video: movie } : {}),

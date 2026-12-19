@@ -1,3 +1,4 @@
+import { AcademyGuides } from '@/components/marketing/AcademyGuides';
 import { CompareInteractionTracking } from './CompareInteractionTracking.client';
 import { buildComparisonExport, publicComparisonUrl } from '../_lib/compare-export';
 import { formatEngineName } from '../_lib/compare-page-engine-formatting';
@@ -199,6 +200,7 @@ export function CompareDetailContent({
               specRows={specRows}
             />
           </section>
+          <AcademyGuides source="comparison" locale={activeLocale} />
           <CompareRelatedSection compareCopy={compareCopy} locale={activeLocale} relatedLinks={relatedLinks} />
           <CompareFaqSection
             {...pair}

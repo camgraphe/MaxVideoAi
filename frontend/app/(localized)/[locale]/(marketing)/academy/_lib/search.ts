@@ -10,15 +10,27 @@ export function searchLessons(lessons: LessonCard[], query: string, group: strin
   const number = /^\d{2}$/.test(normalized) && lessons.some(lesson => lesson.id === normalized);
   const tokens = normalized.split(' ').filter(Boolean);
   const wholeWords = tokens.length > 1 && tokens.some(word => word.length <= 3);
-  return lessons.filter(lesson => {
+  const matches = lessons.filter(lesson => {
     if (group && group !== lesson.group) return false;
     if (number) return lesson.id === normalized;
     if (!tokens.length) return true;
-    const haystack = normalizeSearch([lesson.id, groups[lesson.group], lesson.title, lesson.keywords, lesson.slug].join(' '));
+    const haystack = normalizeSearch([lesson.id, groups[lesson.group], lesson.shortTitle, lesson.title, lesson.keywords, ...lesson.aliases, lesson.slug].join(' '));
     // Match “sin” in “sin sonido” as its own word, never as the start of “sincronizar”.
     const words = wholeWords ? haystack.split(' ') : [];
     return tokens.every(token => wholeWords && token.length <= 3 ? words.includes(token) : haystack.includes(token));
   });
+  // An exact task or alias takes precedence over words scattered across several controls.
+  // Keep the editorial order when the user is browsing a topic.
+  if (!normalized || matches.length < 2) return matches;
+  const rank = (card: LessonCard) => {
+    const title = normalizeSearch(card.shortTitle);
+    const aliases = card.aliases.map(normalizeSearch);
+    if (title === normalized || aliases.includes(normalized)) return 3;
+    if (title.includes(normalized) || normalizeSearch(card.title).includes(normalized)) return 2;
+    return aliases.some(alias => alias.includes(normalized)) ? 1 : 0;
+  };
+  return matches.map(card => ({ card, score: rank(card) }))
+    .sort((a, b) => b.score - a.score).map(row => row.card);
 }
 
 /** One localized, publishable answer. Only IDs are needed to reuse the existing cards. */
@@ -36,7 +48,10 @@ const filler = new Set((
 ).split(' '));
 
 function terms(input: string) {
-  return [...new Set(normalizeSearch(input).split(' ').filter(word => word.length > 1 && !filler.has(word)))];
+  const words = normalizeSearch(input)
+    .replace(/\b(three|trois|tres) (?=min(?:ute|uto)?s?\b)/g, '3 ')
+    .split(' ');
+  return [...new Set(words.filter(word => (word.length > 1 || /\d/.test(word)) && !filler.has(word)))];
 }
 
 function matchQuestion(questions: DirectoryQuestion[], input: string) {
@@ -57,8 +72,8 @@ function suggest(cards: LessonCard[], input: string, groups: Groups) {
   if (tokens.length < 2 || tokens.length > 32) return [];
   const indexed = cards.map(card => ({
     card,
-    title: new Set(terms(card.title)),
-    words: new Set(terms([card.title, card.keywords, groups[card.group], card.slug].join(' '))),
+    title: new Set(terms(card.title + ' ' + card.shortTitle)),
+    words: new Set(terms([card.title, card.shortTitle, card.keywords, ...card.aliases, groups[card.group], card.slug].join(' '))),
   }));
   const weights = tokens.map(token => {
     const n = indexed.filter(row => row.words.has(token)).length;

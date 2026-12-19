@@ -35,6 +35,14 @@ export function AcademyIndex({ locale, lessons, featuredId, questionsLabel, ques
       const current = window.location.hash.slice(1);
       // Jump within the current results. Resetting the filter here inserts cards
       // above the fragment after the browser has already scrolled to it.
+      if (current.startsWith('answer-')) {
+        const answer = document.getElementById(current);
+        if (answer?.matches('#questions details')) {
+          answer.setAttribute('open', '');
+          answer.scrollIntoView({ block: 'start' });
+          return;
+        }
+      }
       if (current === 'questions') {
         // A reload can restore the old scroll offset from a much shorter list.
         document.getElementById(current)?.scrollIntoView({ block: 'start' });

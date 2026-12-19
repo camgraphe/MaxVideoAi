@@ -6,6 +6,7 @@ import { lessonVideo } from '../_lib/media';
 import { Lesson } from '../_components/Lesson';
 import { Schemas } from '../_components/Schemas';
 import '../academy.css';
+import '../reader.css';
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 export const dynamicParams = false;
@@ -32,7 +33,7 @@ export default async function LessonPage({ params }: Props) {
   const { locale, lessons, lesson } = resolveLesson(await params);
   const video = lessonVideo(lesson.id);
   return (
-    <article className="container-page academy">
+    <article id="article" className="container-page academy reader-page">
       <Lesson key={lesson.id} locale={locale} lessons={lessons} lesson={lesson} video={video} />
       <Schemas items={lessonSchemas(locale, lesson, video)} />
     </article>

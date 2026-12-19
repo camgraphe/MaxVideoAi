@@ -27,6 +27,7 @@ test('a player requires a complete media record and an explicit, valid mode', ()
   for (const invalid of [
     undefined,
     { ...media, duration: NaN },
+    { ...media, chapters: [0, 5, 12, 21, 28, 31] },
     { ...media, chapters: [0, 5, 5, 20, 30] },
     { ...media, chapters: [1, 2, 3, 4, 5] },
     { ...media, chapters: [0, 3, 5, 8, 39] },
@@ -72,10 +73,18 @@ test('prepared clips and published screen captures carry only reviewed public fi
   }
   for (const [id, images] of Object.entries(screens as ScreenIndex)) {
     assert.match(id, /^\d{2}$/);
-    assert.equal(images.length, 3);
+    const steps = english.find(entry => entry.id === id)!.steps;
+    assert.equal(images.length, steps.length);
+    assert.equal((records as Record<string, LessonMedia>)[id].chapters.length, steps.length + 2, id);
     for (const [index, screen] of images.entries()) {
-      assert.ok(Object.keys(screen).every(field => ['source', 'label', 'width', 'height', 'focus'].includes(field)));
+      assert.ok(Object.keys(screen).every(field => ['source', 'label', 'width', 'height', 'focus', 'inline'].includes(field)));
       assert.ok(screenSources.includes(screen.source));
+      if (screen.inline) {
+        const crop = await sharp('frontend/public/academy-media/' + id + '/control-' + (index + 1) + '.webp').metadata();
+        assert.equal(crop.format, 'webp');
+        assert.ok(Math.abs(crop.width - 4 * crop.height) < 4);
+        assert.ok(!crop.exif && !crop.xmp && !crop.iptc);
+      }
       assert.doesNotMatch(screen.label ?? '', /[$€£@]|https?:|www\./i);
       assert.equal(screen.focus.length, 4);
       const [x, y, w, h] = screen.focus;

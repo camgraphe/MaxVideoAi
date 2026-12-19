@@ -7,7 +7,7 @@ import en from '@/content/academy/en.json';
 import es from '@/content/academy/es.json';
 import fr from '@/content/academy/fr.json';
 
-export const academyTopics = ['start', 'image', 'video', 'edit', 'character', 'audio', 'studio', 'connect'] as const;
+export const academyTopics = ['start', 'image', 'video', 'edit', 'character', 'audio', 'studio', 'connect', 'account'] as const;
 export type AcademyTopic = (typeof academyTopics)[number];
 
 export type AcademyLesson = {
@@ -15,11 +15,20 @@ export type AcademyLesson = {
   group: AcademyTopic;
   slug: string;
   title: string;
+  shortTitle?: string;
+  aliases?: string[];
   searchQuestion: string;
   summary: string;
   needs: string;
-  steps: Array<{ title: string; body: string }>;
+  steps: Array<{
+    title: string;
+    body: string;
+    more?: string;
+    choices?: Array<[string, string]>;
+    sample?: string;
+  }>;
   example: string;
+  exchange?: { reply: string; followup: string };
   exampleLanguage?: AppLocale;
   exampleType: 'prompt' | 'example';
   caution: string;
@@ -42,7 +51,10 @@ const available = new Set(en.filter(lesson =>
 export const academyReviewed = '2026-12-19';
 
 export function academyLessons(locale: AppLocale) {
-  return copy[locale].filter(lesson => available.has(lesson.slug)).map(lesson => {
+  // New tutorials can join an earlier topic without renumbering existing URLs or films.
+  const ordered = academyTopics.flatMap(topic => copy[locale].filter(lesson =>
+    lesson.group === topic && available.has(lesson.slug)));
+  return ordered.map(lesson => {
     const original = locale !== 'en' && originals.get(lesson.id) === lesson.example;
     return { ...lesson, exampleLanguage: original ? 'en' as const : locale };
   });
@@ -61,5 +73,5 @@ export function isAcademyWorkspaceAction(href: string) {
 }
 
 export function academyAction(locale: AppLocale, href: string) {
-  return isAcademyWorkspaceAction(href) ? href : localizePathFromEnglish(locale, href);
+  return href === '/billing' || isAcademyWorkspaceAction(href) ? href : localizePathFromEnglish(locale, href);
 }

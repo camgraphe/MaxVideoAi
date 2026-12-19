@@ -1,92 +1,110 @@
 {
   "10": [
     {
-      "source": "public UI",
-      "label": "Seedance 2.5 Flash",
+      "source": "local product demo",
+      "label": "References",
       "width": 1920,
-      "height": 1260,
+      "height": 1303,
       "focus": [
-        9.7656,
-        50.119,
-        13.3854,
-        4.2857
-      ]
+        29.8214,
+        29.0789,
+        8.4524,
+        5.7895
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Start image",
       "width": 1920,
-      "height": 1260,
+      "height": 1303,
       "focus": [
-        27.4219,
-        37.5794,
-        14.7396,
-        6.1905
-      ]
+        24.1964,
+        38.1579,
+        16.8452,
+        6.8421
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
-      "label": "6s",
+      "source": "local product demo",
+      "label": "Prompt",
       "width": 1920,
-      "height": 1260,
+      "height": 909,
       "focus": [
-        8.5938,
-        57.5,
-        4.8177,
-        5.2381
+        8.6607,
+        23.5849,
+        62.5,
+        8.3019
       ]
     }
   ],
   "11": [
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "References",
       "width": 1920,
-      "height": 1260,
+      "height": 1303,
       "focus": [
-        26.0156,
-        49.6429,
-        7.3958,
-        5.2381
-      ]
+        29.8214,
+        29.0789,
+        8.4524,
+        5.7895
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
-      "label": "Last frame",
+      "source": "local product demo",
+      "label": "Start image",
       "width": 1920,
-      "height": 1260,
+      "height": 1303,
       "focus": [
-        42.6302,
-        37.5794,
-        14.7396,
-        6.1905
-      ]
+        24.1964,
+        38.1579,
+        16.8452,
+        6.8421
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
-      "label": "3s",
+      "source": "local product demo",
+      "label": "Prompt",
       "width": 1920,
-      "height": 1260,
+      "height": 909,
       "focus": [
-        8.5938,
-        57.5,
-        4.8177,
-        5.2381
+        8.6607,
+        23.5849,
+        62.5,
+        8.3019
       ]
     }
   ],
   "12": [
     {
       "source": "public UI",
-      "label": "Standard",
+      "label": "Create",
       "width": 1920,
       "height": 1260,
       "focus": [
-        20.2865,
-        55.9524,
-        9.2188,
-        4.2857
-      ]
+        61.6667,
+        29.7619,
+        4.2448,
+        4.7619
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Model information",
+      "width": 1920,
+      "height": 1611,
+      "focus": [
+        74.1071,
+        48.0496,
+        3.9286,
+        4.6809
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -98,6 +116,19 @@
         28.0556,
         14.7396,
         6.1905
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Prompt",
+      "width": 1920,
+      "height": 909,
+      "focus": [
+        8.6607,
+        47.1698,
+        82.6786,
+        18.1132
       ]
     },
     {
@@ -110,44 +141,60 @@
         57.5,
         16.25,
         5.2381
-      ]
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Videos",
+      "width": 1920,
+      "height": 1302,
+      "focus": [
+        9.2683,
+        14.1487,
+        10.4065,
+        11.5108
+      ],
+      "inline": true
     }
   ],
   "13": [
     {
-      "source": "public UI",
+      "source": "local product demo",
+      "label": "References",
+      "width": 1920,
+      "height": 1303,
+      "focus": [
+        29.8214,
+        29.0789,
+        8.4524,
+        5.7895
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
       "label": "Videos",
       "width": 1920,
-      "height": 1260,
+      "height": 1303,
       "focus": [
-        42.6302,
-        28.0556,
-        14.7396,
-        6.1905
-      ]
+        41.5774,
+        27.6316,
+        16.8452,
+        6.8421
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
-      "label": "Images",
-      "width": 1920,
-      "height": 1260,
-      "focus": [
-        27.4219,
-        28.0556,
-        14.7396,
-        6.1905
-      ]
-    },
-    {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Prompt",
       "width": 1920,
-      "height": 1260,
+      "height": 909,
       "focus": [
-        8.6719,
-        38.2143,
-        41.4063,
-        9.5238
+        8.6607,
+        23.5849,
+        62.5,
+        8.3019
       ]
     }
   ],
@@ -174,7 +221,8 @@
         45,
         9.2188,
         5.2381
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -186,120 +234,127 @@
         57.5,
         5.1302,
         5.2381
-      ]
+      ],
+      "inline": true
     }
   ],
   "15": [
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Create",
       "width": 1920,
-      "height": 1260,
+      "height": 1303,
       "focus": [
-        61.6667,
-        29.7619,
-        4.2448,
-        4.7619
-      ]
+        74.7619,
+        7.1053,
+        4.8512,
+        5.2632
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
-      "label": "9:16",
+      "source": "local product demo",
+      "label": "Format",
       "width": 1920,
-      "height": 1260,
+      "height": 1200,
       "focus": [
-        21.0156,
-        48.3333,
-        9.2188,
-        5.2381
-      ]
+        22.7381,
+        41,
+        6.3095,
+        6.2857
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Prompt",
       "width": 1920,
-      "height": 1260,
+      "height": 1200,
       "focus": [
-        8.6719,
-        38.2143,
-        42.1875,
-        9.5238
+        8.6607,
+        17.8571,
+        62.5,
+        6.2857
       ]
     }
   ],
   "16": [
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Extend",
       "width": 1920,
-      "height": 1260,
+      "height": 857,
       "focus": [
-        70.5469,
-        29.7619,
-        4.375,
-        4.7619
-      ]
+        84.9107,
+        10.8,
+        5,
+        8
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
-      "label": "Source video",
+      "label": "Upload",
       "width": 1920,
-      "height": 909,
+      "height": 857,
       "focus": [
-        8.9286,
-        26.0377,
-        12.1429,
-        8.3019
-      ]
+        24.1964,
+        49.7333,
+        25.4464,
+        13.6
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
       "label": "Prompt",
       "width": 1920,
-      "height": 909,
+      "height": 857,
       "focus": [
         8.6607,
-        47.1698,
-        56.25,
-        14.3396
+        25,
+        61.4286,
+        8.4
       ]
     }
   ],
   "17": [
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Modify",
       "width": 1920,
-      "height": 1260,
+      "height": 857,
       "focus": [
-        66.0677,
-        29.7619,
-        4.3229,
-        4.7619
-      ]
+        79.7917,
+        10.8,
+        4.9405,
+        8
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
-      "label": "Source video",
+      "label": "Upload",
       "width": 1920,
-      "height": 909,
+      "height": 857,
       "focus": [
-        8.9286,
-        26.0377,
-        12.1429,
-        8.3019
-      ]
+        24.1964,
+        49.7333,
+        25.4464,
+        13.6
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
       "label": "Prompt",
       "width": 1920,
-      "height": 909,
+      "height": 857,
       "focus": [
         8.6607,
-        47.1698,
-        56.25,
-        14.3396
+        25,
+        61.4286,
+        8.4
       ]
     }
   ],
@@ -314,7 +369,8 @@
         29.7619,
         4.3229,
         4.7619
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -326,7 +382,8 @@
         26.0377,
         12.1429,
         8.3019
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -352,7 +409,8 @@
         26.3374,
         10.8594,
         5.6241
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -364,7 +422,8 @@
         54.6982,
         22.6563,
         4.5267
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -390,7 +449,8 @@
         19.6685,
         10.7752,
         6.0405
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -402,7 +462,8 @@
         39.116,
         22.4806,
         4.8619
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -428,7 +489,8 @@
         23.9007,
         10.1471,
         5.1064
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -440,7 +502,8 @@
         89.539,
         9.3382,
         4.6809
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -466,7 +529,8 @@
         45.9929,
         19.5588,
         7.4468
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -478,7 +542,8 @@
         65.6383,
         15.5882,
         6.0638
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -490,7 +555,8 @@
         66.8794,
         10.1716,
         4.6809
-      ]
+      ],
+      "inline": true
     }
   ],
   "23": [
@@ -504,7 +570,8 @@
         94.1497,
         8.6567,
         2.0408
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -516,7 +583,8 @@
         82.483,
         10.0746,
         1.6327
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -528,7 +596,8 @@
         92.551,
         23.4328,
         4.898
-      ]
+      ],
+      "inline": true
     }
   ],
   "24": [
@@ -542,7 +611,8 @@
         2.7027,
         8.0488,
         4.0541
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -554,7 +624,8 @@
         16.8018,
         21.1382,
         5.9459
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -580,7 +651,8 @@
         32.3759,
         10.2206,
         5.1064
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -592,19 +664,21 @@
         48.0496,
         21.4706,
         3.8298
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
-      "label": "Motion control",
+      "label": "Video inspiration",
       "width": 1920,
       "height": 1327,
       "focus": [
         3.4559,
-        48.6525,
+        38.5461,
         21.4706,
         4.6809
-      ]
+      ],
+      "inline": true
     }
   ],
   "26": [
@@ -618,7 +692,8 @@
         26.2411,
         10.3431,
         4.6809
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -630,7 +705,8 @@
         62.8369,
         10.2206,
         5.1064
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -656,7 +732,8 @@
         48.7789,
         16.4063,
         4.3564
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -668,7 +745,8 @@
         47.7888,
         16.4063,
         4.3564
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -694,7 +772,8 @@
         20.495,
         16.7188,
         18.8119
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -718,7 +797,8 @@
         47.7888,
         51.0938,
         4.3564
-      ]
+      ],
+      "inline": true
     }
   ],
   "29": [
@@ -732,7 +812,8 @@
         44.3564,
         6.0156,
         4.3564
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -756,7 +837,8 @@
         47.8218,
         25.0781,
         4.3564
-      ]
+      ],
+      "inline": true
     }
   ],
   "30": [
@@ -770,7 +852,8 @@
         20.495,
         16.7188,
         18.8119
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -808,18 +891,19 @@
         29.5238,
         5.5208,
         5.2381
-      ]
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Message Milo",
       "width": 1920,
       "height": 1260,
       "focus": [
-        9.7656,
-        41.6667,
-        36.7188,
-        7.9762
+        15.625,
+        21.8651,
+        68.75,
+        7.8175
       ]
     },
     {
@@ -832,21 +916,23 @@
         40.4762,
         6.6927,
         4.5238
-      ]
+      ],
+      "inline": true
     }
   ],
   "32": [
     {
       "source": "local product demo",
-      "label": "Develop an idea",
+      "label": "Message Milo",
       "width": 1920,
       "height": 1057,
       "focus": [
-        42.8941,
-        43.662,
-        7.3643,
-        5.0704
-      ]
+        32.7132,
+        55.0704,
+        30.2326,
+        6.338
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -855,9 +941,9 @@
       "height": 1057,
       "focus": [
         32.7132,
-        46.5258,
+        50.9859,
         30.2326,
-        15.2113
+        6.338
       ]
     },
     {
@@ -870,7 +956,8 @@
         51.0329,
         3.4109,
         6.1972
-      ]
+      ],
+      "inline": true
     }
   ],
   "33": [
@@ -884,7 +971,8 @@
         19.2857,
         35.9375,
         6.1905
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -908,21 +996,23 @@
         59.127,
         20.9896,
         6.627
-      ]
+      ],
+      "inline": true
     }
   ],
   "34": [
     {
-      "source": "public UI",
-      "label": "Add media",
+      "source": "local product demo",
+      "label": "Open library",
       "width": 1920,
-      "height": 1260,
+      "height": 1057,
       "focus": [
-        31.5625,
-        87.3413,
-        3.4375,
-        5.2381
-      ]
+        28.3721,
+        55.1174,
+        3.4109,
+        6.1972
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -931,10 +1021,11 @@
       "height": 1057,
       "focus": [
         21.4987,
-        48.9671,
+        36.5258,
         2.584,
         5.2582
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -943,48 +1034,52 @@
       "height": 1057,
       "focus": [
         32.7132,
-        46.5258,
+        50.9859,
         30.2326,
-        15.2113
-      ]
+        6.338
+      ],
+      "inline": true
     }
   ],
   "35": [
     {
       "source": "local product demo",
-      "label": "Add to timeline",
+      "label": "Message Milo",
       "width": 1920,
       "height": 1057,
       "focus": [
-        18.9147,
-        45.8685,
-        2.584,
-        5.2582
-      ]
+        3.2558,
+        47.8404,
+        35.478,
+        6.7606
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
-      "label": "Shot 2",
+      "label": "Cut the first two seconds.",
       "width": 1920,
-      "height": 1425,
+      "height": 1057,
       "focus": [
-        48.5263,
-        79.1489,
-        45.7895,
-        7.9433
-      ]
+        3.2558,
+        50.5634,
+        35.478,
+        6.7606
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
-      "label": "Start",
+      "label": "Play film",
       "width": 1920,
-      "height": 1425,
+      "height": 1057,
       "focus": [
-        2.3158,
-        89.3617,
-        5.0526,
-        4.2553
-      ]
+        47.1318,
+        66.0094,
+        2.7907,
+        5.0704
+      ],
+      "inline": true
     }
   ],
   "36": [
@@ -998,7 +1093,8 @@
         19.9206,
         12.037,
         5
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public guide",
@@ -1010,7 +1106,8 @@
         28.0952,
         26.1111,
         3.4524
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "archive",
@@ -1022,7 +1119,8 @@
         6.7416,
         23.7069,
         22.4719
-      ]
+      ],
+      "inline": true
     }
   ],
   "37": [
@@ -1036,7 +1134,8 @@
         26.1765,
         91.9444,
         28.2353
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public guide",
@@ -1048,7 +1147,8 @@
         31.9841,
         37.9365,
         5.2381
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public guide",
@@ -1074,7 +1174,8 @@
         30,
         18.5714,
         3.4524
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public guide",
@@ -1086,7 +1187,8 @@
         54.4218,
         19.1497,
         4.898
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public guide",
@@ -1098,7 +1200,8 @@
         17.8571,
         15.7143,
         3.4524
-      ]
+      ],
+      "inline": true
     }
   ],
   "39": [
@@ -1112,7 +1215,8 @@
         50.873,
         13.8889,
         5.3571
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public guide",
@@ -1124,7 +1228,8 @@
         38.2143,
         6.4286,
         2.5
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "public guide",
@@ -1136,7 +1241,8 @@
         64,
         16.9388,
         4.4444
-      ]
+      ],
+      "inline": true
     }
   ],
   "40": [
@@ -1177,79 +1283,406 @@
       ]
     }
   ],
+  "41": [
+    {
+      "source": "local product demo",
+      "label": "Current balance",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        53.0896,
+        10.373,
+        11.2245,
+        3.38
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Choose wallet credits",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        4.4218,
+        28.7879,
+        13.0952,
+        7.6923
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Continue to Stripe",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        4.3367,
+        63.5198,
+        65.6463,
+        5.5944
+      ],
+      "inline": true
+    }
+  ],
+  "42": [
+    {
+      "source": "local product demo",
+      "label": "Refresh balance",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        65.3345,
+        8.7024,
+        13.7472,
+        5.1282
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Wallet activity",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        14.7676,
+        34.6154,
+        11.0544,
+        4.4289
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Charge",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        16.0431,
+        50.5439,
+        8.2766,
+        4.7786
+      ],
+      "inline": true
+    }
+  ],
+  "43": [
+    {
+      "source": "local product demo",
+      "label": "Milo settings and credits",
+      "width": 1920,
+      "height": 1829,
+      "focus": [
+        42.673,
+        13.7624,
+        14.6855,
+        4.3564
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Included this month",
+      "width": 1920,
+      "height": 1829,
+      "focus": [
+        26.4151,
+        37.6238,
+        9.0566,
+        1.6502
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Milo pack price",
+      "width": 1920,
+      "height": 1829,
+      "focus": [
+        26.4151,
+        55.6766,
+        47.1698,
+        5.5116
+      ]
+    }
+  ],
+  "44": [
+    {
+      "source": "local product demo",
+      "label": "Receipts & invoices",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        80.102,
+        8.7024,
+        15.7313,
+        5.1282
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Documents",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        4.7619,
+        34.6154,
+        9.6655,
+        4.4289
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "View receipt",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        80.3005,
+        56.488,
+        11.1961,
+        5.1282
+      ],
+      "inline": true
+    }
+  ],
+  "45": [
+    {
+      "source": "local product demo",
+      "label": "Verifying your payment…",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        5.8673,
+        21.2121,
+        20.5782,
+        3.6131
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Check again",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        78.1463,
+        21.5618,
+        8.1066,
+        5.1282
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Documents",
+      "width": 1920,
+      "height": 1401,
+      "focus": [
+        4.7619,
+        44.8718,
+        9.6655,
+        4.4289
+      ],
+      "inline": true
+    }
+  ],
+  "46": [
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        48.0282,
+        30.2326,
+        12.2535
+      ]
+    },
+    {
+      "source": "local product demo",
+      "label": "Open library",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        28.3721,
+        51.0329,
+        3.4109,
+        6.1972
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        50.9859,
+        30.2326,
+        6.338
+      ]
+    }
+  ],
+  "47": [
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        49.4836,
+        30.2326,
+        9.2958
+      ]
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        50.9859,
+        30.2326,
+        6.338
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        49.4836,
+        30.2326,
+        9.2958
+      ],
+      "inline": true
+    }
+  ],
+  "48": [
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        49.4836,
+        30.2326,
+        9.2958
+      ]
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        50.9859,
+        30.2326,
+        6.338
+      ],
+      "inline": true
+    },
+    {
+      "source": "local product demo",
+      "label": "Message Milo",
+      "width": 1920,
+      "height": 1057,
+      "focus": [
+        32.7132,
+        49.4836,
+        30.2326,
+        9.2958
+      ],
+      "inline": true
+    }
+  ],
   "01": [
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Create",
       "width": 1920,
-      "height": 1260,
+      "height": 857,
       "focus": [
-        61.6667,
-        29.7619,
-        4.2448,
-        4.7619
-      ]
+        74.7619,
+        10.8,
+        4.8512,
+        8
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Prompt",
       "width": 1920,
-      "height": 1260,
+      "height": 857,
       "focus": [
-        8.6719,
-        38.2143,
-        36.4063,
-        9.2857
+        8.6607,
+        25,
+        61.4286,
+        8.4
       ]
     },
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Generate",
       "width": 1920,
-      "height": 1260,
+      "height": 857,
       "focus": [
-        60,
-        57.5,
-        16.25,
-        5.2381
+        72.8571,
+        57.4,
+        18.5714,
+        8.8
       ]
     }
   ],
   "02": [
     {
-      "source": "public UI",
-      "label": "Seedance 2.0 Fast",
+      "source": "local product demo",
+      "label": "Change model",
       "width": 1920,
-      "height": 1320,
+      "height": 857,
       "focus": [
-        2.5,
-        19.3182,
-        65.625,
-        7.0455
+        9.9107,
+        45,
+        12.381,
+        7.2
       ]
     },
     {
-      "source": "public comparison",
-      "label": "At 4.2 s",
+      "source": "local product demo",
+      "label": "About Seedance 2.6",
       "width": 1920,
-      "height": 1320,
+      "height": 1303,
       "focus": [
-        4.1406,
-        36.9318,
-        34.6094,
-        2.6136
-      ]
+        74.1071,
+        40.6579,
+        3.9286,
+        5.7895
+      ],
+      "inline": true
     },
     {
-      "source": "public comparison",
+      "source": "local product demo",
+      "label": "Supported operations",
       "width": 1920,
-      "height": 1320,
+      "height": 1303,
       "focus": [
-        39.0625,
-        60.7955,
-        7.6563,
-        2.5
-      ]
+        21.5179,
+        42.5877,
+        11.1012,
+        2.5877
+      ],
+      "inline": true
     }
   ],
   "03": [
@@ -1263,18 +1696,21 @@
         52.6515,
         13.4375,
         5
-      ]
+      ],
+      "inline": true
     },
     {
-      "source": "public price table",
+      "source": "public UI",
+      "label": "Resolution",
       "width": 1920,
-      "height": 1965,
+      "height": 1260,
       "focus": [
-        32.0573,
-        88.0662,
-        19.1146,
-        5.2672
-      ]
+        14.0365,
+        57.5,
+        5.9635,
+        5.2381
+      ],
+      "inline": true
     },
     {
       "source": "public UI",
@@ -1286,7 +1722,8 @@
         57.5,
         16.25,
         5.2381
-      ]
+      ],
+      "inline": true
     }
   ],
   "04": [
@@ -1300,7 +1737,8 @@
         11.1511,
         5.935,
         7.7938
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -1312,7 +1750,8 @@
         2.3981,
         6.2602,
         3.5971
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -1321,85 +1760,90 @@
       "height": 1302,
       "focus": [
         6.5041,
-        88.8489,
+        85.9712,
         12.439,
         5.2758
-      ]
+      ],
+      "inline": true
     }
   ],
   "05": [
     {
-      "source": "public UI",
-      "label": "GPT Image 2.6 Sunburst",
+      "source": "local product demo",
+      "label": "Nano Banana 3",
       "width": 1920,
-      "height": 1458,
+      "height": 1029,
       "focus": [
-        9.7656,
-        48.1481,
-        15.3385,
-        3.7037
-      ]
+        9.9107,
+        57.8333,
+        13.1548,
+        6
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Prompt",
       "width": 1920,
-      "height": 1458,
+      "height": 1029,
       "focus": [
-        8.6719,
-        45.0617,
-        47.4219,
-        8.4362
+        8.6607,
+        41.1667,
+        62.5,
+        7
       ]
     },
     {
-      "source": "public UI",
-      "label": "2560 x 1440",
+      "source": "local product demo",
+      "label": "Portrait 4:5",
       "width": 1920,
-      "height": 1458,
+      "height": 1029,
       "focus": [
-        8.5938,
-        61.7284,
-        11.7448,
-        4.5267
-      ]
+        8.5714,
+        68.1667,
+        9.7619,
+        7.3333
+      ],
+      "inline": true
     }
   ],
   "06": [
     {
-      "source": "public UI",
-      "label": "Nano Banana 2",
+      "source": "local product demo",
+      "label": "References",
       "width": 1920,
-      "height": 1458,
+      "height": 1029,
       "focus": [
-        9.7656,
-        48.1481,
-        11.5104,
-        3.7037
-      ]
+        23.6012,
+        57.1667,
+        8.4524,
+        7.3333
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Upload",
       "width": 1920,
-      "height": 1458,
+      "height": 1029,
       "focus": [
-        27.4219,
-        52.1605,
-        22.2656,
-        6.9959
-      ]
+        24.1964,
+        53.5,
+        25.4464,
+        11.3333
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Prompt",
       "width": 1920,
-      "height": 1458,
+      "height": 1029,
       "focus": [
-        8.6719,
-        45.0617,
-        44.5313,
-        7.8189
+        8.6607,
+        41.1667,
+        62.5,
+        7
       ]
     }
   ],
@@ -1414,7 +1858,8 @@
         36.5882,
         7.4479,
         4.2353
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -1426,7 +1871,8 @@
         57.6471,
         5.4688,
         1.8824
-      ]
+      ],
+      "inline": true
     },
     {
       "source": "local product demo",
@@ -1438,7 +1884,8 @@
         76.4706,
         15.625,
         6.1176
-      ]
+      ],
+      "inline": true
     }
   ],
   "08": [
@@ -1452,31 +1899,34 @@
         47.7366,
         7.3958,
         4.5267
-      ]
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Transparent",
       "width": 1920,
-      "height": 1458,
+      "height": 1245,
       "focus": [
-        43.9063,
-        67.4554,
-        5.2344,
-        1.6461
-      ]
+        51.6379,
+        89.1844,
+        5.7759,
+        2.1277
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "PNG",
       "width": 1920,
-      "height": 1458,
+      "height": 1245,
       "focus": [
-        24.4271,
-        53.4979,
-        5.651,
-        4.5267
-      ]
+        27.4713,
+        71.1436,
+        6.2356,
+        5.8511
+      ],
+      "inline": true
     }
   ],
   "09": [
@@ -1490,30 +1940,32 @@
         57.716,
         20.8854,
         2.0576
-      ]
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "2×",
       "width": 1920,
-      "height": 1458,
+      "height": 1347,
       "focus": [
-        9.9219,
-        48.5254,
-        1.0677,
-        1.6461
-      ]
+        2.1705,
+        39.116,
+        22.4806,
+        4.8619
+      ],
+      "inline": true
     },
     {
-      "source": "public UI",
+      "source": "local product demo",
       "label": "Upscale",
       "width": 1920,
-      "height": 1458,
+      "height": 1347,
       "focus": [
-        8.9063,
-        82.3731,
-        22.6563,
-        4.5267
+        2.1705,
+        51.4917,
+        22.4806,
+        4.8619
       ]
     }
   ]

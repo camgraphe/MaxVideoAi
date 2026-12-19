@@ -15,9 +15,9 @@ const localized = { en, fr, es };
 const identity = ({ id, group, slug, href, related, exampleType }: (typeof en)[number]) =>
   ({ id, group, slug, href, related, exampleType });
 
-test('all 40 tutorials share a single identity, real product destination and two distinct cross-links', () => {
+test('all 48 guides share a single identity, real product destination and two distinct cross-links', () => {
   const ids = en.map(item => item.id);
-  assert.deepEqual(ids, Array.from({ length: 40 }, (_, index) => String(index + 1).padStart(2, '0')));
+  assert.deepEqual(ids, Array.from({ length: 48 }, (_, index) => String(index + 1).padStart(2, '0')));
   assert.equal(new Set(en.map(item => item.slug)).size, en.length);
   assert.deepEqual([...new Set(en.map(item => item.group))], academyTopics);
   for (const locale of locales) {
@@ -25,9 +25,10 @@ test('all 40 tutorials share a single identity, real product destination and two
     assert.deepEqual(rows.map(identity), en.map(identity));
     for (const item of rows) {
       assert.match(item.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-      assert.match(item.href, /^\/(?:app(?:[/?]|$)|pricing$|models(?:\/|$)|integrations\/|ai-video-engines\/|docs\/)/);
+      assert.match(item.href, /^\/(?:app(?:[/?]|$)|billing$|pricing$|models(?:\/|$)|integrations\/|ai-video-engines\/|docs\/)/);
       assert.doesNotMatch(item.href, /(?:token|secret|signature|jobId|email|https?:|@)/i);
-      assert.equal(item.steps.length, 3);
+      assert.ok(item.steps.length >= 3, item.slug);
+      assert.equal(item.steps.length, en.find(entry => entry.id === item.id)?.steps.length);
       assert.equal(item.related.length, 2);
       assert.equal(new Set([...item.related, item.id]).size, 3);
       assert.ok(item.related.every(id => ids.includes(id)));
@@ -96,7 +97,7 @@ test('accent-insensitive search matches the requested lesson and keeps the selec
 
 test('search finds the exact product controls, localized model versions and episode numbers', () => {
   const cases = [
-    ['GPT Image 2.6 Sunburst', '05'], ['Nano Banana 2', '06'], ['Seedance 2,5 Flash', '10'],
+    ['Nano Banana 3', '05'], ['Nano Banana 3', '06'], ['Seedance 2,6', '10'],
     ['Eleven v4', '27'], ['Lyria 3 Clip', '29'], ['Use prompt', '31'],
   ];
   for (const locale of locales) {

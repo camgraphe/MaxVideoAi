@@ -53,3 +53,27 @@ test('jumping to questions and traversing history preserves the filtered list ab
     else Reflect.deleteProperty(globalThis, 'self');
   }
 });
+
+test('a direct answer URL unfolds its own answer without changing topics', async () => {
+  const lessons = academyLessons('fr').map(lessonCard);
+  const f = await mountPublicMedia(React.createElement('div'));
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'self');
+  try {
+    const { window } = f.dom;
+    Object.defineProperty(globalThis, 'self', { configurable: true, value: window });
+    window.HTMLElement.prototype.scrollIntoView = () => undefined;
+    window.history.replaceState(null, '', '/fr/academy#answer-three-minutes');
+    await f.render(React.createElement('div', null,
+      React.createElement(AcademyIndex, { lessons, locale: 'fr', featuredId: '12' }),
+      React.createElement('section', { id: 'questions' },
+        React.createElement('details', { id: 'answer-three-minutes' }),
+        React.createElement('details', { id: 'answer-trim-clip' }))));
+    assert.ok(f.container.querySelector('#answer-three-minutes[open]'));
+    assert.equal(f.container.querySelector('#answer-trim-clip[open]'), null);
+    assert.equal(f.container.querySelectorAll('.academy-card').length, lessons.length);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'self', previous);
+    else Reflect.deleteProperty(globalThis, 'self');
+    await f.cleanup();
+  }
+});

@@ -17,6 +17,7 @@ export function Screenshot({ id, step, locale, title, screen }: Props) {
   const [zoom, setZoom] = useState(false);
   const [x, y, w, h] = screen.focus;
   const src = screenPath(id, step);
+  const preview = screen.inline === true;
   const caption = `screen-title-${step}`;
   const Icon = zoom ? ZoomOut : ZoomIn;
   const note = screenCaption(locale, id, step, screen, zoom);
@@ -40,7 +41,7 @@ export function Screenshot({ id, step, locale, title, screen }: Props) {
 
   return (
     <>
-      <a href={src} className="academy-screen-link" aria-haspopup="dialog" aria-label={`${copy.show} · ${title}`}
+      <a href={src} className="academy-screen-link" data-preview={preview || undefined} aria-haspopup="dialog" aria-label={`${copy.show} · ${title}`}
         onClick={event => {
           if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || !modal.current?.showModal) return;
           event.preventDefault();
@@ -48,7 +49,8 @@ export function Screenshot({ id, step, locale, title, screen }: Props) {
           setOpen(true);
           modal.current.showModal();
         }}>
-        <ScanSearch size={16} aria-hidden />{copy.show}
+        {preview ? <Image unoptimized src={'/academy-media/' + id + '/control-' + step + '.webp'} width={496} height={124} alt={screen.label || title} /> : null}
+        <span><ScanSearch size={16} aria-hidden />{copy.show}</span>
       </a>
       <dialog className="academy-dialog" ref={modal} aria-labelledby={caption} onClose={() => setOpen(false)}
         onClick={event => { if (event.target === event.currentTarget) modal.current?.close(); }}>

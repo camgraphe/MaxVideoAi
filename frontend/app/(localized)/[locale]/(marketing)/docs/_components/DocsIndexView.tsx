@@ -1,3 +1,4 @@
+import { AcademyGuides } from '@/components/marketing/AcademyGuides';
 import { Link } from '@/i18n/navigation';
 import { academyCopy } from '@/lib/academy/copy';
 import type { buildMetadataUrls } from '@/lib/metadataUrls';
@@ -38,6 +39,11 @@ export function DocsIndexView({ content, docs, locale, metadataUrls, site }: Doc
               <span className="underline underline-offset-4">{academyCopy[locale].docsLink}</span><span aria-hidden>→</span>
             </Link>
           </header>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <AcademyGuides source="docs" locale={locale} />
+            <AcademyGuides source="account" locale={locale} />
+          </div>
 
           <DocsTocNav title={viewModel.toc.title} tocLinks={viewModel.tocLinks}>
             <DocsSectionsGrid

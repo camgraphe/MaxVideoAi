@@ -216,6 +216,9 @@
   border-top: var(--academy-rule);
 }
 .academy-questions h2 { font-size: clamp(24px, 2.2vw, 32px); padding-top: 12px; }
+.academy-questions details { scroll-margin-top: 85px; }
+.academy-questions .academy-permalink { gap: 7px; color: var(--text-secondary); font-size: 14px; }
+.academy-questions details:target summary { color: var(--brand); }
 .academy-questions details + details { border-top: var(--academy-rule); }
 .academy .academy-questions details[open] { background: transparent; padding-bottom: 12px; }
 .academy-questions summary {

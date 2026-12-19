@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as React from 'react';
 import { act } from 'react';
 import { PublicVideoPlayer } from '../frontend/components/media/PublicVideoPlayer.client';
-import { Chapter } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/LessonActions.client';
+import { Chapter, LinkedMoment } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/LessonActions.client';
 import { mountPublicMedia } from './helpers/public-media-dom';
 
 test('a chapter can return an offscreen player to view and start in the same gesture', async () => {
@@ -39,5 +39,24 @@ test('a chapter can return an offscreen player to view and start in the same ges
     assert.equal(player.paused, true, 'Hidden tabs stay paused');
     await f.documentVisible(true);
     assert.equal(player.paused, true, 'Returning to the tab must not resume a film');
+  } finally { await f.cleanup(); }
+});
+
+test('a shared timestamp waits for media metadata and never autoplays', async () => {
+  const f = await mountPublicMedia(React.createElement('div'));
+  const win = f.dom.window;
+  try {
+    win.history.replaceState(null, '', '/fr/academy/timeline?t=11#watch');
+    await f.render(React.createElement('div', { id: 'watch' },
+      React.createElement(PublicVideoPlayer, { src: '/film.mp4', title: 'Lesson' }),
+      React.createElement(LinkedMoment, { duration: 15 })));
+    assert.equal(f.video().preload, 'metadata');
+    await f.emit('loadedmetadata');
+    assert.equal(f.video().currentTime, 11);
+    assert.deepEqual(f.plays, []);
+    win.history.replaceState(null, '', '?t=3#watch');
+    await act(async () => win.dispatchEvent(new win.Event('popstate')));
+    assert.equal(f.video().currentTime, 3);
+    assert.deepEqual(f.plays, []);
   } finally { await f.cleanup(); }
 });

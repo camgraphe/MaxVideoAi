@@ -32,9 +32,11 @@ for (const locale of locales) {
     for (const lesson of lessons) {
       const expected = CANONICAL_PRODUCTION_ORIGIN + localizePathFromEnglish(locale, academyPath(lesson));
       assert.ok(text.includes('](' + expected + ')'), expected);
+      for (let n = 1; n <= lesson.steps.length; n++) assert.ok(text.includes('](' + expected + '#step-' + n + ')'));
+      if (lesson.id === '48') assert.ok(text.includes('](' + expected + '#planner)'));
       assert.ok(text.includes('](' + CANONICAL_PRODUCTION_ORIGIN + academyAction(locale, lesson.href) + ')'));
       assert.ok(text.includes('\n' + lesson.example + '\n'));
-      for (const phrase of [lesson.summary, lesson.needs, lesson.caution, ...lesson.steps.map(step => step.body)]) {
+      for (const phrase of [lesson.summary, lesson.needs, lesson.caution, ...lesson.steps.flatMap(step => [step.body, step.sample ?? '', step.more ?? '', ...(step.choices ?? []).flat()])]) {
         assert.ok(text.includes(phrase), lesson.id);
       }
     }

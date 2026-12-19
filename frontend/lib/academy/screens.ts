@@ -5,6 +5,8 @@ export const screenSources = [
 export type LessonScreen = {
   source: (typeof screenSources)[number];
   label?: string;
+  /** A reviewed, cropped control is available beside the written instruction. */
+  inline?: boolean;
   width: number;
   height: number;
   /** Left, top, width and height in percentages of the entire, uncropped capture. */

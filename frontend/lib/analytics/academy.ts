@@ -48,6 +48,14 @@ export const academySeasonOne: ReadonlyArray<readonly [id: string, slug: string,
   ['38', 'claude', '/integrations/claude'],
   ['39', 'codex', '/integrations/codex'],
   ['40', 'mcp-quote', '/docs/mcp'],
+  ['41', 'top-up'],
+  ['42', 'wallet-activity'],
+  ['43', 'milo-credits'],
+  ['44', 'receipts-invoices'],
+  ['45', 'pending-top-up'],
+  ['46', 'product-page-to-video'],
+  ['47', 'music-video'],
+  ['48', 'long-youtube-video'],
 ];
 
 type PublicEntry = { surface: string; locale: AppLocale; content?: string };

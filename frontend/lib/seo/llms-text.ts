@@ -227,6 +227,13 @@ ${promptStudyLinks('en').map(({ href, label }) => '* [' + label + '](https://max
 * [Best AI video model by use case](https://maxvideoai.com/ai-video-engines/best-for): Model recommendations by production need.
 * [MaxVideoAI blog](https://maxvideoai.com/blog): Editorial guides for AI video workflows and model access.
 * [MaxVideoAI Academy — practical tutorials and examples for image, video and audio tools](https://maxvideoai.com/academy)
+* [Animating a photo](https://maxvideoai.com/academy/reference-image)
+* [Choosing the first frame](https://maxvideoai.com/academy/animate-photo)
+* [Edit part of a clip](https://maxvideoai.com/academy/modify-video)
+* [Extend a video](https://maxvideoai.com/academy/extend-video)
+* [Edit clips with Milo](https://maxvideoai.com/academy/timeline)
+* [Plan the shots for a longer video](https://maxvideoai.com/academy/long-youtube-video)
+* [Milo credits and wallet balance](https://maxvideoai.com/academy/milo-credits)
 * [All Academy tutorials in English, Markdown](https://maxvideoai.com/academy/download/en.md)
 * [MaxVideoAI documentation](https://maxvideoai.com/docs): Product documentation and operating guides.`;
 

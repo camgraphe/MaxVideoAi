@@ -22,11 +22,12 @@ async function main() {
   }
   const clips: Record<string, Capture[]> = await readJson(join(resolve(input), 'manifest.json'));
   const published: ScreenIndex = await readJson(manifest);
+  const catalog: { id: string; steps: unknown[] }[] = await readJson('content/academy/en.json');
   const ids = [...new Set(only ?? Object.keys(clips))].sort();
   let total = 0;
   for (const id of ids) {
-    if (!/^\d{2}$/.test(id) || !Array.isArray(clips[id]) || clips[id].length !== 3) {
-      throw new Error(`Expected a complete group of three screenshots for ${id}`);
+    if (!/^\d{2}$/.test(id) || !Array.isArray(clips[id]) || clips[id].length !== catalog.find(item => item.id === id)?.steps.length) {
+      throw new Error(`Expected one reviewed screenshot per instruction for ${id}`);
     }
     const screens: LessonScreen[] = [];
     for (const [index, capture] of clips[id].entries()) {
@@ -69,7 +70,7 @@ async function main() {
     await writeFile(manifest + '.partial', JSON.stringify(ordered, null, 2) + '\n');
     await rename(manifest + '.partial', manifest);
   }
-  console.info(`${write ? 'Prepared' : 'Dry run'} · ${ids.length * 3} screens · ${(total / 1024 / 1024).toFixed(1)} MiB`);
+  console.info(`${write ? 'Prepared' : 'Dry run'} · ${ids.reduce((sum, id) => sum + clips[id].length, 0)} screens · ${(total / 1024 / 1024).toFixed(1)} MiB`);
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

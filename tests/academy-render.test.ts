@@ -3,8 +3,8 @@ import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import records from '../frontend/content/academy/media.json';
 import { locales } from '../frontend/i18n/locales';
-import frames from '../frontend/config/model-cinematic-start-frames.json';
 import { academyLessons, academyPath } from '../frontend/lib/academy/catalog';
 import { localizePathFromEnglish } from '../frontend/lib/i18n/paths';
 import { academyQuestions, questionHeadings } from '../frontend/lib/academy/questions';
@@ -20,12 +20,7 @@ import type { LessonVideo } from '../frontend/app/(localized)/[locale]/(marketin
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 const render = (element: React.ReactElement) => JSDOM.fragment(renderToStaticMarkup(element));
-const transcript = ['First', 'Second', 'Third', 'Fourth', 'Fifth'];
-const movie: LessonVideo = {
-  directory: '/academy-media/12', duration: 35, width: 1920, height: 1080,
-  chapters: [0, 5, 15, 20, 28],
-  transcripts: { en: transcript, fr: transcript, es: transcript },
-};
+const movie: LessonVideo = { directory: '/academy-media/12', ...records['12'] };
 
 for (const locale of locales) {
   const lessons = academyLessons(locale);
@@ -54,11 +49,31 @@ for (const locale of locales) {
       const page = render(React.createElement(Lesson, { locale, lesson: item, lessons, video: null }));
       assert.equal(page.querySelector('h1')?.textContent, item.title);
       assert.equal(page.querySelector('.academy-overview p')?.textContent, item.summary);
-      assert.equal(page.querySelectorAll('.academy-steps > li').length, 3);
+      assert.equal(page.querySelectorAll('.academy-steps > li').length, item.steps.length);
+      assert.equal(page.querySelectorAll('.academy-sidebar li a').length, lessons.length);
+      assert.equal(page.querySelector('.academy-sidebar [aria-current="page"]')?.getAttribute('href'), localize(academyPath(item)));
+      assert.equal(page.querySelectorAll('.academy-outline li').length, item.steps.length);
+      for (const [i, step] of item.steps.entries()) {
+        const node = page.getElementById('step-' + (i + 1));
+        assert.ok(node?.textContent?.includes(step.body), item.slug);
+        for (const [label, value] of step.choices ?? []) {
+          assert.ok(node?.textContent?.includes(label) && node.textContent.includes(value));
+        }
+      }
       assert.equal(page.querySelector('#academy-prompt')?.textContent, item.example);
+      if (item.exchange) {
+        assert.equal(item.exampleType, 'example');
+        const dialog = page.querySelector('.academy-dialogue')!;
+        assert.ok(dialog.textContent?.includes(item.exchange.reply));
+        assert.equal(dialog.querySelector('#academy-followup')?.textContent, item.exchange.followup);
+        assert.equal(dialog.querySelectorAll('.academy-copy').length, 2);
+        assert.equal(dialog.querySelector('[data-answer] button'), null);
+        const md = buildAcademyMarkdown(locale, [item]);
+        assert.ok(md.includes(item.exchange.reply) && md.includes(item.exchange.followup));
+      }
       assert.equal(page.querySelector('.academy-note p')?.textContent, item.caution);
       assert.equal(page.querySelector('video, track, .academy-chapter'), null);
-      const destination = item.href.startsWith('/app') ? item.href : localize(item.href);
+      const destination = item.href.startsWith('/app') || item.href === '/billing' ? item.href : localize(item.href);
       assert.equal(page.querySelector('.academy-cta')?.getAttribute('href'), destination, item.slug);
       const tracked = page.querySelectorAll<HTMLElement>('[data-analytics-event]');
       assert.equal(tracked.length, item.href.startsWith('/app') ? 1 : 0);
@@ -71,10 +86,10 @@ for (const locale of locales) {
       assert.equal(page.querySelector('.academy-trail a')?.getAttribute('href'), localize('/academy'));
       assert.equal(page.querySelector('.academy-end a')?.getAttribute('href'), localize('/docs'));
       if (item.id === '10') {
-        const original = frames.find(frame => frame.id === 'after-the-beat')!;
-        assert.equal(page.querySelector('.academy-references a')?.getAttribute('href'), original.original.url);
+        const original = 'https://media.maxvideoai.com/marketing-media/423f6048-9fed-42e6-91f0-643c3322ab05/94927f253522cb903bebbcaaaecaebed3d6de27e235ed1948d8323cd7bbe3b5c.jpg';
+        assert.equal(page.querySelector('.academy-references a')?.getAttribute('href'), original);
         const src = page.querySelector('.academy-references img')?.getAttribute('src') ?? '';
-        assert.ok(decodeURIComponent(src).includes(original.display.url));
+        assert.ok(decodeURIComponent(src).includes('/academy-media/10/before.webp'));
       }
       for (const image of page.querySelectorAll('img')) {
         assert.doesNotMatch(image.src, /step-\d\.webp/);
@@ -92,8 +107,8 @@ for (const locale of locales) {
     assert.equal(player.getAttribute('src'), '/academy-media/12/film.mp4');
     assert.equal(player.querySelectorAll('track').length, 3);
     assert.equal(player.querySelector('track[default]')?.getAttribute('srclang'), locale);
-    assert.equal(page.querySelectorAll('.academy-transcript a[href="#watch"]').length, 5);
-    assert.equal(page.querySelectorAll('.academy-steps a[href="#watch"]').length, 3);
+    assert.equal(page.querySelectorAll('.academy-transcript a[href$="#watch"]').length, movie.chapters.length);
+    assert.equal(page.querySelectorAll('.academy-steps a[href$="#watch"]').length, lesson.steps.length);
     const publicRecord = { ...movie, uploadedAt: '2025-01-02T03:04:05Z', directory: 'https://media.maxvideoai.com/academy-media/v1/12' };
     const published = render(React.createElement(LessonMedia, { lesson, locale, video: publicRecord }));
     assert.equal(published.querySelector('video')?.getAttribute('crossorigin'), 'anonymous');
@@ -105,7 +120,7 @@ for (const locale of locales) {
   test(locale + ' Academy answers link to all their steps in reading order, including without video', () => {
     const lessons = academyLessons(locale);
     const questions = academyQuestions(locale, lessons);
-    assert.equal(questions.length, 9);
+    assert.equal(questions.length, 17);
     const page = render(React.createElement(CommonQuestions, { locale, questions }));
     const directory = render(React.createElement(AcademyIndex, {
       locale, lessons: lessons.map(lessonCard), featuredId: '12', questionsLabel: questionHeadings[locale],
@@ -117,6 +132,10 @@ for (const locale of locales) {
     const markdown = buildAcademyMarkdown(locale, lessons);
     const guide = markdown.split('### ')[0];
     questions.forEach(({ question, answer, path }, index) => {
+      const anchor = questions[index].anchor;
+      assert.equal(entries[index].id, anchor);
+      assert.equal(entries[index].querySelector('.academy-permalink')?.getAttribute('href'), '#' + anchor);
+      assert.ok(guide.includes('/academy#' + anchor + ')'));
       const title = entries[index].querySelector('summary')?.textContent;
       if (locale === 'fr') {
         assert.ok(title && title.endsWith('\u202f?'));
@@ -127,7 +146,7 @@ for (const locale of locales) {
       }
       assert.equal(entries[index].querySelector('p')?.textContent, answer);
       assert.ok(guide.includes(question) && guide.includes(answer));
-      const links = Array.from(entries[index].querySelectorAll('a'), el => el.getAttribute('href'));
+      const links = Array.from(entries[index].querySelectorAll('li a'), el => el.getAttribute('href'));
       assert.deepEqual(links, path.map(lesson => localizePathFromEnglish(locale, academyPath(lesson))));
       const position = guide.indexOf(answer);
       let cursor = position + answer.length;
@@ -137,7 +156,7 @@ for (const locale of locales) {
         cursor = match + url!.length;
       }
     });
-    assert.ok(questions.some(row => row.path.map(lesson => lesson.id).join(' ') === '32 33 16 35'));
+    assert.ok(questions.some(row => row.path.map(lesson => lesson.id).join(' ') === '48 33 16 35'));
     const hidden = lessons.filter(item => item.id !== '35');
     for (const question of questions.filter(row => row.path.some(lesson => lesson.id === '35'))) {
       assert.equal(academyQuestions(locale, hidden).some(row => row.question === question.question), false);
