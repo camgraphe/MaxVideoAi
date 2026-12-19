@@ -1763,7 +1763,7 @@
       "badges": [
         "Sans abonnement",
         "Découvrez l’app avant de vous inscrire",
-        "Recharge du portefeuille dès 10 $",
+        "Recharge du portefeuille dès {minimum}",
         "Portefeuille recrédité en cas d’échec technique"
       ],
       "link": {

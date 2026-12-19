@@ -5,9 +5,13 @@ export function miloPackPrice(locale: AppLocale, cents: number) {
   return locale === 'fr' ? `${cents / 100} $` : `$${cents / 100}`;
 }
 
+export function miloWalletTopUpMinimum(locale: AppLocale) {
+  return miloPackPrice(locale, Math.min(...USD_TOPUP_TIERS.map(tier => tier.amountCents)));
+}
+
 // A Milo pack spends existing funds. Adding money to that wallet is a separate transaction.
 export function miloWalletTopUpHint(locale: AppLocale) {
-  const minimum = miloPackPrice(locale, Math.min(...USD_TOPUP_TIERS.map(tier => tier.amountCents)));
+  const minimum = miloWalletTopUpMinimum(locale);
   if (locale === 'fr') return `Recharge du portefeuille dès ${minimum}.`;
   if (locale === 'es') return `Puedes recargar tu monedero desde ${minimum}.`;
   return `Wallet top-ups start at ${minimum}.`;

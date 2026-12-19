@@ -50,6 +50,7 @@ export default async function PricingPage(props: { params: Promise<{ locale: App
     <div className="bg-bg">
       <PricingAnchorRestore />
       <PricingHeroSection
+        locale={locale}
         badges={content.hero.badges}
         calculatorHref="/app"
         calculatorLabel={content.hero.primaryCta}

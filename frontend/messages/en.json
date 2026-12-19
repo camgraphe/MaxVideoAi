@@ -1664,7 +1664,7 @@
       "badges": [
         "No subscription",
         "Explore the app before signing up",
-        "Wallet top-ups from $10",
+        "Wallet top-ups from {minimum}",
         "Wallet credit for technical failures"
       ],
       "link": {

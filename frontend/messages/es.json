@@ -1762,7 +1762,7 @@
       "badges": [
         "Sin suscripción",
         "Explora la app antes de registrarte",
-        "Recarga tu monedero desde $10",
+        "Recarga tu monedero desde {minimum}",
         "Recuperas el saldo si hay un fallo técnico"
       ],
       "link": {
