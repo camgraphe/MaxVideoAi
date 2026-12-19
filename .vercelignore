@@ -45,3 +45,7 @@ test-results/
 # Private modules extracted from public repo
 private/
 .env*.local
+
+# The review copies never ship with the frontend.
+frontend/public/academy-media/*/film.mp4
+frontend/public/academy-media/*/*.vtt

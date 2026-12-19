@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { locales, localeLabels } from '../frontend/i18n/locales';
+import { academyAction, academyLessons, academyPath, academyReviewed } from '../frontend/lib/academy/catalog';
+import { buildAcademyMarkdown } from '../frontend/lib/academy/markdown';
+import { CANONICAL_PRODUCTION_ORIGIN } from '../frontend/lib/siteOrigin';
+import { localizePathFromEnglish } from '../frontend/lib/i18n/paths';
+import { getLocalizedUrl } from '../frontend/lib/metadataUrls';
+import { GET, generateStaticParams } from '../frontend/app/academy/download/[file]/route';
+
+function fetchGuide(file: string) {
+  return GET(new Request('https://example.test/academy/download/' + file), { params: Promise.resolve({ file }) });
+}
+
+for (const locale of locales) {
+  test(`${locale} Markdown is a non-indexable, portable copy of every available lesson`, async () => {
+    const response = await fetchGuide(locale + '.md');
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Content-Type'), 'text/markdown; charset=UTF-8');
+    assert.equal(response.headers.get('Content-Disposition'), `attachment; filename="maxvideoai-academy-${locale}.md"`);
+    assert.equal(response.headers.get('Content-Language'), locale);
+    assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, follow');
+    assert.equal(response.headers.get('Link'), `<${getLocalizedUrl(locale, academyPath())}>; rel="canonical"`);
+
+    const text = await response.text();
+    const lessons = academyLessons(locale);
+    assert.ok(text.startsWith('# MaxVideoAI Academy · ' + localeLabels[locale]));
+    assert.ok(text.includes(academyReviewed));
+    assert.equal((text.match(/^### /gm) ?? []).length, lessons.length);
+    assert.doesNotMatch(text, /file:\/|http:\/\/|localhost|127\.0\.0\.1|\/Users\/|\.mp4\b|\.vtt\b/i);
+    for (const lesson of lessons) {
+      const expected = CANONICAL_PRODUCTION_ORIGIN + localizePathFromEnglish(locale, academyPath(lesson));
+      assert.ok(text.includes('](' + expected + ')'), expected);
+      assert.ok(text.includes('](' + CANONICAL_PRODUCTION_ORIGIN + academyAction(locale, lesson.href) + ')'));
+      assert.ok(text.includes('\n' + lesson.example + '\n'));
+      for (const phrase of [lesson.summary, lesson.needs, lesson.caution, ...lesson.steps.map(step => step.body)]) {
+        assert.ok(text.includes(phrase), lesson.id);
+      }
+    }
+    const song = lessons.find(lesson => lesson.id === '30')!;
+    assert.match(song.example, /\n\n\[Chorus\]\n/);
+    assert.ok(text.includes('```text\n' + song.example + '\n```'));
+  });
+}
+
+test('Markdown preserves dollar signs, literal backticks and newlines and excludes hidden related lessons', () => {
+  const available = academyLessons('en');
+  const example = '$0.64 · $1 · $$ · $&\n[Hook]\n\n```\nFinal line';
+  const single = [{ ...available[0], example }];
+  const output = buildAcademyMarkdown('en', single);
+  assert.ok(output.includes('````text\n' + example + '\n````'));
+  assert.ok(available.slice(1).every(item => !output.includes('/academy/' + item.slug + ')')));
+});
+
+test('only the three approved language files can be downloaded', async () => {
+  assert.deepEqual(generateStaticParams(), locales.map(lang => ({ file: lang + '.md' })));
+  for (const file of ['en', 'fr.txt', 'de.md', 'en.md%00', 'nested/en.md', 'en.md.gz']) {
+    const response = await fetchGuide(file);
+    assert.equal(response.status, 404);
+    assert.equal(await response.text(), '');
+  }
+});

@@ -226,14 +226,20 @@ ${promptStudyLinks('en').map(({ href, label }) => '* [' + label + '](https://max
 * [MaxVideoAI benchmarks](https://maxvideoai.com/benchmarks): Scoring method, model specifications and delivery metrics. Scores marked as editorial estimates are provisional judgments with limited evidence, not controlled tests or measured latency. Preserve that qualification when citing them.
 * [Best AI video model by use case](https://maxvideoai.com/ai-video-engines/best-for): Model recommendations by production need.
 * [MaxVideoAI blog](https://maxvideoai.com/blog): Editorial guides for AI video workflows and model access.
+* [MaxVideoAI Academy — practical tutorials and examples for image, video and audio tools](https://maxvideoai.com/academy)
+* [All Academy tutorials in English, Markdown](https://maxvideoai.com/academy/download/en.md)
 * [MaxVideoAI documentation](https://maxvideoai.com/docs): Product documentation and operating guides.`;
 
 const GUIDES_AND_POLICIES_SECTION = `## French and Spanish resources
 
 * [MaxVideoAI en français](https://maxvideoai.com/fr)
+* [Tutoriels MaxVideoAI](https://maxvideoai.com/fr/academy)
+* [Tous les tutoriels en français, Markdown](https://maxvideoai.com/academy/download/fr.md)
 * [Exemples de vidéos IA et prompts](https://maxvideoai.com/fr/galerie)
 * [Comparatif des modèles vidéo IA](https://maxvideoai.com/fr/comparatif)
 * [MaxVideoAI en español](https://maxvideoai.com/es)
+* [Tutoriales de MaxVideoAI](https://maxvideoai.com/es/academy)
+* [Todos los tutoriales en español, Markdown](https://maxvideoai.com/academy/download/es.md)
 * [Ejemplos de videos con IA y sus prompts](https://maxvideoai.com/es/galeria)
 * [Comparativa de modelos de video con IA](https://maxvideoai.com/es/comparativa)
 

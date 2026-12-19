@@ -58,6 +58,7 @@ const MARKETING_CORE_PATHS = [
   '/sitemap-video.xml',
   '/workflows',
   '/pricing',
+  '/academy',
   '/docs',
   '/blog',
   '/company',
@@ -286,7 +287,7 @@ module.exports = {
   // The host-aware app route owns robots.txt; next-sitemap must not overwrite it.
   generateRobotsTxt: false,
   sitemapSize: 7000,
-  exclude: ['/_next/*', ...MCP_PRIVATE_EXCLUDE_PATTERNS],
+  exclude: ['/_next/*', '/academy/download/*', ...MCP_PRIVATE_EXCLUDE_PATTERNS],
   changefreq: 'weekly',
   priority: 0.8,
   // robotsTxtOptions are no longer used (robots.txt is route-owned).

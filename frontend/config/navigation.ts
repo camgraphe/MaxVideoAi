@@ -341,6 +341,7 @@ const MARKETING_RESOURCES_SECTION: MarketingNavSection = {
   key: 'resources', titleKey: 'nav.dropdown.resourcesTitle', titleFallback: 'Guides & resources',
   items: [
     {key:'get-started', label:'Getting started', href:docLink('get-started'), icon:'guides'},
+    {key:'academy', label:'MaxVideoAI Academy', href:'/academy', icon:'cinema'},
     {key:'blog', label:'Blog', href:'/blog', icon:'docs'},
   ],
 };

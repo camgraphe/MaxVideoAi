@@ -14,6 +14,7 @@ const QUERY_PARAM_STRIP_PREFIXES = [
   '/blog',
   '/legal',
   '/docs',
+  '/academy',
   '/workflows',
   '/studio',
   '/status',

@@ -23,6 +23,7 @@
   "contact": { "en": "contact", "fr": "contact", "es": "contact" },
   "status": { "en": "status", "fr": "statut", "es": "estado" },
   "changelog": { "en": "changelog", "fr": "changelog", "es": "changelog" },
+  "academy": { "en": "academy", "fr": "academy", "es": "academy" },
   "docs": { "en": "docs", "fr": "docs", "es": "docs" },
   "studio": { "en": "studio", "fr": "studio", "es": "studio" },
   "mcp": { "en": "mcp", "fr": "mcp", "es": "mcp" },

@@ -1,0 +1,64 @@
+# MaxVideoAI Academy
+
+The directory at `/academy`, `/fr/academy` and `/es/academy` groups product tutorials by task. Each lesson has a permanent slug and plain HTML instructions that work independently of the film. The existing `/docs` pages own the broader product, account and operating guides.
+
+## Edit a lesson
+
+- Keep the same two-digit ID, group, slug, product destination and two related IDs in `frontend/content/academy/{en,fr,es}.json`. Use the English path for a public destination. Workspace paths keep their exact query and omit the locale prefix.
+- Check every control against the current public UI or a reviewed, isolated demonstration. Keep the example's original line breaks. Only `exampleType: "prompt"` enables the copy button.
+- Supply a reviewed 1280 × 720 WebP poster as `frontend/public/academy-media/<id>/poster.webp`. The same image supplies the Open Graph preview. A source image intended for reuse must link to the original.
+- Update `academyReviewed` in `frontend/lib/academy/catalog.ts` after reviewing the collection. This date appears in the lesson footer, article metadata and sitemap. If review dates diverge, store them per lesson before updating individual dates.
+- The catalog requires all three translations and respects the existing tool and MCP visibility controls. It feeds the localized routes, English wrappers and sitemap. Keep the listing, related links, visible questions and JSON-LD synchronized with that catalog.
+
+The implementation lives in `frontend/app/(localized)/[locale]/(marketing)/academy`. Route-local helpers build metadata, select a film and project the compact browser search index. The directory uses hash links so topics remain navigable without JavaScript. Search input stays in the browser. The public directory links in `/llms.txt` are maintained in `frontend/lib/seo/llms-text.ts`.
+
+## Portable Markdown guides
+
+`/academy/download/en.md`, `/academy/download/fr.md` and `/academy/download/es.md` are static attachments. The server builds them from the same eligible lessons as the directory. All links inside each file point to the official website so they survive downloads and local previews. The examples retain their original punctuation and line breaks. No recording paths, draft video URLs or automation instructions are added.
+
+Each file carries its own language, an HTTP canonical link to its directory and `X-Robots-Tag: noindex, follow`. Only the HTML routes appear in the sitemap. The directory download link works without JavaScript.
+
+## Prepare screenshots
+
+Use reviewed PNGs from the capture team. A source directory contains `manifest.json` indexed by lesson ID and exactly three `<id>/<step>.png` files with matching `.json` sidecars per lesson. The manifest and sidecars must agree on `file`, `label` and the pixel rectangle `focus`. Check the visible image for account identifiers and other private material before importing. A metadata filter cannot remove text from pixels.
+
+Run a dry check from the repository root. Add `--write` to update the selected WebPs and `frontend/content/academy/screens.json`. Omit `--only` to process the whole reviewed manifest.
+
+```sh
+pnpm --dir frontend exec tsx --tsconfig tsconfig.scripts.json scripts/academy/prepare-evidence.ts --source="$CAPTURE_DIRECTORY" --only=07,12,31
+```
+
+The importer preserves the full frame, strips image metadata and projects the source category, permitted label, dimensions and focus percentages. The viewer highlights the control in CSS. The links still open the image directly without JavaScript. Omit capture logs, URLs, source sidecars and raw archives from the repository.
+
+## Film activation
+
+`frontend/content/academy/media.json` holds measured width, height, duration, five chapter start times in seconds and five transcript paragraphs per language. The first chapter starts at zero. Chapters 2–4 match the three instructions. Chapter 5 covers the final check. The transcript is available as server-rendered text when the film is playable. The player uses native controls, `preload="none"`, English audio and local-language captions. Opening a page never starts playback.
+
+| Mode | Additional condition | Result |
+| --- | --- | --- |
+| Unset or invalid | None | Poster and complete written guide |
+| `ACADEMY_VIDEO_MODE=local` | Development only, with complete metadata and four nonempty local files | Manual playback, timed transcript and step links |
+| `ACADEMY_VIDEO_MODE=published` | Complete metadata and verified release record | Public playback and a nested `VideoObject` on the article |
+
+For a local preview, place or link `film.mp4`, `en.vtt`, `fr.vtt` and `es.vtt` under `frontend/public/academy-media/<id>/`. These four files are excluded from Git and Vercel uploads. A local Next server serves public files directly even if a player is hidden. Keep the server on loopback and exclude the files from build inputs.
+
+```sh
+ACADEMY_VIDEO_MODE=local pnpm --dir frontend exec next dev -H 127.0.0.1 -p 4789
+```
+
+For a future authorized release, use a unique immutable path at `https://media.maxvideoai.com/academy-media/<edition>/<id>/` for the original MP4 and all three VTT files. Check the actual MP4 content type, a byte-range GET returning 206 with the expected total length, `text/vtt` responses and anonymous CORS for playback and captions from the site. Check playback and seeking on mobile and desktop. Preserve earlier editions.
+
+Only after verifying the published files, add the lesson ID to `frontend/content/academy/published.json` with `edition` and `uploadedAt`. The edition starts with a lowercase ASCII letter or digit and contains at most 63 lowercase letters, digits or hyphens. Use the actual UTC upload timestamp with seconds and optional three-digit milliseconds. A missing, invalid or future timestamp keeps the player and video markup off. Enabling the published mode requires an explicit build setting. Local or draft movies never receive a public video schema.
+
+The directory exposes a `CollectionPage` and an `ItemList`. Each guide has a `TechArticle` and a breadcrumb trail. Only a verified public movie adds an English-language `VideoObject`. Use the [media guide](media-delivery.md) and [delivery workflow](../deployment/github-vercel.md) for future public changes.
+
+## Checks
+
+```sh
+pnpm exec tsx --tsconfig frontend/tsconfig.json --test --test-concurrency=1 tests/academy-*.test.ts
+pnpm seo:machine:check
+pnpm --dir frontend run i18n:check
+pnpm --dir frontend run seo:check
+```
+
+Inspect each locale's directory and a lesson with and without a film. Check language switching, canonical and alternate links, sitemaps, article text, screenshot zoom, keyboard navigation, captions and the first play request. Confirm that a closed screenshot viewer and an idle player do not fetch full images or MP4 bytes. Verify the default build with local media and activation settings absent.

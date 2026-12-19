@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { locales } from '../frontend/i18n/locales';
+import { academyLessons, academyPath, academyTopics, lessonPoster } from '../frontend/lib/academy/catalog';
+import { getLocalizedUrl } from '../frontend/lib/metadataUrls';
+import { academyCopy } from '../frontend/lib/academy/copy';
+import { featuredLesson, lessonCard } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_lib/cards';
+import { searchLessons } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_lib/search';
+import { academyMetadata, directorySchemas, lessonSchemas } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_lib/seo';
+import en from '../frontend/content/academy/en.json';
+import fr from '../frontend/content/academy/fr.json';
+import es from '../frontend/content/academy/es.json';
+
+const localized = { en, fr, es };
+const identity = ({ id, group, slug, href, related, exampleType }: (typeof en)[number]) =>
+  ({ id, group, slug, href, related, exampleType });
+
+test('all 40 tutorials share a single identity, real product destination and two distinct cross-links', () => {
+  const ids = en.map(item => item.id);
+  assert.deepEqual(ids, Array.from({ length: 40 }, (_, index) => String(index + 1).padStart(2, '0')));
+  assert.equal(new Set(en.map(item => item.slug)).size, en.length);
+  assert.deepEqual([...new Set(en.map(item => item.group))], academyTopics);
+  for (const locale of locales) {
+    const rows = localized[locale];
+    assert.deepEqual(rows.map(identity), en.map(identity));
+    for (const item of rows) {
+      assert.match(item.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      assert.match(item.href, /^\/(?:app(?:[/?]|$)|pricing$|models(?:\/|$)|integrations\/|ai-video-engines\/|docs\/)/);
+      assert.doesNotMatch(item.href, /(?:token|secret|signature|jobId|email|https?:|@)/i);
+      assert.equal(item.steps.length, 3);
+      assert.equal(item.related.length, 2);
+      assert.equal(new Set([...item.related, item.id]).size, 3);
+      assert.ok(item.related.every(id => ids.includes(id)));
+      assert.ok(['example', 'prompt'].includes(item.exampleType));
+      const text = [item.title, item.summary, item.cta, item.needs, item.caution, item.example,
+        ...item.steps.flatMap(step => [step.title, step.body])];
+      assert.ok(text.every(value => typeof value === 'string' && value.trim()), `${locale}/${item.id} missing copy`);
+    }
+  }
+});
+
+test('the two related lessons on each guide lead to the whole collection', () => {
+  const links = new Map(en.map(lesson => [lesson.id, lesson.related]));
+  for (const id of links.keys()) {
+    const reachable = new Set([id]);
+    for (const current of reachable) {
+      for (const related of links.get(current) ?? []) reachable.add(related);
+    }
+    assert.equal(reachable.size, links.size, id);
+  }
+});
+
+for (const locale of locales) {
+  test(`${locale} publishes crawlable URLs, honest article metadata and a compact search catalog`, () => {
+    const lessons = academyLessons(locale);
+    assert.deepEqual(lessons.map(identity), academyLessons('en').map(identity));
+    const featured = featuredLesson(lessons);
+    assert.equal(featured.id, '12');
+    const cards = lessons.map(lessonCard);
+    assert.equal(searchLessons(cards, '', '', academyCopy[locale].groups).length, lessons.length);
+    assert.ok(searchLessons(cards, 'HappyWan', 'video', academyCopy[locale].groups).some(item => item.id === '12'));
+    assert.equal(searchLessons(cards, 'not-a-real-lesson-zz', '', academyCopy[locale].groups).length, 0);
+    for (const record of cards) {
+      assert.ok(!('example' in record || 'transcripts' in record || 'steps' in record));
+      assert.equal(record.poster, lessonPoster(record.id));
+    }
+    const schemas = JSON.stringify(directorySchemas(locale, lessons));
+    assert.match(schemas, /"@type":"CollectionPage"/);
+    assert.match(schemas, /"@type":"ItemList"/);
+    for (const lesson of [undefined, ...lessons]) {
+      const metadata = academyMetadata(locale, lesson ?? featured, Boolean(lesson));
+      const path = academyPath(lesson);
+      const url = getLocalizedUrl(locale, path);
+      assert.equal(metadata.alternates?.canonical, url);
+      assert.equal(metadata.openGraph?.url, url);
+      assert.ok(metadata.description && metadata.description.length <= 160 && !metadata.description.endsWith('…'), path);
+      for (const lang of locales) assert.equal(metadata.alternates?.languages?.[lang], getLocalizedUrl(lang, path));
+      assert.equal(metadata.alternates?.languages?.['x-default'], getLocalizedUrl('en', path));
+      if (!lesson) continue;
+      assert.ok(schemas.includes(url));
+      const article = JSON.stringify(lessonSchemas(locale, lesson, null));
+      assert.match(article, /"@type":"TechArticle"/);
+      assert.match(article, /"@type":"BreadcrumbList"/);
+      assert.doesNotMatch(article, /VideoObject|uploadDate|contentUrl|HowTo|FAQPage/);
+      assert.ok(article.includes(url));
+    }
+  });
+}
+
+test('accent-insensitive search matches the requested lesson and keeps the selected topic', () => {
+  const cards = academyLessons('fr').map(lessonCard);
+  const search = (topic: string) => searchLessons(cards, 'VIDEO    reference', topic, academyCopy.fr.groups);
+  assert.ok(search('video').some(item => item.id === '12'));
+  assert.ok(!search('image').some(item => item.id === '12'));
+});
+
+test('search finds the exact product controls, localized model versions and episode numbers', () => {
+  const cases = [
+    ['GPT Image 2.6 Sunburst', '05'], ['Nano Banana 2', '06'], ['Seedance 2,5 Flash', '10'],
+    ['Eleven v4', '27'], ['Lyria 3 Clip', '29'], ['Use prompt', '31'],
+  ];
+  for (const locale of locales) {
+    const cards = academyLessons(locale).map(lessonCard);
+    const find = (input: string) => searchLessons(cards, input, '', academyCopy[locale].groups).map(item => item.id);
+    for (const [needle, id] of cases) assert.ok(find(needle).includes(id), locale + ' ' + needle);
+    assert.deepEqual(find('07'), ['07']);
+    assert.ok(!find('2.6').includes('26'));
+  }
+});

@@ -116,6 +116,7 @@ function FooterContent({ navigation }: { navigation: MarketingFooterNavigation }
       label: labelFor('footer.sections.product.items.paygVideo', 'Pay-as-you-go AI video'),
       href: { pathname: '/pay-as-you-go-ai-video-generator' },
     },
+    { key: 'academy', label: 'MaxVideoAI Academy', href: '/academy' },
     { key: 'all-tools', label: labelFor('nav.dropdown.allTools', 'All tools'), href: '/tools' },
   ];
 
