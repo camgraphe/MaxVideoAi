@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { EngineCaps } from '@/types/engines';
 import {
+  compareEnginesByCataloguePriority,
   compareEnginesByDefaultPriority,
   buildEngineFamilyGroups,
   ENGINE_LEGACY_STORAGE_KEY,
@@ -83,12 +84,12 @@ export function useEngineSelectRegistry({
     if (!selectedEngine) return [];
     const selectedVariantGroup = getEngineSelectAppMetadata(selectedEngine.id, registryMeta)?.variantGroup;
     if (selectedVariantGroup) {
-      return availableEngines.filter(
-        (entry) => getEngineSelectAppMetadata(entry.id, registryMeta)?.variantGroup === selectedVariantGroup
-      );
+      return availableEngines
+        .filter((entry) => getEngineSelectAppMetadata(entry.id, registryMeta)?.variantGroup === selectedVariantGroup)
+        .sort((a, b) => compareEnginesByCataloguePriority(a, b, registryMeta, undefined, engineScores));
     }
     return [];
-  }, [availableEngines, registryMeta, selectedEngine]);
+  }, [availableEngines, engineScores, registryMeta, selectedEngine]);
 
   useEffect(() => {
     if (registryMeta) return;

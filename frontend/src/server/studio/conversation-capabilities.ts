@@ -53,7 +53,7 @@ export function studioVisualCatalog(candidates: AgentPublicGenerationEngine[]): 
       return row?.lifecycle === 'current' && row.modes.includes(mode) && row.editorialGuidance?.level !== 'on_request';
     });
     if (!active.length) continue;
-    const picks = getPickerRecommendations(active.map(c => c.engine), mode).flatMap(group => group.ids);
+    const picks = getPickerRecommendations(active.map(c => c.engine), mode, 'assistant').flatMap(group => group.ids);
     const edits = mode === 'v2v' ? active.map(c => c.engine.id)
       .filter(id => Number.isFinite(currentVideoWorkflowPreferenceRank(id, mode)))
       .sort((a, b) => currentVideoWorkflowPreferenceRank(a, mode) - currentVideoWorkflowPreferenceRank(b, mode)) : [];

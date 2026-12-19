@@ -363,7 +363,7 @@ export async function compareGenerationPrices(
   if (input.modelOrder && (base.surface === 'video' || studioImage)) {
     if (input.modelOrder === 'recommended') {
       const mode = base.mode as Mode;
-      const picker = getPickerRecommendations(candidates.map(candidate => candidate.engine), mode).flatMap(group => group.ids);
+      const picker = getPickerRecommendations(candidates.map(candidate => candidate.engine), mode, 'assistant').flatMap(group => group.ids);
       const priorities = [...new Set([...(input.candidateModelIds ?? []), ...(input.studioEdit?.preferred ?? [])])];
       const rank = (ids: string[], id: string) => {
         const index = ids.indexOf(id);

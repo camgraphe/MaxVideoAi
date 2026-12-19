@@ -7,6 +7,20 @@ BytePlus tutorial. Its dated recommendation applies to cinematic sequences.
 Publication and executability are checked separately for each variant.
 The package, tool schemas, descriptions and confirmation rules are unchanged.
 
+The live catalogue returned five executable modes for 2.6. A 30-second
+720p story with still references initially returned 2.5 ahead of 2.6. The
+family filter keeps one version and the existing discovery order favors
+2.5. The 19 December editorial decision changes the Seedance slot for
+`cinematic_story` and `multi_shot` creation only. Prefer 2.6 when both
+versions qualify equally and its exact review is current. Preserve named
+choices, other families, edits, extensions and the default workspace order.
+Explicit cost priorities and budget ceilings keep the existing pricing
+path. For a cost comparison, request current quotes at a shared resolution
+with the same duration, audio and inputs. A request for 4K must retain
+that resolution. Cover both variants together in
+`tests/mcp-model-recommendations.test.ts` so an inactive variant in a
+local fixture cannot mask the production ordering.
+
 The local metadata check covered both profiles and all 1,024 combinations
 of capability flags per profile. Maximum instruction sizes were 1,991 bytes
 for direct clients and 1,960 for the directory. With all gates enabled, the
