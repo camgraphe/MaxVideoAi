@@ -44,7 +44,7 @@ export function BestForDetailView({ alsoAvailable, content, copy, entry, example
       </div>}
     </div>
     <BestForModelChoices picks={rankedPicks} locale={locale} usecase={entry.slug} />
-    <BestForCreatePaths locale={locale} />
+    <BestForCreatePaths locale={locale} usecase={entry.slug} />
     <section className="bf-reading" aria-label={C.details[locale]}>
       <h2>{C.details[locale]}</h2><BestForContent content={content} contentComing={copy.contentComing} locale={locale} />
     </section>

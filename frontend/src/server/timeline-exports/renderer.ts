@@ -21,6 +21,7 @@ import {
   type TimelineExportJobRecord,
 } from './repository';
 import type { TimelineExportRenderProps } from '@/remotion/timeline-export/types';
+import { timelineExportAudioSettings } from './audio-timing';
 import { parseTimelineExportManifest } from './render-request';
 import { sanitizeProviderMediaDiagnostics } from '@/server/provider-media-diagnostics';
 import { prepareTimelineExportRenderMedia, validateTimelineExportManifestMediaUrls } from './media-security';
@@ -264,6 +265,8 @@ export async function renderTimelineExportJob(job: TimelineExportJobRecord): Pro
         serveUrl,
         codec: 'h264',
         ...TIMELINE_EXPORT_COLOR_SETTINGS,
+        ...timelineExportAudioSettings(composition),
+        muted: !inputProps.includeAudio,
         outputLocation: outputPath,
         inputProps,
         browserExecutable,

@@ -55,7 +55,7 @@ export const fr: ComparisonCopy = {
     title: 'Un brief. Une conversation.\nUn prix à valider.',
     description: 'Développez votre idée avec Milo dans Studio ou connectez un assistant compatible via MCP.',
     steps: ['Partagez votre idée', 'Consultez le devis', 'Validez la génération'],
-    note: 'Milo Lite est gratuit dans les limites d’usage. L’assistance Standard et Max utilise des crédits distincts de ceux des générations média.',
+    note: 'Milo Lite est gratuit dans les limites d’usage. Standard et Max partagent le même solde de crédits Milo. La génération de médias est facturée à part.',
     studio: 'Découvrir Studio', mcp: 'Connecter votre assistant',
     imageAlt: 'Le Studio de MaxVideoAI avec Milo, une montre en référence et le champ où saisir le brief créatif.',
     imageCaption: 'Interface Studio · exemple avec une référence produit',
@@ -83,7 +83,7 @@ export const fr: ComparisonCopy = {
     title: 'Avant de choisir',
     items: [
       { question: 'Comment comparer les prix de MaxVideoAI et Higgsfield ?', answer: 'MaxVideoAI affiche le prix de vos réglages avant génération et propose des recharges média dès 10 USD sans abonnement. Pour comparer avec Higgsfield, alignez le modèle, les réglages et le nombre d’essais, puis comptez l’abonnement éventuel et le quota réellement utilisé. Le total dépend de votre production et des offres applicables.' },
-      { question: 'Que puis-je faire gratuitement sur MaxVideoAI ?', answer: 'Consultez le prix d’une vidéo sans vous connecter. Après connexion, préparez vos briefs avec Milo Lite gratuitement dans les limites d’usage. Les générations média sont payées depuis votre portefeuille, rechargeable dès 10 USD. Milo Standard et Max utilisent des crédits d’assistance distincts.' },
+      { question: 'Que puis-je faire gratuitement sur MaxVideoAI ?', answer: 'Consultez le prix d’une vidéo sans vous connecter. Après connexion, préparez vos briefs avec Milo Lite gratuitement dans les limites d’usage. Les générations média sont payées depuis votre portefeuille, rechargeable dès 10 USD. Standard et Max partagent le même solde de crédits Milo.' },
       { question: 'Higgsfield propose-t-il du paiement à l’usage ?', answer: 'Son API développeur propose une facturation distincte à l’usage, en dollars. Ce comparatif porte sur les packs de crédits de l’offre Web grand public, qui exigent un abonnement actif, et sur la configuration MCP standard. Les essais et offres Unlimited peuvent changer la comparaison pour les utilisateurs éligibles.' },
       { question: 'Que comparer pour une vidéo de 20 secondes ?', answer: 'Vérifiez d’abord que les deux services proposent la même version du modèle et prennent en charge une sortie de 20 secondes avec le même mode, la même résolution, le même ratio d’image, les mêmes réglages audio et les mêmes références, dont la durée des vidéos de référence. Comparez séparément le devis du rendu, la somme à verser au départ et le solde inutilisé. Deux clips plus courts peuvent donner un résultat différent d’une génération native de 20 secondes.' },
       {

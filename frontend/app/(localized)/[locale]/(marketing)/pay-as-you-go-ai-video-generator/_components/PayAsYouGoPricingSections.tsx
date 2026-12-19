@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { CreditPurchaseNotes } from '@/components/marketing/CreditPurchaseNotes';
 import { EngineIcon } from '@/components/ui/EngineIcon';
 import { Link } from '@/i18n/navigation';
@@ -142,12 +142,7 @@ export function PayAsYouGoExampleCostsSection({ data }: PayAsYouGoPageDataProps)
             {data.exampleCosts.studioLinkLabel}
           </Link>
         </div>
-        <details className="group/terms mt-4 border-y border-hairline">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-base font-semibold text-text-primary [&::-webkit-details-marker]:hidden">
-            {data.exampleCosts.creditNotes.title}<ChevronDown aria-hidden className="h-4 w-4 group-open/terms:rotate-180" />
-          </summary>
-          <CreditPurchaseNotes copy={data.exampleCosts.creditNotes} />
-        </details>
+        <CreditPurchaseNotes copy={data.exampleCosts.creditNotes} location="payg" />
       </div>
     </section>
   );

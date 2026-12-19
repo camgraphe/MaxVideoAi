@@ -19,6 +19,19 @@ const ENGLISH_ENTRY_COPY = {
 };
 
 export function studioConversationEntryCopy(locale: string): typeof ENGLISH_ENTRY_COPY {
+  if (locale === 'es') return {
+    eyebrow: 'TU ESPACIO CREATIVO',
+    title: '¿Qué quieres hacer?',
+    description: 'Describe tu idea. Milo se encarga de los prompts y las herramientas.',
+    open: 'Abrir Studio',
+    opening: 'Abriendo Studio…',
+    retry: 'Volver a intentar',
+    note: 'Revisa el precio antes de confirmar cada generación.',
+    projectName: 'Proyecto sin título',
+    error: 'Studio no pudo confirmar tu proyecto. Inténtalo otra vez para recuperar el mismo proyecto.',
+    unauthorized: 'Vuelve a iniciar sesión e intenta abrir Studio de nuevo.',
+    unavailable: 'Studio no está disponible en este momento. Inténtalo de nuevo.',
+  };
   if (locale !== 'fr') return ENGLISH_ENTRY_COPY;
   return {
     eyebrow: 'VOTRE ESPACE CRÉATIF',

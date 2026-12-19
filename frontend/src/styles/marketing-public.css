@@ -64,8 +64,8 @@
 .marketing-site .marketing-menu-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;border-bottom:1px solid var(--hairline)}
 .marketing-site .marketing-menu-body{padding:20px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
 .marketing-site .marketing-menu-caption{font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:var(--text-muted);margin-bottom:12px}
-.marketing-site .marketing-menu-create{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:28px}
-.marketing-site .marketing-menu-create>a{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:14px 12px;border:1px solid var(--hairline);border-radius:10px;background:var(--surface);font-size:13px;font-weight:600;min-height:84px}
+.marketing-site .marketing-menu-create{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:28px}
+.marketing-site .marketing-menu-create>a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:10px 4px;border:1px solid var(--hairline);border-radius:10px;background:var(--surface);font-size:13px;font-weight:600;min-height:76px}
 .marketing-site .marketing-menu-nav{display:flex;flex-direction:column;gap:4px}
 .marketing-site .marketing-menu-row{display:flex;align-items:center;gap:12px;min-height:46px;padding:10px 12px;border-radius:8px;color:var(--text-primary);font-size:14px;font-weight:550}
 .marketing-site .marketing-menu-row:hover,.marketing-site .marketing-menu-row[aria-expanded=true],.marketing-site .marketing-menu-create>a:hover{background:var(--surface-2)}

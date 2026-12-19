@@ -1,3 +1,4 @@
+import './helpers/server-view-styles';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { createRequire } from 'node:module';

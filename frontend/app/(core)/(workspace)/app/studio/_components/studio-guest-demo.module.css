@@ -29,3 +29,13 @@
 .dialog>a.primary {margin-top:24px;}
 @media(max-width:1100px) {.canvas {display:flex!important;flex-direction:column;gap:10px;}.canvas>div:last-child {flex:1;}.musicCard {min-width:188px!important;}.musicSurface {height:128px;}}
 @media(max-width:600px) {.canvas {padding:0 16px 14px!important;}.dialog {padding:20px;}.dialog h2 {font-size:21px;}}
+.canvas[data-idea-entry] {display:flex;justify-content:center;align-items:stretch}
+.canvas[data-idea-entry]>div {max-width:730px;margin-inline:auto;overflow:auto;justify-content:safe center}
+.startIdea {display:grid;justify-items:center;gap:14px;text-align:center;padding:12px 0}
+.startIdea .thumb {width:78px;aspect-ratio:1;border:3px solid white;border-radius:17px;box-shadow:0 6px 15px #161d1424;rotate:-4deg;background-origin:border-box}
+.startIdea h2 {margin:4px 0 0;font-weight:550;font-size:clamp(28px,3vw,40px);line-height:1.12;letter-spacing:-.05em}
+.startIdea p {margin:0;color:var(--studio-muted);font-size:15px;line-height:1.45}
+@media (max-height:580px) {
+  .startIdea .thumb,.startIdea p {display:none}
+  .startIdea {padding:0}
+}

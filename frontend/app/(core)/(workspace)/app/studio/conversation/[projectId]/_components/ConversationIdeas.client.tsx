@@ -4,21 +4,12 @@ import {useEffect, useLayoutEffect, useId, useRef, useState} from 'react';
 import {ArrowLeft, ArrowRight, ArrowUpRight, Film, Clapperboard, Globe2, Image as Picture, Music2, PanelsTopLeft,
   Pause, PenLine, Play, SlidersHorizontal, Video, Wallet, X} from 'lucide-react';
 import {conversationIdeas, ideaCopy, type IdeaLocale} from '../_lib/conversation-ideas';
+import {MiloIdeaArtwork} from '@/components/milo/MiloIdeaArtwork';
 import css from '../conversation-ideas.module.css';
 
 type Props = {locale:IdeaLocale; web:boolean; media:boolean; onDraft:(value:string)=>void};
 type Idea = ReturnType<typeof conversationIdeas>[number];
 const pageSize = 3;
-
-// The same prompt keeps its photo in every language, in both the carousel and the dialog.
-// Each position selects one cell in the 3 × 4 contact sheet in conversation-ideas.module.css.
-const artwork: Record<Idea['id'], string> = {
-  animate: '0% 0%', ugc: '50% 0%', photos: '100% 0%',
-  modify: '0% 33.3333%', site: '50% 33.3333%', sound: '100% 33.3333%',
-  prompt: '0% 66.6667%', references: '50% 66.6667%', estimate: '100% 66.6667%',
-  image: '0% 100%', board: '50% 100%', idea: '100% 100%',
-  retouch: '0% 33.3333%', concept: '50% 33.3333%',
-};
 
 export function ConversationIdeas({locale, web, media, onDraft}: Props) {
   const t = ideaCopy(locale);
@@ -58,7 +49,7 @@ export function ConversationIdeas({locale, web, media, onDraft}: Props) {
         if (all.current?.open) all.current.close();
         onDraft(message);
       }}>
-        <span className={css.art} aria-hidden="true" style={{backgroundPosition: artwork[id]}}/>
+        <MiloIdeaArtwork id={id} className={css.art}/>
         <span className={css.prompt}>{message.trim()}{incomplete ? '…' : ''}</span>
         <ArrowUpRight size={16} strokeWidth={1.6} aria-hidden="true"/>
       </button>

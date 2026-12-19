@@ -56,7 +56,7 @@ for(const browserType of [chromium,webkit])test(`Milo controls never submit the 
   await open();await click('Lite');await click('Explore Max');await click('Explore Lite');await click('Continue with Lite');await expect(page.getByRole('dialog')).toHaveCount(0);assert.equal(choices.at(-1).action,'select_luna');
   await open();await click('Standard');
   const packs=page.getByRole('group',{name:'Milo pack price',exact:true});for(const name of ['$2 2,000 credits','$5 5,000 credits','$10 10,000 credits']){await packs.getByRole('button',{name,exact:true}).click();await noMediaRun(page,name);}
-  const beforePurchase=choices.length;await click('Buy $10 Milo pack');assert.equal(choices.length,beforePurchase);await click('Back to assistance');await click('Buy $10 Milo pack');
+  const beforePurchase=choices.length;await click('Review $10 Milo pack');assert.equal(choices.length,beforePurchase);await click('Back to assistance');await click('Review $10 Milo pack');
   if(process.env.PROMPT_ASSISTANCE_EVIDENCE_DIR)await page.screenshot({path:join(process.env.PROMPT_ASSISTANCE_EVIDENCE_DIR,`image-form-milo-${browserType.name()}.png`),fullPage:true});
   await click('Confirm purchase · $10');await expect(page.getByRole('dialog')).toHaveCount(0);assert.equal(choices.at(-1).action,'purchase_pack');assert.equal(choices.at(-1).amountCents,1000);assert.match(choices.at(-1).purchaseKey,/^[a-f0-9-]{36}$/);
   await open();await click('Standard');await click('Pause purchased Milo usage');await expect(page.getByRole('dialog')).toHaveCount(0);assert.equal(choices.at(-1).action,'disable_paid');

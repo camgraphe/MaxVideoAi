@@ -564,7 +564,7 @@
           "Precio antes de generar",
           "Paga solo generaciones correctas",
           "Sin suscripción",
-          "Reembolso automático si falla"
+          "Recuperas el saldo si hay un fallo técnico"
         ],
         "valueCards": [
           {
@@ -581,7 +581,7 @@
           },
           {
             "title": "Sin suscripción",
-            "body": "Recarga cuando lo necesites. Las generaciones fallidas se reembolsan automáticamente."
+            "body": "Recarga cuando lo necesites. Si hay un fallo técnico, recuperas los créditos en tu monedero."
           }
         ],
         "mockup": {
@@ -1186,8 +1186,8 @@
             "body": "Sin suscripción. Añade créditos cuando los necesites."
           },
           {
-            "title": "Auto-reembolsos",
-            "body": "Las generaciones fallidas se reembolsan automáticamente."
+            "title": "Tus créditos",
+            "body": "Si la generación falla por un problema técnico, recuperas los créditos en tu monedero."
           },
           {
             "title": "Recibos",
@@ -1422,7 +1422,7 @@
       },
       {
         "title": "Créditos prepago: tú mantienes el control.",
-        "body": "Recarga una vez, controla el gasto desde el encabezado y recibe reembolsos automáticos si falla una generación."
+        "body": "Consulta tu saldo en la parte superior de la página. Si hay un fallo técnico, recuperas los créditos usados."
       },
       {
         "title": "Todos tus modelos en un solo lugar.",
@@ -1570,7 +1570,7 @@
     "pricing": {
       "badge": "Antes de generar",
       "title": "Conoce el precio antes de comprometerte.",
-      "body": "MaxVideoAI mantiene el precio visible entre modelos: ves el precio antes de lanzar, los fallos se reembolsan automáticamente y controlas el gasto desde un solo espacio.",
+      "body": "Revisa el precio antes de generar y controla el gasto de todos los modelos en un solo monedero. Si hay un fallo técnico, recuperas el saldo.",
       "link": "Ver precios"
     },
     "trust": {
@@ -1762,8 +1762,8 @@
       "badges": [
         "Sin suscripción",
         "Explora la app antes de registrarte",
-        "Recarga saldo cuando lo necesites",
-        "Las generaciones fallidas se reembolsan"
+        "Recarga tu monedero desde {minimum}",
+        "Recuperas el saldo si hay un fallo técnico"
       ],
       "link": {
         "before": "Compara los precios entre motores en nuestra ",
@@ -1908,7 +1908,7 @@
     "refunds": {
       "title": "Reembolsos y protecciones",
       "points": [
-        "Reembolsos automáticos cuando las renderizaciones fallan o los proveedores incumplen los SLA.",
+        "Si hay un fallo técnico, recuperas los créditos en tu monedero.",
         "Recibos desglosados con motor, duración, resolución y complementos.",
         "Protecciones de la billetera con Créditos recargables opcionales que requieren varios aprobadores.",
         "La tarifa de la aplicación se reconoce de inmediato; la parte del proveedor se liquida al realizar el pago.",
@@ -1945,7 +1945,7 @@
         },
         {
           "question": "¿Las generaciones fallidas cuestan créditos?",
-          "answer": "Un fallo técnico es distinto de un clip terminado que no te gusta. Las generaciones fallidas reciben un reembolso de créditos; la insatisfacción subjetiva con un resultado terminado normalmente no es reembolsable. Consulta la política de devoluciones para conocer las condiciones."
+          "answer": "Si la generación falla por un problema técnico, recuperas los créditos en tu monedero. Se cobra cada generación completada, aunque decidas probar otra toma. Consulta los detalles en la política de devoluciones."
         },
         {
           "question": "¿Necesito una suscripción?",
@@ -6860,6 +6860,10 @@
       }
     },
     "continuation": {
+      "studioCredits": {
+        "title": "Consulta tu saldo de Milo",
+        "body": "Inicia sesión para ver tus créditos incluidos, tus packs y las opciones de recarga. Verás el precio antes de confirmar la compra."
+      },
       "studio": {
         "title": "Continuar a Studio",
         "body": "Crea una cuenta o inicia sesión para volver a Studio y preparar tu imagen o clip. Abrir el espacio no inicia una generación de pago."
@@ -8467,7 +8471,7 @@
           },
           {
             "label": "Sin sorpresas",
-            "body": "Los jobs fallidos se reembolsan automáticamente."
+            "body": "Si el procesamiento falla, recuperas los créditos en tu monedero."
           },
           {
             "label": "Exports para edición",
@@ -8595,7 +8599,7 @@
         },
         {
           "q": "¿Cómo se estima el precio?",
-          "a": "MaxVideoAI lee la duración y muestra una estimación de wallet antes de iniciar. Los runs fallidos se reembolsan automáticamente."
+          "a": "MaxVideoAI calcula el precio según la duración del clip y te lo muestra antes de empezar. Si el procesamiento falla, recuperas los créditos en tu monedero."
         },
         {
           "q": "¿Cuánto puede durar el video?",

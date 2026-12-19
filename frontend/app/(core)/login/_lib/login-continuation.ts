@@ -54,6 +54,11 @@ export function buildLoginContinuation({ copy, locale, nextPath }: LoginContinua
     return { kind: 'billing', ...copy.billingGeneric };
   }
 
+  if (pathname === '/app/studio' && target.searchParams.get('panel') === 'credits' &&
+    target.searchParams.getAll('panel').length === 1 &&
+    !['starter','example','continueDraft'].some(key => target.searchParams.has(key))) {
+    return { kind: 'studio', ...copy.studioCredits };
+  }
   if (isRoute(pathname, '/app/studio')) return { kind: 'studio', ...copy.studio };
   if (isRoute(pathname, '/app/image')) return { kind: 'image', ...copy.image };
   if (isRoute(pathname, '/app/audio')) return { kind: 'audio', ...copy.audio };

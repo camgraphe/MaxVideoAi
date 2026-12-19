@@ -4,8 +4,7 @@ import { ArrowRight, Check, MessageCircle, PanelsTopLeft, Sparkles } from 'lucid
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import type { StudioMarketingCopy } from '../_lib/studio-marketing-copy';
-import { illustratedBrief } from '../_lib/illustrated-brief';
-import { StudioBrief } from './StudioBrief.client';
+import { StudioDirector } from './StudioDirector';
 import styles from './studio-marketing.module.css';
 
 // Real connected-project fixture capture with Milo; no account data or generated balance.
@@ -14,26 +13,28 @@ const icons = [MessageCircle, Sparkles, PanelsTopLeft];
 
 export function StudioMarketingPage({ copy, locale }: { copy: StudioMarketingCopy; locale: AppLocale }) {
   const entryHref = `/api/studio/marketing-entry?lang=${locale}`;
-  const brief = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3' ? illustratedBrief(locale) : null;
+  if (process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3') {
+    return <StudioDirector locale={locale} entryHref={entryHref} copy={copy} />;
+  }
   const preview = (
     <figure className={styles.preview}>
-      <Image src={STUDIO_PREVIEW_IMAGE} alt={copy.imageAlt} width={1354} height={832} sizes="(min-width: 1348px) 700px, (min-width: 1000px) 56vw, (min-width: 761px) 50vw, 100vw" priority={!brief} />
+      <Image src={STUDIO_PREVIEW_IMAGE} alt={copy.imageAlt} width={1354} height={832} sizes="(min-width: 1348px) 700px, (min-width: 1000px) 56vw, (min-width: 761px) 50vw, 100vw" priority />
       <figcaption>{copy.imageCaption}</figcaption>
     </figure>
   );
-  return <div className={styles.page} data-illustrated={brief ? 'true' : undefined}>
+  return <div className={styles.page}>
     <section className={styles.hero} aria-labelledby="studio-title">
       <div className={styles.heroCopy}>
         <p className={styles.eyebrow}><span />{copy.eyebrow}</p>
-        <h1 id="studio-title">{brief?.title ?? copy.title}</h1>
-        <p className={styles.introduction}>{brief?.intro ?? copy.introduction}</p>
+        <h1 id="studio-title">{copy.title}</h1>
+        <p className={styles.introduction}>{copy.introduction}</p>
         <div className={styles.actions}>
           <NextLink className={styles.primary} href={entryHref} prefetch={false} data-analytics-event="cta_click" data-analytics-cta-name="studio_open" data-analytics-cta-location="studio_hero" data-analytics-target-family="studio">{copy.primaryCta}<ArrowRight size={17} aria-hidden="true" /></NextLink>
         </div>
       </div>
       <div className={styles.heroMedia}>
-        {brief ? <StudioBrief brief={brief} /> : preview}
-        {!brief && <div className={styles.brief}><span>{copy.brief.label}</span><p>{copy.brief.body}</p></div>}
+        {preview}
+        <div className={styles.brief}><span>{copy.brief.label}</span><p>{copy.brief.body}</p></div>
       </div>
       <div className={styles.entryNotes}>
         <a className={styles.secondary} href="#workflow">{copy.secondaryCta}<span aria-hidden="true">↓</span></a>
@@ -43,9 +44,8 @@ export function StudioMarketingPage({ copy, locale }: { copy: StudioMarketingCop
       </div>
     </section>
     <section className={styles.workflow} id="workflow" aria-labelledby="studio-workflow">
-      {!brief && <p className={styles.eyebrow}>{copy.workflow.eyebrow}</p>}
-      <h2 id="studio-workflow">{brief?.workflow ?? copy.workflow.title}</h2>
-      {brief && preview}
+      <p className={styles.eyebrow}>{copy.workflow.eyebrow}</p>
+      <h2 id="studio-workflow">{copy.workflow.title}</h2>
       <ol className={styles.steps}>{copy.workflow.steps.map((step, index) => <li key={step.title}>
         <span className={styles.number}>0{index + 1}</span><h3>{step.title}</h3><p>{step.body}</p>
       </li>)}</ol>

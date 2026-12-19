@@ -6,7 +6,7 @@ import {createRoot} from 'react-dom/client';
 import {JSDOM} from 'jsdom';
 import {AppRouterContext} from 'next/dist/shared/lib/app-router-context.shared-runtime';
 
-async function mount() {
+async function mount(extra: {showNew?:boolean;hasDraft?:boolean;preventCreate?:boolean;locale?:'fr'|'es'}={}) {
   const require=createRequire(import.meta.url),css=require.extensions['.css'];
   require.extensions['.css']=module=>{module.exports={};};
   const dom=new JSDOM('<div id="root"></div>',{url:'http://localhost/app/studio/conversation/project_current',pretendToBeVisual:true});
@@ -23,7 +23,7 @@ async function mount() {
   const module=await import('../frontend/app/(core)/(workspace)/app/studio/_components/ConversationProjects.client').catch(()=>null);
   assert.ok(module?.ConversationProjects,'projects dialog exists');
   const root=createRoot(dom.window.document.getElementById('root')!);
-  const render=async(accountKey='owner')=>act(async()=>root.render(React.createElement(AppRouterContext.Provider,{value:router},React.createElement(module.ConversationProjects,{key:accountKey,accountKey,currentProjectId:'project_current',locale:'en'}))));
+  const render=async(accountKey='owner')=>act(async()=>root.render(React.createElement(AppRouterContext.Provider,{value:router},React.createElement(module.ConversationProjects,{key:accountKey,accountKey,currentProjectId:'project_current',locale:'en',...extra}))));
   await render();
   const button=(name:string)=>Array.from(dom.window.document.querySelectorAll('button')).find(el=>(el.getAttribute('aria-label')??el.textContent??'').trim()===name)!;
   return {dom,requests,destinations,button,render,async close(){await act(async()=>root.unmount());globalThis.fetch=originalFetch;dom.window.close();for(const [key,value] of previous){if(value)Object.defineProperty(globalThis,key,value);else Reflect.deleteProperty(globalThis,key);}if(css)require.extensions['.css']=css;else delete require.extensions['.css'];}};
@@ -115,4 +115,52 @@ test('an account change discards a pending rename acknowledgement',async()=>{
     await act(async()=>view.requests[1].pending.resolve(Response.json({ok:true,result:{projectId:'project_current',name:'Previous account',updatedAt:'2026-10-05T12:00:00Z'}})));
     assert.equal(view.dom.window.document.querySelector('dialog'),null);assert.deepEqual(view.destinations,[]);
   }finally{await view.close();}
+});
+
+test('the header shortcut protects a draft and creates only after confirmation',async()=>{
+  const view=await mount({showNew:true,hasDraft:true});
+  try {
+    await act(async()=>view.button('New conversation').click());
+    assert.match(view.dom.window.document.querySelector('dialog')?.textContent??'',/unsent message/);
+    await act(async()=>view.button('Keep writing').click());
+    assert.equal(view.requests.length,0);
+    assert.deepEqual(view.destinations,[]);
+    await act(async()=>view.button('New conversation').click());
+    await act(async()=>view.button('Start a new chat').click());
+    assert.equal(view.requests.length,1);
+    assert.equal(view.requests[0].init.method,'POST');
+    assert.equal(view.button('New conversation').disabled,true);
+    await act(async()=>view.requests[0].pending.resolve(Response.json({ok:true,result:{projectId:'project_new_owner'}})));
+    assert.deepEqual(view.destinations,['/app/studio/conversation/project_new_owner']);
+  }finally{await view.close();}
+});
+
+test('the chat shortcut stays inactive during an upload',async()=>{
+  const view=await mount({showNew:true,preventCreate:true});
+  try {
+    assert.equal(view.button('New conversation').disabled,true);
+    await act(async()=>view.button('New conversation').click());
+    assert.equal(view.requests.length,0);
+  }finally{await view.close();}
+});
+
+test('projects keep the selected language when opening a draft from the header',async()=>{
+  for (const [locale,projects,start,stay,title,rename] of [
+    ['fr','Projets','Nouvelle conversation','Continuer à écrire','Vos projets','Renommer Démo'],
+    ['es','Proyectos','Nueva conversación','Seguir escribiendo','Tus proyectos','Cambiar el nombre de Démo'],
+  ] as const) {
+    const view=await mount({showNew:true,hasDraft:true,locale});
+    try {
+      await act(async()=>view.button(start).click());
+      await act(async()=>view.button(stay).click());
+      await act(async()=>view.button(projects).click());
+      assert.equal(view.dom.window.document.querySelector('dialog h2')?.textContent,title);
+      await act(async()=>view.requests[0].pending.resolve(Response.json({ok:true,projects:[
+        {id:'project_current',name:'Démo',updatedAt:'2026-10-05T12:00:00Z',persistenceMode:'connected'},
+      ]})));
+      assert.ok(view.button(rename));
+      assert.equal(view.requests.length,1);
+      assert.equal(view.requests[0].init.method??'GET','GET');
+    }finally{await view.close();}
+  }
 });

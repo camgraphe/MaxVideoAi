@@ -6,6 +6,7 @@ import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync,mkdirSync,readd
 import {join,resolve} from 'node:path';
 import {homedir,tmpdir} from 'node:os';
 import {bundle} from '@remotion/bundler';
+import {timelineExportAudioSettings} from '../frontend/src/server/timeline-exports/audio-timing';
 import {makeCancelSignal,renderMedia,selectComposition} from '@remotion/renderer';
 import {buildWorkspaceTimelineRenderManifest} from '../frontend/app/(core)/(workspace)/app/studio/_shared/_lib/workspace-timeline-render';
 import type {WorkspaceTimelineItem} from '../frontend/app/(core)/(workspace)/app/studio/_shared/_lib/workspace-types';
@@ -81,15 +82,15 @@ test('real local render uses GET-only grants and preserves video trim and simult
     const output = join(dir,mode === 'restored' ? 'original-restored.mp4' : muted ? 'music-muted.mp4' : 'voice-and-music.mp4');
     const {cancel,cancelSignal} = makeCancelSignal();
     const timer = setTimeout(cancel,Math.max(1,240_000-(Date.now()-began)));
-    try {await renderMedia({composition,serveUrl,inputProps,outputLocation: output,browserExecutable,codec: 'h264',imageFormat: 'png',colorSpace: 'bt709',concurrency: 1,offthreadVideoThreads: 1,timeoutInMilliseconds: 30_000,cancelSignal});}
+    try {await renderMedia({composition,serveUrl,inputProps,outputLocation: output,browserExecutable,codec: 'h264',...timelineExportAudioSettings(composition),imageFormat: 'png',colorSpace: 'bt709',concurrency: 1,offthreadVideoThreads: 1,timeoutInMilliseconds: 30_000,cancelSignal});}
     finally {clearTimeout(timer);}
     const probe = JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',output],{encoding: 'utf8',timeout: 10_000}));
     const video = probe.streams.find((stream: {codec_type: string}) => stream.codec_type === 'video');
     const audio = probe.streams.find((stream: {codec_type: string}) => stream.codec_type === 'audio');
     assert.deepEqual([video.width,video.height,video.r_frame_rate,Number(video.nb_frames)],[320,180,'30/1',90]);
     assert.equal(Number(video.duration),3,'The visual edit ends at exactly frame 90.');
-    // AAC uses complete 1024-sample packets; report and bound its container tail separately.
-    const maxAacPaddingSec=3*1024/Number(audio.sample_rate);
+    // The MP4 presentation ends with the picture even for a fractional AAC packet.
+    const maxAacPaddingSec=.001;
     assert.ok(Number(probe.format.duration)>=3 && Number(probe.format.duration)<=3+maxAacPaddingSec);
     const pcm = ffmpeg(['-i',output,'-vn','-ac','1','-ar','48000','-f','f32le','pipe:1']);
     if (mode === 'restored') {
@@ -116,6 +117,11 @@ test('real local render uses GET-only grants and preserves video trim and simult
     assert.ok(voice>.08 && voice<.12,'Voice gain is 80%, with no doubled embedded video sound.');
     assert.ok(amplitude(220,.8,1.2)<voice*.02 && amplitude(660,.8,1.2)<voice*.02,'Both source start trims remove the first-second tones.');
     assert.ok(amplitude(880,.1,.4)<voice*.02 && amplitude(880,2.6,2.9)<voice*.02,'Music plays only between timeline seconds 0.5 and 2.5.');
+    if (!muted) {
+      // 25 ms contains exactly 11 cycles of voice and 22 cycles of music.
+      assert.ok(amplitude(880,.504,.529)>voice*.2,'The music cue must start on its frame.');
+      assert.ok(amplitude(880,2.504,2.529)<voice*.025,'No music may spill over the cut.');
+    }
     if(muted) assert.ok(ratio<.02,'Muted music is absent from the rendered mix.');
     else assert.ok(ratio>.27 && ratio<.36,`25% music / 80% voice should be about 0.3125; measured ${ratio}`);
     report[muted ? 'muted' : 'mixed']={path: output,durationSec: Number(probe.format.duration),videoDurationSec: Number(video.duration),aacPaddingSec: Number(probe.format.duration)-3,maxAacPaddingSec,frames: Number(video.nb_frames),voiceAmplitude: voice,musicAmplitude: music,musicVoiceRatio: ratio};
