@@ -68,7 +68,7 @@ export function AcademyGuides(props: Props) {
             <li key={item.id} className="border-b border-hairline last:border-0">
               <Link className="group flex min-h-12 items-center gap-3 py-2 text-sm font-medium text-text-primary hover:text-brand"
                 href={{ pathname: '/academy/[slug]', params: { slug: item.slug } }} currentLocale={locale} prefetch={false}>
-                <Image unoptimized src={lessonPoster(item.id)} width={80} height={45} alt=""
+                <Image src={lessonPoster(item.id)} width={80} height={45} alt="" aria-hidden="true"
                   className="aspect-video w-16 shrink-0 rounded-md object-cover sm:w-20" />
                 <span className="min-w-0 flex-1">{item.shortTitle ?? item.title}</span>
                 <ArrowRight size={16} className="shrink-0 text-brand" aria-hidden />

@@ -127,7 +127,7 @@ export function AcademyIndex({ locale, lessons, featuredId, questionsLabel, ques
             <Link prefetch={false} currentLocale={locale} className="academy-feature" aria-label={featured.title}
               href={{ pathname: '/academy/[slug]', params: { slug: featured.slug } }}>
               <span className="academy-still">
-                <Image priority width={1280} height={720} src={featured.poster} sizes="(max-width: 700px) 96vw, 380px" alt="" />
+                <Image priority width={1280} height={720} src={featured.poster} sizes="(max-width: 700px) 96vw, 380px" alt="" aria-hidden="true" />
                 {featured.duration && <>
                   <span className="academy-play"><Play size={16} fill="currentColor" aria-hidden /></span>
                   <span className="academy-duration">{clock(Math.round(featured.duration))}</span>

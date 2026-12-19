@@ -23,6 +23,17 @@ for (const locale of locales) {
       const expected = ids.flatMap(id => allowed.filter(lesson => lesson.id === id)
         .map(lesson => localizePathFromEnglish(locale, academyPath(lesson))));
       assert.deepEqual(links, expected);
+      const thumbnails = fragment.querySelectorAll('li a img');
+      assert.equal(thumbnails.length, expected.length);
+      for (const thumbnail of thumbnails) {
+        assert.equal(thumbnail.getAttribute('loading'), 'lazy');
+        assert.equal(thumbnail.getAttribute('alt'), '');
+        assert.equal(thumbnail.getAttribute('aria-hidden'), 'true');
+        const src = new URL(thumbnail.getAttribute('src')!, 'https://maxvideoai.com');
+        assert.equal(src.pathname, '/_next/image');
+        const width = Number(src.searchParams.get('w'));
+        assert.ok(width >= 80 && width <= 256, 'Keep guide thumbnails small on existing pages');
+      }
       assert.equal(new Set(links).size, links.length);
       assert.equal(fragment.querySelector('[data-analytics-event]'), null);
     }

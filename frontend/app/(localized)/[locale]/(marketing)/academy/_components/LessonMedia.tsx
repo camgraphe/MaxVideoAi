@@ -18,7 +18,7 @@ export function LessonMedia({ lesson, locale, video }: Props) {
   if (!video) {
     return (
       <div className="academy-player">
-        <Image priority width={1280} height={720} src={poster} sizes="(max-width: 980px) 100vw, 460px" alt="" />
+        <Image priority width={1280} height={720} src={poster} sizes="(max-width: 980px) 100vw, 460px" alt={lesson.title} />
       </div>
     );
   }
