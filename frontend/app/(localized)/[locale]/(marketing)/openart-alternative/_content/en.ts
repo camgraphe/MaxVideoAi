@@ -55,7 +55,7 @@ export const en = {
     },
     chat: {
       label: 'Native assistant',
-      max: 'Plan shots with Milo Lite for free within usage and availability limits. Advanced assistance and media generation have separate credits.',
+      max: 'Plan shots with Milo Lite for free within usage and availability limits. Standard and Max share one Milo credit balance. Media generation is billed separately.',
       openart: 'Chat Mode is free for conversation. Generations and edits spend credits. Ask First shows the model, settings and cost for review before running.',
     },
     mcp: {

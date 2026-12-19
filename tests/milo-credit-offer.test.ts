@@ -6,6 +6,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { getMiloCopy } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-prompt-generator/_lib/milo-copy';
+import { getComparisonCopy } from '../frontend/app/(localized)/[locale]/(marketing)/higgsfield-alternative/_content';
+import { getOpenArtCopy } from '../frontend/app/(localized)/[locale]/(marketing)/openart-alternative/_content';
 import { MiloModeComparison } from '../frontend/components/milo/MiloModeComparison';
 import { miloModes } from '../frontend/components/milo/milo-mode-copy';
 import { MiloCreditOffer } from '../frontend/components/marketing/MiloCreditOffer';
@@ -122,6 +124,30 @@ test('Prompt cards and Studio show the same costs with distinct examples in each
         assert.equal(card.lastElementChild?.textContent, miloModes[locale].funding[i]);
       }
     }
+  }
+});
+
+test('Comparison pages distinguish one shared Milo balance from the cost of generating media', () => {
+  const shared = {
+    en: /Standard and Max share (?:one|a) Milo credit balance/,
+    fr: /Standard et Max partagent le même solde de crédits Milo/,
+    es: /Standard y Max comparten (?:un|el mismo) saldo de créditos de Milo/,
+  };
+  const media = {
+    en: /generation is billed separately/i,
+    fr: /génération de médias est facturée à part/i,
+    es: /generar contenido se cobra aparte/i,
+  };
+  for (const locale of locales) {
+    const comparison = getComparisonCopy(locale);
+    for (const note of [getOpenArtCopy(locale).rows.chat.max, comparison.workflow.note]) {
+      assert.match(note, /Milo Lite/);
+      assert.match(note, shared[locale]);
+      assert.match(note, media[locale]);
+    }
+    const answer = comparison.faq.items.find(item => item.answer.includes('Milo Lite'))?.answer ?? '';
+    assert.match(answer, shared[locale]);
+    assert.match(answer, /10 USD|US\$10/);
   }
 });
 

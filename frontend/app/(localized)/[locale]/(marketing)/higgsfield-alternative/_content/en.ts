@@ -55,7 +55,7 @@ export const en: ComparisonCopy = {
     title: 'An idea. A conversation.\nYour approval.',
     description: 'Build the idea with Milo in Studio, or connect a supported assistant via MCP.',
     steps: ['Bring your idea', 'Review the quote', 'Approve the media'],
-    note: 'Milo Lite is free within limits. Standard / Max assistance and media generation have separate credits.',
+    note: 'Milo Lite is free within limits. Standard and Max share one Milo credit balance. Media generation is billed separately.',
     studio: 'Explore Studio', mcp: 'Connect your assistant',
     imageAlt: 'MaxVideoAI Studio with Milo, a watch reference and the creative brief input.',
     imageCaption: 'Studio interface · example with a product reference',
@@ -83,7 +83,7 @@ export const en: ComparisonCopy = {
     title: 'Before you choose',
     items: [
       { question: 'How do MaxVideoAI and Higgsfield prices compare?', answer: 'MaxVideoAI shows a quote for your settings before generation and offers media top-ups from US$10 without a subscription. To compare Higgsfield, match the model, settings and attempts, then include any required subscription and the allowance you actually use. The total depends on your production and eligible offers.' },
-      { question: 'What can I do for free on MaxVideoAI?', answer: 'Check a video quote without signing in. After signing in, plan briefs with free Milo Lite within usage limits. Media generation uses your wallet, with top-ups from US$10. Milo Standard and Max use separate assistance credits.' },
+      { question: 'What can I do for free on MaxVideoAI?', answer: 'Check a video quote without signing in. After signing in, plan briefs with free Milo Lite within usage limits. Media generation uses your wallet, with top-ups from US$10. Standard and Max share one Milo credit balance.' },
       { question: 'Does Higgsfield have pay-as-you-go access?', answer: 'Its developer API has separate pay-as-you-go dollar billing. This page compares the consumer web Credit Packs, which require an active subscription, and the standard MCP setup. Trial and Unlimited offers may change the comparison for eligible users.' },
       { question: 'What should I compare for a 20-second video?', answer: 'Confirm the same model version and a supported 20-second output, with the same mode, resolution, aspect ratio, audio and references, including reference-video duration. Compare the quoted render cost, money needed to start, and unused balance separately. Two shorter clips are not automatically equivalent to one native 20-second output.' },
       {
