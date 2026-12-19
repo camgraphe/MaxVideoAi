@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolveStudioMarketingStarter } from '@/app/(core)/(workspace)/app/studio/_lib/studio-project-marketing-entry';
+import { isStudioCreditEntry, resolveStudioMarketingStarter } from '@/app/(core)/(workspace)/app/studio/_lib/studio-project-marketing-entry';
 import { buildLoginHref } from '@/lib/auth-entry-href';
 import { locales } from '@/i18n/locales';
 import {canVisitorBrowseWorkspacePath} from '@/lib/visitor-access';
@@ -21,7 +21,10 @@ export async function handleStudioMarketingEntry(
 ) {
   const params = request.nextUrl.searchParams;
   const starters = params.getAll('starter');
-  const topUp = params.getAll('panel').length === 1 && params.get('panel') === 'credits' && !starters.length;
+  const topUp = isStudioCreditEntry({
+    panel: params.getAll('panel').length === 1 ? params.get('panel') : undefined,
+    starter: starters[0], example: params.getAll('example')[0], continueDraft: params.getAll('continueDraft')[0],
+  });
   const projectsPath = topUp ? STUDIO_PROJECTS_PATH+'?panel=credits'
     : resolveProjectsPath(starters.length === 1 ? starters[0] : null);
   const language = request.nextUrl.searchParams.get('lang');

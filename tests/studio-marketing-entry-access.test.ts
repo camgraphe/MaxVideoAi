@@ -64,6 +64,9 @@ test('idea handoffs ignore duplicate keys and separate top-up access from new co
   assert.equal(location(await entry('starter=idea-animate&starter=idea-image',true)).search,'');
   assert.equal(location(await entry('panel=credits&panel=credits',true)).search,'');
   assert.equal(location(await entry('panel=credits&starter=idea-board',true)).search,'?starter=idea-board');
+  for (const suffix of ['&example=demo','&continueDraft=pending','&starter=','&panel=credits']) {
+    assert.equal(location(await entry('panel=credits'+suffix,false)).pathname,'/app/studio');
+  }
   const topup=await entry('panel=credits&amount=100&action=purchase_pack',true);
   assert.equal(topup.headers.get('location'),'/app/studio?panel=credits');
   assert.equal(topup.headers.get('cache-control'),'private, no-store');

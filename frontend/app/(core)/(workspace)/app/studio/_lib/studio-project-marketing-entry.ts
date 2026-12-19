@@ -1,5 +1,13 @@
 import { studioStarterCard, studioStarterId, type IdeaStarter } from '@/lib/studio/studio-starters';
 
+// The account-only entry may never override an in-progress draft or create a chat.
+export function isStudioCreditEntry(query: {
+  panel?: unknown; starter?: unknown; example?: unknown; continueDraft?: unknown;
+}) {
+  return query.panel === 'credits' && query.starter === undefined &&
+    query.example === undefined && query.continueDraft === undefined;
+}
+
 const STARTERS = ['product-ad','storyboard-to-video','cinematic-scene'] as const;
 export type StudioMarketingStarter = typeof STARTERS[number] | IdeaStarter;
 export function resolveStudioMarketingStarter(value: unknown): StudioMarketingStarter | null {

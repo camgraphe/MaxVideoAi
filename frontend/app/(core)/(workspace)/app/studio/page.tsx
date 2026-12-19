@@ -4,7 +4,7 @@ import {HeaderBar} from '@/components/HeaderBar';
 import {AppSidebar} from '@/components/AppSidebar';
 import {resolveStudioPageAccess} from '@/server/studio/access';
 import {listStudioConversationProjects} from '@/server/studio/conversation-project-list';
-import {resolveStudioMarketingStarter} from './_lib/studio-project-marketing-entry';
+import {isStudioCreditEntry,resolveStudioMarketingStarter} from './_lib/studio-project-marketing-entry';
 import {studioGuestContinuationToken} from './_lib/studio-guest-draft';
 import {buildLoginHref} from '@/lib/auth-entry-href';
 import {StudioCreditEntry} from './_components/StudioCreditEntry.client';
@@ -24,8 +24,10 @@ export default async function StudioPage({searchParams}: {searchParams: Promise<
   const access=await resolveStudioPageAccess();
   if(!access.ok&&access.status===404)notFound();
   // A top-up is an account action. Do not fetch, open or create a conversation for it.
-  const creditEntry=query.panel==='credits'&&query.starter===undefined&&query.example===undefined&&query.continueDraft===undefined;
-  if(creditEntry&&!access.ok&&access.status===401)redirect(buildLoginHref({mode:'signin',nextPath:'/app/studio?panel=credits'}));
+  const creditEntry = isStudioCreditEntry(query);
+  if (!access.ok && access.status === 401 && creditEntry) {
+    redirect(buildLoginHref({mode:'signin',nextPath:'/app/studio?panel=credits'}));
+  }
   const example=query.example===undefined?null:await loadStudioExampleEntry(query.example);
   if(query.example!==undefined&&!example)notFound();
   const conversationEnabled=process.env.STUDIO_IMAGE_CONVERSATION_ENABLED==='true'&&process.env.STUDIO_CONVERSATION_ACTIONS_ENABLED==='true'&&process.env.STUDIO_CONVERSATION_EDITING_ENABLED==='true';
