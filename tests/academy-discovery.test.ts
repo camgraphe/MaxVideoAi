@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 import publication from '../frontend/config/mcp-publication.json';
 import { academyLessons, academyPath } from '../frontend/lib/academy/catalog';
+import { filmStudy } from '../frontend/lib/academy/studies';
 import { buildLlmsText } from '../frontend/lib/seo/llms-text';
 import { locales } from '../frontend/i18n/locales';
 import { localizePathFromEnglish } from '../frontend/lib/i18n/paths';
@@ -41,4 +42,10 @@ test('localized sitemaps and model discovery links reference the same canonical 
 test('the namespaced postbuild sitemap also excludes Markdown attachments', () => {
   const postbuild = requireFrontend('./next-sitemap.config.js');
   assert.ok(postbuild.exclude.includes('/academy/download/*'));
+});
+
+test('llms.txt links directly to every published film study exactly once', () => {
+  const links = Array.from(buildLlmsText(publication).matchAll(/\]\(https:\/\/maxvideoai\.com(\/academy\/[a-z0-9-]+#case-study)\)/g), match => match[1]);
+  const expected = academyLessons('en').filter(lesson => filmStudy(lesson.id, 'en')).map(lesson => academyPath(lesson) + '#case-study');
+  assert.deepEqual(links.sort(), expected.sort());
 });

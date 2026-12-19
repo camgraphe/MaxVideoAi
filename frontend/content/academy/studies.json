@@ -69,7 +69,7 @@
   "16": {
     "model": "HappyWan",
     "film": "Tower Seven",
-    "path": "/models/happywan#capabilities",
+    "path": "/models/happywan#capability-extend",
     "en": {
       "title": "Does an extension include the original clip?",
       "body": "For Tower Seven, HappyWan returned an 18-second continuation of a 14-second source clip. Placing the two files end to end gives about 32 seconds before trimming. The red taillights mark the cut in the dust.",
@@ -136,7 +136,7 @@
   "18": {
     "model": "HappyWan Prime",
     "film": "Half the Frame",
-    "path": "/models/happywan-prime#capabilities",
+    "path": "/models/happywan-prime#capability-modify",
     "en": {
       "title": "How do you check the edges of a new backdrop?",
       "body": "At 19 seconds the blue backdrop turns coral with a pale disk. The window stays on the left and the couple stays seated. The disk passes behind the hair, making that edge easy to inspect.",

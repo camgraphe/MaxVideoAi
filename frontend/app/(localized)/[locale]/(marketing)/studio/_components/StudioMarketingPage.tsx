@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { studioGuide } from '@/lib/academy/entry-links';
 import NextLink from 'next/link';
 import { ArrowRight, Check, MessageCircle, PanelsTopLeft, Sparkles } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -64,6 +65,12 @@ export function StudioMarketingPage({ copy, locale }: { copy: StudioMarketingCop
     </section>
     <section className={styles.faq} aria-labelledby="studio-faq"><h2 id="studio-faq">{copy.faq.title}</h2><div>
       {copy.faq.items.map(item => <details key={item.question}><summary>{item.question}<span aria-hidden="true">+</span></summary><p>{item.answer}</p></details>)}
+      {(['32', '35', '48'] as const).map(id => {
+        const lesson = studioGuide(locale, id);
+        return lesson && <div key={id} data-academy-guides="studio">
+          <NextLink href={lesson.href} className={styles.secondary} prefetch={false}>Academy · {lesson.title}</NextLink>
+        </div>;
+      })}
     </div></section>
     <section className={styles.closing}><h2>{copy.closing.title}</h2><p>{copy.closing.body}</p>
       <NextLink className={styles.primary} href={entryHref} prefetch={false} data-analytics-event="cta_click" data-analytics-cta-name="studio_open" data-analytics-cta-location="studio_closing" data-analytics-target-family="studio">{copy.primaryCta}<ArrowRight size={17} aria-hidden="true" /></NextLink>

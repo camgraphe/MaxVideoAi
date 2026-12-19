@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { academyStudyLink } from '@/lib/academy/entry-links';
 import { cookies } from 'next/headers';
 import { ExampleReaderContent } from '@/components/examples/ExampleReaderContent';
 import { readerCopy } from '@/components/examples/example-reader-copy';
@@ -26,6 +27,7 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
   const locale = resolveCookieLocale(cookieStore.get(LOCALE_COOKIE)?.value, cookieStore.get('NEXT_LOCALE')?.value);
   const copy = videoWatchCopy(locale);
   if (!detail) return <VideoUnavailableState backHref={localizeMarketingPathname(page?.signals.parentPath ?? '/examples', locale)}/>;
+  const study = page?.isEligible ? academyStudyLink(locale, new URL(page.signals.canonicalUrl).pathname) : null;
   const playbackPoster = page
     ? buildOptimizedPosterUrl(page.video.thumbUrl ?? FALLBACK_POSTER, { width: 1200, quality: 72 }) ?? page.video.thumbUrl ?? FALLBACK_POSTER
     : detail.posterUrl;
@@ -82,6 +84,10 @@ export async function VideoWatchContent({ page, quoteContext, deferRelated = fal
     <article className={`${styles.dialog} ${styles.standalone}`}>
       <ExampleReaderContent detail={{...detail,posterUrl:playbackPoster}} copy={readerCopy(locale)} locale={locale} headingLevel="h1"/>
     </article>
+    {study && <p className="mt-5 px-5 text-sm leading-6 sm:px-0" data-academy-guides="film">
+      <span className="text-text-secondary">MaxVideoAI Academy · </span>
+      <Link href={study.href} prefetch={false} className="font-medium underline underline-offset-4 hover:text-brand">{study.title}</Link>
+    </p>}
     {page && (deferRelated ? <Suspense fallback={null}><DeferredVideoWatchRelatedExamples page={page} locale={locale}/></Suspense>
       : page.related.length > 0 && <div className="mt-8 px-5 sm:px-0"><VideoWatchRelatedExamples related={page.related} locale={locale}/></div>)}
     {videoJsonLd && <script id={`video-jsonld-${detail.id}`} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(videoJsonLd)}}/>}

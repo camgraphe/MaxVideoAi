@@ -14,7 +14,7 @@ test('film studies use distinct, full-size public frames for every translated ca
   const scans = new Set<string>();
   for (const [id, study] of Object.entries(studies)) {
     assert.ok(lessons.some(lesson => lesson.id === id));
-    assert.match(study.path, /^\/(?:video\/[a-z\d-]+|models\/[a-z\d-]+#capabilities)$/);
+    assert.match(study.path, /^\/(?:video\/[a-z\d-]+|models\/[a-z\d-]+#capability-(?:modify|extend))$/);
     const english = filmStudy(id, 'en');
     assert.ok(english);
     assert.ok(english.frames.length > 1);
@@ -35,7 +35,7 @@ test('film studies use distinct, full-size public frames for every translated ca
       if (current.watch || locale === 'en') assert.equal(current.source, study.path);
       else {
         assert.ok(current.source.startsWith('/' + locale + '/'));
-        assert.ok(current.source.endsWith('#capabilities'));
+        assert.ok(current.source.endsWith(id === '16' ? '#capability-extend' : '#capability-modify'));
       }
       assert.equal(current.film, study.film);
       assert.equal(current.model, study.model);

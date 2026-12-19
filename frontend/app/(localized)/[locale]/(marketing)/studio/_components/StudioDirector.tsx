@@ -1,4 +1,5 @@
 import NextLink from 'next/link';
+import { studioGuide } from '@/lib/academy/entry-links';
 import { ArrowDown, ArrowRight, AudioLines, Plus } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
 import { localizePathFromEnglish } from '@/lib/i18n/paths';
@@ -17,6 +18,13 @@ type Props = { copy: StudioMarketingCopy; entryHref: string; locale: AppLocale }
 
 export function StudioDirector({ copy, entryHref, locale }: Props) {
   const d = studioDirectorCopy(locale);
+
+  function guide(id: Parameters<typeof studioGuide>[1]) {
+    const lesson = studioGuide(locale, id);
+    return lesson && <div className={styles.guide} data-academy-guides="studio">
+      <NextLink href={lesson.href} prefetch={false}>Academy · {lesson.title}</NextLink>
+    </div>;
+  }
 
   function fromIdea(id: StudioEntryId, location: string, label: string) {
     return <NextLink className={styles.storyLink} href={`${entryHref}&starter=${studioStarterId(id)}`} prefetch={false}
@@ -54,6 +62,7 @@ export function StudioDirector({ copy, entryHref, locale }: Props) {
         <p>{d.outline}</p>
         <p>{d.shots}</p>
         {fromIdea('board', 'studio_storyboard', d.board)}
+        {guide('48')}
       </div>
     </section>
     <section className={styles.edit} id="change-a-shot" aria-labelledby="modify-title">
@@ -66,6 +75,7 @@ export function StudioDirector({ copy, entryHref, locale }: Props) {
           {fromIdea('edit', 'studio_edit', d.assemble)}
           {fromIdea('modify', 'studio_comparison', d.modify)}
         </div>
+        {guide('35')}
       </div>
       <StudioVideoComparison locale={locale} />
     </section>
@@ -75,12 +85,14 @@ export function StudioDirector({ copy, entryHref, locale }: Props) {
         <h2>{d.adTitle[0]} <em>{d.adTitle[1]}</em></h2>
         <p>{d.ad}</p>
         {fromIdea('site', 'studio_website', d.pitch)}
+        {guide('46')}
       </article>
       <article id="music-video">
         <StudioShortFilm locale={locale} file="keep-it-down-live" />
         <h2>{d.musicTitle[0]} <em>{d.musicTitle[1]}</em></h2>
         <p>{d.music}</p>
         {fromIdea('music', 'studio_music', d.song)}
+        {guide('47')}
       </article>
     </section>
     <section id="modes" className={styles.modes} aria-labelledby="mode-title">
@@ -103,6 +115,7 @@ export function StudioDirector({ copy, entryHref, locale }: Props) {
           <NextLink href={localizePathFromEnglish(locale, '/ai-video-prompt-generator')} prefetch={false}>{d.prompt}<ArrowRight size={16} aria-hidden/></NextLink>
           <NextLink href={localizePathFromEnglish(locale, '/mcp')} prefetch={false}>{d.mcp}<ArrowRight size={16} aria-hidden/></NextLink>
         </div>
+        {guide('32')}
       </div>
     </section>
     <section className={styles.closing}><h2>{d.closing}</h2>

@@ -64,8 +64,12 @@ const pages: Reference[] = [
     label: { en: 'HappyWan examples with the original prompts', fr: 'Voir les vidéos HappyWan et leurs prompts d’origine', es: 'Ver vídeos de HappyWan con sus prompts originales' } },
   { path: '/examples/magi', lessons: ['11', '14'],
     label: { en: 'MAGI-2 films with dialogue and frame controls', fr: 'Explorer les dialogues et les cadrages des films MAGI-2', es: 'Explorar diálogos y encuadres de vídeos con MAGI-2' } },
-  { path: '/models/seedance-2-6#capabilities', lessons: ['01', '10', '15', '17'],
-    label: { en: 'See the source and result in the Seedance 2.6 demos', fr: 'Voir les sources et les résultats des démos Seedance 2.6', es: 'Ver los originales y resultados de las pruebas con Seedance 2.6' } },
+  { path: '/models/seedance-2-6#capability-create', lessons: ['01', '15'],
+    label: { en: 'See how a scene starts from text in Seedance 2.6', fr: 'Voir une scène créée à partir de texte avec Seedance 2.6', es: 'Ver una escena creada a partir de texto con Seedance 2.6' } },
+  { path: '/models/seedance-2-6#capability-image', lessons: ['10'],
+    label: { en: 'Compare the starting photo and animation in Seedance 2.6', fr: 'Comparer la photo et son animation avec Seedance 2.6', es: 'Comparar la foto y su animación con Seedance 2.6' } },
+  { path: '/models/seedance-2-6#capability-modify', lessons: ['17'],
+    label: { en: 'Compare the original and edited clips in Seedance 2.6', fr: 'Comparer le plan original et sa version modifiée avec Seedance 2.6', es: 'Comparar la toma original y la editada con Seedance 2.6' } },
   { path: '/ai-video-engines', lessons: ['03'],
     label: { en: 'Compare video models side by side', fr: 'Comparer deux modèles vidéo côte à côte', es: 'Comparar dos modelos de vídeo lado a lado' } },
   { path: '/examples/seedance', lessons: ['01', '10', '15', '17'],
@@ -74,8 +78,14 @@ const pages: Reference[] = [
     label: { en: 'Browse the image models', fr: 'Voir les modèles d’image', es: 'Explorar los modelos de imagen' } },
   { path: '/models/video', lessons: ['14'],
     label: { en: 'Check the video models and their capabilities', fr: 'Vérifier les capacités des modèles vidéo', es: 'Consultar las funciones de los modelos de vídeo' } },
-  { path: '/docs/get-started', lessons: ['04', '27', '28', '29', '30', '31', '44', '45'],
-    label: { en: 'Find your media and manage your account', fr: 'Retrouver ses médias et gérer son compte', es: 'Encontrar tus archivos y gestionar tu cuenta' } },
+  { path: '/docs#library', lessons: ['04'],
+    label: { en: 'Find a generation in your media library', fr: 'Retrouver une création dans sa bibliothèque', es: 'Buscar una creación en tu biblioteca' } },
+  { path: '/docs/get-started', lessons: ['27', '28', '29', '30'],
+    label: { en: 'Get started with standalone audio', fr: 'Créer un son sans générer de vidéo', es: 'Crear audio sin generar un vídeo' } },
+  { path: '/docs#pricing', lessons: ['44', '45'],
+    label: { en: 'Where to check your payment history', fr: 'Où consulter l’historique des paiements', es: 'Dónde consultar el historial de pagos' } },
+  { path: '/docs/get-started', lessons: ['31'],
+    label: { en: 'Start with an idea and let Milo write the prompt', fr: 'Donner une idée à Milo et le laisser rédiger le prompt', es: 'Dar una idea a Milo para que escriba el prompt' } },
   { path: '/tools/upscale', lessons: ['09', '20'],
     label: { en: 'Check supported upscaling options', fr: 'Vérifier les options d’agrandissement', es: 'Consultar las opciones de ampliación' } },
   { path: '/tools/background-removal', lessons: ['19'],
@@ -88,7 +98,9 @@ const pages: Reference[] = [
     label: { en: 'Check motion transfer inputs', fr: 'Voir les sources à préparer pour un transfert de mouvement', es: 'Preparar los archivos para transferir movimiento' } },
   { path: '/tools/lip-sync', lessons: ['26'],
     label: { en: 'Prepare a voice and face for lip sync', fr: 'Préparer un visage et une voix pour la synchronisation', es: 'Preparar una cara y una voz para la sincronización labial' } },
-  { path: '/studio', lessons: ['31', '32', '33', '34', '35', '46', '47', '48'],
+  { path: '/studio#workflow', lessons: ['48'],
+    label: { en: 'Plan a longer video in Studio', fr: 'Préparer un format long dans Studio', es: 'Planificar un vídeo largo en Studio' } },
+  { path: '/studio', lessons: ['31', '32', '33', '34', '35', '46', '47'],
     label: { en: 'See how Milo helps you edit in Studio', fr: 'Voir comment Milo vous aide à monter dans Studio', es: 'Descubrir cómo te ayuda Milo a montar en Studio' } },
   { path: '/docs/mcp', lessons: ['36', '38', '39'],
     label: { en: 'Read the connected assistants guide', fr: 'Lire le guide des assistants connectés', es: 'Leer la guía de asistentes conectados' } },
@@ -96,14 +108,21 @@ const pages: Reference[] = [
     label: { en: 'Understand pay-as-you-go generation', fr: 'Comprendre le paiement à l’usage', es: 'Entender el pago por uso' } },
   { path: '/pricing', lessons: ['41', '42', '43'],
     label: { en: 'See current prices and Milo credit terms', fr: 'Consulter les tarifs et les conditions des crédits Milo', es: 'Consultar precios y condiciones de los créditos de Milo' } },
-  { path: '/docs#refunds', lessons: ['45'],
-    label: { en: 'Check the refund process', fr: 'Vérifier la procédure de remboursement', es: 'Consultar cómo solicitar un reembolso' } },
+  { path: '/docs/get-started', lessons: ['45'],
+    label: { en: 'Check how the wallet works', fr: 'Comprendre le fonctionnement du portefeuille', es: 'Consultar cómo funciona el saldo' } },
 ];
+
+const studioSections: Record<string, string> = {
+  '32': 'ideas', '35': 'change-a-shot', '46': 'website-to-video', '47': 'music-video',
+};
 
 export function lessonReading(locale: AppLocale, lesson: Pick<AcademyLesson, 'id' | 'href'>) {
   function item(path: string, label: string) {
+    const studioSection = path === '/studio' && process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3'
+      ? studioSections[lesson.id] : undefined;
     const [base, anchor] = path.split('#');
-    return { label, href: localizePathFromEnglish(locale, base) + (anchor ? '#' + anchor : '') };
+    const fragment = studioSection ?? anchor;
+    return { label, href: localizePathFromEnglish(locale, base) + (fragment ? '#' + fragment : '') };
   }
   const articles = (Object.keys(articleGuides) as Array<keyof typeof articleGuides>)
     .filter(slug => articleGuides[slug].includes(lesson.id))

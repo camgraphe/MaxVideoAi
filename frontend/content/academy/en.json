@@ -2100,7 +2100,7 @@
     "group": "account",
     "related": [
       "44",
-      "40"
+      "42"
     ],
     "shortTitle": "Check a pending payment",
     "searchQuestion": "I paid but my credits are missing. What should I check?",

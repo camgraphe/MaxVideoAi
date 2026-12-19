@@ -13,16 +13,23 @@ import { ModelCinematicCapabilityVisual } from './ModelCinematicCapabilityVisual
 const icons = { create: Film, references: Layers, modify: SlidersHorizontal, extend: Film, text: Type, image: ImageIcon, frames: ImageIcon, endpoints: ImageIcon, keyframes: Layers };
 
 /** All useful copy is server-rendered; tabs only select which workflow is visible. */
-export function ModelCinematicCapabilities({ copy, ui, standalone = false }: { copy: CinematicCapabilities; ui?: CinematicPresentation['ui']; standalone?: boolean }) {
+export function ModelCinematicCapabilities({ copy, ui, standalone = false, study }: {
+  copy: CinematicCapabilities;
+  ui?: CinematicPresentation['ui'];
+  standalone?: boolean;
+  study?: { mode?: string; title: string; href: string } | null;
+}) {
   const Heading = standalone ? 'h2' : 'h3';
   const PanelHeading = standalone ? 'h3' : 'h4';
   const [selected, setSelected] = useState(copy.items[0].id);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   useEffect(() => {
     function openLinkedTab() {
-      const item = copy.items.find(mode => window.location.hash === `#capability-${mode.id}`);
-      if (!item) return;
-      setSelected(item.id);
+      const index = copy.items.findIndex(mode => window.location.hash === `#capability-${mode.id}`);
+      if (index < 0) return;
+      setSelected(copy.items[index].id);
+      // A linked mode can start outside the horizontally scrolling mobile tab list.
+      tabs.current[index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       document.getElementById('capabilities')?.scrollIntoView({ block: 'start' });
     }
     openLinkedTab();
@@ -60,6 +67,9 @@ export function ModelCinematicCapabilities({ copy, ui, standalone = false }: { c
           {ui ? <ModelCinematicVideoPrompt title={item.demonstration.resultLabel} prompt={item.demonstration.prompt}
             note={item.demonstration.caption} creation={item.demonstration.creation} imageDetailsLabel={ui.prompt} ui={ui} triggerLabel={ui.prompt} /> : null}
         </> : null}
+        {study?.mode === item.id && <a className="cinema-source-link cinema-study-link" data-academy-guides="demo" href={study.href}>
+          <span>Academy · {study.title}</span><CinematicArrow />
+        </a>}
       </div>
       {item.demonstration ? selected === item.id && ui ? <ModelCinematicCapabilityDemo mode={item.id} demo={item.demonstration} ui={ui} locale={copy.locale} /> : null
         : item.proof ? <ModelCinematicCapabilityProof proof={item.proof} compare={ui?.compare ?? item.proof.labels.join(' / ')} />

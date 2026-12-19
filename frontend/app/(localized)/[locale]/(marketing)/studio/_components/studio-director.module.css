@@ -65,6 +65,8 @@ button.screenAction {position:absolute;bottom:18px;left:18px}
 .story {grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr)}
 :is(.story,.edit)>div {max-width:47ch}
 .storyLink {color:var(--accent);margin-top:22px;min-height:36px}
+.page .guide a {margin-top:8px;min-height:36px;font-size:14px;color:var(--soft);text-underline-offset:4px;text-decoration:underline}
+.page .guide a:hover {color:var(--accent)}
 .storyLink:hover {text-decoration:underline;text-underline-offset:4px}
 .story em {display:block}
 :is(.story,.edit)>div>p:not(.label){max-width:44ch}

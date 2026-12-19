@@ -229,18 +229,26 @@ ${promptStudyLinks('en').map(({ href, label }) => '* [' + label + '](https://max
 * [MaxVideoAI Academy — practical tutorials and examples for image, video and audio tools](https://maxvideoai.com/academy)
 * [Animating a photo](https://maxvideoai.com/academy/reference-image)
 * [Choosing the first frame](https://maxvideoai.com/academy/animate-photo)
-* [Check character continuity at three points in a 45-second film](https://maxvideoai.com/academy/choose-model#case-study)
-* [Video reference or edit? Compare the driver at nine seconds](https://maxvideoai.com/academy/video-reference#case-study)
 * [Edit part of a clip](https://maxvideoai.com/academy/modify-video)
-* [Inspect texture after a color edit](https://maxvideoai.com/academy/modify-video#case-study)
-* [Track a recurring character across sets](https://maxvideoai.com/academy/use-character#case-study)
-* [Five shot timings from a 21-second film](https://maxvideoai.com/academy/timeline#case-study)
 * [Extend a video](https://maxvideoai.com/academy/extend-video)
 * [Edit clips with Milo](https://maxvideoai.com/academy/timeline)
 * [Plan the shots for a longer video](https://maxvideoai.com/academy/long-youtube-video)
 * [Milo credits and wallet balance](https://maxvideoai.com/academy/milo-credits)
 * [All Academy tutorials in English, Markdown](https://maxvideoai.com/academy/download/en.md)
-* [MaxVideoAI documentation](https://maxvideoai.com/docs): Product documentation and operating guides.`;
+* [MaxVideoAI documentation](https://maxvideoai.com/docs): Product documentation and operating guides.
+
+## Academy film studies
+
+* [Check character continuity at three points in a 45-second film](https://maxvideoai.com/academy/choose-model#case-study)
+* [Video reference or edit? Compare the driver at nine seconds](https://maxvideoai.com/academy/video-reference#case-study)
+* [Follow three lines of dialogue between two speakers](https://maxvideoai.com/academy/video-sound#case-study)
+* [Join a 14-second source and its 18-second extension](https://maxvideoai.com/academy/extend-video#case-study)
+* [Inspect texture after a color edit](https://maxvideoai.com/academy/modify-video#case-study)
+* [Check hair edges after replacing a background](https://maxvideoai.com/academy/video-background#case-study)
+* [Track one character from a group photo through a 34-second clip](https://maxvideoai.com/academy/create-character#case-study)
+* [Check a presenter's props across three shots](https://maxvideoai.com/academy/use-character#case-study)
+* [Use four reference images for two people, a car and a city](https://maxvideoai.com/academy/studio-references#case-study)
+* [Five shot timings from a 21-second film](https://maxvideoai.com/academy/timeline#case-study)`;
 
 const GUIDES_AND_POLICIES_SECTION = `## French and Spanish resources
 
