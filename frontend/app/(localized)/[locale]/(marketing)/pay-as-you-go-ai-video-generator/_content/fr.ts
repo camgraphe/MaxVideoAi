@@ -20,7 +20,7 @@ export const frPayAsYouGoContent = {
     intro: "Partez de votre idée, choisissez un modèle et voyez le prix avant de créer la vidéo. Comparez FLUX 3 Max, MiniMax H3, Kling 4.0, Seedance 2.5 et d’autres avec des crédits à la demande. Besoin d’aide pour le prompt ? Demandez à Milo.",
     primaryCta: 'Obtenir un devis vidéo',
     secondaryCta: 'Voir les prix par modèle',
-    trustItems: ['Aucun abonnement requis', 'Crédits de départ dès 10 USD', 'Prix affiché avant la génération', 'Échecs du fournisseur remboursés'],
+    trustItems: ['Aucun abonnement requis', 'Crédits de départ dès 10 USD', 'Prix affiché avant la génération', 'Portefeuille recrédité en cas d’échec technique'],
     film: { title: "Un clic en Californie", watch: "Voir le film", posterAlt: "Un grand curseur pixelisé pointe la glace rose qu’une femme tient à la main." },
     quote: {
       consoleLabel: "Exemple de prix pour un nouveau clip",
@@ -228,10 +228,10 @@ export const frPayAsYouGoContent = {
     budgetTemplate: "Vous prévoyez trois essais ? Avec un devis inchangé de {unitPrice}, trois générations terminées consommeraient {totalPrice} de crédits média.",
     budgetContext: "LTX 2.5 Pro · 10s 720p · audio désactivé.",
     budgetCaveat: "C’est une illustration de budget, sans garantie que trois essais donnent le résultat souhaité. Les crédits média consommés sont distincts de la recharge minimale, à partir de 10 $. Des réglages ou tarifs différents nécessitent un nouveau devis.",
-    studioAssistance: "Vous utilisez Milo dans un générateur ou dans Studio ? Standard et Max partagent les crédits d’assistance inclus et achetés. La génération média dispose de son propre devis. Tenez compte des deux dans votre budget.",
+    studioAssistance: "Les crédits Milo couvrent l’aide au prompt, au scénario et au montage dans Create et Studio. Vous validez un devis distinct pour chaque génération de vidéo, d’image ou de son.",
     studioLinkLabel: "Ouvrir Studio",
     creditNotes: {
-      "title": "Validité des crédits avant de recharger",
+      "title": "Combien de temps mes crédits restent-ils valables ?",
       "items": [
         {
           "title": "Crédits média achetés",
@@ -243,7 +243,7 @@ export const frPayAsYouGoContent = {
         },
         {
           "title": "Crédits d’assistance Milo",
-          "body": "Milo Standard et Max partagent 500 crédits d’assistance inclus par mois civil UTC. Les crédits inclus non utilisés ne sont pas reportés. Les packs Milo achetés se cumulent sans expiration ni recharge automatique. Chaque achat de pack est confirmé et financé depuis votre portefeuille MaxVideoAI. La génération média a son propre devis distinct. Milo Lite n’entraîne pas de frais d’assistance supplémentaires, sous réserve des limites de requête et de la disponibilité du service."
+          "body": "Standard et Max partagent un solde dans Create et Studio. Les crédits inclus non utilisés expirent à la fin de chaque mois UTC. Les packs achetés se cumulent. Lite ne consomme aucun crédit Milo, dans les limites d’usage et de disponibilité."
         }
       ],
       "links": {
@@ -355,7 +355,7 @@ export const frPayAsYouGoContent = {
     breadcrumbName: 'Générateur de vidéos IA sans abonnement',
     service: {
       name: 'Générateur de vidéos IA sans abonnement',
-      description: 'Générez des vidéos IA à partir de texte, d’images ou de vidéo sans abonnement, avec un devis avant la génération et le remboursement des rendus échoués.',
+      description: 'Créez des vidéos IA à partir de texte, d’images ou de vidéos, sans abonnement. Vérifiez le prix avant chaque génération. En cas d’échec technique, votre portefeuille est recrédité.',
       serviceType: 'Génération de vidéos IA avec paiement à l’usage',
       category: 'Générateur de vidéos IA',
       offer: 'Les crédits de départ sont disponibles sans abonnement récurrent.',

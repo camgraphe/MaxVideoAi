@@ -46,7 +46,7 @@ test('the guest example lets visitors inspect references, then gates creation wi
       Object.getOwnPropertyDescriptor(dom.window.HTMLTextAreaElement.prototype,'value')!.set!.call(textarea,'Une publicité pour ma tasse');
       textarea.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
     });
-    await act(async()=>dom.window.document.querySelector('form')!.dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
+    await act(async()=>{dom.window.document.querySelector('form')!.dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));});
     assert.match(dom.window.document.querySelector('[role="dialog"]')?.textContent??'',/message/);
     assert.equal(textarea.value,'Une publicité pour ma tasse');
     await act(async()=>button('Fermer').click());
@@ -96,6 +96,32 @@ test('the guest example lets visitors inspect references, then gates creation wi
     assert.equal(parseStudioGuestDraft(consumeGuestCreation(dom.window.sessionStorage,'/app/studio',staged.token)),edited);
     assert.equal(consumeGuestCreation(dom.window.sessionStorage,'/app/studio',staged.token),null,'the edited draft is single-use');
     assert.equal(requests,0,'login staging does not send or generate');
+
+    await act(async()=>root.render(React.createElement(I18nProvider,{locale:'fr',dictionary:{},fallback:{},children:React.createElement(module.StudioGuestDemo,{key:'animate',starter:'idea-animate',available:true})})));
+    const fromCard=dom.window.document.querySelector('textarea')!;
+    assert.match(fromCard.value,/Anime ma photo/);
+    assert.equal(dom.window.document.querySelectorAll('[data-demo-reference]').length,0);
+    assert.doesNotMatch(dom.window.document.body.textContent??'',/14 secondes/);
+    const changed='Mes chevaux dans les vagues. Garde la caméra fixe.';
+    await act(async()=>{
+      Object.getOwnPropertyDescriptor(dom.window.HTMLTextAreaElement.prototype,'value')!.set!.call(fromCard,changed);
+      fromCard.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+    });
+    await act(async()=>button('Ajouter des médias').click());
+    await act(async()=>button('Fermer').click());
+    assert.equal(fromCard.value,changed);
+    await act(async()=>dom.window.document.querySelector('form')!.dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
+    const signIn=dom.window.document.querySelector<HTMLAnchorElement>('[role="dialog"] a')!;
+    assert.ok(signIn);
+    assert.equal(new URL(signIn.href).searchParams.get('next'),'/app/studio');
+    assert.ok(!decodeURIComponent(signIn.href).includes(changed));
+    await act(async()=>{signIn.dispatchEvent(new dom.window.MouseEvent('click',{bubbles:true,cancelable:true,button:0}));});
+    const fromIdea=JSON.parse(dom.window.sessionStorage.getItem('maxvideoai:guest-creation:v1')??'null');
+    assert.equal(parseStudioGuestDraft(consumeGuestCreation(dom.window.sessionStorage,'/app/studio',fromIdea.token)),changed);
+    await act(async()=>root.render(React.createElement(I18nProvider,{locale:'fr',dictionary:{},fallback:{},children:React.createElement(module.StudioGuestDemo,{key:'edit',starter:'idea-edit',available:true})})));
+    assert.match(dom.window.document.querySelector('textarea')!.value,/plusieurs plans/);
+    assert.equal(dom.window.document.querySelectorAll('[data-demo-reference]').length,0);
+    assert.equal(requests,0,'opening, editing and staging a marketing idea never sends a message or generates media');
   } finally {
     await act(async()=>root.unmount());globalThis.fetch=originalFetch;dom.window.close();
     for(const [key,value] of previous){if(value)Object.defineProperty(globalThis,key,value);else Reflect.deleteProperty(globalThis,key);}

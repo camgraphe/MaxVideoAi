@@ -48,8 +48,6 @@
 .art {
   width: 44px;
   aspect-ratio: 1;
-  background: url('./milo-prompt-ideas.webp') no-repeat;
-  background-size: 300% 400%;
   border-radius: 8px;
   box-shadow: 0 0 0 2px var(--frame), 0 1px 3px 2px #19160920, 1px 3px 7px 1px #241e0f14;
   rotate: -4deg;

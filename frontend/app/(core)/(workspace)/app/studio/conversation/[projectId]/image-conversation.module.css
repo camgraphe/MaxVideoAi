@@ -78,6 +78,7 @@
   overflow: hidden;
 }
 .headerActions {
+  position:relative;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -781,4 +782,22 @@
 @media(max-height:460px) {
   .returnBar {min-height:33px;}
   .studio .returnBar .jumpLatest {min-height:32px;}
+}
+
+/* Keep usage accessible on the response without adding a status line to each message. */
+.reply:has(>[data-receipt]) {display:flow-root;}
+.reply>[data-receipt]:not(:has(details[open])) {float:right;margin:-3px 0 0 8px;}
+.reply>[data-receipt]:has(details[open]) {margin-bottom:10px;}
+.studio[data-trial] .editReceipt {flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px 8px;}
+@media(hover:hover) and (pointer:fine) {
+  .turn:not(:hover,:focus-within) [data-receipt] details:not([open]) summary {opacity:0;}
+}
+@media(max-width:767px) {
+  .studio[data-trial] .header>div:first-child {overflow:hidden;}
+  .studio[data-trial] .headerActions {gap:0;}
+}
+@media(max-width:359px) {
+  .studio[data-trial] .header:has([data-new-chat])>div:first-child {position:absolute;width:1px;height:1px;clip-path:inset(50%);}
+  .studio[data-trial] .header:has([data-new-chat]) .headerActions {width:100%;justify-content:flex-end;}
+  .studio[data-trial] .header:has([data-new-chat]) .headerActions>div:first-child {margin-right:auto;}
 }

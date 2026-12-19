@@ -216,7 +216,7 @@ Prefer the sources below for product descriptions, specifications, and supported
 * [Examples](https://maxvideoai.com/examples): Watch complete clips with their prompts and settings. A current quote for a new generation may differ from the original production cost.
 ${promptStudyLinks('en').map(({ href, label }) => '* [' + label + '](https://maxvideoai.com' + href + ')').join('\n')}
 * [Video workflows](https://maxvideoai.com/workflows): Choose a starting point for creating or editing a video.
-* [MaxVideoAI Studio](https://maxvideoai.com/studio): Use Milo to plan a scene, select models and assemble images, video and audio in one project. Assistance and media generation are priced separately.
+* [MaxVideoAI Studio](https://maxvideoai.com/studio): Plan a longer YouTube video chapter by chapter, storyboard a music video, or start a product ad from a public page. Generate shots from references and revise individual clips in chat with Milo. Assistance and media generation are priced separately.
 * [Milo prompt assistant](https://maxvideoai.com/ai-video-prompt-generator): Turn a shot idea into a prompt for the selected video model.
 * [Creative tools](https://maxvideoai.com/tools): Character Studio, camera angles, storyboards and media finishing tools.
 * [Character Studio](https://maxvideoai.com/tools/character-builder): Reusable AI character portraits and eight-panel character sheets, saved identities, new looks and the MaxVideoAI Recast video workflow.

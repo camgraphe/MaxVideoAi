@@ -179,6 +179,12 @@ function StudioImageConversationWorkspace({
   const log = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
   const bottom = useRef<HTMLDivElement>(null);
+  // A text-only follow-up leaves the last acknowledged edit available for review.
+  const lastMiloEdit=trial?studio.conversation.turns.findLast(turn=>turn.state==='ready'&&(turn.savedEdit||turn.clipChange)):undefined;
+  const reviewable=lastMiloEdit&&reviewTarget(lastMiloEdit,currentTimeline);
+  // A separate timeline refresh can make the review card appear after
+  // its reply. Treat that card as new content only while following the chat.
+  const reviewRequestId = reviewable ? lastMiloEdit?.requestId : undefined;
   useLayoutEffect(() => {
     // Smooth scrolling through the thread emits intermediate scroll events
     // that look like the reader scrolled back. Move only this log, before
@@ -186,7 +192,7 @@ function StudioImageConversationWorkspace({
     if (trial && follow.current && log.current && (studio.conversation.turns.length || studio.pending)) {
       log.current.scrollTop = log.current.scrollHeight;
     }
-  }, [trial, editOpen, studio.conversation, studio.pending, studio.busy, exports.jobs]);
+  }, [trial, editOpen, reviewRequestId, studio.conversation, studio.pending, studio.busy, exports.jobs]);
   useEffect(() => {
     if (!trial && follow.current && (studio.conversation.turns.length || studio.pending))
       bottom.current?.scrollIntoView({ block: "end", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
@@ -230,10 +236,7 @@ function StudioImageConversationWorkspace({
   const empty=!studio.conversation.turns.length&&!studio.pending&&!studio.loading&&!studio.error;
   const draftFree=!text.trim()&&!shotPlanRevision&&!focus&&!revising&&!references.length&&!shelf.uploading;
   const available=!studio.loading&&!studio.busy&&!studio.pending;
-  // A text-only follow-up leaves the last acknowledged edit available for review.
-  const lastMiloEdit=trial?studio.conversation.turns.findLast(turn=>turn.state==='ready'&&(turn.savedEdit||turn.clipChange)):undefined;
-  const reviewable=lastMiloEdit&&reviewTarget(lastMiloEdit,currentTimeline);
-  const showReturn=useEditReturn(log,reviewable?lastMiloEdit?.requestId:undefined,editOpen);
+  const showReturn=useEditReturn(log,reviewRequestId,editOpen);
   useLayoutEffect(()=>{
     // A scroll to the end and the shortcut can arrive in either order.
     // Account for its height only if we are still following the last turn.
@@ -315,6 +318,15 @@ function StudioImageConversationWorkspace({
     setText("");setFocus(undefined);setRevising(false);setShotPlanRevision(undefined);setFollowupNotice(false);setFundingDecline(null);
     follow.current = true;
     if (trial) setFollowing(true);
+    // A starter belongs to the first editable draft. A reload must not insert it again
+    // over the conversation or over a saved request that is waiting for recovery.
+    if (typeof starter === 'string') {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('starter') === starter) {
+        url.searchParams.delete('starter');
+        window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash);
+      }
+    }
     await studio.submit(input);
   }
   latestSend.current=send;
@@ -337,7 +349,7 @@ function StudioImageConversationWorkspace({
           }:undefined}
           accountKey={accountKey} visible={trial?editOpen:!mobile || mobilePanel === 'film'} projectId={projectId} projectName={studio.conversation.projectName} refreshKey={studio.conversation} insertion={timelineInsertion} onOpenLibrary={trigger => {libraryOpener.current=trigger;setLibraryPurpose('timeline');setLibrary(true);}} exportAvailable={exportAvailable} exportPending={exports.working} exportJobs={exports.jobs} onExportChange={exports.refresh}/>
       </ConversationMobilePanel>;
-  const modeControl=<StudioAssistance simulated={trial&&localQa} inHeader={trial} tasksEnabled={tasksEnabled} {...assistance} locale={locale} conversationBusy={studio.busy} onChoice={afterAssistanceChoice} openSignal={budgetPrompt}/>;
+  const modeControl=<StudioAssistance simulated={trial&&localQa} inHeader={trial} tasksEnabled={tasksEnabled} {...assistance} locale={appLocale} conversationBusy={studio.busy} onChoice={afterAssistanceChoice} openSignal={budgetPrompt}/>;
   return (
     <section
       className={styles.studio}
@@ -356,7 +368,11 @@ function StudioImageConversationWorkspace({
         <div className={styles.headerActions}>
           {trial && modeControl}
           <button ref={helpTrigger} aria-label={t('Studio help','Aide Studio')} onClick={() => setHelp(true)}><HelpCircle size={18}/></button>
-          <ConversationProjects accountKey={accountKey} currentProjectId={projectId} locale={locale} onRename={id=>{if(id===projectId)void studio.refresh();}}/>
+          <ConversationProjects accountKey={accountKey} currentProjectId={projectId} locale={appLocale}
+            showNew={trial&&(!empty||!!currentTimeline?.clips.length||!!shelf.items.length||!draftFree)&&!studio.loading}
+            hasDraft={!!text.trim()||!!references.length||!!shotPlanRevision||revising}
+            preventCreate={shelf.uploading||editInProgress||studio.busy||!!studio.pending}
+            onRename={id=>{if(id===projectId)void studio.refresh();}}/>
         </div>
       </header>
       <div id={trial?'milo-conversation':undefined} className={styles.canvas} data-has-media={shelf.items.length>0} data-dropping={dropping}
@@ -389,7 +405,9 @@ function StudioImageConversationWorkspace({
             </div>}
             {empty && (!trial||(!focus&&(!editOpen||!currentTimeline?.clips.length))) && (trial ? <TrialWelcome locale={appLocale} drafting={!draftFree}/> : <ConversationWelcome locale={locale} onDraft={startDraft} hasDraft={!!text.trim()}/> )}
             {studio.conversation.turns.map((turn) => {
-              const task=turn.task&&<ConversationTask fundingAvailable={paidFundingAvailable} liteAvailable={canUseMiloLite(assistance.status)&&!assistance.error} compact={mobile||trial} simulated={trial&&localQa} task={turn.task} projectId={projectId} accountKey={accountKey} locale={locale} onChanged={()=>{void studio.refresh();void assistance.refresh();}} onAssistance={()=>setBudgetPrompt(value=>value+1)} onSimplify={()=>{studio.discardPending();setText(turn.message);setFocus(turn.timelineFocus);setRevising(false);setShotPlanRevision(turn.shotPlanRevision);shelf.restore(imageTurnRetryInput(turn));composerRegion.current?.querySelector('textarea')?.focus();}}/>;
+              const showEdit=turn===lastMiloEdit&&reviewable;
+              const receiptByReply=!!turn.reply&&!showEdit&&(trial||mobile)&&turn.task?.state==='completed'&&!turn.task.error&&!turn.task.reservedCredits;
+              const task=turn.task&&<ConversationTask fundingAvailable={paidFundingAvailable} liteAvailable={canUseMiloLite(assistance.status)&&!assistance.error} compact={mobile||trial} simulated={trial&&localQa} task={turn.task} projectId={projectId} accountKey={accountKey} locale={appLocale} onChanged={()=>{void studio.refresh();void assistance.refresh();}} onAssistance={()=>setBudgetPrompt(value=>value+1)} onSimplify={()=>{studio.discardPending();setText(turn.message);setFocus(turn.timelineFocus);setRevising(false);setShotPlanRevision(turn.shotPlanRevision);shelf.restore(imageTurnRetryInput(turn));composerRegion.current?.querySelector('textarea')?.focus();}}/>;
               return <article key={turn.requestId} className={styles.turn}>
                 {trial ? <ConversationMessage turn={turn} locale={appLocale}
                   onRevise={turn===studio.conversation.turns.at(-1)&&turn.state==='ready'&&available&&draftFree ? ()=>{
@@ -407,6 +425,7 @@ function StudioImageConversationWorkspace({
                 )}
                 {turn.reply && (
                   <div className={styles.reply}>
+                    {receiptByReply&&task}
                     <ConversationReply text={turn.reply} className={styles.replyBody} compactTables={trial}/>
                     {trial&&turn===studio.conversation.turns.at(-1)&&available&&draftFree&&
                       <VisualStoryboardAction turn={turn} locale={appLocale} onDraft={startDraft}/>}
@@ -425,11 +444,11 @@ function StudioImageConversationWorkspace({
                     {t('Resume this exchange', 'Reprendre cet échange')}
                   </button>
                 )}
-                {turn===lastMiloEdit && reviewable && currentTimeline ? <div className={styles.editReceipt}>
+                {showEdit && currentTimeline ? <div className={styles.editReceipt}>
                   <MontageResult locale={appLocale} open={editOpen} timeline={currentTimeline} posters={editPosters}
                     onReview={openResult}/>
                   {task}
-                </div> : task}
+                </div> : !receiptByReply&&task}
                 <ImageQuoteCard
                   turn={turn}
                   assemblyError={extensions.errors[turn.requestId]}

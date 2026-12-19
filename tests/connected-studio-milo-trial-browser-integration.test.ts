@@ -124,7 +124,7 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await button('See all').click();
       const gallery=page.getByRole('dialog',{name:'Prompt ideas'});
       const choicesInDialog=gallery.locator('button[data-idea]');
-      await expect(choicesInDialog).toHaveCount(12);
+      await expect(choicesInDialog).toHaveCount(15);
       await checkIllustrations(choicesInDialog);
       const positions=await choicesInDialog.evaluateAll(cards=>cards.map(card=>{
         const art=card.querySelector('span[aria-hidden="true"]');
@@ -132,7 +132,7 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
         return getComputedStyle(art).backgroundPosition;
       }));
       assert.ok(!positions.includes(''));
-      assert.equal(new Set(positions).size,12,'Every visible prompt has a different illustration');
+      assert.equal(new Set(positions).size,15,'Every visible prompt has a different illustration');
       await page.keyboard.press('Escape');
       await expect(button('See all')).toBeFocused();
       await page.setViewportSize({width:320,height:568});
@@ -149,9 +149,21 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       assert.equal(requests.length,beforeIdeas);
       await field.fill('Keep this idea while I choose Milo');
       const beforeOpen=requests.length;
+      const shortcut=page.locator('button[data-new-chat]');
+      await expect(shortcut).toHaveAccessibleName('New conversation');
+      await expect(shortcut).toBeInViewport();
+      await shortcut.click();
+      await button('Keep writing').click();
+      await expect(field).toHaveValue('Keep this idea while I choose Milo');
       await selector.click();
       await expect(choices.getByRole('button')).toHaveCount(3);
+      const modeDetails=page.getByRole('dialog').locator('[aria-live="polite"]');
+      await choices.getByRole('button',{name:'Standard',exact:true}).click();
+      await expect(modeDetails).toContainText('YouTube');
+      await save('01-standard-desktop');
       await choices.getByRole('button',{name:'Lite',exact:true}).click();
+      await expect(modeDetails).toContainText('creation tools');
+      await save('01-lite-desktop');
       await button('Close assistance').click();
       await expect(selector).toBeFocused();
       await checkHeader('Max');
@@ -160,6 +172,12 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await page.setViewportSize({width:320,height:680});
       await checkHeader('Standard');
       await save('01-small-header');
+      await selector.click();
+      await expect(choices).toBeInViewport();
+      await expect(modeDetails).toContainText('YouTube');
+      assert.ok(await page.getByRole('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth));
+      await save('01-standard-phone');
+      await page.keyboard.press('Escape');
       await page.setViewportSize({width:390,height:844});
       await useMode('Lite');
       await useMode('Max');
@@ -779,7 +797,10 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await page.setViewportSize({width:1063,height:900});
       await button('Projects').click();
       const savedProjects=page.getByRole('navigation',{name:'Saved projects'});
-      const newConversation=button('New conversation');
+      // The header shortcut remains behind this modal. Exercise the dialog
+      // action specifically while the project list is still loading.
+      const newConversation=page.getByRole('dialog',{name:'Your projects',exact:true})
+        .getByRole('button',{name:'New conversation',exact:true});
       await expect(savedProjects).toHaveAttribute('aria-busy','true');
       await expect(newConversation).toBeInViewport({ratio:0.99});
       await save('12-opening-projects');
@@ -814,6 +835,34 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await button('Close projects').click();
       await expect(button('Projects')).toBeFocused();
       assert.equal(requests.filter(path=>path===projectsPath).length,beforeCreate+1);
+
+      // Entering from the public link and choosing a pack are read-only until confirmation.
+      const beforePacks=requests.length;
+      await page.goto(runtime.browserOrigin+'/api/studio/marketing-entry?lang=en&panel=credits',{timeout:60000});
+      await expect(page).toHaveURL(runtime.browserOrigin+'/app/studio?panel=credits');
+      const packs=page.getByRole('group',{name:'Milo pack price',exact:true});
+      await expect(packs).toBeVisible({timeout:20000});
+      await expect(button('Review $2 Milo pack')).toBeInViewport({ratio:0.99});
+      await expect(page.getByRole('group',{name:'Assistant model'})).toHaveCount(0);
+      const billing = page.locator('dialog [data-milo-billing]');
+      await expect(billing).toBeInViewport({ratio:0.99});
+      await expect(billing).toContainText('generation costs extra in every mode');
+      await save('15-credits-mobile');
+      await packs.getByRole('button',{name:'$5 5,000 credits',exact:true}).click();
+      await button('Review $5 Milo pack').click();
+      await expect(button('Confirm purchase · $5')).toBeVisible();
+      await expect(page.getByRole('dialog')).toContainText('Confirming also selects Milo');
+      await expect(billing).toBeInViewport({ratio:0.99});
+      await expect(button('Confirm purchase · $5')).toBeInViewport({ratio:0.99});
+      await save('15-review-mobile');
+      await button('Back to assistance').click();
+      await expect(button('Review $5 Milo pack')).toBeFocused();
+      await button('View Milo modes').click();
+      await expect(button('Max')).toBeFocused();
+      await expect(button('Review $5 Milo pack')).toBeVisible();
+      await button('Close assistance').click();
+      await expect(page.getByRole('link',{name:'Open Studio'})).toBeVisible();
+      assert.equal(requests.length,beforePacks,'A top-up preview must not create a project, select a mode or make a purchase');
       assert.deepEqual(errors,[]);
     }catch(error){
       await save('99-error').catch(()=>undefined);

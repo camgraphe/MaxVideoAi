@@ -1,0 +1,9 @@
+.art {
+  display:block;
+  background: url('./milo-prompt-ideas.webp') no-repeat;
+  background-size: 300% 400%;
+}
+.art[data-more-ideas] {
+  background-image: url('./milo-more-ideas.webp');
+  background-size: 300% 100%;
+}

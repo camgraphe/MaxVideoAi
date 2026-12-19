@@ -23,6 +23,12 @@ export const EDITORIAL_COPY = {
   create: text('Choose your own settings', 'Choisir mes réglages', 'Elegir mis ajustes'),
   createBody: text('Pick a model, add your prompt or reference, then check the quote.', 'Choisissez un modèle, ajoutez votre prompt ou votre référence, puis vérifiez le devis.', 'Elige un modelo, añade un prompt o referencia y revisa el presupuesto.'),
   studio: text('Shape it in Studio', 'Développer mon idée dans Studio', 'Dar forma a mi idea en Studio'),
+  editShots: text('Edit your shots in Studio', 'Monter vos plans dans Studio', 'Monta tus tomas en Studio'),
+  editShotsBody: text(
+    'Ask Milo to put your clips in order, trim a shot or change the music. Preview the edit on the timeline.',
+    'Demandez à Milo d’ordonner vos plans, de raccourcir une scène ou de changer la musique. Visionnez le montage sur la timeline.',
+    'Pídele a Milo que ordene tus clips, acorte una toma o cambie la música. Revisa el montaje en la línea de tiempo.'
+  ),
   studioBody: text('Describe a scene, refine the camera move or timing in the chat and check the price before each generation.', 'Décrivez la scène, ajustez le cadrage ou le rythme au fil de la conversation et vérifiez le prix avant chaque génération.', 'Describe la escena, ajusta el encuadre o el ritmo en el chat y revisa el precio antes de generar cada video.'),
   assistant: text('Stay with your assistant', 'Rester avec mon assistant', 'Seguir con mi asistente'),
   assistantBody: text('See how to connect your assistant through MCP and which tasks it can handle.', 'Découvrez les connexions MCP, leur installation et les possibilités de chaque assistant.', 'Explora las conexiones MCP, su instalación y las opciones de cada asistente.'),

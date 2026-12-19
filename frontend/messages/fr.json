@@ -564,7 +564,7 @@
           "Prix connu avant de générer",
           "Payez uniquement les générations réussies",
           "Sans abonnement",
-          "Remboursement automatique en cas d’échec"
+          "Solde recrédité en cas d’échec technique"
         ],
         "valueCards": [
           {
@@ -581,7 +581,7 @@
           },
           {
             "title": "Sans abonnement",
-            "body": "Rechargez au besoin. En cas d’échec, votre solde est recrédité automatiquement."
+            "body": "Rechargez au besoin. En cas d’échec technique, vous récupérez les crédits sur votre solde."
           }
         ],
         "mockup": {
@@ -1186,8 +1186,8 @@
             "body": "Sans abonnement. Ajoutez des crédits quand nécessaire."
           },
           {
-            "title": "Remboursements automatiques",
-            "body": "En cas d’échec, votre solde est recrédité automatiquement."
+            "title": "Vos crédits",
+            "body": "En cas d’échec technique, les crédits reviennent dans votre portefeuille."
           },
           {
             "title": "Reçus",
@@ -1422,7 +1422,7 @@
       },
       {
         "title": "Crédits prépayés : vous gardez le contrôle.",
-        "body": "Rechargez une seule fois, suivez vos dépenses depuis l’en-tête et bénéficiez de remboursements automatiques en cas d’échec."
+        "body": "Consultez votre solde en haut de la page. En cas d’échec technique, vous récupérez les crédits utilisés."
       },
       {
         "title": "Tous vos modèles au même endroit.",
@@ -1571,7 +1571,7 @@
     "pricing": {
       "badge": "Avant de générer",
       "title": "Connaissez le coût avant de vous engager.",
-      "body": "MaxVideoAI fonctionne avec un portefeuille unique sur tous les modèles : prix visible avant lancement, remboursements automatiques en cas d’échec, et dépenses toujours sous contrôle, dans un seul espace.",
+      "body": "Vérifiez le prix avant chaque génération. Un seul portefeuille regroupe vos dépenses pour tous les modèles. En cas d’échec technique, il est recrédité.",
       "link": "Voir les tarifs"
     },
     "trust": {
@@ -1763,8 +1763,8 @@
       "badges": [
         "Sans abonnement",
         "Découvrez l’app avant de vous inscrire",
-        "Rechargez votre solde selon vos besoins",
-        "Les générations échouées sont remboursées"
+        "Recharge du portefeuille dès {minimum}",
+        "Portefeuille recrédité en cas d’échec technique"
       ],
       "link": {
         "before": "Comparez les tarifs des modèles dans notre ",
@@ -1909,7 +1909,7 @@
     "refunds": {
       "title": "Remboursements & protections",
       "points": [
-        "Remboursements automatiques lorsque les rendus échouent ou que les fournisseurs ne respectent pas les SLA.",
+        "En cas d’échec technique, votre portefeuille est recrédité.",
         "Reçus détaillés avec modèle, durée, résolution et options additionnelles.",
         "Protections du portefeuille avec Crédits rechargeables optionnels à approbation multiple.",
         "Les frais d’application sont reconnus immédiatement ; la part du fournisseur est réglée lors du paiement.",
@@ -1946,7 +1946,7 @@
         },
         {
           "question": "Les générations échouées coûtent-elles des crédits ?",
-          "answer": "Un échec technique est différent d’un clip terminé qui ne vous plaît pas. Les générations échouées donnent lieu à un remboursement de crédits ; l’insatisfaction subjective concernant un résultat terminé n’est normalement pas remboursable. Consultez la politique de remboursement pour les conditions."
+          "answer": "En cas d’échec technique, les crédits reviennent dans votre portefeuille. Un rendu terminé reste facturé, même si vous souhaitez une autre prise. Consultez la politique de remboursement pour connaître les conditions."
         },
         {
           "question": "Faut-il un abonnement ?",
@@ -6868,6 +6868,10 @@
       }
     },
     "continuation": {
+      "studioCredits": {
+        "title": "Consultez votre solde Milo",
+        "body": "Connectez-vous pour voir vos crédits inclus, vos packs et les options de recharge. Vous vérifierez le prix avant de confirmer l’achat."
+      },
       "studio": {
         "title": "Continuer vers Studio",
         "body": "Créez un compte ou connectez-vous pour revenir dans Studio et préparer votre image ou clip. Ouvrir cet espace ne lance aucune génération payante."
@@ -8475,7 +8479,7 @@
           },
           {
             "label": "Pas de surprise",
-            "body": "En cas d’échec, vos crédits sont recrédités automatiquement."
+            "body": "En cas d’échec du traitement, les crédits reviennent dans votre portefeuille."
           },
           {
             "label": "Exports montage",
@@ -8603,7 +8607,7 @@
         },
         {
           "q": "Comment le prix est-il estimé ?",
-          "a": "MaxVideoAI lit la durée du clip et affiche le prix estimé avant le lancement. En cas d’échec du traitement, vos crédits sont recrédités automatiquement."
+          "a": "MaxVideoAI estime le prix selon la durée du clip et vous l’affiche avant le lancement. En cas d’échec du traitement, vous récupérez les crédits sur votre solde."
         },
         {
           "q": "Quelle durée de vidéo puis-je traiter ?",

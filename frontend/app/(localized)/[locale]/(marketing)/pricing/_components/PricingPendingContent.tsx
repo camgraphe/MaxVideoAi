@@ -12,7 +12,7 @@ export function PricingPendingQuickStart({ locale, title, note }: { locale: AppL
     <section aria-labelledby="pricing-quick-start-title" aria-busy="true" className="container-page max-w-[1220px] pb-6 sm:pb-8">
       <h2 id="pricing-quick-start-title" className="text-sm font-semibold text-text-primary">{title}</h2>
       <span className="sr-only" role="status">{loadingLabel(locale)}</span>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3 sm:gap-3" aria-hidden="true">
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3" aria-hidden="true">
         {[[highlights.bestDraft, highlights.draftIntent], [highlights.cheapest10s, highlights.detailIntent], [highlights.cheapestAudio, highlights.soundIntent]].map(([label, intent]) => (
           <div key={label} className="flex items-center justify-between gap-4 rounded-xl border border-hairline bg-surface p-4 text-text-primary shadow-card sm:flex-col sm:items-start">
             <span className="min-w-0">
@@ -20,7 +20,7 @@ export function PricingPendingQuickStart({ locale, title, note }: { locale: AppL
               <span className="mt-1 block text-xs leading-5 text-text-secondary">{label}</span>
               <span className="mt-1 block h-5 w-32 max-w-full rounded bg-bg" />
             </span>
-            <span className="flex min-w-[8.5rem] shrink-0 items-center justify-between gap-3 sm:w-full sm:min-w-0">
+            <span className="flex min-w-[7rem] shrink-0 items-center justify-between gap-3 sm:w-full sm:min-w-0">
               <span className="block h-8 w-20 rounded bg-bg" />
               <span className="h-4 w-4" />
             </span>

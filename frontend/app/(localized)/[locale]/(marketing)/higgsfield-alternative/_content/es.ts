@@ -55,7 +55,7 @@ export const es: ComparisonCopy = {
     title: 'Una idea. Una conversación.\nUn precio que tú apruebas.',
     description: 'Desarrolla tu idea con Milo en Studio o conecta un asistente compatible mediante MCP.',
     steps: ['Comparte tu idea', 'Revisa la cotización', 'Aprueba la generación'],
-    note: 'Milo Lite es gratis dentro de los límites de uso. La asistencia Standard y Max usa créditos distintos de los de generación de contenido.',
+    note: 'Milo Lite es gratis dentro de los límites de uso. Standard y Max comparten un saldo de créditos de Milo. Generar contenido se cobra aparte.',
     studio: 'Explorar Studio', mcp: 'Conectar tu asistente',
     imageAlt: 'Studio de MaxVideoAI con Milo, un reloj de referencia y el campo para describir la idea creativa.',
     imageCaption: 'Interfaz de Studio · ejemplo con una referencia de producto',
@@ -83,7 +83,7 @@ export const es: ComparisonCopy = {
     title: 'Antes de elegir',
     items: [
       { question: '¿Cómo se comparan los precios de MaxVideoAI y Higgsfield?', answer: 'MaxVideoAI muestra el precio de tus ajustes antes de generar y ofrece recargas desde 10 USD sin suscripción. Para comparar con Higgsfield, iguala modelo, ajustes e intentos y suma la suscripción necesaria y los créditos que realmente utilizas. El total depende de tu producción y las ofertas aplicables.' },
-      { question: '¿Qué puedo hacer gratis en MaxVideoAI?', answer: 'Consulta el precio de un video sin iniciar sesión. Tras iniciar sesión, prepara tus ideas con Milo Lite gratis dentro de los límites de uso. La generación se paga con tu saldo, recargable desde 10 USD. Milo Standard y Max usan créditos de asistencia distintos.' },
+      { question: '¿Qué puedo hacer gratis en MaxVideoAI?', answer: 'Consulta el precio de un video sin iniciar sesión. Tras iniciar sesión, prepara tus ideas con Milo Lite gratis dentro de los límites de uso. La generación se paga con tu saldo, recargable desde 10 USD. Standard y Max comparten un saldo de créditos de Milo.' },
       { question: '¿Higgsfield ofrece pago por uso?', answer: 'Su API para desarrolladores tiene facturación independiente por uso en dólares. Esta página compara los paquetes de créditos de la web para consumidores, que exigen una suscripción activa, y la configuración estándar de MCP. Las pruebas y ofertas Unlimited pueden cambiar la comparación para quienes cumplan los requisitos.' },
       { question: '¿Qué debo comparar para un video de 20 segundos?', answer: 'Confirma primero que ambos servicios ofrecen la misma versión del modelo y admiten una salida de 20 segundos con el mismo modo, la misma resolución, la misma relación de aspecto, los mismos ajustes de audio y las mismas referencias, incluida la duración de los videos de referencia. Compara por separado la cotización del render, el importe necesario para empezar y el saldo sin usar. Dos clips más cortos pueden dar un resultado distinto de una generación nativa de 20 segundos.' },
       {

@@ -8,6 +8,8 @@ import { JSDOM } from 'jsdom';
 import { NextIntlClientProvider } from 'next-intl';
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { BestForCreatePaths } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/best-for/[usecase]/_components/BestForCreatePaths';
+import { CreatorLandingView } from '../frontend/src/components/tools/creator-marketing/CreatorLandingView';
 import { RelatedGuidesCard, CompareCard } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/best-for/[usecase]/_components/BestForSidebarCards';
 import { DETAIL_COPY } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/best-for/[usecase]/_lib/best-for-detail-config';
 import { chapters } from '../frontend/app/(localized)/[locale]/(marketing)/ai-video-engines/best-for/_components/guide-chapters';
@@ -192,7 +194,26 @@ test('The dark listing and illustrative storyboard are scoped to active ChatGPT 
   }
 });
 
-test('The Studio brief is an illustration and keeps the original sign-in handoff and product capture', () => {
+test('Multi-shot and product editing guides lead to the localized editing example without launching a job', () => {
+  for (const locale of languages) {
+    const expected = localizePathFromEnglish(locale, '/studio') + '#change-a-shot';
+    const paths = (usecase: string) => documentFor(element(NextIntlClientProvider, {
+      locale, messages: {}, timeZone: 'UTC', children: element(BestForCreatePaths, { locale, usecase }),
+    }));
+    const multi = paths('multi-shot-video');
+    const product = documentFor(element(CreatorLandingView, { locale, id: 'product-video-editor', illustrated: true }));
+    for (const page of [multi, product]) {
+      const links = page.querySelectorAll('a[href="' + expected + '"]');
+      assert.equal(links.length, 1, expected);
+      assert.match(links[0].textContent ?? '', /Studio/);
+    }
+    const general = paths('image-to-video');
+    assert.equal(general.querySelectorAll('a[href$="#change-a-shot"]').length, 0);
+    assert.ok(general.querySelector('a[href="' + localizePathFromEnglish(locale, '/studio') + '"]'));
+  }
+});
+
+test('Studio keeps editable handoffs and presents its references, storyboard, comparison and credit controls', () => {
   for (const locale of languages) {
     const copy = getStudioMarketingCopy(locale);
     const render = () => documentFor(element(NextIntlClientProvider, {
@@ -204,12 +225,83 @@ test('The Studio brief is an illustration and keeps the original sign-in handoff
       const entry = doc.querySelectorAll('a[data-analytics-cta-name="studio_open"]');
       assert.equal(entry.length, 2);
       for (const link of entry) assert.equal(link.getAttribute('href'), `/api/studio/marketing-entry?lang=${locale}`);
-      assert.equal(doc.querySelectorAll('figure button[aria-pressed]').length, 3);
-      assert.equal(doc.querySelectorAll('figure button[aria-pressed=true]').length, 1);
-      assert.match(doc.querySelector('figure span')?.textContent ?? '', /[Ii]llustrated|illustré|ilustrado/);
-      assert.equal(doc.querySelector('#workflow figcaption')?.textContent, copy.imageCaption);
-      assert.ok(doc.textContent?.includes(copy.costNote));
-      assert.equal(doc.querySelector('video, audio'), null);
+      const base = `/api/studio/marketing-entry?lang=${locale}`;
+      const ideas = Array.from(doc.querySelectorAll<HTMLAnchorElement>('#ideas a[data-studio-idea]'));
+      assert.equal(ideas.length, 15);
+      assert.equal(doc.querySelectorAll('#ideas details a').length, 9);
+      assert.equal(new Set(ideas.map(a => a.href)).size, 15);
+      for (const idea of ideas) {
+        const id = idea.getAttribute('data-studio-idea')!;
+        assert.equal(idea.getAttribute('href'), base + '&starter=idea-' + id);
+        assert.equal(idea.getAttribute('data-analytics-cta-name'), 'studio_idea_' + id);
+      }
+      const references = doc.querySelector('figure [role=group]');
+      assert.equal(references?.querySelectorAll('button img').length, 4);
+      const hero = doc.querySelector('button[aria-label*="Every Floor"]');
+      assert.match(hero?.textContent ?? '', /0:17/);
+      const film = doc.querySelector('#workflow video');
+      assert.equal(film?.getAttribute('src'), '/assets/studio/directing/forty.mp4');
+      assert.equal(doc.querySelectorAll('#workflow figure button[aria-label]').length, 4);
+      assert.match(doc.querySelector('#workflow')?.textContent ?? '', /Forty/);
+      assert.doesNotMatch(doc.querySelector('#workflow')?.textContent ?? '', /ChatGPT|Blender/);
+      assert.equal(doc.querySelector('#workflow a[data-analytics-cta-name="studio_idea_board"]')?.getAttribute('href'), base + '&starter=idea-board');
+      assert.deepEqual(Array.from(doc.querySelectorAll('#change-a-shot a'),a=>a.getAttribute('href')),
+        [base + '&starter=idea-edit', base + '&starter=idea-modify']);
+      const comparison = doc.querySelector('#change-a-shot');
+      assert.ok(comparison?.querySelector('input[type="range"]'));
+      assert.ok(comparison?.querySelector('button[aria-label*="original"]'));
+      assert.equal(comparison?.querySelector('video')?.hasAttribute('muted'),false);
+      for (const [section, file, starter, time] of [
+        ['website-to-video', 'let-them-hear-it', 'site', '0:10'],
+        ['music-video', 'keep-it-down-live', 'music', '0:30'],
+      ]) {
+        const card = doc.querySelector('#' + section);
+        const cover = card?.querySelector('button[aria-haspopup="dialog"]');
+        assert.equal(cover?.querySelector('img')?.getAttribute('loading'), 'lazy');
+        assert.ok(cover?.textContent?.includes(time));
+        assert.equal(card?.querySelector('dialog video[controls]')?.getAttribute('src'), '/assets/studio/directing/' + file + '.mp4');
+        assert.equal(card?.querySelector('a')?.getAttribute('href'), base + '&starter=idea-' + starter);
+      }
+      for (const video of doc.querySelectorAll('video')) {
+        assert.equal(video.getAttribute('preload'), 'none');
+        if (video.getAttribute('src')) {
+          const track = video.querySelector('track[kind="captions"]');
+          assert.equal(track?.getAttribute('srcLang'),locale);
+          assert.ok(track?.getAttribute('src')?.endsWith('.' + locale + '.vtt'));
+        }
+      }
+      for (const el of doc.querySelectorAll('video[src],video source[src],video track[src],#films img[src]')) {
+        const src = el.getAttribute('src')!;
+        assert.ok(src.startsWith('/assets/studio/directing/'));
+        assert.ok(existsSync(join('frontend/public',src)),src);
+      }
+      assert.equal(doc.querySelector('#modes table'),null);
+      const costSplit = doc.querySelector('#modes [data-milo-costs]');
+      assert.equal(costSplit?.querySelectorAll('dt').length,2);
+      assert.ok(costSplit?.nextElementSibling?.querySelector('article'));
+      const [help, generation] = Array.from(costSplit!.querySelectorAll('dd'),n=>n.textContent??'');
+      assert.match(help, /Milo.*Standard.*Max|Standard.*Max.*Lite/);
+      assert.match(generation, /MaxVideoAI/);
+      assert.match(generation, /all three modes|les trois modes|los tres modos/);
+      assert.match(doc.querySelector('#studio-title')?.parentElement?.textContent??'',/costs extra|est payant|costo aparte/);
+      const modes = doc.querySelectorAll('#modes article');
+      assert.equal(modes.length,3);
+      if (locale === 'en') {
+        assert.equal(hero?.getAttribute('aria-label'), 'Play Every Floor with sound');
+        assert.equal(doc.querySelectorAll('#workflow figure button[aria-label^="Play scene"]').length,4);
+        assert.ok(comparison?.querySelector('button[aria-label="Mute original audio"]'));
+        assert.match(modes[0].textContent??'',/Choose a video, image or audio tool.*Lite replies use no Milo credits/);
+        assert.match(modes[1].textContent??'',/Everything in Lite.*YouTube.*video and audio references/);
+        assert.match(modes[2].textContent??'',/Everything in Standard.*deeper analysis.*across chapters/);
+        assert.match(doc.querySelector('aside[aria-label="Milo credits and prices"]')?.textContent??'',/500 Milo credits.*\$2.*2,000 credits.*\$5.*5,000 credits.*\$10.*10,000 credits/);
+      }
+      assert.doesNotMatch(doc.textContent??'',/GPT[- ]?6|Astra|Luna|Terra|made by Milo|Turn a script into a YouTube video/i);
+      assert.equal(doc.querySelector('[data-analytics-cta-name="studio_credit_packs"]')?.getAttribute('href'), base + '&panel=credits');
+      assert.equal(doc.querySelectorAll('#modes aside ul li').length, 3);
+      assert.deepEqual(Array.from(doc.querySelectorAll('#faq summary'), node => node.textContent), copy.faq.items.map(item => item.question));
+      for (const route of ['/ai-video-prompt-generator','/mcp','/pricing','/ai-video-engines/best-for/multi-shot-video','/blog/how-to-create-consistent-ai-characters']) {
+        assert.ok(doc.querySelector(`#faq a[href="${localizePathFromEnglish(locale,route)}"]`));
+      }
     });
     withPublicPages('legacy', () => {
       const doc = render();

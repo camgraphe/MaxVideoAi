@@ -8,10 +8,7 @@ import {
   resolveWorkspaceAudioProvenance,
   shouldMuteWorkspaceTimelineVideo,
 } from '../../../app/(core)/(workspace)/app/studio/_shared/_lib/workspace-audio-provenance';
-
-function secondsToFrames(seconds: number, fps: number): number {
-  return Math.max(0, Math.round(seconds * fps));
-}
+import { clipFrameRange } from './frame-range';
 
 function clipTransformStyle(clip: WorkspaceTimelineRenderClip): React.CSSProperties {
   const scale = clip.transform?.scale ?? 1;
@@ -56,19 +53,44 @@ export function TimelineComposition(props: TimelineExportRenderProps) {
       .map((clip) => clip.linkedGroupId as string)
   )));
 
-  if(props.audioOnly){
-    const audible=props.manifest.tracks.flatMap(track=>track.clips).filter(clip=>props.includeAudio&&clip.mediaKind!=='image'&&(!clip.audioMix?.muted)&&(clip.mediaKind==='audio'||!shouldMuteWorkspaceTimelineVideo({includeAudio:true,audioProvenance:resolveWorkspaceAudioProvenance({kind:'video',audioProvenance:clip.audioProvenance,hasAudio:clip.hasEmbeddedAudio}),hasExternalLinkedAudio:Boolean(clip.linkedGroupId&&externalAudioGroupIds.has(clip.linkedGroupId)),audioMixMuted:false})));
-    return <AbsoluteFill>{audible.map(clip=><Sequence key={clip.id} from={secondsToFrames(clip.startSec,fps)} durationInFrames={secondsToFrames(clip.durationSec,fps)}><Audio src={clip.mediaUrl} trimBefore={secondsToFrames(clip.sourceStartSec,fps)} trimAfter={secondsToFrames(clip.sourceEndSec,fps)} volume={(clip.audioMix?.volume??100)/100}/></Sequence>)}</AbsoluteFill>;
+  const muteVideo = (clip: WorkspaceTimelineRenderClip) => shouldMuteWorkspaceTimelineVideo({
+    includeAudio: props.includeAudio,
+    audioProvenance: resolveWorkspaceAudioProvenance({
+      kind: 'video',
+      audioProvenance: clip.audioProvenance,
+      hasAudio: clip.hasEmbeddedAudio,
+    }),
+    hasExternalLinkedAudio: Boolean(clip.linkedGroupId && externalAudioGroupIds.has(clip.linkedGroupId)),
+    audioMixMuted: Boolean(clip.audioMix?.muted),
+  });
+  const renderAudio = (clip: WorkspaceTimelineRenderClip) => {
+    if (!props.includeAudio || clip.mediaKind === 'image' || clip.audioMix?.muted) return null;
+    if (clip.mediaKind === 'video' && muteVideo(clip)) return null;
+    const range = clipFrameRange(clip, fps);
+    if (!range) return null;
+    return (
+      <Sequence key={clip.id} from={range.from} durationInFrames={range.durationInFrames} premountFor={props.audioOnly ? 0 : fps}>
+        <Audio
+          src={clip.mediaUrl}
+          trimBefore={range.trimBefore}
+          trimAfter={range.trimAfter}
+          volume={(clip.audioMix?.volume ?? 100) / 100}
+        />
+      </Sequence>
+    );
+  };
+
+  if (props.audioOnly) {
+    return <AbsoluteFill>{props.manifest.tracks.map((track) => track.clips.map(renderAudio))}</AbsoluteFill>;
   }
 
   return (
     <AbsoluteFill style={{ backgroundColor: 'black', overflow: 'hidden' }}>
       {videoTracks.map((track, trackIndex) =>
         track.clips.map((clip) => {
-          const from = secondsToFrames(clip.startSec, fps);
-          const durationInFrames = secondsToFrames(clip.durationSec, fps);
-          const trimBefore = secondsToFrames(clip.sourceStartSec, fps);
-          const trimAfter = secondsToFrames(clip.sourceEndSec, fps);
+          const range = clipFrameRange(clip, fps);
+          if (!range) return null;
+          const { from, durationInFrames, trimBefore, trimAfter } = range;
           return (
             <Sequence key={clip.id} from={from} durationInFrames={durationInFrames} premountFor={fps}>
               <AbsoluteFill style={{ zIndex: trackIndex + 1 }}>
@@ -79,18 +101,7 @@ export function TimelineComposition(props: TimelineExportRenderProps) {
                     src={clip.mediaUrl}
                     trimBefore={trimBefore}
                     trimAfter={trimAfter}
-                    muted={shouldMuteWorkspaceTimelineVideo({
-                      includeAudio: props.includeAudio,
-                      audioProvenance: resolveWorkspaceAudioProvenance({
-                        kind: 'video',
-                        audioProvenance: clip.audioProvenance,
-                        hasAudio: clip.hasEmbeddedAudio,
-                      }),
-                      hasExternalLinkedAudio: Boolean(
-                        clip.linkedGroupId && externalAudioGroupIds.has(clip.linkedGroupId)
-                      ),
-                      audioMixMuted: Boolean(clip.audioMix?.muted),
-                    })}
+                    muted={muteVideo(clip)}
                     volume={(clip.audioMix?.volume ?? 100) / 100}
                     style={clipTransformStyle(clip)}
                   />
@@ -100,26 +111,7 @@ export function TimelineComposition(props: TimelineExportRenderProps) {
           );
         })
       )}
-      {props.includeAudio
-        ? audioTracks.map((track) =>
-            track.clips.map((clip) => (
-              <Sequence
-                key={clip.id}
-                from={secondsToFrames(clip.startSec, fps)}
-                durationInFrames={secondsToFrames(clip.durationSec, fps)}
-                premountFor={fps}
-              >
-                <Audio
-                  src={clip.mediaUrl}
-                  trimBefore={secondsToFrames(clip.sourceStartSec, fps)}
-                  trimAfter={secondsToFrames(clip.sourceEndSec, fps)}
-                  muted={clip.audioMix?.muted}
-                  volume={(clip.audioMix?.volume ?? 100) / 100}
-                />
-              </Sequence>
-            ))
-          )
-        : null}
+      {audioTracks.map((track) => track.clips.map(renderAudio))}
       {props.manifest.sequenceSubtitleDocument?<div style={{position:'absolute',inset:0,zIndex:100}}><SubtitleOverlay document={props.manifest.sequenceSubtitleDocument} timeMs={(frame/fps+props.manifest.exportRange.startSec)*1000} width={width} height={height}/></div>:<TimelineSubtitleOverlay items={props.manifest.tracks.flatMap(track=>track.clips)} timeMs={frame/fps*1000} width={width} height={height}/>}
     </AbsoluteFill>
   );

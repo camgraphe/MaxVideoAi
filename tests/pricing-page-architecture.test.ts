@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import test from 'node:test';
+import { JSDOM } from 'jsdom';
+import { PricingHeroSection } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_components/PricingHeroSection';
+import { normalizeWalletTopUpAmountCents } from '../frontend/src/lib/stripe-checkout';
 
 type EngineCatalogEntry = {
   category?: string;
@@ -142,6 +146,29 @@ test('pricing page does not regain calculator-first or long model-section owners
   assert.ok(lineCount <= 260, `pricing page should stay compact after refactor, got ${lineCount} lines`);
 });
 
+test('localized pricing badges distinguish wallet top-ups from pack prices and card refunds', () => {
+  const frontend = createRequire(new URL('../frontend/package.json', import.meta.url));
+  const React = frontend('react');
+  const { renderToStaticMarkup } = frontend('react-dom/server');
+  const { NextIntlClientProvider } = frontend('next-intl');
+  (globalThis as typeof globalThis & { React: typeof React }).React = React;
+  const minimum = normalizeWalletTopUpAmountCents(1)! / 100;
+  for (const [locale, topUp, failed] of [
+    ['en', 'Wallet top-ups from $' + minimum, 'Wallet credit for technical failures'],
+    ['fr', 'Recharge du portefeuille dès ' + minimum + ' $', 'Portefeuille recrédité en cas d’échec technique'],
+    ['es', 'Recarga tu monedero desde $' + minimum, 'Recuperas el saldo si hay un fallo técnico'],
+  ] as const) {
+    const { pricing } = JSON.parse(readFileSync(join(root, 'frontend/messages', locale + '.json'), 'utf8'));
+    assert.match(pricing.hero.badges[2], /\{minimum\}/);
+    const markup = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
+      React.createElement(PricingHeroSection, { locale, badges: pricing.hero.badges })));
+    const badges = [...new JSDOM(markup).window.document.querySelectorAll('.pricing-payment-note ol li p')];
+    assert.equal(badges[2]?.textContent?.replace(/\s/g, ' '), topUp);
+    assert.equal(badges[3]?.textContent, failed);
+    assert.doesNotMatch(markup, /\{minimum\}/);
+  }
+});
+
 test('hero is compact and uses the requested CTA copy', () => {
   assert.match(heroSource, /export function PricingHeroSection/);
   assert.match(heroSource, /MaxVideoAI Pricing/);
@@ -151,7 +178,9 @@ test('hero is compact and uses the requested CTA copy', () => {
   assert.match(heroSource, /Compare prices below/);
   assert.match(heroSource, /No subscription/);
   assert.match(heroSource, /Guest preview/);
-  assert.match(heroSource, /Starter credits from \$10/);
+  assert.match(pageSource, /<PricingHeroSection\s+locale=\{locale\}/);
+  assert.match(heroSource, /miloWalletTopUpMinimum\(locale\)/);
+  assert.doesNotMatch(heroSource, /Starter credits from|\$10/);
   assert.match(heroSource, /min-h-\[260px\]|min-h-\[300px\]|min-h-\[320px\]|min-h-\[340px\]/);
   assert.doesNotMatch(heroSource, /min-h-\[520px\]/);
   assert.doesNotMatch(heroSource, /MarketingHeroImage/);
@@ -333,15 +362,22 @@ test('credits and refunds stay compact below pricing matrices', () => {
   assert.match(creditsRefundsSource, /export function PricingCreditsRefundsSection/);
   assert.match(creditsRefundsSource, /getPricingHubCopy/);
   assert.match(hubCopySource, /Credits, live quotes and refunds/);
-  assert.match(hubCopySource, /Crédits, devis live et remboursements/);
+  assert.match(hubCopySource, /Crédits, devis et remboursements/);
   assert.match(hubCopySource, /Pay-as-you-go credits/);
   assert.match(hubCopySource, /How pay-as-you-go credits work/);
   assert.match(creditsRefundsSource, /href=\{card\.link\.href\}/);
   assert.match(hubCopySource, /Crédits à l’usage/);
   assert.match(hubCopySource, /Exact price before launch/);
   assert.match(hubCopySource, /Prix exact avant lancement/);
-  assert.match(hubCopySource, /Failed generations refunded/);
-  assert.match(hubCopySource, /Échecs remboursés/);
+  assert.match(hubCopySource, /Wallet credit for technical failures/);
+  assert.match(hubCopySource, /Portefeuille recrédité en cas d’échec technique/);
+  assert.match(hubCopySource, /Saldo devuelto por fallos técnicos/);
+  assert.doesNotMatch(hubCopySource, /Failed generations refunded/);
+  assert.match(creditsRefundsSource, /pathname: '\/ai-video-prompt-generator', hash: 'milo-levels'/);
+  assert.match(creditsRefundsSource, /copy\.creditsRefunds\.modeLink/);
+  assert.match(hubCopySource, /Technical failures return the amount to your wallet/);
+  assert.match(hubCopySource, /En cas d’échec technique, la somme revient dans votre portefeuille/);
+  assert.match(hubCopySource, /Si hay un fallo técnico, recuperas el importe en tu monedero/);
   assert.match(hubCopySource, /Apple Pay/);
   assert.match(hubCopySource, /Google Pay/);
   assert.match(hubCopySource, /Stripe/);

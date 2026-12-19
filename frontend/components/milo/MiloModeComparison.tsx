@@ -1,42 +1,64 @@
+import { Check, Layers3, WandSparkles, Clapperboard, MessageCircle, Wallet } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
 import { miloModes } from './milo-mode-copy';
 import css from './milo-mode-comparison.module.css';
 
-const modes = ['Lite','Standard','Max'] as const;
+const modes = ['Lite', 'Standard', 'Max'] as const;
+const icons = [WandSparkles, Clapperboard, Layers3];
 
 type Props = {
   locale: AppLocale;
   simulated?: boolean;
+  compact?: boolean;
   selected?: typeof modes[number];
+  /** The prompt generator describes each mode in the context of a single shot. */
+  promptLevels?: ReadonlyArray<{ name: string; label: string; body: string }>;
 };
 
-// Describe suitable requests rather than promising different tool permissions.
-// The wallet and launch terms continue to come from the account status, never this table.
-export function MiloModeComparison({ locale, simulated=false, selected }: Props) {
+// These are use cases, not exclusive permissions. Billing still comes from the account.
+export function MiloModeComparison({ locale, simulated = false, compact = false, selected, promptLevels }: Props) {
   const copy = miloModes[locale];
-  return <div className={css.comparison} data-milo-comparison="" data-compact={!!selected||undefined}>
-    <table className={css.table}>
-      <caption>{copy.summary}</caption>
-      <thead><tr>
-        <th scope="col" className={css.label}>Milo</th>
-        {modes.map(name=><th key={name} scope="col" data-selected={selected===name||undefined}>{name}</th>)}
-      </tr></thead>
-      <tbody>{copy.rows.map(([topic,...examples])=><tr key={topic}>
-        <th scope="row">{topic}</th>
-        {examples.map((text,i)=><td key={modes[i]} data-selected={selected===modes[i]||undefined}>{text}</td>)}
-      </tr>)}</tbody>
-    </table>
-    <div className={css.notes}>
-      <p>{copy.common}</p>
-      {!simulated&&<p>{copy.media}</p>}
+  return <div className={css.comparison} data-milo-comparison="" data-compact={compact || undefined} data-prompts={promptLevels ? '' : undefined}>
+    {!simulated && !promptLevels && (compact ? <p className={css.intro}>{copy.creditPurpose}</p> :
+      <dl className={css.costs} data-milo-costs="">
+        <div>
+          <dt><MessageCircle size={18} aria-hidden />{copy.assistantTitle}</dt>
+          <dd>{copy.summary}</dd>
+        </div>
+        <div>
+          <dt><Wallet size={18} aria-hidden />{copy.generationTitle}</dt>
+          <dd>{copy.media}</dd>
+        </div>
+      </dl>
+    )}
+    <div className={css.list}>
+      {modes.map((name, i) => {
+        const Icon = icons[i];
+        const prompt = promptLevels?.find(level => level.name === name);
+        return <article key={name} className={css.mode} data-selected={selected === name || undefined}>
+          <div className={css.heading}>
+            <Icon size={20} strokeWidth={1.7} aria-hidden />
+            <h3>{prompt ? `Milo ${name}` : name}</h3>
+          </div>
+          <p className={css.purpose}>{prompt?.label ?? copy.purpose[i]}</p>
+          {prompt ? <p className={css.promptBody}>{prompt.body}</p> : <>
+            <p className={css.scope}>{copy.scope[i]}</p>
+            <ul>{copy.checklists[i].map(task => <li key={task}>
+              <Check size={16} strokeWidth={2.6} aria-hidden />{task}
+            </li>)}</ul>
+          </>}
+          {!simulated && <p className={css.funding}>{copy.funding[i]}</p>}
+        </article>;
+      })}
     </div>
+    {!simulated && !promptLevels && <div className={css.notes}><p>{copy.paidAnalysis}</p></div>}
   </div>;
 }
 
-export function MiloModesSection({locale}: {locale:AppLocale}) {
-  const copy=miloModes[locale];
+export function MiloModesSection({ locale }: { locale: AppLocale }) {
+  const copy = miloModes[locale];
   return <section className={css.section} aria-labelledby="milo-modes">
     <h2 id="milo-modes">{copy.title}</h2>
-    <MiloModeComparison locale={locale}/>
+    <MiloModeComparison locale={locale} selected="Standard" />
   </section>;
 }

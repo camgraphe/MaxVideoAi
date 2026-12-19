@@ -3,18 +3,10 @@ import type { AppLocale } from '@/i18n/locales';
 import type { LocalizedLinkHref } from '@/i18n/navigation';
 import { isPublishedComparisonSlug } from '@/lib/compare-hub/data';
 import { getMcpInternalLink } from '@/lib/mcp-internal-links';
-import type {
-  PayAsYouGoContent,
-  PaygExampleCostId,
-  PaygPriceLookupId,
-  PaygSupportedModelId,
-} from '../_content/types';
+import type { PayAsYouGoContent, PaygExampleCostId, PaygPriceLookupId, PaygSupportedModelId } from '../_content/types';
 import {
   buildPricingHubData,
-  type PresetQuote,
-  type PricingHubData,
-  type VideoPricePresetId,
-  type VideoPricingRow,
+  type PresetQuote, type PricingHubData, type VideoPricePresetId, type VideoPricingRow,
 } from '../../pricing/_lib/pricingHubData';
 import { DEFAULT_PAYG_DISCOVERY_CONFIGS, type PaygDiscoveryConfigs } from './payg-discovery-config';
 
@@ -128,7 +120,11 @@ export type PayAsYouGoPageData = {
     fullMatrixHref: LocalizedLinkHref;
   };
   priceLookups: Omit<PayAsYouGoContent['priceLookups'], 'items'> & { items: PayAsYouGoPriceLookup[] };
-  exampleCosts: Omit<PayAsYouGoContent['exampleCosts'], 'labels' | 'settingsLabel' | 'budgetTemplate'> & { items: PayAsYouGoExampleCost[]; budget?: string };
+  exampleCosts: Omit<PayAsYouGoContent['exampleCosts'], 'labels' | 'settingsLabel' | 'budgetTemplate'> & {
+    items: PayAsYouGoExampleCost[];
+    budget?: string;
+    creditNotes: PayAsYouGoContent['exampleCosts']['creditNotes'] & { locale: AppLocale };
+  };
   refundPolicy: PayAsYouGoContent['refundPolicy'];
   faq: PayAsYouGoContent['faq'];
 };
@@ -392,7 +388,10 @@ export function buildPayAsYouGoPageData({
         content.common.audioOff,
       ),
     },
-    exampleCosts: { ...exampleCostsCopy, items: exampleCosts, budget },
+    exampleCosts: {
+      ...exampleCostsCopy, items: exampleCosts, budget,
+      creditNotes: { ...exampleCostsCopy.creditNotes, locale },
+    },
     refundPolicy: content.refundPolicy,
     faq: content.faq,
   };

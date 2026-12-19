@@ -56,6 +56,25 @@ entry point and production database access without claiming any queued export.
 Its expected result is “target export … is not queued” and exit 0. This health
 probe does not prove a completed video; qualify an actual confirmed export too.
 
+## Sound at cuts
+
+The renderer keeps a clip's embedded voice on its own picture. Remotion 4.0.522
+delivers one mixed AAC stream to its MP4 stitcher. Its raw ADTS transport has two
+1,024-sample encoder priming packets at 48 kHz. The worker restores the negative
+timestamps once on that input and caps its final packet at the composition end.
+The video stream, source timecodes, gain, mute and billing stay unchanged.
+When the client excludes audio, the worker renders video only. The composition
+and all its tracks use the same frame for each millisecond cut. The difference
+between consecutive frame numbers determines the visible and audible length.
+For instance two 1.011 s clips at 30 fps fill 30 and 31 frames respectively.
+A subframe sliver with no frame on the output grid creates no sequence.
+
+When upgrading Remotion, check the intermediate format and encoder delay.
+Run the native cut and multitrack render integration tests with the worker's
+binaries. Verify the first 25 ms after each cut, the end of the last word,
+the frame count and audio duration. Do not apply a second offset if the
+renderer starts preserving priming metadata itself.
+
 ## Vercel configuration and activation
 
 Production needs `TIMELINE_EXPORT_ECS_CLUSTER`,

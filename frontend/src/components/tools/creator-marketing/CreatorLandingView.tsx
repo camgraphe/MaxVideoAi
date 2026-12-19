@@ -79,7 +79,23 @@ export function CreatorLandingView({ id, locale, publicReleased = isCreatorToolP
       ) : null}
     </section>
 
-    <section className="creator-continuation"><div><h2>{detail.continuationTitle}</h2><p>{id === 'subtitles' ? detail.captionContinuation : detail.continuationBody}</p></div><ol aria-label={detail.continuationTitle}><li>{detail.media}</li><li><ArrowRight aria-hidden="true"/>{detail.studio}</li><li><ArrowRight aria-hidden="true"/>{detail.export}</li></ol></section>
+    <section className="creator-continuation">
+      <div>
+        <h2>{videoHero ? detail.productEdit.title : detail.continuationTitle}</h2>
+        {videoHero ? (
+          <p>
+            {detail.productEdit.lead}{' '}
+            <Link href={localizePathFromEnglish(locale, '/studio') + '#change-a-shot'} prefetch={false}
+              className="underline underline-offset-4">{detail.productEdit.link}</Link>.
+          </p>
+        ) : <p>{id === 'subtitles' ? detail.captionContinuation : detail.continuationBody}</p>}
+      </div>
+      <ol aria-label={videoHero ? detail.productEdit.title : detail.continuationTitle}>
+        <li>{detail.media}</li>
+        <li><ArrowRight aria-hidden="true"/>{detail.studio}</li>
+        <li><ArrowRight aria-hidden="true"/>{videoHero ? detail.productEdit.preview : detail.export}</li>
+      </ol>
+    </section>
 
     <section className="creator-limits"><h2>{labels.limits}</h2><ul>{content.limits.map(limit => <li key={limit}>{limit}</li>)}</ul></section>
     <section className="creator-faq" aria-label={labels.faq}>{content.questions.map(question => <details key={question.question}><summary>{question.question}<Plus aria-hidden="true" size={22}/></summary><p>{question.answer}</p></details>)}</section>

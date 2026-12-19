@@ -3,7 +3,7 @@ import { EditorialDropdown } from './EditorialDropdown';
 import clsx from 'clsx';
 import { useEffect, useState, type RefObject } from 'react';
 import { useMarketingMenuFocus } from './useMarketingMenuFocus';
-import { AudioWaveform, Boxes, Clapperboard, Images, Plug, Scale, WalletCards, Wrench, type LucideIcon } from 'lucide-react';
+import { AudioWaveform, Boxes, Clapperboard, Images, PanelsTopLeft, Plug, Scale, WalletCards, Wrench, type LucideIcon } from 'lucide-react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { LanguageToggle } from '@/components/marketing/LanguageToggle';
@@ -91,7 +91,8 @@ export function MarketingMobileMenu({
           { href: '/app', key: 'video', label: 'Video', icon: Clapperboard },
           { href: '/app/image', key: 'image', label: 'Image', icon: Images },
           { href: '/app/audio', key: 'audio', label: 'Audio', icon: AudioWaveform },
-        ].map((entry) => <Link key={entry.key} href={entry.href} prefetch={false} onClick={onClose}><span className="marketing-menu-icon" aria-hidden="true">{decorateMenu ? <UIIcon icon={entry.icon} size={21} /> : null}</span><span>{t(`nav.menuMedia.${entry.key}`, entry.label)}</span></Link>)}</div>
+          { href: '/app/studio', key: 'studio', label: 'Studio', icon: PanelsTopLeft },
+        ].map((entry) => <Link key={entry.key} href={entry.href} prefetch={false} onClick={onClose}><span className="marketing-menu-icon" aria-hidden="true">{decorateMenu ? <UIIcon icon={entry.icon} size={21} /> : null}</span><span>{t(entry.key === 'studio' ? 'nav.linkLabels.studio' : `nav.menuMedia.${entry.key}`, entry.label)}</span></Link>)}</div>
         <p className="marketing-menu-caption">{t('nav.menuExplore', 'Explore')}</p>
         <nav className="marketing-menu-nav">
           {links.map((item) => {

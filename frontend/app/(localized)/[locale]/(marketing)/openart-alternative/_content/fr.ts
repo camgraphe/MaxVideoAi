@@ -55,7 +55,7 @@ export const fr = {
     },
     chat: {
       label: 'Assistant intégré',
-      max: 'Préparez vos plans avec Milo Lite, gratuit dans ses limites d’usage et de disponibilité. L’assistance avancée et la génération média utilisent des crédits distincts.',
+      max: 'Préparez vos plans avec Milo Lite, gratuit dans ses limites d’usage et de disponibilité. Standard et Max partagent le même solde de crédits Milo. La génération de médias est facturée à part.',
       openart: 'La conversation avec Chat Mode est gratuite. Les générations et retouches consomment des crédits. Ask First permet de revoir le modèle, les réglages et le coût avant le lancement.',
     },
     mcp: {
