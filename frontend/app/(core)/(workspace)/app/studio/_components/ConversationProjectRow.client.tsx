@@ -11,7 +11,7 @@ import styles from './conversation-projects.module.css';
 
 type Saved={projectId:string;name:string;updatedAt:string};
 export function ConversationProjectRow({project,current,locale,onOpen,onSaved}:{project:StudioProjectSummary;current:boolean;locale:string;onOpen:()=>void;onSaved:(result:Saved)=>void}){
-  const t=(en:string,fr:string)=>locale==='fr'?fr:en;
+  const t=(en:string,fr:string,es:string)=>locale==='fr'?fr:locale==='es'?es:en;
   const [editing,setEditing]=useState(false),[value,setValue]=useState(project.name),[busy,setBusy]=useState(false),[error,setError]=useState(false);
   const opener=useRef<HTMLButtonElement>(null),wasEditing=useRef(false),field=useRef<HTMLInputElement>(null),mounted=useRef(true),active=useRef<AbortController|null>(null),attempt=useRef<{name:string;idempotencyKey:string}|null>(null);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;active.current?.abort();active.current=null;};},[]);
@@ -33,15 +33,15 @@ export function ConversationProjectRow({project,current,locale,onOpen,onSaved}:{
   }
   return <div className={styles.projectRow}>
     {editing?<form className={styles.rename} onSubmit={event=>{event.preventDefault();void save();}} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();cancel();}}}>
-      <input ref={field} aria-label={t('Project name','Nom du projet')} maxLength={200} value={value} disabled={busy} onChange={event=>setValue(event.target.value)} onInput={event=>setValue(event.currentTarget.value)}/>
-      <button type="submit" disabled={busy||!value.trim()} aria-label={t('Save project name','Enregistrer le nom')}><Check size={16}/></button>
-      <button type="button" onClick={cancel} aria-label={t('Cancel renaming','Annuler le renommage')}><X size={16}/></button>
-      {error&&<small role="alert">{t('Could not save this name. Use a single line and try again.','Impossible d’enregistrer ce nom. Utilisez une seule ligne puis réessayez.')}</small>}
+      <input ref={field} aria-label={t('Project name','Nom du projet','Nombre del proyecto')} maxLength={200} value={value} disabled={busy} onChange={event=>setValue(event.target.value)} onInput={event=>setValue(event.currentTarget.value)}/>
+      <button type="submit" disabled={busy||!value.trim()} aria-label={t('Save project name','Enregistrer le nom','Guardar el nombre')}><Check size={16}/></button>
+      <button type="button" onClick={cancel} aria-label={t('Cancel renaming','Annuler le renommage','Cancelar el cambio de nombre')}><X size={16}/></button>
+      {error&&<small role="alert">{t('Could not save this name. Use a single line and try again.','Impossible d’enregistrer ce nom. Utilisez une seule ligne puis réessayez.','No se pudo guardar el nombre. Escríbelo en una sola línea e inténtalo de nuevo.')}</small>}
     </form>:<>
       <Link data-project-row href={studioProjectEntryUrl(project)} prefetch={false} aria-current={current?'page':undefined} onClick={onOpen}>
-        <MessageSquare size={16} strokeWidth={1.4}/><span><strong>{project.name}</strong><small>{t('Conversation','Conversation')} · {new Intl.DateTimeFormat(locale,{month:'short',day:'numeric'}).format(new Date(project.updatedAt))}</small></span>{current?<Check size={14}/>:<ArrowUpRight size={14}/>}
+        <MessageSquare size={16} strokeWidth={1.4}/><span><strong>{project.name}</strong><small>{t('Conversation','Conversation','Conversación')} · {new Intl.DateTimeFormat(locale,{month:'short',day:'numeric'}).format(new Date(project.updatedAt))}</small></span>{current?<Check size={14}/>:<ArrowUpRight size={14}/>}
       </Link>
-      <button ref={opener} className={styles.renameButton} aria-label={t('Rename '+project.name,'Renommer '+project.name)} onClick={()=>{setValue(project.name);setEditing(true);setError(false);}}><Pencil size={14} strokeWidth={1.5}/></button>
+      <button ref={opener} className={styles.renameButton} aria-label={t('Rename '+project.name,'Renommer '+project.name,'Cambiar el nombre de '+project.name)} onClick={()=>{setValue(project.name);setEditing(true);setError(false);}}><Pencil size={14} strokeWidth={1.5}/></button>
     </>}
   </div>;
 }

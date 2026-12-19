@@ -6,7 +6,7 @@ import {createRoot} from 'react-dom/client';
 import {JSDOM} from 'jsdom';
 import {AppRouterContext} from 'next/dist/shared/lib/app-router-context.shared-runtime';
 
-async function mount(extra: {showNew?:boolean;hasDraft?:boolean;preventCreate?:boolean}={}) {
+async function mount(extra: {showNew?:boolean;hasDraft?:boolean;preventCreate?:boolean;locale?:'fr'|'es'}={}) {
   const require=createRequire(import.meta.url),css=require.extensions['.css'];
   require.extensions['.css']=module=>{module.exports={};};
   const dom=new JSDOM('<div id="root"></div>',{url:'http://localhost/app/studio/conversation/project_current',pretendToBeVisual:true});
@@ -142,4 +142,25 @@ test('the chat shortcut stays inactive during an upload',async()=>{
     await act(async()=>view.button('New conversation').click());
     assert.equal(view.requests.length,0);
   }finally{await view.close();}
+});
+
+test('projects keep the selected language when opening a draft from the header',async()=>{
+  for (const [locale,projects,start,stay,title,rename] of [
+    ['fr','Projets','Nouvelle conversation','Continuer à écrire','Vos projets','Renommer Démo'],
+    ['es','Proyectos','Nueva conversación','Seguir escribiendo','Tus proyectos','Cambiar el nombre de Démo'],
+  ] as const) {
+    const view=await mount({showNew:true,hasDraft:true,locale});
+    try {
+      await act(async()=>view.button(start).click());
+      await act(async()=>view.button(stay).click());
+      await act(async()=>view.button(projects).click());
+      assert.equal(view.dom.window.document.querySelector('dialog h2')?.textContent,title);
+      await act(async()=>view.requests[0].pending.resolve(Response.json({ok:true,projects:[
+        {id:'project_current',name:'Démo',updatedAt:'2026-10-05T12:00:00Z',persistenceMode:'connected'},
+      ]})));
+      assert.ok(view.button(rename));
+      assert.equal(view.requests.length,1);
+      assert.equal(view.requests[0].init.method??'GET','GET');
+    }finally{await view.close();}
+  }
 });
