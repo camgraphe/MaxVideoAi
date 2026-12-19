@@ -4,6 +4,6 @@
   background-size: 300% 400%;
 }
 .art[data-more-ideas] {
-  background-image: url('/assets/studio/directing/more-ideas.webp');
+  background-image: url('./milo-more-ideas.webp');
   background-size: 300% 100%;
 }
