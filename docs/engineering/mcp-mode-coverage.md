@@ -103,14 +103,15 @@ existing environment's allowlist on release without removing other admitted
 IDs. Verify both authenticated MCP profiles after the regular Git deployment;
 no credentials or environment values should be copied to an unrelated preview.
 
-The staged Seedance 2.6 and Flash models use five ModelArk modes behind
-independent model, provider and mode settings. With admin-only enabled, neither
-variant is available through the public catalog used by MCP, Studio or mobile.
+Standard Seedance 2.6 uses five ModelArk modes. Its Flash variant stays closed.
+Each has independent publication, provider, mode and admin-only gates. Respect
+the public catalog shared by MCP, Studio and mobile.
 A start image plus an optional last image is one `i2v` request. The other modes
 are `t2v`, `ref2v`, `v2v` and `extend`. Edit inherits the verified source timing
 and aspect. Extend takes one owned source in `extension_source_videos` (an array)
-and a requested duration for the new segment. Keep assembly explicit until a
-real continuation is reviewed. There is no 2.6 Draft or final workflow.
+and a requested duration for the new segment. The extension example shows
+the new segment. Assembly is a separate step. The 2.5 Draft and Final
+workflow remains exclusive to that version.
 See the [local launch checks](../model-launch/seedance-2-6/README.md).
 
 Seedance 2.5 uses the existing ModelArk account and key for all five modes when

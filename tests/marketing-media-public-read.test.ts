@@ -190,6 +190,27 @@ test('public read overlay preserves page IDs, eligibility, settings and dimensio
     const [explicitRow] = await reader.query<VideoRow>(BASE_SELECT_FOR_REUSE);
     assert.equal(mapGalleryVideoRow(explicitRow).operation, 'kling-edit', 'published explicit operation wins over provenance');
     assert.deepEqual(mapGalleryVideoRow(explicitRow).recreationSnapshot, explicitRecipe);
+    const animation = { ...snapshot, inputMode: 'i2v', engineId: 'seedance-2-6' };
+    const portrait = { ...publication, engine_id: animation.engineId, settings_snapshot: animation, aspect_ratio: '16:9' };
+    for (const [width, height, inputMode, expected] of [
+      [720, 1280, 'i2v', '9:16'],
+      [720, 1281, 'i2v', '16:9'],
+      [null, null, 'i2v', '16:9'],
+      [1280, 720, 'i2v', '16:9'],
+      [720, 1280, 't2v', '16:9'],
+    ] as const) {
+      const stored = { ...portrait, marketing_output_width: width, marketing_output_height: height };
+      await executor.query(`UPDATE marketing_media SET publication=$1,recreation_snapshot=$2 WHERE video_id='stable-page'`,
+        [JSON.stringify(stored), JSON.stringify({ ...animation, inputMode })]);
+      for (const sql of [BASE_SELECT, BASE_SELECT_FOR_REUSE, BASE_SELECT_WITH_SETTINGS]) {
+        const [projected] = await reader.query<VideoRow>(sql);
+        assert.equal(mapGalleryVideoRow(projected).aspectRatio, expected);
+      }
+      const [copy] = await executor.query<{ ratio: string }>(
+        "SELECT publication->>'aspect_ratio' AS ratio FROM marketing_media WHERE video_id='stable-page'",
+      );
+      assert.equal(copy.ratio, '16:9');
+    }
     await executor.query(`UPDATE marketing_media SET state='failed' WHERE video_id='stable-page'`);
     assert.equal((await reader.query(BASE_SELECT)).length, 0, 'unfinished records never act as a public source');
   } finally {

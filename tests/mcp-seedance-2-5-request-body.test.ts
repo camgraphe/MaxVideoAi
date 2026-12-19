@@ -24,7 +24,8 @@ import {
 } from '../frontend/src/server/video-providers/byteplus-modelark';
 import { getBytePlusSeedanceModeResolutions } from '../frontend/lib/byteplus-mode-capabilities';
 
-for (const engineId of ['seedance-2-5', 'seedance-2-5-flash'] as const) {
+for (const engineId of ['seedance-2-5', 'seedance-2-5-flash', 'seedance-2-6'] as const) {
+const standard26 = engineId === 'seedance-2-6';
 const engine = listFalEngines().find((candidate) => candidate.id === engineId)?.engine;
 assert.ok(engine);
 
@@ -56,7 +57,7 @@ function canonicalRequest(
     settings: {
       durationSec: 4,
       resolution: mode === 'v2v' || engineId === 'seedance-2-5-flash' ? '720p' : '1080p',
-      ...(mode === 'i2v' ? {} : { aspectRatio: '16:9' }),
+      ...(mode === 'i2v' || (standard26 && ['v2v', 'extend'].includes(mode)) ? {} : { aspectRatio: '16:9' }),
       audio: true,
     },
     references,
@@ -97,7 +98,8 @@ async function projectedBody(
   return body;
 }
 
-test(engineId + ': ' + 'Seedance 2.5 paid projection routes all five modes into exact app request fields', async () => {
+test(engineId + ': ' + 'Seedance paid projection routes all five modes into exact app request fields', async () => {
+  const sourceVideos = standard26 ? [sourceVideo] : [sourceVideo, secondVideo];
   const cases: Array<{
     mode: CanonicalGenerationMode;
     references: CanonicalGenerationReference[];
@@ -162,15 +164,9 @@ test(engineId + ': ' + 'Seedance 2.5 paid projection routes all five modes into 
     },
     {
       mode: 'extend',
-      references: [
-        httpsReference(sourceVideo, 'source', 'video'),
-        httpsReference(secondVideo, 'source', 'video'),
-      ],
-      expected: { extensionSourceVideos: [sourceVideo, secondVideo] },
-      expectedInputs: [
-        { kind: 'video', slotId: 'extension_source_videos', url: sourceVideo },
-        { kind: 'video', slotId: 'extension_source_videos', url: secondVideo },
-      ],
+      references: sourceVideos.map(url => httpsReference(url, 'source', 'video')),
+      expected: { extensionSourceVideos: sourceVideos },
+      expectedInputs: sourceVideos.map(url => ({ kind: 'video', slotId: 'extension_source_videos', url })),
     },
   ];
 
@@ -180,13 +176,14 @@ test(engineId + ': ' + 'Seedance 2.5 paid projection routes all five modes into 
       assert.deepEqual(body[field], value, `${scenario.mode}.${field}`);
     }
     assert.deepEqual(body.inputs, scenario.expectedInputs, `${scenario.mode}.inputs`);
-    if (scenario.mode === 'i2v') {
+    if (scenario.mode === 'i2v' || (standard26 && ['v2v', 'extend'].includes(scenario.mode))) {
       assert.equal(Object.hasOwn(body, 'aspectRatio'), false);
     }
   }
 });
 
-test(engineId + ': ' + 'ordered Seedance source slots come from canonical request order, never resolver or caller order', async () => {
+// Multiple ordered extension sources are specific to the 2.5 variants. 2.6 takes one source.
+if (!standard26) test(engineId + ': ' + 'ordered Seedance source slots come from canonical request order, never resolver or caller order', async () => {
   const first = { kind: 'asset' as const, assetId: 'slot-1', role: 'source' as const };
   const second = { kind: 'asset' as const, assetId: 'slot-2', role: 'source' as const };
   const left = canonicalRequest('extend', [first, second]);
@@ -242,6 +239,7 @@ test(engineId + ': ' + 'normalized private references reach actual BytePlus payl
     assetId,
     role,
   });
+  const sourceIds = standard26 ? ['source'] : ['second', 'source', 'second'];
   const scenarios: Array<{
     mode: Extract<CanonicalGenerationMode, 't2v' | 'i2v' | 'ref2v' | 'v2v' | 'extend'>;
     references: CanonicalGenerationReference[];
@@ -276,12 +274,10 @@ test(engineId + ': ' + 'normalized private references reach actual BytePlus payl
     },
     {
       mode: 'extend',
-      references: [asset('second', 'source'), asset('source', 'source'), asset('second', 'source')],
-      expectedMedia: [
-        { type: 'video_url', role: 'reference_video', url: secondVideo },
-        { type: 'video_url', role: 'reference_video', url: sourceVideo },
-        { type: 'video_url', role: 'reference_video', url: secondVideo },
-      ],
+      references: sourceIds.map(id => asset(id, 'source')),
+      expectedMedia: sourceIds.map(id => ({
+        type: 'video_url', role: 'reference_video', url: id === 'second' ? secondVideo : sourceVideo,
+      })),
     },
   ];
 
@@ -319,7 +315,8 @@ test(engineId + ': ' + 'normalized private references reach actual BytePlus payl
       isBytePlusV1a: true,
     });
     const payload = buildBytePlusSeedancePayload({
-      modelId: engineId === 'seedance-2-5-flash' ? 'dreamina-seedance-2-5-flash-261115' : 'dreamina-seedance-2-5-260628',
+      modelId: standard26 ? 'dreamina-seedance-2-6-261215'
+        : engineId === 'seedance-2-5-flash' ? 'dreamina-seedance-2-5-flash-261115' : 'dreamina-seedance-2-5-260628',
       prompt: request.prompt,
       durationSec: 4,
       mode: scenario.mode,
@@ -346,6 +343,11 @@ test(engineId + ': ' + 'normalized private references reach actual BytePlus payl
           : item.audio_url.url,
     }));
     assert.deepEqual(media, scenario.expectedMedia, scenario.mode);
+    if (standard26) {
+      const tasks = { t2v: undefined, i2v: undefined, ref2v: 'reference', v2v: 'edit', extend: 'extend' };
+      assert.equal(payload.omni_reference_task_type, tasks[scenario.mode], scenario.mode);
+      assert.equal(payload.ratio, ['i2v', 'v2v', 'extend'].includes(scenario.mode) ? 'adaptive' : '16:9');
+    }
     assert.doesNotMatch(
       JSON.stringify(payload),
       /assetId|storageUrl|mimeType|width|height|slotId|payment|membershipTier/u,

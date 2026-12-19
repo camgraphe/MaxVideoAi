@@ -1,3 +1,20 @@
+## 19 December 2026 — Seedance 2.6 discovery
+
+The server projects the exact public ID `seedance-2-6` into MCP and Studio.
+The [mode contract](mcp-mode-coverage.md) covers the five video modes. The
+model guidance links to the model, family gallery, benchmark review and
+BytePlus tutorial. Its dated recommendation applies to cinematic sequences.
+Publication and executability are checked separately for each variant.
+The package, tool schemas, descriptions and confirmation rules are unchanged.
+
+The local metadata check covered both profiles and all 1,024 combinations
+of capability flags per profile. Maximum instruction sizes were 1,991 bytes
+for direct clients and 1,960 for the directory. With all gates enabled, the
+longest description was 1,962 and 1,974 bytes respectively. The local
+request tests map owned assets to reference, edit and extend tasks without
+calling the provider. Follow the [live checks](../model-launch/seedance-2-6/README.md)
+after release.
+
 ## 18 December 2026 — ChatGPT skill update 0.3.32
 
 The portal confirmed publication of 0.3.32 at 14:39 UTC, replacing 0.3.29.

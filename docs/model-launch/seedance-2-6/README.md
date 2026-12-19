@@ -52,6 +52,12 @@ pnpm exec tsx --tsconfig frontend/tsconfig.json scripts/seedance-26-proof.ts "$P
 
 La deuxième commande enregistre le candidat en local et prépare les affiches responsives pour une ouverture. Un emplacement occupé ou une empreinte modifiée bloque l’ajout. Relire le diff, vérifier la fiche dans chaque langue, les tailles affichées, la lecture, les liens de reprise et la galerie avant toute livraison. Les [règles de diffusion](../../engineering/media-delivery.md) s’appliquent séparément aux rendus vidéo.
 
+## MCP, plugin et Studio
+
+Le catalogue partagé utilise `seedance-2-6`. Le serveur renvoie les modes, les conseils, la fiche du modèle, la galerie Seedance et le guide de BytePlus. La version Flash reste indépendante. Le budget texte fonctionne avec la durée et les paramètres choisis. Pour les opérations avec médias, conserver les références du compte et vérifier le devis sur les fichiers réels.
+
+Après le déploiement Git, vérifier le même commit sur `openai-mcp.maxvideoai.com`. Contrôler `list_models`, `get_model_details`, `recommend_models` et un budget texte en lecture seule. La découverte et un budget ne lancent aucun rendu.
+
 ## Validation
 
 ```sh
@@ -59,6 +65,7 @@ pnpm model:registry:check
 pnpm model:launch-assets:check
 pnpm --prefix frontend run media:public-renditions:check
 pnpm pricing:public-baseline
+pnpm mcp:client:check
 pnpm --prefix frontend run seo:check
 pnpm --prefix frontend run i18n:check
 git diff --check

@@ -64,6 +64,22 @@
     "review": {"version":"2026-12-14.1","reviewedAt":"2026-12-14","provenance":[{"kind":"product_decision","source":"MaxVideoAI workspace and Studio catalog review","sourceVersion":null,"reviewedAt":"2026-12-14","summary":"Current workspace selections and compatible use cases. Mode availability and exact quotes are verified separately."}]}
   },
   {
+    "engineId": "seedance-2-6",
+    "level": "reference",
+    "rationale": "A strong choice for a sequence with continuity across cuts, dialogue and separate character or location references. Match the mode to the source material.",
+    "review": {
+      "version": "2026-12-19.1",
+      "reviewedAt": "2026-12-19",
+      "provenance": [{
+        "kind": "product_decision",
+        "source": "MaxVideoAI Seedance 2.6 film and benchmark review",
+        "sourceVersion": null,
+        "reviewedAt": "2026-12-19",
+        "summary": "Editorial review of the Seedance 2.6 multi-shot examples and workflows for directing, editing and extending a scene."
+      }]
+    }
+  },
+  {
     "engineId": "seedance-2-5-flash",
     "level": "alternative",
     "rationale": "A video alternative for quick iterations and referenced shots. Check the exact Flash mode and source constraints.",

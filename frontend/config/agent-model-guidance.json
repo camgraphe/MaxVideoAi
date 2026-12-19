@@ -109,6 +109,25 @@
     }]
   },
   {
+    "engineId": "seedance-2-6",
+    "strengths": [
+      "Direct a 4–30 second sequence with multiple shots, dialogue and synchronized sound in one prompt.",
+      "Guide a character, a location and a vehicle independently, then edit or extend an existing clip."
+    ],
+    "bestFor": ["cinematic_story", "multi_shot", "reference_guided", "source_edit", "native_audio"],
+    "considerations": [
+      "Give each reference a role. Keep the camera free with image references. Choose a first frame when the exact opening matters and add a last frame for a fixed ending.",
+      "Time a cut to a gesture or sound. Assign each short line to a named speaker and carry one visible detail across the cut.",
+      "Edit follows the source duration and framing. For Extend, describe only the continuation and specify the extra time. Check the quote with the intended source."
+    ],
+    "evidenceUrls": [
+      "https://maxvideoai.com/models/seedance-2-6",
+      "https://maxvideoai.com/examples/seedance",
+      "https://maxvideoai.com/benchmarks#review-seedance-2-6"
+    ],
+    "reviewedAt": "2026-12-19"
+  },
+  {
     "engineId": "seedance-2-5",
     "strengths": [
       "Longer cinematic scenes with a clear story arc.",

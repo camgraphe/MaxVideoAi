@@ -22,6 +22,8 @@ Selected public references are adopted through the measured, account-owned impor
 
 The shared public example reader displays recorded inputs by matching their URLs and media types against the same ready, public, discoverable copy. The page and the overlay both use this projection. Legacy job references still use the Video SEO approval path. A recorded non-text publication shows its original settings and reuse action without offering a text-to-video estimate as its recorded recipe.
 
+On public image-to-video copies, a saved landscape or portrait label can be the job default. The public reader uses the saved recipe's 9:16 or 16:9 framing only when the measured output agrees exactly, both records describe animation and the model identifiers match. Unknown or conflicting measurements preserve the stored label. This projection leaves the stored copy and personal generation untouched.
+
 The HappyWan launch identities record the display titles and readable watch paths for the reviewed films. Galleries link to those paths, and an eligible public playback redirects the old watch path to the readable one. Keep the native IDs for source ownership, collection membership and recreation. The Video SEO review controls approved canonicals and sitemap eligibility.
 
 `public-pricing.ts` removes complete `lumaSource` and `fluxDraftSource` receipt bindings from new publications and public video projections, including earlier copies. Historical amounts, itemization and pricing metadata remain available; personal receipts are unchanged. Current example prices still derive their scenario from the recorded creative settings and a fresh tariff quote.
