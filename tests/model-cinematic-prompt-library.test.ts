@@ -72,6 +72,21 @@ test('an opted-in cinematic model displays the mode and description of each prom
   assert.equal(entries[1].querySelector('dialog a[href^="/app"]'), null);
 });
 
+test('an optional technique label changes only the trigger and retains the original dialog and prompt', () => {
+  const technique = { ...clip, triggerLabel: 'Diriger un travelling' };
+  const doc = render(true, [technique, revision]);
+  const entries = doc.querySelectorAll('.cinema-prompt-recipes article');
+  const trigger = 'button[aria-haspopup="dialog"]';
+  assert.equal(entries[0].querySelector(trigger)?.textContent, technique.triggerLabel);
+  assert.equal(entries[0].querySelector(trigger)?.getAttribute('aria-label'), technique.triggerLabel);
+  assert.ok(entries[1].querySelector(trigger)?.getAttribute('aria-label')?.includes(revision.title));
+  assert.equal(entries[0].querySelector('dialog h2')?.textContent, clip.title);
+  assert.equal(entries[0].querySelector('dialog .cinema-prompt-text')?.textContent, clip.copy);
+  assert.equal(entries[1].querySelector(trigger)?.textContent, revision.title);
+  const blank = { ...technique, triggerLabel: '  ' };
+  assert.throws(() => render(true, [blank, revision]), /non-empty string/);
+});
+
 test('a cinematic model without the opt-in still groups prompt modals inside the notes disclosure', () => {
   const doc = render();
   const library = doc.querySelector('#prompting .cinema-prompt-recipes');

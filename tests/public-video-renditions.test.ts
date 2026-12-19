@@ -11,6 +11,7 @@ import {
   checkPublicVideoState,
   hashAdtsPacketPayloads,
   inspectMp4TopLevelBoxes,
+  assertProbeShape,
   parseFfprobeJson,
   parsePublicVideoRenditionOptions,
   persistActivatedState,
@@ -177,6 +178,30 @@ test('ffprobe parsing rejects malformed and unsupported display media', () => {
     ],
     format: { duration: '5' },
   })), /AAC/);
+});
+
+test('ten-bit HEVC with explicit SDR BT.709 is eligible only as an original, with H.264 playback', () => {
+  const film = { codec_type:'video', codec_name:'hevc', pix_fmt:'yuv420p10le', color_space:'bt709', color_transfer:'bt709',
+    color_primaries:'bt709', width:1920, height:1080, avg_frame_rate:'24/1', duration:'1', sample_aspect_ratio:'1:1' };
+  const measure = (overrides = {}) => parseFfprobeJson({ streams:[{ ...film, ...overrides }], format:{ duration:'1' },
+    frames:Array.from({ length:24 }, (_, i) => ({media_type:'video',best_effort_timestamp_time:(i/24).toFixed(6)})) });
+  const hevc = { ...measure(), decodeOk:true, fastStart:true };
+  assert.equal(hevc.videoCodec, 'hevc');
+  assert.equal(hevc.pixelFormat, 'yuv420p10le');
+  const output = { ...hevc, videoCodec:'h264' as const, pixelFormat:'yuv420p' as const };
+  assertProbeShape(hevc, 'original');
+  assert.throws(() => assertProbeShape(hevc));
+  assert.throws(() => assertProbeShape({ ...hevc, colorTransfer:null }, 'original'));
+  assert.throws(() => assertProbeShape({ ...hevc, pixelFormat:'yuv420p' }, 'original'));
+  const check = (sourceProbe: MediaProbe, outputProbe: MediaProbe) =>
+    validatePreparedRendition({ sourceBytes:1000, outputBytes:700, sourceProbe, outputProbe }, 'desktop');
+  check(hevc, output);
+  assert.throws(() => check(hevc, hevc));
+  assert.throws(() => check(hevc, { ...output, colorTransfer:null }));
+  for (const change of [{color_transfer:'smpte2084'}, {color_space:'bt2020nc'}, {color_primaries:'bt2020'},
+    {color_transfer:undefined}, {pix_fmt:'yuv420p12le'}, {codec_name:'av1'}, {codec_name:'h264'}]) {
+    assert.throws(() => measure(change));
+  }
 });
 
 test('ffprobe parsing rejects unsupported and variable cadence and uses the video stream timeline', () => {

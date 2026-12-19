@@ -381,10 +381,10 @@
     ],
     "decisionCards": [
       {
-        "title": "Descubrir el nuevo Seedance 2.5",
-        "body": "Compara Seedance 2.5 con Seedance 2.0 para video cinematográfico de 30 segundos, flujos de imagen y referencias, anuncios multi-shot, videos de producto y UGC. Mantén Seedance 2.0 para entregas 4K.",
+        "title": "Probar el modo Draft de Seedance 2.5",
+        "body": "Comprueba el ritmo y el encuadre con un borrador en 480p antes de terminar la toma. Seedance 2.5 también permite editar o prolongar un video.",
         "cta": {
-          "label": "Descubrir el nuevo Seedance 2.5",
+          "label": "Descubrir Seedance 2.5",
           "href": "/es/modelos/seedance-2-5"
         }
       },

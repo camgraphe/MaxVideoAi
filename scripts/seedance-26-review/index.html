@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Le contrechamp · Carnet de réalisation · Seedance 2.6 &amp; Flash · Camgraph</title>
+  <style>/* style */</style>
+</head>
+<body>
+  <header class="mast"><div class="wrap bar">
+    <a class="brand" href="#top"><span class="reel" aria-hidden="true">◉</span> Camgraph <span class="thin">/</span> <span class="small">2.6</span></a>
+    <div class="tools"><span id="save" role="status"></span>
+      <button id="backup">Exporter mes choix</button>
+      <button id="load">Importer</button><input id="import" type="file" accept=".json,application/json" hidden>
+      <button id="print" aria-label="Imprimer les fiches affichées">Imprimer</button>
+    </div>
+  </div></header>
+  <main class="wrap" id="top">
+    <section class="intro">
+      <div>
+        <p class="kicker red">CARNET DE RÉALISATION &nbsp; / &nbsp; SEEDANCE 2.6 + FLASH</p>
+        <h1>Le contrechamp<span>.</span></h1>
+        <p>12 courts métrages, de 10 à 20 secondes. Feuillette les 30 images d’intention, puis ouvre une fiche pour choisir, réécrire ou chiffrer une prise.</p>
+      </div>
+      <aside class="budget" aria-labelledby="budget-title">
+        <div class="row"><strong id="budget-title">Ma sélection</strong><span id="chosen"></span></div>
+        <div class="amount" id="amount"></div>
+        <div class="small" id="retail"></div>
+        <p id="unpriced"></p>
+        <progress value="0" max="26" aria-label="Fiches traitées" id="bar"></progress>
+        <div class="row"><span id="progress"></span><button class="link" id="selection">Voir la sélection ↘</button></div>
+      </aside>
+    </section>
+    <section class="feature" id="feature" aria-label="Douze histoires">
+      <div class="stage">
+        <div class="filmframes" id="frames"></div>
+        <div class="lead">
+          <div class="row"><span id="sequence" class="kicker"></span><div class="row"><button id="prev" aria-label="Film précédent">←</button><button id="next" aria-label="Film suivant">→</button></div></div>
+          <div aria-live="polite"><h2 id="film-title"></h2><p id="film-blurb"></p><p id="film-info"></p></div>
+          <div class="row"><button id="view-film">Ouvrir la fiche ↓</button><button id="view-list">Voir les 12 films</button></div>
+        </div>
+      </div>
+      <div id="shortcuts" class="choice-strip" aria-label="Choisir un film"></div>
+      <p><b>Le premier cadre reste libre.</b> Pour guider le casting et le décor, ouvre les prompts de référence de la fiche. Seules les quatre démonstrations d’animation et de raccord imposent une image de départ. Clique sur une étude ImageGen pour l’agrandir. Aucune étude ne part automatiquement en génération.</p>
+    </section>
+    <details class="help"><summary>Comment relire les plans et comprendre les prix</summary>
+      <div class="explainer">
+        <div><h3>Choisir les prises</h3><p>« Garder » ajoute une prise au budget. Chaque modification la remet en réécriture. La fiche de la boxeuse permet de comparer les modèles à prompt identique. Le protocole technique de notation a son propre fichier et son propre budget. Pour les deux versions de « Hors champ », seule l’ouverture du parapluie est décalée de deux secondes.</p></div>
+        <div><h3>Voir les images</h3><p>Tu peux afficher tes références ou une prise depuis ton appareil pour juger un raccord. Ces fichiers restent sur cet écran jusqu’à sa fermeture. La revue enregistre les textes et tes choix, sans intégrer les médias.</p></div>
+        <div><h3>Reprendre dans Camgraph</h3><p>Exporte tes choix en JSON pour les sauvegarder et les reprendre dans le compte Camgraph local. Les images d’intention restent sur cette page. Depuis le compte Camgraph, choisis « Préparer avec références » et joins les photos de production retenues dans Créer. Laisse les champs de début et de fin vides. Si aucune photo ne convient, le texte seul reste disponible. Les essais avec une vidéo source attendent la validation du modèle. Ici, aucun envoi, aucune génération, aucun paiement.</p></div>
+      </div>
+      <div class="scroll"><table><caption>Hypothèse d’une prise par vidéo · USD</caption>
+        <thead><tr><th>Lot</th><th>Prises</th><th>BytePlus public</th><th>MaxVideoAI</th></tr></thead><tbody id="lots"></tbody></table>
+      </div>
+      <p>Tarifs de travail du 18 décembre 2026. Le coût BytePlus estimé part du tarif public, hors accord de compte. Le prix MaxVideoAI applique ×2 pour la 2.6 et ×1,6 pour Flash avec arrondi par clip. Vérifie le devis dans Créer avant chaque prise. Les images fixes et les modes en attente sont hors total.</p>
+    </details>
+    <div class="desk">
+      <aside class="filters">
+        <button class="mobilefilter" aria-expanded="false" aria-controls="filters" id="toggle">Filtrer les plans +</button><div class="filtercard" id="filters">
+          <label for="search" class="kicker">RETROUVER UN PLAN</label>
+          <input type="search" id="search" placeholder="Métro, danse, voile…">
+          <nav id="sections" aria-label="Type de plan"></nav>
+          <label for="model">Modèle</label><select id="model"><option value="">2.6 et Flash</option><option value="seedance-2-6">Seedance 2.6</option><option value="seedance-2-6-flash">2.6 Flash</option></select>
+          <label for="status">Décision</label><select id="status"><option value="">Toutes les décisions</option><option value="pending">À lire</option><option value="keep">Garder</option><option value="edit">À retravailler</option><option value="skip">Écarter</option></select>
+          <button class="link" id="reset">Effacer les filtres</button>
+          <div class="small hint">100 % local · aucune génération</div><div class="mini"><strong id="mini-total"></strong><button class="link" id="to-budget">Voir le budget ↑</button><button class="link" id="to-contact">Index des prompts ↑</button></div>
+        </div>
+      </aside>
+      <section aria-label="Plans" class="cards">
+        <div class="row counts"><h2 id="heading">Tous les plans</h2><span id="total" aria-live="polite"></span></div>
+        <details id="contact">
+          <summary>Index des prompts · aller à une fiche</summary>
+          <p>Le portrait de chaque histoire, ses prises alternatives et les éventuelles images à préparer. Les filtres s’appliquent à cet index.</p>
+          <div id="grid"></div>
+        </details>
+        <div id="issues" hidden></div>
+        <div id="items"></div>
+        <div id="empty" hidden>Aucune fiche avec ces filtres. <button class="link" id="showall">Tout voir</button></div>
+      </section>
+    </div>
+    <footer>Camgraph &nbsp;/&nbsp; Document privé de préparation &nbsp;·&nbsp; <span id="version"></span> <a href="#top">Haut de page ↑</a></footer>
+  </main>
+  <dialog id="lightbox" aria-labelledby="picture-label">
+    <div class="row"><span id="picture-label"></span><div class="row"><button id="other">Autre image ⇄</button><button id="exit" autofocus>Fermer ×</button></div></div>
+    <img alt="" id="still">
+    <details id="study"><summary>Comment cette image a été conçue · prompt ImageGen</summary>
+      <p id="study-note"></p><p lang="en" id="study-prompt"></p>
+      <button id="copy-study">Copier le prompt de l’image</button></details>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+  <dialog id="confirm"><h2 id="question"></h2><p id="context"></p><div class="tools"><button id="cancel" autofocus>Annuler</button><button id="accept">Confirmer</button></div></dialog>
+  <script id="data" type="application/json"><!-- book --></script>
+  <script>/* script */</script>
+</body>
+</html>

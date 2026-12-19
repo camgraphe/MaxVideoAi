@@ -1,3 +1,34 @@
+## 19 December 2026 — Seedance 2.6 discovery
+
+The server projects the exact public ID `seedance-2-6` into MCP and Studio.
+The [mode contract](mcp-mode-coverage.md) covers the five video modes. The
+model guidance links to the model, family gallery, benchmark review and
+BytePlus tutorial. Its dated recommendation applies to cinematic sequences.
+Publication and executability are checked separately for each variant.
+The package, tool schemas, descriptions and confirmation rules are unchanged.
+
+The live catalogue returned five executable modes for 2.6. A 30-second
+720p story with still references initially returned 2.5 ahead of 2.6. The
+family filter keeps one version and the existing discovery order favors
+2.5. The 19 December editorial decision changes the Seedance slot for
+`cinematic_story` and `multi_shot` creation only. Prefer 2.6 when both
+versions qualify equally and its exact review is current. Preserve named
+choices, other families, edits, extensions and the default workspace order.
+Explicit cost priorities and budget ceilings keep the existing pricing
+path. For a cost comparison, request current quotes at a shared resolution
+with the same duration, audio and inputs. A request for 4K must retain
+that resolution. Cover both variants together in
+`tests/mcp-model-recommendations.test.ts` so an inactive variant in a
+local fixture cannot mask the production ordering.
+
+The local metadata check covered both profiles and all 1,024 combinations
+of capability flags per profile. Maximum instruction sizes were 1,991 bytes
+for direct clients and 1,960 for the directory. With all gates enabled, the
+longest description was 1,962 and 1,974 bytes respectively. The local
+request tests map owned assets to reference, edit and extend tasks without
+calling the provider. Follow the [live checks](../model-launch/seedance-2-6/README.md)
+after release.
+
 ## 18 December 2026 — ChatGPT skill update 0.3.32
 
 The portal confirmed publication of 0.3.32 at 14:39 UTC, replacing 0.3.29.

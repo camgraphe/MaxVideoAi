@@ -151,6 +151,32 @@ test('catalogue streams the complete stable hero before prices and reveals exact
           }else assert.match(card.description,/quick|rapid|rápid/i);
         }
         const expectedNewModels=new Set(buildMarketingModelMenu(listRuntimeModels()).filter(item=>item.badge==='new').map(item=>item.slug));
+        for (const model of listRuntimeModels().filter(model => ['seedance-2-6', 'seedance-2-6-flash'].includes(model.slug))) {
+          const slug = model.slug;
+          const visible = model.publication.model.published && model.publication.model.indexable;
+          if (visible && model.publication.app.launchBadge === 'new') expectedNewModels.add(slug);
+          const card = cards.find((item:any) => item.id === slug);
+          assert.equal(Boolean(card), visible && scope !== 'image', slug);
+          if (!card) continue;
+          const article = [...final.window.document.querySelectorAll('#models-grid article')]
+            .find(article => article.querySelector(`a[href="${catalogBase}/${slug}"]`));
+          assert.ok(article, `${slug} in the first gallery group`);
+          assert.match(card.description, slug.endsWith('-flash') ? /9:16/ : /4K/);
+          if (!model.publication.compare.published) {
+            assert.equal(card.compareHref, null);
+            assert.equal(card.compareDisabled, true, 'An unlisted pair must not be selectable via the manual compare action');
+          }
+          if (expectedNewModels.has(slug)) {
+            assert.equal(article.querySelector('[data-model-novelty="new"]')?.textContent, dictionary.nav.badges.new);
+          }
+          assert.ok(final.window.document.querySelector(`#models-grid article a[href="${catalogBase}/seedance-2-5"]`));
+          for (const section of scope === 'all' ? ['.catalog-top-picks', '#recommended'] : ['.catalog-top-picks']) {
+            const link = final.window.document.querySelector(`${section} a[href="${catalogBase}/${slug}"]`);
+            assert.ok(link, `${section} links to ${slug}`);
+            assert.doesNotMatch(link.textContent ?? '', /-\s*\/10/, 'No empty grade ring before review');
+            if (card.overallScore == null && !card.launchReview) assert.doesNotMatch(link.textContent ?? '', /\/10\b/);
+          }
+        }
         for(const card of cards)assert.equal(card.badge,expectedNewModels.has(card.id)?'new':null,`${card.id}: badge must follow published editorial discovery`);
         const noveltyBadges=[...final.window.document.querySelectorAll('#models-grid [data-model-novelty="new"]')];
         for(const badge of noveltyBadges)assert.equal(badge.textContent,dictionary.nav.badges.new,`${locale}: localized novelty badge`);

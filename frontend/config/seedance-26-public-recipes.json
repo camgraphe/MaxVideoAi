@@ -1,0 +1,170 @@
+[
+  {
+    "model": "seedance-2-6",
+    "kind": "create",
+    "frames": [
+      {
+        "id": "tracking-in",
+        "url": "/assets/model-examples/seedance-2-6/tracking-in.webp",
+        "width": 1152,
+        "height": 648
+      },
+      {
+        "id": "tracking-out",
+        "url": "/assets/model-examples/seedance-2-6/tracking-out.webp",
+        "width": 1152,
+        "height": 648
+      }
+    ],
+    "id": "scene-tracking",
+    "mode": "t2v",
+    "prompt": "A fourteen-second horizontal 16:9 night ride in a single unbroken tracking shot. Photograph the last delivery of an exhausted bicycle courier with the extravagant respect normally afforded to the winner of a cycling classic. Let the moving camera hand the story to the people standing still.\n\nSouth London after midnight in heavy summer rain. A long row of dark indigo tiled railway arches with small pools of amber light. Under the third arch the open service door of a late restaurant, warm as the inside of an oven. No signs. Our rider is a wiry young woman in a battered marigold waterproof with reflective cuff, matte black helmet fastened, black square delivery backpack and dark trousers. Black single-speed bicycle with silver spokes. Damp hair stuck to her jaw. Her face carries the very specific concentration of getting to the end of one last shift.\n\n0–3 seconds / A one-person peloton\nEnter at full riding speed. A low electric tracking vehicle is already moving parallel to her LEFT TO RIGHT. Use a 30 mm spherical lens, axle and full helmet both comfortably in, both tyres touching the ground, the bicycle in clean profile against the tiled arches. Hold her almost motionless in our composition while the first arch slides off to the left behind her. See the labour in each pedal stroke and the small backwards brush of rain off the rear tyre. A train overhead rattles over a rail joint at every second turn of the cranks.\n\n3–6 seconds / Hear them first\nLift the camera smoothly to hip height, keeping exactly the same pace. She comes out of the saddle for two hard strokes. A harsh metallic rhythm comes from somewhere ahead, rapidly multiplying like the sound of people pounding the hoardings of a stadium. Let her eyes lift before the rest of her face changes. A long puddle of amber light appears along the bottom of frame. We are approaching that open kitchen. Keep its occupants soft enough that we cannot yet see what they are doing.\n\n6–9 seconds / The line\nThe instant her FRONT tyre breaks the golden reflection, finish braking the camera to a complete stop. Fix on the masonry of the third arch. From here on there is no pan, follow or zoom. The cyclist continues past us to the right, a low fan of spray peeling off behind her. Pull focus from that spray to six extraordinary night cooks packed into the open kitchen entrance in stained whites. Two are holding the featherweight red paper halves of a finish ribbon, already split in the middle. They whisk them away to either side as her shoulders draw level. The red streamers fly backwards like tails of flame well above and clear of the wheels. Our rider lets out a disbelieving laugh on the way out of the right edge. Let the momentum carry her completely out of frame.\n\n9–14 seconds / Return the favour\nThe camera stays where she left it. The cooks are cheering as if a home favourite has just taken the stage. One is playing a saucepan with a wooden spoon, two are slapping the metal door, one immaculate pastry cook has both arms raised. We hear the freewheel slow, then a soft brake squeak off right. A beat of empty foreground. Our wet yellow sleeve and helmet come back just into the extreme right edge on foot, the bicycle outside the picture. She raises her hands and applauds the crew right back. Let the loudest cook suddenly go quite bashful and bow in his apron with one wet red streamer still in his hand. Hold the bow until the train passes and all we hear is rain.\n\nOne spatially coherent move, early speed made by actual parallax, honest spoke blur, abrupt quiet framing for the final exchange. Preserve the modest scale of that doorway. Cobalt night, yellow rider, red paper and a single square of tungsten overexposed just at the edges. Close breath becomes distant after the camera stops. No music, on-screen graphics, readable logos, extra races or slow-motion inserts.",
+    "settings": {
+      "durationSec": 14,
+      "resolution": "720p",
+      "aspectRatio": "16:9",
+      "audio": true
+    }
+  },
+  {
+    "model": "seedance-2-6",
+    "kind": "image",
+    "frames": [
+      {
+        "id": "saffron-in",
+        "url": "/assets/model-examples/seedance-2-6/saffron-in.webp",
+        "width": 648,
+        "height": 1152
+      },
+      {
+        "id": "saffron-out",
+        "url": "/assets/model-examples/seedance-2-6/saffron-out.webp",
+        "width": 648,
+        "height": 1152
+      }
+    ],
+    "id": "scene-saffron",
+    "mode": "i2v",
+    "prompt": "Animate the supplied photograph into a twelve-second vertical 9:16 dance film in one high, fixed, oblique shot. A woman has come back alone to the place her company used to rehearse. The shadows remember the choreography. One of them is still always a beat late.\n\nRespect the starting plate. One athletic adult Black dancer with a close platinum crop, black sleeveless top, full pleated saffron skirt with a narrow dark edge, bare feet on the dry mint tiles at the bottom of an old municipal swimming pool. Hard early sun from low camera left. Her one real, long morning shadow starts exactly at her feet and travels up the diagonal. The cobalt lane lines, rust under the drain and every small tile joint are registration marks for the entire take. Keep her in the lower half with clear air for the whole width of the skirt. The empty upper diagonal of the floor is a second stage.\n\n00–02.5 / Count in\nBegin with the same held weight as the photograph. She tests the echo with two firm heel strikes on the same square of tile, separated by a beat. A third, answering tap comes from the far corner. She looks along that line. A quiet intake of breath into the ribs, fingers uncurling. She knows that sound. Her shadow obeys her exactly so far.\n\n02.5–05 / First absence\nHer right foot crosses and the shoulders unwind into one travelling turn toward centre. Let the hem resist and then catch the air, a wheel of saffron springing open. Watch the feet take the weight, small fast steps on a dry surface. As her reaching arm passes shoulder height, a separate, flat dark impression of the PREVIOUS reach remains on the tiles a little farther up the diagonal. The shadow at her heels continues with her as usual. The delayed impression bends one wrist after she does, like a dancer entering a canon.\n\n05–08 / Company\nShe takes one grounded gathering step and springs into a low, broad travelling leap with her arms open in opposing diagonals. Her skirt fans hard, black piping describing the rim. Along the tiled floor the same earlier gestures now travel away from her in succession, a line of flat human shadows, each taking a different instant in the phrase. The nearest in the reach, the next unfolding, the distant one only just starting. Let them diminish toward the far end of the pool. Sunlight and the grid of dirty grout remain visible inside each shadow. No faces, clothes or physical bodies grow out of the floor. Our one actual dancer lands ball of foot then heel into a soft knee, absorbs the weight and straightens.\n\n08–12 / The late one\nShe stills the skirt gently with her fingertips, then offers a small, formal bow up the diagonal. The dark figures bow in travelling order until the entire diagonal is still except for the very last one, stuck with its arms proudly in the air. Let her wait. Half a second after everyone else, the farthest silhouette realizes and bows twice as fast. Our dancer doubles over into the beginning of a real laugh. Cut with her hands on her knees, looking at that far corner as if at a lifelong friend.\n\nGive us the percussion of heel, toe, fabric, the empty pool returning each sound from a little farther away. The late bow has its own single late tap. Finish on her laughing breath. Hard-edged warm light, the chalk of mineral stains, a little black in the turquoise, 35 mm texture. The lens holds the whole arrangement, no zoom, cuts, underwater effect, visible orchestra, music bed, words or typography.",
+    "settings": {
+      "durationSec": 12,
+      "resolution": "720p",
+      "aspectRatio": "9:16",
+      "audio": true
+    }
+  },
+  {
+    "model": "seedance-2-6",
+    "kind": "frames",
+    "frames": [
+      {
+        "id": "sail-in",
+        "url": "/assets/model-examples/seedance-2-6/sail-in.webp",
+        "width": 1152,
+        "height": 648
+      },
+      {
+        "id": "sail-out",
+        "url": "/assets/model-examples/seedance-2-6/sail-out.webp",
+        "width": 1152,
+        "height": 648
+      }
+    ],
+    "id": "scene-sail",
+    "mode": "i2v",
+    "prompt": "Use the two supplied 16:9 photographs as the first and last frames of a sixteen-second live-action love story. Today in the first frame. The first summer they met in the last. The person behind the camera has been in love with this sailor for more than forty years. We will never see that person. Their presence is in the way the woman looks just to the side of the glass, and in one answer.\n\nThe very particular view out of this little wooden sailing boat is our memory. Preserve the sailor on the right, one ringed hand on a dark varnished tiller, weather-beaten yellow oilskins, a navy jumper with thin ecru stripes, a small gold hoop. The mast just left of centre. Low white lighthouse in the haze at far left. Patched, rust-red sail across the upper left corner. Late side sun on the curls and the water. Use a normal lens sitting down at the height of her chest, handheld by someone braced against the other seat. Let the boat roll under both people. The mast belongs to the boat and the lighthouse to the distant horizon.\n\n0.0–4.0 / Today\nStart on the exact grey-haired woman in the first photograph. She is in her early seventies, strong, in charge of the boat and amused at being filmed yet again. She nudges the wooden tiller with the heel of her palm to meet a small swell. Her eyes follow the patch in the sail, then come back just beside the lens. One familiar lifted eyebrow. She says in natural, conversational French, almost laughing, “Tu me filmes encore ?” Her mouth and breath finish the question before she looks away. The person filming makes a tiny involuntary correction to the frame with the next wave.\n\n4.0–7.0 / The answer\nLeave a beat of real sea. From immediately behind the camera an older, tender, slightly hoarse voice replies in French, “C'est la première fois.” She gives the lens a look of affectionate disbelief, then begins to laugh through her nose. Her thumb strokes the worn spot in the same piece of wood. The sound of canvas losing its tension grows close. A gust gets under the loose lower edge of the rusty red sail. It billows from the upper left toward the seated camera.\n\n7.0–9.0 / The seam\nThe canvas passes within centimetres of the lens. Give it real volume and backlight. For a brief, unmistakable interval the entire picture, corner to corner, is nothing but deep translucent sailcloth, the silhouette of a stitched patch and one diagonal seam passing all the way across. The sailor, sky, hand, lighthouse and water disappear completely. Hide a single hard match cut to the other summer under this full red occlusion. No face is ever seen changing age. Keep her laugh running right across the seam with no break in rhythm, and the same small wave slapping the hull.\n\n9.0–13.0 / The first summer\nThe fabric catches the wind and lifts away, revealing the young adult woman of the supplied end frame, already completely young the first instant any part of her becomes visible. Chestnut curls whipping back, same lifted eyebrow, sunlight on the same small hoop, same hand on the same tiller. She is in the middle of exactly the laugh that began before the sail crossed us. Give the laugh a little more air now. A curl catches at her mouth. She shakes it clear without taking her hand off the wood. Resist any change to the stock, colour, place or weather.\n\n13.0–16.0 / Seen\nShe looks forward to check her course and then back beside the lens. For just a second there is the shyness of being seen by somebody new. Let the boat settle into the precise composition, expression and angle of the supplied last photograph, her smile still in motion. End with the faint creak of the tiller and a thread of wind breathing into the microphone.\n\nRetain real tanned skin, the pile of the wool and amber varnish. Let water stay bright enough to sting. All sound comes from this boat. No music, announced date, film-burn transition, dissolve, digital face blend, additional passenger in frame or writing.",
+    "settings": {
+      "durationSec": 16,
+      "resolution": "720p",
+      "aspectRatio": "16:9",
+      "audio": true
+    }
+  },
+  {
+    "model": "seedance-2-6",
+    "kind": "modify",
+    "frames": [
+      {
+        "id": "tracking-in",
+        "url": "/assets/model-examples/seedance-2-6/tracking-in.webp",
+        "width": 1152,
+        "height": 648
+      },
+      {
+        "id": "peloton-option",
+        "url": "/assets/model-examples/seedance-2-6/peloton-option.webp",
+        "width": 1152,
+        "height": 648
+      }
+    ],
+    "id": "scene-peloton",
+    "mode": "v2v",
+    "prompt": "Use the entire approved night ride as the edit source, from its original first frame to its original last. Give our courier the competitors she deserves. Only work on the light falling on the tiled wall of the railway arches behind her and the corresponding dim, broken reflection of that light in the wet street. Preserve the runner, the real bike, camera movement, rain, chain, red ribbon, cooks and soundtrack in their exact original positions and timing.\n\nDuring the tracking part, make a passing road lamp reach into the first arch, skimming every little ridge of indigo brick with a long band of dirty amber. On that band reveal the leading edge of a bicycle peloton in racing formation as enormous projected shadows only. Low rounded backs, elbows out, a crowd of circles under them, profiles moving left to right with the courier. The leading shadow is just behind her real rear tyre. It is the street's secret image of what this ride feels like. Keep the actual street empty except for the one cyclist it already contains.\n\nAs she gains speed let the shadows close some of the distance and fall back again, legs and spokes beating at slightly different rates, compressing over each change of surface. The hard pillar between arches interrupts the light completely for a moment. Every silhouette is cut by the edges of that light and follows the perspective and curvature of the wet tiled wall. Preserve the ceramic texture even where the shadows overlap. The water below picks up a little of the interrupted ochre pattern, no literal extra riders reflected in it.\n\nAt the exact frame where the front tyre enters the puddle and the original camera comes to rest, lose the last of the moving pool of light behind the leftmost pillar. The finish happens in the unaltered world again. Only the real cooks can applaud her. Retain the full original pause and her return of the applause, with exactly the original sound bed. No new cuts, added racers on the road, type or racing graphics.",
+    "settings": {
+      "durationSec": 14,
+      "resolution": "720p",
+      "aspectRatio": "16:9",
+      "audio": true
+    }
+  },
+  {
+    "model": "seedance-2-6",
+    "kind": "extend",
+    "frames": [
+      {
+        "id": "tracking-out",
+        "url": "/assets/model-examples/seedance-2-6/tracking-out.webp",
+        "width": 1152,
+        "height": 648
+      },
+      {
+        "id": "medal-option",
+        "url": "/assets/model-examples/seedance-2-6/medal-option.webp",
+        "width": 1152,
+        "height": 648
+      }
+    ],
+    "id": "scene-medal",
+    "mode": "extend",
+    "prompt": "Continue the supplied courier film from the exact last frame for a new eight-second coda. The kitchen crew who turned an ordinary delivery into a finish line have had thirty seconds and the contents of their kitchen to invent a medal. Have them improvise the most solemn podium ceremony in sports.\n\n0–2 seconds of new material. Honour the energy already in the frame. The yellow-jacketed courier is back on foot at frame right, her hands coming down from applauding the cooks. The cook who has just bowed rises at the same speed. Do not replay the finish or the applause. He takes one delighted step toward her, raising a red ribbon with something large and silver swinging at its end. At last the camera is released from its stationary position and travels two paces forward with him to a close two-shot, staying on the same side of the curb. Keep the blue arch and the yellow kitchen door in their original places.\n\n2–5 seconds. She sees the improvised medal and, with immediate and total seriousness, bows her head in the fastened black helmet. He sets the wide loop of red ribbon over it and lets the weight settle against her raincoat. Let an absurdly large, perfectly ordinary aluminium pan lid with one black central knob come to rest level with her heart. Hands come clear before the next gesture. The ribbon is visibly the same scarlet paper used to mark her finish. The lid's only engraving is years of kitchen scratches.\n\n5–8 seconds. She lifts the near rim with both hands, turns to the cook as if to check permission, then puts the rim to her lips for a champion's ceremonial kiss. The pan lid gives the faintest tinny note. The cook tries to keep a straight face and breaks first. Stay on the two of them laughing. Cut before the others join in.\n\nContinue the same rain and amber light, wet eyelashes, close paper rustle, the last echo of the overhead train. Let one cook attempt a tiny improvised trumpet fanfare through pursed lips, disappearing into laughter on the final note. No podium appears, no other medal, new uniforms, montage, title or logos.",
+    "settings": {
+      "durationSec": 8,
+      "resolution": "720p",
+      "aspectRatio": "16:9",
+      "audio": true
+    }
+  },
+  {
+    "model": "seedance-2-6",
+    "kind": "references",
+    "frames": [
+      {
+        "id": "sail-in",
+        "url": "/assets/model-examples/seedance-2-6/sail-in.webp",
+        "width": 1152,
+        "height": 648
+      },
+      {
+        "id": "sail-out",
+        "url": "/assets/model-examples/seedance-2-6/sail-out.webp",
+        "width": 1152,
+        "height": 648
+      },
+      {
+        "id": "sail-insert-option",
+        "url": "/assets/model-examples/seedance-2-6/sail-insert-option.webp",
+        "width": 1152,
+        "height": 648
+      }
+    ],
+    "id": "scene-sail-insert",
+    "mode": "ref2v",
+    "prompt": "Make a separate ten-second reverse shot for the sailboat love story. The two approved stills identify our sailor in two summers. The source clip supplies the rhythm of the little boat, the red canvas wipe, the natural back-and-forth of the French dialogue and her look toward the person behind the lens. We are about to discover his face. Show the other side of the boat, framed from the sailor's seat. Use her two approved appearances only as near-foreground continuity anchors.\n\n0–4 seconds. At the near right edge a very soft ecru-striped shoulder and a glint of the young sailor's dark chestnut curls from the younger photograph. In focus across the small cockpit, a quiet man of twenty-eight with a long nose, olive skin, unruly dark hair and a navy wool jumper, filming us with a scuffed little Super 8 camera at his right eye. One thumb is braced under its grip. Between his fingers and the leather there is an unexpected nervous tremble. Light now comes from the opposite side of the frame because we are facing the other way along the boat. Keep the same late sun, sea horizon and honey-coloured timber.\n\n4–6 seconds. The loose red cloth of the reference movement passes back very close to the camera in the reverse screen direction, from right to left. Use the same square sewn patch to cover the lens completely for a fraction of a second. Under that practical wipe make the matched jump FORWARD through forty-six summers. Let the mechanical chatter of the little camera continue across it, perfectly continuous.\n\n6–10 seconds. Now the same framing on a seventy-four-year-old man in the same blue wool with exactly the same long nose, silver hair and the little Super 8 camera at his eye. The blurred foreground curls are silver too. He releases the trigger, lowers the camera below his chin and leaves the other eye closed an instant too long. At the familiar laugh from the sailor, his face takes on precisely the shy delight of the young man from the first shot. Hold on him looking at her.\n\nMatch the wave motion and close wood creak to the reference. No new dialogue, visible transformation of skin, additional faces, words, brand labels or dated colour treatment. One physical crossing of the lens is the entire transition.",
+    "settings": {
+      "durationSec": 10,
+      "resolution": "720p",
+      "aspectRatio": "16:9",
+      "audio": true
+    }
+  }
+]

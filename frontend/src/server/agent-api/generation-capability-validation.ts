@@ -1,4 +1,4 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25Or26EngineId } from '@/lib/seedance-model-variants';
 import { isKlingImageV4EngineId, klingImageV4ReferenceFailure } from '@/lib/image/kling-image-v4';
 import { NANO_BANANA_3_ENGINE_ID, NANO_BANANA_3_MAX_REFERENCE_BYTES } from '@/lib/image/nano-banana-3';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
@@ -544,7 +544,9 @@ function buildProviderConstraintPayload(
   }
   for (const [fieldId, values] of valuesByField) {
     const field = applicableField(candidate, fieldId, request.mode);
-    payload[fieldId] = (field?.maxCount ?? 1) > 1 ? values : values[0];
+    // The provider requires a list even when the variant accepts a single source.
+    const list = fieldId === 'extension_source_videos' || (field?.maxCount ?? 1) > 1;
+    payload[fieldId] = list ? values : values[0];
   }
   return payload;
 }
@@ -560,7 +562,7 @@ function validateVideoExecutionConstraints(
   // validation active; check the complete permutation after owned facts resolve.
   if (request.engineId === 'minimax-h3-max' && request.references.some(reference => !resolvedMediaKind(reference, options))) delete payload.reference_order;
   // Only the mobile field-bound workflow qualifies an audio-only Seedance source.
-  if (isSeedance25EngineId(request.engineId) && request.mode === 'ref2v'
+  if (isSeedance25Or26EngineId(request.engineId) && request.mode === 'ref2v'
     && !payload.image_urls && !payload.video_urls && payload.audio_urls && !request.orderedMediaReferences)
     fail('references', 'parameter_invalid');
   const provider = validateProviderSpecificConstraints({

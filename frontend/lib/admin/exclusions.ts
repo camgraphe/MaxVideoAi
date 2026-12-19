@@ -1,4 +1,5 @@
-export const ADMIN_EXCLUDED_USER_IDS = ['301cc489-d689-477f-94c4-0b051deda0bc'];
+export const CAMGRAPH_ADMIN_USER_ID = '301cc489-d689-477f-94c4-0b051deda0bc';
+export const ADMIN_EXCLUDED_USER_IDS = [CAMGRAPH_ADMIN_USER_ID];
 
 export function resolveExcludeAdminParam(value: string | string[] | undefined): boolean {
   const resolved = Array.isArray(value) ? value[value.length - 1] : value;

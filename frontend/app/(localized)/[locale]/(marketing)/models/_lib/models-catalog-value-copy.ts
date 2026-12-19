@@ -39,6 +39,10 @@ export const USE_CASE_MAP: Record<string, string> = {
 
 export const MODEL_CARD_DESCRIPTION_OVERRIDES: Partial<Record<AppLocale, Record<string, string>>> = {
   en: {
+    'seedance-2-6':
+      'Create a multi-shot video from one prompt. Use image and video references to guide the subject and camera for 4–30 seconds in up to 4K.',
+    'seedance-2-6-flash':
+      'Open an umbrella two seconds later. Try both openings in a 9:16 video at up to 1080p and see who catches the bride’s signal.',
     'nano-banana-3': 'Create images up to 4K, edit with visual references, or export transparent PNG assets.',
     'seedream-5-5':
       'Create and refine images with up to 10 references, 1K–2K output and native transparent PNGs.',
@@ -48,6 +52,10 @@ export const MODEL_CARD_DESCRIPTION_OVERRIDES: Partial<Record<AppLocale, Record<
       'Multi-shot scenes from text, images or references, plus source-video editing. Generate 3–30 seconds at 720p or 1080p with native audio.',
   },
   fr: {
+    'seedance-2-6':
+      'Créez une vidéo en plusieurs plans à partir d’un seul prompt. Guidez le sujet et la caméra avec vos références, de 4 à 30 secondes, jusqu’en 4K.',
+    'seedance-2-6-flash':
+      'Retardez de deux secondes l’ouverture du parapluie. Essayez les deux débuts en 9:16 jusqu’en 1080p. Avez-vous vu le signe de la mariée ?',
     'nano-banana-3': 'Créez des images jusqu’en 4K, retouchez-les à partir de références ou exportez des PNG transparents.',
     'seedream-5-5':
       'Créez et retouchez des images avec 10 références maximum, en 1K, 1.5K ou 2K, avec des PNG transparents natifs.',
@@ -109,6 +117,10 @@ export const MODEL_CARD_DESCRIPTION_OVERRIDES: Partial<Record<AppLocale, Record<
       'Idéal pour créer des références propres avant Seedance, des packshots produit et des visuels publicitaires contrôlés.',
   },
   es: {
+    'seedance-2-6':
+      'Crea un video de varios planos con un solo prompt. Usa tus referencias para guiar al sujeto y la cámara durante 4 a 30 segundos, hasta en 4K.',
+    'seedance-2-6-flash':
+      'Retrasa dos segundos la apertura del paraguas. Prueba los dos inicios en 9:16 hasta 1080p. ¿Has visto la señal de la novia?',
     'nano-banana-3': 'Crea imágenes hasta 4K, edítalas con referencias visuales o exporta recursos en PNG transparente.',
     'seedream-5-5':
       'Crea y retoca imágenes con hasta 10 referencias, salida en 1K, 1.5K o 2K y PNG transparentes nativos.',

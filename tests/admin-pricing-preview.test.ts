@@ -15,6 +15,10 @@ import type { PricingChangeJsonValue } from '../frontend/lib/admin/pricing-chang
 import { buildPricingAuditScenarios } from '../frontend/src/lib/pricing-audit/scenarios.ts';
 import { buildLiveProductPolicyScenarios } from '../frontend/server/pricing-admin/product-policy-scenarios';
 import { listFalEngines } from '../frontend/src/config/falEngines.ts';
+import { getRuntimeModelById } from '../frontend/config/model-runtime';
+
+const seedance26PricingIds = ['seedance-2-6-flash','seedance-2-6']
+  .filter(id => getRuntimeModelById(id)?.publication.pricing.published);
 
 const globalRule: PricingPolicyRule = {
   id: 'db-global',
@@ -287,7 +291,7 @@ test('comparison returns a null percentage when the current total is zero', () =
 });
 
 test('published Kling 4, Flash and GPT 2.6 prices use approved tariffs rather than legacy percentage previews', () => {
-  const modelIds = ['kling-v4', 'kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst', 'seedance-2-5-flash'];
+  const modelIds = ['kling-v4', 'kling-v4-flash', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst', 'seedance-2-5-flash', ...seedance26PricingIds];
   const scenarios = buildPricingAuditScenarios().filter((scenario) => modelIds.includes(scenario.engineId));
   assert.ok(scenarios.length > 0, 'published pricing must have audit scenarios');
   assert.deepEqual([...new Set(scenarios.map(scenario => scenario.engineId))].sort(), [...modelIds].sort());
@@ -299,7 +303,8 @@ test('published Kling 4, Flash and GPT 2.6 prices use approved tariffs rather th
     assert.equal(outcome.reason, 'product_policy_not_authoritative');
     assert.match(outcome.warning, outcome.engineId.startsWith('gpt-image-2-6-')
       ? /reviewed customer tariffs; supplier input costs remain unqualified/
-      : /approved customer tariffs/);
+      : seedance26PricingIds.includes(outcome.engineId) ? /approved exact customer tariff/
+        : /approved customer tariffs/);
   }
 });
 
@@ -329,6 +334,8 @@ test('canonical projection returns one explicit outcome for every selected scena
       'billing:nano-banana-3:t2i:1:1k:plus',
       'billing:nano-banana-3:t2i:1:1k:pro',
       ...['member', 'plus', 'pro'].map(tier => `billing:seedance-2-5-flash:t2v:4:480p:${tier}`),
+      ...seedance26PricingIds.flatMap(modelId => ['member', 'plus', 'pro'].map(tier =>
+        `billing:${modelId}:t2v:4:720p:${tier}`)),
       ...['seedream-5-0-flash', 'seedream-5-5'].flatMap(modelId => ['member', 'plus', 'pro'].map(tier =>
         `billing:${modelId}:t2i:1:2K:${tier}`)),
       'estimator:gpt-image-2-6-flare:10:1024x1024',
@@ -341,6 +348,7 @@ test('canonical projection returns one explicit outcome for every selected scena
       'estimator:nano-banana-2-1:1:1k',
       'estimator:nano-banana-3:1:1k',
       'estimator:seedance-2-5-flash:4:480p',
+      ...seedance26PricingIds.map(modelId => `estimator:${modelId}:4:720p`),
       'estimator:seedream-5-0-flash:1:2K',
       'estimator:seedream-5-5:1:2K',
       'pricing-hub:veo-3-1:10s-1080p',

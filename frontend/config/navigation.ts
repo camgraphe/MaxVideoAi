@@ -131,21 +131,17 @@ const MODEL_MENU_CANDIDATES: readonly LabeledSlug[] = [
   { slug: 'happy-horse-1-1', label: 'Happy Horse 1.1' },
 ];
 
-export function buildMarketingModelMenu(models: readonly RuntimeModelEntry[]): LabeledSlug[] {
+function publishedModelMenuEntries(models: readonly RuntimeModelEntry[], candidates: readonly LabeledSlug[]): LabeledSlug[] {
   const bySlug = new Map(models.map((model) => [model.slug, model]));
   const byId = new Map(models.map((model) => [model.id, model]));
-  const visibleCandidates = MODEL_MENU_CANDIDATES
+  return candidates
     .filter(({ slug }) => {
       const model = bySlug.get(slug);
       if (!model?.publication.model.published || !model.publication.model.indexable || model.lifecycle === 'retired' || model.lifecycle === 'deep_legacy') return false;
       if (model.lifecycle !== 'legacy' || !model.successorId) return true;
       const successor = byId.get(model.successorId);
       return !successor?.publication.model.published || !successor.publication.model.indexable;
-    });
-  // Launch cards add slots while preserving existing model discovery.
-  const capacity = 11 + visibleCandidates.filter(({ slug }) => ['kling-v4', 'kling-v4-flash', 'seedance-2-5-flash'].includes(slug)).length;
-  return visibleCandidates
-    .slice(0, capacity)
+    })
     .map((item) => {
       const model = bySlug.get(item.slug);
       return {
@@ -155,7 +151,26 @@ export function buildMarketingModelMenu(models: readonly RuntimeModelEntry[]): L
     });
 }
 
+export function buildMarketingModelMenu(models: readonly RuntimeModelEntry[]): LabeledSlug[] {
+  const visibleCandidates = publishedModelMenuEntries(models, MODEL_MENU_CANDIDATES);
+  const capacity = 11 + visibleCandidates.filter(({ slug }) => ['kling-v4', 'kling-v4-flash', 'seedance-2-5-flash'].includes(slug)).length;
+  return visibleCandidates.slice(0, capacity);
+}
+
 const MODEL_MENU = buildMarketingModelMenu(listRuntimeModels());
+
+// Keep the classic two-column directory bounded. These entries appear once in
+// its additional section and move to the front of the cinema navigation.
+export function buildMarketingVideoReleases(models: readonly RuntimeModelEntry[]): MarketingNavItem[] {
+  return publishedModelMenuEntries(models, [
+    { slug: 'seedance-2-6', label: 'Seedance 2.6' },
+    { slug: 'seedance-2-6-flash', label: 'Seedance 2.6 Flash' },
+  ]).map(({ slug, label, brandId }) => ({
+    key: slug, label, href: modelLink(slug), brandId,
+    badge: models.find(model => model.slug === slug)?.publication.app.launchBadge,
+  }));
+}
+export const MARKETING_VIDEO_RELEASES = buildMarketingVideoReleases(listRuntimeModels());
 
 const AVAILABLE_EXAMPLE_FAMILY_IDS = getExampleNavFamilyIds();
 
@@ -338,7 +353,7 @@ export const MARKETING_NAV_DROPDOWNS: Partial<Record<string, MarketingNavDropdow
     intro: 'Capabilities, examples and prices. Choose what your project needs.',
     sections: [MARKETING_MODELS_USE_CASE_SECTION, {
       key: 'moreModels', titleKey: 'nav.dropdown.moreModels', titleFallback: 'More creative possibilities',
-      items: [
+      items: MARKETING_VIDEO_RELEASES.concat([
         {slug:'kling-3-turbo-pro',label:'Kling 3 Turbo Pro'},
         {slug:'nano-banana-3',label:'Nano Banana 3',icon:'image' as const},
         {slug:'gpt-image-2-6-flare',label:'GPT Image 2.6 Flare',icon:'image' as const},
@@ -351,7 +366,7 @@ export const MARKETING_NAV_DROPDOWNS: Partial<Record<string, MarketingNavDropdow
         if (!model) return [];
         const brandId = !icon && model.family ? getModelFamilyDefinition(model.family)?.brandId : undefined;
         return [{key:slug,label,href:modelLink(slug),icon,brandId}];
-      }),
+      })),
     }],
     allHref: { pathname: '/models' },
     allLabelKey: 'nav.dropdown.allModels',

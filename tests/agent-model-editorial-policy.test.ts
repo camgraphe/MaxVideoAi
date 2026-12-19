@@ -73,6 +73,14 @@ test('workspace selections validate exact known IDs and reject duplicates within
   const workspaceSelection = { reviewedAt: '2026-10-25', source: 'Approved product decision', create: [{ group: 'balanced', ids: ['wan-3'] }], modify: [] };
   const parsed = policy.parseAgentModelEditorialPolicy({ ...fixture(), workspaceSelection }, new Set(['wan-3']));
   assert.deepEqual(parsed.workspaceSelection?.create[0].ids, ['wan-3']);
+  const { reviewedAt, source, create } = workspaceSelection;
+  const assistantSelection = { reviewedAt, source, create };
+  assert.ok(policy.parseAgentModelEditorialPolicy({ ...fixture(), assistantSelection }, new Set(['wan-3'])).assistantSelection);
+  for (const ids of [['future-model'], ['wan-3', 'wan-3']]) {
+    assert.throws(() => policy.parseAgentModelEditorialPolicy({ ...fixture(), assistantSelection: {
+      ...assistantSelection, create: [{ group: 'quality', ids }],
+    } }, new Set(['wan-3'])));
+  }
   assert.throws(() => policy.parseAgentModelEditorialPolicy({ ...fixture(), workspaceSelection: { ...workspaceSelection, create: [{ group: 'quality', ids: ['future-model'] }] } }, new Set(['wan-3'])));
   assert.throws(() => policy.parseAgentModelEditorialPolicy({ ...fixture(), workspaceSelection: { ...workspaceSelection, create: [...workspaceSelection.create, ...workspaceSelection.create] } }, new Set(['wan-3'])));
 });

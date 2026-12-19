@@ -57,6 +57,7 @@ test('guidance exposes exactly the reviewed engine records without pricing data'
     'seedance-2-0-mini',
     'seedance-2-5',
     'seedance-2-5-flash',
+    'seedance-2-6',
     'seedream',
     'seedream-5-5',
     'wan-3',

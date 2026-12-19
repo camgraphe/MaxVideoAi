@@ -18,7 +18,8 @@ export function ModelCinematicHero({ presentation, decision, examplesAnchor = '#
   const { content, hero } = presentation;
   const display = presentation.heroDisplay ?? (hero && resolveCinematicHeroDisplay(hero));
   const isVideo = content.variant === 'video';
-  const soundHref = isVideo && hero?.video?.audio ? hero.originalVideoHref : undefined;
+  const watchPage = hero?.editorialReview && hero.watchHref?.startsWith('/video/') ? hero.watchHref : undefined;
+  const soundHref = isVideo && hero?.video?.audio ? watchPage ?? hero.originalVideoHref : undefined;
   const variants = presentation.createFilm || presentation.examples.showModesInExamples
     ? buildCinematicFamilyLinks(content.modelSlug, presentation.locale) : [];
   const framed = !isVideo && Boolean(display && (content.mobileCopyFirst || presentation.imageBriefs));

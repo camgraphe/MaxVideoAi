@@ -4,6 +4,7 @@ import test from 'node:test';
 import { groupAppMenu } from '../frontend/components/app/app-menu-directory';
 import { APP_ACTIVITIES, getAppMenuItems, getAppNavigationSelection } from '../frontend/components/app/app-navigation';
 import { cinemaHeader } from '../frontend/config/cinema-navigation';
+import { listRuntimeModels } from '../frontend/config/model-runtime';
 import { CALIFORNIA_CURSOR_FILM } from '../frontend/config/california-cursor-film';
 import { marketingHeaderNavigation } from '../frontend/config/public-marketing-navigation';
 import { getMcpClientActionConfig } from '../frontend/lib/mcp-integration-registry';
@@ -52,8 +53,12 @@ for (const locale of ['en', 'fr', 'es'] as const) {
       assert.equal(marketingHeaderNavigation.dropdowns[key]?.panel, undefined);
     }
     const { models, examples, tools, compare, connect } = dropdowns;
-    assert.deepEqual(models!.panel!.columns[0].items.slice(0, 5).map(i => i.key),
-      ['magi-2', 'seedance-2-5', 'happywan', 'wan-3', 'kling-v4']);
+    const launches = ['seedance-2-6', 'seedance-2-6-flash'].filter(id => {
+      const policy = listRuntimeModels().find(model => model.id === id)?.publication.model;
+      return policy?.published && policy.indexable;
+    });
+    assert.deepEqual(models!.panel!.columns[0].items.slice(0, launches.length + 5).map(i => i.key),
+      [...launches, 'magi-2', 'seedance-2-5', 'happywan', 'wan-3', 'kling-v4']);
     assert.ok(models!.panel!.columns[2].items.some(i => i.key === 'gpt-image-2-6-flare'));
     assert.equal(models!.panel!.shortcuts.length, 4);
     assert.deepEqual(examples!.panel!.columns[2].items.map(i => i.href), models!.panel!.shortcuts.map(i => i.href));

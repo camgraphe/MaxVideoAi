@@ -355,8 +355,9 @@ test('family membership and current variants preserve baseline with explicit lif
           ? ['wan-3-prime', 'wan-3', 'wan-2-6', 'wan-2-5']
           : expected.routeAliases;
     assert.deepEqual(actual.routeAliases, expectedRouteAliases);
+    const seedanceLaunch = ['seedance-2-6', 'seedance-2-6-flash'].filter(id => getRuntimeModelById(id)?.publication.model.published);
     const expectedPublishedModelSlugs = expected.id === 'seedance'
-      ? ['seedance-2-5', 'seedance-2-5-flash', ...(expected.examplesPage?.publishedModelSlugs ?? [])]
+      ? ['seedance-2-5', 'seedance-2-5-flash', ...(expected.examplesPage?.publishedModelSlugs ?? []), ...seedanceLaunch]
       : expected.id === 'kling'
         ? ['kling-v4', 'kling-v4-flash', 'kling-3-turbo-pro', 'kling-3-turbo-standard', ...(expected.examplesPage?.publishedModelSlugs ?? [])]
       : expected.id === 'hailuo'
@@ -372,7 +373,7 @@ test('family membership and current variants preserve baseline with explicit lif
       ? expected.examplesPage.currentModelSlugs
       : expected.examplesPage?.publishedModelSlugs ?? [];
     const expectedCurrentModelSlugs = expected.id === 'seedance'
-      ? ['seedance-2-5', 'seedance-2-5-flash', ...baselineCurrentModelSlugs]
+      ? ['seedance-2-5', 'seedance-2-5-flash', ...baselineCurrentModelSlugs, ...seedanceLaunch]
       : expected.id === 'kling'
         ? ['kling-v4', 'kling-v4-flash', 'kling-3-turbo-pro', 'kling-3-turbo-standard', ...baselineCurrentModelSlugs]
       : expected.id === 'hailuo'

@@ -199,6 +199,16 @@ poster, measured dimensions and submitted prompt. The model page applies its
 temporary timed-keyframe publication hold in `model-page-flux-release.ts`.
 App modes and the prepared observatory storyboard keep their source data.
 
+## Seedance 2.6 illustrated scenes and reviewed films
+
+The [local release guide](../model-launch/seedance-2-6/README.md) covers the separate stages for Seedance 2.6 and Flash. Neither stage enables new provider submissions by itself.
+
+- Each page has six workflows. Create uses t2v. Animate and First & Last Frame use i2v with one or two images. References, Modify and Extend use ref2v, v2v and extend on the same variant. The English direction and settings travel to Create and Milo under a short public recipe ID. Empty image and reference presets retain their requested mode until the owner attaches media. A 2.5 alternative is a separate model link.
+- `storyboards.json` in the launch folder is the twelve-scene allowlist. `scripts/seedance-26-public-recipes.ts` projects only the scenes of published models to `frontend/config/seedance-26-public-recipes.json` and their two or three display images to `frontend/public/assets/model-examples`. The stage command regenerates both. Do not copy the full private shot book into a client module. Loading a public recipe never selects its illustrated frames as input.
+- The optional `sequence` layout renders two intact frames with captions below them, even on mobile. Use it when the positions or backgrounds change between shots. Keep illustration attribution visible and both dimensions fixed. Existing same-frame comparisons retain their original presentation.
+- `frontend/config/seedance-26-reviewed-films.json` starts empty. Before adding a clip, use the local preview and explicit approval in `scripts/seedance-26-proof.ts` after the normal marketing-copy review and curated gallery placement. The server validates identity, settings, accepted prompt, media, input order and gallery membership. The page resolver in `_lib/model-page-seedance-films.ts` only promotes matching reviewed films. The opening needs the matching prepared poster. Otherwise the text opening or labeled scene studies remain available. For a derived shot, approve its parent on that same variant first. The proof requires the matching video and ordered original images. A private or missing parent restores the illustration. Inline proof IDs are excluded from the following gallery.
+- Run `tests/seedance-26-proof.test.ts`, `tests/seedance-26-search-intent.test.ts`, the localized cinematic contracts and the registry checks after changing a stage. Technical scorecards have a [separate evidence protocol](../model-launch/seedance-2-6/scorecards.md). A demonstration says nothing about a numerical score.
+
 ## Kling 4.0 and Kling Image 4.0
 
 - The video page uses the owned concert and tram films from the accepted

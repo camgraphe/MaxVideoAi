@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { seedance26PresetInputs } from './helpers/seedance-26-launch-presets';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -10,7 +11,7 @@ import { JSDOM } from 'jsdom';
 const requireFrontend = createRequire(resolve('frontend/package.json'));
 const route = resolve('frontend/app/(localized)/[locale]/(marketing)/pay-as-you-go-ai-video-generator');
 const tick = () => new Promise<void>(done => setImmediate(done));
-const CURRENT_VIDEO_SCENARIO_COUNT = 139;
+const CURRENT_VIDEO_SCENARIO_COUNT = 139 + seedance26PresetInputs.length;
 
 // Keep the actual route, video quote queue, pure projections and sections. Only
 // canonical price I/O and the public showcase read are held at their boundaries.

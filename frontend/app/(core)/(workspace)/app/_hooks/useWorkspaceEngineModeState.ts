@@ -161,6 +161,8 @@ export function useWorkspaceEngineModeState({
     if (!engine || !form?.operation) return engine;
     return resolveVideoOperationEngine(engine, form.mode, form.operation);
   }, [capabilityEngine, form]);
+  const requestedMode = selectedEngine && requestedWorkflow && matchesEngineToken(selectedEngine, requestedWorkflow.engineToken)
+    ? requestedWorkflow.mode : null;
   const {
     supportsKlingV3Controls,
     supportsKlingV3VoiceControl,
@@ -188,8 +190,8 @@ export function useWorkspaceEngineModeState({
     capability,
     supportsAudioToggle,
   } = useMemo(
-    () => resolveWorkspaceWorkflow({ engine: selectedEngine, capabilityEngine, form, inputAssets, klingElements }),
-    [selectedEngine, capabilityEngine, form, inputAssets, klingElements]
+    () => resolveWorkspaceWorkflow({ engine: selectedEngine, capabilityEngine, form, inputAssets, klingElements, requestedMode }),
+    [selectedEngine, capabilityEngine, form, inputAssets, klingElements, requestedMode]
   );
 
   const prepareModeAssets = useWorkspaceSourceModeAssets({

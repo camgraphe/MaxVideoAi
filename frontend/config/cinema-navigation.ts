@@ -1,5 +1,6 @@
+import { FOOTER_MODELS } from './marketing-footer';
 import {
-  MARKETING_FOOTER_EXAMPLES, MARKETING_NAV_BEST_FOR_USE_CASES, MARKETING_NAV_MODELS,
+  MARKETING_FOOTER_EXAMPLES, MARKETING_NAV_BEST_FOR_USE_CASES, MARKETING_NAV_MODELS, MARKETING_VIDEO_RELEASES,
   type MarketingNavItem, type MarketingNavDropdown,
 } from './navigation';
 import { marketingHeaderNavigation, marketingFooterNavigation } from './public-marketing-navigation';
@@ -16,7 +17,7 @@ import { listRuntimeModels } from './model-runtime';
 function first(items: readonly MarketingNavItem[], keys: string[]) {
   return [...keys.flatMap(key => items.filter(item => item.key === key)), ...items.filter(item => !keys.includes(item.key))];
 }
-const models = ['magi-2', 'seedance-2-5', 'happywan', 'wan-3', 'kling-v4', 'seedance-2-5-flash', 'kling-v4-flash'];
+const models = [...MARKETING_VIDEO_RELEASES.map(item => item.key), 'magi-2', 'seedance-2-5', 'happywan', 'wan-3', 'kling-v4', 'seedance-2-5-flash', 'kling-v4-flash'];
 const families = ['all-examples', ...CINEMA_EXAMPLE_FAMILIES];
 
 function comparisons(items: MarketingNavItem[], locale: AppLocale) {
@@ -40,7 +41,7 @@ export function cinemaHeader(locale: AppLocale = 'en') {
     const menu = dropdowns.models;
     const more = menu.sections?.find(section => section.key === 'moreModels');
     dropdowns.models = {
-      ...menu, items: [...first(menu.items, models), ...more?.items ?? []],
+      ...menu, items: first([...menu.items, ...more?.items ?? []], models),
       sections: menu.sections?.filter(section => section !== more),
     };
   }
@@ -77,7 +78,7 @@ export function cinemaFooter(locale: AppLocale = 'en') {
   const base = marketingFooterNavigation;
   return {
     ...base,
-    models: first(retain(base.models, MARKETING_NAV_MODELS, 'kling-v4-flash'), models),
+    models: first([...MARKETING_VIDEO_RELEASES, ...retain(FOOTER_MODELS, MARKETING_NAV_MODELS, 'kling-v4-flash')], models),
     comparisons: comparisons(base.comparisons, locale),
     examples: first(retain(base.examples, MARKETING_FOOTER_EXAMPLES, 'hailuo'), families),
     assistants: first(base.assistants, ['chatgpt', 'claude', 'codex', 'openclaw', 'n8n']),

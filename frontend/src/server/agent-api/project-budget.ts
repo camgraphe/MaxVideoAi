@@ -1,4 +1,4 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25EngineId, seedance26RequiresOwnedMedia } from '@/lib/seedance-model-variants';
 import { isKlingV4FalQueueEngineId } from '@/lib/kling-v4-family';
 import { HAPPYWAN_REFERENCE_LIMITS, isHappyWanEngineId } from '@/lib/happywan';
 import { getUserMembershipStatus, type UserMembershipStatus } from '@/server/membership/user-membership-status';
@@ -540,7 +540,8 @@ export async function calculateAgentProjectBudget(
         );
       }
       const settings = normalizeSettings(rawLine.settings, proposalIndex, lineIndex);
-      if ((isSeedance25EngineId(engineId) && ['i2v', 'v2v', 'extend'].includes(mode))
+      if (seedance26RequiresOwnedMedia(engineId, mode)
+        || (isSeedance25EngineId(engineId) && ['i2v', 'v2v', 'extend'].includes(mode))
         || (['seedance-2-0', 'seedance-2-0-fast', 'seedance-2-0-mini'].includes(engineId)
           && ['i2v', 'v2v', 'extend'].includes(mode) && ['auto', 'adaptive'].includes(settings.aspectRatio ?? ''))) {
         editProjectLine(

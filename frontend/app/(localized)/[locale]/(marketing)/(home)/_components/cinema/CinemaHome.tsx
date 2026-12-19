@@ -1,3 +1,4 @@
+import { SeedanceLaunchLink } from '@/components/marketing/SeedanceLaunchLink';
 import { Suspense, type ReactNode } from 'react';
 import { PublicScenes } from './PublicScenes';
 import { Studio } from './Studio';
@@ -37,6 +38,7 @@ export function CinemaHome({ locale, preview, prices, content, originalHero, cre
   const sections = (
     <div className="mv-home">
       {!originalHero && <CinemaHero locale={locale} preview={preview} prices={prices} />}
+      <SeedanceLaunchLink locale={locale} placement="home" />
       {demos ? <Triptych locale={locale} /> : <PublicScenes locale={locale} />}
       {preview ? gallery : <Suspense fallback={gallery}><PublicGallery locale={locale} demos={demos} /></Suspense>}
       <Compare prices={prices} locale={locale} />

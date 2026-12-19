@@ -298,6 +298,21 @@ export async function recommendAgentModels(
   const hasCurrentWorkflowPreference = rankedCandidates.some(({ workflowRank }) => Number.isFinite(workflowRank));
   const ranked = hasCurrentWorkflowPreference ? rankedCandidates.slice(0, 3) : selectDiverseShortlist(rankedCandidates, 3);
 
+  // Choose the reviewed Seedance version within its existing family slot.
+  // Never move another family or let a creative preference override a quote comparison.
+  const storyCreation = (input.useCase === 'cinematic_story' || input.useCase === 'multi_shot')
+    && (input.mode == null || input.mode === 't2v' || input.mode === 'i2v' || input.mode === 'ref2v');
+  if (storyCreation && !hasCostIntent && !preferredModelIds.size && !hasCurrentWorkflowPreference) {
+    const slot = ranked.findIndex(row => row.candidate.model.id === 'seedance-2-5');
+    const current = ranked[slot];
+    const film = rankedCandidates.find(row => row.candidate.model.id === 'seedance-2-6');
+    if (current && film && film.useCaseMatch && film.editorial.reviewStatus === 'current'
+      && film.editorial.level === 'reference' && film.score === current.score
+      && film.candidate.selectionGroup === current.candidate.selectionGroup) {
+      ranked[slot] = film;
+    }
+  }
+
   return {
     recommendations: ranked.map(({ candidate, editorial, defaultVideoRank }, index) => ({
       rank: index + 1,

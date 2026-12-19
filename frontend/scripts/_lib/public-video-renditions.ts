@@ -83,8 +83,10 @@ export type MediaProbe = {
   videoFrameCount: number;
   cadence: FrameCadenceProbe;
   frameRate: Rational;
-  videoCodec: 'h264';
-  pixelFormat: 'yuv420p';
+  videoCodec: 'h264' | 'hevc';
+  pixelFormat: 'yuv420p' | 'yuv420p10le';
+  colorSpace?: 'bt709';
+  colorPrimaries?: 'bt709';
   sampleAspectRatio: Rational;
   colorTransfer: string | null;
   rotationDegrees: number;
@@ -342,8 +344,11 @@ export function parseFfprobeJson(
   const videos = streams.filter((stream) => stream.codec_type === 'video');
   if (videos.length !== 1) throw new Error('Expected exactly one video stream');
   const video = videos[0]!;
-  if (video.codec_name !== 'h264') throw new Error('Only H.264 input is supported');
-  if (video.pix_fmt !== 'yuv420p') throw new Error('Only yuv420p input is supported');
+  // Permit 10-bit HEVC only for measured SDR originals. Delivery is always AVC.
+  const hevc = video.codec_name === 'hevc' && video.pix_fmt === 'yuv420p10le'
+    && video.color_transfer === 'bt709' && video.color_space === 'bt709' && video.color_primaries === 'bt709';
+  if (!hevc && video.codec_name !== 'h264') throw new Error('Expected H.264 or SDR BT.709 10-bit HEVC');
+  if (!hevc && video.pix_fmt !== 'yuv420p') throw new Error('Only yuv420p H.264 input is supported');
   if ([video.color_primaries, video.color_space].some((value) => typeof value === 'string' && value.toLowerCase().includes('bt2020'))) {
     throw new Error('HDR color characteristics are unsupported');
   }
@@ -390,8 +395,9 @@ export function parseFfprobeJson(
     videoFrameCount: cadence.frameCount,
     cadence,
     frameRate,
-    videoCodec: 'h264',
-    pixelFormat: 'yuv420p',
+    videoCodec: hevc ? 'hevc' : 'h264',
+    pixelFormat: hevc ? 'yuv420p10le' : 'yuv420p',
+    ...(hevc ? { colorSpace: 'bt709' as const, colorPrimaries: 'bt709' as const } : {}),
     sampleAspectRatio,
     colorTransfer,
     rotationDegrees,
@@ -476,7 +482,8 @@ export function validatePreparedRendition(
     Math.abs(source.videoStartSeconds - output.videoStartSeconds) > 0.001
   ) throw new Error('Rendition frame timeline changed');
   if (Math.abs(source.durationSeconds - output.durationSeconds) > 0.15) throw new Error('Rendition duration changed');
-  if (source.videoCodec !== output.videoCodec || output.videoCodec !== 'h264' || output.pixelFormat !== 'yuv420p') {
+  if ((!isAvc(source) && !isSdrHevcOriginal(source)) || !isAvc(output)
+    || (source.videoCodec === 'hevc' && output.colorTransfer !== source.colorTransfer)) {
     throw new Error('Rendition video format is unsupported');
   }
   if (!output.decodeOk) throw new Error('Rendition decode check failed');
@@ -584,8 +591,17 @@ export function validatePublicVideoSources(sources: PublicVideoSource[]): void {
   }
 }
 
-export function assertProbeShape(probe: MediaProbe): void {
-  if (!probe || probe.videoCodec !== 'h264' || probe.pixelFormat !== 'yuv420p') throw new Error('Invalid measured probe');
+function isAvc(probe: MediaProbe) {
+  return probe.videoCodec === 'h264' && probe.pixelFormat === 'yuv420p';
+}
+
+function isSdrHevcOriginal(probe: MediaProbe) {
+  return probe.videoCodec === 'hevc' && probe.pixelFormat === 'yuv420p10le'
+    && probe.colorTransfer === 'bt709' && probe.colorSpace === 'bt709' && probe.colorPrimaries === 'bt709';
+}
+
+export function assertProbeShape(probe: MediaProbe, role: 'original' | 'rendition' = 'rendition'): void {
+  if (!probe || (!isAvc(probe) && !(role === 'original' && isSdrHevcOriginal(probe)))) throw new Error('Invalid measured probe');
   if (![probe.width, probe.height, probe.durationSeconds, probe.containerDurationSeconds, probe.videoFrameCount, probe.frameRate?.numerator, probe.frameRate?.denominator].every((value) => Number.isFinite(value) && Number(value) > 0)) {
     throw new Error('Invalid measured probe values');
   }
@@ -725,7 +741,7 @@ export async function publishPreparedCheckpoints(
     }
     assertAllowedPublicMp4Url(checkpoint.original.url);
     assertSha256(checkpoint.original.sha256, 'Prepared source hash');
-    assertProbeShape(checkpoint.original.probe);
+    assertProbeShape(checkpoint.original.probe, 'original');
     await verifyMeasuredFile(
       checkpoint.original.path, checkpoint.original.bytes, checkpoint.original.sha256,
       checkpoint.original.probe, `${checkpoint.assetId} source`, dependencies.measureFile

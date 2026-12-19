@@ -9,10 +9,10 @@ import { CinematicArrow, CinematicPlus } from './ModelCinematicMarks';
 import type { AppLocale } from '@/i18n/locales';
 
 /** A video direction is distinct from the prompt that generated its concept image. */
-export function ModelCinematicVideoPrompt({ title, prompt, note, imageDetailsLabel, ui, asset, triggerLabel, details, creation, compactTrigger = false, promptLanguage = 'en' }: {
+export function ModelCinematicVideoPrompt({ title, prompt, note, imageDetailsLabel, ui, asset, triggerLabel, triggerAriaLabel, details, creation, compactTrigger = false, promptLanguage = 'en' }: {
   title: string; prompt: string; note: string; imageDetailsLabel: string;
   ui: CinematicPresentation['ui']; asset?: CinematicAsset;
-  triggerLabel?: string; details?: ReactNode; creation?: { href: string; refineHref: string };
+  triggerLabel?: string; triggerAriaLabel?: string; details?: ReactNode; creation?: { href: string; refineHref: string };
   compactTrigger?: boolean; promptLanguage?: AppLocale;
 }) {
   const id = useId();
@@ -25,7 +25,7 @@ export function ModelCinematicVideoPrompt({ title, prompt, note, imageDetailsLab
     return () => { document.body.style.overflow = previous; };
   }, [open]);
   return <div className={`cinema-prompt cinema-video-prompt${triggerLabel ? ' cinema-video-prompt--button' : ''}${compactTrigger ? ' cinema-video-prompt--overlay' : ''}`}>
-    <button type="button" className="cinema-prompt-trigger" aria-label={`${ui.videoPrompt} — ${title}`} aria-haspopup="dialog" aria-controls={id} aria-expanded={open}
+    <button type="button" className="cinema-prompt-trigger" aria-label={triggerAriaLabel ?? `${ui.videoPrompt} — ${title}`} aria-haspopup="dialog" aria-controls={id} aria-expanded={open}
       onClick={() => { dialog.current?.showModal(); setOpen(true); }}><span>{triggerLabel ?? ui.prompt}</span><span className="cinema-prompt-plus" aria-hidden="true"><CinematicPlus /></span></button>
     <dialog ref={dialog} id={id} className="cinema-prompt-dialog" aria-labelledby={`${id}-title`} onClose={() => setOpen(false)}
       onKeyDown={event => {

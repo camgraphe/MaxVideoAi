@@ -133,6 +133,22 @@ test('Seedance 2.5 1080p MP4 needs durable compatible playback independently of 
   assert.equal((bytePlusRequestedOutputOptions(job) as unknown as { requiresCompatiblePlayback: boolean }).requiresCompatiblePlayback, true);
 });
 
+test('2.6 preserves the high-resolution original and requests independent browser playback, including recovery', () => {
+  for (const [engine_id, resolution, compatible] of [
+    ['seedance-2-6','720p',false], ['seedance-2-6','1080p',true], ['seedance-2-6','4k',true],
+    ['seedance-2-6-flash','720p',false], ['seedance-2-6-flash','1080p',true], ['seedance-2-0','1080p',false],
+  ] as const) {
+    const job = { engine_id, settings_snapshot: { inputMode:'ref2v', byteplusTransport:'modelark',
+      core:{ resolution } } } as never;
+    assert.equal(bytePlusRequestedOutputOptions(job).outputFormat, 'mp4');
+    assert.equal(bytePlusRequestedOutputOptions(job).requiresCompatiblePlayback, compatible, engine_id + ' ' + resolution);
+    assert.equal(bytePlusRequestedOutputOptions(job).limitUhdPlayback, engine_id === 'seedance-2-6' && resolution === '4k');
+    assert.equal(requiresBytePlusDurableEditOutput(job), compatible);
+  }
+  assert.equal(requiresBytePlusDurableEditOutput({ engine_id:'seedance-2-6', settings_snapshot:{
+    inputMode:'v2v', byteplusTransport:'modelark', core:{ resolution:'720p' } } } as never), true);
+});
+
 test('packaged runtime decodes 10-bit HEVC MP4 into a full H264 playback derivative', async () => {
   const { ensureBytePlusCompatiblePlayback } = await import('../frontend/server/byteplus-output-artifacts');
   const directory = await mkdtemp(join(tmpdir(), 'byteplus-hevc-test-'));
@@ -156,6 +172,35 @@ test('packaged runtime decodes 10-bit HEVC MP4 into a full H264 playback derivat
     });
     assert.deepEqual(await readFile(source), bytes);
   } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('2.6 UHD playback caps the long edge on both axes and keeps the full original', async () => {
+  const { ensureBytePlusCompatiblePlayback } = await import('../frontend/server/byteplus-output-artifacts');
+  const dir = await mkdtemp(join(tmpdir(), 'byteplus-uhd-test-'));
+  try {
+    const binary = await ensureExecutableFfmpegPath(ffmpeg.path);
+    for (const [raster, width, height] of [['3840x2160',1920,1080], ['2160x3840',1080,1920], ['1280x720',1280,720]] as const) {
+      const file = join(dir, raster + '.mp4');
+      await execute(binary, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=red:s=' + raster + ':r=24',
+        '-f', 'lavfi', '-i', 'sine=frequency=340:sample_rate=48000', '-t', '0.5',
+        '-c:v', 'libx264', '-threads', '2', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', file]);
+      const bytes = await readFile(file);
+      const playback = await ensureBytePlusCompatiblePlayback({ jobId: raster, videoUrl: 'https://media.maxvideoai.com/uhd.mp4',
+        limitUhdPlayback: true }, {
+        createReadUrl: async () => 'https://media.maxvideoai.com/uhd.mp4',
+        fetch: async () => new Response(bytes, { headers: { 'content-length': String(bytes.length), 'content-type': 'video/mp4' } }),
+        upload: async params => {
+          const { stdout } = await execute(ffprobe.path, ['-v', 'error', '-show_streams', '-of', 'json', params.path]);
+          const { streams } = JSON.parse(stdout);
+          assert.deepEqual([streams[0].codec_name, streams[0].width, streams[0].height, streams[0].nb_frames, streams[1].codec_name],
+            ['h264', width, height, '12', 'aac']);
+          return { url: 'https://media.maxvideoai.com/playback.mp4', key: 'playback.mp4' };
+        },
+      });
+      assert.equal(playback, 'https://media.maxvideoai.com/playback.mp4');
+      assert.deepEqual(await readFile(file), bytes);
+    }
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
 test('playback output budget cannot publish a clipped substitute for the full original', async () => {

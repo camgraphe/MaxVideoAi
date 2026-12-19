@@ -247,6 +247,25 @@
     }
   },
   {
+    "engineId": "seedance-2-6",
+    "marketingName": "Seedance 2.6",
+    "brandId": "bytedance",
+    "modelSlug": "seedance-2-6",
+    "family": "seedance",
+    "lifecycle": "current",
+    "successorId": null,
+    "successorSlug": null,
+    "versionLabel": "2.6",
+    "availability": "available",
+    "logoPolicy": "logoAllowed",
+    "surfaces": {
+      "modelPage": {
+        "indexable": true,
+        "includeInSitemap": true
+      }
+    }
+  },
+  {
     "engineId": "seedream",
     "marketingName": "Seedream",
     "brandId": "bytedance",

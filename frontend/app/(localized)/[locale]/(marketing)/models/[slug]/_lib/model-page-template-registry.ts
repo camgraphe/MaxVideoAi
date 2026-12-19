@@ -49,6 +49,7 @@ import { seedance15ProTemplateConfig } from './model-page-templates/seedance-1-5
 import { seedance20TemplateConfig } from './model-page-templates/seedance-2-0';
 import { seedance20FastTemplateConfig } from './model-page-templates/seedance-2-0-fast';
 import { seedance20MiniTemplateConfig } from './model-page-templates/seedance-2-0-mini';
+import { seedance26TemplateConfig, seedance26FlashTemplateConfig } from './model-page-templates/seedance-2-6';
 import { seedance25TemplateConfig } from './model-page-templates/seedance-2-5';
 import { seedream55TemplateConfig } from './model-page-templates/seedream-5-5';
 import { seedream50FlashTemplateConfig } from './model-page-templates/seedream-5-0-flash';
@@ -121,6 +122,8 @@ const MODEL_PAGE_TEMPLATE_REGISTRY: Record<string, ModelPageTemplateConfig> = {
   [seedance20TemplateConfig.slug]: seedance20TemplateConfig,
   [seedance20FastTemplateConfig.slug]: seedance20FastTemplateConfig,
   [seedance20MiniTemplateConfig.slug]: seedance20MiniTemplateConfig,
+  [seedance26TemplateConfig.slug]: seedance26TemplateConfig,
+  [seedance26FlashTemplateConfig.slug]: seedance26FlashTemplateConfig,
   [seedance25TemplateConfig.slug]: seedance25TemplateConfig,
   [seedream55TemplateConfig.slug]: seedream55TemplateConfig,
   [seedream50FlashTemplateConfig.slug]: seedream50FlashTemplateConfig,

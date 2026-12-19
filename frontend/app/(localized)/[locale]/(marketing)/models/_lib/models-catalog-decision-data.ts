@@ -21,7 +21,7 @@ import { buildCanonicalCompareSlug, getSuggestedOpponentSlugs, isPublishedCompar
 import { resolveExampleFamilyId } from '@/lib/model-families';
 import { getBenchmarkScoreReviewCopy } from '@/lib/benchmark-score-review';
 
-import { catalogFaq, catalogSelection, featuredMatches, featuredModels, isCatalogRefresh } from './catalog-selection';
+import { catalogFaq, catalogSelection, featuredMatches, featuredModels, isCatalogRefresh, launchPicks } from './catalog-selection';
 
 const TOP_PICK_IDS = [
   'magi-2',
@@ -34,7 +34,9 @@ const TOP_PICK_IDS = [
   'seedance-2-5',
 ] as const;
 const RECOMMENDED_IDS = [
+  'seedance-2-6',
   'magi-2',
+  'seedance-2-6-flash',
   'happywan',
   'kling-v4',
   'wan-3',
@@ -161,6 +163,8 @@ function buildBadges(locale: AppLocale): ModelsCatalogDecisionBadge[] {
 function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; detail: string }> {
   return textByLocale(locale, {
     en: {
+      'seedance-2-6': { reason: 'Multi-shot video', detail: 'Direct up to 30 seconds in 4K with one prompt and your references' },
+      'seedance-2-6-flash': { reason: 'Vertical openings', detail: 'Try two opening beats in 9:16 at up to 1080p' },
       'magi-2': { reason: 'Scenes with dialogue', detail: 'Up to 30 seconds in 1080p with sound' },
       'happywan': { reason: 'Longer scenes', detail: 'Up to 45 seconds in one generation' },
       'kling-v4': { reason: 'Multi-shot and reference controls', detail: 'Create 3–30 second sequences (720p, 1080p, 4K SDR) or edit an existing clip' },
@@ -169,13 +173,15 @@ function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; d
       'wan-3-prime': { reason: 'Create with Wan', detail: 'Premium Wan 3 generation' },
       'grok-imagine-video-1-5': { reason: 'Video with Grok', detail: 'Text, opening-image, and reference workflows' },
       'flux-3': { reason: 'Video with FLUX', detail: 'Standard-quality generation and video extension' },
-      'seedance-2-5': { reason: 'Current Seedance flagship', detail: '30-second cinematic, image, and reference workflows' },
+      'seedance-2-5': { reason: 'Native Draft and editing', detail: 'Test a shot in 480p or extend an existing clip' },
       'seedance-2-0': { reason: 'Best native audio', detail: 'Native audio, lip sync, realistic motion' },
       'kling-3-pro': { reason: 'Best control', detail: 'Cinematic sequences and prompt control' },
       'veo-3-1': { reason: 'Best Google route', detail: 'Ad-ready prompts, references, and extend control' },
       'happy-horse-1-1': { reason: 'Best Alibaba audio route', detail: 'Text, image, and references with native audio' },
     },
     fr: {
+      'seedance-2-6': { reason: 'Vidéo en plusieurs plans', detail: 'Un prompt et vos références pour créer jusqu’à 30 s de vidéo en 4K' },
+      'seedance-2-6-flash': { reason: 'Vidéo verticale', detail: 'Comparer deux débuts en 9:16 jusqu’en 1080p' },
       'magi-2': { reason: 'Scènes dialoguées', detail: 'Jusqu’à 30 secondes en 1080p avec son' },
       'happywan': { reason: 'Scènes plus longues', detail: 'Jusqu’à 45 secondes en une génération' },
       'kling-v4': { reason: 'Découpage et références', detail: 'Créez des séquences de 3 à 30 s (720p, 1080p, 4K SDR) ou retouchez une vidéo' },
@@ -184,13 +190,15 @@ function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; d
       'wan-3-prime': { reason: 'Pour la vidéo avec Wan', detail: 'Génération premium Wan 3' },
       'grok-imagine-video-1-5': { reason: 'Vidéo avec Grok', detail: 'Texte, image d’ouverture et références' },
       'flux-3': { reason: 'Vidéo avec FLUX', detail: 'Génération standard et prolongation vidéo' },
-      'seedance-2-5': { reason: 'Le modèle phare de Seedance', detail: 'Vidéo cinématique de 30 s, image et références' },
+      'seedance-2-5': { reason: 'Mode Draft et retouche', detail: 'Tester un plan en 480p ou prolonger une vidéo' },
       'seedance-2-0': { reason: 'Meilleur audio natif', detail: 'Audio natif, synchronisation labiale et mouvement réaliste' },
       'kling-3-pro': { reason: 'Contrôle de la scène', detail: 'Séquences de cinéma et suivi des instructions' },
       'veo-3-1': { reason: 'Vidéo avec Google', detail: 'Publicité, références et prolongation' },
       'happy-horse-1-1': { reason: 'Audio natif avec Alibaba', detail: 'Texte, image et références avec audio natif' },
     },
     es: {
+      'seedance-2-6': { reason: 'Video de varios planos', detail: 'Crea hasta 30 s de video en 4K con un prompt y tus referencias' },
+      'seedance-2-6-flash': { reason: 'Video vertical', detail: 'Prueba dos inicios en 9:16 hasta 1080p' },
       'magi-2': { reason: 'Escenas con diálogo', detail: 'Hasta 30 segundos en 1080p con sonido' },
       'happywan': { reason: 'Escenas más largas', detail: 'Hasta 45 segundos en una sola generación' },
       'kling-v4': { reason: 'Planos y referencias', detail: 'Crea secuencias de 3 a 30 s (720p, 1080p, 4K SDR) o edita un video' },
@@ -199,7 +207,7 @@ function buildTopPickCopy(locale: AppLocale): Record<string, { reason: string; d
       'wan-3-prime': { reason: 'Video con Wan', detail: 'Generación premium Wan 3' },
       'grok-imagine-video-1-5': { reason: 'Video con Grok', detail: 'Texto, imagen inicial y referencias' },
       'flux-3': { reason: 'Video con FLUX', detail: 'Generación estándar y extensión de video' },
-      'seedance-2-5': { reason: 'El modelo principal de Seedance', detail: 'Video cinematográfico de 30 s, imagen y referencias' },
+      'seedance-2-5': { reason: 'Modo Draft y edición', detail: 'Probar una toma en 480p o alargar un video' },
       'seedance-2-0': { reason: 'Mejor audio nativo', detail: 'Audio nativo, lip sync y movimiento realista' },
       'kling-3-pro': { reason: 'Mejor control', detail: 'Secuencias de cine y seguimiento del prompt' },
       'veo-3-1': { reason: 'Video con Google', detail: 'Anuncios, referencias y extensión' },
@@ -290,7 +298,7 @@ function buildDecisionFaqItems(locale: AppLocale): Array<{ question: string; ans
       {
         question: 'Which AI video model should I start with?',
         answer:
-          'Start with Seedance 2.5 for 30-second cinematic, image, and reference workflows. Keep Seedance 2.0 for 4K delivery, Kling 3 Pro for explicit scene controls, and LTX 2.3 Fast for fast drafts.',
+          'Use Seedance 2.5 to test framing in Draft or edit an existing video. Try Seedance 2.0 for a 4K scene, Kling 3 Pro for shot controls or LTX 2.3 Fast for quick variations.',
       },
       {
         question: 'Which models support native audio or lip sync?',
@@ -322,7 +330,7 @@ function buildDecisionFaqItems(locale: AppLocale): Array<{ question: string; ans
       {
         question: 'Par quel modele video IA commencer ?',
         answer:
-          'Commencez avec Seedance 2.5 pour la video cinematographique de 30 secondes, l image et les references. Gardez Seedance 2.0 pour la 4K, Kling 3 Pro pour les controles de scene et LTX 2.3 Fast pour les drafts rapides.',
+          'Essayez Seedance 2.5 pour vérifier un cadrage en mode Draft ou retoucher une vidéo. Seedance 2.0 permet de créer une scène en 4K, Kling 3 Pro de diriger chaque plan et LTX 2.3 Fast de tester des variantes.',
       },
       {
         question: 'Quels modeles supportent l audio natif ou le lip sync ?',
@@ -354,7 +362,7 @@ function buildDecisionFaqItems(locale: AppLocale): Array<{ question: string; ans
       {
         question: 'Con que modelo de video IA deberia empezar?',
         answer:
-          'Empieza con Seedance 2.5 para video cinematografico de 30 segundos, imagenes y referencias. Mantén Seedance 2.0 para 4K, Kling 3 Pro para controles de escena y LTX 2.3 Fast para borradores rapidos.',
+          'Usa Seedance 2.5 para probar el encuadre en modo Draft o editar un video. Prueba Seedance 2.0 para escenas en 4K, Kling 3 Pro para dirigir cada toma o LTX 2.3 Fast para crear variantes rápidas.',
       },
       {
         question: 'Que modelos soportan audio nativo o lip sync?',
@@ -425,7 +433,10 @@ export function buildModelsCatalogHeroData({ activeLocale, cards }: {
 }): Pick<ModelsCatalogDecisionData, 'badges' | 'topPicks' | 'useCases'> {
   const byId = cardMap(cards);
   const topPickCopy: ReturnType<typeof buildTopPickCopy> = { ...buildTopPickCopy(activeLocale), ...(isCatalogRefresh() ? catalogSelection(activeLocale).picks : {}) };
-  const shortlist = isCatalogRefresh() ? Array.from(new Set([...featuredModels, ...TOP_PICK_IDS])) : TOP_PICK_IDS;
+  // Keep the 2.5 reference workflow visible next to the new action and vertical examples.
+  const launching = byId.has('seedance-2-6') || byId.has('seedance-2-6-flash');
+  const spotlight = isCatalogRefresh() ? featuredModels : launching ? launchPicks : [];
+  const shortlist = Array.from(new Set([...spotlight, ...TOP_PICK_IDS]));
   const topPickIcons = [Sparkles, Trophy, Camera, Film, Sparkles, Mic2, SlidersHorizontal, Bolt, Gauge] as const;
   return {
     badges: buildBadges(activeLocale),

@@ -1,4 +1,4 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25Or26EngineId } from '@/lib/seedance-model-variants';
 import { isHappyWanEngineId } from '@/lib/happywan';
 import type { EngineCaps, Mode, PreflightResponse } from '@/types/engines';
 import { listActiveVideoInputFields } from '@/lib/video-input-schema';
@@ -71,7 +71,7 @@ export function getWorkspaceVideoDurationGuidance({ engine, mode, inputAssets, o
       if (typeof limit === 'number' && limit > 0 && asset.durationSec > limit) {
         return message('single', asset.durationSec, limit);
       }
-      const key = isHappyWanEngineId(engine.id) || (isSeedance25EngineId(engine.id) && mode === 'extend')
+      const key = isHappyWanEngineId(engine.id) || (isSeedance25Or26EngineId(engine.id) && mode === 'extend')
         ? String(durations.size) : asset.url ?? asset.id;
       durations.set(key, asset.durationSec);
     }

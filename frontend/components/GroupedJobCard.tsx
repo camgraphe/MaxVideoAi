@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { EngineIcon } from '@/components/ui/EngineIcon';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { CURRENCY_LOCALE } from '@/lib/intl';
+import { recordedEditTiming } from '@/lib/seedance-edit-timing';
 import { GalleryActionButton } from './library/GalleryActionButton.client';
 import { GalleryVideoContinuationActions } from './library/GalleryVideoContinuationActions.client';
 import { GroupedJobCardMenu } from './GroupedJobCardMenu';
@@ -157,7 +158,9 @@ export function GroupedJobCard({
     onOpen?.(group);
   };
 
-  const durationLabel = typeof hero.durationSec === 'number' ? `${hero.durationSec}s` : null;
+  const edit = recordedEditTiming(hero.engineId ?? hero.job?.engineId, hero.job?.settingsSnapshot, hero.durationSec);
+  const durationLabel = edit && Math.round(edit.durationSec) !== hero.durationSec
+    ? `≈${Math.round(edit.durationSec)}s` : typeof hero.durationSec === 'number' ? `${hero.durationSec}s` : null;
   const detailLabel = metaLabel !== undefined ? metaLabel : durationLabel;
   const heroHasAudio = Boolean(group.hero.job?.hasAudio);
 

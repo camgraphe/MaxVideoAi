@@ -14,17 +14,18 @@ const modelPaths = modelRoster
   .map(({ modelSlug }) => `/models/${modelSlug}`);
 const dynamicPaths = new Set([...modelPaths, ...comparisonPaths]);
 
-test('P1 and subsequent candidates add 42 English routes while retaining the historical inventory', () => {
-  assert.equal(modelPaths.length - fixture.publishedModelCount, 19);
+test('P1 and subsequent candidates add the selected launch routes while retaining the historical inventory', () => {
+  const releases = ['seedance-2-6','seedance-2-6-flash'].filter(slug => modelPaths.includes('/models/' + slug)).length;
+  assert.equal(modelPaths.length - fixture.publishedModelCount, 19 + releases);
   assert.equal(comparisonPaths.length - fixture.publishedComparisonCount, 23);
-  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 42);
+  assert.equal(dynamicPaths.size - fixture.dynamicEnglishCanonicalCount, 42 + releases);
 
   const localizedLocCount = modelPaths.length * 3 + getHubComparisonSlugsForSitemap().reduce(
     (total, slug) => total + getIndexableComparisonLocales(slug).length,
     0,
   );
   // MAGI-2 adds one model page and two comparison pages in all three locales.
-  assert.equal(localizedLocCount - fixture.localizedLocCount, 38 - 82 + 3 + 6 + 15 + 3 + 6 + 21 + 3 + 15 + 3 + 9);
+  assert.equal(localizedLocCount - fixture.localizedLocCount, 38 - 82 + 3 + 6 + 15 + 3 + 6 + 21 + 3 + 15 + 3 + 9 + releases * 3);
   const v4 = modelRoster.find(model => model.modelSlug === 'kling-v4');
   assert.ok(v4);
   assert.deepEqual(v4.surfaces.modelPage, { indexable: true, includeInSitemap: true });

@@ -9,6 +9,7 @@ import { signedBytePlusContractCost } from './byteplus-account-contract';
 import { estimateBytePlusBillableTokens } from './byteplus-accounting';
 import { isSeedance25LasInputPricing, isSeedance25EditInputPricing, quoteSeedance25LasListCost } from './byteplus-las-tariff';
 import { normalizeSeedancePricingContext } from '@/lib/seedance-option-pricing';
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 
 type NormalUsage = {
   engineId: string;
@@ -22,7 +23,8 @@ type NormalUsage = {
   inputImages?: number;
 };
 const VIDEO_PROFILES = { 'seedance-2-0': 'standard', 'seedance-2-0-fast': 'fast',
-  'seedance-2-0-mini': 'mini', 'seedance-2-5': 'seedance25', 'seedance-2-5-flash': 'seedance25Flash' } as const;
+  'seedance-2-0-mini': 'mini', 'seedance-2-5': 'seedance25', 'seedance-2-5-flash': 'seedance25Flash',
+  'seedance-2-6': 'seedance26', 'seedance-2-6-flash': 'seedance26Flash' } as const;
 
 /** The same dated normal-task LIST estimate serves admin comparison and manual settlement. */
 export function bytePlusNormalListCost(usage: NormalUsage) {
@@ -51,6 +53,7 @@ export function bytePlusNormalListCost(usage: NormalUsage) {
 export function normalBytePlusSupplierCost(context: PricingContext, at: string) {
   context = normalizeSeedancePricingContext(context);
   const { engine, resolution, mode } = context;
+  if (isSeedance26EngineId(engine.id) && (context.workflowStep || (mode && !engine.modes.includes(mode)))) return null;
   const declared = engine.providerMeta?.provider;
   const image = seedreamListModelForEngine(engine.id) !== null;
   if (image ? declared !== 'byteplus_modelark' : !resolveBytePlusSeedanceRouteProfile(engine.id, declared)) return null;

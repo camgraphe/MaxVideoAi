@@ -142,6 +142,10 @@ does not recreate provider capabilities, endpoints, prices, or public URLs.
 
 The Next.js redirect projection sends both the retired canonical slug and all of its historical public aliases directly to the replacement's canonical localized slug in English, French, and Spanish. The middleware applies the same flattened destination to wrong-English localized compatibility paths such as `/fr/models/*` and `/es/models/*`, including dotted historical aliases, while preserving the query string. Every generated rule is an explicit HTTP 301 and is one hop. Use a registry tombstone with `destination: "models-index"` only when the final destination is the localized catalogue. A tombstone is for a retired model-shaped URL, not a general redirect.
 
+## Seedance 2.6 release sequence
+
+[The local launch guide](../model-launch/seedance-2-6/README.md) covers the standard-only and combined registry projections, offline checks, and authenticated Camgraph handoff. The local authoring command writes only the two publication policies and rebuilds generated projections. Provider enablement, real media review, curation and deployment are separate actions.
+
 ## Change publication
 
 Change only the registry `publication` object. Do not add surface overrides to engine modules, family configs, pricing code, sitemap code, middleware, or route files. Regenerate projections and run `pnpm model:registry:check` so content and cross-surface invariants are validated.

@@ -1,4 +1,4 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25EngineId, isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { requireBytePlusSeedanceProfile } from '@/server/video-providers/byteplus-modelark';
 import type { Mode } from '@/types/engines';
 import { getBytePlusSeedanceModeResolutions } from '@/lib/byteplus-mode-capabilities';
@@ -33,6 +33,16 @@ export function normalizeBytePlusOptions(params: {
     }
   | RequestOptionsFailure {
   const profile = requireBytePlusSeedanceProfile(params.engineId);
+  if (isSeedance26EngineId(profile.engineId) && (params.workflowStep || (params.mode && !profile.supportedModes.includes(params.mode)))) {
+    return { ok: false, status: 400, body: { ok: false, error: 'BYTEPLUS_MODE_UNSUPPORTED',
+      message: params.workflowStep
+        ? 'Draft and final workflows are unavailable for Seedance 2.6.'
+        : 'Choose a supported Seedance 2.6 mode to create, animate, use references, edit or extend a video.' } };
+  }
+  if (isSeedance26EngineId(profile.engineId) && (params.requestedResolution === 'auto' || params.aspectRatio === 'auto')) {
+    return { ok: false, status: 400, body: { ok: false, error: 'BYTEPLUS_SEEDANCE_26_OPTIONS_UNSUPPORTED',
+      message: 'Select an explicit resolution and aspect ratio for Seedance 2.6.' } };
+  }
   const automaticBounds = seedanceAutomaticDurationBounds(params.engineId);
   if (params.durationOption === 'auto' && !automaticBounds) {
     return { ok: false, status: 400, body: { ok: false, error: 'BYTEPLUS_DURATION_UNSUPPORTED',

@@ -58,7 +58,7 @@ export function ModelCinematicCapabilities({ copy, ui, standalone = false }: { c
           {item.demonstration.textExampleLabel ? <a className="cinema-source-link cinema-mode-demo-text-proof" href="#top">{item.demonstration.textExampleLabel}<CinematicArrow /></a> : null}
           <p className="cinema-capability-limit">{item.note}</p>
           {ui ? <ModelCinematicVideoPrompt title={item.demonstration.resultLabel} prompt={item.demonstration.prompt}
-            note={item.demonstration.caption} imageDetailsLabel={ui.prompt} ui={ui} triggerLabel={ui.prompt} /> : null}
+            note={item.demonstration.caption} creation={item.demonstration.creation} imageDetailsLabel={ui.prompt} ui={ui} triggerLabel={ui.prompt} /> : null}
         </> : null}
       </div>
       {item.demonstration ? selected === item.id && ui ? <ModelCinematicCapabilityDemo mode={item.id} demo={item.demonstration} ui={ui} locale={copy.locale} /> : null

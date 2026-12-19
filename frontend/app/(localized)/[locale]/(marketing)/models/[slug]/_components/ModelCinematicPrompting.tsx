@@ -32,7 +32,8 @@ export function ModelCinematicPrompting({ viewModel: vm, presentation }: { viewM
         unoptimizedPoster={isCinematicPreviewMediaUrl(item.video.poster)} hasAudio={item.video.audio} />
     </div> : null}
     {showPromptLibrary ? <p className="cinema-prompt-recipe-mode">{item.label}</p> : null}
-    <ModelCinematicVideoPrompt title={item.title} triggerLabel={item.title} prompt={item.copy} promptLanguage={item.language}
+    <ModelCinematicVideoPrompt title={item.title} triggerLabel={item.triggerLabel ?? item.title} triggerAriaLabel={item.triggerLabel}
+      prompt={item.copy} promptLanguage={item.language}
       note={[item.description, vm.tabs.notesById[item.id]].filter(Boolean).join(' ')} imageDetailsLabel={ui.sourcePrompt}
       ui={item.matchPublicExample || item.video ? ui : { ...ui, videoPrompt: ui.promptTemplate, copyVideo: vm.ui.copyTemplate }}
       creation={cinematicRecipeLinks(item.exampleLinks?.usePromptHref, presentation.locale)} />

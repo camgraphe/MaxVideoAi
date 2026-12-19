@@ -1,6 +1,8 @@
 import type { ExampleGalleryVideo } from '@/components/examples/examples-gallery-types';
 import { z } from 'zod';
 import records from '@/config/model-cinematic-happywan-demos.json';
+import { findReviewedFilm } from '@/server/seedance-26/reviewed-films';
+import { isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import { MAGI_2_ID } from '@/lib/magi-2';
 import { getHappyWanEditorialPreviewKey, isCinematicPreviewMediaUrl } from './model-page-cinematic-editorial-review';
 import { getMagi2CapabilityDemo } from './model-page-magi-2-films';
@@ -38,6 +40,10 @@ for (const demos of Object.values(data.models)) {
 }
 
 export function getCapabilityDemoMedia(modelSlug: string, capabilityId: string, publicGallery: readonly ExampleGalleryVideo[] = []) {
+  if (isSeedance26EngineId(modelSlug)) {
+    const found = findReviewedFilm(modelSlug, capabilityId, publicGallery);
+    return found ? { ...found.demo, jobId: found.film.jobId } : null;
+  }
   if (modelSlug === MAGI_2_ID) return getMagi2CapabilityDemo(capabilityId, publicGallery);
   const demo = data.models[modelSlug]?.[capabilityId];
   if (!demo) return undefined;

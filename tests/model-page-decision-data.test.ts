@@ -103,7 +103,7 @@ test('Seedance 2.0 decision data returns localized hero, links, features, cards,
   assert.equal(en.features.length, 6);
   assert.deepEqual(
     en.decisionCards.map((card) => card.title),
-    ['Discover the latest Seedance 2.5', 'Seedance 2.0 or Fast?', 'Upgrading from Seedance 1.5?', 'Need prompt examples?']
+    ['Try Seedance 2.5 Draft', 'Seedance 2.0 or Fast?', 'Upgrading from Seedance 1.5?', 'Need prompt examples?']
   );
   assert.deepEqual(
     en.referenceWorkflows.map((workflow) => workflow.title),

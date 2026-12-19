@@ -2,7 +2,8 @@ import type { AppLocale } from '@/i18n/locales';
 
 // Editorial starting points, not a ranking. The catalog still filters against
 // eligible cards and published pair pages before emitting any destinations.
-export const featuredModels = ['magi-2', 'seedance-2-5', 'happywan', 'wan-3', 'kling-v4'] as const;
+export const launchPicks = ['seedance-2-6', 'magi-2', 'seedance-2-5', 'happywan', 'seedance-2-6-flash'] as const;
+export const featuredModels = [...launchPicks, 'wan-3', 'kling-v4'] as const;
 export const featuredMatches = [
   ['MAGI-2 vs Seedance 2.5', 'magi-2', 'seedance-2-5'],
   ['HappyWan vs MAGI-2', 'happywan', 'magi-2'],

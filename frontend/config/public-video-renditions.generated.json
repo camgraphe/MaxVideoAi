@@ -135,6 +135,61 @@
       "assetId": "sunny-side-up-home",
       "desktop": "https://media.maxvideoai.com/marketing/video-renditions/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286/public-demo-v1/desktop/0db7974600f668aba1adc67a6941f607e667e9e63158ce18a40463fba9370aba.mp4",
       "mobile": "https://media.maxvideoai.com/marketing/video-renditions/de722adecfd2ff153b08c4b50d0d6e5cb877e6261192aad80cd11084e7724286/public-reel-v1/mobile/3ceb68cf86fa79fb9352fa362ba89eb64dee3a2f22466a6aa12f8bbe4a8b41e3.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/d5e2f36d-a100-4c8c-a41c-7b338a094d0d/c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4.mp4": {
+      "assetId": "seedance-2-6-tous-les-etages",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4/public-demo-v1/desktop/81dc20fac8fe56cc5874aec7f735013d0bb28bd4a85250ebc799e97e22426f3f.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4/public-demo-v1/mobile/425da65670e27f5dc6b417706a66e4311a222ca8582d5a8c54916bd150cc4546.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/e7c4a829-c9f5-48f8-b9a7-3073928b27db/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a.mp4": {
+      "assetId": "seedance-2-6-la-noyee",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a/public-demo-v1/desktop/752b95d5de352035fe515d1c596421685a4e35dd3e6e328932dbc9c23cebf3ca.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a/public-demo-v1/mobile/e29793208d627bdc854f046878dbe9acfca9bf766f133454b102bcb0c79fc5cd.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/e3bcda19-8243-41d5-b58c-7164474a1329/d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5.mp4": {
+      "assetId": "seedance-2-6-photo-de-mariage",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5/public-demo-v1/desktop/c62b7318c9a44c1351d5ce5838e40708e755170e7d716131d8f935f206f84005.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5/public-demo-v1/mobile/45e3a1b7d85699891e5d4a8fbc45e19ac3303aed9bb561c79b0fefb43ac442b0.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/cf372b70-9590-457b-a85c-ae74f4d59fef/6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c.mp4": {
+      "assetId": "seedance-2-6-a-trois",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c/public-demo-v1/desktop/2f60deb927c0f05812ec806935f006ba6a81cddd7b0d247f07fc0971ccd91d1a.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c/public-demo-v1/mobile/671f566b2dcaffc8589cbd3191e07d883f3317ccbd7f496cf9280474626d4fb6.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/aaec81ea-ae68-498f-8eaf-9adfc6ebce5b/7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af.mp4": {
+      "assetId": "seedance-2-6-peloton",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af/public-demo-v1/desktop/6939d37829849f1e29f78592e15b29c4b64eed0a32b124ef8919bc97c8bd7f86.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af/public-demo-v1/mobile/6ad5bdfafd5864e448f8577d4f2df1ba57adab75e5b8cee36490880992829825.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/dc1d5752-5664-4e61-a541-383e300a4c5d/72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67.mp4": {
+      "assetId": "seedance-2-6-hors-delai",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67/public-demo-v1/desktop/78649f95e1509f3e4be8e863d4acdefaeec975492a336524fd2bbcc2a7bedad2.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67/public-demo-v1/mobile/bad6c5889c33122719810885b82ad113cbd89b3d52215778fded5440e3e00631.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/423f6048-9fed-42e6-91f0-643c3322ab05/8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83.mp4": {
+      "assetId": "seedance-2-6-safran",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83/public-demo-v1/desktop/1212abfaae8cdb31ab086a8ca1a06c99adc09ca5b331c657a482ef2f1adffad0.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83/public-demo-v1/mobile/3621747516c4081295da23c89980ccb599a9cb582e1e0c5950c41a59317a6c5b.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/5e7512cd-7d88-46ac-8ee1-24582d73cfff/ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2.mp4": {
+      "assetId": "seedance-2-6-premier-ete",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2/public-demo-v1/desktop/58f468a2115f14112fa71ecf8c0083e88f37669ca40eec68a5d830a6aadb21d0.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2/public-demo-v1/mobile/d51ba6660ebfa3dd6d1931726cd8722e3f5cb7e2d9c1bbb10fc2436e561cc44c.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/1ccd468d-1e0a-43df-b9c6-8d4277aac167/97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae.mp4": {
+      "assetId": "seedance-2-6-contrechamp",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae/public-demo-v1/desktop/6cf4845eae57496e3c0cca6d7a06cf010ad460259fa8112d22a3907aace9dca0.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae/public-demo-v1/mobile/cfba84da8cff56ef920158525efc1a6c7e00aba7a0abe6c506bc1f751900f47d.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/cc57e916-e168-49bd-b79b-86ac588a23c3/b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f.mp4": {
+      "assetId": "seedance-2-6-medaille",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f/public-demo-v1/desktop/6e9436e0c5dca71ec3b9715006557d39dd6cfe4a8c312e5434ca64c8e75eba72.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f/public-demo-v1/mobile/05a4659e9b009117e40fbc9da75594086507856a1c50b9668134a84890440c66.mp4"
+    },
+    "https://media.maxvideoai.com/marketing-media/17b05901-cbdd-48bf-b418-18248645e05d/9ade9a2030b5bc824bd77210dc7bccb4f9b55ffb2fa438ab336e1e5a48978569.mp4": {
+      "assetId": "seedance-2-6-encore",
+      "desktop": "https://media.maxvideoai.com/marketing/video-renditions/9ade9a2030b5bc824bd77210dc7bccb4f9b55ffb2fa438ab336e1e5a48978569/public-demo-v1/desktop/a03574c80afbdcb0f70af75f777a3782fac0edd43b9042fe9cba7491c0b36ddb.mp4",
+      "mobile": "https://media.maxvideoai.com/marketing/video-renditions/9ade9a2030b5bc824bd77210dc7bccb4f9b55ffb2fa438ab336e1e5a48978569/public-demo-v1/mobile/df0ca65fedfdc5c7bfdb5a65077e3a7ee0b908481e46d2fd15c4c3279c5ba6f1.mp4"
     }
   }
 }

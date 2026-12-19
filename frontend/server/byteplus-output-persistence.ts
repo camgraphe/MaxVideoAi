@@ -1,9 +1,10 @@
-import { isSeedance25EngineId } from '@/lib/seedance-model-variants';
+import { isSeedance25EngineId, isSeedance25Or26EngineId, isSeedance26EngineId } from '@/lib/seedance-model-variants';
 import type { LegacyJobMediaRow } from './media-library-records';
 import type { BytePlusPendingJob } from './byteplus-poll-types';
 import { isRecord } from './byteplus-record-utils';
 import type { upsertLegacyJobOutputs } from './media-library';
 import { readGeneratedVideoFacts } from '@/lib/generated-video-media-facts';
+import { readMediaFacts } from '@/lib/media-identity';
 import { readReturnedVideoLastFrame, type ReturnedVideoLastFrame } from '@/lib/generated-video-output-artifacts';
 
 type QueryFn = <T = unknown>(sql: string, params?: unknown[]) => Promise<T[]>;
@@ -11,10 +12,15 @@ const ACTIVE = ['pending', 'queued', 'running', 'processing', 'in_progress', 'pr
 
 export function bytePlusCompletedOutputRow(job: BytePlusPendingJob, videoUrl: string, thumbUrl: string, videoMediaFacts?: unknown): LegacyJobMediaRow {
   const artifacts = getBytePlusLasDurableOutput(job);
+  // Only observations bound to the exact original can populate the library.
+  const verified = readGeneratedVideoFacts(videoMediaFacts ?? artifacts?.videoMediaFacts, videoUrl);
+  const size = readMediaFacts(verified);
   return { job_id: job.job_id, user_id: job.user_id, surface: 'video', video_url: videoUrl,
     ...(artifacts?.lastFrame ? { last_frame: artifacts.lastFrame } : {}),
     ...(artifacts?.playbackVideoUrl ? { playback_video_url: artifacts.playbackVideoUrl } : {}),
-    video_media_facts: readGeneratedVideoFacts(videoMediaFacts ?? getBytePlusLasDurableOutput(job)?.videoMediaFacts, videoUrl),
+    video_media_facts: verified,
+    ...(size?.width && size.height && Number.isSafeInteger(size.width) && Number.isSafeInteger(size.height)
+      ? { video_width: size.width, video_height: size.height } : {}),
     audio_url: null, thumb_url: thumbUrl, preview_frame: thumbUrl, preview_video_url: job.preview_video_url,
     render_ids: null, duration_sec: bytePlusOutputDurationSec(job, videoUrl, videoMediaFacts),
     inherited_output_duration_sec: bytePlusInheritedOutputDurationSec(job), status: 'completed' };
@@ -23,7 +29,7 @@ export function bytePlusCompletedOutputRow(job: BytePlusPendingJob, videoUrl: st
 function bytePlusInheritedOutputDurationSec(job: BytePlusPendingJob) {
   const settings = isRecord(job.settings_snapshot) ? job.settings_snapshot : {};
   const source = isRecord(settings.seedanceEditSource) ? settings.seedanceEditSource : {};
-  return isSeedance25EngineId(job.engine_id) && settings.byteplusTransport === 'modelark' && settings.inputMode === 'v2v'
+  return isSeedance25Or26EngineId(job.engine_id) && settings.byteplusTransport === 'modelark' && settings.inputMode === 'v2v'
     && typeof source.durationSec === 'number' && Number.isFinite(source.durationSec) && source.durationSec >= 4 && source.durationSec <= 30
     ? source.durationSec : undefined;
 }
@@ -55,9 +61,11 @@ export function bytePlusRequestedOutputOptions(job: BytePlusPendingJob) {
   const core = isRecord(settings.core) ? settings.core : {};
   const outputFormat = isSeedance25EngineId(job.engine_id) && extra.output_format === 'mov' ? 'mov' as const : 'mp4' as const;
   const requiresCompatiblePlayback = outputFormat === 'mov'
-    || (job.engine_id === 'seedance-2-5' && core.resolution === '1080p');
+    || (job.engine_id === 'seedance-2-5' && core.resolution === '1080p')
+    || (isSeedance26EngineId(job.engine_id) && (core.resolution === '1080p' || core.resolution === '4k'));
   return { outputFormat,
     requiresCompatiblePlayback,
+    limitUhdPlayback: job.engine_id === 'seedance-2-6' && core.resolution === '4k',
     returnLastFrame: /^seedance-/.test(job.engine_id) && extra.return_last_frame === true };
 }
 
@@ -66,8 +74,8 @@ export function requiresBytePlusDurableEditOutput(job: BytePlusPendingJob) {
   const settings = isRecord(job.settings_snapshot) ? job.settings_snapshot : {};
   const options = bytePlusRequestedOutputOptions(job);
   if (options.requiresCompatiblePlayback || options.returnLastFrame) return true;
-  return isSeedance25EngineId(job.engine_id) && (settings.byteplusTransport === 'las'
-    || (settings.byteplusTransport === 'modelark' && settings.inputMode === 'v2v'));
+  return (isSeedance25EngineId(job.engine_id) && settings.byteplusTransport === 'las')
+    || (isSeedance25Or26EngineId(job.engine_id) && settings.byteplusTransport === 'modelark' && settings.inputMode === 'v2v');
 }
 
 /** Durable bytes and projections must exist before an Edit job becomes terminal. */

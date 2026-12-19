@@ -1,3 +1,4 @@
+import { seedance26PresetInputs, seedance26PricingIds } from './helpers/seedance-26-launch-presets';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -58,7 +59,7 @@ const happyWanPresetInputs: PublicModelQuoteInput[] = ['happywan', 'happywan-pri
 const magiPresetInputs: PublicModelQuoteInput[] = ([[10, false], [8, false], [10, true]] as const)
   .map(([durationSec, audio]) => ({ modelId: 'magi-2', mode: 't2v', durationSec, resolution: '1080p', audio }));
 // Every new launch preset adds one attempt and its own tariff transaction.
-const launchPresetCount = nano3Inputs.length + klingLaunchInputs.length + happyWanPresetInputs.length + magiPresetInputs.length;
+const launchPresetCount = nano3Inputs.length + klingLaunchInputs.length + happyWanPresetInputs.length + magiPresetInputs.length + seedance26PresetInputs.length;
 const modelQuoteAttempts = 153 + launchPresetCount;
 // The two existing H3 base presets now reach their zero-extra-reference tariff.
 const h3BaseResolutions = ['768P', '4K'];
@@ -120,6 +121,7 @@ test('default Pricing shares one successful policy read while preserving every i
       const nano3QuoteInputs: PublicModelQuoteInput[] = [];
       const launchInputs: PublicModelQuoteInput[] = [];
       const klingInputs: PublicModelQuoteInput[] = [];
+      const seedance26Inputs: PublicModelQuoteInput[] = [];
       const magiInputs: PublicModelQuoteInput[] = [];
       const happyWanInputs: PublicModelQuoteInput[] = [];
       const h3Inputs: PublicModelQuoteInput[] = [];
@@ -127,6 +129,7 @@ test('default Pricing shares one successful policy read while preserving every i
         attempts++;
         if (input.modelId === 'minimax-h3') h3Inputs.push(input);
         if (input.modelId === 'flux-3-max') maxInputs.push(input);
+        if (seedance26PricingIds.includes(input.modelId)) seedance26Inputs.push(input);
         if (input.modelId === 'magi-2') magiInputs.push(input);
         if (input.modelId === 'happywan' || input.modelId === 'happywan-prime') happyWanInputs.push(input);
         if (input.modelId === 'nano-banana-2-1') nativeInputs.push(input);
@@ -147,6 +150,11 @@ test('default Pricing shares one successful policy read while preserving every i
         'engineId=nano-banana-3|mode=t2i|resolution=4K|durationSec=1',
       ]);
       assert.deepEqual(klingInputs, klingLaunchInputs);
+      assert.deepEqual(seedance26Inputs, seedance26PresetInputs);
+      assert.deepEqual(seedance26Inputs.map(input => resolvePublicModelScenario(input)?.selector), seedance26PresetInputs.map(input => ({
+        engineId: input.modelId, mode: 't2v', resolution: input.resolution, durationSec: String(input.durationSec),
+        aspectRatio: '16:9', billingInputType: 'no_video_input',
+      })));
       assert.deepEqual(magiInputs, magiPresetInputs);
       assert.deepEqual(magiInputs.map(input => resolvePublicModelScenario(input)?.selector), magiPresetInputs.map(input => ({
         engineId: input.modelId, mode: 't2v', resolution: input.resolution, durationSec: String(input.durationSec),

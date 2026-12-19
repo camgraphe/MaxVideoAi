@@ -6,8 +6,9 @@ import { mapLegacyJobRowToOutputs, type LegacyJobMediaRow } from '../frontend/se
 import { createPaidGenerationTestSchema, startDisposablePostgres } from './helpers/disposable-postgres';
 import { claimGenerationPoll } from '../frontend/server/generation-poll-state';
 
-for (const engineId of ['seedance-2-5', 'seedance-2-5-flash']) {
-test(`${engineId} MOV checkpoints recover partial copies and projections without another debit or completed original loss`,
+for (const engineId of ['seedance-2-5', 'seedance-2-5-flash', 'seedance-2-6']) {
+const format = engineId === 'seedance-2-6' ? 'mp4' : 'mov';
+test(`${engineId} ${format} checkpoints recover partial copies and projections without another debit or completed original loss`,
   { timeout: 90_000, concurrency: false }, async () => {
     const db = await startDisposablePostgres('byteplus-output-recovery');
     const query = async <T,>(sql: string, params?: unknown[]): Promise<T[]> => (await db.pool.query(sql, params)).rows;
@@ -15,7 +16,7 @@ test(`${engineId} MOV checkpoints recover partial copies and projections without
     const legacyLastFrame = engineId === 'seedance-2-5';
     let frameUnavailable = legacyLastFrame, projectionUnavailable = true;
     let projected: LegacyJobMediaRow | null = null;
-    const original = 'https://media.maxvideoai.com/renders/owner/original.mov';
+    const original = 'https://media.maxvideoai.com/renders/owner/original.' + format;
     const frame = { url: 'https://media.maxvideoai.com/renders/owner/last.jpg', mimeType: 'image/jpeg',
       sha256: 'a'.repeat(64), sizeBytes: 123, width: 64, height: 48 };
     try {
@@ -26,8 +27,8 @@ test(`${engineId} MOV checkpoints recover partial copies and projections without
         duration_sec,aspect_ratio,payment_status,final_price_cents,currency,settings_snapshot,updated_at)
         VALUES ('mov-frame','owner',$2,$2,'byteplus_modelark','cgt-owned','running',4,
         '16:9','paid_wallet',71,'USD',$1,now()-interval '1 minute')`, [{ byteplusTransport: 'modelark', inputMode: 't2v',
-        core: { resolution: '720p', aspectRatio: '16:9' }, advanced: { extraInputValues: {
-          output_format: 'mov', ...(legacyLastFrame ? { return_last_frame: true } : {}),
+        core: { resolution: format === 'mp4' ? '1080p' : '720p', aspectRatio: '16:9' }, advanced: { extraInputValues: {
+          output_format: format, ...(legacyLastFrame ? { return_last_frame: true } : {}),
         } } }, engineId]);
       await db.pool.query("INSERT INTO app_receipts(user_id,type,amount_cents,currency,job_id) VALUES ('owner','charge',71,'USD','mov-frame')");
       const poll = async () => {
@@ -37,10 +38,14 @@ test(`${engineId} MOV checkpoints recover partial copies and projections without
           queryFn: query,
           getBytePlusModelArkClientFn: () => ({ retrieveTask: async () => { lookups++;
             return { providerJobId: 'cgt-owned', status: 'completed', rawStatus: 'succeeded',
-              videoUrl: 'https://supplier.test/source.mov', lastFrameUrl: legacyLastFrame ? 'https://supplier.test/last.jpg' : null,
-              outputFormat: 'mov', message: null, usage: { totalTokens: 100000 }, raw: {} }; } }) as never,
-          copyBytePlusVideoOriginalFn: async (input: { outputFormat: string }) => {
-            assert.equal(input.outputFormat, 'mov'); originals++; return original;
+              videoUrl: 'https://supplier.test/source.' + format, lastFrameUrl: legacyLastFrame ? 'https://supplier.test/last.jpg' : null,
+              outputFormat: format, message: null, usage: { totalTokens: 100000 }, raw: {} }; } }) as never,
+          copyBytePlusVideoOriginalFn: async input => {
+            assert.equal(input.outputFormat, format);
+            if (format === 'mp4') input.onVideoMediaFacts?.({ source:'probe', version:1, probe:'ffprobe',
+              original:{ url:original, sha256:'c'.repeat(64), sizeBytes:290000 }, durationSec:4.08,
+              videoDurationSec:4.04, audioDurationSec:4.08, hasAudio:true, containerDurationSec:4.08 }, { width:1920,height:1080 });
+            originals++; return original;
           },
           ensureBytePlusCompatiblePlaybackFn: async () => { playbacks++; return 'https://media.maxvideoai.com/renders/owner/playback.mp4'; },
           copyBytePlusLastFrameFn: async () => { frames++; if (frameUnavailable) throw new Error('frame unavailable'); return frame; },
@@ -72,6 +77,11 @@ test(`${engineId} MOV checkpoints recover partial copies and projections without
       const outputs = mapLegacyJobRowToOutputs(projected!);
       assert.equal(outputs.find(output => output.kind === 'image')?.metadata.role, legacyLastFrame ? 'last_frame' : undefined);
       assert.equal(outputs.find(output => output.kind === 'video')?.metadata.playbackVideoUrl, 'https://media.maxvideoai.com/renders/owner/playback.mp4');
+      if (format === 'mp4') {
+        const video = outputs.find(output => output.kind === 'video')!;
+        assert.deepEqual([video.width, video.height, video.durationSec], [1920,1080,4.08]);
+        assert.equal((video.metadata.mediaFacts as {original:{url:string}}).original.url, original);
+      }
       assert.ok(projections >= 2);
       assert.deepEqual((await query("SELECT type,amount_cents FROM app_receipts WHERE job_id='mov-frame'")), [{ type: 'charge', amount_cents: 71 }]);
     } finally { await db.cleanup(); }

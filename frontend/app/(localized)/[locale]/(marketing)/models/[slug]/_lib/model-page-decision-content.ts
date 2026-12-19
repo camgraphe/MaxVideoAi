@@ -47,7 +47,7 @@ const decisionSchema = z.object({
 
 export type ModelDecisionContent = z.infer<typeof decisionSchema>;
 
-const SHARED_HREFS = [/^#(?:prompting|specs)$/, /^\/app(?:\/image)?\?engine=[A-Za-z0-9_-]+$/];
+const SHARED_HREFS = [/^#(?:prompting|specs|capabilities|capability-modify)$/, /^\/app(?:\/image)?\?engine=[A-Za-z0-9_-]+$/];
 const CHARACTER_STUDIO: Record<AppLocale, string> = {
   en: '/tools/character-builder',
   fr: '/fr/outils/character-builder',

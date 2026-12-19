@@ -4,7 +4,8 @@ import {join} from 'node:path';
 import test from 'node:test';
 import {chromium} from '@playwright/test';
 import {cinemaHeader} from '../frontend/config/cinema-navigation';
-import {MARKETING_NAV_DROPDOWNS,MARKETING_SITE_NAV_LINKS} from '../frontend/config/navigation';
+import {MARKETING_NAV_DROPDOWNS,MARKETING_SITE_NAV_LINKS,type MarketingNavDropdown} from '../frontend/config/navigation';
+import {marketingHeaderNavigation} from '../frontend/config/public-marketing-navigation';
 import {createMarketingNavigationBrowserFixture} from './helpers/marketing-navigation-browser-fixture';
 
 test('closed desktop panels keep their complete SSR link roster and render decorations on opening', async () => {
@@ -12,8 +13,17 @@ test('closed desktop panels keep their complete SSR link roster and render decor
   const translate=(key:string,fallback:string)=>key.split('.').reduce((value,part)=>value?.[part],dictionary)??fallback;
   const href=(value:any)=>typeof value==='string'?value:Object.entries(value.params??{}).reduce((path,[key,param])=>path.replace(`[${key}]`,String(param)),value.pathname);
   const expected=MARKETING_SITE_NAV_LINKS.flatMap(item=>{
-    const dropdown=MARKETING_NAV_DROPDOWNS[item.key];
-    if(!dropdown)return [];
+    const source=MARKETING_NAV_DROPDOWNS[item.key];
+    if(!source)return [];
+    const dropdown=marketingHeaderNavigation.dropdowns[item.key];
+    assert.ok(dropdown);
+    // Launches can move a model between the two columns and the additional section.
+    // Keep an independent check of every authored destination, including duplicates.
+    const destinations=(menu:MarketingNavDropdown)=>[
+      href(menu.allHref), ...menu.items.map(entry=>href(entry.href)),
+      ...(menu.sections??[]).flatMap(section=>section.items.map(entry=>href(entry.href))),
+    ].sort();
+    assert.deepEqual(destinations(dropdown),destinations(source),item.key+' must preserve the full directory');
     return [{id:`marketing-${item.key}-dropdown`,links:[
       ...(!dropdown.allLinkInItems ? [{href:href(dropdown.allHref),label:translate(dropdown.allLabelKey,dropdown.allLabelFallback),badge:null,description:null}] : []),
       ...dropdown.items.map(entry=>({href:href(entry.href),label:translate(`nav.dropdown.${item.key}.items.${entry.key}`,entry.label),badge:entry.badge?translate(`nav.badges.${entry.badge}`,entry.badge):null,description:entry.description?translate(`nav.dropdown.${item.key}.descriptions.${entry.key}`,entry.description):null})),

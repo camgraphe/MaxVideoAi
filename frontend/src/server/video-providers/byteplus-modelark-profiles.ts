@@ -1,3 +1,4 @@
+import { SEEDANCE_26_MODES } from '@/lib/seedance-model-variants';
 import type { AspectRatio, Mode, Resolution } from '@/types/engines';
 import {
   BYTEPLUS_SEEDANCE_ASPECT_RATIOS,
@@ -20,6 +21,10 @@ import {
   PUBLIC_SEEDANCE_MINI_ENGINE_ID,
   SEEDANCE_2_5_ENGINE_ID,
   SEEDANCE_2_5_FLASH_ENGINE_ID,
+  SEEDANCE_2_6_ENGINE_ID,
+  SEEDANCE_2_6_FLASH_ENGINE_ID,
+  BYTEPLUS_SEEDANCE_2_6_DEFAULT_MODEL_ID,
+  BYTEPLUS_SEEDANCE_2_6_FLASH_DEFAULT_MODEL_ID,
   BYTEPLUS_SEEDANCE_2_5_FLASH_RESOLUTIONS,
   SEEDANCE_1_5_ENGINE_ID,
 } from './byteplus-modelark-constants';
@@ -31,9 +36,12 @@ export type BytePlusSeedanceModelConfigKey =
   | 'seedanceFastModelId'
   | 'seedanceMiniModelId'
   | 'seedance25ModelId'
-  | 'seedance25FlashModelId';
+  | 'seedance25FlashModelId'
+  | 'seedance26ModelId'
+  | 'seedance26FlashModelId';
 
-export type BytePlusSeedancePricingProfileKey = 'seedance15' | 'standard' | 'fast' | 'mini' | 'seedance25' | 'seedance25Flash';
+export type BytePlusSeedancePricingProfileKey = 'seedance15' | 'standard' | 'fast' | 'mini'
+  | 'seedance25' | 'seedance25Flash' | 'seedance26' | 'seedance26Flash';
 
 export type BytePlusSeedanceProviderOverrideKey =
   | 'SEEDANCE_1_5_PROVIDER'
@@ -41,9 +49,13 @@ export type BytePlusSeedanceProviderOverrideKey =
   | 'SEEDANCE_FAST_PROVIDER'
   | 'SEEDANCE_2_5_FLASH_PROVIDER'
   | 'SEEDANCE_2_5_PROVIDER'
+  | 'SEEDANCE_2_6_PROVIDER'
+  | 'SEEDANCE_2_6_FLASH_PROVIDER'
   | null;
 
-export type BytePlusSeedanceEnabledKey = 'SEEDANCE_1_5_BYTEPLUS_ENABLED' | 'SEEDANCE_2_5_BYTEPLUS_ENABLED' | 'SEEDANCE_2_5_FLASH_BYTEPLUS_ENABLED' | null;
+export type BytePlusSeedanceEnabledKey = 'SEEDANCE_1_5_BYTEPLUS_ENABLED'
+  | 'SEEDANCE_2_5_BYTEPLUS_ENABLED' | 'SEEDANCE_2_5_FLASH_BYTEPLUS_ENABLED'
+  | 'SEEDANCE_2_6_BYTEPLUS_ENABLED' | 'SEEDANCE_2_6_FLASH_BYTEPLUS_ENABLED' | null;
 
 export type BytePlusSeedanceAdminOnlyKey =
   | 'SEEDANCE_1_5_BYTEPLUS_ADMIN_ONLY'
@@ -51,7 +63,9 @@ export type BytePlusSeedanceAdminOnlyKey =
   | 'SEEDANCE_FAST_BYTEPLUS_ADMIN_ONLY'
   | 'SEEDANCE_MINI_BYTEPLUS_ADMIN_ONLY'
   | 'SEEDANCE_2_5_BYTEPLUS_ADMIN_ONLY'
-  | 'SEEDANCE_2_5_FLASH_BYTEPLUS_ADMIN_ONLY';
+  | 'SEEDANCE_2_5_FLASH_BYTEPLUS_ADMIN_ONLY'
+  | 'SEEDANCE_2_6_BYTEPLUS_ADMIN_ONLY'
+  | 'SEEDANCE_2_6_FLASH_BYTEPLUS_ADMIN_ONLY';
 
 export type BytePlusSeedanceAllowedModesKey =
   | 'SEEDANCE_1_5_BYTEPLUS_MODES'
@@ -59,7 +73,9 @@ export type BytePlusSeedanceAllowedModesKey =
   | 'SEEDANCE_FAST_BYTEPLUS_MODES'
   | 'SEEDANCE_MINI_BYTEPLUS_MODES'
   | 'SEEDANCE_2_5_BYTEPLUS_MODES'
-  | 'SEEDANCE_2_5_FLASH_BYTEPLUS_MODES';
+  | 'SEEDANCE_2_5_FLASH_BYTEPLUS_MODES'
+  | 'SEEDANCE_2_6_BYTEPLUS_MODES'
+  | 'SEEDANCE_2_6_FLASH_BYTEPLUS_MODES';
 
 export type BytePlusSeedanceProfile = Readonly<{
   engineId: string;
@@ -95,7 +111,48 @@ const shared = {
   generatedAudio: true,
 } as const;
 
+// Both 261215 catalog entries advertise multimodal, editing and extension.
+const seedance26 = {
+  supportedModes: SEEDANCE_26_MODES,
+  durationOptions: Array.from({ length: 27 }, (_, index) => index + 4),
+  aspectRatios: ['16:9', '9:16'],
+  defaultDurationSec: 4,
+  defaultResolution: '720p',
+  defaultAspectRatio: '16:9',
+  motionControls: false,
+  framesPerSecond: 24,
+  generatedAudio: true,
+} as const;
+
 const BYTEPLUS_SEEDANCE_PROFILES: Readonly<Record<string, BytePlusSeedanceProfile>> = {
+  [SEEDANCE_2_6_ENGINE_ID]: {
+    ...seedance26,
+    engineId: SEEDANCE_2_6_ENGINE_ID,
+    modelConfigKey: 'seedance26ModelId',
+    pricingProfileKey: 'seedance26',
+    resolutions: ['720p', '1080p', '4k'],
+    routing: {
+      enabledKey: 'SEEDANCE_2_6_BYTEPLUS_ENABLED',
+      providerOverrideKey: 'SEEDANCE_2_6_PROVIDER',
+      adminOnlyKey: 'SEEDANCE_2_6_BYTEPLUS_ADMIN_ONLY',
+      allowedModesKey: 'SEEDANCE_2_6_BYTEPLUS_MODES',
+      alwaysDirect: true,
+    },
+  },
+  [SEEDANCE_2_6_FLASH_ENGINE_ID]: {
+    ...seedance26,
+    engineId: SEEDANCE_2_6_FLASH_ENGINE_ID,
+    modelConfigKey: 'seedance26FlashModelId',
+    pricingProfileKey: 'seedance26Flash',
+    resolutions: ['720p', '1080p'],
+    routing: {
+      enabledKey: 'SEEDANCE_2_6_FLASH_BYTEPLUS_ENABLED',
+      providerOverrideKey: 'SEEDANCE_2_6_FLASH_PROVIDER',
+      adminOnlyKey: 'SEEDANCE_2_6_FLASH_BYTEPLUS_ADMIN_ONLY',
+      allowedModesKey: 'SEEDANCE_2_6_FLASH_BYTEPLUS_MODES',
+      alwaysDirect: true,
+    },
+  },
   [SEEDANCE_1_5_ENGINE_ID]: {
     engineId: SEEDANCE_1_5_ENGINE_ID,
     modelConfigKey: 'seedance15ModelId',
@@ -223,6 +280,14 @@ const BYTEPLUS_SEEDANCE_PROFILES: Readonly<Record<string, BytePlusSeedanceProfil
     },
   },
 };
+
+export function getSeedance26ProfileForModel(modelId: string): BytePlusSeedanceProfile | null {
+  switch (modelId.trim()) {
+    case BYTEPLUS_SEEDANCE_2_6_DEFAULT_MODEL_ID: return BYTEPLUS_SEEDANCE_PROFILES[SEEDANCE_2_6_ENGINE_ID];
+    case BYTEPLUS_SEEDANCE_2_6_FLASH_DEFAULT_MODEL_ID: return BYTEPLUS_SEEDANCE_PROFILES[SEEDANCE_2_6_FLASH_ENGINE_ID];
+    default: return null;
+  }
+}
 
 export function getBytePlusSeedanceProfile(
   engineId: string | null | undefined

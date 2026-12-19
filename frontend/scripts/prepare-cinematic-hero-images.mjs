@@ -9,7 +9,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const manifestPath = path.join(root, 'config/model-cinematic-hero-displays.json');
 const readJson = async file => JSON.parse(await readFile(file, 'utf8'));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const reviewedSeedance = (await readJson(path.join(root, 'config/seedance-26-reviewed-films.json')))
+  .filter(film => film.slot === 'hero' && film.reviewed === true)
+  .map(film => ({ id: film.engineId + '-hero', original: film.poster }));
 const originals = [
+  ...reviewedSeedance,
   await readJson(path.join(root, 'config/model-cinematic-flash-hero.json')),
   await readJson(path.join(root, 'config/model-cinematic-magi-illustration.json')),
   ...(await readJson(path.join(root, 'config/seedream-editorial-images.json'))),
@@ -22,6 +26,7 @@ const originals = [
 const profile = {
   version: 2, format: 'avif', quality: 40, effort: 6, desktopWidths: [960, 1600, 2560],
   mobile: {
+    ...Object.fromEntries(reviewedSeedance.map(({ id }) => [id, { widths: [640, 1280], aspect: 16 / 9, position: 0.5 }])),
     'magi-2-harbor-bell': { widths: [480, 720], aspect: .8, position: .94 },
     '55-above-the-clouds': { widths: [480, 720], aspect: .5, position: .45 },
     'midnight-run': { widths: [640, 1280], aspect: 16 / 9, position: 1 },
