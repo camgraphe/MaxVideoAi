@@ -1,0 +1,1242 @@
+[
+  {
+    "id": "01",
+    "group": "start",
+    "slug": "first-video",
+    "title": "Créer sa première vidéo à partir d’un texte",
+    "summary": "Dans MaxVideoAI, un prompt suffit pour installer un décor, diriger une action et préciser les sons du plan. Ici, HappyWan a créé une scène de sept secondes où deux passagers tentent de se rejoindre sur un paquebot qui gîte.",
+    "needs": "Un compte avec un solde suffisant pour le montant affiché. Aucune photo ni vidéo de départ n’est nécessaire. Le prompt original en anglais figure ci-dessous.",
+    "steps": [
+      {
+        "title": "Partir d’une page vide",
+        "body": "Dans Vidéo, choisissez HappyWan Standard, puis Créer. Retirez les éventuels médias restés dans Références pour que le texte détermine le premier cadre."
+      },
+      {
+        "title": "Décrire les gestes dans l’ordre",
+        "body": "Dans Prompt, collez la scène ci-dessous. Repérez les trois temps forts. La salle bascule, une passagère s’agrippe à la rampe et les deux mains se rejoignent. La réplique intervient à un moment précis du geste."
+      },
+      {
+        "title": "Vérifier le prix d’une prise",
+        "body": "Réglez la durée sur 7 secondes, la résolution sur 720p et le format sur 16:9. Activez le son et demandez un seul résultat. Lisez le prix à côté de Générer. Si le montant vous convient, lancez la prise et suivez-la dans Activité."
+      }
+    ],
+    "example": "A seven-second excerpt from a fictional 1936 American Atlantic-liner disaster film set off Massachusetts at night. Invent the ship and two adult American passengers. No famous faces, trademark, captions, signature costumes or recognizable shot from another film. Open in a wide 24mm shot inside an immense art-deco ballroom instantly listing steeply under red emergency lamps. Brass instruments slide across the empty mezzanine, an intact chandelier swings toward the floor and two formally dressed passengers scramble up the sideways carpeted stair, the woman in a patterned wine-colored gown leading. At second 3, hard-cut into a low close travelling shot as she arrests her slide by grabbing the rail and reaches with her free hand. The man is just below her. Her mouth stays clear as she says in urgently dry natural American English, 'Give me your hand.' He catches her wrist; camera tilts with both of them to hold the dizzy scale and their little flash of relief. Real steam and steel, boots, one crack of a beam, thin ballroom music already failing, clear single native line, practical film photography, not a water effects study. End on their hands locking.",
+    "caution": "Si vous simplifiez le texte, gardez le geste décisif. À la lecture, vérifiez que les mains se rejoignent vraiment. Deux prises issues du même prompt peuvent avoir des rythmes différents.",
+    "cta": "Créer une vidéo à partir d’un texte",
+    "href": "/app?engine=happywan",
+    "related": [
+      "03",
+      "14"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "02",
+    "group": "start",
+    "slug": "choose-model",
+    "title": "Comparer deux modèles vidéo sur le même plan",
+    "summary": "Pour choisir un modèle dans MaxVideoAI, comparez les médias acceptés, le cadrage et le prix à réglages équivalents. Le comparatif de Seedance 2.0 et de sa version Fast présente deux prises réalisées avec le même prompt.",
+    "needs": "Un critère que vous pourrez vérifier à l’image. Pour cette scène, on veut lire la réaction du personnage tout en reconnaissant le décor.",
+    "steps": [
+      {
+        "title": "Trouver deux prises comparables",
+        "body": "Ouvrez Comparatifs et choisissez Seedance 2.0 et Seedance 2.0 Fast. Vérifiez que les modèles acceptent votre durée et, si vous partez d’une photo, une image en entrée."
+      },
+      {
+        "title": "Faire une pause au même instant",
+        "body": "Dans la comparaison à prompt identique, ouvrez la scène comique sous la pluie. Arrêtez les deux vidéos vers 4,2 secondes. Le même texte demandait un plan large de 15 secondes en 720p avec du son."
+      },
+      {
+        "title": "Comparer les prix à réglages égaux",
+        "body": "Repérez une résolution commune. Gardez les mêmes durée, mode et réglage audio pour comparer les tarifs, puis vérifiez le prix actuel dans le générateur. L’exemple de prix sous la vidéo peut correspondre à une autre durée."
+      }
+    ],
+    "example": "Aux premières gouttes, Seedance 2.0 montre la réaction de plus près. Fast cadre plus large et laisse voir le porche. Si le gag dépend du lieu, ce détail peut orienter votre choix.",
+    "caution": "D’autres exemples de la page partent de prompts différents. Cette paire permet de juger deux prises précises. Elle ne prédit pas le résultat de votre prochaine scène.",
+    "cta": "Comparer les deux versions de Seedance",
+    "href": "/ai-video-engines/seedance-2-0-vs-seedance-2-0-fast",
+    "related": [
+      "03",
+      "10"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "03",
+    "group": "start",
+    "slug": "check-price",
+    "title": "Connaître le prix d’une vidéo avant de la générer",
+    "summary": "Dans MaxVideoAI, le tableau des tarifs permet de comparer des configurations types. Ouvrez ensuite le générateur pour connaître le montant correspondant à votre modèle, vos fichiers et vos réglages.",
+    "needs": "Un modèle ou une opération à tester, une durée et une résolution. Pour modifier un plan, préparez aussi le fichier source.",
+    "steps": [
+      {
+        "title": "Lire le tarif de référence",
+        "body": "Dans Tarifs, choisissez Comparer les tarifs vidéo et retrouvez le modèle dans le tableau Vidéo. L’en-tête de chaque colonne précise la durée, la résolution et le réglage audio de l’exemple."
+      },
+      {
+        "title": "Reproduire votre configuration",
+        "body": "Depuis les tarifs, ouvrez le générateur. Choisissez le modèle et le mode, ajoutez les fichiers demandés puis réglez la durée, la résolution, le son et le nombre de résultats selon les options disponibles."
+      },
+      {
+        "title": "Attendre le calcul du prix",
+        "body": "Regardez le total près du bouton de lancement. Si le site attend une vidéo ou affiche encore un calcul en cours, terminez l’import et patientez. Vous pouvez tester un autre réglage sans lancer la prise."
+      }
+    ],
+    "example": "Pour quatre secondes avec HappyWan, gardez le son et le nombre de résultats identiques. Passez de 720p à 1080p en ne modifiant que la résolution. Relevez les deux prix une fois le calcul terminé.",
+    "caution": "Le prix d’une configuration type peut différer du vôtre. Après un changement de modèle, vérifiez si certaines options ont repris leur valeur initiale.",
+    "cta": "Comparer les tarifs vidéo",
+    "href": "/pricing",
+    "related": [
+      "02",
+      "40"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "04",
+    "group": "start",
+    "slug": "find-download",
+    "title": "Retrouver et télécharger l’original d’une vidéo",
+    "summary": "Dans MaxVideoAI, ouvrez Médias avec le compte qui a créé la vidéo, puis choisissez Télécharger l’original. Si le calcul est encore en cours, consultez Activité pour suivre la demande.",
+    "needs": "L’accès au compte utilisé pour la génération, y compris si vous l’avez lancée depuis un assistant connecté.",
+    "steps": [
+      {
+        "title": "Vérifier le compte",
+        "body": "Connectez-vous et ouvrez Médias. Si vous avez plusieurs comptes, vérifiez lequel était relié à votre assistant. Un nom de projet ou quelques mots distinctifs du prompt aident à reconnaître la prise."
+      },
+      {
+        "title": "Affiner la recherche",
+        "body": "Filtrez les vidéos et parcourez les créations générées. Si des éléments manquent, effacez l’ancienne recherche ou le filtre de collection. Ouvrez l’aperçu et regardez la fin pour distinguer deux versions proches."
+      },
+      {
+        "title": "Récupérer le fichier",
+        "body": "Dans les actions du média retenu, choisissez Télécharger l’original. Avant de passer au montage, ouvrez le fichier sur votre appareil et vérifiez sa durée."
+      }
+    ],
+    "example": "Dans l’exemple Exit 17, un camion remplit le cadre au début. À 6,1 secondes, une femme lève les yeux. Vérifiez ce changement de plan dans l’aperçu pour distinguer la prise entière d’un montage plus court.",
+    "caution": "Tant que le traitement est en cours, le fichier peut rester indisponible. Consultez son état dans Activité avant de relancer une prise. La vignette seule ne contient pas la vidéo.",
+    "cta": "Ouvrir Médias",
+    "href": "/app/library",
+    "related": [
+      "24",
+      "20"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "05",
+    "group": "image",
+    "slug": "text-to-image",
+    "title": "Créer une image au format paysage à partir d’un texte",
+    "summary": "Pour préparer une image à animer dans MaxVideoAI, décrivez le sujet, le décor et la lumière dans Image. Laissez de la place dans le cadre pour le geste à venir.",
+    "needs": "Une idée et un format de sortie. Le prompt original en anglais de la batteuse sur le toit figure ci-dessous. La même photo ouvre la vidéo Seedance 2.5 Flash de la leçon sur l’animation d’une photo.",
+    "steps": [
+      {
+        "title": "Choisir le modèle d’image",
+        "body": "Ouvrez Image et choisissez GPT Image 2.6 Sunburst. Vérifiez le nom de la variante avant de coller le prompt. Retirez les images de Références pour partir du texte seul."
+      },
+      {
+        "title": "Composer en prévision du mouvement",
+        "body": "Dans Prompt, indiquez où la batteuse est assise, d’où vient la lumière et quels éléments doivent rester visibles. Une baguette levée donne au modèle vidéo un geste à terminer."
+      },
+      {
+        "title": "Contrôler le cadre",
+        "body": "Choisissez une résolution de 2 560 × 1 440 pour une image large en 16:9 et réglez le nombre d’images sur un. Vérifiez le prix puis cliquez sur Générer. Ouvrez l’aperçu en grand pour examiner les mains, les baguettes et les cymbales avant l’animation."
+      }
+    ],
+    "example": "An arresting opening frame for a cinematic live music film: a fictional Black woman drummer in her late twenties on a small rooftop stage, a real acoustic drum kit in front of her, one drumstick lifted before the first strike. Storm-blue dusk, one warm spotlight, a subtle low cloud of atmosphere, a distant city that feels real rather than a neon fantasy. Powerful human expression, hands and drumsticks anatomically clear, visible cymbal and snare ready for movement. Medium-wide frame with dramatic depth and a slightly off-axis camera, tactile documentary music photography elevated into cinema. Invent a striking lighting treatment and styling; the mood is fierce and alive. Single landscape 16:9 film frame, no text, logos, typography, montage or interface. A sharp useful first frame for animation, not long-exposure motion blur and not a static still life.",
+    "caution": "Si la baguette touche le bord supérieur, demandez un cadre plus large ou plus d’espace en haut. Vous pourrez corriger le cadrage avant de payer l’animation.",
+    "cta": "Créer une image",
+    "href": "/app/image?engine=gpt-image-2-6-sunburst",
+    "related": [
+      "06",
+      "10"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "06",
+    "group": "image",
+    "slug": "image-edit",
+    "title": "Changer le décor d’une photo de produit avec un prompt",
+    "summary": "Dans Image, joignez la photo à votre demande pour modifier le décor autour du produit. Indiquez les détails à préserver, puis comparez le résultat à la source.",
+    "needs": "Une photo que vous pouvez retoucher, avec des contours nets et des détails lisibles. Le prompt en anglais est celui de la retouche d’origine réalisée avec Nano Banana 2.",
+    "steps": [
+      {
+        "title": "Ouvrir une retouche",
+        "body": "Dans Image, choisissez Nano Banana 2. Si la photo est déjà dans l’aperçu, cliquez sur Modifier cette image. Sinon, ouvrez Références et ajoutez-la aux images de référence."
+      },
+      {
+        "title": "Distinguer le produit du décor",
+        "body": "Décrivez le nouveau fond, le support et l’éclairage. Précisez ce qui permet de reconnaître le produit, comme le laçage, les rainures et la semelle translucide. Demandez de conserver l’angle de vue."
+      },
+      {
+        "title": "Examiner l’image en grand",
+        "body": "Nous avons choisi le format 4:3, la résolution 1K et une sortie PNG. Vérifiez le prix puis cliquez sur Générer. Avant de télécharger la retouche, comparez le talon, les coutures et les ombres avec l’original."
+      }
+    ],
+    "example": "Create a product campaign photograph. Preserve the exact sneaker from the reference: pearl ivory mesh, sculptural brushed silver chrome cage, cobalt translucent sole, coral eyelet, all proportions and construction. Transform only the setting and lighting into a daring museum-scale fashion campaign: the shoe rests on a polished obsidian plinth in a pool of vivid citron-yellow light; enormous folded cobalt-blue paper-like architectural fins arc behind it, a hard diagonal sunbeam, deep graphic shadows, precise subtle chrome reflections. Keep the same left-facing three-quarter view, same complete product and same framing, no cropping, no floating debris. Immaculate tangible editorial photography, sophisticated art direction, not a collage or poster. No text, no brand, no watermark.",
+    "caution": "Le modèle peut redessiner une partie de la chaussure. Pour une fiche produit, vérifiez le logo et les petits caractères sur une photo du produit réel.",
+    "cta": "Retoucher une photo de produit",
+    "href": "/app/image?engine=nano-banana-2",
+    "related": [
+      "07",
+      "08"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "07",
+    "group": "image",
+    "slug": "camera-angle",
+    "title": "Changer l’angle de vue d’une photo de produit",
+    "summary": "L’outil de changement d’angle de MaxVideoAI génère une nouvelle vue à partir d’une image fixe. Pour passer du profil aux trois quarts, essayez une rotation de 45°.",
+    "needs": "Une image JPG, PNG ou WebP que vous pouvez utiliser, avec le produit entier dans le cadre.",
+    "steps": [
+      {
+        "title": "Importer le produit",
+        "body": "Connectez-vous et ouvrez l’outil de changement d’angle dans Outils. Remplacez l’exemple affiché ou importez une photo si le cadre est vide. Vous pouvez aussi la choisir dans Médias."
+      },
+      {
+        "title": "Placer la caméra",
+        "body": "Dans le sélecteur d’angle 3D, déplacez la caméra autour du produit. Ajustez la rotation à 45° avec le curseur. Pour la basket, les réglages d’origine étaient FLUX Multiple Angles, une inclinaison de 3° et un zoom de 1,2."
+      },
+      {
+        "title": "Vérifier la nouvelle vue",
+        "body": "Pour une seule vue, laissez l’option des quatre angles désactivée. Vérifiez le moteur et le coût estimé par essai, puis lancez la génération. Avant de télécharger l’image, comparez la silhouette, les raccords et les inscriptions à l’original."
+      }
+    ],
+    "example": "Suivez la basket bleue et blanche du talon à la pointe. L’original pointe vers la droite, la vue de trois quarts vers la gauche. Examinez les coutures autour de la pointe. Pour un raccord, vérifiez aussi le sens de la chaussure avant de retenir l’image.",
+    "caution": "Le modèle imagine les parties cachées sur la photo. Comparez le résultat au produit réel avant de l’utiliser dans un catalogue.",
+    "cta": "Ouvrir l’outil de changement d’angle",
+    "href": "/app/tools/angle",
+    "related": [
+      "09",
+      "37"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "08",
+    "group": "image",
+    "slug": "remove-image-background",
+    "title": "Détourer une photo et obtenir un PNG transparent",
+    "summary": "Pour retirer le fond d’une image fixe dans MaxVideoAI, choisissez un modèle de retouche qui propose la transparence. Avec GPT Image 2.6 Flare, réglez le fond et le format de fichier séparément.",
+    "needs": "Une photo que vous pouvez modifier. Repérez tous les éléments à conserver, y compris les objets que la personne tient à la main.",
+    "steps": [
+      {
+        "title": "Joindre la photo",
+        "body": "Dans Image, choisissez GPT Image 2.6 Flare. Importez la photo dans Références. Demandez de détourer ensemble la personne et le flacon en laissant libres les espaces entre les doigts."
+      },
+      {
+        "title": "Choisir un fond transparent",
+        "body": "Ouvrez les options et sélectionnez Transparent pour l’arrière-plan. Détaillez ce qu’il faut conserver. Une mèche ou le bouchon du flacon risque de disparaître avec le décor."
+      },
+      {
+        "title": "Vérifier le format du fichier",
+        "body": "Sélectionnez PNG dans Format du fichier, même si JPEG reste affiché après le changement de fond. Vérifiez le prix, cliquez sur Générer et téléchargez l’image. Posez-la sur une autre couleur dans votre logiciel de montage."
+      }
+    ],
+    "example": "Isole la femme et le petit flacon qu’elle tient sur fond transparent. Conserve ses cheveux, ses deux mains, le bouchon et l’étiquette. Retire le mur, les ombres des feuilles et le décor. Laisse les espaces entre les doigts transparents.",
+    "caution": "Le JPEG ne prend pas en charge la transparence. Le damier dessiné dans l’illustration indique les zones à vérifier. Dans un PNG transparent, la couleur du fond placé en dessous apparaît à ces endroits.",
+    "cta": "Créer une image transparente",
+    "href": "/app/image?engine=gpt-image-2-6-flare",
+    "related": [
+      "06",
+      "19"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "09",
+    "group": "image",
+    "slug": "upscale-image",
+    "title": "Agrandir une petite photo et vérifier les détails",
+    "summary": "L’outil d’agrandissement d’image de MaxVideoAI augmente les dimensions en pixels d’une photo. Comparez le même détail sur les deux versions avant de choisir celle à conserver.",
+    "needs": "La meilleure version du fichier et sa taille d’affichage prévue. Le portrait en deux parties indique les détails à examiner dans votre résultat.",
+    "steps": [
+      {
+        "title": "Partir de l’original",
+        "body": "Ouvrez l’outil d’agrandissement d’image dans Outils. Importez un fichier local ou choisissez une image dans Médias. Vérifiez que vous êtes bien en mode Image."
+      },
+      {
+        "title": "Régler la taille",
+        "body": "Choisissez d’abord 2× dans le réglage de taille. Ouvrez les options pour vérifier la méthode de traitement et le format du fichier. Consultez le prix calculé pour la photo avant de lancer l’agrandissement."
+      },
+      {
+        "title": "Comparer une petite zone",
+        "body": "Repérez un œil, une couture ou une ligne de texte. Regardez le détail des pixels, puis affichez la photo à sa taille d’utilisation. Enregistrez ou téléchargez la version que vous préférez."
+      }
+    ],
+    "example": "Une image de 640 × 360 agrandie à 2× vise 1 280 × 720 pixels. Chaque côté double et la surface compte quatre fois plus de pixels. Les cils restent-ils distincts ou forment-ils un trait continu ?",
+    "caution": "Le modèle peut inventer une texture en ajoutant des pixels. Conservez l’original si vous devez montrer fidèlement un visage, un document ou une étiquette.",
+    "cta": "Agrandir une image",
+    "href": "/app/tools/upscale?kind=image",
+    "related": [
+      "05",
+      "20"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "10",
+    "group": "video",
+    "slug": "animate-photo",
+    "title": "Animer une photo dès la première image",
+    "summary": "Dans MaxVideoAI, placez la photo dans Image de début pour reprendre sa composition dès l’ouverture de la vidéo. La batteuse étant déjà en place, le prompt peut se concentrer sur le coup de baguette et son rebond.",
+    "needs": "Une photo nette avec de la place pour le geste. Ici, on voit la baguette levée, la peau de la caisse claire et la cymbale. Le prompt original en anglais est celui de la page Seedance 2.5 Flash.",
+    "steps": [
+      {
+        "title": "Choisir le modèle vidéo",
+        "body": "Ouvrez Vidéo et sélectionnez Seedance 2.5 Flash en mode Créer. Partez d’une photo déjà cadrée pour le plan. Un gros plan sur le visage de la batteuse laisserait le premier coup hors champ."
+      },
+      {
+        "title": "Fixer la première image",
+        "body": "Ouvrez Références et ajoutez la photo dans Image de début. Laissez Image de fin vide pour que le modèle puisse suivre le mouvement jusqu’au dernier coup."
+      },
+      {
+        "title": "Laisser le temps au geste",
+        "body": "Décrivez les coups dans l’ordre, puis le regard qui se lève pendant que la cymbale résonne. Essayez six secondes en 720p avec le son. Vérifiez le prix puis cliquez sur Générer. Repassez le premier impact au ralenti pour vérifier le point de contact."
+      }
+    ],
+    "example": "Animate the supplied first frame as one continuous six-second cinematic shot. On the rooftop at dusk, the drummer brings her raised stick down into a short, deliberate two-beat fill on the visible drums, followed by one clear cymbal strike. She then lifts her gaze and lets the cymbal ring. Keep the action readable at natural speed, with distinct stick contact and rebound. Preserve her face, hair, clothing, drum kit and rooftop layout. Keep the original camera angle with only a very slow, subtle push toward her; keep both hands in frame. A breeze moves a few locks of hair. Native audio: close, dry drum hits aligned with the visible strikes, a bright cymbal attack with a natural decay, and quiet distant city ambience. No dialogue, background music, cuts, slow motion, lettering or logos.",
+    "caution": "Si la baguette traverse la peau de la caisse claire, réduisez l’action à un seul coup au prochain essai. Gardez la même photo pour comparer le mouvement.",
+    "cta": "Animer une photo",
+    "href": "/app?engine=seedance-2-5-flash",
+    "related": [
+      "11",
+      "31"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "11",
+    "group": "video",
+    "slug": "first-last-frame",
+    "title": "Définir la première et la dernière image d’une vidéo",
+    "summary": "Dans MaxVideoAI, HappyWan peut s’appuyer sur deux photos pour guider le début et la fin d’un plan. Décrivez la trajectoire qui permet de passer d’une pose à l’autre.",
+    "needs": "Deux images de mêmes proportions avec un éclairage et un décor cohérents. Le prompt original en anglais de ce plan de danse figure ci-dessous.",
+    "steps": [
+      {
+        "title": "Préparer le raccord",
+        "body": "Dans Vidéo, choisissez HappyWan Standard en mode Créer et ouvrez Références. Vérifiez que la danseuse et les cercles de dalles ont une taille comparable sur les deux images."
+      },
+      {
+        "title": "Placer les deux images",
+        "body": "Ajoutez la photo où la danseuse est de face en image de début. Placez celle où elle se détourne en image de fin. Vérifiez l’ordre des vignettes avant de décrire le mouvement."
+      },
+      {
+        "title": "Décrire le trajet",
+        "body": "Demandez un jeu de pieds en spirale et une seule vague de dalles qui se soulèvent. Nous avons choisi trois secondes en 480p, le format automatique et le son activé. Consultez le prix actuel puis cliquez sur Générer."
+      }
+    ],
+    "example": "A single overhead crane runs in toward an ultra-blue dancer as she finishes a spiral of tight footwork in a white porcelain amphitheater. Begin on the first frame; preserve the dancer and tile rings as one wave of hinged tiles rises toward the exact end frame. Dry heel strikes, reflected ceramic snaps, no voice.",
+    "caution": "Arrêtez la vidéo au milieu du tour. Les deux poses peuvent être justes alors que les pieds glissent sur le cercle. Avec des poses plus proches, le modèle a moins de distance à combler.",
+    "cta": "Définir les deux images",
+    "href": "/app?engine=happywan",
+    "related": [
+      "10",
+      "16"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "12",
+    "group": "video",
+    "slug": "reference-image",
+    "title": "Guider une vidéo avec une image de référence",
+    "summary": "Dans MaxVideoAI, une image de référence indique le rendu souhaité tout en laissant au modèle le choix du premier cadre. Pour ce dôme en chocolat, une seule photo a guidé HappyWan sur le dessert, l’assiette et la lumière.",
+    "needs": "Une image du sujet que vous avez le droit d’utiliser. Le prompt original de ce plan figure en anglais dans son intégralité ci-dessous.",
+    "steps": [
+      {
+        "title": "Préparer le plan",
+        "body": "Dans Vidéo, choisissez HappyWan Standard et ouvrez le mode de création. Distinguez ce que la photo apporte de ce qui doit bouger. Ici, la cuillère apparaît une fois la caméra posée devant le dôme."
+      },
+      {
+        "title": "Placer la photo dans les références",
+        "body": "Dans Références, choisissez Images et ajoutez la photo du dôme. Laissez les emplacements de début et de fin vides. Si l’ouverture doit reprendre la photo, placez-la en image de début."
+      },
+      {
+        "title": "Décrire une seule action",
+        "body": "Collez le prompt ci-dessous. Pour cette prise, nous avons choisi quatre secondes, le format 16:9, le 720p et le son activé. Vérifiez le prix avant de générer. Regardez la cuillère se relever pour voir si le caramel reste bien visible."
+      }
+    ],
+    "example": "One gorgeous, genuinely filmed 100mm macro take for a chef's signature dark chocolate and burnt caramel dessert. Use the reference for the dessert, the ivory stoneware and the very warm side light. A moment of anticipation on the entire unbroken dome at plate level. ONE slender silver teaspoon comes from the upper right and cracks the brittle chocolate just once. We can feel how thin it is. A couple of curled, jagged flakes slip to the plate. The spoon lifts clear. The surprise inside is generous, rich, slowly flowing amber salted caramel. It wells out through the ragged front opening and folds over itself on the ivory plate. The broken rim stays sharp. Hold the delicious aftermath. Let a quiet creeping camera and a natural shift of focus from the fracture to the warm caramel draw us into the textures. Fine surface imperfections, warm reflected restaurant light, tactile high-speed live-action food cinematography. One real utensil only. Uninterrupted physical action, no people, no graphics, no other ingredients poured from outside. Sound is close and intimate: one very crisp dry chocolate snap, the delicate fall of two little pieces on ceramic, quiet bistro air. No music, speech or titles.",
+    "caution": "Au mixage du film, nous avons ajouté un craquement de chocolat. Écoutez la prise brute avant de choisir les bruitages à conserver ou à compléter.",
+    "cta": "Ouvrir HappyWan",
+    "href": "/app?engine=happywan",
+    "related": [
+      "10",
+      "14"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "13",
+    "group": "video",
+    "slug": "video-reference",
+    "title": "Utiliser une vidéo de référence pour créer un autre plan",
+    "summary": "Une vidéo de référence peut guider le mouvement dans HappyWan pendant que vous changez le point de vue. Pour ce plan réalisé avec MaxVideoAI, une vidéo indique les pas, une photo donne l’apparence de la danseuse et un enregistrement fournit le rythme.",
+    "needs": "Une vidéo de mouvement, une photo nette et un son que vous pouvez utiliser. Dans HappyWan, chaque vidéo de référence dure de 2 à 45 secondes, pour un cumul de 45 secondes maximum. Le prompt original en anglais figure ci-dessous.",
+    "steps": [
+      {
+        "title": "Préparer une nouvelle prise",
+        "body": "Dans Vidéo, choisissez HappyWan Standard et le mode Créer. Ouvrez Références et repérez les emplacements de chaque média. Laissez vides les images de début et de fin pour permettre un autre cadrage."
+      },
+      {
+        "title": "Attribuer un rôle à chaque fichier",
+        "body": "Ajoutez les deux secondes de danse dans Vidéos, la photo de la danseuse dans Images et le rythme dans Audio. Vérifiez que les mentions Image 1, Video 1 et Audio 1 du prompt désignent les bons fichiers."
+      },
+      {
+        "title": "Choisir le nouveau point de vue",
+        "body": "Demandez un travelling au ras de la dernière rangée de dalles. Nous avons choisi trois secondes en 480p avec le son activé. Attendez que tous les fichiers soient chargés pour vérifier le prix et cliquez sur Générer."
+      }
+    ],
+    "example": "Stay with the exact dancer, jacket and ivory-and-red quarry from Image 1 and Video 1. Shoot a daring, low 35 mm tracking angle close to the last row of tiles, with the dancer’s full body beyond it, as one complete ceramic wave goes outwards. Carry the rhythmic impacts of Audio 1, backed by tile clacks.",
+    "caution": "La danseuse peut exécuter des pas différents dans le nouveau plan. Pour changer une seule surface en restant proche de la chorégraphie d’origine, partez du mode Modifier.",
+    "cta": "Ajouter une vidéo de référence",
+    "href": "/app?engine=happywan",
+    "related": [
+      "17",
+      "25"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "14",
+    "group": "video",
+    "slug": "video-sound",
+    "title": "Générer une vidéo avec ou sans son",
+    "summary": "Avec un modèle comme HappyWan, le réglage Audio de MaxVideoAI permet de demander du son pendant la génération. Décrivez le bruit et le geste qui le provoque ensemble pour indiquer à quel moment il doit se produire.",
+    "needs": "Un modèle avec réglage audio. Le prompt original du plan de 18 secondes avec HappyWan Prime demandait « Hear the hard ceramics and shoe rhythm in precise sync. » L’exercice ci-dessous isole les talons.",
+    "steps": [
+      {
+        "title": "Trouver le réglage audio",
+        "body": "Ouvrez Vidéo et choisissez HappyWan en mode Créer. Dans le menu des variantes, sélectionnez Prime. Repérez Audio dans les réglages du plan. L’exemple à l’écran porte sur un brouillon de quatre secondes en 720p. Le prix dépend de vos réglages."
+      },
+      {
+        "title": "Donner un repère sonore",
+        "body": "Activez le son. Précisez quels objets se touchent, combien de fois et ce qu’on entend entre les contacts. Pour la danseuse, laissez un court silence entre deux coups de talon."
+      },
+      {
+        "title": "Choisir la prise",
+        "body": "Pour une version muette, désactivez le son avant de générer. Vérifiez le réglage et le prix, puis cliquez sur Générer. Pour une prise sonore, réactivez le volume du lecteur et comparez les impacts au mouvement."
+      }
+    ],
+    "example": "Une danseuse en bottes à talons fait deux pas bien marqués sur des dalles de porcelaine. Chaque talon produit un claquement sec. Une courte pause sépare les pas. Les murs de pierre renvoient un léger écho. Ni musique ni voix.",
+    "caution": "Pour la comparaison sonore, nous avons coupé le son d’un seul plan HappyWan Prime au montage. Le fichier d’origine reste intact. Générer une nouvelle prise sans son a son propre coût et peut modifier le geste.",
+    "cta": "Régler le son d’une vidéo",
+    "href": "/app?engine=happywan",
+    "related": [
+      "28",
+      "29"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "15",
+    "group": "video",
+    "slug": "vertical-video",
+    "title": "Créer une vidéo verticale en 9:16 à partir d’un texte",
+    "summary": "Choisissez le format 9:16 dans MaxVideoAI avant de générer votre vidéo verticale. Décrivez le déplacement en tenant compte de la largeur réduite du cadre pour que le sujet reste visible sur téléphone.",
+    "needs": "Une idée et un modèle qui accepte le format portrait. Le guide de cadrage place une fenêtre verticale sur un plan large existant pour montrer les bords à surveiller.",
+    "steps": [
+      {
+        "title": "Partir du texte",
+        "body": "Dans Vidéo, choisissez HappyWan Standard et le mode Créer. Pour fixer la composition à partir du texte seul, retirez les images d’un éventuel plan précédent."
+      },
+      {
+        "title": "Choisir le format portrait",
+        "body": "Ouvrez Format et sélectionnez 9:16. Refermez le menu et vérifiez que le format affiché est bien 9:16. Décidez si la personne avance vers la caméra ou traverse le cadre de côté."
+      },
+      {
+        "title": "Préserver les bords du cadre",
+        "body": "Demandez de l’espace au-dessus de la tête et sous les pieds. Choisissez la durée, vérifiez le prix et cliquez sur Générer. Regardez la vidéo en entier sur un téléphone, en particulier quand le sujet se retourne."
+      }
+    ],
+    "example": "Plan vertical en pied. Une danseuse avance vers la caméra au milieu d’une allée étroite et carrelée. La caméra recule à son rythme. Ses bottes, ses mains et sa tête restent visibles, avec un peu d’espace en haut et en bas.",
+    "caution": "Une image horizontale peut modifier les formats disponibles. Si vous tenez à cette image de départ, préparez une version verticale et vérifiez de nouveau le cadrage après l’import.",
+    "cta": "Choisir le format vertical",
+    "href": "/app?engine=happywan",
+    "related": [
+      "01",
+      "22"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "16",
+    "group": "video",
+    "slug": "extend-video",
+    "title": "Prolonger une vidéo de trois secondes",
+    "summary": "Dans MaxVideoAI, le mode Prolonger permet de poursuivre l’action après la dernière image d’une vidéo. Pour ce plan de danse, HappyWan a fourni un nouveau segment de trois secondes à monter à la suite de l’original.",
+    "needs": "Le plan d’origine et une idée précise du geste suivant. Le texte en anglais ci-dessous est le prompt utilisé pour ce prolongement.",
+    "steps": [
+      {
+        "title": "Choisir le mode Prolonger",
+        "body": "Dans Vidéo, sélectionnez HappyWan Standard puis Prolonger. Regardez la dernière demi-seconde du fichier. Notez sur quel pied la danseuse tourne et dans quelle direction va la caméra."
+      },
+      {
+        "title": "Ajouter la source",
+        "body": "Ouvrez Vidéo à prolonger. Importez la vidéo source ou choisissez-la dans Médias. Attendez que sa durée apparaisse. Dans notre exemple, le plan initial dure deux secondes."
+      },
+      {
+        "title": "Décrire la suite",
+        "body": "Demandez à la danseuse de terminer son tour pendant que la caméra s’élève. Choisissez trois secondes supplémentaires en 480p avec le son activé. Vérifiez le prix et cliquez sur Prolonger la vidéo. Montez le nouveau segment juste après le premier."
+      }
+    ],
+    "example": "Continue Video 1 directly. Finish the existing heel turn and a wave of ceramic tiles; lift into a clean widening overhead reveal, matching the red stone quarry and precise light direction. Carry the same dry footwork rhythm into a final ceramic snap. Return the new three-second segment.",
+    "caution": "Écoutez le raccord en regardant le mouvement. Si le talon frappe deux fois, cherchez un éventuel chevauchement avant de déplacer la coupe. Vérifiez le contenu du fichier livré avant de l’ajouter au montage.",
+    "cta": "Prolonger une vidéo",
+    "href": "/app?engine=happywan&mode=extend",
+    "related": [
+      "11",
+      "35"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "17",
+    "group": "edit",
+    "slug": "modify-video",
+    "title": "Modifier l’aspect d’un objet dans une vidéo",
+    "summary": "Dans MaxVideoAI, le mode Modifier permet de cibler un changement dans un plan existant. Ici, on demande à HappyWan de passer les dalles ivoire au bleu cobalt tout en gardant les pas de la danseuse et le mouvement de caméra.",
+    "needs": "Une vidéo où l’on distingue bien la surface à retoucher. Le prompt original en anglais figure ci-dessous.",
+    "steps": [
+      {
+        "title": "Sélectionner le mode Modifier",
+        "body": "Dans Vidéo, choisissez HappyWan Standard et passez en mode Modifier. Nommez précisément la surface. Le sol et la veste doivent rester faciles à distinguer, même si les deux deviennent bleus."
+      },
+      {
+        "title": "Ajouter la chorégraphie",
+        "body": "Ouvrez Vidéo à modifier et importez le plan dans Vidéo source. Attendez que MaxVideoAI lise le fichier. Les deux secondes d’origine guident le rythme de la retouche. La durée finale peut varier légèrement."
+      },
+      {
+        "title": "Indiquer ce qui doit rester",
+        "body": "Décrivez le nouveau matériau, puis le mouvement, la lumière et le cadrage à conserver. Nous avons choisi le 480p avec le son activé. Vérifiez le montant proposé puis cliquez sur Modifier la vidéo."
+      }
+    ],
+    "example": "Retain the dancer and her exact choreography, camera orbit and the rising tiles. Change the ivory tile surfaces to deep smoked cobalt ceramic, and let the seams hold bright reflections of real sunlight. Keep the red quarry wall and blue jacket distinct. Preserve the source framing and duration.",
+    "caution": "Notre source de deux secondes comptait 60 images à 30 i/s. La retouche en compte 45 à 24 i/s, soit 1,875 seconde. Comparez la position de la botte par rapport aux joints au même instant dans les deux plans avant de les raccorder.",
+    "cta": "Modifier une vidéo",
+    "href": "/app?engine=happywan&mode=v2v",
+    "related": [
+      "13",
+      "18"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "18",
+    "group": "edit",
+    "slug": "video-background",
+    "title": "Remplacer le décor derrière une personne qui parle",
+    "summary": "Dans MaxVideoAI, Wan 3 Prime peut recréer une vidéo dans un autre décor. Décrivez le nouveau fond et son éclairage, puis précisez les éléments du jeu à conserver.",
+    "needs": "Une courte vidéo que vous pouvez modifier, avec une voix intelligible et un visage dégagé. Le texte en anglais ci-dessous est le prompt original de la prise de six secondes dans le cockpit.",
+    "steps": [
+      {
+        "title": "Choisir le mode de retouche",
+        "body": "Ouvrez Vidéo, sélectionnez Wan 3 Prime puis Modifier. Regardez l’original et notez la direction du regard, le moment des gestes et le côté du visage qui reçoit la lumière."
+      },
+      {
+        "title": "Charger la prise",
+        "body": "Ouvrez Vidéo à modifier. Importez le fichier source ou choisissez-le dans Médias. Une fois la vidéo chargée, vérifiez que la phrase parlée est entière."
+      },
+      {
+        "title": "Décrire le nouveau décor",
+        "body": "Décrivez le cockpit et la lumière sur le visage. Demandez de conserver les mots et les gestes. Ici, nous avons choisi le 16:9 en 720p avec le son. Vérifiez le prix puis cliquez sur Modifier la vidéo. Relisez les deux versions avec le son à partir du même instant."
+      }
+    ],
+    "example": "Edit the supplied six-second source clip. Keep exactly the same man: his facial structure, age, short brown hairstyle, clean-shaven face, skin texture and body proportions. Preserve the original seated position, framing, camera, expression, mouth movements, hand gesture and performance timing. Keep the original spoken English line and voice in sync; add no words, music or other voices. Keep him slightly left of center, with uncluttered space on the right for a graphic added later. Replace the home interior with the spectacular flight deck of an orbital spacecraft. A huge panoramic window behind him reveals Earth's luminous curved horizon, blue oceans and white cloud systems against deep black space. Strong architectural depth, brushed metal ribs and restrained amber console lights make this unmistakably a real spaceship, not a normal office. Earth drifts very slowly beyond the window while the camera remains as in the source. Keep his original gray T-shirt unchanged. Natural readable face lighting; cinematic, photorealistic materials. No helmet, face covering, new people, cuts, captions, readable screens, logos or graphics. The complete orbital environment is already visible in the first frame.",
+    "caution": "Les mêmes mots peuvent revenir avec une autre voix ou une expression différente. Si la voix d’origine est indispensable, conservez la piste et vérifiez le mouvement des lèvres avec cet enregistrement.",
+    "cta": "Remplacer un décor",
+    "href": "/app?engine=wan-3-prime&mode=v2v",
+    "related": [
+      "17",
+      "19"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "19",
+    "group": "edit",
+    "slug": "video-cutout",
+    "title": "Retirer le fond d’une vidéo et garder la transparence",
+    "summary": "Pour replacer une personne sur un autre fond au montage, sélectionnez un arrière-plan transparent dans MaxVideoAI et téléchargez un format avec canal alpha. Ce canal indique au logiciel quelles zones laisser transparaître.",
+    "needs": "Une vidéo MP4, MOV ou WebM de 60 secondes maximum et un logiciel de montage qui lit le format avec transparence choisi.",
+    "steps": [
+      {
+        "title": "Importer l’original",
+        "body": "Dans Outils, ouvrez la suppression d’arrière-plan. Importez un fichier local ou choisissez une vidéo dans Médias. Regardez un passage où le sujet bouge devant le décor."
+      },
+      {
+        "title": "Choisir un format avec transparence",
+        "body": "Réglez l’arrière-plan sur Transparent. Dans les options, choisissez WebM VP9 + alpha pour le Web. Indiquez si vous souhaitez conserver la piste audio d’origine."
+      },
+      {
+        "title": "Contrôler le détourage",
+        "body": "Vérifiez le prix du plan puis lancez la suppression du fond. Téléchargez le fichier. Dans votre logiciel de montage, placez-le au-dessus d’un aplat de couleur et regardez le sujet bouger."
+      }
+    ],
+    "example": "Le geste des mains illustre un détourage réalisé au montage. Essayez votre résultat sur du jaune pâle, puis du bleu foncé. Observez les cheveux sur le fond clair et le passage du bleu entre les doigts en mouvement.",
+    "caution": "Certains lecteurs affichent le noir à la place de la transparence. Faites le test dans un logiciel compatible avec le canal alpha du WebM avant de recommencer. Un fond vert uni doit encore être retiré au montage.",
+    "cta": "Retirer l’arrière-plan",
+    "href": "/app/tools/background-removal",
+    "related": [
+      "08",
+      "18"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "20",
+    "group": "edit",
+    "slug": "video-upscale",
+    "title": "Agrandir une vidéo en 1080p",
+    "summary": "L’outil d’agrandissement vidéo de MaxVideoAI prépare un plan de faible définition pour un cadre plus grand. Choisissez la taille et le format du fichier, puis regardez les détails en mouvement à la taille de diffusion.",
+    "needs": "Le meilleur fichier d’origine disponible et la définition attendue au montage. Évitez les copies déjà compressées par une messagerie.",
+    "steps": [
+      {
+        "title": "Choisir le fichier vidéo",
+        "body": "Dans Outils, ouvrez l’agrandissement vidéo. Importez le fichier ou choisissez-le dans Médias. Vérifiez la durée et les dimensions de la source pour évaluer l’agrandissement demandé."
+      },
+      {
+        "title": "Définir la taille de sortie",
+        "body": "Choisissez 1080p dans le réglage de taille. Ouvrez les options pour vérifier la méthode et le format. Ici, sélectionnez SeedVR2 Video Upscale avec une taille cible et une sortie MP4."
+      },
+      {
+        "title": "Examiner le mouvement",
+        "body": "Vérifiez le prix calculé pour le fichier, puis lancez l’agrandissement. Lisez le résultat en taille réelle. Comparez un contour en mouvement au même passage de la source."
+      }
+    ],
+    "example": "Passer de 1 280 × 720 à 1 920 × 1 080 augmente chaque côté de moitié. Dans le plan original de Soundcheck, suivez les anneaux du haut-parleur rouge en mouvement. Vérifiez si leur espacement reste régulier après agrandissement.",
+    "caution": "Une image nette à l’arrêt peut scintiller en mouvement. Si la caméra a perdu le point pendant la prise, examinez ce passage à part dans l’outil de correction de mise au point.",
+    "cta": "Agrandir une vidéo",
+    "href": "/app/tools/upscale?kind=video",
+    "related": [
+      "09",
+      "21"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "21",
+    "group": "edit",
+    "slug": "video-focus",
+    "title": "Corriger la mise au point sur un passage vidéo",
+    "summary": "Dans MaxVideoAI, vous pouvez sélectionner le passage flou et régler l’intensité de la correction. Commencez par l’intensité normale pour juger les détails sur un visage en mouvement.",
+    "needs": "Le fichier d’origine avec un passage flou. Repérez aussi une image nette juste avant ou après, qui servira de point de comparaison.",
+    "steps": [
+      {
+        "title": "Repérer le flou",
+        "body": "Dans Outils, choisissez Corriger la mise au point puis Vidéo. Importez la prise. Regardez à quel moment les yeux deviennent flous et quand ils retrouvent leur netteté."
+      },
+      {
+        "title": "Limiter la correction",
+        "body": "Sélectionnez Modifier le passage et délimitez un extrait de 1 à 30 secondes. Si possible, incluez le retour au point. Cliquez sur Utiliser ce passage et choisissez Normale dans Intensité de la correction."
+      },
+      {
+        "title": "Vérifier la durée facturée",
+        "body": "Cliquez sur Voir le prix et contrôlez la durée avant de choisir Confirmer le prix et créer. Comparez les yeux, les cheveux et la peau en mouvement. Gardez l’original pour apprécier l’effet de la correction."
+      }
+    ],
+    "example": "Dans l’exemple de Soundcheck, la sélection va de la quatrième à la septième seconde. Sur ces trois secondes de test, examinez les yeux près du portable, puis regardez si les contours des lettres à l’écran se durcissent.",
+    "caution": "Une correction forte peut durcir les contours. Si le flou vient d’un mouvement rapide, certains détails peuvent rester invisibles malgré des contours plus nets.",
+    "cta": "Corriger la mise au point",
+    "href": "/app/tools/video-focus-fix",
+    "related": [
+      "20",
+      "17"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "22",
+    "group": "edit",
+    "slug": "subtitles",
+    "title": "Créer des sous-titres modifiables et télécharger un fichier SRT",
+    "summary": "L’outil Sous-titres de MaxVideoAI transcrit les paroles et vous laisse corriger le texte et les horaires. Téléchargez un fichier SRT pour ajouter une piste de sous-titres séparée sur YouTube.",
+    "needs": "La vidéo avec son audio d’origine et l’orthographe des noms propres. Pour une piste de texte séparée, un enregistrement audio suffit aussi.",
+    "steps": [
+      {
+        "title": "Transcrire les paroles",
+        "body": "Dans Outils, ouvrez Sous-titres et importez le fichier. Vérifiez la langue parlée et le prix de la transcription avant de confirmer. Écoutez les premiers mots en relisant le texte obtenu."
+      },
+      {
+        "title": "Corriger les répliques",
+        "body": "Rectifiez les noms, la ponctuation et les mots oubliés. Ajustez le début et la fin de chaque sous-titre pour le caler sur la voix. Enregistrez les modifications. Le style sert si vous prévoyez d’incruster le texte dans l’image."
+      },
+      {
+        "title": "Télécharger la piste",
+        "body": "Choisissez le SRT pour une piste séparée ou le VTT pour un lecteur Web compatible. Relisez la vidéo d’origine avec ces sous-titres. Vérifiez le début et la fin pour repérer un éventuel décalage."
+      }
+    ],
+    "example": "Dans le fichier original de Soundcheck, « That screen outside? » va de 0,066 à 1,209 seconde. « No sound. » commence à 1,500 seconde. Relisez le raccord pour vérifier que la première question disparaît avant la réponse.",
+    "caution": "Le SRT contient le texte et les horaires. Pour des sous-titres incrustés, utilisez l’export MP4 avec une source vidéo et vérifiez le coût supplémentaire éventuel. Un fichier audio seul ne fournit pas d’image.",
+    "cta": "Créer des sous-titres",
+    "href": "/app/tools/subtitles",
+    "related": [
+      "35",
+      "15"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "23",
+    "group": "character",
+    "slug": "create-character",
+    "title": "Créer et enregistrer un personnage réutilisable",
+    "summary": "Avec Character Studio dans MaxVideoAI, vous pouvez créer un visage et le retrouver pour une autre scène. Enregistrez son identité sous un nom facile à reconnaître dans Mes personnages.",
+    "needs": "Quelques traits distinctifs pour un personnage original. Une photo de départ est facultative dans le mode de création par IA.",
+    "steps": [
+      {
+        "title": "Définir le personnage",
+        "body": "Dans Outils, ouvrez Character Studio et choisissez la création de personnage par IA. Si l’écran d’accueil apparaît, choisissez Partir de zéro. Sélectionnez un type ou décrivez votre idée. Une description personnelle remplace le type sélectionné. Les autres traits restent actifs s’ils sont compatibles."
+      },
+      {
+        "title": "Choisir la référence",
+        "body": "Réglez la coiffure et le style vestimentaire. Choisissez Portrait pour une seule image ou une planche pour examiner quatre vues et quatre portraits. Lisez le prix estimé pour le format choisi puis cliquez sur Générer le personnage."
+      },
+      {
+        "title": "Enregistrer l’identité",
+        "body": "Observez les yeux, la naissance des cheveux et les signes distinctifs. Choisissez Garder ce personnage et donnez-lui un nom. Rouvrez Mes personnages pour vous assurer de le retrouver."
+      }
+    ],
+    "example": "Pour la batteuse sur le toit, essayez de longues tresses foncées, un gilet bordeaux sur un débardeur noir et un contre-jour chaud. Nommez le portrait « Nia, batteuse sur le toit » pour la retrouver même si vous changez sa tenue.",
+    "caution": "L’enregistrement dans Médias conserve le fichier. La commande Garder ce personnage crée une identité nommée que vous pourrez sélectionner de nouveau.",
+    "cta": "Ouvrir Character Studio",
+    "href": "/app/tools/character-builder",
+    "related": [
+      "24",
+      "05"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "24",
+    "group": "character",
+    "slug": "use-character",
+    "title": "Animer un personnage enregistré dans Médias",
+    "summary": "Dans MaxVideoAI, ouvrez la section Personnages de Médias pour reprendre une identité ou une tenue précise. La commande Animer cette image envoie votre sélection dans le générateur vidéo.",
+    "needs": "Un personnage enregistré et une image où l’on distingue les traits à conserver dans le prochain plan.",
+    "steps": [
+      {
+        "title": "Retrouver le personnage",
+        "body": "Ouvrez Médias puis Personnages. Sélectionnez le personnage par son nom. Vérifiez le visage sur l’identité d’origine avant de parcourir les autres apparences enregistrées."
+      },
+      {
+        "title": "Choisir la bonne tenue",
+        "body": "Si le plan exige un gilet précis, choisissez l’image où le personnage le porte déjà. Ouvrez-la puis cliquez sur Animer cette image. Vérifiez que la bonne vignette apparaît dans le générateur."
+      },
+      {
+        "title": "Demander un petit mouvement",
+        "body": "Vérifiez le modèle et le rôle de l’image. Placez-la en début de plan pour reprendre le cadrage ou en référence pour guider l’apparence si le modèle le permet. Décrivez une légère rotation de la tête, vérifiez le prix et générez la vidéo."
+      }
+    ],
+    "example": "La batteuse lève les yeux de sa batterie et tourne légèrement la tête vers la lumière. Garde le reflet cuivré sur ses longues tresses foncées. Laisse visibles son débardeur noir et son gilet bordeaux. La caméra reste fixe.",
+    "caution": "L’identité sert de repère visuel. Surveillez les yeux, les tresses et le gilet pendant le mouvement. Si la tenue est incorrecte dès la première image, vérifiez la version envoyée.",
+    "cta": "Retrouver un personnage",
+    "href": "/app/library?section=characters",
+    "related": [
+      "23",
+      "26"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "25",
+    "group": "character",
+    "slug": "motion-transfer",
+    "title": "Transférer le mouvement d’une vidéo à un personnage",
+    "summary": "Motion Transfer associe une photo du personnage à une vidéo du geste. Dans MaxVideoAI, choisissez Contrôle du mouvement pour suivre le geste de près ou Inspiration vidéo pour une interprétation plus libre.",
+    "needs": "Une photo du personnage et une vidéo que vous pouvez utiliser. Avec une référence dans Wan 3, choisissez de 2 à 15 secondes entières à 16 i/s ou plus. Vérifiez que les mains et les pieds restent visibles.",
+    "steps": [
+      {
+        "title": "Choisir la photo",
+        "body": "Dans Outils, ouvrez Motion Transfer. Connectez-vous si nécessaire. Ajoutez une seule vue où la pose se lit bien. Pour la marche, choisissez une photo en pied où les deux chaussures sont visibles."
+      },
+      {
+        "title": "Isoler le geste",
+        "body": "Ajoutez la vidéo et choisissez un passage avec un début et une fin bien marqués. Regardez-le une fois. Vérifiez que les poignets, les genoux et les chevilles restent visibles au changement de direction."
+      },
+      {
+        "title": "Régler le guidage",
+        "body": "Ouvrez les réglages avancés. Choisissez Contrôle du mouvement si disponible ou Inspiration vidéo pour un guidage plus libre. Vérifiez le cadrage et le son. Cliquez sur Voir le prix, vérifiez l’extrait et confirmez."
+      }
+    ],
+    "example": "Cette marche de quatre secondes utilise une référence vidéo dans Wan 3 en 480p. La personne en rose donne la démarche et la femme en bleu l’apparence. Arrêtez les deux vidéos à 1,5 seconde. Comparez le pied posé au sol et la hauteur du talon arrière.",
+    "caution": "Une planche de personnage contient plusieurs poses qui peuvent prêter à confusion. Sélectionnez une vue unique. Si une autre personne masque le geste dans la vidéo, choisissez un passage plus dégagé.",
+    "cta": "Ouvrir Motion Transfer",
+    "href": "/app/tools/motion-transfer",
+    "related": [
+      "23",
+      "13"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "26",
+    "group": "character",
+    "slug": "lip-sync",
+    "title": "Synchroniser un visage avec une réplique enregistrée",
+    "summary": "Dans MaxVideoAI, Lip Sync utilise une voix enregistrée pour animer un portrait ou ajuster les lèvres dans une vidéo. En mode Vidéo, les extraits son et image doivent avoir la même durée.",
+    "needs": "Un visage dégagé et une piste de voix isolée. Avec un portrait dans Wan 3, préparez un MP3 ou WAV de 2 à 15 secondes et de 15 Mo maximum. Utilisez votre propre prestation ou obtenez l’accord pour le visage et la voix.",
+    "steps": [
+      {
+        "title": "Choisir Photo ou Vidéo",
+        "body": "Dans Outils, ouvrez Lip Sync et connectez-vous. Choisissez Photo pour un portrait fixe ou Vidéo pour un visage en mouvement. Ajoutez la source et vérifiez que la bouche est dégagée."
+      },
+      {
+        "title": "Caler la réplique",
+        "body": "Ajoutez la voix. En mode Vidéo, choisissez deux extraits de durée égale. Laissez de la place pour le premier son et la fermeture des lèvres après le dernier mot. Repérez les mains qui passent devant la bouche."
+      },
+      {
+        "title": "Vérifier le jeu",
+        "body": "Regardez l’extrait et vérifiez la durée et le prix avant de confirmer. Regardez le résultat une fois avec le son puis sans le son pour observer l’ouverture et la fermeture des lèvres."
+      }
+    ],
+    "example": "L’exemple du portrait associe une photo à 10,37 secondes de voix. Wan 3 a fourni onze secondes d’image. MaxVideoAI a retiré l’excédent à la fin en gardant toute la voix sélectionnée. Écoutez le dernier mot pour vous assurer qu’il est entier.",
+    "caution": "Les deux extraits vidéo et audio doivent avoir la même durée. Si l’un est trop court, réduisez l’autre ou réenregistrez la phrase. Ne comptez pas sur une répétition ou un étirement automatique.",
+    "cta": "Ouvrir Lip Sync",
+    "href": "/app/tools/lip-sync",
+    "related": [
+      "27",
+      "22"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "27",
+    "group": "audio",
+    "slug": "voice-over",
+    "title": "Générer une voix off à partir d’un script",
+    "summary": "Collez le texte à dire dans Voix off sur MaxVideoAI, puis choisissez une voix et une langue. La commande Écouter la voix permet d’entendre un extrait avant de générer le script.",
+    "needs": "Un texte court, ponctué aux endroits où la voix doit respirer. La phrase en anglais vient de la voix off de Brian pour By the Shot. Le montant cité correspond à cette prise vidéo précise. Vérifiez le prix actuel pour votre projet.",
+    "steps": [
+      {
+        "title": "Ouvrir l’outil de narration",
+        "body": "Dans Audio, choisissez Voix off puis Eleven v4. Saisissez les paroles dans Votre script. Retirez les indications de caméra, les numéros de plans et les notes destinées au montage."
+      },
+      {
+        "title": "Essayer une voix",
+        "body": "Choisissez Brian et la langue anglaise pour l’exemple ci-dessous. Cliquez sur Écouter la voix pour juger le timbre. Lisez aussi le texte vous-même à voix haute pour vérifier qu’il tient dans le plan."
+      },
+      {
+        "title": "Générer la prise",
+        "body": "Regardez le prix du texte entier avant de cliquer sur Générer. Écoutez la voix en regardant l’image. Vérifiez la prononciation des noms et les pauses puis choisissez Télécharger l’original pour votre montage."
+      }
+    ],
+    "example": "That four-second shot cost us 64 cents to generate.",
+    "caution": "L’aperçu fait entendre un échantillon de voix. Les mots, la ponctuation et la langue du script peuvent modifier le débit et la prononciation de la prise.",
+    "cta": "Créer une voix off",
+    "href": "/app/audio?intent=voice",
+    "related": [
+      "26",
+      "29"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "28",
+    "group": "audio",
+    "slug": "sound-effects",
+    "title": "Créer un bruitage pour un instant précis",
+    "summary": "Dans MaxVideoAI, Effets sonores produit un fichier séparé à caler au montage. Décrivez le premier impact, les petits bruits qui suivent et le temps qu’ils mettent à disparaître.",
+    "needs": "Un geste à sonoriser. Le son du chocolat dans l’exemple a été travaillé au montage. Le prompt ci-dessous est un exercice pour créer votre propre bruitage.",
+    "steps": [
+      {
+        "title": "Décrire l’impact",
+        "body": "Dans Audio, ouvrez Effets sonores. Dans Décrivez le son, précisez à ElevenLabs SFX v3 ce qui se brise, à quelle distance et avec quel écho. Limitez le texte à 450 caractères."
+      },
+      {
+        "title": "Laisser le son s’éteindre",
+        "body": "Demandez une prise sans musique, dialogue ni chant. Choisissez trois secondes pour un craquement suivi de quelques miettes qui tombent. Vérifiez le prix puis générez le son. Écoutez s’il y a un impact de trop."
+      },
+      {
+        "title": "Caler le bruitage",
+        "body": "Téléchargez le fichier et placez-le sous le plan au montage. Alignez le pic le plus net de la forme d’onde avec la première fissure visible. Laissez les petits bruits se prolonger quand la cuillère remonte."
+      }
+    ],
+    "example": "Un claquement net et proche quand une fine coque de chocolat se brise sous une cuillère à café. Deux petits éclats tintent sur une assiette en porcelaine, puis silence. Son sec de studio. Ni musique, ni parole, ni chant.",
+    "caution": "Le fichier peut commencer par un silence. Calez l’impact lui-même. Si la vidéo contient déjà un craquement, écoutez les pistes séparément pour éviter de doubler le coup.",
+    "cta": "Créer un bruitage",
+    "href": "/app/audio?intent=sfx",
+    "related": [
+      "12",
+      "14"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "29",
+    "group": "audio",
+    "slug": "music",
+    "title": "Composer une musique instrumentale pour une voix off",
+    "summary": "Dans MaxVideoAI, choisissez Instrumentale et Lyria 3 Clip pour obtenir trente secondes de musique. Le champ Direction musicale sert à ménager une place à la voix et le réglage Tempo fixe la pulsation.",
+    "needs": "Une durée cible et une phrase enregistrée à écouter avec la musique au montage. L’exemple de mixage utilise la musique de la série pour illustrer l’équilibre des niveaux.",
+    "steps": [
+      {
+        "title": "Choisir la durée",
+        "body": "Ouvrez Audio puis Instrumentale. Choisissez Lyria 3 Clip pour 30 secondes. Si vous avez besoin d’un arrangement plus long, regardez Lyria 3 Pro, qui propose des morceaux jusqu’à 3 minutes et 4 secondes."
+      },
+      {
+        "title": "Décrire l’arrangement",
+        "body": "Dans Direction musicale, précisez les instruments, le début du morceau et son évolution. Essayez une ligne de basse douce, des balais à la batterie et une première mesure discrète. Demandez une version sans chant."
+      },
+      {
+        "title": "Écouter avec la voix",
+        "body": "Réglez le tempo sur 90 BPM pour cet exemple. Vérifiez le prix et lancez la génération. Au montage, glissez la musique sous la voix. Écoutez à volume confortable et baissez la piste musicale si elle masque des mots."
+      }
+    ],
+    "example": "Début instrumental discret, batterie aux balais et contrebasse chaleureuse. Première mesure très aérée. À mi-parcours, ajoute un court motif de guitare étouffée. Laisse résonner la dernière note. Sans voix.",
+    "caution": "Le tempo donne une pulsation sans imposer un accent sur une image précise. Calez les temps forts indispensables sur les gestes au montage.",
+    "cta": "Composer une musique instrumentale",
+    "href": "/app/audio?intent=music",
+    "related": [
+      "27",
+      "30"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "30",
+    "group": "audio",
+    "slug": "song",
+    "title": "Créer une chanson avec ses propres paroles",
+    "summary": "Dans MaxVideoAI, le mode Musique chantée de MiniMax Music 2.6 propose deux champs distincts. Décrivez le son du groupe dans Direction musicale et placez le texte à chanter dans Paroles.",
+    "needs": "Des paroles originales ou que vous pouvez utiliser. Cet exercice adapte la consigne de la leçon de danse Airwalk. Les deux passages [Hook] et le refrain sont extraits des paroles originales en anglais.",
+    "steps": [
+      {
+        "title": "Choisir le style musical",
+        "body": "Ouvrez Audio puis Musique chantée. Rédigez au moins dix caractères dans Direction musicale. Essayez une dance-pop à 130 BPM avec une basse rebondissante, des claquements de mains, un piano enjoué et une voix masculine rythmée en anglais. Réservez le temps fort au refrain."
+      },
+      {
+        "title": "Séparer les phrases",
+        "body": "Dans Paroles, collez l’extrait ci-dessous en séparant les deux passages [Hook] et le refrain [Chorus]. Le champ accepte jusqu’à 3 500 caractères. Pour une leçon plus longue, ajoutez le premier temps du décompte et laissez des passages instrumentaux entre les gestes."
+      },
+      {
+        "title": "Écouter le refrain",
+        "body": "Vérifiez le prix avant de choisir Générer. Écoutez l’accent sur « Airwalk » et l’espace entre « Two » et « Three ». Si les deux gestes s’enchaînent trop vite, ajustez la direction musicale avant une nouvelle prise."
+      }
+    ],
+    "example": "[Hook]\nTwo! Step, step, follow my feet.\n\n[Hook]\nThree! Put it together with me.\n\n[Chorus]\nAirwalk! We're walking on air!\nAirwalk! Now do it with me!",
+    "caution": "La durée dépend des paroles. Pour la chanson complète, nous visions 25,6 secondes et avons obtenu environ 40,8 secondes. L’extrait abrégé donnera une autre prise. Vérifiez le calage sur les images.",
+    "cta": "Créer une chanson",
+    "href": "/app/audio?intent=song",
+    "related": [
+      "29",
+      "22"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "31",
+    "group": "studio",
+    "slug": "milo-prompt",
+    "title": "Transformer une idée en prompt vidéo avec Milo",
+    "summary": "Dans le générateur vidéo de MaxVideoAI, Milo vous aide à rédiger un prompt pour le modèle choisi. Le bouton Utiliser le prompt place sa proposition dans votre brouillon. Vous décidez quand lancer la vidéo.",
+    "needs": "Un compte connecté et une idée de plan. La demande sur la batteuse est un exercice de rédaction. La prise de la galerie a été réalisée séparément, avec un léger mouvement de caméra.",
+    "steps": [
+      {
+        "title": "Poser le contexte",
+        "body": "Ouvrez Vidéo et choisissez le modèle. Pour le plan sur le toit, nous utilisons Seedance 2.5 Flash. Ajoutez la photo utile, vérifiez le format et la durée, puis ouvrez l’onglet Assistant IA à côté de Prompt."
+      },
+      {
+        "title": "Donner une contrainte à Milo",
+        "body": "Décrivez le sujet et une action visible. Pour la batteuse sur le toit, demandez deux coups distincts et une caméra fixe. Précisez que vous voulez un prompt adapté au modèle sélectionné."
+      },
+      {
+        "title": "Appliquer et relire le brouillon",
+        "body": "Lisez la proposition. Si Milo a ajouté un mouvement de caméra, demandez-lui de le retirer. Choisissez Utiliser le prompt, relisez le texte dans Prompt et vérifiez les réglages et le prix avant de générer."
+      }
+    ],
+    "example": "Une batteuse sur un toit. Garde la caméra fixe et fais-lui jouer deux coups bien distincts. Écris un seul plan continu pour le modèle que j’ai sélectionné.",
+    "caution": "Si vous avez changé les réglages entre-temps, choisissez Vérifier et utiliser quand le bouton apparaît ou demandez une nouvelle proposition. L’assistance et la création de médias ont des tarifs et des limites distincts.",
+    "cta": "Ouvrir le générateur vidéo",
+    "href": "/app",
+    "related": [
+      "01",
+      "32"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "32",
+    "group": "studio",
+    "slug": "studio-brief",
+    "title": "Démarrer un projet dans Studio avec une idée de scène",
+    "summary": "Ouvrez Studio dans MaxVideoAI et dites à Milo ce que le public doit voir et entendre. Vous pouvez demander un découpage écrit, ajuster un détail et consulter le prix d’un seul plan avant de créer des médias.",
+    "needs": "Un compte MaxVideoAI connecté et une idée de scène. Le choix du modèle peut venir ensuite.",
+    "steps": [
+      {
+        "title": "Préciser l’objectif",
+        "body": "Dans Studio, démarrez un projet. Choisissez Développer une idée si l’accueil est visible. Présentez à Milo le public, le format et l’enjeu de la scène. Pour annoncer un concert, tout le plan pourrait mener à la première note."
+      },
+      {
+        "title": "Donner un début et une fin",
+        "body": "Dans Message à Milo, décrivez une tromboniste dans une piscine vide en plein soleil. La caméra s’approche au moment où elle lève son instrument. Demandez un découpage écrit et précisez d’attendre avant de générer. Cliquez sur Envoyer à Milo."
+      },
+      {
+        "title": "Revoir un choix",
+        "body": "Relisez le découpage. Demandez par exemple de commencer sur un plan plus large, puis de chiffrer le premier plan seul. Vérifiez le modèle, la durée, les références et le son avant d’approuver une prise précise."
+      }
+    ],
+    "example": "Prépare une courte annonce pour une soirée jazz. Ouvre en plan large sur une tromboniste dans une piscine vide au soleil. Approche-toi jusqu’à ce qu’elle joue une note qui résonne sur le carrelage. Propose un découpage écrit. Attends mon accord pour créer des médias.",
+    "caution": "Une conversation peut utiliser le quota de Milo ou une assistance payante. La génération d’un plan a son propre prix. Vérifiez les deux avant de poursuivre.",
+    "cta": "Démarrer un projet Studio",
+    "href": "/app/studio",
+    "related": [
+      "33",
+      "34"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "33",
+    "group": "studio",
+    "slug": "storyboard",
+    "title": "Préparer un storyboard en deux plans avec Milo",
+    "summary": "Dans MaxVideoAI Studio, demandez à Milo un storyboard écrit avec une durée, une action et un point de coupe par plan. Une publicité de quatorze secondes peut commencer par deux plans de sept secondes.",
+    "needs": "Un produit, un public et une durée cible. Une photo et une musique aident à imaginer le raccord.",
+    "steps": [
+      {
+        "title": "Fixer la durée totale",
+        "body": "Dans Studio, demandez une publicité de quatorze secondes en deux plans pour une gourde. Demandez un découpage écrit avec les horaires de début et de fin. Précisez qu’il faut attendre avant toute génération."
+      },
+      {
+        "title": "Décrire le raccord",
+        "body": "Réservez les sept premières secondes à un gros plan sur la gourde dans une lumière douce. De sept à quatorze secondes, montrez la personne qui l’emporte au parc. Pour le raccord, précisez un détail à conserver comme la couleur du bouchon."
+      },
+      {
+        "title": "Tester la coupe sur le papier",
+        "body": "Demandez à Milo de marquer un temps fort à sept secondes et de lister les détails du produit à conserver. Écoutez la musique à cet instant et vérifiez que les modèles acceptent les durées prévues avant de demander les prix."
+      }
+    ],
+    "example": "Écris un storyboard de 14 secondes en deux plans. Commence en gros plan sur la gourde isotherme dans une lumière douce. À sept secondes, coupe sur un temps fort pour montrer la personne qui emporte la même gourde au parc. Termine sur le produit. Indique les durées et les actions. Découpage écrit uniquement.",
+    "caution": "Le point de coupe proposé peut tomber un peu avant ou après le temps fort réel. Vérifiez le prix de chaque prise et ajustez le raccord au montage.",
+    "cta": "Préparer un storyboard",
+    "href": "/app/studio",
+    "related": [
+      "34",
+      "35"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "34",
+    "group": "studio",
+    "slug": "studio-references",
+    "title": "Donner un rôle à chaque image et à la musique dans Studio",
+    "summary": "Dans MaxVideoAI Studio, joignez au prochain message les références dont Milo doit tenir compte. Utilisez le nom de chaque carte pour distinguer le produit, la personne et le rythme.",
+    "needs": "Une photo nette du produit et un portrait que vous pouvez utiliser. Ajoutez une musique si le montage doit suivre une pulsation.",
+    "steps": [
+      {
+        "title": "Ajouter les fichiers",
+        "body": "Dans la conversation Studio, cliquez sur le bouton + pour ouvrir la bibliothèque. Importez la photo du produit et le portrait ou choisissez des fichiers enregistrés. Ajoutez-les à la conversation. Repérez la carte de la gourde et celle de la personne."
+      },
+      {
+        "title": "Joindre les bonnes références",
+        "body": "Sur chaque carte utile, sélectionnez Joindre au prochain message ou Citer dans le message selon les options proposées. Reprenez les libellés de votre projet. La première photo de cet exemple s’appelle Image 1, l’ordre peut varier chez vous."
+      },
+      {
+        "title": "Expliquer les rôles",
+        "body": "Indiquez ce qu’il faut reprendre de chaque fichier. Demandez à Milo si le modèle proposé accepte les deux images et le son ensemble. Vérifiez les références et le prix de la proposition avant d’approuver la prise."
+      }
+    ],
+    "example": "Utilise Image 1 pour la gourde isotherme et Image 2 pour la personne qui la porte. Suis le rythme d’Audio 1. Vérifie quel modèle accepte ces trois références ensemble et propose-moi le plan avant de générer.",
+    "caution": "Un fichier visible dans la conversation peut manquer dans une demande. Si une référence manque dans la proposition, joignez-la de nouveau et faites actualiser le plan. Retirez la consigne musicale si vous n’avez pas de piste.",
+    "cta": "Ajouter des références dans Studio",
+    "href": "/app/studio",
+    "related": [
+      "12",
+      "33"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "35",
+    "group": "studio",
+    "slug": "timeline",
+    "title": "Ordonner et raccourcir des plans dans la timeline de Studio",
+    "summary": "Dans une conversation MaxVideoAI Studio, ajoutez les vidéos terminées à la timeline, déplacez-les et faites glisser un bord pour ajuster la coupe. Regardez le raccord en mouvement pour juger le rythme.",
+    "needs": "Deux plans prêts dans le même projet. Gardez les originaux dans Médias pour pouvoir essayer une autre version.",
+    "steps": [
+      {
+        "title": "Ajouter le premier plan",
+        "body": "Dans la conversation Studio, ouvrez la vidéo qui doit passer en premier. Choisissez Ajouter à la timeline. Recommencez avec la seconde vidéo après avoir vérifié qu’il s’agit de la bonne prise."
+      },
+      {
+        "title": "Ordonner la séquence",
+        "body": "Ouvrez la timeline et regardez l’ordre des plans. Si nécessaire, glissez le second juste après le premier. Lancez la lecture un peu avant la coupe et repérez une répétition du geste ou un temps mort."
+      },
+      {
+        "title": "Affiner le raccord",
+        "body": "Sélectionnez le plan puis Raccourcir. Déplacez la poignée de début ou de fin, ou entrez la durée à conserver dans Durée finale. Cliquez sur Appliquer pour enregistrer. Choisissez Lire le film et regardez le raccord avec le son."
+      }
+    ],
+    "example": "Dans l’exemple FIZZ, passez de la dernière gorgée au skateur au-dessus de la canette. Chaque plan dure trois secondes au départ. Sur le second, choisissez Début et entrez 2,75 dans Durée finale pour retirer le premier quart de seconde. Écoutez le rythme au raccord.",
+    "caution": "Gardez au moins une seconde du plan. Si Appliquer reste indisponible, vérifiez la durée et les pistes protégées ou verrouillées. Cette coupe ne peut pas ajouter d’images au-delà de la fin de la prise.",
+    "cta": "Ouvrir Studio",
+    "href": "/app/studio",
+    "related": [
+      "16",
+      "04"
+    ],
+    "exampleType": "example"
+  },
+  {
+    "id": "36",
+    "group": "connect",
+    "slug": "chatgpt",
+    "title": "Connecter MaxVideoAI à ChatGPT",
+    "summary": "Dans un espace ChatGPT compatible, connectez votre compte avec le plugin MaxVideoAI. Demandez la liste des modèles pour tester l’accès sans lancer de génération.",
+    "needs": "Un espace ChatGPT qui autorise le plugin et un compte MaxVideoAI. Les réglages de votre espace peuvent modifier les options visibles.",
+    "steps": [
+      {
+        "title": "Ouvrir la fiche officielle",
+        "body": "Depuis le guide MaxVideoAI pour ChatGPT, suivez le lien d’installation. Vérifiez le nom MaxVideoAI sur la fiche puis choisissez Install plugin. Si le plugin est déjà installé, passez à la connexion."
+      },
+      {
+        "title": "Autoriser le bon compte",
+        "body": "Choisissez Connect quand le bouton apparaît. Connectez-vous sur MaxVideoAI et vérifiez les accès demandés ainsi que le compte utilisé avant de poursuivre. Revenez dans ChatGPT."
+      },
+      {
+        "title": "Tester la connexion",
+        "body": "Dans une conversation, choisissez MaxVideoAI dans le menu + ou tapez @MaxVideoAI et sélectionnez le plugin. Demandez quels modèles acceptent une photo comme première image. Vérifiez que l’outil connecté a bien répondu."
+      }
+    ],
+    "example": "Demande à MaxVideoAI deux modèles vidéo qui acceptent une photo de départ. Compare les durées et les options audio disponibles. Affiche uniquement les choix. Ne génère aucun média.",
+    "caution": "Si le plugin manque, vérifiez l’espace de travail ouvert et ses autorisations. Saisissez les mots de passe et les codes sur la page de connexion. Gardez-les hors de la conversation.",
+    "cta": "Lire le guide pour ChatGPT",
+    "href": "/integrations/chatgpt",
+    "related": [
+      "37",
+      "38"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "37",
+    "group": "connect",
+    "slug": "chatgpt-photo",
+    "title": "Demander une vidéo de produit dans ChatGPT à partir d’une photo",
+    "summary": "Une fois MaxVideoAI connecté à ChatGPT, joignez une photo et demandez un mouvement de caméra. Vérifiez la source, le modèle et le prix exact de la proposition avant d’approuver la prise.",
+    "needs": "Un compte MaxVideoAI connecté et une photo que vous pouvez utiliser. La canette FIZZ Summer et le skateur montrent comment vérifier les lettres en mouvement. L’exemple utilise une vidéo existante.",
+    "steps": [
+      {
+        "title": "Joindre le produit",
+        "body": "Sélectionnez MaxVideoAI dans ChatGPT et joignez la photo si la conversation le permet. Si le module d’import privé s’ouvre, choisissez le fichier puis terminez l’envoi. Vous pouvez aussi partir d’une image dans Médias. Vérifiez quelle photo MaxVideoAI a reçue."
+      },
+      {
+        "title": "Demander un prix précis",
+        "body": "Demandez un travelling avant de cinq secondes. Si vous tenez au cadrage, précisez que la photo doit servir de première image. Demandez un modèle compatible, la résolution, le réglage audio et le prix exact pour un seul résultat."
+      },
+      {
+        "title": "Valider une seule prise",
+        "body": "Vérifiez la photo et les réglages chiffrés. Si vous souhaitez poursuivre, approuvez uniquement cette prise. Ouvrez la vidéo terminée et faites une pause à mi-parcours pour examiner les lettres et les contours."
+      }
+    ],
+    "example": "Utilise cette photo de la canette FIZZ Summer comme première image. Avance lentement vers elle pendant cinq secondes. Garde l’étiquette lisible quand un skateur passe au-dessus. Montre un modèle compatible, les réglages et le prix exact d’une seule vidéo muette. Attends mon accord.",
+    "caution": "Une référence peut guider l’apparence tout en laissant le premier cadre libre. Si la photo n’a pas le bon rôle dans la proposition, précisez-le et demandez un prix actualisé.",
+    "cta": "Ouvrir le guide pour ChatGPT",
+    "href": "/integrations/chatgpt",
+    "related": [
+      "36",
+      "12"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "38",
+    "group": "connect",
+    "slug": "claude",
+    "title": "Relier Claude à MaxVideoAI avec un connecteur personnalisé",
+    "summary": "Dans un espace Claude compatible, ajoutez MaxVideoAI comme connecteur MCP personnalisé, autorisez le compte puis activez le connecteur dans la conversation. Une demande de modèles suffit pour tester la connexion.",
+    "needs": "Un compte Claude qui permet les connecteurs personnalisés et un compte MaxVideoAI. Selon votre espace, un administrateur peut devoir activer cette option.",
+    "steps": [
+      {
+        "title": "Ajouter le connecteur",
+        "body": "Dans Claude, ouvrez Customize puis Connectors et choisissez Add custom connector. Nommez-le MaxVideoAI. Vérifiez l’adresse du serveur dans le guide officiel avant de la saisir."
+      },
+      {
+        "title": "Connecter le compte",
+        "body": "Depuis le guide, copiez l’adresse du serveur https://api.maxvideoai.com/mcp et collez-la dans le champ URL de Claude. Suivez la demande de connexion, identifiez-vous sur MaxVideoAI et lisez les autorisations avant de poursuivre."
+      },
+      {
+        "title": "Activer le connecteur",
+        "body": "Dans le menu + de la conversation, ouvrez Connectors et activez MaxVideoAI. Demandez quels modèles permettent d’animer une photo. Avant de vous fier à la réponse, vérifiez que Claude a utilisé le connecteur."
+      }
+    ],
+    "example": "Demande à MaxVideoAI quels modèles actuels permettent d’animer la photo d’une chambre d’hôtel. Compare deux options et dis-moi si je peux fixer une image de fin avec la lampe allumée. Ne lance aucune génération.",
+    "caution": "Si le connecteur figure dans la liste mais reste inaccessible, vérifiez son activation dans la conversation et la fin de la procédure de connexion. Ne copiez aucun identifiant sensible dans le chat.",
+    "cta": "Lire le guide pour Claude",
+    "href": "/integrations/claude",
+    "related": [
+      "39",
+      "40"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "39",
+    "group": "connect",
+    "slug": "codex",
+    "title": "Préparer une vidéo de lancement dans Codex avec MaxVideoAI",
+    "summary": "Installez le plugin MaxVideoAI et activez-le dans une tâche Codex compatible. Indiquez le fichier qui décrit le projet, puis demandez un découpage et une estimation avant de faire chiffrer une prise précise.",
+    "needs": "Un espace Codex qui autorise les plugins, un compte MaxVideoAI et une note de projet accessible à la tâche en cours.",
+    "steps": [
+      {
+        "title": "Installer le plugin",
+        "body": "Ouvrez le guide MaxVideoAI pour Codex et suivez le lien vers la fiche du plugin. Installez MaxVideoAI si nécessaire. Vérifiez que vous êtes dans le projet qui contient la note de lancement."
+      },
+      {
+        "title": "Activer le plugin pour la tâche",
+        "body": "Dans Sources, choisissez Use plugins puis MaxVideoAI. Suivez la demande de connexion sur MaxVideoAI. Donnez à Codex le chemin du fichier à consulter. Pour cet exemple, repérez la canette bleue FIZZ Winter dans la note."
+      },
+      {
+        "title": "Préparer un seul plan",
+        "body": "Demandez un plan de cinq secondes pour dévoiler le produit et une estimation du coût. Vérifiez les fichiers retenus et le modèle. Une fois l’idée arrêtée, demandez le prix exact d’une seule prise et relisez-le avant de l’approuver."
+      }
+    ],
+    "example": "Lis la note de lancement dans ce projet. Avec MaxVideoAI, propose un plan de cinq secondes pour dévoiler la canette bleue FIZZ Winter. Suggère un modèle, indique l’image à utiliser et estime le coût. Arrête-toi à la proposition.",
+    "caution": "Si la tâche ne trouve pas la note, vérifiez le projet et le chemin du fichier. Le prix estimé peut évoluer une fois les médias et les réglages de sortie précisés.",
+    "cta": "Lire le guide pour Codex",
+    "href": "/integrations/codex",
+    "related": [
+      "38",
+      "40"
+    ],
+    "exampleType": "prompt"
+  },
+  {
+    "id": "40",
+    "group": "connect",
+    "slug": "mcp-quote",
+    "title": "Vérifier un prix et retrouver une génération MaxVideoAI dans un chat",
+    "summary": "Si l’assistant cesse de répondre après votre accord, vérifiez la demande déjà envoyée avant d’en créer une autre. MaxVideoAI permet de chercher une génération par son identifiant ou de consulter les dernières demandes du compte.",
+    "needs": "Un compte MaxVideoAI connecté et si possible l’identifiant de la génération. Sinon, relevez l’heure approximative, le modèle et quelques mots distinctifs du prompt.",
+    "steps": [
+      {
+        "title": "Vérifier le devis",
+        "body": "Pour une demande finalisée, prepare_generation donne le prix exact et sa date d’expiration. Vérifiez la source, le modèle, la durée et le nombre de résultats. L’assistant doit attendre votre accord avant d’appeler confirm_generation une seule fois. Gardez l’identifiant du traitement obtenu."
+      },
+      {
+        "title": "Demander l’état actuel",
+        "body": "Demandez à l’assistant connecté d’appeler get_generation_status avec cet identifiant. Si le traitement continue, vérifiez de nouveau un peu plus tard. Une fois la génération terminée, ouvrez le résultat existant."
+      },
+      {
+        "title": "Retrouver un identifiant manquant",
+        "body": "Demandez list_recent_generations sur le même compte. Comparez l’heure, le modèle et le prompt avant d’ouvrir un résultat. Si plusieurs prises se ressemblent, demandez leurs identifiants et leurs états côte à côte."
+      }
+    ],
+    "example": "Retrouve mes dernières générations MaxVideoAI pour le plan de la danseuse sur les dalles bleues. Affiche l’heure, le modèle, l’identifiant et l’état de chacune. S’il n’y a qu’un résultat terminé, ouvre-le. Ne lance rien de nouveau.",
+    "caution": "L’identifiant du devis désigne une offre. Celui de la génération désigne une demande envoyée. Si une réponse manque, cherchez d’abord cette demande. Pour un nouvel essai, demandez un prix actualisé puis approuvez explicitement la nouvelle prise.",
+    "cta": "Lire la documentation MCP",
+    "href": "/docs/mcp",
+    "related": [
+      "36",
+      "04"
+    ],
+    "exampleType": "prompt"
+  }
+]
