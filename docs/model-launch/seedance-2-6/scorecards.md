@@ -4,7 +4,7 @@ Les commandes ci-dessous fonctionnent hors ligne. Elles ne lancent aucune géné
 
 ## Note éditoriale de la version standard
 
-La grille standard du 18 décembre suit le format des estimations éditoriales de lancement. Les onze critères et leurs sources figurent dans [le dossier d’évaluation](../../../data/benchmarks/seedance-2-6-evidence.v1.json). Les cinq tests livrés et les quatre nouveaux films originaux fournissent les observations. La moyenne de la fidélité, du mouvement et de la cohérence donne 8,6 sur 10. Les temps de production de ces essais ne constituent pas une mesure de la latence du service.
+Le 19 décembre, la rédaction a fixé la note de lancement de Seedance 2.6 à **9,2 sur 10**. Le catalogue, les comparatifs, les benchmarks et le sélecteur de modèles utilisent cette note via `editorialOverall` et `resolvePublishedOverall`. Les onze critères et leurs sources figurent dans [le dossier d’évaluation](../../../data/benchmarks/seedance-2-6-evidence.v1.json). Les cinq tests livrés et les quatre nouveaux films originaux fournissent les observations. Les onze évaluations du 18 décembre restent inchangées. La moyenne technique de la fidélité, du mouvement et de la cohérence reste à 8,6 sur 10 dans `technicalMean`. Les temps de production de ces essais ne constituent pas une mesure de la latence du service.
 
 Conserver le protocole complet ci-dessous pour les futures campagnes de mesure. Le présent relevé ne remplit pas les cases manquantes du protocole et ne déclenche aucune reprise. L’index refuse une seconde inscription du même modèle. Une révision ultérieure doit donc faire évoluer ensemble la ligne et ses preuves. Flash demeure séparé.
 
@@ -59,7 +59,7 @@ Pour la 2.6 standard, deux essais du prompt inchangé `product-text` ont été r
 | `speedStability` | Huit délais de livraison, échecs et reprises | 0 |
 | `pricing` | Utilité des prises au devis client à format égal | 0 |
 
-La méthode situe les défauts majeurs à 2, les usages possibles avec limites à 5, un résultat solide à 8 et un comportement exceptionnel à 10. L’index exige une note positive sur 10, avec une décimale au maximum. Aucun zéro de substitution. La moyenne technique s’arrondit à une décimale, sans note globale forcée. Le comparatif avec audio expose dix critères, la valeur au prix client reste dans le classement à onze critères.
+La méthode situe les défauts majeurs à 2, les usages possibles avec limites à 5, un résultat solide à 8 et un comportement exceptionnel à 10. L’index exige une note positive sur 10, avec une décimale au maximum. Aucun zéro de substitution. Le protocole de mesure calcule la moyenne technique au dixième. L’attribution d’une note éditoriale de lancement se fait séparément. Le comparatif avec audio expose dix critères, la valeur au prix client reste dans le classement à onze critères.
 
 La confiance `low` s’impose avec une seule prise source ou pour la vitesse. Plusieurs observations concordantes permettent `medium`. Ce petit échantillon ne permet aucune conclusion sur les autres formats, l’image vers vidéo ou la latence en production. La médiane et le P90 du service exigent 30 tâches terminées et 5 utilisateurs distincts sur 30 jours.
 
@@ -79,7 +79,7 @@ Après revue de la sortie, remplacer `EMPREINTE` par la valeur affichée de 64 c
 
 ```sh
 pnpm exec tsx --tsconfig frontend/tsconfig.json scripts/seedance-26-score.ts apply seedance-2-6 "$REVIEWS/standard" --confirm=EMPREINTE
-frontend/node_modules/.bin/tsx --tsconfig frontend/tsconfig.json --test tests/seedance-26-score.test.ts tests/benchmark-lab-data.test.ts tests/benchmark-score-review.test.ts
+frontend/node_modules/.bin/tsx --tsconfig frontend/tsconfig.json --test tests/seedance-26-score.test.ts tests/seedance-26-editorial.test.ts tests/benchmark-lab-data.test.ts tests/benchmark-score-review.test.ts
 git diff --check
 git status --short -- data/benchmarks
 ```

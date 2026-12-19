@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import methodology from '../data/benchmarks/benchmark-methodology.v1.json' with { type: 'json' };
 import { listRuntimeModels } from '../frontend/config/model-runtime';
-import { computeBenchmarkOverall } from '../frontend/lib/benchmark-overall';
+import { computeBenchmarkOverall, resolvePublishedOverall } from '../frontend/lib/benchmark-overall';
 import { loadBenchmarkLabStaticData } from '../frontend/server/benchmark-lab-data';
 import { loadAppEngineScoreMap, loadAppEngineScoreReviewMap } from '../frontend/src/server/engine-scores';
 import { buildBenchmarkPageData } from '../frontend/app/(localized)/[locale]/(marketing)/benchmarks/_lib/benchmark-page-data';
@@ -14,7 +14,7 @@ import { computeOverall as catalogOverall, loadEngineScores as loadCatalog } fro
 
 // Use a clean process for the actual score readers. The protocol simulations run in a disposable directory.
 
-test('the standard launch estimate stays separate from a complete pack and agrees across readers', async () => {
+test('the standard launch grade is distinct from the technical mean and agrees across readers', async () => {
   const slug = 'seedance-2-6';
   const index = JSON.parse(readFileSync('data/benchmarks/engine-scores.v1.json', 'utf8'));
   const rows = index.scores.filter((r: {modelSlug: string}) => r.modelSlug === slug);
@@ -22,7 +22,7 @@ test('the standard launch estimate stays separate from a complete pack and agree
   const row = rows[0];
   assert.equal(row.reviewStatus, 'editorial-estimated');
   assert.equal(row.evidenceFile, slug + '-evidence.v1.json');
-  assert.equal(row.editorialOverall, undefined);
+  assert.equal(row.editorialOverall, 9.2);
   const evidence = JSON.parse(readFileSync('data/benchmarks/' + row.evidenceFile, 'utf8'));
   const { editorialReview: review, criterionAssessments, publicCopy } = evidence;
   assert.equal(evidence.modelSlug, slug);
@@ -33,7 +33,13 @@ test('the standard launch estimate stays separate from a complete pack and agree
   assert.equal(review.standardSamples, 5);
   assert.equal(review.filmSamples, 4);
   assert.deepEqual(review.overallFields, methodology.overallFormula.fields);
-  assert.equal(computeBenchmarkOverall(row), review.overall);
+  assert.equal(row.last_updated, evidence.reviewedAt);
+  assert.equal(review.technicalMean, 8.6);
+  assert.equal(computeBenchmarkOverall(row), review.technicalMean);
+  assert.equal(review.overall, row.editorialOverall);
+  assert.ok(review.overallBasis);
+  assert.equal(resolvePublishedOverall(row), review.overall);
+  assert.equal(resolvePublishedOverall({ ...row, reviewStatus: undefined }), review.technicalMean);
   assert.deepEqual(Object.keys(criterionAssessments).sort(), methodology.criteria.map(c => c.id).sort());
   const ids = new Set(evidence.sources.map((s: { id: string }) => s.id));
   for (const { id } of methodology.criteria) {
@@ -56,6 +62,8 @@ test('the standard launch estimate stays separate from a complete pack and agree
     return;
   }
   assert.ok(benchmark);
+  assert.equal(benchmark.review?.assigned, true);
+  assert.equal(comparisons.get(slug)?.review?.assigned, true);
   assert.equal(Object.values(benchmark.metrics).filter(Number.isFinite).length, 11);
   for (const value of [benchmark.overall, app[slug], catalogOverall(catalog.get(slug)), hub.scores.get(slug), compareOverall(comparisons.get(slug))]) {
     assert.equal(value, review.overall);

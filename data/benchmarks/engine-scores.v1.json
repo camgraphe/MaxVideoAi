@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "last_updated": "2026-12-18",
+  "last_updated": "2026-12-19",
   "method": "manual-v1-internet-calibrated-with-platform-pricing",
   "scores": [
     {
@@ -230,6 +230,7 @@
     },
     {
       "modelSlug": "seedance-2-6",
+      "editorialOverall": 9.2,
       "fidelity": 8.4,
       "visualQuality": 9.2,
       "motion": 8.9,
@@ -241,10 +242,10 @@
       "controllability": 8.7,
       "speedStability": 6.9,
       "pricing": 7,
-      "last_updated": "2026-12-18",
+      "last_updated": "2026-12-19",
       "reviewStatus": "editorial-estimated",
       "evidenceFile": "seedance-2-6-evidence.v1.json",
-      "reviewNote": "Editorial estimates based on original Seedance 2.6 clips, camera and dialogue review, and customer quotes.",
+      "reviewNote": "MaxVideoAI editorial launch grade for multi-shot filmmaking. Individual criteria retain the assessments from the original clips and quotes.",
       "reviewConfidence": {
         "fidelity": "medium",
         "visualQuality": "medium",
