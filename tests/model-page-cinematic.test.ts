@@ -13,6 +13,7 @@ import finalMedia from '../frontend/config/model-cinematic-final-media.json';
 import startFrames from '../frontend/config/model-cinematic-start-frames.json';
 import publicProofs from '../frontend/config/model-cinematic-public-proofs.json';
 import heroDisplays from '../frontend/config/model-cinematic-hero-displays.json';
+import { approved as reviewedFilms, displayId } from '../frontend/server/seedance-26/reviewed-films';
 import nanoBanana3EditorialImages from '../frontend/config/nano-banana-3-editorial-images.json';
 import klingEditorialImages from '../frontend/config/model-kling-image-v4-editorial-images.json';
 import { parseSeedreamEditorialImages } from '../frontend/lib/seedream-editorial-images';
@@ -30,7 +31,9 @@ import { ModelCinematicZoom, ModelCinematicDetailCrop } from '../frontend/app/(l
 import { ModelCinematicPromptAssistant } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicPromptAssistant';
 import { ModelCinematicPricing } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicPricing';
 import { ModelCinematicExamples } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicExamples';
-import { buildCinematicFamilyLinks } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-discovery';
+import { ModelCinematicAlternatives } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_components/ModelCinematicAlternatives';
+import { getRuntimeModelById } from '../frontend/config/model-runtime';
+import { buildCinematicDetailLinks, buildCinematicFamilyLinks } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-cinematic-discovery';
 import type { ModelExamplesViewModel } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-examples-view-model';
 import { getPricingHubCopy } from '../frontend/app/(localized)/[locale]/(marketing)/pricing/_lib/pricingHubCopy';
 import { parseModelPromptingContent } from '../frontend/app/(localized)/[locale]/(marketing)/models/[slug]/_lib/model-page-prompting-content';
@@ -65,6 +68,27 @@ test('a video gallery entry survives without Flash renders and keeps concept fra
     const duplicate = structuredClone(examples);
     duplicate.cinematic!.gallery!.previewAssetId = presentation.hero.id;
     assert.throws(() => buildCinematicPresentation(presentation.content, duplicate, [], locale), /one placement/);
+  }
+});
+
+test('Flash comparisons keep the published 2.6 editorial link alongside the existing family links in each locale', () => {
+  const slug = 'seedance-2-5-flash';
+  const published = getRuntimeModelById('seedance-2-6')!.publication.model.published;
+  for (const locale of locales) {
+    const raw = read(slug, locale);
+    const content = parseModelCinematicContent(raw.cinematic, slug)!;
+    const decision = buildModelDecisionData({ engine: getFalEngineById(slug)!, locale, decisionContent: raw.decision })!;
+    const family = buildCinematicFamilyLinks(slug, locale);
+    const quickLinks = buildCinematicDetailLinks(content, decision.hero.quickLinks, locale);
+    const prefix = { en: '/models/', fr: '/fr/modeles/', es: '/es/modelos/' }[locale];
+    assert.deepEqual(quickLinks.map(link => link.href), published ? [prefix + 'seedance-2-6'] : []);
+    const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, messages: {}, timeZone: 'UTC' },
+      React.createElement(ModelCinematicAlternatives, { content: content.alternatives!, slug, family, quickLinks, locale })));
+    const document = new JSDOM(html).window.document;
+    const anchors = [...document.querySelectorAll('#compare a[href]')].map(a => a.getAttribute('href'));
+    assert.equal(anchors.filter(href => href === prefix + 'seedance-2-6').length, Number(published));
+    assert.ok(family.every(link => anchors.includes((locale === 'en' ? '' : `/${locale}`) + link.href)), 'all previously visible versions remain linked');
+    assert.ok(!anchors.some(href => href?.includes('seedance-2-6-flash')));
   }
 });
 
@@ -341,7 +365,14 @@ test('originals and displays retain measured geometry, immutable hashes and real
 });
 
 test('responsive cinematic hero displays retain their exact sources and immutable geometry', async () => {
-  const originals = [flashHero, magiIllustration, ...parseSeedreamEditorialImages(seedreamRecords), ...startFrames,
+  const videoHeroes = reviewedFilms.filter(film => film.slot === 'hero').map(film => ({
+    id: displayId(film),
+    original: film.poster,
+  }));
+  for (const hero of videoHeroes) {
+    assert.equal(heroDisplays.assets.filter(asset => asset.id === hero.id).length, 1, hero.id);
+  }
+  const originals = [...videoHeroes, flashHero, magiIllustration, ...parseSeedreamEditorialImages(seedreamRecords), ...startFrames,
     ...publicProofs, ...klingEditorialImages, ...nanoBanana3EditorialImages];
   for (const asset of heroDisplays.assets) {
     assert.equal(asset.originalSha256, originals.find(original => original.id === asset.id)?.original.sha256);

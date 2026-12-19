@@ -4558,6 +4558,1887 @@
       "pendingRenditions": {},
       "omissions": [],
       "failures": []
+    },
+    {
+      "assetId": "seedance-2-6-tous-les-etages",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/marketing-media/d5e2f36d-a100-4c8c-a41c-7b338a094d0d/c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4.mp4",
+        "sha256": "c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4",
+        "bytes": 31368763,
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "durationSeconds": 20.041667,
+          "containerDurationSeconds": 20.064,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 481,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 481,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 20,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "7cf4954c125b1e07228066794c5dbd9359fb3742a159c367fc6fdb2a629ffce3"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": null,
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 32000,
+            "durationSeconds": 20.064,
+            "startSeconds": 0,
+            "packetPayloadSha256": "90fdec2c56aa564a4f22195ae34a6f1d2f02f6e4f6430bd8a9782fdc6ca69ea2"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4/public-demo-v1/desktop/81dc20fac8fe56cc5874aec7f735013d0bb28bd4a85250ebc799e97e22426f3f.mp4",
+          "storageKey": "marketing/video-renditions/c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4/public-demo-v1/desktop/81dc20fac8fe56cc5874aec7f735013d0bb28bd4a85250ebc799e97e22426f3f.mp4",
+          "sha256": "81dc20fac8fe56cc5874aec7f735013d0bb28bd4a85250ebc799e97e22426f3f",
+          "bytes": 9380393,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 20.041667,
+            "containerDurationSeconds": 20.064,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 481,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 481,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 20,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "7cf4954c125b1e07228066794c5dbd9359fb3742a159c367fc6fdb2a629ffce3"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 20.064,
+              "startSeconds": 0,
+              "packetPayloadSha256": "90fdec2c56aa564a4f22195ae34a6f1d2f02f6e4f6430bd8a9782fdc6ca69ea2"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:00.425Z",
+            "contentType": "video/mp4",
+            "bytes": 9380393,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 9380393
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4/public-demo-v1/mobile/425da65670e27f5dc6b417706a66e4311a222ca8582d5a8c54916bd150cc4546.mp4",
+          "storageKey": "marketing/video-renditions/c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4/public-demo-v1/mobile/425da65670e27f5dc6b417706a66e4311a222ca8582d5a8c54916bd150cc4546.mp4",
+          "sha256": "425da65670e27f5dc6b417706a66e4311a222ca8582d5a8c54916bd150cc4546",
+          "bytes": 7331309,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 20.041667,
+            "containerDurationSeconds": 20.064,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 481,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 481,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 20,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "7cf4954c125b1e07228066794c5dbd9359fb3742a159c367fc6fdb2a629ffce3"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 20.064,
+              "startSeconds": 0,
+              "packetPayloadSha256": "90fdec2c56aa564a4f22195ae34a6f1d2f02f6e4f6430bd8a9782fdc6ca69ea2"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:00.552Z",
+            "contentType": "video/mp4",
+            "bytes": 7331309,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 7331309
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
+    },
+    {
+      "assetId": "seedance-2-6-la-noyee",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/marketing-media/e7c4a829-c9f5-48f8-b9a7-3073928b27db/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a.mp4",
+        "sha256": "0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a",
+        "bytes": 36960542,
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "durationSeconds": 30.041667,
+          "containerDurationSeconds": 30.08,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 721,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 721,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 30,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "7e5c0198ba539fcb6d98ff091c5b41e1c30c78634a4af72276070e359af6ae11"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": null,
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 32000,
+            "durationSeconds": 30.08,
+            "startSeconds": 0,
+            "packetPayloadSha256": "b0ab8f9c843d96e119ffe0ae07604c4242c40eb90dc664e8279d46acba449ce3"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a/public-demo-v1/desktop/752b95d5de352035fe515d1c596421685a4e35dd3e6e328932dbc9c23cebf3ca.mp4",
+          "storageKey": "marketing/video-renditions/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a/public-demo-v1/desktop/752b95d5de352035fe515d1c596421685a4e35dd3e6e328932dbc9c23cebf3ca.mp4",
+          "sha256": "752b95d5de352035fe515d1c596421685a4e35dd3e6e328932dbc9c23cebf3ca",
+          "bytes": 10991591,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 30.041667,
+            "containerDurationSeconds": 30.08,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 721,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 721,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 30,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "7e5c0198ba539fcb6d98ff091c5b41e1c30c78634a4af72276070e359af6ae11"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 30.08,
+              "startSeconds": 0,
+              "packetPayloadSha256": "b0ab8f9c843d96e119ffe0ae07604c4242c40eb90dc664e8279d46acba449ce3"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:00.675Z",
+            "contentType": "video/mp4",
+            "bytes": 10991591,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 10991591
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a/public-demo-v1/mobile/e29793208d627bdc854f046878dbe9acfca9bf766f133454b102bcb0c79fc5cd.mp4",
+          "storageKey": "marketing/video-renditions/0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a/public-demo-v1/mobile/e29793208d627bdc854f046878dbe9acfca9bf766f133454b102bcb0c79fc5cd.mp4",
+          "sha256": "e29793208d627bdc854f046878dbe9acfca9bf766f133454b102bcb0c79fc5cd",
+          "bytes": 8534813,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 30.041667,
+            "containerDurationSeconds": 30.08,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 721,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 721,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 30,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "7e5c0198ba539fcb6d98ff091c5b41e1c30c78634a4af72276070e359af6ae11"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 30.08,
+              "startSeconds": 0,
+              "packetPayloadSha256": "b0ab8f9c843d96e119ffe0ae07604c4242c40eb90dc664e8279d46acba449ce3"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:00.876Z",
+            "contentType": "video/mp4",
+            "bytes": 8534813,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 8534813
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
+    },
+    {
+      "assetId": "seedance-2-6-photo-de-mariage",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/marketing-media/e3bcda19-8243-41d5-b58c-7164474a1329/d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5.mp4",
+        "sha256": "d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5",
+        "bytes": 25391353,
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "durationSeconds": 24.041667,
+          "containerDurationSeconds": 24.064,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 577,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 577,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 24,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "a51704c9a2dec2f06e6ceb1857ba7dbed9bfc863ee77dfe282ea6820ed820c3e"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": null,
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 32000,
+            "durationSeconds": 24.064,
+            "startSeconds": 0,
+            "packetPayloadSha256": "ccc1cb2f79b78632abc690797c4b46a505e5aa7cd0e3bb9afb65974eb4d61c33"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5/public-demo-v1/desktop/c62b7318c9a44c1351d5ce5838e40708e755170e7d716131d8f935f206f84005.mp4",
+          "storageKey": "marketing/video-renditions/d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5/public-demo-v1/desktop/c62b7318c9a44c1351d5ce5838e40708e755170e7d716131d8f935f206f84005.mp4",
+          "sha256": "c62b7318c9a44c1351d5ce5838e40708e755170e7d716131d8f935f206f84005",
+          "bytes": 7140512,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 24.041667,
+            "containerDurationSeconds": 24.064,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 577,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 577,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 24,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "a51704c9a2dec2f06e6ceb1857ba7dbed9bfc863ee77dfe282ea6820ed820c3e"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 24.064,
+              "startSeconds": 0,
+              "packetPayloadSha256": "ccc1cb2f79b78632abc690797c4b46a505e5aa7cd0e3bb9afb65974eb4d61c33"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:01.008Z",
+            "contentType": "video/mp4",
+            "bytes": 7140512,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 7140512
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5/public-demo-v1/mobile/45e3a1b7d85699891e5d4a8fbc45e19ac3303aed9bb561c79b0fefb43ac442b0.mp4",
+          "storageKey": "marketing/video-renditions/d8e8042d87e602a1ebf9f2a8f211d824751f9537a96888a94f37bae17f036fb5/public-demo-v1/mobile/45e3a1b7d85699891e5d4a8fbc45e19ac3303aed9bb561c79b0fefb43ac442b0.mp4",
+          "sha256": "45e3a1b7d85699891e5d4a8fbc45e19ac3303aed9bb561c79b0fefb43ac442b0",
+          "bytes": 5476080,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 24.041667,
+            "containerDurationSeconds": 24.064,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 577,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 577,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 24,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "a51704c9a2dec2f06e6ceb1857ba7dbed9bfc863ee77dfe282ea6820ed820c3e"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 24.064,
+              "startSeconds": 0,
+              "packetPayloadSha256": "ccc1cb2f79b78632abc690797c4b46a505e5aa7cd0e3bb9afb65974eb4d61c33"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:01.434Z",
+            "contentType": "video/mp4",
+            "bytes": 5476080,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 5476080
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
+    },
+    {
+      "assetId": "seedance-2-6-a-trois",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/marketing-media/cf372b70-9590-457b-a85c-ae74f4d59fef/6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c.mp4",
+        "sha256": "6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c",
+        "bytes": 35191201,
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "durationSeconds": 26.041667,
+          "containerDurationSeconds": 26.08,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 625,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 625,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 26,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "3177db2116dd013669e4033ff6075a61d4660d03b64e1406cc0b96a062da7382"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": null,
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 32000,
+            "durationSeconds": 26.08,
+            "startSeconds": 0,
+            "packetPayloadSha256": "246f1eea68b5180e119b3c65014fcb5a7e2970347bb4f95dd3fb33cf58879943"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c/public-demo-v1/desktop/2f60deb927c0f05812ec806935f006ba6a81cddd7b0d247f07fc0971ccd91d1a.mp4",
+          "storageKey": "marketing/video-renditions/6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c/public-demo-v1/desktop/2f60deb927c0f05812ec806935f006ba6a81cddd7b0d247f07fc0971ccd91d1a.mp4",
+          "sha256": "2f60deb927c0f05812ec806935f006ba6a81cddd7b0d247f07fc0971ccd91d1a",
+          "bytes": 10324322,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 26.041667,
+            "containerDurationSeconds": 26.08,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 625,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 625,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 26,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "3177db2116dd013669e4033ff6075a61d4660d03b64e1406cc0b96a062da7382"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 26.08,
+              "startSeconds": 0,
+              "packetPayloadSha256": "246f1eea68b5180e119b3c65014fcb5a7e2970347bb4f95dd3fb33cf58879943"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:01.567Z",
+            "contentType": "video/mp4",
+            "bytes": 10324322,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 10324322
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c/public-demo-v1/mobile/671f566b2dcaffc8589cbd3191e07d883f3317ccbd7f496cf9280474626d4fb6.mp4",
+          "storageKey": "marketing/video-renditions/6e880b77b503c26ad5c3553a2e15044b541b30bd4d08957b2b7d4146907b561c/public-demo-v1/mobile/671f566b2dcaffc8589cbd3191e07d883f3317ccbd7f496cf9280474626d4fb6.mp4",
+          "sha256": "671f566b2dcaffc8589cbd3191e07d883f3317ccbd7f496cf9280474626d4fb6",
+          "bytes": 8033412,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 26.041667,
+            "containerDurationSeconds": 26.08,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 625,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 625,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 26,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "3177db2116dd013669e4033ff6075a61d4660d03b64e1406cc0b96a062da7382"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 26.08,
+              "startSeconds": 0,
+              "packetPayloadSha256": "246f1eea68b5180e119b3c65014fcb5a7e2970347bb4f95dd3fb33cf58879943"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:01.701Z",
+            "contentType": "video/mp4",
+            "bytes": 8033412,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 8033412
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
+    },
+    {
+      "assetId": "seedance-2-6-peloton",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/marketing-media/aaec81ea-ae68-498f-8eaf-9adfc6ebce5b/7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af.mp4",
+        "sha256": "7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af",
+        "bytes": 21425063,
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "durationSeconds": 14.041667,
+          "containerDurationSeconds": 14.048,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 337,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 337,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 14,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "0ed18f4d48489f1aa460ff6207e6a3964fcea8d45789194756a1249309556ffb"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": null,
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 32000,
+            "durationSeconds": 14.048,
+            "startSeconds": 0,
+            "packetPayloadSha256": "ad6cd90b91fc9385919d4071b84af59010abd2870bb5ac0b485f683578a705ad"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af/public-demo-v1/desktop/6939d37829849f1e29f78592e15b29c4b64eed0a32b124ef8919bc97c8bd7f86.mp4",
+          "storageKey": "marketing/video-renditions/7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af/public-demo-v1/desktop/6939d37829849f1e29f78592e15b29c4b64eed0a32b124ef8919bc97c8bd7f86.mp4",
+          "sha256": "6939d37829849f1e29f78592e15b29c4b64eed0a32b124ef8919bc97c8bd7f86",
+          "bytes": 6171235,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 14.041667,
+            "containerDurationSeconds": 14.048,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 337,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 337,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 14,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "0ed18f4d48489f1aa460ff6207e6a3964fcea8d45789194756a1249309556ffb"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 14.048,
+              "startSeconds": 0,
+              "packetPayloadSha256": "ad6cd90b91fc9385919d4071b84af59010abd2870bb5ac0b485f683578a705ad"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:01.910Z",
+            "contentType": "video/mp4",
+            "bytes": 6171235,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 6171235
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af/public-demo-v1/mobile/6ad5bdfafd5864e448f8577d4f2df1ba57adab75e5b8cee36490880992829825.mp4",
+          "storageKey": "marketing/video-renditions/7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af/public-demo-v1/mobile/6ad5bdfafd5864e448f8577d4f2df1ba57adab75e5b8cee36490880992829825.mp4",
+          "sha256": "6ad5bdfafd5864e448f8577d4f2df1ba57adab75e5b8cee36490880992829825",
+          "bytes": 4723470,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 14.041667,
+            "containerDurationSeconds": 14.048,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 337,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 337,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 14,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "0ed18f4d48489f1aa460ff6207e6a3964fcea8d45789194756a1249309556ffb"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 14.048,
+              "startSeconds": 0,
+              "packetPayloadSha256": "ad6cd90b91fc9385919d4071b84af59010abd2870bb5ac0b485f683578a705ad"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:02.065Z",
+            "contentType": "video/mp4",
+            "bytes": 4723470,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 4723470
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
+    },
+    {
+      "assetId": "seedance-2-6-hors-delai",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/marketing-media/dc1d5752-5664-4e61-a541-383e300a4c5d/72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67.mp4",
+        "sha256": "72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67",
+        "bytes": 26606538,
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "durationSeconds": 14.041667,
+          "containerDurationSeconds": 14.08,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 337,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 337,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 14,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "0ed18f4d48489f1aa460ff6207e6a3964fcea8d45789194756a1249309556ffb"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": null,
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 32000,
+            "durationSeconds": 14.08,
+            "startSeconds": 0,
+            "packetPayloadSha256": "2261f67caefe532fcebf9f6d90dcecb7226efe590b7614febcb0d6d415f7fd68"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67/public-demo-v1/desktop/78649f95e1509f3e4be8e863d4acdefaeec975492a336524fd2bbcc2a7bedad2.mp4",
+          "storageKey": "marketing/video-renditions/72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67/public-demo-v1/desktop/78649f95e1509f3e4be8e863d4acdefaeec975492a336524fd2bbcc2a7bedad2.mp4",
+          "sha256": "78649f95e1509f3e4be8e863d4acdefaeec975492a336524fd2bbcc2a7bedad2",
+          "bytes": 6306819,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 14.041667,
+            "containerDurationSeconds": 14.08,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 337,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 337,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 14,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "0ed18f4d48489f1aa460ff6207e6a3964fcea8d45789194756a1249309556ffb"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 14.08,
+              "startSeconds": 0,
+              "packetPayloadSha256": "2261f67caefe532fcebf9f6d90dcecb7226efe590b7614febcb0d6d415f7fd68"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:02.188Z",
+            "contentType": "video/mp4",
+            "bytes": 6306819,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 6306819
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67/public-demo-v1/mobile/bad6c5889c33122719810885b82ad113cbd89b3d52215778fded5440e3e00631.mp4",
+          "storageKey": "marketing/video-renditions/72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67/public-demo-v1/mobile/bad6c5889c33122719810885b82ad113cbd89b3d52215778fded5440e3e00631.mp4",
+          "sha256": "bad6c5889c33122719810885b82ad113cbd89b3d52215778fded5440e3e00631",
+          "bytes": 4617550,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 14.041667,
+            "containerDurationSeconds": 14.08,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 337,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 337,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 14,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "0ed18f4d48489f1aa460ff6207e6a3964fcea8d45789194756a1249309556ffb"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 14.08,
+              "startSeconds": 0,
+              "packetPayloadSha256": "2261f67caefe532fcebf9f6d90dcecb7226efe590b7614febcb0d6d415f7fd68"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:02.374Z",
+            "contentType": "video/mp4",
+            "bytes": 4617550,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 4617550
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
+    },
+    {
+      "assetId": "seedance-2-6-safran",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/marketing-media/423f6048-9fed-42e6-91f0-643c3322ab05/8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83.mp4",
+        "sha256": "8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83",
+        "bytes": 9502675,
+        "probe": {
+          "width": 720,
+          "height": 1280,
+          "durationSeconds": 12.041667,
+          "containerDurationSeconds": 12.064,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 289,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 289,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 12,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "a4056c57a08efe1a2e09542e0d97b8b36db5a893e137169652eb69ec835a38a9"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": null,
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 32000,
+            "durationSeconds": 12.064,
+            "startSeconds": 0,
+            "packetPayloadSha256": "0fe0d3c51bfc024948e0da14f839a2ea6784e931334f7d688cc34479c58fdd50"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83/public-demo-v1/desktop/1212abfaae8cdb31ab086a8ca1a06c99adc09ca5b331c657a482ef2f1adffad0.mp4",
+          "storageKey": "marketing/video-renditions/8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83/public-demo-v1/desktop/1212abfaae8cdb31ab086a8ca1a06c99adc09ca5b331c657a482ef2f1adffad0.mp4",
+          "sha256": "1212abfaae8cdb31ab086a8ca1a06c99adc09ca5b331c657a482ef2f1adffad0",
+          "bytes": 2840480,
+          "probe": {
+            "width": 608,
+            "height": 1080,
+            "durationSeconds": 12.041667,
+            "containerDurationSeconds": 12.064,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 289,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 289,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 12,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "a4056c57a08efe1a2e09542e0d97b8b36db5a893e137169652eb69ec835a38a9"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 12.064,
+              "startSeconds": 0,
+              "packetPayloadSha256": "0fe0d3c51bfc024948e0da14f839a2ea6784e931334f7d688cc34479c58fdd50"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:02.490Z",
+            "contentType": "video/mp4",
+            "bytes": 2840480,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 2840480
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83/public-demo-v1/mobile/3621747516c4081295da23c89980ccb599a9cb582e1e0c5950c41a59317a6c5b.mp4",
+          "storageKey": "marketing/video-renditions/8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83/public-demo-v1/mobile/3621747516c4081295da23c89980ccb599a9cb582e1e0c5950c41a59317a6c5b.mp4",
+          "sha256": "3621747516c4081295da23c89980ccb599a9cb582e1e0c5950c41a59317a6c5b",
+          "bytes": 1305327,
+          "probe": {
+            "width": 404,
+            "height": 720,
+            "durationSeconds": 12.041667,
+            "containerDurationSeconds": 12.064,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 289,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 289,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 12,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "a4056c57a08efe1a2e09542e0d97b8b36db5a893e137169652eb69ec835a38a9"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 12.064,
+              "startSeconds": 0,
+              "packetPayloadSha256": "0fe0d3c51bfc024948e0da14f839a2ea6784e931334f7d688cc34479c58fdd50"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:02.611Z",
+            "contentType": "video/mp4",
+            "bytes": 1305327,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 1305327
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
+    },
+    {
+      "assetId": "seedance-2-6-premier-ete",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/marketing-media/5e7512cd-7d88-46ac-8ee1-24582d73cfff/ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2.mp4",
+        "sha256": "ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2",
+        "bytes": 25082579,
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "durationSeconds": 16.041667,
+          "containerDurationSeconds": 16.064,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 385,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 385,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 16,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "214abcc965a789cd236ef41cbcba808136ddb585cd8a78f501d7d34b59af1e41"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": null,
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 32000,
+            "durationSeconds": 16.064,
+            "startSeconds": 0,
+            "packetPayloadSha256": "a9e3b073b71b28c98129394d7c1315514056669f05ebaf3417754ad880b94b26"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2/public-demo-v1/desktop/58f468a2115f14112fa71ecf8c0083e88f37669ca40eec68a5d830a6aadb21d0.mp4",
+          "storageKey": "marketing/video-renditions/ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2/public-demo-v1/desktop/58f468a2115f14112fa71ecf8c0083e88f37669ca40eec68a5d830a6aadb21d0.mp4",
+          "sha256": "58f468a2115f14112fa71ecf8c0083e88f37669ca40eec68a5d830a6aadb21d0",
+          "bytes": 6764066,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 16.041667,
+            "containerDurationSeconds": 16.064,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 385,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 385,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 16,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "214abcc965a789cd236ef41cbcba808136ddb585cd8a78f501d7d34b59af1e41"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 16.064,
+              "startSeconds": 0,
+              "packetPayloadSha256": "a9e3b073b71b28c98129394d7c1315514056669f05ebaf3417754ad880b94b26"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:02.730Z",
+            "contentType": "video/mp4",
+            "bytes": 6764066,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 6764066
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2/public-demo-v1/mobile/d51ba6660ebfa3dd6d1931726cd8722e3f5cb7e2d9c1bbb10fc2436e561cc44c.mp4",
+          "storageKey": "marketing/video-renditions/ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2/public-demo-v1/mobile/d51ba6660ebfa3dd6d1931726cd8722e3f5cb7e2d9c1bbb10fc2436e561cc44c.mp4",
+          "sha256": "d51ba6660ebfa3dd6d1931726cd8722e3f5cb7e2d9c1bbb10fc2436e561cc44c",
+          "bytes": 5170223,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 16.041667,
+            "containerDurationSeconds": 16.064,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 385,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 385,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 16,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "214abcc965a789cd236ef41cbcba808136ddb585cd8a78f501d7d34b59af1e41"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 16.064,
+              "startSeconds": 0,
+              "packetPayloadSha256": "a9e3b073b71b28c98129394d7c1315514056669f05ebaf3417754ad880b94b26"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:02.948Z",
+            "contentType": "video/mp4",
+            "bytes": 5170223,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 5170223
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
+    },
+    {
+      "assetId": "seedance-2-6-contrechamp",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/marketing-media/1ccd468d-1e0a-43df-b9c6-8d4277aac167/97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae.mp4",
+        "sha256": "97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae",
+        "bytes": 12657597,
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "durationSeconds": 10.041667,
+          "containerDurationSeconds": 10.08,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 241,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 241,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 10,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "2f5a464a54c9f99c42264997b59ae9b1dae07a39f4a94f5055c33ebe7c2ab190"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": null,
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 32000,
+            "durationSeconds": 10.08,
+            "startSeconds": 0,
+            "packetPayloadSha256": "30601c1bf58c821d9bca26c15b5ce66f67ac9b3632f3c0d079ac1316ba1b9fdf"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae/public-demo-v1/desktop/6cf4845eae57496e3c0cca6d7a06cf010ad460259fa8112d22a3907aace9dca0.mp4",
+          "storageKey": "marketing/video-renditions/97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae/public-demo-v1/desktop/6cf4845eae57496e3c0cca6d7a06cf010ad460259fa8112d22a3907aace9dca0.mp4",
+          "sha256": "6cf4845eae57496e3c0cca6d7a06cf010ad460259fa8112d22a3907aace9dca0",
+          "bytes": 3064737,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 10.041667,
+            "containerDurationSeconds": 10.08,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 241,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 241,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 10,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "2f5a464a54c9f99c42264997b59ae9b1dae07a39f4a94f5055c33ebe7c2ab190"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 10.08,
+              "startSeconds": 0,
+              "packetPayloadSha256": "30601c1bf58c821d9bca26c15b5ce66f67ac9b3632f3c0d079ac1316ba1b9fdf"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:03.067Z",
+            "contentType": "video/mp4",
+            "bytes": 3064737,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 3064737
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae/public-demo-v1/mobile/cfba84da8cff56ef920158525efc1a6c7e00aba7a0abe6c506bc1f751900f47d.mp4",
+          "storageKey": "marketing/video-renditions/97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae/public-demo-v1/mobile/cfba84da8cff56ef920158525efc1a6c7e00aba7a0abe6c506bc1f751900f47d.mp4",
+          "sha256": "cfba84da8cff56ef920158525efc1a6c7e00aba7a0abe6c506bc1f751900f47d",
+          "bytes": 2299948,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 10.041667,
+            "containerDurationSeconds": 10.08,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 241,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 241,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 10,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "2f5a464a54c9f99c42264997b59ae9b1dae07a39f4a94f5055c33ebe7c2ab190"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 10.08,
+              "startSeconds": 0,
+              "packetPayloadSha256": "30601c1bf58c821d9bca26c15b5ce66f67ac9b3632f3c0d079ac1316ba1b9fdf"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:03.192Z",
+            "contentType": "video/mp4",
+            "bytes": 2299948,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 2299948
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
+    },
+    {
+      "assetId": "seedance-2-6-medaille",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/marketing-media/cc57e916-e168-49bd-b79b-86ac588a23c3/b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f.mp4",
+        "sha256": "b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f",
+        "bytes": 10552649,
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "durationSeconds": 8,
+          "containerDurationSeconds": 8,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 192,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 192,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 7.958333,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "351ad3324bd08492d67c36a4a346a8cfa8bccc81adf3424cdb7d5f9e0f28241a"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": null,
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 32000,
+            "durationSeconds": 7.936,
+            "startSeconds": 0,
+            "packetPayloadSha256": "d9d2c9ceafaf2215c64d071daa86c6f73f1bac3474fd796be59072ab67ba97f8"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f/public-demo-v1/desktop/6e9436e0c5dca71ec3b9715006557d39dd6cfe4a8c312e5434ca64c8e75eba72.mp4",
+          "storageKey": "marketing/video-renditions/b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f/public-demo-v1/desktop/6e9436e0c5dca71ec3b9715006557d39dd6cfe4a8c312e5434ca64c8e75eba72.mp4",
+          "sha256": "6e9436e0c5dca71ec3b9715006557d39dd6cfe4a8c312e5434ca64c8e75eba72",
+          "bytes": 2851426,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 8,
+            "containerDurationSeconds": 8,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 192,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 192,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 7.958333,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "351ad3324bd08492d67c36a4a346a8cfa8bccc81adf3424cdb7d5f9e0f28241a"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 7.936,
+              "startSeconds": 0,
+              "packetPayloadSha256": "d9d2c9ceafaf2215c64d071daa86c6f73f1bac3474fd796be59072ab67ba97f8"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:03.390Z",
+            "contentType": "video/mp4",
+            "bytes": 2851426,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 2851426
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f/public-demo-v1/mobile/05a4659e9b009117e40fbc9da75594086507856a1c50b9668134a84890440c66.mp4",
+          "storageKey": "marketing/video-renditions/b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f/public-demo-v1/mobile/05a4659e9b009117e40fbc9da75594086507856a1c50b9668134a84890440c66.mp4",
+          "sha256": "05a4659e9b009117e40fbc9da75594086507856a1c50b9668134a84890440c66",
+          "bytes": 2162212,
+          "probe": {
+            "width": 1280,
+            "height": 720,
+            "durationSeconds": 8,
+            "containerDurationSeconds": 8,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 192,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 192,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 7.958333,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "351ad3324bd08492d67c36a4a346a8cfa8bccc81adf3424cdb7d5f9e0f28241a"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 7.936,
+              "startSeconds": 0,
+              "packetPayloadSha256": "d9d2c9ceafaf2215c64d071daa86c6f73f1bac3474fd796be59072ab67ba97f8"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:03.522Z",
+            "contentType": "video/mp4",
+            "bytes": 2162212,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 2162212
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
+    },
+    {
+      "assetId": "seedance-2-6-encore",
+      "role": "public-demo",
+      "original": {
+        "url": "https://media.maxvideoai.com/marketing-media/17b05901-cbdd-48bf-b418-18248645e05d/9ade9a2030b5bc824bd77210dc7bccb4f9b55ffb2fa438ab336e1e5a48978569.mp4",
+        "sha256": "9ade9a2030b5bc824bd77210dc7bccb4f9b55ffb2fa438ab336e1e5a48978569",
+        "bytes": 12169933,
+        "probe": {
+          "width": 720,
+          "height": 1280,
+          "durationSeconds": 12.041667,
+          "containerDurationSeconds": 12.064,
+          "videoStartSeconds": 0,
+          "videoFrameCount": 289,
+          "cadence": {
+            "kind": "cfr",
+            "frameCount": 289,
+            "firstTimestampSeconds": 0,
+            "lastTimestampSeconds": 12,
+            "minDeltaSeconds": 0.041665999999999315,
+            "maxDeltaSeconds": 0.04166700000000034,
+            "timestampsSha256": "a4056c57a08efe1a2e09542e0d97b8b36db5a893e137169652eb69ec835a38a9"
+          },
+          "frameRate": {
+            "numerator": 24,
+            "denominator": 1
+          },
+          "videoCodec": "h264",
+          "pixelFormat": "yuv420p",
+          "sampleAspectRatio": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "colorTransfer": null,
+          "rotationDegrees": 0,
+          "audio": {
+            "codec": "aac",
+            "channels": 2,
+            "sampleRateHz": 32000,
+            "durationSeconds": 12.064,
+            "startSeconds": 0,
+            "packetPayloadSha256": "9baa82d844ef52277197dd3e483b4fde72a094941df9267843fd698c1a2277b5"
+          },
+          "fastStart": true,
+          "decodeOk": true
+        }
+      },
+      "renditions": {
+        "desktop": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/9ade9a2030b5bc824bd77210dc7bccb4f9b55ffb2fa438ab336e1e5a48978569/public-demo-v1/desktop/a03574c80afbdcb0f70af75f777a3782fac0edd43b9042fe9cba7491c0b36ddb.mp4",
+          "storageKey": "marketing/video-renditions/9ade9a2030b5bc824bd77210dc7bccb4f9b55ffb2fa438ab336e1e5a48978569/public-demo-v1/desktop/a03574c80afbdcb0f70af75f777a3782fac0edd43b9042fe9cba7491c0b36ddb.mp4",
+          "sha256": "a03574c80afbdcb0f70af75f777a3782fac0edd43b9042fe9cba7491c0b36ddb",
+          "bytes": 2253576,
+          "probe": {
+            "width": 608,
+            "height": 1080,
+            "durationSeconds": 12.041667,
+            "containerDurationSeconds": 12.064,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 289,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 289,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 12,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "a4056c57a08efe1a2e09542e0d97b8b36db5a893e137169652eb69ec835a38a9"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 12.064,
+              "startSeconds": 0,
+              "packetPayloadSha256": "9baa82d844ef52277197dd3e483b4fde72a094941df9267843fd698c1a2277b5"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:03.640Z",
+            "contentType": "video/mp4",
+            "bytes": 2253576,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 2253576
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        },
+        "mobile": {
+          "profileVersion": "public-demo-v1",
+          "url": "https://media.maxvideoai.com/marketing/video-renditions/9ade9a2030b5bc824bd77210dc7bccb4f9b55ffb2fa438ab336e1e5a48978569/public-demo-v1/mobile/df0ca65fedfdc5c7bfdb5a65077e3a7ee0b908481e46d2fd15c4c3279c5ba6f1.mp4",
+          "storageKey": "marketing/video-renditions/9ade9a2030b5bc824bd77210dc7bccb4f9b55ffb2fa438ab336e1e5a48978569/public-demo-v1/mobile/df0ca65fedfdc5c7bfdb5a65077e3a7ee0b908481e46d2fd15c4c3279c5ba6f1.mp4",
+          "sha256": "df0ca65fedfdc5c7bfdb5a65077e3a7ee0b908481e46d2fd15c4c3279c5ba6f1",
+          "bytes": 1042753,
+          "probe": {
+            "width": 404,
+            "height": 720,
+            "durationSeconds": 12.041667,
+            "containerDurationSeconds": 12.064,
+            "videoStartSeconds": 0,
+            "videoFrameCount": 289,
+            "cadence": {
+              "kind": "cfr",
+              "frameCount": 289,
+              "firstTimestampSeconds": 0,
+              "lastTimestampSeconds": 12,
+              "minDeltaSeconds": 0.041665999999999315,
+              "maxDeltaSeconds": 0.04166700000000034,
+              "timestampsSha256": "a4056c57a08efe1a2e09542e0d97b8b36db5a893e137169652eb69ec835a38a9"
+            },
+            "frameRate": {
+              "numerator": 24,
+              "denominator": 1
+            },
+            "videoCodec": "h264",
+            "pixelFormat": "yuv420p",
+            "sampleAspectRatio": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "colorTransfer": null,
+            "rotationDegrees": 0,
+            "audio": {
+              "codec": "aac",
+              "channels": 2,
+              "sampleRateHz": 32000,
+              "durationSeconds": 12.064,
+              "startSeconds": 0,
+              "packetPayloadSha256": "9baa82d844ef52277197dd3e483b4fde72a094941df9267843fd698c1a2277b5"
+            },
+            "fastStart": true,
+            "decodeOk": true
+          },
+          "visualReview": {
+            "reviewedAt": "2026-12-19T00:42:21.280Z",
+            "evidence": "Seedance 2.6 launch review, 18 Dec 2026. Eleven originals compared at 12, 52 and 86 percent with both playback profiles. Audio spot checked, audio packet hashes and complete frame timing matched."
+          },
+          "httpCheck": {
+            "checkedAt": "2026-12-19T00:49:03.787Z",
+            "contentType": "video/mp4",
+            "bytes": 1042753,
+            "rangeStart": 0,
+            "rangeEnd": 31,
+            "totalBytes": 1042753
+          },
+          "activatedAt": "2026-12-19T00:48:59.107Z"
+        }
+      },
+      "pendingRenditions": {},
+      "omissions": [],
+      "failures": []
     }
   ]
 }

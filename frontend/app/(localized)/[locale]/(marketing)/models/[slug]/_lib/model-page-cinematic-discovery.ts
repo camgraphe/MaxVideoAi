@@ -3,8 +3,24 @@ import { getFalEngineBySlug } from '@/config/falEngines';
 import { getRuntimeModelByCanonicalSlug, listPublicCurrentRuntimeModels } from '@/config/model-runtime';
 import type { AppLocale } from '@/i18n/locales';
 import { isPublishedComparisonSlug } from '@/lib/compare-hub/data';
+import type { ModelCinematicContent } from './model-page-cinematic-content';
+import type { ModelDecisionLink } from './model-page-decision-data';
 import flashMedia from '@/config/model-cinematic-create-media.json';
 import { buildCanonicalComparePath, CANONICAL_ONLY_COMPARE_SLUGS, COMPARE_BASE_PATH_MAP, MODELS_BASE_PATH_MAP } from './model-page-links';
+
+/** Keep authored model links in workflow comparisons even beyond the three automatic siblings. */
+export function buildCinematicDetailLinks(content: ModelCinematicContent, quickLinks: readonly ModelDecisionLink[], locale: AppLocale) {
+  if (content.specialty || content.capabilities) {
+    return quickLinks.filter(({ href }) => !href.startsWith('#') && !/\/(pricing|tarifs|precios)/.test(href));
+  }
+  if (!content.workflows || !content.alternatives) return [];
+  const prefix = locale === 'en' ? '' : `/${locale}`;
+  const base = `${prefix}/${MODELS_BASE_PATH_MAP[locale]}/`;
+  const published = new Set(listPublicCurrentRuntimeModels()
+    .filter(model => model.slug !== content.modelSlug && model.publication.model.published)
+    .map(model => base + model.slug));
+  return quickLinks.filter(link => published.has(link.href));
+}
 
 /** Discoverable siblings come from publication policy, never guessed comparison URLs. */
 export function buildCinematicFamilyLinks(slug: string, locale: AppLocale) {

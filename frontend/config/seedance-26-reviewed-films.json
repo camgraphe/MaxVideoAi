@@ -1,1 +1,260 @@
-[]
+[
+  {
+    "engineId": "seedance-2-6",
+    "slot": "create",
+    "jobId": "job_712a477b-6593-432f-8e3b-0908ec88a8f6",
+    "copyId": "dc1d5752-5664-4e61-a541-383e300a4c5d",
+    "sha256": "72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67",
+    "poster": {
+      "sha256": "14911975a229cd72a47674489a1d2379994353501a72a5287cf5ed053b860165",
+      "width": 1280,
+      "height": 720,
+      "ext": "jpg"
+    },
+    "prompt": "A fourteen-second horizontal 16:9 night ride in a single unbroken tracking shot. Photograph the last delivery of an exhausted bicycle courier with the extravagant respect normally afforded to the winner of a cycling classic. Let the moving camera hand the story to the people standing still.\n\nSouth London after midnight in heavy summer rain. A long row of dark indigo tiled railway arches with small pools of amber light. Under the third arch the open service door of a late restaurant, warm as the inside of an oven. No signs. Our rider is a wiry young woman in a battered marigold waterproof with reflective cuff, matte black helmet fastened, black square delivery backpack and dark trousers. Black single-speed bicycle with silver spokes. Damp hair stuck to her jaw. Her face carries the very specific concentration of getting to the end of one last shift.\n\n0–3 seconds / A one-person peloton\nEnter at full riding speed. A low electric tracking vehicle is already moving parallel to her LEFT TO RIGHT. Use a 30 mm spherical lens, axle and full helmet both comfortably in, both tyres touching the ground, the bicycle in clean profile against the tiled arches. Hold her almost motionless in our composition while the first arch slides off to the left behind her. See the labour in each pedal stroke and the small backwards brush of rain off the rear tyre. A train overhead rattles over a rail joint at every second turn of the cranks.\n\n3–6 seconds / Hear them first\nLift the camera smoothly to hip height, keeping exactly the same pace. She comes out of the saddle for two hard strokes. A harsh metallic rhythm comes from somewhere ahead, rapidly multiplying like the sound of people pounding the hoardings of a stadium. Let her eyes lift before the rest of her face changes. A long puddle of amber light appears along the bottom of frame. We are approaching that open kitchen. Keep its occupants soft enough that we cannot yet see what they are doing.\n\n6–9 seconds / The line\nThe instant her FRONT tyre breaks the golden reflection, finish braking the camera to a complete stop. Fix on the masonry of the third arch. From here on there is no pan, follow or zoom. The cyclist continues past us to the right, a low fan of spray peeling off behind her. Pull focus from that spray to six extraordinary night cooks packed into the open kitchen entrance in stained whites. Two are holding the featherweight red paper halves of a finish ribbon, already split in the middle. They whisk them away to either side as her shoulders draw level. The red streamers fly backwards like tails of flame well above and clear of the wheels. Our rider lets out a disbelieving laugh on the way out of the right edge. Let the momentum carry her completely out of frame.\n\n9–14 seconds / Return the favour\nThe camera stays where she left it. The cooks are cheering as if a home favourite has just taken the stage. One is playing a saucepan with a wooden spoon, two are slapping the metal door, one immaculate pastry cook has both arms raised. We hear the freewheel slow, then a soft brake squeak off right. A beat of empty foreground. Our wet yellow sleeve and helmet come back just into the extreme right edge on foot, the bicycle outside the picture. She raises her hands and applauds the crew right back. Let the loudest cook suddenly go quite bashful and bow in his apron with one wet red streamer still in his hand. Hold the bow until the train passes and all we hear is rain.\n\nOne spatially coherent move, early speed made by actual parallax, honest spoke blur, abrupt quiet framing for the final exchange. Preserve the modest scale of that doorway. Cobalt night, yellow rider, red paper and a single square of tungsten overexposed just at the edges. Close breath becomes distant after the camera stops. No music, on-screen graphics, readable logos, extra races or slow-motion inserts.",
+    "mode": "t2v",
+    "durationSec": 14,
+    "resolution": "720p",
+    "aspectRatio": "16:9",
+    "audio": true,
+    "inputs": [],
+    "reviewed": true
+  },
+  {
+    "engineId": "seedance-2-6",
+    "slot": "image",
+    "jobId": "job_146edbf0-3a08-4f62-a891-90f265bc516d",
+    "copyId": "423f6048-9fed-42e6-91f0-643c3322ab05",
+    "sha256": "8de4c890e48d45a5d3f632ed71a9a350c2ca1e9c546b20629f3771abac88ec83",
+    "poster": {
+      "sha256": "28acbf8d5a60b7dab129f33b17c3bd27426abeadbfb880ebfc04993ab6b68427",
+      "width": 1280,
+      "height": 2276,
+      "ext": "jpg"
+    },
+    "prompt": "Animate the supplied photograph into a twelve-second vertical 9:16 dance film in one high, fixed, oblique shot. A woman has come back alone to the place her company used to rehearse. The shadows remember the choreography. One of them is still always a beat late.\n\nRespect the starting plate. One athletic adult Black dancer with a close platinum crop, black sleeveless top, full pleated saffron skirt with a narrow dark edge, bare feet on the dry mint tiles at the bottom of an old municipal swimming pool. Hard early sun from low camera left. Her one real, long morning shadow starts exactly at her feet and travels up the diagonal. The cobalt lane lines, rust under the drain and every small tile joint are registration marks for the entire take. Keep her in the lower half with clear air for the whole width of the skirt. The empty upper diagonal of the floor is a second stage.\n\n00–02.5 / Count in\nBegin with the same held weight as the photograph. She tests the echo with two firm heel strikes on the same square of tile, separated by a beat. A third, answering tap comes from the far corner. She looks along that line. A quiet intake of breath into the ribs, fingers uncurling. She knows that sound. Her shadow obeys her exactly so far.\n\n02.5–05 / First absence\nHer right foot crosses and the shoulders unwind into one travelling turn toward centre. Let the hem resist and then catch the air, a wheel of saffron springing open. Watch the feet take the weight, small fast steps on a dry surface. As her reaching arm passes shoulder height, a separate, flat dark impression of the PREVIOUS reach remains on the tiles a little farther up the diagonal. The shadow at her heels continues with her as usual. The delayed impression bends one wrist after she does, like a dancer entering a canon.\n\n05–08 / Company\nShe takes one grounded gathering step and springs into a low, broad travelling leap with her arms open in opposing diagonals. Her skirt fans hard, black piping describing the rim. Along the tiled floor the same earlier gestures now travel away from her in succession, a line of flat human shadows, each taking a different instant in the phrase. The nearest in the reach, the next unfolding, the distant one only just starting. Let them diminish toward the far end of the pool. Sunlight and the grid of dirty grout remain visible inside each shadow. No faces, clothes or physical bodies grow out of the floor. Our one actual dancer lands ball of foot then heel into a soft knee, absorbs the weight and straightens.\n\n08–12 / The late one\nShe stills the skirt gently with her fingertips, then offers a small, formal bow up the diagonal. The dark figures bow in travelling order until the entire diagonal is still except for the very last one, stuck with its arms proudly in the air. Let her wait. Half a second after everyone else, the farthest silhouette realizes and bows twice as fast. Our dancer doubles over into the beginning of a real laugh. Cut with her hands on her knees, looking at that far corner as if at a lifelong friend.\n\nGive us the percussion of heel, toe, fabric, the empty pool returning each sound from a little farther away. The late bow has its own single late tap. Finish on her laughing breath. Hard-edged warm light, the chalk of mineral stains, a little black in the turquoise, 35 mm texture. The lens holds the whole arrangement, no zoom, cuts, underwater effect, visible orchestra, music bed, words or typography.",
+    "mode": "i2v",
+    "durationSec": 12,
+    "resolution": "720p",
+    "aspectRatio": "9:16",
+    "audio": true,
+    "inputs": [
+      {
+        "sha256": "94927f253522cb903bebbcaaaecaebed3d6de27e235ed1948d8323cd7bbe3b5c",
+        "width": 756,
+        "height": 1344,
+        "ext": "jpg"
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "engineId": "seedance-2-6",
+    "slot": "frames",
+    "jobId": "job_ad9d6471-92dc-4b8e-8b15-8d8887afc667",
+    "copyId": "5e7512cd-7d88-46ac-8ee1-24582d73cfff",
+    "sha256": "ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2",
+    "poster": {
+      "sha256": "f9828cbef6c9a543dcfe9521a3e4010defae0ac732853d85705b2e3bf183a94c",
+      "width": 1280,
+      "height": 720,
+      "ext": "jpg"
+    },
+    "prompt": "Use the two supplied 16:9 photographs as the first and last frames of a sixteen-second live-action love story. Today in the first frame. The first summer they met in the last. The person behind the camera has been in love with this sailor for more than forty years. We will never see that person. Their presence is in the way the woman looks just to the side of the glass, and in one answer.\n\nThe very particular view out of this little wooden sailing boat is our memory. Preserve the sailor on the right, one ringed hand on a dark varnished tiller, weather-beaten yellow oilskins, a navy jumper with thin ecru stripes, a small gold hoop. The mast just left of centre. Low white lighthouse in the haze at far left. Patched, rust-red sail across the upper left corner. Late side sun on the curls and the water. Use a normal lens sitting down at the height of her chest, handheld by someone braced against the other seat. Let the boat roll under both people. The mast belongs to the boat and the lighthouse to the distant horizon.\n\n0.0–4.0 / Today\nStart on the exact grey-haired woman in the first photograph. She is in her early seventies, strong, in charge of the boat and amused at being filmed yet again. She nudges the wooden tiller with the heel of her palm to meet a small swell. Her eyes follow the patch in the sail, then come back just beside the lens. One familiar lifted eyebrow. She says in natural, conversational French, almost laughing, “Tu me filmes encore ?” Her mouth and breath finish the question before she looks away. The person filming makes a tiny involuntary correction to the frame with the next wave.\n\n4.0–7.0 / The answer\nLeave a beat of real sea. From immediately behind the camera an older, tender, slightly hoarse voice replies in French, “C'est la première fois.” She gives the lens a look of affectionate disbelief, then begins to laugh through her nose. Her thumb strokes the worn spot in the same piece of wood. The sound of canvas losing its tension grows close. A gust gets under the loose lower edge of the rusty red sail. It billows from the upper left toward the seated camera.\n\n7.0–9.0 / The seam\nThe canvas passes within centimetres of the lens. Give it real volume and backlight. For a brief, unmistakable interval the entire picture, corner to corner, is nothing but deep translucent sailcloth, the silhouette of a stitched patch and one diagonal seam passing all the way across. The sailor, sky, hand, lighthouse and water disappear completely. Hide a single hard match cut to the other summer under this full red occlusion. No face is ever seen changing age. Keep her laugh running right across the seam with no break in rhythm, and the same small wave slapping the hull.\n\n9.0–13.0 / The first summer\nThe fabric catches the wind and lifts away, revealing the young adult woman of the supplied end frame, already completely young the first instant any part of her becomes visible. Chestnut curls whipping back, same lifted eyebrow, sunlight on the same small hoop, same hand on the same tiller. She is in the middle of exactly the laugh that began before the sail crossed us. Give the laugh a little more air now. A curl catches at her mouth. She shakes it clear without taking her hand off the wood. Resist any change to the stock, colour, place or weather.\n\n13.0–16.0 / Seen\nShe looks forward to check her course and then back beside the lens. For just a second there is the shyness of being seen by somebody new. Let the boat settle into the precise composition, expression and angle of the supplied last photograph, her smile still in motion. End with the faint creak of the tiller and a thread of wind breathing into the microphone.\n\nRetain real tanned skin, the pile of the wool and amber varnish. Let water stay bright enough to sting. All sound comes from this boat. No music, announced date, film-burn transition, dissolve, digital face blend, additional passenger in frame or writing.",
+    "mode": "i2v",
+    "durationSec": 16,
+    "resolution": "720p",
+    "aspectRatio": "16:9",
+    "audio": true,
+    "inputs": [
+      {
+        "sha256": "58731c181d345c2ef5aa359bad19c4b90cf77a0ee2102d4629dd9c9afe74f10a",
+        "width": 1344,
+        "height": 756,
+        "ext": "jpg"
+      },
+      {
+        "sha256": "3cea9dcf94fb94f118c4f2524c404220affb4202e198e683169ddf0641b3f1e7",
+        "width": 1344,
+        "height": 756,
+        "ext": "jpg"
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "engineId": "seedance-2-6",
+    "slot": "references",
+    "sourceSha256": "ef39e114b80849152550614d9a8d9b28daf232ca6c55dde77d8a8411af6507f2",
+    "jobId": "job_f3cb103e-1715-4bd9-8378-1352020cc854",
+    "copyId": "1ccd468d-1e0a-43df-b9c6-8d4277aac167",
+    "sha256": "97c6a280ed1886ea7d5ff4290fa9f49d63b4ee3a702520ddacc6f64d170c33ae",
+    "poster": {
+      "sha256": "a038e4d064ab26641825850f74fef31ba2357c1e2e3766f54511d49d1d7a42ae",
+      "width": 1280,
+      "height": 720,
+      "ext": "jpg"
+    },
+    "prompt": "Make a separate ten-second reverse shot for the sailboat love story. The two approved stills identify our sailor in two summers. The source clip supplies the rhythm of the little boat, the red canvas wipe, the natural back-and-forth of the French dialogue and her look toward the person behind the lens. We are about to discover his face. Show the other side of the boat, framed from the sailor's seat. Use her two approved appearances only as near-foreground continuity anchors.\n\n0–4 seconds. At the near right edge a very soft ecru-striped shoulder and a glint of the young sailor's dark chestnut curls from the younger photograph. In focus across the small cockpit, a quiet man of twenty-eight with a long nose, olive skin, unruly dark hair and a navy wool jumper, filming us with a scuffed little Super 8 camera at his right eye. One thumb is braced under its grip. Between his fingers and the leather there is an unexpected nervous tremble. Light now comes from the opposite side of the frame because we are facing the other way along the boat. Keep the same late sun, sea horizon and honey-coloured timber.\n\n4–6 seconds. The loose red cloth of the reference movement passes back very close to the camera in the reverse screen direction, from right to left. Use the same square sewn patch to cover the lens completely for a fraction of a second. Under that practical wipe make the matched jump FORWARD through forty-six summers. Let the mechanical chatter of the little camera continue across it, perfectly continuous.\n\n6–10 seconds. Now the same framing on a seventy-four-year-old man in the same blue wool with exactly the same long nose, silver hair and the little Super 8 camera at his eye. The blurred foreground curls are silver too. He releases the trigger, lowers the camera below his chin and leaves the other eye closed an instant too long. At the familiar laugh from the sailor, his face takes on precisely the shy delight of the young man from the first shot. Hold on him looking at her.\n\nMatch the wave motion and close wood creak to the reference. No new dialogue, visible transformation of skin, additional faces, words, brand labels or dated colour treatment. One physical crossing of the lens is the entire transition.",
+    "mode": "ref2v",
+    "durationSec": 10,
+    "resolution": "720p",
+    "aspectRatio": "16:9",
+    "audio": true,
+    "inputs": [
+      {
+        "sha256": "58731c181d345c2ef5aa359bad19c4b90cf77a0ee2102d4629dd9c9afe74f10a",
+        "width": 1344,
+        "height": 756,
+        "ext": "jpg"
+      },
+      {
+        "sha256": "3cea9dcf94fb94f118c4f2524c404220affb4202e198e683169ddf0641b3f1e7",
+        "width": 1344,
+        "height": 756,
+        "ext": "jpg"
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "engineId": "seedance-2-6",
+    "slot": "modify",
+    "sourceSha256": "72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67",
+    "jobId": "job_96f78d40-4832-4292-ac0a-c214462bee4e",
+    "copyId": "aaec81ea-ae68-498f-8eaf-9adfc6ebce5b",
+    "sha256": "7dea5e277cd5dec90c7c30baa507c39a3f04a3e64e61169d14bafe070f0be3af",
+    "poster": {
+      "sha256": "b8364198c3695832e882feaca500c2f25ad873ab7b3c3c1e37d72d4624e525a6",
+      "width": 1280,
+      "height": 720,
+      "ext": "jpg"
+    },
+    "prompt": "Use the entire approved night ride as the edit source, from its original first frame to its original last. Give our courier the competitors she deserves. Only work on the light falling on the tiled wall of the railway arches behind her and the corresponding dim, broken reflection of that light in the wet street. Preserve the runner, the real bike, camera movement, rain, chain, red ribbon, cooks and soundtrack in their exact original positions and timing.\n\nDuring the tracking part, make a passing road lamp reach into the first arch, skimming every little ridge of indigo brick with a long band of dirty amber. On that band reveal the leading edge of a bicycle peloton in racing formation as enormous projected shadows only. Low rounded backs, elbows out, a crowd of circles under them, profiles moving left to right with the courier. The leading shadow is just behind her real rear tyre. It is the street's secret image of what this ride feels like. Keep the actual street empty except for the one cyclist it already contains.\n\nAs she gains speed let the shadows close some of the distance and fall back again, legs and spokes beating at slightly different rates, compressing over each change of surface. The hard pillar between arches interrupts the light completely for a moment. Every silhouette is cut by the edges of that light and follows the perspective and curvature of the wet tiled wall. Preserve the ceramic texture even where the shadows overlap. The water below picks up a little of the interrupted ochre pattern, no literal extra riders reflected in it.\n\nAt the exact frame where the front tyre enters the puddle and the original camera comes to rest, lose the last of the moving pool of light behind the leftmost pillar. The finish happens in the unaltered world again. Only the real cooks can applaud her. Retain the full original pause and her return of the applause, with exactly the original sound bed. No new cuts, added racers on the road, type or racing graphics.",
+    "mode": "v2v",
+    "durationSec": 14,
+    "resolution": "720p",
+    "aspectRatio": "16:9",
+    "audio": true,
+    "inputs": [],
+    "reviewed": true
+  },
+  {
+    "engineId": "seedance-2-6",
+    "slot": "extend",
+    "sourceSha256": "72d5047e10f8a3f56b158341cc3a4f28c6c9aa1f1c8334f62122de590af14c67",
+    "jobId": "job_c5898ee0-7fb1-450e-b5a8-103c55c5cb42",
+    "copyId": "cc57e916-e168-49bd-b79b-86ac588a23c3",
+    "sha256": "b4c4b63b4b177678c787c4d61c656b6d08df8e3e3fe6642bd89d86386b29235f",
+    "poster": {
+      "sha256": "7d59ff2f3752d1b627798266c48d0dca74778b696b7c5764cee5717137dd1014",
+      "width": 1280,
+      "height": 720,
+      "ext": "jpg"
+    },
+    "prompt": "Continue the supplied courier film from the exact last frame for a new eight-second coda. The kitchen crew who turned an ordinary delivery into a finish line have had thirty seconds and the contents of their kitchen to invent a medal. Have them improvise the most solemn podium ceremony in sports.\n\n0–2 seconds of new material. Honour the energy already in the frame. The yellow-jacketed courier is back on foot at frame right, her hands coming down from applauding the cooks. The cook who has just bowed rises at the same speed. Do not replay the finish or the applause. He takes one delighted step toward her, raising a red ribbon with something large and silver swinging at its end. At last the camera is released from its stationary position and travels two paces forward with him to a close two-shot, staying on the same side of the curb. Keep the blue arch and the yellow kitchen door in their original places.\n\n2–5 seconds. She sees the improvised medal and, with immediate and total seriousness, bows her head in the fastened black helmet. He sets the wide loop of red ribbon over it and lets the weight settle against her raincoat. Let an absurdly large, perfectly ordinary aluminium pan lid with one black central knob come to rest level with her heart. Hands come clear before the next gesture. The ribbon is visibly the same scarlet paper used to mark her finish. The lid's only engraving is years of kitchen scratches.\n\n5–8 seconds. She lifts the near rim with both hands, turns to the cook as if to check permission, then puts the rim to her lips for a champion's ceremonial kiss. The pan lid gives the faintest tinny note. The cook tries to keep a straight face and breaks first. Stay on the two of them laughing. Cut before the others join in.\n\nContinue the same rain and amber light, wet eyelashes, close paper rustle, the last echo of the overhead train. Let one cook attempt a tiny improvised trumpet fanfare through pursed lips, disappearing into laughter on the final note. No podium appears, no other medal, new uniforms, montage, title or logos.",
+    "mode": "extend",
+    "durationSec": 8,
+    "resolution": "720p",
+    "aspectRatio": "16:9",
+    "audio": true,
+    "inputs": [],
+    "reviewed": true
+  },
+  {
+    "engineId": "seedance-2-6",
+    "slot": "hero",
+    "jobId": "job_f1443e21-fcb5-4f8e-a1e5-676139e825c3",
+    "copyId": "d5e2f36d-a100-4c8c-a41c-7b338a094d0d",
+    "sha256": "c835b52ef117eaa97e5c25a0cab65650fc40989f471603fc0291c303a886cac4",
+    "poster": {
+      "sha256": "7df569cafff5682c7028ec0527b3175efcdf42a36c90538ff879ce5149617376",
+      "width": 1280,
+      "height": 720,
+      "ext": "jpg"
+    },
+    "prompt": "A 20-second live-action sci-fi chase with the nerve of a heist comedy. The two people who would steal your wallet are the two people you want to get home safely. Image 1 is Sol, the pickpocket in the worn blue jacket and backward brick cap. Image 2 is Nova, his getaway driver in pleated orange. Keep their faces and clothes. Use Image 3 for a dark vertical city bursting with people and commerce. Image 4 suggests the shape of Nova's open graphite two-seater. Invent the surrounding vehicles in this lived-in world. Let the performances drive your camera and your cuts.\n\nSol's cheek is mashed against the window of a yellow flying taxi, blue and red police lights rippling across his eye. A big bald passenger has him by the collar. “Where’s my wallet?” Sol is sincerely helpful. “Try your coat.” As they wrestle in the cramped back seat, the taxi politely asks, “Cash or card?” Sol taps the other man's card on the reader. “His card.” A delighted little beep. The man opens the door onto a mile of empty air. “Get out.” Sol looks down. “Here?” One shove. Gone.\n\nThe fall reveals a whole city underneath the city, already in the middle of evening rush hour. Packed rivers of airborne headlights and red tail lamps surge in opposite directions on a dozen levels. Ferries pass with standing passengers lit from within. Tiny flying kitchens moor at balconies where crowds are eating under striped awnings. Sol drops through the steam from one of them. A cook's eyes follow him down while his ladle keeps pouring. A blink of turquoise neon crosses Sol's face, then hot red, then darkness. Two police searchlights hunt his blue jacket. Give the fall one suspended breath of slow motion. In his earpiece Nova sounds like she's waiting by an elevator. “What floor?” Windows tear past him. “All of ’em.”\n\nNova dives alongside, matching his speed just long enough to slip the empty passenger seat under him. She pulls out hard. His breath leaves him. A police skimmer nearly clips them overhead. “Down!” Sol instinctively shields her with his arm. In all that noise, find a private moment between them. Nova looks delicate. Her hand on the controls hasn't moved an inch. In lightly accented English, touching her own fastened harness, she searches for a word. “How do you say…” He leans in to help. “Seat belt?” She glances at his loose buckle. “Yes. Yours.”\n\nClick. She slips them under a crowded night ferry and drops between two rivers of traffic. Both patrols shoot straight past. Keep the hiss of a food stall, the Doppler surge of the engines and the electric chatter of flickering signs alive underneath the voices. Real weight, textured faces, warm cabin light and a terrifying sense of height. Let every joke land straight. Natural synchronized English, only the quoted dialogue, no narration, titles or subtitles.",
+    "mode": "ref2v",
+    "durationSec": 20,
+    "resolution": "720p",
+    "aspectRatio": "16:9",
+    "audio": true,
+    "inputs": [
+      {
+        "sha256": "7878d8fbe398b48352052e7bf3fdc74f3c1a00c3b7349f9eaae66e4ab28d1554",
+        "width": 1344,
+        "height": 756,
+        "ext": "jpg"
+      },
+      {
+        "sha256": "fda5ed518cd5736783085dad9df9f96812468e68fe0ea0040dec8ec431f1dedf",
+        "width": 1344,
+        "height": 756,
+        "ext": "jpg"
+      },
+      {
+        "sha256": "db8a8bd51e5244e7cb4f1267eb9bab919f9b893906ea01dda06ecd7d19fd1ecc",
+        "width": 1344,
+        "height": 756,
+        "ext": "jpg"
+      },
+      {
+        "sha256": "0698bc3d650c1932fc8ed7a3a968d3a66e27a960aa7a734f945124c10a2e9204",
+        "width": 1344,
+        "height": 756,
+        "ext": "jpg"
+      }
+    ],
+    "titles": {
+      "en": "Every Floor",
+      "fr": "Tous les étages",
+      "es": "Todos los pisos"
+    },
+    "reviewed": true
+  },
+  {
+    "engineId": "seedance-2-6",
+    "slot": "prompt",
+    "jobId": "job_4a332a98-0793-4c08-935f-b5c8d6fc90d6",
+    "copyId": "e7c4a829-c9f5-48f8-b9a7-3073928b27db",
+    "sha256": "0c60793914d436d1c13814e7fdfa8d7e45b2dc9aa23589dcbb581ee18d91024a",
+    "poster": {
+      "sha256": "0ca04b8352f1edb3f04937e04963ceade556fcc37b22c4386b5f1bc8f0b91459",
+      "width": 1280,
+      "height": 720,
+      "ext": "jpg"
+    },
+    "prompt": "A 30-second live-action medieval epic. A king enters a tournament expecting a public victory. He is about to meet the one person he thought could never tell the truth about him. Use Image 1 for the king in wine red, with a thin gold circlet fitted over his steel helmet. Image 2 is his adult sister in blackened armor. Her face is a secret until the joust is over. Keep her visor closed throughout the charge. Image 3 gives the arena its scale and materials. A mountain fortress looks down over a city of tents, steep timber galleries crowded to the rafters and one enormous crimson royal canopy. Thousands of spectators have come to see their king win. Let the geography and the actors determine the shots.\n\nFrom the black knight's world of breath and iron, a tiny gold ring seems to come straight at us. It's the crown above the king's eyes. Two horses thunder toward each other on separate sides of the rail, the king on a chestnut and the black knight on a grey. The crowd rises in a wave that travels the length of the stands with the horses. Drums thunder under the tiers. Pennants snap. A page standing on tiptoe strains to see between two soldiers. The king looks almost bored with how easy this is going to be.\n\nAt the pass his pale wooden lance bursts against her shield as her own lance takes him squarely out of the saddle. Stretch the collision into exquisite slow motion. Sunlit wood peels into pale fibers like a flower opening. For one instant the crowd sounds far away, as if heard underwater. A single trapped bubble of air. The arena itself stays blindingly dry.\n\nThe gold circlet comes loose and rings against the salt. The drums stop. Thousands of people go still in the middle of a cheer. A banner rope knocks softly against a mast. Let that sound carry us past the chaos. The horses are clear. The king is bareheaded on his knees. Black boots stop beside his crown. His opponent stands there with her helmet under her arm, a streak of white in her dark hair. She looks at him with the exhausted familiarity of someone who grew up in the same room. “Yield, brother.”\n\nHis hand stops just short of the gold. He recognizes her. Almost under his breath, “I watched you drown.” Give her time to remember the boy she loved before he became this man. Very gently, “You taught me to swim.” Behind her the royal banner sinks. One snap of cloth.\n\nMake the silence between them as powerful as the charge. Worn practical armor and cloth, hard reflected daylight, restrained adult performances. Three lines of natural English only, clear and intimate. No visual flashback, supernatural imagery, blood, harmed animals, titles or subtitles.",
+    "mode": "ref2v",
+    "durationSec": 30,
+    "resolution": "720p",
+    "aspectRatio": "16:9",
+    "audio": true,
+    "inputs": [
+      {
+        "sha256": "bf7d7c9ce6361ff0eaae1fac575cf7455e07fda18d48064d2d14c065d669df0f",
+        "width": 1344,
+        "height": 756,
+        "ext": "jpg"
+      },
+      {
+        "sha256": "3420d55a790f424856b03f1ae27d0fd5f4c4f78e8f7808cf8ce44b4c8d44faed",
+        "width": 1344,
+        "height": 756,
+        "ext": "jpg"
+      },
+      {
+        "sha256": "8a258a027e9a2d209649025a2fd072453f4003aabb557976c0982f51c1726b85",
+        "width": 1344,
+        "height": 756,
+        "ext": "jpg"
+      }
+    ],
+    "titles": {
+      "en": "The Drowned Heir",
+      "fr": "La Noyée",
+      "es": "La ahogada"
+    },
+    "reviewed": true
+  }
+]
