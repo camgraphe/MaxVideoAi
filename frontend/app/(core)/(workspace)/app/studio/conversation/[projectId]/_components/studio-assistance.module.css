@@ -53,3 +53,7 @@
 @media(max-width:359px) {
   .headerControl > button[aria-haspopup] {padding-inline:3px;}
 }
+
+@media(min-width:360px) and (max-width:389px) {
+  .headerControl > button[aria-haspopup] {padding-inline:3px;gap:3px;}
+}

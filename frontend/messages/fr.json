@@ -6868,6 +6868,10 @@
       }
     },
     "continuation": {
+      "studioCredits": {
+        "title": "Consultez votre solde Milo",
+        "body": "Connectez-vous pour voir vos crédits inclus, vos packs et les options de recharge. Vous vérifierez le prix avant de confirmer l’achat."
+      },
       "studio": {
         "title": "Continuer vers Studio",
         "body": "Créez un compte ou connectez-vous pour revenir dans Studio et préparer votre image ou clip. Ouvrir cet espace ne lance aucune génération payante."

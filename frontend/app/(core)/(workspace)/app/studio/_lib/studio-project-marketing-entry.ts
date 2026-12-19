@@ -1,12 +1,17 @@
+import { studioStarterCard, studioStarterId, type IdeaStarter } from '@/lib/studio/studio-starters';
+
 const STARTERS = ['product-ad','storyboard-to-video','cinematic-scene'] as const;
-export type StudioMarketingStarter = typeof STARTERS[number];
+export type StudioMarketingStarter = typeof STARTERS[number] | IdeaStarter;
 export function resolveStudioMarketingStarter(value: unknown): StudioMarketingStarter | null {
-  return typeof value === 'string' && STARTERS.some(starter => starter === value) ? value as StudioMarketingStarter : null;
+  const card = studioStarterCard(value, 'en');
+  return card ? studioStarterId(card.id) : STARTERS.find(starter => starter === value) ?? null;
 }
 
 /** A draft brief: the user reviews it and chooses when to send. */
 export function studioMarketingStarterMessage(starter: unknown,locale: string): string {
-  const key = resolveStudioMarketingStarter(starter);
+  const card = studioStarterCard(starter, locale === 'fr' || locale === 'es' ? locale : 'en');
+  if (card) return card.draft;
+  const key = STARTERS.find(legacy => legacy === starter);
   if (!key) return '';
   const messages = locale === 'fr' ? {
     'product-ad': 'Une scène produit calme au bord de l’eau. Aide-moi à affiner la lumière et à préparer un clip court. Présente le modèle, les réglages et le devis exact ; ne génère rien sans mon accord.',

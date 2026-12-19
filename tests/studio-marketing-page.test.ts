@@ -34,10 +34,10 @@ for (const locale of ['en', 'fr', 'es'] as const) {
   });
 }
 
-test('Studio is discoverable as a public page while app access keeps its existing entry handler', () => {
+test('Tools opens Studio directly and the public Studio page keeps its own localized entry handler', () => {
   assert.equal(MARKETING_SITE_NAV_LINKS.some(item => item.key === 'studio'), false);
   const tools = MARKETING_NAV_DROPDOWNS.tools!;
-  assert.deepEqual(tools.items.slice(0, 4).map(item => item.href), ['/app', '/app/image', '/app/audio', '/studio']);
+  assert.deepEqual(tools.items.slice(0, 4).map(item => item.href), ['/app', '/app/image', '/app/audio', '/app/studio']);
   assert.equal(tools.items[3].emphasized, true);
   assert.equal(MARKETING_NAV_DROPDOWNS.tools?.mobileAllLinkAfterItems, true);
   const view = readFileSync('frontend/app/(localized)/[locale]/(marketing)/studio/_components/StudioMarketingPage.tsx', 'utf8');

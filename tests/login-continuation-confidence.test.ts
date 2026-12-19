@@ -103,3 +103,17 @@ test('login controller and surface keep continuation derivation and rendering ex
   assert.match(surfaceSource, /continuation\.body/);
   assert.match(surfaceSource, /CheckCircle2/);
 });
+
+test('only the account credit panel announces a balance review at sign-in', () => {
+  for (const locale of ['en','fr','es'] as const) {
+    const copy = AUTH_COPY[locale].continuation;
+    const continuation = (nextPath:string) => buildLoginContinuation({copy,locale,nextPath});
+    assert.deepEqual(continuation('/app/studio?panel=credits'), {kind:'studio', ...copy.studioCredits});
+    assert.match(copy.studioCredits.title,/Milo/);
+    assert.match(copy.studioCredits.body,/confirm/);
+    for (const suffix of ['&panel=credits','&example=old','&starter=idea-animate','&continueDraft=draft']) {
+      assert.deepEqual(continuation('/app/studio?panel=credits'+suffix), {kind:'studio', ...copy.studio});
+    }
+    assert.deepEqual(continuation('/app/studio/conversation/one?panel=credits'), {kind:'studio', ...copy.studio});
+  }
+});

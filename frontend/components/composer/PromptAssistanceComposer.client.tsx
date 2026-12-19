@@ -180,6 +180,6 @@ export function PromptAssistanceComposer({ context, locale, modelLabel, draftTex
     </div>
     {state.undo ? <div className={styles.undo}><span>{copy.applied}</span><button type="button" disabled={!controller.canUndo || blocked} onClick={controller.undo}>{copy.undo}</button></div> : null}
     {copied ? <span role="status" className="sr-only">{copy.copied}</span> : null}
-    {creditsOpen ? <StudioAssistanceCreditsDialog key={context.scopeKey} context="composer" {...credits} locale={locale.startsWith('fr') ? 'fr' : 'en'} conversationBusy={liveBusy} onChoice={() => {}} trigger={creditsOpener} fallbackTrigger={creditsTrigger} onClose={() => setCreditsOpen(false)} /> : null}
+    {creditsOpen ? <StudioAssistanceCreditsDialog key={context.scopeKey} context="composer" {...credits} locale={locale.startsWith('fr') ? 'fr' : locale.startsWith('es') ? 'es' : 'en'} conversationBusy={liveBusy} onChoice={() => {}} trigger={creditsOpener} fallbackTrigger={creditsTrigger} onClose={() => setCreditsOpen(false)} /> : null}
   </div>;
 }

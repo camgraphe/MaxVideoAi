@@ -192,7 +192,7 @@ test('The dark listing and illustrative storyboard are scoped to active ChatGPT 
   }
 });
 
-test('The Studio brief is an illustration and keeps the original sign-in handoff and product capture', () => {
+test('Studio keeps editable handoffs and presents its references, storyboard, comparison and credit controls', () => {
   for (const locale of languages) {
     const copy = getStudioMarketingCopy(locale);
     const render = () => documentFor(element(NextIntlClientProvider, {
@@ -204,6 +204,50 @@ test('The Studio brief is an illustration and keeps the original sign-in handoff
       const entry = doc.querySelectorAll('a[data-analytics-cta-name="studio_open"]');
       assert.equal(entry.length, 2);
       for (const link of entry) assert.equal(link.getAttribute('href'), `/api/studio/marketing-entry?lang=${locale}`);
+      if (locale === 'en') {
+        const ideas = Array.from(doc.querySelectorAll<HTMLAnchorElement>('#ideas a[data-studio-idea]'));
+        assert.equal(ideas.length, 12);
+        assert.equal(doc.querySelectorAll('#ideas details a').length, 6);
+        assert.equal(new Set(ideas.map(a => a.href)).size, 12);
+        for (const idea of ideas) {
+          const id=idea.getAttribute('data-studio-idea')!;
+          assert.equal(idea.getAttribute('href'), '/api/studio/marketing-entry?lang=en&starter=idea-'+id);
+          assert.equal(idea.getAttribute('data-analytics-cta-name'),'studio_idea_'+id);
+        }
+        const references=doc.querySelector('figure [role=group]');
+        assert.equal(references?.querySelectorAll('button img').length, 4);
+        const hero = doc.querySelector('button[aria-label="Play Every Floor with sound"]');
+        assert.match(hero?.textContent ?? '', /0:17/);
+        const film=doc.querySelector('#workflow video');
+        assert.equal(film?.getAttribute('src'),'/assets/studio/directing/forty.mp4');
+        assert.equal(doc.querySelectorAll('#workflow figure button[aria-label^="Play scene"]').length,4);
+        assert.match(doc.querySelector('#workflow')?.textContent??'',/ChatGPT and Blender/);
+        assert.equal(doc.querySelector('#workflow a')?.getAttribute('href'),'/api/studio/marketing-entry?lang=en&starter=idea-board');
+        assert.equal(doc.querySelector('#change-a-shot a')?.getAttribute('href'),'/api/studio/marketing-entry?lang=en&starter=idea-modify');
+        const comparison=doc.querySelector('#change-a-shot');
+        assert.ok(comparison?.querySelector('input[type="range"]'));
+        assert.ok(comparison?.querySelector('button[aria-label="Mute original audio"]'));
+        assert.equal(comparison?.querySelector('video')?.hasAttribute('muted'),false);
+        for(const video of doc.querySelectorAll('video')) {
+          assert.equal(video.getAttribute('preload'),'none');
+          if(video.getAttribute('src'))assert.ok(video.querySelector('track[kind="captions"]'));
+        }
+        for(const el of doc.querySelectorAll('video[src],video source[src],video track[src]')) {
+          const src=el.getAttribute('src')!;
+          assert.ok(src.startsWith('/assets/studio/directing/'));
+          assert.ok(existsSync(join('frontend/public',src)),src);
+        }
+        assert.equal(doc.querySelector('#modes table'),null);
+        const modes=doc.querySelectorAll('#modes article');
+        assert.equal(modes.length,3);
+        assert.match(modes[0].textContent??'',/Generate video, images and audio/);
+        assert.match(modes[1].textContent??'',/Everything in Lite.*YouTube.*video and audio references/);
+        assert.match(modes[2].textContent??'',/Everything in Standard.*deeper analysis.*across chapters/);
+        assert.doesNotMatch(doc.textContent??'',/GPT[- ]?6|Astra|Luna|Terra|made by Milo|Turn a script into a YouTube video/i);
+        assert.match(doc.querySelector('aside[aria-label="Milo credits and prices"]')?.textContent??'',/500 Milo credits.*\$2.*2,000 credits.*\$5.*5,000 credits.*\$10.*10,000 credits/);
+        assert.equal(doc.querySelector('[data-analytics-cta-name="studio_credit_packs"]')?.getAttribute('href'),'/api/studio/marketing-entry?lang=en&panel=credits');
+        return;
+      }
       assert.equal(doc.querySelectorAll('figure button[aria-pressed]').length, 3);
       assert.equal(doc.querySelectorAll('figure button[aria-pressed=true]').length, 1);
       assert.match(doc.querySelector('figure span')?.textContent ?? '', /[Ii]llustrated|illustré|ilustrado/);

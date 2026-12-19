@@ -149,9 +149,20 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       assert.equal(requests.length,beforeIdeas);
       await field.fill('Keep this idea while I choose Milo');
       const beforeOpen=requests.length;
+      const shortcut=page.locator('button[data-new-chat]');
+      await expect(shortcut).toBeInViewport();
+      await shortcut.click();
+      await button('Keep writing').click();
+      await expect(field).toHaveValue('Keep this idea while I choose Milo');
       await selector.click();
       await expect(choices.getByRole('button')).toHaveCount(3);
+      const modeDetails=page.getByRole('dialog').locator('[aria-live="polite"]');
+      await choices.getByRole('button',{name:'Standard',exact:true}).click();
+      await expect(modeDetails).toContainText('YouTube');
+      await save('01-standard-desktop');
       await choices.getByRole('button',{name:'Lite',exact:true}).click();
+      await expect(modeDetails).toContainText('creation tools');
+      await save('01-lite-desktop');
       await button('Close assistance').click();
       await expect(selector).toBeFocused();
       await checkHeader('Max');
@@ -160,6 +171,12 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await page.setViewportSize({width:320,height:680});
       await checkHeader('Standard');
       await save('01-small-header');
+      await selector.click();
+      await expect(choices).toBeInViewport();
+      await expect(modeDetails).toContainText('YouTube');
+      assert.ok(await page.getByRole('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth));
+      await save('01-standard-phone');
+      await page.keyboard.press('Escape');
       await page.setViewportSize({width:390,height:844});
       await useMode('Lite');
       await useMode('Max');
@@ -814,6 +831,24 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await button('Close projects').click();
       await expect(button('Projects')).toBeFocused();
       assert.equal(requests.filter(path=>path===projectsPath).length,beforeCreate+1);
+
+      // Entering from the public link and choosing a pack are read-only until confirmation.
+      const beforePacks=requests.length;
+      await page.goto(runtime.browserOrigin+'/api/studio/marketing-entry?lang=en&panel=credits',{timeout:60000});
+      await expect(page).toHaveURL(runtime.browserOrigin+'/app/studio?panel=credits');
+      const packs=page.getByRole('group',{name:'Milo pack price',exact:true});
+      await expect(packs).toBeVisible({timeout:20000});
+      await save('15-credits-mobile');
+      await packs.getByRole('button',{name:'$5 5,000 credits',exact:true}).click();
+      await button('Buy $5 Milo pack').click();
+      await expect(button('Confirm purchase · $5')).toBeVisible();
+      await expect(page.getByRole('dialog')).toContainText('Confirming also selects Milo');
+      await save('15-review-mobile');
+      await button('Back to assistance').click();
+      await expect(button('Buy $5 Milo pack')).toBeFocused();
+      await button('Close assistance').click();
+      await expect(page.getByRole('link',{name:'Open Studio'})).toBeVisible();
+      assert.equal(requests.length,beforePacks,'A top-up preview must not create a project, select a mode or make a purchase');
       assert.deepEqual(errors,[]);
     }catch(error){
       await save('99-error').catch(()=>undefined);

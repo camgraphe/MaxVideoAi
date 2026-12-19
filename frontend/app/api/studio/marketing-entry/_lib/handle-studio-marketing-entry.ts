@@ -19,7 +19,11 @@ export async function handleStudioMarketingEntry(
   request: NextRequest,
   resolveAccess: (request: NextRequest) => Promise<StudioAccessDecision> = resolveStudioApiAccess,
 ) {
-  const projectsPath = resolveProjectsPath(request.nextUrl.searchParams.get('starter'));
+  const params = request.nextUrl.searchParams;
+  const starters = params.getAll('starter');
+  const topUp = params.getAll('panel').length === 1 && params.get('panel') === 'credits' && !starters.length;
+  const projectsPath = topUp ? STUDIO_PROJECTS_PATH+'?panel=credits'
+    : resolveProjectsPath(starters.length === 1 ? starters[0] : null);
   const language = request.nextUrl.searchParams.get('lang');
   const locale = locales.find(candidate => candidate === language);
   const access = await resolveAccess(request);
@@ -27,9 +31,9 @@ export async function handleStudioMarketingEntry(
   const destination = access.ok
     ? projectsPath
     : access.status === 401
-      ? canVisitorBrowseWorkspacePath(STUDIO_PROJECTS_PATH)
+      ? !topUp && canVisitorBrowseWorkspacePath(STUDIO_PROJECTS_PATH)
         ? guestPath
-        : buildLoginHref({ mode: 'signup', nextPath: projectsPath, locale })
+        : buildLoginHref({ mode: topUp ? 'signin' : 'signup', nextPath: projectsPath, locale })
       : '/app';
   const response = new NextResponse(null, {
     status: 307,

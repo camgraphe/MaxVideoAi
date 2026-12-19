@@ -92,11 +92,11 @@
 }
 .fly-panel [data-entry="chatgpt"] .marketing-new-badge { margin: 0; color: #225343; background: #dceee4 }
 .fly-panel [data-entry="chatgpt"],
-[data-fly="tools"] .fly-list:first-child .fly-link:nth-of-type(-n+3),
+[data-fly="tools"] .fly-list:first-child .fly-link:is([data-entry="video"],[data-entry="image"],[data-entry="audio"],[data-entry="studio"]),
 [data-fly="models"] .fly-list:first-child .fly-link:nth-of-type(-n+5) { font-weight: 620 }
-[data-fly="tools"] .fly-list [data-entry="studio"],
+[data-fly="tools"] .fly-list [data-entry="character-builder"],
 [data-fly="models"] .fly-list:first-child .fly-link:nth-of-type(6) { margin-top: 12px; position: relative }
-[data-fly="tools"] .fly-list [data-entry="studio"]::before,
+[data-fly="tools"] .fly-list [data-entry="character-builder"]::before,
 [data-fly="models"] .fly-list:first-child .fly-link:nth-of-type(6)::before {
   content: "";
   position: absolute;

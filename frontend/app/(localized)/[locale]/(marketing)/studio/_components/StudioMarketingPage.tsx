@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
 import type { StudioMarketingCopy } from '../_lib/studio-marketing-copy';
 import { illustratedBrief } from '../_lib/illustrated-brief';
+import { StudioDirector } from './StudioDirector';
 import { StudioBrief } from './StudioBrief.client';
 import styles from './studio-marketing.module.css';
 
@@ -14,6 +15,9 @@ const icons = [MessageCircle, Sparkles, PanelsTopLeft];
 
 export function StudioMarketingPage({ copy, locale }: { copy: StudioMarketingCopy; locale: AppLocale }) {
   const entryHref = `/api/studio/marketing-entry?lang=${locale}`;
+  if (locale === 'en' && process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3') {
+    return <StudioDirector entryHref={entryHref} copy={copy} />;
+  }
   const brief = process.env.MAXVIDEOAI_PUBLIC_PAGES === 'v3' ? illustratedBrief(locale) : null;
   const preview = (
     <figure className={styles.preview}>

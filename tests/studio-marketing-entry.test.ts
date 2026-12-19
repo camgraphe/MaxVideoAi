@@ -1,3 +1,4 @@
+import {studioStarters,studioStarterId} from '../frontend/lib/studio/studio-starters';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -37,4 +38,23 @@ test('Studio draft initialization retains the selected application language befo
   assert.match(source, /studioMarketingStarterMessage\(starter,\s*appLocale\)/);
   assert.match(source, /buildExampleRequest\(example,appLocale,'studio'\)/);
   assert.doesNotMatch(source, /studioMarketingStarterMessage\(starter,\s*locale\)/);
+});
+
+test('only allowlisted Studio ideas become localized editable drafts',()=>{
+  for (const locale of ['en','fr','es'] as const) {
+    const ideas=studioStarters(locale);
+    assert.equal(ideas.length,12);
+    assert.equal(new Set(ideas.map(card=>card.id)).size,ideas.length);
+    for(const card of ideas) {
+      const starter=studioStarterId(card.id);
+      assert.equal(resolveStudioMarketingStarter(starter),starter);
+      assert.equal(studioMarketingStarterMessage(starter,locale),card.draft);
+      assert.ok(card.draft.trim().length>20);
+      if(locale!=='en')assert.notEqual(card.draft,studioMarketingStarterMessage(starter,'en'));
+    }
+  }
+  for(const key of ['idea-unknown','idea-image#foo',['idea-image'],'idea-https://example.test',{id:'idea-video'},null]) {
+    assert.equal(resolveStudioMarketingStarter(key),null);
+    assert.equal(studioMarketingStarterMessage(key,'en'),'');
+  }
 });

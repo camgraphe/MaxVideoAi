@@ -54,3 +54,21 @@ test('general Studio entry opens a neutral conversation in each language', async
     assert.equal(target.searchParams.get('starter'), null);
   }
 });
+
+test('idea handoffs ignore duplicate keys and separate top-up access from new conversations',async()=>{
+  const entry=(query:string,loggedIn:boolean)=>handleStudioMarketingEntry(new NextRequest('http://localhost/api/studio/marketing-entry?lang=en&'+query),
+    async()=>loggedIn?{ok:true,userId:'test-member'}:{ok:false,status:401,error:'UNAUTHORIZED'});
+  const location=(r:Response)=>new URL(r.headers.get('location')!, 'https://example.test');
+  assert.equal(location(await entry('starter=idea-modify',true)).search,'?starter=idea-modify');
+  assert.equal(location(await entry('starter=idea-animate',false)).searchParams.get('starter'),'idea-animate');
+  assert.equal(location(await entry('starter=idea-animate&starter=idea-image',true)).search,'');
+  assert.equal(location(await entry('panel=credits&panel=credits',true)).search,'');
+  assert.equal(location(await entry('panel=credits&starter=idea-board',true)).search,'?starter=idea-board');
+  const topup=await entry('panel=credits&amount=100&action=purchase_pack',true);
+  assert.equal(topup.headers.get('location'),'/app/studio?panel=credits');
+  assert.equal(topup.headers.get('cache-control'),'private, no-store');
+  const guest=location(await entry('panel=credits',false));
+  assert.equal(guest.pathname,'/login');
+  assert.equal(guest.searchParams.get('mode'),'signin');
+  assert.equal(guest.searchParams.get('next'),'/app/studio?panel=credits');
+});

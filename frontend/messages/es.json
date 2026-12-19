@@ -6860,6 +6860,10 @@
       }
     },
     "continuation": {
+      "studioCredits": {
+        "title": "Consulta tu saldo de Milo",
+        "body": "Inicia sesión para ver tus créditos incluidos, tus packs y las opciones de recarga. Verás el precio antes de confirmar la compra."
+      },
       "studio": {
         "title": "Continuar a Studio",
         "body": "Crea una cuenta o inicia sesión para volver a Studio y preparar tu imagen o clip. Abrir el espacio no inicia una generación de pago."

@@ -17,7 +17,7 @@ test('the product dialog reviews cumulative packs before purchase and preserves 
   const status:StudioAssistanceStatus={enabled:true,policyVersion:'test',revision:3,selectedModel:'gpt-6.1-sol',mode:'paid_sol',tariff:STUDIO_ASSISTANCE_CREDIT_TARIFF,includedSol:{remainingPercent:72,renewal:'monthly'},sponsoredLuna:{remainingPercent:100,renewal:'unlimited'},paid:{enabled:true,authorizedCents:200,spentCents:72,reservedCents:0,remainingCents:128,maxAdditionalBudgetCents:1000},unresolvedCalls:0,canContinue:true,blockedReason:null,credits:{creditsPerDollar:1000,included:{total:500,remaining:360,reserved:0,period:'2026-10-01',renewsAt:'2026-11-01T00:00:00Z'},purchased:{total:2000,remaining:1280,reserved:0,packs:[{id:'first',amountCents:200,total:2000,remaining:1280,reserved:0,purchasedAt:'2026-10-05T00:00:00Z'}]}}};
   try{
     const {StudioAssistance}=await import('../frontend/app/(core)/(workspace)/app/studio/conversation/[projectId]/_components/StudioAssistance.client');
-    const render=async(value=status,error:string|null=null,locale:'en'|'fr'='en',extra:Partial<StudioAssistanceProps>={})=>act(async()=>root.render(React.createElement(StudioAssistance,{status:value,locale,busy:false,error,conversationBusy:false,choose:async choice=>{choices.push(choice);return true;},refresh:async()=>{},onChoice:()=>changed++,...extra})));
+    const render=async(value=status,error:string|null=null,locale:'en'|'fr'|'es'='en',extra:Partial<StudioAssistanceProps>={})=>act(async()=>root.render(React.createElement(StudioAssistance,{status:value,locale,busy:false,error,conversationBusy:false,choose:async choice=>{choices.push(choice);return true;},refresh:async()=>{},onChoice:()=>changed++,...extra})));
     const button=(label:string)=>Array.from(dom.window.document.querySelectorAll('button')).find(el=>(el.getAttribute('aria-label')??el.textContent??'').trim()===label)!;
     await render();assert.equal(button('Max').getAttribute('aria-pressed'),'true');
     await act(async()=>button('Standard').click());
@@ -76,9 +76,11 @@ test('the product dialog reviews cumulative packs before purchase and preserves 
     assert.doesNotMatch(dialog.textContent??'',/\bGPT[‑-]\d|\b(?:Luna|Terra|Sol)\b|high reasoning|Raisonnement (?:très )?élevé/i);
     assert.match(dialog.textContent??'',/Script and shots/);
     const comparison=dialog.querySelector('[data-milo-comparison]')!;
-    assert.deepEqual(Array.from(comparison.querySelectorAll('thead th')).map(cell=>cell.textContent),['Milo','Lite','Standard','Max']);
-    assert.equal(comparison.querySelector('thead [data-selected]')?.textContent,'Standard');
-    assert.equal(comparison.querySelectorAll('tbody th[scope="row"]').length,4);
+    assert.deepEqual(Array.from(comparison.querySelectorAll('article h3')).map(cell=>cell.textContent),['Lite','Standard','Max']);
+    assert.equal(comparison.querySelector('article[data-selected] h3')?.textContent,'Standard');
+    assert.equal(comparison.querySelector('table'),null);
+    assert.ok(Array.from(comparison.querySelectorAll('article')).every(card=>card.querySelectorAll('li').length>=3));
+    assert.match(comparison.textContent??'',/Everything in Lite.*YouTube.*Everything in Standard/s);
     assert.match(comparison.textContent??'',/Media generation has a separate quote/);
     assert.doesNotMatch(comparison.textContent??'',/Astra|GPT|Luna|Terra|\bSol\b/);
     assert.match(dialog.textContent??'',/\$10 output/,'Standard shows its own tariff, not the active Luna/Sol tariff');
@@ -103,5 +105,30 @@ test('the product dialog reviews cumulative packs before purchase and preserves 
     assert.equal(dom.window.document.activeElement===sentenceOpener,true,'The sentence entry returns keyboard focus to its actual opener');
     sentenceOpener.focus();await render(status,null,'en',{openSignal:2});sentenceOpener.remove();await act(async()=>button('Close assistance').click());
     assert.equal(dom.window.document.activeElement===button('Milo settings and credits'),true,'A removed Standard sentence falls back to the persistent model selector');
+
+    await render();
+    await act(async()=>button('Milo settings and credits').click());
+    const widgets=Array.from(dom.window.document.querySelectorAll('dialog [data-balance] progress'));
+    assert.equal(widgets.length,3,'Two balances and one pack stay independent');
+    assert.deepEqual(widgets.map(gauge=>[gauge.getAttribute('value'),gauge.getAttribute('max')]),[['360','500'],['1280','2000'],['1280','2000']]);
+    await act(async()=>button('Buy $2 Milo pack').click());
+    assert.match(dom.window.document.body.textContent??'',/Confirming also selects Milo Max/);
+    const changedBalance={...status,credits:{...status.credits!,purchased:{...status.credits!.purchased,remaining:300}}};
+    await render(changedBalance);
+    assert.ok(!button('Confirm purchase · $2'),'Do not confirm an obsolete review even if the revision is unchanged');
+    assert.match(dom.window.document.querySelector('[role=alert]')?.textContent??'',/balance or rate changed/);
+    await act(async()=>button('Back to assistance').click());
+    assert.equal(dom.window.document.activeElement,button('Buy $2 Milo pack'));
+    await act(async()=>button('Buy $2 Milo pack').click());
+    assert.match(dom.window.document.body.textContent??'',/2,300/);
+    await render({...changedBalance,revision:7});
+    assert.ok(!button('Confirm purchase · $2'));
+    await act(async()=>button('Close assistance').click());
+    await render(status,null,'es',{simulated:true});
+    await act(async()=>button('Ajustes y créditos de Milo').click());
+    assert.match(dom.window.document.body.textContent??'',/Modos y créditos.*Tus créditos Milo.*Sin cargos/s);
+    assert.doesNotMatch(dom.window.document.querySelector('dialog')!.textContent??'',/Comprar|Buy|Resume purchased|Pause purchased|GPT|Astra/);
+    await act(async()=>button('Cerrar asistente').click());
+    assert.equal(choices.length,7,'Comparing balances, stale reviews and a simulated account do not authorize any spend');
   }finally{await act(async()=>root.unmount());dom.window.close();for(const[key,value]of previous){if(value)Object.defineProperty(globalThis,key,value);else Reflect.deleteProperty(globalThis,key);}if(oldCss)require.extensions['.css']=oldCss;else delete require.extensions['.css'];}
 });
