@@ -1,8 +1,7 @@
 import Image from 'next/image';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { PublicVideoPlayer } from '@/components/media/PublicVideoPlayer.client';
-import { ANGLE_ORBIT_ASSETS } from '@/components/tools/angle/landing/angle-landing-assets';
-import frames from '@/config/model-cinematic-start-frames.json';
+import { academyReferences } from '@/lib/academy/references';
 import { localeLabels, locales, type AppLocale } from '@/i18n/locales';
 import { lessonPoster, type AcademyLesson } from '@/lib/academy/catalog';
 import { academyCopy, clock } from '@/lib/academy/copy';
@@ -50,24 +49,9 @@ export function LessonMedia({ lesson, locale, video }: Props) {
   );
 }
 
-const references = {
-  en: { shoe: 'Side view of a blue and white sneaker', turned: 'Three-quarter view of the same sneaker', frame: 'Drummer on a rooftop at dusk', source: 'Source', result: '45° view' },
-  fr: { shoe: 'Basket bleue et blanche de profil', turned: 'La même basket vue de trois quarts', frame: 'Batteuse sur un toit au crépuscule', source: 'Source', result: 'Vue à 45°' },
-  es: { shoe: 'Zapatilla azul y blanca de perfil', turned: 'La misma zapatilla en vista de tres cuartos', frame: 'Baterista en una azotea al anochecer', source: 'Original', result: 'Vista a 45°' },
-};
-
 export function References({ id, locale }: { id: string; locale: AppLocale }) {
-  const copy = academyCopy[locale];
-  const ref = references[locale];
-  const pair = ANGLE_ORBIT_ASSETS.product;
-  const drummer = frames.find(item => item.id === 'after-the-beat');
-  const source = '/academy-media/12/reference.png';
-  const assets = {
-    '07': [{ src: pair.source, href: pair.source, alt: ref.shoe, label: ref.source }, { src: pair.output, href: pair.output, alt: ref.turned, label: ref.result }],
-    '10': drummer ? [{ src: drummer.display.url, href: drummer.original.url, alt: ref.frame, label: copy.reference }] : [],
-    '12': [{ src: source, href: source, alt: copy.referenceAlt, label: copy.reference }],
-  }[id];
-  if (!assets?.length) return null;
+  const assets = academyReferences(id, locale);
+  if (!assets.length) return null;
   return (
     <div className="academy-references" data-pair={assets.length === 2}>
       {assets.map(({ src, href, label, alt }) => (

@@ -71,8 +71,9 @@
 .academy-search input::placeholder { color: var(--text-muted); }
 .academy-search input::-webkit-search-cancel-button { display: none; }
 .academy-search button { display: grid; place-items: center; width: 44px; height: 44px; }
-.academy-download { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--brand); font-size: 14px; }
-.academy-download:hover { text-decoration: underline; }
+.academy-quick-links { display: flex; flex-wrap: wrap; column-gap: 22px; }
+.academy-download, .academy-jump { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--brand); font-size: 14px; }
+.academy-download:hover, .academy-jump:hover { text-decoration: underline; }
 .academy-feature, .academy-card { display: block; }
 .academy-still {
   display: block;
@@ -204,6 +205,7 @@
 
 /* Short answers link directly to the applicable lessons. */
 .academy-questions {
+  scroll-margin-top: 85px;
   display: grid;
   grid-template-columns: minmax(0, .45fr) minmax(0, 1fr);
   gap: var(--academy-gap);

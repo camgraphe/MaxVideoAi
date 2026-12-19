@@ -18,6 +18,8 @@ The implementation lives in `frontend/app/(localized)/[locale]/(marketing)/acade
 
 Each file carries its own language, an HTTP canonical link to its directory and `X-Robots-Tag: noindex, follow`. Only the HTML routes appear in the sitemap. The directory download link works without JavaScript.
 
+Both the HTML directory and the three Markdown guides use the nine answers in `frontend/lib/academy/questions.ts`. Preserve the deliberate reading order of each list of lessons. The entire answer disappears if one required lesson is unavailable. Four example assets across three lessons come from `frontend/lib/academy/references.ts`. The Markdown files link to the original when it differs from the preview. Keep the sources public and free of temporary query parameters. The shared questions and original image URLs are server data. The search component only receives the localized link label.
+
 ## Prepare screenshots
 
 Use reviewed PNGs from the capture team. A source directory contains `manifest.json` indexed by lesson ID and exactly three `<id>/<step>.png` files with matching `.json` sidecars per lesson. The manifest and sidecars must agree on `file`, `label` and the pixel rectangle `focus`. Check the visible image for account identifiers and other private material before importing. A metadata filter cannot remove text from pixels.

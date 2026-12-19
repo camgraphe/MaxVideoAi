@@ -3,6 +3,8 @@ import { localizePathFromEnglish } from '@/lib/i18n/paths';
 import { CANONICAL_PRODUCTION_ORIGIN } from '@/lib/siteOrigin';
 import { academyAction, academyLessons, academyPath, academyReviewed, type AcademyLesson } from './catalog';
 import { academyCopy } from './copy';
+import { academyQuestions, questionHeadings } from './questions';
+import { academyReferences } from './references';
 
 // Preserve prompt punctuation, dollar signs, blank lines and embedded fences.
 function literal(text: string) {
@@ -28,11 +30,23 @@ export function buildAcademyMarkdown(locale: AppLocale, lessons: AcademyLesson[]
     copy.intro,
   ];
 
+  const questions = academyQuestions(locale, lessons);
+  if (questions.length) {
+    blocks.push('## ' + questionHeadings[locale]);
+    for (const { question, answer, path } of questions) {
+      blocks.push('**' + question + '**', answer, path.map(link).join(' → '));
+    }
+  }
+
   for (const [index, lesson] of lessons.entries()) {
     if (lesson.group !== lessons[index - 1]?.group) blocks.push('## ' + copy.groups[lesson.group]);
     const related = lesson.related.flatMap(id => {
       const match = byId.get(id);
       return match ? [link(match)] : [];
+    });
+    const references = academyReferences(lesson.id, locale).map(asset => {
+      const url = new URL(asset.href, CANONICAL_PRODUCTION_ORIGIN);
+      return '[' + label(asset.alt) + '](' + url.href + ')';
     });
     const kind = lesson.exampleType === 'prompt' ? copy.prompt : copy.example;
     const source = lesson.exampleLanguage && lesson.exampleLanguage !== locale ? ' · ' + localeLabels[lesson.exampleLanguage] : '';
@@ -44,6 +58,7 @@ export function buildAcademyMarkdown(locale: AppLocale, lessons: AcademyLesson[]
       lesson.steps.map((step, stepIndex) => `${stepIndex + 1}. **${step.title}** ${step.body}`).join('\n'),
       `**${kind}${source}**`,
       literal(lesson.example),
+      ...(references.length ? [references.join(' · ')] : []),
       `**${copy.caution}**\n\n${lesson.caution}`,
       `[${label(lesson.cta)}](${action})`,
     );

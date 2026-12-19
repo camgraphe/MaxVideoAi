@@ -7,6 +7,11 @@ import { locales } from '../frontend/i18n/locales';
 import frames from '../frontend/config/model-cinematic-start-frames.json';
 import { academyLessons, academyPath } from '../frontend/lib/academy/catalog';
 import { localizePathFromEnglish } from '../frontend/lib/i18n/paths';
+import { academyQuestions, questionHeadings } from '../frontend/lib/academy/questions';
+import { academyReferences } from '../frontend/lib/academy/references';
+import { buildAcademyMarkdown } from '../frontend/lib/academy/markdown';
+import { CANONICAL_PRODUCTION_ORIGIN } from '../frontend/lib/siteOrigin';
+import { CommonQuestions } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/CommonQuestions';
 import { AcademyIndex } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/AcademyIndex.client';
 import { Lesson } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/Lesson';
 import { LessonMedia } from '../frontend/app/(localized)/[locale]/(marketing)/academy/_components/LessonMedia';
@@ -93,5 +98,47 @@ for (const locale of locales) {
     const published = render(React.createElement(LessonMedia, { lesson, locale, video: publicRecord }));
     assert.equal(published.querySelector('video')?.getAttribute('crossorigin'), 'anonymous');
     assert.ok(published.querySelector('track[default]')?.getAttribute('src')?.startsWith(publicRecord.directory + '/'));
+  });
+}
+
+for (const locale of locales) {
+  test(locale + ' Academy answers link to all their steps in reading order, including without video', () => {
+    const lessons = academyLessons(locale);
+    const questions = academyQuestions(locale, lessons);
+    assert.equal(questions.length, 9);
+    const page = render(React.createElement(CommonQuestions, { locale, questions }));
+    const directory = render(React.createElement(AcademyIndex, {
+      locale, lessons: lessons.map(lessonCard), featuredId: '12', questionsLabel: questionHeadings[locale],
+    }));
+    assert.equal(directory.querySelector('a[href="#questions"]')?.textContent, questionHeadings[locale]);
+    assert.equal(page.querySelector('#questions h2')?.textContent, questionHeadings[locale]);
+    const entries = Array.from(page.querySelectorAll('details'));
+    assert.equal(entries.length, questions.length);
+    const markdown = buildAcademyMarkdown(locale, lessons);
+    const guide = markdown.split('### ')[0];
+    questions.forEach(({ question, answer, path }, index) => {
+      assert.equal(entries[index].querySelector('summary')?.textContent, question);
+      assert.equal(entries[index].querySelector('p')?.textContent, answer);
+      assert.ok(guide.includes(question) && guide.includes(answer));
+      const links = Array.from(entries[index].querySelectorAll('a'), el => el.getAttribute('href'));
+      assert.deepEqual(links, path.map(lesson => localizePathFromEnglish(locale, academyPath(lesson))));
+      const position = guide.indexOf(answer);
+      let cursor = position + answer.length;
+      for (const url of links) {
+        const match = guide.indexOf(url + ')', cursor);
+        assert.ok(match >= cursor);
+        cursor = match + url!.length;
+      }
+    });
+    assert.ok(questions.some(row => row.path.map(lesson => lesson.id).join(' ') === '32 33 16 35'));
+    const hidden = lessons.filter(item => item.id !== '35');
+    for (const question of questions.filter(row => row.path.some(lesson => lesson.id === '35'))) {
+      assert.equal(academyQuestions(locale, hidden).some(row => row.question === question.question), false);
+      assert.ok(!buildAcademyMarkdown(locale, hidden).includes(question.answer));
+    }
+    const assets = lessons.flatMap(item => academyReferences(item.id, locale));
+    assert.equal(assets.length, 4);
+    for (const image of assets) assert.ok(markdown.includes(new URL(image.href, CANONICAL_PRODUCTION_ORIGIN).href));
+    assert.equal(render(React.createElement(CommonQuestions, { locale, questions: [] })).childElementCount, 0);
   });
 }

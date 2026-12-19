@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { ArrowRight, Download, Play, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, Download, Play, Search, X } from 'lucide-react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/locales';
@@ -10,9 +10,9 @@ import type { LessonCard } from '../_lib/cards';
 import { searchLessons } from '../_lib/search';
 import { Card } from './Card';
 
-type Props = { locale: AppLocale; lessons: LessonCard[]; featuredId: string };
+type Props = { locale: AppLocale; lessons: LessonCard[]; featuredId: string; questionsLabel?: string };
 
-export function AcademyIndex({ locale, lessons, featuredId }: Props) {
+export function AcademyIndex({ locale, lessons, featuredId, questionsLabel }: Props) {
   const copy = academyCopy[locale];
   const featured = lessons.find(lesson => lesson.id === featuredId) ?? lessons[0];
   const topics = [...new Set(lessons.map(lesson => lesson.group))];
@@ -62,11 +62,18 @@ export function AcademyIndex({ locale, lessons, featuredId }: Props) {
               <X size={20} aria-hidden />
             </button> : null}
           </div>
-          <a className="academy-download" href={'/academy/download/' + locale + '.md'} type="text/markdown" download
-            data-analytics-event="cta_click" data-analytics-cta-name="academy_download_markdown"
-            data-analytics-cta-location="academy_directory">
-            <Download size={16} aria-hidden />{copy.download}
-          </a>
+          <div className="academy-quick-links">
+            <a className="academy-download" href={'/academy/download/' + locale + '.md'} type="text/markdown" download
+              data-analytics-event="cta_click" data-analytics-cta-name="academy_download_markdown"
+              data-analytics-cta-location="academy_directory">
+              <Download size={16} aria-hidden />{copy.download}
+            </a>
+            {questionsLabel ? (
+              <a className="academy-jump" href="#questions">
+                <ArrowDown size={16} aria-hidden />{questionsLabel}
+              </a>
+            ) : null}
+          </div>
           <noscript><style>{'.academy-search {display:none!important}'}</style></noscript>
         </div>
         <Link prefetch={false} currentLocale={locale} className="academy-feature"

@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { academyMetadata, directorySchemas } from './_lib/seo';
 import { featuredLesson, lessonCard } from './_lib/cards';
 import { academyCopy } from '@/lib/academy/copy';
+import { academyQuestions, questionHeadings } from '@/lib/academy/questions';
 import { AcademyIndex } from './_components/AcademyIndex.client';
 import { CommonQuestions } from './_components/CommonQuestions';
 import { Schemas } from './_components/Schemas';
@@ -28,10 +29,17 @@ export async function generateMetadata({ params }: Props) {
 export default async function AcademyPage({ params }: Props) {
   const { locale, lessons, featured } = directory((await params).locale);
   const copy = academyCopy[locale];
+  const questions = academyQuestions(locale, lessons);
   return (
     <div className="container-page academy">
-      <AcademyIndex key={locale} locale={locale} lessons={lessons.map(lessonCard)} featuredId={featured.id} />
-      <CommonQuestions locale={locale} lessons={lessons} />
+      <AcademyIndex
+        key={locale}
+        locale={locale}
+        lessons={lessons.map(lessonCard)}
+        featuredId={featured.id}
+        questionsLabel={questions.length ? questionHeadings[locale] : undefined}
+      />
+      <CommonQuestions locale={locale} questions={questions} />
       <p className="academy-docs">{copy.help} <Link href="/docs" currentLocale={locale} prefetch={false}>{copy.helpLink}</Link></p>
       <Schemas items={directorySchemas(locale, lessons)} />
     </div>
