@@ -608,7 +608,9 @@
       "animer une photo ia",
       "imagen a vídeo ia",
       "chocolat",
-      "faire bouger ma photo"
+      "faire bouger ma photo",
+      "animer une image fixe",
+      "j’aimerais l’animer"
     ]
   },
   {
@@ -1504,7 +1506,9 @@
       "Utiliser le prompt",
       "grand-mère à la batterie",
       "je ne sais pas écrire de prompt",
-      "écrire un prompt à ma place"
+      "écrire un prompt à ma place",
+      "que Milo me fasse un prompt",
+      "je voudrais rédiger un prompt"
     ],
     "exchange": {
       "reply": "Mamie sourit derrière une batterie rouge. Elle marque le rythme avec ses baguettes pendant que son petit-fils danse à côté d’elle.",
@@ -1710,7 +1714,9 @@
       "FIZZ",
       "skate et snowboard",
       "coller deux vidéos",
-      "assembler deux clips"
+      "assembler deux clips",
+      "enlever quelques secondes au début",
+      "raccourcir le deuxième plan"
     ],
     "exchange": {
       "reply": "Le skate passe en premier, suivi du snowboard. Regardons ce que donne le saut.",
@@ -1851,7 +1857,8 @@
       "Claude MCP",
       "serveur MCP",
       "connecteur personnalisé",
-      "adresse du serveur"
+      "adresse du serveur",
+      "connecteurs de Claude"
     ]
   },
   {
@@ -2161,7 +2168,9 @@
       "débité sans crédits",
       "crédits non reçus",
       "vérifier à nouveau",
-      "recharge non reçue"
+      "recharge non reçue",
+      "j’ai rechargé",
+      "solde toujours à zéro"
     ],
     "exampleType": "example",
     "href": "/billing",

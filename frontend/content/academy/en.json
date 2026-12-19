@@ -603,7 +603,8 @@
       "imagen a vídeo ia",
       "chocolate",
       "How to Animate a Photo with AI — First Frame or Reference?",
-      "make my photo move"
+      "make my photo move",
+      "animate a still image"
     ]
   },
   {
@@ -1500,7 +1501,8 @@
       "Grandma on drums",
       "How to Turn an Idea into a Video Prompt with Milo",
       "I don’t know how to write prompts",
-      "write a prompt for me"
+      "write a prompt for me",
+      "have Milo write my prompt"
     ],
     "exchange": {
       "reply": "Grandma grins behind a red drum kit. She drives the beat with both sticks as her grandson dances beside her.",
@@ -1702,7 +1704,9 @@
       "FIZZ",
       "skateboard snowboard",
       "join two clips",
-      "put two videos together"
+      "put two videos together",
+      "trim seconds off the beginning",
+      "trim the second shot"
     ],
     "exchange": {
       "reply": "The skateboard comes first, followed by the snowboard. Play it once to check the jump.",
@@ -1840,7 +1844,8 @@
       "enable MaxVideoAI in Claude",
       "Claude connector",
       "Claude MCP",
-      "copy server address"
+      "copy server address",
+      "Claude connectors"
     ]
   },
   {
@@ -2142,7 +2147,8 @@
       "payment pending",
       "check again",
       "charged but no credits",
-      "wallet not updated"
+      "wallet not updated",
+      "balance still zero after adding money"
     ],
     "exampleType": "example",
     "href": "/billing",

@@ -124,6 +124,7 @@ test('everyday searches distinguish planning, making a shot and recovering a mis
     ['31', 'Je ne sais pas écrire un prompt', "I don't know how to write a prompt", 'No sé escribir un prompt'],
     ['32', 'J’ai juste une idée de film', 'I only have a film idea', 'Solo tengo una idea para un vídeo'],
     ['35', 'Assembler deux clips', 'How do I join two clips?', 'Unir dos vídeos'],
+    ['35', 'Comment enlever deux secondes au début du deuxième plan ?', 'Trim the second shot', 'Recortar el segundo plano'],
     ['37', 'Animer une photo dans ChatGPT', 'Animate a photo in ChatGPT', 'Animar una foto en ChatGPT'],
     ['39', 'Faire une vidéo avec Codex', 'Make a video with Codex', 'Hacer un vídeo con Codex'],
     ['40', 'Où est ma vidéo dans ChatGPT ?', 'Where is my video in ChatGPT?', '¿Dónde está mi vídeo en ChatGPT?'],

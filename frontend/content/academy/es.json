@@ -602,7 +602,8 @@
       "animer une photo ia",
       "imagen a vídeo ia",
       "chocolate",
-      "hacer que mi foto se mueva"
+      "hacer que mi foto se mueva",
+      "animar una imagen fija"
     ]
   },
   {
@@ -1500,7 +1501,8 @@
       "Usar prompt",
       "abuela a la batería",
       "no sé escribir prompts",
-      "escribir un prompt por mí"
+      "escribir un prompt por mí",
+      "que Milo me haga el prompt"
     ],
     "exchange": {
       "reply": "La abuela sonríe detrás de una batería roja. Marca el ritmo con las baquetas mientras su nieto baila a su lado.",
@@ -1697,7 +1699,9 @@
       "snowboard",
       "FIZZ",
       "monopatín y snowboard",
-      "juntar dos clips"
+      "juntar dos clips",
+      "quitar unos segundos del principio",
+      "recortar el segundo plano"
     ],
     "exchange": {
       "reply": "Primero va el monopatín y luego el snowboard. Vamos a ver cómo queda el salto.",
@@ -1833,7 +1837,8 @@
       "activar MaxVideoAI en Claude",
       "Claude MCP",
       "conector personalizado",
-      "dirección del servidor"
+      "dirección del servidor",
+      "conectores de Claude"
     ]
   },
   {
@@ -2130,7 +2135,8 @@
       "no aparecen los créditos",
       "recarga pendiente",
       "saldo sin actualizar",
-      "faltan créditos"
+      "faltan créditos",
+      "saldo a cero después de pagar"
     ],
     "exampleType": "example",
     "href": "/billing",
