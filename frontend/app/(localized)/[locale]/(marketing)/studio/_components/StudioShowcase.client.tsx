@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { ideaCopy, type IdeaLocale } from '@/lib/studio/conversation-ideas';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Pause, Play, X } from 'lucide-react';
 import styles from './studio-director.module.css';
 
@@ -15,6 +15,24 @@ function filmReferences(locale: IdeaLocale) {
     ['02-3-metropole', t('City at night', 'Ville de nuit', 'Ciudad de noche')],
     ['02-4-coupe', t('Two-seat car', 'Voiture deux places', 'Coche de dos plazas')],
   ] as const;
+}
+
+// A visitor can see two sections at once. Starting a film should silence the
+// preceding one even when it is still visible behind the dialog.
+export function StudioFilmGroup({ children }: { children: ReactNode }) {
+  return <div className={styles.page} data-studio-director="" onPlayCapture={event => {
+    const current = event.target;
+    if (!(current instanceof HTMLVideoElement) || current.paused) return;
+    for (const film of event.currentTarget.querySelectorAll('video')) {
+      if (film === current || film.paused) continue;
+      // The silent hero can restart on scroll. A chosen film always takes priority.
+      if (current.hasAttribute('data-studio-preview')) {
+        current.pause();
+        return;
+      }
+      film.pause();
+    }
+  }}>{children}</div>;
 }
 
 function useFilmPlayer(film: string, file: string, locale: IdeaLocale) {
@@ -135,7 +153,7 @@ export function StudioShowcase({ locale }: { locale: IdeaLocale }) {
 
   return <figure className={styles.media}>
     <div className={styles.stage}>
-      <video ref={preview} muted playsInline preload="none" poster={`${root}/together.webp`}
+      <video ref={preview} data-studio-preview="" muted playsInline preload="none" poster={`${root}/together.webp`}
             aria-label={t('A short, silent preview of Every Floor', 'Aperçu muet de Every Floor', 'Avance sin sonido de Every Floor')} onPlay={() => { setPlaying(true); setInterrupted(false); }}
             onPause={event => { setPlaying(false); setInterrupted(!event.currentTarget.ended); }}
             onEnded={() => { setPlaying(false); setInterrupted(false); }}>

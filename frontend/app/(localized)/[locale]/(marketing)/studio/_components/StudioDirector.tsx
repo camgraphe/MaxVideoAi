@@ -10,7 +10,7 @@ import { StudioCreditPacks } from './StudioCreditPacks';
 import { StudioStarters } from './StudioStarters';
 import { StudioStoryboard } from './StudioStoryboard.client';
 import { StudioVideoComparison } from './StudioVideoComparison.client';
-import { StudioShowcase, StudioShortFilm } from './StudioShowcase.client';
+import { StudioFilmGroup, StudioShowcase, StudioShortFilm } from './StudioShowcase.client';
 import styles from './studio-director.module.css';
 
 type Props = { copy: StudioMarketingCopy; entryHref: string; locale: AppLocale };
@@ -34,7 +34,7 @@ export function StudioDirector({ copy, entryHref, locale }: Props) {
     </NextLink>;
   }
 
-  return <div className={styles.page} data-studio-director="">
+  return <StudioFilmGroup>
     <section className={styles.hero} aria-labelledby="studio-title">
       <div className={styles.pitch}>
         <p className={styles.label}><AudioLines size={20} aria-hidden/>MaxVideoAI Studio</p>
@@ -108,5 +108,5 @@ export function StudioDirector({ copy, entryHref, locale }: Props) {
     <section className={styles.closing}><h2>{d.closing}</h2>
       {entry('studio_closing')}<p className={styles.note}>{copy.accessNote}</p>
     </section>
-  </div>;
+  </StudioFilmGroup>;
 }
