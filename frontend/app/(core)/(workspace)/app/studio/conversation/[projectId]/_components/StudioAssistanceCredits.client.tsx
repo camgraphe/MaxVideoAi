@@ -117,6 +117,7 @@ export function StudioAssistanceCreditsDialog({
         </button>
       </header>
       <MiloCreditNotices {...{status, busy, error, refresh, locale, lite, unavailable}}/>
+      {!simulated && <p className={styles.costBoundary} data-milo-billing="">{copy.creditPurpose}</p>}
       {review ? <MiloPackConfirmation locale={locale} mode={selected.label} disabled={noSpend || stale}
         review={review} stale={stale} back={back} busy={busy} onBack={() => { returning.current = true; setOpenedReview(true); setReview(null); }}
         onConfirm={() => void select({
@@ -138,9 +139,9 @@ export function StudioAssistanceCreditsDialog({
         <div className={styles.modeInfo} aria-live="polite" aria-atomic="true">
           <div className={styles.modeTitle} data-milo-launch={!lite && status?.launch ? '' : undefined}>
             <strong>Milo {selected.label}</strong>
-            <span>{lite ? t('No Milo credits used','Aucun crédit Milo utilisé','Sin gastar créditos de Milo') :
+            <span>{lite ? t('Replies included','Réponses incluses','Respuestas incluidas') :
               status?.launch ? status.launch.maxMessageCredits+t(' credits max per message',' crédits max. par message',' créditos máx. por mensaje') :
-              t('Usage varies by request','Coût selon la demande','Coste según la solicitud')}</span>
+              t('Milo credits per request','Crédits Milo par demande','Créditos de Milo por solicitud')}</span>
           </div>
           <p>{example.description}</p>
           <q>{example.request}</q>
@@ -198,9 +199,9 @@ export function StudioAssistanceCreditsDialog({
           tasksEnabled={tasksEnabled} launch={status.launch} composer={context === 'composer'}/>}
         <p className={styles.footer}>{simulated ?
           t('Local preview · simulated credits and responses. No charge.','Essai local · réponses et crédits simulés. Aucun débit.','Prueba local con créditos y respuestas simulados. Sin cargos.') :
-          t('You approve a separate price for media generation and any paid analysis.',
-            'Vous validez séparément le prix des générations et des analyses payantes.',
-            'Apruebas por separado el precio de cada generación y análisis de pago.')}</p>
+          t('You approve the price before each generation or paid analysis.',
+            'Vous validez le prix avant chaque génération ou analyse payante.',
+            'Apruebas el precio antes de cada generación o análisis de pago.')}</p>
       </>}
     </div>
   </dialog>;

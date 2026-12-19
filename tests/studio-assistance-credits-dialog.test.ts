@@ -41,6 +41,7 @@ test('the product dialog reviews cumulative packs before purchase and preserves 
     assert.deepEqual(choices,[],'Opening review must not charge or change models');
     assert.match(dom.window.document.body.textContent??'',/11,280/);
     assert.match(dom.window.document.body.textContent??'',/MaxVideoAI balance/);
+    assert.match(dom.window.document.querySelector('dialog [data-milo-billing]')?.textContent??'',/generation costs extra/);
     await act(async()=>button('Confirm purchase · $10').click());
     assert.equal(choices.length,1);
     assert.deepEqual({...choices[0] as object,purchaseKey:undefined},{action:'purchase_pack',amountCents:1000,expectedRevision:3,tariffVersion:status.tariff.version,purchaseKey:undefined});
@@ -81,7 +82,11 @@ test('the product dialog reviews cumulative packs before purchase and preserves 
     assert.equal(comparison.querySelector('table'),null);
     assert.ok(Array.from(comparison.querySelectorAll('article')).every(card=>card.querySelectorAll('li').length>=3));
     assert.match(comparison.textContent??'',/Everything in Lite.*YouTube.*Everything in Standard/s);
-    assert.match(comparison.textContent??'',/Media generation has a separate quote/);
+    assert.match(comparison.textContent??'',/Milo credits pay for assistance.*generation costs extra in every mode/);
+    const notice=dialog.querySelector('[data-milo-billing]')!;
+    assert.equal(notice.closest('details'),null);
+    assert.ok(notice.compareDocumentPosition(dialog.querySelector('[aria-label="Assistant model"]')!)&4);
+    assert.match(notice.textContent??'',/Milo credits pay for assistance.*Video, image and audio generation costs extra/);
     assert.doesNotMatch(comparison.textContent??'',/Astra|GPT|Luna|Terra|\bSol\b/);
     assert.match(dialog.textContent??'',/\$10 output/,'Standard shows its own tariff, not the active Luna/Sol tariff');
     assert.equal(choices.length,4,'Inspecting Standard leaves the account unchanged');

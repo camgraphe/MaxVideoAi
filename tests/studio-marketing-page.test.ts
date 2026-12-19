@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { readImageDimensions } from '../scripts/register-github-asset.mjs';
+import { STUDIO_ANALYSIS_LIMITS } from '../frontend/lib/studio/media-analysis-contract';
 import test from 'node:test';
 import { NextRequest } from 'next/server';
 import { routing } from '../frontend/i18n/routing';
@@ -16,6 +18,22 @@ for (const locale of ['en', 'fr', 'es'] as const) {
     const path = locale === 'en' ? '/studio' : `/${locale}/studio`;
     const urls = buildMetadataUrls(locale, undefined, { englishPath: '/studio' });
     const metadata = buildSeoMetadata({ locale, ...copy.meta, englishPath: '/studio' });
+    const topics = {
+      en: [/long AI videos/i, /music video/i, /product page/i, /miniseries|across episodes/i],
+      fr: [/vidéo longue/i, /clip musical/i, /fiche produit/i, /mini-série/i],
+      es: [/videos largos/i, /videoclip/i, /página de producto/i, /miniserie/i],
+    } as const;
+    assert.match(copy.meta.title,topics[locale][0]);
+    assert.match(copy.meta.description,topics[locale][1]);
+    assert.equal(metadata.description,copy.meta.description,'Descriptions must survive the site formatter intact');
+    const qa = copy.faq.items.map(q => q.question + ' ' + q.answer).join(' ');
+    for (const topic of topics[locale].slice(2)) assert.match(qa,topic);
+    assert.ok(copy.faq.items.some(q => q.answer.includes(String(STUDIO_ANALYSIS_LIMITS.audioSeconds) + ' se') && /audio|musique/i.test(q.answer)));
+    assert.match(qa,/180.*30.*120.*20/);
+    const image = readFileSync('frontend/public' + copy.meta.image);
+    assert.deepEqual(readImageDimensions(image),{width:1200,height:630,format:'jpeg'});
+    assert.ok(JSON.stringify(metadata.openGraph?.images).includes(copy.meta.image));
+    assert.ok(JSON.stringify(metadata.twitter?.images).includes(copy.meta.image));
     assert.equal(new URL(urls.canonical).pathname, path);
     assert.equal(metadata.alternates?.canonical, urls.canonical);
     for (const target of ['en', 'fr', 'es'] as const) {

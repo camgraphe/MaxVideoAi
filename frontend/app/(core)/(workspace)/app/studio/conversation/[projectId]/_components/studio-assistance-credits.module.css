@@ -227,6 +227,7 @@
 .mcp {margin-top:14px; padding-top:12px; border-top:1px solid var(--ml-hairline)}
 .mcp>a {display:inline-flex; gap:6px; align-items:center}
 .mcp nav {display:flex; gap:20px; padding-block:8px; flex-wrap:wrap}
+.dialog .costBoundary {color:var(--ml-ink); font-size:13px; line-height:1.4; margin:0 0 16px; text-wrap:pretty}
 .dialog .footer {border-top:1px solid var(--ml-hairline); padding-top:12px; color:var(--ml-fine); font-size:12px; text-wrap:pretty}
 @media (max-width:560px) {
   .dialog {max-height:calc(100dvh - 20px); width:calc(100vw - 20px); border-radius:18px}
@@ -259,4 +260,12 @@
   .models small {font-size:10.5px}
   .usage {padding:11px}
   .gauge>div {gap:1px 5px}
+}
+@media (max-height:640px) {
+  .dialog .costBoundary {margin-bottom:10px}
+  .purchase .purchaseSummary {padding:10px 12px; margin:9px 0}
+  .purchase dl>div {padding:4px 0}
+  .purchase dl>div:last-child {padding-top:8px; margin-top:4px}
+  .purchase p {margin-top:9px}
+  .purchase .primary {margin-top:12px}
 }

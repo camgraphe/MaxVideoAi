@@ -1,5 +1,7 @@
 'use client';
 
+import { ideaCopy, type IdeaLocale } from '@/lib/studio/conversation-ideas';
+
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Captions, ChevronsLeftRight, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import css from './studio-video-comparison.module.css';
@@ -7,7 +9,9 @@ import css from './studio-video-comparison.module.css';
 const initialSplit = 48;
 const file = '/assets/studio/directing/studio-modify-comparison.mp4';
 
-export function StudioVideoComparison() {
+export function StudioVideoComparison({ locale }: { locale: IdeaLocale }) {
+  const t = ideaCopy(locale);
+  const captionsLabel = t('English captions', 'Sous-titres français', 'Subtítulos en español');
   const film = useRef<HTMLVideoElement>(null);
   const surface = useRef<HTMLCanvasElement>(null);
   const [split, setSplit] = useState(initialSplit);
@@ -101,7 +105,7 @@ export function StudioVideoComparison() {
     });
   }
 
-  return <figure className={css.compare} aria-label="Original clip and HappyWan Modify result">
+  return <figure className={css.compare} aria-label={t('Original and modified video', 'Vidéo originale et version modifiée', 'Video original y versión modificada')}>
     <div className={css.stage} style={{'--split': split + '%'} as CSSProperties}>
       <div className={css.poster} aria-hidden="true" />
       <video ref={film} src={file} preload="none" playsInline muted={muted} aria-hidden="true"
@@ -115,32 +119,35 @@ export function StudioVideoComparison() {
         onEnded={() => {draw(); setEnded(true);}}
         onError={() => {setFailed(true); setActive(false); setLoading(false);}}
       >
-        <track kind="captions" label="English" srcLang="en" src="/assets/studio/directing/studio-modify.en.vtt"/>
+        <track kind="captions" label={t('English','Français','Español')} srcLang={locale} src={`/assets/studio/directing/studio-modify.${locale}.vtt`}/>
       </video>
       <canvas ref={surface} width={1152} height={648} aria-hidden="true" />
       <input className={css.slider} type="range" min={0} max={100} step={1} value={split}
         onChange={event => changeSplit(event.currentTarget.valueAsNumber)}
-        aria-label="Compare original and modified video"
-        aria-valuetext={`${split}% original, ${100-split}% modified`}
+        aria-label={t('Compare original and modified video', 'Comparer l’original à la vidéo modifiée', 'Comparar el video original y el modificado')}
+        aria-valuetext={`${split}% original, ${100-split}% ${t('modified','modifié','modificado')}`}
       />
       <span className={css.divider} hidden={split===0 || split===100} aria-hidden="true"><ChevronsLeftRight size={22} strokeWidth={1.8}/></span>
       <button type="button" className={css.before} aria-pressed={split===100} onClick={() => changeSplit(split===100 ? initialSplit : 100)}>Original</button>
-      <button type="button" className={css.after} aria-pressed={split===0} onClick={() => changeSplit(split===0 ? initialSplit : 0)}>Modified</button>
+      <button type="button" className={css.after} aria-pressed={split===0} onClick={() => changeSplit(split===0 ? initialSplit : 0)}>{t('Modified','Modifié','Modificado')}</button>
       {captions && line && <span className={css.caption}>{line}</span>}
       <span className={css.progress} aria-hidden="true" style={{ transform: `scaleX(${progress})` }} />
     </div>
     <figcaption className={css.controls}>
       <button type="button" onClick={toggle} aria-busy={loading}>
         {active ? <Pause size={14} fill="currentColor"/> : ended ? <RotateCcw size={15}/> : <Play size={14} fill="currentColor"/>}
-        {loading ? 'Loading…' : failed ? 'Try again' : active ? 'Pause' : ended ? 'Replay' : progress > 0 ? 'Resume' : 'Play both'}
+        {loading ? t('Loading…','Chargement…','Cargando…') : failed ? t('Try again','Réessayer','Reintentar') :
+          active ? t('Pause','Pause','Pausa') : ended ? t('Replay','Revoir','Repetir') :
+          progress > 0 ? t('Resume','Reprendre','Reanudar') : t('Play both','Voir les deux','Ver ambos')}
       </button>
       <button type="button" className={css.option} onClick={() => setMuted(!muted)}
-        aria-label={muted ? 'Unmute original audio' : 'Mute original audio'} title={muted ? 'Unmute' : 'Mute'}>
+        aria-label={muted ? t('Unmute original audio','Activer le son original','Activar sonido original') : t('Mute original audio','Couper le son original','Silenciar audio original')}
+        title={muted ? t('Unmute','Activer le son','Activar sonido') : t('Mute','Couper le son','Silenciar')}>
         {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
       </button>
       <button type="button" className={css.option} onClick={() => setCaptions(!captions)}
-        aria-label="English captions" aria-pressed={captions} title="English captions"><Captions size={18}/></button>
-      <span>{failed ? 'Drag to compare the stills' : 'Drag to compare'}</span>
+        aria-label={captionsLabel} aria-pressed={captions} title={captionsLabel}><Captions size={18}/></button>
+      <span>{failed ? t('Drag to compare the stills','Comparez les images','Compara las imágenes') : t('Drag to compare','Faites glisser pour comparer','Desliza para comparar')}</span>
     </figcaption>
   </figure>;
 }

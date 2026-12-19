@@ -124,7 +124,7 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await button('See all').click();
       const gallery=page.getByRole('dialog',{name:'Prompt ideas'});
       const choicesInDialog=gallery.locator('button[data-idea]');
-      await expect(choicesInDialog).toHaveCount(12);
+      await expect(choicesInDialog).toHaveCount(15);
       await checkIllustrations(choicesInDialog);
       const positions=await choicesInDialog.evaluateAll(cards=>cards.map(card=>{
         const art=card.querySelector('span[aria-hidden="true"]');
@@ -132,7 +132,7 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
         return getComputedStyle(art).backgroundPosition;
       }));
       assert.ok(!positions.includes(''));
-      assert.equal(new Set(positions).size,12,'Every visible prompt has a different illustration');
+      assert.equal(new Set(positions).size,15,'Every visible prompt has a different illustration');
       await page.keyboard.press('Escape');
       await expect(button('See all')).toBeFocused();
       await page.setViewportSize({width:320,height:568});
@@ -844,11 +844,16 @@ test('Studio trial joins the native chat and persisted timeline on desktop and p
       await expect(packs).toBeVisible({timeout:20000});
       await expect(button('Review $2 Milo pack')).toBeInViewport({ratio:0.99});
       await expect(page.getByRole('group',{name:'Assistant model'})).toHaveCount(0);
+      const billing = page.locator('dialog [data-milo-billing]');
+      await expect(billing).toBeInViewport({ratio:0.99});
+      await expect(billing).toContainText('generation costs extra in every mode');
       await save('15-credits-mobile');
       await packs.getByRole('button',{name:'$5 5,000 credits',exact:true}).click();
       await button('Review $5 Milo pack').click();
       await expect(button('Confirm purchase · $5')).toBeVisible();
       await expect(page.getByRole('dialog')).toContainText('Confirming also selects Milo');
+      await expect(billing).toBeInViewport({ratio:0.99});
+      await expect(button('Confirm purchase · $5')).toBeInViewport({ratio:0.99});
       await save('15-review-mobile');
       await button('Back to assistance').click();
       await expect(button('Review $5 Milo pack')).toBeFocused();

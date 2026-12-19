@@ -1,4 +1,4 @@
-import { Check, Layers3, WandSparkles, Clapperboard } from 'lucide-react';
+import { Check, Layers3, WandSparkles, Clapperboard, MessageCircle, Wallet } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
 import { miloModes } from './milo-mode-copy';
 import css from './milo-mode-comparison.module.css';
@@ -17,7 +17,18 @@ type Props = {
 export function MiloModeComparison({ locale, simulated = false, compact = false, selected }: Props) {
   const copy = miloModes[locale];
   return <div className={css.comparison} data-milo-comparison="" data-compact={compact || undefined}>
-    {!compact && <p className={css.intro}>{copy.summary}</p>}
+    {!simulated && (compact ? <p className={css.intro}>{copy.creditPurpose}</p> :
+      <dl className={css.costs} data-milo-costs="">
+        <div>
+          <dt><MessageCircle size={18} aria-hidden />{copy.assistantTitle}</dt>
+          <dd>{copy.summary}</dd>
+        </div>
+        <div>
+          <dt><Wallet size={18} aria-hidden />{copy.generationTitle}</dt>
+          <dd>{copy.media}</dd>
+        </div>
+      </dl>
+    )}
     <div className={css.list}>
       {modes.map((name, i) => {
         const Icon = icons[i];
@@ -35,7 +46,7 @@ export function MiloModeComparison({ locale, simulated = false, compact = false,
         </article>;
       })}
     </div>
-    {!simulated && <div className={css.notes}><p>{copy.media}</p></div>}
+    {!simulated && <div className={css.notes}><p>{copy.paidAnalysis}</p></div>}
   </div>;
 }
 

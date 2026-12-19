@@ -3,3 +3,7 @@
   background: url('./milo-prompt-ideas.webp') no-repeat;
   background-size: 300% 400%;
 }
+.art[data-more-ideas] {
+  background-image: url('/assets/studio/directing/more-ideas.webp');
+  background-size: 300% 100%;
+}

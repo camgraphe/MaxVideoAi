@@ -76,7 +76,7 @@ export function StudioGuestDemo({starter,example,available=false}:{starter?:stri
       <div className={styles.conversation} data-empty={card?'true':undefined}>
         <div className={styles.log} aria-label={project}>
           {card?<div className={demo.startIdea}>
-            <MiloIdeaArtwork id={card.id} className={demo.thumb}/>
+            <MiloIdeaArtwork id={card.id === 'edit' ? 'board' : card.id} className={demo.thumb}/>
             <h2>{card.title}</h2>
             <p>{t('Edit your prompt and add any details Milo should know.', 'Précisez votre demande à Milo dans le message ci-dessous.', 'Edita el mensaje y añade los detalles que necesite Milo.')}</p>
           </div>:example?<article className={styles.turn} data-studio-example-entry>

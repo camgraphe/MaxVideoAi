@@ -2,7 +2,6 @@
 .frame { position:relative; isolation:isolate; width:100%; aspect-ratio:16/9; }
 .frame video:not([hidden]),.grid:not([hidden]) { display:grid; height:100%; width:100%; }
 .frame video { border-radius:17px; background:#141612; }
-.credit { color:var(--soft); margin-top:11px; font-size:12px; line-height:1.45; text-wrap:pretty; }
 .grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:7px; }
 .grid button {
   position:relative;

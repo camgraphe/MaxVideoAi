@@ -43,7 +43,14 @@ test('Studio draft initialization retains the selected application language befo
 test('only allowlisted Studio ideas become localized editable drafts',()=>{
   for (const locale of ['en','fr','es'] as const) {
     const ideas=studioStarters(locale);
-    assert.equal(ideas.length,12);
+    assert.equal(ideas.length,15);
+    assert.equal(resolveStudioMarketingStarter('idea-edit'),'idea-edit');
+    const edit = studioMarketingStarterMessage('idea-edit',locale);
+    assert.match(edit,/several shots|plusieurs plans|varias tomas/);
+    assert.notEqual(edit,studioMarketingStarterMessage('idea-modify',locale));
+    assert.deepEqual(ideas.slice(0,6).map(card=>card.id), ['animate','ugc','modify','youtube','site','music']);
+    assert.ok(ideas.some(card=>card.id==='series'));
+    assert.notEqual(studioMarketingStarterMessage('idea-music',locale),studioMarketingStarterMessage('idea-sound',locale));
     assert.equal(new Set(ideas.map(card=>card.id)).size,ideas.length);
     for(const card of ideas) {
       const starter=studioStarterId(card.id);

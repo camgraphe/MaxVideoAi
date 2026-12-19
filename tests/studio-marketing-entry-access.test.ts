@@ -59,6 +59,15 @@ test('idea handoffs ignore duplicate keys and separate top-up access from new co
   const entry=(query:string,loggedIn:boolean)=>handleStudioMarketingEntry(new NextRequest('http://localhost/api/studio/marketing-entry?lang=en&'+query),
     async()=>loggedIn?{ok:true,userId:'test-member'}:{ok:false,status:401,error:'UNAUTHORIZED'});
   const location=(r:Response)=>new URL(r.headers.get('location')!, 'https://example.test');
+  for (const id of ['music','series','site','youtube','edit','modify']) {
+    for (const loggedIn of [false,true]) {
+      const route = location(await entry('starter=idea-'+id+'&message=unchecked&action=generate',loggedIn));
+      assert.equal(route.pathname,'/app/studio');
+      assert.equal(route.searchParams.get('starter'),'idea-'+id);
+      assert.equal(route.searchParams.has('message') || route.searchParams.has('action'),false);
+      assert.equal(route.searchParams.get('lang'),loggedIn ? null : 'en');
+    }
+  }
   assert.equal(location(await entry('starter=idea-modify',true)).search,'?starter=idea-modify');
   assert.equal(location(await entry('starter=idea-animate',false)).searchParams.get('starter'),'idea-animate');
   assert.equal(location(await entry('starter=idea-animate&starter=idea-image',true)).search,'');

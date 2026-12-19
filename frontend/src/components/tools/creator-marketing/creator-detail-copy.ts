@@ -6,6 +6,7 @@ type DetailDictionary = {
   tools: Record<CreatorToolId, Detail>;
   photoMode: string; videoMode: string; mineral: string; light: string;
   comparisonNote: string; continuationTitle: string; continuationBody: string;
+  productEdit: { title: string; lead: string; link: string; preview: string };
   captionContinuation: string; media: string; studio: string; export: string;
 };
 
@@ -53,6 +54,7 @@ const en: DetailDictionary = {
   mineral: 'Mineral setting', light: 'Light studio',
   comparisonNote: 'Two art directions to explore. Still presentation images, not a before-and-after tool result.',
   continuationTitle: 'Keep creating, in one place.',
+  productEdit: { title: 'Making a full ad?', lead: 'Find the new shot in Media.', link: 'Edit it together with your other clips in Studio', preview: 'Preview' },
   continuationBody: 'Find the result in Media. Add it to a film in Studio, or download it.',
   captionContinuation: 'Keep your editable captions in the subtitle library. Download SRT or VTT, or use a saved revision in Studio.',
   media: 'Media', studio: 'Studio', export: 'Export',
@@ -102,6 +104,7 @@ const fr: DetailDictionary = {
   mineral: 'Décor minéral', light: 'Studio de lumière',
   comparisonNote: 'Deux directions artistiques à explorer. Images fixes de présentation, pas un avant-après produit par l’outil.',
   continuationTitle: 'Continuez là où vous créez.',
+  productEdit: { title: 'Vous préparez une publicité ?', lead: 'Votre nouveau plan est dans Médias.', link: 'Montez-le avec vos autres plans dans Studio', preview: 'Aperçu' },
   continuationBody: 'Retrouvez le résultat dans Médias. Ajoutez-le à un film dans Studio ou téléchargez-le.',
   captionContinuation: 'Retrouvez vos textes modifiables dans la bibliothèque de sous-titres. Téléchargez un SRT ou VTT, ou utilisez une révision enregistrée dans Studio.',
   media: 'Médias', studio: 'Studio', export: 'Export',
@@ -151,6 +154,7 @@ const es: DetailDictionary = {
   mineral: 'Escenario mineral', light: 'Estudio de luz',
   comparisonNote: 'Dos direcciones artísticas para explorar. Imágenes fijas de presentación, no un antes y después creado por la herramienta.',
   continuationTitle: 'Sigue creando, en un solo lugar.',
+  productEdit: { title: '¿Estás creando un anuncio?', lead: 'Encontrarás la nueva toma en Medios.', link: 'Móntala con tus otros clips en Studio', preview: 'Vista previa' },
   continuationBody: 'Encuentra el resultado en Medios. Añádelo a una película en Studio o descárgalo.',
   captionContinuation: 'Conserva tus textos editables en la biblioteca de subtítulos. Descarga SRT o VTT, o utiliza una revisión guardada en Studio.',
   media: 'Medios', studio: 'Studio', export: 'Export',

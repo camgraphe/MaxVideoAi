@@ -20,7 +20,20 @@
   text-align: left;
   min-width: 0;
 }
-.comparison .intro { font-size:clamp(15px,1.8cqi,18px); color:var(--muted); line-height:1.55; margin:0 0 28px; }
+.comparison .intro { font-size:14px; color:var(--ink); line-height:1.45; margin:0 0 14px; }
+.costs {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  margin:0 0 clamp(22px,2.4cqi,32px);
+  gap:0;
+  color:var(--ink);
+  line-height:1.45;
+}
+.costs > div { padding-right:clamp(22px,3cqi,38px); }
+.costs > div + div { border-left:1px solid var(--separator); padding:0 0 0 clamp(22px,3cqi,38px); }
+.costs dt { font-size:clamp(16px,1.65cqi,19px); letter-spacing:-.02em; font-weight:580; display:flex; align-items:center; gap:9px; }
+.costs dt svg { color:var(--accent); flex:none; }
+.costs dd { margin:6px 0 0; color:var(--muted); font-size:clamp(15px,1.5cqi,17px); text-wrap:pretty; }
 .list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,1.6cqi,24px); }
 .mode {
   display:flex;
@@ -62,7 +75,9 @@
   .mode ul { gap:9px; margin-block:15px; font-size:15px; }
   .comparison .purpose { margin-top:8px; font-size:17px; }
   .comparison .mode .funding { padding-top:12px; font-size:14px; }
-  .comparison .intro { margin-bottom:18px; font-size:16px; }
+  .costs {grid-template-columns:1fr; gap:15px;}
+  .costs > div, .costs > div + div {padding:0; border:0;}
+  .costs dd {margin-top:4px;}
 }
 .comparison[data-compact] .list { gap:8px; }
 .comparison[data-compact] .mode { border-radius:13px; padding:14px 16px; }

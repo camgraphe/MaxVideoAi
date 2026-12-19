@@ -118,6 +118,9 @@ test('the guest example lets visitors inspect references, then gates creation wi
     await act(async()=>{signIn.dispatchEvent(new dom.window.MouseEvent('click',{bubbles:true,cancelable:true,button:0}));});
     const fromIdea=JSON.parse(dom.window.sessionStorage.getItem('maxvideoai:guest-creation:v1')??'null');
     assert.equal(parseStudioGuestDraft(consumeGuestCreation(dom.window.sessionStorage,'/app/studio',fromIdea.token)),changed);
+    await act(async()=>root.render(React.createElement(I18nProvider,{locale:'fr',dictionary:{},fallback:{},children:React.createElement(module.StudioGuestDemo,{key:'edit',starter:'idea-edit',available:true})})));
+    assert.match(dom.window.document.querySelector('textarea')!.value,/plusieurs plans/);
+    assert.equal(dom.window.document.querySelectorAll('[data-demo-reference]').length,0);
     assert.equal(requests,0,'opening, editing and staging a marketing idea never sends a message or generates media');
   } finally {
     await act(async()=>root.unmount());globalThis.fetch=originalFetch;dom.window.close();
