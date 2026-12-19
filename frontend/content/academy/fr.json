@@ -55,7 +55,8 @@
       "text to video ai",
       "Generate",
       "Create",
-      "Seedance 2.6"
+      "Seedance 2.6",
+      "livreur sous la pluie"
     ]
   },
   {
@@ -96,7 +97,8 @@
       "comparatif des modèles",
       "quelle ia vidéo",
       "Supported operations",
-      "Seedance 2.6"
+      "Seedance 2.6",
+      "danseuse"
     ]
   },
   {
@@ -142,7 +144,9 @@
       "720p",
       "1080p",
       "prix par plan",
-      "combien coûte un plan"
+      "combien coûte un plan",
+      "bateau en papier",
+      "Combien coûte une vidéo IA de 4 secondes en 720p et en 1080p ?"
     ]
   },
   {
@@ -186,7 +190,8 @@
       "Media",
       "download original",
       "save video",
-      "library"
+      "library",
+      "dragon doré"
     ]
   },
   {
@@ -228,7 +233,8 @@
       "créer une affiche",
       "générer une image ia",
       "text to image",
-      "Nano Banana 3"
+      "Nano Banana 3",
+      "affiche Night Signal"
     ]
   },
   {
@@ -271,7 +277,8 @@
       "retouche d’image",
       "traduire une affiche",
       "image to image",
-      "Nano Banana 3"
+      "Nano Banana 3",
+      "affiche Signal nocturne"
     ]
   },
   {
@@ -314,7 +321,8 @@
       "changer l’angle",
       "autre angle de vue",
       "rotation du produit",
-      "angle caméra"
+      "angle caméra",
+      "basket bleue chaussure"
     ]
   },
   {
@@ -359,7 +367,8 @@
       "retirer l’arrière-plan",
       "détourage png",
       "image transparente",
-      "GPT Image"
+      "GPT Image",
+      "logo transparent"
     ]
   },
   {
@@ -402,7 +411,8 @@
       "agrandir une image",
       "upscale image",
       "2x",
-      "améliorer la définition"
+      "améliorer la définition",
+      "interrupteur de la lampe"
     ]
   },
   {
@@ -448,7 +458,8 @@
       "image to video first frame",
       "Seedance 2.6",
       "commencer la vidéo sur ma photo exacte",
-      "première image identique"
+      "première image identique",
+      "danseuse en jupe safran"
     ]
   },
   {
@@ -493,7 +504,8 @@
       "start image",
       "end image",
       "first and last frame",
-      "Seedance 2.6"
+      "Seedance 2.6",
+      "navigatrice et voile rouge"
     ]
   },
   {
@@ -587,7 +599,8 @@
       "transformer une image en vidéo",
       "transformer votre photo en vidéo",
       "animer une photo ia",
-      "imagen a vídeo ia"
+      "imagen a vídeo ia",
+      "chocolat"
     ]
   },
   {
@@ -631,7 +644,8 @@
       "nouveau plan à partir d’un clip",
       "reference to video",
       "video reference",
-      "Seedance 2.6"
+      "Seedance 2.6",
+      "contrechamp sur le voilier"
     ]
   },
   {
@@ -676,7 +690,8 @@
       "vidéo sans son",
       "bruit de pas",
       "audio natif",
-      "HappyWan"
+      "HappyWan",
+      "talons sur le carrelage"
     ]
   },
   {
@@ -724,7 +739,8 @@
       "reels",
       "vertical video",
       "portrait",
-      "Seedance 2.6"
+      "Seedance 2.6",
+      "ascenseur stade"
     ]
   },
   {
@@ -788,14 +804,15 @@
       "extend video",
       "prolonger une vidéo",
       "rallonger une vidéo",
-      "alargar un vídeo"
+      "alargar un vídeo",
+      "médaille du livreur"
     ]
   },
   {
     "id": "17",
     "group": "edit",
     "slug": "modify-video",
-    "title": "Comment modifier une vidéo avec l’IA ?",
+    "title": "Comment modifier une partie d’une vidéo avec l’IA ?",
     "searchQuestion": "Comment transformer une vidéo avec l’IA en gardant le mouvement d’origine ?",
     "summary": "Dans Vidéo, choisissez Modifier, ajoutez le clip source et décrivez précisément la zone à retoucher. Indiquez ce qui doit rester en place, puis comparez les deux versions au même instant.",
     "needs": "Une vidéo que vous pouvez retoucher et un modèle qui accepte la modification vidéo. Gardez l’original pour la comparaison.",
@@ -852,7 +869,8 @@
       "modifier une vidéo",
       "transformar un video",
       "modifier une vidéo existante",
-      "retoucher un clip existant"
+      "retoucher un clip existant",
+      "cycliste et ombres du peloton"
     ]
   },
   {
@@ -897,7 +915,8 @@
       "modifier le fond d’une vidéo",
       "changer de lieu",
       "Modify",
-      "Wan 3"
+      "Wan 3",
+      "orateur dans l’espace"
     ]
   },
   {
@@ -940,7 +959,8 @@
       "détourer une vidéo",
       "supprimer le fond d’une vidéo",
       "canal alpha",
-      "WEBM"
+      "WEBM",
+      "détourer une main"
     ]
   },
   {
@@ -981,7 +1001,8 @@
       "exporter en Full HD",
       "upscale vidéo",
       "augmenter la définition",
-      "720p en 1080p"
+      "720p en 1080p",
+      "enceinte rouge Soundcheck"
     ]
   },
   {
@@ -1023,7 +1044,8 @@
       "corriger un passage flou",
       "améliorer la netteté",
       "vidéo floue",
-      "revoir la mise au point"
+      "revoir la mise au point",
+      "ordinateur Soundcheck"
     ]
   },
   {
@@ -1067,7 +1089,8 @@
       "sous-titrage",
       "SRT",
       "WebVTT",
-      "transcription"
+      "transcription",
+      "dialogue Soundcheck"
     ]
   },
   {
@@ -1110,7 +1133,8 @@
       "sauvegarder un personnage",
       "fiche personnage",
       "Nia",
-      "le même personnage sur plusieurs plans"
+      "le même personnage sur plusieurs plans",
+      "Nia la batteuse"
     ]
   },
   {
@@ -1153,7 +1177,8 @@
       "garder le même visage",
       "animer un personnage",
       "cohérence du personnage",
-      "Nia"
+      "Nia",
+      "portrait de la batteuse"
     ]
   },
   {
@@ -1196,7 +1221,8 @@
       "AI motion transfer",
       "video inspiration",
       "transfer a dance",
-      "Wan 3"
+      "Wan 3",
+      "danse en bleu"
     ]
   },
   {
@@ -1238,7 +1264,8 @@
       "caler une voix sur une vidéo",
       "faire parler une image",
       "animer un visage",
-      "lip sync"
+      "lip sync",
+      "dernier train"
     ]
   },
   {
@@ -1281,7 +1308,8 @@
       "narration IA",
       "voix off",
       "Eleven v4",
-      "Brian"
+      "Brian",
+      "64 cents"
     ]
   },
   {
@@ -1326,7 +1354,8 @@
       "créer un bruitage",
       "effet sonore",
       "caler le son",
-      "bruit de cuillère"
+      "bruit de cuillère",
+      "chocolat"
     ]
   },
   {
@@ -1370,7 +1399,8 @@
       "musique sous une voix",
       "créer une musique de fond",
       "baisser la musique",
-      "Lyria 3 Clip"
+      "Lyria 3 Clip",
+      "baisser la musique 9 dB"
     ]
   },
   {
@@ -1417,7 +1447,8 @@
       "musique chantée",
       "refrain",
       "MiniMax Music",
-      "Airwalk"
+      "Airwalk",
+      "refrain Airwalk"
     ]
   },
   {
@@ -1458,7 +1489,8 @@
       "sans écrire de prompt",
       "j’ai une idée",
       "aide au prompt",
-      "Utiliser le prompt"
+      "Utiliser le prompt",
+      "grand-mère à la batterie"
     ],
     "exchange": {
       "reply": "Mamie sourit derrière une batterie rouge. Elle marque le rythme avec ses baguettes pendant que son petit-fils danse à côté d’elle.",
@@ -1508,7 +1540,8 @@
       "sans prompt",
       "Every Floor",
       "faut-il un prompt pour Milo",
-      "une idée pour Milo"
+      "une idée pour Milo",
+      "taxi volant"
     ],
     "exchange": {
       "reply": "Et si, faute de pouvoir payer, le chauffeur les mettait dehors en plein vol ?",
@@ -1555,7 +1588,8 @@
       "liste de plans",
       "script",
       "photo produit",
-      "Milo"
+      "Milo",
+      "gourde"
     ],
     "exchange": {
       "reply": "Montrons d’abord la gourde, puis une personne qui l’emporte au parc.",
@@ -1601,7 +1635,8 @@
       "ajouter des images à Milo",
       "joindre un fichier",
       "personnages",
-      "Every Floor"
+      "Every Floor",
+      "voiture Every Floor"
     ],
     "exchange": {
       "reply": "Ils tombent par le toit ouvert et atterrissent côte à côte sur les sièges avant.",
@@ -1653,7 +1688,8 @@
       "timeline",
       "skate",
       "snowboard",
-      "FIZZ"
+      "FIZZ",
+      "skate et snowboard"
     ],
     "exchange": {
       "reply": "Le skate passe en premier, suivi du snowboard. Regardons ce que donne le saut.",
@@ -1747,7 +1783,8 @@
       "photo produit",
       "vidéo ChatGPT",
       "publicité",
-      "FIZZ"
+      "FIZZ",
+      "canette rouge FIZZ"
     ]
   },
   {
@@ -1836,7 +1873,8 @@
       "comparer deux modèles",
       "estimer le prix",
       "brief de lancement",
-      "planifier"
+      "planifier",
+      "canette bleue FIZZ"
     ]
   },
   {
@@ -1884,7 +1922,8 @@
       "devis",
       "job ID",
       "chat bloqué",
-      "MCP"
+      "MCP",
+      "vidéo dragon"
     ]
   },
   {
@@ -2041,7 +2080,8 @@
       "télécharger ma facture",
       "facturation",
       "Stripe",
-      "télécharger un reçu"
+      "télécharger un reçu",
+      "Comment retrouver un reçu ou une facture MaxVideoAI"
     ],
     "exampleType": "example",
     "href": "/billing",
@@ -2127,7 +2167,9 @@
       "publicité produit IA",
       "Milo",
       "Studio",
-      "Let Them Hear It"
+      "Let Them Hear It",
+      "chocolat",
+      "Comment créer une pub vidéo avec Milo à partir d’une page produit"
     ],
     "exampleType": "example",
     "href": "/app/studio",
@@ -2225,7 +2267,8 @@
       "YouTube",
       "Forty",
       "Milo",
-      "Studio"
+      "Studio",
+      "lampe hôtel Forty"
     ],
     "exampleType": "example",
     "href": "/app/studio",

@@ -102,3 +102,17 @@ test('the short heading and conversational terms resolve to the task, with numbe
   assert.equal(directory('es').search('¿Necesito un prompt para Milo?').lessons[0]?.id, '32');
   assert.equal(directory('en').search('How do I edit an existing video?').lessons[0]?.id, '17');
 });
+
+test('viewers can find the specific lesson by its localized title or what they remember seeing', () => {
+  for (const locale of locales) {
+    const { search } = directory(locale);
+    const food = locale === 'fr' ? 'chocolat' : 'chocolate';
+    assert.deepEqual(search(food).lessons.map(item => item.id).sort(), ['12', '28', '46']);
+    assert.deepEqual(search(food, 'audio').lessons.map(item => item.id), ['28']);
+    assert.equal(search('Keep It Down').lessons[0]?.id, '47');
+    assert.deepEqual(search('FIZZ').lessons.map(item => item.id).sort(), ['35', '37', '39']);
+  }
+  assert.equal(directory('fr').search('modifier une partie d’une vidéo avec l’IA').lessons[0]?.id, '17');
+  assert.equal(directory('en').search('How to Edit Part of a Video with AI').lessons[0]?.id, '17');
+  assert.equal(directory('es').search('sombras del pelotón').lessons[0]?.id, '17');
+});

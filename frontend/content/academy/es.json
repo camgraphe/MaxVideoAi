@@ -55,7 +55,8 @@
       "text to video ai",
       "Generate",
       "Create",
-      "Seedance 2.6"
+      "Seedance 2.6",
+      "repartidor bajo la lluvia"
     ]
   },
   {
@@ -95,7 +96,9 @@
       "cambiar de modelo",
       "comparar modelos",
       "Supported operations",
-      "Seedance 2.6"
+      "Seedance 2.6",
+      "bailarina",
+      "¿Qué modelo de vídeo te conviene para una foto o un clip?"
     ]
   },
   {
@@ -139,7 +142,9 @@
       "720p",
       "1080p",
       "precio por plano",
-      "cuánto cuesta un plano"
+      "cuánto cuesta un plano",
+      "barco de papel",
+      "¿Cuánto cuesta un vídeo de 4 segundos con IA en 720p y 1080p?"
     ]
   },
   {
@@ -183,7 +188,8 @@
       "Media",
       "download original",
       "save video",
-      "library"
+      "library",
+      "dragón dorado"
     ]
   },
   {
@@ -225,7 +231,8 @@
       "crear un cartel",
       "generar una imagen con ia",
       "text to image",
-      "Nano Banana 3"
+      "Nano Banana 3",
+      "cartel Night Signal"
     ]
   },
   {
@@ -267,7 +274,8 @@
       "editar una foto",
       "traducir un cartel",
       "image to image",
-      "Nano Banana 3"
+      "Nano Banana 3",
+      "cartel Señal nocturna"
     ]
   },
   {
@@ -309,7 +317,8 @@
       "cambiar la perspectiva",
       "otro ángulo de cámara",
       "cambiar la perspectiva de una foto",
-      "girar producto"
+      "girar producto",
+      "zapatilla azul"
     ]
   },
   {
@@ -353,7 +362,8 @@
       "imagen sin fondo",
       "recorte",
       "PNG",
-      "GPT Image"
+      "GPT Image",
+      "logotipo transparente"
     ]
   },
   {
@@ -396,7 +406,8 @@
       "ampliar imagen",
       "escalar una imagen",
       "2x",
-      "mejorar la resolución"
+      "mejorar la resolución",
+      "interruptor de la lámpara"
     ]
   },
   {
@@ -442,7 +453,8 @@
       "image to video first frame",
       "Seedance 2.6",
       "empezar el vídeo con mi foto exacta",
-      "primer fotograma idéntico"
+      "primer fotograma idéntico",
+      "bailarina de falda azafrán"
     ]
   },
   {
@@ -487,7 +499,8 @@
       "start image",
       "end image",
       "first and last frame",
-      "Seedance 2.6"
+      "Seedance 2.6",
+      "navegante y vela roja"
     ]
   },
   {
@@ -580,7 +593,8 @@
       "transformer une image en vidéo",
       "transformer votre photo en vidéo",
       "animer une photo ia",
-      "imagen a vídeo ia"
+      "imagen a vídeo ia",
+      "chocolate"
     ]
   },
   {
@@ -624,7 +638,8 @@
       "nuevo plano desde un clip",
       "reference to video",
       "video reference",
-      "Seedance 2.6"
+      "Seedance 2.6",
+      "contraplano del velero"
     ]
   },
   {
@@ -669,7 +684,8 @@
       "voces",
       "activar audio",
       "audio nativo",
-      "HappyWan"
+      "HappyWan",
+      "tacones en las baldosas"
     ]
   },
   {
@@ -717,7 +733,8 @@
       "reels",
       "vertical video",
       "portrait",
-      "Seedance 2.6"
+      "Seedance 2.6",
+      "ascensor estadio"
     ]
   },
   {
@@ -781,7 +798,8 @@
       "extend video",
       "prolonger une vidéo",
       "rallonger une vidéo",
-      "alargar un vídeo"
+      "alargar un vídeo",
+      "medalla del repartidor"
     ]
   },
   {
@@ -845,7 +863,8 @@
       "modifier une vidéo",
       "transformar un video",
       "modificar un vídeo existente",
-      "editar un clip existente"
+      "editar un clip existente",
+      "ciclista y sombras del pelotón"
     ]
   },
   {
@@ -890,7 +909,8 @@
       "sustituir el fondo",
       "conservar la voz",
       "Modify",
-      "Wan 3"
+      "Wan 3",
+      "persona en el espacio"
     ]
   },
   {
@@ -933,7 +953,8 @@
       "eliminar el fondo de un vídeo",
       "quitar fondo sin pantalla verde",
       "WebM",
-      "canal alfa"
+      "canal alfa",
+      "recorte de una mano"
     ]
   },
   {
@@ -975,7 +996,8 @@
       "escalar un vídeo",
       "video upscaler",
       "mejorar resolución",
-      "720p a 1080p"
+      "720p a 1080p",
+      "altavoz rojo Soundcheck"
     ]
   },
   {
@@ -1016,7 +1038,8 @@
       "reenfocar un clip",
       "corregir un fragmento borroso",
       "mejorar la nitidez",
-      "corregir enfoque"
+      "corregir enfoque",
+      "portátil Soundcheck"
     ]
   },
   {
@@ -1060,7 +1083,8 @@
       "subtitular un vídeo",
       "transcripción",
       "SRT",
-      "WebVTT"
+      "WebVTT",
+      "diálogo Soundcheck"
     ]
   },
   {
@@ -1105,7 +1129,8 @@
       "personaje consistente",
       "crear personajes de IA coherentes",
       "Nia",
-      "el mismo personaje en distintas tomas"
+      "el mismo personaje en distintas tomas",
+      "Nia la batería"
     ]
   },
   {
@@ -1148,7 +1173,8 @@
       "mismo rostro",
       "animar un personaje",
       "personaje coherente",
-      "Nia"
+      "Nia",
+      "retrato de la batería"
     ]
   },
   {
@@ -1191,7 +1217,8 @@
       "AI motion transfer",
       "video inspiration",
       "transfer a dance",
-      "Wan 3"
+      "Wan 3",
+      "baile de azul"
     ]
   },
   {
@@ -1233,7 +1260,8 @@
       "ajustar la voz a un vídeo",
       "foto parlante",
       "animar una cara",
-      "lip sync"
+      "lip sync",
+      "último tren"
     ]
   },
   {
@@ -1278,7 +1306,8 @@
       "convertir texto a voz",
       "narración",
       "Eleven v4",
-      "Brian"
+      "Brian",
+      "64 céntimos"
     ]
   },
   {
@@ -1322,7 +1351,8 @@
       "efecto SFX",
       "crear efectos de sonido",
       "sincronizar audio",
-      "sonido de cuchara"
+      "sonido de cuchara",
+      "chocolate"
     ]
   },
   {
@@ -1367,7 +1397,8 @@
       "música de fondo",
       "bajar la música",
       "instrumental",
-      "Lyria 3 Clip"
+      "Lyria 3 Clip",
+      "bajar la música 9 dB"
     ]
   },
   {
@@ -1413,7 +1444,8 @@
       "crear canción con IA",
       "estribillo",
       "MiniMax Music",
-      "Airwalk"
+      "Airwalk",
+      "estribillo Airwalk"
     ]
   },
   {
@@ -1453,7 +1485,8 @@
       "Milo escribe el prompt",
       "sin escribir prompts",
       "idea para vídeo",
-      "Usar prompt"
+      "Usar prompt",
+      "abuela a la batería"
     ],
     "exchange": {
       "reply": "La abuela sonríe detrás de una batería roja. Marca el ritmo con las baquetas mientras su nieto baila a su lado.",
@@ -1501,7 +1534,8 @@
       "sin prompt",
       "Every Floor",
       "necesito un prompt para Milo",
-      "una idea para Milo"
+      "una idea para Milo",
+      "taxi volador"
     ],
     "exchange": {
       "reply": "¿Y si no pueden pagar y el conductor los echa en pleno vuelo?",
@@ -1547,7 +1581,8 @@
       "vídeo de producto",
       "anuncio",
       "guion",
-      "Milo"
+      "Milo",
+      "botella"
     ],
     "exchange": {
       "reply": "Mostremos primero la botella. Luego veremos a alguien llevarla al parque.",
@@ -1592,7 +1627,8 @@
       "mostrar imágenes a Milo",
       "personajes",
       "adjuntar archivos",
-      "Every Floor"
+      "Every Floor",
+      "coche Every Floor"
     ],
     "exchange": {
       "reply": "Caen por el techo abierto y aterrizan uno al lado del otro en los asientos delanteros.",
@@ -1641,7 +1677,8 @@
       "Milo",
       "monopatín",
       "snowboard",
-      "FIZZ"
+      "FIZZ",
+      "monopatín y snowboard"
     ],
     "exchange": {
       "reply": "Primero va el monopatín y luego el snowboard. Vamos a ver cómo queda el salto.",
@@ -1732,7 +1769,8 @@
       "vídeo de producto",
       "anuncio con ChatGPT",
       "foto de producto",
-      "FIZZ"
+      "FIZZ",
+      "lata roja FIZZ"
     ]
   },
   {
@@ -1819,7 +1857,8 @@
       "plugin Codex",
       "comparar modelos",
       "estimar precio",
-      "vídeo de lanzamiento"
+      "vídeo de lanzamiento",
+      "lata azul FIZZ"
     ]
   },
   {
@@ -1866,7 +1905,9 @@
       "historial",
       "presupuesto",
       "job ID",
-      "MCP"
+      "MCP",
+      "vídeo del dragón",
+      "¿Dónde está mi vídeo? Cómo encontrar una solicitud en el chat"
     ]
   },
   {
@@ -2099,7 +2140,8 @@
       "publicidad con IA",
       "Milo",
       "Studio",
-      "Let Them Hear It"
+      "Let Them Hear It",
+      "chocolate"
     ],
     "exampleType": "example",
     "href": "/app/studio",
@@ -2194,7 +2236,8 @@
       "calculadora de planos",
       "Forty",
       "Milo",
-      "Studio"
+      "Studio",
+      "lámpara hotel Forty"
     ],
     "exampleType": "example",
     "href": "/app/studio",
